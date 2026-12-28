@@ -4,6 +4,7 @@
 // others. A step begins with a byte for its kind, the index in the table 0x71017B4E98; its values follow without
 // alignment. The function returns the next step. Names are guesses.
 #include "ui/PoseSteps.h"
+#include "util/Bytes.h"
 
 extern "C" f32 sinf(f32);
 extern "C" f32 cosf(f32);
@@ -35,12 +36,9 @@ bool FindColor(AnimatedCharacter* character, ValueRef ref, ColorF* out) __asm__(
 // the parameter `*name` with the value `color`
 void InitColorParam(MaterialParam* self, const void* name,
                     const ColorF* color) __asm__("Fn_7100DA5028");  // 0x7100DA5028, a constructor
-bool GetFlag(AnimatedCharacter* character, ValueRef flag, bool* out) __asm__(
+bool GetPoseFlag(AnimatedCharacter* character, ValueRef flag, bool* out) __asm__(
     "_Z19GetHandleFlag5C5208P14FlagTableOwnerjPb");                     // 0x71005C5208, false: there is no such flag
-void SetDrawn(ImageNode* node, bool isDrawn) __asm__("Fn_71006A5B30");  // 0x71006A5B30, SetNodeDrawn
-Mtx34 GetJointMatrix(AnimatedCharacter* character, ValueRef joint) __asm__("_Z15NodeMatrixA7714PKhj");  // 0x71000A7714
-
-void CopyBytes(void* dst, const void* src, size_t size) __asm__("memcpy");
+Mtx34 GetJointToWorld(AnimatedCharacter* character, ValueRef joint) __asm__("_Z15NodeMatrixA7714PKhj");  // 0x71000A7714
 
 // 0x7100E56CB0
 const u8* EndNodeSteps(const u8*, Frame*, ImageNode*) {
@@ -194,13 +192,13 @@ const u8* SetSkinnedColor(const u8* data, Frame* frame, ImageNode* node) {
     const PlaceStep* step = (const PlaceStep*)data;
     bool isDrawn = true;
     if (step->mIsDrawn != kNoValue) {
-        isDrawn = GetFlag(frame->mCharacter, step->mIsDrawn, &isDrawn);
+        isDrawn = GetPoseFlag(frame->mCharacter, step->mIsDrawn, &isDrawn);
         SetDrawn(node, isDrawn);
     } else {
         isDrawn = node->mFlags >> 1 & 1;  // cold
     }
     if (isDrawn) {
-        Mtx34 matrix = GetJointMatrix(frame->mCharacter, step->mJoint);
+        Mtx34 matrix = GetJointToWorld(frame->mCharacter, step->mJoint);
         memcpy(node->mToWorld, &matrix, sizeof(matrix));
     }
     return (const u8*)(step + 1);

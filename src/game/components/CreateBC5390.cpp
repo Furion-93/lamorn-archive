@@ -5,19 +5,17 @@ extern const u8 kComponent5904644CVtable[] __asm__("g_71017CB4B0");  // 0x71017C
 void OnSignal() __asm__("Fn_7100F65B94");                            // 0x7100F65B94
 
 struct alignas(64) Component5904644C : Component {
-    explicit Component5904644C(ComponentCreateDesc* desc) : Component(desc), mListener(this, OnSignal) {
-        vtable = kComponent5904644CVtable;
-    }
+    explicit Component5904644C(ComponentCreateDesc* desc) : Component(desc, kComponent5904644CVtable), mListener(this, OnSignal) {}
 
     u8 _38[0x40 - 0x38];
-    ComponentListener mListener;                                                         // 0x40
-    u64 mUnk80 = 0;                                                                      // 0x80
-    u32 mUnk88[6] = {kNoHandle, kNoHandle, kNoHandle, kNoHandle, kNoHandle, kNoHandle};  // 0x88
-    u64 mUnkA0 = 0;                                                                      // 0xA0
-    u32 mUnkA8[4] = {kNoHandle, kNoHandle, kNoHandle, kNoHandle};                        // 0xA8
-    s32 mUnkB8 = -2;                                                                     // 0xB8
-    bool mUnkBC = false;                                                                 // 0xBC
-    bool mUnkBD = false;                                                                 // 0xBD
+    ComponentListener mListener;                                                                     // 0x40
+    u64 mUnk80 = 0;                                                                                  // 0x80
+    u32 mUnk88[6] = {kNullHandle, kNullHandle, kNullHandle, kNullHandle, kNullHandle, kNullHandle};  // 0x88
+    u64 mUnkA0 = 0;                                                                                  // 0xA0
+    u32 mUnkA8[4] = {kNullHandle, kNullHandle, kNullHandle, kNullHandle};                            // 0xA8
+    s32 mUnkB8 = -2;                                                                                 // 0xB8
+    bool mUnkBC = false;                                                                             // 0xBC
+    bool mUnkBD = false;                                                                             // 0xBD
 };
 SIZE_ASSERT(Component5904644C, 0xC0);
 

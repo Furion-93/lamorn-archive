@@ -1,18 +1,7 @@
 // Appending to a PodElemArray of u32 handles (util/PodElemReserve.cpp), kept apart so the reserve
 // stays a call. Names are guesses.
-#include "types.h"
-
-template <u64 Size>
-struct PodElem {
-    u8 mBytes[Size];
-};
-
-template <u64 Size>
-struct PodElemArray {
-    s32 mCount;
-    s32 mCapacity;
-    PodElem<Size>* mData;
-};
+#include "game/EntityHandle.h"
+#include "util/PodElemReserve.h"
 
 void ReservePodElems(PodElemArray<0x4>* a, u64 count)
     __asm__("_Z21ReservePodElems3D84C8P12PodElemArrayILm4EEm");  // 0x71003D84C8
@@ -29,6 +18,6 @@ void PushMovedHandle(PodElemArray<0x4>* a, u32* handle) {
     }
     a->mCount = count + 1;
     u32 v = *handle;
-    *handle = 0xFFFFFFFF;
+    *handle = kNullHandle;
     *(u32*)&a->mData[count] = v;
 }

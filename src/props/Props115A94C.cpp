@@ -8,9 +8,9 @@ void ReadProps801E6C(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct Props115A94C {
     u8 _00[0x8];
-    u8 mUnk08[0x18];    // 0x08
+    u8 mProps08[0x18];  // 0x08
     StreamVec3 mUnk20;  // 0x20
-    u8 mUnk2C[0x4];     // 0x2C
+    u8 mProps2C[0x4];   // 0x2C
     f32 mUnk30;         // 0x30
     f32 mUnk34;         // 0x34
 };
@@ -25,10 +25,10 @@ void ReadProps115A94C(Props115A94C* p, CInputStream& in, const LooseDataScope& s
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0xB346B8ED:
-            ReadProps801E6C(&p->mUnk08, in, scope);  // count 10000
+            ReadProps801E6C(&p->mProps08, in, scope);  // count 10000
             break;  // count 10000
         case 0x7FB12749:
-            ReadProps11D6F24(&p->mUnk2C, in, scope);  // count 10000
+            ReadProps11D6F24(&p->mProps2C, in, scope);  // count 10000
             break;  // count 10000
         case 0x78796093:
             ReadFloat(&p->mUnk30, in, scope);  // count 10000

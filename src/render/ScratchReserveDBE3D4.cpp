@@ -7,24 +7,24 @@ void ScratchAllocOutDBE4E0(ScratchArena* arena, void** out, u64 size);  // 0x710
 // ReserveElements (util/VectorInsert.h) with the new buffer kept in the out variable of the
 // allocation, which is read again after the moves
 // 0x7100DBE3D4
-void ReserveEntriesDBE3D4(EntryVectorDBE3D4* vec, u64 capacity) {  // hot
+void ReserveEntriesDBE3D4(ScratchRefVector* vec, u64 capacity) {  // hot
     if (capacity <= (u64)(s64)vec->mCapacity)
         return;
-    EntryDBE3D4* data;
-    ScratchAllocOutDBE4E0(vec->mArena, (void**)&data, capacity * sizeof(EntryDBE3D4));
+    ScratchRefEntry* data;
+    ScratchAllocOutDBE4E0(vec->mArena, (void**)&data, capacity * sizeof(ScratchRefEntry));
     if (vec->mCount != 0) {
-        EntryDBE3D4* from = vec->mData;
-        EntryDBE3D4* end = from + vec->mCount;
-        EntryDBE3D4* to = data;
+        ScratchRefEntry* from = vec->mData;
+        ScratchRefEntry* end = from + vec->mCount;
+        ScratchRefEntry* to = data;
 #pragma clang loop unroll(disable)
         do {
-            new (to) EntryDBE3D4(static_cast<EntryDBE3D4&&>(*from));
+            new (to) ScratchRefEntry(static_cast<ScratchRefEntry&&>(*from));
             ++to;
         } while (++from != end);
         if (vec->mCount != 0) {
 #pragma clang loop unroll(disable)
-            for (EntryDBE3D4 *it = vec->mData, *end = it + vec->mCount; it != end; ++it)
-                it->~EntryDBE3D4();
+            for (ScratchRefEntry *it = vec->mData, *end = it + vec->mCount; it != end; ++it)
+                it->~ScratchRefEntry();
         }
     }
     vec->mData = data;

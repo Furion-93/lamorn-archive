@@ -2,10 +2,7 @@
 // (script nodes of the Ice Belt boss, the armored pincer and scripted paths, such as ScriptedPath_RequestTurnToPath,
 // use it). Not sound. Names are guesses.
 #include "audio/SoundShape.h"
-
-AudioVec3 SafeNormalized(const AudioVec3* v);  // 0x710034ACF4
-AudioVec3 SafeDelta(const AudioVec3* a, const AudioVec3* b)
-    __asm__("_Z15SafeDeltaA93D30PK9AudioVec3S1_");  // 0x7100A93D30
+#include "math/Functions.h"
 
 struct Placement {
     u8 unk00[0x3C];

@@ -13,12 +13,12 @@ struct PlacedComponent {
 };
 
 static inline PlacedComponent* FindPlaced(EntityWorld* world, u32 handle) {
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return nullptr;
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;
-    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2)
+    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
+    if (!e || e->mHandle != handle || !IsAlive(e))
         return nullptr;
-    return *(PlacedComponent**)((u8*)e + 0x20);
+    return (PlacedComponent*)e->mParams;
 }
 
 struct NearerToPoint {

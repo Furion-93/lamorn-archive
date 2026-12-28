@@ -3,12 +3,10 @@
 // takes a new id from the owner's object 0. Several node types share the body (CurveNode3A2978,
 // CurveNode42F4FC). Names are guesses.
 #include "types.h"
+#include "util/HeapArray.h"
 
-struct FloatVecCurve {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    f32* mData;     // 0x08
-};
+struct FloatVecCurve : HeapArray<f32> {};
+
 struct DescCurve {
     u8 _00[2];
     u8 mFlag;      // 0x02

@@ -3,14 +3,14 @@
 #include "stream/PropertyReaders.h"
 
 void Fn_71005EB58C(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71005EB58C");
-u32 Fn_710079C590(CInputStream& in) __asm__("Fn_710079C590");
+u32 ReadEnum79C590(CInputStream& in) __asm__("Fn_710079C590");
 
 struct Props7B3E28 {
-    StreamGuid mUnk00;  // 0x00
-    StreamVec3 mUnk10;  // 0x10
+    StreamGuid mAsset00;  // 0x00
+    StreamVec3 mUnk10;    // 0x10
     u8 _1C[0x4];
-    u8 mUnk20[0x20];    // 0x20
-    u32 mUnk40;         // 0x40
+    u8 mUnk20[0x20];      // 0x20
+    u32 mEnum40;          // 0x40
 };
 
 void ReadProps7B3E28(Props7B3E28* p, CInputStream& in, const LooseDataScope& scope);
@@ -26,7 +26,7 @@ void ReadProps7B3E28(Props7B3E28* p, CInputStream& in, const LooseDataScope& sco
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk00 = tmp;
+                p->mAsset00 = tmp;
             }
             break;
         case 0xD1B8957E:
@@ -40,7 +40,7 @@ void ReadProps7B3E28(Props7B3E28* p, CInputStream& in, const LooseDataScope& sco
             }
             break;
         case 0xE1C57A4A:
-            p->mUnk40 = Fn_710079C590(in);
+            p->mEnum40 = ReadEnum79C590(in);
             break;
         default:
             in.Skip(size);

@@ -6,10 +6,10 @@ void Fn_71008FE990(void* out, CInputStream& in, const LooseDataScope& scope) __a
 
 struct Props8FE860 {
     u8 _00[0x8];
-    u8 mEntries[0x20];    // 0x08
-    StreamString mUnk28;  // 0x28
-    StreamString mUnk40;  // 0x40
-    IdAndGuid mEnumSlot;  // 0x58
+    u8 mEntries[0x20];       // 0x08
+    StreamString mString28;  // 0x28
+    StreamString mString40;  // 0x40
+    IdAndGuid mEnumSlot;     // 0x58
 };
 
 void ReadProps8FE860(Props8FE860* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71008FE860");
@@ -32,10 +32,10 @@ void ReadProps8FE860(Props8FE860* p, CInputStream& in, const LooseDataScope& sco
             }
             break;  // count 2000
         case 0x66E97A1D:
-            ReadString(&p->mUnk40, in, scope);  // cold
+            ReadString(&p->mString40, in, scope);  // cold
             break;  // cold
         case 0x643744B3:
-            ReadString(&p->mUnk28, in, scope);  // cold
+            ReadString(&p->mString28, in, scope);  // cold
             break;  // cold
         default:
             in.Skip(size);  // cold

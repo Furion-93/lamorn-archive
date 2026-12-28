@@ -1,10 +1,6 @@
 // SelfDestructDash: the squared distance to the target. Names are guesses, except that of the script component.
 #include "ai/AiEntity.h"
 
-struct EntityTable;
-EntityBase* FindAlive(EntityTable* table,
-                      u64 handle) __asm__("_Z21FindAliveEntity31DF70P11EntityTablem");  // 0x710031DF70
-
 struct SelfDestructDash {
     u8 mUnk00[0x20];
     AiEntity* mEntity;  // 0x20
@@ -19,9 +15,9 @@ void UpdateTargetDistance(SelfDestructDash* self, EntityWorld* world) __asm__(
 
 // 0x710129CB4C
 void UpdateTargetDistance(SelfDestructDash* self, EntityWorld* world) {
-    EntityTable* table = (EntityTable*)world->mObjectTable;
+    EntityTable* table = world->GetTable();
     u32 handle = self->mTargeting;
-    EntityBase* e = CastTargeting(FindAlive(table, handle));
+    EntityBase* e = CastTargeting(FindAliveEntity(table, handle));
     AiEntity* target = FindTarget((Targeting*)e, world);
     if (!target)
         return;

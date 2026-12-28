@@ -3,7 +3,7 @@
 #include "stream/PropertyReaders.h"
 
 void Fn_71004C7AD8(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71004C7AD8");
-u32 Fn_7100801110(CInputStream& in) __asm__("Fn_7100801110");
+u32 ReadEnum801110(CInputStream& in) __asm__("Fn_7100801110");
 void ReadProps801150(void* out, CInputStream& in, const LooseDataScope& scope)
     __asm__("_Z15ReadProps801150P11Props801150R12CInputStreamRK14LooseDataScope");
 
@@ -12,8 +12,8 @@ struct Props800EAC {
     StreamVec3 mUnk08;  // 0x08
     u8 _14[0x4];
     u8 mUnk18[0x30];    // 0x18
-    u8 mUnk48[0x4];     // 0x48
-    u32 mUnk4C;         // 0x4C
+    u8 mProps48[0x4];   // 0x48
+    u32 mEnum4C;        // 0x4C
     f32 mUnk50;         // 0x50
     f32 mUnk54;         // 0x54
     f32 mUnk58;         // 0x58
@@ -53,7 +53,7 @@ void ReadProps800EAC(Props800EAC* p, CInputStream& in, const LooseDataScope& sco
             Fn_71004C7AD8(&p->mUnk18, in, scope);
             break;
         case 0x93ED840A:
-            p->mUnk4C = Fn_7100801110(in);  // count 370
+            p->mEnum4C = ReadEnum801110(in);  // count 370
             break;  // count 370
         case 0xBD2A15A5:
             ReadBool(&p->mUnk5D, in, scope);  // count 123
@@ -72,7 +72,7 @@ void ReadProps800EAC(Props800EAC* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnk5C, in, scope);  // count 1
             break;  // count 1
         case 0xE7D52395:
-            ReadProps801150(&p->mUnk48, in, scope);
+            ReadProps801150(&p->mProps48, in, scope);
             break;
         case 0xF646A74C:
             ReadBool(&p->mUnk60, in, scope);  // cold

@@ -3,16 +3,16 @@
 #include "types.h"
 
 struct MotionAxis {
-    virtual void v00();
-    virtual void v08();
-    virtual void v10();
-    virtual void v18();
-    virtual void v20();
-    virtual void v28();
-    virtual void v30();
-    virtual void v38();
-    virtual void v40();
-    virtual void v48();
+    virtual void Unk00();
+    virtual void Unk08();
+    virtual void Unk10();
+    virtual void Unk18();
+    virtual void Unk20();
+    virtual void Unk28();
+    virtual void Unk30();
+    virtual void Unk38();
+    virtual void Unk40();
+    virtual void Unk48();
     virtual f32 GetRate();   // 0x50
     virtual f32 GetValue();  // 0x58
 };

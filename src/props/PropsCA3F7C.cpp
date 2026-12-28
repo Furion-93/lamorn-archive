@@ -3,8 +3,8 @@
 #include "stream/PropertyReaders.h"
 
 struct PropsCA3F7C {
-    u32 mUnk00;  // 0x00
-    u32 mUnk04;  // 0x04
+    u32 mFlags00;  // 0x00
+    u32 mFlags04;  // 0x04
 };
 
 void ReadPropsCA3F7C(PropsCA3F7C* p, CInputStream& in);
@@ -20,14 +20,14 @@ void ReadPropsCA3F7C(PropsCA3F7C* p, CInputStream& in);
             {
                 u32 tmp;  // count 1000
                 ReadByteFlags(&tmp, in);  // count 1000
-                p->mUnk04 = tmp;  // count 1000
+                p->mFlags04 = tmp;  // count 1000
             }
             break;  // count 1000
         case 0xD58D4F03:
             {
                 u32 tmp;  // count 999
                 ReadByteFlags(&tmp, in);  // count 999
-                p->mUnk00 = tmp;  // count 999
+                p->mFlags00 = tmp;  // count 999
             }
             break;  // count 999
         default:

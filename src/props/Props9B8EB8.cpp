@@ -6,11 +6,11 @@ void Fn_71009B900C(void* out, CInputStream& in, const LooseDataScope& scope) __a
 
 struct Props9B8EB8 {
     u8 _00[0x8];
-    u8 mUnk08[0x10];   // 0x08
-    u8 mUnk18[0x10];   // 0x18
-    IdAndGuid mUnk28;  // 0x28
-    bool mUnk3C;       // 0x3C
-    bool mUnk3D;       // 0x3D
+    u8 mUnk08[0x10];      // 0x08
+    u8 mUnk18[0x10];      // 0x18
+    IdAndGuid mIdGuid28;  // 0x28
+    bool mUnk3C;          // 0x3C
+    bool mUnk3D;          // 0x3D
 };
 
 void ReadProps9B8EB8(Props9B8EB8* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71009B8EB8");
@@ -32,7 +32,7 @@ void ReadProps9B8EB8(Props9B8EB8* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;  // count 10000
                 ReadIdAndGuid(&tmp, in);  // count 10000
-                p->mUnk28 = tmp;  // count 10000
+                p->mIdGuid28 = tmp;  // count 10000
             }
             break;  // count 10000
         case 0x1C6F3E69:

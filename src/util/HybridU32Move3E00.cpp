@@ -1,27 +1,22 @@
 // Move constructor of a u32 list that keeps up to nine items inline and switches to a heap vector
 // (flag at +0x1C); the item pointer at +0x58 points at whichever is in use. Names are guesses.
 #include "types.h"
+#include "util/HeapArray.h"
 
-struct HeapU32Vec3E00 {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    u32* mData;     // 0x08
-};
-
-struct Pair3E00 {
+struct Pair {
     u64 a, b;
 };
 
 struct HybridU32List3E00 {
-    u32 mUnk00;              // 0x00
-    Pair3E00 mUnk08;         // 0x08
-    u32 mUnk18;              // 0x18
-    u8 mOnHeap;              // 0x1C
-    s32 mInlineCount;        // 0x20
-    u32 mInline[9];          // 0x24
-    HeapU32Vec3E00 mHeap;    // 0x48
-    u32* mItems;             // 0x58
-    u8 mUnk60;               // 0x60
+    u32 mUnk00;            // 0x00
+    Pair mUnk08;           // 0x08
+    u32 mUnk18;            // 0x18
+    u8 mOnHeap;            // 0x1C
+    s32 mInlineCount;      // 0x20
+    u32 mInline[9];        // 0x24
+    HeapArray<u32> mHeap;  // 0x48
+    u32* mItems;           // 0x58
+    u8 mUnk60;             // 0x60
 
     HybridU32List3E00(HybridU32List3E00&& o);  // 0x7100003E00
 };

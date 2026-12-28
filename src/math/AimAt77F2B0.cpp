@@ -1,14 +1,9 @@
 // Turns something that aims so that it looks at a target from where it is. A target that is too close, or not a finite
 // place, is ignored. Many different things use it, AimAhead7F0034.cpp for example. Names are guesses.
 #include "audio/AudioVec.h"
+#include "math/Functions.h"
 #include "math/Transform.h"
-
-Matrix34 LookAt(const AudioVec3* eye, const AudioVec3* target, const AudioVec3* up,
-                f32 minLength)
-    __asm__("_Z12LookAt12CDECPK9AudioVec3S1_S1_f");  // 0x710012CDEC
-
-// a call as in the original: under its own name the compiler would put the copy here
-void CopyBytes(void* dst, const void* src, size_t n) __asm__("memcpy");
+#include "util/Bytes.h"
 
 struct Aimer {
     u8 _00[0x28];
@@ -26,9 +21,9 @@ void AimAt(const AudioVec3* target, Aimer* self, const AudioVec3* up)
 void AimAt(const AudioVec3* target, Aimer* self, const AudioVec3* up) {  // hot
     AudioVec3 eye = {self->mMatrix.m[0][3], self->mMatrix.m[1][3], self->mMatrix.m[2][3]};
     AudioVec3 d = {target->x - eye.x, target->y - eye.y, target->z - eye.z};
-    if (!IsFiniteF(d.x) || !IsFiniteF(d.y) || !IsFiniteF(d.z))
+    if (!IsFinite(d.x) || !IsFinite(d.y) || !IsFinite(d.z))
         return;  // cold
-    if (!(d.x * d.x + d.y * d.y + d.z * d.z >= kSegmentEpsilon))
+    if (!(d.x * d.x + d.y * d.y + d.z * d.z >= kMinLengthSq))
         return;  // cold
     self->mTarget = *target;
     if (!self->mHasTarget)

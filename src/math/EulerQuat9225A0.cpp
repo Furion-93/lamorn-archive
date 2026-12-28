@@ -1,13 +1,9 @@
 // Quaternion {w, x, y, z} of three rotations: z by the first angle, y by the second, x by the third
 // (product of the axis-angle quaternions). Names are guesses.
-#include "types.h"
+#include "math/Types.h"
 
 extern "C" f32 sinf(f32);
 extern "C" f32 cosf(f32);
-
-struct Quat {
-    f32 w, x, y, z;
-};
 
 static inline Quat AxisAngle(f32 angle, f32 ax, f32 ay, f32 az) {
     f32 half = angle * 0.5f;

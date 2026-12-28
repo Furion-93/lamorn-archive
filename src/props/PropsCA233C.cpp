@@ -3,9 +3,9 @@
 #include "stream/PropertyReaders.h"
 
 struct PropsCA233C {
-    StreamString mUnk00;  // 0x00
-    StreamString mUnk18;  // 0x18
-    StreamString mUnk30;  // 0x30
+    StreamString mString00;  // 0x00
+    StreamString mString18;  // 0x18
+    StreamString mString30;  // 0x30
 };
 
 void ReadPropsCA233C(PropsCA233C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100CA233C");
@@ -18,13 +18,13 @@ void ReadPropsCA233C(PropsCA233C* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0xC9A28DCA:
-            ReadString(&p->mUnk00, in, scope);  // count 10000
+            ReadString(&p->mString00, in, scope);  // count 10000
             break;  // count 10000
         case 0x034CF774:
-            ReadString(&p->mUnk18, in, scope);  // count 10000
+            ReadString(&p->mString18, in, scope);  // count 10000
             break;  // count 10000
         case 0xED37AEA4:
-            ReadString(&p->mUnk30, in, scope);  // count 10000
+            ReadString(&p->mString30, in, scope);  // count 10000
             break;  // count 10000
         default:
             in.Skip(size);  // cold

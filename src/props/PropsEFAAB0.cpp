@@ -4,7 +4,7 @@
 
 struct PropsEFAAB0 {
     u8 _00[0x8];
-    IdAndGuid mUnk08;  // 0x08
+    IdAndGuid mIdGuid08;  // 0x08
 };
 
 void ReadPropsEFAAB0(PropsEFAAB0* p, CInputStream& in) __asm__("Fn_7100EFAAB0");
@@ -20,7 +20,7 @@ void ReadPropsEFAAB0(PropsEFAAB0* p, CInputStream& in) __asm__("Fn_7100EFAAB0");
             {
                 IdAndGuid tmp;  // count 10000
                 ReadIdAndGuid(&tmp, in);  // count 10000
-                p->mUnk08 = tmp;  // count 10000
+                p->mIdGuid08 = tmp;  // count 10000
             }
             break;  // count 10000
         default:

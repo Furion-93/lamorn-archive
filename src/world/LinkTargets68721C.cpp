@@ -1,11 +1,13 @@
 // Links an entity to its targets: after resolving its handles, the entity linked by kind 0x2D514AD0 (a
-// live one of type 0xBDE4AB05, else the one its parameters name) gets a new shared callback object
+// live one of type kTypeHealth, else the one its parameters name) gets a new shared callback object
 // (+0x680, the entity's +0x80 points at it); without one the missing link is reported (Fn_71006878C0).
 // Then the target list (+0x690) follows the linked target of state 0x8F04C951: created on demand and
 // switched on (kind 0xD8 entities also apply it once more), or switched off when there is none; the
 // list gets the current blend. Names are guesses.
 // Status M: equiv no difference at 74 % / 73 % (201 inputs); a broken spin count and a negated blend are
 // caught (--no-step-in). Block layout of the spin locks differs.
+#include "game/ComponentTypes.h"
+#include "util/Bytes.h"
 #include "world/FirstLinked.h"
 
 struct FrameTiming;
@@ -15,8 +17,6 @@ void YieldSpin(FrameTiming* timing) __asm__("Fn_7100614DDC");  // 0x7100614DDC
 
 void* operator new(size_t size, const char* tag, void* heap);
 extern const char kHeapTag[] __asm__("g_71013B3A56");  // "NA(0)"
-
-void* CopyBytes(void* dst, const void* src, size_t n) __asm__("Fn_710138EDC0");
 
 struct SpinLock {
     s32 mSpinCount;  // 0x00
@@ -87,22 +87,22 @@ struct GuidRefOwner {
 };
 
 struct ParamSet;
-struct EntityWorld;
 LinkEntityFL* FindEntity(const ParamSet& params, EntityWorld* world)
     __asm__("_Z16FindEntity6877DCRK8ParamSetP11EntityWorld");
 
-struct Obj6879D8 {
-    f32 PerStep() const;  // 0x71006879D8
+struct StepSource {
+    f32 PerStep() const __asm__("_ZNK9Obj6879D87PerStepEv");  // 0x71006879D8
 };
 
 struct TargetList;
 struct World0C3ED4;
-void ApplyBlendToTargets(TargetList* list, World0C3ED4* world, void* unused, void* ctx, f32 blend)
+void ApplyBlend(TargetList* list, World0C3ED4* world, void* unused, void* ctx, f32 blend)
     __asm__("_Z25ApplyBlendToTargets0C3ED4P16TargetList0C3ED4P11World0C3ED4PvS3_f");
 
 struct ActiveWorld43F518;
-struct ActiveList43F518 {
-    void SetActive(ActiveWorld43F518* world, void* unused, bool on);  // 0x710043F518
+struct ActiveList {
+    void SetActive(ActiveWorld43F518* world, void* unused, bool on)
+        __asm__("_ZN16ActiveList43F5189SetActiveEP17ActiveWorld43F518Pvb");  // 0x710043F518
 };
 
 // the target list (0xD8 bytes)
@@ -121,9 +121,9 @@ struct TargetsPtr {
 void MoveTargets(TargetsPtr* dst, TargetsPtr* src) __asm__("Fn_71004523D0");
 void ResetBufferOwnerC8(TargetsPtr* slot) __asm__("_Z18ResetBufferOwnerC8PP13BufferOwnerC8");
 void PrepareTargets(Targets* t) __asm__("Fn_7100452304");
-void FillTargets(Targets* t, LinkWorldFL* world, void* self, u32 state) __asm__("Fn_710043FF54");
-void StartTargets(Targets* t, LinkWorldFL* world, void* self) __asm__("Fn_710044053C");
-void ReportMissing(void* objects, u32 id, void* unk, u32 unk2) __asm__("Fn_71006878C0");
+void FillTargets(Targets* t, EntityWorld* world, void* self, u32 state) __asm__("Fn_710043FF54");
+void StartTargets(Targets* t, EntityWorld* world, void* self) __asm__("Fn_710044053C");
+void RequestDelete(void* objects, u32 id, void* unk, u32 unk2) __asm__("Fn_71006878C0");
 
 struct Placement {
     u8 _00[0x38];
@@ -143,16 +143,16 @@ struct Self : LinkEntityFL {
     Targets* mTargets;  // 0x690
 };
 
-void LinkTargets(Self* self, LinkWorldFL* world) __asm__("fn_710068721C");
+void LinkTargets(Self* self, EntityWorld* world) __asm__("fn_710068721C");
 
 // 0x710068721C
-void LinkTargets(Self* self, LinkWorldFL* world) {
+void LinkTargets(Self* self, EntityWorld* world) {
     ((GuidRefOwner*)self)->ResolveHandles((GuidIdWorld*)world);
-    LinkEntityFL* linked = FindFirstLinked(self, world, 0x2D514AD0, 0xBDE4AB05, 0xBDE4AB05);
+    LinkEntityFL* linked = FindFirstLinked(self, world, 0x2D514AD0, kTypeHealth, kTypeHealth);
     if (!linked)
-        linked = FindEntity(*self->mParams, (EntityWorld*)world);
+        linked = FindEntity(*self->mParams, world);
     if (!linked) {
-        ReportMissing(world->mObjects, self->mId, nullptr, 0);
+        RequestDelete(world->mObjectTable, self->mId, nullptr, 0);
     } else {
         Callback* cb = new (kHeapTag, nullptr) Callback;
         cb->mOwner = self;
@@ -189,11 +189,11 @@ void LinkTargets(Self* self, LinkWorldFL* world) {
             delete c;
         *(void**)((u8*)linked + 0x80) = self->mCallback.mObject;
     }
-    s32 target = FindLinkedTarget((CEntityComponent*)self, (World0A6F8C*)world->mObjects, 0x8F04C951);
+    s32 target = FindLinkedTarget((CEntityComponent*)self, (World0A6F8C*)world->mObjectTable, 0x8F04C951);
     if (target == -1) {
         if (!self->mTargets)
             return;
-        ((ActiveList43F518*)self->mTargets)->SetActive((ActiveWorld43F518*)world, self, false);
+        ((ActiveList*)self->mTargets)->SetActive((ActiveWorld43F518*)world, self, false);
     } else {
         if (!self->mTargets) {
             TargetsPtr fresh;
@@ -211,23 +211,23 @@ void LinkTargets(Self* self, LinkWorldFL* world) {
         PrepareTargets(self->mTargets);
         FillTargets(self->mTargets, world, self, 0x8F04C951);
         if ((self->mFlags & 0xF8) == 0xD8) {
-            ((ActiveList43F518*)self->mTargets)->SetActive((ActiveWorld43F518*)world, self, true);
+            ((ActiveList*)self->mTargets)->SetActive((ActiveWorld43F518*)world, self, true);
             StartTargets(self->mTargets, world, self);
             Targets* t = self->mTargets;
-            f32 v = ((const Obj6879D8*)self)->PerStep();
+            f32 v = ((const StepSource*)self)->PerStep();
             Blend blend;
             blend.mId = self->mId;
             blend.mValid = true;
-            CopyBytes(blend.mMatrix, (*(Placement**)((u8*)self + 0x20))->mMatrix, sizeof(blend.mMatrix));
-            ApplyBlendToTargets((TargetList*)t, (World0C3ED4*)world, self, &blend, v);
+            CopyBytes(blend.mMatrix, ((Placement*)self->mParams)->mMatrix, sizeof(blend.mMatrix));
+            ApplyBlend((TargetList*)t, (World0C3ED4*)world, self, &blend, v);
         }
     }
     if (Targets* t = self->mTargets) {
-        f32 v = ((const Obj6879D8*)self)->PerStep();
+        f32 v = ((const StepSource*)self)->PerStep();
         Blend blend;
         blend.mId = self->mId;
-        CopyBytes(blend.mMatrix, (*(Placement**)((u8*)self + 0x20))->mMatrix, sizeof(blend.mMatrix));
+        CopyBytes(blend.mMatrix, ((Placement*)self->mParams)->mMatrix, sizeof(blend.mMatrix));
         blend.mValid = true;
-        ApplyBlendToTargets((TargetList*)t, (World0C3ED4*)world, self, &blend, v);
+        ApplyBlend((TargetList*)t, (World0C3ED4*)world, self, &blend, v);
     }
 }

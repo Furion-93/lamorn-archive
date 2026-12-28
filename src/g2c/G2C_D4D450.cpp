@@ -2,7 +2,7 @@
 // AimWeightB77648.cpp uses it. Names are guesses.
 #include "audio/AudioVec.h"
 
-struct Matrix34_D4D450 {
+struct Matrix34 {
     [[gnu::always_inline]] AudioVec3 GetAxis(s32 axis) const { return {m[0][axis], m[1][axis], m[2][axis]}; }
     [[gnu::always_inline]] void SetAxis(s32 axis, const AudioVec3& v) {
         m[0][axis] = v.x;
@@ -17,10 +17,10 @@ struct Matrix34_D4D450 {
     return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x};
 }
 
-void Orthonormalize(Matrix34_D4D450* self, s32 axis) __asm__("Fn_7100D4D450");
+void Orthonormalize(Matrix34* self, s32 axis) __asm__("Fn_7100D4D450");
 
 // 0x7100D4D450
-void Orthonormalize(Matrix34_D4D450* self, s32 axis) {
+void Orthonormalize(Matrix34* self, s32 axis) {
     s32 second_axis = (axis + 1) % 3;
     s32 third_axis = (axis + 2) % 3;
 

@@ -22,17 +22,17 @@ struct Slot {
     s32 mState;  // 0x04
 };
 
-struct StateTasks4158E0 {
+struct StateTasks {
     Slot mSlots[2];  // 0x00
     u8 unk10[8];
     Task4158E0* mTasks;    // 0x18
 
-    void SetState(u32 slot, s32 state);  // 0x71004158E0
+    void SetState(u32 slot, s32 state) __asm__("_ZN16StateTasks4158E08SetStateEji");  // 0x71004158E0
 };
 
 // M: the original branches per handler (tail-duplicating the list append); clang selects the handler
 // 0x71004158E0
-void StateTasks4158E0::SetState(u32 slot, s32 state) {
+void StateTasks::SetState(u32 slot, s32 state) {
     s32* cur = &mSlots[slot & 1].mState;
     if (*cur == state)
         return;

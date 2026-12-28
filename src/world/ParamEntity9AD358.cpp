@@ -49,9 +49,9 @@ TypedEntity* ParamEntity(const Params* params, EntityWorld* world)
 TypedEntity* ParamEntity(const Params* params, EntityWorld* world) {  // hot
     u32 handle = params->Lookup(0x49AD3E69);  // inline Lookup
     TypedEntity* e;
-    if (handle == 0xFFFFFFFF || !(e = (TypedEntity*)world->mEntries[handle & 0x1FFFF].mEntity) ||  // count 10
-        e->mHandle != handle || (e->mFlags & 6) != 2 || e->GetTypeId() != 0x49AD3E69 ||  // count 10
-        e->GetTypeId() != 0x49AD3E69)  // count 10
+    if (handle == kNullHandle || !(e = (TypedEntity*)world->mEntries[SlotOf(handle)].mEntity) ||  // count 10
+        e->mHandle != handle || !IsAlive(e) || e->GetTypeId() != 0x49AD3E69 ||                    // count 10
+        e->GetTypeId() != 0x49AD3E69)                                                             // count 10
         e = nullptr;
     return e;
 }

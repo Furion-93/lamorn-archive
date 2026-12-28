@@ -6,6 +6,7 @@
 #include "types.h"
 #include "memory/Alloc.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 
 extern "C" void* memset(void* dst, int c, size_t n);
 void Free(void* ptr);  // 0x7100002A38
@@ -33,22 +34,16 @@ struct Record {
     u32 mData[5];
 };
 
-struct Array {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    Record* mData;  // 0x08
-};
-
 struct Body {
-    Array mA;  // 0x38
+    HeapArray<Record> mA;  // 0x38
     u8 _48[0x10];
-    Array mB;  // 0x58
+    HeapArray<Record> mB;  // 0x58
     u8 _68[0x30];
-    Array mC;  // 0x98
+    HeapArray<Record> mC;  // 0x98
     u8 _A8[0x10];
 };
 
-struct Component5F08DC {
+struct BodyComponent {
     void* mVtable;  // 0x00
     Owned mOwnerA;  // 0x08
     u32 mId;        // 0x18
@@ -71,10 +66,10 @@ struct Component5F08DC {
     u8 mUnkF8;      // 0xF8
 };
 
-void InitComponent(Component5F08DC* self, Desc* desc) __asm__("Fn_71005F08DC");
+void InitComponent(BodyComponent* self, Desc* desc) __asm__("Fn_71005F08DC");
 
 // 0x71005F08DC
-void InitComponent(Component5F08DC* self, Desc* desc) {
+void InitComponent(BodyComponent* self, Desc* desc) {
     self->mVtable = vt_71017BDA60;  // hot
     self->mOwnerA.mOwned = desc->mOwnerA.mOwned;
     self->mOwnerA.mPtr = desc->mOwnerA.mPtr;
@@ -97,7 +92,7 @@ void InitComponent(Component5F08DC* self, Desc* desc) {
     self->mUnkF0 = 0;
     self->mUnkF8 = 0;
 
-    Array* a = &self->mBody.mA;
+    HeapArray<Record>* a = &self->mBody.mA;
     {
         Record* data = (Record*)operator new[](8 * sizeof(Record), "NA(0)", nullptr);
         Record* src = a->mData;

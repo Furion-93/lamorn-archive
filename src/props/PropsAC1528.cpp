@@ -4,12 +4,12 @@
 
 struct PropsAC1528 {
     u8 _00[0x8];
-    IdAndGuid mUnk08;  // 0x08
-    u32 mUnk1C;        // 0x1C
-    u32 mUnk20;        // 0x20
-    IdAndGuid mUnk24;  // 0x24
-    IdAndGuid mUnk38;  // 0x38
-    u32 mUnk4C;        // 0x4C
+    IdAndGuid mIdGuid08;  // 0x08
+    u32 mFlags1C;         // 0x1C
+    u32 mFlags20;         // 0x20
+    IdAndGuid mIdGuid24;  // 0x24
+    IdAndGuid mIdGuid38;  // 0x38
+    u32 mUnk4C;           // 0x4C
 };
 
 void ReadPropsAC1528(PropsAC1528* p, CInputStream& in) __asm__("Fn_7100AC1528");
@@ -25,35 +25,35 @@ void ReadPropsAC1528(PropsAC1528* p, CInputStream& in) {
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk24 = tmp;
+                p->mIdGuid24 = tmp;
             }
             break;
         case 0x7045B21D:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mIdGuid08 = tmp;
             }
             break;
         case 0xAE5660EB:
             {
                 u32 tmp;
                 ReadByteFlags(&tmp, in);
-                p->mUnk20 = tmp;
+                p->mFlags20 = tmp;
             }
             break;
         case 0x5E809CFC:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk38 = tmp;
+                p->mIdGuid38 = tmp;
             }
             break;
         case 0xFE29CD9A:
             {
                 u32 tmp;
                 ReadByteFlags(&tmp, in);
-                p->mUnk1C = tmp;
+                p->mFlags1C = tmp;
             }
             break;
         case 0x76F5A7FB:

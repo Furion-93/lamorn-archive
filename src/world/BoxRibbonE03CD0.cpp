@@ -5,9 +5,9 @@
 // Status M: hand-made states (tools/synth/BoxRibbonE03CD0.py, equiv --real --no-step-in with the options given
 // there): no difference at 100 % / 99 % in 64 states, 17/24 mutations noticed (the rest only in the bounds and a
 // vertex passed on the stack, weak). Fn_710070C780 counts s0-s7 as read, so the bounds' max z is left in s2.
+#include "math/Functions.h"
 #include "world/PathMesh.h"
 
-void NormalizeInPlace(AudioVec3* v) __asm__("_Z22NormalizeInPlace66BAECP9AudioVec3");
 extern const MeshBounds kEmptyBounds __asm__("g_71013C2E70");  // min 1e12, max -1e12
 
 void* BuildPipeMesh(PathMover* mover, const AudioVec3* firstUp, void* material, f32 step, f32 width, f32 height,
@@ -48,13 +48,13 @@ namespace {
     AudioVec3 left = {pos.x - half.x, pos.y - half.y, pos.z - half.z};
     AudioVec3 right = {pos.x + half.x, pos.y + half.y, pos.z + half.z};
     AudioVec3 v = {left.x - halfHeight0, left.y - halfHeight, left.z - halfHeight0};
-    PushVertex(&vertices, &v);
+    PushVec3(&vertices, &v);
     v = {right.x - halfHeight0, right.y - halfHeight, right.z - halfHeight0};
-    PushVertex(&vertices, &v);
+    PushVec3(&vertices, &v);
     v = {left.x + halfHeight0, left.y + halfHeight, left.z + halfHeight0};
-    PushVertex(&vertices, &v);
+    PushVec3(&vertices, &v);
     v = {right.x + halfHeight0, right.y + halfHeight, right.z + halfHeight0};
-    PushVertex(&vertices, &v);
+    PushVec3(&vertices, &v);
 }
 
 // Triangles of vertices counted from `first` on, all with the one material

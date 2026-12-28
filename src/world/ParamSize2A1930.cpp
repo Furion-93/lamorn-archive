@@ -1,6 +1,7 @@
 // A size value (f32) for a parameter set: taken from the entity the parameters link under one of several
 // names (a callback, a stored value, half the larger horizontal extent of a bounding box), else 0 or 0.5
 // depending on which other names are present. Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 
 extern const u32 kParamDefault;  // 0x71013CE3C0, returned for a missing name
@@ -118,10 +119,10 @@ static inline SizeEntity* FindSized(EntityWorld* world, u32 handle, u32 type) {
 }
 
 static inline Volume* FindVolume(EntityWorld* world, u32 handle, u32 type) {
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return nullptr;
-    Volume* e = (Volume*)world->mEntries[handle & 0x1FFFF].mEntity;
-    if (e && e->mHandle == handle && (e->mFlags & 6) == 2 && e->GetKindId() == type && e->GetKindId() == type)
+    Volume* e = (Volume*)world->mEntries[SlotOf(handle)].mEntity;
+    if (e && e->mHandle == handle && IsAlive(e) && e->GetKindId() == type && e->GetKindId() == type)
         return e;
     return nullptr;
 }
@@ -134,13 +135,13 @@ static inline f32 HalfExtent(const Box& b) {
     return __builtin_fabsf(d) < kSizeEpsilon ? 0.5f : d;
 }
 
-f32 ParamSize(EntityWorld* world, const Params* params, s32 mode)
+f32 GetTargetSize(EntityWorld* world, const Params* params, s32 mode)
     __asm__("_Z15ParamSize2A1930P11EntityWorldPK12Params2A1930i");  // 0x71002A1930
 
 // M: 0x8D4 vs 0x940 bytes; the original repeats the name lookup per path and keeps the default-value
 // address in its own blocks
 // 0x71002A1930
-f32 ParamSize(EntityWorld* world, const Params* params, s32 mode) {
+f32 GetTargetSize(EntityWorld* world, const Params* params, s32 mode) {
     if (params->mFlags & 0x80) {
         if (SizeEntity* e = FindSized(world, params->Get(0x97EE0FEA), 0x97EE0FEA)) {
             s32 n = e->mCallbackCount - 1;
@@ -164,16 +165,16 @@ f32 ParamSize(EntityWorld* world, const Params* params, s32 mode) {
             }
         }
     }
-    if (SizeEntity* e = FindSized(world, params->Get(0x3254E042), 0x3254E042))
+    if (SizeEntity* e = FindSized(world, params->Get(kTypeTargetable), kTypeTargetable))
         return e->GetData()->m4C;
     if (Volume* v = FindVolume(world, params->Get2(0x3F069BE4), 0x3F069BE4))
         return HalfExtent(v->GetBox(world));
-    u32 handle = params->Get(0x21C57D2B);
-    if (handle == 0xFFFFFFFF)
-        handle = params->Get2(0x0FBBDACD);
-    if (handle != 0xFFFFFFFF) {
-        Volume* v = (Volume*)world->mEntries[handle & 0x1FFFF].mEntity;
-        if (v && v->mHandle == handle && (v->mFlags & 6) == 2 && v->GetKindId() == 0x0FBBDACD) {
+    u32 handle = params->Get(kTypeCharacterPhysics);
+    if (handle == kNullHandle)
+        handle = params->Get2(kMoverClass);
+    if (handle != kNullHandle) {
+        Volume* v = (Volume*)world->mEntries[SlotOf(handle)].mEntity;
+        if (v && v->mHandle == handle && IsAlive(v) && v->GetKindId() == kMoverClass) {
             if (ShapeOwner* owner = v->GetOwner(world)) {
                 Shape* shape = owner->mShape;
                 SharedCount* count = owner->mCount;
@@ -188,11 +189,11 @@ f32 ParamSize(EntityWorld* world, const Params* params, s32 mode) {
             }
         }
     }
-    if (params->Get(0x931B692F) != 0xFFFFFFFF)
+    if (params->Get(kTypeInteraction) != kNullHandle)
         return 0.0f;
-    if (params->Get(0xC0366DC7) != 0xFFFFFFFF)
+    if (params->Get(kTypeCoverPoint) != kNullHandle)
         return 0.0f;
-    if (params->Get(0x9E20D0AF) != 0xFFFFFFFF)
+    if (params->Get(0x9E20D0AF) != kNullHandle)
         return 0.0f;
-    return params->Get(0xD898656D) == 0xFFFFFFFF ? 0.5f : 0.0f;
+    return params->Get(kTypeFollowerValueForwarder) == kNullHandle ? 0.5f : 0.0f;
 }

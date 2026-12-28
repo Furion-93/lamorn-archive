@@ -45,13 +45,13 @@ void CopySource(void* dst, void* src) __asm__("Fn_710023D2A0");
 void ConstructObject(void* self, u64 arg, SourceOwner* copy, void* src, SharedMatrix* matrix, bool flag)
     __asm__("Fn_710023D3A4");
 
-void* MakeHooked23D148(void* src, u64 arg, bool flag) __asm__("Fn_710023D148");
+void* MakeHooked(void* src, u64 arg, bool flag) __asm__("Fn_710023D148");
 
 // M: equiv EQUAL at 90 % / 91 % (99 inputs, no notes)
 // 0x710023D148
-void* MakeHooked23D148(void* src, u64 arg, bool flag) {
+void* MakeHooked(void* src, u64 arg, bool flag) {
     MakeHook hook = gMakeHook;
-    if (hook && hook != &MakeHooked23D148)
+    if (hook && hook != &MakeHooked)
         return hook(src, arg, flag);
     NoAllocator allocator;
     SharedMatrix matrix = MakeSharedMatrix(&allocator);

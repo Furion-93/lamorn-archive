@@ -3,7 +3,7 @@
 #include "util/DeferredSignal.h"
 
 void InvokeSignals26870(SignalHolders* self, u8* ctx, f32 dt) __asm__("fn_7100026870");  // 0x7100026870
-void InvokeSignals26D10(SignalHolders* self, u8* ctx, f32 dt) __asm__("fn_7100026D10");  // 0x7100026D10
+void InvokeSignals(SignalHolders* self, u8* ctx, f32 dt) __asm__("fn_7100026D10");  // 0x7100026D10
 void InvokeSignals27010(SignalHolders* self, u8* ctx, f32 dt) __asm__("fn_7100027010");  // 0x7100027010
 void InvokeSignals27910(SignalHolders* self, u8* ctx, f32 dt) __asm__("Fn_7100027910");  // 0x7100027910
 void InvokeSignals27F10(SignalHolders* self, u8* ctx, f32 dt) __asm__("Fn_7100027F10");  // 0x7100027F10
@@ -18,7 +18,7 @@ void InvokeSignals26870(SignalHolders* self, u8* ctx, f32 dt) {
 }
 
 // 0x7100026D10
-void InvokeSignals26D10(SignalHolders* self, u8* ctx, f32 dt) {
+void InvokeSignals(SignalHolders* self, u8* ctx, f32 dt) {
     InvokeScaledSignals<0x4C0>(self, ctx, dt);
 }
 

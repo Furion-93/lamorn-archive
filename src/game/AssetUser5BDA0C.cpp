@@ -5,6 +5,7 @@
 // natively); the destruction of an engaged member at 0x208 cannot run (0x288 is cleared just before).
 #include "game/AssetAcquire.h"
 #include "game/AssetUserBase.h"
+#include "util/Bytes.h"
 #include "util/KeyedSharedPtr.h"
 #include "util/VectorInsert.h"  // placement new
 
@@ -14,7 +15,6 @@ void InitGuidSlotHandle(GuidSlotHandle* self, const Id108120* id, u32 arg)
     __asm__("_Z24InitGuidSlotHandle108120P20GuidSlotHandle108120PK8Id108120j");  // 0x7100108120
 extern ENGINE_API const Id108120 gInvalidIdGot131530;  // GOT entry 0x71018231E8
 
-void Copy(void* dst, const void* src, size_t n) __asm__("memcpy");
 struct Obj576D44;
 void ConstructPart(Obj576D44* self) __asm__("Fn_7100576D44");  // 0x7100576D44
 void Register(void* list, void* obj) __asm__("Fn_71005BDEA0");  // 0x71005BDEA0
@@ -114,7 +114,7 @@ void InitAssetUser(AssetUser* self, Owner* owner, u32 kind, Desc* desc, Resource
     self->mVtable = kVtable;
     ConstructPart((Obj576D44*)self->mPart);
     self->mUnk168 = false;
-    Copy(&self->mTransform, kIdentity, sizeof(Transform));
+    CopyBytes(&self->mTransform, kIdentity, sizeof(Transform));
     self->mUnk19C[0] = 0;
     self->mUnk19C[1] = 0;
     self->mUnk1A4 = 0;
@@ -124,7 +124,7 @@ void InitAssetUser(AssetUser* self, Owner* owner, u32 kind, Desc* desc, Resource
     self->mUnk1C0 = 0;
     new ((void*)&self->mUnk1C8) TRef<RefCounted>(&gEmptyKeyedObject);
     self->mUnk1D0 = desc->mUnk44;
-    Copy(&self->mTransform2, kIdentity, sizeof(Transform));
+    CopyBytes(&self->mTransform2, kIdentity, sizeof(Transform));
     self->mHasHandle = false;
     self->mUnk290 = 0;
     if (self->mIsActive)

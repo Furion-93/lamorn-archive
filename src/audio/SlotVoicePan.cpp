@@ -1,28 +1,24 @@
 // The slot's pan values for a voice and the default speaker mix. Names are guesses.
 #include "audio/SlotVoice.h"
+#include "math/Vectors.h"
 #include "util/FastMath.h"
-
-static inline f32 Clamp1(f32 x) {
-    f32 v = -1.0f - x >= 0.0f ? -1.0f : x;
-    return v - 1.0f >= 0.0f ? 1.0f : v;
-}
 
 // 0x7100B89BB4: left/right from the sound's pan curve (at the slot's fixed input when it has one)
 f32 GetSlotPan(AudioSlot* slot, const SoundCurve* curve, CurveCache* cache, f32 time) {
-    f32 x = *(f32*)((u8*)slot + 0x74);
+    f32 x = slot->mPanInput;
     if (x < 0.0f)
         x = time;
     f32 v = curve->Evaluate(x, cache);
-    return Clamp1(v + *(f32*)((u8*)slot + 0x6C) + *(f32*)((u8*)slot + 0x70));
+    return vec::ClampSigned(v + slot->mPanOffsets[0] + slot->mPanOffsets[1]);
 }
 
 // 0x7100B89CC4: front/back
 f32 GetSlotPanDepth(AudioSlot* slot, const SoundCurve* curve, CurveCache* cache, f32 time) {
-    f32 x = *(f32*)((u8*)slot + 0x84);
+    f32 x = slot->mDepthInput;
     if (x < 0.0f)
         x = time;
     f32 v = curve->Evaluate(x, cache);
-    return Clamp1(v + *(f32*)((u8*)slot + 0x7C) + *(f32*)((u8*)slot + 0x80));
+    return vec::ClampSigned(v + slot->mDepthOffsets[0] + slot->mDepthOffsets[1]);
 }
 
 u32 CountChannels(u32 format);  // 0x710012B6A0
@@ -85,8 +81,8 @@ static inline void ResizeOutputs(VoiceOutputs* out, u32 n) {
 // 0x7100DCD370: an unpositioned sound: each output kind to its speakers by the left/right and
 // front/back pan
 void PanStereo(const void* format, const f32* pan, VoiceOutputs* out) {
-    f32 lr = Clamp1(pan[0]);
-    f32 fb = Clamp1(pan[1]);
+    f32 lr = vec::ClampSigned(pan[0]);
+    f32 fb = vec::ClampSigned(pan[1]);
     f32 left = 1.0f - lr;
     if (!(lr > 0.0f))
         left = 1.0f;

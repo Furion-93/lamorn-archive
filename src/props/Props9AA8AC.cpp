@@ -4,10 +4,10 @@
 
 struct Props9AA8AC {
     u8 _00[0x8];
-    StreamCurve mUnk08;  // 0x08
-    f32 mUnk38;          // 0x38
-    f32 mUnk3C;          // 0x3C
-    bool mUnk40;         // 0x40
+    StreamCurve mCurve08;  // 0x08
+    f32 mUnk38;            // 0x38
+    f32 mUnk3C;            // 0x3C
+    bool mUnk40;           // 0x40
 };
 
 void ReadProps9AA8AC(Props9AA8AC* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71009AA8AC");
@@ -20,7 +20,7 @@ void ReadProps9AA8AC(Props9AA8AC* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0xECC40E43:
-            ReadCurveInto(&p->mUnk08, in, scope);  // count 10000
+            ReadCurveInto(&p->mCurve08, in, scope);  // count 10000
             break;  // count 10000
         case 0x47B81A1A:
             ReadBool(&p->mUnk40, in, scope);  // count 500

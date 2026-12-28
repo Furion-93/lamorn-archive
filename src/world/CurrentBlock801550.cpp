@@ -2,9 +2,8 @@
 // object (world + 0x6F0268) keeps handles in a ring (data +0x58, position +0x60, offset +0x70, count
 // +0x74); the entry `offset` steps back is looked up in the object table and must be alive and of
 // type 0x088E7782. Otherwise the shared default block. Names are guesses.
-#include "world/ObjectTable.h"
-
-const void* GetDefaultBlock() __asm__("Fn_71001CFE90");  // 0x71001CFE90, 0x14 bytes
+#include "game/EntityWorld.h"
+#include "util/DefaultId20.h"
 
 struct History {
     u8 unk00[0x58];
@@ -20,26 +19,11 @@ struct BlockInfo {
     u8 mBlock[0x14];  // 0x08
 };
 
-struct BlockObject {
-    u8 unk00[0x30];
-    BlockInfo* mInfo;  // 0x30
-};
-
-struct World {
-    union {
-        ObjectTable mTable;  // 0x0
-        struct {
-            u8 _000000[0x6F0268];
-            History* mPlayer;  // 0x6F0268, a component of the player
-        };
-    };
-};
-
-const void* CurrentBlock(World* world) __asm__("_Z18CurrentBlock801550P11World801550");  // 0x7100801550
+const void* CurrentBlock(EntityWorld* world) __asm__("_Z18CurrentBlock801550P11World801550");  // 0x7100801550
 
 // 0x7100801550
-const void* CurrentBlock(World* world) {  // hot
-    History* history = world->mPlayer;
+const void* CurrentBlock(EntityWorld* world) {  // hot
+    History* history = (History*)world->mPlayer;
     if (history->mCount != 0) {
         u32* handles = history->mHandles;
         u64 pos = history->mPosition;
@@ -49,10 +33,10 @@ const void* CurrentBlock(World* world) {  // hot
         if (pos < back)
             index = pos;
         u32 handle = handles[index];
-        if (handle != 0xFFFFFFFF) {
-            WorldObject* obj = world->mTable.mSlots[handle & 0x1FFFF].mObject;
-            if (obj && obj->mId == handle && (obj->mFlags & 6) == 2 && obj->GetTypeHash() == 0x088E7782)
-                return ((BlockObject*)obj)->mInfo->mBlock;
+        if (handle != kNullHandle) {
+            EntityBase* obj = world->mEntries[SlotOf(handle)].mEntity;
+            if (obj && obj->mHandle == handle && IsAlive(obj) && obj->GetTypeId() == 0x088E7782)
+                return ((BlockInfo*)obj->mProps)->mBlock;
         }
     }
     return GetDefaultBlock();  // cold

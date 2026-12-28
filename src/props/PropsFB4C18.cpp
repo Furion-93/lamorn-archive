@@ -7,18 +7,18 @@ void Fn_710076EAF0(void* out, CInputStream& in, const LooseDataScope& scope) __a
 
 struct PropsFB4C18 {
     u8 _00[0x8];
-    u8 mUnk08[0x10];  // 0x08
-    u8 mUnk18[0x30];  // 0x18
-    u32 mUnk48;       // 0x48
-    u32 mUnk4C;       // 0x4C
-    u32 mUnk50;       // 0x50
-    f32 mUnk54;       // 0x54
-    f32 mUnk58;       // 0x58
-    f32 mUnk5C;       // 0x5C
-    bool mUnk60;      // 0x60
-    bool mUnk61;      // 0x61
-    bool mUnk62;      // 0x62
-    bool mUnk63;      // 0x63
+    u8 mUnk08[0x10];    // 0x08
+    u8 mProps18[0x30];  // 0x18
+    u32 mUnk48;         // 0x48
+    u32 mUnk4C;         // 0x4C
+    u32 mUnk50;         // 0x50
+    f32 mUnk54;         // 0x54
+    f32 mUnk58;         // 0x58
+    f32 mUnk5C;         // 0x5C
+    bool mUnk60;        // 0x60
+    bool mUnk61;        // 0x61
+    bool mUnk62;        // 0x62
+    bool mUnk63;        // 0x63
 };
 
 void ReadPropsFB4C18(PropsFB4C18* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100FB4C18");
@@ -34,7 +34,7 @@ void ReadPropsFB4C18(PropsFB4C18* p, CInputStream& in, const LooseDataScope& sco
             Fn_710076EAF0(&p->mUnk08, in, scope);  // count 1000
             break;  // count 1000
         case 0x14F4AE3A:
-            ReadProps4B0F58(&p->mUnk18, in, scope);  // count 1000
+            ReadProps4B0F58(&p->mProps18, in, scope);  // count 1000
             break;  // count 1000
         case 0x740060A8:
             ReadLongValue(&p->mUnk48, in, scope);  // count 1000

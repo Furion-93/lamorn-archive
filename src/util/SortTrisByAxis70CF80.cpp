@@ -3,6 +3,7 @@
 // the median of first, middle and last (Hoare partition), the left part recursively, the right part in
 // the loop (like QuickSortRec1261A80.cpp, with the helpers inlined). Names are guesses.
 #include "types.h"
+#include "util/HeapArray.h"
 
 struct TriIndices {
     s32 a, b, c;
@@ -13,17 +14,10 @@ struct Vec3 {
     f32 v[3];
 };
 
-template <typename T>
-struct Array {
-    s32 mCount;
-    s32 mCapacity;
-    T* mData;  // 0x08
-};
-
 struct TriSortKey {
-    Array<TriIndices>* mTris;  // 0x00
-    Array<Vec3>* mVerts;       // 0x08
-    const s32* mAxis;          // 0x10
+    HeapArray<TriIndices>* mTris;  // 0x00
+    HeapArray<Vec3>* mVerts;       // 0x08
+    const s32* mAxis;              // 0x10
 
     f32 Centroid(s32 tri) const {
         const TriIndices& t = mTris->mData[tri];

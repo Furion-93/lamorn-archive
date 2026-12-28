@@ -6,12 +6,12 @@ void ReadProps8E14CC(void* out, CInputStream& in, const LooseDataScope& scope) _
 
 struct Props8E1380 {
     u8 _00[0x8];
-    u8 mUnk08[0x130];      // 0x08
-    StreamString mUnk138;  // 0x138
-    bool mUnk150;          // 0x150
-    bool mUnk151;          // 0x151
-    bool mUnk152;          // 0x152
-    bool mUnk153;          // 0x153
+    u8 mProps08[0x130];       // 0x08
+    StreamString mString138;  // 0x138
+    bool mUnk150;             // 0x150
+    bool mUnk151;             // 0x151
+    bool mUnk152;             // 0x152
+    bool mUnk153;             // 0x153
 };
 
 void ReadProps8E1380(Props8E1380* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71008E1380");
@@ -24,7 +24,7 @@ void ReadProps8E1380(Props8E1380* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0x5BA45DCF:
-            ReadProps8E14CC(&p->mUnk08, in, scope);  // count 1111
+            ReadProps8E14CC(&p->mProps08, in, scope);  // count 1111
             break;  // count 1111
         case 0x39EAC697:
             ReadBool(&p->mUnk150, in, scope);  // count 3333
@@ -36,7 +36,7 @@ void ReadProps8E1380(Props8E1380* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnk152, in, scope);  // count 250
             break;  // count 250
         case 0xBB3ED260:
-            ReadString(&p->mUnk138, in, scope);  // count 41
+            ReadString(&p->mString138, in, scope);  // count 41
             break;  // count 41
         case 0x6D062296:
             ReadBool(&p->mUnk153, in, scope);  // count 13

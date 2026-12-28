@@ -3,15 +3,15 @@
 #include "stream/PropertyReaders.h"
 
 void Fn_71006F2860(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71006F2860");
-void Fn_7100B5C240(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100B5C240");
+void ReadArrayB5C240(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100B5C240");
 
 struct PropsB5C0EC {
-    IdAndGuid mUnk00;  // 0x00
+    IdAndGuid mIdGuid00;  // 0x00
     u8 _14[0x4];
-    u8 mUnk18[0x20];   // 0x18
-    u8 mUnk38[0x20];   // 0x38
-    bool mUnk58;       // 0x58
-    bool mUnk59;       // 0x59
+    u8 mUnk18[0x20];      // 0x18
+    u8 mArray38[0x20];    // 0x38
+    bool mUnk58;          // 0x58
+    bool mUnk59;          // 0x59
 };
 
 void ReadPropsB5C0EC(PropsB5C0EC* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100B5C0EC");
@@ -27,7 +27,7 @@ void ReadPropsB5C0EC(PropsB5C0EC* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;  // count 100
                 ReadIdAndGuid(&tmp, in);  // count 100
-                p->mUnk00 = tmp;  // count 100
+                p->mIdGuid00 = tmp;  // count 100
             }
             break;  // count 100
         case 0xA19B5619:
@@ -37,7 +37,7 @@ void ReadPropsB5C0EC(PropsB5C0EC* p, CInputStream& in, const LooseDataScope& sco
             Fn_71006F2860(&p->mUnk18, in, scope);  // count 1
             break;  // count 1
         case 0x8A469E0F:
-            Fn_7100B5C240(&p->mUnk38, in, scope);  // count 1
+            ReadArrayB5C240(&p->mArray38, in, scope);  // count 1
             break;  // count 1
         case 0xB92BBBA3:
             ReadBool(&p->mUnk59, in, scope);  // count 1

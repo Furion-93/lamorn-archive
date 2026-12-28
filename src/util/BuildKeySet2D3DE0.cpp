@@ -11,6 +11,7 @@
 //     --native 0x710029F3B0,0x71002D4A00,0x71002D4950,0x71002D4AB0,0x7100F894F0,0x7100F89590
 #include "types.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 #include "util/NameFourCC.h"
 
 void Free(void* ptr);
@@ -44,20 +45,6 @@ void MergeNoBuf(u32* first, u64* firstVal, u32* middle, u64* middleVal, u32* las
                 s64 len1, s64 len2, KeyLess comp)
     __asm__("_Z16MergeNoBuf2D4AB0PjPmS_S0_S_S0_ll13KeyLess2D4AB0");  // 0x71002D4AB0
 
-struct KeyVec {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    u32* mData;     // 0x08
-
-};
-
-struct ValueVec {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    u64* mData;     // 0x08
-
-};
-
 template <typename T, typename V>
 [[gnu::always_inline]] inline void EraseTail(V* v, T* first, T* last) {
     if (first == last)
@@ -75,10 +62,10 @@ struct Value {
 
 struct KeySet {
     u8 mPad00[8];
-    KeyVec mKeys;      // 0x08
-    ValueVec mValues;  // 0x18
-    u64 m28;           // 0x28
-    s64 mSorted;       // 0x30
+    HeapArray<u32> mKeys;    // 0x08
+    HeapArray<u64> mValues;  // 0x18
+    u64 m28;                 // 0x28
+    s64 mSorted;             // 0x30
 };
 
 u64 InsertKey(KeySet* set, u32 key, const Value* value) __asm__("_Z9Get2D47A4P9Obj2D47A4mPhm");

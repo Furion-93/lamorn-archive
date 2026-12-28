@@ -15,17 +15,17 @@ struct Entry {
     u8 _10[0x10];
 };
 
-struct ArrayA056B0 {
+struct Array {
     u64 _00;
     void* mInline;  // 0x08
     s32 mCount;     // 0x10
     Entry* mData;   // 0x18
 
-    void Destroy();  // 0x7100A056B0
+    void Destroy() __asm__("_ZN11ArrayA056B07DestroyEv");  // 0x7100A056B0
 };
 
 // 0x7100A056B0
-void ArrayA056B0::Destroy() {
+void Array::Destroy() {
     Entry* e = mData;
     if (s32 n = mCount) {
 #pragma clang loop unroll(disable)

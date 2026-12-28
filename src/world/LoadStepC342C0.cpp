@@ -7,15 +7,13 @@
 // Generated equiv EQUAL 91 %, 0 different; synth states (tools/synth/LoadStepC342C0.py, --real --no-step-in)
 // REAL-EQUAL 65 %; breaks: a wrong state DIFFERENT, missing clears of the scratch list / index count and a
 // wrong description flag only weak (stack arguments of the stubbed Init2DE144).
+#include "main/TickInfo.h"
+#include "util/Bytes.h"
 #include "util/ResizeArray.h"
 
 namespace nn::os {
 s64 GetSystemTick();
 }
-
-extern f32 gTickToSeconds __asm__("g_710182A050");  // 0x710182A050
-
-void CopyBytes(void* dst, const void* src, size_t size) __asm__("memcpy");
 
 [[gnu::always_inline]] inline f32 Elapsed(s64 start) {
     s64 now = nn::os::GetSystemTick();
@@ -85,7 +83,7 @@ struct OutList {
     ~OutList() { Free(mData); }
 };
 
-struct ObjC342C0 {
+struct StepLoader {
     u8 _00[0x18];
     u32 m18;          // 0x18
     u8 _1C[4];
@@ -100,16 +98,16 @@ struct ObjC342C0 {
     s32 mIndex;       // 0x110
 };
 
-void ReserveSet(void* set, s64 n) __asm__("Fn_710026E1E0");
-void Init2DE144C342C0(ObjC342C0* self, void* a1, s32* a2, Scratch* scratch, Desc* desc,
+void ReserveHandles(void* set, s64 n) __asm__("Fn_710026E1E0");
+void Init2DE144C342C0(StepLoader* self, void* a1, s32* a2, Scratch* scratch, Desc* desc,
                       Indices* indices, u64 a6) __asm__("_Z10Init2DE144P9Obj2DE144mmmPhmm");
-u32 Fn_71002DD480C342C0(ObjC342C0* self, void* a1, Desc* desc, OutList* out, s32 a4)
+u32 Fn_71002DD480C342C0(StepLoader* self, void* a1, Desc* desc, OutList* out, s32 a4)
     __asm__("Fn_71002DD480");
 
-bool LoadStep(ObjC342C0* self, void* a1, f32 budget) __asm__("_Z14LoadStepC342C0P9ObjC342C0Pvf");
+bool LoadStep(StepLoader* self, void* a1, f32 budget) __asm__("_Z14LoadStepC342C0P9ObjC342C0Pvf");
 
 // 0x7100C342C0
-bool LoadStep(ObjC342C0* self, void* a1, f32 budget) {
+bool LoadStep(StepLoader* self, void* a1, f32 budget) {
     s64 start = nn::os::GetSystemTick();
     f32 elapsed = Elapsed(start);
     u32 state = self->mState;
@@ -118,7 +116,7 @@ bool LoadStep(ObjC342C0* self, void* a1, f32 budget) {
         case 0: {
             Source* src = self->mSource;
             if (src->m9D && src->mAB) {
-                ReserveSet(self->m50, src->mCount);
+                ReserveHandles(self->m50, src->mCount);
                 Desc desc;
                 desc.m00 = self->m18;
                 CopyBytes(desc.m04, self->m20->m38, 0x30);

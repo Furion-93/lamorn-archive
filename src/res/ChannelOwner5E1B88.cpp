@@ -4,19 +4,19 @@
 #include "res/HeapSet.h"
 #include "util/Heap.h"
 
-struct DelegateTarget5E1B88;
-using DelegateFn5E1B88 = void (DelegateTarget5E1B88::*)(void*, void*);
+struct DelegateTarget;
+using DelegateFn = void (DelegateTarget::*)(void*, void*);
 
 // a bound member function; a copy with mUnk18 set points its object at itself
-struct Delegate5E1B88 {
-    DelegateTarget5E1B88* mObj;  // 0x00
-    DelegateFn5E1B88 mFn;        // 0x08
-    void* mUnk18;                // 0x18
+struct Delegate {
+    DelegateTarget* mObj;  // 0x00
+    DelegateFn mFn;        // 0x08
+    void* mUnk18;          // 0x18
 };
 
-class QueuedItem5E1B88 {
+class QueuedItem {
 public:
-    virtual ~QueuedItem5E1B88();
+    virtual ~QueuedItem();
     virtual void Unk10();
     virtual void Unk18();
     virtual void Unk20();
@@ -42,42 +42,42 @@ public:
     FreeNode mNode;  // 0x08
 };
 
-struct ChannelOwner5E1B88 {
-    void* mVtables[8];         // 0x00, a vtable group with 7 address points (0x08 is a field)
-    FreeChannel mPending;      // 0x40
-    FreeChannel mQueue;        // 0xA8
+struct ChannelOwner {
+    void* mVtables[8];     // 0x00, a vtable group with 7 address points (0x08 is a field)
+    FreeChannel mPending;  // 0x40
+    FreeChannel mQueue;    // 0xA8
     u8 _110[0x148 - 0x110];
-    Delegate5E1B88 mDelegate;  // 0x148
+    Delegate mDelegate;    // 0x148
 };
 
-struct AppResources5E1B88 {
+struct AppResources {
     u8 _00[0x68];
     void* mUnk68;
 };
 
-extern u8 gVtable5E1B88[] __asm__("g_71017B6008");
-extern u8 gFreeChannelVtable5E1B88[] __asm__("g_7101773CE0");
-extern AppResources5E1B88* gAppResources5E1B88 __asm__("gAppResources");  // 0x7101874DD8
-QueuedItem5E1B88* TakeQueued5E1E70(FreeChannel* channel, Delegate5E1B88* d) __asm__("Fn_71005E1E70");
-u64 ReleaseItem5E1F24(void* pool, QueuedItem5E1B88* item) __asm__("Fn_71005E1F24");
-void DestroyChannelOwner5E1B88(ChannelOwner5E1B88* self) __asm__("fn_71005E1B88");
+extern u8 gVtable[] __asm__("g_71017B6008");
+extern u8 gFreeChannelVtable[] __asm__("g_7101773CE0");
+extern AppResources* gAppResources5E1B88 __asm__("gAppResources");  // 0x7101874DD8
+QueuedItem* TakeQueued5E1E70(FreeChannel* channel, Delegate* d) __asm__("Fn_71005E1E70");
+u64 ReleaseItem5E1F24(void* pool, QueuedItem* item) __asm__("Fn_71005E1F24");
+void DestroyChannelOwner(ChannelOwner* self) __asm__("fn_71005E1B88");
 
 // 0x71005E1B88
-void DestroyChannelOwner5E1B88(ChannelOwner5E1B88* self) {  // hot 100000
-    self->mVtables[0] = gVtable5E1B88;
-    self->mVtables[2] = gVtable5E1B88 + 0x118;
-    self->mVtables[3] = gVtable5E1B88 + 0x158;
-    self->mVtables[4] = gVtable5E1B88 + 0x188;
-    self->mVtables[5] = gVtable5E1B88 + 0x1C8;
-    self->mVtables[6] = gVtable5E1B88 + 0x208;
-    self->mVtables[7] = gVtable5E1B88 + 0x238;
-    Delegate5E1B88 d;
+void DestroyChannelOwner(ChannelOwner* self) {  // hot 100000
+    self->mVtables[0] = gVtable;
+    self->mVtables[2] = gVtable + 0x118;
+    self->mVtables[3] = gVtable + 0x158;
+    self->mVtables[4] = gVtable + 0x188;
+    self->mVtables[5] = gVtable + 0x1C8;
+    self->mVtables[6] = gVtable + 0x208;
+    self->mVtables[7] = gVtable + 0x238;
+    Delegate d;
     for (;;) {
         d.mObj = self->mDelegate.mObj;
         d.mFn = self->mDelegate.mFn;
         d.mUnk18 = self->mDelegate.mUnk18;
         if (d.mUnk18)
-            d.mObj = (DelegateTarget5E1B88*)&d;  // cold
+            d.mObj = (DelegateTarget*)&d;  // cold
         FreeNodeChain& list = self->mQueue.mList;
         FreeNode* node = list.mHead;
         if (!node)
@@ -92,8 +92,8 @@ void DestroyChannelOwner5E1B88(ChannelOwner5E1B88* self) {  // hot 100000
             node->mNext->mPrev = node->mPrev;  // cold
         node->mPrev = nullptr;
         node->mNext = nullptr;
-        QueuedItem5E1B88* item = (QueuedItem5E1B88*)((u8*)node - 8);
-        DelegateFn5E1B88 none = nullptr;
+        QueuedItem* item = (QueuedItem*)((u8*)node - 8);
+        DelegateFn none = nullptr;
         if (d.mObj ||
             !(d.mFn == none) ||  // count 1000
             d.mUnk18) {  // count 10
@@ -106,14 +106,14 @@ void DestroyChannelOwner5E1B88(ChannelOwner5E1B88* self) {  // hot 100000
         delete item;
         HeapFree(block);
     }
-    Delegate5E1B88 e;
+    Delegate e;
     for (;;) {
         e.mObj = self->mDelegate.mObj;
         e.mFn = self->mDelegate.mFn;
         e.mUnk18 = self->mDelegate.mUnk18;
         if (e.mUnk18)
-            e.mObj = (DelegateTarget5E1B88*)&e;  // cold
-        QueuedItem5E1B88* item = TakeQueued5E1E70(&self->mPending, &e);
+            e.mObj = (DelegateTarget*)&e;  // cold
+        QueuedItem* item = TakeQueued5E1E70(&self->mPending, &e);
         if (!item)
             break;
         item->Unk20();
@@ -122,14 +122,14 @@ void DestroyChannelOwner5E1B88(ChannelOwner5E1B88* self) {  // hot 100000
     // ~FreeChannel of both members, written out
     {
         void** vt = (void**)&self->mQueue;
-        vt[0] = gFreeChannelVtable5E1B88;
-        vt[2] = gFreeChannelVtable5E1B88 + 0x130;
-        vt[3] = gFreeChannelVtable5E1B88 + 0x170;
-        vt[4] = gFreeChannelVtable5E1B88 + 0x1A8;
-        vt[5] = gFreeChannelVtable5E1B88 + 0x1D8;
-        vt[6] = gFreeChannelVtable5E1B88 + 0x218;
-        vt[7] = gFreeChannelVtable5E1B88 + 0x258;
-        vt[8] = gFreeChannelVtable5E1B88 + 0x288;
+        vt[0] = gFreeChannelVtable;
+        vt[2] = gFreeChannelVtable + 0x130;
+        vt[3] = gFreeChannelVtable + 0x170;
+        vt[4] = gFreeChannelVtable + 0x1A8;
+        vt[5] = gFreeChannelVtable + 0x1D8;
+        vt[6] = gFreeChannelVtable + 0x218;
+        vt[7] = gFreeChannelVtable + 0x258;
+        vt[8] = gFreeChannelVtable + 0x288;
         FreeNodeChain& list = self->mQueue.mList;
         FreeNodeChain::Iterator it = {list.mHead, &list};
         while (it.mNode)
@@ -137,14 +137,14 @@ void DestroyChannelOwner5E1B88(ChannelOwner5E1B88* self) {  // hot 100000
     }
     {
         void** vt = (void**)&self->mPending;
-        vt[0] = gFreeChannelVtable5E1B88;
-        vt[2] = gFreeChannelVtable5E1B88 + 0x130;
-        vt[3] = gFreeChannelVtable5E1B88 + 0x170;
-        vt[4] = gFreeChannelVtable5E1B88 + 0x1A8;
-        vt[5] = gFreeChannelVtable5E1B88 + 0x1D8;
-        vt[6] = gFreeChannelVtable5E1B88 + 0x218;
-        vt[7] = gFreeChannelVtable5E1B88 + 0x258;
-        vt[8] = gFreeChannelVtable5E1B88 + 0x288;
+        vt[0] = gFreeChannelVtable;
+        vt[2] = gFreeChannelVtable + 0x130;
+        vt[3] = gFreeChannelVtable + 0x170;
+        vt[4] = gFreeChannelVtable + 0x1A8;
+        vt[5] = gFreeChannelVtable + 0x1D8;
+        vt[6] = gFreeChannelVtable + 0x218;
+        vt[7] = gFreeChannelVtable + 0x258;
+        vt[8] = gFreeChannelVtable + 0x288;
         FreeNodeChain& list = self->mPending.mList;
         FreeNodeChain::Iterator it = {list.mHead, &list};
         while (it.mNode)

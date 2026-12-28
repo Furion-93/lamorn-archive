@@ -2,19 +2,17 @@
 // made perpendicular to it (the y axis, then the z axis when `up` is too close to the direction), the first is
 // perpendicular to both. The name is a guess.
 #include "audio/AudioVec.h"
+#include "math/Functions.h"
 #include "math/Transform.h"
-
-Matrix34 LookAt(const AudioVec3* eye, const AudioVec3* target, const AudioVec3* up,
-                f32 minLength) __asm__("_Z12LookAt12CDECPK9AudioVec3S1_S1_f");  // 0x710012CDEC
 
 // M: the default direction's constants are set per branch instead of once, float register choice
 // 0x710012CDEC
 Matrix34 LookAt(const AudioVec3* eye, const AudioVec3* target, const AudioVec3* up, f32 minLength) {  // hot
     AudioVec3 way = {target->x - eye->x, target->y - eye->y, target->z - eye->z};
     AudioVec3 forward;
-    if (!IsFiniteF(way.x) || !IsFiniteF(way.y) || !IsFiniteF(way.z)) {
+    if (!IsFinite(way.x) || !IsFinite(way.y) || !IsFinite(way.z)) {
         forward = {0.0f, 0.0f, 1.0f};  // cold
-    } else if (way.x * way.x + way.y * way.y + way.z * way.z < kSegmentEpsilon) {
+    } else if (way.x * way.x + way.y * way.y + way.z * way.z < kMinLengthSq) {
         forward = {0.0f, 0.0f, 1.0f};
     } else {
         forward = NormalizedInline(way);

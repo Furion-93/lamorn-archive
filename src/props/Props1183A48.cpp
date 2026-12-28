@@ -2,7 +2,7 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyCurve.h"
 
-u32 Fn_71008A22E0(CInputStream& in) __asm__("Fn_71008A22E0");
+u32 ReadEnum8A22E0(CInputStream& in) __asm__("Fn_71008A22E0");
 void ReadProps6BD6D0(void* out, CInputStream& in, const LooseDataScope& scope)
     __asm__("_Z15ReadProps6BD6D0P11Props6BD6D0R12CInputStreamRK14LooseDataScope");
 void ReadProps8F5E94(void* out, CInputStream& in, const LooseDataScope& scope)
@@ -10,11 +10,11 @@ void ReadProps8F5E94(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct Props1183A48 {
     u8 _00[0x8];
-    u8 mUnk08[0x40];     // 0x08
-    u8 mUnk48[0x48];     // 0x48
-    StreamCurve mUnk90;  // 0x90
-    u32 mUnkC0;          // 0xC0
-    f32 mUnkC4;          // 0xC4
+    u8 mProps08[0x40];     // 0x08
+    u8 mProps48[0x48];     // 0x48
+    StreamCurve mCurve90;  // 0x90
+    u32 mEnumC0;           // 0xC0
+    f32 mUnkC4;            // 0xC4
 };
 
 void ReadProps1183A48(Props1183A48* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7101183A48");
@@ -27,16 +27,16 @@ void ReadProps1183A48(Props1183A48* p, CInputStream& in, const LooseDataScope& s
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0x16F7695B:
-            ReadProps8F5E94(&p->mUnk08, in, scope);  // count 10000
+            ReadProps8F5E94(&p->mProps08, in, scope);  // count 10000
             break;  // count 10000
         case 0x58604FC4:
-            ReadProps6BD6D0(&p->mUnk48, in, scope);  // count 10000
+            ReadProps6BD6D0(&p->mProps48, in, scope);  // count 10000
             break;  // count 10000
         case 0x85FD7324:
-            ReadCurveInto(&p->mUnk90, in, scope);  // count 10000
+            ReadCurveInto(&p->mCurve90, in, scope);  // count 10000
             break;  // count 10000
         case 0x8A606BB9:
-            p->mUnkC0 = Fn_71008A22E0(in);  // count 10000
+            p->mEnumC0 = ReadEnum8A22E0(in);  // count 10000
             break;  // count 10000
         case 0x92EBEE6F:
             ReadFloat(&p->mUnkC4, in, scope);  // count 10000

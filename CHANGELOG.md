@@ -4,6 +4,36 @@ English | [Deutsch](CHANGELOG.de.md)
 
 What changed for players and for people who work on the code. The newest changes are at the top.
 
+## Not released yet
+
+**Picture and weather**
+- **Sol Valley:** with changing weather a storm is a place: a front of dust or a dark cloud with rain that crosses the desert and can be
+  ridden towards or away from. Lightning strikes a place, with light, shadows and later thunder. How often and how strong the weather is and
+  how long a day lasts can be set
+- **Shadows and ground:** small stones throw shadows, slopes are lit by the way they face the sun, rain makes the ground wet, and the bike has
+  a light at night and in storms
+- Fixed: patches with straight edges, and sky and ground in blocks
+
+**Menus**
+- "Overview" in the pause menu: goals, achievements, radio log and the finds of the randomizer. The PC Settings hold only settings now
+- The pause menu opens where you left it (can be switched off). A sign shows what differs from the standard, and what needs a restart
+
+**Game**
+- **Chips at once:** the Fire, Ice and Thunder Shot are built in where the chip is found. Off by default
+- **Boss rush:** the fight against Varmis ends with his last hit, nothing is left lying in the bosses' rooms, and the picture fades between
+  two bosses
+
+**Launcher**
+- Takes a `.nup` package of the game, too, and checks every file in it
+- Support for [RecompLauncher](https://recomplauncher.com): setup without a window, settings, saves and folders. Not tested in RecompLauncher
+  itself yet
+
+**Fixes**
+- Windows: the automatic copies of the save were no longer renewed after the first run, and boss rush lost the game's options
+
+**Decompilation**
+- Many more functions match, and large parts of the code are easier to read: named types and fields, shared vector and matrix types
+
 ## v0.3.0 (2026-12-28)
 
 Boss rush, a garage for the Vi-O-La and achievements: [download and notes](https://github.com/Furion-93/lamorn-archive/releases/tag/v0.3.0).

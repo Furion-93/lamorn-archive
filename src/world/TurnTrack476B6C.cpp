@@ -9,7 +9,6 @@
 #include "game/EntityWorld.h"
 
 extern const f32 kTiny __asm__("g_71013BEF18");  // 1e-3
-extern const f32 kGraphDegToRad;                 // 0x71013BEF24
 extern const f32 kAngleScale __asm__("g_71013BE4D4");
 
 struct AngleOwner;
@@ -67,7 +66,7 @@ struct Turn {
 };
 
 static inline EntityBase* At(EntityWorld* world, u32 handle) {
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;
+    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
     e->GetTypeId();
     return e;
 }
@@ -91,7 +90,7 @@ void TurnTrack(Turn* self, EntityWorld* world, f32 dt) {
             const Placement* place = self->mEntity->mPlacement;
             AudioVec3 h = {place->mMatrix[0][2], 0.0f, place->mMatrix[2][2]};
             AudioVec3 n = {0.0f, 0.0f, 0.0f};
-            if (IsFiniteF(h.x) && IsFiniteF(h.z) && h.x * h.x + h.y * h.y + h.z * h.z >= kSegmentEpsilon) {
+            if (IsFinite(h.x) && IsFinite(h.z) && h.x * h.x + h.y * h.y + h.z * h.z >= kMinLengthSq) {
                 float32x4_t q = LoadVec4(&h);
                 n = FromVec4(vmulxq_lane_f32(q, Rsqrt2(LengthSq2(q)), 0));
             }
@@ -101,7 +100,7 @@ void TurnTrack(Turn* self, EntityWorld* world, f32 dt) {
             } else {
                 self->mTurnTime += dt;
                 f32 y = self->mCurves->mCurve.Evaluate(self->mTurnTime, nullptr);
-                f32 angle = y * kGraphDegToRad;
+                f32 angle = y * kDegToRad;
                 EntityBase* actor = At(world, self->mActor);
                 (*((TurningActor*)actor)->mAngleState)->mAngle = angle * kAngleScale;
             }

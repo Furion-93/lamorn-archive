@@ -1,5 +1,6 @@
 // AudioEngine (0x7101850DF8): voice pool, sub mixes and sounds on top of nn::audio. Names are guesses.
 #include "audio/VoiceSlots.h"
+#include "math/Constants.h"
 
 namespace nn {
 struct TimeSpan {
@@ -19,8 +20,6 @@ private:
     nn::os::MutexType* mMutex;
 };
 
-extern const f32 kMinFrameTime;  // 0x71013BEEAC, 1e-5
-
 // 0x7100B88E78: seconds since the last call, unless the caller passes a positive frame time
 f32 AudioEngine::GetFrameTime(f32 dt) {  // hot 10000
     s64 now = nn::os::GetSystemTick().value;
@@ -30,7 +29,7 @@ f32 AudioEngine::GetFrameTime(f32 dt) {  // hot 10000
         [[clang::noinline]] InitTickInfo(&gTickInfo);  // cold
     f32 elapsed = secondsPerTick * (f32)(now - last);
     mLastTick = nn::os::GetSystemTick().value;
-    f32 result = __builtin_fabsf(dt) < kMinFrameTime ? elapsed : dt;
+    f32 result = __builtin_fabsf(dt) < kEpsilon ? elapsed : dt;
     return dt > 0.0f ? result : elapsed;
 }
 
@@ -324,8 +323,8 @@ void Sound::Kill(AudioEngine* engine) {
     for (s32 voice : voices())
         engine->StopVoiceSlot(voice);
     mVoiceCount = 0;
-    unk10 = 0;
-    unk30 = 0;
+    mVoiceInlineCount = 0;
+    mVoiceHeapCount = 0;
     if (mSource.mPtr)
         mSource->OnKilled();
 }
@@ -389,7 +388,7 @@ bool AudioDevice::Remove(u64 handle) {  // hot
 }
 
 // 0x7100DCAB40
-void AudioEngine::StopCapture() {
+void AudioEngine::StopCapture() {  // hot 1
     if (!(mFlags & 2))
         return;
     mFlags &= ~2u;

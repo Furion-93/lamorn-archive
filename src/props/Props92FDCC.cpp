@@ -8,53 +8,61 @@ AllocSize Fn_710092FF94(CInputStream& in) __asm__("Fn_710092FF94");
 AllocSize MeasureProps92FDCC(CInputStream& in);
 
 // 0x710092FDCC
-AllocSize MeasureProps92FDCC(CInputStream& in) {
+[[gnu::cold]] AllocSize MeasureProps92FDCC(CInputStream& in) {
     AllocSize acc = {1, 0};
     AllocSize r;
+    u32 n = ReadShortWide(in);
+    if (n != 0) {
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
-        u32 id = ReadLongHot(in);
-        u16 size = ReadShortHot(in);
-        switch (id) {
-        case 0x32DFDAE5:
-            r = Fn_710092FF94(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;
+        do {
+            u32 id = ReadLongRare(in);
+            u16 size = ReadShortRare(in);
+            switch (id) {
+            case 0x32DFDAE5:
+                r = Fn_710092FF94(in);
+                if (r.mSize != 0) {
+                    u64 align = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;
+                    acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;
+                    acc.mAlign = align;
+                }
+                break;
+            case 0xF6A3BFA0:
+                r = Fn_710092FF94(in);  // count 1000000
+                if (r.mSize != 0) {
+                    u64 align = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;
+                    acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;
+                    acc.mAlign = align;
+                }
+                break;
+            case 0x8EAE803F:
+                r = Fn_710092FF94(in);  // count 1000000
+                if (r.mSize != 0) {
+                    u64 align = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;
+                    acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;
+                    acc.mAlign = align;
+                }
+                break;
+            case 0x071E166F:
+                r = Fn_710092FF94(in);  // count 1000000
+                if (r.mSize != 0) {
+                    u64 align = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;
+                    acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;
+                    acc.mAlign = align;
+                }
+                break;
+            case 0xF14CD78D:
+                r = Fn_710092FF94(in);
+                if (r.mSize != 0) {
+                    u64 align = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;
+                    acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;
+                    acc.mAlign = align;
+                }
+                break;
+            default:
+                in.Skip(size);  // count 123456789
+                break;
             }
-            break;
-        case 0xF6A3BFA0:
-            r = Fn_710092FF94(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;
-            }
-            break;
-        case 0x071E166F:
-            r = Fn_710092FF94(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;
-            }
-            break;
-        case 0x8EAE803F:
-            r = Fn_710092FF94(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;
-            }
-            break;
-        case 0xF14CD78D:
-            r = Fn_710092FF94(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;
-            }
-            break;
-        default:
-            in.Skip(size);
-            break;
-        }
+        } while (--n != 0);
     }
     return acc;
 }

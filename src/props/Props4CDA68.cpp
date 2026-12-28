@@ -3,35 +3,27 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-AllocSize Fn_7100474A28(CInputStream& in) __asm__("Fn_7100474A28");
+AllocSize MeasureProps474A28(CInputStream& in) __asm__("Fn_7100474A28");
 
 AllocSize MeasureProps4CDA68(CInputStream& in) __asm__("Fn_71004CDA68");
 
 // 0x71004CDA68
-AllocSize MeasureProps4CDA68(CInputStream& in) {
+[[gnu::cold]] AllocSize MeasureProps4CDA68(CInputStream& in) {  // hot 1000000000
     AllocSize acc = {1, 0};
-    AllocSize r;
+    u16 n = ReadCountRare(in);
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShortInline(); i < n; i++) {  // inline ReadShortInline
-        u32 id = ReadLongHot(in);
-        u16 size = ReadShortHot(in);
+    for (u32 i = 0; i < n; i++) {
+        u32 id = ReadLongRare(in);
+        u16 size = ReadShortRare(in);  // count 3000000000
         switch (id) {
-        case 0x071A50CD:
-            r = Fn_7100474A28(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;
-            }
-            break;
         case 0x7FA53D9D:
-            r = Fn_7100474A28(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;
-            }
+            acc.AddPartRarer(MeasureProps474A28(in));  // count 200000000
+            break;
+        case 0x071A50CD:
+            acc.AddPartRarer(MeasureProps474A28(in));  // count 200000000
             break;
         default:
-            SkipHot(in, size);
+            SkipRare(in, size);  // count 3000000000
             break;
         }
     }

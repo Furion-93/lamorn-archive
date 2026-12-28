@@ -1,5 +1,6 @@
 // insert(pos, first, last) on a small vector of 3-byte elements: four elements inline, moved to a heap
 // vector once the total exceeds that. Names are guesses.
+#include "util/HeapArray.h"
 #include "util/HeapFreeCold.h"
 
 void Free(void* ptr);                                            // 0x7100002A38
@@ -9,21 +10,15 @@ struct Elem3 {
     u8 b[3];
 };
 
-struct HeapVec3 {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    Elem3* mData;   // 0x08
-};
-
-void PushBack(HeapVec3* vec, const Elem3* e) __asm__("Fn_710040F878");
+void PushBack(HeapArray<Elem3>* vec, const Elem3* e) __asm__("Fn_710040F878");
 
 struct SmallVec3 {
-    s32 mTotal;        // 0x00
-    bool mOnHeap;      // 0x04
-    s32 mInlineCount;  // 0x08
-    Elem3 mInline[4];  // 0x0C
-    HeapVec3 mHeap;    // 0x18
-    Elem3* mBegin;     // 0x28
+    s32 mTotal;              // 0x00
+    bool mOnHeap;            // 0x04
+    s32 mInlineCount;        // 0x08
+    Elem3 mInline[4];        // 0x0C
+    HeapArray<Elem3> mHeap;  // 0x18
+    Elem3* mBegin;           // 0x28
 };
 
 void Insert(SmallVec3* v, Elem3* pos, const Elem3* first, const Elem3* last)

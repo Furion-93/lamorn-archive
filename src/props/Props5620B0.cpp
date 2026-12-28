@@ -13,20 +13,20 @@ struct Props5620B0 {
 void ReadProps5620B0(Props5620B0* p, CInputStream& in, const LooseDataScope& scope);
 
 // 0x71005620B0
-void ReadProps5620B0(Props5620B0* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadProps5620B0(Props5620B0* p, CInputStream& in, const LooseDataScope& scope) {  // hot 1000000000
 #pragma nounroll
-    for (u32 count = in.ReadShortInline(); count != 0; count--) {  // inline ReadShortInline
-        u32 id = ReadLongHot(in);
-        u16 size = in.ReadShortInline();  // inline ReadShortInline
+    for (s32 i = 0, n = ReadCountRare(in); i < n; i++) {
+        u32 id = ReadLongRare(in);  // count 3000000000
+        u16 size = ReadShortRare(in);
         switch (id) {
         case 0xB915CD01:
-            Fn_7100562FF0(&p->mUnk00, in, scope);
+            Fn_7100562FF0(&p->mUnk00, in, scope);  // count 123456789
             break;
         case 0x3813D178:
-            Fn_7100562FF0(&p->mUnk50, in, scope);
+            Fn_7100562FF0(&p->mUnk50, in, scope);  // count 123456789
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 10999
             break;
         }
     }

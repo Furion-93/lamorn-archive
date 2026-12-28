@@ -33,15 +33,20 @@ void _ZN6CWorld11RequestSaveEjPK12SaveLocation(u8*, u32 flags, const u8*) { CHEC
 bool mp4x_paused(const u8*) { return sPaused; }
 bool mp4x_scene_runs() { return sScene; }
 const u8* mp4x_story_room(const u8*) { return sInRoom ? sRoom.bytes : nullptr; }
-int sStory = 7;
+constexpr int kVarmis = [] { int i = 0; while (!kBosses[i].roams) i++; return i; }();
+int& sStory = sBeaten[kVarmis];  // his stage of the story: 4 or more, he is dead
 int* mp4x_story_variable(u8*, const u8* variable) {
     CHECK(!kNone.Is(variable));
-    if (Guid("cb192e4d5c490b48aa55d9e978761999").Is(variable)) return &sStory;
     for (int i = 0; i < kCount; i++)
         if (kBosses[i].beaten.Is(variable)) return &sBeaten[i];
     return nullptr;
 }
 int* mp4x_story_variable_in(const u8*, const u8* variable) { return mp4x_story_variable(nullptr, variable); }
+int sTaken = 0;
+void mp4x_story_put(const u8*, const u8* room, const u8* variable, int value) {
+    CHECK(value == 1 && !kNone.Is(variable) && std::any_of(std::begin(kBosses), std::end(kBosses), [&](const auto& b) { return b.room.Is(room); }));
+    sTaken++;
+}
 float mp4x_story_amount(const u8*, u32 item) { return item == kEnergy ? sEnergy : -1; }
 bool mp4x_story_equipped(const u8*) { return true; }
 bool mp4x_story_spot(const u8*, double* at) { return std::copy(sAt, sAt + 3, at), true; }
@@ -178,24 +183,30 @@ int main() {
     CHECK(kRest.Is(start.bytes));  // any other room
     start = kStation, mp4x_bossrush_start(start.bytes);
     CHECK(kStation.Is(start.bytes) && kBosses[0].later);
-    mp4x_bossrush_loaded(true, nullptr), sRoom = kStation, ways = sWays;
+    sTaken = 0, mp4x_bossrush_loaded(true, nullptr), sRoom = kStation, ways = sWays;
+    CHECK(sTaken == (int)std::size(kFinds) && gRun.arrives);
     const int saves = sSaves, all = sFilled;
     Pass(0.05), sScene = true, Pass(2);
     CHECK(sWays == ways && sFilled == all + (int)std::size(kGear) && gRun.passes && Near(gRun.dark, 2.05));
     sScene = false, Pass(0.2);
     CHECK(sWays == ways);
-    Pass(0.2);
+    Pass(kFades - 0.1);
+    CHECK(sWays == ways);  // the picture fades out first
+    Pass(0.3);
     CHECK(sWays == ways + 1 && sSaves == saves + 1 && sFilled == all + (int)std::size(kGear) && !gRun.there && !gRun.greeted && At<int>(sSession, kAgain) == 3);
     Pass(0.5);
     CHECK(!gRun.passes && sWays == ways + 1);  // the loading screen shows
     Arrive(), mp4x_bossrush_loaded(false, nullptr), Pass(0.05);
     CHECK(gRun.there && !gRun.greeted && mp4x_bossrush_can(true) && mp4x_bossrush_can(false));
+    CHECK(sTaken == (int)std::size(kFinds) && gRun.arrives);  // black until she stands there, but never for good
     Pass(10);
     CHECK(sWays == ways + 1 && sSaves == saves + 1 && gRun.greeted && Near(gRun.clock, 10) && !gRun.defeats && At<int>(sSession, kAgain) == -1);
-    mp4x_bossrush_again(true), Pass(0.05);
+    mp4x_bossrush_again(true), Pass(kFades - 0.1);
+    CHECK(sWays == ways + 1);
+    for (int k = 0; k < 4 && sWays == ways + 1; k++) Pass(0.05);  // the game leaves the room at once
     CHECK(sWays == ways + 2 && At<int>(sSession, kAgain) == 3 && gRunSave[0] == (u8)sSaves);
     Arrive(), mp4x_bossrush_loaded(false, nullptr), Pass(3);
-    CHECK(sWays == ways + 2 && gRun.there && !gRun.defeats);
+    CHECK(sWays == ways + 2 && gRun.there && !gRun.defeats && !gRun.arrives);
     // the slot page: on to the difficulty, back to the main menu, and each new game starts over
     CHECK(mp4x_bossrush_slots() == 0 && mp4x_bossrush_slots() == 1 && mp4x_bossrush_slots() == 0);
     mp4x_bossrush_loaded(true, nullptr);
@@ -222,8 +233,7 @@ int main() {
     CHECK(sBegun == begun + 2 && gRun.defeats == 1);
 
     // Varmis: she sits on the bike as soon as she is there, once, and again after a defeat
-    int varmis = 0;
-    while (!kBosses[varmis].roams) varmis++;
+    constexpr int varmis = kVarmis;
     std::fill(std::begin(sBeaten), std::end(sBeaten), 0);
     mp4x_bossrush_loaded(true, nullptr), gRun.now = varmis, sRoom = kBosses[varmis].room;
     CHECK(!__wrap_Fn_7101214F48(sGame));
@@ -234,6 +244,12 @@ int main() {
     sEnergy = 0, Pass(1), sEnergy = 99, Pass(0.05);
     CHECK(__wrap_Fn_7101214F48(sGame));
     __wrap_Fn_71012162C4(sGame);
+    // his third hit is the win, whatever the story wants after that
+    sStory = 3, Pass(2);
+    CHECK(gRun.there && !gRun.won);
+    sStory = 4, Pass(0.05);
+    CHECK(gRun.won && gRun.now == varmis);
+    sStory = 1;
 
     // the choice in the menu: read with a new game; none is all; another choice has another best time
     for (const auto& boss : kBosses) settings::SetPosition(boss.chosen, 0);
@@ -258,6 +274,8 @@ int main() {
     CHECK(gRun.won && sWays == ways);
     sPaused = false, Pass(kCuts - 0.2);
     CHECK(sWays == ways);
+    Pass(kFades);
+    CHECK(sWays == ways);  // not yet dark
     Pass(0.4);
     CHECK(sWays == ways + 1 && gRun.now == 1 && !gRun.won && kBosses[Order()[1]].room.Is(sTo) && gFightSave[0] == sState[kMemory]);
     gRun = on, sScene = false;
@@ -268,13 +286,13 @@ int main() {
     std::memset(sState + kMemory, 0xEE, kMemoryEnd - kMemory), ways = sWays, sPaused = true;  // the game saved in the fight
     mp4x_bossrush_again(false), Pass(1);
     CHECK(sWays == ways);
-    sPaused = false, Pass(0.05);
+    sPaused = false, Pass(kFades + 0.05);
     CHECK(sWays == ways + 1 && kBosses[Order()[1]].room.Is(sTo) && At<int>(sSession, kAgain) == 3 && sState[kMemory] == fight && sState[kMemoryEnd - 1] == fight);
     const double was = gRun.clock;
     Arrive(), mp4x_bossrush_loaded(false, nullptr), Pass(2);
     CHECK(gRun.defeats == defeats + 1 && Near(gRun.clock, was + kPenalty + 2) && gRun.now == 1 && !gRun.retry && !gRun.again);
     const Run before = gRun;
-    ways = sWays, mp4x_bossrush_again(true), Pass(0.05);
+    ways = sWays, mp4x_bossrush_again(true), Pass(kFades + 0.05);
     CHECK(sWays == ways + 1 && kBosses[Order()[0]].room.Is(sTo) && sState[kMemory] == gRunSave[0] && gRunSave[0] < fight && !gRun.clock && !gRun.now && !gRun.defeats);
     std::fill(std::begin(sBeaten), std::end(sBeaten), 0), Arrive(), mp4x_bossrush_loaded(false, nullptr), Pass(2);
     CHECK(gRun.there && !gRun.defeats && Near(gRun.clock, 2) && sWays == ways + 1);
@@ -285,7 +303,7 @@ int main() {
     CHECK(!mp4x_bossrush_skips() && !mp4x_bossrush_can(false));  // the ending is to be seen
     sScene = false, Pass(2);
     CHECK(gRun.now == 2);
-    ways = sWays, mp4x_bossrush_again(false), Pass(0.05);  // all beaten: only the whole run is left
+    ways = sWays, mp4x_bossrush_again(false), Pass(kFades + 0.05);  // all beaten: only the whole run is left
     CHECK(sWays == ways + 1 && kBosses[Order()[0]].room.Is(sTo) && !gRun.now);
 
     // ---- a rest between two fights
@@ -350,13 +368,15 @@ int main() {
     CHECK(sEnergy == kFull && Near(gRun.clock, 8 + kHeal) && sWays == ways + 1);
     Pass(0.05);
     CHECK(gRun.asks);  // now the fight
-    take(0), Pass(0.05);
+    take(0), Pass(kFades + 0.05);
     CHECK(sWays == ways + 2 && kBosses[Order()[1]].room.Is(sTo) && !gRun.rests && gFightSave[0] == sState[kMemory]);
-    Arrive(), Pass(2);
-    CHECK(gRun.there && Near(gRun.clock, 8 + kHeal + 2) && !mp4x_bossrush_mood(&mood));
+    Arrive(), Pass(0.05);
+    CHECK(gRun.arrives);  // here nobody tells that the game goes on
+    Pass(1.95);
+    CHECK(!gRun.arrives && gRun.there && Near(gRun.clock, 8 + kHeal + 2) && !mp4x_bossrush_mood(&mood));
     // the same through a door, with the window open; and a win in a scene
     gRun.now = 0, gRun.there = true, gRun.won = false, sRoom = kBosses[Order()[0]].room, ways = sWays;
-    Pass(0.05), sScene = true, Pass(kCuts + 0.2);
+    Pass(0.05), sScene = true, Pass(kCuts + kFades + 0.2);
     CHECK(sWays == ways + 1 && kRest.Is(sTo));
     sScene = false, at(1), Arrive(), Pass(2);
     CHECK(gRun.asks);

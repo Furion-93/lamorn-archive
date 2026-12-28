@@ -5,9 +5,9 @@
 extern const u8 kCollider1A4117ABVtable[] __asm__("g_71017DD058");  // 0x71017DD058
 
 struct alignas(64) Collider1A4117AB : Collider {
-    Collider1A4117AB(ComponentCreateDesc* desc, const ColliderProps* props) : Collider(desc), mUnk130(props->mUnk10) {
-        vtable = kCollider1A4117ABVtable;
-    }
+    [[gnu::always_inline]] Collider1A4117AB(ComponentCreateDesc* desc, const ColliderProps* props)
+        : Collider(desc, props, kCollider1A4117ABVtable),
+          mUnk130(Props<ColliderProps>()->mUnk10) {}
 
     u64 mUnk50[15] = {};  // 0x050
     u32 mUnkC8 = 0;       // 0x0C8
@@ -26,8 +26,11 @@ Collider1A4117AB* CreateCollider1A4117AB(ComponentCreateDesc* desc)
     __asm__("_Z21CreateComponentBBBAF0P19ComponentCreateDesc");
 
 // 0x7100BBBAF0
-Collider1A4117AB* CreateCollider1A4117AB(ComponentCreateDesc* desc) {
-    void* where = ComponentAlloc(desc->arena, sizeof(Collider1A4117AB));
-    desc->flag = desc->flag && GetProps<ColliderProps>(desc)->mIsEnabled;
-    return new (where) Collider1A4117AB(desc, GetProps<ColliderProps>(desc));
+Collider1A4117AB* CreateCollider1A4117AB(ComponentCreateDesc* desc) {  // hot 1
+    void* where = ComponentAlloc(desc->arena, sizeof(Collider1A4117AB));  // count 100000 // inline ComponentAlloc
+    const ColliderProps* props = GetProps<ColliderProps>(desc);  // count 100000
+    bool flag = desc->flag;  // count 100000
+    bool enabled = props->mIsEnabled;  // count 100000
+    desc->flag = flag && enabled;  // count 100000
+    return new (where) Collider1A4117AB(desc, props);  // count 100000
 }

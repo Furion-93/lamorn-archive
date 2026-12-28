@@ -3,7 +3,7 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-AllocSize Fn_71004264F0(AllocSize* acc, CInputStream& in) __asm__("Fn_71004264F0");
+AllocSize MeasureArray4264F0(AllocSize* acc, CInputStream& in) __asm__("Fn_71004264F0");
 AllocSize Fn_71006CA600(CInputStream& in) __asm__("Fn_71006CA600");
 
 AllocSize MeasureProps6CA404(CInputStream& in) __asm__("Fn_71006CA404");
@@ -30,7 +30,7 @@ AllocSize MeasureProps6CA404(CInputStream& in) {
             acc = sum;
             break;
         case 0x7DBE0F0D:
-            acc = Fn_71004264F0(&acc, in);
+            acc = MeasureArray4264F0(&acc, in);
             break;
         default:
             SkipHot(in, size);

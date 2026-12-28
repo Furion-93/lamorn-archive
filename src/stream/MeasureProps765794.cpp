@@ -8,10 +8,10 @@ static constexpr u64 kElementAlign = 8;
 
 AllocSize MeasureElement(CInputStream& in) __asm__("_Z10InitCA2468P9ObjCA2468");  // 0x7100CA2468
 
-AllocSize MeasureProps765794(CInputStream& in) __asm__("Fn_7100765794");
+AllocSize MeasureProps(CInputStream& in) __asm__("Fn_7100765794");
 
 // 0x7100765794
-AllocSize MeasureProps765794(CInputStream& in) {
+AllocSize MeasureProps(CInputStream& in) {
     AllocSize total = {1, 0};
 #pragma nounroll
     for (s32 i = 0, properties = in.ReadShortInline(); i < properties; i++) {  // inline ReadShortInline

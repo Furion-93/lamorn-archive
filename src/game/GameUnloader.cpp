@@ -3,12 +3,11 @@
 #include "game/GameLoader.h"
 
 #include "game/GameSession.h"
+#include "main/TickInfo.h"
 
 namespace nn::os {
 u64 GetSystemTick();
 }  // namespace nn::os
-
-extern f32 gTickToSeconds __asm__("g_710182A050");  // 0x710182A050
 
 StepDoneData* GetStepDone(const Event* event) __asm__("Fn_7100279970");  // 0x7100279970, the data of the event
 TimerData* GetTimer(const Event* event) __asm__("Fn_7100279960");        // 0x7100279960, the same

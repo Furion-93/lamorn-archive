@@ -1,26 +1,23 @@
 // The rotation a rotation vector (axis times angle) describes, as a quaternion {w, x, y, z}; the
 // identity for a vector that is not finite or too short. Names are guesses.
 #include "audio/AudioVec.h"
+#include "math/Types.h"
 
 extern "C" {
 float sinf(float x);
 float cosf(float x);
 }
 
-struct Quat {
-    f32 w, x, y, z;
-};
-
 Quat QuatFromRotVec(const AudioVec3* v) __asm__("_Z20QuatFromRotVecE05A24PK9AudioVec3");  // 0x7100E05A24
 
 // 0x7100E05A24
 Quat QuatFromRotVec(const AudioVec3* v) {  // hot
     AudioVec3 a = *v;
-    if (!IsFiniteF(a.x))
+    if (!IsFinite(a.x))
         return {1.0f, 0.0f, 0.0f, 0.0f};
-    if (!IsFiniteF(a.y))
+    if (!IsFinite(a.y))
         return {1.0f, 0.0f, 0.0f, 0.0f};
-    if (!IsFiniteF(a.z))
+    if (!IsFinite(a.z))
         return {1.0f, 0.0f, 0.0f, 0.0f};
     if (!(a.x * a.x + a.y * a.y + a.z * a.z >= __builtin_bit_cast(f32, 0x10FD87B5u)))
         return {1.0f, 0.0f, 0.0f, 0.0f};

@@ -23,99 +23,70 @@ struct Ret1278BC8 {
 
 Ret1278BC8 Init1278BC8(Obj1278BC8* self, u64 a1, u8* a2);
 
+extern "C" void C_71002129E0() __asm__("_Z17RBTreeInsertFixupP12RBTreeAnchorP6RBNode");
+struct V_1278BC8 { u32 k; };
+struct N_1278BC8 { N_1278BC8 *left, *right, *parent; s32 color; V_1278BC8 v; };
+struct I_1278BC8 { union { I_1278BC8* next; u64 head; }; N_1278BC8 node; };
+struct A_1278BC8 { N_1278BC8 *leftmost, *rightmost, *root; };
+struct T_1278BC8 { u64 _0; I_1278BC8* free; u32 _10; s32 count; A_1278BC8 tree; };
+struct R_1278BC8 { N_1278BC8* node; A_1278BC8* tree; bool isNew; };
+R_1278BC8 F_7101278BC8(T_1278BC8* self, N_1278BC8* at, const V_1278BC8& v) __asm__("_Z11Init1278BC8P10Obj1278BC8mPh");
 // 0x7101278BC8
-Ret1278BC8 Init1278BC8(Obj1278BC8* self, u64 a1, u8* a2) {
-    Ret1278BC8 ret;
-    u64 m14;
-    u32 m15;
-    u64 m12;
-    if ((u64)a1 == 0) {
-        u8* v0 = (u8*)self->mUnk08;
-        self->mUnk08 = At<u64>(v0, 0);
-        At<u32>(v0, 0x20) = 0;
-        At<u64>(v0, 0) = 0;
-        At<u64>(v0, 0x10) = 0;
-        At<u64>(v0, 0x18) = 0;
-        At<u64>(v0, 0x8) = 0;
-        At<u32>(v0, 0x24) = At<u32>(a2, 0);
-        self->mUnk18 = v0 + 0x8;
-        u32 v3 = self->mUnk14;
-        self->mUnk20 = v0 + 0x8;
-        self->mUnk28 = v0 + 0x8;
-        self->mUnk14 = v3 + 1;
-        m14 = (u64)((u64)v0 + 0x8);
-        m15 = 1;
-        m12 = (u64)((u64)self + 0x18);
-    } else {
-        u32 v4 = At<u32>(a2, 0);
-        u64 m6;
-        u32 m7;
-        u64 m4;
-        u64 l0 = a1;
-        for (;;) {
-            u32 v5 = At<u32>(l0, 0x1C);
-            if (v4 >= v5) {
-                if (v5 >= v4) {
-                    m6 = l0;  // cold
-                    m7 = 0;  // cold
-                    m4 = (u64)self;  // cold
-                    break;
-                }
-                u64 v6 = At<u64>(l0, 0x8);
-                if (v6 == 0) {
-                    u8* v7 = (u8*)self->mUnk08;
-                    self->mUnk08 = At<u64>(v7, 0);
-                    At<u64>(v7, 0) = 0;
-                    At<u64>(v7, 0x8) = 0;
-                    At<u64>(v7, 0x10) = 0;
-                    At<u64>(v7, 0x18) = l0;
-                    At<u32>(v7, 0x20) = 1;
-                    At<u32>(v7, 0x24) = At<u32>(a2, 0);
-                    At<void*>(l0, 0x8) = v7 + 0x8;
-                    if (!(At<u8*>(self, 0x20) != (u8*)l0)) {
-                        self->mUnk20 = v7 + 0x8;
-                    }
-                    u32 v11 = self->mUnk14;
-                    self->mUnk14 = v11 + 1;
-                    u64 r0 = RBTreeInsertFixup((u8*)self + 0x18, v7 + 0x8);
-                    m6 = (u64)((u64)v7 + 0x8);
-                    m7 = 1;
-                    m4 = r0;
-                    break;
-                }
-                l0 = v6;
-            } else {
-                u64 v12 = At<u64>(l0, 0);
-                if (v12 == 0) {
-                    u8* v13 = (u8*)self->mUnk08;
-                    self->mUnk08 = At<u64>(v13, 0);
-                    At<u64>(v13, 0) = 0;
-                    At<u64>(v13, 0x8) = 0;
-                    At<u64>(v13, 0x10) = 0;
-                    At<u64>(v13, 0x18) = l0;
-                    At<u32>(v13, 0x20) = 1;
-                    At<u32>(v13, 0x24) = At<u32>(a2, 0);
-                    At<void*>(l0, 0) = v13 + 0x8;
-                    if (l0 == At<u64>(self, 0x18)) {
-                        self->mUnk18 = v13 + 0x8;
-                    }
-                    u32 v17 = self->mUnk14;
-                    self->mUnk14 = v17 + 1;
-                    u64 r1 = RBTreeInsertFixup((u8*)self + 0x18, v13 + 0x8);
-                    m6 = (u64)((u64)v13 + 0x8);
-                    m7 = 1;
-                    m4 = r1;
-                    break;
-                }
-                l0 = v12;
+[[gnu::cold]] R_1278BC8 F_7101278BC8(T_1278BC8* self, N_1278BC8* at, const V_1278BC8& v) {  // hot 100000
+    auto make = [&](N_1278BC8* parent, s32 color) -> N_1278BC8* {  // count 1
+        I_1278BC8* i = self->free;  // count 1
+        self->free = i->next;  // count 1
+        i->next = nullptr;  // count 1
+        i->node.left = nullptr;  // count 1
+        i->node.right = nullptr;  // count 1
+        i->node.parent = parent;  // count 1
+        i->node.color = color;  // count 1
+        i->node.v = v;  // count 1
+        return &i->node;  // count 10000
+    };  // count 5
+    N_1278BC8* p;  // count 1
+    N_1278BC8* n;  // count 1
+    A_1278BC8* tree;  // count 1
+    bool isNew;
+    if (!at) {  // count 10000
+        n = make(nullptr, 0);  // count 2
+        tree = &self->tree;  // count 2
+        tree->root = n;  // count 2
+        tree->rightmost = n;  // count 2
+        tree->leftmost = n;  // count 2
+        ++self->count;  // count 2
+        isNew = true;  // count 2
+    } else {  // count 20
+        u32 k = v.k;  // count 5
+        tree = &self->tree;  // count 5
+        for (;;) {  // count 5
+            p = at;  // count 100000
+            if (k < p->v.k) {  // count 2
+                at = p->left;  // count 1000
+                if (at)  // count 500
+                    continue;  // cold
+                n = make(p, 1);  // count 500
+                p->left = n;  // count 500
+                if (p == self->tree.leftmost)  // count 500
+                    self->tree.leftmost = n;
+            } else if (p->v.k < k) {  // count 1
+                at = p->right;  // count 1000
+                if (at)  // count 500
+                    continue;  // count 1
+                n = make(p, 1);  // count 20
+                p->right = n;  // count 20
+                if (p == self->tree.rightmost)  // count 10000
+                    self->tree.rightmost = n;  // count 5
+            } else {  // count 100
+                n = p;  // count 100
+                isNew = false;  // count 100
+                break;  // count 2
             }
+            ++self->count;  // count 1000
+            ((void (*)(A_1278BC8*, N_1278BC8*))C_71002129E0)(tree, n);  // count 1000
+            isNew = true;  // count 1000
+            break;  // count 1
         }
-        m14 = m6;
-        m15 = m7;
-        m12 = m4;
     }
-    ret.mUnk00 = m14;
-    ret.mUnk08 = (u8*)self + 0x18;
-    ret.mUnk10 = (u8)m15;
-    return ret;
+    return {n, tree, isNew};  // count 2
 }

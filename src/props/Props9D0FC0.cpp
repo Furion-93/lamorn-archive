@@ -2,14 +2,14 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-void Fn_71009D10C0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71009D10C0");
+void ReadArray9D10C0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71009D10C0");
 void Fn_71009D1140(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71009D1140");
 
 struct Props9D0FC0 {
-    IdAndGuid mUnk00;  // 0x00
+    IdAndGuid mIdGuid00;  // 0x00
     u8 _14[0x4];
-    u8 mUnk18[0x20];   // 0x18
-    u8 mUnk38[0x1];    // 0x38
+    u8 mArray18[0x20];    // 0x18
+    u8 mUnk38[0x1];       // 0x38
 };
 
 void ReadProps9D0FC0(Props9D0FC0* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71009D0FC0");
@@ -25,11 +25,11 @@ void ReadProps9D0FC0(Props9D0FC0* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;  // count 500
                 ReadIdAndGuid(&tmp, in);  // count 500
-                p->mUnk00 = tmp;  // count 500
+                p->mIdGuid00 = tmp;  // count 500
             }
             break;  // count 500
         case 0x2C4AA508:
-            Fn_71009D10C0(&p->mUnk18, in, scope);  // count 250
+            ReadArray9D10C0(&p->mArray18, in, scope);  // count 250
             break;  // count 250
         case 0x23402262:
             Fn_71009D1140(&p->mUnk38, in, scope);  // count 250

@@ -8,22 +8,17 @@
 // --real --no-step-in, list and math helpers native): 0 different, 98 %/98 % in 16 states (only weak notes on the
 // stack behind a RayHit); a wrong hit point and a wrong total length show up as differences.
 #include "ai/AiEntity.h"
+#include "game/EntityWorld.h"
+#include "math/Functions.h"
 #include "math/Vectors.h"
 #include "physics/Raycast.h"
 #include "world/Navigator.h"
 
 void Free(void* ptr);  // 0x7100002A38
 
-f32 Vec3Length(const AudioVec3* v);            // 0x7100482E10
-AudioVec3 SafeNormalized(const AudioVec3* v);  // 0x710034ACF4
-
 // ---- rays against the physics ----
 
-struct World {
-    u8 _000000[0x38];
-    u8 mEntities[0x10];  // 0x38
-};
-phys::Body* FindBodyOf(World* world, AiEntity* entity, u32 index) __asm__("Fn_710058CB20");  // 0x710058CB20
+phys::Body* FindBodyOf(EntityWorld* world, AiEntity* entity, u32 index) __asm__("Fn_710058CB20");  // 0x710058CB20
 // the bodies along a segment, except for one
 void FindBodiesAlong(phys::World* physics, const Segment* segment, u32 ignored,
                      BodyCandidates* found) __asm__("Fn_7100B92B40");  // 0x7100B92B40
@@ -37,8 +32,8 @@ struct HeapArray {
     T* mData = nullptr;  // 0x08
 };
 struct Packed12;
-void ReservePacked12HeapArray(HeapArray<Packed12>* list, size_t capacity);  // 0x710069FA00
-void PushPoint(HeapArray<AudioVec3>* list, const AudioVec3* point) __asm__("fn_710069F8F8");  // 0x710069F8F8
+void ReservePacked12HeapArray(HeapArray<Packed12>* list, size_t capacity);                   // 0x710069FA00
+void PushVec3(HeapArray<AudioVec3>* list, const AudioVec3* point) __asm__("fn_710069F8F8");  // 0x710069F8F8
 
 [[gnu::always_inline]] static inline void Reserve(HeapArray<AudioVec3>* list, size_t capacity) {
     ReservePacked12HeapArray((HeapArray<Packed12>*)list, capacity);
@@ -53,11 +48,11 @@ f32 RandomRangeF(u32* seed, f32 lo, f32 hi);  // 0x71005D1974
 
 // ---- the character ----
 
-struct EntityTable;
 EntityBase* FindAliveEntity31DF70(EntityTable* table, u64 handle);                               // 0x710031DF70
 AiComponent* CastNavigation(EntityBase* component) __asm__("Fn_71007C0AA8");                       // 0x71007C0AA8
 MovementComponent* FindMovement(AiComponent* navigation,
-                                World* world) __asm__("_ZN17HandleOwner172AB07ResolveEP11EntityWorld");  // 0x7100172AB0
+                                EntityWorld* world)
+    __asm__("_ZN17HandleOwner172AB07ResolveEP11EntityWorld");  // 0x7100172AB0
 
 struct RoughPathProps {
     u8 _000[0x118];
@@ -77,8 +72,8 @@ struct PathMover {
     u8 _54[0x110 - 0x54];
     AudioVec3 mStart;  // 0x110, comes before the path
 };
-AiEntity* GetEntityA(PathMover* self, World* world) __asm__("Fn_71012C0FD4");  // 0x71012C0FD4
-AiEntity* GetEntityB(PathMover* self, World* world) __asm__("Fn_71007C0A80");  // 0x71007C0A80, the same code
+AiEntity* GetEntityA(PathMover* self, EntityWorld* world) __asm__("Fn_71012C0FD4");  // 0x71012C0FD4
+AiEntity* GetEntityB(PathMover* self, EntityWorld* world) __asm__("Fn_71007C0A80");  // 0x71007C0A80, the same code
 
 struct Curve {
     static constexpr s32 kSpline = 3;
@@ -98,8 +93,8 @@ void SetPoints(Curve* curve, HeapArray<AudioVec3>* points) __asm__("Fn_7100341A9
     return (const SurfaceFilter*)body->mNow.mCollidesWith;
 }
 
-[[gnu::always_inline]] static inline AiComponent* GetNavigation(PathMover* self, World* world) {
-    return CastNavigation(FindAliveEntity31DF70((EntityTable*)world->mEntities, self->mNavigation));
+[[gnu::always_inline]] static inline AiComponent* GetNavigation(PathMover* self, EntityWorld* world) {
+    return CastNavigation(FindAliveEntity31DF70(world->GetTable(), self->mNavigation));
 }
 
 // a random vector at right angles to dir
@@ -113,17 +108,13 @@ void SetPoints(Curve* curve, HeapArray<AudioVec3>* points) __asm__("Fn_7100341A9
     *out = vec::Sub(r, along);
 }
 
-[[gnu::always_inline]] static inline AudioVec3 Add(const AudioVec3& a, const AudioVec3& b) {
-    return {a.x + b.x, a.y + b.y, a.z + b.z};
-}
-
-bool MakeRoughPath(PathMover* self, World* world, NavPath* path, Curve* out)
+bool MakeRoughPath(PathMover* self, EntityWorld* world, NavPath* path, Curve* out)
     __asm__("_Z16RoughPath12C0638P11Self12C0638P12World12C0638P11Path12C0638P10Out12C0638");  // 0x71012C0638
 
 // false when the path is not closed or got no more points
 // 0x71012C0638
-bool MakeRoughPath(PathMover* self, World* world, NavPath* path, Curve* out) {
-    if (path->mPoints[0].mLink != 0xFFFFFFFF)
+bool MakeRoughPath(PathMover* self, EntityWorld* world, NavPath* path, Curve* out) {
+    if (path->mPoints[0].mLink != kNullHandle)
         return false;
     s64 count = path->mCount;
     NavPoint* points = path->mPoints;
@@ -135,7 +126,7 @@ bool MakeRoughPath(PathMover* self, World* world, NavPath* path, Curve* out) {
     f32 minStep = self->mProps->mMinStep;
     f32 maxStep = self->mProps->mMaxStep;
     if (self->mHasStart)
-        PushPoint(&list, &self->mStart);
+        PushVec3(&list, &self->mStart);
     Random* random = (Random*)GetEntityA(self, world)->mRoom;
     AudioVec3 previous = (const AudioVec3&)GetEntityB(self, world)->mTransform->mPos;
     f32 total = 0.0f;
@@ -150,7 +141,7 @@ bool MakeRoughPath(PathMover* self, World* world, NavPath* path, Curve* out) {
         for (s64 i = 0; i < path->mCount - 1; i++) {
             NavPoint* point = &points[i];
             scratch = point->GetWorldPos();
-            PushPoint(&list, &scratch);
+            PushVec3(&list, &scratch);
             previous = list.mData[list.mCount - 1];
             AudioVec3 start = point->GetWorldPos();
             AudioVec3 end = (point + 1)->GetWorldPos();
@@ -168,7 +159,7 @@ bool MakeRoughPath(PathMover* self, World* world, NavPath* path, Curve* out) {
                     f32 longest = maxStep - rest >= 0.0f ? rest : maxStep;
                     f32 step = minStep + RandomRangeF(&random->mSeed, 0.0f, longest - minStep);
                     travelled = travelled + step;
-                    AudioVec3 onLeg = Add(start, vec::Scale(dir, travelled));
+                    AudioVec3 onLeg = vec::Add(start, vec::Scale(dir, travelled));
                     f32 part = vec::Clamp(invRange * (travelled - minStep), 0.0f, 1.0f);
                     f32 sidewaysMax = self->mProps->mSidewaysEnd * part;
                     f32 sidewaysMin = self->mProps->mSidewaysStart;
@@ -177,7 +168,7 @@ bool MakeRoughPath(PathMover* self, World* world, NavPath* path, Curve* out) {
                     f32 wobble = RandomRangeF(&random->mSeed, 0.0f, self->mProps->mWobble);
                     NextSideways(random, dir, &scratch);
                     AudioVec3 other = SafeNormalized(&scratch);
-                    AudioVec3 wanted = Add(onLeg, Add(vec::Scale(side, sideways), vec::Scale(other, wobble)));
+                    AudioVec3 wanted = vec::Add(onLeg, vec::Add(vec::Scale(side, sideways), vec::Scale(other, wobble)));
 
                     // to the side, but not into anything
                     f32 radius = FindMovement(GetNavigation(self, world), world)->mNavigator->mRadius;
@@ -194,7 +185,7 @@ bool MakeRoughPath(PathMover* self, World* world, NavPath* path, Curve* out) {
                                 CastSegment(GetPhysics(world), &found, &seg, FilterOf(body), &hit)) {
                                 f32 room = hit.mDistance - radius;
                                 room = room >= 0.0f ? room : 0.0f;
-                                pos = Add(onLeg, vec::Scale(seg.mDir, room));
+                                pos = vec::Add(onLeg, vec::Scale(seg.mDir, room));
                             }
                         }
                     }
@@ -212,8 +203,8 @@ bool MakeRoughPath(PathMover* self, World* world, NavPath* path, Curve* out) {
                             f32 into = -(hit.mNormal.y * seg.mDelta.y) - seg.mDelta.x * hit.mNormal.x -
                                        seg.mDelta.z * hit.mNormal.z;
                             // the distance is used as a part of the segment here, as in the original
-                            AudioVec3 at = Add(seg.mStart, vec::Scale(seg.mDelta, hit.mDistance));
-                            pos = Add(at, vec::Scale(hit.mNormal, into));
+                            AudioVec3 at = vec::Add(seg.mStart, vec::Scale(seg.mDelta, hit.mDistance));
+                            pos = vec::Add(at, vec::Scale(hit.mNormal, into));
                             f32 half = hit.mDistance * 0.5f;
                             travelled = travelled - (half - step >= 0.0f ? step : half);
                         }
@@ -228,7 +219,7 @@ bool MakeRoughPath(PathMover* self, World* world, NavPath* path, Curve* out) {
             total = total + length;
         }
     }
-    PushPoint(&list, &last);
+    PushVec3(&list, &last);
     bool hasMore = list.mCount > path->mCount;
     if (hasMore) {
         HeapArray<AudioVec3> spline;

@@ -9,7 +9,7 @@ struct Listener {
     virtual void Notify(void* source, bool active);  // vtable +0x10
 };
 
-struct Notifier8AA314 {
+struct Notifier {
     u8 unk00[0x1C];
     u8 mKind;  // 0x1C, bits 3..7
     u8 unk1D[0x40 - 0x1D];
@@ -19,12 +19,12 @@ struct Notifier8AA314 {
     bool mFlagA;  // 0x2218
     bool mFlagB;  // 0x2219
 
-    void NotifyActive();  // 0x71008AA314
+    void NotifyActive() __asm__("_ZN14Notifier8AA31412NotifyActiveEv");  // 0x71008AA314
 };
 
 // M: the orr of the two flags takes its operands in the other order
 // 0x71008AA314
-void Notifier8AA314::NotifyActive() {
+void Notifier::NotifyActive() {
     if (mListener)
         mListener->Notify(mSource, ((mKind & 0xF8) == 0xD8) & (mFlagB | mFlagA));
 }

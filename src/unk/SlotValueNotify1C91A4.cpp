@@ -16,18 +16,18 @@ struct ListenerSlot {
     u64 _8[2];
 };
 
-struct SlotValues1C91A4 {
+struct SlotValues {
     u8 _0[0x2520];
     ListenerSlot mSlots[(0x271C - 0x2520) / 0x18];  // 0x2520
     u8 _2718[0x271C - 0x2520 - (0x271C - 0x2520) / 0x18 * 0x18];
     s32 mValues[1];                                       // 0x271C
 
-    void SetValue(s32 slot, const s32* value);  // 0x71001C91A4
+    void SetValue(s32 slot, const s32* value) __asm__("_ZN16SlotValues1C91A48SetValueEiPKi");  // 0x71001C91A4
 };
 
 // M: block layout of the listener loop (the virtual/non-virtual member call join) differs.
 // 0x71001C91A4
-void SlotValues1C91A4::SetValue(s32 slot, const s32* value) {
+void SlotValues::SetValue(s32 slot, const s32* value) {
     s32 v = *value;
     if (v != mValues[slot]) {
         if (ListenerNode* node = mSlots[slot].mHead) {

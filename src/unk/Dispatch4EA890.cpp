@@ -9,7 +9,7 @@ void Handle4EA98C(Part* part, void* arg) __asm__("Fn_71004EA98C");
 void GrowBy4EAE90(GrowArray* a, u64 n) __asm__("Fn_71004EAE90");
 void Reset4EAF80(Part* part, u32 kind) __asm__("Fn_71004EAF80");
 
-struct Obj4EA890 {
+struct PartAt1C0 {
     u8 _000[0x1C0];
     u32 mKind;    // 0x1C0, start of the part
     bool mGrow;   // 0x1C4
@@ -20,11 +20,11 @@ struct Obj4EA890 {
         void* mCursor;  // 0x10
     } mArray;  // 0x290
 
-    void Dispatch(void* arg);  // 0x71004EA890
+    void Dispatch(void* arg) __asm__("_ZN9Obj4EA8908DispatchEPv");  // 0x71004EA890
 };
 
 // 0x71004EA890
-void Obj4EA890::Dispatch(void* arg) {  // hot 10000
+void PartAt1C0::Dispatch(void* arg) {  // hot 10000
     Part* part = (Part*)&mKind;
     if (mGrow) {
         Array* a = &mArray;  // cold
@@ -43,7 +43,7 @@ void Handle6114DC(Part611468* part, void* arg) __asm__("Fn_71006114DC");
 void GrowBy611670(GrowArray611468* a, u64 n) __asm__("Fn_7100611670");
 void Reset6116A4(Part611468* part, u32 kind) __asm__("Fn_71006116A4");
 
-struct Obj611468 {
+struct PartAtA0 {
     u8 _00[0xA0];
     u32 mKind;    // 0xA0, start of the part
     bool mGrow;   // 0xA4
@@ -58,7 +58,7 @@ struct Obj611468 {
 };
 
 // 0x7100611468
-void Obj611468::Dispatch(void* arg) {  // hot 10000
+void PartAtA0::Dispatch(void* arg) {  // hot 10000
     Part611468* part = (Part611468*)&mKind;
     if (mGrow) {
         Array* a = &mArray;  // cold

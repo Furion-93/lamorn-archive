@@ -9,7 +9,7 @@ struct Item {
     u8 data[8];
 };
 
-struct SlotDA26B4 {
+struct Slot {
     u8 _00[0x20];
     Item mItem;  // 0x20
     u32 mId;     // 0x28
@@ -18,7 +18,7 @@ struct SlotDA26B4 {
 };
 
 // 0x7100DA26B4
-Item* SlotDA26B4::Find(u32 id) {
+Item* Slot::Find(u32 id) {
     Item* item = &mItem;
     return mId == id ? item : nullptr;
 }
@@ -42,57 +42,57 @@ PairDA4D80::PairDA4D80(void* a, void* b) {
 }
 
 // --- 0x7100DCE230: a base address plus an offset
-struct OffsetDCE230 {
+struct Offset {
     u64 _00;
     u8** mBase;    // 0x08
     u32 mOffset;   // 0x10
 
-    u8* Address() const;  // 0x7100DCE230
+    u8* Address() const __asm__("_ZNK12OffsetDCE2307AddressEv");  // 0x7100DCE230
 };
 
 // 0x7100DCE230
-u8* OffsetDCE230::Address() const {
+u8* Offset::Address() const {
     return (u8*)((u64)*mBase + mOffset);
 }
 
 // --- 0x7100E76BB0: the byte size of a buffer past an 8-byte header, 0 when shorter
-struct BufferE76BB0 {
+struct Buffer {
     u8 _00[0x88];
     u8* mBegin;  // 0x88
     u8* mEnd;    // 0x90
 
-    u64 PayloadSize() const;  // 0x7100E76BB0
+    u64 PayloadSize() const __asm__("_ZNK12BufferE76BB011PayloadSizeEv");  // 0x7100E76BB0
 };
 
 // 0x7100E76BB0
-u64 BufferE76BB0::PayloadSize() const {
+u64 Buffer::PayloadSize() const {
     u64 size = mEnd - mBegin;
     return size < 8 ? 0 : size - 8;
 }
 
 // --- 0x7100FAC7D8, 0x71012965FC: mark an entry of a table by a 16-bit index
-struct TableFAC7D8 {
+struct Table {
     u8 _00[0x48];
     s32* mEntries;  // 0x48
 
-    void Clear(void* unused, u16 index);  // 0x7100FAC7D8
+    void Clear(void* unused, u16 index) __asm__("_ZN11TableFAC7D85ClearEPvt");  // 0x7100FAC7D8
 };
 
 // 0x7100FAC7D8
-void TableFAC7D8::Clear(void* unused, u16 index) {
+void Table::Clear(void* unused, u16 index) {
     u64 i = index;
     mEntries[i] = -1;
 }
 
-struct Flags12965FC {
+struct Flags {
     u8 _00[0x48];
     bool* mFlags;  // 0x48
 
-    void Set(void* unused, u16 index);  // 0x71012965FC
+    void Set(void* unused, u16 index) __asm__("_ZN12Flags12965FC3SetEPvt");  // 0x71012965FC
 };
 
 // 0x71012965FC
-void Flags12965FC::Set(void* unused, u16 index) {
+void Flags::Set(void* unused, u16 index) {
     u64 i = index;
     mFlags[i] = true;
 }
@@ -109,7 +109,7 @@ struct Opt {
     bool has;
 };
 
-struct Flag117F8F8 {
+struct Flag {
     u8 _00[0x18];
     u8 mFlag;  // 0x18
 
@@ -117,7 +117,7 @@ struct Flag117F8F8 {
 };
 
 // 0x710117F8F8
-Opt Flag117F8F8::IsClear() const {
+Opt Flag::IsClear() const {
     Opt r = {};
     r.value = mFlag == 0;
     r.has = true;

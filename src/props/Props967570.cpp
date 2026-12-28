@@ -2,7 +2,7 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-void Fn_71007904B0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007904B0");
+void ReadSharedList7904B0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007904B0");
 
 struct Props967570 {
     u8 _00[0x8];
@@ -20,7 +20,7 @@ void ReadProps967570(Props967570* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 1004
         switch (id) {  // count 1004
         case 0x3C641E3B:  // ControlSettingTree.Nodes
-            Fn_71007904B0(&p->mNodes, in, scope);
+            ReadSharedList7904B0(&p->mNodes, in, scope);
             break;
         case 0x0333E0E4:
             ReadBool(&p->mUnk28, in, scope);  // count 4

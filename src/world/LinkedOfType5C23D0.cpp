@@ -1,5 +1,6 @@
 // The entity that this one's entity links to with its handle at 0xE0, when it is alive and of the type (as
 // LinkedOfTypes.cpp). Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityLookup.h"
 
 struct LinkOwner {
@@ -11,5 +12,5 @@ struct LinkOwner {
 
 // 0x71005C23D0
 EntityBase* LinkOwner::GetLinked(EntityWorld* world) const {  // hot
-    return FindTypedLinkOf(world, mHandle, 0xE0, 0x21C57D2B);
+    return FindTypedLinkOf(world, mHandle, 0xE0, kTypeCharacterPhysics);
 }

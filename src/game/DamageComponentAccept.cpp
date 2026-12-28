@@ -35,7 +35,7 @@ bool CDamageComponent::AcceptsDamage(StateContext* ctx, const DamageSource& sour
     }
     if (mDamageDisabled)
         return false;
-    const PlayerHandle* player = (*(PlayerSession**)((u8*)ctx + 0x6F0298))->mPlayer;
+    const PlayerHandle* player = ((PlayerSession*)((EntityWorld*)ctx)->mView)->mPlayer;
     if (mEntity->flags8C & 0x80)
         return CanDamagePlayer((EntityWorld*)ctx, player);
     if (player->mUnk134 || player->mUnk190)

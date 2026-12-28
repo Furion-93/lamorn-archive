@@ -63,6 +63,25 @@ void PassDraw(GLuint program, GLuint texture, const port::Rect& to, GLuint secon
     glf.BindVertexArray(gVao);
 }
 
+// Numbers for a pass that has no room left for uniforms (Vulkan: 32 of them fit), as a texture of one row in unit 3
+void PassMore(GLuint* texture, const float* values, int count) {
+    static GLuint sampler = 0;
+    if (!sampler) {
+        glf.CreateSamplers(1, &sampler);
+        glf.SamplerParameteri(sampler, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+        glf.SamplerParameteri(sampler, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    }
+    if (!*texture) {
+        glf.CreateTextures(GL_TEXTURE_2D, 1, texture);
+        glf.TextureStorage2D(*texture, 1, GL_R32F, 32, 1);
+    }
+    glf.PixelStorei(GL_UNPACK_ALIGNMENT, 4);
+    glf.PixelStorei(GL_UNPACK_ROW_LENGTH, 0);
+    glf.TextureSubImage2D(*texture, 0, 0, 0, count, 1, GL_RED, GL_FLOAT, values);
+    glf.BindTextureUnit(3, *texture);
+    glf.BindSampler(3, sampler);
+}
+
 #include "CleanPass.inc"
 
 // The last step of an image into the window with the player's picture settings (port/Settings.h): scaling, edge smoothing,

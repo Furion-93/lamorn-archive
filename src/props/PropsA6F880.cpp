@@ -5,12 +5,12 @@
 void Fn_71006F2860(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71006F2860");
 
 struct PropsA6F880 {
-    StreamCurve mUnk00;  // 0x00
-    u8 mUnk30[0x20];     // 0x30
-    IdAndGuid mUnk50;    // 0x50
-    f32 mUnk64;          // 0x64
-    u32 mUnk68;          // 0x68
-    bool mUnk6C;         // 0x6C
+    StreamCurve mCurve00;  // 0x00
+    u8 mUnk30[0x20];       // 0x30
+    IdAndGuid mIdGuid50;   // 0x50
+    f32 mUnk64;            // 0x64
+    u32 mUnk68;            // 0x68
+    bool mUnk6C;           // 0x6C
 };
 
 void ReadPropsA6F880(PropsA6F880* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A6F880");
@@ -26,13 +26,13 @@ void ReadPropsA6F880(PropsA6F880* p, CInputStream& in, const LooseDataScope& sco
             Fn_71006F2860(&p->mUnk30, in, scope);  // count 5997
             break;  // count 5997
         case 0xE84F4477:
-            ReadCurveInto(&p->mUnk00, in, scope);  // count 5998
+            ReadCurveInto(&p->mCurve00, in, scope);  // count 5998
             break;  // count 5998
         case 0x6ADEEF09:
             {
                 IdAndGuid tmp;  // count 5999
                 ReadIdAndGuid(&tmp, in);  // count 5999
-                p->mUnk50 = tmp;  // count 5999
+                p->mIdGuid50 = tmp;  // count 5999
             }
             break;  // count 5999
         case 0x2DDA7A2C:

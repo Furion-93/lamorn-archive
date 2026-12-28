@@ -8,7 +8,7 @@ void Fn_71007071B0(void* out, CInputStream& in, const LooseDataScope& scope) __a
 struct PropsCA0830 {
     u8 mUnk00[0x108];         // 0x00
     u8 mUnk108[0x80];         // 0x108
-    StreamSharedRef mUnk188;  // 0x188
+    StreamSharedRef mRef188;  // 0x188
     bool mUnk198;             // 0x198
     bool mUnk199;             // 0x199
 };
@@ -26,7 +26,7 @@ void ReadPropsCA0830(PropsCA0830* p, CInputStream& in, const LooseDataScope& sco
             Fn_71007071B0(&p->mUnk108, in, scope);
             break;
         case 0x2F85B10A:
-            ReadSharedRef(&p->mUnk188, in, scope);
+            ReadSharedRef(&p->mRef188, in, scope);
             break;
         case 0x944C9B84:
             Fn_710034D318(&p->mUnk00, in, *(void* const*)&scope);

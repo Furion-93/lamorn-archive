@@ -13,16 +13,16 @@ struct SharedRec {
     u8 mByte;                  // 0x14
 };
 
-struct RecPair452044 {
+struct RecPair {
     Value16* mValue;  // 0x00
     SharedRec* mRec;  // 0x08
 
-    RecPair452044& operator=(const RecPair452044& other);  // 0x7100452044
+    RecPair& operator=(const RecPair& other) __asm__("_ZN13RecPair452044aSERKS_");  // 0x7100452044
 };
 
 // m: the original keeps this in x19 (for the cold release call) and shifts the other registers.
 // 0x7100452044
-RecPair452044& RecPair452044::operator=(const RecPair452044& other) {
+RecPair& RecPair::operator=(const RecPair& other) {
     *mValue = *other.mValue;  // hot
     SharedRec* src = other.mRec;
     SharedRec* dst = mRec;

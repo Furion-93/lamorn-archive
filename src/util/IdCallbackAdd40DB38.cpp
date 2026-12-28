@@ -13,32 +13,34 @@
 
 inline void* operator new(size_t, void* p) noexcept { return p; }
 
-struct IdCallback3EC880 {
+struct IdCallback {
     u32 mId;
     StoredCallback<void()> mCallback;  // 0x08
 
-    IdCallback3EC880(u32 id, const Callback<void()>& cb) : mId(id), mCallback(cb) {}
-    IdCallback3EC880(const IdCallback3EC880& o) : mId(o.mId), mCallback(o.mCallback) {}
+    IdCallback(u32 id, const Callback<void()>& cb) : mId(id), mCallback(cb) {}
+    IdCallback(const IdCallback& o) : mId(o.mId), mCallback(o.mCallback) {}
 };
 
-struct IdCallbackArray3EC880 {
+struct IdCallbackArray {
     s32 mCount;
     s32 mCapacity;
-    IdCallback3EC880* mData;
+    IdCallback* mData;
 
-    IdCallback3EC880* Insert(IdCallback3EC880* pos, const IdCallback3EC880& item);  // 0x71003EC514
+    IdCallback* Insert(IdCallback* pos, const IdCallback& item)
+        __asm__("_ZN21IdCallbackArray3EC8806InsertEP16IdCallback3EC880RKS0_");  // 0x71003EC514
 };
 
-struct IdCallbackOwner40DB38 {
+struct IdCallbackOwner {
     u8 _00[0xC8];
-    IdCallbackArray3EC880 mCallbacks;  // 0xC8
+    IdCallbackArray mCallbacks;  // 0xC8
 
-    void Add(const Callback<void()>& cb, u32 id);  // 0x710040DB38
+    void Add(const Callback<void()>& cb, u32 id)
+        __asm__("_ZN21IdCallbackOwner40DB383AddERK8CallbackIFvvEEj");  // 0x710040DB38
 };
 
 // 0x710040DB38
-[[gnu::cold]] void IdCallbackOwner40DB38::Add(const Callback<void()>& cb, u32 id) {  // hot 1
-    IdCallbackArray3EC880* a = &mCallbacks;
+[[gnu::cold]] void IdCallbackOwner::Add(const Callback<void()>& cb, u32 id) {  // hot 1
+    IdCallbackArray* a = &mCallbacks;
     u64 need = (s64)a->mCount + 1;
     if (need > (u64)(s64)a->mCapacity) {
         u32 twice = (u32)a->mCapacity * 2u;  // cold
@@ -46,27 +48,27 @@ struct IdCallbackOwner40DB38 {
 #pragma nounroll
         while ((u64)cap < need)  // cold
             cap *= 2;  // cold
-        u64 bytes = (u64)cap * sizeof(IdCallback3EC880);  // cold
-        IdCallback3EC880* data = bytes ? (IdCallback3EC880*)operator new[](bytes, "NA(0)", nullptr) : nullptr;  // cold
-        IdCallback3EC880* old = mCallbacks.mData;  // cold
+        u64 bytes = (u64)cap * sizeof(IdCallback);  // cold
+        IdCallback* data = bytes ? (IdCallback*)operator new[](bytes, "NA(0)", nullptr) : nullptr;  // cold
+        IdCallback* old = mCallbacks.mData;  // cold
         if (s32 n = a->mCount) {  // cold
-            IdCallback3EC880* dst = data;  // cold
+            IdCallback* dst = data;  // cold
 #pragma nounroll
-            for (IdCallback3EC880 *src = old, *end = old + n; src != end; ++src, ++dst)  // cold
-                new (dst) IdCallback3EC880(*src);  // cold
+            for (IdCallback *src = old, *end = old + n; src != end; ++src, ++dst)  // cold
+                new (dst) IdCallback(*src);  // cold
             old = mCallbacks.mData;  // cold
         }
         HeapFree(old);  // cold
         mCallbacks.mData = data;  // cold
         mCallbacks.mCapacity = cap;  // cold
     }
-    IdCallback3EC880 item(id, cb);
-    IdCallback3EC880* first = mCallbacks.mData;
+    IdCallback item(id, cb);
+    IdCallback* first = mCallbacks.mData;
     s64 n = mCallbacks.mCount;
     if (n > 0) {
         do {
             s64 half = (u64)n >> 1;
-            IdCallback3EC880* mid = first + half;
+            IdCallback* mid = first + half;
             bool less = (s32)mid->mId < (s32)id;
             first = less ? mid + 1 : first;
             n = less ? n - half - 1 : half;

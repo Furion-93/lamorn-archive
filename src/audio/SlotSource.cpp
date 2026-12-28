@@ -42,18 +42,14 @@ void SetSlotSource(AudioSlot* slot, StreamSource* src) {
     if (slot->mActive && (slot->mOwner->mFlags & 8))
         slot->mVolume = gAudioMasterVolume * gAudioFadeIn;
     owner = slot->mOwner;
-    const ListenerId* id = &kDefaultListenerId;
-    if (owner->mFlags19 & 4) {
-        if (gAudioListenerReady != 1) {
-            slot->mHasListener = 0;
-            goto done;
-        }
-        id = &gAudioListener.mId;
+    bool useListener = owner->mFlags19 & 4;
+    if (useListener && gAudioListenerReady != 1) {
+        slot->mHasListener = 0;
+    } else {
+        slot->mListener = useListener ? gAudioListener.mId : kDefaultListenerId;
+        if (!slot->mHasListener)
+            slot->mHasListener = 1;
     }
-    slot->mListener = *id;
-    if (!slot->mHasListener)
-        slot->mHasListener = 1;
-done:
     UpdateSlotOwner(slot);
     PlaySlotLayer(slot, slot->mOwner->mLayerCount - 1, 0.0f, 0.0f);
 }

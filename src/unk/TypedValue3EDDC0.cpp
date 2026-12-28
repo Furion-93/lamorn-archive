@@ -17,7 +17,7 @@ TypedValue MakeValue4C69A0(u8 v) __asm__("Fn_71004C69A0");
 TypedValue MakeValue5212D4(u32 v) __asm__("Fn_71005212D4");
 TypedValue MakeEmpty() __asm__("Fn_7100569364");
 
-struct Values3EDDC0 {
+struct Values {
     u64 _00;
     u32 mValues[1];  // 0x08
 
@@ -25,7 +25,7 @@ struct Values3EDDC0 {
 };
 
 // 0x71003EDDC0
-TypedValue Values3EDDC0::Get(u32 idx, u32 type) const {
+TypedValue Values::Get(u32 idx, u32 type) const {
     const u32* p = &mValues[idx];  // hot
     switch (type) {
     case 0:

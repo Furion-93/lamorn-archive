@@ -6,10 +6,12 @@
 // (Fn_710022B66C: straight, or sliding along the surface it hits; Fn_71004466A0 when there is no path). Names are
 // guesses.
 #include "audio/Curve.h"
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "physics/Physics.h"
 #include "util/FastMath.h"
 #include "util/FastTrig.h"
+#include "util/Random.h"
 #include "world/Navigator.h"
 
 using phys::Body;
@@ -41,7 +43,7 @@ static inline f32 Length(const Vec3& v) { return FastSqrt(v.y * v.y + v.x * v.x 
 // the length of a vector in the x/z plane
 static inline f32 LengthXZ(const Vec3& v) { return FastSqrt(v.z * v.z + v.x * v.x); }
 static inline bool CanNormalize(const Vec3& v) {
-    return IsFinite(v.x) && IsFinite(v.y) && IsFinite(v.z) && !(v.x * v.x + v.y * v.y + v.z * v.z < kSegmentEpsilon);
+    return IsFinite(v.x) && IsFinite(v.y) && IsFinite(v.z) && !(v.x * v.x + v.y * v.y + v.z * v.z < kMinLengthSq);
 }
 static inline float32x4_t ToQ(const Vec3& v) {
     float32x2_t lo = vset_lane_f32(v.y, vdup_n_f32(v.x), 1);
@@ -145,30 +147,24 @@ struct Groups {
     s32 mCount;         // 0x60
     GroupSlot* mSlots;  // 0x68
 };
-struct WorldExt {
-    Groups* mGroups;  // 0x6F0178
-    u8 _08[0x140 - 0x08];
-    phys::World* mPhysics;  // 0x6F02B8
-};
-
 struct Action {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
-    virtual void V18();
-    virtual void V20();
-    virtual void V28();
-    virtual void V30();
-    virtual void V38();
-    virtual void V40();
-    virtual void V48();
-    virtual void V50();
-    virtual void V58();
-    virtual void V60();
-    virtual void V68();
-    virtual void V70();
-    virtual void V78();
-    virtual void V80();
+    virtual void Unk00();
+    virtual void Unk08();
+    virtual void Unk10();
+    virtual void Unk18();
+    virtual void Unk20();
+    virtual void Unk28();
+    virtual void Unk30();
+    virtual void Unk38();
+    virtual void Unk40();
+    virtual void Unk48();
+    virtual void Unk50();
+    virtual void Unk58();
+    virtual void Unk60();
+    virtual void Unk68();
+    virtual void Unk70();
+    virtual void Unk78();
+    virtual void Unk80();
     virtual bool Allows(EntityWorld* world);  // +0x88
 };
 struct ActionSlot {
@@ -185,8 +181,9 @@ struct Condition {
 
 struct SlotWorld11F7A8;
 struct SlotEntity11F7A8;
-struct SlotUser11F7A8 {
-    bool IsItemUsable(SlotWorld11F7A8* world, SlotEntity11F7A8* entity);
+struct SlotUser {
+    bool IsItemUsable(SlotWorld11F7A8* world, SlotEntity11F7A8* entity)
+        __asm__("_ZN14SlotUser11F7A812IsItemUsableEP15SlotWorld11F7A8P16SlotEntity11F7A8");
 };
 
 struct Driver {
@@ -196,30 +193,29 @@ struct Driver {
 
 struct Actor {
     u8 _00[0x20];
-    Member* mMember;  // 0x20
+    Member* mMember;         // 0x20
     u8 _28[0x30 - 0x28];
-    Settings* mSettings;  // 0x30
+    Settings* mSettings;     // 0x30
     u8 _38[0xDC - 0x38];
-    u32 mMovement;  // 0xDC, handle
-    u32 mMover;   // 0xE0
+    u32 mMovement;           // 0xDC, handle
+    u32 mMover;              // 0xE0
     u8 _E4[0xF8 - 0xE4];
-    ActionSlot* mActions;  // 0xF8
-    s32 mCurAction;        // 0x100
+    ActionSlot* mActions;    // 0xF8
+    s32 mCurAction;          // 0x100
     u8 _104[0x148 - 0x104];
     s32 mConditionCount;     // 0x148
     Condition* mConditions;  // 0x150
     u8 _158[0x170 - 0x158];
-    SlotUser11F7A8 mSlotUser;  // 0x170
+    SlotUser mSlotUser;      // 0x170
     u8 _171[0x563 - 0x171];
-    bool mFollow;    // 0x563
-    bool mAxisPush;  // 0x564
-    bool mEnabled;   // 0x565
-    bool mKeepAway;  // 0x566
+    bool mFollow;            // 0x563
+    bool mAxisPush;          // 0x564
+    bool mEnabled;           // 0x565
+    bool mKeepAway;          // 0x566
 };
 
 u32 AxisPush(Actor* self, EntityWorld* world, Body* body, void** out, const Vec3* pos, const Vec3* axis,
              f32 dt) __asm__("_Z9GetC0F228P9ObjC0F228mPhS1_S1_S1_f");
-void CreatePhysics(EntityWorld* world) __asm__("Fn_710017316C");
 NavHit Cast(Navigator* nav, void** out, const Vec3* from, const Vec3* dir, s32 mode, u8* flags,
             const u32* accessIds, f32 length, f32 radius) __asm__("Fn_710022B66C");
 void* SurfaceOf(Navigator* nav) __asm__("Fn_71002BFAB0");
@@ -229,12 +225,10 @@ u32 Nearest(Navigator* nav, const Vec3* from, Vec3* to, s32 mode, u8* flags, con
 
 template <typename T>
 [[gnu::always_inline]] static inline T* Get(EntityWorld* world, u32 handle) {
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;
+    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
     e->GetTypeId();
     return (T*)e;
 }
-
-[[gnu::always_inline]] static inline WorldExt* ExtOf(EntityWorld* world) { return (WorldExt*)((u8*)world + 0x6F0178); }
 
 static inline bool IsZero(const Vec3& v) { return v.x == 0.0f && v.y == 0.0f && v.z == 0.0f; }
 
@@ -252,8 +246,8 @@ static inline bool IsTiny(const Vec3& v) {
 
 // the body of the actor's mover
 [[gnu::always_inline]] static inline Body* FindBody(Actor* self, EntityWorld* world) {
-    Driver* mover = (Driver*)FindTypedEntityOnce(world, self->mMover, 0x21C57D2B);
-    phys::World* physics = ExtOf(world)->mPhysics;
+    Driver* mover = (Driver*)FindTypedEntityOnce(world, self->mMover, kTypeCharacterPhysics);
+    phys::World* physics = world->GetPhysics();
     return physics ? physics->Find(mover->mBody) : nullptr;
 }
 
@@ -313,9 +307,9 @@ static inline bool IsTiny(const Vec3& v) {
 }
 
 [[gnu::always_inline]] static inline Vec3 RandomDirection(u32* random) {
-    u32 v = *random * 0x41C64E6D + 0x3039;
+    u32 v = StepRandom(*random);
     *random = v;
-    f32 angle = (f32)(v & 0xFFFFFFF) * 3.7252903e-09f * 6.2831855f + 0.0f;
+    f32 angle = RandomUnit(v) * 6.2831855f + 0.0f;
     return {FastCos(angle), 0.0f, FastSin(angle)};
 }
 
@@ -324,9 +318,9 @@ static inline bool IsTiny(const Vec3& v) {
     if (!body)
         return;
     MovementComponent* movement =
-        (MovementComponent*)FindTypedEntityOnce(world, self->mMovement, 0xD0368513);
+        (MovementComponent*)FindTypedEntityOnce(world, self->mMovement, kTypeMovement);
     Vec3 sum = {0.0f, 0.0f, 0.0f};
-    s32 count = SumWaysFromOthers(self, ExtOf(world)->mGroups, movement, &sum);
+    s32 count = SumWaysFromOthers(self, (Groups*)world->mComponentTables, movement, &sum);
     if (count < 1)
         return;
     f32 inv = 1.0f / (f32)count;
@@ -388,10 +382,9 @@ static inline u8 CastFlags(const Navigator* nav) { return nav->mAccessFlags[0] |
         return;
     Navigator* nav = Get<MovementComponent>(world, self->mMovement)->mNavigator;
     Vec3 pos = body->mNow.LocalPos();
-    WorldExt* ext = ExtOf(world);
-    if (!ext->mPhysics)
+    if (!world->GetPhysics())
         CreatePhysics(world);
-    Vec3 goal = body->mNow.mMover->GetNextPose(ext->mPhysics, &body->mNow, 3, dt).mPose.mPos;
+    Vec3 goal = body->mNow.mMover->GetNextPose(world->GetPhysics(), &body->mNow, 3, dt).mPose.mPos;
     Vec3 way = {goal.x - pos.x, 0.0f, goal.z - pos.z};
     if (!CanNormalize(way))
         return;

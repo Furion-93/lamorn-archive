@@ -7,7 +7,7 @@ struct Item {
     u64 mB;
 };
 
-struct SmallArrayD5CEC4 {
+struct SmallArray {
     s32 mCount;
     u32 mUnk04;
     Item mItems[2];  // 0x08
@@ -17,14 +17,15 @@ struct SmallArrayD5CEC4 {
 };
 
 struct PairD5CEC4 {
-    SmallArrayD5CEC4 mFirst;   // 0x00
-    SmallArrayD5CEC4 mSecond;  // 0x30
+    SmallArray mFirst;   // 0x00
+    SmallArray mSecond;  // 0x30
 
-    PairD5CEC4(const SmallArrayD5CEC4& first, const SmallArrayD5CEC4& second);  // 0x7100D5CEC4
+    PairD5CEC4(const SmallArray& first, const SmallArray& second)
+        __asm__("_ZN10PairD5CEC4C2ERK16SmallArrayD5CEC4S2_");  // 0x7100D5CEC4
 };
 
 // 0x7100D5CEC4
-PairD5CEC4::PairD5CEC4(const SmallArrayD5CEC4& first, const SmallArrayD5CEC4& second) {  // hot
+PairD5CEC4::PairD5CEC4(const SmallArray& first, const SmallArray& second) {  // hot
     s64 leftmFirst = first.mCount;
     mFirst.mCount = leftmFirst;
     if (leftmFirst) {

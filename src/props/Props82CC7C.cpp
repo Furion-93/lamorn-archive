@@ -6,9 +6,9 @@ void ReadProps82CF00(void* out, CInputStream& in, const LooseDataScope& scope) _
 void ReadProps82D244(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710082D244");
 
 struct Props82CC7C {
-    u8 mUnk00[0xA8];     // 0x00
-    u8 mUnkA8[0xA8];     // 0xA8
-    u8 mUnk150[0x50];    // 0x150
+    u8 mProps00[0xA8];   // 0x00
+    u8 mPropsA8[0xA8];   // 0xA8
+    u8 mProps150[0x50];  // 0x150
     StreamGuid mUnk1A0;  // 0x1A0
     StreamGuid mUnk1B0;  // 0x1B0
     StreamGuid mUnk1C0;  // 0x1C0
@@ -19,59 +19,62 @@ struct Props82CC7C {
 void ReadProps82CC7C(Props82CC7C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710082CC7C");
 
 // 0x710082CC7C
-void ReadProps82CC7C(Props82CC7C* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadProps82CC7C(Props82CC7C* p, CInputStream& in, const LooseDataScope& scope) {
+    u32 n = ReadShortWide(in);
+    if (n == 0)
+        return;
 #pragma nounroll
-    for (u32 count = in.ReadShort(); count != 0; count--) {
-        u32 id = ReadLongHot(in);
-        u16 size = ReadShortHot(in);
+    do {
+        u32 id = ReadLongRare(in);
+        u16 size = ReadShortRare(in);
         switch (id) {
+        case 0xCBCD8CF0:
+            ReadProps82CF00(&p->mPropsA8, in, scope);  // count 623456789
+            break;
         case 0xBA91DE94:
             {
-                StreamGuid tmp;
+                alignas(8) StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk1E0 = tmp;
+                CopyByWord(&p->mUnk1E0, tmp);  // count 623456789
+            }
+            break;
+        case 0x7C796801:
+            {
+                alignas(8) StreamGuid tmp;
+                ReadAssetId(&tmp, in);
+                CopyByWord(&p->mUnk1C0, tmp);  // count 623456789
+            }
+            break;
+        case 0xE3645A94:
+            ReadProps82CF00(&p->mProps00, in, scope);  // count 623456789
+            break;
+        case 0x5AA02D5D:
+            {
+                alignas(8) StreamGuid tmp;
+                ReadAssetId(&tmp, in);
+                CopyByWord(&p->mUnk1A0, tmp);  // count 623456789
             }
             break;
         case 0x3FD9CE79:
             {
-                StreamGuid tmp;
+                alignas(8) StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk1B0 = tmp;
-            }
-            break;
-        case 0xE3645A94:
-            ReadProps82CF00(&p->mUnk00, in, scope);
-            break;
-        case 0x7C796801:
-            {
-                StreamGuid tmp;
-                ReadAssetId(&tmp, in);
-                p->mUnk1C0 = tmp;
+                CopyByWord(&p->mUnk1B0, tmp);  // count 623456789
             }
             break;
         case 0xAB0329F9:
             {
-                StreamGuid tmp;
+                alignas(8) StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk1D0 = tmp;
+                CopyByWord(&p->mUnk1D0, tmp);  // count 623456789
             }
             break;
         case 0x23DF968A:
-            ReadProps82D244(&p->mUnk150, in, scope);
-            break;
-        case 0xCBCD8CF0:
-            ReadProps82CF00(&p->mUnkA8, in, scope);
-            break;
-        case 0x5AA02D5D:
-            {
-                StreamGuid tmp;
-                ReadAssetId(&tmp, in);
-                p->mUnk1A0 = tmp;
-            }
+            ReadProps82D244(&p->mProps150, in, scope);  // count 623456789
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 10000000
             break;
         }
-    }
+    } while (--n != 0);
 }

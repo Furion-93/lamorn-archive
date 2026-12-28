@@ -3,7 +3,7 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-AllocSize Fn_7100A925A0(AllocSize* acc, CInputStream& in) __asm__("Fn_7100A925A0");
+AllocSize MeasureArrayA925A0(AllocSize* acc, CInputStream& in) __asm__("Fn_7100A925A0");
 AllocSize MeasurePeekedArray6E0A00(AllocSize* acc, CInputStream& in, u16 size)
     __asm__("_Z24MeasurePeekedArray6E0A00P9AllocSizeR12CInputStreamt");
 
@@ -21,7 +21,7 @@ AllocSize MeasurePropsA924C4(CInputStream& in) __asm__("Fn_7100A924C4");
             acc = MeasurePeekedArray6E0A00(&acc, in, size);  // count 10000
             break;  // count 10000
         case 0x7A8FE20E:
-            acc = Fn_7100A925A0(&acc, in);  // cold
+            acc = MeasureArrayA925A0(&acc, in);  // cold
             break;  // cold
         case 0xDAB5C6FE:
             acc = MeasurePeekedArray6E0A00(&acc, in, size);  // count 10000

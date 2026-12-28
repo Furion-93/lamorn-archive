@@ -3,20 +3,20 @@
 // path. Names are guesses.
 #include "shapes/NewLinkNodePushBack.h"
 
-extern u8 G_71013B3A56[] __asm__("g_71013B3A56");
+extern u8 kHeapTag[] __asm__("g_71013B3A56");
 extern u8 G_71017BD800[] __asm__("g_71017BD800");
 
-struct LinkOwner837048 {
+struct LinkOwner {
     u8 _000[0x158];
     ListRaw16 mNodes;  // 0x158
 
-    LinkNodeIter Append(const LinkItem* item);  // 0x7100837048
+    LinkNodeIter Append(const LinkItem* item) __asm__("_ZN15LinkOwner8370486AppendEPK8LinkItem");  // 0x7100837048
 };
 
 // 0x7100837048
-LinkNodeIter LinkOwner837048::Append(const LinkItem* item) {
+LinkNodeIter LinkOwner::Append(const LinkItem* item) {
     ListRaw16* list = &mNodes;
-    LinkNode* n = (LinkNode*)operator new(sizeof(LinkNode), (const char*)G_71013B3A56, nullptr);
+    LinkNode* n = (LinkNode*)operator new(sizeof(LinkNode), (const char*)kHeapTag, nullptr);
     n->vtable = G_71017BD800;
     n->prev = nullptr;
     n->next = nullptr;

@@ -7,16 +7,16 @@ struct Buffer {
     u64 unk08;
 };
 
-struct BufferArray537650 {
+struct BufferArray {
     s32 mCount;          // 0x00
     u8 unk04[0xC];
     Buffer mBuffers[1];  // 0x10
 
-    void FreeAll();  // 0x7100537650
+    void FreeAll() __asm__("_ZN17BufferArray5376507FreeAllEv");  // 0x7100537650
 };
 
 // 0x7100537650
-void BufferArray537650::FreeAll() {  // hot 2
+void BufferArray::FreeAll() {  // hot 2
     for (s64 i = 0; i < mCount; ++i) {
         void* ptr = mBuffers[i].mPtr;  // count 10000
         if (ptr)

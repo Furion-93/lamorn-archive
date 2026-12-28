@@ -5,9 +5,9 @@
 void Fn_7100825110(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100825110");
 
 struct PropsCDD774 {
-    IdAndGuid mUnk00;  // 0x00
+    IdAndGuid mIdGuid00;  // 0x00
     u8 _14[0x4];
-    u8 mUnk18[0x1];    // 0x18
+    u8 mUnk18[0x1];       // 0x18
 };
 
 void ReadPropsCDD774(PropsCDD774* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100CDD774");
@@ -23,7 +23,7 @@ void ReadPropsCDD774(PropsCDD774* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;  // count 1000
                 ReadIdAndGuid(&tmp, in);  // count 1000
-                p->mUnk00 = tmp;  // count 1000
+                p->mIdGuid00 = tmp;  // count 1000
             }
             break;  // count 1000
         case 0xE2379278:

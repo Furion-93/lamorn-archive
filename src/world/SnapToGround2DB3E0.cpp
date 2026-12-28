@@ -71,8 +71,8 @@ bool SnapToGround(Ground* self, AudioVec3* p) {
         AudioVec3 e2 = {c.x - a.x, c.y - a.y, c.z - a.z};
         AudioVec3 cross = {e1.y * e2.z - e2.y * e1.z, e1.z * e2.x - e2.z * e1.x, e1.x * e2.y - e2.x * e1.y};
         AudioVec3 normal;
-        if (IsFiniteF(cross.x) && IsFiniteF(cross.y) && IsFiniteF(cross.z) &&
-            cross.x * cross.x + cross.y * cross.y + cross.z * cross.z >= kSegmentEpsilon) {
+        if (IsFinite(cross.x) && IsFinite(cross.y) && IsFinite(cross.z) &&
+            cross.x * cross.x + cross.y * cross.y + cross.z * cross.z >= kMinLengthSq) {
             float32x4_t q = LoadVec4(&cross);
             normal = FromVec4(vmulxq_lane_f32(q, Rsqrt2(LengthSq2(q)), 0));
         } else {

@@ -1,8 +1,9 @@
 // Gives the models of several entities the values of a node (PoseReset7426D4.cpp), or the defaults when `values` is
 // null. An entity has its models in one of its components, looked for in this order: 0x451740EB, a group of models
-// whose nodes all get the values here; the animated model (0xBCA078F7), 0x481EA5AF or 0xCD098F70, whose model another
-// function takes; else the first model of the entity itself. Names are guesses.
+// whose nodes all get the values here; the animated model (kTypeAnimatedModel), 0x481EA5AF or 0xCD098F70, whose model
+// another function takes; else the first model of the entity itself. Names are guesses.
 // Status M: equiv EQUAL (100 % / 100 %); ~286 lines differ (block layout).
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "graph/FloatNode.h"
 #include "main/Module.h"
@@ -60,7 +61,7 @@ void PrepareGroup(EntityBase* component, void* arg, bool hasValues) __asm__("_Z9
 void GiveNodeValues(EntityWorld* world, ModelEntity** entities, u64 count, GivenValues* values,
                     void* arg) __asm__("fn_71002C8820");
 
-// type 0xBCA078F7
+// type kTypeAnimatedModel
 struct ModelComponentA {
     u8 _00[0x260];
     void* mModel;  // 0x260
@@ -83,7 +84,7 @@ struct ModelComponentC {
     for (; k != end; k++)
         if (*k == key)
             break;
-    const u32* v = k != end ? (const u32*)((u8*)entity->mComponents + ((u8*)k - (u8*)keys)) : &kNoHandle;
+    const u32* v = k != end ? &entity->mComponents[k - keys] : &kNoHandle;
     return *v;
 }
 
@@ -126,7 +127,8 @@ void GiveNodeValues(EntityWorld* world, ModelEntity** entities, u64 count, Given
             }
             continue;
         }
-        if (EntityBase* component = FindTypedEntityOnceIn(table, FindComponent(entity, 0xBCA078F7), 0xBCA078F7)) {
+        if (EntityBase* component = FindTypedEntityOnceIn(table, FindComponent(entity, kTypeAnimatedModel),
+                                                              kTypeAnimatedModel)) {
             if (void* model = ((ModelComponentA*)component)->mModel)
                 GiveToModel(values, model);
             continue;

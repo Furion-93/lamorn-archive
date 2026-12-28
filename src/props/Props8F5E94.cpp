@@ -2,26 +2,26 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-u32 Fn_71006D4BE0(CInputStream& in) __asm__("Fn_71006D4BE0");
+u32 ReadEnum6D4BE0(CInputStream& in) __asm__("Fn_71006D4BE0");
 void ReadProperties6D4D98(void* out, CInputStream& in, const LooseDataScope& scope)
     __asm__("_Z20ReadProperties6D4D98P16Properties6D4D98R12CInputStreamRK14LooseDataScope");
 void ReadSharedRefGot(void* out, CInputStream& in, const LooseDataScope& scope)
     __asm__("_Z16ReadSharedRefGotP10TSharedPtrIvEP12CInputStreamPv");
 
 struct Props8F5E94 {
-    IdAndGuid mUnk00;  // 0x00
+    IdAndGuid mIdGuid00;  // 0x00
     u8 _14[0x4];
-    u8 mUnk18[0x10];   // 0x18
-    u8 mUnk28[0x4];    // 0x28
-    u32 mUnk2C;        // 0x2C
-    f32 mUnk30;        // 0x30
-    bool mUnk34;       // 0x34
-    bool mUnk35;       // 0x35
-    bool mUnk36;       // 0x36
-    bool mUnk37;       // 0x37
-    bool mUnk38;       // 0x38
-    bool mUnk39;       // 0x39
-    bool mUnk3A;       // 0x3A
+    u8 mUnk18[0x10];      // 0x18
+    u8 mProps28[0x4];     // 0x28
+    u32 mEnum2C;          // 0x2C
+    f32 mUnk30;           // 0x30
+    bool mUnk34;          // 0x34
+    bool mUnk35;          // 0x35
+    bool mUnk36;          // 0x36
+    bool mUnk37;          // 0x37
+    bool mUnk38;          // 0x38
+    bool mUnk39;          // 0x39
+    bool mUnk3A;          // 0x3A
 };
 
 void ReadProps8F5E94(Props8F5E94* p, CInputStream& in, const LooseDataScope& scope);
@@ -37,14 +37,14 @@ void ReadProps8F5E94(Props8F5E94* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk00 = tmp;
+                p->mIdGuid00 = tmp;
             }
             break;
         case 0x08850653:
             ReadBool(&p->mUnk39, in, scope);
             break;
         case 0xF0051617:
-            p->mUnk2C = Fn_71006D4BE0(in);
+            p->mEnum2C = ReadEnum6D4BE0(in);
             break;
         case 0xA0EFD558:
             ReadSharedRefGot(&p->mUnk18, in, scope);
@@ -59,7 +59,7 @@ void ReadProps8F5E94(Props8F5E94* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnk3A, in, scope);
             break;
         case 0xF6A14FFA:
-            ReadProperties6D4D98(&p->mUnk28, in, scope);
+            ReadProperties6D4D98(&p->mProps28, in, scope);
             break;
         case 0x96C6B7F5:
             ReadBool(&p->mUnk35, in, scope);

@@ -2,7 +2,7 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-u32 Fn_71011D3C70(CInputStream& in) __asm__("Fn_71011D3C70");
+u32 ReadEnum11D3C70(CInputStream& in) __asm__("Fn_71011D3C70");
 
 struct Props563A8C {
     f32 mUnk00;   // 0x00
@@ -11,7 +11,7 @@ struct Props563A8C {
     f32 mUnk0C;   // 0x0C
     f32 mUnk10;   // 0x10
     f32 mUnk14;   // 0x14
-    u32 mUnk18;   // 0x18
+    u32 mEnum18;  // 0x18
     bool mUnk1C;  // 0x1C
 };
 
@@ -37,7 +37,7 @@ void ReadProps563A8C(Props563A8C* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnk0C, in, scope);  // count 1000
             break;  // count 1000
         case 0x90DDCB26:
-            p->mUnk18 = Fn_71011D3C70(in);  // count 1000
+            p->mEnum18 = ReadEnum11D3C70(in);  // count 1000
             break;  // count 1000
         case 0xB13B458B:
             ReadFloat(&p->mUnk10, in, scope);  // count 1000

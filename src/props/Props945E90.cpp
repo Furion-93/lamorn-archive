@@ -9,10 +9,10 @@ void ReadProps6BD980(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct Props945E90 {
     u8 _00[0x8];
-    u8 mUnk08[0x28];  // 0x08
-    u8 mUnk30[0x48];  // 0x30
-    bool mUnk78;      // 0x78
-    bool mUnk79;      // 0x79
+    u8 mProps08[0x28];  // 0x08
+    u8 mProps30[0x48];  // 0x30
+    bool mUnk78;        // 0x78
+    bool mUnk79;        // 0x79
 };
 
 void ReadProps945E90(Props945E90* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100945E90");
@@ -25,10 +25,10 @@ void ReadProps945E90(Props945E90* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 6665
         switch (id) {  // count 6665
         case 0x9240718C:
-            ReadProps6BD980(&p->mUnk08, in, scope);  // count 3332
+            ReadProps6BD980(&p->mProps08, in, scope);  // count 3332
             break;  // count 3332
         case 0x3BC7D981:
-            ReadProps6BD6D0(&p->mUnk30, in, scope);  // count 3333
+            ReadProps6BD6D0(&p->mProps30, in, scope);  // count 3333
             break;  // count 3333
         case 0x72C654D5:
             ReadBool(&p->mUnk79, in, scope);  // cold

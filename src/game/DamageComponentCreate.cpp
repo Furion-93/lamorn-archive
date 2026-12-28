@@ -15,15 +15,15 @@ CDamageComponent* CreateDamageComponent(ComponentCreateDesc* desc);  // 0x710034
       mScriptListener{nullptr},
       mListener3F8{nullptr},
       mResponses(this, &mProps->mResponses),
-      mHealthHolder(0xFFFFFFFF),
-      mDamageHandler(0xFFFFFFFF),
+      mHealthHolder(kNullHandle),
+      mDamageHandler(kNullHandle),
       mDamageParts(0xFFFFFFFF),
       mTookDeathFall(false),
       mDamageDisabled(false) {}
 
 // 0x710034ADB0
-[[gnu::cold]] CDamageComponent* CreateDamageComponent(ComponentCreateDesc* desc) {
-    return new (ComponentAlloc(desc->arena, sizeof(CDamageComponent))) CDamageComponent(desc);
+CDamageComponent* CreateDamageComponent(ComponentCreateDesc* desc) {  // hot 1
+    return new (ComponentAlloc(desc->arena, sizeof(CDamageComponent))) CDamageComponent(desc);  // count 100000 // inline ComponentAlloc
 }
 
 // 0x710036AA50

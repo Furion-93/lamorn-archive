@@ -5,6 +5,7 @@
 // map is the one of world/GuidHandleMap.h, seen from its base. Names are guesses.
 // Status M: equiv EQUAL (100 %). The original keeps the two halves of the id compares apart (no ccmp,
 // the high half loaded only after the low one matched) and lays out the search loops differently.
+#include "game/EntityWorld.h"
 #include "world/GuidHandleMap.h"
 
 struct ObjInfo {
@@ -12,22 +13,9 @@ struct ObjInfo {
     GuidKey mKey;  // 0x10
 };
 
-struct Obj2111F8 {
-    u8 mUnk00[0x10];
-    ObjInfo* mInfo;  // 0x10
-    u32 mId;         // 0x18
-    u8 mFlags;       // 0x1C, bits 0..2: the state (4 = being destroyed)
-};
-
 struct PoolNode {
     PoolNode* mNextFree;   // 0x00
     GuidHandleNode mNode;  // 0x08
-};
-
-struct Slot {
-    Obj2111F8* mObject;  // 0x00
-    u32 mPrev;           // 0x08, 0x1FFFF: none
-    u32 mNext;           // 0x0C
 };
 
 struct NodeList {
@@ -38,7 +26,8 @@ struct NodeList {
     s32 mCount;              // 0x28
 };
 
-struct World {
+// the world's table of components, see world/ComponentTable.h, 0x38 bytes into the world
+struct LiveTable {
     u8 mUnk000000[0x90018];
     NodeList mNodes;              // 0x90018
     u8 mUnk090048[0x4B0048 - 0x90048];
@@ -46,25 +35,25 @@ struct World {
     u8 mUnk4B004C[4];
     GuidHandleNode* mBuckets[1];  // 0x4B0050
     u8 mUnk4B0058[0x570128 - 0x4B0058];
-    Slot mSlots[1];               // 0x570128, indexed by id & 0x1FFFF
+    EntityEntry mSlots[1];        // 0x570128, indexed by handle & 0x1FFFF
     u8 mUnk570138[0x6F0128 - 0x570138];
     u32 mLiveTail;                // 0x6F0128
     s32 mLiveCount;               // 0x6F012C
 };
 
-static_assert(__builtin_offsetof(World, mBucketCount) == 0x4B0048);
-static_assert(__builtin_offsetof(World, mSlots) == 0x570128);
-static_assert(__builtin_offsetof(World, mLiveTail) == 0x6F0128);
+static_assert(__builtin_offsetof(LiveTable, mBucketCount) == 0x4B0048);
+static_assert(__builtin_offsetof(LiveTable, mSlots) == 0x570128);
+static_assert(__builtin_offsetof(LiveTable, mLiveTail) == 0x6F0128);
 
-bool RegisterObject(World* w, Obj2111F8* o)
+bool RegisterObject(LiveTable* w, EntityBase* o)
     __asm__("_Z20RegisterObject2111F8P11World2111F8P9Obj2111F8");  // 0x71002111F8
 
 // 0x71002111F8
-bool RegisterObject(World* w, Obj2111F8* o) {
+bool RegisterObject(LiveTable* w, EntityBase* o) {
     u32 state = o->mFlags & 7;
     if (state != 4) {
-        ObjInfo* info = o->mInfo;
-        u32 id = o->mId;
+        ObjInfo* info = (ObjInfo*)o->mDef;
+        u32 id = o->mHandle;
         const GuidKey* key = &info->mKey;
         if (key->lo != kNullGuid.lo || key->hi != kNullGuid.hi) {
             u64 lo = key->lo;
@@ -102,15 +91,15 @@ bool RegisterObject(World* w, Obj2111F8* o) {
             } while (b != 0);
         }
         if ((o->mFlags & 7) != 4) {
-            Slot* slots = w->mSlots;
+            EntityEntry* slots = w->mSlots;
             u32 tail = w->mLiveTail;
-            if (tail != 0x1FFFF)
-                slots[tail].mNext = o->mId & 0x1FFFF;
-            w->mLiveTail = o->mId & 0x1FFFF;
-            Slot& sl = slots[o->mId & 0x1FFFF];
-            sl.mObject = o;
+            if (tail != EntityEntry::kNone)
+                slots[tail].mNext = SlotOf(o->mHandle);
+            w->mLiveTail = SlotOf(o->mHandle);
+            EntityEntry& sl = slots[SlotOf(o->mHandle)];
+            sl.mEntity = o;
             sl.mPrev = tail;
-            sl.mNext = 0x1FFFF;
+            sl.mNext = EntityEntry::kNone;
             w->mLiveCount++;
         }
     }

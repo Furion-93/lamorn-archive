@@ -3,9 +3,9 @@
 #include "stream/PropertyReaders.h"
 
 struct PropsD2B254 {
-    IdAndGuid mUnk00;        // 0x00
+    IdAndGuid mIdGuid00;     // 0x00
     u8 _14[0x4];
-    StreamSharedRef mUnk18;  // 0x18
+    StreamSharedRef mRef18;  // 0x18
 };
 
 void ReadPropsD2B254(PropsD2B254* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100D2B254");
@@ -21,11 +21,11 @@ void ReadPropsD2B254(PropsD2B254* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;  // count 10000
                 ReadIdAndGuid(&tmp, in);  // count 10000
-                p->mUnk00 = tmp;  // count 10000
+                p->mIdGuid00 = tmp;  // count 10000
             }
             break;  // count 10000
         case 0x797A2952:
-            ReadSharedRef(&p->mUnk18, in, scope);  // count 10000
+            ReadSharedRef(&p->mRef18, in, scope);  // count 10000
             break;  // count 10000
         default:
             in.Skip(size);  // cold

@@ -14,15 +14,15 @@ struct Context {
     System* mSystem;  // 0x90
 };
 
-struct Client8F8E80 {
+struct Client {
     u8 _00[0x20];
     Context* mContext;  // 0x20
 
-    void Attach(Listener* l);  // 0x71008F8E80
+    void Attach(Listener* l) __asm__("_ZN12Client8F8E806AttachEP8Listener");  // 0x71008F8E80
 };
 
 // M: as the AttachListener shape (clang merges the same-owner test with the old-owner test)
 // 0x71008F8E80
-void Client8F8E80::Attach(Listener* l) {  // hot 100000
+void Client::Attach(Listener* l) {  // hot 100000
     AttachListener<QueueOp>(&mContext->mSystem->mListeners, l);  // inline AttachListener
 }

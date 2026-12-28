@@ -6,25 +6,14 @@
 // Status M: hand-made states (tools/synth/AimSetupAB1C64.py, equiv --real --no-step-in --native 0x7100FAE600)
 #include <arm_neon.h>
 
+#include "game/ComponentTypes.h"
+#include "game/EntityWorld.h"
 #include "math/Vectors.h"
 #include "physics/Physics.h"
 #include "unk/ParamSet.h"
 
 extern "C" f32 asinf(f32);
 extern "C" f32 acosf(f32);
-
-extern const f32 kEpsilon __asm__("g_71013BEEAC");      // 0x71013BEEAC, 1e-5
-extern const f32 kMinusHalfPi __asm__("g_71013BE8F4");  // 0x71013BE8F4
-extern const f32 kHalfPi __asm__("g_71013BE9B0");       // 0x71013BE9B0
-extern const f32 kMinusPi __asm__("g_71013BEB2C");      // 0x71013BEB2C
-extern const f32 kPi __asm__("g_71013BED30");           // 0x71013BED30
-extern const f32 kTwoPi __asm__("g_71013BE478");        // 0x71013BE478
-extern const f32 kInverseTwoPi __asm__("g_71013BEE04");  // 0x71013BEE04
-extern const f32 kRadToDeg __asm__("g_71013BE4D4");     // 0x71013BE4D4
-
-static constexpr u32 kNoHandle = 0xFFFFFFFF;
-static constexpr u32 kMoverClass = 0x0FBBDACD;
-static constexpr u32 kMoverClass2 = 0x21C57D2B;  // the same, preferred when an entity has both
 
 struct Matrix {
     f32 m[3][4];
@@ -35,18 +24,18 @@ struct Matrix {
 
 // one of the values of a camera
 struct CameraValue {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
-    virtual void V18();
-    virtual void V20();
-    virtual void V28();
-    virtual void V30();
-    virtual void V38();
-    virtual void V40();
-    virtual void V48();
-    virtual void V50();
-    virtual void V58();
+    virtual void Unk00();
+    virtual void Unk08();
+    virtual void Unk10();
+    virtual void Unk18();
+    virtual void Unk20();
+    virtual void Unk28();
+    virtual void Unk30();
+    virtual void Unk38();
+    virtual void Unk40();
+    virtual void Unk48();
+    virtual void Unk50();
+    virtual void Unk58();
     virtual void Set(f32 value);  // +0x60
 };
 
@@ -104,33 +93,32 @@ struct TurnedCamera {
 } __attribute__((packed));
 OFFSET_ASSERT(TurnedCamera, mUnk258, 0x258);
 
-struct GameWorld;
 struct Mover {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
+    virtual void Unk00();
+    virtual void Unk08();
+    virtual void Unk10();
     virtual u32 GetTypeId();  // +0x18
-    virtual void V20();
-    virtual void V28();
-    virtual void V30();
-    virtual void V38();
-    virtual void V40();
-    virtual void V48();
-    virtual void V50();
-    virtual void V58();
-    virtual void V60();
-    virtual void V68();
-    virtual void V70();
-    virtual void V78();
-    virtual phys::Body* GetBody(GameWorld* world);  // +0x80
+    virtual void Unk20();
+    virtual void Unk28();
+    virtual void Unk30();
+    virtual void Unk38();
+    virtual void Unk40();
+    virtual void Unk48();
+    virtual void Unk50();
+    virtual void Unk58();
+    virtual void Unk60();
+    virtual void Unk68();
+    virtual void Unk70();
+    virtual void Unk78();
+    virtual phys::Body* GetBody(EntityWorld* world);  // +0x80
     u8 _08[0x10];
     u32 mHandle;  // 0x18
     u8 mFlags;    // 0x1C, bits 1..2 hold the state (2 = alive)
 };
 struct Listener {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
+    virtual void Unk00();
+    virtual void Unk08();
+    virtual void Unk10();
     virtual void OnCameraStart();  // +0x18
     u8 _08[0x10];
     u32 mHandle;  // 0x18
@@ -153,21 +141,10 @@ struct PlayerState {
     u8 _00[0x20];
     PlayerEntity* mEntity;  // 0x20
 };
-struct EntityEntry {
-    void* mEntity;
-    u64 mUnk08;
-};
-struct GameWorld {
-    u8 _000000[0x570160];
-    EntityEntry mEntries[1];  // 0x570160
-    u8 _570170[0x6F0268 - 0x570170];
-    PlayerState* mPlayer;  // 0x6F0268
-};
-
 struct CameraBase;
-void InitCameraBase(CameraBase* self, GameWorld* world) __asm__("_Z10InitD13898P9ObjD13898Ph");  // 0x7100D13898
+void InitCameraBase(CameraBase* self, EntityWorld* world) __asm__("_Z10InitD13898P9ObjD13898Ph");  // 0x7100D13898
 
-void StartTurnedCamera(TurnedCamera* self, GameWorld* world, const Matrix* start, const f32* openingAngle,
+void StartTurnedCamera(TurnedCamera* self, EntityWorld* world, const Matrix* start, const f32* openingAngle,
                        const u32* listener) __asm__("Fn_7100AB1C64");
 
 [[gnu::always_inline]] inline const u32* FindValue(u32* keys, s32 count, u32* values, u32 key) {
@@ -179,22 +156,22 @@ void StartTurnedCamera(TurnedCamera* self, GameWorld* world, const Matrix* start
 }
 
 template <class T>
-[[gnu::always_inline]] inline T* FindAlive(GameWorld* world, u32 handle) {
-    T* e = (T*)world->mEntries[handle & 0x1FFFF].mEntity;
-    if (e && e->mHandle == handle && (e->mFlags & 6) == 2)
+[[gnu::always_inline]] inline T* FindAlive(EntityWorld* world, u32 handle) {
+    T* e = (T*)world->mEntries[SlotOf(handle)].mEntity;
+    if (e && e->mHandle == handle && IsAlive(e))
         return e;
     return nullptr;
 }
 
 // how far the player has moved in this step
-[[gnu::always_inline]] inline AudioVec3 GetPlayerStep(PlayerEntity* player, GameWorld* world) {
+[[gnu::always_inline]] inline AudioVec3 GetPlayerStep(PlayerEntity* player, EntityWorld* world) {
     AudioVec3 step = {0.0f, 0.0f, 0.0f};
     if (!player)
         return step;
-    u32 handle = *FindValue(player->mKeys, player->mCount, player->mValues, kMoverClass2);
-    if (handle == kNoHandle)
+    u32 handle = *FindValue(player->mKeys, player->mCount, player->mValues, kTypeCharacterPhysics);
+    if (handle == kNullHandle)
         handle = *FindValue(player->mRefKeys, player->mRefCount, player->mValues, kMoverClass);
-    if (handle == kNoHandle)
+    if (handle == kNullHandle)
         return step;
     Mover* mover = FindAlive<Mover>(world, handle);
     if (!mover || mover->GetTypeId() != kMoverClass)
@@ -210,7 +187,7 @@ template <class T>
 
 // of a direction with length 1
 [[gnu::always_inline]] inline f32 PitchOf(const AudioVec3& dir) {
-    return vec::Clamp(asinf(vec::Clamp(-dir.y, -1.0f, 1.0f)), kMinusHalfPi, kHalfPi);
+    return vec::Clamp(asinf(vec::Clamp(-dir.y, -1.0f, 1.0f)), kNegHalfPi, kHalfPi);
 }
 
 // from +z around +y, from 0 to 2 pi; 0 for a direction straight up or down
@@ -224,16 +201,16 @@ template <class T>
     f32 yaw = acosf(vec::Clamp(vec::Dot(flat, forward), -1.0f, 1.0f));
     if (side < 0.0f)
         yaw = -yaw;
-    yaw = vec::Clamp(yaw, kMinusPi, kPi);
-    yaw = yaw - (f32)(s32)(yaw * kInverseTwoPi) * kTwoPi;
+    yaw = vec::Clamp(yaw, kNegPi, kPi);
+    yaw = yaw - (f32)(s32)(yaw * kInvTwoPi) * kTwoPi;
     return yaw < 0.0f ? yaw + kTwoPi : yaw;
 }
 
 // 0x7100AB1C64
-void StartTurnedCamera(TurnedCamera* self, GameWorld* world, const Matrix* start, const f32* openingAngle,
+void StartTurnedCamera(TurnedCamera* self, EntityWorld* world, const Matrix* start, const f32* openingAngle,
                        const u32* listener) {
     InitCameraBase((CameraBase*)self, world);
-    PlayerState** player = &world->mPlayer;
+    PlayerState** player = (PlayerState**)&world->mPlayer;
     AudioVec3 step = GetPlayerStep((*player)->mEntity, world);
     AudioVec3 pos;
     pos.x = step.x + start->m[0][3];
@@ -294,7 +271,7 @@ void StartTurnedCamera(TurnedCamera* self, GameWorld* world, const Matrix* start
     self->mUnk0A8 = 0;
     self->mUnk258 = self->mSettings->mUnk010;
     u32 handle = *listener;
-    if (handle == kNoHandle)
+    if (handle == kNullHandle)
         return;
     if (Listener* l = FindAlive<Listener>(world, handle))
         l->OnCameraStart();

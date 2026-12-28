@@ -88,7 +88,7 @@ struct CompId {
 };
 
 struct Lookup {
-    virtual void V00();
+    virtual void Unk00();
     AssetRef* Find(u32 id) { return ((AssetRef * (*)(Lookup*, u32))(*(void***)this)[0x178 / 8])(this, id); }
 };
 struct Scope {

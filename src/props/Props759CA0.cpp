@@ -7,13 +7,13 @@ void ReadProps759F18(void* out, CInputStream& in, const LooseDataScope& scope) _
 
 struct Props759CA0 {
     u8 _00[0x8];
-    u8 mUnk08[0x108];  // 0x08
-    u8 mUnk110[0x18];  // 0x110
-    u32 mUnk128;       // 0x128
-    f32 mUnk12C;       // 0x12C
-    bool mUnk130;      // 0x130
-    bool mUnk131;      // 0x131
-    bool mUnk132;      // 0x132
+    u8 mProps08[0x108];  // 0x08
+    u8 mProps110[0x18];  // 0x110
+    u32 mUnk128;         // 0x128
+    f32 mUnk12C;         // 0x12C
+    bool mUnk130;        // 0x130
+    bool mUnk131;        // 0x131
+    bool mUnk132;        // 0x132
 };
 
 void ReadProps759CA0(Props759CA0* p, CInputStream& in, const LooseDataScope& scope);
@@ -26,10 +26,10 @@ void ReadProps759CA0(Props759CA0* p, CInputStream& in, const LooseDataScope& sco
         u16 size = ReadShortHot(in);
         switch (id) {
         case 0x41560F1D:
-            ReadProps6E70E0(&p->mUnk08, in, scope);
+            ReadProps6E70E0(&p->mProps08, in, scope);
             break;
         case 0x50B083E7:
-            ReadProps759F18(&p->mUnk110, in, scope);
+            ReadProps759F18(&p->mProps110, in, scope);
             break;
         case 0xAD2F4E51:
             ReadBool(&p->mUnk130, in, scope);

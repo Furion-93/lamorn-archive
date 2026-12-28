@@ -1,7 +1,6 @@
 // Initializes two empty names around a default 20-byte id. Names are guesses.
 #include "util/DefaultId20.h"
-
-extern const char kEmptyName13A57F2[] __asm__("g_71013A57F2");
+#include "util/EmptyText.h"
 
 struct EmptyName {
     const char* mStr;  // 0x00
@@ -22,11 +21,11 @@ void InitNamedIds(NamedIds* p) __asm__("_Z18InitNamedIds6FE498P14NamedIds6FE498"
 
 // 0x71006FE498
 void InitNamedIds(NamedIds* p) {
-    p->mNameA.mStr = kEmptyName13A57F2;
+    p->mNameA.mStr = kEmptyText;
     p->mNameA.mLength = 0;
     p->mUnk10 = 0;
     p->mId = kDefaultId20;
-    p->mNameB.mStr = kEmptyName13A57F2;
+    p->mNameB.mStr = kEmptyText;
     p->mNameB.mLength = 0;
     p->mUnk40 = 0;
     p->mUnk48 = 1;
@@ -61,7 +60,7 @@ void InitNamedIds5BD768(NamedIds5BD768* p) {
     p->mScale[1] = 1.0f;
     p->mScale[2] = 1.0f;
     p->mScale[3] = 1.0f;
-    p->mName.mStr = kEmptyName13A57F2;
+    p->mName.mStr = kEmptyText;
     p->mName.mLength = 0;
     p->mUnk58 = 0;
     p->mIdB = kDefaultId20;

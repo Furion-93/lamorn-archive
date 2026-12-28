@@ -2,15 +2,14 @@
 // Moves the animated materials of an object on by dt: its time gives the picture that every looping track shows, with
 // kHasFrameLists also that of the parts with a list of pictures (kind 6; when one has changed, mDirty is set), and with
 // kPulses a value that swings between 0 and 1 and goes to the parameter 0x51 of the material. Names are guesses.
+#include "math/Constants.h"
+#include "math/WrapAngle.h"
 #include "types.h"
 
-f32 FastCos(f32 a) __asm__("_Z13FastCos66BB40f");  // 0x710066BB40
 u32 GetPulseParam() __asm__("Fn_7100B419B0");      // 0x51
 
 struct MaterialHost;
 void SetParam(MaterialHost* host, u32 kind, f32 value) __asm__("_Z13SetSlotB419B8P14SlotHostB419B8f");
-
-extern const f32 kTwoPi __asm__("g_71013BE478");
 
 struct Track {
     u8 unk00[0x244];

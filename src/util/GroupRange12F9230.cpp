@@ -18,7 +18,7 @@ struct SmallVecU32_1261030 {
 void InsertRange(SmallVecU32_1261030* v, u32* pos, const u32* first, const u32* last)
     __asm__("Fn_71012610F8");  // 0x71012610F8
 
-struct Groups12F9230 {
+struct Groups {
     u8 _000[0x278];
     s32 mTotal;          // 0x278
     u8 _27C[0x2D8 - 0x27C];
@@ -27,12 +27,12 @@ struct Groups12F9230 {
     u8 _2E4[4];
     s32* mStarts;        // 0x2E8
 
-    SmallVecU32_1261030 Group(s32 i) const;  // 0x71012F9230
+    SmallVecU32_1261030 Group(s32 i) const __asm__("_ZNK13Groups12F92305GroupEi");  // 0x71012F9230
 };
 
 // M: registers only: the group count and the total's address swap w11 / x12 vs w13 / x12
 // 0x71012F9230
-SmallVecU32_1261030 Groups12F9230::Group(s32 i) const {
+SmallVecU32_1261030 Groups::Group(s32 i) const {
     SmallVecU32_1261030 r;
     const s32* start = &mStarts[i];
     const s32* end = i < mGroupCount - 1 ? start + 1 : &mTotal;

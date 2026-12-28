@@ -37,12 +37,12 @@ extern const float32x2_t kRsqrtMin;  // 0x71013BF2E0, {1e-35, 0}
     AudioVec3 start = portal.mStart.GetWorldPosInline();
     AudioVec3 end = portal.mEnd.GetWorldPosInline();
     f32 portalX = end.x - start.x, portalZ = end.z - start.z;
-    if (!IsFiniteF(portalX) || !IsFiniteF(portalZ) || portalX * portalX + portalZ * portalZ < kSegmentEpsilon)
+    if (!IsFinite(portalX) || !IsFinite(portalZ) || portalX * portalX + portalZ * portalZ < kMinLengthSq)
         return portal.mStart.GetWorldPos();
 
     f32 lineX = b.x - a.x, lineZ = b.z - a.z;
     f32 cross = portalZ * lineX - portalX * lineZ;
-    if (__builtin_fabsf(cross) < kMinFrameTime) {
+    if (__builtin_fabsf(cross) < kEpsilon) {
         AudioVec3 p0 = portal.mStart.GetWorldPos();
         AudioVec3 p1 = portal.mEnd.GetWorldPos();
         f32 y = (p0.y + p1.y) * 0.5f;

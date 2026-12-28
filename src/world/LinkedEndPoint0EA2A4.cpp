@@ -1,5 +1,6 @@
 // The rear end of the long shape that an entity has, or its front end, where the body of the entity is. Without a
 // body or such a shape the place of the entity. Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityLookup.h"
 #include "game/PlayerAim.h"
 #include "physics/Physics.h"
@@ -29,8 +30,8 @@ struct ShapeComponent : CEntityComponent {
 
 // by the class; the component of the character's physics goes first
 [[gnu::always_inline]] static inline MoverComponent* FindMover(EntityWorld* world, const EntityInfo* entity) {
-    u32 handle = FindSibling(entity, kMoverClass2);
-    if (handle == 0xFFFFFFFF)
+    u32 handle = FindSibling(entity, kTypeCharacterPhysics);
+    if (handle == kNullHandle)
         handle = FindSiblingOfClass(entity, kMoverClass);
     return (MoverComponent*)FindTypedEntityEven18(world, handle, kMoverClass);
 }
@@ -46,7 +47,7 @@ struct ShapeComponent : CEntityComponent {
 }
 
 // from the space of the body to the world
-[[gnu::always_inline]] static inline PlaceVec3 ToWorld(const phys::MotionState& motion, const phys::Vec3& point) {
+[[gnu::always_inline]] static inline Vec3 ToWorld(const phys::MotionState& motion, const phys::Vec3& point) {
     f32 px = (f32)(motion.mPos[0] - motion.mOrigin[0]);
     f32 py = (f32)(motion.mPos[1] - motion.mOrigin[1]);
     f32 pz = (f32)(motion.mPos[2] - motion.mOrigin[2]);
@@ -58,17 +59,17 @@ struct ShapeComponent : CEntityComponent {
     f32 m01 = xy - wz, m11 = 1.0f - xx - zz, m21 = wx + yz;
     f32 m02 = xz + wy, m12 = yz - wx, m22 = 1.0f - xx - yy;
     f32 vx = point.x, vy = point.y, vz = point.z;
-    PlaceVec3 result;
+    Vec3 result;
     result.x = px + (m01 * vy + m00 * vx + m02 * vz);
     result.y = py + (m11 * vy + m10 * vx + m12 * vz);
     result.z = pz + (m21 * vy + m20 * vx + m22 * vz);
     return result;
 }
 
-PlaceVec3 GetShapeEnd(CEntityComponent* self, EntityWorld* world, bool front) __asm__("fn_71000EA2A4");
+Vec3 GetShapeEnd(CEntityComponent* self, EntityWorld* world, bool front) __asm__("fn_71000EA2A4");
 
 // 0x71000EA2A4
-PlaceVec3 GetShapeEnd(CEntityComponent* self, EntityWorld* world, bool front) {
+Vec3 GetShapeEnd(CEntityComponent* self, EntityWorld* world, bool front) {
     if (MoverComponent* mover = FindMover(world, self->mEntity)) {
         if (const phys::Body* body = mover->GetBody(world)) {
             if (const LongShape* shape = FindLongShape(world, self->mEntity)) {

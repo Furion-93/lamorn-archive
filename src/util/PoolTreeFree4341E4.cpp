@@ -6,20 +6,20 @@ struct PoolBlock {
     PoolBlock* mNext;
 };
 
-struct TreeNode4341E4 {
-    TreeNode4341E4* mLeft;
-    TreeNode4341E4* mRight;
+struct TreeNode {
+    TreeNode* mLeft;
+    TreeNode* mRight;
 };
 
-struct NodePool4341E4 {
+struct NodePool {
     u8* mBase;             // 0x00, 0xA000 bytes
     PoolBlock* mFreeList;  // 0x08
 
-    void FreeTree(TreeNode4341E4* node);  // 0x71004341E4
+    void FreeTree(TreeNode* node) __asm__("_ZN14NodePool4341E48FreeTreeEP14TreeNode4341E4");  // 0x71004341E4
 };
 
 // 0x71004341E4
-void NodePool4341E4::FreeTree(TreeNode4341E4* node) {
+void NodePool::FreeTree(TreeNode* node) {
     if (node->mLeft)
         FreeTree(node->mLeft);
     if (node->mRight)

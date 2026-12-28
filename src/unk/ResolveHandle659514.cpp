@@ -36,7 +36,7 @@ s32 HandleResolver::Resolve(EntityWorld* world) {  // hot 10000
                 return r;
         }
     }
-    EntityBase* e = world->mEntries[mHandle & 0x1FFFF].mEntity;
+    EntityBase* e = world->mEntries[SlotOf(mHandle)].mEntity;
     (void)e->GetTypeId();
     return *(s32*)((u8*)e + 0x120);
 }

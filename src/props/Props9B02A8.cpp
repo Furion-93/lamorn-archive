@@ -2,15 +2,15 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-void Fn_71009B03E0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71009B03E0");
+void ReadArray9B03E0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71009B03E0");
 
 struct Props9B02A8 {
     u8 _00[0x8];
-    u8 mUnk08[0x20];  // 0x08
-    f32 mUnk28;       // 0x28
-    f32 mUnk2C;       // 0x2C
-    bool mUnk30;      // 0x30
-    bool mUnk31;      // 0x31
+    u8 mArray08[0x20];  // 0x08
+    f32 mUnk28;         // 0x28
+    f32 mUnk2C;         // 0x2C
+    bool mUnk30;        // 0x30
+    bool mUnk31;        // 0x31
 };
 
 void ReadProps9B02A8(Props9B02A8* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71009B02A8");
@@ -29,7 +29,7 @@ void ReadProps9B02A8(Props9B02A8* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnk31, in, scope);  // count 1
             break;  // count 1
         case 0x505F5C49:
-            Fn_71009B03E0(&p->mUnk08, in, scope);  // count 4000
+            ReadArray9B03E0(&p->mArray08, in, scope);  // count 4000
             break;  // count 4000
         case 0xC3AF14F5:
             ReadBool(&p->mUnk30, in, scope);  // count 2000

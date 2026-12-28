@@ -4,8 +4,8 @@
 
 struct Props857524 {
     u8 _00[0x8];
-    StreamString mUnk08;  // 0x08
-    u32 mUnk20;           // 0x20
+    StreamString mString08;  // 0x08
+    u32 mUnk20;              // 0x20
 };
 
 void ReadProps857524(Props857524* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100857524");
@@ -18,7 +18,7 @@ void ReadProps857524(Props857524* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0xD7E0D9E1:
-            ReadString(&p->mUnk08, in, scope);  // count 3333
+            ReadString(&p->mString08, in, scope);  // count 3333
             break;  // count 3333
         case 0xEA1A4AD2:
             ReadLongValue(&p->mUnk20, in, scope);  // count 1111

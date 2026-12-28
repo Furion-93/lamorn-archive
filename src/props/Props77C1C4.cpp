@@ -9,18 +9,19 @@ AllocSize MeasurePeekedArray6E0A00(AllocSize* acc, CInputStream& in, u16 size)
 AllocSize MeasureProps77C1C4(CInputStream& in) __asm__("Fn_710077C1C4");
 
 // 0x710077C1C4
-AllocSize MeasureProps77C1C4(CInputStream& in) {
+[[gnu::cold]] AllocSize MeasureProps77C1C4(CInputStream& in) {  // hot 1000000000
     AllocSize acc = {1, 0};
+    u32 n = ReadShortWide(in);
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
-        u32 id = ReadLongHot(in);
-        u16 size = in.ReadShortInline();  // inline ReadShortInline
+    for (u16 i = 0; i < n; i++) {
+        u32 id = ReadLongRare(in);  // count 3000000000
+        u16 size = ReadShortRare(in);
         switch (id) {
         case 0x8EAF35EB:
-            acc = MeasurePeekedArray6E0A00(&acc, in, size);
+            acc = MeasurePeekedArray6E0A00(&acc, in, size);  // count 123456789
             break;
         default:
-            SkipHot(in, size);
+            SkipRare(in, size);  // count 3000000000
             break;
         }
     }

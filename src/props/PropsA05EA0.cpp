@@ -2,12 +2,12 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-void Fn_7100FF8CA0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100FF8CA0");
+void ReadArrayFF8CA0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100FF8CA0");
 
 struct PropsA05EA0 {
     u8 _00[0x8];
-    StreamGuid mUnk08;  // 0x08
-    u8 mUnk18[0x1];     // 0x18
+    StreamGuid mAsset08;  // 0x08
+    u8 mArray18[0x1];     // 0x18
 };
 
 void ReadPropsA05EA0(PropsA05EA0* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A05EA0");
@@ -23,11 +23,11 @@ void ReadPropsA05EA0(PropsA05EA0* p, CInputStream& in, const LooseDataScope& sco
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mAsset08 = tmp;
             }
             break;
         case 0x78DC004E:
-            Fn_7100FF8CA0(&p->mUnk18, in, scope);
+            ReadArrayFF8CA0(&p->mArray18, in, scope);
             break;
         default:
             in.Skip(size);

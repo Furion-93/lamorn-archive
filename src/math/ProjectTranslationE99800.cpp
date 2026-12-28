@@ -2,10 +2,7 @@
 // the translation becomes the point minus the axis times the point's offset along the axis. Names
 // are guesses.
 #include "math/Transform.h"
-
-struct Vec3 {
-    f32 x, y, z;
-};
+#include "math/Types.h"
 
 void ProjectTranslation(const Vec3* p, Matrix34* m)
     __asm__("_Z24ProjectTranslationE99800PK10Vec3E99800P8Matrix34");  // 0x7100E99800

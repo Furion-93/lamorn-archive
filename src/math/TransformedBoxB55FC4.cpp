@@ -3,17 +3,14 @@
 // zero) is returned as it is. Names are guesses.
 #include <arm_neon.h>
 
-#include "types.h"
+#include "math/Types.h"
 
-struct Vec3 {
-    f32 x, y, z;
-};
 struct Box {
     Vec3 mMin;
     Vec3 mMax;
 };
 
-class TransformedBoxB55FC4 {
+class TransformedBox {
 public:
     virtual void Unk00();
     virtual void Unk08();
@@ -49,7 +46,7 @@ static inline void Extent(float32x4_t lo, float32x4_t hi, const f32* row, f32* m
 // M: the original loads the rows in the order 1, 2, 0 and pairs min x/y and max x/y into 64-bit stores
 // (min y/z and max y/z here); the rest is the same up to scheduling.
 // 0x7100B55FC4
-Box TransformedBoxB55FC4::GetBox() {
+Box TransformedBox::GetBox() {
     const Box* box = GetLocalBox();
     f32 dx = box->mMax.x - box->mMin.x;
     f32 dy = box->mMax.y - box->mMin.y;

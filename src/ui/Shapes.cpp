@@ -171,8 +171,6 @@ Aabb CylinderShape::GetBounds() const {
     return __builtin_elementwise_fma(point.z, row[2], sum);
 }
 
-extern const f32 kMinLengthSq __asm__("g_71013BE960");  // 0x71013BE960, 1e-28
-
 // M: registers and the order of the blocks
 // 0x71005A7808
 CylinderShape::Data MoveCylinder(const CylinderShape::Data* data, const Mtx34* matrix) {

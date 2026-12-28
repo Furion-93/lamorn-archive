@@ -4,20 +4,11 @@
 // 0.001 away (and, unless it is closer than 0.025, within 90 degrees of the wanted direction), the
 // direction to the target scaled by its distance (less a damping term, not below 0), faded in by
 // 1 - 0.8667^(dt * 60). Otherwise zero. Names are guesses.
+#include "math/Functions.h"
 #include "util/FastMath.h"
 #include "util/Product.h"
 
 extern "C" f32 powf(f32, f32);
-
-struct Vec2 {
-    f32 x, y;
-};
-struct Vec3 {
-    f32 x, y, z;
-};
-struct Vec4 {
-    f32 x, y, z, w;
-};
 
 struct OptPos {
     Vec3 mPos;
@@ -43,11 +34,8 @@ struct Slider {
 
 Vec2 Velocity(Slider* self, World* world) __asm__("_Z9Get1870B0P9Obj1870B0m");
 Vec4 Wanted(Slider* self) __asm__("_Z10Get120DBB0P10Obj120DBB0");
-Vec3 Project(World* world, const OptPos* p) __asm__("Fn_7100193EB0");
+Vec3 ToScreen(World* world, const OptPos* p) __asm__("Fn_7100193EB0");
 f32 Damping(World* world, void* rec) __asm__("_Z9GetCAEE4CP9ObjCAEE4CPh");
-Vec2 SafeNormalized(const Vec2* v) __asm__("_Z16SafeNormalized2DPK11Vec2_5980CC");
-bool WithinAngle(const Vec2& a, const Vec2& b,
-                 const f32& angle) __asm__("_Z13WithinAngle2DRK4Dir2S1_RKf");
 
 [[gnu::always_inline]] inline f32 Length(const Vec2& v) { return FastSqrt(v.y * v.y + v.x * v.x); }
 
@@ -75,30 +63,30 @@ Vec2 Push(Slider* self, World* world, f32 dt) __asm__("_Z11Push120DC0CP13Slider1
     if (Length(wanted) < 0.01f)
         return zero;
     {
-        Vec2 a = SafeNormalized(&vel);
-        Vec2 b = SafeNormalized(&wanted);
+        Vec2 a = SafeNormalized2D(&vel);
+        Vec2 b = SafeNormalized2D(&wanted);
         f32 angle = 1.0471976f;
-        if (!WithinAngle(a, b, angle))
+        if (!WithinAngle2D(a, b, angle))
             return zero;
     }
-    Vec3 from = Project(world, &self->mFrom);
+    Vec3 from = ToScreen(world, &self->mFrom);
     OptPos to = self->mTo;
-    Vec3 at = Project(world, &to);
+    Vec3 at = ToScreen(world, &to);
     Vec2 d = {at.x - from.x, at.y - from.y};
     f32 dist = Length(d);
     if (!(dist > 0.001f))
         return zero;
     if (!(dist < 0.025f)) {
-        Vec2 c = SafeNormalized(&wanted);
-        Vec2 e = SafeNormalized(&d);
+        Vec2 c = SafeNormalized2D(&wanted);
+        Vec2 e = SafeNormalized2D(&d);
         f32 angle = 1.5707964f;
-        if (!WithinAngle(c, e, angle))
+        if (!WithinAngle2D(c, e, angle))
             return zero;
     }
     f32 damp = Damping(world, (u8*)self + 0x3E8);
     f32 t = dist + Product(damp * 0.0f, -0.01f);
     f32 len = 0.0f - t >= 0.0f ? 0.0f : t;
-    Vec2 dir = SafeNormalized(&d);
+    Vec2 dir = SafeNormalized2D(&d);
     f32 x = dir.x * len;
     f32 y = dir.y * len;
     f32 fade = 1.0f - powf(0.8666667f, dt / 0.016666668f);

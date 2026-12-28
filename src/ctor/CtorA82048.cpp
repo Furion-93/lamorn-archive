@@ -15,22 +15,17 @@ u32 Fn_7100A82048(ObjA82048* self, u8* a1) __asm__("Fn_7100A82048");
 
 // 0x7100A82048
 u32 Fn_7100A82048(ObjA82048* self, u8* a1) {
-    f32 v0 = self->mUnk87C;
-    if (!(v0 <= 0.0f)) {
+    if (!(self->mUnk87C <= 0.0f))
         return 0;
-    }
-    u64 t0 = (u64)(a1) + 0x6F0268ull;
-    u64 v1 = At<u64>(t0, 0);
-    u64 v2 = At<u64>(v1, 0x20);
-    if (v2 == 0) {
+    u64 target = At<u64>(At<u64>(a1, 0x6F0268), 0x20);
+    if (target == 0)
         return 0;
-    }
-    u8* v3 = At<u8*>(v2, 0x38);
-    f32 r0 = HorizDistA820B4(self, v3 + 0x3C);
-    u64 v4 = self->mUnk30;
-    f32 v5 = At<f32>(v4, 0x1C4);
-    f32 v6 = At<f32>(v4, 0x1C8);
-    if ((r0 >= v5) ? r0 <= v6 : 0) {
+    f32 dist = HorizDistA820B4(self, At<u8*>(target, 0x38) + 0x3C);
+    u64 range = self->mUnk30;
+    f32 from = At<f32>(range, 0x1C4);
+    f32 to = At<f32>(range, 0x1C8);
+    if (dist >= from && dist <= to) {
+        asm("");  // the two results stay branches
         return 1;
     }
     return 0;

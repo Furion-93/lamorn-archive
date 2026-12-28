@@ -4,6 +4,8 @@
 
 [English](README.md) | Deutsch
 
+<a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
+
 Dekompilierung von **Metroid Prime 4: Beyond** (Switch 1): C++-Quellcode, der zu Code kompiliert, der dem Original
 entspricht, am besten Byte für Byte (matching). Aus demselben Quellcode entsteht auch eine **PC-Version für Windows und
 Linux** mit eigenem Launcher.
@@ -18,6 +20,9 @@ Linux** mit eigenem Launcher.
    in einen eigenen Ordner.
 2. Starte `Launcher.exe` (Linux: das AppImage ausführbar machen, dann starten) und wähle den Ordner deines eigenen, entpackten Spiels.
 3. **Installieren**, dann **Spielen**.
+
+Ab dem nächsten Release nimmt der Launcher auch ein `.nup`-Paket des Spiels, und die Pakete enthalten, was
+[RecompLauncher](https://recomplauncher.com) zum Einrichten braucht. Dort ist das Projekt noch nicht gelistet.
 
 Das ist eine Testversion. Schau zuerst in die [bekannten Probleme](#bekannte-probleme), häufige Fragen stehen in der [FAQ](#faq). Willst
 du am Code arbeiten, geht es [hier](#loslegen) weiter.

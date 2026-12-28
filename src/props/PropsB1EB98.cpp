@@ -6,9 +6,9 @@ void ReadProps5BA474(void* out, CInputStream& in, const LooseDataScope& scope) _
 
 struct PropsB1EB98 {
     u8 _00[0x8];
-    u8 mUnk08[0x80];  // 0x08
-    bool mUnk88;      // 0x88
-    bool mUnk89;      // 0x89
+    u8 mProps08[0x80];  // 0x08
+    bool mUnk88;        // 0x88
+    bool mUnk89;        // 0x89
 };
 
 void ReadPropsB1EB98(PropsB1EB98* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100B1EB98");
@@ -21,7 +21,7 @@ void ReadPropsB1EB98(PropsB1EB98* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 1000
         switch (id) {  // count 1000
         case 0x6BE762BE:
-            ReadProps5BA474(&p->mUnk08, in, scope);  // count 1000
+            ReadProps5BA474(&p->mProps08, in, scope);  // count 1000
             break;  // count 1000
         case 0x24795C9B:
             ReadBool(&p->mUnk88, in, scope);  // count 1000

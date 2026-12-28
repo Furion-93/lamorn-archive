@@ -3,9 +3,9 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-NOCAPTURE AllocSize Fn_71008AFE90(AllocSize* acc, CInputStream& in) __asm__("Fn_71008AFE90");
-NOCAPTURE AllocSize Fn_71008AFF50(AllocSize* acc, CInputStream& in) __asm__("Fn_71008AFF50");
-NOCAPTURE AllocSize Fn_71008B0010(AllocSize* acc, CInputStream& in) __asm__("Fn_71008B0010");
+NOCAPTURE AllocSize MeasureArray8AFE90(AllocSize* acc, CInputStream& in) __asm__("Fn_71008AFE90");
+NOCAPTURE AllocSize MeasureArray8AFF50(AllocSize* acc, CInputStream& in) __asm__("Fn_71008AFF50");
+NOCAPTURE AllocSize MeasureArray8B0010(AllocSize* acc, CInputStream& in) __asm__("Fn_71008B0010");
 
 AllocSize MeasureProps8AFD94(CInputStream& in) __asm__("Fn_71008AFD94");
 
@@ -18,13 +18,13 @@ AllocSize MeasureProps8AFD94(CInputStream& in) {
         u16 size = in.ReadShort();
         switch (id) {
         case 0x670BD24B:
-            acc = Fn_71008AFF50(&acc, in);
+            acc = MeasureArray8AFF50(&acc, in);
             break;
         case 0x60261C3D:
-            acc = Fn_71008AFE90(&acc, in);
+            acc = MeasureArray8AFE90(&acc, in);
             break;
         case 0xEB913EF1:
-            acc = Fn_71008B0010(&acc, in);
+            acc = MeasureArray8B0010(&acc, in);
             break;
         default:
             in.Skip(size);

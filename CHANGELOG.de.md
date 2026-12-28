@@ -4,6 +4,38 @@
 
 Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste steht oben.
 
+## Noch nicht veröffentlicht
+
+**Bild und Wetter**
+- **Sol Valley:** Bei wechselndem Wetter ist ein Sturm ein Ort: eine Staubfront oder eine dunkle Wolke mit Regen, die durch die Wüste zieht
+  und auf die man zu- oder von der man wegfahren kann. Blitze schlagen an einer Stelle ein, mit Licht, Schatten und späterem Donner. Einstellbar
+  sind Häufigkeit und Stärke des Wetters und die Länge eines Tages
+- **Schatten und Boden:** Kleine Steine werfen Schatten, Hänge sind je nach Lage zur Sonne heller oder dunkler, Regen macht den Boden nass, und
+  das Motorrad hat nachts und im Sturm Licht
+- Behoben: Flecken mit geraden Kanten sowie Himmel und Boden in Blöcken
+
+**Menüs**
+- „Übersicht“ im Pausenmenü: Ziele, Erfolge, Funkprotokoll und die Funde des Randomizers. In den PC-Einstellungen stehen nur noch Einstellungen
+- Das Pausenmenü öffnet sich dort, wo du es verlassen hast (abschaltbar). Ein Zeichen zeigt, was vom Standard abweicht und was einen Neustart
+  braucht
+
+**Spiel**
+- **Chips sofort:** Feuer-, Eis- und Donnerschuss werden dort eingebaut, wo der Chip gefunden wird. Standardmäßig aus
+- **Boss-Rush:** Der Kampf gegen Varmis endet mit seinem letzten Treffer, in den Räumen der Bosse bleibt nichts liegen, und das Bild blendet
+  zwischen zwei Bossen über
+
+**Launcher**
+- Nimmt auch ein `.nup`-Paket des Spiels und prüft jede Datei darin
+- Unterstützung für [RecompLauncher](https://recomplauncher.com): Einrichten ohne Fenster, Einstellungen, Spielstände und Ordner. In
+  RecompLauncher selbst noch nicht getestet
+
+**Fehlerbehebungen**
+- Windows: Die automatischen Kopien des Spielstands wurden nach dem ersten Lauf nicht mehr erneuert, und Boss-Rush verlor die Optionen des Spiels
+
+**Dekompilierung**
+- Viele weitere Funktionen matchen, und große Teile des Codes sind leichter zu lesen: benannte Typen und Felder, gemeinsame Vektor- und
+  Matrixtypen
+
 ## v0.3.0 (28.12.2026)
 
 Boss-Rush, eine Garage für die Vi-O-La und Erfolge: [Download und Hinweise](https://github.com/Furion-93/lamorn-archive/releases/tag/v0.3.0).

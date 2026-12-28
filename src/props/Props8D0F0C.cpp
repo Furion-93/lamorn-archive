@@ -3,38 +3,38 @@
 #include "stream/PropertyCurve.h"
 
 void ReadProps5BA474(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71005BA474");
-u32 Fn_71008D13C0(CInputStream& in) __asm__("Fn_71008D13C0");
-u32 Fn_71008D1400(CInputStream& in) __asm__("Fn_71008D1400");
+u32 ReadEnum8D13C0(CInputStream& in) __asm__("Fn_71008D13C0");
+u32 ReadEnum8D1400(CInputStream& in) __asm__("Fn_71008D1400");
 
 struct Props8D0F0C {
     u8 _00[0x8];
-    StreamString mUnk08;  // 0x08
-    StreamVec3 mUnk20;    // 0x20
+    StreamString mString08;  // 0x08
+    StreamVec3 mUnk20;       // 0x20
     u8 _2C[0x4];
-    StreamCurve mUnk30;   // 0x30
-    u8 mUnk60[0x80];      // 0x60
-    f32 mUnkE0;           // 0xE0
-    f32 mUnkE4;           // 0xE4
-    f32 mUnkE8;           // 0xE8
-    u32 mUnkEC;           // 0xEC
-    f32 mUnkF0;           // 0xF0
-    u32 mUnkF4;           // 0xF4
-    f32 mUnkF8;           // 0xF8
-    f32 mUnkFC;           // 0xFC
-    f32 mUnk100;          // 0x100
-    f32 mUnk104;          // 0x104
-    f32 mUnk108;          // 0x108
-    bool mUnk10C;         // 0x10C
-    bool mUnk10D;         // 0x10D
-    bool mUnk10E;         // 0x10E
-    bool mUnk10F;         // 0x10F
-    bool mUnk110;         // 0x110
-    bool mUnk111;         // 0x111
-    bool mUnk112;         // 0x112
-    bool mUnk113;         // 0x113
-    bool mUnk114;         // 0x114
-    bool mUnk115;         // 0x115
-    bool mUnk116;         // 0x116
+    StreamCurve mCurve30;    // 0x30
+    u8 mProps60[0x80];       // 0x60
+    f32 mUnkE0;              // 0xE0
+    f32 mUnkE4;              // 0xE4
+    f32 mUnkE8;              // 0xE8
+    u32 mEnumEC;             // 0xEC
+    f32 mUnkF0;              // 0xF0
+    u32 mEnumF4;             // 0xF4
+    f32 mUnkF8;              // 0xF8
+    f32 mUnkFC;              // 0xFC
+    f32 mUnk100;             // 0x100
+    f32 mUnk104;             // 0x104
+    f32 mUnk108;             // 0x108
+    bool mUnk10C;            // 0x10C
+    bool mUnk10D;            // 0x10D
+    bool mUnk10E;            // 0x10E
+    bool mUnk10F;            // 0x10F
+    bool mUnk110;            // 0x110
+    bool mUnk111;            // 0x111
+    bool mUnk112;            // 0x112
+    bool mUnk113;            // 0x113
+    bool mUnk114;            // 0x114
+    bool mUnk115;            // 0x115
+    bool mUnk116;            // 0x116
 };
 
 void ReadProps8D0F0C(Props8D0F0C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71008D0F0C");
@@ -47,7 +47,7 @@ void ReadProps8D0F0C(Props8D0F0C* p, CInputStream& in, const LooseDataScope& sco
         u16 size = ReadShortHot(in);
         switch (id) {
         case 0x90DC154E:
-            p->mUnkF4 = Fn_71008D1400(in);
+            p->mEnumF4 = ReadEnum8D1400(in);
             break;
         case 0x58D818AB:
             ReadFloat(&p->mUnkE8, in, scope);
@@ -56,13 +56,13 @@ void ReadProps8D0F0C(Props8D0F0C* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnk113, in, scope);
             break;
         case 0x231AE548:
-            p->mUnkEC = Fn_71008D13C0(in);
+            p->mEnumEC = ReadEnum8D13C0(in);
             break;
         case 0xB26BCE23:
-            ReadCurveInto(&p->mUnk30, in, scope);
+            ReadCurveInto(&p->mCurve30, in, scope);
             break;
         case 0x4C886B62:
-            ReadProps5BA474(&p->mUnk60, in, scope);
+            ReadProps5BA474(&p->mProps60, in, scope);
             break;
         case 0xFE144CE1:
             ReadFloat(&p->mUnkE4, in, scope);
@@ -71,7 +71,7 @@ void ReadProps8D0F0C(Props8D0F0C* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnkE0, in, scope);
             break;
         case 0xD0E451F9:
-            ReadString(&p->mUnk08, in, scope);
+            ReadString(&p->mString08, in, scope);
             break;
         case 0xA37A80B2:
             ReadBool(&p->mUnk10D, in, scope);

@@ -11,7 +11,7 @@ struct CondSlot {
     u64 _18;
 };
 
-struct Obj7E2E60 {
+struct Object {
     u8 _000[0x110];
     s32 mCondCount;    // 0x110
     u8 _114[4];
@@ -28,10 +28,10 @@ struct Obj7E2E60 {
     bool mBlocked;     // 0x2E5
 };
 
-bool CanStart(Obj7E2E60* self, void* a, void* b) __asm__("fn_71007E2E60");
+bool CanStart(Object* self, void* a, void* b) __asm__("fn_71007E2E60");
 
 // 0x71007E2E60
-[[gnu::cold]] bool CanStart(Obj7E2E60* self, void* a, void* b) {  // hot 1000000
+[[gnu::cold]] bool CanStart(Object* self, void* a, void* b) {  // hot 1000000
     if (self->mBlocked)
         return false;
     if (self->mTarget == 0xFFFFFFFF && self->mTargetId == kDefaultId20.w[0]) {

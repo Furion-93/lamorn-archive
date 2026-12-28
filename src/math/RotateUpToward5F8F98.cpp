@@ -1,56 +1,46 @@
 // The rotation (w first) that turns the matrix's y axis toward the chosen target direction by at most pi,
 // with its vector part brought into the matrix's frame (MultiplyTransposed); the identity when the target is
 // not set. Of the two targets (+0x00, +0x28; set flag at +0x10), +0x38 selects the second. Names are guesses.
-#include "types.h"
+#include "math/Functions.h"
 
-struct Vec3_650E90 {
-    f32 x, y, z;
-};
-struct QuatW {
-    f32 w, x, y, z;
-};
-struct Vec3_598838 {
-    f32 x, y, z;
-};
-struct Mtx34_598838 {
+struct Mtx34 {
     f32 m[3][4];
-    Vec3_598838 MultiplyTransposed(const Vec3_598838& v) const;  // 0x7100598838
+    Vec3 MultiplyTransposed(const Vec3& v) const
+        __asm__("_ZNK12Mtx34_59883818MultiplyTransposedERK11Vec3_598838");  // 0x7100598838
 };
-
-QuatW RotateTowardLimited(const Vec3_650E90* from, const Vec3_650E90* to, const f32* maxAngle);
 
 struct Self {
-    Vec3_650E90 mFirst;    // 0x00
+    Vec3 mFirst;      // 0x00
     u8 _0C[4];
-    bool mFirstSet;        // 0x10
+    bool mFirstSet;   // 0x10
     u8 _11[0x17];
-    Vec3_650E90 mSecond;   // 0x28
+    Vec3 mSecond;     // 0x28
     u8 _34[4];
-    bool mUseSecond;       // 0x38
+    bool mUseSecond;  // 0x38
 };
 
 struct TargetView {
-    Vec3_650E90 mDir;  // 0x00
+    Vec3 mDir;  // 0x00
     u8 _0C[4];
-    bool mSet;         // 0x10
+    bool mSet;  // 0x10
 };
 
-QuatW RotateUpToward(const Self* self, const Mtx34_598838* m)
+Quat RotateUpToward(const Self* self, const Mtx34* m)
     __asm__("_Z20RotateUpToward5F8F98PK10Self5F8F98PK12Mtx34_598838");
 
 // 0x71005F8F98
-QuatW RotateUpToward(const Self* self, const Mtx34_598838* m) {  // hot
+Quat RotateUpToward(const Self* self, const Mtx34* m) {  // hot
     const TargetView* second = (const TargetView*)&self->mSecond;
     const TargetView* t = self->mUseSecond ? second : (const TargetView*)self;
     if (!t->mSet)
         return {1.0f, 0.0f, 0.0f, 0.0f};  // cold
-    QuatW q;
-    Vec3_650E90 up;
+    Quat q;
+    Vec3 up;
     f32 maxAngle;
     maxAngle = 3.14159274f;
     up = {m->m[0][1], m->m[1][1], m->m[2][1]};
     q = RotateTowardLimited(&up, &t->mDir, &maxAngle);
     f32 w = q.w;
-    Vec3_598838 v = m->MultiplyTransposed(*(const Vec3_598838*)&q.x);
+    Vec3 v = m->MultiplyTransposed(*(const Vec3*)&q.x);
     return {w, v.x, v.y, v.z};
 }

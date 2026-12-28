@@ -1,5 +1,6 @@
 // FsCache (include/fs/FsCache.h). Names are guesses.
 #include "fs/FsCache.h"
+#include "main/TickInfo.h"
 
 namespace nn::os {
 struct Tick {
@@ -8,15 +9,6 @@ struct Tick {
 Tick GetSystemTick();
 }  // namespace nn::os
 
-// system tick frequency (src/game/GameSystem.cpp)
-struct TickInfo {
-    s64 frequency;        // 0x00
-    s64 ticksPerUsec;     // 0x08
-    f32 secondsPerTick;   // 0x10
-
-    f32 ToSeconds(s64 ticks) const { return (f32)ticks * secondsPerTick; }
-};
-extern TickInfo gTickInfo;        // 0x710182A040
 extern const f32 kFlushSeconds;  // 0x71013BED2C, 100000.0
 
 // 0x710050395C

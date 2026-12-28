@@ -10,6 +10,9 @@ brings the code closer to the original:
     u32/s32/u64/s64 turned into each other: in the function, in the fields and asm-named prototypes it uses
     // count 100000 on the statements of the loops
     Opaque(x) on one use of a variable, `this` or a call argument (a second copy of a register)
+    sides and condition of a `?:`, or one argument, read into variables first; `?:` and `return a && b` as branches with
+        one side that is nearly never taken
+    other counts for the function itself (liftbias.py)
     both operands of an operator read into variables first, in either order
     [[gnu::nodebug]] on a float variable (docs/compiler.md, "Debug-Informationen")
     for (...) -> if (...) do ... while (...)
@@ -24,6 +27,7 @@ functions of its file still match. A changed field or prototype counts for the w
 import argparse
 import difflib
 import glob
+import itertools
 import os
 import re
 import sys
@@ -34,6 +38,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import BASE, ROOT, load_functions  # noqa: E402
 import build as builder  # noqa: E402
 import check  # noqa: E402
+import liftbias
+import liftcount
 import propfit  # noqa: E402
 import refit  # noqa: E402
 
@@ -309,6 +315,82 @@ def loop_forms(body):
                 yield body[:i] + (x.replace('; %s; ' % c, '; %s; ' % flip),) + body[i + 1:]
 
 
+def everywhere(body, b):
+    """`// count 100000` on every statement without a marker: a rare side then stands alone"""
+    return body[:b + 1] + tuple(x if not x.strip() or x.strip() in '{}};' or '//' in x or x.lstrip().startswith('#')
+                                else x + '  // count 100000' for x in body[b + 1:-1]) + body[-1:]
+
+
+SIDE = {'c': 'which', 'a': 'first', 'b': 'second'}
+NAMED = re.compile(r'\b(auto|bool) (which|first|second|value|either)(?= = |;)')
+
+
+def renamed(body):
+    """the names that an earlier step of named_forms() gave get a number: the next step needs them again"""
+    text = '\n'.join(body)
+    for name in dict.fromkeys(m[2] for m in NAMED.finditer(text)):
+        n = next(n for n in range(2, 99) if not re.search(r'\b%s%d\b' % (name, n), text))
+        text = re.sub(r'\b%s\b' % name, '%s%d' % (name, n), text)
+    return tuple(text.split('\n'))
+
+
+def named_forms(body, b):
+    """sides and condition of a `?:`, or one argument, read into variables of their own before the statement (the original
+    has debug information: a name keeps a value where it is made), and choices as branches with a side nearly never taken"""
+    for i in range(b + 1, len(body)):
+        x = body[i]
+        code, before = code_of(x), code_of(body[i - 1]).rstrip()
+        if not code.strip() or code.lstrip()[:1] in '#}{' or before.endswith((')', 'else', ',')) or not code.rstrip().endswith(';'):
+            continue
+        ind = code[:len(code) - len(code.lstrip())]
+        m = re.match(r'^(\s+)((?:[\w:<>*&]+ )*[\w.\->\[\]*]+ = |return )(.+?) \? (.+?) : (.+);\s*$', code)
+        if m and code.count('?') == 1 and all(e.count('(') == e.count(')') for e in m.groups()[2:]):
+            left, parts = m[2], dict(zip('cab', m.groups()[2:]))
+            for n in (1, 2, 3):
+                for some in itertools.permutations('cab', n):
+                    now = {k: SIDE[k] if k in some else v for k, v in parts.items()}
+                    names = tuple('%sauto %s = %s;' % (ind, SIDE[k], parts[k]) for k in some)
+                    yield body[:i] + names + ('%s%s%s ? %s : %s;' % (ind, left, now['c'], now['a'], now['b']),) + body[i + 1:]
+                    yield body[:i] + names + ('%s%s%s ? %s : %s;' % (ind, left, negate(now['c']), now['b'], now['a']),) + body[i + 1:]
+            target = 'return ' if left == 'return ' else left[:-3].split()[-1].lstrip('*&') + ' = '
+            first = () if left == 'return ' or ' ' not in left[:-3] else (ind + left[:-3] + ';',)
+            if 'const ' not in left or '*' in left:
+                for c, a, d in ((parts['c'], parts['a'], parts['b']), (negate(parts['c']), parts['b'], parts['a'])):
+                    for h, l in (('count 100000', 'cold'), ('cold', 'count 100000')):
+                        yield everywhere(body[:i] + first + ('%sif (%s)' % (ind, c), '%s    %s%s;  // %s' % (ind, target, a, h),
+                                                             ind + 'else', '%s    %s%s;  // %s' % (ind, target, d, l)) + body[i + 1:], b)
+        m = re.match(r'^\s+return (.+);\s*$', code)
+        both = re.split(r' &&? ', m[1]) if m and '?' not in code and '||' not in code else ()
+        if len(both) == 2 and all(e.count('(') == e.count(')') for e in both):
+            for one, two in (both, both[::-1]):
+                for h, l in (('count 100000', 'cold'), ('cold', 'count 100000')):
+                    for h2, l2 in (('count 100000', 'cold'), ('cold', 'count 100000')):
+                        head = ('%sbool either;' % ind, '%sif (%s)' % (ind, one), '%s    either = true;  // %s' % (ind, h), ind + 'else',
+                                '%s    either = false;  // %s' % (ind, l))
+                        yield everywhere(body[:i] + head + ('%sif (%s)' % (ind, negate(two)), '%s    return false;  // %s' % (ind, l2),
+                                                            '%sreturn either;  // %s' % (ind, h2)) + body[i + 1:], b)
+                        yield everywhere(body[:i] + head + ('%sif (%s)' % (ind, two), '%s    return either;  // %s' % (ind, h2),
+                                                            '%sreturn false;  // %s' % (ind, l2)) + body[i + 1:], b)
+        if '&&' in code or '||' in code or '?' in code:
+            continue
+        for m in re.finditer(r'(?<=\w)\(', code):
+            if re.search(r'\b(sizeof|if|for|while|switch)$', code[:m.start()]):
+                continue
+            end = right_end(code, m.start())
+            args = split_args(code[m.end():end - 1])
+            for k, a in enumerate(args):
+                if re.match(r'^\s*(\w+|-?0x\w+|)\s*$', a) and not re.match(r'\s*m[A-Z]', a):
+                    continue
+                lead = a[:len(a) - len(a.lstrip())]
+                yield body[:i] + ('%sauto value = %s;' % (ind, a.strip()),
+                                  code[:m.end()] + ','.join(args[:k] + [lead + 'value'] + args[k + 1:]) + code[end - 1:] + x[len(code):]) + body[i + 1:]
+        m = re.match(r'^(\s+)([\w.\->\[\]*()]+) = (.+);\s*$', code)
+        if m and not re.match(r'^[-\w.]+$', m[3]):
+            yield body[:i] + ('%sauto value = %s;' % (ind, m[3]), '%s%s = value;%s' % (ind, m[2], x[len(code):])) + body[i + 1:]
+        if m := re.match(r'^\s+return (.+);\s*$', code):
+            yield body[:i] + ('%sauto value = %s;' % (ind, m[1]), ind + 'return value;') + body[i + 1:]
+
+
 def masked(code, relocs):
     """propfit.words() without the addresses in adrp, and in what our object has relocated"""
     out = propfit.words(code, {})
@@ -400,6 +482,11 @@ class Rewriter(refit.Target):
         body, outer = state
         b = self.brace - self.start
         out = []
+        out.extend((tuple(v.split('\n')), outer) for v in liftbias.entry('\n'.join(body)))
+        if self.named != 'entry':
+            out.extend((v, outer) for v in named_forms(renamed(body), b))
+        if self.named:
+            return out
         for i in range(b + 1, len(body)):
             for new in line_forms(body[i]):
                 made = body[:i] + new + body[i + 1:]
@@ -443,11 +530,34 @@ class Rewriter(refit.Target):
         out.extend((v, outer) for v in keep_forms(body, b, self.method))
         return out
 
+    def climbed(self, cur, first, max_score, t0, seconds):
+        """the profile guessed from scratch (liftcount.search), from the best counts for the function itself"""
+        def rate(text):
+            return self.score((tuple(text.split('\n')), cur[1]))
+        text = '\n'.join(cur[0])
+        near = {text: first}
+        for v in liftbias.entry(text):
+            near[v] = rate(v)
+        starts = sorted(near, key=near.get)[:2]
+        best, now = near[starts[0]], starts[0]
+        for i, v in enumerate(starts):
+            if not best or near[v] > max_score:
+                break
+            left = t0 + seconds - time.time()
+            s, v, _n = liftcount.search(rate, v, near[v], time.time() + left / (len(starts) - i))
+            if s < best:
+                best, now = s, v
+        if not best:
+            now = liftcount.thinned(rate, now)
+        return best, (tuple(now.split('\n')), cur[1])
+
     def run(self, seconds, max_score):
         t0 = time.time()
         self._via = builder.uses_nocapture([self.path] + (builder.deps(builder.obj_for(self.path)) or []))
         cur = (tuple(self.lines[self.start:self.end + 1]), ())
         first = best = self.score(cur)
+        if self.named == 'profile':
+            return first, *(self.climbed(cur, first, max_score, t0, seconds) if best else (0, cur))
         while best and best <= max_score and time.time() - t0 < seconds:
             top = (best, cur)
             for v in self.steps(cur):
@@ -462,6 +572,12 @@ class Rewriter(refit.Target):
         return first, best, cur
 
 
+def body_line(lines, head):
+    """the first line of the definition below the address comment, behind its declarations and one-line structs"""
+    return next(j for j in range(head + 1, len(lines)) if re.match(r'\S', lines[j]) and re.search(r'\{(?:\s*//.*)?$', lines[j])
+                and not re.match(r'(?:struct|union|namespace|extern "C") ', lines[j]))
+
+
 def sources(want):
     """refit.sources() and the definitions in src/lifted (behind their prototype)"""
     out = refit.sources(want)
@@ -471,7 +587,7 @@ def sources(want):
         for i, x in enumerate(lines):
             m = re.match(r'// 0x(71[0-9A-F]{8})\b', x)
             if m and int(m.group(1), 16) in want:
-                j = next(j for j in range(i + 1, i + 6) if lines[j].endswith('{') or '{  //' in lines[j])
+                j = body_line(lines, i)
                 out.append((path, j, int(m.group(1), 16)))
     return out
 
@@ -482,7 +598,7 @@ def line_now(path, start, addr):
         lines = f.read().split('\n')
     if 'lifted' in path.split(os.sep):
         heads = [i for i, x in enumerate(lines) if x.startswith('// 0x%X' % addr)]
-        return next(j for j in range(heads[0] + 1, heads[0] + 6) if lines[j].endswith('{') or '{  //' in lines[j])
+        return body_line(lines, heads[0])
     heads = [i for i, x in enumerate(lines) if re.match(r'\s*//\s*0x%X\b' % addr, x, re.I)]
     for i in heads:
         j = i + 1
@@ -503,8 +619,9 @@ def opened(cls, path, start, addr):
             time.sleep(0.2)
 
 
-def _work(path, start, addr, seconds, max_score):
+def _work(path, start, addr, seconds, max_score, named=False):
     t = opened(Rewriter, path, start, addr)
+    t.named = named
     try:
         first, best, state = t.run(seconds, max_score)
     finally:
@@ -545,6 +662,9 @@ def main():
     ap.add_argument('functions', nargs='*')
     ap.add_argument('--list', help='file with one address per line')
     ap.add_argument('--write', action='store_true')
+    ap.add_argument('--named', action='store_true', help='only values with names and rare sides (quick)')
+    ap.add_argument('--entry', action='store_true', help='only other counts for the function itself (quicker)')
+    ap.add_argument('--profile', action='store_true', help='only the profile, guessed from scratch (liftcount.py)')
     ap.add_argument('--seconds', type=float, default=90)
     ap.add_argument('--max-score', type=int, default=12)
     ap.add_argument('--jobs', type=int, default=builder.jobs())
@@ -562,7 +682,7 @@ def main():
     print('%d functions' % len(todo), flush=True)
     done = 0
     with ProcessPoolExecutor(a.jobs, initializer=refit._init) as pool:
-        futs = {pool.submit(_work, p, j, addr, a.seconds, a.max_score): (p, addr) for p, j, addr in todo}
+        futs = {pool.submit(_work, p, j, addr, a.seconds, a.max_score, 'profile' if a.profile else 'entry' if a.entry else a.named): (p, addr) for p, j, addr in todo}
         for k, fu in enumerate(as_completed(futs)):
             p, addr = futs[fu]
             try:

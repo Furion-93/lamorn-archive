@@ -3,33 +3,14 @@
 // are guesses.
 #include "audio/SlotVoice.h"
 #include "game/AssetRef.h"
+#include "util/Random.h"
 #include "util/TaggedAlloc.h"
 
 u32 StartSoundOf(SlotVoice::Owner* item, bool flag, f32 unk);          // 0x71000B66C0
 bool PlaySlotLayer(AudioSlot* slot, s32 layer, f32 value, f32 time);    // 0x71000B9690
 void UpdateListenerRef(ListenerId* id, s32 op, AudioSlot* owner);       // 0x71000A41E0
 
-// a point on a timer's timeline: when, and for how long
-struct TimePoint {
-    f32 mTime;
-    f32 mLength;
-};
-// a sub layer reference of a layer (Layer::Sub, 0x18 bytes) with its trigger points
-struct SubTrigger {
-    s32 mLayer;
-    u8 unk04[4];
-    s32 mCount;          // 0x08
-    u8 unk0C[4];
-    TimePoint* mPoints;  // 0x10
-};
-// a listener reference of a layer (0x28 bytes)
-struct ListenerTrigger {
-    ListenerId mId;      // 0x00
-    u8 unk14[4];
-    s32 mCount;          // 0x18
-    u8 unk1C[4];
-    TimePoint* mPoints;  // 0x20
-};
+using ListenerTrigger = AudioSlot::Layer::ListenerTrigger;
 static_assert(sizeof(ListenerTrigger) == 0x28);
 
 // Sound::SetPaused (0x710005F9CC), inline here
@@ -57,7 +38,7 @@ static inline Sound* FindSoundOf(u32 handle) {
 
 // start a voice for item of the slot
 static inline void StartVoice(AudioSlot* slot, SlotVoice::Owner* item, f32 value) {
-    u32 sound = StartSoundOf(item, (item->mFlags >> 1) & 1, slot->mUnk9C);
+    u32 sound = StartSoundOf(item, (item->mFlags >> 1) & 1, slot->mStartOffset);
     AudioEngine* engine = gAudioEngine;
     if (sound == 0xFFFFFFFF)
         return;
@@ -74,7 +55,7 @@ static inline void StartVoice(AudioSlot* slot, SlotVoice::Owner* item, f32 value
             u32 flags = s->mFlags;
             u32 low = (flags & 7) | (slot->mFlags57 & 1) << 3;
             s->mFlags = (flags & ~0xFu) | low;
-            s->mFlags = (flags & ~0x1FFu) | (flags & 0xF0) | low | (slot->mUnk56 == 1) << 8;
+            s->mFlags = (flags & ~0x1FFu) | (flags & 0xF0) | low | (slot->mOutputMode == 1) << 8;
         }
     }
     SlotVoiceVector& voices = slot->mVoiceVec;
@@ -88,7 +69,7 @@ static inline void StartVoice(AudioSlot* slot, SlotVoice::Owner* item, f32 value
         ReserveVoices(&voices, capacity);
     }
     SlotVoiceData* voice = new (AllocTagged(sizeof(SlotVoiceData), 0, 1, 8, "NA(0)", nullptr))
-        SlotVoiceData(item, slot, sound, &slot->mSeed, value, slot->mUnk9C);
+        SlotVoiceData(item, slot, sound, &slot->mSeed, value, slot->mStartOffset);
     SlotVoice* owned = voice;
     PushVoice(&voices, &owned);
     if (owned)
@@ -98,25 +79,25 @@ static inline void StartVoice(AudioSlot* slot, SlotVoice::Owner* item, f32 value
             priority = 100;
         s->mPriority = priority < 0 ? 0 : priority;
     }
-    f32 a, level, c;
+    f32 minDistance, maxDistance, falloff;
     if (!(slot->mFlags58 & 0x80)) {
         SlotVoice::Owner* owner = voice->mOwner;
-        a = owner->mParamA;
-        level = owner->mLevel;
-        c = owner->mParamC;
+        minDistance = owner->mMinDistance;
+        maxDistance = owner->mMaxDistance;
+        falloff = owner->mFalloff;
     } else {
-        c = slot->mHasUnkBC ? slot->mUnkBC : voice->mOwner->mParamC;
-        a = slot->mUnk90;
-        level = slot->mLevel;
+        falloff = slot->mHasFalloff ? slot->mFalloff : voice->mOwner->mFalloff;
+        minDistance = slot->mMinDistance;
+        maxDistance = slot->mMaxDistance;
     }
-    voice->SetParams(a, level, c);
-    voice->SetUnk((slot->mFlags57 & 2) ? (voice->mOwner->mFlags >> 4) & 1 : 0);
+    voice->SetDistances(minDistance, maxDistance, falloff);
+    voice->EnableSends((slot->mFlags57 & 2) ? (voice->mOwner->mFlags >> 4) & 1 : 0);
     slot->mFlags |= 0x40;
 }
 
 
 static inline u32 NextSeed(u32* seed) {
-    u32 r = *seed * 0x41C64E6D + 0x3039;
+    u32 r = StepRandom(*seed);
     *seed = r;
     return r;
 }
@@ -166,7 +147,8 @@ static inline void PushListenerRef(AudioSlot* slot, const ListenerId& id) {
     slot->mRefs[count] = id;
 }
 
-bool UpdateListenerTriggers(AudioSlot* slot, SlotEvent* e, s32 count, ListenerTrigger* triggers);  // 0x71000B8FD0
+bool UpdateListenerTriggers(AudioSlot* slot, SlotEvent* e, s32 count, ListenerTrigger* triggers)
+    __asm__("_Z22UpdateListenerTriggersP9AudioSlotP9SlotEventiP15ListenerTrigger");  // 0x71000B8FD0
 bool UpdateSlotTimer(AudioSlot* slot, SlotEvent* event, AudioSlot::Layer* layers, u32* seed);       // 0x71000B6AE0
 
 // the time left of the timer, at most a point's length
@@ -181,7 +163,7 @@ static inline f32 TriggerLength(const SlotEvent* e, f32 length) {
 bool UpdateListenerTriggers(AudioSlot* slot, SlotEvent* e, s32 count, ListenerTrigger* triggers) {
     bool more = false;
     for (ListenerTrigger *t = triggers, *end = triggers + count; t != end; t++) {
-        for (TimePoint *p = t->mPoints, *pend = p + t->mCount; p != pend; p++) {
+        for (TimePoint *p = t->mTimes, *pend = p + t->mTimeCount; p != pend; p++) {
             f32 time = e->mTime;
             if (time <= p->mTime) {
                 more = true;
@@ -228,31 +210,31 @@ bool UpdateListenerTriggers(AudioSlot* slot, SlotEvent* e, s32 count, ListenerTr
 // 0x71000B6AE0: start what falls into the timer's last step; false when nothing is left to do
 bool UpdateSlotTimer(AudioSlot* slot, SlotEvent* e, AudioSlot::Layer* layers, u32* seed) {
     AudioSlot::Layer* layer = &layers[e->mLayer];
-    ListenerTrigger* listeners = *(ListenerTrigger**)((u8*)layer + 0x50);
-    s32 listenerCount = *(s32*)((u8*)layer + 0x48);
+    ListenerTrigger* listeners = layer->mListeners;
+    s32 listenerCount = layer->mListenerCount;
     if (e->mValue > 0.0f && !(e->mTime < e->mValue)) {
         UpdateListenerTriggers(slot, e, listenerCount, listeners);
         return false;
     }
     // sub layers
     bool moreSubs = false;
-    SubTrigger* subs = (SubTrigger*)layer->mSubs;
-    for (SubTrigger *sub = subs, *end = subs + layer->mSubCount; sub != end; sub++) {
-        for (TimePoint *p = sub->mPoints, *pend = p + sub->mCount; p != pend; p++) {
+    AudioSlot::Layer::Sub* subs = layer->mSubs;
+    for (AudioSlot::Layer::Sub *sub = subs, *end = subs + layer->mSubCount; sub != end; sub++) {
+        for (TimePoint *p = sub->mTimes, *pend = p + sub->mTimeCount; p != pend; p++) {
             if (e->mTime <= p->mTime) {
                 moreSubs = true;
             } else if (e->mPrevTime <= p->mTime) {
                 u32 r = NextSeed(seed);
                 f32 length = TriggerLength(e, p->mLength);
-                PlaySlotLayer(slot, sub->mLayer, length, (f32)(r & 0xFFFFFFF) * 3.7252903e-09f);
+                PlaySlotLayer(slot, sub->mLayer, length, RandomUnit(r));
             }
         }
     }
     // items
     bool moreItems = false;
     for (SlotVoice::Owner *item = layer->Items(), *end = item + layer->mCount; item != end; item++) {
-        s32 n = *(s32*)((u8*)item + 0x200);
-        TimePoint* points = *(TimePoint**)((u8*)item + 0x208);
+        s32 n = item->mTimeCount;
+        TimePoint* points = item->mTimes;
         for (TimePoint *p = points, *pend = p + n; p != pend; p++) {
             if (!(p->mTime < e->mTime)) {
                 moreItems = true;
@@ -261,7 +243,7 @@ bool UpdateSlotTimer(AudioSlot* slot, SlotEvent* e, AudioSlot::Layer* layers, u3
             if (!(e->mPrevTime <= p->mTime))
                 continue;
             u32 r = NextSeed(seed);
-            if (!((f32)(r & 0xFFFFFFF) * 3.7252903e-09f < item->mWeight))
+            if (!(RandomUnit(r) < item->mWeight))
                 continue;
             StartVoice(slot, item, TriggerLength(e, p->mLength));
         }

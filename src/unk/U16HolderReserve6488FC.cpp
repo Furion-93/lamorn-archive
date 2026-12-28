@@ -1,6 +1,7 @@
 // Reserve of a {count, capacity, data} vector of 0x30-byte objects copied with
 // CopyU16ArrayHolder and destroyed through their virtual slot 0. Names are guesses.
 #include "memory/Alloc.h"
+#include "util/HeapArray.h"
 
 void Free(void* ptr);  // 0x7100002A38
 
@@ -13,17 +14,11 @@ struct U16Holder {
     u8 mBody[0x28];
 };
 
-struct U16HolderVector {
-    s32 mCount;
-    s32 mCapacity;
-    U16Holder* mData;  // 0x08
-};
-
-void ReserveU16Holders(U16HolderVector* vec, u64 cap)
+void ReserveU16Holders(HeapArray<U16Holder>* vec, u64 cap)
     __asm__("_Z23ReserveU16Holders6488FCP21U16HolderVector6488FCm");  // 0x71006488FC
 
 // 0x71006488FC
-[[gnu::cold]] void ReserveU16Holders(U16HolderVector* vec, u64 cap) { // hot
+[[gnu::cold]] void ReserveU16Holders(HeapArray<U16Holder>* vec, u64 cap) { // hot
     if (cap <= (u64)(s64)vec->mCapacity)
         return;
     U16Holder* data = (U16Holder*)AllocTagged(cap * sizeof(U16Holder), 2, 1, 8, "NA(0)", "uint8");

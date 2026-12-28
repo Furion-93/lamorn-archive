@@ -3,26 +3,26 @@
 
 class Service {
 public:
-    virtual void v00();
-    virtual void v08();
-    virtual void v10();
+    virtual void Unk00();
+    virtual void Unk08();
+    virtual void Unk10();
     virtual void Accept(void* obj);  // 0x18
 };
 
 class Provider {
 public:
-    virtual void v00();
-    virtual void v08();
-    virtual void v10();
-    virtual void v18();
-    virtual void v20();
-    virtual void v28();
-    virtual void v30();
-    virtual void v38();
-    virtual void v40();
-    virtual void v48();
-    virtual void v50();
-    virtual void v58();
+    virtual void Unk00();
+    virtual void Unk08();
+    virtual void Unk10();
+    virtual void Unk18();
+    virtual void Unk20();
+    virtual void Unk28();
+    virtual void Unk30();
+    virtual void Unk38();
+    virtual void Unk40();
+    virtual void Unk48();
+    virtual void Unk50();
+    virtual void Unk58();
     virtual bool GetService(u32 id, Service*& out);  // 0x60
 };
 
@@ -48,8 +48,8 @@ void NotifyService(void* obj) {
 // --- wraps an object through service 0x17 (the default object for null)
 class ServiceA06880 {
 public:
-    virtual void v00();
-    virtual void v08();
+    virtual void Unk00();
+    virtual void Unk08();
     virtual void* Wrap(void* obj, u32 size, u32 flags, u32 kind, void* extra);  // 0x10
 };
 

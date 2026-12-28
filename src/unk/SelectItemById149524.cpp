@@ -2,8 +2,6 @@
 // it (empty pointer on the shared empty owner). Names are guesses.
 #include "util/SharedPtr.h"
 
-extern ENGINE_API RefCounted gEmptyKeyedObject;  // GOT entry 0x7101822E08
-
 struct SelectableItem {
     u8 unk00[0xC];
     u32 mId;  // 0x0C

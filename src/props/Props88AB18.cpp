@@ -4,7 +4,7 @@
 
 struct Props88AB18 {
     u8 _00[0x8];
-    StreamGuid mUnk08;  // 0x08
+    StreamGuid mAsset08;  // 0x08
 };
 
 void ReadProps88AB18(Props88AB18* p, CInputStream& in) __asm__("Fn_710088AB18");
@@ -21,7 +21,7 @@ void ReadProps88AB18(Props88AB18* p, CInputStream& in) {
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mAsset08 = tmp;
             }
             break;
         default:

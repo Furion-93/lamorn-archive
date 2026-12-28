@@ -11,7 +11,6 @@ ThreadType* GetCurrentThread();
 }  // namespace os
 }  // namespace nn
 
-struct SlotParams;
 void FinishSlot(AudioSlot* slot);                                 // 0x710005F27C
 void SetSlotMuted(AudioSlot* slot, bool muted);                   // 0x710005FA58
 void ResizeSlotParams(f32 value, SlotParams* params, s64 count);  // 0x710005F33C
@@ -50,7 +49,7 @@ void RunSlotCommand(const u32* handle, u32 command) {  // hot
             slot->mVelocity[2] = 0.0f;
             break;
         case 13:
-            ResizeSlotParams(1.0f, (SlotParams*)slot->unk398, 0);
+            ResizeSlotParams(1.0f, &slot->mChannelGains, 0);
             break;
         case 14:
             slot->mPitchScale = __builtin_nanf("");

@@ -4,15 +4,15 @@
 
 struct PropsAA42F8 {
     u8 _00[0x8];
-    StreamGuid mUnk08;    // 0x08
-    StreamString mUnk18;  // 0x18
-    StreamGuid mUnk30;    // 0x30
-    StreamVec4 mUnk40;    // 0x40
-    StreamVec4 mUnk50;    // 0x50
-    IdAndGuid mUnk60;     // 0x60
-    IdAndGuid mUnk74;     // 0x74
-    f32 mUnk88;           // 0x88
-    f32 mUnk8C;           // 0x8C
+    StreamGuid mAsset08;     // 0x08
+    StreamString mString18;  // 0x18
+    StreamGuid mGuid30;      // 0x30
+    StreamVec4 mUnk40;       // 0x40
+    StreamVec4 mUnk50;       // 0x50
+    IdAndGuid mIdGuid60;     // 0x60
+    IdAndGuid mIdGuid74;     // 0x74
+    f32 mUnk88;              // 0x88
+    f32 mUnk8C;              // 0x8C
 };
 
 void ReadPropsAA42F8(PropsAA42F8* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100AA42F8");
@@ -28,14 +28,14 @@ void ReadPropsAA42F8(PropsAA42F8* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk74 = tmp;
+                p->mIdGuid74 = tmp;
             }
             break;
         case 0x9DC40116:
             {
                 StreamGuid tmp;
                 ReadGuid(&tmp, &in);
-                p->mUnk30 = tmp;
+                p->mGuid30 = tmp;
             }
             break;
         case 0x52ED03F5:
@@ -45,14 +45,14 @@ void ReadPropsAA42F8(PropsAA42F8* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk60 = tmp;
+                p->mIdGuid60 = tmp;
             }
             break;
         case 0x24BA879F:
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mAsset08 = tmp;
             }
             break;
         case 0x1D88A235:
@@ -70,7 +70,7 @@ void ReadPropsAA42F8(PropsAA42F8* p, CInputStream& in, const LooseDataScope& sco
             }
             break;
         case 0xA25197A2:
-            ReadString(&p->mUnk18, in, scope);
+            ReadString(&p->mString18, in, scope);
             break;
         case 0xB88B2443:
             ReadFloat(&p->mUnk8C, in, scope);

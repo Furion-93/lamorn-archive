@@ -3,9 +3,9 @@
 #include "stream/PropertyCurve.h"
 
 struct Props777DB8 {
-    IdAndGuid mUnk00;    // 0x00
+    IdAndGuid mIdGuid00;  // 0x00
     u8 _14[0x4];
-    StreamCurve mUnk18;  // 0x18
+    StreamCurve mUnk18;   // 0x18
 };
 
 void ReadProps777DB8(Props777DB8* p, CInputStream& in) __asm__("Fn_7100777DB8");
@@ -21,7 +21,7 @@ void ReadProps777DB8(Props777DB8* p, CInputStream& in) {
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk00 = tmp;
+                p->mIdGuid00 = tmp;
             }
             break;
         case 0x86007734:

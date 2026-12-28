@@ -3,6 +3,7 @@
 // tools/synth/InitBA0AC0.py and Init4194B0.py (97 / 98 %, --real --no-step-in).
 #include "render/UvMotion.h"
 
+#include "util/Bytes.h"
 #include "util/HeapFreeSel.h"
 #include "util/PlacementNew.h"
 #include "util/TaggedAlloc.h"
@@ -13,7 +14,6 @@ f32 cosf(f32);
 void* memset(void* dst, int value, size_t n);
 }
 void Free(void* ptr);  // 0x7100002A38
-void CopyBytes(void* to, const void* from, size_t size) __asm__("memcpy");
 
 extern const f64 kTicksPerSecond __asm__("g_71013BF408");  // 600
 extern const f32 kLastTick __asm__("g_71013C3D10");        // 9072000, the times begin anew there

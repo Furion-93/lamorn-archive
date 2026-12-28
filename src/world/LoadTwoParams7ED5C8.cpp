@@ -1,11 +1,8 @@
-// Reads two parameters (0x228A335D, 0x46085B39) of the owner object's parameter set; true when both
+// Reads two parameters (kTypeNavigation, 0x46085B39) of the owner object's parameter set; true when both
 // are present. Names are guesses.
-#include "world/ObjectTable.h"
-
-struct ParamOwner : WorldObject {
-    u8 unk1D[3];
-    const ParamSet* mParams;  // 0x20
-};
+#include "game/ComponentTypes.h"
+#include "game/EntityWorld.h"
+#include "unk/ParamSet.h"
 
 struct TwoParams {
     u8 unk00[0x18];
@@ -14,16 +11,16 @@ struct TwoParams {
     u32 mSecond;  // 0x20
 };
 
-bool LoadTwoParams(TwoParams* p, ObjectTable* world)
+bool LoadTwoParams(TwoParams* p, EntityWorld* world)
     __asm__("_Z19LoadTwoParams7ED5C8P15TwoParams7ED5C8P11ObjectTable");  // 0x71007ED5C8
 
 // M: the key search loops (see ResolveTargetDF31EC16)
 // 0x71007ED5C8
-bool LoadTwoParams(TwoParams* p, ObjectTable* world) {
-    ParamOwner* owner = (ParamOwner*)world->mSlots[p->mOwner & 0x1FFFF].mObject;
-    (void)owner->GetTypeHash();
+bool LoadTwoParams(TwoParams* p, EntityWorld* world) {
+    EntityBase* owner = world->mEntries[SlotOf(p->mOwner)].mEntity;
+    (void)owner->GetTypeId();
     const ParamSet* params = owner->mParams;
-    p->mFirst = params->GetSel(0x228A335D);
+    p->mFirst = params->GetSel(kTypeNavigation);
     bool ok = p->mFirst != 0xFFFFFFFF;
     p->mSecond = params->GetSel(0x46085B39);
     if (p->mSecond == 0xFFFFFFFF)

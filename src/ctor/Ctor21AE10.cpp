@@ -2,11 +2,6 @@
 #include "types.h"
 #include "util/RawMemory.h"
 
-template <int N>
-struct Copy8 {
-    u64 mData[N / 8];
-};
-
 extern u8 kEmptyBoundsC[] __asm__("g_71013C2E70") __attribute__((aligned(8)));
 
 struct Obj21AE10 {
@@ -32,8 +27,14 @@ void Init21AE10(Obj21AE10* self);
 
 // 0x710021AE10
 void Init21AE10(Obj21AE10* self) {
+    // the last of the three goes out first
+    u64 lo = At<u64>(kEmptyBoundsC, 0);
+    u64 hi = At<u64>(kEmptyBoundsC, 8);
+    u64 end = At<u64>(kEmptyBoundsC, 0x10);
+    self->mUnk20 = end;
+    self->mUnk10 = lo;
+    self->mUnk18 = hi;
     self->mUnk40 = 0;
-    At<Copy8<24>>(self, 0x10) = At<Copy8<24>>(kEmptyBoundsC, 0);
     self->mUnk00 = 0;
     self->mUnk08 = 0;
     self->mUnk28 = 0;

@@ -13,7 +13,7 @@ u32 GetPhase(SyluxS2* self, EntityWorld* world) __asm__("_Z18LinkedHandle71B91CP
 u32 GetPhase(SyluxS2* self, EntityWorld* world) {  // hot
     u32 handle = self->mHealthHolder;
     EntityBase* holder;
-    if (handle == kNoHandle || !(holder = world->mEntries[handle & 0x1FFFF].mEntity) || holder->mHandle != handle ||
+    if (handle == kNullHandle || !(holder = world->mEntries[SlotOf(handle)].mEntity) || holder->mHandle != handle ||
         !IsAlive(holder))
         holder = nullptr;  // cold
     return GetHealthPhase((AiHealthHolder*)CastHealthHolder(holder));
@@ -26,7 +26,7 @@ u32 GetArmsPhase(NaniteArms* self, EntityWorld* world) __asm__("_Z18LinkedHandle
 u32 GetArmsPhase(NaniteArms* self, EntityWorld* world) {  // hot
     u32 handle = self->mHealthHolder;
     EntityBase* holder;
-    if (handle == kNoHandle || !(holder = world->mEntries[handle & 0x1FFFF].mEntity) || holder->mHandle != handle ||
+    if (handle == kNullHandle || !(holder = world->mEntries[SlotOf(handle)].mEntity) || holder->mHandle != handle ||
         !IsAlive(holder))
         holder = nullptr;  // cold
     return GetHealthPhase((AiHealthHolder*)CastHealthHolder(holder));
@@ -41,7 +41,7 @@ bool HasArmsHealth(NaniteArms* self, EntityWorld* world) __asm__("_Z20LinkedPosi
 bool HasArmsHealth(NaniteArms* self, EntityWorld* world) {  // hot
     u32 handle = self->mHealthHolder;
     EntityBase* holder;
-    if (handle == kNoHandle || !(holder = world->mEntries[handle & 0x1FFFF].mEntity) || holder->mHandle != handle ||
+    if (handle == kNullHandle || !(holder = world->mEntries[SlotOf(handle)].mEntity) || holder->mHandle != handle ||
         !IsAlive(holder))
         holder = nullptr;  // cold
     return GetHealth(CastHealthHolder(holder), world) > 0.0f;

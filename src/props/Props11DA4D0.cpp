@@ -2,12 +2,12 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-void Fn_710061A140(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710061A140");
+void ReadSharedList61A140(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710061A140");
 
 struct Props11DA4D0 {
-    IdAndGuid mUnk00;  // 0x00
+    IdAndGuid mIdGuid00;  // 0x00
     u8 _14[0x4];
-    u8 mUnk18[0x1];    // 0x18
+    u8 mList18[0x1];      // 0x18
 };
 
 void ReadProps11DA4D0(Props11DA4D0* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71011DA4D0");
@@ -23,11 +23,11 @@ void ReadProps11DA4D0(Props11DA4D0* p, CInputStream& in, const LooseDataScope& s
             {
                 IdAndGuid tmp;  // count 10000
                 ReadIdAndGuid(&tmp, in);  // count 10000
-                p->mUnk00 = tmp;  // count 10000
+                p->mIdGuid00 = tmp;  // count 10000
             }
             break;  // count 10000
         case 0xB9EEF049:
-            Fn_710061A140(&p->mUnk18, in, scope);  // count 10000
+            ReadSharedList61A140(&p->mList18, in, scope);  // count 10000
             break;  // count 10000
         default:
             in.Skip(size);  // count 10000

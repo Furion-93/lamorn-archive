@@ -3,8 +3,8 @@
 #include "stream/PropertyReaders.h"
 
 struct PropsCA883C {
-    IdAndGuid mUnk00;  // 0x00
-    f32 mUnk14;        // 0x14
+    IdAndGuid mIdGuid00;  // 0x00
+    f32 mUnk14;           // 0x14
 };
 
 void ReadPropsCA883C(PropsCA883C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100CA883C");
@@ -23,7 +23,7 @@ void ReadPropsCA883C(PropsCA883C* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;  // count 1111
                 ReadIdAndGuid(&tmp, in);  // count 1111
-                p->mUnk00 = tmp;  // count 1111
+                p->mIdGuid00 = tmp;  // count 1111
             }
             break;  // count 1111
         default:

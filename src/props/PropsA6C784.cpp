@@ -3,27 +3,27 @@
 #include "stream/PropertyReaders.h"
 
 void Fn_710034D318(void* out, CInputStream& in, const void* arg) __asm__("Fn_710034D318");
-void Fn_7100A6CAA0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A6CAA0");
-void Fn_7100A6CB20(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A6CB20");
+void ReadArrayA6CAA0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A6CAA0");
+void ReadArrayA6CB20(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A6CB20");
 
 struct PropsA6C784 {
     u8 _00[0x8];
-    StreamString mUnk08;  // 0x08
-    u8 mUnk20[0x108];     // 0x20
-    u8 mUnk128[0x108];    // 0x128
-    IdAndGuid mUnk230;    // 0x230
-    IdAndGuid mUnk244;    // 0x244
-    IdAndGuid mUnk258;    // 0x258
+    StreamString mString08;  // 0x08
+    u8 mUnk20[0x108];        // 0x20
+    u8 mUnk128[0x108];       // 0x128
+    IdAndGuid mIdGuid230;    // 0x230
+    IdAndGuid mIdGuid244;    // 0x244
+    IdAndGuid mIdGuid258;    // 0x258
     u8 _26C[0x4];
-    u8 mUnk270[0x20];     // 0x270
-    u32 mUnk290;          // 0x290
-    u32 mUnk294;          // 0x294
-    u32 mUnk298;          // 0x298
+    u8 mArray270[0x20];      // 0x270
+    u32 mFlags290;           // 0x290
+    u32 mFlags294;           // 0x294
+    u32 mFlags298;           // 0x298
     u8 _29C[0x4];
-    u8 mUnk2A0[0x20];     // 0x2A0
-    u8 mUnk2C0[0x108];    // 0x2C0
-    f32 mUnk3C8;          // 0x3C8
-    f32 mUnk3CC;          // 0x3CC
+    u8 mArray2A0[0x20];      // 0x2A0
+    u8 mUnk2C0[0x108];       // 0x2C0
+    f32 mUnk3C8;             // 0x3C8
+    f32 mUnk3CC;             // 0x3CC
 };
 
 void ReadPropsA6C784(PropsA6C784* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A6C784");
@@ -39,7 +39,7 @@ void ReadPropsA6C784(PropsA6C784* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk230 = tmp;
+                p->mIdGuid230 = tmp;
             }
             break;
         case 0x28A775E5:
@@ -49,20 +49,20 @@ void ReadPropsA6C784(PropsA6C784* p, CInputStream& in, const LooseDataScope& sco
             {
                 u32 tmp;
                 ReadByteFlags(&tmp, in);
-                p->mUnk290 = tmp;
+                p->mFlags290 = tmp;
             }
             break;
         case 0x57F9C2D9:
             Fn_710034D318(&p->mUnk128, in, *(void* const*)&scope);
             break;
         case 0xA0AD37B3:
-            Fn_7100A6CB20(&p->mUnk2A0, in, scope);
+            ReadArrayA6CB20(&p->mArray2A0, in, scope);
             break;
         case 0x719655AE:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk244 = tmp;
+                p->mIdGuid244 = tmp;
             }
             break;
         case 0xBAE26D35:
@@ -72,24 +72,24 @@ void ReadPropsA6C784(PropsA6C784* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk258 = tmp;
+                p->mIdGuid258 = tmp;
             }
             break;
         case 0x1DCFF7AA:
-            Fn_7100A6CAA0(&p->mUnk270, in, scope);
+            ReadArrayA6CAA0(&p->mArray270, in, scope);
             break;
         case 0x85D68C80:
             {
                 u32 tmp;
                 ReadByteFlags(&tmp, in);
-                p->mUnk298 = tmp;
+                p->mFlags298 = tmp;
             }
             break;
         case 0x8CD036EF:
             {
                 u32 tmp;
                 ReadByteFlags(&tmp, in);
-                p->mUnk294 = tmp;
+                p->mFlags294 = tmp;
             }
             break;
         case 0x65579F88:
@@ -99,7 +99,7 @@ void ReadPropsA6C784(PropsA6C784* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnk3C8, in, scope);
             break;
         case 0x6DD2C151:
-            ReadString(&p->mUnk08, in, scope);
+            ReadString(&p->mString08, in, scope);
             break;
         default:
             in.Skip(size);

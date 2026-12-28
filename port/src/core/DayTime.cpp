@@ -26,13 +26,14 @@ float Around(float angle) { return angle < -180 ? angle + 360 : angle > 180 ? an
 
 std::mutex gLock;
 Sky gSky;
+float gAngle = 1000;
 std::vector<float> gHeights;
 float gMiddle[2] = {};
 uint32_t gReliefVersion = 0;
 
 }  // namespace
 
-void Clock::Step(float seconds, int setting, bool outside) {
+void Clock::Step(float seconds, int setting, bool outside, float speed) {
     seconds = std::clamp(seconds, 0.0f, 0.25f);
     mTime = std::fmod(mTime + seconds, 4096.0f);
     const float to = outside && setting ? 1.0f : 0.0f, by = seconds / kDoor;
@@ -43,7 +44,7 @@ void Clock::Step(float seconds, int setting, bool outside) {
         mAngle = Around(mAngle + std::copysign(step, way));
     } else if (setting == 1 && outside) {
         const float height = mAngle > 90 ? 180 - mAngle : mAngle < -90 ? -180 - mAngle : mAngle;
-        mAngle = Around(mAngle - seconds * (std::abs(height) < kTwilight ? kInTwilight : height > 0 ? kByDay : kByNight));
+        mAngle = Around(mAngle - speed * seconds * (std::abs(height) < kTwilight ? kInTwilight : height > 0 ? kByDay : kByNight));
     } else if (!setting && !mOpen) {
         mAngle = 60;
     }
@@ -96,21 +97,30 @@ bool Relief::Step(const float at[3], Ray ray, void* world, int rays) {
         mHeight[i] = height, mCell[2 * i] = x, mCell[2 * i + 1] = z;
     };
     const auto index = [](int x, int z) { return (size_t)((z & (kSize - 1)) * kSize + (x & (kSize - 1))); };
-    bool whole = true;
-    for (const auto& [dx, dz] : order) {
-        if (cx == mX && cz == mZ) break;
-        const int x = cx + dx, z = cz + dz;
-        const size_t i = index(x, z);
-        if (mCell[2 * i] == x && mCell[2 * i + 1] == z) continue;
-        if (rays > 0) {
-            rays--, ask(i, x, z);
-            continue;
+    // farther away one cell of four first, Closed fills the others in: on the bike there are more new ones than rays
+    bool whole = cx == mX && cz == mZ;
+    for (int fine = 0; fine < 2 && !whole; fine++) {
+        whole = fine;
+        for (const auto& [dx, dz] : order) {
+            const int x = cx + dx, z = cz + dz;
+            const size_t i = index(x, z);
+            if (mCell[2 * i] == x && mCell[2 * i + 1] == z) continue;
+            if (rays > 0 && (fine || std::max(std::abs(dx), std::abs(dz)) < kFine || !((x | z) & 1))) {
+                rays--, ask(i, x, z);
+                continue;
+            }
+            if (fine) whole = false;
+            if (mHeight[i] != kNone) mHeight[i] = kNone, changed = true;  // what it held is somewhere else
         }
-        whole = false;
-        if (mHeight[i] != kNone) mHeight[i] = kNone, changed = true;  // what it held is somewhere else
     }
     if (whole) mX = cx, mZ = cz;
-    for (int n = std::min(rays, 6); n > 0; n--) {  // the land is loaded while she rides
+    for (int n = 0; n < 1000 && rays > 6; n++) {  // the land is loaded while she rides: gaps near by first
+        const auto& [dx, dz] = order[(size_t)mGap];
+        mGap = (mGap + 1) % kNear;
+        const int x = cx + dx, z = cz + dz;
+        if (mHeight[index(x, z)] == kNone) rays--, ask(index(x, z), x, z);
+    }
+    for (int n = std::min(rays, 6); n > 0; n--) {
         const auto& [dx, dz] = order[(size_t)mAgain];
         mAgain = (mAgain + 1) % (int)order.size();
         ask(index(cx + dx, cz + dz), cx + dx, cz + dz);
@@ -118,21 +128,61 @@ bool Relief::Step(const float at[3], Ray ray, void* world, int rays) {
     return changed;
 }
 
-void UpdateRelief(const float at[3], Relief::Ray ray, void* world) {
+std::vector<float> Relief::ForPicture(const float at[3]) const {
+    // in the order of the world from the corner of what it holds, without the jump from one side to the other
+    const int cx = (int)std::floor(at[0] / kCell) - kSize / 2, cz = (int)std::floor(at[2] / kCell) - kSize / 2;
+    const auto index = [&](int x, int z) { return (size_t)(((z + cz) & (kSize - 1)) * kSize + ((x + cx) & (kSize - 1))); };
+    std::vector<float> now((size_t)(kSize * kSize)), out(2 * now.size());
+    for (int z = 0; z < kSize; z++)
+        for (int x = 0; x < kSize; x++) now[(size_t)(z * kSize + x)] = mHeight[index(x, z)];
+    for (const auto& [step, line] : {std::pair{1, kSize}, std::pair{kSize, 1}})  // gaps up to kClosed cells wide, along x, then along z
+        for (int n = 0; n < kSize; n++)
+            for (int i = 0, before = -1; i < kSize; i++) {
+                float* const row = &now[(size_t)(n * line)];
+                if (row[i * step] == kNone) continue;
+                if (before >= 0 && i - before - 1 <= kClosed)
+                    for (int k = before + 1; k < i; k++) row[k * step] = row[before * step] + (row[i * step] - row[before * step]) * (float)(k - before) / (float)(i - before);
+                before = i;
+            }
+    // the others get the height of the nearest one known; how far each known one is from them says how sure it is. Two passes, forth and back
+    std::vector<float> toGap(now.size()), toKnown(now.size());
+    for (size_t i = 0; i < now.size(); i++) toGap[i] = now[i] == kNone ? 0.0f : 1000.0f, toKnown[i] = now[i] == kNone ? 1000.0f : 0.0f;
+    static constexpr struct { int x, z; float far; } kSides[] = {{-1, 0, 1}, {0, -1, 1}, {-1, -1, 1.4f}, {1, -1, 1.4f}};
+    for (const int turn : {1, -1})
+        for (int n = 0; n < kSize * kSize; n++) {
+            const int i = turn > 0 ? n : kSize * kSize - 1 - n, x = i % kSize, z = i / kSize;
+            for (const auto& s : kSides) {
+                const int ox = x + turn * s.x, oz = z + turn * s.z;
+                if (ox < 0 || oz < 0 || ox >= kSize || oz >= kSize) continue;
+                const size_t o = (size_t)(oz * kSize + ox), me = (size_t)i;
+                toGap[me] = std::min(toGap[me], toGap[o] + s.far);
+                if (toKnown[o] + s.far < toKnown[me]) toKnown[me] = toKnown[o] + s.far, now[me] = now[o];
+            }
+        }
+    for (int z = 0; z < kSize; z++)
+        for (int x = 0; x < kSize; x++) {
+            const size_t i = (size_t)(z * kSize + x), to = 2 * index(x, z);
+            out[to] = now[i], out[to + 1] = std::clamp((toGap[i] - 1) / kSoft, 0.0f, 1.0f);
+        }
+    return out;
+}
+
+void UpdateRelief(const float at[3], Relief::Ray ray, void* world, bool also) {
     static Relief relief;
     static bool used = false, changed = false;
     static int steps = 0;
-    if (gSky.amount <= 0) {  // written by this thread only
+    if (gSky.amount <= 0 && !also) {  // written by this thread only
         if (used) relief.Forget();
         used = false;
         return;
     }
     used = true;
-    changed |= relief.Step(at, ray, world, 24);
-    if (!changed || ++steps % 8) return;
+    changed |= relief.Step(at, ray, world, 32);
+    if (!changed || ++steps % 12) return;
     changed = false;
+    std::vector<float> picture = relief.ForPicture(at);
     std::lock_guard lock(gLock);
-    gHeights = relief.Heights();
+    gHeights = std::move(picture);
     gMiddle[0] = at[0], gMiddle[1] = at[2];
     gReliefVersion++;
 }
@@ -146,9 +196,12 @@ bool ReliefNow(uint32_t* version, std::vector<float>* heights, float middle[2]) 
     return true;
 }
 
+float SunAngle() { return gAngle; }
 void Update(float seconds, bool outside) {
     static Clock clock;
-    clock.Step(seconds, settings::Value(settings::DayTime), outside);
+    const int setting = settings::Value(settings::DayTime);
+    clock.Step(seconds, setting, outside, 40.0f / (float)std::max(settings::Value(settings::DayLength), 1));
+    gAngle = setting ? clock.Angle() : 1000;
     std::lock_guard lock(gLock);
     gSky = clock.Now();
 }

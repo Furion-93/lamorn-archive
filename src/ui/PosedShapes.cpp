@@ -7,6 +7,7 @@
 #include "ui/CharacterPlacement.h"
 #include "ui/ModelNodeDesc.h"
 #include "ui/NodeState.h"
+#include "util/Bytes.h"
 #include "util/FastMath.h"
 #include "util/PlacementNew.h"
 
@@ -22,11 +23,9 @@ extern const float32x4_t kIdentityRow0 __asm__("g_71013BE1F0");  // 0x71013BE1F0
 extern const float32x4_t kIdentityRow1 __asm__("g_71013BE320");  // 0x71013BE320
 extern const float32x4_t kIdentityRow2 __asm__("g_71013BE250");  // 0x71013BE250
 extern const float32x2_t kDefaultAxis __asm__("g_71013BF300");   // 0x71013BF300, x and y: 0, 1
-extern const f32 kMinLengthSq __asm__("g_71013BE960");           // 0x71013BE960, 1e-28
 
 u32 HashId(const u8* id) __asm__("_Z12Crc32Block16PKh");  // 0x710052F2FC
 void CopyMemory(void* to, const void* from, u64 size);    // 0x7100022260
-void* CopyBytes(void* to, const void* from, u64 size) __asm__("memcpy");
 
 struct EulerAngles {
     Point mAngles;
@@ -316,7 +315,6 @@ void SetSphere(u32 args, PosedShape* shape, AnimatedCharacter* character) {
 }
 
 // joint, center, corners, which scale
-// M: two registers
 // 0x7100E60294
 void SetAlignedBox(u32 args, PosedShape* shape, AnimatedCharacter* character) {
     args &= kArgsMask;
@@ -327,7 +325,8 @@ void SetAlignedBox(u32 args, PosedShape* shape, AnimatedCharacter* character) {
     f32 scale = kScales[arg[4].mIndex](character, &toWorld);
     box->mCenter = TransformPoint(toWorld, GetPoint(data, arg[1]));
     box->mMin = Scale(GetPoint(data, arg[2]), {scale, scale, scale});
-    box->mMax = Scale(GetPoint(data, arg[3]), {scale, scale, scale});
+    auto value = Scale(GetPoint(data, arg[3]), {scale, scale, scale});
+    box->mMax = value;
 }
 
 // the step for the matrix, size, which scale

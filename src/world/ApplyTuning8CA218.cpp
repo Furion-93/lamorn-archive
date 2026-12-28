@@ -1,5 +1,6 @@
 // Copies one of two tuning values (+0x634 for modes 1, 2 and 4, else +0x638) into the linked entity of
-// type 0x1F969D66 (+0xED4), unless the owner is flagged (bit 1 of +0xDBD). Names are guesses.
+// type kTypeDamageShield (+0xED4), unless the owner is flagged (bit 1 of +0xDBD). Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 
 struct Tuning {
@@ -13,7 +14,7 @@ struct Linked : EntityBase {
     f32 mValue;  // 0xED4
 };
 
-struct Owner8CA218 {
+struct Owner {
     u8 _000[0x30];
     Tuning* mTuning;  // 0x30
     u8 _038[0xD60 - 0x38];
@@ -23,14 +24,14 @@ struct Owner8CA218 {
     u8 _D90[0xDBD - 0xD90];
     u8 mFlags;        // 0xDBD
 
-    void ApplyTuning(EntityWorld* world);  // 0x71008CA218
+    void ApplyTuning(EntityWorld* world) __asm__("_ZN11Owner8CA21811ApplyTuningEP11EntityWorld");  // 0x71008CA218
 };
 
 // 0x71008CA218
-void Owner8CA218::ApplyTuning(EntityWorld* world) {  // hot
+void Owner::ApplyTuning(EntityWorld* world) {  // hot
     if (mFlags & 2)
         return;
-    Linked* e = (Linked*)FindTypedEntityOnce(world, mLinked, 0x1F969D66);
+    Linked* e = (Linked*)FindTypedEntityOnce(world, mLinked, kTypeDamageShield);
     const f32* value;
     switch (mMode) {
     case 1:

@@ -5,8 +5,8 @@
 #include "shapes/NewWithSharedInline.h"
 #include "util/Heap.h"
 
-extern u8 G_71017E3790[] __asm__("g_71017E3790");  // base vtable
-extern u8 G_7101802500[] __asm__("g_7101802500");  // vtable
+extern u8 vt_ImageRendererBase[] __asm__("g_71017E3790");  // base vtable
+extern u8 G_7101802500[] __asm__("g_7101802500");          // vtable
 
 struct Entry {
     u32 v[3];
@@ -30,7 +30,7 @@ NewResult MakeRing(void* self, const TSharedPtr<void>& shared) {
     void* mem = operator new(0x48, "NA(0)", nullptr);  // hot
     SharedArg arg(shared);
     Ring* o = (Ring*)mem;
-    o->vtable = G_71017E3790;
+    o->vtable = vt_ImageRendererBase;
     o->shared.mPtr = arg.ptr;
     o->shared.mOwner = arg.owner;
     o->shared.mOwner->AddRef();

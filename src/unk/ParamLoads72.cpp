@@ -1,7 +1,8 @@
 // Objects that copy values from their ParamSet (at +0x20) by name hash. Names are guesses.
+#include "game/ComponentTypes.h"
 #include "unk/ParamSet.h"
 
-struct ParamBlock72DFE8 : ParamUser {
+struct ParamBlock : ParamUser {
     u8 unk28[0xC8 - 0x28];
     u32 mUnkC8;  // 0xC8
     u8 unkCC[0xD4 - 0xCC];
@@ -15,20 +16,20 @@ struct ParamBlock72DFE8 : ParamUser {
     u32 mUnkF0;  // 0xF0
     u32 mUnkF4;  // 0xF4
 
-    void Load();  // 0x710072DFE8
+    void Load() __asm__("_ZN16ParamBlock72DFE84LoadEv");  // 0x710072DFE8
 };
 
 // 0x710072DFE8
-void ParamBlock72DFE8::Load() {  // hot
+void ParamBlock::Load() {  // hot
     const ParamSet& p = *mParams;
     mUnkE4 = p.Lookup(0xDB0310B9);
     mUnkE8 = p.Lookup(0xC8308724);
-    mUnkEC = p.Lookup(0x02C9D30B);
+    mUnkEC = p.Lookup(kTypePhysics);
     mUnkF0 = p.Lookup(0x8BB84EB1);
     mUnkF4 = p.Lookup(0x0AE5B877);
-    mUnkC8 = p.Lookup(0xBCA078F7);
-    mUnkD4 = p.Lookup(0x6548CFCC);
-    mUnkE0 = p.Lookup(0x21C57D2B);
-    mUnkDC = p.Lookup(0xA60A6693);
-    mUnkD8 = p.Lookup(0x81519976);
+    mUnkC8 = p.Lookup(kTypeAnimatedModel);
+    mUnkD4 = p.Lookup(kTypeDamageParts);
+    mUnkE0 = p.Lookup(kTypeCharacterPhysics);
+    mUnkDC = p.Lookup(kTypeMoveState);
+    mUnkD8 = p.Lookup(kTypeOwnHealth);
 }

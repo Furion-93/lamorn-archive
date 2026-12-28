@@ -1,9 +1,10 @@
 // Initializes a small settings record: a 20-byte default value, a range 0..1 and flags. Names are
 // guesses.
 #include "unk/Settings5B10D4.h"
+#include "util/EmptyText.h"
 
 // 0x71005B10D4
-void InitSettings5B10D4(Settings5B10D4* s) {
+void InitSettings5B10D4(RangeSettings* s) {
     s->mValue = kDefaultId20;
     s->mMin = 0.0f;
     s->mMax = 1.0f;
@@ -16,12 +17,10 @@ void InitSettings5B10D4(Settings5B10D4* s) {
     s->mUnk22 = 0;
 }
 
-extern const char g_71013A57F2[];  // 0x71013A57F2
-
 // 0x71005B1098
-void InitNamedValue5B1098(NamedValue5B1098* p) {
+void InitNamedValue5B1098(NamedValue* p) {
     p->mValue = kDefaultId20;
-    p->mName = g_71013A57F2;
+    p->mName = kEmptyText;
     p->mNameBuffer = nullptr;
     p->mNameLength = 0;
     p->mUnk30 = 0;
@@ -49,7 +48,7 @@ void InitCountedNamedValue(CountedNamedValue* p)
 // 0x71005736C8
 void InitCountedNamedValue(CountedNamedValue* p) {
     p->mValue = kDefaultId20;
-    p->mName = g_71013A57F2;
+    p->mName = kEmptyText;
     p->mNameBuffer = nullptr;
     p->mNameLength = 0;
     p->mUnk30 = 0;

@@ -4,9 +4,9 @@
 
 struct Props955F98 {
     u8 _00[0x8];
-    StreamCurve mUnk08;  // 0x08
-    StreamCurve mUnk38;  // 0x38
-    StreamCurve mUnk68;  // 0x68
+    StreamCurve mCurve08;  // 0x08
+    StreamCurve mCurve38;  // 0x38
+    StreamCurve mCurve68;  // 0x68
 };
 
 void ReadProps955F98(Props955F98* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100955F98");
@@ -19,13 +19,13 @@ void ReadProps955F98(Props955F98* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 1000
         switch (id) {  // count 1000
         case 0x77656C34:
-            ReadCurveInto(&p->mUnk08, in, scope);  // count 1000
+            ReadCurveInto(&p->mCurve08, in, scope);  // count 1000
             break;  // count 1000
         case 0xC76071D3:
-            ReadCurveInto(&p->mUnk38, in, scope);  // count 1000
+            ReadCurveInto(&p->mCurve38, in, scope);  // count 1000
             break;  // count 1000
         case 0xC51F10BE:
-            ReadCurveInto(&p->mUnk68, in, scope);  // count 1000
+            ReadCurveInto(&p->mCurve68, in, scope);  // count 1000
             break;  // count 1000
         default:
             in.Skip(size);  // cold

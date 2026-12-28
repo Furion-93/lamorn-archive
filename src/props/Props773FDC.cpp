@@ -8,39 +8,45 @@ AllocSize MeasureProps44C324(CInputStream& in) __asm__("Fn_710044C324");
 AllocSize MeasureProps773FDC(CInputStream& in) __asm__("Fn_7100773FDC");
 
 // 0x7100773FDC
-AllocSize MeasureProps773FDC(CInputStream& in) {
+[[gnu::cold]] AllocSize MeasureProps773FDC(CInputStream& in) {  // hot 1000000000
     AllocSize acc = {1, 0};
     AllocSize r;
+    u32 n = ReadShortWide(in);
+    if (n != 0) {
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
-        u32 id = ReadLongHot(in);
-        u16 size = ReadShortHot(in);
-        switch (id) {
-        case 0x8EB357B1:
-            r = MeasureCurve(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
+        do {
+            u32 id = ReadLongRare(in);
+            u16 size = ReadShortRare(in);
+            switch (id) {
+            case 0x8F5FC853:
+                r = MeasureCurve(in);
+                if (r.mSize != 0) {
+                    u64 align = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // count 1999
+                    acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // count 1999
+                    acc.mAlign = align;
+                }
+                break;
+            case 0xF45716B2:
+                r = MeasureProps44C324(in);
+                if (r.mSize != 0) {
+                    u64 align = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // count 1999
+                    acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // count 1999
+                    acc.mAlign = align;
+                }
+                break;
+            case 0x8EB357B1:
+                r = MeasureCurve(in);
+                if (r.mSize != 0) {
+                    u64 align = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // count 1999
+                    acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // count 1999
+                    acc.mAlign = align;
+                }
+                break;
+            default:
+                in.Skip(size);
+                break;
             }
-            break;
-        case 0x8F5FC853:
-            r = MeasureCurve(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
-            }
-            break;
-        case 0xF45716B2:
-            r = MeasureProps44C324(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
-            }
-            break;
-        default:
-            in.Skip(size);
-            break;
-        }
+        } while (--n != 0);
     }
     return acc;
 }

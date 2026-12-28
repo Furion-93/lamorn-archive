@@ -23,16 +23,16 @@ struct List {
     Entry* mEntries;  // 0x08
 };
 
-struct Owner7C3C0C {
+struct Owner {
     u8 _00[0x118];
     List* mList;  // 0x118
 
-    void SetFlagOf(const u32* id, bool on);  // 0x71007C3C0C
+    void SetFlagOf(const u32* id, bool on) __asm__("_ZN11Owner7C3C0C9SetFlagOfEPKjb");  // 0x71007C3C0C
 };
 
 // m: loop rotation (the original enters the loop at the top and tests the end at the bottom)
 // 0x71007C3C0C
-void Owner7C3C0C::SetFlagOf(const u32* id, bool on) {
+void Owner::SetFlagOf(const u32* id, bool on) {
     List* list = mList;
     for (Entry *e = list->mEntries, *end = e + list->mCount; e != end; ++e) {
         if (e->mItem && *e->mItem->Id() == *id)

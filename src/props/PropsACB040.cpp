@@ -16,15 +16,15 @@ void SkipPropsACB260(void* out, CInputStream& in, const LooseDataScope& scope)
     __asm__("_Z15SkipPropsACB260PvR12CInputStream");
 
 struct PropsACB040 {
-    u8 mUnk00[0x1];   // 0x00
-    u8 mUnk01[0x7];   // 0x01
-    u8 mUnk08[0xB8];  // 0x08
-    u8 mUnkC0[0x1];   // 0xC0
-    u8 mUnkC1[0x1];   // 0xC1
-    u8 mUnkC2[0x6];   // 0xC2
-    u8 mUnkC8[0x38];  // 0xC8
-    u8 mUnk100[0x1];  // 0x100
-    u8 mUnk101[0x1];  // 0x101
+    u8 mUnk00[0x1];     // 0x00
+    u8 mUnk01[0x7];     // 0x01
+    u8 mProps08[0xB8];  // 0x08
+    u8 mUnkC0[0x1];     // 0xC0
+    u8 mUnkC1[0x1];     // 0xC1
+    u8 mUnkC2[0x6];     // 0xC2
+    u8 mPropsC8[0x38];  // 0xC8
+    u8 mUnk100[0x1];    // 0x100
+    u8 mUnk101[0x1];    // 0x101
 };
 
 void ReadPropsACB040(PropsACB040* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100ACB040");
@@ -40,7 +40,7 @@ void ReadPropsACB040(PropsACB040* p, CInputStream& in, const LooseDataScope& sco
             Fn_7100ACB308(&p->mUnk01, in, scope);  // count 10000
             break;  // count 10000
         case 0x76775735:
-            ReadPropsACB52C(&p->mUnk08, in, scope);  // count 10000
+            ReadPropsACB52C(&p->mProps08, in, scope);  // count 10000
             break;  // count 10000
         case 0x56A15773:
             SkipPropsACB260(&p->mUnkC0, in, scope);  // count 10000
@@ -52,7 +52,7 @@ void ReadPropsACB040(PropsACB040* p, CInputStream& in, const LooseDataScope& sco
             Fn_7100ACB35C(&p->mUnkC2, in, scope);  // count 10000
             break;  // count 10000
         case 0xDEC1AEC8:
-            ReadPropsACB458(&p->mUnkC8, in, scope);  // count 10000
+            ReadPropsACB458(&p->mPropsC8, in, scope);  // count 10000
             break;  // count 10000
         case 0x4DA757F4:
             Fn_7100ACB3B0(&p->mUnk100, in, scope);  // count 10000

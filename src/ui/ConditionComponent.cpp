@@ -1,4 +1,5 @@
 // CConditionComponent: see include/ui/ConditionComponent.h.
+#include "game/ComponentTypes.h"
 #include "ui/ConditionComponent.h"
 #include "ui/ComponentLinks.h"
 #include "ui/SendStateFrom.h"
@@ -9,16 +10,16 @@ void SendStateFrom(CEntityComponent* self, StateId state, StateContext* ctx, Sen
 // the two results, constants of the original: 0x5C895041 and 0x8F34387F
 extern const u32 kStateTrue __asm__("g_71013BE868");   // 0x71013BE868
 extern const u32 kStateFalse __asm__("g_71013BE818");  // 0x71013BE818
-// the component types an operand can be linked to, in the order they are looked for: 0xA7DB53C1 (int counter),
-// 0x91C301A5, 0x862D63F4 (GetOperand knows no value of it), 0x05DD288E (bool switch), 0x528C1159, 0x5445F685 (enum
-// selector) and 0xD855B36E (float value)
+// the component types an operand can be linked to, in the order they are looked for: kTypeIntCounter (int counter),
+// 0x91C301A5, 0x862D63F4 (GetOperand knows no value of it), kTypeBoolSwitch (bool switch), 0x528C1159,
+// kTypeEnumSelector (enum selector) and kTypeFloatValue (float value)
 extern const u32 kOperandTypes[7] __asm__("g_71013D1C64");  // 0x71013D1C64
 
 u32 CConditionComponent::GetType() const {
-    return 0xABBCFC6A;
+    return kTypeCondition;
 }
 u32 CConditionComponent::GetClassType() const {
-    return 0xABBCFC6A;
+    return kTypeCondition;
 }
 
 void CConditionComponent::OnStateChange(StateContext* ctx, Message* msg) {}
@@ -108,8 +109,8 @@ static inline s64 ToFixed(f64 value) {
 [[gnu::always_inline]] inline u32 CConditionComponent::FindOperand(StateContext* ctx, u32 link) {
 #pragma nounroll
     for (const u32& type : kOperandTypes) {
-        u32 handle = FindFirstLinkedHandle((LinkEntityFL*)this, (LinkWorldFL*)ctx, link, type);
-        if (handle != 0xFFFFFFFF)
+        u32 handle = FindFirstLinkedHandle((LinkEntityFL*)this, (EntityWorld*)ctx, link, type);
+        if (handle != kNullHandle)
             return handle;
     }
     return 0xFFFFFFFF;

@@ -7,9 +7,9 @@ void LoadProps88A2EC(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct Props88A20C {
     u8 _00[0x8];
-    u8 mUnk08[0x10];  // 0x08
-    bool mUnk18;      // 0x18
-    bool mUnk19;      // 0x19
+    u8 mProps08[0x10];  // 0x08
+    bool mUnk18;        // 0x18
+    bool mUnk19;        // 0x19
 };
 
 void ReadProps88A20C(Props88A20C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710088A20C");
@@ -22,7 +22,7 @@ void ReadProps88A20C(Props88A20C* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0xDDAA3D18:
-            LoadProps88A2EC(&p->mUnk08, in, scope);
+            LoadProps88A2EC(&p->mProps08, in, scope);
             break;
         case 0x52CAD064:
             ReadBool(&p->mUnk19, in, scope);  // cold

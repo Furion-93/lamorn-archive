@@ -2,6 +2,7 @@
 // string. Names are guesses.
 #include "util/Heap.h"
 #include "util/RefCounted.h"
+#include "util/RefPairs.h"
 #include "util/String.h"
 
 struct Array {
@@ -17,11 +18,6 @@ struct RawString {
     const char* mData;
     StringBuffer* mBuffer;
     size_t mLength;
-};
-
-struct SharedRef {
-    void* mPtr;
-    RefCounted* mOwner;
 };
 
 struct ObjAB67DC {

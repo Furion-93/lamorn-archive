@@ -2,17 +2,17 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyCurve.h"
 
-void Fn_710061A140(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710061A140");
+void ReadSharedList61A140(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710061A140");
 void ReadSharedById(void* out, CInputStream& in, const LooseDataScope& scope)
     __asm__("_Z14ReadSharedByIdP10TSharedPtrI12SharedObjectER12CInputStreamPv");
 
 struct Props980E4C {
     u8 _00[0x8];
-    u8 mUnk08[0x10];     // 0x08
-    u8 mUnk18[0x20];     // 0x18
-    StreamCurve mUnk38;  // 0x38
-    f32 mUnk68;          // 0x68
-    bool mUnk6C;         // 0x6C
+    u8 mUnk08[0x10];       // 0x08
+    u8 mList18[0x20];      // 0x18
+    StreamCurve mCurve38;  // 0x38
+    f32 mUnk68;            // 0x68
+    bool mUnk6C;           // 0x6C
 };
 
 void ReadProps980E4C(Props980E4C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100980E4C");
@@ -31,10 +31,10 @@ void ReadProps980E4C(Props980E4C* p, CInputStream& in, const LooseDataScope& sco
             ReadSharedById(&p->mUnk08, in, scope);
             break;
         case 0xDED556F0:
-            ReadCurveInto(&p->mUnk38, in, scope);
+            ReadCurveInto(&p->mCurve38, in, scope);
             break;
         case 0x5AFCDEE4:
-            Fn_710061A140(&p->mUnk18, in, scope);
+            ReadSharedList61A140(&p->mList18, in, scope);
             break;
         case 0xB260B13D:
             ReadFloat(&p->mUnk68, in, scope);

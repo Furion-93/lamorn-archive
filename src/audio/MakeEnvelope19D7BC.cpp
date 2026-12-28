@@ -3,14 +3,14 @@
 // colour times the intensity and the inverse of a rate (1 below 1e-5). BlendPose38D6A0.cpp calls it for the two fogs
 // it blends. That it is fog and all names are guesses.
 #include "audio/Curve.h"
+#include "math/Constants.h"
 #include "math/Transform.h"
+#include "math/Types.h"
 #include "res/AssetRequest.h"
 
 inline void* operator new(size_t, void* p) noexcept {
     return p;
 }
-
-extern const f32 kEps __asm__("g_71013BEEAC");  // 1e-5
 
 // the optional asset handle InitFog moves in (OptTexture there)
 struct TextureHandle {
@@ -37,23 +37,20 @@ struct OptTexture {
     }
 };
 
-struct FogVec3 {
-    f32 x, y, z;
-};
 struct Colour {
     f32 r, g, b, a;
 };
 
 // the same fields as in Envelope19DA90.cpp
 struct Fog {
-    f32 m000[4];           // 0x000, mDistance, ...
-    f32 mDecay;            // 0x010
-    f32 mRampSlope;        // 0x014
-    f32 mRampOffset;       // 0x018
-    f32 m01C;              // 0x01C
-    f32 m020;              // 0x020
-    f32 m024;              // 0x024
-    FogVec3 mDirection;    // 0x028
+    f32 m000[4];      // 0x000, mDistance, ...
+    f32 mDecay;       // 0x010
+    f32 mRampSlope;   // 0x014
+    f32 mRampOffset;  // 0x018
+    f32 m01C;         // 0x01C
+    f32 m020;         // 0x020
+    f32 m024;         // 0x024
+    Vec3 mDirection;  // 0x028
     u8 pad034[0xC];
     AssetGuid m040;        // 0x040
     AssetGuid mColour;     // 0x050
@@ -80,7 +77,7 @@ struct FogProps {
     f32 mHi;              // 0x7C
     u8 mRamp;             // 0x80
     u8 pad81[3];
-    FogVec3 mDir;         // 0x84
+    Vec3 mDir;         // 0x84
     u8 pad90;
     u8 mDirFromEntity;    // 0x91
     u8 pad92[2];
@@ -117,7 +114,7 @@ struct FogComponent {
 };
 
 struct Quad;
-void InitFog(Fog* self, f32 a, f32 b, f32 c, OptTexture* textureA, const FogVec3* direction,
+void InitFog(Fog* self, f32 a, f32 b, f32 c, OptTexture* textureA, const Vec3* direction,
              const Quad* q0, const Quad* colour, f32 d, f32 e, f32 f, f32 g,
              OptTexture* textureB, u8 h, const SoundCurve* curve, f32 distance, f32 level, u8 ramp,
              f32 lo, f32 hi, f32 last)
@@ -170,7 +167,7 @@ Fog MakeFog(FogComponent* self) {
     OptTexture textureB;
     LoadTexture(&textureB, props->mTextureB, key);
 
-    FogVec3 dir = props->mDir;
+    Vec3 dir = props->mDir;
     if (props->mDirFromEntity) {
         Matrix34 m = ScaledMatrix((const Node*)self->mEntity);
         dir.x = m.m[0][2];
@@ -178,7 +175,7 @@ Fog MakeFog(FogComponent* self) {
         dir.z = m.m[2][2];
     }
     f32 rate = props->mRate;
-    f32 inv = __builtin_fabsf(rate) < kEps ? 1.0f : CurveRecip(rate);
+    f32 inv = __builtin_fabsf(rate) < kEpsilon ? 1.0f : CurveRecip(rate);
     f32 k = props->mIntensity;
     Colour colour = {k * props->mColour.r, k * props->mColour.g, k * props->mColour.b, props->mColour.a};
     InitFog(&fog, props->mB0, props->mB4, props->mB8, &textureA, &dir, (const Quad*)&props->m038, (const Quad*)&colour,

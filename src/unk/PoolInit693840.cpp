@@ -14,7 +14,7 @@ struct Slot {
     u8 _1E[2];
 };
 
-struct Desc693840 {
+struct Desc {
     u8 _00[8];
     u32 mId;           // 0x08
     s32 mSlotCount;    // 0x0C
@@ -36,13 +36,13 @@ struct Pool693840 {
     void** mPtrs = nullptr;        // 0x20
     Slot* mSlots = nullptr;  // 0x28
 
-    Pool693840(const Desc693840* d);  // 0x7100693840
+    Pool693840(const Desc* d) __asm__("_ZN10Pool693840C2EPK10Desc693840");  // 0x7100693840
 };
 
 // m: register allocation (the original rematerializes -1 instead of keeping the first one) and
 // the order of the zero stores
 // 0x7100693840
-Pool693840::Pool693840(const Desc693840* d) {
+Pool693840::Pool693840(const Desc* d) {
     mVtable = g_71017B3528;
     mUnk08 = 0;
     mId = d->mId;

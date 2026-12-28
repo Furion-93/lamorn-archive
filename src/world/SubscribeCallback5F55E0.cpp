@@ -1,6 +1,7 @@
-// Adds a callback to the listener list of an entity (type 0xE860F513) named by a handle: a 0x40-byte
+// Adds a callback to the listener list of an entity (type kTypeDamage) named by a handle: a 0x40-byte
 // node with the callback is appended to the list at +0x8B0 and returned, or null when the entity is
 // not alive or of another type. Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "util/CallbackGrow.h"
 
@@ -46,7 +47,7 @@ ListenerRef SubscribeCallback(EntityWorld* world, void* unused, Handle handle,
 // 0x71005F55E0
 ListenerRef SubscribeCallback(EntityWorld* world, void* unused, Handle handle,
                               const InlineCallback463130* cb) {  // hot
-    EntityBase* e = FindTypedEntityOnce(world, handle.mId, 0xE860F513);
+    EntityBase* e = FindTypedEntityOnce(world, handle.mId, kTypeDamage);
     if (!e)
         return {nullptr};  // count 5
     ListenerList* list = &((Listened*)e)->mListeners;

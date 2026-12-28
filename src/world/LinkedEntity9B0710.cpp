@@ -1,5 +1,6 @@
-// The live entity that a live entity's parameter set (+0x20) names under 0x97E65DDD, null when
+// The live entity that a live entity's parameter set (+0x20) names under kTypeCollider, null when
 // either is missing or dead. Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "unk/ParamSet.h"
 EntityBase* LinkedEntity(EntityWorld* world, u64 handle)
@@ -8,19 +9,19 @@ EntityBase* LinkedEntity(EntityWorld* world, u64 handle)
 // 0x71009B0710
 EntityBase* LinkedEntity(EntityWorld* world, u64 handle) {  // hot
     EntityEntry* entries = world->mEntries;
-    if ((u32)handle == 0xFFFFFFFF)
+    if ((u32)handle == kNullHandle)
         return nullptr;
-    EntityBase* e = entries[handle & 0x1FFFF].mEntity;
-    if (!e || e->mHandle != (u32)handle || (e->mFlags & 6) != 2)
+    EntityBase* e = entries[SlotOf(handle)].mEntity;
+    if (!e || e->mHandle != (u32)handle || !IsAlive(e))
         return nullptr;
     const ParamSet* params = e->mParams;
     if (!params)
         return nullptr;
-    u64 h = params->GetCounted(0x97E65DDD);  // inline GetCounted
-    if ((u32)h == 0xFFFFFFFF)
+    u64 h = params->GetCounted(kTypeCollider);  // inline GetCounted
+    if ((u32)h == kNullHandle)
         return nullptr;
-    EntityBase* l = entries[h & 0x1FFFF].mEntity;
-    if (!l || l->mHandle != (u32)h || (l->mFlags & 6) != 2) {
+    EntityBase* l = entries[SlotOf(h)].mEntity;
+    if (!l || l->mHandle != (u32)h || !IsAlive(l)) {
         asm("");
         l = nullptr;
     }

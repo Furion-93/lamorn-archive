@@ -3,8 +3,8 @@
 #include "stream/PropertyReaders.h"
 
 struct Props923A00 {
-    StreamGuid mUnk00;  // 0x00
-    StreamGuid mUnk10;  // 0x10
+    StreamGuid mAsset00;  // 0x00
+    StreamGuid mAsset10;  // 0x10
 };
 
 void ReadProps923A00(Props923A00* p, CInputStream& in);
@@ -20,14 +20,14 @@ void ReadProps923A00(Props923A00* p, CInputStream& in) {  // hot 1000
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk00 = tmp;
+                p->mAsset00 = tmp;
             }
             break;
         case 0x57597AB8:
             {
                 StreamGuid tmp;  // cold
                 ReadAssetId(&tmp, in);  // cold
-                p->mUnk10 = tmp;  // cold
+                p->mAsset10 = tmp;  // cold
             }
             break;  // cold
         default:

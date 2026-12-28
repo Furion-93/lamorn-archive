@@ -4,16 +4,16 @@
 #include "util/Opaque.h"
 
 struct Handler {
-    virtual void Vf00();
-    virtual void Vf08();
-    virtual void Vf10();
-    virtual void Vf18();
-    virtual void Vf20();
-    virtual void Vf28();
-    virtual void Vf30();
+    virtual void UnkF00();
+    virtual void UnkF08();
+    virtual void UnkF10();
+    virtual void UnkF18();
+    virtual void UnkF20();
+    virtual void UnkF28();
+    virtual void UnkF30();
     virtual bool Accepts(void* key);                     // +0x38
-    virtual void Vf40();
-    virtual void Vf48();
+    virtual void UnkF40();
+    virtual void UnkF48();
     virtual void* Create(void* key, void* arg, u32 flags);  // +0x50
 };
 
@@ -23,15 +23,15 @@ struct Node {
     Handler* mHandler;  // 0x10
 };
 
-struct ChainD44224 {
+struct CreatorChain {
     u8 mUnk00[0x50];
     Node* mFirst;  // 0x50
 
-    void* Create(void* key, void* arg, u32 flags);  // 0x7100D44224
+    void* Create(void* key, void* arg, u32 flags) __asm__("_ZN11ChainD442246CreateEPvS0_j");  // 0x7100D44224
 };
 
 // 0x7100D44224
-void* ChainD44224::Create(void* key, void* arg, u32 flags) {
+void* CreatorChain::Create(void* key, void* arg, u32 flags) {
     for (Node* n = mFirst; n; n = n->mNext) {
         if (n->mHandler->Accepts(key))
             return n->mHandler->Create(key, arg, flags);
@@ -40,53 +40,53 @@ void* ChainD44224::Create(void* key, void* arg, u32 flags) {
 }
 
 // --- asks the service 0x17 of each handler in the chain whether it handles an object
-struct ServiceD445C4 {
-    virtual void Vf00();
-    virtual void Vf08();
-    virtual void Vf10();
-    virtual void Vf18();
+struct HandlesService {
+    virtual void UnkF00();
+    virtual void UnkF08();
+    virtual void UnkF10();
+    virtual void UnkF18();
     virtual bool Handles(void* obj);  // +0x20
 };
 
 struct Provider {
-    virtual void Vf00();
-    virtual void Vf08();
-    virtual void Vf10();
-    virtual void Vf18();
-    virtual void Vf20();
-    virtual void Vf28();
-    virtual void Vf30();
-    virtual void Vf38();
-    virtual void Vf40();
-    virtual void Vf48();
-    virtual void Vf50();
-    virtual void Vf58();
-    virtual bool GetService(u32 id, ServiceD445C4*& out);  // +0x60
+    virtual void UnkF00();
+    virtual void UnkF08();
+    virtual void UnkF10();
+    virtual void UnkF18();
+    virtual void UnkF20();
+    virtual void UnkF28();
+    virtual void UnkF30();
+    virtual void UnkF38();
+    virtual void UnkF40();
+    virtual void UnkF48();
+    virtual void UnkF50();
+    virtual void UnkF58();
+    virtual bool GetService(u32 id, HandlesService*& out);  // +0x60
 };
 
-struct NodeD445C4 {
+struct ServiceNode {
     u64 mUnk00;
-    NodeD445C4* mNext;    // 0x08
+    ServiceNode* mNext;   // 0x08
     Provider* mProvider;  // 0x10
 };
 
-struct ChainD445C4 {
+struct HandlesChain {
     u8 mUnk00[0x50];
-    NodeD445C4* mFirst;  // 0x50
+    ServiceNode* mFirst;  // 0x50
 
-    bool AnyHandles(void* obj);  // 0x7100D445C4
+    bool AnyHandles(void* obj) __asm__("_ZN11ChainD445C410AnyHandlesEPv");  // 0x7100D445C4
 };
 
 // 0x7100D445C4
-[[gnu::cold]] bool ChainD445C4::AnyHandles(void* obj) {
-    NodeD445C4* n = mFirst;
+[[gnu::cold]] bool HandlesChain::AnyHandles(void* obj) {
+    ServiceNode* n = mFirst;
     if (!n)
         return false;
     u32 id = Opaque(0x17u);
 #pragma nounroll
     do {  // hot
         if (Provider* p = n->mProvider) {
-            ServiceD445C4* s = nullptr;
+            HandlesService* s = nullptr;
             if (p->GetService(id, s) && s && s->Handles(obj))
                 return true;  // cold
         }
@@ -95,61 +95,61 @@ struct ChainD445C4 {
 }
 
 // --- sums what the service 1 of each handler in the chain reports
-struct ServiceD44AFC {
-    virtual void Vf00();
-    virtual void Vf08();
+struct CountService {
+    virtual void UnkF00();
+    virtual void UnkF08();
     virtual s32 Count(u32 kind);  // +0x10
 };
 
-struct ChainD44AFC {
+struct CountChain {
     u8 mUnk00[0x50];
-    NodeD445C4* mFirst;  // 0x50
+    ServiceNode* mFirst;  // 0x50
 
-    s32 Total(u32 kind);  // 0x7100D44AFC
+    s32 Total(u32 kind) __asm__("_ZN11ChainD44AFC5TotalEj");  // 0x7100D44AFC
 };
 
 // 0x7100D44AFC
-s32 ChainD44AFC::Total(u32 kind) {  // hot 1000
-    NodeD445C4* n = mFirst;
+s32 CountChain::Total(u32 kind) {  // hot 1000
+    ServiceNode* n = mFirst;
     if (!n)
         return 0;
     s32 total = 0;
     do {
         if (Provider* p = n->mProvider) {
-            ServiceD445C4* s = nullptr;
+            HandlesService* s = nullptr;
             if (p->GetService(1, s) && s)
-                total += ((ServiceD44AFC*)s)->Count(kind);
+                total += ((CountService*)s)->Count(kind);
         }
     } while ((n = n->mNext));
     return total;
 }
 
 // --- the same sum over the 64-bit sizes of service 1
-struct ServiceD44B88 {
-    virtual void Vf00();
-    virtual void Vf08();
-    virtual void Vf10();
+struct SizeService {
+    virtual void UnkF00();
+    virtual void UnkF08();
+    virtual void UnkF10();
     virtual u64 Size(u32 kind);  // +0x18
 };
 
-struct ChainD44B88 {
+struct SizeChain {
     u8 mUnk00[0x50];
-    NodeD445C4* mFirst;  // 0x50
+    ServiceNode* mFirst;  // 0x50
 
-    u64 TotalSize(u32 kind);  // 0x7100D44B88
+    u64 TotalSize(u32 kind) __asm__("_ZN11ChainD44B889TotalSizeEj");  // 0x7100D44B88
 };
 
 // 0x7100D44B88
-u64 ChainD44B88::TotalSize(u32 kind) {  // hot 1000
-    NodeD445C4* n = mFirst;
+u64 SizeChain::TotalSize(u32 kind) {  // hot 1000
+    ServiceNode* n = mFirst;
     if (!n)
         return 0;
     u64 total = 0;
     do {
         if (Provider* p = n->mProvider) {
-            ServiceD445C4* s = nullptr;
+            HandlesService* s = nullptr;
             if (p->GetService(1, s) && s)
-                total += ((ServiceD44B88*)s)->Size(kind);
+                total += ((SizeService*)s)->Size(kind);
         }
     } while ((n = n->mNext));
     return total;

@@ -11,7 +11,6 @@
 void InitBoolValue(MessageValue* value) __asm__("Fn_7100B383B0");
 extern u8 vt_BoolValue[] __asm__("g_71017DE650");
 extern u8 vt_BoolValueBlock[] __asm__("g_71017C3D70");
-extern ENGINE_API RefCounted gEmptyKeyedObject;  // GOT entry 0x7101822E08
 
 struct EventArgs {
     void* target;

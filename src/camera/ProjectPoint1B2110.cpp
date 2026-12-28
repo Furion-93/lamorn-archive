@@ -5,10 +5,9 @@
 // plane check apart from the mode test (no ccmp), threads mode 2 into the orthographic case and computes the up
 // component after the switch; registers differ throughout.
 #include "camera/View.h"
+#include "math/Constants.h"
 
 extern "C" float tanf(float x);
-
-extern const f32 kEpsilon __asm__("g_71013BEEAC");  // 1e-5
 
 [[gnu::always_inline]] static inline void SetRow(f32* row, f32 x, f32 y, f32 z, f32 w) {
     row[0] = x;
@@ -17,11 +16,11 @@ extern const f32 kEpsilon __asm__("g_71013BEEAC");  // 1e-5
     row[3] = w;
 }
 
-ViewVec3 ProjectPoint(const MainView* view, void* unused, const ViewVec3* point, s32 alsoOutside) __asm__(
+Vec3 ProjectPoint(const MainView* view, void* unused, const Vec3* point, s32 alsoOutside) __asm__(
     "_Z18ProjectPoint1B2110P10View1B2110PvPK11Vec3f1B2110i");  // 0x71001B2110
 
 // 0x71001B2110
-ViewVec3 ProjectPoint(const MainView* view, void* unused, const ViewVec3* point, s32 alsoOutside) {  // hot
+Vec3 ProjectPoint(const MainView* view, void* unused, const Vec3* point, s32 alsoOutside) {  // hot
     const Camera* camera = view->mCamera;
     struct {
         f32 v[3][4];

@@ -3,7 +3,7 @@
 // listeners when the value changes. Names are guesses.
 #include "game/EntityWorld.h"
 
-struct Speed4110E8 {
+struct SpeedValue {
     u8 unk00[0x64];
     f32 mSpeed;     // 0x64
     u8 unk68[0x75 - 0x68];
@@ -14,7 +14,7 @@ struct State {
     virtual void Unk000();
     // vtable +0x60: factor for the world, +0x188: speed record
     f32 Factor(EntityWorld* world) { return ((f32(*)(State*, EntityWorld*))(*(void***)this)[0x60 / 8])(this, world); }
-    Speed4110E8* Speed() { return ((Speed4110E8 * (*)(State*))(*(void***)this)[0x188 / 8])(this); }
+    SpeedValue* Speed() { return ((SpeedValue * (*)(State*))(*(void***)this)[0x188 / 8])(this); }
 };
 
 struct StateSlot {
@@ -41,7 +41,7 @@ struct Target {
     Listener* mListeners;  // 0x1A8
 };
 
-struct Component4110E8 {
+struct ScaledComponent {
     u8 unk000[0xD8];
     u32 mTarget;         // 0x0D8, handle of the linked entity
     u8 unk0DC[0xF8 - 0xDC];
@@ -53,18 +53,18 @@ struct Component4110E8 {
     u8 unk451[0x54F - 0x451];
     bool mLinked;        // 0x54F
 
-    void Start(EntityWorld* world, f32 time);  // 0x71004110E8
+    void Start(EntityWorld* world, f32 time) __asm__("_ZN15Component4110E85StartEP11EntityWorldf");  // 0x71004110E8
 };
 
 // 0x71004110E8
-void Component4110E8::Start(EntityWorld* world, f32 time) {
+void ScaledComponent::Start(EntityWorld* world, f32 time) {
     if (!mStarted)
         mStarted = true;
     mStartTime = time;
     if (mLinked) {
         Target* e = (Target*)FindTypedEntityOnce(world, mTarget, 0x2C9D30B);
         f32 factor = mStates[mState].mState->Factor(world);
-        Speed4110E8* s = mStates[mState].mState->Speed();
+        SpeedValue* s = mStates[mState].mState->Speed();
         f32 next = s->mSpeed + 1.0f;
         f32 speed = s->mHasSpeed ? next : 1.0f;
         f32 scale = factor * speed;

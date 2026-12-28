@@ -6,11 +6,11 @@
 // anything else goes to the handler the sink returns for 0x17. Names are guesses.
 struct Node {
     virtual void Retain();             // 0x00
-    virtual void V08();
-    virtual void V10();
-    virtual void V18();
-    virtual void V20();
-    virtual void V28();
+    virtual void Unk08();
+    virtual void Unk10();
+    virtual void Unk18();
+    virtual void Unk20();
+    virtual void Unk28();
     virtual void* Payload();           // 0x30
     virtual bool IsKind(u32 kind);     // 0x38
     u8 _08[0x18 - 0x08];
@@ -18,35 +18,35 @@ struct Node {
 };
 
 struct Handler {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
+    virtual void Unk00();
+    virtual void Unk08();
+    virtual void Unk10();
     virtual bool Handle(Node* node);  // 0x18
 };
 
 struct SinkE7C24C {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
-    virtual void V18();
-    virtual void V20();
-    virtual void V28();
+    virtual void Unk00();
+    virtual void Unk08();
+    virtual void Unk10();
+    virtual void Unk18();
+    virtual void Unk20();
+    virtual void Unk28();
     virtual bool Add(void* item);  // 0x30
-    virtual void V38();
-    virtual void V40();
-    virtual void V48();
-    virtual void V50();
-    virtual void V58();
+    virtual void Unk38();
+    virtual void Unk40();
+    virtual void Unk48();
+    virtual void Unk50();
+    virtual void Unk58();
     virtual bool Query(u32 what, Handler** out);  // 0x60
 };
 
 struct FilterE7C24C {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
-    virtual void V18();
-    virtual void V20();
-    virtual void V28();
+    virtual void Unk00();
+    virtual void Unk08();
+    virtual void Unk10();
+    virtual void Unk18();
+    virtual void Unk20();
+    virtual void Unk28();
     virtual bool Accepts(void* payload);  // 0x30
 };
 

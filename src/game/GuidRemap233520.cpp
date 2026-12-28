@@ -28,16 +28,16 @@ struct LoadedAsset {
     GuidRemapData* mData;  // 0x10
 };
 
-struct GuidRemap233520 {
+struct GuidRemap {
     AssetRef mAsset;  // 0x00
     u8 mSet;          // 0x10
 
-    GuidKey Remap(const GuidKey& key) const;  // 0x7100233520
+    GuidKey Remap(const GuidKey& key) const __asm__("_ZNK15GuidRemap2335205RemapERK7GuidKey");  // 0x7100233520
 };
 
 // M: the original keeps a second pointer into the entry for the loop and shares the not-found exit
 // 0x7100233520
-GuidKey GuidRemap233520::Remap(const GuidKey& key) const {  // hot
+GuidKey GuidRemap::Remap(const GuidKey& key) const {  // hot
     if (!mSet)
         return kNullGuid;  // cold
     LoadedAsset asset(mAsset);

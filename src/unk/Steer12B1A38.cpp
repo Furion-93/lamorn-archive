@@ -6,10 +6,10 @@
 // force at 0x28 is the side axis (X axis x offset to the target, normalized, signed by the mode) scaled
 // by Fn_71012B2084 less its part along the walker's up vector. Names are guesses.
 #include "audio/AudioVec.h"
+#include "math/Directions.h"
+#include "math/Functions.h"
+#include "math/Vectors.h"
 
-struct Frame {
-    f32 m[3][4];
-};
 struct Body {
     u8 _00[0x84];
     AudioVec3 mUp;  // 0x84
@@ -37,11 +37,7 @@ struct Walker {
     bool mRight;  // 0x79
 };
 
-extern const AudioVec3 kDown __asm__("g_71013BFA94");  // {0, -1, 0}
-extern const f32 kRadToDeg __asm__("g_71013BE4D4");    // 57.2958
-f32 AngleBetween(const AudioVec3& a, const AudioVec3& b) __asm__("_Z12AngleBetweenRK5Vec3fS1_");
-AudioVec3 SafeNormalized(const AudioVec3* v) __asm__("_Z14SafeNormalizedPK9AudioVec3");
-f32 Push(Walker* self, Body* body, const Frame* frame,
+f32 Push(Walker* self, Body* body, const Matrix34* frame,
          const AudioVec3* target) __asm__("Fn_71012B2084");  // 0x71012B2084
 
 [[gnu::always_inline]] inline f32 ClampLo(f32 a, f32 b) { return b - a >= 0.0f ? b : a; }
@@ -50,16 +46,16 @@ f32 Push(Walker* self, Body* body, const Frame* frame,
 enum Side : s32 { kOneWay = 3, kOtherWay = 4 };
 static constexpr f32 kMaxOff = 15.0f;  // degrees
 
-static inline f32 Dot(const AudioVec3& a, const AudioVec3& b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
-
-static inline AudioVec3 Column(const Frame* frame, s32 i) { return {frame->m[0][i], frame->m[1][i], frame->m[2][i]}; }
+static inline AudioVec3 Column(const Matrix34* frame, s32 i) {
+    return {frame->m[0][i], frame->m[1][i], frame->m[2][i]};
+}
 
 // whether something that lies ahead by that much is on the side the walker does not turn to
 static inline bool IsWrongSide(f32 ahead, s32 mode) { return ahead < 0.0f ? mode == kOtherWay : mode == kOneWay; }
 
 static inline f32 ClampTurnSpeed(f32 speed) { return ClampHi(ClampLo(speed, 45.0f), 105.0f); }
 
-[[gnu::always_inline]] static inline void SetForce(Walker* self, s32 mode, const AudioVec3& up, const Frame* frame,
+[[gnu::always_inline]] static inline void SetForce(Walker* self, s32 mode, const AudioVec3& up, const Matrix34* frame,
                                                    const AudioVec3& d, f32 push) {
     AudioVec3 x = Column(frame, 0);
     AudioVec3 n;
@@ -68,7 +64,7 @@ static inline f32 ClampTurnSpeed(f32 speed) { return ClampHi(ClampLo(speed, 45.0
     n.z = x.x * d.y + -(d.x * x.y);
     AudioVec3 side = SafeNormalized(&n);
     self->mUnk24 = 0.0f;
-    f32 k = Dot(up, side);
+    f32 k = vec::Dot(up, side);
     f32 sx = mode == kOneWay ? side.x : -side.x;
     f32 sy = mode == kOneWay ? side.y : -side.y;
     f32 sz = mode == kOneWay ? side.z : -side.z;
@@ -79,13 +75,13 @@ static inline f32 ClampTurnSpeed(f32 speed) { return ClampHi(ClampLo(speed, 45.0
     self->mForce.z = pz - qz;
 }
 
-void Steer(Walker* self, s32 mode, Body* body, const Frame* frame, const AudioVec3* target) __asm__(
+void Steer(Walker* self, s32 mode, Body* body, const Matrix34* frame, const AudioVec3* target) __asm__(
     "_Z12Steer12B1A38P13Walker12B1A38iP11Body12B1A38PK12Frame12B1A38PK9AudioVec3");
 
 // Status M: equiv 0 different at 100 % / 100 %; one weak note on the stack word behind the vector given to
 // SafeNormalized.
 // 0x71012B1A38
-void Steer(Walker* self, s32 mode, Body* body, const Frame* frame, const AudioVec3* target) {
+void Steer(Walker* self, s32 mode, Body* body, const Matrix34* frame, const AudioVec3* target) {
     if (mode != kOneWay && mode != kOtherWay)
         return;
     AudioVec3 d;
@@ -93,11 +89,11 @@ void Steer(Walker* self, s32 mode, Body* body, const Frame* frame, const AudioVe
     d.y = target->y - frame->m[1][3];
     d.z = target->z - frame->m[2][3];
     AudioVec3 forward = Column(frame, 2);
-    bool isTargetWrong = IsWrongSide(Dot(forward, d), mode);
+    bool isTargetWrong = IsWrongSide(vec::Dot(forward, d), mode);
     f32 off = AngleBetween(kDown, d) * kRadToDeg;
     bool isTurning = self->mTurning != 0.0f;
     f32 lean;
-    if (isTurning && IsWrongSide(Dot(forward, body->mUp), mode)) {
+    if (isTurning && IsWrongSide(vec::Dot(forward, body->mUp), mode)) {
         if (off > kMaxOff)
             return;
         self->mTurnSpeed = ClampTurnSpeed(self->mTurnSpeed + -7.5f);

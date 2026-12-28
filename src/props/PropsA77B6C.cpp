@@ -14,56 +14,60 @@ struct PropsA77B6C {
 };
 
 // 0x7100A77B6C
-void PropsA77B6C::Load(CInputStream& in) {
-    for (u32 count = in.ReadShort(); count != 0; count--) {
+[[gnu::cold]] void PropsA77B6C::Load(CInputStream& in) {
+    u32 n = ReadShortWide(in);
+    if (n == 0)
+        return;
+#pragma nounroll
+    do {
         u32 id = in.ReadLong();
         u16 size = in.ReadShort();
         switch (id) {
         case 0x83F6B649:
             {
                 StreamGuid value;
-                ReadAssetId(&value, in);
-                mUnk48 = value;
+                ReadAssetId(&value, in);  // count 100
+                CopyByWord(&mUnk48, value);  // count 100
             }
             break;
         case 0x84847B83:
             {
                 StreamGuid value;
-                ReadAssetId(&value, in);
-                mUnk58 = value;
+                ReadAssetId(&value, in);  // count 100
+                CopyByWord(&mUnk58, value);  // count 100
             }
             break;
         case 0xAE619ED5:
             {
                 StreamGuid value;
-                ReadAssetId(&value, in);
-                mUnk38 = value;
-            }
-            break;
-        case 0xB7B420F8:
-            {
-                StreamGuid value;
-                ReadAssetId(&value, in);
-                mUnk18 = value;
+                ReadAssetId(&value, in);  // count 100
+                CopyByWord(&mUnk38, value);  // count 100
             }
             break;
         case 0xFCED3844:
             {
                 StreamGuid value;
-                ReadAssetId(&value, in);
-                mUnk28 = value;
+                ReadAssetId(&value, in);  // count 100
+                CopyByWord(&mUnk28, value);  // count 100
+            }
+            break;
+        case 0xB7B420F8:
+            {
+                StreamGuid value;
+                ReadAssetId(&value, in);  // count 100
+                CopyByWord(&mUnk18, value);  // count 100
             }
             break;
         case 0x17732953:
             {
                 StreamGuid value;
-                ReadAssetId(&value, in);
-                mUnk08 = value;
+                ReadAssetId(&value, in);  // count 100
+                CopyByWord(&mUnk08, value);  // count 100
             }
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // cold
             break;
         }
-    }
+    } while (--n != 0);
 }

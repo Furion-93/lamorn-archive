@@ -4,9 +4,9 @@
 
 struct PropsA4185C {
     u8 _00[0x8];
-    IdAndGuid mUnk08;  // 0x08
-    f32 mUnk1C;        // 0x1C
-    bool mUnk20;       // 0x20
+    IdAndGuid mIdGuid08;  // 0x08
+    f32 mUnk1C;           // 0x1C
+    bool mUnk20;          // 0x20
 };
 
 void ReadPropsA4185C(PropsA4185C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A4185C");
@@ -22,7 +22,7 @@ void ReadPropsA4185C(PropsA4185C* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mIdGuid08 = tmp;
             }
             break;
         case 0x12552E6C:

@@ -6,17 +6,17 @@ void Fn_7100838EF4(void* out, CInputStream& in, const LooseDataScope& scope) __a
 
 struct Props838BFC {
     u8 _00[0x8];
-    StreamGuid mUnk08;  // 0x08
-    StreamGuid mUnk18;  // 0x18
-    u32 mUnk28;         // 0x28
+    StreamGuid mGuid08;  // 0x08
+    StreamGuid mGuid18;  // 0x18
+    u32 mFlags28;        // 0x28
     u8 _2C[0x4];
-    u8 mUnk30[0x28];    // 0x30
-    f32 mUnk58;         // 0x58
-    bool mUnk5C;        // 0x5C
-    bool mUnk5D;        // 0x5D
-    bool mUnk5E;        // 0x5E
-    bool mUnk5F;        // 0x5F
-    bool mUnk60;        // 0x60
+    u8 mUnk30[0x28];     // 0x30
+    f32 mUnk58;          // 0x58
+    bool mUnk5C;         // 0x5C
+    bool mUnk5D;         // 0x5D
+    bool mUnk5E;         // 0x5E
+    bool mUnk5F;         // 0x5F
+    bool mUnk60;         // 0x60
 };
 
 void ReadProps838BFC(Props838BFC* p, CInputStream& in, const LooseDataScope& scope);
@@ -32,7 +32,7 @@ void ReadProps838BFC(Props838BFC* p, CInputStream& in, const LooseDataScope& sco
             {
                 StreamGuid tmp;
                 ReadGuid(&tmp, &in);
-                p->mUnk18 = tmp;
+                p->mGuid18 = tmp;
             }
             break;
         case 0x7A27D871:
@@ -42,7 +42,7 @@ void ReadProps838BFC(Props838BFC* p, CInputStream& in, const LooseDataScope& sco
             {
                 u32 tmp;
                 ReadByteFlags(&tmp, in);
-                p->mUnk28 = tmp;
+                p->mFlags28 = tmp;
             }
             break;
         case 0x18D3B426:
@@ -64,7 +64,7 @@ void ReadProps838BFC(Props838BFC* p, CInputStream& in, const LooseDataScope& sco
             {
                 StreamGuid tmp;
                 ReadGuid(&tmp, &in);
-                p->mUnk08 = tmp;
+                p->mGuid08 = tmp;
             }
             break;
         case 0x0967BD34:

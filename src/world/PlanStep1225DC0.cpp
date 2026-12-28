@@ -35,7 +35,6 @@ bool ReactToWheel(World* world, Body* chassis, Body* wheel, OptionalWheelPlace* 
 extern const f32 kMinWaySq __asm__("g_71013BEEE0");     // 0x71013BEEE0, 2.5e-5
 extern const f32 kMinTurnSq __asm__("g_71013BED10");    // 0x71013BED10, 7.6e-7
 extern const f32 kMinTimePart __asm__("g_71013BE964");  // 0x71013BE964, 0.2
-extern const f32 kMinLengthSq __asm__("g_71013BE960");  // 0x71013BE960, 1e-28
 extern const f32 kPushSpeed __asm__("g_71013BE530");    // 0x71013BE530, 0.002
 extern const f32 kMinTurn __asm__("g_71013BEF94");      // 0x71013BEF94, 0.005
 static constexpr f32 kFastSpeed = 20.0f;
@@ -335,13 +334,14 @@ struct ReactionHits : VehicleHits {
     }
     bool hasTurned = Straighten(vehicle, &fits);
     bool hasChanged;
-    if (!IsNear(motion->mVelocity, oldVelocity, kNear) || !IsNear(motion->mPush, oldPush, kNear))
+    if (!IsNear(motion->mVelocity, oldVelocity, kNearEpsilon) || !IsNear(motion->mPush, oldPush, kNearEpsilon))
         hasChanged = true;
     else
         hasChanged =
-            hasTurned | !(__builtin_fabsf((motion->mVelocityA.x + motion->mVelocityB.x) - (oldA.x + oldB.x)) < kNear &&
-                          __builtin_fabsf((motion->mVelocityA.y + motion->mVelocityB.y) - (oldA.y + oldB.y)) < kNear &&
-                          __builtin_fabsf((motion->mVelocityA.z + motion->mVelocityB.z) - (oldA.z + oldB.z)) < kNear);
+            hasTurned |
+            !(__builtin_fabsf((motion->mVelocityA.x + motion->mVelocityB.x) - (oldA.x + oldB.x)) < kNearEpsilon &&
+              __builtin_fabsf((motion->mVelocityA.y + motion->mVelocityB.y) - (oldA.y + oldB.y)) < kNearEpsilon &&
+              __builtin_fabsf((motion->mVelocityA.z + motion->mVelocityB.z) - (oldA.z + oldB.z)) < kNearEpsilon);
     return Reaction(hits, pivot.mValue, hasPivot, hasChanged);
 }
 

@@ -2,7 +2,7 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-void Fn_710061A140(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710061A140");
+void ReadSharedList61A140(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710061A140");
 void Fn_7100833088(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100833088");
 void Fn_71008333A0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71008333A0");
 void Fn_7100833574(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100833574");
@@ -12,23 +12,23 @@ void ReadProperties34A6E4(void* out, CInputStream& in, const LooseDataScope& sco
 
 struct Props832BE8 {
     u8 _00[0x8];
-    u8 mUnk08[0x90];     // 0x08
-    u8 mUnk98[0xD0];     // 0x98
-    u8 mUnk168[0x478];   // 0x168
-    u8 mUnk5E0[0x20];    // 0x5E0
-    u8 mUnk600[0x8];     // 0x600
-    u8 mUnk608[0x20];    // 0x608
-    StreamGuid mUnk628;  // 0x628
-    f32 mUnk638;         // 0x638
-    bool mUnk63C;        // 0x63C
-    bool mUnk63D;        // 0x63D
-    bool mUnk63E;        // 0x63E
-    bool mUnk63F;        // 0x63F
-    bool mUnk640;        // 0x640
-    bool mUnk641;        // 0x641
-    bool mUnk642;        // 0x642
-    bool mUnk643;        // 0x643
-    bool mUnk644;        // 0x644
+    u8 mUnk08[0x90];       // 0x08
+    u8 mUnk98[0xD0];       // 0x98
+    u8 mUnk168[0x478];     // 0x168
+    u8 mList5E0[0x20];     // 0x5E0
+    u8 mProps600[0x8];     // 0x600
+    u8 mUnk608[0x20];      // 0x608
+    StreamGuid mAsset628;  // 0x628
+    f32 mUnk638;           // 0x638
+    bool mUnk63C;          // 0x63C
+    bool mUnk63D;          // 0x63D
+    bool mUnk63E;          // 0x63E
+    bool mUnk63F;          // 0x63F
+    bool mUnk640;          // 0x640
+    bool mUnk641;          // 0x641
+    bool mUnk642;          // 0x642
+    bool mUnk643;          // 0x643
+    bool mUnk644;          // 0x644
 };
 
 void ReadProps832BE8(Props832BE8* p, CInputStream& in, const LooseDataScope& scope);
@@ -47,7 +47,7 @@ void ReadProps832BE8(Props832BE8* p, CInputStream& in, const LooseDataScope& sco
             Fn_7100833574(&p->mUnk98, in, scope);
             break;
         case 0x3F123D9D:
-            ReadProperties34A6E4(&p->mUnk600, in, scope);
+            ReadProperties34A6E4(&p->mProps600, in, scope);
             break;
         case 0xD4C4F79F:
             Fn_7100834208(&p->mUnk168, in, scope);
@@ -65,13 +65,13 @@ void ReadProps832BE8(Props832BE8* p, CInputStream& in, const LooseDataScope& sco
             Fn_71008333A0(&p->mUnk608, in, scope);
             break;
         case 0xE5D6B0E5:
-            Fn_710061A140(&p->mUnk5E0, in, scope);
+            ReadSharedList61A140(&p->mList5E0, in, scope);
             break;
         case 0x7AFF6F78:
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk628 = tmp;
+                p->mAsset628 = tmp;
             }
             break;
         case 0xACB54406:

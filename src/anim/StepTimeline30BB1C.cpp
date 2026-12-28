@@ -6,6 +6,7 @@
 // Callers: Init30B874, Fn_7100483454. Names are guesses.
 // M: equiv EQUAL (99 %); the first step is written out like the original's peeled iteration, the partial step and the
 // loop constants are placed differently (0x8BC vs 0x854 bytes).
+#include "math/Constants.h"
 #include "types.h"
 #include "util/FastMath.h"
 
@@ -14,7 +15,6 @@ extern "C" void* memset(void* dst, int c, size_t n);
 typedef f32 Row __attribute__((ext_vector_type(4), aligned(4)));
 
 extern u8 gStepContextVtbl[] __asm__("vt_71017BF528");   // 0x71017BF528
-extern const f32 kGraphDegToRad;                         // 0x71013BEF24
 extern const Row kIdentityRow2 __asm__("g_71013BE250");  // 0x71013BE250
 
 static constexpr s32 kEndless = 0x1000000;
@@ -190,7 +190,7 @@ static inline Row Rotate(const Row& r0, const Row& r1, Row row) {
         if (Track* rot = self->mDef->mRotation) {
             f32 deg = 0.0f;
             rot->Eval(&ctx, self->mFrame, &deg);
-            f32 a = deg * kGraphDegToRad;
+            f32 a = deg * kDegToRad;
             f32 s = __builtin_sinf(a);
             f32 c = __builtin_cosf(a);
             Row r0 = {c, -s, 0.0f, 0.0f};

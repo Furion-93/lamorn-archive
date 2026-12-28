@@ -1,10 +1,10 @@
 #pragma once
 // The LayoutList component (type 2c4f2d31) as far as CListController uses it: it places entities one behind the other
 // and moves them along when it scrolls. Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "ui/Ticker.h"
 
-static constexpr u32 kTypeLayoutList = 0x2C4F2D31;
 
 // a function that may change where an entity goes to while the list moves
 struct Vector3 {

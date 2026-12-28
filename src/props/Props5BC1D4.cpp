@@ -2,26 +2,26 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-void Fn_71005BC540(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71005BC540");
+void ReadArray5BC540(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71005BC540");
 void Fn_71005BC5B4(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71005BC5B4");
 
 struct Props5BC1D4 {
     u8 _00[0x8];
-    u8 mUnk08[0x68];      // 0x08
-    StreamString mUnk70;  // 0x70
-    StreamString mUnk88;  // 0x88
-    u8 mUnkA0[0x20];      // 0xA0
-    f32 mUnkC0;           // 0xC0
-    f32 mUnkC4;           // 0xC4
-    bool mUnkC8;          // 0xC8
-    bool mUnkC9;          // 0xC9
-    bool mUnkCA;          // 0xCA
-    bool mUnkCB;          // 0xCB
-    bool mUnkCC;          // 0xCC
-    bool mUnkCD;          // 0xCD
-    bool mUnkCE;          // 0xCE
-    bool mUnkCF;          // 0xCF
-    bool mUnkD0;          // 0xD0
+    u8 mUnk08[0x68];         // 0x08
+    StreamString mString70;  // 0x70
+    StreamString mString88;  // 0x88
+    u8 mArrayA0[0x20];       // 0xA0
+    f32 mUnkC0;              // 0xC0
+    f32 mUnkC4;              // 0xC4
+    bool mUnkC8;             // 0xC8
+    bool mUnkC9;             // 0xC9
+    bool mUnkCA;             // 0xCA
+    bool mUnkCB;             // 0xCB
+    bool mUnkCC;             // 0xCC
+    bool mUnkCD;             // 0xCD
+    bool mUnkCE;             // 0xCE
+    bool mUnkCF;             // 0xCF
+    bool mUnkD0;             // 0xD0
 };
 
 void ReadProps5BC1D4(Props5BC1D4* p, CInputStream& in, const LooseDataScope& scope);
@@ -46,7 +46,7 @@ void ReadProps5BC1D4(Props5BC1D4* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnkC8, in, scope);
             break;
         case 0x9A6A693C:
-            ReadString(&p->mUnk88, in, scope);
+            ReadString(&p->mString88, in, scope);
             break;
         case 0x18BD2832:
             ReadBool(&p->mUnkCF, in, scope);
@@ -67,10 +67,10 @@ void ReadProps5BC1D4(Props5BC1D4* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnkC4, in, scope);
             break;
         case 0x23D09B88:
-            Fn_71005BC540(&p->mUnkA0, in, scope);
+            ReadArray5BC540(&p->mArrayA0, in, scope);
             break;
         case 0x12DD7387:
-            ReadString(&p->mUnk70, in, scope);
+            ReadString(&p->mString70, in, scope);
             break;
         case 0xF1349B9F:
             ReadBool(&p->mUnkCD, in, scope);

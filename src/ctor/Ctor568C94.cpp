@@ -1,93 +1,72 @@
-// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
+// Drafted by tools/gen_ctor.py, then written out. Names are guesses.
 #include "types.h"
-#include "util/RawMemory.h"
 
-u64 Fn_7100568ED4(void*, u64) __asm__("Fn_7100568ED4");
-u64 Fn_7100569010(void*, u64) __asm__("Fn_7100569010");
-u64 ReserveCallbacks56909C(void*, void*) __asm__("_Z22ReserveCallbacks56909CP13CallbackArraym");
-
-struct Obj568C94 {
-    u32 mUnk00;  // 0x00
-    u8 mUnk04;  // 0x04
-    u8 mPad05[0x3];
-    u32 mUnk08;  // 0x08
-    u8 mPad0C[0x10C];
-    u64 mUnk118;  // 0x118
-    u64 mUnk120;  // 0x120
+struct Callback568C94 {
+    void* mSelf;
+    u64 mUnk08;
+    u64 mUnk10;
+    u64 mUnk18;
 };
 
-u64 Fn_7100568C94(Obj568C94* self, u64 a1) __asm__("Fn_7100568C94");
+struct Callbacks568C94 {
+    u8* mBegin;
+    u64 mEnd;
+    u64 mUnk10;
+};
+
+// the first few callbacks are kept in place
+struct Obj568C94 {
+    s32 mCount;       // 0x00
+    bool mOnHeap;     // 0x04
+    s32 mLocalCount;  // 0x08
+    alignas(8) Callback568C94 mLocal[8];
+    Callbacks568C94 mHeap;  // 0x110
+};
+
+void Add568C94(Callbacks568C94*, Callback568C94*) __asm__("Fn_7100568ED4");
+void AddMoved568C94(Callbacks568C94*, Callback568C94*) __asm__("Fn_7100569010");
+void Reserve568C94(Callbacks568C94*, u64) __asm__("_Z22ReserveCallbacks56909CP13CallbackArraym");
+void Fn_7100568C94(Obj568C94* self, Callback568C94* other) __asm__("Fn_7100568C94");
 
 // 0x7100568C94
-u64 Fn_7100568C94(Obj568C94* self, u64 a1) {
-    alignas(16) u8 frame[0x40];
-    u8* v0 = (u8*)((u64)(s32)self->mUnk00);
-    u32 v1 = (u32)self->mUnk04;
-    u32 m20;
-    u64 m18;
-    u64 m17;
-    if (((u32)(u64)((u64)v0 + 0x1) >= 9) ? v1 == 0 : 0) {
-        At<u64>(frame, 0x8) = a1;  // cold
-        self->mUnk04 = 1;  // cold
-        u64 r0 = ReserveCallbacks56909C((u8*)self + 0x110, v0 + 0x1);  // cold
-        u64 v2 = (u64)(s32)self->mUnk08;  // cold
-        u64 m11;  // cold
-        if ((u32)v2 == 0) {  // cold
-            m11 = r0;  // cold
-        } else {
-            u64 m4;  // cold
-            u8* l0 = (u8*)self + 0x10;  // cold
-            u8* e1 = (u8*)((u64)(l0 + (v2 << 5)));
-            for (;;) {  // cold
-                u64 r1 = Fn_7100568ED4((u8*)self + 0x110, (u64)l0);  // cold
-                u8* nl0 = l0 + 0x20;
-                if (nl0 == e1) {  // cold
-                    m4 = r1;  // cold
-                    break;
-                }
-                l0 = nl0;  // cold
-            }
-            m11 = m4;  // cold
+void Fn_7100568C94(Obj568C94* self, Callback568C94* other) {  // hot 100000
+    u64 count = (u64)(s64)self->mCount + 1;
+    u32 onHeap = *(u8*)&self->mOnHeap;
+    bool full = (u32)count >= 9;
+    if (full && onHeap == 0) {
+        Callbacks568C94* heap = &self->mHeap;  // count 5
+        self->mOnHeap = true;  // count 5
+        Reserve568C94(heap, count);  // count 5
+        if (s64 n = self->mLocalCount) {  // count 5
+            Callback568C94* at = self->mLocal;  // count 5
+            Callback568C94* end = at + n;  // count 5
+            do {
+                Add568C94(heap, at);  // count 100
+                ++at;  // count 100
+            } while (at != end);  // count 100
         }
-        self->mUnk120 = self->mUnk118;  // cold
-        u64 v5 = At<u64>(frame, 0x8);  // cold
-        m20 = (u32)self->mUnk04;  // cold
-        m18 = v5;  // cold
-        m17 = m11;  // cold
-    } else {
-        m20 = v1;
-        m18 = a1;
-        m17 = (u64)self;
+        self->mHeap.mUnk10 = self->mHeap.mEnd;  // count 5
+        onHeap = self->mOnHeap;  // count 5
     }
-    u64 m25;
-    if (m20 != 0) {
-        u64 r2 = Fn_7100569010((u8*)self + 0x110, m18);  // cold
-        self->mUnk120 = self->mUnk118;  // cold
-        m25 = r2;  // cold
+    if (onHeap) {
+        AddMoved568C94(&self->mHeap, other);  // count 1
+        self->mHeap.mUnk10 = self->mHeap.mEnd;  // count 1
     } else {
-        u64 v7 = (u64)(s32)self->mUnk08;
-        u8* t2 = (u8*)((u64)((u64)((u64)self + 0x8) + (v7 << 5)));
-        At<u64>(t2, 0x8) = 0;
-        At<u64>(t2, 0x10) = 0;
-        At<u64>(t2, 0x18) = 0;
-        At<u64>(t2, 0x20) = 0;
-        At<u64>(t2, 0x8) = At<u64>(m18, 0);
-        u64 v9 = At<u64>(m18, 0x8);
-        u64 v10 = At<u64>(m18, 0x10);
-        At<u64>(t2, 0x10) = v9;
-        At<u64>(t2, 0x18) = v10;
-        u64 v11 = At<u64>(m18, 0x18);
-        At<u64>(t2, 0x20) = v11;
-        if (v11 != 0) {
-            At<void*>(t2, 0x8) = t2 + 0x8;  // cold
-        }
-        u32 v12 = self->mUnk08;
-        u32 t3 = (u32)(v12 + 1);
-        self->mUnk08 = t3;
-        m25 = m17;
+        u64 list = (u64)self + 8;
+        Callback568C94* at = (Callback568C94*)((u8*)&((Callback568C94*)list)[*(s32*)list] + 8);
+        at->mSelf = nullptr;
+        at->mUnk08 = 0;
+        at->mUnk10 = 0;
+        at->mUnk18 = 0;
+        at->mSelf = other->mSelf;
+        u64 middle = other->mUnk08;
+        u64 last = other->mUnk10;
+        at->mUnk08 = middle;
+        at->mUnk10 = last;
+        at->mUnk18 = other->mUnk18;
+        if (at->mUnk18)
+            at->mSelf = at;  // count 1
+        ++self->mLocalCount;
     }
-    u32 v13 = self->mUnk00;
-    u32 t4 = (u32)(v13 + 1);
-    self->mUnk00 = t4;
-    return m25;
+    ++self->mCount;
 }

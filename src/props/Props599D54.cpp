@@ -7,8 +7,8 @@ void ReadProps599F00(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct Props599D54 {
     u8 _00[0x8];
-    u8 mUnk08[0x14];  // 0x08
-    f32 mUnk1C;       // 0x1C
+    u8 mProps08[0x14];  // 0x08
+    f32 mUnk1C;         // 0x1C
 };
 
 void ReadProps599D54(Props599D54* p, CInputStream& in, const LooseDataScope& scope);
@@ -21,7 +21,7 @@ void ReadProps599D54(Props599D54* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShortInline();  // inline ReadShortInline
         switch (id) {
         case 0xBC21E754:
-            ReadProps599F00(&p->mUnk08, in, scope);
+            ReadProps599F00(&p->mProps08, in, scope);
             break;
         case 0x4C7E5200:
             ReadFloat(&p->mUnk1C, in, scope);

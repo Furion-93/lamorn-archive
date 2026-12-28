@@ -1,12 +1,10 @@
 // Rotates a vector by an angle about the axis perpendicular to it and a second vector (unchanged when
 // the two are parallel or the axis is not finite). Names are guesses.
 #include "audio/AudioVec.h"
+#include "math/Functions.h"
 
 extern "C" f32 cosf(f32);
 extern "C" f32 sinf(f32);
-
-AudioVec3 RotateToward(const AudioVec3* a, const AudioVec3* b, const f32* angle)
-    __asm__("_Z18RotateToward26FD54PK9AudioVec3S1_PKf");  // 0x710026FD54
 
 // 0x710026FD54
 AudioVec3 RotateToward(const AudioVec3* a, const AudioVec3* b, const f32* angle) {  // hot
@@ -15,8 +13,8 @@ AudioVec3 RotateToward(const AudioVec3* a, const AudioVec3* b, const f32* angle)
     f32 ax = va.x, ay = va.y, az = va.z;
     f32 bx = vb.x, by = vb.y, bz = vb.z;
     AudioVec3 c = {ay * bz - by * az, az * bx - bz * ax, ax * by - bx * ay};
-    if (!IsFiniteF(c.x) || !IsFiniteF(c.y) || !IsFiniteF(c.z) ||
-        !(c.x * c.x + c.y * c.y + c.z * c.z >= kSegmentEpsilon)) {
+    if (!IsFinite(c.x) || !IsFinite(c.y) || !IsFinite(c.z) ||
+        !(c.x * c.x + c.y * c.y + c.z * c.z >= kMinLengthSq)) {
         AudioVec3 r = {ax, ay, az};  // cold
         return r;  // cold
     }

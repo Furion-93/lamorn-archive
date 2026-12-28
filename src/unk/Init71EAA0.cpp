@@ -46,7 +46,7 @@ void LoadGameState(GameState* state, BitReader* data, const RoomsHandle* rooms, 
     IdOf(state->mLevel) = {};
     state->mLevelTag = kNoModule;
     IdOf(state->mSavedLevel) = {};
-    new (&state->mUnk7F5A8) TextSlot(kUnkEmptyText);
+    new (&state->mUnk7F5A8) TextSlot(kEmptyString);
     state->mSession = nullptr;
     SetRooms(&state->mRooms, rooms);
     ClearVariables(state);

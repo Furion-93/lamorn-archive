@@ -2,8 +2,6 @@
 // guesses.
 #include "game/InputStream.h"
 
-u32 PeekLong(CInputStream* s) __asm__("_Z14PeekLongAEDB68P12CInputStream");  // 0x7100AEDB68
-
 struct Layout {
     u64 mAlign;  // 0x00
     u64 mSize;   // 0x08

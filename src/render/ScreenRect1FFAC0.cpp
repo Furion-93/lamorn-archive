@@ -4,23 +4,13 @@
 // what is left. Names are guesses.
 #include <arm_neon.h>
 
+#include "math/Types.h"
+#include "math/Vectors.h"
 #include "util/FastMath.h"
-
-struct Vec2 {
-    f32 x, y;
-};
-
-struct Vec3 {
-    f32 x, y, z;
-};
 
 struct Points {
     s32 mCount;
     Vec3 mPoints[1];
-};
-
-struct Mtx34 {
-    f32 m[3][4];
 };
 
 struct Mtx44 {
@@ -69,9 +59,7 @@ struct Obj2007F0;
 
 extern const f32 kMinWidth __asm__("g_71013BE9C8");     // 0x71013BE9C8
 extern const f32 kMinHeight __asm__("g_71013BEAE0");    // 0x71013BEAE0
-extern const f32 kAlmostZero __asm__("g_71013BEEAC");   // 0x71013BEEAC, 1e-5
 extern const f32 kSameDistance __asm__("g_71013BEE0C");  // 0x71013BEE0C, 1e-4
-extern const f32 kSegmentEpsilon;                       // 0x71013BE960, 1e-28
 
 static constexpr f32 kMaxFloat = 3.4028235e38f;
 
@@ -80,12 +68,12 @@ static constexpr f32 kMaxFloat = 3.4028235e38f;
 bool Init2007F0(Obj2007F0* target, u8* outline);  // 0x71002007F0
 void PullOntoOutline(Vec2* point, Outline* outline) __asm__("Fn_71002006A0");  // 0x71002006A0
 
-bool GetScreenRect(const Points* points, const Mtx44* projection, const Mtx34* toView, ScreenRect* rect,
+bool GetScreenRect(const Points* points, const Mtx44* projection, const Matrix34* toView, ScreenRect* rect,
                    u32 flags) __asm__("fn_71001FFAC0");
 
 namespace {
 
-[[gnu::always_inline]] inline Vec3 Transform(const Mtx34* m, const Vec3* v) {
+[[gnu::always_inline]] inline Vec3 Transform(const Matrix34* m, const Vec3* v) {
     float32x4_t r0 = vld1q_f32(m->m[0]);
     float32x4_t r1 = vld1q_f32(m->m[1]);
     float32x4_t r2 = vld1q_f32(m->m[2]);
@@ -121,14 +109,6 @@ namespace {
     return v;
 }
 
-[[gnu::always_inline]] inline f32 Min(f32 a, f32 b) {
-    return a - b >= 0.0f ? b : a;
-}
-
-[[gnu::always_inline]] inline f32 Max(f32 a, f32 b) {
-    return a - b >= 0.0f ? a : b;
-}
-
 [[gnu::always_inline]] inline bool IsSame(const Vec2& a, const Vec2& b, f32 distance) {
     return __builtin_fabsf(a.x - b.x) < distance && __builtin_fabsf(a.y - b.y) < distance;
 }
@@ -151,7 +131,7 @@ enum Side : u32 { kInside = 0, kAbove = 1 << 0, kLeft = 1 << 1, kRight = 1 << 2,
 
 // moves the end of an edge to the border of the screen; dx, dy: the way of the edge
 [[gnu::always_inline]] inline void MoveToBorder(Vec2& p, u32 sides, f32 dx, f32 dy) {
-    f32 epsilon = kAlmostZero;
+    f32 epsilon = kEpsilon;
     if ((sides & kLeft) && __builtin_fabsf(dx) >= epsilon) {
         f32 slope = dy / dx;
         p.y = p.y + (-1.0f - p.x) * slope;
@@ -197,7 +177,7 @@ enum Side : u32 { kInside = 0, kAbove = 1 << 0, kLeft = 1 << 1, kRight = 1 << 2,
     u32 by = ((u32*)v)[1];
     f32 y = __builtin_bit_cast(f32, by);
     f32 x = __builtin_bit_cast(f32, bx);
-    if ((~bx & 0x7F800000) != 0 && (by & 0x7F800000) != 0x7F800000 && x * x + y * y >= kSegmentEpsilon) {
+    if ((~bx & 0x7F800000) != 0 && (by & 0x7F800000) != 0x7F800000 && x * x + y * y >= kMinLengthSq) {
         f32 sq = y * y + x * x;
         f32 len;
         if (sq > 0.0f)
@@ -218,14 +198,14 @@ enum Turn { kStraight = 0, kClockwise = 1, kCounterClockwise = 2 };
 
 [[gnu::always_inline]] inline Turn GetTurn(const Vec2& a, const Vec2& b, const Vec2& c) {
     f32 cross = (b.y - a.y) * (c.x - b.x) - (b.x - a.x) * (c.y - b.y);
-    if (__builtin_fabsf(cross) < kAlmostZero)
+    if (__builtin_fabsf(cross) < kEpsilon)
         return kStraight;
     return cross > 0.0f ? kClockwise : kCounterClockwise;
 }
 
 // widens the rectangle for each point. False: a point has no place on the screen
 [[gnu::always_inline]] inline bool AddPoints(ScreenRect* rect, const Points* points, const Mtx44* projection,
-                                             const Mtx34* toView) {
+                                             const Matrix34* toView) {
     const Vec3* point = points->mPoints;
     const Vec3* end = point + points->mCount;
     for (; point != end; ++point) {
@@ -255,7 +235,7 @@ enum Turn { kStraight = 0, kClockwise = 1, kCounterClockwise = 2 };
 
 // the points on the screen; the rectangle gets the depth. False: a point has no place on the screen
 [[gnu::always_inline]] inline bool ProjectPoints(ScreenPoints* out, ScreenRect* rect, const Points* points,
-                                                 const Mtx44* projection, const Mtx34* toView) {
+                                                 const Mtx44* projection, const Matrix34* toView) {
     out->mCount = 0;
     rect->mDepth = -kMaxFloat;
     rect->mW = -kMaxFloat;
@@ -405,7 +385,7 @@ enum Turn { kStraight = 0, kClockwise = 1, kCounterClockwise = 2 };
             continue;
         if (!ClipToScreen(from, to))
             continue;
-        if (IsSame(from, to, kAlmostZero))
+        if (IsSame(from, to, kEpsilon))
             continue;
         AddEdge(outline, from, to);
     }
@@ -424,10 +404,10 @@ enum Turn { kStraight = 0, kClockwise = 1, kCounterClockwise = 2 };
     f32 right = -kMaxFloat, top = -kMaxFloat;
     for (s32 i = 0; i < outline->mCount; i++) {
         Vec2 corner = outline->mEdges[i].mFrom;
-        left = Min(left, corner.x);
-        top = Max(top, corner.y);
-        right = Max(right, corner.x);
-        bottom = Min(bottom, corner.y);
+        left = vec::Min(left, corner.x);
+        top = vec::Max(top, corner.y);
+        right = vec::Max(right, corner.x);
+        bottom = vec::Min(bottom, corner.y);
     }
     Vec2 topLeft = {left, top};
     Vec2 bottomLeft = {left, bottom};
@@ -437,10 +417,10 @@ enum Turn { kStraight = 0, kClockwise = 1, kCounterClockwise = 2 };
     PullOntoOutline(&bottomLeft, outline);
     PullOntoOutline(&bottomRight, outline);
     PullOntoOutline(&topRight, outline);
-    *minX = Max(topLeft.x, bottomLeft.x);
-    *maxY = Min(topLeft.y, topRight.y);
-    *maxX = Min(topRight.x, bottomRight.x);
-    *minY = Max(bottomLeft.y, bottomRight.y);
+    *minX = vec::Max(topLeft.x, bottomLeft.x);
+    *maxY = vec::Min(topLeft.y, topRight.y);
+    *maxX = vec::Min(topRight.x, bottomRight.x);
+    *minY = vec::Max(bottomLeft.y, bottomRight.y);
 }
 
 }  // namespace
@@ -450,7 +430,7 @@ enum Turn { kStraight = 0, kClockwise = 1, kCounterClockwise = 2 };
 // covered; uncovered: the clip iteration limit, an edge list emptied by the closing, zero-length edges);
 // 21 of 24 mutations caught, 3 inconclusive (extra call). Prologue saves d14 in the original.
 // 0x71001FFAC0
-bool GetScreenRect(const Points* points, const Mtx44* projection, const Mtx34* toView, ScreenRect* rect,
+bool GetScreenRect(const Points* points, const Mtx44* projection, const Matrix34* toView, ScreenRect* rect,
                    u32 flags) {
     f32 minX, minY, maxX, maxY;
     if (!(flags & kTight)) {

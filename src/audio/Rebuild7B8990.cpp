@@ -11,7 +11,9 @@
 // stubbed Destroy of the shared empty object that fills the arrays.
 //   tools/synthsnap.py 0x71007B8990 tools/synth/Rebuild7B8990.py
 //   MP4_EQUIV_STRICT_BYTES=1 tools/equiv.py 0x71007B8990 --real --no-step-in
+#include "game/EntityWorld.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 #include "util/SharedPtr.h"
 
 void* operator new(size_t size, const char* tag, void* heap);    // 0x710001B840
@@ -119,12 +121,6 @@ struct RumbleProps {
     f32 mOrder;             // 0x28
 };
 
-template <typename T>
-struct Arr {
-    s32 mCount;
-    s32 mCapacity;
-    T* mData;
-};
 template <int N>
 struct Blob {
     u8 b[N];
@@ -144,13 +140,13 @@ struct CurveTrack {
 static_assert(sizeof(CurveTrack<7>) == 0x188 && sizeof(CurveTrack<9>) == 0x1E8);
 
 struct RumbleData {
-    Arr<Key20> mKeys;             // 0x00
-    Arr<u64> mTracks;             // 0x10
-    u64 m20;                      // 0x20
-    Arr<Blob<0xA0>> mTracks0;     // 0x28
-    Arr<Blob<0x40>> mTracks1;     // 0x38
-    Arr<CurveTrack<7>> mTracks2;  // 0x48
-    Arr<CurveTrack<9>> mTracks3;  // 0x58
+    HeapArray<Key20> mKeys;             // 0x00
+    HeapArray<u64> mTracks;             // 0x10
+    u64 m20;                            // 0x20
+    HeapArray<Blob<0xA0>> mTracks0;     // 0x28
+    HeapArray<Blob<0x40>> mTracks1;     // 0x38
+    HeapArray<CurveTrack<7>> mTracks2;  // 0x48
+    HeapArray<CurveTrack<9>> mTracks3;  // 0x58
 };
 static_assert(sizeof(RumbleData) == 0x68);
 
@@ -165,7 +161,7 @@ struct RumbleFilePlayer {
     u8 _28[8];
     RumbleProps* mProps;           // 0x30
     TSharedPtr<RumbleData> mData;  // 0x38
-    Arr<void*> mAssets;            // 0x48
+    HeapArray<void*> mAssets;      // 0x48
 };
 
 struct PlayerList {
@@ -202,7 +198,7 @@ void RebuildRumbleTracks(RumbleFilePlayer* self, u8* world) {
     // the assets
     {
         s32 n = self->mProps->mCount;
-        Arr<void*>& a = self->mAssets;
+        HeapArray<void*>& a = self->mAssets;
         if ((u32)a.mCapacity < (u32)n) {
             void** p = (void**)operator new[]((s64)n * 8, "NA(0)", nullptr);
             void** old = a.mData;
@@ -291,7 +287,7 @@ void RebuildRumbleTracks(RumbleFilePlayer* self, u8* world) {
                     kind = 1;
                 }
             } else if (e->mB32A) {
-                Arr<CurveTrack<9>>& g = dd->mTracks3;
+                HeapArray<CurveTrack<9>>& g = dd->mTracks3;
                 if (g.mCount >= g.mCapacity)
                     GrowTracks3(&g, NewCap(g.mCapacity));
                 index = g.mCount;
@@ -340,7 +336,7 @@ void RebuildRumbleTracks(RumbleFilePlayer* self, u8* world) {
                     curve3 = &e->mCurves[1];
                 }
                 RumbleData* d2 = self->mData.mPtr;
-                Arr<CurveTrack<7>>& f = d2->mTracks2;
+                HeapArray<CurveTrack<7>>& f = d2->mTracks2;
                 if (f.mCount >= f.mCapacity)
                     GrowTracks2(&f, NewCap(f.mCapacity));
                 index = f.mCount;
@@ -380,7 +376,7 @@ void RebuildRumbleTracks(RumbleFilePlayer* self, u8* world) {
             u64* at = kd->mTracks.mData + (pos - first);
             InsertKey(&kd->mKeys, pos, e);
             {
-                Arr<u64>& r = kd->mTracks;
+                HeapArray<u64>& r = kd->mTracks;
                 s64 cnt = r.mCount;
                 u64 v = (u64)kind | (u64)index << 32;
                 u64* data = r.mData;
@@ -417,7 +413,7 @@ void RebuildRumbleTracks(RumbleFilePlayer* self, u8* world) {
                 asset = operator new(0x20, "NA(0)", nullptr);
                 InitAsset(asset, loader, e->mFile, assetFile + 0x10);
             }
-            Arr<void*>& o = self->mAssets;
+            HeapArray<void*>& o = self->mAssets;
             if (o.mCount >= o.mCapacity)
                 GrowAssets(&o, NewCap(o.mCapacity));
             s32 oc = o.mCount;
@@ -426,7 +422,7 @@ void RebuildRumbleTracks(RumbleFilePlayer* self, u8* world) {
         }
     }
     f32 order = self->mProps->mOrder;
-    PlayerList* list = *(PlayerList**)(world + 0x6F02D8);
+    PlayerList* list = (PlayerList*)((EntityWorld*)world)->mUnk6F02D8;
     f32* keys = list->mKeys;
     f32* pos = keys;
     for (s64 c = list->mCount; c > 0;) {

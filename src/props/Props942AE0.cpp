@@ -4,8 +4,8 @@
 
 struct Props942AE0 {
     u8 _00[0x8];
-    StreamGuid mUnk08;   // 0x08
-    StreamGuid mUnk18;   // 0x18
+    StreamGuid mGuid08;  // 0x08
+    StreamGuid mGuid18;  // 0x18
     StreamCurve mUnk28;  // 0x28
     StreamCurve mUnk58;  // 0x58
     u32 mUnk88;          // 0x88
@@ -30,7 +30,7 @@ void ReadProps942AE0(Props942AE0* p, CInputStream& in) {
             {
                 StreamGuid tmp;
                 ReadGuid(&tmp, &in);
-                p->mUnk08 = tmp;
+                p->mGuid08 = tmp;
             }
             break;
         case 0xF6FD9FD3:
@@ -40,7 +40,7 @@ void ReadProps942AE0(Props942AE0* p, CInputStream& in) {
             {
                 StreamGuid tmp;
                 ReadGuid(&tmp, &in);
-                p->mUnk18 = tmp;
+                p->mGuid18 = tmp;
             }
             break;
         case 0xA7E01FD5:

@@ -1,6 +1,7 @@
 // Fetches two {key, reference} pairs for the object at +0x10 (from the world's pair at +0x6F0288,
 // through 0x71003B8780) and takes each one over whose key differs from the stored one. Three
 // identical copies (D). Names are guesses.
+#include "game/EntityWorld.h"
 #include "util/RefCounted.h"
 
 struct KeyedRef {
@@ -26,12 +27,6 @@ struct KeyedRefPair {
     ~KeyedRefPair() __asm__("_ZN13TwoRefs5AD4007ReleaseEv");
 };
 
-struct WorldPair {
-    u8 _000000[0x6F0288];
-    u64 mFirst;   // 0x6F0288
-    u64 mSecond;  // 0x6F0290
-};
-
 struct RefSource {
     u8 _00[8];
     u8 mKey[8];  // 0x08
@@ -46,11 +41,11 @@ struct RefUser {
 
 KeyedRefPair FetchRefs(u64 first, u64 second, void* key, u64 unk) __asm__("Fn_71003B8780");
 
-void UpdateRefs(RefUser* self, WorldPair* world) __asm__("Fn_71009AA384");
+void UpdateRefs(RefUser* self, EntityWorld* world) __asm__("Fn_71009AA384");
 
 // 0x71009AA384
-void UpdateRefs(RefUser* self, WorldPair* world) {  // hot
-    KeyedRefPair refs = FetchRefs(world->mFirst, world->mSecond, self->mSource->mKey, 0);
+void UpdateRefs(RefUser* self, EntityWorld* world) {  // hot
+    KeyedRefPair refs = FetchRefs((u64)world->mUnk6F0288, (u64)world->mUnk6F0290, self->mSource->mKey, 0);
     self->mA.Update(refs.mA);
     self->mB.Update(refs.mB);
 }

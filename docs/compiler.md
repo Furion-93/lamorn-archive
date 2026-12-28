@@ -966,7 +966,7 @@ direkt aus dem Original (`--write src/script/Init_*.cpp`). 89 von 159 sind jetzt
   (`a > t` statt `t < a`) an den fcmp-Operanden ablesen.
 - **`[[gnu::cold]]` zusammen mit Markern**: Profil (`// hot`, `// warm N`) und optsize lassen sich
   kombinieren. Optionale Kopierzuweisung mit x19 ab Start und seltenen Blöcken hinter dem `ret`
-  (`OptAssetValue2896D4`): erst mit `[[gnu::cold]]` + `// hot` + Warm-Stufen O.
+  (`OptAssetValue`): erst mit `[[gnu::cold]]` + `// hot` + Warm-Stufen O.
 - **`std::optional`-artiges Reset mit Ereignis** (`Slot27CE1C::Close`): `if (engaged) { ...; if (engaged)
   dtor; } engaged = false;` statt Früh-Returns, `// warm 300` auf dem Listener-Aufruf.
 - **Float-Registernummern** folgen der Reihenfolge der Loads im Quelltext: Locals in anderer Reihenfolge
@@ -2010,6 +2010,182 @@ Regeln aus `tools/liftforms.py` (`liftfix.py --only <Name>`), nach dem, was im O
 - *Offen:* die Reihenfolge gleichwertiger Operanden bei `orr`, `fmul` und `fadd`, die Reihenfolge von `mov` zwischen gleich
   dringenden Kopien, und die Wahl zwischen `[x19]` und `[x0]`, wenn beide denselben Zeiger halten.
 
+## Werte ohne eigene Variable (28.12.2026)
+
+Übersetzter Code (`src/lifted`) hält jedes Register des Originals als Variable. Mit `-g` hinterlässt jede Variable eine
+Notiz im Zwischencode, und clang ordnet danach die Befehle am Anfang einer Funktion anders, als wenn der Wert dort steht,
+wo er gebraucht wird. Zwei Umformungen in `tools/liftfix.py`:
+
+- *`direct`* (`tools/liftdirect.py`): `s0 = *(f32*)(x21 + 144); ...; f(x0, s0)` wird zu `f(x0, *(f32*)(x21 + 144))`, für
+  einen Wert, für alle eines Befehls oder für alle der Funktion.
+- *`natural`* (`tools/liftweb.py`): Jeder Wert bekommt eine Variable für sich statt einer je Register, Kopien und Sperren
+  (`Opaque`, `asm("")`) fallen weg, Adressen und Konstanten stehen an jeder Stelle, an der sie gebraucht werden.
+
+Was beim Nachbauen von Hand geholfen hat:
+
+- *`and w0, w8, w0` mit einem Block, der nur aus `b` besteht:* ein Ergebnis mit Merker. `bool r; if (p) r = ...; else
+  asm("");  // cold`, danach `return p != nullptr && r;`, die Funktion mit `// hot`.
+- *`fmul` + `fadd` statt `fmadd`, Register in ungewohnter Reihenfolge:* eine Vektorklasse mit Operatoren und
+  Zwischenwerten, nicht ausgeschriebene Formeln.
+- *`ldp` + `ccmp`:* beide Werte vor dem Vergleich laden, `(a == k) & (b == m)`.
+- *Suchschleife, die nicht ausgerollt ist:* `[[gnu::cold]]` an der Funktion.
+- *Einfügen in einen Rot-Schwarz-Baum:* `make(parent, color)` als Lambda, `continue` in beiden Richtungen, ein `return` am
+  Ende; so stimmten mehrere Funktionen sofort, die übersetzt 18 bis 45 Unterschiede hatten.
+
+## Profil von Null an raten (28.12.2026)
+
+`refit.py`, `coldsearch.py` und `propfit.py` ändern Marker am vorhandenen Text. `tools/liftcount.py` (Umformung `profile`
+in liftfix) wirft alle Marker weg, gibt jedem geraden Stück einen zufälligen Zählwert und behält Schritte, die nicht
+schlechter sind. Zusammen mit natürlich geschriebenem Code traf das oft in wenigen Sekunden, denn die Stelle, an der alles
+passt, ist mit kleinen Schritten von einem falschen Profil aus nicht zu erreichen.
+
+### Eigenschaftsleser (`tools/propcount.py`)
+
+An den Treffern ließ sich ablesen, wie diese Funktionen im Original aussehen. Die meisten sind *für Größe optimiert und
+gleichmäßig gewichtet*, brauchen also fast keine Marker:
+
+- `[[gnu::cold]]` an der Funktion. Alle `case` sind gleich häufig; dann vergleicht clang die Werte der Größe nach, in
+  einem Baum, sobald es mehr als drei sind.
+- Die Schleife zählt hinunter, und die Anzahl ist ein maskiertes ganzes Register:
+
+  ```cpp
+  u32 n = ReadShortWide(in);
+  if (n != 0) {
+  #pragma nounroll
+      do {
+          ...
+      } while (--n != 0);
+  }
+  ```
+
+  `ands w22, w0, #0xffff` / `b.eq` am Anfang verrät sie. Mit `u16 ReadShort()` rechnet clang dort `tst` und `and` getrennt.
+- Die Reihenfolge der `case` im Quelltext ist die der Adressen, die vor der Schleife berechnet werden (`add x24, x21, #0x38`
+  ...), meist die Reihenfolge der Felder.
+- Vektoren und GUIDs werden je nach Funktion Zahl für Zahl (`CopyFrom`), Wort für Wort (`CopyByWord`) oder als Ganzes
+  kopiert.
+- `NOCAPTURE` an einer Funktion, die den Akkumulator bekommt: Das Ergebnis bleibt zusätzlich im Register.
+
+Wo der Datenstrom direkt im Code gelesen wird, kommt eine zweite Regel dazu. Der langsame Weg (`CInputStream::Read`) ist
+*viel* seltener als der Rest: Ein Wert, der darüber hinweg lebt, liegt dort auf dem Stapel (`str w8, [sp, #8]` vor dem Aufruf)
+statt in einem geretteten Register. AArch64 tut das erst unter 5/16384 der Häufigkeit des Eintritts, mit dem üblichen
+Zählwert 1000 also nie. `include/stream/ReadRare.h` hat die Lesefunktionen mit `// hot 1000000000` und Zählwerten von wenigen Tausend
+(ein paar Millionstel) auf dem langsamen Weg. Die seltenen Blöcke stehen in der Reihenfolge ihrer Häufigkeit; deshalb hat jede Lesefunktion ihren eigenen
+Wert. Ob die Bytes mit `csel` oder in einem eigenen Block (`rev` / `b` am Ende) gedreht werden, unterscheiden `...Select`
+und die andere Form. Ein Block, in dem nur `__builtin_bswap32` steht, bekommt im Profil keinen Zählwert und wird immer zum
+`csel`; ausgeschrieben (`(v >> 24) | ...`) bleibt er ein Zweig.
+
+Schleifen, die Größen zusammenzählen, gibt es zusätzlich in einer Form, die hinaufzählt (`add w24, w24, #1` / `cmp w24, w22`):
+
+```cpp
+u16 n = ReadCountRare(in);
+#pragma nounroll
+for (u32 i = 0; i < n; i++) {
+    ...
+    acc.AddPart(MeasureX(in));
+```
+
+- `AddPart` (`include/game/PropertySize.h`) muss eine eigene Funktion sein, kein ausgeschriebener Code. LLVM setzt sie spät
+  ein. Bis dahin ist die Adresse von `acc` vergeben, seine Felder werden später zu Registern als der Zähler, und der Zähler
+  bekommt das vordere. Ausgeschrieben steht vor der Schleife ein überzähliges `mov xN, xzr`.
+- Kommt am Ende die Größe des Blocks selbst dazu, sind das zwei Variablen: `u64 size = Z; u64 align = A;` und danach
+  `if (acc.mSize != 0) { align = …; size = …; }`.
+- Der `default` (`in.Skip(size)`) ist je nach Funktion selten und steht dann hinter dem `ret`.
+- `LookupEnum` ist `std::lower_bound` und danach ein Vergleich; mit `ReadLongRare` und `[[gnu::cold]]` ergibt das die kleinen
+  Funktionen in `src/stream/EnumReads.cpp`.
+
+**Zählwerte eingesetzter Funktionen.** Drei Regeln, die viele Versuche gekostet haben:
+
+- Jede eingesetzte Kopie zieht ihren Zählwert vom Eintrittswert der Funktion ab. Ist nichts mehr übrig, gilt der nächste
+  Aufruf als kalt (Schwelle 45) und bleibt ein `bl`. Liest ein Block mehrere Zahlen, braucht jede ihre eigene Kopie
+  (`ReadLongRare2` …).
+- LLVM zählt zu jedem Gewicht 1 dazu. Werden alle Zählwerte mit 1000 multipliziert, wird aus n also (n + 1) · 1000 - 1 und
+  aus `// cold` der Wert 999; sonst verschieben sich gerade die seltenen Blöcke.
+- Das Gewicht eines Blocks ist das größte seiner Zeilen. Ein Zählwert am Aufruf wirkt nicht, wenn eine zweite Zeile im selben
+  Block mehr hat.
+
+**Offen:** Sind zwei `case` gleich häufig, vergleicht clang nach dem Wert, die Blöcke dahinter folgen aber der gerundeten
+Häufigkeit. Bei etwa 15 Funktionen (0x7100477240, 0x7100737734, 0x7101183BA4 …) stehen sie im Original andersherum. Mit
+anderen Zählwerten auf dem langsamen Weg der Lesefunktionen (20 statt 20999) dreht sich das bei dreien um; es ist also nur
+die letzte Stelle beim Runden. Aus dem Code allein lässt sich der richtige Wert nicht ablesen.
+
+## Fast immer, fast nie (28.12.2026)
+
+Das Original wurde mit einem Profil gebaut. Ist eine Seite einer Auswahl darin so gut wie nie vorgekommen, bleibt sie bis in den
+Maschinencode eine Verzweigung und wird erst dort (early-ifcvt) zu `csel`. Das betrifft auch einfache Wahrheitswerte, die in der
+Quelle nicht nach Verzweigung aussehen. Woran man es erkennt:
+
+- **`cmp; cset w9; cmp; csel w0, wzr, w9, lt`**, wo `a && b` ein `ccmp` oder einen einzigen Bereichsvergleich gibt
+  (0x7101202964, 0x7100F9FA68).
+- **`cset w21, ne` vor einem Aufruf**, dessen Ergebnis danach in `csel w0, w21, wzr, ne` steht (0x7100639060): `x != -1` ist dort
+  schon ein Wert, nicht erst nach dem Aufruf.
+- **`csel …, ne`**, wo eine einfache Auswahl `eq` gibt (siehe „Gespiegeltes `csel`“).
+
+```cpp
+bool either;                // count 100000
+if ((u32)s < 4)             // count 100000
+    either = true;          // count 100000
+else                        // count 100000
+    either = false;         // cold
+if (s < 1)                  // count 100000
+    return false;           // count 100000
+return either;              // cold
+```
+
+- Beide Teile brauchen die Verzweigung, nicht nur der letzte. Welche Seite selten ist, steht nicht im Code: alle probieren.
+- Hat die Funktion sonst kein Profil, braucht jede Zeile einen Zähler, sonst zählt der Rest als selten.
+- Barrieren, die denselben Wert festhalten, verhindern es. Sie müssen vorher weg.
+- Übersetzte Funktionen: `liftfix.py --only bias` (`tools/liftbias.py`), von Hand geschriebene: `rewrite.py --named`.
+
+**Benannte Seiten:** Umgekehrt entscheidet oft nur, ob ein Zwischenwert eine eigene Variable hat (das Original hat
+Debug-Informationen). `return has ? &mFrame : &kIdentity;` gibt andere Register als `auto first = &mFrame;` davor (0x71009FE210).
+Bei 0x7100AB700C mussten Bedingung und beide Seiten in dieser Reihenfolge benannt sein. `rewrite.py --named` probiert die
+Reihenfolgen durch.
+
+## Wie oft die Funktion selbst läuft (28.12.2026)
+
+`// hot <n>` an der ersten Zeile setzt, wie oft die Funktion aufgerufen wurde. Bisher kamen vor allem „kalt“ (kein Zähler) und
+100000 vor. Dazwischen liegt ein eigener Bereich: Zwischen den Schwellen für kalten und heißen Code des ganzen Programms
+kopiert clang Blöcke seltener doppelt.
+
+- **`b` zum letzten `ret` statt eines zweiten `ret`** (0x7100931530, 0x7100A6BFF0): `// hot 3000`.
+- Der Zähler kann auch bei Funktionen fehlen, die weit weg scheinen: 0x71008D0610 und 0x7100DCAB40 hatten über 50 abweichende
+  Zeilen und passten allein damit.
+- Suche: `liftfix.py --only entry` (übersetzter Code), `rewrite.py --entry` (von Hand geschriebener).
+
+## Fabriken mit Arena: der Heap ist der Ausnahmefall (28.12.2026)
+
+Erzeugende Funktionen nehmen Speicher aus einer Arena und nur ohne Arena vom Heap. Das Original hat die Arena immer gefunden.
+
+- **Sichern um den seltenen Aufruf herum** (`stp x8, x0, [sp]; bl operator new; ldp x8, x0, [sp]`, kein `x19`): Jede Zeile
+  des üblichen Wegs braucht einen hohen Zähler, der Heap-Aufruf `// cold`. In src/shapes genügt `// hot 100000` mit
+  `// inline`, bei Komponenten `// count 100000 // inline ComponentAlloc`.
+- **Selten aufgerufen, Heap noch seltener:** Bleiben daneben `memset`/`memcpy` ab 0x30 Bytes als Aufruf stehen, ist die Funktion
+  auf Größe übersetzt. `[[gnu::cold]]` allein zeigt aber kein Sichern nur um den Heap-Aufruf, und niedrige Zähler auch nicht (aus
+  1 und 0 werden die Gewichte 2 und 1). Richtig ist `// hot 1` an der Funktion und `// count 100000` an ihren Zeilen: Der Eintritt
+  ist selten, das Verhältnis der Zweige bleibt groß. Der Konstruktor braucht dann `[[gnu::always_inline]]`, sonst wird er im
+  seltenen Code nicht eingebettet (0x7100BBC670, 0x710034ADB0, 0x7100BBB8E0: von 91 abweichenden Zeilen auf 0).
+- **Vtable vor den Feldern:** Der eigene Vtable einer Komponente steht direkt nach dem Konstruktor der Basis und vor den Feldern,
+  wie bei jeder abgeleiteten Klasse. Im Rumpf des Konstruktors gesetzt kommt er zu spät: `Component(desc, kVtable)`.
+- **Eigenschaften aus dem Objekt:** Die Werte der Felder werden über `second` des neuen Objekts gelesen (`Props<T>()`), nicht über
+  die Beschreibung. Man sieht es am `ldr x9, [x0, #0x30]` nach dem Schreiben der Basis.
+- **Reihenfolge der Felder** in `tools/gen_arena.py`: Welche Speicherbefehle clang zu `stp` verbindet, hängt von der Reihenfolge
+  in der Quelle ab. Gefundene Reihenfolgen stehen in data/arena_order.csv.
+- **Zeiger mit Versatz** (`str wzr, [x8], #0xc`): Zahl, Kennzeichen und Feldliste gehören zu einer eigenen Struktur
+  (`ComponentTrackedArray`); der Zeiger auf den Inhalt wird dann von ihrem Anfang aus gerechnet (0x7100BBF460, 0x7100CE76F0, 0x7100CE7990).
+- **Zwei Schalter verknüpfen:** `desc->flag &= props->mIsEnabled` gibt `and w9, w9, w10`, erst gelesene Variablen vertauschen die
+  Operanden. `cmp`/`ccmp` statt eines Sprungs: beide Werte zuerst lesen, dann `&&`.
+- **Felder im Rumpf statt am Feld:** Stehen Nullen erst nach den Werten aus den Eigenschaften oder in anderer Reihenfolge als
+  die Felder, setzt sie der Rumpf des Konstruktors, oft nur eines davon (0x7100BC0C50, 0x7100BBEB40, 0x7100BC4E00, 0x7100BBDAD0).
+  Einzelne `bool` statt eines Felds `bool[3]` und ein Feld mehr in der Unterstruktur ändern die Reihenfolge ebenso (0x7100BC3DC0, 0x7100BC4720).
+- **Ausrichtung hält `memset` ganz:** Setzt der Code gleich danach die ersten Felder, kürzt LLVM das `memset` vorn, aber nur in
+  Schritten der bekannten Ausrichtung. Bleibt es im Original ganz und liegen die Felder an Vielfachen von 64, ist die
+  Unterstruktur `alignas(64)` (`ComponentCallQueue`; 0x7100BC27C0, 0x7100BBD080).
+- **Basis einer Unterstruktur:** `str x9, [x10, #0x38]!` und später `[x10, #0xfc]` zeigen, dass 0x38 bis mindestens 0x13C eine eigene
+  Struktur ist (0x7100BC3A60). Fünf gleiche Kopien ohne gemerkte Endadresse sind einzelne Felder, kein Feld mit Schleife.
+- *Offen:* 0x7100BC30D0, 0x7100BCA3D0, 0x7100BC7630, 0x7100BBB580 (dort wie in 0x710069F96C die früh berechnete Adresse der Kurve).
+- **Felder aus einer Konstanten** (`ldp x10, x11, [x12]` aus dem Lesebereich): leere GUID (0x71013CE3B0) oder keine Drehung
+  (0x71013CE3CC) als eigener Typ (`ComponentGuid`, `ComponentRotation`), nicht als einzelne Zahlen (0x7100BC0E20, 0x7100BC3430).
+
 ## Entwürfe in src/ctor von M auf O (26.12.2026)
 
 Erste Runde: 175 Entwürfe matchen. Was mehreren davon fehlte:
@@ -2470,3 +2646,108 @@ Die häufigsten Ursachen, jede an vielen Entwürfen bestätigt:
   deklariert. Die Umwandlung nach dem Aufruf vertauscht sonst die Reihenfolge (0x71008D3A60).
 - *Sprungketten:* Die `case` stehen in der Reihenfolge der Aufrufe im Original (0x7100FE30D8, 0x7100FCCBB8,
   0x7100FE43D8, 0x7100974B3C).
+
+### Fünfzehnte Runde
+
+23 Funktionen. Die meisten waren Standardalgorithmen, deren Parameter im Entwurf den falschen Typ hatten.
+
+- *Die Parameter selbst sind Zeiger:* `Fn(u32* first, u32* last)` statt `Fn(Obj* self, u64 a1)`. Der Typ entscheidet
+  über die Reihenfolge in `cmp x0, x1` und über die Form der Schleife; gezählt wird mit dem Parameter selbst, nicht
+  mit einer Kopie (0x7100AB50B0, 0x7100F9B210, 0x71008DE690, 0x7101277EF0). 0x7101277EF0 ist `std::remove_if`: ein
+  `FindIf`, danach eine Schleife, die die übrigen Elemente nach vorne kopiert.
+- *Suche, bei der die leere Liste einen eigenen Weg mit `mov it, begin` hat, und danach `cmp it, end`:* Das Ende steht
+  vor der Abfrage, und der leere Fall bleibt als eigener kalter Block stehen (0x71008162F0):
+
+  ```cpp
+  const u32* it = begin;
+  const u32* end = begin + count;
+  if ((u32)count != 0) {
+      for (; it != end; ++it)  // count 20000
+          if (*it == key)  // count 20000
+              break;  // count 20000
+  } else {
+      asm("");  // cold
+  }
+  if (end != it)
+      return;
+  ```
+
+- *Derselbe Aufruf am Ende zweier Wege:* Beide werden im Quelltext ausgeschrieben, der frühe mit `return;`. Eine
+  gemeinsame Stelle am Ende gibt eine andere Blockfolge (0x7100930394). Die Funktion ist dann `void`.
+- *Tail Call nur unter einer Bedingung:* `if (x <= 0.0f)` mit dem Aufruf als letzter Anweisung und `// warm 1`
+  (0x7101236A94).
+- *Zusätzliches `sxtw`, `mov w0, w0` oder `uxtw` nach einem Aufruf:* Der Rückgabetyp des Gerufenen ist falsch. `s32`,
+  `u32` und `bool` statt `u64` lösen das meist; das gilt auch für virtuelle Aufrufe (0x7100AB50B0, 0x710128B288,
+  0x71007A5240).
+- *Zwei Adressen (`add x21, x20, #0x108`) am Anfang des Schleifenkörpers, die erst in seltenen Blöcken gebraucht werden:*
+  als Zeiger anlegen und mit `asm("" : "+r"(one), "+r"(two));` festhalten, sonst wandern sie an die Aufrufe
+  (0x71008DE690).
+- *`str s0` / `str s1` statt `stp s0, s1`:* drei einzelne Schreibzugriffe über einen `volatile`-Zeiger (0x710128AEAC).
+- *`b.pl` oder `b.ge` nach `fcmp`:* `if (a < b)` gibt `b.pl`, `if (!(a >= b))` gibt `b.ge` (0x710128AEAC).
+- *Summen aus drei Vektoren:* erst `x`, `y`, `z` aus den ersten beiden bilden, dann den dritten mit `+=` aufschlagen.
+  Eine Zeile je Achse gibt eine andere Reihenfolge der Ladebefehle (0x71007A5240).
+- *Schleife mit `cbnz` in einen Block hinter der Schleife, der zurückspringt:* freigegebene Elemente. Die Schleife
+  bekommt `// count 20000`, der Freigabeblock `// count 300`; `// cold` wäre zu weit hinten (0x7100CDE2EC).
+
+### Sechzehnte Runde
+
+31 Funktionen. Zwei Fehler kamen in sehr vielen Entwürfen vor und ließen sich maschinell finden.
+
+- *`ENGINE_API` nur, wo das Original die Adresse aus der GOT lädt:* Steht im Original `adrp` + `add`, muss das Symbol
+  ohne `ENGINE_API` deklariert sein. In 435 Entwürfen war das falsch. Der Unterschied kostet kaum Punkte, verdeckt aber
+  die Reihenfolge der Befehle dahinter (0x710113452C, 0x71009C46F0, 0x71003BC680, 0x7100DC54C0). Eine automatische Suche
+  darf das Attribut deshalb nicht selbst wieder setzen. Lädt das Original mit `adrp` + `ldr [x8, #lo12]`, braucht ein
+  `u8[]`-Symbol `__attribute__((aligned(8)))`.
+- *Rückgabetyp virtueller Aufrufe:* Wird das Ergebnis nur als `(u32)r` benutzt, gibt der Aufruf `u32` zurück. `u64`
+  mit Umwandlung macht aus `cmp w0, #2` ein `tst x0, #0xfffffffe` (0x7100E9057C, 0x7100AAF4B8).
+- *Zwillinge:* Funktionen gleicher Länge vergleichen, bei denen nur Adressen, Offsets und Aufrufziele abweichen. Zu drei
+  offenen gab es schon einen passenden Zwilling (0x710030CC1C, 0x7100568C94, 0x71006114DC). 0x71008F1344 ist
+  der Standardkonstruktor von `HitDamage`, dessen Kopie aus `DamageInfo` schon passte.
+- *`stp x1, x0, [sp]` um einen seltenen Aufruf, statt `x19`/`x20` zu sichern:* `// hot 100000` an der Funktion
+  (0x710030CC1C).
+- *`stp xzr, xzr` auf ein Element, das gleich danach kopiert wird:* Das Element wird erst genullt, dann einzeln
+  zugewiesen. Weil Quelle und Ziel gleich sein könnten, bleiben die Nullen stehen (0x7100568C94).
+- *`mov x8, x19` + `ldrsw x9, [x8, #8]!`:* Die Adresse der Liste als `u64` rechnen (`(u64)self + 8`), sonst fasst GVN
+  sie mit dem späteren Zugriff über das Feld zusammen (0x7100568C94).
+- *24 Byte kopieren (`ldp` + `ldr`):* Die drei Werte erst laden, dann speichern; welcher zuerst hinausgeht, steht im
+  Original (0x710021AE10, 0x71003BC680).
+- *Drei Elemente sortieren:* Kopieren legt an (0x30 Byte), Zuweisen lässt das Auffüllen am Ende weg (0x2C Byte):
+  `struct alignas(16) Item : ItemData {};`, und das Zwischenergebnis wird zugewiesen, nicht angelegt (0x7100DAC5A0,
+  0x7100DAC2F0).
+- *Virtueller Aufruf als Tail Call mit Ergebnis über `x8`:* die Struktur direkt aus dem Aufruf zurückgeben. Ein
+  zusätzliches letztes Argument (der Funktionszeiger) stammt aus der Übersetzung (0x710111F26C, 0x710112022C,
+  0x710111DE80). `NOCAPTURE` am Gerufenen verhindert den Tail Call (0x7100C0B164).
+- *Zwei Ergebnisse als Sprünge statt `cset`:* ein leeres `asm("");` vor dem konstanten `return` oder der Zuweisung
+  (0x7100A82048, 0x710121A108, 0x7101208920).
+- *Doppelter Vergleich vor einem `switch`:* den Bereich nicht selbst prüfen, sondern `default` mit `// cold`
+  (0x7100947150).
+- *Drei Zeiger auf `x`, `y`, `z`, die in jedem Zweig neu gesetzt werden:* eine kleine Struktur aus drei Zeigern, die im
+  Normalfall und in `else` als Ganzes zugewiesen wird (0x7100A72194).
+- *`nop` vor Schleifen auf Referenzzähler:* `// build-flags: -falign-loops=16` am Dateianfang (0x7100DC54C0).
+
+### Siebzehnte Runde
+
+20 Funktionen. Die meisten Entwürfe scheiterten an Fehlern der Übersetzung, die sich in allen Entwürfen maschinell
+suchen lassen.
+
+- *Zu viele Argumente:* Die Übersetzung gibt alles weiter, was zufällig noch in Registern steht. Letzte Argumente
+  probeweise streichen, bei virtuellen und bei deklarierten Aufrufen; 682 Entwürfe wurden dadurch besser (0x710070E0D4).
+  Die wahre Zahl steht im gemangelten Namen (`Ejj`, `Eff`).
+- *Zu wenige Argumente:* Steht im Original `mov w4, wzr` vor dem Aufruf, fehlt im Entwurf ein konstantes Argument
+  (0x71000A0868, 0x7100F5EFEC).
+- *Funktionen, die nur zurückgeben, was in `x0` übrig ist, sind `void`* (0x7100F27E00). Umgekehrt: `mov w0, wzr` auf
+  einem Weg heißt, dass die Funktion etwas zurückgibt.
+- *Ein Puffer ist oft mehrere lokale Variablen:* `add x3, sp, #0x10` statt `mov x10, sp` + `add x3, x10, #0x10`
+  (0x7100ACE6C0, 0x710084809C).
+- *Verteiler für Nachrichten (`ACTV`, `ICTV`, `ACMP`, `ICMP`, `XDEL`):* Die Reihenfolge der Blöcke folgt aus einem Marker je
+  `case`. Man findet sie, indem man reihum für einen Fall alle Marker probiert (0x7100A0300C, 0x7100F9B420).
+- *Rückruf als lokale Struktur:* `Callback callback = {self, Funktion};` im eigenen Block je Verwendung, dann teilen sich
+  beide denselben Platz auf dem Stapel (0x7100636668).
+- *`PruneEntries406FE8` am Anfang einer Funktion ist eingebaut.* Ein `Finish…`, das es im Original nicht gibt, ist nur
+  der Rest der Funktion (0x71005C77D8, 0x7100C2FFDC, 0x7100C4FD40, 0x710055E790).
+- *Zweite Suche in derselben Entity-Tabelle:* den Zeiger auf die Tabelle einmal holen und den Index als `u64` in einer
+  eigenen Variablen rechnen; ohne sie tauschen `w8` und `w9` (0x71000A0868, 0x7100F5EFEC).
+- *`mov w0, #1` vor dem ersten Vergleich:* Die Eins steht im Quelltext nach dem ersten `fabsf` und vor dem Laden der Grenze
+  (0x7100FF79AC).
+- *Verschachtelte `if` mit einem `bool` je Ebene* sind frühe `return false`; geteilte Enden entstehen von selbst
+  (0x71001CEE30, 0x7100FE96E4).

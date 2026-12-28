@@ -6,9 +6,9 @@ void Fn_7100A5EB30(void* out, CInputStream& in, const LooseDataScope& scope) __a
 
 struct PropsA5EA50 {
     u8 _00[0x8];
-    IdAndGuid mUnk08;  // 0x08
+    IdAndGuid mIdGuid08;  // 0x08
     u8 _1C[0x4];
-    u8 mUnk20[0x1];    // 0x20
+    u8 mUnk20[0x1];       // 0x20
 };
 
 void ReadPropsA5EA50(PropsA5EA50* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A5EA50");
@@ -24,7 +24,7 @@ void ReadPropsA5EA50(PropsA5EA50* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;  // count 1000
                 ReadIdAndGuid(&tmp, in);  // count 1000
-                p->mUnk08 = tmp;  // count 1000
+                p->mIdGuid08 = tmp;  // count 1000
             }
             break;  // count 1000
         case 0xFDDD8D35:

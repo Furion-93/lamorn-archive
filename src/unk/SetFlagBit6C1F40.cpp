@@ -7,18 +7,18 @@ struct Msg {
     u32 mValue;  // 0x04
 };
 
-struct Obj6C1F40 {
+struct Object {
     u8 _00[0x2D8];
     u16 mFlags;  // 0x2D8
 };
 
-void Notify(Obj6C1F40* self, void* ctx, const Msg* msg) __asm__("Fn_71006C1FB0");  // 0x71006C1FB0
+void Notify(Object* self, void* ctx, const Msg* msg) __asm__("Fn_71006C1FB0");  // 0x71006C1FB0
 
-bool SetFlagBit(Obj6C1F40* self, void* ctx, bool on, bool notify)
+bool SetFlagBit(Object* self, void* ctx, bool on, bool notify)
     __asm__("_Z16SetFlagBit6C1F40P9Obj6C1F40Pvbb");  // 0x71006C1F40
 
 // 0x71006C1F40
-bool SetFlagBit(Obj6C1F40* self, void* ctx, bool on, bool notify) {  // hot 100000
+bool SetFlagBit(Object* self, void* ctx, bool on, bool notify) {  // hot 100000
     bool cur = (self->mFlags & 2) != 0;
     if (cur == on)
         return false;

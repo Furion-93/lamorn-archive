@@ -1,5 +1,5 @@
 // Small functions of range A. Names are guesses.
-#include "types.h"
+#include "math/Types.h"
 #include "util/Opaque.h"
 
 namespace nn::os {
@@ -97,28 +97,25 @@ KindRefRecord MakeEmptyKindRecord() {
     return KindRefRecord{1, 0x19, 0, empty};
 }
 
-struct Vec3Raw {
-    f32 x, y, z;
-};
 struct IdVec3 {
     u32 mId;
-    Vec3Raw mVec;
+    Vec3 mVec;
 };
 struct Quad4 {
     u32 v[4];
 };
-extern const IdVec3 g_71013C2B50[];  // 0x71013C2B50
-extern const IdVec3 g_71013C2C40[];  // 0x71013C2C40
-extern Quad4 g_710182EFA0;           // 0x710182EFA0
+extern const IdVec3 g_71013C2B50[];                       // 0x71013C2B50
+extern const IdVec3 g_71013C2C40[];                       // 0x71013C2C40
+extern Quad4 gDefaultBlendColor __asm__("g_710182EFA0");  // 0x710182EFA0
 
 struct PresetState {
-    s32 mHandle;    // 0x00
-    u32 mKind;      // 0x04
-    s32 mPreset;    // 0x08
-    Vec3Raw mA;     // 0x0C
-    Vec3Raw mB;     // 0x18
-    Quad4 mExtra;   // 0x24
-    s32 mLast;      // 0x34
+    s32 mHandle;   // 0x00
+    u32 mKind;     // 0x04
+    s32 mPreset;   // 0x08
+    Vec3 mA;       // 0x0C
+    Vec3 mB;       // 0x18
+    Quad4 mExtra;  // 0x24
+    s32 mLast;     // 0x34
 
     void Init(s32 preset);  // 0x710029A698
 };
@@ -130,7 +127,7 @@ void PresetState::Init(s32 preset) {
     mPreset = preset;
     mA = g_71013C2B50[preset].mVec;
     mB = g_71013C2C40[preset].mVec;
-    mExtra = g_710182EFA0;
+    mExtra = gDefaultBlendColor;
     mLast = -1;
 }
 

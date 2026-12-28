@@ -1,4 +1,4 @@
-// Sets a count from a property object of the world's holder: 1 when it is not ready or empty, at most 128, and applies
+// Sets a count from a property object of its owner's holder: 1 when it is not ready or empty, at most 128, and applies
 // it when asked for (what is counted is not known, "voices" in the file name is a guess of the draft). Names are
 // guesses.
 #include "types.h"
@@ -37,13 +37,13 @@ struct Holder {
     Settings* mSettings;  // 0x2D8
 };
 
-struct World {
+struct SettingsOwner {
     u8 _00[0x38];
     Holder* mHolder;  // 0x38
 };
 
 struct Count;
-void ApplyCount(World* world, u16 count, Count* v) __asm__("Fn_71005BBAE0");  // 0x71005BBAE0
+void ApplyCount(SettingsOwner* owner, u16 count, Count* v) __asm__("Fn_71005BBAE0");  // 0x71005BBAE0
 
 struct Count {
     u8 _00[8];
@@ -53,17 +53,17 @@ struct Count {
     u8 _0B;
     bool mApply;    // 0x0C
 
-    void Update(World* world) __asm__("_ZN12Voices5BBB586UpdateEP11World5BBB58");  // 0x71005BBB58
+    void Update(SettingsOwner* owner) __asm__("_ZN12Voices5BBB586UpdateEP11World5BBB58");  // 0x71005BBB58
 };
 
 // M: the original clamps to 128 first and then to 1, and zero-extends the count for the call
 // (clang swaps the clamps and drops the mask)
 // 0x71005BBB58
-void Count::Update(World* world) {
+void Count::Update(SettingsOwner* owner) {
     if (!mEnabled)
         return;
     s32 count = 1;
-    Settings* s = world->mHolder->mSettings;
+    Settings* s = owner->mHolder->mSettings;
     if (IsReady(s, nullptr)) {
         Info* info = s->mInfo;
         if (!info) {
@@ -78,5 +78,5 @@ void Count::Update(World* world) {
     n = n > 1 ? n : (s16)1;
     mCount = (u8)n;
     if (mApply)
-        ApplyCount(world, (u16)n, this);
+        ApplyCount(owner, (u16)n, this);
 }

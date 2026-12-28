@@ -10,15 +10,15 @@ void ReadProperties5D78BC(void* out, CInputStream& in, const LooseDataScope& sco
 
 struct Props12CF220 {
     u8 _00[0x8];
-    u8 mUnk08[0x2C];  // 0x08
-    u8 mUnk34[0x8];   // 0x34
-    u8 mUnk3C[0x8];   // 0x3C
-    u8 mUnk44[0x8];   // 0x44
-    u8 mUnk4C[0xC];   // 0x4C
-    u8 mUnk58[0x10];  // 0x58
-    f32 mUnk68;       // 0x68
-    f32 mUnk6C;       // 0x6C
-    f32 mUnk70;       // 0x70
+    u8 mProps08[0x2C];  // 0x08
+    u8 mProps34[0x8];   // 0x34
+    u8 mProps3C[0x8];   // 0x3C
+    u8 mProps44[0x8];   // 0x44
+    u8 mProps4C[0xC];   // 0x4C
+    u8 mUnk58[0x10];    // 0x58
+    f32 mUnk68;         // 0x68
+    f32 mUnk6C;         // 0x6C
+    f32 mUnk70;         // 0x70
 };
 
 void ReadProps12CF220(Props12CF220* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71012CF220");
@@ -31,19 +31,19 @@ void ReadProps12CF220(Props12CF220* p, CInputStream& in, const LooseDataScope& s
         u16 size = in.ReadShort();  // count 1000
         switch (id) {  // count 1000
         case 0x05C9A009:
-            ReadProperties5D78BC(&p->mUnk08, in, scope);  // count 1000
+            ReadProperties5D78BC(&p->mProps08, in, scope);  // count 1000
             break;  // count 1000
         case 0x42392758:
-            ReadProperties450F94(&p->mUnk34, in, scope);  // count 1000
+            ReadProperties450F94(&p->mProps34, in, scope);  // count 1000
             break;  // count 1000
         case 0x6C24EED6:
-            ReadProperties450F94(&p->mUnk3C, in, scope);  // count 1000
+            ReadProperties450F94(&p->mProps3C, in, scope);  // count 1000
             break;  // count 1000
         case 0x5DF3E9A2:
-            ReadProperties450F94(&p->mUnk44, in, scope);  // count 1000
+            ReadProperties450F94(&p->mProps44, in, scope);  // count 1000
             break;  // count 1000
         case 0x176D8387:
-            ReadProperties450F94(&p->mUnk4C, in, scope);  // count 1000
+            ReadProperties450F94(&p->mProps4C, in, scope);  // count 1000
             break;  // count 1000
         case 0x4C52D1A7:
             Fn_71012CF420(&p->mUnk58, in, scope);  // count 1000

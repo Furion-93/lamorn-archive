@@ -1,8 +1,9 @@
 // Small accessors and helpers found together in the next.py list. Names are guesses.
+#include "math/Constants.h"
+#include "math/Directions.h"
 #include "math/Transform.h"
+#include "math/Types.h"
 
-extern const f32 kSmallEps __asm__("g_71013BEEAC");  // 1e-5
-extern const Matrix34 kIdentityMatrix34;  // 0x71013C0168
 extern const u32 kCrc32Table[256];  // 0x71013C416C
 extern const f32 kMicrosPerSecond __asm__("g_71013BEACC");  // 1e6
 
@@ -18,7 +19,7 @@ bool IsIdle(const State* s) __asm__("_Z12IsIdle2E794CPK11State2E794C");  // 0x71
 // 0x71002E794C: standing still and not busy
 bool IsIdle(const State* s) {
     u8 busy = s->mBusy;
-    bool still = __builtin_fabsf(s->mSpeed) < kSmallEps;
+    bool still = __builtin_fabsf(s->mSpeed) < kEpsilon;
     return busy == 0 && still;
 }
 
@@ -36,16 +37,12 @@ const Matrix34* GetMatrix(const Pose* p, u16 index) __asm__("_Z15GetMatrix7215BC
 const Matrix34* GetMatrix(const Pose* p, u16 index) {
     s32 n = p->mCount;
     const Matrix34* m = &p->mMatrices[index];
-    return index < n ? m : &kIdentityMatrix34;
+    return index < n ? m : &kIdentityMatrix;
 }
 
 struct Box {
     f32 min[3];
     f32 max[3];
-};
-
-struct Vec3 {
-    f32 x, y, z;
 };
 
 Vec3 BoxCenter(const Box* b) __asm__("_Z15BoxCenter048F28PK9Box048F28");  // 0x7100048F28

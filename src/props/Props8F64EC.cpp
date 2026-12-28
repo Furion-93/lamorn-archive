@@ -6,8 +6,8 @@ void ReadProps8F65AC(void* out, CInputStream& in, const LooseDataScope& scope) _
 
 struct Props8F64EC {
     u8 _00[0x8];
-    u8 mUnk08[0x38];  // 0x08
-    bool mUnk40;      // 0x40
+    u8 mProps08[0x38];  // 0x08
+    bool mUnk40;        // 0x40
 };
 
 void ReadProps8F64EC(Props8F64EC* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71008F64EC");
@@ -20,7 +20,7 @@ void ReadProps8F64EC(Props8F64EC* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 1004
         switch (id) {  // count 1004
         case 0x2D7F6D81:
-            ReadProps8F65AC(&p->mUnk08, in, scope);
+            ReadProps8F65AC(&p->mProps08, in, scope);
             break;
         case 0x708CC7A9:
             ReadBool(&p->mUnk40, in, scope);  // count 4

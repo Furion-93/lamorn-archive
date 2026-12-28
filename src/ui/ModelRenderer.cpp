@@ -1,4 +1,5 @@
 // ModelRenderer: see include/ui/ModelRenderer.h.
+#include "game/EntityWorld.h"
 #include "ui/ModelRenderer.h"
 
 #include "ui/ConstructImageRenderer.h"
@@ -102,36 +103,30 @@ u32 AllocateSwitch(ModelSwitches* switches, CEntityComponent* owner, const u32* 
 bool IsSwitch(u32 modelSwitch) __asm__("Fn_7100388850");  // 0x7100388850, false for -1
 void InitSwitch(ModelSwitches* switches, u32 modelSwitch, bool on) __asm__("Fn_7100EC3574");  // 0x7100EC3574
 
-struct ModelContext {
-    struct Names {
-        virtual void V00();
-        virtual void V08();
-        virtual void V10();
-        virtual void V18();
-        virtual void V20();
-        virtual void V28();
-        virtual void V30();
-        virtual void V38();
-        virtual void V40();
-        virtual void V48();
-        virtual void V50();
-        virtual void V58();
-        virtual void V60();
-        virtual void V68();
-        virtual void V70();
-        virtual void V78();
-        virtual void V80();
-        virtual void V88();
-        virtual void V90();
-        virtual void V98();
-        virtual void VA0();
-        virtual u16 GetUnk94(const IdGuid* name);  // +0xA8, for ImageNode::mUnk94
-    };
-
-    u8 _00[0x6F0270];
-    Names* mNames;  // 0x6F0270
-    u8 _6F0278[0x6F02A0 - 0x6F0278];
-    ModelSwitches* mSwitches;  // 0x6F02A0
+// EntityWorld::mUpdater, which also numbers names
+struct ModelNames {
+    virtual void Unk00();
+    virtual void Unk08();
+    virtual void Unk10();
+    virtual void Unk18();
+    virtual void Unk20();
+    virtual void Unk28();
+    virtual void Unk30();
+    virtual void Unk38();
+    virtual void Unk40();
+    virtual void Unk48();
+    virtual void Unk50();
+    virtual void Unk58();
+    virtual void Unk60();
+    virtual void Unk68();
+    virtual void Unk70();
+    virtual void Unk78();
+    virtual void Unk80();
+    virtual void Unk88();
+    virtual void Unk90();
+    virtual void Unk98();
+    virtual void UnkA0();
+    virtual u16 GetUnk94(const IdGuid* name);  // +0xA8, for ImageNode::mUnk94
 };
 
 extern ENGINE_API const void* const vt_AssetRequest[] __asm__("gAssetEntryVt53DBCC");  // GOT entry 0x7101823BD8
@@ -158,7 +153,7 @@ struct InlineNodeDesc : ModelNodeDesc {
 // 0x71003866C8
 void ModelRenderer::Attach(StateContext* ctx, CEntityComponent* owner, const ImageDrawStyle* style,
                            RendererCalls* calls) {
-    ModelContext* context = (ModelContext*)ctx;
+    EntityWorld* context = (EntityWorld*)ctx;
     DestroyWeakUvRate(&mModel.mUvRate);
     mModel.mUvRate = {NoAnimation(), nullptr};
     DestroyWeakUvPhase(&mModel.mUvPhase);
@@ -168,8 +163,8 @@ void ModelRenderer::Attach(StateContext* ctx, CEntityComponent* owner, const Ima
 
     const ModelSource* source = GetSource();
     if (!source->mModel.mData[0])
-        if (!source->mModel.mData[1])                                      // warm 2
-            return ReportLoaded((u8*)ctx + 0x38, owner->mId, nullptr, 0);  // warm 2
+        if (!source->mModel.mData[1])                                       // warm 2
+            return RequestDelete(EntitiesOf(ctx), owner->mId, nullptr, 0);  // warm 2
 
     const EntityInfo* entity = owner->mEntity;
     Mtx34 transform = ScaledTransform(entity);
@@ -186,12 +181,12 @@ void ModelRenderer::Attach(StateContext* ctx, CEntityComponent* owner, const Ima
                 source->mUnk46 << 4 | source->mUnk48 << 5 | source->mUnk49 << 6 | source->mUnk4A << 7 |
                 source->mUnk4B << 8 | source->mUnk3F << 9 | !source->mUnk4C << 11;
     if (source->mNeedsSwitch | source->mHasSwitch) {
-        ModelSwitches* switches = context->mSwitches;          // warm 4
+        ModelSwitches* switches = (ModelSwitches*)context->mModelSwitches;          // warm 4
         u32 world = GetWorldId(entity);                        // warm 4
         mSwitch = AllocateSwitch(switches, owner, &world, 0);  // warm 4
     }
     LoadedModel model(
-        gAssetLoader->Load(MakeRequest(0x434D444C, &source->mModel, GetSceneKey(owner->mEntity))));  // 'CMDL'
+        gAssetLoader->Load(MakeRequest('CMDL', &source->mModel, GetSceneKey(owner->mEntity))));
     mSlot = AllocateSlot(((ModelWorld*)owner->mEntity->calls)->mSlots, this);
 
     InlineNodeDesc desc;
@@ -218,12 +213,12 @@ void ModelRenderer::Attach(StateContext* ctx, CEntityComponent* owner, const Ima
         mModel.mNode->mUnk94 = source->mUnk3D ? 5 : 4;  // warm 1
     } else if (source->mHasSwitch) {
         if (IsSwitch(mSwitch))                                             // warm 1
-            InitSwitch(context->mSwitches, mSwitch, source->mIsSwitchOn);  // warm 1
+            InitSwitch((ModelSwitches*)context->mModelSwitches, mSwitch, source->mIsSwitchOn);  // warm 1
     }
     if (source->mUnk58.mId != IdGuid::kNone) {
         if (!GetSource()->mUnk3C)                                           // warm 1
             if (ModelNode* node = mModel.mNode.mPtr)                        // warm 1
-                node->mUnk94 = context->mNames->GetUnk94(&source->mUnk58);  // warm 1
+                node->mUnk94 = ((ModelNames*)context->mUpdater)->GetUnk94(&source->mUnk58);  // warm 1
     }
 
     ModelNode* node = mModel.mNode.mPtr;

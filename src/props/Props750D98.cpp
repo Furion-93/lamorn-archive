@@ -7,10 +7,10 @@ void ReadProps599B20(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct Props750D98 {
     u8 _00[0x8];
-    u8 mUnk08[0x20];     // 0x08
-    StreamCurve mUnk28;  // 0x28
-    f32 mUnk58;          // 0x58
-    bool mUnk5C;         // 0x5C
+    u8 mProps08[0x20];     // 0x08
+    StreamCurve mCurve28;  // 0x28
+    f32 mUnk58;            // 0x58
+    bool mUnk5C;           // 0x5C
 };
 
 void ReadProps750D98(Props750D98* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100750D98");
@@ -23,13 +23,13 @@ void ReadProps750D98(Props750D98* p, CInputStream& in, const LooseDataScope& sco
         u16 size = ReadShortHot(in);  // count 3422
         switch (id) {  // count 3422
         case 0xE28CFBDB:
-            ReadProps599B20(&p->mUnk08, in, scope);  // count 2000
+            ReadProps599B20(&p->mProps08, in, scope);  // count 2000
             break;  // count 2000
         case 0x7D09F3A5:
             ReadBool(&p->mUnk5C, in, scope);  // count 444
             break;  // count 444
         case 0x7076A0D6:
-            ReadCurveInto(&p->mUnk28, in, scope);  // count 666
+            ReadCurveInto(&p->mCurve28, in, scope);  // count 666
             break;  // count 666
         case 0x12B9D381:
             ReadFloat(&p->mUnk58, in, scope);  // count 296

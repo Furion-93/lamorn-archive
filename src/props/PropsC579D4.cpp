@@ -8,27 +8,27 @@ void ReadProps34A530(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct PropsC579D4 {
     u8 _00[0x8];
-    u8 mUnk08[0x8];  // 0x08
-    u8 mUnk10[0x1];  // 0x10
+    u8 mProps08[0x8];  // 0x08
+    u8 mProps10[0x1];  // 0x10
 };
 
 void ReadPropsC579D4(PropsC579D4* p, CInputStream& in, const LooseDataScope& scope);
 
 // 0x7100C579D4
-void ReadPropsC579D4(PropsC579D4* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadPropsC579D4(PropsC579D4* p, CInputStream& in, const LooseDataScope& scope) {  // hot 1000000000
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShortInline(); i < n; i++) {  // inline ReadShortInline
-        u32 id = ReadLongHot(in);
-        u16 size = in.ReadShortInline();  // inline ReadShortInline
+    for (s32 i = 0, n = ReadCountRare(in); i < n; i++) {
+        u32 id = ReadLongRare(in);  // count 3000000000
+        u16 size = ReadShortRare(in);
         switch (id) {
         case 0xC01D6C51:
-            ReadProps34A530(&p->mUnk08, in, scope);
+            ReadProps34A530(&p->mProps08, in, scope);  // count 123456789
             break;
         case 0x57FA81DF:
-            ReadProps34A530(&p->mUnk10, in, scope);
+            ReadProps34A530(&p->mProps10, in, scope);  // count 123456789
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 10999
             break;
         }
     }

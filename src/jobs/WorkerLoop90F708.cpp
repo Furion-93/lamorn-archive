@@ -6,7 +6,7 @@
 // Status M: synth states tools/synth/WorkerLoop90F708.py (--real --no-step-in) REAL-EQUAL 88 %; the rest are
 // the compare-and-swap retries of the lock-free pops (only reached under contention).
 #include "jobs/Job.h"
-#include "render/RenderDevice.h"
+#include "jobs/RunOneJob.h"
 
 namespace nn {
 namespace os {
@@ -44,45 +44,13 @@ struct TickInfo {
 };
 extern TickInfo gTickInfo;  // 0x710182A040
 
-extern const f32 kOverflowPeriod90F708 __asm__("g_71013BEF88");  // 0.04 s
+extern const f32 kOverflowPeriod __asm__("g_71013BEF88");  // 0.04 s
 
-// a fixed-capacity array with the count in front (src/jobs/JobQueue.cpp)
-template <typename T, u32 kCapacity>
-struct TFixedArray {
-    void PushBack(const T& value) { mItems[mCount++] = value; }
-    T* begin() { return mItems; }
-    T* end() { return mItems + mCount; }
-
-    s32 mCount;
-    T mItems[kCapacity];
-};
-
-// JobQueue::RunOneJob's body (src/jobs/JobQueue.cpp)
-[[gnu::always_inline]] static inline void RunOneJob90F708(JobQueue* self, u64 laneMask) {
-    TFixedArray<JobLaneRef*, 4> lanes;
-    lanes.mCount = 0;
-    if (laneMask & 1)
-        lanes.PushBack(&self->mLanes.mLanes[0]);
-    if (laneMask & 2)
-        lanes.PushBack(&self->mLanes.mLanes[1]);
-    if (laneMask & 4)
-        lanes.PushBack(&self->mLanes.mLanes[2]);
-    if (laneMask & 8)
-        lanes.PushBack(&self->mLanes.mLanes[3]);
-    for (JobLaneRef* lane : lanes) {
-        JobBase* job;
-        if (lane->mLane->Pop(job) && job) {
-            [[clang::noinline]] self->Run(job);
-            return;
-        }
-    }
-}
-
-void WorkerLoop90F708(JobQueue* queue, u64 laneMask, MultiWait* wait, const u8* running) __asm__("fn_710090F708");
+void WorkerLoop(JobQueue* queue, u64 laneMask, MultiWait* wait, const u8* running) __asm__("fn_710090F708");
 
 // 0x710090F708
-void WorkerLoop90F708(JobQueue* queue, u64 laneMask, MultiWait* wait, const u8* running) {
-    TFixedArray<JobLaneRef*, 4> lanes;
+void WorkerLoop(JobQueue* queue, u64 laneMask, MultiWait* wait, const u8* running) {
+    JobLaneList lanes;
     lanes.mCount = 0;
     if (laneMask & 1)
         lanes.PushBack(&queue->mLanes.mLanes[0]);
@@ -109,7 +77,7 @@ void WorkerLoop90F708(JobQueue* queue, u64 laneMask, MultiWait* wait, const u8* 
         }
         if (--idle != 0)
             continue;
-        if (gTickInfo.ToSeconds(nn::os::GetSystemTick().value - lastOverflow) >= kOverflowPeriod90F708) {
+        if (gTickInfo.ToSeconds(nn::os::GetSystemTick().value - lastOverflow) >= kOverflowPeriod) {
             lastOverflow = gTickInfo.Now();
             for (;;) {
                 JobBase* job;
@@ -118,7 +86,7 @@ void WorkerLoop90F708(JobQueue* queue, u64 laneMask, MultiWait* wait, const u8* 
                     break;
                 }
                 while (!queue->mLanes.mLanes[job->mQueue].TryPush(job))
-                    RunOneJob90F708(queue, 1ull << job->mQueue);
+                    RunOneJobInline(queue, 1ull << job->mQueue);
             }
         }
         for (;;) {

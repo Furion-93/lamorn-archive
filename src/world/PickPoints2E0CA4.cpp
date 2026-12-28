@@ -12,9 +12,8 @@ struct Handle {
 };
 // the entity of a component, or the one that stands for it
 struct LinkedPlace : MatrixOwner {
-    bool IsActive() const { return (*((const u8*)this + 0x1C) & 0xF8) == 0xD8; }
 };
-LinkedPlace* ResolveParamObject(Handle handle, World* world)
+LinkedPlace* FindEntityBehind(Handle handle, World* world)
     __asm__("_Z24ResolveParamObject06289012Handle062890P11World062890");
 
 void PutOnGround(EntityWorld* world, AudioVec3* pos) __asm__("Fn_71002DB3D0");  // 0x71002DB3D0
@@ -22,10 +21,10 @@ void Settle(EntityWorld* world, AudioVec3* pos, void* source, f32 distance)
     __asm__("_Z10Init2E2570P9Obj2E2570PhS1_f");  // 0x71002E2570
 
 [[gnu::always_inline]] static inline const Matrix34* GetMatrixOf(EntityWorld* world, u32 handle) {
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return nullptr;
-    EntityBase* component = world->mEntries[handle & 0x1FFFF].mEntity;
-    if (!component || component->mHandle != handle || (component->mFlags & 6) != 2)
+    EntityBase* component = world->mEntries[SlotOf(handle)].mEntity;
+    if (!component || component->mHandle != handle || !IsAlive(component))
         return nullptr;
     MatrixOwner* entity = (MatrixOwner*)((CEntityComponent*)component)->mEntity;
     return entity && entity->mState ? &entity->mState->mMatrix : nullptr;
@@ -67,7 +66,7 @@ void PickPlaces(Spawner* self, EntityWorld* world, const EntityPlace* source, s3
     places.Reserve(linked.mCount > count ? linked.mCount : count);  // inline Reserve
     if (linked.mCount != 0) {
         for (u32 *handle = linked.mData, *end = linked.mData + linked.mCount; handle != end; handle++) {
-            LinkedPlace* place = ResolveParamObject(Handle{*handle}, (World*)world);
+            LinkedPlace* place = FindEntityBehind(Handle{*handle}, (World*)world);
             if (place && place->IsActive())
                 places.Push(&place->mState->mMatrix);  // inline Push
         }

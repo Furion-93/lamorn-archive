@@ -81,18 +81,19 @@ u64* FindSortedU64(u64* first, u64* last, const u64* key) __asm__("_Z19FindSorte
     return last;
 }
 
-struct SortedByteMap17C08 {
+struct SortedByteMap {
     s32 mCount;          // 0x00
     Record20* mRecords;  // 0x08
     u8 mUnk10[8];
     u8* mValues;         // 0x18, one byte per record
 };
 
-u8* FindSortedByte17C08(const SortedByteMap17C08* map, const u32* key);  // 0x7100017C08
+u8* FindSortedByte17C08(const SortedByteMap* map, const u32* key)
+    __asm__("_Z19FindSortedByte17C08PK18SortedByteMap17C08PKj");  // 0x7100017C08
 
 // M: the lower_bound eor form (see MarkSortedRecord20)
 // 0x7100017C08
-u8* FindSortedByte17C08(const SortedByteMap17C08* map, const u32* key) {
+u8* FindSortedByte17C08(const SortedByteMap* map, const u32* key) {
     Record20* first = map->mRecords;
     Record20* last = first + map->mCount;
     Record20* data = first;

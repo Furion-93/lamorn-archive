@@ -2,6 +2,7 @@
 // Goes through the links of a component that have a certain kind and lead to a component of a certain type. A link can
 // stand for several components; the cursor finds the next one, the iterator also keeps a copy of the link's value.
 // Names are guesses.
+#include "game/EntityHandle.h"
 #include "ui/ComponentLinks.h"
 #include "util/SharedPtr.h"
 
@@ -29,7 +30,7 @@ public:
 };
 extern const void* const kActiveFilterVtable[] __asm__("g_71017BDB50");  // 0x71017BDB50
 
-// only components that are enabled and active (its test is IsHandleInStateECB84C)
+// only components that are enabled and active (its test is IsActiveHandle)
 struct ActiveFilter {
     [[gnu::always_inline]] ActiveFilter() : mVtable(kActiveFilterVtable) {}
     operator const LinkFilter*() const { return (const LinkFilter*)this; }
@@ -58,13 +59,13 @@ protected:
         : mObjects(objects),
           mLinks(&((LinkedDef*)self->mDef)->mLinks),
           mSelf(self),
-          mObjects2((u8*)ctx + 0x38),
+          mObjects2(EntitiesOf(ctx)),
           mKind(kind),
           mFilter(filter) {}
 };
 struct LinkQuery : LinkKindQuery {
     LinkQuery(CEntityComponent* self, StateContext* ctx, u32 kind, u32 type, const LinkFilter* filter = nullptr)
-        : LinkKindQuery((u8*)ctx + 0x38, self, ctx, kind, nullptr), mType(type), mTypedFilter(filter) {}
+        : LinkKindQuery(EntitiesOf(ctx), self, ctx, kind, nullptr), mType(type), mTypedFilter(filter) {}
 
     u32 mType;                       // 0x30
     const LinkFilter* mTypedFilter;  // 0x38, asked for the components of the type
@@ -75,7 +76,7 @@ SIZE_ASSERT(LinkQuery, 0x40);
 struct PlainLinkQuery {
     [[gnu::always_inline]] PlainLinkQuery(CEntityComponent* self, StateContext* ctx, u32 kind,
                                            const LinkFilter* filter = nullptr)
-        : mLinks(&((LinkedDef*)self->mDef)->mLinks), mSelf(self), mObjects((u8*)ctx + 0x38), mKind(kind),
+        : mLinks(&((LinkedDef*)self->mDef)->mLinks), mSelf(self), mObjects(EntitiesOf(ctx)), mKind(kind),
           mFilter(filter) {}
     // from the table of components, 0x38 bytes into the world
     [[gnu::always_inline]] PlainLinkQuery(CEntityComponent* self, ComponentTable* table, u32 kind,
@@ -106,7 +107,7 @@ struct LinkCursor {
         mTargets.mHasRange = false;
         mTargets.mUnk20 = 0xFFFFFFFF;
         mTargets.mUnk28[0] = mTargets.mUnk28[1] = mTargets.mUnk28[2] = mTargets.mUnk28[3] = 0;
-        mTargets.mHandle = 0xFFFFFFFF;
+        mTargets.mHandle = kNullHandle;
     }
 
     static LinkValue* GetEnd(const LinkKindQuery* query) {
@@ -164,7 +165,7 @@ struct PlainLinkCursor {
         mTargets.mHasRange = false;
         mTargets.mUnk20 = 0xFFFFFFFF;
         mTargets.mUnk28[0] = mTargets.mUnk28[1] = mTargets.mUnk28[2] = mTargets.mUnk28[3] = 0;
-        mTargets.mHandle = 0xFFFFFFFF;
+        mTargets.mHandle = kNullHandle;
         if (query->mLinks->mCount != 0)
             Next();
     }

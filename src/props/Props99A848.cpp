@@ -6,11 +6,11 @@ u32 ReadEnumMap6C67C0(CInputStream& in) __asm__("_Z17ReadEnumMap6C67C0R12CInputS
 
 struct Props99A848 {
     u8 _00[0x8];
-    IdAndGuid mUnk08;  // 0x08
-    u32 mUnk1C;        // 0x1C
-    f32 mUnk20;        // 0x20
-    bool mUnk24;       // 0x24
-    bool mUnk25;       // 0x25
+    IdAndGuid mIdGuid08;  // 0x08
+    u32 mUnk1C;           // 0x1C
+    f32 mUnk20;           // 0x20
+    bool mUnk24;          // 0x24
+    bool mUnk25;          // 0x25
 };
 
 void ReadProps99A848(Props99A848* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710099A848");
@@ -26,7 +26,7 @@ void ReadProps99A848(Props99A848* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;  // count 2000
                 ReadIdAndGuid(&tmp, in);  // count 2000
-                p->mUnk08 = tmp;  // count 2000
+                p->mIdGuid08 = tmp;  // count 2000
             }
             break;  // count 2000
         case 0x08922D7E:

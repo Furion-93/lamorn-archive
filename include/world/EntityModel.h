@@ -17,10 +17,10 @@ Mtx34 GetJointToWorld(const AnimatedCharacter* character, u32 joint)
 
 // FNV-1a
 [[gnu::always_inline]] inline u32 HashJointName(const u8* name, s32 length) {
-    u32 hash = 0x811C9DC5;
+    u32 hash = kFnvStart;
 #pragma nounroll
     for (s32 i = 0; i < length; ++i)
-        hash = (hash ^ name[i]) * 0x01000193;
+        hash = FnvStep(hash, name[i]);
     return hash;
 }
 

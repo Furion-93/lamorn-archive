@@ -3,11 +3,11 @@
 #include "stream/PropertyReaders.h"
 
 struct Props11D6168 {
-    StreamString mUnk00;  // 0x00
-    StreamString mUnk18;  // 0x18
-    f32 mUnk30;           // 0x30
-    f32 mUnk34;           // 0x34
-    bool mUnk38;          // 0x38
+    StreamString mString00;  // 0x00
+    StreamString mString18;  // 0x18
+    f32 mUnk30;              // 0x30
+    f32 mUnk34;              // 0x34
+    bool mUnk38;             // 0x38
 };
 
 void ReadProps11D6168(Props11D6168* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71011D6168");
@@ -20,10 +20,10 @@ void ReadProps11D6168(Props11D6168* p, CInputStream& in, const LooseDataScope& s
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0xA0454EA4:
-            ReadString(&p->mUnk00, in, scope);  // count 10000
+            ReadString(&p->mString00, in, scope);  // count 10000
             break;  // count 10000
         case 0x6B0C2E2A:
-            ReadString(&p->mUnk18, in, scope);  // count 10000
+            ReadString(&p->mString18, in, scope);  // count 10000
             break;  // count 10000
         case 0xFEEFBD59:
             ReadFloat(&p->mUnk30, in, scope);  // count 10000

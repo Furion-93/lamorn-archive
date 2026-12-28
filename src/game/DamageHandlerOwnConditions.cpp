@@ -1,8 +1,10 @@
 // What the rules of a damage handler can ask for about one entity alone: how it moves, what is left of its health, what
 // holds it. The conditions have names of four letters, see DamageHandlerConditions.cpp. Most of the components are only
 // known by the number of their type.
+#include "game/ComponentTypes.h"
 #include "game/EntityLookup.h"
 #include "game/HitSource.h"
+#include "math/Constants.h"
 #include "ui/ComponentLinks.h"
 #include "util/FastMath.h"
 
@@ -23,7 +25,6 @@ using Vec = Collider::Vec;
 }  // namespace
 
 extern const OwnConditionNames* const kOwnConditionNames[2] __asm__("g_71017CCCE0");  // 0x71017CCCE0, by side
-extern const f32 kAlmostZero __asm__("g_71013BEE0C");                                 // 0x71013BEE0C, 0.0001
 
 // what is known of the components
 struct UnkCDB24FAD {
@@ -33,7 +34,7 @@ struct UnkCDB24FAD {
     u8 mUnk718;  // 0: xHRE, 1 to 3: xKNB
 };
 struct UnkA60A6693 {
-    enum : u32 { kType = 0xA60A6693 };
+    enum : u32 { kType = kTypeMoveState };
     enum State : u32 { kSTA = 0, kFAL = 1, kFLY = 2, kSWM = 3, kBUR = 4, kIWC = 5 };  // after the conditions
 
     u8 _00[0xC8];
@@ -42,13 +43,13 @@ struct UnkA60A6693 {
     State mState;  // 0xD8
 };
 struct Unk21C57D2B {
-    enum : u32 { kType = 0x21C57D2B };
+    enum : u32 { kType = kTypeCharacterPhysics };
 
     // the record in the world
     struct Body {
         [[gnu::always_inline]] bool IsAlmostZeroE4() const {
-            return __builtin_fabsf(mUnkE4.x) < kAlmostZero && __builtin_fabsf(mUnkE4.y) < kAlmostZero &&
-                   __builtin_fabsf(mUnkE4.z) < kAlmostZero;
+            return __builtin_fabsf(mUnkE4.x) < kNearEpsilon && __builtin_fabsf(mUnkE4.y) < kNearEpsilon &&
+                   __builtin_fabsf(mUnkE4.z) < kNearEpsilon;
         }
 
         u32 mHandle;
@@ -99,14 +100,19 @@ struct Unk3449A5DF {
     u8 _00[0xD0];
     u32 mUnkD0;
 };
+// a component with the handle of an UnkC0366DC7, which is a cover point (kTypeCoverPoint in ai/AiEntity.h)
+struct CoverUser {
+    u8 _00[0x38];
+    u32 mCoverPoint;  // 0x38
+};
 struct UnkC0366DC7 {
-    enum : u32 { kType = 0xC0366DC7 };
+    enum : u32 { kType = kTypeCoverPoint };
 };
 struct Unk9E73EB5D {
     enum : u32 { kType = 0x9E73EB5D };
 
     u8 _00[0xB4];
-    u32 mUnkB4;  // handle, its entity has at 0x38 the handle of an UnkC0366DC7
+    u32 mUnkB4;  // handle, of a CoverUser
     u32 mUnkB8;  // handle, of an Unk97422C3F
     u8 _BC[0x3FA - 0xBC];
     bool mUnk3FA;
@@ -124,7 +130,7 @@ struct UnkC1C02476 {
     bool mUnk190;
 };
 struct Unk931B692F {
-    enum : u32 { kType = 0x931B692F };
+    enum : u32 { kType = kTypeInteraction };
 
     struct Item {
         u8 _000[0x158];
@@ -164,7 +170,7 @@ struct EntityBox {
 };
 struct PlaneSet;
 struct Box;
-bool TestBox(const PlaneSet* planes, const Box* box)
+bool IsBoxInFrustum(const PlaneSet* planes, const Box* box)
     __asm__("_Z13TestBox1B51E0PK14PlaneSet1B51E0PK9Box1B51E0");  // 0x71001B51E0
 
 // what the world shows, at 0x6F0298 of it
@@ -220,7 +226,7 @@ struct WorldView {
         const Camera* camera = mCamera;
         if (mView->SeesAll())  // inline SeesAll
             return true;  // cold
-        return TestBox((const PlaneSet*)camera->mFrustum, (const Box*)&box);
+        return IsBoxInFrustum((const PlaneSet*)camera->mFrustum, (const Box*)&box);
     }
 
     const Camera* mCamera;
@@ -279,7 +285,7 @@ template <typename T>
     EntityBase* e;
     if (side) {
         handle = FindHandle((const EntityComponents*)entity, T::kType);  // cold // inline FindHandle
-        if (handle == 0xFFFFFFFF)                                        // cold
+        if (handle == kNullHandle)                                       // cold
             return nullptr;                                              // cold
         e = FindAliveEntity((EntityWorld*)ctx, handle);                  // cold
         e = cast ? cast(e) : Cast<T>(e);                                 // cold
@@ -329,15 +335,15 @@ template <typename T>
 }
 
 [[gnu::always_inline]] inline EntityBase* GetEntity(EntityEntry* entries, u32 handle) {
-    EntityBase* e = entries[handle & 0x1FFFF].mEntity;
+    EntityBase* e = entries[SlotOf(handle)].mEntity;
     e->GetTypeId();  // of a check that is gone
     return e;
 }
 
 [[gnu::always_inline]] inline bool IsInICV(StateContext* ctx, const Unk9E73EB5D* unk) {
     EntityEntry* entries = ((EntityWorld*)ctx)->mEntries;
-    const EntityBase* target = GetEntity(entries, unk->mUnkB4);
-    u32 handle = *(const u32*)((const u8*)target + 0x38);
+    const auto* target = (const CoverUser*)GetEntity(entries, unk->mUnkB4);
+    u32 handle = target->mCoverPoint;
     if (!FindTypedEntityOnceIn(entries, handle, UnkC0366DC7::kType))  // inline FindTypedEntityOnceIn
         return false;  // cold
     const auto* other = (const Unk97422C3F*)GetEntity(entries, unk->mUnkB8);

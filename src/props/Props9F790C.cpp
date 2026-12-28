@@ -7,11 +7,11 @@ void Fn_71009F7A70(void* out, CInputStream& in, const LooseDataScope& scope) __a
 
 struct Props9F790C {
     u8 _00[0x8];
-    u8 mUnk08[0x40];      // 0x08
-    u8 mUnk48[0x10];      // 0x48
-    StreamGuid mUnk58;    // 0x58
-    StreamString mUnk68;  // 0x68
-    bool mUnk80;          // 0x80
+    u8 mProps08[0x40];       // 0x08
+    u8 mUnk48[0x10];         // 0x48
+    StreamGuid mAsset58;     // 0x58
+    StreamString mString68;  // 0x68
+    bool mUnk80;             // 0x80
 };
 
 void ReadProps9F790C(Props9F790C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71009F790C");
@@ -27,17 +27,17 @@ void ReadProps9F790C(Props9F790C* p, CInputStream& in, const LooseDataScope& sco
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk58 = tmp;
+                p->mAsset58 = tmp;
             }
             break;
         case 0xF81269D4:
-            ReadProps4509A8(&p->mUnk08, in, scope);
+            ReadProps4509A8(&p->mProps08, in, scope);
             break;
         case 0xD233BA98:
             Fn_71009F7A70(&p->mUnk48, in, scope);
             break;
         case 0x212D5A06:
-            ReadString(&p->mUnk68, in, scope);
+            ReadString(&p->mString68, in, scope);
             break;
         case 0xC1F1BC65:
             ReadBool(&p->mUnk80, in, scope);

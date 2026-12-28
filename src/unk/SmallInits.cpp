@@ -1,4 +1,5 @@
 // Small constructors, getters and copies found bottom-up (next.py). Names are guesses.
+#include "math/Types.h"
 #include "res/AssetRequest.h"
 #include "util/DefaultId20.h"
 
@@ -110,14 +111,11 @@ void InitDefaultId(DefaultId20* id) {
 }
 
 // --- 0x71011D5578: copies two floats
-struct Float2 {
-    f32 x, y;
-};
 
-void CopyFloat2(const Float2* src, Float2* dst);  // 0x71011D5578
+void CopyFloat2(const Vec2* src, Vec2* dst) __asm__("_Z10CopyFloat2PK6Float2PS_");  // 0x71011D5578
 
 // 0x71011D5578
-void CopyFloat2(const Float2* src, Float2* dst) {
+void CopyFloat2(const Vec2* src, Vec2* dst) {
     dst->x = src->x;
     dst->y = src->y;
 }

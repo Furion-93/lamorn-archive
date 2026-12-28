@@ -74,31 +74,34 @@ private:
     nn::os::MutexType* mMutex;
 };
 
-// 0x7100DC9BB8: the audio engine (AudioEngine, include/audio/AudioEngine.h)
-void UpdateUnk50DF8(void* obj) {
-    AudioEngine* p = (AudioEngine*)obj;
-    ScopedLock lock(p->mutex());
-    p->UpdateStep1();
-    p->UpdateVoiceSlots();
-    p->UpdateStep3();
+void UpdateAudioEngine(void* object) __asm__("_Z14UpdateUnk50DF8Pv");
+
+// 0x7100DC9BB8
+void UpdateAudioEngine(void* object) {
+    AudioEngine* engine = (AudioEngine*)object;
+    ScopedLock lock(engine->mutex());
+    engine->UpdateStep1();
+    engine->UpdateVoiceSlots();
+    engine->UpdateStep3();
 }
 
 bool Unk33078_InnerA(void* inner);          // 0x7100DCE19C
 bool Unk33078_InnerB(void* inner);          // 0x7100DCE1A4
 
-// 0x7100DD1E88: the audio player list (AudioPlayerList, include/audio/AudioEngine.h)
-void UpdateUnk33078(void* obj) {  // hot 1
-    AudioPlayerList* p = (AudioPlayerList*)obj;
-    p->Update(1.0f);
-    if (p->mPlayers.mCount != 0)
-        return;
-    if (Unk33078_InnerA(p->mDevice.mPtr))
-        return;
-    if (Unk33078_InnerB(p->mDevice.mPtr))
-        return;
-    Unk33078_InnerC(p->mDevice.mPtr);
-}
+void UpdateAudioPlayers(void* object) __asm__("_Z14UpdateUnk33078Pv");
 
+// 0x7100DD1E88
+void UpdateAudioPlayers(void* object) {  // hot 1
+    AudioPlayerList* players = (AudioPlayerList*)object;
+    players->Update(1.0f);
+    if (players->mPlayers.mCount != 0)
+        return;
+    if (Unk33078_InnerA(players->mDevice.mPtr))
+        return;
+    if (Unk33078_InnerB(players->mDevice.mPtr))
+        return;
+    Unk33078_InnerC(players->mDevice.mPtr);
+}
 
 // 0x7100E7E24C
 void DrawDebugStats(DebugStats* stats) {

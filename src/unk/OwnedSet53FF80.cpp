@@ -1,15 +1,9 @@
 // Destructor of an object with four owned objects (destroyed through vtable +0x08, the pointer
 // cleared first) and an array of 0x48-byte records that own one object each. Names are guesses.
 #include "types.h"
+#include "util/OwnedObject.h"
 
 void Free(void* ptr);  // 0x7100002A38
-
-
-class OwnedObject {
-public:
-    virtual void Unk00();
-    virtual void Delete();  // +0x08
-};
 
 struct OwnedPtr {
     OwnedObject* mPtr;
@@ -27,7 +21,6 @@ struct Record {
     u8 mUnk18[0x30];
 };
 static_assert(sizeof(Record) == 0x48);
-
 
 struct OwnedSet {
     OwnedPtr mA;       // 0x00

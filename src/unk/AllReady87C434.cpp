@@ -15,7 +15,7 @@ struct ChildEntry {
     Child* mChild;  // 0x08
 };
 
-struct Group87C434 {
+struct Group {
     u8 _00[8];
     s32 mCount;                  // 0x08
     ChildEntry* mEntries;  // 0x10
@@ -24,11 +24,11 @@ struct Group87C434 {
     u8 _22C[0x24A - 0x22C];
     u8 mEnabled;  // 0x24A
 
-    bool AllReady(void* a, void* b);  // 0x710087C434
+    bool AllReady(void* a, void* b) __asm__("_ZN11Group87C4348AllReadyEPvS0_");  // 0x710087C434
 };
 
 // 0x710087C434
-bool Group87C434::AllReady(void* a, void* b) {
+bool Group::AllReady(void* a, void* b) {
     if (!mEnabled ||
         mDelay > 0.0f)
         return false;

@@ -1,5 +1,7 @@
 // build-flags: -fno-builtin-memcpy -fno-builtin-memset -mllvm -sink-common-insts=false
 // CImageWidget: see include/ui/ImageWidget.h.
+#include "game/ComponentTypes.h"
+#include "game/EntityWorld.h"
 #include "ui/ImageWidget.h"
 #include "ui/CharacterRenderer.h"
 #include "ui/CrowdRenderer.h"
@@ -30,10 +32,6 @@ struct SpriteAnimationValue {
     bool mUnk30;      // 0x30
 };
 
-struct WorldClock {
-    f32 mScale;  // 0x00
-    f32 mStep;   // 0x04, seconds since the last tick
-};
 struct ImagePosition {
     f32 x, y, z;
 };
@@ -46,30 +44,12 @@ struct EntityTransform {
     return (const EntityTransform*)entity->ref;
 }
 
-extern const f32 kEpsilon __asm__("g_71013BEEAC");  // 0x71013BEEAC, 1e-5
-
 struct SceneVolumes;
 u32 FindVolume(SceneVolumes* volumes, u8 layer, const void* box, bool plain, bool flagged)
     __asm__("Fn_71002B660C");  // 0x71002B660C
 
-// the parts of the context that are used here
-struct ImageContext {
-    u8 _00[8];
-    s32 mKind;                       // 0x000008
-    u8 _0C[0x6F0270 - 0xC];
-    void* mNames;                    // 0x6F0270
-    u8 _6F0278[8];
-    u8* mDrawContext;                // 0x6F0280
-    u8 _6F0288[0x10];
-    PlayerSession* mSession;         // 0x6F0298
-    void* mModelSwitches;            // 0x6F02A0
-    u8 _6F02A8[0x38];
-    WorldClock* mClock;              // 0x6F02E0
-    SceneVolumes* mVolumes;          // 0x6F02E8
-};
-static_assert(__builtin_offsetof(ImageContext, mVolumes) == 0x6F02E8);
-[[gnu::always_inline]] static inline ImageContext* Image(StateContext* ctx) {
-    return (ImageContext*)ctx;
+[[gnu::always_inline]] static inline EntityWorld* WorldOf(StateContext* ctx) {
+    return (EntityWorld*)ctx;
 }
 
 // the positions that are compared with the player's by turns (src/world/ProximitySlotsF0E4EC.cpp), for the images with
@@ -94,7 +74,7 @@ struct ProximitySlot {
     bool mNear;          // 0x15
 };
 struct ProximityGroup {
-    static constexpr u32 kType = 0x0289CF4F;
+    static constexpr u32 kType = kTypeProximityGroup;
 
     u8 _00[0x30];
     ProximityGroupProps* mProps;  // 0x30
@@ -273,14 +253,14 @@ u32 CImageWidget::GetClassType() const {
 
 // the scene of the component's entity
 [[gnu::always_inline]] static inline const TSharedPtr<ImageScene>* GetScene(const CEntityComponent* self) {
-    return (const TSharedPtr<ImageScene>*)((u8*)self->mEntity->calls + 0x90);
+    return &self->mEntity->calls->mScene;
 }
 
 // profile: _ZNK12CImageWidget13GetDrawTargetEP12StateContext
 [[gnu::always_inline]] inline const TSharedPtr<ImageScene>* CImageWidget::GetDrawTarget(StateContext* ctx) const {
     if (mProps->mDrawTarget == ImageWidgetProps::kTargetContext) {
-        if (Image(ctx)->mKind != 1)  // warm
-            return (const TSharedPtr<ImageScene>*)(Image(ctx)->mDrawContext + 0x50);  // warm
+        if (WorldOf(ctx)->mKind != 1)  // warm
+            return (const TSharedPtr<ImageScene>*)((u8*)WorldOf(ctx)->mDrawContext + 0x50);  // warm
     }
     return GetScene(this);
 }
@@ -315,7 +295,7 @@ void CImageWidget::Activate(StateContext* ctx) {
 [[gnu::noinline]] void CImageWidget::UpdateVolume(StateContext* ctx) {
     if (mProps->mDrawTarget == ImageWidgetProps::kTargetContext)
         return;
-    if (!Image(ctx)->mVolumes || !mImage.mRenderer)
+    if (!WorldOf(ctx)->mVolumes || !mImage.mRenderer)
         return;
     u8 plainByte = mProps->mUseVolumes, flaggedByte = mProps->mUseFlaggedVolumes;
     bool flagged = flaggedByte != 0;
@@ -333,7 +313,7 @@ void CImageWidget::Activate(StateContext* ctx) {
     box.mSize[1] = y;
     box.mSize[2] = z;
     ImageRenderer* renderer = mImage.mRenderer;
-    renderer->SetVolume(FindVolume(Image(ctx)->mVolumes, layer, &box, plain, flagged));
+    renderer->SetVolume(FindVolume(WorldOf(ctx)->mVolumes, layer, &box, plain, flagged));
 }
 
 // 0x71010074D4
@@ -354,7 +334,7 @@ void CImageWidget::OnLinksResolved(StateContext* ctx) {
         ProximitySlot& entry = group->mSlots[slot];
         bool active = IsActive();
         f32 distance = radius;
-        entry.mEntity = *(const u32*)((const u8*)mEntity + 0x18);
+        entry.mEntity = mEntity->id;
         entry.mPosition = GetTransform(mEntity)->mPosition;
         entry.mRadiusSquared = distance * distance;
         entry.mActive = active;
@@ -468,8 +448,8 @@ void CImageWidget::RegisterTickers() {
         if (!model)
             return;
         StartAnimationTicker(active);
-        const u8* events = *(const u8**)((u8*)model->mAsset + 0xA0);
-        if (events && (*(const u16*)(events + 0xC) & 8)) {
+        const CharacterAsset::Animations* animations = model->mAsset->mAnimations;
+        if (animations && animations->Has(CharacterAsset::Animations::kUnk8)) {
             EventCall call = {this, &CImageWidget::OnModelEvent, nullptr};
             Take(mModelEvents, SubscribeCharacter(character, &call));
         }
@@ -481,7 +461,7 @@ void CImageWidget::RegisterTickers() {
 // profile: _ZNK12CImageWidget11GetTimeStepEP12StateContextf
 [[gnu::always_inline]] inline f32 CImageWidget::GetTimeStep(StateContext* ctx, f32 dt) const {
     if (!mProps->mUseOwnTimeStep)
-        return Image(ctx)->mClock->mStep;  // cold
+        return WorldOf(ctx)->mClock->mStep;  // cold
     return dt;
 }
 
@@ -509,17 +489,17 @@ void CImageWidget::TickAnimation(StateContext* ctx, f32 dt) {
     if (!renderer)
         return;
     if (CharacterRenderer* character = renderer->AsCharacter()) {
-        WorldClock* const* clock = &Image(ctx)->mClock;
+        WorldClock* const* clock = &WorldOf(ctx)->mClock;
         f32 step = dt;
         if (!mProps->mUseOwnTimeStep)
             step = (*clock)->mStep;  // cold
-        const u8* calls = (const u8*)mEntity->calls;
-        bool frozen = (calls[0x3ECF] != 0) & (calls[0x3ED0] == 0);
+        const SceneCalls* calls = mEntity->calls;
+        bool frozen = (calls->mFreezesAnimations != 0) & (calls->mKeepsAnimations == 0);
         if (!character->IsMoving() || character->mPaused || !character->mCharacter)
             return;
         if (!(character->mFlags & ImageRenderer::kUseOwnTimeStep))
             step = (*clock)->mStep;  // cold
-        MoveCharacter(character->mCharacter, frozen & ((const u8*)clock)[0x648], step);
+        MoveCharacter(character->mCharacter, frozen & WorldOf(ctx)->mFreezesAnimations, step);
     } else if (CrowdRenderer* other = renderer->AsCrowd()) {
         if (!other->IsMoving() || !other->mInstances)
             return;
@@ -569,13 +549,13 @@ void CImageWidget::TickPlacement(StateContext* ctx, f32 dt) {
     if (maxDistance > 0.0f) {
         const f32(*at)[4] = GetTransform(mEntity)->mToWorld;  // warm
         f32 x = at[0][3], y = at[1][3], z = at[2][3];  // warm
-        const PlayerHandle* player = Image(ctx)->mSession->mPlayer;  // warm
+        const PlayerHandle* player = ((PlayerSession*)WorldOf(ctx)->mView)->mPlayer;  // warm
         const u32* handle;
         if (player->mUnk188)  // warm
             handle = &player->mUnk188->mHandle;  // cold
         else
             handle = player->mUnk190 ? &player->mUnk190->mHandle : &player->mHandle;  // warm
-        const EntityInfo* entity = (const EntityInfo*)((EntityWorld*)ctx)->mEntries[*handle & 0x1FFFF].mEntity;  // warm
+        const EntityInfo* entity = (const EntityInfo*)((EntityWorld*)ctx)->mEntries[SlotOf(*handle)].mEntity;  // warm
         const f32(*to)[4] = GetTransform(entity)->mToWorld;  // warm
         x -= to[0][3];  // warm
         y -= to[1][3];  // warm
@@ -584,7 +564,7 @@ void CImageWidget::TickPlacement(StateContext* ctx, f32 dt) {
     }
     if (mHasPositionLink) {
         EntityFilter filter = {vt_ActiveFilter};  // warm
-        u32 handle = FindLinkedEntity(this, (u8*)ctx + 0x38, kLinkPosition, &filter);  // warm
+        u32 handle = FindLinkedEntity(this, EntitiesOf(ctx), kLinkPosition, &filter);  // warm
         const CEntityComponent* component = nullptr;
         if (handle != (u32)-1)  // warm
             component = (CEntityComponent*)FindAliveEntity((EntityWorld*)ctx, handle);  // warm
@@ -743,9 +723,9 @@ void CImageWidget::HandleMessage(StateContext* ctx, Message* msg) {
     if (!renderer)
         return;
     if (renderer->GetType() == kTypeModel)
-        SetModelName(renderer, ctx, (const u8*)value + 8);
+        SetModelName(renderer, ctx, &value->i);
     else if (CharacterRenderer* character = renderer->AsCharacter())
-        SetCharacterName(character, ctx, (const u8*)value + 8);
+        SetCharacterName(character, ctx, &value->i);
 }
 
 [[gnu::always_inline]] static inline void SetPart(ImageRenderer* renderer, u32 index, bool visible) {
@@ -783,7 +763,7 @@ void CImageWidget::HandleMessage(StateContext* ctx, Message* msg) {
         return;
     ModelRenderer* model = (ModelRenderer*)mImage.mRenderer;
     if (model->GetSource()->mHasSwitch)
-        SetModelSwitchOf(Image(ctx)->mModelSwitches, model->mSwitch, on);
+        SetModelSwitchOf(WorldOf(ctx)->mModelSwitches, model->mSwitch, on);
 }
 
 // 0x710081B09C

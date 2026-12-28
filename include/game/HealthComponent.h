@@ -2,6 +2,7 @@
 // CHealthComponent (component type 0xBDE4AB05, vtable 0x71017DBAC8): takes damage for an entity whose health is kept by
 // another object. Components that the entity links to can change the damage first. Its listeners are told about each
 // damage, and damage over time runs here as in the damage component. The name of the class and all others are guesses.
+#include "game/ComponentTypes.h"
 #include "game/DamageComponent.h"
 #include "game/HealthResult.h"
 #include "ui/SendStateFrom.h"
@@ -67,7 +68,7 @@ private:
     }
 };
 
-// an own or linked component of type 0x6027B2CE that is told about damage
+// an own or linked component of type kTypeDamageWatcher that is told about damage
 struct DamageWatcher {
     // component: DamageInfo::mSourceComponent
     void OnDamage(EntityWorld* world, const DamageInfo& info, u32 component) __asm__("Fn_7100678714");  // 0x7100678714
@@ -108,16 +109,13 @@ struct CollisionSettings {
 class CHealthComponent : public TPropsComponent<HealthComponentProps> {
 public:
     enum : u32 {
-        kTypeHealth = 0xBDE4AB05,
         // messages
         kMsgDamage = 0x696164D5,
         kMsgKill = 0x40CEDDA1,
         kMsgForgetRecent = 0xF879237F,
         kMsgSetHealth = 0xBF9B2587,
 
-        kTypeDamageWatcher = 0x6027B2CE,
         kTypeDamageModifier = 0x7328C8EB,
-        kTypeRestarter = 0x7DB10F4C,
         kClassCollider = 0x3F069BE4,
         kLinkModifier = 0x4954A807,
         // states of a connection: a damage over time begins, one has ended

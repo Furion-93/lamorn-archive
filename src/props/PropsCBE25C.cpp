@@ -3,18 +3,18 @@
 #include "stream/PropertyReaders.h"
 
 struct PropsCBE25C {
-    IdAndGuid mUnk00;   // 0x00
-    StreamGuid mUnk14;  // 0x14
-    f32 mUnk24;         // 0x24
-    f32 mUnk28;         // 0x28
-    f32 mUnk2C;         // 0x2C
-    f32 mUnk30;         // 0x30
-    f32 mUnk34;         // 0x34
-    f32 mUnk38;         // 0x38
-    bool mUnk3C;        // 0x3C
-    bool mUnk3D;        // 0x3D
-    bool mUnk3E;        // 0x3E
-    bool mUnk3F;        // 0x3F
+    IdAndGuid mIdGuid00;  // 0x00
+    StreamGuid mAsset14;  // 0x14
+    f32 mUnk24;           // 0x24
+    f32 mUnk28;           // 0x28
+    f32 mUnk2C;           // 0x2C
+    f32 mUnk30;           // 0x30
+    f32 mUnk34;           // 0x34
+    f32 mUnk38;           // 0x38
+    bool mUnk3C;          // 0x3C
+    bool mUnk3D;          // 0x3D
+    bool mUnk3E;          // 0x3E
+    bool mUnk3F;          // 0x3F
 };
 
 void ReadPropsCBE25C(PropsCBE25C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100CBE25C");
@@ -33,14 +33,14 @@ void ReadPropsCBE25C(PropsCBE25C* p, CInputStream& in, const LooseDataScope& sco
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk14 = tmp;
+                p->mAsset14 = tmp;
             }
             break;
         case 0x114BECEE:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk00 = tmp;
+                p->mIdGuid00 = tmp;
             }
             break;
         case 0x3531D633:

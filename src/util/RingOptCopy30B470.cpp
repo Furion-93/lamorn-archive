@@ -1,8 +1,7 @@
 // Copies a range of a ring buffer of {key, optional 0x30-byte value} items (given as two
 // {ring, index} iterators) into a plain array. Names are guesses.
 #include "types.h"
-
-void CopyBytes(void* dst, const void* src, size_t size) __asm__("memcpy");
+#include "util/Bytes.h"
 
 struct OptItem {
     u32 mKey;          // 0x00

@@ -3,15 +3,15 @@
 #include "stream/PropertyReaders.h"
 
 void Fn_710052B570(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710052B570");
-u32 Fn_710052BC80(CInputStream& in) __asm__("Fn_710052BC80");
+u32 ReadEnum52BC80(CInputStream& in) __asm__("Fn_710052BC80");
 
 struct PropsC28A3C {
     u8 _00[0x8];
-    StreamGuid mUnk08;        // 0x08
+    StreamGuid mGuid08;       // 0x08
     u8 mSoundGroups[0x20];    // 0x18
     StreamString mStringKey;  // 0x38
-    StreamString mUnk50;      // 0x50
-    u32 mUnk68;               // 0x68
+    StreamString mString50;   // 0x50
+    u32 mEnum68;              // 0x68
     f32 mActiveEventDelay;    // 0x6C
     f32 mInactiveEventDelay;  // 0x70
     u32 mPriority;            // 0x74
@@ -41,7 +41,7 @@ void ReadPropsC28A3C(PropsC28A3C* p, CInputStream& in, const LooseDataScope& sco
             {
                 StreamGuid tmp;
                 ReadGuid(&tmp, &in);
-                p->mUnk08 = tmp;
+                p->mGuid08 = tmp;
             }
             break;
         case 0x79AE3474:  // AudioEqEffect.SoundGroups
@@ -66,13 +66,13 @@ void ReadPropsC28A3C(PropsC28A3C* p, CInputStream& in, const LooseDataScope& sco
             ReadString(&p->mStringKey, in, scope);
             break;
         case 0x8087F769:  // 655c5175.StringKey
-            ReadString(&p->mUnk50, in, scope);
+            ReadString(&p->mString50, in, scope);
             break;
         case 0xE26A9727:  // AudioEqEffect.Priority
             ReadLongValue(&p->mPriority, in, scope);
             break;
         case 0x798B5308:
-            p->mUnk68 = Fn_710052BC80(in);
+            p->mEnum68 = ReadEnum52BC80(in);
             break;
         case 0x5480135E:  // AudioEqEffect.PitchCents
             ReadLongValue(&p->mPitchCents, in, scope);

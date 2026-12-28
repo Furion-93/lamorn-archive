@@ -4,8 +4,8 @@
 
 struct Props11398F4 {
     u8 _00[0x8];
-    StreamCurve mUnk08;  // 0x08
-    StreamCurve mUnk38;  // 0x38
+    StreamCurve mCurve08;  // 0x08
+    StreamCurve mCurve38;  // 0x38
 };
 
 void ReadProps11398F4(Props11398F4* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71011398F4");
@@ -18,10 +18,10 @@ void ReadProps11398F4(Props11398F4* p, CInputStream& in, const LooseDataScope& s
         u16 size = in.ReadShort();  // count 1000
         switch (id) {  // count 1000
         case 0x0B030FC5:
-            ReadCurveInto(&p->mUnk08, in, scope);  // count 1000
+            ReadCurveInto(&p->mCurve08, in, scope);  // count 1000
             break;  // count 1000
         case 0xCFAF27B4:
-            ReadCurveInto(&p->mUnk38, in, scope);  // count 1000
+            ReadCurveInto(&p->mCurve38, in, scope);  // count 1000
             break;  // count 1000
         default:
             in.Skip(size);  // count 1

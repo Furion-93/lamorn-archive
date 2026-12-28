@@ -2,6 +2,7 @@
 #include "audio/AudioSlot.h"
 #include "audio/SoundShape.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 
 // counts references on a listener id: op 1 adds one, op 2 drops one; owner is the slot
 void UpdateListenerRef(ListenerId* id, s32 op, AudioSlot* owner);  // 0x71000A41E0
@@ -114,18 +115,18 @@ void DestroySlotNodeData(void* data) __asm__("Fn_7100B6E97C");  // 0x7100B6E97C
 
 // 0x7100B6E5D8: the slot's teardown (the members in reverse order)
 void AudioSlot::Reset() {
-    if (mBuffer3A0)
-        HeapFree(mBuffer3A0);  // cold
-    if (mBuffer390)
-        HeapFree(mBuffer390);  // cold
-    for (Node* node = mNodes; node != mNodesEnd;) {
-        Node* next = node->mNext;  // cold
+    if (mChannelGains.mData)
+        HeapFree(mChannelGains.mData);  // cold
+    if (mValues.mData)
+        HeapFree(mValues.mData);  // cold
+    for (SlotNode* node = mNodes.mFirst; node != mNodes.mEnd;) {
+        SlotNode* next = node->mNext;  // cold
         DestroySlotNodeData(node->mData);  // cold
         Free(node);  // cold
         node = next;  // cold
     }
-    mUnk240 = 0;
-    mNodeCount = 0;
+    mNodes.mSentinel[1] = nullptr;
+    mNodes.mSentinel[0] = nullptr;
     if (mRefs)
         HeapFree(mRefs);  // cold
     for (SlotVoice **v = mList, **end = mList + mListCount; v != end; v++)
@@ -148,13 +149,11 @@ void AudioSlot::Reset() {
         mSource.~SlotSourceRef();  // cold
 }
 
-extern const f32 kMinFrameTime;  // 0x71013BEEAC, 1e-5
-
 // move value towards target, by dt / time per call
 static inline f32 Approach(f32 value, f32 target, f32 time, f32 dt) {
     if (time > __FLT_EPSILON__) {
         f32 step = dt / time;
-        if (!(__builtin_fabsf(step) < kMinFrameTime)) {
+        if (!(__builtin_fabsf(step) < kEpsilon)) {
             if (target > value)
                 return Min(target, value + step);
             return Max(target, value - step);
@@ -250,7 +249,7 @@ void UpdateSlotSoundsFixed(AudioSlot* slot, SoundStates* states, void* channels,
                 for (AudioMixChannel *c = table->mItems, *end = c + table->mCount; c != end; c++) {
                     if (c->mActive && c->mSoundId == sound->mId && (c->mMask[channel >> 5] & (1u << (channel & 31)))) {
                         level = Max(level, c->mLevel);
-                        if (__builtin_fabsf(level - 1.0f) < kMinFrameTime) {
+                        if (__builtin_fabsf(level - 1.0f) < kEpsilon) {
                             level = 1.0f;
                             break;
                         }
@@ -285,12 +284,7 @@ struct ListenerRef {
     s32 mRefs;
     ListenerId mId;
 };
-struct ListenerRefs {
-    s32 mCount;
-    s32 mCapacity;
-    ListenerRef* mData;
-};
-extern ListenerRefs gListenerRefs;  // 0x7101850D48
+extern HeapArray<ListenerRef> gListenerRefs;  // 0x7101850D48
 void ReserveListenerRefs(s64 capacity);  // 0x71000A43D4
 
 struct ListenerWatcher {

@@ -4,10 +4,10 @@
 
 struct Props13478BC {
     u8 _00[0x8];
-    StreamCurve mUnk08;  // 0x08
-    StreamCurve mUnk38;  // 0x38
-    StreamCurve mUnk68;  // 0x68
-    bool mUnk98;         // 0x98
+    StreamCurve mCurve08;  // 0x08
+    StreamCurve mCurve38;  // 0x38
+    StreamCurve mCurve68;  // 0x68
+    bool mUnk98;           // 0x98
 };
 
 void ReadProps13478BC(Props13478BC* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71013478BC");
@@ -20,13 +20,13 @@ void ReadProps13478BC(Props13478BC* p, CInputStream& in, const LooseDataScope& s
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0xAF012D86:
-            ReadCurveInto(&p->mUnk08, in, scope);  // count 10000
+            ReadCurveInto(&p->mCurve08, in, scope);  // count 10000
             break;  // count 10000
         case 0xB8A41C10:
-            ReadCurveInto(&p->mUnk38, in, scope);  // count 10000
+            ReadCurveInto(&p->mCurve38, in, scope);  // count 10000
             break;  // count 10000
         case 0x0E407A66:
-            ReadCurveInto(&p->mUnk68, in, scope);  // count 10000
+            ReadCurveInto(&p->mCurve68, in, scope);  // count 10000
             break;  // count 10000
         case 0x22C7F5EC:
             ReadBool(&p->mUnk98, in, scope);  // count 10000

@@ -17,23 +17,23 @@ struct Target {
     bool mOwn;  // 0xD15
 };
 
-struct Ref6BE984 {
+struct Ref {
     u8 _00[0xA8];
     Target* mTarget;  // 0xA8
 };
 
-struct View6BE984 {
+struct View {
     u8 _00[0x224];
     s32 mOrigin;  // 0x224
     u8 _228[4];
     s32 mMode;  // 0x22C
 
-    s32 PosOf(const Ref6BE984* ref) const;  // 0x71006BE984
+    s32 PosOf(const Ref* ref) const __asm__("_ZNK10View6BE9845PosOfEPK9Ref6BE984");  // 0x71006BE984
 };
 
 // m: block order (the original keeps the flagged and inner paths out of line without tail duplication)
 // 0x71006BE984
-s32 View6BE984::PosOf(const Ref6BE984* ref) const {  // hot
+s32 View::PosOf(const Ref* ref) const {  // hot
     const Target* t = ref->mTarget;
     s32 own;
     if (mMode == 0)

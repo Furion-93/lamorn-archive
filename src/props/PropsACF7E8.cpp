@@ -6,22 +6,22 @@ void Fn_71008611B0(void* out, CInputStream& in, const LooseDataScope& scope) __a
 
 struct PropsACF7E8 {
     u8 _00[0x8];
-    u8 mUnk08[0x20];      // 0x08
-    StreamCurve mUnk28;   // 0x28
-    StreamCurve mUnk58;   // 0x58
-    StreamCurve mUnk88;   // 0x88
-    u32 mUnkB8;           // 0xB8
+    u8 mUnk08[0x20];         // 0x08
+    StreamCurve mCurve28;    // 0x28
+    StreamCurve mCurve58;    // 0x58
+    StreamCurve mCurve88;    // 0x88
+    u32 mUnkB8;              // 0xB8
     u8 _BC[0x4];
-    StreamString mUnkC0;  // 0xC0
-    StreamString mUnkD8;  // 0xD8
-    u8 mUnkF0[0x20];      // 0xF0
-    u8 mUnk110[0x20];     // 0x110
-    u32 mUnk130;          // 0x130
-    f32 mUnk134;          // 0x134
-    f32 mUnk138;          // 0x138
-    f32 mUnk13C;          // 0x13C
-    f32 mUnk140;          // 0x140
-    f32 mUnk144;          // 0x144
+    StreamString mStringC0;  // 0xC0
+    StreamString mStringD8;  // 0xD8
+    u8 mUnkF0[0x20];         // 0xF0
+    u8 mUnk110[0x20];        // 0x110
+    u32 mUnk130;             // 0x130
+    f32 mUnk134;             // 0x134
+    f32 mUnk138;             // 0x138
+    f32 mUnk13C;             // 0x13C
+    f32 mUnk140;             // 0x140
+    f32 mUnk144;             // 0x144
 };
 
 void ReadPropsACF7E8(PropsACF7E8* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100ACF7E8");
@@ -34,10 +34,10 @@ void ReadPropsACF7E8(PropsACF7E8* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();
         switch (id) {
         case 0x782A4F62:
-            ReadCurveInto(&p->mUnk28, in, scope);
+            ReadCurveInto(&p->mCurve28, in, scope);
             break;
         case 0x9C12A520:
-            ReadCurveInto(&p->mUnk88, in, scope);
+            ReadCurveInto(&p->mCurve88, in, scope);
             break;
         case 0x12B4FAE3:
             Fn_71008611B0(&p->mUnkF0, in, scope);
@@ -49,7 +49,7 @@ void ReadPropsACF7E8(PropsACF7E8* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnk140, in, scope);
             break;
         case 0x810F3DFB:
-            ReadCurveInto(&p->mUnk58, in, scope);
+            ReadCurveInto(&p->mCurve58, in, scope);
             break;
         case 0x12993A0E:
             Fn_71008611B0(&p->mUnk08, in, scope);
@@ -62,7 +62,7 @@ void ReadPropsACF7E8(PropsACF7E8* p, CInputStream& in, const LooseDataScope& sco
             }
             break;
         case 0x738E84F0:
-            ReadString(&p->mUnkC0, in, scope);
+            ReadString(&p->mStringC0, in, scope);
             break;
         case 0x0C1D2F99:
             ReadFloat(&p->mUnk138, in, scope);
@@ -74,7 +74,7 @@ void ReadPropsACF7E8(PropsACF7E8* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnk13C, in, scope);
             break;
         case 0xD737D75C:
-            ReadString(&p->mUnkD8, in, scope);
+            ReadString(&p->mStringD8, in, scope);
             break;
         case 0x62343811:
             ReadFloat(&p->mUnk144, in, scope);

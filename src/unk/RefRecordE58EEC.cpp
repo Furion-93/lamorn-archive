@@ -3,7 +3,7 @@
 
 extern const void* const kVtable[] __asm__("kVtableE58EEC");  // 0x71017B3BB0
 
-struct SourceE58EEC {
+struct Source {
     u64 mUnk00;
     RefCounted* mRef;  // 0x08, may be null
     u64 mUnk10;
@@ -20,11 +20,11 @@ struct RecordE58EEC {
     u32 mUnk30;        // 0x30
     u64 mUnk38;        // 0x38
 
-    RecordE58EEC(const SourceE58EEC* src);  // 0x7100E58EEC
+    RecordE58EEC(const Source* src) __asm__("_ZN12RecordE58EECC2EPK12SourceE58EEC");  // 0x7100E58EEC
 };
 
 // 0x7100E58EEC
-RecordE58EEC::RecordE58EEC(const SourceE58EEC* src) {
+RecordE58EEC::RecordE58EEC(const Source* src) {
     mVtable = kVtable;
     mUnk08 = src->mUnk00;
     mRef = src->mRef;

@@ -2,14 +2,14 @@
 // guesses.
 #include "types.h"
 
-struct Obj7D6758 {
+struct Object {
     virtual void _v00();
     virtual void _v08();
     virtual u32 TypeId() const;  // 0x10
 };
 
 struct Entry {
-    Obj7D6758* mObj;  // 0x00
+    Object* mObj;  // 0x00
     u64 m08;
 };
 
@@ -19,15 +19,15 @@ struct List {
     Entry* mEntries;  // 0x18
 };
 
-struct Owner7D6758 {
+struct Owner {
     u8 _00[0x08];
     List* mList;  // 0x08
 
-    Obj7D6758* FindByType() const;  // 0x71007D6758
+    Object* FindByType() const __asm__("_ZNK11Owner7D675810FindByTypeEv");  // 0x71007D6758
 };
 
 // 0x71007D6758
-Obj7D6758* Owner7D6758::FindByType() const {
+Object* Owner::FindByType() const {
     List* l = mList;
     if (!l)
         return nullptr;

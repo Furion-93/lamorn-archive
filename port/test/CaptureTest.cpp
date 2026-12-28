@@ -12,6 +12,8 @@
 
 #include "GlContext.h"
 
+#include <thread>
+#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -328,6 +330,42 @@ int main(int argc, char** argv) {
     std::printf("presented: (16,16) %d %d %d  (48,48) %d %d %d\n", at(16, 16)[0], at(16, 16)[1], at(16, 16)[2], at(48, 48)[0],
                 at(48, 48)[1], at(48, 48)[2]);
     CHECK(at(48, 48)[0] > 120 && at(48, 48)[0] < 136 && at(48, 48)[1] == 255 && at(48, 48)[2] > 56 && at(48, 48)[2] < 72);
+
+    // HidePicture: at once or softly to black, softly back; the image that is captured is long written
+    nvnCommandBufferBeginRecording(&cb);
+    for (int k = 0; k < 10; k++) draw(&rt, handle, grey);  // with fewer it is a loading screen
+    const uint64_t many = nvnCommandBufferEndRecording(&cb);
+    const auto green = [&](bool empty = false) {
+        if (!empty) nvnQueueSubmitCommands(&queue, 1, &many);
+        nvnQueuePresentTexture(&queue, &window, 0);
+        Gl<void (*)(unsigned, unsigned)>("glBindFramebuffer")(0x8CA8, fbo);
+        Gl<void (*)(int, int, int, int, unsigned, unsigned, void*)>("glReadPixels")(0, 0, 64, 64, 0x1908, 0x1401, px.data());
+        return (int)at(48, 48)[1];
+    };
+    const auto fades = [&](int to) {  // in steps, and never the other way; how many between black and the picture
+        int between = 0, before = green();
+        for (int k = 0; k < 200 && before != to; k++) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(20));
+            const int now = green();
+            CHECK(to ? now >= before : now <= before);
+            between += now > 0 && now < 255, before = now;
+        }
+        CHECK(before == to);
+        return between;
+    };
+    CHECK(green() == 255);
+    port::nvn::gl::HidePicture(1);
+    std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    CHECK(green() == 0);  // the image took longer than that
+    port::nvn::gl::HidePicture(60);
+    CHECK(green() == 0);
+    std::this_thread::sleep_for(std::chrono::milliseconds(80));
+    for (int k = 0; k < 20; k++) CHECK(green(true) == 255);  // its sign is to be seen, and the way back has not begun
+    CHECK(green() < 128);
+    CHECK(fades(255) >= 4);
+    port::nvn::gl::HidePicture(5000, true);
+    CHECK(green() > 0);
+    CHECK(fades(0) >= 4);
     std::printf(gFailures ? "FAILED\n" : "all checks passed\n");
     return gFailures ? 1 : 0;
 }

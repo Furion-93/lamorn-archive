@@ -11,7 +11,7 @@ struct Defaults {
     u32 mValue;  // 0x08
 };
 
-struct Comp7FCD20 {
+struct Comp {
     u8 _000[0x30];
     Defaults* mDefaults;  // 0x30
     u8 _038[0xEC];
@@ -21,12 +21,12 @@ struct Comp7FCD20 {
     Getter mGetter;       // 0x150
     void* mExtra;         // 0x160
 
-    const u32* Value();  // 0x71007FCD20
+    const u32* Value() __asm__("_ZN10Comp7FCD205ValueEv");  // 0x71007FCD20
 };
 
 // m: block order and the sunk load of the member pointer adjustment (the original loads it up front)
 // 0x71007FCD20
-const u32* Comp7FCD20::Value() {  // hot
+const u32* Comp::Value() {  // hot
     bool unbound = mGetter == nullptr;
     if (mTarget != nullptr || !unbound || mExtra != nullptr) {
         const u32* r = (mTarget->*mGetter)();  // cold

@@ -1,8 +1,7 @@
 // Destructors of string containers: a heap array of strings with an inline heap free, and a text with
 // an arena array of strings. Names are guesses.
 #include "unk/ArenaVector.h"
-
-extern const char kEmptyString[];  // 0x71013BF994
+#include "util/EmptyText.h"
 
 namespace {
 

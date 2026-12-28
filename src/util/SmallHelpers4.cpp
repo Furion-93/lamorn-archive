@@ -1,5 +1,5 @@
 // Small helpers, batch 4. Names are guesses.
-#include "types.h"
+#include "math/Functions.h"
 
 // ---- the duration of an animation (like Anim11830DC, its data keeps the flag at 0xD4)
 struct AnimKey {
@@ -108,26 +108,23 @@ void* PoolSlice::Write(size_t offset, const void* src, size_t size) {
 }
 
 // ---- one axis of an object's transform, picked by a mode (1/2: +-z, 3/4: +-x)
-struct Vec3 {
-    float x, y, z;
-};
 struct Transform {
     float m[3][4];  // rows; column 0 is x, column 2 is z
 };
-struct Node1200C38 {
+struct TransformNode {
     u8 unk00[0x38];
     Transform* mTransform;  // 0x38
 };
-struct Obj1200C38 {
+struct AxisSource {
     u8 unk00[0x20];
-    Node1200C38* mNode;  // 0x20
+    TransformNode* mNode;  // 0x20
     u8 unk28[0x2140];
     s32 mAxisMode;       // 0x2168
 };
-Vec3 GetAxis(const Obj1200C38* obj) __asm__("Fn_7101200C38");
+Vec3 GetAxis(const AxisSource* obj) __asm__("Fn_7101200C38");
 
 // 0x7101200C38
-Vec3 GetAxis(const Obj1200C38* obj) {
+Vec3 GetAxis(const AxisSource* obj) {
     const Transform* t;
     switch (obj->mAxisMode) {
     case 1:
@@ -152,7 +149,7 @@ struct Entry {
     u8 unk00[0x14];
     float mTime;  // 0x14
 };
-struct List112DE38 {
+struct List {
     s32 mCount;       // 0x00
     Entry* mEntries;  // 0x08
 };
@@ -161,15 +158,15 @@ struct Data {
     float mScale;  // 0x08
     bool mScaled;  // 0x0C
 };
-struct Obj112DE38 {
+struct Progress {
     u8 unk00[8];
     Data* mData;  // 0x08
 
-    float GetProgress(const List112DE38* list) const __asm__("Fn_710112DE38");
+    float GetProgress(const List* list) const __asm__("Fn_710112DE38");
 };
 
 // 0x710112DE38
-float Obj112DE38::GetProgress(const List112DE38* list) const {
+float Progress::GetProgress(const List* list) const {
     if (list->mCount == 0)
         return 0.0f;
     float sum = 0.0f;
@@ -215,17 +212,7 @@ void PackAngles(const InKey* in, OutKey* out, size_t count) {
 }
 
 // ---- the x/y of a child's position, optionally moved by a frame; 0, 0 when there is none
-struct Mtx34 {
-    f32 m[3][4];
-};
-struct Vec3f {
-    f32 x, y, z;
-};
-Vec3f Mtx34MulPoint(const Mtx34& m, const Vec3f& v);  // 0x710040C238
 
-struct Vec2 {
-    f32 x, y;
-};
 struct Pos {
     u8 unk00[0x98];
     f32 mX;  // 0x98
@@ -243,17 +230,17 @@ public:
 };
 struct ListD36C14;
 Child* FindChild(ListD36C14* list, u32 kind) __asm__("Fn_7100D35F00");  // 0x7100D35F00
-struct ObjD36C14 {
+struct ChildPosition {
     u8 unk00[8];
     u32 mState;                // 0x008
     u8 unk00C[0x474];
     ListD36C14* mChildren;     // 0x480
 
-    Vec2 GetChildXY(const Mtx34* frame) const __asm__("Fn_7100D36C14");
+    Vec2 GetChildXY(const Matrix34* frame) const __asm__("Fn_7100D36C14");
 };
 
 // 0x7100D36C14
-[[gnu::cold]] Vec2 ObjD36C14::GetChildXY(const Mtx34* frame) const {
+[[gnu::cold]] Vec2 ChildPosition::GetChildXY(const Matrix34* frame) const {
     f32 y = 0.0f;
     f32 x = 0.0f;
     if (mState <= 2 && mChildren) {
@@ -262,7 +249,7 @@ struct ObjD36C14 {
             x = pos->mX;
             y = pos->mY;
             if (frame) {
-                Vec3f r = Mtx34MulPoint(*frame, Vec3f{x, y, 0.0f});
+                Vec3 r = TransformPoint(*frame, Vec3{x, y, 0.0f});
                 x = r.x;
                 y = r.y;
             }
@@ -272,41 +259,39 @@ struct ObjD36C14 {
 }
 
 // ---- the rotation that turns an object's z axis onto a target direction (identity when disabled)
-struct Quat {
-    f32 w, x, y, z;
-};
-struct NodeF19B98 {
+struct AxisNode {
     u8 unk00[0x38];
-    const Mtx34* mTransform;  // 0x38
+    const Matrix34* mTransform;  // 0x38
 };
 struct Cfg {
     u8 unk00[8];
     bool mEnabled;  // 0x08
 };
-struct ObjF19B98;
-Vec3f TargetDir(ObjF19B98* self, const Vec3f* dir) __asm__("Fn_7100F19D00");             // 0x7100F19D00
-Quat RotationBetween(const Vec3f* from, const Vec3f* to) __asm__("Fn_71001B8A40");  // 0x71001B8A40
-struct ObjF19B98 {
+struct TurnToTarget;
+Vec3 TargetDir(TurnToTarget* self, const Vec3* dir) __asm__("Fn_7100F19D00");             // 0x7100F19D00
+// as RotationBetween, but also for (nearly) equal and opposite directions
+Quat RotationBetweenAny(const Vec3* from, const Vec3* to) __asm__("Fn_71001B8A40");  // 0x71001B8A40
+struct TurnToTarget {
     u8 unk00[0x20];
-    NodeF19B98* mNode;  // 0x20
+    AxisNode* mNode;  // 0x20
     u8 unk28[8];
     Cfg* mCfg;          // 0x30
 
-    Quat GetTurn(const Mtx34* frame) __asm__("Fn_7100F19B98");
+    Quat GetTurn(const Matrix34* frame) __asm__("Fn_7100F19B98");
 };
 
 // 0x7100F19B98
-Quat ObjF19B98::GetTurn(const Mtx34* frame) {
+Quat TurnToTarget::GetTurn(const Matrix34* frame) {
     if (!mCfg->mEnabled)
         return {1.0f, 0.0f, 0.0f, 0.0f};
-    Vec3f target;
+    Vec3 target;
     {
-        Vec3f dir = {frame->m[0][2], frame->m[1][2], frame->m[2][2]};
+        Vec3 dir = {frame->m[0][2], frame->m[1][2], frame->m[2][2]};
         target = TargetDir(this, &dir);
     }
-    const Mtx34* own = mNode->mTransform;
-    Vec3f axis = {own->m[0][2], own->m[1][2], own->m[2][2]};
-    return RotationBetween(&axis, &target);
+    const Matrix34* own = mNode->mTransform;
+    Vec3 axis = {own->m[0][2], own->m[1][2], own->m[2][2]};
+    return RotationBetweenAny(&axis, &target);
 }
 
 // ---- a value list with its first value replaced by a float (the object's own one when it has one)
@@ -332,7 +317,7 @@ TaggedValues* CopyPairs(TaggedValues* dst, u32 tag, const ValueList* src) __asm_
 Value MakeFloatValue(f32 value) __asm__("Fn_710077B4A4");    // 0x710077B4A4, {value, 2}
 f32 GetFloatValue(const Value* value) __asm__("Fn_7100AE1C7C");  // 0x7100AE1C7C
 
-struct ObjF8DDBC {
+struct ValueOverride {
     u8 unk00[0x40];
     f32 mValue;     // 0x40
     u8 unk44[0x28];
@@ -342,7 +327,7 @@ struct ObjF8DDBC {
 };
 
 // 0x7100F8DDBC
-TaggedValues ObjF8DDBC::Apply(void* unused, u32 tag, const TaggedValues* src) {
+TaggedValues ValueOverride::Apply(void* unused, u32 tag, const TaggedValues* src) {
     ValueList list;
     s64 count = src->mCount;
     list.mCount = count;

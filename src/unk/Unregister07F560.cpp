@@ -1,11 +1,7 @@
 // Tells the owner's listener about an entry (when it has data) and drops the owned object. Names are
 // guesses.
 #include "types.h"
-
-struct OwnedObject {
-    virtual void Unk00();
-    virtual void Destroy();  // +0x08
-};
+#include "util/OwnedObject.h"
 
 struct EntryListener {
     virtual void Unk00();
@@ -37,6 +33,6 @@ void ListenedEntry::Release() {
     }
     if (OwnedObject* obj = mObj) {
         mObj = nullptr;  // cold
-        obj->Destroy();  // cold
+        obj->Delete();  // cold
     }
 }

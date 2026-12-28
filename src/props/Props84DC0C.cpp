@@ -4,8 +4,8 @@
 
 struct Props84DC0C {
     u8 _00[0x8];
-    StreamString mUnk08;  // 0x08
-    f32 mUnk20;           // 0x20
+    StreamString mString08;  // 0x08
+    f32 mUnk20;              // 0x20
 };
 
 void ReadProps84DC0C(Props84DC0C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710084DC0C");
@@ -21,7 +21,7 @@ void ReadProps84DC0C(Props84DC0C* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnk20, in, scope);
             break;
         case 0xC3DB82CA:
-            ReadString(&p->mUnk08, in, scope);  // count 4
+            ReadString(&p->mString08, in, scope);  // count 4
             break;  // count 4
         default:
             in.Skip(size);  // cold

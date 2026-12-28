@@ -16,29 +16,27 @@ struct AttachmentProps {
 };
 
 struct alignas(64) Attachment : Component {
-    Attachment(ComponentCreateDesc* desc, const AttachmentProps* props)
-        : Component(desc),
+    [[gnu::always_inline]] Attachment(ComponentCreateDesc* desc)
+        : Component(desc, kAttachmentVtable),
           mListener(this, OnSignal),
           mListener2(this, OnSignal2),
-          mUnkD8(props->mUnk08),
-          mUnkDC(props->mUnk08),
-          mUnk104(props->mUnk0C),
-          mUnk108(props->mUnk10),
-          mUnk1C0(props->mUnk1C) {
-        vtable = kAttachmentVtable;
-    }
+          mUnkD8(Props<AttachmentProps>()->mUnk08),
+          mUnkDC(mUnkD8),
+          mUnk104(Props<AttachmentProps>()->mUnk0C),
+          mUnk108(Props<AttachmentProps>()->mUnk10),
+          mUnk1C0(Props<AttachmentProps>()->mUnk1C) {}
 
     u8 _038[0x40 - 0x38];
-    ComponentListener mListener;                                   // 0x040
-    ComponentListener mListener2;                                  // 0x080
-    u64 mUnkC0 = 0;                                                // 0x0C0
-    u32 mUnkC8[4] = {kNoHandle, kNoHandle, kNoHandle, kNoHandle};  // 0x0C8
-    u32 mUnkD8;                                                    // 0x0D8
-    u32 mUnkDC;                                                    // 0x0DC
-    u64 mUnkE0[4] = {};                                            // 0x0E0
-    u32 mUnk100 = kNoHandle;                                       // 0x100
-    u32 mUnk104;                                                   // 0x104
-    u32 mUnk108;                                                   // 0x108
+    ComponentListener mListener;                                           // 0x040
+    ComponentListener mListener2;                                          // 0x080
+    u64 mUnkC0 = 0;                                                        // 0x0C0
+    u32 mUnkC8[4] = {kNullHandle, kNullHandle, kNullHandle, kNullHandle};  // 0x0C8
+    u32 mUnkD8;                                                            // 0x0D8
+    u32 mUnkDC;                                                            // 0x0DC
+    u64 mUnkE0[4] = {};                                                    // 0x0E0
+    u32 mUnk100 = kNullHandle;                                             // 0x100
+    u32 mUnk104;                                                           // 0x104
+    u32 mUnk108;                                                           // 0x108
     u8 _10C[0x118 - 0x10C];
     bool mUnk118 = false;  // 0x118
     u8 _119[0x120 - 0x119];
@@ -57,6 +55,6 @@ Attachment* CreateAttachment(ComponentCreateDesc* desc)
     __asm__("_Z21CreateComponentBC2D30P19ComponentCreateDesc");
 
 // 0x7100BC2D30
-Attachment* CreateAttachment(ComponentCreateDesc* desc) {
-    return new (ComponentAlloc(desc->arena, sizeof(Attachment))) Attachment(desc, GetProps<AttachmentProps>(desc));
+Attachment* CreateAttachment(ComponentCreateDesc* desc) {  // hot 1
+    return new (ComponentAlloc(desc->arena, sizeof(Attachment))) Attachment(desc);  // count 100000 // inline ComponentAlloc
 }

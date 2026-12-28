@@ -13,18 +13,18 @@ struct Listener {
     u64 unk18;
 };
 
-struct Target6FB030 {
+struct Target {
     u8 unk000[0xFC];
     Value mScale;          // 0xFC
     u8 unk104[0x1A0 - 0x104];
     s32 mListenerCount;    // 0x1A0
     Listener* mListeners;  // 0x1A8
 
-    void SetScale(f32 scale, EntityWorld* world);  // 0x71006FB030
+    void SetScale(f32 scale, EntityWorld* world) __asm__("_ZN12Target6FB0308SetScaleEfP11EntityWorld");  // 0x71006FB030
 };
 
 // 0x71006FB030
-void Target6FB030::SetScale(f32 scale, EntityWorld* world) {  // hot 100000
+void Target::SetScale(f32 scale, EntityWorld* world) {  // hot 100000
     Value* v = &mScale;
     if (v->mSet && v->mValue == scale)
         return;

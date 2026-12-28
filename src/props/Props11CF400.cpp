@@ -5,9 +5,9 @@
 void Fn_71010EB1C0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71010EB1C0");
 
 struct Props11CF400 {
-    IdAndGuid mUnk00;  // 0x00
+    IdAndGuid mIdGuid00;  // 0x00
     u8 _14[0x4];
-    u8 mUnk18[0x1];    // 0x18
+    u8 mUnk18[0x1];       // 0x18
 };
 
 void ReadProps11CF400(Props11CF400* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71011CF400");
@@ -23,7 +23,7 @@ void ReadProps11CF400(Props11CF400* p, CInputStream& in, const LooseDataScope& s
             {
                 IdAndGuid tmp;  // count 10000
                 ReadIdAndGuid(&tmp, in);  // count 10000
-                p->mUnk00 = tmp;  // count 10000
+                p->mIdGuid00 = tmp;  // count 10000
             }
             break;  // count 10000
         case 0xB1040803:

@@ -4,10 +4,10 @@
 
 struct PropsB328F8 {
     u8 _00[0x8];
-    StreamVec3 mUnk08;   // 0x08
+    StreamVec3 mUnk08;     // 0x08
     u8 _14[0x4];
-    StreamCurve mUnk18;  // 0x18
-    bool mUnk48;         // 0x48
+    StreamCurve mCurve18;  // 0x18
+    bool mUnk48;           // 0x48
 };
 
 void ReadPropsB328F8(PropsB328F8* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100B328F8");
@@ -30,7 +30,7 @@ void ReadPropsB328F8(PropsB328F8* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnk48, in, scope);  // count 2
             break;  // count 2
         case 0x291FB57E:
-            ReadCurveInto(&p->mUnk18, in, scope);  // count 8
+            ReadCurveInto(&p->mCurve18, in, scope);  // count 8
             break;  // count 8
         default:
             in.Skip(size);  // count 2

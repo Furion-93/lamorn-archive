@@ -3,8 +3,8 @@
 #include "stream/PropertyReaders.h"
 
 struct PropsCA403C {
-    IdAndGuid mUnk00;   // 0x00
-    StreamVec4 mUnk14;  // 0x14
+    IdAndGuid mIdGuid00;  // 0x00
+    StreamVec4 mUnk14;    // 0x14
 };
 
 void ReadPropsCA403C(PropsCA403C* p, CInputStream& in);
@@ -20,7 +20,7 @@ void ReadPropsCA403C(PropsCA403C* p, CInputStream& in) {
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk00 = tmp;
+                p->mIdGuid00 = tmp;
             }
             break;
         case 0x3DD23CA8:

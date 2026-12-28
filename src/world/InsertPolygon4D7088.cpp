@@ -15,23 +15,14 @@
 #include "audio/SoundShape.h"
 #include "util/FastMath.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
+#include "util/PodElemReserve.h"
 #include "util/RefCounted.h"
 
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
 
 extern const f32 kSame __asm__("g_71013BEE0C");
-
-template <u64 Size>
-struct PodElem {
-    u8 mBytes[Size];
-};
-template <u64 Size>
-struct PodElemArray {
-    s32 mCount;
-    s32 mCapacity;
-    PodElem<Size>* mData;
-};
 
 struct Link {
     u8 _00[0xC];
@@ -100,7 +91,7 @@ static_assert(__builtin_offsetof(Node, mId) == 0x148);
 struct Plane {
     AudioVec3 mA, mB, mC;
 };
-struct Cut4D7088 {
+struct Cut {
     AudioVec3 mPoint;
     AudioVec3 mDir;
     AudioVec3 mOther;
@@ -114,11 +105,6 @@ struct Leaf {
     Node* mNode;
     RefCounted* mRef;
 };
-struct Leaves {
-    s32 mCount;
-    s32 mCapacity;
-    Leaf* mData;
-};
 struct LocalLeaves {
     s32 mCount;
     u8 _04[4];
@@ -129,7 +115,7 @@ u32 Cut4D83AC(Node* node, u64 world, const void* plane) __asm__("_Z9Get4D83ACP9O
 bool AllInside(Node* node, u8* frame) __asm__("_Z9Get4DA2B4P9Obj4DA2B4Ph");
 void Mark(Node* node, u32 kind, u32 count) __asm__("Fn_7100470964");
 void SetId(Node* node, u32 id) __asm__("Fn_71004DA034");
-void CollectLeaves(Node* node, Leaves* out) __asm__("_Z10Init1A3080P9Obj1A3080Phmmmmmmffffffff");
+void CollectLeaves(Node* node, HeapArray<Leaf>* out) __asm__("_Z10Init1A3080P9Obj1A3080Phmmmmmmffffffff");
 void Neighbours(Node* node, u64 world, LocalLeaves* out) __asm__("_Z10Init4D7B78P9Obj4D7B78mPh");
 void Grow(PodElemArray<0x14>* a) __asm__("Fn_71004DA7E0");
 void PushHeap(PodElemArray<0x14>* a, const Edge* e) __asm__("Fn_71004DA818");
@@ -228,7 +214,7 @@ bool InsertPolygon(Node* self, u64 world, u8* frame, Planes* planes, u32 kind, u
     Node* inner = self;
     for (Plane* p = begin; p != end; ++p) {
         if (outer) {
-            Cut4D7088 c;
+            Cut c;
             AudioVec3 d = {p->mA.x - p->mC.x, p->mA.y - p->mC.y, p->mA.z - p->mC.z};
             c.mDir = CanNormalize(d) ? NormalizedInline(d) : AudioVec3{0.0f, 0.0f, 0.0f};
             c.mPoint = p->mC;
@@ -262,7 +248,7 @@ bool InsertPolygon(Node* self, u64 world, u8* frame, Planes* planes, u32 kind, u
             break;
     }
 
-    Leaves leaves;
+    HeapArray<Leaf> leaves;
     leaves.mCount = 0;
     leaves.mData = (Leaf*)operator new[](0x90, "NA(0)", nullptr);
     leaves.mCapacity = 9;

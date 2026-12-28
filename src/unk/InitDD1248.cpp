@@ -3,11 +3,9 @@
 // Status M: only the pairing of the three zero stores at +0x50..+0x60 differs. Hand-made states
 // (tools/synth/InitDD1248.py, equiv --real --no-step-in): REAL-EQUAL, 100 % covered; a wrong scale, key
 // offset or active test is caught.
+#include "util/Bytes.h"
+#include "util/EmptyText.h"
 #include "util/KeyedSharedPtr.h"
-
-void Copy(void* dst, const void* src, u64 n) __asm__("memcpy");  // not the builtin prototype: stays a call
-
-extern const char kEmptyString[];  // 0x71013BF994
 
 struct Entry {
     u8 unk00[0x48];
@@ -52,7 +50,7 @@ void InitDD1248(Record* self, u32 kind, const void* data, void* arg) {
     self->mKind = kind;
     self->mFlag = 0;
     self->mActive = false;
-    Copy(self->mData, data, sizeof(self->mData));
+    CopyBytes(self->mData, data, sizeof(self->mData));
     List* list = &self->mList;
     list->mCount = 0;
     list->mData = nullptr;

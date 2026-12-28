@@ -2,24 +2,19 @@
 // object: its four floats at +0xCC when it is active (state byte +0x38 neither 0 nor 2, flag +0x78
 // set), {0, 0, 0, FLT_MAX} otherwise. Names are guesses.
 #include "types.h"
+#include "util/HeapArray.h"
 
 struct Entry {
     f32 mValue[4];
 };
 
-struct HeapVec {
-    s32 mCount;
-    s32 mCapacity;
-    Entry* mData;  // 0x08
-};
-
 struct SmallVec {
-    s32 mCount;         // 0x000
-    bool mOnHeap;       // 0x004
-    s32 mInlineCount;   // 0x008
-    Entry mInline[32];  // 0x00C
-    HeapVec mHeap;      // 0x210
-    Entry* mBegin;      // 0x220
+    s32 mCount;              // 0x000
+    bool mOnHeap;            // 0x004
+    s32 mInlineCount;        // 0x008
+    Entry mInline[32];       // 0x00C
+    HeapArray<Entry> mHeap;  // 0x210
+    Entry* mBegin;           // 0x220
 };
 static_assert(__builtin_offsetof(SmallVec, mHeap) == 0x210);
 static_assert(__builtin_offsetof(SmallVec, mBegin) == 0x220);
@@ -39,9 +34,9 @@ struct SourceList {
     Source** mItems;  // 0x08
 };
 
-void ReserveHeap(HeapVec* heap, u64 capacity)
+void ReserveHeap(HeapArray<Entry>* heap, u64 capacity)
     __asm__("_Z17ReserveHeapPair16P12PolicyVectorI6Pair1610HeapPolicyEm");
-void PushHeap(HeapVec* heap, const Entry* e) __asm__("Fn_710016C08C");
+void PushHeap(HeapArray<Entry>* heap, const Entry* e) __asm__("Fn_710016C08C");
 
 void CollectBounds(SmallVec* self, SourceList* src) __asm__("fn_71001651A0");
 

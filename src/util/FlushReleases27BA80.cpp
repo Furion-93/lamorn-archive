@@ -5,18 +5,18 @@
 // Status M: REAL-EQUAL on hand-made states (tools/synth/FlushReleases27BA80.py, --no-step-in), 79 % covered
 // (the lock is held by a release or a tick and freed by the back-off calls); 3 broken lines (the heap count,
 // the first budget check, `&&` in the second one) are DIFFERENT. ~262 lines differ (block order).
+#include "main/TickInfo.h"
 #include "util/SharedHandle.h"
 
 namespace nn::os {
 u64 GetSystemTick();
 }
 
-extern f32 gTickToSeconds __asm__("g_710182A050");       // 0x710182A050
 extern const f32 kTotalBudget __asm__("g_71013BE7F0");   // 0x71013BE7F0, 5e-4
 extern const f32 kSecondBudget __asm__("g_71013BEE0C");  // 0x71013BEE0C, 1e-4
 
 struct Released {
-    virtual void V00();
+    virtual void Unk00();
     virtual void Release();  // +0x08
 };
 

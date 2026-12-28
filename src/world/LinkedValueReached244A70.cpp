@@ -1,6 +1,7 @@
 // Downed_ShouldGetUp: whether an enemy that is down has enough health again: a number, or that part of its maximum. Two
 // copies. Names are guesses, except that of the script function.
 #include "ai/AiEntity.h"
+#include "game/ComponentTypes.h"
 
 struct GetUpProps {
     u8 unk00[0xC];
@@ -28,14 +29,14 @@ bool HasEnoughHealth(Downed* self, EntityWorld* world) {  // hot
     if (self->mStaysDown)
         return false;  // cold
     f32 max = 0.0f;
-    if (EntityBase* holder = FindTypedEntityOnce(world, self->mHealthHolder, kHealthHolderClass))
+    if (EntityBase* holder = FindTypedEntityOnce(world, self->mHealthHolder, kTypeHealthHolder))
         max = ((AiHealthHolder*)holder)->mHealth->GetMax(world);
     GetUpProps* props = self->mProps;
     u8 isPart = props->mIsPartOfMax;
     f32 health = props->mHealth;
     f32 threshold = health * (isPart ? max : 1.0f);
     f32 current = 0.0f;
-    if (EntityBase* holder = FindTypedEntityOnce(world, self->mHealthHolder, kHealthHolderClass))
+    if (EntityBase* holder = FindTypedEntityOnce(world, self->mHealthHolder, kTypeHealthHolder))
         current = ((AiHealthHolder*)holder)->mHealth->Get(world);
     return current >= threshold;
 }
@@ -45,14 +46,14 @@ bool ShouldGetUp(Downed* self, EntityWorld* world) {  // hot
     if (self->mStaysDown)
         return false;  // cold
     f32 max = 0.0f;
-    if (EntityBase* holder = FindTypedEntityOnce(world, self->mHealthHolder, kHealthHolderClass))
+    if (EntityBase* holder = FindTypedEntityOnce(world, self->mHealthHolder, kTypeHealthHolder))
         max = ((AiHealthHolder*)holder)->mHealth->GetMax(world);
     GetUpProps* props = self->mProps;
     u8 isPart = props->mIsPartOfMax;
     f32 health = props->mHealth;
     f32 threshold = health * (isPart ? max : 1.0f);
     f32 current = 0.0f;
-    if (EntityBase* holder = FindTypedEntityOnce(world, self->mHealthHolder, kHealthHolderClass))
+    if (EntityBase* holder = FindTypedEntityOnce(world, self->mHealthHolder, kTypeHealthHolder))
         current = ((AiHealthHolder*)holder)->mHealth->Get(world);
     return current >= threshold;
 }

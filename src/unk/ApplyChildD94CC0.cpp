@@ -14,19 +14,20 @@ struct Target {
     virtual void Set(const char* name, f32 value);  // +0x18
 };
 
-struct KeyD94CC0 {
+struct Key {
     u32 mUnk00;
     s32 mId;  // 0x04
 };
 
-struct ApplierD94CC0 {
+struct Applier {
     Target* mTarget;
 
-    bool Apply(MaskedChildSetD94CC0* set, const KeyD94CC0* key, const char* const* name);  // 0x7100D94CC0
+    bool Apply(MaskedChildSetD94CC0* set, const Key* key, const char* const* name)
+        __asm__("_ZN13ApplierD94CC05ApplyEP20MaskedChildSetD94CC0PK9KeyD94CC0PKPKc");  // 0x7100D94CC0
 };
 
 // 0x7100D94CC0
-bool ApplierD94CC0::Apply(MaskedChildSetD94CC0* set, const KeyD94CC0* key, const char* const* name) {
+bool Applier::Apply(MaskedChildSetD94CC0* set, const Key* key, const char* const* name) {
     u8* child = (u8*)FindChild(set, key->mId);
     if (child) {
         const char* n = Opaque(*name + 2);

@@ -1,13 +1,14 @@
 // DeployAction_ForceReleaseActionToken: gives back the action token that an enemy asked for: the pool of tokens (class
-// 0x3DA7DA05) gets the id for the token group with the enemy's key. The request is forgotten either way; then the
+// kTypeTokenPool) gets the id for the token group with the enemy's key. The request is forgotten either way; then the
 // action that is prepared is dropped, unless it is locked or has no kind. Names are guesses, except that of the script
 // function.
+#include "game/ComponentTypes.h"
+#include "game/EntityWorld.h"
 #include "util/RefCounted.h"
 
 extern RefCounted gNullResourceDirect __asm__("gNullResource");  // addressed directly here
 extern const u32 kNoKind __asm__("g_71013CB294");
 
-static constexpr u32 kTokenPoolClass = 0x3DA7DA05;  // HasSyncActionToken
 
 struct TokenGroup {
     u8 _00[8];
@@ -34,16 +35,6 @@ public:
     SharedTokenGroup* mGroups;  // 0xF0
 };
 
-struct PoolEntry {
-    TokenPool* mObject;
-    u64 _08;
-};
-
-struct TokenWorld {
-    u8 _000000[0x570160];
-    PoolEntry mSlots[1];  // 0x570160, indexed by handle & 0x1FFFF
-};
-
 struct ActionProps {
     u8 _00[0x14];
     u32 mKind;  // 0x14
@@ -51,40 +42,40 @@ struct ActionProps {
 
 class Action {
 public:
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
-    virtual void V18();
-    virtual void V20();
-    virtual void V28();
-    virtual void V30();
-    virtual void V38();
-    virtual void V40();
-    virtual void V48();
-    virtual void V50();
-    virtual void V58();
-    virtual void V60();
-    virtual void V68();
-    virtual void V70();
-    virtual void V78();
-    virtual void V80();
-    virtual void V88();
-    virtual void V90();
-    virtual void V98();
-    virtual void VA0();
-    virtual void VA8();
-    virtual void VB0();
-    virtual void VB8();
-    virtual void VC0();
-    virtual void VC8();
-    virtual void VD0();
-    virtual void VD8();
-    virtual void VE0();
-    virtual void VE8();
-    virtual void VF0();
-    virtual void VF8();
-    virtual void V100();
-    virtual void V108();
+    virtual void Unk00();
+    virtual void Unk08();
+    virtual void Unk10();
+    virtual void Unk18();
+    virtual void Unk20();
+    virtual void Unk28();
+    virtual void Unk30();
+    virtual void Unk38();
+    virtual void Unk40();
+    virtual void Unk48();
+    virtual void Unk50();
+    virtual void Unk58();
+    virtual void Unk60();
+    virtual void Unk68();
+    virtual void Unk70();
+    virtual void Unk78();
+    virtual void Unk80();
+    virtual void Unk88();
+    virtual void Unk90();
+    virtual void Unk98();
+    virtual void UnkA0();
+    virtual void UnkA8();
+    virtual void UnkB0();
+    virtual void UnkB8();
+    virtual void UnkC0();
+    virtual void UnkC8();
+    virtual void UnkD0();
+    virtual void UnkD8();
+    virtual void UnkE0();
+    virtual void UnkE8();
+    virtual void UnkF0();
+    virtual void UnkF8();
+    virtual void Unk100();
+    virtual void Unk108();
     virtual ActionProps* GetProps();  // 0x110
 };
 
@@ -112,17 +103,17 @@ struct TokenUser {
     u32 mUnk5B0;    // 0x5B0
 };
 
-void ReleaseToken(TokenGroup* item, TokenWorld* world, u32 id) __asm__("Fn_71006F7E50");
-void ForceReleaseActionToken(TokenUser* self, TokenWorld* world) __asm__("fn_710036751C");
+void ReleaseToken(TokenGroup* item, EntityWorld* world, u32 id) __asm__("Fn_71006F7E50");
+void ForceReleaseActionToken(TokenUser* self, EntityWorld* world) __asm__("fn_710036751C");
 
 // 0x710036751C
-void ForceReleaseActionToken(TokenUser* self, TokenWorld* world) {  // hot 10000
+void ForceReleaseActionToken(TokenUser* self, EntityWorld* world) {  // hot 10000
     if (self->mTokenId == 0xFFFFFFFF)
         return;
     u32 handle = self->mTokenPool;  // count 1000
-    if (handle != 0xFFFFFFFF) {     // count 1000
-        TokenPool* pool = world->mSlots[handle & 0x1FFFF].mObject;
-        if (pool && pool->mId == handle && (pool->mFlags & 6) == 2 && pool->GetTypeId() == kTokenPoolClass &&
+    if (handle != kNullHandle) {    // count 1000
+        TokenPool* pool = (TokenPool*)world->mEntries[SlotOf(handle)].mEntity;
+        if (pool && pool->mId == handle && IsAlive(pool) && pool->GetTypeId() == kTypeTokenPool &&
             (pool->mFlags & 0xF8) == 0xD8) {
             u32 id = self->mTokenId;
             SharedTokenGroup* it = pool->mGroups;

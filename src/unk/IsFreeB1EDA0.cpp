@@ -17,7 +17,7 @@ struct Res {
     u64* mState;  // 0x38, read with acquire
 };
 
-struct ObjB1EDA0 {
+struct Object {
     u8 _00[0xB8];
     Res* mRes;    // 0xB8
     u8 _C0[8];
@@ -25,12 +25,12 @@ struct ObjB1EDA0 {
     u8 _C9[7];
     s32 mHandle;  // 0xD0
 
-    bool IsFree() const;  // 0x7100B1EDA0
+    bool IsFree() const __asm__("_ZNK9ObjB1EDA06IsFreeEv");  // 0x7100B1EDA0
 };
 
 // M: the original recomputes the entry address (mov + umaddl) for the flag test
 // 0x7100B1EDA0
-bool ObjB1EDA0::IsFree() const {  // hot
+bool Object::IsFree() const {  // hot
     s32 h = mHandle;
     if (h == -1) {
         if (!mHasRes)

@@ -6,10 +6,10 @@ bool EntityIsType(EntityWorld* world, u64 handle, u64 type)
 
 // 0x7100ECB920
 bool EntityIsType(EntityWorld* world, u64 handle, u64 type) {
-    if ((u32)handle == 0xFFFFFFFF)
+    if ((u32)handle == kNullHandle)
         return false;
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;
-    if (!e || e->mHandle != (u32)handle || (e->mFlags & 6) != 2)
+    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
+    if (!e || e->mHandle != (u32)handle || !IsAlive(e))
         return false;
     return e->GetTypeId() == (u32)type;
 }

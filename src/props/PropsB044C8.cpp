@@ -2,15 +2,15 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-void Fn_7100B045F0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100B045F0");
+void ReadSharedListB045F0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100B045F0");
 void Fn_7100B04770(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100B04770");
 
 struct PropsB044C8 {
     u8 _00[0x8];
-    u8 mUnk08[0x20];  // 0x08
-    u8 mUnk28[0x10];  // 0x28
-    u32 mUnk38;       // 0x38
-    u32 mUnk3C;       // 0x3C
+    u8 mList08[0x20];  // 0x08
+    u8 mUnk28[0x10];   // 0x28
+    u32 mUnk38;        // 0x38
+    u32 mUnk3C;        // 0x3C
 };
 
 void ReadPropsB044C8(PropsB044C8* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100B044C8");
@@ -23,7 +23,7 @@ void ReadPropsB044C8(PropsB044C8* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0xDBE47BFA:
-            Fn_7100B045F0(&p->mUnk08, in, scope);  // count 10000
+            ReadSharedListB045F0(&p->mList08, in, scope);  // count 10000
             break;  // count 10000
         case 0x690DBAE5:
             Fn_7100B04770(&p->mUnk28, in, scope);  // count 10000

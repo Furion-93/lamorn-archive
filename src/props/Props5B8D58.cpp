@@ -7,13 +7,13 @@ void ReadProperties5B9130(void* out, CInputStream& in, const LooseDataScope& sco
     __asm__("_Z20ReadProperties5B9130P16Properties5B9130R12CInputStreamRK14LooseDataScope");
 
 struct Props5B8D58 {
-    IdAndGuid mUnk00;    // 0x00
-    u8 mUnk14[0x54];     // 0x14
-    StreamCurve mUnk68;  // 0x68
-    StreamCurve mUnk98;  // 0x98
-    u8 mUnkC8;           // 0xC8
+    IdAndGuid mIdGuid00;   // 0x00
+    u8 mProps14[0x54];     // 0x14
+    StreamCurve mCurve68;  // 0x68
+    StreamCurve mCurve98;  // 0x98
+    u8 mUnkC8;             // 0xC8
     u8 _C9[0x3];
-    f32 mUnkCC;          // 0xCC
+    f32 mUnkCC;            // 0xCC
 };
 
 void ReadProps5B8D58(Props5B8D58* p, CInputStream& in, const LooseDataScope& scope);
@@ -29,17 +29,17 @@ void ReadProps5B8D58(Props5B8D58* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk00 = tmp;
+                p->mIdGuid00 = tmp;
             }
             break;
         case 0x87E04ABF:
-            ReadProperties5B9130(&p->mUnk14, in, scope);
+            ReadProperties5B9130(&p->mProps14, in, scope);
             break;
         case 0xDF13220E:
-            ReadCurveInto(&p->mUnk98, in, scope);
+            ReadCurveInto(&p->mCurve98, in, scope);
             break;
         case 0x1732F839:
-            ReadCurveInto(&p->mUnk68, in, scope);
+            ReadCurveInto(&p->mCurve68, in, scope);
             break;
         case 0x65DD327E:
             ReadFloat(&p->mUnkCC, in, scope);

@@ -2,8 +2,7 @@
 // array (both left empty in the source), then a u16. Names are guesses.
 #include "main/Module.h"
 #include "types.h"
-
-extern const char kEmptyString[];  // 0x71013BF994
+#include "util/EmptyText.h"
 
 struct Record312194 {
     u8 mHead[0x30];

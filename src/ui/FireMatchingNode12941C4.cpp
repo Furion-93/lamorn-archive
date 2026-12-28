@@ -2,6 +2,7 @@
 // Sends one of two states of a component in the name of the first other one in the world with the same key, or in its
 // own when there is none. Names are guesses. Status M: equiv 0 different at 100 % (only weak notes); the block layout
 // of the search differs.
+#include "game/EntityWorld.h"
 #include "ui/Component.h"
 
 struct KeyedProps {
@@ -28,15 +29,16 @@ struct Bucket {
     u64 _08;
 };
 
-struct ComponentTable {
+struct ComponentsByClass {
     u8 _00[0x2C0];
     s32 mCount;        // 0x2C0
     Bucket* mBuckets;  // 0x2C8
 };
 
+// EntityWorld::mUpdater
 struct Scene {
     u8 _00[0x20];
-    u8* mWorld;  // 0x20
+    EntityWorld* mWorld;  // 0x20
 };
 
 struct KeyedSender : CEntityComponent {
@@ -49,8 +51,8 @@ template <u32 State>
     if ((self->mFlags & 0xF8) != 0xD8)
         return;
     KeyedProps* props = self->mProps;
-    Scene* scene = *(Scene**)((u8*)ctx + 0x6F0270);
-    ComponentTable* lists = *(ComponentTable**)(scene->mWorld + 0x6F0178);
+    Scene* scene = (Scene*)((EntityWorld*)ctx)->mUpdater;
+    ComponentsByClass* lists = (ComponentsByClass*)scene->mWorld->mComponentTables;
     Bucket* bucket = lists->mBuckets;
     Bucket* end = bucket + lists->mCount;
     KeyedComponent* cur = nullptr;

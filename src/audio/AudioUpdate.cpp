@@ -4,12 +4,14 @@
 // Names are guesses.
 #include "audio/AudioSlot.h"
 #include "audio/Fade.h"
+#include "audio/SlotVoice.h"
 #include "audio/VoiceList.h"
+#include "math/Constants.h"
+#include "util/NameHash.h"
 
 void UpdateAudio(void* data, f32 dt);  // 0x7100945238 (src/audio/Fade.cpp)
 extern VoiceList* gVoiceList;           // 0x7101833070
 extern AudioPlayerList* gAudioPlayers;  // 0x7101833078
-extern const f32 kMinFrameTime;         // 0x71013BEEAC
 namespace nn::os {
 bool TryWaitSystemEvent(SystemEventType* event);
 }
@@ -160,7 +162,7 @@ struct ListenerState {
 };
 extern ListenerState gListenerState;          // 0x7101832FD8
 extern const ListenerId kDefaultListenerId;   // 0x71013CB294
-static constexpr u32 kAnyListener = 0x1344B4AA;
+static constexpr u32 kAnyListener = kNoNameHash;
 
 // counters cleared every frame
 struct AudioFrameCounters {
@@ -174,7 +176,6 @@ struct AudioChannelResult {
 };
 AudioChannelResult UpdateAudioChannels(void* channels, SoundStates* states, f32 dt);  // 0x710019EA10
 void UpdateAudioStreams();  // 0x7100B892B0
-extern void* gAudioChannels;  // 0x7101833110
 extern u8 gListenerPos[] __asm__("gAudioUnk33080");  // 0x7101833080
 void ClearChannelFlags(void* channels) __asm__("_Z14AudioUnkDDA5B0Pv");  // 0x7100DDA5B0 (inline here)
 
@@ -239,7 +240,7 @@ struct SlotEntryList {
             if ((ly - pos.y) * (ly - pos.y) + (lx - pos.x) * (lx - pos.x) + (lz - pos.z) * (lz - pos.z) <=
                 slot->mRadius * slot->mRadius)
                 return 0.0f;
-            return listener->GetAttenuation(slot->CurrentLevel(), &pos, nullptr, nullptr);
+            return listener->GetAttenuation(slot->CurrentMaxDistance(), &pos, nullptr, nullptr);
         }
     }
     return slot->mUpdated ? slot->mGain : 0.0f;
@@ -328,7 +329,7 @@ static void UpdateListener(AudioListener* listener) {
             if (emitter->mReach < slot->mRadius + d)
                 emitter->mReach = slot->mRadius + d;
         }
-        f32 level = slot->CurrentLevel() + emitter->mReach;
+        f32 level = slot->CurrentMaxDistance() + emitter->mReach;
         emitter->mLevel = emitter->mLevel <= level ? level : emitter->mLevel;
         if (!(flags & 1))
             flags = (flags & 0xF8) | (audible ? 3 : 1) | (tracked ? 4 : 0);
@@ -399,7 +400,7 @@ static void UpdateListener(AudioListener* listener) {
                 gain = GainWithoutEmitter(listener, slot, pos);
                 if (gain == 1.0f) {
                     f32 where[3] = {slot->mTransform[0][3], slot->mTransform[1][3], slot->mTransform[2][3]};
-                    pan = listener->GetPan(slot->CurrentLevel(), &slot->mHandle, where);
+                    pan = listener->GetPan(slot->CurrentMaxDistance(), &slot->mHandle, where);
                     gain = 1.0f;
                 }
             }
@@ -478,7 +479,7 @@ void UpdateAudioSystem(f32 dt) {  // 0x7100236D78
         [[clang::noinline]] InitTickInfo(&gTickInfo);  // cold
     f32 elapsed = secondsPerTick * (f32)(now - last);
     engine->mLastTick = nn::os::GetSystemTick().value;
-    f32 frameTime = __builtin_fabsf(dt) < kMinFrameTime ? elapsed : dt;
+    f32 frameTime = __builtin_fabsf(dt) < kEpsilon ? elapsed : dt;
     frameTime = dt > 0.0f ? frameTime : elapsed;
 
     nn::os::MutexType* mutex = gAudioEngine->mutex();
@@ -507,12 +508,12 @@ void UpdateAudioSystem(f32 dt) {  // 0x7100236D78
         f32 b;
         [[gnu::nodebug]] f32 a;
         if (!(slot->mFlags & 0x80)) {
-            UpdateSlotSounds(slot, AudioFrame{gSoundStates->mFrame}, gSoundStates, (u8*)gAudioChannels + 0x150,
+            UpdateSlotSounds(slot, AudioFrame{gSoundStates->mFrame}, gSoundStates, &gAudioChannels->mStates,
                              gListenerPos, dt);
             a = kSlotPanA;
             b = kSlotPanB;
         } else {
-            UpdateSlotSoundsFixed(slot, gSoundStates, (u8*)gAudioChannels + 0x150, gListenerPos);
+            UpdateSlotSoundsFixed(slot, gSoundStates, &gAudioChannels->mStates, gListenerPos);
             a = 0.0f;
             b = 0.0f;
         }

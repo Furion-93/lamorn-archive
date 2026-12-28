@@ -1,8 +1,7 @@
 // Sets a hexagon's size: the radius, twice the apothem (2 * sin(60 deg) * r) and twice the radius.
 // Names are guesses.
+#include "math/WrapAngle.h"
 #include "types.h"
-
-f32 FastSin(f32 a) __asm__("_Z13FastSin6FEC20f");  // 0x71006FEC20
 
 struct Hex {
     u8 _000[0x1B0];

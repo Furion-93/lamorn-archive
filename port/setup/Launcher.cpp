@@ -1,7 +1,9 @@
 // The Windows launcher (Linux: LauncherGtk.cpp) of the native build: takes the game's files out of the player's own dump (Session.cpp, Install.cpp), then starts
 // mp4.exe with the right folders. It holds and downloads nothing of the game. Everything lies in its own folder:
 // exefs, romfs, save, cache, pc_settings.ini, log.txt.
-//   --install <dump folder> | --verify | --play | --report   the same without a window; exit code 0 = done (text on stdout)
+//   --install <dump folder or .nup package> | --verify | --play | --report   the same without a window; exit code 0 = done (text on stdout)
+//   --prepare [--game=<dump folder or .nup package>]   the setup step for RecompLauncher (Session.h), whose RECOMPLAUNCHER_DATA
+//                                                  names the folder for all that is written, in place of its own
 //   <dump folder>                                  the window with this folder chosen (dropped on the program)
 #include <windows.h>
 #include <commctrl.h>
@@ -34,11 +36,12 @@ std::string Utf8(const std::wstring& text) {
 }
 const wchar_t* const kTitle = L"MP4 Launcher";
 
-path gGame;     // the launcher's folder
+path gProgram;  // the launcher's folder, with mp4.exe
+path gGame;     // the game's folder: the same, but with RecompLauncher
 std::string gLastRun = "not in this session";     // how the game ended, for the report
-path Program() { return gGame / "mp4.exe"; }
+path Program() { return gProgram / "mp4.exe"; }
 path SettingsFile() { return gGame / "pc_settings.ini"; }
-path LogFile() { return gGame / "log.txt"; }
+path LogFile() { return setup::LogFile(gGame); }
 
 std::wstring Replace(std::wstring text, const std::wstring& value) {
     const size_t at = text.find(L"%");
@@ -126,13 +129,14 @@ Process Play(std::wstring* problem, std::wstring* note = nullptr) {
     const std::string places = setup::PreparePlay(gGame);
     if (note) *note = W(places);
     setup::sfs::create_directories(gGame / "save", ec);
-    setup::sfs::create_directories(gGame / "cache", ec);
-    MoveFileExW(LogFile().c_str(), (gGame / "log-previous.txt").c_str(), MOVEFILE_REPLACE_EXISTING);
+    setup::sfs::create_directories(setup::CacheFolder(gGame), ec);
+    setup::sfs::create_directories(LogFile().parent_path(), ec);
+    MoveFileExW(LogFile().c_str(), setup::PreviousLog(gGame).c_str(), MOVEFILE_REPLACE_EXISTING);
     const auto set = [](const wchar_t* name, const path& value) { SetEnvironmentVariableW(name, value.c_str()); };
     set(L"MP4_MAIN", gGame / "exefs" / "main");
     set(L"MP4_ROMFS", gGame / "romfs");
     set(L"MP4_SAVE", gGame / "save");
-    set(L"MP4_CACHE", gGame / "cache");
+    set(L"MP4_CACHE", setup::CacheFolder(gGame));
     if (!GetEnvironmentVariableW(L"MP4_MODS", nullptr, 0)) set(L"MP4_MODS", gGame / "mods");
     set(L"MP4X_LAUNCHER", L"1");
     const path log = LogFile();
@@ -158,7 +162,7 @@ bool Shortcut() {
     IShellLinkW* link = nullptr;
     IPersistFile* file = nullptr;
     bool ok = SUCCEEDED(CoCreateInstance(CLSID_ShellLink, nullptr, CLSCTX_INPROC_SERVER, IID_IShellLinkW, (void**)&link)) &&
-              SUCCEEDED(link->SetPath(self)) && SUCCEEDED(link->SetWorkingDirectory(gGame.c_str())) &&
+              SUCCEEDED(link->SetPath(self)) && SUCCEEDED(link->SetWorkingDirectory(gProgram.c_str())) &&
               SUCCEEDED(link->QueryInterface(IID_IPersistFile, (void**)&file)) &&
               SUCCEEDED(file->Save((path(desktop) / (std::wstring(kTitle) + L".lnk")).c_str(), TRUE));
     if (file) file->Release();
@@ -773,7 +777,13 @@ void Print(const std::string& text) {
 int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
     wchar_t self[32768];
     GetModuleFileNameW(nullptr, self, 32768);
-    gGame = path(self).parent_path();
+    gGame = gProgram = path(self).parent_path();
+    if (wchar_t data[32768]; GetEnvironmentVariableW(L"RECOMPLAUNCHER_DATA", data, 32768)) {
+        std::error_code ec;
+        setup::gHosted = true;
+        gGame = data;
+        setup::sfs::create_directories(gGame, ec);
+    }
     setup::gGerman = PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_GERMAN;
     int argc = 0;
     wchar_t** argv = CommandLineToArgvW(GetCommandLineW(), &argc);
@@ -782,6 +792,10 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
         const Result r = setup::Install(kHost, argv[2], gGame, &gProgress);
         Print(r.text);
         return !r.ok;
+    }
+    if (command == L"--prepare") {
+        const std::wstring option = L"--game=", copy = argc > 2 ? argv[2] : L"";
+        return setup::Prepare(kHost, copy.rfind(option, 0) == 0 ? copy.substr(option.size()) : L"", gGame, Print);
     }
     if (command == L"--verify") {
         const Result r = setup::VerifyFiles(kHost, gGame);

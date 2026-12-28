@@ -7,39 +7,18 @@
 //   LockOn      HasLockOnTarget, ClearLockOnTarget, UpdateLockOnTimes, IsLockOnButtonHeld,
 //   UpdateLockOnTargetForTransition PlayerInput read by every "...ButtonHeld" and "...ButtonPressedRecently"
 // Members marked "script" are proven that way; all other names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "math/Types.h"
 #include "unk/ParamSet.h"
 
-enum PlayerAimClass : u32 {
-    kFreeAimClass = 0x23766EB1,
-    kLockOnClass = 0xF29B7124,
-    kPlayerInputClass = 0xCDF88CA0,
-    kTargetableClass = 0x3254E042,       // what can be locked on to
-    kTargetFinderClass = 0x7D3512D7,     // lists the targets around an entity, also for the bike's shots
-    kTargetPointsClass = 0xCEAFD99C,     // the points of a target that can be aimed at
-    kPlayerMoveClass = 0x97E16E10,       // read by IsPlayerTryingToMove
-    kPlayerGunClass = 0x48DC4314,        // read by AllowShooting
-    kFirstPersonViewClass = 0x5148C30E,  // reset by RecenterPsychicVaultAim and ClearGrappleFPSControlScaleIfNeeded
-    kPointerClass = 0x4B348F82,          // gives a point on the screen
-    kMoverClass = 0x0FBBDACD,
-    kMoverClass2 = 0x21C57D2B,  // the same, preferred when an entity has both
-};
 
-struct AimVec2 {
-    f32 x, y;
-};
-struct AimVec3 {
-    f32 x, y, z;
-};
-struct AimMatrix {
-    f32 m[3][4];
-};
 struct OptAimVec2 {
-    AimVec2 mValue;
+    Vec2 mValue;
     bool mHas;  // 0x08
 };
 struct OptAimVec3 {
-    AimVec3 mValue;
+    Vec3 mValue;
     bool mHas;  // 0x0C
 };
 
@@ -59,18 +38,18 @@ extern const u32 kNoComponent __asm__("g_71013CE3C0");  // -1
 // an entity with the handles of its components
 struct AimEntity {
     u8 _00[0x18];
-    u32 mHandle;  // 0x18
-    u8 mFlags;    // 0x1C
+    u32 mHandle;          // 0x18
+    u8 mFlags;            // 0x1C
     u8 _1D[0x38 - 0x1D];
-    void* mPlacement;  // 0x38, begins with its AimMatrix
+    void* mPlacement;     // 0x38, begins with its Matrix34
     u8 _40[0xB0 - 0x40];
-    u32* mComponents;  // 0xB0, handles, parallel to both lists of classes
+    u32* mComponents;     // 0xB0, handles, parallel to both lists of classes
     u8 _B8[0xC8 - 0xB8];
     s32 mBaseClassCount;  // 0xC8
     u32* mBaseClasses;    // 0xD0
     u8 _D8[0xE8 - 0xD8];
-    s32 mClassCount;  // 0xE8
-    u32* mClasses;    // 0xF0
+    s32 mClassCount;      // 0xE8
+    u32* mClasses;        // 0xF0
 
     // enabled and running
     bool IsActive() const { return (mFlags & 0xF8) == 0xD8; }
@@ -89,7 +68,7 @@ OFFSET_ASSERT(AimEntity, mClasses, 0xF0);
             if (*it == cls)
                 break;
     }
-    const u32* handle = it != end ? (const u32*)((u8*)entity->mComponents + ((u8*)it - (u8*)classes)) : &kNoComponent;
+    const u32* handle = it != end ? &entity->mComponents[it - classes] : &kNoComponent;
     return *handle;
 }
 
@@ -114,7 +93,7 @@ struct AimCamera {
     u8 _00[0x10];
     AimView* mView;  // 0x10
 };
-inline AimCamera* CameraOf(EntityWorld* world) { return *(AimCamera**)((u8*)world + 0x6F0298); }
+inline AimCamera* CameraOf(EntityWorld* world) { return (AimCamera*)world->mView; }
 // the entity a component belongs to
 inline AimEntity* EntityOf(EntityBase* component) { return ((AimComponent*)component)->mEntity; }
 
@@ -129,7 +108,7 @@ struct PlayerCommand {
 static_assert(sizeof(PlayerCommand) == 8);
 
 struct PlayerInput : AimComponent {
-    static constexpr u32 kClass = kPlayerInputClass;
+    static constexpr u32 kClass = kTypePlayerInput;
 
     u8 _30[0xA8 - 0x30];
     s32 mCommandCount;  // 0x0A8
@@ -163,14 +142,16 @@ struct PlayerInput : AimComponent {
 OFFSET_ASSERT(PlayerInput, mGyroReset, 0x387);
 
 struct PlayerMove : AimComponent {
-    static constexpr u32 kClass = kPlayerMoveClass;
+    static constexpr u32 kClass = kTypePlayerMove;
 };
 
 struct FirstPersonView : AimComponent {
     static constexpr u32 kClass = kFirstPersonViewClass;
 
     u8 _30[0x318 - 0x30];
-    AimVec2 mTurn;  // 0x318
+    Vec2 mTurn;  // 0x318
+    u8 _320[0x3A8 - 0x320];
+    u8 mUnk3A8;  // 0x3A8, set while a grapple hand waits (src/game/LinkedMover1202E9C.cpp)
 };
 OFFSET_ASSERT(FirstPersonView, mTurn, 0x318);
 
@@ -216,10 +197,10 @@ struct TargetPointFinder {
     virtual void Unk08();
     virtual void Unk10();
     virtual void Unk18();
-    virtual u32 FindNearest(EntityWorld* world, AimEntity* entity, const AimVec3* pos);  // +0x20
+    virtual u32 FindNearest(EntityWorld* world, AimEntity* entity, const Vec3* pos);  // +0x20
 };
 struct TargetPoints : AimComponent {
-    static constexpr u32 kClass = kTargetPointsClass;
+    static constexpr u32 kClass = kTypeTargetPoints;
 
     u8 _30[0x98 - 0x30];
     TargetPointFinder* mFinder;  // 0x98
@@ -242,7 +223,7 @@ struct TargetableProps {
 };
 
 struct Targetable : AimComponent {
-    static constexpr u32 kClass = kTargetableClass;
+    static constexpr u32 kClass = kTypeTargetable;
 
     TargetableProps* mProps;  // 0x30
 };
@@ -252,7 +233,7 @@ struct ScoredTarget {
     u32 mUnk04;       // 0x04
     u32 mTargetable;  // 0x08, handle
     u32 mEntity;      // 0x0C, handle
-    AimVec3 mPos;     // 0x10
+    Vec3 mPos;        // 0x10
     f32 mScore;       // 0x1C, the smallest is the best
     f32 mSize;        // 0x20
     struct {
@@ -292,13 +273,13 @@ struct ScoredTargetList {
 static_assert(sizeof(ScoredTargetList) == 0x5A8);
 
 struct TargetDirectionList {
-    s32 mCount;      // 0x00
-    s32 mCapacity;   // 0x04
-    AimVec2* mData;  // 0x08
+    s32 mCount;     // 0x00
+    s32 mCapacity;  // 0x04
+    Vec2* mData;    // 0x08
 
     // for util/VectorInsert.h
-    static AimVec2* Allocate(u64 cap);
-    static void Release(AimVec2* data);
+    static Vec2* Allocate(u64 cap);
+    static void Release(Vec2* data);
 };
 
 // ---- free aim ----
@@ -356,52 +337,52 @@ struct FreeAim : AimComponent {
     u8 _038[0x98 - 0x38];
     AimOverride mOverride;  // 0x098
     // from the screen (x and y in -1..1) to the camera's space and back
-    AimMatrix mScreenToCamera;   // 0x0B8
-    AimMatrix mCameraToScreen;   // 0x0E8
-    AimVec3 mAimPoint;           // 0x118, what the shot goes to
-    AimVec2 mPush;               // 0x124, what the target's surface moves the cursor by
+    Matrix34 mScreenToCamera;    // 0x0B8
+    Matrix34 mCameraToScreen;    // 0x0E8
+    Vec3 mAimPoint;              // 0x118, what the shot goes to
+    Vec2 mPush;                  // 0x124, what the target's surface moves the cursor by
     OptAimVec3 mTargetPointPos;  // 0x12C, of mTargetPoint
     OptAimVec3 mLastHit;         // 0x13C
     OptAimVec3 mHit;             // 0x14C, where the target was hit
     OptAimVec3 mSelectedPos;     // 0x15C
     u8 _16C[0x17C - 0x16C];
-    OptAimVec3 mLastTargetPos;  // 0x17C
-    OptAimVec3 mTargetPos;      // 0x18C
+    OptAimVec3 mLastTargetPos;   // 0x17C
+    OptAimVec3 mTargetPos;       // 0x18C
     // the target's speed in the last steps
-    s32 mTargetSpeedCount;            // 0x19C
-    AimVec3 mTargetSpeeds[kHistory];  // 0x1A0
-    u32 mTargetSpeedIndex;            // 0x230
-    s32 mHitSpeedCount;               // 0x234
-    AimVec2 mHitSpeed;                // 0x238, of mHit on the screen
-    u32 mHitSpeedIndex;               // 0x240
-    s32 mTurnCount;                   // 0x244
-    AimVec2 mTurns[kHistory];         // 0x248, the stick's in the last steps
-    u32 mTurnIndex;                   // 0x2A8
+    s32 mTargetSpeedCount;         // 0x19C
+    Vec3 mTargetSpeeds[kHistory];  // 0x1A0
+    u32 mTargetSpeedIndex;         // 0x230
+    s32 mHitSpeedCount;            // 0x234
+    Vec2 mHitSpeed;                // 0x238, of mHit on the screen
+    u32 mHitSpeedIndex;            // 0x240
+    s32 mTurnCount;                // 0x244
+    Vec2 mTurns[kHistory];         // 0x248, the stick's in the last steps
+    u32 mTurnIndex;                // 0x2A8
     u8 _2AC[4];
     // the gyro's turns, one for each frame (a ring from mGyroBegin to mGyroEnd)
-    s32 mGyroCount;             // 0x2B0
-    AimVec2 mGyro[kHistory];    // 0x2B4
-    AimVec2 mGyroBufferEnd[0];  // 0x314
+    s32 mGyroCount;           // 0x2B0
+    Vec2 mGyro[kHistory];     // 0x2B4
+    Vec2 mGyroBufferEnd[0];   // 0x314
     u8 _314[4];
-    AimVec2* mGyroBegin;  // 0x318
-    AimVec2* mGyroEnd;    // 0x320
-    AimVec2 mGyroSum;     // 0x328, not yet a whole frame
-    f32 mGyroTime;        // 0x330
+    Vec2* mGyroBegin;         // 0x318
+    Vec2* mGyroEnd;           // 0x320
+    Vec2 mGyroSum;            // 0x328, not yet a whole frame
+    f32 mGyroTime;            // 0x330
     u8 _334[4];
-    AimVec2 mGyroTurn;  // 0x338
-    u32 mLockedTarget;  // 0x340, LockOn::mTarget
+    Vec2 mGyroTurn;           // 0x338
+    u32 mLockedTarget;        // 0x340, LockOn::mTarget
     u8 _344[4];
-    u32 mUnk348;  // 0x348, a handle
-    f32 mUnk34C;  // 0x34C
+    u32 mUnk348;              // 0x348, a handle
+    f32 mUnk34C;              // 0x34C
     u8 _350[0x35C - 0x350];
-    AimVec2 mTurn;        // 0x35C, what the player asks for
-    AimVec2 mLastTurn;    // 0x364, the last one that was not zero
-    AimVec2 mCursorTurn;  // 0x36C
+    Vec2 mTurn;               // 0x35C, what the player asks for
+    Vec2 mLastTurn;           // 0x364, the last one that was not zero
+    Vec2 mCursorTurn;         // 0x36C
     u8 _374[4];
-    AimVec2 mCursorSpeed;     // 0x378
-    AimVec2 mShownCursor;     // 0x380, follows mCursor
-    AimVec2 mCursor;          // 0x388, on the screen, 0 is its middle
-    AimVec2 mStickTurn;       // 0x390
+    Vec2 mCursorSpeed;        // 0x378
+    Vec2 mShownCursor;        // 0x380, follows mCursor
+    Vec2 mCursor;             // 0x388, on the screen, 0 is its middle
+    Vec2 mStickTurn;          // 0x390
     f32 mTurnAngle;           // 0x398, between the last two turns
     f32 mStickStop;           // 0x39C
     f32 mStickStart;          // 0x3A0
@@ -416,9 +397,9 @@ struct FreeAim : AimComponent {
     f32 mSinceStick;          // 0x3C4
     f32 mSinceToggleCommand;  // 0x3C8 (script)
     u8 _3CC[4];
-    f32 mSinceGyroReset;   // 0x3D0
-    f32 mBlockedTime;      // 0x3D4, no free aim before it ends
-    s32 mDisallowedCount;  // 0x3D8 (script)
+    f32 mSinceGyroReset;      // 0x3D0
+    f32 mBlockedTime;         // 0x3D4, no free aim before it ends
+    s32 mDisallowedCount;     // 0x3D8 (script)
     // when the cursor goes back to the middle by itself
     bool mUnk3DC;  // 0x3DC
     bool mUnk3DD;  // 0x3DD
@@ -450,6 +431,7 @@ OFFSET_ASSERT(FreeAim, mIsFree, 0xC64);
 
 // 0x710120DF90, lists what can be aimed at: `screenPos` is where the aim is (without one the cursor), `wanted` the
 // direction on the screen to look in, `mask` the kinds of targets
-void ScoreTargets(FreeAim* self, EntityWorld* world, const AimVec2* wanted, const OptAimVec2* screenPos, const u32* mask, ScoredTargetList* targets, TargetDirectionList* directions) __asm__(
+void ScoreTargets(FreeAim* self, EntityWorld* world, const Vec2* wanted, const OptAimVec2* screenPos, const u32* mask,
+                  ScoredTargetList* targets, TargetDirectionList* directions) __asm__(
     "_Z18PickTargets120DF90P13Picker120DF90P11EntityWorldPK12Vec2_120DF90PK15OptVec2_120DF90PKjP17TargetList120DF"
     "90P14DirList120DF90");

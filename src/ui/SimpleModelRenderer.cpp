@@ -24,7 +24,6 @@ OwnedRenderer SimpleModelSource::MakeRenderer(const TSharedPtr<ImageSource>* sel
 
 // ~SimpleModelRenderer
 void DestroySimpleModelRenderer(SimpleModelRenderer* self) __asm__("_ZN19SimpleModelRendererD2Ev");
-void DestroyImageRenderer(ImageRenderer* self) __asm__("_ZN13ImageRendererD2Ev");  // 0x71005BBEA4
 // 0x7100D0969C
 [[gnu::noinline]] void DestroySimpleModelRenderer(SimpleModelRenderer* self) {
     if (__atomic_sub_fetch(&self->mModel.mOwner->mRefCount, 1, __ATOMIC_ACQ_REL) <= 0)
@@ -93,7 +92,6 @@ ModelFlags WithMasks10000(const ModelFlags* flags, u32 mask1C, u32 mask1D) __asm
 
 extern ENGINE_API const void* const vt_AssetRequest[] __asm__("gAssetEntryVt53DBCC");  // GOT entry 0x7101823BD8
 
-void ReportLoaded(void* a0, u32 component, void* a2, u32 a3) __asm__("Fn_71006878C0");  // 0x71006878C0
 void* AllocGameMemory(int size, u32 align, int heap, int* outHeap);                     // 0x71000FB750
 
 // the reference count of a node
@@ -126,8 +124,8 @@ void SimpleModelRenderer::Attach(StateContext* ctx, CEntityComponent* owner, con
                                  RendererCalls* calls) {
     const SimpleModelSource* source = GetSource();
     if (!source->mModel.mData[0])
-        if (!source->mModel.mData[1])                                      // warm 1
-            return ReportLoaded((u8*)ctx + 0x38, owner->mId, nullptr, 0);  // warm 1
+        if (!source->mModel.mData[1])                                       // warm 1
+            return RequestDelete(EntitiesOf(ctx), owner->mId, nullptr, 0);  // warm 1
 
     const EntityInfo* entity = owner->mEntity;
     Mtx34 transform = ScaledTransform(entity);

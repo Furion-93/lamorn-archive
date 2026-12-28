@@ -7,20 +7,20 @@ void LoadProps937510(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct Props93708C {
     u8 _00[0x8];
-    StreamCurve mUnk08;   // 0x08
-    StreamString mUnk38;  // 0x38
-    u8 mUnk50[0x2C];      // 0x50
-    f32 mUnk7C;           // 0x7C
-    f32 mUnk80;           // 0x80
-    f32 mUnk84;           // 0x84
-    f32 mUnk88;           // 0x88
-    f32 mUnk8C;           // 0x8C
-    f32 mUnk90;           // 0x90
-    bool mUnk94;          // 0x94
-    bool mUnk95;          // 0x95
-    bool mUnk96;          // 0x96
-    bool mUnk97;          // 0x97
-    bool mUnk98;          // 0x98
+    StreamCurve mUnk08;      // 0x08
+    StreamString mString38;  // 0x38
+    u8 mProps50[0x2C];       // 0x50
+    f32 mUnk7C;              // 0x7C
+    f32 mUnk80;              // 0x80
+    f32 mUnk84;              // 0x84
+    f32 mUnk88;              // 0x88
+    f32 mUnk8C;              // 0x8C
+    f32 mUnk90;              // 0x90
+    bool mUnk94;             // 0x94
+    bool mUnk95;             // 0x95
+    bool mUnk96;             // 0x96
+    bool mUnk97;             // 0x97
+    bool mUnk98;             // 0x98
 };
 
 void ReadProps93708C(Props93708C* p, CInputStream& in, const LooseDataScope& scope);
@@ -33,7 +33,7 @@ void ReadProps93708C(Props93708C* p, CInputStream& in, const LooseDataScope& sco
         u16 size = ReadShortHot(in);
         switch (id) {
         case 0x0AA63293:
-            ReadString(&p->mUnk38, in, scope);
+            ReadString(&p->mString38, in, scope);
             break;
         case 0xD0C667A4:
             ReadBool(&p->mUnk97, in, scope);
@@ -49,7 +49,7 @@ void ReadProps93708C(Props93708C* p, CInputStream& in, const LooseDataScope& sco
             }
             break;
         case 0x151A1444:
-            LoadProps937510(&p->mUnk50, in, scope);
+            LoadProps937510(&p->mProps50, in, scope);
             break;
         case 0x9DD63281:
             ReadBool(&p->mUnk96, in, scope);

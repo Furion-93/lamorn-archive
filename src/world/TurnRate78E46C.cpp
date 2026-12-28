@@ -20,8 +20,6 @@ extern const f32 kFastSq __asm__("g_71013BECAC");     // 625
 extern const f32 kInv360 __asm__("g_71013BED94");     // 1 / 360
 extern const f32 kSpinEps __asm__("g_71013BEF94");    // 0.005
 
-void EnsureRecords(EntityWorld* world) __asm__("Fn_710017316C");
-
 struct Self;
 bool Blocked(Self* self, EntityWorld* world) __asm__("Fn_7100253634");
 
@@ -42,22 +40,27 @@ struct Placement {
     f32 mFwdZ;  // 0x28
 };
 
+struct PlacedEntity {
+    u8 _00[0x38];
+    Placement* mPlacement;  // 0x38
+};
+
 struct Self {
     u8 _00[0x20];
-    const ParamSet* mParams;  // 0x20, the placement at +0x38 of it
+    const ParamSet* mParams;  // 0x20, begins the entity, see PlacedEntity
     u8 _28[8];
-    Config* mConfig;  // 0x30
+    Config* mConfig;          // 0x30
     u8 _38[0x68 - 0x38];
-    u32 mRecordA;  // 0x68
+    u32 mRecordA;             // 0x68
     u8 _6C[0x1B0 - 0x6C];
-    u8 mReverse;  // 0x1B0
+    u8 mReverse;              // 0x1B0
     u8 _1B1[3];
-    u32 mRecordB;  // 0x1B4
+    u32 mRecordB;             // 0x1B4
     u8 _1B8[0x2FC - 0x1B8];
-    u8 mForward;  // 0x2FC
+    u8 mForward;              // 0x2FC
     u8 _2FD[0x30C - 0x2FD];
-    f32 mRate;  // 0x30C
-    f32 mTime;  // 0x310
+    f32 mRate;                // 0x30C
+    f32 mTime;                // 0x310
 };
 
 struct Linked {
@@ -73,9 +76,9 @@ struct Stick {
 };
 
 static inline bool RecordInState1(RecordTable* t, u32 h) {
-    if (h == 0xFFFFFFFF)
+    if (h == kNullHandle)
         return false;
-    u32* r = t->mRecords[h & 0x7FF];
+    u32* r = t->mRecords[RecordSlotOf(h)];
     return r && *r == h && r[4] == 1;
 }
 
@@ -99,7 +102,7 @@ static inline Linked* FindLinked(EntityWorld* world, const ParamSet* params, u32
     if ((self->mReverse != 0) == (self->mForward != 0) || obj->mNow.mIsGrounded != 1)
         return false;
     if (!world->mRecords)
-        EnsureRecords(world);
+        CreatePhysics(world);
     RecordTable* table = world->mRecords;
     return RecordInState1(table, self->mRecordA) && RecordInState1(table, self->mRecordB) && !Blocked(self, world);
 }
@@ -113,7 +116,7 @@ static inline Linked* FindLinked(EntityWorld* world, const ParamSet* params, u32
     Linked* driver = FindLinked(world, params, 0x97EE0FEA);
     bool isFacing = false;
     if (driver) {
-        Placement* p = *(Placement**)((u8*)params + 0x38);
+        Placement* p = ((const PlacedEntity*)params)->mPlacement;
         isFacing = driver->mDir[0] * p->mFwdX + driver->mDir[1] * p->mFwdY + driver->mDir[2] * p->mFwdZ > 0.0f;
     }
     if (isReverse == isFacing || !(self->mTime > 0.0f) || !(self->mTime < kStartTime))
@@ -163,14 +166,14 @@ void TurnRate(Self* self, EntityWorld* world, phys::Body* obj, bool keep, const 
             self->mTime = 0.0f;
         }
     } else if (!(__builtin_fabsf(stick->y) < kTurnEps)) {
-        self->mRate = sign * (self->mConfig->mInput.Evaluate(-stick->y, nullptr) * kGraphDegToRad);
+        self->mRate = sign * (self->mConfig->mInput.Evaluate(-stick->y, nullptr) * kDegToRad);
     }
     self->mTime = self->mTime + dt;
     if (!KeepsRate(self, world, isReverse)) {
         f32 step = sign * self->mConfig->mAccel.Evaluate(self->mTime, nullptr) * dt;
-        self->mRate = self->mRate + Product(step, kGraphDegToRad);
+        self->mRate = self->mRate + Product(step, kDegToRad);
     }
-    f32 max = self->mConfig->mMaxTurn * kInv360 * kGraphTwoPi;
+    f32 max = self->mConfig->mMaxTurn * kInv360 * kTwoPi;
     f32 rate = self->mRate - max >= 0.0f ? max : self->mRate;
     self->mRate = rate;
     if (!(__builtin_fabsf(rate) < kTurnEps))

@@ -7,13 +7,13 @@ void ReadProperties450F94(void* out, CInputStream& in, const LooseDataScope& sco
     __asm__("_Z20ReadProperties450F94P16Properties450F94R12CInputStream");
 
 struct Props11D9E3C {
-    u8 mUnk00[0x108];    // 0x00
-    u8 mUnk108[0x8];     // 0x108
-    StreamGuid mUnk110;  // 0x110
-    u32 mUnk120;         // 0x120
-    u32 mUnk124;         // 0x124
-    u32 mUnk128;         // 0x128
-    u32 mUnk12C;         // 0x12C
+    u8 mUnk00[0x108];     // 0x00
+    u8 mProps108[0x8];    // 0x108
+    StreamGuid mGuid110;  // 0x110
+    u32 mUnk120;          // 0x120
+    u32 mUnk124;          // 0x124
+    u32 mUnk128;          // 0x128
+    u32 mUnk12C;          // 0x12C
 };
 
 void ReadProps11D9E3C(Props11D9E3C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71011D9E3C");
@@ -32,7 +32,7 @@ void ReadProps11D9E3C(Props11D9E3C* p, CInputStream& in, const LooseDataScope& s
             p->mUnk124 = ReadLongHot(in);
             break;
         case 0x67347436:
-            ReadProperties450F94(&p->mUnk108, in, scope);
+            ReadProperties450F94(&p->mProps108, in, scope);
             break;
         case 0xA3EF71F3:
             p->mUnk12C = ReadLongHot(in);
@@ -41,7 +41,7 @@ void ReadProps11D9E3C(Props11D9E3C* p, CInputStream& in, const LooseDataScope& s
             {
                 StreamGuid tmp;
                 ReadGuid(&tmp, &in);
-                p->mUnk110 = tmp;
+                p->mGuid110 = tmp;
             }
             break;
         case 0x64725025:

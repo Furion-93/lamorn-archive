@@ -1,8 +1,7 @@
 // CElapsedTimeComponent: tells the listener whether it is under way: not while it is inactive, stopped or at its end;
 // always while it is running; when idle, if some time has passed already. Names are guesses.
+#include "math/Constants.h"
 #include "ui/ElapsedTimeComponent.h"
-
-extern const f32 kSmall __asm__("g_71013BEEAC");  // 1e-5
 
 // built for size in the original ([[gnu::cold]] = -Os): the notify calls share their tail
 // 0x7100FACF9C
@@ -16,7 +15,7 @@ extern const f32 kSmall __asm__("g_71013BEEAC");  // 1e-5
         f32 fraction = mElapsed / props->mDuration;
         f32 left = 0.0f - fraction >= 0.0f ? -1.0f : fraction + -1.0f;
         left = left >= 0.0f ? 0.0f : left;
-        if (__builtin_fabsf(left) < kSmall) {
+        if (__builtin_fabsf(left) < kEpsilon) {
             Notify(false);
             return;
         }

@@ -1,5 +1,6 @@
 // The filter list of a voice's mix (16 inline filters, then the heap). Names are guesses.
 #include "audio/SlotVoice.h"
+#include "util/HeapArray.h"
 #include "util/String.h"
 
 void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
@@ -10,19 +11,12 @@ struct VoiceFilter {
 };
 using VoiceFilters = SlotSmallVector<VoiceFilter, 16>;
 
-// the heap part of VoiceFilters
-struct VoiceFilterHeap {
-    s32 mCount;
-    s32 mCapacity;
-    VoiceFilter* mData;
-};
-
 [[gnu::noinline]] void ReserveVoiceFilterHeap(void* heap, s64 capacity);               // 0x7100DD5374
 [[gnu::noinline]] void PushVoiceFilterHeap(void* heap, const VoiceFilter* filter);     // 0x7100B46798
 [[gnu::noinline]] void PushEmptyVoiceFilterHeap(void* heap);                           // 0x7100DD5418
 [[gnu::noinline]] void MoveVoiceFiltersToHeap(VoiceFilters* filters, s64 capacity);    // 0x7100B4670C
 
-static inline VoiceFilter* Grow(VoiceFilterHeap* heap) {
+static inline VoiceFilter* Grow(HeapArray<VoiceFilter>* heap) {
     if (heap->mCount >= heap->mCapacity)
         ReserveVoiceFilterHeap(heap, heap->mCapacity == 0 ? 4 : heap->mCapacity * 2);
     return &heap->mData[heap->mCount++];
@@ -30,7 +24,7 @@ static inline VoiceFilter* Grow(VoiceFilterHeap* heap) {
 
 // 0x7100DD5374
 void ReserveVoiceFilterHeap(void* heapArg, s64 capacity) {
-    VoiceFilterHeap* heap = (VoiceFilterHeap*)heapArg;
+    HeapArray<VoiceFilter>* heap = (HeapArray<VoiceFilter>*)heapArg;
     if ((u64)(s64)heap->mCapacity >= (u64)capacity)
         return;
     u64 size = (u64)capacity * sizeof(VoiceFilter);
@@ -46,12 +40,12 @@ void ReserveVoiceFilterHeap(void* heapArg, s64 capacity) {
 
 // 0x7100B46798
 void PushVoiceFilterHeap(void* heap, const VoiceFilter* filter) {
-    *Grow((VoiceFilterHeap*)heap) = *filter;
+    *Grow((HeapArray<VoiceFilter>*)heap) = *filter;
 }
 
 // 0x7100DD5418
 void PushEmptyVoiceFilterHeap(void* heap) {
-    VoiceFilter* f = Grow((VoiceFilterHeap*)heap);
+    VoiceFilter* f = Grow((HeapArray<VoiceFilter>*)heap);
     f->mFilter.mType = 0xFFFFFFFF;
     f->mFilter.mFrequency = 0.0f;
     f->mFilter.mQ = 0.0f;
@@ -95,7 +89,7 @@ void EmplaceVoiceFilter(VoiceFilters* filters, const MixerFilter* f, const s32* 
         n.mSource = *source;
         filters->mInline.mCount++;
     } else {
-        VoiceFilter* n = Grow((VoiceFilterHeap*)&filters->mHeap);
+        VoiceFilter* n = Grow((HeapArray<VoiceFilter>*)&filters->mHeap);
         n->mFilter = *f;
         n->mSource = *source;
         filters->mBegin = filters->mHeap.mData;

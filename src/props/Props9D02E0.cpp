@@ -5,21 +5,21 @@
 void ReadProps5BA474(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71005BA474");
 
 struct Props9D02E0 {
-    StreamCurve mUnk00;  // 0x00
-    StreamCurve mUnk30;  // 0x30
-    StreamCurve mUnk60;  // 0x60
-    StreamCurve mUnk90;  // 0x90
-    IdAndGuid mUnkC0;    // 0xC0
+    StreamCurve mCurve00;  // 0x00
+    StreamCurve mCurve30;  // 0x30
+    StreamCurve mCurve60;  // 0x60
+    StreamCurve mCurve90;  // 0x90
+    IdAndGuid mIdGuidC0;   // 0xC0
     u8 _D4[0x4];
-    u8 mUnkD8[0x80];     // 0xD8
-    f32 mUnk158;         // 0x158
-    f32 mUnk15C;         // 0x15C
-    f32 mUnk160;         // 0x160
-    f32 mUnk164;         // 0x164
-    f32 mUnk168;         // 0x168
-    f32 mUnk16C;         // 0x16C
-    f32 mUnk170;         // 0x170
-    f32 mUnk174;         // 0x174
+    u8 mPropsD8[0x80];     // 0xD8
+    f32 mUnk158;           // 0x158
+    f32 mUnk15C;           // 0x15C
+    f32 mUnk160;           // 0x160
+    f32 mUnk164;           // 0x164
+    f32 mUnk168;           // 0x168
+    f32 mUnk16C;           // 0x16C
+    f32 mUnk170;           // 0x170
+    f32 mUnk174;           // 0x174
 };
 
 void ReadProps9D02E0(Props9D02E0* p, CInputStream& in, const LooseDataScope& scope);
@@ -32,25 +32,25 @@ void ReadProps9D02E0(Props9D02E0* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();
         switch (id) {
         case 0xBEBF4A55:
-            ReadCurveInto(&p->mUnk60, in, scope);
+            ReadCurveInto(&p->mCurve60, in, scope);
             break;
         case 0xBAA4315B:
-            ReadCurveInto(&p->mUnk30, in, scope);
+            ReadCurveInto(&p->mCurve30, in, scope);
             break;
         case 0xFD0674F8:
-            ReadCurveInto(&p->mUnk00, in, scope);
+            ReadCurveInto(&p->mCurve00, in, scope);
             break;
         case 0x92ACCDA4:
-            ReadProps5BA474(&p->mUnkD8, in, scope);
+            ReadProps5BA474(&p->mPropsD8, in, scope);
             break;
         case 0xFB38BC25:
-            ReadCurveInto(&p->mUnk90, in, scope);
+            ReadCurveInto(&p->mCurve90, in, scope);
             break;
         case 0xAF6C8789:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnkC0 = tmp;
+                p->mIdGuidC0 = tmp;
             }
             break;
         case 0x61891763:

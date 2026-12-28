@@ -13,15 +13,15 @@ struct RecordList {
     Record* mRecords;  // 0x58
 };
 
-struct Owner6A9818 {
+struct Owner {
     u8 _00[0x10];
     RecordList* mList;  // 0x10
 
-    bool HasId(u32 id) const;  // 0x71006A9818
+    bool HasId(u32 id) const __asm__("_ZNK11Owner6A98185HasIdEj");  // 0x71006A9818
 };
 
 // 0x71006A9818
-bool Owner6A9818::HasId(u32 id) const {
+bool Owner::HasId(u32 id) const {
     const RecordList* l = mList;
     for (const Record *it = l->mRecords, *end = it + l->mCount; it != end; ++it)
         if (it->mId == id)  // cold

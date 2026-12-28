@@ -15,10 +15,10 @@ static inline TSharedPtr<Room> FindRunningOrLoading(const RoomManager* rooms, co
 }
 
 static inline EntityBase* FindLive(EntityWorld* world, u32 handle, u32 type) {
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return nullptr;
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;
-    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2 || e->GetTypeId() != type)
+    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
+    if (!e || e->mHandle != handle || !IsAlive(e) || e->GetTypeId() != type)
         return nullptr;
     return e;
 }

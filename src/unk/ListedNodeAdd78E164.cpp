@@ -9,7 +9,7 @@ extern u8 G_71017C32C8[] __asm__("g_71017C32C8");
 extern u8 G_71017DBA78[] __asm__("g_71017DBA78");
 
 // a callable that points at itself while it holds a target
-struct Callback78E164 {
+struct Callback {
     void* mSelf;     // 0x00
     void* mUnk08;    // 0x08
     void* mUnk10;    // 0x10
@@ -19,11 +19,11 @@ struct Callback78E164 {
 struct NodeList;
 
 struct Node {
-    void* mVtable;             // 0x00
-    Node* mPrev;               // 0x08
-    Node* mNext;               // 0x10
-    Callback78E164 mCallback;  // 0x18
-    NodeList* mList;           // 0x38
+    void* mVtable;       // 0x00
+    Node* mPrev;         // 0x08
+    Node* mNext;         // 0x10
+    Callback mCallback;  // 0x18
+    NodeList* mList;     // 0x38
 };
 
 struct NodeList {
@@ -38,16 +38,19 @@ struct NodeIter {
     NodeIter(const NodeIter& o) : mNode(o.mNode) {}
 };
 
-struct Owner78E164 {
-    u8 mUnk00[0x90];
-    NodeList mNodes;  // 0x90
-
-    NodeIter Add(const Callback78E164* cb) __asm__("_ZN11Owner78E1643AddEPK14Callback78E164");  // 0x710078E164
+// an object with such a list at the given offset
+template <u32 At>
+struct NodeListOwner {
+    u8 _00[At];
+    NodeList mNodes;  // At
 };
 
+NodeIter AddNode78E164(NodeListOwner<0x90>* self, const Callback* cb)
+    __asm__("_ZN11Owner78E1643AddEPK14Callback78E164");  // 0x710078E164
+
 // 0x710078E164
-NodeIter Owner78E164::Add(const Callback78E164* cb) {
-    NodeList* list = &mNodes;
+NodeIter AddNode78E164(NodeListOwner<0x90>* self, const Callback* cb) {
+    NodeList* list = &self->mNodes;
     Node* n = static_cast<Node*>(operator new(sizeof(Node), "NA(0)", nullptr));
     n->mVtable = G_71017CC7F8;
     n->mPrev = nullptr;
@@ -79,16 +82,12 @@ NodeIter Owner78E164::Add(const Callback78E164* cb) {
     return n;
 }
 
-struct Owner8FD944 {
-    u8 mUnk00[0x8F8];
-    NodeList mNodes;  // 0x8F8
-
-    NodeIter Add(const Callback78E164* cb) __asm__("_ZN19CallbackOwner8FD9443AddERK8CallbackIFvPvEE");  // 0x71008FD944
-};
+NodeIter AddNode8FD944(NodeListOwner<0x8F8>* self, const Callback* cb)
+    __asm__("_ZN19CallbackOwner8FD9443AddERK8CallbackIFvPvEE");  // 0x71008FD944
 
 // 0x71008FD944
-NodeIter Owner8FD944::Add(const Callback78E164* cb) {
-    NodeList* list = &mNodes;
+NodeIter AddNode8FD944(NodeListOwner<0x8F8>* self, const Callback* cb) {
+    NodeList* list = &self->mNodes;
     Node* n = static_cast<Node*>(operator new(sizeof(Node), "NA(0)", nullptr));
     n->mVtable = G_71017C1850;
     n->mPrev = nullptr;
@@ -120,16 +119,12 @@ NodeIter Owner8FD944::Add(const Callback78E164* cb) {
     return n;
 }
 
-struct Owner62023C {
-    u8 mUnk00[0x50];
-    NodeList mNodes;  // 0x50
-
-    NodeIter Add(const Callback78E164* cb) __asm__("Fn_710062023C");  // 0x710062023C
-};
+NodeIter AddNode62023C(NodeListOwner<0x50>* self, const Callback* cb)
+    __asm__("Fn_710062023C");  // 0x710062023C
 
 // 0x710062023C
-NodeIter Owner62023C::Add(const Callback78E164* cb) {
-    NodeList* list = &mNodes;
+NodeIter AddNode62023C(NodeListOwner<0x50>* self, const Callback* cb) {
+    NodeList* list = &self->mNodes;
     Node* n = static_cast<Node*>(operator new(sizeof(Node), "NA(0)", nullptr));
     n->mVtable = G_71017DD180;
     n->mPrev = nullptr;
@@ -161,16 +156,12 @@ NodeIter Owner62023C::Add(const Callback78E164* cb) {
     return n;
 }
 
-struct Owner7ED368 {
-    u8 mUnk00[0x98];
-    NodeList mNodes;  // 0x98
-
-    NodeIter Add(const Callback78E164* cb) __asm__("Fn_71007ED368");  // 0x71007ED368
-};
+NodeIter AddNode7ED368(NodeListOwner<0x98>* self, const Callback* cb)
+    __asm__("Fn_71007ED368");  // 0x71007ED368
 
 // 0x71007ED368
-NodeIter Owner7ED368::Add(const Callback78E164* cb) {
-    NodeList* list = &mNodes;
+NodeIter AddNode7ED368(NodeListOwner<0x98>* self, const Callback* cb) {
+    NodeList* list = &self->mNodes;
     Node* n = static_cast<Node*>(operator new(sizeof(Node), "NA(0)", nullptr));
     n->mVtable = G_71017C32C8;
     n->mPrev = nullptr;
@@ -202,16 +193,12 @@ NodeIter Owner7ED368::Add(const Callback78E164* cb) {
     return n;
 }
 
-struct OwnerA702F8 {
-    u8 mUnk00[0x268];
-    NodeList mNodes;  // 0x268
-
-    NodeIter Add(const Callback78E164* cb) __asm__("Fn_7100A702F8");  // 0x7100A702F8
-};
+NodeIter AddNodeA702F8(NodeListOwner<0x268>* self, const Callback* cb)
+    __asm__("Fn_7100A702F8");  // 0x7100A702F8
 
 // 0x7100A702F8
-NodeIter OwnerA702F8::Add(const Callback78E164* cb) {
-    NodeList* list = &mNodes;
+NodeIter AddNodeA702F8(NodeListOwner<0x268>* self, const Callback* cb) {
+    NodeList* list = &self->mNodes;
     Node* n = static_cast<Node*>(operator new(sizeof(Node), "NA(0)", nullptr));
     n->mVtable = G_71017DBA78;
     n->mPrev = nullptr;
@@ -243,16 +230,12 @@ NodeIter OwnerA702F8::Add(const Callback78E164* cb) {
     return n;
 }
 
-struct OwnerC4BB68 {
-    u8 mUnk00[0x88];
-    NodeList mNodes;  // 0x88
-
-    NodeIter Add(const Callback78E164* cb) __asm__("Fn_7100C4BB68");  // 0x7100C4BB68
-};
+NodeIter AddNodeC4BB68(NodeListOwner<0x88>* self, const Callback* cb)
+    __asm__("Fn_7100C4BB68");  // 0x7100C4BB68
 
 // 0x7100C4BB68
-NodeIter OwnerC4BB68::Add(const Callback78E164* cb) {
-    NodeList* list = &mNodes;
+NodeIter AddNodeC4BB68(NodeListOwner<0x88>* self, const Callback* cb) {
+    NodeList* list = &self->mNodes;
     Node* n = static_cast<Node*>(operator new(sizeof(Node), "NA(0)", nullptr));
     n->mVtable = G_71017DD180;
     n->mPrev = nullptr;

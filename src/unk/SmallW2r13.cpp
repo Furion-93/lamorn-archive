@@ -1,23 +1,23 @@
 // Small helpers found bottom-up (work2, round 13). Names are guesses.
-#include "types.h"
-#include "main/Module.h"
-#include "util/Opaque.h"
-#include "game/InputStream.h"
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "game/GameVariables.h"
+#include "game/InputStream.h"
+#include "main/Module.h"
+#include "math/Types.h"
+#include "util/DefaultId20.h"
+#include "util/EmptyText.h"
 #include "util/FastMath.h"
-#include "util/String.h"
 #include "util/ObjId.h"
+#include "util/Opaque.h"
+#include "util/String.h"
+
 extern "C" f32 sinf(f32);
 extern "C" f32 cosf(f32);
 
 void* operator new(size_t size, const char* tag, void* heap, int flags, int category);
 
 bool MapEnumValue(u32* out, u32 value, const void* table, s32 count) __asm__("_Z12MapEnumValuePjjPK12EnumMapEntryi");
-
-struct Vec3_13 {
-    f32 x, y, z;
-};
 
 // --- 0x710077A6C0: enum read from the stream, default 4
 extern u8 g_71013D5570[];  // --- 0x71013D5570
@@ -45,18 +45,18 @@ u32 ReadMappedEnum7E3270(CInputStream& in) {
 
 // --- 0x71007B31AC: corner of a box in a direction (support point)
 struct Box {
-    Vec3_13 mMin;  // 0x00
-    Vec3_13 mMax;  // 0x0C
+    Vec3 mMin;  // 0x00
+    Vec3 mMax;  // 0x0C
 };
 
-Vec3_13 SupportPoint(const Box* box, const Vec3_13* dir)
+Vec3 SupportPoint(const Box* box, const Vec3* dir)
     __asm__("_Z18SupportPoint7B31ACPK9Box7B31ACPK7Vec3_13");  // 0x71007B31AC
 
 // M: clang folds each address select into an offset select with [x0, x8] loads; the original selects
 // full addresses (Opaque() on one address fixes that, but the csel condition stays inverted: lt vs ge)
 // 0x71007B31AC
-Vec3_13 SupportPoint(const Box* box, const Vec3_13* dir) {
-    Vec3_13 r;
+Vec3 SupportPoint(const Box* box, const Vec3* dir) {
+    Vec3 r;
     r.x = dir->x >= 0.0f ? box->mMax.x : box->mMin.x;
     r.y = dir->y >= 0.0f ? box->mMax.y : box->mMin.y;
     r.z = dir->z >= 0.0f ? box->mMax.z : box->mMin.z;
@@ -120,16 +120,16 @@ void InitParams928300(Params928300* o) {
 
 // --- 0x710094734C: segment (two points + extra float) moved by an offset
 struct Segment {
-    Vec3_13 mA;  // 0x00
-    Vec3_13 mB;  // 0x0C
+    Vec3 mA;     // 0x00
+    Vec3 mB;     // 0x0C
     f32 mExtra;  // 0x18
 };
 
-Segment Translate(const Segment* s, const Vec3_13* d)
+Segment Translate(const Segment* s, const Vec3* d)
     __asm__("_Z15Translate94734CPK13Segment94734CPK7Vec3_13");  // 0x710094734C
 
 // 0x710094734C
-Segment Translate(const Segment* s, const Vec3_13* d) {
+Segment Translate(const Segment* s, const Vec3* d) {
     Segment r;
     r.mA.x = s->mA.x + d->x;
     r.mA.y = s->mA.y + d->y;
@@ -147,7 +147,7 @@ struct Target {
     u8 mFlag;  // 0x6F6
 };
 
-struct Owner9746D8 {
+struct TargetOwner {
     u8 _pad0[0x134];
     u8 mDisabled;  // 0x134
     u8 _pad135[0x190 - 0x135];
@@ -156,14 +156,14 @@ struct Owner9746D8 {
 };
 
 struct Holder {
-    Owner9746D8* mOwner;
+    TargetOwner* mOwner;
 };
 
 bool TargetFlag(Holder* h) __asm__("_Z16TargetFlag9746D8P12Holder9746D8");  // 0x71009746D8
 
 // 0x71009746D8
 bool TargetFlag(Holder* h) {
-    Owner9746D8* o = h->mOwner;
+    TargetOwner* o = h->mOwner;
     bool disabled = o->mDisabled;
     Target* p = o->mTarget;
     if (!disabled && !p)
@@ -190,7 +190,7 @@ EntityBase* CastEntity8AFD04(EntityBase* e);  // 0x71008AFD04
 // 0x71008AFD04
 [[gnu::cold]] EntityBase* CastEntity8AFD04(EntityBase* e) {
     if (e) {  // hot
-        if (e->GetTypeId() == 0x1F969D66)  // warm 10
+        if (e->GetTypeId() == kTypeDamageShield)  // warm 10
             return e;  // warm 10
     }
     return nullptr;
@@ -237,15 +237,15 @@ struct Node {
     f32 mValue;    // 0x20
 };
 
-struct Owner7874CC {
+struct KeyTreeOwner {
     u8 _pad0[0xD0];
     Node* mRoot;  // 0xD0
 };
 
-f32 FindValue(const Owner7874CC* o, u32 key) __asm__("_Z15FindValue7874CCPK11Owner7874CCj");  // 0x71007874CC
+f32 FindValue(const KeyTreeOwner* o, u32 key) __asm__("_Z15FindValue7874CCPK11Owner7874CCj");  // 0x71007874CC
 
 // 0x71007874CC
-f32 FindValue(const Owner7874CC* o, u32 key) {
+f32 FindValue(const KeyTreeOwner* o, u32 key) {
     Node* node = o->mRoot;
     if (!node)
         return 0.0f;  // hot
@@ -309,7 +309,6 @@ void InitFlag(Flag* o) {
 
 // --- 0x710098B790: two names from one string and a member
 void InitMember(void* self) __asm__("Fn_710043E9AC");
-extern const char g_71013A57F2[];  // --- 0x71013A57F2
 
 struct Names98B790 {
     String mA;        // 0x00
@@ -321,13 +320,13 @@ struct Names98B790 {
 };
 
 // 0x710098B790
-Names98B790::Names98B790() : mA(MakeString(g_71013A57F2)), mB(MakeString(g_71013A57F2)) {
+Names98B790::Names98B790() : mA(MakeString(kEmptyText)), mB(MakeString(kEmptyText)) {
     InitMember(mMember);
     mUnk38 = 0;
 }
 
 // --- 0x71009B06C4: whether an entry with an id is in the array
-struct Entry9B06C4 {
+struct IdEntry {
     u8 _pad0[8];
     u32 mId;  // 0x08
     u8 _pad0C[0x14 - 0x0C];
@@ -335,23 +334,23 @@ struct Entry9B06C4 {
 
 struct List {
     u8 _pad0[0x140];
-    s32 mCount;            // 0x140
+    s32 mCount;      // 0x140
     u8 _pad144[4];
-    Entry9B06C4* mData;    // 0x148
+    IdEntry* mData;  // 0x148
 };
 
 bool Contains(const List* l, u32 id) __asm__("_Z14Contains9B06C4PK10List9B06C4j");  // 0x71009B06C4
 
 // 0x71009B06C4
 bool Contains(const List* l, u32 id) {
-    Entry9B06C4* it = l->mData;
+    IdEntry* it = l->mData;
     s32 n = l->mCount;
-    Entry9B06C4* end = it + n;
+    IdEntry* end = it + n;
     if (n) {
-        s64 left = n * (s32)sizeof(Entry9B06C4);  // warm 10
+        s64 left = n * (s32)sizeof(IdEntry);  // warm 10
         while (it->mId != id) {  // warm 10
             ++it;  // warm 10
-            left -= sizeof(Entry9B06C4);  // warm 10
+            left -= sizeof(IdEntry);  // warm 10
             if (!left) {  // warm 10
                 it = end;  // warm 10
                 break;  // warm 10
@@ -489,9 +488,6 @@ void InitParams5DABE8(Params5DABE8* o) {
 }
 
 // --- 0x71006AB2E8: rotation about the x axis as a quaternion
-struct Quat {
-    f32 w, x, y, z;
-};
 
 Quat RotationX(const f32* angle) __asm__("_Z15RotationX6AB2E8PKf");  // 0x71006AB2E8
 
@@ -545,7 +541,7 @@ struct Listener {
     virtual void OnMode(void* src, bool special);  // +0x10
 };
 
-struct Owner77BFAC {
+struct ModeOwner {
     u8 _pad0[0x1C];
     u8 mKind;             // 0x1C
     u8 _pad1D[0x80 - 0x1D];
@@ -555,10 +551,10 @@ struct Owner77BFAC {
     s32 mMode;            // 0xF0
 };
 
-void SetMode(Owner77BFAC* o, s32 mode) __asm__("_Z13SetMode77BFACP11Owner77BFACi");  // 0x710077BFAC
+void SetMode(ModeOwner* o, s32 mode) __asm__("_Z13SetMode77BFACP11Owner77BFACi");  // 0x710077BFAC
 
 // 0x710077BFAC
-void SetMode(Owner77BFAC* o, s32 mode) {
+void SetMode(ModeOwner* o, s32 mode) {
     if (o->mMode == mode)
         return;
     o->mMode = mode;
@@ -664,14 +660,13 @@ u8* AllocCounted(s32 n) {
 }
 
 // --- 0x71009EB350: constructor with two value ranges, an empty id and id references
-const void* GetDefaultBlock() __asm__("Fn_71001CFE90");
 struct IdRefs;
 void InitIdRefs(IdRefs* p) __asm__("_Z16InitIdRefs50D52CP12IdRefs50D52C");  // 0x710050D52C
 extern void* g_7101814AA8[];  // --- 0x7101814AA8
 
 typedef ObjId Id9EB350;
 
-struct Obj9EB350 {
+struct IdHolder {
     void* mVtable;      // 0x00
     u8 mRangeA[0x30];   // 0x08
     u8 mRangeB[0x30];   // 0x38
@@ -680,10 +675,10 @@ struct Obj9EB350 {
     u8 mRefs[0x80];     // 0x80
 };
 
-void InitObj(Obj9EB350* o) __asm__("_Z13InitObj9EB350P9Obj9EB350");  // 0x71009EB350
+void InitObj(IdHolder* o) __asm__("_Z13InitObj9EB350P9Obj9EB350");  // 0x71009EB350
 
 // 0x71009EB350
-void InitObj(Obj9EB350* o) {
+void InitObj(IdHolder* o) {
     o->mVtable = g_7101814AA8;
     ResetValueRange((ValueRange*)o->mRangeA);
     ResetValueRange((ValueRange*)o->mRangeB);
@@ -692,7 +687,7 @@ void InitObj(Obj9EB350* o) {
 }
 
 // --- 0x71005EA8B0: sets a flag on the entry a handle names, when it is still alive
-struct Entry5EA8B0 {
+struct HandleEntry {
     u32 mHandle;            // 0x000
     u8 _pad4[0xC4 - 4];
     u32 mUnkC4 : 8;         // 0x0C4
@@ -703,10 +698,10 @@ struct Entry5EA8B0 {
 
 struct Manager {
     u8 _pad0[0x1C8];
-    Entry5EA8B0* mEntries;  // 0x1C8
+    HandleEntry* mEntries;  // 0x1C8
 };
 
-extern Manager* g_7101850DF8;  // --- 0x7101850DF8
+extern Manager* gAudioEngine __asm__("g_7101850DF8");  // --- 0x7101850DF8
 
 struct Handle {
     u8 _pad0[0x10];
@@ -717,20 +712,20 @@ void SetFlag(Handle* h, u8 on) __asm__("_Z13SetFlag5EA8B0P12Handle5EA8B0h");  //
 
 // 0x71005EA8B0
 void SetFlag(Handle* h, u8 on) {
-    Manager* m = g_7101850DF8;
+    Manager* m = gAudioEngine;
     if (!m)
         return;
     s32 handle = h->mHandle;
     if (handle == -1)
         return;
-    Entry5EA8B0* e = &m->mEntries[handle & 0xFFFF];
+    HandleEntry* e = &m->mEntries[handle & 0xFFFF];
     if (e->mHandle != (u32)handle)
         return;
     e->mFlag = on == 1;
 }
 
 // --- 0x7100629C4C: layout record with a copied index list
-struct IndexList629C4C {
+struct IndexList {
     s32 mCount;
     s32 mData[1];
 };
@@ -751,12 +746,12 @@ struct Layout629C4C {
 };
 
 void InitLayout(Layout629C4C* o, s32 a, u8 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h, s32 i,
-                const IndexList629C4C* list)
+                const IndexList* list)
     __asm__("_Z16InitLayout629C4CP12Layout629C4CihiiiiiiiPK15IndexList629C4C");  // 0x7100629C4C
 
 // 0x7100629C4C
 void InitLayout(Layout629C4C* o, s32 a, u8 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h, s32 i,
-                const IndexList629C4C* list) {
+                const IndexList* list) {
     o->mA = a;
     o->mB = b;
     o->mC = c;
@@ -808,16 +803,16 @@ struct IdFlag {
     bool mFlag;
 };
 
-struct Owner6A5C14 {
+struct IdListOwner {
     u8 _pad0[0x80];
     u8 mList[0x10];  // 0x80
 };
 
-void Add(Owner6A5C14* o, s32 id, bool flag) __asm__("_Z9Add6A5C14P11Owner6A5C14ib");  // 0x71006A5C14
+void Add(IdListOwner* o, s32 id, bool flag) __asm__("_Z9Add6A5C14P11Owner6A5C14ib");  // 0x71006A5C14
 
 // m: the original copies the id and flag into callee-saved registers before setting up x0
 // 0x71006A5C14
-void Add(Owner6A5C14* o, s32 id, bool flag) {
+void Add(IdListOwner* o, s32 id, bool flag) {
     if (id == -1)
         return;
     void* list = ((void*)o->mList);
@@ -851,12 +846,12 @@ void Destroy(Buffers* o) {
 }
 
 // --- 0x71007C6C34: derived object with an id and a 16-byte key
-extern void* g_710179F3D8[];  // --- 0x710179F3D8
-extern void* g_710179FBD0[];  // --- 0x710179FBD0
+extern void* g_710179F3D8[];                       // --- 0x710179F3D8
+extern void* vt_Sphere[] __asm__("g_710179FBD0");  // --- 0x710179FBD0
 
 typedef u64 U64Align4 __attribute__((aligned(4)));
 
-struct Key7C6C34 {
+struct Key {
     U64Align4 a, b;
 };
 
@@ -873,20 +868,21 @@ struct Base {
 };
 
 struct Derived7C6C34 : Base {
-    Id9EB350 mId;     // 0x10
-    Key7C6C34 mKey;   // 0x24
-    u32 mUnk34;       // 0x34
-    u8 mUnk38;        // 0x38
+    Id9EB350 mId;  // 0x10
+    Key mKey;      // 0x24
+    u32 mUnk34;    // 0x34
+    u8 mUnk38;     // 0x38
 
-    Derived7C6C34(const u32& v, const Id9EB350& id, const Key7C6C34& key, u32 w);  // 0x71007C6C34
+    Derived7C6C34(const u32& v, const Id9EB350& id, const Key& key, u32 w)
+        __asm__("_ZN13Derived7C6C34C2ERKjRK5ObjIdRK9Key7C6C34j");  // 0x71007C6C34
 };
 
 // 0x71007C6C34
-Derived7C6C34::Derived7C6C34(const u32& v, const Id9EB350& id, const Key7C6C34& key, u32 w)
+Derived7C6C34::Derived7C6C34(const u32& v, const Id9EB350& id, const Key& key, u32 w)
     : Base(v) {
     u64 a = id.a, b = id.b;
     u32 c = id.c;
-    mVtable = g_710179FBD0;
+    mVtable = vt_Sphere;
     mId.c = c;
     mId.a = a;
     mId.b = b;

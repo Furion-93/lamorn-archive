@@ -2,10 +2,12 @@
 // queue that start new voices, and the voices themselves. Names are guesses.
 #include "audio/SlotVoice.h"
 #include "game/AssetRef.h"
+#include "math/Constants.h"
 #include "util/FastMath.h"
+#include "util/NameHash.h"
+#include "util/Random.h"
 #include "util/TaggedAlloc.h"
 
-extern const f32 kMinFrameTime;          // 0x71013BEEAC, 1e-5
 extern const f32 kPitchEpsilon;          // 0x71013BEA10, 0.01
 extern const f32 kCentsToOctaves;        // 0x71013BE788, 1 / 1200
 extern const f32 kInvPi;                 // 0x71013BEA70
@@ -43,7 +45,7 @@ static inline f32 AcosNormalized(f32 x) {
 
 // the angle between two vectors given their dot product and the product of their squared lengths
 static inline f32 AngleOf(f32 dot, f32 lengths2) {
-    if (__builtin_fabsf(lengths2) < kMinFrameTime)
+    if (__builtin_fabsf(lengths2) < kEpsilon)
         return 0.0f;
     f32 c = dot * FastRsqrt(lengths2);
     return AcosNormalized(Min(Max(-1.0f, c), 1.0f));
@@ -60,7 +62,7 @@ extern AudioListenerState gAudioListener;  // 0x7101832FD8
 extern u8 gAudioListenerReady;             // 0x7101850DD9
 extern u32 gAudioFrameNumber;              // 0x7101850D18
 
-static constexpr u32 kAnyListener = 0x1344B4AA;
+static constexpr u32 kAnyListener = kNoNameHash;
 
 static inline bool IsFinite(const f32* m) {
     return IsFinite(m[0]) && IsFinite(m[1]) && IsFinite(m[2]) && IsFinite(m[3]) && IsFinite(m[4]) &&
@@ -282,7 +284,7 @@ static inline s32 PickLayerItem(AudioSlot* slot, AudioSlot::Layer* layers, Audio
     }
     s32 pick;
     if (last == -1 || total != 0.0f) {
-        u32 seed = slot->mSeed * 0x41C64E6D + 0x3039;
+        u32 seed = StepRandom(slot->mSeed);
         slot->mSeed = seed;
         f32 r = total * (f32)(seed & 0xFFFFFFF) * 3.7252903e-09f + 0.0f;
         pick = -1;
@@ -315,7 +317,7 @@ static inline s32 PickLayerItem(AudioSlot* slot, AudioSlot::Layer* layers, Audio
 
 // start a voice for item of the slot
 static inline void StartVoice(AudioSlot* slot, SlotVoice::Owner* item, f32 value) {
-    u32 sound = StartSoundOf(item, (item->mFlags >> 1) & 1, slot->mUnk9C);
+    u32 sound = StartSoundOf(item, (item->mFlags >> 1) & 1, slot->mStartOffset);
     AudioEngine* engine = gAudioEngine;
     if (sound == 0xFFFFFFFF)
         return;
@@ -332,7 +334,7 @@ static inline void StartVoice(AudioSlot* slot, SlotVoice::Owner* item, f32 value
             u32 flags = s->mFlags;
             u32 low = (flags & 7) | (slot->mFlags57 & 1) << 3;
             s->mFlags = (flags & ~0xFu) | low;
-            s->mFlags = (flags & ~0x1FFu) | (flags & 0xF0) | low | (slot->mUnk56 == 1) << 8;
+            s->mFlags = (flags & ~0x1FFu) | (flags & 0xF0) | low | (slot->mOutputMode == 1) << 8;
         }
     }
     SlotVoiceVector& voices = slot->mVoiceVec;
@@ -346,7 +348,7 @@ static inline void StartVoice(AudioSlot* slot, SlotVoice::Owner* item, f32 value
         ReserveVoices(&voices, capacity);
     }
     SlotVoiceData* voice = new (AllocTagged(sizeof(SlotVoiceData), 0, 1, 8, "NA(0)", nullptr))
-        SlotVoiceData(item, slot, sound, &slot->mSeed, value, slot->mUnk9C);
+        SlotVoiceData(item, slot, sound, &slot->mSeed, value, slot->mStartOffset);
     SlotVoice* owned = voice;
     PushVoice(&voices, &owned);
     if (owned)
@@ -356,19 +358,19 @@ static inline void StartVoice(AudioSlot* slot, SlotVoice::Owner* item, f32 value
             priority = 100;
         s->mPriority = priority < 0 ? 0 : priority;
     }
-    f32 a, level, c;
+    f32 minDistance, maxDistance, falloff;
     if (!(slot->mFlags58 & 0x80)) {
         SlotVoice::Owner* owner = voice->mOwner;
-        a = owner->mParamA;
-        level = owner->mLevel;
-        c = owner->mParamC;
+        minDistance = owner->mMinDistance;
+        maxDistance = owner->mMaxDistance;
+        falloff = owner->mFalloff;
     } else {
-        c = slot->mHasUnkBC ? slot->mUnkBC : voice->mOwner->mParamC;
-        a = slot->mUnk90;
-        level = slot->mLevel;
+        falloff = slot->mHasFalloff ? slot->mFalloff : voice->mOwner->mFalloff;
+        minDistance = slot->mMinDistance;
+        maxDistance = slot->mMaxDistance;
     }
-    voice->SetParams(a, level, c);
-    voice->SetUnk((slot->mFlags57 & 2) ? (voice->mOwner->mFlags >> 4) & 1 : 0);
+    voice->SetDistances(minDistance, maxDistance, falloff);
+    voice->EnableSends((slot->mFlags57 & 2) ? (voice->mOwner->mFlags >> 4) & 1 : 0);
     slot->mFlags |= 0x40;
 }
 
@@ -459,7 +461,7 @@ static inline f32 GetVoiceLoudness(SlotVoice* voice) {
         f32 volume;
         u32 n = (info2 >> 24) & 0xFF;
         if (sound->mVoiceCount == 0 || n == 1) {
-            volume = sound->unk11C[0];
+            volume = sound->mAppliedVolume;
         } else {
             u32 per = (info2 >> 16) & 0xFF;
             u32 index = per ? (n * i) / per : 0;

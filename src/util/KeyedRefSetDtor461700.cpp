@@ -3,7 +3,7 @@
 #include "util/RefCounted.h"
 #include "util/Heap.h"
 
-extern u8 G_71017E3790[] __asm__("g_71017E3790");  // base vtable
+extern u8 vt_ImageRendererBase[] __asm__("g_71017E3790");  // base vtable
 
 struct KeyedRefPair {
     u64 key;
@@ -49,6 +49,6 @@ void DestroyKeyedRefSet(KeyedRefSetObject* self) {  // hot
 #pragma nounroll
     for (s64 i = 0; i < self->mInlineCount; i++)
         ReleaseRef(&self->mInline[i].ref);  // cold
-    self->mVtbl = G_71017E3790;
+    self->mVtbl = vt_ImageRendererBase;
     ReleaseRef(&self->mBaseRef);  // inline ReleaseRef
 }

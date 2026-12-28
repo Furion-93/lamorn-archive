@@ -28,96 +28,60 @@ struct Arg2_AAF4B8 {
     u32 mUnk10;  // 0x10
 };
 
-u64 Fn_7100AAF4B8(ObjAAF4B8* self, u8* a1, Arg2_AAF4B8* a2) __asm__("Fn_7100AAF4B8");
+void Fn_7100AAF4B8(ObjAAF4B8* self, u8* a1, Arg2_AAF4B8* a2) __asm__("Fn_7100AAF4B8");
 
 // 0x7100AAF4B8
-u64 Fn_7100AAF4B8(ObjAAF4B8* self, u8* a1, Arg2_AAF4B8* a2) {
+void Fn_7100AAF4B8(ObjAAF4B8* self, u8* a1, Arg2_AAF4B8* a2) {
     u32 v0 = self->mUnk10C;
+    u8* state = (u8*)self + 0x10C;
+    asm("" : "+r"(state));
     u32 v1 = a2->mUnk00;
     if (v0 == v1) {
-        return (u64)self;  // cold
+        return;  // cold
     }
-    u32 v2 = self->mUnkF0;
-    if ((u32)(v2 + 1) == 0) {
+    u32 old = self->mUnkF0;
+    if ((u32)(old + 1) == 0) {
         u64 v3 = At<u64>(a2, 0);  // cold
         u64 v4 = a2->mUnk08;  // cold
-        self->mUnk11C = a2->mUnk10;  // cold
-        At<u64>(self, 0x10C) = v3;  // cold
-        At<u64>(self, 0x114) = v4;  // cold
+        At<u32>(state, 0x10) = a2->mUnk10;  // cold
+        At<u64>(state, 0) = v3;  // cold
+        At<u64>(state, 8) = v4;  // cold
         u64 v6 = At<u64>(a2, 0);  // cold
         u64 v7 = a2->mUnk08;  // cold
         u32 v8 = a2->mUnk10;  // cold
         self->mUnk108 = v8;  // cold
         self->mUnkF8 = v6;  // cold
         self->mUnk100 = v7;  // cold
-        return (u64)self;  // cold
+        return;  // cold
     }
-    u64 t0 = (u32)v2 & 0x1FFFFu;
-    u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t0]);
-    u64 v9 = At<u64>(t2, 0);
-    u64 m22;
-    if (v9 == 0) {
-        m22 = (u64)self;
-    } else {
-        u32 v10 = At<u32>(v9, 0x18);
-        u64 m16;
-        if (v10 != v2) {
-            m16 = (u64)self;
-        } else {
-            u32 v11 = At<u8>(v9, 0x1C);
-            u32 t3 = v11 & 6;
-            u64 m10;
-            if (t3 != 2) {
-                m10 = (u64)self;
-            } else {
-                u8* v12 = At<u8*>(v9, 0);
-                u64 r0 = ((u64 (*)(u64))At<u64>(v12, 0x10))(v9);
-                u64 m4;
-                if ((u32)r0 != 0xCEA32A41u) {
-                    m4 = r0;
-                } else {
-                    u64 r1 = Fn_7100AAF62C(v9, a1, (u8*)self + 0x10C);
-                    m4 = r1;
-                }
-                m10 = m4;
-            }
-            m16 = m10;
-        }
-        m22 = m16;
+    u8* entry = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[((u64)((u32)old & 0x1FFFFu))]);
+    u64 entity = At<u64>(entry, 0);
+    if (entity != 0 && At<u32>(entity, 0x18) == old && (At<u8>(entity, 0x1C) & 6) == 2) {
+        u8* vtable = At<u8*>(entity, 0);
+        if (((u32 (*)(u64))At<u64>(vtable, 0x10))(entity) == 0xCEA32A41u)
+            Fn_7100AAF62C(entity, a1, state);
     }
     u32 v14 = a2->mUnk10;
-    u64 v15 = At<u64>(a2, 0);
     u64 v16 = a2->mUnk08;
-    At<u64>(self, 0x10C) = v15;
-    At<u64>(self, 0x114) = v16;
-    self->mUnk11C = v14;
-    u64 v18 = At<u64>(a2, 0);
+    At<u64>(state, 0) = ((u64)(At<u64>(a2, 0)));
+    At<u64>(state, 8) = v16;
+    At<u32>(state, 0x10) = v14;
     u64 v19 = a2->mUnk08;
+    u64 v18 = At<u64>(a2, 0);
     self->mUnk108 = a2->mUnk10;
-    u32 v20 = self->mUnkF0;
+    u32 now = self->mUnkF0;
     self->mUnkF8 = v18;
     self->mUnk100 = v19;
-    if ((u32)(v20 + 1) == 0) {
-        return m22;  // cold
+    if ((u32)(now + 1) == 0) {
+        return;  // cold
     }
-    u64 t4 = (u32)v20 & 0x1FFFFu;
-    u8* t6 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t4]);
-    u64 v21 = At<u64>(t6, 0);
-    if (v21 == 0) {
-        return m22;  // cold
-    }
-    if (At<u32>(v21, 0x18) != v20) {
-        return m22;  // cold
-    }
-    u32 v23 = At<u8>(v21, 0x1C);
-    u32 t7 = v23 & 6;
-    if (t7 != 2) {
-        return m22;  // cold
-    }
-    u8* v24 = At<u8*>(v21, 0);
-    u64 r2 = ((u64 (*)(u64))At<u64>(v24, 0x10))(v21);
-    if ((u32)r2 != 0xCEA32A41u) {
-        return r2;  // cold
-    }
-    return Fn_7100AAF7A0(v21, a1, a2);
+    u64 t4 = (u32)now & 0x1FFFFu;
+    u8* entry2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t4]);
+    u64 next = At<u64>(entry2, 0);
+    if (next == 0 || At<u32>(next, 0x18) != now || (At<u8>(next, 0x1C) & 6) != 2)
+        return;  // cold
+    u8* vtable2 = At<u8*>(next, 0);
+    if (((u32 (*)(u64))At<u64>(vtable2, 0x10))(next) != 0xCEA32A41u)
+        return;  // cold
+    Fn_7100AAF7A0(next, a1, a2);
 }

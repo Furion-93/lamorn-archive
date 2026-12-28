@@ -9,6 +9,9 @@
 // --max-calls 800 with MP4_EQUIV_POINTEE_AT as given there): REAL-EQUAL at 100 % / 100 % in 64 states,
 // 20/24 mutations noticed. Fn_710070C780 counts s0-s7 as read, so the bounds' max z is left in s2 as in the original.
 #include "audio/AudioVec.h"
+#include "math/Functions.h"
+#include "math/Vectors.h"
+#include "math/WrapAngle.h"
 #include "util/Heap.h"
 
 void Free(void* ptr);  // 0x7100002A38
@@ -17,20 +20,10 @@ struct Mover {
     u8 _00[0xA8];
     f32 mLength;  // 0xA8
 };
-AudioVec3 PathPosition(Mover* mover, f32 t) __asm__("Fn_710009BEF8");
-AudioVec3 PathDirection(Mover* mover, f32 t) __asm__("fn_710020AA48");
+AudioVec3 GetPathPosition(Mover* mover, f32 t) __asm__("Fn_710009BEF8");
+AudioVec3 GetPathDirection(Mover* mover, f32 t) __asm__("fn_710020AA48");
 
-struct Mtx {
-    f32 m[3][4];
-};
-Mtx MatrixFromColumns(const AudioVec3* x, const AudioVec3* y, const AudioVec3* z, const AudioVec3* t)
-    __asm__("_Z23MatrixFromColumns650EBCPK4Vec3S1_S1_S1_");
-AudioVec3 MulPoint(const Mtx& m, const AudioVec3& v) __asm__("_Z13Mtx34MulPointRK5Mtx34RK5Vec3f");
-void NormalizeInPlace(AudioVec3* v) __asm__("_Z22NormalizeInPlace66BAECP9AudioVec3");
-f32 FastCos(f32 a) __asm__("_Z13FastCos66BB40f");  // 0x710066BB40
-f32 FastSin(f32 a) __asm__("_Z13FastSin6FEC20f");  // 0x71006FEC20
-
-void ReserveVerts(void* array, s64 count) __asm__("_Z24ReservePacked12HeapArrayP9HeapArrayI8Packed12Em");
+void ReserveVertices(void* array, s64 count) __asm__("_Z24ReservePacked12HeapArrayP9HeapArrayI8Packed12Em");
 void ReserveQuads(void* array, s64 count) __asm__("_Z30ReservePacked16HeapArray70D3FCP9HeapArrayI8Packed16Em");
 void ReserveParts(void* array, u64 count) __asm__("_Z21ReservePodElems70D360P12PodElemArrayILm32EEm");
 void ReserveMaterials(void* array, u64 count) __asm__("_Z25ReserveHeapPodElems70C604P11Array70C604m");
@@ -44,7 +37,6 @@ void CtorMesh(void* self, void* verts, void* out, void* parts, void* materials) 
 void* operator new(size_t size, const char* tag, void* heap);
 
 extern const f32 kSweepEps __asm__("g_71013BEEAC");  // 1e-5
-extern const f32 kTwoPi __asm__("g_71013BE478");     // 2 pi
 
 // the bounds before any vertex: min +1e12, max -1e12
 struct Bounds {
@@ -80,16 +72,13 @@ struct RawArray {
 };
 
 // what the parts builder gets: an array it fills and the bounds (only max x / y are kept)
-struct OutE03350 {
+struct Out {
     RawArray mArray;
     Bounds mBounds;
 };
 
-static inline AudioVec3 Cross(const AudioVec3& a, const AudioVec3& b) {
-    return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x};
-}
 static inline bool Finite(const AudioVec3& v) {
-    return IsFiniteF(v.x) && IsFiniteF(v.y) && IsFiniteF(v.z);
+    return IsFinite(v.x) && IsFinite(v.y) && IsFinite(v.z);
 }
 static inline f32 LengthSq(const AudioVec3& v) {
     return v.x * v.x + v.y * v.y + v.z * v.z;
@@ -102,7 +91,7 @@ void* BuildTube(Mover* mover, const AudioVec3* upIn, void* material, f32 step, f
     if (step <= 0.0f || radius <= 0.0f || arcStep <= 0.0f || mover->mLength <= 0.0f)
         return nullptr;
     f32 length = mover->mLength;
-    Array<AudioVec3, ReserveVerts> verts;
+    Array<AudioVec3, ReserveVertices> verts;
     Array<Quad, ReserveQuads> quads;
     Plain parts;
     Plain materials;
@@ -134,7 +123,7 @@ void* BuildTube(Mover* mover, const AudioVec3* upIn, void* material, f32 step, f
     }
     f32 seg = length * FastRecip(__builtin_ceilf(cuts));
     f32 angleStep = arc * FastRecip((f32)sides);
-    ReserveVerts(&verts, vertCount);
+    ReserveVertices(&verts, vertCount);
     ReserveQuads(&quads, 2 * quadCount);
     ReserveParts(&parts, 1);
     materials.mCount = 0;
@@ -146,22 +135,22 @@ void* BuildTube(Mover* mover, const AudioVec3* upIn, void* material, f32 step, f
         AudioVec3 up = *upIn;
         f32 t = 0.0f;
         for (s32 i = 0; i <= n; i++) {
-            AudioVec3 p = PathPosition(mover, t);
-            AudioVec3 d = PathDirection(mover, t);
-            AudioVec3 side = Cross(d, up);
-            if (!Finite(side) || !(LengthSq(side) >= kSegmentEpsilon)) {
-                side = Cross(up, {-1.0f, 0.0f, 0.0f});
-                if (!Finite(side) || LengthSq(side) < kSegmentEpsilon)
+            AudioVec3 p = GetPathPosition(mover, t);
+            AudioVec3 d = GetPathDirection(mover, t);
+            AudioVec3 side = vec::Cross(d, up);
+            if (!Finite(side) || !(LengthSq(side) >= kMinLengthSq)) {
+                side = vec::Cross(up, {-1.0f, 0.0f, 0.0f});
+                if (!Finite(side) || LengthSq(side) < kMinLengthSq)
                     return nullptr;
             }
             NormalizeInPlace(&side);
-            up = Cross(side, d);
+            up = vec::Cross(side, d);
             AudioVec3 negSide = {-side.x, -side.y, -side.z};
-            Mtx m = MatrixFromColumns(&negSide, &up, &d, &p);
+            Matrix34 m = MatrixFromColumns(&negSide, &up, &d, &p);
             f32 a = start;
             for (s32 k = 0; k < ring; k++) {
                 AudioVec3 local = {-(FastCos(a) * r), r * FastSin(a), 0.0f};
-                verts.Push(MulPoint(m, local));
+                verts.Push(TransformPoint(m, local));
                 a = angleStep + a;
             }
             f32 next = seg + t;
@@ -222,7 +211,7 @@ void* BuildTube(Mover* mover, const AudioVec3* upIn, void* material, f32 step, f
         }
     }
 
-    OutE03350 out;
+    Out out;
     out.mBounds = kEmptyBounds;
     if (verts.mCount != 0) {
         // max x / y in two lanes, the max with z in four (only x / y are kept), the min in four

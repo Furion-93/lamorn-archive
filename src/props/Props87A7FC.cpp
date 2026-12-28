@@ -9,13 +9,13 @@ void ReadProps87AF6C(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct Props87A7FC {
     u8 _00[0x8];
-    u8 mUnk08[0x6C];  // 0x08
-    u8 mUnk74[0x50];  // 0x74
-    bool mUnkC4;      // 0xC4
-    bool mUnkC5;      // 0xC5
-    bool mUnkC6;      // 0xC6
-    bool mUnkC7;      // 0xC7
-    bool mUnkC8;      // 0xC8
+    u8 mProps08[0x6C];  // 0x08
+    u8 mProps74[0x50];  // 0x74
+    bool mUnkC4;        // 0xC4
+    bool mUnkC5;        // 0xC5
+    bool mUnkC6;        // 0xC6
+    bool mUnkC7;        // 0xC7
+    bool mUnkC8;        // 0xC8
 };
 
 void ReadProps87A7FC(Props87A7FC* p, CInputStream& in, const LooseDataScope& scope);
@@ -31,13 +31,13 @@ void ReadProps87A7FC(Props87A7FC* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnkC7, in, scope);
             break;
         case 0x704C144B:
-            LoadProps87AA60(&p->mUnk74, in, scope);
+            LoadProps87AA60(&p->mProps74, in, scope);
             break;
         case 0x2856DC5C:
             ReadBool(&p->mUnkC5, in, scope);
             break;
         case 0x2D8A9EDF:
-            ReadProps87AF6C(&p->mUnk08, in, scope);
+            ReadProps87AF6C(&p->mProps08, in, scope);
             break;
         case 0x0982AB5B:
             ReadBool(&p->mUnkC6, in, scope);

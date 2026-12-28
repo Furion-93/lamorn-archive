@@ -1,29 +1,18 @@
 // Unlinks a node from an intrusive list (head, tail, count) with prev/next links inside the node.
 // Names are guesses.
-#include "types.h"
+#include "util/LinkedNodes.h"
 
-struct NodeB4BD04 {
-    u8 _00[0x120];
-    NodeB4BD04* mPrev;  // 0x120
-    NodeB4BD04* mNext;  // 0x128
-};
-
-struct ListB4BD04 {
-    NodeB4BD04* mHead;  // 0x00
-    NodeB4BD04* mTail;  // 0x08
-    s64 mCount;         // 0x10
-
-    void Unlink(NodeB4BD04* node);  // 0x7100B4BD04
-};
+void UnlinkNodeB4BD04(LinkedNodes<0x120>* list, LinkedNode<0x120>* node)
+    __asm__("_ZN10ListB4BD046UnlinkEP10NodeB4BD04");  // 0x7100B4BD04
 
 // m: the original loads node->mNext only after the prev test and reloads it after the store (forwarding)
 // 0x7100B4BD04
-void ListB4BD04::Unlink(NodeB4BD04* node) { // hot
-    if (mHead == node)
-        mHead = node->mNext;
-    if (mTail == node)
-        mTail = node->mPrev;
-    --mCount;
+void UnlinkNodeB4BD04(LinkedNodes<0x120>* list, LinkedNode<0x120>* node) { // hot
+    if (list->mHead == node)
+        list->mHead = node->mNext;
+    if (list->mTail == node)
+        list->mTail = node->mPrev;
+    --list->mCount;
     if (node->mPrev)
         node->mPrev->mNext = node->mNext;
     if (node->mNext)
@@ -32,28 +21,17 @@ void ListB4BD04::Unlink(NodeB4BD04* node) { // hot
     node->mNext = nullptr;
 }
 
-struct NodeB4BE2C {
-    u8 _00[0x40];
-    NodeB4BE2C* mPrev;  // 0x40
-    NodeB4BE2C* mNext;  // 0x48
-};
+void UnlinkNodeB4BE2C(LinkedNodes<0x40>* list, LinkedNode<0x40>* node)
+    __asm__("_ZN10ListB4BE2C6UnlinkEP10NodeB4BE2C");  // 0x7100B4BE2C
 
-struct ListB4BE2C {
-    NodeB4BE2C* mHead;  // 0x00
-    NodeB4BE2C* mTail;  // 0x08
-    s64 mCount;         // 0x10
-
-    void Unlink(NodeB4BE2C* node);  // 0x7100B4BE2C
-};
-
-// m: as ListB4BD04::Unlink
+// m: as UnlinkNodeB4BD04
 // 0x7100B4BE2C
-void ListB4BE2C::Unlink(NodeB4BE2C* node) { // hot
-    if (mHead == node)
-        mHead = node->mNext;
-    if (mTail == node)
-        mTail = node->mPrev;
-    --mCount;
+void UnlinkNodeB4BE2C(LinkedNodes<0x40>* list, LinkedNode<0x40>* node) { // hot
+    if (list->mHead == node)
+        list->mHead = node->mNext;
+    if (list->mTail == node)
+        list->mTail = node->mPrev;
+    --list->mCount;
     if (node->mPrev)
         node->mPrev->mNext = node->mNext;
     if (node->mNext)
@@ -62,28 +40,17 @@ void ListB4BE2C::Unlink(NodeB4BE2C* node) { // hot
     node->mNext = nullptr;
 }
 
-struct NodeB4C07C {
-    u8 _00[0x50];
-    NodeB4C07C* mPrev;  // 0x50
-    NodeB4C07C* mNext;  // 0x58
-};
+void UnlinkNodeB4C07C(LinkedNodes<0x50>* list, LinkedNode<0x50>* node)
+    __asm__("_ZN10ListB4C07C6UnlinkEP10NodeB4C07C");  // 0x7100B4C07C
 
-struct ListB4C07C {
-    NodeB4C07C* mHead;  // 0x00
-    NodeB4C07C* mTail;  // 0x08
-    s64 mCount;         // 0x10
-
-    void Unlink(NodeB4C07C* node);  // 0x7100B4C07C
-};
-
-// m: as ListB4BD04::Unlink
+// m: as UnlinkNodeB4BD04
 // 0x7100B4C07C
-void ListB4C07C::Unlink(NodeB4C07C* node) { // hot
-    if (mHead == node)
-        mHead = node->mNext;
-    if (mTail == node)
-        mTail = node->mPrev;
-    --mCount;
+void UnlinkNodeB4C07C(LinkedNodes<0x50>* list, LinkedNode<0x50>* node) { // hot
+    if (list->mHead == node)
+        list->mHead = node->mNext;
+    if (list->mTail == node)
+        list->mTail = node->mPrev;
+    --list->mCount;
     if (node->mPrev)
         node->mPrev->mNext = node->mNext;
     if (node->mNext)
@@ -92,28 +59,17 @@ void ListB4C07C::Unlink(NodeB4C07C* node) { // hot
     node->mNext = nullptr;
 }
 
-struct NodeB4C2CC {
-    u8 _00[0x48];
-    NodeB4C2CC* mPrev;  // 0x48
-    NodeB4C2CC* mNext;  // 0x50
-};
+void UnlinkNodeB4C2CC(LinkedNodes<0x48>* list, LinkedNode<0x48>* node)
+    __asm__("_ZN10ListB4C2CC6UnlinkEP10NodeB4C2CC");  // 0x7100B4C2CC
 
-struct ListB4C2CC {
-    NodeB4C2CC* mHead;  // 0x00
-    NodeB4C2CC* mTail;  // 0x08
-    s64 mCount;         // 0x10
-
-    void Unlink(NodeB4C2CC* node);  // 0x7100B4C2CC
-};
-
-// m: as ListB4BD04::Unlink
+// m: as UnlinkNodeB4BD04
 // 0x7100B4C2CC
-void ListB4C2CC::Unlink(NodeB4C2CC* node) { // hot
-    if (mHead == node)
-        mHead = node->mNext;
-    if (mTail == node)
-        mTail = node->mPrev;
-    --mCount;
+void UnlinkNodeB4C2CC(LinkedNodes<0x48>* list, LinkedNode<0x48>* node) { // hot
+    if (list->mHead == node)
+        list->mHead = node->mNext;
+    if (list->mTail == node)
+        list->mTail = node->mPrev;
+    --list->mCount;
     if (node->mPrev)
         node->mPrev->mNext = node->mNext;
     if (node->mNext)
@@ -122,28 +78,17 @@ void ListB4C2CC::Unlink(NodeB4C2CC* node) { // hot
     node->mNext = nullptr;
 }
 
-struct NodeB4C3F4 {
-    u8 _00[0x38];
-    NodeB4C3F4* mPrev;  // 0x38
-    NodeB4C3F4* mNext;  // 0x40
-};
+void UnlinkNodeB4C3F4(LinkedNodes<0x38>* list, LinkedNode<0x38>* node)
+    __asm__("_ZN10ListB4C3F46UnlinkEP10NodeB4C3F4");  // 0x7100B4C3F4
 
-struct ListB4C3F4 {
-    NodeB4C3F4* mHead;  // 0x00
-    NodeB4C3F4* mTail;  // 0x08
-    s64 mCount;         // 0x10
-
-    void Unlink(NodeB4C3F4* node);  // 0x7100B4C3F4
-};
-
-// m: as ListB4BD04::Unlink
+// m: as UnlinkNodeB4BD04
 // 0x7100B4C3F4
-void ListB4C3F4::Unlink(NodeB4C3F4* node) { // hot
-    if (mHead == node)
-        mHead = node->mNext;
-    if (mTail == node)
-        mTail = node->mPrev;
-    --mCount;
+void UnlinkNodeB4C3F4(LinkedNodes<0x38>* list, LinkedNode<0x38>* node) { // hot
+    if (list->mHead == node)
+        list->mHead = node->mNext;
+    if (list->mTail == node)
+        list->mTail = node->mPrev;
+    --list->mCount;
     if (node->mPrev)
         node->mPrev->mNext = node->mNext;
     if (node->mNext)
@@ -152,28 +97,17 @@ void ListB4C3F4::Unlink(NodeB4C3F4* node) { // hot
     node->mNext = nullptr;
 }
 
-struct NodeB4C51C {
-    u8 _00[0x88];
-    NodeB4C51C* mPrev;  // 0x88
-    NodeB4C51C* mNext;  // 0x90
-};
+void UnlinkNodeB4C51C(LinkedNodes<0x88>* list, LinkedNode<0x88>* node)
+    __asm__("_ZN10ListB4C51C6UnlinkEP10NodeB4C51C");  // 0x7100B4C51C
 
-struct ListB4C51C {
-    NodeB4C51C* mHead;  // 0x00
-    NodeB4C51C* mTail;  // 0x08
-    s64 mCount;         // 0x10
-
-    void Unlink(NodeB4C51C* node);  // 0x7100B4C51C
-};
-
-// m: as ListB4BD04::Unlink
+// m: as UnlinkNodeB4BD04
 // 0x7100B4C51C
-void ListB4C51C::Unlink(NodeB4C51C* node) { // hot
-    if (mHead == node)
-        mHead = node->mNext;
-    if (mTail == node)
-        mTail = node->mPrev;
-    --mCount;
+void UnlinkNodeB4C51C(LinkedNodes<0x88>* list, LinkedNode<0x88>* node) { // hot
+    if (list->mHead == node)
+        list->mHead = node->mNext;
+    if (list->mTail == node)
+        list->mTail = node->mPrev;
+    --list->mCount;
     if (node->mPrev)
         node->mPrev->mNext = node->mNext;
     if (node->mNext)
@@ -182,28 +116,17 @@ void ListB4C51C::Unlink(NodeB4C51C* node) { // hot
     node->mNext = nullptr;
 }
 
-struct NodeB4C76C {
-    u8 _00[0x2E0];
-    NodeB4C76C* mPrev;  // 0x2E0
-    NodeB4C76C* mNext;  // 0x2E8
-};
+void UnlinkNodeB4C76C(LinkedNodes<0x2E0>* list, LinkedNode<0x2E0>* node)
+    __asm__("_ZN10ListB4C76C6UnlinkEP10NodeB4C76C");  // 0x7100B4C76C
 
-struct ListB4C76C {
-    NodeB4C76C* mHead;  // 0x00
-    NodeB4C76C* mTail;  // 0x08
-    s64 mCount;         // 0x10
-
-    void Unlink(NodeB4C76C* node);  // 0x7100B4C76C
-};
-
-// m: as ListB4BD04::Unlink
+// m: as UnlinkNodeB4BD04
 // 0x7100B4C76C
-void ListB4C76C::Unlink(NodeB4C76C* node) { // hot
-    if (mHead == node)
-        mHead = node->mNext;
-    if (mTail == node)
-        mTail = node->mPrev;
-    --mCount;
+void UnlinkNodeB4C76C(LinkedNodes<0x2E0>* list, LinkedNode<0x2E0>* node) { // hot
+    if (list->mHead == node)
+        list->mHead = node->mNext;
+    if (list->mTail == node)
+        list->mTail = node->mPrev;
+    --list->mCount;
     if (node->mPrev)
         node->mPrev->mNext = node->mNext;
     if (node->mNext)

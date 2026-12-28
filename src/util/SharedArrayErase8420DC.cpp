@@ -4,37 +4,33 @@
 // Status M: equiv EQUAL (100 %); clang keeps the null object's count address (+8) in a register of its
 // own, the original adds 8 in the loop.
 #include "util/RefCounted.h"
+#include "util/RefPairs.h"
 
 // the shared null object, addressed directly here
 extern ENGINE_API RefCounted gNullResource __asm__("g_7101825338");  // 0x7101825338
 
-struct SharedPtr {
-    void* mPtr;           // 0x00
-    RefCounted* mOwner;   // 0x08
-};
-
 struct SharedArray {
     s32 mCount;           // 0x00
-    SharedPtr mItems[1];  // 0x08, mCount of them
+    SharedRef mItems[1];  // 0x08, mCount of them
 };
 
-SharedPtr* EraseShared(SharedArray* a, SharedPtr* first, SharedPtr* last)
+SharedRef* EraseShared(SharedArray* a, SharedRef* first, SharedRef* last)
     __asm__("fn_71008420DC");
 
 // 0x71008420DC
-SharedPtr* EraseShared(SharedArray* a, SharedPtr* first, SharedPtr* last) {
+SharedRef* EraseShared(SharedArray* a, SharedRef* first, SharedRef* last) {
     if (first == last)
         return first;
 #pragma nounroll
-    for (SharedPtr* it = first; it != last; ++it) {
+    for (SharedRef* it = first; it != last; ++it) {
         if (__atomic_sub_fetch(&it->mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
             it->mOwner->Destroy();  // cold
     }
-    SharedPtr* items = a->mItems;
+    SharedRef* items = a->mItems;
     s64 index = first - items;
 #pragma nounroll
-    for (SharedPtr* src = last; src != items + a->mCount; ++src, ++index) {
-        SharedPtr* dst = &items[index];
+    for (SharedRef* src = last; src != items + a->mCount; ++src, ++index) {
+        SharedRef* dst = &items[index];
         dst->mPtr = src->mPtr;
         dst->mOwner = src->mOwner;
         src->mPtr = nullptr;

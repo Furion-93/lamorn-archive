@@ -3,6 +3,7 @@
 // otherwise the filter is called with (listener, ctx, v) for each of them. The link request is the
 // LinkOrQueue of Fn_7100123EF4, inline in the second loop. Names are guesses.
 #include "../shapes/LinkOrQueue.h"
+#include "game/EntityWorld.h"
 #include "util/DeferredSignal.h"
 
 void LinkOrQueue123EF4(u8* self, void** node) __asm__("Fn_7100123EF4");   // 0x7100123EF4
@@ -55,7 +56,7 @@ template <class Link>
 
 // 0x710002A0C0
 void InvokeSignals(SignalHolders* self, u8* ctx, SignalFilter* filter, f32 dt) {
-    f32 v = **(f32**)(ctx + 0x6F02E0) * dt;
+    f32 v = ((EntityWorld*)ctx)->mClock->mScale * dt;
     if (filter->mObj == nullptr && filter->mFn == nullptr && filter->mExtra == nullptr) {
         for (SignalHolderNode *n = self->mBegin, *end = self->mEnd; n != end; n = n->mNext) {
             DeferredSignal* s = (DeferredSignal*)(n->mHolder + 0xFC0);

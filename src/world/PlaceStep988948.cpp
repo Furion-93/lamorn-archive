@@ -14,32 +14,28 @@
 //     0x71003C6BA0,0x7100438AC4,0x71001230FC,0x71003B45D0
 #include <arm_neon.h>
 
+#include "math/Functions.h"
 #include "math/Vectors.h"
+#include "util/Bytes.h"
 #include "world/GroundCast.h"
 #include "world/SplineSpawner.h"
 
 extern "C" f32 sinf(f32);
 extern "C" f32 cosf(f32);
 
-void* CopyBytes(void* dst, const void* src, size_t n) __asm__("Fn_710138EDC0");
-
 extern "C" int __cxa_guard_acquire(u64* guard);
 extern "C" void __cxa_guard_release(u64* guard);
 
-Matrix34 Multiply(const Matrix34& a, const Matrix34& b) __asm__("_Z14Mtx34Mul5712F8RK5Mtx34S1_");
 Matrix34 FrameFromDirection(const AudioVec3* dir) __asm__("Fn_71009893EC");
 Matrix34 Orthonormalized(const Matrix34* m) __asm__("Fn_71003C6BA0");
 void NormalizedSafe(AudioVec3* out, const AudioVec3* v);  // 0x7100438AC4
 
-extern const f32 kEps __asm__("g_71013BEEAC");          // 0x71013BEEAC, 1e-5
 extern const f32 kMinScale __asm__("g_71013BEE0C");     // 0x71013BEE0C, 1e-4
-extern const f32 kDegToRad __asm__("g_71013BEF24");     // 0x71013BEF24
-extern const f32 kTwoPi __asm__("g_71013BE478");        // 0x71013BE478
 extern const f32 kUpRow[4] __asm__("g_71013BE320");     // 0x71013BE320, {0, 1, 0, 0}
 
 struct SplinePath;
-AudioVec3 GetPosition(SplinePath* path, f32 way) __asm__("Fn_710009BEF8");
-AudioVec3 GetDirection(SplinePath* path, f32 way) __asm__("fn_710020AA48");
+AudioVec3 GetPathPosition(SplinePath* path, f32 way) __asm__("Fn_710009BEF8");
+AudioVec3 GetPathDirection(SplinePath* path, f32 way) __asm__("fn_710020AA48");
 
 struct Spline : LinkEntityFL {
     SplinePath* GetPath() { return (SplinePath*)((u8*)this + 0xC0); }
@@ -108,7 +104,7 @@ s32 FindGround(phys::World* physics, const Segment* segment, const void* filter,
     float32x4_t zero = vdupq_n_f32(0.0f);
     MulRows(m, vsetq_lane_f32(s, vsetq_lane_f32(c, zero, 0), 2), vld1q_f32(kUpRow),
             vsetq_lane_f32(c, vsetq_lane_f32(-s, zero, 0), 2));
-    AudioVec3 dir = GetDirection(spline->GetPath(), way);
+    AudioVec3 dir = GetPathDirection(spline->GetPath(), way);
     const SplineSpawnerProps* props = self->mProps;
     AudioVec3 forward = dir;
     if (props->mPutsOnGround) {
@@ -160,7 +156,7 @@ s32 FindGround(phys::World* physics, const Segment* segment, const void* filter,
 }
 
 [[gnu::always_inline]] static inline void SpawnCopy(SplineSpawner* self, EntityWorld* world, const Matrix34& m) {
-    LinkEntityFL* spawner = FindFirstLinked(self, (LinkWorldFL*)world, SplineSpawner::kLinkSpawner, Spawner::kClass,
+    LinkEntityFL* spawner = FindFirstLinked(self, world, SplineSpawner::kLinkSpawner, Spawner::kClass,
                                             Spawner::kClass);
     if (!spawner)
         return;
@@ -182,12 +178,12 @@ void PlaceNextCopy(SplineSpawner* self, EntityWorld* world) {
     f32 spacing = GetSpacing(self, spline);
     f32 jitter = SceneRandom::NextUnit(seed) * 2.0f + -1.0f;
     f32 way = self->mProps->mJitter * jitter + ((f32)self->mNextCopy * spacing + self->mProps->mOffset);
-    f32 t = self->mProps->mPlace.Evaluate(__builtin_fabsf(length) < kEps ? 0.0f : way / length, nullptr);
+    f32 t = self->mProps->mPlace.Evaluate(__builtin_fabsf(length) < kEpsilon ? 0.0f : way / length, nullptr);
     if (self->mProps->mRunsForward == 0)
         t = vec::Clamp(1.0f - t, 0.0f, 1.0f);
-    AudioVec3 pos = GetPosition(spline->GetPath(), length * t);
+    AudioVec3 pos = GetPathPosition(spline->GetPath(), length * t);
     f32 scale = self->mProps->mScale.Evaluate(t, nullptr);
-    if (__builtin_fabsf(scale) < kEps)
+    if (__builtin_fabsf(scale) < kEpsilon)
         scale = kMinScale;
     Matrix34 m = {{{scale, 0.0f, 0.0f, 0.0f}, {0.0f, scale, 0.0f, 0.0f}, {0.0f, 0.0f, scale, 0.0f}}};
     if (self->mProps->mTurnsRandomly)

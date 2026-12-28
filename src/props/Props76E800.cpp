@@ -8,7 +8,7 @@ void Fn_710076EAF0(void* out, CInputStream& in, const LooseDataScope& scope) __a
 struct Props76E800 {
     u8 _00[0x8];
     u8 mUnk08[0x10];    // 0x08
-    u8 mUnk18[0x80];    // 0x18
+    u8 mProps18[0x80];  // 0x18
     StreamVec3 mUnk98;  // 0x98
     f32 mUnkA4;         // 0xA4
     f32 mUnkA8;         // 0xA8
@@ -31,7 +31,7 @@ void ReadProps76E800(Props76E800* p, CInputStream& in, const LooseDataScope& sco
         u16 size = ReadShortHot(in);
         switch (id) {
         case 0xE6001CA5:
-            ReadProps5BA474(&p->mUnk18, in, scope);
+            ReadProps5BA474(&p->mProps18, in, scope);
             break;
         case 0x43C69B2C:
             Fn_710076EAF0(&p->mUnk08, in, scope);

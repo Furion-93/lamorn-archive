@@ -2,6 +2,7 @@
 // position, 2 the stop sound, 1 ends the current one, 3 and 4 end all three. Nothing happens when the state stays the
 // same and its sound still plays. Names are guesses.
 #include "audio/AudioSlot.h"
+#include "math/Types.h"
 extern "C" void* memcpy(void* dst, const void* src, size_t size);
 
 // slot handles returned through memory (x8)
@@ -9,15 +10,9 @@ struct Handle {
     Handle(const Handle&);
     u32 mId;
 };
-struct Vec {
-    f32 x, y, z;
-};
-struct Mtx {
-    f32 m[3][4];
-};
 struct Entity {
     u8 unk00[0x38];
-    const Mtx* mTransform;  // 0x38
+    const Matrix34* mTransform;  // 0x38
 };
 struct Beam {
     u8 unk00[0x20];
@@ -42,9 +37,9 @@ struct Beam {
 };
 
 Handle Play(Entity* entity, u8* desc, u32 flags, f32 volume) __asm__("Fn_71003789D0");
-Handle PlayAt(Entity* entity, const Mtx* at, u8* desc, u32 flags, f32 volume)
+Handle PlayAt(Entity* entity, const Matrix34* at, u8* desc, u32 flags, f32 volume)
     __asm__("_Z10Init586290P9Obj586290mmmf");
-Vec Position(Beam* self, void* arg) __asm__("_Z9Get3E6530P9Obj3E6530Ph");
+Vec3 Position(Beam* self, void* arg) __asm__("_Z9Get3E6530P9Obj3E6530Ph");
 void SetBeamSound(Beam* self, void* arg, s32 state) __asm__("fn_710037A454");
 
 // M: the matrix copy is inlined (the original calls memcpy for 0x2C bytes) and the frame differs;
@@ -60,9 +55,9 @@ void SetBeamSound(Beam* self, void* arg, s32 state) {
         if (self->mHasStartSound)
             self->mMainSlot = Play(self->mEntity, self->mStartSound, 0, 1.0f).mId;
         if (self->mHasPlacedSound) {
-            Vec pos = Position(self, arg);
+            Vec3 pos = Position(self, arg);
             Entity* entity = self->mEntity;
-            Mtx at = *entity->mTransform;
+            Matrix34 at = *entity->mTransform;
             at.m[0][3] = pos.x;
             at.m[1][3] = pos.y;
             at.m[2][3] = pos.z;

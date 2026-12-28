@@ -1,12 +1,7 @@
 // Midpoint of two points with the y coordinate swung between them by the sine of an angle.
 // Names are guesses.
-#include "types.h"
-
-f32 FastSin(f32 a) __asm__("_Z13FastSin6FEC20f");  // 0x71006FEC20
-
-struct Vec3 {
-    f32 x, y, z;
-};
+#include "math/Types.h"
+#include "math/WrapAngle.h"
 
 Vec3 SinBlend(const Vec3* a, const Vec3* b, f32 angle)
     __asm__("_Z15SinBlend129ADECPK12Vec3_129ADECS1_f");  // 0x710129ADEC

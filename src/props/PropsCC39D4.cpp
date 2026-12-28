@@ -5,8 +5,8 @@
 void Fn_710034D318(void* out, CInputStream& in, const void* arg) __asm__("Fn_710034D318");
 
 struct PropsCC39D4 {
-    u8 mUnk00[0x108];    // 0x00
-    StreamGuid mUnk108;  // 0x108
+    u8 mUnk00[0x108];      // 0x00
+    StreamGuid mAsset108;  // 0x108
 };
 
 void ReadPropsCC39D4(PropsCC39D4* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100CC39D4");
@@ -25,7 +25,7 @@ void ReadPropsCC39D4(PropsCC39D4* p, CInputStream& in, const LooseDataScope& sco
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk108 = tmp;
+                p->mAsset108 = tmp;
             }
             break;
         default:

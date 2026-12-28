@@ -1,5 +1,5 @@
-// Creates a new shared object of the same type (its factory) and copies self's values into it: two
-// 12-byte vectors, two factors and a flag. Names are guesses.
+// Copies a value of the type D11826F6 (see src/unk/MakeShared2.cpp) or of one of its two relatives into a new shared
+// one: what the default-value maker of the type makes is filled with the values of self. Names are guesses.
 #include "util/SharedPtr.h"
 #include "util/Opaque.h"
 
@@ -10,12 +10,12 @@ struct Vec12 {
 };
 
 struct CopyObj {
-    void* mVtbl;   // 0x00
-    Vec12 mA;      // 0x08
-    Vec12 mB;      // 0x14
-    f32 mFactorA;  // 0x20
-    f32 mFactorB;  // 0x24
-    bool mFlag;    // 0x28
+    void* mVtbl;      // 0x00
+    Vec12 mCenter;    // 0x08
+    Vec12 mRotation;  // 0x14
+    f32 mRadius;      // 0x20
+    f32 mHeight;      // 0x24
+    bool mFlag;       // 0x28
 };
 
 TSharedPtr<CopyObj> Create1135360() __asm__("_Z17MakeShared1135360v");  // 0x7101135360
@@ -36,10 +36,10 @@ template <TSharedPtr<CopyObj> (*Create)()>
     new (&t.p) TSharedPtr<CopyObj>(Create());
     CopyObj* obj = t.p.mPtr;
     RefCounted* owner = t.p.mOwner;
-    obj->mA = self->mA;
-    obj->mB = self->mB;
-    obj->mFactorA = self->mFactorA;
-    obj->mFactorB = self->mFactorB;
+    obj->mCenter = self->mCenter;
+    obj->mRotation = self->mRotation;
+    obj->mRadius = self->mRadius;
+    obj->mHeight = self->mHeight;
     obj->mFlag = self->mFlag;
     owner->AddRef();
     TSharedPtr<CopyObj> r(obj, owner, TSharedPtr<CopyObj>::AdoptTag{});

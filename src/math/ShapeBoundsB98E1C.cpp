@@ -1,12 +1,8 @@
 // World bounds of a shape: the local box (a sphere around a center, or a box from its corner and size)
 // grown into an optional box in the result, then moved by the pose (rotation from a quaternion, scale and
 // translation, or a full matrix). Names are guesses.
-#include "types.h"
+#include "math/Types.h"
 #include <arm_neon.h>
-
-struct Vec3 {
-    f32 x, y, z;
-};
 
 struct Box {
     Vec3 mMin;  // 0x00
@@ -17,10 +13,6 @@ struct Box {
 struct OptBox {
     Box* mBox;     // 0x00
     Box mStorage;  // 0x08
-};
-
-struct Mtx34 {
-    f32 m[3][4];
 };
 
 struct Shape;
@@ -71,7 +63,7 @@ struct Result {
     OptBox mBounds;  // 0x20
 };
 
-Mtx34 Fn_7100091AD8(ShapeObj* obj) __asm__("Fn_7100091AD8");
+Matrix34 Fn_7100091AD8(ShapeObj* obj) __asm__("Fn_7100091AD8");
 
 OptBox* ShapeBounds(Result* self, Ctx* ctx)
     __asm__("_Z17ShapeBoundsB98E1CP12ResultB98E1CP9CtxB98E1C");  // 0x7100B98E1C
@@ -161,7 +153,7 @@ OptBox* ShapeBounds(Result* self, Ctx* ctx) {
 
     Box* b = &self->mBounds.mStorage;
     if (obj->mDesc->mFlags & 0x100) {
-        Mtx34 m = Fn_7100091AD8(obj);  // cold
+        Matrix34 m = Fn_7100091AD8(obj);  // cold
         float32x4_t row[3] = {vld1q_f32(m.m[0]), vld1q_f32(m.m[1]), vld1q_f32(m.m[2])};
         Transform(b, row);
     } else {

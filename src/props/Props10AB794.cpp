@@ -6,32 +6,35 @@ void ReadProps11D2178(void* out, CInputStream& in, const LooseDataScope& scope) 
 
 struct Props10AB794 {
     u8 _00[0x8];
-    u8 mUnk08[0xC];  // 0x08
-    bool mUnk14;     // 0x14
-    bool mUnk15;     // 0x15
+    u8 mProps08[0xC];  // 0x08
+    bool mUnk14;       // 0x14
+    bool mUnk15;       // 0x15
 };
 
 void ReadProps10AB794(Props10AB794* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71010AB794");
 
 // 0x71010AB794
-void ReadProps10AB794(Props10AB794* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadProps10AB794(Props10AB794* p, CInputStream& in, const LooseDataScope& scope) {
+    u32 n = ReadShortWide(in);
+    if (n == 0)
+        return;
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
+    do {
         u32 id = in.ReadLong();
         u16 size = in.ReadShort();
         switch (id) {
         case 0xE695F0E1:
-            ReadProps11D2178(&p->mUnk08, in, scope);
+            ReadProps11D2178(&p->mProps08, in, scope);  // count 1
             break;
         case 0x05D91B7A:
-            ReadBool(&p->mUnk14, in, scope);
+            ReadBool(&p->mUnk14, in, scope);  // count 1
             break;
         case 0xC4DB6454:
-            ReadBool(&p->mUnk15, in, scope);
+            ReadBool(&p->mUnk15, in, scope);  // count 1
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 1
             break;
         }
-    }
+    } while (--n != 0);
 }

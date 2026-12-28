@@ -1,5 +1,6 @@
 // Initialises a record with a 200-byte name buffer (copied from a string), a String view of it and
 // empty handles. Names are guesses.
+#include "util/Bytes.h"
 #include "util/String.h"
 
 inline void* operator new(size_t, void* ptr) noexcept {
@@ -7,7 +8,6 @@ inline void* operator new(size_t, void* ptr) noexcept {
 }
 
 // memset as a real call (clang would expand a small __builtin_memset inline)
-void Fill(void* dst, int value, size_t size) __asm__("memset");
 int FormatString(char* buf, u32 size, const char* fmt, ...);  // 0x7100373270
 
 struct NamedSlot {
@@ -26,7 +26,7 @@ void InitNamedSlot(NamedSlot* self, const String* name)
 // m: scheduling of the constant stores at the end (register choice)
 // 0x7100748F2C
 void InitNamedSlot(NamedSlot* self, const String* name) {
-    Fill(self->mName, 0, sizeof(self->mName));
+    FillBytes(self->mName, 0, sizeof(self->mName));
     String* view = &self->mView;
     asm("" : "+r"(view));
     FormatString(self->mName, sizeof(self->mName), "%s", name->mData);

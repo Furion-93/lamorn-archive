@@ -3,7 +3,7 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-NOCAPTURE AllocSize Fn_7100A17870(AllocSize* acc, CInputStream& in) __asm__("Fn_7100A17870");
+NOCAPTURE AllocSize MeasureArrayA17870(AllocSize* acc, CInputStream& in) __asm__("Fn_7100A17870");
 
 AllocSize MeasurePropsA177B4(CInputStream& in) __asm__("Fn_7100A177B4");
 
@@ -16,7 +16,7 @@ AllocSize MeasurePropsA177B4(CInputStream& in) {  // hot 1000
         u16 size = in.ReadShort();
         switch (id) {
         case 0xCFD6BA83:  // GameStateModeRelay.KeyedValues
-            acc = Fn_7100A17870(&acc, in);
+            acc = MeasureArrayA17870(&acc, in);
             break;
         default:
             in.Skip(size);  // cold

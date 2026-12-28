@@ -3,8 +3,8 @@
 // RefElemPair in RefElemPairCopy.cpp). Names are guesses.
 #include "util/RefCounted.h"
 
-extern u8 g_7101776380[];  // 0x7101776380, base vtable
-extern u8 g_71017763A0[];  // 0x71017763A0, derived vtable
+extern u8 gRefValueBaseVtbl[] __asm__("g_7101776380");  // 0x7101776380, base vtable
+extern u8 g_71017763A0[];                               // 0x71017763A0, derived vtable
 
 struct RefElem {
     void* mVtbl;        // 0x00
@@ -30,7 +30,7 @@ RefElemPair844800::RefElemPair844800(const RefElemPair844800& other) {
         RefElem* e = mElems;
         const RefElem* o = other.mElems;
         do {
-            e->mVtbl = g_7101776380;
+            e->mVtbl = gRefValueBaseVtbl;
             e->m08 = o->m08;
             e->mRef = o->mRef;
             e->mRef->AddRef();

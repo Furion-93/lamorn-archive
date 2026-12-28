@@ -38,77 +38,54 @@ struct Ret947150 {
     u8 mPadD[0xB];
 };
 
+[[gnu::always_inline]] inline void SetHit(Ret947150& ret, const Floats3f& at) {
+    ret.mUnk00 = at.f0;
+    ret.mUnk04 = at.f1;
+    ret.mUnk0C = 1;
+    ret.mUnk08 = at.f2;
+}
+
 Ret947150 Fn_7100947150(Obj947150* self, u64 a1, u64 a2) __asm__("Fn_7100947150");
 
 // 0x7100947150
 Ret947150 Fn_7100947150(Obj947150* self, u64 a1, u64 a2) {
-    alignas(4) u8 loc4[0x3C];
+    alignas(4) u8 shape[0x3C];
     Ret947150 ret;
-    u64 r0 = ((u64 (*)(void*))At<u64>((u8*)self->mUnk00, 0x20))(self);
-    if ((u32)r0 != 7) {
-        u32 t0 = (u32)r0 - 4;
-        if (t0 > 4) {
-            ret.mUnk0C = 0;  // cold
-        } else {
-            switch (t0) {
+    u64 kind = ((u64 (*)(void*))At<u64>((u8*)self->mUnk00, 0x20))(self);
+    if ((u32)kind != 7) {
+        s32 index = kind - 4;
+        switch (index) {
+            default:  // cold
+                ret.mUnk0C = 0;  // cold
+                break;  // cold
             case 0:
-                {
-                    new (loc4) Result(((Result (*)(void*, u64))At<u64>((u8*)self->mUnk00, 0x10))(self, a1));
-                    Floats3f r2 = Fn_7100947750(loc4, a2);
-                    ret.mUnk00 = r2.f0;
-                    ret.mUnk04 = r2.f1;
-                    ret.mUnk0C = 1;
-                    ret.mUnk08 = r2.f2;
-                }
+                new (shape) Result(((Result (*)(void*, u64))At<u64>((u8*)self->mUnk00, 0x10))(self, a1));
+                SetHit(ret, Fn_7100947750(shape, a2));
                 break;
-            case 1:
-                {
-                    Floats4f r3 = Get9A16C(self, a1);
-                    At<f32>(loc4, 0) = r3.f0;
-                    At<f32>(loc4, 0x4) = r3.f1;
-                    At<f32>(loc4, 0x8) = r3.f2;
-                    At<f32>(loc4, 0xC) = r3.f3;
-                    Floats3f r4 = Fn_7100947410(loc4, a2);
-                    ret.mUnk00 = r4.f0;
-                    ret.mUnk04 = r4.f1;
-                    ret.mUnk0C = 1;
-                    ret.mUnk08 = r4.f2;
-                }
-                break;
-            case 2:
-                {
-                    Init947390(loc4, (u8*)self + 0x24, a1);
-                    Floats3f r6 = Fn_71009475C8(loc4, a2);
-                    ret.mUnk00 = r6.f0;
-                    ret.mUnk04 = r6.f1;
-                    ret.mUnk0C = 1;
-                    ret.mUnk08 = r6.f2;
-                }
-                break;
-            case 3:
-                {
-                    ret.mUnk0C = 0;
-                }
-                break;
-            case 4:
-                {
-                    new (loc4) Result(ShapeBounds(self, a1));
-                    Floats3f r8 = Fn_71009474BC(loc4, a2);
-                    ret.mUnk00 = r8.f0;
-                    ret.mUnk04 = r8.f1;
-                    ret.mUnk0C = 1;
-                    ret.mUnk08 = r8.f2;
-                }
+            case 1: {
+                Floats4f sphere = Get9A16C(self, a1);
+                At<f32>(shape, 0) = sphere.f0;
+                At<f32>(shape, 4) = sphere.f1;
+                At<f32>(shape, 8) = sphere.f2;
+                At<f32>(shape, 0xC) = sphere.f3;
+                SetHit(ret, Fn_7100947410(shape, a2));
                 break;
             }
+            case 2:
+                Init947390(shape, (u8*)self + 0x24, a1);
+                SetHit(ret, Fn_71009475C8(shape, a2));
+                break;
+            case 3:
+                ret.mUnk0C = 0;  // warm 10
+                break;
+            case 4:
+                new (shape) Result(ShapeBounds(self, a1));  // warm 10
+                SetHit(ret, Fn_71009474BC(shape, a2));  // warm 10
+                break;
         }
     } else {
-        new (loc4) Result(Init947284(self, a1));
-        Floats3f r10 = Fn_71002EA6A4(loc4, a2);
-        ret.mUnk00 = r10.f0;
-        ret.mUnk04 = r10.f1;
-        ret.mUnk0C = 1;
-        ret.mUnk08 = r10.f2;
+        new (shape) Result(Init947284(self, a1));
+        SetHit(ret, Fn_71002EA6A4(shape, a2));
     }
     return ret;
 }

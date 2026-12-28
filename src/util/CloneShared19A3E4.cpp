@@ -5,7 +5,7 @@
 // Returns {owned, record}. Names are guesses.
 #include "util/CopyShared38A440.h"
 
-struct Arena19A3E4 {
+struct Arena {
     u64 _00;
     u8* mBase;  // 0x08
     u64 mSize;  // 0x10
@@ -23,14 +23,14 @@ struct Arena19A3E4 {
 // {arena, owner, count, capacity, data}: the owner is the data block when the arena holds it
 template <class T>
 struct List {
-    Arena19A3E4* mArena;  // 0x00
-    void* mOwner;         // 0x08
-    s32 mCount;           // 0x10
-    u32 mCapacity;        // 0x14
-    T* mData;             // 0x18
+    Arena* mArena;  // 0x00
+    void* mOwner;   // 0x08
+    s32 mCount;     // 0x10
+    u32 mCapacity;  // 0x14
+    T* mData;       // 0x18
 
     List() : mArena(nullptr), mOwner(nullptr), mCount(0), mCapacity(0), mData(nullptr) {}
-    [[gnu::always_inline]] List(Arena19A3E4* arena, const List& other)
+    [[gnu::always_inline]] List(Arena* arena, const List& other)
         : mArena(arena), mOwner(nullptr) {
         s32 n = other.mCount;
         T* src = other.mData;
@@ -113,13 +113,13 @@ Ref CloneShared(const Record* src, const KeyRef38A440* key) __asm__("fn_710019A3
 // 0x710019A3E4
 Ref CloneShared(const Record* src, const KeyRef38A440* key) {
     Ref ref;
-    __asm__("" ::"r"(&ref));
+        __asm__("" ::"r"(&ref));
     ref.mRecord = new ("NA(0)", nullptr) Record;
     ref.mOwned = true;
     ref.mRecord->mKey = *key;
     Record* r = ref.mRecord;
     r->mId = src->mId;
-    r->mFirst = List<ElemA38A440>((Arena19A3E4*)key->mKey, src->mFirst);
-    ref.mRecord->mSecond = List<ElemB38A440>((Arena19A3E4*)key->mKey, src->mSecond);
+    r->mFirst = List<ElemA38A440>((Arena*)key->mKey, src->mFirst);
+    ref.mRecord->mSecond = List<ElemB38A440>((Arena*)key->mKey, src->mSecond);
     return ref;
 }

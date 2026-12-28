@@ -28,25 +28,37 @@ void Binds(std::vector<Entry>* out, int base, std::initializer_list<int> actions
         out->push_back({Row::Bind, base + a, kActionLabels[a][0] == '=' ? "Bind_" + std::to_string(a) : kActionLabels[a], base ? "Pad" : "Keyboard"});
 }
 
+std::vector<Entry> AchRows() {
+    std::vector<Entry> all;
+    const char* const heads[achievements::kGroups] = {"AchStory", "AchCollect", "AchSpecial"};
+    for (int n = 0; n < achievements::kRows; n++) {
+        if (n && (n == 1 || achievements::Of(n - 1).group != achievements::Of(n - 2).group)) all.push_back(Head(heads[achievements::Of(n - 1).group]));
+        all.push_back({Row::Action, kAchRow + n, AchKey(n), AchKey(n)});
+    }
+    return all;
+}
+
 std::vector<Category> Make() {
     const Entry kRestart{Row::Action, kRestartRow, "Restart", "Restart"};  // on every page with a setting that needs it
     std::vector<Category> c = {
         {"Display", {Head("Screen"), Set(Fullscreen), Set(WindowSize), Set(PictureFormat), Set(Resolution), Set(VSync), Set(Mode),
                      Head("Displays"), Set(HudSize), Set(HudOpacity), Set(Messages), Set(MessageSize),
                      Head("Color"), Set(Gamma), Set(Contrast), Set(Saturation), Set(ColorFilter), Set(FilterStrength)}},
-        {"Graphics", {Head("General"), Set(Quality), {Row::Action, kMeasureRow, "Measure", "Measure"}, Set(Renderer), kRestart, Head("Textures"), Set(Anisotropy), Set(TextureDetail),
-                      Head("Picture"), Set(FieldOfView), Set(Upscaling), Set(Supersampling), Set(FullScale), Set(Scaling), Set(Sharpening),
-                      Set(Smoothing), Set(Gradients), Set(Glow), Set(LightShafts), Set(Occlusion), Set(Reflections), Set(Shadows), Set(ShadowEdges), Set(ObjectDetail), Set(Weather), Set(DayTime)}},
+        {"Graphics", {Head("General"), Set(Quality), {Row::Action, kMeasureRow, "Measure", "Measure"}, Set(Renderer), kRestart}},  // and a row for each page below it
         {"Performance", {Head("FrameRate"), Set(FrameRate), Set(LoadRate), Set(Overlay), Head("Loading"), Set(Shaders), Set(Ahead)}},
         {"Audio", {Set(Volume), Set(Background), Set(BikeRadio), Set(RadioOwn), Set(RadioShuffle), Set(Radio), Set(SubtitleSize), Set(Speakers), kRestart}},
         {"Controls", {Head("Mouse"), Set(MouseLook), Set(MouseSteers), Set(MouseSpeed), Set(MouseInvert),
                       Head("Controller"), Set(ButtonSymbols), Set(QuickButton), Set(Layout), Set(Vibration), Set(DeadZone), Set(LightBar), Set(Triggers)}},
         {"Keys", {}},
-        {"GameMode", {Set(FreeGame), Set(BossRush), Set(Randomizer), Set(Horde)}},  // and a row for each page below it
+        {"GameMode", {Set(FreeGame), Set(BossRush), Set(Randomizer), Set(Horde), Set(ChipShots)}},  // and a row for each page below it
         {"Profiles", {{Row::Action, kProfileRow, "Profile1", "Profile"}, {Row::Action, kProfileRow + 1, "Profile2", "Profile"},
                       {Row::Action, kProfileRow + 2, "Profile3", "Profile"}, {Row::Action, kProfileRow + 3, "Profile4", "Profile"}}},
-        {"System", {Head("General"), Set(PauseAway), Set(Language), Set(SkipScenes), Set(Switch2), kRestart, Head("Reset"), {Row::Action, kResetAllRow, "ResetAll", "ResetAll"}}},
+        {"System", {Head("General"), Set(PauseAway), Set(MenuMemory), Set(Language), Set(SkipScenes), Set(Switch2), kRestart, Head("Reset"), {Row::Action, kResetAllRow, "ResetAll", "ResetAll"}}},
     };
+    c.push_back({"PicturePage", {Set(FieldOfView), Set(Upscaling), Set(Supersampling), Set(FullScale), Set(Scaling), Set(Sharpening), Set(Smoothing), Set(Gradients),
+                                 Head("Textures"), Set(Anisotropy), Set(TextureDetail), Set(ObjectDetail)}, "Graphics"});
+    c.push_back({"LightPage", {Set(Glow), Set(LightShafts), Set(Occlusion), Set(Reflections), Set(Shadows), Set(ShadowEdges)}, "Graphics"});
+    c.push_back({"SolPage", {Set(Weather), Set(WeatherOften), Set(WeatherStrength), Set(DayTime), Set(DayLength)}, "Graphics"});
     c.push_back({"RushPage", {Set(RushRest), Set(RushAberax), Set(RushCarvex), Set(RushArchive), Set(RushXelios), Set(RushKeratos), Set(RushPhenoros), Set(RushCore), Set(RushGriever), Set(RushVarmis), Set(RushFinale)}, "GameMode"});
     c.push_back({"RandoPage", {{Row::Action, kSeedRow, "RandoSeed", "RandoSeed"}, {Row::Action, kNewSeedRow, "RandoNew", "RandoNew"}, Set(RandoLogic), Set(RandoFree), Set(RandoStory), Set(RandoKeys),
                                Set(RandoShots), Set(RandoSmall), Set(RandoColours), Set(RandoHints), kRestart}, "GameMode"});
@@ -54,26 +66,12 @@ std::vector<Category> Make() {
     c[4].entries.push_back({Row::Go, (int)c.size(), "GameControls", "GameControls"});
     c.push_back({"GameControls", {Set(ControlType), Head("Camera"), Set(LookX), Set(LookY), Set(LookInvertX), Set(LookInvertY), Set(GyroAim),
                                   Head("LockOn"), Set(LockX, "LookX"), Set(LockY, "LookY"), Set(LockInvertX, "LookInvertX"), Set(LockInvertY, "LookInvertY")}, "Controls"});
-    std::vector<Entry>& modes = c[6].entries;
-    for (int n = 0; n < (int)c.size(); n++)
-        if (c[(size_t)n].parent == "GameMode") modes.push_back({Row::Go, n, c[(size_t)n].key, c[(size_t)n].key});
-    modes.push_back(kRestart);
-    std::vector<Entry> all;
-    const char* const heads[achievements::kGroups] = {"AchStory", "AchCollect", "AchSpecial"};
-    for (int n = 0; n < achievements::kRows; n++) {
-        if (n && (n == 1 || achievements::Of(n - 1).group != achievements::Of(n - 2).group)) all.push_back(Head(heads[achievements::Of(n - 1).group]));
-        all.push_back({Row::Action, kAchRow + n, AchKey(n), AchKey(n)});
-    }
-    c.push_back({"Achievements", all});
-    std::vector<Entry> log;
-    for (int n = 0; n < kLogRows; n++) log.push_back({Row::Action, kLogRow + n, LogKey(n), LogKey(n)});
-    c.push_back({"RadioLog", log});
-    if (freegame::On()) c.push_back({"Travel", {{Row::Action, kGoalsRow, "Goals", "Goals"}}});
-    else if (AtStart(Randomizer)) {
-        std::vector<Entry> list;
-        for (int n = 0; n < kListRows; n++) list.push_back({Row::Action, kListRow + n, ListKey(n), ListKey(n)});
-        c.push_back({"RandoList", list});
-    }
+    for (const size_t above : {1, 6})
+        for (int n = 0; n < (int)c.size(); n++)
+            if (c[(size_t)n].parent == c[above].key) c[above].entries.push_back({Row::Go, n, c[(size_t)n].key, c[(size_t)n].key});
+    c[6].entries.push_back(kRestart);
+    c.push_back({"Achievements", AchRows()});
+
     std::vector<Entry>& k = c[5].entries;
     k.push_back(Head("KeyButtons"));
     Binds(&k, 0, {0, 1, 2, 3, 6, 7, 8, 9, 4, 5, 10, 11});
@@ -146,7 +144,7 @@ int ParentOf(int category) {
 std::vector<std::vector<Entry>> Pages(bool title) {
     std::vector<std::vector<Entry>> out(1);
     for (const Category& c : Categories()) {
-        if (title && (c.key == "Travel" || c.key == "RandoList" || c.key == "RadioLog")) continue;
+        if (!title && c.key == "Achievements") continue;
         if (c.parent.empty()) out[0].push_back({Row::Go, (int)out.size() - 1, c.key, c.key});
         out.push_back(c.entries);
     }
@@ -159,15 +157,36 @@ const std::vector<std::vector<Entry>>& BikePages() {
         for (int n = 0; n < kTitleRows; n++) titles.push_back({Row::Action, kTitleRow + n, TitleKey(n), "BikeTitle"});
         int row = kDareRow;
         const auto dare = [&](const char* key) { return Entry{Row::Action, row++, key, row <= kDareRow + 5 ? "DareTime" : key}; };
+        std::vector<Entry> overview, log;
+        if (freegame::On()) overview.push_back({Row::Action, kGoalsRow, "Goals", "Goals"});
+        overview.push_back({Row::Go, kAchPage, "Achievements", "Achievements"});
+        overview.push_back({Row::Go, kLogPage, "RadioLog", "RadioLog"});
+        if (!freegame::On() && AtStart(Randomizer)) {
+            overview.push_back({Row::Head, 0, "RandoList", ""});
+            for (int n = 0; n < kListRows; n++) overview.push_back({Row::Action, kListRow + n, ListKey(n), ListKey(n)});
+        }
+        for (int n = 0; n < kLogRows; n++) log.push_back({Row::Action, kLogRow + n, LogKey(n), LogKey(n)});
         return std::vector<std::vector<Entry>>{
             {Head("BikeDesign"), {Row::Action, kDesignRow, "BikePick", "BikePick"}, Set(BikeDesign), Set(BikePaint), Set(BikeGlow), Set(BikeTrail),
              Head("BikeDrive"), Set(BikeDrive), Set(BikeLimit), Set(BikeCamera),
              Head("BikeRadio"), {Row::Action, kTitlesRow, "BikeTitles", "BikeTitles"}, Set(BikeRadio), Set(RadioOwn), Set(RadioShuffle),
              Head("BikeLog"), {Row::Action, kKmRow, "BikeKm", "BikeKm"}, {Row::Action, kTimeRow, "BikeTime", "BikeTime"}, {Row::Action, kSpeedRow, "BikeSpeed", "BikeSpeed"},
              Head("Dares"), Set(Dares), dare("Dare_Tower"), dare("Dare_Crater"), dare("Dare_Dunes"), dare("Dare_South"), dare("Dare_North"), dare("DareJump"), dare("DareDrift"), dare("DareRow")},
-            titles};
+            titles, overview, AchRows(), log};
     }();
     return pages;
+}
+
+int SettingOf(const std::string& key) {
+    if (key.compare(0, 5, "Port_")) return -1;
+    static const std::unordered_map<std::string, int> all = [] {
+        std::unordered_map<std::string, int> out;
+        for (int id = 0; id < kIds; id++)
+            if (!OfGame((Id)id)) out.emplace(LabelKey(Of((Id)id).key), id);
+        return out;
+    }();
+    const auto it = all.find(key);
+    return it == all.end() ? -1 : it->second;
 }
 
 std::string TitleKey(int row) { return "Title" + std::to_string(row); }
@@ -264,6 +283,7 @@ void AddMenuTexts(Lang lang, const PutText& put) {
     for (int a = 0; a < kKeyActions; a++)
         if (kActionLabels[a][0] == '=') put(LabelKey("Bind_" + std::to_string(a)), fitted(kActionLabels[a] + 1), kLabel);
     for (int row = 0; row < 3; row++) for (const char* key : {"Port_SlotNo", "Port_SlotMark"}) put(key + std::to_string(row), "-", kValue);  // save slots
+    put(kOverviewTitle, fitted(Text("Overview", lang)), "MenuTitle_Settings");  // in capitals while it runs, as every title
     put("Port_MenuMode", fitted(Text("R_MenuRush", lang)), kLabel);
     for (int row = 0; row < kLogRows; row++) put(LabelKey(LogKey(row)), "-", kLabel), put(TipKey(LogKey(row), false), "-", kTip);
     for (int row = 0; row < achievements::kRows; row++) put(LabelKey(AchKey(row)), "-", kLabel), put(TipKey(AchKey(row), false), "-", kTip), put(TipKey(AchKey(row), true), "-", kTip);

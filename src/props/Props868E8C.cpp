@@ -7,21 +7,21 @@ void ReadProperties5D78BC(void* out, CInputStream& in, const LooseDataScope& sco
 
 struct Props868E8C {
     u8 _00[0x8];
-    u8 mUnk08[0x2C];   // 0x08
-    IdAndGuid mUnk34;  // 0x34
-    IdAndGuid mUnk48;  // 0x48
-    f32 mUnk5C;        // 0x5C
-    f32 mUnk60;        // 0x60
-    f32 mUnk64;        // 0x64
-    f32 mUnk68;        // 0x68
-    f32 mUnk6C;        // 0x6C
-    f32 mUnk70;        // 0x70
-    f32 mUnk74;        // 0x74
-    f32 mUnk78;        // 0x78
-    f32 mUnk7C;        // 0x7C
-    f32 mUnk80;        // 0x80
-    f32 mUnk84;        // 0x84
-    bool mUnk88;       // 0x88
+    u8 mProps08[0x2C];    // 0x08
+    IdAndGuid mIdGuid34;  // 0x34
+    IdAndGuid mIdGuid48;  // 0x48
+    f32 mUnk5C;           // 0x5C
+    f32 mUnk60;           // 0x60
+    f32 mUnk64;           // 0x64
+    f32 mUnk68;           // 0x68
+    f32 mUnk6C;           // 0x6C
+    f32 mUnk70;           // 0x70
+    f32 mUnk74;           // 0x74
+    f32 mUnk78;           // 0x78
+    f32 mUnk7C;           // 0x7C
+    f32 mUnk80;           // 0x80
+    f32 mUnk84;           // 0x84
+    bool mUnk88;          // 0x88
 };
 
 void ReadProps868E8C(Props868E8C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100868E8C");
@@ -34,20 +34,20 @@ void ReadProps868E8C(Props868E8C* p, CInputStream& in, const LooseDataScope& sco
         u16 size = ReadShortHot(in);
         switch (id) {
         case 0x5D756A1E:
-            ReadProperties5D78BC(&p->mUnk08, in, scope);
+            ReadProperties5D78BC(&p->mProps08, in, scope);
             break;
         case 0x8463D6FC:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk34 = tmp;
+                p->mIdGuid34 = tmp;
             }
             break;
         case 0x3937CF3F:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk48 = tmp;
+                p->mIdGuid48 = tmp;
             }
             break;
         case 0x0B357036:

@@ -2,24 +2,24 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyCurve.h"
 
-u32 Fn_71009DF020(CInputStream& in) __asm__("Fn_71009DF020");
-u32 Fn_71009DF060(CInputStream& in) __asm__("Fn_71009DF060");
+u32 ReadEnum9DF020(CInputStream& in) __asm__("Fn_71009DF020");
+u32 ReadEnum9DF060(CInputStream& in) __asm__("Fn_71009DF060");
 
 struct Props9DEDB0 {
-    StreamCurve mUnk00;  // 0x00
-    StreamCurve mUnk30;  // 0x30
-    u32 mUnk60;          // 0x60
-    u32 mUnk64;          // 0x64
-    f32 mUnk68;          // 0x68
-    f32 mUnk6C;          // 0x6C
-    f32 mUnk70;          // 0x70
-    u32 mUnk74;          // 0x74
-    f32 mUnk78;          // 0x78
-    f32 mUnk7C;          // 0x7C
-    f32 mUnk80;          // 0x80
-    bool mUnk84;         // 0x84
-    bool mUnk85;         // 0x85
-    bool mUnk86;         // 0x86
+    StreamCurve mCurve00;  // 0x00
+    StreamCurve mCurve30;  // 0x30
+    u32 mEnum60;           // 0x60
+    u32 mUnk64;            // 0x64
+    f32 mUnk68;            // 0x68
+    f32 mUnk6C;            // 0x6C
+    f32 mUnk70;            // 0x70
+    u32 mEnum74;           // 0x74
+    f32 mUnk78;            // 0x78
+    f32 mUnk7C;            // 0x7C
+    f32 mUnk80;            // 0x80
+    bool mUnk84;           // 0x84
+    bool mUnk85;           // 0x85
+    bool mUnk86;           // 0x86
 };
 
 void ReadProps9DEDB0(Props9DEDB0* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71009DEDB0");
@@ -38,7 +38,7 @@ void ReadProps9DEDB0(Props9DEDB0* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnk6C, in, scope);
             break;
         case 0x5BC96C52:
-            ReadCurveInto(&p->mUnk30, in, scope);
+            ReadCurveInto(&p->mCurve30, in, scope);
             break;
         case 0x0062D0FC:
             ReadFloat(&p->mUnk70, in, scope);
@@ -53,7 +53,7 @@ void ReadProps9DEDB0(Props9DEDB0* p, CInputStream& in, const LooseDataScope& sco
             ReadLongValue(&p->mUnk64, in, scope);
             break;
         case 0x255F640D:
-            p->mUnk74 = Fn_71009DF020(in);
+            p->mEnum74 = ReadEnum9DF020(in);
             break;
         case 0x0DB11F14:
             ReadFloat(&p->mUnk80, in, scope);
@@ -68,10 +68,10 @@ void ReadProps9DEDB0(Props9DEDB0* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnk68, in, scope);
             break;
         case 0x9BCD283D:
-            p->mUnk60 = Fn_71009DF060(in);
+            p->mEnum60 = ReadEnum9DF060(in);
             break;
         case 0x6A151012:
-            ReadCurveInto(&p->mUnk00, in, scope);
+            ReadCurveInto(&p->mCurve00, in, scope);
             break;
         default:
             in.Skip(size);

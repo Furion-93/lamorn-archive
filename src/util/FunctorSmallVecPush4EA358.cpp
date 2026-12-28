@@ -34,13 +34,13 @@ void Push4F0920(ShapeVec32* vec, const ShapeFunctor* value) __asm__("Fn_71004F09
 void Push583D6C(ShapeVec32* vec, const ShapeFunctor* value) __asm__("Fn_7100583D6C");  // 0x7100583D6C
 void Push583DF8(ShapeVec32* vec, const ShapeFunctor* value) __asm__("Fn_7100583DF8");  // 0x7100583DF8
 
-void FunctorSmallVecPush4EA358(FunctorSmallVec* v, const ShapeFunctor* value)
+void FunctorSmallVecPush(FunctorSmallVec* v, const ShapeFunctor* value)
     __asm__("_Z25FunctorSmallVecPush4EA358P15FunctorSmallVecPK12ShapeFunctor");  // 0x71004EA358
 void FunctorSmallVecPush4F0778(FunctorSmallVec* v, const ShapeFunctor* value);  // 0x71004F0778
 void FunctorSmallVecPush5833F0(FunctorSmallVec* v, const ShapeFunctor* value);  // 0x71005833F0
 
 // 0x71004EA358
-void FunctorSmallVecPush4EA358(FunctorSmallVec* v, const ShapeFunctor* value) {  // hot 100000
+void FunctorSmallVecPush(FunctorSmallVec* v, const ShapeFunctor* value) {  // hot 100000
     s64 n = (s32)v->mCount + 1;
     bool onHeap = v->mOnHeap;
     if (((u32)n >= 11) & !onHeap) {

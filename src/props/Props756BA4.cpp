@@ -4,11 +4,11 @@
 
 struct Props756BA4 {
     u8 _00[0x8];
-    StreamCurve mUnk08;  // 0x08
-    f32 mUnk38;          // 0x38
-    f32 mUnk3C;          // 0x3C
-    f32 mUnk40;          // 0x40
-    bool mUnk44;         // 0x44
+    StreamCurve mCurve08;  // 0x08
+    f32 mUnk38;            // 0x38
+    f32 mUnk3C;            // 0x3C
+    f32 mUnk40;            // 0x40
+    bool mUnk44;           // 0x44
 };
 
 void ReadProps756BA4(Props756BA4* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100756BA4");
@@ -21,7 +21,7 @@ void ReadProps756BA4(Props756BA4* p, CInputStream& in, const LooseDataScope& sco
         u16 size = ReadShortHot(in);  // count 2667
         switch (id) {  // count 2667
         case 0xDEEC5AC3:
-            ReadCurveInto(&p->mUnk08, in, scope);
+            ReadCurveInto(&p->mCurve08, in, scope);
             break;
         case 0x15F7BC66:
             ReadFloat(&p->mUnk40, in, scope);  // count 666

@@ -22,7 +22,7 @@ AudioVec3 AxisPartA(AxisOwner* self, s32 mode, AudioVec3 v) {  // hot 1
         if ((__builtin_bit_cast(u32, v.x) & 0x7F800000) == 0x7F800000 ||
             (__builtin_bit_cast(u32, v.y) & 0x7F800000) == 0x7F800000 ||  // warm 100
             (__builtin_bit_cast(u32, v.z) & 0x7F800000) == 0x7F800000 ||
-            !(v.x * v.x + v.y * v.y + v.z * v.z >= kSegmentEpsilon))
+            !(v.x * v.x + v.y * v.y + v.z * v.z >= kMinLengthSq))
             return {0.0f, 0.0f, 0.0f};
         AudioVec3 n = Normalized(&v);
         f32 d = n.x * self->mAxisA.x + n.y * self->mAxisA.y + n.z * self->mAxisA.z;
@@ -50,7 +50,7 @@ AudioVec3 AxisPartB(AxisOwner* self, s32 mode, AudioVec3 v) {  // hot 1
         if ((__builtin_bit_cast(u32, v.x) & 0x7F800000) == 0x7F800000 ||
             (__builtin_bit_cast(u32, v.y) & 0x7F800000) == 0x7F800000 ||  // warm 100
             (__builtin_bit_cast(u32, v.z) & 0x7F800000) == 0x7F800000 ||
-            !(v.x * v.x + v.y * v.y + v.z * v.z >= kSegmentEpsilon))
+            !(v.x * v.x + v.y * v.y + v.z * v.z >= kMinLengthSq))
             return {0.0f, 0.0f, 0.0f};
         AudioVec3 n = Normalized(&v);
         f32 d = n.x * self->mAxisB.x + n.y * self->mAxisB.y + n.z * self->mAxisB.z;

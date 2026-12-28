@@ -4,20 +4,20 @@
 
 struct Props110BFE8 {
     u8 _00[0x8];
-    StreamString mUnk08;  // 0x08
-    StreamVec3 mUnk20;    // 0x20
-    f32 mUnk2C;           // 0x2C
-    f32 mUnk30;           // 0x30
-    f32 mUnk34;           // 0x34
-    f32 mUnk38;           // 0x38
-    f32 mUnk3C;           // 0x3C
-    bool mUnk40;          // 0x40
-    bool mUnk41;          // 0x41
-    bool mUnk42;          // 0x42
-    bool mUnk43;          // 0x43
-    bool mUnk44;          // 0x44
-    bool mUnk45;          // 0x45
-    bool mUnk46;          // 0x46
+    StreamString mString08;  // 0x08
+    StreamVec3 mUnk20;       // 0x20
+    f32 mUnk2C;              // 0x2C
+    f32 mUnk30;              // 0x30
+    f32 mUnk34;              // 0x34
+    f32 mUnk38;              // 0x38
+    f32 mUnk3C;              // 0x3C
+    bool mUnk40;             // 0x40
+    bool mUnk41;             // 0x41
+    bool mUnk42;             // 0x42
+    bool mUnk43;             // 0x43
+    bool mUnk44;             // 0x44
+    bool mUnk45;             // 0x45
+    bool mUnk46;             // 0x46
 };
 
 void ReadProps110BFE8(Props110BFE8* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710110BFE8");
@@ -58,7 +58,7 @@ void ReadProps110BFE8(Props110BFE8* p, CInputStream& in, const LooseDataScope& s
             ReadBool(&p->mUnk42, in, scope);
             break;
         case 0x85C1C586:
-            ReadString(&p->mUnk08, in, scope);
+            ReadString(&p->mString08, in, scope);
             break;
         case 0x89C575C6:
             ReadBool(&p->mUnk44, in, scope);

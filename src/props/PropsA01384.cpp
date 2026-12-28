@@ -3,7 +3,7 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-NOCAPTURE AllocSize Fn_7100A01440(AllocSize* acc, CInputStream& in) __asm__("Fn_7100A01440");
+NOCAPTURE AllocSize MeasureArrayA01440(AllocSize* acc, CInputStream& in) __asm__("Fn_7100A01440");
 
 AllocSize MeasurePropsA01384(CInputStream& in) __asm__("Fn_7100A01384");
 
@@ -16,7 +16,7 @@ AllocSize MeasurePropsA01384(CInputStream& in) {  // hot 1000
         u16 size = in.ReadShort();
         switch (id) {
         case 0xD69BFFEE:  // CurvePresetTable.Presets
-            acc = Fn_7100A01440(&acc, in);
+            acc = MeasureArrayA01440(&acc, in);
             break;
         default:
             in.Skip(size);  // cold

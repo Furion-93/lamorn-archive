@@ -5,6 +5,7 @@
 #include "game/DamageLists.h"
 #include "game/MadeObject.h"
 #include "game/MapDirectory.h"
+#include "util/Bytes.h"
 #include "util/PlacementNew.h"
 #include "util/SharedPtr.h"
 #include "util/SmallArray.h"
@@ -13,8 +14,6 @@ struct DamageKind;
 struct DamageOverTime;
 struct EntityWorld;
 struct ParamSet;
-
-void CopyBytes(void* dst, const void* src, size_t size) __asm__("memcpy");
 
 struct OptionalFloat {
     [[gnu::always_inline]] OptionalFloat() : mValid(false) {}

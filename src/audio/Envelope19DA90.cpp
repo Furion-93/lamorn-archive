@@ -3,18 +3,16 @@
 // -log(level at that distance) / distance; the curve is sampled 64 times, at the squares of 0..1 along the distance;
 // the ramp is 1 - (v - lo) / (hi - lo) when it is on, else the constant 1. The two textures are moved in.
 #include "audio/Curve.h"
+#include "math/Constants.h"
+#include "math/Types.h"
 
 extern "C" float logf(float x);
-extern const f32 kEps __asm__("g_71013BEEAC");      // 1e-5
 extern const f32 kMinRange __asm__("g_71013BEF18");  // 1e-3
 
 inline void* operator new(size_t, void* p) noexcept {
     return p;
 }
 
-struct FogVec3 {
-    f32 x, y, z;
-};
 struct Quad {
     u64 a, b;
 };
@@ -78,17 +76,17 @@ struct OptTexture {
 static_assert(sizeof(OptTexture) == 0x20);
 
 struct Fog {
-    f32 mDistance;         // 0x000
-    f32 m004;              // 0x004
-    f32 m008;              // 0x008
-    f32 m00C;              // 0x00C
-    f32 mDecay;            // 0x010
-    f32 mRampSlope;        // 0x014
-    f32 mRampOffset;       // 0x018
-    f32 m01C;              // 0x01C
-    f32 m020;              // 0x020
-    f32 m024;              // 0x024
-    FogVec3 mDirection;    // 0x028
+    f32 mDistance;    // 0x000
+    f32 m004;         // 0x004
+    f32 m008;         // 0x008
+    f32 m00C;         // 0x00C
+    f32 mDecay;       // 0x010
+    f32 mRampSlope;   // 0x014
+    f32 mRampOffset;  // 0x018
+    f32 m01C;         // 0x01C
+    f32 m020;         // 0x020
+    f32 m024;         // 0x024
+    Vec3 mDirection;  // 0x028
     u8 pad034[0xC];
     Quad m040;             // 0x040
     Quad mColour;          // 0x050
@@ -102,14 +100,14 @@ struct Fog {
 };
 static_assert(__builtin_offsetof(Fog, mTextureA) == 0x170);
 
-void InitFog(Fog* self, f32 a, f32 b, f32 c, OptTexture* textureA, const FogVec3* direction,
+void InitFog(Fog* self, f32 a, f32 b, f32 c, OptTexture* textureA, const Vec3* direction,
              const Quad* q0, const Quad* colour, f32 d, f32 e, f32 f, f32 g,
              OptTexture* textureB, u8 h, const SoundCurve* curve, f32 distance, f32 level, u8 ramp,
              f32 lo, f32 hi, f32 last)
     __asm__("_Z18InitEnvelope19DA90P14Envelope19DA90fffP15OptHandle19DA90PK11Vec3_19DA90PK10Quad19DA90S8_ffffS2_hPK10SoundCurveffhfff");  // 0x710019DA90
 
 // 0x710019DA90
-void InitFog(Fog* self, f32 a, f32 b, f32 c, OptTexture* textureA, const FogVec3* direction,
+void InitFog(Fog* self, f32 a, f32 b, f32 c, OptTexture* textureA, const Vec3* direction,
              const Quad* q0, const Quad* colour, f32 d, f32 e, f32 f, f32 g,
              OptTexture* textureB, u8 h, const SoundCurve* curve, f32 distance, f32 level, u8 ramp,
              f32 lo, f32 hi, f32 last) {  // hot
@@ -137,7 +135,7 @@ void InitFog(Fog* self, f32 a, f32 b, f32 c, OptTexture* textureA, const FogVec3
     }
     if (ramp) {
         f32 range = hi - lo;
-        if (__builtin_fabsf(hi - lo) < kEps)
+        if (__builtin_fabsf(hi - lo) < kEpsilon)
             range = kMinRange;
         f32 r = CurveRecip(range);
         self->mRampSlope = -r;

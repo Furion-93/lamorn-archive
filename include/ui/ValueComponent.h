@@ -4,6 +4,7 @@
 // report. Names are guesses.
 #include "game/Component.h"
 #include "ui/Message.h"
+#include "ui/SceneCalls.h"
 #include "util/TList.h"
 
 struct ComponentDesc;
@@ -111,7 +112,8 @@ SIZE_ASSERT(ValueListener, 0x40);
 extern u8 vt_ValueListener[] __asm__("g_71017B7610");
 
 struct OwnedNode;
-void DetachAllNodes2F7254(TListBase<OwnedNode>* list);  // 0x71002F7254
+void DetachAllNodes(TListBase<OwnedNode>* list)
+    __asm__("_Z20DetachAllNodes2F7254P9TListBaseI9OwnedNodeE");  // 0x71002F7254
 
 // without a destructor
 struct ValueListenerListBase : TListBase<ValueListener> {
@@ -157,7 +159,7 @@ struct ValueListenerListBase : TListBase<ValueListener> {
 };
 
 struct ValueListenerList : ValueListenerListBase {
-    ~ValueListenerList() { DetachAllNodes2F7254(reinterpret_cast<TListBase<OwnedNode>*>(this)); }
+    ~ValueListenerList() { DetachAllNodes(reinterpret_cast<TListBase<OwnedNode>*>(this)); }
 };
 
 // a call that waits in the scene's queue until the scene runs it
@@ -179,23 +181,6 @@ SIZE_ASSERT(DeferredCall, 0x20);
 void QueueCall(SceneCalls* calls, DeferredCall* call) __asm__("Fn_71003514C8");  // 0x71003514C8
 
 // QueueCall as the compiler inlined it: the queue takes the block functions of its nodes by address
-struct SceneCalls {
-    u32 mRandomSeed;   // 0x00, state of the scene's random numbers
-    u8 _04[0x1C0 - 0x04];
-    u8 mInputTickSignal[0x100];  // 0x1C0, what reads input ticks here (CListController); see ui/Ticker.h
-    u8 mTickSignal[0x100];       // 0x2C0
-    u8 mSyncTickSignal[0x100];  // 0x3C0, CListController applies here what others asked for
-    u8 _4C0[0xFC0 - 0x4C0];
-    u8 mAnimationTickSignal[0x100];  // 0xFC0, CImageWidget moves models here
-    u8 _10C0[0x12C0 - 0x10C0];
-    u8 mPlacementTickSignal[0x100];  // 0x12C0, CImageWidget follows entities here
-    u8 _13C0[0x3EE8 - 0x13C0];
-    u8 mUntilDoneQueue[0x10];   // 0x3EE8, functions that are called until they return true
-    u8 mUntilDoneCursor[0x10];  // 0x3EF8
-    u8 _3F08[0x3F28 - 0x3F08];
-    u8 mQueue[0x10];   // 0x3F28
-    u8 mCursor[0x10];  // 0x3F38
-};
 typedef void (*BlockFn)();
 void PushCall(void* queue, DeferredCall* call, void* cursor, u64 index, const BlockFn* first, const BlockFn* valid,
               const BlockFn* grow, const BlockFn* next) __asm__("Fn_7100351538");  // 0x7100351538

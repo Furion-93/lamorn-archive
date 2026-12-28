@@ -28,22 +28,22 @@ void Sound::Update(f32 dt, AudioEngine* engine) {
         if (played != 0) {
             s32 position = source->ToPosition(played);
             mPosition = position;
-            mPlayTime = (f32)position * FastRecip((f32)(s32)unkBC);
+            mPlayTime = (f32)position * FastRecip((f32)(s32)mSampleRate);
             return;
         }
         mPlayTime += dt;  // cold
-        mPosition = source->ToPosition((s64)(mPlayTime * (f32)(s32)unkBC));  // cold
+        mPosition = source->ToPosition((s64)(mPlayTime * (f32)(s32)mSampleRate));  // cold
         return;  // cold
     }
     if (flags & 0x20) {
         SoundSource* source = mSource.mPtr;
         mTime += dt;
         mPlayTime += dt;
-        mPosition = source->ToPosition((s64)(mPlayTime * (f32)(s32)unkBC));
+        mPosition = source->ToPosition((s64)(mPlayTime * (f32)(s32)mSampleRate));
     } else {
         mTime += dt;
         mPlayTime += dt;
-        s64 samples = (s64)(mPlayTime * (f32)(s32)unkBC);
+        s64 samples = (s64)(mPlayTime * (f32)(s32)mSampleRate);
         mPosition = mSource.mPtr ? mSource->ToPosition(samples) : (u32)samples;
     }
 }

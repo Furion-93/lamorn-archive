@@ -4,22 +4,22 @@
 
 struct PropsAB9B44 {
     u8 _00[0x8];
-    IdAndGuid mUnk08;     // 0x08
-    IdAndGuid mUnk1C;     // 0x1C
-    IdAndGuid mUnk30;     // 0x30
-    IdAndGuid mUnk44;     // 0x44
-    IdAndGuid mUnk58;     // 0x58
+    IdAndGuid mIdGuid08;     // 0x08
+    IdAndGuid mIdGuid1C;     // 0x1C
+    IdAndGuid mIdGuid30;     // 0x30
+    IdAndGuid mIdGuid44;     // 0x44
+    IdAndGuid mIdGuid58;     // 0x58
     u8 _6C[0x4];
-    StreamString mUnk70;  // 0x70
-    f32 mUnk88;           // 0x88
-    f32 mUnk8C;           // 0x8C
-    f32 mUnk90;           // 0x90
-    bool mUnk94;          // 0x94
-    bool mUnk95;          // 0x95
-    bool mUnk96;          // 0x96
-    bool mUnk97;          // 0x97
-    bool mUnk98;          // 0x98
-    bool mUnk99;          // 0x99
+    StreamString mString70;  // 0x70
+    f32 mUnk88;              // 0x88
+    f32 mUnk8C;              // 0x8C
+    f32 mUnk90;              // 0x90
+    bool mUnk94;             // 0x94
+    bool mUnk95;             // 0x95
+    bool mUnk96;             // 0x96
+    bool mUnk97;             // 0x97
+    bool mUnk98;             // 0x98
+    bool mUnk99;             // 0x99
 };
 
 void ReadPropsAB9B44(PropsAB9B44* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100AB9B44");
@@ -35,21 +35,21 @@ void ReadPropsAB9B44(PropsAB9B44* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mIdGuid08 = tmp;
             }
             break;
         case 0x4CF1D5D3:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk58 = tmp;
+                p->mIdGuid58 = tmp;
             }
             break;
         case 0xAB20CA06:
             ReadBool(&p->mUnk95, in, scope);
             break;
         case 0x3BBEDC08:
-            ReadString(&p->mUnk70, in, scope);
+            ReadString(&p->mString70, in, scope);
             break;
         case 0x95CE03BD:
             ReadBool(&p->mUnk96, in, scope);
@@ -58,7 +58,7 @@ void ReadPropsAB9B44(PropsAB9B44* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk30 = tmp;
+                p->mIdGuid30 = tmp;
             }
             break;
         case 0xFCAF22FA:
@@ -71,14 +71,14 @@ void ReadPropsAB9B44(PropsAB9B44* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk44 = tmp;
+                p->mIdGuid44 = tmp;
             }
             break;
         case 0x21D7F9B8:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk1C = tmp;
+                p->mIdGuid1C = tmp;
             }
             break;
         case 0xC0FE3160:

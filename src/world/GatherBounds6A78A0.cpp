@@ -3,17 +3,14 @@
 // merged into an axis-aligned box, and bit 2 of its flags (+0x54) as bit 0 of *flags. Names are guesses.
 #include <arm_neon.h>
 
-#include "types.h"
-
-struct Point {
-    f32 x, y, z;
-};
+#include "math/Types.h"
+#include "util/Bytes.h"
 
 struct Box {
-    Point mMin;  // 0x0
-    Point mMax;  // 0xC
+    Vec3 mMin;  // 0x0
+    Vec3 mMax;  // 0xC
 
-    void Extend(const Point* p);
+    void Extend(const Vec3* p);
     void Extend(const Box* box);
 
     bool IsValid() const {
@@ -26,16 +23,16 @@ struct Box {
     }
 };
 
-static inline float32x4_t Load(const Point* v) {
+static inline float32x4_t Load(const Vec3* v) {
     return vcombine_f32(vld1_f32(&v->x), vcreate_f32(*(const u32*)&v->z));
 }
 
-static inline void Store(Point* v, float32x4_t q) {
+static inline void Store(Vec3* v, float32x4_t q) {
     vst1_f32(&v->x, vget_low_f32(q));
     vst1q_lane_f32(&v->z, q, 2);
 }
 
-inline void Box::Extend(const Point* p) {
+inline void Box::Extend(const Vec3* p) {
     float32x4_t max = Load(&mMax);
     float32x4_t pt = Load(p);
     float32x4_t lo = vminq_f32(vld1q_f32(&mMin.x), pt);
@@ -48,8 +45,6 @@ inline void Box::Extend(const Box* box) {
     Extend(&box->mMin);
     Extend(&box->mMax);
 }
-
-void CopyBytes(void* dst, const void* src, size_t size) __asm__("memcpy");
 
 struct Provider {
     virtual void Unk00();

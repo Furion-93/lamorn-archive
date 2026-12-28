@@ -8,34 +8,21 @@ AllocSize Fn_71004CCF3C(CInputStream& in) __asm__("Fn_71004CCF3C");
 AllocSize MeasureProps75CC84(CInputStream& in) __asm__("Fn_710075CC84");
 
 // 0x710075CC84
-AllocSize MeasureProps75CC84(CInputStream& in) {
+[[gnu::cold]] AllocSize MeasureProps75CC84(CInputStream& in) {  // hot 1000000000
     AllocSize acc = {1, 0};
-    AllocSize r;
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
-        u32 id = ReadLongHot(in);
-        u16 size = ReadShortHot(in);
+    for (s32 i = 0, n = ReadShortWide(in); i < n; i++) {
+        u32 id = ReadLongRare(in);
+        u16 size = ReadShortRare(in);
         switch (id) {
-        case 0x4DE75955:
-            r = MeasureTypedObject(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
-            }
+        case 0xF9CD174E:
+            acc.AddPartRarer(Fn_71004CCF3C(in));  // count 500000000
             break;
         case 0x0CB26039:
-            r = MeasureTypedObject(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
-            }
+            acc.AddPartRarer(MeasureTypedObject(in));  // count 500000000
             break;
-        case 0xF9CD174E:
-            r = Fn_71004CCF3C(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
-            }
+        case 0x4DE75955:
+            acc.AddPartRarer(MeasureTypedObject(in));  // count 500000000
             break;
         default:
             in.Skip(size);

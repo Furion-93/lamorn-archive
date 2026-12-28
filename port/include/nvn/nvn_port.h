@@ -59,6 +59,8 @@ void DrawWeather(NVNcommandBuffer* commands, const WeatherView& view, const weat
 void DrawSky(NVNcommandBuffer* commands, const WeatherView& view, const daytime::Sky& sky);
 // The trail of light behind the bike over the same picture (port/BikeTune.h)
 void DrawTrail(NVNcommandBuffer* commands, const WeatherView& view, const biketune::TrailPoint* points, int count, uint32_t rgb, float wide = 1);
+// The light at the front of the bike on the land, and its beam in the air; after the time of day, before the weather
+void DrawLamp(NVNcommandBuffer* commands, const WeatherView& view, const biketune::Lamp& lamp);
 // The gradients the bike glows with (src/nvn/Ramps.cpp): in this colour, 0..1 each; null: as the game has it. How many of its textures are there
 int PaintRamps(const float* rgb);
 // "Light Shafts" over the same picture. sun: the direction to it, of length 1
@@ -189,7 +191,8 @@ struct HitchFrame {
 // people and buildings, so the last complete picture stays on the screen for a moment instead (HoldPicture in NvnGl.cpp).
 void MenuOpen(bool open);     // the game, in every image: the pause menu or the map hides the world
 void SceneRuns();             // the game, in every image of a cutscene
-void HidePicture(int ms);     // black for so long in place of the game's picture; what the port draws on it stays
+// Black for so long in place of the game's picture, which then fades in; what the port draws on it stays. softly: it fades out first, about half a second
+void HidePicture(int ms, bool softly = false);
 uint64_t PicturesHeld();      // so far
 void SetSlowCompile(int ms);  // tests: the driver takes that long for each shader (Vulkan)
 void SetHitchLog(double ms);  // tests: 0 off; the next present starts the clock

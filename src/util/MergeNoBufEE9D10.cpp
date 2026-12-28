@@ -8,7 +8,7 @@
 // stack instead of in callee-saved registers, and its frame is 0x10 bytes bigger.
 #include "util/SboEE9D10.h"
 
-struct KeyLessEE9D10 {
+struct KeyLess {
     u8 mUnused;
     bool operator()(u32 a, u32 b) const { return a < b; }
 };
@@ -19,11 +19,12 @@ void RotateEntries(u32* firstKey, SboEE9D10* firstVal, u32* middleKey, SboEE9D10
                    SboEE9D10* lastVal) __asm__("Fn_7100EE9E20");
 
 void MergeNoBufEE9D10(u32* first, SboEE9D10* firstVal, u32* middle, SboEE9D10* middleVal, u32* last,
-                      SboEE9D10* lastVal, s64 len1, s64 len2, KeyLessEE9D10 comp);  // 0x71005CC390
+                      SboEE9D10* lastVal, s64 len1, s64 len2, KeyLess comp)
+    __asm__("_Z16MergeNoBufEE9D10PjP9SboEE9D10S_S1_S_S1_ll13KeyLessEE9D10");  // 0x71005CC390
 
 // 0x71005CC390
 [[gnu::cold]] void MergeNoBufEE9D10(u32* first, SboEE9D10* firstVal, u32* middle, SboEE9D10* middleVal, u32* last,
-                      SboEE9D10* lastVal, s64 len1, s64 len2, KeyLessEE9D10 comp) {  // hot
+                      SboEE9D10* lastVal, s64 len1, s64 len2, KeyLess comp) {  // hot
     if (len1 == 0 || len2 == 0)
         return;
     while (len1 + len2 != 2) {

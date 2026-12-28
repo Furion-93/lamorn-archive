@@ -10,34 +10,33 @@
 #include <arm_neon.h>
 
 #include "audio/AudioVec.h"
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "game/MatrixOwner.h"
+#include "math/Directions.h"
+#include "math/Functions.h"
 #include "math/Transform.h"
 #include "ui/LinkIterator.h"
 #include "unk/ParamSet.h"
+#include "util/Bytes.h"
 #include "util/RefCounted.h"
+#include "util/RefPairs.h"
 
 extern "C" f32 sinf(f32);
 extern "C" f32 cosf(f32);
-void* CopyBytes(void* dst, const void* src, size_t n) __asm__("Fn_710138EDC0");  // 0x710138EDC0, memcpy
 
 static constexpr u32 kLinkPlaced = 0xF0B8A4E8;
-static constexpr u32 kEventActivate = 0x41435456;  // 'ACTV'
-static constexpr u32 kAttachmentClass = 0xA60A6693;
+static constexpr u32 kEventActivate = 'ACTV';
 static constexpr u32 kPlacedPartClass = 0xC3718879;
-extern const f32 kDegreesToRadians __asm__("g_71013BEF24");  // 0x71013BEF24
-extern const AudioVec3 kZeroVec __asm__("g_71013BFA7C");     // 0x71013BFA7C
 
 struct EulerAngles {
     f32 mX, mZ, mY;
     s32 mOrder;
 };
 
-Matrix34 Multiply(const Matrix34& a, const Matrix34& b) __asm__("_Z14Mtx34Mul5712F8RK5Mtx34S1_");  // 0x71005712F8
-AudioVec3 RotateBack(const Matrix34* m, const AudioVec3* v)
-    __asm__("_ZNK12Mtx34_59883818MultiplyTransposedERK11Vec3_598838");  // 0x7100598838
-AudioVec3 RotateVector(const Matrix34* m, const AudioVec3* v) __asm__("_Z12RotateVectorPK8Matrix34PK7RotVec3");
-Matrix34 MakeMatrix(const EulerAngles* angles, const AudioVec3* pos) __asm__("Fn_710052F448");  // 0x710052F448
+AudioVec3 MultiplyTransposed(const Matrix34* m, const AudioVec3* v)
+    __asm__("_ZNK12Mtx34_59883818MultiplyTransposedERK11Vec3_598838");                             // 0x7100598838
+Matrix34 MakeTransform(const EulerAngles* angles, const AudioVec3* pos) __asm__("Fn_710052F448");  // 0x710052F448
 
 struct Attachment;
 struct World;
@@ -54,7 +53,7 @@ void SetAttachTransform(Attachment* self, World* world, const Mtx* src, u32 mode
 struct PlacedEntity;
 PlacedEntity* FindEntity(u32 handle, EntityWorld* world) __asm__("fn_71000895C0");  // 0x71000895C0
 void* FindBody(EntityWorld* world, PlacedEntity* entity, s32 index) __asm__("Fn_71000F4770");
-void PlaceBody(void* body, const Matrix34* matrix, u32 mode) __asm__("Fn_7100092874");
+void ApplyTransform(void* body, const Matrix34* matrix, u32 mode) __asm__("Fn_7100092874");
 EntityBase* FindEntity65B068(const ParamSet& params, EntityWorld* world);  // 0x710065B068
 EntityBase* FindEntity4EA1F0(const ParamSet& params, EntityWorld* world);  // 0x71004EA1F0
 EntityBase* FindEntity4758B0(const ParamSet& params, EntityWorld* world);  // 0x71004758B0
@@ -69,11 +68,7 @@ struct PlacedNote {
 void SendNote(EntityBase* component, EntityWorld* world, PlacedNote* note) __asm__("Fn_710086BCB4");
 
 struct EventSender566;
-struct EventPayload {
-    void* mPtr;
-    RefCounted* mOwner;
-};
-void PostSharedEvent(EventSender566* sender, u32 kind, const EventPayload& payload)
+void PostSharedEvent(EventSender566* sender, u32 kind, const SharedRef& payload)
     __asm__("_Z15PostSharedEventP14EventSender566jRK10TSharedPtrIvE");  // 0x7100566998
 
 struct GroupPlacerProps {
@@ -104,9 +99,7 @@ struct GroupPlacerProps {
     bool mSendsNote;        // 0x2B
 };
 
-struct PlacedEntity : MatrixOwner {
-    bool IsActive() const { return (*((const u8*)this + 0x1C) & 0xF8) == 0xD8; }
-};
+struct PlacedEntity : MatrixOwner {};
 
 struct GroupPlacer {
     void Place(EntityWorld* world, const Matrix34* given) __asm__("fn_71006E8970");  // 0x71006E8970
@@ -175,7 +168,7 @@ struct GroupPlacer {
 }
 
 [[gnu::always_inline]] static inline void Activate(PlacedEntity* entity) {
-    EventPayload nothing;
+    SharedRef nothing;
     nothing.mPtr = nullptr;
     nothing.mOwner = &gNullResourceDirect;
     nothing.mOwner->AddRef();
@@ -184,9 +177,9 @@ struct GroupPlacer {
 }
 
 inline void GroupPlacer::Turn(Matrix34* matrix, const Matrix34* given, const PlacedEntity* entity) const {
-    f32 x = mProps->mAngles.x * kDegreesToRadians;
-    f32 y = mProps->mAngles.y * kDegreesToRadians;
-    f32 z = mProps->mAngles.z * kDegreesToRadians;
+    f32 x = mProps->mAngles.x * kDegToRad;
+    f32 y = mProps->mAngles.y * kDegToRad;
+    f32 z = mProps->mAngles.z * kDegToRad;
     EulerAngles angles = {x, z, y, 0};
     s32 mode = mProps->mTurnMode;
     if (mode == GroupPlacerProps::kTurnFromOwn) {
@@ -201,7 +194,7 @@ inline void GroupPlacer::Turn(Matrix34* matrix, const Matrix34* given, const Pla
         EulerRows(x, y, z, rotation);
         SetRotationProduct(matrix, matrix, rotation);
     } else if (mode == GroupPlacerProps::kTurnBeforeGiven) {
-        Matrix34 rotation = MakeMatrix(&angles, &kZeroVec);
+        Matrix34 rotation = MakeTransform(&angles, &kZero);
         CopyRotation(matrix, Multiply(rotation, *matrix));
     }
 }
@@ -218,7 +211,7 @@ inline AudioVec3 GroupPlacer::GetMove(const Matrix34& matrix, const Matrix34* gi
         const Matrix34& to = entity->mStart;
         const Matrix34& from = mEntity->mStart;
         AudioVec3 way = {to.m[0][3] - from.m[0][3], to.m[1][3] - from.m[1][3], to.m[2][3] - from.m[2][3]};
-        return RotateInline(matrix, RotateBack(&mFromStart, &way));
+        return RotateInline(matrix, MultiplyTransposed(&mFromStart, &way));
     }
     if (mode == GroupPlacerProps::kMoveWithGiven)
         return RotateVector(given, &props->mOffset);
@@ -239,13 +232,13 @@ inline void GroupPlacer::PlaceOne(EntityWorld* world, const Matrix34* given, Pla
 
     // an attachment or a part places the entity itself
     const ParamSet* params = (const ParamSet*)entity;
-    u32 handle = params->GetCounted(kAttachmentClass);
+    u32 handle = params->GetCounted(kTypeMoveState);
     EntityBase* attachment;
-    if (handle != 0xFFFFFFFF &&
-        (attachment = FindTypedEntityOnceIn(world->mEntries, handle, kAttachmentClass))) {
+    if (handle != kNullHandle &&
+        (attachment = FindTypedEntityOnceIn(world->mEntries, handle, kTypeMoveState))) {
         SetAttachTransform((Attachment*)attachment, (World*)world, (const Mtx*)&matrix,
                            !mProps->mRestartsParts, 0, {});
-    } else if (params->GetCounted(kPlacedPartClass) != 0xFFFFFFFF) {
+    } else if (params->GetCounted(kPlacedPartClass) != kNullHandle) {
         if (EntityBase* part = FindEntity65B068(*params, world)) {
             if (EntityBase* other = FindEntity4EA1F0(*params, world)) {
                 if (mProps->mRestartsParts)
@@ -257,7 +250,7 @@ inline void GroupPlacer::PlaceOne(EntityWorld* world, const Matrix34* given, Pla
         }
     } else {
         if (void* body = FindBody(world, entity, -1))
-            PlaceBody(body, &matrix, 0);
+            ApplyTransform(body, &matrix, 0);
         entity->ChangeMatrix(&matrix);
     }
     if (mProps->mSendsNote) {

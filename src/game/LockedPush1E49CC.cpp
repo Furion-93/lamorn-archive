@@ -7,8 +7,8 @@ struct LockedVector {
     u8 mVector[0x10];  // 0x20
 };
 
-void Lock(void* mutex) __asm__("Fn_710008676C");                                // 0x710008676C
-void Unlock(void* mutex) __asm__("Fn_7100086770");                              // 0x7100086770
+void LockMutex(void* mutex) __asm__("Fn_710008676C");                           // 0x710008676C
+void UnlockMutex(void* mutex) __asm__("Fn_7100086770");                         // 0x7100086770
 void Grow(void* vector) __asm__("Fn_71011FD100");                               // 0x71011FD100, when it is full
 NOCAPTURE void Append(void* vector, const u64* value) __asm__("Fn_71011FD138");  // 0x71011FD138
 
@@ -16,9 +16,9 @@ void PushLocked(LockedVector* self, u64 value) __asm__("_Z16LockedPush1E49CCP15L
 
 // 0x71001E49CC
 void PushLocked(LockedVector* self, u64 value) {
-    Lock(self);
+    LockMutex(self);
     u8* vector = Opaque(self->mVector);
     Grow(vector);
     Append(vector, &value);
-    Unlock(self);
+    UnlockMutex(self);
 }

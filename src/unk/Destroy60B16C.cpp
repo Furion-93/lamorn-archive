@@ -16,7 +16,7 @@ struct Service {
 
 void DestroyMember(void* member) __asm__("Fn_710060B224");  // 0x710060B224
 
-struct Obj60B16C {
+struct Object {
     void* mVtable;         // 0x00
     Owned* mOwned;   // 0x08
     u32 mMode;             // 0x10, 1: mOwned belongs to this object
@@ -29,10 +29,10 @@ struct Obj60B16C {
     Service* mService;  // 0x180
 };
 
-void Destroy(Obj60B16C* o) __asm__("_Z13Destroy60B16CP9Obj60B16C");  // 0x710060B16C
+void Destroy(Object* o) __asm__("_Z13Destroy60B16CP9Obj60B16C");  // 0x710060B16C
 
 // 0x710060B16C
-void Destroy(Obj60B16C* o) {
+void Destroy(Object* o) {
     o->mVtable = g_71017B6D08;
     o->mVtable18 = g_71017B6D08 + 0xD0;
     o->mVtable20 = g_71017B6D08 + 0x110;

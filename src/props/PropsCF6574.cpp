@@ -3,10 +3,10 @@
 #include "stream/PropertyReaders.h"
 
 struct PropsCF6574 {
-    IdAndGuid mUnk00;  // 0x00
-    IdAndGuid mUnk14;  // 0x14
-    IdAndGuid mUnk28;  // 0x28
-    bool mUnk3C;       // 0x3C
+    IdAndGuid mIdGuid00;  // 0x00
+    IdAndGuid mIdGuid14;  // 0x14
+    IdAndGuid mIdGuid28;  // 0x28
+    bool mUnk3C;          // 0x3C
 };
 
 void ReadPropsCF6574(PropsCF6574* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100CF6574");
@@ -22,7 +22,7 @@ void ReadPropsCF6574(PropsCF6574* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;  // count 1000
                 ReadIdAndGuid(&tmp, in);  // count 1000
-                p->mUnk14 = tmp;  // count 1000
+                p->mIdGuid14 = tmp;  // count 1000
             }
             break;  // count 1000
         case 0xB72F024B:
@@ -32,14 +32,14 @@ void ReadPropsCF6574(PropsCF6574* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;  // count 997
                 ReadIdAndGuid(&tmp, in);  // count 997
-                p->mUnk00 = tmp;  // count 997
+                p->mIdGuid00 = tmp;  // count 997
             }
             break;  // count 997
         case 0xDD085957:
             {
                 IdAndGuid tmp;  // count 1001
                 ReadIdAndGuid(&tmp, in);  // count 1001
-                p->mUnk28 = tmp;  // count 1001
+                p->mIdGuid28 = tmp;  // count 1001
             }
             break;  // count 1001
         default:

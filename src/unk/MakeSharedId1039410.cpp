@@ -2,10 +2,10 @@
 // Factories of shared objects holding one id (control block with the object inline at +0x10, the
 // id reset to -1 with the shared default name). Names are guesses.
 #include "types.h"
+#include "util/EmptyText.h"
 #include "util/Heap.h"
 
 void InitId(void* id, s32 value, const char* name) __asm__("Fn_71005C6904");  // 0x71005C6904
-extern const char g_71013A57F2[];  // 0x71013A57F2
 
 extern u8 g_71017DEC48[];  // 0x71017DEC48, block vtable (+0x10)
 extern u8 g_71017DEBE0[];  // 0x71017DEBE0, object vtable (+0x10)
@@ -39,7 +39,7 @@ template <u8* BlockVtbl, u8* ObjVtbl>
     block->mRefCount = 1;
     block->mVtbl = BlockVtbl;
     block->mObj.mVtbl = ObjVtbl;
-    InitId(&block->mObj.mId, -1, g_71013A57F2);
+    InitId(&block->mObj.mId, -1, kEmptyText);
     return {&block->mObj, block};
 }
 

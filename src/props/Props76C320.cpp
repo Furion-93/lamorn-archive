@@ -9,12 +9,12 @@ void ReadProps76C5C4(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct Props76C320 {
     u8 _00[0x8];
-    u8 mUnk08[0x14];  // 0x08
-    u8 mUnk1C[0x8];   // 0x1C
-    f32 mUnk24;       // 0x24
-    bool mUnk28;      // 0x28
-    bool mUnk29;      // 0x29
-    bool mUnk2A;      // 0x2A
+    u8 mProps08[0x14];  // 0x08
+    u8 mProps1C[0x8];   // 0x1C
+    f32 mUnk24;         // 0x24
+    bool mUnk28;        // 0x28
+    bool mUnk29;        // 0x29
+    bool mUnk2A;        // 0x2A
 };
 
 void ReadProps76C320(Props76C320* p, CInputStream& in, const LooseDataScope& scope);
@@ -27,13 +27,13 @@ void ReadProps76C320(Props76C320* p, CInputStream& in, const LooseDataScope& sco
         u16 size = ReadShortHot(in);
         switch (id) {
         case 0xDECAB5EE:
-            ReadProperties4BBB84(&p->mUnk1C, in, scope);
+            ReadProperties4BBB84(&p->mProps1C, in, scope);
             break;
         case 0x1C3663CE:
             p->mUnk2A = ReadBoolHot(in);
             break;
         case 0xD71B1FA3:
-            ReadProps76C5C4(&p->mUnk08, in, scope);
+            ReadProps76C5C4(&p->mProps08, in, scope);
             break;
         case 0x3A1D0B42:
             ReadFloat(&p->mUnk24, in, scope);

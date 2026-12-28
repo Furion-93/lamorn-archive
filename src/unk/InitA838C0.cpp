@@ -8,9 +8,9 @@ inline void* operator new(size_t, void* ptr) noexcept {
     return ptr;
 }
 
-struct ObjA838C0 {
+struct Object {
     void* mPtr;
-    ~ObjA838C0();
+    ~Object();
 };
 
 struct LocalPool {
@@ -31,11 +31,13 @@ static_assert(sizeof(LocalPool) == 0x440);
 extern ENGINE_API u8 gType[] __asm__("gTypeA838C0");  // GOT entry 0x71018231E8
 
 void AddNode(LocalPool* pool, const float* a, const float* b, u64 arg) __asm__("Fn_7100A83950");
-ObjA838C0 BuildFromPool(LocalPool* pool, const void* type, u64, u64) __asm__("fn_71001392A0");
+Object BuildParamBlock(LocalPool* pool, const void* type, u64, u64) __asm__("fn_71001392A0");
 
-void InitA838C0(ObjA838C0* out, u64 arg, float a, float b);
+void InitA838C0(Object* out, u64 arg, float a, float b);
+void InitA838C0(Object* out, u64 arg, float a, float b) __asm__("_Z10InitA838C0P9ObjA838C0mff");
+
 // 0x7100A838C0
-void InitA838C0(ObjA838C0* out, u64 arg, float a, float b) {
+void InitA838C0(Object* out, u64 arg, float a, float b) {
     LocalPool pool;
     pool.mLast = 0;
     pool.mCount = 0;
@@ -48,6 +50,6 @@ void InitA838C0(ObjA838C0* out, u64 arg, float a, float b) {
     pool.mData = pool.mInline;
     pool.mTail = 0;
     AddNode(&pool, &a, &b, arg);
-    new (out) ObjA838C0(BuildFromPool(&pool, gType, 0, 0));
+    new (out) Object(BuildParamBlock(&pool, gType, 0, 0));
     ((NodePool*)&pool)->Clear();
 }

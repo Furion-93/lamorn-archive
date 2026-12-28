@@ -2,15 +2,15 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyCurve.h"
 
-void Fn_710061A140(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710061A140");
+void ReadSharedList61A140(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710061A140");
 
 struct Props13267EC {
     u8 _00[0x8];
-    u8 mUnk08[0x20];     // 0x08
-    StreamCurve mUnk28;  // 0x28
-    StreamCurve mUnk58;  // 0x58
-    StreamCurve mUnk88;  // 0x88
-    StreamCurve mUnkB8;  // 0xB8
+    u8 mList08[0x20];      // 0x08
+    StreamCurve mCurve28;  // 0x28
+    StreamCurve mCurve58;  // 0x58
+    StreamCurve mCurve88;  // 0x88
+    StreamCurve mCurveB8;  // 0xB8
 };
 
 void ReadProps13267EC(Props13267EC* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71013267EC");
@@ -23,19 +23,19 @@ void ReadProps13267EC(Props13267EC* p, CInputStream& in, const LooseDataScope& s
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0xF01CB586:
-            Fn_710061A140(&p->mUnk08, in, scope);  // count 10000
+            ReadSharedList61A140(&p->mList08, in, scope);  // count 10000
             break;  // count 10000
         case 0x3D93B4B7:
-            ReadCurveInto(&p->mUnk28, in, scope);  // count 10000
+            ReadCurveInto(&p->mCurve28, in, scope);  // count 10000
             break;  // count 10000
         case 0x8192EFFD:
-            ReadCurveInto(&p->mUnk58, in, scope);  // count 10000
+            ReadCurveInto(&p->mCurve58, in, scope);  // count 10000
             break;  // count 10000
         case 0x3F5F0858:
-            ReadCurveInto(&p->mUnk88, in, scope);  // count 10000
+            ReadCurveInto(&p->mCurve88, in, scope);  // count 10000
             break;  // count 10000
         case 0x0741F5DC:
-            ReadCurveInto(&p->mUnkB8, in, scope);  // count 10000
+            ReadCurveInto(&p->mCurveB8, in, scope);  // count 10000
             break;  // count 10000
         default:
             in.Skip(size);  // count 10000

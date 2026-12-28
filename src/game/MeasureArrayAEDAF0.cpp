@@ -2,8 +2,6 @@
 // {alignment, size} layout, then skips the given byte count. Names are guesses.
 #include "game/InputStream.h"
 
-u32 PeekLong(CInputStream* s) __asm__("_Z14PeekLongAEDB68P12CInputStream");  // 0x7100AEDB68
-
 struct Layout {
     u64 mAlign;
     u64 mSize;

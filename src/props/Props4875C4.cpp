@@ -5,7 +5,7 @@
 #include "stream/ReadHot.h"
 
 AllocSize MeasureList1543E0(CInputStream& in, u32 count) __asm__("Fn_71001543E0");
-AllocSize Measure4878C8(CInputStream& in) __asm__("_Z10Init4878C8P9Obj4878C8");
+AllocSize Measure4878C8(CInputStream& in) __asm__("_Z18MeasureProps4878C8R12CInputStream");
 AllocSize Measure487AD4(CInputStream& in) __asm__("Fn_7100487AD4");
 AllocSize Measure487D14(CInputStream& in) __asm__("Fn_7100487D14");
 

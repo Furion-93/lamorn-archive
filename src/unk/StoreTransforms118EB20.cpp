@@ -5,36 +5,45 @@
 typedef f32 F32x2 __attribute__((ext_vector_type(2)));
 
 struct Transform {
-    F32x2 v[10];  // 0x00
-    u64 a;        // 0x50
-    u64 b;        // 0x58
+    F32x2 mValues[10];  // 0x00
+    u64 mUnk50;         // 0x50
+    u64 mUnk58;         // 0x58
 
     Transform& operator=(const Transform& o) {
         for (int i = 0; i < 10; ++i)
-            v[i] = o.v[i];
-        a = o.a;
-        b = o.b;
+            mValues[i] = o.mValues[i];
+        mUnk50 = o.mUnk50;
+        mUnk58 = o.mUnk58;
         return *this;
     }
 };
 
+struct Node {
+    u8 mData[0x48];
+};
+struct NodePair {
+    u8 _00[0x30];
+    Node mFirst;   // 0x30
+    Node mSecond;  // 0x78
+};
+
 struct TransformSource {
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual Transform GetTransform(const void* node);  // 0x30
+    virtual void Unk00();
+    virtual void Unk08();
+    virtual void Unk10();
+    virtual void Unk18();
+    virtual void Unk20();
+    virtual void Unk28();
+    virtual Transform GetTransform(const Node* node);  // 0x30
 };
 
 struct TransformOwner {
-    u8 mUnk00[8];
-    u8* mNodes;         // 0x08, nodes at +0x30 and +0x78
-    u8 mUnk10[0x30];
+    u8 _00[8];
+    NodePair* mNodes;   // 0x08
+    u8 _10[0x30];
     Transform mFirst;   // 0x40
     Transform mSecond;  // 0xA0
-    u8 mFetched;        // 0x100
+    bool mIsFetched;    // 0x100
 };
 
 void StoreTransforms(TransformOwner* self, TransformSource* source)
@@ -43,9 +52,9 @@ void StoreTransforms(TransformOwner* self, TransformSource* source)
 // m: the node pointer and vtable loads are scheduled around the flag store differently
 // 0x710118EB20
 void StoreTransforms(TransformOwner* self, TransformSource* source) {
-    self->mFetched = 1;
-    self->mFirst = source->GetTransform(self->mNodes + 0x30);
-    self->mSecond = source->GetTransform(self->mNodes + 0x78);
+    self->mIsFetched = true;
+    self->mFirst = source->GetTransform(&self->mNodes->mFirst);
+    self->mSecond = source->GetTransform(&self->mNodes->mSecond);
 }
 
 void StoreTransforms1195360(TransformOwner* self, TransformSource* source)
@@ -54,7 +63,7 @@ void StoreTransforms1195360(TransformOwner* self, TransformSource* source)
 // m: as StoreTransforms
 // 0x7101195360
 void StoreTransforms1195360(TransformOwner* self, TransformSource* source) {
-    self->mFetched = 1;
-    self->mFirst = source->GetTransform(self->mNodes + 0x30);
-    self->mSecond = source->GetTransform(self->mNodes + 0x78);
+    self->mIsFetched = true;
+    self->mFirst = source->GetTransform(&self->mNodes->mFirst);
+    self->mSecond = source->GetTransform(&self->mNodes->mSecond);
 }

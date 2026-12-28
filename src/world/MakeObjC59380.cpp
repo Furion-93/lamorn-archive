@@ -12,6 +12,8 @@
 // REAL-EQUAL 67 % (the move / free / grow paths of the fresh list are unreachable); breaks caught (block count
 // 2, first maker not called, empty pointers not pushed).
 #include "util/Heap.h"
+#include "util/HeapArray.h"
+#include "util/OwnedObject.h"
 #include "util/RefCounted.h"
 
 inline void* operator new(size_t, void* where) noexcept { return where; }
@@ -25,26 +27,21 @@ extern u8 vt_OwnerBlockC59380[] __asm__("g_71017C2E50");
 
 void Fn_7100564108(void* self, void* a1) __asm__("Fn_7100564108");
 
-struct Item {
-    virtual void Unk00();
-    virtual void Destroy();  // 0x08
-};
-
 // {owned, object}
 struct MaybeOwned {
     u8 mOwned;
-    Item* mPtr;
+    OwnedObject* mPtr;
 
     MaybeOwned() : mOwned(0), mPtr(nullptr) {}
     // profile: _ZN10MaybeOwnedD2Ev
     ~MaybeOwned() {
         if (mOwned &&
             mPtr)  // cold
-            mPtr->Destroy();  // cold
+            mPtr->Delete();  // cold
     }
     // gives up ownership: the object if it was owned
     // profile: _ZN10MaybeOwned7ReleaseEv
-    Item* Release() {
+    OwnedObject* Release() {
         if (!mOwned)
             return nullptr;  // warm 100
         mOwned = 0;
@@ -101,7 +98,7 @@ struct Shared {
 
 // profile: _Z8ToSharedR10MaybeOwned
 [[gnu::always_inline]] inline Shared ToShared(MaybeOwned& item) {
-    if (Item* p = item.Release()) {
+    if (OwnedObject* p = item.Release()) {
         OwnerBlock* b = (OwnerBlock*)operator new(0x18, "NA(0)", nullptr);
         b->mRefCount = 1;
         b->mVtable = vt_OwnerBlockC59380;
@@ -124,31 +121,26 @@ struct SharedSource {
     RefCounted* mOwner;
 };
 
-struct SharedVector {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    Shared* mData;  // 0x08
-};
-void ReserveShared(SharedVector* vec, u64 cap)
+void ReserveShared(HeapArray<Shared>* vec, u64 cap)
     __asm__("_Z29ReserveHeapSharedInline81C730P12PolicyVectorI10TSharedPtrIvE16HeapInlinePolicyEm");
 
-struct ObjC59380 {
-    u8* mVtbl;             // 0x00
-    SharedSource mSource;  // 0x08
-    u8 m18[0x78];          // 0x18 (Obj564108)
-    SharedVector mList;    // 0x90
-    MaybeOwned mItem;      // 0xA0
-    Shared mB0;            // 0xB0
-    Shared mC0;            // 0xC0
+struct ListObject {
+    u8* mVtbl;                // 0x00
+    SharedSource mSource;     // 0x08
+    u8 m18[0x78];             // 0x18 (Obj564108)
+    HeapArray<Shared> mList;  // 0x90
+    MaybeOwned mItem;         // 0xA0
+    Shared mB0;               // 0xB0
+    Shared mC0;               // 0xC0
 };
-static_assert(sizeof(ObjC59380) == 0xD0);
+static_assert(sizeof(ListObject) == 0xD0);
 
 MaybeOwned MakeObj(void* self, const SharedSource* src)
     __asm__("_Z13MakeObjC59380PvPK18SharedSourceC59380");
 
 // 0x7100C59380
 MaybeOwned MakeObj(void* self, const SharedSource* src) {  // hot
-    ObjC59380* o = (ObjC59380*)operator new(0xD0, "NA(0)", nullptr);
+    ListObject* o = (ListObject*)operator new(0xD0, "NA(0)", nullptr);
     SharedSource tmp = *src;
     RefCounted* owner = tmp.mOwner;
     owner->AddRef();
@@ -205,7 +197,7 @@ MaybeOwned MakeObj(void* self, const SharedSource* src) {  // hot
     }
     MaybeOwned r;
     r.mOwned = 1;
-    r.mPtr = (Item*)o;
+    r.mPtr = (OwnedObject*)o;
     if (__atomic_sub_fetch(&owner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
         owner->Destroy();  // cold
     return r;

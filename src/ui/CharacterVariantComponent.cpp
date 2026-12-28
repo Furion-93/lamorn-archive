@@ -1,10 +1,12 @@
 // build-flags: -fno-builtin-memcpy
 // CCharacterVariantComponent: see include/ui/CharacterVariantComponent.h.
+#include "game/ComponentTypes.h"
 #include "ui/CharacterVariantComponent.h"
 #include "game/DamageComponent.h"
 #include "game/AssetAcquire.h"
 #include "game/EntityWorld.h"
 #include "ui/LinkIterator.h"
+#include "util/Bytes.h"
 #include "util/Heap.h"
 
 extern "C" int __cxa_guard_acquire(u64* guard);
@@ -38,15 +40,9 @@ struct RendererEntity {
 };
 OFFSET_ASSERT(RendererEntity, mRenderers, 0x120);
 
-struct VariantContext {
-    static constexpr s32 kRunning = 11;  // a guess: other components wait for it as well
-
-    u8 _00[0x6F0934];
-    s32 mPhase;  // 0x6F0934
-};
-OFFSET_ASSERT(VariantContext, mPhase, 0x6F0934);
+// other components wait for it as well
 [[gnu::always_inline]] static inline bool IsRunning(StateContext* ctx) {
-    return ((VariantContext*)ctx)->mPhase == VariantContext::kRunning;
+    return ((EntityWorld*)ctx)->mPhase == EntityWorld::kReady;
 }
 
 // what a request from the scene to call a function until it returns true needs; see QueueCall for the others
@@ -65,7 +61,6 @@ void UntilDoneBlockValid() __asm__("Fn_7100E884D4");
 void UntilDoneBlockGrow() __asm__("Fn_7100E88468");
 void UntilDoneBlockNext() __asm__("Fn_7100E884A4");
 
-void CopyBytes(void* dst, const void* src, size_t size) __asm__("memcpy");
 // AllocGameMemory with the size as it is worked out
 void* AllocGameMemoryWide(u64 size, u64 flags, u64 heap, s32* outHeap) __asm__("_Z15AllocGameMemoryijiPi");
 
@@ -130,8 +125,8 @@ u32 CCharacterVariantComponent::GetType() const {
 }
 
 inline CharacterRenderer* CCharacterVariantComponent::FindCharacter(StateContext* ctx) {
-    u32 handle = FindFirstLink(this, ctx, kLinkCharacter, kTypeImageWidget);
-    if (handle != 0xFFFFFFFF) {
+    u32 handle = FindFirstLink(this, ctx, kLinkCharacter, kTypeEntity);
+    if (handle != kNullHandle) {
         if (EntityBase* linked = FindAliveEntity((EntityWorld*)ctx, handle))
             if (CharacterRenderer* renderer = GetCharacterOf(((CEntityComponent*)linked)->mEntity))
                 return renderer;
@@ -232,7 +227,7 @@ bool CharacterAsset::Variant::CollectModels(const CharacterAsset* asset, ModelIn
 }
 
 // 0x7100219158
-void NeededModels::Reserve(u64 capacity) {
+void NeededModels::Reserve(u64 capacity) {  // hot 1000000
     if (capacity <= (u64)(s64)mCapacity)
         return;
     NeededModel* data = (NeededModel*)AllocGameMemoryWide(capacity * sizeof(NeededModel), 1, 8, nullptr);
@@ -303,7 +298,7 @@ bool CharacterRenderer::GetModelRequests(const OptionalAssetGuid& sceneKey, Asse
 #pragma nounroll
     while (name[length])
         length++;
-    u32 hash = 0x811C9DC5;
+    u32 hash = kFnvStart;
 #pragma nounroll
     for (s32 i = 0; i < length; i++)
         hash = (hash ^ (u8)name[i]) * 0x1000193;
@@ -509,7 +504,7 @@ bool CharacterRenderer::GetModelRequests(const OptionalAssetGuid& sceneKey, Asse
             if (AnimatedCharacter* character = renderer->mCharacter) {
                 const CharacterAsset* asset = character->mAsset;
                 u32 handle = FindVariantValue(asset);
-                if (handle != 0xFFFFFFFF) {
+                if (handle != kNullHandle) {
                     s32 index = FindVariantIndex(asset, FindVariantInline(ctx));
                     if (index != -1) {
                         PoseValue value = __builtin_bit_cast(PoseValue, handle);
@@ -523,8 +518,8 @@ bool CharacterRenderer::GetModelRequests(const OptionalAssetGuid& sceneKey, Asse
         }
     }
     // the damage responses follow the variant
-    u32 sibling = FindSibling(mEntity, CDamageComponent::kTypeDamage);
-    if (EntityBase* damage = FindTypedEntityOnce((EntityWorld*)ctx, sibling, CDamageComponent::kTypeDamage))
+    u32 sibling = FindSibling(mEntity, kTypeDamage);
+    if (EntityBase* damage = FindTypedEntityOnce((EntityWorld*)ctx, sibling, kTypeDamage))
         ((CDamageComponent*)damage)->SetAndUseDefaultResponseSet(&FindVariant(ctx)->mId);
     mMustApply = false;
     mTicker.SetActive(false);

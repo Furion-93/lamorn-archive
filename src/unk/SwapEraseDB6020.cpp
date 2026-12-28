@@ -2,7 +2,7 @@
 // counters picked by a flag. Names are guesses.
 #include "types.h"
 
-struct IndexListDB6020 {
+struct IndexList {
     s32 mCount;               // 0x000
     u8 mFlag;                 // 0x004
     s32 mCountA;              // 0x008
@@ -11,11 +11,11 @@ struct IndexListDB6020 {
     u8 _214[0x220 - 0x214];
     u32* mData;               // 0x220
 
-    void Erase(u32* const* it);  // 0x7100DB6020
+    void Erase(u32* const* it) __asm__("_ZN15IndexListDB60205EraseEPKPj");  // 0x7100DB6020
 };
 
 // 0x7100DB6020
-void IndexListDB6020::Erase(u32* const* it) {
+void IndexList::Erase(u32* const* it) {
     u32* end = mData + mCount;
     u32* pos = *it;
     if (pos == end)

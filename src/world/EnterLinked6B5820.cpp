@@ -1,5 +1,5 @@
-// Tells the owner (type 0x2095A979) of each object in a list that something has entered; the objects are those of type
-// 0xB2BEEA9F that are still there. Names are guesses.
+// Tells the owner (type kTypeTargeting) of each object in a list that something has entered; the objects are those of
+// type 0xB2BEEA9F that are still there. Names are guesses.
 #include "game/EntityWorld.h"
 
 static constexpr u32 kPartClass = 0xB2BEEA9F;
@@ -9,7 +9,7 @@ struct OwnedPart {
         __asm__("_ZN17HandleOwner6B58DC7ResolveEP11EntityWorld");  // 0x71006B58DC
 };
 
-void OnEnter(EntityBase* owner, EntityWorld* world) __asm__("Fn_71007C369C");  // 0x71007C369C
+void StartTargetingPlayer(EntityBase* owner, EntityWorld* world) __asm__("Fn_71007C369C");  // 0x71007C369C
 
 struct PartList {
     s32 mCount;         // 0x00
@@ -27,12 +27,12 @@ void EnterOwners(EntityWorld* world, const PartList* list)
         EntityEntry* entries = world->mEntries;
         for (const u32 *h = list->mHandles, *end = h + n; h != end; ++h) {
             u32 handle = *h;
-            if (handle == 0xFFFFFFFF)
+            if (handle == kNullHandle)
                 continue;
-            EntityBase* e = entries[handle & 0x1FFFF].mEntity;
-            if (!e || e->mHandle != handle || (e->mFlags & 6) != 2 || e->GetTypeId() != kPartClass)
+            EntityBase* e = entries[SlotOf(handle)].mEntity;
+            if (!e || e->mHandle != handle || !IsAlive(e) || e->GetTypeId() != kPartClass)
                 continue;
-            OnEnter(((OwnedPart*)e)->GetOwner(world), world);
+            StartTargetingPlayer(((OwnedPart*)e)->GetOwner(world), world);
         }
     }
 }

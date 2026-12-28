@@ -3,8 +3,7 @@
 // not copied. Names are guesses.
 // DamagePlaces has the same layout in game/DamageInfo.h; its copy is written out here for the markers.
 #include "math/Transform.h"
-
-void* CopyBytes(void* dst, const void* src, size_t n) __asm__("Fn_710138EDC0");  // memcpy (PLT)
+#include "util/Bytes.h"
 
 struct DamagePlace {
     u32 mEntity;              // 0x00

@@ -74,16 +74,17 @@ struct GameSession {
         kPauseMenuCovers = 2,  // the windows below it are not drawn
     };
 
-    u8 _000[0x168];
-    u32 mPauseMenu;  // 0x168
+    u8 _000[0x70];
+    u8 mPointerPlane[0x168 - 0x70];  // 0x070, for GetPointerPosition
+    u32 mPauseMenu;                  // 0x168
     u8 _16C[0x1A0 - 0x16C];
-    PlayerState* mPlayer;  // 0x1A0, null outside of a game
+    PlayerState* mPlayer;            // 0x1A0, null outside of a game
     u8 _1A8[0x290 - 0x1A8];
-    GameEventQueue mEvents;  // 0x290
+    GameEventQueue mEvents;          // 0x290
     u8 _2B0[0x2D8 - 0x2B0];
-    HudMessageQueue mMessages;  // 0x2D8
-    u8 _338[0x4F8 - 0x338];
-    u32 mUnk4F8;  // 0x4F8, 2 to 5 by messages to the hint system
+    HudMessageQueue mMessages;       // 0x2D8
+    u8 mSearches[0x4F8 - 0x338];     // 0x338, looks for things around an entity, see ui/TimedQueryAFEEE0.cpp
+    u32 mUnk4F8;                     // 0x4F8, 2 to 5 by messages to the hint system
 };
 OFFSET_ASSERT(GameSession, mPlayer, 0x1A0);
 OFFSET_ASSERT(GameSession, mMessages, 0x2D8);

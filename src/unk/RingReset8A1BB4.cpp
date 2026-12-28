@@ -6,8 +6,8 @@ struct RingEntry {
     u8 data[0x1C];
 };
 
-struct Ring8A1BB4 {
-    void Reset();  // 0x71008A1BB4
+struct Ring {
+    void Reset() __asm__("_ZN10Ring8A1BB45ResetEv");  // 0x71008A1BB4
 
     u32 mUsed;         // 0x00
     u8 unk04[4];
@@ -20,7 +20,7 @@ struct Ring8A1BB4 {
 // M: the original tests the in-use flag with its own branch (reset first, the walk out of line) and
 // loads count and base as a pair inside the walk
 // 0x71008A1BB4
-void Ring8A1BB4::Reset() {
+void Ring::Reset() {
     if (mUsed != 0) {
         RingEntry* p = mHead;  // cold
         if (p) {  // cold

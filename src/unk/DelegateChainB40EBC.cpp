@@ -11,15 +11,15 @@ struct Node {
     void* (Target::*mFn)(void* arg);  // 0x20
 };
 
-struct ChainB40EBC {
+struct Chain {
     Node* mHead;
 
-    void* Invoke(void* arg);  // 0x7100B40EBC
+    void* Invoke(void* arg) __asm__("_ZN11ChainB40EBC6InvokeEPv");  // 0x7100B40EBC
 };
 
 // M: the original calls the last delegate with blr + ret instead of a tail call
 // 0x7100B40EBC
-void* ChainB40EBC::Invoke(void* arg) {
+void* Chain::Invoke(void* arg) {
     void* result = nullptr;
     Node* n = mHead;
     if (n) {

@@ -10,11 +10,11 @@ struct TagMessage {
     s32 mTag;  // 0x40, four-character code
 };
 
-void HandleACMP(void* a, void* b, TagMessage* m) __asm__("Fn_71003C29A0");
-void HandleACTV(void* a, void* b, TagMessage* m) __asm__("Fn_7100507A34");
-void HandleICMP(void* a, void* b, TagMessage* m) __asm__("Fn_710055868C");
-void HandleICTV(void* a, void* b, TagMessage* m) __asm__("Fn_71005072C4");
-void HandleOther(void* a, void* b, TagMessage* m) __asm__("Fn_710042FD18");
+void HandleActivateComponent(void* a, void* b, TagMessage* m) __asm__("Fn_71003C29A0");
+void HandleActivate(void* a, void* b, TagMessage* m) __asm__("Fn_7100507A34");
+void HandleDeactivateComponent(void* a, void* b, TagMessage* m) __asm__("Fn_710055868C");
+void HandleDeactivate(void* a, void* b, TagMessage* m) __asm__("Fn_71005072C4");
+void BaseHandleMessage(void* a, void* b, TagMessage* m) __asm__("Fn_710042FD18");
 
 // exact copies: 0x7100F3B0B8, 0x7100FAB2A8, 0x710127BFEC
 void DispatchByTagC18370(void* a, void* b, TagMessage* m)
@@ -26,14 +26,14 @@ void DispatchByTagC18370(void* a, void* b, TagMessage* m) {  // hot
     case 'XDEL':
         return;
     case 'ACMP':
-        return HandleACMP(a, b, m);  // warm 100
+        return HandleActivateComponent(a, b, m);  // warm 100
     case 'ACTV':
-        return HandleACTV(a, b, m);  // warm 100
+        return HandleActivate(a, b, m);  // warm 100
     case 'ICMP':
-        return HandleICMP(a, b, m);  // warm 100
+        return HandleDeactivateComponent(a, b, m);  // warm 100
     case 'ICTV':
-        return HandleICTV(a, b, m);  // warm 100
+        return HandleDeactivate(a, b, m);  // warm 100
     default:
-        return HandleOther(a, b, m);  // warm 100
+        return BaseHandleMessage(a, b, m);  // warm 100
     }
 }

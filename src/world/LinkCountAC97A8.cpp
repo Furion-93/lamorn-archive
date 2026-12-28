@@ -11,7 +11,7 @@ bool HasNextPhase(NaniteArms* self, EntityWorld* world) {
         return false;  // warm 2
     u32 handle = self->mHealthHolder;
     EntityBase* e;
-    if (handle == kNoHandle || !(e = world->mEntries[handle & 0x1FFFF].mEntity) || e->mHandle != handle ||
+    if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||
         !IsAlive(e)) {
         e = nullptr;           // warm 1
         __asm__ volatile("");  // warm 1

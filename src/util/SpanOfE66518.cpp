@@ -7,7 +7,7 @@ struct SpanE66518 {
     u32 mCount;
 };
 
-struct GroupsE66518 {
+struct Groups {
     u8 unk00[0x48];
     u64* mItems;    // 0x48
     u8 unk50[0xA0 - 0x50];
@@ -15,11 +15,11 @@ struct GroupsE66518 {
     u8 unkA4[0xC0 - 0xA4];
     u32* mEnds;     // 0xC0
 
-    SpanE66518 Span(u32 first, u32 last) const;  // 0x7100E66518
+    SpanE66518 Span(u32 first, u32 last) const __asm__("_ZNK12GroupsE665184SpanEjj");  // 0x7100E66518
 };
 
 // 0x7100E66518
-SpanE66518 GroupsE66518::Span(u32 first, u32 last) const {  // hot
+SpanE66518 Groups::Span(u32 first, u32 last) const {  // hot
     s32 count = mCount;
     const u32* ends = mEnds;
     u32 begin;

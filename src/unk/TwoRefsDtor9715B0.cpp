@@ -63,13 +63,13 @@ void DestroyTwoRefsD8DEDC(TwoRefsAtD8* self) {
         self->mRefA->Destroy();  // warm 1
 }
 
-extern u8 G_71017F9C78[] __asm__("g_71017F9C78");
+extern u8 vt_QuadNodePart[] __asm__("g_71017F9C78");
 
 void DestroyTwoRefs1154828(TwoRefsAt50* self) __asm__("Fn_7101154828");  // 0x7101154828
 
 // 0x7101154828
 void DestroyTwoRefs1154828(TwoRefsAt50* self) {
-    self->mVtable = G_71017F9C78;  // hot 100000
+    self->mVtable = vt_QuadNodePart;  // hot 100000
     if (__atomic_sub_fetch(&self->mRefB->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
         self->mRefB->Destroy();  // cold
     if (__atomic_sub_fetch(&self->mRefA->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)

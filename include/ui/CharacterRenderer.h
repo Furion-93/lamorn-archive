@@ -75,7 +75,9 @@ struct Effect {
     virtual bool HasEnded();  // +0xD8
 };
 struct EffectEntry {
-    u8 _00[0x18];
+    u8 _00[0x11];
+    u8 mKind;         // 0x11, where a byte for its kind is: offset from this object
+    u8 _12[0x18 - 0x12];
     Effect* mEffect;  // 0x18
 };
 
@@ -159,18 +161,30 @@ SIZE_ASSERT(PlaceTransform, 0x28);
 // where the pose of a character keeps a value, given as a u32, 0xFFFFFFFF: nowhere
 struct PoseValue {
     enum Kind : u32 {
+        kAnimated = 0,
+        kJoint = 2,   // its transform
         kMatrix = 3,  // of a joint, a PoseMatrix
+    };
+    enum Type : u32 {
+        kNumber = 7,
+        kRotation = 9,  // four numbers
     };
 
     u32 mBlock : 6;
     u32 mIndex : 10;  // in words of 4 bytes, for a matrix 8
-    u32 mType : 5;    // 9: four numbers
+    u32 mType : 5;    // Type
     u32 mKind : 3;    // which of Pose::GetBlocks
     u32 mUnk24 : 2;
     u32 mUnk26 : 1;  // the joint for the bounds of the whole model, see ModelBounds
     u32 mUnk27 : 5;
 };
 SIZE_ASSERT(PoseValue, 4);
+
+// how far an animation moves the root
+struct ClipMotion {
+    f32 mRotation[4];  // 0x00, w first
+    f32 mMovement[3];  // 0x10
+};
 
 // a loaded character (CHPR), as far as it is known
 struct CharacterAsset {
@@ -300,6 +314,36 @@ struct CharacterAsset {
         virtual void V18();
         virtual void V20();
         virtual f32 GetDuration(const AnimatedCharacter* character, void* a2) const;  // +0x28, in frames
+        virtual void V30();
+        virtual void V38();
+        virtual void V40();
+        virtual void V48();
+        virtual void V50();
+        virtual void V58();
+        virtual void V60();
+        virtual void V68();
+        virtual f32 GetSpeed(AnimatedCharacter* character);  // +0x70, for each frame
+        // +0x78, how far all of it moves the root, returns Pose::RootFlags
+        virtual u32 GetRootMotion(ClipMotion* out, AnimatedCharacter* character, const void* a2);
+
+        u8 _08[0x11 - 0x08];
+        u8 mKind[2];  // 0x11, a u16
+        u8 _13;
+        s16 mId;  // 0x14, the index in mClips
+        u8 _16[0x1C - 0x16];
+        // 0x1C, two more clips that get the inputs of this one, s16 each. Bit 15: none, bit 31: only one.
+        u32 mLinked;
+    };
+    // a clip that only stands for values of the pose, for example the axes of an aim
+    struct InputClip : Clip {
+        static constexpr u16 kKindMask = 0x107F;
+        static constexpr u16 kKind = 0x1002;
+
+        bool IsInput() const { return (*(const u16*)mKind & kKindMask) == kKind; }
+
+        u8 _20[0x2C - 0x20];
+        s32 mCount;      // 0x2C
+        s32 mValues[1];  // 0x30, PoseValues
     };
     struct Animations {
         enum Flags : u16 {
@@ -337,7 +381,11 @@ struct CharacterAsset {
 
     u8 _00[8];
     const Joints* mJoints;  // 0x08
-    u8 _10[8];
+    struct Unk10 {
+        u8 _00[0x10];
+        const NameTable* mNames;  // 0x10, of the values that the animations set, the values are PoseValues
+    };
+    const Unk10* mUnk10;  // 0x10
     const Unk18* mUnk18;  // 0x18
     // 0x7100E54C30, the model that the set has for a slot, -1: none
     s32 FindModel(s32 set, s32 slot) const;
@@ -531,6 +579,10 @@ struct AnimatedCharacter {
         virtual void V08();
         virtual void V10();
         virtual void OnPose(AnimatedCharacter* character);  // +0x18
+        virtual void V20();
+        virtual void V28();
+        virtual void V30();
+        virtual void OnPlaced(const void* matrix);  // +0x38, the entity gets another place, a Mtx34
 
         u8 _08[0x30];
         PoseListener* mNext;  // 0x38
@@ -549,14 +601,10 @@ struct AnimatedCharacter {
         ValueBlock* const* mOwnBlocks;      // 0x18, for the values that no animation has set
         PoseListener* mListeners;           // 0x20
         u16 mVersion;                       // 0x28, the Pose::mVersion that the listeners know
-        u8 _2A[2];
+        s16 mOperations;  // 0x2A, what to do with a value that is not in a block, see RunOps: offset from this object
         s16 mRoot;  // 0x2C, turn, scale and place: offset from the Pose
     };
-    // how far the animations have moved the root in this frame
-    struct RootMotion {
-        f32 mRotation[4];  // 0x00, w first
-        f32 mMovement[3];  // 0x10
-    };
+    typedef ClipMotion RootMotion;  // how far the animations have moved the root in this frame
     struct Pose {
         // what of the root the animations have moved
         enum RootFlags : u8 {
@@ -569,7 +617,9 @@ struct AnimatedCharacter {
 
         // what has to be done before the pose can be shown
         enum Flags : u32 {
+            kUnk0 = 1 << 0,
             kEvaluate = 1 << 1,          // the values of the animations are not up to date
+            kCollectClips = 1 << 4,      // AnimationLayers::mClips is not up to date
             kUpdateAnimations = 1 << 5,  // see AnimationLayers
             kMakeJoints = 1 << 6,
             kMakeMatrices = 1 << 7,

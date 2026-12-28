@@ -4,14 +4,14 @@
 
 struct Props7A4CC0 {
     u8 _00[0x8];
-    StreamString mUnk08;  // 0x08
-    StreamString mUnk20;  // 0x20
-    f32 mUnk38;           // 0x38
-    f32 mUnk3C;           // 0x3C
-    f32 mUnk40;           // 0x40
-    f32 mUnk44;           // 0x44
-    bool mUnk48;          // 0x48
-    bool mUnk49;          // 0x49
+    StreamString mString08;  // 0x08
+    StreamString mString20;  // 0x20
+    f32 mUnk38;              // 0x38
+    f32 mUnk3C;              // 0x3C
+    f32 mUnk40;              // 0x40
+    f32 mUnk44;              // 0x44
+    bool mUnk48;             // 0x48
+    bool mUnk49;             // 0x49
 };
 
 void ReadProps7A4CC0(Props7A4CC0* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007A4CC0");
@@ -33,7 +33,7 @@ void ReadProps7A4CC0(Props7A4CC0* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnk49, in, scope);  // count 37
             break;  // count 37
         case 0x436BFD8A:
-            ReadString(&p->mUnk08, in, scope);  // count 12
+            ReadString(&p->mString08, in, scope);  // count 12
             break;  // count 12
         case 0xDA6245F1:
             ReadFloat(&p->mUnk44, in, scope);  // count 4
@@ -45,7 +45,7 @@ void ReadProps7A4CC0(Props7A4CC0* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnk3C, in, scope);  // count 1
             break;  // count 1
         case 0x020779CA:
-            ReadString(&p->mUnk20, in, scope);  // count 1
+            ReadString(&p->mString20, in, scope);  // count 1
             break;  // count 1
         default:
             in.Skip(size);  // cold

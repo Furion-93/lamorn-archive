@@ -2,9 +2,9 @@
 // Names are guesses.
 #include "memory/SmallAllocator.h"
 #include "res/FactoryResources.h"
+#include "util/Bytes.h"
 
 const ResourceTypeDesc* GetResourceTypeDesc(u32 type);  // 0x710037E870
-void CopyBytes(void* dst, const void* src, size_t size) __asm__("memcpy");
 
 extern u8 kMaterialHolderBlockVtable[] __asm__("g_71017B0C38");
 extern ENGINE_API u8 kMaterialHolderVtable[] __asm__("g_71017B1C10");         // GOT

@@ -7,12 +7,12 @@ void ReadProperties450F94(void* out, CInputStream& in, const LooseDataScope& sco
 
 struct Props855EDC {
     u8 _00[0x8];
-    u8 mUnk08[0x8];  // 0x08
-    f32 mUnk10;      // 0x10
-    u32 mUnk14;      // 0x14
-    f32 mUnk18;      // 0x18
-    f32 mUnk1C;      // 0x1C
-    f32 mUnk20;      // 0x20
+    u8 mProps08[0x8];  // 0x08
+    f32 mUnk10;        // 0x10
+    u32 mUnk14;        // 0x14
+    f32 mUnk18;        // 0x18
+    f32 mUnk1C;        // 0x1C
+    f32 mUnk20;        // 0x20
 };
 
 void ReadProps855EDC(Props855EDC* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100855EDC");
@@ -31,7 +31,7 @@ void ReadProps855EDC(Props855EDC* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnk18, in, scope);  // count 666
             break;  // count 666
         case 0xC79D5B59:
-            ReadProperties450F94(&p->mUnk08, in, scope);
+            ReadProperties450F94(&p->mProps08, in, scope);
             break;
         case 0x0DAA87D4:
             ReadLongValue(&p->mUnk14, in, scope);  // count 500

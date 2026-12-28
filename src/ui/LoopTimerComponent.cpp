@@ -1,5 +1,7 @@
 // build-flags: -fno-builtin-memcpy
 // CLoopTimerComponent: see include/ui/LoopTimerComponent.h.
+#include "game/ComponentTypes.h"
+#include "game/EntityHandle.h"
 #include "ui/LoopTimerComponent.h"
 
 extern "C" f32 fmodf(f32 x, f32 y);
@@ -25,7 +27,7 @@ void AssignMessage(MessageRecord* to, const MessageRecord* from) __asm__("_ZN12R
 CLoopTimerComponent::~CLoopTimerComponent() {}  // hot
 
 u32 CLoopTimerComponent::GetType() const {
-    return 0x046FAD23;
+    return kTypeLoopTimer;
 }
 
 f32 CLoopTimerComponent::GetTime() const {
@@ -64,7 +66,7 @@ bool CLoopTimerComponent::InitState(StateContext* ctx) {  // hot
     {
         MessageRecord none{ConnectionArgs(ConnectionArgs::Direct{})};
         none.mFrom = 0xFFFFFFFF;
-        none.mTarget = 0xFFFFFFFF;
+        none.mTarget = kNullHandle;
         none.mSender.sender = 0xFFFFFFFF;
         none.mSender.valid = false;
         none.mId = 0;

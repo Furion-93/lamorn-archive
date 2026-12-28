@@ -2,30 +2,30 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-void Fn_710087A3A0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710087A3A0");
+void ReadSharedList87A3A0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710087A3A0");
 void Fn_710087A570(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710087A570");
 
 struct PropsABCC8C {
     u8 _00[0x8];
-    u8 mUnk08[0x20];  // 0x08
-    u8 mUnk28[0x10];  // 0x28
-    u8 mUnk38[0x20];  // 0x38
-    u8 mUnk58[0x10];  // 0x58
-    u8 mUnk68[0x20];  // 0x68
-    u8 mUnk88[0x10];  // 0x88
-    f32 mUnk98;       // 0x98
-    f32 mUnk9C;       // 0x9C
-    f32 mUnkA0;       // 0xA0
-    f32 mUnkA4;       // 0xA4
-    f32 mUnkA8;       // 0xA8
-    f32 mUnkAC;       // 0xAC
-    f32 mUnkB0;       // 0xB0
-    f32 mUnkB4;       // 0xB4
-    f32 mUnkB8;       // 0xB8
-    f32 mUnkBC;       // 0xBC
-    bool mUnkC0;      // 0xC0
-    bool mUnkC1;      // 0xC1
-    bool mUnkC2;      // 0xC2
+    u8 mList08[0x20];  // 0x08
+    u8 mUnk28[0x10];   // 0x28
+    u8 mList38[0x20];  // 0x38
+    u8 mUnk58[0x10];   // 0x58
+    u8 mList68[0x20];  // 0x68
+    u8 mUnk88[0x10];   // 0x88
+    f32 mUnk98;        // 0x98
+    f32 mUnk9C;        // 0x9C
+    f32 mUnkA0;        // 0xA0
+    f32 mUnkA4;        // 0xA4
+    f32 mUnkA8;        // 0xA8
+    f32 mUnkAC;        // 0xAC
+    f32 mUnkB0;        // 0xB0
+    f32 mUnkB4;        // 0xB4
+    f32 mUnkB8;        // 0xB8
+    f32 mUnkBC;        // 0xBC
+    bool mUnkC0;       // 0xC0
+    bool mUnkC1;       // 0xC1
+    bool mUnkC2;       // 0xC2
 };
 
 void ReadPropsABCC8C(PropsABCC8C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100ABCC8C");
@@ -56,7 +56,7 @@ void ReadPropsABCC8C(PropsABCC8C* p, CInputStream& in, const LooseDataScope& sco
             Fn_710087A570(&p->mUnk88, in, scope);
             break;
         case 0xC4DB84FE:
-            Fn_710087A3A0(&p->mUnk08, in, scope);
+            ReadSharedList87A3A0(&p->mList08, in, scope);
             break;
         case 0xBFB531F9:
             ReadFloat(&p->mUnkA8, in, scope);
@@ -68,7 +68,7 @@ void ReadPropsABCC8C(PropsABCC8C* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnkB0, in, scope);
             break;
         case 0x301D16C2:
-            Fn_710087A3A0(&p->mUnk38, in, scope);
+            ReadSharedList87A3A0(&p->mList38, in, scope);
             break;
         case 0x82140957:
             ReadBool(&p->mUnkC2, in, scope);
@@ -86,7 +86,7 @@ void ReadPropsABCC8C(PropsABCC8C* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnkA4, in, scope);
             break;
         case 0x2D719BD3:
-            Fn_710087A3A0(&p->mUnk68, in, scope);
+            ReadSharedList87A3A0(&p->mList68, in, scope);
             break;
         case 0x2E1E1BCB:
             ReadFloat(&p->mUnkA0, in, scope);

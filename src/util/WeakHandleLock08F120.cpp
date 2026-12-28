@@ -4,8 +4,8 @@
 // difference but cannot reach the spin paths.
 #include "util/SharedHandle.h"
 
-SharedHandle LockWeak(const WeakHandle* weak) __asm__("_Z14LockWeak08F120PK10WeakHandle");  // 0x710008F120
-SharedHandle LockWeak(const WeakHandle* weak) {
+SharedHandle LockWeakCopy(const WeakHandle* weak) __asm__("_Z14LockWeak08F120PK10WeakHandle");  // 0x710008F120
+SharedHandle LockWeakCopy(const WeakHandle* weak) {
     SharedControl* control = weak->mControl;
     void* object = weak->mObject;
     control->mLock.Lock();

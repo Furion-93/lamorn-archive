@@ -12,7 +12,7 @@ struct PropsC66E6C {
     u8 _00[0x8];
     u8 mUnk08[0x30];     // 0x08
     StreamCurve mUnk38;  // 0x38
-    u8 mUnk68[0x38];     // 0x68
+    u8 mProps68[0x38];   // 0x68
     u32 mUnkA0;          // 0xA0
     bool mUnkA4;         // 0xA4
     bool mUnkA5;         // 0xA5
@@ -39,7 +39,7 @@ void ReadPropsC66E6C(PropsC66E6C* p, CInputStream& in, const LooseDataScope& sco
             }
             break;
         case 0x20ED0E24:
-            ReadProps779640(&p->mUnk68, in, scope);
+            ReadProps779640(&p->mProps68, in, scope);
             break;
         case 0x0153AE16:
             p->mUnkA0 = LookupEnum(kEnum13D42C0, ReadLongHot(in), 0);

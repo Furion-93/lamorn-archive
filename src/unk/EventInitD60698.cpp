@@ -12,7 +12,7 @@ struct Listener {
     virtual void OnEvent(void* sender, Event* event);  // +0x10
 };
 
-struct SourceD60698 {
+struct Source {
     void* mVtable;        // 0x00
     Listener* mListener;  // 0x08
     u8 mUnk10[8];
@@ -33,16 +33,17 @@ struct Event {
     u64 mUnk18;  // 0x18
 };
 
-struct EventRecordD60698 {
-    void* mSender;          // 0x00
-    SourceD60698* mSource;  // 0x08
-    Event mEvent;           // 0x10
+struct EventRecord {
+    void* mSender;    // 0x00
+    Source* mSource;  // 0x08
+    Event mEvent;     // 0x10
 
-    void Init(void* sender, SourceD60698* source, u8 kind, const u64* pair);  // 0x7100D60698
+    void Init(void* sender, Source* source, u8 kind, const u64* pair)
+        __asm__("_ZN17EventRecordD606984InitEPvP12SourceD60698hPKm");  // 0x7100D60698
 };
 
 // 0x7100D60698
-void EventRecordD60698::Init(void* sender, SourceD60698* source, u8 kind, const u64* pair) {
+void EventRecord::Init(void* sender, Source* source, u8 kind, const u64* pair) {
     mEvent.mKind = kind;
     mSender = sender;
     mSource = source;

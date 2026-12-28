@@ -2,17 +2,17 @@
 #include "types.h"
 
 struct Node;
-struct NodeLists938660 {
+struct NodeLists {
     Node* Find(u32 id) __asm__("_ZN15NodeLists9386604FindEj");  // 0x7100938660
 };
 
 void SetComponentFlag(void* component, bool flag) __asm__("Fn_7100938658");  // 0x7100938658
 
-void NodeSetFlag(NodeLists938660* lists, u32 id, bool flag)
+void NodeSetFlag(NodeLists* lists, u32 id, bool flag)
     __asm__("_Z17NodeSetFlag938618P15NodeLists938660jb");  // 0x7100938618
 
 // 0x7100938618
-void NodeSetFlag(NodeLists938660* lists, u32 id, bool flag) {
+void NodeSetFlag(NodeLists* lists, u32 id, bool flag) {
     if (id == 0xFFFFFFFF)
         return;
     Node* node = lists->Find(id);

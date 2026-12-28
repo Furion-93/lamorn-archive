@@ -112,19 +112,23 @@ LinkList<LinkNode8>::Iterator EraseNode8B(LinkList<LinkNode8>* list, LinkNode8* 
 
 // 0x71000D6A60
 LinkNode10* EraseNode10(LinkList<LinkNode10>* list, LinkNode10* node) {
-    LinkNode10* next = node ? node->mNext : nullptr;
-    if (list->mHead == node)
-        list->mHead = node->mNext;
-    if (list->mTail == node)
-        list->mTail = node->mPrev;
-    --list->mCount;
-    if (node->mPrev)
+    LinkNode10* next;  // count 100000
+    if (node)  // count 100000
+        next = node->mNext;  // count 100000
+    else  // count 100000
+        next = nullptr;  // cold
+    if (list->mHead == node)  // count 100000
+        list->mHead = node->mNext;  // count 100000
+    if (list->mTail == node)  // count 100000
+        list->mTail = node->mPrev;  // count 100000
+    --list->mCount;  // count 100000
+    if (node->mPrev)  // count 100000
         node->mPrev->mNext = LoadNext(node);  // cold
-    if (LoadNext(node))
-        node->mNext->mPrev = node->mPrev;
-    node->mPrev = nullptr;
-    node->mNext = nullptr;
-    return next;
+    if (LoadNext(node))  // count 100000
+        node->mNext->mPrev = node->mPrev;  // count 100000
+    node->mPrev = nullptr;  // count 100000
+    node->mNext = nullptr;  // count 100000
+    return next;  // count 100000
 }
 
 // 0x71000D8D38

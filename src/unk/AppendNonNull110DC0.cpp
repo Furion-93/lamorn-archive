@@ -1,9 +1,7 @@
 // Appends the non-null pointers of a span to a pointer vector (pool 0x15 game memory), reserving
 // room for all of them first. Called through Fn_7100110DB8. Names are guesses.
+#include "memory/GameMemory.h"
 #include "types.h"
-
-void FreeGameMemory(void* ptr) __asm__("Fn_71000FBF14");  // 0x71000FBF14
-void* AllocGameMemoryWide(u64 size, u32 flags, s32 pool, s32* outSize) __asm__("_Z15AllocGameMemoryijiPi");
 
 template <s32 Pool>
 struct GameMemoryPolicy;
@@ -42,7 +40,7 @@ void AppendNonNull(PtrOwner* self, PtrSpan* items) {
     PtrVector* vec = &self->mPtrs;
     u64 cap = vec->mCount + n;
     if (cap > (u64)(s64)vec->mCapacity) {
-        u64* data = (u64*)AllocGameMemoryWide(cap * 8, 1, 0x15, nullptr);  // count 100000
+        u64* data = (u64*)AllocGameMemory(cap * 8, 1, 0x15, nullptr);  // count 100000
         u64* old = vec->mData;  // count 100000
         if (vec->mCount != 0) {  // count 100000
             u64* src = old;
@@ -89,7 +87,7 @@ void AppendPtr(PtrHolder* self, u64 p) {
     PtrVector* vec = &self->mOwner->mPtrs;  // warm 100
     u64 cap = (s64)vec->mCount + 1;  // warm 100
     if (cap > (u64)(s64)vec->mCapacity) {  // warm 100
-        u64* data = (u64*)AllocGameMemoryWide(cap * 8, 1, 0x15, nullptr);  // warm 100
+        u64* data = (u64*)AllocGameMemory(cap * 8, 1, 0x15, nullptr);  // warm 100
         u64* old = vec->mData;  // warm 100
         if (vec->mCount != 0) {  // warm 100
             u64* src = old;  // warm 2

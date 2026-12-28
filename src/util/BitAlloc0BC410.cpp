@@ -3,7 +3,7 @@
 // guesses.
 #include "types.h"
 
-struct BitAlloc0BC410 {
+struct BitAlloc {
     u32 mBase;      // 0x00
     u32 mBitCount;  // 0x04
     u32 mCursor;    // 0x08, word index of the last allocation
@@ -11,12 +11,12 @@ struct BitAlloc0BC410 {
     u32* mWords;    // 0x18
     u32 mUsed;      // 0x20
 
-    s32 Alloc();  // 0x71000BC410
+    s32 Alloc() __asm__("_ZN14BitAlloc0BC4105AllocEv");  // 0x71000BC410
 };
 
 // M: the search loop keeps the index in other registers and the cursor-word check is placed inline.
 // 0x71000BC410
-s32 BitAlloc0BC410::Alloc() {
+s32 BitAlloc::Alloc() {
     u32 wordCount = mBitCount >> 5;
     u32* words = mWords;
     u32 i = mCursor;

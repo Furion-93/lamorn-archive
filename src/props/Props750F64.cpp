@@ -2,8 +2,8 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyCurve.h"
 
-void Fn_7100751210(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100751210");
-void Fn_7100751280(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100751280");
+void ReadArray751210(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100751210");
+void ReadArray751280(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100751280");
 void ReadProps7512F4(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007512F4");
 u8 Fn_7100751460(CInputStream& in) __asm__("Fn_7100751460");
 
@@ -11,7 +11,7 @@ struct Props750F64 {
     u8 _00[0x8];
     u8 mVolume[0x38];            // 0x08
     u8 mPresets[0x20];           // 0x40
-    StreamCurve mUnk60;          // 0x60
+    StreamCurve mCurve60;        // 0x60
     u8 mSituationFilters[0x20];  // 0x90
     f32 mUnkB0;                  // 0xB0
     u8 mUnkB4;                   // 0xB4
@@ -34,7 +34,7 @@ void ReadProps750F64(Props750F64* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnkB0, in, scope);
             break;
         case 0x51DDF4C7:  // AudioFilterPreset.SituationFilters
-            Fn_7100751210(&p->mSituationFilters, in, scope);
+            ReadArray751210(&p->mSituationFilters, in, scope);
             break;
         case 0x0BC37C6F:  // AudioFilterPreset.Volume
             ReadProps7512F4(&p->mVolume, in, scope);
@@ -43,7 +43,7 @@ void ReadProps750F64(Props750F64* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnkB5, in, scope);
             break;
         case 0xEE6CC99D:  // AudioFilterPreset.Presets
-            Fn_7100751280(&p->mPresets, in, scope);
+            ReadArray751280(&p->mPresets, in, scope);
             break;
         case 0x8923E96C:
             ReadBool(&p->mUnkB8, in, scope);
@@ -55,7 +55,7 @@ void ReadProps750F64(Props750F64* p, CInputStream& in, const LooseDataScope& sco
             p->mUnkB4 = Fn_7100751460(in);
             break;
         case 0x640E46C8:
-            ReadCurveInto(&p->mUnk60, in, scope);
+            ReadCurveInto(&p->mCurve60, in, scope);
             break;
         case 0x05D247A6:
             ReadBool(&p->mUnkB7, in, scope);

@@ -13,21 +13,21 @@ struct NodeList {
 };
 
 struct Graph {
-    virtual void v00();
-    virtual void v08();
+    virtual void Unk00();
+    virtual void Unk08();
     virtual bool IsBusy();                           // +0x10
     virtual void Collect(void* key, NodeList* out);  // +0x18
 };
 
-struct Marker65BC68 {
+struct Marker {
     Node* mOwner;   // 0x00
     Graph* mGraph;  // 0x08
 
-    void Mark(void* key);  // 0x710065BC68
+    void Mark(void* key) __asm__("_ZN12Marker65BC684MarkEPv");  // 0x710065BC68
 };
 
 // 0x710065BC68
-void Marker65BC68::Mark(void* key) {  // hot
+void Marker::Mark(void* key) {  // hot
     mOwner->mMarked = true;
     if (mGraph == nullptr || mGraph->IsBusy())
         return;

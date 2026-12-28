@@ -3,27 +3,27 @@
 #include "stream/PropertyReaders.h"
 
 void Fn_710053A930(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710053A930");
-void Fn_7100A6E7D0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A6E7D0");
+void ReadArrayA6E7D0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A6E7D0");
 
 struct PropsA6E4D8 {
-    u8 mUnk00[0x20];  // 0x00
-    u8 mUnk20[0x20];  // 0x20
-    u8 mUnk40[0x20];  // 0x40
-    f32 mUnk60;       // 0x60
-    f32 mUnk64;       // 0x64
-    f32 mUnk68;       // 0x68
-    f32 mUnk6C;       // 0x6C
-    f32 mUnk70;       // 0x70
-    f32 mUnk74;       // 0x74
-    f32 mUnk78;       // 0x78
-    f32 mUnk7C;       // 0x7C
-    f32 mUnk80;       // 0x80
-    f32 mUnk84;       // 0x84
-    f32 mUnk88;       // 0x88
-    f32 mUnk8C;       // 0x8C
-    f32 mUnk90;       // 0x90
-    u32 mUnk94;       // 0x94
-    u32 mUnk98;       // 0x98
+    u8 mUnk00[0x20];    // 0x00
+    u8 mArray20[0x20];  // 0x20
+    u8 mUnk40[0x20];    // 0x40
+    f32 mUnk60;         // 0x60
+    f32 mUnk64;         // 0x64
+    f32 mUnk68;         // 0x68
+    f32 mUnk6C;         // 0x6C
+    f32 mUnk70;         // 0x70
+    f32 mUnk74;         // 0x74
+    f32 mUnk78;         // 0x78
+    f32 mUnk7C;         // 0x7C
+    f32 mUnk80;         // 0x80
+    f32 mUnk84;         // 0x84
+    f32 mUnk88;         // 0x88
+    f32 mUnk8C;         // 0x8C
+    f32 mUnk90;         // 0x90
+    u32 mUnk94;         // 0x94
+    u32 mUnk98;         // 0x98
 };
 
 void ReadPropsA6E4D8(PropsA6E4D8* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A6E4D8");
@@ -69,7 +69,7 @@ void ReadPropsA6E4D8(PropsA6E4D8* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnk74, in, scope);
             break;
         case 0x39B97CC8:
-            Fn_7100A6E7D0(&p->mUnk20, in, scope);
+            ReadArrayA6E7D0(&p->mArray20, in, scope);
             break;
         case 0x8CF32374:
             ReadFloat(&p->mUnk7C, in, scope);

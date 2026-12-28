@@ -20,10 +20,16 @@ extern u8* const gIntParamClass __asm__("g_71018231A0");
 extern u8* const gValueParamClass __asm__("g_7101822F90");
 extern u8* const gObjectParamClass __asm__("g_7101822FA0");
 
+// four floats, copied as {u64, f32, f32}
 struct Value {
-    u64 mLo;
-    f32 mC, mD;
+    union {
+        f32 mXY[2];
+        u64 mXYBits;
+    };
+    f32 mZ, mW;
 };
+
+enum ParamType : u32 { kObject = 1, kValue = 2, kInt = 4 };
 
 struct ParamObj {
     virtual void Unk00();
@@ -41,7 +47,7 @@ struct IntParam {
     u32 mType;   // 0x0C
     s32 mValue;  // 0x10
 
-    IntParam(u32 id, s32 value) : mVtbl(gIntParamClass + 0x10), mId(id), mType(4), mValue(value) {}
+    IntParam(u32 id, s32 value) : mVtbl(gIntParamClass + 0x10), mId(id), mType(kInt), mValue(value) {}
 };
 
 struct ValueParam {
@@ -51,15 +57,16 @@ struct ValueParam {
     Value mValue;  // 0x10
 
     ValueParam(u32 id, const Value& value)
-        : mVtbl(gValueParamClass + 0x10), mId(id), mType(2) {
-        mValue.mLo = value.mLo;
-        mValue.mC = value.mC;
-        mValue.mD = value.mD;
+        : mVtbl(gValueParamClass + 0x10), mId(id), mType(kValue) {
+        mValue.mXYBits = value.mXYBits;
+        mValue.mZ = value.mZ;
+        mValue.mW = value.mW;
     }
-    ValueParam(u32 id, f32 scalar) : mVtbl(gValueParamClass + 0x10), mId(id), mType(2) {
-        *(f32*)&mValue = scalar;
-        *(u64*)((u8*)&mValue + 4) = 0;
-        *(u32*)((u8*)&mValue + 0xC) = 0;
+    ValueParam(u32 id, f32 scalar) : mVtbl(gValueParamClass + 0x10), mId(id), mType(kValue) {
+        mValue.mXY[0] = scalar;
+        mValue.mXY[1] = 0.0f;
+        mValue.mZ = 0.0f;
+        mValue.mW = 0.0f;
     }
 };
 
@@ -72,7 +79,7 @@ struct ObjectParam {
     u32 mUnk30;          // 0x30
 
     ObjectParam(u32 id, const ParamRef& src)
-        : mVtbl(gObjectParamClass + 0x10), mId(id), mType(1), mSource(src), mUnk30(0) {
+        : mVtbl(gObjectParamClass + 0x10), mId(id), mType(kObject), mSource(src), mUnk30(0) {
         if (mSource.mPtr) {
             const ParamRef& r = mSource.mPtr->Resolve();
             if (mResolved.mPtr != r.mPtr) {
@@ -96,17 +103,17 @@ struct ParamSet {
         __asm__("Fn_71001E9F08");
 };
 
-ParamSet BuildParams(const Value* value, const f32* scalar, const ParamRef* r18,
-                     const ParamRef* r19, const ParamRef* r1A, const ParamRef* r1B,
-                     const ParamRef* r1C) __asm__("fn_71001E9780");
+ParamSet BuildParams(const Value* value, const f32* scalar, const ParamRef* object18,
+                     const ParamRef* object19, const ParamRef* object1A, const ParamRef* object1B,
+                     const ParamRef* object1C) __asm__("fn_71001E9780");
 
 // M: equiv EQUAL, 100 % covered, no note at all; broken lines show only as weak notes (the parameters are
 // stack buffers the constructor reads, the guard is an acquire load). The original keeps x0..x2 in argument
 // registers outside the cold guard path (frame 0x10 smaller); coldsearch --hot finds nothing
 // 0x71001E9780
-ParamSet BuildParams(const Value* value, const f32* scalar, const ParamRef* r18,
-                     const ParamRef* r19, const ParamRef* r1A, const ParamRef* r1B,
-                     const ParamRef* r1C) {  // hot
+ParamSet BuildParams(const Value* value, const f32* scalar, const ParamRef* object18,
+                     const ParamRef* object19, const ParamRef* object1A, const ParamRef* object1B,
+                     const ParamRef* object1C) {  // hot
     if (!(__atomic_load_n(gNamedGuard, __ATOMIC_ACQUIRE) & 1)) {
         if (__cxa_guard_acquire((u64*)gNamedGuard)) {  // cold
             StaticNamedInit(gNamed, (const char*)gNamedName, 1, 0, gNamedExtra);  // cold
@@ -114,7 +121,7 @@ ParamSet BuildParams(const Value* value, const f32* scalar, const ParamRef* r18,
         }
     }
     return ParamSet(gNamed, nullptr, IntParam(0x3E, 6), ValueParam(0x2E, *value),
-                    ValueParam(0x2F, *scalar), ObjectParam(0x18, *r18),
-                    ObjectParam(0x19, *r19), ObjectParam(0x1A, *r1A),
-                    ObjectParam(0x1B, *r1B), ObjectParam(0x1C, *r1C));
+                    ValueParam(0x2F, *scalar), ObjectParam(0x18, *object18),
+                    ObjectParam(0x19, *object19), ObjectParam(0x1A, *object1A),
+                    ObjectParam(0x1B, *object1B), ObjectParam(0x1C, *object1C));
 }

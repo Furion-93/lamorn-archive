@@ -7,10 +7,10 @@ void Fn_7100897C14(void* out, CInputStream& in, const LooseDataScope& scope) __a
 
 struct Props89777C {
     u8 _00[0x8];
-    u8 mUnk08[0x2B8];  // 0x08
-    u8 mUnk2C0[0x38];  // 0x2C0
-    bool mUnk2F8;      // 0x2F8
-    bool mUnk2F9;      // 0x2F9
+    u8 mUnk08[0x2B8];    // 0x08
+    u8 mProps2C0[0x38];  // 0x2C0
+    bool mUnk2F8;        // 0x2F8
+    bool mUnk2F9;        // 0x2F9
 };
 
 void ReadProps89777C(Props89777C* p, CInputStream& in, const LooseDataScope& scope);
@@ -23,7 +23,7 @@ void ReadProps89777C(Props89777C* p, CInputStream& in, const LooseDataScope& sco
         u16 size = ReadShortHot(in);
         switch (id) {
         case 0xBF268605:
-            ReadProps897984(&p->mUnk2C0, in, scope);
+            ReadProps897984(&p->mProps2C0, in, scope);
             break;
         case 0x6D15946E:
             Fn_7100897C14(&p->mUnk08, in, scope);

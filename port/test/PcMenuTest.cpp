@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <cstring>
 #include <filesystem>
 #include <fstream>
 #include <set>
@@ -13,7 +14,9 @@
 
 #include "../src/pcmenu/Font.h"
 #include "../setup/Session.h"
+#include "../src/pcmenu/PagePaths.h"
 #include "../src/pcmenu/Pages.h"
+#include "../src/pcmenu/TabBar.h"
 #include "Check.h"
 #include "nn/hid.h"
 #include "port/Message.h"
@@ -517,6 +520,51 @@ int main(int, char**) {
     Press(0);
     Buttons();
 
+    // ---- Y sets a changed row back, for as long as that is offered; else it is the game's
+    pcmenu::OfferReset();
+    Press(Bit(NpadButton_Y));
+    CHECK(Buttons() == 0 && pcmenu::TakeReset() && !pcmenu::TakeReset() && !pcmenu::TakeBack());
+    std::this_thread::sleep_for(std::chrono::milliseconds(300));
+    CHECK(Buttons() == 0);  // still held
+    Press(0);
+    Buttons();
+    Press(Bit(NpadButton_Y));
+    CHECK(Buttons() == Bit(NpadButton_Y) && !pcmenu::TakeReset());
+    Press(0);
+    Buttons();
+
+    // ---- leaving the pages with a change that needs a restart: one question for each set of changes
+    {
+        const int was = Position(Renderer);
+        const auto answer = [](bool down, bool take) {
+            message::Picture const* picture;
+            float alpha;
+            for (int i = 0; i < 40; i++) message::Next(1280, 720, &picture, &alpha), std::this_thread::sleep_for(std::chrono::milliseconds(20));
+            for (int i = 0; i < 3; i++) message::ChoiceInput(false, false, false, false);
+            if (down) message::ChoiceInput(false, true, false, false), message::ChoiceInput(false, false, false, false);
+            message::ChoiceInput(false, false, take, !take), message::ChoiceInput(false, false, false, false);
+        };
+        pcmenu::AskRestart();
+        CHECK(!Pending(Renderer) && !message::Choosing() && !pcmenu::RestartChosen());
+        SetPosition(Renderer, was ? 0 : 1);
+        pcmenu::AskRestart();
+        CHECK(Pending(Renderer) && message::Choosing() && !pcmenu::RestartChosen());
+        answer(false, false);
+        CHECK(!message::Choosing() && !pcmenu::RestartChosen());
+        pcmenu::AskRestart();
+        CHECK(!message::Choosing());  // the same change: not again
+        SetPosition(Renderer, was);
+        pcmenu::AskRestart();
+        CHECK(!message::Choosing());
+        SetPosition(Renderer, was ? 0 : 1);
+        pcmenu::AskRestart();
+        CHECK(message::Choosing());
+        answer(true, true);
+        CHECK(!message::Choosing() && pcmenu::RestartChosen() && !pcmenu::RestartChosen());
+        SetPosition(Renderer, was);
+        pcmenu::AskRestart();
+    }
+
     // ---- mouse: right is B, left confirms what lies under it, the wheel moves
     pcmenu::ListRuns();
     pcmenu::PointerMoved(0.5f, 0.5f);
@@ -591,9 +639,76 @@ int main(int, char**) {
         SetPosition(ButtonSymbols, 0);
         CHECK(pcmenu::ShownDevice() == pcmenu::Current());
     }
+    // the menu's state machine: six pages in a ring, each with a way to the next, get a way to every other, in the order close, remember, open
+    {
+        using pcmenu::Bytes;
+        const auto u = [](uint32_t v) { return Bytes{(char)v, (char)(v >> 8), (char)(v >> 16), (char)(v >> 24)}; };
+        const auto node = [&](const char* name, const Bytes& links, uint32_t type, uint32_t message, size_t tail) {
+            Bytes b = u((uint32_t)std::strlen(name)) + name + Bytes(16, 'g') + u((uint32_t)links.size() / 12) + links + u(type);
+            b += message ? Bytes("\1\0", 2) + u(0x234988CF) + Bytes("\4\0", 2) + u(message) : Bytes(2, '\0');
+            return b + Bytes(tail, '\0');
+        };
+        const auto link = [](int kind, int place) { return Bytes(8, '\0') + (char)place + Bytes(2, '\0') + (char)kind; };
+        const char* const pages[] = {"MapFSM", "InventoryFSM", "ItemsFSM", "LogbookFSM", "OptionsFSM", "amiiboFSM"};
+        constexpr uint32_t when = 0x06754815, tell = 0x5AA162C2, start = 0x50FDDE8D;
+        Bytes states, conditions, actions;
+        for (int i = 0; i < 6; i++) {
+            const int next = (i + 1) % 6;
+            states += node(pages[i], link(2, i), 0x9DAD0200, 0, 20);
+            conditions += node("OnAction", link(3, 3 * i), when, 100 + (uint32_t)next, 5);
+            actions += node("DoEvent", link(3, 3 * i + 1), tell, 200 + (uint32_t)i, 0) + node("DoEvent", link(3, 3 * i + 2), tell, 300 + (uint32_t)next, 0) +
+                       node("DoEvent", link(1, next), tell, 400 + (uint32_t)next, 0);
+        }
+        Bytes body = u(6) + u(6) + u(18) + u(0) + u(1) + u(0) + u(0) + u(0) + u(4) + u(when) + u(6) + u(tell) + u(18) + u(start) + u(1) + u(0x9DAD0200) + u(6);
+        body += states + conditions + actions + node("Start", link(1, 0), start, 0, 0);
+        const auto size = [&](size_t n) { return u((uint32_t)n) + u(0); };
+        const Bytes chunk = "FSMC" + size(body.size()) + Bytes(12, '\0') + body;
+        const Bytes whole = "RFRM" + size(chunk.size()) + Bytes(8, '\0') + "FSMC" + u(27) + u(28) + chunk;
+        int added = 0, again = -1;
+        const Bytes more = pcmenu::AddPagePaths(whole, &added);
+        CHECK(added == 24 && (uint8_t)more[56] == 6 && (uint8_t)more[60] == 30 && (uint8_t)more[64] == 42 && (uint8_t)more[96] == 30 && (uint8_t)more[104] == 42);
+        CHECK(pcmenu::AddPagePaths(more, &again) == more && again == 0);
+        for (const Bytes& bad : {whole.substr(0, whole.size() / 2), Bytes("RFRM"), whole + "x"}) {
+            bool refused = false;
+            try {
+                pcmenu::AddPagePaths(bad);
+            } catch (const std::exception&) {
+                refused = true;
+            }
+            CHECK(refused);
+        }
+        // and the simple packing the machine is stored with: three bytes, then nine more out of them
+        const Bytes packed = u(1) + Bytes("\x10" "abc\x60\x03", 6);
+        CHECK(pcmenu::Unpack(packed, 12, nullptr) == "abcabcabcabc");
+    }
+    // the bar of the pause menu: three places become three and a half in the same width, the half one at the middle; the rows above them stay
+    {
+        constexpr int w = 256, h = 128;
+        const auto places = [&](const std::vector<uint8_t>& p, int y) {  // runs of light texels from the left end to the middle
+            int n = 0;
+            for (int x = 1; x < 239; x++) n += p[(size_t)(y * w + x) * 4] > 128 && p[(size_t)(y * w + x - 1) * 4] <= 128;
+            return n;
+        };
+        std::vector<uint8_t> p((size_t)w * h * 4);
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++) {
+                const float at = (238.9f - (float)x) / (160 / 3.0f);  // in places from the middle
+                p[(size_t)(y * w + x) * 4] = at > 0 && at < 3 && std::fabs(at - std::floor(at) - 0.5f) < 0.4f ? 255 : 0;
+            }
+        const std::vector<uint8_t> before = p;
+        pcmenu::SevenPlaces(p.data(), w, h);
+        CHECK(places(before, 100) == 3 && places(p, 100) == 4 && p[(size_t)(100 * w + 238) * 4] == 255);
+        CHECK(std::equal(p.begin(), p.begin() + 76 * w * 4, before.begin()) && p[(size_t)(100 * w + 74) * 4] == 0);
+        // the page's picture: the same from all sides, clear at the edge, and brighter around it when it is chosen
+        std::vector<uint8_t> plain(80 * 80 * 4), lit = plain;
+        pcmenu::DrawOverview(plain.data(), 80, 80, false), pcmenu::DrawOverview(lit.data(), 80, 80, true);
+        const auto alpha = [](const std::vector<uint8_t>& q, int x, int y) { return q[(size_t)(y * 80 + x) * 4 + 3]; };
+        CHECK(alpha(plain, 25, 25) == 255 && alpha(plain, 40, 40) == 0 && alpha(plain, 0, 0) == 0 && alpha(lit, 0, 0) == 0 && alpha(lit, 12, 25) > alpha(plain, 12, 25));
+        for (int i = 0; i < 80; i++) CHECK(alpha(lit, i, 25) == alpha(lit, 79 - i, 25) && alpha(lit, i, 25) == alpha(lit, 25, i));
+    }
     // the pages of single modes: not in the list, a row of "GameMode" leads to each, and back leads there
     {
-        const auto pages = pcmenu::Pages();
+        const auto pages = pcmenu::Pages(true);  // the title screen has all of them
         const auto& all = pcmenu::Categories();
         const auto leads = [](const std::vector<pcmenu::Entry>& page, int category) {
             return std::count_if(page.begin(), page.end(), [&](const auto& e) { return e.row == pcmenu::Row::Go && e.n == category; });
@@ -603,13 +718,32 @@ int main(int, char**) {
             const int parent = pcmenu::ParentOf(n);
             CHECK(leads(pages[0], n) == (parent < 0) && all[(size_t)n].parent.empty() == (parent < 0));
             if (parent < 0) continue;
-            CHECK((all[(size_t)parent].key == "GameMode" || all[(size_t)n].key == "GameControls") && leads(pages[(size_t)parent + 1], n) == 1 && ++below);
+            CHECK((all[(size_t)parent].key == "GameMode" || all[(size_t)parent].key == "Graphics" || all[(size_t)n].key == "GameControls") && leads(pages[(size_t)parent + 1], n) == 1 && ++below);
         }
-        CHECK(below == 3 && (int)pages.size() <= pcmenu::kPages);
+        CHECK(below == 6 && (int)pages.size() <= pcmenu::kPages);
         for (const auto& e : pages[0]) CHECK(e.label == all[(size_t)e.n].key);
     }
+    // a setting is on one page only, and its name leads to it
+    {
+        std::set<int> seen;
+        for (const auto& c : pcmenu::Categories())
+            for (const auto& e : c.entries)
+                if (e.row == pcmenu::Row::Setting) CHECK(seen.insert(e.n).second && pcmenu::SettingOf(pcmenu::LabelKey(settings::Of((settings::Id)e.n).key)) == (settings::OfGame((settings::Id)e.n) ? -1 : e.n));
+        CHECK(seen.count(settings::Weather) && seen.count(settings::Glow) && seen.count(settings::TextureDetail) && pcmenu::SettingOf("Port_Overview") < 0);
+    }
+    // what differs from the standard: only the player's own choices, and neither the quality nor what the game keeps
+    {
+        const int was = Position(Glow);
+        Reset(Glow);
+        CHECK(!Differs(Glow));
+        SetPosition(Glow, Position(Glow) ? 0 : 1);
+        CHECK(Differs(Glow) && !Differs(Quality) && !Differs(LookX) && !Differs(RandoSeed));
+        Reset(Glow);
+        CHECK(!Differs(Glow));
+        SetPosition(Glow, was);
+    }
     // every text of every page is there
-    for (const auto& page : pcmenu::Pages())
+    for (const auto& page : pcmenu::Pages(true))
         for (const auto& e : page)
             for (int l = 0; l < pcmenu::kLangs; l++)
                 if (e.label.compare(0, 5, "Bind_") && !(e.row == pcmenu::Row::Action && e.n >= pcmenu::kLogRow))

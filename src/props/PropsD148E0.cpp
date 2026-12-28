@@ -3,8 +3,8 @@
 #include "stream/PropertyReaders.h"
 
 struct PropsD148E0 {
-    IdAndGuid mUnk00;   // 0x00
-    StreamVec3 mUnk14;  // 0x14
+    IdAndGuid mIdGuid00;  // 0x00
+    StreamVec3 mUnk14;    // 0x14
 };
 
 void ReadPropsD148E0(PropsD148E0* p, CInputStream& in) __asm__("Fn_7100D148E0");
@@ -20,7 +20,7 @@ void ReadPropsD148E0(PropsD148E0* p, CInputStream& in) __asm__("Fn_7100D148E0");
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk00 = tmp;
+                p->mIdGuid00 = tmp;
             }
             break;
         case 0xD620D6B0:

@@ -1,5 +1,6 @@
 // Filters of the slot voices: blending a filter from flat. Names are guesses.
 #include "audio/SlotVoice.h"
+#include "math/Constants.h"
 
 // 0x71001811A8: the filter at strength t (0: flat, 1: the filter itself)
 MixerFilter BlendFilter(f32 t, const MixerFilter* filter, s32 sampleRate) {
@@ -25,13 +26,11 @@ MixerFilter BlendFilter(f32 t, const MixerFilter* filter, s32 sampleRate) {
     }
 }
 
-extern const f32 kMinFrameTime;  // 0x71013BEEAC, 1e-5
-
 // 0x7100DCC070: a filter that does nothing (no gain where it needs one)
 bool IsFlatFilter(const MixerFilter* f) {
     u32 type = f->mType;
     if (type <= 10 && ((1u << type) & 0x4E0))
-        return __builtin_fabsf(f->mGain) < kMinFrameTime;
+        return __builtin_fabsf(f->mGain) < kEpsilon;
     return false;
 }
 
@@ -46,10 +45,10 @@ s32 MergeFilter(MixerFilter* into, const MixerFilter* f) {
     u32 type = f->mType;
     if (type > 10)
         return 2;
-    if (((1u << type) & 0x4E0) && __builtin_fabsf(f->mGain) < kMinFrameTime)
+    if (((1u << type) & 0x4E0) && __builtin_fabsf(f->mGain) < kEpsilon)
         return 2;
     u32 own = into->mType;
-    if (!(own > 10 || (((1u << own) & 0x4E0) && __builtin_fabsf(into->mGain) < kMinFrameTime))) {
+    if (!(own > 10 || (((1u << own) & 0x4E0) && __builtin_fabsf(into->mGain) < kEpsilon))) {
         if (type != own)
             return 0;
         switch (type) {

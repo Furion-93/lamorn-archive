@@ -4,19 +4,19 @@
 
 struct PropsBE3DBC {
     u8 _00[0x8];
-    StreamGuid mUnk08;  // 0x08
-    IdAndGuid mUnk18;   // 0x18
-    IdAndGuid mUnk2C;   // 0x2C
-    StreamGuid mUnk40;  // 0x40
-    f32 mUnk50;         // 0x50
-    f32 mUnk54;         // 0x54
-    bool mUnk58;        // 0x58
-    bool mUnk59;        // 0x59
-    bool mUnk5A;        // 0x5A
-    bool mUnk5B;        // 0x5B
-    bool mUnk5C;        // 0x5C
-    bool mUnk5D;        // 0x5D
-    bool mUnk5E;        // 0x5E
+    StreamGuid mGuid08;   // 0x08
+    IdAndGuid mIdGuid18;  // 0x18
+    IdAndGuid mIdGuid2C;  // 0x2C
+    StreamGuid mGuid40;   // 0x40
+    f32 mUnk50;           // 0x50
+    f32 mUnk54;           // 0x54
+    bool mUnk58;          // 0x58
+    bool mUnk59;          // 0x59
+    bool mUnk5A;          // 0x5A
+    bool mUnk5B;          // 0x5B
+    bool mUnk5C;          // 0x5C
+    bool mUnk5D;          // 0x5D
+    bool mUnk5E;          // 0x5E
 };
 
 void ReadPropsBE3DBC(PropsBE3DBC* p, CInputStream& in, const LooseDataScope& scope);
@@ -32,21 +32,21 @@ void ReadPropsBE3DBC(PropsBE3DBC* p, CInputStream& in, const LooseDataScope& sco
             {
                 StreamGuid tmp;
                 ReadGuid(&tmp, &in);
-                p->mUnk08 = tmp;
+                p->mGuid08 = tmp;
             }
             break;
         case 0x42FA8C55:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk18 = tmp;
+                p->mIdGuid18 = tmp;
             }
             break;
         case 0x0DB89F72:
             {
                 StreamGuid tmp;
                 ReadGuid(&tmp, &in);
-                p->mUnk40 = tmp;
+                p->mGuid40 = tmp;
             }
             break;
         case 0xB01C6488:
@@ -59,7 +59,7 @@ void ReadPropsBE3DBC(PropsBE3DBC* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk2C = tmp;
+                p->mIdGuid2C = tmp;
             }
             break;
         case 0xC48F170F:

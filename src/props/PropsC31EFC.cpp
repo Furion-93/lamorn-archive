@@ -6,12 +6,12 @@ void Fn_71007B6390(void* out, CInputStream& in, const LooseDataScope& scope) __a
 
 struct PropsC31EFC {
     u8 _00[0x8];
-    StreamGuid mUnk08;  // 0x08
-    u8 mUnk18[0x20];    // 0x18
-    bool mUnk38;        // 0x38
-    bool mUnk39;        // 0x39
-    bool mUnk3A;        // 0x3A
-    bool mUnk3B;        // 0x3B
+    StreamGuid mGuid08;  // 0x08
+    u8 mUnk18[0x20];     // 0x18
+    bool mUnk38;         // 0x38
+    bool mUnk39;         // 0x39
+    bool mUnk3A;         // 0x3A
+    bool mUnk3B;         // 0x3B
 };
 
 void ReadPropsC31EFC(PropsC31EFC* p, CInputStream& in, const LooseDataScope& scope);
@@ -27,7 +27,7 @@ void ReadPropsC31EFC(PropsC31EFC* p, CInputStream& in, const LooseDataScope& sco
             {
                 StreamGuid tmp;
                 ReadGuid(&tmp, &in);
-                p->mUnk08 = tmp;
+                p->mGuid08 = tmp;
             }
             break;
         case 0x6BDEF762:

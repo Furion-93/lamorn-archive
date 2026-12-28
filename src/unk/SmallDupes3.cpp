@@ -1,5 +1,6 @@
 // Small functions with several identical copies (D) each. Names are guesses.
 #include "types.h"
+#include "util/DefaultId20.h"
 #include "util/Opaque.h"
 
 // --- 0x7101083D7C: calls virtual +0x20 on every set object of a {key, object} array
@@ -66,18 +67,17 @@ void Notify069860(Source* self) {  // hot
 }
 
 // --- 0x710091E550: a copy of the default 0x14-byte block, then 0x40 zeroed bytes from +0x18
-const void* GetDefaultBlock() __asm__("Fn_71001CFE90");  // 0x71001CFE90, 0x14 bytes
 
-struct Obj91E550 {
+struct Object {
     u8 mBlock[0x14];  // 0x00
     u8 unk14[4];
     u64 mZero[8];     // 0x18
 
-    Obj91E550() __asm__("Fn_710091E550");
+    Object() __asm__("Fn_710091E550");
 };
 
 // 0x710091E550
-Obj91E550::Obj91E550() {
+Object::Object() {
     __builtin_memcpy(mBlock, GetDefaultBlock(), 0x14);
     for (int i = 0; i < 8; i++)
         mZero[i] = 0;

@@ -1,4 +1,4 @@
-// Status M (tools/synth/SplitWork5F3090.py: REAL-EQUAL in 12 states, 55 / 64 % covered: the spin-lock back-off
+// Status M (tools/synth/SplitWork5F3090.py: REAL-EQUAL in 12 states, 55 / 63 % covered: the spin-lock back-off
 // paths need a contended lock; the rounding, the share, the same-control check and a reference reset are
 // caught when broken). Not matching: block layout and registers.
 // Splits the work of a frame over batches (0x71005F3090, called through a pointer by Fn_71000C0FB0). First
@@ -16,46 +16,42 @@
 void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
 void Free(void* ptr);                                            // 0x7100002A38
 
-extern ENGINE_API RefCounted gEmptyKeyedObject;  // GOT entry 0x7101822E08
-
-template <u64 Size>
-struct PodElem {
-    u8 mBytes[Size];
-};
-template <u64 Size>
-struct PodElemArray {
-    s32 mCount;
-    s32 mCapacity;
-    PodElem<Size>* mData;
-};
-void ReservePodElems5F40D4(PodElemArray<0xC>* a, u64 count);  // 0x71005F40D4
-
-struct Range5F3090 {
+// the items first .. first + count - 1 of a worker
+struct Range {
     u32 mWorker;
     u32 mFirst;
     u32 mCount;
 };
+struct RangeArray {
+    s32 mCount;
+    s32 mCapacity;
+    Range* mData;
+};
+void ReserveRanges(RangeArray* array, u64 count)
+    __asm__("_Z21ReservePodElems5F40D4P12PodElemArrayILm12EEm");  // 0x71005F40D4
 
 // an array whose buffer is freed on the heap it came from
-struct Pod5F3090 {
+struct HeapArray {
     s32 mCount;
     s32 mCapacity;
     void* mData;
-    ~Pod5F3090() { HeapFree(mData); }
+    ~HeapArray() { HeapFree(mData); }
 };
-struct TypeRanges5F3090 {
-    Pod5F3090 mA, mB, mC;
+struct TypeRanges {
+    HeapArray mA, mB, mC;
 };
-static_assert(sizeof(TypeRanges5F3090) == 0x30);
+static_assert(sizeof(TypeRanges) == 0x30);
 
-struct Obj5F3C74 {
-    s32 mCount;                  // 0x00
-    s32 mCapacity;               // 0x04
-    TypeRanges5F3090* mData;     // 0x08
+struct TypeRangesArray {
+    s32 mCount;         // 0x00
+    s32 mCapacity;      // 0x04
+    TypeRanges* mData;  // 0x08
 };
-u64 Init5F3C74(Obj5F3C74* self, u64 a1, u64 a2);  // 0x71005F3C74, resize to a1 copies of *a2
+// resizes to count copies of value
+u64 Resize(TypeRangesArray* array, u64 count, const TypeRanges* value)
+    __asm__("_Z10Init5F3C74P9Obj5F3C74mm");  // 0x71005F3C74
 
-struct KeyRef5F3090 {
+struct KeyRef {
     void* mKey;
     RefCounted* mRef;
 
@@ -68,48 +64,50 @@ struct KeyRef5F3090 {
     }
 };
 
-struct Counts5F3090 {
+struct Counts {
     u8 _00[0x78];
     u32 mCount78;  // 0x78
     u8 _7C[0x98 - 0x7C];
     u32 mCount98;  // 0x98
 };
 
-struct Worker5F3090 {
+struct Worker {
     u8 _000[0x88];
-    Counts5F3090* mCounts;  // 0x088
+    Counts* mCounts;          // 0x088
     u8 _090[0xB8 - 0x90];
-    u64 mB8;                // 0x0B8
-    u64 mC0;                // 0x0C0
+    u64 mValueA;              // 0x0B8, of the scheduler
+    u64 mValueB;              // 0x0C0
     u8 _0C8[0xF0 - 0xC8];
-    KeyRef5F3090 mRefF0;    // 0x0F0
-    KeyRef5F3090 mRef100;   // 0x100
+    KeyRef mRefF0;            // 0x0F0
+    KeyRef mRef100;           // 0x100
     u8 _110[0x1A8 - 0x110];
-    Obj5F3C74 mRanges;      // 0x1A8
+    TypeRangesArray mRanges;  // 0x1A8
 };
 
-struct Batch5F3090 {
+struct Batch {
     u8 _00[0x50];
-    PodElemArray<0xC> mRanges;  // 0x50
+    RangeArray mRanges;  // 0x50
 };
 
-struct Slot5F3090 {
+// the batches of one work type
+struct BatchList {
     s32 mCount;
-    SharedHandle* mHandles;
+    SharedHandle* mHandles;  // Batch
 };
 
-struct Scheduler5F3090 {
+struct Scheduler {
     u8 _00[8];
-    Slot5F3090 mSlots[6];       // 0x08
+    BatchList mBatches[6];  // 0x08, by work type
     u8 _68[0x98 - 0x68];
-    u64 m98;                    // 0x98
-    u64 mA0;                    // 0xA0
+    u64 mValueA;            // 0x98, passed on to the workers
+    u64 mValueB;            // 0xA0
     u8 _A8[0xB8 - 0xA8];
-    Worker5F3090** mWorkers;    // 0xB8
-    u64 mWorkerCount;           // 0xC0
+    Worker** mWorkers;      // 0xB8
+    u64 mWorkerCount;       // 0xC0
 };
 
-static inline u32 Work5F3090(Worker5F3090* w, u64 type) {
+// how much a worker has to do of a work type
+static inline u32 Work(Worker* w, u64 type) {
     switch (type) {
     case 0:
     case 4:
@@ -125,23 +123,23 @@ static inline u32 Work5F3090(Worker5F3090* w, u64 type) {
     }
 }
 
-[[gnu::always_inline]] inline void Push5F3090(PodElemArray<0xC>* a, u32 worker, u32 first, u32 count) {
+[[gnu::always_inline]] inline void Push(RangeArray* a, u32 worker, u32 first, u32 count) {
     u64 need = (s64)a->mCount + 1;
     if (need > (u64)(s64)a->mCapacity) {
         u32 c = a->mCapacity * 2;
         s64 cap = (s64)(s32)(c > 1 ? c : 1);
         while ((u64)cap < need)
             cap *= 2;
-        PodElem<0xC>* data;
-        if (cap * 0xC == 0)
+        Range* data;
+        if (cap * sizeof(Range) == 0)
             data = nullptr;  // cold
         else
-            data = (PodElem<0xC>*)operator new[](cap * 0xC, "NA(0)", nullptr);
-        PodElem<0xC>* src = a->mData;
+            data = (Range*)operator new[](cap * sizeof(Range), "NA(0)", nullptr);
+        Range* src = a->mData;
         if (a->mCount != 0) {
-            PodElem<0xC>* dst = data;
+            Range* dst = data;
 #pragma clang loop unroll(disable)
-            for (s64 left = a->mCount * 0xCll; left != 0; left -= 0xC)
+            for (s64 left = a->mCount * (s64)sizeof(Range); left != 0; left -= sizeof(Range))
                 *dst++ = *src++;
             src = a->mData;
         }
@@ -150,16 +148,16 @@ static inline u32 Work5F3090(Worker5F3090* w, u64 type) {
         a->mCapacity = cap;
     }
     if (a->mCount >= a->mCapacity)
-        ReservePodElems5F40D4(a, a->mCapacity == 0 ? 4 : a->mCapacity * 2);  // cold
+        ReserveRanges(a, a->mCapacity == 0 ? 4 : a->mCapacity * 2);  // cold
     s32 n = a->mCount;
     a->mCount = n + 1;
-    Range5F3090* r = (Range5F3090*)&a->mData[n];
+    Range* r = &a->mData[n];
     r->mWorker = worker;
     r->mFirst = first;
     r->mCount = count;
 }
 
-[[gnu::always_inline]] inline void Release5F3090(SharedControl* control) {
+[[gnu::always_inline]] inline void Release(SharedControl* control) {
     control->mLock.Lock();
     if (--control->mStrongCount == 0) {
         control->mLock.Unlock();
@@ -174,19 +172,19 @@ static inline u32 Work5F3090(Worker5F3090* w, u64 type) {
         control->mLock.Unlock();
 }
 
-void SplitWork5F3090(Scheduler5F3090* self);
+void SplitWork(Scheduler* self) __asm__("_Z15SplitWork5F3090P15Scheduler5F3090");
 
 // 0x71005F3090
-void SplitWork5F3090(Scheduler5F3090* self) {
+void SplitWork(Scheduler* self) {
     if (self->mWorkerCount) {
-        for (Worker5F3090 **it = self->mWorkers, **end = it + self->mWorkerCount; it != end; ++it) {
-            Worker5F3090* w = *it;
+        for (Worker **it = self->mWorkers, **end = it + self->mWorkerCount; it != end; ++it) {
+            Worker* w = *it;
             if (w->mRanges.mCount == 0) {
-                TypeRanges5F3090 empty = {};  // cold
-                Init5F3C74(&w->mRanges, 2, (u64)&empty);  // cold
+                TypeRanges empty = {};  // cold
+                Resize(&w->mRanges, 2, &empty);  // cold
             }
-            w->mB8 = self->m98;
-            w->mC0 = self->mA0;
+            w->mValueA = self->mValueA;
+            w->mValueB = self->mValueB;
             w->mRefF0.Reset();
             w->mRef100.Reset();
             for (s64 i = 0; i < w->mRanges.mCount; ++i) {
@@ -198,13 +196,13 @@ void SplitWork5F3090(Scheduler5F3090* self) {
     }
 
     for (u64 type = 0; type != 6; ++type) {
-        Worker5F3090** workers = self->mWorkers;
+        Worker** workers = self->mWorkers;
         u64 n = self->mWorkerCount;
         u32 total = 0;
         for (u64 i = 0; i != n; ++i)
-            total += Work5F3090(workers[i], type);
-        Slot5F3090* slot = &self->mSlots[type];
-        u32 batches = slot->mCount;
+            total += Work(workers[i], type);
+        BatchList* list = &self->mBatches[type];
+        u32 batches = list->mCount;
         u32 align;
         bool aligned;
         switch (type) {
@@ -225,38 +223,22 @@ void SplitWork5F3090(Scheduler5F3090* self) {
             aligned = false;
             break;
         }
-        SharedHandle* handles = slot->mHandles;
+        SharedHandle* handles = list->mHandles;
         SharedControl* control = handles->mControl;
         control->AddRef();
         if (n != 0) {
-            Batch5F3090* batch = (Batch5F3090*)handles->mObject;
+            Batch* batch = (Batch*)handles->mObject;
             u32 share = (total + batches - 1) / batches;
             u32 filled = 0;
             s32 b = 0;
             for (u64 wi = 0; wi != n; ++wi) {
-                u32 left;
-                switch (type) {
-                case 0:
-                case 4:
-                    left = workers[wi]->mCounts->mCount98;
-                    break;
-                case 1:
-                case 3:
-                    left = workers[wi]->mCounts->mCount78;
-                    break;
-                case 2:
-                case 5:
-                    left = 1;
-                    break;
-                default:
-                    continue;
-                }
+                u32 left = Work(workers[wi], type);
                 if (left == 0)
                     continue;
                 u32 first = 0;
                 for (;;) {
                     if (filled + left < share) {
-                        Push5F3090(&batch->mRanges, wi, first, left);
+                        Push(&batch->mRanges, wi, first, left);
                         filled += left;
                         break;
                     }
@@ -266,14 +248,14 @@ void SplitWork5F3090(Scheduler5F3090* self) {
                         u32 up = (room + align - 1) & -align;
                         chunk = left < up ? left : up;
                     }
-                    Push5F3090(&batch->mRanges, wi, first, chunk);
-                    if (++b < slot->mCount) {
-                        SharedHandle* h = &slot->mHandles[b];
+                    Push(&batch->mRanges, wi, first, chunk);
+                    if (++b < list->mCount) {
+                        SharedHandle* h = &list->mHandles[b];
                         if (h->mControl != control) {
-                            Release5F3090(control);
+                            Release(control);
                             control = h->mControl;
                             control->AddRef();
-                            batch = (Batch5F3090*)h->mObject;
+                            batch = (Batch*)h->mObject;
                         }
                     }
                     filled = 0;
@@ -284,6 +266,6 @@ void SplitWork5F3090(Scheduler5F3090* self) {
                 }
             }
         }
-        Release5F3090(control);
+        Release(control);
     }
 }

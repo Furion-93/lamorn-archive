@@ -1,4 +1,5 @@
 // CListController: see include/ui/ListControllerComponent.h. Rebuild is in ListControllerRebuild.cpp.
+#include "math/Constants.h"
 #include "ui/ListControllerComponent.h"
 #include "ui/ComponentLinks.h"
 #include "ui/MessageRecord.h"
@@ -14,13 +15,12 @@ TPropsComponent<ListControllerProps>::~TPropsComponent() __asm__("Fn_71002ED5C4"
 extern u8 vt_CListController[] __asm__("g_71017DD8B8");  // 0x71017DD8B8
 extern u8 vt_BoolValue[] __asm__("g_71017DE650");
 extern u8 vt_BoolValueBlock[] __asm__("g_71017C3D70");
-extern const f32 kEpsilon __asm__("g_71013BEEAC");  // 0x71013BEEAC, 1e-5
 
 u32 GetInputDisabledMessage() __asm__("Fn_710032CC48");  // 0x710032CC48, 4fa24219 (item.disable_input), with a bool
 u32 GetResetItemMessage() __asm__("Fn_71005EEAB0");      // 0x71005EEAB0, 4baef0b1 (item.reset_initial_state)
 
 extern const u32 kNoState __asm__("g_71013CFA08");       // 0x71013CFA08
-void SendToEntity(CEntityComponent* entity, MessageType type, const ConnectionArgs& args)
+void PostSharedEvent(CEntityComponent* entity, MessageType type, const ConnectionArgs& args)
     __asm__("_Z15PostSharedEventP14EventSender566jRK10TSharedPtrIvE");  // 0x7100566998
 
 [[gnu::always_inline]] static inline void InitTicker(Ticker& ticker, CListController* target,
@@ -171,7 +171,7 @@ void CListController::OnStateChange(StateContext* ctx, Message* msg) {  // hot
     if (!setting || !((CEntityComponent*)setting)->mEntity)
         return;
     ConnectionArgs empty(ConnectionArgs::Direct{});
-    SendToEntity((CEntityComponent*)((CEntityComponent*)setting)->mEntity, type, empty);
+    PostSharedEvent((CEntityComponent*)((CEntityComponent*)setting)->mEntity, type, empty);
 }
 
 // The items get it with the next tick, unless it is switched off.
@@ -346,7 +346,7 @@ void CListController::Tick(StateContext* ctx, f32 dt) {
     if (mSlots.mCount == 0)
         return;
     s32 index = -1;
-    u32 candidate = 0xFFFFFFFF;
+    u32 candidate = kNullHandle;
     for (s64 i = 0; i != mSlots.mCount; i++) {
         CMenuItem* item = FindMenuItem(ctx, mSlots.mData[i]);
         if (!item)
@@ -354,7 +354,7 @@ void CListController::Tick(StateContext* ctx, f32 dt) {
         u32 state = item->GetState();
         if (state == CMenuItem::kFocused) {
             index = i;
-            candidate = 0xFFFFFFFF;
+            candidate = kNullHandle;
             break;
         }
         if (candidate != (u32)-1)

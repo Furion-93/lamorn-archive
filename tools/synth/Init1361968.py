@@ -1,6 +1,6 @@
 # Entry states for Init1361968 (0x7101361968), hand-made: generated inputs never get through the parameter /
 # entity lookups. The owner's link list is empty or has kept entries, Init13622F4 (stubbed) says ready or not
-# (then the retry event is posted; the self's type comes from its vtable), the parameter set maps the four
+# (then the message XDEL is posted; the self's type comes from its vtable), the parameter set maps the four
 # keys to entities that are alive with the right type, missing or of another type (each entity's GetTypeId is
 # a distinct stand-in function whose stubbed result RETS give). The animation entity has three event
 # definitions and slots, the stubbed Fn_7100A9B500 returns a listener whose +0x90 hands back a handle (x8).

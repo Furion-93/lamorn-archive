@@ -16,7 +16,7 @@ struct TwoSharedObject {
     RefCounted* mRefB;  // 0x30
 };
 
-extern u8 G_71017E3790[] __asm__("g_71017E3790");
+extern u8 vt_ImageRendererBase[] __asm__("g_71017E3790");
 
 void DeletingTwoShared(TwoSharedObject* self) __asm__("Fn_71010ECE68");
 // 0x71010ECE68
@@ -25,7 +25,7 @@ void DeletingTwoShared(TwoSharedObject* self) { // hot
         self->mRefB->Destroy();  // warm 1
     if (__atomic_sub_fetch(&self->mRefA->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
         self->mRefA->Destroy();  // warm 1
-    self->mVtable = G_71017E3790;
+    self->mVtable = vt_ImageRendererBase;
     if (__atomic_sub_fetch(&self->mBaseRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
         self->mBaseRef->Destroy();  // warm 2
     Allocator* heap = gHeapRegions.owners[((uintptr_t)self - gHeapRegions.base) >> 20];
@@ -43,7 +43,7 @@ void DtorTwoShared(TwoSharedObject* self) { // hot 100000
         self->mRefB->Destroy();  // warm 1
     if (__atomic_sub_fetch(&self->mRefA->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
         self->mRefA->Destroy();  // warm 1
-    self->mVtable = G_71017E3790;
+    self->mVtable = vt_ImageRendererBase;
     if (__atomic_sub_fetch(&self->mBaseRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
         self->mBaseRef->Destroy();  // warm 2
 }

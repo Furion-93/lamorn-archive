@@ -2,11 +2,13 @@
 // What the renderers of models have in common (ui/ModelRenderer.h, ui/SpriteRenderer.h, ui/ModelListRenderer.h): the
 // node of a model, its colours and its two animations. Names are guesses.
 #include "ui/ImageRenderer.h"
+#include "ui/SceneCalls.h"
+#include "util/NameHash.h"
 #include "util/SharedHandle.h"
 
 // an entry of an enumeration that the assets define
 struct [[gnu::packed]] IdGuid {
-    static constexpr u32 kNone = 0x1344B4AA;
+    static constexpr u32 kNone = kNoNameHash;
 
     u32 mId;                 // 0x00
     AssetGuid mEnumeration;  // 0x04
@@ -292,7 +294,7 @@ void NodeCommand188(ModelNode* node, u32 index) __asm__("Fn_7100DBF770");  // 0x
 
 // what the scene of an entity is known as to the asset loader
 static inline const AssetGuid* GetSceneKey(const EntityInfo* entity) {
-    return (const AssetGuid*)((const u8*)entity->calls + 0x10);
+    return (const AssetGuid*)entity->calls->mSceneKey;
 }
 const AssetGuid* SceneKeyOf(const EntityInfo* entity) __asm__("Fn_710049BE64");  // 0x710049BE64, the same
 
@@ -362,7 +364,7 @@ struct LoadedModel {
 // loads the model (or takes it, if it is loaded) for its bounds
 [[gnu::always_inline]] static inline const Aabb* FindModelBounds(AssetLoader* loader, const AssetGuid* model,
                                                                  const AssetGuid* sceneKey) {
-    LoadedModel loaded(loader->Load(MakeRequest(0x434D444C, model, sceneKey)));  // 'CMDL'
+    LoadedModel loaded(loader->Load(MakeRequest('CMDL', model, sceneKey)));
     return &loaded.mModel->mBounds;
 }
 const Aabb* LoadModelBounds(AssetLoader* loader, const AssetGuid* model, const AssetGuid* sceneKey);  // 0x7100A11F80

@@ -3,6 +3,7 @@
 // 0x24), of one part of the model or of all. Without an intensity both are switched off. What the texture shows is not
 // known; that it is a texture and a colour follows from the values and is a guess, like all names.
 #include "FindValue324EE0.h"
+#include "game/EntityWorld.h"
 
 static constexpr u32 kTexturePlace = 0x44465052;  // a type of parameter
 static constexpr s32 kColorKey = 0x24;            // in the static table, gives the type of the colour
@@ -61,15 +62,10 @@ struct View {
     Exposure* mExposure;  // 0x48
 };
 
-struct World {
-    u8 _00[0x6F0280];
-    View* mView;  // 0x6F0280
-};
-
-void SendTextureParams(World* ctx, ParamSink* sink, const TextureDesc* desc, u16 extra) __asm__("fn_7100324EE0");
+void SendTextureParams(EntityWorld* ctx, ParamSink* sink, const TextureDesc* desc, u16 extra) __asm__("fn_7100324EE0");
 
 // 0x7100324EE0
-void SendTextureParams(World* ctx, ParamSink* sink, const TextureDesc* desc, u16 extra) {
+void SendTextureParams(EntityWorld* ctx, ParamSink* sink, const TextureDesc* desc, u16 extra) {
     s32 rawPart = desc->mPart;
     s32 part = desc->mHasPart ? rawPart : -1;
     f32 intensity = desc->mIntensity;
@@ -96,32 +92,32 @@ void SendTextureParams(World* ctx, ParamSink* sink, const TextureDesc* desc, u16
     }
     u8 options = desc->mFlags;
     if (options & kUsesExposure)
-        intensity *= ctx->mView->mExposure->mExposure;  // count 500
+        intensity *= ((View*)ctx->mDrawContext)->mExposure->mExposure;  // count 500
     Color color = ScaleColor(&desc->mColor, intensity);
     f32 sx = desc->mScaleX;
-    f32 v0, v1 = sx, v2, v3;
+    f32 scaleX, moveX = sx, scaleY, moveY;
     if (options & kHasNoPlace) {
-        v0 = 0.f;  // cold
-        v2 = 0.f;  // cold
-        v3 = 0.f;  // cold
+        scaleX = 0.f;  // cold
+        scaleY = 0.f;  // cold
+        moveY = 0.f;  // cold
     } else {
         f32 ox = desc->mOffsetX;
         f32 oy = desc->mOffsetY;
         f32 sy = desc->mScaleY;
         f32 mirrored = (options & kNotMirrored) ? 0.f : 1.f;
         f32 sign = mirrored * -2.f + 1.f;
-        v0 = sign * sx;
-        v1 = sx * (mirrored - ox);
-        v2 = sign * sy;
-        v3 = (mirrored - oy) * sy;
+        scaleX = sign * sx;
+        moveX = sx * (mirrored - ox);
+        scaleY = sign * sy;
+        moveY = (mirrored - oy) * sy;
     }
     u16 paramFlags = part == -1;
     MaterialParam param;
     param.mKey = MakeKey(kTexturePlace, part);
-    param.mValues[0] = v0;
-    param.mValues[1] = v1;
-    param.mValues[2] = v2;
-    param.mValues[3] = v3;
+    param.mValues[0] = scaleX;
+    param.mValues[1] = moveX;
+    param.mValues[2] = scaleY;
+    param.mValues[3] = moveY;
     param.mFlags = paramFlags;
     param.mExtra = extra;
     sink->Send(param);

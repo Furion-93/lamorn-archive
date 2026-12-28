@@ -2,6 +2,7 @@
 // The renderer of an ImageWidget that shows a model whose clips can be played by name (type b93bfeb8, vtable
 // 0x71017F9DE8). Names are guesses.
 #include "ui/ModelNode.h"
+#include "util/HeapArray.h"
 
 static constexpr u32 kTypeSprite = 0xB93BFEB8;
 
@@ -41,11 +42,7 @@ struct ClipPlayer {
     u8 _44[0x68 - 0x44];
 };
 
-struct ClipList {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    void* mData;    // 0x08, 0x28 bytes each
-};
+struct ClipList : HeapArray<void> {};
 
 struct SpriteEvents {
     void* mFirst;  // 0x00

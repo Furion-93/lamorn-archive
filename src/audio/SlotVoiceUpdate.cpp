@@ -2,8 +2,10 @@
 // (occlusion, slot, sound, mixer channel and sound states), routing to the buses, panning, and the
 // engine sound's output. Names are guesses.
 #include "audio/SlotVoice.h"
+#include "math/Constants.h"
 #include "util/FastMath.h"
 #include "util/Heap.h"
+#include "util/NameHash.h"
 
 namespace nn::audio {
 void SetVoiceVolume(VoiceType* voice, f32 volume);
@@ -11,7 +13,6 @@ void SetVoiceVolume(VoiceType* voice, f32 volume);
 
 void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
 
-extern const f32 kMinFrameTime;            // 0x71013BEEAC, 1e-5
 extern const f32 kIdentity34[12];          // 0x71013C0168
 extern const f32 kZero3[3];                // 0x71013BFA7C
 extern const ListenerId kDefaultListener;  // 0x71013CB294
@@ -28,7 +29,7 @@ extern u8 gAudioListenerEnabled;  // 0x7101850DD8
 extern u8 gAudioListenerReady;    // 0x7101850DD9
 extern u8 gAudioListenerMuted;    // 0x7101850DDC
 
-// output modes (by AudioSlot::mUnk56): {gain, ?, scale}
+// output modes (by AudioSlot::mOutputMode): {gain, ?, scale}
 struct OutputModeGain {
     f32 mGain;
     f32 unk04;
@@ -39,23 +40,9 @@ extern f32 gDopplerScale;    // 0x7101826994
 extern f32 gSpeedOfSound;    // 0x7101826998
 extern f32 gMaxDopplerSpeed;  // 0x710182699C
 
-static constexpr u32 kAnyListener = 0x1344B4AA;
+static constexpr u32 kAnyListener = kNoNameHash;
 
-// the engine fields the voices read
 static inline u32 EngineFlags(AudioEngine* e) { return e->mFlags; }
-static inline f32 EngineRange(AudioEngine* e) { return *(f32*)(e->unk010 + 0x0); }
-static inline f32 EngineOcclusionGain(AudioEngine* e) { return *(f32*)(e->unk010 + 0x4); }
-static inline const MixerFilter* EngineOcclusionFilter(AudioEngine* e) { return (const MixerFilter*)(e->unk010 + 0x8); }
-
-// the slot fields only the voices read
-static inline const MixerFilter* SlotFilter(AudioSlot* s, s32 i) { return (const MixerFilter*)((u8*)s + 0x1E0) + i; }
-static inline f32 SlotInput(AudioSlot* s, u32 i) { return ((f32*)((u8*)s + 0x348))[i]; }
-static inline bool SlotFlag5C(AudioSlot* s) { return ((u8*)s)[0x5C] != 0; }
-static inline f32 SlotF32(AudioSlot* s, u32 offset) { return *(f32*)((u8*)s + offset); }
-static inline s32 SlotGainCount(AudioSlot* s) { return *(s32*)((u8*)s + 0x398); }
-static inline const f32* SlotGainData(AudioSlot* s) { return *(f32**)((u8*)s + 0x3A0); }
-static inline f32 SlotSpeakerGain(AudioSlot* s, s32 i) { return ((f32*)((u8*)s + 0x3A8))[i]; }
-static inline const MixerFilter* ItemFilter(SlotVoice::Owner* o, s32 i) { return (const MixerFilter*)((u8*)o + 0x1E0) + i; }
 
 // a sound state as the voices see it (0x1A8 bytes, gAudioUnk50DF0)
 struct VoiceSoundState {
@@ -145,12 +132,6 @@ struct VoiceRoutes {
         u8 mFlag;
     } mItems[4];
 };
-// a send of an engine sound (Sound+0xDC, 4 of them)
-struct VoiceSend {
-    s32 mBus;
-    f32 mGains[2];
-    u8 mFlag;
-};
 
 void ApplyMixerRules(void* rules, u8 channel, VoiceMix* mix);  // 0x7100DD5A40
 void RouteVoice(void* router, u8 channel, const VoicePosition* position, VoiceMix* mix, MixerStates* states, VoiceRoutes* out);  // 0x71002D76C0
@@ -238,12 +219,12 @@ static inline u32 GetCacheRate(SlotVoice::Owner* item) {
     if (!cache) {
         if (!item->mHasRes || !item->IsLoaded())
             return 48000;
-        cache = *(SlotSoundCache**)((u8*)GetAssetCache(&item->mRes) + 8);
+        cache = GetAssetCache(&item->mRes)->mCache;
         item->mCache = cache;
         if (!cache)
             return 48000;
     }
-    return *(u32*)((u8*)cache + 0xC);
+    return cache->mSampleRate;
 }
 
 // make room for one more filter
@@ -313,10 +294,10 @@ static inline void AddFilter(VoiceFilters& filters, const MixerFilter* f, const 
 // add a filter of a sound state (merged inline; filters of the same kind combine)
 [[gnu::always_inline]] static inline void AddStateFilter(VoiceFilters& filters, const MixerFilter& f) {
     for (VoiceFilter *it = filters.begin(), *end = filters.end(); it != end; it++) {
-        if (NeedsGain(f.mType) && __builtin_fabsf(f.mGain) < kMinFrameTime)
+        if (NeedsGain(f.mType) && __builtin_fabsf(f.mGain) < kEpsilon)
             return;
         MixerFilter& e = it->mFilter;
-        if (e.mType > 10 || (NeedsGain(e.mType) && __builtin_fabsf(e.mGain) < kMinFrameTime)) {
+        if (e.mType > 10 || (NeedsGain(e.mType) && __builtin_fabsf(e.mGain) < kEpsilon)) {
             e = f;
             it->mSource = 0;
             return;
@@ -458,7 +439,7 @@ static inline void SetChannelGains(VoiceGains& gains, AudioSlot* slot, u32 n) {
     }
     gains.mSize = n;
     for (u32 i = 0; i < n; i++)
-        gains.mBegin[i] = (s32)i >= 0 && (s32)i < SlotGainCount(slot) ? SlotGainData(slot)[i] : 1.0f;
+        gains.mBegin[i] = (s32)i >= 0 && (s32)i < slot->mChannelGains.mCount ? slot->mChannelGains.mData[i] : 1.0f;
 }
 
 // the 12 parameters of a sound state for this slot
@@ -472,7 +453,7 @@ static inline bool EvalStateParams(VoiceSoundState* state, AudioSlot* slot, f32 
     if (level > 0.0f && state->mModulatorCount != 0) {
         p[11] = level;
         for (VoiceSoundState::Modulator *m = state->mModulators, *end = m + state->mModulatorCount; m != end; m++) {
-            f32 x = m->mInput < 16 ? SlotInput(slot, m->mInput) : 0.0f;
+            f32 x = m->mInput < 16 ? slot->mInputs[m->mInput] : 0.0f;
             f32 v = m->mCurve.Evaluate(x, &m->mCache);
             if (m->mTarget == 11)
                 enabled = true;
@@ -542,7 +523,7 @@ static inline void ApplySoundStates(SlotVoiceData* voice, AudioSlot* slot, Voice
             mix.mSpreadAmount = p[11];
         mix.mSpreadScale = mix.mSpreadScale * (p[4] * (state->mSpread - 1.0f) + 1.0f);
         minGain = gain;
-        if (!(__builtin_fabsf(p[5] * state->mPitch) < kMinFrameTime))
+        if (!(__builtin_fabsf(p[5] * state->mPitch) < kEpsilon))
             mix.mPitch = CentsToRatio(p[5] * state->mPitch * item->mUnk8C) * mix.mPitch;
     }
     volume = minGain * volume;
@@ -574,10 +555,10 @@ static inline void ApplyMixerChannel(AudioMixerChannel* ch, VoiceMix& mix, f32& 
 // the slot's filters, or the sound's when the slot has none
 static inline void AddSoundFilters(SlotVoiceData* voice, AudioSlot* slot, VoiceMix& mix) {
     SlotVoice::Owner* item = voice->mOwner;
-    if (SlotFilter(slot, 0)->mType < 11) {
-        AddFilter(mix.mFilters, SlotFilter(slot, 0), 0);
+    if (slot->mFilters[0].mType < 11) {
+        AddFilter(mix.mFilters, &slot->mFilters[0], 0);
     } else {
-        const MixerFilter* own = ItemFilter(item, 0);
+        const MixerFilter* own = &item->mFilters[0];
         f32 frequency = item->mCurves[5].mCount == 0
                             ? own->mFrequency
                             : item->mCurves[5].Evaluate(voice->mTime, &voice->mCaches[5]);
@@ -585,10 +566,10 @@ static inline void AddSoundFilters(SlotVoiceData* voice, AudioSlot* slot, VoiceM
         if (f.mType < 11)
             AddFilter(mix.mFilters, &f, 0);
     }
-    if (SlotFilter(slot, 1)->mType < 11) {
-        AddFilter(mix.mFilters, SlotFilter(slot, 1), 0);
+    if (slot->mFilters[1].mType < 11) {
+        AddFilter(mix.mFilters, &slot->mFilters[1], 0);
     } else {
-        MixerFilter f = *ItemFilter(item, 1);
+        MixerFilter f = item->mFilters[1];
         if (f.mType < 11)
             AddFilter(mix.mFilters, &f, 0);
     }
@@ -596,7 +577,8 @@ static inline void AddSoundFilters(SlotVoiceData* voice, AudioSlot* slot, VoiceM
 
 // update the engine sound's 4 sends from the routes
 static inline void SetSends(Sound* sound, const VoiceRoutes& routes) {
-    VoiceSend* sends = (VoiceSend*)((u8*)sound + 0xDC);
+    // sound->mSends, by its address: through the field the compiler lays this code out differently
+    SoundSend* sends = (SoundSend*)((u8*)sound + 0xDC);
     s32 n = routes.mCount < 4 ? routes.mCount : 4;
     s32 i = 0;
     if (routes.mCount >= 1) {
@@ -604,24 +586,24 @@ static inline void SetSends(Sound* sound, const VoiceRoutes& routes) {
             const auto& r = routes.mItems[i];
             f32 a = DbToGain(r.mVolumes[0]);
             f32 b = DbToGain(r.mVolumes[1]);
-            VoiceSend& s = sends[i];
+            SoundSend& s = sends[i];
             if (s.mBus != r.mBus || !(__builtin_fabsf(a - s.mGains[0]) < 3.0517578e-05f) ||
-                !(__builtin_fabsf(b - s.mGains[1]) < 3.0517578e-05f) || r.mFlag != s.mFlag) {
+                !(__builtin_fabsf(b - s.mGains[1]) < 3.0517578e-05f) || r.mFlag != s.mFixed) {
                 s.mBus = r.mBus;
                 s.mGains[0] = a;
                 s.mGains[1] = b;
-                s.mFlag = r.mFlag;
+                s.mFixed = r.mFlag;
             }
         }
         if (n >= 4)
             return;
     }
     for (; i < 4; i++) {
-        VoiceSend& s = sends[i];
+        SoundSend& s = sends[i];
         if (s.mBus != -1) {
             s.mGains[0] = 0.0f;
             s.mGains[1] = 1.0f;
-            s.mFlag = 0;
+            s.mFixed = 0;
             s.mBus = -1;
         }
     }
@@ -630,12 +612,12 @@ static inline void SetSends(Sound* sound, const VoiceRoutes& routes) {
 // scale every output row by the slot's speaker gains
 static inline void ScaleOutputs(VoiceOutputs& out, AudioSlot* slot) {
     for (f32(*g)[6] = out.mGains, (*end)[6] = g + out.mCount; g != end; g++) {
-        (*g)[0] = SlotSpeakerGain(slot, 0) * (*g)[0];
-        (*g)[1] = SlotSpeakerGain(slot, 0) * (*g)[1];
-        (*g)[2] = SlotSpeakerGain(slot, 1) * (*g)[2];
-        (*g)[3] = SlotSpeakerGain(slot, 1) * (*g)[3];
-        (*g)[4] = SlotSpeakerGain(slot, 2) * (*g)[4];
-        (*g)[5] = SlotSpeakerGain(slot, 3) * (*g)[5];
+        (*g)[0] = slot->mSpeakerGains[0] * (*g)[0];
+        (*g)[1] = slot->mSpeakerGains[0] * (*g)[1];
+        (*g)[2] = slot->mSpeakerGains[1] * (*g)[2];
+        (*g)[3] = slot->mSpeakerGains[1] * (*g)[3];
+        (*g)[4] = slot->mSpeakerGains[2] * (*g)[4];
+        (*g)[5] = slot->mSpeakerGains[3] * (*g)[5];
     }
 }
 
@@ -675,12 +657,12 @@ static inline void PanSimple(SlotVoiceData* voice, AudioSlot* slot, VoiceMix& mi
     g[2] = l * front;
     g[3] = r * front;
     g[4] = range;
-    g[0] = l * rear * SlotSpeakerGain(slot, 0);
-    g[1] = SlotSpeakerGain(slot, 0) * r * rear;
-    g[2] = SlotSpeakerGain(slot, 1) * l * front;
-    g[3] = SlotSpeakerGain(slot, 1) * r * front;
-    g[4] = SlotSpeakerGain(slot, 2) * range;
-    g[5] = SlotSpeakerGain(slot, 3) * 0.0f;
+    g[0] = l * rear * slot->mSpeakerGains[0];
+    g[1] = slot->mSpeakerGains[0] * r * rear;
+    g[2] = slot->mSpeakerGains[1] * l * front;
+    g[3] = slot->mSpeakerGains[1] * r * front;
+    g[4] = slot->mSpeakerGains[2] * range;
+    g[5] = slot->mSpeakerGains[3] * 0.0f;
 }
 
 // the 5.0 panner: fixed polynomial fits of the speaker gains over the direction
@@ -738,7 +720,7 @@ static inline void PanPositioned(SlotVoiceData* voice, AudioSlot* slot, VoiceMix
         center = a * gain;
     }
     // the output kinds of the format
-    u16 format = *(u16*)&voice->mFormat;
+    u16 format = voice->mChannelMask;
     u8 kinds[8];
     u32 n = 0;
     if (format & 1)
@@ -868,7 +850,7 @@ static inline void PanPositioned(SlotVoiceData* voice, AudioSlot* slot, VoiceMix
             g[3] = 0.0f;
             g[5] = 0.0f;
             g[4] = center;
-        } else if (!(__builtin_fabsf(mix.mSpreadScale) < kMinFrameTime)) {
+        } else if (!(__builtin_fabsf(mix.mSpreadScale) < kEpsilon)) {
             // the speaker of this output kind sits off the sound's position
             const f32* o = kind < 6 ? kSpeakerDirections[kind] : kZero3;
             f32 s0 = o[0] * mix.mSpreadScale, s1 = o[1] * mix.mSpreadScale, s2 = o[2] * mix.mSpreadScale;
@@ -903,19 +885,19 @@ static inline void PanVoice(SlotVoiceData* voice, AudioSlot* slot, VoiceMix& mix
     const void* format = &voice->mFormat;
     if (!(voice->mOwner->mFlags & 4)) {
         if (!(slot->mFlags57 & 1)) {
-            if (((u8*)&voice->mFormat)[2] < 2 && !(*(u16*)format & 8)) {
+            if (voice->mChannels < 2 && !(*(u16*)format & 8)) {
                 PanSimple(voice, slot, mix);
             } else {
                 PanStereo(format, mix.mPan, &voice->mOutputs);
                 ScaleOutputs(voice->mOutputs, slot);
             }
             if (routed) {
-                PanListener(format, SlotFlag5C(slot), mix.mPan, listener, &voice->mSends);
+                PanListener(format, slot->mPanMode != 0, mix.mPan, listener, &voice->mSends);
                 ScaleOutputs(voice->mSends, slot);
             }
             return;
         }
-        bool flag = SlotFlag5C(slot);
+        bool flag = slot->mPanMode != 0;
         if (!(slot->mFlags58 & 1)) {
             if (!(slot->mFlags58 & 2))
                 PanListener(format, flag, mix.mPan, listener, &voice->mOutputs);
@@ -1022,31 +1004,33 @@ void SlotVoiceData::Update(f32 dt, AudioMixerChannels* channels) {
         mix.mGains.mHeap.mCount = 0;
         mix.mGains.mHeap.mCapacity = 0;
         mix.mGains.mHeap.mData = nullptr;
-        mix.mFront = SlotF32(slot, 0x78);
+        mix.mFront = slot->mFront;
         mix.mVolume = 1.0f;
         mix.mPitch = 1.0f;
         mix.mGain = 1.0f;
         mix.mUnk34 = (slot->mFlags & 0xC) != 0;
         mix.mPan[0] = 0.0f;
         mix.mPan[1] = 0.0f;
-        mix.mRange = MinRange(MinRange(item->mRange, SlotF32(slot, 0xA0)), EngineRange(engine));
+        mix.mRange = MinRange(MinRange(item->mRange, slot->mRange), engine->mRange);
         mix.mSpreadAmount = 0.0f;
-        mix.mSpreadScale = SlotF32(slot, 0x88) * item->mSpreadScale;
-        mix.mSpread = item->mSpread >= 0.0f ? item->mSpread : SlotF32(slot, 0x8C);
+        mix.mSpreadScale = item->mSpreadScale * slot->mSpreadScale;
+        mix.mSpread = item->mSpread >= 0.0f ? item->mSpread : slot->mSpread;
         mix.mFilters.mBegin = mix.mFilters.mInline.mItems;
         mix.mGains.mBegin = mix.mGains.mInline.mItems;
 
         // volume and pitch from the sound's curves
         f32 c0 = item->mCurves[0].Evaluate(mTime, &mCaches[0]);
-        f32 mode = slot->mUnk56 < 4 ? gOutputModeGains[slot->mUnk56].mGain * gOutputModeGains[slot->mUnk56].mScale : 1.0f;
-        f32 volume = envelope * c0 * mVolume * SlotF32(slot, 0x60) * slot->mVolume * mode;
+        f32 mode = slot->mOutputMode < 4 ? gOutputModeGains[slot->mOutputMode].mGain *
+                                               gOutputModeGains[slot->mOutputMode].mScale
+                                         : 1.0f;
+        f32 volume = envelope * c0 * mVolume * slot->mVolumeScale * slot->mVolume * mode;
         mix.mVolume = volume;
         f32 c1 = mOwner->mCurves[1].Evaluate(mTime, &mCaches[1]);
         f32 bend = Clamp(c1 + mSlot->mPitch, -1.0f, 1.0f);
         mix.mPitch = CentsToRatio(mPitch + mOwner->mUnk8C * bend) * mSlot->mPitchScale;
 
-        if (SlotGainCount(mSlot) > 0)
-            SetChannelGains(mix.mGains, mSlot, ((u8*)&mFormat)[3]);
+        if (mSlot->mChannelGains.mCount > 0)
+            SetChannelGains(mix.mGains, mSlot, mGroups);
         PushEmptyFilter(mix.mFilters);
         PushEmptyFilter(mix.mFilters);
         mix.mSendVolumes[0] = 0.0f;
@@ -1063,7 +1047,7 @@ void SlotVoiceData::Update(f32 dt, AudioMixerChannels* channels) {
             } else {
                 f32 approach = Clamp(slot->mOutApproach, -gMaxDopplerSpeed, gMaxDopplerSpeed);
                 f32 k;
-                if (__builtin_fabsf(gSpeedOfSound - approach) < kMinFrameTime) {
+                if (__builtin_fabsf(gSpeedOfSound - approach) < kEpsilon) {
                     k = 15.0f;
                 } else {
                     f32 listener = Clamp(slot->mOutListener, -gMaxDopplerSpeed, gMaxDopplerSpeed);
@@ -1081,12 +1065,12 @@ void SlotVoiceData::Update(f32 dt, AudioMixerChannels* channels) {
         f32 occlusion = slot->mOcclusionOut;
         f32 gainOut = slot->mGainOut;
         if (occlusion > 0.0f) {
-            MixerFilter f = BlendFilter(occlusion, EngineOcclusionFilter(engine), GetCacheRate(item));
+            MixerFilter f = BlendFilter(occlusion, &engine->mOcclusionFilter, GetCacheRate(item));
             s32 source = 1;
             if (f.mType < 11)
                 AddFilter(mix.mFilters, &f, source);
             slot = mSlot;
-            mix.mVolume = mix.mVolume * (occlusion * (EngineOcclusionGain(engine) - 1.0f) + 1.0f);
+            mix.mVolume = mix.mVolume * (occlusion * (engine->mOcclusionGain - 1.0f) + 1.0f);
         }
         AddSoundFilters(this, slot, mix);
         if (ch)
@@ -1157,7 +1141,7 @@ void SlotVoiceData::Update(f32 dt, AudioMixerChannels* channels) {
         SetSoundSends(sound, engine, &mSends, rangeGain);
         SetSoundVolumePitch(sound, engine, &mix.mVolume);
         UpdateSoundVoices(sound, engine);
-        f32 newRate = Clamp(mix.mPitch * (f32)(s32)sound->unkBC, 0.0f, 768000.0f);
+        f32 newRate = Clamp(mix.mPitch * (f32)(s32)sound->mSampleRate, 0.0f, 768000.0f);
         mSampleRate = (s32)newRate;
         if ((s32)newRate <= rate)
             rate = (s32)newRate;
@@ -1175,13 +1159,13 @@ end:
         if (mUnk28 <= 0.0f) {
             mState = 2;
         } else {
-            sound->unk11C[0] = 0.0f;
+            sound->mAppliedVolume = 0.0f;
             sound->mVolume = 0.0f;
             if (sound->mVoiceCount != 0 && !(sound->mFlags & Sound::kStopping)) {
                 for (s32 index : sound->voices()) {
                     VoiceSlot* vs = &engine->mVoiceSlots.mData[index];
-                    if (vs->unk0C != 0.0f) {
-                        vs->unk0C = 0.0f;
+                    if (vs->mVolume != 0.0f) {
+                        vs->mVolume = 0.0f;
                         vs->mFlags |= 0x10;
                         nn::audio::SetVoiceVolume(&engine->mVoiceTypes.mPtr[index], 0.0f);
                     }

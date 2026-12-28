@@ -1,5 +1,5 @@
 // Whether an active object (state 0x1B) whose info allows it has all its items ready
-// (Owner7BC410::AllReady). Names are guesses.
+// (Owner::AllReady). Names are guesses.
 #include "types.h"
 
 struct Info {
@@ -9,18 +9,18 @@ struct Info {
     u8 mAllowed;   // 0x4D
 };
 
-struct Owner7BC410 {
+struct Owner {
     u8 _00[0x1C];
     u8 mState;    // 0x1C, state in the top 5 bits
     u8 _1D[0x30 - 0x1D];
     Info* mInfo;  // 0x30
 
-    bool AllReady();      // 0x71007BC410
-    bool ReadyChecked();  // 0x71009611A0
+    bool AllReady() __asm__("_ZN11Owner7BC4108AllReadyEv");           // 0x71007BC410
+    bool ReadyChecked() __asm__("_ZN11Owner7BC41012ReadyCheckedEv");  // 0x71009611A0
 };
 
 // 0x71009611A0
-bool Owner7BC410::ReadyChecked() {
+bool Owner::ReadyChecked() {
     if ((mState & 0xF8) != 0xD8)
         return false;
     Info* info = mInfo;

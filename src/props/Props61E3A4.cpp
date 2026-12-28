@@ -7,13 +7,13 @@ void Fn_71004C7AD8(void* out, CInputStream& in, const LooseDataScope& scope) __a
 struct Props61E3A4 {
     u8 _00[0x8];
     u8 mUnk08[0x30];         // 0x08
-    StreamSharedRef mUnk38;  // 0x38
+    StreamSharedRef mRef38;  // 0x38
     StreamVec3 mUnk48;       // 0x48
     u8 _54[0x4];
     u8 mUnk58[0x30];         // 0x58
     StreamVec3 mUnk88;       // 0x88
     u8 _94[0x4];
-    StreamCurve mUnk98;      // 0x98
+    StreamCurve mCurve98;    // 0x98
     f32 mUnkC8;              // 0xC8
     f32 mUnkCC;              // 0xCC
     f32 mUnkD0;              // 0xD0
@@ -37,7 +37,7 @@ void ReadProps61E3A4(Props61E3A4* p, CInputStream& in, const LooseDataScope& sco
             Fn_71004C7AD8(&p->mUnk08, in, scope);
             break;
         case 0xB4871748:
-            ReadSharedRef(&p->mUnk38, in, scope);
+            ReadSharedRef(&p->mRef38, in, scope);
             break;
         case 0x2E327AB8:
             ReadFloat(&p->mUnkD4, in, scope);
@@ -81,7 +81,7 @@ void ReadProps61E3A4(Props61E3A4* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnkDD, in, scope);
             break;
         case 0x47108BDE:
-            ReadCurveInto(&p->mUnk98, in, scope);
+            ReadCurveInto(&p->mCurve98, in, scope);
             break;
         default:
             in.Skip(size);

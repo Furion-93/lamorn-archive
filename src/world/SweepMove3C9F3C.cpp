@@ -60,7 +60,7 @@ WheelPlace PlaceWheel(TwoWheelerDriver* driver, World* world, TwoWheeler* vehicl
         from.m[0][3] += offset.x;
         from.m[1][3] += offset.y;
         from.m[2][3] += offset.z;
-        if (!(total > 0.0f) || __builtin_fabsf(0.0f - total) < kSmall) {
+        if (!(total > 0.0f) || __builtin_fabsf(0.0f - total) < kEpsilon) {
             Body* body = wheel->mBody;
             if (TouchesAnything(world, &body->mIgnored, body, body->mNext.mShape, &pose))
                 goto done;
@@ -105,7 +105,7 @@ WheelPlace PlaceWheel(TwoWheelerDriver* driver, World* world, TwoWheeler* vehicl
             }
         }
         f32 way = distance + kCastMarginBack;
-        if (way < 0.0f && __builtin_fabsf(above) < kSmall)
+        if (way < 0.0f && __builtin_fabsf(above) < kEpsilon)
             way = 0.0f;
         if (way < 0.0f)
             goto done;
@@ -125,7 +125,7 @@ WheelPlace PlaceWheel(TwoWheelerDriver* driver, World* world, TwoWheeler* vehicl
         {
             Vec3 now = chassisBody->mNext.LocalPos();
             Body* wheelBody = wheel->mBody;
-            if (!IsNear(chassis->mPos, now, kNear)) {
+            if (!IsNear(chassis->mPos, now, kNearEpsilon)) {
                 Vec3 move = {chassis->mPos.x - now.x, chassis->mPos.y - now.y, chassis->mPos.z - now.z};
                 u32 self = wheelBody->mHandle;
                 for (ContactPair *it = result.mContacts.begin(), *end = result.mContacts.end(); it != end; ++it) {

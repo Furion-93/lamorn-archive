@@ -15,17 +15,17 @@ void ReadProps47A1B0(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct Props479808 {
     u8 _00[0x8];
-    u8 mUnk08[0x8];      // 0x08
-    StreamGuid mUnk10;   // 0x10
-    StreamCurve mUnk20;  // 0x20
-    StreamVec4 mUnk50;   // 0x50
-    u8 mUnk60[0xF8];     // 0x60
-    u8 mUnk158[0x2C];    // 0x158
-    u8 mUnk184[0xC];     // 0x184
-    u8 mUnk190[0x4];     // 0x190
-    f32 mUnk194;         // 0x194
-    u32 mUnk198;         // 0x198
-    bool mUnk19C;        // 0x19C
+    u8 mProps08[0x8];      // 0x08
+    StreamGuid mAsset10;   // 0x10
+    StreamCurve mCurve20;  // 0x20
+    StreamVec4 mUnk50;     // 0x50
+    u8 mProps60[0xF8];     // 0x60
+    u8 mProps158[0x2C];    // 0x158
+    u8 mProps184[0xC];     // 0x184
+    u8 mProps190[0x4];     // 0x190
+    f32 mUnk194;           // 0x194
+    u32 mEnum198;          // 0x198
+    bool mUnk19C;          // 0x19C
 };
 
 void ReadProps479808(Props479808* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100479808");
@@ -38,29 +38,29 @@ void ReadProps479808(Props479808* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();
         switch (id) {
         case 0xFAC3254F:
-            ReadProps479A58(&p->mUnk60, in, scope);
+            ReadProps479A58(&p->mProps60, in, scope);
             break;
         case 0xA2DC33CF:
-            ReadProperties479EF4(&p->mUnk184, in, scope);
+            ReadProperties479EF4(&p->mProps184, in, scope);
             break;
         case 0x6B4810C5:
-            ReadProperties47A0A4(&p->mUnk08, in, scope);
+            ReadProperties47A0A4(&p->mProps08, in, scope);
             break;
         case 0xBE6878BB:
-            ReadCurveInto(&p->mUnk20, in, scope);
+            ReadCurveInto(&p->mCurve20, in, scope);
             break;
         case 0xD9538D41:
-            ReadProps47A1B0(&p->mUnk158, in, scope);
+            ReadProps47A1B0(&p->mProps158, in, scope);
             break;
         case 0xA221FEDB:
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk10 = tmp;
+                p->mAsset10 = tmp;
             }
             break;
         case 0x5A6F13D5:
-            ReadProperties479FCC(&p->mUnk190, in, scope);
+            ReadProperties479FCC(&p->mProps190, in, scope);
             break;
         case 0xD3686786:
             {
@@ -73,7 +73,7 @@ void ReadProps479808(Props479808* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnk19C, in, scope);
             break;
         case 0x23A8E101:
-            p->mUnk198 = ReadEnum37B990(in);
+            p->mEnum198 = ReadEnum37B990(in);
             break;
         case 0x65632612:
             ReadFloat(&p->mUnk194, in, scope);

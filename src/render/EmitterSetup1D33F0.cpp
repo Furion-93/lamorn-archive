@@ -57,12 +57,12 @@ INLINE void FillBolts(ElectricSystem* self, ParticleRenderState* state) {
         Bolt* bolt = self->mBolts[index].mBolt;
         SetBolt(state->mElectric, index, &bolt->mPoints, &bolt->mBranches);
         if (self->mDesc->mUnk29A)
-            state->mElectric->mBolts[active->mIndex].mBolt->mUnk2C = bolt->mUnkCF;
+            state->mElectric->mBolts.mData[active->mIndex].mBolt->mUnk2C = bolt->mUnkCF;
         const Color* systemColor = (const Color*)self->mColor;
         const Color* boltColor = (const Color*)bolt->mColor;
         if (IsWhite(*systemColor) && IsWhite(*boltColor))
             continue;
-        BoltPoints& points = state->mElectric->mBolts[active->mIndex].mBolt->mPoints;
+        BoltPoints& points = state->mElectric->mBolts.mData[active->mIndex].mBolt->mPoints;
         Color color = MultiplyColors(systemColor, boltColor);
         for (s32 i = 0; i < points.mCount; i++) {
             Color* pointColor = (Color*)points.mData[i].mColor;
@@ -72,7 +72,7 @@ INLINE void FillBolts(ElectricSystem* self, ParticleRenderState* state) {
 }
 
 INLINE void SetValues(ElectricRenderData* data, GraphContext* ctx) {
-    ValueRef* ref = data->mValueRefs;
+    const ValueRef* ref = data->mValueRefs;
     for (s32 i = 0; i < data->mNumValueRefs; i++, ref++) {
         if (ref->IsSet()) {
             ElectricRenderData::ValueSetter set = data->mValueSetters[i];

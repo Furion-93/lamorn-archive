@@ -3,8 +3,8 @@
 #include "stream/PropertyReaders.h"
 
 struct Props57ADB8 {
-    IdAndGuid mUnk00;  // 0x00
-    bool mUnk14;       // 0x14
+    IdAndGuid mIdGuid00;  // 0x00
+    bool mUnk14;          // 0x14
 };
 
 void ReadProps57ADB8(Props57ADB8* p, CInputStream& in, const LooseDataScope& scope);
@@ -21,7 +21,7 @@ void ReadProps57ADB8(Props57ADB8* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk00 = tmp;
+                p->mIdGuid00 = tmp;
             }
             break;
         case 0xCF27253B:

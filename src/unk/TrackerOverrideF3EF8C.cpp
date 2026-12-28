@@ -1,9 +1,9 @@
-// Setters of the two override values of Tracker8635A4 (src/unk/SmallHelpersW2c.cpp): a negative value
+// Setters of the two override values of Tracker (src/unk/SmallHelpersW2c.cpp): a negative value
 // clears the override; the listener then hears whether the tracked values changed. Names are guesses.
 #include "types.h"
 #include "util/Opaque.h"
 
-struct TrackerF3EF8C;
+struct Tracker;
 
 struct Listener {
     virtual void Unk00();
@@ -16,10 +16,10 @@ struct Node {
     Listener* mListener;  // 0x08
 };
 
-// Tracker8635A4::HasChanged
-bool HasChangedF3EF8C(TrackerF3EF8C* self) __asm__("_ZN13Tracker8635A410HasChangedEv");
+// Tracker::HasChanged
+bool HasChangedF3EF8C(Tracker* self) __asm__("_ZN13Tracker8635A410HasChangedEv");
 
-struct TrackerF3EF8C {
+struct Tracker {
     u8 mUnk00[0x40];
     Node mNode;        // 0x40
     u8 mUnk50[0x1A4 - 0x50];
@@ -28,12 +28,12 @@ struct TrackerF3EF8C {
     f32 mOverrideB;    // 0x1AC
     u8 mHasOverrideB;  // 0x1B0
 
-    void SetOverrideA(f32 value);  // 0x7100F3EF8C
-    void SetOverrideB(f32 value);  // 0x7100F3EFF0
+    void SetOverrideA(f32 value) __asm__("_ZN13TrackerF3EF8C12SetOverrideAEf");  // 0x7100F3EF8C
+    void SetOverrideB(f32 value) __asm__("_ZN13TrackerF3EF8C12SetOverrideBEf");  // 0x7100F3EFF0
 };
 
 // 0x7100F3EF8C
-void TrackerF3EF8C::SetOverrideA(f32 value) {  // hot
+void Tracker::SetOverrideA(f32 value) {  // hot
     u8 has;
     if (value < 0.0f) {
         has = false;
@@ -51,7 +51,7 @@ void TrackerF3EF8C::SetOverrideA(f32 value) {  // hot
 }
 
 // 0x7100F3EFF0
-void TrackerF3EF8C::SetOverrideB(f32 value) {  // hot
+void Tracker::SetOverrideB(f32 value) {  // hot
     u8 has;
     if (value < 0.0f) {
         has = false;

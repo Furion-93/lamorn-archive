@@ -4,13 +4,13 @@
 
 struct Props91BCE4 {
     u8 _00[0x8];
-    StreamGuid mUnk08;  // 0x08
-    bool mUnk18;        // 0x18
-    bool mUnk19;        // 0x19
-    bool mUnk1A;        // 0x1A
-    bool mUnk1B;        // 0x1B
-    bool mUnk1C;        // 0x1C
-    bool mUnk1D;        // 0x1D
+    StreamGuid mAsset08;  // 0x08
+    bool mUnk18;          // 0x18
+    bool mUnk19;          // 0x19
+    bool mUnk1A;          // 0x1A
+    bool mUnk1B;          // 0x1B
+    bool mUnk1C;          // 0x1C
+    bool mUnk1D;          // 0x1D
 };
 
 void ReadProps91BCE4(Props91BCE4* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710091BCE4");
@@ -32,7 +32,7 @@ void ReadProps91BCE4(Props91BCE4* p, CInputStream& in, const LooseDataScope& sco
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mAsset08 = tmp;
             }
             break;
         case 0x2EBE77F5:

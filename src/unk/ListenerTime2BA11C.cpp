@@ -2,11 +2,8 @@
 // times (+0x210 short, +0x218 long) depending on whether a gate entity (parameter 0x0AE5B877) lets it
 // through, scaled; every listener is told until one answers 1. Names are guesses.
 #include "game/EntityWorld.h"
+#include "math/Types.h"
 #include "unk/ParamSet.h"
-
-struct Vec3 {
-    f32 x, y, z;
-};
 
 struct Target {};
 
@@ -70,7 +67,7 @@ struct Gate {
 };
 
 static inline bool GateOpen(EntityWorld* world, const Gate* gate) {
-    GateOwner* owner = (GateOwner*)world->mEntries[gate->mOwner & 0x1FFFF].mEntity;
+    GateOwner* owner = (GateOwner*)world->mEntries[SlotOf(gate->mOwner)].mEntity;
     owner->GetTypeId();
     GateState* st = *owner->mState;
     if (st->mPhase <= 3 && st->mMode != 2)

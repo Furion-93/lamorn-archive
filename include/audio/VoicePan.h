@@ -1,11 +1,8 @@
 #pragma once
 // The voice panners (src/audio/VoicePan*.cpp). Names are guesses.
 #include "audio/SlotVoice.h"
+#include "math/Types.h"
 #include "util/FastMath.h"
-
-struct Vec2 {
-    f32 x, y;
-};
 
 static inline Vec2 Normalize2Inline(const Vec2* v) {
     f32 x = v->x;

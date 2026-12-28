@@ -3,15 +3,15 @@
 #include "stream/PropertyReaders.h"
 
 void Fn_71005BC5B4(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71005BC5B4");
-void Fn_710084EAD0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710084EAD0");
+void ReadArray84EAD0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710084EAD0");
 
 struct Props84E98C {
     u8 _00[0x8];
-    u8 mUnk08[0x68];  // 0x08
-    u8 mUnk70[0x20];  // 0x70
-    f32 mUnk90;       // 0x90
-    bool mUnk94;      // 0x94
-    bool mUnk95;      // 0x95
+    u8 mUnk08[0x68];    // 0x08
+    u8 mArray70[0x20];  // 0x70
+    f32 mUnk90;         // 0x90
+    bool mUnk94;        // 0x94
+    bool mUnk95;        // 0x95
 };
 
 void ReadProps84E98C(Props84E98C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710084E98C");
@@ -36,7 +36,7 @@ void ReadProps84E98C(Props84E98C* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnk94, in, scope);  // count 2
             break;  // count 2
         case 0x95BAF969:
-            Fn_710084EAD0(&p->mUnk70, in, scope);  // count 1
+            ReadArray84EAD0(&p->mArray70, in, scope);  // count 1
             break;  // count 1
         default:
             in.Skip(size);  // cold

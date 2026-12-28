@@ -1,16 +1,12 @@
 // Heap array of records holding six optional owned objects each. Names are guesses.
 #include "types.h"
 #include "util/Heap.h"
-
-struct SlotObj {
-    virtual void Unk00();
-    virtual void Destroy();  // +0x08
-};
+#include "util/OwnedObject.h"
 
 // optional owned object: flag, then the pointer
 struct OptOwned {
     u8 mHas;
-    SlotObj* mObj;  // 0x08
+    OwnedObject* mObj;  // 0x08
 };
 
 struct SlotRecord {
@@ -37,23 +33,23 @@ SlotArray34B808::~SlotArray34B808() {  // hot
 #pragma nounroll
         for (SlotRecord *it = data, *end = data + mCount; it != end; ++it) {  // warm 300
             if (it->mSlot5.mHas)  // warm 100
-                if (SlotObj* o = it->mSlot5.mObj)  // warm 30
-                    o->Destroy();  // warm 30
+                if (OwnedObject* o = it->mSlot5.mObj)  // warm 30
+                    o->Delete();  // warm 30
             if (it->mSlot4.mHas)  // warm 100
-                if (SlotObj* o = it->mSlot4.mObj)  // warm 30
-                    o->Destroy();  // warm 30
+                if (OwnedObject* o = it->mSlot4.mObj)  // warm 30
+                    o->Delete();  // warm 30
             if (it->mSlot3.mHas)  // warm 100
-                if (SlotObj* o = it->mSlot3.mObj)  // warm 30
-                    o->Destroy();  // warm 30
+                if (OwnedObject* o = it->mSlot3.mObj)  // warm 30
+                    o->Delete();  // warm 30
             if (it->mSlot2.mHas)  // warm 100
-                if (SlotObj* o = it->mSlot2.mObj)  // warm 30
-                    o->Destroy();  // warm 30
+                if (OwnedObject* o = it->mSlot2.mObj)  // warm 30
+                    o->Delete();  // warm 30
             if (it->mSlot1.mHas)  // warm 100
-                if (SlotObj* o = it->mSlot1.mObj)  // warm 30
-                    o->Destroy();  // warm 30
+                if (OwnedObject* o = it->mSlot1.mObj)  // warm 30
+                    o->Delete();  // warm 30
             if (it->mSlot0.mHas)  // warm 100
-                if (SlotObj* o = it->mSlot0.mObj)  // warm 30
-                    o->Destroy();  // warm 30
+                if (OwnedObject* o = it->mSlot0.mObj)  // warm 30
+                    o->Delete();  // warm 30
         }  // warm 100
         data = mData;  // warm 100
     }  // warm 100

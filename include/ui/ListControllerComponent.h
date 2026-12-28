@@ -3,13 +3,13 @@
 // item for the navigation, reads their input, moves the focus, shows and hides them, and scrolls when there are more
 // items than visible places. For that there are entities for all rows, which a LayoutList moves along; the rows out of
 // view are hidden. Names are guesses, except where the hashes of properties, messages and states are given.
+#include "game/ComponentTypes.h"
 #include "ui/LayoutList.h"
 #include "ui/MenuItem.h"
 #include "ui/OwnedMembers.h"
 #include "ui/SliderComponent.h"
 #include "ui/ValueComponent.h"
 
-static constexpr u32 kTypeListController = 0x07EDF6B2;
 
 struct ListControllerProps {
     enum Layout : s32 {

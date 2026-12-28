@@ -14,14 +14,12 @@ void OnMaximumChanged(VariableReader* self, StateContext* ctx, const GameVariabl
 
 struct VariableReader {
     explicit VariableReader(ComponentCreateDesc* desc)
-        : mBase(desc),
+        : mBase(desc, gVariableReaderVtable),
           mValueListener(this, (void (*)())OnVariableChanged),
-          mMaximumListener(this, (void (*)())OnMaximumChanged) {
-        *(const void**)this = gVariableReaderVtable;
-    }
+          mMaximumListener(this, (void (*)())OnMaximumChanged) {}
 
-    Component mBase;                    // 0x00
-    u64 mUnk38;                         // 0x38
+    Component mBase;                     // 0x00
+    u64 mUnk38;                          // 0x38
     ComponentListener mValueListener;    // 0x40
     ComponentListener mMaximumListener;  // 0x80
 };
@@ -31,5 +29,5 @@ void* CreateVariableReader(ComponentCreateDesc* desc) __asm__("_Z21CreateCompone
 
 // 0x7100BBE120
 void* CreateVariableReader(ComponentCreateDesc* desc) {
-    return new (ComponentAlloc(desc->arena, sizeof(VariableReader))) VariableReader(desc);
+    return new (ComponentAlloc(desc->arena, sizeof(VariableReader))) VariableReader(desc);  // count 100000 // inline ComponentAlloc
 }

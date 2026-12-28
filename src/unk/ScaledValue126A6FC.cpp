@@ -19,7 +19,7 @@ struct Range {
     s32 mDivisor;  // 0x98
 };
 
-struct Table126A6FC {
+struct Table {
     u8 _00[0x30];
     Range* mRange;    // 0x30
     u8 _38[0x70];
@@ -28,11 +28,11 @@ struct Table126A6FC {
     u8 _B8[8];
     s32* mSteps;      // 0xC0
 
-    u32 ScaledValue(s32 index) const;  // 0x710126A6FC
+    u32 ScaledValue(s32 index) const __asm__("_ZNK12Table126A6FC11ScaledValueEi");  // 0x710126A6FC
 };
 
 // 0x710126A6FC
-u32 Table126A6FC::ScaledValue(s32 index) const {  // hot
+u32 Table::ScaledValue(s32 index) const {  // hot
     u32 value = Opaque(0);
     if (index >= 0 && index < mCount && mEntries)
         value = mEntries[index].mDef->mValue;

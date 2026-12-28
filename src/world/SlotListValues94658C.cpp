@@ -1,5 +1,5 @@
 // build-flags: -fno-builtin-memcpy
-// Like WithSlotValuesBD53AC (src/world/SlotListValuesBD53AC.cpp): entry 0 becomes the slot value, entry 1
+// Like WithSlotValues (src/world/SlotListValuesBD53AC.cpp): entry 0 becomes the slot value, entry 1
 // the typed value of GetValue7F2E38, entry 2 gets tag 4 and, when its value is 0, the value of
 // Fn_7100946684. Names are guesses.
 #include "types.h"
@@ -59,11 +59,11 @@ KeyedTaggedList WithSlotValues(HandleOwner* owner, EntityWorld* world, u32 key,
 KeyedTaggedList WithSlotValues(HandleOwner* owner, EntityWorld* world, u32 key,
                                const KeyedTaggedList* src) {  // hot 1
     TaggedList list(src->mList);
-    u32 v2 = list.mItems[2].mValue;
+    u32 third = list.mItems[2].mValue;
     list.mItems[0] = GetSlotValue(owner, world, (const Slot*)&list, 0);
     list.mItems[1] = GetTypedValue(owner, world, (const Slot*)&list, 1);
-    if (!v2)
-        v2 = Fallback(owner, world);  // count 1
-    list.mItems[2] = TaggedValue(v2, 4);
+    if (!third)
+        third = Fallback(owner, world);  // count 1
+    list.mItems[2] = TaggedValue(third, 4);
     return KeyedTaggedList(key, list);
 }

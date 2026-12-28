@@ -2,7 +2,7 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-u32 Fn_71008AB5C0(CInputStream& in) __asm__("Fn_71008AB5C0");
+u32 ReadEnum8AB5C0(CInputStream& in) __asm__("Fn_71008AB5C0");
 
 struct Props8AB398 {
     u8 _00[0x8];
@@ -27,7 +27,7 @@ void ReadProps8AB398(Props8AB398* p, CInputStream& in, const LooseDataScope& sco
             ReadLongValue(&p->mInitialValue, in, scope);
             break;
         case 0x9335598B:  // IntCounter.OverflowMode
-            p->mOverflowMode = Fn_71008AB5C0(in);
+            p->mOverflowMode = ReadEnum8AB5C0(in);
             break;
         default:
             in.Skip(size);

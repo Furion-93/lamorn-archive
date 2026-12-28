@@ -4,8 +4,8 @@
 
 struct Props7C9AD0 {
     u8 _00[0x8];
-    StreamString mUnk08;  // 0x08
-    f32 mUnk20;           // 0x20
+    StreamString mString08;  // 0x08
+    f32 mUnk20;              // 0x20
 };
 
 void ReadProps7C9AD0(Props7C9AD0* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007C9AD0");
@@ -21,7 +21,7 @@ void ReadProps7C9AD0(Props7C9AD0* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnk20, in, scope);
             break;
         case 0x3A9E398B:
-            ReadString(&p->mUnk08, in, scope);  // count 4
+            ReadString(&p->mString08, in, scope);  // count 4
             break;  // count 4
         default:
             in.Skip(size);  // cold

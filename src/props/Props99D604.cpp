@@ -11,14 +11,14 @@ void ReadProps6F26F4(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct Props99D604 {
     u8 _00[0x8];
-    u8 mUnk08[0x28];  // 0x08
-    u8 mUnk30[0x8];   // 0x30
-    u8 mUnk38[0x10];  // 0x38
-    f32 mUnk48;       // 0x48
-    u32 mUnk4C;       // 0x4C
-    bool mUnk50;      // 0x50
-    bool mUnk51;      // 0x51
-    bool mUnk52;      // 0x52
+    u8 mProps08[0x28];  // 0x08
+    u8 mProps30[0x8];   // 0x30
+    u8 mUnk38[0x10];    // 0x38
+    f32 mUnk48;         // 0x48
+    u32 mUnk4C;         // 0x4C
+    bool mUnk50;        // 0x50
+    bool mUnk51;        // 0x51
+    bool mUnk52;        // 0x52
 };
 
 void ReadProps99D604(Props99D604* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710099D604");
@@ -40,10 +40,10 @@ void ReadProps99D604(Props99D604* p, CInputStream& in, const LooseDataScope& sco
             p->mUnk4C = Fn_71007852F0(in);  // count 1
             break;  // count 1
         case 0xE7A1F7FA:
-            ReadProps6F26F4(&p->mUnk08, in, scope);  // count 2001
+            ReadProps6F26F4(&p->mProps08, in, scope);  // count 2001
             break;  // count 2001
         case 0xC504E4FB:
-            ReadProperties45CF6C(&p->mUnk30, in, scope);  // count 2000
+            ReadProperties45CF6C(&p->mProps30, in, scope);  // count 2000
             break;  // count 2000
         case 0xEF5E499A:
             Fn_710072B720(&p->mUnk38, in, scope);  // count 1999

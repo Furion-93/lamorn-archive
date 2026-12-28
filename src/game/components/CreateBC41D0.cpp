@@ -5,13 +5,12 @@ extern const u8 kComponent01B1EBDDVtable[] __asm__("g_71017CB870");  // 0x71017C
 void OnSignal() __asm__("Fn_71002E7454");                            // 0x71002E7454
 
 struct alignas(64) Component01B1EBDD : Component {
-    explicit Component01B1EBDD(ComponentCreateDesc* desc) : Component(desc), mListener(this, OnSignal) {
-        vtable = kComponent01B1EBDDVtable;
-    }
+    explicit Component01B1EBDD(ComponentCreateDesc* desc) : Component(desc, kComponent01B1EBDDVtable), mListener(this, OnSignal) {}
 
     u8 _38[0x40 - 0x38];
-    ComponentListener mListener;                                                                    // 0x40
-    u32 mUnk80[7] = {kNoHandle, kNoHandle, kNoHandle, kNoHandle, kNoHandle, kNoHandle, kNoHandle};  // 0x80
+    ComponentListener mListener;  // 0x40
+    // 0x80
+    u32 mUnk80[7] = {kNullHandle, kNullHandle, kNullHandle, kNullHandle, kNullHandle, kNullHandle, kNullHandle};
     u8 _9C[0xA0 - 0x9C];
     u64 mUnkA0[2] = {};  // 0xA0
     u8 _B0[0xBC - 0xB0];

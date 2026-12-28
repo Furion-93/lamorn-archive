@@ -2,16 +2,12 @@
 // (vtable +0x28), the samples go into a stack buffer first, and an optional modulator node is
 // evaluated once per sample with the context's position set to that sample (0..1 and percent).
 // Names are guesses.
+#include "math/Constants.h"
 #include "types.h"
 #include "util/FastMath.h"
 
 extern "C" void* memset(void* dst, int value, size_t size);
 
-extern const f32 kTwoPi __asm__("g_71013BE478");      // 2 pi
-extern const f32 kPi __asm__("g_71013BED30");         // pi
-extern const f32 kInvTwoPi __asm__("g_71013BEE04");   // 1 / (2 pi)
-extern const f32 kNegTwoPi __asm__("g_71013BEC34");   // -2 pi
-extern const f32 kNegPi __asm__("g_71013BEB2C");      // -pi
 extern const f32 kSin1 __asm__("g_71013BEC3C");      // 0.99980587
 extern const f32 kSin3 __asm__("g_71013BEF7C");      // -0.16621658
 extern const f32 kSin5 __asm__("g_71013BE8FC");      // 0.008087108

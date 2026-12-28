@@ -44,7 +44,7 @@ OFFSET_ASSERT(MarkTable, mUnk2D0, 0x2D0);
 // 0x710068F850
 [[gnu::noinline]] const u32* GetMarks(const EntityTable* entities, const EntityInfo* entity) {
     auto* marks = (const EntityMarks*)FindTypedEntityOnceIn(
-        (EntityEntry*)((u8*)entities + 0x570128), FindSiblingOfClass(entity, EntityMarks::kType), EntityMarks::kType);
+        (EntityEntry*)entities->mEntries, FindSiblingOfClass(entity, EntityMarks::kType), EntityMarks::kType);
     return marks ? &marks->mBits : &kNoMarks;
 }
 
@@ -103,7 +103,7 @@ DamageLists::DamageLists(const SmallArray<EnumRef, 32>& ids, u64 table, u64 tabl
     const MarkTable& table = GetMarkTable(GetDamageState(ctx));
     if (!table.mIsThere)
         return true;
-    u32 marks = *GetMarks((const EntityTable*)((u8*)ctx + 0x38), entity);
+    u32 marks = *GetMarks((const EntityTable*)(EntitiesOf(ctx)), entity);
     EnumRefs refs;
     GetMarkIds(&marks, table.mNames, &refs);
     DamageLists::TableId id;

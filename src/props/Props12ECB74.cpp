@@ -4,8 +4,8 @@
 
 struct Props12ECB74 {
     u8 _00[0x8];
-    IdAndGuid mUnk08;  // 0x08
-    IdAndGuid mUnk1C;  // 0x1C
+    IdAndGuid mIdGuid08;  // 0x08
+    IdAndGuid mIdGuid1C;  // 0x1C
 };
 
 void ReadProps12ECB74(Props12ECB74* p, CInputStream& in) __asm__("Fn_71012ECB74");
@@ -21,14 +21,14 @@ void ReadProps12ECB74(Props12ECB74* p, CInputStream& in) __asm__("Fn_71012ECB74"
             {
                 IdAndGuid tmp;  // count 10000
                 ReadIdAndGuid(&tmp, in);  // count 10000
-                p->mUnk08 = tmp;  // count 10000
+                p->mIdGuid08 = tmp;  // count 10000
             }
             break;  // count 10000
         case 0x796D2A4A:
             {
                 IdAndGuid tmp;  // count 10000
                 ReadIdAndGuid(&tmp, in);  // count 10000
-                p->mUnk1C = tmp;  // count 10000
+                p->mIdGuid1C = tmp;  // count 10000
             }
             break;  // count 10000
         default:

@@ -5,7 +5,6 @@
 
 extern u8 G_7101782CA8[] __asm__("g_7101782CA8");
 extern ENGINE_API const void* const gRefHolderBaseVt9FAC30[];  // GOT entry 0x7101822F10
-extern ENGINE_API RefCounted gEmptyKeyedObject;  // GOT entry 0x7101822E08
 
 struct RefHolder {
     const void* mVtbl;

@@ -1,8 +1,7 @@
 // Drops a counted reference (count at +0) and clears it; the last reference deletes the owned object at
 // +0x10 and frees the block. Names are guesses.
+#include "memory/GameMemory.h"
 #include "types.h"
-
-void FreeGameMemory(void* ptr) __asm__("Fn_71000FBF14");
 
 class Owned {
 public:

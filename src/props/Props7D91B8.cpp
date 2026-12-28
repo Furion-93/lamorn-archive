@@ -3,25 +3,28 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-NOCAPTURE AllocSize Fn_71007D9310(AllocSize* acc, CInputStream& in) __asm__("Fn_71007D9310");
+NOCAPTURE AllocSize MeasureArray7D9310(AllocSize* acc, CInputStream& in) __asm__("Fn_71007D9310");
 
 AllocSize MeasureProps7D91B8(CInputStream& in) __asm__("Fn_71007D91B8");
 
 // 0x71007D91B8
-AllocSize MeasureProps7D91B8(CInputStream& in) {
+[[gnu::cold]] AllocSize MeasureProps7D91B8(CInputStream& in) {
     AllocSize acc = {1, 0};
+    u32 n = ReadShortWide(in);
+    if (n != 0) {
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
-        u32 id = ReadLongHot(in);
-        u16 size = in.ReadShortInline();  // inline ReadShortInline
-        switch (id) {
-        case 0xE497311E:
-            acc = Fn_71007D9310(&acc, in);
-            break;
-        default:
-            in.Skip(size);
-            break;
-        }
+        do {
+            u32 id = ReadLongRare(in);
+            u16 size = ReadShortRare(in);
+            switch (id) {
+            case 0xE497311E:
+                acc = MeasureArray7D9310(&acc, in);
+                break;
+            default:
+                in.Skip(size);
+                break;
+            }
+        } while (--n != 0);
     }
     return acc;
-}
+}  // cold

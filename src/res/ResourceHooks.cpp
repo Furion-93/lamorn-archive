@@ -34,17 +34,17 @@ void* ModelHookA() {
 }
 
 // shared pointer that Fn_7100E6ADD0 builds (object at +0x10 of a 0x78 byte block)
-struct SharedE6ADD0 {
+struct Shared {
     void* mPtr;
     void* mCtrl;
-    ~SharedE6ADD0();
+    ~Shared();
 };
-SharedE6ADD0 MakeSharedE6ADD0(void* owner, const u64* key) __asm__("Fn_7100E6ADD0");
+Shared MakeSharedE6ADD0(void* owner, const u64* key) __asm__("Fn_7100E6ADD0");
 
 // 0x18 bytes
 struct MconHookObj {
-    void* mVt;          // 0x00
-    SharedE6ADD0 mRef;  // 0x08
+    void* mVt;    // 0x00
+    Shared mRef;  // 0x08
 };
 
 // 0x7100E6AF30
@@ -52,7 +52,7 @@ void* MconHookB(void* owner, u32 id) {
     MconHookObj* obj = (MconHookObj*)operator new(0x18, "NA(0)", nullptr);
     u64 key = id;
     obj->mVt = G_71017B5200;
-    new (&obj->mRef) SharedE6ADD0(MakeSharedE6ADD0(owner, &key));
+    new (&obj->mRef) Shared(MakeSharedE6ADD0(owner, &key));
     return obj;
 }
 

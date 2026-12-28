@@ -10,7 +10,7 @@ struct PropsB1CE6C {
     u8 _00[0x8];
     u8 mUnk08[0x10];  // 0x08
     u8 mUnk18[0x10];  // 0x18
-    u32 mUnk28;       // 0x28
+    u32 mEnum28;      // 0x28
 };
 
 void ReadPropsB1CE6C(PropsB1CE6C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100B1CE6C");
@@ -26,7 +26,7 @@ void ReadPropsB1CE6C(PropsB1CE6C* p, CInputStream& in, const LooseDataScope& sco
             Fn_71007C4010(&p->mUnk08, in, scope);  // count 1000
             break;  // count 1000
         case 0xB8699C41:
-            p->mUnk28 = ReadEnum5D5A50(in);  // count 1000
+            p->mEnum28 = ReadEnum5D5A50(in);  // count 1000
             break;  // count 1000
         case 0x1A65FB38:
             Fn_71007C4010(&p->mUnk18, in, scope);  // count 1000

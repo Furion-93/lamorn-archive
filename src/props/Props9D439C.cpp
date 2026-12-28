@@ -2,12 +2,12 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-void Fn_71009D4460(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71009D4460");
+void ReadArray9D4460(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71009D4460");
 
 struct Props9D439C {
     u8 _00[0x8];
-    u8 mUnk08[0x20];  // 0x08
-    f32 mUnk28;       // 0x28
+    u8 mArray08[0x20];  // 0x08
+    f32 mUnk28;         // 0x28
 };
 
 void ReadProps9D439C(Props9D439C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71009D439C");
@@ -20,7 +20,7 @@ void ReadProps9D439C(Props9D439C* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 1004
         switch (id) {  // count 1004
         case 0x8C9315C0:
-            Fn_71009D4460(&p->mUnk08, in, scope);
+            ReadArray9D4460(&p->mArray08, in, scope);
             break;
         case 0x5E43453A:
             ReadFloat(&p->mUnk28, in, scope);  // count 4

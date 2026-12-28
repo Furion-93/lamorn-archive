@@ -1,15 +1,16 @@
 // build-flags: -fno-builtin-memcpy
 // CFloatValueComponent: see include/ui/FloatValueComponent.h.
+#include "game/ComponentTypes.h"
 #include "ui/FloatValueComponent.h"
 
 // 0x7100BE679C
 CFloatValueComponent::~CFloatValueComponent() {}
 
 u32 CFloatValueComponent::GetType() const {
-    return 0xD855B36E;
+    return kTypeFloatValue;
 }
 u32 CFloatValueComponent::GetClassType() const {
-    return 0xD855B36E;
+    return kTypeFloatValue;
 }
 
 // 0x710018523C

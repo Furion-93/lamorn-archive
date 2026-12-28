@@ -1,26 +1,23 @@
 // Update of an object moved along tracks (the current one of its track list, +0x760 without one), in three
-// modes. Mode 0 starts: it resets the motion, takes the owner's (0xBCA078F7) flags, and when the track
-// starts here aims the 0xA60A6693 entity along the track's first step; the direction left when stopped
+// modes. Mode 0 starts: it resets the motion, takes the owner's (kTypeAnimatedModel) flags, and when the track
+// starts here aims the kTypeMoveState entity along the track's first step; the direction left when stopped
 // is the step from the old placement (or the placement's backward axis). Mode 1 moves: a running timer
-// moves the 0xA60A6693 entity on by the track's speed (unless one of the conditions at +0x578 says no)
+// moves the kTypeMoveState entity on by the track's speed (unless one of the conditions at +0x578 says no)
 // and when configured (+0x30 +0x21E) it is checked whether it is still on the navigation mesh. Mode 2 stops. Every
 // mode ends with the owner's update (one of two variants). Names are guesses.
 // Status M: hand-made states (tools/synth/RailMove771484.py, equiv --real --no-step-in --native with the three
 // GetTypeId functions): REAL-EQUAL at 98 % / 96 % in 96 states; every executed one of 24 mutations is caught.
-#include "game/EntityWorld.h"
 #include "audio/AudioVec.h"
+#include "game/ComponentTypes.h"
+#include "game/EntityWorld.h"
+#include "math/Directions.h"
+#include "math/Functions.h"
+#include "util/Bytes.h"
 #include "util/Product.h"
 #include "world/Navigator.h"
 
-void* CopyBytes(void* dst, const void* src, size_t n) __asm__("Fn_710138EDC0");
 extern const u8 kIdentity[0x30] __asm__("g_71013C0168");  // the identity Matrix34
-extern const f32 kEpsilon __asm__("g_71013BEEAC");        // 1e-5
-extern const f32 kMinLengthSq __asm__("g_71013BE960");
-extern const AudioVec3 kUnitY __asm__("g_71013BFA88");  // {0, 1, 0}
 
-struct Matrix34 {
-    f32 m[3][4];
-};
 struct Attachment;
 struct World;
 struct Mtx;
@@ -32,12 +29,10 @@ void SetAttachTransform(Attachment* self, World* world, const Mtx* src, u32 mode
                         OptF32 param)
     __asm__(
         "_Z24SetAttachTransform216650P16Attachment216650P11World216650PK9Mtx216650jj13OptF32_216650");  // 0x7100216650
-Matrix34 LookAt(const AudioVec3* eye, const AudioVec3* target, const AudioVec3* up,
-                       f32 minLength) __asm__("_Z12LookAt12CDECPK9AudioVec3S1_S1_f");  // 0x710012CDEC
 
 void MoveTo(EntityBase* e, EntityWorld* world, const AudioVec3* pos) __asm__("Fn_7100089E38");
 void UpdateOwner(void* owner, EntityWorld* world, u32 mode, void* arg, f32 dt) __asm__("Fn_7100315BF4");
-void UpdateOwnerOfKind(void* owner, EntityWorld* world, u32 mode, void* arg, u32 kind, f32 dt) __asm__("Fn_7100191968");
+void AnimateOnce(void* owner, EntityWorld* world, u32 mode, void* arg, u32 kind, f32 dt) __asm__("Fn_7100191968");
 void ResetOwner(void* owner) __asm__("Fn_7100315EF0");
 struct Mover;
 bool AtStart(Mover* self) __asm__("Fn_7100771C64");
@@ -68,11 +63,11 @@ struct Config {
 
 class Track {
 public:
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
+    virtual void Unk00();
+    virtual void Unk08();
+    virtual void Unk10();
     virtual bool StartsAt(u32 id);  // +0x18
-    virtual void V20();
+    virtual void Unk20();
     virtual AudioVec3 FirstStep(EntityWorld* world, u32 id, void* a, void* b, Placement* placement, void* c,
                                 Mover* self);  // +0x28
     virtual bool IsRunning();                  // +0x30
@@ -93,39 +88,39 @@ struct Condition {
 
 struct Mover {
     u8 _00[0x20];
-    Params* mParams;  // 0x20
+    Params* mParams;           // 0x20
     u8 _28[8];
-    Config* mConfig;  // 0x30
+    Config* mConfig;           // 0x30
     u8 _38[0x88 - 0x38];
-    u32 mOwner;  // 0x88, 0xBCA078F7
+    u32 mOwner;                // 0x88, kTypeAnimatedModel
     u8 _8C[4];
-    u32 mMoved;  // 0x90, 0xA60A6693
+    u32 mMoved;                // 0x90, kTypeMoveState
     u8 _94[0xA0 - 0x94];
-    u32 mMovement;  // 0xA0, 0xD0368513
+    u32 mMovement;             // 0xA0, kTypeMovement
     u8 _A4[0xC0 - 0xA4];
     u8 mMotion[0x570 - 0xC0];  // 0xC0
     s32 mConditionCount;       // 0x570
     Condition* mConditions;    // 0x578
     u8 _580[0x5D8 - 0x580];
-    u8 mUnk5D8[0x1C];  // 0x5D8
-    u8 mLast[0x30];    // 0x5F4, a placement matrix
-    u32 mId;           // 0x624
+    u8 mUnk5D8[0x1C];          // 0x5D8
+    u8 mLast[0x30];            // 0x5F4, a placement matrix
+    u32 mId;                   // 0x624
     u8 _628[0x654 - 0x628];
-    AudioVec3 mDir;  // 0x654
-    f32 mTimer;      // 0x660
-    f32 mUnk664;     // 0x664
+    AudioVec3 mDir;            // 0x654
+    f32 mTimer;                // 0x660
+    f32 mStopTime;             // 0x664
     u8 _668[0x6FC - 0x668];
-    u32 mKind;        // 0x6FC
-    bool mAltUpdate;  // 0x700
+    u32 mKind;                 // 0x6FC
+    bool mAltUpdate;           // 0x700
     u8 _701[0x718 - 0x701];
-    u8 mUnk718;  // 0x718
+    u8 mUnk718;                // 0x718
     u8 _719[0x760 - 0x719];
-    TrackSlot mNoTrack;  // 0x760
-    s32 mTrackCount;     // 0x770
-    TrackSlot* mTracks;  // 0x778
-    s32 mTrack;          // 0x780
+    TrackSlot mNoTrack;        // 0x760
+    s32 mTrackCount;           // 0x770
+    TrackSlot* mTracks;        // 0x778
+    s32 mTrack;                // 0x780
     u8 _784[0x7FC - 0x784];
-    u32 mOwnerFlags;  // 0x7FC
+    u32 mOwnerFlags;           // 0x7FC
 };
 static_assert(__builtin_offsetof(Mover, mLast) == 0x5F4);
 static_assert(__builtin_offsetof(Mover, mOwnerFlags) == 0x7FC);
@@ -142,8 +137,6 @@ struct Owner {
     TrackSlot* slot = i < self->mTrackCount && i > -1 ? &self->mTracks[i] : &self->mNoTrack;
     return slot->mTrack;
 }
-
-[[gnu::always_inline]] inline bool IsNumber(f32 v) { return (__builtin_bit_cast(u32, v) & 0x7F800000) != 0x7F800000; }
 
 [[gnu::always_inline]] inline AudioVec3 Translation(const Placement* p) { return {p->m[0][3], p->m[1][3], p->m[2][3]}; }
 
@@ -167,7 +160,7 @@ struct Owner {
     step = step / CurrentTrack(self)->Length();
     f32 move = left - step >= 0.0f ? step : left;
     self->mTimer = self->mTimer - move;
-    if (EntityBase* moved = FindTypedEntityOnce(world, self->mMoved, 0xA60A6693)) {
+    if (EntityBase* moved = FindTypedEntityOnce(world, self->mMoved, kTypeMoveState)) {
         AudioVec3 to = {pos.x + Product(move, self->mDir.x), pos.y + Product(move, self->mDir.y),
                         pos.z + Product(move, self->mDir.z)};
         MoveTo(moved, world, &to);
@@ -176,7 +169,7 @@ struct Owner {
 
 // while the mover is on the navigation mesh, bit 0 of the owner's flags stays as it is, else it is set
 [[gnu::always_inline]] inline void CheckPlace(Mover* self, EntityWorld* world, Owner* owner) {
-    MovementComponent* movement = (MovementComponent*)FindTypedEntityOnce(world, self->mMovement, 0xD0368513);
+    MovementComponent* movement = (MovementComponent*)FindTypedEntityOnce(world, self->mMovement, kTypeMovement);
     if (!movement)
         return;
     AudioVec3 pos = self->mParams->mPlacement->mPosition;
@@ -198,7 +191,7 @@ struct Owner {
         CurrentTrack(self)->FirstStep(world, self->mId, self->mUnk5D8, self->mMotion, placement, self->mLast, self);
     if (step.x == 0.0f && step.y == 0.0f && step.z == 0.0f)
         return;
-    EntityBase* moved = FindTypedEntityOnce(world, self->mMoved, 0xA60A6693);
+    EntityBase* moved = FindTypedEntityOnce(world, self->mMoved, kTypeMoveState);
     if (!moved)
         return;
     AudioVec3 target = {pos.x + step.x, pos.y + step.y, pos.z + step.z};
@@ -229,7 +222,7 @@ struct Owner {
         const Matrix34* last = (const Matrix34*)self->mLast;
         AudioVec3 d = {pos.x - last->m[0][3], pos.y - last->m[1][3], pos.z - last->m[2][3]};
         AudioVec3 dir;
-        if (IsNumber(d.x) && IsNumber(d.y) && IsNumber(d.z) && d.x * d.x + d.y * d.y + d.z * d.z >= kMinLengthSq)
+        if (IsFinite(d.x) && IsFinite(d.y) && IsFinite(d.z) && d.x * d.x + d.y * d.y + d.z * d.z >= kMinLengthSq)
             dir = Normalized(&d);
         else
             dir = {-placement->m[0][2], -placement->m[1][2], -placement->m[2][2]};
@@ -239,9 +232,14 @@ struct Owner {
     CopyBytes(self->mLast, kIdentity, 0x30);
 }
 
+struct PlayerClock {
+    u8 _00[0xA4];
+    f32 mTime;  // 0xA4
+};
+
 [[gnu::always_inline]] inline void Stop(Mover* self, EntityWorld* world, Owner* owner) {
     self->mUnk718 = 0xFF;
-    self->mUnk664 = *(f32*)((u8*)world->mPlayer + 0xA4);
+    self->mStopTime = ((PlayerClock*)world->mPlayer)->mTime;
     u32 flags = self->mOwnerFlags;
     u8 now = owner->mFlags;
     if (flags != ((now | now >> 2) & 3))
@@ -253,7 +251,7 @@ enum Mode : u32 { kStart, kMove, kStop };
 // 0x7100771484
 void UpdateMover(Mover* self, EntityWorld* world, u32 mode, void* arg, f32 dt) __asm__("fn_7100771484");
 void UpdateMover(Mover* self, EntityWorld* world, u32 mode, void* arg, f32 dt) {  // hot
-    Owner* owner = (Owner*)FindTypedEntityOnce(world, self->mOwner, 0xBCA078F7);
+    Owner* owner = (Owner*)FindTypedEntityOnce(world, self->mOwner, kTypeAnimatedModel);
     if (mode == kMove) {
         if (!(__builtin_fabsf(self->mConfig->mScale - 1.0f) < kEpsilon))
             ResetOwner(*owner->mUpdater);
@@ -269,10 +267,10 @@ void UpdateMover(Mover* self, EntityWorld* world, u32 mode, void* arg, f32 dt) {
         Start(self, world, owner);
     }
 
-    Owner* updated = (Owner*)world->mEntries[self->mOwner & 0x1FFFF].mEntity;
+    Owner* updated = (Owner*)world->mEntries[SlotOf(self->mOwner)].mEntity;
     ((EntityBase*)updated)->GetTypeId();
     if (self->mAltUpdate)
-        UpdateOwnerOfKind(*updated->mUpdater, world, mode, arg, self->mKind, dt);
+        AnimateOnce(*updated->mUpdater, world, mode, arg, self->mKind, dt);
     else
         UpdateOwner(updated->mUpdater, world, mode, arg, dt);
 }

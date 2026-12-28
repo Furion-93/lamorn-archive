@@ -3,9 +3,9 @@
 #include "stream/PropertyReaders.h"
 
 struct Props7E8674 {
-    StreamString mUnk00;  // 0x00
-    StreamString mUnk18;  // 0x18
-    bool mUnk30;          // 0x30
+    StreamString mString00;  // 0x00
+    StreamString mString18;  // 0x18
+    bool mUnk30;             // 0x30
 };
 
 void ReadProps7E8674(Props7E8674* p, CInputStream& in, const LooseDataScope& scope);
@@ -18,13 +18,13 @@ void ReadProps7E8674(Props7E8674* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShortInline();  // inline ReadShortInline
         switch (id) {
         case 0xEAEF3310:
-            ReadString(&p->mUnk00, in, scope);
+            ReadString(&p->mString00, in, scope);
             break;
         case 0x523D7B7A:
             ReadBool(&p->mUnk30, in, scope);
             break;
         case 0xDA160A27:
-            ReadString(&p->mUnk18, in, scope);
+            ReadString(&p->mString18, in, scope);
             break;
         default:
             in.Skip(size);

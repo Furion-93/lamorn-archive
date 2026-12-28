@@ -1,19 +1,18 @@
 // Small helpers, batch 6. Names are guesses.
-#include "types.h"
+#include "game/EntityWorld.h"
+#include "math/Types.h"
+#include "util/PodElemReserve.h"
 
 #pragma clang diagnostic ignored "-Wuninitialized"  // Fn_7100F0BEB8 gets an unset x3 like in the original
 
 // ---- a position by mode: 1 from Fn_71012B7758, 2 and 3 through Fn_71012B78C0, else the target's own
-struct Vec3_12B76BC {
-    f32 x, y, z;
-};
 
 struct Target {
     u8 unk00[0x84];
-    Vec3_12B76BC mPos;  // 0x84
+    Vec3 mPos;  // 0x84
 };
 
-struct Obj12B76BC {
+struct PositionByMode {
     u8 unk00[8];
     u8* mOwner;  // 0x08
     u8 unk10[8];
@@ -21,16 +20,16 @@ struct Obj12B76BC {
     s32 mSub;    // 0x1C
 };
 
-Vec3_12B76BC PosByCurve(Obj12B76BC* self, Target* target, void* a, void* b, f32 t)
+Vec3 PosByCurve(PositionByMode* self, Target* target, void* a, void* b, f32 t)
     __asm__("Fn_71012B7758");
-void* PickBase(Obj12B76BC* self) __asm__("Fn_71012B7874");
-Vec3_12B76BC PosFrom(Obj12B76BC* self, void* b, void* base, f32 t) __asm__("Fn_71012B78C0");
+void* PickBase(PositionByMode* self) __asm__("Fn_71012B7874");
+Vec3 PosFrom(PositionByMode* self, void* b, void* base, f32 t) __asm__("Fn_71012B78C0");
 
-Vec3_12B76BC GetPos12B76BC(Obj12B76BC* self, Target* target, void* a, void* b, f32 t)
+Vec3 GetPos12B76BC(PositionByMode* self, Target* target, void* a, void* b, f32 t)
     __asm__("Fn_71012B76BC");
 
 // 0x71012B76BC
-[[gnu::cold]] Vec3_12B76BC GetPos12B76BC(Obj12B76BC* self, Target* target, void* a, void* b, f32 t) {  // hot 1
+[[gnu::cold]] Vec3 GetPos12B76BC(PositionByMode* self, Target* target, void* a, void* b, f32 t) {  // hot 1
     void* base;
     switch (self->mMode) {
     case 1:
@@ -61,38 +60,26 @@ struct Shape {
     u8 unk00[0x38];
     u8* mData;  // 0x38, position at +0x3C
 };
-struct Entity {
-    u8 unk00[0x18];
-    u32 mHandle;    // 0x18
-    u8 mFlags;      // 0x1C
-    u8 unk1D[3];
-    Shape* mShape;  // 0x20
-};
-struct Slot {
-    Entity* mEntity;
-    u64 unk08;
-};
 struct Settings {
     u8 unk00[0x19];
     bool mTransform;  // 0x19
 };
-struct Obj1291054 {
+struct HandlePosition {
     u8 unk00[0x30];
     Settings* mSettings;  // 0x30
     u8 unk38[0x48];
     u32 mHandle;          // 0x80
 };
 
-Floats3f GetPos1291054(Obj1291054* self, u8* world) __asm__("Fn_7101291054");
+Floats3f GetPos1291054(HandlePosition* self, EntityWorld* world) __asm__("Fn_7101291054");
 
 // 0x7101291054
-Floats3f GetPos1291054(Obj1291054* self, u8* world) {
+Floats3f GetPos1291054(HandlePosition* self, EntityWorld* world) {
     u32 handle = self->mHandle;
-    if (handle != 0xFFFFFFFF) {
-        Slot* slots = (Slot*)(world + 0x570160);
-        Entity* e = slots[handle & 0x1FFFF].mEntity;
-        if (e && e->mHandle == handle && (e->mFlags & 6) == 2) {
-            Shape* shape = e->mShape;
+    if (handle != kNullHandle) {
+        EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
+        if (e && e->mHandle == handle && IsAlive(e)) {
+            Shape* shape = (Shape*)e->mParams;
             if (!shape)
                 return Floats3f{0.0f, 0.0f, 0.0f};
             u8* data = shape->mData;
@@ -107,7 +94,7 @@ Floats3f GetPos1291054(Obj1291054* self, u8* world) {
 // ---- a copy of the stats as they were, then capture new ones (like Fn_7100E7D840)
 struct Snapshots;
 void Capture(Snapshots* s, u8 mask) __asm__("_ZN15SnapshotsE7B3DC7CaptureEh");
-void Memcpy(void* dst, void* src, u64 n) __asm__("memcpy");  // not the builtin prototype: stays a call
+void CopyBytes(void* dst, void* src, u64 n) __asm__("memcpy");  // not the builtin prototype: stays a call
 
 struct Stats {
     u64 unk00[2];
@@ -120,7 +107,7 @@ struct Stats {
     u8 unk34[0x24];
 };
 
-struct ObjE7B338 {
+struct StatsOwner {
     u8 unk00[0x30];
     u64 mBegin;    // 0x30
     u64 mEnd;      // 0x38
@@ -132,12 +119,12 @@ struct ObjE7B338 {
     Stats mStats;  // 0x70
 };
 
-Stats GetStats(ObjE7B338* self, u8 mask) __asm__("Fn_7100E7B338");
+Stats GetStats(StatsOwner* self, u8 mask) __asm__("Fn_7100E7B338");
 
 // 0x7100E7B338
-Stats GetStats(ObjE7B338* self, u8 mask) {
+Stats GetStats(StatsOwner* self, u8 mask) {
     Stats r;
-    Memcpy(&r, &self->mStats, sizeof(r));
+    CopyBytes(&r, &self->mStats, sizeof(r));
     Capture((Snapshots*)&self->mStats, mask);
     if (mask & 8) {
         u64 size = self->mCapEnd - self->mCapBegin;
@@ -159,20 +146,10 @@ Stats GetStats(ObjE7B338* self, u8 mask) {
 }
 
 // ---- fill a table of random s16 values in [-0x4000, 0x4000) (fixed seed), sized by a period
-template <u64 Size>
-struct PodElem {
-    u8 mBytes[Size];
-};
-template <u64 Size>
-struct PodElemArray {
-    s32 mCount;
-    s32 mCapacity;
-    PodElem<Size>* mData;
-};
 void ReservePodElems(PodElemArray<2>* a, u64 count)
     __asm__("_Z21ReservePodElems0CA358P12PodElemArrayILm2EEm");  // 0x71000CA358
 s32 RandomRangeI(u32* seed, s32 lo, s32 hi);                 // 0x710049BE7C
-void SetSeed(u32* seed, u32 value) __asm__("Fn_710066B314");
+void SeedRandom(u32* seed, u32 value) __asm__("Fn_710066B314");
 
 struct Noise {
     s32 mTotal;                   // 0x00
@@ -194,7 +171,7 @@ void InitNoise(Noise* self, f32 period, f32 amplitude) {
         self->mValues.mCount = count;
     }
     u32 seed;
-    SetSeed(&seed, 0x845FED);
+    SeedRandom(&seed, 0x845FED);
     s16* v = (s16*)self->mValues.mData;
     s16* end = v + self->mValues.mCount;
     for (; v != end; v++)
@@ -246,32 +223,26 @@ void EraseRange(Map* self) {
 }
 
 // ---- one of the six signed axes (columns) of a 3x4 matrix; 4 (+Y) is the common one
-struct Vec3_B4D8E8 {
-    f32 x, y, z;
-};
-struct Mtx34 {
-    f32 m[3][4];
-};
 
-Vec3_B4D8E8 GetAxis(const Mtx34* mtx, s32 axis) __asm__("Fn_7100B4D8E8");
+Vec3 GetAxis(const Matrix34* mtx, s32 axis) __asm__("Fn_7100B4D8E8");
 
 // 0x7100B4D8E8
-Vec3_B4D8E8 GetAxis(const Mtx34* mtx, s32 axis) {
+Vec3 GetAxis(const Matrix34* mtx, s32 axis) {
     switch (axis) {
     case 0:
-        return Vec3_B4D8E8{mtx->m[0][2], mtx->m[1][2], mtx->m[2][2]};  // warm 1
+        return Vec3{mtx->m[0][2], mtx->m[1][2], mtx->m[2][2]};  // warm 1
     case 1:
-        return Vec3_B4D8E8{-mtx->m[0][2], -mtx->m[1][2], -mtx->m[2][2]};  // cold
+        return Vec3{-mtx->m[0][2], -mtx->m[1][2], -mtx->m[2][2]};  // cold
     case 2:
-        return Vec3_B4D8E8{mtx->m[0][0], mtx->m[1][0], mtx->m[2][0]};  // cold
+        return Vec3{mtx->m[0][0], mtx->m[1][0], mtx->m[2][0]};  // cold
     case 3:
-        return Vec3_B4D8E8{-mtx->m[0][0], -mtx->m[1][0], -mtx->m[2][0]};  // cold
+        return Vec3{-mtx->m[0][0], -mtx->m[1][0], -mtx->m[2][0]};  // cold
     case 4:
-        return Vec3_B4D8E8{mtx->m[0][1], mtx->m[1][1], mtx->m[2][1]};
+        return Vec3{mtx->m[0][1], mtx->m[1][1], mtx->m[2][1]};
     case 5:
-        return Vec3_B4D8E8{-mtx->m[0][1], -mtx->m[1][1], -mtx->m[2][1]};  // cold
+        return Vec3{-mtx->m[0][1], -mtx->m[1][1], -mtx->m[2][1]};  // cold
     }
-    return Vec3_B4D8E8{0.0f, 0.0f, 0.0f};  // cold
+    return Vec3{0.0f, 0.0f, 0.0f};  // cold
 }
 
 // ---- give a handle back: from the type's used list to its free channel, or else from its pending set

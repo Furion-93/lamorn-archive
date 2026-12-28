@@ -1,13 +1,14 @@
 // Goes over a list of record handles: for each live record whose entity has a parameter set (and whose id
-// is not in the owner's exclusion list) the linked entity of type 0xE860F513 is asked (CDamageComponent::PredictDamage);
-// a hit of kind 1 records the id, copies two values from the configuration, updates the exclusion list and
-// ends the search. Without a hit every record is set up through Fn_7100572CA0 (bit 4 of the flags is
-// cleared again when it was clear before). A recorded id finally runs the two finishers and is reset.
-// Names are guesses.
+// is not in the owner's exclusion list) the linked entity of type kTypeDamage is asked
+// (CDamageComponent::PredictDamage); a hit of kind 1 records the id, copies two values from the configuration, updates
+// the exclusion list and ends the search. Without a hit every record is set up through Fn_7100572CA0 (bit 4 of the
+// flags is cleared again when it was clear before). A recorded id finally runs the two finishers and is reset. Names
+// are guesses.
 // Status M (tools/synth/LinkHandles1235A20.py: REAL-EQUAL 95 %, 12/13 breaks caught; the callback handed
 // to the stubbed setup is a stack buffer equiv does not compare): block layout and registers differ.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
-#include "game/components/InitB15DC0.h"
+#include "unk/ParamSet.h"
 #include "util/Heap.h"
 
 struct SmallBuf {
@@ -78,15 +79,17 @@ struct ParamsHolder {
     u32 mId;  // 0x18
 };
 
-// a parameter set (keys and values as ParamsB15DC0) with its holder at +0x20
-struct Params : ParamsB15DC0 {};
+// the entity: the types and handles of its components, and the component that is the entity itself at +0x20
+struct Params : ParamSet {
+    ParamsHolder* GetHolder() const { return *(ParamsHolder* const*)((const u8*)this + 0x20); }
+};
 
-static inline const u32* IdOf(void* p) {
-    ParamsHolder* h = *(ParamsHolder**)((u8*)p + 0x20);
+static inline const u32* IdOf(const Params* p) {
+    ParamsHolder* h = p->GetHolder();
     return h ? &h->mId : &kParamDefault;
 }
 
-struct Obj1235A20 {
+struct HandleLinker {
     u8 _00[0x18];
     u32 mId;                 // 0x18
     u8 _1C[4];
@@ -119,32 +122,31 @@ struct HandleList {
     u32 mHandles[1];
 };
 
-void EnsureRecords(EntityWorld* world) __asm__("Fn_710017316C");  // 0x710017316C
 NOCAPTURE Result Query1235A20Fn(EntityBase* e, EntityWorld* world, Query* q, u8* setup, u32 one)
     __asm__("_ZN16CDamageComponent13PredictDamageEP12StateContextRK12DamageSourceRK10DamageInfob");  // 0x7100383CE0
 void UpdateExcluded(EntityWorld* world, const u32* id, IdList* list) __asm__("Fn_710026DCD0");
 void Setup(u8* setup, EntityWorld* world, const u32* id, const u32* handle, SmallBuf* buf,
            const u32* def, Opt* b, Opt* a, Callback* empty, Callback* cb)
     __asm__("Fn_7100572CA0");  // 0x7100572CA0
-void FinishA(Obj1235A20* self, EntityWorld* world) __asm__("_Z10InitCC7A20P9ObjCC7A20Ph");
-void FinishB(Obj1235A20* self, EntityWorld* world) __asm__("_Z10InitCC7C1CP9ObjCC7C1Cmfff");
+void FinishA(HandleLinker* self, EntityWorld* world) __asm__("_Z10InitCC7A20P9ObjCC7A20Ph");
+void FinishB(HandleLinker* self, EntityWorld* world) __asm__("_Z10InitCC7C1CP9ObjCC7C1Cmfff");
 extern "C" void Fn_7100CC7D60();
 
-void LinkHandles(Obj1235A20* self, EntityWorld* world, HandleList* list) __asm__("fn_7101235A20");
+void LinkHandles(HandleLinker* self, EntityWorld* world, HandleList* list) __asm__("fn_7101235A20");
 
 // 0x7101235A20
-void LinkHandles(Obj1235A20* self, EntityWorld* world, HandleList* list) {  // hot
+void LinkHandles(HandleLinker* self, EntityWorld* world, HandleList* list) {  // hot
     if (!world->mRecords)
-        EnsureRecords(world);  // cold
+        CreatePhysics(world);  // cold
     RecordTable* records = world->mRecords;
     if (list->mCount != 0) {
         bool found = false;
         u32* end = list->mHandles + list->mCount;
         for (u32* it = list->mHandles; it != end; ++it) {
             u32 h = *it;
-            if (h == 0xFFFFFFFF)
+            if (h == kNullHandle)
                 continue;
-            u32* rec = records->mRecords[h & 0x7FF];
+            u32* rec = records->mRecords[RecordSlotOf(h)];
             if (!rec || rec[0] != h)
                 continue;
             u32 eh = rec[1];
@@ -167,7 +169,7 @@ void LinkHandles(Obj1235A20* self, EntityWorld* world, HandleList* list) {  // h
                 if (p != x)
                     continue;
             }
-            EntityBase* target = FindTypedEntityTwiceOnce(world, params->Get(0xE860F513), 0xE860F513);
+            EntityBase* target = FindTypedEntityTwiceOnce(world, params->Lookup(kTypeDamage), kTypeDamage);
             if (!target)
                 continue;
             Query q;
@@ -191,9 +193,9 @@ void LinkHandles(Obj1235A20* self, EntityWorld* world, HandleList* list) {  // h
         if (!found) {
             for (s32 i = 0, n = list->mCount; i < n; i++) {
                 u32 h = list->mHandles[i];
-                if (h == 0xFFFFFFFF)
+                if (h == kNullHandle)
                     continue;
-                u32* rec = records->mRecords[h & 0x7FF];
+                u32* rec = records->mRecords[RecordSlotOf(h)];
                 if (!rec || rec[0] != h)
                     continue;
                 u32 handle = rec[1];

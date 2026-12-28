@@ -3,17 +3,11 @@
 // (Fn_71000BB0A8); the result holds the slot index and a reference to the entry, {0, empty} when no
 // slot is free. Names are guesses.
 #include "util/RefCounted.h"
-
-extern ENGINE_API RefCounted gEmptyKeyedObject;  // GOT entry 0x7101822E08
-
-struct KeyedRef {
-    u64 mKey;
-    RefCounted* mObj;  // 0x08
-};
+#include "util/RefPairs.h"
 
 struct Entry {
     u64 mKey;          // 0x00
-    RefCounted* mObj;  // 0x08
+    RefCounted* mRef;  // 0x08
     bool mCreated;     // 0x10
     bool mStarted;     // 0x11
     u8 _12[6];
@@ -71,16 +65,16 @@ static inline bool ClaimFirst(Pool* pool, u32* index) {
 Slot PoolAcquire(Pool* pool, u32 last) {
     u32 index = 0;
     KeyedRef ref{0, &gEmptyKeyedObject};
-    ref.mObj->AddRef();
+    ref.mRef->AddRef();
     bool ok = last ? ClaimLast(&pool->mCount, &index) : ClaimFirst(pool, &index);
     Slot out;
     if (!ok) {
         out.mIndex = 0;
         out.mPad = 0;
         out.mRef.mKey = 0;
-        out.mRef.mObj = &gEmptyKeyedObject;
-        out.mRef.mObj->AddRef();
-        Release(ref.mObj);
+        out.mRef.mRef = &gEmptyKeyedObject;
+        out.mRef.mRef->AddRef();
+        Release(ref.mRef);
         return out;
     }
     Entry* e = &pool->mEntries[index];
@@ -88,20 +82,20 @@ Slot PoolAcquire(Pool* pool, u32 last) {
         e->mCreated = true;
         KeyedRef tmp = CreateEntry().mRef;
         if (e->mKey != tmp.mKey) {
-            Release(e->mObj);
+            Release(e->mRef);
             e->mKey = tmp.mKey;
-            e->mObj = tmp.mObj;
+            e->mRef = tmp.mRef;
             tmp.mKey = 0;
-            tmp.mObj = &gNullResource;
-            tmp.mObj->AddRef();
+            tmp.mRef = &gNullResource;
+            tmp.mRef->AddRef();
         }
-        Release(tmp.mObj);
+        Release(tmp.mRef);
     }
     if (ref.mKey != e->mKey) {
-        Release(ref.mObj);
+        Release(ref.mRef);
         ref.mKey = e->mKey;
-        ref.mObj = e->mObj;
-        ref.mObj->AddRef();
+        ref.mRef = e->mRef;
+        ref.mRef->AddRef();
     }
     if (!e->mStarted && ref.mKey != 0) {
         e->mStarted = true;
@@ -110,8 +104,8 @@ Slot PoolAcquire(Pool* pool, u32 last) {
     out.mIndex = index;
     out.mRef = ref;
     ref.mKey = 0;
-    ref.mObj = &gEmptyKeyedObject;
-    ref.mObj->AddRef();
-    Release(ref.mObj);
+    ref.mRef = &gEmptyKeyedObject;
+    ref.mRef->AddRef();
+    Release(ref.mRef);
     return out;
 }

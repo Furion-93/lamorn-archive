@@ -10,7 +10,6 @@
 #include "audio/AudioVec.h"
 #include "graph/GraphMath.h"
 
-extern const f32 kZeroEps __asm__("g_71013BEE0C");  // 0x71013BEE0C, 1e-4
 extern const f32 kCos1 __asm__("g_71013BE5A4");     // 0x71013BE5A4
 extern const f32 kCos2 __asm__("g_71013BE69C");     // 0x71013BE69C
 extern const f32 kCos3 __asm__("g_71013BE6E4");     // 0x71013BE6E4
@@ -53,30 +52,22 @@ struct Self {
 
 struct Ctx;
 
-AudioVec3 Forward(Ctx* ctx, Node* node) __asm__("Fn_71001B9490");
+AudioVec3 GetVelocity(Ctx* ctx, Node* node) __asm__("Fn_71001B9490");
 bool InConeModeZero(Self* self, Ctx* ctx, Viewer* viewer, Target* target)
     __asm__("Fn_7100B723A4");
 
 bool InCone(Self* self, Ctx* ctx, Viewer* viewer, Target* target)
     __asm__("fn_7100B72018");
 
-// v / |v| with z moved into the upper half as its bits, as the original builds it
-static inline AudioVec3 Normalized(const AudioVec3& v) {
-    float32x2_t lo = {v.x, v.y};
-    float32x2_t hi = vcreate_f32((u64)__builtin_bit_cast(u32, v.z));
-    float32x4_t q = vcombine_f32(lo, hi);
-    return FromVec4(vmulxq_lane_f32(q, Rsqrt2(LengthSq2(q)), 0));
-}
-
 // finite and long enough to normalize
 static inline bool Normalizable(const AudioVec3& v) {
-    return IsFiniteF(v.x) && IsFiniteF(v.y) && IsFiniteF(v.z) &&
-           v.x * v.x + v.y * v.y + v.z * v.z >= kSegmentEpsilon;
+    return IsFinite(v.x) && IsFinite(v.y) && IsFinite(v.z) &&
+           v.x * v.x + v.y * v.y + v.z * v.z >= kMinLengthSq;
 }
 
 static inline bool NearZero(const AudioVec3& v) {
-    return __builtin_fabsf(v.x) < kZeroEps && __builtin_fabsf(v.y) < kZeroEps &&
-           __builtin_fabsf(v.z) < kZeroEps;
+    return __builtin_fabsf(v.x) < kNearEpsilon && __builtin_fabsf(v.y) < kNearEpsilon &&
+           __builtin_fabsf(v.z) < kNearEpsilon;
 }
 
 // 0x7100B72018
@@ -92,17 +83,17 @@ bool InCone(Self* self, Ctx* ctx, Viewer* viewer, Target* target) {
     Xform* to = target->mNode->mXform;
     Xform* from = viewer->mVtbl->GetNode(viewer)->mXform;
     AudioVec3 v = {to->mPos.x - from->mPos.x, to->mPos.y - from->mPos.y, to->mPos.z - from->mPos.z};
-    AudioVec3 dir = Forward(ctx, target->mNode);
+    AudioVec3 dir = GetVelocity(ctx, target->mNode);
     AudioVec3 nv = {0.0f, 0.0f, 0.0f};
     if (Normalizable(v))
-        nv = Normalized(v);
+        nv = NormalizedInline(v);
     AudioVec3 nd = {0.0f, 0.0f, 0.0f};
     if (Normalizable(dir))
-        nd = Normalized(dir);
+        nd = NormalizedInline(dir);
     if (NearZero(nv) || NearZero(nd))
         return false;
-    f32 angle = self->mCone->mAngle * kGraphDegToRad;
-    if (angle > kGraphPi)
+    f32 angle = self->mCone->mAngle * kDegToRad;
+    if (angle > kPi)
         return true;
     f32 dot = v.x * dir.x + v.y * dir.y + v.z * dir.z;
     f32 a = GraphWrapPi(angle);

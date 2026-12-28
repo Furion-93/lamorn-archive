@@ -1,5 +1,6 @@
 // build-flags: -fno-builtin-memcpy
 // CIntCounterComponent: see include/ui/IntCounterComponent.h.
+#include "game/ComponentTypes.h"
 #include "ui/IntCounterComponent.h"
 #include "ui/BlendTargets.h"
 #include "util/FastMath.h"
@@ -15,10 +16,10 @@ CIntCounterComponent::~CIntCounterComponent() {
 }
 
 u32 CIntCounterComponent::GetType() const {
-    return 0xA7DB53C1;
+    return kTypeIntCounter;
 }
 u32 CIntCounterComponent::GetClassType() const {
-    return 0xA7DB53C1;
+    return kTypeIntCounter;
 }
 
 [[gnu::always_inline]] inline s32 CIntCounterComponent::ApplyOverflowInline(s32 value) const {
@@ -143,7 +144,7 @@ void CIntCounterComponent::OnStateChange(StateContext* ctx, Message* msg) {
 void CIntCounterComponent::ResolveTargets(StateContext* ctx) {
     SenderInfo sender;
     FillSender(sender);
-    if (FindLinkedTarget(this, (u8*)ctx + 0x38, LinkKind{kLinkTargets}) != 0xFFFFFFFF) {
+    if (FindLinkedTarget(this, EntitiesOf(ctx), LinkKind{kLinkTargets}) != 0xFFFFFFFF) {
         if (!mTargets) {
             BlendTargets* targets = new ("NA(0)", nullptr) BlendTargets;
             MoveTargets(&mTargets, &targets);

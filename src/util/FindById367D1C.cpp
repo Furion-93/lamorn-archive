@@ -4,7 +4,7 @@
 // Status M (equiv EQUAL): the original keeps the id in x19 across the cold Destroy call.
 #include "util/RefCounted.h"
 
-extern ENGINE_API RefCounted g_7101825338;  // gNullResource, addressed directly
+extern ENGINE_API RefCounted gNullBlock __asm__("g_7101825338");  // gNullResource, addressed directly
 
 struct Item {
     u8 _00[8];
@@ -15,7 +15,7 @@ struct Handle {
     Item* mObj;
     RefCounted* mRef;
 
-    Handle() : mObj(nullptr), mRef(&g_7101825338) { mRef->AddRef(); }  // inline-cold
+    Handle() : mObj(nullptr), mRef(&gNullBlock) { mRef->AddRef(); }  // inline-cold
     Handle(const Handle& o) : mObj(o.mObj), mRef(o.mRef) { mRef->AddRef(); }
     ~Handle() {
         if (__atomic_sub_fetch(&mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)

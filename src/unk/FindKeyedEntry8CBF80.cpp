@@ -3,8 +3,6 @@
 #include "util/RefCounted.h"
 #include "world/RoomManager.h"
 
-extern ENGINE_API RefCounted gEmptyKeyedObject;  // GOT entry 0x7101822E08
-
 struct FoundRoom {
     Room* mRoom;
     TRef<RefCounted> mOwner;

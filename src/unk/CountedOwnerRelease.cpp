@@ -1,11 +1,7 @@
 // Release of a counted block {count, -, owned object at +0x10}: the last reference deletes the object
 // (vtable +0x08) and frees the block. Names are guesses.
 #include "game/EngineServices.h"
-
-struct OwnedObject {
-    virtual void Unk00();
-    virtual void Delete();  // +0x08
-};
+#include "util/OwnedObject.h"
 
 struct CountedOwner {
     s32 mCount;            // 0x00
@@ -34,17 +30,17 @@ struct Shared {
     s32 mRefs;      // 0x30
 };
 
-struct Holder7F28AC {
+struct Holder {
     u8 unk00[0x68];
     Shared* mShared;  // 0x68
 
-    void Reset();  // 0x71007F28AC
+    void Reset() __asm__("_ZN12Holder7F28AC5ResetEv");  // 0x71007F28AC
 };
 
 // M: block layout only (the original moves the free after the return; below warm 400 clang also
 // stops keeping this in x19)
 // 0x71007F28AC
-void Holder7F28AC::Reset() {  // hot
+void Holder::Reset() {  // hot
     if (!mShared)
         return;
     mShared->mOwner = nullptr;

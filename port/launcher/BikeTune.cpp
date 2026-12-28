@@ -249,10 +249,12 @@ void Designs(int paint) {  // the grey one while there is a colour
 // ---- the trail, and the camera
 
 Trail gTrail;
+Heading gHeading;
 std::mutex gTrailLock;
 double gClock = 0;
-[[gnu::noinline]] void TrailOn(const double* position, bool shines) {
+[[gnu::noinline]] void TrailOn(const double* position, double step, bool shines, bool rides) {
     std::lock_guard lock(gTrailLock);
+    gHeading.At(position, step, rides);
     gTrail.At(position, gClock, shines);
 }
 double gAt[3] = {};
@@ -264,6 +266,10 @@ bool gEyes = false;
 
 namespace port::biketune {
 
+bool LampNow(Lamp* lamp) {
+    std::lock_guard lock(gTrailLock);
+    return gHeading.Now(lamp);
+}
 int TrailNow(TrailPoint (&out)[kTrail], uint32_t* rgb) {
     std::lock_guard lock(gTrailLock);
     *rgb = GlowOf(settings::Value(settings::BikeGlow), bikelog::Design());
@@ -315,7 +321,7 @@ GAME void mp4x_bike_tune(const double* position, bool paused, long long ms) {
     gRides = port::bikeradio::Rides();
     std::copy(position, position + 3, gAt);
     gClock += step;
-    if (step > 0) TrailOn(position, gRides && settings::Value(settings::BikeTrail));
+    if (step > 0) TrailOn(position, step, gRides && settings::Value(settings::BikeTrail), gRides);
     // from one place of the camera to the next in half a second
     const int view = settings::Value(settings::BikeCamera);
     const bool ours = gRides && view && !mp4x_scene_runs();

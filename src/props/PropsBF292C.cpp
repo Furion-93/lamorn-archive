@@ -2,15 +2,15 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-void Fn_710061A140(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710061A140");
+void ReadSharedList61A140(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710061A140");
 
 struct PropsBF292C {
     u8 _00[0x8];
-    StreamGuid mUnk08;   // 0x08
-    u8 mUnk18[0x20];     // 0x18
-    bool mStartEnabled;  // 0x38
-    bool mUnk39;         // 0x39
-    bool mUnk3A;         // 0x3A
+    StreamGuid mAsset08;  // 0x08
+    u8 mList18[0x20];     // 0x18
+    bool mStartEnabled;   // 0x38
+    bool mUnk39;          // 0x39
+    bool mUnk3A;          // 0x3A
 };
 
 void ReadPropsBF292C(PropsBF292C* p, CInputStream& in, const LooseDataScope& scope);
@@ -29,7 +29,7 @@ void ReadPropsBF292C(PropsBF292C* p, CInputStream& in, const LooseDataScope& sco
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mAsset08 = tmp;
             }
             break;
         case 0x983171DA:
@@ -39,7 +39,7 @@ void ReadPropsBF292C(PropsBF292C* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnk3A, in, scope);
             break;
         case 0xA3756B6B:
-            Fn_710061A140(&p->mUnk18, in, scope);
+            ReadSharedList61A140(&p->mList18, in, scope);
             break;
         default:
             in.Skip(size);

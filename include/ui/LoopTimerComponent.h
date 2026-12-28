@@ -1,6 +1,6 @@
 #pragma once
 // CLoopTimerComponent (component type 0x046fad23, vtable 0x71017DC740): a time that runs from a start to a length
-// and then stops or goes back. On the way it fires the events of its tracks. A CurveDriver (0xa623afa1) on the
+// and then stops or goes back. On the way it fires the events of its tracks. A CurveDriver (kTypeCurveDriver) on the
 // same entity may drive its rate. The property meanings are documented in tools/assets/known/props_s*.tsv, the
 // messages in msgs_s*.tsv; names are guesses.
 #include "ui/MessageRecord.h"

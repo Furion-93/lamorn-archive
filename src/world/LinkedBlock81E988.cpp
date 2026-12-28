@@ -3,7 +3,6 @@
 #include "game/EntityWorld.h"
 #include "util/Opaque.h"
 
-struct EntityTable;
 EntityBase* FindAliveEntity31DF70(EntityTable* table, u64 handle);  // 0x710031DF70
 EntityBase* CastEntity(EntityBase* e) __asm__("_Z16CastEntity575D28P10EntityBase");  // 0x7100575D28
 

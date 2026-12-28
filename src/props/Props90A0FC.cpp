@@ -4,13 +4,13 @@
 
 struct Props90A0FC {
     u8 _00[0x8];
-    StreamString mUnk08;  // 0x08
-    f32 mUnk20;           // 0x20
-    u32 mUnk24;           // 0x24
-    f32 mUnk28;           // 0x28
-    u32 mUnk2C;           // 0x2C
-    f32 mUnk30;           // 0x30
-    bool mUnk34;          // 0x34
+    StreamString mString08;  // 0x08
+    f32 mUnk20;              // 0x20
+    u32 mUnk24;              // 0x24
+    f32 mUnk28;              // 0x28
+    u32 mUnk2C;              // 0x2C
+    f32 mUnk30;              // 0x30
+    bool mUnk34;             // 0x34
 };
 
 void ReadProps90A0FC(Props90A0FC* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710090A0FC");
@@ -35,7 +35,7 @@ void ReadProps90A0FC(Props90A0FC* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnk20, in, scope);  // count 125
             break;  // count 125
         case 0x0FECAE3E:
-            ReadString(&p->mUnk08, in, scope);  // count 197
+            ReadString(&p->mString08, in, scope);  // count 197
             break;  // count 197
         case 0xB18F036D:
             ReadBool(&p->mUnk34, in, scope);  // count 131

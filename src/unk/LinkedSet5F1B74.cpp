@@ -1,5 +1,6 @@
 // A set of self-linked members (MoveSelfLinked5F1C20.cpp) moved one by one. Names are guesses.
 #include "types.h"
+#include "util/Bytes.h"
 
 struct [[gnu::packed]] Tail11 {
     u64 a;
@@ -29,8 +30,6 @@ struct LinkedSet {
     SelfLinked mLast;  // 0x1C8
     u8 mTail[0x39];    // 0x1F8
 };
-
-void CopyBytes(void* dst, const void* src, size_t size) __asm__("memcpy");
 
 void MoveLinkedSet(LinkedSet* dst, LinkedSet* src)
     __asm__("_Z19MoveLinkedSet5F1B74P15LinkedSet5F1B74S0_");  // 0x71005F1B74

@@ -10,23 +10,23 @@ EntityBase* LinkedEntity(EntityWorld* world, u32 handle)
 // (the original branches to a shared null return)
 // 0x71009B0560
 EntityBase* LinkedEntity(EntityWorld* world, u32 handle) {  // hot
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return nullptr;
     EntityEntry* entries = world->mEntries;
     __asm__("" : "+r"(entries));
-    u64 index = handle & 0x1FFFF;
+    u64 index = SlotOf(handle);
     __asm__("" : "+r"(index));
     EntityBase* e = entries[index].mEntity;
-    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2)
+    if (!e || e->mHandle != handle || !IsAlive(e))
         return nullptr;
     const ParamSet* params = e->mParams;
     if (!params)
         return nullptr;
     u32 linked = params->GetCounted(0xFB5F652A);  // inline GetCounted
-    if (linked == 0xFFFFFFFF)
+    if (linked == kNullHandle)
         return nullptr;
-    EntityBase* l = entries[linked & 0x1FFFF].mEntity;
-    if (!l || l->mHandle != linked || (l->mFlags & 6) != 2)
+    EntityBase* l = entries[SlotOf(linked)].mEntity;
+    if (!l || l->mHandle != linked || !IsAlive(l))
         return nullptr;
     return l;
 }

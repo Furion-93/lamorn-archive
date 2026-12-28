@@ -2,22 +2,22 @@
 // Names are guesses.
 #include "types.h"
 
-struct Source72267C;
+struct Source;
 
 struct Cursor {
-    const Source72267C* mSource;  // 0x00
-    u32 mBegin;                   // 0x08
-    u32 mEnd;                     // 0x0C
-    u32 mPos;                     // 0x10
-    u32 mLimit;                   // 0x14
-    bool mDone;                   // 0x18
-    u8 mFlag;                     // 0x19
-    u32 mCount;                   // 0x1C
+    const Source* mSource;  // 0x00
+    u32 mBegin;             // 0x08
+    u32 mEnd;               // 0x0C
+    u32 mPos;               // 0x10
+    u32 mLimit;             // 0x14
+    bool mDone;             // 0x18
+    u8 mFlag;               // 0x19
+    u32 mCount;             // 0x1C
 
-    Cursor(const Source72267C* source);
+    Cursor(const Source* source);
 };
 
-struct Source72267C {
+struct Source {
     u8 _00[0x08];
     u32 mBegin;  // 0x08
     u32 mEnd;    // 0x0C
@@ -29,12 +29,12 @@ struct Source72267C {
     Cursor Begin() const __asm__("_ZNK12Source72267C5BeginEv");  // 0x710072267C
 };
 
-inline Cursor::Cursor(const Source72267C* source)
+inline Cursor::Cursor(const Source* source)
     : mSource(source), mBegin(source->mBegin), mEnd(source->mEnd), mPos(0), mLimit(source->mLimit),
       mDone(false), mFlag(source->mFlag), mCount(0) {}
 
 // m: scheduling only (the original loads 0x20 and 0x25 after the first stores).
 // 0x710072267C
-Cursor Source72267C::Begin() const {
+Cursor Source::Begin() const {
     return Cursor(this);
 }

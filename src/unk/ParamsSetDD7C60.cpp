@@ -10,12 +10,12 @@ struct Params {
     f32 mF[6];    // 0x08
 };
 
-struct SourceDD7C60 {
+struct Source {
     u64 unk00;
     Params mParams;  // 0x08
 };
 
-struct TargetDD7C60 {
+struct SmallTarget {
     u8 _00[0x18];
     Params mParams;  // 0x18
     u8 _38[0x10];
@@ -30,13 +30,13 @@ struct TargetDD7C60 {
     f32 m68;               // 0x68
     f32 m6C;               // 0x6c
 
-    void Set(const SourceDD7C60* src);  // 0x7100DD7C60
+    void Set(const Source* src) __asm__("_ZN12TargetDD7C603SetEPK12SourceDD7C60");  // 0x7100DD7C60
 };
 
 // M: the original keeps a separate sxtw for the table index (not folded into the load); the
 // volatile floats reproduce its unpaired, in-order stores
 // 0x7100DD7C60
-void TargetDD7C60::Set(const SourceDD7C60* src) {
+void SmallTarget::Set(const Source* src) {
     mParams = src->mParams;
     mIndex = mParams.mIndex;
     s32 value = mParams.mMode;
@@ -55,7 +55,7 @@ void TargetDD7C60::Set(const SourceDD7C60* src) {
 
 extern const s32 kTableDD97EC[];  // 0x71013CE304
 
-struct TargetDD97EC {
+struct LargeTarget {
     u8 _00[0x30];
     Params mParams;   // 0x30
     s32 mIndex;       // 0x50
@@ -69,12 +69,12 @@ struct TargetDD97EC {
     f32 m78;          // 0x78
     f32 m7C;          // 0x7c
 
-    void Set(const SourceDD7C60* src);  // 0x7100DD97EC
+    void Set(const Source* src) __asm__("_ZN12TargetDD97EC3SetEPK12SourceDD7C60");  // 0x7100DD97EC
 };
 
 // M: separate sxtw for the table index, as in 0x7100DD7C60
 // 0x7100DD97EC
-void TargetDD97EC::Set(const SourceDD7C60* src) {
+void LargeTarget::Set(const Source* src) {
     mParams = src->mParams;
     mIndex60 = mParams.mIndex;
     s32 value = mParams.mMode;

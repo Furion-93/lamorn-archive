@@ -1,53 +1,39 @@
-// Clears two slot lists of a block: every item is handed to the handler its kind byte selects.
-// Names are guesses.
-#include "types.h"
+// Drops the effects that the animations of a character have started: each goes to the handler for its kind. Names are
+// guesses.
+#include "ui/CharacterRenderer.h"
 
-struct SlotList;
-struct SlotItem {
-    u8 mUnk00[0x11];
-    u8 mKindOffset;  // 0x11, offset of the kind byte from the item
-};
-typedef void (*SlotHandler)(SlotList* list, u8* data, SlotItem* item);
-extern SlotHandler gSlotHandlers[] __asm__("g_71017B46E8");
+// `list`: an EffectList or EffectHandles; `data`: what follows the byte for the kind
+typedef void (*EffectHandler)(void* list, u8* data, EffectEntry* entry);
+extern EffectHandler gEffectHandlers[] __asm__("g_71017B46E8");
 
-struct SlotList {
-    s32 mCount;         // 0x00
-    SlotItem** mItems;  // 0x08
-};
-
-struct SlotBlock {
-    u8 mUnk00[0x18];
-    u16 mOffset;  // 0x18, offset of the slot lists (at +0x48 and +0x50 from there)
-};
-
-void ClearSlots(SlotBlock* block) __asm__("_Z16ClearSlots6ED910P15SlotBlock6ED910");  // 0x71006ED910
+void DropEffects(AnimatedCharacter* character) __asm__("_Z16ClearSlots6ED910P15SlotBlock6ED910");  // 0x71006ED910
 
 // 0x71006ED910
-[[gnu::cold]] void ClearSlots(SlotBlock* block) {  // hot
-    u16 offset = block->mOffset;
+[[gnu::cold]] void DropEffects(AnimatedCharacter* character) {  // hot
+    u16 offset = character->mEffects;
     if (offset == 0)
         return;
-    u8* base = (u8*)block + offset;
-    if (SlotList* list = *(SlotList**)(base + 0x48)) {
+    auto* effects = (AnimatedCharacter::Effects*)((u8*)character + offset);
+    if (EffectList* list = effects->mEffects) {
 #pragma nounroll
         for (s64 i = 0; i < list->mCount; i++) {  // warm 300
-            SlotItem* item = list->mItems[i];  // warm 300
-            if (item) {  // warm 300
-                list->mItems[i] = nullptr;  // warm 300
-                u8* kind = (u8*)item + item->mKindOffset;  // warm 300
-                gSlotHandlers[*kind](list, kind + 1, item);  // warm 300
+            EffectEntry* entry = list->mEntries[i];  // warm 300
+            if (entry) {  // warm 300
+                list->mEntries[i] = nullptr;  // warm 300
+                u8* kind = (u8*)entry + entry->mKind;  // warm 300
+                gEffectHandlers[*kind](list, kind + 1, entry);  // warm 300
             }
         }
         list->mCount = 0;
     }
-    if (SlotList* list = *(SlotList**)(base + 0x50)) {
+    if (EffectHandles* list = effects->mUnk50) {
 #pragma nounroll
         for (s64 i = 0; i < list->mCount; i++) {  // warm 300
-            SlotItem* item = list->mItems[i];  // warm 300
-            if (item) {  // warm 300
-                list->mItems[i] = nullptr;  // warm 300
-                u8* kind = (u8*)item + item->mKindOffset;  // warm 300
-                gSlotHandlers[*kind](list, kind + 1, item);  // warm 300
+            EffectEntry* entry = list->mEntries[i];  // warm 300
+            if (entry) {  // warm 300
+                list->mEntries[i] = nullptr;  // warm 300
+                u8* kind = (u8*)entry + entry->mKind;  // warm 300
+                gEffectHandlers[*kind](list, kind + 1, entry);  // warm 300
             }
         }
         list->mCount = 0;

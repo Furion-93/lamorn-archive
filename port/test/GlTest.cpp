@@ -4813,26 +4813,34 @@ static void Run() {
         nvnTextureBuilderSetStorage(&builder, &rtPool, (ptrdiff_t)texOffset);
         texOffset += (nvnTextureBuilderGetStorageSize(&builder) + 0xFFF) & ~(size_t)0xFFF;
         CHECK(texOffset <= texMem.size() && nvnTextureInitialize(&far, &builder));
+        static Obj otherDepths[2];  // a small copy, a shadow map
+        for (int i = 0; i < 2; i++) {
+            nvnTextureBuilderSetSize2D(&builder, i ? 256 : 384, i ? 256 : 216);
+            nvnTextureBuilderSetStorage(&builder, &rtPool, (ptrdiff_t)texOffset);
+            texOffset += (nvnTextureBuilderGetStorageSize(&builder) + 0xFFF) & ~(size_t)0xFFF;
+            CHECK(texOffset <= texMem.size() && nvnTextureInitialize(&otherDepths[i], &builder));
+        }
+        nvnTextureBuilderSetSize2D(&builder, 768, 432);
+        static Obj light;
+        nvnTextureBuilderSetFormat(&builder, 0x3F);
+        nvnTextureBuilderSetStorage(&builder, &rtPool, (ptrdiff_t)texOffset);
+        texOffset += (nvnTextureBuilderGetStorageSize(&builder) + 0xFFF) & ~(size_t)0xFFF;
+        CHECK(texOffset <= texMem.size() && nvnTextureInitialize(&light, &builder));
+        PROC(void (*)(void*, B), nvnDepthStencilStateSetDepthWriteEnable);
+        PROC(void (*)(void*, int, int, const float*), nvnCommandBufferSetDepthRanges);
+        PROC(void (*)(void*), nvnWindowBuilderSetDefaults);
+        PROC(void (*)(void*, void*), nvnWindowBuilderSetDevice);
+        PROC(void (*)(void*, int, void* const*), nvnWindowBuilderSetTextures);
+        PROC(B (*)(void*, void*), nvnWindowInitialize);
+        PROC(void (*)(void*, void*, int), nvnQueuePresentTexture);
+        static Obj window, windowBuilder;
+        nvnWindowBuilderSetDefaults(&windowBuilder);
+        nvnWindowBuilderSetDevice(&windowBuilder, &device);
+        nvnWindowBuilderSetTextures(&windowBuilder, 1, one);
+        CHECK(nvnWindowInitialize(&window, &windowBuilder));
         // ambient occlusion: a box 0.4 before a wall takes light from the wall beside it, once per image and before the first blended draw. The box
         // itself, what is far from it, the arm cannon and the sky keep theirs
         {
-            static Obj light;
-            nvnTextureBuilderSetFormat(&builder, 0x3F);
-            nvnTextureBuilderSetStorage(&builder, &rtPool, (ptrdiff_t)texOffset);
-            texOffset += (nvnTextureBuilderGetStorageSize(&builder) + 0xFFF) & ~(size_t)0xFFF;
-            CHECK(texOffset <= texMem.size() && nvnTextureInitialize(&light, &builder));
-            PROC(void (*)(void*, B), nvnDepthStencilStateSetDepthWriteEnable);
-            PROC(void (*)(void*, int, int, const float*), nvnCommandBufferSetDepthRanges);
-            PROC(void (*)(void*), nvnWindowBuilderSetDefaults);
-            PROC(void (*)(void*, void*), nvnWindowBuilderSetDevice);
-            PROC(void (*)(void*, int, void* const*), nvnWindowBuilderSetTextures);
-            PROC(B (*)(void*, void*), nvnWindowInitialize);
-            PROC(void (*)(void*, void*, int), nvnQueuePresentTexture);
-            static Obj window, windowBuilder;
-            nvnWindowBuilderSetDefaults(&windowBuilder);
-            nvnWindowBuilderSetDevice(&windowBuilder, &device);
-            nvnWindowBuilderSetTextures(&windowBuilder, 1, one);
-            CHECK(nvnWindowInitialize(&window, &windowBuilder));
             const float behindCannon[2] = {0.046875f, 1.0f}, all01[2] = {0.0f, 1.0f};
             void* world[1] = {&light};
             static Obj solid, clear, plain, blended;
@@ -4922,10 +4930,11 @@ static void Run() {
             CHECK((texel[0] & 0xFF) >= 0xFB && (texel[0] >> 8 & 0xFF) <= 8 && (texel[0] >> 16 & 0xFF) <= 8);
             CHECK(haze > 0 ? (texel[1] >> 8 & 0xFF) > 80 && (texel[1] & 0xFF) < 0xF0 : (texel[1] & 0xFF) >= 0xFE && (texel[1] >> 8 & 0xFF) <= 1);
         }
-        // the time of day: at night the sky (left) is dark with stars in it, sand near by is darker and blue, a green lamp shines on. None of it: as it was
+        // the time of day: at night the sky (left) is dark with stars in it, sand near by is darker and blue, a green lamp shines on. None of it: as it was.
+        // A shadow map or a smaller copy drawn after the world is not taken for the world's depth, also not when an image was shown in between
         {
-            std::vector<uint32_t> all[2];
-            for (int run = 0; run < 2; run++) {
+            std::vector<uint32_t> all[3];  // 2: the picture is bound with the depth of the world
+            for (int run = 0; run < 3; run++) {
                 nvnCommandBufferBeginRecording(&cb);
                 nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, &far, nullptr);
                 nvnCommandBufferSetScissor(&cb, 0, 0, 1 << 30, 1 << 30);
@@ -4937,11 +4946,24 @@ static void Run() {
                 nvnCommandBufferClearDepthStencil(&cb, 0.99f, 1, 0, 0xFF);
                 nvnCommandBufferSetScissor(&cb, 700, 200, 20, 20);
                 nvnCommandBufferClearColor(&cb, 0, lamp, 0xF);
+                nvnCommandBufferSetScissor(&cb, 0, 0, 1, 1);  // the last that the world draws needs only a corner of the picture, and then another image is shown
+                nvnCommandBufferSetViewport(&cb, 0, 0, 256, 144);
+                nvnCommandBufferClearDepthStencil(&cb, 1.0f, 1, 0, 0xFF);
                 nvnCommandBufferSetScissor(&cb, 0, 0, 1 << 30, 1 << 30);
-                nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, nullptr, nullptr);
+                cmds = nvnCommandBufferEndRecording(&cb);
+                nvnQueueSubmitCommands(&queue, 1, &cmds);
+                nvnQueuePresentTexture(&queue, &window, 0);
+                nvnCommandBufferBeginRecording(&cb);
+                for (int i = 0; i < 2; i++) {
+                    nvnCommandBufferSetRenderTargets(&cb, 0, nullptr, nullptr, &otherDepths[i], nullptr);
+                    nvnCommandBufferSetViewport(&cb, 0, 0, i ? 256 : 384, i ? 256 : 216);
+                    nvnCommandBufferClearDepthStencil(&cb, 1.0f, 1, 0, 0xFF);
+                }
+                nvnCommandBufferSetViewport(&cb, 0, 0, 768, 432);
+                nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, run == 2 ? &far : nullptr, nullptr);
                 const port::nvn::WeatherView view{{1, 0, 0}, {0, 0.56f, 0}, {0, -0.6f, 0.8f}, {10, 2, 10}, -1.0f, -0.2f};  // she looks up
                 port::daytime::Clock clock;
-                for (int i = 0; i < 100; i++) clock.Step(0.1f, port::daytime::kNight, run == 1);
+                for (int i = 0; i < 100; i++) clock.Step(0.1f, port::daytime::kNight, run > 0);
                 port::nvn::DrawSky(reinterpret_cast<NVNcommandBuffer*>(&cb), view, clock.Now());
                 cmds = nvnCommandBufferEndRecording(&cb);
                 nvnQueueSubmitCommands(&queue, 1, &cmds);
@@ -4955,15 +4977,20 @@ static void Run() {
                 for (int x = 0; x < 384; x++) stars += part(1, x, y, 0) > 110, dark += part(1, x, y, 0) < 70;
             std::printf("night: %d star texels, %d dark; sand %d %d %d -> %d %d %d, lamp %d\n", stars, dark, part(0, 500, 216, 0), part(0, 500, 216, 1), part(0, 500, 216, 2),
                         part(1, 500, 216, 0), part(1, 500, 216, 1), part(1, 500, 216, 2), part(1, 710, 210, 1));
+            int apart[2] = {};  // sky, land; the noise against bands moves by a step or two, and stars twinkle
+            for (int y = 0; y < 432; y++)
+                for (int x = 0; x < 768; x++) apart[x >= 384] += std::abs(part(1, x, y, 0) - part(2, x, y, 0)) > 2;
+            std::printf("night, with the depth of the world bound: %d texels of the sky differ, %d of the land\n", apart[0], apart[1]);
+            CHECK(apart[0] < 2000 && apart[1] == 0);
             CHECK(stars > 20 && dark > 384 * 432 * 3 / 4);
             CHECK(part(1, 500, 216, 0) < part(0, 500, 216, 0) / 2 && part(1, 500, 216, 2) * 10 > part(1, 500, 216, 0) * 7 && part(1, 710, 210, 1) > 210);
             CHECK(std::abs(part(0, 100, 216, 2) - part(0, 101, 217, 2)) <= 1);
         }
         // shadows of the land: a wall in the west whose shadow the game has painted is too low for the sun at noon: the sand gets lighter than without it.
-        // One in the east throws a shadow only in the morning
+        // One in the east throws a shadow only in the morning, and hardly any with the sun behind a storm
         {
             using namespace port::daytime;
-            int green[3][2];
+            int green[3][3];
             for (int land = 0; land < 3; land++) {
                 port::settings::SetPosition(port::settings::DayTime, 0);
                 const float at[3] = {10, 2, 10};
@@ -4975,9 +5002,11 @@ static void Run() {
                 port::settings::SetPosition(port::settings::DayTime, kDay);
                 for (int i = 0; i < 20; i++) Update(0.1f, true);
                 for (int i = 0; i < 160; i++) UpdateRelief(at, land == 0 ? nothing : land == 1 ? west : east, nullptr);
-                for (int morning = 0; morning < 2; morning++) {
+                for (int morning = 0; morning < 3; morning++) {
                     Clock clock;
                     for (int i = 0; i < 200; i++) clock.Step(0.1f, morning ? kMorning : kDay, true);
+                    Sky sky = clock.Now();
+                    sky.hidden = morning == 2 ? 1.0f : 0.0f;
                     const float sand[4] = {0.4f, 0.2f, 0.1f, 1};
                     nvnCommandBufferBeginRecording(&cb);
                     nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, &far, nullptr);
@@ -4985,7 +5014,7 @@ static void Run() {
                     nvnCommandBufferClearDepthStencil(&cb, 0.99f, 1, 0, 0xFF);
                     nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, nullptr, nullptr);
                     const port::nvn::WeatherView view{{1, 0, 0}, {0, 0.56f, 0}, {0, 0, 1}, {10, 2, 10}, -1.0f, -0.2f};
-                    port::nvn::DrawSky(reinterpret_cast<NVNcommandBuffer*>(&cb), view, clock.Now());
+                    port::nvn::DrawSky(reinterpret_cast<NVNcommandBuffer*>(&cb), view, sky);
                     cmds = nvnCommandBufferEndRecording(&cb);
                     nvnQueueSubmitCommands(&queue, 1, &cmds);
                     uint32_t texel = 0;
@@ -4998,6 +5027,32 @@ static void Run() {
             std::printf("shadows of the land: open %d %d, wall in the west %d %d, in the east %d %d\n", green[0][0], green[0][1], green[1][0], green[1][1], green[2][0], green[2][1]);
             CHECK(std::abs(green[0][0] - 51) <= 2 && green[1][0] * 10 > green[0][0] * 13 && std::abs(green[2][0] - green[0][0]) <= 2);
             CHECK(green[2][1] * 10 < green[0][1] * 9);
+            std::printf("in a storm: open %d, wall in the east %d\n", green[0][2], green[2][2]);
+            CHECK(green[2][2] < green[0][2] && (green[0][2] - green[2][2]) * 3 < green[0][1] - green[2][1]);
+        }
+        // the ground 2 m below her is darker when it is wet, and as it was when it is dry
+        {
+            int level[2];
+            for (int wet = 0; wet < 2; wet++) {
+                static const float grey[4] = {0.5f, 0.5f, 0.5f, 1};
+                nvnCommandBufferBeginRecording(&cb);
+                nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, &far, nullptr);
+                nvnCommandBufferClearColor(&cb, 0, grey, 0xF);
+                nvnCommandBufferClearDepthStencil(&cb, 0.046875f + 0.953125f * (1.0f - 0.2f / 2 + 1.0f) / 2, 1, 0, 0xFF);
+                nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, nullptr, nullptr);
+                const port::nvn::WeatherView view{{1, 0, 0}, {0, 0, -0.56f}, {0, 1, 0}, {10, 2, 10}, -1.0f, -0.2f};
+                port::weather::Shown shown;
+                shown.look.wet = (float)wet;
+                port::nvn::DrawWeather(reinterpret_cast<NVNcommandBuffer*>(&cb), view, shown);
+                cmds = nvnCommandBufferEndRecording(&cb);
+                nvnQueueSubmitCommands(&queue, 1, &cmds);
+                uint32_t texel = 0;
+                const CopyRegion middle{384, 216, 0, 1, 1, 1};
+                nvnTextureReadTexels(&wide, nullptr, &middle, &texel);
+                level[wet] = (int)(texel >> 8 & 0xFF);
+            }
+            std::printf("wet ground: %d, dry %d\n", level[1], level[0]);
+            CHECK(std::abs(level[0] - 128) <= 2 && level[1] * 10 < level[0] * 9 && level[1] * 10 > level[0] * 6);
         }
         // shadows of clouds end before the far mountains: 10 km away the depth cannot tell their places, each pixel got a shade of its own
         {
@@ -5128,7 +5183,7 @@ static void Run() {
             nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, nullptr, nullptr);
             const port::nvn::WeatherView view{{1, 0, 0}, {0, 0.56f, 0}, {0, 0, 1}, {-10, 2, -10}, -1.0f, -0.2f};
             port::weather::Shown shown;
-            shown.look = {1, 1, 1, 1, 1, 1}, shown.time = 3, shown.drift = 50, shown.strikeAt = -1.5708f;
+            shown.look = {1, 1, 1, 1, 1, 1}, shown.time = 3, shown.drift = 50, shown.strike[0] = -10, shown.strike[1] = -900, shown.storm = {{-10, -900}, 1100, 1100, 1, 1};
             port::nvn::DrawWeather(reinterpret_cast<NVNcommandBuffer*>(&cb), view, shown);
             cmds = nvnCommandBufferEndRecording(&cb);
             nvnQueueSubmitCommands(&queue, 1, &cmds);
@@ -5136,6 +5191,58 @@ static void Run() {
             const CopyRegion whole{0, 0, 0, 768, 432, 1};
             nvnTextureReadTexels(&wide, nullptr, &whole, all.data());
             CHECK(std::none_of(all.begin(), all.end(), [](uint32_t t) { return (t & 0xFFFFFF) == 0; }));
+        }
+        // a storm on its way is seen where it is: dust and a dark cloud over the horizon before her, nothing of it once it is behind her
+        {
+            const port::nvn::WeatherView view{{1, 0, 0}, {0, 0.56f, 0}, {0, 0, 1}, {-10, 2, -10}, -1.0f, -0.2f};
+            const auto sky = [&](port::weather::Storm storm, int y) {
+                nvnCommandBufferBeginRecording(&cb);
+                nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, &far, nullptr);
+                nvnCommandBufferClearColor(&cb, 0, green, 0xF);
+                nvnCommandBufferClearDepthStencil(&cb, 1.0f, 1, 0, 0xFF);
+                nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, nullptr, nullptr);
+                port::weather::Shown shown;
+                shown.look.wind = 0, shown.time = 3, shown.storm = storm;
+                port::nvn::DrawWeather(reinterpret_cast<NVNcommandBuffer*>(&cb), view, shown);
+                cmds = nvnCommandBufferEndRecording(&cb);
+                nvnQueueSubmitCommands(&queue, 1, &cmds);
+                uint32_t texel = 0;
+                const CopyRegion at{384, y, 0, 1, 1, 1};
+                nvnTextureReadTexels(&wide, nullptr, &at, &texel);
+                return texel;
+            };
+            uint32_t seen[6];
+            for (int i = 0; i < 6; i++) {
+                const bool sand = i < 3;
+                seen[i] = sky({{-10, i % 3 == 1 ? 1500.0f : -1500.0f}, 1000, 1000, i % 3 != 2 && sand ? 1.0f : 0.0f, i % 3 != 2 && !sand ? 1.0f : 0.0f}, sand ? 222 : 300);
+                if (sand && (seen[i] >> 8 & 0xFF) > 250) seen[i] = sky({{-10, i % 3 == 1 ? 1500.0f : -1500.0f}, 1000, 1000, i % 3 != 2 ? 1.0f : 0.0f, 0}, 210);  // the memory may have its first row at the top
+                if (!sand && (seen[i] >> 8 & 0xFF) > 250) seen[i] = sky({{-10, i % 3 == 1 ? 1500.0f : -1500.0f}, 1000, 1000, 0, i % 3 != 2 ? 1.0f : 0.0f}, 132);
+            }
+            std::printf("storms ahead, behind, none: sand %08X %08X %08X, thunder %08X %08X %08X\n", seen[0], seen[1], seen[2], seen[3], seen[4], seen[5]);
+            CHECK((seen[0] >> 8 & 0xFF) < 200 && (seen[0] & 0xFF) > 60 && (seen[3] >> 8 & 0xFF) < 200 && seen[1] == seen[2] && seen[4] == seen[5]);
+        }
+        // the light of the bike: the land in its cone gets brighter, what lies beside it does not
+        {
+            nvnCommandBufferBeginRecording(&cb);
+            nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, &far, nullptr);
+            const float dim[4] = {0.15f, 0.15f, 0.15f, 1};
+            nvnCommandBufferClearColor(&cb, 0, dim, 0xF);
+            nvnCommandBufferClearDepthStencil(&cb, 0.99f, 1, 0, 0xFF);  // a wall 20 m or so ahead
+            nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, nullptr, nullptr);
+            const port::nvn::WeatherView view{{1, 0, 0}, {0, 0.56f, 0}, {0, 0, 1}, {0, 2, 0}, -1.0f, -0.2f};
+            port::biketune::Lamp lamp;
+            lamp.at[1] = 1.5f, lamp.at[2] = -2, lamp.strength = 1;
+            for (float& v : lamp.light) v = 0.2f;
+            port::nvn::DrawLamp(reinterpret_cast<NVNcommandBuffer*>(&cb), view, lamp);
+            cmds = nvnCommandBufferEndRecording(&cb);
+            nvnQueueSubmitCommands(&queue, 1, &cmds);
+            uint32_t texel[2] = {};
+            for (int i = 0; i < 2; i++) {
+                const CopyRegion at{i ? 20 : 384, 216, 0, 1, 1, 1};
+                nvnTextureReadTexels(&wide, nullptr, &at, &texel[i]);
+            }
+            std::printf("light of the bike: %08X, beside it %08X\n", texel[0], texel[1]);
+            CHECK((texel[0] & 0xFF) > (texel[1] & 0xFF) + 40 && (texel[0] & 0xFF) > (texel[0] >> 16 & 0xFF) && (texel[1] & 0xFF) < 60);
         }
         // rain does not fall under a roof: with one over x > 10, the right half of the view, only that half of the picture changes
         {

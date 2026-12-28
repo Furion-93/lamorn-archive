@@ -1,18 +1,13 @@
 // Destroys a {count, capacity, data} vector of {key, reference} pairs: releases every reference, then
 // frees the buffer through its heap. Names are guesses.
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 #include "util/RefCounted.h"
+#include "util/RefPairs.h"
 
-struct KeyRef {
-    u64 mKey;          // 0x00
-    RefCounted* mRef;  // 0x08
-};
+struct KeyRef : KeyedRef {};
 
-struct KeyRefVec {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    KeyRef* mData;  // 0x08
-};
+struct KeyRefVec : HeapArray<KeyRef> {};
 
 void DestroyKeyRefVec(KeyRefVec* v) __asm__("Fn_710049D414");
 

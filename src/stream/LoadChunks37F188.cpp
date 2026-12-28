@@ -2,14 +2,10 @@
 // and read one by one otherwise; of 'META' only the place is kept; 'STRG' is a table of strings. Chunks of other kinds
 // are passed over. Names are guesses.
 #include "game/MemoryStream.h"
+#include "util/HeapArray.h"
 
 struct DirEntry {
     u8 unk00[0x3C];
-};
-struct DirEntries {
-    s32 mCount;       // 0x00
-    s32 mCapacity;    // 0x04
-    DirEntry* mData;  // 0x08
 };
 struct ChunkedAsset {
     enum { kFormatInPlace = 4 };
@@ -19,15 +15,15 @@ struct ChunkedAsset {
     u64 mSize;                // 0x38
     s32 mFormat;              // 0x40
     u8 unk44[0x58 - 0x44];
-    const void* mEntries;     // 0x58, in mData or in mReadEntries
-    u64 mEntryCount;          // 0x60
-    DirEntries mReadEntries;  // 0x68
-    const u8* mMeta;          // 0x78
-    const u8* mMetaPos;       // 0x80
-    u8 mStrings[0x10];        // 0x88
+    const void* mEntries;              // 0x58, in mData or in mReadEntries
+    u64 mEntryCount;                   // 0x60
+    HeapArray<DirEntry> mReadEntries;  // 0x68
+    const u8* mMeta;                   // 0x78
+    const u8* mMetaPos;                // 0x80
+    u8 mStrings[0x10];                 // 0x88
 };
 
-void ReserveEntries(DirEntries* entries, u32 count) __asm__("Fn_7100E46544");
+void ReserveEntries(HeapArray<DirEntry>* entries, u32 count) __asm__("Fn_7100E46544");
 void ReadEntry(CInputStream* in, DirEntry* entry, u32 format) __asm__("_Z9Get3803D0P9Obj3803D0mm");
 void ReadStrings(u8* strings, CInputStream* in) __asm__("Fn_710037F410");
 void ReadChunks(ChunkedAsset* self) __asm__("fn_710037F188");

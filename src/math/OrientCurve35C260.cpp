@@ -8,16 +8,11 @@
 // change only the translation column, which Fn_7100DDAB14 does not read, or the length of t0 before the
 // cross product is normalized): 1856 bytes against 1576, the original keeps the transform's columns in
 // s9-s14 and orders the cold blocks differently.
-#include "audio/AudioVec.h"
 #include "audio/Curve.h"
+#include "math/Directions.h"
+#include "math/Functions.h"
+#include "math/Vectors.h"
 
-struct Mtx34_35C260 {
-    f32 m[3][4];
-};
-
-extern const f32 kUnitEpsilon __asm__("g_71013BEEAC");  // 1e-5
-extern const f32 kDegToRad __asm__("g_71013BEF24");
-extern const AudioVec3 kUp __asm__("g_71013BFA88");
 extern const AudioVec3 kRollAxis __asm__("g_71013BFD50");
 
 // a path: its point count, its kind (2 = the other stepper) and length
@@ -40,32 +35,14 @@ f32 StepPathB(const Path* path, const AudioVec3* pos, u32 first, s32 last, const
               f32 t) __asm__("Fn_710009D860");
 f32 StepPathA(const Path* path, const AudioVec3* pos, u32 first, s32 last, const StepParams* p,
               f32 t) __asm__("Fn_71001A3224");
-AudioVec3 PathDirection(const Path* path, f32 t) __asm__("Fn_710020AA48");
-AudioVec3 MatrixAngles(const Mtx34_35C260* m) __asm__("Fn_7100DDAB14");
+AudioVec3 GetPathDirection(const Path* path, f32 t) __asm__("Fn_710020AA48");
+AudioVec3 MatrixAngles(const Matrix34* m) __asm__("Fn_7100DDAB14");
 f32 EvaluateCurveAt(const void* curve, f32 x, const void* unk);  // 0x7100018B48
-void NormalizeInPlace(AudioVec3* v) __asm__("_Z22NormalizeInPlace66BAECP9AudioVec3");  // 0x710066BAEC
-
-struct Vec3 {
-    f32 x, y, z;
-};
-struct Mtx34726708 {
-    f32 m[3][4];
-};
-Mtx34726708 AxisAngleMtx(const Vec3& axis, const f32& angle)
-    __asm__("_Z18AxisAngleMtx726708RK10Vec3726708RKf");  // 0x7100726708
-struct Mtx34 {
-    f32 m[3][4];
-};
-Mtx34 Mtx34Mul(const Mtx34& a, const Mtx34& b) __asm__("_Z14Mtx34Mul5712F8RK5Mtx34S1_");  // 0x71005712F8
 
 namespace {
 
-inline AudioVec3 Cross(const AudioVec3& a, const AudioVec3& b) {
-    return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x};
-}
-
-// Mtx34Mul inline: a * b for affine 3x4 matrices
-inline Mtx34_35C260 Mul(const Mtx34_35C260& a, const Mtx34_35C260& b) {
+// Multiply (math/Functions.h) inline: a * b for affine 3x4 matrices
+inline Matrix34 Mul(const Matrix34& a, const Matrix34& b) {
     float32x4_t a0 = vld1q_f32(a.m[0]);
     float32x4_t a1 = vld1q_f32(a.m[1]);
     float32x4_t a2 = vld1q_f32(a.m[2]);
@@ -85,7 +62,7 @@ inline Mtx34_35C260 Mul(const Mtx34_35C260& a, const Mtx34_35C260& b) {
     p0 = vfmaq_laneq_f32(p0, b2, a0, 2);
     p1 = vfmaq_laneq_f32(p1, b2, a1, 2);
     p2 = vfmaq_laneq_f32(p2, b2, a2, 2);
-    Mtx34_35C260 out;
+    Matrix34 out;
     vst1q_f32(out.m[0], vaddq_f32(t0, p0));
     vst1q_f32(out.m[1], vaddq_f32(t1, p1));
     vst1q_f32(out.m[2], vaddq_f32(t2, p2));
@@ -95,15 +72,15 @@ inline Mtx34_35C260 Mul(const Mtx34_35C260& a, const Mtx34_35C260& b) {
 }  // namespace
 
 AudioVec3 OrientCurve(const SoundCurve* curve, const SoundCurve* roll, const Path* path,
-                      const Mtx34_35C260* xf, const Mtx34_35C260* parent, const AudioVec3* up,
+                      const Matrix34* xf, const Matrix34* parent, const AudioVec3* up,
                       bool flatten, bool inParent, bool stepped, f32* state, f32 x)
     __asm__("fn_710035C260");
 
 // 0x710035C260
 AudioVec3 OrientCurve(const SoundCurve* curve, const SoundCurve* roll, const Path* path,
-                      const Mtx34_35C260* xf, const Mtx34_35C260* parent, const AudioVec3* up,
+                      const Matrix34* xf, const Matrix34* parent, const AudioVec3* up,
                       bool flatten, bool inParent, bool stepped, f32* state, f32 x) { // hot
-    Mtx34_35C260 r;
+    Matrix34 r;
     r.m[0][0] = xf->m[0][0];
     r.m[0][1] = xf->m[0][1];
     r.m[0][2] = xf->m[0][2];
@@ -128,30 +105,30 @@ AudioVec3 OrientCurve(const SoundCurve* curve, const SoundCurve* roll, const Pat
     } else {
         t = curve->Evaluate(x, nullptr) * path->mLength;  // cold
     }
-    AudioVec3 fwd = PathDirection(path, t);
+    AudioVec3 fwd = GetPathDirection(path, t);
     AudioVec3 u = *up;
-    if (!(__builtin_fabsf(u.x * u.x + u.y * u.y + u.z * u.z - 1.0f) < kUnitEpsilon)) {
+    if (!(__builtin_fabsf(u.x * u.x + u.y * u.y + u.z * u.z - 1.0f) < kEpsilon)) {
         if (CanNormalize(u))  // cold
             NormalizeInPlace(&u);  // cold
         else
-            u = kUp;  // cold
+            u = kUnitY;  // cold
     }
     if (flatten)
         fwd.y = 0.0f;  // cold
     if (CanNormalize(fwd)) {
         AudioVec3 f = NormalizedInline(fwd);
-        AudioVec3 side = Cross(f, u);
+        AudioVec3 side = vec::Cross(f, u);
         if (!CanNormalize(side)) {
-            side = Cross(f, AudioVec3{xf->m[0][1], xf->m[1][1], xf->m[2][1]});  // cold
+            side = vec::Cross(f, AudioVec3{xf->m[0][1], xf->m[1][1], xf->m[2][1]});  // cold
             if (!CanNormalize(side)) {
-                AudioVec3 t0 = Cross(f, AudioVec3{xf->m[0][0], xf->m[1][0], xf->m[2][0]});  // cold
+                AudioVec3 t0 = vec::Cross(f, AudioVec3{xf->m[0][0], xf->m[1][0], xf->m[2][0]});  // cold
                 if (CanNormalize(t0))  // cold
                     NormalizeInPlace(&t0);  // cold
-                side = Cross(f, t0);  // cold
+                side = vec::Cross(f, t0);  // cold
             }
         }
         side = NormalizedInline(side);
-        AudioVec3 v = Cross(side, f);
+        AudioVec3 v = vec::Cross(side, f);
         r.m[0][0] = -side.x;
         r.m[0][1] = v.x;
         r.m[0][2] = f.x;
@@ -167,8 +144,8 @@ AudioVec3 OrientCurve(const SoundCurve* curve, const SoundCurve* roll, const Pat
     }
     if (roll->mCount != 0) {
         f32 angle = EvaluateCurveAt(roll, x, nullptr) * kDegToRad;  // cold
-        Mtx34726708 rot = AxisAngleMtx(*(const Vec3*)&kRollAxis, angle);  // cold
-        Mtx34 m = Mtx34Mul(*(const Mtx34*)&r, *(const Mtx34*)&rot);  // cold
+        Matrix34 rot = AxisAngleMatrix(kRollAxis, angle);  // cold
+        Matrix34 m = Multiply(r, rot);  // cold
         __builtin_memcpy(&r, &m, sizeof(r));  // cold
     }
     if (inParent)

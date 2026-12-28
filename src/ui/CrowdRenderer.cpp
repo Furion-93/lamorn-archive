@@ -11,9 +11,10 @@
 
 #include "ui/ComponentLinks.h"
 #include "ui/ModelNodeDesc.h"
+#include "util/EmptyText.h"
+#include "util/ExitHandler.h"
 #include "util/FastMath.h"
 
-extern const char kEmpty[] __asm__("g_71013A57F2");    // 0x71013A57F2, ""
 extern u8 vt_CrowdSource[] __asm__("g_71017F9700");    // 0x71017F9700
 extern u8 vt_CrowdRenderer[] __asm__("g_71017F9740");  // 0x71017F9740
 
@@ -54,9 +55,6 @@ u32 CrowdSource::GetType() {
     return kTypeCrowd;
 }
 
-void ConstructImageRenderer(ImageRenderer* self, const TSharedPtr<ImageSource>* source) __asm__(
-    "_ZN16ObjectBase655B20C2ERK14KeyedRef655B20");  // 0x7100655B20
-
 void ConstructCrowdRenderer(CrowdRenderer* self, const TSharedPtr<ImageSource>* source) __asm__(
     "_ZN13CrowdRendererC2ERK10TSharedPtrI11ImageSourceE");
 // 0x7100655ACC
@@ -90,7 +88,6 @@ void DestroyInlineListeners(s32* listeners) __asm__("Fn_71005BBE4C");           
 void DestroyMotions(CrowdList<RootMotion>* motions) __asm__("Fn_71005BBE18");                    // 0x71005BBE18
 void ReleaseInstances(CharacterInstances* instances) __asm__(
     "_Z16ReleaseInstancesP18CharacterInstances");                                  // 0x710049BEB0
-void DestroyImageRenderer(ImageRenderer* self) __asm__("_ZN13ImageRendererD2Ev");  // 0x71005BBEA4
 
 // ~CrowdRenderer
 void DestroyCrowdRenderer(CrowdRenderer* self) __asm__("_ZN13CrowdRendererD2Ev");
@@ -144,7 +141,6 @@ TSharedPtr<CharacterNodeMaker> MakeNodeMaker(const NodeLight* light, const Image
 void DestroyMotionRange(RootMotion* begin,
                         RootMotion* end) __asm__("_Z18DestroyRange49C2B0P10Elem49C2B0S0_");  // 0x710049C2B0
 void ReserveMotions(CrowdList<RootMotion>* motions, u64 capacity) __asm__("Fn_710049C528");  // 0x710049C528
-void QueueUpdate(u8* queue, void* self, void* arg) __asm__("Fn_71006BAB18");                 // 0x71006BAB18
 
 struct QuatWXYZ {
     f32 m[4];
@@ -178,17 +174,17 @@ void CrowdRenderer::Attach(StateContext* ctx, CEntityComponent* owner, const Ima
                            RendererCalls* calls) {
     ImageRenderer::Attach(ctx, owner, style, calls);
     mPlaces = FindSibling(owner->mEntity, PlacesComponent::kType);
-    if (mPlaces == 0xFFFFFFFF)
-        return QueueUpdate((u8*)ctx + 0x38, owner, nullptr);  // cold
+    if (mPlaces == kNullHandle)
+        return ActivateLater(EntitiesOf(ctx), owner, nullptr);  // cold
     const CrowdSource* source = GetSource();
     mKeys = FindSibling(owner->mEntity, PlaceKeysComponent::kType);
     if (source->mProject.mData[0] || source->mProject.mData[1]) {
         AssetLoader* loader = gAssetLoader;
         AssetRequest request;
-        ConstructRequest(&request, 0x43485052, &source->mProject, SceneKeyOf(owner->mEntity), 0);  // 'CHPR'
+        ConstructRequest(&request, 'CHPR', &source->mProject, SceneKeyOf(owner->mEntity), 0);
         CrowdCharacter asset(loader->Load(request));
 
-        PlacesComponent* places = (PlacesComponent*)((EntityWorld*)ctx)->mEntries[mPlaces & 0x1FFFF].mEntity;
+        PlacesComponent* places = (PlacesComponent*)((EntityWorld*)ctx)->mEntries[SlotOf(mPlaces)].mEntity;
         places->GetTypeId();
         s32 capacity = GetPlacesCapacity(places);
         InstancesDesc desc(&asset);
@@ -198,7 +194,7 @@ void CrowdRenderer::Attach(StateContext* ctx, CEntityComponent* owner, const Ima
         NodeLight light = GetNodeLight(style, SceneKeyOf(owner->mEntity));
         u16 flags = GetNodeFlags(owner, &source->mOptions, &source->mOptions2);
         ImageColor unk170 = GetUnk170Of(owner);
-        const char* name = kEmpty;
+        const char* name = kEmptyText;
         u16 unk30 = 0;
         u16 unk32 = 1;
         u8 unk34 = GetUnkZero(owner->mEntity);
@@ -243,16 +239,13 @@ void CrowdRenderer::Attach(StateContext* ctx, CEntityComponent* owner, const Ima
 
 // --- the places
 
-struct CrowdContext {
-    struct Camera {
-        u8 _00[0x18];
-        Frustum mFrustum;   // 0x18
-    };
-    u8 _00[0x6F0298];
-    const Camera* mCamera;  // 0x6F0298
+// EntityWorld::mView
+struct CrowdView {
+    u8 _00[0x18];
+    Frustum mFrustum;  // 0x18
 };
 [[gnu::always_inline]] static inline const Frustum& GetFrustum(StateContext* ctx) {
-    return ((CrowdContext*)ctx)->mCamera->mFrustum;
+    return ((const CrowdView*)((EntityWorld*)ctx)->mView)->mFrustum;
 }
 
 const u32* GetKey(const PlaceKeysComponent* keys, u16 place) __asm__("_ZN11Table4A3CA42AtEj");  // 0x71004A3CA4
@@ -354,7 +347,7 @@ template <typename Call, typename Function>
 // M: 100 %; the block for the events and the entity table's address, kept in a register
 // 0x710049D5B8
 [[gnu::noinline]] void CrowdRenderer::Subscribe(StateContext* ctx) {
-    PlacesComponent* places = (PlacesComponent*)((EntityWorld*)ctx)->mEntries[mPlaces & 0x1FFFF].mEntity;
+    PlacesComponent* places = (PlacesComponent*)((EntityWorld*)ctx)->mEntries[SlotOf(mPlaces)].mEntity;
     places->GetTypeId();
     {
         PlaceCall call = MakeCall<PlaceCall>(this, &CrowdRenderer::OnPlaceUsed);
@@ -383,7 +376,7 @@ template <typename Call, typename Function>
 // M: 100 %; as Subscribe
 // 0x71006A28D8
 [[gnu::noinline]] void CrowdRenderer::Unsubscribe(StateContext* ctx) {
-    PlacesComponent* places = (PlacesComponent*)((EntityWorld*)ctx)->mEntries[mPlaces & 0x1FFFF].mEntity;
+    PlacesComponent* places = (PlacesComponent*)((EntityWorld*)ctx)->mEntries[SlotOf(mPlaces)].mEntity;
     places->GetTypeId();
     {
         PlaceCall call = MakeCall<PlaceCall>(this, &CrowdRenderer::OnPlaceUsed);
@@ -413,8 +406,6 @@ template <typename Call, typename Function>
 
 extern "C" int __cxa_guard_acquire(u64* guard);
 extern "C" void __cxa_guard_release(u64* guard);
-int RegisterExitHandler(void (*function)(void*), void* arg, void* module) __asm__("Fn_7100015B50");  // 0x7100015B50
-extern u8 gModule __asm__("g_71017725E0");                                                           // 0x71017725E0
 
 // a node, by what is known of its virtual functions
 struct NodeFunctions {
@@ -435,7 +426,7 @@ void DestroyNodeList(void* nodes) __asm__("Fn_710049D414");  // 0x710049D414
     if (!(__atomic_load_n((const u8*)&gNoNodesGuard, __ATOMIC_ACQUIRE) & 1))
         if (__cxa_guard_acquire(&gNoNodesGuard)) {  // cold
             gNoNodes = {0, 0, nullptr};
-            RegisterExitHandler(DestroyNodeList, &gNoNodes, &gModule);
+            RegisterExitHandler(DestroyNodeList, &gNoNodes, gProgramHandle);
             __cxa_guard_release(&gNoNodesGuard);
         }
     return &gNoNodes;

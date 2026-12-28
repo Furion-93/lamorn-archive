@@ -7,8 +7,8 @@ void ReadProperties5D78BC(void* out, CInputStream& in, const LooseDataScope& sco
 
 struct Props6C63EC {
     u8 _00[0x8];
-    u8 mUnk08[0x2C];  // 0x08
-    bool mUnk34;      // 0x34
+    u8 mProps08[0x2C];  // 0x08
+    bool mUnk34;        // 0x34
 };
 
 void ReadProps6C63EC(Props6C63EC* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71006C63EC");
@@ -21,7 +21,7 @@ void ReadProps6C63EC(Props6C63EC* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 1100
         switch (id) {  // count 1100
         case 0xE0E714CA:
-            ReadProperties5D78BC(&p->mUnk08, in, scope);
+            ReadProperties5D78BC(&p->mProps08, in, scope);
             break;
         case 0xC3167C66:
             ReadBool(&p->mUnk34, in, scope);  // count 100

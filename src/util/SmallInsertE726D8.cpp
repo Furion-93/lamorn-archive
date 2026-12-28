@@ -1,16 +1,10 @@
 // Range insert into an array of 12-byte items that keeps up to 12 items inline and moves to a heap
 // array (InitE72884 is its insert) once the total passes 12. Names are guesses.
 #include "types.h"
+#include "util/HeapArray.h"
 
 struct Packed12 {
     u32 v[3];
-};
-
-template <typename T>
-struct HeapArray {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    T* mData;       // 0x08
 };
 
 void ReservePacked12HeapArray(HeapArray<Packed12>* a, size_t capacity);  // 0x710069FA00

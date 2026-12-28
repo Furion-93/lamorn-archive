@@ -2,6 +2,7 @@
 // Puts the bike's camera behind the player at once, when it starts or has to jump (see camera/BikeCamera.h).
 // Names are guesses.
 #include "camera/BikeCamera.h"
+#include "math/Functions.h"
 
 extern "C" void* memcpy(void* dst, const void* src, size_t n);
 
@@ -20,7 +21,6 @@ void StartBlend(u8* blend, f32 near, f32 far, f32 target,
 void ResetSmoothed(u8* smoothed) __asm__("Fn_7100650768");                // 0x7100650768
 f32 GetPitchFactor(const f32* pitch) __asm__("_Z9Get650980P9Obj650980");  // 0x7100650980
 f32 GetYaw(const AudioVec3* direction) __asm__("Fn_710069F440");          // 0x710069F440
-AudioVec3 SafeNormalized(const AudioVec3* v);                             // 0x710034ACF4
 void NormalizedSafe(AudioVec3* out, const AudioVec3* v);                  // 0x7100438AC4
 
 // sets all entries that are in use to 0

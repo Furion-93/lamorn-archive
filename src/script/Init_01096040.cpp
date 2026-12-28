@@ -16,7 +16,7 @@ extern TypeHashAndId g_7101982A04, g_7101982A18, g_7101982A2C;
 extern Guid g_7101982A40;
 extern u32 g_7101982A50;
 void Make_7100C60C00(void*) __asm__("_Z10InitC60C00P9ObjC60C00");
-void Layout_7100C60D40(void*) __asm__("_Z10InitC60D40P9ObjC60D40");
+void Layout_7100C60D40(void*) __asm__("_Z18MeasurePropsC60D40R12CInputStream");
 
 // 0x7101096040
 void Init_01096040() {

@@ -1,10 +1,6 @@
 // Whether the angle between two 2D vectors is below the one whose cosine is cosLimit, without square
 // roots: dot * |dot| > cos * |cos| * |a|^2 * |b|^2. Names are guesses.
-#include "types.h"
-
-struct Vec2 {
-    f32 x, y;
-};
+#include "math/Types.h"
 
 static inline f32 SignedSq(f32 v) {
     f32 sq = v * v;

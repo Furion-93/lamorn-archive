@@ -3,11 +3,11 @@
 // x1 (no copy around the release call). Names are guesses.
 #include "util/ThunkDeletingRefHolder.h"
 
-extern u8 G_71017E3790[] __asm__("g_71017E3790");
+extern u8 vt_ImageRendererBase[] __asm__("g_71017E3790");
 
 void ThunkDeleteRefHolder(u8* sub) __asm__("_Z27ThunkDeleteRefHolder1177038Ph");  // 0x7101177038
 
 // 0x7101177038
 void ThunkDeleteRefHolder(u8* sub) {  // hot
-    ThunkDeletingRefHolder<G_71017E3790>(sub);
+    ThunkDeletingRefHolder<vt_ImageRendererBase>(sub);
 }

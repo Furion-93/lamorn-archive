@@ -2,8 +2,8 @@
 // shapes/NewLinkNodePushBack.h) and returns it. Names are guesses.
 #include "shapes/NewLinkNodePushBack.h"
 
-extern u8 G_71013B3A56[] __asm__("g_71013B3A56");
-extern u8 G_710180CAE8[] __asm__("g_710180CAE8");
+extern u8 kHeapTag[] __asm__("g_71013B3A56");
+extern u8 vt_ScoreListener[] __asm__("g_710180CAE8");
 extern u8 G_71017D1718[] __asm__("g_71017D1718");
 
 struct LinkOwner881FE0 {
@@ -14,8 +14,8 @@ struct LinkOwner881FE0 {
 };
 
 // 0x7100881FE0
-LinkNodeIter LinkOwner881FE0::Append(const LinkItem* item) {  // hot
-    return NewLinkNodePushBack<G_71013B3A56, G_710180CAE8, false>(&mNodes, item);  // inline NewLinkNodePushBack
+LinkNodeIter LinkOwner881FE0::Append(const LinkItem* item) {                       // hot
+    return NewLinkNodePushBack<kHeapTag, vt_ScoreListener, false>(&mNodes, item);  // inline NewLinkNodePushBack
 }
 
 struct LinkOwner {
@@ -26,6 +26,6 @@ struct LinkOwner {
 };
 
 // 0x7100C2C5A4
-LinkNodeIter LinkOwner::Append(const LinkItem* item) {  // hot
-    return NewLinkNodePushBack<G_71013B3A56, G_71017D1718, false>(&mNodes, item);  // inline NewLinkNodePushBack
+LinkNodeIter LinkOwner::Append(const LinkItem* item) {                         // hot
+    return NewLinkNodePushBack<kHeapTag, G_71017D1718, false>(&mNodes, item);  // inline NewLinkNodePushBack
 }

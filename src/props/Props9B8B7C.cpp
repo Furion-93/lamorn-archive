@@ -6,9 +6,9 @@ void ReadProperties450F94(void* out, CInputStream& in, const LooseDataScope& sco
     __asm__("_Z20ReadProperties450F94P16Properties450F94R12CInputStream");
 
 struct Props9B8B7C {
-    StreamCurve mUnk00;  // 0x00
-    u8 mUnk30[0x8];      // 0x30
-    bool mUnk38;         // 0x38
+    StreamCurve mCurve00;  // 0x00
+    u8 mProps30[0x8];      // 0x30
+    bool mUnk38;           // 0x38
 };
 
 void ReadProps9B8B7C(Props9B8B7C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71009B8B7C");
@@ -21,10 +21,10 @@ void ReadProps9B8B7C(Props9B8B7C* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0xD05F6157:
-            ReadProperties450F94(&p->mUnk30, in, scope);
+            ReadProperties450F94(&p->mProps30, in, scope);
             break;
         case 0x3CE0F288:
-            ReadCurveInto(&p->mUnk00, in, scope);  // cold
+            ReadCurveInto(&p->mCurve00, in, scope);  // cold
             break;  // cold
         case 0x752F13A7:
             ReadBool(&p->mUnk38, in, scope);  // count 1

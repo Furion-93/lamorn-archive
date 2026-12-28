@@ -1,6 +1,7 @@
 // What the rules of a damage handler can ask for: every condition has a name of four letters. O.. is about the entity
 // of the handler (the other one of the HitSource), I.. about the one that hits. What the letters stand for is not
 // known. here the original has Free inline
+#include "game/ComponentTypes.h"
 #include "util/InlineFreeCold.h"
 
 #include "game/EntityLookup.h"
@@ -113,7 +114,7 @@ void DamageHandler::CollectConditions(StateContext* ctx, const HitSource* source
     if (source->mEntity && source->mOtherEntity) {
         SetSides(variables, source);
         SetOtherSides(variables, source);
-        if (auto* parts = FindComponent<const DamagePartsComponent>(ctx, mParts, CDamageComponent::kTypeDamageParts)) {
+        if (auto* parts = FindComponent<const DamagePartsComponent>(ctx, mParts, kTypeDamageParts)) {
             variables->Set('OIIG', Value::Bool(ContainsEntity(parts, ctx, source->mEntity->id)));
             variables->Set('CDID', Value::Bool(parts->mUnkF9 | parts->mUnkFA));
             if (TouchesPart(parts, mProps, ctx, source->mEntity))
@@ -137,7 +138,7 @@ void DamageHandler::CollectConditions(StateContext* ctx, const HitSource* source
         // what the damage would do to the entity of the handler
         DamageResult predicted;
         s32 outcome = HealthResult::kNone;
-        if (auto* component = FindComponent<CDamageComponent>(ctx, mDamageComponent, CDamageComponent::kTypeDamage)) {
+        if (auto* component = FindComponent<CDamageComponent>(ctx, mDamageComponent, kTypeDamage)) {
             predicted = component->PredictDamage(ctx,
                                                  source->mSource.mValid
                                                      ? DamageSource(source->mSource.mValue)
@@ -147,7 +148,7 @@ void DamageHandler::CollectConditions(StateContext* ctx, const HitSource* source
             f32 amount = 0.0f;
             if (source->mSource.mValid) {
                 if (auto* parts =
-                        FindComponent<DamagePartsComponent>(ctx, mParts, CDamageComponent::kTypeDamageParts)) {
+                        FindComponent<DamagePartsComponent>(ctx, mParts, kTypeDamageParts)) {
                     HealthResult result = parts->PredictDamage(ctx, info, source->mSource.mValue.mEntity);
                     outcome = result.mOutcome;
                     amount = result.mAmount;

@@ -3,21 +3,21 @@
 #include "stream/PropertyReaders.h"
 
 void Fn_71005B55E0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71005B55E0");
-void Fn_7100F38EF0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100F38EF0");
-void Fn_7100F38F70(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100F38F70");
+void ReadArrayF38EF0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100F38EF0");
+void ReadArrayF38F70(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100F38F70");
 
 struct PropsF38CDC {
     u8 _00[0x8];
-    u8 mUnk08[0x20];   // 0x08
-    u8 mUnk28[0x20];   // 0x28
-    u8 mUnk48[0x20];   // 0x48
-    u8 mUnk68[0x20];   // 0x68
-    u8 mUnk88[0x20];   // 0x88
-    u8 mUnkA8[0x50];   // 0xA8
-    u8 mUnkF8[0x50];   // 0xF8
-    u8 mUnk148[0x50];  // 0x148
-    u8 mUnk198[0x50];  // 0x198
-    u32 mUnk1E8;       // 0x1E8
+    u8 mArray08[0x20];  // 0x08
+    u8 mArray28[0x20];  // 0x28
+    u8 mArray48[0x20];  // 0x48
+    u8 mArray68[0x20];  // 0x68
+    u8 mArray88[0x20];  // 0x88
+    u8 mUnkA8[0x50];    // 0xA8
+    u8 mUnkF8[0x50];    // 0xF8
+    u8 mUnk148[0x50];   // 0x148
+    u8 mUnk198[0x50];   // 0x198
+    u32 mUnk1E8;        // 0x1E8
 };
 
 void ReadPropsF38CDC(PropsF38CDC* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100F38CDC");
@@ -30,19 +30,19 @@ void ReadPropsF38CDC(PropsF38CDC* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 250
         switch (id) {  // count 250
         case 0x9E801393:
-            Fn_7100F38EF0(&p->mUnk08, in, scope);  // count 10000
+            ReadArrayF38EF0(&p->mArray08, in, scope);  // count 10000
             break;  // count 10000
         case 0xC8564518:
-            Fn_7100F38F70(&p->mUnk28, in, scope);  // count 10000
+            ReadArrayF38F70(&p->mArray28, in, scope);  // count 10000
             break;  // count 10000
         case 0x20A004A8:
-            Fn_7100F38F70(&p->mUnk48, in, scope);  // count 10000
+            ReadArrayF38F70(&p->mArray48, in, scope);  // count 10000
             break;  // count 10000
         case 0x3366E4F4:
-            Fn_7100F38F70(&p->mUnk68, in, scope);  // count 10000
+            ReadArrayF38F70(&p->mArray68, in, scope);  // count 10000
             break;  // count 10000
         case 0x15D2834B:
-            Fn_7100F38F70(&p->mUnk88, in, scope);  // count 10000
+            ReadArrayF38F70(&p->mArray88, in, scope);  // count 10000
             break;  // count 10000
         case 0xC0027C6C:
             Fn_71005B55E0(&p->mUnkA8, in, scope);  // count 10000

@@ -1,12 +1,8 @@
 // build-flags: -fno-builtin-memcpy
 // Sends a state of another component in the name of this one, as long as this one is still in the world.
 // Names are guesses.
+#include "game/EntityWorld.h"
 #include "ui/SendStateFrom.h"
-
-struct EntityTable;
-struct EntityBase;
-EntityBase* FindAlive(EntityTable* table,
-                      u64 handle) __asm__("_Z21FindAliveEntity31DF70P11EntityTablem");  // 0x710031DF70
 
 void SendStateFrom(CEntityComponent* self, StateId state, StateContext* ctx, SenderInfo* sender);  // 0x710050B0E0
 
@@ -18,7 +14,7 @@ void SendStateTo(CEntityComponent* self, CEntityComponent* target,
 // m: scheduling only (argument moves at the start and the sender stores around the memcpy).
 // 0x71005E0968
 void SendStateTo(CEntityComponent* self, CEntityComponent* target, StateContext* ctx) {
-    CEntityComponent* alive = (CEntityComponent*)FindAlive((EntityTable*)((u8*)ctx + 0x38), self->mId);
+    CEntityComponent* alive = (CEntityComponent*)FindAliveEntity(EntitiesOf(ctx), self->mId);
     if (!alive)
         return;  // hot
     if (!alive->mEntity)

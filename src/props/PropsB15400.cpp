@@ -4,8 +4,8 @@
 
 struct PropsB15400 {
     u8 _00[0x8];
-    StreamString mUnk08;  // 0x08
-    f32 mUnk20;           // 0x20
+    StreamString mString08;  // 0x08
+    f32 mUnk20;              // 0x20
 };
 
 void ReadPropsB15400(PropsB15400* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100B15400");
@@ -21,7 +21,7 @@ void ReadPropsB15400(PropsB15400* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnk20, in, scope);  // count 8
             break;  // count 8
         case 0x0092ADE4:
-            ReadString(&p->mUnk08, in, scope);  // count 32
+            ReadString(&p->mString08, in, scope);  // count 32
             break;  // count 32
         default:
             in.Skip(size);  // count 4

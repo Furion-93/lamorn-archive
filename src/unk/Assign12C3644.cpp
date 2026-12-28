@@ -7,12 +7,12 @@ struct Part {
     Part& operator=(const Part& o) __asm__("Fn_71005F2330");
 };
 
-struct Obj12C3644 {
+struct Object {
     Part mPartA;     // 0x00
     Part mPartB;     // 0x30
     f32 mValues[5];  // 0x60
 
-    Obj12C3644& operator=(const Obj12C3644& o) {
+    Object& operator=(const Object& o) {
         mPartA = o.mPartA;
         mPartB = o.mPartB;
         for (int i = 0; i < 5; i++)
@@ -21,9 +21,9 @@ struct Obj12C3644 {
     }
 };
 
-void Assign(const Obj12C3644* src, Obj12C3644* dst) __asm__("Fn_71012C3644");
+void Assign(const Object* src, Object* dst) __asm__("Fn_71012C3644");
 // m: the original computes the source address of the second part first
 // 0x71012C3644
-void Assign(const Obj12C3644* src, Obj12C3644* dst) {
+void Assign(const Object* src, Object* dst) {
     *dst = *src;
 }

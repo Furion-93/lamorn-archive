@@ -2,10 +2,8 @@
 // numbered points, the center of its bounds, its transform's translation or the middle between
 // position and target. Zero when the handle names no such entity. Names are guesses.
 #include "game/EntityWorld.h"
+#include "math/Types.h"
 
-struct Vec3 {
-    f32 x, y, z;
-};
 struct Box {
     f32 min[3];
     f32 max[3];
@@ -35,9 +33,6 @@ struct OptionalBox {
     bool mValid;  // 0x18
     OptionalBox(const OptionalBox&);
 };
-struct Mtx34 {
-    f32 m[3][4];
-};
 
 struct PointEntity {
     virtual void Unk00();
@@ -60,9 +55,9 @@ struct PointEntity {
     virtual Vec3 GetPosition(EntityWorld* world, void* context);     // 0x88
     virtual Vec3 GetPoint(EntityWorld* world, s32 which);           // 0x90
     virtual void Unk98();
-    virtual OptionalPoint GetTarget(EntityWorld* world);             // 0xA0
-    virtual const Mtx34* GetTransform(EntityWorld* world);          // 0xA8
-    virtual OptionalBox GetBounds(EntityWorld* world);               // 0xB0
+    virtual OptionalPoint GetTarget(EntityWorld* world);       // 0xA0
+    virtual const Matrix34* GetTransform(EntityWorld* world);  // 0xA8
+    virtual OptionalBox GetBounds(EntityWorld* world);         // 0xB0
 };
 
 enum PointMode {
@@ -82,10 +77,10 @@ Vec3 EntityPoint(EntityWorld* world, void* context, u32 handle, u32 mode)
 // the switch, which callees then see)
 // 0x71003AC640
 Vec3 EntityPoint(EntityWorld* world, void* context, u32 handle, u32 mode) {
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return {0.0f, 0.0f, 0.0f};
-    EntityBase* base = world->mEntries[handle & 0x1FFFF].mEntity;
-    if (!base || base->mHandle != handle || (base->mFlags & 6) != 2)
+    EntityBase* base = world->mEntries[SlotOf(handle)].mEntity;
+    if (!base || base->mHandle != handle || !IsAlive(base))
         return {0.0f, 0.0f, 0.0f};
     PointEntity* e = (PointEntity*)base;
     if (e->GetTypeId18() != 0x7AA90231)
@@ -119,6 +114,6 @@ Vec3 EntityPoint(EntityWorld* world, void* context, u32 handle, u32 mode) {
     case kPointSecond:
         return e->GetPoint(world, 2);
     }
-    const Mtx34* m = e->GetTransform(world);
+    const Matrix34* m = e->GetTransform(world);
     return {m->m[0][3], m->m[1][3], m->m[2][3]};
 }

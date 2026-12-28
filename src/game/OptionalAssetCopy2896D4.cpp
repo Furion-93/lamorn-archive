@@ -10,17 +10,18 @@ struct AssetValue {
     u64 mUnk10;     // 0x10
 };
 
-struct OptAssetValue2896D4 {
+struct OptAssetValue {
     union {
         AssetValue mValue;
     };
     u8 mEngaged;  // 0x18
 
-    OptAssetValue2896D4& operator=(const OptAssetValue2896D4& other);  // 0x71002896D4
+    OptAssetValue& operator=(const OptAssetValue& other)
+        __asm__("_ZN19OptAssetValue2896D4aSERKS_");  // 0x71002896D4
 };
 
 // 0x71002896D4
-[[gnu::cold]] OptAssetValue2896D4& OptAssetValue2896D4::operator=(const OptAssetValue2896D4& other) {  // hot
+[[gnu::cold]] OptAssetValue& OptAssetValue::operator=(const OptAssetValue& other) {  // hot
     if (this != &other) {
         if (other.mEngaged) {
             if (mEngaged) {  // warm 500

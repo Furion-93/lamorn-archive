@@ -3,10 +3,7 @@
 // of an object with +0x4A8 set, sides 3/4 and 5/6 take the target matrix's x or z axis, turned
 // towards the source matrix, and the other sides the source's z axis. Names are guesses.
 #include "math/Transform.h"
-
-struct Dir {
-    f32 x, y, z;
-};
+#include "math/Types.h"
 
 struct Mover {
     u8 _00[0x3C8];
@@ -17,7 +14,7 @@ struct Mover {
     u8 mAligned;    // 0x4A8
 };
 
-Dir SideDirection(u32 side, const Dir* fwd, const Mover* mover,
+Vec3 SideDirection(u32 side, const Vec3* fwd, const Mover* mover,
                   const Matrix34* src, const Matrix34* dst)
     __asm__("_Z19SideDirection938830jPK9Dir938830PK11Mover938830PK8Matrix34S7_");  // 0x7100938830
 
@@ -25,7 +22,7 @@ Dir SideDirection(u32 side, const Dir* fwd, const Mover* mover,
 // returns into the table path's ret, mode 7 is tested before 6, the side > 10 default comes
 // right after the table
 // 0x7100938830
-Dir SideDirection(u32 side, const Dir* fwd, const Mover* mover,
+Vec3 SideDirection(u32 side, const Vec3* fwd, const Mover* mover,
                   const Matrix34* src, const Matrix34* dst) {
     f32 x = fwd->x;
     f32 z = fwd->z;
@@ -47,7 +44,7 @@ Dir SideDirection(u32 side, const Dir* fwd, const Mover* mover,
             return {src->m[0][2], src->m[1][2], src->m[2][2]};  // cold
         }
     }
-    Dir dirs[7] = {
+    Vec3 dirs[7] = {
         {-x, -0.0f, -z}, {-x, -0.0f, -z}, {-x, -0.0f, -z}, {-x, -0.0f, -z},
         {x, 0.0f, z},    {z, 0.0f, -x},   {-z, 0.0f, x},
     };

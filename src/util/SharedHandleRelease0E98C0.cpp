@@ -3,13 +3,13 @@
 // nops. Names are guesses.
 #include "shapes/SharedHandleReleaseInline.h"
 
-void ReleaseWeak0E99E0(SharedHandle* h) __asm__("fn_71000E99E0");
+void ReleaseWeak(SharedHandle* h) __asm__("Fn_71000E99E0");
 
 void SharedHandleRelease(SharedHandle* h) __asm__("fn_71000E98C0");
 
 // 0x71000E98C0
 [[gnu::noinline]] void SharedHandleRelease(SharedHandle* h) {
-    SharedHandleReleaseInline<ReleaseWeak0E99E0>(h);
+    SharedHandleReleaseInline<ReleaseWeak>(h);
 }
 
 void ReleaseWeak08FDF0(SharedHandle* h) __asm__("fn_710008FDF0");

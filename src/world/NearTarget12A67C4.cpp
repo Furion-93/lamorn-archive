@@ -12,18 +12,18 @@ struct TargetRef {
     Target* mTarget;  // 0x38
 };
 
-struct Checker12A67C4 {
+struct Checker {
     u8 mUnk00[0x20];
     TargetRef* mRef;  // 0x20
     u8 mUnk28[0x20];
     f32 mPoint[3];    // 0x48
     u8 mActive;       // 0x54
 
-    bool IsNear();  // 0x71012A67C4
+    bool IsNear() __asm__("_ZN14Checker12A67C46IsNearEv");  // 0x71012A67C4
 };
 
 // 0x71012A67C4
-bool Checker12A67C4::IsNear() {
+bool Checker::IsNear() {
     if (!mActive)
         return true;
     const f32* p = mRef->mTarget->mPos;

@@ -1,6 +1,6 @@
 // mReady, unless the live object behind mTarget (type 0xE5F0B0FD) is not in state 0xD8 or does not
 // accept the id of the owner's parameter set: then false. Names are guesses.
-#include "types.h"
+#include "game/EntityWorld.h"
 
 extern const u32 kParamDefault;  // 0x71013CE3C0, returned for a missing name
 
@@ -31,16 +31,6 @@ struct Entity {
     Params* mParams;  // 0x20
 };
 
-struct Slot {
-    Entity* mEntity;
-    u64 unk08;
-};
-
-struct World {
-    u8 unk00[0x570160];
-    Slot mSlots[1];  // 0x570160, indexed by handle & 0x1FFFF
-};
-
 struct Self {
     u8 unk00[0x90];
     bool mReady;     // 0x90
@@ -50,19 +40,19 @@ struct Self {
     u32 mTarget;     // 0x108
 };
 
-bool LinkedReady(Self* self, World* world)
+bool LinkedReady(Self* self, EntityWorld* world)
     __asm__("_Z18LinkedReady1302378P11Self1302378P12World1302378");
 
 // 0x7101302378
-bool LinkedReady(Self* self, World* world) {  // hot
-    Slot* slots = world->mSlots;
+bool LinkedReady(Self* self, EntityWorld* world) {  // hot
+    EntityEntry* entries = world->mEntries;
     u32 handle = self->mTarget;
-    if (handle != 0xFFFFFFFF) {
-        Entity* e = slots[handle & 0x1FFFF].mEntity;
-        if (e && e->mHandle == handle && (e->mFlags & 6) == 2 && e->GetTypeId() == 0xE5F0B0FD) {
+    if (handle != kNullHandle) {
+        Entity* e = (Entity*)entries[SlotOf(handle)].mEntity;
+        if (e && e->mHandle == handle && IsAlive(e) && e->GetTypeId() == 0xE5F0B0FD) {
             if ((e->mFlags & 0xF8) != 0xD8)
                 return false;
-            Entity* owner = slots[self->mOwner & 0x1FFFF].mEntity;
+            Entity* owner = (Entity*)entries[SlotOf(self->mOwner)].mEntity;
             owner->Unk10();
             Params* params = owner->mParams;
             const u32* id = params ? &params->mId : &kParamDefault;

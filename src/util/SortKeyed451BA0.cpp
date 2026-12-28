@@ -1,8 +1,9 @@
 // Quicksort of two parallel arrays: 16-byte keys {a, b} (compared a first) and 0x18-byte records with a
 // shared pointer that move with them (median of three, Hoare partition, both halves sorted recursively,
 // insertion sort up to 20 elements), the same template as SortKeyed425A20.cpp. Moves between slots go
-// through the pair proxy's assignment (RecPair452044), swaps through iter_swap (Init8DDC0), and the
-// median's store of the saved element through the record's assignment (Fn_7100452100). Names are guesses.
+// through the pair proxy's assignment (RecPair, SharedPairAssign452044.cpp), swaps through iter_swap
+// (Init8DDC0), and the median's store of the saved element through the record's assignment (Fn_7100452100).
+// Names are guesses.
 // Status M: equiv on 12 hand-made array pairs (tools/synth/SortKeyed451BA0.py, --real --no-step-in --native
 // 0x710008DDC0,0x7100452100,0x7100452044 --max-insns 3000000): 0 different at 91 % / 89 %, the one note left is
 // the void return (the original leaves x0 = a stack address; its direct callers ignore it); a wrong threshold,

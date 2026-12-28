@@ -12,15 +12,16 @@ public:
 }  // namespace movie
 
 // owning pointer returned through memory
-struct ExtractorPtr96A9A0 {
+struct ExtractorPtr {
     movie::Extractor* mPtr;
-    explicit ExtractorPtr96A9A0(movie::Extractor* p) : mPtr(p) {}
-    ExtractorPtr96A9A0(const ExtractorPtr96A9A0& o) : mPtr(o.mPtr) {}
+    explicit ExtractorPtr(movie::Extractor* p) : mPtr(p) {}
+    ExtractorPtr(const ExtractorPtr& o) : mPtr(o.mPtr) {}
 };
 
-ExtractorPtr96A9A0 MakeExtractor96A9A0(const movie::ContainerType& type, const movie::CacheSize& cache);  // 0x710096A9A0
+ExtractorPtr MakeExtractor(const movie::ContainerType& type, const movie::CacheSize& cache)
+    __asm__("_Z19MakeExtractor96A9A0RKN5movie13ContainerTypeERKNS_9CacheSizeE");  // 0x710096A9A0
 
 // 0x710096A9A0
-ExtractorPtr96A9A0 MakeExtractor96A9A0(const movie::ContainerType& type, const movie::CacheSize& cache) {
-    return ExtractorPtr96A9A0(new ("NA(0)", nullptr) movie::Extractor(type, cache));
+ExtractorPtr MakeExtractor(const movie::ContainerType& type, const movie::CacheSize& cache) {
+    return ExtractorPtr(new ("NA(0)", nullptr) movie::Extractor(type, cache));
 }

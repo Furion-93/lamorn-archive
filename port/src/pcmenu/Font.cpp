@@ -103,6 +103,24 @@ Asset Find(const Bytes& toc, const char* type, const Bytes& guid) {
 
 Bytes Unpack(const Bytes& stored, size_t size, const uint8_t* tables) {
     const uint32_t kind = Get<uint32_t>(stored, 0);
+    if (kind == 1) {  // bytes and repeats, a bit for each says which
+        Bytes out;
+        for (size_t p = 4; out.size() < size;) {
+            const uint8_t bits = Get<uint8_t>(stored, p++);
+            for (int bit = 0x80; bit && out.size() < size; bit >>= 1) {
+                const uint8_t b = Get<uint8_t>(stored, p++);
+                if (!(bits & bit)) {
+                    out += (char)b;
+                    continue;
+                }
+                const size_t back = (size_t)(b & 15) << 8 | Get<uint8_t>(stored, p++);
+                Require(back && back <= out.size(), "compressed data");
+                for (int i = 0; i < (b >> 4) + 3; i++) out += out[out.size() - back];
+            }
+        }
+        out.resize(size);
+        return out;
+    }
     Require(kind >= 12 && kind <= 14, "unknown compression");
     Require(tables != nullptr, "no code tables");
     const Codes length(tables), low(tables + 2048), high(tables + 4096);

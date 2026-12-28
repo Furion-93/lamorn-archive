@@ -23,17 +23,19 @@ import zipfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import BUILD, ROOT, open_orig  # noqa: E402
 import fetch_sdl3  # noqa: E402
+import fetch_zstd  # noqa: E402
 import x86link  # noqa: E402
 
 OUT = os.path.join(BUILD, 'package')
 LAUNCHER = os.path.join(OUT, 'Launcher.exe')
+RECOMPLAUNCHER = os.path.join(ROOT, 'recomplauncher.json')     # lies next to the launcher in every package: https://recomplauncher.com
 README = '''MP4 Launcher - inoffizieller PC-Build, Testversion / unofficial PC build, test version
 
 DEUTSCH
 1. Dieses Paket in einen eigenen Ordner entpacken, am besten auf demselben NTFS-Laufwerk wie dein Dump (dann
    braucht das Spiel keinen zusaetzlichen Platz, sonst etwa 27 GB). Nicht unter "Programme".
 2. Launcher.exe starten und den Ordner deiner eigenen, entpackten Spielkopie waehlen: exefs (mit main) und romfs,
-   Spiel und Update beim Entpacken zusammengefuehrt. NSP und XCI gehen nicht direkt.
+   Spiel und Update beim Entpacken zusammengefuehrt. Ein .nup-Paket auf Launcher.exe ziehen geht auch, NSP und XCI nicht.
 3. Installieren, dann Spielen.
 Das Paket enthaelt keine Spieldateien und keine Schluessel und laedt nichts herunter. Den Ordner nach der Installation
 nicht weitergeben: Dann liegen deine Spieldateien darin.
@@ -45,7 +47,7 @@ ENGLISH
 1. Extract this package into a folder of its own, best on the same NTFS drive as your dump (the game then takes no extra
    space, otherwise about 27 GB). Not below "Program Files".
 2. Start Launcher.exe and choose the folder of your own extracted copy of the game: exefs (with main) and romfs, game
-   and update merged when extracting. NSP and XCI do not work directly.
+   and update merged when extracting. Dropping a .nup package on Launcher.exe works too, NSP and XCI do not.
 3. Install, then Play.
 The package holds no game files and no keys and downloads nothing. Do not pass the folder on after installing: it then
 holds your game files.
@@ -103,7 +105,7 @@ def run(cmd):
 
 def launcher_sources(window):
     return [os.path.join(ROOT, 'port', *n.split('/')) + '.cpp' for n in
-            ('setup/' + window, 'setup/Session', 'setup/Install', 'setup/Places', 'setup/Report', 'setup/Art', 'src/pcmenu/Scene')]
+            ('setup/' + window, 'setup/Session', 'setup/Install', 'setup/Nup', 'setup/Places', 'setup/Report', 'setup/Art', 'src/pcmenu/Scene')]
 
 
 def linux_launcher():
@@ -113,7 +115,7 @@ def linux_launcher():
         raise SystemExit('pkg-config finds no gtk+-3.0 (libgtk-3-dev)')
     out = os.path.join(OUT, 'launcher')
     run(['g++', '-std=gnu++20', '-O2', '-Wall', '-s', *launcher_sources('LauncherGtk'),
-         '-o', out, *flags])
+         '-o', out, *flags, *fetch_zstd.flags()])
     print('wrote', os.path.relpath(out, ROOT))
     return out
 
@@ -134,7 +136,7 @@ def build_launcher():
          '-O', 'coff', '-o', res])
     run([x86link.system_tool('g++'), '-std=gnu++20', '-O2', '-Wall', '-s', '-static', '-municode', '-mwindows', '-D_WIN32_WINNT=0x0A00',
          '-DUNICODE', '-D_UNICODE', *launcher_sources('Launcher'),
-         res, '-o', LAUNCHER, '-lcomctl32', '-lole32', '-lshell32', '-luuid', '-lgdi32', '-luxtheme', '-ldwmapi'])
+         res, *fetch_zstd.flags(), '-o', LAUNCHER, '-lcomctl32', '-lole32', '-lshell32', '-luuid', '-lgdi32', '-luxtheme', '-ldwmapi'])
     os.remove(res)
     os.remove(os.path.join(OUT, 'Launcher.ico'))
     print('wrote', os.path.relpath(LAUNCHER, ROOT))
@@ -211,6 +213,7 @@ def package_linux(launcher):
     with open(os.path.join(folder, 'README.txt'), 'w', encoding='utf-8', newline='\n') as f:
         f.write(text)
     program_licenses(folder)
+    shutil.copy2(RECOMPLAUNCHER, folder)
 
     def plain(info):    # nothing about the machine it was packed on
         info.uid = info.gid = 0
@@ -265,6 +268,7 @@ def package(sdl3=False):
             raise SystemExit('FFmpeg is included but its LICENSE.txt was not found (MP4PORT_FFMPEG_DIR)')
         shutil.copy2(text, os.path.join(folder, 'FFmpeg-LICENSE.txt'))
     program_licenses(folder)
+    shutil.copy2(RECOMPLAUNCHER, folder)
     if sdl3:
         for name in fetch_sdl3.LICENSES:
             shutil.copy2(os.path.join(fetch_sdl3.OUT, name), folder)

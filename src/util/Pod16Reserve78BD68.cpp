@@ -7,16 +7,16 @@ struct Pod16 {
     u64 a, b;
 };
 
-struct Pod16Array78BD68 {
+struct Pod16Array {
     s32 mCount;
     s32 mCapacity;
     Pod16* mData;
 
-    void Reserve(u64 count);  // 0x710078BD68
+    void Reserve(u64 count) __asm__("_ZN16Pod16Array78BD687ReserveEm");  // 0x710078BD68
 };
 
 // 0x710078BD68
-[[gnu::cold]] void Pod16Array78BD68::Reserve(u64 count) {  // hot
+[[gnu::cold]] void Pod16Array::Reserve(u64 count) {  // hot
     if ((u64)(s64)mCapacity >= count)
         return;  // hot
     u64 bytes = count * sizeof(Pod16);  // warm 10

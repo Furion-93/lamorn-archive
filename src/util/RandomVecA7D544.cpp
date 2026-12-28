@@ -1,12 +1,9 @@
 // A vector of three random values in [0, 1) from the engine's LCG. Names are guesses.
-#include "types.h"
-
-struct Vec3 {
-    f32 x, y, z;
-};
+#include "math/Types.h"
+#include "util/Random.h"
 
 static inline f32 RandomUnit(u32* seed) {
-    u32 r = *seed * 0x41C64E6D + 0x3039;
+    u32 r = StepRandom(*seed);
     *seed = r;
     f32 f = (f32)(r & 0xFFFFFFF);
     asm("" : "+w"(f));  // keeps the separate scale multiply (no fixed-point ucvtf)

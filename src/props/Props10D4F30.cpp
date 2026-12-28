@@ -7,7 +7,7 @@ void ReadProperties5D78BC(void* out, CInputStream& in, const LooseDataScope& sco
 
 struct Props10D4F30 {
     u8 _00[0x8];
-    u8 mUnk08[0x2C];    // 0x08
+    u8 mProps08[0x2C];  // 0x08
     StreamVec3 mUnk34;  // 0x34
     f32 mUnk40;         // 0x40
     bool mUnk44;        // 0x44
@@ -23,7 +23,7 @@ void ReadProps10D4F30(Props10D4F30* p, CInputStream& in, const LooseDataScope& s
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0x91567948:
-            ReadProperties5D78BC(&p->mUnk08, in, scope);  // count 10000
+            ReadProperties5D78BC(&p->mProps08, in, scope);  // count 10000
             break;  // count 10000
         case 0x2525283A:
             ReadFloat(&p->mUnk40, in, scope);  // count 10000

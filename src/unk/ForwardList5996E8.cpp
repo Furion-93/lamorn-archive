@@ -3,12 +3,7 @@
 // heap array for the call and freed afterwards. Names are guesses.
 #include "memory/Alloc.h"
 #include "util/Heap.h"
-
-struct IdList {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    u64* mData;     // 0x08
-};
+#include "util/HeapArray.h"
 
 struct InlineIds {
     s32 mCount;    // 0x00
@@ -17,28 +12,28 @@ struct InlineIds {
 
 class Provider {
 public:
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
+    virtual void Unk00();
+    virtual void Unk08();
+    virtual void Unk10();
     virtual void Collect(u64 key, InlineIds* out);  // 0x18
 };
 
 struct Target;
-void Query(Target* target, u64 key, u32 arg, IdList* ids) __asm__("Fn_710059983C");
+void Query(Target* target, u64 key, u32 arg, HeapArray<u64>* ids) __asm__("Fn_710059983C");
 
-struct Forwarder5996E8 {
+struct Forwarder {
     Target* mTarget;      // 0x00
     Provider* mProvider;  // 0x08
 
-    void Forward(u64 key, u32 arg, s32 mode);  // 0x71005996E8
+    void Forward(u64 key, u32 arg, s32 mode) __asm__("_ZN15Forwarder5996E87ForwardEmji");  // 0x71005996E8
 };
 
 // 0x71005996E8
-void Forwarder5996E8::Forward(u64 key, u32 arg, s32 mode) {  // hot
+void Forwarder::Forward(u64 key, u32 arg, s32 mode) {  // hot
     if (!mTarget)
         return;
     InlineIds found;
-    IdList ids;
+    HeapArray<u64> ids;
     ids.mCount = 0;
     ids.mCapacity = 0;
     ids.mData = nullptr;

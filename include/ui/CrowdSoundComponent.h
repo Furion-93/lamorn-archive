@@ -3,6 +3,7 @@
 // animation plays. The copy that is nearest to the player makes a sound that goes on; now and then one of the others
 // makes a short one. A large crowd has sounds of its own, the one that goes on comes from its middle.
 // Names are guesses.
+#include "game/ComponentTypes.h"
 #include "ui/CrowdSounds.h"
 #include "ui/ValueComponent.h"
 
@@ -66,7 +67,6 @@ struct CrowdInstancesRefInline {
 class CCrowdSoundComponent : public TPropsComponent<CrowdSoundProps> {
 public:
     enum : u32 {
-        kTypeCrowdSound = 0x63BC86B0,
         kClassCrowdSound = 0xA6DF0C4C,
         kNobody = 0xFFFFFFFF,
     };

@@ -64,10 +64,9 @@ void main() {
     if (!percent || c.strength <= 0.0f || failed || !Ensure() || ScreenSkipped(g)) return;
     const GLuint fbo = BindTargets(g);
     GlTexture* const t = gBoundTargets.empty() || !g.targets.numColors ? nullptr : gBoundTargets[0];
-    const SceneDepth& s = gSceneDepth;
-    const bool own = g.targets.depth.texture != nullptr;
-    const GLuint depth = own ? s.scene : s.now;
-    const float* const part = own ? s.scenePart : s.part;
+    const SceneDepth::Seen* const world = WorldDepth(g);
+    const GLuint depth = world ? world->id : 0;
+    const float* const part = world ? world->part : nullptr;
     if (!t || t->target != GL_TEXTURE_2D || gBoundLevels[0] != 0 || !(g.viewportsSet & 1) || !depth || !glf.IsTexture(depth)) {
         port::LogOnce("shafts", "gl: no picture for the light shafts");
         return;

@@ -1,8 +1,8 @@
 // The effect component that is kept under a key. Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "util/Opaque.h"
 
-static constexpr u32 kTypeEffect = 0xA6EED34F;
 
 struct KeyedEffect {
     u32 mKey;  // 0x00
@@ -37,8 +37,8 @@ EntityBase* FindEffectOf(const KeyedEffects* effects, EntityWorld* world, const 
     return component;
 found:
     u32 handle = it->mComponent;
-    if (handle == 0xFFFFFFFF || !(component = world->mEntries[handle & 0x1FFFF].mEntity) ||
-        component->mHandle != handle || (component->mFlags & 6) != 2 || component->GetTypeId() != kTypeEffect)
+    if (handle == kNullHandle || !(component = world->mEntries[SlotOf(handle)].mEntity) ||
+        component->mHandle != handle || !IsAlive(component) || component->GetTypeId() != kTypeEffect)
         component = Opaque(nullptr);  // cold
     return component;  // hot
 }

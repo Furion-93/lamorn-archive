@@ -39,7 +39,7 @@ struct SourceRef {
     TRef<RefCounted> mRef;
 };
 
-struct Owner2F3A74 {
+struct Owner {
     SourceRef Current() const {
         if (mIndex < 0)
             return SourceRef();
@@ -59,7 +59,7 @@ struct Owner2F3A74 {
 
 // m: the original spills cur to the stack and keeps sret in x19; cached path schedules the flag store first
 // 0x71002F3A74
-OptVal Owner2F3A74::GetValue() {  // hot
+OptVal Owner::GetValue() {  // hot
     if (!mNoCache && mCached.mPresent)
         return OptVal(mCached.mA, mCached.mB);  // cold
     s32 idx = mIndex;

@@ -7,14 +7,13 @@
 // 95 %, only '? stack argument' notes for that word (x1 + 0x10, past the 16-byte iterator pair); a flipped byte test, a
 // dropped type check and a wrong key offset are caught.
 #include "ai/AiEntity.h"
+#include "game/ComponentTypes.h"
 
 extern const u32 kParamDefault;  // 0x71013CE3C0, returned for a missing name
 
 EntityBase* CastPartHealth(EntityBase* e) __asm__("_Z16CastEntity714480P10EntityBase");  // 0x7100714480
 
 static constexpr u32 kLinkVine = 0xD04D6737;
-static constexpr u32 kPartHealthClass = 0x81519976;     // UnkHealth81519976 in game/ProcessedDamage.h
-static constexpr u32 kDamageHandlerClass = 0xC0AF4F1D;  // Downed_UpdateHealOutOfCombat
 
 struct FlaggedKeyTable {
     bool IsFlagged(const u32& key) const;  // 0x7100082D3C
@@ -43,9 +42,9 @@ struct ComponentList {
 };
 
 static inline EntityBase* FindLive(EntityWorld* world, u32 handle) {
-    if (handle == kNoHandle)
+    if (handle == kNullHandle)
         return nullptr;
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;
+    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
     if (!e || e->mHandle != handle || !IsAlive(e))
         return nullptr;
     return e;
@@ -66,7 +65,7 @@ struct LinkNode {
     u8 _000[0x1A8];
     u64 mKeyLo;   // 0x1A8
     u64 mKeyHi;   // 0x1B0
-    u32 mParent;  // 0x1B8, handle, kNoHandle at the root
+    u32 mParent;  // 0x1B8, handle, kNullHandle at the root
     u16 mTag;     // 0x1BC
 };
 
@@ -78,28 +77,12 @@ struct LinkObject {
     LinkNode* mNode;  // 0x20
 };
 
-struct LinkSlot {
-    LinkObject* mObject;
-    u64 _08;
-};
-
 struct MapNode {
     u64 _00;
     MapNode* mNext;  // 0x08
     u64 mKeyLo;      // 0x10
     u64 mKeyHi;      // 0x18
     u32 mValue;      // 0x20
-};
-
-struct LinkDb {
-    u8 _000000[0x90028];
-    MapNode* mListEnd;  // 0x90028
-    u8 _090030[0x4B0048 - 0x90030];
-    s32 mBucketCount;  // 0x4B0048
-    u8 _4B004C[4];
-    MapNode* mBuckets[1];  // 0x4B0050
-    u8 _4B0058[0x570128 - 0x4B0058];
-    LinkSlot mSlots[1];  // 0x570128
 };
 
 struct [[gnu::packed]] LinkEntry {
@@ -135,7 +118,7 @@ class LinkFilter;
 struct LinkQuery {
     LinkList* mList;      // 0x00
     LinkCtx* mCtx;        // 0x08
-    LinkDb* mDb;          // 0x10
+    EntityTable* mTable;  // 0x10
     u32 mKind;            // 0x18
     LinkFilter* mFilter;  // 0x20
 };
@@ -151,41 +134,41 @@ struct LinkCursor {
     u64 m28[4];   // 0x28
     u32 mResult;  // 0x48
 
-    LinkCursor() : mActive(false), m20(kNoHandle), m28{0, 0, 0, 0}, mResult(kNoHandle) {}
+    LinkCursor() : mActive(false), m20(kNullHandle), m28{0, 0, 0, 0}, mResult(kNullHandle) {}
 };
 static_assert(__builtin_offsetof(LinkCursor, mResult) == 0x48);
 
-void Advance(LinkQuery* q, LinkEntry** it, LinkEntry* end,
-             LinkCursor* cur) __asm__("Fn_7100065950");  // 0x7100065950
+void FindLink(LinkQuery* q, LinkEntry** it, LinkEntry* end,
+              LinkCursor* cur) __asm__("Fn_7100065950");  // 0x7100065950
 
 bool AreAllVinesDown(LinkCtx* ctx, EntityWorld* world) __asm__("fn_7100424290");
 
 // 0x7100424290
 bool AreAllVinesDown(LinkCtx* ctx, EntityWorld* world) {
     LinkList* list = &ctx->mOwner->mLinks;
-    LinkQuery q = {list, ctx, (LinkDb*)world->mObjectTable, kLinkVine, nullptr};
+    LinkQuery q = {list, ctx, world->GetTable(), kLinkVine, nullptr};
     struct {
         LinkEntry* it;
         LinkEntry* end;
     } r = {list->mData, list->mData + list->mCount};
     LinkCursor cur;
     if (r.it != r.end)
-        Advance(&q, &r.it, r.end, &cur);
+        FindLink(&q, &r.it, r.end, &cur);
     while (r.it != r.end) {
         EntityBase* vine = FindLive(world, cur.mResult);
         ComponentList* components;
         if (vine && (components = GetComponents(vine)) && IsActive(components)) {
-            u32 healthHandle = components->Get(kPartHealthClass);
+            u32 healthHandle = components->Get(kTypeOwnHealth);
             EntityBase* health;
-            if (healthHandle != kNoHandle && (health = CastPartHealth(FindLive(world, healthHandle))) &&
-                health->GetTypeId() == kPartHealthClass) {
+            if (healthHandle != kNullHandle && (health = CastPartHealth(FindLive(world, healthHandle))) &&
+                health->GetTypeId() == kTypeOwnHealth) {
                 if (!((PartHealth*)health)->mIsGone)
                     return false;
             } else {
-                u32 handlerHandle = components->Get(kDamageHandlerClass);
-                if (handlerHandle != kNoHandle) {
+                u32 handlerHandle = components->Get(kTypeLife);
+                if (handlerHandle != kNullHandle) {
                     EntityBase* handler = FindLive(world, handlerHandle);
-                    if (!handler || handler->GetTypeId() != kDamageHandlerClass)
+                    if (!handler || handler->GetTypeId() != kTypeLife)
                         return false;
                     const HandlerProps* props = (const HandlerProps*)handler->mProps;
                     if (!((FlaggedKeyTable*)handler)->IsFlagged(props->mGoneFlag))
@@ -193,7 +176,7 @@ bool AreAllVinesDown(LinkCtx* ctx, EntityWorld* world) {
                 }
             }
         }
-        Advance(&q, &r.it, r.end, &cur);
+        FindLink(&q, &r.it, r.end, &cur);
     }
     return true;
 }

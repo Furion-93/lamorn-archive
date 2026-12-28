@@ -6,12 +6,12 @@ void Fn_71007F7140(void* out, CInputStream& in, const LooseDataScope& scope) __a
 
 struct Props7F6EC8 {
     u8 _00[0x8];
-    u8 mUnk08[0x20];   // 0x08
-    IdAndGuid mUnk28;  // 0x28
-    f32 mUnk3C;        // 0x3C
-    u32 mUnk40;        // 0x40
-    bool mUnk44;       // 0x44
-    bool mUnk45;       // 0x45
+    u8 mUnk08[0x20];      // 0x08
+    IdAndGuid mIdGuid28;  // 0x28
+    f32 mUnk3C;           // 0x3C
+    u32 mUnk40;           // 0x40
+    bool mUnk44;          // 0x44
+    bool mUnk45;          // 0x45
 };
 
 void ReadProps7F6EC8(Props7F6EC8* p, CInputStream& in, const LooseDataScope& scope);
@@ -42,7 +42,7 @@ void ReadProps7F6EC8(Props7F6EC8* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk28 = tmp;
+                p->mIdGuid28 = tmp;
             }
             break;
         default:

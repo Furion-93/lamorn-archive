@@ -2,6 +2,7 @@
 // (InitBB2430), then walks the children found under a hash pair and merges each child's values into
 // the unset slots, recursively. Names are guesses.
 #include "types.h"
+#include "util/HeapArray.h"
 
 extern "C" void* memcpy(void* dst, const void* src, size_t n);
 void Free(void* ptr);  // 0x7100002A38
@@ -26,16 +27,10 @@ struct Values {
     }
 };
 
-struct HandleList {
-    s32 mCount;   // 0x00
-    s32 mCapacity;  // 0x04, read by the callee
-    u32* mData;   // 0x08
-};
-
 // the floats are passed through unchanged
 Values ReadValues(u8* world, EntityBase* entity, const u8* key)
     __asm__("_Z10InitBB2430P9ObjBB2430PhS1_ffffffff");  // 0x7100BB2430
-void FindChildren(EntityBase* entity, EntityTable* table, u32 hashA, u32 hashB, HandleList* out)
+void FindLinksOfType(EntityBase* entity, EntityTable* table, u32 hashA, u32 hashB, HeapArray<u32>* out)
     __asm__("fn_71001C2C70");  // 0x71001C2C70
 
 void MergeDefaults(EntityBase* entity, u8* world, Values* out) __asm__("fn_7100FBF054");
@@ -45,8 +40,8 @@ void MergeDefaults(EntityBase* entity, u8* world, Values* out) {
     Values child;
     *out = ReadValues(world, entity, kKey);  // inline operator=
     EntityTable* table = (EntityTable*)(world + 0x38);
-    HandleList list = {};
-    FindChildren(entity, table, 0x5B16C086, 0xBC9A60AE, &list);
+    HeapArray<u32> list = {};
+    FindLinksOfType(entity, table, 0x5B16C086, 0xBC9A60AE, &list);
     u32* it = list.mData;
     child.mCount = 0;
     if (list.mCount) {

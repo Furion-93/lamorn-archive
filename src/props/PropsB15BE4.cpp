@@ -4,8 +4,8 @@
 
 struct PropsB15BE4 {
     u8 _00[0x8];
-    StreamCurve mUnk08;  // 0x08
-    f32 mUnk38;          // 0x38
+    StreamCurve mCurve08;  // 0x08
+    f32 mUnk38;            // 0x38
 };
 
 void ReadPropsB15BE4(PropsB15BE4* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100B15BE4");
@@ -18,7 +18,7 @@ void ReadPropsB15BE4(PropsB15BE4* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 1000
         switch (id) {  // count 1000
         case 0x172BC391:
-            ReadCurveInto(&p->mUnk08, in, scope);  // count 1000
+            ReadCurveInto(&p->mCurve08, in, scope);  // count 1000
             break;  // count 1000
         case 0x1762266E:
             ReadFloat(&p->mUnk38, in, scope);  // count 1000

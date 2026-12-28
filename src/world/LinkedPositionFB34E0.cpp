@@ -10,11 +10,11 @@ struct FollowingComponent : CEntityComponent {
     u32 mFollowed;  // 0xA8, handle of a component of the other entity
 };
 
-PlaceVec3 GetFollowedPosition(FollowingComponent* self, u8* world)
+Vec3 GetFollowedPosition(FollowingComponent* self, u8* world)
     __asm__("_Z20LinkedPositionFB34E0P10SelfFB34E0Ph");  // 0x7100FB34E0
 
 // 0x7100FB34E0
-PlaceVec3 GetFollowedPosition(FollowingComponent* self, u8* world) {  // hot
+Vec3 GetFollowedPosition(FollowingComponent* self, u8* world) {  // hot
     EntityInfo* entity = nullptr;
     if (self->mFollowed != 0xFFFFFFFF) {
         auto* followed = (CEntityComponent*)FindAliveEntity31DF70((EntityTable*)(world + 0x38), self->mFollowed);
@@ -23,7 +23,7 @@ PlaceVec3 GetFollowedPosition(FollowingComponent* self, u8* world) {  // hot
     }
     if (!entity)
         entity = self->mEntity;
-    const PlaceVec3& pos = GetPlace(entity)->mPosition;
+    const Vec3& pos = GetPlace(entity)->mPosition;
     f32 x = pos.x;
     f32 z = pos.z;
     f32 y = pos.y;

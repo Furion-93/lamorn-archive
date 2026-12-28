@@ -5,8 +5,8 @@
 struct Holder;
 
 struct Handler {
-    virtual void v00();
-    virtual void v08();
+    virtual void Unk00();
+    virtual void Unk08();
     virtual void Notify(Holder* holder, bool flag);  // +0x10
 };
 

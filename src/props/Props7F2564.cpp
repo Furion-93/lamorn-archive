@@ -8,32 +8,35 @@ AllocSize Fn_71006A357C(CInputStream& in) __asm__("Fn_71006A357C");
 AllocSize MeasureProps7F2564(CInputStream& in) __asm__("Fn_71007F2564");
 
 // 0x71007F2564
-AllocSize MeasureProps7F2564(CInputStream& in) {
+[[gnu::cold]] AllocSize MeasureProps7F2564(CInputStream& in) {  // hot 1000000000
     AllocSize acc = {1, 0};
     AllocSize r;
+    u32 n = ReadShortWide(in);
+    if (n != 0) {
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
-        u32 id = ReadLongHot(in);
-        u16 size = ReadShortHot(in);
-        switch (id) {
-        case 0x10EEE714:
-            r = Fn_71006A357C(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
+        do {
+            u32 id = ReadLongRare(in);
+            u16 size = ReadShortRare(in);
+            switch (id) {
+            case 0x6D2DBD40:
+                r = Fn_71006A357C(in);
+                if (r.mSize != 0) {
+                    acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // count 1999
+                    acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // count 1999
+                }
+                break;
+            case 0x10EEE714:
+                r = Fn_71006A357C(in);
+                if (r.mSize != 0) {
+                    acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // count 1999
+                    acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // count 1999
+                }
+                break;
+            default:
+                in.Skip(size);  // count 100000000
+                break;
             }
-            break;
-        case 0x6D2DBD40:
-            r = Fn_71006A357C(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
-            }
-            break;
-        default:
-            in.Skip(size);
-            break;
-        }
+        } while (--n != 0);
     }
     return acc;
 }

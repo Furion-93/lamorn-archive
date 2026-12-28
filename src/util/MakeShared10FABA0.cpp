@@ -1,394 +1,171 @@
-// make_shared of a small object (vtable, a cleared pointer, two words 0 and 1, a set flag) in a
-// 0x30-byte control block; returns {object, control}. Names are guesses.
-#include "memory/Alloc.h"
+// The default values of some property classes: each function makes a shared object of one class (the names are the
+// type ids of the classes, slot 2 of their vtables returns them). The types of the fields are those that the loaders
+// in src/props read. Names of fields are guesses.
+#include "stream/PropertyReaders.h"
+#include "util/ValueBlock.h"
 
-extern u8 kCtrlVtbl10FABA0[];  // 0x71017F0CF8
-extern u8 kObjVtbl10FABA0[];   // 0x71017F0C50
+extern const u8 kBlockVtableD7951700[] __asm__("kCtrlVtbl10FABA0");  // 0x71017F0CF8
+extern const u8 kVtableD7951700[] __asm__("kObjVtbl10FABA0");  // 0x71017F0C50
 
-struct Obj10FABA0 {
-    const void* mVtable;  // 0x00
-    void* mPtr;           // 0x08
-    u32 mA;               // 0x10
-    u32 mB;               // 0x14
-    u8 mFlag;             // 0x18
+// read by Props7F1F2C
+struct UnkD7951700 {
+    const void* mVtable = kVtableD7951700;
+    StreamVec3 mCenter{0.0f, 0.0f, 0.0f};  // 0x08
+    s32 mUnk14 = 1;                        // 0x14
+    bool mUnk18 = true;                    // 0x18
 };
 
-struct Block10FABA0 {
-    const void* mVtable;  // 0x00
-    s32 mRefCount;        // 0x08
-    Obj10FABA0 mObj;      // 0x10
-};
-
-struct SharedRef10FABA0 {
-    Obj10FABA0* object;
-    Block10FABA0* control;
-    ~SharedRef10FABA0();  // not trivial: returned through x8
-};
-
-SharedRef10FABA0 MakeShared10FABA0() __asm__("_Z17MakeShared10FABA0v");  // 0x71010FABA0
+ValueRef<UnkD7951700> MakeDefaultD7951700() __asm__("_Z17MakeShared10FABA0v");  // 0x71010FABA0
 
 // 0x71010FABA0
-SharedRef10FABA0 MakeShared10FABA0() {
-    Block10FABA0* b = (Block10FABA0*)operator new(0x30, "NA(0)", nullptr);
-    b->mRefCount = 1;
-    b->mVtable = kCtrlVtbl10FABA0;
-    b->mObj.mVtable = kObjVtbl10FABA0;
-    b->mObj.mPtr = nullptr;
-    b->mObj.mA = 0;
-    b->mObj.mB = 1;
-    b->mObj.mFlag = 1;
-    SharedRef10FABA0 r;
-    r.object = &b->mObj;
-    r.control = b;
-    return r;
-}
+ValueRef<UnkD7951700> MakeDefaultD7951700() { return MakeValue<UnkD7951700>(kBlockVtableD7951700); }
 
-extern u8 kCtrlVtbl1130E60[];  // 0x71017F5BE0
-extern u8 kObjVtbl1130E60[];   // 0x71017F5B38
+extern const u8 kBlockVtable38F6CB24[] __asm__("kCtrlVtbl1130E60");  // 0x71017F5BE0
+extern const u8 kVtable38F6CB24[] __asm__("kObjVtbl1130E60");  // 0x71017F5B38
 
-typedef u64 U64Align4 __attribute__((aligned(4)));
-
-struct Obj1130E60 {
-    const void* mVtable;  // 0x00
-    u32 mA;               // 0x08
-    U64Align4 mBC;  // 0x0c
-    u8 mFlag;             // 0x14
-} __attribute__((aligned(8)));
-
-struct Block1130E60 {
-    const void* mVtable;  // 0x00
-    s32 mRefCount;        // 0x08
-    Obj1130E60 mObj;      // 0x10
+// read by Props1130EC8
+struct Unk38F6CB24 {
+    const void* mVtable = kVtable38F6CB24;
+    s32 mUnk08 = 0;      // 0x08
+    f32 mUnk0C = 0.0f;   // 0x0C
+    f32 mUnk10 = 0.0f;   // 0x10
+    bool mUnk14 = true;  // 0x14
 };
 
-struct SharedRef1130E60 {
-    Obj1130E60* object;
-    Block1130E60* control;
-    ~SharedRef1130E60();  // not trivial: returned through x8
-};
-
-SharedRef1130E60 MakeShared1130E60();  // 0x7101130E60
+ValueRef<Unk38F6CB24> MakeDefault38F6CB24() __asm__("_Z17MakeShared1130E60v");  // 0x7101130E60
 
 // 0x7101130E60
-SharedRef1130E60 MakeShared1130E60() {
-    Block1130E60* b = (Block1130E60*)operator new(0x28, "NA(0)", nullptr);
-    b->mRefCount = 1;
-    b->mVtable = kCtrlVtbl1130E60;
-    b->mObj.mVtable = kObjVtbl1130E60;
-    b->mObj.mA = 0;
-    b->mObj.mBC = 0;
-    b->mObj.mFlag = 1;
-    SharedRef1130E60 r;
-    r.object = &b->mObj;
-    r.control = b;
-    return r;
-}
+ValueRef<Unk38F6CB24> MakeDefault38F6CB24() { return MakeValue<Unk38F6CB24>(kBlockVtable38F6CB24); }
 
-extern u8 kCtrlVtbl1140AD0[];  // 0x71017F7788
-extern u8 kObjVtbl1140AD0[];   // 0x71017F76E8
+extern const u8 kBlockVtable6EDE23E6[] __asm__("kCtrlVtbl1140AD0");  // 0x71017F7788
+extern const u8 kVtable6EDE23E6[] __asm__("kObjVtbl1140AD0");  // 0x71017F76E8
 
-struct Obj1140AD0 {
-    const void* mVtable;  // 0x00
-    void* mPtr;           // 0x08
-    u32 mA;               // 0x10
-    f32 mB;               // 0x14
-    u8 mFlag;             // 0x18
+// read by PropsC81D1C; a sphere; see world/PlaceShapes772C40.cpp
+struct Unk6EDE23E6 {
+    const void* mVtable = kVtable6EDE23E6;
+    StreamVec3 mCenter{0.0f, 0.0f, 0.0f};  // 0x08
+    f32 mRadius = 0.5f;                    // 0x14
+    bool mUnk18 = true;                    // 0x18
 };
 
-struct Block1140AD0 {
-    const void* mVtable;  // 0x00
-    s32 mRefCount;        // 0x08
-    Obj1140AD0 mObj;      // 0x10
-};
-
-struct SharedRef1140AD0 {
-    Obj1140AD0* object;
-    Block1140AD0* control;
-    ~SharedRef1140AD0();  // not trivial: returned through x8
-};
-
-SharedRef1140AD0 MakeShared1140AD0();  // 0x7101140AD0
+ValueRef<Unk6EDE23E6> MakeDefault6EDE23E6() __asm__("_Z17MakeShared1140AD0v");  // 0x7101140AD0
 
 // 0x7101140AD0
-SharedRef1140AD0 MakeShared1140AD0() {
-    Block1140AD0* b = (Block1140AD0*)operator new(0x30, "NA(0)", nullptr);
-    b->mRefCount = 1;
-    b->mVtable = kCtrlVtbl1140AD0;
-    b->mObj.mVtable = kObjVtbl1140AD0;
-    b->mObj.mPtr = nullptr;
-    b->mObj.mA = 0;
-    b->mObj.mB = 0.5f;
-    b->mObj.mFlag = 1;
-    SharedRef1140AD0 r;
-    r.object = &b->mObj;
-    r.control = b;
-    return r;
-}
+ValueRef<Unk6EDE23E6> MakeDefault6EDE23E6() { return MakeValue<Unk6EDE23E6>(kBlockVtable6EDE23E6); }
 
-extern u8 kCtrlVtbl11B1E00[];  // 0x7101804178
-extern u8 kObjVtbl11B1E00[];   // 0x71018040C8
+extern const u8 kBlockVtable1CB47E30[] __asm__("kCtrlVtbl11B1E00");  // 0x7101804178
+extern const u8 kVtable1CB47E30[] __asm__("kObjVtbl11B1E00");  // 0x71018040C8
 
-struct Obj11B1E00 {
-    const void* mVtable;  // 0x00
-    f32 mA;               // 0x08
-    f32 mB;               // 0x0c
-    f32 mC;               // 0x10
-    f32 mD;               // 0x14
+// read by PropsC97660
+struct Unk1CB47E30 {
+    const void* mVtable = kVtable1CB47E30;
+    StreamVec3 mSize{10.0f, 1.0f, 10.0f};  // 0x08
+    f32 mUnk14 = 1.0f;                     // 0x14
 };
 
-struct Block11B1E00 {
-    const void* mVtable;  // 0x00
-    s32 mRefCount;        // 0x08
-    Obj11B1E00 mObj;      // 0x10
-};
-
-struct SharedRef11B1E00 {
-    Obj11B1E00* object;
-    Block11B1E00* control;
-    ~SharedRef11B1E00();  // not trivial: returned through x8
-};
-
-SharedRef11B1E00 MakeShared11B1E00();  // 0x71011B1E00
+ValueRef<Unk1CB47E30> MakeDefault1CB47E30() __asm__("_Z17MakeShared11B1E00v");  // 0x71011B1E00
 
 // 0x71011B1E00
-SharedRef11B1E00 MakeShared11B1E00() {
-    Block11B1E00* b = (Block11B1E00*)operator new(0x28, "NA(0)", nullptr);
-    b->mRefCount = 1;
-    b->mVtable = kCtrlVtbl11B1E00;
-    b->mObj.mVtable = kObjVtbl11B1E00;
-    b->mObj.mA = 10.0f;
-    b->mObj.mB = 1.0f;
-    b->mObj.mC = 10.0f;
-    b->mObj.mD = 1.0f;
-    SharedRef11B1E00 r;
-    r.object = &b->mObj;
-    r.control = b;
-    return r;
-}
+ValueRef<Unk1CB47E30> MakeDefault1CB47E30() { return MakeValue<Unk1CB47E30>(kBlockVtable1CB47E30); }
 
-extern u8 kCtrlVtbl10A0740[];  // 0x71017E91F8
-extern u8 kObjVtbl10A0740[];   // 0x71017E9148
+extern const u8 kBlockVtableF7107974[] __asm__("kCtrlVtbl10A0740");  // 0x71017E91F8
+extern const u8 kVtableF7107974[] __asm__("kObjVtbl10A0740");  // 0x71017E9148
 
-struct Obj10A0740 {
-    const void* mVtable;  // 0x00
-    f32 mMinA;            // 0x08
-    f32 mMaxA;            // 0x0c
-    f32 mMinB;            // 0x10
-    f32 mMaxB;            // 0x14
-    u8 mFlagA;            // 0x18
-    u8 mFlagB;            // 0x19
+// read by PropsC64A84
+struct UnkF7107974 {
+    const void* mVtable = kVtableF7107974;
+    f32 mUnk08 = 0.0f;   // 0x08
+    f32 mUnk0C = 1.0f;   // 0x0C
+    f32 mUnk10 = 0.0f;   // 0x10
+    f32 mUnk14 = 1.0f;   // 0x14
+    bool mUnk18 = true;  // 0x18
+    bool mUnk19 = true;  // 0x19
 };
 
-struct Block10A0740 {
-    const void* mVtable;  // 0x00
-    s32 mRefCount;        // 0x08
-    Obj10A0740 mObj;      // 0x10
-};
-
-struct SharedRef10A0740 {
-    Obj10A0740* object;
-    Block10A0740* control;
-    ~SharedRef10A0740();  // not trivial: returned through x8
-};
-
-SharedRef10A0740 MakeShared10A0740();  // 0x71010A0740
+ValueRef<UnkF7107974> MakeDefaultF7107974() __asm__("_Z17MakeShared10A0740v");  // 0x71010A0740
 
 // 0x71010A0740
-SharedRef10A0740 MakeShared10A0740() {
-    Block10A0740* b = (Block10A0740*)operator new(0x30, "NA(0)", nullptr);
-    b->mRefCount = 1;
-    b->mVtable = kCtrlVtbl10A0740;
-    b->mObj.mVtable = kObjVtbl10A0740;
-    b->mObj.mMinA = 0.0f;
-    b->mObj.mMaxA = 1.0f;
-    b->mObj.mMinB = 0.0f;
-    b->mObj.mMaxB = 1.0f;
-    b->mObj.mFlagA = 1;
-    b->mObj.mFlagB = 1;
-    SharedRef10A0740 r;
-    r.object = &b->mObj;
-    r.control = b;
-    return r;
-}
+ValueRef<UnkF7107974> MakeDefaultF7107974() { return MakeValue<UnkF7107974>(kBlockVtableF7107974); }
 
-extern u8 kCtrlVtbl10A7460[];  // 0x71017E9B18
-extern u8 kObjVtbl10A7460[];   // 0x71017E9A80
+extern const u8 kBlockVtable5DC84558[] __asm__("kCtrlVtbl10A7460");  // 0x71017E9B18
+extern const u8 kVtable5DC84558[] __asm__("kObjVtbl10A7460");  // 0x71017E9A80
 
-struct Obj10A7460 {
-    const void* mVtable;  // 0x00
-    u32 mA;               // 0x08
-    U64Align4 mRange;  // 0x0c: {0.0f, 30.0f}
-    u32 mB;               // 0x14
+// read by PropsA4CC04
+struct Unk5DC84558 {
+    const void* mVtable = kVtable5DC84558;
+    s32 mUnk08 = 0;      // 0x08
+    f32 mUnk0C = 0.0f;   // 0x0C
+    f32 mUnk10 = 30.0f;  // 0x10
+    f32 mUnk14 = 0.0f;   // 0x14
 };
 
-struct Block10A7460 {
-    const void* mVtable;  // 0x00
-    s32 mRefCount;        // 0x08
-    Obj10A7460 mObj;      // 0x10
-};
-
-struct SharedRef10A7460 {
-    Obj10A7460* object;
-    Block10A7460* control;
-    ~SharedRef10A7460();  // not trivial: returned through x8
-};
-
-SharedRef10A7460 MakeShared10A7460();  // 0x71010A7460
+ValueRef<Unk5DC84558> MakeDefault5DC84558() __asm__("_Z17MakeShared10A7460v");  // 0x71010A7460
 
 // 0x71010A7460
-SharedRef10A7460 MakeShared10A7460() {
-    Block10A7460* b = (Block10A7460*)operator new(0x28, "NA(0)", nullptr);
-    b->mObj.mA = 0;
-    b->mRefCount = 1;
-    b->mVtable = kCtrlVtbl10A7460;
-    b->mObj.mRange = 0x41F0000000000000ull;
-    b->mObj.mB = 0;
-    b->mObj.mVtable = kObjVtbl10A7460;
-    SharedRef10A7460 r;
-    r.object = &b->mObj;
-    r.control = b;
-    return r;
-}
+ValueRef<Unk5DC84558> MakeDefault5DC84558() { return MakeValue<Unk5DC84558>(kBlockVtable5DC84558); }
 
-extern u8 kCtrlVtbl10F9B10[];  // 0x71017F0B48
-extern u8 kObjVtbl10F9B10[];   // 0x71017F0AA0
+extern const u8 kBlockVtableB04DBF28[] __asm__("kCtrlVtbl10F9B10");  // 0x71017F0B48
+extern const u8 kVtableB04DBF28[] __asm__("kObjVtbl10F9B10");  // 0x71017F0AA0
 
-struct Obj10F9B10 {
-    const void* mVtable;  // 0x00
-    u64 mRange;           // 0x08: {0.0f, 1.0f}
-    u32 mA;               // 0x10
-    u8 mFlag;             // 0x14
+// read by Props76DCEC
+struct UnkB04DBF28 {
+    const void* mVtable = kVtableB04DBF28;
+    StreamVec3 mDirection{0.0f, 1.0f, 0.0f};  // 0x08
+    bool mUnk14 = false;                      // 0x14
 };
 
-struct Block10F9B10 {
-    const void* mVtable;  // 0x00
-    s32 mRefCount;        // 0x08
-    Obj10F9B10 mObj;      // 0x10
-};
-
-struct SharedRef10F9B10 {
-    Obj10F9B10* object;
-    Block10F9B10* control;
-    ~SharedRef10F9B10();  // not trivial: returned through x8
-};
-
-SharedRef10F9B10 MakeShared10F9B10();  // 0x71010F9B10
+ValueRef<UnkB04DBF28> MakeDefaultB04DBF28() __asm__("_Z17MakeShared10F9B10v");  // 0x71010F9B10
 
 // 0x71010F9B10
-SharedRef10F9B10 MakeShared10F9B10() {
-    Block10F9B10* b = (Block10F9B10*)operator new(0x28, "NA(0)", nullptr);
-    b->mObj.mVtable = kObjVtbl10F9B10;
-    b->mRefCount = 1;
-    b->mVtable = kCtrlVtbl10F9B10;
-    b->mObj.mRange = 0x3F80000000000000ull;
-    b->mObj.mA = 0;
-    b->mObj.mFlag = 0;
-    SharedRef10F9B10 r;
-    r.object = &b->mObj;
-    r.control = b;
-    return r;
-}
+ValueRef<UnkB04DBF28> MakeDefaultB04DBF28() { return MakeValue<UnkB04DBF28>(kBlockVtableB04DBF28); }
 
-extern u8 kCtrlVtbl1157DC0[];  // 0x71017FA6A0
-extern u8 kObjVtbl1157DC0[];   // 0x71017FA600
+extern const u8 kBlockVtable4F52CAF2[] __asm__("kCtrlVtbl1157DC0");  // 0x71017FA6A0
+extern const u8 kVtable4F52CAF2[] __asm__("kObjVtbl1157DC0");  // 0x71017FA600
 
-struct Obj1157DC0 {
-    const void* mVtable;  // 0x00
-    u32 mCount;           // 0x08
-    f32 mScale;           // 0x0c
-    u16 mFlags;           // 0x10
+// read by Props741134
+struct Unk4F52CAF2 {
+    const void* mVtable = kVtable4F52CAF2;
+    s32 mUnk08 = 5;       // 0x08
+    f32 mUnk0C = 0.25f;   // 0x0C
+    bool mUnk10 = false;  // 0x10
+    bool mUnk11 = false;  // 0x11
 };
 
-struct Block1157DC0 {
-    const void* mVtable;  // 0x00
-    s32 mRefCount;        // 0x08
-    Obj1157DC0 mObj;      // 0x10
-};
-
-struct SharedRef1157DC0 {
-    Obj1157DC0* object;
-    Block1157DC0* control;
-    ~SharedRef1157DC0();  // not trivial: returned through x8
-};
-
-SharedRef1157DC0 MakeShared1157DC0();  // 0x7101157DC0
+ValueRef<Unk4F52CAF2> MakeDefault4F52CAF2() __asm__("_Z17MakeShared1157DC0v");  // 0x7101157DC0
 
 // 0x7101157DC0
-SharedRef1157DC0 MakeShared1157DC0() {
-    Block1157DC0* b = (Block1157DC0*)operator new(0x28, "NA(0)", nullptr);
-    b->mRefCount = 1;
-    b->mObj.mCount = 5;
-    b->mObj.mScale = 0.25f;
-    b->mVtable = kCtrlVtbl1157DC0;
-    b->mObj.mFlags = 0;
-    b->mObj.mVtable = kObjVtbl1157DC0;
-    SharedRef1157DC0 r;
-    r.object = &b->mObj;
-    r.control = b;
-    return r;
-}
+ValueRef<Unk4F52CAF2> MakeDefault4F52CAF2() { return MakeValue<Unk4F52CAF2>(kBlockVtable4F52CAF2); }
 
-extern u8 kCtrlVtbl11AF1B0[];  // 0x7101803BD0
-extern u8 kObjVtbl11AF1B0[];   // 0x7101803B38
+extern const u8 kBlockVtable815F3BCA[] __asm__("kCtrlVtbl11AF1B0");  // 0x7101803BD0
+extern const u8 kVtable815F3BCA[] __asm__("kObjVtbl11AF1B0");  // 0x7101803B38
 
-struct Obj11AF1B0 {
-    const void* mVtable;  // 0x00
-    f32 mA;               // 0x08
-    f32 mB;               // 0x0c
-    f32 mC;               // 0x10
-    f32 mD;               // 0x14
-    u64 mE;               // 0x18
-    u64 mF;               // 0x20
+// read by Props9708A8
+struct Unk815F3BCA {
+    const void* mVtable = kVtable815F3BCA;
+    StreamVec3 mUnk08{45.0f, 0.0f, 0.0f};   // 0x08
+    StreamVec3 mUnk14{-90.0f, 0.0f, 0.0f};  // 0x14
+    s32 mUnk20 = 1;                         // 0x20
+    f32 mUnk24 = 0.0f;                      // 0x24
 };
 
-struct Block11AF1B0 {
-    const void* mVtable;  // 0x00
-    s32 mRefCount;        // 0x08
-    Obj11AF1B0 mObj;      // 0x10
-};
-
-struct SharedRef11AF1B0 {
-    Obj11AF1B0* object;
-    Block11AF1B0* control;
-    ~SharedRef11AF1B0();  // not trivial: returned through x8
-};
-
-SharedRef11AF1B0 MakeShared11AF1B0();  // 0x71011AF1B0
+ValueRef<Unk815F3BCA> MakeDefault815F3BCA() __asm__("_Z17MakeShared11AF1B0v");  // 0x71011AF1B0
 
 // 0x71011AF1B0
-SharedRef11AF1B0 MakeShared11AF1B0() {
-    Block11AF1B0* b = (Block11AF1B0*)operator new(0x38, "NA(0)", nullptr);
-    b->mObj.mVtable = kObjVtbl11AF1B0;
-    b->mRefCount = 1;
-    b->mVtable = kCtrlVtbl11AF1B0;
-    b->mObj.mA = 45.0f;
-    b->mObj.mB = 0.0f;
-    b->mObj.mC = 0.0f;
-    b->mObj.mD = -90.0f;
-    b->mObj.mE = 0;
-    b->mObj.mF = 1;
-    SharedRef11AF1B0 r;
-    r.object = &b->mObj;
-    r.control = b;
-    return r;
-}
+ValueRef<Unk815F3BCA> MakeDefault815F3BCA() { return MakeValue<Unk815F3BCA>(kBlockVtable815F3BCA); }
 
-extern u8 kCtrlVtbl1089770[] __asm__("g_71017E69B8");
-extern u8 kObjVtbl1089770[] __asm__("g_71017E6908");
+extern const u8 kBlockVtable9E6048F5[] __asm__("g_71017E69B8");  // 0x71017E69B8
+extern const u8 kVtable9E6048F5[] __asm__("g_71017E6908");  // 0x71017E6908
 
-SharedRef10F9B10 MakeShared1089770() __asm__("Fn_7101089770");  // 0x7101089770
+// read by CtorC5D240
+struct Unk9E6048F5 {
+    const void* mVtable = kVtable9E6048F5;
+    s32 mUnk08 = 0;       // 0x08
+    s32 mUnk0C = 1;       // 0x0C
+    f32 mUnk10 = 0.0f;    // 0x10
+    bool mUnk14 = false;  // 0x14
+};
+
+ValueRef<Unk9E6048F5> MakeDefault9E6048F5() __asm__("Fn_7101089770");  // 0x7101089770
 
 // 0x7101089770
-SharedRef10F9B10 MakeShared1089770() {
-    Block10F9B10* b = (Block10F9B10*)operator new(0x28, "NA(0)", nullptr);
-    b->mObj.mVtable = kObjVtbl1089770;
-    b->mRefCount = 1;
-    b->mVtable = kCtrlVtbl1089770;
-    b->mObj.mRange = 0x100000000ull;
-    b->mObj.mA = 0;
-    b->mObj.mFlag = 0;
-    SharedRef10F9B10 r;
-    r.object = &b->mObj;
-    r.control = b;
-    return r;
-}
+ValueRef<Unk9E6048F5> MakeDefault9E6048F5() { return MakeValue<Unk9E6048F5>(kBlockVtable9E6048F5); }

@@ -2,6 +2,7 @@
 // guesses.
 #include "audio/AudioEngine.h"
 #include "audio/SlotVoice.h"
+#include "math/Constants.h"
 
 namespace nn::audio {
 void SetVoiceMixVolume(VoiceType* voice, SubMixType* mix, float volume, int src, int dst);
@@ -90,13 +91,6 @@ bool SetVoiceSpeakerGains(VoiceSlot* slot, nn::audio::VoiceType* voice, u32 bus,
     return SpeakerGainsInline(slot, voice, bus, gains);
 }
 
-// a bus send of an engine sound (Sound+0xDC, 4 of them; to buses 2..5 of its voices)
-struct BusSend {
-    s32 mBus;
-    f32 mGains[2];
-    u8 mFixed;  // 1: not scaled by the range
-};
-
 static inline nn::audio::SubMixType* FindBusMix(AudioEngine* engine, s32 id) {
     for (s32 i = 0; i < engine->mSubMixSlots.mCount; i++) {
         SubMixSlot* s = &engine->mSubMixSlots.mData[i];
@@ -134,7 +128,7 @@ void SetSoundSends(Sound* sound, AudioEngine* engine, const VoiceOutputs* sends,
         return;
     for (s64 s = 0; s < 4; s++) {
         u32 bus = s + 2;
-        BusSend* send = (BusSend*)((u8*)sound + 0xDC) + s;
+        SoundSend* send = &sound->mSends[s];
         nn::audio::SubMixType* mix = nullptr;
         if ((sound->mFlags & 0x40) && send->mBus != -1)
             mix = FindBusMix(engine, send->mBus);
@@ -185,7 +179,6 @@ void SetVoicePitch(VoiceType* voice, float pitch);
 void SetVoiceVolume(VoiceType* voice, float volume);
 }  // namespace nn::audio
 
-extern const f32 kMinFrameTime;  // 0x71013BEEAC, 1e-5
 u32 CountChannels(u32 mask);     // 0x710012B6A0
 // biquad coefficients {b0, b1, b2, a1, a2} of a filter at a sample rate; false when it does nothing
 bool ComputeBiquad(const MixerFilter* filter, f32* coeffs, u32 rate);
@@ -222,10 +215,6 @@ public:
     virtual bool SetVolume(f32 volume);  // +0x58
 };
 
-static inline MixerFilter* SoundFilter(Sound* sound, s32 i) {
-    return (MixerFilter*)((u8*)sound + 0x12C) + i;
-}
-
 static inline bool FilterChanged(const MixerFilter& f, const MixerFilter* old) {
     if (f.mType != old->mType)
         return true;
@@ -259,7 +248,7 @@ static inline bool FilterChanged(const MixerFilter& f, const MixerFilter* old) {
     } else {
         f = levels->mFilters.mBegin[i].mFilter;
     }
-    MixerFilter* old = SoundFilter(sound, i);
+    MixerFilter* old = &sound->mFilters[i];
     if (!FilterChanged(f, old))
         return;
     *old = f;
@@ -267,9 +256,9 @@ static inline bool FilterChanged(const MixerFilter& f, const MixerFilter* old) {
         return;
     nn::audio::TBiquadFilterParameter<float> p;
     p.enable = false;
-    if (!(f.mType > 10 || (f32)(sound->unkBC >> 1) <= f.mFrequency)) {
+    if (!(f.mType > 10 || (f32)(sound->mSampleRate >> 1) <= f.mFrequency)) {
         f32 c[5] = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
-        if (ComputeBiquad(old, c, sound->unkBC)) {
+        if (ComputeBiquad(old, c, sound->mSampleRate)) {
             p.enable = true;
             p.numerator[0] = c[0];
             p.numerator[1] = c[1];
@@ -288,9 +277,9 @@ static inline void SetSlotVolume(AudioEngine* engine, s32 index, f32 volume) {
     if (index < 0 || index >= engine->mVoiceSlots.mCount || !engine->mVoiceSlots.mData)
         return;
     VoiceSlot* vs = &engine->mVoiceSlots.mData[(u32)index];
-    if (vs->unk0C == volume)
+    if (vs->mVolume == volume)
         return;
-    vs->unk0C = volume;
+    vs->mVolume = volume;
     s8 state = vs->mState;
     vs->mFlags = (vs->mFlags & ~0x10) | ((volume < 1.5259022e-05f) << 4);
     nn::audio::SetVoiceVolume(&engine->mVoiceTypes.mPtr[(u32)index],
@@ -306,7 +295,7 @@ void SetSoundVolumePitch(Sound* sound, AudioEngine* engine, const f32* volumePit
     f32 pitch = 0.0625f - levels->mPitch < 0.0f ? levels->mPitch : 0.0625f;
     pitch = pitch - 16.0f < 0.0f ? pitch : 16.0f;
     if (sound->mVoiceCount != 0 && !(sound->mFlags & 0x2000) &&
-        ((sound->mFlags & 2) || !(__builtin_fabsf(sound->unk11C[1] - pitch) < kMinFrameTime))) {
+        ((sound->mFlags & 2) || !(__builtin_fabsf(sound->mAppliedPitch - pitch) < kEpsilon))) {
         SoundSourceLevels* src = (SoundSourceLevels*)sound->mSource.mPtr;
         if (!src || !src->SetPitch(pitch)) {
             for (s32 index : sound->voices()) {
@@ -315,14 +304,14 @@ void SetSoundVolumePitch(Sound* sound, AudioEngine* engine, const f32* volumePit
             }
         }
     }
-    sound->unk11C[1] = pitch;
+    sound->mAppliedPitch = pitch;
 
     f32 volume = levels->mVolume;
     u8 muted = levels->mMuted;
     if (sound->mVoiceCount != 0 && !(sound->mFlags & 0x2000)) {
         const f32* gains = levels->mChannelGains.mBegin;
         u64 n = levels->mChannelGains.mSize;
-        if ((sound->mFlags & 2) || sound->unk11C[0] != volume || n != 0 || sound->unk128 != muted) {
+        if ((sound->mFlags & 2) || sound->mAppliedVolume != volume || n != 0 || sound->mAppliedMuted != muted) {
             f32 v = muted ? 0.0f : volume;
             u32 channels = 1;
             SoundSourceLevels* src = (SoundSourceLevels*)sound->mSource.mPtr;
@@ -354,7 +343,7 @@ void SetSoundVolumePitch(Sound* sound, AudioEngine* engine, const f32* volumePit
         }
     }
 done:
-    sound->unk11C[0] = volume;
-    sound->unk128 = muted;
+    sound->mAppliedVolume = volume;
+    sound->mAppliedMuted = muted;
     sound->mVolume = levels->mGain;
 }

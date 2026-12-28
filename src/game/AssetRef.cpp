@@ -168,15 +168,15 @@ bool CachedAssetRef::HasData() {
     return d != nullptr;
 }
 
-struct CachedAssetRefE6840C {
+struct AssetRefWithData {
     AssetRef mRef;  // 0x00
     void* mData;    // 0x10
 
-    void* GetData();  // 0x7100E6840C
+    void* GetData() __asm__("_ZN20CachedAssetRefE6840C7GetDataEv");  // 0x7100E6840C
 };
 
 // 0x7100E6840C
-[[gnu::cold]] void* CachedAssetRefE6840C::GetData() {  // hot
+[[gnu::cold]] void* AssetRefWithData::GetData() {  // hot
     void* d = mData;
     if (!d) {
         if (mRef.mLocked) {  // warm 400

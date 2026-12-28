@@ -4,7 +4,7 @@
 
 void* AllocTagged(size_t size, int flags, int unk, size_t align, const char* tag, const void* heap);  // 0x71000223E4
 
-class AllocatorDD0868 {
+class Allocator {
 public:
     virtual void V00();
     virtual void V08();
@@ -16,8 +16,8 @@ public:
 
 struct OwnerDD0868 {
     u8 _00[0x80];
-    AllocatorDD0868* mAllocator;  // 0x80
-    void* mBuffer;                // 0x88
+    Allocator* mAllocator;  // 0x80
+    void* mBuffer;          // 0x88
 
     void AllocBuffer(size_t size);  // 0x7100DD0868
 };

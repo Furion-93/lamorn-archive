@@ -2,9 +2,10 @@
 // the listener in an out-of-line function (UpdateSlotChannels has the same code inline, see
 // src/audio/AudioSlotChannels.cpp). Names are guesses.
 #include "audio/AudioSlot.h"
+#include "math/Constants.h"
 #include "util/FastMath.h"
+#include "util/NameHash.h"
 
-extern const f32 kMinFrameTime;          // 0x71013BEEAC, 1e-5
 extern const f32 kInvPi;                 // 0x71013BEA70
 extern const f64 kAcosTable[65];         // 0x71013BFF60, acos on [0.925, 1]
 extern const f32 kIdentity34[12];        // 0x71013C0168
@@ -39,7 +40,7 @@ static inline f32 AcosNormalized(f32 x) {
 
 // the angle between two vectors given their dot product and the product of their squared lengths
 static inline f32 AngleOf(f32 dot, f32 lengths2) {
-    if (__builtin_fabsf(lengths2) < kMinFrameTime)
+    if (__builtin_fabsf(lengths2) < kEpsilon)
         return 0.0f;
     f32 c = dot * FastRsqrt(lengths2);
     return AcosNormalized(Min(Max(-1.0f, c), 1.0f));
@@ -55,7 +56,7 @@ struct AudioListenerState {
 extern AudioListenerState gAudioListener;  // 0x7101832FD8
 extern u8 gAudioListenerReady;             // 0x7101850DD9
 
-static constexpr u32 kAnyListener = 0x1344B4AA;
+static constexpr u32 kAnyListener = kNoNameHash;
 
 static inline bool IsFinite(const f32* m) {
     return IsFinite(m[0]) && IsFinite(m[1]) && IsFinite(m[2]) && IsFinite(m[3]) && IsFinite(m[4]) &&
@@ -116,7 +117,7 @@ void ComputeListenerParams(ListenerParams* out, const f32* l, const f32* dir, co
         // a zero angle when too short, without the side's sign
         f32 lengths2 = (dx * dx + dz * dz) * (fx * fx + fz * fz);
         f32 angle = 0.0f;
-        if (!(__builtin_fabsf(lengths2) < kMinFrameTime)) {
+        if (!(__builtin_fabsf(lengths2) < kEpsilon)) {
             angle = AngleOf(dx * fx + dz * fz, lengths2);
             if (-(l[8] * dz) - l[0] * dx < 0.0f)
                 angle = -angle;
@@ -169,8 +170,8 @@ void UpdateSlotOwner(AudioSlot* slot) {
         const f32* dir = gAudioListener.mDirection;
         if (!IsFinite(dir[0]) || !IsFinite(dir[1]) || !IsFinite(dir[2]))
             dir = kZero3;  // cold
-        [[clang::noinline]] ComputeListenerParams((ListenerParams*)((u8*)slot + 0x348), l, dir, &slot->mTransform[0][0],
-                              slot->mVelocity, &slot->mSoundFlags);
+        [[clang::noinline]] ComputeListenerParams((ListenerParams*)slot->mInputs, l, dir, &slot->mTransform[0][0],
+                                                      slot->mVelocity, &slot->mSoundFlags);
         flags = slot->mSoundFlags;
         if (flags & 0x20) {
             f32 cone = slot->mConeAngle;

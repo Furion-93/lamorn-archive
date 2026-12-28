@@ -10,13 +10,12 @@
 // there.
 #include "audio/Curve.h"
 #include "game/EntityWorld.h"
+#include "math/Types.h"
 #include "res/AppResources.h"
+#include "util/Bytes.h"
 
 inline void* operator new(size_t, void* p) noexcept { return p; }
 
-struct Vec4 {
-    f32 x, y, z, w;
-};
 extern const Vec4 kDefaultColour __asm__("g_71013D0A2C");  // 0x71013D0A2C
 
 // a texture's handle and a word
@@ -43,8 +42,6 @@ struct FogTextures {
     OptTexture mB;  // 0x20
 };
 void AssignTextures(FogTextures* dst, const FogTextures* src) __asm__("_Z10Init1D90C8P9Obj1D90C8Ph");
-
-void FillBytes(void* dst, int value, size_t size) __asm__("memset");
 
 // 0x100 bytes cleared through memset
 struct Zero {

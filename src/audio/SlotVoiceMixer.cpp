@@ -2,8 +2,7 @@
 // The mixer channels: volume, pitch and filters of a channel from the mixer rules and sound states.
 // Names are guesses.
 #include "audio/SlotVoice.h"
-
-extern const f32 kMinFrameTime;  // 0x71013BEEAC, 1e-5
+#include "math/Constants.h"
 
 // the filter blended from flat by t (the rule's mBlend)
 MixerFilter BlendFilter(f32 t, const MixerFilter* filter, s32 sampleRate);  // 0x71001811A8
@@ -15,7 +14,7 @@ static inline bool NeedsGain(u32 type) {
 static inline bool IsActive(const MixerFilter& f) {
     if (f.mType > 10)
         return false;
-    return !NeedsGain(f.mType) || !(__builtin_fabsf(f.mGain) < kMinFrameTime);
+    return !NeedsGain(f.mType) || !(__builtin_fabsf(f.mGain) < kEpsilon);
 }
 
 // combine the value of every rule for the channel: a rule of lower priority than one that applied ends
@@ -71,7 +70,7 @@ static inline f32 BlendVolume(const MixerRule* rule, f32 volume) {
 // merge a rule's filter into the list: filters of the same kind are combined, others added (4 at most)
 [[gnu::always_inline]] static inline void AddFilter(MixerFilters& filters, const MixerFilter& f) {
     for (MixerFilter *it = &filters.mItems[0], *end = it + filters.mCount; it != end; it++) {
-        if (NeedsGain(f.mType) && __builtin_fabsf(f.mGain) < kMinFrameTime)
+        if (NeedsGain(f.mType) && __builtin_fabsf(f.mGain) < kEpsilon)
             return;
         if (!IsActive(*it)) {
             *it = f;
@@ -209,12 +208,12 @@ void UpdateMixerChannel(AudioMixerChannels* m, u8 channel) {
     u8 valid = item->mValid;
     for (MixerState *s = m->mStates.mItems, *end = s + m->mStates.mCount; s != end; s++) {
         if (s->mActive && (s->mChannels[word] & bit) && (s->mFlags & 4)) {
-            m->mItems[index].mVolume = __builtin_fabsf(total) < kMinFrameTime ? 0.0f : total;
+            m->mItems[index].mVolume = __builtin_fabsf(total) < kEpsilon ? 0.0f : total;
             item->mValid = valid | 0x11;
             return;
         }
     }
-    m->mItems[index].mVolume = __builtin_fabsf(total) < kMinFrameTime ? 0.0f : total;
+    m->mItems[index].mVolume = __builtin_fabsf(total) < kEpsilon ? 0.0f : total;
     item->mValid = (valid & ~0x10) | 1;
 }
 

@@ -2,11 +2,11 @@
 // again when one of them changes. Names are guesses.
 // Status M (tools/synth/ListenLinkedBE653C.py: REAL-EQUAL 100 %): the original hoists the table of components and
 // the cursor's targets differently.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "ui/FloatValueComponent.h"
 #include "ui/LinkIterator.h"
 
-static constexpr u32 kTypeFloatValue = 0xD855B36E;
 
 // the component deletes its listeners when it goes
 struct OwnedListenerList {
@@ -30,10 +30,10 @@ struct OwnedListenerList {
 };
 
 [[gnu::always_inline]] static inline CFloatValueComponent* FindFloatValue(EntityWorld* world, u32 handle) {
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return nullptr;
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;
-    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2 || e->GetTypeId() != kTypeFloatValue)
+    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
+    if (!e || e->mHandle != handle || !IsAlive(e) || e->GetTypeId() != kTypeFloatValue)
         return nullptr;
     return (CFloatValueComponent*)e;
 }

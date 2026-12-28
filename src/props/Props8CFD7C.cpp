@@ -3,7 +3,7 @@
 #include "stream/PropertyReaders.h"
 
 struct Props8CFD7C {
-    IdAndGuid mUnk00;  // 0x00
+    IdAndGuid mIdGuid00;  // 0x00
 };
 
 void ReadProps8CFD7C(Props8CFD7C* p, CInputStream& in);
@@ -19,7 +19,7 @@ void ReadProps8CFD7C(Props8CFD7C* p, CInputStream& in) {  // hot 1000
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk00 = tmp;
+                p->mIdGuid00 = tmp;
             }
             break;
         default:

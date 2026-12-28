@@ -1,19 +1,17 @@
 // A value from 0 to 1 for how far an object has come on the way between two linked parts, shaped by a curve. It is 0
 // when a part is missing or both are at the same place. Names are guesses.
 #include "audio/AudioVec.h"
+#include "math/Functions.h"
 #include "math/Transform.h"
 #include "math/Vectors.h"
 
 f32 EvaluateCurveAt(const void* curve, f32 x, const void* cache);  // 0x7100018B48
-f32 Vec3Length(const AudioVec3* v);                                // 0x7100482E10
-
-extern const f32 kEpsilon __asm__("g_71013BEEAC");  // 0x71013BEEAC, 1e-5
 
 struct ParamSet;
-struct ObjectTable;
+struct EntityWorld;
 struct KindedPart;
 struct ObjB53010;
-KindedPart* FindLinkedPart(ObjectTable* world, const ParamSet* params)
+KindedPart* FindLinkedPart(EntityWorld* world, const ParamSet* params)
     __asm__("_Z20FindLinkedPart2DBCD0P11ObjectTablePK8ParamSet");  // 0x71002DBCD0
 
 struct Pose {
@@ -31,7 +29,7 @@ struct ProgressProps {
 };
 
 struct ProgressSource {
-    f32 GetProgress(ObjectTable* world, ObjB53010* object) const
+    f32 GetProgress(EntityWorld* world, ObjB53010* object) const
         __asm__("_Z15LinkRatio1A31C4P11Ratio1A31C4P11ObjectTableP9ObjB53010");  // 0x71011A31C4
 
     u8 _00[8];
@@ -43,7 +41,7 @@ PathPart* GetEndPart(ObjB53010* object) __asm__("Fn_7100763F90");               
 
 // M: the original keeps 0.0 in d10 across the calls and spills the first length
 // 0x71011A31C4
-f32 ProgressSource::GetProgress(ObjectTable* world, ObjB53010* object) const {
+f32 ProgressSource::GetProgress(EntityWorld* world, ObjB53010* object) const {
     f32 value = 0.0f;
     if (PathPart* endPart = GetEndPart(object)) {
         OptionalMatrix34 matrix = GetMatrix(object);

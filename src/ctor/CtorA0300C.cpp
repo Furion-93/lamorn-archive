@@ -13,27 +13,35 @@ u64 Node55868C_ClearPending(void*) __asm__("_ZN10Node55868C12ClearPendingEPvS0_"
 
 struct ObjA0300C;
 
-u64 GetA0300C(ObjA0300C* self, u64 a1, u8* a2, f32 f0);
+void GetA0300C(ObjA0300C* self, u64 a1, u8* a2, f32 f0);
 
 // 0x7100A0300C
-u64 GetA0300C(ObjA0300C* self, u64 a1, u8* a2, f32 f0) {
-    u32 v0 = At<u32>(a2, 0x40);
-    switch (v0) {
-        case 0x352DA7AE:  // count 100
-            return Fn_7100A030D0(self, a1);  // count 100
-        case 0x9922E3B:  // count 100
-            return Fn_7100A031A0(self, a1, f0);  // count 100
-        case 0x5844454C:  // 'XDEL'  // count 100
-            return Fn_7100A03614(self);  // count 100
-        case 0x49435456:  // 'ICTV'  // count 100
-            return HandleICTV(self);  // count 100
-        case 0x41434D50:  // 'ACMP'  // count 100
-            return ActivateObject3C29A0(self);  // count 100
-        case 0x41435456:  // 'ACTV'
-            return HandleACTV(self);
-        case 0x49434D50:  // 'ICMP'  // count 100
-            return Node55868C_ClearPending(self);  // count 100
-        default:  // count 100
-            return Fn_710042FD18();  // count 100
+void GetA0300C(ObjA0300C* self, u64 a1, u8* a2, f32 f0) {
+    u32 message = At<u32>(a2, 0x40);
+    switch (message) {
+        case 0x352DA7AE:
+            Fn_7100A030D0(self, a1);
+            return;
+        case 0x9922E3B:
+            Fn_7100A031A0(self, a1, f0);
+            return;
+        case 0x5844454C:  // 'XDEL'  // cold
+            Fn_7100A03614(self);  // warm 10
+            return;  // warm 10
+        case 0x49435456:  // 'ICTV'  // cold
+            HandleICTV(self);  // cold
+            return;  // cold
+        case 0x41434D50:  // 'ACMP'  // cold
+            ActivateObject3C29A0(self);  // cold
+            return;  // cold
+        case 0x41435456:  // 'ACTV'  // cold
+            HandleACTV(self);  // cold
+            return;  // cold
+        case 0x49434D50:  // 'ICMP'  // cold
+            Node55868C_ClearPending(self);  // cold
+            return;  // cold
+        default:  // cold
+            Fn_710042FD18();  // cold
+            return;  // cold
     }
 }

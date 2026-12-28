@@ -1,16 +1,11 @@
 // Moves a range of 0x28-byte items holding two {count, capacity, data} vectors into uninitialized
 // storage (the sources are left empty), one item per recursion. Names are guesses.
 #include "types.h"
-
-struct Vec {
-    s32 mCount;
-    s32 mCapacity;
-    void* mData;
-};
+#include "util/HeapArray.h"
 
 struct Item {
-    Vec mFirst;   // 0x00
-    Vec mSecond;  // 0x10
+    HeapArray<void> mFirst;   // 0x00
+    HeapArray<void> mSecond;  // 0x10
     u64 mUnk20;
 };
 

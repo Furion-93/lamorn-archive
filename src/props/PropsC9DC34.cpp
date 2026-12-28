@@ -5,10 +5,10 @@
 void Fn_7100553934(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100553934");
 
 struct PropsC9DC34 {
-    IdAndGuid mUnk00;  // 0x00
+    IdAndGuid mIdGuid00;  // 0x00
     u8 _14[0x4];
-    u8 mUnk18[0x30];   // 0x18
-    u8 mUnk48[0x1];    // 0x48
+    u8 mUnk18[0x30];      // 0x18
+    u8 mUnk48[0x1];       // 0x48
 };
 
 void ReadPropsC9DC34(PropsC9DC34* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100C9DC34");
@@ -24,7 +24,7 @@ void ReadPropsC9DC34(PropsC9DC34* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk00 = tmp;
+                p->mIdGuid00 = tmp;
             }
             break;
         case 0x15D48000:

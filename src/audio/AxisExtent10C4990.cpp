@@ -2,12 +2,12 @@
 // of the object, without x/z or y when they are switched off, projected on the axis of the query when asked for. Not
 // sound. Names are guesses.
 #include "audio/SoundShape.h"
-#include "world/ObjectTable.h"
+#include "game/EntityWorld.h"
+#include "math/Functions.h"
 
 struct HashedObject;
-HashedObject* FindObject(ObjectTable* world, u64 handle)
+HashedObject* FindObject(EntityWorld* world, u64 handle)
     __asm__("_Z16FindKind7AA90231P11ObjectTablem");  // 0x71004AE288
-AudioVec3 SafeNormalized(const AudioVec3* v);  // 0x710034ACF4
 
 struct Offsets {
     u8 _00[0x24];
@@ -50,12 +50,12 @@ struct ExtentNode {
     f32 mExtent;      // 0x18
 };
 
-void UpdateExtent(ExtentNode* o, ObjectTable* world, const Selection* sel, const Query* q)
+void UpdateExtent(ExtentNode* o, EntityWorld* world, const Selection* sel, const Query* q)
     __asm__("_Z19UpdateExtent10C4990P10Obj10C4990P11ObjectTablePK13Select10C4990PK12Query10C4990");  // 0x71010C4990
 
 // m: load/store scheduling of the vector copy and float register choice in the projection
 // 0x71010C4990
-void UpdateExtent(ExtentNode* o, ObjectTable* world, const Selection* sel, const Query* q) {
+void UpdateExtent(ExtentNode* o, EntityWorld* world, const Selection* sel, const Query* q) {
     Found* f = (Found*)FindObject(world, q->mHandle);
     if (!f) {
         o->mExtent = 0.0f;  // cold

@@ -1,7 +1,6 @@
 // A singly linked chain of game-memory nodes freed from the back. Names are guesses.
+#include "memory/GameMemory.h"
 #include "types.h"
-
-void FreeGameMemory(void* ptr) __asm__("Fn_71000FBF14");  // 0x71000FBF14 (game/EngineServices.h)
 
 struct GameMemoryChainNode {
     u8 unk00[8];

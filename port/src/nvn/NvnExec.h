@@ -164,6 +164,10 @@ struct SkyCmd {
     WeatherView view;
     daytime::Sky sky;
 };
+struct LampCmd {
+    WeatherView view;
+    biketune::Lamp lamp;
+};
 struct TrailCmd {
     WeatherView view;
     float rgb[3], wide;
@@ -203,6 +207,7 @@ void Sky(GpuState& g, const SkyCmd& c);
 void Shafts(GpuState& g, const ShaftsCmd& c);
 void Mood(GpuState& g, const MoodCmd& c);
 void Trail(GpuState& g, const TrailCmd& c);
+void Lamp(GpuState& g, const LampCmd& c);
 bool CopyTexture(const ViewRef& src, const CopyRegion& srcRegion, const ViewRef& dst, const CopyRegion& dstRegion);
 bool Present(const TextureState* t, const int crop[4], int presentInterval);
 void Downsample(const ViewRef& src, const ViewRef& dst);

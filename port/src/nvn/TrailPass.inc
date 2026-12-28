@@ -48,10 +48,9 @@ void main() {
     if (failed || c.count < 2 || c.count > biketune::kTrail || !Ensure() || ScreenSkipped(g)) return;
     BindTargets(g);
     GlTexture* t = gBoundTargets.empty() || !g.targets.numColors ? nullptr : gBoundTargets[0];
-    const SceneDepth& s = gSceneDepth;
-    const bool own = g.targets.depth.texture != nullptr;  // as in WeatherPass.inc
-    const GLuint depth = own ? s.scene : s.now;
-    const float* const part = own ? s.scenePart : s.part;
+    const SceneDepth::Seen* const world = WorldDepth(g);
+    const GLuint depth = world ? world->id : 0;
+    const float* const part = world ? world->part : nullptr;
     if (!t || t->target != GL_TEXTURE_2D || gBoundLevels[0] != 0 || t->format.compressed || !(g.viewportsSet & 1) || !depth || !glf.IsTexture(depth)) {
         port::LogOnce("trail", "gl: no picture for the trail of light");
         return;

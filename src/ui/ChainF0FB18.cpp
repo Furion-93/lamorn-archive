@@ -3,11 +3,13 @@
 // marked. A second one ends the choice: the settings that stand for one of the two entries get the other one, further
 // ones follow from the linked switches, and all changes are stored. That the two are exchanged is a guess, as are the
 // names here; tools/assets/known has the types and messages.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "game/GameVariables.h"
 #include "ui/Component.h"
 #include "ui/FilteredConnections.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 
 void* operator new[](size_t size, const char* tag, void* heap);
 extern "C" void* memcpy(void* dst, const void* src, size_t n);
@@ -16,8 +18,6 @@ extern const u32 kNextEntryLink __asm__("g_71013CFDEC");  // 0x71013CFDEC
 
 static constexpr u32 kStateLocked = 0x123EEEC3;       // enumreg.locked
 static constexpr u32 kStateDone = 0x6A1BE9AB;         // settingpair.reset_done
-static constexpr u32 kEntryType = 0xCFC535BC;         // EnumRegistryTrigger
-static constexpr u32 kEntitySwitchType = 0xFFC315E1;  // IndexedEntitySwitch
 
 // what a setting becomes
 struct Assignment {
@@ -27,17 +27,6 @@ struct Assignment {
     u8 _18[0x10];
 };
 static_assert(sizeof(Assignment) == 0x28);
-
-struct Assignments {
-    s32 mCount;
-    s32 mCapacity;
-    Assignment* mData;
-};
-struct LinkVector {
-    s32 mCount;
-    s32 mCapacity;
-    u64* mData;
-};
 
 // what an entry stands for, a reference
 struct Choice {
@@ -87,17 +76,17 @@ struct EntityComponentList {
     }
 };
 
-void ReserveAssignments(Assignments* v, u64 n) __asm__("_Z21ReservePodElemsF105BCP12PodElemArrayILm40EEm");
-void ReserveLinks(LinkVector* v, s64 n) __asm__("fn_710090E9D8");
-void PushLink(LinkVector* v, const u64* link) __asm__("Fn_710090E974");
+void ReserveAssignments(HeapArray<Assignment>* v, u64 n) __asm__("_Z21ReservePodElemsF105BCP12PodElemArrayILm40EEm");
+void ReserveLinks(HeapArray<u64>* v, s64 n) __asm__("fn_710090E9D8");
+void PushLink(HeapArray<u64>* v, const u64* link) __asm__("Fn_710090E974");
 void GetChoice(Choice* out, EntityWorld* world, u32 handle) __asm__("Fn_7100F10670");
 void* FindEntitySwitch(void* params, EntityWorld* world) __asm__("Fn_7100F10A4C");
-void CollectExchange(Assignments* out, EntityWorld* world, void* entitySwitch, const Choice* held,
+void CollectExchange(HeapArray<Assignment>* out, EntityWorld* world, void* entitySwitch, const Choice* held,
                      const Choice* chosen) __asm__("Fn_7100F10720");
-void InsertAssignments(Assignments* v, Assignment* pos, s64 n,
+void InsertAssignments(HeapArray<Assignment>* v, Assignment* pos, s64 n,
                        Assignment* data) __asm__("_Z10InitF10B2CP9ObjF10B2Cmmmf");
-void CollectFollowUps(Assignments* out, EntityWorld* world, EntityBase* e, const Choice* held, const Choice* chosen,
-                      const Assignment* pair) __asm__("_Z10InitF10860P9ObjF10860mPhS1_S1_S1_");
+void CollectFollowUps(HeapArray<Assignment>* out, EntityWorld* world, EntityBase* e, const Choice* held,
+                      const Choice* chosen, const Assignment* pair) __asm__("_Z10InitF10860P9ObjF10860mPhS1_S1_S1_");
 void StoreAssignment(void* table, const u32* held, const u32* chosen) __asm__("Fn_71008C84A4");
 void SetEntryState(void* comp, EntityWorld* world, u32 what) __asm__("Fn_7100F0F5D8");
 u32 FindLinkedEntry(void* comp, void* objects, u32 kind, u32 type) __asm__("Fn_7100065570");
@@ -155,28 +144,28 @@ struct Locals {
     u8 _pad3[4];
     Choice heldCopy;
     u8 _pad4[4];
-    LinkVector kept;
+    HeapArray<u64> kept;
     Choice chosen;
     Choice held;
-    Assignments changes;
+    HeapArray<Assignment> changes;
     alignas(8) u8 args2[sizeof(ConnectionArgs)];
     union {
         SenderInfo sender;
-        Assignments exchange;
-        Assignments followUps;
+        HeapArray<Assignment> exchange;
+        HeapArray<Assignment> followUps;
     };
 };
 
 static inline EntityBase* FindAlive(EntityWorld* world, u32 h) {
-    if (h == 0xFFFFFFFF)
+    if (h == kNullHandle)
         return nullptr;
-    EntityBase* e = world->mEntries[h & 0x1FFFF].mEntity;
-    if (!e || e->mHandle != h || (e->mFlags & 6) != 2)
+    EntityBase* e = world->mEntries[SlotOf(h)].mEntity;
+    if (!e || e->mHandle != h || !IsAlive(e))
         return nullptr;
     return e;
 }
 
-static inline EntityComponentList* GetComponents(EntityBase* e) { return *(EntityComponentList**)((u8*)e + 0x20); }
+static inline EntityComponentList* GetComponents(EntityBase* e) { return (EntityComponentList*)e->mParams; }
 
 void SelectEntry(SelectionPair* self, EntityWorld* world, EntityBase* entry, bool isLocked) __asm__("fn_7100F0FB18");
 
@@ -207,7 +196,7 @@ void SelectEntry(SelectionPair* self, EntityWorld* world, EntityBase* entry, boo
     }
     u32 heldHandle = self->mHeld;
     u32 nowHeld;
-    if (heldHandle != 0xFFFFFFFF) {
+    if (heldHandle != kNullHandle) {
         u32 entryHandle = entry->mHandle;
         f.changes = {0, 0, nullptr};
         ReserveAssignments(&f.changes, (s64)self->mLinkCount * 2);
@@ -228,7 +217,7 @@ void SelectEntry(SelectionPair* self, EntityWorld* world, EntityBase* entry, boo
                         continue;
                     }
                     EntityBase* entitySwitch = (EntityBase*)FindEntitySwitch(p, world);
-                    if (!entitySwitch || entitySwitch->GetTypeId() != kEntitySwitchType)
+                    if (!entitySwitch || entitySwitch->GetTypeId() != kTypeIndexedEntitySwitch)
                         continue;
                     f.heldCopy = f.held;
                     f.chosenCopy = f.chosen;
@@ -253,8 +242,9 @@ void SelectEntry(SelectionPair* self, EntityWorld* world, EntityBase* entry, boo
                             EntityComponentList* p;
                             if (!e || !(p = GetComponents(e)))
                                 continue;
-                            EntityBase* n = FindAlive(world, p->Get(kEntitySwitchType));
-                            if (!n || n->GetTypeId() != kEntitySwitchType || n->GetTypeId() != kEntitySwitchType)
+                            EntityBase* n = FindAlive(world, p->Get(kTypeIndexedEntitySwitch));
+                            if (!n || n->GetTypeId() != kTypeIndexedEntitySwitch ||
+                                n->GetTypeId() != kTypeIndexedEntitySwitch)
                                 continue;
                             f.heldCopy2 = f.held;
                             f.chosenCopy2 = f.chosen;
@@ -301,10 +291,10 @@ void SelectEntry(SelectionPair* self, EntityWorld* world, EntityBase* entry, boo
         nowHeld = 0xFFFFFFFF;
     } else {
         SetEntryState(entry, world, 5);
-        u32 h = FindLinkedEntry(entry, (u8*)world + 0x38, kNextEntryLink, kEntryType);
+        u32 h = FindLinkedEntry(entry, EntitiesOf(world), kNextEntryLink, kTypeEnumRegistryTrigger);
         u32 next;
         EntityBase* e = FindAlive(world, h);
-        if (e && e->GetTypeId() == kEntryType && e->mHandle != 0xFFFFFFFF) {
+        if (e && e->GetTypeId() == kTypeEnumRegistryTrigger && e->mHandle != kNullHandle) {
             next = e->mHandle;
         } else {
             // the entry before this one (the last one before the first)

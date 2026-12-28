@@ -9,6 +9,12 @@
 namespace setup {
 
 extern bool gGerman;
+// RecompLauncher (https://recomplauncher.com) starts us and gives the folder for everything we write: logs and caches then
+// have the places it knows, logs/*.log and cache. Otherwise all is as ever
+extern bool gHosted;
+sfs::path LogFile(const sfs::path& game);
+sfs::path PreviousLog(const sfs::path& game);
+sfs::path CacheFolder(const sfs::path& game);
 const char* T(const char* de, const char* en);
 std::string Replace(std::string text, const std::string& value);  // puts value in place of the first %
 std::string Gigabytes(uint64_t bytes);
@@ -17,6 +23,7 @@ std::string Text(const sfs::path& path);
 struct Result {
     bool ok = false;
     std::string text;
+    bool wrongCopy = false;     // another copy of the game would help
 };
 
 // What the systems do differently
@@ -25,9 +32,13 @@ struct Host {
     std::function<int(const sfs::path& main, std::string* problem)> check;
     std::function<std::string(std::error_code)> errorText;
 };
+// folder: the dump, or a .nup package
 Result LookAt(const sfs::path& folder, const sfs::path& game);  // quick, for the choice of the folder
 Result Install(const Host& host, const sfs::path& folder, const sfs::path& game, Progress* progress);
 Result VerifyFiles(const Host& host, const sfs::path& game);
+// The setup step for RecompLauncher (recomplauncher.json, "prepare"): takes the copy in, unless what is there is complete and fits.
+// Without a copy it only looks at that. print: lines "progress <0-1> <text>", "wrong-input game <reason>", the reason last -> exit code
+int Prepare(const Host& host, const sfs::path& copy, const sfs::path& game, const std::function<void(const std::string&)>& print);
 // Before each start of the game: the randomizer's list (Places.h), for a folder an older launcher installed too. Not in the middle of a round
 // without one, whose distribution would be another. Empty, or what the player should know
 std::string PreparePlay(const sfs::path& game);

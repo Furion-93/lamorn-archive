@@ -1,4 +1,4 @@
-// Same code as Refs9353E0::Destroy (RefsDtor9353E0.cpp). Destructor: drops the references at +0x38 and +0x28, then the shared buffer at +0x10 (count at
+// Same code as Refs::Destroy (RefsDtor9353E0.cpp). Destructor: drops the references at +0x38 and +0x28, then the shared buffer at +0x10 (count at
 // +0x8 of the buffer, freed when it reaches zero), then the base (Fn_710014D92C, tail call).
 // Names are guesses.
 #include "util/RefCounted.h"
@@ -11,7 +11,7 @@ struct SharedBuf {
     s32 mRefCount;  // 0x08
 };
 
-struct Refs7ED450 {
+struct Refs {
     u8 unk00[0x10];
     SharedBuf* mBuf;    // 0x10
     u8 unk18[0x10];
@@ -19,11 +19,11 @@ struct Refs7ED450 {
     u8 unk30[8];
     RefCounted* mRefB;  // 0x38
 
-    void Destroy();  // 0x71007ED450
+    void Destroy() __asm__("_ZN10Refs7ED4507DestroyEv");  // 0x71007ED450
 };
 
 // 0x71007ED450
-void Refs7ED450::Destroy() {  // hot
+void Refs::Destroy() {  // hot
     if (__atomic_sub_fetch(&mRefB->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
         mRefB->Destroy();  // cold
     if (__atomic_sub_fetch(&mRefA->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)

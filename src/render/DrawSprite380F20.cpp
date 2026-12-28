@@ -4,16 +4,14 @@
 // M (equiv --real over tools/synth/DrawSprite380F20.py, matrix helpers and view setters native: REAL-EQUAL,
 // 93 %/94 % covered; a wrong offset sign, projection value or scale is caught): layout and registers differ.
 #include "game/AssetRef.h"
+#include "math/Directions.h"
+#include "math/Functions.h"
 #include "math/Transform.h"
 #include "render/RenderStateBlock.h"
 #include "util/FastMath.h"
 
 extern "C" NOCAPTURE void* memcpy(void* dst, const void* src, size_t size);
 inline void* operator new(size_t, void* where) noexcept { return where; }
-
-struct Offset3 {
-    f32 x, y, z;
-};
 
 struct GuidPairKey3813B0 {
     u8 _00[0x30];
@@ -151,7 +149,6 @@ struct ScreenRect {
 };
 
 extern const QuadOptions kDefaultQuadOptions __asm__("g_71013D58F4");  // 0x71013D58F4
-extern const Matrix34 kIdentity __asm__("g_71013C0168");               // 0x71013C0168
 extern void** gQuadRenderer __asm__("g_71018238F8");                   // GOT entry 0x71018238F8
 
 NOCAPTURE OwnedQuad MakeQuad(AssetRef* texture, const QuadOptions* options) __asm__("Fn_71008DCA60");  // 0x71008DCA60
@@ -161,8 +158,6 @@ NOCAPTURE OwnedQuad MakeQuadOfPart(AssetRef* texture, const PlacedRect* part,
 Matrix34 ScaleMatrix(f32 x, f32 y, f32 z) __asm__("Fn_7100916BB0");                       // 0x7100916BB0
 Matrix34 RotationZ(const f32* angle) __asm__("Fn_7100D4D3F0");                            // 0x7100D4D3F0
 ScreenRect GetScreenRect() __asm__("Fn_7100D544E0");                                      // 0x7100D544E0
-Matrix34 TranslationMatrix(const Offset3& offset) __asm__("_Z17TranslationMatrixRK5Vec3f");           // 0x710020DF60
-Matrix34 Multiply(const Matrix34& a, const Matrix34& b) __asm__("_Z14Mtx34Mul5712F8RK5Mtx34S1_");     // 0x71005712F8
 void SetView(ViewMatrices* matrices, const Matrix34& view)
     __asm__("_ZN14ViewTransforms7SetViewERK8Matrix34");                                               // 0x71000239C4
 void SetLocal(ViewMatrices* matrices, const Matrix34* local) __asm__("Fn_710004A314");                // 0x710004A314
@@ -237,7 +232,7 @@ void DrawPicture(PictureDraw* self, RenderDrawContext* ctx, NamedTextures* textu
     f32 halfWidth = width * 0.5f;
     f32 halfHeight = height * 0.5f;
     Matrix34 view;
-    memcpy(&view, &kIdentity, sizeof(view));
+    memcpy(&view, &kIdentityMatrix, sizeof(view));
     if (halfWidth != 1.0f || halfHeight != 1.0f)
         view = ScaleMatrix(halfWidth, halfHeight, 1.0f);  // cold
     if (self->mHasAngle && self->mAngle != 0.0f) {
@@ -249,12 +244,12 @@ void DrawPicture(PictureDraw* self, RenderDrawContext* ctx, NamedTextures* textu
         APPLY_BEFORE(view, ScaleMatrix(1.0f / aspect, 1.0f, 1.0f));  // cold
     }
     if (offsetX != 0.0f || offsetY != 0.0f) {
-        Offset3 offset = {-offsetX, offsetY, 0.0f};  // cold
+        Vec3 offset = {-offsetX, offsetY, 0.0f};  // cold
         APPLY_BEFORE(view, TranslationMatrix(offset));  // cold
     }
 
     SetView(ctx->GetMatrices(), view);
-    SetLocal(ctx->GetMatrices(), &kIdentity);
+    SetLocal(ctx->GetMatrices(), &kIdentityMatrix);
     Projection projection;
     projection.mType = Projection::kOrthographic;
     projection.mAngle = 0.0f;

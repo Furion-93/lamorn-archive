@@ -13,12 +13,12 @@ struct GraphItem {
 };
 SIZE_ASSERT(GraphItem, 0x58);
 
-struct Graph876C0C {
+struct Graph {
     // the same place in this graph
-    [[gnu::always_inline]] GraphItem* Translate(const GraphItem* item, const Graph876C0C* from) const {
+    [[gnu::always_inline]] GraphItem* Translate(const GraphItem* item, const Graph* from) const {
         return mItems + (s32)(item - from->mItems);
     }
-    [[gnu::always_inline]] void** Translate(void** link, const Graph876C0C* from) const {
+    [[gnu::always_inline]] void** Translate(void** link, const Graph* from) const {
         return mLinks + (s32)(link - from->mLinks);
     }
 
@@ -29,16 +29,16 @@ struct Graph876C0C {
     u8 _14AA0[0x14AD0 - 0x14AA0];
     s32 mHasLinks;      // 0x14AD0
 };
-OFFSET_ASSERT(Graph876C0C, mItems, 0x14A88);
-OFFSET_ASSERT(Graph876C0C, mLinks, 0x14A98);
-OFFSET_ASSERT(Graph876C0C, mHasLinks, 0x14AD0);
+OFFSET_ASSERT(Graph, mItems, 0x14A88);
+OFFSET_ASSERT(Graph, mLinks, 0x14A98);
+OFFSET_ASSERT(Graph, mHasLinks, 0x14AD0);
 
-void CopyGraphItem(GraphItem* self, const Graph876C0C* graph, const GraphItem* source, const Graph876C0C* source_graph)
+void CopyGraphItem(GraphItem* self, const Graph* graph, const GraphItem* source, const Graph* source_graph)
     __asm__("Fn_7100876C0C");
 
 // 0x7100876C0C
-void CopyGraphItem(GraphItem* self, const Graph876C0C* graph, const GraphItem* source,
-                   const Graph876C0C* source_graph) {
+void CopyGraphItem(GraphItem* self, const Graph* graph, const GraphItem* source,
+                   const Graph* source_graph) {
     s32 num_targets = source->mNumTargets;
     self->mNumTargets = num_targets;
     __builtin_memcpy(self->mUnk04, source->mUnk04, sizeof(self->mUnk04));

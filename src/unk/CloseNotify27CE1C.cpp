@@ -14,7 +14,7 @@ struct Message {
     void* mData;
 };
 
-struct Slot27CE1C {
+struct Slot {
     AppResUnk90 mRes;  // 0x00
     u8 unk10[8];
     u8 mActive;  // 0x18
@@ -23,11 +23,11 @@ struct Slot27CE1C {
     u8 unk44[0xF8 - 0x44];
     DelegateListPP* mListeners;  // 0xF8
 
-    void Close(void* sender);  // 0x710027CE1C
+    void Close(void* sender) __asm__("_ZN10Slot27CE1C5CloseEPv");  // 0x710027CE1C
 };
 
 // 0x710027CE1C
-void Slot27CE1C::Close(void* sender) {  // hot 10000
+void Slot::Close(void* sender) {  // hot 10000
     if (mActive) {
         Message msg = {0x207 | (u64)mId << 32, nullptr};
         if (mListeners)

@@ -1,17 +1,13 @@
 // Frees an array of maybe-owned polymorphic pointers ({owned, ptr}, 16 bytes): owned ones are
 // deleted (vtable slot 1), then the buffer goes to the global Free. Names are guesses.
 #include "types.h"
+#include "util/OwnedObject.h"
 
 void Free(void* ptr);  // 0x7100002A38
 
-struct OwnedVirtualObject {
-    virtual void Unk00();
-    virtual void Delete();  // 0x08
-};
-
 struct MaybeOwnedVirtual {
     u8 mOwned;
-    OwnedVirtualObject* mPtr;
+    OwnedObject* mPtr;
 };
 
 struct MaybeOwnedVirtualArray {
@@ -55,19 +51,19 @@ void FreeMaybeOwnedVirtuals728488(MaybeOwnedVirtualArray* a) {
 }
 
 struct OwnedVirtualPtrArray9E65E4 {
-    s32 mCount;                  // 0x00
-    OwnedVirtualObject** mData;  // 0x08
+    s32 mCount;           // 0x00
+    OwnedObject** mData;  // 0x08
 
     ~OwnedVirtualPtrArray9E65E4();  // 0x71009E65E4
 };
 
 // 0x71009E65E4
 OwnedVirtualPtrArray9E65E4::~OwnedVirtualPtrArray9E65E4() {
-    OwnedVirtualObject** data = mData;
+    OwnedObject** data = mData;
     if (mCount != 0) {
 #pragma nounroll
-        for (OwnedVirtualObject **it = data, **end = data + mCount; it != end; ++it) {  // warm 400
-            if (OwnedVirtualObject* p = *it) {  // warm 400
+        for (OwnedObject **it = data, **end = data + mCount; it != end; ++it) {  // warm 400
+            if (OwnedObject* p = *it) {  // warm 400
                 *it = nullptr;  // warm 400
                 p->Delete();  // warm 400
             }

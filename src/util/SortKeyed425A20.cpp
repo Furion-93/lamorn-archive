@@ -75,7 +75,7 @@ struct Zip {
 }
 
 template <void (*Self)(u32*, Value*, u32*, Value*)>
-[[gnu::always_inline]] inline void SortKeyed425A20(u32* k, Value* v, u32* ke, Value* ve) {
+[[gnu::always_inline]] inline void SortKeyed(u32* k, Value* v, u32* ke, Value* ve) {
     Zip first{k, v}, last{ke, ve};
     s64 n = ke - k;
     if (n < 2)
@@ -121,7 +121,7 @@ template <void (*Self)(u32*, Value*, u32*, Value*)>
     Self(i.k, i.v, ke, ve);
 }
 
-void SortKeyed425A20(u32* k, Value* v, u32* ke, Value* ve) __asm__("fn_7100425A20");
+void SortKeyed(u32* k, Value* v, u32* ke, Value* ve) __asm__("fn_7100425A20");
 void SortKeyed43E500(u32* k, Value* v, u32* ke, Value* ve) __asm__("fn_710043E500");
 
 // M (both): block layout and register choice differ. equiv on 12 hand-made array pairs
@@ -129,11 +129,11 @@ void SortKeyed43E500(u32* k, Value* v, u32* ke, Value* ve) __asm__("fn_710043E50
 // wrong threshold, partition start, pivot compare, insertion compare or copy fixup is caught. Generated inputs
 // let the key and value arrays overlap, where both compilers may reorder the u32 and u64 accesses (TBAA).
 // 0x7100425A20
-void SortKeyed425A20(u32* k, Value* v, u32* ke, Value* ve) {
-    SortKeyed425A20<SortKeyed425A20>(k, v, ke, ve);
+void SortKeyed(u32* k, Value* v, u32* ke, Value* ve) {
+    SortKeyed<SortKeyed>(k, v, ke, ve);
 }
 
 // 0x710043E500
 void SortKeyed43E500(u32* k, Value* v, u32* ke, Value* ve) {
-    SortKeyed425A20<SortKeyed43E500>(k, v, ke, ve);
+    SortKeyed<SortKeyed43E500>(k, v, ke, ve);
 }

@@ -8,9 +8,9 @@ void LoadProps9F89F0(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct Props9F8904 {
     u8 _00[0x8];
-    u8 mUnk08[0x8];  // 0x08
-    u32 mUnk10;      // 0x10
-    bool mUnk14;     // 0x14
+    u8 mProps08[0x8];  // 0x08
+    u32 mUnk10;        // 0x10
+    bool mUnk14;       // 0x14
 };
 
 void ReadProps9F8904(Props9F8904* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71009F8904");
@@ -23,7 +23,7 @@ void ReadProps9F8904(Props9F8904* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 2000
         switch (id) {  // count 2000
         case 0x951C6064:
-            LoadProps9F89F0(&p->mUnk08, in, scope);  // count 500
+            LoadProps9F89F0(&p->mProps08, in, scope);  // count 500
             break;  // count 500
         case 0x69099A65:
             p->mUnk10 = Fn_71007852F0(in);  // count 1

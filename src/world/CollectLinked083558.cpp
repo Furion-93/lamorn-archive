@@ -27,12 +27,13 @@ struct HandleVector {
     s32 mCapacity;  // 0x04
     u32* mData;     // 0x08
 };
-void Grow(HandleVector* list, size_t capacity) __asm__("_Z19ReserveU32HeapArrayP9HeapArrayIjEm");  // 0x71005659DC
+void ReserveHandles(HandleVector* list, size_t capacity)
+    __asm__("_Z19ReserveU32HeapArrayP9HeapArrayIjEm");  // 0x71005659DC
 
 inline void HandleVector::Push(u32 handle) {
     s32 count = mCount;
     if (count >= mCapacity) {
-        Grow(this, (s64)(mCapacity == 0 ? 4 : mCapacity * 2));
+        ReserveHandles(this, (s64)(mCapacity == 0 ? 4 : mCapacity * 2));
         count = mCount;
     }
     mCount = count + 1;

@@ -9,85 +9,32 @@
 #include <arm_neon.h>
 
 #include "game/EntityWorld.h"
+#include "math/Directions.h"
+#include "math/Functions.h"
+#include "math/Vectors.h"
+#include "util/Bytes.h"
 #include "util/FastMath.h"
-
-extern const f32 kEpsSq __asm__("g_71013BE960");     // 1e-28
-extern const f32 kEps __asm__("g_71013BEEAC");       // 1e-5
-extern const f32 kInvTwoPi __asm__("g_71013BEE04");  // 1 / (2 pi)
-extern const f32 kRadToDeg __asm__("g_71013BE4D4");  // 57.2958
-
-struct Matrix34 {
-    f32 m[3][4];  // rows; column 3 is the translation
-};
-
-struct Vec3f {
-    f32 x, y, z;
-};
-
-struct Vec2f {
-    f32 x, y;
-};
-
-struct AudioVec3 {
-    f32 x, y, z;
-};
-
-struct QVec3 {
-    f32 x, y, z;
-};
-
-struct QuatW {
-    f32 w, x, y, z;
-};
-
-struct QuatWXYZ {
-    f32 w, x, y, z;
-};
-
-struct Vec {
-    f32 x, y, z;
-};
-
-struct Mtx34 {
-    f32 m[3][4];
-};
+#include "world/AnimatedModel.h"
 
 struct Obj;
 struct OptPoint {
-    Vec3f mPoint;  // 0x00
-    bool mValid;   // 0x0C
+    Vec3 mPoint;  // 0x00
+    bool mValid;  // 0x0C
     u8 _0D[0xB];
 };
 
 struct ActorSelf;
-struct Parent;
 
-extern const QVec3 kForward __asm__("g_71013BFD50");  // {0, 0, 1}
-
-QuatWXYZ RotationToQuat(const Matrix34& m);
-QVec3 QuatRotate(const QuatW& q, const QVec3& v);
-f32 AngleBetween(const Vec3f& a, const Vec3f& b);
-QuatW QuatMul(const QuatW& a, const QuatW& b);
 OptPoint FindPoint(Obj* self, u8* a1) __asm__("_Z10Init2C6EE4P9Obj2C6EE4Ph");
-f32 AngleBetween2D(const Vec2f& a, const Vec2f& b);
-AudioVec3 SafeNormalized(const AudioVec3* v);
-f32 Vec3Length(const AudioVec3* v);
-Mtx34 AxisAngleMtx(const Vec& axis, const f32& angle) __asm__("_Z18AxisAngleMtx726708RK10Vec3726708RKf");
-Vec3f Target(ActorSelf* self, EntityWorld* world) __asm__("_Z12Target7267CCP15Actor7267CCSelfP11EntityWorld");
-void* CopyBytes(void* dst, const void* src, size_t n) __asm__("Fn_710138EDC0");
+Vec3 Target(ActorSelf* self, EntityWorld* world) __asm__("_Z12Target7267CCP15Actor7267CCSelfP11EntityWorld");
 
-// the pose a child reports; the original passes a fourth (unused) argument
-struct Pose {
-    QuatW mRot;        // 0x00
-    AudioVec3 mScale;  // 0x10
+// how far a clip turns and moves the character, null: not at all
+struct Motion {
+    Quat mRotation;  // 0x00
+    Vec3 mMovement;  // 0x10
 };
-Pose* AskPose(Parent* parent, s32 index, Pose* obj,
-                       const Vec2f* angle) __asm__("_Z16AcceptedBy72669CP12Parent72669CiPv");
-
-struct Parts {
-    u8 _00[8];
-    Parent* mParent;  // 0x08
-};
+Motion* GetClipMotion(AnimatedCharacter* character, s32 clip, Motion* out,
+                      const Vec2* angle) __asm__("_Z16AcceptedBy72669CP12Parent72669CiPv");
 
 struct Owner {
     u8 _00[0x38];
@@ -106,23 +53,15 @@ struct Self {
     bool mFullScale;  // 0x562
 };
 
-void TurnScale(Self* self, EntityWorld* world, s32 index, f32* scale, f32* turn,
+void TurnScale(Self* self, EntityWorld* world, s32 clip, f32* scale, f32* turn,
                bool* aligned) __asm__("fn_71007261CC");
 
-static inline f32 Dot(const Vec3f& a, const Vec3f& b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
-
-static inline Vec3f Scaled(const Vec3f& v, f32 s) { return {v.x * s, v.y * s, v.z * s}; }
-
-static inline Vec3f Sub(const Vec3f& a, const Vec3f& b) { return {a.x - b.x, a.y - b.y, a.z - b.z}; }
-
 // a without its part along the unit vector n
-static inline Vec3f Flatten(const Vec3f& a, const Vec3f& n) { return Sub(a, Scaled(n, Dot(n, a))); }
-
-static inline bool Finite(f32 x) { return (__builtin_bit_cast(u32, x) & 0x7F800000) != 0x7F800000; }
+static inline Vec3 Flatten(const Vec3& a, const Vec3& n) { return vec::Sub(a, vec::Scale(n, vec::Dot(n, a))); }
 
 // normalizes v in place (zero when not finite or too short) and returns its length
-static inline f32 Normalize(Vec3f& v) {
-    if (Finite(v.x) && Finite(v.y) && Finite(v.z) && v.x * v.x + v.y * v.y + v.z * v.z >= kEpsSq) {
+static inline f32 Normalize(Vec3& v) {
+    if (IsFinite(v.x) && IsFinite(v.y) && IsFinite(v.z) && v.x * v.x + v.y * v.y + v.z * v.z >= kMinLengthSq) {
         float32x2_t lo = vld1_f32(&v.x);
         float32x2_t hi = vcreate_f32(__builtin_bit_cast(u32, v.z));
         float32x4_t q = vcombine_f32(lo, hi);
@@ -142,75 +81,69 @@ static inline f32 Normalize(Vec3f& v) {
 }
 
 // 0x71007261CC
-void TurnScale(Self* self, EntityWorld* world, s32 index, f32* scale, f32* turn, bool* aligned) {
-    EntityBase* e = world->mEntries[self->mEntity & 0x1FFFF].mEntity;
+void TurnScale(Self* self, EntityWorld* world, s32 clip, f32* scale, f32* turn, bool* aligned) {
+    EntityBase* e = world->mEntries[SlotOf(self->mEntity)].mEntity;
     e->GetTypeId();
-    Parent* parent = (**(Parts***)((u8*)e + 0x2E8))->mParent;
+    AnimatedCharacter* character = (*AnimatedModelComponent::Of(e)->mModel)->mCharacter;
     Matrix34 m;
     CopyBytes(&m, self->mOwner->mMatrix, sizeof(m));
-    Vec3f pos = {m.m[0][3], m.m[1][3], m.m[2][3]};
-    Vec3f target = Target((ActorSelf*)self, world);
-    Vec3f up = {m.m[0][1], m.m[1][1], m.m[2][1]};
-    Vec3f dir = Flatten(Sub(target, pos), up);
+    Vec3 pos = {m.m[0][3], m.m[1][3], m.m[2][3]};
+    Vec3 target = Target((ActorSelf*)self, world);
+    Vec3 up = {m.m[0][1], m.m[1][1], m.m[2][1]};
+    Vec3 dir = Flatten(vec::Sub(target, pos), up);
     f32 len = Normalize(dir);
-    if (__builtin_fabsf(len) < kEps) {
+    if (__builtin_fabsf(len) < kEpsilon) {
         *scale = 0.0f;
         *turn = 0.0f;
         return;
     }
-    Pose pose;
-    Pose* r;
-    f32 size;
+    Motion motion;
+    Motion* found;
+    f32 distance;
     if (self->mMode == 0) {
-        r = AskPose(parent, index, &pose, nullptr);
-        size = r ? r->mScale.z : 1.0f;
+        found = GetClipMotion(character, clip, &motion, nullptr);
+        distance = found ? found->mMovement.z : 1.0f;
     } else {
-        Vec2f fwd = {m.m[0][2], m.m[2][2]};
-        pose.mRot.w = dir.x;
-        pose.mRot.x = dir.z;
+        Vec2 fwd = {m.m[0][2], m.m[2][2]};
+        motion.mRotation.w = dir.x;
+        motion.mRotation.x = dir.z;
         f32 side = m.m[0][0] * dir.x + m.m[1][0] * dir.y + m.m[2][0] * dir.z;
-        f32 a = AngleBetween2D(fwd, *(Vec2f*)&pose.mRot);
-        Vec2f angle = {(side >= 0.0f ? a : -a) * kRadToDeg, 0.0f};
-        r = AskPose(parent, index, &pose, &angle);
-        size = Vec3Length(&r->mScale);
+        f32 a = AngleBetween2D(fwd, *(Vec2*)&motion.mRotation);
+        Vec2 angle = {(side >= 0.0f ? a : -a) * kRadToDeg, 0.0f};
+        found = GetClipMotion(character, clip, &motion, &angle);
+        distance = Vec3Length(&found->mMovement);
     }
-    if (__builtin_fabsf(size) < kEps)
+    if (__builtin_fabsf(distance) < kEpsilon)
         return;
     if (self->mNoScale) {
         *scale = 1.0f;
         *turn = 1.0f;
-        if (size > 4.0f)
-            *scale = 4.0f / size;
+        if (distance > 4.0f)
+            *scale = 4.0f / distance;
         return;
     }
-    f32 ratio = len / size;
+    f32 ratio = len / distance;
     *scale = 1.0f - ratio >= 0.0f ? ratio : 1.0f;
     if (self->mFullScale)
         *scale = 1.0f;
-    if (!r || self->mMode != 0)
+    if (!found || self->mMode != 0)
         return;
-    Vec3f fwd = {m.m[0][2], m.m[1][2], m.m[2][2]};
+    Vec3 fwd = {m.m[0][2], m.m[1][2], m.m[2][2]};
     OptPoint t = FindPoint((Obj*)self, (u8*)world);
     if (!t.mValid)
         return;
-    Vec3f fl = Flatten(t.mPoint, up);
-    AudioVec3 flat = {fl.x, fl.y, fl.z};
-    AudioVec3 n = SafeNormalized(&flat);
-    Vec3f toward = {n.x, n.y, n.z};
+    Vec3 flat = Flatten(t.mPoint, up);
+    Vec3 toward = SafeNormalized(&flat);
     f32 quarter = 1.57079637f;
-    Vec axis = {up.x, up.y, up.z};
-    Mtx34 rot = AxisAngleMtx(axis, quarter);
-    Vec3f w = {rot.m[0][0] * dir.x + rot.m[0][1] * dir.y + rot.m[0][2] * dir.z,
+    Matrix34 rot = AxisAngleMatrix(up, quarter);
+    Vec3 w = {rot.m[0][0] * dir.x + rot.m[0][1] * dir.y + rot.m[0][2] * dir.z,
                rot.m[1][0] * dir.x + rot.m[1][1] * dir.y + rot.m[1][2] * dir.z,
                rot.m[2][0] * dir.x + rot.m[2][1] * dir.y + rot.m[2][2] * dir.z};
     f32 side = w.x * toward.x + w.y * toward.y + w.z * toward.z;
     f32 goal = AngleBetween(dir, toward) * kInvTwoPi * 360.0f;
     goal = side >= 0.0f ? goal : -goal;
-    QuatWXYZ qm = RotationToQuat(m);
-    QuatW q = {qm.w, qm.x, qm.y, qm.z};
-    QuatW qr = QuatMul(q, r->mRot);
-    QVec3 f = QuatRotate(qr, kForward);
-    Vec3f facing = {f.x, f.y, f.z};
+    Quat turned = QuatMul(RotationToQuat(m), found->mRotation);
+    Vec3 facing = QuatRotate(turned, kUnitZ);
     f32 cur = AngleBetween(fwd, facing);
     cur = (goal >= 0.0f ? cur : -cur) * kRadToDeg;
     if (__builtin_fabsf(cur) < 1.0f) {

@@ -65,7 +65,7 @@ struct MaybeAsset {
 };
 SIZE_ASSERT(MaybeAsset, 0x18);
 
-// a sound that may be missing, with its data once it is loaded (CachedAssetRefE6840C in game/AssetRef.cpp)
+// a sound that may be missing, with its data once it is loaded (AssetRefWithData in game/AssetRef.cpp)
 struct MaybeSound {
     MaybeSound() : mHas(false) {}
     ~MaybeSound() {

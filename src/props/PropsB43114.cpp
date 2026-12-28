@@ -11,28 +11,28 @@ void ReadPropsB435EC(void* out, CInputStream& in, const LooseDataScope& scope)
     __asm__("_Z15ReadPropsB435ECP11PropsB435ECR12CInputStreamRK14LooseDataScope");
 
 struct PropsB43114 {
-    StreamVec3 mUnk00;     // 0x00
+    StreamVec3 mUnk00;        // 0x00
     u8 _0C[0x4];
-    u8 mUnk10[0x30];       // 0x10
-    StreamCurve mUnk40;    // 0x40
-    u8 mUnk70[0x4];        // 0x70
-    u8 mUnk74[0xC];        // 0x74
-    u8 mUnk80[0x8];        // 0x80
-    u8 mUnk88[0x10];       // 0x88
-    StreamString mUnk98;   // 0x98
-    StreamCurve mUnkB0;    // 0xB0
-    StreamString mUnkE0;   // 0xE0
-    StreamString mUnkF8;   // 0xF8
-    StreamString mUnk110;  // 0x110
-    StreamString mUnk128;  // 0x128
-    f32 mUnk140;           // 0x140
-    f32 mUnk144;           // 0x144
-    f32 mUnk148;           // 0x148
-    f32 mUnk14C;           // 0x14C
-    f32 mUnk150;           // 0x150
-    f32 mUnk154;           // 0x154
-    f32 mUnk158;           // 0x158
-    f32 mUnk15C;           // 0x15C
+    u8 mUnk10[0x30];          // 0x10
+    StreamCurve mCurve40;     // 0x40
+    u8 mProps70[0x4];         // 0x70
+    u8 mProps74[0xC];         // 0x74
+    u8 mProps80[0x8];         // 0x80
+    u8 mProps88[0x10];        // 0x88
+    StreamString mString98;   // 0x98
+    StreamCurve mCurveB0;     // 0xB0
+    StreamString mStringE0;   // 0xE0
+    StreamString mStringF8;   // 0xF8
+    StreamString mString110;  // 0x110
+    StreamString mString128;  // 0x128
+    f32 mUnk140;              // 0x140
+    f32 mUnk144;              // 0x144
+    f32 mUnk148;              // 0x148
+    f32 mUnk14C;              // 0x14C
+    f32 mUnk150;              // 0x150
+    f32 mUnk154;              // 0x154
+    f32 mUnk158;              // 0x158
+    f32 mUnk15C;              // 0x15C
 };
 
 void ReadPropsB43114(PropsB43114* p, CInputStream& in, const LooseDataScope& scope);
@@ -45,28 +45,28 @@ void ReadPropsB43114(PropsB43114* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();
         switch (id) {
         case 0x155DBE8D:
-            ReadPropsB436B8(&p->mUnk74, in, scope);
+            ReadPropsB436B8(&p->mProps74, in, scope);
             break;
         case 0xB26EE028:
-            ReadPropsB435EC(&p->mUnk88, in, scope);
+            ReadPropsB435EC(&p->mProps88, in, scope);
             break;
         case 0x4F032E6B:
-            ReadCurveInto(&p->mUnk40, in, scope);
+            ReadCurveInto(&p->mCurve40, in, scope);
             break;
         case 0xD1543CBA:
             Fn_71004C7AD8(&p->mUnk10, in, scope);
             break;
         case 0xCEBBF584:
-            ReadPropsB43498(&p->mUnk70, in, scope);
+            ReadPropsB43498(&p->mProps70, in, scope);
             break;
         case 0x38EBF8FE:
-            ReadPropsB4352C(&p->mUnk80, in, scope);
+            ReadPropsB4352C(&p->mProps80, in, scope);
             break;
         case 0x72842752:
-            ReadCurveInto(&p->mUnkB0, in, scope);
+            ReadCurveInto(&p->mCurveB0, in, scope);
             break;
         case 0xF7173541:
-            ReadString(&p->mUnk110, in, scope);
+            ReadString(&p->mString110, in, scope);
             break;
         case 0x11F64C80:
             ReadFloat(&p->mUnk14C, in, scope);
@@ -88,13 +88,13 @@ void ReadPropsB43114(PropsB43114* p, CInputStream& in, const LooseDataScope& sco
             }
             break;
         case 0xCFFBFFE9:
-            ReadString(&p->mUnkE0, in, scope);
+            ReadString(&p->mStringE0, in, scope);
             break;
         case 0x27CE9C2F:
-            ReadString(&p->mUnk98, in, scope);
+            ReadString(&p->mString98, in, scope);
             break;
         case 0x6961F660:
-            ReadString(&p->mUnkF8, in, scope);
+            ReadString(&p->mStringF8, in, scope);
             break;
         case 0x0028217F:
             ReadFloat(&p->mUnk158, in, scope);
@@ -103,7 +103,7 @@ void ReadPropsB43114(PropsB43114* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnk150, in, scope);
             break;
         case 0xF0B49262:
-            ReadString(&p->mUnk128, in, scope);
+            ReadString(&p->mString128, in, scope);
             break;
         case 0xF7462422:
             ReadFloat(&p->mUnk148, in, scope);

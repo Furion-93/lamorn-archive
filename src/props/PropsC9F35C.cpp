@@ -3,8 +3,8 @@
 #include "stream/PropertyReaders.h"
 
 struct PropsC9F35C {
-    IdAndGuid mUnk00;  // 0x00
-    f32 mUnk14;        // 0x14
+    IdAndGuid mIdGuid00;  // 0x00
+    f32 mUnk14;           // 0x14
 };
 
 void ReadPropsC9F35C(PropsC9F35C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100C9F35C");
@@ -20,7 +20,7 @@ void ReadPropsC9F35C(PropsC9F35C* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk00 = tmp;
+                p->mIdGuid00 = tmp;
             }
             break;
         case 0xC37577DC:

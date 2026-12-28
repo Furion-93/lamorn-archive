@@ -1,5 +1,9 @@
 // CMenuItem: see include/ui/MenuItem.h.
+#include "game/ComponentTypes.h"
+#include "math/Constants.h"
 #include "ui/MenuItem.h"
+#include "game/EntityWorld.h"
+#include "game/GameSession.h"
 #include "ui/EnumSelectorComponent.h"
 #include "ui/MenuItemArea.h"
 #include "ui/MessageRecord.h"
@@ -12,13 +16,12 @@ extern "C" void __cxa_guard_release(u64* guard);
 extern u8 vt_CMenuItem[] __asm__("g_71017DDAC8");             // 0x71017DDAC8
 extern u8 vt_ItemStateValue[] __asm__("g_71017E1848");        // 0x71017E1848
 extern u8 vt_ItemStateValueBlock[] __asm__("g_71017C1218");   // 0x71017C1218
-extern const f32 kEpsilon __asm__("g_71013BEEAC");            // 0x71013BEEAC, 1e-5
 
 // the state id that each State fires, filled on first use
 extern u32 gItemStates[CMenuItem::kNumStates] __asm__("g_7101965AB0");  // 0x7101965AB0
 extern u64 gItemStatesGuard __asm__("g_7101965AC8");                    // 0x7101965AC8
 
-u32 FindLinkedComponent(CEntityComponent* self, void* world, u32 link)
+u32 FindLinkedTarget(CEntityComponent* self, void* world, u32 link)
     __asm__("_Z22FindLinkedTarget0A6F8CP16CEntityComponentP11World0A6F8Cj");  // 0x71000A6F8C
 void CollectLinkedComponents(CEntityComponent* self, void* world, u32 link, ItemComponents* components)
     __asm__("fn_71001276C0");  // 0x71001276C0
@@ -33,9 +36,6 @@ struct PointerPosition {
     f32 x, y;
 };
 PointerPosition GetPointerPosition(InputDevice* device, void* frame) __asm__("Fn_7100D36C14");  // 0x7100D36C14
-
-static constexpr u32 kTypeEnumSelector = 0x5445F685;
-static constexpr u32 kTypeText = 0x38ACAAF1;
 
 struct TextComponent;
 CMenuItemArea* CastToArea(EntityBase* component) __asm__("Fn_710102904C");                     // 0x710102904C
@@ -115,8 +115,8 @@ u32 CMenuItem::GetClassType() const {
 // 0x710059F388
 void CMenuItem::Init(StateContext* ctx) {
     ResolveLinks(this, ctx);
-    void* world = (u8*)ctx + 0x38;
-    mWidget = FindLinkedComponent(this, world, kLinkWidget);
+    void* world = EntitiesOf(ctx);
+    mWidget = FindLinkedTarget(this, world, kLinkWidget);
 
     const MenuItemProps* props = mProps;
     mActions[kConfirm].mDirection = kConfirm;
@@ -204,7 +204,7 @@ void CMenuItem::HandleMessage(StateContext* ctx, Message* msg) {
     case kMsgResetState:
         return SetState(ctx, mProps->mInitialState, false);
     case kMsgSetText:
-        return SetText(ctx, (const String*)((u8*)msg->value + 8));
+        return SetText(ctx, (const String*)&msg->value->i);
     case 'XDEL':
         return mTicker.Remove();
     case 'ACMP':
@@ -247,8 +247,8 @@ void CMenuItem::Tick(StateContext* ctx, f32 dt) {
 [[gnu::noinline]] u8 CMenuItem::UpdateInput(StateContext* ctx, f32 dt) {  // hot
     if (mState == kDisabled || (mShown == 0 && !mProps->mInputWhileHidden) || !IsActive())
         return 0;
-    InputState* input = (InputState*)((u8*)ctx + 0x6F0310);
-    InputDevice* device = (InputDevice*)((u8*)ctx + 0x6F0480);
+    InputState* input = (InputState*)((EntityWorld*)ctx)->mInput;
+    InputDevice* device = (InputDevice*)((EntityWorld*)ctx)->mInputDevices;
     if (mState == kActivated) {
         if (mActivatedTime > 0.0f) {  // cold
             f32 left = mActivatedTime - dt;  // cold
@@ -298,8 +298,7 @@ void CMenuItem::Tick(StateContext* ctx, f32 dt) {
 
 // 0x71002600E8
 [[gnu::noinline]] u8 CMenuItem::UpdatePointer(StateContext* ctx, InputDevice* device, f32 dt) {
-    u8* state = *(u8**)(*(u8**)((u8*)ctx + 0x10) + 8);
-    PointerPosition position = GetPointerPosition(device, *(u8**)(state + 0x7F5D0) + 0x70);
+    PointerPosition position = GetPointerPosition(device, ::GetState(ctx)->mSession->mPointerPlane);
     u8 result = 0;
     if (IsPointerOver(ctx, &position.x)) {
         switch (mProps->mPointerMode) {
@@ -434,7 +433,7 @@ void CMenuItem::Tick(StateContext* ctx, f32 dt) {
 
 // 0x71009A9004
 [[gnu::noinline]] u32 CMenuItem::FindFocusable(StateContext* ctx, MenuItemAction action, ItemHandle start) {  // hot
-    if (action.mTarget == 0xFFFFFFFF || action.mTarget == start.mValue)
+    if (action.mTarget == kNullHandle || action.mTarget == start.mValue)
         return 0xFFFFFFFF;
     CMenuItem* item = GetMenuItem(ctx, action.mTarget);
     if (!item)
@@ -452,7 +451,7 @@ void CMenuItem::Tick(StateContext* ctx, f32 dt) {
 // 0x710025FDC0
 [[gnu::noinline]] u32 CMenuItem::MoveFocus(StateContext* ctx, ItemHandle focused) {
     u32 target = mFocusTarget;
-    if (target != 0xFFFFFFFF) {
+    if (target != kNullHandle) {
         ItemHandle sender = mId;
         SetItemState(ctx, focused, sender, kNormal, 0.0f);
         SetItemState(ctx, mFocusTarget, sender, kFocused, mFocusMoveDelay);
@@ -520,7 +519,7 @@ void CMenuItem::Tick(StateContext* ctx, f32 dt) {
         if (!component || !component->mEntity)
             continue;
         u32 handle = GetComponentOfType(component->mEntity, kTypeText);
-        if (handle == 0xFFFFFFFF)
+        if (handle == kNullHandle)
             continue;
         if (TextComponent* text = CastToText(FindAliveEntity(world, handle)))
             SetTextKey(text, ctx, key);

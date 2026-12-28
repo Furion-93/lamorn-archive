@@ -8,21 +8,15 @@
 // block order differ from the original.
 #include "audio/Curve.h"
 #include "game/EntityWorld.h"
+#include "math/Types.h"
+#include "math/Vectors.h"
 #include "util/FastMath.h"
 
 extern "C" float acosf(float);
 
-struct Vec3 {
-    f32 x, y, z;
-};
-
-struct Xform {
-    f32 m[3][4];
-};
-
 struct Node {
     u8 _00[0x38];
-    Xform* mXform;  // 0x38
+    Matrix34* mXform;  // 0x38
 };
 
 struct LevelView {
@@ -40,15 +34,6 @@ struct Listener {
 struct ListenerKey {
     u8 _00[8];
     Listener* mListener;  // 0x08
-};
-
-struct World {
-    u8 _00[0x570160];
-    EntityEntry mEntries[(0x6F0260 - 0x570160) / 0x10];  // 0x570160
-    u8 _6F0260[8];
-    LevelView* mView;           // 0x6F0268
-    u8 _6F0270[0x28];
-    ListenerKey* mListenerKey;  // 0x6F0298
 };
 
 struct Params {
@@ -93,26 +78,22 @@ static inline f32 Dist(const Vec3& a, const Vec3* b) {
     return FastSqrt(dy * dy + dx * dx + dz * dz);
 }
 
-static inline f32 Dot(const Vec3& a, const Vec3& b) {
-    return a.x * b.x + a.y * b.y + a.z * b.z;
-}
-
 static inline f32 Len2(const Vec3& a) {
     return a.y * a.y + a.x * a.x + a.z * a.z;
 }
 
-bool DirectionalGains(GainSource* self, World* world, Params* params, const SoundCurve* farByCamera,
+bool DirectionalGains(GainSource* self, EntityWorld* world, Params* params, const SoundCurve* farByCamera,
                       const SoundCurve* nearByCamera, const Vec3* pos, f32* leftNear, f32* leftFar,
                       f32* rightNear, f32* rightFar, f32 scale) __asm__("fn_71003086C8");
 
 // 0x71003086C8
-bool DirectionalGains(GainSource* self, World* world, Params* params, const SoundCurve* farByCamera,
+bool DirectionalGains(GainSource* self, EntityWorld* world, Params* params, const SoundCurve* farByCamera,
                       const SoundCurve* nearByCamera, const Vec3* pos, f32* leftNear, f32* leftFar,
                       f32* rightNear, f32* rightFar, f32 scale) {
-    Node* camera = world->mView->mCamera;
+    Node* camera = ((LevelView*)world->mPlayer)->mCamera;
     if (!camera)
         return false;  // cold
-    Xform* cx = camera->mXform;
+    Matrix34* cx = camera->mXform;
     Vec3 eye = {cx->m[0][3], cx->m[1][3], cx->m[2][3]};
     f32 baseFar = farByCamera->Evaluate(Dist(eye, pos), nullptr);
     f32 baseNear = nearByCamera->Evaluate(Dist(eye, pos), nullptr);
@@ -120,17 +101,17 @@ bool DirectionalGains(GainSource* self, World* world, Params* params, const Soun
     if (!params || !audible)
         return false;
     s32 reference = params->mReference;
-    Xform* refXf;
+    Matrix34* refXf;
     if (reference == 0) {
-        if (!world->mView->mCamera)  // cold
+        if (!((LevelView*)world->mPlayer)->mCamera)  // cold
             return false;  // cold
-        refXf = world->mView->mCamera->mXform;  // cold
+        refXf = ((LevelView*)world->mPlayer)->mCamera->mXform;  // cold
     }
-    Listener* l = world->mListenerKey->mListener;
+    Listener* l = ((ListenerKey*)world->mView)->mListener;
     Node* node = l->mNode;
     if (!node)
-        node = (Node*)world->mEntries[l->mHandle & 0x1FFFF].mEntity;
-    Xform* xf = node->mXform;
+        node = (Node*)world->mEntries[SlotOf(l->mHandle)].mEntity;
+    Matrix34* xf = node->mXform;
     if (reference == 1)
         refXf = xf;
     Vec3 ref;
@@ -141,7 +122,7 @@ bool DirectionalGains(GainSource* self, World* world, Params* params, const Soun
     Vec3 d = {pos->x - ref.x, pos->y - ref.y, pos->z - ref.z};
     Vec3 up = {xf->m[0][1], xf->m[1][1], xf->m[2][1]};
     Vec3 fwd = {xf->m[0][2], xf->m[1][2], xf->m[2][2]};
-    f32 along = Dot(d, up);
+    f32 along = vec::Dot(d, up);
     Vec3 proj = {up.x * along, up.y * along, up.z * along};
     Vec3 flat = {d.x - proj.x, d.y - proj.y, d.z - proj.z};
     f32 fwdLen = FastSqrt(Len2(fwd));
@@ -151,14 +132,14 @@ bool DirectionalGains(GainSource* self, World* world, Params* params, const Soun
     if (flatLen2 > 0.0f && fwdLen > 1.1920929e-07f) {
         f32 flatLen = flatLen2 * FastRsqrt(flatLen2);
         if (flatLen > 1.1920929e-07f) {
-            f32 c = Dot(fwd, flat) / (fwdLen * flatLen);
+            f32 c = vec::Dot(fwd, flat) / (fwdLen * flatLen);
             c = -1.0f - c >= 0.0f ? -1.0f : c;
             c = c - 1.0f >= 0.0f ? 1.0f : c;
             angle = acosf(c);
         }
     }
     Vec3 left = {-right.x, -right.y, -right.z};
-    angle = Dot(left, d) >= 0.0f ? angle : -angle;
+    angle = vec::Dot(left, d) >= 0.0f ? angle : -angle;
     f32 nearDist = params->mDistNear.Evaluate(Dist(ref, pos), nullptr);
     f32 a = params->mAngleNear.Evaluate(-angle, nullptr);
     *leftNear = baseNear * (nearDist - a >= 0.0f ? nearDist : a);

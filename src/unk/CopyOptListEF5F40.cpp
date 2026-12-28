@@ -6,7 +6,7 @@ struct Pair {
     u32 b;
 };
 
-struct OptListEF5F40 {
+struct OptList {
     u32 mUnk00;      // 0x00
     u32 mUnk04;      // 0x04
     s32 mCount;      // 0x08
@@ -14,12 +14,12 @@ struct OptListEF5F40 {
     u8 mHasList;     // 0x4C
     u32 mUnk50;      // 0x50
 
-    void Copy(const OptListEF5F40* o);  // 0x7100EF5F40
+    void Copy(const OptList* o) __asm__("_ZN13OptListEF5F404CopyEPKS_");  // 0x7100EF5F40
 };
 
 // m: the original reloads the source flag after storing the copy (clang forwards the first load)
 // 0x7100EF5F40
-void OptListEF5F40::Copy(const OptListEF5F40* o) {
+void OptList::Copy(const OptList* o) {
     mUnk00 = o->mUnk00;
     mHasList = o->mHasList;
     if (o->mHasList) {

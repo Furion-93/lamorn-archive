@@ -34,17 +34,17 @@ OFFSET_ASSERT(SkinnedNodeState, mParams, 0xE0);
 SIZE_ASSERT(SkinnedNodeState, 0x120);
 
 // a ModelNode with more values, vtable 0x71017CC008
-struct ModelNodeC08310 : ModelNode {
-    void WriteState();  // 0x7100C08310
+struct ValuedModelNode : ModelNode {
+    void WriteState() __asm__("_ZN15ModelNodeC0831010WriteStateEv");  // 0x7100C08310
 
     enum MoreChanges : u8 { kValues = 1 << 0 };
 
     u8 mMoreChanges;    // 0x158, MoreChanges
     u32 mValues[0x0E];  // 0x15C
 };
-OFFSET_ASSERT(ModelNodeC08310, mValues, 0x15C);
-struct ModelNodeStateC08310 : ModelNodeState {
+OFFSET_ASSERT(ValuedModelNode, mValues, 0x15C);
+struct ValuedModelNodeState : ModelNodeState {
     u8 mMoreChanges;    // 0xF0, collects them until the drawing thread has seen them
     u32 mValues[0x0E];  // 0xF4
 };
-OFFSET_ASSERT(ModelNodeStateC08310, mValues, 0xF4);
+OFFSET_ASSERT(ValuedModelNodeState, mValues, 0xF4);

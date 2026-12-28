@@ -36,37 +36,70 @@ struct ValueListener {
     args->~ConnectionArgs();
 }
 
-template <u32 TimeOff, u32 FlagOff, u32 LimitOn, u32 LimitOff, u32 StateAfterOn, u32 StateAfterOff>
-[[gnu::always_inline]] inline void TickTimer(CEntityComponent* self, StateContext* ctx, f32 dt) {
-    u8* base = (u8*)self;
-    f32 time = *(f32*)(base + TimeOff) + dt;
-    bool on = *(u8*)(base + FlagOff);
-    u8* params = *(u8**)(base + 0x30);
-    *(f32*)(base + TimeOff) = time;
+struct FirstTimer : CEntityComponent {
+    struct Props {
+        u8 _00[0x6C];
+        f32 mTimeOn;   // 0x6C
+        f32 mTimeOff;  // 0x70
+    };
+
+    u8 _28[8];
+    Props* mProps;             // 0x30
+    u8 _38[8];
+    u8 mListenerSource[8];     // 0x40
+    ValueListener* mListener;  // 0x48
+    u8 _50[0x10C - 0x50];
+    f32 mTime;                 // 0x10C
+    u8 mOn;                    // 0x110
+};
+
+struct SecondTimer : CEntityComponent {
+    struct Props {
+        u8 _00[0x28];
+        f32 mTimeOn;   // 0x28
+        f32 mTimeOff;  // 0x2C
+    };
+
+    u8 _28[8];
+    Props* mProps;             // 0x30
+    u8 _38[8];
+    u8 mListenerSource[8];     // 0x40
+    ValueListener* mListener;  // 0x48
+    u8 _50[0xB0 - 0x50];
+    f32 mTime;                 // 0xB0
+    u8 mOn;                    // 0xB4
+};
+
+template <u32 StateAfterOn, u32 StateAfterOff, typename Timer>
+[[gnu::always_inline]] inline void TickTimer(Timer* self, StateContext* ctx, f32 dt) {
+    f32 time = self->mTime + dt;
+    bool on = self->mOn;
+    auto* props = self->mProps;
+    self->mTime = time;
     if (on) {
-        if (!(time >= *(f32*)(params + LimitOn)))
+        if (!(time >= props->mTimeOn))
             return;
         SendTimerState(self, StateAfterOn, ctx);  // inline SendTimerState
     } else {
-        if (!(time >= *(f32*)(params + LimitOff)))
+        if (!(time >= props->mTimeOff))
             return;
         SendTimerState(self, StateAfterOff, ctx);  // inline SendTimerState
     }
-    if (ValueListener* listener = *(ValueListener**)(base + 0x48))
-        listener->Notify(base + 0x40, 0);
+    if (ValueListener* listener = self->mListener)
+        listener->Notify(self->mListenerSource, 0);
 }
 
-void UpdateFirstTimer(CEntityComponent* self, StateContext* ctx, f32 dt) __asm__("fn_7100C28E3C");
-void UpdateSecondTimer(CEntityComponent* self, StateContext* ctx, f32 dt) __asm__("fn_7100C29A08");
+void UpdateFirstTimer(FirstTimer* self, StateContext* ctx, f32 dt) __asm__("fn_7100C28E3C");
+void UpdateSecondTimer(SecondTimer* self, StateContext* ctx, f32 dt) __asm__("fn_7100C29A08");
 
 // M: the connection loop and the second phase are laid out differently; equiv EQUAL (100 %/100 % in 88 inputs)
 // 0x7100C28E3C
-void UpdateFirstTimer(CEntityComponent* self, StateContext* ctx, f32 dt) {       // hot
-    TickTimer<0x10C, 0x110, 0x6C, 0x70, 0x719CE465, 0x0874D764>(self, ctx, dt);  // inline TickTimer
+void UpdateFirstTimer(FirstTimer* self, StateContext* ctx, f32 dt) {       // hot
+    TickTimer<0x719CE465, 0x0874D764>(self, ctx, dt);  // inline TickTimer
 }
 
 // M: like UpdateFirstTimer; equiv EQUAL (100 %/100 % in 87 inputs)
 // 0x7100C29A08
-void UpdateSecondTimer(CEntityComponent* self, StateContext* ctx, f32 dt) {    // hot
-    TickTimer<0xB0, 0xB4, 0x28, 0x2C, 0x2355C53B, 0x13C78E61>(self, ctx, dt);  // inline TickTimer
+void UpdateSecondTimer(SecondTimer* self, StateContext* ctx, f32 dt) {    // hot
+    TickTimer<0x2355C53B, 0x13C78E61>(self, ctx, dt);  // inline TickTimer
 }

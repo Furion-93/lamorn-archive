@@ -8,10 +8,10 @@ void ReadProperties45CF6C(void* out, CInputStream& in, const LooseDataScope& sco
 
 struct PropsA78DF8 {
     u8 _00[0x8];
-    u8 mUnk08[0x8];   // 0x08
-    u8 mUnk10[0x20];  // 0x10
-    bool mUnk30;      // 0x30
-    bool mUnk31;      // 0x31
+    u8 mProps08[0x8];  // 0x08
+    u8 mUnk10[0x20];   // 0x10
+    bool mUnk30;       // 0x30
+    bool mUnk31;       // 0x31
 };
 
 void ReadPropsA78DF8(PropsA78DF8* p, CInputStream& in, const LooseDataScope& scope);
@@ -24,7 +24,7 @@ void ReadPropsA78DF8(PropsA78DF8* p, CInputStream& in, const LooseDataScope& sco
         u16 size = ReadShortHot(in);
         switch (id) {
         case 0x97723B18:
-            ReadProperties45CF6C(&p->mUnk08, in, scope);
+            ReadProperties45CF6C(&p->mProps08, in, scope);
             break;
         case 0xFD6FD54E:
             p->mUnk30 = ReadBoolHot(in);

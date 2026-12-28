@@ -6,6 +6,7 @@
 // Status M: equiv EQUAL before the profile markers (100 %), no difference after (62 %); the order of the cold blocks
 // differs.
 #include "ai/AiEntity.h"
+#include "game/ComponentTypes.h"
 
 struct OtherPath {
     u8 mUnk00[0x10];
@@ -22,20 +23,20 @@ struct MovementPaths {
 };
 
 struct BehaviorState {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
-    virtual void V18();
-    virtual void V20();
-    virtual void V28();
-    virtual void V30();
-    virtual void V38();
-    virtual void V40();
-    virtual void V48();
-    virtual void V50();
-    virtual void V58();
-    virtual void V60();
-    virtual void V68();
+    virtual void Unk00();
+    virtual void Unk08();
+    virtual void Unk10();
+    virtual void Unk18();
+    virtual void Unk20();
+    virtual void Unk28();
+    virtual void Unk30();
+    virtual void Unk38();
+    virtual void Unk40();
+    virtual void Unk48();
+    virtual void Unk50();
+    virtual void Unk58();
+    virtual void Unk60();
+    virtual void Unk68();
     virtual bool Answers70();  // +0x70
     virtual bool Answers78();  // +0x78
 };
@@ -64,19 +65,25 @@ struct Behavior {
     bool StateAnswers78() { return mIsOn && mStates[mCurrentState].mState->Answers78(); }
 };
 
+// its Navigator (world/Navigator.h), as far as it is needed here
+struct MovementComponent {
+    u8 _00[0xA8];
+    MovementPaths* mPaths;  // 0xA8
+};
+
 bool IsAtLastPoint(Behavior* self,
                    EntityWorld* world) __asm__("_Z13AtLimit11F8E0P11Actor11F8E0P11EntityWorld");  // 0x710011F8E0
 
 // 0x710011F8E0
 bool IsAtLastPoint(Behavior* self, EntityWorld* world) {  // hot
-    EntityBase* movement = FindTypedEntityOnce(world, self->mMovement, kMovementClass);
+    EntityBase* movement = FindTypedEntityOnce(world, self->mMovement, kTypeMovement);
     if (self->mIsAlwaysThere)
         return true;  // cold
     if (!self->StateAnswers70()) {
         if (!self->StateAnswers78())  // cold
             return false;             // cold
     }
-    MovementPaths* paths = *(MovementPaths**)((u8*)movement + 0xA8);
+    MovementPaths* paths = ((MovementComponent*)movement)->mPaths;
     s32 pathKind = self->mPathKind;
     const s32* points = nullptr;
     if (pathKind == 0) {

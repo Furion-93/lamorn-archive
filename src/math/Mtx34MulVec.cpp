@@ -1,23 +1,14 @@
 // 3x4 row-major matrix times point, through a NEON transpose. Names are guesses.
 #include <arm_neon.h>
 
-#include "types.h"
+#include "math/Constants.h"
+#include "math/Functions.h"
 #include "util/FastMath.h"
 
 extern "C" f32 acosf(f32);
 
-struct Mtx34 {
-    f32 m[3][4];
-};
-
-struct Vec3f {
-    f32 x, y, z;
-};
-
-Vec3f Mtx34MulPoint(const Mtx34& m, const Vec3f& v);  // 0x710040C238
-
 // 0x710040C238
-Vec3f Mtx34MulPoint(const Mtx34& m, const Vec3f& v) {
+Vec3 TransformPoint(const Matrix34& m, const Vec3& v) {
     float32x4_t r0 = vld1q_f32(m.m[0]);
     float32x4_t r1 = vld1q_f32(m.m[1]);
     float32x4_t r2 = vld1q_f32(m.m[2]);
@@ -36,36 +27,32 @@ Vec3f Mtx34MulPoint(const Mtx34& m, const Vec3f& v) {
     r = vfmaq_lane_f32(r, c1, xy, 1);
     r = vfmaq_lane_f32(r, c2, z, 0);
     r = vaddq_f32(c3, r);
-    Vec3f out;
+    Vec3 out;
     out.z = vgetq_lane_f32(r, 2);
     out.y = vgetq_lane_f32(r, 1);
     out.x = vgetq_lane_f32(r, 0);
     return out;
 }
 
-bool Vec3NearlyEqual(const Vec3f& a, const Vec3f& b, f32 eps);  // 0x71002570A0
-
 // 0x71002570A0: every component closer than eps
-bool Vec3NearlyEqual(const Vec3f& a, const Vec3f& b, f32 eps) {
+bool NearlyEqual(const Vec3& a, const Vec3& b, f32 eps) {
     if (!(__builtin_fabsf(a.x - b.x) < eps))
         return false;
     return __builtin_fabsf(a.y - b.y) < eps && __builtin_fabsf(a.z - b.z) < eps;  // cold
 }
 
-extern const f32 kNearEpsilon;  // 0x71013BEE0C, 1e-4
-
 struct DirtyVec3Owner {
     u8 unk00[8];
     u64 mDirty;       // 0x08, 0x4000: mVecD4 changed
     u8 unk10[0xC4];
-    Vec3f mVecD4;     // 0xD4
+    Vec3 mVecD4;     // 0xD4
 
-    void SetVecD4(const Vec3f& v);  // 0x7100269C84
+    void SetVecD4(const Vec3& v) __asm__("_ZN14DirtyVec3Owner8SetVecD4ERK5Vec3f");  // 0x7100269C84
 };
 
 // Status m: the first two instructions are scheduled the other way round.
 // 0x7100269C84
-void DirtyVec3Owner::SetVecD4(const Vec3f& v) {
+void DirtyVec3Owner::SetVecD4(const Vec3& v) {
     if (__builtin_fabsf(mVecD4.x - v.x) < kNearEpsilon) {
         if (__builtin_fabsf(mVecD4.y - v.y) < kNearEpsilon && __builtin_fabsf(mVecD4.z - v.z) < kNearEpsilon)  // cold
             return;  // cold
@@ -74,11 +61,9 @@ void DirtyVec3Owner::SetVecD4(const Vec3f& v) {
     mDirty |= 0x4000;
 }
 
-f32 AngleBetween(const Vec3f& a, const Vec3f& b);  // 0x71002570E8
-
 // Status M: same operations, other float registers, and the two zero blocks are in the other order.
 // 0x71002570E8: the angle between two vectors, 0 when one is (almost) zero
-f32 AngleBetween(const Vec3f& a, const Vec3f& b) {
+f32 AngleBetween(const Vec3& a, const Vec3& b) {
     f32 la = FastSqrt(a.y * a.y + a.x * a.x + a.z * a.z);
     f32 lb = FastSqrt(b.y * b.y + b.x * b.x + b.z * b.z);
     if (la > 1.1920929e-07f && lb > 1.1920929e-07f) {
@@ -90,15 +75,9 @@ f32 AngleBetween(const Vec3f& a, const Vec3f& b) {
     return 0.0f;
 }
 
-struct Vec2f {
-    f32 x, y;
-};
-
-f32 AngleBetween2D(const Vec2f& a, const Vec2f& b);  // 0x710031711C
-
 // m: x and y land in swapped registers
 // 0x710031711C: the angle between two 2D vectors, 0 when one is (almost) zero
-f32 AngleBetween2D(const Vec2f& a, const Vec2f& b) {
+f32 AngleBetween2D(const Vec2& a, const Vec2& b) {
     f32 la = FastSqrt(a.y * a.y + a.x * a.x);  // cold
     f32 lb = FastSqrt(b.y * b.y + b.x * b.x);
     if (la > 1.1920929e-07f && lb > 1.1920929e-07f) {
@@ -110,21 +89,21 @@ f32 AngleBetween2D(const Vec2f& a, const Vec2f& b) {
     return 0.0f;
 }
 
-bool NearlyEqual2D(const Vec2f* a, const Vec2f* b, f32 eps);  // 0x71000F2E30
+bool NearlyEqual2D(const Vec2* a, const Vec2* b, f32 eps) __asm__("_Z13NearlyEqual2DPK5Vec2fS1_f");  // 0x71000F2E30
 
 // 0x71000F2E30
-bool NearlyEqual2D(const Vec2f* a, const Vec2f* b, f32 eps) {
+bool NearlyEqual2D(const Vec2* a, const Vec2* b, f32 eps) {
     return __builtin_fabsf(a->x - b->x) < eps && __builtin_fabsf(a->y - b->y) < eps;
 }
 
 struct Aabb {
-    Vec3f mMin;  // 0x00
-    Vec3f mMax;  // 0x0C
+    Vec3 mMin;  // 0x00
+    Vec3 mMax;  // 0x0C
 };
 
-Aabb TransformAabb(const Aabb& box, const Mtx34& m);  // 0x7100049018
+Aabb TransformAabb(const Aabb& box, const Matrix34& m) __asm__("_Z13TransformAabbRK4AabbRK5Mtx34");  // 0x7100049018
 
-static inline float32x4_t LoadPoint4(const Vec3f& v) {
+static inline float32x4_t LoadPoint4(const Vec3& v) {
     u64 z = (u64)__builtin_bit_cast(u32, v.z) | 0x3F80000000000000ull;
     return vcombine_f32(vld1_f32(&v.x), vcreate_f32(z));
 }
@@ -137,7 +116,7 @@ static inline float32x2_t Sum4(float32x4_t v) {
 
 // Status M: operands of commutative multiplies swapped and the sums scheduled differently.
 // 0x7100049018: the box around the transformed box (per row: sum of the smaller / larger products)
-Aabb TransformAabb(const Aabb& box, const Mtx34& m) {
+Aabb TransformAabb(const Aabb& box, const Matrix34& m) {
     float32x4_t lo = LoadPoint4(box.mMin);
     float32x4_t hi = LoadPoint4(box.mMax);
     float32x4_t r0 = vld1q_f32(m.m[0]);
@@ -163,11 +142,9 @@ Aabb TransformAabb(const Aabb& box, const Mtx34& m) {
     return out;
 }
 
-Mtx34 Mtx34Mul(const Mtx34& a, const Mtx34& b) __asm__("_Z14Mtx34Mul5712F8RK5Mtx34S1_");  // 0x71005712F8
-
 // a * b for affine 3x4 matrices (m: instruction scheduling, the zero vector is copied instead of rematerialized)
 // 0x71005712F8
-Mtx34 Mtx34Mul(const Mtx34& a, const Mtx34& b) {
+Matrix34 Multiply(const Matrix34& a, const Matrix34& b) {
     float32x4_t a0 = vld1q_f32(a.m[0]);
     float32x4_t a1 = vld1q_f32(a.m[1]);
     float32x4_t a2 = vld1q_f32(a.m[2]);
@@ -187,7 +164,7 @@ Mtx34 Mtx34Mul(const Mtx34& a, const Mtx34& b) {
     p0 = vfmaq_laneq_f32(p0, b2, a0, 2);
     p1 = vfmaq_laneq_f32(p1, b2, a1, 2);
     p2 = vfmaq_laneq_f32(p2, b2, a2, 2);
-    Mtx34 out;
+    Matrix34 out;
     vst1q_f32(out.m[0], vaddq_f32(t0, p0));
     vst1q_f32(out.m[1], vaddq_f32(t1, p1));
     vst1q_f32(out.m[2], vaddq_f32(t2, p2));

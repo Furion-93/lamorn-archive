@@ -12,15 +12,15 @@ struct Ring {
     Slot* mEnd;      // 0x40
 };
 
-struct IterB6D370 {
+struct Iter {
     Ring* mRing;  // 0x00
     Slot* mPtr;   // 0x08
 
-    void Advance(s64 n);  // 0x7100B6D370
+    void Advance(s64 n) __asm__("_ZN10IterB6D3707AdvanceEl");  // 0x7100B6D370
 };
 
 // 0x7100B6D370
-void IterB6D370::Advance(s64 n) {
+void Iter::Advance(s64 n) {
     if (n > 0) {
         Slot* p = mPtr ? mPtr : mRing->mEnd;
         s64 idx = p - mRing->mSlots;

@@ -3,7 +3,7 @@
 #include "util/DefaultId20.h"
 #include "util/RefCounted.h"
 
-struct IdRefs50D52C {
+struct IdRefs {
     DefaultId20 mIdA;   // 0x00
     alignas(8) DefaultId20 mIdB;   // 0x18
     u64 mUnk30;         // 0x30
@@ -16,10 +16,10 @@ struct IdRefs50D52C {
     alignas(8) bool mFlagC;  // 0x78
 };
 
-void InitIdRefs50D52C(IdRefs50D52C* p) __asm__("_Z16InitIdRefs50D52CP12IdRefs50D52C");  // 0x710050D52C
+void InitIdRefs(IdRefs* p) __asm__("_Z16InitIdRefs50D52CP12IdRefs50D52C");  // 0x710050D52C
 
 // 0x710050D52C
-void InitIdRefs50D52C(IdRefs50D52C* p) {
+void InitIdRefs(IdRefs* p) {
     p->mIdA = kDefaultId20;
     p->mIdB = kDefaultId20;
     p->mUnk30 = 0;

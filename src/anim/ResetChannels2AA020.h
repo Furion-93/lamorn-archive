@@ -1,12 +1,11 @@
 #pragma once
 // Types of ResetChannels2AA020.cpp (a header so that the markers in the inline helpers count).
+#include "util/HeapArray.h"
 #include "util/SharedPtr.h"
 
 inline void* operator new(size_t, void* p) noexcept {
     return p;
 }
-
-extern ENGINE_API RefCounted gEmptyKeyedObject;  // GOT entry 0x7101822E08
 
 struct Quat {
     f32 x, y, z, w;
@@ -26,11 +25,7 @@ struct KeyedRef {
 };
 
 template <class T>
-struct Vector {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    T* mData;       // 0x08
-};
+struct Vector : HeapArray<T> {};
 
 void ReserveRefs(void* vec, u64 cap) __asm__(
     "_Z23ReserveHeapShared120FE0P12PolicyVectorI10TSharedPtrIvE10HeapPolicyEm");

@@ -11,19 +11,17 @@ struct ComponentF190A097Props {
 };
 
 struct alignas(64) ComponentF190A097 : Component {
-    ComponentF190A097(ComponentCreateDesc* desc, const ComponentF190A097Props* props)
-        : Component(desc),
+    ComponentF190A097(ComponentCreateDesc* desc)
+        : Component(desc, kComponentF190A097Vtable),
           mListener(this, OnSignal),
-          mUnkB0(props->mUnk20 && props->mUnk21) {
-        vtable = kComponentF190A097Vtable;
-    }
+          mUnkB0(ComponentRareBoth(&Props<ComponentF190A097Props>()->mUnk20)) {}
 
     u8 _38[0x40 - 0x38];
-    ComponentListener mListener;                                   // 0x40
-    u64 mUnk80 = 0;                                                // 0x80
-    u32 mUnk88[2] = {kNoHandle, kNoHandle};                        // 0x88
-    u64 mUnk90 = 0;                                                // 0x90
-    u32 mUnk98[4] = {kNoHandle, kNoHandle, kNoHandle, kNoHandle};  // 0x98
+    ComponentListener mListener;                                           // 0x40
+    u64 mUnk80 = 0;                                                        // 0x80
+    u32 mUnk88[2] = {kNullHandle, kNullHandle};                            // 0x88
+    u64 mUnk90 = 0;                                                        // 0x90
+    u32 mUnk98[4] = {kNullHandle, kNullHandle, kNullHandle, kNullHandle};  // 0x98
     u8 _A8[0xAC - 0xA8];
     bool mUnkAC = false;  // 0xAC
     u8 _AD[0xB0 - 0xAD];
@@ -38,5 +36,5 @@ ComponentF190A097* CreateComponentF190A097(ComponentCreateDesc* desc)
 // 0x7100BC0FA0
 ComponentF190A097* CreateComponentF190A097(ComponentCreateDesc* desc) {
     void* where = ComponentAlloc(desc->arena, sizeof(ComponentF190A097));
-    return new (where) ComponentF190A097(desc, GetProps<ComponentF190A097Props>(desc));
+    return new (where) ComponentF190A097(desc);  // count 100000
 }

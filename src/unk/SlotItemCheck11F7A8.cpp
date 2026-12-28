@@ -28,7 +28,7 @@ bool PositionLogic::CanUsePosition(EntityWorld* world, MovementComponent* moveme
     if (index < 0 || index >= navigator->mPath.mCount)                                   // warm 10
         return false;                                                                    // warm 10
     NavPoint* points = Opaque(navigator->mPath.mPoints);                                // warm 10
-    if (points[(u32)index].mLink == 0xFFFFFFFF)                                          // warm 10
+    if (points[(u32)index].mLink == kNullHandle)                                        // warm 10
         return false;                                                                    // warm 10
     u32 meshId = points[(u32)index].mMeshId;                                             // warm 10
     if (meshId == kNoNavMesh)                                                            // warm 10

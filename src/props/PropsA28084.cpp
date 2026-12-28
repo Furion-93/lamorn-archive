@@ -3,17 +3,17 @@
 #include "stream/PropertyReaders.h"
 
 void Fn_71004C7AD8(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71004C7AD8");
-void Fn_7100A28290(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A28290");
+void ReadSharedListA28290(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A28290");
 void ReadPropsA281CC(void* out, CInputStream& in, const LooseDataScope& scope)
     __asm__("_Z15ReadPropsA281CCP11PropsA281CCR12CInputStreamRK14LooseDataScope");
 
 struct PropsA28084 {
     u8 _00[0x8];
-    u8 mUnk08[0x20];  // 0x08
-    u8 mUnk28[0x20];  // 0x28
-    u8 mUnk48[0x8];   // 0x48
-    u8 mUnk50[0x30];  // 0x50
-    f32 mUnk80;       // 0x80
+    u8 mList08[0x20];  // 0x08
+    u8 mList28[0x20];  // 0x28
+    u8 mProps48[0x8];  // 0x48
+    u8 mUnk50[0x30];   // 0x50
+    f32 mUnk80;        // 0x80
 };
 
 void ReadPropsA28084(PropsA28084* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A28084");
@@ -29,13 +29,13 @@ void ReadPropsA28084(PropsA28084* p, CInputStream& in, const LooseDataScope& sco
             Fn_71004C7AD8(&p->mUnk50, in, scope);
             break;
         case 0xF2F60EDB:
-            Fn_7100A28290(&p->mUnk08, in, scope);
+            ReadSharedListA28290(&p->mList08, in, scope);
             break;
         case 0x125DB925:
-            Fn_7100A28290(&p->mUnk28, in, scope);
+            ReadSharedListA28290(&p->mList28, in, scope);
             break;
         case 0xA638514A:
-            ReadPropsA281CC(&p->mUnk48, in, scope);
+            ReadPropsA281CC(&p->mProps48, in, scope);
             break;
         case 0x0CFD871D:
             ReadFloat(&p->mUnk80, in, scope);

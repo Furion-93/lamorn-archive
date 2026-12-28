@@ -3,8 +3,8 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-AllocSize Fn_71009F9D70(AllocSize* acc, CInputStream& in) __asm__("Fn_71009F9D70");
-AllocSize Fn_71009F9E30(AllocSize* acc, CInputStream& in) __asm__("Fn_71009F9E30");
+AllocSize MeasureArray9F9D70(AllocSize* acc, CInputStream& in) __asm__("Fn_71009F9D70");
+AllocSize MeasureArray9F9E30(AllocSize* acc, CInputStream& in) __asm__("Fn_71009F9E30");
 AllocSize MeasurePeekedArray6E0A00(AllocSize* acc, CInputStream& in, u16 size)
     __asm__("_Z24MeasurePeekedArray6E0A00P9AllocSizeR12CInputStreamt");
 
@@ -19,10 +19,10 @@ AllocSize MeasureProps9F9C84(CInputStream& in) {  // hot 1000
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0x7F229334:  // InputConfig.Contexts
-            acc = Fn_71009F9D70(&acc, in);  // count 10000
+            acc = MeasureArray9F9D70(&acc, in);  // count 10000
             break;  // count 10000
         case 0xBF230319:  // InputConfig.Buttons
-            acc = Fn_71009F9E30(&acc, in);  // count 10000
+            acc = MeasureArray9F9E30(&acc, in);  // count 10000
             break;  // count 10000
         case 0x0E111432:  // InputConfig.Actions
             acc = MeasurePeekedArray6E0A00(&acc, in, size);  // count 10000

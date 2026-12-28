@@ -16,12 +16,13 @@ struct Sky {
     float ground[3] = {1, 1, 1}, sky[3] = {1, 1, 1};  // factors for the light of both
     float dusk = 0, night = 0;
     float time = 0;  // seconds, for the stars
+    float hidden = 0;          // how much of the sun the weather hides (launcher/Weather.cpp): under clouds and in a storm nothing has a sharp shadow
 };
 
 // The same steps give the same sky
 class Clock {
 public:
-    void Step(float seconds, int setting, bool outside);
+    void Step(float seconds, int setting, bool outside, float speed = 1);  // speed 1: a day of 40 minutes
     Sky Now() const;
     float Angle() const { return mAngle; }  // of the sun, in degrees: 0 it sets, 180 it rises, below 0 night
 
@@ -37,22 +38,30 @@ public:
     static constexpr float kCell = 6;        // meters: 768 in each direction
     static constexpr float kAbove = 500, kLength = 900;  // a ray starts this far above her
     static constexpr float kNone = -1e9f;    // not known, or nothing there
+    static constexpr int kClosed = 6;
+    static constexpr float kSoft = 9;
+    static constexpr int kFine = 32;         // cells in each direction that are all asked at once
+    static constexpr int kNear = 5000;       // so many of the nearest cells are asked again soon where nothing was: about 40 in each direction
     using Ray = bool (*)(void* world, const float from[3], float length, float* height);
     Relief();
     void Forget();
     bool Step(const float at[3], Ray ray, void* world, int rays);  // the nearest unknown cells first, then all again, slowly. true: one changed
+    // two each: the height, small gaps closed and others filled from the nearest one known; and how sure it is, 0 to 1, growing over kSoft cells from what is not known:
+    // the light of the picture changes softly there, a cell on its own would be seen as a patch with straight edges
+    std::vector<float> ForPicture(const float at[3]) const;
     const std::vector<float>& Heights() const { return mHeight; }
 
 private:
     std::vector<float> mHeight;
     std::vector<int> mCell;  // two each: which one of the world; INT_MIN: none
-    int mAgain = 0, mX = INT_MIN, mZ = INT_MIN;  // the middle, once all is known around it
+    int mAgain = 0, mGap = 0, mX = INT_MIN, mZ = INT_MIN;  // the middle, once all is known around it
 };
 
 // The running game. Update: the thread that steps the world; Current: any other, false: nothing to draw
 void Update(float seconds, bool outside);
+float SunAngle();  // of the clock, 1000 without a time of day; the world's thread
 bool Current(Sky* sky);
-void UpdateRelief(const float at[3], Relief::Ray ray, void* world);  // after Update; does nothing without a time of day
+void UpdateRelief(const float at[3], Relief::Ray ray, void* world, bool also = false);  // after Update; without a time of day only if `also`
 bool ReliefNow(uint32_t* version, std::vector<float>* heights, float middle[2]);  // false: still that version
 
 }  // namespace port::daytime

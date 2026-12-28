@@ -1,9 +1,9 @@
 // Small helpers with many exact copies (found with dupes.py: one decompilation covers the group).
 // Names are guesses.
+#include "memory/GameMemory.h"
 #include "util/Opaque.h"
 #include "types.h"
 
-void FreeGameMemory(void* ptr) __asm__("Fn_71000FBF14");  // 0x71000FBF14
 void Free(void* ptr);  // 0x7100002A38
 
 // --- 0x7100B794E4 (32 exact copies): destroy through vtable slot +0x10, then free the memory
@@ -245,18 +245,22 @@ ListIter EraseNode71B6AC(List* list, ListNode* node) {
 
 // 0x7100EAD4F0
 ListIter EraseNodeEAD4F0(List* list, ListNode* node) {
-    ListNode* next = node ? node->mLink.mNext : nullptr;
-    if (list->mHead == node)
+    ListNode* next;  // count 100000
+    if (node)  // count 100000
+        next = node->mLink.mNext;  // count 100000
+    else  // count 100000
+        next = nullptr;  // cold
+    if (list->mHead == node)  // count 100000
         list->mHead = node->mLink.mNext;  // warm 2
-    if (list->mTail == node)
+    if (list->mTail == node)  // count 100000
         list->mTail = node->mLink.mPrev;  // warm 1
-    list->mCount--;
-    if (node->mLink.mPrev)
-        node->mLink.mPrev->mLink.mNext = node->mLink.mNext;
-    if (node->mLink.mNext)
-        node->mLink.mNext->mLink.mPrev = node->mLink.mPrev;
-    node->mLink = {};
-    return {next, list};
+    list->mCount--;  // count 100000
+    if (node->mLink.mPrev)  // count 100000
+        node->mLink.mPrev->mLink.mNext = node->mLink.mNext;  // count 100000
+    if (node->mLink.mNext)  // count 100000
+        node->mLink.mNext->mLink.mPrev = node->mLink.mPrev;  // count 100000
+    node->mLink = {};  // count 100000
+    return {next, list};  // count 100000
 }
 
 // --- 0x7100E83914 (11 exact copies): push a node at the front ({prev, next} at +0)
@@ -298,7 +302,7 @@ struct TwoAttached {
     Detachable* mA;  // 0x40
 };
 
-void DestroyBase2ED5C4(TwoAttached* self) __asm__("Fn_71002ED5C4");
+void DestroyComponent(TwoAttached* self) __asm__("Fn_71002ED5C4");
 void DetachTwo(TwoAttached* self) __asm__("_Z15DetachTwoC167CCP11TwoAttached");  // 0x7100C167CC
 
 // 0x7100C167CC
@@ -311,7 +315,7 @@ void DetachTwo(TwoAttached* self) {  // hot
         self->mB = nullptr;  // warm 500
         b->Detach();  // warm 500
     }
-    DestroyBase2ED5C4(self);
+    DestroyComponent(self);
 }
 
 // --- 0x7100BE4D50 (8 exact copies): DestroyRefAt10 with another base part and the Destroy inline

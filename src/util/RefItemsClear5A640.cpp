@@ -7,15 +7,15 @@ struct RefItem {
     TRef<RefCounted> mRef;  // 0x08
 };
 
-struct RefItemArray5A640 {
+struct RefItemArray {
     s32 mCount;      // 0x00
     RefItem* mData;  // 0x08
 
-    void Clear();  // 0x710005A640
+    void Clear() __asm__("_ZN17RefItemArray5A6405ClearEv");  // 0x710005A640
 };
 
 // 0x710005A640
-void RefItemArray5A640::Clear() {  // hot
+void RefItemArray::Clear() {  // hot
     if (mCount != 0) {
         RefItem *it = mData, *end = mData + mCount;
 #pragma nounroll

@@ -3,8 +3,8 @@
 #include "stream/PropertyReaders.h"
 
 struct Props136B46C {
-    StreamString mUnk00;  // 0x00
-    StreamString mUnk18;  // 0x18
+    StreamString mString00;  // 0x00
+    StreamString mString18;  // 0x18
 };
 
 void ReadProps136B46C(Props136B46C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710136B46C");
@@ -17,10 +17,10 @@ void ReadProps136B46C(Props136B46C* p, CInputStream& in, const LooseDataScope& s
         u16 size = in.ReadShort();  // count 1000
         switch (id) {  // count 1000
         case 0x808A95B6:
-            ReadString(&p->mUnk00, in, scope);  // count 1000
+            ReadString(&p->mString00, in, scope);  // count 1000
             break;  // count 1000
         case 0xE7FA3624:
-            ReadString(&p->mUnk18, in, scope);  // count 1000
+            ReadString(&p->mString18, in, scope);  // count 1000
             break;  // count 1000
         default:
             in.Skip(size);  // count 1

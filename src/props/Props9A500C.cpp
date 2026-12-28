@@ -9,7 +9,7 @@ struct Props9A500C {
     u8 _00[0x8];
     u8 mUnk08[0x108];  // 0x08
     u32 mUnk110;       // 0x110
-    u32 mUnk114;       // 0x114
+    u32 mEnum114;      // 0x114
     bool mUnk118;      // 0x118
 };
 
@@ -29,7 +29,7 @@ void ReadProps9A500C(Props9A500C* p, CInputStream& in, const LooseDataScope& sco
             ReadLongValue(&p->mUnk110, in, scope);
             break;
         case 0x1A708E16:
-            p->mUnk114 = ReadEnum5D5A50(in);
+            p->mEnum114 = ReadEnum5D5A50(in);
             break;
         case 0xA023B5C7:
             ReadBool(&p->mUnk118, in, scope);  // count 123

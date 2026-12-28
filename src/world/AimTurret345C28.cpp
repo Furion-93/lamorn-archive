@@ -7,6 +7,7 @@
 #include <arm_neon.h>
 
 #include "camera/BikeCamera.h"
+#include "math/Functions.h"
 #include "math/Vectors.h"
 #include "util/FastTrig.h"
 
@@ -16,13 +17,6 @@ extern "C" float asinf(float);
 extern "C" float acosf(float);
 extern "C" float exp2f(float);
 
-static constexpr f32 kHalfPi = 1.5707964f;
-static constexpr f32 kPi = 3.1415927f;
-static constexpr f32 kTwoPi = 6.2831855f;
-static constexpr f32 kToDegrees = 57.295776f;
-static constexpr f32 kToRadians = 0.017453292f;
-static constexpr f32 kEpsilon = 1e-5f;
-
 // The time in which the height follows, for a new one and for one the player changes: the first at a small distance,
 // the second is added at a large one
 extern const f32 kHeightTime[2] __asm__("g_71013BF450");      // 0x71013BF450, 0.6, 0.2
@@ -31,16 +25,12 @@ extern const f32 kHeightPartSize[3] __asm__("g_71013BF500");  // 0x71013BF500, 6
 
 f32 Smooth(CameraFilter* filter, f32 value) __asm__("Fn_71003472D0");  // 0x71003472D0
 f32 YawOf(const AudioVec3* dir) __asm__("Fn_710069F440");              // 0x710069F440
-AudioVec3 RotateToward(const AudioVec3* from, const AudioVec3* to, const f32* maxAngle)
-    __asm__("_Z18RotateToward26FD54PK9AudioVec3S1_PKf");  // 0x710026FD54
 
 void UpdateBikeView(BikeCameraView* self, const AudioVec3* player, const AudioVec3* groundNormal, u32 unused,
                     u32 hasInput, f32 stickX, f32 stickY, f32 extraTurn, f32 unusedTurn, f32 sensitivity,
                     f32 dt) __asm__("Fn_7100345C28");
 
 static inline bool IsZero(f32 x) { return __builtin_fabsf(x) < kEpsilon; }
-
-static inline f32 ClampCosine(f32 c) { return vec::Min(vec::Max(-1.0f, c), 1.0f); }
 
 static inline AudioVec3 RotateAround(const AudioVec3& axis, f32 angle, const AudioVec3& v) {
     f32 half = angle * 0.5f;
@@ -51,7 +41,7 @@ static inline AudioVec3 RotateAround(const AudioVec3& axis, f32 angle, const Aud
 
 // of a direction with length 1
 static inline f32 PitchOf(const AudioVec3& dir) {
-    return vec::Min(vec::Max(-kHalfPi, asinf(ClampCosine(-dir.y))), kHalfPi);
+    return vec::Min(vec::Max(-kHalfPi, asinf(vec::ClampSigned(-dir.y))), kHalfPi);
 }
 
 static inline f32 WrapTwoPi(f32 a) {
@@ -105,20 +95,20 @@ static inline void UpdateWantedForward(BikeCameraView* self) {
     if (!CanNormalize(self->mMoveDir))
         return;
     AudioVec3 dir = NormalizedInline(self->mMoveDir);
-    f32 pitch = Smooth(&self->mMovePitchFilter, PitchOf(dir) * kToDegrees) * kToRadians;
+    f32 pitch = Smooth(&self->mMovePitchFilter, PitchOf(dir) * kRadToDeg) * kDegToRad;
     self->mMovePitch = pitch;
     AudioVec3 right = {1.0f, 0.0f, 0.0f};
     AudioVec3 forward = {0.0f, 0.0f, 1.0f};
     self->mWantedForward = RotateAround(NormalizedInline(right), pitch, forward);
     AudioVec3 copy = dir;
-    f32 yaw = YawOf(&copy) * kToDegrees * kToRadians;
+    f32 yaw = YawOf(&copy) * kRadToDeg * kDegToRad;
     AudioVec3 up = {0.0f, 1.0f, 0.0f};
     self->mWantedForward = RotateAround(NormalizedInline(up), yaw, self->mWantedForward);
 }
 
 // turns `from` by a part of the angle to `to`
 static inline AudioVec3 TurnedPart(const AudioVec3& from, const AudioVec3& to, f32 part) {
-    f32 angle = acosf(ClampCosine(vec::Dot(to, from)));
+    f32 angle = acosf(vec::ClampSigned(vec::Dot(to, from)));
     AudioVec3 axis = {from.y * to.z - to.y * from.z, from.z * to.x - to.z * from.x, from.x * to.y - to.x * from.y};
     if (!CanNormalize(axis))
         return from;
@@ -137,7 +127,7 @@ static inline void UpdateForward(BikeCameraView* self, const AudioVec3* player, 
     f32 speed = vec::Max(2.0f, FastSqrt(dy * dy + dx * dx + dz * dz) / dt);
     f32 part = speed + -10.0f >= 0.0f ? 0.1f : (speed + -2.0f) * 0.125f * 0.1f;
     if (__builtin_fabsf(self->mWantedForward.y) >= kSteep || __builtin_fabsf(self->mForward.y) >= kSteep) {
-        f32 turn = part * acosf(ClampCosine(vec::Dot(self->mWantedForward, self->mForward)));
+        f32 turn = part * acosf(vec::ClampSigned(vec::Dot(self->mWantedForward, self->mForward)));
         AudioVec3 r = RotateToward(&self->mForward, &self->mWantedForward, &turn);
         self->mForward.x = r.x;
         self->mForward.y = r.y;
@@ -165,7 +155,7 @@ static inline f32 GetSlopePitch(const BikeCameraView* self, const AudioVec3& for
         return up < 0.0f ? -kMax : kMax;
     AudioVec3 flat = vec::SafeNormalized({forward.x, 0.0f, forward.z});
     f32 slopeXY = flat.x * groundNormal->x + flat.y * groundNormal->y;
-    f32 angle = acosf(ClampCosine(vec::Dot(forward, flat)));
+    f32 angle = acosf(vec::ClampSigned(vec::Dot(forward, flat)));
     f32 upNow = self->mForward.x * 0.0f + self->mForward.y + self->mForward.z * 0.0f;
     f32 degrees = angle * 180.0f / kPi + -5.0f;
     degrees = degrees >= 0.0f ? degrees : 0.0f;
@@ -248,7 +238,7 @@ static inline void UpdateHeight(BikeCameraView* self, f32 dt) {
     }
     f32 t = PartOf(inPart, kHeightPartSize[heightPart]);
     f32 degrees = heightPart == 0 ? t * -35.0f + 15.0f : heightPart == 1 ? t * -10.0f + -10.5f : 0.0f;
-    self->mHeightPitch = degrees * kToRadians;
+    self->mHeightPitch = degrees * kDegToRad;
 }
 
 // 0x7100345C28
@@ -261,11 +251,11 @@ void UpdateBikeView(BikeCameraView* self, const AudioVec3* player, const AudioVe
         if (!IsZero(dt))
             UpdateForward(self, player, dt);
         f32 degrees = GetSlopePitch(self, self->mForward, groundNormal);
-        self->mSlopePitch = Smooth(&self->mSlopePitchFilter, degrees) * kToRadians;
+        self->mSlopePitch = Smooth(&self->mSlopePitchFilter, degrees) * kDegToRad;
     }
     self->mPlayerPos = *player;
     if (self->mIsHeightNew && !self->mUsesOtherHeight &&
-        !IsZero(self->mNewPitch * kToDegrees - self->mHeight.mPitch * kToDegrees))
+        !IsZero(self->mNewPitch * kRadToDeg - self->mHeight.mPitch * kRadToDeg))
         self->mIsHeightNew = false;
     stickX = SquareStickX(stickX, stickY);
     if ((hasInput & 0xFF) == 1)

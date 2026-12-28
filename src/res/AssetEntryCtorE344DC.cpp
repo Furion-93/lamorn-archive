@@ -6,13 +6,13 @@
 
 extern ENGINE_API const void* const gAssetEntryVt53DBCC[];  // GOT entry 0x7101823BD8
 
-struct ItemE344DC {
+struct Item {
     u32 v[4];
 };
 
-struct ItemListE344DC {
-    s32 mCount;          // 0x00
-    ItemE344DC mItems[1];  // 0x04, mCount of them
+struct ItemList {
+    s32 mCount;      // 0x00
+    Item mItems[1];  // 0x04, mCount of them
 };
 
 struct AssetEntryE344DC {
@@ -20,14 +20,15 @@ struct AssetEntryE344DC {
     AssetRef mRef;      // 0x08
     f32 mValues[11];    // 0x18
     s32 mCount;         // 0x44
-    ItemE344DC mItems[1];  // 0x48
+    Item mItems[1];     // 0x48
 
-    AssetEntryE344DC(void* unused, const AssetRef& ref, const ItemListE344DC* items, f32 a, f32 b, f32 c,
-                     f32 d, f32 e, f32 f, f32 g, f32 h, f32 i, f32 j, f32 k);  // 0x7100E344DC
+    AssetEntryE344DC(void* unused, const AssetRef& ref, const ItemList* items, f32 a, f32 b, f32 c,
+                     f32 d, f32 e, f32 f, f32 g, f32 h, f32 i, f32 j, f32 k)
+        __asm__("_ZN16AssetEntryE344DCC2EPvRK8AssetRefPK14ItemListE344DCfffffffffff");  // 0x7100E344DC
 };
 
 // 0x7100E344DC
-AssetEntryE344DC::AssetEntryE344DC(void* unused, const AssetRef& ref, const ItemListE344DC* items, f32 a,
+AssetEntryE344DC::AssetEntryE344DC(void* unused, const AssetRef& ref, const ItemList* items, f32 a,
                                    f32 b, f32 c, f32 d, f32 e, f32 f, f32 g, f32 h, f32 i, f32 j, f32 k)
     : mVtbl(&gAssetEntryVt53DBCC[2]), mRef(ref), mValues{a, b, c, d, e, f, g, h, i, j, k} {
     mCount = items->mCount;

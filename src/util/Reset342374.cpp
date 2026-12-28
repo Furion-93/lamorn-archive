@@ -2,6 +2,7 @@
 // `count` elements in each (operator new[] buffer, elements copied, old buffer freed through its heap) and
 // resets a selection index to -1. Names are guesses.
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 
 void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
 
@@ -12,19 +13,12 @@ struct Elem {
 };
 static_assert(sizeof(Elem) == 0xC);
 
-template <class T>
-struct Vec {
-    s32 mCount;
-    s32 mCapacity;
-    T* mData;
-};
-
 struct Lists {
     u8 unk00[0x20];
-    Vec<Elem> mFirst;   // 0x20
+    HeapArray<Elem> mFirst;   // 0x20
     u8 unk30[0x10];
-    Vec<Elem> mSecond;  // 0x40
-    Vec<float> mThird;  // 0x50
+    HeapArray<Elem> mSecond;  // 0x40
+    HeapArray<float> mThird;  // 0x50
     u8 unk60[0x54];
     s32 mSelected;      // 0xB4
 };

@@ -1,3 +1,4 @@
+// Three classes that hand nodes to a sink in the same way, see VisitE7C24C.h.
 #include "unk/VisitE7C24C.h"
 
 using VisitorE7C24CA = Visitor<0x8, 0x100, 0x108>;

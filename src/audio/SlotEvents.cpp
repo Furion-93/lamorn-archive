@@ -1,17 +1,14 @@
 // The event containers of the audio slots: the pending events of a slot update (inline storage for
 // 64 events, moved to the heap past that) and the timed event queue. Names are guesses.
 #include "audio/SlotVoice.h"
+#include "util/HeapArray.h"
 #include "util/TaggedAlloc.h"
 #include "util/Heap.h"
 
 void Free(void* ptr);  // 0x7100002A38
 
 // the heap storage of PendingEvents
-struct PendingHeap {
-    s32 mCount;
-    s32 mCapacity;
-    SlotEvent* mData;
-};
+struct PendingHeap : HeapArray<SlotEvent> {};
 
 // 0x7100DD4DE4
 [[gnu::noinline]] void ReservePendingHeap(PendingHeap* heap, s64 capacity) {

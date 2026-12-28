@@ -1,5 +1,6 @@
 // How the damage component finds out what a damage will do: which part is hit, which responses count, how much is left
 // of the amount and what it takes from the shield and the health. Nothing of the entity is changed here.
+#include "game/ComponentTypes.h"
 #include "util/InlineFree.h"
 
 #include "game/ProcessedDamage.h"
@@ -7,12 +8,11 @@
 
 // a component that knows the parts of the entity by what was hit
 struct PartFinder {
-    enum : u32 { kType = 0x754A65EF };
+    enum : u32 { kType = kTypePartFinder };
 
     // HitParts::kNoPart: it is none of them
     u16 FindPart(StateContext* ctx, const u32* other) const __asm__("Fn_7100FA687C");  // 0x7100FA687C
 };
-enum : u32 { kTypeOnlyParts = 0x7240E1B9 };  // the entity can only be damaged at its parts
 
 // one more factor for the amount, from the properties of the responses
 f32 GetExtraFactor(StateContext* ctx, const EntityInfo* entity,
@@ -44,7 +44,7 @@ template <class T>
 // false: the entity can only be damaged at its parts and none of them is hit
 [[gnu::always_inline]] inline bool CDamageComponent::FindHitParts(StateContext* ctx, const DamageSource& source,
                                                                   const DamageInfo& info, HitParts* parts) const {
-    if (FindSibling(mEntity, kTypeOnlyParts) == 0xFFFFFFFF)
+    if (FindSibling(mEntity, kTypeCrowdPlaces) == kNullHandle)
         return true;
     if (const PartFinder* finder = FindSiblingComponent<PartFinder>(ctx, mEntity)) {
         s32 count = source.mOthers.mState.mCount < 100 ? source.mOthers.mState.mCount : 100;

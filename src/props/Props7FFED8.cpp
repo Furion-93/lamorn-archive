@@ -7,8 +7,8 @@ void ReadProps7FFF98(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct Props7FFED8 {
     u8 _00[0x8];
-    u8 mUnk08[0x88];  // 0x08
-    bool mUnk90;      // 0x90
+    u8 mProps08[0x88];  // 0x08
+    bool mUnk90;        // 0x90
 };
 
 void ReadProps7FFED8(Props7FFED8* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007FFED8");
@@ -21,7 +21,7 @@ void ReadProps7FFED8(Props7FFED8* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();
         switch (id) {
         case 0xF83332E5:
-            ReadProps7FFF98(&p->mUnk08, in, scope);
+            ReadProps7FFF98(&p->mProps08, in, scope);
             break;
         case 0x15D0900C:
             ReadBool(&p->mUnk90, in, scope);  // cold

@@ -2,6 +2,7 @@
 // id; the first entry when the id is unset, 0x1344B4AA or not found, the shared default constant when
 // the table is empty. Names are guesses.
 #include "util/DefaultId20.h"
+#include "util/NameHash.h"
 
 struct Entry {
     u32 mId;  // 0x000
@@ -20,7 +21,7 @@ const Entry* CurrentEntry() {
     if (gEntryCount == 0)
         return (const Entry*)&kDefaultId20;
     u32 id = gCurrentId;
-    if (id != 0 && id != 0x1344B4AA) {
+    if (id != 0 && id != kNoNameHash) {
         for (Entry* e = gEntries; e != gEntries + gEntryCount; e++) {  // cold
             if (e->mId == id)
                 return e;

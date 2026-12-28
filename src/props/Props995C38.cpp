@@ -6,13 +6,13 @@ void Fn_7100995DB0(void* out, CInputStream& in, const LooseDataScope& scope) __a
 void ReadProps995F4C(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100995F4C");
 
 struct Props995C38 {
-    IdAndGuid mUnk00;  // 0x00
+    IdAndGuid mIdGuid00;  // 0x00
     u8 _14[0x4];
-    u8 mUnk18[0x10];   // 0x18
-    u8 mUnk28[0xC];    // 0x28
-    u32 mUnk34;        // 0x34
-    bool mUnk38;       // 0x38
-    bool mUnk39;       // 0x39
+    u8 mUnk18[0x10];      // 0x18
+    u8 mProps28[0xC];     // 0x28
+    u32 mUnk34;           // 0x34
+    bool mUnk38;          // 0x38
+    bool mUnk39;          // 0x39
 };
 
 void ReadProps995C38(Props995C38* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100995C38");
@@ -28,7 +28,7 @@ void ReadProps995C38(Props995C38* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnk38, in, scope);  // count 500
             break;  // count 500
         case 0x35182A87:
-            ReadProps995F4C(&p->mUnk28, in, scope);  // count 500
+            ReadProps995F4C(&p->mProps28, in, scope);  // count 500
             break;  // count 500
         case 0x3C9AF346:
             Fn_7100995DB0(&p->mUnk18, in, scope);
@@ -43,7 +43,7 @@ void ReadProps995C38(Props995C38* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk00 = tmp;
+                p->mIdGuid00 = tmp;
             }
             break;
         default:

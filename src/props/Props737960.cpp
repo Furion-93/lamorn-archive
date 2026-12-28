@@ -9,27 +9,27 @@ void LoadProps737B18(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct Props737960 {
     u8 _00[0x8];
-    u8 mUnk08[0x8];  // 0x08
-    u8 mUnk10[0x1];  // 0x10
+    u8 mProps08[0x8];  // 0x08
+    u8 mUnk10[0x1];    // 0x10
 };
 
 void ReadProps737960(Props737960* p, CInputStream& in, const LooseDataScope& scope);
 
 // 0x7100737960
-void ReadProps737960(Props737960* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadProps737960(Props737960* p, CInputStream& in, const LooseDataScope& scope) {  // hot 1000000000
 #pragma nounroll
-    for (u32 count = in.ReadShortInline(); count != 0; count--) {  // inline ReadShortInline
-        u32 id = ReadLongHot(in);
-        u16 size = in.ReadShortInline();  // inline ReadShortInline
+    for (s32 i = 0, n = ReadCountRare(in); i < n; i++) {
+        u32 id = ReadLongRare(in);
+        u16 size = ReadShortRare(in);  // count 3000000000
         switch (id) {
         case 0x3826B691:
-            LoadProps737B18(&p->mUnk08, in, scope);
+            LoadProps737B18(&p->mProps08, in, scope);
             break;
         case 0xAE98C24C:
             Fn_7100564C40(&p->mUnk10, in, scope);
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 1000000
             break;
         }
     }

@@ -8,12 +8,10 @@ void OnSignal3() __asm__("Fn_7100CD5634");                           // 0x7100CD
 
 struct alignas(64) Component85095FDD : Component {
     explicit Component85095FDD(ComponentCreateDesc* desc)
-        : Component(desc),
+        : Component(desc, kComponent85095FDDVtable),
           mListener(this, OnSignal),
           mListener2(this, OnSignal2),
-          mListener3(this, OnSignal3) {
-        vtable = kComponent85095FDDVtable;
-    }
+          mListener3(this, OnSignal3) {}
 
     u8 _38[0x40 - 0x38];
     ComponentListener mListener;   // 0x40

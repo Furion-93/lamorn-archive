@@ -1,14 +1,14 @@
 // build-flags: -fno-builtin-memcpy
 // CEnumSelectorComponent: see include/ui/EnumSelectorComponent.h.
+#include "game/ComponentTypes.h"
 #include "ui/EnumSelectorComponent.h"
 #include "ui/FilteredConnections.h"
+#include "util/EmptyText.h"
 #include "util/Heap.h"
 
 inline void* operator new(size_t, void* where) noexcept {
     return where;
 }
-
-extern const char kEmptyString[];  // 0x71013BF994
 
 void CopyEnumValue(const EnumValueProps& from, EnumValue* to) __asm__("Fn_71005B5E64");  // 0x71005B5E64
 RBNode* RBTreePrevious(RBTreeAnchor* tree, RBNode* n) __asm__("Fn_710080B490");  // 0x710080B490, the last node for null
@@ -64,10 +64,10 @@ CEnumSelectorComponent::~CEnumSelectorComponent() {
 }
 
 u32 CEnumSelectorComponent::GetType() const {
-    return 0x5445F685;
+    return kTypeEnumSelector;
 }
 u32 CEnumSelectorComponent::GetClassType() const {
-    return 0x5445F685;
+    return kTypeEnumSelector;
 }
 
 // 0x71005B5D30

@@ -33,7 +33,7 @@ void SendSwitch(RemoteSwitch* self, EntityWorld* world, bool isOn) {
     } else if (flags) {
         return;  // cold
     }
-    EntityBase* e = world->mEntries[self->mEntity & 0x1FFFF].mEntity;
+    EntityBase* e = world->mEntries[SlotOf(self->mEntity)].mEntity;
     (void)e->GetTypeId();
     TSharedPtr<void> payload(nullptr, &gNullResourceDirect, TSharedPtr<void>::AdoptTag());
     bool isOnAgain = Opaque(isOn);

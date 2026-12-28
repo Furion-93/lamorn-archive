@@ -6,17 +6,17 @@ u32 Fn_7101032960(CInputStream& in) __asm__("Fn_7101032960");
 
 struct PropsF30E54 {
     u8 _00[0x8];
-    StreamGuid mUnk08;   // 0x08
-    StreamCurve mUnk18;  // 0x18
-    StreamCurve mUnk48;  // 0x48
-    StreamVec4 mUnk78;   // 0x78
-    StreamVec4 mUnk88;   // 0x88
-    StreamVec4 mUnk98;   // 0x98
-    u32 mUnkA8;          // 0xA8
-    f32 mUnkAC;          // 0xAC
-    f32 mUnkB0;          // 0xB0
-    f32 mUnkB4;          // 0xB4
-    bool mUnkB8;         // 0xB8
+    StreamGuid mAsset08;   // 0x08
+    StreamCurve mCurve18;  // 0x18
+    StreamCurve mCurve48;  // 0x48
+    StreamVec4 mUnk78;     // 0x78
+    StreamVec4 mUnk88;     // 0x88
+    StreamVec4 mUnk98;     // 0x98
+    u32 mUnkA8;            // 0xA8
+    f32 mUnkAC;            // 0xAC
+    f32 mUnkB0;            // 0xB0
+    f32 mUnkB4;            // 0xB4
+    bool mUnkB8;           // 0xB8
 };
 
 void ReadPropsF30E54(PropsF30E54* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100F30E54");
@@ -35,7 +35,7 @@ void ReadPropsF30E54(PropsF30E54* p, CInputStream& in, const LooseDataScope& sco
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mAsset08 = tmp;
             }
             break;
         case 0x38FB9225:
@@ -49,7 +49,7 @@ void ReadPropsF30E54(PropsF30E54* p, CInputStream& in, const LooseDataScope& sco
             }
             break;
         case 0xD311DAC7:
-            ReadCurveInto(&p->mUnk48, in, scope);
+            ReadCurveInto(&p->mCurve48, in, scope);
             break;
         case 0x00FDA2C0:
             ReadBool(&p->mUnkB8, in, scope);
@@ -75,7 +75,7 @@ void ReadPropsF30E54(PropsF30E54* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnkAC, in, scope);
             break;
         case 0x8B408DEB:
-            ReadCurveInto(&p->mUnk18, in, scope);
+            ReadCurveInto(&p->mCurve18, in, scope);
             break;
         default:
             in.Skip(size);

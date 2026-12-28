@@ -1,5 +1,6 @@
 // CharacterRenderer: see include/ui/CharacterRenderer.h. MakeRenderer is a copy (D), Load is in
 // src/ui/CharacterRendererLoad.cpp, Tick in src/anim/ApplyRootMotion114D460.cpp.
+#include "game/ComponentTypes.h"
 #include "ui/CharacterRenderer.h"
 
 #include "ui/ComponentLinks.h"
@@ -105,23 +106,22 @@ u32 CharacterRenderer::GetType() {
 
 // --- Attach
 
-struct Owner632F00;
 struct FlagTableOwner;
 // the handle of a named part, -1: there is none
-s32 LookupName632F00(Owner632F00* character, const String* name, s32 kind);  // 0x7100632F00
+s32 LookupName(AnimatedCharacter* character, const String* name, s32 kind)
+    __asm__("_Z16LookupName632F00P11Owner632F00PK6Stringi");  // 0x7100632F00
 bool SetHandleFlag(FlagTableOwner* character, u32 handle, bool value);       // 0x71006A4888
 
-static constexpr u32 kClassMover = 0x0FBBDACD;
 
 // M: the search for the type and the order of the blocks differ; equiv EQUAL (100 %)
 // 0x7100632C6C
 void CharacterRenderer::Attach(StateContext* ctx, CEntityComponent* owner, const ImageDrawStyle* style,
                                RendererCalls* calls) {
-    mMover = FindSiblingOfClass(owner->mEntity, kClassMover);
+    mMover = FindSiblingOfClass(owner->mEntity, kMoverClass);
     if (AnimatedCharacter* character = mCharacter) {
         mNumParts = 0;
         for (s32 i = 0; i < GetSource()->mNumParts; i++) {
-            u32 part = LookupName632F00((Owner632F00*)character, &GetSource()->mParts[i].mName, 3);
+            u32 part = LookupName(character, &GetSource()->mParts[i].mName, 3);
             mParts[mNumParts++] = part;
             if (part != kNoPart)
                 SetHandleFlag((FlagTableOwner*)character, part, GetSource()->mParts[i].mIsVisible);

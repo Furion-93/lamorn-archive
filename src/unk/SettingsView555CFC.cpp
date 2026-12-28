@@ -1,10 +1,10 @@
 // The settings an object uses: the second source (+0x38) when it is set and holds any, else the first
 // (+0x30); with neither, a freshly reset settings block on the stack (its buffer released again) whose
 // address is returned anyway, as in the original. Names are guesses.
+#include "util/Bytes.h"
 #include "util/DefaultId20.h"
 
 void Free(void* ptr);  // 0x7100002A38
-void ZeroBytes(void* dst, int value, size_t size) __asm__("memset");
 
 struct SharedBuf {
     u64 unk00;
@@ -47,7 +47,7 @@ struct SettingsView {
     Settings* mB;
 };
 
-struct Obj555CFC {
+struct Object {
     u8 unk00[0x30];
     SourceA* mSourceA;  // 0x30
     SourceB* mSourceB;  // 0x38
@@ -56,7 +56,7 @@ struct Obj555CFC {
 };
 
 // 0x7100555CFC
-SettingsView Obj555CFC::View() {  // hot
+SettingsView Object::View() {  // hot
     if (SourceB* b = mSourceB) {
         if (b->mCount >= 1)
             return {nullptr, b->mItems};
@@ -65,7 +65,7 @@ SettingsView Obj555CFC::View() {  // hot
             return {a->mItems, nullptr};
     }
     Settings s;
-    ZeroBytes(&s, 0, sizeof(s));
+    FillBytes(&s, 0, sizeof(s));
     InitSettings(&s);
     if (s.mBuf != nullptr) {  // cold
         if (__atomic_sub_fetch(&s.mBuf->mRefCount, 1, __ATOMIC_SEQ_CST) == 0)  // cold

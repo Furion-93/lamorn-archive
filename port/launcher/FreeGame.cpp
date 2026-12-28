@@ -451,6 +451,7 @@ constexpr int kSettled = 4;                                // half seconds in a 
 // expansions made of it. Here it comes with the first shot, once, on top of them. Remembered in kHunts' last bit
 constexpr Guid kHunts("5c43f9f0947f41469472001214e8eb7a");  // in every save, and nothing in the game asks for it: a bit for each bounty collected
 constexpr int kFirstAmmo = 30, kAmmoBit = 1 << 30;
+bool gHadFire = false;  // the Fire Shot was there at the last step
 bool GAME FirstAmmo(u8* world) {  // true: it was given now
     int* done = Variable(world, kHunts);
     const Stock s = Find(InventoryOf(world), kShotAmmo);
@@ -1518,6 +1519,7 @@ int mp4x_finds_of(const char* text, u32* items, int most) {
 bool mp4x_paused(const u8* world) { return PauseOpen(world); }
 
 u64 __wrap__ZN6CWorld18UpdateSaveRequestsEv(u8* world, float seconds) {
+    gHadFire = Has(world, kFire) == 1;
     port::nvn::gl::MenuOpen(PauseOpen(world));
     if (Shared(world) && Position(world)) {
         mp4x_bike_radio(world, Ms());
@@ -1597,7 +1599,10 @@ u64 __wrap_Fn_71003F5DC0(u8* radio, u8* world, u64 from, const u32* id) {
 
 // The Fire Chip's scene gives the first ammo: ours, which adds; and nothing when it came before
 bool mp4x_first_ammo(u8* component, u8* world, const u8* message) {
-    if (!freegame::Active() || At<u32>(message, 8) != kShotAmmo || (At<u8>(component, kState) & 0xF8) != 0xD8) return false;
+    // With "chips at once" it came where the chip was, and Myles' scene in Base Camp comes later: it would set a maximum that has grown since back to 30.
+    // Both give the shot in the same step as the ammo, so only the second one finds it there from the step before
+    if (At<u32>(message, 8) != kShotAmmo || (At<u8>(component, kState) & 0xF8) != 0xD8) return false;
+    if (!freegame::Active()) return gHadFire && !port::settings::AtStart(port::settings::Randomizer) && Find(InventoryOf(world), kShotAmmo).capacity >= (float)At<int>(message, 28);
     if (!Variable(world, kHunts) || !Find(InventoryOf(world), kShotAmmo).key) return false;
     FirstAmmo(world);
     return true;

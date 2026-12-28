@@ -8,28 +8,28 @@ void ReadProperties450F94(void* out, CInputStream& in, const LooseDataScope& sco
 
 struct PropsC16F10 {
     u8 _00[0x8];
-    IdAndGuid mUnk08;     // 0x08
+    IdAndGuid mIdGuid08;     // 0x08
     u8 _1C[0x4];
-    StreamString mUnk20;  // 0x20
-    StreamString mUnk38;  // 0x38
-    u8 mUnk50[0x108];     // 0x50
-    u8 mUnk158[0x8];      // 0x158
-    u32 mUnk160;          // 0x160
-    f32 mUnk164;          // 0x164
-    f32 mUnk168;          // 0x168
-    f32 mUnk16C;          // 0x16C
-    bool mUnk170;         // 0x170
-    bool mUnk171;         // 0x171
-    bool mUnk172;         // 0x172
-    bool mUnk173;         // 0x173
-    bool mUnk174;         // 0x174
-    bool mUnk175;         // 0x175
-    bool mUnk176;         // 0x176
-    bool mUnk177;         // 0x177
-    bool mUnk178;         // 0x178
-    bool mUnk179;         // 0x179
-    bool mUnk17A;         // 0x17A
-    bool mUnk17B;         // 0x17B
+    StreamString mString20;  // 0x20
+    StreamString mString38;  // 0x38
+    u8 mUnk50[0x108];        // 0x50
+    u8 mProps158[0x8];       // 0x158
+    u32 mUnk160;             // 0x160
+    f32 mUnk164;             // 0x164
+    f32 mUnk168;             // 0x168
+    f32 mUnk16C;             // 0x16C
+    bool mUnk170;            // 0x170
+    bool mUnk171;            // 0x171
+    bool mUnk172;            // 0x172
+    bool mUnk173;            // 0x173
+    bool mUnk174;            // 0x174
+    bool mUnk175;            // 0x175
+    bool mUnk176;            // 0x176
+    bool mUnk177;            // 0x177
+    bool mUnk178;            // 0x178
+    bool mUnk179;            // 0x179
+    bool mUnk17A;            // 0x17A
+    bool mUnk17B;            // 0x17B
 };
 
 void ReadPropsC16F10(PropsC16F10* p, CInputStream& in, const LooseDataScope& scope);
@@ -60,7 +60,7 @@ void ReadPropsC16F10(PropsC16F10* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mIdGuid08 = tmp;
             }
             break;
         case 0x0F85709D:
@@ -76,10 +76,10 @@ void ReadPropsC16F10(PropsC16F10* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnk172, in, scope);
             break;
         case 0x322B2B5A:
-            ReadProperties450F94(&p->mUnk158, in, scope);
+            ReadProperties450F94(&p->mProps158, in, scope);
             break;
         case 0x13D4BDDF:
-            ReadString(&p->mUnk38, in, scope);
+            ReadString(&p->mString38, in, scope);
             break;
         case 0xBDAC6768:
             ReadFloat(&p->mUnk16C, in, scope);
@@ -106,7 +106,7 @@ void ReadPropsC16F10(PropsC16F10* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnk171, in, scope);
             break;
         case 0x072B2507:
-            ReadString(&p->mUnk20, in, scope);
+            ReadString(&p->mString20, in, scope);
             break;
         default:
             in.Skip(size);

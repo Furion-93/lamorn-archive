@@ -3,9 +3,9 @@
 #include "stream/PropertyCurve.h"
 
 struct PropsACB458 {
-    StreamCurve mUnk00;  // 0x00
-    f32 mUnk30;          // 0x30
-    f32 mUnk34;          // 0x34
+    StreamCurve mCurve00;  // 0x00
+    f32 mUnk30;            // 0x30
+    f32 mUnk34;            // 0x34
 };
 
 void ReadPropsACB458(PropsACB458* p, CInputStream& in, const LooseDataScope& scope);
@@ -21,7 +21,7 @@ void ReadPropsACB458(PropsACB458* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnk30, in, scope);
             break;
         case 0x1DE55DAF:
-            ReadCurveInto(&p->mUnk00, in, scope);
+            ReadCurveInto(&p->mCurve00, in, scope);
             break;
         case 0x2D7B2DD1:
             ReadFloat(&p->mUnk34, in, scope);

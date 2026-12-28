@@ -1,9 +1,5 @@
 // Constructor: a vector + weight 1, zeroed state and two copies of a default vector. Names are guesses.
-#include "types.h"
-
-struct Vec3 {
-    f32 x, y, z;
-};
+#include "math/Types.h"
 
 extern const Vec3 kVecA __asm__("g_71013BFAAC");  // 0x71013BFAAC
 extern const Vec3 kVecB __asm__("g_71013BFAC4");  // 0x71013BFAC4

@@ -1,5 +1,6 @@
 // Fires once when two points are close enough: within the outer radius times a factor, or within the inner one. It also
 // resets three members of a linked component. Names are guesses.
+#include "math/Types.h"
 #include "ui/Component.h"
 
 struct ParamSet;
@@ -7,10 +8,6 @@ struct EntityWorld;
 struct EntityBase;
 EntityBase* FindLinked(const ParamSet& params,
                        EntityWorld* world) __asm__("_Z16FindEntity557010RK8ParamSetP11EntityWorld");  // 0x7100557010
-
-struct Vec3 {
-    f32 x, y, z;
-};
 
 struct LinkedTarget {
     u8 unk0000[0x25D0];

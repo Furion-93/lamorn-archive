@@ -49,16 +49,6 @@ public:
     u32 mState;              // 0x8C
 };
 
-struct StateEventSlot {
-    StateEventTarget* ptr;
-    u64 _08;
-};
-
-struct StateEventWorld {
-    u8 _00[0x570160];
-    StateEventSlot slots[1];  // 0x570160, indexed by handle & 0x1FFFF
-};
-
 // a component handle, passed as a one-word struct
 struct EntityHandle5EE138 {
     u32 value;

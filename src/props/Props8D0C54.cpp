@@ -10,21 +10,21 @@ void ReadProperties450F94(void* out, CInputStream& in, const LooseDataScope& sco
 
 struct Props8D0C54 {
     u8 _00[0x8];
-    IdAndGuid mUnk08;      // 0x08
-    u8 mUnk1C[0x8];        // 0x1C
-    u8 mUnk24[0x8];        // 0x24
-    u8 mUnk2C[0xC];        // 0x2C
-    u8 mUnk38[0x108];      // 0x38
-    u8 mUnk140[0x8];       // 0x140
-    StreamString mUnk148;  // 0x148
-    f32 mUnk160;           // 0x160
-    bool mUnk164;          // 0x164
-    bool mUnk165;          // 0x165
-    bool mUnk166;          // 0x166
-    bool mUnk167;          // 0x167
-    bool mUnk168;          // 0x168
-    bool mUnk169;          // 0x169
-    bool mUnk16A;          // 0x16A
+    IdAndGuid mIdGuid08;      // 0x08
+    u8 mProps1C[0x8];         // 0x1C
+    u8 mProps24[0x8];         // 0x24
+    u8 mProps2C[0xC];         // 0x2C
+    u8 mUnk38[0x108];         // 0x38
+    u8 mProps140[0x8];        // 0x140
+    StreamString mString148;  // 0x148
+    f32 mUnk160;              // 0x160
+    bool mUnk164;             // 0x164
+    bool mUnk165;             // 0x165
+    bool mUnk166;             // 0x166
+    bool mUnk167;             // 0x167
+    bool mUnk168;             // 0x168
+    bool mUnk169;             // 0x169
+    bool mUnk16A;             // 0x16A
 };
 
 void ReadProps8D0C54(Props8D0C54* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71008D0C54");
@@ -37,10 +37,10 @@ void ReadProps8D0C54(Props8D0C54* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();
         switch (id) {
         case 0xFEC6E31F:
-            ReadProperties450F94(&p->mUnk24, in, scope);
+            ReadProperties450F94(&p->mProps24, in, scope);
             break;
         case 0xDEEC8EF2:
-            ReadProperties450F94(&p->mUnk1C, in, scope);
+            ReadProperties450F94(&p->mProps1C, in, scope);
             break;
         case 0x338DF848:
             ReadBool(&p->mUnk168, in, scope);
@@ -61,10 +61,10 @@ void ReadProps8D0C54(Props8D0C54* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnk164, in, scope);
             break;
         case 0x130831EA:
-            ReadProperties450F94(&p->mUnk140, in, scope);
+            ReadProperties450F94(&p->mProps140, in, scope);
             break;
         case 0x844ED43C:
-            LoadProps804FB0(&p->mUnk2C, in, scope);
+            LoadProps804FB0(&p->mProps2C, in, scope);
             break;
         case 0xD5A96523:
             ReadBool(&p->mUnk169, in, scope);
@@ -73,7 +73,7 @@ void ReadProps8D0C54(Props8D0C54* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mIdGuid08 = tmp;
             }
             break;
         case 0x470A718C:
@@ -83,7 +83,7 @@ void ReadProps8D0C54(Props8D0C54* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnk166, in, scope);
             break;
         case 0xD27341EC:
-            ReadString(&p->mUnk148, in, scope);
+            ReadString(&p->mString148, in, scope);
             break;
         default:
             in.Skip(size);

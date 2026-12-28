@@ -3,28 +3,28 @@
 
 class Elem {
 public:
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
-    virtual void V18();
-    virtual void V20();
-    virtual void V28();
-    virtual void V30();
-    virtual void V38();
+    virtual void Unk00();
+    virtual void Unk08();
+    virtual void Unk10();
+    virtual void Unk18();
+    virtual void Unk20();
+    virtual void Unk28();
+    virtual void Unk30();
+    virtual void Unk38();
     virtual void Update(f32 dt, void* ctx);  // 0x40
 };
 
-struct ArrayOwnerDA474C {
+struct ArrayOwner {
     u8 _00[0x28];
     s32 mCount;    // 0x28
     Elem** mData;  // 0x30
 
-    void UpdateAll(f32 dt, void* ctx);  // 0x7100DA474C
+    void UpdateAll(f32 dt, void* ctx) __asm__("_ZN16ArrayOwnerDA474C9UpdateAllEfPv");  // 0x7100DA474C
 };
 
 // M: clang tail-merges the final ret into the early-return ret (b instead of ret)
 // 0x7100DA474C
-void ArrayOwnerDA474C::UpdateAll(f32 dt, void* ctx) {  // hot 10000
+void ArrayOwner::UpdateAll(f32 dt, void* ctx) {  // hot 10000
     if (mCount == 0)
         return;  // hot
     Elem** it = mData;  // warm 600

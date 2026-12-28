@@ -3,8 +3,8 @@
 #include "stream/PropertyReaders.h"
 
 struct PropsCCE980 {
-    IdAndGuid mUnk00;  // 0x00
-    f32 mUnk14;        // 0x14
+    IdAndGuid mIdGuid00;  // 0x00
+    f32 mUnk14;           // 0x14
 };
 
 void ReadPropsCCE980(PropsCCE980* p, CInputStream& in, const LooseDataScope& scope);
@@ -20,7 +20,7 @@ void ReadPropsCCE980(PropsCCE980* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;  // count 10000
                 ReadIdAndGuid(&tmp, in);  // count 10000
-                p->mUnk00 = tmp;  // count 10000
+                p->mIdGuid00 = tmp;  // count 10000
             }
             break;  // count 10000
         case 0x845A2FB9:

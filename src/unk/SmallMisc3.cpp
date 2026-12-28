@@ -1,6 +1,9 @@
 // Small unrelated functions (batch 3). Names are guesses.
+#include "game/ComponentTypes.h"
 #include "types.h"
+#include "util/DefaultId20.h"
 #include "util/Opaque.h"
+#include "util/OwnedObject.h"
 
 struct VirtualChild {
     virtual void Unk00();
@@ -9,17 +12,17 @@ struct VirtualChild {
     virtual void Stop();  // vtable +0x18
 };
 
-struct StateOwnerDD7098 {
+struct StateOwner {
     u8 unk00[0x8];
     u8 mState;  // 0x08
     u8 unk09[0x11F];
     VirtualChild* mChild;  // 0x128
 
-    void StopChild();  // 0x7100DD7098
+    void StopChild() __asm__("_ZN16StateOwnerDD70989StopChildEv");  // 0x7100DD7098
 };
 
 // 0x7100DD7098
-void StateOwnerDD7098::StopChild() {
+void StateOwner::StopChild() {
     if (mChild) {
         mChild->Stop();
         mState = 2;
@@ -32,7 +35,7 @@ struct ArrayBundle;
 void DestroyArrayBundle(ArrayBundle* b) __asm__("_ZN11ArrayBundleD1Ev");  // 0x71003B90C4
 
 // an ArrayBundle (0xB0 bytes) followed by an owned object and three heap buffers
-struct BundleBuffersE3B80C {
+struct BundleBuffers {
     u8 mBundle[0xB0];  // 0x00, ArrayBundle
     void* mOwned;      // 0xB0
     u8 unkB8[0x8];
@@ -42,11 +45,11 @@ struct BundleBuffersE3B80C {
     u8 unkD8[0x8];
     void* mBufE0;  // 0xE0
 
-    void Destroy();  // 0x7100E3B80C
+    void Destroy() __asm__("_ZN19BundleBuffersE3B80C7DestroyEv");  // 0x7100E3B80C
 };
 
 // 0x7100E3B80C
-void BundleBuffersE3B80C::Destroy() {
+void BundleBuffers::Destroy() {
     Free(mBufE0);
     Free(mBufD0);
     Free(mBufC0);
@@ -72,15 +75,15 @@ struct FloatMapNode {
     f32 mValue;  // 0x24
 };
 
-struct FloatMapOwnerA9FEC4 {
+struct FloatMapOwner {
     u8 unk00[0xD0];
     FloatMapNode* mRoot;  // 0xD0
 
-    f32 Find(u32 key) const;  // 0x7100A9FEC4
+    f32 Find(u32 key) const __asm__("_ZNK19FloatMapOwnerA9FEC44FindEj");  // 0x7100A9FEC4
 };
 
 // 0x7100A9FEC4
-f32 FloatMapOwnerA9FEC4::Find(u32 key) const {
+f32 FloatMapOwner::Find(u32 key) const {
     FloatMapNode* node = mRoot;
     if (!node)
         return 0.0f;  // hot
@@ -100,22 +103,21 @@ f32 FloatMapOwnerA9FEC4::Find(u32 key) const {
     return 0.0f;  // warm 10
 }
 
-
 struct OwnedEntry {
     u64 mKey;     // 0x00
     void* mData;  // 0x08
 };
 
-struct OwnedEntriesA2CA54 {
+struct OwnedEntries {
     s32 mCount;            // 0x00
     OwnedEntry* mEntries;  // 0x08
 
-    void Free();  // 0x7100A2CA54
+    void Free() __asm__("_ZN18OwnedEntriesA2CA544FreeEv");  // 0x7100A2CA54
 };
 
 // M: the original places the loop after the tail call to Free (clang keeps it inline).
 // 0x7100A2CA54
-void OwnedEntriesA2CA54::Free() {
+void OwnedEntries::Free() {
     OwnedEntry* data = mEntries;  // hot
     s32 count = mCount;
     if (count != 0) {
@@ -133,16 +135,16 @@ struct Info {
     u32 mValue;  // 0x18
 };
 
-struct OwnerAFFA60 {
+struct Owner {
     u8 unk00[0x88];
     EntityBase* mEntity;  // 0x88
 
-    u32 GetValue();  // 0x7100AFFA60
+    u32 GetValue() __asm__("_ZN11OwnerAFFA608GetValueEv");  // 0x7100AFFA60
 };
 
 // 0x7100AFFA60
-u32 OwnerAFFA60::GetValue() {
-    if (mEntity->GetTypeId() != 0xA6491363)
+u32 Owner::GetValue() {
+    if (mEntity->GetTypeId() != kPhasedHealthClass)
         return 1;  // cold
     return (*(Info**)((u8*)mEntity + 8))->mValue;
 }
@@ -153,18 +155,18 @@ struct Snapshot {
     u32 mExtra;  // 0x0C
 };
 
-struct SnapshotsE7B3DC {
+struct Snapshots {
     u8 unk00[0x18];
     u64 mValue;  // 0x18
     u32 mCount;  // 0x20
     u8 unk24[0x4];
     Snapshot mSnaps[3];  // 0x28
 
-    void Capture(u8 mask);  // 0x7100E7B3DC
+    void Capture(u8 mask) __asm__("_ZN15SnapshotsE7B3DC7CaptureEh");  // 0x7100E7B3DC
 };
 
 // 0x7100E7B3DC
-void SnapshotsE7B3DC::Capture(u8 mask) {
+void Snapshots::Capture(u8 mask) {
     if (mask & 1) {
         mSnaps[0].mValue = mValue;  // warm 500
         mSnaps[0].mCount = mCount;  // warm 500
@@ -189,16 +191,16 @@ struct Block {
     Block* mNext;  // 0x18
 };
 
-struct BucketsB41080 {
+struct Buckets {
     u8 unk00[0x60];
     Block* mBuckets[20];  // 0x60
 
-    u64 LargestBlock() const;  // 0x7100B41080
+    u64 LargestBlock() const __asm__("_ZNK13BucketsB4108012LargestBlockEv");  // 0x7100B41080
 };
 
 // M: the original recomputes this + i * 8 per bucket and returns through one shared ret.
 // 0x7100B41080
-u64 BucketsB41080::LargestBlock() const {
+u64 Buckets::LargestBlock() const {
     u64 best = 0;
     u64 i = 19;
     do {
@@ -220,15 +222,15 @@ struct OptionalRes {
     u8 mHasRes;  // 0x18
 };
 
-struct OptionalResArrayA89FF8 {
+struct OptionalResArray {
     s32 mCount;                  // 0x00
     OptionalRes* mItems;  // 0x08
 
-    void Free();  // 0x7100A89FF8
+    void Free() __asm__("_ZN22OptionalResArrayA89FF84FreeEv");  // 0x7100A89FF8
 };
 
 // 0x7100A89FF8
-void OptionalResArrayA89FF8::Free() {
+void OptionalResArray::Free() {
     OptionalRes* items = mItems;  // hot
     s32 count = mCount;
     if (count != 0) {
@@ -242,14 +244,9 @@ void OptionalResArrayA89FF8::Free() {
     ::Free(items);
 }
 
-struct OwnedPoly {
-    virtual void Unk00();
-    virtual void Delete();  // +0x08
-};
-
 struct OwnedPolyListA7F758 {
-    s32 mCount;                    // 0x00
-    OwnedPoly* mItems[1];  // 0x08, mCount entries
+    s32 mCount;              // 0x00
+    OwnedObject* mItems[1];  // 0x08, mCount entries
 
     void Clear();  // 0x7100A7F758
 };
@@ -259,7 +256,7 @@ struct OwnedPolyListA7F758 {
 void OwnedPolyListA7F758::Clear() {
 #pragma nounroll
     for (s64 i = 0; i < mCount; i++) {
-        if (OwnedPoly* obj = mItems[i]) {
+        if (OwnedObject* obj = mItems[i]) {
             mItems[i] = nullptr;  // cold
             obj->Delete();  // cold
         }
@@ -267,8 +264,8 @@ void OwnedPolyListA7F758::Clear() {
 }
 
 struct OwnedPolyListAB1A24 {
-    s32 mCount;                    // 0x00
-    OwnedPoly* mItems[1];  // 0x08, mCount entries
+    s32 mCount;              // 0x00
+    OwnedObject* mItems[1];  // 0x08, mCount entries
 
     void Clear();  // 0x7100AB1A24
 };
@@ -277,7 +274,7 @@ struct OwnedPolyListAB1A24 {
 void OwnedPolyListAB1A24::Clear() {
 #pragma nounroll
     for (s64 i = 0; i < mCount; i++) {
-        if (OwnedPoly* obj = mItems[i]) {  // count 3000
+        if (OwnedObject* obj = mItems[i]) {  // count 3000
             mItems[i] = nullptr;
             obj->Delete();
         }
@@ -286,9 +283,8 @@ void OwnedPolyListAB1A24::Clear() {
 
 struct ValueRange;
 void ResetValueRange(ValueRange* r) __asm__("Fn_7100226710");  // 0x7100226710
-const void* GetDefaultBlock() __asm__("Fn_71001CFE90");        // 0x71001CFE90, 0x14 bytes
 
-struct RangePairs11D22E4 {
+struct RangePairs {
     u8 mRangeA[0x30];   // 0x00, ValueRange
     u8 mBlockA[0x18];   // 0x30, 0x14 bytes copied from the default
     u8 mRangeB[0x30];   // 0x48
@@ -296,11 +292,11 @@ struct RangePairs11D22E4 {
     u8 mBlockB[0x18];   // 0xA8
     u8 mRangeD[0x30];   // 0xC0
 
-    void Init();  // 0x71011D22E4
+    void Init() __asm__("_ZN17RangePairs11D22E44InitEv");  // 0x71011D22E4
 };
 
 // 0x71011D22E4
-void RangePairs11D22E4::Init() {
+void RangePairs::Init() {
     ResetValueRange((ValueRange*)mRangeA);
     __builtin_memcpy(mBlockA, GetDefaultBlock(), 0x14);
     ResetValueRange((ValueRange*)mRangeB);
@@ -334,15 +330,15 @@ struct InlineRange {
     }
 };
 
-struct RangeSetA4BB34 {
+struct RangeSet {
     u32 mCount;  // 0x00
     InlineRange mRanges[4];  // 0x08
 
-    void Init();  // 0x7100A4BB34
+    void Init() __asm__("_ZN14RangeSetA4BB344InitEv");  // 0x7100A4BB34
 };
 
 // 0x7100A4BB34
-void RangeSetA4BB34::Init() {
+void RangeSet::Init() {
     mCount = 4;
     for (InlineRange& r : mRanges)
         r.Reset();
@@ -355,17 +351,17 @@ struct RectEntry {
     s32 mMaxY;  // 0x0C
 };
 
-struct RectList1031810 {
+struct RectList {
     u8 unk00[0x10];
     s32 mCount;         // 0x10
     RectEntry* mRects;  // 0x18
 
-    bool Contains(const u8* pos) const;  // 0x7101031810
+    bool Contains(const u8* pos) const __asm__("_ZNK15RectList10318108ContainsEPKh");  // 0x7101031810
 };
 
 // M: the original tests the x range with one ccmp and walks the entries with two pointers.
 // 0x7101031810
-bool RectList1031810::Contains(const u8* pos) const {
+bool RectList::Contains(const u8* pos) const {
     if (mCount == 0)
         return false;
     s32 x = pos[0];
@@ -414,17 +410,17 @@ struct QueryNode {
     QueryTarget* mTarget;  // 0x10
 };
 
-struct QueryListD45000 {
+struct QueryList {
     u8 unk00[0x50];
     QueryNode* mHead;  // 0x50
 
-    void RunAll();  // 0x7100D45000
-    void RunAllWith(void* arg);  // 0x7100D44E14
+    void RunAll() __asm__("_ZN15QueryListD450006RunAllEv");                     // 0x7100D45000
+    void RunAllWith(void* arg) __asm__("_ZN15QueryListD4500010RunAllWithEPv");  // 0x7100D44E14
 };
 
 // the original keeps the query kind in a callee-saved register (Opaque)
 // 0x7100D44E14
-void QueryListD45000::RunAllWith(void* arg) {
+void QueryList::RunAllWith(void* arg) {
     u32 kind = Opaque(0x1Au);
 #pragma nounroll
     for (QueryNode* n = mHead; n; n = n->mNext) {  // hot
@@ -437,7 +433,7 @@ void QueryListD45000::RunAllWith(void* arg) {
 }
 
 // 0x7100D45000
-void QueryListD45000::RunAll() {
+void QueryList::RunAll() {
     u32 kind = Opaque(0x1Au);
 #pragma nounroll
     for (QueryNode* n = mHead; n; n = n->mNext) {  // hot
@@ -496,14 +492,14 @@ void EnterState(StateObj* obj, SavedState* saved) {
 }
 
 class DelegateTarget;
-struct ToggleAB415C;
+struct Toggle;
 
-struct ToggleAB415C {
+struct Toggle {
     u8 unk00[0x64];
     f32 mValue;  // 0x64
     u8 unk68[0xE8];
-    DelegateTarget* mObj;  // 0x150
-    void (DelegateTarget::*mOnChange)(void* ctx, ToggleAB415C* self, u32 unk);  // 0x158
+    DelegateTarget* mObj;                                                 // 0x150
+    void (DelegateTarget::*mOnChange)(void* ctx, Toggle* self, u32 unk);  // 0x158
     u8 unk168[0x98];
     u64 mTimer;  // 0x200
     f32 mTarget;  // 0x208
@@ -511,13 +507,13 @@ struct ToggleAB415C {
     bool mRequested;  // 0x230
     u8 mState;        // 0x231
 
-    void Set(void* ctx, bool on);  // 0x7100AB415C
+    void Set(void* ctx, bool on) __asm__("_ZN12ToggleAB415C3SetEPvb");  // 0x7100AB415C
 };
-static_assert(__builtin_offsetof(ToggleAB415C, mState) == 0x231);
+static_assert(__builtin_offsetof(Toggle, mState) == 0x231);
 
 // M: clang reuses `on` for mState after the equal compare and sets x19 only on the call path.
 // 0x7100AB415C
-void ToggleAB415C::Set(void* ctx, bool on) {
+void Toggle::Set(void* ctx, bool on) {
     if (mState != on)
         (mObj->*mOnChange)(ctx, this, 0);  // cold
     mTarget = mState ? mValue : 0.0f;
@@ -555,18 +551,18 @@ void StepPingPong(f32* t, s32* dir, bool wrap) {
     }
 }
 
-struct U32ArrayA52A94 {
+struct U32Array {
     s32 mCount;  // 0x00
     u32* mData;  // 0x08
 
     u32* End() const { return mData + mCount; }
-    void Remove(u32 value);  // 0x7100A52A94
+    void Remove(u32 value) __asm__("_ZN14U32ArrayA52A946RemoveEj");  // 0x7100A52A94
 };
 
 // erases the first entry equal to value (which must be present)
 // M: block order of the search loop and one extra register move for the new count.
 // 0x7100A52A94
-void U32ArrayA52A94::Remove(u32 value) {
+void U32Array::Remove(u32 value) {
     u32* data = mData;
     u32* end = data + mCount;  // hot
     u32* it = data;
@@ -582,7 +578,6 @@ void U32ArrayA52A94::Remove(u32 value) {
         data[index++] = *src++;
     mCount = (s32)index;
 }
-
 
 struct Key {
     u32 mId;  // 0x00
@@ -628,7 +623,7 @@ void ReserveVec8(ShapeVec8* vec, u64 count) __asm__("Fn_7100685438");  // 0x7100
 void PushBackVec8(ShapeVec8* vec, const u64* value) __asm__("Fn_710125DEF0");  // 0x710125DEF0
 
 // a small inline list of 8-byte entries that moves to a heap vector once it gets large
-struct SpillList125DE78 {
+struct SpillList {
     u8 unk00[0x4];
     u8 mSpilled;  // 0x04
     u8 unk05[0x3];
@@ -637,13 +632,13 @@ struct SpillList125DE78 {
     ShapeVec8 mVec;      // 0x60
     u64* mData;          // 0x70
 
-    void Spill(u64 needed);  // 0x710125DE78
+    void Spill(u64 needed) __asm__("_ZN16SpillList125DE785SpillEm");  // 0x710125DE78
 };
-static_assert(__builtin_offsetof(SpillList125DE78, mVec) == 0x60);
+static_assert(__builtin_offsetof(SpillList, mVec) == 0x60);
 
 // m: two independent instructions scheduled in the other order.
 // 0x710125DE78
-void SpillList125DE78::Spill(u64 needed) {
+void SpillList::Spill(u64 needed) {
     if (needed < 11)
         return;
     if (mSpilled)
@@ -664,17 +659,17 @@ void SpillList125DE78::Spill(u64 needed) {
 
 #include "util/FastMath.h"
 
-struct SphereA081F0 {
+struct Sphere {
     u8 unk00[0x544];
     f32 mCenter[3];  // 0x544
     f32 mRadius;     // 0x550
 
-    f32 SignedDistance(const f32* p) const;  // 0x7100A081F0
+    f32 SignedDistance(const f32* p) const __asm__("_ZNK12SphereA081F014SignedDistanceEPKf");  // 0x7100A081F0
 };
 
 // radius minus the distance of p from the center (positive inside)
 // 0x7100A081F0
-f32 SphereA081F0::SignedDistance(const f32* p) const {
+f32 Sphere::SignedDistance(const f32* p) const {
     f32 dx = p[0] - mCenter[0];
     f32 dy = p[1] - mCenter[1];
     f32 dz = p[2] - mCenter[2];
@@ -695,15 +690,15 @@ struct RefEntry {
     u64 unk18;
 };
 
-struct RefEntryArrayBA13D8 {
+struct RefEntryArray {
     s32 mCount;          // 0x00
     RefEntry* mEntries;  // 0x08
 
-    void Free();  // 0x7100BA13D8
+    void Free() __asm__("_ZN19RefEntryArrayBA13D84FreeEv");  // 0x7100BA13D8
 };
 
 // 0x7100BA13D8
-void RefEntryArrayBA13D8::Free() {  // hot 10000
+void RefEntryArray::Free() {  // hot 10000
     RefEntry* items = mEntries;  // hot
     s32 count = mCount;
     if (count != 0) {

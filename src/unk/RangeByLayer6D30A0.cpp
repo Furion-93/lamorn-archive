@@ -12,7 +12,7 @@ struct Range {
     s64 mEnd;
 };
 
-struct List6D30A0 {
+struct List {
     u8 _00[0x10];
     s32 mCount;     // 0x10
     u8 _14[4];
@@ -23,7 +23,7 @@ struct List6D30A0 {
 
 // M: lower_bound eor form (len + ~half via eor with -1) and the empty-list block placement
 // 0x71006D30A0
-Range List6D30A0::RangeOf(u8 layer) {
+Range List::RangeOf(u8 layer) {
     if (layer == 0xFF)
         return {0, mCount};  // cold
     Item** begin = mItems;

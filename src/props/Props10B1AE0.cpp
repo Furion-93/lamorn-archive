@@ -4,10 +4,10 @@
 
 struct Props10B1AE0 {
     u8 _00[0x8];
-    StreamCurve mUnk08;  // 0x08
-    StreamCurve mUnk38;  // 0x38
-    StreamCurve mUnk68;  // 0x68
-    StreamCurve mUnk98;  // 0x98
+    StreamCurve mCurve08;  // 0x08
+    StreamCurve mCurve38;  // 0x38
+    StreamCurve mCurve68;  // 0x68
+    StreamCurve mCurve98;  // 0x98
 };
 
 void ReadProps10B1AE0(Props10B1AE0* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71010B1AE0");
@@ -20,16 +20,16 @@ void ReadProps10B1AE0(Props10B1AE0* p, CInputStream& in, const LooseDataScope& s
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0xFA9602A9:
-            ReadCurveInto(&p->mUnk08, in, scope);  // count 10000
+            ReadCurveInto(&p->mCurve08, in, scope);  // count 10000
             break;  // count 10000
         case 0x67B69D1C:
-            ReadCurveInto(&p->mUnk38, in, scope);  // count 10000
+            ReadCurveInto(&p->mCurve38, in, scope);  // count 10000
             break;  // count 10000
         case 0x9BB47604:
-            ReadCurveInto(&p->mUnk68, in, scope);  // count 10000
+            ReadCurveInto(&p->mCurve68, in, scope);  // count 10000
             break;  // count 10000
         case 0x147CDA2F:
-            ReadCurveInto(&p->mUnk98, in, scope);  // count 10000
+            ReadCurveInto(&p->mCurve98, in, scope);  // count 10000
             break;  // count 10000
         default:
             in.Skip(size);  // count 10000

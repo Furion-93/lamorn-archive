@@ -59,7 +59,7 @@ void StartGameState(GameState* state, const RoomsHandle* rooms, GameStart* start
     IdOf(state->mLevel) = IdOf(start->mLevel);
     state->mLevelTag = GetLevelTag(gModuleRegistry, state->mLevel);
     IdOf(state->mSavedLevel) = IdOf(state->mLevel);
-    new (&state->mUnk7F5A8) TextSlot(kUnkEmptyText);
+    new (&state->mUnk7F5A8) TextSlot(kEmptyString);
     new (&state->mSession) MadeSession(MakeSessionOf(state->mLevelTag));
     SetRooms(&state->mRooms, rooms);
     ClearVariables(state);

@@ -7,27 +7,27 @@ struct Box {
     f32 mBounds[6];  // min x, y, z, max x, y, z
 };
 
-struct V3_170AA0 {
+struct Vec3 {
     f32 v[3];
 };
 
 struct Poly {
     s32 mCount;
-    V3_170AA0 mPoints[10];
+    Vec3 mPoints[10];
 };
 static_assert(sizeof(Poly) == 0x7C);
 
-static inline bool Inside(const Box* b, const V3_170AA0* p) {
+static inline bool Inside(const Box* b, const Vec3* p) {
     return p->v[0] >= b->mBounds[0] && p->v[0] <= b->mBounds[3] && p->v[1] >= b->mBounds[1] &&
            p->v[1] <= b->mBounds[4] && p->v[2] >= b->mBounds[2] && p->v[2] <= b->mBounds[5];
 }
 
-bool TriangleBoxOverlap(const Box* box, const V3_170AA0* a, const V3_170AA0* b,
-                        const V3_170AA0* c) __asm__("fn_7100170AA0");
+bool TriangleBoxOverlap(const Box* box, const Vec3* a, const Vec3* b,
+                        const Vec3* c) __asm__("fn_7100170AA0");
 
 // 0x7100170AA0
-bool TriangleBoxOverlap(const Box* box, const V3_170AA0* a, const V3_170AA0* b,
-                        const V3_170AA0* c) {
+bool TriangleBoxOverlap(const Box* box, const Vec3* a, const Vec3* b,
+                        const Vec3* c) {
     if (Inside(box, a) || Inside(box, b) || Inside(box, c))
         return true;
     Poly polys[2];
@@ -50,8 +50,8 @@ bool TriangleBoxOverlap(const Box* box, const V3_170AA0* a, const V3_170AA0* b,
         }
         s32 n = in->mCount;
         for (s32 i = 0; i < n; ++i) {
-            const V3_170AA0* cur = &in->mPoints[i];
-            const V3_170AA0* next = &in->mPoints[i == n - 1 ? 0 : i + 1];
+            const Vec3* cur = &in->mPoints[i];
+            const Vec3* next = &in->mPoints[i == n - 1 ? 0 : i + 1];
             bool curIn = sign * cur->v[axis] >= plane;
             if (curIn)
                 out->mPoints[out->mCount++] = *cur;
@@ -67,7 +67,7 @@ bool TriangleBoxOverlap(const Box* box, const V3_170AA0* a, const V3_170AA0* b,
                         t = 1.0f;
                 }
                 f32 u = 1.0f - t;
-                V3_170AA0* o = &out->mPoints[out->mCount];
+                Vec3* o = &out->mPoints[out->mCount];
                 o->v[0] = cur->v[0] * u + t * next->v[0];
                 o->v[1] = cur->v[1] * u + t * next->v[1];
                 o->v[2] = cur->v[2] * u + t * next->v[2];

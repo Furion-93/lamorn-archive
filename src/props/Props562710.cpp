@@ -5,18 +5,18 @@
 void ReadProps562D00(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100562D00");
 
 struct Props562710 {
-    u8 mUnk00[0x370];  // 0x00
-    u32 mUnk370;       // 0x370
-    u32 mUnk374;       // 0x374
-    u32 mUnk378;       // 0x378
-    u32 mUnk37C;       // 0x37C
-    u32 mUnk380;       // 0x380
-    u32 mUnk384;       // 0x384
-    u32 mUnk388;       // 0x388
-    u32 mUnk38C;       // 0x38C
-    u32 mUnk390;       // 0x390
-    f32 mUnk394;       // 0x394
-    f32 mUnk398;       // 0x398
+    u8 mProps00[0x370];  // 0x00
+    u32 mUnk370;         // 0x370
+    u32 mUnk374;         // 0x374
+    u32 mUnk378;         // 0x378
+    u32 mUnk37C;         // 0x37C
+    u32 mUnk380;         // 0x380
+    u32 mUnk384;         // 0x384
+    u32 mUnk388;         // 0x388
+    u32 mUnk38C;         // 0x38C
+    u32 mUnk390;         // 0x390
+    f32 mUnk394;         // 0x394
+    f32 mUnk398;         // 0x398
 };
 
 void ReadProps562710(Props562710* p, CInputStream& in, const LooseDataScope& scope);
@@ -41,7 +41,7 @@ void ReadProps562710(Props562710* p, CInputStream& in, const LooseDataScope& sco
             p->mUnk388 = ReadLongHot(in);
             break;
         case 0xBF7416F0:
-            ReadProps562D00(&p->mUnk00, in, scope);
+            ReadProps562D00(&p->mProps00, in, scope);
             break;
         case 0x530F6397:
             p->mUnk370 = ReadLongHot(in);

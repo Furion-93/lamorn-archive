@@ -8,6 +8,7 @@
 #include "game/AssetRef.h"
 #include "game/InputStream.h"
 #include "unk/NodePool.h"
+#include "util/OwnedObject.h"
 #include "util/RefCounted.h"
 
 inline void* operator new(size_t, void* where) noexcept {
@@ -35,16 +36,11 @@ struct ParamPool : NodePool {
 };
 static_assert(sizeof(ParamPool) == 0x440);
 
-struct OwnedObject {
-    virtual void Unk00();
-    virtual void Destroy();  // +0x08
-};
-
 struct UniqueObject {
     OwnedObject* mPtr;
     ~UniqueObject() {
         if (mPtr)
-            mPtr->Destroy();
+            mPtr->Delete();
     }
 };
 
@@ -165,7 +161,7 @@ struct BufferOwner {
     BufferObject* mPtr;
     ~BufferOwner() {
         if (mPtr)
-            ((OwnedObject*)mPtr)->Destroy();
+            ((OwnedObject*)mPtr)->Delete();
     }
 };
 

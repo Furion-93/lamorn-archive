@@ -1,6 +1,7 @@
 // Guardian_ScriptedPathInto: the path that an entity follows, in the spline component behind its handle. Names are
 // guesses, except that of the script function.
 #include "ai/AiEntity.h"
+#include "game/ComponentTypes.h"
 
 struct SplinePath {
     u8 _00[8];
@@ -19,6 +20,6 @@ struct PathUser {
 
 // 0x710083BA50
 SplinePath* PathUser::FindPath(EntityWorld* world) {  // hot
-    PathComponent* component = (PathComponent*)FindTypedEntityOnce(world, mPathComponent, kSplinePathClass);
+    PathComponent* component = (PathComponent*)FindTypedEntityOnce(world, mPathComponent, kTypeSplinePath);
     return component ? &component->mPath : nullptr;
 }

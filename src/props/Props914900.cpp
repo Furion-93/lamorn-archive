@@ -2,21 +2,21 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-void Fn_710061A140(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710061A140");
+void ReadSharedList61A140(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710061A140");
 
 struct Props914900 {
     u8 _00[0x8];
-    IdAndGuid mUnk08;  // 0x08
+    IdAndGuid mIdGuid08;  // 0x08
     u8 _1C[0x4];
-    u8 mUnk20[0x20];   // 0x20
-    f32 mUnk40;        // 0x40
-    f32 mUnk44;        // 0x44
-    f32 mUnk48;        // 0x48
-    f32 mUnk4C;        // 0x4C
-    f32 mUnk50;        // 0x50
-    f32 mUnk54;        // 0x54
-    bool mUnk58;       // 0x58
-    bool mUnk59;       // 0x59
+    u8 mList20[0x20];     // 0x20
+    f32 mUnk40;           // 0x40
+    f32 mUnk44;           // 0x44
+    f32 mUnk48;           // 0x48
+    f32 mUnk4C;           // 0x4C
+    f32 mUnk50;           // 0x50
+    f32 mUnk54;           // 0x54
+    bool mUnk58;          // 0x58
+    bool mUnk59;          // 0x59
 };
 
 void ReadProps914900(Props914900* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100914900");
@@ -29,13 +29,13 @@ void ReadProps914900(Props914900* p, CInputStream& in, const LooseDataScope& sco
         u16 size = ReadShortHot(in);
         switch (id) {
         case 0x90A4928D:
-            Fn_710061A140(&p->mUnk20, in, scope);
+            ReadSharedList61A140(&p->mList20, in, scope);
             break;
         case 0x2ABB8FF9:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mIdGuid08 = tmp;
             }
             break;
         case 0x85C44676:

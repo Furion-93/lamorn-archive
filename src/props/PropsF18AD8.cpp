@@ -4,7 +4,7 @@
 
 struct PropsF18AD8 {
     u8 _00[0x8];
-    IdAndGuid mUnk08;  // 0x08
+    IdAndGuid mIdGuid08;  // 0x08
 };
 
 void ReadPropsF18AD8(PropsF18AD8* p, CInputStream& in) __asm__("Fn_7100F18AD8");
@@ -20,7 +20,7 @@ void ReadPropsF18AD8(PropsF18AD8* p, CInputStream& in) __asm__("Fn_7100F18AD8");
             {
                 IdAndGuid tmp;  // count 10000
                 ReadIdAndGuid(&tmp, in);  // count 10000
-                p->mUnk08 = tmp;  // count 10000
+                p->mIdGuid08 = tmp;  // count 10000
             }
             break;  // count 10000
         default:

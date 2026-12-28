@@ -2,11 +2,11 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/ReadHot.h"
 
-u32 Fn_7100C4FE20(CInputStream& in) __asm__("Fn_7100C4FE20");
+u32 ReadEnumC4FE20(CInputStream& in) __asm__("Fn_7100C4FE20");
 
 struct Props954FF8 {
     u8 _00[0x8];
-    u32 mUnk08;   // 0x08
+    u32 mEnum08;  // 0x08
     u32 mUnk0C;   // 0x0C
     bool mUnk10;  // 0x10
 };
@@ -21,7 +21,7 @@ void ReadProps954FF8(Props954FF8* p, CInputStream& in) __asm__("Fn_7100954FF8");
         u16 size = ReadShortHot(in);
         switch (id) {
         case 0x6668E057:
-            p->mUnk08 = Fn_7100C4FE20(in);
+            p->mEnum08 = ReadEnumC4FE20(in);
             break;
         case 0xB2404B05:
             p->mUnk10 = ReadBoolHot(in);

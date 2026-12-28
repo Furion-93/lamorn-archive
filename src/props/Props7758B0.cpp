@@ -7,14 +7,14 @@ void ReadProps776234(void* out, CInputStream& in, const LooseDataScope& scope) _
 
 struct Props7758B0 {
     u8 _00[0x8];
-    u8 mUnk08[0x60];  // 0x08
-    u8 mUnk68[0x60];  // 0x68
-    u8 mUnkC8[0xD8];  // 0xC8
-    u32 mUnk1A0;      // 0x1A0
-    u32 mUnk1A4;      // 0x1A4
-    f32 mUnk1A8;      // 0x1A8
-    u32 mUnk1AC;      // 0x1AC
-    bool mUnk1B0;     // 0x1B0
+    u8 mProps08[0x60];  // 0x08
+    u8 mProps68[0x60];  // 0x68
+    u8 mPropsC8[0xD8];  // 0xC8
+    u32 mUnk1A0;        // 0x1A0
+    u32 mUnk1A4;        // 0x1A4
+    f32 mUnk1A8;        // 0x1A8
+    u32 mUnk1AC;        // 0x1AC
+    bool mUnk1B0;       // 0x1B0
 };
 
 void ReadProps7758B0(Props7758B0* p, CInputStream& in, const LooseDataScope& scope);
@@ -30,13 +30,13 @@ void ReadProps7758B0(Props7758B0* p, CInputStream& in, const LooseDataScope& sco
             p->mUnk1A0 = ReadLongHot(in);
             break;
         case 0x78D66736:
-            ReadProps775C48(&p->mUnk08, in, scope);
+            ReadProps775C48(&p->mProps08, in, scope);
             break;
         case 0x1717AE12:
-            ReadProps776234(&p->mUnkC8, in, scope);
+            ReadProps776234(&p->mPropsC8, in, scope);
             break;
         case 0x39B8267D:
-            ReadProps775C48(&p->mUnk68, in, scope);
+            ReadProps775C48(&p->mProps68, in, scope);
             break;
         case 0x0C5CFE97:
             p->mUnk1AC = ReadLongHot(in);

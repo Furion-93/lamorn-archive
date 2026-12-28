@@ -5,9 +5,9 @@
 void ReadProps98F8B0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710098F8B0");
 
 struct Props98F798 {
-    IdAndGuid mUnk00;  // 0x00
-    IdAndGuid mUnk14;  // 0x14
-    u8 mUnk28[0x1];    // 0x28
+    IdAndGuid mIdGuid00;  // 0x00
+    IdAndGuid mIdGuid14;  // 0x14
+    u8 mProps28[0x1];     // 0x28
 };
 
 void ReadProps98F798(Props98F798* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710098F798");
@@ -23,18 +23,18 @@ void ReadProps98F798(Props98F798* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;  // count 1000
                 ReadIdAndGuid(&tmp, in);  // count 1000
-                p->mUnk00 = tmp;  // count 1000
+                p->mIdGuid00 = tmp;  // count 1000
             }
             break;  // count 1000
         case 0x51E5370B:
             {
                 IdAndGuid tmp;  // count 1000
                 ReadIdAndGuid(&tmp, in);  // count 1000
-                p->mUnk14 = tmp;  // count 1000
+                p->mIdGuid14 = tmp;  // count 1000
             }
             break;  // count 1000
         case 0xEC962407:
-            ReadProps98F8B0(&p->mUnk28, in, scope);  // count 1000
+            ReadProps98F8B0(&p->mProps28, in, scope);  // count 1000
             break;  // count 1000
         default:
             in.Skip(size);  // cold

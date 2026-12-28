@@ -1,17 +1,23 @@
 // Sets the transform (3x4 matrix) of an attachment: copies it, optionally offsets its translation by
 // what Fn_7100463970 answers for the attached entity, hands it to the entity (Fn_7100092874), tells the
-// listeners of the owner's model when the translation moved, then stores it in the owner (notifying its
+// listeners of the owner's character when the translation moved, then stores it in the owner (notifying its
 // member-function delegates) when it changed at all, and keeps a copy at +0x188. Callers: 79.
 // Names are guesses.
-#include "types.h"
+#include "game/ComponentTypes.h"
+#include "game/EntityWorld.h"
+#include "ui/CharacterRenderer.h"
+#include "util/Bytes.h"
 
-void Memcpy(void* dst, const void* src, u64 size) __asm__("memcpy");
 
 struct Mtx {
     f32 m[12];  // rows of 4, the translation in m[3], m[7], m[11]
 };
 
-struct World;
+
+struct AttachProps {
+    u8 _00[0xC];
+    f32 mOffsetParam;  // 0x0C, when the caller gives none
+};
 
 class Attached {
 public:
@@ -20,12 +26,12 @@ public:
     virtual u32 TypeId();  // 0x10
 
     u8 _08[0x18 - 0x08];
-    u32 mId;     // 0x18
-    u8 mFlags;   // 0x1C, bits 1-2 = state (2 = alive)
+    u32 mId;              // 0x18
+    u8 mFlags;            // 0x1C, bits 1-2 = state (2 = alive)
     u8 _1D[0x30 - 0x1D];
-    u8* mParams;  // 0x30, f32 at +0xC: default offset parameter
+    AttachProps* mProps;  // 0x30
     u8 _38[0x140 - 0x38];
-    u32 mEntity;  // 0x140, handle into the entity table
+    u32 mEntity;          // 0x140, handle into the entity table
 };
 
 struct Slot {
@@ -47,16 +53,9 @@ struct EntitySlot {
     Entity* mEntity;
 };
 
-struct EntityTable {
+struct RecordSlots {
     u8 _00[0x10];
     EntitySlot mSlots[0x800];  // 0x10, indexed by handle & 0x7FF
-};
-
-struct World {
-    u8 _000000[0x570160];
-    Slot mSlots[1];  // 0x570160, indexed by handle & 0x1FFFF
-    u8 _570170[0x6F02B8 - 0x570170];
-    EntityTable* mEntities;  // 0x6F02B8
 };
 
 struct Offset {
@@ -66,63 +65,8 @@ struct Offset {
 };
 
 void ApplyTransform(Entity* e, Mtx* m, u32 mode) __asm__("Fn_7100092874");
-void CreateEntities(World* world) __asm__("Fn_710017316C");
-Offset QueryOffset(EntityTable* table, u32* id, void* source, Mtx* m, u64 a1, u64 a2,
+Offset QueryOffset(RecordSlots* table, u32* id, void* source, Mtx* m, u64 a1, u64 a2,
                    f32 param) __asm__("Fn_7100463970");
-
-class Listener {
-public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void OnMoved(Mtx* m);  // 0x38
-
-    u8 _08[0x38 - 0x08];
-    Listener* mNext;  // 0x38
-};
-
-class ModelRoot {
-public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
-    virtual void Unk70();
-    virtual void Unk78();
-    virtual void Unk80();
-    virtual void Unk88();
-    virtual void Unk90();
-    virtual void Unk98();
-    virtual void UnkA0();
-    virtual void UnkA8();
-    virtual void UnkB0();
-    virtual void UnkB8();
-    virtual void UnkC0();
-    virtual void UnkC8();
-    virtual void UnkD0();
-    virtual void UnkD8();
-    virtual void UnkE0();
-    virtual void UnkE8();
-    virtual void UnkF0();
-    virtual void UnkF8();
-    virtual void Unk100();
-    virtual void Unk108();
-    virtual u8* Instance();  // 0x110
-};
 
 struct Placed {
     Mtx mMatrix;  // 0x00
@@ -143,13 +87,13 @@ struct Delegate {
 
 struct Owner {
     u8 _000[0x38];
-    Placed* mPlaced;  // 0x038
+    Placed* mPlaced;             // 0x038
     u8 _040[0xF8 - 0x040];
-    u32 mRootCount;         // 0x0F8
+    u32 mNumRenderers;           // 0x0F8
     u8 _0FC[0x120 - 0x0FC];
-    ModelRoot** mRoots;  // 0x120
+    ImageRenderer** mRenderers;  // 0x120
     u8 _128[0x178 - 0x128];
-    Delegate* mDelegates;  // 0x178
+    Delegate* mDelegates;        // 0x178
 };
 
 struct Attachment {
@@ -166,11 +110,11 @@ struct OptF32 {
     bool has;
 };
 
-static inline Attached* Live(World* world, u32 handle) {
-    if (handle == 0xFFFFFFFF)
+static inline Attached* Live(EntityWorld* world, u32 handle) {
+    if (handle == kNullHandle)
         return nullptr;
-    Attached* o = world->mSlots[handle & 0x1FFFF].mObject;
-    if (!o || o->mId != handle || (o->mFlags & 6) != 2)
+    Attached* o = (Attached*)world->mEntries[SlotOf(handle)].mEntity;
+    if (!o || o->mId != handle || !IsAlive(o))
         return nullptr;
     return o;
 }
@@ -179,41 +123,41 @@ static inline Attached* Live(World* world, u32 handle) {
     return __builtin_fabsf(a - b) < eps;
 }
 
-void SetAttachTransform(Attachment* self, World* world, const Mtx* src, u32 mode,
+void SetAttachTransform(Attachment* self, EntityWorld* world, const Mtx* src, u32 mode,
                         u32 addOffset, OptF32 param)
     // 0x7100216650
     __asm__("_Z24SetAttachTransform216650P16Attachment216650P11World216650PK9Mtx216650jj13OptF32_216650");
 
 // 0x7100216650
-void SetAttachTransform(Attachment* self, World* world, const Mtx* src, u32 mode,
+void SetAttachTransform(Attachment* self, EntityWorld* world, const Mtx* src, u32 mode,
                         u32 addOffset, OptF32 param) {
     Attached* a = Live(world, self->mHandle);
-    if (a && a->TypeId() != 0x21C57D2B)
+    if (a && a->TypeId() != kTypeCharacterPhysics)
         a = nullptr;
-    EntityTable* table = world->mEntities;
+    RecordSlots* table = (RecordSlots*)world->GetPhysics();
     if (!table)
         return;
     u32 h = a->mEntity;
-    if (h == 0xFFFFFFFF)
+    if (h == kNullHandle)
         return;
     Entity* e = table->mSlots[h & 0x7FF].mEntity;
     if (!e || e->mId != h)
         return;
 
     Mtx m;
-    Memcpy(&m, src, sizeof(m));
+    CopyBytes(&m, src, sizeof(m));
     if (addOffset == 1) {
         f32 p;
         if (param.has) {
             p = param.value;
         } else {
-            Attached* b = world->mSlots[self->mHandle & 0x1FFFF].mObject;
+            Attached* b = (Attached*)world->mEntries[SlotOf(self->mHandle)].mEntity;
             b->TypeId();
-            p = *(f32*)(b->mParams + 0xC);
-            table = world->mEntities;
+            p = b->mProps->mOffsetParam;
+            table = (RecordSlots*)world->GetPhysics();
             if (!table) {
-                CreateEntities(world);
-                table = world->mEntities;
+                CreatePhysics(world);
+                table = (RecordSlots*)world->GetPhysics();
             }
         }
         if (e->mOffsetSource) {
@@ -230,17 +174,16 @@ void SetAttachTransform(Attachment* self, World* world, const Mtx* src, u32 mode
     ApplyTransform(e, &m, mode);
 
     Owner* owner = self->mOwner;
-    if (owner->mRootCount) {
-        if (ModelRoot* root = owner->mRoots[0]) {
-            if (u8* inst = root->Instance()) {
-                if (u8* p = *(u8**)(inst + 0xF8)) {
-                    p += *(u16*)(p + 0x16);
-                    p += *(s16*)(p + 0x28);
-                    if (f32* pos = *(f32**)(p + 0x10)) {
+    if (owner->mNumRenderers) {
+        if (ImageRenderer* renderer = owner->mRenderers[0]) {
+            if (CharacterRenderer* instance = renderer->AsCharacter()) {
+                if (AnimatedCharacter* character = instance->mCharacter) {
+                    auto* place = (AnimatedCharacter::PlacementRef*)character->GetPose()->GetPlacementRef();
+                    if (const f32* pos = (const f32*)place->mPlacement) {
                         if (!(Near(m.m[3], pos[0xF], 1.0f / 256) && Near(m.m[7], pos[0x10], 1.0f / 256) &&
                               Near(m.m[11], pos[0x11], 1.0f / 256))) {
-                            for (Listener* l = *(Listener**)(p + 0x20); l; l = l->mNext)
-                                l->OnMoved(&m);
+                            for (AnimatedCharacter::PoseListener* l = place->mListeners; l; l = l->mNext)
+                                l->OnPlaced(&m);
                         }
                     }
                 }
@@ -258,7 +201,7 @@ void SetAttachTransform(Attachment* self, World* world, const Mtx* src, u32 mode
         }
     }
     if (!same) {
-        Memcpy(&placed->mMatrix, &m, sizeof(m));
+        CopyBytes(&placed->mMatrix, &m, sizeof(m));
         Placed* pl = owner->mPlaced;
         pl->mPos[0] = m.m[3];
         pl->mPos[1] = m.m[7];
@@ -269,5 +212,5 @@ void SetAttachTransform(Attachment* self, World* world, const Mtx* src, u32 mode
             d = next;
         }
     }
-    Memcpy(&self->mLast, &m, sizeof(m));
+    CopyBytes(&self->mLast, &m, sizeof(m));
 }

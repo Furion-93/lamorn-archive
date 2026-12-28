@@ -3,12 +3,9 @@
 #include <arm_neon.h>
 
 #include "math/Transform.h"
+#include "math/Types.h"
 
-struct Vec3 {
-    f32 x, y, z;
-};
-
-struct ScaledMatrix03CD70 {
+struct ScaledMatrix {
     Matrix34 mMatrix;  // 0x00
     Vec3 mScale;       // 0x30
 };
@@ -18,16 +15,16 @@ struct Point {
     Vec3 mPos;  // 0x08
 };
 
-struct PointRef03CD70 {
+struct PointRef {
     u64 unk00;
     Point* mPoint;  // 0x08
 
-    Vec3 WorldPos(const ScaledMatrix03CD70& m) const
+    Vec3 WorldPos(const ScaledMatrix& m) const
         __asm__("_ZNK14PointRef03CD708WorldPosERK18ScaledMatrix03CD70");  // 0x710003CD70
 };
 
 // 0x710003CD70
-Vec3 PointRef03CD70::WorldPos(const ScaledMatrix03CD70& m) const {
+Vec3 PointRef::WorldPos(const ScaledMatrix& m) const {
     const Vec3& p = mPoint->mPos;
     Vec3 sp = {p.x * m.mScale.x, p.y * m.mScale.y, p.z * m.mScale.z};
     f32 x = sp.x, y = sp.y, z = sp.z;

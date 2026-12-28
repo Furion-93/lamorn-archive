@@ -6,9 +6,9 @@ void Fn_7100998680(void* out, CInputStream& in, const LooseDataScope& scope) __a
 
 struct Props9985A4 {
     u8 _00[0x8];
-    IdAndGuid mUnk08;  // 0x08
+    IdAndGuid mIdGuid08;  // 0x08
     u8 _1C[0x4];
-    u8 mUnk20[0x1];    // 0x20
+    u8 mUnk20[0x1];       // 0x20
 };
 
 void ReadProps9985A4(Props9985A4* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71009985A4");
@@ -24,7 +24,7 @@ void ReadProps9985A4(Props9985A4* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;  // count 1000
                 ReadIdAndGuid(&tmp, in);  // count 1000
-                p->mUnk08 = tmp;  // count 1000
+                p->mIdGuid08 = tmp;  // count 1000
             }
             break;  // count 1000
         case 0xAB2AE8D9:

@@ -1,27 +1,25 @@
 // Which parts of an entity a damage hits: all those within its reach. Names are guesses.
 #include "game/EntityWorld.h"
 #include "game/ProcessedDamage.h"
+#include "math/Types.h"
 
-struct Point {
-    f32 x, y, z;
-};
 struct Bounds {
-    Point mMin;
-    Point mMax;
+    Vec3 mMin;
+    Vec3 mMax;
 };
 struct Sphere {
-    Point mCenter;
+    Vec3 mCenter;
     f32 mRadius;
 };
 // a line with a radius
 struct Capsule {
-    Capsule(const Point& from, const Point& to, f32 radius) __asm__("Fn_71009DAB68");  // 0x71009DAB68
+    Capsule(const Vec3& from, const Vec3& to, f32 radius) __asm__("Fn_71009DAB68");  // 0x71009DAB68
 
     Bounds GetBounds() const __asm__("Fn_7100320860");                  // 0x7100320860
     bool Touches(const Sphere& sphere) const __asm__("Fn_71000328D0");  // 0x71000328D0
 
-    Point mFrom;
-    Point mTo;    // 0x0C
+    Vec3 mFrom;
+    Vec3 mTo;     // 0x0C
     f32 mRadius;  // 0x18
 };
 SIZE_ASSERT(Capsule, 0x1C);
@@ -32,7 +30,7 @@ struct ShapePtr {
     void* mShape;
 };
 
-// what moves an entity (class 0x0FBBDACD)
+// what moves an entity (class kMoverClass)
 struct Mover {
     struct State {
         u8 _000[0x50];
@@ -63,7 +61,7 @@ struct Mover {
 };
 Mover* FindMover(const EntityInfo* entity, StateContext* ctx) __asm__("Fn_71009DAC18");  // 0x71009DAC18
 
-// a body of many parts (component type 0x7240E1B9)
+// a body of many parts (component type kTypeCrowdPlaces)
 struct PartBody {
     struct Props {
         u8 _00[0x5C];
@@ -96,8 +94,8 @@ HitParts PartHealth::FindHitParts(StateContext* ctx, const DamageSource& source,
     // from where the source is to where it was before its last step
     const EntityInfo* entity = component->mEntity;
     f32 radius = info.mRadius;
-    const Point& from = *(const Point*)(entity->ref + 0x3C);
-    Point to = from;
+    const Vec3& from = *(const Vec3*)(entity->ref + 0x3C);
+    Vec3 to = from;
     f32 size = 0.0f;
     Mover* mover = FindMover(entity, ctx);
     if (mover && source.mIgnoresStep == 0) {

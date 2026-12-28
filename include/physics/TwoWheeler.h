@@ -8,6 +8,7 @@
 //   PlaceWheel     (0x71003C9F3C)   where one wheel ends up over or on the ground
 //
 // Copies and moves are written out as the original inlines them; the users build with -fno-builtin-memcpy.
+#include "math/Constants.h"
 #include "physics/Physics.h"
 
 namespace phys {
@@ -292,11 +293,9 @@ Step* BuildStep(void* out, VehicleHits* hits, NextPose* pose, Plan* plan, Handle
 // whether one of the contacts is floor for the body
 bool IsOnFloor(Body* body, CastResult* result) __asm__("Fn_7100296810");  // 0x7100296810
 
-extern const f32 kSmall __asm__("g_71013BEEAC");  // 0x71013BEEAC, 1e-5
-extern const f32 kNear __asm__("g_71013BEE0C");   // 0x71013BEE0C, 1e-4
 static constexpr f32 kFloatEpsilon = 1.1920929e-07f;
 
-[[gnu::always_inline]] inline bool IsSmall(f32 x) { return __builtin_fabsf(x) < kSmall; }
+[[gnu::always_inline]] inline bool IsSmall(f32 x) { return __builtin_fabsf(x) < kEpsilon; }
 [[gnu::always_inline]] inline bool IsNear(const Vec3& a, const Vec3& b, f32 epsilon) {
     return __builtin_fabsf(a.x - b.x) < epsilon && __builtin_fabsf(a.y - b.y) < epsilon &&
            __builtin_fabsf(a.z - b.z) < epsilon;
@@ -316,7 +315,7 @@ static constexpr f32 kFloatEpsilon = 1.1920929e-07f;
 // whether the rules let the vehicle through the body it touches
 [[gnu::always_inline]] inline bool IsPassable(TwoWheelerDriver* driver, World* world, Contact* contact) {
     VehicleRules* rules = driver->mRules;
-    if (rules && contact->mBody != kNoHandle) {
+    if (rules && contact->mBody != kNullHandle) {
         Body* other = world->mBodies[contact->mBody & kSlotMask];
         if (other && other->mHandle == contact->mBody && other->mNow.mShape &&
             rules->IsPassable(other->mNow.mShape, &contact->mSurface, &contact->mNormal))

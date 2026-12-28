@@ -2,42 +2,35 @@
 #include "types.h"
 #include "util/RawMemory.h"
 
-Pair2 Fn_7100019F00(void*) __asm__("Fn_7100019F00");
+struct Item8DE690 {
+    u8 mPad00[0x108];
+    u8 mFirst[0x10];
+    u8 mHasFirst;
+    u8 mPad119[0xF];
+    u64 mFirstRefs;
+    u8 mSecond[0x10];
+    u8 mHasSecond;
+    u8 mPad141[0xF];
+    u64 mSecondRefs;
+};
 
-struct Obj8DE690;
+void Fn_7100019F00(void*) __asm__("Fn_7100019F00");
 
-void Fn_71008DE690(Obj8DE690* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, f32 f0, f32 f1, f32 f2,
-                   f32 f3, f32 f4, f32 f5, f32 f6, f32 f7) __asm__("Fn_71008DE690");
+void Fn_71008DE690(Item8DE690* first, Item8DE690* last) __asm__("Fn_71008DE690");
 
 // 0x71008DE690
-void Fn_71008DE690(Obj8DE690* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, f32 f0, f32 f1, f32 f2,
-                   f32 f3, f32 f4, f32 f5, f32 f6, f32 f7) {
-    if (!((u64)self == (u64)a1)) {
-        u64 l11 = (u64)self;
-        for (;;) {
-            if ((s32)DROP_REF_COUNT(At<u64>(l11, 0x150)) <= 0) {
-                u64 v1 = At<u64>(l11, 0x150);  // cold
-                Pair2 p0 = ((Pair2 (*)(u64))VtableEntry(v1, 0x8))(v1);  // cold
-                u64 y0 = p0.y;  // cold
-            }
-            if (At<u8>(l11, 0x140) != 0) {
-                Pair2 p1 = Fn_7100019F00((u8*)l11 + 0x130);  // warm 10
-                u64 y1 = p1.y;  // warm 10
-            }
-            if ((s32)DROP_REF_COUNT(At<u64>(l11, 0x128)) <= 0) {
-                u64 v6 = At<u64>(l11, 0x128);  // cold
-                Pair2 p2 = ((Pair2 (*)(u64))VtableEntry(v6, 0x8))(v6);  // cold
-                u64 y2 = p2.y;  // cold
-            }
-            if (At<u8>(l11, 0x118) != 0) {
-                Pair2 p3 = Fn_7100019F00((u8*)l11 + 0x108);  // warm 10
-                u64 y3 = p3.y;  // warm 10
-            }
-            if ((u64)l11 + 0x158 != (u64)a1) {
-                l11 = (u64)l11 + 0x158;
-                continue;
-            }
-            break;
-        }
+void Fn_71008DE690(Item8DE690* first, Item8DE690* last) {
+    for (; first != last; ++first) {  // count 20000
+        u8* one = first->mFirst;  // count 20000
+        u8* two = first->mSecond;  // count 20000
+        asm("" : "+r"(one), "+r"(two));  // count 20000
+        if ((s32)DROP_REF_COUNT(first->mSecondRefs) <= 0)  // count 20000
+            ((void (*)(u64))VtableEntry(first->mSecondRefs, 8))(first->mSecondRefs);  // cold
+        if (first->mHasSecond)  // count 20000
+            Fn_7100019F00(two);
+        if ((s32)DROP_REF_COUNT(first->mFirstRefs) <= 0)  // count 20000
+            ((void (*)(u64))VtableEntry(first->mFirstRefs, 8))(first->mFirstRefs);  // cold
+        if (first->mHasFirst)  // count 20000
+            Fn_7100019F00(one);
     }
 }

@@ -2,10 +2,8 @@
 // (kPlace) or the position is given to the entity itself (kMove). The position is remembered in every case. That these
 // are markers is a guess, and so are the names.
 #include "game/EntityWorld.h"
+#include "math/Types.h"
 
-struct Vec3 {
-    f32 x, y, z;
-};
 struct MarkerParams {
     u8 _000[0x1C];
     u8 mShape[0x14C - 0x1C];  // 0x01C
@@ -43,9 +41,13 @@ u32 PlaceMarker(EntityBase* markers, EntityWorld* world, const Vec3* position, u
 u64 MoveTarget(EntityBase* target, EntityWorld* world, const Vec3* position, f32 radius)
     __asm__("_Z10Init55D7B0P9Obj55D7B0mPhf");  // 0x710055D7B0
 
+struct MarkerTarget {
+    u8 _00[0xBC];
+    u32 mMarkers;  // 0xBC, handle
+};
 // the entity that keeps the markers for the target
 [[gnu::always_inline]] static inline EntityBase* FindMarkers(EntityWorld* world, EntityBase* target) {
-    return FindTypedEntityOnce(world, *(u32*)((u8*)target + 0xBC), kMarkersType);
+    return FindTypedEntityOnce(world, ((MarkerTarget*)target)->mMarkers, kMarkersType);
 }
 
 void MoveMarker(MarkerMover* self, EntityWorld* world, const Vec3* position, s32 mode) __asm__("fn_71003D9EF8");

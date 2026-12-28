@@ -4,9 +4,9 @@
 #include "shapes/ArenaMakeShared.h"
 #include "shapes/MakeSharedValue.h"
 
-extern u8 G_71017EF4A0[] __asm__("g_71017EF4A0");  // 0x71017EF4A0, object vtable
-extern u8 G_71017EF520[] __asm__("g_71017EF520");  // 0x71017EF520, control vtable
-extern ENGINE_API u8 G_7101825338[] __asm__("g_7101825338");  // 0x7101825338, the shared null control
+extern u8 G_71017EF4A0[] __asm__("g_71017EF4A0");           // 0x71017EF4A0, object vtable
+extern u8 G_71017EF520[] __asm__("g_71017EF520");           // 0x71017EF520, control vtable
+extern ENGINE_API u8 gNullBlock[] __asm__("g_7101825338");  // 0x7101825338, the shared null control
 
 ArenaSharedRef ArenaMakeSharedC6DF90(ShapeArena* arena) __asm__("fn_7100C6DF90");
 
@@ -33,7 +33,7 @@ ArenaSharedRef ArenaMakeSharedC6DF90(ShapeArena* arena) {
     ArenaSharedRef r;
     r.object = block + 0x20;
     r.control = block;
-    RefCounted* null = (RefCounted*)G_7101825338;
+    RefCounted* null = (RefCounted*)gNullBlock;
     null->AddRef();
     ReleaseSharedValue(null);
     return r;

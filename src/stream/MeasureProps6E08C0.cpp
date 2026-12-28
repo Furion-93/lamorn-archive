@@ -5,12 +5,12 @@
 
 AllocSize MeasurePeekedArray6E0A00(AllocSize* total, CInputStream& in, u16 len);  // 0x71006E0A00
 
-AllocSize MeasureProps6E08C0(CInputStream& in);  // 0x71006E08C0
+AllocSize MeasureProps(CInputStream& in) __asm__("_Z18MeasureProps6E08C0R12CInputStream");  // 0x71006E08C0
 
 // m: clang sinks the count mask into the loop preheader (tst + and instead of ands) and places
 // the skip arm after the loop
 // 0x71006E08C0
-AllocSize MeasureProps6E08C0(CInputStream& in) {  // hot 10000
+AllocSize MeasureProps(CInputStream& in) {  // hot 10000
     AllocSize total = {1, 0};
 #pragma nounroll
     for (u32 left = in.ReadShort(); left != 0; left--) {

@@ -4,10 +4,10 @@
 
 struct Props8E2E80 {
     u8 _00[0x8];
-    StreamCurve mUnk08;  // 0x08
-    f32 mUnk38;          // 0x38
-    f32 mUnk3C;          // 0x3C
-    f32 mUnk40;          // 0x40
+    StreamCurve mCurve08;  // 0x08
+    f32 mUnk38;            // 0x38
+    f32 mUnk3C;            // 0x3C
+    f32 mUnk40;            // 0x40
 };
 
 void ReadProps8E2E80(Props8E2E80* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71008E2E80");
@@ -20,7 +20,7 @@ void ReadProps8E2E80(Props8E2E80* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 1000
         switch (id) {  // count 1000
         case 0x8BFFC8C1:
-            ReadCurveInto(&p->mUnk08, in, scope);  // count 1000
+            ReadCurveInto(&p->mCurve08, in, scope);  // count 1000
             break;  // count 1000
         case 0x6F50CD2F:
             ReadFloat(&p->mUnk38, in, scope);  // count 1000

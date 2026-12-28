@@ -16,17 +16,17 @@ struct Props10C25DC {
 void ReadProps10C25DC(Props10C25DC* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71010C25DC");
 
 // 0x71010C25DC
-void ReadProps10C25DC(Props10C25DC* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadProps10C25DC(Props10C25DC* p, CInputStream& in, const LooseDataScope& scope) {  // hot 2
+    u32 n = ReadShortWide(in);
+    if (n == 0)
+        return;
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
+    do {
         u32 id = in.ReadLong();
         u16 size = in.ReadShort();
         switch (id) {
         case 0xDD9598F7:
             Fn_710092DD70(&p->mUnk08, in, scope);
-            break;
-        case 0x36C8F489:
-            ReadBool(&p->mUnk4C, in, scope);
             break;
         case 0xC61F6C3B:
             Fn_71004C7AD8(&p->mUnk18, in, scope);
@@ -34,9 +34,12 @@ void ReadProps10C25DC(Props10C25DC* p, CInputStream& in, const LooseDataScope& s
         case 0x1C1E645E:
             ReadFloat(&p->mUnk48, in, scope);
             break;
+        case 0x36C8F489:
+            ReadBool(&p->mUnk4C, in, scope);
+            break;
         default:
             in.Skip(size);
             break;
         }
-    }
+    } while (--n != 0);
 }

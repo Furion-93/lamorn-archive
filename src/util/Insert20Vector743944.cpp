@@ -15,7 +15,7 @@ struct [[gnu::packed, gnu::aligned(4)]] Record743944 {
 };
 static_assert(sizeof(Record743944) == 0x14);
 
-struct RecordVector743944 {
+struct RecordVector {
     s32 mCount;               // 0x00
     s32 mCapacity;            // 0x04
     Record743944* mData;      // 0x08
@@ -26,11 +26,12 @@ struct RecordVector743944 {
     }
     static void Release(Record743944* data) { Free(data); }
 
-    void Insert(Record743944* pos, const Record743944* value);  // 0x7100743944
+    void Insert(Record743944* pos, const Record743944* value)
+        __asm__("_ZN18RecordVector7439446InsertEP12Record743944PKS0_");  // 0x7100743944
 };
 
 // 0x7100743944
-void RecordVector743944::Insert(Record743944* pos, const Record743944* value) {
+void RecordVector::Insert(Record743944* pos, const Record743944* value) {
     u64 need = (s64)mCount + 1;
     if (need <= (u64)(s64)mCapacity) {
         s64 at = pos - mData;

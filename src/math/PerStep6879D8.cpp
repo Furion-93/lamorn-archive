@@ -7,7 +7,7 @@ struct Owner {
     f32 mSteps;  // 0x90
 };
 
-struct Obj6879D8 {
+struct Object {
     u8 _00[0x30];
     Owner* mOwner;   // 0x30
     f32 mValue;      // 0x38
@@ -15,12 +15,12 @@ struct Obj6879D8 {
     s32 mSteps;      // 0x698
     bool mOverride;  // 0x69C
 
-    f32 PerStep() const;  // 0x71006879D8
+    f32 PerStep() const __asm__("_ZNK9Obj6879D87PerStepEv");  // 0x71006879D8
 };
 
 // m: scheduling and register choice only (the original loads the value before the reciprocal).
 // 0x71006879D8
-f32 Obj6879D8::PerStep() const {
+f32 Object::PerStep() const {
     f32 steps = mOwner->mSteps;
     if (mOverride)
         steps = (f32)mSteps;  // cold

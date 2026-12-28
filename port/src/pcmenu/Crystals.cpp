@@ -126,6 +126,10 @@ void TintVertices(Bytes* model, Bytes* about, uint32_t colour, const uint8_t* ta
 }  // namespace
 
 void Recolour(Bytes* texture, Bytes* about, uint32_t colour, bool veins, const uint8_t* tables) {
+    Repaint(texture, about, [&](uint8_t* rgba, int width, int height) { Tint(rgba, (size_t)width * height, colour, veins); }, tables);
+}
+
+void Repaint(Bytes* texture, Bytes* about, const Paint& paint, const uint8_t* tables) {
     Bytes& t = *texture;
     Require(!t.compare(20, 4, "TXTR") && !t.compare(32, 4, "HEAD"), "no texture");
     const size_t gpu = 56 + Get<uint64_t>(t, 36);
@@ -148,7 +152,7 @@ void Recolour(Bytes* texture, Bytes* about, uint32_t colour, bool veins, const u
         std::vector<uint8_t> blocks((size_t)a.widthBlocks * a.heightBlocks * 16), picture((size_t)lw * lh * 4);
         nvn::CopyLevel(a, blocks.data(), false);
         nvn::DecodeAstc(blocks.data(), lw, lh, 1, bw, bh, srgb, picture.data());
-        Tint(picture.data(), (size_t)lw * lh, colour, veins);
+        paint(picture.data(), lw, lh);
         nvn::CopyLevel(b, picture.data(), true);
         Set(t, 84 + 4 * (size_t)i, (uint32_t)(lw * lh * 4));
     }

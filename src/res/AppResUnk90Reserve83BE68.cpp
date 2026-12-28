@@ -4,12 +4,13 @@
 #include "memory/Alloc.h"
 #include "util/Heap.h"
 
-void ReserveAppResUnk90s83BE68(AppResUnk90Array* a, u64 count);  // 0x710083BE68
+void ReserveAppResUnk90s(AppResUnk90Array* a, u64 count)
+    __asm__("_Z25ReserveAppResUnk90s83BE68P16AppResUnk90Arraym");  // 0x710083BE68
 
 // m: register allocation (the original moves the new buffer to x21 at once and copies the loop
 // pointers through extra registers)
 // 0x710083BE68
-void ReserveAppResUnk90s83BE68(AppResUnk90Array* a, u64 count) {  // hot 100000
+void ReserveAppResUnk90s(AppResUnk90Array* a, u64 count) {  // hot 100000
     if ((u64)a->mCapacity >= count)
         return;
     u64 bytes = count * sizeof(AppResUnk90);

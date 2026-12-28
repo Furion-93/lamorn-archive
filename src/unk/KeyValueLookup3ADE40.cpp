@@ -22,11 +22,11 @@ static inline const u32* FindKey(const u32* first, const u32* last, u32 key) {
     return last;
 }
 
-u32 LookupValue(const KeyValueLists* lists, u32 key)
+u32 GetComponentOfType(const KeyValueLists* lists, u32 key)
     __asm__("_Z17LookupValue3ADE40PK19KeyValueLists3ADE40j");  // 0x71003ADE40
 
 // 0x71003ADE40
-u32 LookupValue(const KeyValueLists* lists, u32 key) {
+u32 GetComponentOfType(const KeyValueLists* lists, u32 key) {
     const u32* begin = lists->mKeys;
     const u32* end = begin + lists->mKeyCount;
     const u32* it = FindKey(begin, end, key);

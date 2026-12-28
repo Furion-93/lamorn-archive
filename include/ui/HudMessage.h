@@ -5,6 +5,7 @@
 // The hint system both sends and shows them. Names are guesses.
 #include "game/MapDirectory.h"
 #include "ui/Component.h"
+#include "util/EmptyText.h"
 
 struct HudMessage {
     enum Kind : u32 {
@@ -63,7 +64,6 @@ SIZE_ASSERT(HudMessage, 0x110);
 
 extern const EnumRef kNoRef __asm__("g_71013CB294");              // 0x71013CB294, the empty reference
 extern const u8 kIdentityRef[0x30] __asm__("g_71013C0168");       // 0x71013C0168
-extern const char kEmptyText[] __asm__("g_71013A57F2");           // 0x71013A57F2, ""
 extern u8 vt_HudMessageText[] __asm__("g_71017DF7C8");
 extern u8 vt_HudMessageB0[] __asm__("g_71017E14B8");
 extern u8 vt_HudMessageD0[] __asm__("g_71017E1550");

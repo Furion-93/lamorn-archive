@@ -3,7 +3,9 @@
 // (the finder's callbacks may extend it), in front of the camera and on the screen. The score is made of the angle
 // between the wanted direction on the screen and the one to the point, the distance on the screen, the distance to the
 // aim point and the depth; the target's own bonus and scale change it. The smallest score of a target's shapes counts.
+#include "game/ComponentTypes.h"
 #include "game/PlayerAim.h"
+#include "math/Constants.h"
 #include "util/FastMath.h"
 #include "util/Heap.h"
 #include "util/KeyedSharedPtr.h"
@@ -13,11 +15,10 @@
 
 void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
 
-extern const f32 kSegmentEpsilon;                         // 0x71013BE960, 1e-28
 extern u32 g_71019E7C6C;                                  // link kind
 extern const f64 kAcosTable[65] __asm__("g_71013BFF60");  // acos on [0.925, 1]
 
-extern const AimVec3 kFrameUnk __asm__("g_71013CB16C");
+extern const Vec3 kFrameUnk __asm__("g_71013CB16C");
 
 struct OptF32 {
     f32 mValue;
@@ -26,9 +27,9 @@ struct OptF32 {
 
 // a shape's placement: the matrix, its column scale and the point the matrix is relative to
 struct Placement {
-    AimMatrix mMtx;   // 0x00
-    AimVec3 mScale;   // 0x30
-    AimVec3 mOrigin;  // 0x3C
+    Matrix34 mMtx;  // 0x00
+    Vec3 mScale;    // 0x30
+    Vec3 mOrigin;   // 0x3C
 };
 
 // GetComponent for either of the two lists of classes
@@ -46,9 +47,9 @@ static inline u32 FindComponent(const u32* classes, s32 count, const u32* compon
 
 // the frame Fn_7100365000 measures in (as in NearestEntry128B328.cpp)
 struct ShapeFrame {
-    AimMatrix mMtx;  // 0x00
-    AimVec3 mUnk30;  // 0x30
-    AimVec3 mUnk3C;  // 0x3C
+    Matrix34 mMtx;  // 0x00
+    Vec3 mUnk30;    // 0x30
+    Vec3 mUnk3C;    // 0x3C
 };
 
 struct ShapeEntry {
@@ -112,22 +113,22 @@ struct TargetFinder {
 };
 
 struct Mover {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
+    virtual void Unk00();
+    virtual void Unk08();
+    virtual void Unk10();
     virtual u32 GetKindId();  // +0x18
-    virtual void V20();
-    virtual void V28();
-    virtual void V30();
-    virtual void V38();
-    virtual void V40();
-    virtual void V48();
-    virtual void V50();
-    virtual void V58();
-    virtual void V60();
-    virtual void V68();
-    virtual void V70();
-    virtual void V78();
+    virtual void Unk20();
+    virtual void Unk28();
+    virtual void Unk30();
+    virtual void Unk38();
+    virtual void Unk40();
+    virtual void Unk48();
+    virtual void Unk50();
+    virtual void Unk58();
+    virtual void Unk60();
+    virtual void Unk68();
+    virtual void Unk70();
+    virtual void Unk78();
     virtual void Notify(EntityWorld* world);  // +0x80
     u8 _08[0x10];
     u32 mHandle;  // 0x18
@@ -139,8 +140,8 @@ struct HeapVecPolicy {
     static void Release(void* data) { HeapFree(data); }
 };
 
-inline AimVec2* TargetDirectionList::Allocate(u64 cap) { return (AimVec2*)HeapVecPolicy::Alloc(cap * 8); }
-inline void TargetDirectionList::Release(AimVec2* data) { HeapVecPolicy::Release(data); }
+inline Vec2* TargetDirectionList::Allocate(u64 cap) { return (Vec2*)HeapVecPolicy::Alloc(cap * 8); }
+inline void TargetDirectionList::Release(Vec2* data) { HeapVecPolicy::Release(data); }
 
 // handles of targets, 128 inside
 struct HandleList {
@@ -156,13 +157,13 @@ struct HandleList {
     ~HandleList() { HeapFree(mHeap); }
 };
 
-AimMatrix GetFinderMatrix(TargetFinder* finder, EntityWorld* world) __asm__("Fn_7100221938");
+Matrix34 GetFinderMatrix(TargetFinder* finder, EntityWorld* world) __asm__("Fn_7100221938");
 void ListTargets(TargetFinder* finder, EntityWorld* world, HandleList* out, f32 x, f32 y,
                  f32 z) __asm__("Fn_7100B71C00");
 void ReserveTargets(ScoredTargetList* list, s64 n) __asm__("Fn_71001E4C1C");
-AimVec3 GetTargetPoint(AimTarget* c, EntityWorld* world, s32 mode) __asm__("Fn_7100194108");
-AimVec3 GetClosestOnShape(const AimVec3* point, void* shape, const ShapeFrame* frame) __asm__("Fn_7100365000");
-AimVec3 ToScreen(EntityWorld* world, const AimVec3* p) __asm__("Fn_7100193EB0");
+Vec3 GetTargetPoint(AimTarget* c, EntityWorld* world, s32 mode) __asm__("Fn_7100194108");
+Vec3 GetClosestOnShape(const Vec3* point, void* shape, const ShapeFrame* frame) __asm__("Fn_7100365000");
+Vec3 ToScreen(EntityWorld* world, const Vec3* p) __asm__("Fn_7100193EB0");
 void GrowTargets(ScoredTargetList* list, s64 n) __asm__("Fn_710120EFF0");
 void GrowDirections(TargetDirectionList* list) __asm__("Fn_710120EFB0");
 f32 GetTargetSize(EntityWorld* world, const TargetEntity* target,
@@ -170,8 +171,8 @@ f32 GetTargetSize(EntityWorld* world, const TargetEntity* target,
 void InsertTarget(ScoredTargetList* list, ScoredTarget* pos,
                   const ScoredTarget* target) __asm__("_Z10Init3BA77CP9Obj3BA77Cmmf");
 
-static inline AimVec2 SafeNormalized2D(AimVec2 v) {
-    if (IsFinite(v.x) && IsFinite(v.y) && v.x * v.x + v.y * v.y >= kSegmentEpsilon) {
+static inline Vec2 SafeNormalized2D(Vec2 v) {
+    if (IsFinite(v.x) && IsFinite(v.y) && v.x * v.x + v.y * v.y >= kMinLengthSq) {
         f32 inv = 1.0f / FastSqrt(v.y * v.y + v.x * v.x);
         return {inv * v.x, inv * v.y};
     }
@@ -179,8 +180,8 @@ static inline AimVec2 SafeNormalized2D(AimVec2 v) {
 }
 
 // the same, also giving the length (0 for the zero result)
-static inline AimVec2 SafeNormalized2D(AimVec2 v, f32* length) {
-    if (IsFinite(v.x) && IsFinite(v.y) && v.x * v.x + v.y * v.y >= kSegmentEpsilon) {
+static inline Vec2 SafeNormalized2D(Vec2 v, f32* length) {
+    if (IsFinite(v.x) && IsFinite(v.y) && v.x * v.x + v.y * v.y >= kMinLengthSq) {
         f32 len = FastSqrt(v.y * v.y + v.x * v.x);
         *length = len;
         f32 inv = 1.0f / len;
@@ -232,28 +233,28 @@ static inline const u32* MaskOf(AimTarget* c, EntityWorld* world) {
 // MP4_EQUIV_POINTEE_AT=0x7100193EB0=12,0x7100365000=12): REAL-EQUAL, 84 % / 79 %; 17 of 24 mutants caught (5 not
 // executed). Registers, scheduling and block order differ (compiled 4436 bytes).
 // 0x710120DF90
-void ScoreTargets(FreeAim* self, EntityWorld* world, const AimVec2* wanted, const OptAimVec2* screenPos,
+void ScoreTargets(FreeAim* self, EntityWorld* world, const Vec2* wanted, const OptAimVec2* screenPos,
                   const u32* mask, ScoredTargetList* targets, TargetDirectionList* dirs) {
-    AimVec2 dir = SafeNormalized2D(*wanted);
-    TargetFinder* finder = (TargetFinder*)FindFirstLinked((LinkEntityFL*)self, (LinkWorldFL*)world, g_71019E7C6C,
-                                                          kTargetFinderClass, kTargetFinderClass);
+    Vec2 dir = SafeNormalized2D(*wanted);
+    TargetFinder* finder = (TargetFinder*)FindFirstLinked((LinkEntityFL*)self, world, g_71019E7C6C,
+                                                          kTypeTargetFinder, kTypeTargetFinder);
     if (!finder)
         return;
     TRef<RefCounted> keepC8(finder->mUnkC8);
     TRef<RefCounted> keepD8(finder->mUnkD8);
-    AimMatrix m = GetFinderMatrix(finder, world);
-    AimVec3 eye = {m.m[0][3], m.m[1][3], m.m[2][3]};
+    Matrix34 m = GetFinderMatrix(finder, world);
+    Vec3 eye = {m.m[0][3], m.m[1][3], m.m[2][3]};
     HandleList handles;
     FreeAimProps* weights = self->mProps;
     ListTargets(finder, world, &handles, eye.x, eye.y, eye.z);
     {
         AimEntity* entity = self->mEntity;
-        u32 h = FindComponent(entity->mClasses, entity->mClassCount, entity->mComponents, kMoverClass2);
-        if (h == 0xFFFFFFFF)
+        u32 h = FindComponent(entity->mClasses, entity->mClassCount, entity->mComponents, kTypeCharacterPhysics);
+        if (h == kNullHandle)
             h = FindComponent(entity->mBaseClasses, entity->mBaseClassCount, entity->mComponents, kMoverClass);
-        if (h != 0xFFFFFFFF) {
-            Mover* n = (Mover*)world->mEntries[h & 0x1FFFF].mEntity;
-            if (n && n->mHandle == h && (n->mFlags & 6) == 2 && n->GetKindId() == kMoverClass)
+        if (h != kNullHandle) {
+            Mover* n = (Mover*)world->mEntries[SlotOf(h)].mEntity;
+            if (n && n->mHandle == h && IsAlive(n) && n->GetKindId() == kMoverClass)
                 n->Notify(world);
         }
     }
@@ -264,11 +265,11 @@ void ScoreTargets(FreeAim* self, EntityWorld* world, const AimVec2* wanted, cons
     ReserveTargets(targets, handles.mCount);
     u32 count = handles.mCount;
     if ((u32)dirs->mCapacity < count) {
-        AimVec2* data = (AimVec2*)operator new[]((s64)(s32)count * 8, "NA(0)", nullptr);
-        AimVec2* old = dirs->mData;
+        Vec2* data = (Vec2*)operator new[]((s64)(s32)count * 8, "NA(0)", nullptr);
+        Vec2* old = dirs->mData;
         if (dirs->mCount != 0) {
-            AimVec2* src = old;
-            AimVec2* dst = data;
+            Vec2* src = old;
+            Vec2* dst = data;
             for (s64 n = (s64)dirs->mCount * 8; n != 0; n -= 8)
                 *dst++ = *src++;
             old = dirs->mData;
@@ -278,14 +279,14 @@ void ScoreTargets(FreeAim* self, EntityWorld* world, const AimVec2* wanted, cons
         dirs->mData = data;
     }
     for (u32 *h = handles.mData, *end = handles.mData + (s32)count; h != end; ++h) {
-        AimTarget* c = (AimTarget*)FindTypedEntityOnceIn(world->mEntries, *h, kTargetableClass);
+        AimTarget* c = (AimTarget*)FindTypedEntityOnceIn(world->mEntries, *h, kTypeTargetable);
         if (!c)
             continue;
         const u32* cmask = MaskOf(c, world);
         if (!(*mask & *cmask))
             continue;
         TargetEntity* targetEntity = c->mEntity;
-        AimVec3 pos = GetTargetPoint(c, world, -1);
+        Vec3 pos = GetTargetPoint(c, world, -1);
         const Placement* pl = targetEntity->mPlacement;
         ShapeFrame frame;
         frame.mMtx.m[0][0] = pl->mScale.x * pl->mMtx.m[0][0];
@@ -302,7 +303,7 @@ void ScoreTargets(FreeAim* self, EntityWorld* world, const AimVec2* wanted, cons
         frame.mMtx.m[2][3] = pl->mMtx.m[2][3] + (pos.z - pl->mOrigin.z);
         frame.mUnk30 = kFrameUnk;
         frame.mUnk3C = {0.0f, 0.0f, 0.0f};
-        AimVec3 bestPos = {0.0f, 0.0f, 0.0f};
+        Vec3 bestPos = {0.0f, 0.0f, 0.0f};
         TKeyedPtr<ShapeList> shapes = c->mShapes;
         f32 bestScore = 3.4028235e38f;
         f32 bestX = 0.0f;
@@ -312,7 +313,7 @@ void ScoreTargets(FreeAim* self, EntityWorld* world, const AimVec2* wanted, cons
         for (ShapeEntry *e = shapes.mPtr->mEntries, *eEnd = e + shapes.mPtr->mCount; e != eEnd; ++e) {
             if (!e->mShape)
                 continue;
-            AimVec3 at = GetClosestOnShape(&eye, e->mShape, &frame);
+            Vec3 at = GetClosestOnShape(&eye, e->mShape, &frame);
             f32 dx = at.x - eye.x;
             f32 dy = at.y - eye.y;
             f32 dz = at.z - eye.z;
@@ -329,17 +330,17 @@ void ScoreTargets(FreeAim* self, EntityWorld* world, const AimVec2* wanted, cons
             f32 range = maxRange + extra;
             if (!(d2 <= range * range))
                 continue;
-            AimVec3 p = ToScreen(world, &at);
+            Vec3 p = ToScreen(world, &at);
             if (p.z >= 0.0f)
                 continue;
             if (__builtin_fabsf(p.x) > 1.0f)
                 continue;
             if (__builtin_fabsf(p.y) > 1.0f)
                 continue;
-            const AimVec2* from = screenPos->mHas ? &screenPos->mValue : &self->mCursor;
-            AimVec2 d = {p.x - from->x, p.y - from->y};
+            const Vec2* from = screenPos->mHas ? &screenPos->mValue : &self->mCursor;
+            Vec2 d = {p.x - from->x, p.y - from->y};
             f32 screenDist;
-            AimVec2 n = SafeNormalized2D(d, &screenDist);
+            Vec2 n = SafeNormalized2D(d, &screenDist);
             f32 cosA = n.x * dir.x + n.y * dir.y;
             if (-1.0f - cosA >= 0.0f)
                 cosA = -1.0f;
@@ -399,7 +400,7 @@ void ScoreTargets(FreeAim* self, EntityWorld* world, const AimVec2* wanted, cons
         }
         InsertTarget(targets, first, &t);
         AimCamera* camera = CameraOf(world);
-        AimVec2 sd = SafeNormalized2D({bestX * camera->mView->mAspect, bestY});
+        Vec2 sd = SafeNormalized2D({bestX * camera->mView->mAspect, bestY});
         InsertCopies(dirs, &dirs->mData[first - targets->mData], 1, sd);
     }
 }

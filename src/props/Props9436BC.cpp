@@ -3,7 +3,7 @@
 #include "game/EnumMap.h"
 #include "stream/PropertyCurve.h"
 
-u32 Fn_7100943D70(CInputStream& in) __asm__("Fn_7100943D70");
+u32 ReadEnum943D70(CInputStream& in) __asm__("Fn_7100943D70");
 u32 Fn_7100943DB0(CInputStream& in) __asm__("Fn_7100943DB0");
 void ReadProperties450F94(void* out, CInputStream& in, const LooseDataScope& scope)
     __asm__("_Z20ReadProperties450F94P16Properties450F94R12CInputStream");
@@ -13,31 +13,31 @@ extern const EnumMapEntry kEnum13D4648[13] __asm__("g_71013D4648");  // 0x71013D
 
 struct Props9436BC {
     u8 _00[0x8];
-    u8 mUnk08[0x18];     // 0x08
-    StreamVec3 mUnk20;   // 0x20
-    StreamVec3 mUnk2C;   // 0x2C
-    u8 mUnk38[0x8];      // 0x38
-    u8 mUnk40[0x8];      // 0x40
-    StreamCurve mUnk48;  // 0x48
-    StreamCurve mUnk78;  // 0x78
-    StreamCurve mUnkA8;  // 0xA8
-    u32 mUnkD8;          // 0xD8
-    u32 mUnkDC;          // 0xDC
-    f32 mUnkE0;          // 0xE0
-    f32 mUnkE4;          // 0xE4
-    u32 mUnkE8;          // 0xE8
-    u32 mUnkEC;          // 0xEC
-    u32 mUnkF0;          // 0xF0
-    u32 mUnkF4;          // 0xF4
-    f32 mUnkF8;          // 0xF8
-    u32 mUnkFC;          // 0xFC
-    f32 mUnk100;         // 0x100
-    f32 mUnk104;         // 0x104
-    bool mUnk108;        // 0x108
-    bool mUnk109;        // 0x109
-    bool mUnk10A;        // 0x10A
-    bool mUnk10B;        // 0x10B
-    bool mUnk10C;        // 0x10C
+    u8 mProps08[0x18];     // 0x08
+    StreamVec3 mUnk20;     // 0x20
+    StreamVec3 mUnk2C;     // 0x2C
+    u8 mProps38[0x8];      // 0x38
+    u8 mProps40[0x8];      // 0x40
+    StreamCurve mCurve48;  // 0x48
+    StreamCurve mCurve78;  // 0x78
+    StreamCurve mCurveA8;  // 0xA8
+    u32 mUnkD8;            // 0xD8
+    u32 mUnkDC;            // 0xDC
+    f32 mUnkE0;            // 0xE0
+    f32 mUnkE4;            // 0xE4
+    u32 mUnkE8;            // 0xE8
+    u32 mUnkEC;            // 0xEC
+    u32 mEnumF0;           // 0xF0
+    u32 mEnumF4;           // 0xF4
+    f32 mUnkF8;            // 0xF8
+    u32 mUnkFC;            // 0xFC
+    f32 mUnk100;           // 0x100
+    f32 mUnk104;           // 0x104
+    bool mUnk108;          // 0x108
+    bool mUnk109;          // 0x109
+    bool mUnk10A;          // 0x10A
+    bool mUnk10B;          // 0x10B
+    bool mUnk10C;          // 0x10C
 };
 
 void ReadProps9436BC(Props9436BC* p, CInputStream& in, const LooseDataScope& scope);
@@ -62,19 +62,19 @@ void ReadProps9436BC(Props9436BC* p, CInputStream& in, const LooseDataScope& sco
             p->mUnkEC = ReadLongHot(in);
             break;
         case 0xBD091074:
-            ReadProps7F1D4C(&p->mUnk08, in, scope);
+            ReadProps7F1D4C(&p->mProps08, in, scope);
             break;
         case 0x793C77EE:
             p->mUnkFC = ReadLongHot(in);
             break;
         case 0xE744E935:
-            ReadProperties450F94(&p->mUnk38, in, scope);
+            ReadProperties450F94(&p->mProps38, in, scope);
             break;
         case 0x36BB2D13:
-            ReadCurveInto(&p->mUnkA8, in, scope);
+            ReadCurveInto(&p->mCurveA8, in, scope);
             break;
         case 0x8729DD8F:
-            ReadProperties450F94(&p->mUnk40, in, scope);
+            ReadProperties450F94(&p->mProps40, in, scope);
             break;
         case 0x9B24DA44:
             ReadFloat(&p->mUnkE4, in, scope);
@@ -96,7 +96,7 @@ void ReadProps9436BC(Props9436BC* p, CInputStream& in, const LooseDataScope& sco
             p->mUnkDC = Fn_7100943DB0(in);
             break;
         case 0xB9F52185:
-            p->mUnkF4 = Fn_7100943D70(in);
+            p->mEnumF4 = ReadEnum943D70(in);
             break;
         case 0x717E8760:
             ReadFloat(&p->mUnk104, in, scope);
@@ -105,16 +105,16 @@ void ReadProps9436BC(Props9436BC* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnk10C, in, scope);
             break;
         case 0x55B58B65:
-            ReadCurveInto(&p->mUnk78, in, scope);
+            ReadCurveInto(&p->mCurve78, in, scope);
             break;
         case 0xBB70337F:
-            p->mUnkF0 = Fn_7100943D70(in);
+            p->mEnumF0 = ReadEnum943D70(in);
             break;
         case 0x173146A6:
             ReadBool(&p->mUnk108, in, scope);
             break;
         case 0x73939C57:
-            ReadCurveInto(&p->mUnk48, in, scope);
+            ReadCurveInto(&p->mCurve48, in, scope);
             break;
         case 0x6134BDF7:
             {

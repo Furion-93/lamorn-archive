@@ -20,11 +20,11 @@ struct ActivatableObject {
     bool IsActive() const { return (mFlags & 0xF8) == 0xD8; }
 };
 
-void ActivateObject(ActivatableObject* self, void* arg, void* msg)
+void HandleActivateComponent(ActivatableObject* self, void* arg, void* msg)
     __asm__("_Z20ActivateObject3C29A0P23ActivatableObject3C29A0PvS1_");  // 0x71003C29A0
 
 // 0x71003C29A0
-void ActivateObject(ActivatableObject* self, void* arg, void* msg) {
+void HandleActivateComponent(ActivatableObject* self, void* arg, void* msg) {
     bool wasActive = self->IsActive();
     self->mFlags |= 8;
     if (self->mParent == self)

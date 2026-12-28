@@ -2,15 +2,15 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-u32 Fn_7100B5BB70(CInputStream& in) __asm__("Fn_7100B5BB70");
+u32 ReadEnumB5BB70(CInputStream& in) __asm__("Fn_7100B5BB70");
 void ReadProperties450F94(void* out, CInputStream& in, const LooseDataScope& scope)
     __asm__("_Z20ReadProperties450F94P16Properties450F94R12CInputStream");
 
 struct PropsB5B834 {
     u8 _00[0x8];
     StreamVec3 mUnk08;  // 0x08
-    u8 mUnk14[0x8];     // 0x14
-    u32 mUnk1C;         // 0x1C
+    u8 mProps14[0x8];   // 0x14
+    u32 mEnum1C;        // 0x1C
     u32 mUnk20;         // 0x20
     f32 mUnk24;         // 0x24
     f32 mUnk28;         // 0x28
@@ -40,7 +40,7 @@ void ReadPropsB5B834(PropsB5B834* p, CInputStream& in, const LooseDataScope& sco
             }
             break;
         case 0xC11CA47D:
-            ReadProperties450F94(&p->mUnk14, in, scope);
+            ReadProperties450F94(&p->mProps14, in, scope);
             break;
         case 0x9175890A:
             ReadBool(&p->mUnk30, in, scope);
@@ -55,7 +55,7 @@ void ReadPropsB5B834(PropsB5B834* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnk2C, in, scope);
             break;
         case 0x3F82B94E:
-            p->mUnk1C = Fn_7100B5BB70(in);
+            p->mEnum1C = ReadEnumB5BB70(in);
             break;
         case 0x5AEF174E:
             ReadBool(&p->mUnk31, in, scope);

@@ -1,7 +1,7 @@
 // Whether the channel that an object is linked to is on: its game variable is more than 0. Names are guesses.
 #include "game/GameVariables.h"
 
-struct ObjectTable;
+struct EntityWorld;
 struct ChannelEntry;
 
 struct Channel {
@@ -11,7 +11,8 @@ struct Channel {
 
 struct ChannelUser {
     // src/world/WorldParamLinks.cpp
-    ChannelEntry* FindLinkedChannel(ObjectTable* world);  // 0x7100215620
+    ChannelEntry* FindLinkedChannel(EntityWorld* world)
+        __asm__("_ZN11ChannelUser17FindLinkedChannelEP11ObjectTable");  // 0x7100215620
 };
 
 bool IsChannelActive(ChannelUser* self,
@@ -19,7 +20,7 @@ bool IsChannelActive(ChannelUser* self,
 
 // 0x71008AAAB0
 bool IsChannelActive(ChannelUser* self, StateContext* ctx) {  // hot
-    const Channel* channel = (const Channel*)self->FindLinkedChannel((ObjectTable*)ctx);
+    const Channel* channel = (const Channel*)self->FindLinkedChannel((EntityWorld*)ctx);
     bool isOn;
     if (channel) {
         isOn = GetGameVariables(ctx)->IsSet(channel->mVariable);

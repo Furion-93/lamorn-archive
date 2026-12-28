@@ -1,6 +1,6 @@
 // Small helpers without a better home (round 4). Names are guesses.
-#include "types.h"
 #include "main/Module.h"
+#include "math/Types.h"
 #include "util/ObjId.h"
 #include "util/Opaque.h"
 #include "util/SharedPtr.h"
@@ -8,7 +8,7 @@
 // --- a block with unit scales and a cleared tail
 struct Scales {
     f32 mScale[4];    // 0x00
-    u64 mUnk10;       // 0x10, a unit float and a zero
+    f32 mUnk10[2];    // 0x10
     u8 mFlag18;       // 0x18
     u8 mUnk19[7];
     u8 mData[0x44];   // 0x20
@@ -20,7 +20,8 @@ void InitScales(Scales* s) __asm__("_Z16InitScales5F2E00P12Scales5F2E00");  // 0
 // m: store scheduling differs (the 0x10 pair is stored first in the original)
 // 0x71005F2E00
 void InitScales(Scales* s) {
-    s->mUnk10 = 0x3F800000;
+    s->mUnk10[0] = 1.0f;
+    s->mUnk10[1] = 0.0f;
     s->mScale[0] = 1.0f;
     s->mScale[1] = 1.0f;
     s->mScale[2] = 1.0f;
@@ -45,17 +46,17 @@ IdPair7DDB3C::IdPair7DDB3C() : a(*GetEmptyObjId()), b(*GetEmptyObjId()) {}
 struct ValueRange;
 void ResetValueRange(ValueRange* r) __asm__("Fn_7100226710");  // 0x7100226710
 
-struct Ranges79EB20 {
+struct RangesA {
     u8 mRange[4][0x30];  // 0x00, ValueRange
     f32 mUnkC0;          // 0xC0
     f32 mUnkC4;          // 0xC4
     f32 mUnkC8;          // 0xC8
 
-    void Init();  // 0x710079EB20
+    void Init() __asm__("_ZN12Ranges79EB204InitEv");  // 0x710079EB20
 };
 
 // 0x710079EB20
-void Ranges79EB20::Init() {
+void RangesA::Init() {
     ResetValueRange((ValueRange*)mRange[0]);
     ResetValueRange((ValueRange*)mRange[1]);
     ResetValueRange((ValueRange*)mRange[2]);
@@ -66,7 +67,7 @@ void Ranges79EB20::Init() {
 }
 
 // --- three value ranges and tuning values
-struct Ranges93E0C0 {
+struct RangesB {
     u8 mRange[3][0x30];  // 0x00, ValueRange
     f32 mUnk90;          // 0x90
     f32 mUnk94;          // 0x94
@@ -80,11 +81,11 @@ struct Ranges93E0C0 {
     f32 mUnkB4;          // 0xB4
     u8 mUnkB8;           // 0xB8
 
-    void Init();  // 0x710093E0C0
+    void Init() __asm__("_ZN12Ranges93E0C04InitEv");  // 0x710093E0C0
 };
 
 // 0x710093E0C0
-void Ranges93E0C0::Init() {
+void RangesB::Init() {
     ResetValueRange((ValueRange*)mRange[0]);
     ResetValueRange((ValueRange*)mRange[1]);
     ResetValueRange((ValueRange*)mRange[2]);
@@ -102,14 +103,12 @@ void Ranges93E0C0::Init() {
 }
 
 // --- copy of the 3x3 rotation part of a matrix with 16-byte rows
-struct Rows {
-    f32 m[3][4];
-};
 
-void CopyRotation(Rows* dst, const Rows* src) __asm__("_Z18CopyRotation92DB64P10Rows92DB64PKS_");  // 0x710092DB64
+void CopyRotation(Matrix34* dst, const Matrix34* src)
+    __asm__("_Z18CopyRotation92DB64P10Rows92DB64PKS_");  // 0x710092DB64
 
 // 0x710092DB64
-void CopyRotation(Rows* dst, const Rows* src) {
+void CopyRotation(Matrix34* dst, const Matrix34* src) {
     for (int r = 0; r < 3; r++) {
         dst->m[r][0] = src->m[r][0];
         dst->m[r][1] = src->m[r][1];
@@ -136,36 +135,37 @@ struct IdShared57370C {
 IdShared57370C::IdShared57370C() : mId(gEmptyObjId) {}
 
 // --- forwards a call to every listener of an array
-struct Listener827E24 {
+struct PairListener {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
     virtual void Notify(void* a, void* b);  // 0x18
 };
 
-struct ListenerEntry827E24 {
+struct PairListenerEntry {
     void* mKey;
-    Listener827E24* mListener;
+    PairListener* mListener;
 };
 
-struct Event827E24 {
+struct Event {
     u8 mUnk00[0x20];
     void* mData;  // 0x20
 };
 
 struct Listeners827E24 {
     u8 mUnk00[8];
-    s32 mCount;                     // 0x08
-    ListenerEntry827E24* mEntries;  // 0x10
+    s32 mCount;                   // 0x08
+    PairListenerEntry* mEntries;  // 0x10
 
-    void NotifyAll(void* a, const Event827E24* e);  // 0x7100827E24
+    void NotifyAll(void* a, const Event* e)
+        __asm__("_ZN15Listeners827E249NotifyAllEPvPK11Event827E24");  // 0x7100827E24
 };
 
 // m: the loop keeps the arguments in other registers (extra moves around the call)
 // 0x7100827E24
-void Listeners827E24::NotifyAll(void* a, const Event827E24* e) {
+void Listeners827E24::NotifyAll(void* a, const Event* e) {
 #pragma nounroll
-    for (ListenerEntry827E24 *it = mEntries, *end = mEntries + mCount; it != end; ++it)  // warm 2
+    for (PairListenerEntry *it = mEntries, *end = mEntries + mCount; it != end; ++it)  // warm 2
         it->mListener->Notify(a, e->mData);  // warm 2
     return;
 }
@@ -175,7 +175,7 @@ struct FreeNode {
     FreeNode* mNext;
 };
 
-struct FreeList9FFE00 {
+struct FreeList {
     u8 mUnk00[0x10];
     FreeNode* mHead;                // 0x10
     u8 mUnk18[8];
@@ -188,12 +188,12 @@ struct FreeList9FFE00 {
         return n;
     }
 
-    void ReleaseAll();  // 0x71009FFE00
+    void ReleaseAll() __asm__("_ZN14FreeList9FFE0010ReleaseAllEv");  // 0x71009FFE00
 };
 
 // M: clang threads the first empty pop to the exit and counts down, the original loops plainly
 // 0x71009FFE00
-void FreeList9FFE00::ReleaseAll() {
+void FreeList::ReleaseAll() {
     s32 count = 0;
     for (FreeNode* n = mHead; n; n = n->mNext)
         count++;
@@ -203,39 +203,39 @@ void FreeList9FFE00::ReleaseAll() {
 }
 
 // --- an optional listener array notified with the owner
-struct Owner801600;
+struct ListenedOwner;
 
-struct Listener801600 {
+struct OwnerListener {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
-    virtual void Notify(void* a, Owner801600* owner, void* data);  // 0x18
+    virtual void Notify(void* a, ListenedOwner* owner, void* data);  // 0x18
 };
 
-struct ListenerEntry801600 {
-    Listener801600* mListener;
+struct OwnerListenerEntry {
+    OwnerListener* mListener;
     void* mUnk08;
 };
 
 struct Listeners {
-    s32 mCount;                     // 0x00
-    ListenerEntry801600* mEntries;  // 0x08
+    s32 mCount;                    // 0x00
+    OwnerListenerEntry* mEntries;  // 0x08
 };
 
-struct Owner801600 {
+struct ListenedOwner {
     u8 mUnk000[0x20];
     void* mData;            // 0x020
     u8 mUnk028[0x118 - 0x28];
     Listeners* mListeners;  // 0x118
 
-    void NotifyListeners(void* a);  // 0x7100801600
+    void NotifyListeners(void* a) __asm__("_ZN11Owner80160015NotifyListenersEPv");  // 0x7100801600
 };
 
 // 0x7100801600
-void Owner801600::NotifyListeners(void* a) {
+void ListenedOwner::NotifyListeners(void* a) {
     if (Listeners* l = mListeners) {
 #pragma nounroll
-        for (ListenerEntry801600 *it = l->mEntries, *end = l->mEntries + l->mCount; it != end; ++it)
+        for (OwnerListenerEntry *it = l->mEntries, *end = l->mEntries + l->mCount; it != end; ++it)
             it->mListener->Notify(a, this, mData);
     }
 }
@@ -268,11 +268,11 @@ struct Sender {
     Context* mContext;  // 0x08
 };
 
-bool SendFixedMsg6DB15C(Sender* s, u32 id, bool flag)
+bool SendMsg(Sender* s, u32 id, bool flag)
     __asm__("_Z18SendFixedMsg6DB15CP12Sender6DB15Cjb");  // 0x71006DB15C
 
 // 0x71006DB15C
-bool SendFixedMsg6DB15C(Sender* s, u32 id, bool flag) {
+bool SendMsg(Sender* s, u32 id, bool flag) {
     Dispatch* d = s->mContext->mDispatch;
     if (!d)
         return false;
@@ -284,66 +284,81 @@ bool SendFixedMsg6DB15C(Sender* s, u32 id, bool flag) {
     return true;
 }
 
-// --- a destructor that runs ten out-of-line member destructors (empty, in another unit)
-void MemberDtor93B68C(void* p) __asm__("Fn_710093B68C");  // 0x710093B68C
-void MemberDtor93B690(void* p) __asm__("Fn_710093B690");  // 0x710093B690
-void MemberDtor93B694(void* p) __asm__("Fn_710093B694");  // 0x710093B694
-void MemberDtor93B698(void* p) __asm__("Fn_710093B698");  // 0x710093B698
-void MemberDtor93B69C(void* p) __asm__("Fn_710093B69C");  // 0x710093B69C
-void MemberDtor93B6A0(void* p) __asm__("Fn_710093B6A0");  // 0x710093B6A0
-void MemberDtor93B6A4(void* p) __asm__("Fn_710093B6A4");  // 0x710093B6A4
-void MemberDtor93B6A8(void* p) __asm__("Fn_710093B6A8");  // 0x710093B6A8
-void MemberDtor93B6AC(void* p) __asm__("Fn_710093B6AC");  // 0x710093B6AC
-void MemberDtor93B6B0(void* p) __asm__("Fn_710093B6B0");  // 0x710093B6B0
+// --- the destructor of an object with ten members, each of which has its own destructor in another unit (all empty)
+template <u32 Address, u32 Size>
+struct Member {
+    ~Member();  // at the address
+
+    u8 mData[Size];
+};
+template <>
+Member<0x93B6B0, 0x8>::~Member() __asm__("Fn_710093B6B0");  // 0x710093B6B0
+template <>
+Member<0x93B6AC, 0x10>::~Member() __asm__("Fn_710093B6AC");  // 0x710093B6AC
+template <>
+Member<0x93B6A8, 0x4>::~Member() __asm__("Fn_710093B6A8");  // 0x710093B6A8
+template <>
+Member<0x93B6A4, 0x8>::~Member() __asm__("Fn_710093B6A4");  // 0x710093B6A4
+template <>
+Member<0x93B6A0, 0x8>::~Member() __asm__("Fn_710093B6A0");  // 0x710093B6A0
+template <>
+Member<0x93B69C, 0x8>::~Member() __asm__("Fn_710093B69C");  // 0x710093B69C
+template <>
+Member<0x93B698, 0x4>::~Member() __asm__("Fn_710093B698");  // 0x710093B698
+template <>
+Member<0x93B694, 0x4>::~Member() __asm__("Fn_710093B694");  // 0x710093B694
+template <>
+Member<0x93B690, 0x4>::~Member() __asm__("Fn_710093B690");  // 0x710093B690
+template <>
+Member<0x93B68C, 0x4>::~Member() __asm__("Fn_710093B68C");  // 0x710093B68C
 
 struct Members93B624 {
-    u8 mBytes[0x44];
-
     ~Members93B624();  // 0x710093B624
+
+    Member<0x93B6B0, 0x8> mUnk00;   // 0x00
+    Member<0x93B6AC, 0x10> mUnk08;  // 0x08
+    Member<0x93B6A8, 0x4> mUnk18;   // 0x18
+    Member<0x93B6A4, 0x8> mUnk1C;   // 0x1C
+    Member<0x93B6A0, 0x8> mUnk24;   // 0x24
+    Member<0x93B69C, 0x8> mUnk2C;   // 0x2C
+    Member<0x93B698, 0x4> mUnk34;   // 0x34
+    Member<0x93B694, 0x4> mUnk38;   // 0x38
+    Member<0x93B690, 0x4> mUnk3C;   // 0x3C
+    Member<0x93B68C, 0x4> mUnk40;   // 0x40
 };
+static_assert(sizeof(Members93B624) == 0x44);
 
 // 0x710093B624
-Members93B624::~Members93B624() {
-    MemberDtor93B68C(mBytes + 0x40);
-    MemberDtor93B690(mBytes + 0x3C);
-    MemberDtor93B694(mBytes + 0x38);
-    MemberDtor93B698(mBytes + 0x34);
-    MemberDtor93B69C(mBytes + 0x2C);
-    MemberDtor93B6A0(mBytes + 0x24);
-    MemberDtor93B6A4(mBytes + 0x1C);
-    MemberDtor93B6A8(mBytes + 0x18);
-    MemberDtor93B6AC(mBytes + 0x8);
-    MemberDtor93B6B0(mBytes + 0x0);
-}
+Members93B624::~Members93B624() {}
 
 // --- unlink from an intrusive doubly linked list with a count
-struct ListNode987928 {
+struct ListNode {
     void* mUnk00;
-    ListNode987928* mPrev;  // 0x08
-    ListNode987928* mNext;  // 0x10
+    ListNode* mPrev;  // 0x08
+    ListNode* mNext;  // 0x10
 };
 
-struct List987928 {
-    ListNode987928* mHead;  // 0x00
-    ListNode987928* mTail;  // 0x08
-    s64 mCount;             // 0x10
+struct List {
+    ListNode* mHead;  // 0x00
+    ListNode* mTail;  // 0x08
+    s64 mCount;       // 0x10
 
     // the original reads the next link again after every store through a node
-    [[gnu::always_inline]] static ListNode987928* LoadNext(ListNode987928* n) {
-        return *(ListNode987928* volatile*)&n->mNext;
+    [[gnu::always_inline]] static ListNode* LoadNext(ListNode* n) {
+        return *(ListNode* volatile*)&n->mNext;
     }
 
     struct Iter {
-        ListNode987928* mNode;
-        List987928* mList;
+        ListNode* mNode;
+        List* mList;
     };
 
-    void Remove(ListNode987928* n);   // 0x7100987928
-    Iter Erase(ListNode987928* n);    // 0x710073FF34
+    void Remove(ListNode* n) __asm__("_ZN10List9879286RemoveEP14ListNode987928");  // 0x7100987928
+    Iter Erase(ListNode* n) __asm__("_ZN10List9879285EraseEP14ListNode987928");    // 0x710073FF34
 };
 
 // 0x7100987928
-void List987928::Remove(ListNode987928* n) {
+void List::Remove(ListNode* n) {
     if (mHead == n)
         mHead = n->mNext;
     if (mTail == n)
@@ -359,8 +374,8 @@ void List987928::Remove(ListNode987928* n) {
 
 // an iterator to the node after n (n may be null, as in the original the unlink then reads through it)
 // 0x710073FF34
-List987928::Iter List987928::Erase(ListNode987928* n) {
-    ListNode987928* nextNode;
+List::Iter List::Erase(ListNode* n) {
+    ListNode* nextNode;
     if (n) {
         nextNode = n->mNext;
     } else {
@@ -392,19 +407,19 @@ struct BackRef {
     s32 mRefCount;   // 0x30
 };
 
-struct Owner903128 {
+struct BackRefOwner {
     struct { u64 a, b; } mUnk00;
     u64 mUnk10;
     u64 mUnk18;
     u8 mData[0x48];     // 0x20
     BackRef* mBackRef;  // 0x68
 
-    void Init();  // 0x7100903128
+    void Init() __asm__("_ZN11Owner9031284InitEv");  // 0x7100903128
 };
 
 // m: the three head stores pair as 8/0x10 + 0 instead of 0x10 + 0/8
 // 0x7100903128
-void Owner903128::Init() {
+void BackRefOwner::Init() {
     mUnk10 = 0;
     mUnk00 = {};
     FillBytes(mData, 0, sizeof(mData));
@@ -422,7 +437,7 @@ void Owner903128::Init() {
 }
 
 // --- query setup: ids, a radius and its square, flags
-struct Query5B5100 {
+struct Query {
     s64 mIds[3];        // 0x00, ~0
     u64 mUnk18;
     u64 mUnk20[4];
@@ -452,12 +467,12 @@ struct Query5B5100 {
     u8 mFlag129;
     u8 mFlag12A;
 
-    void Init(f32 radius, u32 a, u32 b, s32 mode);  // 0x71005B5100
+    void Init(f32 radius, u32 a, u32 b, s32 mode) __asm__("_ZN11Query5B51004InitEfjji");  // 0x71005B5100
 };
 
 // m: store scheduling (the radius and its square are stored as a pair here)
 // 0x71005B5100
-void Query5B5100::Init(f32 radius, u32 a, u32 b, s32 mode) {
+void Query::Init(f32 radius, u32 a, u32 b, s32 mode) {
     mIds[0] = -1;
     mIds[1] = -1;
     mIds[2] = -1;
@@ -500,7 +515,7 @@ struct Source {
     f32 mValueB;  // 0xF4
 };
 
-struct Tracker8635A4 {
+struct Tracker {
     u8 mUnk00[0x1C];
     u8 mState;         // 0x1C, bits 3..7
     u8 mUnk1D[0x30 - 0x1D];
@@ -514,12 +529,12 @@ struct Tracker8635A4 {
     f32 mOverrideB;    // 0x1AC
     u8 mHasOverrideB;  // 0x1B0
 
-    bool HasChanged();  // 0x71008635A4
+    bool HasChanged() __asm__("_ZN13Tracker8635A410HasChangedEv");  // 0x71008635A4
 };
 
 // M: clang selects the value address (csel) where the original branches and loads in each arm
 // 0x71008635A4
-[[gnu::cold]] bool Tracker8635A4::HasChanged() {
+[[gnu::cold]] bool Tracker::HasChanged() {
     if ((mState & 0xF8) != 0xD8)
         return false;
     if (mForce)
@@ -534,7 +549,7 @@ struct Tracker8635A4 {
 }
 
 // --- an optional pair of shared pointers
-struct OptPair5549AC {
+struct OptPair {
     u8 mUnk00[0x50];
     union {
         struct {
@@ -545,11 +560,11 @@ struct OptPair5549AC {
     u8 mUnk70[8];
     u8 mHasValue;                      // 0x78
 
-    void Reset();  // 0x71005549AC
+    void Reset() __asm__("_ZN13OptPair5549AC5ResetEv");  // 0x71005549AC
 };
 
 // 0x71005549AC
-void OptPair5549AC::Reset() {  // hot 10000
+void OptPair::Reset() {  // hot 10000
     if (mHasValue) {
         if (__atomic_sub_fetch(&mSecond.mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
             mSecond.mOwner->Destroy();  // warm 500
@@ -583,7 +598,7 @@ u32 PackFlags(const Flags* f) {
 }
 
 // --- whether a request is allowed by per-slot states, keyed overrides and a mask
-struct Request90ACB8 {
+struct Request {
     u16 mMask;    // 0x00
     s32 mSlot;    // 0x04
     u32 mFlags;   // 0x08, 1 / 8: always, 4: needs the enable flag
@@ -596,7 +611,7 @@ struct Override {
     s32 mState;   // 0x14, ~0: use the slot state
 };
 
-struct Gate90ACB8 {
+struct Gate {
     u32 mUnk00;
     s32 mSlotStates[7];       // 0x04
     u16 mMask;                // 0x20
@@ -604,13 +619,13 @@ struct Gate90ACB8 {
     Override mOverrides[65];  // 0x28
     u8 mEnabled;              // 0x640
 
-    bool Allows(const Request90ACB8* r) const;  // 0x710090ACB8
+    bool Allows(const Request* r) const __asm__("_ZNK10Gate90ACB86AllowsEPK13Request90ACB8");  // 0x710090ACB8
 };
 
 // M: clang threads the constant results to their own returns; the original merges one state value
 // and tests it once at the end
 // 0x710090ACB8
-bool Gate90ACB8::Allows(const Request90ACB8* r) const {
+bool Gate::Allows(const Request* r) const {
     s32 state;
     if (r->mSlot == -1) {
         state = 1;
@@ -676,7 +691,7 @@ CodedValues ParseCodedValues(const char* s) {
 }
 
 // --- an id, an optional 0x30-byte block, a value and a shared pointer
-struct Record87BEA8 {
+struct Record {
     u64 mIdA;                 // 0x00
     u32 mIdB;                 // 0x08
     u8 mBlock[0x30];          // 0x0C
@@ -684,12 +699,12 @@ struct Record87BEA8 {
     u64 mUnk40;               // 0x40
     TSharedPtr<void> mPtr;    // 0x48
 
-    Record87BEA8& operator=(const Record87BEA8& o);  // 0x710087BEA8
+    Record& operator=(const Record& o) __asm__("_ZN12Record87BEA8aSERKS_");  // 0x710087BEA8
 };
 
 // m: clang shrink-wraps the prologue past the self-assignment check; the rest matches
 // 0x710087BEA8
-Record87BEA8& Record87BEA8::operator=(const Record87BEA8& o) {  // hot
+Record& Record::operator=(const Record& o) {  // hot
     mIdA = o.mIdA;
     mIdB = o.mIdB;
     if (this != &o) {

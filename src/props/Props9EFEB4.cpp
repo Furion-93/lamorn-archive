@@ -4,14 +4,14 @@
 
 void Fn_71003F4FA0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71003F4FA0");
 void Fn_71006F2860(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71006F2860");
-void Fn_71009EFFF0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71009EFFF0");
+void ReadArray9EFFF0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71009EFFF0");
 
 struct Props9EFEB4 {
-    u32 mUnk00;       // 0x00
+    u32 mUnk00;         // 0x00
     u8 _04[0x4];
-    u8 mUnk08[0x20];  // 0x08
-    u8 mUnk28[0x20];  // 0x28
-    u8 mUnk48[0x1];   // 0x48
+    u8 mUnk08[0x20];    // 0x08
+    u8 mArray28[0x20];  // 0x28
+    u8 mUnk48[0x1];     // 0x48
 };
 
 void ReadProps9EFEB4(Props9EFEB4* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71009EFEB4");
@@ -31,7 +31,7 @@ void ReadProps9EFEB4(Props9EFEB4* p, CInputStream& in, const LooseDataScope& sco
             }
             break;
         case 0xD7D555B0:
-            Fn_71009EFFF0(&p->mUnk28, in, scope);
+            ReadArray9EFFF0(&p->mArray28, in, scope);
             break;
         case 0x8FB5A6FB:
             Fn_71006F2860(&p->mUnk48, in, scope);

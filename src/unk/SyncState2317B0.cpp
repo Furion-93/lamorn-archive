@@ -2,6 +2,7 @@
 // fields), then a list of shared pointers, which is only assigned again when its id changed, and the
 // values after it. Names are guesses.
 #include "game/InputStream.h"
+#include "util/Bytes.h"
 void* AllocGameMemory(s32 size, u32 flags, s32 unk, s32* outSize);  // 0x71000FB750
 #include "util/SharedPtr.h"
 #include "util/VectorInsert.h"
@@ -70,8 +71,6 @@ struct State {
     u8 mUnk99[7];
     List mList;       // 0xA0
 };
-
-void* CopyBytes(void* dst, const void* src, size_t size) __asm__("memcpy");
 
 void SyncState(State* self) __asm__("_Z15SyncState2317B0P11State2317B0");  // 0x71002317B0
 

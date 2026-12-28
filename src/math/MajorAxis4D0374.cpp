@@ -1,12 +1,8 @@
 // Index of the largest absolute component of a vector, read from a table indexed by the three
 // pairwise comparisons. Names are guesses.
-#include "types.h"
+#include "math/Types.h"
 
 extern const s32 kMajorAxisTable[8] __asm__("g_71013BFC50");  // 0x71013BFC50
-
-struct Vec3 {
-    f32 x, y, z;
-};
 
 s32 MajorAxis(const Vec3* v) __asm__("_Z9MajorAxisPK11Vec3_4D0374");  // 0x71004D0374
 

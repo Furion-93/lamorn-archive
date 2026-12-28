@@ -3,13 +3,13 @@
 // component without a value counts as 0 in the first case and is left out in the second. Names are guesses.
 // Status M: equiv (tools/synth/LinkedValue53E840.py, --native for First, GetNumber and SetValue): REAL-EQUAL at 100 %
 // / 100 %. The words of the query are read only by the stubbed iterators, check.py shows the same kinds and filter.
+#include "game/ComponentTypes.h"
 #include "game/EntityLookup.h"
 #include "ui/FloatValueComponent.h"
 #include "ui/LinkIterator.h"
 
 static constexpr u32 kLinkResult = 0x3308E76E;
 static constexpr u32 kLinkOperand = 0xF2833AA4;
-static constexpr u32 kTypeFloatValue = 0xD855B36E;
 static constexpr f32 kMaxFloat = 3.4028235e38f;
 
 struct NumberProps {
@@ -54,7 +54,7 @@ static inline f32 Max(f32 a, f32 b) {
 }
 
 static inline f32 GetNumberOrZero(EntityWorld* world, u32 handle) {
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return 0.0f;
     OptionalFloat number = GetNumber(world, handle);
     return number.mHasValue ? number.mValue : 0.0f;

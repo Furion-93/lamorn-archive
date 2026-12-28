@@ -1,15 +1,7 @@
 // Copy constructor of a record with four optional values and a trivially copied tail. Names are
 // guesses.
-#include "types.h"
 #include "main/Module.h"
-
-struct Vec4 {
-    f32 x, y, z, w;
-};
-
-struct Vec3 {
-    f32 x, y, z;
-};
+#include "math/Types.h"
 
 template <typename T>
 struct Opt {

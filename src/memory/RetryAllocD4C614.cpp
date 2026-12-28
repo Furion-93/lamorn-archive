@@ -6,13 +6,13 @@
 // test is caught (DIFFERENT), a wrong interface id only weakly (INCONCLUSIVE).
 #include "types.h"
 
-struct AllocatorD4C614 {
+struct Allocator {
     virtual void V00();
     virtual void V08();
     virtual void* Allocate(u64 size, u64 align, u32 flags, u32 tag, void* info);  // +0x10
 };
 
-struct ProviderD4C614 {
+struct Provider {
     virtual void V00();
     virtual void V08();
     virtual void V10();
@@ -28,38 +28,41 @@ struct ProviderD4C614 {
     virtual bool QueryInterface(u32 id, void* out);  // +0x60
 };
 
-struct MutexD4C614 {
+struct Mutex {
     u8 _00[0x20];
 };
 
-void LockD4C614(MutexD4C614* m) __asm__("Fn_7100D34828");
-void UnlockD4C614(MutexD4C614* m) __asm__("Fn_7100D3482C");
+void Lock(Mutex* m) __asm__("Fn_7100D34828");
+void Unlock(Mutex* m) __asm__("Fn_7100D3482C");
 
-struct HeapD4C614;
-typedef bool OomHandlerD4C614(void* arg, u64 size, u64 align, u32 flags, HeapD4C614* heap);
+struct Heap;
+typedef bool OomHandler(void* arg, u64 size, u64 align, u32 flags, Heap* heap);
 
-struct HeapD4C614 {
+struct Heap {
     u8 _00[8];
-    ProviderD4C614* mProvider;     // 0x08
+    Provider* mProvider;  // 0x08
     u8 _10[0x18];
-    OomHandlerD4C614* mOnOom;      // 0x28
-    void* mOnOomArg;               // 0x30
-    MutexD4C614 mMutex;            // 0x38
-    bool mLocked;                  // 0x58
+    OomHandler* mOnOom;   // 0x28
+    void* mOnOomArg;      // 0x30
+    Mutex mMutex;         // 0x38
+    bool mLocked;         // 0x58
 };
 
+void* AllocateD4C614(Heap* self, u64 size, u64 align, u32 flags, u32 tag, void* info)
+    __asm__("_Z14AllocateD4C614P10HeapD4C614mmjjPv");
+
 // 0x7100D4C614
-void* AllocateD4C614(HeapD4C614* self, u64 size, u64 align, u32 flags, u32 tag, void* info) {  // hot 2
+void* AllocateD4C614(Heap* self, u64 size, u64 align, u32 flags, u32 tag, void* info) {  // hot 2
     if (!self->mProvider)
         return nullptr;
-    AllocatorD4C614* found = nullptr;
+    Allocator* found = nullptr;
     void* p = nullptr;
     if (self->mProvider->QueryInterface(0x17, &found) && found) {
-        AllocatorD4C614* a = found;
+        Allocator* a = found;
         p = a->Allocate(size, align, flags, tag, info);
         if (!p && self->mOnOom) {
             if (self->mLocked) {  // cold
-                LockD4C614(&self->mMutex);
+                Lock(&self->mMutex);
                 p = a->Allocate(size, align, flags, tag, info);
                 if (p)
                     goto done;
@@ -69,7 +72,7 @@ void* AllocateD4C614(HeapD4C614* self, u64 size, u64 align, u32 flags, u32 tag, 
                     : nullptr;  // cold
         done:
             if (self->mLocked)  // cold
-                UnlockD4C614(&self->mMutex);  // count 3000
+                Unlock(&self->mMutex);  // count 3000
         }
     }
     return p;

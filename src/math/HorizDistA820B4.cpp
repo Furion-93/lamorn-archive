@@ -1,4 +1,5 @@
 // Horizontal (x/z) distance from the own node to a point, minus 8. Names are guesses.
+#include "math/Types.h"
 #include "util/FastMath.h"
 
 struct PosNode {
@@ -14,10 +15,6 @@ struct PosOwner {
 struct Self {
     u8 mUnk00[0x20];
     PosOwner* mOwner;  // 0x20
-};
-
-struct Vec3 {
-    f32 x, y, z;
 };
 
 f32 HorizDist(const Self* self, const Vec3* p)

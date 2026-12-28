@@ -4,8 +4,8 @@
 
 struct PropsB1559C {
     u8 _00[0x8];
-    StreamCurve mUnk08;  // 0x08
-    f32 mUnk38;          // 0x38
+    StreamCurve mCurve08;  // 0x08
+    f32 mUnk38;            // 0x38
 };
 
 void ReadPropsB1559C(PropsB1559C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100B1559C");
@@ -21,7 +21,7 @@ void ReadPropsB1559C(PropsB1559C* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnk38, in, scope);  // count 8
             break;  // count 8
         case 0x88E6602F:
-            ReadCurveInto(&p->mUnk08, in, scope);  // count 32
+            ReadCurveInto(&p->mCurve08, in, scope);  // count 32
             break;  // count 32
         default:
             in.Skip(size);  // count 4

@@ -2,28 +2,19 @@
 // settings, and a list of the optional owned objects its source's entries (+0x180, count +0x178)
 // make (MakeOptional58BB90), keeping only the non-empty ones. Names are guesses.
 #include "types.h"
-
-struct OwnedObj {
-    virtual void Unk00();
-    virtual void Destroy();  // 0x08
-};
+#include "util/HeapArray.h"
+#include "util/OwnedObject.h"
 
 // the optional owning pointer MakeOptional58BB90 returns (16 bytes, through x8)
 struct OptOwned {
     bool has;
-    OwnedObj* obj;
+    OwnedObject* obj;
     ~OptOwned() {
         if (has) {
             if (obj)  // cold
-                obj->Destroy();  // cold
+                obj->Delete();  // cold
         }
     }
-};
-
-struct OptVector {
-    s32 mCount;       // 0x00
-    s32 mCapacity;    // 0x04
-    OptOwned* mData;  // 0x08
 };
 
 struct Entry {
@@ -45,9 +36,9 @@ struct Source8C2948 {
 
 OptOwned MakeOptional(Entry* src)
     __asm__("_Z18MakeOptional58BB90P12Source58BB90");  // 0x710058BB90
-void ReserveOpt(OptVector* vec, u64 cap)
+void ReserveOpt(HeapArray<OptOwned>* vec, u64 cap)
     __asm__("_Z23ReserveMaybeOwned58BDE8P12PolicyVectorI13MaybeOwnedPtr16HeapInlinePolicyEm");
-void PushOpt(OptVector* vec, OptOwned* item) __asm__("Fn_71008C6DAC");
+void PushOpt(HeapArray<OptOwned>* vec, OptOwned* item) __asm__("Fn_71008C6DAC");
 
 // a list with inline storage: 0x60 bytes, 4-byte aligned
 #pragma pack(push, 4)
@@ -73,24 +64,24 @@ class BuildSet8C2948 {
 public:
     BuildSet8C2948(Source8C2948* src);  // 0x71008C2948
 
-    Source8C2948* mSource;  // 0x000
-    OptVector mItems;       // 0x008
-    u32 mUnk18;             // 0x018
-    u8 mUnk1C;              // 0x01C
-    u32 mUnk20;             // 0x020
-    CountedList mListA;     // 0x024
-    CountedList mListB;     // 0x08C
-    CountedList mListC;     // 0x0F4
-    CountedList mListD;     // 0x15C
-    InlineList mLast;       // 0x1C4
-    f32 mScale;             // 0x224
-    u64 mUnk228;            // 0x228
-    u64 mUnk230;            // 0x230
-    u64 mUnk238;            // 0x238
-    u64 mUnk240;            // 0x240
-    u8 mUnk248;             // 0x248
-    u8 mFlagC1;             // 0x249
-    u8 mFlagB8;             // 0x24A
+    Source8C2948* mSource;       // 0x000
+    HeapArray<OptOwned> mItems;  // 0x008
+    u32 mUnk18;                  // 0x018
+    u8 mUnk1C;                   // 0x01C
+    u32 mUnk20;                  // 0x020
+    CountedList mListA;          // 0x024
+    CountedList mListB;          // 0x08C
+    CountedList mListC;          // 0x0F4
+    CountedList mListD;          // 0x15C
+    InlineList mLast;            // 0x1C4
+    f32 mScale;                  // 0x224
+    u64 mUnk228;                 // 0x228
+    u64 mUnk230;                 // 0x230
+    u64 mUnk238;                 // 0x238
+    u64 mUnk240;                 // 0x240
+    u8 mUnk248;                  // 0x248
+    u8 mFlagC1;                  // 0x249
+    u8 mFlagB8;                  // 0x24A
 };
 
 // M: loop layout: the original keeps the push inline and moves the moved-from check's destroy

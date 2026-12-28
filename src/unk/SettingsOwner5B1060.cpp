@@ -4,10 +4,10 @@
 extern u8 gSettingsOwnerVtbl[] __asm__("g_71017FF9C8");
 
 struct SettingsOwner {
-    void* mVtable;                // 0x00
-    Settings5B10D4 mSettings;     // 0x08
-    alignas(8) NamedValue5B1098 mValue;  // 0x30
-    u16 mUnk78;                   // 0x78
+    void* mVtable;                 // 0x00
+    RangeSettings mSettings;       // 0x08
+    alignas(8) NamedValue mValue;  // 0x30
+    u16 mUnk78;                    // 0x78
 };
 
 void InitSettingsOwner(SettingsOwner* p) __asm__("_Z23InitSettingsOwner5B1060P19SettingsOwner5B1060");  // 0x71005B1060

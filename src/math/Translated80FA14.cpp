@@ -1,10 +1,7 @@
 // A copy of a 3x4 matrix with a vector added to its translation. Names are guesses.
 #include "main/Module.h"
 #include "math/Transform.h"
-
-struct Vec3 {
-    f32 x, y, z;
-};
+#include "math/Types.h"
 
 Matrix34 Translated(const Matrix34* m, const Vec3* v)
     __asm__("_Z16Translated80FA14PK8Matrix34PK11Vec3_80FA14");  // 0x710080FA14

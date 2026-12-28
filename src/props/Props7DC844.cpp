@@ -6,12 +6,12 @@ void Fn_71009A6970(void* out, CInputStream& in, const LooseDataScope& scope) __a
 
 struct Props7DC844 {
     u8 _00[0x8];
-    StreamGuid mUnk08;  // 0x08
-    u8 mUnk18[0x20];    // 0x18
-    bool mUnk38;        // 0x38
-    bool mUnk39;        // 0x39
-    bool mUnk3A;        // 0x3A
-    bool mUnk3B;        // 0x3B
+    StreamGuid mAsset08;  // 0x08
+    u8 mUnk18[0x20];      // 0x18
+    bool mUnk38;          // 0x38
+    bool mUnk39;          // 0x39
+    bool mUnk3A;          // 0x3A
+    bool mUnk3B;          // 0x3B
 };
 
 void ReadProps7DC844(Props7DC844* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007DC844");
@@ -30,7 +30,7 @@ void ReadProps7DC844(Props7DC844* p, CInputStream& in, const LooseDataScope& sco
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mAsset08 = tmp;
             }
             break;
         case 0x64857F54:

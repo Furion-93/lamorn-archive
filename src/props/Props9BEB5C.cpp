@@ -7,9 +7,9 @@ void ReadProps9BEC38(void* out, CInputStream& in, const LooseDataScope& scope) _
 
 struct Props9BEB5C {
     u8 _00[0x8];
-    u8 mUnk08[0x120];   // 0x08
-    u8 mUnk128[0x120];  // 0x128
-    u8 mUnk248[0x1];    // 0x248
+    u8 mProps08[0x120];   // 0x08
+    u8 mProps128[0x120];  // 0x128
+    u8 mProps248[0x1];    // 0x248
 };
 
 void ReadProps9BEB5C(Props9BEB5C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71009BEB5C");
@@ -22,13 +22,13 @@ void ReadProps9BEB5C(Props9BEB5C* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 1000
         switch (id) {  // count 1000
         case 0x54C1D6D0:
-            ReadProps9BEC38(&p->mUnk08, in, scope);  // count 1000
+            ReadProps9BEC38(&p->mProps08, in, scope);  // count 1000
             break;  // count 1000
         case 0x5083C2CA:
-            ReadProps9BEC38(&p->mUnk128, in, scope);  // count 1000
+            ReadProps9BEC38(&p->mProps128, in, scope);  // count 1000
             break;  // count 1000
         case 0xCC42E12B:
-            ReadProps9BEC38(&p->mUnk248, in, scope);  // count 1000
+            ReadProps9BEC38(&p->mProps248, in, scope);  // count 1000
             break;  // count 1000
         default:
             in.Skip(size);  // cold

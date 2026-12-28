@@ -32,12 +32,12 @@ u32 GetLinkedComponent(CEntityComponent* self, EntityWorld* world, s32 which) { 
         return 0xFFFFFFFF;
     if (kind == 0)
         return 0xFFFFFFFF;
-    void* objects = (u8*)world + 0x38;
+    void* objects = EntitiesOf(world);
     s32 target = FindLinkedTarget(self, objects, {kind});
     if (target == -1)
         return target;
-    LinkedEntity* e = (LinkedEntity*)world->mEntries[(u32)target & 0x1FFFF].mEntity;
-    if (e == nullptr || e->mHandle != (u32)target || (e->mFlags & 6) != 2)
+    LinkedEntity* e = (LinkedEntity*)world->mEntries[SlotOf((u32)target)].mEntity;
+    if (e == nullptr || e->mHandle != (u32)target || !IsAlive(e))
         return target;
     const EntityParams* params = e->mParams;
     if (params == nullptr)

@@ -23,6 +23,37 @@ struct AllocSize {
         mSize = ((mSize + part.mAlign - 1) & -part.mAlign) + part.mSize;
         mAlign = mAlign > part.mAlign ? mAlign : part.mAlign;
     }
+    // Append as a function of its own, inlined late: `this` has its address taken until then, which puts the counter of
+    // the loop around it in front of the sums (tools/propcount.py). In AddPartRare (Rarer, Rarest) hardly
+    // any part needs memory.
+    void AddPart(AllocSize part) {  // hot 1000000000
+        if (part.mSize != 0) {
+            u64 align = mAlign > part.mAlign ? mAlign : part.mAlign;  // count 300000000
+            mSize = ((mSize + part.mAlign - 1) & -part.mAlign) + part.mSize;  // count 300000000
+            mAlign = align;  // count 300000000
+        }
+    }
+    void AddPartRare(AllocSize part) {  // hot 1000000000
+        if (part.mSize != 0) {
+            u64 align = mAlign > part.mAlign ? mAlign : part.mAlign;  // count 10999
+            mSize = ((mSize + part.mAlign - 1) & -part.mAlign) + part.mSize;  // count 10999
+            mAlign = align;  // count 10999
+        }
+    }
+    void AddPartRarer(AllocSize part) {  // hot 1000000000
+        if (part.mSize != 0) {
+            u64 align = mAlign > part.mAlign ? mAlign : part.mAlign;  // count 5999
+            mSize = ((mSize + part.mAlign - 1) & -part.mAlign) + part.mSize;  // count 5999
+            mAlign = align;  // count 5999
+        }
+    }
+    void AddPartRarest(AllocSize part) {  // hot 1000000000
+        if (part.mSize != 0) {
+            u64 align = mAlign > part.mAlign ? mAlign : part.mAlign;  // count 3999
+            mSize = ((mSize + part.mAlign - 1) & -part.mAlign) + part.mSize;  // count 3999
+            mAlign = align;  // count 3999
+        }
+    }
     // `count` elements that are not empty themselves
     [[gnu::always_inline]] void AppendArray(u64 count, u64 elementSize, u64 align) {
         AlignTo(align);

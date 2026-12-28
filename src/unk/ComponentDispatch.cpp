@@ -10,11 +10,11 @@ struct TaggedObject {
     s32 mTag;  // 0x40, four-character code
 };
 
-void HandleACMP(void* a, void* b, TaggedObject* obj) __asm__("Fn_71003C29A0");
-void HandleACTV(void* a, void* b, TaggedObject* obj) __asm__("Fn_7100507A34");
-void HandleICMP(void* a, void* b, TaggedObject* obj) __asm__("Fn_710055868C");
-void HandleICTV(void* a, void* b, TaggedObject* obj) __asm__("Fn_71005072C4");
-void HandleOtherTag(void* a, void* b, TaggedObject* obj) __asm__("Fn_710042FD18");
+void HandleActivateComponent(void* a, void* b, TaggedObject* obj) __asm__("Fn_71003C29A0");
+void HandleActivate(void* a, void* b, TaggedObject* obj) __asm__("Fn_7100507A34");
+void HandleDeactivateComponent(void* a, void* b, TaggedObject* obj) __asm__("Fn_710055868C");
+void HandleDeactivate(void* a, void* b, TaggedObject* obj) __asm__("Fn_71005072C4");
+void BaseHandleMessage(void* a, void* b, TaggedObject* obj) __asm__("Fn_710042FD18");
 
 void DispatchByTag(void* a, void* b, TaggedObject* obj);  // 0x7100BCCB58 (69 exact copies)
 
@@ -24,15 +24,15 @@ void DispatchByTag(void* a, void* b, TaggedObject* obj) {  // hot
     case 'XDEL':
         return;
     case 'ACMP':
-        return HandleACMP(a, b, obj);  // warm 1
+        return HandleActivateComponent(a, b, obj);  // warm 1
     case 'ACTV':
-        return HandleACTV(a, b, obj);  // warm 1
+        return HandleActivate(a, b, obj);  // warm 1
     case 'ICMP':
-        return HandleICMP(a, b, obj);  // warm 1
+        return HandleDeactivateComponent(a, b, obj);  // warm 1
     case 'ICTV':
-        return HandleICTV(a, b, obj);  // warm 1
+        return HandleDeactivate(a, b, obj);  // warm 1
     default:
-        return HandleOtherTag(a, b, obj);  // cold
+        return BaseHandleMessage(a, b, obj);  // cold
     }
 }
 
@@ -45,15 +45,15 @@ void DispatchByTagB(void* a, void* b, TaggedObject* obj) {  // hot
     case 'XDEL':
         return;
     case 'ACMP':
-        return HandleACMP(a, b, obj);  // warm 1
+        return HandleActivateComponent(a, b, obj);  // warm 1
     case 'ACTV':
-        return HandleACTV(a, b, obj);  // warm 1
+        return HandleActivate(a, b, obj);  // warm 1
     case 'ICMP':
-        return HandleICMP(a, b, obj);  // warm 1
+        return HandleDeactivateComponent(a, b, obj);  // warm 1
     case 'ICTV':
-        return HandleICTV(a, b, obj);  // warm 1
+        return HandleDeactivate(a, b, obj);  // warm 1
     default:
-        return HandleOtherTag(a, b, obj);  // warm 2
+        return BaseHandleMessage(a, b, obj);  // warm 2
     }
 }
 
@@ -66,15 +66,15 @@ void DispatchByTagC(void* a, void* b, TaggedObject* obj) {  // hot
     case 'XDEL':
         return;
     case 'ACMP':
-        return HandleACMP(a, b, obj);  // warm 80
+        return HandleActivateComponent(a, b, obj);  // warm 80
     case 'ACTV':
-        return HandleACTV(a, b, obj);  // warm 15
+        return HandleActivate(a, b, obj);  // warm 15
     case 'ICMP':
-        return HandleICMP(a, b, obj);  // warm 20
+        return HandleDeactivateComponent(a, b, obj);  // warm 20
     case 'ICTV':
-        return HandleICTV(a, b, obj);  // warm 30
+        return HandleDeactivate(a, b, obj);  // warm 30
     default:
-        return HandleOtherTag(a, b, obj);  // warm 10
+        return BaseHandleMessage(a, b, obj);  // warm 10
     }
 }
 
@@ -102,15 +102,15 @@ void DispatchByTagDetach(DetachOwner* a, void* b, TaggedObject* obj) {  // hot
         }
         return;
     case 'ACMP':
-        return HandleACMP(a, b, obj);  // warm 2
+        return HandleActivateComponent(a, b, obj);  // warm 2
     case 'ACTV':
-        return HandleACTV(a, b, obj);  // warm 2
+        return HandleActivate(a, b, obj);  // warm 2
     case 'ICMP':
-        return HandleICMP(a, b, obj);  // warm 2
+        return HandleDeactivateComponent(a, b, obj);  // warm 2
     case 'ICTV':
-        return HandleICTV(a, b, obj);  // warm 2
+        return HandleDeactivate(a, b, obj);  // warm 2
     default:
-        return HandleOtherTag(a, b, obj);  // warm 1
+        return BaseHandleMessage(a, b, obj);  // warm 1
     }
 }
 
@@ -127,15 +127,15 @@ void DispatchByTagDetachB(DetachOwner* a, void* b, TaggedObject* obj) {  // hot
         }
         return;
     case 'ACMP':
-        return HandleACMP(a, b, obj);  // warm 1
+        return HandleActivateComponent(a, b, obj);  // warm 1
     case 'ACTV':
-        return HandleACTV(a, b, obj);  // warm 1
+        return HandleActivate(a, b, obj);  // warm 1
     case 'ICMP':
-        return HandleICMP(a, b, obj);  // warm 1
+        return HandleDeactivateComponent(a, b, obj);  // warm 1
     case 'ICTV':
-        return HandleICTV(a, b, obj);  // warm 1
+        return HandleDeactivate(a, b, obj);  // warm 1
     default:
-        return HandleOtherTag(a, b, obj);  // cold
+        return BaseHandleMessage(a, b, obj);  // cold
     }
 }
 
@@ -163,15 +163,15 @@ void DispatchByTagDetachTwo(DetachTwoOwner* a, void* b, TaggedObject* obj) {  //
         }
         return;
     case 'ACMP':
-        return HandleACMP(a, b, obj);  // warm 2
+        return HandleActivateComponent(a, b, obj);  // warm 2
     case 'ACTV':
-        return HandleACTV(a, b, obj);  // warm 2
+        return HandleActivate(a, b, obj);  // warm 2
     case 'ICMP':
-        return HandleICMP(a, b, obj);  // warm 2
+        return HandleDeactivateComponent(a, b, obj);  // warm 2
     case 'ICTV':
-        return HandleICTV(a, b, obj);  // warm 2
+        return HandleDeactivate(a, b, obj);  // warm 2
     default:
-        return HandleOtherTag(a, b, obj);  // warm 1
+        return BaseHandleMessage(a, b, obj);  // warm 1
     }
 }
 
@@ -204,11 +204,11 @@ struct RegisteredEntry {
     void DispatchByTag(void* b, TaggedObject* obj);  // 0x7100BCA7C8 (14 exact copies)
 };
 
-void HandleACMP(RegisteredEntry* a, void* b, TaggedObject* obj) __asm__("Fn_71003C29A0");
-void HandleACTV(RegisteredEntry* a, void* b, TaggedObject* obj) __asm__("Fn_7100507A34");
-void HandleICMP(RegisteredEntry* a, void* b, TaggedObject* obj) __asm__("Fn_710055868C");
-void HandleICTV(RegisteredEntry* a, void* b, TaggedObject* obj) __asm__("Fn_71005072C4");
-void HandleOtherTag(RegisteredEntry* a, void* b, TaggedObject* obj) __asm__("Fn_710042FD18");
+void HandleActivateComponent(RegisteredEntry* a, void* b, TaggedObject* obj) __asm__("Fn_71003C29A0");
+void HandleActivate(RegisteredEntry* a, void* b, TaggedObject* obj) __asm__("Fn_7100507A34");
+void HandleDeactivateComponent(RegisteredEntry* a, void* b, TaggedObject* obj) __asm__("Fn_710055868C");
+void HandleDeactivate(RegisteredEntry* a, void* b, TaggedObject* obj) __asm__("Fn_71005072C4");
+void BaseHandleMessage(RegisteredEntry* a, void* b, TaggedObject* obj) __asm__("Fn_710042FD18");
 
 // 0x7100BCA8F0
 void RegisteredEntry::UnregisterFlagged() {  // hot
@@ -246,15 +246,15 @@ void RegisteredEntry::DispatchByTag(void* b, TaggedObject* obj) {  // hot
         mListener = nullptr;
         return;
     case 'ACMP':
-        return HandleACMP(this, b, obj);  // warm 1
+        return HandleActivateComponent(this, b, obj);  // warm 1
     case 'ACTV':
-        return HandleACTV(this, b, obj);  // warm 1
+        return HandleActivate(this, b, obj);  // warm 1
     case 'ICMP':
-        return HandleICMP(this, b, obj);  // warm 1
+        return HandleDeactivateComponent(this, b, obj);  // warm 1
     case 'ICTV':
-        return HandleICTV(this, b, obj);  // warm 1
+        return HandleDeactivate(this, b, obj);  // warm 1
     default:
-        return HandleOtherTag(this, b, obj);  // cold
+        return BaseHandleMessage(this, b, obj);  // cold
     }
 }
 
@@ -282,14 +282,14 @@ void DispatchByTagRelease(ReleaseOwner* a, void* b, TaggedObject* obj) {  // hot
         a->mObject = nullptr;
         return;
     case 'ACMP':
-        return HandleACMP(a, b, obj);  // warm 1
+        return HandleActivateComponent(a, b, obj);  // warm 1
     case 'ACTV':
-        return HandleACTV(a, b, obj);  // warm 1
+        return HandleActivate(a, b, obj);  // warm 1
     case 'ICMP':
-        return HandleICMP(a, b, obj);  // warm 1
+        return HandleDeactivateComponent(a, b, obj);  // warm 1
     case 'ICTV':
-        return HandleICTV(a, b, obj);  // warm 1
+        return HandleDeactivate(a, b, obj);  // warm 1
     default:
-        return HandleOtherTag(a, b, obj);  // warm 2
+        return BaseHandleMessage(a, b, obj);  // warm 2
     }
 }

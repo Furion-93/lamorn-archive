@@ -3,14 +3,14 @@
 #include "stream/PropertyReaders.h"
 
 void Fn_71004C7AD8(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71004C7AD8");
-u32 Fn_7100801110(CInputStream& in) __asm__("Fn_7100801110");
+u32 ReadEnum801110(CInputStream& in) __asm__("Fn_7100801110");
 
 struct Props9F6F78 {
     u8 _00[0x8];
     StreamVec3 mUnk08;  // 0x08
     u8 _14[0x4];
     u8 mUnk18[0x30];    // 0x18
-    u32 mUnk48;         // 0x48
+    u32 mEnum48;        // 0x48
     f32 mUnk4C;         // 0x4C
     f32 mUnk50;         // 0x50
     f32 mUnk54;         // 0x54
@@ -53,7 +53,7 @@ void ReadProps9F6F78(Props9F6F78* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnk54, in, scope);
             break;
         case 0x85518AF1:
-            p->mUnk48 = Fn_7100801110(in);
+            p->mEnum48 = ReadEnum801110(in);
             break;
         case 0xA889E007:
             ReadBool(&p->mUnk5C, in, scope);

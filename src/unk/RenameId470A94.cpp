@@ -2,15 +2,15 @@
 // then, if the node's own id matches, rewrites it and the ids of all entries. Names are guesses.
 #include "types.h"
 
-struct Node470A94;
+struct Node;
 
-struct Id470A94 {
+struct Id {
     u32 mValue;
 };
 
 struct Entry {
     u8 unk00[0xC];
-    Id470A94 mId;  // 0xC
+    Id mId;  // 0xC
 };
 
 struct Slot {
@@ -19,7 +19,7 @@ struct Slot {
 };
 
 struct Child {
-    Node470A94* mNode;
+    Node* mNode;
     u64 unk08;
 };
 
@@ -33,25 +33,25 @@ struct Group {
     Child mChildren[1];  // 0x618
 };
 
-struct Node470A94 {
+struct Node {
     s32 mCount;  // 0x0
     u8 unk04[4];
     Slot* mSlots;  // 0x8
     u8 unk10[0x10];
     Group* mGroup;  // 0x20
     u8 unk28[0x148 - 0x28];
-    Id470A94 mId;  // 0x148
+    Id mId;  // 0x148
 
     s32 Count() const { return mGroup && mGroup->mCount != 0 ? mGroup->mCount : mCount; }
     Slot* Slots() const { return mGroup && mGroup->mCount != 0 ? mGroup->mSlots : mSlots; }
 
-    void RenameId(Id470A94 from, Id470A94 to);  // 0x7100470A94
+    void RenameId(Id from, Id to) __asm__("_ZN10Node470A948RenameIdE8Id470A94S0_");  // 0x7100470A94
 };
 
 // M: the group loop is laid out inline instead of after the ret (the sample profile leaves the
 // group branch unweighted) and the ids are zero-extended with mov instead of and
 // 0x7100470A94
-void Node470A94::RenameId(Id470A94 from, Id470A94 to) {
+void Node::RenameId(Id from, Id to) {
     if (mGroup) {
         for (s64 i = 0; i < mGroup->mChildCount; ++i)  // cold
             mGroup->mChildren[i].mNode->RenameId(from, to);  // cold

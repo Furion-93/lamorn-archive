@@ -1,6 +1,8 @@
 // Growing a {count, capacity, data} array of u32 (7 exact copies). Names are guesses.
 #include "util/Heap.h"
 #include "memory/Alloc.h"
+#include "util/HeapArray.h"
+#include "util/OwnedObject.h"
 
 void* AllocTagged(size_t size, int flags, int unk, size_t align, const char* tag, const void* heap);  // 0x71000223E4
 void Free(void* ptr);  // 0x7100002A38
@@ -34,12 +36,6 @@ void U32Array::Reserve(size_t capacity) {
 
 // {count, capacity, data} array whose old buffer goes back to its heap inline (HeapFree); the copy
 // counts bytes down. The body is written out per function: profile markers only act there.
-template <typename T>
-struct HeapArray {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    T* mData;       // 0x08
-};
 
 struct Packed12 {
     u32 v[3];
@@ -353,43 +349,38 @@ void ReservePacked16HeapArray70D3FC(HeapArray<Packed16>* a, size_t capacity) {  
 
 // owning pointers (deleted through the vtable) moved into the new buffer, the emptied old ones
 // destroyed one by one
-struct Owned {
-    virtual void Unk00();
-    virtual void Delete();  // 0x08
-};
+struct OwnedArray {
+    s32 mCount;           // 0x00
+    s32 mCapacity;        // 0x04
+    OwnedObject** mData;  // 0x08
 
-struct OwnedArray639DA4 {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    Owned** mData;  // 0x08
-
-    void Reserve(size_t capacity);  // 0x7100639DA4
+    void Reserve(size_t capacity) __asm__("_ZN16OwnedArray639DA47ReserveEm");  // 0x7100639DA4
 };
 
 // M: the capacity check merges with the zero-size test (ccmp) and the loops are not moved out
 // 0x7100639DA4
-void OwnedArray639DA4::Reserve(size_t capacity) {
+void OwnedArray::Reserve(size_t capacity) {
     if ((size_t)mCapacity >= capacity)
         return;
-    size_t bytes = capacity * sizeof(Owned*);
-    Owned** data;
+    size_t bytes = capacity * sizeof(OwnedObject*);
+    OwnedObject** data;
     if (bytes)
-        data = static_cast<Owned**>(operator new[](bytes, "NA(0)", nullptr));
+        data = static_cast<OwnedObject**>(operator new[](bytes, "NA(0)", nullptr));
     else
         data = nullptr;  // cold
-    Owned** old = mData;
+    OwnedObject** old = mData;
     if (mCount != 0) {
-        Owned** dst = data;
+        OwnedObject** dst = data;
 #pragma clang loop unroll(disable)
-        for (s64 left = mCount * sizeof(Owned*); left != 0; left -= sizeof(Owned*)) {
+        for (s64 left = mCount * sizeof(OwnedObject*); left != 0; left -= sizeof(OwnedObject*)) {
             *dst++ = *old;
             *old++ = nullptr;
         }
         old = mData;
         if (mCount != 0) {
 #pragma clang loop unroll(disable)
-            for (Owned **it = old, **end = old + mCount; it != end; ++it) {
-                if (Owned* p = *it) {
+            for (OwnedObject **it = old, **end = old + mCount; it != end; ++it) {
+                if (OwnedObject* p = *it) {
                     *it = nullptr;
                     p->Delete();
                 }

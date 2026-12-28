@@ -3,7 +3,7 @@
 // kind and link type) when it is alive and reports a type id, else null. Layout of the query and the
 // iterator as in LinkedActivate488000.cpp. The original jumps to the call that uses the result: mark
 // that callee TAILCALL (include/prefix.h). Names are guesses.
-#include "types.h"
+#include "game/EntityWorld.h"
 
 struct LinkListFL {
     u8 _00[0x10];
@@ -18,8 +18,8 @@ struct LinkOwnerFL {
 };
 
 struct LinkEntityFL {
-    virtual void V00();
-    virtual void V08();
+    virtual void Unk00();
+    virtual void Unk08();
     virtual u32 GetTypeId();  // +0x10
     u8 _08[8];
     LinkOwnerFL* mOwner;  // 0x10
@@ -27,16 +27,7 @@ struct LinkEntityFL {
     u8 mFlags;            // 0x1C, bits 1..2: 2 = alive
 };
 
-struct LinkSlotFL {
-    LinkEntityFL* mObject;
-    u64 mUnk08;
-};
-
-struct LinkWorldFL {
-    u8 _00[0x38];
-    u8 mObjects[0x570160 - 0x38];  // 0x38
-    LinkSlotFL mSlots[1];          // 0x570160, indexed by handle & 0x1FFFF
-};
+using LinkWorldFL = EntityWorld;  // the name that src/ctor uses
 
 struct LinkQueryFL {
     void* mObjects;       // 0x00
@@ -74,13 +65,13 @@ struct LinkFilterFL {
 };
 extern const u8 gLinkFilterVtableFL[] __asm__("g_71017BDB50");  // 0x71017BDB50
 
-[[gnu::always_inline]] inline LinkEntityFL* FindFirstLinked(LinkEntityFL* self, LinkWorldFL* world, u32 kind, u32 type,
+[[gnu::always_inline]] inline LinkEntityFL* FindFirstLinked(LinkEntityFL* self, EntityWorld* world, u32 kind, u32 type,
                                                             u32 typeId, const LinkFilterFL* filter = nullptr) {
     LinkQueryFL q;
-    q.mObjects = world->mObjects;
+    q.mObjects = world->mObjectTable;
     q.mList = &self->mOwner->mLinks;
     q.mSelf = self;
-    q.mObjects2 = world->mObjects;
+    q.mObjects2 = world->mObjectTable;
     q.mKind = kind;
     q.mUnk28 = 0;
     q.mType = type;
@@ -94,7 +85,7 @@ extern const u8 gLinkFilterVtableFL[] __asm__("g_71017BDB50");  // 0x71017BDB50
     it.mQuery = &q;
     it.mState.mUnk18 = 0;
     it.mState.mUnk20 = 0xFFFFFFFF;
-    it.mState.mHandle = 0xFFFFFFFF;
+    it.mState.mHandle = kNullHandle;
     it.mState.mUnk28[0] = it.mState.mUnk28[1] = it.mState.mUnk28[2] = it.mState.mUnk28[3] = 0;
     if (count == 0)
         return nullptr;
@@ -102,10 +93,10 @@ extern const u8 gLinkFilterVtableFL[] __asm__("g_71017BDB50");  // 0x71017BDB50
     if (it.mCur == it.mEnd)
         return nullptr;
     u32 handle = it.mState.mHandle;
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return nullptr;
-    LinkEntityFL* e = world->mSlots[handle & 0x1FFFF].mObject;
-    if (!e || e->mId != handle || (e->mFlags & 6) != 2)
+    LinkEntityFL* e = (LinkEntityFL*)world->mEntries[SlotOf(handle)].mEntity;
+    if (!e || e->mId != handle || !IsAlive(e))
         return nullptr;
     if (e->GetTypeId() != typeId)
         return nullptr;
@@ -114,13 +105,13 @@ extern const u8 gLinkFilterVtableFL[] __asm__("g_71017BDB50");  // 0x71017BDB50
 
 // the handle of the first object linked with a link of that kind and type, -1 when there is none; whether it is alive
 // is not checked. The kind is a reference so that a variable is read as late as in the original.
-[[gnu::always_inline]] inline u32 FindFirstLinkedHandle(LinkEntityFL* self, LinkWorldFL* world, const u32& kind,
+[[gnu::always_inline]] inline u32 FindFirstLinkedHandle(LinkEntityFL* self, EntityWorld* world, const u32& kind,
                                                         u32 type) {
     LinkQueryFL q;
-    q.mObjects = world->mObjects;
+    q.mObjects = world->mObjectTable;
     q.mList = &self->mOwner->mLinks;
     q.mSelf = self;
-    q.mObjects2 = world->mObjects;
+    q.mObjects2 = world->mObjectTable;
     q.mKind = kind;
     q.mUnk28 = 0;
     q.mType = type;
@@ -132,7 +123,7 @@ extern const u8 gLinkFilterVtableFL[] __asm__("g_71017BDB50");  // 0x71017BDB50
     it.mQuery = &q;
     it.mState.mUnk18 = 0;
     it.mState.mUnk20 = 0xFFFFFFFF;
-    it.mState.mHandle = 0xFFFFFFFF;
+    it.mState.mHandle = kNullHandle;
     it.mState.mUnk28[0] = it.mState.mUnk28[1] = it.mState.mUnk28[2] = it.mState.mUnk28[3] = 0;
     if (count != 0)
         AdvanceLinkFL(&q, &it, it.mEnd, &it.mState);

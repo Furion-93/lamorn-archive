@@ -34,7 +34,8 @@ cmake -G Ninja -S port -B build\port -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMP
 | `mp4port_audio_test` | Renderer, Effekte, Biquad, ADPCM; `MP4_PLAY=0.1` macht ihn hörbar |
 | `mp4port_hid_test` | Eingabe, Tastenbelegung, Vibrationsgraph, BNVIB |
 | `mp4port_fs_test` | Dateien; liest mit `MP4_ROMFS=<Ordner>` zusätzlich das ganze entpackte RomFS |
-| `mp4port_module_test`, `mp4port_install_test`, `mp4port_places_test` | Spieldaten aus der `main` des Spielers laden; was der Launcher (`setup/`) mit Dateien macht; seine Ortsliste für den Randomizer |
+| `mp4port_module_test`, `mp4port_install_test`, `mp4port_places_test` | Spieldaten aus der `main` des Spielers laden; was der Launcher (`setup/`) mit Dateien und `.nup`-Paketen macht; seine Ortsliste für den Randomizer |
+| `mp4port_recomplauncher_test` | `recomplauncher.json` gegen die Einstellungen des Menüs, die Launcher und die Pakete (braucht Python) |
 | `mp4port_mem_test` | `nn::mem::StandardAllocator`: Ausrichtung, Reallocate, Zusammenführen freier Blöcke, mehrere Threads |
 | `mp4port_shader_test`, `mp4port_gl_test`, `mp4port_texture_test` | Shader-Übersetzer, NVN über OpenGL, Texturspeicher |
 
@@ -98,7 +99,7 @@ bleiben, wie sie sind), `MP4_SHADOWS` (`1` Standard, `2`, `4`: so viel mehr Pixe
 `MP4_FPS` (`60` Standard; `90`, `120` wie auf der Switch 2, `144`; `0` ohne Grenze), `MP4_LOAD_FPS` (Grenze in Ladebildschirmen: `240` Standard, `120`, `0` wie `MP4_FPS`), `MP4_NOAUDIO`, `MP4_VOLUME` (0…1), `MP4_NOVIDEO`, `MP4_KEYS` (Datei mit der Tastenbelegung), `MP4_ASTC` (`gpu` erzwingt den Decoder auf der Grafikkarte, Standard ohne eigene ASTC-Unterstützung; `decode` den CPU-Decoder, `native`
 den des Treibers), `MP4_LANGUAGE` (z. B. `de`, `en-GB`; sonst die
 Systemsprache), `MP4_SWITCH2` (das Spiel hält sich für eine Switch 2), `MP4_HANDHELD` (Handheld-Modus),
-`MP4_HORDE=0…50`, `MP4_RANDOMIZER=<Seed>` `MP4_RANDOMIZER_LOGIC=0`, `MP4_RANDOMIZER_FREE=1`, `MP4_RANDOMIZER_STORY=1`, `MP4_RANDOMIZER_KEYS=1…5`, `MP4_RANDOMIZER_HINTS=0…2`, `MP4_RANDOMIZER_SHOTS=1`, `MP4_RANDOMIZER_SMALL=1` und `MP4_RANDOMIZER_COLOURS=1` (siehe [Randomizer](#randomizer)), `MP4_FREEGAME=1` (siehe [Freies Spiel](#freies-spiel)), `MP4_BOSSRUSH=1` (siehe [Boss-Rush](#boss-rush)),
+`MP4_HORDE=0…50`, `MP4_CHIPSHOTS=1` (siehe [Schüsse direkt beim Chip](#schüsse-direkt-beim-chip)), `MP4_RANDOMIZER=<Seed>` `MP4_RANDOMIZER_LOGIC=0`, `MP4_RANDOMIZER_FREE=1`, `MP4_RANDOMIZER_STORY=1`, `MP4_RANDOMIZER_KEYS=1…5`, `MP4_RANDOMIZER_HINTS=0…2`, `MP4_RANDOMIZER_SHOTS=1`, `MP4_RANDOMIZER_SMALL=1` und `MP4_RANDOMIZER_COLOURS=1` (siehe [Randomizer](#randomizer)), `MP4_FREEGAME=1` (siehe [Freies Spiel](#freies-spiel)), `MP4_BOSSRUSH=1` (siehe [Boss-Rush](#boss-rush)),
 `MP4_GLCACHE=0` (Programm-Cache des OpenGL-Backends aus), `MP4_GLSLCACHE=0` (Übersetzungs-Cache aus),
 `MP4_GLPROFILE=<n>` (CPU-Zeit pro Draw-Phase alle n Presents ins Log), `MP4_HITCHLOG=<ms>`
 (jedes Bild, das länger braucht, mit seinen Ursachen ins Log; `0`: auch die kurzen FPS-Zeilen nicht), `MP4_GLRING=subdata` (Ringpuffer mit
@@ -139,7 +140,7 @@ die Geschichte, wie sie ist, das Ziel bleibt der Chrono-Turm. Dazwischen:
   Die Karte schließt sich, und Samus steht im Sol-Tal vor dem Eingang. Das geht von überall, sobald man Boost-Ball und Psycho-Lasso hat, und nur zu Gebieten, in denen
   man schon einmal war. Der Chrono-Turm ist kein Ziel: Dorthin führt die Geschichte erst zum Finale wieder. Ist das Gebiet, in dem man gerade ist, noch nicht fertig, sagt die Frage dazu, dass man den Weg vielleicht noch einmal gehen muss. Vorher legt der
   Port datierte Kopien der Spielstände in `<Save-Ordner>_backup`.
-- **Offene Ziele:** Beide Sticks drücken (oder PC-Einstellungen, Seite „Ziele“) zeigt, was jetzt alles geht; die Liste kommt auch von selbst, wenn sie sich ändert.
+- **Offene Ziele:** Beide Sticks drücken (oder Pausemenü, „Übersicht“) zeigt, was jetzt alles geht; die Liste kommt auch von selbst, wenn sie sich ändert.
 - **Sol-Tal:** Kristalle zählen doppelt, und die Begegnungen sind gemischt (Reiter, Grievers, Schwärme) mit wechselnden Pausen. Besiegte Gegner geben grüne Kristalle,
   schwere mehr. Der Boost der Vi-O-La ist schneller und hält länger, und Myles wiederholt einen Hinweis nur noch, wenn man ihn ruft.
 - **Kopfgelder:** Sechs starke Gegner im Sol-Tal, die mit der Geschichte nach und nach dazukommen. Ein Totenkopf auf der Karte des Tals zeigt den Ort; dort kommt der
@@ -158,14 +159,15 @@ und der Modus auch wieder ausschalten („Spielmodus“, „Jetzt neu starten“
 **Spielen** führt ohne die Auswahl des Spielstands zum Schwierigkeitsgrad und beginnt einen Lauf direkt beim ersten Boss: Samus hat alle Fähigkeiten und sieben Energietanks und wird von Boss zu Boss gebracht, in dieser Reihenfolge: Aberax, Carvex,
 Sylux im Archiv der Volt-Schmiede, Xelios, Keratos, Phenoros, Sylux am Energiekern, Omega-Griever, Varmis, Sylux im Finale. Nach einem Sieg sind Raketen und Schuss-Munition wieder voll, der Schaden bleibt. Eine Niederlage kostet 30 Sekunden, der Kampf beginnt
 mit voller Energie von vorn. Die Uhr unten in der Mitte läuft nur, solange man Samus steuert, nicht in Pausen, Szenen und beim Laden. Am Ende stehen die Zeiten der Kämpfe und die Bestzeit.
-Zwischensequenzen überspringt der Modus von selbst, bis auf das, was nach dem letzten Boss kommt.
+Zwischensequenzen überspringt der Modus von selbst, bis auf das, was nach dem letzten Boss kommt. Vor jedem Raumwechsel wird das Bild weich schwarz und kommt erst wieder, wenn Samus im neuen Raum steht.
+Was in den Bossräumen zum Einsammeln läge (Energietanks bei beiden Sylux-Kämpfen und bei Phenoros, dort auch Munition) oder nach einem Sieg auftauchte (Fähigkeiten, Superbomben, Schlüssel), fehlt in diesem Modus.
 **Neu starten:** Die Karte, mit der das Pausenmenü aufgeht, hat dafür unten einen Knopf (rechter Stick gedrückt). „Kampf neu starten“ beginnt denselben Boss mit voller Energie von vorn und kostet 30 Sekunden wie eine Niederlage, „Lauf neu starten“ führt zum ersten Boss zurück und stellt die Uhr auf null.
 **Zwischenraum:** Zwischen zwei Bossen kommt Samus in den Raum des letzten Lamorn im Chrono-Turm (`RushRest`, „Boss-Rush-Einstellungen“, anfangs an). Dort steht die Uhr, und ihre Begleiter sind nicht dabei. An der Statue und an der leuchtenden Tür öffnet sich ein
 Fenster mit dem Zwischenstand (besiegte Bosse, letzter Kampf, Zeit bisher, Abstand zur Bestzeit ab dem zweiten Lauf) und der Wahl: „Kampf beginnen“ oder, wenn Energie fehlt, „Heilen“ für 20 Sekunden. Wer durch die Tür geht, kommt ebenfalls zum nächsten Boss. Läufe mit Zwischenraum haben eigene Bestzeiten. Er kostet vor jedem Kampf ein zweites Laden.
 Der Raum zeigt, wie weit der Lauf ist: Mit jedem Sieg wird sein Licht dunkler und röter, beim ersten Mal ist es wie im Original, vor dem letzten Boss am stärksten. Die Tür leuchtet in der Farbe des nächsten Bosses, etwa Eisblau
 vor Keratos. Dazu läuft die ruhige Musik der Speicherstationen, vor dem letzten Boss die gespannte, die das Spiel vor seinem Finale spielt.
 **Bossauswahl:** Unter „Spielmodus“, „Boss-Rush-Einstellungen“ steht jeder Boss mit „Ein“ oder „Aus“ (`RushAberax` bis `RushFinale`). Das gilt ohne Neustart ab dem nächsten „Neuen Spiel“; sind alle aus, kommen alle. Jede Auswahl hat
-ihre eigene Bestzeit. Varmis jagt Samus im Sol-Tal: Sie sitzt dort von Anfang an auf dem Motorrad, getroffen wird er am Schwanz.
+ihre eigene Bestzeit. Varmis jagt Samus im Sol-Tal: Sie sitzt dort von Anfang an auf dem Motorrad, getroffen wird er am Schwanz, und mit dem dritten Treffer ist er besiegt.
 Der Modus hat einen eigenen Ordner `save_bossrush` neben den Spielständen: Er ist bei jedem Start leer bis auf die Bestzeiten (`best.txt`) und die Optionen des Spiels (`save.bin` ohne Spielstand, dazu die Kopie `options.bin`), die anderen Spielstände bleiben unberührt.
 `launcher/BossRush.cpp`, geprüft von `test/BossRushTest.cpp`. Zum Testen: `MP4X_BOSSRUSH=volt,ice` nimmt nur diese Bosse in dieser Reihenfolge, mit `MP4X_BOSSRUSH_FORCE=<n>` zählen
 Samus' Treffer n-fach (dann ohne Bestzeit).
@@ -177,6 +179,14 @@ Spiel, mit „Freies Spiel“, im Randomizer und nach der Story. Im Sol-Tal komm
 solange sie auf der Vi-O-La fährt, Grievers zu Fuß (als Rudel an einer Stelle, das auf dem Radar steht und angreift, sobald man näher kommt; höchstens 25). Nach zweieinhalb Minuten Nachschub wechselt die Art; Pausen dazwischen dauern ein paar Sekunden.
 Dauert ein Bild länger als 45 ms, kommt kein Nachschub, bis es wieder schneller geht; auf einem langsamen Rechner werden es also weniger. Mit gesetztem `MP4_HORDE`
 gilt diese Grenze nicht (für Tests). In Gebieten, unter einem Dach und beim Kampf um ein Kopfgeld bleibt alles wie sonst. `launcher/Horde.inc`.
+
+## Schüsse direkt beim Chip
+
+Seite „Spielmodus“ der PC-Einstellungen (`ChipShots`, Anfangswert `MP4_CHIPSHOTS`), ab Werk aus, gilt nach einem Neustart. Im Original gibt der Fund eines
+Fire, Ice oder Thunder Chips noch keinen Schuss: Den baut Myles im Basislager ein. Mit der Einstellung läuft die Szene dazu gleich am Fundort, nur mit Samus und ohne
+Myles, und der Schuss ist danach da (beim ersten auch die 30 Schuss Munition). Den Thunder Shot gibt es nach dem Kampf im Energiekern. Wer die Szene verpasst, bekommt
+den Schuss weiter im Basislager. Dort läuft Myles' Szene auch danach noch, weil die Handlung sie braucht; sie nimmt nichts weg. Nur im gewöhnlichen Spiel: Randomizer, Freies Spiel und Boss-Rush verteilen die
+Schüsse selbst. Das Spiel baut die drei Räume beim Start aus den eigenen Dateien des Nutzers. `src/pcmenu/ChipScenes.cpp`, geprüft von `test/ChipScenesTest.cpp`.
 
 ## Mods
 
@@ -229,7 +239,7 @@ Mit „Kleine Kristalle“ kommen auch die 907 Kristalle zu 6 dazu; die zu 1 und
 - „Hinweise“ (ab Werk „Gebiet“): Nach dem Speichern an einer Station nennt eine Meldung den nächsten wichtigen Fund. „Gebiet“ nennt nur das Gebiet, „Genau“ auch den
   Gegenstand und was im Original an diesem Platz liegt. Mit freier Reihenfolge und „Nach der Story“ ist es das Nächste, was man mit seiner jetzigen Ausrüstung erreicht,
   sonst geht es nach der Reihenfolge des Originals. Automatische Spielstände lösen keinen Hinweis aus.
-- Seite „Funde“ in den PC-Einstellungen des Pausemenüs (nur, wenn das Spiel mit Randomizer gestartet wurde): Schlüssel, nächster wichtiger Fund, Einzel-Gegenstände und
+- „Funde“ auf der Seite „Übersicht“ des Pausemenüs (nur, wenn das Spiel mit Randomizer gestartet wurde): Schlüssel, nächster wichtiger Fund, Einzel-Gegenstände und
   je Gebiet, wie viel gefunden ist. Die Beschreibung nennt, was fehlt; bei den Gegenständen blättert „Wählen“ weiter. Orte, an denen nur Kristalle liegen, zählen nicht mit. In Spielständen von vor dieser Seite fehlen
   die Erweiterungen, die man vorher aufgesammelt hat; Einzel-Gegenstände stimmen auch dort.
 - Die Seite „Mission“ im Pausemenü (grüne Energie, Teleporter-Schlüssel, Mech-Teile) ist vom ersten Moment an da; das Spiel selbst zeigt sie erst im Lauf der Story.
@@ -365,7 +375,7 @@ offen, ohne die Sperren der Story, mit den Gegnern vom Ende. Laufende Spielstän
 ### PC-Einstellungen im Spielmenü (`port/PcMenu.h`, `port/Settings.h`)
 
 In den Einstellungen des Spiels, im Titelbildschirm und im Pausemenü, steht ein Eintrag „PC-Einstellungen“ mit den Seiten Anzeige,
-Grafik, Leistung, Ton, Steuerung, Tasten und Knöpfe, Spielmodus (mit eigenen Seiten für Boss-Rush und Randomizer) und System. Das Spiel zeichnet sie selbst: Es sind Kopien seiner eigenen Zeilen,
+Grafik (mit eigenen Seiten für Bild, Licht und Schatten, Sol-Tal), Leistung, Ton, Steuerung, Tasten und Knöpfe, Spielmodus (mit eigenen Seiten für Boss-Rush und Randomizer) und System. Das Spiel zeichnet sie selbst: Es sind Kopien seiner eigenen Zeilen,
 Listen und Schalter, samt Schrift, Cursor, Animationen und Tönen.
 
 - **Keine Spieldaten im Repository.** Öffnet das Spiel sein Patch-Paket (`Z_198_NXPatch.pak.patch`), liest das Port daraus die beiden
@@ -391,14 +401,28 @@ Listen und Schalter, samt Schrift, Cursor, Animationen und Tönen.
 - **Wetter im Sol-Tal** (Seite Grafik, ab Werk aus): Im Original hat die Wüste immer dasselbe Wetter. „Wechselnd“ lässt nach und nach Wolken mit
   Schatten, Staubdunst, Sandstürme und Gewitter mit Regen und Blitzen aufziehen; Bewölkt, Staubdunst, Sandsturm und Gewitter bleiben stehen. Wind, Regen
   und Donner sind zu hören. Unter einem Dach ist nichts davon zu sehen, in Szenen weniger. Nur Bild und Ton: Gegner, Fahrverhalten und Spielstand
-  bleiben, wie sie sind. Unter Felsbögen und Überhängen regnet es nicht. Auf der Vi-O-La kommen Regen und Sand der Fahrt entgegen. `launcher/Weather.cpp`, `src/core/Weather.cpp` (Ablauf, Ton), `src/nvn/WeatherPass.inc` (Bild).
-- **Tageszeit im Sol-Tal** (Seite Grafik, ab Werk aus): Im Original ist in der Wüste immer derselbe Nachmittag. „Wechselnd“ lässt in 40 Minuten einen Tag vergehen: Die Sonne
+  bleiben, wie sie sind. Unter Felsbögen und Überhängen regnet es nicht. Auf der Vi-O-La kommen Regen und Sand der Fahrt entgegen.
+  Im Sandsturm ziehen Böen und Staubwolken vorbei, Sand kriecht in Bändern über den Boden, und der Staub leuchtet zur Sonne hin. Regen macht den Boden
+  nass und dunkel, in Mulden spiegelt sich der Himmel; nach dem Regen trocknet er in etwa zweieinhalb Minuten. Bei „Wechselnd“ kommen Stürme sichtbar heran: der Sandsturm als hohe
+  Staubwand, das Gewitter als dunkle Wolke mit Regenschleier. Sie ziehen mit dem Wind über Samus hinweg; man kann ihnen entgegen- oder davonfahren. Blitze schlagen an einem Ort ein, erhellen das Land von
+  dort und werfen kurz harte Schatten; der Donner kommt je nach Entfernung später und leiser. Mit wechselnder Tageszeit gehört der Dunst zum Morgen, der Sandsturm zum Nachmittag und das Gewitter zum Abend.
+  **Wetterwechsel** (Selten, Normal, Oft) und **Wetterstärke** (Schwach, Normal, Stark) stellen es ein. `launcher/Weather.cpp`, `src/core/Weather.cpp` (Ablauf, Ton), `src/nvn/WeatherPass.inc` (Bild).
+- **Tageszeit im Sol-Tal** (Seite Grafik, ab Werk aus): Im Original ist in der Wüste immer derselbe Nachmittag. „Wechselnd“ lässt in 40 Minuten einen Tag vergehen (**Länge eines Tages**: 20 bis 120 Minuten): Die Sonne
   wandert, es gibt Abendrot, eine Nacht mit Sternen, Milchstraße und Mond und einen Morgen; Tag, Abend, Nacht und Morgen bleiben stehen. Wolken und Staub vom Wetter und die
   Sonnenstrahlen richten sich danach. Lampen, Kristalle und Schüsse leuchten auch nachts. Die Schatten von Felsen und Dünen wandern mit (bis etwa 700 m um
-  Samus): die gemalten des Originals werden herausgerechnet und neue eingesetzt; steile Wände behalten ihr Licht. Nur das Bild:
-  Gegner und Spielstand bleiben, wie sie sind. `src/core/DayTime.cpp` (Ablauf), `src/nvn/SkyPass.inc` (Bild).
+  Samus): die gemalten des Originals werden herausgerechnet und neue eingesetzt; Felswände sind zur Sonne hin heller, auf der anderen Seite dunkler. Steine und andere
+  kleine Dinge in der Nähe werfen eigene Schatten, Hänge zur Sonne hin sind heller als die abgewandten, und unter Wolken, im Sandsturm und im Regen werden die Schatten weich. Nur das Bild:
+  Gegner und Spielstand bleiben, wie sie sind. Nachts und in Stürmen leuchtet der Scheinwerfer der Vi-O-La auf den Sand, im Staub und Regen sieht man seinen Kegel (`src/nvn/LampPass.inc`). `src/core/DayTime.cpp` (Ablauf), `src/nvn/SkyPass.inc` (Bild).
 - **Schwer** ist immer sofort wählbar (ohne Schalter), für ein neues Spiel und im laufenden unter „Schwierigkeitsgrad anpassen“. Im Original muss man das
   Spiel dafür einmal abgeschlossen haben.
+- **Seite „Übersicht“** (Pausemenü, in der Mitte der Leiste): offene Ziele (Freies Spiel), Erfolge, Funkprotokoll und die Funde des Randomizers. Ein siebter
+  Reiter neben den sechs des Spiels. Dessen Bild hat nur sechs Plätze: `src/pcmenu/TabBar.cpp` macht daraus im Speicher eines mit sieben und
+  zeichnet das Symbol. Geht das nicht, nimmt der Reiter die Bilder des Spiels.
+  Das Menü des Spiels lässt nur Wechsel zu möglichen Nachbarn zu; `src/pcmenu/PagePaths.cpp` ergänzt die fehlenden Wege zwischen allen Seiten.
+- **Letzte Seite merken** (Seite System, ab Werk an): Das Pausemenü öffnet sich dort, wo es verlassen wurde, mit derselben Zeile, auch in den
+  PC-Einstellungen. Das gilt, solange das Spiel läuft. „Zurück“ führt zu der Zeile, aus der man kam. Aus: immer mit der Karte.
+- **Zeichen hinter dem Namen:** Eine Raute heißt, dass der Wert nicht der ab Werk ist; „Y“ setzt dann nur diese Zeile zurück. Ein Kreispfeil heißt, dass
+  die Einstellung erst nach einem Neustart gilt. Wurde so eine geändert, fragt das Menü beim Verlassen der Seiten einmal, ob es gleich neu starten soll.
 - **Seite „Vi-O-La“** (Pausemenü, ganz rechts; im Original „amiibo“, die Zeile „amiibo scannen“ fehlt, weil es keinen Leser gibt). `BikePages` in `src/pcmenu/Pages.cpp`.
   - **Design:** Alle acht Farben sind von Anfang an wählbar, ohne amiibo und ohne die 50 km Fahrt je Design. „Bei jeder Fahrt“ (ab Werk: Gleich) gibt der
     Vi-O-La nach jedem Absteigen ein anderes, per Zufall oder der Reihe nach. Gespeichert wird nur die Farbe, die Freigaben im Spielstand bleiben, wie sie sind.
@@ -418,7 +442,7 @@ Listen und Schalter, samt Schrift, Cursor, Animationen und Tönen.
     und Serien ab drei Gegnern, die von der Vi-O-La aus binnen je 8 Sekunden fallen: fünf Kristalle für jede neue Stufe. Jede Belohnung gibt es einmal, sie
     steht im Spielstand; Zeiten, Weiten und die Fahrten liegen je Platz unter `challenges/` daneben. Die Seite zeigt alle Bestwerte.
     `src/core/Challenges.cpp`, `src/core/Challenges.inc` (Strecken), `launcher/Challenges.inc`.
-  - **Erfolge** (PC-Einstellungen, Seite „Erfolge“, im Titel- und im Pausemenü): 40 Stück, nur mit Inhalten des Originals. 14 zur Geschichte,
+  - **Erfolge** (Pausemenü, „Übersicht“; im Titelmenü eine Seite der PC-Einstellungen): 40 Stück, nur mit Inhalten des Originals. 14 zur Geschichte,
     13 fürs Sammeln (Tanks, Erweiterungen, Kristalle, Items und Scans in Prozent wie im Spiel), 13 mit Bedingung (Boss ohne Schaden, ohne
     Raketen und Munition, mit höchstens 30 Energie, in 3 Minuten; die Geschichte unbesiegt, auf Schwer, in 10 oder 7 Stunden, mit höchstens
     50 % der Items). Acht verraten etwas über die Geschichte und stehen bis dahin als „???“ da. Sie gehören dem Spieler, nicht dem
@@ -437,7 +461,7 @@ Listen und Schalter, samt Schrift, Cursor, Animationen und Tönen.
   bleiben, wie sie sind. Jede Zeile dauert so lange wie sonst, die Handlung läuft also gleich weiter; ganz aus entgehen einem Hinweise, wohin es
   geht. Ausnahme: die Kartenführung in der Volt-Schmiede, sie endet mit einer Rückfrage. `launcher/Radio.cpp`, `MP4X_RADIO=1` schreibt jede
   Zeile ins Log.
-- **Funkprotokoll** (Pausemenü, letzte Seite der PC-Einstellungen): die letzten zwölf Funksprüche seit dem Start, die neuesten oben, auch die
+- **Funkprotokoll** (Pausemenü, „Übersicht“): die letzten zwölf Funksprüche seit dem Start, die neuesten oben, auch die
   abgeschalteten. Der ganze Wortlaut steht in der Beschreibung der gewählten Zeile.
 - **Größe der Untertitel** (Seite Ton, 75 bis 150 %): was Personen im Spiel sagen, samt Funkfenster (`launcher/Hud.cpp`). Untertitel an/aus, ihr
   dunkler Hintergrund und die Lautstärke von Musik, Effekten und Sprache stehen in den Optionen des Spiels.

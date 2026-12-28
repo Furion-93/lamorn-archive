@@ -15,15 +15,15 @@ void ReadPropsC52A48(PropsC52A48* p, CInputStream& in, const LooseDataScope& sco
 // 0x7100C52A48
 void ReadPropsC52A48(PropsC52A48* p, CInputStream& in, const LooseDataScope& scope) {
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShortInline(); i < n; i++) {  // inline ReadShortInline
-        u32 id = ReadLongHot(in);
-        u16 size = in.ReadShortInline();  // inline ReadShortInline
+    for (s32 i = 0, n = ReadCountRareSelect(in); i < n; i++) {
+        u32 id = ReadLongRare(in);
+        u16 size = ReadShortRare(in);
         switch (id) {
         case 0x7D2C6888:
             Fn_7100564C40(&p->mUnk08, in, scope);
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 1
             break;
         }
     }

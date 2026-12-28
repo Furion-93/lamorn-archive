@@ -2,25 +2,25 @@
 // links the free ones); nodes outside the pool are left alone. Names are guesses.
 #include "types.h"
 
-struct TreeNode7E194C {
-    TreeNode7E194C* mLeft;   // 0x0
-    TreeNode7E194C* mRight;  // 0x8
+struct TreeNode {
+    TreeNode* mLeft;   // 0x0
+    TreeNode* mRight;  // 0x8
 };
 
 struct PoolBlock {
-    PoolBlock* mNext;      // 0x0
-    TreeNode7E194C mNode;  // 0x8
+    PoolBlock* mNext;  // 0x0
+    TreeNode mNode;    // 0x8
 };
 
 struct TreePool7E194C {
     u8* mStorage;      // 0x0, 0x70 bytes
     PoolBlock* mFree;  // 0x8
 
-    void FreeTree(TreeNode7E194C* node);  // 0x71007E194C
+    void FreeTree(TreeNode* node) __asm__("_ZN14TreePool7E194C8FreeTreeEP14TreeNode7E194C");  // 0x71007E194C
 };
 
 // 0x71007E194C
-void TreePool7E194C::FreeTree(TreeNode7E194C* node) {  // hot
+void TreePool7E194C::FreeTree(TreeNode* node) {  // hot
     if (node->mLeft)
         FreeTree(node->mLeft);  // cold
     if (node->mRight)
@@ -36,11 +36,11 @@ struct TreePool6C7D98 {
     u8* mStorage;      // 0x0, 0x1C0 bytes
     PoolBlock* mFree;  // 0x8
 
-    void FreeTree(TreeNode7E194C* node);  // 0x71006C7D98
+    void FreeTree(TreeNode* node) __asm__("_ZN14TreePool6C7D988FreeTreeEP14TreeNode7E194C");  // 0x71006C7D98
 };
 
 // 0x71006C7D98
-void TreePool6C7D98::FreeTree(TreeNode7E194C* node) {  // hot
+void TreePool6C7D98::FreeTree(TreeNode* node) {  // hot
     if (node->mLeft)
         FreeTree(node->mLeft);  // warm 400
     if (node->mRight)

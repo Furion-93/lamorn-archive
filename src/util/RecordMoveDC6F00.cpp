@@ -1,9 +1,7 @@
 // Move constructor of a record holding a string (data, length, capacity), a keyed reference and a
 // word. The source is left empty. Names are guesses.
+#include "util/EmptyText.h"
 #include "util/RefCounted.h"
-
-extern const char kEmptyString[];  // 0x71013BF994
-extern ENGINE_API RefCounted gEmptyKeyedObject;  // GOT entry 0x7101822E08
 
 struct RecordDC6F00 {
     const char* mData;   // 0x00

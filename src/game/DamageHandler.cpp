@@ -1,4 +1,5 @@
 // The component that decides how entities hit each other. Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityLookup.h"
 #include "game/HitSource.h"
 #include "ui/ComponentLinks.h"
@@ -51,7 +52,7 @@ void DamageHandler::MakeHalves(StateContext* ctx, const HitRules* rules, const H
                                HitHalf* second) {  // hot
     *first = HitHalf::kNone;
     *second = HitHalf::kNone;
-    DamageSource unknown({0xFFFFFFFF}, {0xFFFFFFFF}, &kNoHandle, 0);
+    DamageSource unknown({kNullHandle}, {kNullHandle}, &kNoHandle, 0);
     mSelector.Select(ctx, rules, &mVariables.mVariables, &unknown, nullptr);
     if (mSelector.mIndex == -1)
         return;
@@ -68,12 +69,12 @@ void DamageHandler::MakeHalves(StateContext* ctx, const HitRules* rules, const H
         hasDamage ? WithHitFlags(source->mDamage.mValue, flags, source->mSourceComponent)
                   : HitDamage(AddFlags(kNoDamage, HitHalf::GetDamageFlags(flags), source->mSourceComponent)),  // cold
         flags, source->mOtherDamage.mValid ? source->mOtherDamage.mValue.mInfo.mKind.mType : kNoRef,
-        {source->mOtherComponent}, {0xFFFFFFFF}, OptionalPlace(), OptionalValue<HitHalf::Position>());
+        {source->mOtherComponent}, {kNullHandle}, OptionalPlace(), OptionalValue<HitHalf::Position>());
 }
 
-// a component of type 0xC0AF4F1D that can be killed; its name is not known
+// a component of type kTypeLife that can be killed; its name is not known
 struct UnkC0AF4F1D : CEntityComponent {
-    enum : u32 { kType = 0xC0AF4F1D };
+    enum : u32 { kType = kTypeLife };
     struct Cause {
         u32 mSource;  // handle
         OptionalPlace mPlace;
@@ -109,7 +110,7 @@ bool ContainsHit(HeapItems<HitPair>* hits, const HitPair& hit) __asm__("Fn_71004
     return (Collider*)FindTypedEntityEven18((EntityWorld*)ctx, handle, Collider::kClass);
 }
 
-// has the entity a collider of type 0x97E65DDD?
+// has the entity a collider of type kTypeCollider?
 [[gnu::always_inline]] static inline bool HasCollider97E65DDD(StateContext* ctx, u32 handle) {
     const EntityInfo* entity = FindEntity(ctx, handle);
     return entity && CastEntity(FindLiveEntity((EntityWorld*)ctx, FindSiblingOfClass(entity, Collider::kClass)));
@@ -117,7 +118,7 @@ bool ContainsHit(HeapItems<HitPair>* hits, const HitPair& hit) __asm__("Fn_71004
 
 [[gnu::always_inline]] static inline bool HasHealthComponent(StateContext* ctx, u32 handle) {
     const EntityInfo* entity = FindEntity(ctx, handle);
-    return entity && FindSibling(entity, 0xBDE4AB05) != 0xFFFFFFFF;  // CHealthComponent::kTypeHealth
+    return entity && FindSibling(entity, kTypeHealth) != kNullHandle;  // kTypeHealth
 }
 
 [[gnu::always_inline]] static inline f32 Max(f32 a, f32 b) {
@@ -127,7 +128,7 @@ bool ContainsHit(HeapItems<HitPair>* hits, const HitPair& hit) __asm__("Fn_71004
 // M, equiv: EQUAL, other block layout
 // 0x7100305C9C
 void DamageHandler::Ignore(u32 handle, f32 time) {  // hot
-    if (handle == 0xFFFFFFFF || __builtin_fabsf(time) < kAsGoodAsZero || IsIgnored(handle))
+    if (handle == kNullHandle || __builtin_fabsf(time) < kAsGoodAsZero || IsIgnored(handle))
         return;
     if (mIgnored.mCount < mIgnored.mCapacity) {
         Ignored* ignored = &mIgnored.mItems[mIgnored.mCount++];
@@ -166,8 +167,8 @@ void DamageHandler::Ignore(u32 handle, f32 time) {  // hot
     u32 other = GetIdOf(source.mEntity);
     if (HasHealthComponent(ctx, other))
         return;
-    u32 own = source.mOtherComponent != 0xFFFFFFFF ? source.mOtherComponent : GetIdOf(source.mOtherEntity);
-    if (source.mComponent != 0xFFFFFFFF)
+    u32 own = source.mOtherComponent != kNullHandle ? source.mOtherComponent : GetIdOf(source.mOtherEntity);
+    if (source.mComponent != kNullHandle)
         other = source.mComponent;
 
     if (hit->mSecond.mFlags & HitHalf::kDealsDamage) {
@@ -193,7 +194,7 @@ void DamageHandler::Ignore(u32 handle, f32 time) {  // hot
         else
             killed->Kill(ctx, {other, OptionalPlace()}, 5);
     } else if (auto* damage = (CDamageComponent*)FindTypedEntityEven((EntityWorld*)ctx, mDamageComponent,
-                                                                     CDamageComponent::kTypeDamage)) {
+                                                                     kTypeDamage)) {
         damage->InstantKillSelf(ctx);
     }
 }
@@ -211,7 +212,7 @@ HitPair DamageHandler::Hit(StateContext* ctx, const HitRules* rules, HitSource s
         if (!ContainsHit(&mHits, hit) && mHits.mCount < mHits.mCapacity)
             new (&mHits.mItems[mHits.mCount++]) HitPair(hit);
         [[clang::always_inline]] Ignore(source.mComponent, mProps->mIgnoreTime);
-        if (source.mComponent == 0xFFFFFFFF || source.mIgnoreTime > 0.0f) {
+        if (source.mComponent == kNullHandle || source.mIgnoreTime > 0.0f) {
             [[clang::noinline]] Ignore(GetIdOf(source.mEntity), Max(source.mIgnoreTime, mProps->mIgnoreTime));
         }
         if (hit.mFirst.mFlags != 1)

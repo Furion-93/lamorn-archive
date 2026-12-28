@@ -1,3 +1,4 @@
+// Registers the modules of the game and runs the main loop until it ends.
 #include "main/MainLoop.h"
 #include "util/String.h"
 

@@ -9,17 +9,17 @@ struct Slot {
     u64 mUnk08;
 };
 
-struct TableEC5704 {
+struct Table {
     s32 mCount;      // 0x00
     u8 mUnk04[0x14];
     Slot* mSlots;    // 0x18
     u8 mList[0x10];  // 0x20
 
-    void PushIfSet(u8 kind);  // 0x7100EC5704
+    void PushIfSet(u8 kind) __asm__("_ZN11TableEC57049PushIfSetEh");  // 0x7100EC5704
 };
 
 // 0x7100EC5704
-void TableEC5704::PushIfSet(u8 kind) {
+void Table::PushIfSet(u8 kind) {
     if (mCount < 1)
         return;
     u64 offset = (u64)kind * sizeof(Slot);

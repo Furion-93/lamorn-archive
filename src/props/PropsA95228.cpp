@@ -7,22 +7,22 @@ void ReadProperties5D78BC(void* out, CInputStream& in, const LooseDataScope& sco
 
 struct PropsA95228 {
     u8 _00[0x8];
-    u8 mUnk08[0x2C];   // 0x08
-    IdAndGuid mUnk34;  // 0x34
-    f32 mUnk48;        // 0x48
-    f32 mUnk4C;        // 0x4C
-    u32 mUnk50;        // 0x50
-    f32 mUnk54;        // 0x54
-    f32 mUnk58;        // 0x58
-    f32 mUnk5C;        // 0x5C
-    f32 mUnk60;        // 0x60
-    f32 mUnk64;        // 0x64
-    f32 mUnk68;        // 0x68
-    f32 mUnk6C;        // 0x6C
-    f32 mUnk70;        // 0x70
-    f32 mUnk74;        // 0x74
-    f32 mUnk78;        // 0x78
-    bool mUnk7C;       // 0x7C
+    u8 mProps08[0x2C];    // 0x08
+    IdAndGuid mIdGuid34;  // 0x34
+    f32 mUnk48;           // 0x48
+    f32 mUnk4C;           // 0x4C
+    u32 mUnk50;           // 0x50
+    f32 mUnk54;           // 0x54
+    f32 mUnk58;           // 0x58
+    f32 mUnk5C;           // 0x5C
+    f32 mUnk60;           // 0x60
+    f32 mUnk64;           // 0x64
+    f32 mUnk68;           // 0x68
+    f32 mUnk6C;           // 0x6C
+    f32 mUnk70;           // 0x70
+    f32 mUnk74;           // 0x74
+    f32 mUnk78;           // 0x78
+    bool mUnk7C;          // 0x7C
 };
 
 void ReadPropsA95228(PropsA95228* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A95228");
@@ -47,7 +47,7 @@ void ReadPropsA95228(PropsA95228* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk34 = tmp;
+                p->mIdGuid34 = tmp;
             }
             break;
         case 0x4B9C0034:
@@ -78,7 +78,7 @@ void ReadPropsA95228(PropsA95228* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnk70, in, scope);
             break;
         case 0x16F1375C:
-            ReadProperties5D78BC(&p->mUnk08, in, scope);
+            ReadProperties5D78BC(&p->mProps08, in, scope);
             break;
         case 0x66C3F751:
             ReadLongValue(&p->mUnk50, in, scope);

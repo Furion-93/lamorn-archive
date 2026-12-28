@@ -28,7 +28,7 @@ struct EntityInfo {
     u8 mAlternate;  // 0xD13
 };
 
-struct Owner57C340 {
+struct Owner {
     u8 _00[0xDC];
     u32 mEntityHandle;      // 0xDC
     u8 _E0[0xF0 - 0xE0];
@@ -40,20 +40,20 @@ struct Owner57C340 {
     u8 mFlagB;              // 0x54D
     u8 mCheckChildren;      // 0x54E
 
-    bool UsesFlag(EntityWorld* world);  // 0x710057C2D8
-    bool AnyChildActive();              // 0x710057C340
+    bool UsesFlag(EntityWorld* world) __asm__("_ZN11Owner57C3408UsesFlagEP11EntityWorld");  // 0x710057C2D8
+    bool AnyChildActive() __asm__("_ZN11Owner57C34014AnyChildActiveEv");                    // 0x710057C340
 };
 
 // 0x710057C2D8
-bool Owner57C340::UsesFlag(EntityWorld* world) {
-    EntityBase* e = world->mEntries[mEntityHandle & 0x1FFFF].mEntity;
+bool Owner::UsesFlag(EntityWorld* world) {
+    EntityBase* e = world->mEntries[SlotOf(mEntityHandle)].mEntity;
     e->GetTypeId();
     EntityInfo* info = *(EntityInfo**)((u8*)e + 0xA8);
     return info->mAlternate ? mFlagB : mFlagA;
 }
 
 // 0x710057C340
-bool Owner57C340::AnyChildActive() {
+bool Owner::AnyChildActive() {
     if (!mCheckChildren)  // cold
         return false;
     for (s32 i = 0; i < mChildCount; i++) {

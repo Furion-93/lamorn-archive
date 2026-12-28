@@ -10,16 +10,16 @@ struct GridSection {
     u8 unk0C[4];
 };
 
-struct Grid8E3784 {
+struct Grid {
     s32 mCount;  // 0x00
     u8 unk04[0x2C];
     GridSection* mSections;  // 0x30
 
-    f32 NextStep(f32 t, s32 level) const;  // 0x71008E3784
+    f32 NextStep(f32 t, s32 level) const __asm__("_ZNK10Grid8E37848NextStepEfi");  // 0x71008E3784
 };
 
 // 0x71008E3784
-f32 Grid8E3784::NextStep(f32 t, s32 level) const {
+f32 Grid::NextStep(f32 t, s32 level) const {
     const GridSection* begin = mSections;
     const GridSection* p = begin + mCount;
     const GridSection* s = begin;

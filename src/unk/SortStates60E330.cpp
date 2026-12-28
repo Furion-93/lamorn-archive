@@ -3,10 +3,9 @@
 // insertion sort for up to 20 states. The insertion sort copies states (copies keep their source). Names are
 // guesses.
 #include "types.h"
+#include "util/Bytes.h"
 
 extern "C" void* memset(void* dst, int c, size_t n);
-// memcpy as a plain call (the original never expands these copies inline)
-void CopyBytes(void* dst, const void* src, size_t n) __asm__("memcpy");
 
 struct Pair {
     u64 a;

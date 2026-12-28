@@ -13,11 +13,11 @@ inline void* operator new(size_t, void* where) noexcept { return where; }
 extern const u32 kNoComponent __asm__("g_71013CE3C0");  // 0xFFFFFFFF
 
 enum : s32 {
-    kMsgActivateComponent = 0x41434D50,    // "ACMP"
-    kMsgDeactivateComponent = 0x49434D50,  // "ICMP"
-    kMsgActivate = 0x41435456,             // "ACTV"
-    kMsgDeactivate = 0x49435456,           // "ICTV"
-    kMsgDelete = 0x5844454C,               // "XDEL"
+    kMsgActivateComponent = 'ACMP',
+    kMsgDeactivateComponent = 'ICMP',
+    kMsgActivate = 'ACTV',
+    kMsgDeactivate = 'ICTV',
+    kMsgDelete = 'XDEL',
     kMsgClaim = (s32)0xDFF8800D,
     kMsgUnclaim = 0x66C576C1,
 };
@@ -58,7 +58,7 @@ struct PlayerEntity {
     u8 _00[0x20];
     PlayerComponents* mComponents;  // 0x20
 };
-static inline PlayerEntity* GetPlayer(EntityWorld* world) { return *(PlayerEntity**)((u8*)world + 0x6F0268); }
+static inline PlayerEntity* GetPlayer(EntityWorld* world) { return (PlayerEntity*)world->mPlayer; }
 
 struct ModelOwner {
     virtual void Unk00();
@@ -232,11 +232,11 @@ void HandleMessage(ClaimingComponent* self, StateContext* ctx, const EntityMessa
             for (; k != end; k++)
                 if (*k == kCountHolderType)
                     break;
-            const u32* v = k != end ? (const u32*)((u8*)p->mHandles + ((u8*)k - (u8*)keys)) : &kNoComponent;
+            const u32* v = k != end ? &p->mHandles[k - keys] : &kNoComponent;
             u32 h = *v;
-            if (h != 0xFFFFFFFF) {
-                EntityBase* e = world->mEntries[h & 0x1FFFF].mEntity;
-                if (e && e->mHandle == h && (e->mFlags & 6) == 2 && e->GetTypeId() == kCountHolderType) {
+            if (h != kNullHandle) {
+                EntityBase* e = world->mEntries[SlotOf(h)].mEntity;
+                if (e && e->mHandle == h && IsAlive(e) && e->GetTypeId() == kCountHolderType) {
                     CountHolder* holder = (CountHolder*)e;
                     if (self->mHolding) {
                         self->mHolding = false;

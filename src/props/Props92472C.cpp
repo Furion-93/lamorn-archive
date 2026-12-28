@@ -16,27 +16,31 @@ struct Props92472C {
 };
 
 // 0x710092472C
-void Props92472C::Load(CInputStream& in, const LooseDataScope& scope) {
-    for (u32 count = in.ReadShort(); count != 0; count--) {
-        u32 id = in.ReadLong();
-        u16 size = in.ReadShort();
-        switch (id) {
-        case 0xBBFFC01B:
-            AppendList924830(mUnk18, &in, &scope);
-            break;
-        case 0x6DFC83C5:
-            {
-                StreamVec3 value;
-                ReadVec3(&value, in);
-                mUnk08 = value;
+[[gnu::cold]] void Props92472C::Load(CInputStream& in, const LooseDataScope& scope) {
+    u32 n = ReadShortWide(in);
+    if (n != 0) {
+#pragma nounroll
+        do {
+            u32 id = in.ReadLong();
+            u16 size = in.ReadShort();
+            switch (id) {
+            case 0xBBFFC01B:
+                AppendList924830(mUnk18, &in, &scope);
+                break;
+            case 0x6DFC83C5:
+                {
+                    StreamVec3 value;
+                    ReadVec3(&value, in);
+                    mUnk08.CopyFrom(value);
+                }
+                break;
+            case 0xA079A9BC:
+                mUnk38 = ReadMapped79C590(in);  // count 500
+                break;
+            default:
+                in.Skip(size);  // count 5
+                break;
             }
-            break;
-        case 0xA079A9BC:
-            mUnk38 = ReadMapped79C590(in);
-            break;
-        default:
-            in.Skip(size);
-            break;
-        }
+        } while (--n != 0);
     }
 }

@@ -4,17 +4,17 @@
 
 struct Props998DE4 {
     u8 _00[0x8];
-    IdAndGuid mUnk08;     // 0x08
+    IdAndGuid mIdGuid08;     // 0x08
     u8 _1C[0x4];
-    StreamString mUnk20;  // 0x20
-    f32 mUnk38;           // 0x38
-    f32 mUnk3C;           // 0x3C
-    f32 mUnk40;           // 0x40
-    f32 mUnk44;           // 0x44
-    f32 mUnk48;           // 0x48
-    f32 mUnk4C;           // 0x4C
-    f32 mUnk50;           // 0x50
-    bool mUnk54;          // 0x54
+    StreamString mString20;  // 0x20
+    f32 mUnk38;              // 0x38
+    f32 mUnk3C;              // 0x3C
+    f32 mUnk40;              // 0x40
+    f32 mUnk44;              // 0x44
+    f32 mUnk48;              // 0x48
+    f32 mUnk4C;              // 0x4C
+    f32 mUnk50;              // 0x50
+    bool mUnk54;             // 0x54
 };
 
 void ReadProps998DE4(Props998DE4* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100998DE4");
@@ -30,14 +30,14 @@ void ReadProps998DE4(Props998DE4* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mIdGuid08 = tmp;
             }
             break;
         case 0x4BFF3FC8:
             ReadFloat(&p->mUnk40, in, scope);  // count 1
             break;  // count 1
         case 0x2AD93B75:
-            ReadString(&p->mUnk20, in, scope);  // count 123
+            ReadString(&p->mString20, in, scope);  // count 123
             break;  // count 123
         case 0x8E46D9B8:
             ReadFloat(&p->mUnk4C, in, scope);  // count 1

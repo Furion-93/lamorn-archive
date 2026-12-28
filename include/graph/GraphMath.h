@@ -4,23 +4,17 @@
 #include <arm_neon.h>
 
 #include "graph/FloatNode.h"
+#include "math/Constants.h"
 
-extern const f32 kGraphPi;          // 0x71013BED30
-extern const f32 kGraphInvTwoPi;    // 0x71013BEE04
-extern const f32 kGraphNegTwoPi;    // 0x71013BEC34
-extern const f32 kGraphTwoPi;       // 0x71013BE478
-extern const f32 kGraphNegPi;       // 0x71013BEB2C
-extern const f32 kGraphHalfPi;      // 0x71013BE9B0
-extern const f32 kGraphDegToRad;    // 0x71013BEF24
 extern const f32 kParabolaLinear;   // 0x71013BEA84, 4 / pi
 extern const f32 kParabolaSquare;   // 0x71013BEDBC, -4 / pi^2
 extern const f32 kParabolaRefine;   // 0x71013BE65C, 0.225
 
 static inline f32 GraphWrapPi(f32 a) {
-    if (__builtin_fabsf(a) > kGraphPi) {
-        f32 r = a + (f32)(s32)(a * kGraphInvTwoPi) * kGraphNegTwoPi;
-        f32 lo = (kGraphNegPi - r >= 0.0f) ? r + kGraphTwoPi : r;
-        return (r + kGraphNegPi >= 0.0f) ? r + kGraphNegTwoPi : lo;
+    if (__builtin_fabsf(a) > kPi) {
+        f32 r = a + (f32)(s32)(a * kInvTwoPi) * kNegTwoPi;
+        f32 lo = (kNegPi - r >= 0.0f) ? r + kTwoPi : r;
+        return (r + kNegPi >= 0.0f) ? r + kNegTwoPi : lo;
     }
     return a;
 }

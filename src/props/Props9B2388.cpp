@@ -4,12 +4,12 @@
 
 struct Props9B2388 {
     u8 _00[0x8];
-    StreamString mUnk08;    // 0x08
-    IdAndGuid mEnumSlot;    // 0x20
-    IdAndGuid mUnk34;       // 0x34
-    f32 mScrollViewHeight;  // 0x48
-    f32 mScrollSpeed;       // 0x4C
-    bool mScrollEnabled;    // 0x50
+    StreamString mString08;  // 0x08
+    IdAndGuid mEnumSlot;     // 0x20
+    IdAndGuid mIdGuid34;     // 0x34
+    f32 mScrollViewHeight;   // 0x48
+    f32 mScrollSpeed;        // 0x4C
+    bool mScrollEnabled;     // 0x50
 };
 
 void ReadProps9B2388(Props9B2388* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71009B2388");
@@ -28,7 +28,7 @@ void ReadProps9B2388(Props9B2388* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mScrollViewHeight, in, scope);  // count 500
             break;  // count 500
         case 0xC279C794:
-            ReadString(&p->mUnk08, in, scope);  // count 64
+            ReadString(&p->mString08, in, scope);  // count 64
             break;  // count 64
         case 0xAFC82490:  // 6e91f2af.EnumSlot
             {
@@ -41,7 +41,7 @@ void ReadProps9B2388(Props9B2388* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk34 = tmp;
+                p->mIdGuid34 = tmp;
             }
             break;
         case 0xE95B3AB3:  // TabSwitchActions.ScrollEnabled

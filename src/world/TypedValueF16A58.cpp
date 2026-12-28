@@ -1,5 +1,6 @@
 // Reads a tagged value (kind 4): from a slot table when set there, else mapped from a field of the
-// object's linked entity (type 0xA60A6693). Names are guesses.
+// object's linked entity (type kTypeMoveState). Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 
 extern const u32 kValueMapF16A58[];  // 0x71013CFE44
@@ -35,7 +36,7 @@ TaggedValue GetValue(const Owner* owner, EntityWorld* world, Slots slots, u32 in
 TaggedValue GetValue(const Owner* owner, EntityWorld* world, const Slot* slots, u32 index) {
     u32 v = slots[index].mValue;
     if (v == 0) {
-        EntityBase* e = FindTypedEntityOnce(world, owner->mLinkHandle, 0xA60A6693);  // warm 400
+        EntityBase* e = FindTypedEntityOnce(world, owner->mLinkHandle, kTypeMoveState);  // warm 400
         v = e ? kValueMapF16A58[((Linked*)e)->mIndex] : 0;  // warm 400
     }
     return TaggedValue(v, 4);  // hot

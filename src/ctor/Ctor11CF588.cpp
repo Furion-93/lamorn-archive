@@ -11,7 +11,7 @@ template <class T>
 }
 
 void Fn_CInputStream_Read(u64, void*, u64, s32) __asm__("_ZN12CInputStream4ReadEPvmi");
-Pair2 Fn_InitC9EBA8(u64, u64) __asm__("_Z10InitC9EBA8P9ObjC9EBA8");
+Pair2 Fn_InitC9EBA8(u64, u64) __asm__("_Z18MeasurePropsC9EBA8R12CInputStream");
 
 struct Obj11CF588 {
     u8 mPad0[0x20];

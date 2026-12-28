@@ -1,14 +1,13 @@
 // Where a component puts its object, as a matrix: six value sources give a position and three angles in degrees. The
 // angles are turned into the frame of the entity unless they are local, and with a pivot the object turns around that.
 // Fn_710040C2D0 makes the rotation (z, y, x in radians, then the position). Names are guesses.
+#include "math/Constants.h"
+#include "math/Functions.h"
 #include "math/Transform.h"
 
 extern "C" f32 sinf(f32);
 extern "C" f32 cosf(f32);
 
-struct Vec3 {
-    f32 x, y, z;
-};
 struct ValueSource {
     virtual void Unk00();
     virtual void Unk08();
@@ -46,10 +45,8 @@ struct PlacementComponent {
 extern const f32 kZero[3] __asm__("g_71013BFA7C");
 
 Matrix34 MakeRotation(const f32* z, const f32* y, const f32* x, const f32* t) __asm__("Fn_710040C2D0");
-Vec3 MulPoint(const Matrix34& m, const Vec3& v) __asm__("_Z13Mtx34MulPointRK5Mtx34RK5Vec3f");
-Matrix34 WithPosition(const Matrix34& m, const f32* t) __asm__("_Z21WithTranslation40C28CRK8Matrix34PKf");
-Vec3 MulTransposed(const EntityMatrix* m,
-                   const Vec3& v) __asm__("_ZNK12Mtx34_59883818MultiplyTransposedERK11Vec3_598838");
+Vec3 MultiplyTransposed(const EntityMatrix* m,
+                        const Vec3& v) __asm__("_ZNK12Mtx34_59883818MultiplyTransposedERK11Vec3_598838");
 Matrix34 GetMatrix(PlacementComponent* self) __asm__("fn_710040BF6C");
 
 // Fn_710040C2D0's body
@@ -76,7 +73,6 @@ Matrix34 GetMatrix(PlacementComponent* self) __asm__("fn_710040BF6C");
     return r;
 }
 
-extern const f32 kDegToRad __asm__("g_71013BEF24");  // pi / 180
 extern const f32 kNoPivot __asm__("g_71013BEE0C");   // 0.0001
 
 // M: the angles passed to Fn_710040C2D0 sit in other stack slots and the pivot path is laid out
@@ -92,7 +88,7 @@ Matrix34 GetMatrix(PlacementComponent* self) {  // hot
     PlacementProps* props = self->mProps;
     Vec3 local = angle;
     if (!props->mAreAnglesLocal)
-        angle = MulTransposed(self->mEntity->mMatrix, local);  // cold
+        angle = MultiplyTransposed(self->mEntity->mMatrix, local);  // cold
     if (!(__builtin_fabsf(props->mPivot.x) < kNoPivot) || !(__builtin_fabsf(props->mPivot.y) < kNoPivot) ||
         !(__builtin_fabsf(props->mPivot.z) < kNoPivot)) {
         Vec3 pos = {self->mPos[0]->Get(), self->mPos[1]->Get(), self->mPos[2]->Get()};  // count 5000
@@ -102,10 +98,10 @@ Matrix34 GetMatrix(PlacementComponent* self) {  // hot
         f32 y = angle.y * kDegToRad;                                                    // count 5000
         f32 x = angle.x * kDegToRad;                                                    // count 5000
         Matrix34 rot = MakeRotation(&z, &y, &x, kZero);                                 // count 5000
-        Vec3 r = MulPoint(rot, rel);                                                    // count 5000
+        Vec3 r = TransformPoint(rot, rel);                                                    // count 5000
         const Vec3& pivot2 = self->mProps->mPivot;                                      // count 5000
         f32 t[3] = {r.x + pivot2.x, r.y + pivot2.y, r.z + pivot2.z};                    // count 5000
-        return WithPosition(rot, t);                                                    // count 5000
+        return WithTranslation(rot, t);                                                    // count 5000
     }
     f32 z = angle.z * kDegToRad;
     f32 y = angle.y * kDegToRad;

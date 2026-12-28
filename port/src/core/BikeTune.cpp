@@ -62,6 +62,34 @@ void Trail::At(const double* p, double seconds, bool shines) {
     for (int i = 0; i < 3; i++) mPoints[0].at[i] = (float)(p[i] - way[i] / length * kBehind);
     mPoints[0].at[1] += kHigh, mPoints[0].strength = strength, mPoints[0].born = seconds;
 }
+void Heading::At(const double* p, double seconds, bool rides) {
+    float to[3], length = 0;
+    for (int i = 0; i < 3; i++) to[i] = (float)(p[i] - mAt[i]), length += to[i] * to[i];
+    length = std::sqrt(length);
+    mOn = std::clamp(mOn + (float)seconds * (rides ? 2.0f : -3.0f), 0.0f, 1.0f);
+    if (seconds <= 0 || length < 0.04f) return;  // a few centimeters say nothing: it waits for more
+    std::copy(p, p + 3, mAt);
+    if (length > (float)std::max(seconds, 0.02) * 150) return;  // another place
+    float along = 0;
+    for (int i = 0; i < 3; i++) to[i] /= length, along += to[i] * mWay[i];
+    if (along < -0.6f && length < 8 * (float)seconds) return;  // slowly backward
+    const float part = mWay[0] || mWay[2] ? 1 - std::exp(-length / 1.5f) : 1;
+    to[1] = std::clamp(to[1], -0.5f, 0.5f);
+    length = 0;
+    for (int i = 0; i < 3; i++) mWay[i] += (to[i] - mWay[i]) * part, length += mWay[i] * mWay[i];
+    if (length > 1e-6f)
+        for (float& v : mWay) v /= std::sqrt(length);
+}
+bool Heading::Now(Lamp* lamp) const {
+    if (mOn <= 0 || !(mWay[0] || mWay[2])) return false;
+    constexpr float kHigh = 0.95f, kAhead = 1.5f, kDown = 0.07f;
+    for (int i = 0; i < 3; i++) lamp->at[i] = (float)mAt[i] + mWay[i] * kAhead, lamp->way[i] = mWay[i];
+    lamp->at[1] += kHigh, lamp->way[1] -= kDown;
+    const float length = std::hypot(lamp->way[0], lamp->way[1], lamp->way[2]);
+    for (float& v : lamp->way) v /= length;
+    lamp->strength = mOn;
+    return true;
+}
 int Trail::Points(TrailPoint (&out)[kTrail]) const {
     for (int i = 0; i < mCount; i++) {
         std::copy_n(mPoints[i].at, 3, out[i].at);

@@ -10,16 +10,16 @@ struct Item24 {
     u64 a, b, c;
 };
 
-struct Item24Array11E2F8 {
+struct Item24Array {
     s32 mCount;     // 0x00
     s32 mCapacity;  // 0x04
     Item24* mData;  // 0x08
 
-    Item24Array11E2F8& operator=(const Item24Array11E2F8& o);  // 0x710011E2F8
+    Item24Array& operator=(const Item24Array& o) __asm__("_ZN17Item24Array11E2F8aSERKS_");  // 0x710011E2F8
 };
 
 // 0x710011E2F8
-[[gnu::cold]] Item24Array11E2F8& Item24Array11E2F8::operator=(const Item24Array11E2F8& o) {  // hot
+[[gnu::cold]] Item24Array& Item24Array::operator=(const Item24Array& o) {  // hot
     if (this == &o)
         return *this;
     mCount = 0;

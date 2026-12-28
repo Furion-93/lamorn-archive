@@ -7,18 +7,18 @@ void ReadProps717DC0(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct Props9AC73C {
     u8 _00[0x8];
-    IdAndGuid mUnk08;   // 0x08
-    StreamVec3 mUnk1C;  // 0x1C
-    StreamVec3 mUnk28;  // 0x28
-    StreamVec3 mUnk34;  // 0x34
-    u8 mUnk40[0x28];    // 0x40
-    u8 mUnk68[0x28];    // 0x68
-    u8 mUnk90[0x28];    // 0x90
-    u8 mUnkB8[0x28];    // 0xB8
-    u8 mUnkE0[0x28];    // 0xE0
-    u8 mUnk108[0x28];   // 0x108
-    u8 mUnk130[0x28];   // 0x130
-    u8 mUnk158[0x1];    // 0x158
+    IdAndGuid mIdGuid08;  // 0x08
+    StreamVec3 mUnk1C;    // 0x1C
+    StreamVec3 mUnk28;    // 0x28
+    StreamVec3 mUnk34;    // 0x34
+    u8 mProps40[0x28];    // 0x40
+    u8 mProps68[0x28];    // 0x68
+    u8 mProps90[0x28];    // 0x90
+    u8 mPropsB8[0x28];    // 0xB8
+    u8 mPropsE0[0x28];    // 0xE0
+    u8 mProps108[0x28];   // 0x108
+    u8 mProps130[0x28];   // 0x130
+    u8 mProps158[0x1];    // 0x158
 };
 
 void ReadProps9AC73C(Props9AC73C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71009AC73C");
@@ -31,35 +31,35 @@ void ReadProps9AC73C(Props9AC73C* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();
         switch (id) {
         case 0x78A47787:
-            ReadProps717DC0(&p->mUnk90, in, scope);
+            ReadProps717DC0(&p->mProps90, in, scope);
             break;
         case 0x981D4EB9:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mIdGuid08 = tmp;
             }
             break;
         case 0x20D0F3A2:
-            ReadProps717DC0(&p->mUnk68, in, scope);
+            ReadProps717DC0(&p->mProps68, in, scope);
             break;
         case 0x4B3ACEA2:
-            ReadProps717DC0(&p->mUnk158, in, scope);
+            ReadProps717DC0(&p->mProps158, in, scope);
             break;
         case 0xEE5E5D03:
-            ReadProps717DC0(&p->mUnkE0, in, scope);
+            ReadProps717DC0(&p->mPropsE0, in, scope);
             break;
         case 0x5D54EC0D:
-            ReadProps717DC0(&p->mUnk108, in, scope);
+            ReadProps717DC0(&p->mProps108, in, scope);
             break;
         case 0x6E095108:
-            ReadProps717DC0(&p->mUnk40, in, scope);
+            ReadProps717DC0(&p->mProps40, in, scope);
             break;
         case 0xFD3595C9:
-            ReadProps717DC0(&p->mUnkB8, in, scope);
+            ReadProps717DC0(&p->mPropsB8, in, scope);
             break;
         case 0x4149411E:
-            ReadProps717DC0(&p->mUnk130, in, scope);
+            ReadProps717DC0(&p->mProps130, in, scope);
             break;
         case 0xF0CD748B:
             {

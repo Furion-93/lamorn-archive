@@ -2,13 +2,9 @@
 // Constructor of an object holding a shared reference (vtable 0x7101782CA8; its destructor is the
 // RefHolderDtor shape at 0x7100D9D030). Names are guesses.
 #include "util/RefCounted.h"
+#include "util/RefPairs.h"
 
 extern u8 G_7101782CA8[] __asm__("g_7101782CA8");
-
-struct SharedRef {
-    void* mPtr;
-    RefCounted* mOwner;
-};
 
 struct RefHolder {
     void* mVtbl;

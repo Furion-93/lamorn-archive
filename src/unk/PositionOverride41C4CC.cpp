@@ -25,7 +25,7 @@ struct PosOffset {
     f32 mOffset[3];  // 0x08
 };
 
-struct PosSource41C4CC {
+struct PosSource {
     u8 unk00[0x20];
     PosOwner* mOwner;     // 0x20
     u8 unk28[8];
@@ -34,11 +34,11 @@ struct PosSource41C4CC {
     u8 unk3C[0xD8 - 0x3C];
     PosDelegate* mOverrides;  // 0xD8
 
-    bool GetPosition(void* arg, f32* out);  // 0x710041C4CC
+    bool GetPosition(void* arg, f32* out) __asm__("_ZN15PosSource41C4CC11GetPositionEPvPf");  // 0x710041C4CC
 };
 
 // 0x710041C4CC
-[[gnu::cold]] bool PosSource41C4CC::GetPosition(void* arg, f32* out) {  // hot
+[[gnu::cold]] bool PosSource::GetPosition(void* arg, f32* out) {  // hot
     if (mOverrideCount != 0) {
         PosDelegate& d = mOverrides[mOverrideCount - 1];
         (d.mObj->*d.mFn)(arg, out);

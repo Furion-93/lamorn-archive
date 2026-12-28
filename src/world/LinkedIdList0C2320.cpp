@@ -1,19 +1,15 @@
 // The movers of the listed components' entities, collected once for all who ask: after that the list keeps the
 // result, an empty one when there is no mover. Names are guesses.
 // Status M: the key searches (values walked in parallel, see ResolveDF31EC16.cpp) and the loop rotation.
+#include "game/ComponentTypes.h"
 #include "game/PlayerAim.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 #include "util/SharedPtr.h"
 #include "world/ComponentTable.h"
 
 void* AllocTagged(size_t size, int flags, int unk, size_t align, const char* tag, const void* heap);  // 0x71000223E4
 
-template <typename T>
-struct HeapArray {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    T* mData;       // 0x08
-};
 void ReserveU32HeapArray(HeapArray<u32>* a, size_t capacity);  // 0x71005659DC
 
 extern u8 vt_MoverSet[] __asm__("g_71017C79A8");       // 0x71017C79A8
@@ -46,7 +42,7 @@ struct MoverList {
 
 // the component of the character's physics goes first
 [[gnu::always_inline]] static inline u32 FindMover(const EntityInfo* entity) {
-    u32 mover = FindSibling(entity, kMoverClass2);
+    u32 mover = FindSibling(entity, kTypeCharacterPhysics);
     return mover != kNoTarget ? mover : FindSiblingOfClass(entity, kMoverClass);
 }
 

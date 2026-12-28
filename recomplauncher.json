@@ -1,0 +1,376 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "repo": "Furion-93/lamorn-archive",
+  "inputs": [
+    {
+      "id": "game",
+      "role": "game",
+      "label": "Your copy of Metroid Prime 4: Beyond for Switch 1, with its update: a .nup package, or the extracted folder with exefs and romfs",
+      "help": "Dumped from your own console. An .nsp or .xci has to be extracted first. It takes about 27 GB; a folder on the same drive takes no extra space.",
+      "formats": [{"type": "file", "extensions": ["nup"]}, {"type": "folder"}],
+      "check": { "ids": ["010019A01E2F2000", "040019A01E2F2000", "040019A01E2F2001"] }
+    }
+  ],
+  "prepare": {
+    "program": ["Launcher.exe", "MP4-x86_64.AppImage", "launcher"],
+    "args": ["--prepare", "--game={input:game}"],
+    "label": "The game's files from your copy",
+    "done": ["{data}/installed.txt", "{data}/exefs/main"],
+    "keeps_copy": true
+  },
+  "start": {
+    "program": ["Launcher.exe", "MP4-x86_64.AppImage", "launcher"],
+    "args": ["--play"],
+    "opens": "game"
+  },
+  "config": [{"id": "main", "format": "ini", "file": [{"path": "{data}/pc_settings.ini"}]}],
+  "settings": [
+    {
+      "id": "fullscreen",
+      "label": "Window",
+      "help": "Fullscreen fills your screen. Windowed uses Window size.",
+      "choices": [{"label": "Windowed", "set": {"Fullscreen": "0"}}, {"label": "Fullscreen", "set": {"Fullscreen": "1"}}],
+      "defaults": { "Fullscreen": "0" },
+      "group": "Picture"
+    },
+    {
+      "id": "windowsize",
+      "label": "Window size",
+      "help": "The size of the game's window.",
+      "choices": [
+        { "label": "1280 x 720", "set": {"WindowSize": "720"} },
+        { "label": "1600 x 900", "set": {"WindowSize": "900"} },
+        { "label": "1920 x 1080", "set": {"WindowSize": "1080"} },
+        { "label": "2560 x 1440", "set": {"WindowSize": "1440"} },
+        { "label": "3840 x 2160", "set": {"WindowSize": "2160"} }
+      ],
+      "defaults": { "WindowSize": "1080", "Fullscreen": "0" },
+      "group": "Picture",
+      "when": { "Fullscreen": "0" }
+    },
+    {
+      "id": "resolution",
+      "label": "Resolution",
+      "help": "What the game draws at. Like the window is sharpest for its size; a smaller one is faster.",
+      "choices": [
+        { "label": "Like the window", "set": {"Resolution": "0"} },
+        { "label": "1280 x 720", "set": {"Resolution": "720"} },
+        { "label": "1600 x 900", "set": {"Resolution": "900"} },
+        { "label": "1920 x 1080", "set": {"Resolution": "1080"} },
+        { "label": "2560 x 1440", "set": {"Resolution": "1440"} },
+        { "label": "3840 x 2160", "set": {"Resolution": "2160"} }
+      ],
+      "defaults": { "Resolution": "0" },
+      "group": "Picture"
+    },
+    {
+      "id": "renderer",
+      "label": "Renderer",
+      "help": "Vulkan is new and may be faster. If something looks wrong, go back to OpenGL.",
+      "choices": [{"label": "OpenGL", "set": {"Renderer": "0"}}, {"label": "Vulkan", "set": {"Renderer": "1"}}],
+      "defaults": { "Renderer": "0" },
+      "group": "Picture"
+    },
+    {
+      "id": "fieldofview",
+      "label": "Field of view",
+      "help": "How much you see from left to right, in degrees. Cutscenes keep their view.",
+      "choices": [
+        { "label": "70", "set": {"FieldOfView": "70"} },
+        { "label": "75", "set": {"FieldOfView": "75"} },
+        { "label": "80", "set": {"FieldOfView": "80"} },
+        { "label": "86 (like the game)", "set": {"FieldOfView": "86"} },
+        { "label": "90", "set": {"FieldOfView": "90"} },
+        { "label": "95", "set": {"FieldOfView": "95"} },
+        { "label": "100", "set": {"FieldOfView": "100"} },
+        { "label": "105", "set": {"FieldOfView": "105"} },
+        { "label": "110", "set": {"FieldOfView": "110"} },
+        { "label": "115", "set": {"FieldOfView": "115"} },
+        { "label": "120", "set": {"FieldOfView": "120"} }
+      ],
+      "defaults": { "FieldOfView": "86" },
+      "group": "Picture"
+    },
+    {
+      "id": "framerate",
+      "label": "Frame rate",
+      "help": "Frames per second at most. The game keeps its normal speed.",
+      "choices": [
+        { "label": "60", "set": {"FrameRate": "60"} },
+        { "label": "90", "set": {"FrameRate": "90"} },
+        { "label": "120", "set": {"FrameRate": "120"} },
+        { "label": "144", "set": {"FrameRate": "144"} },
+        { "label": "Unlimited", "set": {"FrameRate": "0"} }
+      ],
+      "defaults": { "FrameRate": "60" },
+      "group": "Speed"
+    },
+    {
+      "id": "vsync",
+      "label": "V-Sync",
+      "help": "Shows each frame together with the display, without torn frames.",
+      "choices": [
+        { "label": "Like the game", "set": {"VSync": "-1"} },
+        { "label": "Off", "set": {"VSync": "0"} },
+        { "label": "On", "set": {"VSync": "1"} }
+      ],
+      "defaults": { "VSync": "-1" },
+      "group": "Speed"
+    },
+    {
+      "id": "upscaling",
+      "label": "Upscaling (FSR 1)",
+      "help": "Draws smaller and enlarges sharply: more frames per second. Turns supersampling off.",
+      "choices": [
+        { "label": "Off", "set": {"Upscaling": "100"} },
+        { "label": "77 %", "set": {"Upscaling": "77"} },
+        { "label": "67 %", "set": {"Upscaling": "67"} },
+        { "label": "59 %", "set": {"Upscaling": "59"} },
+        { "label": "50 %", "set": {"Upscaling": "50"} }
+      ],
+      "defaults": { "Upscaling": "100" },
+      "group": "Speed"
+    },
+    {
+      "id": "overlay",
+      "label": "Show FPS",
+      "help": "The frame rate in a corner of the game. Details adds more numbers.",
+      "choices": [
+        { "label": "Off", "set": {"Overlay": "0"} },
+        { "label": "FPS", "set": {"Overlay": "1"} },
+        { "label": "Details", "set": {"Overlay": "2"} }
+      ],
+      "defaults": { "Overlay": "0" },
+      "group": "Speed"
+    },
+    {
+      "id": "smoothing",
+      "label": "Edge smoothing",
+      "help": "Smooths jagged edges in the finished picture.",
+      "choices": [
+        { "label": "Off", "set": {"Smoothing": "0"} },
+        { "label": "FXAA (fast)", "set": {"Smoothing": "1"} },
+        { "label": "SMAA (more exact)", "set": {"Smoothing": "2"} }
+      ],
+      "defaults": { "Smoothing": "0" },
+      "group": "Graphics"
+    },
+    {
+      "id": "anisotropy",
+      "label": "Texture filter",
+      "help": "Keeps floors and walls sharp at a distance.",
+      "choices": [
+        { "label": "Like the game", "set": {"Anisotropy": "0"} },
+        { "label": "2x", "set": {"Anisotropy": "2"} },
+        { "label": "4x", "set": {"Anisotropy": "4"} },
+        { "label": "8x", "set": {"Anisotropy": "8"} },
+        { "label": "16x", "set": {"Anisotropy": "16"} }
+      ],
+      "defaults": { "Anisotropy": "0" },
+      "group": "Graphics"
+    },
+    {
+      "id": "occlusion",
+      "label": "Ambient occlusion",
+      "help": "Darkens corners and the ground under things. Gives rooms more depth.",
+      "choices": [
+        { "label": "Off", "set": {"Occlusion": "0"} },
+        { "label": "Low", "set": {"Occlusion": "1"} },
+        { "label": "High", "set": {"Occlusion": "2"} }
+      ],
+      "defaults": { "Occlusion": "0" },
+      "group": "Graphics"
+    },
+    {
+      "id": "reflections",
+      "label": "Reflections",
+      "help": "Smooth floors, water and metal mirror what the picture shows. Needs a faster graphics card.",
+      "choices": [
+        { "label": "Off", "set": {"Reflections": "0"} },
+        { "label": "Low", "set": {"Reflections": "1"} },
+        { "label": "High", "set": {"Reflections": "2"} }
+      ],
+      "defaults": { "Reflections": "0" },
+      "group": "Graphics"
+    },
+    {
+      "id": "shadows",
+      "label": "Shadow resolution",
+      "help": "Finer shadows of moving things. Needs more memory on the graphics card.",
+      "choices": [
+        { "label": "Like the game", "set": {"Shadows": "1"} },
+        { "label": "2x", "set": {"Shadows": "2"} },
+        { "label": "4x", "set": {"Shadows": "4"} }
+      ],
+      "defaults": { "Shadows": "1" },
+      "group": "Graphics"
+    },
+    {
+      "id": "objectdetail",
+      "label": "Object detail",
+      "help": "Distant things and characters stay detailed for longer. Needs a faster graphics card.",
+      "choices": [
+        { "label": "Like the game", "set": {"ObjectDetail": "1"} },
+        { "label": "High", "set": {"ObjectDetail": "2"} },
+        { "label": "Ultra", "set": {"ObjectDetail": "4"} }
+      ],
+      "defaults": { "ObjectDetail": "1" },
+      "group": "Graphics"
+    },
+    {
+      "id": "supersampling",
+      "label": "Supersampling",
+      "help": "Draws larger and shows it smaller: calm edges. Needs a fast graphics card.",
+      "choices": [
+        { "label": "Off", "set": {"Supersampling": "100"} },
+        { "label": "125 %", "set": {"Supersampling": "125"} },
+        { "label": "150 %", "set": {"Supersampling": "150"} },
+        { "label": "200 %", "set": {"Supersampling": "200"} }
+      ],
+      "defaults": { "Supersampling": "100" },
+      "group": "Graphics",
+      "advanced": true
+    },
+    {
+      "id": "fullscale",
+      "label": "Full 3D resolution",
+      "help": "Off: the 3D scene is drawn smaller, as on the console. Faster, but softer.",
+      "choices": [{"label": "Off", "set": {"FullScale": "0"}}, {"label": "On", "set": {"FullScale": "1"}}],
+      "defaults": { "FullScale": "1" },
+      "group": "Graphics",
+      "advanced": true
+    },
+    {
+      "id": "texturedetail",
+      "label": "Texture detail",
+      "help": "Sharp shows more detail, but can flicker while moving.",
+      "choices": [
+        { "label": "Soft", "set": {"TextureDetail": "5"} },
+        { "label": "Like the game", "set": {"TextureDetail": "0"} },
+        { "label": "Sharp", "set": {"TextureDetail": "-5"} }
+      ],
+      "defaults": { "TextureDetail": "0" },
+      "group": "Graphics",
+      "advanced": true
+    },
+    {
+      "id": "gradients",
+      "label": "Smooth gradients",
+      "help": "Removes bands in fog, sky and dark rooms.",
+      "choices": [{"label": "Off", "set": {"Gradients": "0"}}, {"label": "On", "set": {"Gradients": "1"}}],
+      "defaults": { "Gradients": "0" },
+      "group": "Graphics",
+      "advanced": true
+    },
+    {
+      "id": "shadowedges",
+      "label": "Shadow edges",
+      "help": "Soft: the edges of shadows fade out more gently.",
+      "choices": [{"label": "Like the game", "set": {"ShadowEdges": "0"}}, {"label": "Soft", "set": {"ShadowEdges": "1"}}],
+      "defaults": { "ShadowEdges": "0" },
+      "group": "Graphics",
+      "advanced": true
+    },
+    {
+      "id": "lightshafts",
+      "label": "Light shafts",
+      "help": "In Sol Valley the sun shines past rocks and through gates.",
+      "choices": [
+        { "label": "Off", "set": {"LightShafts": "0"} },
+        { "label": "Weak", "set": {"LightShafts": "50"} },
+        { "label": "Medium", "set": {"LightShafts": "100"} },
+        { "label": "Strong", "set": {"LightShafts": "200"} }
+      ],
+      "defaults": { "LightShafts": "0" },
+      "group": "Graphics",
+      "advanced": true
+    },
+    {
+      "id": "glow",
+      "label": "Glow",
+      "help": "How far shots, lamps and crystals shine.",
+      "choices": [
+        { "label": "Off", "set": {"Glow": "0"} },
+        { "label": "Weak", "set": {"Glow": "50"} },
+        { "label": "Like the game", "set": {"Glow": "100"} },
+        { "label": "Strong", "set": {"Glow": "200"} },
+        { "label": "Very strong", "set": {"Glow": "300"} }
+      ],
+      "defaults": { "Glow": "100" },
+      "group": "Graphics",
+      "advanced": true
+    },
+    {
+      "id": "sharpening",
+      "label": "Sharpening",
+      "help": "Makes the finished picture sharper.",
+      "choices": [
+        { "label": "Off", "set": {"Sharpening": "0"} },
+        { "label": "20 %", "set": {"Sharpening": "20"} },
+        { "label": "40 %", "set": {"Sharpening": "40"} },
+        { "label": "60 %", "set": {"Sharpening": "60"} },
+        { "label": "80 %", "set": {"Sharpening": "80"} },
+        { "label": "100 %", "set": {"Sharpening": "100"} }
+      ],
+      "defaults": { "Sharpening": "0" },
+      "group": "Graphics",
+      "advanced": true
+    },
+    {
+      "id": "volume",
+      "label": "Volume",
+      "help": "The volume of the whole game, in percent.",
+      "slider": { "key": "Volume", "min": 0, "max": 100, "step": 5, "format": "%.0f" },
+      "defaults": { "Volume": "100" },
+      "group": "Sound"
+    }
+  ],
+  "saves": ["{data}/save", "{data}/save_bossrush", "{data}/pc_settings.ini", "{data}/pc_profiles.ini"],
+  "folders": {
+    "game": [{"path": "{data}/romfs"}],
+    "saves": [{"path": "{data}/save"}],
+    "backups": [{"path": "{data}/save_backup"}],
+    "mods": [{"path": "{data}/mods"}],
+    "screenshots": [{"path": "{data}/screenshots"}],
+    "logs": [{"path": "{data}/logs"}],
+    "cache": [{"path": "{data}/cache"}]
+  },
+  "actions": [
+    {
+      "id": "saves",
+      "label": "Open Saves Folder",
+      "help": "A save.bin of your Switch works here too.",
+      "open": "saves"
+    },
+    {
+      "id": "backups",
+      "label": "Open Save Backups",
+      "help": "The game copies your save before its first change after each start and keeps the last ten.",
+      "open": "backups"
+    },
+    { "id": "mods", "label": "Open Mods Folder", "help": "Each mod is a folder of its own in here.", "open": "mods" },
+    { "id": "screenshots", "label": "Open Screenshots", "help": "Pictures you take with F12.", "open": "screenshots" },
+    {
+      "id": "shadercache",
+      "label": "Clear Shader Cache",
+      "help": "Shaders the game has built. Clearing only helps if graphics look wrong after an update; the next start then takes longer.",
+      "clear": "cache/shadercache"
+    }
+  ],
+  "system": {
+    "windows": { "graphics": {"opengl": "4.5"} },
+    "linux": {
+      "glibc": "2.38",
+      "graphics": { "opengl": "4.5" },
+      "minimum": { "os": "A distribution with glibc 2.38 or newer, such as Ubuntu 24.04, and GTK 3" }
+    },
+    "minimum": {
+      "cpu": "A processor with AVX2 and FMA (x86-64-v3)",
+      "cpu_features": ["avx2"],
+      "gpu": "A graphics card with OpenGL 4.5",
+      "storage": "27 GB"
+    },
+    "recommended": { "ram": "16 GB" }
+  }
+}

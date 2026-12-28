@@ -6,17 +6,20 @@ u32 ReadEnum5D5A50(CInputStream& in) __asm__("_Z14ReadEnum5D5A50R12CInputStream"
 
 struct Props1160D10 {
     u8 _00[0x8];
-    IdAndGuid mUnk08;  // 0x08
-    u32 mUnk1C;        // 0x1C
-    u32 mUnk20;        // 0x20
+    IdAndGuid mIdGuid08;  // 0x08
+    u32 mEnum1C;          // 0x1C
+    u32 mUnk20;           // 0x20
 };
 
 void ReadProps1160D10(Props1160D10* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7101160D10");
 
 // 0x7101160D10
-void ReadProps1160D10(Props1160D10* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadProps1160D10(Props1160D10* p, CInputStream& in, const LooseDataScope& scope) {
+    u32 n = ReadShortWide(in);
+    if (n == 0)
+        return;
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
+    do {
         u32 id = in.ReadLong();
         u16 size = in.ReadShort();
         switch (id) {
@@ -24,18 +27,18 @@ void ReadProps1160D10(Props1160D10* p, CInputStream& in, const LooseDataScope& s
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mIdGuid08 = tmp;
             }
-            break;
-        case 0xB421BBC2:
-            p->mUnk1C = ReadEnum5D5A50(in);
             break;
         case 0x3B309DBE:
             ReadLongValue(&p->mUnk20, in, scope);
+            break;
+        case 0xB421BBC2:
+            p->mEnum1C = ReadEnum5D5A50(in);
             break;
         default:
             in.Skip(size);
             break;
         }
-    }
+    } while (--n != 0);
 }

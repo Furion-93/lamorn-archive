@@ -101,7 +101,7 @@ void CGraphicsSettingsComponent::HandleMessage(StateContext* ctx, Message* msg) 
         if (IsActive())
             ApplyMasterVolume(msg->value->f);
         return;
-    case 0x5844454C:
+    case 'XDEL':
     case (s32)0xCE04D877:
         return;
     case 0x42B3C103:

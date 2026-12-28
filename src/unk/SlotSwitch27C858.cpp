@@ -22,20 +22,20 @@ struct IdList {
     }
 };
 
-struct Switcher27C858 {
+struct Switcher {
     s32 mCurrent;  // 0x0000
     u8 unk0004[0xC];
     Slot mSlots[64];  // 0x0010
     IdList mIds;  // 0x8210
     s32 mPending;       // 0x8318
 
-    s32* SwitchTo(s32* id, s32 index);  // 0x710027C858
+    s32* SwitchTo(s32* id, s32 index) __asm__("_ZN14Switcher27C8588SwitchToEPii");  // 0x710027C858
 };
 
 // M: the original addresses the list through x0 + 0x8210 / 0x8214 kept in registers, stores by index
 // and puts the pending-index reset after the ret.
 // 0x710027C858
-s32* Switcher27C858::SwitchTo(s32* id, s32 index) {
+s32* Switcher::SwitchTo(s32* id, s32 index) {
     mIds.Erase(id);
     s32 prev = mCurrent;
     mCurrent = index;

@@ -46,12 +46,12 @@ void CopySource(void* dst, void* src) __asm__("Fn_710032A168");
 void ConstructObject(void* self, u64 arg, SourceOwner* copy, void* unused, SharedMatrix* matrix, bool flag)
     __asm__("Fn_710032A230");
 
-void* MakeHooked32A020(void* src, u64 arg, bool flag) __asm__("Fn_710032A020");
+void* MakeHooked(void* src, u64 arg, bool flag) __asm__("Fn_710032A020");
 
 // 0x710032A020
-void* MakeHooked32A020(void* src, u64 arg, bool flag) {
+void* MakeHooked(void* src, u64 arg, bool flag) {
     MakeHook hook = gMakeHook;
-    if (hook && hook != &MakeHooked32A020)
+    if (hook && hook != &MakeHooked)
         return hook(src, arg, flag);
     NoAllocator allocator;
     SharedMatrix matrix = MakeSharedMatrix(&allocator);

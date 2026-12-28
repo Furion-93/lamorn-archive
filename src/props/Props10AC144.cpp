@@ -12,24 +12,27 @@ struct Props10AC144 {
 void ReadProps10AC144(Props10AC144* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71010AC144");
 
 // 0x71010AC144
-void ReadProps10AC144(Props10AC144* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadProps10AC144(Props10AC144* p, CInputStream& in, const LooseDataScope& scope) {
+    u32 n = ReadShortWide(in);
+    if (n == 0)
+        return;
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
+    do {
         u32 id = in.ReadLong();
         u16 size = in.ReadShort();
         switch (id) {
         case 0x8C80B83B:
-            ReadFloat(&p->mUnk08, in, scope);
+            ReadFloat(&p->mUnk08, in, scope);  // count 1
             break;
         case 0xCD3477E8:
-            ReadBool(&p->mUnk0C, in, scope);
+            ReadBool(&p->mUnk0C, in, scope);  // count 1
             break;
         case 0x83C494EC:
-            ReadBool(&p->mUnk0D, in, scope);
+            ReadBool(&p->mUnk0D, in, scope);  // count 1
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 1
             break;
         }
-    }
+    } while (--n != 0);
 }

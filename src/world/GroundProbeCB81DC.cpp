@@ -1,10 +1,12 @@
 // Status M (tools/synth/GroundProbeCB81DC.py: REAL-EQUAL 100 %, 24/24 breaks caught, 8 of them only as
 // INCONCLUSIVE: the probe depth and sphere radius reach only the stack buffers the stubbed query reads).
 // Register choice differs (the original keeps 0.0 in d10 across the calls).
-// Finds the ground below a position. A sphere as large as the shape of the entity that parameter 0x21C57D2B or
-// 0x0FBBDACD names (a point without one) is swept down from 1 above the position, by 4.35, or, when the owner has a
+// Finds the ground below a position. A sphere as large as the shape of the entity that parameter kTypeCharacterPhysics
+// or kMoverClass names (a point without one) is swept down from 1 above the position, by 4.35, or, when the owner has a
 // lowest height, to just below that. The result has where the sphere stops and the highest point it touches there.
 // Without a hit it stops at the lowest height. Names are guesses.
+#include "game/ComponentTypes.h"
+#include "game/EntityWorld.h"
 #include "physics/Physics.h"
 
 using namespace phys;
@@ -28,45 +30,33 @@ struct GroundProbe {
     bool mHasGround;  // 0x3C
 };
 
-struct GameWorld;
 
 struct Entity {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
+    virtual void Unk00();
+    virtual void Unk08();
+    virtual void Unk10();
     virtual u32 GetTypeId();  // +0x18
-    virtual void V20();
-    virtual void V28();
-    virtual void V30();
-    virtual void V38();
-    virtual void V40();
-    virtual void V48();
-    virtual void V50();
-    virtual void V58();
-    virtual void V60();
-    virtual void V68();
-    virtual void V70();
-    virtual void V78();
-    virtual Body* GetBody(GameWorld* world);  // +0x80
+    virtual void Unk20();
+    virtual void Unk28();
+    virtual void Unk30();
+    virtual void Unk38();
+    virtual void Unk40();
+    virtual void Unk48();
+    virtual void Unk50();
+    virtual void Unk58();
+    virtual void Unk60();
+    virtual void Unk68();
+    virtual void Unk70();
+    virtual void Unk78();
+    virtual Body* GetBody(EntityWorld* world);  // +0x80
     u8 _08[0x10];
     u32 mHandle;  // 0x18
     u8 mFlags;    // 0x1C, bits 1..2 hold the state (2 = alive)
 };
 
-struct EntityEntry {
-    Entity* mEntity;
-    u64 mUnk08;
-};
-struct GameWorld {
-    u8 _000000[0x570160];
-    EntityEntry mEntries[1];  // 0x570160
-    u8 _570170[0x6F02B8 - 0x570170];
-    World* mPhysics;  // 0x6F02B8
-};
-
 // a ParamSet (unk/ParamSet.h) with its second key list (entity references); both lists index mValues
 struct Params {
-    // the lookup of ParamsB15DC0::Find (src/game/components/InitB15DC0.h) on one key list
+    // the lookup of ParamSet::Lookup (src/unk/ParamSet.h) on one key list
     [[gnu::always_inline]] const u32& Find(const u32* begin, s32 n, u32 key) const {
         const u32* it = begin;
         const u32* end = begin + n;
@@ -104,12 +94,11 @@ struct ProbeOwner {
     bool mHasLowestHeight;  // 0x110
 };
 
-void CreatePhysics(GameWorld* world) __asm__("Fn_710017316C");  // 0x710017316C
 
-GroundProbe ProbeGround(ProbeOwner* self, GameWorld* world, const Vec3* pos) __asm__("fn_7100CB81DC");
+GroundProbe ProbeGround(ProbeOwner* self, EntityWorld* world, const Vec3* pos) __asm__("fn_7100CB81DC");
 
 // 0x7100CB81DC
-GroundProbe ProbeGround(ProbeOwner* self, GameWorld* world, const Vec3* pos) {  // hot
+GroundProbe ProbeGround(ProbeOwner* self, EntityWorld* world, const Vec3* pos) {  // hot
     GroundProbe out;
     f32 y = pos->y + 1.0f;
     f32 depth;
@@ -123,13 +112,13 @@ GroundProbe ProbeGround(ProbeOwner* self, GameWorld* world, const Vec3* pos) {  
     }
 
     const Params* params = self->mParams;
-    u32 handle = params->Get(0x21C57D2B);
-    if (handle == kNoHandle)
-        handle = params->GetRef(0x0FBBDACD);
+    u32 handle = params->Get(kTypeCharacterPhysics);
+    if (handle == kNullHandle)
+        handle = params->GetRef(kMoverClass);
     f32 radius = 0.0f;
-    if (handle != kNoHandle) {
-        Entity* e = world->mEntries[handle & 0x1FFFF].mEntity;
-        if (e && e->mHandle == handle && (e->mFlags & 6) == 2 && e->GetTypeId() == 0x0FBBDACD) {
+    if (handle != kNullHandle) {
+        Entity* e = (Entity*)world->mEntries[SlotOf(handle)].mEntity;
+        if (e && e->mHandle == handle && IsAlive(e) && e->GetTypeId() == kMoverClass) {
             if (Body* body = e->GetBody(world)) {
                 if (Shape* shape = body->mNow.mShape) {
                     Shape::Kind kind = shape->GetKind();
@@ -146,18 +135,18 @@ GroundProbe ProbeGround(ProbeOwner* self, GameWorld* world, const Vec3* pos) {  
     f32 x = pos->x + 0.0f;
     f32 z = pos->z + 0.0f;
 
-    World* physics = world->mPhysics;
+    World* physics = world->GetPhysics();
     if (!physics) {
         CreatePhysics(world);       // cold
-        physics = world->mPhysics;  // cold
+        physics = world->GetPhysics();  // cold
     }
     CastResult result;
     Vec3 dir = kDown;
     f32 distance = depth;
     TestSphere sphere;
-    sphere.Init(kNoHandle, {x, y, z}, radius);
+    sphere.Init(kNullHandle, {x, y, z}, radius);
     CastState state = CastShape(physics, sphere.AsShape(), &kIdentity, self->mCollidesWith, self->mBodyGroups,
-                                kNoHandle, &dir, &distance, &result);
+                                kNullHandle, &dir, &distance, &result);
     out.mHasGround = false;
     if (state == kHits) {
         f32 dx = distance * dir.x;
@@ -172,7 +161,7 @@ GroundProbe ProbeGround(ProbeOwner* self, GameWorld* world, const Vec3* pos) {  
         f32 highest = -__FLT_MAX__;
         for (ContactPair* it = result.mContacts.begin(); it != result.mContacts.end(); ++it) {
             Contact* contact = &it->mSides[0];                               // count 10000
-            if (!(it->mSides[0].mBody != kNoHandle))                         // cold
+            if (!(it->mSides[0].mBody != kNullHandle))                       // cold
                 contact = &it->mSides[1];                                    // cold
             const Vec3& point = result.mPoints.mData[contact->mFirstPoint];  // count 10000
             if (point.y > highest) {                                         // count 10000

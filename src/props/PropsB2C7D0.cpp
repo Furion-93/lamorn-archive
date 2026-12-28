@@ -10,8 +10,8 @@ void ReadPropsB2C898(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct PropsB2C7D0 {
     u8 _00[0x8];
-    u8 mUnk08[0x80];  // 0x08
-    u8 mUnk88[0x1];   // 0x88
+    u8 mProps08[0x80];  // 0x08
+    u8 mProps88[0x1];   // 0x88
 };
 
 void ReadPropsB2C7D0(PropsB2C7D0* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100B2C7D0");
@@ -24,10 +24,10 @@ void ReadPropsB2C7D0(PropsB2C7D0* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 1000
         switch (id) {  // count 1000
         case 0xF12DB60E:
-            ReadProps7FBC18(&p->mUnk08, in, scope);  // count 1000
+            ReadProps7FBC18(&p->mProps08, in, scope);  // count 1000
             break;  // count 1000
         case 0x8566E7DF:
-            ReadPropsB2C898(&p->mUnk88, in, scope);  // count 1000
+            ReadPropsB2C898(&p->mProps88, in, scope);  // count 1000
             break;  // count 1000
         default:
             in.Skip(size);  // count 1

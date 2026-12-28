@@ -1,9 +1,10 @@
 // Small leaf functions found by next.py (round 5). Names are guesses.
+#include "math/Types.h"
+#include "util/Bytes.h"
 #include "util/Opaque.h"
-#include "types.h"
 
 // --- 0x7100570CC8: advances a cursor by a gap (+0x20) and a size (+0x1C), keeping the old position
-struct Cursor570CC8 {
+struct Cursor {
     u8 _00[0x1C];
     s32 mSize;    // 0x1C
     s32 mGap;     // 0x20
@@ -12,11 +13,11 @@ struct Cursor570CC8 {
     s64 mStart;   // 0x38
     s64 mPrev;    // 0x40
 
-    void Advance();  // 0x7100570CC8
+    void Advance() __asm__("_ZN12Cursor570CC87AdvanceEv");  // 0x7100570CC8
 };
 
 // 0x7100570CC8
-void Cursor570CC8::Advance() {
+void Cursor::Advance() {
     s64 pos = mPos;
     mPrev = pos;
     s64 start = pos + mGap;
@@ -25,9 +26,6 @@ void Cursor570CC8::Advance() {
 }
 
 // --- 0x71007AA630: exact equality of two 2D vectors
-struct Vec2 {
-    f32 x, y;
-};
 
 bool Equal(const Vec2& a, const Vec2& b) __asm__("_Z11Equal7AA630RK11Vec2_7AA630S1_");  // 0x71007AA630
 
@@ -65,9 +63,6 @@ struct Params57CF00 {
 // 0x710057CF00
 Params57CF00::Params57CF00() {}
 
-// a real memcpy call (as main/Module.h CopyBytes)
-void CopyBytes6AD160(void* dst, const void* src, size_t size) __asm__("memcpy");
-
 // --- 0x71006AD160: an optional 0x30-byte value (+0xD8, engaged +0x120) or the shared default
 struct Value {
     u8 mData[0x30];
@@ -75,7 +70,7 @@ struct Value {
 
 extern const Value kDefault __asm__("g_71013C0168");  // 0x71013C0168
 
-struct Holder6AD160 {
+struct Holder {
     u8 _00[0xD8];
     Value mValue;    // 0xD8
     u8 _108[0x18];
@@ -85,11 +80,11 @@ struct Holder6AD160 {
 };
 
 // 0x71006AD160
-Value Holder6AD160::ValueOr() const {
+Value Holder::ValueOr() const {
     Value v;
     if (mHasValue)
-        CopyBytes6AD160(Opaque(&v), &mValue, sizeof(v));
+        CopyBytes(Opaque(&v), &mValue, sizeof(v));
     else
-        CopyBytes6AD160(&v, &kDefault, sizeof(v));
+        CopyBytes(&v, &kDefault, sizeof(v));
     return v;
 }

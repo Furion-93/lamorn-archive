@@ -8,10 +8,10 @@ static constexpr u64 kElementAlign = 4;
 
 AllocSize MeasureElement(CInputStream& in) __asm__("fn_7100CA198C");  // 0x7100CA198C
 
-AllocSize MeasureProps55F8C8(CInputStream& in) __asm__("_Z10Init55F8C8P9Obj55F8C8");  // 0x710055F8C8
+AllocSize MeasureProps(CInputStream& in) __asm__("_Z10Init55F8C8P9Obj55F8C8");  // 0x710055F8C8
 
 // 0x710055F8C8
-AllocSize MeasureProps55F8C8(CInputStream& in) {
+AllocSize MeasureProps(CInputStream& in) {
     AllocSize total = {1, 0};
     u32 properties = in.ReadShortInline();  // inline ReadShortInline
     for (u32 i = 0; i != properties; i++) {

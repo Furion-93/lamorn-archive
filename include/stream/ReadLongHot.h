@@ -2,6 +2,7 @@
 // ReadLong's body for callers whose profile only saw in-memory, native-order streams: the buffered
 // read and the byte swap are both cold blocks.
 #include "game/InputStream.h"
+#include "stream/ReadRare.h"
 
 inline u32 ReadLongHot(CInputStream& in) {
     u32 value = 0;

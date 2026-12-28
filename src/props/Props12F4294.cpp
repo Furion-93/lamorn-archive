@@ -7,44 +7,47 @@ void ReadProps9637B0(void* out, CInputStream& in, const LooseDataScope& scope) _
 
 struct Props12F4294 {
     u8 _00[0x8];
-    u8 mUnk08[0x1C8];   // 0x08
-    IdAndGuid mUnk1D0;  // 0x1D0
-    u32 mUnk1E4;        // 0x1E4
-    u32 mUnk1E8;        // 0x1E8
-    bool mUnk1EC;       // 0x1EC
+    u8 mProps08[0x1C8];    // 0x08
+    IdAndGuid mIdGuid1D0;  // 0x1D0
+    u32 mUnk1E4;           // 0x1E4
+    u32 mUnk1E8;           // 0x1E8
+    bool mUnk1EC;          // 0x1EC
 };
 
 void ReadProps12F4294(Props12F4294* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71012F4294");
 
 // 0x71012F4294
-void ReadProps12F4294(Props12F4294* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadProps12F4294(Props12F4294* p, CInputStream& in, const LooseDataScope& scope) {
+    u32 n = ReadShortWide(in);
+    if (n == 0)
+        return;
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
+    do {
         u32 id = in.ReadLong();
         u16 size = in.ReadShort();
         switch (id) {
         case 0xE4CACFC3:
-            ReadProps9637B0(&p->mUnk08, in, scope);
-            break;
-        case 0xDE313F65:
-            p->mUnk1E4 = Fn_7100963770(in);
-            break;
-        case 0x74ACBB65:
-            ReadBool(&p->mUnk1EC, in, scope);
+            ReadProps9637B0(&p->mProps08, in, scope);  // count 1
             break;
         case 0x73D38330:
-            ReadLongValue(&p->mUnk1E8, in, scope);
+            ReadLongValue(&p->mUnk1E8, in, scope);  // count 1
             break;
         case 0xB9F6DC09:
             {
                 IdAndGuid tmp;
-                ReadIdAndGuid(&tmp, in);
-                p->mUnk1D0 = tmp;
+                ReadIdAndGuid(&tmp, in);  // count 1
+                p->mIdGuid1D0 = tmp;  // count 1
             }
             break;
+        case 0xDE313F65:
+            p->mUnk1E4 = Fn_7100963770(in);  // count 1
+            break;
+        case 0x74ACBB65:
+            ReadBool(&p->mUnk1EC, in, scope);  // count 1
+            break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 1
             break;
         }
-    }
+    } while (--n != 0);
 }

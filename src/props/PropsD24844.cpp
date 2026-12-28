@@ -5,8 +5,8 @@
 u32 Fn_7100637000(CInputStream& in) __asm__("Fn_7100637000");
 
 struct PropsD24844 {
-    IdAndGuid mUnk00;  // 0x00
-    u32 mUnk14;        // 0x14
+    IdAndGuid mIdGuid00;  // 0x00
+    u32 mUnk14;           // 0x14
 };
 
 void ReadPropsD24844(PropsD24844* p, CInputStream& in) __asm__("Fn_7100D24844");
@@ -22,7 +22,7 @@ void ReadPropsD24844(PropsD24844* p, CInputStream& in) {  // hot 1000
             {
                 IdAndGuid tmp;  // count 3333
                 ReadIdAndGuid(&tmp, in);  // count 3333
-                p->mUnk00 = tmp;  // count 3333
+                p->mIdGuid00 = tmp;  // count 3333
             }
             break;  // count 3333
         case 0x544F6498:

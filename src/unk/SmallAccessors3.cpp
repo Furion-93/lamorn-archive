@@ -1,5 +1,6 @@
 // Small accessors and setters (work3, round 3). Names are guesses.
-#include "types.h"
+#include "math/Directions.h"
+#include "math/Types.h"
 
 extern "C" f32 fabsf(f32);
 
@@ -60,15 +61,16 @@ u32 PackFlags(const Flags* self) {
            self->mBits[5] << 5);
 }
 
-struct OffsetB34154 {
+struct OffsetAt37C {
     u8 unk00[0x37C];
     f32 mOffset[3];  // 0x37C
 };
 
-void AddOffsetB34154(OffsetB34154* self, const f32* delta);  // 0x7100B34154
+void AddOffsetB34154(OffsetAt37C* self, const f32* delta)
+    __asm__("_Z15AddOffsetB34154P12OffsetB34154PKf");  // 0x7100B34154
 
 // 0x7100B34154
-void AddOffsetB34154(OffsetB34154* self, const f32* delta) {
+void AddOffsetB34154(OffsetAt37C* self, const f32* delta) {
     self->mOffset[0] = delta[0] + self->mOffset[0];
     self->mOffset[1] = delta[1] + self->mOffset[1];
     self->mOffset[2] = delta[2] + self->mOffset[2];
@@ -179,17 +181,18 @@ void Flush(PendingFlush* self) {
     self->mPending = 0;
 }
 
-struct OffsetB3D958 {
+struct OffsetAtBC {
     u8 unk00[0xBC];
     f32 mOffset[3];  // 0xBC
     u8 unkC8[0x4C];
     bool mMoved;     // 0x114
 };
 
-void AddOffsetB3D958(OffsetB3D958* self, const f32* delta);  // 0x7100B3D958
+void AddOffsetB3D958(OffsetAtBC* self, const f32* delta)
+    __asm__("_Z15AddOffsetB3D958P12OffsetB3D958PKf");  // 0x7100B3D958
 
 // 0x7100B3D958
-void AddOffsetB3D958(OffsetB3D958* self, const f32* delta) {
+void AddOffsetB3D958(OffsetAtBC* self, const f32* delta) {
     self->mOffset[0] = delta[0] + self->mOffset[0];
     self->mOffset[1] = delta[1] + self->mOffset[1];
     self->mOffset[2] = delta[2] + self->mOffset[2];
@@ -233,12 +236,6 @@ void AllocSlice(ArenaSlice* out, ArenaOwner* owner, u32 rows, u32 cols) {
     out->mCursor = data;
     out->mPitch = stride * cols;
 }
-
-struct Matrix34 {
-    f32 m[3][4];
-};
-
-extern const Matrix34 kIdentityMatrix __asm__("kIdentityMatrix34");  // 0x71013C0168
 
 class MatrixSource {
 public:

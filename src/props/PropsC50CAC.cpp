@@ -4,8 +4,8 @@
 
 struct PropsC50CAC {
     u8 _00[0x8];
-    IdAndGuid mUnk08;  // 0x08
-    bool mUnk1C;       // 0x1C
+    IdAndGuid mIdGuid08;  // 0x08
+    bool mUnk1C;          // 0x1C
 };
 
 void ReadPropsC50CAC(PropsC50CAC* p, CInputStream& in);
@@ -21,7 +21,7 @@ void ReadPropsC50CAC(PropsC50CAC* p, CInputStream& in) {
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mIdGuid08 = tmp;
             }
             break;
         case 0x8E3C3B32:

@@ -1,8 +1,7 @@
 // A constructor: the default 0x14-byte id block, an IdQuad7DDAF0 at +0x14 and 0x40 zeroed bytes at
 // +0x68. Names are guesses.
 #include "types.h"
-
-const void* GetDefaultBlock() __asm__("Fn_71001CFE90");  // 0x71001CFE90, 0x14 bytes
+#include "util/DefaultId20.h"
 
 struct DefaultBlock {
     DefaultBlock() { __builtin_memcpy(data, GetDefaultBlock(), 0x14); }

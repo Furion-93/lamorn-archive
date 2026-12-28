@@ -7,32 +7,32 @@ void Fn_7100AC76E0(void* out, CInputStream& in, const LooseDataScope& scope) __a
 
 struct PropsAC72C8 {
     u8 _00[0x8];
-    u8 mUnk08[0x80];   // 0x08
-    u8 mUnk88[0x20];   // 0x88
-    IdAndGuid mUnkA8;  // 0xA8
-    f32 mUnkBC;        // 0xBC
-    f32 mUnkC0;        // 0xC0
-    f32 mUnkC4;        // 0xC4
-    f32 mUnkC8;        // 0xC8
-    f32 mUnkCC;        // 0xCC
-    f32 mUnkD0;        // 0xD0
-    f32 mUnkD4;        // 0xD4
-    f32 mUnkD8;        // 0xD8
-    f32 mUnkDC;        // 0xDC
-    f32 mUnkE0;        // 0xE0
-    f32 mUnkE4;        // 0xE4
-    f32 mUnkE8;        // 0xE8
-    f32 mUnkEC;        // 0xEC
-    f32 mUnkF0;        // 0xF0
-    f32 mUnkF4;        // 0xF4
-    f32 mUnkF8;        // 0xF8
-    f32 mUnkFC;        // 0xFC
-    f32 mUnk100;       // 0x100
-    f32 mUnk104;       // 0x104
-    bool mUnk108;      // 0x108
-    bool mUnk109;      // 0x109
-    bool mUnk10A;      // 0x10A
-    bool mUnk10B;      // 0x10B
+    u8 mProps08[0x80];    // 0x08
+    u8 mUnk88[0x20];      // 0x88
+    IdAndGuid mIdGuidA8;  // 0xA8
+    f32 mUnkBC;           // 0xBC
+    f32 mUnkC0;           // 0xC0
+    f32 mUnkC4;           // 0xC4
+    f32 mUnkC8;           // 0xC8
+    f32 mUnkCC;           // 0xCC
+    f32 mUnkD0;           // 0xD0
+    f32 mUnkD4;           // 0xD4
+    f32 mUnkD8;           // 0xD8
+    f32 mUnkDC;           // 0xDC
+    f32 mUnkE0;           // 0xE0
+    f32 mUnkE4;           // 0xE4
+    f32 mUnkE8;           // 0xE8
+    f32 mUnkEC;           // 0xEC
+    f32 mUnkF0;           // 0xF0
+    f32 mUnkF4;           // 0xF4
+    f32 mUnkF8;           // 0xF8
+    f32 mUnkFC;           // 0xFC
+    f32 mUnk100;          // 0x100
+    f32 mUnk104;          // 0x104
+    bool mUnk108;         // 0x108
+    bool mUnk109;         // 0x109
+    bool mUnk10A;         // 0x10A
+    bool mUnk10B;         // 0x10B
 };
 
 void ReadPropsAC72C8(PropsAC72C8* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100AC72C8");
@@ -45,7 +45,7 @@ void ReadPropsAC72C8(PropsAC72C8* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();
         switch (id) {
         case 0xF3078AB0:
-            ReadProps5BA474(&p->mUnk08, in, scope);
+            ReadProps5BA474(&p->mProps08, in, scope);
             break;
         case 0xC03B5201:
             ReadBool(&p->mUnk10B, in, scope);
@@ -60,7 +60,7 @@ void ReadPropsAC72C8(PropsAC72C8* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnkA8 = tmp;
+                p->mIdGuidA8 = tmp;
             }
             break;
         case 0xC3DAE697:

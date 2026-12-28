@@ -3,30 +3,30 @@
 #include "stream/PropertyCurve.h"
 
 struct PropsACB52C {
-    StreamCurve mUnk00;  // 0x00
-    StreamCurve mUnk30;  // 0x30
-    f32 mUnk60;          // 0x60
-    u32 mUnk64;          // 0x64
-    f32 mUnk68;          // 0x68
-    u32 mUnk6C;          // 0x6C
-    f32 mUnk70;          // 0x70
-    f32 mUnk74;          // 0x74
-    f32 mUnk78;          // 0x78
-    f32 mUnk7C;          // 0x7C
-    f32 mUnk80;          // 0x80
-    f32 mUnk84;          // 0x84
-    f32 mUnk88;          // 0x88
-    f32 mUnk8C;          // 0x8C
-    f32 mUnk90;          // 0x90
-    f32 mUnk94;          // 0x94
-    f32 mUnk98;          // 0x98
-    f32 mUnk9C;          // 0x9C
-    f32 mUnkA0;          // 0xA0
-    f32 mUnkA4;          // 0xA4
-    f32 mUnkA8;          // 0xA8
-    f32 mUnkAC;          // 0xAC
-    f32 mUnkB0;          // 0xB0
-    f32 mUnkB4;          // 0xB4
+    StreamCurve mCurve00;  // 0x00
+    StreamCurve mCurve30;  // 0x30
+    f32 mUnk60;            // 0x60
+    u32 mUnk64;            // 0x64
+    f32 mUnk68;            // 0x68
+    u32 mUnk6C;            // 0x6C
+    f32 mUnk70;            // 0x70
+    f32 mUnk74;            // 0x74
+    f32 mUnk78;            // 0x78
+    f32 mUnk7C;            // 0x7C
+    f32 mUnk80;            // 0x80
+    f32 mUnk84;            // 0x84
+    f32 mUnk88;            // 0x88
+    f32 mUnk8C;            // 0x8C
+    f32 mUnk90;            // 0x90
+    f32 mUnk94;            // 0x94
+    f32 mUnk98;            // 0x98
+    f32 mUnk9C;            // 0x9C
+    f32 mUnkA0;            // 0xA0
+    f32 mUnkA4;            // 0xA4
+    f32 mUnkA8;            // 0xA8
+    f32 mUnkAC;            // 0xAC
+    f32 mUnkB0;            // 0xB0
+    f32 mUnkB4;            // 0xB4
 };
 
 void ReadPropsACB52C(PropsACB52C* p, CInputStream& in, const LooseDataScope& scope);
@@ -42,13 +42,13 @@ void ReadPropsACB52C(PropsACB52C* p, CInputStream& in, const LooseDataScope& sco
             ReadLongValue(&p->mUnk64, in, scope);
             break;
         case 0x40A17A1B:
-            ReadCurveInto(&p->mUnk30, in, scope);
+            ReadCurveInto(&p->mCurve30, in, scope);
             break;
         case 0xAFC03D3B:
             ReadLongValue(&p->mUnk6C, in, scope);
             break;
         case 0x17682E36:
-            ReadCurveInto(&p->mUnk00, in, scope);
+            ReadCurveInto(&p->mCurve00, in, scope);
             break;
         case 0xFADD4881:
             ReadFloat(&p->mUnk94, in, scope);

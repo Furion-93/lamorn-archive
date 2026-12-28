@@ -1,7 +1,7 @@
 // Copies the settings of two parts of an object. What they mean is not known. Names are guesses.
 #include "types.h"
 
-struct Settings9232E4 {
+struct Settings {
     u8 _000[0x354];
     u32 mUnk354, mUnk358, mUnk35C, mUnk360;  // 0x354, first part
     u32 mUnk364, mUnk368, mUnk36C, mUnk370;  // 0x364, second part
@@ -20,12 +20,12 @@ struct Settings9232E4 {
     u8 _3C4[0x41C - 0x3C4];
     u32 mUnk41C;                             // 0x41C, both
 };
-OFFSET_ASSERT(Settings9232E4, mUnk388, 0x388);
-OFFSET_ASSERT(Settings9232E4, mUnk3A8, 0x3A8);
-OFFSET_ASSERT(Settings9232E4, mUnk3C0, 0x3C0);
-OFFSET_ASSERT(Settings9232E4, mUnk41C, 0x41C);
+OFFSET_ASSERT(Settings, mUnk388, 0x388);
+OFFSET_ASSERT(Settings, mUnk3A8, 0x3A8);
+OFFSET_ASSERT(Settings, mUnk3C0, 0x3C0);
+OFFSET_ASSERT(Settings, mUnk41C, 0x41C);
 
-struct Part9232E4 {
+struct Part {
     u32 mUnk00;        // 0x00
     u8 _04[0x10];
     u32 mUnk14;        // 0x14
@@ -42,17 +42,17 @@ struct Part9232E4 {
     u32 mUnk74[3][2];  // 0x74
     u8 _8C[4];
 };
-SIZE_ASSERT(Part9232E4, 0x90);
-OFFSET_ASSERT(Part9232E4, mUnk38, 0x38);
-OFFSET_ASSERT(Part9232E4, mUnk4C, 0x4C);
-OFFSET_ASSERT(Part9232E4, mUnk64, 0x64);
+SIZE_ASSERT(Part, 0x90);
+OFFSET_ASSERT(Part, mUnk38, 0x38);
+OFFSET_ASSERT(Part, mUnk4C, 0x4C);
+OFFSET_ASSERT(Part, mUnk64, 0x64);
 
 struct Obj9232E4 {
     u8 _0000[0x30];
-    const Settings9232E4* mSettings;  // 0x0030
+    const Settings* mSettings;  // 0x0030
     u8 _0038[0x7164 - 0x38];
-    Part9232E4 mFirst;                // 0x7164
-    Part9232E4 mSecond;               // 0x71F4
+    Part mFirst;                // 0x7164
+    Part mSecond;               // 0x71F4
 };
 OFFSET_ASSERT(Obj9232E4, mFirst, 0x7164);
 
@@ -60,9 +60,9 @@ void ApplySettings(Obj9232E4* self) __asm__("Fn_71009232E4");
 
 // 0x71009232E4
 void ApplySettings(Obj9232E4* self) {
-    const Settings9232E4* settings = self->mSettings;
+    const Settings* settings = self->mSettings;
 
-    Part9232E4& first = self->mFirst;
+    Part& first = self->mFirst;
     first.mUnk00 = settings->mUnk374;
     first.mUnk14 = settings->mUnk378;
     first.mUnk18 = settings->mUnk388;
@@ -82,7 +82,7 @@ void ApplySettings(Obj9232E4* self) {
     first.mUnk74[2][0] = 1;
     first.mUnk74[2][1] = 1;
 
-    Part9232E4& second = self->mSecond;
+    Part& second = self->mSecond;
     second.mUnk00 = settings->mUnk398;
     second.mUnk14 = settings->mUnk39C;
     second.mUnk18 = settings->mUnk3A8;

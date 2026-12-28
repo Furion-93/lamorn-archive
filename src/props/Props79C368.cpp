@@ -2,9 +2,9 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-u32 Fn_710079C590(CInputStream& in) __asm__("Fn_710079C590");
+u32 ReadEnum79C590(CInputStream& in) __asm__("Fn_710079C590");
 void Fn_710079C5D0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710079C5D0");
-void Fn_71007B3BA0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007B3BA0");
+void ReadArray7B3BA0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007B3BA0");
 void LoadProps7B3C08(void* out, CInputStream& in, const LooseDataScope& scope)
     __asm__("_ZN11Props7B3C084LoadER12CInputStream");
 void ReadProps5EB3D0(void* out, CInputStream& in, const LooseDataScope& scope)
@@ -12,12 +12,12 @@ void ReadProps5EB3D0(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct Props79C368 {
     u8 _00[0x8];
-    u8 mUnk08[0x20];    // 0x08
+    u8 mArray08[0x20];  // 0x08
     StreamVec3 mUnk28;  // 0x28
-    u8 mUnk34[0xC];     // 0x34
-    u8 mUnk40[0x30];    // 0x40
+    u8 mProps34[0xC];   // 0x34
+    u8 mProps40[0x30];  // 0x40
     u8 mUnk70[0x20];    // 0x70
-    u32 mUnk90;         // 0x90
+    u32 mEnum90;        // 0x90
 };
 
 void ReadProps79C368(Props79C368* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710079C368");
@@ -30,16 +30,16 @@ void ReadProps79C368(Props79C368* p, CInputStream& in, const LooseDataScope& sco
         u16 size = ReadShortHot(in);
         switch (id) {
         case 0xCAD7075B:
-            LoadProps7B3C08(&p->mUnk34, in, scope);
+            LoadProps7B3C08(&p->mProps34, in, scope);
             break;
         case 0x7BE77381:
             Fn_710079C5D0(&p->mUnk70, in, scope);
             break;
         case 0xB528ABAD:
-            ReadProps5EB3D0(&p->mUnk40, in, scope);
+            ReadProps5EB3D0(&p->mProps40, in, scope);
             break;
         case 0xEEE53D64:
-            p->mUnk90 = Fn_710079C590(in);
+            p->mEnum90 = ReadEnum79C590(in);
             break;
         case 0x9C3A2C30:
             {
@@ -49,7 +49,7 @@ void ReadProps79C368(Props79C368* p, CInputStream& in, const LooseDataScope& sco
             }
             break;
         case 0x3E6BAC88:
-            Fn_71007B3BA0(&p->mUnk08, in, scope);
+            ReadArray7B3BA0(&p->mArray08, in, scope);
             break;
         default:
             in.Skip(size);

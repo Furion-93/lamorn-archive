@@ -1,6 +1,7 @@
 // Names of the basic reflection types (Default, Bool, Int32, ... Length): a 44-entry static table
 // {name, 0, length, hash} filled by a dynamic initializer, each entry registered with an exit handler.
 #include "types.h"
+#include "util/ExitHandler.h"
 
 struct TypeName {
     const char* name;
@@ -10,9 +11,7 @@ struct TypeName {
 };
 
 extern TypeName gTypeNames[44];  // 0x7101875498
-extern u8 gTypeNamesDso;         // 0x71017725E0
-void TypeNameDtor(void*) __asm__("Fn_710041D920");
-s32 RegisterExitHandler(void (*func)(void*), void* arg, void* owner) __asm__("Fn_7100015B50");
+void DestroyHashedName(void*) __asm__("Fn_710041D920");
 
 struct TypeNameInit {
     const char* name;
@@ -67,7 +66,6 @@ static const TypeNameInit kInit[44] = {
     {"Length", 6, 0xcc5e1935},
 };
 
-
 void InitTypeNames() {  // 0x7100E52770
 #pragma clang loop unroll(full)
     for (int i = 0; i < 44; i++) {
@@ -76,6 +74,6 @@ void InitTypeNames() {  // 0x7100E52770
         e.unk08 = 0;
         e.length = kInit[i].length;
         e.hash = kInit[i].hash;
-        RegisterExitHandler(TypeNameDtor, &e, &gTypeNamesDso);
+        RegisterExitHandler(DestroyHashedName, &e, gProgramHandle);
     }
 }

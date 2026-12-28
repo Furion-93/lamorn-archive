@@ -1,10 +1,6 @@
 // A 3x4 row-major matrix built from its four columns (three axes and the translation). Names are
 // guesses.
-#include "graph/FloatNode.h"
-#include "math/Transform.h"
-
-Matrix34 MatrixFromColumns(const Vec3* x, const Vec3* y, const Vec3* z, const Vec3* t)
-    __asm__("_Z23MatrixFromColumns650EBCPK4Vec3S1_S1_S1_");  // 0x7100650EBC
+#include "math/Functions.h"
 
 // 0x7100650EBC
 Matrix34 MatrixFromColumns(const Vec3* x, const Vec3* y, const Vec3* z, const Vec3* t) {

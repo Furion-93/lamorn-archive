@@ -3,7 +3,9 @@
 // "UserState.DisableAnimationRotationDeltas" and "...TranslationDeltas" are set is kept as well. CrowdRenderer::Tick is
 // one of the callers. Names are guesses.
 // M: REAL-EQUAL with tools/synth/AnimDeltas285230.py (90 %); the translation name init with a guard taken is not run.
+#include "math/Types.h"
 #include "ui/CharacterRenderer.h"
+#include "util/ExitHandler.h"
 
 // a name with its FNV-1a hash
 struct HashedName {
@@ -15,8 +17,6 @@ void DestroyHashedName(void* name) __asm__("Fn_710041D920");                    
 
 extern "C" int __cxa_guard_acquire(u64* guard);
 extern "C" void __cxa_guard_release(u64* guard);
-int RegisterExitHandler(void (*func)(void*), void* arg, void* owner) __asm__("Fn_7100015B50");
-extern u8 gModule __asm__("g_71017725E0");  // 0x71017725E0, __dso_handle
 
 extern HashedName gRotationFlagName __asm__("g_710189B310");    // 0x710189B310
 extern u64 gRotationFlagGuard __asm__("g_710189B330");          // 0x710189B330
@@ -25,13 +25,7 @@ extern u64 gMovementFlagGuard __asm__("g_710189B358");          // 0x710189B358
 extern const char kRotationFlagName[] __asm__("g_71013B973B");  // "UserState.DisableAnimationRotationDeltas"
 extern const char kMovementFlagName[] __asm__("g_71013AC063");  // "UserState.DisableAnimationTranslationDeltas"
 
-struct Vec3 {
-    f32 x, y, z;
-};
-struct Rotation {
-    f32 w, x, y, z;
-};
-extern const Rotation kNoRotation __asm__("g_71013CE3CC");  // 0x71013CE3CC, {1, 0, 0, 0}
+extern const Quat kNoRotation __asm__("g_71013CE3CC");  // 0x71013CE3CC, {1, 0, 0, 0}
 
 const Vec3* GetRootScale(const AnimatedCharacter* character) __asm__("Fn_710028597C");  // 0x710028597C
 
@@ -45,9 +39,9 @@ struct MotionListenerNode {
 
 struct RootMotionReader {
     struct Motion {
-        bool mValid;         // 0x00
-        Vec3 mMovement;      // 0x04
-        Rotation mRotation;  // 0x10
+        bool mValid;     // 0x00
+        Vec3 mMovement;  // 0x04
+        Quat mRotation;  // 0x10
     };
 
     s32 mRotationFlag;               // 0x00, where the pose has the two flags (a PoseValue), -1: nowhere
@@ -108,17 +102,17 @@ void RootMotionReader::Update(void* arg, const AnimatedCharacter* character, boo
     }
     // the two names are static variables of the function
     if (!(__atomic_load_n((u8*)&gRotationFlagGuard, __ATOMIC_ACQUIRE) & 1)) {
-        if (__cxa_guard_acquire(&gRotationFlagGuard)) {                              // cold
-            new (&gRotationFlagName) HashedName(MakeHashedName(kRotationFlagName));  // cold
-            RegisterExitHandler(DestroyHashedName, &gRotationFlagName, &gModule);    // cold
-            __cxa_guard_release(&gRotationFlagGuard);                                // cold
+        if (__cxa_guard_acquire(&gRotationFlagGuard)) {                                  // cold
+            new (&gRotationFlagName) HashedName(MakeHashedName(kRotationFlagName));      // cold
+            RegisterExitHandler(DestroyHashedName, &gRotationFlagName, gProgramHandle);  // cold
+            __cxa_guard_release(&gRotationFlagGuard);                                    // cold
         }
     }
     if (!(__atomic_load_n((u8*)&gMovementFlagGuard, __ATOMIC_ACQUIRE) & 1)) {
-        if (__cxa_guard_acquire(&gMovementFlagGuard)) {                              // cold
-            new (&gMovementFlagName) HashedName(MakeHashedName(kMovementFlagName));  // cold
-            RegisterExitHandler(DestroyHashedName, &gMovementFlagName, &gModule);    // cold
-            __cxa_guard_release(&gMovementFlagGuard);                                // cold
+        if (__cxa_guard_acquire(&gMovementFlagGuard)) {                                  // cold
+            new (&gMovementFlagName) HashedName(MakeHashedName(kMovementFlagName));      // cold
+            RegisterExitHandler(DestroyHashedName, &gMovementFlagName, gProgramHandle);  // cold
+            __cxa_guard_release(&gMovementFlagGuard);                                    // cold
         }
     }
     if (!mFlagsFound) {
@@ -133,7 +127,7 @@ void RootMotionReader::Update(void* arg, const AnimatedCharacter* character, boo
     pose = GetPose(character);
     if (s16 offset = pose->mRootMotion) {
         struct RootMotion {
-            Rotation mRotation;
+            Quat mRotation;
             Vec3 mMovement;
         };
         const RootMotion* root = (const RootMotion*)((const u8*)pose + offset);

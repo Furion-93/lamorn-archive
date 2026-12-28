@@ -1,6 +1,6 @@
 #pragma once
 // How a character finds its way over a navigation mesh (world/NavMesh.h): the path it follows and what it may enter. It
-// belongs to the component for movement (kMovementClass in ai/AiEntity.h). Names are guesses.
+// belongs to the component for movement (kTypeMovement in ai/AiEntity.h). Names are guesses.
 #include "game/EntityWorld.h"
 #include "world/NavMesh.h"
 
@@ -158,7 +158,7 @@ enum WayResult : u32 {
 WayResult CheckWay(Navigator* self, const AudioVec3* from, const AudioVec3* to, u32 flags,
                    bool mayLeaveNodes) __asm__("Fn_71003EE1C8");  // 0x71003EE1C8
 
-// the component for movement (kMovementClass)
+// the component for movement (kTypeMovement)
 struct MovementComponent {
     u8 _00[0x20];
     struct AiEntity* mEntity;  // 0x20, see ai/AiEntity.h

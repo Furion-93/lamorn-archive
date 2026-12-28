@@ -3,34 +3,34 @@
 #include "stream/PropertyReaders.h"
 
 struct PropsB4AAC4 {
-    StreamString mUnk00;  // 0x00
-    StreamString mUnk18;  // 0x18
-    IdAndGuid mUnk30;     // 0x30
-    IdAndGuid mUnk44;     // 0x44
-    IdAndGuid mUnk58;     // 0x58
-    IdAndGuid mUnk6C;     // 0x6C
-    IdAndGuid mUnk80;     // 0x80
-    IdAndGuid mUnk94;     // 0x94
-    IdAndGuid mUnkA8;     // 0xA8
-    IdAndGuid mUnkBC;     // 0xBC
-    StreamString mUnkD0;  // 0xD0
-    StreamString mUnkE8;  // 0xE8
-    u32 mUnk100;          // 0x100
-    f32 mUnk104;          // 0x104
-    f32 mUnk108;          // 0x108
-    f32 mUnk10C;          // 0x10C
-    f32 mUnk110;          // 0x110
-    f32 mUnk114;          // 0x114
-    f32 mUnk118;          // 0x118
-    f32 mUnk11C;          // 0x11C
-    f32 mUnk120;          // 0x120
-    f32 mUnk124;          // 0x124
-    f32 mUnk128;          // 0x128
-    f32 mUnk12C;          // 0x12C
-    f32 mUnk130;          // 0x130
-    f32 mUnk134;          // 0x134
-    bool mUnk138;         // 0x138
-    bool mUnk139;         // 0x139
+    StreamString mString00;  // 0x00
+    StreamString mString18;  // 0x18
+    IdAndGuid mIdGuid30;     // 0x30
+    IdAndGuid mIdGuid44;     // 0x44
+    IdAndGuid mIdGuid58;     // 0x58
+    IdAndGuid mIdGuid6C;     // 0x6C
+    IdAndGuid mIdGuid80;     // 0x80
+    IdAndGuid mIdGuid94;     // 0x94
+    IdAndGuid mIdGuidA8;     // 0xA8
+    IdAndGuid mIdGuidBC;     // 0xBC
+    StreamString mStringD0;  // 0xD0
+    StreamString mStringE8;  // 0xE8
+    u32 mUnk100;             // 0x100
+    f32 mUnk104;             // 0x104
+    f32 mUnk108;             // 0x108
+    f32 mUnk10C;             // 0x10C
+    f32 mUnk110;             // 0x110
+    f32 mUnk114;             // 0x114
+    f32 mUnk118;             // 0x118
+    f32 mUnk11C;             // 0x11C
+    f32 mUnk120;             // 0x120
+    f32 mUnk124;             // 0x124
+    f32 mUnk128;             // 0x128
+    f32 mUnk12C;             // 0x12C
+    f32 mUnk130;             // 0x130
+    f32 mUnk134;             // 0x134
+    bool mUnk138;            // 0x138
+    bool mUnk139;            // 0x139
 };
 
 void ReadPropsB4AAC4(PropsB4AAC4* p, CInputStream& in, const LooseDataScope& scope);
@@ -49,52 +49,52 @@ void ReadPropsB4AAC4(PropsB4AAC4* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk94 = tmp;
+                p->mIdGuid94 = tmp;
             }
             break;
         case 0x4079B554:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk80 = tmp;
+                p->mIdGuid80 = tmp;
             }
             break;
         case 0x333EAC58:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk6C = tmp;
+                p->mIdGuid6C = tmp;
             }
             break;
         case 0xE4C7E609:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk30 = tmp;
+                p->mIdGuid30 = tmp;
             }
             break;
         case 0x61BED79A:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk58 = tmp;
+                p->mIdGuid58 = tmp;
             }
             break;
         case 0xF361A177:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnkA8 = tmp;
+                p->mIdGuidA8 = tmp;
             }
             break;
         case 0x3797D6F4:
-            ReadString(&p->mUnk18, in, scope);
+            ReadString(&p->mString18, in, scope);
             break;
         case 0xBC75C070:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnkBC = tmp;
+                p->mIdGuidBC = tmp;
             }
             break;
         case 0x43C36EDE:
@@ -104,11 +104,11 @@ void ReadPropsB4AAC4(PropsB4AAC4* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk44 = tmp;
+                p->mIdGuid44 = tmp;
             }
             break;
         case 0xAC96D8FE:
-            ReadString(&p->mUnkD0, in, scope);
+            ReadString(&p->mStringD0, in, scope);
             break;
         case 0xD2C797A5:
             ReadFloat(&p->mUnk120, in, scope);
@@ -120,7 +120,7 @@ void ReadPropsB4AAC4(PropsB4AAC4* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnk12C, in, scope);
             break;
         case 0x29DEC91B:
-            ReadString(&p->mUnk00, in, scope);
+            ReadString(&p->mString00, in, scope);
             break;
         case 0xB563C03C:
             ReadLongValue(&p->mUnk100, in, scope);
@@ -144,7 +144,7 @@ void ReadPropsB4AAC4(PropsB4AAC4* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnk118, in, scope);
             break;
         case 0xD58B19AD:
-            ReadString(&p->mUnkE8, in, scope);
+            ReadString(&p->mStringE8, in, scope);
             break;
         case 0x6BAA82DC:
             ReadFloat(&p->mUnk114, in, scope);

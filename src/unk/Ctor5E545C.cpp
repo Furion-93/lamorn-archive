@@ -19,7 +19,7 @@ struct Desc {
     Settings* mSettings;  // 0x08
 };
 
-struct Source5E545C {
+struct Source {
     u8 _00[8];
     u64 mUnk08;   // 0x08
     Desc* mDesc;  // 0x10
@@ -42,11 +42,11 @@ struct Obj5E545C {
     u64 mUnk50;           // 0x50
     u64 mUnk58;           // 0x58
 
-    Obj5E545C(const Source5E545C* src);  // 0x71005E545C
+    Obj5E545C(const Source* src) __asm__("_ZN9Obj5E545CC2EPK12Source5E545C");  // 0x71005E545C
 };
 
 // 0x71005E545C
-Obj5E545C::Obj5E545C(const Source5E545C* src) {
+Obj5E545C::Obj5E545C(const Source* src) {
     Settings* s = src->mDesc->mSettings;
     if (s == nullptr)
         s = &g_7101875238;

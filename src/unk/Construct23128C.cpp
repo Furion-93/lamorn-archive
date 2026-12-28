@@ -3,6 +3,7 @@
 // (as ArenaFirstVector) are reserved for the number of slots the source needs (the slot count of the
 // second handle plus every 'COMP' entry of the first handle with flag bit 1). Names are guesses.
 #include "memory/Alloc.h"
+#include "util/Bytes.h"
 #include "util/Heap.h"
 
 struct BumpArena {
@@ -112,14 +113,11 @@ struct Guid {
 };
 extern const Guid kNullGuid __asm__("g_71013CE3B0");  // 0x71013CE3B0
 
-// a real call in the original
-void CopyBytes(void* dst, const void* src, size_t size) __asm__("memcpy");
-
 extern void* vt_71017BDA60[] __asm__("vt_71017BDA60");
 extern void* vt_71017BD8F8[] __asm__("vt_71017BD8F8");
 
 static_assert(sizeof(U32Vector) == 0x20);
-struct Obj23128C {
+struct Object {
     void** mVtbl;        // 0x000
     bool mOwnsA;         // 0x008
     u8 _009[7];
@@ -165,13 +163,14 @@ struct Obj23128C {
     Guid mGuid;          // 0x1A8
     u64 mIndex;          // 0x1B8
 };
-static_assert(__builtin_offsetof(Obj23128C, mMode) == 0x8C && __builtin_offsetof(Obj23128C, mVecA) == 0x98 && __builtin_offsetof(Obj23128C, mIndex) == 0x1B8);
+static_assert(__builtin_offsetof(Object, mMode) == 0x8C && __builtin_offsetof(Object, mVecA) == 0x98 &&
+              __builtin_offsetof(Object, mIndex) == 0x1B8);
 
-void Construct(Obj23128C* self, Src* src, const Desc* desc)
+void Construct(Object* self, Src* src, const Desc* desc)
     __asm__("_Z15Construct23128CP9Obj23128CP9Src23128CPK10Desc23128C");
 
 // 0x710023128C
-void Construct(Obj23128C* self, Src* src, const Desc* desc) {
+void Construct(Object* self, Src* src, const Desc* desc) {
     self->mVtbl = vt_71017BDA60;
     self->mOwnsA = src->mOwnsA;
     self->mA = src->mA;
@@ -223,7 +222,7 @@ void Construct(Obj23128C* self, Src* src, const Desc* desc) {
         slots = b->mSlotCount;
     }
     for (s32 i = 0; i < a->mEntryCount; i++) {
-        if (a->mEntries[i].mMagic == 0x434F4D50)
+        if (a->mEntries[i].mMagic == 'COMP')
             slots += (a->mEntries[i].mFlags >> 1) & 1;
     }
     if (slots == 0)

@@ -4,13 +4,12 @@
 // Status M: hand-made states (tools/synth/BindStatesD66BA0.py, equiv --real --no-step-in with the options given
 // there, the merge run natively): REAL-EQUAL at 92 % / 94 % in 64 states, 22/24 mutations noticed.
 #include "render/RenderStateBlock.h"
+#include "util/Bytes.h"
 #include "util/Heap.h"
 #include "util/KeyedSharedPtr.h"
 #include "util/Mutex.h"
 
 void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
-void CopyBytes(void* dst, const void* src, size_t size) __asm__("memcpy");
-void FillBytes(void* dst, int value, size_t size) __asm__("memset");
 inline void* operator new(size_t, void* ptr) noexcept {
     return ptr;
 }

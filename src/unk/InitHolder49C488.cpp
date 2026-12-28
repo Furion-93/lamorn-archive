@@ -2,7 +2,7 @@
 // references to the record's parts. Names are guesses.
 #include "types.h"
 
-extern u8 G_71017F8B28[] __asm__("g_71017F8B28");
+extern u8 vt_CountedNodeMaker[] __asm__("g_71017F8B28");
 
 struct Pair {
     u64 a, b;
@@ -31,6 +31,6 @@ void InitHolder(EntryHolder* self, const u64* id, const Pair* key, const u16* ty
 void InitHolder(EntryHolder* self, const u64* id, const Pair* key, const u16* type, const f32* value,
                 const u64* user, const u16* a, const u16* b, const u8* c, const u8* d, const u8* e) {
     self->mUnk08 = 1;
-    self->mVtbl = G_71017F8B28;
+    self->mVtbl = vt_CountedNodeMaker;
     InitEntry(&self->mEntry, id, key, *type, *value, *user, *a, *b, *c, *d, *e);
 }

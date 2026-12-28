@@ -15,22 +15,19 @@
 #include "audio/AudioVec.h"
 #include "game/EntityWorld.h"
 #include "game/MatrixOwner.h"
+#include "math/Directions.h"
 #include "math/Transform.h"
+#include "math/Types.h"
+#include "math/Vectors.h"
 
 extern "C" f32 sinf(f32);
 extern "C" f32 cosf(f32);
 
-extern const f32 kGraphDegToRad;                        // 0x71013BEF24
 extern const f32 kMinRate __asm__("g_71013BEE0C");      // 0x71013BEE0C, 1e-4
 extern const f32 kFlat __asm__("g_71013BEAA0");         // 0x71013BEAA0, 0.00011
 extern const f32 kFlatX[2] __asm__("g_71013BF358");     // 0x71013BF358, -0.010488 / 0.010488
-extern const AudioVec3 kAxisZ __asm__("g_71013BFD50");  // 0x71013BFD50
 extern const AudioVec3 kAxisX __asm__("g_71013BFAA0");  // 0x71013BFAA0
-extern const AudioVec3 kAxisY __asm__("g_71013BFA88");  // 0x71013BFA88
 
-struct Quat {
-    f32 w, x, y, z;
-};
 struct Vec3d {
     f64 x, y, z;
 };
@@ -93,12 +90,6 @@ void SpinPose(Self* self, EntityWorld* world, bool force) __asm__("fn_71002C3004
 
 namespace {
 
-inline AudioVec3 SafeNormalized(const AudioVec3& v) {
-    if (!CanNormalize(v))
-        return {0.0f, 0.0f, 0.0f};
-    return NormalizedInline(v);
-}
-
 inline Quat AxisAngle(f32 angle, f32 ax, f32 ay, f32 az) {
     f32 half = angle * 0.5f;
     f32 c = cosf(half);
@@ -116,10 +107,7 @@ inline Quat Mul(const Quat& a, const Quat& b) {
 }
 
 // row major rotation matrix of a {w, x, y, z} quaternion
-struct Rot33 {
-    f32 m[3][3];
-};
-inline Rot33 RotationOf(const Quat& q) {
+inline Matrix33 RotationOf(const Quat& q) {
     f32 w = q.w, x = q.x, y = q.y, z = q.z;
     f32 x2 = x + x;
     f32 y2 = y + y;
@@ -143,10 +131,10 @@ inline AudioVec3 Relative(const Vec3d& p, const Vec3d& o) {
 }
 
 inline MatrixOwner* FindMatrixOwner(EntityWorld* world, u32 handle) {
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return nullptr;
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;
-    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2)
+    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
+    if (!e || e->mHandle != handle || !IsAlive(e))
         return nullptr;
     return (MatrixOwner*)e->mParams;
 }
@@ -156,7 +144,7 @@ inline Body* FindBody(EntityWorld* world, const Self* self) {
     if (!table)
         return nullptr;
     u32 h = self->mBodyRef->mBody;
-    if (h == 0xFFFFFFFF)
+    if (h == kNullHandle)
         return nullptr;
     Body* b = table->mBodies[h & 0x7FF];
     if (!b || b->mHandle != h)
@@ -190,23 +178,23 @@ void SpinPose(Self* self, EntityWorld* world, bool force) {
         }
         AudioVec3 rel = Relative(body->mPosition, body->mOrigin);
         AudioVec3 d = {rel.x - look.x, rel.y - look.y, rel.z - look.z};
-        AudioVec3 n = SafeNormalized(d);
+        AudioVec3 n = vec::SafeNormalized(d);
         if (n.x != 0.0f || n.y != 0.0f || n.z != 0.0f) {
             AudioVec3 to = n;
             if (kFlat >= n.x * n.x + 0.0f * 0.0f + n.z * n.z)
                 to.x = kFlatX[n.x >= 0.0f];
             s32 mode = self->mParams->mAxis;
-            AudioVec3 axis = mode == 0 ? kAxisX : mode == 1 ? kAxisY : kAxisZ;
-            AudioVec3 dir = SafeNormalized(to);
+            AudioVec3 axis = mode == 0 ? kAxisX : mode == 1 ? kUnitY : kUnitZ;
+            AudioVec3 dir = vec::SafeNormalized(to);
             f32 maxAngle = 6.2831855f;
             q = TurnFlat(&axis, &dir, &maxAngle);
         }
     }
 
     f32 dt = self->mDt;
-    f32 xAngle = dt * self->mRate[0] * kGraphDegToRad;
-    f32 yAngle = dt * self->mRate[1] * kGraphDegToRad;
-    f32 zAngle = self->mRate[2] * dt * kGraphDegToRad;
+    f32 xAngle = dt * self->mRate[0] * kDegToRad;
+    f32 yAngle = dt * self->mRate[1] * kDegToRad;
+    f32 zAngle = self->mRate[2] * dt * kDegToRad;
     Quat qz = AxisAngle(zAngle, 0.0f, 0.0f, 1.0f);
     Quat qy = AxisAngle(yAngle, 0.0f, 1.0f, 0.0f);
     Quat p = Mul(qz, qy);
@@ -221,7 +209,7 @@ void SpinPose(Self* self, EntityWorld* world, bool force) {
         SetPose(body, &rel, &rot, 1);
     } else {
         // the rotation about the pivot: rotation * translation(-pivot), then moved by the pivot and the position
-        Rot33 r = RotationOf(rot);
+        Matrix33 r = RotationOf(rot);
         float32x4_t t0 = {1.0f, 0.0f, 0.0f, -pivot.x};
         float32x4_t t1 = {0.0f, 1.0f, 0.0f, -pivot.y};
         float32x4_t t2 = {0.0f, 0.0f, 1.0f, -pivot.z};
@@ -241,7 +229,7 @@ void SpinPose(Self* self, EntityWorld* world, bool force) {
     }
 
     MatrixOwner* owner = self->mOwner;
-    Rot33 n = RotationOf(body->mRotation);
+    Matrix33 n = RotationOf(body->mRotation);
     AudioVec3 t = Relative(body->mPosition, body->mOrigin);
     Matrix34 mtx = {{{n.m[0][0], n.m[0][1], n.m[0][2], t.x},
                      {n.m[1][0], n.m[1][1], n.m[1][2], t.y},

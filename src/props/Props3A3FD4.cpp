@@ -3,14 +3,14 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-AllocSize Fn_71003A45C4(CInputStream& in) __asm__("Fn_71003A45C4");
+AllocSize MeasureProps3A45C4(CInputStream& in) __asm__("Fn_71003A45C4");
 AllocSize Fn_71003A4768(CInputStream& in) __asm__("Fn_71003A4768");
 AllocSize MeasureProps3A491C(CInputStream& in) __asm__("Fn_71003A491C");
 AllocSize MeasureProps3A4AD8(CInputStream& in) __asm__("Fn_71003A4AD8");
 AllocSize MeasureProps3A4E0C(CInputStream& in) __asm__("Fn_71003A4E0C");
-AllocSize Fn_71003A5020(CInputStream& in) __asm__("Fn_71003A5020");
-AllocSize Fn_71003A54C4(CInputStream& in) __asm__("Fn_71003A54C4");
-AllocSize Fn_71003A56F4(CInputStream& in) __asm__("Fn_71003A56F4");
+AllocSize MeasureProps3A5020(CInputStream& in) __asm__("Fn_71003A5020");
+AllocSize MeasureProps3A54C4(CInputStream& in) __asm__("Fn_71003A54C4");
+AllocSize MeasureProps3A56F4(CInputStream& in) __asm__("Fn_71003A56F4");
 AllocSize Fn_71003A5934(CInputStream& in) __asm__("Fn_71003A5934");
 AllocSize Fn_71003A5D9C(CInputStream& in) __asm__("Fn_71003A5D9C");
 AllocSize Fn_71003DF0D0(CInputStream& in) __asm__("Fn_71003DF0D0");
@@ -52,14 +52,14 @@ AllocSize MeasureProps3A3FD4(CInputStream& in) {
             }
             break;
         case 0x2ABD3D35:
-            r = Fn_71003A56F4(in);
+            r = MeasureProps3A56F4(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
             }
             break;
         case 0xE48A652B:
-            r = Fn_71003A5020(in);
+            r = MeasureProps3A5020(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
@@ -73,7 +73,7 @@ AllocSize MeasureProps3A3FD4(CInputStream& in) {
             }
             break;
         case 0xA327083F:
-            r = Fn_71003A54C4(in);
+            r = MeasureProps3A54C4(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
@@ -87,7 +87,7 @@ AllocSize MeasureProps3A3FD4(CInputStream& in) {
             }
             break;
         case 0xE8A62A55:
-            r = Fn_71003A45C4(in);
+            r = MeasureProps3A45C4(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold

@@ -30,55 +30,56 @@ f32 Evaluate(Owner* o, void* a, void* b, void* c) {
     return (o->mDelegate.mObj->*o->mDelegate.mFn)(a, b, c);  // cold
 }
 
-class Target127BBA4;
+class FlagTarget;
 
-struct Delegate127BBA4 {
-    Target127BBA4* mObj;                                // 0x00
-    void (Target127BBA4::*mFn)(void*, void*, bool);     // 0x08
-    void* mExtra;                                       // 0x18
+struct FlagDelegate {
+    FlagTarget* mObj;                             // 0x00
+    void (FlagTarget::*mFn)(void*, void*, bool);  // 0x08
+    void* mExtra;                                 // 0x18
 
-    bool operator==(const Delegate127BBA4& o) const {
+    bool operator==(const FlagDelegate& o) const {
         return mObj == o.mObj && mFn == o.mFn && mExtra == o.mExtra;
     }
 };
 
-struct Owner127BBA4 {
+struct FlagDelegateOwner {
     u8 _00[0x240];
-    Delegate127BBA4 mDelegate;  // 0x240
+    FlagDelegate mDelegate;  // 0x240
 };
 
-void Invoke127BBA4(Owner127BBA4* o, void* a, void* b, bool c);  // 0x710127BBA4
+void Invoke127BBA4(FlagDelegateOwner* o, void* a, void* b, bool c)
+    __asm__("_Z13Invoke127BBA4P12Owner127BBA4PvS1_b");  // 0x710127BBA4
 
 // M: as Evaluate
 // 0x710127BBA4
-void Invoke127BBA4(Owner127BBA4* o, void* a, void* b, bool c) {
-    if (!(o->mDelegate == Delegate127BBA4()))
+void Invoke127BBA4(FlagDelegateOwner* o, void* a, void* b, bool c) {
+    if (!(o->mDelegate == FlagDelegate()))
         (o->mDelegate.mObj->*o->mDelegate.mFn)(a, b, c);  // cold
 }
 
-class TargetACD32C;
+class TimedTarget;
 
-struct DelegateACD32C {
-    TargetACD32C* mObj;                            // 0x00
-    bool (TargetACD32C::*mFn)(void*, f32);         // 0x08
-    void* mExtra;                                  // 0x18
+struct TimedDelegate {
+    TimedTarget* mObj;                     // 0x00
+    bool (TimedTarget::*mFn)(void*, f32);  // 0x08
+    void* mExtra;                          // 0x18
 
-    bool operator==(const DelegateACD32C& o) const {
+    bool operator==(const TimedDelegate& o) const {
         return mObj == o.mObj && mFn == o.mFn && mExtra == o.mExtra;
     }
 };
 
-struct OwnerACD32C {
+struct TimedDelegateOwner {
     u8 _00[0x5B0];
-    DelegateACD32C mDelegate;  // 0x5B0
+    TimedDelegate mDelegate;  // 0x5B0
 };
 
-bool InvokeACD32C(OwnerACD32C* o, void* a);  // 0x7100ACD32C
+bool InvokeACD32C(TimedDelegateOwner* o, void* a) __asm__("_Z12InvokeACD32CP11OwnerACD32CPv");  // 0x7100ACD32C
 
 // M: as Evaluate
 // 0x7100ACD32C
-bool InvokeACD32C(OwnerACD32C* o, void* a) {
-    if (o->mDelegate == DelegateACD32C())
+bool InvokeACD32C(TimedDelegateOwner* o, void* a) {
+    if (o->mDelegate == TimedDelegate())
         return true;
     return (o->mDelegate.mObj->*o->mDelegate.mFn)(a, 0.0f);  // cold
 }

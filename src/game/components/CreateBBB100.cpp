@@ -10,10 +10,8 @@ struct TimerProps {
 };
 
 struct alignas(64) Timer : Component {
-    Timer(ComponentCreateDesc* desc, const TimerProps* props)
-        : Component(desc), mTicker(this, OnTick), mDuration(props->mDuration) {
-        vtable = kTimerVtable;
-    }
+    Timer(ComponentCreateDesc* desc)
+        : Component(desc, kTimerVtable), mTicker(this, OnTick), mDuration(Props<TimerProps>()->mDuration) {}
 
     u8 _38[0x40 - 0x38];
     ComponentListener mTicker;  // 0x40
@@ -23,8 +21,8 @@ struct alignas(64) Timer : Component {
     u8 mSender[0xC4 - 0x8C];    // 0x8C, with mHasSender
     bool mHasSender = false;    // 0xC4
     u8 _C5[3];
-    bool mRunning = false;      // 0xC8
-    void* mTargets = nullptr;   // 0xD0
+    bool mRunning = false;     // 0xC8
+    void* mTargets = nullptr;  // 0xD0
 };
 SIZE_ASSERT(Timer, 0x100);
 
@@ -32,5 +30,5 @@ Timer* CreateTimer(ComponentCreateDesc* desc) __asm__("_Z21CreateComponentBBB100
 
 // 0x7100BBB100
 Timer* CreateTimer(ComponentCreateDesc* desc) {
-    return new (ComponentAlloc(desc->arena, sizeof(Timer))) Timer(desc, GetProps<TimerProps>(desc));
+    return new (ComponentAlloc(desc->arena, sizeof(Timer))) Timer(desc);  // count 100000 // inline ComponentAlloc
 }

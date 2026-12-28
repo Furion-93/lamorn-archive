@@ -2,6 +2,7 @@
 // The triangles that a body can be made of, with a tree of boxes to find those near a place. Names are guesses.
 #include "audio/AudioVec.h"
 #include "physics/Physics.h"
+#include "util/NameHash.h"
 
 struct MeshNode {
     enum Kind : u16 { kInner = 0, kLeaf = 1 };
@@ -47,8 +48,8 @@ struct MeshShape : phys::Shape {
     u8 _41[7];
     const CollisionMesh* mMesh;  // 0x48
 
-    static constexpr u32 kNoSurfaceId = 0x1344B4AA;  // the empty id
-    static constexpr u32 kKeepsMesh = 0x450076D4;    // the mesh's own value counts as well
+    static constexpr u32 kNoSurfaceId = kNoNameHash;  // the empty id
+    static constexpr u32 kKeepsMesh = 0x450076D4;     // the mesh's own value counts as well
 
     [[gnu::always_inline]] const CollisionMesh* GetMesh() const { return mUsesOwnMesh ? mOwnMesh : mMesh; }
 

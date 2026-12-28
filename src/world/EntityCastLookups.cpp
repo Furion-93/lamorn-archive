@@ -1,13 +1,14 @@
 // Entities named in a ParamSet, looked up without a type check and then cast (EntityCasts.cpp).
 // Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "unk/ParamSet.h"
 #include "util/Opaque.h"
 #include "shapes/ParamTypedEntity.h"
 
 [[gnu::always_inline]] inline EntityBase* FindEntityAny(EntityWorld* world, u32 handle) {
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;
-    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2)
+    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
+    if (!e || e->mHandle != handle || !IsAlive(e))
         e = nullptr;
     return e;
 }
@@ -17,11 +18,11 @@ EntityBase* FindCastEntity7142E0(const ParamSet& params, EntityWorld* world);  /
 
 // 0x71007142E0
 EntityBase* FindCastEntity7142E0(const ParamSet& params, EntityWorld* world) {
-    u32 handle = params.Lookup(0x81519976);
-    if (handle == 0xFFFFFFFF)
+    u32 handle = params.Lookup(kTypeOwnHealth);
+    if (handle == kNullHandle)
         return nullptr;
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;  // count 1
-    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2)  // count 1
+    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;  // count 1
+    if (!e || e->mHandle != handle || !IsAlive(e))            // count 1
         return CastEntity714480(nullptr);
     return CastEntity714480(e);
 }
@@ -33,10 +34,10 @@ EntityBase* FindCastEntity7000BC(const ParamSet* params, EntityWorld* world)
 // 0x71007000BC
 EntityBase* FindCastEntity7000BC(const ParamSet* params, EntityWorld* world) {  // hot
     u32 handle = params->GetCounted(0xDE991E1E);  // inline GetCounted
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return nullptr;  // count 1000
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;  // count 600
-    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2)  // count 600
+    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;  // count 600
+    if (!e || e->mHandle != handle || !IsAlive(e))  // count 600
         return CastEntity700178(nullptr);  // cold
     return CastEntity700178(e);  // count 600
 }
@@ -48,10 +49,10 @@ EntityBase* FindCastEntity6F55C4(const ParamSet* params, EntityWorld* world)
 // 0x71006F55C4
 EntityBase* FindCastEntity6F55C4(const ParamSet* params, EntityWorld* world) {  // hot
     u32 handle = params->GetCounted(0x10F0704A);  // inline GetCounted
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return nullptr;  // count 1000
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;  // count 600
-    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2)  // count 600
+    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;  // count 600
+    if (!e || e->mHandle != handle || !IsAlive(e))  // count 600
         return CastEntity6F5680(nullptr);  // cold
     return CastEntity6F5680(e);  // count 600
 }
@@ -63,10 +64,10 @@ EntityBase* FindCastEntity6F0028(const ParamSet* params, EntityWorld* world)
 // 0x71006F0028
 EntityBase* FindCastEntity6F0028(const ParamSet* params, EntityWorld* world) {  // hot
     u32 handle = params->GetCounted(0xEB55251D);  // inline GetCounted
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return nullptr;  // count 1000
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;  // count 10
-    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2)  // count 10
+    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;  // count 10
+    if (!e || e->mHandle != handle || !IsAlive(e))  // count 10
         return CastEntity6EFF98(nullptr);  // cold
     return CastEntity6EFF98(e);  // count 10
 }
@@ -78,10 +79,10 @@ EntityBase* FindCastEntity6CDC98(const ParamSet* params, EntityWorld* world)
 // 0x71006CDC98
 EntityBase* FindCastEntity6CDC98(const ParamSet* params, EntityWorld* world) {  // hot
     u32 handle = params->GetCounted(0xAA8E6057);  // inline GetCounted
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return nullptr;  // count 1000
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;  // count 600
-    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2)  // count 600
+    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;  // count 600
+    if (!e || e->mHandle != handle || !IsAlive(e))  // count 600
         return CastEntity6CDD54(nullptr);  // cold
     return CastEntity6CDD54(e);  // count 600
 }
@@ -93,10 +94,10 @@ EntityBase* FindCastEntity6B2318(const ParamSet* params, EntityWorld* world)
 // 0x71006B2318
 EntityBase* FindCastEntity6B2318(const ParamSet* params, EntityWorld* world) {  // hot
     u32 handle = params->GetCounted(0x7A38CC26);  // inline GetCounted
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return nullptr;  // count 1000
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;  // count 600
-    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2)  // count 600
+    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;  // count 600
+    if (!e || e->mHandle != handle || !IsAlive(e))  // count 600
         return CastEntity6B23D4(nullptr);  // cold
     return CastEntity6B23D4(e);  // count 600
 }
@@ -108,10 +109,10 @@ EntityBase* FindCastEntity6B0E3C(const ParamSet* params, EntityWorld* world)
 // 0x71006B0E3C
 EntityBase* FindCastEntity6B0E3C(const ParamSet* params, EntityWorld* world) {  // hot
     u32 handle = params->GetCounted(0x64BBBBEC);  // inline GetCounted
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return nullptr;  // count 1000
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;  // count 600
-    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2)  // count 600
+    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;  // count 600
+    if (!e || e->mHandle != handle || !IsAlive(e))  // count 600
         return CastEntity6B0EF8(nullptr);  // cold
     return CastEntity6B0EF8(e);  // count 600
 }
@@ -122,10 +123,10 @@ EntityBase* FindCastEntity6A94CC(const ParamSet& params, EntityWorld* world);  /
 // 0x71006A94CC
 EntityBase* FindCastEntity6A94CC(const ParamSet& params, EntityWorld* world) {  // hot
     u32 handle = params.Lookup(0xC49D730E);
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return nullptr;  // cold
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;
-    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2)
+    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
+    if (!e || e->mHandle != handle || !IsAlive(e))
         return CastEntity6A9588(nullptr);  // cold
     return CastEntity6A9588(e);
 }
@@ -137,10 +138,10 @@ EntityBase* FindCastEntity6A0864(const ParamSet* params, EntityWorld* world)
 // 0x71006A0864
 EntityBase* FindCastEntity6A0864(const ParamSet* params, EntityWorld* world) {  // hot
     u32 handle = params->GetCounted(0x5FF35B9C);  // inline GetCounted
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return nullptr;  // count 1000
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;  // count 600
-    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2)  // count 600
+    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;  // count 600
+    if (!e || e->mHandle != handle || !IsAlive(e))  // count 600
         return CastEntity6A0920(nullptr);  // cold
     return CastEntity6A0920(e);  // count 600
 }
@@ -152,10 +153,10 @@ EntityBase* FindCastEntity67DF5C(const ParamSet* params, EntityWorld* world)
 // 0x710067DF5C
 EntityBase* FindCastEntity67DF5C(const ParamSet* params, EntityWorld* world) {  // hot
     u32 handle = params->GetCounted(0x874AA246);  // inline GetCounted
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return nullptr;  // count 1000
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;  // count 600
-    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2)  // count 600
+    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;  // count 600
+    if (!e || e->mHandle != handle || !IsAlive(e))  // count 600
         return CastEntity67E018(nullptr);  // cold
     return CastEntity67E018(e);  // count 600
 }
@@ -167,10 +168,10 @@ EntityBase* FindCastEntity678E00(const ParamSet* params, EntityWorld* world)
 // 0x7100678E00
 EntityBase* FindCastEntity678E00(const ParamSet* params, EntityWorld* world) {  // hot
     u32 handle = params->GetCounted(0x06E89BE7);  // inline GetCounted
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return nullptr;  // count 1000
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;  // count 10
-    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2)  // count 10
+    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;  // count 10
+    if (!e || e->mHandle != handle || !IsAlive(e))  // count 10
         return CastEntity679224(nullptr);  // cold
     return CastEntity679224(e);  // count 10
 }
@@ -182,10 +183,10 @@ EntityBase* FindCastEntity678968(const ParamSet* params, EntityWorld* world)
 // 0x7100678968
 EntityBase* FindCastEntity678968(const ParamSet* params, EntityWorld* world) {  // hot
     u32 handle = params->GetCounted(0x6922FB25);  // inline GetCounted
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return nullptr;  // count 1000
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;  // count 600
-    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2)  // count 600
+    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;  // count 600
+    if (!e || e->mHandle != handle || !IsAlive(e))  // count 600
         return CastEntity678A24(nullptr);  // cold
     return CastEntity678A24(e);  // count 600
 }
@@ -195,11 +196,11 @@ EntityBase* FindCastEntity65F830(const ParamSet& params, EntityWorld* world);  /
 
 // 0x710065F830
 EntityBase* FindCastEntity65F830(const ParamSet& params, EntityWorld* world) {  // hot
-    u32 handle = params.Lookup(0x0340E196);
-    if (handle == 0xFFFFFFFF)
+    u32 handle = params.Lookup(kAberaxWeakPointClass);
+    if (handle == kNullHandle)
         return nullptr;  // cold
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;
-    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2)
+    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
+    if (!e || e->mHandle != handle || !IsAlive(e))
         return CastEntity65F8EC(nullptr);  // cold
     return CastEntity65F8EC(e);
 }
@@ -210,10 +211,10 @@ EntityBase* FindCastEntity65B78C(const ParamSet& params, EntityWorld* world);  /
 // 0x710065B78C
 EntityBase* FindCastEntity65B78C(const ParamSet& params, EntityWorld* world) {  // hot
     u32 handle = params.Lookup(0xB35CAE59);
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return nullptr;  // cold
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;
-    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2)
+    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
+    if (!e || e->mHandle != handle || !IsAlive(e))
         return CastEntity65B848(nullptr);  // cold
     return CastEntity65B848(e);
 }
@@ -223,11 +224,11 @@ EntityBase* FindCastEntity65ABB0(const ParamSet& params, EntityWorld* world);  /
 
 // 0x710065ABB0
 EntityBase* FindCastEntity65ABB0(const ParamSet& params, EntityWorld* world) {  // hot
-    u32 handle = params.Lookup(0xFC6F9A0C);
-    if (handle == 0xFFFFFFFF)
+    u32 handle = params.Lookup(kTypeCharacterVariant);
+    if (handle == kNullHandle)
         return nullptr;  // cold
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;
-    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2)
+    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
+    if (!e || e->mHandle != handle || !IsAlive(e))
         return CastEntity65AC6C(nullptr);  // cold
     return CastEntity65AC6C(e);
 }
@@ -239,10 +240,10 @@ EntityBase* FindCastEntity6388F0(const ParamSet* params, EntityWorld* world)
 // 0x71006388F0
 EntityBase* FindCastEntity6388F0(const ParamSet* params, EntityWorld* world) {  // hot
     u32 handle = params->GetCounted(0x2D0F036C);  // inline GetCounted
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return nullptr;  // count 1000
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;  // count 600
-    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2)  // count 600
+    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;  // count 600
+    if (!e || e->mHandle != handle || !IsAlive(e))  // count 600
         return CastEntity6389AC(nullptr);  // cold
     return CastEntity6389AC(e);  // count 600
 }
@@ -254,10 +255,10 @@ EntityBase* FindCastEntity6387EC(const ParamSet* params, EntityWorld* world)
 // 0x71006387EC
 EntityBase* FindCastEntity6387EC(const ParamSet* params, EntityWorld* world) {  // hot
     u32 handle = params->GetCounted(0xC8308724);  // inline GetCounted
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return nullptr;  // count 1000
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;  // count 600
-    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2)  // count 600
+    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;  // count 600
+    if (!e || e->mHandle != handle || !IsAlive(e))  // count 600
         return CastEntity6388A8(nullptr);  // cold
     return CastEntity6388A8(e);  // count 600
 }
@@ -269,10 +270,10 @@ EntityBase* FindCastEntity5EA594(const ParamSet* params, EntityWorld* world)
 // 0x71005EA594
 EntityBase* FindCastEntity5EA594(const ParamSet* params, EntityWorld* world) {  // hot
     u32 handle = params->GetCounted(0x51422A18);  // inline GetCounted
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return nullptr;  // count 1000
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;  // count 10
-    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2)  // count 10
+    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;  // count 10
+    if (!e || e->mHandle != handle || !IsAlive(e))  // count 10
         return CastEntity5EA650(nullptr);  // cold
     return CastEntity5EA650(e);  // count 10
 }
@@ -284,10 +285,10 @@ EntityBase* FindCastEntity5D0550(const ParamSet* params, EntityWorld* world)
 // 0x71005D0550
 EntityBase* FindCastEntity5D0550(const ParamSet* params, EntityWorld* world) {  // hot
     u32 handle = params->GetCounted(0x76A933C3);  // inline GetCounted
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return nullptr;  // count 1000
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;  // count 600
-    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2)  // count 600
+    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;  // count 600
+    if (!e || e->mHandle != handle || !IsAlive(e))  // count 600
         return CastEntity5D060C(nullptr);  // cold
     return CastEntity5D060C(e);  // count 600
 }
@@ -297,11 +298,11 @@ EntityBase* FindCastEntity5C2E58(const ParamSet& params, EntityWorld* world);  /
 
 // 0x71005C2E58
 EntityBase* FindCastEntity5C2E58(const ParamSet& params, EntityWorld* world) {  // hot
-    u32 handle = params.Lookup(0x97E65DDD);
-    if (handle == 0xFFFFFFFF)
+    u32 handle = params.Lookup(kTypeCollider);
+    if (handle == kNullHandle)
         return nullptr;  // cold
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;
-    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2)
+    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
+    if (!e || e->mHandle != handle || !IsAlive(e))
         return CastEntity5C2F14(nullptr);  // cold
     return CastEntity5C2F14(e);
 }
@@ -312,11 +313,11 @@ EntityBase* FindCastEntity57CAD4(const ParamSet* params, EntityWorld* world)
 
 // 0x710057CAD4
 EntityBase* FindCastEntity57CAD4(const ParamSet* params, EntityWorld* world) {  // hot
-    u32 handle = params->GetCounted(0xDE522669);  // inline GetCounted
-    if (handle == 0xFFFFFFFF)
+    u32 handle = params->GetCounted(kTypeSpawner);  // inline GetCounted
+    if (handle == kNullHandle)
         return nullptr;  // count 1000
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;  // count 600
-    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2)  // count 600
+    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;  // count 600
+    if (!e || e->mHandle != handle || !IsAlive(e))  // count 600
         return CastEntity57CB90(nullptr);  // cold
     return CastEntity57CB90(e);  // count 600
 }
@@ -327,11 +328,11 @@ EntityBase* FindCastEntity4042D0(const ParamSet* params, EntityWorld* world)
 
 // 0x71004042D0
 EntityBase* FindCastEntity4042D0(const ParamSet* params, EntityWorld* world) {  // hot
-    u32 handle = params->GetCounted(0x7D3512D7);  // inline GetCounted
-    if (handle == 0xFFFFFFFF)
+    u32 handle = params->GetCounted(kTypeTargetFinder);  // inline GetCounted
+    if (handle == kNullHandle)
         return nullptr;  // count 1000
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;  // count 600
-    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2)  // count 600
+    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;  // count 600
+    if (!e || e->mHandle != handle || !IsAlive(e))  // count 600
         return CastEntity40438C(nullptr);  // cold
     return CastEntity40438C(e);  // count 600
 }
@@ -342,11 +343,11 @@ EntityBase* FindCastEntity3EC77C(const ParamSet* params, EntityWorld* world)
 
 // 0x71003EC77C
 EntityBase* FindCastEntity3EC77C(const ParamSet* params, EntityWorld* world) {  // hot
-    u32 handle = params->GetCounted(0x7C9B685C);  // inline GetCounted
-    if (handle == 0xFFFFFFFF)
+    u32 handle = params->GetCounted(kTypeIdRouter);  // inline GetCounted
+    if (handle == kNullHandle)
         return nullptr;  // count 1000
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;  // count 600
-    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2)  // count 600
+    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;  // count 600
+    if (!e || e->mHandle != handle || !IsAlive(e))  // count 600
         return CastEntity3EC838(nullptr);  // cold
     return CastEntity3EC838(e);  // count 600
 }
@@ -358,10 +359,10 @@ EntityBase* FindCastEntity3D9CE0(const ParamSet* params, EntityWorld* world)
 // 0x71003D9CE0
 EntityBase* FindCastEntity3D9CE0(const ParamSet* params, EntityWorld* world) {  // hot
     u32 handle = params->GetCounted(0x71A1C997);  // inline GetCounted
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return nullptr;  // count 1000
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;  // count 600
-    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2)  // count 600
+    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;  // count 600
+    if (!e || e->mHandle != handle || !IsAlive(e))  // count 600
         return CastEntity3DC38C(nullptr);  // cold
     return CastEntity3DC38C(e);  // count 600
 }
@@ -375,14 +376,14 @@ EntityBase* FindCastTypedEntity(const ParamSet& params, EntityWorld* world)
 // the cast entity to the stack instead of x19)
 // 0x7100678FB8
 EntityBase* FindCastTypedEntity(const ParamSet& params, EntityWorld* world) {
-    u32 handle = params.GetSel(0x81519976);
-    if (handle == 0xFFFFFFFF)
+    u32 handle = params.GetSel(kTypeOwnHealth);
+    if (handle == kNullHandle)
         return nullptr;
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;
-    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2)
+    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
+    if (!e || e->mHandle != handle || !IsAlive(e))
         return nullptr;
     e = CastEntity714480(e);
-    if (!e || e->GetTypeId() != 0x81519976)
+    if (!e || e->GetTypeId() != kTypeOwnHealth)
         return nullptr;
     return e;
 }
@@ -393,7 +394,7 @@ EntityBase* FindTypedEntity(const ParamSet* params, EntityWorld* world)
 // the entity named under its own type id, if it has that type
 // 0x71007DF2C8
 EntityBase* FindTypedEntity(const ParamSet* params, EntityWorld* world) {  // hot
-    return ParamTypedEntity<0xF29B7124>(params, world);  // inline ParamTypedEntity
+    return ParamTypedEntity<kLockOnClass>(params, world);  // inline ParamTypedEntity
 }
 
 EntityBase* CastEntity123F1B4(EntityBase* e) __asm__("Fn_710123F1B4");  // 0x710123F1B4
@@ -404,10 +405,10 @@ EntityBase* FindCastEntity8B35D4(const ParamSet* params, EntityWorld* world)
 // 0x71008B35D4
 EntityBase* FindCastEntity8B35D4(const ParamSet* params, EntityWorld* world) {  // hot
     u32 handle = params->GetCounted(0xC0FAA875);  // inline GetCounted
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return nullptr;  // count 1000
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;  // count 600
-    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2)  // count 600
+    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;  // count 600
+    if (!e || e->mHandle != handle || !IsAlive(e))  // count 600
         return CastEntity123F1B4(nullptr);  // cold
     return CastEntity123F1B4(e);  // count 600
 }
@@ -419,11 +420,11 @@ EntityBase* ParamCastEntity2701EC(const ParamSet* params, EntityWorld* world);  
 
 // 0x71002701EC
 EntityBase* ParamCastEntity2701EC(const ParamSet* params, EntityWorld* world) {  // hot
-    u32 handle = params->GetCounted(0x6027B2CE);  // inline GetCounted
-    if (handle == 0xFFFFFFFF)
+    u32 handle = params->GetCounted(kTypeDamageWatcher);  // inline GetCounted
+    if (handle == kNullHandle)
         return nullptr;  // count 1000
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;  // count 10
-    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2)  // count 10
+    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;  // count 10
+    if (!e || e->mHandle != handle || !IsAlive(e))  // count 10
         return CastEntity71AAFC(nullptr);  // cold
     return CastEntity71AAFC(e);  // count 10
 }
@@ -434,10 +435,10 @@ EntityBase* ParamCastEntity704E14(const ParamSet* params, EntityWorld* world);  
 // 0x7100704E14
 EntityBase* ParamCastEntity704E14(const ParamSet* params, EntityWorld* world) {  // hot
     u32 handle = params->GetCounted(0x1A4117AB);  // inline GetCounted
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return nullptr;  // count 1000
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;  // count 10
-    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2)  // count 10
+    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;  // count 10
+    if (!e || e->mHandle != handle || !IsAlive(e))  // count 10
         return CastEntity784AC8(nullptr);  // cold
     return CastEntity784AC8(e);  // count 10
 }
@@ -448,10 +449,10 @@ EntityBase* ParamCastEntityA80228(const ParamSet* params, EntityWorld* world);  
 // 0x7100A80228
 EntityBase* ParamCastEntityA80228(const ParamSet* params, EntityWorld* world) {  // hot
     u32 handle = params->GetCounted(0x65EF65FA);  // inline GetCounted
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return nullptr;  // count 1000
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;  // count 10
-    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2)  // count 10
+    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;  // count 10
+    if (!e || e->mHandle != handle || !IsAlive(e))  // count 10
         return CastEntityA80354(nullptr);  // cold
     return CastEntityA80354(e);  // count 10
 }

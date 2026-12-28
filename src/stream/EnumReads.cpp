@@ -3,6 +3,7 @@
 // hash that is not in the table. What the enums are is not known. Names are guesses.
 #include "game/EnumMap.h"
 #include "game/InputStream.h"
+#include "stream/ReadRare.h"
 
 extern const EnumMapEntry kEnumMap3D2784[5];  // 0x71013D2784
 extern const EnumMapEntry kEnumMap3D2A1C[6];  // 0x71013D2A1C
@@ -18,71 +19,71 @@ extern const EnumMapEntry kEnumMap3D4FA8[5];  // 0x71013D4FA8
 u32 ReadEnum723130(CInputStream& in);  // 0x7100723130
 
 // 0x7100723130
-u32 ReadEnum723130(CInputStream& in) {
-    return LookupEnum(kEnumMap3D2A1C, in.ReadLongInline(), 0);  // inline ReadLongInline
+[[gnu::cold]] u32 ReadEnum723130(CInputStream& in) {  // hot 1000000000
+    return LookupEnum(kEnumMap3D2A1C, ReadLongRare(in), 0);  // inline ReadLongRare LookupEnum
 }
 
 u32 ReadEnum6DD4E0(CInputStream& in);  // 0x71006DD4E0
 
 // 0x71006DD4E0
-u32 ReadEnum6DD4E0(CInputStream& in) {
-    return LookupEnum(kEnumMap3D2784, in.ReadLongInline(), 0);  // inline ReadLongInline
+[[gnu::cold]] u32 ReadEnum6DD4E0(CInputStream& in) {  // hot 1000000000
+    return LookupEnum(kEnumMap3D2784, ReadLongRare(in), 0);  // inline ReadLongRare LookupEnum
 }
 
 u32 ReadEnum62B340(CInputStream& in);  // 0x710062B340
 
 // 0x710062B340
-u32 ReadEnum62B340(CInputStream& in) {
-    return LookupEnum(kEnumMap3D2D9C, in.ReadLongInline(), 0x10);  // inline ReadLongInline
+[[gnu::cold]] u32 ReadEnum62B340(CInputStream& in) {  // hot 1000000000
+    return LookupEnum(kEnumMap3D2D9C, ReadLongRare(in), 0x10);  // inline ReadLongRare LookupEnum
 }
 
 u32 ReadEnum618190(CInputStream& in);  // 0x7100618190
 
 // 0x7100618190
-u32 ReadEnum618190(CInputStream& in) {
-    return LookupEnum(kEnumMap3D407C, in.ReadLongInline(), 0);  // inline ReadLongInline
+[[gnu::cold]] u32 ReadEnum618190(CInputStream& in) {  // hot 1000000000
+    return LookupEnum(kEnumMap3D407C, ReadLongRare(in), 0);  // inline ReadLongRare LookupEnum
 }
 
 u32 ReadEnum5E5040(CInputStream& in);  // 0x71005E5040
 
 // 0x71005E5040
-u32 ReadEnum5E5040(CInputStream& in) {
-    return LookupEnum(kEnumMap3D333C, in.ReadLongInline(), 0);  // inline ReadLongInline
+[[gnu::cold]] u32 ReadEnum5E5040(CInputStream& in) {  // hot 1000000000
+    return LookupEnum(kEnumMap3D333C, ReadLongRare(in), 0);  // inline ReadLongRare LookupEnum
 }
 
 u32 ReadEnum5D5A50(CInputStream& in);  // 0x71005D5A50
 
 // 0x71005D5A50
-u32 ReadEnum5D5A50(CInputStream& in) {
-    return LookupEnum(kEnumMap3D340C, in.ReadLongInline(), 0);  // inline ReadLongInline
+[[gnu::cold]] u32 ReadEnum5D5A50(CInputStream& in) {  // hot 1000000000
+    return LookupEnum(kEnumMap3D340C, ReadLongRare(in), 0);  // inline ReadLongRare LookupEnum
 }
 
 u32 ReadEnum54A9A0(CInputStream& in);  // 0x710054A9A0
 
 // 0x710054A9A0
-u32 ReadEnum54A9A0(CInputStream& in) {
-    return LookupEnum(kEnumMap3D37B0, in.ReadLongInline(), 0);  // inline ReadLongInline
+[[gnu::cold]] u32 ReadEnum54A9A0(CInputStream& in) {  // hot 1000000000
+    return LookupEnum(kEnumMap3D37B0, ReadLongRare(in), 0);  // inline ReadLongRare LookupEnum
 }
 
 u32 ReadEnum48BB20(CInputStream& in);  // 0x710048BB20
 
 // 0x710048BB20
-u32 ReadEnum48BB20(CInputStream& in) {
-    return LookupEnum(kEnumMap3D4FA8, in.ReadLongInline(), 4);  // inline ReadLongInline
+[[gnu::cold]] u32 ReadEnum48BB20(CInputStream& in) {  // hot 1000000000
+    return LookupEnum(kEnumMap3D4FA8, ReadLongRare(in), 4);  // inline ReadLongRare LookupEnum
 }
 
 u32 ReadEnum42B220(CInputStream& in);  // 0x710042B220
 
 // 0x710042B220
-u32 ReadEnum42B220(CInputStream& in) {
-    return LookupEnum(kEnumMap3D3EA0, in.ReadLongInline(), 0);  // inline ReadLongInline
+[[gnu::cold]] u32 ReadEnum42B220(CInputStream& in) {  // hot 1000000000
+    return LookupEnum(kEnumMap3D3EA0, ReadLongRare(in), 0);  // inline ReadLongRare LookupEnum
 }
 
 u32 ReadEnum37B990(CInputStream& in);  // 0x710037B990
 
 // 0x710037B990
-u32 ReadEnum37B990(CInputStream& in) {
-    return LookupEnum(kEnumMap3D3444, in.ReadLongInline(), 0);  // inline ReadLongInline
+[[gnu::cold]] u32 ReadEnum37B990(CInputStream& in) {  // hot 1000000000
+    return LookupEnum(kEnumMap3D3444, ReadLongRare(in), 0);  // inline ReadLongRare LookupEnum
 }
 
 // the same lookup out of line; false: not in the table
@@ -95,4 +96,21 @@ u32 ReadEnum46F4E0(CInputStream& in);  // 0x710046F4E0
 u32 ReadEnum46F4E0(CInputStream& in) {
     u32 value;
     return MapEnumValue(&value, in.ReadLong(), kEnumMap3D36D4, 7) ? value : 8;
+}
+
+extern "C" const EnumMapEntry g_71013D40D4[6];
+extern "C" const EnumMapEntry g_71013D26C4[21];
+
+u32 ReadEnumMap6C67C0(CInputStream& in);  // 0x71006C67C0
+
+// 0x71006C67C0
+[[gnu::cold]] u32 ReadEnumMap6C67C0(CInputStream& in) {  // hot 1000000000
+    return LookupEnum(g_71013D40D4, ReadLongRare(in), 3);  // inline ReadLongRare LookupEnum
+}
+
+u32 ReadEnumMap7B0090(CInputStream& in);  // 0x71007B0090
+
+// 0x71007B0090
+[[gnu::cold]] u32 ReadEnumMap7B0090(CInputStream& in) {  // hot 1000000000
+    return LookupEnum(g_71013D26C4, ReadLongRare(in), 0);  // inline ReadLongRare LookupEnum
 }

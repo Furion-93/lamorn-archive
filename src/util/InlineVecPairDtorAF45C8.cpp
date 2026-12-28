@@ -12,16 +12,16 @@ struct PodInlineVec {
     void* data;    // 0x18
 };
 
-struct InlineVecPairAF45C8 {
+struct InlineVecPair {
     u8 mUnk00[0x18];
     InlineVec24 mElems;  // 0x18
     PodInlineVec mPods;  // 0x38
 
-    void Destroy();  // 0x7100AF45C8
+    void Destroy() __asm__("_ZN19InlineVecPairAF45C87DestroyEv");  // 0x7100AF45C8
 };
 
 // 0x7100AF45C8
-[[gnu::cold]] void InlineVecPairAF45C8::Destroy() {
+[[gnu::cold]] void InlineVecPair::Destroy() {
     void* data = mPods.data;  // hot
     if (mPods.buffer == data)
         mPods.buffer = &mPods;

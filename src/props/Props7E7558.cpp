@@ -3,11 +3,11 @@
 #include "stream/PropertyCurve.h"
 
 struct Props7E7558 {
-    StreamGuid mUnk00;   // 0x00
-    StreamCurve mUnk10;  // 0x10
-    StreamCurve mUnk40;  // 0x40
-    StreamCurve mUnk70;  // 0x70
-    bool mUnkA0;         // 0xA0
+    StreamGuid mAsset00;   // 0x00
+    StreamCurve mCurve10;  // 0x10
+    StreamCurve mCurve40;  // 0x40
+    StreamCurve mCurve70;  // 0x70
+    bool mUnkA0;           // 0xA0
 };
 
 void ReadProps7E7558(Props7E7558* p, CInputStream& in, const LooseDataScope& scope);
@@ -20,19 +20,19 @@ void ReadProps7E7558(Props7E7558* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 8000
         switch (id) {  // count 8000
         case 0x13D57890:
-            ReadCurveInto(&p->mUnk10, in, scope);  // count 500
+            ReadCurveInto(&p->mCurve10, in, scope);  // count 500
             break;  // count 500
         case 0x0D28AC5D:
-            ReadCurveInto(&p->mUnk40, in, scope);  // count 666
+            ReadCurveInto(&p->mCurve40, in, scope);  // count 666
             break;  // count 666
         case 0x0B06D9D8:
-            ReadCurveInto(&p->mUnk70, in, scope);
+            ReadCurveInto(&p->mCurve70, in, scope);
             break;
         case 0x91B94311:
             {
                 StreamGuid tmp;  // count 296
                 ReadAssetId(&tmp, in);  // count 296
-                p->mUnk00 = tmp;  // count 296
+                p->mAsset00 = tmp;  // count 296
             }
             break;  // count 296
         case 0xFE051B38:

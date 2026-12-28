@@ -12,20 +12,13 @@ struct HandleList {
 };
 
 struct alignas(64) Component986AD9EA : Component {
-    explicit Component986AD9EA(ComponentCreateDesc* desc)
-        : Component(desc),
-          mCalls(kCallQueueVtable),
-          mCalls2(kCallQueueVtable2) {
-        vtable = kComponent986AD9EAVtable;
-    }
+    [[gnu::always_inline]] Component986AD9EA(ComponentCreateDesc* desc)
+        : Component(desc, kComponent986AD9EAVtable), mCalls(kCallQueueVtable), mCalls2(kCallQueueVtable2) {}
 
-    ComponentArray mUnk38;  // 0x038
-    u8 _048[0x80 - 0x48];
-    ComponentCallQueue mCalls;  // 0x080
-    u8 _148[0x180 - 0x148];
+    ComponentArray mUnk38;       // 0x038
+    ComponentCallQueue mCalls;   // 0x080
     ComponentCallQueue mCalls2;  // 0x180
-    u8 _248[0x280 - 0x248];
-    HandleList mHandles;  // 0x280
+    HandleList mHandles;         // 0x280
     u8 _2F4[0x2F8 - 0x2F4];
     u64 mUnk2F8[6] = {};  // 0x2F8
     f32 mUnk328 = 1.0f;   // 0x328
@@ -36,6 +29,6 @@ Component986AD9EA* CreateComponent986AD9EA(ComponentCreateDesc* desc)
     __asm__("_Z21CreateComponentBC27C0P19ComponentCreateDesc");
 
 // 0x7100BC27C0
-Component986AD9EA* CreateComponent986AD9EA(ComponentCreateDesc* desc) {
-    return new (ComponentAlloc(desc->arena, sizeof(Component986AD9EA))) Component986AD9EA(desc);
+Component986AD9EA* CreateComponent986AD9EA(ComponentCreateDesc* desc) {  // hot 1
+    return new (ComponentAlloc(desc->arena, sizeof(Component986AD9EA))) Component986AD9EA(desc);  // count 100000 // inline ComponentAlloc
 }

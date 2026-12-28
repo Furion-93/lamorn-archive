@@ -10,7 +10,7 @@ struct Node {
     void* mOwner;  // 0x38
 };
 
-struct List916868 {
+struct List {
     Node* mHead;  // 0x00
     Node* mTail;  // 0x08
     u64 mCount;   // 0x10
@@ -29,12 +29,12 @@ struct List916868 {
         n->mNext = nullptr;
     }
 
-    void Clear();  // 0x7100916868
+    void Clear() __asm__("_ZN10List9168685ClearEv");  // 0x7100916868
 };
 
 // M: the second loop's latch is inverted (cbnz back + b ret, original cbz ret + b back)
 // 0x7100916868
-void List916868::Clear() {  // hot
+void List::Clear() {  // hot
     Node* n = mHead;
     if (!n)
         return;

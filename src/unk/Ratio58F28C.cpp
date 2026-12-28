@@ -23,15 +23,15 @@ struct Source {
     virtual f32 Value(void* key);  // +0x78
 };
 
-struct Obj58F28C {
+struct Object {
     u8 _00[0x88];
     Source* mSource;  // 0x88
 
-    f32 Ratio(void* key);  // 0x710058F28C
+    f32 Ratio(void* key) __asm__("_ZN9Obj58F28C5RatioEPv");  // 0x710058F28C
 };
 
 // 0x710058F28C
-f32 Obj58F28C::Ratio(void* key) {
+f32 Object::Ratio(void* key) {
     f32 scale = mSource->Scale();
     if (__builtin_fabsf(scale) < kRatioEps)
         return 0.0f;  // cold

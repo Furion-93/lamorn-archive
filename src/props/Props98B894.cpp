@@ -3,7 +3,7 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-AllocSize Fn_710098BA10(AllocSize* acc, CInputStream& in) __asm__("Fn_710098BA10");
+AllocSize MeasureArray98BA10(AllocSize* acc, CInputStream& in) __asm__("Fn_710098BA10");
 AllocSize Fn_710098BAD0(AllocSize* acc, CInputStream& in) __asm__("Fn_710098BAD0");
 AllocSize MeasurePeekedArray6E0A00(AllocSize* acc, CInputStream& in, u16 size)
     __asm__("_Z24MeasurePeekedArray6E0A00P9AllocSizeR12CInputStreamt");
@@ -22,22 +22,22 @@ AllocSize MeasureProps98B894(CInputStream& in) {  // hot 1000
             acc = Fn_710098BAD0(&acc, in);  // count 10000
             break;  // count 10000
         case 0xD12AF712:
-            acc = Fn_710098BA10(&acc, in);  // count 10000
+            acc = MeasureArray98BA10(&acc, in);  // count 10000
             break;  // count 10000
         case 0xBE5C0F1D:
-            acc = Fn_710098BA10(&acc, in);  // count 10000
+            acc = MeasureArray98BA10(&acc, in);  // count 10000
             break;  // count 10000
         case 0xF971461C:
-            acc = Fn_710098BA10(&acc, in);  // count 10000
+            acc = MeasureArray98BA10(&acc, in);  // count 10000
             break;  // count 10000
         case 0x2CC5D0DA:
-            acc = Fn_710098BA10(&acc, in);  // count 10000
+            acc = MeasureArray98BA10(&acc, in);  // count 10000
             break;  // count 10000
         case 0xC387CB92:
-            acc = Fn_710098BA10(&acc, in);  // count 10000
+            acc = MeasureArray98BA10(&acc, in);  // count 10000
             break;  // count 10000
         case 0xD82E0C0E:
-            acc = Fn_710098BA10(&acc, in);  // count 10000
+            acc = MeasureArray98BA10(&acc, in);  // count 10000
             break;  // count 10000
         case 0xB32D61B1:
             acc = MeasurePeekedArray6E0A00(&acc, in, size);  // count 10000

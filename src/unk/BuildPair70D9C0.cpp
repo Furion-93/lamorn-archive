@@ -3,6 +3,7 @@
 // that into *out (destroying what it held) and clears the chain. Names are guesses.
 #include "game/AssetRef.h"
 #include "unk/NodePool.h"
+#include "util/OwnedObject.h"
 
 struct LocalPool {
     u64 mLast;          // 0x000
@@ -19,27 +20,22 @@ struct LocalPool {
 };
 static_assert(sizeof(LocalPool) == 0x440);
 
-struct Owned {
-    virtual void Unk00();
-    virtual void Destroy();  // +0x08
-};
-
 struct Unique {
-    Owned* mPtr;
+    OwnedObject* mPtr;
     ~Unique() {
-        if (Owned* p = mPtr) {
+        if (OwnedObject* p = mPtr) {
             mPtr = nullptr;
-            p->Destroy();
+            p->Delete();
         }
     }
     [[gnu::always_inline]] void MoveFrom(Unique& other) {
-        Owned* p = other.mPtr;
+        OwnedObject* p = other.mPtr;
         other.mPtr = nullptr;
-        Owned* old = mPtr;
+        OwnedObject* old = mPtr;
         if (old != p) {
             mPtr = p;
             if (old)
-                old->Destroy();
+                old->Delete();
         }
     }
 };
@@ -69,7 +65,7 @@ extern ENGINE_API u8 gType[] __asm__("gType70D9C0");  // GOT entry 0x71018231E8
 
 void AddNode(LocalPool* pool, u32 id, NodeAsset* asset, NodeParams* params)
     __asm__("Fn_7100157020");
-Unique BuildFromPool(LocalPool* pool, const void* type, u64, u64) __asm__("fn_71001392A0");
+Unique BuildParamBlock(LocalPool* pool, const void* type, u64, u64) __asm__("fn_71001392A0");
 
 void BuildPair(const AssetRef* first, const AssetRef* second, Unique* out)
     __asm__("_Z15BuildPair70D9C0PK8AssetRefS1_P12Unique70D9C0");
@@ -109,14 +105,14 @@ void BuildPair(const AssetRef* first, const AssetRef* second, Unique* out) {
     a0.mRef.~AssetRef();
     {
         // the result goes where the first parameter block was
-        Unique& built = *new (&p0) Unique(BuildFromPool(&pool, gType, 0, 0));
-        Owned* p = built.mPtr;
+        Unique& built = *new (&p0) Unique(BuildParamBlock(&pool, gType, 0, 0));
+        OwnedObject* p = built.mPtr;
         built.mPtr = nullptr;
-        Owned* old = out->mPtr;
+        OwnedObject* old = out->mPtr;
         if (old != p) {
             out->mPtr = p;  // cold
             if (old)  // cold
-                old->Destroy();  // cold
+                old->Delete();  // cold
         }  // cold
         built.~Unique();
     }

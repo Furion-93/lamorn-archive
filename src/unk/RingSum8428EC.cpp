@@ -12,17 +12,17 @@ struct Entry {
     f32 mTime;  // 0x60C
 };
 
-struct Ring8428EC {
+struct Ring {
     s32 mCount;          // 0x0000
     Entry mEntries[16];  // 0x0004
     Entry* mCurrent;     // 0x6108
     Entry* mEnd;         // 0x6110
 
-    f32 SumUntil(f32 time) const;  // 0x71008428EC
+    f32 SumUntil(f32 time) const __asm__("_ZNK10Ring8428EC8SumUntilEf");  // 0x71008428EC
 };
 
 // 0x71008428EC
-f32 Ring8428EC::SumUntil(f32 time) const {  // hot 2
+f32 Ring::SumUntil(f32 time) const {  // hot 2
     Entry* it = mCurrent;
     if (mCount == 0 || it == nullptr) {
         asm("");  // cold

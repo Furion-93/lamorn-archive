@@ -5,13 +5,11 @@
 // Status M: equiv EQUAL (100 % covered); the blocks are laid out differently (the original merges the kObject path into
 // the kPlace tail and puts the call for kind 3 after the search of kClock).
 #include "game/EntityWorld.h"
+#include "math/Types.h"
 #include <arm_neon.h>
 
 extern const u32 kParamDefault;  // 0x71013CE3C0, returned for a missing name
 
-struct Vec3 {
-    f32 x, y, z;
-};
 struct alignas(16) Range {
     f32 lo, hi, scale, unk;
 };
@@ -152,7 +150,7 @@ void MeasureProgress(EntityWorld* world, void* context, const Place* place, Path
             return;
         u32 type = 0x862D63F4;
         u32 handle = obj->mParams->GetLink(type);
-        if (handle == 0xFFFFFFFF)
+        if (handle == kNullHandle)
             return;
         EntityBase* e = FindAliveEntity(world, handle);
         if (!e)

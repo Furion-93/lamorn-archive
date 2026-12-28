@@ -18,36 +18,39 @@ struct PropsF3C400 {
 void ReadPropsF3C400(PropsF3C400* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100F3C400");
 
 // 0x7100F3C400
-void ReadPropsF3C400(PropsF3C400* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadPropsF3C400(PropsF3C400* p, CInputStream& in, const LooseDataScope& scope) {
+    u32 n = ReadShortWide(in);
+    if (n == 0)
+        return;
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
+    do {
         u32 id = in.ReadLong();
-        u16 size = in.ReadShort();
+        u16 size = in.ReadShort();  // count 20
         switch (id) {
-        case 0x4EA15A89:
-            ReadBool(&p->mUnk16, in, scope);
-            break;
-        case 0xF0FC8E1D:
-            ReadBool(&p->mUnk14, in, scope);
-            break;
         case 0x530E3F5D:
             p->mUnk08 = ReadMappedEnum1032B40(in);
             break;
-        case 0xFA5482D8:
-            ReadBool(&p->mUnk17, in, scope);
-            break;
-        case 0xA16BD207:
-            ReadBool(&p->mUnk15, in, scope);
+        case 0xD381FD27:
+            ReadFloat(&p->mUnk0C, in, scope);
             break;
         case 0x60F12229:
             ReadFloat(&p->mUnk10, in, scope);
             break;
-        case 0xD381FD27:
-            ReadFloat(&p->mUnk0C, in, scope);
+        case 0xF0FC8E1D:
+            ReadBool(&p->mUnk14, in, scope);
+            break;
+        case 0xA16BD207:
+            ReadBool(&p->mUnk15, in, scope);
+            break;
+        case 0x4EA15A89:
+            ReadBool(&p->mUnk16, in, scope);
+            break;
+        case 0xFA5482D8:
+            ReadBool(&p->mUnk17, in, scope);
             break;
         default:
             in.Skip(size);
             break;
         }
-    }
+    } while (--n != 0);
 }

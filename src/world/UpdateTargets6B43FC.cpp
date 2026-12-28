@@ -4,12 +4,12 @@
 // a second list (+0xE8) in step with the caller's and finally drops targets that reached state 2/3
 // from its own list. States: 1 = notify the targets, 2/6 = collect, 3 = wait, 4 = track, 0/5 = idle.
 // Callers: 4. Names are guesses.
+#include "game/EntityWorld.h"
+#include "math/Types.h"
 #include "memory/Alloc.h"
 #include "util/Heap.h"
 
 #define JUNK_X(n) ({ register u64 j_ __asm__("x" #n); __asm__ volatile("" : "=r"(j_)); j_; })
-
-struct World6B43FC;
 
 struct Object {
     virtual void Unk00();
@@ -20,34 +20,20 @@ struct Object {
     u8 mFlags;   // 0x1C, bits 1-2 = state (2 = alive)
 };
 
-struct Slot {
-    Object* mObject;
-    u64 _08;
-};
-
-struct World6B43FC {
-    u8 _0[0x570160];
-    Slot mSlots[1];  // 0x570160, indexed by handle & 0x1FFFF
-};
-
-static inline Object* Live(World6B43FC* w, u32 id, u32 type) {
-    if (id == 0xFFFFFFFF)
+static inline Object* Live(EntityWorld* w, u32 id, u32 type) {
+    if (id == kNullHandle)
         return nullptr;
-    Object* o = w->mSlots[id & 0x1FFFF].mObject;
-    if (!o || o->mId != id || (o->mFlags & 6) != 2)
+    Object* o = (Object*)w->mEntries[SlotOf(id)].mEntity;
+    if (!o || o->mId != id || !IsAlive(o))
         return nullptr;
     if (o->TypeId() != type)
         return nullptr;
     return o;
 }
 
-struct Pos {
-    f32 x, y, z;
-};
-
 struct PosHolder {
     u8 _00[0x3C];
-    Pos mPos;  // 0x3C
+    Vec3 mPos;  // 0x3C
 };
 
 struct Model {
@@ -103,10 +89,10 @@ struct Parent : Object {
 };
 
 struct PosParam {
-    Pos mPos;
+    Vec3 mPos;
     bool mSet;
 
-    PosParam(const Pos& p, bool set) : mPos(p), mSet(set) {}
+    PosParam(const Vec3& p, bool set) : mPos(p), mSet(set) {}
 };
 
 struct HeapIds {
@@ -141,7 +127,7 @@ struct HeapIds {
     }
 };
 
-struct IdList6B43FC {
+struct IdList {
     s32 mTotal;         // 0x00
     bool mOnHeap;       // 0x04
     s32 mInlineCount;   // 0x08
@@ -177,7 +163,7 @@ struct IdList6B43FC {
         mTotal++;
     }
 };
-static_assert(sizeof(IdList6B43FC) == 0x68);
+static_assert(sizeof(IdList) == 0x68);
 
 struct Owner {
     u8 _000[0x134];
@@ -194,46 +180,47 @@ struct Owner {
     u8 mPartial;    // 0x1C2
 };
 
-struct Tracker6B43FC {
-    Owner* mOwner;  // 0x000
+struct Tracker {
+    Owner* mOwner;     // 0x000
     u8 _008[0x18 - 0x8];
-    IdList6B43FC mIds;    // 0x018
-    s32 m80;              // 0x080
+    IdList mIds;       // 0x018
+    s32 m80;           // 0x080
     u8 _084[0xE8 - 0x84];
-    IdList6B43FC mTracked;  // 0x0E8
-    IdList6B43FC mOther;    // 0x150
+    IdList mTracked;   // 0x0E8
+    IdList mOther;     // 0x150
     u8 _1B8[0x220 - 0x1B8];
-    f32 mTrackTime;       // 0x220
-    f32 mWaitTime;        // 0x224
+    f32 mTrackTime;    // 0x220
+    f32 mWaitTime;     // 0x224
     u8 _228[0x22C - 0x228];
-    s32 mBudgetTotal;     // 0x22C
+    s32 mBudgetTotal;  // 0x22C
     u8 _230[0x234 - 0x230];
-    s32 mState;           // 0x234
+    s32 mState;        // 0x234
     u8 _238[0x23C - 0x238];
-    s32 mBudgetLeft;      // 0x23C
-    s32 mWaitFrames;      // 0x240
+    s32 mBudgetLeft;   // 0x23C
+    s32 mWaitFrames;   // 0x240
 
     void SetState(s32 s) {
         if (mState != s)
             mState = s;
     }
-    void Update(World6B43FC* world, void* ctx, const IdList6B43FC* ids, f32 dt);  // 0x71006B43FC
+    void Update(EntityWorld* world, void* ctx, const IdList* ids, f32 dt)
+        __asm__("_ZN13Tracker6B43FC6UpdateEP11World6B43FCPvPK12IdList6B43FCf");  // 0x71006B43FC
 };
 
-void Goto(Tracker6B43FC* self, World6B43FC* world, void* ctx, u32 state,
-          const IdList6B43FC* ids) __asm__("Fn_71006B5A90");  // 0x71006B5A90
-void Untrack(Tracker6B43FC* self, u64 a1, u64 a2, u32 id) __asm__("Fn_7100887368");  // 0x7100887368
-void SetPos(Object* receiver, World6B43FC* world,
+void Goto(Tracker* self, EntityWorld* world, void* ctx, u32 state,
+          const IdList* ids) __asm__("Fn_71006B5A90");  // 0x71006B5A90
+void Untrack(Tracker* self, u64 a1, u64 a2, u32 id) __asm__("Fn_7100887368");  // 0x7100887368
+void SetPos(Object* receiver, EntityWorld* world,
             PosParam* param) __asm__("Fn_71006B419C");  // 0x71006B419C
-void* Notify(Object* target, World6B43FC* world) __asm__("Fn_7100887138");  // 0x7100887138
-void NotifyA(void* n, World6B43FC* world) __asm__("Fn_7100F13D38");  // 0x7100F13D38
-void NotifyB(void* n, World6B43FC* world) __asm__("Fn_7100F13C98");  // 0x7100F13C98
+void* Notify(Object* target, EntityWorld* world) __asm__("Fn_7100887138");  // 0x7100887138
+void NotifyA(void* n, EntityWorld* world) __asm__("Fn_7100F13D38");  // 0x7100F13D38
+void NotifyB(void* n, EntityWorld* world) __asm__("Fn_7100F13C98");  // 0x7100F13C98
 
 static const u32 kTarget = 0xB2BEEA9F;
 static const u32 kParent = 0x949E5BBE;
 
 // 0x71006B43FC
-void Tracker6B43FC::Update(World6B43FC* world, void* ctx, const IdList6B43FC* ids, f32 dt) {
+void Tracker::Update(EntityWorld* world, void* ctx, const IdList* ids, f32 dt) {
     switch (mState) {
     case 0:
     case 5:
@@ -249,8 +236,8 @@ void Tracker6B43FC::Update(World6B43FC* world, void* ctx, const IdList6B43FC* id
             if (!t)
                 continue;
             if ((t->mState & ~1u) == 2) {
-                Pos pos = t->mModel->mHolder->mPos;
-                Object* r = world->mSlots[t->mReceiver & 0x1FFFF].mObject;
+                Vec3 pos = t->mModel->mHolder->mPos;
+                Object* r = (Object*)world->mEntries[SlotOf(t->mReceiver)].mEntity;
                 r->TypeId();
                 PosParam param(pos, true);
                 SetPos(r, world, &param);

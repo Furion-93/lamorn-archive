@@ -4,7 +4,7 @@
 
 struct PropsAC32F8 {
     u8 _00[0x8];
-    StreamGuid mUnk08;  // 0x08
+    StreamGuid mAsset08;  // 0x08
 };
 
 void ReadPropsAC32F8(PropsAC32F8* p, CInputStream& in) __asm__("Fn_7100AC32F8");
@@ -21,7 +21,7 @@ void ReadPropsAC32F8(PropsAC32F8* p, CInputStream& in) {
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mAsset08 = tmp;
             }
             break;
         default:

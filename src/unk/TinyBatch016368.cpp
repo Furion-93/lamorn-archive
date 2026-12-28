@@ -1,7 +1,6 @@
 // Small leaf functions found by next.py that the generators missed. Names are guesses.
-#include "types.h"
-
-void FillBytes(void* dst, int value, size_t size) __asm__("memset");
+#include "math/Types.h"
+#include "util/Bytes.h"
 
 // --- 0x7100016368: an id of -1 and 0x58 cleared bytes
 struct Cleared016368 {
@@ -19,16 +18,16 @@ Cleared016368::Cleared016368() : mId(-1) {
 }
 
 // --- 0x71000ACC20: one of two floats
-struct FloatPair0ACC20 {
+struct FloatPair {
     f32 mFirst;   // 0x00
     u32 _04;
     f32 mSecond;  // 0x08
 
-    f32 Get(bool first) const;  // 0x71000ACC20
+    f32 Get(bool first) const __asm__("_ZNK15FloatPair0ACC203GetEb");  // 0x71000ACC20
 };
 
 // 0x71000ACC20
-f32 FloatPair0ACC20::Get(bool first) const {
+f32 FloatPair::Get(bool first) const {
     return *(first ? &mFirst : &mSecond);
 }
 
@@ -37,7 +36,7 @@ struct Record {
     u8 data[0x14];
 };
 
-struct Table4A3CA4 {
+struct Table {
     u8 _00[0x48];
     Record* mRecords;  // 0x48
 
@@ -46,68 +45,65 @@ struct Table4A3CA4 {
 };
 
 // 0x71004A3CA4
-Record* Table4A3CA4::At(u64 handle) {
+Record* Table::At(u64 handle) {
     u64 i = handle & 0xFFFF;
     return &mRecords[i];
 }
 
 // --- 0x71005788A4, 0x710059AED0: grow a size by a fixed header, note the header size, then lay out
-struct Sections5788A4 {
+struct Sections {
     u8 _00[0x18];
     u32 mSize;    // 0x18
     u32 mHeader;  // 0x1C
 
-    void AddHeader();  // 0x71005788A4
+    void AddHeader() __asm__("_ZN14Sections5788A49AddHeaderEv");  // 0x71005788A4
 };
 
-void MeasureSections(Sections5788A4* s) __asm__("_Z21MeasureSections5788B8P11Sections578");
+void MeasureSections(Sections* s) __asm__("_Z21MeasureSections5788B8P11Sections578");
 
 // 0x71005788A4
-void Sections5788A4::AddHeader() {
+void Sections::AddHeader() {
     mHeader = 0x90;
     mSize += 0x90;
     MeasureSections(this);
 }
 
-struct Layout59AED0 {
+struct Layout {
     u8 _00[0x14];
     u32 mSize;    // 0x14
     u32 mHeader;  // 0x18
 
-    void AddHeader();  // 0x710059AED0
+    void AddHeader() __asm__("_ZN12Layout59AED09AddHeaderEv");  // 0x710059AED0
 };
 
-void UpdateLayout(Layout59AED0* l) __asm__("_Z18UpdateLayout59AEE4P12Layout59AEE4");
+void UpdateLayout(Layout* l) __asm__("_Z18UpdateLayout59AEE4P12Layout59AEE4");
 
 // 0x710059AED0
-void Layout59AED0::AddHeader() {
+void Layout::AddHeader() {
     mHeader = 0x40;
     mSize += 0x40;
     UpdateLayout(this);
 }
 
 // --- 0x71005F4B90: a 2D vector scaled
-struct Vec2f {
-    f32 x, y;
-};
 
-Vec2f Scale(const f32& s, const Vec2f& v) __asm__("_Z11Scale5F4B90RKfRK11Vec2f5F4B90");  // 0x71005F4B90
+Vec2 Scale(const f32& s, const Vec2& v) __asm__("_Z11Scale5F4B90RKfRK11Vec2f5F4B90");  // 0x71005F4B90
 
 // 0x71005F4B90
-Vec2f Scale(const f32& s, const Vec2f& v) {
+Vec2 Scale(const f32& s, const Vec2& v) {
     return {v.x * s, s * v.y};
 }
 
 // --- 0x710062801C: whether a slot (signed 8-bit index) is set
-struct Slots62801C {
+struct Slots {
     u64 _00;
     void* mSlots[1];  // 0x08
 
-    bool Has(s8 index) const;  // 0x710062801C
+    bool Has(s8 index) const __asm__("_ZNK11Slots62801C3HasEa");  // 0x710062801C
 };
 
 // 0x710062801C
-bool Slots62801C::Has(s8 index) const {
+bool Slots::Has(s8 index) const {
     return mSlots[index] != nullptr;
 }
 
@@ -125,16 +121,16 @@ Init8680D8::Init8680D8() : mOnes{1.0f, 1.0f, 1.0f, 1.0f}, mZero{} {}
 // --- 0x710089E250: the curve at +0x18 at the time at +0x50
 f32 EvaluateCurveAt(const void* curve, f32 x, const void* unk);  // 0x7100018B48
 
-struct CurveAt89E250 {
+struct CurveAt {
     u8 _00[0x18];
     u8 mCurve[0x38];  // 0x18
     f32 mTime;        // 0x50
 
-    f32 Value() const;  // 0x710089E250
+    f32 Value() const __asm__("_ZNK13CurveAt89E2505ValueEv");  // 0x710089E250
 };
 
 // 0x710089E250
-f32 CurveAt89E250::Value() const {
+f32 CurveAt::Value() const {
     return EvaluateCurveAt(mCurve, mTime, nullptr);
 }
 

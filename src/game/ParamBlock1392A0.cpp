@@ -9,6 +9,7 @@
 // type id call (93 % covered); mutants 19/24 caught, 5 inconclusive (behind that note), none missed.
 #include "game/AssetAcquire.h"
 #include "unk/NodePool.h"
+#include "util/Bytes.h"
 #include "util/VectorInsert.h"  // placement new
 
 struct ParamNode {
@@ -94,7 +95,7 @@ struct ParamAsset {
 };
 
 extern u8 g_7101777A38[] __asm__("g_7101777A38");  // reference value vtable (read through GOT entry 0x7101822FA0)
-extern u8 g_71017779F8[] __asm__("g_71017779F8");  // asset value vtable (read through GOT entry 0x7101822F98)
+extern u8 kTextureValueVtable[] __asm__("g_71017779F8");  // asset value vtable (read through GOT entry 0x7101822F98)
 extern u8 g_7101776518[] __asm__("g_7101776518");  // header base vtable (read through GOT entry 0x7101822F28)
 extern u8 g_7101777850[] __asm__("g_7101777850");
 extern u8 g_71017774A8[] __asm__("g_71017774A8");
@@ -103,11 +104,9 @@ extern u8 g_71017776B0[] __asm__("g_71017776B0");
 extern u8 g_7101777510[] __asm__("g_7101777510");
 extern u8 g_71017775E0[] __asm__("g_71017775E0");
 extern u8 g_7101777780[] __asm__("g_7101777780");
-// the same object as gNullResource, read through its GOT entry 0x7101822E08
-extern ENGINE_API RefCounted gEmptyKeyedObject;  // GOT entry 0x7101822E08
 
 void* AllocTagged(size_t size, int flags, int unk, size_t align, const char* tag, const void* heap);
-u32 TypeIdOf(const ParamType* type) __asm__("fn_7100131530");
+u32 FindOrAddGuidSlot(const ParamType* type) __asm__("fn_7100131530");
 void InitParamHeader(ParamHeader* self, const ParamType* type, u32 arg) __asm__("Fn_7100202EF0");
 void InitEmptyParams(void* self, const ParamType* type, u64 arg) __asm__("Fn_7100139D9C");
 void InitParamF32(void* self, const ParamType* type, u64 arg, u32 key, const f32* value)
@@ -119,9 +118,8 @@ void InitParam64(void* self, const ParamType* type, u64 arg, u32 key, const void
 void SortParamEntries(ParamEntry* first, ParamEntry* last) __asm__("_Z10Init139C70P9Obj139C70mf");
 void InitParamRefA(void* dst, u32 key, const void* src, const void* extra) __asm__("Fn_71001310E0");
 void InitParamRefB(void* dst, u32 key, const void* src, const void* extra, u32 n) __asm__("Fn_7100139DEC");
-void CopyParam64(void* dst, const void* src, size_t n) __asm__("memcpy");
 
-ParamBlockPtr Fn_71001392A0(NodePool* pool, const ParamType* type, u32 arg, ParamOut* out)
+ParamBlockPtr BuildParamBlock(NodePool* pool, const ParamType* type, u32 arg, ParamOut* out)
     __asm__("Fn_71001392A0");
 
 static constexpr u64 kParamSize[8] = {4, 4, 0x10, 0x10, 0x40, 0x38, 0x60, 8};
@@ -132,7 +130,7 @@ static constexpr u64 kParamAlign[8] = {4, 4, 4, 4, 4, 8, 8, 8};
 }
 
 // 0x71001392A0
-ParamBlockPtr Fn_71001392A0(NodePool* pool, const ParamType* type, u32 arg, ParamOut* out) {
+ParamBlockPtr BuildParamBlock(NodePool* pool, const ParamType* type, u32 arg, ParamOut* out) {
     ParamBlockPtr result;
     *((u8*)pool + 0xC) = 1;
     u32 count = pool->mCount;
@@ -266,7 +264,7 @@ ParamBlockPtr Fn_71001392A0(NodePool* pool, const ParamType* type, u32 arg, Para
                 __builtin_memcpy(dst, node->mValue, 0x10);
                 break;
             case 4:
-                CopyParam64(dst, node->mValue, 0x40);
+                CopyBytes(dst, node->mValue, 0x40);
                 break;
             case 5: {
                 u8* nb = (u8*)node;
@@ -303,7 +301,7 @@ ParamBlockPtr Fn_71001392A0(NodePool* pool, const ParamType* type, u32 arg, Para
                 ParamAsset* a = (ParamAsset*)dst;
                 a->mKey = node->mKey;
                 a->mKind = 1;
-                a->mVtable = g_71017779F8 + 0x10;
+                a->mVtable = kTextureValueVtable + 0x10;
                 a->mFlag = 0;
                 AssetRef* ref = new (a->mRef) AssetRef(*(const AssetRef*)(nb + 0x18));
                 a->mUnk28 = *(u64*)(nb + 0x28);
@@ -340,7 +338,7 @@ ParamBlockPtr Fn_71001392A0(NodePool* pool, const ParamType* type, u32 arg, Para
     b->mHeader.mVtable = g_7101776518 + 0x10;
     b->mHeader.mMask.mWords[0] = 0;
     b->mHeader.mArg = arg;
-    b->mHeader.mTypeId = TypeIdOf(type);
+    b->mHeader.mTypeId = FindOrAddGuidSlot(type);
     b->mDescOffset = 0x28;
     b->mCount = (u16)n;
     b->mHeader.mMask.mWords[0] |= mask.mWords[0];

@@ -7,8 +7,8 @@ void ReadProps599B20(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct Props87B984 {
     u8 _00[0x8];
-    u8 mUnk08[0x1C];  // 0x08
-    f32 mUnk24;       // 0x24
+    u8 mProps08[0x1C];  // 0x08
+    f32 mUnk24;         // 0x24
 };
 
 void ReadProps87B984(Props87B984* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710087B984");
@@ -21,7 +21,7 @@ void ReadProps87B984(Props87B984* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 1004
         switch (id) {  // count 1004
         case 0x6C882710:
-            ReadProps599B20(&p->mUnk08, in, scope);
+            ReadProps599B20(&p->mProps08, in, scope);
             break;
         case 0x494E6597:
             ReadFloat(&p->mUnk24, in, scope);  // count 4

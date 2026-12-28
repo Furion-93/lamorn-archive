@@ -10,79 +10,42 @@ AllocSize Fn_7100A0AC24(CInputStream& in) __asm__("Fn_7100A0AC24");
 AllocSize MeasurePropsA04874(CInputStream& in) __asm__("Fn_7100A04874");
 
 // 0x7100A04874
-AllocSize MeasurePropsA04874(CInputStream& in) {
+[[gnu::cold]] AllocSize MeasurePropsA04874(CInputStream& in) {  // hot 2
     AllocSize acc = {1, 0};
-    AllocSize r;
 #pragma nounroll
     for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
         u32 id = in.ReadLong();
-        u16 size = in.ReadShort();
+        u16 size = in.ReadShort();  // count 10000
         switch (id) {
-        case 0xA161469B:
-            r = Fn_7100A04A28(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
-            }
-            break;
-        case 0x74030E79:
-            r = MeasureCurve(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
-            }
-            break;
-        case 0x35D3B3DF:
-            r = MeasureCurve(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
-            }
-            break;
-        case 0xC8B5DE9E:
-            r = MeasureCurve(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
-            }
-            break;
-        case 0x0CEB7028:
-            r = MeasureCurve(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
-            }
-            break;
         case 0x2E72C19C:
-            r = MeasureCurve(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
-            }
+            acc.AddPartRarest(MeasureCurve(in));  // count 100
             break;
         case 0xD8291E04:
-            r = Fn_7100A04A28(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
-            }
+            acc.AddPartRarest(Fn_7100A04A28(in));  // count 100
+            break;
+        case 0xC8B5DE9E:
+            acc.AddPartRarest(MeasureCurve(in));  // count 100
             break;
         case 0x846EB81F:
-            r = MeasureProps4CDA68(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
-            }
+            acc.AddPartRarest(MeasureProps4CDA68(in));  // count 100
+            break;
+        case 0xA161469B:
+            acc.AddPartRarest(Fn_7100A04A28(in));  // count 100
+            break;
+        case 0x35D3B3DF:
+            acc.AddPartRarest(MeasureCurve(in));  // count 100
+            break;
+        case 0x0CEB7028:
+            acc.AddPartRarest(MeasureCurve(in));  // count 100
             break;
         case 0xAFB962B2:
-            r = Fn_7100A0AC24(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;
-            }
+            acc.AddPartRarest(Fn_7100A0AC24(in));  // count 100
+            break;
+        case 0x74030E79:
+            acc.AddPartRarest(MeasureCurve(in));  // count 100
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 1000
             break;
         }
     }

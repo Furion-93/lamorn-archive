@@ -2,43 +2,37 @@
 #include "types.h"
 #include "nn/Result.h"
 #include "util/RefCounted.h"
+#include "util/RefPairs.h"
 
-extern ENGINE_API RefCounted gEmptyKeyedObject;  // GOT entry 0x7101822E08
-
-// a {key, reference} item in a ring buffer
-struct RefItem {
-    u64 mKey;
-    RefCounted* mObj;
-};
-struct Ring2CEA60 {
-    RefItem* mData;  // 0x00
-    u64 mStart;      // 0x08
+struct RefItemRing {
+    KeyedRef* mData;  // 0x00
+    u64 mStart;       // 0x08
     u64 unk10;
     s32 mCapacity;   // 0x18
 };
 
 // moves the items from (ring, index) up to (endRing, endIndex) to out; the sources keep empty references
-void MoveRingItems(Ring2CEA60* ring, u64 index, Ring2CEA60* endRing, u64 endIndex, RefItem* out)
+void MoveRingItems(RefItemRing* ring, u64 index, RefItemRing* endRing, u64 endIndex, KeyedRef* out)
     __asm__("fn_71002CEA60");
 // the same function under its placeholder name: the original's recursion is a plain tail call (the callee
 // was another instance that the linker folded into this one)
-void MoveRingItemsNext(Ring2CEA60* ring, u64 index, Ring2CEA60* endRing, u64 endIndex, RefItem* out)
+void MoveRingItemsNext(RefItemRing* ring, u64 index, RefItemRing* endRing, u64 endIndex, KeyedRef* out)
     __asm__("Fn_71002CEA60");
 // 0x71002CEA60
-void MoveRingItems(Ring2CEA60* ring, u64 index, Ring2CEA60* endRing, u64 endIndex, RefItem* out) {
+void MoveRingItems(RefItemRing* ring, u64 index, RefItemRing* endRing, u64 endIndex, KeyedRef* out) {
     if (ring == endRing) {
         if (index == endIndex)
             return;  // cold
     }
-    RefItem* data = ring->mData;
+    KeyedRef* data = ring->mData;
     u64 i = ring->mStart + index;
     u64 wrapped;
     bool below = __builtin_sub_overflow(i, (u64)(s64)ring->mCapacity, &wrapped);
-    RefItem* src = &data[below ? i : wrapped];
+    KeyedRef* src = &data[below ? i : wrapped];
     out->mKey = src->mKey;
-    out->mObj = src->mObj;
+    out->mRef = src->mRef;
     src->mKey = 0;
-    src->mObj = &gEmptyKeyedObject;
+    src->mRef = &gEmptyKeyedObject;
     gEmptyKeyedObject.AddRef();
     MoveRingItemsNext(ring, index + 1, endRing, endIndex, out + 1);
 }
@@ -82,7 +76,7 @@ struct Toggle {
     float mValue;
     bool mOn;
 };
-struct Obj790680 {
+struct ToggleOwner {
     u8 unk000[0x450];
     Toggle mA;  // 0x450
     Toggle mB;  // 0x458
@@ -92,11 +86,11 @@ struct Msg {
     u8 unk004[0x104];
     float mValue;  // 0x108
 };
-void Apply(Obj790680* self) __asm__("Fn_71007906E4");
+void Apply(ToggleOwner* self) __asm__("Fn_71007906E4");
 
-void OnMessage(Obj790680* self, void* sender, const Msg* msg) __asm__("fn_7100790680");
+void OnMessage(ToggleOwner* self, void* sender, const Msg* msg) __asm__("fn_7100790680");
 // 0x7100790680
-void OnMessage(Obj790680* self, void* sender, const Msg* msg) {  // hot 1
+void OnMessage(ToggleOwner* self, void* sender, const Msg* msg) {  // hot 1
     switch (msg->mType) {
     case 0xF: {
         float value = msg->mValue;  // warm 100
@@ -158,22 +152,22 @@ struct Frame {
     u8 unk00[0x3C];
     Vec3 mPos;  // 0x3C
 };
-struct Obj35ED20 {
+struct MovingFrame {
     u8 unk00[0x38];
     Frame* mFrame;  // 0x38
     u8 unk40[0x4C];
     u16 mFlags;     // 0x8C
 };
-Vec3 Velocity(void* self, Obj35ED20* obj) __asm__("Fn_71001B9490");
-Vec3 Predict35ED90(void* self, Obj35ED20* obj, float t) __asm__("Fn_710035ED90");
+Vec3 GetVelocity(void* self, MovingFrame* obj) __asm__("Fn_71001B9490");
+Vec3 Predict35ED90(void* self, MovingFrame* obj, float t) __asm__("Fn_710035ED90");
 
 // where obj is after t seconds
-Vec3 Predict35ED20(void* self, Obj35ED20* obj, float t) __asm__("fn_710035ED20");
+Vec3 Predict35ED20(void* self, MovingFrame* obj, float t) __asm__("fn_710035ED20");
 // 0x710035ED20
-Vec3 Predict35ED20(void* self, Obj35ED20* obj, float t) {
+Vec3 Predict35ED20(void* self, MovingFrame* obj, float t) {
     if (obj->mFlags & 0x80)
         return Predict35ED90(self, obj, t);
-    Vec3 v = Velocity(self, obj);
+    Vec3 v = GetVelocity(self, obj);
     return obj->mFrame->mPos + v * t;
 }
 
@@ -256,30 +250,30 @@ void* TakeHandle(HandleTable* table, u64 handle) {  // hot
 }
 
 // ---- cancel a job slot by its handle and wait until the slot has moved on
-struct JobSlot3FA20 {
+struct JobSlot {
     u8 unk00[0xC];
     u32 mHandle;  // 0x0C, read with acquire
     u8 unk10[0x70];
 };
-struct JobSystem3FA20 {
+struct JobSystem {
     void* mQueue;              // 0x000
     u8 unk008[0x2F8];
-    JobSlot3FA20 mSlots[1024];  // 0x300
+    JobSlot mSlots[1024];  // 0x300
 };
-extern JobSystem3FA20* gJobSystem3FA20;  // 0x710182C830
-void CancelSlot3FA20(void* queue, JobSlot3FA20* slot, u64 flag) __asm__("Fn_710008F360");
+extern JobSystem* gJobSystem3FA20;  // 0x710182C830
+void CancelSlot3FA20(void* queue, JobSlot* slot, u64 flag) __asm__("Fn_710008F360");
 
 void CancelJob3FA20(u32 handle, u8 flag) __asm__("fn_710003FA20");
 // 0x710003FA20
 void CancelJob3FA20(u32 handle, u8 flag) {
     if (!handle)
         return;
-    JobSystem3FA20* first = gJobSystem3FA20;
+    JobSystem* first = gJobSystem3FA20;
     u32 index = handle & 0x3FF;
     if (__atomic_load_n(&first->mSlots[index].mHandle, __ATOMIC_ACQUIRE) != handle)
         return;
-    JobSystem3FA20* sys = gJobSystem3FA20;  // cold
-    JobSlot3FA20* slot = &sys->mSlots[index];  // cold
+    JobSystem* sys = gJobSystem3FA20;  // cold
+    JobSlot* slot = &sys->mSlots[index];  // cold
     CancelSlot3FA20(sys->mQueue, slot, flag);  // cold
     while (__atomic_load_n(&gJobSystem3FA20->mSlots[index].mHandle, __ATOMIC_ACQUIRE) == handle)  // cold
         __builtin_arm_yield();  // cold
@@ -287,7 +281,7 @@ void CancelJob3FA20(u32 handle, u8 flag) {
 
 // ---- two fixed pools (0x400 small and 0x400 large entries) behind a spin lock
 struct SpinLock134;
-void InitSpinLock134(SpinLock134* lock, int spinCount) __asm__("_Z17InitResourceListAP13ResourceListAi");
+void InitSpinLock(SpinLock134* lock, int spinCount) __asm__("_Z17InitResourceListAP13ResourceListAi");
 
 struct __attribute__((packed, aligned(4))) SmallEntry {
     u64 a, b;
@@ -335,33 +329,30 @@ void InitPools(Pools* p) __asm__("fn_710013420C");
         e.mData = e.mInline;
     }
     p->mUsed = 0;
-    InitSpinLock134((SpinLock134*)p->mLock, 0x20);
+    InitSpinLock((SpinLock134*)p->mLock, 0x20);
 }
 
 // ---- release the shared pointers of a ring between two iterators
-struct SharedSlot {
-    void* mPtr;
-    RefCounted* mOwner;
-};
-struct Ring7822C0 {
-    SharedSlot* mSlots;  // 0x00
-    u64 mStart;          // 0x08
-    u64 mCount;          // 0x10
-    s32 mCapacity;       // 0x18
+struct SharedSlotRing {
+    SharedRef* mSlots;  // 0x00
+    u64 mStart;         // 0x08
+    u64 mCount;         // 0x10
+    s32 mCapacity;      // 0x18
 };
 
-void DestroyRange7822C0(Ring7822C0* ring, u64 index, Ring7822C0* endRing, u64 endIndex) __asm__("fn_71007822C0");
+void DestroyRange7822C0(SharedSlotRing* ring, u64 index, SharedSlotRing* endRing, u64 endIndex)
+    __asm__("fn_71007822C0");
 // 0x71007822C0
-struct RingIter7822C0 {
-    Ring7822C0* mRing;
+struct SharedSlotIter {
+    SharedSlotRing* mRing;
     u64 mIndex;
-    bool operator==(const RingIter7822C0& o) const { return mRing == o.mRing && mIndex == o.mIndex; }
-    bool operator!=(const RingIter7822C0& o) const { return !(*this == o); }
+    bool operator==(const SharedSlotIter& o) const { return mRing == o.mRing && mIndex == o.mIndex; }
+    bool operator!=(const SharedSlotIter& o) const { return !(*this == o); }
 };
 
-void DestroyRange7822C0(Ring7822C0* ring, u64 index, Ring7822C0* endRing, u64 endIndex) {
-    RingIter7822C0 it = {ring, index};
-    RingIter7822C0 end = {endRing, endIndex};
+void DestroyRange7822C0(SharedSlotRing* ring, u64 index, SharedSlotRing* endRing, u64 endIndex) {
+    SharedSlotIter it = {ring, index};
+    SharedSlotIter end = {endRing, endIndex};
     for (; it != end; ++it.mIndex) {
         u64 pos = it.mRing->mStart + it.mIndex;
         u64 cap = (s64)it.mRing->mCapacity;
@@ -380,24 +371,24 @@ struct Entry {
     SharedBlock* mBlock;  // 0x10
     u8 mUnk18[0x20];
 };
-struct Ring919130 {
+struct EntryRing {
     Entry* mEntries;  // 0x00
     u64 mStart;       // 0x08
     u64 mCount;       // 0x10
     s32 mCapacity;    // 0x18
 };
-struct RingIter919130 {
-    Ring919130* mRing;
+struct EntryIter {
+    EntryRing* mRing;
     u64 mIndex;
-    bool operator==(const RingIter919130& o) const { return mRing == o.mRing && mIndex == o.mIndex; }
-    bool operator!=(const RingIter919130& o) const { return !(*this == o); }
+    bool operator==(const EntryIter& o) const { return mRing == o.mRing && mIndex == o.mIndex; }
+    bool operator!=(const EntryIter& o) const { return !(*this == o); }
 };
 
-void DestroyRange919130(Ring919130* ring, u64 index, Ring919130* endRing, u64 endIndex) __asm__("fn_7100919130");
+void DestroyRange919130(EntryRing* ring, u64 index, EntryRing* endRing, u64 endIndex) __asm__("fn_7100919130");
 // 0x7100919130
-void DestroyRange919130(Ring919130* ring, u64 index, Ring919130* endRing, u64 endIndex) {
-    RingIter919130 it = {ring, index};
-    RingIter919130 end = {endRing, endIndex};
+void DestroyRange919130(EntryRing* ring, u64 index, EntryRing* endRing, u64 endIndex) {
+    EntryIter it = {ring, index};
+    EntryIter end = {endRing, endIndex};
     for (; it != end; ++it.mIndex) {
         u64 pos = it.mRing->mStart + it.mIndex;
         u64 cap = (s64)it.mRing->mCapacity;

@@ -8,9 +8,9 @@ WeakPoint* FindWeakPoint(const Aberax* self, EntityWorld* world, const u32* id) 
 #pragma nounroll
     for (u32 *it = self->mWeakPoints, *end = it + self->mWeakPointCount; it != end; ++it) {
         u32 handle = *it;
-        if (handle == kNoHandle)
+        if (handle == kNullHandle)
             continue;
-        EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;
+        EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
         if (!e || e->mHandle != handle || !IsAlive(e) || e->GetTypeId() != kAberaxWeakPointClass)
             continue;
         if (((WeakPoint*)e)->mProps->mId == *id)

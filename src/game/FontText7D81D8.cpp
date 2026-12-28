@@ -5,8 +5,10 @@
 // release call); 15 of 16 mutations caught, the other one is not executed.
 #include "game/AssetRef.h"
 #include "game/ArrayBundle.h"
+#include "math/Constants.h"
 #include "render/RenderStateBlock.h"
 #include "res/ResourceRegistry.h"
+#include "util/HeapArray.h"
 #include "util/SharedPtr.h"
 
 inline void* operator new(size_t, void* where) noexcept {
@@ -47,7 +49,6 @@ extern f32 gScaleY __asm__("g_710182FB08");
 
 extern const u8 kIdentity[0x30] __asm__("g_71013C0168");  // the identity Matrix34
 extern const RenderStateViewport kZeroW1 __asm__("g_71013C2D30");  // {0, 0, 0, 1}
-extern const f32 kEpsilon __asm__("g_71013BEEAC");  // 1e-5
 
 // the base's vtable (through its GOT slot) and the derived one
 extern u8* const gBaseVtableGot __asm__("g_7101823B48");
@@ -139,12 +140,6 @@ struct SharedArray {
     TSharedPtr<void>* mData;  // 0x10
 };
 
-struct IdArray {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    u64* mData;     // 0x08
-};
-
 class AssetSource {
 public:
     virtual void Unk00();
@@ -191,19 +186,19 @@ struct FontTextDesc {
     u32 mUnk38[2];      // 0x38
     f32 mUnk40;         // 0x40
     u8 mUnk44[4];
-    FontRef mFont;    // 0x48
-    u32 mFontPage;    // 0x70, which texture of the font, by language
-    u8 mUnk74[0x60];  // 0x74, +0x50 is read by MakeStyleHandle
-    u32 mUnkD4;       // 0xD4
-    u32 mUnkD8;       // 0xD8
-    u32 mUnkDC;       // 0xDC
-    Vec3u mUnkE0;     // 0xE0
-    f32 mUnkEC;       // 0xEC
-    f32 mUnkF0;       // 0xF0
-    f32 mUnkF4;       // 0xF4
-    IdArray mIds;     // 0xF8
-    u32 mOptions;     // 0x108, bits
-    u8 mUnk10C;       // 0x10C
+    FontRef mFont;        // 0x48
+    u32 mFontPage;        // 0x70, which texture of the font, by language
+    u8 mUnk74[0x60];      // 0x74, +0x50 is read by MakeStyleHandle
+    u32 mUnkD4;           // 0xD4
+    u32 mUnkD8;           // 0xD8
+    u32 mUnkDC;           // 0xDC
+    Vec3u mUnkE0;         // 0xE0
+    f32 mUnkEC;           // 0xEC
+    f32 mUnkF0;           // 0xF0
+    f32 mUnkF4;           // 0xF4
+    HeapArray<u64> mIds;  // 0xF8
+    u32 mOptions;         // 0x108, bits
+    u8 mUnk10C;           // 0x10C
 };
 static_assert(__builtin_offsetof(FontTextDesc, mUnkD4) == 0xD4);
 static_assert(__builtin_offsetof(FontTextDesc, mIds) == 0xF8);
@@ -229,27 +224,27 @@ struct FontText {
     u8 mBits0035;           // 0x0035
     u8 mPad0036[2];
     // derived
-    SharedArray mRuns;  // 0x0038
-    u64 mUnk0050;       // 0x0050
-    u32 mUnk0058[2];    // 0x0058
-    f32 mSize;          // 0x0060
-    u32 mUnk0064[2];    // 0x0064
-    f32 mUnk006C;       // 0x006C
-    FontRef mFont;      // 0x0070
-    u8 mUnk0098[0x60];  // 0x0098
-    u32 mUnk00F8;       // 0x00F8
-    u32 mUnk00FC;       // 0x00FC
-    u32 mUnk0100;       // 0x0100
-    Vec3u mUnk0104;     // 0x0104
-    f32 mUnk0110;       // 0x0110
-    f32 mUnk0114;       // 0x0114
-    f32 mUnk0118;       // 0x0118
-    f32 mInverse0118;   // 0x011C, 0 when mUnk0120 is as good as 0
-    f32 mUnk0120;       // 0x0120
-    f32 mInverse0120;   // 0x0124
-    IdArray mIds;       // 0x0128
-    u32 mOptions;       // 0x0138, bits
-    u8 mUnk013C;        // 0x013C
+    SharedArray mRuns;    // 0x0038
+    u64 mUnk0050;         // 0x0050
+    u32 mUnk0058[2];      // 0x0058
+    f32 mSize;            // 0x0060
+    u32 mUnk0064[2];      // 0x0064
+    f32 mUnk006C;         // 0x006C
+    FontRef mFont;        // 0x0070
+    u8 mUnk0098[0x60];    // 0x0098
+    u32 mUnk00F8;         // 0x00F8
+    u32 mUnk00FC;         // 0x00FC
+    u32 mUnk0100;         // 0x0100
+    Vec3u mUnk0104;       // 0x0104
+    f32 mUnk0110;         // 0x0110
+    f32 mUnk0114;         // 0x0114
+    f32 mUnk0118;         // 0x0118
+    f32 mInverse0118;     // 0x011C, 0 when mUnk0120 is as good as 0
+    f32 mUnk0120;         // 0x0120
+    f32 mInverse0120;     // 0x0124
+    HeapArray<u64> mIds;  // 0x0128
+    u32 mOptions;         // 0x0138, bits
+    u8 mUnk013C;          // 0x013C
     u8 mPad013D[3];
     TSharedPtr<void> mRes140;  // 0x0140
     u32 mUnk0150;              // 0x0150

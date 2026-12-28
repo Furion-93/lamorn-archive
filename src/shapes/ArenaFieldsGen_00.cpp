@@ -205,13 +205,9 @@ ArenaSharedRef F_7100C4FE60(ShapeArena* arena) __asm__("Fn_7100C4FE60");
 
 ArenaSharedRef F_7100C50740(ShapeArena* arena) __asm__("Fn_7100C50740");
 // 0x7100C50740
-[[gnu::noinline, gnu::cold]] ArenaSharedRef F_7100C50740(ShapeArena* arena) {
-    return ArenaMakeSharedFields<G_71017DEED8, G_71017DEF10, G_7101825338, 0x40>(
-        arena, [](u8* o) {
-            *(u64*)(o + 0x8) = 0x1344B4AA;
-            *(u64*)(o + 0x10) = 0x0;
-            *(u32*)(o + 0x18) = 0x0;
-        });
+[[gnu::noinline]] ArenaSharedRef F_7100C50740(ShapeArena* arena) {  // hot 100000
+    return ArenaMakeSharedFields<G_71017DEED8, G_71017DEF10, G_7101825338, 0x40>(  // inline ArenaMakeSharedFields
+        arena, [](u8* o) { __builtin_memcpy(o + 0x8, G_71013CB294 + 0x0, 20); });
 }
 
 ArenaSharedRef F_7100C50BA0(ShapeArena* arena) __asm__("Fn_7100C50BA0");
@@ -220,9 +216,7 @@ ArenaSharedRef F_7100C50BA0(ShapeArena* arena) __asm__("Fn_7100C50BA0");
     return ArenaMakeSharedFields<G_71017DF2D0, G_71017DF308, G_7101825338, 0x40>(
         arena, [](u8* o) {
             *(u8*)(o + 0x1C) = 0x0;
-            *(u64*)(o + 0x8) = 0x1344B4AA;
-            *(u64*)(o + 0x10) = 0x0;
-            *(u32*)(o + 0x18) = 0x0;
+            __builtin_memcpy(o + 0x8, G_71013CB294 + 0x0, 20);
         });
 }
 
@@ -248,39 +242,35 @@ ArenaSharedRef F_7100C51AD0(ShapeArena* arena) __asm__("Fn_7100C51AD0");
 [[gnu::noinline]] ArenaSharedRef F_7100C51AD0(ShapeArena* arena) {  // hot 100000
     return ArenaMakeSharedFields<G_71017DF7C8, G_71017DF800, G_7101825338, 0x98>(  // inline ArenaMakeSharedFields
         arena, [](u8* o) {
-            *(u64*)(o + 0x18) = 0x0;
-            *(u64*)(o + 0x20) = 0x0;
-            *(u64*)(o + 0x6A) = 0x0;
-            *(u64*)(o + 0x58) = 0x0;
-            *(u32*)(o + 0x60) = 0x0;
-            *(u64*)(o + 0x64) = 0x0;
-            *(u64*)(o + 0x48) = 0x0;
-            *(u64*)(o + 0x50) = 0x1344B4AA;
-            *(const void**)(o + 0x8) = G_71013A57F2;
-            *(u64*)(o + 0x10) = 0x0;
             *(u64*)(o + 0x28) = 0x0;
             *(u64*)(o + 0x30) = 0x0;
+            *(u64*)(o + 0x20) = 0x0;
+            *(u64*)(o + 0x10) = 0x0;
+            *(u64*)(o + 0x18) = 0x0;
             *(u64*)(o + 0x38) = 0x0;
+            *(u64*)(o + 0x48) = 0x0;
+            *(u64*)(o + 0x50) = *(const u64*)(G_71013CB294 + 0x0);
+            *(const void**)(o + 0x8) = G_71013A57F2;
+            *(u64*)(o + 0x6A) = 0x0;
+            *(u64*)(o + 0x58) = *(const u64*)(G_71013CB294 + 0x8);
             *(u64*)(o + 0x40) = 0x0;
+            *(u32*)(o + 0x60) = *(const u32*)(G_71013CB294 + 0x10);
+            *(u64*)(o + 0x64) = 0x0;
         });
 }
 
 ArenaSharedRef F_7100C52BD0(ShapeArena* arena) __asm__("Fn_7100C52BD0");
 // 0x7100C52BD0
-[[gnu::noinline, gnu::cold]] ArenaSharedRef F_7100C52BD0(ShapeArena* arena) {
-    return ArenaMakeSharedFields<G_71017E05A8, G_71017E05E0, G_7101825338, 0x30>(
+[[gnu::noinline]] ArenaSharedRef F_7100C52BD0(ShapeArena* arena) {  // hot 100000
+    return ArenaMakeSharedFields<G_71017E05A8, G_71017E05E0, G_7101825338, 0x30>(  // inline ArenaMakeSharedFields
         arena, [](u8* o) { *(u32*)(o + 0x8) = 0x0; });
 }
 
 ArenaSharedRef F_7100C54060(ShapeArena* arena) __asm__("Fn_7100C54060");
 // 0x7100C54060
-[[gnu::noinline, gnu::cold]] ArenaSharedRef F_7100C54060(ShapeArena* arena) {
-    return ArenaMakeSharedFields<G_71017E2198, G_71017E21D0, G_7101825338, 0x40>(
-        arena, [](u8* o) {
-            *(u64*)(o + 0x8) = 0x1344B4AA;
-            *(u64*)(o + 0x10) = 0x0;
-            *(u32*)(o + 0x18) = 0x0;
-        });
+[[gnu::noinline]] ArenaSharedRef F_7100C54060(ShapeArena* arena) {  // hot 100000
+    return ArenaMakeSharedFields<G_71017E2198, G_71017E21D0, G_7101825338, 0x40>(  // inline ArenaMakeSharedFields
+        arena, [](u8* o) { __builtin_memcpy(o + 0x8, G_71013CB294 + 0x0, 20); });
 }
 
 ArenaSharedRef F_7100C544C0(ShapeArena* arena) __asm__("Fn_7100C544C0");
@@ -323,24 +313,22 @@ ArenaSharedRef F_7100C56080(ShapeArena* arena) __asm__("Fn_7100C56080");
 [[gnu::noinline, gnu::cold]] ArenaSharedRef F_7100C56080(ShapeArena* arena) {
     return ArenaMakeSharedFields<G_71017E3E00, G_71017E3E78, G_7101825338, 0xA8>(
         arena, [](u8* o) {
-            *(u16*)(o + 0x48) = 0x0;
-            *(u8*)(o + 0x4A) = 0x0;
-            *(u16*)(o + 0x78) = 0x0;
-            *(u32*)(o + 0x18) = 0x0;
-            *(u8*)(o + 0x7A) = 0x0;
-            *(u16*)(o + 0x80) = 0x1;
-            *(u64*)(o + 0x40) = 0x7F7FFFFFFF7FFFFF;
-            *(u64*)(o + 0x70) = 0x7F7FFFFFFF7FFFFF;
-            *(u64*)(o + 0x8) = 0x1344B4AA;
-            *(u64*)(o + 0x10) = 0x0;
+            __builtin_memcpy(o + 0x8, G_71013CB294 + 0x0, 20);
             *(u64*)(o + 0x20) = 0x0;
             *(u64*)(o + 0x28) = 0x0;
             *(u64*)(o + 0x30) = 0x0;
             *(u64*)(o + 0x38) = 0x0;
-            *(u64*)(o + 0x60) = 0x0;
-            *(u64*)(o + 0x68) = 0x0;
+            *(u64*)(o + 0x40) = 0x7F7FFFFFFF7FFFFF;
+            *(u16*)(o + 0x48) = 0x0;
+            *(u8*)(o + 0x4A) = 0x0;
             *(u64*)(o + 0x50) = 0x0;
             *(u64*)(o + 0x58) = 0x0;
+            *(u64*)(o + 0x60) = 0x0;
+            *(u64*)(o + 0x68) = 0x0;
+            *(u64*)(o + 0x70) = 0x7F7FFFFFFF7FFFFF;
+            *(u16*)(o + 0x78) = 0x0;
+            *(u8*)(o + 0x7A) = 0x0;
+            *(u16*)(o + 0x80) = 0x1;
         });
 }
 
@@ -426,8 +414,8 @@ ArenaSharedRef F_7100C5E780(ShapeArena* arena) __asm__("Fn_7100C5E780");
 
 ArenaSharedRef F_7100C5EE90(ShapeArena* arena) __asm__("Fn_7100C5EE90");
 // 0x7100C5EE90
-[[gnu::noinline, gnu::cold]] ArenaSharedRef F_7100C5EE90(ShapeArena* arena) {
-    return ArenaMakeSharedFields<G_71017E7468, G_71017E74E8, G_7101825338, 0x30>(
+[[gnu::noinline]] ArenaSharedRef F_7100C5EE90(ShapeArena* arena) {  // hot 100000
+    return ArenaMakeSharedFields<G_71017E7468, G_71017E74E8, G_7101825338, 0x30>(  // inline ArenaMakeSharedFields
         arena, [](u8* o) { *(u32*)(o + 0x8) = 0x3A83126F; });
 }
 
@@ -476,8 +464,8 @@ ArenaSharedRef F_7100C648D0(ShapeArena* arena) __asm__("Fn_7100C648D0");
 
 ArenaSharedRef F_7100C64E20(ShapeArena* arena) __asm__("Fn_7100C64E20");
 // 0x7100C64E20
-[[gnu::noinline, gnu::cold]] ArenaSharedRef F_7100C64E20(ShapeArena* arena) {
-    return ArenaMakeSharedFields<G_71017E9228, G_71017E92A8, G_7101825338, 0x38>(
+[[gnu::noinline]] ArenaSharedRef F_7100C64E20(ShapeArena* arena) {  // hot 100000
+    return ArenaMakeSharedFields<G_71017E9228, G_71017E92A8, G_7101825338, 0x38>(  // inline ArenaMakeSharedFields
         arena, [](u8* o) {
             *(u8*)(o + 0x16) = 0x0;
             *(u64*)(o + 0x8) = 0x400000003F800000;
@@ -517,13 +505,13 @@ ArenaSharedRef F_7100C663E0(ShapeArena* arena) __asm__("Fn_7100C663E0");
 [[gnu::noinline]] ArenaSharedRef F_7100C663E0(ShapeArena* arena) {  // hot 100000
     return ArenaMakeSharedFields<G_71017E95D0, G_71017E9638, G_7101825338, 0x58>(  // inline ArenaMakeSharedFields
         arena, [](u8* o) {
-            *(const void**)(o + 0x18) = G_71013A57F2;
-            *(u64*)(o + 0x20) = 0x0;
-            *(u32*)(o + 0x30) = 0x1000101;
-            *(u64*)(o + 0x28) = 0x0;
-            *(u16*)(o + 0x34) = 0x101;
             *(u64*)(o + 0x8) = 0x0;
             *(u64*)(o + 0x10) = 0x0;
+            *(const void**)(o + 0x18) = G_71013A57F2;
+            *(u64*)(o + 0x20) = 0x0;
+            *(u64*)(o + 0x28) = 0x0;
+            *(u32*)(o + 0x30) = 0x1000101;
+            *(u16*)(o + 0x34) = 0x101;
         });
 }
 
@@ -539,13 +527,11 @@ ArenaSharedRef F_7100C68D60(ShapeArena* arena) __asm__("Fn_7100C68D60");
 [[gnu::noinline, gnu::cold]] ArenaSharedRef F_7100C68D60(ShapeArena* arena) {
     return ArenaMakeSharedFields<G_71017EC628, G_71017EC6A0, G_7101825338, 0x50>(
         arena, [](u8* o) {
-            *(u32*)(o + 0x24) = 0x0;
-            *(u8*)(o + 0x2A) = 0x0;
-            *(u32*)(o + 0x18) = 0x0;
-            *(u16*)(o + 0x28) = 0x100;
-            *(u64*)(o + 0x8) = 0x1344B4AA;
-            *(u64*)(o + 0x10) = 0x0;
+            __builtin_memcpy(o + 0x8, G_71013CB294 + 0x0, 20);
             *(u64*)(o + 0x1C) = 0x100000000;
+            *(u32*)(o + 0x24) = 0x0;
+            *(u16*)(o + 0x28) = 0x100;
+            *(u8*)(o + 0x2A) = 0x0;
         });
 }
 
@@ -566,36 +552,32 @@ ArenaSharedRef F_7100C6BFC0(ShapeArena* arena) __asm__("Fn_7100C6BFC0");
 [[gnu::noinline, gnu::cold]] ArenaSharedRef F_7100C6BFC0(ShapeArena* arena) {
     return ArenaMakeSharedFields<G_71017EE118, G_71017EE210, G_7101825338, 0xE0>(
         arena, [](u8* o) {
-            *(u8*)(o + 0x30) = 0x0;
-            *(u16*)(o + 0x50) = 0x0;
-            *(u64*)(o + 0x1C) = 0x1344B4AA;
-            *(u32*)(o + 0x18) = 0x0;
-            *(u64*)(o + 0x24) = 0x0;
-            *(u32*)(o + 0x2C) = 0x0;
+            *(u64*)(o + 0x1C) = *(const u64*)(G_71013CB294 + 0x0);
+            __builtin_memcpy(o + 0x8, G_71013CB294 + 0x0, 20);
+            *(u32*)(o + 0x2C) = *(const u32*)(G_71013CB294 + 0x10);
+            *(u64*)(o + 0x24) = *(const u64*)(G_71013CB294 + 0x8);
             *(u8*)(o + 0x52) = 0x0;
-            *(u64*)(o + 0x54) = 0x1344B4AA;
-            *(u8*)(o + 0xA8) = 0x1;
-            *(u32*)(o + 0xA9) = 0x0;
-            *(u16*)(o + 0xAD) = 0x1;
-            *(u8*)(o + 0xAF) = 0x1;
-            *(u8*)(o + 0xB8) = 0x0;
-            *(u64*)(o + 0xB0) = 0x0;
-            *(u64*)(o + 0x8) = 0x1344B4AA;
-            *(u64*)(o + 0x10) = 0x0;
+            *(u8*)(o + 0x30) = 0x0;
             *(u64*)(o + 0x34) = 0x4120000040800000;
             *(u64*)(o + 0x3C) = 0x41F000003E800000;
             *(u32*)(o + 0x44) = 0x2;
+            *(u64*)(o + 0x90) = 0x4000000041800000;
             *(u64*)(o + 0x48) = 0x4000000041200000;
-            *(u32*)(o + 0x64) = 0x0;
-            *(u64*)(o + 0x5C) = 0x0;
-            *(u64*)(o + 0x68) = 0x0;
             *(u64*)(o + 0x70) = 0x4170000000000000;
+            *(u16*)(o + 0x50) = 0x0;
+            *(u64*)(o + 0x68) = 0x0;
+            __builtin_memcpy(o + 0x54, G_71013CB294 + 0x0, 20);
+            *(u8*)(o + 0xB8) = 0x0;
             *(u64*)(o + 0x78) = 0x4170000041200000;
+            *(u8*)(o + 0xA8) = 0x1;
             *(u64*)(o + 0x80) = 0x40A0000040A00000;
             *(u64*)(o + 0x88) = 0x4100000040A00000;
-            *(u64*)(o + 0x90) = 0x4000000041800000;
             *(u64*)(o + 0x98) = 0x41200000;
             *(u64*)(o + 0xA0) = 0x101000041700000;
+            *(u8*)(o + 0xAF) = 0x1;
+            *(u64*)(o + 0xB0) = 0x0;
+            *(u32*)(o + 0xA9) = 0x0;
+            *(u16*)(o + 0xAD) = 0x1;
         });
 }
 
@@ -626,25 +608,21 @@ ArenaSharedRef F_7100C71300(ShapeArena* arena) __asm__("Fn_7100C71300");
 
 ArenaSharedRef F_7100C73410(ShapeArena* arena) __asm__("Fn_7100C73410");
 // 0x7100C73410
-[[gnu::noinline, gnu::cold]] ArenaSharedRef F_7100C73410(ShapeArena* arena) {
-    return ArenaMakeSharedFields<G_71017F2A40, G_71017F2AB0, G_7101825338, 0x40>(
+[[gnu::noinline]] ArenaSharedRef F_7100C73410(ShapeArena* arena) {  // hot 100000
+    return ArenaMakeSharedFields<G_71017F2A40, G_71017F2AB0, G_7101825338, 0x40>(  // inline ArenaMakeSharedFields
         arena, [](u8* o) {
-            *(u64*)(o + 0x8) = 0x1344B4AA;
-            *(u64*)(o + 0x10) = 0x0;
-            *(u32*)(o + 0x18) = 0x0;
+            __builtin_memcpy(o + 0x8, G_71013CB294 + 0x0, 20);
             *(u32*)(o + 0x1C) = 0x0;
         });
 }
 
 ArenaSharedRef F_7100C738E0(ShapeArena* arena) __asm__("Fn_7100C738E0");
 // 0x7100C738E0
-[[gnu::noinline, gnu::cold]] ArenaSharedRef F_7100C738E0(ShapeArena* arena) {
-    return ArenaMakeSharedFields<G_71017F2B10, G_71017F2B80, G_7101825338, 0x40>(
+[[gnu::noinline]] ArenaSharedRef F_7100C738E0(ShapeArena* arena) {  // hot 100000
+    return ArenaMakeSharedFields<G_71017F2B10, G_71017F2B80, G_7101825338, 0x40>(  // inline ArenaMakeSharedFields
         arena, [](u8* o) {
+            __builtin_memcpy(o + 0x8, G_71013CB294 + 0x0, 20);
             *(u8*)(o + 0x1C) = 0x0;
-            *(u32*)(o + 0x18) = 0x0;
-            *(u64*)(o + 0x8) = 0x1344B4AA;
-            *(u64*)(o + 0x10) = 0x0;
         });
 }
 
@@ -660,14 +638,14 @@ ArenaSharedRef F_7100C76EA0(ShapeArena* arena) __asm__("Fn_7100C76EA0");
 [[gnu::noinline, gnu::cold]] ArenaSharedRef F_7100C76EA0(ShapeArena* arena) {
     return ArenaMakeSharedFields<G_71017F3290, G_71017F3330, G_7101825338, 0x60>(
         arena, [](u8* o) {
-            *(u16*)(o + 0x30) = 0x0;
-            *(u64*)(o + 0x28) = 0x7F7FFFFFFF7FFFFF;
-            *(u8*)(o + 0x32) = 0x0;
-            *(u32*)(o + 0x38) = 0x0;
             *(u64*)(o + 0x8) = 0x0;
             *(u64*)(o + 0x10) = 0x0;
             *(u64*)(o + 0x18) = 0x0;
             *(u64*)(o + 0x20) = 0x0;
+            *(u64*)(o + 0x28) = 0x7F7FFFFFFF7FFFFF;
+            *(u16*)(o + 0x30) = 0x0;
+            *(u8*)(o + 0x32) = 0x0;
+            *(u32*)(o + 0x38) = 0x0;
         });
 }
 
@@ -687,8 +665,8 @@ ArenaSharedRef F_7100C77600(ShapeArena* arena) __asm__("Fn_7100C77600");
 
 ArenaSharedRef F_7100C77AD0(ShapeArena* arena) __asm__("Fn_7100C77AD0");
 // 0x7100C77AD0
-[[gnu::noinline, gnu::cold]] ArenaSharedRef F_7100C77AD0(ShapeArena* arena) {
-    return ArenaMakeSharedFields<G_71017F3760, G_71017F37F8, G_7101825338, 0x30>(
+[[gnu::noinline]] ArenaSharedRef F_7100C77AD0(ShapeArena* arena) {  // hot 100000
+    return ArenaMakeSharedFields<G_71017F3760, G_71017F37F8, G_7101825338, 0x30>(  // inline ArenaMakeSharedFields
         arena, [](u8* o) { *(u32*)(o + 0x8) = 0x0; });
 }
 
@@ -706,13 +684,11 @@ ArenaSharedRef F_7100C781B0(ShapeArena* arena) __asm__("Fn_7100C781B0");
         arena, [](u8* o) {
             *(u64*)(o + 0x8) = 0x0;
             *(u64*)(o + 0x10) = 0x0;
-            *(u16*)(o + 0x44) = 0x1;
-            *(u32*)(o + 0x38) = 0x0;
-            *(u64*)(o + 0x3C) = 0x200000000;
             *(u64*)(o + 0x18) = 0x0;
             *(u64*)(o + 0x20) = 0x0;
-            *(u64*)(o + 0x28) = 0x1344B4AA;
-            *(u64*)(o + 0x30) = 0x0;
+            __builtin_memcpy(o + 0x28, G_71013CB294 + 0x0, 20);
+            *(u64*)(o + 0x3C) = 0x200000000;
+            *(u16*)(o + 0x44) = 0x1;
         });
 }
 
@@ -730,33 +706,33 @@ ArenaSharedRef F_7100C7A8A0(ShapeArena* arena) __asm__("Fn_7100C7A8A0");
         arena, [](u8* o) {
             *(u64*)(o + 0x8) = 0x0;
             *(u64*)(o + 0x10) = 0x0;
+            *(u64*)(o + 0x18) = 0x0;
+            *(u64*)(o + 0x20) = 0x0;
             *(u64*)(o + 0x28) = 0x7F7FFFFFFF7FFFFF;
             *(u16*)(o + 0x30) = 0x0;
             *(u8*)(o + 0x32) = 0x0;
-            *(u64*)(o + 0x58) = 0x7F7FFFFFFF7FFFFF;
-            *(u16*)(o + 0x60) = 0x0;
-            *(u8*)(o + 0x62) = 0x0;
-            *(u64*)(o + 0x88) = 0x7F7FFFFFFF7FFFFF;
-            *(u16*)(o + 0x90) = 0x0;
-            *(u8*)(o + 0x92) = 0x0;
-            *(u32*)(o + 0x98) = 0x0;
-            *(u64*)(o + 0x18) = 0x0;
-            *(u64*)(o + 0x20) = 0x0;
             *(u64*)(o + 0x38) = 0x0;
             *(u64*)(o + 0x40) = 0x0;
             *(u64*)(o + 0x48) = 0x0;
             *(u64*)(o + 0x50) = 0x0;
-            *(u64*)(o + 0x78) = 0x0;
-            *(u64*)(o + 0x80) = 0x0;
+            *(u64*)(o + 0x58) = 0x7F7FFFFFFF7FFFFF;
+            *(u16*)(o + 0x60) = 0x0;
+            *(u8*)(o + 0x62) = 0x0;
             *(u64*)(o + 0x68) = 0x0;
             *(u64*)(o + 0x70) = 0x0;
+            *(u64*)(o + 0x78) = 0x0;
+            *(u64*)(o + 0x80) = 0x0;
+            *(u64*)(o + 0x88) = 0x7F7FFFFFFF7FFFFF;
+            *(u16*)(o + 0x90) = 0x0;
+            *(u8*)(o + 0x92) = 0x0;
+            *(u32*)(o + 0x98) = 0x0;
         });
 }
 
 ArenaSharedRef F_7100C7C1B0(ShapeArena* arena) __asm__("Fn_7100C7C1B0");
 // 0x7100C7C1B0
-[[gnu::noinline, gnu::cold]] ArenaSharedRef F_7100C7C1B0(ShapeArena* arena) {
-    return ArenaMakeSharedFields<G_71017F5F30, G_71017F5FC8, G_7101825338, 0x38>(
+[[gnu::noinline]] ArenaSharedRef F_7100C7C1B0(ShapeArena* arena) {  // hot 100000
+    return ArenaMakeSharedFields<G_71017F5F30, G_71017F5FC8, G_7101825338, 0x38>(  // inline ArenaMakeSharedFields
         arena, [](u8* o) { *(u64*)(o + 0x8) = 0x0; *(u64*)(o + 0x10) = 0x0; });
 }
 
@@ -789,16 +765,16 @@ ArenaSharedRef F_7100C7E760(ShapeArena* arena) __asm__("Fn_7100C7E760");
 [[gnu::noinline, gnu::cold]] ArenaSharedRef F_7100C7E760(ShapeArena* arena) {
     return ArenaMakeSharedFields<G_71017F6DE0, G_71017F6E88, G_7101825338, 0x68>(
         arena, [](u8* o) {
-            *(u16*)(o + 0x30) = 0x0;
-            *(u64*)(o + 0x28) = 0x7F7FFFFFFF7FFFFF;
-            *(u8*)(o + 0x32) = 0x0;
-            *(u64*)(o + 0x38) = 0x0;
-            *(u32*)(o + 0x40) = 0x0;
-            *(u16*)(o + 0x44) = 0x1;
             *(u64*)(o + 0x8) = 0x0;
             *(u64*)(o + 0x10) = 0x0;
             *(u64*)(o + 0x18) = 0x0;
             *(u64*)(o + 0x20) = 0x0;
+            *(u64*)(o + 0x28) = 0x7F7FFFFFFF7FFFFF;
+            *(u16*)(o + 0x30) = 0x0;
+            *(u8*)(o + 0x32) = 0x0;
+            *(u64*)(o + 0x38) = 0x0;
+            *(u32*)(o + 0x40) = 0x0;
+            *(u16*)(o + 0x44) = 0x1;
         });
 }
 
@@ -809,26 +785,26 @@ ArenaSharedRef F_7100C7F8B0(ShapeArena* arena) __asm__("Fn_7100C7F8B0");
         arena, [](u8* o) {
             *(u64*)(o + 0x8) = 0x0;
             *(u64*)(o + 0x10) = 0x0;
+            *(u64*)(o + 0x18) = 0x0;
+            *(u64*)(o + 0x20) = 0x0;
             *(u64*)(o + 0x28) = 0x7F7FFFFFFF7FFFFF;
             *(u16*)(o + 0x30) = 0x0;
             *(u8*)(o + 0x32) = 0x0;
-            *(u64*)(o + 0x58) = 0x7F7FFFFFFF7FFFFF;
-            *(u16*)(o + 0x60) = 0x0;
-            *(u8*)(o + 0x62) = 0x0;
-            *(u64*)(o + 0x88) = 0x7F7FFFFFFF7FFFFF;
-            *(u16*)(o + 0x90) = 0x0;
-            *(u8*)(o + 0x92) = 0x0;
-            *(u16*)(o + 0x98) = 0x0;
-            *(u64*)(o + 0x18) = 0x0;
-            *(u64*)(o + 0x20) = 0x0;
             *(u64*)(o + 0x38) = 0x0;
             *(u64*)(o + 0x40) = 0x0;
             *(u64*)(o + 0x48) = 0x0;
             *(u64*)(o + 0x50) = 0x0;
-            *(u64*)(o + 0x78) = 0x0;
-            *(u64*)(o + 0x80) = 0x0;
+            *(u64*)(o + 0x58) = 0x7F7FFFFFFF7FFFFF;
+            *(u16*)(o + 0x60) = 0x0;
+            *(u8*)(o + 0x62) = 0x0;
             *(u64*)(o + 0x68) = 0x0;
             *(u64*)(o + 0x70) = 0x0;
+            *(u64*)(o + 0x78) = 0x0;
+            *(u64*)(o + 0x80) = 0x0;
+            *(u64*)(o + 0x88) = 0x7F7FFFFFFF7FFFFF;
+            *(u16*)(o + 0x90) = 0x0;
+            *(u8*)(o + 0x92) = 0x0;
+            *(u16*)(o + 0x98) = 0x0;
         });
 }
 
@@ -861,15 +837,15 @@ ArenaSharedRef F_7100C80F80(ShapeArena* arena) __asm__("Fn_7100C80F80");
 
 ArenaSharedRef F_7100C815E0(ShapeArena* arena) __asm__("Fn_7100C815E0");
 // 0x7100C815E0
-[[gnu::noinline, gnu::cold]] ArenaSharedRef F_7100C815E0(ShapeArena* arena) {
-    return ArenaMakeSharedFields<G_71017F7618, G_71017F7688, G_7101825338, 0x38>(
+[[gnu::noinline]] ArenaSharedRef F_7100C815E0(ShapeArena* arena) {  // hot 100000
+    return ArenaMakeSharedFields<G_71017F7618, G_71017F7688, G_7101825338, 0x38>(  // inline ArenaMakeSharedFields
         arena, [](u8* o) { *(u64*)(o + 0x8) = 0x0; *(u64*)(o + 0x10) = 0x3F80000000000000; });
 }
 
 ArenaSharedRef F_7100C81B50(ShapeArena* arena) __asm__("Fn_7100C81B50");
 // 0x7100C81B50
-[[gnu::noinline, gnu::cold]] ArenaSharedRef F_7100C81B50(ShapeArena* arena) {
-    return ArenaMakeSharedFields<G_71017F76E8, G_71017F7758, G_7101825338, 0x40>(
+[[gnu::noinline]] ArenaSharedRef F_7100C81B50(ShapeArena* arena) {  // hot 100000
+    return ArenaMakeSharedFields<G_71017F76E8, G_71017F7758, G_7101825338, 0x40>(  // inline ArenaMakeSharedFields
         arena, [](u8* o) {
             *(u64*)(o + 0x8) = 0x0;
             *(u64*)(o + 0x10) = 0x3F00000000000000;
@@ -882,45 +858,43 @@ ArenaSharedRef F_7100C82B50(ShapeArena* arena) __asm__("Fn_7100C82B50");
 [[gnu::noinline, gnu::cold]] ArenaSharedRef F_7100C82B50(ShapeArena* arena) {
     return ArenaMakeSharedFields<G_71017F7CA8, G_71017F7D90, G_7101825338, 0x130>(
         arena, [](u8* o) {
-            *(u64*)(o + 0x34) = 0x0;
-            *(u64*)(o + 0x3C) = 0x0;
-            *(u64*)(o + 0x44) = 0x0;
-            *(u32*)(o + 0x18) = 0x0;
-            *(u64*)(o + 0x4C) = 0x0;
-            *(u32*)(o + 0x30) = 0x3F800000;
-            *(u64*)(o + 0x54) = 0x0;
-            *(u64*)(o + 0x5C) = 0x0;
-            *(u32*)(o + 0x64) = 0x0;
-            *(u16*)(o + 0x70) = 0x0;
-            *(u8*)(o + 0x72) = 0x0;
-            *(u16*)(o + 0xA0) = 0x0;
-            *(u8*)(o + 0xA2) = 0x0;
-            *(u16*)(o + 0xD0) = 0x0;
-            *(u8*)(o + 0xD2) = 0x0;
-            *(u8*)(o + 0x10C) = 0x0;
-            *(u32*)(o + 0x108) = 0x0;
+            __builtin_memcpy(o + 0x8, G_71013CB294 + 0x0, 20);
+            *(u16*)(o + 0x1C) = 0x101;
             *(u64*)(o + 0x20) = 0x3F800000;
             *(u64*)(o + 0x28) = 0x0;
+            *(u32*)(o + 0x30) = 0x3F800000;
+            *(u64*)(o + 0x4C) = 0x0;
+            *(u64*)(o + 0x34) = 0x0;
+            *(u64*)(o + 0x44) = 0x0;
+            *(u64*)(o + 0x3C) = 0x0;
+            *(u64*)(o + 0x54) = 0x0;
+            *(u32*)(o + 0x64) = 0x0;
+            *(u64*)(o + 0x5C) = 0x0;
             *(u64*)(o + 0x68) = 0x7F7FFFFFFF7FFFFF;
-            *(u64*)(o + 0x98) = 0x7F7FFFFFFF7FFFFF;
-            *(u64*)(o + 0xC8) = 0x7F7FFFFFFF7FFFFF;
-            *(u64*)(o + 0xD8) = 0x0;
-            *(u64*)(o + 0xE0) = 0x4334000043340000;
-            *(u64*)(o + 0x8) = 0x1344B4AA;
-            *(u64*)(o + 0x10) = 0x0;
-            *(u16*)(o + 0x1C) = 0x101;
-            *(u64*)(o + 0xE8) = 0x4120000041200000;
-            *(u64*)(o + 0xF0) = 0x0;
+            *(u16*)(o + 0x70) = 0x0;
             *(u64*)(o + 0x78) = 0x0;
-            *(u64*)(o + 0x80) = 0x0;
             *(u64*)(o + 0x88) = 0x0;
             *(u64*)(o + 0x90) = 0x0;
-            *(u64*)(o + 0xA8) = 0x0;
-            *(u64*)(o + 0xB0) = 0x0;
+            *(u64*)(o + 0x98) = 0x7F7FFFFFFF7FFFFF;
+            *(u8*)(o + 0x72) = 0x0;
+            *(u64*)(o + 0x80) = 0x0;
+            *(u16*)(o + 0xA0) = 0x0;
+            *(u8*)(o + 0xA2) = 0x0;
             *(u64*)(o + 0xB8) = 0x0;
+            *(u64*)(o + 0xA8) = 0x0;
             *(u64*)(o + 0xC0) = 0x0;
+            *(u64*)(o + 0xC8) = 0x7F7FFFFFFF7FFFFF;
+            *(u16*)(o + 0xD0) = 0x0;
+            *(u64*)(o + 0xB0) = 0x0;
+            *(u8*)(o + 0xD2) = 0x0;
+            *(u64*)(o + 0xE0) = 0x4334000043340000;
+            *(u64*)(o + 0xD8) = 0x0;
+            *(u64*)(o + 0xE8) = 0x4120000041200000;
+            *(u64*)(o + 0xF0) = 0x0;
             *(u64*)(o + 0xF8) = 0x425C00003F800000;
             *(u64*)(o + 0x100) = 0x3F8000003E99999A;
+            *(u8*)(o + 0x10C) = 0x0;
+            *(u32*)(o + 0x108) = 0x0;
         });
 }
 
@@ -929,56 +903,53 @@ ArenaSharedRef F_7100C838A0(ShapeArena* arena) __asm__("Fn_7100C838A0");
 [[gnu::noinline]] ArenaSharedRef F_7100C838A0(ShapeArena* arena) {  // hot 100000
     return ArenaMakeSharedFields<G_71017F88D8, G_71017F8AC8, G_7101825338, 0xB8>(  // inline ArenaMakeSharedFields
         arena, [](u8* o) {
-            *(u64*)(o + 0x38) = 0x0;
-            *(u16*)(o + 0x40) = 0x1;
-            *(u8*)(o + 0x42) = 0x1;
-            *(u32*)(o + 0x43) = 0x0;
-            *(u8*)(o + 0x54) = 0x0;
-            *(u64*)(o + 0x4C) = 0x0;
-            *(u64*)(o + 0x8C) = 0x0;
+            *(u64*)(o + 0x20) = 0x0;
+            *(u64*)(o + 0x18) = 0x0;
+            *(u64*)(o + 0x10) = 0x0;
+            *(u64*)(o + 0x8) = 0x0;
             *(const void**)(o + 0x28) = G_71013A57F2;
             *(u64*)(o + 0x30) = 0x0;
+            *(u16*)(o + 0x40) = 0x1;
+            *(u64*)(o + 0x38) = 0x0;
+            *(u8*)(o + 0x42) = 0x1;
+            *(u32*)(o + 0x43) = 0x0;
             *(u16*)(o + 0x47) = 0x100;
-            *(u32*)(o + 0x88) = 0x0;
-            *(u32*)(o + 0x94) = 0x101;
-            *(u64*)(o + 0x8) = 0x0;
-            *(u64*)(o + 0x10) = 0x0;
-            *(u64*)(o + 0x18) = 0x0;
-            *(u64*)(o + 0x20) = 0x0;
+            *(u8*)(o + 0x54) = 0x0;
+            *(u64*)(o + 0x4C) = 0x0;
             *(u64*)(o + 0x68) = 0x0;
-            *(u64*)(o + 0x70) = 0x0;
             *(u64*)(o + 0x58) = 0x0;
             *(u64*)(o + 0x60) = 0x0;
-            *(u64*)(o + 0x78) = 0x1344B4AA;
-            *(u64*)(o + 0x80) = 0x0;
+            *(u64*)(o + 0x70) = 0x0;
+            __builtin_memcpy(o + 0x78, G_71013CB294 + 0x0, 20);
+            *(u64*)(o + 0x8C) = 0x0;
+            *(u32*)(o + 0x94) = 0x101;
         });
 }
 
 ArenaSharedRef F_7100C847D0(ShapeArena* arena) __asm__("Fn_7100C847D0");
 // 0x7100C847D0
-[[gnu::noinline, gnu::cold]] ArenaSharedRef F_7100C847D0(ShapeArena* arena) {
-    return ArenaMakeSharedFields<G_71017F91D0, G_71017F93D0, G_7101825338, 0x90>(
+[[gnu::noinline]] ArenaSharedRef F_7100C847D0(ShapeArena* arena) {  // hot 100000
+    return ArenaMakeSharedFields<G_71017F91D0, G_71017F93D0, G_7101825338, 0x90>(  // inline ArenaMakeSharedFields
         arena, [](u8* o) {
+            *(u64*)(o + 0x18) = 0x0;
+            *(u64*)(o + 0x35) = 0x0;
+            *(u64*)(o + 0x8) = 0x0;
+            *(u64*)(o + 0x30) = 0x0;
+            *(u64*)(o + 0x28) = 0x0;
+            *(u64*)(o + 0x20) = 0x0;
+            *(u64*)(o + 0x10) = 0x0;
+            *(u16*)(o + 0x3D) = 0x1;
             *(u32*)(o + 0x40) = 0x0;
+            *(u8*)(o + 0x3F) = 0x1;
+            *(u32*)(o + 0x6C) = 0x0;
+            *(u8*)(o + 0x4C) = 0x1;
+            *(u64*)(o + 0x50) = 0x0;
             *(u16*)(o + 0x45) = 0x101;
             *(u8*)(o + 0x44) = 0x0;
+            __builtin_memcpy(o + 0x58, G_71013CB294 + 0x0, 16);
             *(u8*)(o + 0x4B) = 0x0;
-            *(u16*)(o + 0x3D) = 0x1;
-            *(u8*)(o + 0x3F) = 0x1;
-            *(u8*)(o + 0x4C) = 0x1;
             *(u32*)(o + 0x47) = 0x0;
-            *(u64*)(o + 0x60) = 0x0;
-            *(u32*)(o + 0x68) = 0x0;
-            *(u32*)(o + 0x6C) = 0x0;
-            *(u64*)(o + 0x8) = 0x0;
-            *(u64*)(o + 0x10) = 0x0;
-            *(u64*)(o + 0x18) = 0x0;
-            *(u64*)(o + 0x20) = 0x0;
-            *(u64*)(o + 0x28) = 0x0;
-            *(u64*)(o + 0x30) = 0x0;
-            *(u64*)(o + 0x35) = 0x0;
-            *(u64*)(o + 0x50) = 0x0;
-            *(u64*)(o + 0x58) = 0x1344B4AA;
+            *(u32*)(o + 0x68) = *(const u32*)(G_71013CB294 + 0x10);
         });
 }
 
@@ -987,22 +958,22 @@ ArenaSharedRef F_7100C85150(ShapeArena* arena) __asm__("Fn_7100C85150");
 [[gnu::noinline, gnu::cold]] ArenaSharedRef F_7100C85150(ShapeArena* arena) {
     return ArenaMakeSharedFields<G_71017F9950, G_71017F9B40, G_7101825338, 0xA0>(
         arena, [](u8* o) {
-            *(u64*)(o + 0x58) = 0x3F0000003F000000;
-            *(u64*)(o + 0x64) = 0x3F80000000000000;
-            *(u64*)(o + 0x38) = 0x0;
-            *(u64*)(o + 0x3F) = 0x0;
-            *(u32*)(o + 0x60) = 0x0;
-            *(u32*)(o + 0x6C) = 0x3F800000;
-            *(u64*)(o + 0x76) = 0x0;
-            *(u64*)(o + 0x70) = 0x0;
-            *(u64*)(o + 0x8) = 0x0;
-            *(u64*)(o + 0x10) = 0x0;
-            *(u64*)(o + 0x18) = 0x0;
             *(u64*)(o + 0x20) = 0x0;
+            *(u64*)(o + 0x10) = 0x0;
+            *(u64*)(o + 0x8) = 0x0;
+            *(u64*)(o + 0x18) = 0x0;
             *(u64*)(o + 0x28) = 0x0;
             *(u64*)(o + 0x30) = 0x0;
             *(u64*)(o + 0x48) = 0x0;
             *(u64*)(o + 0x50) = 0x0;
+            *(u64*)(o + 0x38) = 0x0;
+            *(u64*)(o + 0x3F) = 0x0;
+            *(u64*)(o + 0x58) = 0x3F0000003F000000;
+            *(u32*)(o + 0x60) = 0x0;
+            *(u64*)(o + 0x64) = 0x3F80000000000000;
+            *(u32*)(o + 0x6C) = 0x3F800000;
+            *(u64*)(o + 0x76) = 0x0;
+            *(u64*)(o + 0x70) = 0x0;
         });
 }
 
@@ -1013,25 +984,25 @@ ArenaSharedRef F_7100C859B0(ShapeArena* arena) __asm__("Fn_7100C859B0");
         arena, [](u8* o) {
             *(u64*)(o + 0x8) = 0x0;
             *(u64*)(o + 0x10) = 0x0;
+            *(u64*)(o + 0x18) = 0x0;
+            *(u64*)(o + 0x20) = 0x0;
             *(u64*)(o + 0x28) = 0x7F7FFFFFFF7FFFFF;
             *(u16*)(o + 0x30) = 0x0;
             *(u8*)(o + 0x32) = 0x0;
-            *(u64*)(o + 0x58) = 0x7F7FFFFFFF7FFFFF;
-            *(u16*)(o + 0x60) = 0x0;
-            *(u8*)(o + 0x62) = 0x0;
-            *(u64*)(o + 0x88) = 0x7F7FFFFFFF7FFFFF;
-            *(u16*)(o + 0x90) = 0x0;
-            *(u8*)(o + 0x92) = 0x0;
-            *(u64*)(o + 0x18) = 0x0;
-            *(u64*)(o + 0x20) = 0x0;
             *(u64*)(o + 0x38) = 0x0;
             *(u64*)(o + 0x40) = 0x0;
             *(u64*)(o + 0x48) = 0x0;
             *(u64*)(o + 0x50) = 0x0;
-            *(u64*)(o + 0x78) = 0x0;
-            *(u64*)(o + 0x80) = 0x0;
+            *(u64*)(o + 0x58) = 0x7F7FFFFFFF7FFFFF;
+            *(u16*)(o + 0x60) = 0x0;
+            *(u8*)(o + 0x62) = 0x0;
             *(u64*)(o + 0x68) = 0x0;
             *(u64*)(o + 0x70) = 0x0;
+            *(u64*)(o + 0x78) = 0x0;
+            *(u64*)(o + 0x80) = 0x0;
+            *(u64*)(o + 0x88) = 0x7F7FFFFFFF7FFFFF;
+            *(u16*)(o + 0x90) = 0x0;
+            *(u8*)(o + 0x92) = 0x0;
         });
 }
 
@@ -1121,8 +1092,8 @@ ArenaSharedRef F_7100C8E710(ShapeArena* arena) __asm__("Fn_7100C8E710");
 
 ArenaSharedRef F_7100C8EA60(ShapeArena* arena) __asm__("Fn_7100C8EA60");
 // 0x7100C8EA60
-[[gnu::noinline, gnu::cold]] ArenaSharedRef F_7100C8EA60(ShapeArena* arena) {
-    return ArenaMakeSharedFields<G_71017FD580, G_71017FD5F8, G_7101825338, 0x40>(
+[[gnu::noinline]] ArenaSharedRef F_7100C8EA60(ShapeArena* arena) {  // hot 100000
+    return ArenaMakeSharedFields<G_71017FD580, G_71017FD5F8, G_7101825338, 0x40>(  // inline ArenaMakeSharedFields
         arena, [](u8* o) {
             *(u64*)(o + 0x8) = 0x0;
             *(u64*)(o + 0x10) = 0x0;
@@ -1132,8 +1103,8 @@ ArenaSharedRef F_7100C8EA60(ShapeArena* arena) __asm__("Fn_7100C8EA60");
 
 ArenaSharedRef F_7100C8EFE0(ShapeArena* arena) __asm__("Fn_7100C8EFE0");
 // 0x7100C8EFE0
-[[gnu::noinline, gnu::cold]] ArenaSharedRef F_7100C8EFE0(ShapeArena* arena) {
-    return ArenaMakeSharedFields<G_71017FD730, G_71017FD7A8, G_7101825338, 0x38>(
+[[gnu::noinline]] ArenaSharedRef F_7100C8EFE0(ShapeArena* arena) {  // hot 100000
+    return ArenaMakeSharedFields<G_71017FD730, G_71017FD7A8, G_7101825338, 0x38>(  // inline ArenaMakeSharedFields
         arena, [](u8* o) {
             *(u64*)(o + 0x8) = 0x4120000000000000;
             *(u32*)(o + 0x10) = 0x3E800000;
@@ -1146,20 +1117,20 @@ ArenaSharedRef F_7100C92130(ShapeArena* arena) __asm__("Fn_7100C92130");
 [[gnu::noinline, gnu::cold]] ArenaSharedRef F_7100C92130(ShapeArena* arena) {
     return ArenaMakeSharedFields<G_7101801FB0, G_7101802028, G_7101825338, 0x88>(
         arena, [](u8* o) {
-            *(u64*)(o + 0x28) = 0x7F7FFFFFFF7FFFFF;
-            *(u16*)(o + 0x30) = 0x0;
-            *(u8*)(o + 0x32) = 0x0;
-            *(u64*)(o + 0x58) = 0x3E80000000000000;
-            *(u16*)(o + 0x60) = 0x0;
-            *(u8*)(o + 0x62) = 0x0;
             *(u64*)(o + 0x8) = 0x0;
             *(u64*)(o + 0x10) = 0x0;
             *(u64*)(o + 0x18) = 0x0;
             *(u64*)(o + 0x20) = 0x0;
+            *(u64*)(o + 0x28) = 0x7F7FFFFFFF7FFFFF;
+            *(u16*)(o + 0x30) = 0x0;
+            *(u8*)(o + 0x32) = 0x0;
             *(u64*)(o + 0x38) = 0x0;
             *(u64*)(o + 0x40) = 0x0;
             *(u64*)(o + 0x48) = 0x0;
             *(u64*)(o + 0x50) = 0x0;
+            *(u64*)(o + 0x58) = 0x3E80000000000000;
+            *(u16*)(o + 0x60) = 0x0;
+            *(u8*)(o + 0x62) = 0x0;
         });
 }
 
@@ -1175,16 +1146,14 @@ ArenaSharedRef F_7100C95BD0(ShapeArena* arena) __asm__("Fn_7100C95BD0");
 [[gnu::noinline, gnu::cold]] ArenaSharedRef F_7100C95BD0(ShapeArena* arena) {
     return ArenaMakeSharedFields<G_7101802F18, G_7101802F88, G_7101825338, 0x70>(
         arena, [](u8* o) {
-            *(u16*)(o + 0x48) = 0x0;
-            *(u8*)(o + 0x4A) = 0x0;
-            *(u32*)(o + 0x18) = 0x0;
-            *(u64*)(o + 0x8) = 0x1344B4AA;
-            *(u64*)(o + 0x10) = 0x0;
-            *(u64*)(o + 0x40) = 0x7F7FFFFFFF7FFFFF;
+            __builtin_memcpy(o + 0x8, G_71013CB294 + 0x0, 20);
             *(u64*)(o + 0x20) = 0x0;
             *(u64*)(o + 0x28) = 0x0;
             *(u64*)(o + 0x30) = 0x0;
             *(u64*)(o + 0x38) = 0x0;
+            *(u64*)(o + 0x40) = 0x7F7FFFFFFF7FFFFF;
+            *(u16*)(o + 0x48) = 0x0;
+            *(u8*)(o + 0x4A) = 0x0;
         });
 }
 
@@ -1193,16 +1162,14 @@ ArenaSharedRef F_7100C966C0(ShapeArena* arena) __asm__("Fn_7100C966C0");
 [[gnu::noinline, gnu::cold]] ArenaSharedRef F_7100C966C0(ShapeArena* arena) {
     return ArenaMakeSharedFields<G_7101802FE8, G_7101803058, G_7101825338, 0x70>(
         arena, [](u8* o) {
-            *(u16*)(o + 0x48) = 0x0;
-            *(u8*)(o + 0x4A) = 0x0;
-            *(u32*)(o + 0x18) = 0x0;
-            *(u64*)(o + 0x8) = 0x1344B4AA;
-            *(u64*)(o + 0x10) = 0x0;
-            *(u64*)(o + 0x40) = 0x7F7FFFFFFF7FFFFF;
+            __builtin_memcpy(o + 0x8, G_71013CB294 + 0x0, 20);
             *(u64*)(o + 0x20) = 0x0;
             *(u64*)(o + 0x28) = 0x0;
             *(u64*)(o + 0x30) = 0x0;
             *(u64*)(o + 0x38) = 0x0;
+            *(u64*)(o + 0x40) = 0x7F7FFFFFFF7FFFFF;
+            *(u16*)(o + 0x48) = 0x0;
+            *(u8*)(o + 0x4A) = 0x0;
         });
 }
 
@@ -1221,14 +1188,12 @@ ArenaSharedRef F_7100C97F10(ShapeArena* arena) __asm__("Fn_7100C97F10");
 [[gnu::noinline, gnu::cold]] ArenaSharedRef F_7100C97F10(ShapeArena* arena) {
     return ArenaMakeSharedFields<G_7101804798, G_7101804828, G_7101825338, 0x50>(
         arena, [](u8* o) {
-            *(u16*)(o + 0x28) = 0x0;
+            __builtin_memcpy(o + 0x8, G_71013CB294 + 0x0, 20);
+            *(u32*)(o + 0x1C) = 0x41200000;
             *(u8*)(o + 0x20) = 0x1;
             *(u32*)(o + 0x24) = 0x428C0000;
+            *(u16*)(o + 0x28) = 0x0;
             *(u8*)(o + 0x2A) = 0x0;
-            *(u64*)(o + 0x8) = 0x1344B4AA;
-            *(u64*)(o + 0x10) = 0x0;
-            *(u32*)(o + 0x18) = 0x0;
-            *(u32*)(o + 0x1C) = 0x41200000;
         });
 }
 
@@ -1237,12 +1202,10 @@ ArenaSharedRef F_7100C986A0(ShapeArena* arena) __asm__("Fn_7100C986A0");
 [[gnu::noinline, gnu::cold]] ArenaSharedRef F_7100C986A0(ShapeArena* arena) {
     return ArenaMakeSharedFields<G_7101804888, G_7101804918, G_7101825338, 0x50>(
         arena, [](u8* o) {
+            __builtin_memcpy(o + 0x8, G_71013CB294 + 0x0, 20);
+            *(u32*)(o + 0x1C) = 0x41200000;
             *(u8*)(o + 0x20) = 0x1;
             *(u32*)(o + 0x24) = 0x42700000;
-            *(u64*)(o + 0x8) = 0x1344B4AA;
-            *(u64*)(o + 0x10) = 0x0;
-            *(u32*)(o + 0x18) = 0x0;
-            *(u32*)(o + 0x1C) = 0x41200000;
             *(u16*)(o + 0x28) = 0x100;
         });
 }
@@ -1252,12 +1215,10 @@ ArenaSharedRef F_7100C98D70(ShapeArena* arena) __asm__("Fn_7100C98D70");
 [[gnu::noinline, gnu::cold]] ArenaSharedRef F_7100C98D70(ShapeArena* arena) {
     return ArenaMakeSharedFields<G_7101805238, G_71018052C8, G_7101825338, 0x50>(
         arena, [](u8* o) {
-            *(u32*)(o + 0x28) = 0x0;
+            __builtin_memcpy(o + 0x8, G_71013CB294 + 0x0, 20);
             *(u8*)(o + 0x1C) = 0x1;
             *(u64*)(o + 0x20) = 0x4170000000000000;
-            *(u64*)(o + 0x8) = 0x1344B4AA;
-            *(u64*)(o + 0x10) = 0x0;
-            *(u32*)(o + 0x18) = 0x0;
+            *(u32*)(o + 0x28) = 0x0;
         });
 }
 
@@ -1266,10 +1227,8 @@ ArenaSharedRef F_7100C98F60(ShapeArena* arena) __asm__("Fn_7100C98F60");
 [[gnu::noinline, gnu::cold]] ArenaSharedRef F_7100C98F60(ShapeArena* arena) {
     return ArenaMakeSharedFields<G_7101805348, G_71018053D8, G_7101825338, 0x40>(
         arena, [](u8* o) {
+            __builtin_memcpy(o + 0x8, G_71013CB294 + 0x0, 20);
             *(u8*)(o + 0x1C) = 0x1;
-            *(u32*)(o + 0x18) = 0x0;
-            *(u64*)(o + 0x8) = 0x1344B4AA;
-            *(u64*)(o + 0x10) = 0x0;
         });
 }
 
@@ -1278,49 +1237,41 @@ ArenaSharedRef F_7100C99F20(ShapeArena* arena) __asm__("Fn_7100C99F20");
 [[gnu::noinline, gnu::cold]] ArenaSharedRef F_7100C99F20(ShapeArena* arena) {
     return ArenaMakeSharedFields<G_7101805708, G_7101805798, G_7101825338, 0x48>(
         arena, [](u8* o) {
-            *(u8*)(o + 0x24) = 0x0;
+            __builtin_memcpy(o + 0x8, G_71013CB294 + 0x0, 20);
             *(u8*)(o + 0x1C) = 0x1;
             *(u32*)(o + 0x20) = 0x41400000;
-            *(u64*)(o + 0x8) = 0x1344B4AA;
-            *(u64*)(o + 0x10) = 0x0;
-            *(u32*)(o + 0x18) = 0x0;
+            *(u8*)(o + 0x24) = 0x0;
         });
 }
 
 ArenaSharedRef F_7100C9B6D0(ShapeArena* arena) __asm__("Fn_7100C9B6D0");
 // 0x7100C9B6D0
-[[gnu::noinline, gnu::cold]] ArenaSharedRef F_7100C9B6D0(ShapeArena* arena) {
-    return ArenaMakeSharedFields<G_7101806750, G_7101806788, G_7101825338, 0x40>(
-        arena, [](u8* o) {
-            *(u64*)(o + 0x8) = 0x1344B4AA;
-            *(u64*)(o + 0x10) = 0x0;
-            *(u32*)(o + 0x18) = 0x0;
-        });
+[[gnu::noinline]] ArenaSharedRef F_7100C9B6D0(ShapeArena* arena) {  // hot 100000
+    return ArenaMakeSharedFields<G_7101806750, G_7101806788, G_7101825338, 0x40>(  // inline ArenaMakeSharedFields
+        arena, [](u8* o) { __builtin_memcpy(o + 0x8, G_71013CB294 + 0x0, 20); });
 }
 
 ArenaSharedRef F_7100C9B970(ShapeArena* arena) __asm__("Fn_7100C9B970");
 // 0x7100C9B970
-[[gnu::noinline, gnu::cold]] ArenaSharedRef F_7100C9B970(ShapeArena* arena) {
-    return ArenaMakeSharedFields<G_7101806918, G_7101806950, G_7101825338, 0x30>(
+[[gnu::noinline]] ArenaSharedRef F_7100C9B970(ShapeArena* arena) {  // hot 100000
+    return ArenaMakeSharedFields<G_7101806918, G_7101806950, G_7101825338, 0x30>(  // inline ArenaMakeSharedFields
         arena, [](u8* o) { *(u32*)(o + 0x8) = 0x0; });
 }
 
 ArenaSharedRef F_7100C9C000(ShapeArena* arena) __asm__("Fn_7100C9C000");
 // 0x7100C9C000
-[[gnu::noinline, gnu::cold]] ArenaSharedRef F_7100C9C000(ShapeArena* arena) {
-    return ArenaMakeSharedFields<G_7101806A48, G_7101806A80, G_7101825338, 0x40>(
+[[gnu::noinline]] ArenaSharedRef F_7100C9C000(ShapeArena* arena) {  // hot 100000
+    return ArenaMakeSharedFields<G_7101806A48, G_7101806A80, G_7101825338, 0x40>(  // inline ArenaMakeSharedFields
         arena, [](u8* o) {
+            __builtin_memcpy(o + 0x8, G_71013CB294 + 0x0, 20);
             *(u16*)(o + 0x1C) = 0x0;
-            *(u32*)(o + 0x18) = 0x0;
-            *(u64*)(o + 0x8) = 0x1344B4AA;
-            *(u64*)(o + 0x10) = 0x0;
         });
 }
 
 ArenaSharedRef F_7100CF75B0(ShapeArena* arena) __asm__("Fn_7100CF75B0");
 // 0x7100CF75B0
-[[gnu::noinline, gnu::cold]] ArenaSharedRef F_7100CF75B0(ShapeArena* arena) {
-    return ArenaMakeSharedFields<G_71018133C8, G_7101813438, G_7101825338, 0x38>(
+[[gnu::noinline]] ArenaSharedRef F_7100CF75B0(ShapeArena* arena) {  // hot 100000
+    return ArenaMakeSharedFields<G_71018133C8, G_7101813438, G_7101825338, 0x38>(  // inline ArenaMakeSharedFields
         arena, [](u8* o) { *(u64*)(o + 0x8) = 0x0; *(u64*)(o + 0xE) = 0x0; });
 }
 
@@ -1343,12 +1294,8 @@ ArenaSharedRef F_7100D01A50(ShapeArena* arena) __asm__("Fn_7100D01A50");
     return ArenaMakeSharedFields<G_7101816A80, G_7101816AB8, G_7101825338, 0x58>(
         arena, [](u8* o) {
             *(u8*)(o + 0x30) = 0x0;
-            *(u64*)(o + 0x8) = 0x1344B4AA;
-            *(u64*)(o + 0x10) = 0x0;
-            *(u32*)(o + 0x18) = 0x0;
-            *(u64*)(o + 0x1C) = 0x1344B4AA;
-            *(u64*)(o + 0x24) = 0x0;
-            *(u32*)(o + 0x2C) = 0x0;
+            __builtin_memcpy(o + 0x8, G_71013CB294 + 0x0, 20);
+            __builtin_memcpy(o + 0x1C, G_71013CB294 + 0x0, 20);
         });
 }
 

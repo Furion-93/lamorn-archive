@@ -15,7 +15,7 @@ extern bool gRegistered __asm__("g_710198F4E8");
 extern u64a4 g_710198F490;
 extern TypeHashAndId g_710198F4D4;
 void Make_7100C76520(void*) __asm__("Fn_7100C76520");
-void Layout_7100C76620(void*) __asm__("_Z10InitC76620P9ObjC76620");
+void Layout_7100C76620(void*) __asm__("_Z18MeasurePropsC76620R12CInputStream");
 
 // 0x71011183B0
 void Init_011183B0() {

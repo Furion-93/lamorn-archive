@@ -1,11 +1,7 @@
 // Average of the points in a ring buffer (from the head up to the tail, wrapping at the end of the
 // storage); `fallback` when it is empty. The count comes from the iterator distance (Fn_71002DD124).
 // Names are guesses.
-#include "types.h"
-
-struct Vec3 {
-    f32 x, y, z;
-};
+#include "math/Types.h"
 
 struct Ring {
     s32 mCount;     // 0x00

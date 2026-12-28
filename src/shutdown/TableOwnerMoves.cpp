@@ -3,15 +3,12 @@
 // address in gTableOwner. Names are guesses.
 #include "shutdown/Tables.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 
 extern TableOwner gTableOwner;  // 0x7101882800
 
 // the {count, capacity, data} view of a member
-struct OwnerArray {
-    s32 mCount;
-    s32 mCapacity;
-    void* mData;
-};
+struct OwnerArray : HeapArray<void> {};
 
 // {count, capacity, references}
 struct OwnerRefList {
@@ -150,43 +147,70 @@ void MoveOwnerUnkE8Unk08(void* value) __asm__("Fn_7100EC2A2C");                 
 void SetOwnerUnk00(u8* value);  // 0x7100EC23D8
 void SetOwnerUnkE8(u8* value);  // 0x7100EC25F0
 
+// a list head that points at itself when empty (+0x08) and an owned buffer (+0x18) that is freed
+// unless the head still points at it
+struct OwnerUnk00Item {
+    void* mFirst;           // 0x00
+    OwnerUnk00Item* mSelf;  // 0x08
+    u32 mA;                 // 0x10
+    u32 mB;                 // 0x14
+    void* mBuffer;          // 0x18
+};
+
 struct OwnerUnk00Head {
     u32 v[5];
 };
 
+// TableOwner::mUnk00
+struct OwnerUnk00 {
+    OwnerUnk00Head mHead;  // 0x00
+    OwnerUnk00Item mItem;  // 0x18
+    union {
+        OwnerUnk00Member mMember;  // 0x38
+        u8 _38[0x20];
+    };
+    u16 mUnk58;  // 0x58
+};
+OFFSET_ASSERT(OwnerUnk00, mUnk58, 0x58);
+
+// TableOwner::mUnkE8
+struct OwnerUnkE8 {
+    struct Array : OwnerPodArray {
+        u8 _00[0x10];
+    };
+
+    const void* mVtable;  // 0x00
+    u8 mUnk08[0x10];      // 0x08
+    Array mArray18;       // 0x18
+    Array mArray28;       // 0x28
+};
+OFFSET_ASSERT(OwnerUnkE8, mArray28, 0x28);
+
 // 0x7100EC23D8
 [[gnu::noinline]] void SetOwnerUnk00(u8* value) {
-    u8* dst = reinterpret_cast<u8*>(&gTableOwner);
-    *(OwnerUnk00Head*)dst = *(OwnerUnk00Head*)value;
-    MoveOwnerUnk00Item(value + 0x18);
-    *(OwnerUnk00Member*)(dst + 0x38) = static_cast<OwnerUnk00Member&&>(*(OwnerUnk00Member*)(value + 0x38));
-    *(u16*)(dst + 0x58) = *(u16*)(value + 0x58);
+    OwnerUnk00& to = OwnerMember<0, OwnerUnk00>();
+    OwnerUnk00& from = *(OwnerUnk00*)value;
+    to.mHead = from.mHead;
+    MoveOwnerUnk00Item(&from.mItem);
+    to.mMember = static_cast<OwnerUnk00Member&&>(from.mMember);
+    to.mUnk58 = from.mUnk58;
 }
 
 // 0x7100EC25F0
 [[gnu::noinline]] void SetOwnerUnkE8(u8* value) {
-    MoveOwnerUnkE8Unk08(value + 8);
-    u8* dst = reinterpret_cast<u8*>(&gTableOwner) + 0x100;
-    *(OwnerPodArray*)dst = static_cast<OwnerPodArray&&>(*(OwnerPodArray*)(value + 0x18));
-    *(OwnerPodArray*)(dst + 0x10) = static_cast<OwnerPodArray&&>(*(OwnerPodArray*)(value + 0x28));
+    OwnerUnkE8& to = OwnerMember<0xE8, OwnerUnkE8>();
+    OwnerUnkE8& from = *(OwnerUnkE8*)value;
+    MoveOwnerUnkE8Unk08(from.mUnk08);
+    static_cast<OwnerPodArray&>(to.mArray18) = static_cast<OwnerPodArray&&>(from.mArray18);
+    static_cast<OwnerPodArray&>(to.mArray28) = static_cast<OwnerPodArray&&>(from.mArray28);
 }
-
-// a list head that points at itself when empty (+0x08) and an owned buffer (+0x18) that is freed
-// unless the head still points at it
-struct OwnerUnk00Item {
-    void* mFirst;          // 0x00
-    OwnerUnk00Item* mSelf; // 0x08
-    u32 mA;                // 0x10
-    u32 mB;                // 0x14
-    void* mBuffer;         // 0x18
-};
 
 // M: the original tests the buffer against the head and null with two branches (no ccmp); equiv 100 % covered,
 // 0 different, only a '? overlap' note
 // 0x7100EC27B4
 [[gnu::noinline]] void MoveOwnerUnk00Item(void* value) {
     OwnerUnk00Item* src = (OwnerUnk00Item*)value;
-    OwnerUnk00Item* dst = (OwnerUnk00Item*)(reinterpret_cast<u8*>(&gTableOwner) + 0x18);
+    OwnerUnk00Item* dst = &OwnerMember<0, OwnerUnk00>().mItem;
     if (src == dst)
         return;
     dst->mA = 0;

@@ -14,7 +14,7 @@ extern u8 vt_ModelNode[] __asm__("g_7101785BE0");             // 0x7101785BE0
 extern u8 vt_SkinnedNodeState[] __asm__("g_71017B1290");      // 0x71017B1290
 extern u8 vt_SkinnedNode[] __asm__("g_71017B12B0");           // 0x71017B12B0
 
-void DestroyWeakHandle329E30(WeakHandle* handle);                                           // 0x7100329E30
+void Destroy(WeakHandle* handle) __asm__("_Z23DestroyWeakHandle329E30P10WeakHandle");  // 0x7100329E30
 void ReserveAnimations(NodeAnimations* animations, s64 capacity) __asm__("Fn_7100388A48");  // 0x7100388A48
 
 // profile: _ZL10FreeParamsP14MaterialParams
@@ -52,7 +52,7 @@ template <typename List>
     } else {
         it->mControl->mLock.Unlock();
     }
-    DestroyWeakHandle329E30((WeakHandle*)it);
+    Destroy((WeakHandle*)it);
 }
 
 // profile: _ZL11DestroyListP14NodeAnimations

@@ -12,34 +12,38 @@ struct PropsA4F808 {
 };
 
 // 0x7100A4F808
-void PropsA4F808::Load(CInputStream& in, const LooseDataScope& scope) {
-    for (u32 count = in.ReadShort(); count != 0; count--) {
-        u32 id = in.ReadLong();
-        u16 size = in.ReadShort();
-        switch (id) {
-        case 0xFE89C7AD:
-            {
-                StreamVec3 value;
-                ReadVec3(&value, in);
-                mUnk14 = value;
+[[gnu::cold]] void PropsA4F808::Load(CInputStream& in, const LooseDataScope& scope) {
+    u32 n = ReadShortWide(in);
+    if (n != 0) {
+#pragma nounroll
+        do {
+            u32 id = in.ReadLong();
+            u16 size = in.ReadShort();
+            switch (id) {
+            case 0x70A6DDCF:
+                ReadFloat(&mUnk20, in, scope);
+                break;
+            case 0x3218B5F9:
+                ReadFloat(&mUnk24, in, scope);
+                break;
+            case 0xFE89C7AD:
+                {
+                    StreamVec3 value;
+                    ReadVec3(&value, in);
+                    mUnk14.CopyFrom(value);
+                }
+                break;
+            case 0x925F1927:
+                {
+                    StreamVec3 value;
+                    ReadVec3(&value, in);  // count 100
+                    mUnk08.CopyFrom(value);  // count 100
+                }
+                break;
+            default:
+                in.Skip(size);  // count 1
+                break;
             }
-            break;
-        case 0x925F1927:
-            {
-                StreamVec3 value;
-                ReadVec3(&value, in);
-                mUnk08 = value;
-            }
-            break;
-        case 0x3218B5F9:
-            ReadFloat(&mUnk24, in, scope);
-            break;
-        case 0x70A6DDCF:
-            ReadFloat(&mUnk20, in, scope);
-            break;
-        default:
-            in.Skip(size);
-            break;
-        }
+        } while (--n != 0);
     }
 }

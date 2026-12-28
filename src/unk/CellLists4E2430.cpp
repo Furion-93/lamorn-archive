@@ -6,12 +6,12 @@
 // M: equiv REAL-EQUAL on tools/synth/CellLists4E2430.py (--native 0x71004E1DD8), 82 % / 86 % covered: the
 // rest is the erase's tail move (none after remove_if) and a push into a list the reserve already grew.
 #include "memory/Alloc.h"
+#include "util/Bytes.h"
 #include "util/Heap.h"
 #include "util/KeyedSharedPtr.h"
+#include "util/PodElemReserve.h"
 #include "util/RefCounted.h"
 #include "util/VectorInsert.h"  // placement new
-
-void CopyCell(void* dst, const void* src, size_t n) __asm__("memcpy");
 
 // a data pointer and a reference to its owner
 struct Handle {
@@ -71,18 +71,6 @@ struct Cell {
 };
 static_assert(sizeof(Cell) == 0x28);
 
-template <u64 Size>
-struct PodElem {
-    u8 mBytes[Size];
-};
-
-template <u64 Size>
-struct PodElemArray {
-    s32 mCount;
-    s32 mCapacity;
-    PodElem<Size>* mData;
-};
-
 void ReservePodElems(PodElemArray<0x28>* a, u64 count)
     __asm__("_Z21ReservePodElems4E4368P12PodElemArrayILm40EEm");  // 0x71004E4368
 
@@ -98,7 +86,7 @@ struct CellList {
         Cell* data = size ? (Cell*)AllocTagged(size, 2, 1, 8, "NA(0)", "uint8") : nullptr;
 #pragma nounroll
         for (s32 i = 0; i < mCount; i++)
-            CopyCell(&data[i], &mData[i], sizeof(Cell));
+            CopyBytes(&data[i], &mData[i], sizeof(Cell));
         HeapFree(mData);
         mData = data;
         mCapacity = count;

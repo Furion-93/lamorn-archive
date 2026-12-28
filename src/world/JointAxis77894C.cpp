@@ -3,13 +3,9 @@
 // turned by the matrix and divided by the time of the frame. Zero for others. That it is a velocity follows from these
 // two sources and is a guess, like all names.
 // M: the cold blocks are ordered differently (EQUAL).
+#include "math/Functions.h"
 #include "math/Transform.h"
 
-struct Vec3 {
-    f32 x, y, z;
-};
-
-Vec3 TurnVector(const Matrix34* m, const Vec3* v) __asm__("_Z12RotateVectorPK8Matrix34PK7RotVec3");  // 0x71005A1330
 f32 GetFrameTime() __asm__("Fn_7100686CB0");                                                         // 0x7100686CB0
 
 struct SpeedValue {
@@ -70,7 +66,7 @@ Vec3 GetMemberVelocity(const Crowd* self, u16 index) {
     const MemberMotion* motion = self->mMotions[index];     // count 1
     if (!motion)                                            // count 1
         return {0.0f, 0.0f, 0.0f};                          // cold
-    Vec3 v = TurnVector(&mats[index], &motion->mMovement);  // count 1
+    Vec3 v = RotateVector(&mats[index], &motion->mMovement);  // count 1
     f32 inv = 1.0f / GetFrameTime();                        // count 1
     return {v.x * inv, v.y * inv, v.z * inv};               // count 1
 }

@@ -8,10 +8,10 @@ void ReadProps7F1D4C(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct Props949A4C {
     u8 _00[0x8];
-    u8 mUnk08[0x18];  // 0x08
-    u8 mUnk20[0x80];  // 0x20
-    f32 mUnkA0;       // 0xA0
-    f32 mUnkA4;       // 0xA4
+    u8 mProps08[0x18];  // 0x08
+    u8 mProps20[0x80];  // 0x20
+    f32 mUnkA0;         // 0xA0
+    f32 mUnkA4;         // 0xA4
 };
 
 void ReadProps949A4C(Props949A4C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100949A4C");
@@ -24,10 +24,10 @@ void ReadProps949A4C(Props949A4C* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0xDBCE68BE:
-            ReadProps7F1D4C(&p->mUnk08, in, scope);  // count 10000
+            ReadProps7F1D4C(&p->mProps08, in, scope);  // count 10000
             break;  // count 10000
         case 0x8E75CBBE:
-            ReadProps5BA474(&p->mUnk20, in, scope);  // count 10000
+            ReadProps5BA474(&p->mProps20, in, scope);  // count 10000
             break;  // count 10000
         case 0xA0862274:
             ReadFloat(&p->mUnkA0, in, scope);  // count 10000

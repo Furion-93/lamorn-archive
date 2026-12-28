@@ -6,9 +6,9 @@ void ReadProps5BA474(void* out, CInputStream& in, const LooseDataScope& scope) _
 void ReadProps7AFCC0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007AFCC0");
 
 struct Props7AFB18 {
-    IdAndGuid mUnk00;  // 0x00
-    u8 mUnk14[0x4C];   // 0x14
-    u8 mUnk60[0x1];    // 0x60
+    IdAndGuid mIdGuid00;  // 0x00
+    u8 mProps14[0x4C];    // 0x14
+    u8 mProps60[0x1];     // 0x60
 };
 
 void ReadProps7AFB18(Props7AFB18* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007AFB18");
@@ -24,14 +24,14 @@ void ReadProps7AFB18(Props7AFB18* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk00 = tmp;
+                p->mIdGuid00 = tmp;
             }
             break;
         case 0x59CBAA2D:
-            ReadProps5BA474(&p->mUnk60, in, scope);
+            ReadProps5BA474(&p->mProps60, in, scope);
             break;
         case 0x0174D582:
-            ReadProps7AFCC0(&p->mUnk14, in, scope);
+            ReadProps7AFCC0(&p->mProps14, in, scope);
             break;
         default:
             in.Skip(size);

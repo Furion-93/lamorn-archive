@@ -42,6 +42,11 @@ r"""Rewrite patterns of lifted code the way the original source must have had th
     literal, vectors, thin   constants as numbers, float parameters as F2, F3, F4 by value, 32 bit ones (liftconst.py)
     seldom, held, given, flags, asflag, short, equals, anchored,
              counted, asked, slots, pointed, units, outer, narrow: see liftforms.py
+    direct   a value written where it is used instead of into a variable first (liftdirect.py)
+    bias     choices and truth values as branches with one side nearly never taken (liftbias.py)
+    entry    other counts for the function itself (liftbias.py)
+    natural  from the natural form of the whole body on, with the rules that fit it (liftweb.py)
+    profile  the counts guessed from scratch where only the order of the blocks is wrong (liftcount.py)
     aim      only the lines behind the differing instructions, with everything that may help there (liftaim.py)
     nothing  a function whose value is only what is left in x0 returns nothing; stores, behind and aside once more
 
@@ -72,15 +77,19 @@ import build as builder  # noqa: E402
 import gen_ctor  # noqa: E402
 import intarg  # noqa: E402
 import liftaim  # noqa: E402
+import liftbias  # noqa: E402
 import liftbits  # noqa: E402
 import liftcfg  # noqa: E402
+import liftcount  # noqa: E402
 import liftconst  # noqa: E402
 import liftloop  # noqa: E402
 import liftmem  # noqa: E402
 import liftmore  # noqa: E402
 import liftplace  # noqa: E402
+import liftdirect  # noqa: E402
 import liftforms  # noqa: E402
 import lifttype  # noqa: E402
+import liftweb  # noqa: E402
 import lostargs  # noqa: E402
 import refit  # noqa: E402
 import rewrite  # noqa: E402
@@ -246,6 +255,97 @@ def handed_on(t):
         if m:
             written.add(m[1])
     return '\n'.join(lines)
+
+
+def tidied(t, floats=False):
+    """without trailing integer arguments that nobody has set since the start or the last call"""
+    lines, fresh = t.split('\n'), set()
+    for i, x in enumerate(lines):
+        c = list(calls(x))
+        for k in range(len(c)):
+            a = list(calls(lines[i]))[k]
+            whole = [y for y, kind in zip(a[5], a[3]) if not FLOAT.match(kind)]
+            n = 0
+            while n < len(whole) and (m := re.fullmatch(r'(?:\([\w*]+\))?(x[1-7])', whole[-1 - n])) and m[1] not in fresh:
+                n += 1
+            real = [y for y, kind in zip(a[5], a[3]) if FLOAT.match(kind)]
+            f = 0
+            while floats and f < len(real) and (m := re.fullmatch(r'([sd][0-7])', real[-1 - f])) and m[1] not in fresh:
+                f += 1
+            if n or f:
+                lines[i] = shortened(lines[i], k, n, less=f) or lines[i]
+        if c:
+            fresh = set()
+        m = re.match(r'    ([xsd]\d+) = ', x)
+        if m:
+            fresh.add(m[1])
+    return '\n'.join(lines)
+
+
+def direct(t):
+    """liftdirect.direct, also with only the arguments that somebody has set"""
+    bare = tidied(t)
+    if bare != t:
+        yield bare
+    for v in liftdirect.direct(t):
+        yield v
+        if bare != t:
+            yield tidied(v)
+    whole = tidied(t, True)
+    if whole not in (bare, t):
+        yield whole
+        for v in liftdirect.direct(whole):
+            yield v
+
+
+FURTHER = ('direct', 'bare', 'stores', 'equals', 'order', 'units', 'pointed', 'widths', 'sides')
+
+
+def from_natural(t, text, score, until, allowed):
+    """(score, text, tried) of a search that starts from the forms of liftweb.py, not from what earlier rules left"""
+    def rate(v):
+        return t.score((tuple(v.split('\n')), ()))
+    n, forms, begun = 0, [], time.time()
+    for base in dict.fromkeys((tidied(text, True), tidied(text), text)):
+        for v in liftweb.natural(base):
+            n += 1
+            forms.append((rate(v), len(forms), v))
+    for s, _, v in sorted(forms)[:2]:       # how often the function runs, and built for size or not
+        if s and time.time() < until:
+            for w in itertools.islice(liftbias.entry(v), 9):
+                head, rest = w.split('\n', 1)
+                other = head.replace('[[gnu::cold]] ', '') if head.startswith('[[gnu::cold]] ') else '[[gnu::cold]] ' + head
+                for x in (w, other + '\n' + rest):
+                    n += 1
+                    forms.append((rate(x), len(forms), x))
+    forms = sorted(f for f in forms if f[0] < score + 8)
+    best, whole = (score, text), max(until - begun, 1)
+    for i, (s, _, v) in enumerate(forms[:4]):
+        if not s and allowed(v, 0):
+            return 0, v, n
+        end = min(until, begun + whole * (i + 1) / min(len(forms), 4))
+        better = True
+        while better and time.time() < end:
+            better = False
+            for kind in FURTHER:
+                for w in KINDS[kind](v):
+                    if time.time() > end:
+                        break
+                    n += 1
+                    k = rate(w)
+                    if k < s and allowed(w, k):
+                        s, v, better = k, w, True
+                        if not s:
+                            return 0, v, n
+                        break
+        if s <= best[0] + 2 and time.time() < until:
+            s, v, k = liftplace.climb(rate, v, s, min(until, end + 2))
+            n += k
+        if s < best[0] and allowed(v, s):
+            best = s, v
+        if not s:
+            break
+    return (*best, n)
 
 
 def one_copy(t):
@@ -897,12 +997,13 @@ KINDS = {'typed': lifttype.typed, 'turned': lifttype.turned, 'lookup': liftcfg.l
          'down': liftbits.down, 'nothing': nothing, 'aim': nothing,
          'placed': liftplace.placed, 'level': liftplace.level, 'climb': nothing,
          'literal': liftconst.literal, 'bare': liftconst.bare, 'vectors': nothing, 'thin': nothing,
-         **dict.fromkeys(('seldom', 'counted', 'asked', 'flags', 'asflag', 'short'), nothing),
+         **dict.fromkeys(('seldom', 'counted', 'asked', 'flags', 'asflag', 'short', 'natural', 'profile'), nothing),
          'pointed': liftforms.pointed, 'units': liftforms.units, 'outer': liftforms.outer,
          'narrow': liftforms.narrow, 'held': liftforms.held, 'given': liftforms.given,
-         'slots': liftforms.slots, 'equals': liftforms.equals, 'anchored': liftforms.anchored, **liftmore.KINDS}
+         'slots': liftforms.slots, 'equals': liftforms.equals, 'anchored': liftforms.anchored,
+         'direct': direct, 'bias': liftbias.bias, 'entry': liftbias.entry, **liftmore.KINDS}
 OWN = ('aim', 'climb', 'null', 'gives', 'nothing', 'vectors', 'thin', 'seldom', 'counted', 'asked', 'flags', 'asflag',
-       'short')     # these search by themselves
+       'short', 'natural', 'profile')     # these search by themselves
 AIMED = ('around', 'lanes', 'swapped', 'known', 'formed', 'first', 'stores', 'order', 'late', 'twins', 'bits',
          'widths', 'eager', 'select')
 
@@ -975,7 +1076,7 @@ def _work(path, start, addr, kinds, needs, seconds):
                 # several of them, one per round
                 better = better and kind in ('args', 'inline', 'tail', 'bits', 'first', 'stack', 'stores', 'late', 'eager', 'twins',
                                              'order', 'widths', 'zeros', 'stays',
-                                             'sides', 'truths', 'apart', 'down', 'placed', 'bare', 'pointed', 'units', 'outer', 'narrow', 'held', 'given', 'slots', 'equals', 'anchored', *liftmore.KINDS)
+                                             'sides', 'truths', 'apart', 'down', 'placed', 'bare', 'pointed', 'units', 'outer', 'narrow', 'held', 'given', 'slots', 'equals', 'anchored', 'direct', *liftmore.KINDS)
             if kind == 'order' and score:
                 score, best = before
             if kind == 'aim' and score:
@@ -1027,6 +1128,18 @@ def _work(path, start, addr, kinds, needs, seconds):
                         n += 1
                         if not t.score((tuple(w.split('\n')), ((t.start - 1, d),))) and lost(start, w, orig, needs) < 2:
                             return first, 0, old, w.split('\n'), n, [(t.lines[t.start - 1], d)] * (d != t.lines[t.start - 1])
+            if kind == 'profile' and score:
+                def rate(v):
+                    return t.score((tuple(v.split('\n')), ()))
+                s, w, k = liftcount.search(rate, '\n'.join(best), score, until)
+                n += k
+                if s < score:
+                    score, best = s, w.split('\n')
+            if kind == 'natural' and score:
+                s, w, k = from_natural(t, '\n'.join(best), score, until, lambda v, s: lost(start, v, orig, needs) <= (s == 0))
+                n += k
+                if s < score:
+                    score, best = s, w.split('\n')
             if kind in ('flags', 'asflag', 'short') and score:
                 forms, whole = [], None
 

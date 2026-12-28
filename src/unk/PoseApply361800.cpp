@@ -37,7 +37,8 @@ void NodeValuesSource::Apply(u64 handle) {
     if (!node)
         return;                                                      // hot
     if (mUsesValues[index] && mEnabled) {                            // warm 10
-        CopyBytes(node->mValues, Opaque(mValues), sizeof(mValues));  // warm 10
+        auto value = Opaque(mValues);
+        CopyBytes(node->mValues, value, sizeof(mValues));  // warm 10
         node->mAreValuesChanged = 1;                                 // warm 10
     } else {
         node->ResetValues();  // warm 1

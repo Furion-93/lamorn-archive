@@ -1,31 +1,21 @@
-// Component setup: drops the stale entries of its link list; when Init13622F4 is not ready yet it posts a
-// retry event for its entity to the world (+0x6F0180) instead. Otherwise it registers itself with linked
-// entities found by parameter keys (whose entity type equals the key): a callback node in the list of
-// 0xE860F513 (+0x8F8, kept at +0x80), id callbacks on 0x8F6C4769 and 0x02C9D30B, three animation event
-// handlers on 0x6548CFCC (events 0x56FD3594, 0x84655B73, 0x4245DCF8, handles kept at +0x98), two
-// callbacks and Fn_710074F368 on its body (0x228A335D behind +0xE8), looks up the two animation names of
-// the config (FNV-1a, +0xD0 / +0xE8) in the model's table of the entity behind +0xD8 (+0x1E8 / +0x1EC)
-// and binds one more callback on Fn_7100B47FC0's object. Names are guesses.
-// Status M: stack layout, registers and block order differ (0xE8 bytes larger). Hand-made states
-// (tools/synth/Init1361968.py, equiv --real --no-step-in): REAL-EQUAL 90 %/88 % in 24 states; a wrong name
-// hash and a wrong handle count are caught (DIFFERENT). The retry event only reaches a stubbed call.
-#include "game/EntityWorld.h"
+// A component is activated. It drops the links that are not kept; when it is not ready yet (Init13622F4) it posts an
+// event to try again. Otherwise it has itself called by the other components of its entity: damage (a node in its
+// list at +0x8F8 that this component owns), script, physics, three events of the damage parts (0x56FD3594,
+// 0x84655B73 and 0x4245DCF8) and navigation (two callbacks, then Fn_710074F368). It looks up the two names of its
+// properties (FNV-1a) in the table of the animated model and binds one more callback to the object of Fn_7100B47FC0.
+// Names are guesses.
+// Status M: stack layout, registers and block order differ (0x9C bytes larger). Hand-made states
+// (tools/synth/Init1361968.py, equiv --real --no-step-in): REAL-EQUAL 90 %/90 % in 24 states; a wrong name
+// hash and a wrong handle count are caught (DIFFERENT). The delete message only reaches a stubbed call.
+#include "game/ComponentCallbacks.h"
+#include "unk/ParamSet.h"
+#include "util/NameHash.h"
 #include "util/RefCounted.h"
 
-void* operator new(size_t size, const char* tag, void* heap);  // 0x710001B840
-
 extern const u32 kNoParam __asm__("g_71013CE3C0");  // 0xFFFFFFFF
-extern const u32 gRetryKind __asm__("g_71019C7180");
-extern const u32 gRetryArg __asm__("g_71019C7168");
+extern const u32 gMessageXdel __asm__("g_71019C7180");  // 'XDEL', removes the component
+extern const u32 gStateNone __asm__("g_71019C7168");  // no state fired it
 extern u8 vt_71017C1850[] __asm__("vt_71017C1850");  // 0x71017C1850, the callback node
-
-// a bound callback: {object, function, 0, 0}
-struct BoundCallback {
-    void* mSelf;
-    void* mFn;
-    u64 mUnk10;
-    u64 mUnk18;
-};
 
 extern "C" void Fn_71013627FC();
 extern "C" void Fn_7100D296DC();
@@ -35,47 +25,6 @@ extern "C" void Fn_7101362CD0();
 extern "C" void Fn_7100828844();
 extern "C" void Fn_7101362CD8();
 
-struct Entry {
-    u8 _00[0x28];
-    u8 mFlags;  // 0x28, bit 1: keep
-    u8 _29[7];
-};
-struct EntryVector {
-    u8 _00[0x10];
-    s32 mCount;     // 0x10
-    s32 mCapacity;  // 0x14
-    Entry* mData;   // 0x18
-
-    Entry* Erase(Entry* first, Entry* last) __asm__(
-        "_ZN19SharedEntry30Vector5EraseEP13SharedEntry30S1_");  // 0x7100407060
-};
-struct Owner {
-    u8 _00[0x40];
-    EntryVector mEntries;  // 0x40
-};
-
-struct Info {
-    u8 _00[0x18];
-    u32 mId;  // 0x18
-    u8 _1C[0xB0 - 0x1C];
-    u32* mParamValues;  // 0xB0
-    u8 _B8[0xE8 - 0xB8];
-    s32 mParamCount;  // 0xE8
-    u8 _EC[4];
-    u32* mParamKeys;  // 0xF0
-
-    u32 Param(u32 key) const {
-        u32* keys = mParamKeys;
-        u32* end = keys + mParamCount;
-        u32* k = keys;
-        for (; k != end; k++)
-            if (*k == key)
-                break;
-        const u32* v = k != end ? (const u32*)((u8*)mParamValues + ((u8*)k - (u8*)keys)) : &kNoParam;
-        return *v;
-    }
-};
-
 struct Config {
     u8 _00[0xD0];
     const u8* mNameA;  // 0xD0
@@ -84,23 +33,6 @@ struct Config {
     const u8* mNameB;  // 0xE8
     u64 mUnkF0;
     u64 mNameBLen;     // 0xF8
-};
-
-struct NodeOwner;
-struct Node {
-    void* mVtable;            // 0x00
-    Node* mPrev;              // 0x08
-    Node* mNext;              // 0x10
-    BoundCallback mCallback;  // 0x18
-    NodeOwner* mList;         // 0x38
-
-    // deleting destructor, vtable slot 1
-    void Destroy() { (*(void (**)(Node*))((u8*)mVtable + 8))(this); }
-};
-struct NodeList {
-    Node* mHead;  // 0x00
-    Node* mTail;  // 0x08
-    u64 mCount;   // 0x10
 };
 
 struct Handle {
@@ -193,8 +125,8 @@ struct Holder {
     BoundCallback mCallback;  // 0x40
 };
 
-struct RetryEvent {
-    RetryEvent(u32 id, u32 type, u32 arg, const TRef<RefCounted>& owner)
+struct ComponentMessage {
+    ComponentMessage(u32 id, u32 type, u32 arg, const TRef<RefCounted>& owner)
         : mKind(-1), mId(id), mArg(-1), mHandled(false), mType(type), mTypeArg(arg), mUnk48(0), mOwner(owner) {}
 
     s32 mKind;       // 0x00
@@ -211,13 +143,11 @@ struct RetryEvent {
 
 struct World : EntityWorld {};
 
-void PostRetry(void* queue, RetryEvent* ev) __asm__("Fn_71000C4740");
-void AddIdCallback(EntityBase* owner, const BoundCallback& cb, u32 id) __asm__(
-    "_ZN21IdCallbackOwner40DB383AddERK8CallbackIFvvEEj");  // 0x710040DB38
+void PostMessage(void* queue, ComponentMessage* ev) __asm__("Fn_71000C4740");
 void AddCallback(EntityBase* owner, const BoundCallback& cb) __asm__(
     "_ZN20CallbackHolder72DE3C11AddCallbackERK14InlineCallback");  // 0x710072DE3C
 void BindBody(Body* body, EntityWorld* world, u32 on) __asm__("Fn_710074F368");
-Holder* Holder1361968Fn(Info* info, EntityWorld* world) __asm__("Fn_7100B47FC0");
+Holder* Holder1361968Fn(const ParamSet* entity, EntityWorld* world) __asm__("Fn_7100B47FC0");
 
 class Comp {
 public:
@@ -226,43 +156,34 @@ public:
     virtual u32 GetTypeId();  // 0x10
 
     u8 _08[0x10 - 0x08];
-    Owner* mOwner;     // 0x10
-    u32 mId;           // 0x18
+    ComponentDef* mDef;       // 0x10
+    u32 mId;                  // 0x18
     u8 _1C[0x20 - 0x1C];
-    Info* mInfo;       // 0x20
+    const ParamSet* mEntity;  // 0x20
     u8 _28[0x30 - 0x28];
-    Config* mConfig;   // 0x30
+    Config* mConfig;          // 0x30
     u8 _38[0x80 - 0x38];
-    Node* mNode;       // 0x80
+    CallbackNode* mNode;      // 0x80
     u8 _88[0x98 - 0x88];
-    s32 mHandleCount;  // 0x98
+    s32 mHandleCount;         // 0x98
     u8 _9C[4];
-    u64 mHandles[7];   // 0xA0
+    u64 mHandles[7];          // 0xA0
     u8 _D8_pad[0xD8 - 0xD8];
-    u32 mSkeleton;     // 0xD8
+    u32 mModel;               // 0xD8
     u8 _DC[0xE8 - 0xDC];
-    u32 mBody;         // 0xE8
+    u32 mNavigation;          // 0xE8
     u8 _EC[0x1E8 - 0xEC];
-    s32 mNameA;        // 0x1E8
-    s32 mNameB;        // 0x1EC
+    s32 mNameA;               // 0x1E8
+    s32 mNameB;               // 0x1EC
 };
-static_assert(__builtin_offsetof(Comp, mSkeleton) == 0xD8);
+static_assert(__builtin_offsetof(Comp, mModel) == 0xD8);
 
 bool Ready(Comp* self) __asm__("_Z11Init13622F4P10Obj13622F4");
 
-static inline EntityBase* Typed(EntityWorld* world, u32 handle, u32 type) {
-    if (handle == 0xFFFFFFFF)
-        return nullptr;
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;
-    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2 || e->GetTypeId() != type)
-        return nullptr;
-    return e;
-}
-
 static inline u32 Fnv(const u8* s, u64 len) {
-    u32 h = 0x811C9DC5;
+    u32 h = kFnvStart;
     for (s32 n = (s32)len; n > 0; n--)
-        h = (h ^ *s++) * 0x01000193;
+        h = FnvStep(h, *s++);
     return h;
 }
 
@@ -277,7 +198,7 @@ static inline s32 FindName(NameTable* t, u32 hash) {
     return -1;
 }
 
-void Init1361968(Comp* self, EntityWorld* world)
+void Activate(Comp* self, EntityWorld* world)
     __asm__("_Z11Init1361968P11Comp1361968P11EntityWorld");  // 0x7101361968
 
 static inline void ListenAnim(Comp* self, Anim* a, u32 event) {
@@ -300,68 +221,38 @@ static inline void ListenAnim(Comp* self, Anim* a, u32 event) {
 }
 
 // 0x7101361968
-void Init1361968(Comp* self, EntityWorld* world) {
-    Owner* owner = self->mOwner;
-    if (owner->mEntries.mCount != 0) {
-        Entry* it = owner->mEntries.mData;
-        do {
-            if (!(it->mFlags & 2))
-                it = owner->mEntries.Erase(it, it + 1);
-            else
-                it++;
-        } while (it != owner->mEntries.mData + owner->mEntries.mCount);
-    }
+void Activate(Comp* self, EntityWorld* world) {
+    DropUnkeptLinks(self->mDef);
     if (!Ready(self)) {
-        u32 id = self->GetTypeId() == 0x749749F1 ? self->mId : self->mInfo ? self->mInfo->mId : kNoParam;
-        u32 kind = gRetryKind;
-        RetryEvent ev(id, kind, gRetryArg, TRef<RefCounted>(&gNullResource));
-        PostRetry((u8*)world + 0x6F0180, &ev);
+        u32 id = self->GetTypeId() == kTypeEntity ? self->mId : self->mEntity ? self->mEntity->mUnk18 : kNoParam;
+        u32 kind = gMessageXdel;
+        ComponentMessage ev(id, kind, gStateNone, TRef<RefCounted>(&gNullResource));
+        PostMessage(world->mEvents, &ev);
         return;
     }
-    if (EntityBase* e = Typed(world, self->mInfo->Param(0xE860F513), 0xE860F513)) {
-        NodeList* list = (NodeList*)((u8*)e + 0x8F8);
-        Node* node = (Node*)operator new(sizeof(Node), "NA(0)", nullptr);
-        node->mVtable = vt_71017C1850;
-        node->mPrev = nullptr;
-        node->mNext = nullptr;
-        node->mCallback = {self, (void*)Fn_71013627FC, 0, 0};
-        node->mList = (NodeOwner*)list;
-        Node* tail = list->mTail;
-        node->mPrev = tail;
-        if (tail)
-            tail->mNext = node;
-        node->mNext = nullptr;
-        list->mCount++;
-        if (!list->mHead)
-            list->mHead = node;
-        if (list->mTail == tail)
-            list->mTail = node;
-        Node* old = self->mNode;
-        if (old != node) {
-            self->mNode = node;
-            if (old)
-                old->Destroy();
-        }
+    if (EntityBase* e = FindTypedEntityOnce(world, self->mEntity->GetSel(kTypeDamage), kTypeDamage)) {
+        BoundCallback cb = {self, (void*)Fn_71013627FC, 0, 0};
+        SetNode(&self->mNode, AddNode((CallbackList*)((u8*)e + 0x8F8), cb, vt_71017C1850));
     }
-    if (EntityBase* e = Typed(world, self->mInfo->Param(0x8F6C4769), 0x8F6C4769)) {
+    if (EntityBase* e = FindTypedEntityOnce(world, self->mEntity->GetSel(kTypeScript), kTypeScript)) {
         BoundCallback cb = {self, (void*)Fn_7100D296DC, 0, 0};
-        AddIdCallback(e, cb, 1);
+        AddScriptCallback(e, cb, 1);
     }
-    if (EntityBase* e = Typed(world, self->mInfo->Param(0x02C9D30B), 0x02C9D30B)) {
+    if (EntityBase* e = FindTypedEntityOnce(world, self->mEntity->GetSel(kTypePhysics), kTypePhysics)) {
         BoundCallback cb = {self, (void*)Fn_7101362810, 0, 0};
         AddCallback(e, cb);
     }
-    if (EntityBase* e = Typed(world, self->mInfo->Param(0x6548CFCC), 0x6548CFCC)) {
+    if (EntityBase* e = FindTypedEntityOnce(world, self->mEntity->GetSel(kTypeDamageParts), kTypeDamageParts)) {
         Anim* a = (Anim*)e;
         ListenAnim(self, a, 0x56FD3594);
         ListenAnim(self, a, 0x84655B73);
         ListenAnim(self, a, 0x4245DCF8);
     }
-    Body* body = (Body*)Typed(world, self->mBody, 0x228A335D);
+    Body* body = (Body*)FindTypedEntityOnce(world, self->mNavigation, kTypeNavigation);
     body->mOnA = {self, (void*)Fn_7101362CD0, 0, 0};
     BindBody(body, world, 1);
     body->mOnB = {self, (void*)Fn_7100828844, 0, 0};
-    Skel* skel = (Skel*)world->mEntries[self->mSkeleton & 0x1FFFF].mEntity;
+    Skel* skel = (Skel*)world->mEntries[SlotOf(self->mModel)].mEntity;
     skel->GetTypeId();
     ModelRef* models = skel->mAnim->mRef;
     Config* cfg = self->mConfig;
@@ -369,6 +260,6 @@ void Init1361968(Comp* self, EntityWorld* world) {
         self->mNameA = FindName(models->mHolder->mModel->mNames, Fnv(cfg->mNameA, cfg->mNameALen));
     if (cfg->mNameBLen)
         self->mNameB = FindName(models->mHolder->mModel->mNames, Fnv(cfg->mNameB, cfg->mNameBLen));
-    if (Holder* h = Holder1361968Fn(self->mInfo, world))
+    if (Holder* h = Holder1361968Fn(self->mEntity, world))
         h->mCallback = {self, (void*)Fn_7101362CD8, 0, 0};
 }

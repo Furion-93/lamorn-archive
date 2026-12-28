@@ -1,6 +1,7 @@
 // Reserve of an array of small owning arrays (count, capacity, buffer, one extra word): the items are
 // moved into the new buffer, then the moved-from items and the old buffer are freed. Names are guesses.
 #include "memory/Alloc.h"
+#include "util/HeapArray.h"
 
 void Free(void* ptr);  // 0x7100002A38
 
@@ -11,17 +12,11 @@ struct OwnedItem {
     u32 mExtra;     // 0x10
 };
 
-struct OwnedItemArray {
-    s32 mCount;        // 0x00
-    s32 mCapacity;     // 0x04
-    OwnedItem* mData;  // 0x08
-};
-
-void ReserveOwnedItems(OwnedItemArray* a, u64 count)
+void ReserveOwnedItems(HeapArray<OwnedItem>* a, u64 count)
     __asm__("_Z23ReserveOwnedItemsB25FA8P20OwnedItemArrayB25FA8m");  // 0x7100B25FA8
 
 // 0x7100B25FA8
-void ReserveOwnedItems(OwnedItemArray* a, u64 count) {
+void ReserveOwnedItems(HeapArray<OwnedItem>* a, u64 count) {
     if ((u64)a->mCapacity >= count)
         return;
     OwnedItem* data = (OwnedItem*)operator new[](count * sizeof(OwnedItem), "NA(0)", nullptr);

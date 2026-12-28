@@ -3,17 +3,10 @@
 // the first part, 2, 3 and 6 the second one, 4 and 5 the sum of the second and the third, the third
 // with the transform's translation moved along its y and z axes (z mirrored for kind 4); other kinds
 // give zero. Names are guesses.
-#include "types.h"
+#include "math/Types.h"
 #include "util/Product.h"
 
 extern "C" void* memcpy(void* dst, const void* src, size_t n);
-
-struct Vec3 {
-    f32 x, y, z;
-};
-struct Mtx {
-    f32 m[3][4];
-};
 
 struct Part {
     u8 unk00[0x68];
@@ -33,18 +26,18 @@ struct Parts {
     f32 mShiftZ;    // 0x58
 };
 
-struct Obj12B5144 {
+struct Object {
     u8 unk00[8];
     Parts* mParts;  // 0x08
 };
 
-Vec3 PartOffset12B5610(void* ctx, const Mtx* mtx, f32 a, f32 b) __asm__("Fn_71012B5610");
+Vec3 PartOffset12B5610(void* ctx, const Matrix34* mtx, f32 a, f32 b) __asm__("Fn_71012B5610");
 
-Vec3 PartOffset(Obj12B5144* self, s32 kind, void* ctx, const Mtx* mtx) __asm__("fn_71012B5144");
+Vec3 PartOffset(Object* self, s32 kind, void* ctx, const Matrix34* mtx) __asm__("fn_71012B5144");
 
 // M: the cases are laid out and scheduled differently; equiv EQUAL (100 %/100 % in 118 inputs)
 // 0x71012B5144
-Vec3 PartOffset(Obj12B5144* self, s32 kind, void* ctx, const Mtx* mtx) {
+Vec3 PartOffset(Object* self, s32 kind, void* ctx, const Matrix34* mtx) {
     Part* part;
     switch (kind) {
     case 1:
@@ -62,7 +55,7 @@ Vec3 PartOffset(Obj12B5144* self, s32 kind, void* ctx, const Mtx* mtx) {
         if (!second || !parts->mThird)
             return {0.0f, 0.0f, 0.0f};
         Vec3 a = PartOffset12B5610(ctx, mtx, second->mA, second->mB);
-        Mtx moved;
+        Matrix34 moved;
         memcpy(&moved, mtx, sizeof(moved));
         Parts* p = self->mParts;
         f32 sy = p->mShiftY;

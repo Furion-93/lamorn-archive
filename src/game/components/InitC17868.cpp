@@ -1,72 +1,23 @@
-// Component setup: drops the stale entries of its link list, reads six handles from its parameter set (the
-// first three are required, else the setup is deferred to the world's update queue), resolves the two
-// optional animation names of the config (+0x20 / +0x38, through the entity behind +0x120), clears the
-// model's node flags when asked (+0x191 / +0x195), collects the config's flagged entries of the asset list
-// (+0x148) into +0x58, and registers callbacks: an id callback on the entity behind +0x128, one on the
-// linked 0x7DB10F4C entity, one in its own list (+0x48) and one on the linked 0xA3FE9467 entity.
-// Names are guesses.
-// Status M: registers and block layout differ (size 0x974, original 0x978). Hand-made states
-// (tools/synth/InitC17868.py, equiv --real --no-step-in): REAL-EQUAL 83 %/82 % in 24 states; a wrong node
+// A component is activated. It drops the links that are not kept and looks up six other components of its entity
+// (without animated model, character physics and script it is activated later). It looks up the two animation names
+// of its properties, takes a flag from the nodes of the model when asked to (+0x191 and +0x195) and collects the
+// records of the asset list that its properties mark (+0x058). Then it has itself called by the script, the
+// restarter, 0xA3FE9467 and through its own list (+0x048). Names are guesses.
+// Status M: registers and block layout differ (size 0x918, original 0x978). Hand-made states
+// (tools/synth/InitC17868.py, equiv --real --no-step-in): REAL-EQUAL 83 %/85 % in 24 states; a wrong node
 // flag, a wrong list callback and a wrong parameter key are caught (DIFFERENT).
-#include "game/EntityWorld.h"
+#include "game/ComponentCallbacks.h"
+#include "unk/ParamSet.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 
 void Free(void* ptr);  // 0x7100002A38
 void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
-
-extern const u32 kNoParam __asm__("g_71013CE3C0");  // 0xFFFFFFFF
 
 extern "C" void Fn_7100C17360();
 extern "C" void Fn_7100F8CA30();
 extern "C" void Fn_7100F8CE40();
 extern "C" void Fn_7100F8CEC8();
-
-// a bound callback: {object, function, 0, 0}; a copy points at itself when its last word is set
-struct Callback {
-    void* mSelf;
-    void* mFn;
-    u64 mUnk10;
-    u64 mUnk18;
-};
-
-struct Entry {
-    u8 _00[0x28];
-    u8 mFlags;  // 0x28, bit 1: keep
-    u8 _29[7];
-};
-struct EntryVector {
-    u8 _00[0x10];
-    s32 mCount;     // 0x10
-    s32 mCapacity;  // 0x14
-    Entry* mData;   // 0x18
-
-    Entry* Erase(Entry* first, Entry* last) __asm__(
-        "_ZN19SharedEntry30Vector5EraseEP13SharedEntry30S1_");  // 0x7100407060
-};
-struct Owner {
-    u8 _00[0x40];
-    EntryVector mEntries;  // 0x40
-};
-
-struct Info {
-    u8 _00[0xB0];
-    u32* mParamValues;  // 0xB0
-    u8 _B8[0xE8 - 0xB8];
-    s32 mParamCount;  // 0xE8
-    u8 _EC[4];
-    u32* mParamKeys;  // 0xF0
-
-    u32 Param(u32 key) const {
-        u32* keys = mParamKeys;
-        u32* end = keys + mParamCount;
-        u32* k = keys;
-        for (; k != end; k++)
-            if (*k == key)
-                break;
-        const u32* v = k != end ? (const u32*)((u8*)mParamValues + ((u8*)k - (u8*)keys)) : &kNoParam;
-        return *v;
-    }
-};
 
 struct Config {
     u8 _000[0x20];
@@ -94,11 +45,11 @@ struct Hashed {
     u32 mHash;
     ~Hashed();
 };
-void DestroyHashed(Hashed* s) __asm__("Fn_710041D920");
+void DestroyHashedName(Hashed* s) __asm__("Fn_710041D920");
 inline Hashed::~Hashed() {
-    DestroyHashed(this);
+    DestroyHashedName(this);
 }
-Hashed MakeHashed(const char* str) __asm__("_Z20MakeHashedCStr6D7B60PKc");  // 0x71006D7B60
+Hashed MakeHashedName(const char* str) __asm__("_Z20MakeHashedCStr6D7B60PKc");  // 0x71006D7B60
 struct KindOwner;
 s32 LookupKind(const KindOwner* owner, const Hashed* item, s32 kind)
     __asm__("_Z18LookupByKind64DB7CPK11Owner64DB7CPK10Item64DB7Ci");  // 0x710064DB7C
@@ -136,7 +87,7 @@ inline Assets::~Assets() {
         DestroyAssets(this);
 }
 struct Context;
-const Context* ContextOf(void* params) __asm__("Fn_710049BE64");
+const Context* SceneKeyOf(void* entity) __asm__("Fn_710049BE64");
 Assets ResolveAssets(const void* assets, const Context* ctx) __asm__("Fn_7100275030");
 
 struct Record {
@@ -161,60 +112,42 @@ struct SmallVec;
 void Grow(SmallVec* v, u64 need, u64 hint) __asm__("_Z10Grow776F20P14SmallVec776F20mm");  // 0x7100776F20
 void PushRecord(SmallVec* v, const Record* r) __asm__("Fn_71008EC410");
 
-struct CallbackVec {
-    s32 mCount;       // 0x00
-    s32 mCapacity;    // 0x04
-    Callback* mData;  // 0x08
-};
-void ReserveCallbacks(CallbackVec* v, s64 capacity) __asm__("fn_71008AC774");
+void ReserveCallbacks(HeapArray<BoundCallback>* v, s64 capacity) __asm__("fn_71008AC774");
 
-void AddIdCallback(EntityBase* owner, const Callback& cb, u32 id) __asm__(
-    "_ZN21IdCallbackOwner40DB383AddERK8CallbackIFvvEEj");  // 0x710040DB38
-void AddCallback3AFF20(EntityBase* owner, const Callback& cb) __asm__("Fn_71003AFF20");  // 0x71003AFF20
-void AddCallbackC17868(EntityBase* owner, const Callback& cb) __asm__(
+void AddCallbackC17868(EntityBase* owner, const BoundCallback& cb) __asm__(
     "_ZN20CallbackHolder5F570C11AddCallbackERK14InlineCallback");  // 0x71005F570C
-void QueueUpdate(u8* queue, void* self, void* arg) __asm__("Fn_71006BAB18");  // 0x71006BAB18
 
-struct CompC17868 {
+struct Comp {
     u8 _000[0x10];
-    Owner* mOwner;      // 0x010
+    ComponentDef* mDef;                   // 0x010
     u8 _018[0x20 - 0x18];
-    Info* mInfo;        // 0x020
+    const ParamSet* mEntity;              // 0x020
     u8 _028[0x30 - 0x28];
-    Config* mConfig;    // 0x030
+    Config* mConfig;                      // 0x030
     u8 _038[0x48 - 0x38];
-    CallbackVec mCallbacks;  // 0x048
-    s32 mRecordCount;         // 0x058 (SmallVec)
+    HeapArray<BoundCallback> mCallbacks;  // 0x048
+    s32 mRecordCount;                     // 0x058 (SmallVec)
     u8 _05C[4];
-    s32 mUnk60;               // 0x060
+    s32 mUnk60;                           // 0x060
     u8 _064[0x108 - 0x64];
-    s32 mUnk108;              // 0x108
+    s32 mUnk108;                          // 0x108
     u8 _10C[0x120 - 0x10C];
-    u32 mHandleA;             // 0x120
-    u32 mHandleB;             // 0x124
-    u32 mHandleC;             // 0x128
-    u32 mHandleE;             // 0x12C
-    u32 mHandleD;             // 0x130
-    u32 mHandleF;             // 0x134
+    u32 mModel;                           // 0x120
+    u32 mCharacterPhysics;                // 0x124
+    u32 mScript;                          // 0x128
+    u32 mHandleE;                         // 0x12C
+    u32 mMoveState;                       // 0x130
+    u32 mTargeting;                       // 0x134
     u8 _138[0x188 - 0x138];
-    s32 mNameA;               // 0x188
-    s32 mNameB;               // 0x18C
+    s32 mNameA;                           // 0x188
+    s32 mNameB;                           // 0x18C
     u8 _190;
     bool mClearNodes;         // 0x191
     u8 _192[3];
     bool mClearNodes2;        // 0x195
 
-    void Init(EntityWorld* world);  // 0x7100C17868
+    void Init(EntityWorld* world) __asm__("_ZN10CompC178684InitEP11EntityWorld");  // 0x7100C17868
 };
-
-static inline EntityBase* Typed(EntityWorld* world, u32 handle, u32 type) {
-    if (handle == 0xFFFFFFFF)
-        return nullptr;
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;
-    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2 || e->GetTypeId() != type)
-        return nullptr;
-    return e;
-}
 
 static inline bool Flagged(Config* cfg, u32 key) {
     u32* it = cfg->mKeys;
@@ -240,46 +173,37 @@ static inline bool Flagged(Config* cfg, u32 key) {
 }
 
 // 0x7100C17868
-void CompC17868::Init(EntityWorld* world) {
-    Owner* owner = mOwner;
-    if (owner->mEntries.mCount != 0) {
-        Entry* it = owner->mEntries.mData;
-        do {
-            if (!(it->mFlags & 2))
-                it = owner->mEntries.Erase(it, it + 1);
-            else
-                it++;
-        } while (it != owner->mEntries.mData + owner->mEntries.mCount);
-    }
-    Info* info = mInfo;
-    u32 a = mHandleA = info->Param(0xBCA078F7);
-    u32 b = mHandleB = info->Param(0x21C57D2B);
-    u32 c = mHandleC = info->Param(0x8F6C4769);
+void Comp::Init(EntityWorld* world) {
+    DropUnkeptLinks(mDef);
+    const ParamSet* entity = mEntity;
+    u32 a = mModel = entity->GetSel(kTypeAnimatedModel);
+    u32 b = mCharacterPhysics = entity->GetSel(kTypeCharacterPhysics);
+    u32 c = mScript = entity->GetSel(kTypeScript);
     if (a == 0xFFFFFFFF || b == 0xFFFFFFFF || c == 0xFFFFFFFF) {
-        QueueUpdate((u8*)world + 0x38, this, nullptr);
+        ActivateLater(world->mObjectTable, this, nullptr);
         return;
     }
-    mHandleD = info->Param(0xA60A6693);
-    mHandleE = info->Param(0x0AE5B877);
-    mHandleF = info->Param(0x2095A979);
+    mMoveState = entity->GetSel(kTypeMoveState);
+    mHandleE = entity->GetSel(0x0AE5B877);
+    mTargeting = entity->GetSel(kTypeTargeting);
     Config* cfg = mConfig;
     if (cfg->mUseNameA && cfg->mHasNameA) {
-        EntityBase* e = world->mEntries[mHandleA & 0x1FFFF].mEntity;
+        EntityBase* e = world->mEntries[SlotOf(mModel)].mEntity;
         e->GetTypeId();
         KindOwner* kinds = KindOwnerC17868Fn(e);
-        Hashed name = MakeHashed(mConfig->mNameA);
+        Hashed name = MakeHashedName(mConfig->mNameA);
         mNameA = LookupKind(kinds, &name, 3);
         cfg = mConfig;
     }
     if (cfg->mUseNameB && cfg->mHasNameB) {
-        EntityBase* e = world->mEntries[mHandleA & 0x1FFFF].mEntity;
+        EntityBase* e = world->mEntries[SlotOf(mModel)].mEntity;
         e->GetTypeId();
         KindOwner* kinds = KindOwnerC17868Fn(e);
-        Hashed name = MakeHashed(mConfig->mNameB);
+        Hashed name = MakeHashedName(mConfig->mNameB);
         mNameB = LookupKind(kinds, &name, 3);
     }
     if (mClearNodes && mClearNodes2) {
-        Skel* skel = (Skel*)world->mEntries[mHandleA & 0x1FFFF].mEntity;
+        Skel* skel = (Skel*)world->mEntries[SlotOf(mModel)].mEntity;
         skel->GetTypeId();
         Model* model = skel->mAnim->mModel;
         if (u64 first = model->mFirst) {
@@ -295,7 +219,7 @@ void CompC17868::Init(EntityWorld* world) {
     mUnk60 = 0;
     mUnk108 = 0;
     if (cfg->mCollect) {
-        Assets assets = ResolveAssets(cfg->mAssets, ContextOf(mInfo));
+        Assets assets = ResolveAssets(cfg->mAssets, SceneKeyOf((void*)mEntity));
         if (assets.mHas) {
             Records recs;
             recs.mCount = 0;
@@ -315,18 +239,18 @@ void CompC17868::Init(EntityWorld* world) {
             Free(recs.mHeap);
         }
     }
-    EntityBase* idOwner = world->mEntries[mHandleC & 0x1FFFF].mEntity;
+    EntityBase* idOwner = world->mEntries[SlotOf(mScript)].mEntity;
     idOwner->GetTypeId();
     {
-        Callback cb = {this, (void*)Fn_7100C17360, 0, 0};
-        AddIdCallback(idOwner, cb, 1);
+        BoundCallback cb = {this, (void*)Fn_7100C17360, 0, 0};
+        AddScriptCallback(idOwner, cb, 1);
     }
-    if (EntityBase* e = Typed(world, mInfo->Param(0x7DB10F4C), 0x7DB10F4C)) {
-        Callback cb = {this, (void*)Fn_7100F8CA30, 0, 0};
-        AddCallback3AFF20(e, cb);
+    if (EntityBase* e = FindTypedEntityOnce(world, mEntity->GetSel(kTypeRestarter), kTypeRestarter)) {
+        BoundCallback cb = {this, (void*)Fn_7100F8CA30, 0, 0};
+        AddRestartCallback(e, cb);
     }
     {
-        CallbackVec* v = &mCallbacks;
+        HeapArray<BoundCallback>* v = &mCallbacks;
         u64 need = (s64)v->mCount + 1;
         s32 cap = v->mCapacity;
         if (need > (u64)(s64)cap) {
@@ -335,12 +259,12 @@ void CompC17868::Init(EntityWorld* world) {
             s64 n = (s32)grown;
             while ((u64)n < need)
                 n <<= 1;
-            size_t size = n * sizeof(Callback);
-            Callback* data = size ? (Callback*)operator new[](size, "NA(0)", nullptr) : nullptr;
-            Callback* old = v->mData;
+            size_t size = n * sizeof(BoundCallback);
+            BoundCallback* data = size ? (BoundCallback*)operator new[](size, "NA(0)", nullptr) : nullptr;
+            BoundCallback* old = v->mData;
             if (s64 count = v->mCount) {
-                Callback* d = data;
-                for (Callback *s = old, *e = old + count; s != e; ++s, ++d) {
+                BoundCallback* d = data;
+                for (BoundCallback *s = old, *e = old + count; s != e; ++s, ++d) {
                     d->mUnk10 = 0;
                     d->mUnk18 = 0;
                     d->mSelf = nullptr;
@@ -363,12 +287,12 @@ void CompC17868::Init(EntityWorld* world) {
             ReserveCallbacks(v, cap == 0 ? 4 : (s64)(cap << 1));
             count = v->mCount;
         }
-        Callback* slot = &v->mData[count];
+        BoundCallback* slot = &v->mData[count];
         v->mCount = count + 1;
         *slot = {this, (void*)Fn_7100F8CE40, 0, 0};
     }
-    if (EntityBase* e = Typed(world, mInfo->Param(0xA3FE9467), 0xA3FE9467)) {
-        Callback cb = {this, (void*)Fn_7100F8CEC8, 0, 0};
+    if (EntityBase* e = FindTypedEntityOnce(world, mEntity->GetSel(0xA3FE9467), 0xA3FE9467)) {
+        BoundCallback cb = {this, (void*)Fn_7100F8CEC8, 0, 0};
         AddCallbackC17868(e, cb);
     }
 }

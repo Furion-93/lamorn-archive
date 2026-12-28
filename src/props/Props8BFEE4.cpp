@@ -11,9 +11,9 @@ void ReadProps6BD980(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct Props8BFEE4 {
     u8 _00[0x8];
-    u8 mUnk08[0x28];  // 0x08
-    u8 mUnk30[0x48];  // 0x30
-    u8 mUnk78;        // 0x78
+    u8 mProps08[0x28];  // 0x08
+    u8 mProps30[0x48];  // 0x30
+    u8 mUnk78;          // 0x78
 };
 
 void ReadProps8BFEE4(Props8BFEE4* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71008BFEE4");
@@ -29,10 +29,10 @@ void ReadProps8BFEE4(Props8BFEE4* p, CInputStream& in, const LooseDataScope& sco
             p->mUnk78 = Fn_71006352C0(in);  // cold
             break;  // cold
         case 0xD3E6D6A1:
-            ReadProps6BD980(&p->mUnk08, in, scope);  // count 1000
+            ReadProps6BD980(&p->mProps08, in, scope);  // count 1000
             break;  // count 1000
         case 0xD499C88F:
-            ReadProps6BD6D0(&p->mUnk30, in, scope);  // count 1000
+            ReadProps6BD6D0(&p->mProps30, in, scope);  // count 1000
             break;  // count 1000
         default:
             in.Skip(size);  // cold

@@ -13,6 +13,7 @@
 
 #include "memory/Alloc.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 #include "util/RefCounted.h"
 
 struct HitInfo {
@@ -22,23 +23,28 @@ struct HitInfo {
     u32 mStamp;     // 0x14
 };
 
+struct Container {
+    u8 _000[0x610];
+    u32 mHasParts;  // 0x610
+};
+
 struct Collider {
     u8 _000[0x20];
-    u8* mContainer;    // 0x20, +0x610: has parts
+    Container* mContainer;  // 0x20
     u8 _028[0x18];
-    u32 mMasks;        // 0x40
-    f32 mYMargin;      // 0x44
+    u32 mMasks;             // 0x40
+    f32 mYMargin;           // 0x44
     u8 _048[4];
-    f32 mNormal[3];    // 0x4C
+    f32 mNormal[3];         // 0x4C
     u8 _058[8];
-    f32 mCenter[3];    // 0x60
-    f32 mMin[3];       // 0x6C
-    f32 mMax[3];       // 0x78
-    s8 mFlags[6];      // 0x84
+    f32 mCenter[3];         // 0x60
+    f32 mMin[3];            // 0x6C
+    f32 mMax[3];            // 0x78
+    s8 mFlags[6];           // 0x84
     u8 _08A[0x148 - 0x8A];
-    s32 mId;           // 0x148
+    s32 mId;                // 0x148
     u8 _14C[4];
-    HitInfo* mHit;  // 0x150
+    HitInfo* mHit;          // 0x150
 };
 
 template <class T>
@@ -77,12 +83,6 @@ struct Part {
     Collider* mPart;
     RefCounted* mRef;
 };
-struct PartVec {
-    s32 mCount;
-    s32 mCapacity;
-    Part* mData;
-};
-
 struct CellGrid;
 struct World {
     u8 _00000[4];
@@ -103,15 +103,13 @@ static_assert(__builtin_offsetof(World, mPartHint) == 0x1558C);
     return vreinterpret_f32_u32(vbic_u32(vreinterpret_u32_f32(e), vcle_f32(v, vdup_n_f32(0.0f))));
 }
 
-extern ENGINE_API RefCounted gEmptyKeyedObject;  // GOT entry 0x7101822E08
-
 void CollectCells(CellGrid* grid, SmallVec<Cell*>* out, const f32* p, f32 radius)
     __asm__("_Z10Init1A1EB8P9Obj1A1EB8PhS1_f");
 bool TestHit(Collider* c, const f32* p, u32 flags, u32 single, f32 radius2)
     __asm__("_Z10Init1A2194P9Obj1A2194mjjf");
 bool TestA(Collider* c, const f32* p) __asm__("Fn_71001A3BF4");
 bool TestB(Collider* c, const f32* p) __asm__("Fn_71001A3D00");
-void CollectParts(Collider* c, PartVec* out) __asm__("_Z10Init1A3080P9Obj1A3080Phmmmmmmffffffff");
+void CollectParts(Collider* c, HeapArray<Part>* out) __asm__("_Z10Init1A3080P9Obj1A3080Phmmmmmmffffffff");
 void Reserve(SmallVec<Collider*>* v, s64 n) __asm__("Fn_71001A2F64");
 void PushHeap(void* heap, Collider* const* value) __asm__("Fn_7100875C88");
 
@@ -138,8 +136,8 @@ Collider* Fn_71001A15E4(World* world, const f32* p, u32 flags, u32 maskHi, u32 s
             obj->mHit->mStamp = stamp;
             SmallVec<Collider*> list;
             list.Init();
-            if (subObjects == 1 && obj->mContainer && *(u32*)(obj->mContainer + 0x610)) {
-                PartVec parts = {0, 0, nullptr};
+            if (subObjects == 1 && obj->mContainer && obj->mContainer->mHasParts) {
+                HeapArray<Part> parts = {0, 0, nullptr};
                 s32 hint = world->mPartHint;
                 if (hint) {
                     Part* fresh = (Part*)operator new[]((s64)hint * 16, "NA(0)", nullptr);

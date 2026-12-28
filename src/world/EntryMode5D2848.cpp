@@ -1,9 +1,11 @@
 // The mode of an entry: its own value when set, otherwise looked up from the linked entity of a
 // specific type (3 when there is none). Names are guesses.
-#include "types.h"
+#include "game/ComponentTypes.h"
+#include "game/EntityWorld.h"
 
 extern const u32 g_71013CFE18[];  // 0x71013CFE18, mode per entity state
 
+// a component of type kTypeDamageHandler
 class Entity {
 public:
     virtual void Unk00();
@@ -17,26 +19,14 @@ public:
     s32 mState;  // 0x1DD8
 };
 
-struct Slot {
-    Entity* mObject;
-    u64 unk08;
-};
+// the entity when it is alive
+[[gnu::always_inline]] static inline Entity* FindAlive(EntityWorld* world, u32 handle) {
+    if (handle == kNullHandle)
+        return nullptr;
+    return (Entity*)FindAliveEntity(world, handle);
+}
 
-struct World5D2848 {
-    u8 unk000000[0x570160];
-    Slot mSlots[0x18000];  // 0x570160, indexed by handle & 0x1FFFF
-
-    Entity* Live(u32 handle) {
-        if (handle == 0xFFFFFFFF)
-            return nullptr;
-        Entity* obj = mSlots[handle & 0x1FFFF].mObject;
-        if (!obj || obj->mId != handle || (obj->mFlags & 6) != 2)
-            return nullptr;
-        return obj;
-    }
-};
-
-struct Entry5D2848 {
+struct Entry {
     u32 mKey;
     u32 mMode;  // 0x04
 };
@@ -48,21 +38,21 @@ struct Mode {
     Mode(const Mode& o) : mValue(o.mValue), mKind(o.mKind) {}
 };
 
-struct Owner5D2848 {
+struct Owner {
     u8 _00[0x60];
     u32 mLinked;  // 0x60
 
-    Mode GetMode(World5D2848* world, const Entry5D2848* entries, u32 index)
+    Mode GetMode(EntityWorld* world, const Entry* entries, u32 index)
         __asm__("_ZN11Owner5D28487GetModeEP11World5D2848PK11Entry5D2848j");  // 0x71005D2848
 };
 
 // M: block layout only (the original puts the mode-3 block after the ret)
 // 0x71005D2848
-Mode Owner5D2848::GetMode(World5D2848* world, const Entry5D2848* entries, u32 index) {  // hot
+Mode Owner::GetMode(EntityWorld* world, const Entry* entries, u32 index) {  // hot
     u32 mode = entries[index].mMode;
     if (mode == 0) {
-        Entity* e = world->Live(mLinked);
-        if (e && e->GetTypeId() == 0x4A8D8E14)
+        Entity* e = FindAlive(world, mLinked);
+        if (e && e->GetTypeId() == kTypeDamageHandler)
             mode = g_71013CFE18[e->mState];
         else
             mode = 3;

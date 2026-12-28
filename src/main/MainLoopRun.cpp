@@ -23,9 +23,6 @@ void YieldThread();
 
 // --- engine pieces only seen from here ------------------------------------------------------------
 
-// allocation with a heap tag ("NA(0)" everywhere in Run); never returns null
-
-
 // messages carry a type tag behind a second vtable
 class Message {
 public:
@@ -160,10 +157,12 @@ extern void* gFrameCallbackCtx;       // 0x7101876040
 void MainLoopFrameCallback(int active, MainLoop* loop);  // 0x7100D52058
 
 // the debug stats overlay as the event poster sees it (src/input/PostMadeEventE7E1DC.cpp)
-struct PosterE7E1DC {
-    void PostEvent();  // 0x7100E7E1DC
-};
+struct DebugStatsPoster {
+    void PostEvent() __asm__("_ZN12PosterE7E1DC9PostEventEv");  // 0x7100E7E1DC
 
+    u8 _00[0xC];
+    bool mShown;  // 0x0C
+};
 
 class Loader {
 public:
@@ -189,8 +188,18 @@ public:
 };
 extern Loader* gLoader;  // 0x7101874E00
 
+// the asset groups that the boot sequence keeps in the app's resources (src/main/BootStepEA6A04.cpp; the whole
+// object is AppResources, include/res/AppResources.h)
+struct AppAssetGroups {
+    u8 _00[0x28];
+    ResHandle mLoadingScreen;  // 0x28
+    ResHandle mUnk38;          // 0x38
+    ResHandle mMiscData;       // 0x48
+};
 
 struct RenderTarget {
+    enum { kClockRunning = 2, kReady = 3 };
+
     u8 unk00[0x10];
     u32 mFlags;  // 0x10, bit 1 = clock running
 };
@@ -223,11 +232,11 @@ void ShutdownStepA();                                    // 0x7100DDAF48
 void ShutdownStepB();                                    // 0x7100DC7A84
 void ShutdownStepC();                                    // 0x7100D52200
 extern u8 gAudio[];                                      // 0x7101850CA8
-extern void* gUnk33078;                                  // 0x7101833078
-extern void* gUnk50DF8;                                  // 0x7101850DF8
+extern void* gAudioPlayers __asm__("gUnk33078");          // 0x7101833078
+extern void* gAudioEngine __asm__("gUnk50DF8");           // 0x7101850DF8
 extern void* gUnk33070;                                  // 0x7101833070
-void UpdateUnk33078(void* p);                            // 0x7100DD1E88
-void UpdateUnk50DF8(void* p);                            // 0x7100DC9BB8
+void UpdateAudioPlayers(void* players) __asm__("_Z14UpdateUnk33078Pv");  // 0x7100DD1E88
+void UpdateAudioEngine(void* engine) __asm__("_Z14UpdateUnk50DF8Pv");    // 0x7100DC9BB8
 void UpdateUnk33070(void* p);                            // 0x7100DD5EB4
 extern const u8 kInputFallback[];                        // 0x71013C1A50
 
@@ -373,13 +382,14 @@ void MainLoop::Run() {
 
         if (RenderTarget* rt = (RenderTarget*)mUnk50.mData) {
             u32 flags = rt->mFlags;
-            u32 wanted = mClock.mRunning ? (flags | 2) : (flags & ~2u);
+            u32 wanted = mClock.mRunning ? (flags | RenderTarget::kClockRunning)
+                                         : (flags & ~(u32)RenderTarget::kClockRunning);
             if (flags != wanted) {
                 rt->mFlags = wanted;
                 SendTargetFlags(rt, wanted);
                 flags = ((RenderTarget*)mUnk50.mData)->mFlags;
             }
-            if ((flags & 3) == 3) {
+            if ((flags & RenderTarget::kReady) == RenderTarget::kReady) {
                 SendTargetBegin(rt);
                 mInput.mPtr->Post(Event(0, ResHandle()));
                 AcquireFrameBuffer();
@@ -454,7 +464,7 @@ void MainLoop::Run() {
         {
             GameSystem* sys = mSystem.mSys;
             // frame number goes into the frame data before the event is posted
-            *(s32*)((u8*)sys->mFrameData.mData + 8) = sys->mFrameCount;
+            ((FrameNumberData*)sys->mFrameData.mData)->mFrame = sys->mFrameCount;
             Event event(1, 0x13, ResHandle(sys->mFrameData));
             sys->mEvents.PushBack(event);
         }
@@ -483,8 +493,8 @@ void MainLoop::Run() {
     if (gFocusPending == 1)
         ClearFocus();
     gUnk2C860 = false;
-    *(ResHandle*)((u8*)mAppRes.mData + 0x48) = ResHandle();
-    *(ResHandle*)((u8*)mAppRes.mData + 0x38) = ResHandle();
+    ((AppAssetGroups*)mAppRes.mData)->mMiscData = ResHandle();
+    ((AppAssetGroups*)mAppRes.mData)->mUnk38 = ResHandle();
     if (InputSystem* input = mInput.mPtr) {
         mInput.mPtr = nullptr;
         delete input;
@@ -502,10 +512,10 @@ void MainLoop::Run() {
     while (!gLoader->IsIdle()) {
         PumpLoader();
         UpdateAudio(gAudio, 0.125f);
-        if (gUnk33078)
-            UpdateUnk33078(gUnk33078);
-        if (gUnk50DF8) {
-            UpdateUnk50DF8(gUnk50DF8);
+        if (gAudioPlayers)
+            UpdateAudioPlayers(gAudioPlayers);
+        if (gAudioEngine) {
+            UpdateAudioEngine(gAudioEngine);
             UpdateUnk33070(gUnk33070);
         }
     }
@@ -521,7 +531,7 @@ void MainLoop::Run() {
 void MainLoopFrameCallback(int active, MainLoop* loop) {
     if (!loop)
         return;
-    u8* p = (u8*)loop->mDebugStats.mPtr;
-    *(bool*)(p + 0xC) = active;
-    ((PosterE7E1DC*)loop->mDebugStats.mPtr)->PostEvent();
+    DebugStatsPoster* stats = (DebugStatsPoster*)loop->mDebugStats.mPtr;
+    stats->mShown = active;
+    ((DebugStatsPoster*)loop->mDebugStats.mPtr)->PostEvent();
 }

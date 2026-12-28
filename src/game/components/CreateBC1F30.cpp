@@ -15,12 +15,11 @@ struct MaterialComponentProps {
 };
 
 struct alignas(64) MaterialComponent : Component {
-    MaterialComponent(ComponentCreateDesc* desc, const MaterialComponentProps* props)
-        : Component(desc),
+    MaterialComponent(ComponentCreateDesc* desc)
+        : Component(desc, kMaterialComponentVtable),
           mListener(this, OnSignal),
-          mListener2(this, OnSignal2),
-          mPlayback(props->mDuration, props->mUnk3D, props->mUnk3E) {
-        vtable = kMaterialComponentVtable;
+          mListener2(this, OnSignal2) {
+        mPlayback.Start(Props<MaterialComponentProps>()->mUnk3D, Props<MaterialComponentProps>()->mUnk3E, Props<MaterialComponentProps>()->mDuration);
     }
 
     u8 _38[0x40 - 0x38];
@@ -38,6 +37,6 @@ MaterialComponent* CreateMaterialComponent(ComponentCreateDesc* desc)
 
 // 0x7100BC1F30
 MaterialComponent* CreateMaterialComponent(ComponentCreateDesc* desc) {
-    void* where = ComponentAlloc(desc->arena, sizeof(MaterialComponent));
-    return new (where) MaterialComponent(desc, GetProps<MaterialComponentProps>(desc));
+    void* where = ComponentAlloc(desc->arena, sizeof(MaterialComponent));  // count 100000 // inline ComponentAlloc
+    return new (where) MaterialComponent(desc);  // count 100000
 }

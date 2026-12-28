@@ -2,9 +2,9 @@
 // points from a constant table (copied to the stack with memcpy), each followed by Fn_7100957F40 with the
 // entry; the finished list is built in place at self. Names are guesses.
 #include "unk/OptionalRecord.h"
+#include "util/Bytes.h"
 
 void Free(void* ptr);  // 0x7100002A38
-void Memcpy(void* dst, const void* src, u64 size) __asm__("memcpy");
 
 struct Block29AE18 {
     alignas(8) u8 mData[0x118];
@@ -47,7 +47,7 @@ void Init957C60(Obj957C60* self);
 // 0x7100957C60
 void Init957C60(Obj957C60* self) {
     optrec::Vec3f points[3];
-    Memcpy(points, g_71013CF2A8, sizeof(points));
+    CopyBytes(points, g_71013CF2A8, sizeof(points));
     OptionalRecordBuilder builder;
     const optrec::Vec3f* p1 = &points[1];
     const optrec::Vec3f* p2 = &points[2];

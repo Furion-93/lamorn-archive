@@ -1,9 +1,7 @@
 // A table of 0x80 slots (0x160 bytes each) set to their empty state; called by Fn_71008B7A34. Names
 // are guesses.
-#include "types.h"
+#include "math/Types.h"
 #include "util/RefCounted.h"
-
-extern ENGINE_API RefCounted gEmptyKeyedObject;  // GOT entry 0x7101822E08
 
 inline void* operator new(size_t, void* ptr) noexcept {
     return ptr;
@@ -21,9 +19,6 @@ struct Scale {
 };
 constexpr Scale kScale = {0, 1.0f};
 
-struct Vec2 {
-    f32 x, y;
-};
 constexpr Vec2 kOne = {1.0f, 1.0f};
 
 struct Entry {

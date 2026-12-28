@@ -14,7 +14,7 @@ struct Buffer {
     }
 };
 
-struct BufferSet29DA70 {
+struct BufferSet {
     s32 mId;
     u8 unk04[0x34];
     u8 mFlagA;   // 0x38
@@ -26,10 +26,10 @@ struct BufferSet29DA70 {
     Buffer* mC;  // 0x70
 };
 
-void ResetBuffers(BufferSet29DA70* s) __asm__("_Z18ResetBuffers29DA70P15BufferSet29DA70");  // 0x710029DA70
+void ResetBuffers(BufferSet* s) __asm__("_Z18ResetBuffers29DA70P15BufferSet29DA70");  // 0x710029DA70
 
 // 0x710029DA70
-void ResetBuffers(BufferSet29DA70* s) {
+void ResetBuffers(BufferSet* s) {
     s->mId = -1;
     s->mFlagA = 0;
     s->mFlagB = 0;

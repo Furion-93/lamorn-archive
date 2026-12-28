@@ -15,7 +15,7 @@ void TargetTypeChooser::SelectTargetType(EntityWorld* world, u32 type) {
     bool forced = (mUnk1044 & 0x1000) != 0;
     u32 used = forced ? 2 : type;
     mUnk1044 &= ~0x1000u;
-    EntityBase* selector = world->mEntries[mTargetSelector & 0x1FFFF].mEntity;
+    EntityBase* selector = world->mEntries[SlotOf(mTargetSelector)].mEntity;
     selector->GetTypeId();
     SelectTarget(selector, world, mEntity->mRoom, used, mUnk1038 & 1);
 }

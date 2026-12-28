@@ -11,23 +11,23 @@ void ReadProperties45CF6C(void* out, CInputStream& in, const LooseDataScope& sco
 
 struct PropsAE8D30 {
     u8 _00[0x8];
-    u8 mUnk08[0x8];   // 0x08
-    u8 mUnk10[0x8];   // 0x10
-    u8 mUnk18[0x10];  // 0x18
-    u8 mUnk28[0x20];  // 0x28
-    f32 mUnk48;       // 0x48
-    f32 mUnk4C;       // 0x4C
-    f32 mUnk50;       // 0x50
-    f32 mUnk54;       // 0x54
-    f32 mUnk58;       // 0x58
-    f32 mUnk5C;       // 0x5C
-    f32 mUnk60;       // 0x60
-    bool mUnk64;      // 0x64
-    bool mUnk65;      // 0x65
-    bool mUnk66;      // 0x66
-    bool mUnk67;      // 0x67
-    bool mUnk68;      // 0x68
-    bool mUnk69;      // 0x69
+    u8 mProps08[0x8];  // 0x08
+    u8 mProps10[0x8];  // 0x10
+    u8 mUnk18[0x10];   // 0x18
+    u8 mUnk28[0x20];   // 0x28
+    f32 mUnk48;        // 0x48
+    f32 mUnk4C;        // 0x4C
+    f32 mUnk50;        // 0x50
+    f32 mUnk54;        // 0x54
+    f32 mUnk58;        // 0x58
+    f32 mUnk5C;        // 0x5C
+    f32 mUnk60;        // 0x60
+    bool mUnk64;       // 0x64
+    bool mUnk65;       // 0x65
+    bool mUnk66;       // 0x66
+    bool mUnk67;       // 0x67
+    bool mUnk68;       // 0x68
+    bool mUnk69;       // 0x69
 };
 
 void ReadPropsAE8D30(PropsAE8D30* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100AE8D30");
@@ -40,7 +40,7 @@ void ReadPropsAE8D30(PropsAE8D30* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();
         switch (id) {
         case 0x7DC22BEC:
-            ReadProperties450F94(&p->mUnk08, in, scope);
+            ReadProperties450F94(&p->mProps08, in, scope);
             break;
         case 0x8535CA7F:
             ReadBool(&p->mUnk66, in, scope);
@@ -52,7 +52,7 @@ void ReadPropsAE8D30(PropsAE8D30* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnk65, in, scope);
             break;
         case 0x42A4FAE2:
-            ReadProperties45CF6C(&p->mUnk10, in, scope);
+            ReadProperties45CF6C(&p->mProps10, in, scope);
             break;
         case 0xB548E5DF:
             Fn_71007B6390(&p->mUnk28, in, scope);

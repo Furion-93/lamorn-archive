@@ -1,6 +1,7 @@
 // Reserve of a list of 0x90-byte owner records (util/VectorReserve.cpp) that keeps up to five inline
 // and moves them into a heap vector for good past that. Names are guesses.
 #include "main/Module.h"
+#include "util/HeapArray.h"
 #include "util/Opaque.h"
 
 struct OwnedVirtual;
@@ -12,31 +13,25 @@ struct OwnerRecord {
     u8 mFlags[3];          // 0x88
 };
 
-struct OwnerRecordVec {
-    s32 mCount;          // 0x00
-    s32 mCapacity;       // 0x04
-    OwnerRecord* mData;  // 0x08
-};
-
-void ReserveOwnerRecords(OwnerRecordVec* vec, u64 cap) __asm__(
+void ReserveOwnerRecords(HeapArray<OwnerRecord>* vec, u64 cap) __asm__(
     "_Z19ReserveOwnerRecordsP12PolicyVectorI13OwnerRecord9025HeapUncheckedInlinePolicyEm");  // --- 0x7100089BB4
 
-struct HybridOwnerRecords089490 {
+struct HybridOwnerRecords {
     u8 unk00[4];
     u8 mOnHeap;              // 0x04
     u8 unk05[3];
     s32 mInlineCount;        // 0x08
     u8 unk0C[4];
-    OwnerRecord mInline[5];  // 0x10
-    OwnerRecordVec mHeap;    // 0x2E0
-    OwnerRecord* mItems;     // 0x2F0
+    OwnerRecord mInline[5];        // 0x10
+    HeapArray<OwnerRecord> mHeap;  // 0x2E0
+    OwnerRecord* mItems;           // 0x2F0
 
-    void Reserve(u64 count);  // 0x7100089490
+    void Reserve(u64 count) __asm__("_ZN24HybridOwnerRecords0894907ReserveEm");  // 0x7100089490
 };
 
 // m: the constants before the loop are materialized in another order
 // 0x7100089490
-[[gnu::cold]] void HybridOwnerRecords089490::Reserve(u64 count) {  // hot
+[[gnu::cold]] void HybridOwnerRecords::Reserve(u64 count) {  // hot
     if (count <= 5)
         return;  // warm 50
     if (mOnHeap)

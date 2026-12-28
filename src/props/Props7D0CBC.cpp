@@ -14,11 +14,14 @@ struct Props7D0CBC {
 void ReadProps7D0CBC(Props7D0CBC* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007D0CBC");
 
 // 0x71007D0CBC
-void ReadProps7D0CBC(Props7D0CBC* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadProps7D0CBC(Props7D0CBC* p, CInputStream& in, const LooseDataScope& scope) {  // hot 1000000000
+    u32 n = ReadShortWide(in);
+    if (n == 0)
+        return;
 #pragma nounroll
-    for (u32 count = in.ReadShort(); count != 0; count--) {
-        u32 id = ReadLongHot(in);
-        u16 size = in.ReadShortInline();  // inline ReadShortInline
+    do {
+        u32 id = ReadLongRare(in);
+        u16 size = ReadShortRare(in);
         switch (id) {
         case 0x6D2DBD40:
             Fn_71007D0E50(&p->mUnk08, in, scope);
@@ -27,11 +30,11 @@ void ReadProps7D0CBC(Props7D0CBC* p, CInputStream& in, const LooseDataScope& sco
             Fn_71007D0E50(&p->mUnk4C, in, scope);
             break;
         case 0x895956C0:
-            ReadBool(&p->mUnk90, in, scope);
+            ReadBool(&p->mUnk90, in, scope);  // count 533316989
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 1000000
             break;
         }
-    }
+    } while (--n != 0);
 }

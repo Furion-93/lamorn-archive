@@ -1,5 +1,6 @@
 // Looks up a name (FNV-1a hash) in one of several hash -> value tables picked by kind. Names are
 // guesses.
+#include "util/NameHash.h"
 #include "util/Opaque.h"
 #include "util/String.h"
 
@@ -64,14 +65,14 @@ s32 LookupName(Owner* o, const String* name, s32 kind)
 // M: clang shares fewer not-found/found blocks between the table loops (larger, other layout)
 // 0x7100632F00
 s32 LookupName(Owner* o, const String* name, s32 kind) {  // hot
-    u32 hash = 0x811C9DC5;
+    u32 hash = kFnvStart;
     s32 len = (s32)name->mLength;
     if (len > 0) {
         const u8* p = (const u8*)name->mData;
         u32 n = Opaque((u32)len);
 #pragma clang loop unroll_count(2)
         do {
-            hash = (hash ^ *p++) * 0x01000193;
+            hash = FnvStep(hash, *p++);
         } while (--n != 0);
     }
     s32 result = -1;

@@ -9,30 +9,22 @@ AllocSize MeasureProps4CDE38(CInputStream& in) __asm__("Fn_71004CDE38");
 AllocSize MeasureProps4CE2B4(CInputStream& in);
 
 // 0x71004CE2B4
-AllocSize MeasureProps4CE2B4(CInputStream& in) {
+[[gnu::cold]] AllocSize MeasureProps4CE2B4(CInputStream& in) {  // hot 1000000000
     AllocSize acc = {1, 0};
-    AllocSize r;
+    u16 n = ReadCountRare(in);
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShortInline(); i < n; i++) {  // inline ReadShortInline
-        u32 id = ReadLongHot(in);
-        u16 size = ReadShortHot(in);
+    for (u32 i = 0; i < n; i++) {
+        u32 id = ReadLongRare(in);
+        u16 size = ReadShortRare(in);  // count 3000000000
         switch (id) {
-        case 0x0CD52A5D:  // CameraBlend.PositionEasing
-            r = MeasureProps4CDE38(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
-            }
-            break;
         case 0x3ABB8EB6:
-            r = MeasureProps44C324(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;
-            }
+            acc.AddPartRarer(MeasureProps44C324(in));  // count 1000000
+            break;
+        case 0x0CD52A5D:  // CameraBlend.PositionEasing
+            acc.AddPartRarer(MeasureProps4CDE38(in));  // count 500000000
             break;
         default:
-            SkipHot(in, size);
+            SkipRare(in, size);
             break;
         }
     }

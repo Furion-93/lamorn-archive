@@ -14,12 +14,12 @@ struct World {
     u8* mTables;  // 0x08
 };
 
-struct CtxBE1E98 {
+struct Ctx {
     u8 mUnk00[0x10];
     World* mWorld;  // 0x10
 };
 
-struct ObjBE1E98 {
+struct Object {
     u8 mUnk00[0x90];
     u8 mKey[0x14];    // 0x90
     u8 mRegistered;   // 0xA4
@@ -32,11 +32,11 @@ struct ObjBE1E98 {
     u32 mUnkCC;
     TreeNode* mRoot;  // 0xD0
 
-    void Reset(CtxBE1E98* ctx);  // 0x7100BE1E98
+    void Reset(Ctx* ctx) __asm__("_ZN9ObjBE1E985ResetEP9CtxBE1E98");  // 0x7100BE1E98
 };
 
 // 0x7100BE1E98
-void ObjBE1E98::Reset(CtxBE1E98* ctx) {  // hot
+void Object::Reset(Ctx* ctx) {  // hot
     if (mRoot)
         FreeTreeBE1E98((TreePool*)mPool, mRoot);
     mUnkBC = 0;

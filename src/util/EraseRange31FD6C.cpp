@@ -3,8 +3,6 @@
 // after the move). Returns first. Names are guesses.
 #include "util/RefCounted.h"
 
-extern ENGINE_API RefCounted gEmptyKeyedObject;  // GOT entry 0x7101822E08
-
 struct Plain {
     u8 b[0x1D];
 };

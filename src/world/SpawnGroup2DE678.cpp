@@ -6,33 +6,28 @@
 // M (equiv --real --no-step-in --native 0x710026DFF8,0x710026E1E0,0x710019A0D0,0x7100E8DD3C,0x710122CFE4
 // over tools/synth/SpawnGroup2DE678.py: REAL-EQUAL, 82 %/77 % covered; 16 of 17 executed mutants caught,
 // 1 inconclusive); ~420 lines differ.
+#include "game/ComponentTypes.h"
 #include "util/Heap.h"
+#include "util/HeapArray.h"
 #include "util/KeyedSharedPtr.h"
 #include "util/SharedPtr.h"
 #include "world/RoomManager.h"
 #include "world/Spawner.h"
-
-static constexpr u32 kEntityClass = 0x749749F1;
 
 void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
 
 // pointers that live inline up to 16 entries and move to the heap past that
 struct PtrList;
 void GrowInline(PtrList* v, u64 n) __asm__("_Z10Init19A0D0P9Obj19A0D0m");
-struct PtrHeap {
-    s32 mCount;
-    s32 mCapacity;
-    void** mData;
-};
-void InsertIntoHeap(PtrHeap* h, void** pos, s64 n, void* const* first) __asm__("_Z10Init2DF49CP9Obj2DF49Cmmm");
+void InsertIntoHeap(HeapArray<void*>* h, void** pos, s64 n, void* const* first) __asm__("_Z10Init2DF49CP9Obj2DF49Cmmm");
 
 struct PtrList {
-    s32 mCount;          // 0x00
-    bool mOnHeap;        // 0x04
-    s32 mInlineCount;    // 0x08
-    void* mInline[16];   // 0x10
-    PtrHeap mHeap;  // 0x90
-    void** mData;         // 0xA0
+    s32 mCount;              // 0x00
+    bool mOnHeap;            // 0x04
+    s32 mInlineCount;        // 0x08
+    void* mInline[16];       // 0x10
+    HeapArray<void*> mHeap;  // 0x90
+    void** mData;            // 0xA0
 
     PtrList()
         : mCount(0), mOnHeap(false), mInlineCount(0), mHeap{0, 0, nullptr}, mData(mInline) {}
@@ -157,7 +152,7 @@ void SpawnEntities(Room* room, EntityWorld* world, SpawnEntries* entries, PlaceL
                 if (created.mCount == 0)
                     continue;
                 EntityBase* last = (EntityBase*)created.mData[created.mCount - 1];
-                if (last && last->GetTypeId() == kEntityClass)
+                if (last && last->GetTypeId() == kTypeEntity)
                     PlaceSpawned(&room->mSeed, (MatrixOwner*)last, &place, params);
             }
             if (created.mCount == 0)
@@ -182,10 +177,10 @@ void SpawnEntities(Room* room, EntityWorld* world, SpawnEntries* entries, PlaceL
     if (!params->mIsSilent && params->mMode == SpawnParams::kActivates) {
         for (u32 *it = handles.mData, *end = it + handles.mCount; it != end; it++) {
             u32 handle = *it;
-            if (handle == 0xFFFFFFFF)
+            if (handle == kNullHandle)
                 continue;
-            CEntityComponent* component = (CEntityComponent*)world->mEntries[handle & 0x1FFFF].mEntity;
-            if (!component || component->mId != handle || (component->mFlags & 6) != 2 || !component->mEntity)
+            CEntityComponent* component = (CEntityComponent*)world->mEntries[SlotOf(handle)].mEntity;
+            if (!component || component->mId != handle || !IsAlive(component) || !component->mEntity)
                 continue;
             ActivateInfo info;
             ActivateEntity(component->mEntity, world, &info, 1);

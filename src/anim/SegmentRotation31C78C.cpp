@@ -5,14 +5,7 @@
 // rotation counts. That it is a particle is a guess (it is called next to the particle code), like all names.
 // Status M: equiv covers 89 % / 91 % with 0 differences and no notes; ~250 lines differ (layout, scheduling).
 #include "audio/AudioVec.h"
-
-struct Rotation {
-    f32 w, x, y, z;
-};
-
-struct Vec3 {
-    f32 x, y, z;
-};
+#include "math/Functions.h"
 
 struct OptVec3 {
     f32 x, y, z;
@@ -45,15 +38,14 @@ struct PointRow {
 extern const f32 kSamePlace __asm__("g_71013BEE0C");     // 0x71013BEE0C
 extern const u8 kSegmentBase[] __asm__("g_71013BFD50");  // 0x71013BFD50
 
-Rotation RotationTo(const u8* base, const Vec3* direction, const f32* angle) __asm__("Fn_7100152420");
-Vec3 QuatAxisZ(const Rotation& q) __asm__("_Z15QuatAxisZ7AA5E4RK5Quat4");
+Quat RotationTo(const u8* base, const Vec3* direction, const f32* angle) __asm__("Fn_7100152420");
 void NormalizedSafe(AudioVec3* out, const AudioVec3* v) __asm__("_Z14NormalizedSafeP9AudioVec3PKS_");
 
-Rotation GetRotation(PointRow* self, s8 mode, bool forward, OptVec3* start, OptVec3* end,
+Quat GetRotation(PointRow* self, s8 mode, bool forward, OptVec3* start, OptVec3* end,
                      OptVec3* direction) __asm__("fn_710031C78C");
 
 // q * v * conj(q), written out (graph/FloatNode.h)
-static inline Vec3 Rotate(const Rotation& q, const Vec3& v) {
+static inline Vec3 Rotate(const Quat& q, const Vec3& v) {
     f32 d = q.x * v.x + q.y * v.y + q.z * v.z;
     f32 tx = q.w * v.x + q.y * v.z - q.z * v.y;
     f32 ty = q.w * v.y + q.z * v.x - q.x * v.z;
@@ -65,7 +57,7 @@ static inline Vec3 Rotate(const Rotation& q, const Vec3& v) {
     return r;
 }
 
-[[gnu::always_inline]] static inline void PosePoint(OptVec3* out, const Vec3* p, const Rotation* rotation,
+[[gnu::always_inline]] static inline void PosePoint(OptVec3* out, const Vec3* p, const Quat* rotation,
                                                     const Vec3* position, const Vec3* scale) {
     Vec3 v = {p->x * scale->x, p->y * scale->y, p->z * scale->z};
     Vec3 r = Rotate(*rotation, v);
@@ -76,14 +68,14 @@ static inline Vec3 Rotate(const Rotation& q, const Vec3& v) {
 }
 
 // 0x710031C78C
-Rotation GetRotation(PointRow* self, s8 mode, bool forward, OptVec3* start, OptVec3* end, OptVec3* direction) {
+Quat GetRotation(PointRow* self, s8 mode, bool forward, OptVec3* start, OptVec3* end, OptVec3* direction) {
     switch (mode) {
     case 1: {
         if (!direction->mHas) {
             ValueSlots* slots = self->mSlots;
             f32* values = self->mValues;
             const Vec3* position = (const Vec3*)&values[slots->mPosition & 0x7FF];
-            const Rotation* rotation = (const Rotation*)&values[slots->mRotation & 0x7FF];
+            const Quat* rotation = (const Quat*)&values[slots->mRotation & 0x7FF];
             const Vec3* scale = (const Vec3*)&values[slots->mScale & 0x7FF];
             if (!start->mHas)
                 PosePoint(start, &self->mPoints[0], rotation, position, scale);
@@ -127,9 +119,9 @@ Rotation GetRotation(PointRow* self, s8 mode, bool forward, OptVec3* start, OptV
         return RotationTo(kSegmentBase, &v, &angle);
     }
     case 0:
-        return *(const Rotation*)&self->mValues[self->mSlots->mRotation & 0x7FF];
+        return *(const Quat*)&self->mValues[self->mSlots->mRotation & 0x7FF];
     case 2:
-        return *(const Rotation*)&self->mValues[self->mSecondSlots->mSecondRotation & 0x7FF];
+        return *(const Quat*)&self->mValues[self->mSecondSlots->mSecondRotation & 0x7FF];
     default:
         return {1.0f, 0.0f, 0.0f, 0.0f};
     }

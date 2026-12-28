@@ -2,17 +2,13 @@
 // the block. Names are guesses.
 #include "util/Heap.h"
 #include "util/RefCounted.h"
-
-struct RefPair {
-    u64 mKey;
-    RefCounted* mRef;  // 0x08
-};
+#include "util/RefPairs.h"
 
 struct RefPairVec {
     u64 mUnk00;
     s32 mCount;      // 0x08
     s32 mCapacity;
-    RefPair* mData;  // 0x10
+    KeyedRef* mData;  // 0x10
 };
 
 void DestroyRefPairVecs(RefPairVec* first, RefPairVec* last)
@@ -22,10 +18,10 @@ void DestroyRefPairVecs(RefPairVec* first, RefPairVec* last)
 // 0x710016BFA0
 void DestroyRefPairVecs(RefPairVec* first, RefPairVec* last) {  // hot 100000
     for (; first != last; ++first) {
-        RefPair* data = first->mData;
+        KeyedRef* data = first->mData;
         if (first->mCount != 0) {
 #pragma nounroll
-            for (RefPair *it = data, *end = data + first->mCount; it != end; ++it)
+            for (KeyedRef *it = data, *end = data + first->mCount; it != end; ++it)
                 if (__atomic_sub_fetch(&it->mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
                     it->mRef->Destroy();  // cold
             data = first->mData;

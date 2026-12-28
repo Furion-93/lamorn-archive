@@ -17,16 +17,16 @@ struct Slot {
     }
 };
 
-struct Owner101A810 {
+struct Owner {
     u8 _00[0x40];
     Slot mA;  // 0x40
     Slot mB;  // 0xC0
 
-    void NotifyBoth(bool on);  // 0x710101A810
+    void NotifyBoth(bool on) __asm__("_ZN12Owner101A81010NotifyBothEb");  // 0x710101A810
 };
 
 // 0x710101A810
-void Owner101A810::NotifyBoth(bool on) {
+void Owner::NotifyBoth(bool on) {
     mA.Notify(on);
     mB.Notify(on);
 }

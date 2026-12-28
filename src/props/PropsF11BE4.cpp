@@ -4,7 +4,7 @@
 
 struct PropsF11BE4 {
     u8 _00[0x8];
-    IdAndGuid mUnk08;  // 0x08
+    IdAndGuid mIdGuid08;  // 0x08
 };
 
 void ReadPropsF11BE4(PropsF11BE4* p, CInputStream& in) __asm__("Fn_7100F11BE4");
@@ -20,7 +20,7 @@ void ReadPropsF11BE4(PropsF11BE4* p, CInputStream& in) __asm__("Fn_7100F11BE4");
             {
                 IdAndGuid tmp;  // count 10000
                 ReadIdAndGuid(&tmp, in);  // count 10000
-                p->mUnk08 = tmp;  // count 10000
+                p->mIdGuid08 = tmp;  // count 10000
             }
             break;  // count 10000
         default:

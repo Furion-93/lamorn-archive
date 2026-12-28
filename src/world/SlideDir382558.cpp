@@ -2,13 +2,16 @@
 // (stub argument buffers)). Block layout and register choice differ; what is left in s0 and s2 when
 // FindFlattestWall is called, which has no such arguments, shows up as weak notes.
 // Updates the direction the owner moves in, along what it touches. A registered callback can tell it. Else it is the
-// velocity of the body that parameter 0x21C57D2B names, or the push from the input while that is slower than the tuned
-// speed, without its parts into the floor and into the flattest wall that the actor of parameter 0x9007569F touches.
-// What the owner would break does not turn it. Without a velocity the direction stays; when there is none it is set
-// from the facing. Names are guesses.
+// velocity of the body that parameter kTypeCharacterPhysics names, or the push from the input while that is slower than
+// the tuned speed, without its parts into the floor and into the flattest wall that the actor of parameter 0x9007569F
+// touches. What the owner would break does not turn it. Without a velocity the direction stays; when there is none it
+// is set from the facing. Names are guesses.
 #include <arm_neon.h>
 
 #include "audio/AudioVec.h"
+#include "game/ComponentTypes.h"
+#include "game/EntityWorld.h"
+#include "math/Vectors.h"
 #include "physics/Physics.h"
 
 using phys::Body;
@@ -24,24 +27,12 @@ struct Ball {
 };
 
 struct Entity {
-    virtual void V00();
-    virtual void V08();
+    virtual void Unk00();
+    virtual void Unk08();
     virtual u32 GetKind();  // +0x10
     u8 _08[0x10];
     u32 mHandle;  // 0x18
     u8 mFlags;    // 0x1C, bits 1..2 hold the state (2 = alive)
-};
-
-struct EntityEntry {
-    Entity* mEntity;
-    u64 mUnk08;
-};
-
-struct GameWorld {
-    u8 _000000[0x570160];
-    EntityEntry mEntries[1];  // 0x570160
-    u8 _570170[0x6F02B8 - 0x570170];
-    phys::World* mPhysics;  // 0x6F02B8
 };
 
 struct Transform {
@@ -89,7 +80,7 @@ struct Actor : Entity {
     u64 mCollidesWith;  // 0x14B0
 };
 
-// the entity of parameter 0x21C57D2B
+// the entity of parameter kTypeCharacterPhysics
 struct Mover : Entity {
     u8 _20[0x140 - 0x20];
     u32 mBody;  // 0x140, handle of its body in the world's table
@@ -101,7 +92,7 @@ struct Tuning {
 };
 
 struct CallbackTarget;
-typedef bool (CallbackTarget::*CallbackFn)(GameWorld* world, AudioVec3* out);
+typedef bool (CallbackTarget::*CallbackFn)(EntityWorld* world, AudioVec3* out);
 struct Callback {
     CallbackTarget* mObj;
     CallbackFn mFn;
@@ -136,50 +127,39 @@ extern const f32 kInsideRadius __asm__("g_71013BEFA8");  // 0x71013BEFA8, 1.05
 extern const f32 kMinWallUp __asm__("g_71013BE8B0");     // 0x71013BE8B0, -0.70710677
 extern const f32 kMinMoveSq __asm__("g_71013BE4C0");     // 0x71013BE4C0, 1e-6
 
-void CreatePhysics(GameWorld* world) __asm__("Fn_710017316C");
 // what the shape touches at `at`
 u32 FindTouched(phys::World* world, TestSphere* shape, Matrix* at, u64 collidesWith, u64 bodyGroups,
                 CastHits* result) __asm__("_Z10Init383750P9Obj383750Phmmmm");  // 0x7100383750
 bool TouchesAnything(phys::World* world, const Ball* ball, u64 collidesWith,
                      u64 bodyGroups) __asm__("Fn_7100383480");  // 0x7100383480
 // whether the entity would take damage from the owner
-u64 WouldDamage(Self* self, GameWorld* world, u32* entity) __asm__("_Z10Init383944P9Obj383944PhS1_");  // 0x7100383944
-u32 KeepsVerticalSpeed(Self* self, GameWorld* world) __asm__("_Z10Init384614P9Obj384614Ph");           // 0x7100384614
+u64 WouldDamage(Self* self, EntityWorld* world, u32* entity) __asm__("_Z10Init383944P9Obj383944PhS1_");  // 0x7100383944
+u32 KeepsVerticalSpeed(Self* self, EntityWorld* world) __asm__("_Z10Init384614P9Obj384614Ph");           // 0x7100384614
 // the contact that is not floor and least steep
 bool FindFlattestWall(Actor* actor, const Body* body, const CastHits* result, AudioVec3* normal, AudioVec3* point,
                       u32* entity, bool* isUnusable) __asm__("fn_710038409C");              // 0x710038409C
-Floats2f GetInput(Actor* actor, GameWorld* world) __asm__("Fn_71003832C8");                 // 0x71003832C8
-Floats3f GetInputPush(Actor* actor, GameWorld* world, f32 input) __asm__("Fn_7100357E20");  // 0x7100357E20
+Floats2f GetInput(Actor* actor, EntityWorld* world) __asm__("Fn_71003832C8");                 // 0x71003832C8
+Floats3f GetInputPush(Actor* actor, EntityWorld* world, f32 input) __asm__("Fn_7100357E20");  // 0x7100357E20
 // a direction for an owner that does not move
 Floats3f GetRestingDir(AudioVec3* forward, bool alongGround, AudioVec3* ground, u32 alongWall,
                        AudioVec3* wall) __asm__("Fn_7100385A30");  // 0x7100385A30
 AudioVec3 Normalized(const AudioVec3* v);                          // 0x7100490DAC
 
 template <typename T>
-[[gnu::always_inline]] inline T* FindEntity(const Params* params, GameWorld* world, u32 key) {
+[[gnu::always_inline]] inline T* FindEntity(const Params* params, EntityWorld* world, u32 key) {
     u32 handle = params->Get(key);
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return nullptr;
-    Entity* e = world->mEntries[handle & 0x1FFFF].mEntity;
-    if (e && e->mHandle == handle && (e->mFlags & 6) == 2 && e->GetKind() == key && e->GetKind() == key)
+    Entity* e = (Entity*)world->mEntries[SlotOf(handle)].mEntity;
+    if (e && e->mHandle == handle && IsAlive(e) && e->GetKind() == key && e->GetKind() == key)
         return (T*)e;
     return nullptr;
 }
 
-[[gnu::always_inline]] inline AudioVec3 NormalizedSafe(const AudioVec3& v) {
-    if (!CanNormalize(v))
-        return {0.0f, 0.0f, 0.0f};
-    return NormalizedInline(v);
-}
-
-[[gnu::always_inline]] inline f32 Dot(const AudioVec3& a, const AudioVec3& b) {
-    return a.x * b.x + a.y * b.y + a.z * b.z;
-}
-
 // the part of v across n
 [[gnu::always_inline]] inline AudioVec3 Slide(const AudioVec3& v, const AudioVec3& plane) {
-    AudioVec3 n = NormalizedSafe(plane);
-    f32 d = Dot(v, n);
+    AudioVec3 n = vec::SafeNormalized(plane);
+    f32 d = vec::Dot(v, n);
     f32 x = n.x * d;
     f32 y = n.y * d;
     f32 z = n.z * d;
@@ -213,10 +193,10 @@ struct Frame {
 };
 static_assert(__builtin_offsetof(Frame, sphere) == 0xC18);
 
-void UpdateSlideDir(Self* self, GameWorld* world) __asm__("fn_7100382558");
+void UpdateSlideDir(Self* self, EntityWorld* world) __asm__("fn_7100382558");
 
 // 0x7100382558
-void UpdateSlideDir(Self* self, GameWorld* world) {
+void UpdateSlideDir(Self* self, EntityWorld* world) {
     const Params* params = self->mParams;
     Actor* actor = FindEntity<Actor>(params, world, 0x9007569F);
     Frame frame;
@@ -237,8 +217,8 @@ void UpdateSlideDir(Self* self, GameWorld* world) {
     bool alongGround = false;
     bool alongWall = false;
     bool breaksWall = false;
-    if (Mover* mover = FindEntity<Mover>(params, world, 0x21C57D2B)) {
-        phys::World* physics = world->mPhysics;
+    if (Mover* mover = FindEntity<Mover>(params, world, kTypeCharacterPhysics)) {
+        phys::World* physics = world->GetPhysics();
         Body* body = physics ? physics->Find(mover->mBody) : nullptr;
         if (body) {
             bool leavesGround = true;
@@ -261,10 +241,10 @@ void UpdateSlideDir(Self* self, GameWorld* world) {
                 ball.mCenter.x = side2 + pos2.x;
                 ball.mCenter.y = height2 + pos2.y;
                 ball.mCenter.z = side2 + pos2.z;
-                phys::World* physics2 = world->mPhysics;
+                phys::World* physics2 = world->GetPhysics();
                 if (!physics2) {
                     CreatePhysics(world);        // cold
-                    physics2 = world->mPhysics;  // cold
+                    physics2 = world->GetPhysics();  // cold
                 }
                 ball.mRadius = height2 * kInsideRadius;
                 bool isInside = TouchesAnything(physics2, &ball, actor->mCollidesWith, actor->mBodyGroups);

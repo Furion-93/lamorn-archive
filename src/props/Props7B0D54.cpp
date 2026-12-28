@@ -2,18 +2,18 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyCurve.h"
 
-u32 Fn_71007B0FA0(CInputStream& in) __asm__("Fn_71007B0FA0");
+u32 ReadEnum7B0FA0(CInputStream& in) __asm__("Fn_71007B0FA0");
 
 struct Props7B0D54 {
     u8 _00[0x8];
-    StreamCurve mUnk08;  // 0x08
-    StreamCurve mUnk38;  // 0x38
-    u32 mUnk68;          // 0x68
-    f32 mUnk6C;          // 0x6C
-    f32 mUnk70;          // 0x70
-    bool mUnk74;         // 0x74
-    bool mUnk75;         // 0x75
-    bool mUnk76;         // 0x76
+    StreamCurve mCurve08;  // 0x08
+    StreamCurve mCurve38;  // 0x38
+    u32 mEnum68;           // 0x68
+    f32 mUnk6C;            // 0x6C
+    f32 mUnk70;            // 0x70
+    bool mUnk74;           // 0x74
+    bool mUnk75;           // 0x75
+    bool mUnk76;           // 0x76
 };
 
 void ReadProps7B0D54(Props7B0D54* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007B0D54");
@@ -29,16 +29,16 @@ void ReadProps7B0D54(Props7B0D54* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnk75, in, scope);
             break;
         case 0xF2CF9ED7:
-            ReadCurveInto(&p->mUnk08, in, scope);
+            ReadCurveInto(&p->mCurve08, in, scope);
             break;
         case 0x9A186B21:
-            ReadCurveInto(&p->mUnk38, in, scope);
+            ReadCurveInto(&p->mCurve38, in, scope);
             break;
         case 0x1824CC0D:
             ReadBool(&p->mUnk76, in, scope);
             break;
         case 0xB0777121:
-            p->mUnk68 = Fn_71007B0FA0(in);
+            p->mEnum68 = ReadEnum7B0FA0(in);
             break;
         case 0xC809C7E7:
             ReadBool(&p->mUnk74, in, scope);

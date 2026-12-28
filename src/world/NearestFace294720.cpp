@@ -1,25 +1,20 @@
 // What a body runs into: the surface of the contact, among those of the last step, whose normal points against the
 // body's velocity the most. The push counts too, as the velocity it gives a body of this mass. The empty surface when
 // the body is gone or touches nothing. Names are guesses.
+#include "game/EntityWorld.h"
 #include "physics/Physics.h"
 #include "util/Product.h"
 
 using namespace phys;
 
-struct GameWorld {
-    u8 _00[0x6F02B8];
-    World* mPhysics;  // 0x6F02B8
-};
-void CreatePhysics(GameWorld* world) __asm__("Fn_710017316C");  // 0x710017316C
-
-Surface GetSurfaceMovedInto(GameWorld* world, const u32* handle) __asm__("fn_7100294720");
+Surface GetSurfaceMovedInto(EntityWorld* world, const u32* handle) __asm__("fn_7100294720");
 
 // 0x7100294720
-Surface GetSurfaceMovedInto(GameWorld* world, const u32* handle) {
-    World* physics = world->mPhysics;
+Surface GetSurfaceMovedInto(EntityWorld* world, const u32* handle) {
+    World* physics = world->GetPhysics();
     if (!physics) {
         CreatePhysics(world);       // cold
-        physics = world->mPhysics;  // cold
+        physics = world->GetPhysics();  // cold
     }
     Body* body = physics->Find(*handle);
     if (body && body->mNow.mHits.mContacts.mCount != 0) {

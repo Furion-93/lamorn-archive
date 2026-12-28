@@ -1,4 +1,4 @@
-// SNA_DestroyArm, SNAC_SyncToSelectedTarget: gives a nanite arm a target of its own (kNoHandle: none). The targeting
+// SNA_DestroyArm, SNAC_SyncToSelectedTarget: gives a nanite arm a target of its own (kNullHandle: none). The targeting
 // component is told about a change, and the arm targets the player when the new target is the player. Names are
 // guesses, except those of the script functions.
 #include "ai/NaniteArms.h"
@@ -9,11 +9,11 @@ void OnTargetChanged(EntityBase* targeting, EntityWorld* world) __asm__("Fn_7100
 // 0x71007BD928
 void NaniteArm::SetOwnTarget(EntityWorld* world, u64 handle) {
     bool isPlayer = false;
-    if ((u32)handle != kNoHandle)
+    if ((u32)handle != kNullHandle)
         isPlayer = IsPlayer((u32)handle, world);  // cold
     if (mOwnTarget != (u32)handle) {
         mOwnTarget = (u32)handle;
-        EntityBase* targeting = world->mEntries[mTargeting & 0x1FFFF].mEntity;
+        EntityBase* targeting = world->mEntries[SlotOf(mTargeting)].mEntity;
         targeting->GetTypeId();
         OnTargetChanged(targeting, world);
     }

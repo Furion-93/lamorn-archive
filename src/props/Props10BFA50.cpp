@@ -4,13 +4,13 @@
 
 struct Props10BFA50 {
     u8 _00[0x8];
-    StreamCurve mUnk08;  // 0x08
-    f32 mUnk38;          // 0x38
-    f32 mUnk3C;          // 0x3C
-    bool mUnk40;         // 0x40
-    bool mUnk41;         // 0x41
-    bool mUnk42;         // 0x42
-    bool mUnk43;         // 0x43
+    StreamCurve mCurve08;  // 0x08
+    f32 mUnk38;            // 0x38
+    f32 mUnk3C;            // 0x3C
+    bool mUnk40;           // 0x40
+    bool mUnk41;           // 0x41
+    bool mUnk42;           // 0x42
+    bool mUnk43;           // 0x43
 };
 
 void ReadProps10BFA50(Props10BFA50* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71010BFA50");
@@ -41,7 +41,7 @@ void ReadProps10BFA50(Props10BFA50* p, CInputStream& in, const LooseDataScope& s
             ReadBool(&p->mUnk40, in, scope);
             break;
         case 0xF63258ED:
-            ReadCurveInto(&p->mUnk08, in, scope);
+            ReadCurveInto(&p->mCurve08, in, scope);
             break;
         default:
             in.Skip(size);

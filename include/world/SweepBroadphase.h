@@ -2,7 +2,7 @@
 // Finds the colliders near a box without a look at all of them ("sort and sweep"): the boxes of all colliders are
 // kept sorted by their start and by their end along x. Names are guesses.
 #include "util/RBTree.h"
-#include "world/ObjectTable.h"
+#include "game/EntityWorld.h"
 
 static constexpr u32 kSweepNone = 0x1FFFF;
 
@@ -68,9 +68,11 @@ struct SweepBroadphase {
     u8 _50050[0xAEE50 - 0x50050];
     u32 mLayers;  // 0xAEE50, only colliders in these take part
 
-    void Query(ObjectTable* world, SweepResult* out, const SweepQueryOwner* owner,
-               const SweepAabb* box);  // 0x710002C9C0
-    u32 QueryChain(ObjectTable* world, const SweepQueryOwner* owner, const SweepAabb* box);  // 0x71006969C8
+    void Query(EntityWorld* world, SweepResult* out, const SweepQueryOwner* owner,
+               const SweepAabb* box)
+        __asm__("_ZN15SweepBroadphase5QueryEP11ObjectTableP11SweepResultPK15SweepQueryOwnerPK9SweepAabb");  // 0x710002C9C0
+    u32 QueryChain(EntityWorld* world, const SweepQueryOwner* owner, const SweepAabb* box)
+        __asm__("_ZN15SweepBroadphase10QueryChainEP11ObjectTablePK15SweepQueryOwnerPK9SweepAabb");  // 0x71006969C8
 };
 OFFSET_ASSERT(SweepBroadphase, mPairs, 0x50038);
 OFFSET_ASSERT(SweepBroadphase, mLayers, 0xAEE50);

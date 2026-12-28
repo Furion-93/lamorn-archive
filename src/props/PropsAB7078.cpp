@@ -6,7 +6,7 @@ void Fn_710053A930(void* out, CInputStream& in, const LooseDataScope& scope) __a
 
 struct PropsAB7078 {
     u8 _00[0x8];
-    u32 mUnk08;                  // 0x08
+    u32 mFlags08;                // 0x08
     u32 mMarkedKinds;            // 0x0C
     StreamCurve mRangeCurve;     // 0x10
     u8 mTextures[0x20];          // 0x40
@@ -48,7 +48,7 @@ void ReadPropsAB7078(PropsAB7078* p, CInputStream& in, const LooseDataScope& sco
             {
                 u32 tmp;
                 ReadByteFlags(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mFlags08 = tmp;
             }
             break;
         case 0xEE6D8172:  // d77770f1.Textures

@@ -13,21 +13,24 @@ struct Props71C750 {
 void ReadProps71C750(Props71C750* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710071C750");
 
 // 0x710071C750
-void ReadProps71C750(Props71C750* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadProps71C750(Props71C750* p, CInputStream& in, const LooseDataScope& scope) {  // hot 1000000000
+    u32 n = ReadShortWide(in);
+    if (n != 0) {
 #pragma nounroll
-    for (u32 count = in.ReadShort(); count != 0; count--) {
-        u32 id = ReadLongHot(in);
-        u16 size = in.ReadShortInline();  // inline ReadShortInline
-        switch (id) {
-        case 0x9A90EBFB:
-            Fn_710071C8C0(&p->mUnk08, in, scope);
-            break;
-        case 0x21FF9367:
-            ReadBool(&p->mUnk28, in, scope);
-            break;
-        default:
-            in.Skip(size);
-            break;
-        }
+        do {
+            u32 id = ReadLongRare(in);
+            u16 size = ReadShortRare(in);
+            switch (id) {
+            case 0x9A90EBFB:
+                Fn_710071C8C0(&p->mUnk08, in, scope);
+                break;
+            case 0x21FF9367:
+                ReadBool(&p->mUnk28, in, scope);  // count 100000000
+                break;
+            default:
+                in.Skip(size);  // count 1000000
+                break;
+            }
+        } while (--n != 0);
     }
 }

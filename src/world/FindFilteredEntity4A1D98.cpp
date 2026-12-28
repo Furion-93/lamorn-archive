@@ -1,5 +1,6 @@
-// Lookup of the entity a ParamSet names under the type hash 0xDF31EC16, taking the first parameter
+// Lookup of the entity a ParamSet names under the type hash kTypeImageWidget, taking the first parameter
 // with that name whose handle the filter accepts. Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "unk/ParamSet.h"
 #include "util/Opaque.h"
@@ -25,7 +26,7 @@ EntityBase* FindFilteredEntity(const ParamSet* params, EntityWorld* world, Entit
     void* context = ((void*)((FilterWorld*)world)->mContext);
     const u32* found = &kParamDefault;
     for (s64 i = 0; i < params->mCount; i++) {
-        if (params->mKeys[i] == 0xDF31EC16) {
+        if (params->mKeys[i] == kTypeImageWidget) {
             if (filter->Accept(context, params->mValues[i])) {  // warm 300
                 found = &params->mValues[i];  // warm 300
                 break;  // warm 300
@@ -34,12 +35,12 @@ EntityBase* FindFilteredEntity(const ParamSet* params, EntityWorld* world, Entit
     }
     u32 handle = *found;
     EntityBase* e;
-    if (handle == 0xFFFFFFFF) {
+    if (handle == kNullHandle) {
         e = nullptr;
     } else {
-        e = world->mEntries[handle & 0x1FFFF].mEntity;  // cold
-        if (!e || e->mHandle != handle || (e->mFlags & 6) != 2 || e->GetTypeId() != 0xDF31EC16 ||  // cold
-            e->GetTypeId() != 0xDF31EC16)  // cold
+        e = world->mEntries[SlotOf(handle)].mEntity;  // cold
+        if (!e || e->mHandle != handle || !IsAlive(e) || e->GetTypeId() != kTypeImageWidget ||  // cold
+            e->GetTypeId() != kTypeImageWidget)  // cold
             e = nullptr;  // cold
     }
     return e;

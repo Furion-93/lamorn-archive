@@ -1,5 +1,8 @@
 // Small list helpers and accessors (work3, round 4). Names are guesses.
-#include "types.h"
+#include "game/EntityWorld.h"
+#include "math/Types.h"
+#include "ui/CharacterPose.h"
+#include "util/DefaultId20.h"
 #include "util/Opaque.h"
 
 struct Node {
@@ -8,16 +11,16 @@ struct Node {
     Node* mNext;  // 0x10
 };
 
-struct ListA0A370 {
+struct TailList {
     Node* mHead;  // 0x00
     Node* mTail;  // 0x08
     u64 mCount;   // 0x10
 };
 
-void PushBack(ListA0A370* self, Node* node) __asm__("_Z14PushBackA0A370P10ListA0A370P10NodeA0A370");  // 0x7100A0A370
+void PushBack(TailList* self, Node* node) __asm__("_Z14PushBackA0A370P10ListA0A370P10NodeA0A370");  // 0x7100A0A370
 
 // 0x7100A0A370
-void PushBack(ListA0A370* self, Node* node) {  // hot
+void PushBack(TailList* self, Node* node) {  // hot
     Node* tail = self->mTail;
     node->mPrev = tail;
     node->mNext = nullptr;
@@ -38,23 +41,23 @@ struct Link {
 };
 
 template <int Off>
-struct ListB53180 {
+struct OffsetList {
     Link<Off>* mHead;  // 0x00
     Link<Off>* mTail;  // 0x08
     u64 mCount;        // 0x10
 };
 
-void PushFrontB53180(ListB53180<0x50>* self, Link<0x50>* node)
+void PushFrontB53180(OffsetList<0x50>* self, Link<0x50>* node)
     __asm__("_Z15PushFrontB53180P10ListB53180ILi80EEP10LinkB53180ILi80EE");  // 0x7100B53180
-void PushFrontB532DC(ListB53180<0x98>* self, Link<0x98>* node)
+void PushFrontB532DC(OffsetList<0x98>* self, Link<0x98>* node)
     __asm__("_Z15PushFrontB532DCP10ListB53180ILi152EEP10LinkB53180ILi152EE");  // 0x7100B532DC
-void PushFrontB53438(ListB53180<0x188>* self, Link<0x188>* node)
+void PushFrontB53438(OffsetList<0x188>* self, Link<0x188>* node)
     __asm__("_Z15PushFrontB53438P10ListB53180ILi392EEP10LinkB53180ILi392EE");  // 0x7100B53438
-void PushFrontB53594(ListB53180<0x38>* self, Link<0x38>* node)
+void PushFrontB53594(OffsetList<0x38>* self, Link<0x38>* node)
     __asm__("_Z15PushFrontB53594P10ListB53180ILi56EEP10LinkB53180ILi56EE");  // 0x7100B53594
 
 // 0x7100B53180
-void PushFrontB53180(ListB53180<0x50>* self, Link<0x50>* node) {  // hot
+void PushFrontB53180(OffsetList<0x50>* self, Link<0x50>* node) {  // hot
     Link<0x50>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
@@ -68,7 +71,7 @@ void PushFrontB53180(ListB53180<0x50>* self, Link<0x50>* node) {  // hot
 }
 
 // 0x7100B532DC
-void PushFrontB532DC(ListB53180<0x98>* self, Link<0x98>* node) {  // hot
+void PushFrontB532DC(OffsetList<0x98>* self, Link<0x98>* node) {  // hot
     Link<0x98>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
@@ -82,7 +85,7 @@ void PushFrontB532DC(ListB53180<0x98>* self, Link<0x98>* node) {  // hot
 }
 
 // 0x7100B53438
-void PushFrontB53438(ListB53180<0x188>* self, Link<0x188>* node) {  // hot
+void PushFrontB53438(OffsetList<0x188>* self, Link<0x188>* node) {  // hot
     Link<0x188>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
@@ -96,7 +99,7 @@ void PushFrontB53438(ListB53180<0x188>* self, Link<0x188>* node) {  // hot
 }
 
 // 0x7100B53594
-void PushFrontB53594(ListB53180<0x38>* self, Link<0x38>* node) {  // hot
+void PushFrontB53594(OffsetList<0x38>* self, Link<0x38>* node) {  // hot
     Link<0x38>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
@@ -144,47 +147,42 @@ struct Handler {
 u64 GetInner(void* p) __asm__("Fn_710069D914");
 Handler* GetHandler(u64 obj) __asm__("Fn_7100A83474");
 
-struct OwnerA83430 {
-    u8 unk00[0x6F0298];
-    void* mInner;  // 0x6F0298
-};
-
-void Dispatch(OwnerA83430* self, u32 arg) __asm__("_Z14DispatchA83430P11OwnerA83430j");  // 0x7100A83430
+void Dispatch(EntityWorld* world, u32 arg) __asm__("_Z14DispatchA83430P11OwnerA83430j");  // 0x7100A83430
 
 // 0x7100A83430
-void Dispatch(OwnerA83430* self, u32 arg) {
-    GetHandler(GetInner(self->mInner))->Handle(self, arg);
+void Dispatch(EntityWorld* world, u32 arg) {
+    GetHandler(GetInner(world->mView))->Handle(world, arg);
 }
 
-void PushFrontB5435C(ListB53180<0x128>* self, Link<0x128>* node)
+void PushFrontB5435C(OffsetList<0x128>* self, Link<0x128>* node)
     __asm__("_Z15PushFrontB5435CP10ListB53180ILi296EEP10LinkB53180ILi296EE");  // 0x7100B5435C
-void PushFrontB544C0(ListB53180<0x38>* self, Link<0x38>* node)
+void PushFrontB544C0(OffsetList<0x38>* self, Link<0x38>* node)
     __asm__("_Z15PushFrontB544C0P10ListB53180ILi56EEP10LinkB53180ILi56EE");  // 0x7100B544C0
-void PushFrontB54624(ListB53180<0xd8>* self, Link<0xd8>* node)
+void PushFrontB54624(OffsetList<0xd8>* self, Link<0xd8>* node)
     __asm__("_Z15PushFrontB54624P10ListB53180ILi216EEP10LinkB53180ILi216EE");  // 0x7100B54624
-void PushFrontB54788(ListB53180<0xa8>* self, Link<0xa8>* node)
+void PushFrontB54788(OffsetList<0xa8>* self, Link<0xa8>* node)
     __asm__("_Z15PushFrontB54788P10ListB53180ILi168EEP10LinkB53180ILi168EE");  // 0x7100B54788
-void PushFrontB548EC(ListB53180<0xc8>* self, Link<0xc8>* node)
+void PushFrontB548EC(OffsetList<0xc8>* self, Link<0xc8>* node)
     __asm__("_Z15PushFrontB548ECP10ListB53180ILi200EEP10LinkB53180ILi200EE");  // 0x7100B548EC
-void PushFrontB54A50(ListB53180<0x38>* self, Link<0x38>* node)
+void PushFrontB54A50(OffsetList<0x38>* self, Link<0x38>* node)
     __asm__("_Z15PushFrontB54A50P10ListB53180ILi56EEP10LinkB53180ILi56EE");  // 0x7100B54A50
-void PushFrontB54BB4(ListB53180<0x1e8>* self, Link<0x1e8>* node)
+void PushFrontB54BB4(OffsetList<0x1e8>* self, Link<0x1e8>* node)
     __asm__("_Z15PushFrontB54BB4P10ListB53180ILi488EEP10LinkB53180ILi488EE");  // 0x7100B54BB4
-void PushFrontB54D18(ListB53180<0x38>* self, Link<0x38>* node)
+void PushFrontB54D18(OffsetList<0x38>* self, Link<0x38>* node)
     __asm__("_Z15PushFrontB54D18P10ListB53180ILi56EEP10LinkB53180ILi56EE");  // 0x7100B54D18
-void PushFrontB54E7C(ListB53180<0x180>* self, Link<0x180>* node)
+void PushFrontB54E7C(OffsetList<0x180>* self, Link<0x180>* node)
     __asm__("_Z15PushFrontB54E7CP10ListB53180ILi384EEP10LinkB53180ILi384EE");  // 0x7100B54E7C
-void PushFrontB54FE0(ListB53180<0xd8>* self, Link<0xd8>* node)
+void PushFrontB54FE0(OffsetList<0xd8>* self, Link<0xd8>* node)
     __asm__("_Z15PushFrontB54FE0P10ListB53180ILi216EEP10LinkB53180ILi216EE");  // 0x7100B54FE0
-void PushFrontB55144(ListB53180<0x40>* self, Link<0x40>* node)
+void PushFrontB55144(OffsetList<0x40>* self, Link<0x40>* node)
     __asm__("_Z15PushFrontB55144P10ListB53180ILi64EEP10LinkB53180ILi64EE");  // 0x7100B55144
-void PushFrontB5540C(ListB53180<0x48>* self, Link<0x48>* node)
+void PushFrontB5540C(OffsetList<0x48>* self, Link<0x48>* node)
     __asm__("_Z15PushFrontB5540CP10ListB53180ILi72EEP10LinkB53180ILi72EE");  // 0x7100B5540C
-void PushFrontB552A8(ListB53180<0x430>* self, Link<0x430>* node)
+void PushFrontB552A8(OffsetList<0x430>* self, Link<0x430>* node)
     __asm__("_Z15PushFrontB552A8P10ListB53180ILi1072EEP10LinkB53180ILi1072EE");  // 0x7100B552A8
 
 // 0x7100B5435C
-void PushFrontB5435C(ListB53180<0x128>* self, Link<0x128>* node) {  // hot
+void PushFrontB5435C(OffsetList<0x128>* self, Link<0x128>* node) {  // hot
     Link<0x128>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
@@ -198,7 +196,7 @@ void PushFrontB5435C(ListB53180<0x128>* self, Link<0x128>* node) {  // hot
 }
 
 // 0x7100B544C0
-void PushFrontB544C0(ListB53180<0x38>* self, Link<0x38>* node) {  // hot
+void PushFrontB544C0(OffsetList<0x38>* self, Link<0x38>* node) {  // hot
     Link<0x38>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
@@ -212,7 +210,7 @@ void PushFrontB544C0(ListB53180<0x38>* self, Link<0x38>* node) {  // hot
 }
 
 // 0x7100B54624
-void PushFrontB54624(ListB53180<0xd8>* self, Link<0xd8>* node) {  // hot
+void PushFrontB54624(OffsetList<0xd8>* self, Link<0xd8>* node) {  // hot
     Link<0xd8>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
@@ -226,7 +224,7 @@ void PushFrontB54624(ListB53180<0xd8>* self, Link<0xd8>* node) {  // hot
 }
 
 // 0x7100B54788
-void PushFrontB54788(ListB53180<0xa8>* self, Link<0xa8>* node) {  // hot
+void PushFrontB54788(OffsetList<0xa8>* self, Link<0xa8>* node) {  // hot
     Link<0xa8>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
@@ -240,7 +238,7 @@ void PushFrontB54788(ListB53180<0xa8>* self, Link<0xa8>* node) {  // hot
 }
 
 // 0x7100B548EC
-void PushFrontB548EC(ListB53180<0xc8>* self, Link<0xc8>* node) {  // hot
+void PushFrontB548EC(OffsetList<0xc8>* self, Link<0xc8>* node) {  // hot
     Link<0xc8>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
@@ -254,7 +252,7 @@ void PushFrontB548EC(ListB53180<0xc8>* self, Link<0xc8>* node) {  // hot
 }
 
 // 0x7100B54A50
-void PushFrontB54A50(ListB53180<0x38>* self, Link<0x38>* node) {  // hot
+void PushFrontB54A50(OffsetList<0x38>* self, Link<0x38>* node) {  // hot
     Link<0x38>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
@@ -268,7 +266,7 @@ void PushFrontB54A50(ListB53180<0x38>* self, Link<0x38>* node) {  // hot
 }
 
 // 0x7100B54BB4
-void PushFrontB54BB4(ListB53180<0x1e8>* self, Link<0x1e8>* node) {  // hot
+void PushFrontB54BB4(OffsetList<0x1e8>* self, Link<0x1e8>* node) {  // hot
     Link<0x1e8>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
@@ -282,7 +280,7 @@ void PushFrontB54BB4(ListB53180<0x1e8>* self, Link<0x1e8>* node) {  // hot
 }
 
 // 0x7100B54D18
-void PushFrontB54D18(ListB53180<0x38>* self, Link<0x38>* node) {  // hot
+void PushFrontB54D18(OffsetList<0x38>* self, Link<0x38>* node) {  // hot
     Link<0x38>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
@@ -296,7 +294,7 @@ void PushFrontB54D18(ListB53180<0x38>* self, Link<0x38>* node) {  // hot
 }
 
 // 0x7100B54E7C
-void PushFrontB54E7C(ListB53180<0x180>* self, Link<0x180>* node) {  // hot
+void PushFrontB54E7C(OffsetList<0x180>* self, Link<0x180>* node) {  // hot
     Link<0x180>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
@@ -310,7 +308,7 @@ void PushFrontB54E7C(ListB53180<0x180>* self, Link<0x180>* node) {  // hot
 }
 
 // 0x7100B54FE0
-void PushFrontB54FE0(ListB53180<0xd8>* self, Link<0xd8>* node) {  // hot
+void PushFrontB54FE0(OffsetList<0xd8>* self, Link<0xd8>* node) {  // hot
     Link<0xd8>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
@@ -324,7 +322,7 @@ void PushFrontB54FE0(ListB53180<0xd8>* self, Link<0xd8>* node) {  // hot
 }
 
 // 0x7100B55144
-void PushFrontB55144(ListB53180<0x40>* self, Link<0x40>* node) {  // hot
+void PushFrontB55144(OffsetList<0x40>* self, Link<0x40>* node) {  // hot
     Link<0x40>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
@@ -338,7 +336,7 @@ void PushFrontB55144(ListB53180<0x40>* self, Link<0x40>* node) {  // hot
 }
 
 // 0x7100B5540C
-void PushFrontB5540C(ListB53180<0x48>* self, Link<0x48>* node) {  // hot
+void PushFrontB5540C(OffsetList<0x48>* self, Link<0x48>* node) {  // hot
     Link<0x48>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
@@ -352,7 +350,7 @@ void PushFrontB5540C(ListB53180<0x48>* self, Link<0x48>* node) {  // hot
 }
 
 // 0x7100B552A8
-void PushFrontB552A8(ListB53180<0x430>* self, Link<0x430>* node) {  // hot
+void PushFrontB552A8(OffsetList<0x430>* self, Link<0x430>* node) {  // hot
     Link<0x430>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
@@ -418,8 +416,6 @@ void DestroyRange(Elem* begin, Elem* end) {
     }
 }
 
-const void* GetDefaultBlock() __asm__("Fn_71001CFE90");  // 0x71001CFE90, 0x14 bytes
-
 extern const void* const kVtableA1A600[];  // 0x710181AB88
 
 struct ObjA1A600 {
@@ -470,10 +466,6 @@ Settings11DA710::Settings11DA710() {
     mFlag = 1;
 }
 
-struct Vec3 {
-    f32 x, y, z;
-};
-
 Vec3 Reflect(const Vec3* v, const Vec3* n)
     __asm__("_Z14Reflect12374BCPK12Vec3_12374BCS1_");  // 0x71012374BC
 
@@ -522,19 +514,19 @@ void Refresh(Cursor* self) {  // hot
     self->mValid = 1;  // warm 1
 }
 
-void PushFrontB56388(ListB53180<0x208>* self, Link<0x208>* node)
+void PushFrontB56388(OffsetList<0x208>* self, Link<0x208>* node)
     __asm__("_Z15PushFrontB56388P10ListB53180ILi520EEP10LinkB53180ILi520EE");  // 0x7100B56388
-void PushFrontB564F4(ListB53180<0x3b0>* self, Link<0x3b0>* node)
+void PushFrontB564F4(OffsetList<0x3b0>* self, Link<0x3b0>* node)
     __asm__("_Z15PushFrontB564F4P10ListB53180ILi944EEP10LinkB53180ILi944EE");  // 0x7100B564F4
-void PushFrontB56660(ListB53180<0x2a8>* self, Link<0x2a8>* node)
+void PushFrontB56660(OffsetList<0x2a8>* self, Link<0x2a8>* node)
     __asm__("_Z15PushFrontB56660P10ListB53180ILi680EEP10LinkB53180ILi680EE");  // 0x7100B56660
-void PushFrontB567CC(ListB53180<0x9b0>* self, Link<0x9b0>* node)
+void PushFrontB567CC(OffsetList<0x9b0>* self, Link<0x9b0>* node)
     __asm__("_Z15PushFrontB567CCP10ListB53180ILi2480EEP10LinkB53180ILi2480EE");  // 0x7100B567CC
-void PushFrontB56938(ListB53180<0x2e0>* self, Link<0x2e0>* node)
+void PushFrontB56938(OffsetList<0x2e0>* self, Link<0x2e0>* node)
     __asm__("_Z15PushFrontB56938P10ListB53180ILi736EEP10LinkB53180ILi736EE");  // 0x7100B56938
 
 // 0x7100B56388
-void PushFrontB56388(ListB53180<0x208>* self, Link<0x208>* node) {  // hot
+void PushFrontB56388(OffsetList<0x208>* self, Link<0x208>* node) {  // hot
     Link<0x208>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
@@ -548,7 +540,7 @@ void PushFrontB56388(ListB53180<0x208>* self, Link<0x208>* node) {  // hot
 }
 
 // 0x7100B564F4
-void PushFrontB564F4(ListB53180<0x3b0>* self, Link<0x3b0>* node) {  // hot
+void PushFrontB564F4(OffsetList<0x3b0>* self, Link<0x3b0>* node) {  // hot
     Link<0x3b0>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
@@ -562,7 +554,7 @@ void PushFrontB564F4(ListB53180<0x3b0>* self, Link<0x3b0>* node) {  // hot
 }
 
 // 0x7100B56660
-void PushFrontB56660(ListB53180<0x2a8>* self, Link<0x2a8>* node) {  // hot
+void PushFrontB56660(OffsetList<0x2a8>* self, Link<0x2a8>* node) {  // hot
     Link<0x2a8>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
@@ -576,7 +568,7 @@ void PushFrontB56660(ListB53180<0x2a8>* self, Link<0x2a8>* node) {  // hot
 }
 
 // 0x7100B567CC
-void PushFrontB567CC(ListB53180<0x9b0>* self, Link<0x9b0>* node) {  // hot
+void PushFrontB567CC(OffsetList<0x9b0>* self, Link<0x9b0>* node) {  // hot
     Link<0x9b0>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
@@ -590,7 +582,7 @@ void PushFrontB567CC(ListB53180<0x9b0>* self, Link<0x9b0>* node) {  // hot
 }
 
 // 0x7100B56938
-void PushFrontB56938(ListB53180<0x2e0>* self, Link<0x2e0>* node) {  // hot
+void PushFrontB56938(OffsetList<0x2e0>* self, Link<0x2e0>* node) {  // hot
     Link<0x2e0>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
@@ -634,15 +626,15 @@ struct KeyList {
     KeyEntry* mItems;  // 0x08
 };
 
-struct OwnerA872C4 {
+struct KeyListOwner {
     u8 unk00[0x8C848];
     KeyList mList;  // 0x8C848
 };
 
-bool HasKey(OwnerA872C4* self, const u32* key) __asm__("_Z12HasKeyA872C4P11OwnerA872C4PKj");  // 0x7100A872C4
+bool HasKey(KeyListOwner* self, const u32* key) __asm__("_Z12HasKeyA872C4P11OwnerA872C4PKj");  // 0x7100A872C4
 
 // 0x7100A872C4
-bool HasKey(OwnerA872C4* self, const u32* key) {
+bool HasKey(KeyListOwner* self, const u32* key) {
     KeyList* list = Opaque(&self->mList);
     s32 count = list->mCount;
     if (count == 0)
@@ -656,30 +648,21 @@ bool HasKey(OwnerA872C4* self, const u32* key) {
     return false;
 }
 
-struct HandlePage {
-    u32 mHeader;      // 0x00
-    u32 mItems[1024]; // 0x04
-};
-
-struct HandleTable {
-    u8 unk00[0x30];
-    HandlePage** mGroups[8];  // 0x30
-};
-
-u32* LookupHandleABAE08(HandleTable* self, u32 handle)
+// a number in the pose of a character, null: the value is nowhere or of another type
+f32* FindPoseNumber(CharacterPose* self, u32 value)
     __asm__("_Z18LookupHandleABAE08P17HandleTableABAE08j");  // 0x7100ABAE08
 
-// m: clang drops the redundant handle == -1 test (the original keeps it as a separate early return)
+// m: clang drops the redundant value == -1 test (the original keeps it as a separate early return)
 // 0x7100ABAE08
-u32* LookupHandleABAE08(HandleTable* self, u32 handle) {
-    if (handle == 0xFFFFFFFF)
+f32* FindPoseNumber(CharacterPose* self, u32 value) {
+    if (value == 0xFFFFFFFF)
         return nullptr;
-    if ((handle & 0x1F0000) != 0x70000)
+    if ((value & 0x1F0000) != PoseValue::kNumber << 16)
         return nullptr;
-    HandlePage** pages = self->mGroups[(handle >> 21) & 7];
-    if (!pages)
+    NumberBlock<f32>** blocks = ((NumberBlocks<f32>*)self)->mKinds[(value >> 21) & 7];
+    if (!blocks)
         return nullptr;
-    return &pages[handle & 0x3F]->mItems[(handle >> 6) & 0x3FF];
+    return &blocks[value & 0x3F]->mNumbers[(value >> 6) & 0x3FF];
 }
 
 struct OptU32 {
@@ -755,43 +738,41 @@ bool AllReady(ReadyList* self) __asm__("_Z14AllReadyD442A4P15ReadyListD442A4"); 
     return ready;
 }
 
-struct Quantized {
-    u8 unk00[0x14];
-    u16 mDataOffset;  // 0x14, the value is at this + mDataOffset + 0x18
-};
-
-void SetQuantized(Quantized* self, f32 value) __asm__("_Z18SetQuantizedE4D21CP15QuantizedE4D21Cf");  // 0x7100E4D21C
+// how fast the animations of a character run, rounded to 1/1024; a negative rate is ignored
+void SetAnimationRate(AnimatedCharacter* self, f32 value)
+    __asm__("_Z18SetQuantizedE4D21CP15QuantizedE4D21Cf");  // 0x7100E4D21C
 
 extern "C" f32 floorf(f32);
 
 // m: register choice (s0/s1 swapped)
 // 0x7100E4D21C
-void SetQuantized(Quantized* self, f32 value) {  // hot
-    f32* slot = (f32*)((u8*)self + self->mDataOffset + 0x18);
+void SetAnimationRate(AnimatedCharacter* self, f32 value) {  // hot
+    f32* rate = &self->GetAnimations()->mRate;
     f32 scaled = value * 1024.0f;
     scaled = scaled + 0.5f;
     f32 q = floorf(scaled) * (1.0f / 1024.0f);
-    if (*slot == q)
+    if (*rate == q)
         return;
     if (q < 0.0f)  // cold
         return;  // cold
-    *slot = q;  // cold
+    *rate = q;  // cold
 }
 
-u32* LookupHandleE56BBC(HandleTable* self, u32 handle)
+// four numbers in the pose of a character, for example a rotation
+f32* FindPoseRotation(CharacterPose* self, u32 value)
     __asm__("_Z18LookupHandleE56BBCP17HandleTableABAE08j");  // 0x7100E56BBC
 
-// m: clang drops the redundant handle == -1 test (the original keeps it as a separate early return)
+// m: clang drops the redundant value == -1 test (the original keeps it as a separate early return)
 // 0x7100E56BBC
-u32* LookupHandleE56BBC(HandleTable* self, u32 handle) {
-    if (handle == 0xFFFFFFFF)
+f32* FindPoseRotation(CharacterPose* self, u32 value) {
+    if (value == 0xFFFFFFFF)
         return nullptr;
-    if ((handle & 0x1F0000) != 0x90000)
+    if ((value & 0x1F0000) != PoseValue::kRotation << 16)
         return nullptr;
-    HandlePage** pages = self->mGroups[(handle >> 21) & 7];
-    if (!pages)
+    NumberBlock<f32>** blocks = ((NumberBlocks<f32>*)self)->mKinds[(value >> 21) & 7];
+    if (!blocks)
         return nullptr;
-    return &pages[handle & 0x3F]->mItems[(handle >> 6) & 0x3FF];
+    return &blocks[value & 0x3F]->mNumbers[(value >> 6) & 0x3FF];
 }
 
 struct Query {

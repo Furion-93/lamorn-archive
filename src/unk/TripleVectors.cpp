@@ -1,6 +1,7 @@
 // A record of three heap vectors (0x18-byte records, 0x14-byte records, shared pointers) and its
 // copy constructor. Names are guesses.
 #include "memory/Alloc.h"
+#include "util/HeapArray.h"
 #include "util/SharedPtr.h"
 #include "util/VectorInsert.h"
 
@@ -11,16 +12,9 @@ struct Rec14 {
     u32 v[5];
 };
 
-template <typename T>
-struct CopyVec {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    T* mData;       // 0x08
-};
-
-typedef CopyVec<Rec18> VecA;
-typedef CopyVec<Rec14> VecB;
-typedef CopyVec<TSharedPtr<void>> VecC;
+typedef HeapArray<Rec18> VecA;
+typedef HeapArray<Rec14> VecB;
+typedef HeapArray<TSharedPtr<void>> VecC;
 
 struct TripleVectors {
     VecA mVecA;  // 0x00

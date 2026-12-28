@@ -1,24 +1,22 @@
 // Keeps an object attached to a target found by name: on the first call it looks the target up
-// (0x156CA670, type 0xF0240D23), derives the two speeds from the descriptor and registers itself as a
+// (0x156CA670, type kTypeSplinePath), derives the two speeds from the descriptor and registers itself as a
 // callback on two of the target's callback lists; every call then places the object at the target's
 // position, oriented along its direction (or only moves it). Names are guesses.
-#include "types.h"
+#include "game/ComponentTypes.h"
+#include "game/EntityWorld.h"
+#include "math/Constants.h"
+#include "math/Directions.h"
+#include "math/Functions.h"
 
-struct Vec3 {
-    f32 x, y, z;
-};
 static inline Vec3 Cross(const Vec3& a, const Vec3& b) {
     return Vec3{a.y * b.z - b.y * a.z, a.z * b.x - b.z * a.x, a.x * b.y - b.x * a.y};
 }
-struct Matrix34 {
-    f32 m[12];
-};
 
 struct Mover;
-Vec3 PositionAt(Mover* mover, f32 t) __asm__("Fn_7100B97AF0");   // 0x7100B97AF0
-Vec3 DirectionAt(Mover* mover, f32 t) __asm__("Fn_7100B97B9C");  // 0x7100B97B9C
-Vec3 Position(Mover* mover, f32 t) __asm__("Fn_710009BEF8");     // 0x710009BEF8
-Vec3 Direction(Mover* mover, f32 t) __asm__("fn_710020AA48");    // 0x710020AA48
+Vec3 PositionAt(Mover* mover, f32 t) __asm__("Fn_7100B97AF0");        // 0x7100B97AF0
+Vec3 DirectionAt(Mover* mover, f32 t) __asm__("Fn_7100B97B9C");       // 0x7100B97B9C
+Vec3 GetPathPosition(Mover* mover, f32 t) __asm__("Fn_710009BEF8");   // 0x710009BEF8
+Vec3 GetPathDirection(Mover* mover, f32 t) __asm__("fn_710020AA48");  // 0x710020AA48
 
 struct Range {
     u64 mLo, mHi;
@@ -26,12 +24,7 @@ struct Range {
 Range MakeRange(f32 v) __asm__("Fn_7100E04720");  // 0x7100E04720
 f32 Nearest(Mover* mover, const void* pos, Range range, f32 t) __asm__("Fn_71001A0F24");  // 0x71001A0F24
 
-Matrix34 MatrixFromColumns(const Vec3* x, const Vec3* y, const Vec3* z,
-                           const Vec3* t) __asm__("_Z23MatrixFromColumns650EBCPK4Vec3S1_S1_S1_");
 Matrix34 ScaleMatrix(const Vec3* s) __asm__("_Z17ScaleMatrix6E5BCCPK11Vec3_6E5BCC");
-Matrix34 Mul(const Matrix34& a, const Matrix34& b) __asm__("_Z14Mtx34Mul5712F8RK5Mtx34S1_");
-extern const Vec3 kZero __asm__("g_71013BFA7C");  // 0x71013BFA7C
-extern const f32 kEps __asm__("g_71013BEEAC");         // 0x71013BEEAC
 
 struct Xform {
     u8 _00[0x30];
@@ -77,9 +70,8 @@ struct Slot {
     }
 };
 
-struct ObjF4CF34;
-struct World;
-typedef void (*UpdateFn)(ObjF4CF34*, World*);
+struct Object;
+typedef void (*UpdateFn)(Object*, EntityWorld*);
 struct Callback {
     void* mSelf;
     UpdateFn mFunc;
@@ -106,7 +98,7 @@ struct ActiveFilter {
 };
 extern const u8 kActiveFilterVtable[] __asm__("g_71017BDB50");  // 0x71017BDB50
 void DestroyFilter(ActiveFilter* filter) __asm__("Fn_7100588AC0");  // 0x7100588AC0
-u32 FindLinked(ObjF4CF34* self, Table* table, u32 hash, u32 type, ActiveFilter* filter)
+u32 FindLinked(Object* self, Table* table, u32 hash, u32 type, ActiveFilter* filter)
     __asm__("Fn_7100356C68");  // 0x7100356C68
 
 struct Config {
@@ -120,11 +112,7 @@ struct Config {
     bool mHasA;    // 0x22
     bool mHasB;    // 0x23
 };
-struct World {
-    u8 _00[0x38];
-    u8 mTable[1];  // 0x38
-};
-struct ObjF4CF34 {
+struct Object {
     u8 _00[0x20];
     Actor* mActor;    // 0x20
     u8 _28[8];
@@ -136,7 +124,7 @@ struct ObjF4CF34 {
     f32 mB;           // 0x50
 };
 
-void UpdateAttach(ObjF4CF34* self, World* world)
+void UpdateAttach(Object* self, EntityWorld* world)
     __asm__("_Z18UpdateAttachF4CF34P9ObjF4CF34P11WorldF4CF34");
 
 // the columns: -(dir x up), (dir x up) x dir, dir
@@ -148,12 +136,12 @@ static inline Matrix34 Orient(const Vec3& dir, const Vec3& up) {
 }
 
 // 0x7100F4CF34
-void UpdateAttach(ObjF4CF34* self, World* world) {
+void UpdateAttach(Object* self, EntityWorld* world) {
     if (self->mId == -1) {
-        Table* table = (Table*)world->mTable;  // cold
+        Table* table = (Table*)world->mObjectTable;  // cold
         ActiveFilter filter;  // cold
         filter.mVtable = kActiveFilterVtable;  // cold
-        u32 id = FindLinked(self, table, 0x156CA670, 0xF0240D23, &filter);  // cold
+        u32 id = FindLinked(self, table, 0x156CA670, kTypeSplinePath, &filter);  // cold
         DestroyFilter(&filter);  // cold
         if (Target* t = Lookup(table, id)) {  // cold
             Config* cfg = self->mConfig;  // cold
@@ -162,7 +150,7 @@ void UpdateAttach(ObjF4CF34* self, World* world) {
                 f32 b = cfg->mB;  // cold
                 self->mB = b;  // cold
                 f32 d = t->mSpanB;  // cold
-                self->mA = __builtin_fabsf(d) < kEps ? 0.0f : b * t->mSpanA / d;  // cold
+                self->mA = __builtin_fabsf(d) < kEpsilon ? 0.0f : b * t->mSpanA / d;  // cold
             } else {
                 f32 a;  // cold
                 if (cfg->mHasA)  // cold
@@ -172,13 +160,13 @@ void UpdateAttach(ObjF4CF34* self, World* world) {
                                 MakeRange(cfg->mRange), self->mA);  // cold
                 self->mA = a;  // cold
                 f32 d = t->mSpanA;  // cold
-                self->mB = __builtin_fabsf(d) < kEps ? 0.0f : a * t->mSpanB / d;  // cold
+                self->mB = __builtin_fabsf(d) < kEpsilon ? 0.0f : a * t->mSpanB / d;  // cold
             }
             self->mSlotA = AddCallbackA(t, Callback{self, UpdateAttach, 0, 0});  // cold
             self->mSlotB = AddCallbackB(t, Callback{self, UpdateAttach, 0, 0});  // cold
         }
     }
-    Target* t = Lookup((Table*)world->mTable, self->mId);
+    Target* t = Lookup((Table*)world->mObjectTable, self->mId);
     if (!t)
         return;
     Mover* mover = (Mover*)t->mMover;
@@ -186,7 +174,7 @@ void UpdateAttach(ObjF4CF34* self, World* world) {
     if (self->mConfig->mByTime)
         pos = PositionAt(mover, self->mB);
     else
-        pos = Position(mover, self->mA);  // cold
+        pos = GetPathPosition(mover, self->mA);  // cold
     Config* cfg = self->mConfig;
     if (!cfg->mOrient) {
         SetPosition(self->mActor, &pos);  // cold
@@ -196,12 +184,12 @@ void UpdateAttach(ObjF4CF34* self, World* world) {
     if (cfg->mByTime)
         dir = DirectionAt(mover, self->mB);
     else
-        dir = Direction(mover, self->mA);  // cold
+        dir = GetPathDirection(mover, self->mA);  // cold
     Matrix34 rot = Orient(dir, self->mConfig->mUp);
-    Matrix34 m = Mul(rot, ScaleMatrix(&self->mActor->mXform->mScale));
-    m.m[3] = pos.x;
-    m.m[7] = pos.y;
-    m.m[11] = pos.z;
+    Matrix34 m = Multiply(rot, ScaleMatrix(&self->mActor->mXform->mScale));
+    m.m[0][3] = pos.x;
+    m.m[1][3] = pos.y;
+    m.m[2][3] = pos.z;
     SetMatrix(self->mActor, &m);
 }
 

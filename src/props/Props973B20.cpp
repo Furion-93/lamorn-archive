@@ -4,11 +4,11 @@
 
 struct Props973B20 {
     u8 _00[0x8];
-    StreamCurve mUnk08;  // 0x08
-    u32 mUnk38;          // 0x38
-    f32 mUnk3C;          // 0x3C
-    f32 mUnk40;          // 0x40
-    f32 mUnk44;          // 0x44
+    StreamCurve mCurve08;  // 0x08
+    u32 mFlags38;          // 0x38
+    f32 mUnk3C;            // 0x3C
+    f32 mUnk40;            // 0x40
+    f32 mUnk44;            // 0x44
 };
 
 void ReadProps973B20(Props973B20* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100973B20");
@@ -21,7 +21,7 @@ void ReadProps973B20(Props973B20* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 8000
         switch (id) {  // count 8000
         case 0xFCFD3149:
-            ReadCurveInto(&p->mUnk08, in, scope);  // count 4000
+            ReadCurveInto(&p->mCurve08, in, scope);  // count 4000
             break;  // count 4000
         case 0x20454CA1:
             ReadFloat(&p->mUnk3C, in, scope);  // count 4000
@@ -36,7 +36,7 @@ void ReadProps973B20(Props973B20* p, CInputStream& in, const LooseDataScope& sco
             {
                 u32 tmp;  // count 4000
                 ReadByteFlags(&tmp, in);  // count 4000
-                p->mUnk38 = tmp;  // count 4000
+                p->mFlags38 = tmp;  // count 4000
             }
             break;  // count 4000
         default:

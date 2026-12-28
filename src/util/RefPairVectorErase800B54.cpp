@@ -5,36 +5,37 @@
 
 extern RefCounted gNullResourceDirect __asm__("gNullResource");  // addressed directly here
 
-struct RefPair800B54 {
+struct RefPair {
     u64 mKey;                // 0x00
     TRef<RefCounted> mRef;   // 0x08
 };
 
-struct RefPairVector800B54 {
-    s32 mCount;            // 0x00
-    RefPair800B54* mData;  // 0x08
+struct RefPairVector {
+    s32 mCount;      // 0x00
+    RefPair* mData;  // 0x08
 
-    RefPair800B54* Erase(RefPair800B54* first, RefPair800B54* last);  // 0x7100800B54
+    RefPair* Erase(RefPair* first, RefPair* last)
+        __asm__("_ZN19RefPairVector800B545EraseEP13RefPair800B54S1_");  // 0x7100800B54
 };
 
 // M: the two cold Destroy blocks are in the other order, and the AddRef retry branch goes back to
 // the address add (one instruction earlier)
 // 0x7100800B54
-RefPair800B54* RefPairVector800B54::Erase(RefPair800B54* first, RefPair800B54* last) {
+RefPair* RefPairVector::Erase(RefPair* first, RefPair* last) {
     if (first == last)
         return first;
 #pragma nounroll
-    for (RefPair800B54* p = first; p != last; ++p) {
+    for (RefPair* p = first; p != last; ++p) {
         RefCounted* r = p->mRef.mPtr;
         if (__atomic_sub_fetch(&r->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
             p->mRef.mPtr->Destroy();  // cold
     }
-    RefPair800B54* data = mData;
+    RefPair* data = mData;
     s64 n = first - data;
     RefCounted* null = &gNullResourceDirect;
 #pragma nounroll
-    for (RefPair800B54* src = last; src != mData + mCount; ++src) {
-        RefPair800B54* dst = &data[n];
+    for (RefPair* src = last; src != mData + mCount; ++src) {
+        RefPair* dst = &data[n];
         dst->mKey = src->mKey;
         dst->mRef.mPtr = src->mRef.mPtr;
         src->mKey = 0;

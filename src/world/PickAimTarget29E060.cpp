@@ -7,14 +7,12 @@
 // 0x710029E290:1,0x710029E44C:1,0x710029E2E4:1,0x710029E1C0:0.
 #include "ai/AiEntity.h"
 #include "camera/View.h"
+#include "math/Constants.h"
+#include "math/Types.h"
 #include "util/FastMath.h"
 #include "util/Product.h"
 
 extern "C" f32 acosf(f32 x);
-
-struct Vec3 {
-    f32 x, y, z;
-};
 
 struct LookPoint {
     Vec3 mPos;    // 0x00
@@ -91,8 +89,6 @@ struct InteractionTable {
     Bucket* mBuckets;  // 0x1B8
 };
 
-extern const f32 kInvTwoPi __asm__("g_71013BEE04");  // 0x71013BEE04, 1 / (2 pi)
-
 Matrix34 GetPlace(Interaction* node, EntityWorld* world, PlayerEntity* player) __asm__("Fn_710029E548");
 LookPoint GetLookPoint(Interaction* node, EntityWorld* world) __asm__("Fn_710029E778");
 bool CanInteract(Interaction* node, EntityWorld* world, PlayerEntity* player) __asm__("_Z10Init29E8D8P9Obj29E8D8PhS1_");
@@ -116,12 +112,12 @@ s32 FindBestInteraction(EntityWorld* world, PlayerEntity* player, const SearchPr
         handle = &director->mOverride->mHandle;
     else
         handle = director->mCinematicCamera ? &director->mCinematicCamera->mHandle : &director->mHandle;
-    InteractionTable* table = *(InteractionTable**)((u8*)world + 0x6F0178);
+    InteractionTable* table = (InteractionTable*)world->mComponentTables;
     s32 n = table->mCount;
     if (n == 0)
         return -1;
     Vec3 here = player->mTransform->mPos;
-    const Matrix34* view = &((CameraEntity*)world->mEntries[*handle & 0x1FFFF].mEntity)->mTransform->mMatrix;
+    const Matrix34* view = &((CameraEntity*)world->mEntries[SlotOf(*handle)].mEntity)->mTransform->mMatrix;
     s32 mode = props->mMode;
     Vec3 fwd = {view->m[0][2], view->m[1][2], view->m[2][2]};
     Bucket* bucket = table->mBuckets;

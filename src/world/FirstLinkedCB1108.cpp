@@ -2,19 +2,19 @@
 // and on entering the state notes what has been shot. The functions have the original's names, the rest is guessed.
 #include "world/GunArm.h"
 
-void GunChargeShooting(PlayerGun* self, LinkWorldFL* world, u32 message, void* arg, f32 value)
+void GunChargeShooting(PlayerGun* self, EntityWorld* world, u32 message, void* arg, f32 value)
     __asm__("_Z21SendFirstLinkedCB1108P12SenderCB1108P11LinkWorldFLjPvf");  // 0x7100CB1108
-void GunShortChargeShooting(PlayerGun* self, LinkWorldFL* world, u32 message, void* arg, f32 value)
+void GunShortChargeShooting(PlayerGun* self, EntityWorld* world, u32 message, void* arg, f32 value)
     __asm__("_Z21SendFirstLinkedCB1288P12SenderCB1108P11LinkWorldFLjPvf");  // 0x7100CB1288
-void MissileShooting(PlayerGun* self, LinkWorldFL* world, u32 message, void* arg, f32 value)
+void MissileShooting(PlayerGun* self, EntityWorld* world, u32 message, void* arg, f32 value)
     __asm__("_Z21SendFirstLinkedCB1494P12SenderCB1108P11LinkWorldFLjPvf");  // 0x7100CB1494
-void MissileOpenLoop(PlayerGun* self, LinkWorldFL* world, u32 message, void* arg, f32 value)
+void MissileOpenLoop(PlayerGun* self, EntityWorld* world, u32 message, void* arg, f32 value)
     __asm__("_Z21SendFirstLinkedCB1610P12SenderCB1108P11LinkWorldFLjPvf");  // 0x7100CB1610
-void GunShooting(PlayerGun* self, LinkWorldFL* world, u32 message, void* arg, f32 value)
+void GunShooting(PlayerGun* self, EntityWorld* world, u32 message, void* arg, f32 value)
     __asm__("_Z21SendFirstLinkedCB0E94P12SenderCB0E94P11LinkWorldFLjPvf");  // 0x7100CB0E94
 
 // 0x7100CB1108
-void GunChargeShooting(PlayerGun* self, LinkWorldFL* world, u32 message, void* arg, f32 value) {
+void GunChargeShooting(PlayerGun* self, EntityWorld* world, u32 message, void* arg, f32 value) {
     if (GunArm* arm = FindGunArm(self, world)) {
         void** animator = arm->mAnimator;
         if (message == kEnterState)
@@ -24,7 +24,7 @@ void GunChargeShooting(PlayerGun* self, LinkWorldFL* world, u32 message, void* a
 }
 
 // 0x7100CB1288
-void GunShortChargeShooting(PlayerGun* self, LinkWorldFL* world, u32 message, void* arg, f32 value) {
+void GunShortChargeShooting(PlayerGun* self, EntityWorld* world, u32 message, void* arg, f32 value) {
     if (GunArm* arm = FindGunArm(self, world)) {
         void** animator = arm->mAnimator;
         if (message == kEnterState)
@@ -34,7 +34,7 @@ void GunShortChargeShooting(PlayerGun* self, LinkWorldFL* world, u32 message, vo
 }
 
 // 0x7100CB1494
-void MissileShooting(PlayerGun* self, LinkWorldFL* world, u32 message, void* arg, f32 value) {
+void MissileShooting(PlayerGun* self, EntityWorld* world, u32 message, void* arg, f32 value) {
     if (GunArm* arm = FindGunArm(self, world)) {
         if (message == kEnterState)
             self->mIsShootingMultiShot = false;  // cold
@@ -43,7 +43,7 @@ void MissileShooting(PlayerGun* self, LinkWorldFL* world, u32 message, void* arg
 }
 
 // 0x7100CB1610
-void MissileOpenLoop(PlayerGun* self, LinkWorldFL* world, u32 message, void* arg, f32 value) {
+void MissileOpenLoop(PlayerGun* self, EntityWorld* world, u32 message, void* arg, f32 value) {
     if (GunArm* arm = FindGunArm(self, world)) {
         void** animator = arm->mAnimator;
         if (message == kEnterState)
@@ -57,7 +57,7 @@ void MissileOpenLoop(PlayerGun* self, LinkWorldFL* world, u32 message, void* arg
 // --no-step-in --native 0x7100FA1BD8,0x710122CFE4): REAL-EQUAL, 98 % / 99 %; a wrong value test, count step,
 // none key or key comparison is caught (weakly: close values).
 // 0x7100CB0E94
-void GunShooting(PlayerGun* self, LinkWorldFL* world, u32 message, void* arg, f32 value) {
+void GunShooting(PlayerGun* self, EntityWorld* world, u32 message, void* arg, f32 value) {
     if (GunArm* arm = FindGunArm(self, world)) {
         void** animator = arm->mAnimator;
         if (message == kEnterState) {

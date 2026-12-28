@@ -13,17 +13,17 @@ struct PropsC6DBDC {
 void ReadPropsC6DBDC(PropsC6DBDC* p, CInputStream& in, const LooseDataScope& scope);
 
 // 0x7100C6DBDC
-void ReadPropsC6DBDC(PropsC6DBDC* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadPropsC6DBDC(PropsC6DBDC* p, CInputStream& in, const LooseDataScope& scope) {  // hot 1000000000
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShortInline(); i < n; i++) {  // inline ReadShortInline
-        u32 id = ReadLongHot(in);
-        u16 size = in.ReadShortInline();  // inline ReadShortInline
+    for (s32 i = 0, n = ReadCountRare(in); i < n; i++) {
+        u32 id = ReadLongRare(in);
+        u16 size = ReadShortRare(in);
         switch (id) {
         case 0x44125E2A:
             Fn_710034D318(&p->mUnk08, in, *(void* const*)&scope);
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 1000000
             break;
         }
     }

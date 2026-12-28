@@ -8,14 +8,14 @@ void ReadProps7F1D4C(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct PropsA41FDC {
     u8 _00[0x8];
-    u8 mUnk08[0x18];     // 0x08
-    StreamCurve mUnk20;  // 0x20
-    StreamCurve mUnk50;  // 0x50
-    u32 mUnk80;          // 0x80
-    f32 mUnk84;          // 0x84
-    f32 mUnk88;          // 0x88
-    bool mUnk8C;         // 0x8C
-    bool mUnk8D;         // 0x8D
+    u8 mProps08[0x18];     // 0x08
+    StreamCurve mCurve20;  // 0x20
+    StreamCurve mCurve50;  // 0x50
+    u32 mUnk80;            // 0x80
+    f32 mUnk84;            // 0x84
+    f32 mUnk88;            // 0x88
+    bool mUnk8C;           // 0x8C
+    bool mUnk8D;           // 0x8D
 };
 
 void ReadPropsA41FDC(PropsA41FDC* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A41FDC");
@@ -28,13 +28,13 @@ void ReadPropsA41FDC(PropsA41FDC* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0xD43415B5:
-            ReadProps7F1D4C(&p->mUnk08, in, scope);  // count 2961
+            ReadProps7F1D4C(&p->mProps08, in, scope);  // count 2961
             break;  // count 2961
         case 0x20A365A5:
-            ReadCurveInto(&p->mUnk20, in, scope);  // count 2961
+            ReadCurveInto(&p->mCurve20, in, scope);  // count 2961
             break;  // count 2961
         case 0xEF309C61:
-            ReadCurveInto(&p->mUnk50, in, scope);  // count 2961
+            ReadCurveInto(&p->mCurve50, in, scope);  // count 2961
             break;  // count 2961
         case 0x695FA98E:
             ReadFloat(&p->mUnk84, in, scope);  // count 1

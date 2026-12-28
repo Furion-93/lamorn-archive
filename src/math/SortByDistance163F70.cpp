@@ -3,11 +3,7 @@
 // predicate inlined, longer ones are split around the median of first, middle and last (Hoare
 // partition); the left part recursively, the right part in the loop. As QuickSortRec1261A80.cpp.
 // Names are guesses.
-#include "types.h"
-
-struct PlaneVec3 {
-    f32 x, y, z;
-};
+#include "math/Types.h"
 
 struct Placed {
     u8 unk00[0x48];
@@ -15,13 +11,13 @@ struct Placed {
 };
 
 struct CloserPred {
-    const PlaneVec3* center;
+    const Vec3* center;
 };
 
 bool CloserPred1All(const CloserPred* pred, const Placed* a, const Placed* b)
     __asm__("_Z20CloserPred168F44CallPK16CloserPred168F44PK12Placed168F44S4_");  // 0x7100168F44
 
-static inline f32 DistSq(const PlaneVec3& c, const Placed* p) {
+static inline f32 DistSq(const Vec3& c, const Placed* p) {
     f32 dx = p->mtx[0][3] - c.x;
     f32 dy = p->mtx[1][3] - c.y;
     f32 dz = p->mtx[2][3] - c.z;
@@ -39,7 +35,7 @@ void SortByDistance(Placed** first, Placed** last, const CloserPred* pred) {
                 Placed* v = *p;
                 Placed** q = p;
                 while (q > first) {
-                    const PlaneVec3& c = *pred->center;
+                    const Vec3& c = *pred->center;
                     if (!(DistSq(c, v) < DistSq(c, q[-1])))
                         break;
                     *q = q[-1];

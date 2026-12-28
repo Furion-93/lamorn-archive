@@ -1,10 +1,8 @@
 // Clears the vertical part of the velocity of the record linked to a tracked entity (marking the
 // record dirty when it changes) and counts a timer down to zero. Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
-
-struct Vec3 {
-    f32 x, y, z;
-};
+#include "math/Types.h"
 
 struct Record {
     u32 mHandle;  // 0x00
@@ -19,9 +17,9 @@ static inline Record* FindRecord(EntityWorld* world, const EntityBase* e) {
     if (table == nullptr)
         return nullptr;
     u32 handle = e->mLinkHandle;
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return nullptr;
-    Record* r = (Record*)table->mRecords[handle & 0x7FF];
+    Record* r = (Record*)table->mRecords[RecordSlotOf(handle)];
     if (r == nullptr || r->mHandle != handle)
         return nullptr;
     return r;
@@ -43,7 +41,7 @@ struct Self {
 
 // 0x71013617C8
 void Self::Update(EntityWorld* world, f32 dt) {  // hot 1
-    EntityBase* e = FindTypedEntityOnce(world, mTracked, 0x21C57D2B);
+    EntityBase* e = FindTypedEntityOnce(world, mTracked, kTypeCharacterPhysics);
     Record* r = FindRecord(world, e);
     if (r != nullptr) {
         Vec3 flat = {r->mVelocity.x, 0.0f, r->mVelocity.z};

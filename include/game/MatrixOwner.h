@@ -22,7 +22,11 @@ struct MatrixState {
 };
 
 struct MatrixOwner {
-    u8 _00[0x38];
+    [[gnu::always_inline]] bool IsActive() const { return (mFlags & 0xF8) == 0xD8; }
+
+    u8 _00[0x1C];
+    u8 mFlags;  // 0x1C
+    u8 _1D[0x38 - 0x1D];
     MatrixState* mState;  // 0x38
     u8 _40[0x138 - 0x40];
     Matrix34 mStart;  // 0x138, where it was placed at first; what hangs on it is moved by the change since then

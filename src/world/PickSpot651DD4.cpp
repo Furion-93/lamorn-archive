@@ -10,7 +10,9 @@
 
 #include "ai/CoverCombat.h"
 #include "audio/AudioVec.h"
+#include "game/ComponentTypes.h"
 #include "graph/GraphMath.h"
+#include "math/Functions.h"
 #include "physics/Raycast.h"
 #include "util/Product.h"
 #include "world/Navigator.h"
@@ -19,7 +21,6 @@ extern const f32 kCos1 __asm__("g_71013BE5A4");
 extern const f32 kCos2 __asm__("g_71013BE69C");
 extern const f32 kCos3 __asm__("g_71013BE6E4");
 extern const f32 kCos4 __asm__("g_71013BEF78");
-extern const f32 kShortest __asm__("g_71013BE960");  // 1e-28
 
 extern "C" int __cxa_guard_acquire(u64* guard);
 extern "C" void __cxa_guard_release(u64* guard);
@@ -28,23 +29,12 @@ extern "C" void __cxa_guard_release(u64* guard);
 extern f32 sMaxAngle __asm__("g_71018F0BD8");
 extern u8 sMaxAngleGuard __asm__("g_71018F0BE0");
 
-struct Vec3f {
-    f32 x, y, z;
-};
-bool Vec3NearlyEqual(const Vec3f& a, const Vec3f& b, f32 eps);  // 0x71002570A0
-
-void CreateRecords(EntityWorld* world) __asm__("Fn_710017316C");
-
 s32 CastSegmentFor(RecordTable* table, const Segment* seg, u64 collidesWith, u32 body,
                    SegmentHit* hit) __asm__("Fn_7100763C90");
 
-struct Dir2 {
-    f32 x, y;
-};
-
 // WithinAngle2D (src/math/ConeTest.cpp) inline, with the constants from memory
-static inline bool IsWithinAngle(const Dir2& a, const Dir2& b, const f32& angle) {
-    if (angle > kGraphPi)
+static inline bool IsWithinAngle(const Vec2& a, const Vec2& b, const f32& angle) {
+    if (angle > kPi)
         return true;
     f32 d = a.x * b.x + a.y * b.y;
     f32 x = GraphWrapPi(angle);
@@ -62,18 +52,16 @@ static inline bool IsWithinAngle(const Dir2& a, const Dir2& b, const f32& angle)
     return d2 > (b.x * b.x + b.y * b.y) * ((a.x * a.x + a.y * a.y) * c2);
 }
 
-static inline bool IsFiniteValue(f32 x) { return (~__builtin_bit_cast(u32, x) & 0x7F800000) != 0; }
-
 // the horizontal direction from b to a, normalized; zero when not finite or too short
 static inline AudioVec3 FlatDirection(const AudioVec3& a, const AudioVec3& b) {
     f32 dx = a.x - b.x;
-    if (!IsFiniteValue(dx))
+    if (!IsFinite(dx))
         return {0.0f, 0.0f, 0.0f};
     f32 dz = a.z - b.z;
-    if (!IsFiniteValue(dz))
+    if (!IsFinite(dz))
         return {0.0f, 0.0f, 0.0f};
     AudioVec3 d = {dx, 0.0f, dz};
-    if (d.x * d.x + d.y * d.y + d.z * d.z < kShortest)
+    if (d.x * d.x + d.y * d.y + d.z * d.z < kMinLengthSq)
         return {0.0f, 0.0f, 0.0f};
     float32x2_t lo = {d.x, d.y};
     float32x2_t hi = vcreate_f32((u64) __builtin_bit_cast(u32, d.z));
@@ -91,26 +79,26 @@ void DetermineEntry(CoverCombat* self, EntityWorld* world) __asm__("fn_7100651DD
 
 // 0x7100651DD4
 void DetermineEntry(CoverCombat* self, EntityWorld* world) {
-    Navigation* navigation = (Navigation*)FindTypedEntityOnce(world, self->mNavigation, kNavigationClass);
+    Navigation* navigation = (Navigation*)FindTypedEntityOnce(world, self->mNavigation, kTypeNavigation);
     EntityEntry* table = world->mEntries;
-    EntityBase* user = table[self->mPointUser & 0x1FFFF].mEntity;
+    EntityBase* user = table[SlotOf(self->mPointUser)].mEntity;
     user->GetTypeId();
-    EntityBase* point = FindTypedEntityOnceIn(table, ((PointUser*)user)->mPoint, kCoverPointClass);
+    EntityBase* point = FindTypedEntityOnceIn(table, ((PointUser*)user)->mPoint, kTypeCoverPoint);
     if (!point)
         return;
     self->mEntry = nullptr;
-    EntityBase* movement = table[self->mMovement & 0x1FFFF].mEntity;
+    EntityBase* movement = table[SlotOf(self->mMovement)].mEntity;
     movement->GetTypeId();
     Navigator* navigator = ((MovementComponent*)movement)->mNavigator;
     AiTransform* there = TransformOf(point);
     AiTransform* mine = self->mEntity->mTransform;
-    EntityBase* physics = FindTypedEntityOnceIn(table, self->mPhysics, kCharacterPhysicsClass);
+    EntityBase* physics = FindTypedEntityOnceIn(table, self->mPhysics, kTypeCharacterPhysics);
     RecordTable** records = &world->mRecords;
     u32* record = nullptr;
     if (RecordTable* t = *records) {
         u32 h = physics->mLinkHandle;
-        if (h != 0xFFFFFFFF) {
-            u32* r = t->mRecords[h & 0x7FF];
+        if (h != kNullHandle) {
+            u32* r = t->mRecords[RecordSlotOf(h)];
             if (r && *r == h)
                 record = r;
         }
@@ -137,12 +125,12 @@ void DetermineEntry(CoverCombat* self, EntityWorld* world) {
             }
             f32 sign = entry->mKind == kEnterFromFront ? 1.0f : -1.0f;
             AiTransform* tp = TransformOf(point);
-            Dir2 fwd = {tp->m[0][2] * sign, tp->m[2][2] * sign};
-            Dir2 flat = {dir.x, dir.z};
+            Vec2 fwd = {tp->m[0][2] * sign, tp->m[2][2] * sign};
+            Vec2 flat = {dir.x, dir.z};
             if (!IsWithinAngle(flat, fwd, sMaxAngle))
                 continue;
             f32 dist = entry->mDistance;
-            AiVec3 p = {there->mPos.x + Product(dir.x, dist), Product(dir.y, dist) + there->mPos.y,
+            Vec3 p = {there->mPos.x + Product(dir.x, dist), Product(dir.y, dist) + there->mPos.y,
                         Product(dir.z, dist) + there->mPos.z};
             if (CheckWay(navigator, (const AudioVec3*)&mine->mPos, (const AudioVec3*)&p, navigator->mFlags, false))
                 continue;
@@ -152,7 +140,7 @@ void DetermineEntry(CoverCombat* self, EntityWorld* world) {
             seg.SetEnds(&top, &bottom);
             SegmentHit hit;
             if (!*records)
-                CreateRecords(world);
+                CreatePhysics(world);
             if (CastSegmentFor(*records, &seg, *(u64*)((u8*)record + 0x198), *record, &hit) != SegmentHit::kHit)
                 continue;
             f32 y = seg.mStart.y + Product(hit.mDistance, seg.mDir.y);
@@ -162,15 +150,15 @@ void DetermineEntry(CoverCombat* self, EntityWorld* world) {
             SetNavigationTarget(navigation, p);
             return;
         } else if (kind == kEnterInPlace) {
-            EntityBase* state = table[self->mUnkB8 & 0x1FFFF].mEntity;
+            EntityBase* state = table[SlotOf(self->mUnkB8)].mEntity;
             state->GetTypeId();
             if (*(s32*)((u8*)state + 0x88) != 8)
                 continue;
             AiTransform* own = self->mEntity->mTransform;
             f32 dist = entry->mDistance;
-            Vec3f front = {own->mPos.x + Product(own->m[0][2], dist), Product(own->m[1][2], dist) + own->mPos.y,
+            Vec3 front = {own->mPos.x + Product(own->m[0][2], dist), Product(own->m[1][2], dist) + own->mPos.y,
                            Product(own->m[2][2], dist) + own->mPos.z};
-            if (!Vec3NearlyEqual(front, *(const Vec3f*)&there->mPos, 0.5f))
+            if (!NearlyEqual(front, *(const Vec3*)&there->mPos, 0.5f))
                 continue;
             self->mEntry = entry;
             return;

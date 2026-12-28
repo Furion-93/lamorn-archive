@@ -57,14 +57,6 @@ struct VoiceRouter {
     BusRouteRef* mItems;  // 0x18
 };
 
-// the MixerState fields read here (MixerState in audio/SlotVoice.h)
-static inline u32 StateId(const MixerState* s) {
-    return *(const u32*)((const u8*)s + 0x30);
-}
-static inline f32 StateSend(const MixerState* s, s32 i) {
-    return ((const f32*)((const u8*)s + 0x9C))[i];
-}
-
 f32 ShapeLevel(const SoundShape* shape, const AudioVec3* p);  // 0x71002D8844
 f32 GainToDb(f32 gain);                                       // 0x710019F210
 
@@ -158,11 +150,11 @@ void RouteVoice(void* routerPtr, u8 channel, const VoicePosition* position, Voic
         f32 send = -96.0f;
         f32 level = 0.0f;
         for (MixerState *s = states->mItems, *e = s + states->mCount; s != e; s++) {
-            if (s->mActive && StateId(s) == id && (s->mChannels[word] & bit)) {
+            if (s->mActive && s->mId == id && (s->mChannels[word] & bit)) {
                 found = true;
-                f32 v = kind == 1 ? StateSend(s, 1) : StateSend(s, 0);
+                f32 v = kind == 1 ? s->mSendVolumes[1] : s->mSendVolumes[0];
                 send = send - v < 0.0f ? v : send;
-                level = level - StateSend(s, 2) < 0.0f ? level : StateSend(s, 2);
+                level = level - s->mSendVolumes[2] < 0.0f ? level : s->mSendVolumes[2];
             }
         }
         if (!found)

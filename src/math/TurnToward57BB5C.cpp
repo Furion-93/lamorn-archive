@@ -7,6 +7,7 @@
 #include <arm_neon.h>
 
 #include "game/EntityWorld.h"
+#include "math/Functions.h"
 #include "math/Transform.h"
 
 extern "C" f64 acos(f64);
@@ -17,10 +18,6 @@ extern const f32 kPartLeft __asm__("g_71013BE8F8");    // 0x71013BE8F8
 extern const f32 kPartLeftTime __asm__("g_71013BE9F4");  // 0x71013BE9F4
 
 static constexpr u32 kInteractionClass = 0xCEA32A41;
-
-struct QuatWXYZ {
-    f32 w, x, y, z;
-};
 
 struct PlayerEntity {
     u8 _00[0x38];
@@ -39,7 +36,6 @@ struct MoveResult {
     Matrix34 mRotation;  // 0x0C, position 0
 };
 
-QuatWXYZ RotationToQuat(const Matrix34& m);  // 0x7100088B58
 void UpdateBase(InteractionMove* self, EntityWorld* world, MoveResult* out, f32 dt)
     __asm__("_Z10Init57BE54P9Obj57BE54mPhd");
 Matrix34 GetPlace(EntityBase* interaction, EntityWorld* world, PlayerEntity* player) __asm__("Fn_710029E548");
@@ -69,15 +65,15 @@ void TurnToPlace(InteractionMove* self, EntityWorld* world, MoveResult* out, f32
 void TurnToPlace(InteractionMove* self, EntityWorld* world, MoveResult* out, f32 dt) {
     UpdateBase(self, world, out, dt);
     u32 handle = self->mInteraction;
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return;
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;
-    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2 || e->GetTypeId() != kInteractionClass)
+    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
+    if (!e || e->mHandle != handle || !IsAlive(e) || e->GetTypeId() != kInteractionClass)
         return;
     PlayerEntity* player = self->mPlayer;
     Matrix34 place = GetPlace(e, world, player);
     f32 t = 1.0f - powf(kPartLeft, dt / kPartLeftTime);
-    QuatWXYZ a = RotationToQuat(*player->mWorld);
+    Quat a = RotationToQuat(*player->mWorld);
     float32x4_t qa = {a.w, a.x, a.y, a.z};
     Matrix34 rot;
     for (int i = 0; i < 3; i++) {
@@ -86,7 +82,7 @@ void TurnToPlace(InteractionMove* self, EntityWorld* world, MoveResult* out, f32
         rot.m[i][2] = place.m[i][2];
         rot.m[i][3] = 0.0f;
     }
-    QuatWXYZ b = RotationToQuat(rot);
+    Quat b = RotationToQuat(rot);
     float32x4_t qb = {b.w, b.x, b.y, b.z};
     f32 dot = a.w * b.w + a.x * b.x + a.y * b.y + a.z * b.z;
     f32 t0 = 1.0f - t;

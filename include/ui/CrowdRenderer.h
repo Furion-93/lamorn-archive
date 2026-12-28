@@ -3,6 +3,7 @@
 // component of the entity (type 7240e1b9) has the places where they stand; a second one (7ba9e07d) may say for each
 // place which kind of copy fits. The copies share a few animated characters that begin at different times, so that they
 // do not all move alike. Names are guesses.
+#include "game/ComponentTypes.h"
 #include "math/Transform.h"
 #include "ui/CharacterRenderer.h"
 #include "util/String.h"
@@ -185,7 +186,7 @@ SIZE_ASSERT(RootMotion, 0x58);
 
 // the component with the places
 struct PlacesComponent : EntityBase {
-    static constexpr u32 kType = 0x7240E1B9;
+    static constexpr u32 kType = kTypeCrowdPlaces;
 
     u8 _144[0x190 - 0x144];
     s32 mNumPlaces;  // 0x190
@@ -207,7 +208,7 @@ OFFSET_ASSERT(PlacesComponent, mAdjust, 0x290);
 
 // the component that has a value for each place, compared with Kind::mKey
 struct PlaceKeysComponent : EntityBase {
-    static constexpr u32 kType = 0x7BA9E07D;
+    static constexpr u32 kType = kTypeCrowdPlaceKeys;
 };
 
 typedef RendererCall<void(StateContext*, u16)> PlaceCall;

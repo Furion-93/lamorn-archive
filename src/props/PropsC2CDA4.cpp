@@ -7,15 +7,15 @@
 
 struct PropsC2CDA4 {
     u8 _00[0x8];
-    IdAndGuid mUnk08;  // 0x08
-    IdAndGuid mUnk1C;  // 0x1C
-    bool mUnk30;       // 0x30
-    bool mUnk31;       // 0x31
-    bool mUnk32;       // 0x32
-    bool mUnk33;       // 0x33
-    bool mUnk34;       // 0x34
-    bool mUnk35;       // 0x35
-    bool mUnk36;       // 0x36
+    IdAndGuid mIdGuid08;  // 0x08
+    IdAndGuid mIdGuid1C;  // 0x1C
+    bool mUnk30;          // 0x30
+    bool mUnk31;          // 0x31
+    bool mUnk32;          // 0x32
+    bool mUnk33;          // 0x33
+    bool mUnk34;          // 0x34
+    bool mUnk35;          // 0x35
+    bool mUnk36;          // 0x36
 };
 
 void ReadPropsC2CDA4(PropsC2CDA4* p, CInputStream& in);
@@ -37,7 +37,7 @@ void ReadPropsC2CDA4(PropsC2CDA4* p, CInputStream& in) {  // hot 1000
             {
                 IdAndGuid tmp;  // count 10000
                 ReadIdAndGuid(&tmp, in);  // count 10000
-                p->mUnk08 = tmp;  // count 10000
+                p->mIdGuid08 = tmp;  // count 10000
             }
             break;  // count 10000
         case 0x2E79E0E2:
@@ -47,7 +47,7 @@ void ReadPropsC2CDA4(PropsC2CDA4* p, CInputStream& in) {  // hot 1000
             {
                 IdAndGuid tmp;  // count 10000
                 ReadIdAndGuid(&tmp, in);  // count 10000
-                p->mUnk1C = tmp;  // count 10000
+                p->mIdGuid1C = tmp;  // count 10000
             }
             break;  // count 10000
         case 0x95952A4F:

@@ -1,12 +1,8 @@
+#include "math/Functions.h"
 #include "math/Transform.h"
 
 // A joint that pins a point of one body to another body (the family of InitE4B43C in
 // src/ctor/CtorE4B43C.cpp). Names are guesses.
-struct Float3 {
-    f32 x, y, z;
-};
-
-Float3 MulPoint(const Matrix34& m, const Float3& v) __asm__("_Z13Mtx34MulPointRK5Mtx34RK5Vec3f");
 
 struct OwnerInfo {
     u8 _00[0x8];
@@ -29,12 +25,12 @@ struct World {
     u8 _00[0x20];
     Body* mBodies;  // 0x20
     u8 _28[0x478 - 0x28];
-    Float3* mPoints;  // 0x478
+    Vec3* mPoints;  // 0x478
 };
 
 struct Constraint {
-    virtual void V00();
-    virtual void V08();
+    virtual void Unk00();
+    virtual void Unk08();
     virtual bool Apply(void* ctx, World* world, const Matrix34* inv);
 };
 
@@ -68,10 +64,10 @@ bool Attach(Joint* self, void* ctx, World* world, const Matrix34* inv) {
             inv = &tmp;
         }
         s32 point = self->mPoint;
-        Float3 p = MulPoint(*inv, world->mPoints[point]);
-        Float3* local = (Float3*)body->mLocal.pos;
+        Vec3 p = TransformPoint(*inv, world->mPoints[point]);
+        Vec3* local = (Vec3*)body->mLocal.pos;
         *local = p;
-        Float3 w = MulPoint(ob[owner].mWorld, *local);
+        Vec3 w = TransformPoint(ob[owner].mWorld, *local);
         body->mWorld.m[0][3] = w.x;
         body->mWorld.m[1][3] = w.y;
         body->mWorld.m[2][3] = w.z;

@@ -357,6 +357,10 @@ static std::atomic<int64_t> gCloseAt{0};
 static std::atomic<int> gCloseWith{NpadButton_Minus};
 void OfferPress() { gOffered = Ms(); }
 bool TakePress() { return gStickPress.exchange(false); }
+static std::atomic<bool> gResetPress{false};
+static std::atomic<int64_t> gResetOffered{-1000};
+void OfferReset() { gResetOffered = Ms(); }
+bool TakeReset() { return gResetPress.exchange(false); }
 void PressForGame(int button) { gCloseWith = button, gCloseAt = Ms(); }
 void CloseMap() { PressForGame(NpadButton_Minus); }
 
@@ -408,8 +412,10 @@ uint64_t Filter(uint64_t buttons, bool* blocked) {
     // is updated at all the game stalls, and the page is still the one on the screen
     const int64_t age = now - gPageAt;
     const bool page = gPageParent && gPageAt && (age < 150 || (age < 600 && gListRuns - gPageRun < 3));
-    const uint64_t hide = page ? Bit(NpadButton_B) : 0;
-    if (pressed & hide) gBack = true;
+    const bool reset = now - gResetOffered < 250;
+    const uint64_t hide = (page ? Bit(NpadButton_B) : 0) | (reset ? Bit(NpadButton_Y) : 0);
+    if (pressed & hide & Bit(NpadButton_B)) gBack = true;
+    if (pressed & hide & Bit(NpadButton_Y)) gResetPress = true;
     if (!page && age > 1000) gBack = false;
     hold = (hold | (buttons & hide)) & buttons;
     return buttons & ~(hide | hold);

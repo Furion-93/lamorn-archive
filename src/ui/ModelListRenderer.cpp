@@ -7,11 +7,8 @@ extern u8 vt_ModelListNodes[] __asm__("g_71017F94B0");     // 0x71017F94B0
 void DestroyItems(ModelListItems* items) __asm__("Fn_71006A0B6C");  // 0x71006A0B6C
 void LoadItems(ModelListRenderer* self, LoadRequest* request, CEntityComponent* owner,
                const ImageDrawStyle* style) __asm__("Fn_71008C06E4");  // 0x71008C06E4
-void ConstructRenderer(ImageRenderer* self, const TSharedPtr<ImageSource>* source) __asm__(
-    "_ZN16ObjectBase655B20C2ERK14KeyedRef655B20");  // 0x7100655B20
 
 void SetNodeFlag(ImageNode* node, u64 flag) __asm__("Fn_7101151170");  // 0x7101151170
-void SetDrawn(ImageNode* node, bool drawn) __asm__("Fn_71006A5B30");   // 0x71006A5B30
 void SetRendererNode(ImageRenderer* self, const TSharedPtr<ModelNode>* node) __asm__(
     "_ZN12Holder8C16C06SetRefERK15SharedRef8C16C0");  // 0x71008C16C0
 // 0x7101151E10
@@ -23,7 +20,7 @@ u32 ModelListSource::GetType() {
 OwnedRenderer ModelListSource::MakeRenderer(const TSharedPtr<ImageSource>* self) {  // hot
     ModelListRenderer* renderer = (ModelListRenderer*)::operator new(0x118, "NA(0)", nullptr);
     TSharedPtr<ImageSource> source(*self);
-    ConstructRenderer(renderer, &source);
+    ConstructImageRenderer(renderer, &source);
     *(void**)renderer = vt_ModelListRenderer;
     renderer->mItems = {};
     renderer->mCurrent = 0;

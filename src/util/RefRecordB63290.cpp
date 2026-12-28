@@ -1,8 +1,6 @@
 // Record holding a reference to the shared empty keyed object. Names are guesses.
 #include "util/RefCounted.h"
 
-extern ENGINE_API RefCounted gEmptyKeyedObject;  // GOT entry 0x7101822E08
-
 extern const void* const kVtableB63290[];  // 0x7101775240
 
 struct RecordB63290 {

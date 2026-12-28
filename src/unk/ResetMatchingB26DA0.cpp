@@ -5,46 +5,46 @@ struct Desc {
     u32 mId;
 };
 
-struct ObjB26DA0 {
-    virtual void v00();
-    virtual void v08();
-    virtual void v10();
-    virtual void v18();
-    virtual void v20();
-    virtual void v28();
-    virtual void v30();
-    virtual void v38();
-    virtual void v40();
-    virtual void v48();
-    virtual void v50();
-    virtual void v58();
-    virtual void v60();
-    virtual void v68();
-    virtual void v70();
-    virtual void v78();
+struct Object {
+    virtual void Unk00();
+    virtual void Unk08();
+    virtual void Unk10();
+    virtual void Unk18();
+    virtual void Unk20();
+    virtual void Unk28();
+    virtual void Unk30();
+    virtual void Unk38();
+    virtual void Unk40();
+    virtual void Unk48();
+    virtual void Unk50();
+    virtual void Unk58();
+    virtual void Unk60();
+    virtual void Unk68();
+    virtual void Unk70();
+    virtual void Unk78();
     virtual void Reset(u32 arg);  // +0x80
-    virtual void v88();
-    virtual void v90();
-    virtual void v98();
-    virtual void vA0();
-    virtual void vA8();
-    virtual void vB0();
-    virtual void vB8();
-    virtual void vC0();
-    virtual void vC8();
-    virtual void vD0();
-    virtual void vD8();
-    virtual void vE0();
-    virtual void vE8();
-    virtual void vF0();
-    virtual void vF8();
-    virtual void v100();
-    virtual void v108();
+    virtual void Unk88();
+    virtual void Unk90();
+    virtual void Unk98();
+    virtual void UnkA0();
+    virtual void UnkA8();
+    virtual void UnkB0();
+    virtual void UnkB8();
+    virtual void UnkC0();
+    virtual void UnkC8();
+    virtual void UnkD0();
+    virtual void UnkD8();
+    virtual void UnkE0();
+    virtual void UnkE8();
+    virtual void UnkF0();
+    virtual void UnkF8();
+    virtual void Unk100();
+    virtual void Unk108();
     virtual Desc* GetDesc();  // +0x110
 };
 
 struct Entry {
-    ObjB26DA0* mObj;
+    Object* mObj;
     u64 mUnk08;
 };
 

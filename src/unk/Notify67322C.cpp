@@ -14,7 +14,7 @@ struct Owner {
     bool mBusy;  // 0x50
 };
 
-struct Obj67322C {
+struct Object {
     u8 _00[0x1C];
     u8 mKind;  // 0x1C
     u8 _1D[0x30 - 0x1D];
@@ -26,10 +26,10 @@ struct Obj67322C {
     s32 mCounterCount;  // 0xC0
     s32* mCounters;     // 0xC8
 
-    void NotifyBusy();  // 0x710067322C
+    void NotifyBusy() __asm__("_ZN9Obj67322C10NotifyBusyEv");  // 0x710067322C
 };
 
-static inline bool IsBusy(const Obj67322C* o) {
+static inline bool IsBusy(const Object* o) {
     if ((o->mKind & 0xF8) != 0xD8)
         return false;
     for (const s32 *it = o->mCounters, *end = it + o->mCounterCount; it != end; ++it)  // cold
@@ -39,7 +39,7 @@ static inline bool IsBusy(const Obj67322C* o) {
 }
 
 // 0x710067322C
-void Obj67322C::NotifyBusy() {
+void Object::NotifyBusy() {
     bool busy = IsBusy(this);  // inline IsBusy
     if (mTargetA)
         mTargetA->Set(mValueA, busy);  // count 3000

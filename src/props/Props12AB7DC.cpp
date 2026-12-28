@@ -4,10 +4,10 @@
 
 struct Props12AB7DC {
     u8 _00[0x8];
-    StreamCurve mUnk08;  // 0x08
-    StreamCurve mUnk38;  // 0x38
-    f32 mUnk68;          // 0x68
-    f32 mUnk6C;          // 0x6C
+    StreamCurve mCurve08;  // 0x08
+    StreamCurve mCurve38;  // 0x38
+    f32 mUnk68;            // 0x68
+    f32 mUnk6C;            // 0x6C
 };
 
 void ReadProps12AB7DC(Props12AB7DC* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71012AB7DC");
@@ -20,10 +20,10 @@ void ReadProps12AB7DC(Props12AB7DC* p, CInputStream& in, const LooseDataScope& s
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0x55AEFD83:
-            ReadCurveInto(&p->mUnk08, in, scope);  // count 10000
+            ReadCurveInto(&p->mCurve08, in, scope);  // count 10000
             break;  // count 10000
         case 0x4760987E:
-            ReadCurveInto(&p->mUnk38, in, scope);  // count 10000
+            ReadCurveInto(&p->mCurve38, in, scope);  // count 10000
             break;  // count 10000
         case 0xFB49A294:
             ReadFloat(&p->mUnk68, in, scope);  // count 10000

@@ -8,38 +8,31 @@
 
 #include "anim/Skeleton.h"
 #include "audio/AudioVec.h"
+#include "math/Functions.h"
 #include "math/Transform.h"
+#include "math/Vectors.h"
 #include "ui/CharacterRenderer.h"
 #include "util/FastMath.h"
 
 extern const f32 kFlatSquare __asm__("g_71013BEF18");
-extern const f32 kRadToDeg __asm__("g_71013BE4D4");
 extern const f32 kParallel __asm__("g_71013BEF20");
 extern const f32 kOpposite __asm__("g_71013BEE2C");
 extern const f32 kRenormalize __asm__("g_71013BEA18");
 extern "C" float acosf(float);
 
-struct Rotation {
-    f32 w, x, y, z;
-};
-struct Quat {
-    f32 x, y, z, w;
-};
-Quat QuatNlerp(const Quat& a, const Quat& b, f32 t) __asm__("_Z15QuatNlerp88304CRK10Quat88304CS1_f");
 extern const Quat kIdentity __asm__("g_71013CE3CC");
-f64 InvSqrtRefined(f64 x) __asm__("_Z20InvSqrtRefinedB44950d");
 
 void UpdateJoint(Joint* joint) __asm__("Fn_71003C0878");  // 0x71003C0878, makes its matrix and those behind it
 
 struct LookAtProps {
     u8 _00[0x14];
-    u32 mTarget;            // 0x14, a PoseValue: the point
-    Rotation mJointFrame;   // 0x18, turns +z of the joint to where it looks
-    Rotation mParentFrame;  // 0x28
-    f32 mWeight;            // 0x38
-    bool mHasMinDistance;   // 0x3C
-    bool mHasMaxDistance;   // 0x3D
-    bool mHasCone;          // 0x3E
+    u32 mTarget;           // 0x14, a PoseValue: the point
+    Quat mJointFrame;      // 0x18, turns +z of the joint to where it looks
+    Quat mParentFrame;     // 0x28
+    f32 mWeight;           // 0x38
+    bool mHasMinDistance;  // 0x3C
+    bool mHasMaxDistance;  // 0x3D
+    bool mHasCone;         // 0x3E
     u8 _3F;
     bool mHasMaxTurn;   // 0x40
     bool mClampsYaw;    // 0x41
@@ -60,7 +53,7 @@ struct LookAtJoint {
     LookAtProps* mProps;   // 0x08
     Joint* mJoint;         // 0x10
     AudioVec3 mDirection;  // 0x18, the last one
-    Rotation mRotation;    // 0x24, the last one of the joint
+    Quat mRotation;        // 0x24, the last one of the joint
     AudioVec3 mAim;        // 0x34
     bool mIsYawClamped;    // 0x40
     bool mIsPitchClamped;  // 0x41
@@ -72,8 +65,8 @@ struct LookAtJoint {
 };
 
 // a * b (w first)
-static inline Rotation QuatMul(const Rotation& a, const Rotation& b) {
-    Rotation r;
+static inline Quat QuatMulInline(const Quat& a, const Quat& b) {
+    Quat r;
     r.w = a.w * b.w - (a.x * b.x + a.y * b.y + a.z * b.z);
     r.x = a.w * b.x + a.x * b.w + a.y * b.z - b.y * a.z;
     r.y = a.w * b.y + a.y * b.w + a.z * b.x - b.z * a.x;
@@ -81,23 +74,8 @@ static inline Rotation QuatMul(const Rotation& a, const Rotation& b) {
     return r;
 }
 
-// q * v * conj(q)
-static inline AudioVec3 Rotate(const Rotation& q, const AudioVec3& v) {
-    f32 vx = v.x, vy = v.y, vz = v.z;
-    f32 qy = q.y, qz = q.z, qx = q.x, qw = q.w;
-    f32 tw = qx * vx + vy * qy + qz * vz;
-    f32 tx = qw * vx + qy * vz - vy * qz;
-    f32 ty = qw * vy + vx * qz - vz * qx;
-    f32 tz = qw * vz + qx * vy - vx * qy;
-    AudioVec3 r;
-    r.x = tx * qw + qx * tw - ty * qz + qy * tz;
-    r.y = ty * qw + qy * tw - tz * qx + qz * tx;
-    r.z = tz * qw + qz * tw - tx * qy + qx * ty;
-    return r;
-}
-
 // conj(q) * v * q
-static inline AudioVec3 RotateInv(const Rotation& q, const AudioVec3& v) {
+static inline AudioVec3 RotateInv(const Quat& q, const AudioVec3& v) {
     f32 vx = v.x, vy = v.y, vz = v.z;
     f32 qy = q.y, qz = q.z, qx = q.x, qw = q.w;
     f32 tw = qx * vx + vy * qy + qz * vz;
@@ -188,7 +166,7 @@ static inline const f32* FindPoint(AnimatedCharacter* character, u32 value) {
     return (const f32*)(blocks[value & 0x3F] + ((value >> 6) & 0x3FF) * 4 + 4);
 }
 
-static inline Rotation Normalized(const Rotation& q) {
+static inline Quat Normalized(const Quat& q) {
     f32 inv = FastRsqrt(q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w);
     return {q.w * inv, q.x * inv, q.y * inv, q.z * inv};
 }
@@ -221,7 +199,7 @@ static inline void ClampAxis(f32 limit, f32 sign, f32 other, f32* side, f32* for
     return false;
 }
 
-static inline const Rotation& RotationOf(const Joint* joint) { return *(const Rotation*)joint->mRotation; }
+static inline const Quat& RotationOf(const Joint* joint) { return *(const Quat*)joint->mRotation; }
 
 // the place at `offset` from the joint, in the model
 [[gnu::always_inline]] static inline void SetAim(AudioVec3* aim, const Joint* parent, const Joint* joint,
@@ -248,7 +226,7 @@ bool LookAtJoint::Update(AnimatedSkeleton* skeleton, f32 dt) {
     f32 dy = vgetq_lane_f32(inParent, 1) - joint->mPosition[1];
     f32 dz = vgetq_lane_f32(inParent, 2) - joint->mPosition[2];
 
-    Rotation frame = QuatMul(props->mParentFrame, props->mJointFrame);
+    Quat frame = QuatMulInline(props->mParentFrame, props->mJointFrame);
     AudioVec3 offset = {dx, dy, dz};
     AudioVec3 inFrame = RotateInv(frame, offset);
     AudioVec3 n = NormalizedInline(inFrame);
@@ -256,7 +234,7 @@ bool LookAtJoint::Update(AnimatedSkeleton* skeleton, f32 dt) {
     {
         f32 distance = FastSqrt(square);
         AudioVec3 v = {n.x * distance, n.y * distance, n.z * distance};
-        SetAim(&mAim, parent, joint, Rotate(frame, v));
+        SetAim(&mAim, parent, joint, vec::Rotate(frame, v));
     }
 
     f32 distance = -1.0f;  // not known yet
@@ -290,7 +268,7 @@ bool LookAtJoint::Update(AnimatedSkeleton* skeleton, f32 dt) {
     {
         f32 length = FastSqrt(square);
         AudioVec3 v = {nx * length, ny * length, nz * length};
-        AudioVec3 clamped = Rotate(QuatMul(props->mParentFrame, props->mJointFrame), v);
+        AudioVec3 clamped = vec::Rotate(QuatMulInline(props->mParentFrame, props->mJointFrame), v);
         SetAim(&mAim, parent, mJoint, clamped);
     }
 
@@ -312,11 +290,11 @@ bool LookAtJoint::Update(AnimatedSkeleton* skeleton, f32 dt) {
     mDirection = direction;
 
     // the rotation from +z to the direction, as the joint sees it
-    AudioVec3 look = Rotate(QuatMul(props->mParentFrame, props->mJointFrame), direction);
-    Rotation jointFrame = QuatMul(RotationOf(mJoint), props->mJointFrame);
+    AudioVec3 look = vec::Rotate(QuatMulInline(props->mParentFrame, props->mJointFrame), direction);
+    Quat jointFrame = QuatMulInline(RotationOf(mJoint), props->mJointFrame);
     AudioVec3 to = NormalizedInline(RotateInv(jointFrame, look));
     f32 c = to.x * 0.0f + to.y * 0.0f + to.z;
-    Rotation turn = {1.0f, 0.0f, 0.0f, 0.0f};
+    Quat turn = {1.0f, 0.0f, 0.0f, 0.0f};
     if (!(c >= kParallel) && !(c <= kOpposite)) {
         f32 s = FastSqrt((c + 1.0f) + (c + 1.0f));
         f32 inv = 1.0f / s;
@@ -336,16 +314,15 @@ bool LookAtJoint::Update(AnimatedSkeleton* skeleton, f32 dt) {
             turn.z = turn.z * k;
         }
     }
-    const Rotation& a = props->mJointFrame;
-    Rotation inverse = {a.w, -a.x, -a.y, -a.z};
-    Rotation delta = Normalized(QuatMul(QuatMul(a, turn), inverse));
+    const Quat& a = props->mJointFrame;
+    Quat inverse = {a.w, -a.x, -a.y, -a.z};
+    Quat delta = Normalized(QuatMulInline(QuatMulInline(a, turn), inverse));
     if (props->mWeight != 1.0f) {
-        Quat weak = QuatNlerp(kIdentity, *(const Quat*)&delta, props->mWeight);
-        delta = *(Rotation*)&weak;
+        delta = QuatNlerp(kIdentity, delta, props->mWeight);
     }
     joint = mJoint;
-    mRotation = Normalized(QuatMul(RotationOf(joint), delta));
-    *(Rotation*)joint->mRotation = mRotation;
+    mRotation = Normalized(QuatMulInline(RotationOf(joint), delta));
+    *(Quat*)joint->mRotation = mRotation;
     mJoint->mIsMoved = true;
     UpdateJoint(mJoint);
     return true;

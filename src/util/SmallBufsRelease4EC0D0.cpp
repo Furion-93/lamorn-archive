@@ -11,17 +11,17 @@ struct SmallBuf {
     u8 unk20[0x10];
 };
 
-struct SmallBufs4EC0D0 {
+struct SmallBufs {
     SmallBuf mMain;      // 0x00
     s32 mCount;          // 0x30
     SmallBuf mItems[1];  // 0x38
 
-    void Release();  // 0x71004EC0D0
+    void Release() __asm__("_ZN15SmallBufs4EC0D07ReleaseEv");  // 0x71004EC0D0
 };
 
 // M: the original keeps the heap globals and this in other registers and lays the loop out differently
 // 0x71004EC0D0
-void SmallBufs4EC0D0::Release() {  // hot
+void SmallBufs::Release() {  // hot
 #pragma nounroll
     for (s64 i = 0; i < mCount; ++i) {
         SmallBuf* b = &mItems[i];

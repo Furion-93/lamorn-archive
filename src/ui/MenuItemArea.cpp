@@ -1,6 +1,7 @@
 // CMenuItemArea: see include/ui/MenuItemArea.h.
 #include <arm_neon.h>
 
+#include "game/ComponentTypes.h"
 #include "ui/BoundsMath.h"
 #include "ui/MenuItemArea.h"
 #include "game/EntityWorld.h"
@@ -19,7 +20,6 @@ void ReserveHandles(AreaContent* handles, u64 capacity)
     __asm__("_Z19ReserveU32HeapArrayP9HeapArrayIjEm");  // 0x71005659DC
 
 static constexpr u32 kClassText = 0x47F1169B;  // of kTypeText
-static constexpr u32 kTypeText = 0x38ACAAF1;
 
 struct TextComponent;
 bool GetTextBounds(TextComponent* text, Aabb* bounds) __asm__("Fn_71000F5874");  // 0x71000F5874
@@ -117,7 +117,7 @@ void CMenuItemArea::OnLinksResolved(StateContext* ctx) {  // hot
     if (mProps->mShape != MenuItemAreaProps::kContent)
         return;
     EntityHandles entities;
-    CollectLinkedEntities(this, (u8*)ctx + 0x38, kLinkContent, &entities);
+    CollectLinkedEntities(this, EntitiesOf(ctx), kLinkContent, &entities);
     u32 capacity = entities.GetCapacity();  // inline GetCapacity
     Reserve(mContent, capacity);  // inline Reserve
     for (u32 *it = entities.mData, *end = it + entities.mCount; it != end; it++) {

@@ -5,10 +5,10 @@
 void Fn_71008246AC(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71008246AC");
 
 struct Props8244B0 {
-    IdAndGuid mUnk00;  // 0x00
+    IdAndGuid mIdGuid00;  // 0x00
     u8 _14[0x4];
-    u8 mUnk18[0x1F0];  // 0x18
-    f32 mUnk208;       // 0x208
+    u8 mUnk18[0x1F0];     // 0x18
+    f32 mUnk208;          // 0x208
 };
 
 void ReadProps8244B0(Props8244B0* p, CInputStream& in, const LooseDataScope& scope);
@@ -27,7 +27,7 @@ void ReadProps8244B0(Props8244B0* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk00 = tmp;
+                p->mIdGuid00 = tmp;
             }
             break;
         case 0x03EAB19F:

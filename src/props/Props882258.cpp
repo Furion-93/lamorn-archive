@@ -2,16 +2,16 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-void Fn_7100882380(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100882380");
-void Fn_7100882400(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100882400");
+void ReadArray882380(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100882380");
+void ReadArray882400(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100882400");
 void Fn_7100882480(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100882480");
 
 struct Props882258 {
     u8 _00[0x8];
-    u8 mUnk08[0x20];  // 0x08
-    u8 mUnk28[0x20];  // 0x28
-    u8 mUnk48[0x20];  // 0x48
-    bool mUnk68;      // 0x68
+    u8 mArray08[0x20];  // 0x08
+    u8 mArray28[0x20];  // 0x28
+    u8 mUnk48[0x20];    // 0x48
+    bool mUnk68;        // 0x68
 };
 
 void ReadProps882258(Props882258* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100882258");
@@ -27,10 +27,10 @@ void ReadProps882258(Props882258* p, CInputStream& in, const LooseDataScope& sco
             Fn_7100882480(&p->mUnk48, in, scope);
             break;
         case 0xEB913EF1:
-            Fn_7100882400(&p->mUnk28, in, scope);  // count 666
+            ReadArray882400(&p->mArray28, in, scope);  // count 666
             break;  // count 666
         case 0x670BD24B:
-            Fn_7100882380(&p->mUnk08, in, scope);  // count 444
+            ReadArray882380(&p->mArray08, in, scope);  // count 444
             break;  // count 444
         case 0xC6D90C37:
             ReadBool(&p->mUnk68, in, scope);  // cold

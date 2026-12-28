@@ -2,6 +2,7 @@
 // A component that lets a spawner put copies along a spline one after the other, as something grows or runs along it.
 // CurveTrack98843C moves it on, PlaceStep988948 places one copy. Names are guesses.
 #include "audio/Curve.h"
+#include "game/ComponentTypes.h"
 #include "world/FirstLinked.h"
 #include "world/Spawner.h"
 
@@ -45,12 +46,11 @@ struct SplineProgress;
 
 struct SplineSpawner : LinkEntityFL {
     static constexpr u32 kLinkSpline = 0xBD5EB6B5;
-    static constexpr u32 kSplineClass = 0xF0240D23;
     static constexpr u32 kLinkSpawner = 0xAEF0C565;
 
     [[gnu::always_inline]] LinkEntityFL* FindSpline(EntityWorld* world) {
         LinkFilterFL filter = {gLinkFilterVtableFL};
-        return FindFirstLinked(this, (LinkWorldFL*)world, kLinkSpline, kSplineClass, kSplineClass, &filter);
+        return FindFirstLinked(this, world, kLinkSpline, kTypeSplinePath, kTypeSplinePath, &filter);
     }
 
     SpawnerEntity* mEntity;  // 0x20

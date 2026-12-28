@@ -22,17 +22,17 @@ Obj10444EC::Obj10444EC() {
 }
 
 // --- 0x71010DA2D4: one of two members by a flag
-struct Pick10DA2D4 {
+struct Pick {
     u8 _00[0x18];
     u8 mFirst[0x10];   // 0x18
     u8 mSecond[0xC];   // 0x28
     bool mUseSecond;   // 0x34
 
-    u8* Current();  // 0x71010DA2D4
+    u8* Current() __asm__("_ZN11Pick10DA2D47CurrentEv");  // 0x71010DA2D4
 };
 
 // 0x71010DA2D4
-u8* Pick10DA2D4::Current() {
+u8* Pick::Current() {
     u8* second = mSecond;
     return mUseSecond ? second : mFirst;
 }
@@ -55,81 +55,81 @@ Result10F1E4 EmptyResult10F1E4() {
 }
 
 // --- 0x7101144FF8, 0x7101249B20: whether the count reached the owner's limit
-struct Limit1144FF8 {
+struct LimitAt18 {
     u8 _00[0x18];
     s32 mLimit;  // 0x18
 };
 
-struct Counter1144FF8 {
+struct SmallCounter {
     u64 _00;
-    Limit1144FF8* mOwner;  // 0x08
+    LimitAt18* mOwner;  // 0x08
     u8 _10[0x18];
-    s32 mCount;            // 0x28
+    s32 mCount;         // 0x28
 
-    bool IsFull() const;  // 0x7101144FF8
+    bool IsFull() const __asm__("_ZNK14Counter1144FF86IsFullEv");  // 0x7101144FF8
 };
 
 // 0x7101144FF8
-bool Counter1144FF8::IsFull() const {
+bool SmallCounter::IsFull() const {
     return mCount >= mOwner->mLimit;
 }
 
-struct Limit1249B20 {
+struct LimitAt3EC {
     u8 _00[0x3EC];
     s32 mLimit;  // 0x3EC
 };
 
-struct Counter1249B20 {
+struct LargeCounter {
     u8 _00[0x30];
-    Limit1249B20* mOwner;  // 0x30
+    LimitAt3EC* mOwner;  // 0x30
     u8 _38[0x4E0];
-    s32 mCount;            // 0x518
+    s32 mCount;          // 0x518
 
-    bool IsFull() const;  // 0x7101249B20
+    bool IsFull() const __asm__("_ZNK14Counter1249B206IsFullEv");  // 0x7101249B20
 };
 
 // 0x7101249B20
-bool Counter1249B20::IsFull() const {
+bool LargeCounter::IsFull() const {
     return mCount >= mOwner->mLimit;
 }
 
 // --- 0x710117F91C, 0x710118147C, 0x71011822BC, 0x71012651F8: either flag set
-struct Flags117F91C {
+struct FlagsAt25 {
     u8 _00[0x25];
     u8 mA;  // 0x25
     u8 mB;  // 0x26
 
-    bool Any() const;  // 0x710117F91C
+    bool Any() const __asm__("_ZNK12Flags117F91C3AnyEv");  // 0x710117F91C
 };
 
 // 0x710117F91C
-bool Flags117F91C::Any() const {
+bool FlagsAt25::Any() const {
     return mA || mB;
 }
 
-struct Flags118147C {
+struct FlagsAt18 {
     u8 _00[0x18];
     u8 mA;  // 0x18
     u8 mB;  // 0x19
 
-    bool Any() const;  // 0x710118147C
+    bool Any() const __asm__("_ZNK12Flags118147C3AnyEv");  // 0x710118147C
 };
 
 // 0x710118147C
-bool Flags118147C::Any() const {
+bool FlagsAt18::Any() const {
     return mA || mB;
 }
 
-struct Flags11822BC {
+struct FlagsAt21 {
     u8 _00[0x21];
     u8 mA;  // 0x21
     u8 mB;  // 0x22
 
-    bool Any() const;  // 0x71011822BC
+    bool Any() const __asm__("_ZNK12Flags11822BC3AnyEv");  // 0x71011822BC
 };
 
 // 0x71011822BC
-bool Flags11822BC::Any() const {
+bool FlagsAt21::Any() const {
     return mA || mB;
 }
 
@@ -158,8 +158,15 @@ struct GrappleBeam {
 
 // 0x7101202964
 bool GrappleBeam::IsConnected() const {
-    s32 s = mState;
-    return s >= 1 && (u32)s < 4;
+    s32 s = mState;  // count 100000
+    bool r;  // count 100000
+    if ((u32)s < 4)  // count 100000
+        r = true;  // count 100000
+    else  // count 100000
+        r = false;  // cold
+    if (s < 1)  // count 100000
+        return false;  // count 100000
+    return r;  // cold
 }
 
 // the script function IsLatchBeamConnected
@@ -172,8 +179,15 @@ struct LatchBeam {
 
 // 0x710123D3D4
 bool LatchBeam::IsConnected() const {
-    s32 s = mState;
-    return s >= 1 && (u32)s < 3;
+    s32 s = mState;  // count 100000
+    bool r;  // count 100000
+    if ((u32)s < 3)  // count 100000
+        r = true;  // count 100000
+    else  // count 100000
+        r = false;  // cold
+    if (s < 1)  // count 100000
+        return false;  // count 100000
+    return r;  // cold
 }
 
 // --- 0x710128F614: either flag set

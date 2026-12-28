@@ -107,7 +107,7 @@ LoadedObject StepAssetLoad(AssetLoad* self, AssetLoadKey* key, AssetFile* file, 
                 u8* buf = (u8*)AllocTagged(size, 2, 1, file->GetAlignment(), "NA(0)", "uint8");
                 SetBuffer(self, buf);
                 AsyncReadPtr* op = &f.io.op;
-                if (key->mKind == 0x524F4F4D)
+                if (key->mKind == 'ROOM')
                     new (op) AsyncReadPtr(file->ReadWithPriority(buf, stored, 0, nullptr, 4));
                 else
                     new (op) AsyncReadPtr(file->Read(buf, size));
@@ -119,7 +119,7 @@ LoadedObject StepAssetLoad(AssetLoad* self, AssetLoadKey* key, AssetFile* file, 
                 SetBuffer(self, buf);
                 u8* dst = buf + (total - stored);
                 AsyncReadPtr* op = &f.io.op;
-                if (key->mKind == 0x524F4F4D)
+                if (key->mKind == 'ROOM')
                     new (op) AsyncReadPtr(file->ReadWithPriority(dst, stored, 0, nullptr, 4));
                 else
                     new (op) AsyncReadPtr(file->Read(dst, stored));

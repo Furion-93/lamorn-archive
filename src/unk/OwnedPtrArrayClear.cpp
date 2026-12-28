@@ -1,21 +1,17 @@
 // Clears a counted inline array of owned polymorphic pointers (slot cleared, then the object deleted
 // through vtable +0x08). Names are guesses.
 #include "types.h"
+#include "util/OwnedObject.h"
 
-struct OwnedObject {
-    virtual void Unk00();
-    virtual void Delete();  // +0x08
-};
-
-struct OwnedPtrArray9FCA00 {
+struct OwnedPtrArray {
     s32 mCount;
     OwnedObject* mItems[1];  // 0x08
 
-    void Clear();  // 0x71009FCA00
+    void Clear() __asm__("_ZN19OwnedPtrArray9FCA005ClearEv");  // 0x71009FCA00
 };
 
 // 0x71009FCA00
-void OwnedPtrArray9FCA00::Clear() {  // hot 10000
+void OwnedPtrArray::Clear() {  // hot 10000
 #pragma nounroll
     for (s64 i = 0; i < mCount; i++) {
         if (OwnedObject* p = mItems[i]) {

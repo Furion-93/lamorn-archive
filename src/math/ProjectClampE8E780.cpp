@@ -1,10 +1,6 @@
 // Projects (a - b) onto a direction, divides by a scale of at least one and clamps to [-1, 1].
 // Names are guesses.
-#include "types.h"
-
-struct Vec3 {
-    f32 x, y, z;
-};
+#include "math/Types.h"
 
 f32 ProjectClamp(const Vec3* a, const Vec3* b, const Vec3* dir, f32 scale)
     __asm__("_Z18ProjectClampE8E780PK10Vec3E8E780S1_S1_f");  // 0x7100E8E780

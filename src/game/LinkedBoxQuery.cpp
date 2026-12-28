@@ -70,8 +70,8 @@ OptionalBounds6 BoxOwner::GetLinkedBounds(EntityWorld* world) const {
     OptionalBounds6 r;  // hot
     u32 handle = mData->GetSel(0x3F069BE4);  // inline GetSel
     EntityBase* e;
-    if (handle == 0xFFFFFFFF || !(e = world->mEntries[handle & 0x1FFFF].mEntity) || e->mHandle != handle ||
-        (e->mFlags & 6) != 2 || ((BoxProvider*)e)->GetKind() != 0x3F069BE4) {
+    if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||
+        !IsAlive(e) || ((BoxProvider*)e)->GetKind() != 0x3F069BE4) {
         r.mValid = 0;  // warm 300
         return r;  // warm 300
     }

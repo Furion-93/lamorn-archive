@@ -2,17 +2,12 @@
 // data): owned entries are deleted, the array is freed, then the base part drops its reference
 // (+0x10). Names are guesses.
 #include "util/Heap.h"
+#include "util/OwnedObject.h"
 #include "util/RefCounted.h"
 
-class OwnedEntryObj {
-public:
-    virtual void Unk00();
-    virtual void Delete();  // +0x08
-};
-
 struct OwnedEntry {
-    bool mOwned;          // 0x00
-    OwnedEntryObj* mObj;  // 0x08
+    bool mOwned;        // 0x00
+    OwnedObject* mObj;  // 0x08
 };
 
 struct OwnedList {
@@ -23,10 +18,10 @@ struct OwnedList {
     OwnedEntry* mEntries;  // 0x20
 };
 
-extern u8 g_71017E3790[];  // 0x71017E3790, base vtable (+0x10)
-extern u8 g_71017E6328[];  // 0x71017E6328, vtables (+0x10)
-extern u8 g_71017E7908[];  // 0x71017E7908
-extern u8 g_71017E80E8[];  // 0x71017E80E8
+extern u8 vt_ImageRendererBase[] __asm__("g_71017E3790");  // 0x71017E3790, base vtable (+0x10)
+extern u8 g_71017E6328[];                                  // 0x71017E6328, vtables (+0x10)
+extern u8 g_71017E7908[];                                  // 0x71017E7908
+extern u8 g_71017E80E8[];                                  // 0x71017E80E8
 
 template <u8* Vtbl>
 [[gnu::always_inline]] inline void DestroyOwnedList(OwnedList* self) {
@@ -39,7 +34,7 @@ template <u8* Vtbl>
     }
     if (self->mEntries)
         HeapFree(self->mEntries);  // cold
-    self->mVtbl = g_71017E3790;
+    self->mVtbl = vt_ImageRendererBase;
     if (__atomic_sub_fetch(&self->mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
         self->mRef->Destroy();  // cold
 }

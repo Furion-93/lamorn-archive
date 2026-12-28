@@ -4,11 +4,12 @@
 // M: block layout and register choice differ; harness with random worlds: 3000 cases, all instructions covered,
 // 0 different (tools/synth/LinkedVisit3DDC24.py: REAL-EQUAL).
 #include "ui/LinkIterator.h"
+#include "util/NameHash.h"
 #include "util/SharedPtr.h"
 #include "world/ComponentTable.h"
 
 static constexpr u32 kLinkReceiver = 0xA294E192;
-static constexpr u32 kAnyName = 0x1344B4AA;  // the hash of the empty name
+static constexpr u32 kAnyName = kNoNameHash;  // the hash of the empty name
 
 struct NamePayload : LinkPayload {
     u32 GetName() const { return (u32)mIndex; }  // 0x08, a hash

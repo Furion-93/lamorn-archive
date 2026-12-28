@@ -10,16 +10,16 @@ struct Item {
     u64 lo, hi;
 };
 
-struct Array3698B0 {
+struct Array {
     s32 mCount;     // 0x00
     s32 mCapacity;  // 0x04
     Item* mData;    // 0x08
 
-    Array3698B0& operator=(const Array3698B0& other);  // 0x71003698B0
+    Array& operator=(const Array& other) __asm__("_ZN11Array3698B0aSERKS_");  // 0x71003698B0
 };
 
 // 0x71003698B0
-Array3698B0& Array3698B0::operator=(const Array3698B0& other) {
+Array& Array::operator=(const Array& other) {
     if (this == &other)
         return *this;
     mCount = 0;

@@ -8,20 +8,20 @@ void ReadProperties450F94(void* out, CInputStream& in, const LooseDataScope& sco
 
 struct PropsBD7314 {
     u8 _00[0x8];
-    u8 mUnk08[0x370];      // 0x08
-    u8 mUnk378[0x370];     // 0x378
-    u8 mUnk6E8[0x8];       // 0x6E8
-    StreamGuid mUnk6F0;    // 0x6F0
-    StreamGuid mUnk700;    // 0x700
-    IdAndGuid mUnk710;     // 0x710
-    IdAndGuid mUnk724;     // 0x724
-    IdAndGuid mUnk738;     // 0x738
+    u8 mUnk08[0x370];         // 0x08
+    u8 mUnk378[0x370];        // 0x378
+    u8 mProps6E8[0x8];        // 0x6E8
+    StreamGuid mGuid6F0;      // 0x6F0
+    StreamGuid mGuid700;      // 0x700
+    IdAndGuid mIdGuid710;     // 0x710
+    IdAndGuid mIdGuid724;     // 0x724
+    IdAndGuid mIdGuid738;     // 0x738
     u8 _74C[0x4];
-    StreamString mUnk750;  // 0x750
-    f32 mUnk768;           // 0x768
-    u32 mUnk76C;           // 0x76C
-    f32 mUnk770;           // 0x770
-    bool mUnk774;          // 0x774
+    StreamString mString750;  // 0x750
+    f32 mUnk768;              // 0x768
+    u32 mUnk76C;              // 0x76C
+    f32 mUnk770;              // 0x770
+    bool mUnk774;             // 0x774
 };
 
 void ReadPropsBD7314(PropsBD7314* p, CInputStream& in, const LooseDataScope& scope);
@@ -40,21 +40,21 @@ void ReadPropsBD7314(PropsBD7314* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk724 = tmp;
+                p->mIdGuid724 = tmp;
             }
             break;
         case 0x7CE44F00:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk738 = tmp;
+                p->mIdGuid738 = tmp;
             }
             break;
         case 0x3E22D616:
             {
                 StreamGuid tmp;
                 ReadGuid(&tmp, &in);
-                p->mUnk700 = tmp;
+                p->mGuid700 = tmp;
             }
             break;
         case 0xF5CAA637:
@@ -64,21 +64,21 @@ void ReadPropsBD7314(PropsBD7314* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk710 = tmp;
+                p->mIdGuid710 = tmp;
             }
             break;
         case 0x4AF332F5:
-            ReadProperties450F94(&p->mUnk6E8, in, scope);
+            ReadProperties450F94(&p->mProps6E8, in, scope);
             break;
         case 0x6EFE89FD:
             {
                 StreamGuid tmp;
                 ReadGuid(&tmp, &in);
-                p->mUnk6F0 = tmp;
+                p->mGuid6F0 = tmp;
             }
             break;
         case 0x5F4C20D1:
-            ReadString(&p->mUnk750, in, scope);
+            ReadString(&p->mString750, in, scope);
             break;
         case 0x810DAEF9:
             ReadFloat(&p->mUnk770, in, scope);

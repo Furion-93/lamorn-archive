@@ -19,6 +19,50 @@ struct ListenerId {
     u32 values[4];
 };
 
+// a point on a timer's timeline: when, and for how long
+struct TimePoint {
+    f32 mTime;
+    f32 mLength;
+};
+
+// a value a request sets on its slot (0x14 bytes, copied like a ListenerId)
+struct SlotValue {
+    u32 mId;
+    u32 mData[4];
+};
+SIZE_ASSERT(SlotValue, 0x14);
+struct SlotValueArray {
+    void Reserve(s64 capacity);             // 0x7100733F48
+    void PushBack(const SlotValue* value);  // 0x71003D827C
+
+    s32 mCount;
+    s32 mCapacity;
+    SlotValue* mData;
+};
+
+// the gains a slot sets for the channels of its sounds (1.0 by default)
+struct SlotParams {
+    void Reserve(s64 capacity);  // 0x710005F5FC
+
+    s32 mCount;
+    s32 mCapacity;
+    f32* mData;
+};
+
+// a node of a slot's circular list; the list holds the sentinel itself
+struct SlotNode {
+    SlotNode* mPrev;  // 0x00
+    SlotNode* mNext;  // 0x08
+    u8 mData[1];      // 0x10
+};
+struct SlotNodeList {
+    SlotNode* mFirst;        // 0x00
+    SlotNode* mEnd;          // 0x08, the sentinel
+    SlotNode* mSentinel[2];  // 0x10 (prev, next)
+    s32 mCount;              // 0x20
+};
+SIZE_ASSERT(SlotNodeList, 0x28);
+
 struct AudioSlot;
 // a voice of an AudioSlot that plays through an engine sound
 struct SlotVoice {
@@ -44,40 +88,52 @@ struct SlotVoice {
         u16 mFlags;      // 0x48
         s16 mPriority;   // 0x4A
         u8 unk4C[0x14];
-        f32 mParamA;     // 0x60
-        f32 mLevel;      // 0x64
-        f32 mParamC;     // 0x68
-        f32 mVolume;     // 0x6C
+        f32 mMinDistance;  // 0x60, full volume up to here
+        f32 mMaxDistance;  // 0x64, silent from here on
+        f32 mFalloff;      // 0x68, -1..1, shape of the curve between them
+        f32 mVolume;       // 0x6C
         f32 mVolumeRange;  // 0x70, random dB around mVolume
-        f32 mUnk74;      // 0x74
-        f32 mUnk78;      // 0x78
-        f32 mUnk7C;      // 0x7C
-        f32 mUnk80;      // 0x80
-        f32 mPitch;      // 0x84
-        f32 mPitchRange;  // 0x88, random around mPitch, then floored
-        f32 mUnk8C;      // 0x8C
-        f32 mStart;      // 0x90, start offset (seconds)
-        f32 mStartRange;  // 0x94, random added to mStart
-        f32 mWeight;     // 0x98, chance to be picked
-        f32 mDelay;      // 0x9C
-        f32 mDelayRange;  // 0xA0, random added to mDelay
+        f32 mUnk74;        // 0x74
+        f32 mUnk78;        // 0x78
+        f32 mUnk7C;        // 0x7C
+        f32 mUnk80;        // 0x80
+        f32 mPitch;        // 0x84
+        f32 mPitchRange;   // 0x88, random around mPitch, then floored
+        f32 mUnk8C;        // 0x8C
+        f32 mStart;        // 0x90, start offset (seconds)
+        f32 mStartRange;   // 0x94, random added to mStart
+        f32 mWeight;       // 0x98, chance to be picked
+        f32 mDelay;        // 0x9C
+        f32 mDelayRange;   // 0xA0, random added to mDelay
         u8 unkA4[4];
-        f32 mRange;      // 0xA8, negative: unset
-        f32 mSendVolumes[2];  // 0xAC, dB
-        f32 mSpreadScale;  // 0xB4
-        f32 mDoppler;    // 0xB8
-        f32 mSpread;     // 0xBC, negative: the slot's
-        SoundCurve mCurves[6];   // 0xC0
-        u8 unk1E0[0x30];
-        CurvePoints mPointsA;    // 0x210
-        CurvePoints mPointsB;    // 0x23C
+        f32 mRange;               // 0xA8, negative: unset
+        f32 mSendVolumes[2];      // 0xAC, dB
+        f32 mSpreadScale;         // 0xB4
+        f32 mDoppler;             // 0xB8
+        f32 mSpread;              // 0xBC, negative: the slot's
+        SoundCurve mCurves[6];    // 0xC0
+        MixerFilter mFilters[2];  // 0x1E0, used when the slot has none
+        s32 mTimeCount;           // 0x200
+        u8 unk204[4];
+        TimePoint* mTimes;             // 0x208, when a timer starts the sound
+        CurvePoints mPointsA;          // 0x210
+        CurvePoints mPointsB;          // 0x23C
         TSharedPtr<s32> mSharedLimit;  // 0x268, {limit, playing} shared by sounds
-    }* mOwner;           // 0x00
-    AudioSlot* mSlot;    // 0x08
-    u32 mSound;          // 0x10, sound handle or -1
-    u16 mFlags;          // 0x14
-    u16 mState;          // 0x16, 0 playing, 4 stopped
-    u32 mFormat;         // 0x18, from the sound cache (byte 3: channels)
+    }* mOwner;                         // 0x00
+    AudioSlot* mSlot;                  // 0x08
+    u32 mSound;                        // 0x10, sound handle or -1
+    u16 mFlags;                        // 0x14
+    u16 mState;                        // 0x16, 0 playing, 4 stopped
+    // from the sound cache; the hardware voices come in groups of one voice per channel, and a slot can set the
+    // gain of each group
+    union {
+        u32 mFormat;     // 0x18
+        struct {
+            u16 mChannelMask;  // 0x18, speakers
+            u8 mChannels;      // 0x1A
+            u8 mGroups;        // 0x1B
+        };
+    };
     f32 mValue;          // 0x1C
     s32 unk20;           // 0x20
 
@@ -226,10 +282,21 @@ struct AudioSlot {
             s32 mCurrent;
             u32 mFrame;
         };
-        // a reference to another layer
+        // a reference to another layer and when a timer plays it
         struct Sub {
             s32 mLayer;
-            u8 unk04[0x14];
+            u8 unk04[4];
+            s32 mTimeCount;      // 0x08
+            u8 unk0C[4];
+            TimePoint* mTimes;   // 0x10
+        };
+        // a listener id the layer holds a reference on for some time
+        struct ListenerTrigger {
+            ListenerId mId;      // 0x00
+            u8 unk14[4];
+            s32 mTimeCount;      // 0x18
+            u8 unk1C[4];
+            TimePoint* mTimes;   // 0x20
         };
         SlotVoice::Owner* Items() { return (SlotVoice::Owner*)mSource; }
 
@@ -245,26 +312,30 @@ struct AudioSlot {
         u8 unk2C[4];
         struct Source {
             u8 unk00[0x64];
-            f32 mLevel;      // 0x64
-        }* mSource;          // 0x30, the items (SlotVoice::Owner)
-        s32 mSubCount;       // 0x38
+            f32 mMaxDistance;  // 0x64
+        }* mSource;            // 0x30, the items (SlotVoice::Owner)
+        s32 mSubCount;         // 0x38
         u8 unk3C[4];
         Sub* mSubs;          // 0x40
-        u8 unk48[0x10];
-        s32 mSequenceCount;  // 0x58
+        s32 mListenerCount;  // 0x48
+        u8 unk4C[4];
+        ListenerTrigger* mListeners;  // 0x50
+        s32 mSequenceCount;           // 0x58
         u8 unk5C[4];
         s32* mSequence;      // 0x60
         State* mState;       // 0x68
-        u8 unk70[0x18];
+        u32 mListenerId;     // 0x70, the listener the layer is for
+        u8 unk74[0x14];
     };
     struct Owner {
-        u8 unk00[8];
+        u8 unk00[4];
+        f32 mConeAngle;       // 0x04, for slots without one
         f32 mOcclusionScale;  // 0x08
-        f32 mGainScale;      // 0x0C
-        f32 mPitchRange;     // 0x10
-        u8 unk14[4];
-        u8 mFlags;           // 0x18, bit 3: fades in with the master fade
-        u8 mFlags19;         // 0x19, bit 1: pitched
+        f32 mGainScale;       // 0x0C
+        f32 mPitchRange;      // 0x10
+        f32 mSpread;          // 0x14, for slots without one
+        u8 mFlags;            // 0x18, bit 3: fades in with the master fade
+        u8 mFlags19;          // 0x19, bit 1: pitched
         u8 unk1A[0x36];
         s32 mLayerCount;     // 0x50
         u8 unk54[4];
@@ -274,20 +345,20 @@ struct AudioSlot {
         String mName;        // 0x70
     };
 
-    // level for the listener: fixed, the last layer of the owner, or the loudest voice
-    f32 CurrentLevel() {
+    // how far the slot is heard: fixed, the last layer of the owner, or the voice heard farthest
+    f32 CurrentMaxDistance() {
         if (mFlags58 & 0x80)
-            return mLevel;
+            return mMaxDistance;
         if (mVoiceCount == 0) {
             Layer& layer = mOwner->mLayers[mOwner->mLayerCount - 1];
             if (layer.mCount == 0)
                 return 0.0f;
-            return Max(0.0f, layer.mSource->mLevel);
+            return Max(0.0f, layer.mSource->mMaxDistance);
         }
-        f32 level = 0.0f;
+        f32 distance = 0.0f;
         for (SlotVoice **v = mVoices, **end = mVoices + mVoiceCount; v != end; v++)
-            level = Max(level, (*v)->mOwner->mLevel);
-        return level;
+            distance = Max(distance, (*v)->mOwner->mMaxDistance);
+        return distance;
     }
 
     s32 mId;         // 0x00, -1 when unused
@@ -304,25 +375,35 @@ struct AudioSlot {
     u32 mSeed;       // 0x50, random state
     u8 mChannel;     // 0x54, bit in the channel masks
     u8 mState;       // 0x55
-    u8 mUnk56;       // 0x56
+    u8 mOutputMode;  // 0x56, index into the output modes (gains); 1 mutes the engine sound
     u8 mFlags57;     // 0x57, bit 0: positioned at the listener
-    u16 mFlags58;    // 0x58: 1 positioned, 8 audible, 0x10 tracked, 0x20, 0x80 fixed level
+    u16 mFlags58;    // 0x58: 1 positioned, 8 audible, 0x10 tracked, 0x20, 0x80 fixed distances
     u16 mFlags;      // 0x5A
-    u8 unk5C[8];
-    f32 mPitch;      // 0x64, in units of the owner's pitch range
-    f32 mPitchScale;  // 0x68
-    u8 unk6C[0x24];
-    f32 mUnk90;      // 0x90
-    f32 mLevel;      // 0x94
-    f32 mVolume;     // 0x98
-    f32 mUnk9C;      // 0x9C
-    u8 unkA0[4];
-    f32 mRadius;     // 0xA4
-    f32 mUnkA8;      // 0xA8
-    f32 mConeAngle;  // 0xAC
-    u8 unkB0[0xC];
-    f32 mUnkBC;      // 0xBC, used when mHasUnkBC
-    u8 mHasUnkBC;    // 0xC0
+    u8 mPanMode;     // 0x5C, 0 or 1, for the panning by the listener; 0xFF without one
+    u8 unk5D[3];
+    f32 mVolumeScale;      // 0x60, times mVolume
+    f32 mPitch;            // 0x64, in units of the owner's pitch range
+    f32 mPitchScale;       // 0x68
+    f32 mPanOffsets[2];    // 0x6C, added to the sound's left/right pan
+    f32 mPanInput;         // 0x74, fixed input of the pan curve, negative: the play time
+    f32 mFront;            // 0x78, added to the front gain of the panning
+    f32 mDepthOffsets[2];  // 0x7C, added to the sound's front/back pan
+    f32 mDepthInput;       // 0x84, fixed input of the front/back curve, negative: the play time
+    f32 mSpreadScale;      // 0x88, times the sound's
+    f32 mSpread;           // 0x8C, for sounds without one
+    f32 mMinDistance;      // 0x90, fixed distances (mFlags58 & 0x80) instead of the sound's
+    f32 mMaxDistance;      // 0x94
+    f32 mVolume;           // 0x98
+    f32 mStartOffset;      // 0x9C, start of the sounds (seconds), negative: the sound's
+    f32 mRange;            // 0xA0, negative: unset
+    f32 mRadius;           // 0xA4
+    f32 mUnkA8;            // 0xA8
+    f32 mConeAngle;        // 0xAC
+    f32 mBasePitch;        // 0xB0, a new pitch is added to it
+    f32 mBasePitchScale;   // 0xB4, a new pitch scale is multiplied with it
+    u32 unkB8;
+    f32 mFalloff;    // 0xBC, used when mHasFalloff
+    u8 mHasFalloff;  // 0xC0
     u8 unkC1[3];
     f32 mVelocity[3];  // 0xC4
     f32 mTransform[3][4];  // 0xD0, position in column 3
@@ -364,7 +445,7 @@ struct AudioSlot {
         };
         SlotSmallVector<SlotVoice*, 4> mVoiceVec;  // 0x198
     };
-    u8 unk1E0[0x20];
+    MixerFilter mFilters[2];  // 0x1E0, type -1: the sound's
     union {
         struct {
             f32 mGain;       // 0x200
@@ -377,42 +458,36 @@ struct AudioSlot {
     SlotMix mMixCur;         // 0x20C, smoothed towards mMix
     s32 mRefCount;           // 0x218
     s32 mRefCapacity;
-    ListenerId* mRefs;       // 0x220, listener ids this slot holds a reference on
-    struct Node {
-        u8 unk00[8];
-        Node* mNext;         // 0x08
-        u8 mData[1];         // 0x10
-    };
-    Node* mNodes;            // 0x228
-    Node* mNodesEnd;         // 0x230
-    u64 mNodeCount;          // 0x238
-    u64 mUnk240;
-    u8 unk248[8];
-    u32 mSoundBits[1];       // 0x250, bit i: mSoundLevels[i] is valid
-    u32 mSoundFlags;         // 0x254
+    ListenerId* mRefs;                // 0x220, listener ids this slot holds a reference on
+    SlotNodeList mNodes;              // 0x228
+    u32 mSoundBits[1];                // 0x250, bit i: mSoundLevels[i] is valid
+    u32 mSoundFlags;                  // 0x254
     SlotSoundLevel mSoundLevels[20];  // 0x258
-    u8 unk348[4];
-    // listener parameters (mSoundFlags says which are computed)
-    f32 mOutAngle;           // 0x34C, 2: angle between the listener's forward and the slot, 0..1
-    f32 mOutAzimuth;         // 0x350, 4: the same in the horizontal plane, signed
-    f32 mOutDistance;        // 0x354, 8
-    f32 mOutDistanceXZ;      // 0x358, 0x10
-    f32 mOutCone;            // 0x35C, 0x20: angle from the slot's forward, against mConeAngle
-    f32 mOutSpeed;           // 0x360, 0x40
-    f32 mOutApproach;        // 0x364, 0x80: speed towards the listener
-    f32 mOutListener;        // 0x368, 0x100
-    f32 mOutVelocityY;       // 0x36C, 0x200
-    f32 mOutSpeedXZ;         // 0x370, 0x400
-    f32 mGainOut;            // 0x374
-    f32 mOcclusionOut;       // 0x378
-    f32 mOutPlayTime;        // 0x37C, 0x2000: play time of the first voice
-    f32 mOutRange;           // 0x380, 0x4000
-    f32 mUnk384;             // 0x384
-    u8 unk388[8];
-    void* mBuffer390;        // 0x390
-    u8 unk398[8];
-    void* mBuffer3A0;        // 0x3A0
-    u8 unk3A8[0x10];
+    // listener parameters (mSoundFlags says which are computed); the sound states pick them by index
+    union {
+        f32 mInputs[16];         // 0x348
+        struct {
+            f32 unk348;
+            f32 mOutAngle;           // 0x34C, 2: angle between the listener's forward and the slot, 0..1
+            f32 mOutAzimuth;         // 0x350, 4: the same in the horizontal plane, signed
+            f32 mOutDistance;        // 0x354, 8
+            f32 mOutDistanceXZ;      // 0x358, 0x10
+            f32 mOutCone;            // 0x35C, 0x20: angle from the slot's forward, against mConeAngle
+            f32 mOutSpeed;           // 0x360, 0x40
+            f32 mOutApproach;        // 0x364, 0x80: speed towards the listener
+            f32 mOutListener;        // 0x368, 0x100
+            f32 mOutVelocityY;       // 0x36C, 0x200
+            f32 mOutSpeedXZ;         // 0x370, 0x400
+            f32 mGainOut;            // 0x374
+            f32 mOcclusionOut;       // 0x378
+            f32 mOutPlayTime;        // 0x37C, 0x2000: play time of the first voice
+            f32 mOutRange;           // 0x380, 0x4000
+            f32 mUnk384;             // 0x384, mUnkA8
+        };
+    };
+    SlotValueArray mValues;    // 0x388, the listener ids the slot plays for
+    SlotParams mChannelGains;  // 0x398
+    f32 mSpeakerGains[4];      // 0x3A8: front, rear, center, LFE
 
     void Stop();     // 0x71002382A0
     void StopNow();  // 0x71000A3FEC
@@ -449,7 +524,12 @@ void FinishAudioSlot(const u32* handle);  // 0x71000A3E40
 }
 
 OFFSET_ASSERT(AudioSlot, mFlags58, 0x58);
-OFFSET_ASSERT(AudioSlot, mLevel, 0x94);
+OFFSET_ASSERT(AudioSlot, mMaxDistance, 0x94);
+OFFSET_ASSERT(AudioSlot, mPanInput, 0x74);
+OFFSET_ASSERT(AudioSlot, mFalloff, 0xBC);
+OFFSET_ASSERT(AudioSlot, mFilters, 0x1E0);
+OFFSET_ASSERT(AudioSlot, mNodes, 0x228);
+OFFSET_ASSERT(AudioSlot, mSoundBits, 0x250);
 OFFSET_ASSERT(AudioSlot, mTransform, 0xD0);
 OFFSET_ASSERT(AudioSlot, mPan, 0x100);
 OFFSET_ASSERT(AudioSlot, mVoiceCount, 0x198);
@@ -503,5 +583,10 @@ OFFSET_ASSERT(AudioSlot, mMixCur, 0x20C);
 OFFSET_ASSERT(AudioSlot, mRefs, 0x220);
 OFFSET_ASSERT(AudioSlot, mSoundLevels, 0x258);
 OFFSET_ASSERT(AudioSlot, mGainOut, 0x374);
-OFFSET_ASSERT(AudioSlot, mBuffer3A0, 0x3A0);
+OFFSET_ASSERT(AudioSlot, mValues, 0x388);
+OFFSET_ASSERT(AudioSlot, mChannelGains, 0x398);
+OFFSET_ASSERT(AudioSlot, mSpeakerGains, 0x3A8);
+OFFSET_ASSERT(AudioSlot::Layer, mListeners, 0x50);
+OFFSET_ASSERT(AudioSlot::Layer, mListenerId, 0x70);
+OFFSET_ASSERT(SlotVoice::Owner, mTimes, 0x208);
 OFFSET_ASSERT(AudioSlot::Owner, mName, 0x70);

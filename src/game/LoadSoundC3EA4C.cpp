@@ -1,31 +1,11 @@
-// Starts to load the sound ('CAUD') that an object plays, if its description names one; before that the entries of
-// another object that are no longer wanted go. Names are guesses.
+// A component is activated: it drops the links that are not kept and starts to load the sound ('CAUD') that it plays,
+// if its properties name one. Names are guesses.
 #include "res/AssetRequest.h"
+#include "ui/ComponentLinks.h"
 
 inline void* operator new(size_t, void* where) noexcept {
     return where;
 }
-
-// same layout as in src/util/VectorReserve.cpp
-struct SharedEntry30 {
-    u64 unk00[3];
-    void* mPtr[2];  // 0x18, TSharedPtr
-    u8 mFlag;       // 0x28
-};
-
-struct SharedEntry30Vector {
-    u8 unk00[0x10];
-    s32 mCount;            // 0x10
-    s32 mCapacity;         // 0x14
-    SharedEntry30* mData;  // 0x18
-
-    SharedEntry30* Erase(SharedEntry30* first, SharedEntry30* last);  // 0x7100407060
-};
-
-struct EntryOwner {
-    u8 unk00[0x40];
-    SharedEntry30Vector mEntries;  // 0x40
-};
 
 // AssetRef's copy constructor, Get and copy assignment, declared so that the temporary does not escape
 // (the original sees them like in one translation unit)
@@ -47,7 +27,7 @@ struct OptionalSound {
     bool mIsSet;             // 0x18
 };
 
-struct SoundObjectDesc {
+struct SoundProps {
     u8 _00[0x130];
     AssetGuid mSound;  // 0x130
 };
@@ -57,51 +37,37 @@ struct SceneInfo {
     AssetGuid mAssetKey;  // 0x10, AssetRequest::mSceneKey
 };
 
-struct SceneObject {
+struct SoundEntity {
     u8 _00[0x90];
     SceneInfo* mScene;  // 0x90
 };
 
-struct SoundObject {
-    u8 _00[0x10];
-    EntryOwner* mEntryOwner;  // 0x10
-    u8 _18[8];
-    SceneObject* mOwner;      // 0x20
+struct SoundComponent : CEntityComponent {
     u8 _28[8];
-    SoundObjectDesc* mDesc;   // 0x30
+    SoundProps* mProps;    // 0x30
     u8 _38[0x1D0 - 0x38];
-    OptionalSound mSound;     // 0x1D0
+    OptionalSound mSound;  // 0x1D0
 };
 
-void LoadSound(SoundObject* self) __asm__("_Z15LoadSoundC3EA4CP9ObjC3EA4C");
+void LoadSound(SoundComponent* self) __asm__("_Z15LoadSoundC3EA4CP9ObjC3EA4C");
 
-// M: the entry loop keeps the owner, the vector and the element size in callee-saved registers (the
+// M: the loop over the links keeps the list and the size of a link in callee-saved registers (the
 // original spills them around Erase, like Fn_7100406FE8), so the frame differs; equiv EQUAL (100 %)
 // 0x7100C3EA4C
-void LoadSound(SoundObject* self) {
-    EntryOwner* owner = self->mEntryOwner;
-    if (owner->mEntries.mCount != 0) {
-        SharedEntry30* it = owner->mEntries.mData;  // cold
-#pragma nounroll
-        do {
-            if (!(it->mFlag & 2))  // count 10
-                it = owner->mEntries.Erase(it, it + 1);  // cold
-            else
-                ++it;  // count 10
-        } while (it != owner->mEntries.mData + owner->mEntries.mCount);  // count 10
-    }
+void LoadSound(SoundComponent* self) {
+    DropUnkeptLinks(self->mDef);
     AssetRefSlot loaded;
     AssetRequest request;
     OptionalSound sound;
-    SceneObject* sceneObject = self->mOwner;
+    SoundEntity* entity = (SoundEntity*)self->mEntity;
     AssetLoader* loader = gAssetLoader;
-    SoundObjectDesc* desc = self->mDesc;
-    SceneInfo* scene = sceneObject->mScene;
-    if (desc->mSound.mData[0] == 0 && desc->mSound.mData[1] == 0) {
+    SoundProps* props = self->mProps;
+    SceneInfo* scene = entity->mScene;
+    if (props->mSound.mData[0] == 0 && props->mSound.mData[1] == 0) {
         sound.mIsSet = false;  // cold
     } else {
         request.mKind = 'CAUD';
-        request.mAsset = desc->mSound;
+        request.mAsset = props->mSound;
         request.mSceneKey = scene->mAssetKey;
         request.mUnk28 = 0;
         new (&loaded.mRef) AssetRef(loader->Load(request));

@@ -3,8 +3,11 @@
 // isBackSide tells that it faced away. Moller-Trumbore, or another test when it is asked for. Names are guesses.
 #include <arm_neon.h>
 
+#include "math/Vectors.h"
 #include "physics/CollisionMesh.h"
 #include "physics/Raycast.h"
+
+using namespace vec;
 
 // the same test, but the triangle counts from one side only (a guess)
 u32 HitTriangle(Segment* ray, AudioVec3* a, AudioVec3* b, AudioVec3* c, AudioVec3* normal,
@@ -20,16 +23,6 @@ static inline float32x4_t Recip4(float32x4_t v) {
     e = vmulq_f32(e, vrecpsq_f32(e, v));
     e = vmulq_f32(e, vrecpsq_f32(e, v));
     return e;
-}
-
-static inline AudioVec3 Sub(const AudioVec3& a, const AudioVec3& b) {
-    return {a.x - b.x, a.y - b.y, a.z - b.z};
-}
-static inline AudioVec3 Cross(const AudioVec3& a, const AudioVec3& b) {
-    return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x};
-}
-static inline f32 Dot(const AudioVec3& a, const AudioVec3& b) {
-    return a.x * b.x + a.y * b.y + a.z * b.z;
 }
 
 u32 CastAgainstMesh(Segment* ray, const CollisionMesh* mesh, bool usesOtherTest, AudioVec3* normal, f32* distance,

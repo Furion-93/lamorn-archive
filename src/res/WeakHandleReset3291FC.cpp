@@ -14,9 +14,9 @@ static inline void ResetToNull(WeakHandle* handle) {
     handle->mObject = nullptr;
 }
 
-void ResetWeakHandle3291FC(WeakHandle* handle) __asm__("fn_71003291FC");
+void ResetWeakHandle(WeakHandle* handle) __asm__("fn_71003291FC");
 // 0x71003291FC
-void ResetWeakHandle3291FC(WeakHandle* handle) {
+void ResetWeakHandle(WeakHandle* handle) {
     DestroyWeakHandle3292F4(handle);  // hot
     ResetToNull(handle);
 }

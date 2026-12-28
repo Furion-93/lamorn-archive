@@ -5,42 +5,42 @@
 void Fn_710053AAFC(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710053AAFC");
 void Fn_71006F2860(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71006F2860");
 void Fn_7100825110(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100825110");
-void Fn_7100A95CD0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A95CD0");
+void ReadArrayA95CD0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A95CD0");
 
 struct PropsB593F8 {
     u8 _00[0x8];
-    StreamString mUnk08;  // 0x08
-    u8 mUnk20[0x20];      // 0x20
-    u8 mUnk40[0x20];      // 0x40
-    u8 mUnk60[0x20];      // 0x60
-    IdAndGuid mUnk80;     // 0x80
+    StreamString mString08;  // 0x08
+    u8 mArray20[0x20];       // 0x20
+    u8 mUnk40[0x20];         // 0x40
+    u8 mUnk60[0x20];         // 0x60
+    IdAndGuid mIdGuid80;     // 0x80
     u8 _94[0x4];
-    StreamCurve mUnk98;   // 0x98
-    StreamCurve mUnkC8;   // 0xC8
-    StreamCurve mUnkF8;   // 0xF8
-    StreamCurve mUnk128;  // 0x128
-    StreamCurve mUnk158;  // 0x158
-    StreamCurve mUnk188;  // 0x188
-    StreamCurve mUnk1B8;  // 0x1B8
-    StreamCurve mUnk1E8;  // 0x1E8
-    StreamCurve mUnk218;  // 0x218
-    StreamCurve mUnk248;  // 0x248
-    u8 mUnk278[0x370];    // 0x278
-    StreamCurve mUnk5E8;  // 0x5E8
-    f32 mUnk618;          // 0x618
-    u32 mUnk61C;          // 0x61C
-    f32 mUnk620;          // 0x620
-    f32 mUnk624;          // 0x624
-    f32 mUnk628;          // 0x628
-    f32 mUnk62C;          // 0x62C
-    f32 mUnk630;          // 0x630
-    f32 mUnk634;          // 0x634
-    f32 mUnk638;          // 0x638
-    f32 mUnk63C;          // 0x63C
-    f32 mUnk640;          // 0x640
-    f32 mUnk644;          // 0x644
-    f32 mUnk648;          // 0x648
-    bool mUnk64C;         // 0x64C
+    StreamCurve mCurve98;    // 0x98
+    StreamCurve mCurveC8;    // 0xC8
+    StreamCurve mCurveF8;    // 0xF8
+    StreamCurve mCurve128;   // 0x128
+    StreamCurve mCurve158;   // 0x158
+    StreamCurve mCurve188;   // 0x188
+    StreamCurve mCurve1B8;   // 0x1B8
+    StreamCurve mCurve1E8;   // 0x1E8
+    StreamCurve mCurve218;   // 0x218
+    StreamCurve mCurve248;   // 0x248
+    u8 mUnk278[0x370];       // 0x278
+    StreamCurve mCurve5E8;   // 0x5E8
+    f32 mUnk618;             // 0x618
+    u32 mUnk61C;             // 0x61C
+    f32 mUnk620;             // 0x620
+    f32 mUnk624;             // 0x624
+    f32 mUnk628;             // 0x628
+    f32 mUnk62C;             // 0x62C
+    f32 mUnk630;             // 0x630
+    f32 mUnk634;             // 0x634
+    f32 mUnk638;             // 0x638
+    f32 mUnk63C;             // 0x63C
+    f32 mUnk640;             // 0x640
+    f32 mUnk644;             // 0x644
+    f32 mUnk648;             // 0x648
+    bool mUnk64C;            // 0x64C
 };
 
 void ReadPropsB593F8(PropsB593F8* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100B593F8");
@@ -53,34 +53,34 @@ void ReadPropsB593F8(PropsB593F8* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();
         switch (id) {
         case 0xF9098594:
-            ReadCurveInto(&p->mUnk218, in, scope);
+            ReadCurveInto(&p->mCurve218, in, scope);
             break;
         case 0x9D340573:
-            ReadCurveInto(&p->mUnk248, in, scope);
+            ReadCurveInto(&p->mCurve248, in, scope);
             break;
         case 0x7F619795:
-            ReadCurveInto(&p->mUnk5E8, in, scope);
+            ReadCurveInto(&p->mCurve5E8, in, scope);
             break;
         case 0xD9044F36:
-            ReadCurveInto(&p->mUnkF8, in, scope);
+            ReadCurveInto(&p->mCurveF8, in, scope);
             break;
         case 0x0BCE5EAF:
-            ReadCurveInto(&p->mUnk1B8, in, scope);
+            ReadCurveInto(&p->mCurve1B8, in, scope);
             break;
         case 0xAD988003:
             Fn_7100825110(&p->mUnk40, in, scope);
             break;
         case 0x5A588527:
-            Fn_7100A95CD0(&p->mUnk20, in, scope);
+            ReadArrayA95CD0(&p->mArray20, in, scope);
             break;
         case 0xB8F5E30F:
-            ReadCurveInto(&p->mUnk188, in, scope);
+            ReadCurveInto(&p->mCurve188, in, scope);
             break;
         case 0x677E751A:
             Fn_710053AAFC(&p->mUnk278, in, scope);
             break;
         case 0xD9EA7A05:
-            ReadString(&p->mUnk08, in, scope);
+            ReadString(&p->mString08, in, scope);
             break;
         case 0x8A30C0D2:
             ReadFloat(&p->mUnk634, in, scope);
@@ -92,20 +92,20 @@ void ReadPropsB593F8(PropsB593F8* p, CInputStream& in, const LooseDataScope& sco
             ReadLongValue(&p->mUnk61C, in, scope);
             break;
         case 0xF461F6D9:
-            ReadCurveInto(&p->mUnk1E8, in, scope);
+            ReadCurveInto(&p->mCurve1E8, in, scope);
             break;
         case 0x8E5D5901:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk80 = tmp;
+                p->mIdGuid80 = tmp;
             }
             break;
         case 0x75340E7A:
-            ReadCurveInto(&p->mUnk128, in, scope);
+            ReadCurveInto(&p->mCurve128, in, scope);
             break;
         case 0xCDF622EA:
-            ReadCurveInto(&p->mUnkC8, in, scope);
+            ReadCurveInto(&p->mCurveC8, in, scope);
             break;
         case 0x04B9354B:
             ReadFloat(&p->mUnk628, in, scope);
@@ -123,10 +123,10 @@ void ReadPropsB593F8(PropsB593F8* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnk63C, in, scope);
             break;
         case 0xAF7B2333:
-            ReadCurveInto(&p->mUnk158, in, scope);
+            ReadCurveInto(&p->mCurve158, in, scope);
             break;
         case 0xB5C1930F:
-            ReadCurveInto(&p->mUnk98, in, scope);
+            ReadCurveInto(&p->mCurve98, in, scope);
             break;
         case 0x6B3C0AF2:
             ReadFloat(&p->mUnk648, in, scope);

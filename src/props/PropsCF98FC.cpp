@@ -7,15 +7,15 @@ void ReadProps599F00(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct PropsCF98FC {
     u8 _00[0x8];
-    u8 mUnk08[0x18];      // 0x08
-    StreamString mUnk20;  // 0x20
-    f32 mUnk38;           // 0x38
-    f32 mUnk3C;           // 0x3C
-    bool mUnk40;          // 0x40
-    bool mUnk41;          // 0x41
-    bool mUnk42;          // 0x42
-    bool mUnk43;          // 0x43
-    bool mUnk44;          // 0x44
+    u8 mProps08[0x18];       // 0x08
+    StreamString mString20;  // 0x20
+    f32 mUnk38;              // 0x38
+    f32 mUnk3C;              // 0x3C
+    bool mUnk40;             // 0x40
+    bool mUnk41;             // 0x41
+    bool mUnk42;             // 0x42
+    bool mUnk43;             // 0x43
+    bool mUnk44;             // 0x44
 };
 
 void ReadPropsCF98FC(PropsCF98FC* p, CInputStream& in, const LooseDataScope& scope);
@@ -28,7 +28,7 @@ void ReadPropsCF98FC(PropsCF98FC* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShortInline();  // inline ReadShortInline
         switch (id) {
         case 0x1B9704B1:
-            ReadProps599F00(&p->mUnk08, in, scope);
+            ReadProps599F00(&p->mProps08, in, scope);
             break;
         case 0xB24993A8:
             ReadBool(&p->mUnk40, in, scope);
@@ -37,7 +37,7 @@ void ReadPropsCF98FC(PropsCF98FC* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnk43, in, scope);
             break;
         case 0x6117444A:
-            ReadString(&p->mUnk20, in, scope);
+            ReadString(&p->mString20, in, scope);
             break;
         case 0x1409EAD4:
             ReadFloat(&p->mUnk3C, in, scope);

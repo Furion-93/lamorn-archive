@@ -2,6 +2,7 @@
 // shared pointer in a second make_shared object that is returned. Names are guesses.
 #include "memory/SmallAllocator.h"
 #include "res/FactoryResources.h"
+#include "util/Bytes.h"
 
 extern ENGINE_API u8 kModelBlockVtable[] __asm__("g_71017B1790");         // CMDL (GOT)
 extern ENGINE_API u8 kModelVtable[] __asm__("g_71017B15F8");              // CMDL (GOT)
@@ -9,7 +10,6 @@ extern ENGINE_API u8 kSkinnedModelBlockVtable[] __asm__("g_71017B17C0");  // SMD
 extern ENGINE_API u8 kSkinnedModelVtable[] __asm__("g_71017B1650");       // SMDL (GOT)
 extern u8 kModelHolderBlockVtable[] __asm__("g_71017B0BD8");
 extern ENGINE_API u8 kModelHolderVtable[] __asm__("g_71017B1700");  // GOT
-void FillBytes(void* dst, int value, size_t size) __asm__("memset");
 
 template <u8* BlockVtable, u8* ObjectVtable>
 [[gnu::always_inline]] inline ShapeShared CreateModel() {

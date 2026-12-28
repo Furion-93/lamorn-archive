@@ -1,9 +1,9 @@
 // build-flags: -fno-builtin
-// Looks up the component of `id` along a query path: copies the path into a query, lets the owner's
-// delegate rewrite it (when one is set, as in QueryDistance438340), then finds the entry for `id` in the
-// world's sorted component table (64-byte entries) and asks it with the rewritten path. Returns
-// 0xFFFFFFFF00000000 when the id is -1 or no entry has it. Names are guesses.
-#include "types.h"
+// Finds the clip of a character that fits what is asked for: copies the values into a query, lets the owner's
+// delegate rewrite it (when one is set, as in QueryDistance438340), then finds the table `id` among the sorted ones of
+// the character (64-byte entries) and asks it with the rewritten values. Returns 0xFFFFFFFF00000000 (clip -1) when the
+// id is -1 or there is no such table. Names are guesses.
+#include "ui/CharacterPose.h"
 
 struct QueryEntry {
     u32 mValue;  // 0x00
@@ -32,32 +32,27 @@ struct QueryCopy {
     bool mValid;            // 0x48
 };
 
-struct Component1C5AEC {
+struct ClipTable {
     s32 mId;                        // 0x00
     u8 _04[0x40 - 0x04];
 };
 
-struct ComponentTable {
-    s32 mCount;                     // 0x00
-    Component1C5AEC* mData;         // 0x08
-};
-
-struct World {
-    u8 _00[0x14];
-    u16 mTablesOffset;              // 0x14: from the world to its component tables (+0x60 for this one)
+struct SortedTables {
+    s32 mCount;        // 0x00
+    ClipTable* mData;  // 0x08
 };
 
 struct QueryTarget;
 struct Owner {
     u8 _00[8];
-    World* mWorld;            // 0x08
+    AnimatedCharacter* mCharacter;                                   // 0x08
     u8 _10[0x748 - 0x10];
-    QueryTarget* mTarget;     // 0x748
+    QueryTarget* mTarget;                                            // 0x748
     Query (QueryTarget::*mRewrite)(void* self, const Query* query);  // 0x750
-    void* mExtra;                   // 0x760
+    void* mExtra;                                                    // 0x760
 };
 
-u64 Fn_7100216E2C(Component1C5AEC* self, QueryPath* path, u64 a2, f32 f0) __asm__("Fn_7100216E2C");  // 0x7100216E2C
+u64 Fn_7100216E2C(ClipTable* self, QueryPath* path, u64 a2, f32 f0) __asm__("Fn_7100216E2C");  // 0x7100216E2C
 
 u64 FindPath(Owner** owner, void* self, u32 id, const QueryPath* path, f32 weight)
     __asm__("Fn_71001C5AEC");  // 0x71001C5AEC
@@ -119,14 +114,14 @@ u64 FindPath(Owner** ownerRef, void* self, u32 id, const QueryPath* path, f32 we
     out.mId = id;
     out.mPath.mCount = 8;
     *(QueryEntries*)out.mPath.mEntries = copy.mEntries;
-    World* world = (*ownerRef)->mWorld;
-    ComponentTable* table = *(ComponentTable**)((u8*)world + world->mTablesOffset + 0x60);
+    AnimatedCharacter* character = (*ownerRef)->mCharacter;
+    SortedTables* table = (SortedTables*)character->GetAnimations()->mTables;
     if (!table) return 0xFFFFFFFF00000000;
-    Component1C5AEC* first = table->mData;
-    Component1C5AEC* end = first + table->mCount;
+    ClipTable* first = table->mData;
+    ClipTable* end = first + table->mCount;
     for (s64 n = table->mCount; n > 0;) {
         s64 half = n >> 1;
-        Component1C5AEC* mid = first + half;
+        ClipTable* mid = first + half;
         if (mid->mId < (s32)id) {
             first = mid + 1;
             n -= half + 1;

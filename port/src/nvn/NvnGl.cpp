@@ -3825,19 +3825,69 @@ void Attach(GLuint fbo, GLenum attachment, const ViewRef& ref, GlTexture* t, boo
     }
 }
 
-struct SceneDepth {  // the depth textures BindTargets saw, for WeatherPass.inc
-    GLuint now = 0, scene = 0;  // the depth in use; the one before it: when the picture is finished, that of the world
-    float part[2] = {1, 1}, scenePart[2] = {1, 1};  // of the texture that is used, from its corner at 0, 0
+// The depth textures BindTargets saw, for the passes over the finished picture (WeatherPass.inc and others), which need that of the world: the one with the most draws
+// of those about as large as the picture. Neither the last one nor the largest nor one that is not bound with the picture was right each time: a shadow map of 256 x 256
+// gave blocks, the depth of the helmet, of which a corner is used, made all above a straight line sky and all below it day. Out of the last two images, since an
+// image is counted where it is shown, which may be while the next one is drawn. The veil over the arm cannon when she is hit is the game's own
+GLuint gOwnDepth = 0;  // of the targets that are bound, noted by BindTargets
+struct SceneDepth {
+    struct Seen {
+        GLuint id = 0;
+        GLenum format = 0;
+        int size[2] = {};        // of the texture
+        float part[2] = {1, 1};  // of the texture that is used, from its corner at 0, 0
+        float width = 0, height = 0;  // texels of that part
+        float now[2] = {}, last[2] = {};  // the largest viewport of this image, and of the one before: the last draw of an image may need only a corner
+        int draws = 0, before = 0;        // of this image, and of the one before
+        uint64_t image = 0, order = 0;
+    } seen[64];
+    uint64_t count = 0;
+    void Note(GLuint id, GLenum format, int width, int height, const float* viewport) {  // viewport: null when none is set
+        Seen* to = &seen[0];
+        for (Seen& s : seen) {
+            if (s.id == id) { to = &s; break; }
+            if (s.order < to->order) to = &s;
+        }
+        if (to->id != id) *to = Seen{id};
+        to->format = format, to->size[0] = width, to->size[1] = height;
+        // one larger than the texture is still that of the target before
+        if (to->image != gPresents) std::copy_n(to->now, 2, to->last), to->now[0] = to->now[1] = 0, to->before = to->image + 1 == gPresents ? to->draws : 0, to->draws = 0;
+        to->draws++;
+        if (viewport && viewport[2] <= (float)width && viewport[3] <= (float)height && viewport[2] > to->now[0]) to->now[0] = viewport[2], to->now[1] = viewport[3];
+        const float* const used = to->now[0] >= to->last[0] ? to->now : to->last;
+        to->width = used[0] > 0 ? used[0] : (float)width, to->height = used[0] > 0 ? used[1] : (float)height;
+        to->part[0] = to->width / (float)width, to->part[1] = to->height / (float)height;
+        to->image = gPresents, to->order = ++count;
+    }
+    const Seen* World(float width, float height) const {  // of the picture
+        const Seen* best = nullptr;
+        for (const Seen& s : seen) {
+            if (!s.id || s.image + 1 < gPresents || s.width < 0.5f * width || std::abs(s.width * height - s.height * width) > 0.03f * s.height * width) continue;
+            const int draws = std::max(s.draws, s.before), most = best ? std::max(best->draws, best->before) : 0;
+            if (!best || draws > most || (draws == most && s.order > best->order)) best = &s;
+        }
+        return best;
+    }
 } gSceneDepth;
 
-void NoteDepth(const GpuState& g, const GlTexture* depth) {
-    SceneDepth& s = gSceneDepth;
-    if (!depth || depth->target != GL_TEXTURE_2D) return;
-    if (depth->id != s.now) {
-        s.scene = s.now, s.scenePart[0] = s.part[0], s.scenePart[1] = s.part[1];
-        s.now = depth->id;
+// for a pass over the bound targets; a copy where the picture is bound with it: what is bound cannot be read. Null: none fits
+const SceneDepth::Seen* WorldDepth(const GpuState& g) {
+    const SceneDepth::Seen* const world = gSceneDepth.World(g.viewports[0][2], g.viewports[0][3]);
+    if (!world || !glf.IsTexture(world->id) || world->id != gOwnDepth || !glr.CopyImageSubData) return world;
+    static SceneDepth::Seen copy;
+    if (!copy.id || copy.format != world->format || copy.size[0] != world->size[0] || copy.size[1] != world->size[1]) {
+        if (copy.id) glf.DeleteTextures(1, &copy.id);
+        glf.CreateTextures(GL_TEXTURE_2D, 1, &copy.id);
+        glf.TextureStorage2D(copy.id, 1, world->format, world->size[0], world->size[1]);
+        copy.format = world->format, std::copy_n(world->size, 2, copy.size);
     }
-    if (g.viewportsSet & 1) s.part[0] = g.viewports[0][2] / (float)depth->desc.width, s.part[1] = g.viewports[0][3] / (float)depth->desc.height;
+    glf.CopyImageSubData(world->id, GL_TEXTURE_2D, 0, 0, 0, 0, copy.id, GL_TEXTURE_2D, 0, 0, 0, 0, world->size[0], world->size[1], 1);
+    std::copy_n(world->part, 2, copy.part);
+    return &copy;
+}
+
+void NoteDepth(const GpuState& g, const GlTexture* depth) {
+    if (depth && depth->target == GL_TEXTURE_2D) gSceneDepth.Note(depth->id, depth->format.internal, depth->desc.width, depth->desc.height, g.viewportsSet & 1 ? g.viewports[0] : nullptr);
 }
 
 // allLayers: the program writes gl_Layer (cube map filter: a passthrough geometry shader sends each quad to a face)
@@ -3874,6 +3924,7 @@ GLuint BindTargets(GpuState& g, bool allLayers = false, bool dualSource = false)
         if (allLayers) key += "|layers";
     }
     NoteDepth(g, depth);
+    gOwnDepth = depth ? depth->id : 0;
     GlTexture* first = gBoundTargets.empty() ? nullptr : gBoundTargets[0];
     gTargetWidth = first ? first->desc.width : 0;
     gTargetHeight = first ? std::max(1, first->desc.height) : 0;
@@ -6210,6 +6261,8 @@ struct MissingNow {
 } gMissingNow;
 std::atomic<bool> gMenuOpen{false};    // MenuOpen
 std::atomic<int64_t> gHiddenTill{0};   // HidePicture, SteadyMs
+std::atomic<bool> gHiddenSoftly{false};
+std::atomic<bool> gHideNext{false};    // black at least for the next image, however long it takes: the first one in a room waits for its programs
 std::atomic<uint64_t> gSceneRuns{0};  // calls of SceneRuns
 std::atomic<uint64_t> gPicturesHeld{0};
 int64_t SteadyMs() {
@@ -7026,12 +7079,14 @@ void Downsample(const ViewRef& src, const ViewRef& dst) {
 
 #include "PicturePass.inc"
 #include "StatusPass.inc"
+#include "FadePass.inc"
 #include "MessagePass.inc"
 #include "ScreenshotPass.inc"
 #include "QualityPass.inc"
 #include "HudPass.inc"
 #include "SkyPass.inc"
 #include "WeatherPass.inc"
+#include "LampPass.inc"
 #include "TrailPass.inc"
 #include "ShaftPass.inc"
 #include "MoodPass.inc"
@@ -7128,8 +7183,8 @@ bool Present(const TextureState* ts, const int crop[4], int presentInterval) {
     }
     int dx = r.x, dy = r.y, dw = r.w, dh = r.h;
     glf.Disable(GL_FRAMEBUFFER_SRGB);  // copy the stored bytes as they are
-    const bool hidden = SteadyMs() < gHiddenTill.load(std::memory_order_relaxed);
-    if (hidden)
+    const float dark = NextDark();
+    if (dark >= 1)
         ;  // black, as cleared
     else if ((PictureChanged() || cw > r.w) && DrawPicture(*t, target, cx, cy, cw, ch, r, DeviceWindowOriginMode() != 0))
         ;  // done, with the player's settings or made smaller
@@ -7137,6 +7192,7 @@ bool Present(const TextureState* ts, const int crop[4], int presentInterval) {
         glf.BlitNamedFramebuffer(readFbo, target, cx, cy, cx + cw, cy + ch, dx, dy, dx + dw, dy + dh, GL_COLOR_BUFFER_BIT, GL_LINEAR);
     else  // upper left: memory row 0 is the top
         glf.BlitNamedFramebuffer(readFbo, target, cx, cy, cx + cw, cy + ch, dx, dy + dh, dx + dw, dy, GL_COLOR_BUFFER_BIT, GL_LINEAR);
+    if (dark > 0 && dark < 1) DrawFade(target, t->id, r, dark);
     gSceneSmooth = false;
     TakeScreenshot(target, r);
     DrawStatus(target, r, cw, ch);
@@ -7149,7 +7205,7 @@ bool Present(const TextureState* ts, const int crop[4], int presentInterval) {
             HitchTimer hitch(kHitchSwap, 0);
             if (gSwapHook) gSwapHook(port::GetWindow());
             vk::Swap(swapInterval);
-            vk::KeepAwake(gMenuOpen.load() || hidden || LoadingScreen(), gDrawsAsked.load());
+            vk::KeepAwake(gMenuOpen.load() || dark >= 1 || LoadingScreen(), gDrawsAsked.load());
             return true;
         }
         std::lock_guard<std::mutex> swap(gSwapMutex);
@@ -7444,7 +7500,10 @@ std::vector<int> QueuedLinks() {
 }
 uint64_t DrawsLeftOut() { return gAsyncSkipped; }
 void MenuOpen(bool open) { gMenuOpen.store(open, std::memory_order_relaxed); }
-void HidePicture(int ms) { gHiddenTill.store(SteadyMs() + ms, std::memory_order_relaxed); }
+void HidePicture(int ms, bool softly) {
+    gHiddenSoftly.store(softly, std::memory_order_relaxed), gHiddenTill.store(SteadyMs() + ms, std::memory_order_relaxed);
+    if (!softly) gHideNext = true;
+}
 void SceneRuns() { gSceneRuns.fetch_add(1, std::memory_order_relaxed); }
 uint64_t PicturesHeld() { return gPicturesHeld; }
 void SetSlowCompile(int ms) { vk::SetSlowCompile(ms); }

@@ -64,7 +64,7 @@ extern const f32 kNoHealth __asm__("g_71013BEEAC");  // 1e-5, less counts as non
 [[gnu::always_inline]] inline bool HasHealth(WeakPoint* point, EntityWorld* world) {
     if (!point || !IsActive(point))
         return false;
-    EntityBase* holder = world->mEntries[point->mHealthHolder & 0x1FFFF].mEntity;
+    EntityBase* holder = world->mEntries[SlotOf(point->mHealthHolder)].mEntity;
     holder->GetTypeId();
     return !(__builtin_fabsf(((AiHealthHolder*)holder)->mHealth->Get(world)) < kNoHealth);
 }

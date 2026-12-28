@@ -23,7 +23,7 @@ struct Range {
     u16 mBack;
 };
 
-struct Obj11E180 {
+struct Object {
     s32 mState;           // 0x000
     u64 mMaskA;           // 0x008
     u64 mMaskB;           // 0x010
@@ -34,10 +34,10 @@ struct Obj11E180 {
     Elem* mElems[20];     // 0x160
 };
 
-void SelectRange(Obj11E180* self, Range range) __asm__("fn_710011E180");
+void SelectRange(Object* self, Range range) __asm__("fn_710011E180");
 
 // the first state of the selected elements that is not -2
-[[gnu::always_inline]] static inline s32 FirstState(const Obj11E180* self, Range range) {
+[[gnu::always_inline]] static inline s32 FirstState(const Object* self, Range range) {
     for (u32 i = 0; i < range.mFront; i++)
         if (self->mElems[i]->mState != -2)
             return self->mElems[i]->mState;
@@ -48,7 +48,7 @@ void SelectRange(Obj11E180* self, Range range) __asm__("fn_710011E180");
 }
 
 // 0x710011E180
-void SelectRange(Obj11E180* self, Range range) {
+void SelectRange(Object* self, Range range) {
     if (self->mFront == range.mFront && self->mBack == range.mBack)
         return;
     self->mBack = range.mBack;

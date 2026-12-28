@@ -11,7 +11,7 @@ struct PropsFE7624 {
     u8 mUnk28[0x20];  // 0x28
     u32 mUnk48;       // 0x48
     f32 mUnk4C;       // 0x4C
-    u32 mUnk50;       // 0x50
+    u32 mEnum50;      // 0x50
 };
 
 void ReadPropsFE7624(PropsFE7624* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100FE7624");
@@ -33,7 +33,7 @@ void ReadPropsFE7624(PropsFE7624* p, CInputStream& in, const LooseDataScope& sco
             ReadLongValue(&p->mUnk48, in, scope);  // count 10000
             break;  // count 10000
         case 0x348DDAF2:
-            p->mUnk50 = ReadEnum46F4E0(in);  // count 10000
+            p->mEnum50 = ReadEnum46F4E0(in);  // count 10000
             break;  // count 10000
         case 0x6C091260:
             ReadFloat(&p->mUnk4C, in, scope);  // count 10000

@@ -8,7 +8,7 @@
 // Status M: generated equiv EQUAL 99 %; hand-made states (tools/synth/AnswerQuery8614DC.py, equiv --real
 // --no-step-in --native 0x7100FE01B8) REAL-EQUAL 99 % / 99 % in 256 states; 63 of 64 mutants differ (the
 // last changes the low half of a table key, which the memory compare takes for float rounding).
-#include "types.h"
+#include "game/EntityWorld.h"
 
 extern "C" int __cxa_guard_acquire(u64* guard);
 extern "C" void __cxa_guard_release(u64* guard);
@@ -60,18 +60,9 @@ struct Entry861 {
 };
 static_assert(sizeof(Entry861) == 0x40);
 
-struct LinkedSlot861 {
-    void* mObject;
-    u64 _08;
-};
-struct World861 {
-    u8 _000000[0x570160];
-    LinkedSlot861 mSlots[1];  // 0x570160
-};
-
 struct LinkedBase861 {
-    virtual void V00();
-    virtual void V08();
+    virtual void Unk00();
+    virtual void Unk08();
     virtual u32 GetTypeId();  // +0x10
     u8 _08[0x18 - 0x08];
     u32 mId;     // 0x18
@@ -167,7 +158,7 @@ struct Owner861 {
     Entry861* mEntries;  // 0x80
 };
 
-void* FindParamLinked861(const ParamSet* params, EntityWorld* world)
+void* FindParamLinked(const ParamSet* params, EntityWorld* world)
     __asm__("_Z21FindParamLinked862684PK8ParamSetP11ObjectTable");  // 0x7100862684
 void SortHandlers861(Entry861* first, Entry861* last) __asm__("_Z10Init862780P9Obj862780Ph");  // 0x7100862780
 
@@ -285,22 +276,22 @@ extern bool gHandlersSorted861 __asm__("g_71018AE9C0");
 }
 
 // the object the linked entities' parameters lead to, or null
-[[gnu::always_inline]] inline Owner861* Next861(Owner861* cur, World861* world) {
+[[gnu::always_inline]] inline Owner861* Next861(Owner861* cur, EntityWorld* world) {
     u32 h = cur->mLinked;
-    if (h == 0xFFFFFFFF)
+    if (h == kNullHandle)
         return nullptr;
-    Linked861* e = (Linked861*)world->mSlots[h & 0x1FFFF].mObject;
-    if (!e || e->mId != h || (e->mFlags & 6) != 2 || e->GetTypeId() != 0x5453C979)
+    Linked861* e = (Linked861*)world->mEntries[SlotOf(h)].mEntity;
+    if (!e || e->mId != h || !IsAlive(e) || e->GetTypeId() != 0x5453C979)
         return nullptr;
     u32 h2 = e->mNext;
-    if (h2 == 0xFFFFFFFF)
+    if (h2 == kNullHandle)
         return nullptr;
-    Linked2_861* e2 = (Linked2_861*)world->mSlots[h2 & 0x1FFFF].mObject;
-    if (!e2 || e2->mId != h2 || (e2->mFlags & 6) != 2)
+    Linked2_861* e2 = (Linked2_861*)world->mEntries[SlotOf(h2)].mEntity;
+    if (!e2 || e2->mId != h2 || !IsAlive(e2))
         return nullptr;
     if (!e2->mParams)
         return nullptr;
-    u8* r = (u8*)FindParamLinked861(e2->mParams, (EntityWorld*)world);
+    u8* r = (u8*)FindParamLinked(e2->mParams, (EntityWorld*)world);
     if (!r)
         return nullptr;
     return (Owner861*)(r + 0x280);
@@ -318,7 +309,7 @@ KeyedTaggedList861 Answer861(Owner861* self, EntityWorld* world, const KeyedTagg
         Entry861* e = LowerBound861(table, 72, key);
         bool missing = e == table + 72 || key < e->mKey;
         if (missing || !e->mFinal) {
-            if (Owner861* next = Next861(cur, (World861*)world)) {
+            if (Owner861* next = Next861(cur, (EntityWorld*)world)) {
                 cur = next;
                 continue;
             }

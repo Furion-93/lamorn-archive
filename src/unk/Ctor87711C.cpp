@@ -2,6 +2,7 @@
 // block after it (an empty reference, a 0x18-byte default, links to itself), then the tree is reset.
 // Names are guesses.
 #include "types.h"
+#include "util/Bytes.h"
 #include "util/RefCounted.h"
 
 extern ENGINE_API RefCounted gNullResource87711C __asm__("g_7101825338");  // 0x7101825338, gNullResource without the GOT
@@ -9,8 +10,6 @@ extern ENGINE_API RefCounted gNullResource87711C __asm__("g_7101825338");  // 0x
 inline void* operator new(size_t, void* ptr) noexcept {
     return ptr;
 }
-
-void Memset(void* dst, int value, u64 size) __asm__("memset");
 
 struct TreeNode;
 struct Node;
@@ -101,7 +100,7 @@ void InitTree(Tree* self) {
     NodePool* pool = &self->mPool;
     pool->mBase = self->mNodes;
     pool->mFree = self->mNodes;
-    Memset(self->mHeader, 0, sizeof(self->mHeader));
+    FillBytes(self->mHeader, 0, sizeof(self->mHeader));
     for (u32& w : pool->mWords) w = 0;
     Tail* t = &self->mTail;
     t->m00 = 0;
@@ -142,7 +141,7 @@ void InitTree(Tree* self) {
     t->mSelfA = t;
     t->mSelfB = t;
     t->mBlockB = t->m9C;
-    Memset(self->mHeader, 0, sizeof(self->mHeader));
+    FillBytes(self->mHeader, 0, sizeof(self->mHeader));
     if (TreeNode* root = pool->Root())
         pool->FreeTree(root);  // cold
     for (u32& w : pool->mWords) w = 0;

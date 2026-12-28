@@ -1,31 +1,27 @@
 // How far the arm of the player is drawn back so that it does not reach into a wall: a shape is swept from one joint of
 // the arm to another (Init1D0AA0, which uses phys::CastShape), and what it finds is limited, weakened when the player
 // looks up or down, smoothed and applied to the skeleton. That it is the arm cannon is a guess from the cast, the
-// first-person view that is asked (class 0x5148C30E) and the exclusion of the player's own body; all names are guesses.
-// While the arm hardly moves, the places of the last cast are cast again too, so that the result does not tremble.
+// first-person view that is asked (class kFirstPersonViewClass) and the exclusion of the player's own body; all names
+// are guesses. While the arm hardly moves, the places of the last cast are cast again too, so that the result does not
+// tremble.
 // M: tools/synth/FnCF1DC.py, equiv.py --real --no-step-in --native 0x710001A5B0,0x71001CFD70: REAL-EQUAL (84 % / 86 %)
 // with the stack buffer window at 8 bytes (other locals past the 8-byte result) and without the x1 return note
 // (a callee's leftover; the only caller is virtual and tests w0). Then 18 of 19 executed mutations differ.
 #include "audio/Curve.h"
+#include "game/ComponentTypes.h"
 #include "ui/CharacterRenderer.h"
 #include "util/FastMath.h"
 #include "util/SharedHandle.h"
-#include "world/ObjectTable.h"
+#include "game/EntityWorld.h"
 
 extern "C" f32 acosf(f32);
 extern "C" f32 powf(f32, f32);
 
 extern const u32 kNoHandle __asm__("g_71013CE3C0");
-extern const f32 kNearlyZero __asm__("g_71013BEEAC");
 extern const f32 kShareToTurn __asm__("g_71013BED94");  // times kTwoPi: the angle in the properties to radians
-extern const f32 kTwoPi __asm__("g_71013BE478");
 extern const s32 gRunsAt60 __asm__("g_7101826D70");  // 0: 30 frames per second, see GetFrameTime in game/GameLoader.cpp
 
-enum ComponentClass : u32 {
-    kCharacterPhysics = 0x21C57D2B,
-    kFirstPersonView = 0x5148C30E,  // game/PlayerAim.h
-    kKindOwner = 0x528C1159,        // has what the properties exclude
-};
+static constexpr u32 kKindOwner = 0x528C1159;  // the type of the component that has what the properties exclude
 
 struct ArmPlace {
     f32 m[12];  // three rows
@@ -75,16 +71,14 @@ public:
     virtual f32 GetValue();  // 0x50, -1..1
 };
 
-struct FirstPersonView : WorldObject {
-    u8 _1D[0x350 - 0x1D];
+struct FirstPersonView : EntityBase {
+    u8 _144[0x350 - 0x144];
     ViewPitch* mPitch;  // 0x350
 };
-struct CharacterPhysics : WorldObject {
-    u8 _1D[0x140 - 0x1D];
-    u32 mBody;  // 0x140, handle
-};
-struct KindOwner : WorldObject {
-    u8 _1D[0x38 - 0x1D];
+// a component, its mLinkHandle is that of the body
+struct CharacterPhysics : EntityBase {};
+struct KindOwner {
+    u8 _00[0x38];
     u32 mKind;  // 0x38
 };
 
@@ -118,7 +112,7 @@ struct FrameTimes {
 };
 
 struct ArmWorld {
-    [[gnu::always_inline]] ObjectTable* GetObjects() { return (ObjectTable*)this; }
+    [[gnu::always_inline]] EntityWorld* GetObjects() { return (EntityWorld*)this; }
 
     u8 _000000[0x38];
     u8 mNames[0x6F02E0 - 0x38];  // 0x38, for FindByName
@@ -198,7 +192,7 @@ const u32* GetNoKind() __asm__("Fn_71001CFE90");
 bool TryFallback(ArmPullBack* self, ArmWorld* world, ArmSkeleton* skeleton) __asm__("Fn_71001CFE9C");
 void* GetSurfaceFilter(CharacterPhysics* character, ArmWorld* world) __asm__("Fn_71001CFF70");
 void* GetBodyFilter(CharacterPhysics* character, ArmWorld* world) __asm__("Fn_71001D0024");
-ArmPlace GetJointPlace(const AnimatedCharacter* character, u32 joint) __asm__("_Z15NodeMatrixA7714PKhj");
+ArmPlace GetJointToWorld(const AnimatedCharacter* character, u32 joint) __asm__("_Z15NodeMatrixA7714PKhj");
 OptDistance Cast(CastSetup* setup, const ArmPlace* from, const ArmPlace* to) __asm__("_Z10Init1D0AA0P9Obj1D0AA0PhS1_");
 void ReportDistance(ArmPullBack* self, ArmWorld* world,
                     OptDistance* distance) __asm__("_Z13Fn_71001D0374P9Obj1D0374PhS1_");
@@ -281,7 +275,7 @@ bool UpdateArmPullBack(ArmPullBack* self, ArmSkeleton* skeleton) __asm__("Fn_710
 [[gnu::always_inline]] static inline bool IsNearLast(const ArmPullBack* self, const ArmPlace& from) {
     const ArmProps* props = self->mProps;
     const ArmPlace& last = self->mLastFrom;
-    f32 eps = kNearlyZero;
+    f32 eps = kEpsilon;
     f32 maxDistance = props->mSameDistance;
     if (__builtin_fabsf(maxDistance) < eps)
         return false;
@@ -345,12 +339,12 @@ bool UpdateArmPullBack(ArmPullBack* self, ArmSkeleton* skeleton) {
         return true;
     }
     ArmProps* props = self->mProps;
-    ObjectTable* objects = world->GetObjects();
+    EntityWorld* objects = world->GetObjects();
     const u32* kind = nullptr;
     s32 owner = FindByName(self, world->mNames, 0x640E91F1, kKindOwner);
     if (owner != -1) {
-        WorldObject* object = objects->mSlots[owner & 0x1FFFF].mObject;
-        if (object && object->mId == (u32)owner && (object->mFlags & 6) == 2 && object->GetTypeHash() == kKindOwner)
+        EntityBase* object = objects->mEntries[SlotOf(owner)].mEntity;
+        if (object && object->mHandle == (u32)owner && IsAlive(object) && object->GetTypeId() == kKindOwner)
             kind = &((KindOwner*)object)->mKind;
     }
     if (!kind)
@@ -365,7 +359,7 @@ bool UpdateArmPullBack(ArmPullBack* self, ArmSkeleton* skeleton) {
     OptDistance distance;
     distance.mHas = false;
     bool hasHit = false;
-    if (WorldObject* object = objects->Find(*FindComponent(entity, kCharacterPhysics), kCharacterPhysics)) {
+    if (EntityBase* object = objects->Find(*FindComponent(entity, kTypeCharacterPhysics), kTypeCharacterPhysics)) {
         CharacterPhysics* physics = (CharacterPhysics*)object;
         void* surfaceFilter = self->mSurfaceFilter;
         if (!surfaceFilter)
@@ -373,10 +367,10 @@ bool UpdateArmPullBack(ArmPullBack* self, ArmSkeleton* skeleton) {
         void* bodyFilter = self->mBodyFilter;
         if (!bodyFilter)
             bodyFilter = GetBodyFilter(physics, world);
-        u32 body = physics->mBody;
+        u32 body = physics->mLinkHandle;
         CastSetup setup = {self, world, surfaceFilter, bodyFilter, &body};
-        ArmPlace from = GetJointPlace(character, self->mFrom);
-        ArmPlace to = GetJointPlace(character, self->mTo);
+        ArmPlace from = GetJointToWorld(character, self->mFrom);
+        ArmPlace to = GetJointToWorld(character, self->mTo);
         distance = CastArm(self, &setup, from, to);
         if (distance.mHas) {
             f32 value = distance.mValue;
@@ -388,7 +382,8 @@ bool UpdateArmPullBack(ArmPullBack* self, ArmSkeleton* skeleton) {
             }
             // less when the player looks up or down
             f32 pitch = 0.0f;
-            if (WorldObject* view = objects->Find(*FindComponent(self->mEntity, kFirstPersonView), kFirstPersonView))
+            u32 handle = *FindComponent(self->mEntity, kFirstPersonViewClass);
+            if (EntityBase* view = objects->Find(handle, kFirstPersonViewClass))
                 pitch = ClampToOne(__builtin_fabsf(((FirstPersonView*)view)->mPitch->GetValue()));
             f32 y = self->mProps->mPitchCurve.Evaluate(pitch, nullptr);
             f32 rest = powf(1.0f - y, gRunsAt60 == 0 ? 2.0f : 1.0f);

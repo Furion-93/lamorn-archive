@@ -9,8 +9,8 @@
 struct JointNamePayload {
     enum : u32 { kType = 0xE365961B };
 
-    virtual void V00();
-    virtual void V08();
+    virtual void Unk00();
+    virtual void Unk08();
     virtual u32 GetTypeId();  // +0x10
 
     const u8* mName;  // 0x08

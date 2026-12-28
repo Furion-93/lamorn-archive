@@ -3,11 +3,11 @@
 // fn_710003FAA4. Names are guesses.
 // Status M: equiv --real --no-step-in over tools/synth/ReadValuesBB2430.py: REAL-EQUAL in 48 states, 100 % / 100 %
 // covered (the loop unrolled as in the original).
+#include "game/ComponentTypes.h"
 #include "game/EntityLookup.h"
 #include "ui/LinkIterator.h"
 
 static constexpr s32 kNumSplines = 10;
-static constexpr u32 kTypeSpline = 0xF0240D23;
 extern const u32 kNoLinkKind __asm__("g_7101882070");  // 0x7101882070
 
 void UpdateSpline(EntityBase* spline, EntityWorld* world) __asm__("Fn_7100341208");  // 0x7100341208
@@ -31,8 +31,8 @@ LinkedSplines FindLinkedSplines(EntityWorld* world, CEntityComponent* self, cons
         u32 kind = kinds[i];
         if (kind == kNoLinkKind)
             continue;
-        u32 handle = FindFirstLink(self, (StateContext*)world, kind, kTypeSpline);
-        EntityBase* spline = FindTypedEntityEven(world, handle, kTypeSpline);
+        u32 handle = FindFirstLink(self, (StateContext*)world, kind, kTypeSplinePath);
+        EntityBase* spline = FindTypedEntityEven(world, handle, kTypeSplinePath);
         if (!spline)
             continue;
         UpdateSpline(spline, world);

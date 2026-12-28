@@ -5,6 +5,7 @@
 // exit right after the entry and the drive-letter block last).
 #include "fs/File.h"
 #include "main/Mount.h"
+#include "util/EmptyText.h"
 
 extern "C" char* strchr(const char* s, int c);
 
@@ -16,7 +17,6 @@ int FormatString(char* buf, u32 size, const char* fmt, ...);  // 0x7100373270
 // 0x710030D4A0, the kind of the mount and what comes after its name
 u32 SplitMountPrefix(const char** rest, const char** path) __asm__("Fn_710030D4A0");
 
-extern const char kNothing[] __asm__("g_71013A57F2");      // 0x71013A57F2
 extern FsPath gFsPaths[6] __asm__("g_710182A838");         // 0x710182A838, by MountKind
 extern FsPath gDefaultFsPath __asm__("g_7101773460");      // 0x7101773460
 
@@ -35,7 +35,7 @@ u32 OpenWithSize(SizedFile* self) __asm__("fn_71009C9220");
     char* path = (char*)__builtin_alloca(kMaxPath);
     path[0] = 0;
     {
-        const char* rest = kNothing;
+        const char* rest = kEmptyText;
         u32 mount = SplitMountPrefix(&rest, &self->mPath.mName);
         const FsPath* place = mount < kMountCount ? &gFsPaths[mount] : &gDefaultFsPath;
         FormatString(path, kMaxPath, "%s%s", place->mPath, rest);

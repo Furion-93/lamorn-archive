@@ -20,7 +20,7 @@ struct Record {
     bool mHas;           // 0x68
 };
 
-struct Source3D8CF0 {
+struct Source {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
@@ -30,7 +30,7 @@ struct Source3D8CF0 {
 };
 
 // 0x71003D8CF0
-OptionalBlock Source3D8CF0::Block() {
+OptionalBlock Source::Block() {
     OptionalBlock r;
     Record* rec = GetRecord();
     if (rec) {

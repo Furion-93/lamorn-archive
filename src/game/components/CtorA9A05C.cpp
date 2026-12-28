@@ -6,6 +6,7 @@
 // Status M (tools/synth/CtorA9A05C.py: REAL-EQUAL 100 %; 11/11 breaks turn it INCONCLUSIVE, weak notes
 // because the object's memory is not part of the states): store order and register use differ.
 #include "util/DefaultId20.h"
+#include "util/EmptyText.h"
 #include "util/String.h"
 
 // as in src/game/ComponentBase.cpp
@@ -48,7 +49,6 @@ extern u8 kQueueVtable[] __asm__("g_710180F798");       // 0x710180F798
 extern u8 kQueueVtable2[] __asm__("g_710180F7E0");      // 0x710180F7E0
 extern u8 kQueueVtable3[] __asm__("g_71017CDA08");      // 0x71017CDA08
 extern u8 kNamedIdVtable[] __asm__("g_71017DF7C8");     // 0x71017DF7C8
-extern const char kEmptyText[] __asm__("g_71013A57F2");  // 0x71013A57F2, ""
 extern "C" void Fn_7100719AE0();
 extern "C" void Fn_7100719ADC();
 void Init766F50() __asm__("_Z10Init766F50P9Obj766F50Phffffffff");

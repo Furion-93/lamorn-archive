@@ -5,26 +5,20 @@
 // 0x7100FF0B78): REAL-EQUAL, 92 % / 92 % in 48 states; a broken time update, step loop and blend flag are caught.
 #include <arm_neon.h>
 
+#include "util/Bytes.h"
 #include "world/SplineSpawner.h"
-
-void* CopyBytes(void* dst, const void* src, size_t n) __asm__("Fn_710138EDC0");
 
 f32 EvaluateCurveAt(const void* curve, f32 x, const void* unk);  // 0x7100018B48
 
-void SetActive(BlendTargetList* list, EntityWorld* world, void* sender, bool isActive)
+void ActivateTargets(BlendTargetList* list, EntityWorld* world, void* sender, bool isActive)
     __asm__("_ZN16ActiveList43F5189SetActiveEP17ActiveWorld43F518Pvb");  // 0x710043F518
 
 // tells who waits for a point of the way that it is reached; which ones is only known to it
 void ReportProgress(SplineProgress* reports, bool isAtEnd, s32 unk, const SoundCurve* progress, EntityWorld* world,
                     f32 way) __asm__("Fn_71001F88A0");
 
-struct SceneTime {
-    u8 _00[4];
-    f32 mStep;  // 0x04
-};
-
 [[gnu::always_inline]] static inline f32 GetSceneTimeStep(EntityWorld* world) {
-    return (*(SceneTime**)((u8*)world + 0x6F02E0))->mStep;
+    return world->mClock->mStep;
 }
 
 // how long the curve is, from its first key to its last
@@ -83,7 +77,7 @@ void UpdateSplineSpawner(SplineSpawner* self, EntityWorld* world, f32 dt) {
     if (isAtEnd) {
         if (self->mOnFinished)
             self->mOnFinished->Call(self->mOnFinishedArg, false);
-        SetActive(&self->mTargets, world, self, false);
+        ActivateTargets(&self->mTargets, world, self, false);
         self->mIsRunning = false;
     }
 }

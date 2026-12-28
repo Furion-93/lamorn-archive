@@ -7,7 +7,7 @@ void Fn_71010A6A90(void* out, CInputStream& in, const LooseDataScope& scope) __a
 struct Props10A68AC {
     u8 _00[0x8];
     u8 mUnk08[0x10];  // 0x08
-    u32 mUnk18;       // 0x18
+    u32 mFlags18;     // 0x18
     f32 mUnk1C;       // 0x1C
     f32 mUnk20;       // 0x20
     f32 mUnk24;       // 0x24
@@ -44,7 +44,7 @@ void ReadProps10A68AC(Props10A68AC* p, CInputStream& in, const LooseDataScope& s
             {
                 u32 tmp;  // count 1000
                 ReadByteFlags(&tmp, in);  // count 1000
-                p->mUnk18 = tmp;  // count 1000
+                p->mFlags18 = tmp;  // count 1000
             }
             break;  // count 1000
         case 0x5D401457:

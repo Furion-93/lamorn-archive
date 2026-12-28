@@ -75,8 +75,6 @@ void ReleaseInstances(CharacterInstances* self) {
 
 // --- what they show
 
-void SetDrawn(ImageNode* node, bool drawn) __asm__("Fn_71006A5B30");  // 0x71006A5B30
-
 // M: equiv EQUAL (100 %); the original has a loop for each of the two cases
 // 0x71005F5BD8
 void CharacterInstances::SetActive(bool active) {
@@ -295,9 +293,10 @@ void CharacterInstances::AddPlaces(s32 count) {
     }
 }
 
-struct PlaneSet1B51E0;
-struct Box1B51E0;
-bool TestBox1B51E0(const PlaneSet1B51E0* planes, const Box1B51E0* box);  // 0x71001B51E0
+struct FrustumPlanes;
+struct Bounds;
+bool IsBoxInFrustum(const FrustumPlanes* planes, const Bounds* box)
+    __asm__("_Z13TestBox1B51E0PK14PlaneSet1B51E0PK9Box1B51E0");  // 0x71001B51E0
 
 // whether the camera sees the node; unknown bounds: no
 [[gnu::always_inline]] static inline bool IsSeen(const Frustum& frustum, const SkinnedNode* node) {
@@ -305,7 +304,7 @@ bool TestBox1B51E0(const PlaneSet1B51E0* planes, const Box1B51E0* box);  // 0x71
         return true;
     if (!node->mValidBounds)
         return false;
-    return TestBox1B51E0((const PlaneSet1B51E0*)&frustum, (const Box1B51E0*)&node->mBounds);
+    return IsBoxInFrustum((const FrustumPlanes*)&frustum, (const Bounds*)&node->mBounds);
 }
 
 // a node that shows the main part of the phase's character, not drawn yet; none if the asset is gone

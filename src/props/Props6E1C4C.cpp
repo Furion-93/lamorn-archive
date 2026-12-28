@@ -7,11 +7,11 @@ void ReadProps6E1E14(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct Props6E1C4C {
     u8 _00[0x8];
-    u8 mUnk08[0xC];  // 0x08
-    bool mUnk14;     // 0x14
-    bool mUnk15;     // 0x15
-    bool mUnk16;     // 0x16
-    bool mUnk17;     // 0x17
+    u8 mProps08[0xC];  // 0x08
+    bool mUnk14;       // 0x14
+    bool mUnk15;       // 0x15
+    bool mUnk16;       // 0x16
+    bool mUnk17;       // 0x17
 };
 
 void ReadProps6E1C4C(Props6E1C4C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71006E1C4C");
@@ -27,7 +27,7 @@ void ReadProps6E1C4C(Props6E1C4C* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnk15, in, scope);
             break;
         case 0xE151F0BC:
-            ReadProps6E1E14(&p->mUnk08, in, scope);
+            ReadProps6E1E14(&p->mProps08, in, scope);
             break;
         case 0x7DB97898:
             ReadBool(&p->mUnk14, in, scope);

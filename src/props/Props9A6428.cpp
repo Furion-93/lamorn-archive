@@ -3,27 +3,27 @@
 #include "game/EnumMap.h"
 #include "stream/PropertyReaders.h"
 
-u32 Fn_71009A68F0(CInputStream& in) __asm__("Fn_71009A68F0");
-u32 Fn_71009A6930(CInputStream& in) __asm__("Fn_71009A6930");
+u32 ReadEnum9A68F0(CInputStream& in) __asm__("Fn_71009A68F0");
+u32 ReadEnum9A6930(CInputStream& in) __asm__("Fn_71009A6930");
 void Fn_71009A6970(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71009A6970");
 extern const EnumMapEntry kEnum13D25F4[4] __asm__("g_71013D25F4");  // 0x71013D25F4
 
 struct Props9A6428 {
     u8 _00[0x8];
-    StreamGuid mUnk08;    // 0x08
-    StreamString mUnk18;  // 0x18
-    u8 mUnk30[0x20];      // 0x30
-    u32 mUnk50;           // 0x50
-    u32 mUnk54;           // 0x54
-    u32 mUnk58;           // 0x58
-    f32 mUnk5C;           // 0x5C
-    f32 mUnk60;           // 0x60
-    f32 mUnk64;           // 0x64
-    bool mUnk68;          // 0x68
-    bool mUnk69;          // 0x69
-    bool mUnk6A;          // 0x6A
-    bool mUnk6B;          // 0x6B
-    bool mUnk6C;          // 0x6C
+    StreamGuid mGuid08;      // 0x08
+    StreamString mString18;  // 0x18
+    u8 mUnk30[0x20];         // 0x30
+    u32 mUnk50;              // 0x50
+    u32 mEnum54;             // 0x54
+    u32 mEnum58;             // 0x58
+    f32 mUnk5C;              // 0x5C
+    f32 mUnk60;              // 0x60
+    f32 mUnk64;              // 0x64
+    bool mUnk68;             // 0x68
+    bool mUnk69;             // 0x69
+    bool mUnk6A;             // 0x6A
+    bool mUnk6B;             // 0x6B
+    bool mUnk6C;             // 0x6C
 };
 
 void ReadProps9A6428(Props9A6428* p, CInputStream& in, const LooseDataScope& scope);
@@ -42,7 +42,7 @@ void ReadProps9A6428(Props9A6428* p, CInputStream& in, const LooseDataScope& sco
             {
                 StreamGuid tmp;
                 ReadGuid(&tmp, &in);
-                p->mUnk08 = tmp;
+                p->mGuid08 = tmp;
             }
             break;
         case 0x46CDC46C:
@@ -52,16 +52,16 @@ void ReadProps9A6428(Props9A6428* p, CInputStream& in, const LooseDataScope& sco
             p->mUnk69 = ReadBoolHot(in);
             break;
         case 0x2DF3B96B:
-            p->mUnk54 = Fn_71009A68F0(in);
+            p->mEnum54 = ReadEnum9A68F0(in);
             break;
         case 0x020FFFCE:
-            p->mUnk58 = Fn_71009A6930(in);
+            p->mEnum58 = ReadEnum9A6930(in);
             break;
         case 0xE86388F8:
             ReadBool(&p->mUnk6B, in, scope);
             break;
         case 0x3BE772EE:
-            ReadString(&p->mUnk18, in, scope);
+            ReadString(&p->mString18, in, scope);
             break;
         case 0xC2F2EB2F:
             ReadFloat(&p->mUnk60, in, scope);

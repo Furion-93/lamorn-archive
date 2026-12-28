@@ -1,6 +1,6 @@
-// A base value plus a random share of a range (only while the world's random flag is set). Names are
+// A base value plus a random share of a range (only while the world does a step). Names are
 // guesses.
-#include "types.h"
+#include "game/EntityWorld.h"
 
 f32 RandomUnit(u32* seed);  // 0x7100842034
 
@@ -22,21 +22,16 @@ struct Owner {
     Params* mParams;  // 0x30
 };
 
-struct World {
-    u8 _000[0x6F0920];
-    u8 mRandomize;  // 0x6F0920
-};
-
-f32 RandomValue(Owner* self, World* world)
+f32 RandomValue(Owner* self, EntityWorld* world)
     __asm__("_Z17RandomValue8273B4P11Owner8273B4P11World8273B4");  // 0x71008273B4
 
 // 0x71008273B4
 [[gnu::cold]]
-f32 RandomValue(Owner* self, World* world) {  // hot
+f32 RandomValue(Owner* self, EntityWorld* world) {  // hot
     Params* p = self->mParams;
     f32 base = p->mBase;
     f32 r;
-    if (world->mRandomize)
+    if (world->mIsUpdating)
         r = p->mRange * RandomUnit(self->mRandom->mSeed);
     else
         r = 0.0f;  // cold

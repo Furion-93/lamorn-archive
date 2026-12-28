@@ -6,7 +6,7 @@ void Fn_71006F2860(void* out, CInputStream& in, const LooseDataScope& scope) __a
 
 struct Props6F26F4 {
     u8 mUnk00[0x20];  // 0x00
-    u32 mUnk20;       // 0x20
+    u32 mFlags20;     // 0x20
 };
 
 void ReadProps6F26F4(Props6F26F4* p, CInputStream& in, const LooseDataScope& scope);
@@ -25,7 +25,7 @@ void ReadProps6F26F4(Props6F26F4* p, CInputStream& in, const LooseDataScope& sco
             {
                 u32 tmp;
                 ReadByteFlags(&tmp, in);
-                p->mUnk20 = tmp;
+                p->mFlags20 = tmp;
             }
             break;
         default:

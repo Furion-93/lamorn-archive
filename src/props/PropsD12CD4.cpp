@@ -5,10 +5,10 @@
 void Fn_7100825110(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100825110");
 
 struct PropsD12CD4 {
-    IdAndGuid mUnk00;  // 0x00
+    IdAndGuid mIdGuid00;  // 0x00
     u8 _14[0x4];
-    u8 mUnk18[0x20];   // 0x18
-    u8 mUnk38[0x1];    // 0x38
+    u8 mUnk18[0x20];      // 0x18
+    u8 mUnk38[0x1];       // 0x38
 };
 
 void ReadPropsD12CD4(PropsD12CD4* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100D12CD4");
@@ -24,7 +24,7 @@ void ReadPropsD12CD4(PropsD12CD4* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;  // count 10000
                 ReadIdAndGuid(&tmp, in);  // count 10000
-                p->mUnk00 = tmp;  // count 10000
+                p->mIdGuid00 = tmp;  // count 10000
             }
             break;  // count 10000
         case 0x84405DB9:

@@ -2,7 +2,7 @@
 // and 0xE zero bytes from 0x64. Names are guesses.
 #include "util/DefaultId20.h"
 
-extern u8 g_71017DF7C8[] __asm__("g_71017DF7C8");  // 0x71017DF7C8, vtable
+extern u8 vt_HudMessageText[] __asm__("g_71017DF7C8");  // 0x71017DF7C8, vtable
 
 struct Name {
     const char* mText;  // 0x00
@@ -21,4 +21,4 @@ struct IdName766368 {
 };
 
 // 0x7100766368
-IdName766368::IdName766368() : mVtbl(g_71017DF7C8), mName{"", nullptr, 0}, mZero{}, mId(kDefaultId20), mTail{} {}
+IdName766368::IdName766368() : mVtbl(vt_HudMessageText), mName{"", nullptr, 0}, mZero{}, mId(kDefaultId20), mTail{} {}

@@ -4,31 +4,32 @@
 
 struct Props8FAE20 {
     u8 _00[0x8];
-    u32 mUnk08;  // 0x08
-    u32 mUnk0C;  // 0x0C
+    u32 mFlags08;  // 0x08
+    u32 mUnk0C;    // 0x0C
 };
 
 void ReadProps8FAE20(Props8FAE20* p, CInputStream& in) __asm__("Fn_71008FAE20");
 
 // 0x71008FAE20
 [[gnu::cold]] void ReadProps8FAE20(Props8FAE20* p, CInputStream& in) {
+    u16 n = ReadCountRare(in);
 #pragma nounroll
-    for (u32 count = in.ReadShortInline(); count != 0; count--) {  // inline ReadShortInline
-        u32 id = ReadLongHot(in);
-        u16 size = ReadShortHot(in);
+    for (u32 i = 0; i < n; i++) {
+        u32 id = ReadLongRare(in);
+        u16 size = ReadShortRare(in);
         switch (id) {
         case 0x5B710BDF:
             {
                 u32 tmp;
                 ReadByteFlags(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mFlags08 = tmp;
             }
             break;
         case 0xD8F20414:
-            p->mUnk0C = ReadLongHot(in);
+            p->mUnk0C = ReadLongRare2(in);
             break;
         default:
-            SkipHot(in, size);
+            SkipRare(in, size);
             break;
         }
     }

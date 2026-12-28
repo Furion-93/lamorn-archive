@@ -2,16 +2,16 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-void Fn_7100762930(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100762930");
+void ReadArray762930(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100762930");
 
 struct Props762738 {
     u8 _00[0x8];
-    u32 mUnk08;        // 0x08
+    u32 mFlags08;         // 0x08
     u8 _0C[0x4];
-    u8 mUnk10[0x20];   // 0x10
-    u8 mUnk30[0x20];   // 0x30
-    IdAndGuid mUnk50;  // 0x50
-    bool mUnk64;       // 0x64
+    u8 mArray10[0x20];    // 0x10
+    u8 mArray30[0x20];    // 0x30
+    IdAndGuid mIdGuid50;  // 0x50
+    bool mUnk64;          // 0x64
 };
 
 void ReadProps762738(Props762738* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100762738");
@@ -27,24 +27,24 @@ void ReadProps762738(Props762738* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk50 = tmp;
+                p->mIdGuid50 = tmp;
             }
             break;
         case 0x287F10A7:
             {
                 u32 tmp;
                 ReadByteFlags(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mFlags08 = tmp;
             }
             break;
         case 0x26FC471E:
-            Fn_7100762930(&p->mUnk10, in, scope);
+            ReadArray762930(&p->mArray10, in, scope);
             break;
         case 0x38826C3A:
             ReadBool(&p->mUnk64, in, scope);
             break;
         case 0x733004B4:
-            Fn_7100762930(&p->mUnk30, in, scope);
+            ReadArray762930(&p->mArray30, in, scope);
             break;
         default:
             in.Skip(size);

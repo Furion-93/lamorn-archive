@@ -10,15 +10,16 @@ struct PropsC31B18 {
 
 // 0x7100C31B18
 void PropsC31B18::Load(CInputStream& in) {
-    for (u32 count = in.ReadShortInline(); count != 0; count--) {  // inline ReadShortInline
-        u32 id = in.ReadLongInline();  // inline ReadLongInline
-        u16 size = in.ReadShortInline();  // inline ReadShortInline
+#pragma nounroll
+    for (s32 i = 0, n = ReadCountRareSelect(in); i < n; i++) {
+        u32 id = ReadLongRare(in);
+        u16 size = ReadShortRare(in);
         switch (id) {
         case 0xF2CCF18B:  // f05bc9c3.CounterId
             {
-                StreamGuid value;
+                alignas(8) StreamGuid value;
                 ReadGuid(&value, &in);
-                mCounterId = value;
+                CopyByWord(&mCounterId, value);  // count 100000
             }
             break;
         default:

@@ -2,19 +2,19 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-u32 Fn_71006D4BE0(CInputStream& in) __asm__("Fn_71006D4BE0");
+u32 ReadEnum6D4BE0(CInputStream& in) __asm__("Fn_71006D4BE0");
 
 struct Props6BD980 {
-    IdAndGuid mUnk00;  // 0x00
-    u32 mUnk14;        // 0x14
-    f32 mUnk18;        // 0x18
-    bool mUnk1C;       // 0x1C
-    bool mUnk1D;       // 0x1D
-    bool mUnk1E;       // 0x1E
-    bool mUnk1F;       // 0x1F
-    bool mUnk20;       // 0x20
-    bool mUnk21;       // 0x21
-    bool mUnk22;       // 0x22
+    IdAndGuid mIdGuid00;  // 0x00
+    u32 mEnum14;          // 0x14
+    f32 mUnk18;           // 0x18
+    bool mUnk1C;          // 0x1C
+    bool mUnk1D;          // 0x1D
+    bool mUnk1E;          // 0x1E
+    bool mUnk1F;          // 0x1F
+    bool mUnk20;          // 0x20
+    bool mUnk21;          // 0x21
+    bool mUnk22;          // 0x22
 };
 
 void ReadProps6BD980(Props6BD980* p, CInputStream& in, const LooseDataScope& scope);
@@ -30,7 +30,7 @@ void ReadProps6BD980(Props6BD980* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk00 = tmp;
+                p->mIdGuid00 = tmp;
             }
             break;
         case 0x286A3E7C:
@@ -43,7 +43,7 @@ void ReadProps6BD980(Props6BD980* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnk1F, in, scope);
             break;
         case 0x7C05AA15:
-            p->mUnk14 = Fn_71006D4BE0(in);
+            p->mEnum14 = ReadEnum6D4BE0(in);
             break;
         case 0xCECD5204:
             ReadFloat(&p->mUnk18, in, scope);

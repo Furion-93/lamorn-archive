@@ -1,6 +1,7 @@
 // Playing a layer of an AudioSlot: looped and timed layers become timers, the others events in the
 // slot's queue. Names are guesses.
 #include "audio/SlotVoice.h"
+#include "util/NameHash.h"
 #include "util/TaggedAlloc.h"
 
 extern f32 gSpeedOfSound;              // 0x7101826998
@@ -11,16 +12,6 @@ void ReserveTimers(SlotTimerVector* timers, s64 capacity);        // 0x71000BA6C
 void ReserveTimerHeap(void* heap, s64 capacity);                  // 0x71000BA8AC
 void MoveTimerToHeap(void* heap, SlotEvent* event);               // 0x71000B9FB8
 void PushTimerHeap(void* heap, const SlotEvent* event);           // 0x71000BA780
-
-// the listener ids the slot may play for (AudioSlot+0x388)
-struct SlotListenerIds {
-    s32 mCount;
-    s32 mCapacity;
-    ListenerId* mData;
-};
-static inline SlotListenerIds& ListenerIdsOf(AudioSlot* slot) {
-    return *(SlotListenerIds*)((u8*)slot + 0x388);
-}
 
 // make room for one more event: the ring buffer doubles when it is full
 static inline void GrowEvents(SlotEventQueue& queue) {
@@ -47,11 +38,11 @@ bool PlaySlotLayer(AudioSlot* slot, s32 index, f32 value, f32 time) {
     if (layer->mWeight <= time)
         return false;
     if (slot->mFlags58 & 0x100) {
-        u32 id = *(u32*)((u8*)layer + 0x70);
-        if (id != 0x1344B4AA) {
-            SlotListenerIds& ids = ListenerIdsOf(slot);
-            ListenerId* it = ids.mData;
-            ListenerId* end = ids.mData + ids.mCount;
+        u32 id = layer->mListenerId;
+        if (id != kNoNameHash) {
+            SlotValueArray& ids = slot->mValues;
+            SlotValue* it = ids.mData;
+            SlotValue* end = ids.mData + ids.mCount;
             for (; it != end; it++) {
                 if (it->mId == id)
                     break;
@@ -76,22 +67,14 @@ bool PlaySlotLayer(AudioSlot* slot, s32 index, f32 value, f32 time) {
     case 2: {
         SlotTimerVector& timers = slot->mTimers;
         s64 need = (s64)timers.mSize + 1;
-        u64 capacity;
-        if (!timers.mOnHeap) {
-            if ((u64)need <= 4)
-                goto push;
-            capacity = 8;
-        } else {
-            if ((u64)need <= (u64)(s64)timers.mHeap.mCapacity)
-                goto push;
-            capacity = (s64)timers.mHeap.mCapacity * 2;
+        if ((u64)timers.Capacity() < (u64)need) {
+            u64 capacity = timers.Capacity() * 2;
+            if (capacity < 2)
+                capacity = 1;
+            while (capacity < (u64)need)
+                capacity <<= 1;
+            ReserveTimers(&timers, capacity);
         }
-        if (capacity < 2)
-            capacity = 1;
-        while (capacity < (u64)need)
-            capacity <<= 1;
-        ReserveTimers(&timers, capacity);
-    push:
         if (!timers.mOnHeap && (u32)(timers.mSize + 1) >= 5) {
             timers.mOnHeap = 1;
             ReserveTimerHeap(&timers.mHeap, timers.mSize + 1);

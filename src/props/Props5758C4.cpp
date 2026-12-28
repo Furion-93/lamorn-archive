@@ -3,8 +3,8 @@
 #include "stream/PropertyReaders.h"
 
 struct Props5758C4 {
-    IdAndGuid mUnk00;  // 0x00
-    IdAndGuid mUnk14;  // 0x14
+    IdAndGuid mIdGuid00;  // 0x00
+    IdAndGuid mIdGuid14;  // 0x14
 };
 
 void ReadProps5758C4(Props5758C4* p, CInputStream& in);
@@ -20,14 +20,14 @@ void ReadProps5758C4(Props5758C4* p, CInputStream& in) {
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk14 = tmp;
+                p->mIdGuid14 = tmp;
             }
             break;
         case 0xABE42416:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk00 = tmp;
+                p->mIdGuid00 = tmp;
             }
             break;
         default:

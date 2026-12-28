@@ -6,20 +6,12 @@
 #include "audio/AudioVec.h"
 #include "camera/BikeCamera.h"
 #include "game/EntityWorld.h"
+#include "math/Directions.h"
+#include "math/Types.h"
+#include "math/Vectors.h"
 #include "util/Product.h"
 
-extern const Matrix34 kIdentity __asm__("g_71013C0168");
-extern const AudioVec3 kUp __asm__("g_71013BFA7C");
-extern const f32 kEpsilon __asm__("g_71013BEEAC");   // 1e-5
-extern const f32 kMinusPi __asm__("g_71013BEB2C");   // -pi
-extern const f32 kPi __asm__("g_71013BED30");        // pi
-extern const f32 kInvTwoPi __asm__("g_71013BEE04");  // 1 / 2pi
-extern const f32 kTwoPi __asm__("g_71013BE478");     // 2pi
 extern "C" float acosf(float);
-
-struct Floats3f {
-    f32 x, y, z;
-};
 
 struct Bike {
     u8 mUnk00[0x768];
@@ -35,15 +27,15 @@ struct Angles1F3140 {
 Angles1F3140 MatrixAngles1F3140(const Matrix34* m);
 void BeginCamera(BikeCamera* self, EntityWorld* world) __asm__("Fn_7100D30184");
 void FollowBike(void* link, const Matrix34* m, f32 value) __asm__("Fn_7101256B68");
-Floats3f GetPosition(FollowedPlayer* player, EntityWorld* world, u64 mode) __asm__("Fn_71001BFD34");
+Vec3 GetPosition(FollowedPlayer* player, EntityWorld* world, u64 mode) __asm__("Fn_71001BFD34");
 void ApplyPitchCurve(void* rig, void* a, void* b, void* curve, void* c, const f32* currentPitch, FollowedPlayer* player,
                      const OptionalPitch* value, f32 x) __asm__("Fn_71006ADACC");
 Matrix34 AnglesToMatrix(const Angles1F3140* angles, const AudioVec3* up) __asm__("Fn_71001F3570");
 static inline FollowedPlayer* FindPlayer(EntityWorld* world, u32 h) {
-    if (h == 0xFFFFFFFF)
+    if (h == kNullHandle)
         return nullptr;
-    FollowedPlayer* player = (FollowedPlayer*)world->mEntries[h & 0x1FFFF].mEntity;
-    if (!player || player->mHandle != h || (player->mFlags & 6) != 2 || player->GetFamily() != kPlayerBaseClass ||
+    FollowedPlayer* player = (FollowedPlayer*)world->mEntries[SlotOf(h)].mEntity;
+    if (!player || player->mHandle != h || !IsAlive(player) || player->GetFamily() != kPlayerBaseClass ||
         player->GetTypeId() != kPlayerClass)
         return nullptr;
     return player;
@@ -56,22 +48,20 @@ static inline AudioVec3 NormalizedOrZero(const AudioVec3& v) {
     return z;
 }
 
-static inline f32 Dot(const AudioVec3& a, const AudioVec3& b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
-
 // the yaw of a direction (as MatrixAngles1F3140 has it for a matrix's forward axis)
 static inline f32 YawOf(const AudioVec3& d) {
     AudioVec3 f = NormalizedInline(d);
     AudioVec3 up = {0.0f, 1.0f, 0.0f};
     f32 a = 0.0f;
-    if (!(__builtin_fabsf(__builtin_fabsf(Dot(f, up)) - 1.0f) < kEpsilon)) {
+    if (!(__builtin_fabsf(__builtin_fabsf(vec::Dot(f, up)) - 1.0f) < kEpsilon)) {
         AudioVec3 flat = {f.x, 0.0f, f.z};
         AudioVec3 h = NormalizedOrZero(flat);
         AudioVec3 fwd = {0.0f, 0.0f, 1.0f};
         f32 side = fwd.z * h.x - fwd.x * h.z;
-        a = acosf(Min(Max(-1.0f, Dot(h, fwd)), 1.0f));
+        a = acosf(Min(Max(-1.0f, vec::Dot(h, fwd)), 1.0f));
         if (side < 0.0f)
             a = -a;
-        a = Min(Max(kMinusPi, a), kPi);
+        a = Min(Max(kNegPi, a), kPi);
         f32 q = (f32)(s32)(a * kInvTwoPi);
         a = a - q * kTwoPi;
         if (a < 0.0f)
@@ -130,7 +120,7 @@ void StartBikeCamera(BikeCamera* self, u8* worldBytes, u64 unused, u8* playerHan
     EntityWorld* world = (EntityWorld*)worldBytes;
     const u32* handle = (const u32*)playerHandle;
     BeginCamera(self, world);
-    Matrix34 view = kIdentity;
+    Matrix34 view = kIdentityMatrix;
     bool focused = false;
     AudioVec3 focus;
     Locals locals;
@@ -140,7 +130,7 @@ void StartBikeCamera(BikeCamera* self, u8* worldBytes, u64 unused, u8* playerHan
         Bike* bike = (Bike*)FindTypedEntityTwiceOnce(world, player->mParams->GetCounted(kBikeClass), kBikeClass);
         if (bike)
             FollowBike(self->mBikeLink, &m, bike->mValue);
-        u32 frame = *(u32*)(worldBytes + 0x6F0924);
+        u32 frame = world->mFrame;
         bool fresh = player->mFocusIsAsked && player->mFocusFrame == frame;
         if (!fresh && player->mHasFocus && (!player->mFocusIsAsked || player->mFocusEndsFrame > player->mFocusFrame)) {
             player->mFocusFrame = frame;
@@ -151,7 +141,7 @@ void StartBikeCamera(BikeCamera* self, u8* worldBytes, u64 unused, u8* playerHan
             focus = player->mFocus;
             focused = true;
         }
-        Floats3f p = GetPosition(player, world, 0);
+        Vec3 p = GetPosition(player, world, 0);
         AudioVec3& direction = locals.direction;
         direction.x = m.m[0][2];
         direction.y = m.m[1][2];
@@ -213,7 +203,7 @@ void StartBikeCamera(BikeCamera* self, u8* worldBytes, u64 unused, u8* playerHan
                         settings->mPitchCurve260, &currentPitch, player, &value, speed);
         if (focused) {
             f32 fx = player->mMatrix.m[0][2], fz = player->mMatrix.m[2][2];
-            Floats3f p = GetPosition(player, world, 0);
+            Vec3 p = GetPosition(player, world, 0);
             f32 offset = self->mFocusOffset;
             AudioVec3 d = {focus.x - (p.x + Product(fx, offset)), 0.0f, focus.z - (p.z + Product(fz, offset))};
             if (CanNormalize(d)) {
@@ -222,7 +212,7 @@ void StartBikeCamera(BikeCamera* self, u8* worldBytes, u64 unused, u8* playerHan
                 angles.yaw = yaw;
                 self->mYaw = yaw;
                 self->mWantedYaw = yaw;
-                Matrix34& r = *new (&locals.r) Matrix34(AnglesToMatrix(&angles, &kUp));
+                Matrix34& r = *new (&locals.r) Matrix34(AnglesToMatrix(&angles, &kZero));
                 f32 y = angles.yaw;
                 self->mYaws[1] = y;
                 self->mYaws[0] = y;
@@ -237,7 +227,7 @@ void StartBikeCamera(BikeCamera* self, u8* worldBytes, u64 unused, u8* playerHan
                 self->mAimState = 2;
             }
         }
-        Floats3f p = GetPosition(player, world, 0);
+        Vec3 p = GetPosition(player, world, 0);
         self->mPlayerPos.x = p.x;
         self->mPlayerPos.y = p.y;
         self->mPlayerPos.z = p.z;

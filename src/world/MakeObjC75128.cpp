@@ -10,18 +10,14 @@
 #include "util/KeyedSharedPtr.h"
 #include "main/Module.h"
 #include "util/Heap.h"
+#include "util/OwnedObject.h"
 
 inline void* operator new(size_t, void* where) noexcept { return where; }
 
-struct Item {
-    virtual void Unk00();
-    virtual void Delete();  // +0x08
-};
-
 // a pointer that may own its object
 struct MaybeOwned {
-    u8 mOwned;   // 0x00
-    Item* mPtr;  // 0x08
+    u8 mOwned;          // 0x00
+    OwnedObject* mPtr;  // 0x08
     MaybeOwned() : mOwned(0), mPtr(nullptr) {}
     MaybeOwned(MaybeOwned&& o) : mOwned(o.mOwned), mPtr(o.mPtr) { o.mOwned = 0; }
     MaybeOwned& operator=(MaybeOwned&& o) {
@@ -115,7 +111,7 @@ struct SharedSource {
 extern u8 vt_BaseC75128[] __asm__("g_71017E3790");
 extern u8 vt_ObjC75128[] __asm__("g_71017F3010");
 
-struct ObjC75128 {
+struct ValueObject {
     u8* mVtbl;                   // 0x00
     SharedSource mSource;  // 0x08
     u8 m18[0x68];                // 0x18
@@ -134,11 +130,11 @@ struct ObjC75128 {
     s32 m13C;                    // 0x13C
     u64 m140;                    // 0x140
 };
-static_assert(sizeof(ObjC75128) == 0x148);
+static_assert(sizeof(ValueObject) == 0x148);
 
 struct OwnedObj {
-    u8 mOwned;        // 0x00
-    ObjC75128* mPtr;  // 0x08
+    u8 mOwned;          // 0x00
+    ValueObject* mPtr;  // 0x08
     ~OwnedObj();
 };
 
@@ -147,7 +143,7 @@ OwnedObj MakeObj(void* self, const SharedSource* src)
 
 // 0x7100C75128
 OwnedObj MakeObj(void* self, const SharedSource* src) {
-    ObjC75128* o = (ObjC75128*)operator new(sizeof(ObjC75128), "NA(0)", nullptr);
+    ValueObject* o = (ValueObject*)operator new(sizeof(ValueObject), "NA(0)", nullptr);
     SharedSource tmp = *src;
     RefCounted* owner = tmp.mOwner;
     owner->AddRef();

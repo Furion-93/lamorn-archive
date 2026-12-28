@@ -6,27 +6,18 @@
 // (tools/synth/PointMotion19C3D0.py, --real --no-step-in --native 0x710019CB74,0x7100277CE4,0x710078F038):
 // REAL-EQUAL apart from weak notes on stack bytes past the 12-byte vectors; --mutate 24: 21 different, 3
 // inconclusive (the second axis-angle vector, which only reaches the stubbed matrix builder).
+#include "math/Functions.h"
 #include "math/Transform.h"
 #include "physics/Physics.h"
 #include "util/FastMath.h"
 
-struct QuatW {
-    f32 w, x, y, z;
-};
-struct QVec3 {
-    f32 x, y, z;
-};
-QuatW QuatMul(const QuatW& a, const QuatW& b);  // 0x7100277CE4
-QVec3 QuatRotate(const QuatW& q, const QVec3& v) __asm__("fn_710019CB74");  // 0x710019CB74, QuatRotate
+Vec3 QuatRotateCopy(const Quat& q, const Vec3& v) __asm__("fn_710019CB74");  // 0x710019CB74, another copy of QuatRotate
 
 struct Matrix33d {
     f64 m[3][3];
 };
-struct AxisAngle {
-    f32 x, y, z;
-};
 // the rotation matrix of an axis-angle vector
-Matrix33d AxisAngleMatrix(const AxisAngle* v) __asm__("_Z10Init19C9F8P9Obj19C9F8");  // 0x710019C9F8
+Matrix33d AxisAngleMatrix(const Vec3* v) __asm__("_Z10Init19C9F8P9Obj19C9F8");  // 0x710019C9F8
 
 Matrix34 GetMatrix(const phys::MotionState* motion) __asm__("_ZNK10Pose78F0389GetMatrixEv");  // 0x710078F038
 bool FindContacts(phys::Shape* a, const Matrix34* atA, phys::Shape* b, const Matrix34* atB, u64 collidesWith,
@@ -100,30 +91,30 @@ phys::Vec3 GetGroundMotion(phys::World* world, phys::MotionState* carried) {
         f32 eps = kRotationEpsilon;
         if (!(__builtin_fabsf(cur.x - prev.x) < eps) || !(__builtin_fabsf(cur.y - prev.y) < eps) ||
             !(__builtin_fabsf(cur.z - prev.z) < eps) || !(__builtin_fabsf(cur.w - prev.w) < eps)) {
-            QuatW inv = {prev.w, -prev.x, -prev.y, -prev.z};
-            QuatW q = QuatMul(inv, (const QuatW&)cur);
-            QVec3 r = QuatRotate(q, QVec3{rel.x, rel.y, rel.z});
+            Quat inv = {prev.w, -prev.x, -prev.y, -prev.z};
+            Quat q = QuatMul(inv, (const Quat&)cur);
+            Vec3 r = QuatRotateCopy(q, Vec3{rel.x, rel.y, rel.z});
             dx = r.x - rel.x;
             dy = r.y - rel.y;
             dz = r.z - rel.z;
         } else {
-            AxisAngle va = {0.0f, 0.0f, 0.0f};
+            Vec3 va = {0.0f, 0.0f, 0.0f};
             {
                 f64 a = acos(ClampUnit((f64)prev.w));
                 f32 len = FastSqrt(prev.y * prev.y + prev.x * prev.x + prev.z * prev.z);
                 if (!(__builtin_fabsf(len) < kAxisEpsilon)) {
                     f32 s = (f32)(a + a) / len;
-                    va = AxisAngle{s * -prev.x, s * -prev.y, s * -prev.z};
+                    va = Vec3{s * -prev.x, s * -prev.y, s * -prev.z};
                 }
             }
             Matrix33d A = AxisAngleMatrix(&va);
-            AxisAngle vb = {0.0f, 0.0f, 0.0f};
+            Vec3 vb = {0.0f, 0.0f, 0.0f};
             {
                 f64 a = acos(ClampUnit((f64)cur.w));
                 f32 len = FastSqrt(cur.y * cur.y + cur.x * cur.x + cur.z * cur.z);
                 if (!(__builtin_fabsf(len) < kAxisEpsilon)) {
                     f32 s = (f32)(a + a) / len;
-                    vb = AxisAngle{cur.x * s, cur.y * s, cur.z * s};
+                    vb = Vec3{cur.x * s, cur.y * s, cur.z * s};
                 }
             }
             Matrix33d B = AxisAngleMatrix(&vb);

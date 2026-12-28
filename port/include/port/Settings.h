@@ -10,7 +10,7 @@ namespace port::settings {
 
 enum Id {
     Fullscreen, WindowSize, PictureFormat, Resolution, Upscaling, Supersampling, FullScale, VSync, Mode, HudSize, HudOpacity, Messages, MessageSize, Gamma, Contrast, Saturation, ColorFilter, FilterStrength,
-    Quality, Renderer, Anisotropy, TextureDetail, Scaling, Sharpening, Smoothing, Gradients, Glow, LightShafts, Occlusion, Reflections, Shadows, ShadowEdges, ObjectDetail, FieldOfView, Weather, DayTime,
+    Quality, Renderer, Anisotropy, TextureDetail, Scaling, Sharpening, Smoothing, Gradients, Glow, LightShafts, Occlusion, Reflections, Shadows, ShadowEdges, ObjectDetail, FieldOfView, Weather, WeatherOften, WeatherStrength, DayTime, DayLength /* minutes */,
     FrameRate, LoadRate, Overlay, Shaders, Ahead,
     Volume, Background, BikeRadio, RadioOwn, RadioShuffle, BikeDesign, BikePaint, BikeGlow, BikeTrail, BikeDrive, BikeLimit, BikeCamera, BikeBefore /* the design under BikePaint + 1 */, Radio, SubtitleSize, Speakers,
     MouseLook, MouseSteers, MouseSpeed, MouseInvert, ButtonSymbols, QuickButton, Layout, Vibration, DeadZone, LightBar, Triggers,
@@ -18,6 +18,8 @@ enum Id {
     Randomizer, RandoSeed, RandoLogic, RandoFree, RandoStory, RandoSmall, RandoColours, RandoKeys, RandoHints, RandoShots,
     FreeGame,  // port/FreeGame.h; it and Randomizer switch each other off
     Horde,     // so many enemies at once in Sol Valley, 0: as in the game
+    MenuMemory,  // the pause menu opens where it was left
+    ChipShots,  // the shot of a chip where the chip is found (src/pcmenu/ChipScenes.h); see ChipsAtOnce
     Dares,     // races and feats on the bike (port/Challenges.h); Free Roam always has them
     BossRush,  // launcher/BossRush.cpp: one boss after the other against the clock; it, Randomizer and FreeGame switch each other off
     RushCarvex, RushXelios, RushKeratos, RushPhenoros, RushArchive, RushCore, RushGriever, RushFinale, RushAberax, RushVarmis,  // its bosses, as in the story
@@ -53,8 +55,10 @@ void NewSeed();                         // a random one
 int QualityValue(Id id, int level);     // the value of a setting at a level; -1000: does not belong to it
 int AtStart(Id id);                     // the value this run started with, for those that need a restart
 bool StoryStarts();                    // a new game of this run begins after the story (launcher/StoryStart.cpp)
+bool ChipsAtOnce();                    // ChipShots counts in this run: not beside Randomizer, FreeGame and BossRush, which hand out the shots themselves
 bool Pending(Id id);                    // changed, but the running game still uses the old value
 void Reset(Id id);
+bool Differs(Id id);                    // the player's choice is not what Reset sets
 
 // Values in place of the player's for the settings of the picture. Neither is saved; changing one of those settings ends it.
 bool Compare();              // F4: all as in the original, or back. false: they are, there is nothing to compare

@@ -13,20 +13,18 @@ struct EffectComponentProps {
 };
 
 struct alignas(64) EffectComponent : Component {
-    EffectComponent(ComponentCreateDesc* desc, const EffectComponentProps* props)
-        : Component(desc),
-          mMinDistanceSquared(props->mMinDistance * props->mMinDistance),
-          mMaxDistanceSquared(props->mMaxDistance * props->mMaxDistance),
-          mUnk44(props->mUnk288Percent / 100.0f),
-          mUnk48(props->mUnk28CPercent / 100.0f) {
-        vtable = kEffectComponentVtable;
-    }
+    EffectComponent(ComponentCreateDesc* desc)
+        : Component(desc, kEffectComponentVtable),
+          mMinDistanceSquared(Props<EffectComponentProps>()->mMinDistance * Props<EffectComponentProps>()->mMinDistance),
+          mMaxDistanceSquared(Props<EffectComponentProps>()->mMaxDistance * Props<EffectComponentProps>()->mMaxDistance),
+          mUnk44(Props<EffectComponentProps>()->mUnk288Percent / 100.0f),
+          mUnk48(Props<EffectComponentProps>()->mUnk28CPercent / 100.0f) {}
 
-    u32 mUnk38 = kNoHandle;   // 0x38
-    f32 mMinDistanceSquared;  // 0x3C, which distances is a guess
-    f32 mMaxDistanceSquared;  // 0x40
-    f32 mUnk44;               // 0x44
-    f32 mUnk48;               // 0x48
+    u32 mUnk38 = kNullHandle;  // 0x38
+    f32 mMinDistanceSquared;   // 0x3C, which distances is a guess
+    f32 mMaxDistanceSquared;   // 0x40
+    f32 mUnk44;                // 0x44
+    f32 mUnk48;                // 0x48
 };
 SIZE_ASSERT(EffectComponent, 0x80);
 
@@ -35,6 +33,6 @@ EffectComponent* CreateEffectComponent(ComponentCreateDesc* desc)
 
 // 0x7100BC8B60
 EffectComponent* CreateEffectComponent(ComponentCreateDesc* desc) {
-    void* where = ComponentAlloc(desc->arena, sizeof(EffectComponent));
-    return new (where) EffectComponent(desc, GetProps<EffectComponentProps>(desc));
+    void* where = ComponentAlloc(desc->arena, sizeof(EffectComponent));  // count 100000 // inline ComponentAlloc
+    return new (where) EffectComponent(desc);  // count 100000
 }

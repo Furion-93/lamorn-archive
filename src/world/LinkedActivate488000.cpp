@@ -2,27 +2,26 @@
 // whether the first one is active. A component that carries such links itself passes the note on. What the letters
 // 'LACT' and 'TACT' stand for is not known. Names are guesses.
 // Status M: tools/synth/LinkedActivate488000.py (--real --no-step-in) REAL-EQUAL at 93 % / 95 % and 100 % / 100 %.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "ui/LinkIterator.h"
 #include "ui/Message.h"
 
-static constexpr u32 kLinkKind = 0x434F4D50;  // 'COMP'
-static constexpr u32 kLinkType = 0x749749F1;
-static constexpr u32 kLinkCarrier = 0xD645278A;  // the class of the components with this code
-static constexpr s32 kMsgLinkActivate = 0x4C414354;    // 'LACT'
-static constexpr s32 kMsgTargetActivate = 0x54414354;  // 'TACT'
+static constexpr u32 kLinkKind = 'COMP';
+static constexpr s32 kMsgLinkActivate = 'LACT';
+static constexpr s32 kMsgTargetActivate = 'TACT';
 
 struct LinkedEntity {
     // bit 7 of the flags, the same in an entity and in a component
     static constexpr u8 kLinkIsActive = 0x80;
 
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
-    virtual void V18();
-    virtual void V20();
-    virtual void V28();
-    virtual void V30();
+    virtual void Unk00();
+    virtual void Unk08();
+    virtual void Unk10();
+    virtual void Unk18();
+    virtual void Unk20();
+    virtual void Unk28();
+    virtual void Unk30();
     virtual void HandleMessage(EntityWorld* world, Message* msg);  // +0x38
 
     u8 _08[0x1C - 0x08];
@@ -54,19 +53,19 @@ struct EmptyMessage {
 
 // the entity of the component that a link leads to
 [[gnu::always_inline]] static inline LinkedEntity* GetEntity(EntityWorld* world, u32 handle) {
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return nullptr;
-    CEntityComponent* component = (CEntityComponent*)world->mEntries[handle & 0x1FFFF].mEntity;
-    if (!component || component->mId != handle || (component->mFlags & 6) != 2)
+    CEntityComponent* component = (CEntityComponent*)world->mEntries[SlotOf(handle)].mEntity;
+    if (!component || component->mId != handle || !IsAlive(component))
         return nullptr;
     return (LinkedEntity*)component->mEntity;
 }
 
 // it may be about to go away
 [[gnu::always_inline]] static inline EntityBase* GetComponent(EntityWorld* world, u32 handle) {
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return nullptr;
-    EntityBase* component = world->mEntries[handle & 0x1FFFF].mEntity;
+    EntityBase* component = world->mEntries[SlotOf(handle)].mEntity;
     return component && component->mHandle == handle ? component : nullptr;
 }
 
@@ -75,7 +74,7 @@ void NoteInLinked(CEntityComponent* self, EntityWorld* world)
 
 // 0x710048823C
 [[gnu::cold]] [[gnu::noinline]] void NoteInLinked(CEntityComponent* self, EntityWorld* world) {
-    LinkQuery query(self, (StateContext*)world, kLinkKind, kLinkType);
+    LinkQuery query(self, (StateContext*)world, kLinkKind, kTypeEntity);
     u8 note = (self->mFlags & 0xF8) == 0xD8 ? LinkedEntity::kLinkIsActive : 0;
     for (LinkCursor it = LinkCursor::First(&query); !it.IsAtEnd();
          FindLink((const LinkQuery*)it.mQuery, &it, it.mEnd, &it.mTargets)) {
@@ -89,7 +88,7 @@ void NoteInLinked(CEntityComponent* self, EntityWorld* world)
         }
         for (u32 handle : *entity) {
             EntityBase* component = GetComponent(world, handle);
-            if (component && component->GetTypeId() == kLinkCarrier)
+            if (component && component->GetTypeId() == kTypeEmptyGroup)
                 NoteInLinked((CEntityComponent*)component, world);
         }
     }
@@ -102,7 +101,7 @@ void HandleActivateLinked(CEntityComponent* self, EntityWorld* world, Message* m
 void HandleActivateLinked(CEntityComponent* self, EntityWorld* world, Message* msg) {  // hot 1
     if (msg->id == kMsgLinkActivate)
         return;
-    LinkQuery query(self, (StateContext*)world, kLinkKind, kLinkType);
+    LinkQuery query(self, (StateContext*)world, kLinkKind, kTypeEntity);
     if (msg->id != kMsgTargetActivate)
         NoteInLinked(self, world);
     for (LinkCursor it = LinkCursor::First(&query); !it.IsAtEnd();

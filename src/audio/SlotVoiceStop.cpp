@@ -1,8 +1,7 @@
 // Stopping a slot voice: release through the owner's release curve, or free the sound at once.
 // Names are guesses.
 #include "audio/SlotVoice.h"
-
-extern const f32 kMinFrameTime;  // 0x71013BEEAC, 1e-5
+#include "math/Constants.h"
 
 // 0x71000B8CD8
 void SlotVoiceData::Stop() {
@@ -34,7 +33,7 @@ void SlotVoiceData::Stop() {
             if (s->mHandle == mSound && s->mVoiceCount == 0)
                 finished = true;
         }
-        if (!finished && !(__builtin_fabsf(0.0f - mUnk2C) < kMinFrameTime)) {
+        if (!finished && !(__builtin_fabsf(0.0f - mUnk2C) < kEpsilon)) {
             // release from the current level: the time on the release curve that has this level
             f32 time = 0.0f;
             if (mState == 1) {

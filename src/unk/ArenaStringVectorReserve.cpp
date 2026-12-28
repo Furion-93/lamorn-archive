@@ -3,8 +3,7 @@
 // empty), destroyed and the old buffer freed unless it was the arena one. Names are guesses.
 #include "unk/ArenaVector.h"
 #include "memory/Alloc.h"
-
-extern const char kEmptyString[];  // 0x71013BF994
+#include "util/EmptyText.h"
 
 struct StringArena {
     u64 unk00;

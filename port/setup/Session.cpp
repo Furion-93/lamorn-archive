@@ -1,10 +1,12 @@
 #include "Session.h"
 
+#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
 #include <iterator>
+#include <thread>
 
 #include "../include/port/SaveCopies.h"
 #include "../launcher/Module.h"
@@ -13,6 +15,11 @@
 namespace setup {
 
 bool gGerman = false;
+bool gHosted = false;
+sfs::path LogFile(const sfs::path& game) { return gHosted ? game / "logs" / "mp4.log" : game / "log.txt"; }
+sfs::path PreviousLog(const sfs::path& game) { return gHosted ? game / "logs" / "mp4-previous.log" : game / "log-previous.txt"; }
+sfs::path CacheFolder(const sfs::path& game) { return gHosted ? game / "cache" / "game" : game / "cache"; }
+
 const char* T(const char* de, const char* en) { return gGerman ? de : en; }
 
 std::string Replace(std::string text, const std::string& value) {
@@ -30,11 +37,13 @@ std::string Text(const sfs::path& path) {
     return std::string(s.begin(), s.end());
 }
 
-static std::string CheckMain(const Host& host, const sfs::path& main) {
+static std::string CheckMain(const Host& host, const sfs::path& main, bool* wrongCopy = nullptr) {
     std::string problem;
+    if (wrongCopy) *wrongCopy = false;
     const int code = host.check(main, &problem);
     if (!problem.empty() || code == 0) return problem;
     using launcher::Fit;
+    if (wrongCopy) *wrongCopy = code >= launcher::kCheckExit && code <= launcher::kCheckExit + (int)Fit::Unreadable;
     switch ((Fit)(code - launcher::kCheckExit)) {
         case Fit::NotMain:
             return T("exefs/main ist keine NSO-Datei. Bitte das ExeFS neu entpacken.", "exefs/main is no NSO file. Please extract the ExeFS again.");
@@ -54,6 +63,9 @@ static std::string CheckMain(const Host& host, const sfs::path& main) {
 }
 
 Result LookAt(const sfs::path& folder, const sfs::path& game) {
+    if (nup::IsPackage(folder))
+        return {true, T("Paket (.nup) gefunden. Es wird entpackt, dafür sind etwa 27 GB nötig.",
+                        "Package (.nup) found. It will be unpacked, which takes about 27 GB.")};
     const auto dump = FindDump(folder);
     if (!dump) return {false, T("Hier wurden exefs/main und romfs nicht gefunden.", "exefs/main and romfs were not found here.")};
     if (SameDrive(*dump, game))
@@ -63,18 +75,60 @@ Result LookAt(const sfs::path& folder, const sfs::path& game) {
                     "Copy of the game found. It will be copied, which takes about 27 GB.")};
 }
 
+static Result ResultOf(const Outcome& o, const Host& host, const sfs::path& game);
+static const char* NoUpdate() {
+    return T("Im romfs fehlen die Dateien des Updates (Patch/Z_198_NXPatch.pak.patch). Bitte Spiel und Update beim Entpacken zusammenführen.",
+             "The romfs lacks the update's files (Patch/Z_198_NXPatch.pak.patch). Please merge game and update when extracting.");
+}
+
+// A package may hold several programs (the game, its update, the one for Switch 2): the game's program says which one fits
+static Result InstallPackage(const Host& host, const sfs::path& package, const sfs::path& game, Progress* progress) {
+    const char* const damaged = T("Dieses .nup-Paket ist beschädigt, unvollständig oder von einer unbekannten Version.",
+                                  "This .nup package is damaged, incomplete or of an unknown version.");
+    const auto games = nup::Read(package);
+    if (!games) return {false, damaged, true};
+    const sfs::path probe = game / "main.part";
+    const auto go = [&](uint64_t) { return !progress->cancel; };
+    std::string problem = T("In diesem .nup-Paket liegt kein Spiel (exefs/main).", "This .nup package holds no game (exefs/main).");
+    bool wrongCopy = true;
+    for (const nup::Game& g : *games) {
+        std::error_code ec, ignored;
+        const bool unpacked = nup::Unpack(package, g.main, probe, go, &ec);
+        if (unpacked) problem = CheckMain(host, probe, &wrongCopy);
+        sfs::remove(probe, ignored);
+        if (ec == std::errc::illegal_byte_sequence) return {false, damaged, true};
+        if (ec == std::errc::operation_canceled) return ResultOf({Outcome::Cancelled, {}, {}}, host, game);
+        if (!unpacked) return ResultOf({Outcome::Failed, probe, ec}, host, game);
+        if (!problem.empty()) {
+            if (!wrongCopy) break;  // the program does not run at all
+            continue;
+        }
+        if (g.lacksBase)
+            return {false, T("Dieses .nup-Paket enthält nur das Update. Gebraucht wird eines mit Spiel und Update.",
+                             "This .nup package only holds the update. It takes one with the game and the update."), true};
+        if (!HasUpdate(g)) return {false, NoUpdate(), true};
+        const Outcome o = TakePackage(package, g, game, progress);
+        if (o.kind == Outcome::Failed && o.error == std::errc::illegal_byte_sequence) return {false, damaged, true};
+        return ResultOf(o, host, game);
+    }
+    return {false, problem, wrongCopy};
+}
+
 Result Install(const Host& host, const sfs::path& folder, const sfs::path& game, Progress* progress) {
+    if (nup::IsPackage(folder)) return InstallPackage(host, folder, game, progress);
     const auto dump = FindDump(folder);
     if (!dump)
-        return {false, T("In diesem Ordner liegt keine entpackte Spielkopie. Gebraucht werden exefs (mit der Datei main) und romfs "
-                         "nebeneinander. NSP- und XCI-Dateien müssen vorher entpackt werden.",
-                         "This folder holds no extracted copy of the game. It needs exefs (with the file main) and romfs side by side. "
-                         "NSP and XCI files have to be extracted first.")};
-    if (const std::string problem = CheckMain(host, dump->main); !problem.empty()) return {false, problem};
-    if (!HasUpdate(*dump))
-        return {false, T("Im romfs fehlen die Dateien des Updates (Patch/Z_198_NXPatch.pak.patch). Bitte Spiel und Update beim Entpacken zusammenführen.",
-                         "The romfs lacks the update's files (Patch/Z_198_NXPatch.pak.patch). Please merge game and update when extracting.")};
-    const Outcome o = TakeFiles(*dump, game, progress);
+        return {false, T("Hier liegt keine entpackte Spielkopie. Gebraucht werden exefs (mit der Datei main) und romfs "
+                         "nebeneinander, oder ein .nup-Paket. NSP- und XCI-Dateien müssen vorher entpackt werden.",
+                         "This holds no extracted copy of the game. It needs exefs (with the file main) and romfs side by side, or a .nup package. "
+                         "NSP and XCI files have to be extracted first."), true};
+    bool wrongCopy = false;
+    if (const std::string problem = CheckMain(host, dump->main, &wrongCopy); !problem.empty()) return {false, problem, wrongCopy};
+    if (!HasUpdate(*dump)) return {false, NoUpdate(), true};
+    return ResultOf(TakeFiles(*dump, game, progress), host, game);
+}
+
+static Result ResultOf(const Outcome& o, const Host& host, const sfs::path& game) {
     switch (o.kind) {
         case Outcome::Done: {
             const std::string note = PreparePlay(game);
@@ -116,6 +170,44 @@ Result VerifyFiles(const Host& host, const sfs::path& game) {
     if (const std::string problem = CheckMain(host, game / "exefs" / "main"); !problem.empty()) return {false, problem};
     return {true, T("Alle Spieldateien sind da und haben die richtige Größe, die Version passt.",
                     "All of the game's files are there with the right size, and the version fits.")};
+}
+
+int Prepare(const Host& host, const sfs::path& copy, const sfs::path& game, const std::function<void(const std::string&)>& print) {
+    std::error_code ec;
+    sfs::create_directories(game, ec);
+    RemoveParts(game);
+    if (Installed(game)) {      // of an earlier run that got to its end
+        if (const Result r = VerifyFiles(host, game); r.ok) {
+            print("progress 1 Already built");
+            return 0;
+        } else if (copy.empty()) {
+            print(r.text);
+            return 1;
+        }
+    }
+    if (copy.empty()) {
+        print(T("Es ist noch keine Spielkopie übernommen worden. Bitte sie auswählen.", "No copy of the game has been taken in yet. Please choose yours."));
+        return 1;
+    }
+    Progress progress;
+    std::atomic<bool> done{false};
+    print(std::string("progress 0 ") + T("Spielkopie prüfen", "Checking your copy of the game"));
+    std::thread watch([&] {
+        for (int last = 0; !done; std::this_thread::sleep_for(std::chrono::milliseconds(200))) {
+            const uint64_t all = progress.total;
+            const int now = all ? (int)std::min<uint64_t>(progress.done * 100 / all, 99) : 0;
+            if (now == last) continue;
+            last = now;
+            print("progress 0." + std::to_string(now / 10) + std::to_string(now % 10) + " " +
+                  Replace(Replace(T("Spieldateien übernehmen: % von %", "Taking in the game's files: % of %"), Gigabytes(progress.done)), Gigabytes(all)));
+        }
+    });
+    const Result r = Install(host, copy, game, &progress);
+    done = true;
+    watch.join();
+    if (r.ok) print(std::string("progress 1 ") + T("Fertig", "Done"));
+    print(!r.ok && r.wrongCopy ? "wrong-input game " + r.text : r.text);
+    return !r.ok;
 }
 
 static const char* const kSave = "save.bin";
@@ -173,7 +265,7 @@ Result RestoreSave(const Host& host, const sfs::path& game, const SavedState& st
     std::error_code ec;
     sfs::create_directories(save.parent_path(), ec);
     const bool before = sfs::exists(save, ec);
-    if (!ec) sfs::copy_file(state.file, part, sfs::copy_options::overwrite_existing, ec);  // first: the next step may take an old copy away
+    if (!ec) port::saves::CopyOver(state.file, part, ec);  // first: the next step may take an old copy away
     if (!ec) sfs::last_write_time(part, sfs::last_write_time(state.file, ec), ec);
     if (!ec && before) port::saves::KeepDated(save, game / "save_backup", ec);
     if (!ec) sfs::rename(part, save, ec);

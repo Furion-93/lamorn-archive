@@ -21,7 +21,7 @@ extern ENGINE_API u64 (*gClockTimeB88990)(Clock* clock, const Record* record);  
 
 u32 MapKind(u32 kind) __asm__("Fn_7100885970");
 
-struct ObjB88990 {
+struct RecordTable {
     u8 _00[8];
     u64 mPresent;          // 0x08
     u8 _10[4];
@@ -29,10 +29,12 @@ struct ObjB88990 {
     Record* mRecords;  // 0x30
 };
 
-u32 GetB88990(ObjB88990* self, u64 kind, u8* out);
+u32 GetB88990(RecordTable* self, u64 kind, u8* out);
+
+u32 GetB88990(RecordTable* self, u64 kind, u8* out) __asm__("_Z9GetB88990P9ObjB88990mPh");
 
 // 0x7100B88990
-u32 GetB88990(ObjB88990* self, u64 kind, u8* out) {
+u32 GetB88990(RecordTable* self, u64 kind, u8* out) {
     u64 present = self->mPresent & (1ull << kind);
     if (present) {
         if ((u32)kind == 0) {

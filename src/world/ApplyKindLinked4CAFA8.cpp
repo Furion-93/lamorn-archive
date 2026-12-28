@@ -17,8 +17,8 @@ void ApplyKindLinked(Owner* self, EntityWorld* world, const u32* kind)
 void ApplyKindLinked(Owner* self, EntityWorld* world, const u32* kind) {  // hot
     u32 handle = self->mHandle;
     EntityBase* e;
-    if (handle == 0xFFFFFFFF || !(e = world->mEntries[handle & 0x1FFFF].mEntity) || e->mHandle != handle ||
-        (e->mFlags & 6) != 2)
+    if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||
+        !IsAlive(e))
         e = nullptr;  // cold
     ApplyKind(CastEntity(e), kind);
 }

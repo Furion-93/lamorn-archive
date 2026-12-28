@@ -2,10 +2,7 @@
 // every setting: the plain one and one for each of four game variables. The last variable that is above 0 decides.
 // Names are guesses.
 #include "game/GameVariables.h"
-
-struct Vec3_7C76E0 {
-    f32 x, y, z;
-};
+#include "math/Types.h"
 
 struct DeathLight {
     u32 mUnk00[4];
@@ -53,17 +50,17 @@ OFFSET_ASSERT(DeathSettings, mLight, 0x588);
 OFFSET_ASSERT(DeathSettings, mUpgrades, 0x798);
 
 struct DeathEffectState {
-    [[gnu::always_inline]] void Start(const DeathEffect& effect, const Vec3_7C76E0& position) {
+    [[gnu::always_inline]] void Start(const DeathEffect& effect, const Vec3& position) {
         mEffect = effect;
         mUnk28 = 0;
         mUnk2C = 0;
         mPosition = position;
     }
 
-    DeathEffect mEffect;    // 0x00
-    u32 mUnk28;             // 0x28
-    u32 mUnk2C;             // 0x2C
-    Vec3_7C76E0 mPosition;  // 0x30
+    DeathEffect mEffect;  // 0x00
+    u32 mUnk28;           // 0x28
+    u32 mUnk2C;           // 0x2C
+    Vec3 mPosition;       // 0x30
 };
 SIZE_ASSERT(DeathEffectState, 0x3C);
 
@@ -86,11 +83,11 @@ OFFSET_ASSERT(MorphBallDeath, mSecondEffect, 0x13A4);
 OFFSET_ASSERT(MorphBallDeath, mLight, 0x13E4);
 OFFSET_ASSERT(MorphBallDeath, mLightUnk10, 0x13F8);
 
-void StartMorphBallDeathEffects(MorphBallDeath* self, StateContext* ctx, const Vec3_7C76E0* position)
+void StartMorphBallDeathEffects(MorphBallDeath* self, StateContext* ctx, const Vec3* position)
     __asm__("Fn_71007C76E0");
 
 // 0x71007C76E0
-void StartMorphBallDeathEffects(MorphBallDeath* self, StateContext* ctx, const Vec3_7C76E0* position) {
+void StartMorphBallDeathEffects(MorphBallDeath* self, StateContext* ctx, const Vec3* position) {
     const DeathSettings* settings = self->mSettings;
 
     // every value looks at the variables again

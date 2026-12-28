@@ -2,6 +2,7 @@
 // guesses.
 #include "game/EntityLookup.h"
 #include "game/HitSource.h"
+#include "math/Vectors.h"
 #include "ui/ComponentLinks.h"
 #include "util/FastMath.h"
 
@@ -48,10 +49,6 @@ OFFSET_ASSERT(UnkC7B43DA6, mGetVelocity, 0xC0);
     return velocity;
 }
 
-[[gnu::always_inline]] static inline f32 Min(f32 a, f32 b) {
-    return a - b >= 0.0f ? b : a;
-}
-
 // Does the entity move so fast that it may get past the other one's middle within a frame? Then its position says
 // little about the side.
 // 0x71002FEAC0
@@ -63,12 +60,12 @@ bool GetFastVelocity(StateContext* ctx, const EntityInfo* entity, Vec* velocity,
     f32 fast = kFastSpeed2;
     if (Collider* collider = FindColliderOf(ctx, other)) {
         Collider::Bounds bounds = collider->GetBounds(ctx);
-        f32 size = Min(Min(bounds.mMax.x - bounds.mMin.x, bounds.mMax.y - bounds.mMin.y),
+        f32 size = vec::Min(vec::Min(bounds.mMax.x - bounds.mMin.x, bounds.mMax.y - bounds.mMin.y),
                        bounds.mMax.z - bounds.mMin.z);
         f32 perSecond =
             vget_lane_f32(vrecpe_f32(vset_lane_f32(kFrameTimes[gFrameRateMode == 0], vdup_n_f32(1.0f), 0)), 0);
         f32 speed = size * 0.5f * perSecond;
-        fast = Min(kFastSpeed2, speed * speed);
+        fast = vec::Min(kFastSpeed2, speed * speed);
     }
     const Vec& v = found.mValue;
     if (v.x * v.x + v.y * v.y + v.z * v.z < fast)

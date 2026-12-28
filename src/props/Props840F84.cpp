@@ -8,23 +8,19 @@ AllocSize Fn_71006A357C(CInputStream& in) __asm__("Fn_71006A357C");
 AllocSize MeasureProps840F84(CInputStream& in) __asm__("Fn_7100840F84");
 
 // 0x7100840F84
-AllocSize MeasureProps840F84(CInputStream& in) {
+[[gnu::cold]] AllocSize MeasureProps840F84(CInputStream& in) {  // hot 1000000000
     AllocSize acc = {1, 0};
-    AllocSize r;
+    s32 n = ReadShortWide(in);
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
-        u32 id = ReadLongHot(in);
-        u16 size = ReadShortHot(in);
+    for (u32 i = 0; i < n; i++) {
+        u32 id = ReadLongRare(in);  // count 3000000000
+        u16 size = ReadShortRare(in);
         switch (id) {
         case 0x7375F223:
-            r = Fn_71006A357C(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;
-            }
+            acc.AddPartRarest(Fn_71006A357C(in));  // count 500000000
             break;
         default:
-            SkipHot(in, size);
+            SkipRare(in, size);  // count 3000000000
             break;
         }
     }

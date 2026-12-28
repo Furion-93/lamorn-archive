@@ -2,29 +2,29 @@
 #include "types.h"
 #include "main/Module.h"
 
-struct Entry2B98AC {
+struct Entry {
     u32 mId;
     u8 unk04[0x24];
 };
 
-struct Table2B98AC {
+struct Table {
     u8 unk00[0x190];
-    s32 mCount;            // 0x190
-    Entry2B98AC* mEntries;  // 0x198
+    s32 mCount;       // 0x190
+    Entry* mEntries;  // 0x198
 
-    bool Find(u32 id, Entry2B98AC* out);  // 0x71002B98AC
+    bool Find(u32 id, Entry* out) __asm__("_ZN11Table2B98AC4FindEjP11Entry2B98AC");  // 0x71002B98AC
 };
 
 // M: the original keeps the memcpy size in a register (mov w9 then mov x2) and puts the empty-table return
 // after the copy block.
 // 0x71002B98AC
-[[gnu::cold]] bool Table2B98AC::Find(u32 id, Entry2B98AC* out) {
+[[gnu::cold]] bool Table::Find(u32 id, Entry* out) {
     s64 n = mCount;
     if (n == 0)
         return false;
-    for (Entry2B98AC *e = mEntries, *end = mEntries + n; e != end; ++e) {
+    for (Entry *e = mEntries, *end = mEntries + n; e != end; ++e) {
         if (e->mId == id) {
-            CopyBytes(out, e, sizeof(Entry2B98AC));  // warm 300
+            CopyBytes(out, e, sizeof(Entry));  // warm 300
             return true;
         }
     }

@@ -1,8 +1,10 @@
 // Pushes the members of a crowd apart: for every member of the list the forward axes of the others within a radius are
 // added up (and taken from theirs). The offset of the member then moves along the mean of them, by the angle between it
 // and the member's own forward axis and by a scale from the settings. The places are those of a PlacesComponent (type
-// 0x7240E1B9, ui/CrowdRenderer.h). Names are guesses.
+// kTypeCrowdPlaces, ui/CrowdRenderer.h). Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "math/Constants.h"
 #include "util/FastMath.h"
 
 extern "C" f32 acosf(f32 x);
@@ -14,7 +16,6 @@ struct Mtx34 {
 extern const Mtx34 kIdentity __asm__("g_71013C0168");          // 0x71013C0168
 extern const f32 kMinSquaredMean __asm__("g_71013BE960");      // 0x71013BE960, smallest squared mean
 extern const f32 kMinSquaredDistance __asm__("g_71013BEEAC");  // 0x71013BEEAC
-extern const f32 kPi __asm__("g_71013BED30");                  // 0x71013BED30
 
 struct SpreadProps {
     u8 unk00[8];
@@ -31,7 +32,7 @@ struct CrowdSpread {
 };
 
 struct PlacesComponent {
-    static constexpr u32 kType = 0x7240E1B9;
+    static constexpr u32 kType = kTypeCrowdPlaces;
 
     u8 unk00[0x190];
     s32 mNumPlaces;  // 0x190

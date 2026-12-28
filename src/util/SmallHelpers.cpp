@@ -1,6 +1,6 @@
 // Small leaf helpers that the generators could not express. Names are guesses.
+#include "game/EntityWorld.h"
 #include "util/Opaque.h"
-#include "types.h"
 
 inline void* operator new(size_t, void* ptr) noexcept {
     return ptr;
@@ -55,14 +55,14 @@ struct ObjOwner {
     u8 unk00[0xA8];
     ObjTarget* mTarget;  // 0xA8
 };
-struct Obj7D9C00 {
+struct ModeValue {
     u8 unk000[0x22C];
     s32 mMode;  // 0x22C
 };
 
-float GetModeValue(Obj7D9C00* self, ObjOwner* owner) __asm__("fn_71007D9C00");
+float GetModeValue(ModeValue* self, ObjOwner* owner) __asm__("fn_71007D9C00");
 // 0x71007D9C00
-float GetModeValue(Obj7D9C00* self, ObjOwner* owner) {
+float GetModeValue(ModeValue* self, ObjOwner* owner) {
     ObjTarget* target = owner->mTarget;
     s32 mode = self->mMode;
     if (mode == 0)
@@ -72,35 +72,35 @@ float GetModeValue(Obj7D9C00* self, ObjOwner* owner) {
     return 0.0f;  // cold
 }
 
-struct Vec3FC1804 {
+struct PosVec {
     float x, y, z;
 };
-struct ObjFC1804Cfg {
+struct PosSourceConfig {
     u8 unk00[0x4A];
     bool mFlag;  // 0x4A
 };
-struct ObjFC1804 {
+struct PosSource {
     u8 unk00[0x30];
-    ObjFC1804Cfg* mCfg;  // 0x30
+    PosSourceConfig* mCfg;  // 0x30
     u8 unk38[0x28];
-    Vec3FC1804 mPos;     // 0x60
+    PosVec mPos;     // 0x60
 };
-ObjFC1804* UpdateFC1210(ObjFC1804* self) __asm__("Fn_7100FC1210");
-struct Vec3FC1804 UpdateFC153C(struct ObjFC1804* self) __asm__("Fn_7100FC153C");
+PosSource* UpdateFC1210(PosSource* self) __asm__("Fn_7100FC1210");
+struct PosVec UpdateFC153C(struct PosSource* self) __asm__("Fn_7100FC153C");
 
-Vec3FC1804 UpdateAndGetPos(ObjFC1804* self) __asm__("fn_7100FC1804");
+PosVec UpdateAndGetPos(PosSource* self) __asm__("fn_7100FC1804");
 // 0x7100FC1804
-[[gnu::cold]] Vec3FC1804 UpdateAndGetPos(ObjFC1804* self) {
+[[gnu::cold]] PosVec UpdateAndGetPos(PosSource* self) {
     if (self->mCfg->mFlag)
         return UpdateFC1210(self)->mPos;
     return UpdateFC153C(self);  // cold
 }
 
 void* Find8FE760(void* self) __asm__("Fn_71008FE760");
-struct Vec2_86F300 {
+struct EvalResult {
     float x, y;
 };
-Vec2_86F300 Eval(void* obj, u64 arg) __asm__("Fn_71002526BC");
+EvalResult Eval(void* obj, u64 arg) __asm__("Fn_71002526BC");
 
 float FindAndEval(void* self, u64 arg) __asm__("fn_710086F300");
 // 0x710086F300
@@ -113,8 +113,8 @@ float FindAndEval(void* self, u64 arg) {
 
 struct NodeItem {
     u8 unk00[8];
-    struct Obj5F2EE4* mA;  // 0x08
-    struct Obj5F2EE4* mB;  // 0x10
+    struct ValueNode* mA;  // 0x08
+    struct ValueNode* mB;  // 0x10
     u8 unk18[8];
 };
 struct NodeLink {
@@ -122,7 +122,7 @@ struct NodeLink {
     s32 mKind;   // 0x34
     s32 mIndex;  // 0x38
 };
-struct Obj5F2EE4 {
+struct ValueNode {
     u8 unk000[0xD0];
     NodeItem* mItems;  // 0x0D0
     u8 unk0D8[0x20];
@@ -132,33 +132,33 @@ struct Obj5F2EE4 {
 };
 
 // follows kind-4 links down to the object that holds the value
-float ResolveValue(Obj5F2EE4* self) __asm__("fn_71005F2EE4");
+float ResolveValue(ValueNode* self) __asm__("fn_71005F2EE4");
 // this function itself under another name, so that the recursion stays a tail call
-float ResolveValueTail(Obj5F2EE4* self) __asm__("Fn_71005F2EE4");
+float ResolveValueTail(ValueNode* self) __asm__("Fn_71005F2EE4");
 // 0x71005F2EE4
-float ResolveValue(Obj5F2EE4* self) {
+float ResolveValue(ValueNode* self) {
     NodeLink* link = self->mLink;
     if (link && link->mKind == 4) {
         s32 i = link->mIndex;
         NodeItem* item = &self->mItems[i];
-        Obj5F2EE4* b = item->mB;
-        Obj5F2EE4* a = item->mA;
-        Obj5F2EE4* n = b == nullptr ? a : b;
+        ValueNode* b = item->mB;
+        ValueNode* a = item->mA;
+        ValueNode* n = b == nullptr ? a : b;
         return ResolveValueTail(n);
     }
     return self->mValue;
 }
 
-struct Obj6F5D3C {
+struct FlagEntry {
     u8 unk00[0x28];
     bool mFlag;  // 0x28
 };
-Obj6F5D3C* Find6F5D3C(void* key) __asm__("Fn_71006F5D3C");
+FlagEntry* Find6F5D3C(void* key) __asm__("Fn_71006F5D3C");
 
 bool HasFlag(void* a0, void* a1, void* key) __asm__("fn_71006F5D04");
 // 0x71006F5D04
 bool HasFlag(void* a0, void* a1, void* key) {
-    Obj6F5D3C* obj = Find6F5D3C(key);
+    FlagEntry* obj = Find6F5D3C(key);
     return obj && obj->mFlag;
 }
 
@@ -182,17 +182,17 @@ void InitLayoutFrom(Layout* o, const s32* a, const u8* b, const s32* c, const s3
 }
 
 // a shared reference {object, control block (count at +8), extra}
-struct Obj4BA2DC {
+struct SharedHandle {
     void* mPtr;     // 0x00
     u8* mCtrl;      // 0x08
     u64 mExtra;     // 0x10
 };
-void Init4BA2DC(Obj4BA2DC* self, u8* a1, u64 a2);  // 0x71004BA2DC
+void Init4BA2DC(SharedHandle* self, u8* a1, u64 a2) __asm__("_Z10Init4BA2DCP9Obj4BA2DCPhm");  // 0x71004BA2DC
 
-Obj4BA2DC CopyAndInit(const Obj4BA2DC* src, u8* arg) __asm__("fn_71004BA2A0");
+SharedHandle CopyAndInit(const SharedHandle* src, u8* arg) __asm__("fn_71004BA2A0");
 // 0x71004BA2A0
-Obj4BA2DC CopyAndInit(const Obj4BA2DC* src, u8* arg) {
-    Obj4BA2DC r = *src;
+SharedHandle CopyAndInit(const SharedHandle* src, u8* arg) {
+    SharedHandle r = *src;
     if (r.mCtrl)
         __atomic_fetch_add((s32*)(r.mCtrl + 8), 1, __ATOMIC_SEQ_CST);  // cold
     Init4BA2DC(&r, arg, (u64)-1);
@@ -220,7 +220,7 @@ void* SelectBase(ObjInner** self, ObjSrc* src, s32 which) {
         u8 unk00[0x50];
         u8 mData[1];  // 0x50
     };
-    return (*(Table**)((u8*)*self + 0x6F0280))->mData;  // warm
+    return ((Table*)((EntityWorld*)*self)->mDrawContext)->mData;  // warm
 }
 
 struct PoolResult {
@@ -228,7 +228,7 @@ struct PoolResult {
     ~PoolResult();
 };
 struct NodePool;
-PoolResult BuildFromPool(NodePool* pool, const void* type, u64, u64) __asm__("fn_71001392A0");
+PoolResult BuildParamBlock(NodePool* pool, const void* type, u64, u64) __asm__("fn_71001392A0");
 void* EnsureType() __asm__("Fn_710029A8C0");
 extern u8 G_7101831BB8[] __asm__("g_7101831BB8");  // the static type that Fn_710029A8C0 sets up
 
@@ -236,15 +236,15 @@ void BuildTyped29A878(PoolResult* out, NodePool* pool) __asm__("Fn_710029A878");
 // 0x710029A878
 void BuildTyped29A878(PoolResult* out, NodePool* pool) {
     EnsureType();
-    new (out) PoolResult(BuildFromPool(pool, G_7101831BB8, 0, 0));
+    new (out) PoolResult(BuildParamBlock(pool, G_7101831BB8, 0, 0));
 }
 
 // result of fn_710022CE58 (in memory)
-struct Result22CE58 {
+struct BuildResult {
     u8 data[0x10];
-    ~Result22CE58();
+    ~BuildResult();
 };
-struct Obj22CE58 {
+struct BuildParams {
     u8 unk000[0xBA8];
     float mF3;    // 0xBA8
     float mF2;    // 0xBAC
@@ -257,18 +257,18 @@ struct Obj22CE58 {
     u8 unkBF8[0x10];
     u32 mA7;      // 0xC08
 };
-Result22CE58 Build22CE58(Obj22CE58* o, u64 a1, u64 a2, u32 a3, u32 a4, u32* a5, u32* a6, u32 a7, float f0,
+BuildResult Build22CE58(BuildParams* o, u64 a1, u64 a2, u32 a3, u32 a4, u32* a5, u32* a6, u32 a7, float f0,
                          float f1, float f2, float f3, s32 limit) __asm__("fn_710022CE58");
 
-Result22CE58 Build888FF0(Obj22CE58* o, u64 a1, u64 a2, u32 a3, float f0, float f1) __asm__("Fn_7100888FF0");
+BuildResult Build888FF0(BuildParams* o, u64 a1, u64 a2, u32 a3, float f0, float f1) __asm__("Fn_7100888FF0");
 // 0x7100888FF0
-Result22CE58 Build888FF0(Obj22CE58* o, u64 a1, u64 a2, u32 a3, float f0, float f1) {
+BuildResult Build888FF0(BuildParams* o, u64 a1, u64 a2, u32 a3, float f0, float f1) {
     return Build22CE58(o, a1, a2, a3, o->mA4, &o->mA5, &o->mA6, o->mA7, f0, f1, o->mF2, o->mF3, -1);
 }
 
-Result22CE58 Build6892E4(Obj22CE58* o, u64 a1, u64 a2, float f0, float f1) __asm__("fn_71006892E4");
+BuildResult Build6892E4(BuildParams* o, u64 a1, u64 a2, float f0, float f1) __asm__("fn_71006892E4");
 // 0x71006892E4
-Result22CE58 Build6892E4(Obj22CE58* o, u64 a1, u64 a2, float f0, float f1) {
+BuildResult Build6892E4(BuildParams* o, u64 a1, u64 a2, float f0, float f1) {
     return Build22CE58(o, a1, a2, o->mA3, o->mA4, &o->mA5, &o->mA6, o->mA7, f0, f1, o->mF2, o->mF3, -1);
 }
 
@@ -276,16 +276,16 @@ struct Opts {
     u64 v[4];
 };
 // returned through x8 (the caller's result goes straight on)
-struct Result1B5378 {
+struct RunResult {
     u64 v[2];
-    Result1B5378(const Result1B5378&);
+    RunResult(const RunResult&);
 };
-Result1B5378 Run1B5378(void* a0, u64 a1, u64 a2, void* a3, u32 a4, void* a5, u32 a6, u32 a7, Opts opts,
+RunResult Run1B5378(void* a0, u64 a1, u64 a2, void* a3, u32 a4, void* a5, u32 a6, u32 a7, Opts opts,
                        void* extra) __asm__("Fn_71001B5378");
 
-Result1B5378 Run8B3250(void* a0, u64 a1, u64 a2) __asm__("fn_71008B3250");
+RunResult Run8B3250(void* a0, u64 a1, u64 a2) __asm__("fn_71008B3250");
 // 0x71008B3250
-Result1B5378 Run8B3250(void* a0, u64 a1, u64 a2) {
+RunResult Run8B3250(void* a0, u64 a1, u64 a2) {
     return Run1B5378(a0, a1, a2, nullptr, 1, nullptr, 5, 0, Opts{}, nullptr);
 }
 
@@ -298,50 +298,50 @@ struct Range {
     float mMin;    // 0x64
     float mMax;    // 0x68
 };
-struct ResultD5ADE4 {
+struct SpanResult {
     u8 data[0x18];
-    ~ResultD5ADE4();
+    ~SpanResult();
 };
-ResultD5ADE4 Make(void* a, void* b, float from, float to) __asm__("Fn_7100D5ADE4");
+SpanResult Make(void* a, void* b, float from, float to) __asm__("Fn_7100D5ADE4");
 
 // the span [from, to] clamped to the range
-void MakeClamped(ResultD5ADE4* out, Range* range, float from, float to) __asm__("fn_7100DC42B0");
+void MakeClamped(SpanResult* out, Range* range, float from, float to) __asm__("fn_7100DC42B0");
 // 0x7100DC42B0
-void MakeClamped(ResultD5ADE4* out, Range* range, float from, float to) {
+void MakeClamped(SpanResult* out, Range* range, float from, float to) {
     float lo = range->mMin;
     float hi = range->mMax;
     from = lo - from >= 0.0f ? lo : from;
     to = from - to >= 0.0f ? from : to;
     to = to - hi >= 0.0f ? hi : to;
-    new (out) ResultD5ADE4(Make(Opaque(range)->mA, range->mB, from, to));
+    new (out) SpanResult(Make(Opaque(range)->mA, range->mB, from, to));
 }
 
-struct ItemE5D4 {
+struct ValueItem {
     u8 unk00[0x14];
     float mValue;  // 0x14
 };
-struct ArrayE5D4 {
+struct ValueItems {
     s32 mCount;
-    ItemE5D4* mData;
+    ValueItem* mData;
 };
 
 // average of the items' values, 0 without items
-float AverageValue(void* self, const ArrayE5D4* items) __asm__("fn_710112E5D4");
+float AverageValue(void* self, const ValueItems* items) __asm__("fn_710112E5D4");
 // 0x710112E5D4
-[[gnu::cold]] float AverageValue(void* self, const ArrayE5D4* items) {
+[[gnu::cold]] float AverageValue(void* self, const ValueItems* items) {
     s32 count = items->mCount;
     if (count == 0)
         return 0.0f;
     float sum = 0.0f;
-    for (const ItemE5D4* it = items->mData; it != items->mData + count; it++)
+    for (const ValueItem* it = items->mData; it != items->mData + count; it++)
         sum += it->mValue;
     return sum / (float)count;
 }
 
-struct Vec3B762C {
+struct DirVec {
     float x, y, z;
 };
-class ProviderB762C {
+class VecProvider {
 public:
     virtual void Unk00();
     virtual void Unk08();
@@ -349,41 +349,41 @@ public:
     virtual void Unk18();
     virtual void Unk20();
     virtual void Unk28();
-    virtual Vec3B762C Get(const Vec3B762C& v, float t);  // 0x30
-    virtual Vec3B762C GetDefault();                      // 0x38
+    virtual DirVec Get(const DirVec& v, float t);  // 0x30
+    virtual DirVec GetDefault();                   // 0x38
 };
-struct ObjB762C {
+struct VecProviderUser {
     u8 unk00[0x18];
     s32 mMode;                 // 0x18
     u8 unk1C[0x1C];
-    ProviderB762C* mProvider;  // 0x38
+    VecProvider* mProvider;  // 0x38
 };
 
-Vec3B762C GetB762C(ObjB762C* self, const Vec3B762C& v, float t) __asm__("fn_71012B762C");
+DirVec GetB762C(VecProviderUser* self, const DirVec& v, float t) __asm__("fn_71012B762C");
 // 0x71012B762C
-Vec3B762C GetB762C(ObjB762C* self, const Vec3B762C& v, float t) {
-    Vec3B762C r = v;
+DirVec GetB762C(VecProviderUser* self, const DirVec& v, float t) {
+    DirVec r = v;
     if (self->mMode == 1 && self->mProvider)
         r = self->mProvider->Get(v, t);
     return r;
 }
 
-struct InnerDF5C6C {
+struct RatioParts {
     u8 unk000[0x1F0];
     s32 mNum;    // 0x1F0
     u8 unk1F4[8];
     s32 mDen;    // 0x1FC
 };
-struct ObjDF5C6C {
+struct RatioSource {
     u8 unk00[8];
-    InnerDF5C6C* mInner;  // 0x08
+    RatioParts* mInner;  // 0x08
 };
 
 // the ratio mNum / mDen through the NEON reciprocal estimate (two Newton steps)
-bool GetRatio(void* self, const ObjDF5C6C* obj, void* unused, float* out) __asm__("fn_7100DF5C6C");
+bool GetRatio(void* self, const RatioSource* obj, void* unused, float* out) __asm__("fn_7100DF5C6C");
 // 0x7100DF5C6C
-bool GetRatio(void* self, const ObjDF5C6C* obj, void* unused, float* out) {
-    const InnerDF5C6C* inner = obj->mInner;
+bool GetRatio(void* self, const RatioSource* obj, void* unused, float* out) {
+    const RatioParts* inner = obj->mInner;
     __attribute__((neon_vector_type(2))) float d = {(float)inner->mDen, 1.0f};
     float num = (float)inner->mNum;
     __attribute__((neon_vector_type(2))) float r = __builtin_neon_vrecpe_v(d, 9);
@@ -393,35 +393,35 @@ bool GetRatio(void* self, const ObjDF5C6C* obj, void* unused, float* out) {
     return true;
 }
 
-struct Obj114E2B4 {
+struct TargetHolder {
     u8 unk00[0xF8];
     void* mTarget;  // 0xF8
 };
 void* GetE4D79C(void* target) __asm__("Fn_7100E4D79C");
 
-bool HasTarget(Obj114E2B4* self) __asm__("fn_710114E2B4");
+bool HasTarget(TargetHolder* self) __asm__("fn_710114E2B4");
 // 0x710114E2B4
-bool HasTarget(Obj114E2B4* self) {
+bool HasTarget(TargetHolder* self) {
     void* target = self->mTarget;
     return target && GetE4D79C(target);
 }
 
 // result of the hook (in memory)
-struct Result82BAEC {
+struct HookResult {
     void* mPtr;
-    ~Result82BAEC();
+    ~HookResult();
 };
-extern Result82BAEC (*gHook)() __asm__("g_7101832DE8");
+extern HookResult (*gHook)() __asm__("g_7101832DE8");
 
-Result82BAEC CallHook() __asm__("fn_710082BAEC");
+HookResult CallHook() __asm__("fn_710082BAEC");
 // 0x710082BAEC
-Result82BAEC CallHook() {
+HookResult CallHook() {
     if (gHook)
         return gHook();  // cold
-    return Result82BAEC{nullptr};
+    return HookResult{nullptr};
 }
 
-class Target11423F8 {
+class ForwardTarget {
 public:
     virtual void Unk00();
     virtual void Unk08();
@@ -442,7 +442,7 @@ public:
     virtual void Unk80();
     virtual u64 Call(u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, u64 s0, u64 s1, u64 s2);  // 0x88
 };
-class Target11450F0 {
+class SlotTarget {
 public:
     virtual void Unk00();
     virtual void Unk08();
@@ -463,17 +463,17 @@ public:
     virtual void Unk80();
     virtual bool Call(u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, u64 s0, u64 s1, u64 s2);  // 0x88
 };
-struct Obj11423F8 {
+struct Forwarder {
     u8 unk00[0x20];
-    Target11423F8* mTarget;  // 0x20
+    ForwardTarget* mTarget;  // 0x20
 };
 
-u64 Forward(Obj11423F8* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, u64 s0, u64 s1,
+u64 Forward(Forwarder* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, u64 s0, u64 s1,
             u64 s2) __asm__("fn_71011423F8");
 // 0x71011423F8
-u64 Forward(Obj11423F8* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, u64 s0, u64 s1,
+u64 Forward(Forwarder* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, u64 s0, u64 s1,
             u64 s2) {
-    if (Target11423F8* t = self->mTarget)
+    if (ForwardTarget* t = self->mTarget)
         return t->Call(a1, a2, a3, a4, a5, a6, a7, s0, s1, s2);
     return 0;
 }
@@ -510,18 +510,18 @@ PairListHolder MakePairListHolder(const PairListSelector* sel, s32 row, const Pa
 }
 
 // 0x71012B766C
-Vec3B762C GetDefaultB766C(ObjB762C* self) __asm__("fn_71012B766C");
-Vec3B762C GetDefaultB766C(ObjB762C* self) {
+DirVec GetDefaultB766C(VecProviderUser* self) __asm__("fn_71012B766C");
+DirVec GetDefaultB766C(VecProviderUser* self) {
     if (self->mMode == 1 && self->mProvider)
         return self->mProvider->GetDefault();
-    return Vec3B762C{0.0f, 0.0f, 0.0f};
+    return DirVec{0.0f, 0.0f, 0.0f};
 }
 
 struct Slot {
-    Target11450F0* mTarget;
+    SlotTarget* mTarget;
     u64 unk08;
 };
-struct Obj11450F0 {
+struct SlotForwarder {
     u8 unk00[0x18];
     s32 mCount;    // 0x18
     u8 unk1C[4];
@@ -529,10 +529,10 @@ struct Obj11450F0 {
     s32 mCurrent;  // 0x28
 };
 
-bool ForwardCurrent(Obj11450F0* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, u64 s0,
+bool ForwardCurrent(SlotForwarder* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, u64 s0,
                     u64 s1, u64 s2) __asm__("fn_71011450F0");
 // 0x71011450F0
-bool ForwardCurrent(Obj11450F0* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, u64 s0,
+bool ForwardCurrent(SlotForwarder* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, u64 s0,
                     u64 s1, u64 s2) {
     s32 i = self->mCurrent;
     if (i < 0 || i >= self->mCount)
@@ -553,23 +553,23 @@ struct Sel {
     u8 unk00[0xC];
     s32 mColumn;  // 0x0C
 };
-struct Result1F00D8 {
+struct GridResult {
     u32 data[0x15];
-    Result1F00D8(u32 value, u32 param) __asm__("Fn_71001F00D8");
+    GridResult(u32 value, u32 param) __asm__("Fn_71001F00D8");
 };
 
-Result1F00D8 MakeFromGrid(const Sel* sel, s32 row, const Src* src) __asm__("fn_7100EF538C");
+GridResult MakeFromGrid(const Sel* sel, s32 row, const Src* src) __asm__("fn_7100EF538C");
 // 0x7100EF538C
-Result1F00D8 MakeFromGrid(const Sel* sel, s32 row, const Src* src) {
+GridResult MakeFromGrid(const Sel* sel, s32 row, const Src* src) {
     u32 grid[3][2] = {
         {src->mGrid.v[0][0], src->mGrid.v[0][1]},
         {src->mGrid.v[1][0], src->mGrid.v[1][1]},
         {src->mGrid.v[2][0], src->mGrid.v[2][1]},
     };
-    return Result1F00D8(grid[row][sel->mColumn], src->mParam);
+    return GridResult(grid[row][sel->mColumn], src->mParam);
 }
 
-struct Vec2_63C2A4 {
+struct PlaneVec {
     float x, y;
 };
 union FloatBits {
@@ -588,14 +588,14 @@ static inline bool IsZeroBits(float f) {
 
 // a projected onto the direction of b, 0 for a zero b (M: equiv EQUAL; the zero test is one tst here, an
 // and/ccmp pair in the original)
-Vec2_63C2A4 Project(const Vec2_63C2A4& a, const Vec2_63C2A4& b) __asm__("fn_710063C2A4");
+PlaneVec Project(const PlaneVec& a, const PlaneVec& b) __asm__("fn_710063C2A4");
 // 0x710063C2A4
-Vec2_63C2A4 Project(const Vec2_63C2A4& a, const Vec2_63C2A4& b) {
+PlaneVec Project(const PlaneVec& a, const PlaneVec& b) {
     float lenSq = b.x * b.x + b.y * b.y;
     if (IsZeroBits(lenSq))
-        return Vec2_63C2A4{0.0f, 0.0f};
+        return PlaneVec{0.0f, 0.0f};
     float t = (a.x * b.x + a.y * b.y) / lenSq;
-    return Vec2_63C2A4{b.x * t, b.y * t};
+    return PlaneVec{b.x * t, b.y * t};
 }
 
 struct Request {
@@ -622,31 +622,33 @@ void OnRequestDone(u8 result, void* unused, Request* req) {
     req->mDone = true;
 }
 
-class Source10C1AB0 {
+class ValueSource {
 public:
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
     virtual void Unk18();
-    virtual float GetValue();  // 0x20
+    virtual float GetValue();         // 0x20
+    virtual float Advance(float dt);  // 0x28
 };
-class Sink10C1AB0 {
+class ValueSink {
 public:
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
     virtual void Unk18();
-    virtual void Unk20();
+    virtual void Advance(float dt);       // 0x20
     virtual void Unk28();
-    virtual void Unk30();
+    virtual void SetTarget(float value);  // 0x30, the value while time goes on
     virtual void Unk38();
     virtual void Unk40();
     virtual void Unk48();
     virtual void Unk50();
     virtual void Unk58();
-    virtual void SetValue(float value);  // 0x60
+    virtual void SetValue(float value);   // 0x60, the value at once
 };
-class Obj10C1AB0 {
+// passes a value from a source on to a sink
+class ValueLink {
 public:
     virtual void Unk00();
     virtual void Unk08();
@@ -656,14 +658,15 @@ public:
     virtual void Unk28();
     virtual void Refresh();  // 0x30
 
-    void Update();
+    void Update() __asm__("_ZN10Obj10C1AB06UpdateEv");            // 0x71010C1AB0
+    void Advance(float dt) __asm__("_ZN10Obj10C1B047AdvanceEf");  // 0x71010C1B04
     u8 unk08[0x18];
-    Source10C1AB0* mSource;  // 0x20
-    Sink10C1AB0* mSink;      // 0x28
+    ValueSource* mSource;  // 0x20
+    ValueSink* mSink;      // 0x28
 };
 
 // 0x71010C1AB0
-void Obj10C1AB0::Update() {
+void ValueLink::Update() {
     float value;
     if (mSource)
         value = mSource->GetValue();
@@ -674,6 +677,7 @@ void Obj10C1AB0::Update() {
 }
 
 // ---- a root node with a name and a path
+#include "math/Types.h"
 #include "util/String.h"
 
 struct RootNode {
@@ -699,7 +703,7 @@ struct Bits128 {
     u64 mWords[2];
     bool Test(s32 i) const { return (mWords[(u64)(s64)i / 64] >> i) & 1; }
 };
-struct ObjDA2018 {
+struct OptionalSlots {
     u8 unk00[8];
     Bits128 mHas;      // 0x08
     u8 unk18[8];
@@ -708,9 +712,9 @@ struct ObjDA2018 {
     u8 mSlot24[0x10];  // 0x40
 };
 
-void* GetSlot(ObjDA2018* self, s32 id) __asm__("fn_7100DA2018");
+void* GetSlot(OptionalSlots* self, s32 id) __asm__("fn_7100DA2018");
 // 0x7100DA2018
-void* GetSlot(ObjDA2018* self, s32 id) {
+void* GetSlot(OptionalSlots* self, s32 id) {
     Bits128 has = self->mHas;
     if (!has.Test(id))
         return nullptr;
@@ -723,32 +727,29 @@ void* GetSlot(ObjDA2018* self, s32 id) {
     return nullptr;
 }
 
-struct Vec3_69FDC4 {
-    f32 x, y, z;
-};
 struct Plane {
-    Vec3_69FDC4 n;
+    Vec3 n;
     f32 d;
 };
-f32 RayPlaneDistance(const Plane* plane, const Vec3_69FDC4* origin, const Vec3_69FDC4* dir)
+f32 RayPlaneDistance(const Plane* plane, const Vec3* origin, const Vec3* dir)
     __asm__("_Z22RayPlaneDistance69FDC4PK11Plane69FDC4PK11Vec3_69FDC4S4_");  // 0x710069FDC4
 
-struct ObjF8DE50 {
+struct PlaneObject {
     u8 unk00[0x44];
-    Vec3_69FDC4 mPoint;   // 0x44
-    Vec3_69FDC4 mNormal;  // 0x50
+    Vec3 mPoint;   // 0x44
+    Vec3 mNormal;  // 0x50
     u8 unk5C[0x10];
     bool mEnabled;        // 0x6C
 };
 
 // distance along the ray to the object's plane, 0 while disabled
-float RayDistance(const ObjF8DE50* self, const Vec3_69FDC4* origin, const Vec3_69FDC4* dir) __asm__("fn_7100F8DE50");
+float RayDistance(const PlaneObject* self, const Vec3* origin, const Vec3* dir) __asm__("fn_7100F8DE50");
 // 0x7100F8DE50
-float RayDistance(const ObjF8DE50* self, const Vec3_69FDC4* origin, const Vec3_69FDC4* dir) {
+float RayDistance(const PlaneObject* self, const Vec3* origin, const Vec3* dir) {
     if (!self->mEnabled)
         return 0.0f;
-    const Vec3_69FDC4& p = self->mPoint;
-    const Vec3_69FDC4& n = self->mNormal;
+    const Vec3& p = self->mPoint;
+    const Vec3& n = self->mNormal;
     Plane plane;
     plane.n = n;
     plane.d = p.x * n.x + p.y * n.y + p.z * n.z;
@@ -756,50 +757,14 @@ float RayDistance(const ObjF8DE50* self, const Vec3_69FDC4* origin, const Vec3_6
 }
 
 // ---- the same object, advanced by a time step
-class Source10C1B04 {
-public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual float Advance(float dt);  // 0x28
-};
-class Sink10C1B04 {
-public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Advance(float dt);    // 0x20
-    virtual void Unk28();
-    virtual void SetValue(float value);  // 0x30
-};
-
-class Obj10C1B04 {
-public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Refresh();  // 0x30
-
-    void Advance(float dt);
-    u8 unk08[0x18];
-    Source10C1B04* mSource;  // 0x20
-    Sink10C1B04* mSink;      // 0x28
-};
-
 // 0x71010C1B04
-void Obj10C1B04::Advance(float dt) {
+void ValueLink::Advance(float dt) {
     float value;
     if (mSource)
         value = mSource->Advance(dt);
     else
         value = 0.0f;  // cold
-    mSink->SetValue(value);
+    mSink->SetTarget(value);
     mSink->Advance(dt);
     Refresh();
 }
@@ -856,5 +821,5 @@ void BuildTyped289CAC(PoolResult* out, NodePool* pool) __asm__("fn_7100289CAC");
 // 0x7100289CAC
 void BuildTyped289CAC(PoolResult* out, NodePool* pool) {
     [[gnu::used]] static NodeType sType = {kTypeId, 1, TypeFn};  // cold
-    new (out) PoolResult(BuildFromPool(pool, &sType, 0, 0));
+    new (out) PoolResult(BuildParamBlock(pool, &sType, 0, 0));
 }

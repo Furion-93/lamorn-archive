@@ -79,6 +79,18 @@ std::atomic<bool> gValley{false};
 float SunThrough(const port::weather::Look& l) {
     return std::clamp((1.0f - l.rain) * (1.0f - 0.8f * l.sand) * (1.0f - 0.45f * l.cloud) * (1.0f + 0.35f * l.haze), 0.0f, 1.3f);
 }
+// the light of the bike: when the sun is low or down, or a storm takes the light
+port::biketune::Lamp LampFor(const port::weather::Look& l, const port::daytime::Sky& sky) {
+    port::biketune::Lamp lamp;
+    const float dark = sky.amount * std::clamp((0.10f - sky.sun[1]) / 0.12f, 0.0f, 1.0f), storm = std::clamp((std::max(l.sand, l.rain) - 0.3f) / 0.3f, 0.0f, 1.0f);
+    if (std::max(dark, storm) <= 0 || !port::biketune::LampNow(&lamp)) return {};
+    lamp.strength *= std::max(dark, 0.8f * storm);
+    lamp.dusty = std::clamp(0.12f + 0.5f * l.haze + 0.5f * l.sand + 0.45f * l.rain, 0.0f, 1.0f);
+    for (int i = 0; i < 3; i++) lamp.light[i] = 1 + (sky.ground[i] - 1) * sky.amount;
+    return lamp;
+}
+// how much of it does not reach the ground straight; the shadows of single clouds are the weather's own
+float Hidden(const port::weather::Look& l) { return std::clamp(0.25f * l.cloud + 0.35f * l.haze + 0.9f * l.sand + 0.75f * l.rain, 0.0f, 1.0f); }
 
 struct {
     u8* context = nullptr;  // null: drawn, or nothing to draw
@@ -88,6 +100,7 @@ struct {
     float sun = 0;  // strength of the light shafts
     bool moody = false;  // the light of the boss rush's rest room
     port::nvn::Mood mood;
+    port::biketune::Lamp lamp;  // the light at its front; strength 0: off
     int trail = 0;  // points of the light behind the bike
     uint32_t trailColour = 0;
     port::biketune::TrailPoint points[port::biketune::kTrail];
@@ -103,6 +116,7 @@ void Draw(u8* context) {
     if (!buffer) return;
     auto* const commands = reinterpret_cast<NVNcommandBuffer*>(buffer + 0x28);
     if (gNext.day) port::nvn::DrawSky(commands, gNext.view, gNext.sky);  // first: a trail shines at night too
+    if (gNext.lamp.strength > 0) port::nvn::DrawLamp(commands, gNext.view, gNext.lamp);
     if (gNext.trail) port::nvn::DrawTrail(commands, gNext.view, gNext.points, gNext.trail, gNext.trailColour);
     for (int i = 0; i < gNext.lights; i++) {
         const port::challenges::Light& l = gNext.light[i];
@@ -126,8 +140,8 @@ void GAME mp4x_weather(const u8* room, bool valley, bool paused, long long ms) {
     gValley = valley;
     if (room || !valley) gOutside = valley && !Roofed(room);
     const float seconds = last ? (float)(ms - last) * 0.001f : 0.0f;
-    port::weather::Update(seconds, gOutside, mp4x_scene_runs());
     port::daytime::Update(seconds, gOutside);
+    port::weather::Update(seconds, gOutside, mp4x_scene_runs(), port::daytime::SunAngle());
     last = ms;
 }
 
@@ -145,7 +159,7 @@ bool GAME mp4x_ground(u8* world, const float from[3], float length, float* heigh
 void GAME mp4x_weather_cover(u8* world, const double* at) {
     const float p[3] = {(float)at[0], (float)at[1], (float)at[2]};
     port::weather::Move(p);
-    port::daytime::UpdateRelief(p, RayDown, world);
+    port::daytime::UpdateRelief(p, RayDown, world, port::weather::Rains());  // lightning throws shadows too
     port::weather::UpdateCover(p, RayDown, world);
 }
 
@@ -170,8 +184,13 @@ void GAME __wrap_fn_7100135F98(u8* self, u8* context, u8* params, void* a3, cons
             gNext.day = port::daytime::Current(&gNext.sky);
             if (gNext.day) {
                 gNext.sun *= std::clamp(gNext.sky.sun[1] / 0.08f, 0.0f, 1.0f);
+                gNext.sky.hidden = gNext.weather ? Hidden(shown.look) : 0.0f;
                 for (int i = 0; i < 3; i++) shown.light[i] = 1 + ((gNext.sky.sky[i] + gNext.sky.ground[i]) * 0.5f - 1) * gNext.sky.amount;
             }
+            shown.sunlight = 1;
+            for (int i = 0; i < 3; i++) shown.sun[i] = gNext.day ? gNext.sky.sun[i] : kSun[i];
+            if (gNext.day) shown.sunlight = 1 + (std::clamp(gNext.sky.sun[1] / 0.12f, 0.0f, 1.0f) - 1) * gNext.sky.amount;
+            gNext.lamp = gNext.weather || gNext.day ? LampFor(gNext.weather ? shown.look : port::weather::Look{}, gNext.day ? gNext.sky : port::daytime::Sky{}) : port::biketune::Lamp{};
             gNext.moody = mp4x_bossrush_mood(&gNext.mood);
             gNext.trail = port::biketune::TrailNow(gNext.points, &gNext.trailColour);
             gNext.lights = port::challenges::Lights(gNext.light);

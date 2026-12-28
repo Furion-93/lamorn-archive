@@ -1,6 +1,6 @@
 // Fills a table with a pointer from the world (+0x6F0308) and the addresses of eleven exported
 // engine objects (reached through the GOT). Names are guesses.
-#include "types.h"
+#include "game/EntityWorld.h"
 
 extern ENGINE_API u8 gEngineObjectE60[];  // GOT entry 0x7101823E60
 extern ENGINE_API u8 gEngineObjectE68[];  // GOT entry 0x7101823E68
@@ -14,21 +14,16 @@ extern ENGINE_API u8 gEngineObjectE98[];  // GOT entry 0x7101823E98
 extern ENGINE_API u8 gEngineObjectEA0[];  // GOT entry 0x7101823EA0
 extern ENGINE_API u8 gEngineObjectEA8[];  // GOT entry 0x7101823EA8
 
-struct World89DBB8 {
-    u8 unk000000[0x6F0308];
-    void* mObject;  // 0x6F0308
-};
-
-struct ObjectTable89DBB8 {
+struct ObjectTable {
     void* mWorldObject;  // 0x00
     void* mObjects[11];  // 0x08
 
-    void Init(const World89DBB8* world);  // 0x710089DBB8
+    void Init(const EntityWorld* world) __asm__("_ZN17ObjectTable89DBB84InitEPK11World89DBB8");  // 0x710089DBB8
 };
 
 // 0x710089DBB8
-void ObjectTable89DBB8::Init(const World89DBB8* world) {
-    mWorldObject = world->mObject;
+void ObjectTable::Init(const EntityWorld* world) {
+    mWorldObject = world->mUnk6F0308;
     mObjects[0] = gEngineObjectE60;
     mObjects[1] = gEngineObjectE68;
     mObjects[2] = gEngineObjectE70;

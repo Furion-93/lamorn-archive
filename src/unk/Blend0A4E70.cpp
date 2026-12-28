@@ -1,10 +1,10 @@
-// Merges two {value, weight} pairs into another by mode: 0 copy, 1 replace when a new value beats
-// both old ones, 2 per-pair maximum, 3 accumulate. Names are guesses.
+// Merges two pairs of a weight and a value into others by mode: 0 copy, 1 replace both when a new weight beats both old
+// ones, 2 the greater weight wins in each pair, 3 sum up (each value times its weight). Names are guesses.
 #include "types.h"
 
 struct Pairs {
-    f32 v0, w0;
-    f32 v1, w1;
+    f32 mWeight0, mValue0;
+    f32 mWeight1, mValue1;
 };
 
 void Merge(Pairs* a, const Pairs* b, s32 mode) __asm__("_Z11Merge0A4E70P11Pairs0A4E70PKS_i");  // 0x71000A4E70
@@ -13,33 +13,34 @@ void Merge(Pairs* a, const Pairs* b, s32 mode) __asm__("_Z11Merge0A4E70P11Pairs0
 // 0x71000A4E70
 void Merge(Pairs* a, const Pairs* b, s32 mode) {  // hot
     if (mode == 3) {
-        a->v0 = b->v0 + a->v0;
-        a->w0 = b->w0 * b->v0 + a->w0;
-        a->v1 = b->v1 + a->v1;
-        a->w1 = b->w1 * b->v1 + a->w1;
+        a->mWeight0 = b->mWeight0 + a->mWeight0;
+        a->mValue0 = b->mValue0 * b->mWeight0 + a->mValue0;
+        a->mWeight1 = b->mWeight1 + a->mWeight1;
+        a->mValue1 = b->mValue1 * b->mWeight1 + a->mValue1;
     } else if (mode == 2) {  // cold
-        if (b->v0 > a->v0) {  // cold
-            a->v0 = b->v0;  // cold
-            a->w0 = b->w0;  // cold
+        if (b->mWeight0 > a->mWeight0) {  // cold
+            a->mWeight0 = b->mWeight0;  // cold
+            a->mValue0 = b->mValue0;  // cold
         }
-        if (b->v1 > a->v1) {  // cold
-            a->v1 = b->v1;  // cold
-            a->w1 = b->w1;  // cold
+        if (b->mWeight1 > a->mWeight1) {  // cold
+            a->mWeight1 = b->mWeight1;  // cold
+            a->mValue1 = b->mValue1;  // cold
         }
     } else if (mode == 1) {  // cold
-        f32 bv0 = b->v0;  // cold
-        f32 av0 = a->v0;  // cold
-        f32 av1 = a->v1;  // cold
-        if ((bv0 > av0 && bv0 > av1) || (b->v1 > av0 && b->v1 > av1)) {  // cold
-            a->v0 = bv0;  // cold
-            a->w0 = b->w0;  // cold
-            a->v1 = b->v1;  // cold
-            a->w1 = b->w1;  // cold
+        f32 newWeight0 = b->mWeight0;  // cold
+        f32 oldWeight0 = a->mWeight0;  // cold
+        f32 oldWeight1 = a->mWeight1;  // cold
+        if ((newWeight0 > oldWeight0 && newWeight0 > oldWeight1) ||  // cold
+            (b->mWeight1 > oldWeight0 && b->mWeight1 > oldWeight1)) {  // cold
+            a->mWeight0 = newWeight0;  // cold
+            a->mValue0 = b->mValue0;  // cold
+            a->mWeight1 = b->mWeight1;  // cold
+            a->mValue1 = b->mValue1;  // cold
         }
     } else if (mode == 0) {  // cold
-        a->v0 = b->v0;  // cold
-        a->w0 = b->w0;  // cold
-        a->v1 = b->v1;  // cold
-        a->w1 = b->w1;  // cold
+        a->mWeight0 = b->mWeight0;  // cold
+        a->mValue0 = b->mValue0;  // cold
+        a->mWeight1 = b->mWeight1;  // cold
+        a->mValue1 = b->mValue1;  // cold
     }
 }

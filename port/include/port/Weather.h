@@ -15,28 +15,54 @@ struct Look {  // 0..1 each
     float rain = 0;   // with a dark sky
     float wind = 0.1f;
     float flash = 0;  // lightning
+    float wet = 0;    // the ground, for some minutes after the rain
 };
+
+// A storm that crosses the desert with the wind: an ellipse on the ground, seen from afar. She can ride into it or away from it
+struct Storm {
+    float at[2] = {};              // its middle, x and z in the world
+    float length = 1, width = 1;   // half of it along the wind and across, meters
+    float sand = 0, rain = 0;      // 0..1; both 0: there is none
+};
+
+// What the choice of the weather depends on
+struct Climate {
+    static constexpr float kNoSun = 1000;
+    float angle = kNoSun;  // of the sun (daytime::Clock), kNoSun: the time of day is off
+    int often = 1;         // the setting: 0 rarely, 1, 2 often
+};
+int Weight(Kind kind, const Climate& climate);  // haze belongs to the morning, sand to the afternoon, thunder to the evening
 
 // What the weather does over time. The same seed and steps give the same weather
 class Forecast {
 public:
     explicit Forecast(uint32_t seed) : mSeed(seed | 1) {}
     // setting: as above; outside: she is under the open sky; calm: a cutscene, which shows no more than a part of a storm
-    void Step(float seconds, int setting, bool outside, bool calm);
-    Look Now() const;  // what is to be seen: nothing inside
+    void Step(float seconds, int setting, bool outside, bool calm, const Climate& climate = {});
+    void At(float x, float z) { mAt[0] = x, mAt[1] = z; }  // where she is
+    Look Now() const;    // what is to be seen where she is: nothing inside
+    Storm Cell() const;  // the one that crosses the desert; none for a chosen kind, which is everywhere
     Kind Current() const { return mKind; }
     float DriftX() const { return mDrift; }  // how far the wind has carried the clouds and the sand
-    float StrikeAt() const { return mAzimuth; }
+    const float* Strike() const { return mStrike; }  // x and z in the world
+    float StrikeAway() const;                        // meters from her
     int Strikes() const { return mStrikes; }
 
 private:
     float Random();  // 0..1
-    void Choose();
+    void Choose(const Climate& climate);
+    void Send();                 // a storm on its way
+    float Away() const;          // meters from her to its edge, below 0 inside
     uint32_t mSeed;
     Kind mKind = kClear;
     int mSetting = 0;
-    float mLeft = 0, mOpen = 0, mCalm = 0, mDrift = 0, mNextStrike = 5, mSinceStrike = 100, mAzimuth = 0;
+    float mLeft = 0, mOpen = 0, mCalm = 0, mDrift = 0, mNextStrike = 5, mSinceStrike = 100;
+    float mAt[2] = {}, mStrike[2] = {};
+    Storm mStorm;
+    float mPower = 0, mAge = 0;  // of the storm; power 0: there is none
+    bool mEnds = false, mAfterStorm = false;
     int mStrikes = 0;
+    float mWet = 0;
     Look mLook;
 };
 
@@ -85,15 +111,20 @@ private:
 // The running game. Update, Hold: the thread that steps the world, which also keeps the weather alive: no world, no weather. Current, AddSound: any other
 struct Shown {
     Look look;
-    float time = 0, drift = 0, strikeAt = 0;
+    float time = 0, drift = 0;
+    Storm storm;
+    float strike[2] = {};  // where the last lightning struck, x and z
+    float dense = 1;       // more than 1: a strong storm lets her see less far
     float leanX = 0, leanZ = 0, sandAt = 0, rainFlow = 0, sandFlow = 0;  // Air
     float light[3] = {1, 1, 1};  // of the time of day, on clouds and dust
+    float sun[3] = {-0.906f, 0.423f, 0.016f}, sunlight = 1;  // the way to it, and how much of it the time of day has
 };
-void Update(float seconds, bool outside, bool calm);
+void Update(float seconds, bool outside, bool calm, float sun = Climate::kNoSun);  // sun: its angle, as in Climate
 void Hold();  // instead of it behind the pause menu: the picture stays, the sound goes
 void Move(const float at[3]);  // after Update, the same step
-void UpdateCover(const float at[3], Cover::Ray ray, void* world);  // after Update; does nothing without rain
+void UpdateCover(const float at[3], Cover::Ray ray, void* world);  // after Update; does nothing on dry ground
 bool CoverNow(uint32_t* version, float heights[Cover::kSize * Cover::kSize]);  // false: still that version
+bool Rains();  // somewhere in the desert, or the ground is still wet
 bool Current(Shown* shown);  // once per image. false: nothing to draw
 // wind, rain and thunder, made here: the game has no such sounds in this place. Added to a frame of samples for the left and the right front
 void AddSound(float* left, float* right, int count, int rate);

@@ -1,14 +1,14 @@
 // The matrix of a transform node (include/math/Transform.h). Names are guesses.
+#include "math/Directions.h"
 #include "math/Transform.h"
 #include "util/Product.h"
 
-extern const Matrix34 kIdentityMatrix34;  // 0x71013C0168
 extern "C" void* memcpy(void* dst, const void* src, size_t n);
 
 void BuildNodeMatrix(OptionalMatrix34* out, TransformSource* source, const TransformNode* node) {
     if (node->mMode == 0) {
         bool wasValid = out->mValid;
-        memcpy(&out->mMatrix, &kIdentityMatrix34, sizeof(Matrix34));
+        memcpy(&out->mMatrix, &kIdentityMatrix, sizeof(Matrix34));
         if (!wasValid)
             out->mValid = 1;
     } else if (node->mMode == 2) {

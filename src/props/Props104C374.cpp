@@ -2,17 +2,17 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-u32 Fn_7100A7C520(CInputStream& in) __asm__("Fn_7100A7C520");
-u32 Fn_7100A7C560(CInputStream& in) __asm__("Fn_7100A7C560");
+u32 ReadEnumA7C520(CInputStream& in) __asm__("Fn_7100A7C520");
+u32 ReadEnumA7C560(CInputStream& in) __asm__("Fn_7100A7C560");
 
 struct Props104C374 {
     u8 _00[0x8];
-    StreamString mUnk08;  // 0x08
-    u32 mUnk20;           // 0x20
-    u32 mUnk24;           // 0x24
-    f32 mUnk28;           // 0x28
-    f32 mUnk2C;           // 0x2C
-    bool mUnk30;          // 0x30
+    StreamString mString08;  // 0x08
+    u32 mEnum20;             // 0x20
+    u32 mEnum24;             // 0x24
+    f32 mUnk28;              // 0x28
+    f32 mUnk2C;              // 0x2C
+    bool mUnk30;             // 0x30
 };
 
 void ReadProps104C374(Props104C374* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710104C374");
@@ -25,10 +25,10 @@ void ReadProps104C374(Props104C374* p, CInputStream& in, const LooseDataScope& s
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0x0E58F65F:
-            ReadString(&p->mUnk08, in, scope);  // count 10000
+            ReadString(&p->mString08, in, scope);  // count 10000
             break;  // count 10000
         case 0xE11CC754:
-            p->mUnk24 = Fn_7100A7C520(in);  // count 10000
+            p->mEnum24 = ReadEnumA7C520(in);  // count 10000
             break;  // count 10000
         case 0x8C95EBB5:
             ReadFloat(&p->mUnk28, in, scope);  // count 10000
@@ -40,7 +40,7 @@ void ReadProps104C374(Props104C374* p, CInputStream& in, const LooseDataScope& s
             ReadBool(&p->mUnk30, in, scope);  // count 10000
             break;  // count 10000
         case 0x25130E44:
-            p->mUnk20 = Fn_7100A7C560(in);  // count 10000
+            p->mEnum20 = ReadEnumA7C560(in);  // count 10000
             break;  // count 10000
         default:
             in.Skip(size);  // count 10000

@@ -6,8 +6,8 @@ u32 ReadEnum723130(CInputStream& in) __asm__("_Z14ReadEnum723130R12CInputStream"
 
 struct Props722F5C {
     u8 _00[0x8];
-    u32 mUnk08;   // 0x08
-    u32 mUnk0C;   // 0x0C
+    u32 mEnum08;  // 0x08
+    u32 mEnum0C;  // 0x0C
     bool mUnk10;  // 0x10
 };
 
@@ -21,10 +21,10 @@ void ReadProps722F5C(Props722F5C* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShortInline();  // inline ReadShortInline
         switch (id) {
         case 0x99BEBE6B:
-            p->mUnk0C = ReadEnum723130(in);
+            p->mEnum0C = ReadEnum723130(in);
             break;
         case 0x9C44EA38:
-            p->mUnk08 = ReadEnum723130(in);
+            p->mEnum08 = ReadEnum723130(in);
             break;
         case 0x9C9E946D:
             ReadBool(&p->mUnk10, in, scope);

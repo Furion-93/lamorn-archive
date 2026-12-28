@@ -19,9 +19,9 @@ struct Placement {
 
 class AimPair {
 public:
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
+    virtual void Unk00();
+    virtual void Unk08();
+    virtual void Unk10();
     virtual Placement* GetAimer();   // +0x18
     virtual Placement* GetTarget();  // +0x20
 };
@@ -54,9 +54,7 @@ struct OptionalPoint {
     OptionalPoint(const OptionalPoint&);
 };
 
-extern const f32 kEpsilon __asm__("g_71013BEEAC");          // 0x71013BEEAC, 1e-5
 extern const f32 kShortLength __asm__("g_71013BEE0C");      // 0x71013BEE0C, 1e-4
-extern const f32 kTurnsPerRadian __asm__("g_71013BEE04");   // 0x71013BEE04, 1 / 2pi
 
 extern "C" void* memcpy(void* dst, const void* src, size_t size);
 extern "C" f32 acosf(f32);
@@ -99,7 +97,7 @@ static inline f32 AngleBetween(const AudioVec3& dir, const AudioVec3& toTarget) 
     if (!(targetLength > kMinLength))
         return 0.0f;
     f32 cosine = (toTarget.y * dir.y + dir.x * toTarget.x + dir.z * toTarget.z) / (dirLength * targetLength);
-    return acosf(vec::Clamp(cosine, -1.0f, 1.0f)) * kTurnsPerRadian * 360.0f;
+    return acosf(vec::Clamp(cosine, -1.0f, 1.0f)) * kInvTwoPi * 360.0f;
 }
 
 static inline f32 WeightOfAngle(const AimWeightSettings* settings, f32 angle) {

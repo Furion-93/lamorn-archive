@@ -12,7 +12,7 @@ struct IdSlot {
     u64 mExtra;
 };
 
-struct IdSlotOwner76E104 {
+struct IdSlotOwner {
     u8 unk00[0x1D0];
     s32 mCount;      // 0x1D0
     u8 unk1D4[4];
@@ -22,7 +22,7 @@ struct IdSlotOwner76E104 {
 };
 
 // 0x710076E104
-IdEntry* IdSlotOwner76E104::Find(s32 id) {
+IdEntry* IdSlotOwner::Find(s32 id) {
     for (IdSlot *it = mSlots, *end = it + mCount; it != end; ++it) {
         if (it->mEntry->mId == id)
             return it->mEntry;

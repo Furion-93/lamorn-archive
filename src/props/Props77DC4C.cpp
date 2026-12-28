@@ -7,11 +7,11 @@ void Fn_710077DE90(void* out, CInputStream& in, const LooseDataScope& scope) __a
 
 struct Props77DC4C {
     u8 _00[0x8];
-    StreamGuid mUnk08;    // 0x08
-    u8 mUnk18[0x20];      // 0x18
-    StreamString mUnk38;  // 0x38
-    u8 mUnk50[0x20];      // 0x50
-    bool mUnk70;          // 0x70
+    StreamGuid mGuid08;      // 0x08
+    u8 mUnk18[0x20];         // 0x18
+    StreamString mString38;  // 0x38
+    u8 mUnk50[0x20];         // 0x50
+    bool mUnk70;             // 0x70
 };
 
 void ReadProps77DC4C(Props77DC4C* p, CInputStream& in, const LooseDataScope& scope);
@@ -27,7 +27,7 @@ void ReadProps77DC4C(Props77DC4C* p, CInputStream& in, const LooseDataScope& sco
             {
                 StreamGuid tmp;
                 ReadGuid(&tmp, &in);
-                p->mUnk08 = tmp;
+                p->mGuid08 = tmp;
             }
             break;
         case 0x5798F885:
@@ -40,7 +40,7 @@ void ReadProps77DC4C(Props77DC4C* p, CInputStream& in, const LooseDataScope& sco
             Fn_710053A930(&p->mUnk50, in, scope);
             break;
         case 0x9A62BD47:
-            ReadString(&p->mUnk38, in, scope);
+            ReadString(&p->mString38, in, scope);
             break;
         default:
             in.Skip(size);

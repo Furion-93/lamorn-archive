@@ -6,7 +6,7 @@ void ReadProperties37B400(void* out, CInputStream& in, const LooseDataScope& sco
     __asm__("_Z20ReadProperties37B400P16Properties37B400R12CInputStream");
 
 struct Props37B11C {
-    u8 mUnk00[0x10];    // 0x00
+    u8 mProps00[0x10];  // 0x00
     StreamVec4 mUnk10;  // 0x10
     StreamVec3 mUnk20;  // 0x20
     u32 mUnk2C;         // 0x2C
@@ -23,7 +23,7 @@ void ReadProps37B11C(Props37B11C* p, CInputStream& in, const LooseDataScope& sco
         u16 size = ReadShortHot(in);
         switch (id) {
         case 0xAE893172:
-            ReadProperties37B400(&p->mUnk00, in, scope);
+            ReadProperties37B400(&p->mProps00, in, scope);
             break;
         case 0xFD41DC4B:
             p->mUnk2C = ReadLongHot(in);

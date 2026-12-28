@@ -2,15 +2,15 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-void Fn_710061A140(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710061A140");
+void ReadSharedList61A140(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710061A140");
 
 struct Props7F0184 {
     u8 _00[0x8];
-    StreamGuid mUnk08;    // 0x08
-    StreamString mUnk18;  // 0x18
-    IdAndGuid mUnk30;     // 0x30
+    StreamGuid mAsset08;     // 0x08
+    StreamString mString18;  // 0x18
+    IdAndGuid mIdGuid30;     // 0x30
     u8 _44[0x4];
-    u8 mUnk48[0x1];       // 0x48
+    u8 mList48[0x1];         // 0x48
 };
 
 void ReadProps7F0184(Props7F0184* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007F0184");
@@ -26,21 +26,21 @@ void ReadProps7F0184(Props7F0184* p, CInputStream& in, const LooseDataScope& sco
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mAsset08 = tmp;
             }
             break;
         case 0x5F843598:
-            ReadString(&p->mUnk18, in, scope);
+            ReadString(&p->mString18, in, scope);
             break;
         case 0x4510D848:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk30 = tmp;
+                p->mIdGuid30 = tmp;
             }
             break;
         case 0x27CD1ACF:
-            Fn_710061A140(&p->mUnk48, in, scope);
+            ReadSharedList61A140(&p->mList48, in, scope);
             break;
         default:
             in.Skip(size);

@@ -24,27 +24,27 @@ struct Source {
     SourceVtbl* mVtbl;
 };
 
-struct Owner52755C {
+struct Owner {
     u8 _00[0xE0];
     u8 mMember[0x470 - 0xE0];  // 0xE0
     Source* mSource;           // 0x470
 };
 
 struct Helper52755C {
-    const void* mVtable;     // 0x00
-    void* mContext;          // 0x08
-    Owner52755C* mOwner;     // 0x10
-    void* mMember;           // 0x18
-    void* mTarget;           // 0x20
-    bool mActive;            // 0x28
-    bool mUnk29;             // 0x29
+    const void* mVtable;  // 0x00
+    void* mContext;       // 0x08
+    Owner* mOwner;        // 0x10
+    void* mMember;        // 0x18
+    void* mTarget;        // 0x20
+    bool mActive;         // 0x28
+    bool mUnk29;          // 0x29
 
-    Helper52755C(Owner52755C* owner, void* context);  // 0x710052755C
+    Helper52755C(Owner* owner, void* context) __asm__("_ZN12Helper52755CC2EP11Owner52755CPv");  // 0x710052755C
 };
 
 // m: the original stores the vtable/context pair one instruction later (scheduling only).
 // 0x710052755C
-Helper52755C::Helper52755C(Owner52755C* owner, void* context)
+Helper52755C::Helper52755C(Owner* owner, void* context)
 {
     mMember = owner->mMember;
     mVtable = kVtable;

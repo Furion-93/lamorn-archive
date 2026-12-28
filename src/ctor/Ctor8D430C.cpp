@@ -19,10 +19,10 @@ void Fn_71008D430C(Obj8D430C* self, Arg1_8D430C* a1) __asm__("Fn_71008D430C");
 
 // 0x71008D430C
 void Fn_71008D430C(Obj8D430C* self, Arg1_8D430C* a1) {
-    alignas(4) u8 loc4[0xC];
-    u8* r0 = (u8*)Fn_7100864B10(self->mUnk00, (u64)self->mUnk08);
-    f32 v2 = a1->mUnk14;
-    At<u64>(loc4, 0) = At<u64>(a1, 0xC);
-    At<f32>(loc4, 0x8) = v2;
-    RotateVector(r0 + 0x235F0, loc4);
+    struct Vec {
+        f32 x, y, z;
+    };
+    u8* base = (u8*)Fn_7100864B10(self->mUnk00, self->mUnk08) + 0x235F0;
+    Vec v = {At<f32>(a1, 0xC), At<f32>(a1, 0x10), At<f32>(a1, 0x14)};
+    RotateVector(base, &v);
 }

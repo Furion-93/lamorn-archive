@@ -2,23 +2,23 @@
 // destroys the object (vtable +0x08). Names are guesses.
 #include "types.h"
 
-struct Counted729814 {
+struct Counted {
     virtual void _v00();
     virtual void Destroy();  // 0x08
     s32 mRefCount;           // 0x08
 };
 
-struct Holder729814 {
+struct Holder {
     u8 _00[0x10];
-    Counted729814* mPtr;  // 0x10
+    Counted* mPtr;  // 0x10
 
-    void Set(Counted729814* p);  // 0x7100729814
+    void Set(Counted* p) __asm__("_ZN12Holder7298143SetEP13Counted729814");  // 0x7100729814
 };
 
 // M: clang threads the null check of the new pointer into the same-pointer test and duplicates the release.
 // 0x7100729814
-void Holder729814::Set(Counted729814* p) {
-    Counted729814* old = mPtr;
+void Holder::Set(Counted* p) {
+    Counted* old = mPtr;
     if (old == p)
         return;
     if (old && --old->mRefCount <= 0)

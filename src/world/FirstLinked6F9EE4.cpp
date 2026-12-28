@@ -11,7 +11,7 @@ extern StateId gStateControlBeamReleased __asm__("g_71019E99BC");  // 0x71019E99
 void SendStateFrom(CEntityComponent* self, StateId state, StateContext* ctx, SenderInfo* sender);  // 0x710050B0E0
 
 // AnimateLoop, but called and not jumped to
-void AnimateLoopAndReturn(void* animator, LinkWorldFL* world, u32 message, void* arg, s32 slot, f32 value)
+void AnimateLoopAndReturn(void* animator, EntityWorld* world, u32 message, void* arg, s32 slot, f32 value)
     __asm__("Fn_7100153C3C");  // 0x7100153C3C
 
 struct Entity {
@@ -26,14 +26,14 @@ struct ChargingGun : LinkEntityFL {
 };
 
 // whether PlayerGunProps::mControlBeam is more than 0
-bool HasControlBeam(ChargingGun* self, LinkWorldFL* world) __asm__("Fn_71006FA0D8");  // 0x71006FA0D8
+bool HasControlBeam(ChargingGun* self, EntityWorld* world) __asm__("Fn_71006FA0D8");  // 0x71006FA0D8
 
-void GunChargeLoop(ChargingGun* self, LinkWorldFL* world, u32 message, void* arg, f32 value)
+void GunChargeLoop(ChargingGun* self, EntityWorld* world, u32 message, void* arg, f32 value)
     __asm__("_Z21SendFirstLinked6F9EE4P12Sender6F9EE4P11LinkWorldFLjPvf");  // 0x71006F9EE4
 
 // m: only the order of the two compares differs (the original tests 2 first but lays out case 0 first)
 // 0x71006F9EE4
-void GunChargeLoop(ChargingGun* self, LinkWorldFL* world, u32 message, void* arg, f32 value) {
+void GunChargeLoop(ChargingGun* self, EntityWorld* world, u32 message, void* arg, f32 value) {
     if (GunArm* arm = FindGunArm((PlayerGun*)self, world)) {
         void** animator = arm->mAnimator;
         switch (message) {

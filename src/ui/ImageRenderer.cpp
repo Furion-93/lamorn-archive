@@ -5,6 +5,7 @@
 #include "ui/ImageRenderer.h"
 
 #include "ui/QuadNodeDesc.h"
+#include "ui/SceneCalls.h"
 #include "ui/SetNodeDrawn.h"
 #include "util/VectorInsert.h"
 
@@ -39,10 +40,7 @@ void SetPicture(QuadNode* node, const u32* picture) __asm__("Fn_7101154610");  /
 
 extern ENGINE_API const void* const vt_AssetRequest[] __asm__("gAssetEntryVt53DBCC");  // GOT entry 0x7101823BD8
 
-void ReportLoaded(void* a0, u32 component, void* a2, u32 a3) __asm__("Fn_71006878C0");  // 0x71006878C0
-
 // ~ImageRenderer
-void DestroyImageRenderer(ImageRenderer* self) __asm__("_ZN13ImageRendererD2Ev");
 // 0x71005BBEA4
 void DestroyImageRenderer(ImageRenderer* self) {
     DestroyMembers(self);  // inline DestroyMembers
@@ -129,7 +127,7 @@ void ImageRenderer::Unload(StateContext* ctx, CEntityComponent* owner) {
         }
         Drop(&mNode);
     }
-    RemoveRenderer((RendererList*)((u8*)owner->mEntity + 0xF8), this);
+    RemoveRenderer((RendererList*)(owner->mEntity->renderers), this);
 }
 
 // 0x7101156128
@@ -582,8 +580,8 @@ struct Bounds2 {
 // 0x71001215F8
 void QuadRenderer::MakeNode(AssetGuid texture, StateContext* ctx, CEntityComponent* owner, const AssetGuid* material) {
     if ((texture.mData[0] | texture.mData[1]) == 0) {
-        ReportLoaded((u8*)ctx + 0x38, owner->mId, nullptr, 0);  // cold
-        return;  // cold
+        RequestDelete(EntitiesOf(ctx), owner->mId, nullptr, 0);  // cold
+        return;                                                  // cold
     }
     const QuadSource* source = GetSource();
     EntityInfo* entity = owner->mEntity;
@@ -601,7 +599,7 @@ void QuadRenderer::MakeNode(AssetGuid texture, StateContext* ctx, CEntityCompone
     desc.mLoader = gAssetLoader;
     desc.mTexture = texture;
     desc.mMaterial = *material;
-    memcpy(desc.mSceneKey, (u8*)entity->calls + 0x10, sizeof(desc.mSceneKey));
+    memcpy(desc.mSceneKey, entity->calls->mSceneKey, sizeof(desc.mSceneKey));
     desc.mUnk5C = source->mUnk38;
     desc.mUnk60 = !(__builtin_fabsf(source->mUnk38) < kEpsilon);
     memcpy(desc.mScale, GetPlacement(owner)->mScale, sizeof(desc.mScale));

@@ -8,17 +8,17 @@ struct Item {
     u8 unk02[6];
 };
 
-struct List1EFCEC {
+struct List {
     u8 unk00[0x20];
     s32 mCount;         // 0x20
     Item* mItems;  // 0x28
 
-    bool Kind1BeforeLast() const;  // 0x71001EFCEC
+    bool Kind1BeforeLast() const __asm__("_ZNK10List1EFCEC15Kind1BeforeLastEv");  // 0x71001EFCEC
 };
 
 // M: the original runs the loop on 32-bit counters (index + 1) and puts the empty return last.
 // 0x71001EFCEC
-bool List1EFCEC::Kind1BeforeLast() const {
+bool List::Kind1BeforeLast() const {
     s32 i = 0;
     for (; i < mCount - 1; i++) {
         if (mItems[i].mKind == 1)  // warm 300

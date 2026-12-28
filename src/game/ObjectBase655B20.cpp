@@ -12,10 +12,10 @@ extern RefCounted gNullResource655B20 __asm__("gNullResource");
 struct Color4 {
     f32 r, g, b, a;
 };
-struct Init655B20 {
+struct Init {
     u64 a, b, c;
 };
-extern const Init655B20 gInit __asm__("g_710199BAD4");
+extern const Init gInit __asm__("g_710199BAD4");
 
 struct KeyedRef {
     u8* key;
@@ -36,9 +36,9 @@ struct ObjectBase {
     u8 mPad084[0xB4 - 0x84];
     u8 mUnk0B4;              // 0x0B4
     u8 mPad0B5[3];
-    Init655B20 mInit;        // 0x0B8
-    u64 mUnk0D0;             // 0x0D0
-    RefCounted* mRefD8;      // 0x0D8
+    Init mInit;          // 0x0B8
+    u64 mUnk0D0;         // 0x0D0
+    RefCounted* mRefD8;  // 0x0D8
 
     ObjectBase(const KeyedRef& ref) __asm__("_ZN16ObjectBase655B20C2ERK14KeyedRef655B20");  // 0x7100655B20
 };

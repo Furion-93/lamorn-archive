@@ -3,8 +3,8 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-AllocSize Fn_71005C1514(CInputStream& in) __asm__("Fn_71005C1514");
-AllocSize Fn_71007F5A20(AllocSize* acc, CInputStream& in, u16 size) __asm__("Fn_71007F5A20");
+AllocSize MeasureProps5C1514(CInputStream& in) __asm__("Fn_71005C1514");
+AllocSize MeasureArray7F5A20(AllocSize* acc, CInputStream& in, u16 size) __asm__("Fn_71007F5A20");
 
 AllocSize MeasurePropsD06DD0(CInputStream& in) __asm__("Fn_7100D06DD0");
 
@@ -19,7 +19,7 @@ AllocSize MeasurePropsD06DD0(CInputStream& in) __asm__("Fn_7100D06DD0");
         u16 size = in.ReadShort();  // count 2000
         switch (id) {  // count 2000
         case 0x00BB3A57:
-            r = Fn_71005C1514(in);
+            r = MeasureProps5C1514(in);
             sum.mAlign = acc.mAlign;
             if (r.mSize != 0) {
                 sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold  // cold
@@ -30,7 +30,7 @@ AllocSize MeasurePropsD06DD0(CInputStream& in) __asm__("Fn_7100D06DD0");
             acc = sum;
             break;
         case 0x8FB36F50:
-            acc = Fn_71007F5A20(&acc, in, size);  // count 250
+            acc = MeasureArray7F5A20(&acc, in, size);  // count 250
             break;  // count 250
         default:
             in.Skip(size);

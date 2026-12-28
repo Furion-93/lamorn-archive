@@ -7,9 +7,9 @@ void LoadProps9C52AC(void* out, CInputStream& in, const LooseDataScope& scope)
     __asm__("_ZN11Props9C52AC4LoadER12CInputStream");
 
 struct Props9C5094 {
-    u8 mUnk00[0x30];  // 0x00
-    u8 mUnk30[0x8];   // 0x30
-    f32 mUnk38;       // 0x38
+    u8 mUnk00[0x30];   // 0x00
+    u8 mProps30[0x8];  // 0x30
+    f32 mUnk38;        // 0x38
 };
 
 void ReadProps9C5094(Props9C5094* p, CInputStream& in, const LooseDataScope& scope);
@@ -22,7 +22,7 @@ void ReadProps9C5094(Props9C5094* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0x0A8B1F4E:
-            LoadProps9C52AC(&p->mUnk30, in, scope);
+            LoadProps9C52AC(&p->mProps30, in, scope);
             break;
         case 0x86F5806B:
             Fn_71004C7AD8(&p->mUnk00, in, scope);

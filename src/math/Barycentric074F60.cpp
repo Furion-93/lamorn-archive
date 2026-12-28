@@ -1,13 +1,9 @@
 // Barycentric coordinates of p in the triangle a, b, c, computed in double. A degenerate triangle
 // falls back to the edge a-b, then to the edge a-c (all weight on a when that is degenerate too).
 // Names are guesses.
-#include "types.h"
+#include "math/Types.h"
 
 extern const f64 kEps __asm__("g_71013BF3F0");  // 1e-9
-
-struct Vec3 {
-    f32 x, y, z;
-};
 
 struct Bary {
     f32 u, v, w;  // weights of a, b, c

@@ -7,8 +7,8 @@ void ReadProperties5D78BC(void* out, CInputStream& in, const LooseDataScope& sco
 
 struct PropsACAEA0 {
     u8 _00[0x8];
-    u8 mUnk08[0x2C];  // 0x08
-    f32 mUnk34;       // 0x34
+    u8 mProps08[0x2C];  // 0x08
+    f32 mUnk34;         // 0x34
 };
 
 void ReadPropsACAEA0(PropsACAEA0* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100ACAEA0");
@@ -24,7 +24,7 @@ void ReadPropsACAEA0(PropsACAEA0* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnk34, in, scope);  // count 8
             break;  // count 8
         case 0x1A962D4A:
-            ReadProperties5D78BC(&p->mUnk08, in, scope);  // count 32
+            ReadProperties5D78BC(&p->mProps08, in, scope);  // count 32
             break;  // count 32
         default:
             in.Skip(size);  // count 4

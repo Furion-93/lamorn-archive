@@ -9,21 +9,17 @@ struct Component2D0F036CProps {
 };
 
 struct alignas(64) Component2D0F036C : Component {
-    Component2D0F036C(ComponentCreateDesc* desc, const Component2D0F036CProps* props)
-        : Component(desc),
-          mUnkB8(props->mUnkD0) {
-        vtable = kComponent2D0F036CVtable;
-    }
+    Component2D0F036C(ComponentCreateDesc* desc)
+        : Component(desc, kComponent2D0F036CVtable),
+          mUnkB8(Props<Component2D0F036CProps>()->mUnkD0) {}
 
-    u64 mUnk38[2] = {};                                 // 0x38
-    u32 mUnk48[3] = {kNoHandle, kNoHandle, kNoHandle};  // 0x48
+    u64 mUnk38[2] = {};                                       // 0x38
+    u32 mUnk48[3] = {kNullHandle, kNullHandle, kNullHandle};  // 0x48
     u8 _54[0x58 - 0x54];
-    u64 mUnk58 = 0;           // 0x58
-    TSharedPtr<void> mUnk60;  // 0x60
-    TSharedPtr<void> mUnk70;  // 0x70
-    f32 mUnk80 = 1.0f;        // 0x80
-    u32 mUnk84 = 0;           // 0x84
-    u64 mUnk88 = 0;           // 0x88
+    u64 mUnk58 = 0;            // 0x58
+    TSharedPtr<void> mUnk60;   // 0x60
+    TSharedPtr<void> mUnk70;   // 0x70
+    ComponentRotation mUnk80;  // 0x80
     u8 _90[0xA4 - 0x90];
     bool mUnkA4 = false;  // 0xA4
     u8 _A5[0xB4 - 0xA5];
@@ -40,5 +36,5 @@ Component2D0F036C* CreateComponent2D0F036C(ComponentCreateDesc* desc)
 // 0x7100BC3430
 Component2D0F036C* CreateComponent2D0F036C(ComponentCreateDesc* desc) {
     void* where = ComponentAlloc(desc->arena, sizeof(Component2D0F036C));
-    return new (where) Component2D0F036C(desc, GetProps<Component2D0F036CProps>(desc));
+    return new (where) Component2D0F036C(desc);
 }

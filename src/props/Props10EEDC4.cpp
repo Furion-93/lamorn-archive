@@ -7,10 +7,10 @@ void Fn_71010EEF00(void* out, CInputStream& in, const LooseDataScope& scope) __a
 
 struct Props10EEDC4 {
     u8 _00[0x8];
-    StreamString mUnk08;  // 0x08
-    u8 mUnk20[0x10];      // 0x20
-    u8 mUnk30[0x10];      // 0x30
-    bool mUnk40;          // 0x40
+    StreamString mString08;  // 0x08
+    u8 mUnk20[0x10];         // 0x20
+    u8 mUnk30[0x10];         // 0x30
+    bool mUnk40;             // 0x40
 };
 
 void ReadProps10EEDC4(Props10EEDC4* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71010EEDC4");
@@ -23,7 +23,7 @@ void ReadProps10EEDC4(Props10EEDC4* p, CInputStream& in, const LooseDataScope& s
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0x89D32FBD:
-            ReadString(&p->mUnk08, in, scope);  // count 10000
+            ReadString(&p->mString08, in, scope);  // count 10000
             break;  // count 10000
         case 0xFE23FF86:
             Fn_71010EEF00(&p->mUnk20, in, scope);  // count 10000

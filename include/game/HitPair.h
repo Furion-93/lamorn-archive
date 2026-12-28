@@ -134,6 +134,7 @@ struct HitDamage {
         bool mValid;  // 0x4A8
     };
 
+    HitDamage() __asm__("Fn_71008F1344");              // 0x71008F1344
     HitDamage(const DamageInfo& info);                 // 0x710034A008
     HitDamage(const HitDamage& other);                 // 0x7100302F70
     HitDamage(HitDamage&& other);                      // 0x71005335C8

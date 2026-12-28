@@ -3,6 +3,7 @@
 // values the result is false. ListenLinkedBE653C.cpp calls this again when a value changes. Names are guesses.
 // Status M: REAL-EQUAL on hand-made states (tools/synth/CompareLinked2D4CD0.py, --no-step-in); the block layout around
 // the merged `result = false` paths differs.
+#include "game/ComponentTypes.h"
 #include "game/EntityLookup.h"
 #include "ui/BoolSwitchComponent.h"
 #include "ui/FloatValueComponent.h"
@@ -11,8 +12,6 @@
 static constexpr u32 kLinkLeft = 0x9AE42085;
 static constexpr u32 kLinkRight = 0xB87CA9B5;
 static constexpr u32 kLinkResult = 0x85CA63E3;
-static constexpr u32 kTypeFloatValue = 0xD855B36E;
-static constexpr u32 kTypeBoolSwitch = 0x05DD288E;
 
 struct FloatCompareProps {
     enum Operator : u32 { kEqual, kNotEqual, kGreater, kGreaterOrEqual, kLess, kLessOrEqual };

@@ -5,19 +5,19 @@
 
 struct Owner {
     virtual void Unused0();
-    virtual void Remove(struct Node7A5630* node);  // +0x08
+    virtual void Remove(struct Node* node);  // +0x08
 };
 
-struct Node7A5630 {
-    Node7A5630* mPrev;   // 0x00
-    Owner* mOwner;       // 0x08
-    Node7A5630* mNext;   // 0x10
-    Node7A5630* mPrev2;  // 0x18
-    Node7A5630* mNext2;  // 0x20
+struct Node {
+    Node* mPrev;    // 0x00
+    Owner* mOwner;  // 0x08
+    Node* mNext;    // 0x10
+    Node* mPrev2;   // 0x18
+    Node* mNext2;   // 0x20
 };
 
 struct Change {
-    Node7A5630* mNode;
+    Node* mNode;
     u32 mKind;
 };
 
@@ -27,7 +27,7 @@ struct Mgr {
     u8 pad0[0xBC0];
     Owner mOwner;          // 0xBC0
     u8 padBC8[0x38];
-    Node7A5630 mSentinel;  // 0xC00
+    Node mSentinel;  // 0xC00
     u8 padC28[0x18];
     bool mDeferred;        // 0xC40
     u8 padC41[7];
@@ -39,16 +39,16 @@ struct Ctx {
     Mgr* mMgr;  // 0x90
 };
 
-class Obj7A5630 {
+class Object {
 public:
-    void Link(Node7A5630* node);  // 0x71007A5630
+    void Link(Node* node) __asm__("_ZN9Obj7A56304LinkEP10Node7A5630");  // 0x71007A5630
 
     u8 pad0[0x20];
     Ctx* mCtx;  // 0x20
 };
 
 // 0x71007A5630
-void Obj7A5630::Link(Node7A5630* node) {  // hot 100000
+void Object::Link(Node* node) {  // hot 100000
     Mgr* m = mCtx->mMgr;
     Owner* old = node->mOwner;
     if (old == &m->mOwner)
@@ -56,7 +56,7 @@ void Obj7A5630::Link(Node7A5630* node) {  // hot 100000
     if (old != nullptr)  // count 50000
         old->Remove(node);  // count 1
     node->mOwner = &m->mOwner;  // count 50000
-    Node7A5630* s = &m->mSentinel;  // count 50000
+    Node* s = &m->mSentinel;  // count 50000
     node->mPrev2 = s;  // count 50000
     node->mNext2 = s->mNext2;  // count 50000
     s->mNext2 = node;  // count 50000

@@ -6,31 +6,33 @@
 // Status M: equiv EQUAL (--solve 8 --max-insns 100000: 91 % / 92 % in 57 inputs); the block order differs
 // (the early return sits behind the first loop in the original; no profile comes closer).
 #include "unk/NodePool.h"
+#include "util/OwnedObject.h"
 
-extern u8 g_7101777908[] __asm__("g_7101777908");  // vtable of the value node
+extern u8 gValueNodeVtable[] __asm__("g_7101777908");  // vtable of the value node
 
-struct Value186534 {
+struct Value {
     u32 mWords[4];
 };
 
 struct ValueNode {
-    void* mVtable;       // 0x00
-    u32 mType;           // 0x08
-    u16 mWords;          // 0x0C
-    u16 mNext;           // 0x0E
-    u16 mFlags;          // 0x10
-    Value186534 mValue;  // 0x14
+    void* mVtable;  // 0x00
+    u32 mType;      // 0x08
+    u16 mWords;     // 0x0C
+    u16 mNext;      // 0x0E
+    u16 mFlags;     // 0x10
+    Value mValue;   // 0x14
 };
 
-struct NodePool186534 : NodePool {
-    NodePool186534& Add(u32 type, const Value186534& value);  // 0x7100186534
+struct ValueNodePool : NodePool {
+    ValueNodePool& Add(u32 type, const Value& value)
+        __asm__("_ZN14NodePool1865343AddEjRK11Value186534");  // 0x7100186534
 };
-struct NodePool18638C : NodePool {
-    NodePool18638C& Add(u32 type, u32 value);  // 0x710018638C
+struct WordNodePool : NodePool {
+    WordNodePool& Add(u32 type, u32 value) __asm__("_ZN14NodePool18638C3AddEjj");  // 0x710018638C
 };
 
-// NodePool186534::Add, inlined
-[[gnu::always_inline]] static inline void AddValue(NodePool* pool, u32 type, const Value186534& value) {
+// ValueNodePool::Add, inlined
+[[gnu::always_inline]] static inline void AddValue(NodePool* pool, u32 type, const Value& value) {
     u64 end = (u64)(s64)pool->mBuffer.mSize + 7;
     u64 offset = end & ~7ULL;
     pool->Grow(offset + sizeof(ValueNode));
@@ -39,7 +41,7 @@ struct NodePool18638C : NodePool {
     node->mWords = 3;
     node->mNext = 0xFFFF;
     node->mFlags = 0;
-    node->mVtable = g_7101777908;
+    node->mVtable = gValueNodeVtable;
     node->mValue = value;
     pool->Link(offset, end);
 }
@@ -72,28 +74,23 @@ struct Lookup {
     virtual void Unk18();
     virtual void Unk20();
     virtual void Unk28();
-    virtual const Value186534* Find(u32 id);  // +0x30
-};
-
-struct Owned {
-    virtual void Unk00();
-    virtual void Destroy();  // +0x08
+    virtual const Value* Find(u32 id);  // +0x30
 };
 
 struct Unique {
-    Owned* mPtr;
+    OwnedObject* mPtr;
     ~Unique() {
-        if (Owned* p = mPtr) {
+        if (OwnedObject* p = mPtr) {
             mPtr = nullptr;
-            p->Destroy();
+            p->Delete();
         }
     }
 };
 
-extern const Value186534 kDefaultValue __asm__("g_71013CE574");  // 0x71013CE574
+extern const Value kDefaultValue __asm__("g_71013CE574");  // 0x71013CE574
 extern ENGINE_API u8 gType[] __asm__("gType2A8388");  // GOT entry 0x71018231E8
 
-Unique BuildFromPool(LocalPool* pool, const void* type, u64, u64) __asm__("fn_71001392A0");
+Unique BuildParamBlock(LocalPool* pool, const void* type, u64, u64) __asm__("fn_71001392A0");
 
 Unique BuildNodes(Desc* desc, void* unused, Lookup* lookup, u64 arg) __asm__("fn_71002A8388");
 
@@ -120,20 +117,20 @@ Unique BuildNodes(Desc* desc, void* unused, Lookup* lookup, u64 arg) {
         if (lookup) {
             for (; id != end; id++) {
                 u32 key = *id;
-                const Value186534* v = lookup->Find(key);
+                const Value* v = lookup->Find(key);
                 AddValue(&pool, key, v ? *v : kDefaultValue);
             }
         } else {
             for (; id != end; id++)
-                static_cast<NodePool186534&>(static_cast<NodePool&>(pool)).Add(*id, kDefaultValue);
+                static_cast<ValueNodePool&>(static_cast<NodePool&>(pool)).Add(*id, kDefaultValue);
         }
     }
     Entry* e = desc->mEntries + (desc->mSkip0 + desc->mSkip1);
     for (u32 i = 0; i < desc->mFirstCount; i++, e++)
-        static_cast<NodePool18638C&>(static_cast<NodePool&>(pool)).Add(e->mId, 0);
+        static_cast<WordNodePool&>(static_cast<NodePool&>(pool)).Add(e->mId, 0);
     for (u32 i = 0; i < desc->mSecondCount; i++, e++)
-        AddValue(&pool, e->mId, Value186534{{0, 0, 0, 0x3F800000}});
-    Unique r = BuildFromPool(&pool, gType, 0, arg);
+        AddValue(&pool, e->mId, Value{{0, 0, 0, 0x3F800000}});
+    Unique r = BuildParamBlock(&pool, gType, 0, arg);
     // NodePool::Clear (0x71001861B4), inlined
     if (pool.mCount != 0 && pool.mBuffer.mData) {
         PoolNode* node = (PoolNode*)pool.mBuffer.mData;

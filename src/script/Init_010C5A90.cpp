@@ -11,7 +11,7 @@ extern u32 gMessageNone __asm__("g_71019878CC"), gMessageActv __asm__("g_7101987
     gMessageTact __asm__("g_71019878E0"), gMessageAcmp __asm__("g_71019878E4"), gMessageIcmp __asm__("g_71019878E8");
 extern bool gRegistered __asm__("g_71019878EC");
 void Make_7100C677F0(void*) __asm__("_Z10InitC677F0P9ObjC677F0");
-void Layout_7100C67950(void*) __asm__("_Z10InitC67950P9ObjC67950");
+void Layout_7100C67950(void*) __asm__("_Z18MeasurePropsC67950R12CInputStream");
 
 // 0x71010C5A90
 void Init_010C5A90() {

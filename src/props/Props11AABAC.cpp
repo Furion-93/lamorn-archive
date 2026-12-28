@@ -6,10 +6,10 @@ u32 Fn_7100A2C0E0(CInputStream& in) __asm__("Fn_7100A2C0E0");
 
 struct Props11AABAC {
     u8 _00[0x8];
-    StreamCurve mUnk08;  // 0x08
-    f32 mUnk38;          // 0x38
-    f32 mUnk3C;          // 0x3C
-    u32 mUnk40;          // 0x40
+    StreamCurve mCurve08;  // 0x08
+    f32 mUnk38;            // 0x38
+    f32 mUnk3C;            // 0x3C
+    u32 mUnk40;            // 0x40
 };
 
 void ReadProps11AABAC(Props11AABAC* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71011AABAC");
@@ -22,7 +22,7 @@ void ReadProps11AABAC(Props11AABAC* p, CInputStream& in, const LooseDataScope& s
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0x9961F548:
-            ReadCurveInto(&p->mUnk08, in, scope);  // count 10000
+            ReadCurveInto(&p->mCurve08, in, scope);  // count 10000
             break;  // count 10000
         case 0xE32F0536:
             ReadFloat(&p->mUnk38, in, scope);  // count 10000

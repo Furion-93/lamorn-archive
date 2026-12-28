@@ -23,92 +23,69 @@ struct RetCDB718 {
 
 RetCDB718 InitCDB718(ObjCDB718* self, u64 a1, u8* a2);
 
+extern "C" void C_71000227C0() __asm__("_ZnamPKcPv");
+extern "C" void C_71002129E0() __asm__("_Z17RBTreeInsertFixupP12RBTreeAnchorP6RBNode");
+extern "C" u8 G_71013B3A56[] __asm__("g_71013B3A56");
+struct V_CDB718 { s32 k; };
+struct N_CDB718 { N_CDB718 *left, *right, *parent; s32 color; V_CDB718 v; };
+struct A_CDB718 { N_CDB718 *leftmost, *rightmost, *root; };
+struct T_CDB718 { u32 _0; s32 count; A_CDB718 tree; };
+struct R_CDB718 { N_CDB718* node; A_CDB718* tree; bool isNew; };
+R_CDB718 F_7100CDB718(T_CDB718* self, N_CDB718* at, const V_CDB718& v) __asm__("_Z10InitCDB718P9ObjCDB718mPh");
 // 0x7100CDB718
-RetCDB718 InitCDB718(ObjCDB718* self, u64 a1, u8* a2) {
-    RetCDB718 ret;
-    u64 m11;
-    u32 m12;
-    if ((u64)a1 == 0) {
-        u64 r0 = AllocArrayTagged(0x20, kAllocTag, 0);  // cold
-        At<u64>(r0, 0) = 0;  // cold
-        At<u64>(r0, 0x8) = 0;  // cold
-        At<u64>(r0, 0x10) = 0;  // cold
-        At<u32>(r0, 0x18) = 0;  // cold
-        At<u32>(r0, 0x1C) = At<u32>(a2, 0);  // cold
-        self->mUnk08 = r0;  // cold
-        u32 v1 = self->mUnk04;  // cold
-        self->mUnk10 = r0;  // cold
-        self->mUnk18 = r0;  // cold
-        self->mUnk04 = v1 + 1;  // cold
-        m11 = r0;  // cold
-        m12 = 1;  // cold
-    } else {
-        u32 v2 = At<u32>(a2, 0);
-        u64 m6;
-        u32 m7;
-        u64 m4;
-        u64 l0 = a1;
-        for (;;) {
-            u32 v3 = At<u32>(l0, 0x1C);
-            if ((s32)v2 < (s32)v3) {
-                u64 v4 = At<u64>(l0, 0);  // cold
-                if (v4 != 0) {  // cold
-                    l0 = v4;  // cold
-                    continue;
-                }
-                u64 r1 = AllocArrayTagged(0x20, kAllocTag, 0);  // cold
-                At<u64>(r1, 0) = 0;  // cold
-                At<u64>(r1, 0x8) = 0;  // cold
-                At<u64>(r1, 0x10) = l0;  // cold
-                At<u32>(r1, 0x18) = 1;  // cold
-                At<u32>(r1, 0x1C) = At<u32>(a2, 0);  // cold
-                At<u64>(l0, 0) = r1;  // cold
-                u64 v6 = self->mUnk08;  // cold
-                if (l0 == v6) {  // cold
-                    self->mUnk08 = r1;  // cold
-                }
-                u32 v7 = self->mUnk04;  // cold
-                self->mUnk04 = v7 + 1;  // cold
-                u64 r2 = RBTreeInsertFixup((u8*)self + 0x8, r1);  // cold
-                m6 = r1;  // cold
-                m7 = 1;  // cold
-                m4 = r2;  // cold
-                break;
+R_CDB718 F_7100CDB718(T_CDB718* self, N_CDB718* at, const V_CDB718& v) {  // hot 2
+    auto make = [&](N_CDB718* parent, s32 color) -> N_CDB718* {  // count 5
+        N_CDB718* i = (N_CDB718*)((void* (*)(u64, const char*, void*))C_71000227C0)(sizeof(N_CDB718), (const char*)G_71013B3A56, nullptr);  // count 5
+        i->left = nullptr;  // count 5
+        i->right = nullptr;  // count 5
+        i->parent = parent;  // count 5
+        i->color = color;  // count 5
+        i->v = v;  // count 5
+        return i;
+    };  // count 1000
+    N_CDB718* p;  // count 10000
+    N_CDB718* n;  // count 10000
+    A_CDB718* tree;  // count 10000
+    bool isNew;
+    if (!at) {  // count 20
+        n = make(nullptr, 0);  // count 1
+        tree = &self->tree;  // count 1
+        tree->root = n;  // count 1
+        tree->rightmost = n;  // count 1
+        tree->leftmost = n;  // count 1
+        ++self->count;  // count 1
+        isNew = true;  // count 1
+    } else {  // count 1
+        u32 k = v.k;
+        tree = &self->tree;
+        for (;;) {  // count 100000
+            p = at;  // count 2
+            if ((s32)k < p->v.k) {
+                at = p->left;  // count 1
+                if (at)  // count 1000
+                    continue;  // count 100
+                n = make(p, 1);  // count 20
+                p->left = n;  // count 20
+                if (p == self->tree.leftmost)  // count 10000
+                    self->tree.leftmost = n;
+            } else if (p->v.k < (s32)k) {  // cold
+                at = p->right;  // count 100000
+                if (at)  // count 1
+                    continue;  // cold
+                n = make(p, 1);  // count 2
+                p->right = n;  // count 2
+                if (p == self->tree.rightmost)  // count 10000
+                    self->tree.rightmost = n;  // count 1
+            } else {  // count 5
+                n = p;  // count 1000
+                isNew = false;  // count 1000
+                break;  // count 2
             }
-            if ((s32)v3 >= (s32)v2) {
-                m6 = l0;  // cold
-                m7 = 0;  // cold
-                m4 = (u64)self;  // cold
-                break;
-            }
-            u64 v8 = At<u64>(l0, 0x8);
-            if (v8 == 0) {
-                u64 r3 = AllocArrayTagged(0x20, kAllocTag, 0);
-                At<u64>(r3, 0) = 0;
-                At<u64>(r3, 0x8) = 0;
-                At<u64>(r3, 0x10) = l0;
-                At<u32>(r3, 0x18) = 1;
-                At<u32>(r3, 0x1C) = At<u32>(a2, 0);
-                At<u64>(l0, 0x8) = r3;
-                u64 v10 = self->mUnk10;
-                if (l0 == v10) {
-                    self->mUnk10 = r3;
-                }
-                u32 v11 = self->mUnk04;
-                self->mUnk04 = v11 + 1;
-                u64 r4 = RBTreeInsertFixup((u8*)self + 0x8, r3);
-                m6 = r3;
-                m7 = 1;
-                m4 = r4;
-                break;
-            }
-            l0 = v8;
+            ++self->count;  // count 1
+            ((void (*)(A_CDB718*, N_CDB718*))C_71002129E0)(tree, n);  // count 1
+            isNew = true;  // count 1
+            break;  // count 10000
         }
-        m11 = m6;
-        m12 = m7;
     }
-    ret.mUnk00 = m11;
-    ret.mUnk08 = (u8*)self + 0x8;
-    ret.mUnk10 = (u8)m12;
-    return ret;
+    return {n, tree, isNew};  // count 2
 }

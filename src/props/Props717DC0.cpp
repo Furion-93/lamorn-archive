@@ -6,9 +6,9 @@ void ReadProperties717FB4(void* out, CInputStream& in, const LooseDataScope& sco
     __asm__("_Z20ReadProperties717FB4P16Properties717FB4R12CInputStreamRK14LooseDataScope");
 
 struct Props717DC0 {
-    StreamGuid mUnk00;  // 0x00
-    IdAndGuid mUnk10;   // 0x10
-    u8 mUnk24[0x1];     // 0x24
+    StreamGuid mGuid00;   // 0x00
+    IdAndGuid mIdGuid10;  // 0x10
+    u8 mProps24[0x1];     // 0x24
 };
 
 void ReadProps717DC0(Props717DC0* p, CInputStream& in, const LooseDataScope& scope);
@@ -24,17 +24,17 @@ void ReadProps717DC0(Props717DC0* p, CInputStream& in, const LooseDataScope& sco
             {
                 StreamGuid tmp;
                 ReadGuid(&tmp, &in);
-                p->mUnk00 = tmp;
+                p->mGuid00 = tmp;
             }
             break;
         case 0x8E60FB16:
-            ReadProperties717FB4(&p->mUnk24, in, scope);
+            ReadProperties717FB4(&p->mProps24, in, scope);
             break;
         case 0x5DFD1106:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk10 = tmp;
+                p->mIdGuid10 = tmp;
             }
             break;
         default:

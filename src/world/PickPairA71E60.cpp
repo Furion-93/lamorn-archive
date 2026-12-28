@@ -5,11 +5,7 @@
 #include <arm_neon.h>
 
 #include "ai/IceBeltBoss.h"
-
-struct AudioVec3 {
-    f32 x, y, z;
-};
-AudioVec3 SafeNormalized(const AudioVec3* v);  // 0x710034ACF4
+#include "math/Functions.h"
 
 struct Floats3f {
     f32 f0, f1, f2;
@@ -38,8 +34,8 @@ static inline f32 Clamp01(f32 t) {
     return t;
 }
 
-static inline AudioVec3 Scaled(const AudioVec3& v, f32 s) {
-    AudioVec3 r = {v.x * s, v.y * s, v.z * s};
+static inline Vec3 Scaled(const Vec3& v, f32 s) {
+    Vec3 r = {v.x * s, v.y * s, v.z * s};
     return r;
 }
 
@@ -52,7 +48,7 @@ static inline AudioVec3 Scaled(const AudioVec3& v, f32 s) {
     if (!player)
         return;
     f32 radius = mArenaRadius;
-    AudioVec3 d;
+    Vec3 d;
     WallList list;
     list.mCount = 0;
     GetActiveWalls(world, &list);
@@ -76,12 +72,12 @@ static inline AudioVec3 Scaled(const AudioVec3& v, f32 s) {
         d.x = centerX - p.f0;
         d.y = 0.0f;
         d.z = centerZ - p.f2;
-        AudioVec3 dir = SafeNormalized(&d);
+        Vec3 dir = SafeNormalized(&d);
         f32 dx = p.f0 - ax;
         f32 dy = p.f1 - ay;
         f32 dz = p.f2 - az;
         f32 nearPlayer = Clamp01(1.0f - LengthFromSquare(dy * dy + dx * dx + dz * dz) / farAway);
-        AudioVec3 step = Scaled(dir, distance);
+        Vec3 step = Scaled(dir, distance);
         f32 qx = centerX + step.x;
         f32 qy = centerY + step.y;
         f32 qz = centerZ + step.z;

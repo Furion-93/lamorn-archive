@@ -13,7 +13,7 @@ void ResetValueRange(ValueRange* r) __asm__("Fn_7100226710");
 
 extern u8 gVtbl[] __asm__("gVtblAC79B0");  // 0x710181AC80, vtable (+0x10)
 
-struct ObjAC79B0 {
+struct Object {
     void* mVtbl;         // 0x00
     IdFlags mId;         // 0x08
     ValueRange mRangeA;  // 0x20
@@ -28,11 +28,11 @@ struct ObjAC79B0 {
     f32 mUnk9C;          // 0x9C
     s32 mUnkA0;          // 0xA0
 
-    void Construct();  // 0x7100AC79B0
+    void Construct() __asm__("_ZN9ObjAC79B09ConstructEv");  // 0x7100AC79B0
 };
 
 // 0x7100AC79B0
-void ObjAC79B0::Construct() {
+void Object::Construct() {
     mVtbl = gVtbl;
     InitIdFlags(&mId);
     ResetValueRange(&mRangeA);

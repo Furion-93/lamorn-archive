@@ -80,7 +80,7 @@ void HitDamage::DealToPart(StateContext* ctx, const u32& own, const u32& other, 
 }
 
 // 0x7100306388 (M, equiv: no difference): register choice
-[[gnu::cold]] HitDamage WithHitFlags(const HitDamage& damage, u64 flags, const s32& sourceComponent) {  // hot
+[[gnu::cold]] HitDamage WithHitFlags(const HitDamage& damage, u64 flags, const s32& sourceComponent) {  // hot 1
     HitDamage result(damage);
     Copy(result.mInfo, AddFlags(damage.mInfo, HitHalf::GetDamageFlags(flags), sourceComponent));
     if (result.mAreaInfo.mValid) {
@@ -105,7 +105,7 @@ void AddTime(SmallArray<HitEntities::Value, 32>* times, const u32* handle,
 
 [[gnu::always_inline]] inline void HitEntities::Add(const u32& handle) {
     u32 added = handle;
-    if (added == 0xFFFFFFFF)
+    if (added == kNullHandle)
         return;
     const Key* end = mHandles.end();
     const Key* it = mHandles.begin();

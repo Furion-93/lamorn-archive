@@ -2,16 +2,16 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-u32 Fn_71004959F0(CInputStream& in) __asm__("Fn_71004959F0");
-void Fn_7100FEB860(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100FEB860");
+u32 ReadEnum4959F0(CInputStream& in) __asm__("Fn_71004959F0");
+void ReadArrayFEB860(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100FEB860");
 u32 Fn_7101032AB0(CInputStream& in) __asm__("Fn_7101032AB0");
 
 struct PropsFEB744 {
     u8 _00[0x8];
-    u8 mUnk08[0x20];  // 0x08
-    u32 mUnk28;       // 0x28
-    u32 mUnk2C;       // 0x2C
-    u32 mUnk30;       // 0x30
+    u8 mArray08[0x20];  // 0x08
+    u32 mUnk28;         // 0x28
+    u32 mEnum2C;        // 0x2C
+    u32 mUnk30;         // 0x30
 };
 
 void ReadPropsFEB744(PropsFEB744* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100FEB744");
@@ -24,13 +24,13 @@ void ReadPropsFEB744(PropsFEB744* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0x55265C46:
-            Fn_7100FEB860(&p->mUnk08, in, scope);  // count 10000
+            ReadArrayFEB860(&p->mArray08, in, scope);  // count 10000
             break;  // count 10000
         case 0x6DCACC36:
             ReadLongValue(&p->mUnk30, in, scope);  // count 10000
             break;  // count 10000
         case 0x078C13D9:
-            p->mUnk2C = Fn_71004959F0(in);  // count 10000
+            p->mEnum2C = ReadEnum4959F0(in);  // count 10000
             break;  // count 10000
         case 0x688AFBDB:
             p->mUnk28 = Fn_7101032AB0(in);  // count 10000

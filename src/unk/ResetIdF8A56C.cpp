@@ -6,7 +6,7 @@ struct Listener {
     virtual void Notify(void* src, s32 arg);  // +0x10
 };
 
-struct OwnerF8A56C {
+struct Owner {
     u8 _00[0x40];
     u8 mSource[8];        // 0x40
     Listener* mListener;  // 0x48
@@ -14,11 +14,11 @@ struct OwnerF8A56C {
     ObjId mId;            // 0x84
     u64 mIndex;           // 0x98
 
-    void Reset();  // 0x7100F8A56C
+    void Reset() __asm__("_ZN11OwnerF8A56C5ResetEv");  // 0x7100F8A56C
 };
 
 // 0x7100F8A56C
-void OwnerF8A56C::Reset() {
+void Owner::Reset() {
     mId = *GetEmptyObjId();
     mIndex = 0xFFFFFFFF;
     if (mListener)

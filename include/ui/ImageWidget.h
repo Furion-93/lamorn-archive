@@ -4,13 +4,13 @@
 // off, colours it, gives it its time and passes messages on to it. Names are guesses, except where the hashes of
 // properties and messages are given.
 #include "game/Component.h"
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "ui/ImageRenderer.h"
 #include "ui/OwnedMembers.h"
 #include "ui/Ticker.h"
 #include "util/SharedPtr.h"
 
-static constexpr u32 kTypeImageWidget = 0xDF31EC16;
 
 struct ImageWidgetProps {
     enum DrawTarget : u32 {

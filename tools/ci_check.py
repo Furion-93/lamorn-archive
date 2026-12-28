@@ -48,7 +48,7 @@ def changed(base):
 def check_repo():
     problems = []
     tracked = [p for p in git('ls-files', '-z').split('\0') if p]
-    texts, sources = {}, {}
+    texts, sources, names = {}, {}, {p.lower(): p for p in tracked}
     for path in tracked:
         full = os.path.join(ROOT, path)
         if path.startswith(IGNORED):
@@ -67,6 +67,8 @@ def check_repo():
             texts[path] = text
         elif path.startswith('src/') and path.endswith('.cpp'):
             sources[path] = text
+        if path.endswith(('.c', '.cpp', '.h', '.hpp', '.inc')):
+            problems += other_case(path, text, names)
         if re.search(r'^(?:<<<<<<<|>>>>>>>) ', text, re.M):
             problems.append(f'{path}: merge conflict marker')
         for what, quick, rx in PRIVATE:
@@ -84,7 +86,7 @@ def check_repo():
         listed = f.read()
     problems += [f'{p}: no line in tools/README.md' for p in tracked
                  if re.fullmatch(r'tools/\w+\.py', p) and f'`{p[6:]}`' not in listed and p[6:] not in listed]
-    return problems + check_functions() + empty_without_argument(sources) + wraps()
+    return problems + check_functions() + empty_without_argument(sources) + void_creators(sources) + wraps()
 
 
 def wraps():
@@ -123,6 +125,47 @@ def empty_without_argument(sources):
                 m = re.search(r'[^\s;{}][ (]*\b%s\(\)' % name, use)
                 if m and '__asm__' not in use and not re.search(r'\breturn %s\(' % name, use):
                     out.append(f'{path}:{n}: {symbol} only returns: its result is its first argument, pass it')
+    return out
+
+
+def other_case(path, text, names):
+    """An include finds a file beside it first, and Windows takes no notice of upper and lower case: "types.h" in
+    include/math/ is Types.h there, but include/types.h on Linux. `names`: lower case -> path of every tracked file."""
+    out, folder = [], os.path.dirname(path)
+    for m in re.finditer(r'^[ \t]*#[ \t]*include[ \t]*"([^"\n]+)"', text, re.M):
+        wanted = os.path.normpath(os.path.join(folder, m[1])).replace(os.sep, '/')
+        found = names.get(wanted.lower(), wanted)
+        if found != wanted:
+            out.append(f'{path}:{text.count(chr(10), 0, m.start()) + 1}: "{m[1]}" is {found} on Windows; '
+                       'write the path to the file that is meant')
+    return out
+
+
+def void_creators(sources):
+    """The second function of a type in src/reflect/TypeTable.cpp makes a component, and the game goes on with what it returns.
+    Declared void it works only as long as the compiler happens to leave the object in the result register."""
+    table = 'src/reflect/TypeTable.cpp'
+    creators = set(re.findall(r'^ +Set\(t\[\d+\], \w+, \w+, F_([0-9A-F]{10}),', sources.get(table, ''), re.M))
+    if not creators:
+        return [f'{table}: no creators found; does void_creators in tools/ci_check.py still fit its form?']
+    places = {m[1]: (path, m.start()) for path, text in sources.items() for m in re.finditer(r'^// 0x([0-9A-F]{10})\b', text, re.M)}
+    # the comment with the address, declarations and further comments, what stands before the name, the first line of the body
+    function = re.compile(r'// 0x.*\n(?:(?!// 0x).*\n){0,8}?([^\n;{}/#]*?)\b\w+\([^;{}]*\)[^;{}()]*\{(.*)')
+    out = []
+    for addr in sorted(creators):
+        seen, at = set(), addr
+        while at in places and at not in seen:
+            seen.add(at)
+            path, start = places[at]
+            m = function.match(sources[path], start)
+            if not m or not re.search(r'\bvoid\s*$', m[1]):
+                break
+            jump = re.fullmatch(r'\s*\w+_([0-9A-F]{10})\([\w, ]*\);\s*\}\s*', m[2])    # only passes on to another function
+            if not jump:
+                line = sources[path].count('\n', 0, m.start(1)) + 1
+                out.append(f'{path}:{line}: 0x{at} makes a component ({table}) but is void: return the component')
+                break
+            at = jump[1]
     return out
 
 

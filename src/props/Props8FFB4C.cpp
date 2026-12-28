@@ -7,9 +7,9 @@ u32 ReadEnumMap6C67C0(CInputStream& in) __asm__("_Z17ReadEnumMap6C67C0R12CInputS
 
 struct Props8FFB4C {
     u8 _00[0x8];
-    u32 mUnk08;  // 0x08
-    u32 mUnk0C;  // 0x0C
-    u32 mUnk10;  // 0x10
+    u32 mEnum08;  // 0x08
+    u32 mUnk0C;   // 0x0C
+    u32 mUnk10;   // 0x10
 };
 
 void ReadProps8FFB4C(Props8FFB4C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71008FFB4C");
@@ -28,7 +28,7 @@ void ReadProps8FFB4C(Props8FFB4C* p, CInputStream& in, const LooseDataScope& sco
             p->mUnk0C = ReadEnumMap6C67C0(in);  // count 100
             break;  // count 100
         case 0xE79B446A:
-            p->mUnk08 = ReadEnum618190(in);  // count 10
+            p->mEnum08 = ReadEnum618190(in);  // count 10
             break;  // count 10
         default:
             in.Skip(size);  // cold

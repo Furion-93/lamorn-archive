@@ -4,23 +4,20 @@
 // Names are guesses.
 // Status M: equiv REAL-EQUAL with tools/synth/RunPasses08E598.py; only the wait paths of the spin locks stay
 // uncovered (a lock is never held in one thread). The original is bigger (its back-off loops are copied).
-#include "jobs/Job.h"
+#include "jobs/HandleListJob.h"
 #include "render/DrawCall.h"
 #include "util/SharedHandle.h"
 
 struct JobQueueSystem;
 extern JobQueueSystem** gJobSystem __asm__("g_710182C830");  // 0x710182C830
 
-struct Obj090100;
-struct Obj90BA4;
-struct JobRef090500;
-struct Handle08F240;
-
-void Init90BA4(Obj90BA4* self, u8* a1, u8* a2);                        // 0x7100090BA4
-JobHandle FlushHandle090100(Obj090100* self, u64 a1, u64 a2, u64 a3);  // 0x7100090100
-void AddDependency(JobRef090500* self, const JobHandle* dependency) __asm__("fn_7100090500");         // 0x7100090500
-SharedHandle* AssignHandle(SharedHandle* self, const SharedHandle* other) __asm__("fn_710008FBF0");  // 0x710008FBF0
-Handle08F240* CopyAssign08F240(Handle08F240* self, const Handle08F240* other);                       // 0x710008F240
+void UploadEntry(void* entry, RenderDrawContext* ctx, DrawView* view)
+    __asm__("_Z9Init90BA4P8Obj90BA4PhS1_");  // 0x7100090BA4
+JobHandle FlushUploads(void* uploads, void* jobOwner, u64 owner, DrawView* view)
+    __asm__("_Z17FlushHandle090100P9Obj090100mmm");                                                  // 0x7100090100
+SharedHandle* AssignHandle(void* self, const SharedHandle* other) __asm__("fn_710008FBF0");          // 0x710008FBF0
+void AssignJobHandle(void* self, const JobHandle* other)
+    __asm__("_Z16CopyAssign08F240P12Handle08F240PKS_");                                              // 0x710008F240
 void PushJob(JobQueueSystem* system, void* job) __asm__("Fn_71000C1350");                            // 0x71000C1350
 void SetJobState(JobQueueSystem* system, void* job, u64 state) __asm__("Fn_710008F360");             // 0x710008F360
 void Finish(void* owner, RenderDrawContext* ctx) __asm__("Fn_71000CB270");                           // 0x71000CB270
@@ -144,9 +141,9 @@ struct LocalJobHandle {
 struct UploadDependency {
     [[gnu::always_inline]] UploadDependency(PassJob* self, const JobHandle& uploads) {
         if (self->mHandle.mObject && uploads.mJob) {
-            AddDependency((JobRef090500*)&self->mHandle, &uploads);
-            AssignHandle((SharedHandle*)&mWaiting, &self->mHandle);
-            CopyAssign08F240((Handle08F240*)&mUploads, (const Handle08F240*)&uploads);
+            AddDependency((HandleListJobRef*)&self->mHandle, &uploads);
+            AssignHandle(&mWaiting, &self->mHandle);
+            AssignJobHandle(&mUploads, &uploads);
         }
     }
 
@@ -171,7 +168,7 @@ struct UploadDependency {
 }
 
 [[gnu::always_inline]] static inline JobHandle StartUploads(PassJob* self, ViewPass* pass) {
-    return FlushHandle090100((Obj090100*)pass->mView->mUploads, (u64)self->mOwner, pass->mOwner, (u64)pass->mView);
+    return FlushUploads(pass->mView->mUploads, self->mOwner, pass->mOwner, pass->mView);
 }
 
 // a view that is not deferred: the uploads right here, with the matrices of the view up to date
@@ -190,7 +187,7 @@ struct UploadDependency {
     UpdateMatrices(&ctx->matrices[0]);
     u32 count = view->mNumUploads;
     for (u32 i = 0; i != count; i++)
-        Init90BA4((Obj90BA4*)&view->mUploadEntries[i], (u8*)ctx, (u8*)view);
+        UploadEntry(&view->mUploadEntries[i], ctx, view);
 }
 
 [[gnu::always_inline]] static inline void RunCallbacks(ViewPass* pass) {

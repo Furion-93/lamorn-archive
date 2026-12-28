@@ -3,12 +3,12 @@
 #include "game/PropertySize.h"
 #include "stream/StreamGuid.h"
 
-AllocSize MeasureSkipArrays3A6A28(CInputStream& in);  // 0x71003A6A28
+AllocSize MeasureSkipArrays(CInputStream& in) __asm__("_Z23MeasureSkipArrays3A6A28R12CInputStream");  // 0x71003A6A28
 
 // Status M: clang keeps mSize in a callee-saved register across SkipUnbuffered (see ReadIdGuid16D604)
 // and does not duplicate the GUID reads into the empty-array path.
 // 0x71003A6A28
-AllocSize MeasureSkipArrays3A6A28(CInputStream& in) {
+AllocSize MeasureSkipArrays(CInputStream& in) {
     u32 longs = in.ReadLongInline();  // inline ReadLongInline
     for (u32 i = 0; i != longs; i++)
         in.SkipInline(sizeof(u32));  // inline SkipInline

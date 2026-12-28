@@ -10,18 +10,18 @@ struct Elem {
     u8 unk10[0x80];
 };
 
-struct Array10003A0 {
+struct Array {
     s32 mCount;   // 0x00
     Elem* mData;  // 0x08
 
-    void Destroy();  // 0x71010003A0
+    void Destroy() __asm__("_ZN12Array10003A07DestroyEv");  // 0x71010003A0
 };
 
 // M: loop rotation: clang puts the increment and end test at the loop top and jumps into the
 // release; the original tests at the bottom and keeps Destroy after the loop exit (as in
 // KeyRefVecDtor49D414.cpp)
 // 0x71010003A0
-void Array10003A0::Destroy() {  // hot 2
+void Array::Destroy() {  // hot 2
     Elem* begin = mData;
     Elem* end = begin + mCount;
     if (begin != end) {

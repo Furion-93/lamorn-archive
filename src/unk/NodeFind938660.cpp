@@ -8,7 +8,7 @@ struct Node {
     u32 mId;      // 0xF0
 };
 
-struct NodeLists938660 {
+struct NodeLists {
     Node* mList0;  // 0x00
     u8 unk08[0x10];
     Node* mList1;  // 0x18
@@ -19,7 +19,7 @@ struct NodeLists938660 {
 };
 
 // 0x7100938660
-Node* NodeLists938660::Find(u32 id) {
+Node* NodeLists::Find(u32 id) {
     Node* n;
     for (n = mList2; n; n = n->mNext)
         if (n->mId == id)

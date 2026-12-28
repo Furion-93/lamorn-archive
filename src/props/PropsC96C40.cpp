@@ -4,9 +4,9 @@
 
 struct PropsC96C40 {
     u8 _00[0x8];
-    IdAndGuid mUnk08;    // 0x08
+    IdAndGuid mIdGuid08;  // 0x08
     u8 _1C[0x4];
-    StreamCurve mUnk20;  // 0x20
+    StreamCurve mUnk20;   // 0x20
 };
 
 void ReadPropsC96C40(PropsC96C40* p, CInputStream& in);
@@ -22,7 +22,7 @@ void ReadPropsC96C40(PropsC96C40* p, CInputStream& in) {
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mIdGuid08 = tmp;
             }
             break;
         case 0x3C27623D:

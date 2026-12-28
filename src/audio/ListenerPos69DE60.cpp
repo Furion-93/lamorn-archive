@@ -1,10 +1,6 @@
 // Sets the listener position of the audio system while the caller is active, and the flag that says whether it moved.
 // Names are guesses.
-#include "types.h"
-
-struct Vec3 {
-    f32 x, y, z;
-};
+#include "math/Types.h"
 
 extern Vec3 gListenerPos __asm__("g_7101833080");  // 0x7101833080
 extern u8 gListenerMoved __asm__("g_7101850DDD");          // 0x7101850DDD

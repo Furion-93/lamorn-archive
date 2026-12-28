@@ -6,11 +6,11 @@ void Fn_7100825110(void* out, CInputStream& in, const LooseDataScope& scope) __a
 
 struct Props7CA790 {
     u8 _00[0x8];
-    StreamString mUnk08;  // 0x08
-    u8 mUnk20[0x20];      // 0x20
-    u32 mUnk40;           // 0x40
-    u32 mUnk44;           // 0x44
-    u32 mUnk48;           // 0x48
+    StreamString mString08;  // 0x08
+    u8 mUnk20[0x20];         // 0x20
+    u32 mUnk40;              // 0x40
+    u32 mUnk44;              // 0x44
+    u32 mUnk48;              // 0x48
 };
 
 void ReadProps7CA790(Props7CA790* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007CA790");
@@ -32,7 +32,7 @@ void ReadProps7CA790(Props7CA790* p, CInputStream& in, const LooseDataScope& sco
             Fn_7100825110(&p->mUnk20, in, scope);  // count 444
             break;  // count 444
         case 0x51AEE2B3:
-            ReadString(&p->mUnk08, in, scope);  // count 296
+            ReadString(&p->mString08, in, scope);  // count 296
             break;  // count 296
         case 0xBCDFBCBC:
             ReadLongValue(&p->mUnk44, in, scope);  // cold

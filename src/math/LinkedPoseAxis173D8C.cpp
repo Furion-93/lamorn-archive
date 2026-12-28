@@ -1,9 +1,9 @@
-// One of the six directions of the body that belongs to a character (component of type 0x21C57D2B, handle at +0xC8 of
-// the owner); forward along z when it has none. Names are guesses.
+// One of the six directions of the body that belongs to a character (component of type kTypeCharacterPhysics, handle at
+// +0xC8 of the owner); forward along z when it has none. Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "physics/Physics.h"
 
-static constexpr u32 kCharacterPhysics = 0x21C57D2B;
 
 enum Direction : s32 { kForward, kBack, kRight, kLeft, kUp, kDown };
 
@@ -20,15 +20,15 @@ phys::Vec3 GetBodyDirection(const DirectionOwner* self, EntityWorld* world, s32 
 // M: order of the cold case blocks differs; registers in the quaternion math
 // 0x7100173D8C
 phys::Vec3 GetBodyDirection(const DirectionOwner* self, EntityWorld* world, s32 direction) {  // hot
-    EntityBase* e = FindTypedEntityOnce(world, self->mCharacter, kCharacterPhysics);
+    EntityBase* e = FindTypedEntityOnce(world, self->mCharacter, kTypeCharacterPhysics);
     phys::Vec3 r = {0.0f, 0.0f, 1.0f};
     RecordTable* bodies = world->mRecords;
     if (!bodies)
         return r;  // cold
     u32 handle = e->mLinkHandle;
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return r;  // cold
-    const phys::Body* body = (const phys::Body*)bodies->mRecords[handle & 0x7FF];
+    const phys::Body* body = (const phys::Body*)bodies->mRecords[RecordSlotOf(handle)];
     if (!body || body->mHandle != handle)
         return r;  // cold
     switch (direction) {

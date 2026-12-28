@@ -3,7 +3,7 @@
 #include "game/EntityWorld.h"
 
 struct KeyValueLists;
-u32 LookupValue(const KeyValueLists* lists, u32 key)
+u32 GetComponentOfType(const KeyValueLists* lists, u32 key)
     __asm__("_Z17LookupValue3ADE40PK19KeyValueLists3ADE40j");  // 0x71003ADE40
 
 static constexpr u32 kLinkedType = 0x2A7E80CC;
@@ -20,9 +20,9 @@ struct EntityLinkBinder {
 // 0x7100C6D690
 bool EntityLinkBinder::Bind(EntityWorld* world, u64 handle) {
     mHandle = (u32)handle;
-    EntityBase* entity = world->mEntries[handle & 0x1FFFF].mEntity;
+    EntityBase* entity = world->mEntries[SlotOf(handle)].mEntity;
     (void)entity->GetTypeId();
-    const KeyValueLists* params = *(const KeyValueLists**)((u8*)entity + 0x20);
-    mLinked = LookupValue(params, kLinkedType);
+    const KeyValueLists* params = (const KeyValueLists*)entity->mParams;
+    mLinked = GetComponentOfType(params, kLinkedType);
     return true;
 }

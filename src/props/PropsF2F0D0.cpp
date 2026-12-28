@@ -6,11 +6,11 @@ void ReadProps897984(void* out, CInputStream& in, const LooseDataScope& scope) _
 
 struct PropsF2F0D0 {
     u8 _00[0x8];
-    IdAndGuid mUnk08;  // 0x08
+    IdAndGuid mIdGuid08;  // 0x08
     u8 _1C[0x4];
-    u8 mUnk20[0x38];   // 0x20
-    bool mUnk58;       // 0x58
-    bool mUnk59;       // 0x59
+    u8 mProps20[0x38];    // 0x20
+    bool mUnk58;          // 0x58
+    bool mUnk59;          // 0x59
 };
 
 void ReadPropsF2F0D0(PropsF2F0D0* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100F2F0D0");
@@ -26,11 +26,11 @@ void ReadPropsF2F0D0(PropsF2F0D0* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;  // count 10000
                 ReadIdAndGuid(&tmp, in);  // count 10000
-                p->mUnk08 = tmp;  // count 10000
+                p->mIdGuid08 = tmp;  // count 10000
             }
             break;  // count 10000
         case 0x90F9657C:
-            ReadProps897984(&p->mUnk20, in, scope);  // count 10000
+            ReadProps897984(&p->mProps20, in, scope);  // count 10000
             break;  // count 10000
         case 0xAB7F8213:
             ReadBool(&p->mUnk58, in, scope);  // count 10000

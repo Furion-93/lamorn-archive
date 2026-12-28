@@ -1,22 +1,18 @@
 // Releases every counted reference of an inline array of {key, reference} entries; the count and
 // the storage are kept. Names are guesses.
 #include "util/RefCounted.h"
+#include "util/RefPairs.h"
 
-struct RefEntry {
-    u64 mKey;          // 0x00
-    RefCounted* mRef;  // 0x08
-};
-
-struct RefArrayA220BC {
+struct RefArray {
     s32 mCount;            // 0x00
-    RefEntry mEntries[1];  // 0x08, the real length is not known
+    KeyedRef mEntries[1];  // 0x08, the real length is not known
 
-    void ReleaseAll();  // 0x7100A220BC
+    void ReleaseAll() __asm__("_ZN14RefArrayA220BC10ReleaseAllEv");  // 0x7100A220BC
 };
 
 // 0x7100A220BC
-[[gnu::cold]] void RefArrayA220BC::ReleaseAll() {  // hot 10000
-    RefEntry* data = mEntries;
+[[gnu::cold]] void RefArray::ReleaseAll() {  // hot 10000
+    KeyedRef* data = mEntries;
     asm("" : "+r"(data));
     for (s64 i = 0; i < mCount; ++i) {  // warm 10
         RefCounted* r = data[i].mRef;  // warm 10

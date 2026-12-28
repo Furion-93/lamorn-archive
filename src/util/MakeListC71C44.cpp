@@ -7,24 +7,21 @@
 // move / free paths. Synth states (tools/synth/MakeListC71C44.py, --real --no-step-in) REAL-EQUAL 60 %: the
 // rest (move / free / grow paths of the fresh list, the final Destroy after two AddRefs) is unreachable;
 // breaks caught (one AddRef less, item kept by mOwned, result not owned).
+#include "util/HeapArray.h"
+#include "util/OwnedObject.h"
 #include "util/RefCounted.h"
 #include "util/Heap.h"
 #include "util/VectorInsert.h"
 
 void* operator new[](size_t size, const char* tag, void* heap);
 
-extern u8 G_71017E3790[] __asm__("g_71017E3790");  // base vtable
-extern u8 G_71017F1CC0[] __asm__("g_71017F1CC0");  // list vtable
-
-struct Item {
-    virtual void Unk00();
-    virtual void Delete();  // +0x08
-};
+extern u8 vt_ImageRendererBase[] __asm__("g_71017E3790");  // base vtable
+extern u8 G_71017F1CC0[] __asm__("g_71017F1CC0");          // list vtable
 
 // a pointer that may own its object
 struct MaybeOwned {
-    u8 mOwned;   // 0x00
-    Item* mPtr;  // 0x08
+    u8 mOwned;          // 0x00
+    OwnedObject* mPtr;  // 0x08
     MaybeOwned() = default;
     MaybeOwned(MaybeOwned&& o) : mOwned(o.mOwned), mPtr(o.mPtr) { o.mOwned = 0; }
     ~MaybeOwned() {
@@ -33,12 +30,7 @@ struct MaybeOwned {
     }
 };
 
-struct MaybeOwnedArray {
-    s32 mCount;
-    s32 mCapacity;
-    MaybeOwned* mData;
-};
-void ReserveMaybeOwned(MaybeOwnedArray* a, u64 count)
+void ReserveMaybeOwned(HeapArray<MaybeOwned>* a, u64 count)
     __asm__("_Z23ReserveMaybeOwned88F0D4P21MaybeOwnedArray88F0D4m");  // 0x710088F0D4
 
 struct SourceEntry;
@@ -70,10 +62,10 @@ struct SharedSource {
 };
 
 struct List {
-    void* mVtbl;                  // 0x00
-    Source* mSource;        // 0x08
-    RefCounted* mSourceOwner;     // 0x10
-    MaybeOwnedArray mItems;  // 0x18
+    void* mVtbl;                   // 0x00
+    Source* mSource;               // 0x08
+    RefCounted* mSourceOwner;      // 0x10
+    HeapArray<MaybeOwned> mItems;  // 0x18
 };
 
 struct OwnedList {
@@ -91,7 +83,7 @@ OwnedList MakeList(void*, const SharedSource* source) {  // hot 100000
     Source* src = source->mPtr;
     RefCounted* owner = source->mOwner;
     owner->AddRef();  // the parameter
-    o->mVtbl = G_71017E3790;
+    o->mVtbl = vt_ImageRendererBase;
     o->mSource = src;
     o->mSourceOwner = owner;
     owner->AddRef();  // the base's copy
@@ -99,7 +91,7 @@ OwnedList MakeList(void*, const SharedSource* source) {  // hot 100000
     o->mItems.mCount = 0;
     o->mItems.mCapacity = 0;
     o->mItems.mData = nullptr;
-    MaybeOwnedArray* items = &o->mItems;
+    HeapArray<MaybeOwned>* items = &o->mItems;
     s32 n = o->mSource->mCount;
     if (n != 0) {
         MaybeOwned* data = (MaybeOwned*)operator new[]((s64)n * sizeof(MaybeOwned), "NA(0)", nullptr);

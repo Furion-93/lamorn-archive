@@ -4,9 +4,9 @@
 
 #include "types.h"
 
+#include "util/Bytes.h"
 #include "util/Heap.h"
 
-void CopyBytes(void* dst, const void* src, size_t size) __asm__("memcpy");
 extern u8 g_71017C28C8[] __asm__("g_71017C28C8");
 inline void* operator new(size_t, void* where) noexcept { return where; }
 
@@ -23,7 +23,7 @@ struct Opt {
     bool mHas;
 };
 
-struct Obj7D2E50 {
+struct Object {
     Src* mSrc;             // 0x00 (block 0x10)
     void* mA;              // 0x08
     void* mB;              // 0x10
@@ -35,9 +35,9 @@ struct Obj7D2E50 {
 };
 
 struct Ctrl {
-    void* mVtable;   // 0x00
-    s32 mRefs;       // 0x08
-    Obj7D2E50 mObj;  // 0x10
+    void* mVtable;  // 0x00
+    s32 mRefs;      // 0x08
+    Object mObj;    // 0x10
     Ctrl(Src* src) {
         mRefs = 1;
         mObj.mBlock.mHas = false;
@@ -57,7 +57,7 @@ struct Ctrl {
 static_assert(sizeof(Ctrl) == 0x88);
 
 struct Shared {
-    Obj7D2E50* mObj;
+    Object* mObj;
     Ctrl* mCtrl;
     ~Shared();  // releases the reference: returned through memory
 };

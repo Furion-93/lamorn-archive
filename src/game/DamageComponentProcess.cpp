@@ -1,5 +1,6 @@
 // How the damage component processes a damage: it finds out what the damage does (EvaluateDamage), changes the health
 // and what else the damage changes, starts damage over time and tells everybody who wants to know.
+#include "game/ComponentTypes.h"
 #include "game/ProcessedDamage.h"
 #include "game/SpreadDamage.h"
 #include "ui/LinkIterator.h"
@@ -10,7 +11,6 @@ extern const u8 vt_EffectEntityFilter[] __asm__("g_7101809EB8");
 extern const u8 vt_SharedHitPair[] __asm__("g_71017C6018");
 
 enum : u32 {
-    kTypeLinkedDamage = 0x48F65231,  // its links lead to entities that die together
     kLinkEffectEntity = 0xE125F4E7,
     kStateDamagedSimple = 0xF4EAF056,
 };
@@ -72,7 +72,7 @@ SIZE_ASSERT(SharedHitPair, 0x1CE8);
                                                                 const DamageInfo& info,
                                                                 OptionalDamagePlaces* places) const {
     const EntityInfo* from = mEntity;
-    if (source.mComponent != 0xFFFFFFFF) {
+    if (source.mComponent != kNullHandle) {
         CEntityComponent* component = (CEntityComponent*)FindAliveEntity((EntityWorld*)ctx, source.mComponent);
         if (component && component->mEntity)
             from = component->mEntity;
@@ -157,7 +157,7 @@ SIZE_ASSERT(SharedHitPair, 0x1CE8);
     fatal.mKind.mFlags &= ~DamageKind::kHasRadius;
     for (PlainLinkCursor it(&query); !it.IsAtEnd(); it.Next()) {
         u32 handle = it.mTargets.mHandle;
-        if (handle == 0xFFFFFFFF)
+        if (handle == kNullHandle)
             continue;
         CEntityComponent* component = (CEntityComponent*)FindAliveEntity(world, handle);
         if (!component || !component->mEntity)
@@ -175,7 +175,7 @@ SIZE_ASSERT(SharedHitPair, 0x1CE8);
                                                                  s32 unk) {
     HitEffects* effects = GetDamageState(ctx)->mHitEffects;
     EntityFilter filter = {vt_EffectEntityFilter};
-    u32 entity = FindLinkedEntity(this, (u8*)ctx + 0x38, kLinkEffectEntity, &filter);
+    u32 entity = FindLinkedEntity(this, EntitiesOf(ctx), kLinkEffectEntity, &filter);
     if (entity == 0xFFFFFFFF)
         entity = GetEntityId();
     HitEffects::Key key;

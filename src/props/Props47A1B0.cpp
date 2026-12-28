@@ -6,10 +6,10 @@ void ReadProperties47A2E8(void* out, CInputStream& in, const LooseDataScope& sco
     __asm__("_Z20ReadProperties47A2E8P16Properties47A2E8R12CInputStreamRK14LooseDataScope");
 
 struct Props47A1B0 {
-    u8 mUnk00[0x4];     // 0x00
-    StreamVec3 mUnk04;  // 0x04
-    StreamVec3 mUnk10;  // 0x10
-    StreamGuid mUnk1C;  // 0x1C
+    u8 mProps00[0x4];     // 0x00
+    StreamVec3 mUnk04;    // 0x04
+    StreamVec3 mUnk10;    // 0x10
+    StreamGuid mAsset1C;  // 0x1C
 };
 
 void ReadProps47A1B0(Props47A1B0* p, CInputStream& in, const LooseDataScope& scope);
@@ -32,11 +32,11 @@ void ReadProps47A1B0(Props47A1B0* p, CInputStream& in, const LooseDataScope& sco
             {
                 StreamGuid tmp;  // count 16
                 ReadAssetId(&tmp, in);  // count 16
-                p->mUnk1C = tmp;  // count 16
+                p->mAsset1C = tmp;  // count 16
             }
             break;  // count 16
         case 0x5F969FD8:
-            ReadProperties47A2E8(&p->mUnk00, in, scope);  // count 333
+            ReadProperties47A2E8(&p->mProps00, in, scope);  // count 333
             break;  // count 333
         case 0xE94F91AD:
             {

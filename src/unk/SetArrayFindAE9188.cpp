@@ -14,16 +14,16 @@ struct Buckets {
 s32 BucketFind(Buckets* self, Key key, s32 index)
     __asm__("_Z16BucketFindE40B88P13BucketsE40B88PK9KeyE40B88i");  // 0x7100E40B88
 
-struct SetE40B88 {
+struct Set {
     u8 mUnk00[0x18];
     Buckets mBuckets;  // 0x18
     u8 mUnk30[0xF8 - 0x30];
 };
-static_assert(sizeof(SetE40B88) == 0xF8);
+static_assert(sizeof(Set) == 0xF8);
 
 struct SetArray {
     u8 mUnk00[0x18];
-    SetE40B88* mSets;  // 0x18
+    Set* mSets;  // 0x18
 };
 
 s32 SetArrayFind(SetArray* self, u8 set, Key key, s32 index)

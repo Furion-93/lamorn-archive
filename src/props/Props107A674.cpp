@@ -10,17 +10,18 @@ struct Props107A674 {
 void ReadProps107A674(Props107A674* p, CInputStream& in);
 
 // 0x710107A674
-void ReadProps107A674(Props107A674* p, CInputStream& in) {
+[[gnu::cold]] void ReadProps107A674(Props107A674* p, CInputStream& in) {
+    u16 n = ReadCountRare(in);
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShortInline(); i < n; i++) {  // inline ReadShortInline
-        u32 id = ReadLongHot(in);
-        u16 size = in.ReadShortInline();  // inline ReadShortInline
+    for (u32 i = 0; i < n; i++) {
+        u32 id = ReadLongRare(in);
+        u16 size = ReadShortRare(in);
         switch (id) {
         case 0x8BEC674D:
-            p->mUnk08 = ReadBoolHot(in);
+            p->mUnk08 = ReadBoolRare(in);
             break;
         default:
-            SkipHot(in, size);
+            SkipRare(in, size);
             break;
         }
     }

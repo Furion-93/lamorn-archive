@@ -3,11 +3,11 @@
 #include "stream/PropertyReaders.h"
 
 struct PropsCE1578 {
-    IdAndGuid mUnk00;     // 0x00
+    IdAndGuid mIdGuid00;     // 0x00
     u8 _14[0x4];
-    StreamString mUnk18;  // 0x18
-    StreamString mUnk30;  // 0x30
-    bool mUnk48;          // 0x48
+    StreamString mString18;  // 0x18
+    StreamString mString30;  // 0x30
+    bool mUnk48;             // 0x48
 };
 
 void ReadPropsCE1578(PropsCE1578* p, CInputStream& in, const LooseDataScope& scope);
@@ -20,17 +20,17 @@ void ReadPropsCE1578(PropsCE1578* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 2406
         switch (id) {  // count 2406
         case 0x61411569:
-            ReadString(&p->mUnk18, in, scope);
+            ReadString(&p->mString18, in, scope);
             break;
         case 0xB66CC75E:
             {
                 IdAndGuid tmp;  // count 666
                 ReadIdAndGuid(&tmp, in);  // count 666
-                p->mUnk00 = tmp;  // count 666
+                p->mIdGuid00 = tmp;  // count 666
             }
             break;  // count 666
         case 0x7BAAE896:
-            ReadString(&p->mUnk30, in, scope);  // count 444
+            ReadString(&p->mString30, in, scope);  // count 444
             break;  // count 444
         case 0x89DA93AC:
             ReadBool(&p->mUnk48, in, scope);  // count 296

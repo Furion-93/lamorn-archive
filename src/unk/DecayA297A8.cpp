@@ -3,6 +3,7 @@
 // that of the script function.
 #include <arm_neon.h>
 
+#include "math/Constants.h"
 #include "types.h"
 
 struct OmegaGriever {
@@ -16,7 +17,6 @@ struct Velocity {
     f32 x, y, z;
 };
 
-extern const f32 kEpsilon __asm__("g_71013BEEAC");   // 1e-5
 extern const f32 kFadeTime __asm__("g_71013BEA00");  // 0.05
 extern const f32 kFactor __asm__("g_71013BE8F8");      // 0.00999999
 extern "C" float powf(float, float);

@@ -1,20 +1,16 @@
 // Asks the object of a holder for an optional owned object (virtual slot 0x28); empty without an
 // object. Names are guesses.
 #include "types.h"
-
-struct OwnedObj {
-    virtual void Unk00();
-    virtual void Destroy();  // 0x08
-};
+#include "util/OwnedObject.h"
 
 // an optional owning pointer: 16 bytes, returned through x8 (it has a destructor)
 struct OptOwned {
     bool has;
-    OwnedObj* obj;
+    OwnedObject* obj;
     OptOwned() : has(false), obj(nullptr) {}
     ~OptOwned() {
         if (has && obj)
-            obj->Destroy();
+            obj->Delete();
     }
 };
 

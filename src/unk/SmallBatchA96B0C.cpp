@@ -1,9 +1,12 @@
 // build-flags: -falign-loops=16
 // Small functions with several callers from the next.py list. Names are guesses.
-#include "util/SharedPtr.h"
-#include "util/DefaultId20.h"
+#include "math/Directions.h"
 #include "math/Transform.h"
+#include "math/Types.h"
+#include "util/DefaultId20.h"
 #include "util/Opaque.h"
+#include "util/OwnedObject.h"
+#include "util/SharedPtr.h"
 
 inline void* operator new(size_t, void* p) noexcept { return p; }
 
@@ -13,16 +16,16 @@ struct Part {
     u8 _00[8];
 };
 
-struct OwnerA96B0C {
+struct Owner {
     u8 _00[0x190];
     Part mPart;  // 0x190
 
-    void Apply(void* arg);  // 0x7100A96B0C
+    void Apply(void* arg) __asm__("_ZN11OwnerA96B0C5ApplyEPv");  // 0x7100A96B0C
 };
 
 // 0x7100A96B0C
 // m: the original computes the part address before saving the argument (scheduling)
-void OwnerA96B0C::Apply(void* arg) {
+void Owner::Apply(void* arg) {
     Part* p = &mPart;
     p->SetMode(1);
     p->Apply(arg);
@@ -49,45 +52,38 @@ Ref MakeRef(Src* src, void* key, u32 index, void* extra) {
     return {src->mBase + 0x40, src, key, index, extra};
 }
 
-extern const Matrix34 kIdentityMatrix34;  // 0x71013C0168
-
-struct Framed9FE210 {
+struct Framed {
     u8 _00[8];
     Matrix34 mFrame;  // 0x08
     u8 mHasFrame;     // 0x38
 
-    const Matrix34* Frame() const;  // 0x71009FE210
+    const Matrix34* Frame() const __asm__("_ZNK12Framed9FE2105FrameEv");  // 0x71009FE210
 };
 
-// m: the flag and the frame address swap registers
 // 0x71009FE210: the frame, identity without one
-const Matrix34* Framed9FE210::Frame() const {
-    return mHasFrame ? &mFrame : &kIdentityMatrix34;
+const Matrix34* Framed::Frame() const {
+    auto first = &mFrame;
+    return mHasFrame ? first : &kIdentityMatrix;
 }
 
-struct Holder5BF390 {
+struct Holder {
     TSharedPtr<void> mPtr;  // 0x00
 
-    TSharedPtr<void> Get() const;  // 0x71005BF390
+    TSharedPtr<void> Get() const __asm__("_ZNK12Holder5BF3903GetEv");  // 0x71005BF390
 };
 
 // 0x71005BF390
-TSharedPtr<void> Holder5BF390::Get() const {
+TSharedPtr<void> Holder::Get() const {
     return mPtr;
 }
 
-struct OwnedObj {
-    virtual void Unk00();
-    virtual void Destroy();  // 0x08
-};
-
 struct OptOwned {
     bool has;
-    OwnedObj* obj;
+    OwnedObject* obj;
     OptOwned() : has(false), obj(nullptr) {}
     ~OptOwned() {
         if (has && obj)
-            obj->Destroy();
+            obj->Delete();
     }
 };
 
@@ -148,10 +144,6 @@ Key Maker7432D0::MakeKey(const Src7432D0* s) const {
     k.mC = s->mC;
     return k;
 }
-
-struct Vec3 {
-    f32 x, y, z;
-};
 
 Matrix34 ScaleMatrix(const Vec3* s) __asm__("_Z17ScaleMatrix6E5BCCPK11Vec3_6E5BCC");  // 0x71006E5BCC
 

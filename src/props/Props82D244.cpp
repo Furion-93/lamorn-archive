@@ -5,13 +5,13 @@
 void Fn_710082D480(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710082D480");
 
 struct Props82D244 {
-    StreamGuid mUnk00;  // 0x00
-    StreamGuid mUnk10;  // 0x10
-    u8 mUnk20[0x20];    // 0x20
-    u32 mUnk40;         // 0x40
-    u32 mUnk44;         // 0x44
-    u32 mUnk48;         // 0x48
-    u32 mUnk4C;         // 0x4C
+    StreamGuid mAsset00;  // 0x00
+    StreamGuid mAsset10;  // 0x10
+    u8 mUnk20[0x20];      // 0x20
+    u32 mUnk40;           // 0x40
+    u32 mUnk44;           // 0x44
+    u32 mUnk48;           // 0x48
+    u32 mUnk4C;           // 0x4C
 };
 
 void ReadProps82D244(Props82D244* p, CInputStream& in, const LooseDataScope& scope);
@@ -33,14 +33,14 @@ void ReadProps82D244(Props82D244* p, CInputStream& in, const LooseDataScope& sco
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk00 = tmp;
+                p->mAsset00 = tmp;
             }
             break;
         case 0xB3CE4D90:
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk10 = tmp;
+                p->mAsset10 = tmp;
             }
             break;
         case 0x1DF2A985:

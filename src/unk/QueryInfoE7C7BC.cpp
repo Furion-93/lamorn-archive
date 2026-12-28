@@ -33,7 +33,7 @@ struct Owner {
     virtual bool QueryInterface(u32 id, Iface** out);  // +0x60
 };
 
-struct HolderE7C7BC {
+struct Holder {
     u64 mUnk00;
     Owner* mOwner;  // 0x08
 
@@ -41,7 +41,7 @@ struct HolderE7C7BC {
 };
 
 // 0x7100E7C7BC
-[[gnu::cold]] Info HolderE7C7BC::Describe(void* key) {
+[[gnu::cold]] Info Holder::Describe(void* key) {
     Iface* iface = nullptr;
     if (mOwner->QueryInterface(2, &iface))
         return iface->Describe(key);

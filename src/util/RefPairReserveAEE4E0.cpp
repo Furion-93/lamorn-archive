@@ -2,6 +2,7 @@
 // (the moved-from reference points at the shared empty object), then the old references are released.
 // Names are guesses.
 #include "memory/Alloc.h"
+#include "util/HeapArray.h"
 #include "util/RefCounted.h"
 
 void Free(void* ptr);  // 0x7100002A38
@@ -11,17 +12,11 @@ struct RefPair {
     RefCounted* mRef;  // 0x08, never null
 };
 
-struct RefPairArray {
-    s32 mCount;      // 0x00
-    s32 mCapacity;   // 0x04
-    RefPair* mData;  // 0x08
-};
-
-void ReserveRefPairsAEE4E0(RefPairArray* a, u64 count)
+void ReserveRefPairsAEE4E0(HeapArray<RefPair>* a, u64 count)
     __asm__("_Z21ReserveRefPairsAEE4E0P18RefPairArrayAEE4E0m");  // 0x7100AEE4E0
 
 // 0x7100AEE4E0
-void ReserveRefPairsAEE4E0(RefPairArray* a, u64 count) {
+void ReserveRefPairsAEE4E0(HeapArray<RefPair>* a, u64 count) {
     if ((u64)a->mCapacity >= count)
         return;
     size_t bytes = count * sizeof(RefPair);
@@ -54,12 +49,12 @@ void ReserveRefPairsAEE4E0(RefPairArray* a, u64 count) {
     a->mCapacity = count;
 }
 
-void ReserveRefPairsE7444C(RefPairArray* a, u64 count)
+void ReserveRefPairsE7444C(HeapArray<RefPair>* a, u64 count)
     __asm__("_Z21ReserveRefPairsE7444CP18RefPairArrayAEE4E0m");  // 0x7100E7444C
 
 // M: as ReserveRefPairs, and the null allocation block sits before the Free tail
 // 0x7100E7444C
-void ReserveRefPairsE7444C(RefPairArray* a, u64 count) {
+void ReserveRefPairsE7444C(HeapArray<RefPair>* a, u64 count) {
     if ((u64)a->mCapacity >= count)
         return;
     size_t bytes = count * sizeof(RefPair);
@@ -92,12 +87,12 @@ void ReserveRefPairsE7444C(RefPairArray* a, u64 count) {
     a->mCapacity = count;
 }
 
-void ReserveRefPairsAF2C50(RefPairArray* a, u64 count)
+void ReserveRefPairsAF2C50(HeapArray<RefPair>* a, u64 count)
     __asm__("_Z21ReserveRefPairsAF2C50P18RefPairArrayAEE4E0m");  // 0x7100AF2C50
 
 // M: block layout of the release loop (the original spills around the destroy call inside the loop)
 // 0x7100AF2C50
-void ReserveRefPairsAF2C50(RefPairArray* a, u64 count) {  // hot 100000
+void ReserveRefPairsAF2C50(HeapArray<RefPair>* a, u64 count) {  // hot 100000
     if ((u64)a->mCapacity >= count)
         return;
     size_t bytes = count * sizeof(RefPair);

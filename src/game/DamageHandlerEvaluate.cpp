@@ -1,5 +1,6 @@
 // What the damage handler knows about a hit and what its rules make of it: see include/game/HitSource.h.
 // here the original has Free inline, and the lists were never on the heap
+#include "game/ComponentTypes.h"
 #include "util/InlineFreeCold.h"
 
 #include "game/EntityLookup.h"
@@ -51,7 +52,7 @@ HitSource DamageHandler::MakeSource(StateContext* ctx, const EntityInfo* entity,
     if (collider)
         takesDamage = *collider->GetLayers() & ((const CollisionLayers*)((EntityWorld*)ctx)->mCollision)->mHitLayers;
     else
-        takesDamage = FindSibling(entity, CDamageComponent::kTypeDamage) != 0xFFFFFFFF;
+        takesDamage = FindSibling(entity, kTypeDamage) != kNullHandle;
     OptionalHitDamage damage(collider ? collider->GetDamage() : OptionalHitDamage());
     OptionalHitDamage usedOtherDamage(otherCollider ? otherCollider->GetDamage() : OptionalHitDamage(otherDamage));
     HitSource source(damage, usedOtherDamage, entity->self, otherEntity->self, side, otherSide, otherSideAround,
@@ -99,7 +100,7 @@ inline void DamageHandler::ApplyRule(StateContext* ctx, const HitRules* rules, c
                         ? WithHitFlags(source->mDamage.mValue, flags, source->mSourceComponent)
                         : HitDamage(AddFlags(kNoDamage, HitHalf::GetDamageFlags(flags), source->mSourceComponent)),
                     flags, source->mOtherDamage.mValid ? source->mOtherDamage.mValue.mInfo.mKind.mType : kNoRef,
-                    {source->mOtherComponent}, {0xFFFFFFFF}, place, OptionalValue<HitHalf::Position>());
+                    {source->mOtherComponent}, {kNullHandle}, place, OptionalValue<HitHalf::Position>());
     }
     if (firstFlags == 1) {
         if (mConditions.mReaction.mMakesHalves)
@@ -112,7 +113,7 @@ inline void DamageHandler::ApplyRule(StateContext* ctx, const HitRules* rules, c
                 ? WithHitFlags(source->mOtherDamage.mValue, firstFlags, source->mOtherSourceComponent)
                 : HitDamage(AddFlags(kNoDamage, HitHalf::GetDamageFlags(firstFlags), source->mOtherSourceComponent)),
             firstFlags, source->mDamage.mValid ? source->mDamage.mValue.mInfo.mKind.mType : kNoRef,
-            {source->mOtherComponent}, {0xFFFFFFFF}, OptionalPlace(), OptionalValue<HitHalf::Position>());
+            {source->mOtherComponent}, {kNullHandle}, OptionalPlace(), OptionalValue<HitHalf::Position>());
     }
 }
 
@@ -191,7 +192,7 @@ HitPair DamageHandler::EvaluateDamage(StateContext* ctx, const HitRules* rules, 
     if (selector->mIndex == -1)
         return HitPair();
     if (conditions->GetMakesHalves()) {
-        HitHalf half(MakeHitHalf({source.mComponent}, 1, {0xFFFFFFFF}));
+        HitHalf half(MakeHitHalf({source.mComponent}, 1, {kNullHandle}));
         return HitPair(HitHalf::kNone, half, HitPair::Tail(side, 0xFFFFFFFF, own->id, rules->mId, selector->mIndex));
     }
     u64 flags = conditions->GetFlags();
@@ -214,7 +215,7 @@ HitPair DamageHandler::EvaluateDamage(StateContext* ctx, const HitRules* rules, 
     HitHalf second({source.mComponent}, HitDamage(AddFlags(info, HitHalf::GetDamageFlags(flags), GetIdOf(entity))),
                    flags, kNoRef, {source.mEntity}, {unkDEC}, place, position);
     HitHalf first({own->id}, HitDamage(AddFlags(DamageInfo(), HitHalf::GetDamageFlags(firstFlags), own->id)),
-                  firstFlags, info.mKind.mType, {0xFFFFFFFF}, {0xFFFFFFFF}, OptionalPlace(),
+                  firstFlags, info.mKind.mType, {kNullHandle}, {kNullHandle}, OptionalPlace(),
                   OptionalValue<HitHalf::Position>());
     return HitPair(first, second, HitPair::Tail(side, source.mComponent, own->id, rules->mId, selector->mIndex));
 }
@@ -268,7 +269,7 @@ HitPair DamageHandler::HitByDamage(StateContext* ctx, const HitRules* rules, con
         *result = HealthResult{mEntity->id};
         if (flags & (HitHalf::kDamagesHealth | HitHalf::kInstantKill | HitHalf::kKill)) {
             if (auto* parts = (DamagePartsComponent*)FindTypedEntityEven((EntityWorld*)ctx, mParts,
-                                                                         CDamageComponent::kTypeDamageParts))
+                                                                         kTypeDamageParts))
                 *result = parts->PredictDamage(ctx, info, source.mEntity);
             if (result->mOutcome == HealthResult::kNone) {
                 if (auto* health = (UnkHealth81519976*)FindTypedEntityEven((EntityWorld*)ctx, mUnkHealth,

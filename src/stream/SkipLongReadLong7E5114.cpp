@@ -1,12 +1,12 @@
 // Skips a long and reads the next one (ReadLongInline twice, spelled out). Names are guesses.
 #include "game/InputStream.h"
 
-u32 SkipLongReadLong7E5114(CInputStream& in);  // 0x71007E5114
+u32 SkipLongReadLong(CInputStream& in) __asm__("_Z22SkipLongReadLong7E5114R12CInputStream");  // 0x71007E5114
 
 // m: frame and spills (the original keeps the stream in x19 only around the second slow read) and
 // the early load of mNativeOrder
 // 0x71007E5114
-u32 SkipLongReadLong7E5114(CInputStream& in) {  // hot 100000
+u32 SkipLongReadLong(CInputStream& in) {  // hot 100000
     u32 skipped = 0;
     if (in.mInMemory) {
         in.mPos += 4;

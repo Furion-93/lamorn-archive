@@ -7,6 +7,7 @@
 // there), 79 % covered: the rest is the spin lock's back-off and the dead first handle.
 #include "game/AssetAcquire.h"
 #include "game/AssetUserBase.h"
+#include "util/Bytes.h"
 #include "util/VectorInsert.h"  // placement new
 
 struct AssetRefWithValue {
@@ -20,10 +21,7 @@ struct AssetTaskPayload {
 
 void ConstructAssetTask(void* self, s32 kind, const AssetRefWithValue& asset, const AssetTaskPayload& payload)
     __asm__("_ZN9AssetTaskC2EiRK17AssetRefWithValueRK16AssetTaskPayload");  // 0x710032648C
-SharedHandle LockWeak(const WeakHandle* weak) __asm__("_Z14LockWeak879DD0PK10WeakHandle");  // 0x7100879DD0
-void DestroyWeak(WeakHandle* weak) __asm__("Fn_710014D814");  // 0x710014D814, ~WeakHandle out of line
 void SetTask(void* optionalTask, void* task) __asm__("_Z10Init5EB008P9Obj5EB008Phmmmmmmffffffff");  // 0x71005EB008
-void Copy(void* dst, const void* src, size_t n) __asm__("memcpy");
 
 extern ENGINE_API const u8 kBaseVtable[] __asm__("g_7101783D58");  // 0x7101783D58
 extern const u8 kVtable[] __asm__("g_7101785A88");  // 0x7101785A88
@@ -170,8 +168,8 @@ void InitAssetUser(AssetUser* self, Owner* owner, u32 kind, Desc* desc, Resource
     __builtin_memcpy(self->mUnk150, desc->mUnk2C, 12);
     self->mUnk15C = desc->mUnk78;
     self->mUnk160 = desc->mUnk7C;
-    Copy(self->mBlock, desc->mBlock, 0x3C);
-    Copy(&self->mTransform, desc->mBlock, 0x30);
+    CopyBytes(self->mBlock, desc->mBlock, 0x3C);
+    CopyBytes(&self->mTransform, desc->mBlock, 0x30);
     const f32* corner = (const f32*)(desc->mBlock + 0x30);
     self->mCorner.v[0] = desc->mOffset + corner[0];
     self->mCorner.v[1] = desc->mOffset + corner[1];
@@ -239,7 +237,7 @@ void InitAssetUser(AssetUser* self, Owner* owner, u32 kind, Desc* desc, Resource
                 alignas(8) u8 weak[sizeof(WeakHandle)];
                 new (weak) WeakHandle(FindAssetSource(self->mSourceSlot));
                 SharedHandle handle = LockWeak((WeakHandle*)weak);
-                DestroyWeak((WeakHandle*)weak);
+                DestroyWeakHandle((WeakHandle*)weak);
                 if (AssetMaker* source = (AssetMaker*)handle.mObject) {
                     if (data->mId.a || data->mId.b) {
                         Key key2;
@@ -254,7 +252,7 @@ void InitAssetUser(AssetUser* self, Owner* owner, u32 kind, Desc* desc, Resource
                 }
             }
             if (made) {
-                Copy(&self->mScale, data->mBlock, 0x48);
+                CopyBytes(&self->mScale, data->mBlock, 0x48);
                 self->mUnk224 = self->mUnk27C;
                 self->mUnk228 = self->mUnk280;
                 SetTask(&self->mTask, task);

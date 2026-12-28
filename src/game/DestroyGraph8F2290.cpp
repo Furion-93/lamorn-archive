@@ -22,7 +22,7 @@ struct NodeSearch : HeapObject {
 
 // a table of which regions can be reached from which, NavReach in world/NavMesh.h
 struct ReachTable {
-    virtual void V00();
+    virtual void Unk00();
     virtual void Delete();  // +0x08
 };
 struct Reach : HeapObject {

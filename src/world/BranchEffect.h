@@ -7,6 +7,7 @@
 //   SpreadBranch (SpreadBranch31AF2C.cpp)  moves the points away from that course
 // All names are guesses.
 #include "math/Vectors.h"
+#include "util/Random.h"
 
 struct FloatSpan {
     f32* mData;
@@ -35,10 +36,10 @@ struct EffectContext;
 
 // a value that may change with time or be random
 struct EffectProperty {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
-    virtual void V18();
+    virtual void Unk00();
+    virtual void Unk08();
+    virtual void Unk10();
+    virtual void Unk18();
     virtual void GetInt(EffectContext* ctx, u32 id, s32* out);    // +0x20
     virtual void GetFloat(EffectContext* ctx, u32 id, f32* out);  // +0x28
 };
@@ -162,13 +163,8 @@ struct OptionalAngle {
     bool mHas;  // 0x04
 };
 
-static inline u32 NextRandom(u32* seed) {
-    u32 r = *seed * 0x41C64E6D + 0x3039;
-    *seed = r;
-    return r;
-}
 static inline f32 RandomRange(u32* seed, f32 lo, f32 hi) {
-    return (f32)(NextRandom(seed) & 0xFFFFFFF) * 3.7252903e-09f * (hi - lo) + lo;
+    return RandomUnit(NextRandom(seed)) * (hi - lo) + lo;
 }
 
 // `bend0` and `bend1` are the tangents at the ends, 0 for a straight line

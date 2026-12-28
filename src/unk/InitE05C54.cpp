@@ -8,7 +8,7 @@ struct Key {
 
 extern const Key kNoKey __asm__("g_71013C2E70");  // 0x71013C2E70
 
-struct ObjE05C54 {
+struct Object {
     ObjE05E90 mBase;            // 0x0000
     u8 _pad[0xDB8 - sizeof(ObjE05E90)];
     void* mUnkDB8[4];           // 0x0DB8
@@ -18,14 +18,14 @@ struct ObjE05C54 {
     u8 mUnk1D9C;                // 0x1D9C
 };
 
-void InitE05C54(ObjE05C54* self, const Handle& handle, void* a2, u32 a3, void* a4, void* a5,
+void InitE05C54(Object* self, const Handle& handle, void* a2, u32 a3, void* a4, void* a5,
                 void* a6, void* a7, void* a8, void* a9, void* a10, const Matrix34& mtx,
                 const u32* a12, const u32* a13, u32 a14, f32 f0) __asm__("Fn_7100E05C54");  // 0x7100E05C54
 
 // M: equiv EQUAL (63 inputs, 100 %/100 %, with the callees native); 120 diffs: register choice and
 // which arguments stay in stack slots.
 // 0x7100E05C54
-void InitE05C54(ObjE05C54* self, const Handle& handle, void* a2, u32 a3, void* a4, void* a5,
+void InitE05C54(Object* self, const Handle& handle, void* a2, u32 a3, void* a4, void* a5,
                 void* a6, void* a7, void* a8, void* a9, void* a10, const Matrix34& mtx,
                 const u32* a12, const u32* a13, u32 a14, f32 f0) {
     InitE05E90(&self->mBase, handle, a2, a3, a4, a5, a6, a7, a8, a9, a10, mtx, a12, a13, a14, f0);

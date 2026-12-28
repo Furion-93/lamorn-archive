@@ -1,20 +1,13 @@
 // reserve() of a {count, capacity, data} f32 vector on the game allocator. Names are guesses.
 #include "types.h"
 #include "game/EngineServices.h"
+#include "util/HeapArray.h"
 
-// The size argument is passed on without truncation here.
-void* AllocGameMemory(u64 size, u32 flags, s32 unk, s32* outSize) __asm__("_Z15AllocGameMemoryijiPi");
-
-struct FloatVec {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    f32* mData;     // 0x08
-};
-
-void ReserveFloats(FloatVec* v, u64 capacity) __asm__("_Z19ReserveFloats1FD218P14FloatVec1FD218m");  // 0x71011FD218
+void ReserveFloats(HeapArray<f32>* v, u64 capacity)
+    __asm__("_Z19ReserveFloats1FD218P14FloatVec1FD218m");  // 0x71011FD218
 
 // 0x71011FD218
-void ReserveFloats(FloatVec* v, u64 capacity) {
+void ReserveFloats(HeapArray<f32>* v, u64 capacity) {
     if ((u64)(s64)v->mCapacity >= capacity)
         return;
     f32* data = (f32*)AllocGameMemory(capacity * sizeof(f32), 1, 7, nullptr);
@@ -34,16 +27,11 @@ void ReserveFloats(FloatVec* v, u64 capacity) {
 }
 
 // --- the same for u16 elements
-struct U16Vec1FD314 {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    u16* mData;     // 0x08
-};
-
-void ReserveU16s1FD314(U16Vec1FD314* v, u64 capacity);  // 0x71011FD314
+void ReserveU16s1FD314(HeapArray<u16>* v, u64 capacity)
+    __asm__("_Z17ReserveU16s1FD314P12U16Vec1FD314m");  // 0x71011FD314
 
 // 0x71011FD314
-void ReserveU16s1FD314(U16Vec1FD314* v, u64 capacity) {
+void ReserveU16s1FD314(HeapArray<u16>* v, u64 capacity) {
     if ((u64)(s64)v->mCapacity >= capacity)
         return;
     u16* data = (u16*)AllocGameMemory(capacity * sizeof(u16), 1, 7, nullptr);

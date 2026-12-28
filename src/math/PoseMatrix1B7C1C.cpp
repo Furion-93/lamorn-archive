@@ -4,7 +4,6 @@
 
 phys::Matrix GetMatrix(const phys::Body* body) __asm__("_ZNK10Pose1B7C1C9GetMatrixEv");  // 0x71001B7C1C
 
-// m: instruction scheduling differs.
 // 0x71001B7C1C
 phys::Matrix GetMatrix(const phys::Body* body) {
     const phys::MotionState& now = body->mNow;
@@ -34,5 +33,6 @@ phys::Matrix GetMatrix(const phys::Body* body) {
     r.m[2][1] = wx + yz;
     r.m[2][2] = 1.0f - xx - yy;
     r.m[2][3] = (f32)(now.mPos[2] - now.mOrigin[2]);
-    return r;
+    auto value = r;
+    return value;
 }

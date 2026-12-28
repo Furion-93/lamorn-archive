@@ -1,30 +1,38 @@
-// The float at +0x124 of the live entity of type 0xAD5E5963 that the owner's parameter set names,
+// A float of the live component of type 0xAD5E5963 that the owner's parameter set names,
 // else 0. Names are guesses.
 #include "game/EntityWorld.h"
 #include "unk/ParamSet.h"
+
+// a component of type 0xAD5E5963
+struct ValueComponent {
+    u8 _000[0x124];
+    f32 mValueA;  // 0x124
+    u8 _128[0x254 - 0x128];
+    f32 mValueB;  // 0x254
+};
 
 struct Owner {
     u8 unk00[0x20];
     const ParamSet* mParams;  // 0x20
 };
 
-f32 LinkedValue6E2AC8(const Owner* self, EntityWorld* world) __asm__("Fn_71006E2AC8");
+f32 LinkedValue(const Owner* self, EntityWorld* world) __asm__("Fn_71006E2AC8");
 
 // 0x71006E2AC8
-f32 LinkedValue6E2AC8(const Owner* self, EntityWorld* world) {  // hot
+f32 LinkedValue(const Owner* self, EntityWorld* world) {  // hot
     EntityBase* e = FindTypedEntityTwiceOnce(world, self->mParams->GetCounted(0xAD5E5963), 0xAD5E5963);  // inline GetCounted
     if (e)
-        return *(const f32*)((const u8*)e + 0x124);
+        return ((const ValueComponent*)e)->mValueA;
     return 0.0f;
 }
 
 f32 LinkedValue6E2E70(const Owner* self, EntityWorld* world) __asm__("Fn_71006E2E70");
 
-// the same for the float at +0x254
+// the same for another float
 // 0x71006E2E70
 f32 LinkedValue6E2E70(const Owner* self, EntityWorld* world) {  // hot
     EntityBase* e = FindTypedEntityTwiceOnce(world, self->mParams->GetCounted(0xAD5E5963), 0xAD5E5963);  // inline GetCounted
     if (e)
-        return *(const f32*)((const u8*)e + 0x254);
+        return ((const ValueComponent*)e)->mValueB;
     return 0.0f;
 }

@@ -6,7 +6,7 @@ u32 ReadEnum618190(CInputStream& in) __asm__("_Z14ReadEnum618190R12CInputStream"
 
 struct Props9002DC {
     u8 _00[0x8];
-    u32 mUnk08;   // 0x08
+    u32 mEnum08;  // 0x08
     bool mUnk0C;  // 0x0C
     bool mUnk0D;  // 0x0D
     bool mUnk0E;  // 0x0E
@@ -31,7 +31,7 @@ void ReadProps9002DC(Props9002DC* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnk0E, in, scope);  // count 2000
             break;  // count 2000
         case 0xC7FD18A8:
-            p->mUnk08 = ReadEnum618190(in);  // count 2000
+            p->mEnum08 = ReadEnum618190(in);  // count 2000
             break;  // count 2000
         default:
             in.Skip(size);  // count 32

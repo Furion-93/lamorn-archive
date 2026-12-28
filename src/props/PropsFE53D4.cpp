@@ -2,19 +2,19 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-void Fn_7100FE3560(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100FE3560");
-void Fn_7100FE5550(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100FE5550");
+void ReadSharedListFE3560(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100FE3560");
+void ReadArrayFE5550(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100FE5550");
 u32 Fn_71010328A0(CInputStream& in) __asm__("Fn_71010328A0");
-u32 Fn_7101032B00(CInputStream& in) __asm__("Fn_7101032B00");
+u32 ReadEnum1032B00(CInputStream& in) __asm__("Fn_7101032B00");
 
 struct PropsFE53D4 {
     u8 _00[0x8];
-    u8 mUnk08[0x20];  // 0x08
-    u8 mUnk28[0x20];  // 0x28
-    u32 mUnk48;       // 0x48
-    u32 mUnk4C;       // 0x4C
-    bool mUnk50;      // 0x50
-    bool mUnk51;      // 0x51
+    u8 mList08[0x20];   // 0x08
+    u8 mArray28[0x20];  // 0x28
+    u32 mUnk48;         // 0x48
+    u32 mEnum4C;        // 0x4C
+    bool mUnk50;        // 0x50
+    bool mUnk51;        // 0x51
 };
 
 void ReadPropsFE53D4(PropsFE53D4* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100FE53D4");
@@ -27,10 +27,10 @@ void ReadPropsFE53D4(PropsFE53D4* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0xDCF441BC:
-            Fn_7100FE3560(&p->mUnk08, in, scope);  // count 10000
+            ReadSharedListFE3560(&p->mList08, in, scope);  // count 10000
             break;  // count 10000
         case 0x6061C510:
-            Fn_7100FE5550(&p->mUnk28, in, scope);  // count 10000
+            ReadArrayFE5550(&p->mArray28, in, scope);  // count 10000
             break;  // count 10000
         case 0x90600B59:
             p->mUnk48 = Fn_71010328A0(in);  // count 10000
@@ -39,7 +39,7 @@ void ReadPropsFE53D4(PropsFE53D4* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnk50, in, scope);  // count 10000
             break;  // count 10000
         case 0x12AB32D3:
-            p->mUnk4C = Fn_7101032B00(in);  // count 10000
+            p->mEnum4C = ReadEnum1032B00(in);  // count 10000
             break;  // count 10000
         case 0x7E94B5B9:
             ReadBool(&p->mUnk51, in, scope);  // count 10000

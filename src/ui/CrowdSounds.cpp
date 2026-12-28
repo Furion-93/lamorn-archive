@@ -3,8 +3,10 @@
 
 #include "audio/AudioSlot.h"
 #include "audio/AudioStream.h"
+#include "math/IsFinite.h"
 #include "ui/ModelNode.h"
 #include "util/HeapFreeSel.h"
+#include "util/Random.h"
 
 void* AllocGameMemory(s32 size, u32 flags, s32 heap, s32* outHeap);  // 0x71000FB750
 void FreeGameMemory(void* ptr) __asm__("Fn_71000FBF14");             // 0x71000FBF14
@@ -125,7 +127,7 @@ struct CrowdSoundIds {
 // false: there is no room
 bool AddId(CrowdSoundIds* ids, u32 id) __asm__("Fn_7100E5F7C0");                                 // 0x7100E5F7C0
 bool HasAnyId(CrowdSoundIds* ids, const AnimatedCharacter* character) __asm__("Fn_7100E5F84C");  // 0x7100E5F84C
-bool GetHandleFlag(const AnimatedCharacter* character, u32 handle, bool* out) __asm__(
+bool GetPoseFlag(const AnimatedCharacter* character, u32 handle, bool* out) __asm__(
     "_Z19GetHandleFlag5C5208P14FlagTableOwnerjPb");  // 0x71005C5208, false: there is no such flag
 // moves the sound without giving it a velocity
 void SetSlotTransform(const u32* slot, const Mtx34* transform) __asm__("Fn_710005BEA8");  // 0x710005BEA8
@@ -141,9 +143,6 @@ void SetSlotTransform(const u32* slot, const Mtx34* transform) __asm__("Fn_71000
              {xz - wy, wx + yz, 1.0f - xx - yy, t.mPosition[2]}}};
 }
 
-[[gnu::always_inline]] static inline bool IsFinite(f32 value) {
-    return (~__builtin_bit_cast(u32, value) & 0x7F800000) != 0;
-}
 [[gnu::always_inline]] static inline bool IsFinite(const Mtx34& m) {
     return IsFinite(m.m[0][0]) && IsFinite(m.m[0][1]) && IsFinite(m.m[0][2]) && IsFinite(m.m[0][3]) &&
            IsFinite(m.m[1][0]) && IsFinite(m.m[1][1]) && IsFinite(m.m[1][2]) && IsFinite(m.m[1][3]) &&
@@ -197,7 +196,7 @@ bool MoveCrowdSound(CrowdSound* self, CharacterInstances*, const CrowdSoundStep*
     bool goesOn = true;
     if (mFlag != (u32)-1) {
         bool value = true;
-        goesOn = GetHandleFlag(GetUsedCharacterAt(instances, sound->mPlace), mFlag, &value);
+        goesOn = GetPoseFlag(GetUsedCharacterAt(instances, sound->mPlace), mFlag, &value);
     } else if (sound->mIds) {
         goesOn = sound->mPlace &&
                  HasAnyId((CrowdSoundIds*)((u8*)sound + sound->mIds), GetUsedCharacterAt(instances, sound->mPlace));
@@ -255,7 +254,7 @@ extern u8 vt_CrowdSound[] __asm__("g_71017B47E8");      // 0x71017B47E8
 
 [[gnu::always_inline]] static inline bool IsSound(const AssetRef* asset) {
     AssetPayload* payload = __atomic_load_n(&asset->mObj->mPayload, __ATOMIC_ACQUIRE);
-    return payload && payload->mObject && *(const u32*)&asset->mObj->mKey == 0x43415544;  // CAUD
+    return payload && payload->mObject && *(const u32*)&asset->mObj->mKey == 'CAUD';
 }
 
 // a sound that fits the character at the place; null: none
@@ -588,7 +587,7 @@ bool CrowdSounds::StopAt(CharacterInstances* instances, const CrowdSoundName* na
         return -1;
     u32 index = 0;
     if (count > 1) {
-        instances->mSeed = instances->mSeed * 0x41C64E6D + 0x3039;
+        instances->mSeed = StepRandom(instances->mSeed);
         index = (instances->mSeed >> 16) % (u32)count;
     }
     s32 place = instances->mPlacesInUse.mData[index];

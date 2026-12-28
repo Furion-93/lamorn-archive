@@ -1,29 +1,30 @@
-// Compares a value of the linked 0x91E6BDC4 object against a limit, optionally scaled by another of
+// Compares a value of the linked kTypeHealthHolder object against a limit, optionally scaled by another of
 // its values. Names are guesses.
-#include "world/ObjectTable.h"
+#include "game/ComponentTypes.h"
+#include "game/EntityWorld.h"
 #include "util/Opaque.h"
 
 struct ValueSource {
-    virtual void v00();
-    virtual void v08();
-    virtual void v10();
-    virtual void v18();
-    virtual void v20();
-    virtual void v28();
-    virtual void v30();
-    virtual void v38();
-    virtual void v40();
-    virtual f32 GetScale(ObjectTable* world);  // 0x48
-    virtual void v50();
-    virtual void v58();
-    virtual void v60();
-    virtual void v68();
-    virtual void v70();
-    virtual f32 GetValue(ObjectTable* world);  // 0x78
+    virtual void Unk00();
+    virtual void Unk08();
+    virtual void Unk10();
+    virtual void Unk18();
+    virtual void Unk20();
+    virtual void Unk28();
+    virtual void Unk30();
+    virtual void Unk38();
+    virtual void Unk40();
+    virtual f32 GetScale(EntityWorld* world);  // 0x48
+    virtual void Unk50();
+    virtual void Unk58();
+    virtual void Unk60();
+    virtual void Unk68();
+    virtual void Unk70();
+    virtual f32 GetValue(EntityWorld* world);  // 0x78
 };
 
-struct ValueSourceObject : WorldObject {
-    u8 unk1D[0x88 - 0x1D];
+struct ValueSourceObject {
+    u8 _00[0x88];
     ValueSource* mSource;  // 0x88
 };
 
@@ -43,25 +44,26 @@ struct LimitChecker {
     u8 mDisabled;      // 0xC2
 };
 
-static inline ValueSourceObject* FindSource(ObjectTable* world, u32 handle, u32 typeHash) {
-    if (handle == 0xFFFFFFFF)
+static inline ValueSourceObject* FindSource(EntityWorld* world, u32 handle, u32 typeHash) {
+    if (handle == kNullHandle)
         return nullptr;
-    WorldObject* obj = world->mSlots[handle & 0x1FFFF].mObject;
-    if (!obj || obj->mId != handle || (obj->mFlags & 6) != 2)
+    EntityBase* obj = world->mEntries[SlotOf(handle)].mEntity;
+    if (!obj || obj->mHandle != handle || !IsAlive(obj))
         return nullptr;
-    if (obj->GetTypeHash() != typeHash)
+    if (obj->GetTypeId() != typeHash)
         return nullptr;
     return (ValueSourceObject*)obj;
 }
 
-bool IsLinkedValueBelowLimit(LimitChecker* self, ObjectTable* world);  // 0x71002C7A4C
+bool IsLinkedValueBelowLimit(LimitChecker* self, EntityWorld* world)
+    __asm__("_Z23IsLinkedValueBelowLimitP12LimitCheckerP11ObjectTable");  // 0x71002C7A4C
 
 // m: the original copies self/world into callee-saved registers at the start, clang only before the calls
 // 0x71002C7A4C
-bool IsLinkedValueBelowLimit(LimitChecker* self, ObjectTable* world) {
+bool IsLinkedValueBelowLimit(LimitChecker* self, EntityWorld* world) {
     if (self->mDisabled)
         return true;  // cold
-    u32 hash = Opaque(0x91E6BDC4u);
+    u32 hash = Opaque(kTypeHealthHolder);
     f32 limit;
     if (self->mDesc->mScaled) {
         f32 scale = 0.0f;

@@ -177,7 +177,7 @@ int GameLoader::HandleEvent(Event* event, EventQueue* commands, void*) {
 
     for (const SharedHandle& handle : mWorlds.mHandles) {
         if (CWorld* world = (CWorld*)handle.mObject)
-            TellWorldLoaded((u8*)world + 0x38, world);
+            TellWorldLoaded(EntitiesOf(world), world);
     }
     StoreSaveData(state);
     if (mHasKept) {

@@ -3,8 +3,8 @@
 #include "stream/PropertyCurve.h"
 
 void Fn_710081EFB0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710081EFB0");
-u32 Fn_71008A22E0(CInputStream& in) __asm__("Fn_71008A22E0");
-u32 Fn_71008A2320(CInputStream& in) __asm__("Fn_71008A2320");
+u32 ReadEnum8A22E0(CInputStream& in) __asm__("Fn_71008A22E0");
+u32 ReadEnum8A2320(CInputStream& in) __asm__("Fn_71008A2320");
 void ReadProps6BD6D0(void* out, CInputStream& in, const LooseDataScope& scope)
     __asm__("_Z15ReadProps6BD6D0P11Props6BD6D0R12CInputStreamRK14LooseDataScope");
 void ReadProps6D48D8(void* out, CInputStream& in, const LooseDataScope& scope)
@@ -12,15 +12,15 @@ void ReadProps6D48D8(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct Props8A20E0 {
     u8 _00[0x8];
-    u8 mUnk08[0x38];     // 0x08
-    u8 mUnk40[0x48];     // 0x40
-    StreamCurve mUnk88;  // 0x88
-    u8 mUnkB8[0x10];     // 0xB8
-    u32 mUnkC8;          // 0xC8
-    f32 mUnkCC;          // 0xCC
-    f32 mUnkD0;          // 0xD0
-    u32 mUnkD4;          // 0xD4
-    bool mUnkD8;         // 0xD8
+    u8 mProps08[0x38];     // 0x08
+    u8 mProps40[0x48];     // 0x40
+    StreamCurve mCurve88;  // 0x88
+    u8 mUnkB8[0x10];       // 0xB8
+    u32 mEnumC8;           // 0xC8
+    f32 mUnkCC;            // 0xCC
+    f32 mUnkD0;            // 0xD0
+    u32 mEnumD4;           // 0xD4
+    bool mUnkD8;           // 0xD8
 };
 
 void ReadProps8A20E0(Props8A20E0* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71008A20E0");
@@ -36,19 +36,19 @@ void ReadProps8A20E0(Props8A20E0* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnkD8, in, scope);
             break;
         case 0xEDCCD8C2:
-            ReadProps6D48D8(&p->mUnk08, in, scope);
+            ReadProps6D48D8(&p->mProps08, in, scope);
             break;
         case 0x30E63713:
-            ReadProps6BD6D0(&p->mUnk40, in, scope);
+            ReadProps6BD6D0(&p->mProps40, in, scope);
             break;
         case 0x9E26E6E4:
             Fn_710081EFB0(&p->mUnkB8, in, scope);
             break;
         case 0x3799F01D:
-            p->mUnkD4 = Fn_71008A22E0(in);
+            p->mEnumD4 = ReadEnum8A22E0(in);
             break;
         case 0x0B005577:
-            ReadCurveInto(&p->mUnk88, in, scope);
+            ReadCurveInto(&p->mCurve88, in, scope);
             break;
         case 0x33F721C4:
             ReadFloat(&p->mUnkD0, in, scope);
@@ -57,7 +57,7 @@ void ReadProps8A20E0(Props8A20E0* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnkCC, in, scope);
             break;
         case 0xCA53AE53:
-            p->mUnkC8 = Fn_71008A2320(in);
+            p->mEnumC8 = ReadEnum8A2320(in);
             break;
         default:
             in.Skip(size);

@@ -2,13 +2,13 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyReaders.h"
 
-u32 Fn_71010AAC50(CInputStream& in) __asm__("Fn_71010AAC50");
+u32 ReadEnum10AAC50(CInputStream& in) __asm__("Fn_71010AAC50");
 
 struct Props10AA5F0 {
     u8 _00[0x8];
     f32 mUnk08;   // 0x08
     f32 mUnk0C;   // 0x0C
-    u32 mUnk10;   // 0x10
+    u32 mEnum10;  // 0x10
     bool mUnk14;  // 0x14
 };
 
@@ -25,7 +25,7 @@ void ReadProps10AA5F0(Props10AA5F0* p, CInputStream& in, const LooseDataScope& s
             ReadFloat(&p->mUnk08, in, scope);  // count 10000
             break;  // count 10000
         case 0x5C28C384:
-            p->mUnk10 = Fn_71010AAC50(in);  // count 10000
+            p->mEnum10 = ReadEnum10AAC50(in);  // count 10000
             break;  // count 10000
         case 0xE0594533:
             ReadFloat(&p->mUnk0C, in, scope);  // count 10000

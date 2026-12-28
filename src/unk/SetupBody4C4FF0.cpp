@@ -33,14 +33,14 @@ struct PartRef {
 };
 
 struct Part {
-    virtual void V00();
+    virtual void Unk00();
     virtual void Destroy();  // +0x08
-    virtual void V10();
-    virtual void V18();
-    virtual void V20();
+    virtual void Unk10();
+    virtual void Unk18();
+    virtual void Unk20();
     virtual Part* Make(Comp* comp);  // +0x28
-    virtual void V30();
-    virtual void V38();
+    virtual void Unk30();
+    virtual void Unk38();
     virtual void OnAttach(Comp* comp);  // +0x40
     virtual void Append(const PartRef& part);  // +0x48
 

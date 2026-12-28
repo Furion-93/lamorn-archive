@@ -2,11 +2,11 @@
 #include "util/InlineFree.h"
 
 #include "game/HealthComponent.h"
+#include "math/Constants.h"
 #include "ui/ComponentLinks.h"
 #include "ui/FilteredConnections.h"
 
 extern const void* const vt_CHealthComponent[] __asm__("g_71017DBAC8");  // 0x71017DBAC8
-extern const f32 kEpsilon __asm__("g_71013BEEAC");                       // 0x71013BEEAC, 0.00001
 
 CHealthComponent* CreateHealthComponent(ComponentCreateDesc* desc);  // 0x7100BBC670
 struct EntityTable;
@@ -29,8 +29,8 @@ void AddRestartCallback(EntityBase* restarter,
       mWatcher(0xFFFFFFFF) {}
 
 // 0x7100BBC670
-[[gnu::cold]] CHealthComponent* CreateHealthComponent(ComponentCreateDesc* desc) {
-    return new (ComponentAlloc(desc->arena, sizeof(CHealthComponent))) CHealthComponent(desc);
+CHealthComponent* CreateHealthComponent(ComponentCreateDesc* desc) {  // hot 1
+    return new (ComponentAlloc(desc->arena, sizeof(CHealthComponent))) CHealthComponent(desc);  // count 100000 // inline ComponentAlloc
 }
 
 // 0x7100C473B8
@@ -82,7 +82,7 @@ void AddHandle(EntityHandles* handles, const u32* handle) __asm__("Fn_710026DFF8
 [[gnu::cold]] void CHealthComponent::OnLoaded(StateContext* ctx) {
     ResolveLinks(this, ctx);
     EntityWorld* world = (EntityWorld*)ctx;
-    FindLinksOfType(this, (EntityTable*)((u8*)ctx + 0x38), kLinkModifier, kTypeDamageModifier, &mModifiers);
+    FindLinksOfType(this, EntitiesOf(ctx), kLinkModifier, kTypeDamageModifier, &mModifiers);
     if (mProps->mKeepColliderFlags)
         return;
     EntityHandles colliders;
@@ -98,7 +98,7 @@ void AddHandle(EntityHandles* handles, const u32* handle) __asm__("Fn_710026DFF8
 // 0x7100A8A780
 [[gnu::cold]] bool CHealthComponent::Restart(StateContext* ctx) {
     mWatcher = FindSibling(mEntity, kTypeDamageWatcher);
-    FindLinksOfType(this, (EntityTable*)((u8*)ctx + 0x38), kLinkModifier, kTypeDamageModifier, &mModifiers);
+    FindLinksOfType(this, EntitiesOf(ctx), kLinkModifier, kTypeDamageModifier, &mModifiers);
     Reset(ctx);
     return false;
 }

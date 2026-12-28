@@ -6,6 +6,8 @@
 // Status M: REAL-EQUAL at 99 % / 92 % with tools/synth/NeighborScan98A578.py; 15 of 17 executed mutations
 // and a broken listener argument are caught. Registers and block order differ.
 #include "game/EntityWorld.h"
+#include "main/TickInfo.h"
+#include "math/Types.h"
 #include "world/RoomManager.h"
 
 namespace nn::os {
@@ -16,10 +18,6 @@ Tick GetSystemTick();
 }  // namespace nn::os
 
 void* CopyBytes(void* dst, const void* src, size_t n) __asm__("Fn_710138EDC0");
-
-struct Vec3 {
-    f32 x, y, z;
-};
 
 // placement of an entity: a matrix, then two vectors (the second is the position)
 struct Placement {
@@ -170,7 +168,6 @@ struct PortalNeighbors {
 };
 static_assert(__builtin_offsetof(PortalNeighbors, mNextNode) == 0x21F0);
 
-extern f32 gTickToSeconds __asm__("g_710182A050");
 extern const f32 kTimeLimit __asm__("g_71013BE7F0");  // 0x71013BE7F0, 0.0005 seconds
 
 // the neighbors of one portal, searched anew

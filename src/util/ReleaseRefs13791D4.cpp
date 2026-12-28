@@ -8,15 +8,15 @@ struct RefEntry {
     u64 mValue;        // 0x10
 };
 
-struct RefArray13791D4 {
+struct RefArray {
     s32 mCount;            // 0x00
     RefEntry mEntries[1];  // 0x08, the real length is not known
 
-    void ReleaseAll();  // 0x71013791D4
+    void ReleaseAll() __asm__("_ZN15RefArray13791D410ReleaseAllEv");  // 0x71013791D4
 };
 
 // 0x71013791D4
-[[gnu::cold]] void RefArray13791D4::ReleaseAll() {  // hot 10000
+[[gnu::cold]] void RefArray::ReleaseAll() {  // hot 10000
     RefEntry* data = mEntries;
     asm("" : "+r"(data));
     for (s64 i = 0; i < mCount; ++i) {  // warm 10

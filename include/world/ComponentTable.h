@@ -25,8 +25,8 @@ struct ComponentTable : GuidHandleMap {
     CEntityComponent* Find(u32 handle) const {
         if (handle == kNoTarget)
             return nullptr;
-        CEntityComponent* component = mSlots[handle & 0x1FFFF].mComponent;
-        if (!component || component->mId != handle || (component->mFlags & 6) != 2)
+        CEntityComponent* component = mSlots[SlotOf(handle)].mComponent;
+        if (!component || component->mId != handle || !IsAlive(component))
             return nullptr;
         return component;
     }

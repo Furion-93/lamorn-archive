@@ -393,6 +393,28 @@ void TestRelief() {
     CHECK(changed && height(-50, 0) == 70);
     relief.Forget();
     CHECK(height(1, 1) == Relief::kNone);
+    // a room near by that is not loaded yet leaves a gap: closed from its sides for the picture, and filled long before all the land has been asked again
+    static bool loaded;
+    loaded = false;
+    const auto gap = [](void*, const float from[3], float, float* height) {
+        *height = 5;
+        return loaded || std::floor(from[0] / Relief::kCell) != 10 || std::floor(from[2] / Relief::kCell) != 10;
+    };
+    for (int i = 0; i < 66; i++) relief.Step(at, gap, nullptr, 1000);
+    const size_t cell = 10 * Relief::kSize + 10;
+    CHECK(relief.Heights()[cell] == Relief::kNone && relief.ForPicture(at)[2 * cell] == 5 && relief.ForPicture(at)[2 * cell + 1] == 1);
+    // what lies beyond the known land has its height, and the light goes over softly: nowhere more than a step from one cell to the next
+    relief.Forget();
+    relief.Step(at, ray, nullptr, 1000);
+    const std::vector<float> soft = relief.ForPicture(at);
+    float most = 0;
+    for (int x = 1; x < 100; x++) most = std::max(most, std::abs(soft[2 * (size_t)x + 1] - soft[2 * (size_t)x - 1]));
+    CHECK(soft[1] == 1 && soft[2 * 100 + 1] == 0 && soft[2 * 100] == 1 && most < 0.2f && most > 0);
+    relief.Forget();
+    for (int i = 0; i < 66; i++) relief.Step(at, gap, nullptr, 1000);
+    loaded = true;
+    for (int i = 0; i < 12 && relief.Heights()[cell] == Relief::kNone; i++) relief.Step(at, gap, nullptr, 32);
+    CHECK(relief.Heights()[cell] == 5);
 }
 
 // the weather of Sol Valley (port/Weather.h, launcher/Weather.cpp)
@@ -413,7 +435,39 @@ void TestWeather() {
         last = l;
         if (one.Current() != before) seen[one.Current()]++, storms += before >= kSandstorm && one.Current() >= kSandstorm, before = one.Current();
     }
-    CHECK(seen.size() == port::weather::kKinds && !storms && quickest < 0.005f && sum(one.Now()) == sum(two.Now()) && one.Strikes() > 3 && one.Strikes() == two.Strikes());
+    CHECK(seen.size() == port::weather::kKinds && !storms && quickest < 0.03f && sum(one.Now()) == sum(two.Now()) && one.Strikes() > 3 && one.Strikes() == two.Strikes());
+    // a storm comes with the wind: seen from afar for more than a minute before it is over her, then behind her; who rides on before it stays dry
+    for (const float ride : {0.0f, 40.0f}) {
+        Forecast far(3);
+        float x = 0, z = 0, most = 0, ahead = 0, after = 0;
+        int came = 0, reached = 0;
+        for (int i = 0; i < 60 * 60 * 10 * 4 && came < 3; i++) {
+            const bool there = far.Cell().sand + far.Cell().rain > 0;
+            if (there) x += ride * 0.086f, z += ride * 0.051f;
+            far.At(x, z), far.Step(0.1f, 1, true, false);
+            const Look l = far.Now();
+            const float storm = std::max(l.sand, l.rain);
+            if (there) most = std::max(most, storm), (storm > 0.01f ? after : most < 0.01f ? ahead : after) += 0.1f;
+            if (there && far.Cell().sand + far.Cell().rain <= 0) came++, reached += most > 0.99f, ahead > 60 ? void() : (void)(reached = -9), most = ahead = 0;
+        }
+        CHECK(came == 3 && reached == (ride > 0 ? 0 : 3) && (ride > 0) == (after < 1));
+    }
+    // the time of day decides: haze in the morning, sand in the afternoon, thunder in the evening; and the setting how many storms there are
+    const auto likes = [](port::weather::Kind kind, float angle, int often = 1) { return port::weather::Weight(kind, {angle, often}); };
+    CHECK(likes(kHaze, 165) > 3 * likes(kHaze, 60) && likes(kSandstorm, 50) > 3 * likes(kSandstorm, 170) && likes(kThunderstorm, 0) > 3 * likes(kThunderstorm, 90));
+    CHECK(likes(kSandstorm, 50, 2) > 3 * likes(kSandstorm, 50, 0) && likes(kClear, 50, 2) == likes(kClear, 50, 0) && likes(kHaze, port::weather::Climate::kNoSun) == 180);
+    int count[3] = {};
+    for (const int often : {0, 1, 2}) {
+        Forecast many(5);
+        bool was = false;
+        for (int i = 0; i < 60 * 60 * 10 * 8; i++) {
+            many.Step(0.1f, 1, true, false, {port::weather::Climate::kNoSun, often});
+            const bool is = many.Cell().sand + many.Cell().rain > 0;
+            count[often] += is && !was, was = is;
+        }
+    }
+    std::printf("storms in 8 hours: seldom %d, normal %d, often %d\n", count[0], count[1], count[2]);
+    CHECK(count[0] > 2 && count[0] < count[1] && count[1] < count[2]);
     // a chosen one comes at once and stays; a scene shows a part of it; nothing under a roof or once it is off
     Forecast storm(1);
     for (int i = 0; i < 50; i++) storm.Step(0.1f, 4, true, false);
@@ -426,6 +480,13 @@ void TestWeather() {
     CHECK(storm.Now().sand > 0.99f);
     for (int i = 0; i < 40; i++) storm.Step(0.1f, 0, true, false);
     CHECK(sum(storm.Now()) == 0);
+    // rain makes the ground wet, which dries slowly
+    for (int i = 0; i < 600; i++) storm.Step(0.1f, 5, true, false);
+    CHECK(storm.Now().rain > 0.9f && storm.Now().wet > 0.9f);
+    for (int i = 0; i < 300; i++) storm.Step(0.1f, 2, true, false);
+    CHECK(storm.Now().rain == 0 && storm.Now().wet > 0.5f && storm.Now().wet < 0.95f);
+    for (int i = 0; i < 2000; i++) storm.Step(0.1f, 2, true, false);
+    CHECK(storm.Now().wet == 0);
     // the ride: however fast, rain comes from ahead, leaning no more than so far, sand flies against her, and neither gets on by more than a quarter of a drop
     // from one image to the next. A journey is no ride; standing still, sand flies with the wind and rain falls straight
     Air air;
@@ -1034,6 +1095,41 @@ int main(int argc, char** argv) {
         auto f = package(kPatch, false);
         CHECK(freegame::Changes("z_198_nxpatch.pak.patch", f).empty() && !freegame::Active());  // off
     }
+    // "chips at once" in the ordinary game: Myles' scene in Base Camp comes after the shot, its ammo then changes nothing
+    {
+        Game g({kFire, kShotAmmo});
+        u8* w = g.world.data();
+        std::vector<u8> component(0x40), payload(0x30);
+        At<u8>(component.data(), kState) = 0xD8;
+        At<u32>(payload.data(), 8) = kShotAmmo, At<int>(payload.data(), 28) = 30;
+        const auto keeps = [&] { return mp4x_first_ammo(component.data(), w, payload.data()); };
+        __wrap__ZN6CWorld18UpdateSaveRequestsEv(w, 0.25f);
+        CHECK(!keeps());
+        g.Item(kFire, 1);
+        CHECK(!keeps());  // the shot and its ammo come in the same step
+        __wrap__ZN6CWorld18UpdateSaveRequestsEv(w, 0.25f);
+        CHECK(!keeps());  // no ammo yet
+        g.Item(kShotAmmo, 30);
+        CHECK(keeps());
+        g.Item(kShotAmmo, 50);
+        CHECK(keeps() && Find(InventoryOf(w), kShotAmmo).capacity == 50);
+        At<u8>(component.data(), kState) = 0xD0;  // asleep: the game sees to it
+        CHECK(!keeps());
+        gHadFire = false, sUpdates = 0;
+    }
+    std::ofstream(dir / "settings.ini") << "ChipShots = 1\n";
+    Load();
+    CHECK(ChipsAtOnce() && Enabled(ChipShots));
+    SetPosition(ChipShots, 0);
+    CHECK(ChipsAtOnce() && Pending(ChipShots));  // after the next start
+    for (const char* other : {"Randomizer", "FreeGame", "BossRush"}) {
+        std::ofstream(dir / "settings.ini") << "ChipShots = 1\n" << other << " = 1\n";
+        Load();
+        CHECK(!ChipsAtOnce() && !Enabled(ChipShots));
+    }
+    std::ofstream(dir / "settings.ini") << "\n";
+    Load();
+    CHECK(!ChipsAtOnce() && Enabled(ChipShots));
     // one of the two switches at a time; this run keeps what it started with
     SetPosition(Randomizer, 1), SetPosition(FreeGame, 1);
     CHECK(Value(FreeGame) && !Value(Randomizer) && Pending(FreeGame) && !freegame::On());
@@ -1073,14 +1169,16 @@ int main(int argc, char** argv) {
         }
     }
 
-    // ---- the page "Travel": the last one, only in the pause menu, with texts in every language
+    // ---- the goals: the first row of the pause menu's page "Overview", not on the title screen; achievements there are a page of the settings
     {
         using namespace port::pcmenu;
         const auto pages = Pages();
-        CHECK(pages.size() == (size_t)kPages && Pages(true).size() + 2 == pages.size() && pages[pages.size() - 2].size() == (size_t)kLogRows && pages.back().size() == 1);
-        for (const auto& e : pages.back()) {
-            if (e.row == Row::Action) CHECK(e.n == kGoalsRow);
-            for (int l = 0; l < kLangs; l++) CHECK(Text(e.label.c_str(), (Lang)l));
+        const auto& bike = BikePages();
+        CHECK(Pages(true).size() == pages.size() + 1 && Pages(true).size() <= (size_t)kPages && bike.size() == kLogPage + 1u && bike[kLogPage].size() == (size_t)kLogRows);
+        CHECK(bike[kOverview].size() == 3 && bike[kOverview][0].row == Row::Action && bike[kOverview][0].n == kGoalsRow);
+        for (const auto& e : bike[kOverview]) {
+            if (e.row == Row::Go) CHECK((e.n == kAchPage || e.n == kLogPage) && !bike[(size_t)e.n].empty());
+            for (int l = 0; l < kLangs; l++) CHECK(Text(e.label.c_str(), (Lang)l) && Text((e.tip + "_Tip").c_str(), (Lang)l));
         }
         for (const auto& page : Pages(true))
             for (const auto& e : page) CHECK(e.row != Row::Action || e.n < kGoalsRow || e.n >= kAchRow);

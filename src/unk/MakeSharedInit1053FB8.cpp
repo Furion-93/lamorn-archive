@@ -2,7 +2,7 @@
 // and two zeroed words) and lets an out-of-line function fill it from the caller's data.
 // Names are guesses.
 
-extern const char g_71013A57F2[];  // 0x71013A57F2
+#include "util/EmptyText.h"
 #include "util/SharedPtr.h"
 #include "util/Heap.h"
 #include "util/Opaque.h"
@@ -38,7 +38,7 @@ template <u8* BlockVtbl, u8* ObjVtbl, void (*Fill)(void*, InitObj*)>
     block->mRefCount = 1;
     block->mVtbl = BlockVtbl;
     block->mObj.mVtbl = ObjVtbl;
-    block->mObj.mName = g_71013A57F2;
+    block->mObj.mName = kEmptyText;
     block->mObj.mUnk10 = 0;
     block->mObj.mUnk18 = 0;
     RefCounted* owner = (RefCounted*)block;

@@ -1,5 +1,6 @@
 // Sets the target id of an object; with no target (-1) it reads a scale from the entity named in its
 // parameters. Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "types.h"
 #include "unk/ParamSet.h"
@@ -15,7 +16,7 @@ struct FlagEntry {
     u8 pad[3];
 };
 
-// the 0xCDF88CA0 entity: flags by sorted key
+// the kTypePlayerInput entity: flags by sorted key
 struct FlagTable {
     u8 _00[0xA8];
     s32 mCount;  // 0xA8
@@ -81,7 +82,7 @@ void SetTargetId(TargetOwner* self, EntityWorld* world, s32 id) {
         return;  // hot
     u8* flags = self->mFlags;
     if (id == -1) {
-        EntityBase* e = FindTypedEntity(world, self->mParams->Get(0xCDF88CA0), 0xCDF88CA0);
+        EntityBase* e = FindTypedEntity(world, self->mParams->Get(kTypePlayerInput), kTypePlayerInput);
         f32 scale;
         if (e && HasFlag(self, e))
             scale = 1.0f;

@@ -6,8 +6,8 @@ void Fn_71003F4FA0(void* out, CInputStream& in, const LooseDataScope& scope) __a
 
 struct Props7E1F78 {
     u8 _00[0x8];
-    StreamString mUnk08;  // 0x08
-    u8 mUnk20[0x1];       // 0x20
+    StreamString mString08;  // 0x08
+    u8 mUnk20[0x1];          // 0x20
 };
 
 void ReadProps7E1F78(Props7E1F78* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007E1F78");
@@ -23,7 +23,7 @@ void ReadProps7E1F78(Props7E1F78* p, CInputStream& in, const LooseDataScope& sco
             Fn_71003F4FA0(&p->mUnk20, in, scope);
             break;
         case 0xBEA12951:
-            ReadString(&p->mUnk08, in, scope);  // cold
+            ReadString(&p->mString08, in, scope);  // cold
             break;  // cold
         default:
             in.Skip(size);  // cold

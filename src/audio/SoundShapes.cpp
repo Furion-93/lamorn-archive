@@ -1,16 +1,10 @@
 // Point tests and distances of the sound shapes (boxes, spheres, capsules, segments). Names are
 // guesses.
 #include "audio/SoundShape.h"
+#include "math/Vectors.h"
 
-extern const f32 kSegmentEpsilon;  // 0x71013BE960, 1e-28
 extern const f32 kFadeEpsilon;     // 0x71013BEE0C, 1e-4
 
-static inline f32 Dot(const AudioVec3& a, const AudioVec3& b) {
-    return a.x * b.x + a.y * b.y + a.z * b.z;
-}
-static inline AudioVec3 Sub(const AudioVec3& a, const AudioVec3& b) {
-    return {a.x - b.x, a.y - b.y, a.z - b.z};
-}
 static inline AudioVec3 Neg(const AudioVec3& a) {
     return {-a.x, -a.y, -a.z};
 }
@@ -44,36 +38,29 @@ AudioVec3 ToLocal(const OrientedBox* box, const AudioVec3* p);           // 0x71
 bool CapsuleContains(const CapsuleShape* capsule, const AudioVec3* p);  // 0x7100922848
 AudioVec3 AabbClosest(const AabbShape* box, const AudioVec3* p);        // 0x71003658E0
 
-static inline AudioVec3 Add(const AudioVec3& a, const AudioVec3& b) {
-    return {a.x + b.x, a.y + b.y, a.z + b.z};
-}
-static inline AudioVec3 Scale(const AudioVec3& a, f32 s) {
-    return {a.x * s, a.y * s, a.z * s};
-}
-
 // inside the box grown by margin
 // profile: _ZL5InBoxPK11OrientedBoxPK9AudioVec3f
 static inline bool InBox(const OrientedBox* box, const AudioVec3* p, f32 margin) {
     const f32(*m)[4] = box->mTransform;
     f32 extent = box->mExtent[0] + margin;
-    AudioVec3 d = Sub(*p, {m[0][3], m[1][3], m[2][3]});
-    if (__builtin_fabsf(Dot({m[0][0], m[1][0], m[2][0]}, d)) - extent > 0.0f)
+    AudioVec3 d = vec::Sub(*p, {m[0][3], m[1][3], m[2][3]});
+    if (__builtin_fabsf(vec::Dot({m[0][0], m[1][0], m[2][0]}, d)) - extent > 0.0f)
         return false;  // cold
     extent = box->mExtent[1] + margin;
-    if (__builtin_fabsf(Dot({m[0][1], m[1][1], m[2][1]}, d)) - extent > 0.0f)
+    if (__builtin_fabsf(vec::Dot({m[0][1], m[1][1], m[2][1]}, d)) - extent > 0.0f)
         return false;  // cold
     extent = box->mExtent[2] + margin;
-    if (__builtin_fabsf(Dot({m[0][2], m[1][2], m[2][2]}, d)) - extent > 0.0f)
+    if (__builtin_fabsf(vec::Dot({m[0][2], m[1][2], m[2][2]}, d)) - extent > 0.0f)
         return false;  // cold
     return true;
 }
 
 static inline bool InCapsule(const CapsuleShape* c, const AudioVec3* p) {
-    f32 t = Dot(Sub(*p, c->mStart), c->mDir);
+    f32 t = vec::Dot(vec::Sub(*p, c->mStart), c->mDir);
     if (!(__builtin_fabsf(t) <= c->mHalfLength))
         return false;
-    AudioVec3 d = Sub(*p, Add(c->mStart, Scale(c->mDir, t)));
-    if (Dot(d, d) <= c->mRadius * c->mRadius)
+    AudioVec3 d = vec::Sub(*p, vec::Add(c->mStart, vec::Scale(c->mDir, t)));
+    if (vec::Dot(d, d) <= c->mRadius * c->mRadius)
         return true;
     return false;
 }
@@ -111,23 +98,23 @@ bool BoxContainsExact(const OrientedBox* box, const AudioVec3* p) { // hot
 // 0x71001C6D88: within the radius of the segment
 [[gnu::noinline]] bool OtherShapeContains(const void* shape, const AudioVec3* p) {  // hot
     const SegmentShape* s = (const SegmentShape*)shape;
-    AudioVec3 ab = Sub(s->mB, s->mA);
-    AudioVec3 ap = Sub(*p, s->mA);
-    f32 d2 = Dot(ap, ap);
+    AudioVec3 ab = vec::Sub(s->mB, s->mA);
+    AudioVec3 ap = vec::Sub(*p, s->mA);
+    f32 d2 = vec::Dot(ap, ap);
     f32 r2 = s->mRadius * s->mRadius;
     if (!(IsFinite(ab.x) && IsFinite(ab.y) && IsFinite(ab.z)))
         return d2 < r2;
-    f32 len2 = Dot(ab, ab);
-    if (!(len2 >= kSegmentEpsilon))
+    f32 len2 = vec::Dot(ab, ab);
+    if (!(len2 >= kMinLengthSq))
         return d2 < r2;
     AudioVec3 ba = Neg(ab);
-    if (Dot(ba, ap) > 0.0f)
+    if (vec::Dot(ba, ap) > 0.0f)
         return d2 < r2;
-    AudioVec3 bp = Sub(*p, s->mB);
-    if (Dot(ab, bp) > 0.0f)
-        return Dot(bp, bp) < r2;
+    AudioVec3 bp = vec::Sub(*p, s->mB);
+    if (vec::Dot(ab, bp) > 0.0f)
+        return vec::Dot(bp, bp) < r2;
     AudioVec3 c = {ap.y * ab.z + ap.z * ba.y, ap.z * ab.x + ap.x * ba.z, ap.x * ab.y + ap.y * ba.x};
-    return len2 * r2 > Dot(c, c);
+    return len2 * r2 > vec::Dot(c, c);
 }
 
 AudioVec3 CapsuleClosest(const CapsuleShape* capsule, const AudioVec3* p);  // 0x7100365324
@@ -165,8 +152,8 @@ bool ShapeContainsAny(const SoundShape* shape, const AudioVec3* p, f32 margin) {
     default:
         return false;  // warm
     }
-    AudioVec3 d = Sub(q, *p);  // warm
-    return Dot(d, d) <= margin * margin;  // warm
+    AudioVec3 d = vec::Sub(q, *p);  // warm
+    return vec::Dot(d, d) <= margin * margin;  // warm
 }
 
 // 0x71002D89EC
@@ -186,7 +173,6 @@ bool ShapeContains(const SoundShape* shape, const AudioVec3* p) {
         return false;  // warm
     }
 }
-
 
 // the fade of one box axis: 1 inside, falling to 0 over width at the borders
 // profile: _ZL8AxisFadefff
@@ -230,7 +216,7 @@ CurveInput ShapeDistance(const SoundShape* shape, const AudioVec3* p, const f32*
                 RangeFade(p->z, b.mMin[2], b.mMax[2], fade[2])};
     }
     case SoundShape::Sphere: {
-        AudioVec3 d = Sub(*p, {shape->mSphere.mCenter[0], shape->mSphere.mCenter[1], shape->mSphere.mCenter[2]});
+        AudioVec3 d = vec::Sub(*p, {shape->mSphere.mCenter[0], shape->mSphere.mCenter[1], shape->mSphere.mCenter[2]});
         f32 r = shape->mSphere.mRadius - Vec3Length(&d);
         f32 f = 0.0f;
         if (r > 0.0f)

@@ -3,16 +3,16 @@
 #include "stream/PropertyReaders.h"
 
 void ReadProps5BA474(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71005BA474");
-void Fn_7100807800(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100807800");
+void ReadSharedList807800(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100807800");
 
 struct Props807604 {
     u8 _00[0x8];
-    u8 mUnk08[0x80];  // 0x08
-    u8 mUnk88[0x20];  // 0x88
-    f32 mUnkA8;       // 0xA8
-    bool mUnkAC;      // 0xAC
-    bool mUnkAD;      // 0xAD
-    bool mUnkAE;      // 0xAE
+    u8 mProps08[0x80];  // 0x08
+    u8 mList88[0x20];   // 0x88
+    f32 mUnkA8;         // 0xA8
+    bool mUnkAC;        // 0xAC
+    bool mUnkAD;        // 0xAD
+    bool mUnkAE;        // 0xAE
 };
 
 void ReadProps807604(Props807604* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100807604");
@@ -25,10 +25,10 @@ void ReadProps807604(Props807604* p, CInputStream& in, const LooseDataScope& sco
         u16 size = ReadShortHot(in);
         switch (id) {
         case 0xFA9525CB:
-            Fn_7100807800(&p->mUnk88, in, scope);
+            ReadSharedList807800(&p->mList88, in, scope);
             break;
         case 0x4A4D465A:
-            ReadProps5BA474(&p->mUnk08, in, scope);
+            ReadProps5BA474(&p->mProps08, in, scope);
             break;
         case 0x06946B53:
             ReadFloat(&p->mUnkA8, in, scope);

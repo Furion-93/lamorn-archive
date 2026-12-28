@@ -3,15 +3,10 @@
 // about zero, clamped to [-100, 100]. Names are guesses.
 // Status M: equiv EQUAL (100 %); float registers are assigned differently. The empty asm keeps clang
 // from turning the wrap into a select of the addend (the original adds first, then selects).
-#include "types.h"
-
-struct Vec3 {
-    f32 x, y, z;
-};
+#include "math/Constants.h"
+#include "math/Types.h"
 
 extern const f32 kPhaseScale __asm__("g_71013BEE9C");  // 0x71013BEE9C
-extern const f32 kNegTwoPi __asm__("g_71013BEC34");    // 0x71013BEC34
-extern const f32 kTwoPi __asm__("g_71013BE478");       // 0x71013BE478
 extern const f32 kRatioScale __asm__("g_71013BE780");  // 0x71013BE780
 extern const f32 kMinDiff __asm__("g_71013BEEAC");     // 0x71013BEEAC, 1e-5
 

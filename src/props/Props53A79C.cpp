@@ -12,17 +12,17 @@ struct Props53A79C {
 void ReadProps53A79C(Props53A79C* p, CInputStream& in, const LooseDataScope& scope);
 
 // 0x710053A79C
-void ReadProps53A79C(Props53A79C* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadProps53A79C(Props53A79C* p, CInputStream& in, const LooseDataScope& scope) {  // hot 1000000000
 #pragma nounroll
-    for (u32 count = in.ReadShortInline(); count != 0; count--) {  // inline ReadShortInline
-        u32 id = ReadLongHot(in);
-        u16 size = in.ReadShortInline();  // inline ReadShortInline
+    for (s32 i = 0, n = ReadCountRare(in); i < n; i++) {
+        u32 id = ReadLongRare(in);
+        u16 size = ReadShortRare(in);
         switch (id) {
         case 0xFC22AD62:
             Fn_710053A930(&p->mUnk00, in, scope);
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 100000000
             break;
         }
     }

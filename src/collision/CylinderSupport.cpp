@@ -2,42 +2,25 @@
 // space of a 3x4 matrix: the axis end the direction points to plus the radius along the direction's
 // part that is perpendicular to the axis.
 #include "audio/AudioVec.h"
+#include "math/Types.h"
+#include "math/Vectors.h"
+
+using namespace vec;
 
 extern const f32 kPerpEpsilon;  // 0x71013BED44, 1e-35
-extern const f32 kNearEpsilon;  // 0x71013BEE0C, 1e-4
 
 using Vec = AudioVec3;
 
-static inline Vec Sub(const Vec& a, const Vec& b) {
-    return {a.x - b.x, a.y - b.y, a.z - b.z};
-}
-static inline Vec Add(const Vec& a, const Vec& b) {
-    return {a.x + b.x, a.y + b.y, a.z + b.z};
-}
-static inline Vec Scale(const Vec& a, f32 s) {
-    return {a.x * s, a.y * s, a.z * s};
-}
-static inline f32 Dot(const Vec& a, const Vec& b) {
-    return a.x * b.x + a.y * b.y + a.z * b.z;
-}
 static inline bool IsNear(const Vec& a, const Vec& b) {
     return __builtin_fabsf(a.x - b.x) < kNearEpsilon && __builtin_fabsf(a.y - b.y) < kNearEpsilon &&
            __builtin_fabsf(a.z - b.z) < kNearEpsilon;
 }
-static inline Vec SafeNormalized(const Vec& v) {
-    if (!CanNormalize(v))
-        return {0.0f, 0.0f, 0.0f};
-    return NormalizedInline(v);
-}
-
-struct Mtx34 {
-    f32 m[3][4];
-};
 
 class CylinderShape {
 public:
     virtual void Unk00();
-    Vec Support(const Mtx34* mtx, const Vec* dir) const;  // 0x7100F02C74
+    Vec Support(const Matrix34* mtx, const Vec* dir) const
+        __asm__("_ZNK13CylinderShape7SupportEPK5Mtx34PK9AudioVec3");  // 0x7100F02C74
 
     u8 unk08[0x1C];
     Vec mCenter;   // 0x24
@@ -47,7 +30,7 @@ public:
     s32 mRotated;  // 0x44, the matrix rotates the shape (otherwise only its translation counts)
 };
 
-Vec CylinderShape::Support(const Mtx34* mtx, const Vec* dirp) const {
+Vec CylinderShape::Support(const Matrix34* mtx, const Vec* dirp) const {
     Vec center;
     Vec axis;
     const f32(*m)[4] = mtx->m;

@@ -26,45 +26,45 @@ void FreeArray(BufferArray* self) {
     Free(self->mData);
 }
 
-struct BufferElemE406DC {
+struct BufferAt10 {
     u8 unk00[0x10];
     void* mBuffer;  // 0x10
 };
 
-struct BufferArrayE406DC {
-    s32 mCount;               // 0x00
-    BufferElemE406DC* mData;  // 0x08
+struct BuffersAt10 {
+    s32 mCount;         // 0x00
+    BufferAt10* mData;  // 0x08
 };
 
-void FreeArrayE406DC(BufferArrayE406DC* self);  // 0x7100E406DC
+void FreeArrayE406DC(BuffersAt10* self) __asm__("_Z15FreeArrayE406DCP17BufferArrayE406DC");  // 0x7100E406DC
 
 // 0x7100E406DC
-void FreeArrayE406DC(BufferArrayE406DC* self) {
-    BufferElemE406DC* data = self->mData;
-    s64 bytes = self->mCount * (s64)sizeof(BufferElemE406DC);
-    for (s64 off = 0; off != bytes; off += sizeof(BufferElemE406DC))
-        Free(((BufferElemE406DC*)((u8*)data + off))->mBuffer);
+void FreeArrayE406DC(BuffersAt10* self) {
+    BufferAt10* data = self->mData;
+    s64 bytes = self->mCount * (s64)sizeof(BufferAt10);
+    for (s64 off = 0; off != bytes; off += sizeof(BufferAt10))
+        Free(((BufferAt10*)((u8*)data + off))->mBuffer);
     Free(self->mData);
 }
 
-struct BufferElemE9F624 {
+struct BufferAt08 {
     u8 unk00[0x8];
     void* mBuffer;  // 0x08
     u8 unk10[0x38];
 };
 
-struct BufferArrayE9F624 {
-    s32 mCount;               // 0x00
-    BufferElemE9F624* mData;  // 0x08
+struct BuffersAt08 {
+    s32 mCount;         // 0x00
+    BufferAt08* mData;  // 0x08
 };
 
-void FreeArrayE9F624(BufferArrayE9F624* self);  // 0x7100E9F624
+void FreeArrayE9F624(BuffersAt08* self) __asm__("_Z15FreeArrayE9F624P17BufferArrayE9F624");  // 0x7100E9F624
 
 // 0x7100E9F624
-void FreeArrayE9F624(BufferArrayE9F624* self) {
-    BufferElemE9F624* data = self->mData;
-    s64 bytes = self->mCount * (s64)sizeof(BufferElemE9F624);
-    for (s64 off = 0; off != bytes; off += sizeof(BufferElemE9F624))
-        Free(((BufferElemE9F624*)((u8*)data + off))->mBuffer);
+void FreeArrayE9F624(BuffersAt08* self) {
+    BufferAt08* data = self->mData;
+    s64 bytes = self->mCount * (s64)sizeof(BufferAt08);
+    for (s64 off = 0; off != bytes; off += sizeof(BufferAt08))
+        Free(((BufferAt08*)((u8*)data + off))->mBuffer);
     Free(self->mData);
 }

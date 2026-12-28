@@ -3,9 +3,9 @@
 // guesses, except that of the script function.
 #include "ai/NaniteArms.h"
 #include "audio/SoundShape.h"
+#include "math/Functions.h"
 #include "util/Opaque.h"
 
-AudioVec3 SafeNormalized(const AudioVec3* v);  // 0x710034ACF4
 // FindUsableArm (0x710061738C) with the handle passed zero-extended
 NaniteArm* FindUsableArmWide(EntityWorld* world, u64 entity) __asm__("_Z25FindEnabledLinked77E8FA5CP11ObjectTablej");
 
@@ -22,12 +22,12 @@ bool IsArmAlignedToTarget(NaniteArms* self, EntityWorld* world, u64 armEntity,
 bool IsArmAlignedToTarget(NaniteArms* self, EntityWorld* world, u64 armEntity, f32 threshold) {
     u32 selectorHandle = self->mTargetSelector;
     EntityEntry* table = world->mEntries;
-    EntityBase* selector = table[selectorHandle & 0x1FFFF].mEntity;
+    EntityBase* selector = table[SlotOf(selectorHandle)].mEntity;
     (void)selector->GetTypeId();
     u32 h = ((TargetSelector*)selector)->mTarget;
-    if (h == kNoHandle)
+    if (h == kNullHandle)
         return false;  // cold
-    EntityBase* e = table[h & 0x1FFFF].mEntity;
+    EntityBase* e = table[SlotOf(h)].mEntity;
     if (!e || e->mHandle != h || !IsAlive(e))
         return false;  // cold
     AiEntity* target = EntityOf(e);

@@ -6,15 +6,15 @@ struct BitSet128 {
     u64 mWords[2];
 };
 
-struct Flags10AD44 {
+struct Flags {
     u64 unk00;
     BitSet128 mBits;  // 0x08
 
-    void Set(int bit);  // 0x710010AD44
+    void Set(int bit) __asm__("_ZN11Flags10AD443SetEi");  // 0x710010AD44
 };
 
 // 0x710010AD44
-void Flags10AD44::Set(int bit) {
+void Flags::Set(int bit) {
     BitSet128 one = {};
     u64 i = (u64)(s64)bit;
     one.mWords[i / 64] |= 1ULL << (i % 64);

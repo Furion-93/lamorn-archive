@@ -10,7 +10,7 @@ struct GridSize {
     bool mSeparate;    // 0x08, the two sides of a field are not next to each other
 };
 
-struct IndexBuffer8E8748 {
+struct IndexBuffer {
     u16* mIndices;
 };
 
@@ -27,10 +27,10 @@ struct RowList {
     u64 mCount;
 };
 
-void MakeGridIndices(const GridSize* grid, IndexBuffer8E8748* buffer, const RowList* skipped) __asm__("Fn_71008E8748");
+void MakeGridIndices(const GridSize* grid, IndexBuffer* buffer, const RowList* skipped) __asm__("Fn_71008E8748");
 
 // 0x71008E8748
-void MakeGridIndices(const GridSize* grid, IndexBuffer8E8748* buffer, const RowList* skipped) {
+void MakeGridIndices(const GridSize* grid, IndexBuffer* buffer, const RowList* skipped) {
     u32 row_step = grid->mUnk00 + 1u;
     u16 column_step = grid->mSeparate ? grid->mNumColumns : 1;
     u16* out = buffer->mIndices;

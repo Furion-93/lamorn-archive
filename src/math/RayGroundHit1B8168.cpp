@@ -1,12 +1,7 @@
 // Where the ray from one point through another meets the ground plane (normal +Z through the origin),
 // if it does in front of the start. Names are guesses.
-#include <arm_neon.h>
-
-#include "types.h"
-
-struct Vec3 {
-    f32 x, y, z;
-};
+#include "math/Directions.h"
+#include "math/Vectors.h"
 
 // returned through x8 like a non-trivial type
 struct OptionalPoint {
@@ -22,40 +17,13 @@ struct Plane {
     Plane(const Vec3& normal, f32 distance) : mNormal(normal), mDistance(distance) {}
 };
 
-extern const f32 kSegmentEpsilon;       // 0x71013BE960, 1e-28
 extern const f32 kTinyComponent1B8168;  // 0x71013BEF18, 1e-3
 extern const f32 kParallelDot1B8168;    // 0x71013BEA08, 1e-20
-extern const Vec3 kUnitZ;               // 0x71013BFD50, {0, 0, 1}
 
 OptionalPoint RayGroundHit(const Vec3* from, const Vec3* to)
     __asm__("_Z12RayGroundHitPK11Vec3_1B8168S1_");  // 0x71001B8168
 
 namespace {
-
-inline bool Finite(f32 x) {
-    return (~__builtin_bit_cast(u32, x) & 0x7F800000) != 0;
-}
-inline f32 Dot(const Vec3& a, const Vec3& b) {
-    return a.x * b.x + a.y * b.y + a.z * b.z;
-}
-inline Vec3 Normalized(const Vec3& v) {
-    float32x4_t q = vcombine_f32(vset_lane_f32(v.y, vdup_n_f32(v.x), 1), vset_lane_f32(v.z, vdup_n_f32(0.0f), 0));
-    float32x2_t lo = vget_low_f32(q);
-    float32x2_t hi = vget_high_f32(q);
-    float32x2_t s = vadd_f32(vmul_f32(hi, hi), vmul_f32(lo, lo));
-    s = vpadd_f32(s, s);
-    float32x2_t e = vrsqrte_f32(s);
-    e = vmul_f32(e, vrsqrts_f32(s, vmul_f32(e, e)));
-    e = vmul_f32(e, vrsqrts_f32(s, vmul_f32(e, e)));
-    q = vmulxq_lane_f32(q, e, 0);
-    return {vgetq_lane_f32(q, 0), vgetq_lane_f32(q, 1), vgetq_lane_f32(q, 2)};
-}
-inline Vec3 Scale(const Vec3& v, f32 s) {
-    return {v.x * s, v.y * s, v.z * s};
-}
-inline Vec3 Add(const Vec3& a, const Vec3& b) {
-    return {a.x + b.x, a.y + b.y, a.z + b.z};
-}
 
 }  // namespace
 
@@ -65,16 +33,16 @@ inline Vec3 Add(const Vec3& a, const Vec3& b) {
 OptionalPoint RayGroundHit(const Vec3* from, const Vec3* to) {
     OptionalPoint r;
     Vec3 d = {to->x - from->x, to->y - from->y, to->z - from->z};
-    if ((Finite(d.x) & Finite(d.y) & Finite(d.z)) && d.x * d.x + d.y * d.y + d.z * d.z >= kSegmentEpsilon &&
+    if ((IsFinite(d.x) & IsFinite(d.y) & IsFinite(d.z)) && d.x * d.x + d.y * d.y + d.z * d.z >= kMinLengthSq &&
         (!(__builtin_fabsf(d.x) < kTinyComponent1B8168) || !(__builtin_fabsf(d.y) < kTinyComponent1B8168) ||
          !(__builtin_fabsf(d.z) < kTinyComponent1B8168))) {
         [[gnu::used]] static const Plane kGround(kUnitZ, 0.0f);
-        Vec3 dir = Normalized(d);
-        f32 along = Dot(kGround.mNormal, dir);
+        Vec3 dir = NormalizedInline(d);
+        f32 along = vec::Dot(kGround.mNormal, dir);
         if (!(__builtin_fabsf(along) < kParallelDot1B8168)) {
-            f32 t = -(Dot(kGround.mNormal, *from) - kGround.mDistance) / along;
+            f32 t = -(vec::Dot(kGround.mNormal, *from) - kGround.mDistance) / along;
             if (t > 0.0f) {
-                r.mValue = Add(Scale(dir, t), *from);
+                r.mValue = vec::Add(vec::Scale(dir, t), *from);
                 r.mValid = true;
                 return r;
             }

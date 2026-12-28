@@ -7,14 +7,14 @@ void ReadPropsA18648(void* out, CInputStream& in, const LooseDataScope& scope)
 
 struct PropsA1847C {
     u8 _00[0x8];
-    u8 mUnk08[0xC];    // 0x08
-    IdAndGuid mUnk14;  // 0x14
-    f32 mUnk28;        // 0x28
-    f32 mUnk2C;        // 0x2C
-    f32 mUnk30;        // 0x30
-    f32 mUnk34;        // 0x34
-    bool mUnk38;       // 0x38
-    bool mUnk39;       // 0x39
+    u8 mProps08[0xC];     // 0x08
+    IdAndGuid mIdGuid14;  // 0x14
+    f32 mUnk28;           // 0x28
+    f32 mUnk2C;           // 0x2C
+    f32 mUnk30;           // 0x30
+    f32 mUnk34;           // 0x34
+    bool mUnk38;          // 0x38
+    bool mUnk39;          // 0x39
 };
 
 void ReadPropsA1847C(PropsA1847C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A1847C");
@@ -30,13 +30,13 @@ void ReadPropsA1847C(PropsA1847C* p, CInputStream& in, const LooseDataScope& sco
             ReadFloat(&p->mUnk28, in, scope);
             break;
         case 0xF312F12E:
-            ReadPropsA18648(&p->mUnk08, in, scope);
+            ReadPropsA18648(&p->mProps08, in, scope);
             break;
         case 0x81B89E32:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk14 = tmp;
+                p->mIdGuid14 = tmp;
             }
             break;
         case 0x02EC7CE3:

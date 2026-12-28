@@ -4,14 +4,11 @@
 // the script functions prove those.
 #include "game/EntityWorld.h"
 #include "math/Transform.h"
-
-struct ViewVec3 {
-    f32 x, y, z;
-};
+#include "math/Types.h"
 
 struct ViewBox {
-    ViewVec3 mMin;
-    ViewVec3 mMax;
+    Vec3 mMin;
+    Vec3 mMax;
 };
 
 // a point p is outside when dot(p, normal) >= mDistance
@@ -24,7 +21,7 @@ struct ViewFrustum {
     u32 mPlaneCount;       // 0x00
     ViewPlane mPlanes[6];  // 0x04
     s32 mCornerCount;      // 0x64
-    ViewVec3 mCorners[8];  // 0x68
+    Vec3 mCorners[8];      // 0x68
     u8 mPlaneMask;         // 0xC8, a bit for each plane that is in use
 };
 static_assert(sizeof(ViewFrustum) == 0xCC);
@@ -33,7 +30,7 @@ static_assert(sizeof(ViewFrustum) == 0xCC);
 struct ViewTransform {
     Matrix34 mMatrix;  // 0x00
     u8 _30[0xC];
-    ViewVec3 mPos;  // 0x3C
+    Vec3 mPos;         // 0x3C
 };
 
 // an entity that can be the camera; the angles are in radians
@@ -49,7 +46,9 @@ OFFSET_ASSERT(CameraEntity, mFov, 0x394);
 
 struct CameraLink {
     u8 _00[0x18];
-    u32 mHandle;  // 0x18
+    u32 mHandle;         // 0x18
+    u8 _1C[0x710 - 0x1C];
+    u32 mVisibleLayers;  // 0x710, only known of the cinematic camera
 };
 
 // chooses the camera entity
@@ -93,7 +92,7 @@ struct MainView {
 OFFSET_ASSERT(MainView, mFrustum, 0x18);
 
 [[gnu::always_inline]] inline MainView* MainViewOf(const void* world) {
-    return *(MainView**)((u8*)world + 0x6F0298);
+    return (MainView*)((const EntityWorld*)world)->mView;
 }
 
 // the settings of a camera that is not the main one: its angle and near plane

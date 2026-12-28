@@ -3,14 +3,14 @@
 #include "stream/PropertyReaders.h"
 
 struct Props11D1F1C {
-    StreamGuid mUnk00;  // 0x00
-    StreamGuid mUnk10;  // 0x10
-    StreamGuid mUnk20;  // 0x20
-    StreamGuid mUnk30;  // 0x30
-    StreamVec4 mUnk40;  // 0x40
-    f32 mUnk50;         // 0x50
-    bool mUnk54;        // 0x54
-    bool mUnk55;        // 0x55
+    StreamGuid mAsset00;  // 0x00
+    StreamGuid mAsset10;  // 0x10
+    StreamGuid mAsset20;  // 0x20
+    StreamGuid mAsset30;  // 0x30
+    StreamVec4 mUnk40;    // 0x40
+    f32 mUnk50;           // 0x50
+    bool mUnk54;          // 0x54
+    bool mUnk55;          // 0x55
 };
 
 void ReadProps11D1F1C(Props11D1F1C* p, CInputStream& in, const LooseDataScope& scope);
@@ -26,14 +26,14 @@ void ReadProps11D1F1C(Props11D1F1C* p, CInputStream& in, const LooseDataScope& s
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk00 = tmp;
+                p->mAsset00 = tmp;
             }
             break;
         case 0xCFBF711C:
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk10 = tmp;
+                p->mAsset10 = tmp;
             }
             break;
         case 0xAEAA6A53:
@@ -50,7 +50,7 @@ void ReadProps11D1F1C(Props11D1F1C* p, CInputStream& in, const LooseDataScope& s
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk30 = tmp;
+                p->mAsset30 = tmp;
             }
             break;
         case 0xC436ACEA:
@@ -60,7 +60,7 @@ void ReadProps11D1F1C(Props11D1F1C* p, CInputStream& in, const LooseDataScope& s
             {
                 StreamGuid tmp;
                 ReadAssetId(&tmp, in);
-                p->mUnk20 = tmp;
+                p->mAsset20 = tmp;
             }
             break;
         case 0x3975EA51:

@@ -3,10 +3,10 @@
 #include "stream/PropertyReaders.h"
 
 struct PropsCD8EF4 {
-    IdAndGuid mUnk00;  // 0x00
-    u32 mUnk14;        // 0x14
-    u32 mUnk18;        // 0x18
-    bool mUnk1C;       // 0x1C
+    IdAndGuid mIdGuid00;  // 0x00
+    u32 mUnk14;           // 0x14
+    u32 mUnk18;           // 0x18
+    bool mUnk1C;          // 0x1C
 };
 
 void ReadPropsCD8EF4(PropsCD8EF4* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100CD8EF4");
@@ -22,7 +22,7 @@ void ReadPropsCD8EF4(PropsCD8EF4* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk00 = tmp;
+                p->mIdGuid00 = tmp;
             }
             break;
         case 0x51C23259:

@@ -6,6 +6,7 @@
 // the provider names (+0x1C: an index into the type table of Fn_71001898A0, -2 the null type).
 // An empty list gives no object. Names are guesses.
 #include "unk/NodePool.h"
+#include "util/OwnedObject.h"
 
 struct Value {
     u32 mWords[4];
@@ -26,11 +27,6 @@ struct Pool : NodePool {
 
 struct Source;
 struct Buffer;
-
-struct Owned {
-    virtual void Unk00();
-    virtual void Destroy();  // +0x08
-};
 
 struct Provider {
     virtual void Unk00();
@@ -80,7 +76,6 @@ struct Guid {
     u64 mWords[2];
 };
 
-
 extern const u8 gValueNodeVtable[] __asm__("g_7101777908");  // 0x7101777908
 extern const u8 gPairNodeVtable[] __asm__("g_7101777928");   // 0x7101777928
 extern ENGINE_API const Guid gNullType __asm__("g_710182F520");    // 0x710182F520
@@ -88,7 +83,7 @@ extern ENGINE_API const Guid gNullType __asm__("g_710182F520");    // 0x710182F5
 u8* TypeTable() __asm__("Fn_71001898A0");
 void CloneBuffer(Buffer** out, Source* src) __asm__("fn_7100189900");
 void AddOwned(Pool* pool, Buffer** owned) __asm__("_ZN14NodePool31F8EC3AddEPP17OwnedObject31F8EC");
-Result MakeBlock(Pool* pool, const Guid* type, u32 arg, void* out) __asm__("Fn_71001392A0");
+Result BuildParamBlock(Pool* pool, const Guid* type, u32 arg, void* out) __asm__("Fn_71001392A0");
 
 Result BuildLookup(Items* items) __asm__("Fn_7100189424");
 
@@ -166,7 +161,7 @@ Result BuildLookup(Items* items) {
             CloneBuffer(&buf, src);
             AddOwned(&pool, &buf);
             if (buf)
-                ((Owned*)buf)->Destroy();
+                ((OwnedObject*)buf)->Delete();
             continue;
         }
         switch (it->mKind) {
@@ -197,7 +192,7 @@ Result BuildLookup(Items* items) {
     u32 index = items->mProvider->mTypeIndex;
     // 16-byte table entries, the type at +4
     Guid type = index == (u32)-2 ? gNullType : *(Guid*)(TypeTable() + (u64)index * 16 + 4);
-    Result block = MakeBlock(&pool, &type, provider->mArg, nullptr);
+    Result block = BuildParamBlock(&pool, &type, provider->mArg, nullptr);
     Lookup* p = block.mPtr;
     block.mPtr = nullptr;
     if (p)

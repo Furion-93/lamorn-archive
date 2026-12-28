@@ -1,5 +1,6 @@
-// The object a parameter set links under 0xCFC535BC, when it is alive and of that type (checked
+// The object a parameter set links under kTypeEnumRegistryTrigger, when it is alive and of that type (checked
 // cast Fn_710090E92C). Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 
 extern const u32 kParamDefault;  // 0x71013CE3C0, returned for a missing name
@@ -20,30 +21,20 @@ struct Object {
     u8 mFlags;      // 0x1C, bits 1-2 = state (2 = alive)
 };
 
-struct Slot {
-    Object* mObject;
-    u64 _08;
-};
-
-struct World {
-    u8 _00[0x570160];
-    Slot mSlots[1];  // 0x570160, indexed by handle & 0x1FFFF
-};
-
-EntityBase* LinkedCast(const Params* params, World* world)
+EntityBase* LinkedCast(const Params* params, EntityWorld* world)
     __asm__("_Z16LinkedCast90E870PK12Params90E870P11World90E870");  // 0x710090E870
 
 // M: block order only: the original puts the found / empty-table block (it != end) before the null
 // paths at the end and needs no extra branch after the found test; instructions match
 // 0x710090E870
-EntityBase* LinkedCast(const Params* params, World* world) {  // hot
+EntityBase* LinkedCast(const Params* params, EntityWorld* world) {  // hot
     const u32* begin = params->mLinkKeys;
     s32 n = params->mLinkCount;
     const u32* end = begin + n;  // cold
     const u32* it = begin;
     if (n != 0) {
         for (; it != end; ++it)  // count 10000
-            if (*it == 0xCFC535BC) {  // count 10000
+            if (*it == kTypeEnumRegistryTrigger) {  // count 10000
                 asm("");  // cold
                 break;  // cold
             }
@@ -54,10 +45,10 @@ EntityBase* LinkedCast(const Params* params, World* world) {  // hot
     if (it != end)  // cold
         value = &params->mValues[it - begin];  // cold
     u32 handle = *value;
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return nullptr;
-    Object* obj = world->mSlots[handle & 0x1FFFF].mObject;
-    if (!obj || obj->mId != handle || (obj->mFlags & 6) != 2)
+    Object* obj = (Object*)world->mEntries[SlotOf(handle)].mEntity;
+    if (!obj || obj->mId != handle || !IsAlive(obj))
         obj = nullptr;  // cold
     return CastCFC535BC((EntityBase*)obj);
 }

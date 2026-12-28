@@ -71,6 +71,9 @@ struct Component {
         desc->second.owned = false;
     }
 
+    // for derived classes that are only laid out here: their vtable is in place before their fields are set
+    Component(ComponentCreateDesc* desc, const u8* derived) : Component(desc) { vtable = derived; }
+
     ~Component() {
         vtable = G_71017BDA60;
         if (second.owned) {
@@ -83,6 +86,12 @@ struct Component {
                 HeapFree(arrays);  // cold
             }
         }
+    }
+
+    // the values of this component in the level (what `second` points at)
+    template <typename T>
+    [[gnu::always_inline]] const T* Props() const {
+        return (const T*)second.ptr;
     }
 
     const void* vtable;                         // 0x00

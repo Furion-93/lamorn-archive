@@ -25,10 +25,10 @@ struct Key {
 };
 
 struct Listener {
-    virtual void V00();
-    virtual void V08();
+    virtual void Unk00();
+    virtual void Unk08();
     virtual void Use(void* object);                // +0x10
-    virtual void V18();
+    virtual void Unk18();
     virtual s32 IdOf(void* object, Entry* entry);  // +0x20
 };
 

@@ -2,15 +2,11 @@
 // translation of the object its handle names (type 0x7AA90231) raised by 0.3; zero when the handle
 // names no such object. M: the last adds are scheduled and allocated differently (EQUAL). Names
 // are guesses.
+#include "game/EntityWorld.h"
 #include "math/Transform.h"
-
-struct Vec3 {
-    f32 x, y, z;
-};
+#include "math/Types.h"
 
 extern const f32 g_71013BECC4 __asm__("g_71013BECC4");  // 0x71013BECC4, 0.3
-
-struct World;
 
 struct Object {
     virtual void Unk00();
@@ -34,20 +30,10 @@ struct Object {
     virtual void Unk90();
     virtual void Unk98();
     virtual void UnkA0();
-    virtual const Matrix34* GetTransform(World* world);  // 0xA8
+    virtual const Matrix34* GetTransform(EntityWorld* world);  // 0xA8
     u8 _08[0x10];
     u32 mId;     // 0x18
     u8 mFlags;   // 0x1C, bits 1-2 = state (2 = alive)
-};
-
-struct Slot {
-    Object* mObject;
-    u64 _08;
-};
-
-struct World {
-    u8 _00[0x570160];
-    Slot mSlots[1];  // 0x570160, indexed by handle & 0x1FFFF
 };
 
 struct TargetRef {
@@ -57,17 +43,17 @@ struct TargetRef {
     bool mHasPos;  // 0x34
 };
 
-Vec3 TargetPos(World* world, const TargetRef* ref) __asm__("fn_7100AD4FE4");
+Vec3 TargetPos(EntityWorld* world, const TargetRef* ref) __asm__("fn_7100AD4FE4");
 
 // 0x7100AD4FE4
-Vec3 TargetPos(World* world, const TargetRef* ref) {
+Vec3 TargetPos(EntityWorld* world, const TargetRef* ref) {
     if (ref->mHasPos)
         return ref->mPos;  // cold
     u32 handle = ref->mHandle;  // hot
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return {0.0f, 0.0f, 0.0f};  // cold
-    Object* obj = world->mSlots[handle & 0x1FFFF].mObject;
-    if (!obj || obj->mId != handle || (obj->mFlags & 6) != 2)
+    Object* obj = (Object*)world->mEntries[SlotOf(handle)].mEntity;
+    if (!obj || obj->mId != handle || !IsAlive(obj))
         return {0.0f, 0.0f, 0.0f};  // cold
     if (obj->GetTypeHash() != 0x7AA90231)
         return {0.0f, 0.0f, 0.0f};

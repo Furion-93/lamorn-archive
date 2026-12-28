@@ -5,13 +5,13 @@
 // NavPlace is such a place together with the id of its mesh. What a character keeps is in world/Navigator.h. Names are
 // guesses; the original's are not known.
 #include "audio/AudioVec.h"
+#include "math/Matrix34.h"
 #include "util/Heap.h"
 
 static constexpr u32 kNoNavMesh = 0xFFFFFFFF;
 
-struct NavMeshFrame {
-    f32 m[3][4];  // column 3 is the position
-
+// column 3 is the position
+struct NavMeshFrame : Matrix34 {
     [[gnu::always_inline]] AudioVec3 ToLocal(f32 x, f32 y, f32 z) const {
         f32 dx = x - m[0][3], dy = y - m[1][3], dz = z - m[2][3];
         return {m[0][0] * dx + m[1][0] * dy + m[2][0] * dz, m[0][1] * dx + m[1][1] * dy + m[2][1] * dz,
@@ -45,8 +45,8 @@ struct NavMeshFrame {
         return out;
     }
 };
-AudioVec3 MulPoint(const NavMeshFrame& m,
-                   const AudioVec3& v) __asm__("_Z13Mtx34MulPointRK5Mtx34RK5Vec3f");  // 0x710040C238
+AudioVec3 TransformPoint(const NavMeshFrame& m,
+                         const AudioVec3& v) __asm__("_Z13Mtx34MulPointRK5Mtx34RK5Vec3f");  // 0x710040C238
 
 // a place that characters can go to without walking over regions
 struct NavNode {

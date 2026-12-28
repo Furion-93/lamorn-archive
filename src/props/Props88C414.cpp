@@ -10,41 +10,24 @@ AllocSize MeasureProps88C5F0(CInputStream& in) __asm__("Fn_710088C5F0");
 AllocSize MeasureProps88C414(CInputStream& in) __asm__("Fn_710088C414");
 
 // 0x710088C414
-AllocSize MeasureProps88C414(CInputStream& in) {
+[[gnu::cold]] AllocSize MeasureProps88C414(CInputStream& in) {  // hot 1000000000
     AllocSize acc = {1, 0};
-    AllocSize r;
 #pragma nounroll
     for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
-        u32 id = ReadLongHot(in);
-        u16 size = ReadShortHot(in);
+        u32 id = ReadLongRare(in);  // count 3000000000
+        u16 size = ReadShortRare(in);
         switch (id) {
+        case 0xF0847059:
+            acc.AddPartRarest(MeasureProps662BF8(in));  // count 500000000
+            break;
         case 0x19440778:
-            r = MeasureProps662AF0(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
-            }
+            acc.AddPartRarest(MeasureProps662AF0(in));  // count 500000000
             break;
         case 0x46DC5AAC:
-            r = MeasureProps88C5F0(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
-            }
-            break;
-        case 0xF0847059:
-            r = MeasureProps662BF8(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
-            }
+            acc.AddPartRarest(MeasureProps88C5F0(in));  // count 500000000
             break;
         case 0x42E71AEC:
-            r = MeasureCurve(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;
-            }
+            acc.AddPartRarest(MeasureCurve(in));  // count 500000000
             break;
         default:
             in.Skip(size);

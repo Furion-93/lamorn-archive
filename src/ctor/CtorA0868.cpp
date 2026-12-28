@@ -1,10 +1,7 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "game/EntityLookup.h"
 #include "util/RawMemory.h"
-
-struct Elem10 {
-    u8 mData[0x10];
-};
 
 u64 Fn_71002C01C0(u64, void*, void*, void*, u32) __asm__("Fn_71002C01C0");
 u64 FindEntity35F740(u64, void*) __asm__("_Z16FindEntity35F740RK8ParamSetP11EntityWorld");
@@ -24,50 +21,38 @@ void InitA0868(ObjA0868* self, u8* a1);
 
 // 0x71000A0868
 void InitA0868(ObjA0868* self, u8* a1) {
-    alignas(16) u8 frame[0x20];
-    u32 v0 = self->mUnk00;
-    if (!((u32)(v0 + 1) == 0)) {
-        u64 t0 = (u32)v0 & 0x1FFFFu;
-        u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t0]);
-        u8* v1 = At<u8*>(t2, 0);
-        if (v1 != 0) {
-            if (At<u32>(v1, 0x18) == v0) {
-                u32 t3 = (u32)(((u32)At<u8>(v1, 0x1C)) & 6);
-                if (t3 == 2) {
-                    u64 v4 = At<u64>(v1, 0x20);
-                    if (v4 != 0) {
-                        u64 r0 = FindEntity35F740(v4, a1);
-                        if (r0 != 0) {
-                            u32 v5 = self->mUnk10;
-                            if (!((u32)(v5 + 1) == 0)) {
-                                u64 t4 = (u32)v5 & 0x1FFFFu;
-                                u8* t6 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t4]);
-                                u8* v6 = At<u8*>(t6, 0);
-                                if (v6 != 0) {
-                                    if (At<u32>(v6, 0x18) == v5) {
-                                        u32 t7 = (u32)(((u32)At<u8>(v6, 0x1C)) & 6);
-                                        if (t7 == 2) {
-                                            u8* v9 = At<u8*>(v6, 0x20);
-                                            if (v9 != 0) {
-                                                u8* v11 = At<u8*>(v9, 0x38);
-                                                At<u64>(frame, 0x10) = self->mUnk38;
-                                                At<u32>(frame, 0x18) = self->mUnk40;
-                                                u32 v14 = At<u32>(v11, 0x44);
-                                                At<u64>(frame, 0) = At<u64>(v11, 0x3C);
-                                                At<u32>(frame, 0x8) = v14;
-                                                u64 r1 = Fn_71002C01C0(r0, a1, frame + 0x10, frame, 0);
-                                                if (!((u64)(r1 & 0xFF00000000ull) == 0)) {
-                                                    self->mUnkFC = (u32)r1;
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
+    u32 handle = self->mUnk00;
+    if (handle == 0xFFFFFFFF)
+        return;
+    EntityEntry* table = ((EntityWorld*)a1)->mEntries;
+    EntityBase* e = table[handle & 0x1FFFF].mEntity;
+    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2)
+        return;
+    u64 params = At<u64>(e, 0x20);
+    if (params == 0)
+        return;
+    u64 found = FindEntity35F740(params, a1);
+    if (found == 0)
+        return;
+    u32 other = self->mUnk10;
+    if (other == 0xFFFFFFFF)
+        return;
+    u64 index = other & 0x1FFFF;
+    EntityBase* target = table[index].mEntity;
+    if (!target || target->mHandle != other || (target->mFlags & 6) != 2)
+        return;
+    u8* node = At<u8*>(target, 0x20);
+    if (node == 0)
+        return;
+    alignas(4) u8 from[0x10];
+    alignas(4) u8 to[0x10];
+    u8* place = At<u8*>(node, 0x38);
+    At<u64>(from, 0) = self->mUnk38;
+    At<u32>(from, 8) = self->mUnk40;
+    u32 z = At<u32>(place, 0x44);
+    At<u64>(to, 0) = At<u64>(place, 0x3C);
+    At<u32>(to, 8) = z;
+    u64 hit = Fn_71002C01C0(found, a1, from, to, 0);
+    if ((hit & 0xFF00000000) != 0)
+        self->mUnkFC = (u32)hit;
 }

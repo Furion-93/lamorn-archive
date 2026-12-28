@@ -1,10 +1,10 @@
 // build-flags: -fno-builtin-memcpy
 // CBoolStoreComponent: see include/ui/BoolStoreComponent.h.
+#include "game/ComponentTypes.h"
 #include "ui/BoolStoreComponent.h"
 #include "util/Heap.h"
 #include "world/FirstLinked.h"
 
-static constexpr u32 kTypeBoolSwitch = 0x05DD288E;
 
 // lets only components through that are enabled and active
 struct LinkFilter {
@@ -41,22 +41,22 @@ void* operator new[](size_t size, const char* tag, void* heap);
 CBoolStoreComponent::~CBoolStoreComponent() {}
 
 u32 CBoolStoreComponent::GetType() const {
-    return 0x9340932C;
+    return kTypeBoolStore;
 }
 u32 CBoolStoreComponent::GetClassType() const {
-    return 0x9340932C;
+    return kTypeBoolStore;
 }
 
-[[gnu::always_inline]] static inline LinkWorldFL* World(StateContext* ctx) {
-    return (LinkWorldFL*)ctx;
+[[gnu::always_inline]] static inline EntityWorld* World(StateContext* ctx) {
+    return (EntityWorld*)ctx;
 }
 
 // the component of a handle when it still exists; any type
 [[gnu::always_inline]] static inline LinkEntityFL* Alive(StateContext* ctx, u32 handle) {
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return nullptr;
-    LinkEntityFL* e = World(ctx)->mSlots[handle & 0x1FFFF].mObject;
-    if (!e || e->mId != handle || (e->mFlags & 6) != 2)
+    LinkEntityFL* e = (LinkEntityFL*)World(ctx)->mEntries[SlotOf(handle)].mEntity;
+    if (!e || e->mId != handle || !IsAlive(e))
         return nullptr;
     return e;
 }
@@ -142,7 +142,7 @@ void CBoolStoreComponent::Update(StateContext* ctx) {
     LinkedHandles inputs;
     {
         LinkFilter filter = {vt_ActiveFilter};
-        CollectLinkedFiltered(this, World(ctx)->mObjects, kLinkInput, kTypeBoolSwitch, &filter, &inputs);
+        CollectLinkedFiltered(this, World(ctx)->mObjectTable, kLinkInput, kTypeBoolSwitch, &filter, &inputs);
     }
     bool result = false;
     if (inputs.mCount != 0)
@@ -196,7 +196,7 @@ void CBoolStoreComponent::OnStateChange(StateContext* ctx, Message*) {
 // registers OnInputChanged at every input, in place of the listeners so far
 [[gnu::always_inline]] inline void CBoolStoreComponent::ListenToInputs(StateContext* ctx) {
     LinkedHandles inputs;
-    CollectLinked(this, World(ctx)->mObjects, kLinkInput, kTypeBoolSwitch, &inputs);
+    CollectLinked(this, World(ctx)->mObjectTable, kLinkInput, kTypeBoolSwitch, &inputs);
     mInputListeners.Clear();
     mInputListeners.Reserve(inputs.mCount);
     for (u32 *p = inputs.mData, *end = p + inputs.mCount; p != end; ++p) {

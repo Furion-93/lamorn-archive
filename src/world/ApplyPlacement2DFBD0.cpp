@@ -5,17 +5,14 @@
 // native): 0 differences, 89 % / 88 % covered; the only note is on x1 at the end, which is no result.
 #include <arm_neon.h>
 
+#include "math/Directions.h"
+#include "math/Functions.h"
 #include "util/FastMath.h"
 #include "world/Spawner.h"
 
 extern "C" f32 sinf(f32 x);
 extern "C" f32 cosf(f32 x);
 
-Matrix34 LookAt(const AudioVec3* eye, const AudioVec3* target, const AudioVec3* up,
-                f32 minLength)
-    __asm__("_Z12LookAt12CDECPK9AudioVec3S1_S1_f");  // 0x710012CDEC
-Matrix34 Multiply(const Matrix34& a, const Matrix34& b) __asm__("_Z14Mtx34Mul5712F8RK5Mtx34S1_");  // 0x71005712F8
-extern const AudioVec3 kUp __asm__("g_71013BFA88");      // 0x71013BFA88, {0, 1, 0}
 extern const f32 kSamePlace __asm__("g_71013BEE0C");    // 0x71013BEE0C, 1e-4
 
 [[gnu::always_inline]] static inline bool IsAlmost(f32 a, f32 b) {
@@ -135,7 +132,7 @@ struct Rotation {
         return;
     if (params->mStaysUpright)
         target.y = pos.y;
-    Assign(m, LookAt(&pos, &target, &kUp, 1.9073486e-06f));
+    Assign(m, LookAt(&pos, &target, &kUnitY, 1.9073486e-06f));
 }
 
 // the length of a column

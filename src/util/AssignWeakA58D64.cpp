@@ -3,8 +3,6 @@
 // block. Names are guesses.
 #include "util/SharedHandle.h"
 
-void ReleaseWeakA58D64(WeakHandle* h) __asm__("fn_71000E99E0");  // 0x71000E99E0
-
 static inline bool TryLock(s32* lock) {
     s32 expected = 0;
     return __atomic_compare_exchange_n(lock, &expected, 1, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
@@ -40,7 +38,7 @@ WeakHandle* AssignWeak(WeakHandle* self, const WeakHandle* other) __asm__("fn_71
 // 0x7100A58D64
 WeakHandle* AssignWeak(WeakHandle* self, const WeakHandle* other) {  // hot
     if (other->mControl != self->mControl) {
-        ReleaseWeakA58D64(self);
+        ReleaseWeak(self);
         SharedControl* control = other->mControl;
         LockA58D64(&control->mLock);
         control->mWeakCount++;

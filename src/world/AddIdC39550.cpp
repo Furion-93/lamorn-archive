@@ -32,7 +32,7 @@ struct Owner {
     f32 mLimit;  // 0x5C
 };
 
-struct ObjC39550 {
+struct IdCollector {
     u8 mPad0[0x30];
     Owner* mOwner;  // 0x30
     u8 mPad38[0x168];
@@ -53,11 +53,11 @@ static inline bool Contains(HybridIdList* list, u32 id) {
             break;
     return it != end;
 }
-void AddId(ObjC39550* self, u64, u32 id)
+void AddId(IdCollector* self, u64, u32 id)
     __asm__("_Z11AddIdC39550P9ObjC39550mj");
 
 // 0x7100C39550
-void AddId(ObjC39550* self, u64, u32 id) {  // hot 100000
+void AddId(IdCollector* self, u64, u32 id) {  // hot 100000
     if (!self->mBusy && !(self->mTimer > 0.0f)) {
         if (!(self->mValue >= self->mOwner->mLimit))
             return;

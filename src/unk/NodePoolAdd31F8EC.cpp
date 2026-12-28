@@ -4,27 +4,28 @@
 
 extern u8 g_71017779A8[] __asm__("g_71017779A8");  // vtable of the owning node
 
-struct OwnedObject31F8EC {
+struct OwnedObject {
     void* mVtable;
     u32 mType;  // 0x08
 };
 
 struct OwningNode {
-    void* mVtable;               // 0x00
-    u32 mType;                   // 0x08
-    u16 mWords;                  // 0x0C
-    u16 mNext;                   // 0x0E
-    u16 mFlags;                  // 0x10
-    OwnedObject31F8EC* mObject;  // 0x18
+    void* mVtable;         // 0x00
+    u32 mType;             // 0x08
+    u16 mWords;            // 0x0C
+    u16 mNext;             // 0x0E
+    u16 mFlags;            // 0x10
+    OwnedObject* mObject;  // 0x18
 };
 
 struct NodePool31F8EC : NodePool {
-    NodePool31F8EC& Add(OwnedObject31F8EC** owned);  // 0x710031F8EC
+    NodePool31F8EC& Add(OwnedObject** owned)
+        __asm__("_ZN14NodePool31F8EC3AddEPP17OwnedObject31F8EC");  // 0x710031F8EC
 };
 
 // 0x710031F8EC
-NodePool31F8EC& NodePool31F8EC::Add(OwnedObject31F8EC** owned) {  // hot 100000
-    OwnedObject31F8EC* obj = *owned;
+NodePool31F8EC& NodePool31F8EC::Add(OwnedObject** owned) {  // hot 100000
+    OwnedObject* obj = *owned;
     if (obj) {
         u32 type = obj->mType;
         *owned = nullptr;

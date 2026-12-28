@@ -71,12 +71,13 @@ template <ReserveFunc* Reserve>
     Reserve(array, capacity);
 }
 
-u32 ReadCountReset6A0EE0(SharedArenaVec* array, CInputStream& in, ShapeArena** arena, u32 current);  // 0x71006A0EE0
+u32 ReadCountReset(SharedArenaVec* array, CInputStream& in, ShapeArena** arena, u32 current)
+    __asm__("_Z20ReadCountReset6A0EE0P14SharedArenaVecR12CInputStreamPP10ShapeArenaj");  // 0x71006A0EE0
 u32 ReadCountReset6E7270(SharedArenaVec* array, CInputStream& in, ShapeArena** arena, u32 current);  // 0x71006E7270
 
 // 0x71006A0EE0
-[[gnu::cold]] u32 ReadCountReset6A0EE0(SharedArenaVec* array, CInputStream& in, ShapeArena** arena,
-                                         u32 current) {  // hot 10000
+[[gnu::cold]] u32 ReadCountReset(SharedArenaVec* array, CInputStream& in, ShapeArena** arena,
+                                 u32 current) {  // hot 10000
     u32 count = in.ReadLongSplit();  // inline ReadLongSplit
     if (count != current)
         ResetTo<Reserve6A10AC>(array, *arena, count);
@@ -85,7 +86,7 @@ u32 ReadCountReset6E7270(SharedArenaVec* array, CInputStream& in, ShapeArena** a
 
 // 0x71006E7270
 [[gnu::cold]] u32 ReadCountReset6E7270(SharedArenaVec* array, CInputStream& in, ShapeArena** arena,
-                                         u32 current) {  // hot 10000
+                                       u32 current) {  // hot 10000
     u32 count = in.ReadLongSplit();  // inline ReadLongSplit
     if (count != current)
         ResetTo<Reserve6E743C>(array, *arena, count);

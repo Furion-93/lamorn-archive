@@ -6,10 +6,10 @@ void Fn_710034D318(void* out, CInputStream& in, const void* arg) __asm__("Fn_710
 
 struct PropsA41640 {
     u8 _00[0x8];
-    IdAndGuid mUnk08;  // 0x08
+    IdAndGuid mIdGuid08;  // 0x08
     u8 _1C[0x4];
-    u8 mUnk20[0x108];  // 0x20
-    u8 mUnk128[0x1];   // 0x128
+    u8 mUnk20[0x108];     // 0x20
+    u8 mUnk128[0x1];      // 0x128
 };
 
 void ReadPropsA41640(PropsA41640* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A41640");
@@ -25,7 +25,7 @@ void ReadPropsA41640(PropsA41640* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;  // count 1000
                 ReadIdAndGuid(&tmp, in);  // count 1000
-                p->mUnk08 = tmp;  // count 1000
+                p->mIdGuid08 = tmp;  // count 1000
             }
             break;  // count 1000
         case 0xF3D26375:

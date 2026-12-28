@@ -1,7 +1,8 @@
 // Is a point within reach (radius + margin) of anything tagged with an id: fixed spheres, spheres
 // reported through member-function callbacks, and entities of one type whose current position is known
 // (their own radius when set, else their type's). Names are guesses.
-#include "types.h"
+#include "game/EntityWorld.h"
+#include "math/Types.h"
 #include "util/RefCounted.h"
 
 // 12 bytes of value + presence flag at +0x0C (as in CurrentValue2F3A74.cpp; the copy constructor makes
@@ -18,12 +19,8 @@ struct OptVal {
     u8 mPresent;  // 0x0C
 };
 
-struct Owner2F3A74 {
+struct Owner {
     OptVal GetValue() __asm__("_ZN11Owner2F3A748GetValueEv");  // 0x71002F3A74
-};
-
-struct Vec3 {
-    f32 x, y, z;
 };
 
 struct SphereResult {
@@ -31,7 +28,6 @@ struct SphereResult {
     f32 x, y, z;
 };
 
-struct World;
 struct Target;
 
 struct FixedSphere {
@@ -43,7 +39,7 @@ struct FixedSphere {
 
 struct SphereSource {
     Target* mTarget;                             // 0x00
-    SphereResult (Target::*mGet)(World* world);  // 0x08
+    SphereResult (Target::*mGet)(EntityWorld* world);  // 0x08
     u8 _18[8];
     u32 mId;                                     // 0x20
     u8 _24[4];
@@ -70,16 +66,6 @@ public:
     u8 mHasRadius;      // 0x20C
 };
 
-struct EntitySlot {
-    Entity* mEntity;
-    u64 unk8;
-};
-
-struct World {
-    u8 _00[0x570160];
-    EntitySlot mSlots[1];  // 0x570160
-};
-
 struct Self {
     u8 _00[0x180];
     s32 mEntityIdCount;      // 0x180
@@ -93,11 +79,11 @@ struct Self {
     SphereSource* mSources;  // 0x1A8
 };
 
-bool InReach(Self* self, World* world, const Vec3* pos, u32 id, f32 margin)
+bool InReach(Self* self, EntityWorld* world, const Vec3* pos, u32 id, f32 margin)
     __asm__("_Z13InReach2F382CP10Self2F382CP11World2F382CPK11Vec3_2F382Cjf");  // 0x71002F382C
 
 // 0x71002F382C
-bool InReach(Self* self, World* world, const Vec3* pos, u32 id, f32 margin) {  // hot
+bool InReach(Self* self, EntityWorld* world, const Vec3* pos, u32 id, f32 margin) {  // hot
     f32 px = pos->x, py = pos->y, pz = pos->z;
     for (FixedSphere *s = self->mFixed, *e = s + self->mFixedCount; s != e; ++s) {
         if (s->mId != id)
@@ -124,16 +110,16 @@ bool InReach(Self* self, World* world, const Vec3* pos, u32 id, f32 margin) {  /
         u32 handle = *p;
         if (handle != id)
             continue;
-        if (handle == 0xFFFFFFFF)
+        if (handle == kNullHandle)
             continue;
-        Entity* ent = world->mSlots[handle & 0x1FFFF].mEntity;
-        if (!ent || ent->mId != handle || (ent->mFlags & 6) != 2)
+        Entity* ent = (Entity*)world->mEntries[SlotOf(handle)].mEntity;
+        if (!ent || ent->mId != handle || !IsAlive(ent))
             continue;
         if (ent->TypeId() != 0xD5DCB013)
             continue;
-        if (!((Owner2F3A74*)ent)->GetValue().mPresent)
+        if (!((Owner*)ent)->GetValue().mPresent)
             continue;
-        OptVal v = ((Owner2F3A74*)ent)->GetValue();
+        OptVal v = ((Owner*)ent)->GetValue();
         f32 vx, vy, vz;
         __builtin_memcpy(&vx, (u8*)&v.mA, 4);
         __builtin_memcpy(&vy, (u8*)&v.mA + 4, 4);

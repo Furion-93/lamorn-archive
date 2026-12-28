@@ -8,16 +8,16 @@ u32 Fn_71008E1970(CInputStream& in) __asm__("Fn_71008E1970");
 
 struct Props8E168C {
     u8 _00[0x8];
-    IdAndGuid mUnk08;  // 0x08
+    IdAndGuid mIdGuid08;  // 0x08
     u8 _1C[0x4];
-    u8 mUnk20[0x1F0];  // 0x20
-    u8 mUnk210[0x50];  // 0x210
-    u32 mUnk260;       // 0x260
-    u32 mUnk264;       // 0x264
-    bool mUnk268;      // 0x268
-    bool mUnk269;      // 0x269
-    bool mUnk26A;      // 0x26A
-    bool mUnk26B;      // 0x26B
+    u8 mUnk20[0x1F0];     // 0x20
+    u8 mUnk210[0x50];     // 0x210
+    u32 mUnk260;          // 0x260
+    u32 mUnk264;          // 0x264
+    bool mUnk268;         // 0x268
+    bool mUnk269;         // 0x269
+    bool mUnk26A;         // 0x26A
+    bool mUnk26B;         // 0x26B
 };
 
 void ReadProps8E168C(Props8E168C* p, CInputStream& in, const LooseDataScope& scope);
@@ -39,7 +39,7 @@ void ReadProps8E168C(Props8E168C* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk08 = tmp;
+                p->mIdGuid08 = tmp;
             }
             break;
         case 0xAFB629DC:

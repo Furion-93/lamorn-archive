@@ -6,13 +6,13 @@
 #include "ui/CharacterRenderer.h"
 #include "ui/ModelListRenderer.h"
 #include "ui/ModelRenderer.h"
+#include "util/Bytes.h"
 
 typedef MaterialParams::List ParamList;
 typedef AnimatedCharacter::Nodes Nodes;
 
 void Reserve(ParamList* list,
              u64 capacity) __asm__("_Z18ReserveHeapBlobs48P12PolicyVectorI6Blob4810HeapPolicyEm");  // 0x7100082AE0
-void CopyBytes(void* dst, const void* src, size_t size) __asm__("memcpy");
 
 // the letters turned round
 static constexpr u32 kTex0 = 0x30584554;

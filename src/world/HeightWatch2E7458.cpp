@@ -1,19 +1,12 @@
 // Update of a component that watches how far its owner falls: once the state entity (handle 0x90)
 // reaches state 1 the owner's position is remembered; while it is remembered, a drop of more than the
 // limits sends state 0x6DAFD0FD, damages the entity of handle 0x84 (kill self or instant kill self,
-// or the 0x81519976 entity's own fall handling) or forgets the position again. Names are guesses.
+// or the kTypeOwnHealth entity's own fall handling) or forgets the position again. Names are guesses.
 // M: equiv EQUAL (95 %).
+#include "game/ComponentTypes.h"
 #include "game/DamageComponent.h"
 #include "game/EntityWorld.h"
-
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
-struct Vec3 {
-    f32 x, y, z;
-};
+#include "math/Types.h"
 
 struct Pose {
     u8 _00[0x3C];
@@ -48,7 +41,19 @@ struct KeyParams {
 };
 
 struct Keyed : EntityBase {
+    const KeyParams* GetProps() const { return (const KeyParams*)mProps; }
     bool IsFlagged(const u32& key) const __asm__("_ZNK15FlaggedKeyTable9IsFlaggedERKj");
+};
+
+// a component of type kTypeOwnHealth
+struct Faller {
+    u8 _0000[0x194C];
+    bool mHasFallen;  // 0x194C
+};
+
+struct StateComponent {
+    u8 _00[0xD8];
+    u32 mState;  // 0xD8
 };
 
 struct Watch {
@@ -79,7 +84,6 @@ void FallOwn(EntityBase* e, EntityWorld* world) __asm__("Fn_71002E92F8");
 void Land(EntityBase* e, EntityWorld* world, u32 a, f32 b) __asm__("Fn_7100F7A690");
 void LandDone(EntityBase* e) __asm__("Fn_7100F7A66C");
 
-
 void UpdateHeightWatch(Watch* self, EntityWorld* world) __asm__("fn_71002E7458");
 
 // 0x71002E7458
@@ -91,8 +95,8 @@ void UpdateHeightWatch(Watch* self, EntityWorld* world) {
     bool done;
     bool ready;
     bool noFaller;
-    if ((faller = FindTypedEntityOnce(world, self->mFaller, 0x81519976))) {
-        if (At<u8>(faller, 0x194C)) {
+    if ((faller = FindTypedEntityOnce(world, self->mFaller, kTypeOwnHealth))) {
+        if (((Faller*)faller)->mHasFallen) {
             noFaller = false;
             ready = true;
             done = true;
@@ -102,23 +106,23 @@ void UpdateHeightWatch(Watch* self, EntityWorld* world) {
             ready = false;
         }
     } else {
-        Keyed* t = (Keyed*)FindTypedEntityOnce(world, self->mTrigger, 0xC0AF4F1D);
-        if (t && t->IsFlagged(((KeyParams*)At<void*>(t, 0x30))->mDoneKey)) {
+        Keyed* t = (Keyed*)FindTypedEntityOnce(world, self->mTrigger, kTypeLife);
+        if (t && t->IsFlagged(t->GetProps()->mDoneKey)) {
             done = true;
             ready = true;
         } else {
-            t = (Keyed*)FindTypedEntityOnce(world, self->mTrigger, 0xC0AF4F1D);
-            done = t && t->IsFlagged(((KeyParams*)At<void*>(t, 0x30))->mReadyKey);
+            t = (Keyed*)FindTypedEntityOnce(world, self->mTrigger, kTypeLife);
+            done = t && t->IsFlagged(t->GetProps()->mReadyKey);
             ready = false;
         }
-        if (self->mTarget == 0xFFFFFFFF)
+        if (self->mTarget == kNullHandle)
             return;
         faller = nullptr;
         noFaller = true;
     }
-    EntityBase* s = world->mEntries[self->mState & 0x1FFFF].mEntity;
+    EntityBase* s = world->mEntries[SlotOf(self->mState)].mEntity;
     s->GetTypeId();
-    u32 state = At<u32>(s, 0xD8);
+    u32 state = ((StateComponent*)s)->mState;
     if (!self->mWatching) {
         if (state == 1) {
             self->mStart = self->mOwner->mPose->mPos;
@@ -132,7 +136,7 @@ void UpdateHeightWatch(Watch* self, EntityWorld* world) {
         if (!noFaller)
             return FallOwn(faller, world);
         u32 target = self->mTarget;
-        if (target == 0xFFFFFFFF)
+        if (target == kNullHandle)
             return;
         DamageEntity(world, self, {target}, DamageSource({self->mId}, {*UserKey(self)}, &kNoHandle, 0),
                      DamageInfo(1.0f, DamageKind::kEnvironment, DamageKind::kInstantKillSelf, GetDefaultDamageType(),

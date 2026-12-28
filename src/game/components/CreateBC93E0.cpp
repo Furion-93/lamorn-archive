@@ -5,9 +5,7 @@ extern const u8 kSoundTimelineVtable[] __asm__("g_71017CF758");  // 0x71017CF758
 void OnSignal() __asm__("Fn_7100C20FD4");                        // 0x7100C20FD4
 
 struct alignas(64) SoundTimeline : Component {
-    explicit SoundTimeline(ComponentCreateDesc* desc) : Component(desc), mListener(this, OnSignal) {
-        vtable = kSoundTimelineVtable;
-    }
+    explicit SoundTimeline(ComponentCreateDesc* desc) : Component(desc, kSoundTimelineVtable), mListener(this, OnSignal) {}
 
     u8 _38[0x40 - 0x38];
     ComponentListener mListener;  // 0x40
@@ -25,5 +23,5 @@ SoundTimeline* CreateSoundTimeline(ComponentCreateDesc* desc)
 
 // 0x7100BC93E0
 SoundTimeline* CreateSoundTimeline(ComponentCreateDesc* desc) {
-    return new (ComponentAlloc(desc->arena, sizeof(SoundTimeline))) SoundTimeline(desc);
+    return new (ComponentAlloc(desc->arena, sizeof(SoundTimeline))) SoundTimeline(desc);  // count 100000 // inline ComponentAlloc
 }

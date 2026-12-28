@@ -37,18 +37,18 @@ struct Target {
     Words16 mData;  // 0xBD8
 };
 
-struct ApplierDA21E4 {
+struct Applier {
     Target* mTarget;  // 0x00
     u8 unk08[0x12 - 0x08];
     u8 mValue;  // 0x12
 
-    void Apply();  // 0x7100DA21E4
+    void Apply() __asm__("_ZN13ApplierDA21E45ApplyEv");  // 0x7100DA21E4
 };
 
 // M: same instructions, scheduled differently (the original loads both sources before the second
 // byte store and the second flag word only after the first flag store), so registers differ
 // 0x7100DA21E4
-void ApplierDA21E4::Apply() {
+void Applier::Apply() {
     Target* target = mTarget;
     u8 value = mValue;
     target->mSettingA.Set(value);

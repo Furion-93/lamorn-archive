@@ -1,4 +1,5 @@
 // Small leaf functions found by next.py (round 6). Names are guesses.
+#include "game/EntityHandle.h"
 #include "types.h"
 
 // --- 0x71005B0E20: eight bools packed into the low bits of a word
@@ -52,7 +53,7 @@ void SetSlotPair5B2D4C(const u32* id, const Pair* value)
 // 0x71005B2D4C
 void SetSlotPair5B2D4C(const u32* id, const Pair* value) {
     u32 handle = *id;
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return;
     SlotBody* slot = (SlotBody*)&gSlots[handle & 0x7F].mHandle;
     if (slot->mHandle != handle)
@@ -65,21 +66,21 @@ struct Value {
     u32 a, b, c;
 };
 
-struct Opt65A8B8 {
+struct Opt {
     Value mValue;  // 0x00
     bool mHas;     // 0x0C
 };
 
-struct Holder65A8B8 {
+struct Holder {
     u8 _00[0x5C];
-    Opt65A8B8 mOpt;  // 0x5C
+    Opt mOpt;  // 0x5C
 
-    void SetOpt(const Opt65A8B8& o);  // 0x710065A8B8
+    void SetOpt(const Opt& o) __asm__("_ZN12Holder65A8B86SetOptERK9Opt65A8B8");  // 0x710065A8B8
 };
 
 // m: block order (the engaged case out of line, one shared flag store)
 // 0x710065A8B8
-void Holder65A8B8::SetOpt(const Opt65A8B8& o) {
+void Holder::SetOpt(const Opt& o) {
     if (&mOpt == &o)
         return;
     if (o.mHas) {
@@ -104,7 +105,7 @@ struct Owner {
     s32 mLevel;  // 0x08
 };
 
-struct Obj7E0910 {
+struct Object {
     u8 _00[0x1C];
     u8 mKind;  // 0x1C
     u8 _1D[0x30 - 0x1D];
@@ -115,11 +116,11 @@ struct Obj7E0910 {
     u8 _50[0x80 - 0x50];
     s32 mLevel;  // 0x80
 
-    void NotifyAbove();  // 0x71007E0910
+    void NotifyAbove() __asm__("_ZN9Obj7E091011NotifyAboveEv");  // 0x71007E0910
 };
 
 // 0x71007E0910
-void Obj7E0910::NotifyAbove() {
+void Object::NotifyAbove() {
     if (mTargetA)
         mTargetA->Set(mValueA, ((mKind & 0x98) == 0x98) & (mLevel > mOwner->mLevel));
 }
@@ -128,7 +129,7 @@ void Obj7E0910::NotifyAbove() {
 // at the start value, others at the end value in mode 2 with rate 0.2
 extern const f32 kBlendRate __asm__("g_71013BE964");  // 0.2
 
-struct Blend650834 {
+struct Blend {
     f32 mTarget;  // 0x00
     u8 _04[8];
     f32 mStart;  // 0x0C
@@ -140,11 +141,11 @@ struct Blend650834 {
     f32 mFrom;   // 0x24
     f32 mTo;     // 0x28
 
-    void Init(f32 start, f32 end, f32 target, f32 range);  // 0x7100650834
+    void Init(f32 start, f32 end, f32 target, f32 range) __asm__("_ZN11Blend6508344InitEffff");  // 0x7100650834
 };
 
 // 0x7100650834
-void Blend650834::Init(f32 start, f32 end, f32 target, f32 range) {
+void Blend::Init(f32 start, f32 end, f32 target, f32 range) {
     mTarget = target;
     mStart = start;
     mEnd = end;
@@ -170,7 +171,7 @@ void SetSlotPair043914(const u32* id, const Pair* value) __asm__("Fn_7100043914"
 // 0x7100043914
 void SetSlotPair043914(const u32* id, const Pair* value) {
     u32 handle = *id;
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return;
     SlotBody* slot = (SlotBody*)&gSlots[handle & 0x7F].mHandle;
     if (slot->mHandle != handle)

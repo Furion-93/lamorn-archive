@@ -6,7 +6,7 @@ struct Props8C6358 {
     u8 _00[0x8];
     IdAndGuid mSettingRef;  // 0x08
     IdAndGuid mEnumSlot;    // 0x1C
-    IdAndGuid mUnk30;       // 0x30
+    IdAndGuid mIdGuid30;    // 0x30
     u32 mPositionRange;     // 0x44
     u32 mMin;               // 0x48
     u32 mMax;               // 0x4C
@@ -60,7 +60,7 @@ void ReadProps8C6358(Props8C6358* p, CInputStream& in) {
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk30 = tmp;
+                p->mIdGuid30 = tmp;
             }
             break;
         default:

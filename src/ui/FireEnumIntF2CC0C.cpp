@@ -9,7 +9,6 @@
 #include "util/RefCounted.h"
 
 void InitIntValue(MessageValue* value) __asm__("Fn_7100681EC4");
-extern ENGINE_API RefCounted gEmptyKeyedObject;  // GOT entry 0x7101822E08
 
 struct EventArgs {
     void* target;

@@ -3,7 +3,7 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-AllocSize Fn_71006913B0(AllocSize* acc, CInputStream& in) __asm__("Fn_71006913B0");
+AllocSize MeasureList6913B0(AllocSize* acc, CInputStream& in) __asm__("Fn_71006913B0");
 
 AllocSize MeasureProps691214(CInputStream& in) __asm__("Fn_7100691214");
 
@@ -16,7 +16,7 @@ AllocSize MeasureProps691214(CInputStream& in) {
         u16 size = in.ReadShortInline();  // inline ReadShortInline
         switch (id) {
         case 0xD8144C07:
-            acc = Fn_71006913B0(&acc, in);
+            acc = MeasureList6913B0(&acc, in);
             break;
         default:
             in.Skip(size);

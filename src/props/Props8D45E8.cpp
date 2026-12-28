@@ -9,19 +9,19 @@ void ReadProperties5D7D38(void* out, CInputStream& in, const LooseDataScope& sco
 
 struct Props8D45E8 {
     u8 _00[0x8];
-    u8 mUnk08[0x20];  // 0x08
-    u8 mUnk28[0x80];  // 0x28
-    u8 mUnkA8[0x10];  // 0xA8
-    f32 mUnkB8;       // 0xB8
-    f32 mUnkBC;       // 0xBC
-    f32 mUnkC0;       // 0xC0
-    f32 mUnkC4;       // 0xC4
-    f32 mUnkC8;       // 0xC8
-    f32 mUnkCC;       // 0xCC
-    f32 mUnkD0;       // 0xD0
-    f32 mUnkD4;       // 0xD4
-    bool mUnkD8;      // 0xD8
-    bool mUnkD9;      // 0xD9
+    u8 mProps08[0x20];  // 0x08
+    u8 mUnk28[0x80];    // 0x28
+    u8 mUnkA8[0x10];    // 0xA8
+    f32 mUnkB8;         // 0xB8
+    f32 mUnkBC;         // 0xBC
+    f32 mUnkC0;         // 0xC0
+    f32 mUnkC4;         // 0xC4
+    f32 mUnkC8;         // 0xC8
+    f32 mUnkCC;         // 0xCC
+    f32 mUnkD0;         // 0xD0
+    f32 mUnkD4;         // 0xD4
+    bool mUnkD8;        // 0xD8
+    bool mUnkD9;        // 0xD9
 };
 
 void ReadProps8D45E8(Props8D45E8* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71008D45E8");
@@ -43,7 +43,7 @@ void ReadProps8D45E8(Props8D45E8* p, CInputStream& in, const LooseDataScope& sco
             ReadBool(&p->mUnkD8, in, scope);
             break;
         case 0x78147E1D:
-            ReadProperties5D7D38(&p->mUnk08, in, scope);
+            ReadProperties5D7D38(&p->mProps08, in, scope);
             break;
         case 0x1175AAD9:
             Fn_71005D836C(&p->mUnk28, in, scope);

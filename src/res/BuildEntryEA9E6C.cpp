@@ -4,6 +4,7 @@
 // guesses.
 #include "util/HeapFreeCold.h"
 #include "util/RefCounted.h"
+#include "util/RefPairs.h"
 
 extern ENGINE_API const void* const gAssetEntryVt53DBCC[];  // GOT entry 0x7101823BD8
 extern const void* const vt_SharedArray[] __asm__("g_71017B00C0");  // 0x71017B00C0
@@ -20,20 +21,16 @@ struct FontId {
     u64 lo, hi;
 };
 
-struct RunRef {
-    void* mPtr;
-    RefCounted* mOwner;
-};
 // a list of references with a vtable whose destructor is inlined
 struct RunVector {
     const void* mVtbl;  // 0x00
     s32 mCount;         // 0x08
-    RunRef* mData;      // 0x10
+    SharedRef* mData;   // 0x10
     [[gnu::always_inline]] ~RunVector() {
         mVtbl = vt_SharedArray;
-        RunRef* data = mData;
+        SharedRef* data = mData;
         if (mCount != 0) {
-            for (RunRef *it = data, *end = data + mCount; it != end; ++it)
+            for (SharedRef *it = data, *end = data + mCount; it != end; ++it)
                 if (__atomic_sub_fetch(&it->mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
                     it->mOwner->Destroy();  // cold
             data = mData;

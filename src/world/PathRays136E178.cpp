@@ -6,6 +6,7 @@
 // tools/synth/PathRays136E178.py; 6 of 6 break tests caught.
 #include <arm_neon.h>
 
+#include "audio/AudioVec.h"
 #include "physics/Raycast.h"
 
 extern "C" void* memcpy(void* dst, const void* src, size_t n);  // a real call, as in the original (no_builtin)
@@ -59,11 +60,10 @@ extern const float32x4_t kBoxMin __asm__("g_71013BE160");   // 0x71013BE160, a l
 extern const float32x4_t kBoxMax __asm__("g_71013BE2E0");   // 0x71013BE2E0
 extern const float32x2_t kLenEps __asm__("g_71013BF2E0");   // 0x71013BF2E0
 extern const f32 kMinLen __asm__("g_71013BEC88");           // 0x71013BEC88 (0.1)
-extern const f32 kTiny __asm__("g_71013BE960");             // 0x71013BE960
 extern const f32 kMaxGap __asm__("g_71013BECC4");           // 0x71013BECC4 (0.3)
 extern const u32 gBlockingLayers __asm__("g_7101827650");  // 0x7101827650, bits of phys::Surface::mLayers
 
-Vec3 PathPoint(void* path, f32 distance) __asm__("Fn_710009BEF8");
+Vec3 GetPathPosition(void* path, f32 distance) __asm__("Fn_710009BEF8");
 bool CheckPathFree(PathChecker* self, void* world, u32* result) __asm__("fn_710136E178");
 
 static inline void Extend(Box* box, Vec3 p) {
@@ -80,8 +80,6 @@ static inline void Extend(Box* box, Vec3 p) {
     box->mMax[2] = hi[2];
 }
 
-static inline bool Finite(f32 v) { return (~__builtin_bit_cast(u32, v) & 0x7F800000) != 0; }
-
 static inline f32 SafeLength(f32 l2) {
     float32x2_t q = {l2, 1.0f};
     q = vmax_f32(q, kLenEps);
@@ -92,9 +90,9 @@ static inline f32 SafeLength(f32 l2) {
 }
 
 static inline Vec3 Direction(f32 x, f32 y, f32 z) {
-    if (!Finite(x) || !Finite(y) || !Finite(z))
+    if (!IsFinite(x) || !IsFinite(y) || !IsFinite(z))
         return Vec3{0.0f, 0.0f, 0.0f};
-    if (x * x + y * y + z * z < kTiny)
+    if (x * x + y * y + z * z < kMinLengthSq)
         return Vec3{0.0f, 0.0f, 0.0f};
     float32x2_t xy = {x, y};
     float32x2_t z0 = {z, 0.0f};
@@ -149,18 +147,18 @@ __attribute__((no_builtin("memcpy"))) bool CheckPathFree(PathChecker* self, void
     f.box.mMax[1] = kBoxMax[1];
     f.box.mMax[2] = kBoxMax[2];
     for (s32 k = 0; k < 6; k++) {
-        Vec3 a = PathPoint(path, step * (f32)k);
-        Vec3 b = PathPoint(path, step * (f32)(k + 1));
+        Vec3 a = GetPathPosition(path, step * (f32)k);
+        Vec3 b = GetPathPosition(path, step * (f32)(k + 1));
         Extend(&f.box, a);
         Extend(&f.box, b);
     }
     f.candidates.mCount = 0;
     phys::World* physics = GetPhysics(world);
-    u32 ignored = phys::kNoHandle;
+    u32 ignored = kNullHandle;
     FindBodiesInBox(GetBodyGrid(physics), &f.box, &ignored, self->mBodyGroups, &f.candidates);
     for (s64 k = 0;; k++) {
-        Vec3 p0 = PathPoint(path, step * (f32)(s32)k);
-        Vec3 p1 = PathPoint(path, step * (f32)(s32)(k + 1));
+        Vec3 p0 = GetPathPosition(path, step * (f32)(s32)k);
+        Vec3 p1 = GetPathPosition(path, step * (f32)(s32)(k + 1));
         f32 dx = p1.x - p0.x, dy = p1.y - p0.y, dz = p1.z - p0.z;
         f32 l2 = dy * dy + dx * dx + dz * dz;  // (dx² + dy²) + dz², as fused in the original
         f32 len;

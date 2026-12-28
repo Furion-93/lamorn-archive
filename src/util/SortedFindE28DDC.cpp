@@ -2,18 +2,18 @@
 // key is missing. Names are guesses.
 #include "types.h"
 
-struct SortedMapE28DDC {
+struct SortedMap {
     s32 mCount;      // 0x00
     s32* mKeys;      // 0x08
     u64 mUnk10;
     u8* mValues;     // 0x18, 4 bytes per key
 
-    u32* Find(s32 key);  // 0x7100E28DDC
+    u32* Find(s32 key) __asm__("_ZN15SortedMapE28DDC4FindEi");  // 0x7100E28DDC
 };
 
 // M: lower_bound eor form (not reachable with LLVM 19); the empty-range block is not split off
 // 0x7100E28DDC
-u32* SortedMapE28DDC::Find(s32 key) {
+u32* SortedMap::Find(s32 key) {
     s32* keys = mKeys;
     s32* end = keys + mCount;
     s32* first = keys;

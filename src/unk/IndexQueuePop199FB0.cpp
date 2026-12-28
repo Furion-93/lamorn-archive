@@ -1,4 +1,4 @@
-// Takes the first free index off a spin-locked index list (layout as IndexQueue079890: 0x18000 marks the
+// Takes the first free index off a spin-locked index list (layout as IndexQueue: 0x18000 marks the
 // end / "not linked") and returns it as a handle: index in the low 17 bits, the slot's bumped 15-bit
 // generation above. The lock is the frame-timing style spin lock whose last back-off step is
 // WaitForLock. Names are guesses.
@@ -11,7 +11,7 @@ void YieldThread();
 struct FrameTiming;
 void WaitForLock(FrameTiming* timing);  // 0x7100057E44
 
-struct IndexPool199FB0 {
+struct IndexPool {
     s32 mSpinCount;           // 0x00
     s32 mLock;                // 0x04
     u16 mGeneration[0x18000];  // 0x08
@@ -19,13 +19,13 @@ struct IndexPool199FB0 {
     u32 mHead;                // 0x90008
     u32 mTail;                // 0x9000C
 
-    u32 Take();  // 0x7100199FB0
+    u32 Take() __asm__("_ZN15IndexPool199FB04TakeEv");  // 0x7100199FB0
 };
 
-static_assert(__builtin_offsetof(IndexPool199FB0, mHead) == 0x90008);
+static_assert(__builtin_offsetof(IndexPool, mHead) == 0x90008);
 
 // 0x7100199FB0
-u32 IndexPool199FB0::Take() {  // hot
+u32 IndexPool::Take() {  // hot
     for (s32 i = 0;; i++) {
         s32 expected = 0;
         if (__atomic_compare_exchange_n(&mLock, &expected, 1, true, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST))

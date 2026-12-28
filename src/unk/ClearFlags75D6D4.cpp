@@ -13,22 +13,22 @@ struct Pool {
     Entry mEntries[1];  // 0x1F0
 };
 
-struct Handle75D6D4 {
+struct Handle {
     u64 mIndex : 28;
     u64 mGeneration : 4;
 };
 
-struct Table75D6D4 {
+struct Table {
     Pool* mPool;  // 0x00
     u8 _08[0x14];
     u32 mGeneration;  // 0x1C
 
-    void Clear(Handle75D6D4 handle, bool all);  // 0x710075D6D4
+    void Clear(Handle handle, bool all) __asm__("_ZN11Table75D6D45ClearE12Handle75D6D4b");  // 0x710075D6D4
 };
 
 // m: register choice and the second entry address (umaddl in the original)
 // 0x710075D6D4
-void Table75D6D4::Clear(Handle75D6D4 handle, bool all) {
+void Table::Clear(Handle handle, bool all) {
     Pool* pool = mPool;
     if (!(pool != nullptr & handle.mGeneration == mGeneration))
         return;

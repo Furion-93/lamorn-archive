@@ -5,13 +5,12 @@
 // Status M: hand-made states (tools/synth/PlaceShapes772C40.py, equiv --real --no-step-in --native with the copy
 // and the five GetTypeId functions): no difference at 90 % / 90 %; weak notes only where the stubbed placing
 // functions leave their result unwritten; 7 of 16 mutations differ.
+#include "util/Bytes.h"
 #include "util/KeyedSharedPtr.h"
 
 void* operator new(size_t size, const char* tag, void* heap);
 extern const char kHeapTag[] __asm__("g_71013B3A56");  // "NA(0)"
 extern const u8 kIdentity[0x30] __asm__("g_71013C0168");
-
-void* CopyBytes(void* dst, const void* src, size_t n) __asm__("Fn_710138EDC0");
 
 typedef TKeyedPtr<void> Shape;
 
@@ -27,46 +26,47 @@ struct Shapes {
 
 class ShapeObj {
 public:
-    virtual void V00();
-    virtual void V08();
+    virtual void Unk00();
+    virtual void Unk08();
     virtual u32 GetTypeId();  // +0x10
     u8 _08[0x18];
     u8 mData[0x51];  // 0x20
 };
 
-// where a shape goes: the matrix, the offset and a zero offset
-struct Place {
-    u8 mMatrix[0x30];  // 0x00
-    u8 mOffset[0xC];   // 0x30
-    u8 mZero[0xC];     // 0x3C
-};
-
-struct Offset {
+// three numbers, copied as two
+struct [[gnu::packed]] Offset {
     u64 mXY;
     u32 mZ;
 };
 
-struct R31880 {
+// where a shape goes: the matrix, the offset and a zero offset
+struct Place {
+    u8 mMatrix[0x30];  // 0x00
+    Offset mOffset;    // 0x30
+    Offset mZero;      // 0x3C
+};
+
+struct PlacedData50 {
     u8 mData[0x50];
 };
-struct R316D0 {
+struct PlacedData1C {
     u8 mData[0x1C];
 };
-struct R31550 {
+struct PlacedData20 {
     u8 mData[0x20];
 };
-struct R30DE0 {
+struct PlacedData40 {
     u8 mData[0x40];
 };
-struct F4_772C40 {
+struct FourFloats {
     f32 v[4];
 };
 
-R31880 Placed31880(ShapeObj* shape, const Place* place) __asm__("Fn_7100031880");
-R316D0 Placed316D0(ShapeObj* shape, const Place* place) __asm__("Fn_71000316D0");
-R31550 Placed31550(ShapeObj* shape, const Place* place) __asm__("Fn_7100031550");
-F4_772C40 Placed(ShapeObj* shape, const Place* place) __asm__("Fn_7100773690");
-R30DE0 Placed30DE0(ShapeObj* shape, const Place* place) __asm__("Fn_7100030DE0");
+PlacedData50 Placed31880(ShapeObj* shape, const Place* place) __asm__("Fn_7100031880");
+PlacedData1C Placed316D0(ShapeObj* shape, const Place* place) __asm__("Fn_71000316D0");
+PlacedData20 Placed31550(ShapeObj* shape, const Place* place) __asm__("Fn_7100031550");
+FourFloats Placed(ShapeObj* shape, const Place* place) __asm__("Fn_7100773690");
+PlacedData40 Placed30DE0(ShapeObj* shape, const Place* place) __asm__("Fn_7100030DE0");
 Shape NewShape7732E0(const void* arg) __asm__("Fn_71007732E0");
 Shape NewShape773350(const void* arg) __asm__("Fn_7100773350");
 Shape NewShape773570(const void* arg) __asm__("Fn_7100773570");
@@ -76,16 +76,16 @@ void AssignShapes(Shapes* dst, void* inl, Shape* begin, Shape* end)
 
 // the 0x32FA4C2D shape's data: the placed head, the identity matrix and the rest of the original
 struct Box {
-    R316D0 mHead;     // 0x00
-    u8 mMatrix[0x30];  // 0x1C
-    u8 mFlag;          // 0x4C
+    PlacedData1C mHead;  // 0x00
+    u8 mMatrix[0x30];    // 0x1C
+    u8 mFlag;            // 0x4C
 };
 
 // the 0x06C7E0AE shape: a copy of the original with the placed head and the identity matrix
 struct Capsule {
-    const void* mVtbl;  // 0x00
-    R31550 mHead;       // 0x08
-    u8 mMatrix[0x30];   // 0x28
+    const void* mVtbl;   // 0x00
+    PlacedData20 mHead;  // 0x08
+    u8 mMatrix[0x30];    // 0x28
     u8 mRest[0x51 - 0x50];
 };
 
@@ -108,10 +108,10 @@ struct BoxShared {
 
 static inline void SetPlace(Place* p, const u8* matrix, const Offset* offset) {
     CopyBytes(p->mMatrix, matrix, sizeof(p->mMatrix));
-    *(u64*)p->mOffset = offset->mXY;
-    *(u32*)(p->mOffset + 8) = offset->mZ;
-    *(u64*)p->mZero = 0;
-    *(u32*)(p->mZero + 8) = 0;
+    p->mOffset.mXY = offset->mXY;
+    p->mOffset.mZ = offset->mZ;
+    p->mZero.mXY = 0;
+    p->mZero.mZ = 0;
 }
 
 Shapes PlaceShapes(const Shapes* src, const u8* matrix, const Offset* offset)
@@ -135,7 +135,7 @@ Shapes PlaceShapes(const Shapes* src, const u8* matrix, const Offset* offset) {
         case 0xCEF3FCF1: {
             Place place;
             SetPlace(&place, matrix, offset);
-            R31880 placed = Placed31880(shape, &place);
+            PlacedData50 placed = Placed31880(shape, &place);
             Shape s = NewShape7732E0(&placed);
             p->MoveFrom((Shape&&)s);
             break;
@@ -181,7 +181,7 @@ Shapes PlaceShapes(const Shapes* src, const u8* matrix, const Offset* offset) {
         case 0x6EDE23E6: {
             Place place;
             SetPlace(&place, matrix, offset);
-            F4_772C40 v = Placed(shape, &place);
+            FourFloats v = Placed(shape, &place);
             Shape s = NewShape773570(&v);
             p->MoveFrom((Shape&&)s);
             break;
@@ -189,7 +189,7 @@ Shapes PlaceShapes(const Shapes* src, const u8* matrix, const Offset* offset) {
         case 0x80DA4F71: {
             Place place;
             SetPlace(&place, matrix, offset);
-            R30DE0 placed = Placed30DE0(shape, &place);
+            PlacedData40 placed = Placed30DE0(shape, &place);
             Shape s = NewShape7737D0(&placed);
             p->MoveFrom((Shape&&)s);
             break;

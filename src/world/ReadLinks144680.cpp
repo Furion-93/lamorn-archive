@@ -2,6 +2,7 @@
 // then a u16 count of targets (two ids, a GUID, a u16, two flags and two keyed references read by
 // Init145CC0 / Init145830) and a u16 count of links (kind, GUID, two flags and a keyed reference read by
 // Init145620). Both tables grow by doubling (at least 4). Names are guesses.
+#include "game/EntityHandle.h"
 #include "game/InputStream.h"
 #include "util/KeyedSharedPtr.h"
 
@@ -15,7 +16,7 @@ struct StreamGuid {
 extern const StreamGuid kNullGuid __asm__("g_71013CE3B0");  // 0x71013CE3B0
 
 void ReadGuid(StreamGuid* out, CInputStream* in) __asm__("Fn_7100144F8C");
-void ReadHeader(u8* out, CInputStream* in) __asm__("Fn_71000FE854");
+void ReadChunkHeader(u8* out, CInputStream* in) __asm__("Fn_71000FE854");
 
 // a keyed reference made from the readers' results by a converting copy
 struct KeyedRef {
@@ -128,7 +129,7 @@ void ReadLinks(Links* self, CInputStream* in, void* ctx, Alloc* alloc) {
     self->mLinks.mData = nullptr;
     {
         alignas(16) u8 header[0x20];
-        ReadHeader(header, in);
+        ReadChunkHeader(header, in);
     }
     StreamGuid guid;
     ReadGuid(&guid, in);
@@ -156,7 +157,7 @@ void ReadLinks(Links* self, CInputStream* in, void* ctx, Alloc* alloc) {
         t->mIdA = idA;
         t->mIdB = idB;
         t->mGuid = g;
-        t->mHandle = 0xFFFFFFFF;
+        t->mHandle = kNullHandle;
         t->mUnk1C = unk;
         t->mFlags = tflags;
         refA.MoveTo(&t->mRefA);
@@ -180,7 +181,7 @@ void ReadLinks(Links* self, CInputStream* in, void* ctx, Alloc* alloc) {
         Link* l = &v->mData[v->mCount++];
         l->mHead.mKind = kind;
         l->mHead.mGuid = g;
-        l->mHead.mHandle = 0xFFFFFFFF;
+        l->mHead.mHandle = kNullHandle;
         ref.MoveTo(&l->mRef);
         l->mFlags = lflags;
     }

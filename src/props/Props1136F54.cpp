@@ -12,36 +12,39 @@ struct Props1136F54 {
 void ReadProps1136F54(Props1136F54* p, CInputStream& in) __asm__("Fn_7101136F54");
 
 // 0x7101136F54
-void ReadProps1136F54(Props1136F54* p, CInputStream& in) {
+[[gnu::cold]] void ReadProps1136F54(Props1136F54* p, CInputStream& in) {
+    u32 n = ReadShortWide(in);
+    if (n == 0)
+        return;
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
+    do {
         u32 id = in.ReadLong();
         u16 size = in.ReadShort();
         switch (id) {
         case 0x6811DDF2:
             {
                 StreamVec3 tmp;
-                ReadVec3(&tmp, in);
-                p->mUnk08 = tmp;
-            }
-            break;
-        case 0x6178B929:
-            {
-                StreamVec3 tmp;
-                ReadVec3(&tmp, in);
-                p->mUnk20 = tmp;
+                ReadVec3(&tmp, in);  // count 20
+                p->mUnk08.CopyFrom(tmp);  // count 20
             }
             break;
         case 0x38691C95:
             {
                 StreamVec3 tmp;
-                ReadVec3(&tmp, in);
-                p->mUnk14 = tmp;
+                ReadVec3(&tmp, in);  // count 20
+                p->mUnk14.CopyFrom(tmp);  // count 20
+            }
+            break;
+        case 0x6178B929:
+            {
+                StreamVec3 tmp;
+                ReadVec3(&tmp, in);  // count 20
+                p->mUnk20.CopyFrom(tmp);  // count 20
             }
             break;
         default:
-            in.Skip(size);
+            in.Skip(size);  // count 20
             break;
         }
-    }
+    } while (--n != 0);
 }

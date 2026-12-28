@@ -1,5 +1,6 @@
-// The live entity a parameter set names under 0x3E653482, cast to type 0xA7DB53C1 (Fn_71007F30EC);
+// The live entity a parameter set names under kTypePartHealth, cast to type kTypeIntCounter (Fn_71007F30EC);
 // null when the name is missing or the entity is not alive. Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "unk/ParamSet.h"
 
@@ -12,11 +13,11 @@ EntityBase* ParamsLinked(const ParamSet* params, EntityWorld* world)
 
 // 0x71007F3030
 EntityBase* ParamsLinked(const ParamSet* params, EntityWorld* world) {  // hot
-    u32 handle = params->GetCounted(0x3E653482);  // inline GetCounted
-    if (handle == 0xFFFFFFFF)
+    u32 handle = params->GetCounted(kTypePartHealth);  // inline GetCounted
+    if (handle == kNullHandle)
         return nullptr;  // count 1000
-    EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;  // count 10
-    if (!e || e->mHandle != handle || (e->mFlags & 6) != 2)  // count 10
+    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;  // count 10
+    if (!e || e->mHandle != handle || !IsAlive(e))  // count 10
         return CastEntity(nullptr);  // cold
     return CastEntity(e);  // count 10
 }

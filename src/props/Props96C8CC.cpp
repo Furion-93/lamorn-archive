@@ -4,13 +4,13 @@
 
 struct Props96C8CC {
     u8 _00[0x8];
-    StreamCurve mUnk08;  // 0x08
-    f32 mUnk38;          // 0x38
-    f32 mUnk3C;          // 0x3C
-    f32 mUnk40;          // 0x40
-    f32 mUnk44;          // 0x44
-    bool mUnk48;         // 0x48
-    bool mUnk49;         // 0x49
+    StreamCurve mCurve08;  // 0x08
+    f32 mUnk38;            // 0x38
+    f32 mUnk3C;            // 0x3C
+    f32 mUnk40;            // 0x40
+    f32 mUnk44;            // 0x44
+    bool mUnk48;           // 0x48
+    bool mUnk49;           // 0x49
 };
 
 void ReadProps96C8CC(Props96C8CC* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710096C8CC");
@@ -23,7 +23,7 @@ void ReadProps96C8CC(Props96C8CC* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();
         switch (id) {
         case 0x219B8FCC:
-            ReadCurveInto(&p->mUnk08, in, scope);
+            ReadCurveInto(&p->mCurve08, in, scope);
             break;
         case 0xE91C176D:
             ReadFloat(&p->mUnk40, in, scope);

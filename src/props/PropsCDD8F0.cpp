@@ -3,12 +3,12 @@
 #include "stream/PropertyReaders.h"
 
 struct PropsCDD8F0 {
-    IdAndGuid mUnk00;  // 0x00
-    IdAndGuid mUnk14;  // 0x14
-    IdAndGuid mUnk28;  // 0x28
-    bool mUnk3C;       // 0x3C
-    bool mUnk3D;       // 0x3D
-    bool mUnk3E;       // 0x3E
+    IdAndGuid mIdGuid00;  // 0x00
+    IdAndGuid mIdGuid14;  // 0x14
+    IdAndGuid mIdGuid28;  // 0x28
+    bool mUnk3C;          // 0x3C
+    bool mUnk3D;          // 0x3D
+    bool mUnk3E;          // 0x3E
 };
 
 void ReadPropsCDD8F0(PropsCDD8F0* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100CDD8F0");
@@ -24,21 +24,21 @@ void ReadPropsCDD8F0(PropsCDD8F0* p, CInputStream& in, const LooseDataScope& sco
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk28 = tmp;
+                p->mIdGuid28 = tmp;
             }
             break;
         case 0x1DF4549E:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk00 = tmp;
+                p->mIdGuid00 = tmp;
             }
             break;
         case 0x79EA9C91:
             {
                 IdAndGuid tmp;
                 ReadIdAndGuid(&tmp, in);
-                p->mUnk14 = tmp;
+                p->mIdGuid14 = tmp;
             }
             break;
         case 0x67DC6271:

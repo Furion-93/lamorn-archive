@@ -21,11 +21,11 @@ bool ShouldJump(Aberax* self, EntityWorld* world) {
     EntityLinks* links = (EntityLinks*)world->mObjectTable;
     EntityEntry* table = world->mEntries;
     for (u32 *it = self->mWeakPoints, *end = it + n; it != end; it++) {
-        u32 h = *it;         // warm 300
-        if (h == kNoHandle)  // warm 300
+        u32 h = *it;           // warm 300
+        if (h == kNullHandle)  // warm 300
             continue;
-        EntityBase* e = table[h & 0x1FFFF].mEntity;  // warm 300
-        if (!e || e->mHandle != h || !IsAlive(e))    // warm 300
+        EntityBase* e = table[SlotOf(h)].mEntity;  // warm 300
+        if (!e || e->mHandle != h || !IsAlive(e))  // warm 300
             continue;
         if (e->GetTypeId() != kAberaxWeakPointClass)  // warm 300
             continue;
@@ -34,14 +34,14 @@ bool ShouldJump(Aberax* self, EntityWorld* world) {
             continue;
         if (point->mProps->mKind == self->mProps->mIgnoredKind)  // warm 300
             continue;
-        EntityBase* holder = table[point->mHealthHolder & 0x1FFFF].mEntity;  // warm 300
-        holder->GetTypeId();                                                 // warm 300
-        if (!(((AiHealthHolder*)holder)->mHealth->Get(world) > 0.0f))        // warm 300
+        EntityBase* holder = table[SlotOf(point->mHealthHolder)].mEntity;  // warm 300
+        holder->GetTypeId();                                               // warm 300
+        if (!(((AiHealthHolder*)holder)->mHealth->Get(world) > 0.0f))      // warm 300
             continue;
         s32 t = FindLinkedTarget(self, links, kLinkJumpTarget);  // warm 300
         if (t == -1)                                             // warm 300
             return false;
-        EntityBase* target = table[(u32)t & 0x1FFFF].mEntity;                               // warm 300
+        EntityBase* target = table[SlotOf((u32)t)].mEntity;                                 // warm 300
         if (!target || target->mHandle != (u32)t || !IsAlive(target) || !EntityOf(target))  // warm 300
             return false;
         AiTransform* a = EntityOf(target)->mTransform;  // warm 300

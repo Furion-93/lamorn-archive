@@ -2,16 +2,16 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/PropertyCurve.h"
 
-u32 Fn_71007A34F0(CInputStream& in) __asm__("Fn_71007A34F0");
-u32 Fn_71007A3530(CInputStream& in) __asm__("Fn_71007A3530");
+u32 ReadEnum7A34F0(CInputStream& in) __asm__("Fn_71007A34F0");
+u32 ReadEnum7A3530(CInputStream& in) __asm__("Fn_71007A3530");
 
 struct Props7A3314 {
     u8 _00[0x8];
-    StreamCurve mUnk08;  // 0x08
-    f32 mUnk38;          // 0x38
-    u32 mUnk3C;          // 0x3C
-    f32 mUnk40;          // 0x40
-    u32 mUnk44;          // 0x44
+    StreamCurve mCurve08;  // 0x08
+    f32 mUnk38;            // 0x38
+    u32 mEnum3C;           // 0x3C
+    f32 mUnk40;            // 0x40
+    u32 mEnum44;           // 0x44
 };
 
 void ReadProps7A3314(Props7A3314* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007A3314");
@@ -24,16 +24,16 @@ void ReadProps7A3314(Props7A3314* p, CInputStream& in, const LooseDataScope& sco
         u16 size = ReadShortHot(in);  // count 3117
         switch (id) {  // count 3117
         case 0x6A0464D3:
-            ReadCurveInto(&p->mUnk08, in, scope);  // count 500
+            ReadCurveInto(&p->mCurve08, in, scope);  // count 500
             break;  // count 500
         case 0x5FC35EC7:
             ReadFloat(&p->mUnk38, in, scope);  // count 2000
             break;  // count 2000
         case 0xA063CDA0:
-            p->mUnk3C = Fn_71007A34F0(in);  // count 444
+            p->mEnum3C = ReadEnum7A34F0(in);  // count 444
             break;  // count 444
         case 0xA5C11B71:
-            p->mUnk44 = Fn_71007A3530(in);  // count 32
+            p->mEnum44 = ReadEnum7A3530(in);  // count 32
             break;  // count 32
         case 0x63DABFE4:
             ReadFloat(&p->mUnk40, in, scope);  // count 125

@@ -30,54 +30,54 @@ struct LinkList {
 void PushBackNode0(LinkList<LinkNode0>* list, LinkNode0* node);    // 0x710029500C
 void PushFrontNode0B(LinkList<LinkNode0>* list, LinkNode0* node);  // 0x71002950BC
 
-struct Fence294984 {
+struct Fence {
     virtual void V00();
     virtual void V08();
     virtual void V10();
     virtual bool Passed();  // +0x18
 };
 
-struct Frame294984 : LinkNode0 {
-    movie::Buffer mBuffer;   // 0x10
-    s64 mTime;               // 0x50
-    u8 mFlags;               // 0x58, bit 2: last frame
+struct Frame : LinkNode0 {
+    movie::Buffer mBuffer;  // 0x10
+    s64 mTime;              // 0x50
+    u8 mFlags;              // 0x58, bit 2: last frame
     u8 _59[7];
-    s32 mIndex;              // 0x60
+    s32 mIndex;             // 0x60
     u8 _64[0x88 - 0x64];
-    s64 mDuration;           // 0x88
+    s64 mDuration;          // 0x88
     u8 _90[8];
-    void* mData;             // 0x98
-    Fence294984* mFence;     // 0xA0
-    void* mBase;             // 0xA8
-    bool mLast;              // 0xB0
-    bool mBusy;              // 0xB1
+    void* mData;            // 0x98
+    Fence* mFence;          // 0xA0
+    void* mBase;            // 0xA8
+    bool mLast;             // 0xB0
+    bool mBusy;             // 0xB1
 };
 
-struct Sink294984 {
+struct Sink {
     virtual void V00();
     virtual void V08();
     virtual void V10();
-    virtual void Release(Frame294984* frame, bool now);  // +0x18
+    virtual void Release(Frame* frame, bool now);  // +0x18
 };
 
-struct FrameQueues294984 {
+struct FrameQueues {
     u8 _00[8];
-    Sink294984* mSink;               // 0x08
+    Sink* mSink;                   // 0x08
     u8 _10[8];
-    LinkList<LinkNode0> mDecode;     // 0x18
-    LinkList<LinkNode0> mDecoded;    // 0x30
-    LinkList<LinkNode0> mQueued;     // 0x48
-    LinkList<LinkNode0> mShown;      // 0x60
-    LinkList<LinkNode0> mRetired;    // 0x78
-    LinkList<LinkNode0> mFree;       // 0x90
+    LinkList<LinkNode0> mDecode;   // 0x18
+    LinkList<LinkNode0> mDecoded;  // 0x30
+    LinkList<LinkNode0> mQueued;   // 0x48
+    LinkList<LinkNode0> mShown;    // 0x60
+    LinkList<LinkNode0> mRetired;  // 0x78
+    LinkList<LinkNode0> mFree;     // 0x90
     u8 _A8[4];
-    s32 mFrames;                     // 0xAC
+    s32 mFrames;                   // 0xAC
     u8 _B0;
-    bool mClosing;                   // 0xB1
-    bool mEnded;                     // 0xB2
+    bool mClosing;                 // 0xB1
+    bool mEnded;                   // 0xB2
 };
 
-static inline Frame294984* PopFront(LinkList<LinkNode0>* l) {
+static inline Frame* PopFront(LinkList<LinkNode0>* l) {
     LinkNode0* n = l->mHead;
     if (!n)
         return nullptr;
@@ -91,7 +91,7 @@ static inline Frame294984* PopFront(LinkList<LinkNode0>* l) {
         n->mNext->mPrev = n->mPrev;
     n->mPrev = nullptr;
     n->mNext = nullptr;
-    return (Frame294984*)n;
+    return (Frame*)n;
 }
 
 static inline void PushFront(LinkList<LinkNode0>* l, LinkNode0* n) {
@@ -132,12 +132,12 @@ static inline void PushFrontLinked(LinkList<LinkNode0>* l, LinkNode0* n) {
         l->mTail = n;
 }
 
-bool StepFrameQueues294984(FrameQueues294984* self, s64 now, s64 ahead, s64 hold, s32 flush) __asm__("fn_7100294984");
+bool StepFrameQueues(FrameQueues* self, s64 now, s64 ahead, s64 hold, s32 flush) __asm__("fn_7100294984");
 
 // 0x7100294984
-bool StepFrameQueues294984(FrameQueues294984* self, s64 now, s64 ahead, s64 hold, s32 flush) {
+bool StepFrameQueues(FrameQueues* self, s64 now, s64 ahead, s64 hold, s32 flush) {
     bool decode = false;
-    if (Frame294984* f = PopFront(&self->mDecode)) {
+    if (Frame* f = PopFront(&self->mDecode)) {
         if (flush == 1) {
             PushBackNode0(&self->mFree, f);
             decode = true;
@@ -147,7 +147,7 @@ bool StepFrameQueues294984(FrameQueues294984* self, s64 now, s64 ahead, s64 hold
             PushFront(&self->mDecode, f);
         }
     }
-    Frame294984* decoded = PopFront(&self->mDecoded);
+    Frame* decoded = PopFront(&self->mDecoded);
     if (decoded) {
         if (flush == 1) {
             PushBackNode0(&self->mFree, decoded);
@@ -156,14 +156,14 @@ bool StepFrameQueues294984(FrameQueues294984* self, s64 now, s64 ahead, s64 hold
             decoded->mBase = nullptr;
             decoded->mLast = (decoded->mFlags >> 2) & 1;
             if (decoded->mData)
-                decoded->mFence = (Fence294984*)decoded->mData;
+                decoded->mFence = (Fence*)decoded->mData;
             else
                 decoded->mBase = decoded->mBuffer.Base();
             PushBack(&self->mQueued, decoded);
         }
     }
     bool queued = false;
-    if (Frame294984* f = PopFront(&self->mQueued)) {
+    if (Frame* f = PopFront(&self->mQueued)) {
         if (flush == 1) {
             PushBackNode0(&self->mFree, f);
             queued = true;
@@ -175,7 +175,7 @@ bool StepFrameQueues294984(FrameQueues294984* self, s64 now, s64 ahead, s64 hold
         }
     }
     bool shown = false;
-    if (Frame294984* f = PopFront(&self->mShown)) {
+    if (Frame* f = PopFront(&self->mShown)) {
         if (flush == 1) {
             PushBackNode0(&self->mFree, f);
             shown = true;
@@ -190,7 +190,7 @@ bool StepFrameQueues294984(FrameQueues294984* self, s64 now, s64 ahead, s64 hold
         }
     }
     bool retired = false;
-    if (Frame294984* f = PopFront(&self->mRetired)) {
+    if (Frame* f = PopFront(&self->mRetired)) {
         if (__atomic_load_n(&f->mBusy, __ATOMIC_ACQUIRE) || (f->mFence && f->mFence->Passed())) {
             PushFrontLinked(&self->mRetired, f);
             retired = flush == 1;
@@ -205,7 +205,7 @@ bool StepFrameQueues294984(FrameQueues294984* self, s64 now, s64 ahead, s64 hold
         }
     }
     bool freed = false;
-    if (Frame294984* f = PopFront(&self->mFree)) {
+    if (Frame* f = PopFront(&self->mFree)) {
         if (flush == 1) {
             self->mSink->Release(f, true);
             freed = true;

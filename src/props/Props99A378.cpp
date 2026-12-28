@@ -3,7 +3,7 @@
 #include "stream/ReadHot.h"
 
 struct LooseDataScope;
-void Fn_710099A410(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710099A410");
+void ReadArray99A410(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710099A410");
 
 struct Props99A378 {
     u8 _00[0x8];
@@ -20,7 +20,7 @@ void ReadProps99A378(Props99A378* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();
         switch (id) {
         case 0xD69BFFEE:  // CurvePresetTable.Presets
-            Fn_710099A410(&p->mPresets, in, scope);
+            ReadArray99A410(&p->mPresets, in, scope);
             break;
         default:
             in.Skip(size);  // cold

@@ -2,7 +2,7 @@
 // Names are guesses.
 #include "game/Component.h"
 
-void ComponentBaseDtor(Component* self) __asm__("Fn_71002ED5C4");  // 0x71002ED5C4
+void DestroyComponent(Component* self) __asm__("Fn_71002ED5C4");  // 0x71002ED5C4
 
 struct ComponentUnique38 : Component {
     ComponentUnique unique38;  // 0x38
@@ -22,14 +22,14 @@ void DestroyComponentCallbackUnique80(ComponentCallbackUnique80* self) __asm__("
 // 0x7100BCC9E0
 [[gnu::cold]] void DestroyComponentUnique38(ComponentUnique38* self) {
     self->unique38.~ComponentUnique();
-    ComponentBaseDtor(self);
+    DestroyComponent(self);
 }
 
 // 0x7100BEFB70
 [[gnu::cold]] void DestroyComponentCallbackUnique80(ComponentCallbackUnique80* self) {
     self->unique80.~ComponentUnique();
     self->callback40.~Callback();
-    ComponentBaseDtor(self);
+    DestroyComponent(self);
 }
 
 #include "util/RefCounted.h"
@@ -51,5 +51,5 @@ void DestroyComponentRef40Callback80(ComponentRef40Callback80* self) {
     self->vtable = G_71017C01B0;
     self->callback80.~Callback();
     self->ref40.~TRef();  // inline hot ~TRef
-    ComponentBaseDtor(self);
+    DestroyComponent(self);
 }

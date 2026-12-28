@@ -1,12 +1,11 @@
 // A String formatted printf-style: measures with vsnprintf, allocates the buffer (zero filled) and
 // formats into it. Names are guesses.
+#include "util/EmptyText.h"
 #include "util/String.h"
 #include "memory/Alloc.h"
 
 typedef __builtin_va_list va_list;
 extern "C" int vsnprintf(char* buf, size_t size, const char* fmt, va_list args);
-
-extern const char kEmptyString[];  // 0x71013BF994
 
 static inline int FormatV(char* buf, size_t size, const char* fmt, va_list args) {
     return vsnprintf(buf, size, fmt, args);

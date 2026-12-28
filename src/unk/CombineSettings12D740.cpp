@@ -1,10 +1,10 @@
 // Combined settings of one kind: without a base node the defaults; else the base node's settings,
 // combined (when asked) with every other node of the list that has the kind's bit in its mask and the
-// base's id: kind 0 through Modifier12D940::Combine (same mode byte only), the other kinds fold one
+// base's id: kind 0 through Modifier::Combine (same mode byte only), the other kinds fold one
 // field group each (and of flags, product of scales, max of levels). Names are guesses.
 #include "types.h"
 
-struct Modifier12D940 {
+struct Modifier {
     u8 mKind;      // 0x00
     u8 unk01[3];
     u8 mFlag;      // 0x04
@@ -16,24 +16,24 @@ struct Modifier12D940 {
     f32 mMaxB;     // 0x18
     f32 mMaxC;     // 0x1C
 
-    void Combine(const Modifier12D940& o);  // 0x710012D940
+    void Combine(const Modifier& o) __asm__("_ZN14Modifier12D9407CombineERKS_");  // 0x710012D940
 };
 
 struct Settings {
-    Modifier12D940 mMod;  // 0x00
-    f32 mScale20;         // 0x20
-    f32 mScale24;         // 0x24
-    u8 mFlag28;           // 0x28
-    u8 mFlag29;           // 0x29
+    Modifier mMod;  // 0x00
+    f32 mScale20;   // 0x20
+    f32 mScale24;   // 0x24
+    u8 mFlag28;     // 0x28
+    u8 mFlag29;     // 0x29
     u8 _2A[2];
-    s8 mLevel2C;          // 0x2C
-    s8 mLevel2D;          // 0x2D
+    s8 mLevel2C;    // 0x2C
+    s8 mLevel2D;    // 0x2D
     u8 _2E[2];
-    f32 mMax30;           // 0x30
-    f32 mMax34;           // 0x34
-    f32 mMax38;           // 0x38
-    u8 mFlag3C;           // 0x3C
-    u8 mFlag3D;           // 0x3D
+    f32 mMax30;     // 0x30
+    f32 mMax34;     // 0x34
+    f32 mMax38;     // 0x38
+    u8 mFlag3C;     // 0x3C
+    u8 mFlag3D;     // 0x3D
     u8 _3E[2];
 };
 static_assert(sizeof(Settings) == 0x40);

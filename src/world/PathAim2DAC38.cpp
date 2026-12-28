@@ -7,12 +7,10 @@
 // covered (at 64 / 16 bytes only weak notes past the point buffers remain, other frame layout).
 #include "audio/SoundShape.h"
 #include "game/EntityWorld.h"
+#include "math/Directions.h"
+#include "math/Functions.h"
 #include "math/Transform.h"
 #include "util/Product.h"
-
-struct Vec3 {
-    f32 x, y, z;
-};
 
 struct OptionalPoint {
     f32 x, y, z;
@@ -94,8 +92,6 @@ extern const f32 kMinDistance __asm__("g_71013BEA10");  // 0x71013BEA10
 extern const f32 kSamePlace __asm__("g_71013BEE0C");    // 0x71013BEE0C, 1e-4
 extern const f32 kAtCenter __asm__("g_71013BEEAC");     // 0x71013BEEAC, 1e-5
 extern const Vec3 kSideDirs[] __asm__("g_71018F28EC");  // 0x71018F28EC
-extern const AudioVec3 kUp __asm__("g_71013BFA88");     // 0x71013BFA88
-extern const Vec3 kForward __asm__("g_71013BFD50");     // 0x71013BFD50
 
 EntityBase* CastEntity5EBE90(EntityBase* e);
 EntityBase* CastEntity6BE93C(EntityBase* e);
@@ -103,20 +99,14 @@ u32 GetSourceValue(u8* p, EntityWorld* world) __asm__("Fn_71002C6DC0");  // 0x71
 bool FindEvadeMove(Evader* self, EntityWorld* world, TableQuery* query, EvadeMove* out)
     __asm__("Fn_71002DB1FC");  // 0x71002DB1FC
 void PutOnGround(EntityWorld* world, EntityBase* ground, Vec3* p, f32 height) __asm__("Fn_71002DB2D0");  // 0x71002DB2D0
-Vec3 RotateVec(const Matrix34* m, const Vec3* v) __asm__("_Z12RotateVectorPK8Matrix34PK7RotVec3");
-bool NearlyEqual(const Vec3& a, const Vec3& b, f32 eps) __asm__("_Z15Vec3NearlyEqualRK5Vec3fS1_f");
-f32 Vec3Length(const AudioVec3* v);
-Matrix34 LookAt(const AudioVec3* eye, const AudioVec3* target, const AudioVec3* up, f32 minLength)
-    __asm__("_Z12LookAt12CDECPK9AudioVec3S1_S1_f");
 Matrix34 RotationY(const f32* angle) __asm__("Fn_71001EC44C");  // 0x71001EC44C
-Vec3 MulPoint(const Matrix34& m, const Vec3& v) __asm__("_Z13Mtx34MulPointRK5Mtx34RK5Vec3f");
 u8* GetTargetInfo(EntityBase* e) __asm__("Fn_7100490D3C");  // 0x7100490D3C
 
 OptionalPoint AddEvadePoint(Evader* self, EntityWorld* world, u32 side, u32 mode, EvadePath* path)
     __asm__("fn_71002DAC38");  // 0x71002DAC38
 
 static inline EntityBase* AliveOrNull(EntityWorld* world, u32 handle) {
-    if (handle == 0xFFFFFFFF)
+    if (handle == kNullHandle)
         return nullptr;
     return FindAliveEntity(world, handle);
 }
@@ -133,8 +123,8 @@ static inline AudioVec3 FlatPos(Body* body) {
 // the point of the circle that is `angle` further than where `look` points to
 static inline Vec3 PointOnCircle(const Matrix34& look, f32 angle, const AudioVec3& center, f32 radius, f32 height) {
     Matrix34 rot = RotationY(&angle);
-    Vec3 dir = MulPoint(rot, kForward);
-    dir = RotateVec(&look, &dir);
+    Vec3 dir = TransformPoint(rot, kUnitZ);
+    dir = RotateVector(&look, &dir);
     return {Product(radius, dir.x) + center.x, height, Product(radius, dir.z) + center.z};
 }
 
@@ -150,7 +140,7 @@ static inline bool GoAround(Evader* self, EntityWorld* world, EntityBase* center
     f32 radius = Vec3Length(&d);
     if (__builtin_fabsf(radius) < kAtCenter)
         return false;
-    Matrix34 look = LookAt(&middle, &me, &kUp, 1.9073486e-06f);
+    Matrix34 look = LookAt(&middle, &me, &kUnitY, 1.9073486e-06f);
     f32 angle = distance / radius;
     if (side == kLeft)
         angle = -angle;
@@ -195,7 +185,7 @@ OptionalPoint AddEvadePoint(Evader* self, EntityWorld* world, u32 side, u32 mode
     if (self->mUnk144 == 0xFFFFFFFF && isSideways) {
         EvadeSettings* settings = self->mSettings;
         if (settings->mBesideTarget) {
-            EntityBase* target = world->mEntries[self->mTarget & 0x1FFFF].mEntity;
+            EntityBase* target = world->mEntries[SlotOf(self->mTarget)].mEntity;
             target->GetTypeId();
             if (*(u32*)(GetTargetInfo(target) + 0x4E0) == 4) {
                 Placement* now = self->mBody->mPlace;
@@ -214,7 +204,7 @@ OptionalPoint AddEvadePoint(Evader* self, EntityWorld* world, u32 side, u32 mode
     }
 
     Vec3 sideDir = kSideDirs[side];
-    Vec3 dir = RotateVec(&place->mMatrix, &sideDir);
+    Vec3 dir = RotateVector(&place->mMatrix, &sideDir);
     Vec3 end = {origin.x + Product(distance, dir.x), origin.y + Product(distance, dir.y),
                 origin.z + Product(distance, dir.z)};
     PutOnGround(world, CastEntity6BE93C(AliveOrNull(world, self->mGround)), &end, 0.0f);

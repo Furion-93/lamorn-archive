@@ -1,22 +1,12 @@
-// Looks the id of an item (+0x18) up in one of the id tables of an owner, chosen by kind (0, 2, 3,
-// 6); kind 3 falls back to the kind 6 table, kind 2 marks the result (bits 21..23 = 2). -1 when
-// the id is not there. Names are guesses.
-#include "types.h"
+// Finds where the pose of a character has what a name stands for (a PoseValue), -1: nowhere. The kinds are those of the
+// blocks: 0 values of the animations, 2 transforms of joints, 3 matrices of joints, 6 more names, where those of the
+// matrices are looked up as well. Names are guesses.
+#include "ui/CharacterRenderer.h"
 
-struct KeyList {
-    u16 mCount;       // 0x00
-    u8 _02[6];
-    u32 mKeys[1];     // 0x08, mCount of them
-};
+static constexpr u32 kNowhere = 0xFFFFFFFF;
 
-struct IdTable {
-    u8 _00[8];
-    const KeyList* mKeys;  // 0x08
-    s32 mValues[1];        // 0x10, parallel to the keys
-};
-
-static inline const s32* FindPtr(const IdTable* t, u32 key) {
-    const u16* p = &t->mKeys->mCount;
+static inline const u32* FindPtr(const NameTable* t, u32 key) {
+    const u16* p = &t->mNames->mCount;
     u64 n = *p;
     const u32* keys = (const u32*)(p + 4);
     for (u64 i = 0; i < n; ++i) {
@@ -26,75 +16,47 @@ static inline const s32* FindPtr(const IdTable* t, u32 key) {
     return nullptr;
 }
 
-static inline s32 Find(const IdTable* t, u32 key) {
-    const s32* v = FindPtr(t, key);
+static inline s32 Find(const NameTable* t, u32 key) {
+    const u32* v = FindPtr(t, key);
     return v ? *v : -1;
 }
 
-struct Inner {
-    u8 _00[0x10];
-    const IdTable* mTable;  // 0x10
+struct HashedName {
+    u8 mString[0x18];  // 0x00, a String
+    u32 mHash;         // 0x18
 };
 
-struct InnerB {
-    u8 _00[0x18];
-    const IdTable* mTable;  // 0x18
-};
-
-struct Opt {
-    u8 _00[8];
-    const IdTable* mTable;  // 0x08
-};
-
-struct Group {
-    u8 _00[0x10];
-    const Inner* mA;   // 0x10
-    const InnerB* mB;  // 0x18
-    u8 _20[8];
-    const Opt* mC;     // 0x28
-};
-
-struct Owner {
-    u8 _00[8];
-    const Group* mGroup;  // 0x08
-};
-
-struct Item {
-    u8 _00[0x18];
-    u32 mId;  // 0x18
-};
-
-s32 LookupByKind(const Owner* self, const Item* item, s32 kind)
+s32 FindPoseValue(const AnimatedCharacter* self, const HashedName* name, s32 kind)
     __asm__("_Z18LookupByKind64DB7CPK11Owner64DB7CPK10Item64DB7Ci");  // 0x710064DB7C
 
 // 0x710064DB7C
-s32 LookupByKind(const Owner* self, const Item* item, s32 kind) {  // hot
+s32 FindPoseValue(const AnimatedCharacter* self, const HashedName* name, s32 kind) {  // hot
     if (kind == 3) {
-        const s32* p = FindPtr(self->mGroup->mB->mTable, item->mId);  // count 10000
-        if (p && *p != -1)  // count 10000
+        const u32* p = FindPtr(self->mAsset->mUnk18->mNames, name->mHash);  // count 10000
+        if (p && *p != kNowhere)  // count 10000
             return *p;  // count 10000
-        const Opt* c = self->mGroup->mC;  // count 10
-        if (!c)  // count 10
+        const CharacterAsset::MoreNames* more = self->mAsset->mMoreNames;  // count 10
+        if (!more)  // count 10
             return -1;  // count 10
-        return Find(c->mTable, item->mId);  // cold
+        return Find(more->mNames, name->mHash);  // cold
     }
     if (kind == 6) {  // count 1000
-        const Opt* c = self->mGroup->mC;  // count 500
-        if (!c)  // count 500
+        const CharacterAsset::MoreNames* more = self->mAsset->mMoreNames;  // count 500
+        if (!more)  // count 500
             return -1;  // count 5
-        return Find(c->mTable, item->mId);  // count 500
+        return Find(more->mNames, name->mHash);  // count 500
     }
     if (kind == 2) {  // count 500
-        const s32* p = FindPtr(self->mGroup->mA->mTable, item->mId);  // count 300
+        const u32* p = FindPtr(self->mAsset->mUnk10->mNames, name->mHash);  // count 300
         if (!p)  // count 300
             return -1;  // count 300
         s32 v = *p;  // count 300
         s32 r = -1;  // count 300
         if (v != -1)  // count 300
-            r = (v & 0xFF1FFFFF) | 0x400000;  // count 300
+            r = (v & 0xFF1FFFFF) | PoseValue::kJoint << 21;  // count 300
         return r;  // count 300
     }
     if (kind == 0)  // count 20
-        return Find(self->mGroup->mA->mTable, item->mId);  // count 2
+        return Find(self->mAsset->mUnk10->mNames, name->mHash);  // count 2
     return -1;  // count 10
 }

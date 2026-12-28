@@ -4,7 +4,6 @@
 // parameters (+0x30 -> +0xB0). Names are guesses.
 #include "game/EntityWorld.h"
 
-struct EntityTable;
 EntityBase* FindAliveEntity31DF70(EntityTable* table, u64 handle);  // 0x710031DF70
 EntityBase* CastEntity673A64(EntityBase* e);                         // 0x7100673A64
 EntityBase* CastEntity4F06AC(EntityBase* e);                         // 0x71004F06AC
@@ -21,7 +20,7 @@ struct Block {
     u64 mWords[4];
 };
 
-struct LinkedA4C07C {
+struct Linked {
     u8 unk00[0x30];
     Params* mParams;  // 0x30
     u8 unk38[0xA4 - 0x38];
@@ -32,14 +31,14 @@ struct LinkedA4C07C {
     f32 mTimer;    // 0xF0
     f32 mValue;    // 0xF4
 
-    void Reset(EntityWorld* world);  // 0x7100A4C07C
+    void Reset(EntityWorld* world) __asm__("_ZN12LinkedA4C07C5ResetEP11EntityWorld");  // 0x7100A4C07C
 };
 
-void ResetSelf(LinkedA4C07C* self, EntityWorld* world) __asm__("Fn_7100A4C120");
+void ResetSelf(Linked* self, EntityWorld* world) __asm__("Fn_7100A4C120");
 
 // 0x7100A4C07C
-void LinkedA4C07C::Reset(EntityWorld* world) {  // hot
-    EntityTable* table = (EntityTable*)world->mObjectTable;
+void Linked::Reset(EntityWorld* world) {  // hot
+    EntityTable* table = world->GetTable();
     ResetLink(CastEntity673A64(FindAliveEntity31DF70(table, mHandleA)), world);
     EntityBase* b = CastEntity4F06AC(FindAliveEntity31DF70(table, mHandleB));
     Block block = {};

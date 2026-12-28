@@ -1,6 +1,7 @@
 // How large something of the kind 0x34 is: its width, its height or the larger of the two, as the settings say; the
 // height can be made comparable to the width with the picture's aspect. Class 0x8633A644, not known. Names are guesses.
 #include "camera/View.h"
+#include "math/Vectors.h"
 
 struct SizedItem {
     u8 _00[0x18];
@@ -31,8 +32,6 @@ struct SizeSource {
     f32 mSize;  // 0x18
 };
 
-static inline f32 Max(f32 a, f32 b) { return a - b >= 0.0f ? a : b; }
-
 void UpdateSize(SizeSource* self, const void* world, ItemList* items) __asm__(
     "_Z19UpdateExtent10C3F50P10Obj10C3F50P11View10C3F50P17IdSlotOwner76E104");  // 0x71010C3F50
 
@@ -45,7 +44,7 @@ void UpdateSize(SizeSource* self, const void* world, ItemList* items) __asm__(
     SizeSettings* settings = self->mSettings;
     f32 size;
     if (settings->mUsesWidth) {
-        size = Max(0.0f, item->mRight - item->mLeft);
+        size = vec::Max(0.0f, item->mRight - item->mLeft);
     } else {
         size = 0.0f;  // cold
     }
@@ -57,7 +56,7 @@ void UpdateSize(SizeSource* self, const void* world, ItemList* items) __asm__(
         } else {                                  // cold
             height = item->mTop - item->mBottom;  // cold
         }
-        size = Max(size, height);
+        size = vec::Max(size, height);
     }
     self->mSize = size;
 }

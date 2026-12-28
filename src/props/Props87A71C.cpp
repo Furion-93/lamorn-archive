@@ -7,9 +7,9 @@ void ReadProperties450F94(void* out, CInputStream& in, const LooseDataScope& sco
 
 struct Props87A71C {
     u8 _00[0x8];
-    u8 mUnk08[0x8];  // 0x08
-    f32 mUnk10;      // 0x10
-    f32 mUnk14;      // 0x14
+    u8 mProps08[0x8];  // 0x08
+    f32 mUnk10;        // 0x10
+    f32 mUnk14;        // 0x14
 };
 
 void ReadProps87A71C(Props87A71C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710087A71C");
@@ -22,7 +22,7 @@ void ReadProps87A71C(Props87A71C* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0x0F93A710:
-            ReadProperties450F94(&p->mUnk08, in, scope);
+            ReadProperties450F94(&p->mProps08, in, scope);
             break;
         case 0x4229044F:
             ReadFloat(&p->mUnk14, in, scope);  // cold

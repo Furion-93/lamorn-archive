@@ -9,58 +9,60 @@ struct Obj64A0D0;
 void Fn_710064A0D0(Obj64A0D0* self, u64 a1, u64 a2) __asm__("Fn_710064A0D0");
 
 // 0x710064A0D0
-void Fn_710064A0D0(Obj64A0D0* self, u64 a1, u64 a2) {
+[[gnu::cold]] void Fn_710064A0D0(Obj64A0D0* self, u64 a1, u64 a2) {
     if (!((u64)self == (u64)a1)) {
-        u64 l0 = (u64)self;
-        u64 l1 = a2;
+        u64 from = (u64)self;
+        u64 to = a2;
         for (;;) {
-            At<u32>(l1, 0) = At<u32>(l0, 0);
-            At<u8>(l1, 0x4) = (u8)At<u8>(l0, 0x4);
-            At<u32>(l0, 0) = 0;
-            At<u8>(l0, 0x4) = 0;
-            u64 v2 = (u64)(s32)At<u32>(l0, 0x8);
-            At<u32>(l1, 0x8) = (u32)v2;
-            if (!((s32)(u32)v2 < (s32)1)) {
-                u64 l2 = 0xC;
-                u64 l3 = v2;
+            At<u32>(to, 0) = At<u32>(from, 0);
+            At<u8>(to, 0x4) = (u8)At<u8>(from, 0x4);
+            At<u32>(from, 0) = 0;
+            At<u8>(from, 0x4) = 0;
+            u64 count = (u64)(s32)At<u32>(from, 0x8);
+            asm("" : "+r"(count));
+            At<u32>(to, 0x8) = (u32)count;
+            if (!((s32)(u32)count < (s32)1)) {
+                u64 offset = 0xC;
+                u64 left = count;
                 for (;;) {
-                    u64 t2 = l3 - 1;
-                    u64 v3 = At<u64>((u8*)l2 + (u64)l0, 0x0);
-                    u64 v4 = At<u64>((u8*)l2 + (u64)l0, 0x8);
-                    At<u32>((u8*)l2 + (u64)l1, 0x10) = At<u32>((u8*)l2 + (u64)l0, 0x10);
-                    At<u64>((u8*)l2 + (u64)l1, 0x0) = v3;
-                    At<u64>((u8*)l2 + (u64)l1, 0x8) = v4;
-                    if (l3 == 1) {
+                    u64 next = left - 1;
+                    u64 dst = (u64)to + offset;
+                    u64 lo = At<u64>((u8*)(u64)from + offset, 0x0);
+                    u64 hi = At<u64>((u8*)offset + (u64)from, 0x8);
+                    At<u32>((u8*)dst, 0x10) = At<u32>((u8*)offset + (u64)from, 0x10);
+                    At<u64>((u8*)dst, 0x0) = lo;
+                    At<u64>((u8*)dst, 0x8) = hi;
+                    if (left == 1) {
                         break;
                     }
-                    l2 = (u64)l2 + 0x14;
-                    l3 = t2;
+                    offset = (u64)offset + 0x14;
+                    left = next;
                 }
             }
-            u32 v6 = At<u32>(l0, 0x20);
-            At<u32>(l0, 0x8) = 0;
-            At<u32>(l1, 0x20) = v6;
-            At<u32>(l1, 0x24) = At<u32>(l0, 0x24);
-            At<u64>(l1, 0x28) = At<u64>(l0, 0x28);
-            At<u64>(l0, 0x20) = 0;
-            At<u64>(l0, 0x28) = 0;
-            u32 v9 = At<u8>(l1, 0x4);
-            u64 m6;
-            if (v9 != 0) {
-                m6 = At<u64>(l1, 0x28);  // cold
+            u32 capacity = At<u32>(from, 0x20);
+            At<u32>(from, 0x8) = 0;
+            At<u32>(to, 0x20) = capacity;
+            At<u32>(to, 0x24) = At<u32>(from, 0x24);
+            At<u64>(to, 0x28) = At<u64>(from, 0x28);
+            At<u64>(from, 0x20) = 0;
+            At<u64>(from, 0x28) = 0;
+            u32 heap = At<u8>(to, 0x4);
+            u64 items;
+            if (heap != 0) {
+                items = At<u64>(to, 0x28);  // cold
             } else {
-                m6 = (u64)((u64)l1 + 0xC);
+                items = (u64)((u64)to + 0xC);
             }
-            At<u64>(l1, 0x30) = m6;
-            At<u64>(l1, 0x38) = At<u64>(l0, 0x38);
-            At<u64>(l1, 0x40) = At<u64>(l0, 0x40);
-            At<u64>(l1, 0x48) = At<u64>(l0, 0x48);
-            At<void*>(l0, 0x38) = G_71013BF994;
-            At<u64>(l0, 0x40) = 0;
-            At<u64>(l0, 0x48) = 0;
-            if ((u64)l0 + 0x50 != (u64)a1) {
-                l0 = (u64)l0 + 0x50;
-                l1 = (u64)l1 + 0x50;
+            At<u64>(to, 0x30) = items;
+            At<u64>(to, 0x38) = At<u64>(from, 0x38);
+            At<u64>(to, 0x40) = At<u64>(from, 0x40);
+            At<u64>(to, 0x48) = At<u64>(from, 0x48);
+            At<void*>(from, 0x38) = G_71013BF994;
+            At<u64>(from, 0x40) = 0;
+            At<u64>(from, 0x48) = 0;
+            if ((u64)from + 0x50 != (u64)a1) {
+                from = (u64)from + 0x50;
+                to = (u64)to + 0x50;
                 continue;
             } else {
                 break;

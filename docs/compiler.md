@@ -2751,3 +2751,62 @@ suchen lassen.
   (0x7100FF79AC).
 - *Verschachtelte `if` mit einem `bool` je Ebene* sind frühe `return false`; geteilte Enden entstehen von selbst
   (0x71001CEE30, 0x7100FE96E4).
+
+### Achtzehnte Runde
+
+36 Funktionen, die meisten über Zwillinge: offene Funktionen, deren Maschinencode dem einer schon gelösten gleicht.
+
+- *Zwillinge suchen, bevor man rät:* den Code beider Funktionen ohne Adressen vergleichen und den Quelltext der gelösten
+  übernehmen. Der Vergleich mit allen gelösten Funktionen des Projekts bringt mehr als der mit `src/ctor` allein. Es
+  bleiben meist nur andere Versätze, Schlüssel und Aufrufe (0x710119C5C4, 0x7100942698, 0x710095A88C, 0x7100A747E0).
+- *Leser für einen gemeinsamen Zeiger* (0x71007E55A0 und sechs weitere): Das leere Objekt kommt je nach Funktion über die
+  GOT (`ENGINE_API`) oder direkt. Zu heiße Zweige ziehen seine Adresse in ein gerettetes Register.
+- *Zwei seltene Freigaben in einer Schleife* (`include/stream/SharedRefListPush.h`): Mit `// count 1` am `Destroy()` liegen
+  beide Blöcke hinter der Schleife, aber vor dem langsamen Lesen; `// count 2` zieht einen vor den anderen.
+- *Marker am Aufruf:* `// inline X` gehört in die Zeile des Aufrufs, nicht in die Kopfzeile der Funktion. Nur wenn beides in
+  einer Zeile steht, wie in den erzeugten Dateien, geht es zusammen.
+- *Suche mit `return true`:* eine kleine `static inline bool`-Funktion mit gewöhnlichem `for` trifft, die Schleife direkt im
+  Rumpf nicht (0x7100DEEB98, 0x7100DEEBEC, 0x7100DEEC40).
+- *`#pragma nounroll`* braucht eine Schleife, sobald Marker sie heiß oder kalt machen.
+- *Auf 32 Bit gekürzte Adressen:* Entwürfe legen Adressen in `u32` ab oder vergleichen mit `(u32)`, wo das Original 64 Bit
+  nimmt.
+- *Fehlende Gleitkomma-Argumente:* `fmov s0, wzr` vor einem Aufruf ist ein Argument, das im Entwurf fehlt (0x7101236BDC).
+- *Element aus einem Feld löschen:* den Index vor der Endadresse rechnen, das Ende als `Anfang + Anzahl * 8`
+  (0x7100DCA7E0). Bei Schlüsseln mit Werten daneben hält `asm` hinter `place += 1` die Reihenfolge der Additionen
+  (0x7100A50B54, 0x7100914D6C).
+- *`orr w8, w8, w9; and w0, w8, #1`:* das Ergebnis des Oder in eine Variable mit `asm("" : "+r"(…))`, dann erst `& 1`
+  (0x71013518F8).
+- *Vorzeichen des Schlüssels beim Einfügen in einen Baum:* `b.ge`/`b.le` heißt `s32` (0x7101357714).
+
+### Neunzehnte Runde
+
+23 Funktionen. Viele Entwürfe waren schon fast gleich; geholfen hat oft, die Schleife ganz neu zu schreiben.
+
+- *Schleife neu schreiben statt verbessern:* `for (T* end = it + n; it != end; ++it)` mit `continue` und Feldern einer
+  lokalen Struktur trifft, wo die übersetzte Form mit Kopien der Zeiger nie passt (0x7100FB3CF8, 0x71004660E4). Gibt
+  die Funktion nur `self` zurück, ist sie `void`.
+- *`add x21, x21, #4` vor `subs x22, x22, #4`:* den Zeiger schon im Argument weiterzählen, `F(it++)`, mit leerem dritten
+  Teil im `for` (0x71000A3D84, 0x7100FC0580).
+- *Zweite Variable ohne Wert:* Setzt ein Weg nur `none`, bleibt `flag` dort unbelegt. Ein `asm` auf `none` hält das
+  `orr` und das `and` getrennt (0x7100F648D4).
+- *Verteiler für Nachrichten:* Die Reihenfolge der Blöcke im Original ist meist die der `case` im Quelltext. Man liest sie
+  aus dem Vergleichsbaum ab, gibt allen denselben Marker und nur `XDEL` einen anderen (0x7100AD7FF4, 0x7100BF70BC).
+- *`case 3: case 7: F(); [[fallthrough]]; default: G();`* spart den zweiten Aufruf von `G`; `(a != b) | (c == 0)` wird
+  `ccmp`, `||` nicht immer (0x7100FE4F3C). Umgekehrt trennt ein leeres `asm("");` zwei zusammengefasste Prüfungen
+  (0x7100BFCB1C).
+- *Ringpuffer:* Die Kapazität ist `s64` (`ldp` + `madd` statt `ldrsw` + `smaddl`), und der Zeiger auf die Tabelle steht vor dem
+  auf das Element (0x71009AFEC0).
+- *`mov w20, w3` statt `mov x20, x3`:* Der Parameter ist `u32`. Ändert das den gemangelten Namen, hält ein `__asm__` an der
+  Deklaration den alten fest (0x7100F73CFC).
+- *Kein Tail Call trotz passendem Ende:* Bekommt vorher ein Aufruf die Adresse einer lokalen Variablen, gilt sie als
+  weitergegeben. `__attribute__((noescape))` am Parameter hebt das auf (0x710047C1EC).
+- *`ldur x12, [x0, #0x1d]`:* 13 Byte in einem Zug kopieren, `__builtin_memcpy(to, from, 0xD)`; zwei einzelne Felder laden
+  stattdessen `w12` ab 0x20 (0x7100244C08).
+- *`str xzr, [x0, #0x10]!`:* Die Adresse erst nach den Nullen als eigene Variable bilden und vor und hinter ihrem ersten
+  Gebrauch die Reihenfolge der Speicherbefehle festhalten (0x710083F890).
+- *`add x20, x0, #0x10` vor dem Rechnen der Argumente:* Die Adresse steht als eigene Variable am Anfang des Zweigs
+  (0x71007E14C8).
+- *`cset w21, eq` vor einem `b.ne`:* Das Ergebnis des Vergleichs wird zurückgegeben. `asm` auf die Variable und im `if`
+  noch einmal der Vergleich selbst (0x710058AAE4).
+- *Falsche Argumente im Entwurf:* 0x7100941FB8 übergab 0, wo das Original `Ende - Anfang` übergibt. `sub x2, x8, x1` direkt vor
+  einem Aufruf ist immer ein Argument.

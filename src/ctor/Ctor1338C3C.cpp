@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/Opaque.h"
 #include "util/PlacementNew.h"
 #include "util/RawMemory.h"
 
@@ -18,10 +19,10 @@ struct Obj1338C3C {
     u64 mUnk30;  // 0x30
 };
 
-u32 Fn_7101338C3C(Obj1338C3C* self, u64 a1, u64 a2, u64 a3) __asm__("Fn_7101338C3C");
+bool Fn_7101338C3C(Obj1338C3C* self, u64 a1, u64 a2, u64 a3) __asm__("Fn_7101338C3C");
 
 // 0x7101338C3C
-u32 Fn_7101338C3C(Obj1338C3C* self, u64 a1, u64 a2, u64 a3) {
+bool Fn_7101338C3C(Obj1338C3C* self, u64 a1, u64 a2, u64 a3) {
     alignas(16) u8 loc50[0x10];
     alignas(16) u8 loc20[0x30];
     alignas(8) u8 loc18[0x8];
@@ -31,7 +32,7 @@ u32 Fn_7101338C3C(Obj1338C3C* self, u64 a1, u64 a2, u64 a3) {
     u32 v0 = At<u8>(loc50, 0xC);
     u64 m16;
     if (v0 == 0) {
-        m16 = 0;
+        asm("" : "=r"(m16));  // cold
     } else {
         new (loc20) Result(Fn_7101338D58(self, a1, a2));
         u64 v3 = self->mUnk30;
@@ -48,19 +49,22 @@ u32 Fn_7101338C3C(Obj1338C3C* self, u64 a1, u64 a2, u64 a3) {
         u64 r2 = WithinAngle2D(loc18, loc10, locC);
         u32 m6;
         if ((((u32)r2 >> 0) & 1) == 0) {
-            m6 = 0;
+            m6 = 0;  // cold
         } else {
-            f32 t3 = At<f32>(loc50, 0x8) - v7;
             f32 t4 = At<f32>(loc50, 0) - v5;
+            f32 t3 = At<f32>(loc50, 0x8) - v7;
+            f32 t6 = __builtin_elementwise_fma(t4, t4, t3 * t3);
             u64 v12 = self->mUnk30;
             f32 v13 = At<f32>(v12, 0x9C);
-            f32 t6 = __builtin_elementwise_fma(t4, t4, t3 * t3);
             u32 m2;
             if (t6 > (v13 * v13)) {
-                m2 = 0;
+                m2 = 0;  // cold
             } else {
                 f32 v14 = At<f32>(v12, 0x98);
-                m2 = !(t6 < (v14 * v14)) ? 1 : 0;
+                if (!(t6 < v14 * v14))
+                    m2 = Opaque(1u);  // cold
+                else
+                    m2 = 0;
             }
             m6 = m2;
         }

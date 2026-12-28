@@ -149,6 +149,49 @@ Das Spiel liegt in `~/.var/app/io.github.mp4port.Launcher/data/MP4`. Es darf den
 kopiert, es braucht also noch einmal so viel Platz; danach wird er nicht mehr gebraucht. `flatpak uninstall --delete-data` löscht auch
 Spiel und Spielstände.
 
+### Updates
+
+Mit `--version` gebaut, hält sich der Launcher selbst aktuell (Windows-Paket und AppImage):
+
+```powershell
+.venv\Scripts\python tools\package.py --version 0.4.0
+```
+
+```bash
+python3 tools/appimage.py --version 0.4.0
+```
+
+Die Nummer muss zum Tag der Veröffentlichung passen (`v0.4.0`). Beim Öffnen sieht der Launcher im Hintergrund in der Liste der
+Veröffentlichungen auf GitHub nach (auch Vorabversionen, keine Entwürfe). Gibt es eine neuere, steht über „Spielen“ ein Knopf. Die Datei
+erkennt er am Namen: `…-windows….zip` und `…-linux-x86_64….AppImage`. GitHub muss eine Prüfsumme dazu nennen.
+
+Der Launcher lädt die Datei, vergleicht die Prüfsumme und fragt das neue Programm, ob es die installierten Spieldateien nimmt. Erst dann
+tauscht er die Programmdateien. Spieldateien, Spielstände, Einstellungen und Mods fasst er nicht an. Bricht der Tausch ab, stellt der
+nächste Start die alte Version wieder her. Die vorige Version bleibt in `update/old` und lässt sich unter „Updates“ zurückholen.
+
+Dort steht auch, ob er fragt (Vorgabe), automatisch aktualisiert oder nichts tut (`Updates=ask|auto|off` in `launcher.ini`). Ohne Fenster:
+`--update`. Dabei erfährt GitHub nur, was jeder Download verrät (IP-Adresse); der Launcher schickt keine eigenen Angaben. Ohne `--version`,
+als Flatpak, als `MP4-linux.tar.gz` und unter RecompLauncher sieht er nicht nach.
+
+### Steam und Steam Deck
+
+Ist Steam da, bietet der Launcher unter Linux beim Installieren „Zu Steam hinzufügen“ an (auf dem Steam Deck schon angehakt), später unter
+„Erweitert“ den Knopf „Zu Steam“. Das Spiel steht dann als „Metroid Prime 4“ in der Bibliothek, auch im Spielmodus, und startet ohne
+Launcher-Fenster (`--steam`). Steht „Updates“ auf Automatisch, holt dieser Start vorher eine neue Version. Das AppImage danach nicht mehr
+verschieben oder umbenennen, sonst den Knopf noch einmal drücken.
+
+Auf dem Steam Deck:
+
+1. In den Desktop-Modus wechseln, das AppImage in einen eigenen Ordner legen und in seinen Eigenschaften ausführbar machen.
+2. Starten, den Dump wählen, installieren. Der Dump darf auf der SD-Karte liegen; auf demselben Laufwerk braucht er keinen zusätzlichen Platz.
+3. Zurück in den Spielmodus: Das Spiel steht unter „Nicht-Steam“.
+
+Gibt es noch keine Einstellungen, wählt der Launcher dort Vollbild, 1280 x 720 und die Stufe „Niedrig“. Das Bild hat 16:9, oben und unten
+bleibt ein schmaler Rand. Steam gibt die Tasten des Decks als Xbox-Controller weiter. Dessen Bewegungssensor kennt das Spiel nicht: Zum
+Zielen per Gyro in Steam den Gyro auf den rechten Stick legen.
+
+Mit einem echten Steam Deck ist das noch nicht probiert, nur nachgestellt.
+
 ### `.nup`-Pakete
 
 Statt des entpackten Dumps nimmt der Launcher auch ein [`.nup`-Paket](https://github.com/a55uka/nup) (Spiel und Update, unverschlüsselt): auf

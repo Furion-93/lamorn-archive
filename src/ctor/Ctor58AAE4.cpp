@@ -21,39 +21,25 @@ struct Obj58AAE4 {
 u32 Fn_710058AAE4(Obj58AAE4* self, u64 a1) __asm__("Fn_710058AAE4");
 
 // 0x710058AAE4
-u32 Fn_710058AAE4(Obj58AAE4* self, u64 a1) {
-    alignas(8) u8 loc8[0x48];
-    u64 r0 = Fn_710058ABF0(a1);
-    u32 m30;
-    if ((u32)r0 != 0x4D524652u) {
-        m30 = 0;  // cold
-    } else {
-        Fn_710036D114(loc8 + 0x20, a1);
-        u32 v0 = At<u32>(loc8, 0x38);
-        u32 m22;
-        if (v0 != 0x4D434554u) {
-            m22 = 0;
-        } else {
-            u32 v1 = At<u32>(loc8, 0x3C);
-            u8* early0 = (u8*)self + 0x30;
-            u64 r2 = Fn_710058ABD0();
-            u32 m14;
-            if (v1 != (u32)r2) {
-                m14 = 0;
-            } else {
-                ReadHeader(loc8, a1);
-                u32 v2 = At<u32>(loc8, 0);
-                u32 t0 = v2 == 0x4E414843u;
-                if (v2 == 0x4E414843u) {
-                    u64 r4 = AllocTagged(0x1E0, kAllocTag, 0);
-                    Fn_710058AC60(r4, a1, (u64)self->mUnk64, (u64)self->mUnk60, early0, (u64)self->mUnk68);
-                    Fn_710058ACBC((u8*)self + 0x80, r4);
-                }
-                m14 = t0;
-            }
-            m22 = m14;
-        }
-        m30 = m22;
+u32 Fn_710058AAE4(Obj58AAE4* self, u64 a1) {  // hot
+    alignas(4) u8 header[0x28];
+    alignas(4) u8 chunk[0x20];
+    if ((u32)Fn_710058ABF0(a1) != 0x4D524652)  // 'RFRM'
+        return 0;
+    Fn_710036D114(header, a1);
+    if (At<u32>(header, 0x18) != 0x4D434554)  // 'TECM'
+        return 0;
+    u32 version = At<u32>(header, 0x1C);
+    if (version != (u32)Fn_710058ABD0())
+        return 0;
+    ReadHeader(chunk, a1);
+    u32 magic = At<u32>(chunk, 0x0);
+    u32 known = magic == 0x4E414843;  // 'CHAN'
+    asm("" : "+r"(known));
+    if (magic == 0x4E414843) {
+        u64 reader = AllocTagged(0x1E0, kAllocTag, 0);
+        Fn_710058AC60(reader, a1, self->mUnk64, self->mUnk60, (u8*)self + 0x30, self->mUnk68);
+        Fn_710058ACBC((u8*)self + 0x80, reader);
     }
-    return m30;
+    return known;
 }

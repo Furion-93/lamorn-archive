@@ -13,102 +13,41 @@ struct Obj59983C {
     u8 mUnk7AF;  // 0x7AF
 };
 
-u64 Fn_710059983C(Obj59983C* self, u64 a1, u32 a2, u8* a3) __asm__("Fn_710059983C");
+void Fn_710059983C(Obj59983C* self, u64 a1, u32 a2, u8* a3) __asm__("Fn_710059983C");
 
 // 0x710059983C
-u64 Fn_710059983C(Obj59983C* self, u64 a1, u32 a2, u8* a3) {
-    void* m7;
-    void* m8;
-    if ((u32)a2 != 1) {
-        m7 = self;
-        m8 = a3;
-    } else {
+void Fn_710059983C(Obj59983C* self, u64 a1, u32 a2, u8* a3) {
+    if (a2 == 1) {
         self->mUnk7AF = 1;
         self->mUnk6F4 = 0xFFFFFFFF;
-        u32 v0 = At<u32>(a3, 0);
-        if (v0 != 0) {
-            u64 v1 = At<u64>(a3, 0x8);  // cold
-            u64 l0 = (u64)v0;  // cold
-            u64 l1 = v1;  // cold
-            u64 l2 = v1;  // cold
-            for (;;) {  // warm
-                u8* v2 = At<u8*>(l1, 0);  // warm 10
-                u64 m1;  // warm 10
-                u64 m0;  // warm 10
-                if (v2 == 0) {  // warm 10
-                    m1 = l2;  // warm 10
-                    m0 = l0;  // warm 10
-                } else {
-                    At<u32>(v2, 0x6F4) = 0xFFFFFFFF;  // warm 10
-                    At<u16>(v2, 0x7AF) = 0x101;  // warm 10
-                    u64 v3 = At<u64>(a3, 0x8);  // warm 10
-                    u32 v4 = At<u32>(a3, 0);  // warm 10
-                    m1 = v3;  // warm 10
-                    m0 = (u64)v4;  // warm 10
+        if (At<u32>(a3, 0) != 0) {  // warm 1
+            u64* it = At<u64*>(a3, 8);  // warm 1
+#pragma nounroll
+            do {  // cold
+                u64 item = *it;  // cold
+                if (item != 0) {  // cold
+                    At<u32>(item, 0x6F4) = 0xFFFFFFFF;  // cold
+                    At<u16>(item, 0x7AF) = 0x101;  // cold
                 }
-                u64 t0 = (u64)(m1 + ((u64)(s32)(u32)m0 << 3));  // warm 10
-                if ((u64)((u64)l1 + 0x8) == t0) {  // warm 10
-                    break;  // warm 10
-                } else {
-                    l0 = m0;  // warm 10
-                    l1 = (u64)l1 + 0x8;  // warm 10
-                    l2 = m1;  // warm 10
-                    continue;  // warm 10
-                }
-            }
+                ++it;  // cold
+            } while (it != At<u64*>(a3, 8) + At<s32>(a3, 0));  // cold
         }
-        m7 = self;
-        m8 = a3;
     }
-    u8* v5 = At<u8*>(m7, 0x18);
-    u64 r0 = Fn_71005CA6A0(v5 + 0x18, a1);
-    if (!((((u32)r0 >> 0) & 1) == 0)) {
-        Fn_71000460E0(v5 + 0x18, a1, 0.0f);
-    }
-    u64 r2 = Fn_710009AD54((u64)m7, a1);
-    u32 v6 = At<u32>(m8, 0);
-    u64 m19;
-    if (v6 != 0) {
-        u64 v7 = At<u64>(m8, 0x8);  // cold
-        u64 m15;  // cold
-        u64 l3 = v7;  // cold
-        u64 l4 = (u64)v6;  // cold
-        u64 l5 = v7;  // cold
-        for (;;) {  // warm
-            u64 nl3 = (u64)l3 + 0x8;  // warm 10
-            u64 v8 = At<u64>(l3, 0);  // warm 10
-            u64 m14;  // warm 10
-            u64 m13;  // warm 10
-            u64 m12;  // warm 10
-            if (v8 == 0) {  // warm 10
-                m14 = l5;  // warm 10
-                m13 = l4;  // warm 10
-                m12 = v8;  // warm 10
-            } else {
-                u64 r3 = Fn_710009AD54(v8, a1);  // warm 10
-                u64 v9 = At<u64>(m8, 0x8);  // warm 10
-                u32 v10 = At<u32>(m8, 0);  // warm 10
-                m14 = v9;  // warm 10
-                m13 = (u64)v10;  // warm 10
-                m12 = r3;  // warm 10
+    u8* part = At<u8*>(self, 0x18) + 0x18;
+    if (Fn_71005CA6A0(part, a1) & 1)
+        Fn_71000460E0(part, a1, 0.0f);
+    Fn_710009AD54((u64)self, a1);
+    if (At<u32>(a3, 0) != 0) {  // warm 1
+        u64* it = At<u64*>(a3, 8);  // warm 1
+#pragma nounroll
+        do {  // cold
+            u64 item = *it;  // cold
+            if (item != 0) {  // cold
+                Fn_710009AD54(item, a1);  // cold
             }
-            u64 t1 = (u64)(m14 + ((u64)(s32)(u32)m13 << 3));  // warm 10
-            if ((u64)((u64)l3 + 0x8) == t1) {  // warm 10
-                m15 = m12;  // warm 10
-                break;  // warm 10
-            } else {
-                l3 = nl3;  // warm 10
-                l4 = m13;  // warm 10
-                l5 = m14;  // warm 10
-                continue;  // warm 10
-            }
-        }
-        m19 = m15;  // cold
-    } else {
-        m19 = r2;
+            ++it;  // cold
+        } while (it != At<u64*>(a3, 8) + At<s32>(a3, 0));  // cold
     }
-    if ((u32)a2 == 1) {
-        At<u8>(m7, 0x7B0) = 1;
-    }
-    return m19;
+    if (a2 == 1)
+        At<u8>(self, 0x7B0) = 1;
 }

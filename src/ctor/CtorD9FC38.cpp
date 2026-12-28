@@ -21,50 +21,20 @@ u64 GetD9FC38(ObjD9FC38* self, u64 a1, u64 a2);
 
 // 0x7100D9FC38
 u64 GetD9FC38(ObjD9FC38* self, u64 a1, u64 a2) {
-    u32 v0 = self->mUnk90;
-    u32 v1 = self->mUnk28;
-    u32 v2 = self->mUnk2C;
-    if (((v0 != 0) ? v1 == (u32)a1 : 0) ? v2 == (u32)a2 : 0) {
+    u32 used = self->mUnk90;
+    u32 first = self->mUnk28;
+    u32 second = self->mUnk2C;
+    if (((used != 0) ? first == (u32)a1 : 0) ? second == (u32)a2 : 0) {
         return (u64)self + 0x20;
     }
-    if (self->mUnkC8 == 0) {
-        u64 v4 = self->mUnkD0;
-        if (v4 != 0) {
-            u32 v5 = At<u32>(v4, 0x8);
-            if (v5 != (u32)a1) {
-                return 0;
-            }
-            u32 v6 = At<u32>(v4, 0xC);
-            u64 t0 = (u64)((v6 == (u32)a2) ? v4 : 0);
-            return t0;
+    if (self->mUnkC8 != 0) {
+        if (self->mUnkA0 == (u32)a1) {
+            if (self->mUnkA4 == (u32)a2)
+                return (u64)self + 0x98;
         }
-        return 0;
     }
-    if (self->mUnkA0 != (u32)a1) {
-        u64 v8 = self->mUnkD0;
-        if (v8 != 0) {
-            u32 v9 = At<u32>(v8, 0x8);
-            if (v9 != (u32)a1) {
-                return 0;
-            }
-            u32 v10 = At<u32>(v8, 0xC);
-            u64 t1 = (u64)((v10 == (u32)a2) ? v8 : 0);
-            return t1;
-        }
-        return 0;
-    }
-    if (self->mUnkA4 != (u32)a2) {
-        u64 v12 = self->mUnkD0;
-        if (v12 != 0) {
-            u32 v13 = At<u32>(v12, 0x8);
-            if (v13 != (u32)a1) {
-                return 0;
-            }
-            u32 v14 = At<u32>(v12, 0xC);
-            u64 t2 = (u64)((v14 == (u32)a2) ? v12 : 0);
-            return t2;
-        }
-        return 0;
-    }
-    return (u64)self + 0x98;
+    u64 other = self->mUnkD0;
+    if (other != 0 && At<u32>(other, 0x8) == (u32)a1)
+        return At<u32>(other, 0xC) == (u32)a2 ? other : 0;  // warm 10
+    return 0;
 }

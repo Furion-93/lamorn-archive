@@ -1,9 +1,12 @@
 // The Linux launcher (Windows: Launcher.cpp) of the native build, with GTK 3: takes the game's files out of the player's own
 // dump (Session.cpp, Install.cpp), then starts mp4 with the right folders. It holds and downloads nothing of the game.
+// New versions of the AppImage come from GitHub (Update.cpp).
 // Everything lies in its own folder: exefs, romfs, save, cache, pc_settings.ini, log.txt.
 // In the AppImage (tools/appimage.py), which is read-only, that is the folder MP4 beside the AppImage;
 // in the Flatpak (tools/flatpak.py) MP4 in the sandbox's data folder, ~/.var/app/<kId>/data.
 //   --install <dump folder or .nup package> | --verify | --play | --report   the same without a window; exit code 0 = done (text on stdout)
+//   --steam                                        for Steam's library, where nobody sees a window: plays at once when the game is installed
+//   --update                                       a newer version, if there is one; --fits <main>: whether mp4 takes this exefs/main
 //   --prepare [--game=<dump folder or .nup package>]   the setup step for RecompLauncher (Session.h), whose RECOMPLAUNCHER_DATA
 //                                                  names the folder for all that is written, in place of the ones above
 //   <dump folder>                                  the window with this folder chosen
@@ -22,6 +25,8 @@
 #include "Art.h"
 #include "Report.h"
 #include "Session.h"
+#include "Update.h"
+#include "Web.h"
 
 namespace {
 using setup::Result;
@@ -155,8 +160,8 @@ pid_t Play(std::string* problem, std::string* note = nullptr) {
     return pid;
 }
 
-// An entry in the desktop's list of programs
-bool MenuEntry() {
+// A desktop entry that starts the launcher -> its file, or empty
+path DesktopEntry(const std::string& id, const std::string& name, const std::string& argument) {
     // the desktop entry's own quoting, then the one of its strings
     std::string quoted = "\"";
     for (char c : (gAppImage.empty() ? gProgram / "launcher" : gAppImage).string()) {
@@ -170,17 +175,86 @@ bool MenuEntry() {
         if (c == '\\') text += '\\';
         text += c;
     }
-    const path folder = path(g_get_user_data_dir()) / "applications";
+    const path folder = path(g_get_user_data_dir()) / "applications", file = folder / (id + ".desktop");
     std::error_code ec;
     setup::sfs::create_directories(folder, ec);
-    std::ofstream out(folder / (std::string(kId) + ".desktop"), std::ios::trunc);
-    out << "[Desktop Entry]\nType=Application\nName=" << kTitle << "\nExec=" << text << "\nIcon=applications-games\nCategories=Game;\nTerminal=false\n";
-    return (bool)out.flush();
+    std::ofstream out(file, std::ios::trunc);
+    out << "[Desktop Entry]\nType=Application\nName=" << name << "\nExec=" << text << argument << "\nIcon=applications-games\nCategories=Game;\nTerminal=false\n";
+    return out.flush() ? file : path();
+}
+// in the desktop's list of programs
+bool MenuEntry() { return !DesktopEntry(kId, kTitle, "").empty(); }
+
+// ---- Steam and the Steam Deck ------------------------------------------------------------------------------------------
+
+std::string FirstLine(const path& file, const std::string& start = "");
+bool OnDeck() {     // LCD and OLED
+    const std::string name = FirstLine("/sys/class/dmi/id/product_name");
+    return FirstLine("/sys/class/dmi/id/sys_vendor") == "Valve" && (name == "Jupiter" || name == "Galileo");
+}
+bool HasSteam() {
+    gchar* program = gFlatpak || setup::gHosted ? nullptr : g_find_program_in_path("steam");
+    g_free(program);
+    return program != nullptr;
+}
+// Asks Steam to take the launcher into its library, the way SteamOS' own "Add to Steam" does it (steamos-add-to-steam)
+Result AddToSteam() {
+    const path file = DesktopEntry(std::string(kId) + ".steam", "Metroid Prime 4", " --steam");
+    if (file.empty()) return {false, T("Der Eintrag für Steam konnte nicht angelegt werden.", "The entry for Steam could not be made.")};
+    std::ofstream("/tmp/addnonsteamgamefile", std::ios::app).flush();
+    gchar* escaped = g_uri_escape_string(file.c_str(), nullptr, FALSE);
+    const std::string uri = std::string("steam://addnonsteamgame/") + escaped;
+    g_free(escaped);
+    GError* error = nullptr;
+    if (g_app_info_launch_default_for_uri(uri.c_str(), nullptr, &error))
+        return {true, T("An Steam übergeben. Das Spiel steht gleich in der Bibliothek als „Metroid Prime 4“ und startet von dort direkt.",
+                        "Handed to Steam. The game will be in your library as \"Metroid Prime 4\" and starts from there directly.")};
+    const std::string text = error ? error->message : "";
+    g_clear_error(&error);
+    return {false, T("Steam konnte nicht geöffnet werden: ", "Steam could not be opened: ") + text};
+}
+// The first settings for its small screen and its graphics chip. Never touches settings that are there
+void DeckSettings() {
+    const path file = gGame / "pc_settings.ini";
+    std::error_code ec;
+    if (!OnDeck() || setup::sfs::exists(file, ec)) return;
+    setup::Values v = setup::QualityValues(0);
+    v["Fullscreen"] = "1", v["WindowSize"] = "720", v["Resolution"] = "720";
+    setup::WriteSettings(file, v);
+}
+
+// ---- updates -----------------------------------------------------------------------------------------------------------
+
+namespace update = setup::update;
+// Only the AppImage is one of the releases' files. The Flatpak and RecompLauncher keep their programs up to date themselves
+bool Updates() { return !gAppImage.empty() && !setup::gHosted && *update::kVersion; }
+update::Place OwnPlace() { return {gAppImage.parent_path(), gAppImage.filename().string(), gGame}; }
+
+int RunOther(const path& program, const std::vector<std::string>& arguments) {
+    std::vector<std::string> all = {program.string()};
+    all.insert(all.end(), arguments.begin(), arguments.end());
+    std::vector<char*> argv;
+    for (std::string& a : all) argv.push_back(a.data());
+    argv.push_back(nullptr);
+    gint status = 0;
+    if (!g_spawn_sync(gGame.c_str(), argv.data(), nullptr, (GSpawnFlags)(G_SPAWN_STDOUT_TO_DEV_NULL | G_SPAWN_STDERR_TO_DEV_NULL), nullptr, nullptr, nullptr, nullptr, &status, nullptr)) return -1;
+    return WIFEXITED(status) ? WEXITSTATUS(status) : -1;
+}
+const update::Tools kTools = {setup::Get, RunOther, [](std::error_code e) { return std::string(g_strerror(e.value())); }};
+
+// The AppImage again, now another file, in place of this process: whoever waits for it goes on waiting
+int StartAgain(const char* argument) {
+    for (int fd = 3; fd < 1024; fd++)       // among them the pipe that keeps the old AppImage's files there
+        if (const int flags = fcntl(fd, F_GETFD); flags >= 0) fcntl(fd, F_SETFD, flags | FD_CLOEXEC);
+    for (const char* name : {"APPIMAGE", "APPDIR", "ARGV0", "OWD"}) g_unsetenv(name);
+    const std::string program = gAppImage.string();
+    if (chdir(gGame.c_str()) == 0) execl(program.c_str(), program.c_str(), argument, nullptr);
+    return 1;
 }
 
 // ---- error report ------------------------------------------------------------------------------------------------------
 
-std::string FirstLine(const path& file, const std::string& start = "") {   // the rest of the first line that begins so
+std::string FirstLine(const path& file, const std::string& start) {   // the rest of the first line that begins so
     std::ifstream in(file);
     for (std::string line; std::getline(in, line);)
         if (line.rfind(start, 0) == 0) return line.substr(start.size());
@@ -195,8 +269,9 @@ std::string SystemInfo() {
     utsname u = {};
     uname(&u);
     const auto env = [](const char* name) { return std::string(g_getenv(name) ? g_getenv(name) : "-"); };
-    std::string out = "Launcher: Linux, " + std::string(gFlatpak ? "Flatpak" : !gAppImage.empty() ? "AppImage" : "folder") + ", built " __DATE__ "\n" +
-                      "Last run: " + gLastRun + "\nSystem: " + system + ", kernel " + u.release + (access("/dev/dxg", F_OK) == 0 ? " (WSL)" : "") +
+    const std::string version = update::kVersion;
+    std::string out = "Launcher: Linux, " + std::string(gFlatpak ? "Flatpak" : !gAppImage.empty() ? "AppImage" : "folder") + (version.empty() ? "" : ", v" + version) + ", built " __DATE__ "\n" +
+                      "Last run: " + gLastRun + "\nSystem: " + system + ", kernel " + u.release + (access("/dev/dxg", F_OK) == 0 ? " (WSL)" : "") + (OnDeck() ? " (Steam Deck)" : "") +
                       "\nDesktop: " + env("XDG_CURRENT_DESKTOP") + ", " + env("XDG_SESSION_TYPE") + "\nCPU: " + cpu + "\nMemory: " + memory + "\n";
     // the names of the cards are in the log ("gl:", "vk:"); here all that the PC has, with their drivers
     std::error_code ec;
@@ -217,17 +292,21 @@ path Report() {
 
 // ---- window ------------------------------------------------------------------------------------------------------------
 
-enum class Page { Setup, Working, Ready, Running, Advanced, Saves } gPage;
+enum class Page { Setup, Working, Ready, Running, Advanced, Saves, Updates } gPage;
 GtkWidget *gWindow, *gPages, *gFolder, *gBrowse, *gEntry, *gInstall, *gBar, *gCancel, *gBack;
 GtkWidget *gPlay, *gFullscreen, *gSize, *gPicture, *gRenderer, *gVerify, *gOpen, *gLog, *gAgain, *gStatus;
-GtkWidget *gQuality, *gMore, *gReport, *gSaves, *gShots, *gSavesNow, *gSaved, *gRestore, *gSavesBack;
+GtkWidget *gQuality, *gMore, *gReport, *gSaves, *gShots, *gSavesNow, *gSaved, *gRestore, *gSavesBack, *gSteam, *gAddSteam;
+GtkWidget *gBadge, *gUpdates, *gUpdateNow, *gUpdateNew, *gUpdateMode, *gUpdateLook, *gUpdatePage, *gUpdateBack, *gUpdateOld, *gUpdateGo, *gUpdateBar, *gUpdateCancel;
 std::vector<setup::SavedState> gStates;   // in the list of the page Saves
 std::vector<GtkWidget*> gOptions;    // one per setup::kOptions
 setup::Progress gProgress;
 std::thread gThread;
 Result gResult;
 std::string gDump;
-bool gVerifying, gFilling, gCloseLater;
+enum class Job { Install, Verify, Update, GoBack } gJob;
+std::optional<update::Release> gNewer;  // than this launcher
+bool gLooking, gLooked, gRestart;       // asking GitHub; it answered; start the launcher again at the end
+bool gFilling, gCloseLater;
 
 enum class Tone { Plain, Good, Bad };
 void Say(const std::string& text, Tone tone) {
@@ -262,21 +341,50 @@ void ShowSaves() {
     for (GtkWidget* w : {gSaved, gRestore}) gtk_widget_set_sensitive(w, !gStates.empty());
 }
 
+void ShowUpdates() {
+    const std::string old = update::Before(OwnPlace());
+    const bool work = gPage == Page::Working, bar = work && gJob == Job::Update;
+    gtk_label_set_text(GTK_LABEL(gUpdateNow), setup::Replace(T("Installiert: Version %", "Installed: version %"), std::string("v") + update::kVersion).c_str());
+    std::string text = T("Noch nicht nachgesehen.", "Not looked yet.");
+    if (gLooking) text = T("Auf GitHub wird nachgesehen …", "Looking on GitHub …");
+    else if (gNewer) text = setup::Replace(setup::Replace(T("Neu: Version % (%)", "New: version % (%)"), "v" + gNewer->version), update::Megabytes(gNewer->size)) +
+                            (gNewer->title.empty() ? "" : "\n" + gNewer->title);
+    else if (gLooked) text = T("Das ist die neueste Version.", "This is the newest version.");
+    gtk_label_set_text(GTK_LABEL(gUpdateNew), text.c_str());
+    gFilling = true;
+    gtk_combo_box_set_active(GTK_COMBO_BOX(gUpdateMode), (int)update::ReadMode(gGame));
+    gFilling = false;
+    gtk_button_set_label(GTK_BUTTON(gUpdateOld), setup::Replace(T("Z_u % wechseln", "Switch _to %"), "v" + old).c_str());
+    gtk_widget_set_visible(gUpdateOld, !old.empty() && !work);
+    gtk_widget_set_visible(gUpdateBack, !work);
+    gtk_widget_set_visible(gUpdatePage, gNewer && !gNewer->page.empty());
+    for (GtkWidget* w : {gUpdateBar, gUpdateCancel}) gtk_widget_set_visible(w, bar);
+    gtk_widget_set_sensitive(gUpdateCancel, TRUE);
+    gtk_widget_set_sensitive(gUpdateLook, !work && !gLooking);
+    gtk_widget_set_sensitive(gUpdateMode, !work);
+    gtk_widget_set_sensitive(gUpdateGo, !work && gNewer);
+}
+
 void Show(Page page) {
     gPage = page;
-    const bool work = page == Page::Working, first = page == Page::Setup || (work && !gVerifying), run = page == Page::Running;
-    gtk_stack_set_visible_child_name(GTK_STACK(gPages), first ? "setup" : page == Page::Advanced ? "advanced" : page == Page::Saves ? "saves" : "play");
+    const bool work = page == Page::Working, renew = page == Page::Updates || (work && (gJob == Job::Update || gJob == Job::GoBack)),
+               install = work && gJob == Job::Install, first = page == Page::Setup || install, run = page == Page::Running;
+    gtk_stack_set_visible_child_name(GTK_STACK(gPages), first ? "setup" : page == Page::Advanced ? "advanced" : page == Page::Saves ? "saves" : renew ? "updates" : "play");
     for (GtkWidget* w : {gBrowse, gEntry}) gtk_widget_set_sensitive(w, !work);
     gtk_widget_set_sensitive(gInstall, !work && !gDump.empty());
-    for (GtkWidget* w : {gPlay, gFullscreen, gSize, gPicture, gRenderer, gQuality, gMore, gReport, gSaves}) gtk_widget_set_sensitive(w, !work && !run);
-    gtk_widget_set_visible(gBar, work && !gVerifying);
-    gtk_widget_set_visible(gCancel, work && !gVerifying);
+    for (GtkWidget* w : {gPlay, gFullscreen, gSize, gPicture, gRenderer, gQuality, gMore, gReport, gSaves, gUpdates, gBadge}) gtk_widget_set_sensitive(w, !work && !run);
+    gtk_widget_set_visible(gBadge, gNewer.has_value());
+    if (gNewer) gtk_button_set_label(GTK_BUTTON(gBadge), setup::Replace(T("_Update auf % …", "_Update to % …"), "v" + gNewer->version).c_str());
+    if (renew) ShowUpdates();
+    gtk_widget_set_visible(gBar, install);
+    gtk_widget_set_visible(gCancel, install);
     gtk_widget_set_sensitive(gCancel, TRUE);
     gtk_widget_set_visible(gBack, page == Page::Setup && setup::Installed(gGame));
     gtk_button_set_label(GTK_BUTTON(gPlay), run ? T("Spiel läuft", "Running") : T("Spielen", "Play"));
     if (page == Page::Ready || page == Page::Advanced) ShowSettings();
     if (page == Page::Saves) ShowSaves(), gtk_widget_grab_focus(gSavesBack);
     if (page == Page::Ready) gtk_widget_grab_focus(gPlay);
+    if (page == Page::Updates) gtk_widget_grab_focus(gNewer ? gUpdateGo : gUpdateBack);
 }
 
 void UseFolder(const std::string& folder) {
@@ -294,8 +402,10 @@ gboolean ShowProgress(gpointer) {
     if (gPage != Page::Working) return G_SOURCE_REMOVE;
     const uint64_t total = gProgress.total, done = gProgress.done;
     if (total && !gProgress.cancel) {
-        gtk_progress_bar_set_fraction(GTK_PROGRESS_BAR(gBar), (double)done / total);
-        Say(setup::Gigabytes(done) + T(" von ", " of ") + setup::Gigabytes(total), Tone::Plain);
+        const auto text = gJob == Job::Update ? update::Megabytes : setup::Gigabytes;
+        for (GtkWidget* bar : {gBar, gUpdateBar}) gtk_progress_bar_set_fraction(GTK_PROGRESS_BAR(bar), (double)done / total);
+        if (gJob == Job::Update && done == total) Say(T("Die neue Version wird geprüft …", "Checking the new version …"), Tone::Plain);
+        else Say(text(done) + T(" von ", " of ") + text(total), Tone::Plain);
     }
     return G_SOURCE_CONTINUE;
 }
@@ -306,27 +416,68 @@ gboolean Finished(gpointer) {
         gtk_widget_destroy(gWindow);
         return G_SOURCE_REMOVE;
     }
-    const bool install = !gVerifying;
+    if (gJob == Job::Update || gJob == Job::GoBack) {
+        gRestart = gResult.ok;
+        if (gRestart) {
+            gtk_widget_destroy(gWindow);
+        } else {
+            Show(Page::Updates);
+            Say(gResult.text, Tone::Bad);
+        }
+        return G_SOURCE_REMOVE;
+    }
+    const bool install = gJob == Job::Install;
     std::string text = gResult.text;
+    if (install && gResult.ok) DeckSettings();
     if (install && gResult.ok && gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(gEntry)) && !MenuEntry())
         text += T(" Der Menüeintrag konnte nicht angelegt werden.", " The menu entry could not be made.");
+    if (install && gResult.ok && gtk_widget_get_visible(gSteam) && gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(gSteam))) text += " " + AddToSteam().text;
     Show(gResult.ok || !install ? Page::Ready : Page::Setup);
     Say(text, gResult.ok ? Tone::Good : Tone::Bad);
     return G_SOURCE_REMOVE;
 }
 
-void Work(bool verify) {
-    gVerifying = verify;
+void Work(Job job) {
+    if (gThread.joinable()) gThread.join();
+    gJob = job;
     gProgress.cancel = false;
     gProgress.done = gProgress.total = 0;
-    gtk_progress_bar_set_fraction(GTK_PROGRESS_BAR(gBar), 0);
+    for (GtkWidget* bar : {gBar, gUpdateBar}) gtk_progress_bar_set_fraction(GTK_PROGRESS_BAR(bar), 0);
     Show(Page::Working);
-    Say(T("Spieldateien werden geprüft …", "Checking the game's files …"), Tone::Plain);
+    Say(job == Job::Update ? T("Die neue Version wird geladen …", "Fetching the new version …") : job == Job::GoBack ? "" : T("Spieldateien werden geprüft …", "Checking the game's files …"), Tone::Plain);
     g_timeout_add(200, ShowProgress, nullptr);
-    gThread = std::thread([verify, dump = path(gDump)] {
-        gResult = verify ? setup::VerifyFiles(kHost, gGame) : setup::Install(kHost, dump, gGame, &gProgress);
+    gThread = std::thread([job, dump = path(gDump), release = gNewer] {
+        switch (job) {
+            case Job::Install: gResult = setup::Install(kHost, dump, gGame, &gProgress); break;
+            case Job::Verify: gResult = setup::VerifyFiles(kHost, gGame); break;
+            case Job::Update: gResult = update::Install(kTools, *release, OwnPlace(), &gProgress); break;
+            case Job::GoBack: gResult = update::GoBack(kTools, OwnPlace()); break;
+        }
         g_idle_add(Finished, nullptr);
     });
+}
+
+// Asks GitHub in the background. Nobody waits for the answer: the window may be closed before
+struct Answer {
+    bool asked;     // by the player
+    update::Found found;
+};
+gboolean Looked(gpointer data) {
+    const Answer a = *(const Answer*)data;
+    delete (Answer*)data;
+    gLooking = false;
+    gLooked = a.found.problem.empty();
+    if (gLooked) gNewer = a.found.release;
+    if (gPage == Page::Working || gPage == Page::Running) return G_SOURCE_REMOVE;   // Show tells it later
+    if (gNewer && !a.asked && gPage == Page::Ready && update::ReadMode(gGame) == update::Mode::Auto && !update::Tried(gGame, *gNewer)) Work(Job::Update);
+    else if (gPage == Page::Ready || gPage == Page::Updates) Show(gPage);
+    if (a.asked && gPage == Page::Updates) Say(a.found.problem, Tone::Bad);
+    return G_SOURCE_REMOVE;
+}
+void AskGitHub(bool asked) {
+    if (gLooking || !Updates()) return;
+    gLooking = true;
+    std::thread([asked] { g_idle_add(Looked, new Answer{asked, update::Look(kTools, OwnPlace())}); }).detach();
 }
 
 void ChooseDump(GtkWidget*, gpointer) {
@@ -532,7 +683,9 @@ menu menuitem:hover, menu menuitem:hover cellview { color: #0c1129; }
     gtk_box_pack_start(GTK_BOX(row), gFolder, TRUE, TRUE, 0);
     gtk_box_pack_start(GTK_BOX(row), gBrowse, FALSE, FALSE, 0);
     gEntry = gtk_check_button_new_with_mnemonic(T("Ins Anwendungs_menü eintragen", "Add to the applications _menu"));
-    gInstall = Button(T("_Installieren", "_Install"), G_CALLBACK(+[](GtkWidget*, gpointer) { Work(false); }), true);
+    gSteam = gtk_check_button_new_with_mnemonic(T("Zu _Steam hinzufügen", "Add to _Steam"));
+    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(gSteam), OnDeck());
+    gInstall = Button(T("_Installieren", "_Install"), G_CALLBACK(+[](GtkWidget*, gpointer) { Work(Job::Install); }), true);
     gBar = gtk_progress_bar_new();
     gtk_widget_set_valign(gBar, GTK_ALIGN_CENTER);
     gCancel = Button(T("_Abbrechen", "_Cancel"), G_CALLBACK(+[](GtkWidget*, gpointer) {
@@ -553,7 +706,7 @@ menu menuitem:hover, menu menuitem:hover cellview { color: #0c1129; }
                                     "The game is installed into this launcher's folder. Your dump is only read.")
                                 : setup::Replace(T("Das Spiel wird in den Ordner % installiert. Dein Dump wird nur gelesen.",
                                                    "The game is installed into the folder %. Your dump is only read."), setup::Text(gGame)).c_str(), "hint"),
-        gEntry, go}));
+        Box(across, 24, {gEntry, gSteam}), go}));
     gtk_box_set_child_packing(GTK_BOX(gtk_widget_get_parent(go)), go, FALSE, FALSE, 0, GTK_PACK_END);
 
     gPlay = Button(T("Spielen", "Play"), G_CALLBACK(StartGame), true);
@@ -618,9 +771,13 @@ menu menuitem:hover, menu menuitem:hover cellview { color: #0c1129; }
         Button(T("_Standard wiederherstellen", "Restore _defaults"), G_CALLBACK(+[](GtkWidget*, gpointer) {
             Keep(setup::StandardValues(), T("Alle Werte dieser Seite stehen wieder auf Standard.", "All values of this page are back to standard."));
         }))});
-    gVerify = Button(T("Dateien _prüfen", "_Check files"), G_CALLBACK(+[](GtkWidget*, gpointer) { Work(true); }));
+    gVerify = Button(T("Dateien _prüfen", "_Check files"), G_CALLBACK(+[](GtkWidget*, gpointer) { Work(Job::Verify); }));
     gAgain = Button(T("_Neu installieren", "_Install again"), G_CALLBACK(+[](GtkWidget*, gpointer) { Say("", Tone::Plain); Show(Page::Setup); }));
-    for (GtkWidget* w : {gAgain, gVerify}) gtk_box_pack_end(GTK_BOX(back), w, FALSE, FALSE, 0);
+    gAddSteam = Button(T("Zu S_team", "Add to S_team"), G_CALLBACK(+[](GtkWidget*, gpointer) {
+        const Result r = AddToSteam();
+        Say(r.text, r.ok ? Tone::Good : Tone::Bad);
+    }));
+    for (GtkWidget* w : {gAgain, gVerify, gAddSteam}) gtk_box_pack_end(GTK_BOX(back), w, FALSE, FALSE, 0);
     GtkWidget* advanced = Panel(Box(down, 16, {options, back}));
     gtk_box_set_child_packing(GTK_BOX(gtk_widget_get_parent(back)), back, FALSE, FALSE, 0, GTK_PACK_END);
     gOpen = Button(T("_Ordner öffnen", "_Open folder"), G_CALLBACK(+[](GtkWidget*, gpointer) { Open(gGame); }));
@@ -634,6 +791,40 @@ menu menuitem:hover, menu menuitem:hover cellview { color: #0c1129; }
         if (access(setup::ScreenshotFolder(gGame).c_str(), F_OK) == 0) Open(setup::ScreenshotFolder(gGame));
         else Say(T("Es gibt noch keine Bildschirmfotos: F12 im Spiel macht eines.", "There are no screenshots yet: F12 in the game takes one."), Tone::Plain);
     }));
+    const auto toUpdates = G_CALLBACK(+[](GtkWidget*, gpointer) { Say("", Tone::Plain); Show(Page::Updates); });
+    gUpdates = Button(T("_Updates …", "_Updates …"), toUpdates);
+    gBadge = Button("", toUpdates);
+    gUpdateNow = Label("");
+    gUpdateNew = Label("");
+    gUpdateMode = Choices();
+    for (const char* name : setup::gGerman ? update::kModesDe : update::kModesEn) gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(gUpdateMode), name);
+    g_signal_connect(gUpdateMode, "changed", G_CALLBACK(+[](GtkComboBox* c, gpointer) {
+        if (!gFilling && !update::WriteMode(gGame, (update::Mode)gtk_combo_box_get_active(c))) Say(T("launcher.ini kann nicht geschrieben werden.", "launcher.ini cannot be written."), Tone::Bad);
+    }), nullptr);
+    gUpdateLook = Button(T("_Nach Updates suchen", "_Look for updates"), G_CALLBACK(+[](GtkWidget*, gpointer) {
+        AskGitHub(true);
+        Say("", Tone::Plain);
+        Show(Page::Updates);
+    }));
+    gUpdatePage = Button(T("_Änderungen …", "_Changes …"), G_CALLBACK(+[](GtkWidget*, gpointer) {
+        if (gNewer) gtk_show_uri_on_window(GTK_WINDOW(gWindow), gNewer->page.c_str(), GDK_CURRENT_TIME, nullptr);
+    }));
+    GtkWidget* when = Box(across, 12, {Label(T("Neue Versionen", "New versions")), gUpdateMode, gUpdateLook, gUpdatePage});
+    gUpdateBack = Button(T("_Zurück", "_Back"), G_CALLBACK(+[](GtkWidget*, gpointer) { Say("", Tone::Plain); Show(Page::Ready); }));
+    gUpdateOld = Button("", G_CALLBACK(+[](GtkWidget*, gpointer) { Work(Job::GoBack); }));
+    gUpdateGo = Button(T("Aktualisieren", "Update"), G_CALLBACK(+[](GtkWidget*, gpointer) { Work(Job::Update); }), true);
+    gUpdateBar = gtk_progress_bar_new();
+    gUpdateCancel = Button(T("_Abbrechen", "_Cancel"), G_CALLBACK(+[](GtkWidget*, gpointer) {
+        gProgress.cancel = true;
+        gtk_widget_set_sensitive(gUpdateCancel, FALSE);
+    }));
+    GtkWidget* renew = gtk_box_new(across, 8);
+    for (GtkWidget* w : {gUpdateBack, gUpdateOld, gUpdateBar, gUpdateCancel}) gtk_widget_set_valign(w, GTK_ALIGN_CENTER);
+    for (GtkWidget* w : {gUpdateBack, gUpdateOld}) gtk_box_pack_start(GTK_BOX(renew), w, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(renew), gUpdateBar, TRUE, TRUE, 0);
+    for (GtkWidget* w : {gUpdateGo, gUpdateCancel}) gtk_box_pack_end(GTK_BOX(renew), w, FALSE, FALSE, 0);
+    GtkWidget* updates = Panel(Box(down, 14, {gUpdateNow, gUpdateNew, when, renew}));
+    gtk_box_set_child_packing(GTK_BOX(gtk_widget_get_parent(renew)), renew, FALSE, FALSE, 0, GTK_PACK_END);
     gSavesNow = Label("");
     gSaved = Choices();
     gRestore = Button(T("_Wiederherstellen", "_Restore"), G_CALLBACK(+[](GtkWidget*, gpointer) {
@@ -661,20 +852,22 @@ menu menuitem:hover, menu menuitem:hover cellview { color: #0c1129; }
     gtk_box_set_child_packing(GTK_BOX(gtk_widget_get_parent(leave)), leave, FALSE, FALSE, 0, GTK_PACK_END);
     GtkWidget* tools = Box(across, 6, {});
     gtk_box_set_homogeneous(GTK_BOX(tools), TRUE);
-    for (GtkWidget* w : {gSaves, gShots, gOpen, gLog, gReport}) gtk_box_pack_start(GTK_BOX(tools), w, TRUE, TRUE, 0);
+    for (GtkWidget* w : {gSaves, gShots, gOpen, gLog, gReport, gUpdates}) gtk_box_pack_start(GTK_BOX(tools), w, TRUE, TRUE, 0);
     gtk_grid_attach(GTK_GRID(grid), gMore, 1, 5, 1, 1);
     for (GtkWidget* w : {gSize, gPicture, gRenderer, gQuality}) gtk_widget_set_hexpand(w, TRUE);
     GtkWidget* settings = Panel(grid);
     gtk_widget_set_size_request(settings, 336, -1);
     gtk_widget_set_hexpand(settings, FALSE);     // its lists expand in it, not it in the window
     GtkWidget* upper = gtk_box_new(across, 0);
-    gtk_box_pack_start(GTK_BOX(upper), gPlay, FALSE, FALSE, 0);
+    GtkWidget* main = Box(down, 12, {gBadge, gPlay});
+    gtk_widget_set_valign(main, GTK_ALIGN_END);
+    gtk_box_pack_start(GTK_BOX(upper), main, FALSE, FALSE, 0);
     gtk_box_pack_end(GTK_BOX(upper), settings, FALSE, FALSE, 0);
     GtkWidget* play = gtk_box_new(down, 20);
     gtk_box_pack_start(GTK_BOX(play), upper, TRUE, TRUE, 0);
     gtk_box_pack_end(GTK_BOX(play), tools, FALSE, FALSE, 0);
 
-    for (GtkWidget* w : {first, advanced, saves}) {     // as high as the start page's panel
+    for (GtkWidget* w : {first, advanced, saves, updates}) {     // as high as the start page's panel
         gtk_widget_set_size_request(w, -1, 274);
         gtk_widget_set_valign(w, GTK_ALIGN_START);
     }
@@ -683,6 +876,7 @@ menu menuitem:hover, menu menuitem:hover cellview { color: #0c1129; }
     gtk_stack_add_named(GTK_STACK(gPages), play, "play");
     gtk_stack_add_named(GTK_STACK(gPages), advanced, "advanced");
     gtk_stack_add_named(GTK_STACK(gPages), saves, "saves");
+    gtk_stack_add_named(GTK_STACK(gPages), updates, "updates");
     gStatus = Label("", "status");
     gtk_label_set_max_width_chars(GTK_LABEL(gStatus), 90);
     gtk_label_set_selectable(GTK_LABEL(gStatus), TRUE);
@@ -710,13 +904,21 @@ menu menuitem:hover, menu menuitem:hover cellview { color: #0c1129; }
     gtk_drag_dest_set(gWindow, GTK_DEST_DEFAULT_ALL, nullptr, 0, GDK_ACTION_COPY);
     gtk_drag_dest_add_uri_targets(gWindow);
     g_signal_connect(gWindow, "drag-data-received", G_CALLBACK(Dropped), nullptr);
-    for (GtkWidget* w : {gBar, gCancel, gBack}) gtk_widget_set_no_show_all(w, TRUE);
+    for (GtkWidget* w : {gBar, gCancel, gBack, gBadge, gUpdateOld, gUpdateBar, gUpdateCancel, gUpdatePage}) gtk_widget_set_no_show_all(w, TRUE);
+    if (!Updates()) gtk_widget_set_no_show_all(gUpdates, TRUE);
+    if (!HasSteam())
+        for (GtkWidget* w : {gSteam, gAddSteam}) gtk_widget_set_no_show_all(w, TRUE);
     if (gFlatpak) {     // brings its own menu entry
         gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(gEntry), FALSE);
         gtk_widget_set_no_show_all(gEntry, TRUE);
     }
     gtk_widget_show_all(gWindow);
+    if (Updates()) update::Recover(OwnPlace());
+    if (setup::Installed(gGame)) DeckSettings();
     Show(setup::Installed(gGame) ? Page::Ready : Page::Setup);
+    if (!Updates()) return;
+    if (const std::string news = update::TakeNews(gGame); !news.empty()) Say(news, Tone::Good);
+    if (update::ReadMode(gGame) != update::Mode::Off) AskGitHub(false);
 }
 
 // a second start shows the first window (GtkApplication)
@@ -766,6 +968,19 @@ int Print(const Result& r) {
     std::printf("%s\n", r.text.c_str());
     return !r.ok;
 }
+
+// The choice "Automatic" also holds for a start out of Steam, before the game. Without an answer it starts as it is -> changed
+bool UpdateFirst() {
+    if (!Updates() || update::ReadMode(gGame) != update::Mode::Auto) return false;
+    const update::Found found = update::Look(kTools, OwnPlace());
+    return found.release && !update::Tried(gGame, *found.release) && update::Install(kTools, *found.release, OwnPlace(), &gProgress).ok;
+}
+int PlayOnly() {
+    if (setup::Installed(gGame)) DeckSettings();
+    std::string problem;
+    const pid_t pid = Play(&problem);
+    return pid < 0 ? Print({false, problem}) : Wait(pid);
+}
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -787,10 +1002,19 @@ int main(int argc, char** argv) {
         const path file = Report();
         return Print({!file.empty(), file.empty() ? T("Der Fehlerbericht konnte nicht gespeichert werden.", "The error report could not be saved.") : setup::Text(file)});
     }
-    if (command == "--play") {
-        std::string problem;
-        const pid_t pid = Play(&problem);
-        return pid < 0 ? Print({false, problem}) : Wait(pid);
+    if (command == "--fits" && argc > 2) return Print(setup::Fits(kHost, argv[2]));
+    if (command == "--update") {
+        const update::Found found = Updates() ? update::Look(kTools, OwnPlace()) : update::Found{{}, T("Dieser Launcher aktualisiert sich nicht selbst.", "This launcher does not update itself.")};
+        if (found.release) return Print(update::Install(kTools, *found.release, OwnPlace(), &gProgress));
+        return Print({found.problem.empty(), found.problem.empty() ? T("Das ist die neueste Version.", "This is the newest version.") : found.problem});
+    }
+    if (command == "--play") return PlayOnly();
+    if (command == "--steam") {
+        if (setup::Installed(gGame)) {
+            if (UpdateFirst()) return StartAgain("--play");
+            return PlayOnly();
+        }
+        argc = 1;   // the window, to install it
     }
     if (!gtk_init_check(&argc, &argv)) {
         std::fprintf(stderr, "%s\n", T("Keine grafische Oberfläche. Ohne Fenster: --install <Dump-Ordner>, --verify, --play",
@@ -813,5 +1037,6 @@ int main(int argc, char** argv) {
     const int result = g_application_run(G_APPLICATION(app), argc, argv);
     if (gThread.joinable()) gThread.join();
     g_object_unref(app);
+    if (gRestart) return StartAgain(nullptr);
     return result;
 }

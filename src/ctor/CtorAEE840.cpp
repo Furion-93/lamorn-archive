@@ -17,36 +17,20 @@ u64 Fn_7100AEE840(ObjAEE840* self, u64 a1, Arg2_AEE840* a2, f32 f0) __asm__("Fn_
 
 // 0x7100AEE840
 u64 Fn_7100AEE840(ObjAEE840* self, u64 a1, Arg2_AEE840* a2, f32 f0) {
-    u32 v0 = self->mUnk02;
-    u64 m7;
-    if (v0 != 0xFFFFu) {
-        u64 m3;  // cold
-        f32 l0 = f0;  // cold
-        u64 l1 = (u64)self;  // cold
-        u64 l2 = (u64)v0;  // cold
+    u64 result = (u64)self;
+    u32 first = self->mUnk02;
+    if (first != 0xFFFF) {  // cold
+        u64 i = first;  // cold
         for (;;) {  // cold
-            u64 t0 = (u64)self + (u64)(u32)l2 * (u64)(u32)0x58u;
-            u32 v1 = a2->mUnk00;
-            u32 v2 = At<u16>(t0, 0x9A);
-            u32 v3 = At<u32>(t0, 0x9C);
-            u64 m1;
-            if (v1 != v3) {
-                m1 = l1;
-            } else {
-                u64 t1 = (u64)self + (u64)(u32)l2 * (u64)(u32)0x58u;
-                u64 r0 = Fn_7100042650(self, a1, t1 + 0x90ull);
-                m1 = r0;
-            }
-            if (v2 == 0xFFFFu) {
-                m3 = m1;
-                break;
-            }
-            l1 = m1;  // cold
-            l2 = (u64)v2;  // cold
+            u64 entry = (u64)self + i * 0x58;
+            u32 key = a2->mUnk00;
+            u32 next = At<u16>(entry, 0x9A);
+            if (At<u32>(entry, 0x9C) == key)
+                result = Fn_7100042650(self, a1, (u64)&((Stride<0x58>*)self)[i] + 0x90);
+            if (next == 0xFFFF)
+                break;  // cold
+            i = next;  // cold
         }
-        m7 = m3;  // cold
-    } else {
-        m7 = (u64)self;
     }
-    return m7;
+    return result;
 }

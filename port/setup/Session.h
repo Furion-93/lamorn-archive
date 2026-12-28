@@ -36,6 +36,7 @@ struct Host {
 Result LookAt(const sfs::path& folder, const sfs::path& game);  // quick, for the choice of the folder
 Result Install(const Host& host, const sfs::path& folder, const sfs::path& game, Progress* progress);
 Result VerifyFiles(const Host& host, const sfs::path& game);
+Result Fits(const Host& host, const sfs::path& main);  // only whether the program runs and takes this exefs/main (--fits: Update.cpp asks the new version)
 // The setup step for RecompLauncher (recomplauncher.json, "prepare"): takes the copy in, unless what is there is complete and fits.
 // Without a copy it only looks at that. print: lines "progress <0-1> <text>", "wrong-input game <reason>", the reason last -> exit code
 int Prepare(const Host& host, const sfs::path& copy, const sfs::path& game, const std::function<void(const std::string&)>& print);

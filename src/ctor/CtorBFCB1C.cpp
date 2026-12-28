@@ -16,110 +16,58 @@ struct ObjBFCB1C {
     u32 mUnk134;  // 0x134
 };
 
-u64 GetBFCB1C(ObjBFCB1C* self, u8* a1);
+void GetBFCB1C(ObjBFCB1C* self, u8* a1);
 
 // 0x7100BFCB1C
-u64 GetBFCB1C(ObjBFCB1C* self, u8* a1) {
-    u32 v0 = self->mUnk134;
-    if ((u32)(v0 + 1) == 0) {
-        return (u64)self;
+void GetBFCB1C(ObjBFCB1C* self, u8* a1) {
+    u32 id = self->mUnk134;
+    if (id == 0xFFFFFFFF)
+        return;
+    u64 object = At<u64>((u64)&((Elem10*)(a1 + 0x570160))[id & 0x1FFFF], 0);
+    if (object == 0)
+        return;
+    if (At<u32>(object, 0x18) != id)
+        return;
+    if ((At<u8>(object, 0x1C) & 6) != 2)
+        return;
+    if (((u32 (*)(u64))VtableEntry(object, 0x10))(object) != 0x931B692F)
+        return;
+    u32 firstId = At<u32>(object, 0x278);
+    u64 firstNode;
+    if (firstId == 0xFFFFFFFF) {
+        firstNode = 0;  // cold
     } else {
-        u64 t0 = (u32)v0 & 0x1FFFFu;
-        u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t0]);
-        u64 v1 = At<u64>(t2, 0);
-        if (v1 == 0) {
-            return (u64)self;
-        } else {
-            if (At<u32>(v1, 0x18) != v0) {
-                return (u64)self;
-            } else {
-                if ((At<u8>(v1, 0x1C) & 6) != 2) {
-                    return (u64)self;
-                } else {
-                    u8* v4 = At<u8*>(v1, 0);
-                    u64 r0 = ((u64 (*)(u64))At<u64>(v4, 0x10))(v1);
-                    if ((u32)r0 != 0x931B692Fu) {
-                        return r0;
-                    } else {
-                        u32 v6 = At<u32>(v1, 0x278);
-                        u64 m3;
-                        if ((u32)(v6 + 1) == 0) {
-                            m3 = 0;  // cold
-                        } else {
-                            u64 t4 = (u32)v6 & 0x1FFFFu;
-                            u8* t6 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t4]);
-                            u8* v7 = At<u8*>(t6, 0);
-                            u64 m2;
-                            if (v7 == 0) {
-                                m2 = 0;  // cold
-                            } else {
-                                u32 v8 = At<u32>(v7, 0x18);
-                                u64 m1;
-                                if (v8 != v6) {
-                                    m1 = 0;  // cold
-                                } else {
-                                    u32 t7 = At<u8>(v7, 0x1C) & 6;
-                                    u64 m0;
-                                    if (t7 != 2) {
-                                        m0 = 0;  // cold
-                                    } else {
-                                        m0 = At<u64>(v7, 0x20);
-                                    }
-                                    m1 = m0;
-                                }
-                                m2 = m1;
-                            }
-                            m3 = m2;
-                        }
-                        u32 v11 = At<u32>(v1, 0x27C);
-                        if ((u32)(v11 + 1) == 0) {
-                            return r0;
-                        } else {
-                            u64 t8 = (u32)v11 & 0x1FFFFu;
-                            u8* t10 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t8]);
-                            u8* v12 = At<u8*>(t10, 0);
-                            if (v12 == 0) {
-                                return r0;
-                            } else {
-                                if (At<u32>(v12, 0x18) != v11) {
-                                    return r0;
-                                } else {
-                                    if ((At<u8>(v12, 0x1C) & 6) != 2) {
-                                        return r0;
-                                    } else {
-                                        if (m3 == 0) {
-                                            return r0;
-                                        } else {
-                                            u8* v15 = At<u8*>(v12, 0x20);
-                                            if (v15 == 0) {
-                                                return r0;
-                                            } else {
-                                                u32 v16 = At<u16>(m3, 0x8C);
-                                                if (((v16 >> 8) & 1) == 0) {
-                                                    return r0;
-                                                } else {
-                                                    u32 v17 = At<u16>(v15, 0x8C);
-                                                    if (((v17 >> 8) & 1) != 0) {
-                                                        u64 t12 = (u32)self->mUnkD8 & 0x1FFFFu;  // cold
-                                                        u8* t14 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t12]);  // cold
-                                                        u64 v19 = At<u64>(t14, 0);  // cold
-                                                        u8* v20 = At<u8*>(v19, 0);  // cold
-                                                        ((void (*)(u64))At<u64>(v20, 0x10))(v19);  // cold
-                                                        u8* r2 = (u8*)StateOf(v19);  // cold
-                                                        return PrepareSkeleton(At<u64>(r2, 0x8));  // cold
-                                                    } else {
-                                                        return r0;
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
+        u64 first = At<u64>((u64)&((Elem10*)(a1 + 0x570160))[firstId & 0x1FFFF], 0);
+        if (first == 0)
+            firstNode = 0;  // cold
+        else if (At<u32>(first, 0x18) != firstId)
+            firstNode = 0;  // cold
+        else if ((At<u8>(first, 0x1C) & 6) != 2)
+            firstNode = 0;  // cold
+        else
+            firstNode = At<u64>(first, 0x20);
+    }
+    u32 secondId = At<u32>(object, 0x27C);
+    if (secondId == 0xFFFFFFFF)
+        return;
+    u64 second = At<u64>((u64)&((Elem10*)(a1 + 0x570160))[secondId & 0x1FFFF], 0);
+    if (second == 0)
+        return;
+    if (At<u32>(second, 0x18) != secondId)
+        return;
+    if ((At<u8>(second, 0x1C) & 6) != 2)
+        return;
+    asm("");
+    if (firstNode == 0)
+        return;
+    u64 secondNode = At<u64>(second, 0x20);
+    if (secondNode == 0)
+        return;
+    if (((At<u16>(firstNode, 0x8C) >> 8) & 1) == 0)
+        return;
+    if (((At<u16>(secondNode, 0x8C) >> 8) & 1) != 0) {
+        u64 owner = At<u64>((u64)&((Elem10*)(a1 + 0x570160))[self->mUnkD8 & 0x1FFFF], 0);  // cold
+        ((void (*)(u64))VtableEntry(owner, 0x10))(owner);  // cold
+        PrepareSkeleton(At<u64>(StateOf(owner), 0x8));  // cold
     }
 }

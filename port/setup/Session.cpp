@@ -161,6 +161,11 @@ std::string PreparePlay(const sfs::path& game) {
                      "The randomizer's list of places could not be made (%). It only shuffles the single items."), problem);
 }
 
+Result Fits(const Host& host, const sfs::path& main) {
+    const std::string problem = CheckMain(host, main);
+    return {problem.empty(), problem};
+}
+
 Result VerifyFiles(const Host& host, const sfs::path& game) {
     const auto bad = Verify(game);
     if (!bad.empty())

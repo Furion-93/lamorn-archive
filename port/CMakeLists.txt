@@ -195,6 +195,11 @@ if(MP4PORT_TESTS)
     add_executable(mp4port_install_test test/InstallTest.cpp setup/Install.cpp setup/Nup.cpp setup/Session.cpp setup/Report.cpp setup/Places.cpp src/pcmenu/Scene.cpp)
     target_link_libraries(mp4port_install_test PRIVATE Threads::Threads)
     add_test(NAME mp4port_install_test COMMAND mp4port_install_test)
+    # how the launchers renew themselves
+    add_executable(mp4port_update_test test/UpdateTest.cpp setup/Update.cpp setup/Install.cpp setup/Nup.cpp setup/Session.cpp setup/Places.cpp src/pcmenu/Scene.cpp)
+    target_compile_definitions(mp4port_update_test PRIVATE MP4_VERSION="0.4.0")
+    target_link_libraries(mp4port_update_test PRIVATE Threads::Threads)
+    add_test(NAME mp4port_update_test COMMAND mp4port_update_test)
     # the randomizer's list, made by the launchers from the installed game
     add_executable(mp4port_places_test test/PlacesTest.cpp setup/Install.cpp setup/Nup.cpp setup/Session.cpp setup/Places.cpp src/pcmenu/Scene.cpp)
     target_link_libraries(mp4port_places_test PRIVATE Threads::Threads)

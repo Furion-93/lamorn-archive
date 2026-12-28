@@ -662,6 +662,11 @@ Read this before changing anything under port/.
   mp4port_module_test. `x86link.py --leaks <exe>` counts pieces of the original data a program still holds.
   Every symbol the code needs with an original address is defined at its offset in the block; the block's RELR/RELATIVE
   pointers are rewritten to native functions or the block.
+- Launcher updates: port/setup/Update.cpp (GitHub's list, own ZIP reader, exchange with a journal update/swap.txt, way back), Web.cpp (WinHTTP;
+  libcurl of the system by dlopen), test mp4port_update_test. Only with `--version` in tools/package.py / appimage.py (MP4_VERSION); a
+  release's files need "-windows" + .zip and "-linux-x86_64" + .AppImage in their names. Names of the player's own files are in Update.cpp:
+  a new one beside the program must be added there, or a package could overwrite it. MP4_RELEASES + MP4_DOWNLOADS (http://127.0.0.1...)
+  build a launcher for a server of your own. Steam: `--steam` and AddToSteam in LauncherGtk.cpp, the Deck is told by its DMI names.
 - Launchers for players: port/setup, built and packed by `tools/package.py [--target linux]` (build/package/MP4.zip, MP4-linux.tar.gz;
   stops on game files and on a program with the original data). Install.cpp = files, Session.cpp = checks, texts and settings for both
   (portable, test mp4port_install_test); Launcher.cpp = Win32 window, LauncherGtk.cpp = GTK 3 window, German and English.

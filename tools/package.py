@@ -8,6 +8,8 @@ from before 2026-12-22 (with the original data inside) stop it. The player's own
   package.py --target linux  on Linux: build/package/MP4-linux.tar.gz from build/x86link/linux (needs libgtk-3-dev). The libraries
                              come from the player's system: it runs where FFmpeg has the same major version as here
                              (tools/appimage.py brings them along)
+  package.py --version 0.4.0 for a release, tagged v0.4.0: its launcher finds later ones by itself (port/setup/Update.cpp). Their files
+                             are found by their names: *-windows*.zip and *-linux-x86_64*.AppImage
   package.py --launcher      only build the launcher: build/package/Launcher.exe or launcher
 """
 import argparse
@@ -28,6 +30,7 @@ import x86link  # noqa: E402
 
 OUT = os.path.join(BUILD, 'package')
 LAUNCHER = os.path.join(OUT, 'Launcher.exe')
+VERSION = ''    # of the release, '0.4.0': the launcher compares it with the newest one on GitHub. Empty: it looks for none
 RECOMPLAUNCHER = os.path.join(ROOT, 'recomplauncher.json')     # lies next to the launcher in every package: https://recomplauncher.com
 README = '''MP4 Launcher - inoffizieller PC-Build, Testversion / unofficial PC build, test version
 
@@ -37,11 +40,12 @@ DEUTSCH
 2. Launcher.exe starten und den Ordner deiner eigenen, entpackten Spielkopie waehlen: exefs (mit main) und romfs,
    Spiel und Update beim Entpacken zusammengefuehrt. Ein .nup-Paket auf Launcher.exe ziehen geht auch, NSP und XCI nicht.
 3. Installieren, dann Spielen.
-Das Paket enthaelt keine Spieldateien und keine Schluessel und laedt nichts herunter. Den Ordner nach der Installation
-nicht weitergeben: Dann liegen deine Spieldateien darin.
+Das Paket enthaelt keine Spieldateien und keine Schluessel. Den Ordner nach der Installation nicht weitergeben: Dann
+liegen deine Spieldateien darin.
 Spielstaende: save   Einstellungen: pc_settings.ini   Log: log.txt
 Bei Problemen: "Fehlerbericht" speichert Log und Systemdaten als ZIP ohne Spieldateien; nur dieses weitergeben.
-Neue Version: Dateien des Pakets ersetzen, der Rest bleibt.
+Neue Version: Der Launcher sieht beim Oeffnen auf GitHub nach und fragt, bevor er etwas laedt. Unter "Updates" stellst du
+das auf Automatisch oder Aus und kommst auch zur vorigen Version zurueck. Von Hand: Dateien des Pakets ersetzen, der Rest bleibt.
 
 ENGLISH
 1. Extract this package into a folder of its own, best on the same NTFS drive as your dump (the game then takes no extra
@@ -49,11 +53,11 @@ ENGLISH
 2. Start Launcher.exe and choose the folder of your own extracted copy of the game: exefs (with main) and romfs, game
    and update merged when extracting. Dropping a .nup package on Launcher.exe works too, NSP and XCI do not.
 3. Install, then Play.
-The package holds no game files and no keys and downloads nothing. Do not pass the folder on after installing: it then
-holds your game files.
+The package holds no game files and no keys. Do not pass the folder on after installing: it then holds your game files.
 Saves: save   Settings: pc_settings.ini   Log: log.txt
 If something goes wrong: "Error report" saves log and system data as a ZIP without game files; pass on only that.
-New version: replace the package's files, the rest stays.
+New version: when opened, the launcher looks on GitHub and asks before it downloads anything. "Updates" sets this to
+Automatic or Off and also leads back to the version before. By hand: replace the package's files, the rest stays.
 
 Uses SDL2 (zlib license) and, where its DLLs are included, FFmpeg (LGPL 2.1 or later, https://ffmpeg.org).
 Holds code of or after zstd (BSD license), Ryujinx, Mesa and NVIDIA's open-gpu-doc headers (all three MIT license). The
@@ -105,7 +109,20 @@ def run(cmd):
 
 def launcher_sources(window):
     return [os.path.join(ROOT, 'port', *n.split('/')) + '.cpp' for n in
-            ('setup/' + window, 'setup/Session', 'setup/Install', 'setup/Nup', 'setup/Places', 'setup/Report', 'setup/Art', 'src/pcmenu/Scene')]
+            ('setup/' + window, 'setup/Session', 'setup/Install', 'setup/Nup', 'setup/Places', 'setup/Report', 'setup/Art', 'setup/Update', 'setup/Web', 'src/pcmenu/Scene')]
+
+
+def set_version(text):
+    global VERSION
+    if text and not re.fullmatch(r'\d+(\.\d+){1,3}', text):
+        raise SystemExit(f'{text} is no version: it takes numbers like 0.4.0')
+    VERSION = text
+    if not text:
+        print('no --version: this launcher will not look for updates')
+
+
+def version_flags():
+    return [f'-DMP4_VERSION="{VERSION}"']
 
 
 def linux_launcher():
@@ -114,8 +131,8 @@ def linux_launcher():
     if flags is None:
         raise SystemExit('pkg-config finds no gtk+-3.0 (libgtk-3-dev)')
     out = os.path.join(OUT, 'launcher')
-    run(['g++', '-std=gnu++20', '-O2', '-Wall', '-s', *launcher_sources('LauncherGtk'),
-         '-o', out, *flags, *fetch_zstd.flags()])
+    run(['g++', '-std=gnu++20', '-O2', '-Wall', '-s', *version_flags(), *launcher_sources('LauncherGtk'),
+         '-o', out, *flags, *fetch_zstd.flags(), '-ldl'])
     print('wrote', os.path.relpath(out, ROOT))
     return out
 
@@ -135,8 +152,8 @@ def build_launcher():
     run([x86link.system_tool('windres'), '-I', os.path.join(port, 'setup'), '-I', OUT, os.path.join(port, 'setup', 'Launcher.rc'),
          '-O', 'coff', '-o', res])
     run([x86link.system_tool('g++'), '-std=gnu++20', '-O2', '-Wall', '-s', '-static', '-municode', '-mwindows', '-D_WIN32_WINNT=0x0A00',
-         '-DUNICODE', '-D_UNICODE', *launcher_sources('Launcher'),
-         res, *fetch_zstd.flags(), '-o', LAUNCHER, '-lcomctl32', '-lole32', '-lshell32', '-luuid', '-lgdi32', '-luxtheme', '-ldwmapi'])
+         '-DUNICODE', '-D_UNICODE', *version_flags(), *launcher_sources('Launcher'),
+         res, *fetch_zstd.flags(), '-o', LAUNCHER, '-lcomctl32', '-lole32', '-lshell32', '-luuid', '-lgdi32', '-luxtheme', '-ldwmapi', '-lwinhttp'])
     os.remove(res)
     os.remove(os.path.join(OUT, 'Launcher.ico'))
     print('wrote', os.path.relpath(LAUNCHER, ROOT))
@@ -285,11 +302,13 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--launcher', action='store_true', help='only build the launcher')
     ap.add_argument('--target', choices=('windows', 'linux'), default='windows')
+    ap.add_argument('--version', default='', help='of the release, e.g. 0.4.0')
     ap.add_argument('--sdl3', action='store_true', help='Windows: with SDL3 and libusb for Switch 2 controllers, untested '
                     'with a real one (tools/fetch_sdl3.py); written to MP4-SDL3')
     a = ap.parse_args()
     if a.sdl3 and a.target != 'windows':
         raise SystemExit('--sdl3 is for the Windows package')
+    set_version(a.version)
     x86link.set_target(a.target)
     if a.target == 'linux':
         if os.name == 'nt':

@@ -1,5 +1,6 @@
-// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
+// Reads the id of a shared pointer and assigns the object loaded for it (id 0: none). Names are guesses.
 #include "types.h"
+#include "util/InlineRelease.h"
 #include "util/PlacementNew.h"
 #include "util/RawMemory.h"
 
@@ -8,7 +9,7 @@ struct Result {
     u8 mData[0x18];
 };
 
-extern ENGINE_API u8 kEmptyOwner[] __asm__("g_7101825338");
+extern u8 kEmptyOwner[] __asm__("g_7101825338");
 Result LookupSharedById(void*, u64, u64) __asm__("Fn_71002EDCB0");
 void CInputStream_Read(void*, void*, u64, s32) __asm__("_ZN12CInputStream4ReadEPvmi");
 
@@ -32,53 +33,52 @@ struct Arg1_1287460 {
 void Fn_7101287460(Obj1287460* self, Arg1_1287460* a1, u64 a2) __asm__("Fn_7101287460");
 
 // 0x7101287460
-void Fn_7101287460(Obj1287460* self, Arg1_1287460* a1, u64 a2) {
+void Fn_7101287460(Obj1287460* self, Arg1_1287460* a1, u64 a2) {  // hot
     alignas(16) u8 frame[0x10];
-    u32 v0 = a1->mUnk29;
+    u32 inMemory = a1->mUnk29;
     At<u32>(frame, 0) = 0;
-    u32 m6;
-    if (v0 == 0) {
+    u32 raw;
+    if (inMemory == 0) {
         CInputStream_Read(a1, frame, 4, 0);  // cold
-        m6 = At<u32>(frame, 0);  // cold
+        raw = At<u32>(frame, 0);  // cold
     } else {
-        u8* v2 = (u8*)a1->mUnk20;
-        u64 v3 = a1->mUnk08;
-        u64 t0 = (u64)(v2) + v3;
-        u32 v4 = At<u32>(t0, 0);
-        At<void*>(a1, 0x8) = (u8*)v3 + 0x4;
-        At<void*>(a1, 0x30) = ((u8*)a1->mUnk30) + 0x4;
-        m6 = v4;
+        u8* data = (u8*)a1->mUnk20;  // count 20000
+        u64 pos = a1->mUnk08;  // count 20000
+        u32 value = *(u32*)(data + pos);  // count 20000
+        At<void*>(a1, 0x8) = (u8*)pos + 0x4;  // count 20000
+        At<void*>(a1, 0x30) = (u8*)a1->mUnk30 + 0x4;  // count 20000
+        raw = value;  // count 20000
     }
-    u32 t2 = (a1->mUnk38 != 0) ? m6 : ((u32)__builtin_bswap32(m6));
-    if (t2 == 0) {
-        At<u64>(frame, 0) = 0;  // warm 1
-        At<void*>(frame, 0x8) = kEmptyOwner;  // warm 1
-        ADD_REF_COUNT(kEmptyOwner);  // warm 1
+    alignas(4) u8 idBuf[4];
+    if (a1->mUnk38 != 0) {
+        At<u32>(idBuf, 0) = raw;  // cold
     } else {
-        new (frame) Result(LookupSharedById(a1, (u64)t2, a2));
+        At<u32>(idBuf, 0) = (u32)__builtin_bswap32(raw);
     }
-    u64 v7 = At<u64>(frame, 0);
-    u64 v8 = At<u64>(frame, 0x8);
-    ADD_REF_COUNT(v8);
-    u64 v9 = self->mUnk00;
-    u64 m16;
-    if (v9 == v7) {
-        m16 = v8;
+    u32 id = At<u32>(idBuf, 0);
+    if (id == 0) {
+        At<u64>(frame, 0) = 0;  // count 100
+        At<void*>(frame, 0x8) = kEmptyOwner;  // count 100
+        ADD_REF_COUNT(kEmptyOwner);  // count 100
     } else {
-        if ((s32)DROP_REF_COUNT(self->mUnk08) <= 0) {
-            u64 v11 = self->mUnk08;  // warm 1
-            ((void (*)(u64, u64))VtableEntry(v11, 0x8))(v11, 0);  // warm 1
+        new (frame) Result(LookupSharedById(a1, id, a2));  // count 2001
+    }
+    u64 object = At<u64>(frame, 0);
+    u64 owner = At<u64>(frame, 0x8);
+    ADD_REF_COUNT(owner);
+    if (self->mUnk00 != object) {  // count 500
+        if ((s32)DROP_REF_COUNT(self->mUnk08) <= 0) {  // cold
+            u64 old = self->mUnk08;  // cold
+            ((void (*)(u64))VtableEntry(old, 0x8))(old);  // cold
         }
-        self->mUnk00 = v7;
-        self->mUnk08 = v8;
-        ADD_REF_COUNT(kEmptyOwner);
-        m16 = (u64)kEmptyOwner;
+        self->mUnk00 = object;  // count 500
+        self->mUnk08 = owner;  // count 500
+        ADD_REF_COUNT(kEmptyOwner);  // count 500
+        owner = (u64)kEmptyOwner;  // count 500
     }
-    if ((s32)DROP_REF_COUNT(m16) <= 0) {
-        ((void (*)(u64, u64))VtableEntry(m16, 0x8))(m16, 0);  // warm 1
-    }
-    if ((s32)DROP_REF_COUNT(At<u64>(frame, 0x8)) <= 0) {
-        u64 v17 = At<u64>(frame, 0x8);  // warm 1
-        ((void (*)(u64, u64))VtableEntry(v17, 0x8))(v17, 0);  // warm 1
+    ReleaseRefWarm1((void*)owner);
+    if ((s32)DROP_REF_COUNT(At<u64>(frame, 0x8)) <= 0) {  // warm 10
+        u64 held = At<u64>(frame, 0x8);  // warm 10
+        ((void (*)(u64))VtableEntry(held, 0x8))(held);  // warm 10
     }
 }

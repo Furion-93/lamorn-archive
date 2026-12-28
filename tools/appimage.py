@@ -280,12 +280,14 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--libs', action='store_true', help='only build SDL2 and FFmpeg')
     ap.add_argument('--jobs', type=int, default=os.cpu_count() or 4)
+    ap.add_argument('--version', default='', help='of the release, e.g. 0.4.0: the launcher looks for later ones (tools/package.py)')
     a = ap.parse_args()
     if os.name == 'nt':
         raise SystemExit('the AppImage is made on Linux (or in WSL)')
     if a.libs:
         print(build_libs(60, a.jobs))
         return
+    package.set_version(a.version)
     x86link.set_target('linux')
     make(os.path.join(x86link.OUT, 'mp4'), open_orig(), a.jobs)
 

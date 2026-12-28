@@ -1,97 +1,83 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/Opaque.h"
 #include "util/RawMemory.h"
 
-u64 Fn_7100552F74(u64, void*) __asm__("Fn_7100552F74");
-u64 Fn_7100F23D28(u64, void*) __asm__("Fn_7100F23D28");
+bool Fn_7100F23D28(u64, void*) __asm__("Fn_7100F23D28");
 
 struct Obj9F11E0 {
     u64 mUnk00;  // 0x00
     u64 mUnk08;  // 0x08
 };
 
-struct Arg1_9F11E0 {
-    u64 mUnk00;  // 0x00
-    u64 mUnk08;  // 0x08
-};
+Pair2 Init9F11E0(Obj9F11E0* self, u8* a1, u64 a2, f32 f0) __asm__("Fn_71009F11E0");
 
-Pair2 Fn_71009F11E0(Obj9F11E0* self, Arg1_9F11E0* a1, u64 a2, f32 f0) __asm__("Fn_71009F11E0");
+void* Fn_7100552F74(void* dst, const void* src) __asm__("Fn_7100552F74");
 
+// remove_if over two parallel arrays (0x14-byte keys, 0x60-byte values): a removed pair is
+// overwritten by the last one
 // 0x71009F11E0
-Pair2 Fn_71009F11E0(Obj9F11E0* self, Arg1_9F11E0* a1, u64 a2, f32 f0) {
-    alignas(8) u8 loc0[8];
-    alignas(8) u8 loc8[0x48];
-    u64 v0 = a1->mUnk00;
-    u64 v1 = a1->mUnk08;
-    u64 v2 = self->mUnk00;
-    u64 v3 = self->mUnk08;
-    u64 m42;
-    u64 m44;
-    if (v2 != v0 && v3 != v1) {
-        u64 m28;
-        u64 m29;
-        f32 l0 = f0;
-        u64 l1 = (u64)self;
-        u64 l2 = v0;
-        u64 l3 = v1;
-        u64 l4 = v3;
-        u64 l5 = v2;
+[[gnu::cold]] Pair2 Init9F11E0(Obj9F11E0* self, u8* a1, u64 a2, f32 f0) {
+    struct Key {
+        u32 a[4];
+        f32 b;
+    };
+    alignas(16) u8 frame[0x10];
+    u8* endKey = (u8*)At<u64>(a1, 0);
+    u8* endValue = (u8*)At<u64>(a1, 0x8);
+    u8* firstKey = (u8*)self->mUnk00;
+    u8* resultKey;
+    u8* resultValue;
+    u8* firstValue = (u8*)self->mUnk08;
+    if (firstKey != endKey ? self->mUnk08 != (u64)endValue : 0) {
+        u8* stopKey;
+        u8* stopValue;
+        u8* lastKey = endKey;
+        u8* lastValue = endValue;
+        u8* key = firstKey;
+        u8* value = firstValue;
         for (;;) {  // warm
-            At<u64>(loc0, 0) = l5;  // warm 10
-            At<u64>(loc8, 0) = l4;  // warm 10
-            u64 r0 = Fn_7100F23D28(a2, loc0);  // warm 10
-            u64 m21;  // warm 10
-            u64 m18;  // warm 10
-            u64 m20;  // warm 10
-            u64 m19;  // warm 10
-            u64 m16;  // warm 10
-            if ((((u32)r0 >> 0) & 1) == 0) {  // warm 10
-                m21 = (u64)l5 + 0x14;  // cold
-                m18 = l2;  // cold
-                m20 = (u64)l4 + 0x60;  // cold
-                m19 = l3;  // cold
-                m16 = r0;  // cold
+            At<u64>(frame, 0) = (u64)key;  // cold
+            At<u64>(frame, 0x8) = (u64)value;  // cold
+            bool remove = Fn_7100F23D28(a2, frame);  // cold
+            u8* nextKey;  // cold
+            u8* newLastKey;  // cold
+            u8* nextValue;  // cold
+            u8* newLastValue;  // cold
+            if (!remove) {  // cold
+                nextKey = key + 0x14;  // cold
+                newLastKey = lastKey;  // cold
+                nextValue = value + 0x60;  // cold
+                newLastValue = lastValue;  // cold
             } else {
-                u64 m10;  // warm 10
-                if (l5 == (u64)((u8*)l2 - 0x14)) {  // warm 10
-                    m10 = r0;  // warm 10
-                } else {
-                    u64 m4;  // warm 10
-                    if (l4 == (u64)((u8*)l3 - 0x60)) {  // warm 10
-                        m4 = r0;  // warm 10
-                    } else {
-                        u64 v4 = At<u64>(l2, -0x14);  // warm 10
-                        u64 v5 = At<u64>(l2, -0xC);  // warm 10
-                        At<u32>(l5, 0x10) = At<u32>(l2, -4);  // warm 10
-                        At<u64>(l5, 0) = v4;  // warm 10
-                        At<u64>(l5, 0x8) = v5;  // warm 10
-                        u64 r1 = Fn_7100552F74(l4, (u8*)l3 - 0x60);  // warm 10
-                        m4 = r1;  // warm 10
+                u8* movedKey = lastKey - 0x14;  // cold
+                u8* movedValue = Opaque(lastValue - 0x60);  // cold
+                if (key != movedKey) {  // cold
+                    if (value != movedValue) {  // cold
+                        *(Key*)key = *(Key*)movedKey;  // cold
+                        Fn_7100552F74(value, movedValue);  // cold
                     }
-                    m10 = m4;  // warm 10
                 }
-                m21 = l5;  // warm 10
-                m18 = (u64)l2 - 0x14;  // warm 10
-                m20 = l4;  // warm 10
-                m19 = (u64)l3 - 0x60;  // warm 10
-                m16 = m10;  // warm 10
+                nextKey = key;  // cold
+                newLastKey = movedKey;  // cold
+                nextValue = value;  // cold
+                newLastValue = movedValue;  // cold
             }
-            if ((m21 == m18) || (m20 == m19)) {
-                m28 = m18;  // warm 10
-                m29 = m19;  // warm 10
-                break;  // warm 10
+            if (nextKey == newLastKey || nextValue == newLastValue) {
+                stopKey = newLastKey;  // cold
+                stopValue = newLastValue;  // cold
+                break;  // cold
             }
-            l1 = m16;  // warm 10
-            l2 = m18;  // warm 10
-            l3 = m19;  // warm 10
-            l4 = m20;  // warm 10
-            l5 = m21;  // warm 10
+            lastKey = newLastKey;  // cold
+            lastValue = newLastValue;  // cold
+            key = nextKey;  // cold
+            value = nextValue;  // cold
         }
-        m42 = m28;
-        m44 = m29;
+        resultKey = stopKey;
+        resultValue = stopValue;
     } else {
-        m42 = v0;
-        m44 = v1;
+        resultKey = endKey;
+        resultValue = endValue;
     }
-    return Pair2{m42, m44};
+    return Pair2{(u64)resultKey, (u64)resultValue};
 }

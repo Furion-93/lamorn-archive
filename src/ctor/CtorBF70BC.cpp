@@ -15,39 +15,38 @@ struct ObjBF70BC {
     u8 mUnk17C;  // 0x17C
 };
 
-u64 InitBF70BC(ObjBF70BC* self, u64 a1, u8* a2);
+void InitBF70BC(ObjBF70BC* self, u64 a1, u8* a2);
 
 // 0x7100BF70BC
-u64 InitBF70BC(ObjBF70BC* self, u64 a1, u8* a2) {
-    u32 v0 = At<u32>(a2, 0x40);
-    switch (v0) {
-        case 0x41435456:  // 'ACTV'  // cold
-            return HandleACTV(self);  // cold
-        case 0x56F52144:  // cold
-            self->mUnk17C = 0;  // cold
-            return (u64)self;  // cold
-        case 0x80372C3E:  // cold
-            self->mUnk17C = 1;  // cold
-            return (u64)self;  // cold
-        case 0x49434D50:  // 'ICMP'  // cold
-            return Node55868C_ClearPending(self);  // cold
-        case 0x41434D50:  // 'ACMP'  // cold
-            return ActivateObject3C29A0(self);  // cold
-        case 0x49435456:  // 'ICTV'  // cold
-            return HandleICTV(self);  // cold
+void InitBF70BC(ObjBF70BC* self, u64 a1, u8* a2) {
+    switch (At<u32>(a2, 0x40)) {
         case 0x5844454C: {  // 'XDEL'
-            u64 v1 = self->mUnk48;
-            u64 m0;
-            if (v1 == 0) {
-                m0 = v1;
-            } else {
-                u64 r6 = ((u64 (*)(u64, void*))VtableEntry(v1, 0x8))(v1, (u8*)self + 0x40);
-                m0 = r6;
-            }
-            self->mUnk48 = 0;
-            return m0;
+            u64 held = self->mUnk48;  // count 3000
+            if (held != 0)  // count 3000
+                ((void (*)(u64, void*))VtableEntry(held, 0x8))(held, (u8*)self + 0x40);  // count 3000
+            self->mUnk48 = 0;  // count 3000
+            return;  // count 3000
         }
-        default:  // cold
-            return Fn_710042FD18(self);  // cold
+        case 0x41435456:  // 'ACTV'  // count 100
+            HandleACTV(self);  // count 100
+            return;  // count 100
+        case 0x56F52144:  // count 100
+            self->mUnk17C = 0;  // count 100
+            return;  // count 100
+        case 0x80372C3E:  // count 100
+            self->mUnk17C = 1;  // count 100
+            return;  // count 100
+        case 0x49434D50:  // 'ICMP'  // count 100
+            Node55868C_ClearPending(self);  // count 100
+            return;  // count 100
+        case 0x41434D50:  // 'ACMP'  // count 100
+            ActivateObject3C29A0(self);  // count 100
+            return;  // count 100
+        case 0x49435456:  // 'ICTV'  // count 100
+            HandleICTV(self);  // count 100
+            return;  // count 100
+        default:  // count 100
+            Fn_710042FD18(self);  // count 100
+            return;  // count 100
     }
 }

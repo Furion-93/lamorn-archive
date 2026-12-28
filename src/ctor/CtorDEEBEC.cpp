@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "game/EntityWorld.h"
 #include "util/RawMemory.h"
 
 struct ObjDEEBEC {
@@ -11,41 +12,24 @@ struct ObjDEEBEC {
     u64 mUnk260;  // 0x260
 };
 
-u32 GetDEEBEC(ObjDEEBEC* self);
+bool GetDEEBEC(ObjDEEBEC* self);
+
+struct EntryDEEBEC {
+    u64 a, b;
+    u64 mObject;
+};
+
+static inline bool AnyEntryDEEBEC(ObjDEEBEC* self) {
+    for (EntryDEEBEC* it = (EntryDEEBEC*)self->mUnk260, *end = it + (s32)self->mUnk258; it != end; ++it) {
+        if (At<u32>(it->mObject, 0x6C) & 0x2000)
+            return true;
+    }
+    return false;
+}
 
 // 0x7100DEEBEC
-u32 GetDEEBEC(ObjDEEBEC* self) {
-    u32 v0 = self->mUnk6D;
-    if (((v0 >> 5) & 1) != 0) {
-        return 1;
-    } else {
-        u64 v1 = (u64)(s32)self->mUnk258;
-        if ((u32)v1 == 0) {
-            return 0;
-        } else {
-            u64 v2 = self->mUnk260;
-            u64 t0 = (u64)(s64)(s32)(u32)v1 * (u64)(s64)(s32)0x18u;
-            u32 m0;
-            u64 l0 = (u64)self;
-            u64 l1 = t0 - 0x18ull;
-            u64 l2 = (u64)v2 + 0x10;
-            for (;;) {  // warm 1
-                u32 v4 = At<u32>(At<u64>(l2, 0), 0x6C);  // warm 1
-                u32 t2 = (v4 >> 13) & 1;  // warm 1
-                if (((v4 >> 13) & 1) != 0) {  // warm 1
-                    m0 = t2;  // warm 1
-                    break;  // warm 1
-                } else {
-                    if (l1 == 0) {  // warm 1
-                        m0 = t2;  // warm 1
-                        break;  // warm 1
-                    }
-                    l0 = (u64)t2;  // cold
-                    l1 = (u64)l1 - 0x18;  // cold
-                    l2 = (u64)l2 + 0x18;  // cold
-                }
-            }
-            return m0;
-        }
-    }
+bool GetDEEBEC(ObjDEEBEC* self) {
+    if (self->mUnk6D & 0x20)
+        return true;  // cold
+    return AnyEntryDEEBEC(self);
 }

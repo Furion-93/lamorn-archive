@@ -2,7 +2,7 @@
 #include "types.h"
 #include "util/RawMemory.h"
 
-void Fn_710047C298(void*, u64, void*) __asm__("Fn_710047C298");
+void Fn_710047C298(void*, u64, const u8* __attribute__((noescape))) __asm__("Fn_710047C298");
 u64 Fn_710047C8A0(u64, u64, f32) __asm__("Fn_710047C8A0");
 
 struct Obj47C1EC {
@@ -16,38 +16,38 @@ struct Obj47C1EC {
 
 u64 Init47C1EC(Obj47C1EC* self, u64 a1, f32 f0);
 
+// (the callee does not keep the address of the flag, else the last call would be no tail call)
 // 0x710047C1EC
 u64 Init47C1EC(Obj47C1EC* self, u64 a1, f32 f0) {
-    alignas(4) u8 locC[4];
-    u64 v0 = self->mUnk80;
-    u64 r0 = Fn_710047C8A0(v0, a1, f0);
-    At<u8>(locC, 0) = (u8)(u32)r0;
-    Fn_710047C298(self, a1, locC);
-    u64 v1 = self->mUnk80;
-    u64 m3;
-    if (v1 == 0) {
-        m3 = v1;
+    alignas(4) u8 flag[4];
+    u64 source = self->mUnk80;
+    u64 value = Fn_710047C8A0(source, a1, f0);
+    At<u8>(flag, 0) = (u8)value;
+    Fn_710047C298(self, a1, flag);
+    u64 state = self->mUnk80;
+    u64 on;
+    if (state == 0) {
+        on = state;
     } else {
-        u32 v2 = At<u32>(v1, 0xAC);
-        u32 m2;
-        if ((u32)(v2 + 1) == 0) {
-            u32 v3 = At<u8>(v1, 0x6C);  // cold
-            u32 v4 = At<u8>(v1, 0xB9);  // cold
-            m2 = (u32)(v3 != 0 && v4 != 0);  // cold
+        u32 id = At<u32>(state, 0xAC);
+        u32 set;
+        if ((u32)(id + 1) == 0) {
+            u32 used = At<u8>(state, 0x6C);  // warm 1
+            u32 shown = At<u8>(state, 0xB9);  // warm 1
+            set = (u32)(used != 0 && shown != 0);  // warm 1
         } else {
-            m2 = (u32)(At<u8>(v1, 0xB9) != 0);
+            set = (u32)(At<u8>(state, 0xB9) != 0);
         }
-        m3 = (u64)(m2 != 0);
+        on = (u64)(set != 0);
     }
-    u64 v6 = self->mUnk48;
-    if (v6 == 0) {
-        return v6;
-    }
-    u32 v7 = self->mUnk1C;
-    u32 t2 = 0;
-    if (!((v7 & 0xF8u) != 0xD8u))  // cold
-        t2 = (u32)((u32)m3);  // cold
-    u64 v8 = At<u64>(v6, 0);
-    u64 v9 = At<u64>(v8, 0x10);
-    return ((u64 (*)(u64, void*, u32, u64))v9)(v6, (u8*)self + 0x40, (u64)t2, v9);
+    u64 receiver = self->mUnk48;
+    if (receiver == 0)
+        return receiver;  // cold
+    u32 flags = self->mUnk1C;
+    u32 sent = 0;
+    if ((flags & 0xF8) == 0xD8)  // warm 1
+        sent = (u32)on;  // warm 1
+    u64 vtable = At<u64>(receiver, 0);
+    u64 method = At<u64>(vtable, 0x10);
+    return ((u64 (*)(u64, void*, u32))method)(receiver, (u8*)self + 0x40, sent);
 }

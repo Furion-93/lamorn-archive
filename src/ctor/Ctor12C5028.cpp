@@ -3,10 +3,10 @@
 #include "game/EntityLookup.h"
 #include "util/RawMemory.h"
 
-u64 Fn_7100883758(u64, u64, void*, u64) __asm__("Fn_7100883758");
+void Fn_7100883758(u64, u64, void*, u64) __asm__("Fn_7100883758");
 u64 CastEntity711B54(u64) __asm__("_Z16CastEntity711B54P10EntityBase");
-u64 SendFixedMsg40B9A0(u64, u64, u32, u64, u64) __asm__("_Z18SendFixedMsg40B9A0P12Sender6DB15Cj");
-u64 SendFixedMsg6DB15C(u64, u64, u64, u32, u64) __asm__("_Z18SendFixedMsg6DB15CP12Sender6DB15Cjb");
+void SendFixedMsg40B9A0(u64, u64, u32, u64, u64) __asm__("_Z18SendFixedMsg40B9A0P12Sender6DB15Cj");
+void SendFixedMsg6DB15C(u64, u64, u64, u32, u64) __asm__("_Z18SendFixedMsg6DB15CP12Sender6DB15Cjb");
 
 struct Obj12C5028 {
     u8 mPad00[0x90];
@@ -24,70 +24,29 @@ struct Obj12C5028 {
     u8 mUnkF1;  // 0xF1
 };
 
-u64 Fn_71012C5028(Obj12C5028* self, u64 a1, u32 a2) __asm__("Fn_71012C5028");
+void Fn_71012C5028(Obj12C5028* self, u64 a1, u32 a2) __asm__("Fn_71012C5028");
 
 // 0x71012C5028
-u64 Fn_71012C5028(Obj12C5028* self, u64 a1, u32 a2) {
-    u32 v0 = self->mUnk98;
-    self->mUnkF0 = (u8)(u32)a2;
-    u64 m6;
-    u64 m3;
-    EntityBase* ent0 = FindLiveEntityRare((EntityWorld*)a1, v0);
-    if (!ent0) {
-        m3 = 0;  // cold
-    } else {
-        u64 m1;
-        u64 m0;
-        m0 = (u64)ent0;
-        m1 = m0;
-        m3 = m1;
-    }
-    m6 = m3;
-    u64 r0 = CastEntity711B54(m6);
-    u32 t4 = (u32)((u32)a2 & 1);
-    u64 r1 = Fn_7100883758(r0, a1, (u8*)self + 0xD4, (u64)t4);
-    u32 v4 = (u32)self->mUnkF1;
-    u32 v5 = (u32)self->mUnkF0;
-    u64 m16;
-    if (v4 == v5) {
-        m16 = r1;
-    } else {
-        u64 t5 = (u32)self->mUnk90 & 0x1FFFFu;
-        u8* t6 = (u8*)((u64)((Stride<16>*)(u64)a1 + t5));
-        u64 v7 = At<u64>(t6 + (u64)0x570160ull, 0x0);
-        u64 r2 = ((u64 (*)(u64))(At<u64>(At<u8*>(v7, 0), 0x10)))(v7);
-        u64 v11 = At<u64>(At<u8*>(v7, 0x260), 0xF8);
-        u32 v12 = (u32)self->mUnkDC;
-        u64 m8;
-        if (v12 == 0) {
-            m8 = r2;
-        } else {
-            u64 r3 = SendFixedMsg6DB15C(v11, (u64)self->mUnkD8, (u64)((u32)self->mUnkF0), 0, 0);
-            m8 = r3;
+void Fn_71012C5028(Obj12C5028* self, u64 a1, u32 a2) {
+    u32 id = self->mUnk98;
+    self->mUnkF0 = (u8)a2;
+    EntityBase* e = FindLiveEntityRare((EntityWorld*)a1, id);
+    Fn_7100883758(CastEntity711B54((u64)e), a1, (u8*)self + 0xD4, a2 & 1);
+    if (self->mUnkF1 == self->mUnkF0)
+        return;
+    EntityBase* owner = ((EntityWorld*)a1)->mEntries[self->mUnk90 & 0x1FFFF].mEntity;
+    ((u32 (*)(EntityBase*))VtableEntry(owner, 0x10))(owner);
+    u64 sender = At<u64>(At<u64>(owner, 0x260), 0xF8);
+    if (self->mUnkDC)
+        SendFixedMsg6DB15C(sender, self->mUnkD8, self->mUnkF0, 0, 0);
+    u32 on = self->mUnkF0;
+    if (on == 0) {
+        u32 used = self->mUnkE4;
+        asm("" : "+r"(used), "+r"(on));
+        if (used != 0) {
+            SendFixedMsg40B9A0(sender, self->mUnkE0, 0, 0, 0);
+            on = self->mUnkF0;
         }
-        u32 v15 = (u32)self->mUnkF0;
-        u32 m15;
-        u64 m13;
-        if (v15 != 0) {
-            m15 = v15;
-            m13 = m8;
-        } else {
-            u32 v16 = (u32)self->mUnkE4;
-            u32 m12;
-            u64 m10;
-            if (v16 == 0) {
-                m12 = v15;
-                m10 = m8;
-            } else {
-                u64 r4 = SendFixedMsg40B9A0(v11, (u64)self->mUnkE0, 0, 0, 0);
-                m12 = (u32)self->mUnkF0;
-                m10 = r4;
-            }
-            m15 = m12;
-            m13 = m10;
-        }
-        self->mUnkF1 = (u8)m15;
-        m16 = m13;
     }
-    return m16;
+    self->mUnkF1 = (u8)on;
 }

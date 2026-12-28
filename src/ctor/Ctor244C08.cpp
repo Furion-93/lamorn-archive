@@ -14,63 +14,54 @@ struct Obj244C08 {
     u64 mUnk08;  // 0x08
 };
 
-u64 Fn_7100244C08(Obj244C08* self, u64 a1) __asm__("Fn_7100244C08");
+void Fn_7100244C08(Obj244C08* self, u64 a1) __asm__("Fn_7100244C08");
 
+// makes room for `a1` items of 0x28 bytes; the last 0xD bytes of an item are plain data
 // 0x7100244C08
-u64 Fn_7100244C08(Obj244C08* self, u64 a1) {
-    u64 v0 = (u64)(s32)self->mUnk04;
-    u64 m15;
-    if (v0 < (u64)a1) {
-        u64 t0 = (u64)((u64)a1 + ((u64)a1 << 2));
-        u64 t1 = t0 << 3;
-        u64 m6;
-        if (t1 == 0) {
-            m6 = 0;
+void Fn_7100244C08(Obj244C08* self, u64 a1) {  // hot 100
+    u64 capacity = (u64)(s32)self->mUnk04;
+    if (capacity < (u64)a1) {
+        u64 size = a1 * 0x28;
+        u8* data;
+        if (size == 0) {
+            asm("");  // warm 10
+            data = nullptr;  // warm 10
         } else {
-            u64 r0 = AllocArrayTagged(t1, kAllocTag, 0);
-            m6 = r0;
+            data = (u8*)AllocArrayTagged(size, kAllocTag, 0);
         }
-        u64 v1 = self->mUnk08;
-        u64 v2 = (u64)(s32)self->mUnk00;
-        u64 m10;
-        u64 m9;
-        if ((u32)v2 != 0) {
-            u8* t2 = (u8*)(v1 + (u64)(s64)(s32)(u32)v2 * (u64)(s64)(s32)0x28u);
-            u64 l0 = v1;
-            u64 l1 = m6;
-            for (;;) {
-                At<u64>(l1, 0) = At<u64>(l0, 0);
-                At<u64>(l1, 0x8) = At<u64>(l0, 0x8);
-                At<u64>(l1, 0x10) = At<u64>(l0, 0x10);
-                At<void*>(l0, 0) = Vtable_71013BF994;
-                At<u64>(l0, 0x8) = 0;
-                At<u64>(l0, 0x10) = 0;
-                u64 v6 = At<u64>(l0, 0x18);
-                At<u64>(l1, 0x1D) = At<u64>(l0, 0x1D);
-                At<u64>(l1, 0x18) = v6;
-                if ((u8*)((u8*)l0 + 0x28) != t2) {
-                    l0 = (u64)l0 + 0x28;
-                    l1 = (u64)l1 + 0x28;
+        u8* items = (u8*)self->mUnk08;
+        u64 count = (u64)(s32)self->mUnk00;
+        u64 oldCount;
+        u8* oldItems;
+        if ((u32)count != 0) {
+            u8* end = (u8*)((u64)&((Words<0x28>*)(u64)items)[(s32)(u32)count]);  // cold
+            u8* from = items;  // cold
+            u8* to = data;  // cold
+            for (;;) {  // cold
+                At<u64>(to, 0) = At<u64>(from, 0);  // cold
+                At<u64>(to, 0x8) = At<u64>(from, 0x8);  // cold
+                At<u64>(to, 0x10) = At<u64>(from, 0x10);  // cold
+                At<void*>(from, 0) = Vtable_71013BF994;  // cold
+                At<u64>(from, 0x8) = 0;  // cold
+                At<u64>(from, 0x10) = 0;  // cold
+                __builtin_memcpy(to + 0x18, from + 0x18, 0xD);  // cold
+                if ((u8*)(from + 0x28) != end) {  // cold
+                    from = from + 0x28;  // cold
+                    to = to + 0x28;  // cold
                     continue;
                 }
                 break;
             }
-            u64 v8 = self->mUnk08;
-            u64 v9 = (u64)(s32)self->mUnk00;
-            m10 = v9;
-            m9 = v8;
+            oldItems = (u8*)self->mUnk08;  // cold
+            oldCount = (u64)(s32)self->mUnk00;  // cold
         } else {
-            m10 = 0;
-            m9 = v1;
+            oldCount = 0;
+            oldItems = items;
         }
-        u64 t3 = m9 + (u64)(s64)(s32)(u32)m10 * (u64)(s64)(s32)0x28u;
-        DestroyRefItems244D90(m9, t3);
-        u64 r2 = Free(self->mUnk08);
-        self->mUnk08 = m6;
+        u64 oldEnd = (u64)&((Words<0x28>*)(u64)oldItems)[(s32)(u32)oldCount];
+        DestroyRefItems244D90((u64)oldItems, oldEnd);
+        Free(self->mUnk08);
+        self->mUnk08 = (u64)data;
         self->mUnk04 = (u32)a1;
-        m15 = r2;
-    } else {
-        m15 = (u64)self;
     }
-    return m15;
 }

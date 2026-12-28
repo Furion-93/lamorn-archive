@@ -1,7 +1,8 @@
 // The Windows launcher (Linux: LauncherGtk.cpp) of the native build: takes the game's files out of the player's own dump (Session.cpp, Install.cpp), then starts
 // mp4.exe with the right folders. It holds and downloads nothing of the game. Everything lies in its own folder:
-// exefs, romfs, save, cache, pc_settings.ini, log.txt.
+// exefs, romfs, save, cache, pc_settings.ini, log.txt. New versions of itself and of mp4.exe come from GitHub (Update.cpp).
 //   --install <dump folder or .nup package> | --verify | --play | --report   the same without a window; exit code 0 = done (text on stdout)
+//   --update                                       a newer version, if there is one; --fits <main>: whether mp4.exe takes this exefs/main
 //   --prepare [--game=<dump folder or .nup package>]   the setup step for RecompLauncher (Session.h), whose RECOMPLAUNCHER_DATA
 //                                                  names the folder for all that is written, in place of its own
 //   <dump folder>                                  the window with this folder chosen (dropped on the program)
@@ -22,6 +23,8 @@
 #include "Art.h"
 #include "Report.h"
 #include "Session.h"
+#include "Update.h"
+#include "Web.h"
 
 namespace {
 using setup::sfs::path;
@@ -194,7 +197,8 @@ std::string SystemInfo() {
         if (const std::wstring name = Registry(key, L"DriverDesc"); !name.empty())
             out += L"Graphics card: " + name + L", driver " + Registry(key, L"DriverVersion") + L" (" + Registry(key, L"DriverDate") + L")\n";
     }
-    return "Launcher: Windows, built " __DATE__ "\nLast run: " + gLastRun + "\n" + Utf8(out);
+    const std::string version = setup::update::kVersion;
+    return "Launcher: Windows, " + (version.empty() ? "" : "v" + version + ", ") + "built " __DATE__ "\nLast run: " + gLastRun + "\n" + Utf8(out);
 }
 path Report() {
     wchar_t home[MAX_PATH] = {}, user[256] = {};
@@ -204,13 +208,32 @@ path Report() {
     return setup::MakeReport(gGame, Program(), SystemInfo(), {Utf8(home), Utf8(user)});
 }
 
+// ---- updates -----------------------------------------------------------------------------------------------------------
+
+namespace update = setup::update;
+update::Place OwnPlace() { return {gProgram, "", gGame}; }
+bool Updates() { return !setup::gHosted && *update::kVersion; }     // RecompLauncher keeps its programs up to date itself
+
+int RunOther(const path& program, const std::vector<std::string>& arguments) {
+    std::wstring command = L"\"" + program.wstring() + L"\"";
+    for (const std::string& a : arguments) command += L" \"" + path(W(a)).make_preferred().wstring() + L"\"";     // no quotes in paths
+    STARTUPINFOW si = {};
+    si.cb = sizeof(si);
+    PROCESS_INFORMATION pi = {};
+    if (!CreateProcessW(program.c_str(), command.data(), nullptr, nullptr, FALSE, CREATE_NO_WINDOW, nullptr, program.parent_path().c_str(), &si, &pi)) return -1;
+    CloseHandle(pi.hThread);
+    return (int)Wait({pi.hProcess, 0});
+}
+const update::Tools kTools = {setup::Get, RunOther, ErrorText};
+
 // ---- window ------------------------------------------------------------------------------------------------------------
 
 enum Control { kText = 100, kPath, kBrowse, kHint, kShortcut, kInstall, kBar, kStatus, kCancel, kBack,
                kPlay, kFullscreen, kWindowLabel, kWindow, kPictureLabel, kPicture, kRendererLabel, kRenderer, kVerify, kFolder, kLog, kChange,
-               kQualityLabel, kQuality, kMore, kReport, kDone, kStandard, kSaves, kShots, kSavesText, kSavesNow, kSavesLabel, kSaved, kRestore, kSavesFolder, kSavesDone, kOption = 200, kOptionLabel = 300 };   // the last two: one per setup::kOptions
-enum class Page { Setup, Working, Ready, Running, Advanced, Saves } gPage;
-enum { kFinished = WM_APP, kGameOver };     // wParam: which work / exit code
+               kQualityLabel, kQuality, kMore, kReport, kDone, kStandard, kSaves, kShots, kSavesText, kSavesNow, kSavesLabel, kSaved, kRestore, kSavesFolder, kSavesDone,
+               kBadge, kUpdates, kUpdateNow, kUpdateNew, kUpdateLabel, kUpdateMode, kUpdateLook, kUpdatePage, kUpdateBack, kUpdateOld, kUpdateGo, kOption = 200, kOptionLabel = 300 };   // the last two: one per setup::kOptions
+enum class Page { Setup, Working, Ready, Running, Advanced, Saves, Updates } gPage;
+enum { kFinished = WM_APP, kGameOver, kLooked };     // wParam: - / exit code / asked by the player; lParam of the last: update::Found*
 
 HWND gWindow;
 HFONT gFont, gBig, gButton;
@@ -219,7 +242,9 @@ int gDpi = 96;
 setup::Progress gProgress;
 std::thread gThread;
 Result gResult;
-bool gVerifying;
+enum class Job { Install, Verify, Update, GoBack } gJob;
+std::optional<update::Release> gNewer;     // than this launcher
+bool gLooking, gLooked, gAgain;            // asking GitHub; it answered; start the launcher again at the end
 std::vector<setup::SavedState> gStates;   // in the list of the page Saves
 constexpr COLORREF Color(uint32_t c) { return RGB(c >> 16 & 255, c >> 8 & 255, c & 255); }
 const COLORREF kDim = Color(setup::art::kQuiet), kBad = Color(setup::art::kBad), kGood = Color(setup::art::kGood);
@@ -252,7 +277,7 @@ struct Picture {
 // The window's background: [0] with the small panel of the start page, [1] with the wide one of the others
 Picture* gScene[2];
 HBRUSH gSceneBrush[2];
-int Back() { return gPage == Page::Ready || gPage == Page::Running || (gPage == Page::Working && gVerifying) ? 0 : 1; }
+int Back() { return gPage == Page::Ready || gPage == Page::Running || (gPage == Page::Working && gJob == Job::Verify) ? 0 : 1; }
 
 void MakeBackground() {
     using namespace setup::art;
@@ -329,23 +354,47 @@ void ShowSaves() {
     for (int id : {kSaved, kRestore}) EnableWindow(Item(id), !gStates.empty());
 }
 
+void ShowUpdates() {
+    const std::string old = update::Before(OwnPlace());
+    SetWindowTextW(Item(kUpdateNow), Replace(T(L"Installiert: Version %", L"Installed: version %"), L"v" + W(update::kVersion)).c_str());
+    std::wstring text = T(L"Noch nicht nachgesehen.", L"Not looked yet.");
+    if (gLooking) text = T(L"Auf GitHub wird nachgesehen …", L"Looking on GitHub …");
+    else if (gNewer) text = Replace(Replace(T(L"Neu: Version % (%)", L"New: version % (%)"), L"v" + W(gNewer->version)), W(update::Megabytes(gNewer->size))) +
+                            (gNewer->title.empty() ? L"" : L"\n" + W(gNewer->title));
+    else if (gLooked) text = T(L"Das ist die neueste Version.", L"This is the newest version.");
+    SetWindowTextW(Item(kUpdateNew), text.c_str());
+    SendMessageW(Item(kUpdateMode), CB_SETCURSEL, (WPARAM)update::ReadMode(gGame), 0);
+    SetWindowTextW(Item(kUpdateOld), Replace(T(L"Z&u % wechseln", L"Switch &to %"), L"v" + W(old)).c_str());
+    const bool work = gPage == Page::Working;
+    ShowWindow(Item(kUpdateOld), !old.empty() && !work ? SW_SHOW : SW_HIDE);
+    ShowWindow(Item(kUpdateBack), work ? SW_HIDE : SW_SHOW);
+    ShowWindow(Item(kUpdatePage), gNewer && !gNewer->page.empty() ? SW_SHOW : SW_HIDE);
+    EnableWindow(Item(kUpdateLook), !work && !gLooking);
+    EnableWindow(Item(kUpdateMode), !work);
+    EnableWindow(Item(kUpdateGo), !work && gNewer);
+}
+
 void Show(Page page) {
     gPage = page;
-    const bool work = page == Page::Working, first = page == Page::Setup || (work && !gVerifying), run = page == Page::Running, more = page == Page::Advanced, saves = page == Page::Saves;
+    const bool work = page == Page::Working, renew = page == Page::Updates || (work && (gJob == Job::Update || gJob == Job::GoBack)), bar = work && (gJob == Job::Install || gJob == Job::Update),
+               first = page == Page::Setup || (work && gJob == Job::Install), run = page == Page::Running, more = page == Page::Advanced, saves = page == Page::Saves;
     const HWND focus = GetFocus();
     for (int id : {kText, kPath, kBrowse, kHint, kShortcut, kInstall}) ShowWindow(Item(id), first ? SW_SHOW : SW_HIDE);
-    for (int id : {kPlay, kFullscreen, kWindowLabel, kWindow, kPictureLabel, kPicture, kRendererLabel, kRenderer, kQualityLabel, kQuality, kMore, kSaves, kShots, kFolder, kLog, kReport}) {
-        ShowWindow(Item(id), first || more || saves ? SW_HIDE : SW_SHOW);
+    for (int id : {kPlay, kFullscreen, kWindowLabel, kWindow, kPictureLabel, kPicture, kRendererLabel, kRenderer, kQualityLabel, kQuality, kMore, kSaves, kShots, kFolder, kLog, kReport, kUpdates, kBadge}) {
+        ShowWindow(Item(id), first || more || saves || renew || (id == kBadge && !gNewer) || (id == kUpdates && !Updates()) ? SW_HIDE : SW_SHOW);
         EnableWindow(Item(id), !work && (!run || id == kFolder || id == kShots || id == kLog));
     }
     for (int id : {kDone, kStandard, kVerify, kChange}) ShowWindow(Item(id), more ? SW_SHOW : SW_HIDE);
     for (int id : {kSavesText, kSavesNow, kSavesLabel, kSaved, kRestore, kSavesFolder, kSavesDone}) ShowWindow(Item(id), saves ? SW_SHOW : SW_HIDE);
+    for (int id : {kUpdateNow, kUpdateNew, kUpdateLabel, kUpdateMode, kUpdateLook, kUpdatePage, kUpdateBack, kUpdateOld, kUpdateGo}) ShowWindow(Item(id), renew ? SW_SHOW : SW_HIDE);
+    if (renew) ShowUpdates();
+    if (gNewer) SetWindowTextW(Item(kBadge), Replace(T(L"&Update auf % …", L"&Update to % …"), L"v" + W(gNewer->version)).c_str());
     for (int i = 0; i < (int)setup::kOptions.size(); i++)
         for (int id : {kOption + i, kOptionLabel + i}) ShowWindow(Item(id), more ? SW_SHOW : SW_HIDE);
     for (int id : {kBrowse, kShortcut}) EnableWindow(Item(id), !work);
     EnableWindow(Item(kInstall), !work && GetWindowTextLengthW(Item(kPath)) > 0);
-    ShowWindow(Item(kBar), work && !gVerifying ? SW_SHOW : SW_HIDE);
-    ShowWindow(Item(kCancel), work && !gVerifying ? SW_SHOW : SW_HIDE);
+    ShowWindow(Item(kBar), bar ? SW_SHOW : SW_HIDE);
+    ShowWindow(Item(kCancel), bar ? SW_SHOW : SW_HIDE);
     ShowWindow(Item(kBack), page == Page::Setup && setup::Installed(gGame) ? SW_SHOW : SW_HIDE);
     EnableWindow(Item(kCancel), TRUE);
     SetWindowTextW(Item(kPlay), run ? T(L"Spiel läuft", L"Running") : T(L"Spielen", L"Play"));
@@ -353,25 +402,53 @@ void Show(Page page) {
     if (saves) ShowSaves();
     // a hidden or disabled control must not keep the keyboard
     if (!focus || !IsWindowVisible(focus) || !IsWindowEnabled(focus))
-        SetFocus(page == Page::Ready ? Item(kPlay) : more ? Item(kDone) : saves ? Item(kSavesDone) : work ? Item(kCancel) : Item(IsWindowEnabled(Item(kInstall)) ? kInstall : kBrowse));
+        SetFocus(page == Page::Ready ? Item(kPlay) : more ? Item(kDone) : saves ? Item(kSavesDone) : page == Page::Updates ? Item(IsWindowEnabled(Item(kUpdateGo)) ? kUpdateGo : kUpdateBack) : work ? Item(kCancel) : Item(IsWindowEnabled(Item(kInstall)) ? kInstall : kBrowse));
     RedrawWindow(gWindow, nullptr, nullptr, RDW_INVALIDATE | RDW_ERASE | RDW_ALLCHILDREN);  // the background may be another one
 }
 
-void Work(bool verify) {
+void Work(Job job) {
     wchar_t folder[32768];
     GetWindowTextW(Item(kPath), folder, 32768);
     if (gThread.joinable()) gThread.join();
-    gVerifying = verify;
+    gJob = job;
     gProgress.cancel = false;
     gProgress.done = gProgress.total = 0;
     SendMessageW(Item(kBar), PBM_SETPOS, 0, 0);
     Show(Page::Working);
-    Say(T(L"Spieldateien werden geprüft …", L"Checking the game's files …"), kDim);
+    if (job == Job::Update) Say(T(L"Die neue Version wird geladen …", L"Fetching the new version …"), kDim);
+    else if (job == Job::GoBack) Say(L"", kDim);
+    else Say(T(L"Spieldateien werden geprüft …", L"Checking the game's files …"), kDim);
     SetTimer(gWindow, 1, 200, nullptr);
-    gThread = std::thread([verify, dump = path(folder)] {
-        gResult = verify ? setup::VerifyFiles(kHost, gGame) : setup::Install(kHost, dump, gGame, &gProgress);
+    gThread = std::thread([job, dump = path(folder), release = gNewer] {
+        switch (job) {
+            case Job::Install: gResult = setup::Install(kHost, dump, gGame, &gProgress); break;
+            case Job::Verify: gResult = setup::VerifyFiles(kHost, gGame); break;
+            case Job::Update: gResult = update::Install(kTools, *release, OwnPlace(), &gProgress); break;
+            case Job::GoBack: gResult = update::GoBack(kTools, OwnPlace()); break;
+        }
         PostMessageW(gWindow, kFinished, 0, 0);
     });
+}
+
+// Asks GitHub in the background. Nobody waits for the answer: the window may be closed before
+void AskGitHub(bool asked) {
+    if (gLooking || !Updates()) return;
+    gLooking = true;
+    std::thread([asked] {
+        auto* found = new update::Found(update::Look(kTools, OwnPlace()));
+        if (!PostMessageW(gWindow, kLooked, asked, (LPARAM)found)) delete found;
+    }).detach();
+}
+void Looked(bool asked, const update::Found& found) {
+    gLooking = false;
+    gLooked = found.problem.empty();
+    if (found.problem.empty()) gNewer = found.release;
+    if (gPage == Page::Working || gPage == Page::Running) return;   // Show tells it later
+    if (gNewer && !asked && gPage == Page::Ready && update::ReadMode(gGame) == update::Mode::Auto && !update::Tried(gGame, *gNewer)) return Work(Job::Update);
+    const HWND focus = GetFocus();
+    if (gPage == Page::Ready || gPage == Page::Updates) Show(gPage);
+    if (gPage == Page::Updates && gNewer && GetDlgCtrlID(focus) == kUpdateLook) SetFocus(Item(kUpdateGo));
+    if (asked && gPage == Page::Updates) Say(W(found.problem), kBad);
 }
 
 void UseFolder(const path& folder) {
@@ -422,8 +499,22 @@ void Command(int id, int code) {
     }
     switch (id) {
         case kBrowse: return ChooseDump();
-        case kInstall: return Work(false);
-        case kVerify: return Work(true);
+        case kInstall: return Work(Job::Install);
+        case kVerify: return Work(Job::Verify);
+        case kBadge: case kUpdates: Say(L"", kDim); return Show(Page::Updates);
+        case kUpdateLook:
+            AskGitHub(true);
+            Say(L"", kDim);
+            return Show(Page::Updates);
+        case kUpdateGo: return Work(Job::Update);
+        case kUpdateOld: return Work(Job::GoBack);
+        case kUpdatePage:
+            if (gNewer) ShellExecuteW(gWindow, L"open", W(gNewer->page).c_str(), nullptr, nullptr, SW_SHOWNORMAL);
+            return;
+        case kUpdateMode:
+            if (code == CBN_SELCHANGE && !update::WriteMode(gGame, (update::Mode)SendMessageW(Item(kUpdateMode), CB_GETCURSEL, 0, 0)))
+                Say(T(L"launcher.ini kann nicht geschrieben werden.", L"launcher.ini cannot be written."), kBad);
+            return;
         case kCancel:
             gProgress.cancel = true;
             EnableWindow(Item(kCancel), FALSE);
@@ -454,7 +545,7 @@ void Command(int id, int code) {
             return;
         case kMore: Say(L"", kDim); return Show(Page::Advanced);
         case kSaves: Say(L"", kDim); return Show(Page::Saves);
-        case kDone: case kSavesDone: Say(L"", kDim); return Show(Page::Ready);
+        case kDone: case kSavesDone: case kUpdateBack: Say(L"", kDim); return Show(Page::Ready);
         case kStandard:
             return KeepSettings(setup::StandardValues(), setup::T("Alle Werte dieser Seite stehen wieder auf Standard.", "All values of this page are back to standard."));
         case kReport: return SaveReport();
@@ -483,7 +574,16 @@ void Command(int id, int code) {
 void Finished() {
     KillTimer(gWindow, 1);
     if (gThread.joinable()) gThread.join();
-    const bool install = !gVerifying;
+    if (gJob == Job::Update || gJob == Job::GoBack) {
+        if (gResult.ok) {
+            gAgain = true;
+            DestroyWindow(gWindow);
+            return;
+        }
+        Show(Page::Updates);
+        return Say(W(gResult.text), kBad);
+    }
+    const bool install = gJob == Job::Install;
     std::wstring text = W(gResult.text);
     if (install && gResult.ok && IsDlgButtonChecked(gWindow, kShortcut) == BST_CHECKED && !Shortcut())
         text += T(L" Die Verknüpfung konnte nicht angelegt werden.", L" The shortcut could not be made.");
@@ -491,7 +591,7 @@ void Finished() {
     Say(text, gResult.ok ? kGood : kBad);
 }
 
-bool MainButton(int id) { return id == kPlay || id == kInstall; }
+bool MainButton(int id) { return id == kPlay || id == kInstall || id == kUpdateGo; }
 
 void DrawButton(HWND button, HDC dc, Look look) {
     using namespace setup::art;
@@ -637,8 +737,20 @@ void Create() {
         int id;
         const wchar_t* text;
     } tools[] = {{kSaves, T(L"&Spielstände …", L"&Saves …")}, {kShots, T(L"&Bildschirmfotos", L"S&creenshots")}, {kFolder, T(L"&Ordner öffnen", L"&Open folder")},
-                 {kLog, T(L"&Log öffnen", L"Open &log")}, {kReport, T(L"&Fehlerbericht", L"Error &report")}};
-    for (int i = 0; i < 5; i++) Add(tools[i].id, L"BUTTON", tools[i].text, button, 28 + i * 142, 356, 136, 32);
+                 {kLog, T(L"&Log öffnen", L"Open &log")}, {kReport, T(L"&Fehlerbericht", L"Error &report")}, {kUpdates, T(L"&Updates …", L"&Updates …")}};
+    const int count = Updates() ? 6 : 5, step = 710 / count;
+    for (int i = 0; i < count; i++) Add(tools[i].id, L"BUTTON", tools[i].text, button, 28 + i * step, 356, step - 6, 32);
+    Add(kBadge, L"BUTTON", L"", button, 28, 226, 300, 32);
+    Add(kUpdateNow, L"STATIC", L"", 0, 52, 98, 656, 20);
+    Add(kUpdateNew, L"STATIC", L"", SS_NOPREFIX, 52, 124, 656, 42);
+    Add(kUpdateLabel, L"STATIC", T(L"Neue Versionen", L"New versions"), 0, 52, 193, 120, 20);
+    AddChoice(kUpdateMode, 172, 188, 160);
+    for (const wchar_t* name : {T(L"Nachfragen", L"Ask"), T(L"Automatisch", L"Automatic"), T(L"Aus", L"Off")}) SendMessageW(Item(kUpdateMode), CB_ADDSTRING, 0, (LPARAM)name);
+    Add(kUpdateLook, L"BUTTON", T(L"&Nach Updates suchen", L"&Look for updates"), button, 344, 186, 190, 32);
+    Add(kUpdatePage, L"BUTTON", T(L"&Änderungen …", L"&Changes …"), button, 546, 186, 162, 32);
+    Add(kUpdateBack, L"BUTTON", T(L"&Zurück", L"&Back"), button, 52, 276, 112, 32);
+    Add(kUpdateOld, L"BUTTON", L"", button, 172, 276, 170, 32);
+    Add(kUpdateGo, L"BUTTON", T(L"Aktualisieren", L"Update"), button, 524, 268, 184, 48);
     const int half = ((int)setup::kOptions.size() + 1) / 2;
     for (int i = 0; i < (int)setup::kOptions.size(); i++) {
         const setup::Option& o = setup::kOptions[i];
@@ -727,11 +839,19 @@ LRESULT CALLBACK Handle(HWND w, UINT message, WPARAM wp, LPARAM lp) {
             const uint64_t total = gProgress.total, done = gProgress.done;
             if (gPage == Page::Working && total && !gProgress.cancel) {
                 SendMessageW(Item(kBar), PBM_SETPOS, (WPARAM)(done * 1000 / total), 0);
-                Say(W(setup::Gigabytes(done) + setup::T(" von ", " of ") + setup::Gigabytes(total)), kDim);
+                const auto text = gJob == Job::Update ? update::Megabytes : setup::Gigabytes;
+                if (gJob == Job::Update && done == total) Say(T(L"Die neue Version wird geprüft …", L"Checking the new version …"), kDim);
+                else Say(W(text(done) + setup::T(" von ", " of ") + text(total)), kDim);
             }
             return 0;
         }
         case kFinished: Finished(); return 0;
+        case kLooked: {
+            const auto* found = (const update::Found*)lp;
+            Looked(wp != 0, *found);
+            delete found;
+            return 0;
+        }
         case kGameOver:
             ShowWindow(w, SW_RESTORE);
             Show(Page::Ready);
@@ -802,6 +922,18 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
         Print(r.text);
         return !r.ok;
     }
+    if (command == L"--fits" && argc > 2) {
+        const Result r = setup::Fits(kHost, argv[2]);
+        if (!r.ok) Print(r.text);
+        return !r.ok;
+    }
+    if (command == L"--update") {
+        const update::Found found = Updates() ? update::Look(kTools, OwnPlace()) : update::Found{{}, setup::T("Dieser Launcher aktualisiert sich nicht selbst.", "This launcher does not update itself.")};
+        const Result r = found.release ? update::Install(kTools, *found.release, OwnPlace(), &gProgress)
+                                       : Result{found.problem.empty(), found.problem.empty() ? setup::T("Das ist die neueste Version.", "This is the newest version.") : found.problem};
+        Print(r.text);
+        return !r.ok;
+    }
     if (command == L"--report") {
         const path file = Report();
         Print(file.empty() ? setup::T("Der Fehlerbericht konnte nicht gespeichert werden.", "The error report could not be saved.") : setup::Text(file));
@@ -816,7 +948,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
     }
 
     // a second start shows the first window
-    CreateMutexW(nullptr, FALSE, L"Local\\mp4port-launcher");
+    const HANDLE only = CreateMutexW(nullptr, FALSE, L"Local\\mp4port-launcher");
     if (GetLastError() == ERROR_ALREADY_EXISTS) {
         if (const HWND other = FindWindowW(L"mp4port-launcher", nullptr)) {
             ShowWindow(other, SW_RESTORE);
@@ -824,6 +956,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
         }
         return 0;
     }
+    if (Updates()) update::Recover(OwnPlace());
     if (!Writable())
         return Fail(T(L"In diesen Ordner kann nicht geschrieben werden. Bitte das Paket in einen eigenen Ordner entpacken, z. B. D:\\Spiele\\MP4, nicht unter Programme.",
                       L"This folder cannot be written to. Please extract the package into a folder of its own, e.g. D:\\Games\\MP4, not below Program Files."));
@@ -867,6 +1000,8 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
     ShowWindow(gWindow, show);
     Show(setup::Installed(gGame) ? Page::Ready : Page::Setup);
     if (!command.empty()) UseFolder(command);   // a folder dropped on Launcher.exe
+    else if (const std::string news = Updates() ? update::TakeNews(gGame) : ""; !news.empty()) Say(W(news), kGood);
+    if (Updates() && update::ReadMode(gGame) != update::Mode::Off) AskGitHub(false);
     MSG m;
     while (GetMessageW(&m, nullptr, 0, 0) > 0) {
         if (IsDialogMessageW(gWindow, &m)) continue;
@@ -875,5 +1010,14 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
     }
     if (gThread.joinable()) gThread.join();
     CoUninitialize();
+    if (gAgain) {
+        CloseHandle(only);      // or the new one would look for this one's window
+        STARTUPINFOW si = {};
+        si.cb = sizeof(si);
+        PROCESS_INFORMATION pi = {};
+        if (!CreateProcessW((gProgram / "Launcher.exe").c_str(), nullptr, nullptr, nullptr, FALSE, 0, nullptr, gProgram.c_str(), &si, &pi)) return 1;
+        CloseHandle(pi.hThread);
+        CloseHandle(pi.hProcess);
+    }
     return 0;
 }

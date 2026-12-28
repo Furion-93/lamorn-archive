@@ -26,56 +26,29 @@ void InitFE4F3C(ObjFE4F3C* self, u64 a1, u64 a2, u64 a3);
 
 // 0x7100FE4F3C
 void InitFE4F3C(ObjFE4F3C* self, u64 a1, u64 a2, u64 a3) {
-    u32 v0 = self->mUnk1C;
-    u32 t0 = v0 & 0xF8u;
-    u32 v1 = self->mUnk128;
-    if (t0 == 0xD8u && v1 != 0) {
-        u64 r0 = Fn_7100F020B0(a3);
-        switch ((u32)r0) {
-            case 6: {
-                u64 t4 = (u64)a2 & 0xFFFFFFFFull;
-                Fn_71010307DC((u8*)self + 0x38, a1, t4, a3);
-                u64 r7 = ValueF020C4(a3);
-                u64 v2 = self->mUnk30;
-                u32 v3 = At<u8>(v2, 0x1A);
-                if (v3 != 0) {
-                    if (!((((u32)r7 >> 7) & 1) == 0)) {
-                        u64 v4 = self->mUnk130;
-                        u32 v5 = At<u32>(v4, 0x4);
-                        u32 t5 = v5 - 1;
-                        At<u32>(v4, 0x8) = 0;
-                        At<u32>(v4, 0xC) = t5;
-                    }
-                }
-                u32 v6 = self->mUnk120;
-                if (v6 == 8) {
-                    return;
-                }
-                u32 t6 = (u32)r7 >> (v6 & 31);
-                if (((t6 >> 0) & 1) == 0) {
-                    return;
-                }
-                Fn_7100FE4C90(self, a1);
-                Fn_7100FE4D60(self, a1);
-                return;
+    if (((self->mUnk1C & 0xF8) != 0xD8) | (self->mUnk128 == 0))
+        return;
+    switch ((u32)Fn_7100F020B0(a3)) {
+        case 6: {
+            Fn_71010307DC((u8*)self + 0x38, a1, (u32)a2, a3);
+            u32 flags = ValueF020C4(a3);
+            if (At<u8>(self->mUnk30, 0x1A) != 0 && (flags & 0x80) != 0) {
+                u64 state = self->mUnk130;
+                At<u32>(state, 0x8) = 0;
+                At<u32>(state, 0xC) = At<u32>(state, 0x4) - 1;
             }
-            case 3: {
-                Fn_7100FE4D28(self, a1);
-                u64 t1 = (u64)a2 & 0xFFFFFFFFull;
-                Fn_71010307DC((u8*)self + 0x38, a1, t1, a3);
+            u32 index = self->mUnk120;
+            if (index == 8 || ((flags >> index) & 1) == 0)
                 return;
-            }
-            case 7: {
-                Fn_7100FE4D28(self, a1);
-                u64 t2 = (u64)a2 & 0xFFFFFFFFull;
-                Fn_71010307DC((u8*)self + 0x38, a1, t2, a3);
-                return;
-            }
-            default: {
-                u64 t3 = (u64)a2 & 0xFFFFFFFFull;
-                Fn_71010307DC((u8*)self + 0x38, a1, t3, a3);
-                return;
-            }
+            Fn_7100FE4C90(self, a1);
+            Fn_7100FE4D60(self, a1);
+            return;
         }
+        case 3:
+        case 7:
+            Fn_7100FE4D28(self, a1);
+            [[fallthrough]];
+        default:
+            Fn_71010307DC((u8*)self + 0x38, a1, (u32)a2, a3);
     }
 }

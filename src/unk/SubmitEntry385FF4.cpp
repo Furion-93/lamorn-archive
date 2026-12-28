@@ -2,6 +2,7 @@
 // pending count. Names are guesses.
 #include "types.h"
 #include "util/Opaque.h"
+#include "util/VirtualSlots.h"
 
 struct [[gnu::packed]] EntryRes {
     u8 unk00[0x2A];
@@ -15,12 +16,7 @@ struct EntryHolder {
     EntryRes* mRes;  // 0x18
 };
 
-struct Sink {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
+struct Sink : VirtualSlots<5> {
     virtual void Submit(void* unk, const void* entry, u32 value);  // +0x28
 };
 

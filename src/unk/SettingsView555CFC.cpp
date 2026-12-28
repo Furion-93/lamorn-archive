@@ -1,15 +1,10 @@
 // The settings an object uses: the second source (+0x38) when it is set and holds any, else the first
 // (+0x30); with neither, a freshly reset settings block on the stack (its buffer released again) whose
 // address is returned anyway, as in the original. Names are guesses.
+#include "memory/Alloc.h"
 #include "util/Bytes.h"
 #include "util/DefaultId20.h"
-
-void Free(void* ptr);  // 0x7100002A38
-
-struct SharedBuf {
-    u64 unk00;
-    s32 mRefCount;  // 0x08
-};
+#include "util/SharedBuf.h"
 
 struct Settings {
     u64 mUnk00;         // 0x00

@@ -2,26 +2,19 @@
 // live one of type kTypeHealth, else the one its parameters name) gets a new shared callback object
 // (+0x680, the entity's +0x80 points at it); without one the missing link is reported (Fn_71006878C0).
 // Then the target list (+0x690) follows the linked target of state 0x8F04C951: created on demand and
-// switched on (kind 0xD8 entities also apply it once more), or switched off when there is none; the
+// switched on (active entities also apply it once more), or switched off when there is none; the
 // list gets the current blend. Names are guesses.
 // Status M: equiv no difference at 74 % / 73 % (201 inputs); a broken spin count and a negated blend are
 // caught (--no-step-in). Block layout of the spin locks differs.
+#include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
+#include "memory/Alloc.h"
 #include "util/Bytes.h"
+#include "util/SpinLock.h"
+#include "util/SpinWait.h"
 #include "world/FirstLinked.h"
 
-struct FrameTiming;
-void WaitForLock(FrameTiming* timing);                         // 0x7100057E44
-void SpinPause(FrameTiming* timing) __asm__("fn_7100614DD4");  // 0x7100614DD4
-void YieldSpin(FrameTiming* timing) __asm__("Fn_7100614DDC");  // 0x7100614DDC
-
-void* operator new(size_t size, const char* tag, void* heap);
 extern const char kHeapTag[] __asm__("g_71013B3A56");  // "NA(0)"
-
-struct SpinLock {
-    s32 mSpinCount;  // 0x00
-    s32 mLock;       // 0x04
-};
 
 inline void Lock(SpinLock* lock) {
     for (s32 i = 0;; i++) {
@@ -210,7 +203,7 @@ void LinkTargets(Self* self, EntityWorld* world) {
         }
         PrepareTargets(self->mTargets);
         FillTargets(self->mTargets, world, self, 0x8F04C951);
-        if ((self->mFlags & 0xF8) == 0xD8) {
+        if (IsActiveState(self->mFlags)) {
             ((ActiveList*)self->mTargets)->SetActive((ActiveWorld43F518*)world, self, true);
             StartTargets(self->mTargets, world, self);
             Targets* t = self->mTargets;

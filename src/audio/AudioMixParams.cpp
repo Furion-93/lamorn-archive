@@ -2,9 +2,7 @@
 // UpdateTimedFades, src/audio/AudioMixFades.cpp). Names are guesses.
 #include "audio/AudioSlot.h"
 #include "audio/SlotVoice.h"
-
-extern "C" float powf(float x, float y);
-extern "C" float logf(float x);
+#include "math/CMath.h"
 
 extern const f32 kDbScale;  // 0x71013BEA00, 0.05 (dB to a power of 10)
 

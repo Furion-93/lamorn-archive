@@ -5,9 +5,10 @@
 // bounds and the highest item are written to `out`, then every used type is handed to Fn_71002F6AFC.
 // The random numbers are a 1103515245 / 12345 LCG seeded with the cell index. Names are guesses.
 // M: equiv no difference at 100 % / 100 %, only weak notes on left-over registers at Fn_71002F6AFC.
+#include "math/MinMax.h"
 #include "math/Types.h"
-
-extern "C" void* memset(void* dst, int c, size_t n);
+#include "util/CString.h"
+#include "util/VirtualSlots.h"
 
 struct Box {
     f32 v[6];  // min x, y, z, max x, y, z
@@ -29,18 +30,7 @@ struct Grid {
     u8* mData;  // u16 per sample: kind byte, density byte; 0x60 samples per row
 };
 
-struct CellSource {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
+struct CellSource : VirtualSlots<11> {
     virtual Vec2 Origin(u32 id, const Key* key);            // +0x58
     virtual bool Bounds(u32 id, const Key* key, Box* box);  // +0x60
 };
@@ -219,7 +209,7 @@ void ScatterCell(Scatter* self, u32 id, Grid* grid, const Cell* cell, Result* ou
                             b->mUsed++;
                         }
                         f32 h = item->mHeight;
-                        top = h - top >= 0.0f ? h : top;
+                        top = Max(h, top);
                     }
                 }
                 x += self->mStep;

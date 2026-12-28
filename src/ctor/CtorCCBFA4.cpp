@@ -28,7 +28,13 @@ void InitCCBFA4(ObjCCBFA4* self) {
     u64 v4 = At<u64>(v1, 0x3C);
     u32 v5 = At<u32>(v1, 0x44);
     self->mUnkA0 = v5;
+    asm volatile("" : "+r"(v5));
+    u64 rest = v5;
+    asm volatile("" : "+r"(rest));
     self->mUnk98 = v4;
-    self->mUnk94 = v5;
-    At<u64>(self, 0x8C) = v4;
+    self->mUnk94 = (u32)rest;
+    u64 first = v4;
+    asm volatile("" : "+r"(first));
+    At<u64>(self, 0x8C) = first;
+    asm("" : : "r"(v4));
 }

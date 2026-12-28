@@ -1,10 +1,9 @@
 // Destroys an object holding three arena-backed arrays (the old buffer stays when it came from the
 // arena) and two shared blocks (count at +8, freed with the last release). Names are guesses.
+#include "memory/Alloc.h"
+#include "unk/InlineVec.h"
 #include "util/Heap.h"
 
-void Free(void* ptr);  // 0x7100002A38
-
-typedef u64 U64Align4 __attribute__((aligned(4)));
 struct Elem {
     U64Align4 mHead;
     u32 mTail;

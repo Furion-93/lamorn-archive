@@ -3,15 +3,10 @@
 // slot (moved in through SharedSlotSet::MoveFrom), then lets go of the lock. -> the id's index. The same
 // registry layout as GuidSlotHandle108120.cpp, here through a pointer. Names are guesses.
 #include "types.h"
+#include "memory/Alloc.h"
+#include "nn/os.h"
 #include "util/SharedPtr.h"
-
-namespace nn::os {
-void YieldThread();
-}
-
-struct FrameTiming;
-void WaitForLock(FrameTiming* timing);  // 0x7100057E44
-void Free(void* ptr);                   // 0x7100002A38
+#include "util/SpinWait.h"
 
 struct [[gnu::packed, gnu::aligned(4)]] Id5791B8 {
     u64 lo, hi;

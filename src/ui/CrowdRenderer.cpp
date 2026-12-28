@@ -10,10 +10,13 @@
 #include "ui/CrowdSounds.h"
 
 #include "ui/ComponentLinks.h"
+#include "ui/IdentityMatrix.h"
 #include "ui/ModelNodeDesc.h"
 #include "util/EmptyText.h"
 #include "util/ExitHandler.h"
 #include "util/FastMath.h"
+#include "util/StaticGuard.h"
+#include "util/VirtualSlots.h"
 
 extern u8 vt_CrowdSource[] __asm__("g_71017F9700");    // 0x71017F9700
 extern u8 vt_CrowdRenderer[] __asm__("g_71017F9740");  // 0x71017F9740
@@ -404,16 +407,8 @@ template <typename Call, typename Function>
 
 // --- Unload
 
-extern "C" int __cxa_guard_acquire(u64* guard);
-extern "C" void __cxa_guard_release(u64* guard);
-
 // a node, by what is known of its virtual functions
-struct NodeFunctions {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
-    virtual void V18();
-    virtual void V20();
+struct NodeFunctions : VirtualSlots<5> {
     virtual void OnUnload();  // +0x28
 };
 
@@ -454,7 +449,6 @@ void CrowdRenderer::SetActive(bool active) {
 
 void AssignIndices(CrowdList<u16>* self, const u16* begin,
                    const u16* end) __asm__("_Z10Init191DC0P9Obj191DC0mm");  // 0x7100191DC0
-extern const Mtx34 kIdentity __asm__("g_71013C0168");                       // 0x71013C0168
 
 // M: 98 %; the original copies the matrices with memcpy
 // 0x7100191B9C

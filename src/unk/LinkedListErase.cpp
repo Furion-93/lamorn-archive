@@ -2,6 +2,7 @@
 // the next node (and the list), and erase from a list picked by the node's bucket index. Names are
 // guesses.
 #include "types.h"
+#include "unk/LoadNext.h"
 
 struct LinkNode8 {
     u64 unk00;
@@ -30,12 +31,6 @@ struct BucketNode30 {
     u8 unk18[0x18];
     s16 mBucket;          // 0x30
 };
-
-// the original reads the next link again after every store through a node
-template <typename Node>
-[[gnu::always_inline]] inline Node* LoadNext(Node* node) {
-    return *(Node* volatile*)&node->mNext;
-}
 
 template <typename Node>
 struct LinkList {

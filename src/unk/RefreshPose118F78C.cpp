@@ -1,5 +1,6 @@
 // Sets a dirty flag and refreshes a cached 0x60-byte state from a virtual getter. Names are guesses.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
 typedef f32 F32x2 __attribute__((ext_vector_type(2)));
 
@@ -16,13 +17,7 @@ struct State {
     }
 };
 
-struct Source {
-    virtual void UnkF00();
-    virtual void UnkF08();
-    virtual void UnkF10();
-    virtual void UnkF18();
-    virtual void UnkF20();
-    virtual void UnkF28();
+struct Source : VirtualSlots<6> {
     virtual State Get(void* ctx);  // +0x30
 };
 

@@ -1,12 +1,13 @@
 // CElapsedTimeComponent: tells the listener whether it is under way: not while it is inactive, stopped or at its end;
 // always while it is running; when idle, if some time has passed already. Names are guesses.
+#include "game/ComponentState.h"
 #include "math/Constants.h"
 #include "ui/ElapsedTimeComponent.h"
 
 // built for size in the original ([[gnu::cold]] = -Os): the notify calls share their tail
 // 0x7100FACF9C
 [[gnu::cold]] void CElapsedTimeComponent::ReportProgress() {  // hot
-    if ((mFlags & 0xF8) != 0xD8) {
+    if (!IsActiveState(mFlags)) {
         Notify(false);
         return;
     }

@@ -2,18 +2,9 @@
 // File system requests: an FsThread pops them from its FsQueue (one list per priority) and runs them;
 // threads that wait for a request park an FsWaiter with its id. Names are guesses.
 #include "main/Thread.h"
+#include "nn/os.h"
 #include "util/Heap.h"
 #include "util/TList.h"
-
-namespace nn::os {
-struct MutexType;
-struct ConditionVariableType;
-void BroadcastConditionVariable(ConditionVariableType* cond);
-void WaitConditionVariable(ConditionVariableType* cond, MutexType* mutex);
-void FinalizeConditionVariable(ConditionVariableType* cond);
-void SignalLightEvent(LightEventType* event);
-void FinalizeLightEvent(LightEventType* event);
-}  // namespace nn::os
 
 // what Process reports besides the result code
 struct FsRequestInfo {

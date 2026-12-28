@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "game/EntityLookup.h"
 #include "util/RawMemory.h"
 
 struct Elem10 {
@@ -18,46 +19,33 @@ struct Obj9AF910 {
     u32 mUnk780;  // 0x780
 };
 
-u64 Get9AF910(Obj9AF910* self, u8* a1, u64 a2, u64 a3, u64 a4);
+u64 Get9AF910(Obj9AF910* self, u8* a1, u64 a2, u32 a3, u64 a4) __asm__("_Z9Get9AF910P9Obj9AF910Phmmm");
 
 // 0x71009AF910
-u64 Get9AF910(Obj9AF910* self, u8* a1, u64 a2, u64 a3, u64 a4) {
-    u32 v0 = self->mUnk90;
-    if ((u32)(v0 + 1) == 0) {
+u64 Get9AF910(Obj9AF910* self, u8* a1, u64 a2, u32 a3, u64 a4) {
+    EntityEntry* table = ((EntityWorld*)a1)->mEntries;
+    u32 handle = self->mUnk90;
+    if (handle == 0xFFFFFFFF)
         return 3;
-    }
-    u64 t0 = (u32)v0 & 0x1FFFFu;
-    u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t0];
-    u64 v1 = At<u64>(t2, 0);
-    if (v1 == 0) {
+    u64 e = (u64)table[handle & 0x1FFFF].mEntity;
+    if (e == 0)
         return 3;
-    }
-    if (At<u32>(v1, 0x18) != v0) {
+    if (At<u32>(e, 0x18) != handle)
         return 3;
-    }
-    if ((At<u8>(v1, 0x1C) & 6) != 2) {
+    if ((At<u8>(e, 0x1C) & 6) != 2)
         return 3;
-    }
-    u64 v4 = At<u64>(v1, 0);
-    u64 r0 = ((u64 (*)(u64))At<u64>(v4, 0x10))(v1);
-    if ((u32)r0 != 0xA60A6693u) {
+    if (((u32 (*)(u64))VtableEntry(e, 0x10))(e) != 0xA60A6693)
         return 3;
-    }
-    u32 v6 = self->mUnk780;
-    u32 v7 = self->mUnk770;
-    u64 v8 = self->mUnk778;
-    u64 t4 = (u64)(v8 + ((u64)v6 << 4));
-    u64 t5 = (u64)((((s32)v6 < (s32)v7) ? (s32)v6 > (s32)0xFFFFFFFFu : 0) ? t4 : (u64)((u8*)self + 0x760));
-    u64 v9 = At<u64>(t5, 0x8);
-    if (v9 == 0) {
+    u64 index = (u32)self->mUnk780;
+    u32 count = self->mUnk770;
+    bool inside = ((s32)index < (s32)count) & ((s32)index > -1);
+    u64 item = self->mUnk778 + (index << 4);
+    u64 state = At<u64>(inside ? item : (u64)self + 0x760, 0x8);
+    if (state == 0)
         return 3;
-    }
-    u64 t8 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)self->mUnk88 & 0x1FFFFu)];
-    u64 v11 = At<u64>(t8, 0);
-    u64 v12 = At<u64>(v11, 0);
-    ((void (*)(u64))At<u64>(v12, 0x10))(v11);
-    u64 t9 = (u64)a2 & 0xFFFFFFFFull;
-    u64 v15 = At<u64>(v11, 0x2E8);
-    u64 v16 = At<u64>(At<u64>(v9, 0), 0x20);
-    return ((u64 (*)(u64, u64, u64, void*, u64, u64, u64, u64))v16)(v9, v15, v1, a1, t9, (u64)(u32)a3, a4, v16);
+    u64 owner = (u64)table[self->mUnk88 & 0x1FFFF].mEntity;
+    ((void (*)(u64))VtableEntry(owner, 0x10))(owner);
+    u64 method = (u64)VtableEntry(state, 0x20);
+    return ((u64 (*)(u64, u64, u64, void*, u64, u32, u64))method)(state, At<u64>(owner, 0x2E8), e, a1,
+                                                                 (u64)a2 & 0xFFFFFFFF, a3, a4);
 }

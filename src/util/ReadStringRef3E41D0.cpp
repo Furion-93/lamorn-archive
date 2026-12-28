@@ -4,10 +4,9 @@
 // Status M: the original branches for the clamped substring bounds (rare blocks at the end) where clang
 // selects, and inverts the byte-order selects (as PutU32Pair92C494); a profile turns the swaps into branches.
 #include "game/InputStream.h"
+#include "memory/Alloc.h"
 #include "util/RefCounted.h"
 #include "util/StringTable3E41D0.h"
-
-void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
 
 extern u8 g_71013BF994;  // 0x71013BF994, ""
 

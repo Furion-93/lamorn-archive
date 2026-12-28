@@ -1,5 +1,6 @@
 // Real roots of a*x^2 + b*x + c = 0, in ascending order; falls back to the linear case when a is
 // tiny. Returns the number of roots. Names are guesses.
+#include "math/Near.h"
 #include "util/FastMath.h"
 
 s32 SolveQuadratic(f32* roots, f32 a, f32 b, f32 c);  // 0x710047AB20
@@ -9,8 +10,8 @@ s32 SolveQuadratic(f32* roots, f32 a, f32 b, f32 c);  // 0x710047AB20
 // 0x710047AB20
 s32 SolveQuadratic(f32* roots, f32 a, f32 b, f32 c) {
     s32 count;
-    if (__builtin_fabsf(a) < 1.1920929e-7f) {
-        if (__builtin_fabsf(b) < 1.1920929e-7f) {  // cold
+    if (__builtin_fabsf(a) < kFloatEpsilon) {
+        if (__builtin_fabsf(b) < kFloatEpsilon) {  // cold
             count = 0;  // cold
         } else {
             roots[0] = -c / b;  // cold

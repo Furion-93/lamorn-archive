@@ -9,8 +9,7 @@
 // given there): REAL-EQUAL apart from weak notes on stale frame bytes (the clip's out buffer, planes past the
 // count) at 93 % / 89 % in 128 states, 17/24 mutations noticed (the others only behind that out-buffer note).
 #include "types.h"
-
-extern "C" void* memcpy(void* dst, const void* src, size_t n);
+#include "util/CString.h"
 
 struct Point {
     f32 v[3];

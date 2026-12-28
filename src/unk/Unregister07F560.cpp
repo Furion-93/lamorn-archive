@@ -2,11 +2,9 @@
 // guesses.
 #include "types.h"
 #include "util/OwnedObject.h"
+#include "util/VirtualSlots.h"
 
-struct EntryListener {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
+struct EntryListener : VirtualSlots<3> {
     virtual void OnRemove(void* key, void* entry);  // +0x18
 };
 

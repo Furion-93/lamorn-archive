@@ -1,7 +1,7 @@
 // build-flags: -fno-builtin-memcpy
-// Per-frame update of a beam component (type 0x56ADBAB3, very probably a beam or ray: this name and all others are
-// guesses): curves over time give its length (growing at the start, at its end value while it runs, capped by
-// mMaxLength) and its width (with a curve of its own while it stops). A beam with a length is traced; when it hits
+// Per-frame update of a beam component (type kVariableTargetClass, very probably a beam or ray: this name and all
+// others are guesses): curves over time give its length (growing at the start, at its end value while it runs, capped
+// by mMaxLength) and its width (with a curve of its own while it stops). A beam with a length is traced; when it hits
 // something, the effect is placed there (turned along the normal when asked for, started again when the hit jumped
 // farther than mRestartDistance), the hit sound follows it, the start sound ends, and the connections 0x290E4E8E (once)
 // and 0x1BD630B4 (every frame) fire. When it hits nothing, 0x94EE8B98 fires once and effect and hit sound end.
@@ -11,15 +11,17 @@
 #include "audio/AudioSlot.h"
 #include "audio/AudioVec.h"
 #include "game/EntityWorld.h"
+#include "math/CurveValue.h"
 #include "math/Functions.h"
+#include "math/MatrixMath.h"
+#include "math/Near.h"
 #include "math/Transform.h"
 #include "ui/Component.h"
+#include "util/VirtualSlots.h"
 
 enum BeamState { kBeamStarting, kBeamRunning, kBeamStopping, kBeamOff };
 
 extern const f32 kLengthEps __asm__("g_71013BEEAC");  // 0x71013BEEAC, 1e-5
-
-f32 EvaluateCurveRaw(const void* curve, f32 x, const void* cache);  // 0x7100018C20
 
 struct JobTarget {
     u8 unk00[0x178];
@@ -59,12 +61,7 @@ struct AnchorRef {
     }
 };
 
-struct JobList {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
-    virtual void V18();
-    virtual void V20();
+struct JobList : VirtualSlots<5> {
     virtual void Start(EntityInfo* entity, StateContext* ctx, u32 one, AnchorRef* anchor, u32 one2, u32 zero,
                        OptMatrix* frame);  // +0x28
     virtual void Stop(s32 arg);                  // +0x30
@@ -98,7 +95,7 @@ struct CurveParam {
     f32 mMin;       // 0x20
     f32 mMax;       // 0x24
     u8 _28[2];
-    s8 mMode;       // 0x2A: 1 clamp, 2 wrap
+    s8 mMode;       // 0x2A, SoundCurve::RangeMode
     u8 _2B[5];
 
     f32 EndTime() const { return mKeyCount ? *(const f32*)(mKeys + (s64)(mKeyCount - 1) * 0x1C) : 0.0f; }
@@ -166,18 +163,18 @@ namespace {
 inline f32 Sample(const CurveParam* c, f32 t) {
     f32 v = EvaluateCurveRaw(c, t, nullptr);
     switch (c->mMode) {
-    case 1:
+    case SoundCurve::kClamp:
         v = c->mMin - v >= 0.0f ? c->mMin : v;
         v = v - c->mMax >= 0.0f ? c->mMax : v;
         break;
-    case 2: {
+    case SoundCurve::kWrap: {
         f32 lo = c->mMin, hi = c->mMax;
         f32 range = hi - lo;
         if (range <= 0.0f) {
             v = lo;
-        } else if (v > hi + 1.1920929e-7f) {
+        } else if (v > hi + kFloatEpsilon) {
             v -= range * (f32)((s32)((v - hi) / range) + 1);
-        } else if (v < lo + -1.1920929e-7f) {
+        } else if (v < lo + -kFloatEpsilon) {
             s32 n = (s32)((v - lo) / range);
             v += range * (f32)((n < 0 ? -n : n) + 1);
         }
@@ -277,9 +274,9 @@ void UpdateBeam(Beam* self, StateContext* ctx) {
                     memcpy(at.m, frame.m, sizeof(at.m));
                     if (p->mAlongNormal && normal.mValid &&
                         (normal.x != 0.0f || normal.y != 0.0f || normal.z != 0.0f)) {
-                        AudioVec3 from = {at.m[0][3], at.m[1][3], at.m[2][3]};
+                        AudioVec3 from = PositionOf(at);
                         AudioVec3 to = {normal.x + at.m[0][3], normal.y + at.m[1][3], normal.z + at.m[2][3]};
-                        AudioVec3 up = {at.m[0][1], at.m[1][1], at.m[2][1]};
+                        AudioVec3 up = UpOf(at);
                         *(Matrix34*)at.m = LookAt(&from, &to, &up, 1.9073486e-06f);
                     }
                     JobList* j = self->mEffect;
@@ -308,9 +305,9 @@ void UpdateBeam(Beam* self, StateContext* ctx) {
                 r.mHandle = slot;  // the copy the call gets, in the result's place as in the original
                 SetSlotFrame(&r.mHandle, 3, &frame);
             }
-            if (self->mSoundState == 1 && IsSlotPlayingInline(&self->mMainSlot)) {
+            if (self->mSoundState == kBeamRunning && IsSlotPlayingInline(&self->mMainSlot)) {
             } else {
-                self->mSoundState = 1;
+                self->mSoundState = kBeamRunning;
                 if (IsSlotPlayingInline(&self->mMainSlot))
                     FinishAudioSlot(&self->mMainSlot);
             }
@@ -346,8 +343,8 @@ void UpdateBeam(Beam* self, StateContext* ctx) {
             self->mHasEffectPos = false;
         }
     }
-    if (self->mHasHitSound && self->mHitSlot != 0xFFFFFFFF)
+    if (self->mHasHitSound && self->mHitSlot != AudioSlot::kNoSlot)
         FinishAudioSlot(&self->mHitSlot);
     if (self->mState == kBeamStopping)
-        return SetBeamSound(self, ctx, 2);
+        return SetBeamSound(self, ctx, kBeamStopping);
 }

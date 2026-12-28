@@ -1,8 +1,8 @@
 // Acquiring the hardware voices of a sound (from Sound::Play): the sound's voice index array grows to
 // the count, then each entry gets a free voice slot. Names are guesses.
 #include "audio/AudioEngine.h"
-
-extern "C" void* memset(void* dst, int c, size_t n);
+#include "util/CString.h"
+#include "util/VirtualSlots.h"
 
 namespace nn::audio {
 enum SampleFormat : s32 {};
@@ -93,23 +93,11 @@ struct SoundVoiceInfo {
 extern const SoundVoiceInfo kNoVoiceInfo;  // 0x71013C19FC
 
 // the wave buffer pool of the engine (AudioEngine +0x230)
-struct WaveBufferPool {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
+struct WaveBufferPool : VirtualSlots<5> {
     virtual void* Get(s64 offset, void* buffer, s32 alignment);  // +0x28
 };
 
-struct SoundSourceVoices {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
+struct SoundSourceVoices : VirtualSlots<7> {
     virtual u8 Format();      // +0x38: 0 adpcm, 1 pcm16, else pcm8
     virtual u8* Info();       // +0x40
 };
@@ -140,7 +128,7 @@ bool AllocSoundVoices(AudioEngine* engine, Sound* sound, s32 count) {
                 if (index + 1 == slots)
                     goto fail;
             }
-            slot->mState = 8;
+            slot->mState = VoiceSlot::Reserved;
             nn::audio::VoiceType* voice = &engine->mVoiceTypes.mPtr[index];
             void* buffer;
             u64 size;

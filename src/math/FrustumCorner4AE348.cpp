@@ -1,9 +1,8 @@
 // The distance from the eye to a corner of the near plane; GetCameraRadius (0x71004AFAA0) is the same with a lower
 // limit. Names are guesses.
 #include "camera/View.h"
+#include "math/CMath.h"
 #include "util/FastMath.h"
-
-extern "C" f32 tanf(f32 x);
 
 struct Owner {
     f32 GetNearCornerDistance(const void* world, const CameraLens* lens) const

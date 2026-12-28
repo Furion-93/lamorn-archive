@@ -1,12 +1,10 @@
 // The memory debug option names of -preserveMemoryDebugOptions / -excludeMemoryDebugOptions /
 // -includeMemoryDebugOptions ("Asset|Bounds|..."). Names are guesses.
 #include "types.h"
+#include "util/CString.h"
 
 extern "C" {
-size_t strlen(const char* str);
 size_t strcspn(const char* str, const char* reject);
-char* strncpy(char* dst, const char* src, size_t count);
-int strcmp(const char* a, const char* b);
 }
 
 struct MemoryDebugOption {

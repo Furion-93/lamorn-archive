@@ -2,14 +2,11 @@
 // a value and a 20-byte id: enum references go through the enum table of the owner's target
 // (TargetEnum), the value read as a float; plain ones carry the value themselves. -1 when the
 // reference is empty or the enum value is unknown. Names are guesses.
+#include "ui/ScriptEvents.h"
 #include "util/DefaultId20.h"
 
 struct EntityWorld;
 struct Owner;
-struct OptionalU32 {
-    u32 value;
-    u8 has;  // bool in TargetEnumA620DC.cpp; the original tests the whole byte here
-};
 OptionalU32 TargetEnum(Owner* o, EntityWorld* world, u32 value)
     __asm__("_Z16TargetEnumA620DCP11OwnerA620DCP11EntityWorldj");  // 0x7100A620DC
 

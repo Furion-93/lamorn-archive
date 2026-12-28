@@ -1,6 +1,7 @@
 // Scores 3 when the owner's position lies within 30 degrees of the target's facing direction in the
 // XZ plane (WithinAngle2D inline, src/math/ConeTest.cpp), otherwise 0. Names are guesses.
 #include "types.h"
+#include "util/StaticGuard.h"
 
 struct Xform {
     f32 mRightX;  // 0x00
@@ -23,9 +24,6 @@ struct Self {
     u8 unk00[0x20];
     Body* mBody;  // 0x20
 };
-
-extern "C" int __cxa_guard_acquire(u64* guard);
-extern "C" void __cxa_guard_release(u64* guard);
 
 // the function-local static (30 degrees in radians) and its guard
 extern f32 gHalfAngle __asm__("g_71018EAFF8");

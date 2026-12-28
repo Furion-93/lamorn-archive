@@ -5,6 +5,7 @@
 // equiv.py: 100 % / 100 % covered in 52 inputs, 0 different (only stack addresses and the unset s1..s3 of the
 // InitDEB694 calls, which the original leaves unset too).
 #include "ui/NodeScope.h"
+#include "util/VirtualSlots.h"
 
 extern const f64 kSecondsPerTick __asm__("g_71013BF338");  // 0x71013BF338
 
@@ -72,11 +73,7 @@ enum NodeFlags : u32 {
     kStateStarting = 0x1000,
 };
 
-struct Node {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
-    virtual void V18();
+struct Node : VirtualSlots<4> {
     virtual NodeSource* GetSource();  // +0x20
     u8 _08[0x10];
     NodeChannels* mChannels;  // 0x18

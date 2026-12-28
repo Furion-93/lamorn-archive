@@ -4,6 +4,7 @@
 // Status U: generated equiv 47 %; synth states (tools/synth/HasFarTargetCF3818.py, --real --no-step-in --real-x0
 // 340E196) 96 %, 0 different, broken group/state/distance checks caught.
 #include "ai/Aberax.h"
+#include "game/ComponentTypes.h"
 
 struct EntityLinks;
 s32 FindLinkedTarget(
@@ -27,7 +28,7 @@ bool ShouldJump(Aberax* self, EntityWorld* world) {
         EntityBase* e = table[SlotOf(h)].mEntity;  // warm 300
         if (!e || e->mHandle != h || !IsAlive(e))  // warm 300
             continue;
-        if (e->GetTypeId() != kAberaxWeakPointClass)  // warm 300
+        if (e->GetTypeId() != kTypeAberaxWeakPoint)  // warm 300
             continue;
         WeakPoint* point = (WeakPoint*)e;  // warm 300
         if (!IsActive(point))              // warm 300

@@ -3,6 +3,7 @@
 // waits for and of the jobs that wait for it. Jobs are queued on the lanes of a JobQueue
 // (render/RenderDevice.h) and run by JobQueue::Run. Names are guesses.
 #include "memory/Alloc.h"
+#include "util/Bytes.h"
 #include "util/Heap.h"
 #include "util/SharedHandle.h"
 
@@ -120,8 +121,6 @@ struct JobFunctionNoOps : JobFunctionOps {
     void Unk00() override;
     void Destroy(void* storage) override;  // Fn_7100D5067C, empty
 };
-
-void CopyMemory(void* dst, const void* src, size_t size);  // 0x7100022260
 
 // 0x80 bytes, vtable 0x7101775100: a pooled job that runs a callable
 class Job : public JobBase {

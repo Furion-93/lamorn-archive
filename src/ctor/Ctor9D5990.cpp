@@ -67,10 +67,14 @@ void Fn_71009D5990(Obj9D5990* self) {
     At<u64>(self, 0xCC) = 0;
     Fn_7100A6E47C((u8*)self + 0xD8);
     self->mUnk198 = 0;
-    self->mUnk1A0 = 0;
+    asm("");
+    asm("");
     self->mUnk178 = 0xFFFFFFFF;
-    At<u64>(self, 0x17C) = 0;
-    At<u64>(self, 0x184) = 0;
-    At<u64>(self, 0x18C) = 0;
-    At<u64>(self, 0x194) = 0;
+    u8* at = (u8*)self + 0x178;
+    asm volatile("" : "+r"(at));
+    self->mUnk1A0 = 0;
+    At<u64>(at, 4) = 0;
+    At<u64>(at, 0xC) = 0;
+    At<u64>(at, 0x14) = 0;
+    At<u64>(at, 0x1C) = 0;
 }

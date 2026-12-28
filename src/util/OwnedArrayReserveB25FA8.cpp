@@ -3,8 +3,6 @@
 #include "memory/Alloc.h"
 #include "util/HeapArray.h"
 
-void Free(void* ptr);  // 0x7100002A38
-
 struct OwnedItem {
     s32 mCount;     // 0x00
     s32 mCapacity;  // 0x04

@@ -11,6 +11,7 @@
 #include "unk/ParamSet.h"
 #include "util/NameHash.h"
 #include "util/RefCounted.h"
+#include "util/VirtualSlots.h"
 
 extern const u32 kNoParam __asm__("g_71013CE3C0");  // 0xFFFFFFFF
 extern const u32 gMessageXdel __asm__("g_71019C7180");  // 'XDEL', removes the component
@@ -39,26 +40,8 @@ struct Handle {
     u64 mHandle;
     u64 _08[2];
 };
-class AnimTarget {
+class AnimTarget : public VirtualSlots<18> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
-    virtual void Unk70();
-    virtual void Unk78();
-    virtual void Unk80();
-    virtual void Unk88();
     virtual Handle Listen(const BoundCallback& cb);  // 0x90
 };
 

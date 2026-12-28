@@ -1,21 +1,17 @@
 // More small helpers with many exact copies (dupes.py). Names are guesses.
 #include "game/AssetRef.h"
+#include "memory/Alloc.h"
+#include "util/PlacementNew.h"
 #include "util/RefCounted.h"
+#include "util/VirtualSlots.h"
 
-void Free(void* ptr);  // 0x7100002A38
-inline void* operator new(size_t, void* where) noexcept {
-    return where;
-}
 struct Component;
 void DestroyComponent(Component* self) __asm__("Fn_71002ED5C4");  // 0x71002ED5C4
 void BaseDtor(void* self) __asm__("Fn_710011E2D8");               // 0x710011E2D8
 
 // --- 0x7100E8DC78 (27 exact copies): forward to vtable slot +0x18, dropping the third argument
-class Forward18 {
+class Forward18 : public VirtualSlots<3> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
     virtual void* Call(void* a, void* c, void* d);  // +0x18
 };
 
@@ -122,13 +118,8 @@ struct Result {
     Result(const Result& other);
     ~Result();
 };
-class Source {
+class Source : public VirtualSlots<5> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
     virtual Result Get(void* holder);  // +0x28
 };
 struct Holder {
@@ -302,7 +293,6 @@ void MoveAssignOptAsset(OptAsset* self, OptAsset* other) {
 }
 
 // --- 0x71005B5180 (6 exact copies): create a 0x78-byte object from two arguments, returned as an owner
-void* operator new(size_t size, const char* tag, void* heap);  // 0x710001B840
 struct Made;
 void ConstructMade(Made* obj, void* a, void* b) __asm__("Fn_71006AFCC4");
 struct Owner {

@@ -4,21 +4,23 @@
 #include <arm_neon.h>
 
 #include "audio/AudioVec.h"
+#include "audio/Curve.h"
 #include "camera/BikeCamera.h"
 #include "game/EntityWorld.h"
+#include "math/CMath.h"
+#include "math/CurveValue.h"
 #include "math/Directions.h"
+#include "math/MatrixMath.h"
+#include "math/Near.h"
 #include "math/Types.h"
 #include "math/Vectors.h"
 #include "util/Product.h"
-
-extern "C" float acosf(float);
 
 struct Bike {
     u8 mUnk00[0x768];
     f32 mValue;  // 0x768
 };
 
-f32 EvaluateCurveRaw(const void* curve, f32 x, const void* cache);
 struct Angles1F3140 {
     f32 pitch, yaw, roll;
     Angles1F3140() {}
@@ -36,7 +38,7 @@ static inline FollowedPlayer* FindPlayer(EntityWorld* world, u32 h) {
         return nullptr;
     FollowedPlayer* player = (FollowedPlayer*)world->mEntries[SlotOf(h)].mEntity;
     if (!player || player->mHandle != h || !IsAlive(player) || player->GetFamily() != kPlayerBaseClass ||
-        player->GetTypeId() != kPlayerClass)
+        player->GetTypeId() != kTypePlayer)
         return nullptr;
     return player;
 }
@@ -53,7 +55,7 @@ static inline f32 YawOf(const AudioVec3& d) {
     AudioVec3 f = NormalizedInline(d);
     AudioVec3 up = {0.0f, 1.0f, 0.0f};
     f32 a = 0.0f;
-    if (!(__builtin_fabsf(__builtin_fabsf(vec::Dot(f, up)) - 1.0f) < kEpsilon)) {
+    if (!IsNear(__builtin_fabsf(vec::Dot(f, up)), 1.0f, kEpsilon)) {
         AudioVec3 flat = {f.x, 0.0f, f.z};
         AudioVec3 h = NormalizedOrZero(flat);
         AudioVec3 fwd = {0.0f, 0.0f, 1.0f};
@@ -71,17 +73,17 @@ static inline f32 YawOf(const AudioVec3& d) {
 }
 
 static inline f32 ShapeCurveValue(const BikeCameraSettings* settings, f32 v) {
-    if (settings->mCurveMode == 1) {
+    if (settings->mCurveMode == SoundCurve::kClamp) {
         v = Max(settings->mCurveMin, v);
         v = Min(v, settings->mCurveMax);
-    } else if (settings->mCurveMode == 2) {
+    } else if (settings->mCurveMode == SoundCurve::kWrap) {
         f32 lo = settings->mCurveMin, hi = settings->mCurveMax;
         f32 range = hi - lo;
         if (range <= 0.0f) {
             v = lo;
-        } else if (v > hi + 1.1920929e-07f) {
+        } else if (v > hi + kFloatEpsilon) {
             v = v - range * (f32)((s32)((v - hi) / range) + 1);
-        } else if (v < lo + -1.1920929e-07f) {
+        } else if (v < lo + -kFloatEpsilon) {
             s32 n = (s32)((v - lo) / range);
             if (n < 0)
                 n = -n;
@@ -127,7 +129,7 @@ void StartBikeCamera(BikeCamera* self, u8* worldBytes, u64 unused, u8* playerHan
     if (FollowedPlayer* player = FindPlayer(world, *handle)) {
         Matrix34& m = locals.m;
         m = player->mMatrix;
-        Bike* bike = (Bike*)FindTypedEntityTwiceOnce(world, player->mParams->GetCounted(kBikeClass), kBikeClass);
+        Bike* bike = (Bike*)FindTypedEntityTwiceOnce(world, player->mParams->GetCounted(kTypeBike), kTypeBike);
         if (bike)
             FollowBike(self->mBikeLink, &m, bike->mValue);
         u32 frame = world->mFrame;
@@ -143,9 +145,7 @@ void StartBikeCamera(BikeCamera* self, u8* worldBytes, u64 unused, u8* playerHan
         }
         Vec3 p = GetPosition(player, world, 0);
         AudioVec3& direction = locals.direction;
-        direction.x = m.m[0][2];
-        direction.y = m.m[1][2];
-        direction.z = m.m[2][2];
+        direction = ForwardOf(m);
         if (focused) {
             f32 offset = self->mFocusOffset;
             AudioVec3 d = {focus.x - (p.x + Product(offset, direction.x)),
@@ -218,9 +218,7 @@ void StartBikeCamera(BikeCamera* self, u8* worldBytes, u64 unused, u8* playerHan
                 self->mYaws[0] = y;
                 self->mYaws[2] = y;
                 self->mYaws[3] = y;
-                self->mForward.x = r.m[0][2];
-                self->mForward.y = r.m[1][2];
-                self->mForward.z = r.m[2][2];
+                self->mForward = ForwardOf(r);
                 AudioVec3& forward = locals.forward;
                 forward = NormalizedOrZero(self->mForward);
                 SetViewDirection(&self->mView, &forward, &player->mMatrix);
@@ -228,12 +226,8 @@ void StartBikeCamera(BikeCamera* self, u8* worldBytes, u64 unused, u8* playerHan
             }
         }
         Vec3 p = GetPosition(player, world, 0);
-        self->mPlayerPos.x = p.x;
-        self->mPlayerPos.y = p.y;
-        self->mPlayerPos.z = p.z;
+        self->mPlayerPos = p;
     }
     self->mIsReady = true;
-    self->mViewPos.x = view.m[0][3];
-    self->mViewPos.y = view.m[1][3];
-    self->mViewPos.z = view.m[2][3];
+    self->mViewPos = PositionOf(view);
 }

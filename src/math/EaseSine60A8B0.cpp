@@ -4,17 +4,16 @@
 // like it ([[gnu::cold]]: the constants are loaded from memory). Names are guesses.
 // Status M: equiv no difference (70 %; the angle wrap cannot run for t in [0, 1]). The original keeps
 // the equal-bounds path out of line and schedules the polynomial differently.
+#include "math/MinMax.h"
+#include "math/Near.h"
 #include "types.h"
-
-static inline f32 Min(f32 a, f32 b) { return a - b >= 0.0f ? b : a; }
-static inline f32 Max(f32 a, f32 b) { return a - b >= 0.0f ? a : b; }
 
 static inline f32 Ratio(f32 a, f32 mid, f32 b) {
     f32 lo = Min(a, b);
     f32 hi = Max(a, b);
-    if (__builtin_fabsf(hi - lo) < 1e-5f)
+    if (IsNear(hi, lo, 1e-5f))
         return 1.0f;
-    f32 c = Min(Max(lo, mid), hi);
+    f32 c = Clamp(mid, lo, hi);
     return (c - lo) / (hi - lo);
 }
 

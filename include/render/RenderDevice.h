@@ -4,6 +4,7 @@
 // keeps. Names are guesses.
 #include "main/MainLoop.h"
 #include "main/Thread.h"
+#include "nn/os.h"
 #include "util/Mutex.h"
 #include "util/SharedPtr.h"
 #include "jobs/LockFreeQueue.h"
@@ -13,30 +14,6 @@
 #endif
 
 // --- worker threads (RenderBase, JobSystem) ---
-
-namespace nn::os {
-struct EventType {
-    u64 storage[5];
-};
-enum EventClearMode {
-    EventClearMode_ManualClear = 0,
-    EventClearMode_AutoClear = 1,
-};
-struct MultiWaitHolderType {
-    u64 storage[8];
-};
-struct MultiWaitType {
-    u64 storage[6];
-};
-void InitializeEvent(EventType* event, bool signaled, EventClearMode mode);
-void InitializeMultiWait(MultiWaitType* multiWait);
-void InitializeMultiWaitHolder(MultiWaitHolderType* holder, EventType* event);
-void SetMultiWaitHolderUserData(MultiWaitHolderType* holder, uintptr_t data);
-void LinkMultiWaitHolder(MultiWaitType* multiWait, MultiWaitHolderType* holder);
-void UnlinkAllMultiWaitHolder(MultiWaitType* multiWait);
-void FinalizeMultiWaitHolder(MultiWaitHolderType* holder);
-void FinalizeMultiWait(MultiWaitType* multiWait);
-}  // namespace nn::os
 
 // 0x28 bytes
 struct Event {

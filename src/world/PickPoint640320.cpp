@@ -13,9 +13,8 @@
 #include <arm_neon.h>
 
 #include "audio/AudioVec.h"
+#include "math/CMath.h"
 #include "math/Vectors.h"
-
-extern "C" f32 acosf(f32);
 
 extern const f32 kYawMin __asm__("g_71013BEB2C");
 extern const f32 kYawMax __asm__("g_71013BED30");  // pi
@@ -64,13 +63,13 @@ AudioVec3 Compute(Obj640320* obj, const AudioVec3* alt, const AudioVec3* from, v
 // the heading of `n` (normalized) around +y from +z, in [0, 2pi); 0 when it points straight up or down
 [[gnu::always_inline]] inline f32 YawOf(const AudioVec3& n) {
     const AudioVec3 up = {0.0f, 1.0f, 0.0f};
-    if (__builtin_fabsf(__builtin_fabsf(n.x * up.x + n.y * up.y + n.z * up.z) + -1.0f) < kEpsilon)
+    if (__builtin_fabsf(__builtin_fabsf(Dot(n, up)) + -1.0f) < kEpsilon)
         return 0.0f;
     AudioVec3 flat = {n.x, 0.0f, n.z};
     AudioVec3 h = SafeNormalized(flat);
     const AudioVec3 fwd = {0.0f, 0.0f, 1.0f};
     f32 side = fwd.z * h.x - fwd.x * h.z;
-    f32 a = acosf(vec::ClampSigned(h.x * fwd.x + h.y * fwd.y + h.z * fwd.z));
+    f32 a = acosf(vec::ClampSigned(Dot(h, fwd)));
     if (side < 0.0f)
         a = -a;
     a = vec::Clamp(a, kYawMin, kYawMax);
@@ -140,21 +139,21 @@ AudioVec3 PickPoint(Obj640320* obj, const AudioVec3* from, const AudioVec3* alt,
     }
     AudioVec3 third = r3.mPos;
     AudioVec3 c = Compute(obj, alt, from, a4, target, &a7, a5, a6, ctx, s8, f0, f1, f2);
-    AudioVec3 dc = vec::Sub(c, *from);
+    AudioVec3 dc = c - *from;
     AudioVec3 d1;
     if (cached)
-        d1 = vec::Sub(first, *from);
-    AudioVec3 d3 = vec::Sub(third, *from);
+        d1 = first - *from;
+    AudioVec3 d3 = third - *from;
     f32 lenC = Length(dc);
     f32 len3 = Length(d3);
     f32 len1 = cached ? Length(d1) : 0.0f;
-    f32 longest = lenC - len3 >= 0.0f ? lenC : len3;
-    longest = longest - len1 >= 0.0f ? longest : len1;
+    f32 longest = Max(lenC, len3);
+    longest = Max(longest, len1);
     AudioVec3 best;
     if (take && len3 >= longest * kTakeShare) {
         best = third;
     } else {
-        AudioVec3 dt = vec::Sub(*target, *from);
+        AudioVec3 dt = *target - *from;
         f32 ref = CanNormalize(dt) ? YawOf(NormalizedInline(dt)) : 0.0f;
         f32 diffC = YawDiff(Yaw(dc), ref);
         f32 diff3 = YawDiff(Yaw(d3), ref);

@@ -1,5 +1,6 @@
-// Passes the object behind the first linked entity of kind g_71019EB814, link type 0x327E6E8A and
-// type 0x0C7DA72D on to Fn_7100191968 (as SendFirstLinked128EF8C). Names are guesses.
+// Passes the object behind the first linked entity of kind g_71019EB814, link type kPlayerPartClass and
+// type kTypeGunArm on to Fn_7100191968 (as SendFirstLinked128EF8C). Names are guesses.
+#include "game/ComponentTypes.h"
 #include "world/FirstLinked.h"
 
 extern u32 g_71019EB814;  // 0x71019EB814
@@ -17,6 +18,6 @@ void SendFirstLinked(LinkEntityFL* self, EntityWorld* world, u32 id, void* arg, 
 
 // 0x7100CB2F8C
 void SendFirstLinked(LinkEntityFL* self, EntityWorld* world, u32 id, void* arg, f32 value) {
-    if (LinkEntityFL* e = FindFirstLinked(self, world, g_71019EB814, 0x327E6E8A, 0x0C7DA72D))
+    if (LinkEntityFL* e = FindFirstLinked(self, world, g_71019EB814, kPlayerPartClass, kTypeGunArm))
         AnimateOnce(*static_cast<Target*>(e)->mHandle, world, id, arg, -1, value);
 }

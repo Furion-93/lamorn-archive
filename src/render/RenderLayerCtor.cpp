@@ -1,8 +1,8 @@
 // Constructor of a render layer: five pass slots and nine link heads that point back at the layer,
 // eight empty shared references and handles taken from the creator. Names are guesses.
+#include "util/CString.h"
 #include "util/SharedPtr.h"
-
-extern "C" void* memcpy(void* dst, const void* src, size_t n);
+#include "util/VirtualSlots.h"
 
 class RenderLayer;
 
@@ -34,21 +34,7 @@ struct LayerSource {
     virtual TSharedPtr<void> Get();  // +0x10
 };
 
-struct LayerHandleSource {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
+struct LayerHandleSource : VirtualSlots<14> {
     virtual TSharedPtr<void> Create();  // +0x70
 };
 

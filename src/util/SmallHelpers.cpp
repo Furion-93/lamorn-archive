@@ -1,6 +1,9 @@
 // Small leaf helpers that the generators could not express. Names are guesses.
 #include "game/EntityWorld.h"
+#include "math/MinMax.h"
+#include "math/VectorMath.h"
 #include "util/Opaque.h"
+#include "util/VirtualSlots.h"
 
 inline void* operator new(size_t, void* ptr) noexcept {
     return ptr;
@@ -310,9 +313,8 @@ void MakeClamped(SpanResult* out, Range* range, float from, float to) __asm__("f
 void MakeClamped(SpanResult* out, Range* range, float from, float to) {
     float lo = range->mMin;
     float hi = range->mMax;
-    from = lo - from >= 0.0f ? lo : from;
-    to = from - to >= 0.0f ? from : to;
-    to = to - hi >= 0.0f ? hi : to;
+    from = Max(lo, from);
+    to = Clamp(to, from, hi);
     new (out) SpanResult(Make(Opaque(range)->mA, range->mB, from, to));
 }
 
@@ -341,14 +343,8 @@ float AverageValue(void* self, const ValueItems* items) __asm__("fn_710112E5D4")
 struct DirVec {
     float x, y, z;
 };
-class VecProvider {
+class VecProvider : public VirtualSlots<6> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
     virtual DirVec Get(const DirVec& v, float t);  // 0x30
     virtual DirVec GetDefault();                   // 0x38
 };
@@ -421,46 +417,12 @@ HookResult CallHook() {
     return HookResult{nullptr};
 }
 
-class ForwardTarget {
+class ForwardTarget : public VirtualSlots<17> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
-    virtual void Unk70();
-    virtual void Unk78();
-    virtual void Unk80();
     virtual u64 Call(u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, u64 s0, u64 s1, u64 s2);  // 0x88
 };
-class SlotTarget {
+class SlotTarget : public VirtualSlots<17> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
-    virtual void Unk70();
-    virtual void Unk78();
-    virtual void Unk80();
     virtual bool Call(u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7, u64 s0, u64 s1, u64 s2);  // 0x88
 };
 struct Forwarder {
@@ -622,21 +584,13 @@ void OnRequestDone(u8 result, void* unused, Request* req) {
     req->mDone = true;
 }
 
-class ValueSource {
+class ValueSource : public VirtualSlots<4> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
     virtual float GetValue();         // 0x20
     virtual float Advance(float dt);  // 0x28
 };
-class ValueSink {
+class ValueSink : public VirtualSlots<4> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
     virtual void Advance(float dt);       // 0x20
     virtual void Unk28();
     virtual void SetTarget(float value);  // 0x30, the value while time goes on
@@ -648,14 +602,8 @@ public:
     virtual void SetValue(float value);   // 0x60, the value at once
 };
 // passes a value from a source on to a sink
-class ValueLink {
+class ValueLink : public VirtualSlots<6> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
     virtual void Refresh();  // 0x30
 
     void Update() __asm__("_ZN10Obj10C1AB06UpdateEv");            // 0x71010C1AB0
@@ -752,7 +700,7 @@ float RayDistance(const PlaneObject* self, const Vec3* origin, const Vec3* dir) 
     const Vec3& n = self->mNormal;
     Plane plane;
     plane.n = n;
-    plane.d = p.x * n.x + p.y * n.y + p.z * n.z;
+    plane.d = Dot(p, n);
     return RayPlaneDistance(&plane, origin, dir);
 }
 

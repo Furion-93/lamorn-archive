@@ -5,6 +5,7 @@
 // empty optional, which is undefined in both): block order and register choice differ.
 // M: equiv EQUAL (generated) and REAL-EQUAL on tools/synth/NotifyLinked46297C.py, 100 % covered: the value of
 // an empty optional is the entry x24, as in the original (the callee ignores it then: csel x9, x4, xzr, ne).
+#include "game/EntityHandle.h"
 #include "types.h"
 
 struct SmallPairList46297C;
@@ -65,7 +66,7 @@ void NotifyLinked(Linked* self, u32 a1, const OptPtr* arg) {  // hot
     void** p = self->mObjs;  // warm
     u32* id = self->mIds;  // warm
     while (id != self->mIds + self->mIdCount) {  // warm
-        if (*p && *id != 0xFFFFFFFF) {  // warm
+        if (*p && *id != kNullHandle) {  // warm
             u8 has = arg->mHas;  // warm
             if (has)  // warm
                 value = arg->mValue;  // warm 1

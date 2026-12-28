@@ -1,9 +1,9 @@
 // The place of the entity that a component follows, or of its own entity without one. Names are guesses.
+#include "game/EntityWorld.h"
 #include "world/EntityPlace.h"
 
 struct EntityTable;
 struct EntityBase;
-EntityBase* FindAliveEntity31DF70(EntityTable* table, u64 handle);  // 0x710031DF70
 
 struct FollowingComponent : CEntityComponent {
     u8 _28[0xA8 - 0x28];
@@ -16,8 +16,8 @@ Vec3 GetFollowedPosition(FollowingComponent* self, u8* world)
 // 0x7100FB34E0
 Vec3 GetFollowedPosition(FollowingComponent* self, u8* world) {  // hot
     EntityInfo* entity = nullptr;
-    if (self->mFollowed != 0xFFFFFFFF) {
-        auto* followed = (CEntityComponent*)FindAliveEntity31DF70((EntityTable*)(world + 0x38), self->mFollowed);
+    if (self->mFollowed != kNullHandle) {
+        auto* followed = (CEntityComponent*)FindAliveEntity((EntityTable*)(world + 0x38), self->mFollowed);
         if (followed)
             entity = followed->mEntity;
     }

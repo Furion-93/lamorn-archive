@@ -1,8 +1,9 @@
 // build-flags: -fno-builtin-memcpy
-// CTransformFollower (0xF0240D23): fires the connections for a certain distance once it is that far along, with the
-// place it has there, looking ahead, as the sender's transform. It remembers which ones it has fired and forgets them
-// when it is back before that distance. That the value is a distance is a guess, as are all other names.
+// CTransformFollower (kTypeSplinePath): fires the connections for a certain distance once it is that far along, with
+// the place it has there, looking ahead, as the sender's transform. It remembers which ones it has fired and forgets
+// them when it is back before that distance. That the value is a distance is a guess, as are all other names.
 #include "audio/AudioVec.h"
+#include "game/ComponentState.h"
 #include "math/Directions.h"
 #include "math/Functions.h"
 #include "math/Transform.h"
@@ -44,7 +45,7 @@ void FireReached(TransformFollower* self, StateContext* ctx) __asm__("fn_7100341
 
 // 0x71003417E4
 void FireReached(TransformFollower* self, StateContext* ctx) {
-    if ((self->mFlags & 0xF8) != 0xD8)
+    if (!IsActiveState(self->mFlags))
         return;
     FilteredConnectionQuery query;
     query.mList = self->mDef->GetConnections();

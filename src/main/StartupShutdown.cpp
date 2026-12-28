@@ -3,7 +3,6 @@
 #include "fs/FsCache.h"
 #include "main/Startup.h"
 
-
 extern FsPath gFsPaths[6];  // 0x710182A838 (gPathNx ... gPathF in src/main/Mounts.cpp)
 
 class Collector;
@@ -11,7 +10,6 @@ u64 CollectFinished(Collector* collector, [[clang::noescape]] NodeList* out, u64
 extern const f32 kFlushSeconds;  // 0x71013BED2C, 100000.0
 
 void ShutdownFsSdk();          // 0x7100D39940
-extern char gStartupWorkDir[200];  // 0x710182B498
 
 void UnmountAll();             // 0x7100D3C5C0
 void DestroyFileSystem();      // 0x7100D3C3A0

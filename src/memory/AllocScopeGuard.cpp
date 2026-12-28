@@ -1,8 +1,7 @@
 // The end of an allocator scope: puts back the thread's previous scope and gives the thread slot up
 // when that scope is the empty one. Names are guesses.
 #include "memory/ThreadAlloc.h"
-
-extern "C" void* memcpy(void* dst, const void* src, size_t n);
+#include "util/CString.h"
 
 struct AllocScopeGuard {
     AllocScope mSaved;  // the scope that was active before
@@ -11,7 +10,6 @@ struct AllocScopeGuard {
 };
 
 namespace {
-
 struct AllocScopeWords {
     s32 mId;
     u32 mWords[8];  // 0x04

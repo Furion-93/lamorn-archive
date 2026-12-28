@@ -1,11 +1,7 @@
 // Releases the references of an inline array of 16-byte items that hold a TRef at +0x08 (count at
 // +0x00, items at +0x08). Names are guesses.
 #include "util/RefCounted.h"
-
-struct RefItem {
-    u64 mKey;                // 0x00
-    TRef<RefCounted> mRef;   // 0x08
-};
+#include "util/RefItem.h"
 
 struct RefItems {
     s32 mCount;         // 0x00

@@ -8,9 +8,11 @@
 // Status M: tools/synth/Fn1392A0.py, equiv.py --real --no-step-in REAL-EQUAL apart from a left-over x2 at the
 // type id call (93 % covered); mutants 19/24 caught, 5 inconclusive (behind that note), none missed.
 #include "game/AssetAcquire.h"
+#include "memory/Alloc.h"
 #include "unk/NodePool.h"
 #include "util/Bytes.h"
 #include "util/VectorInsert.h"  // placement new
+#include "util/VirtualSlots.h"
 
 struct ParamNode {
     u8 _00[8];
@@ -62,12 +64,7 @@ struct ParamBlockPtr {
 struct ParamType;
 
 // a reference value (0x38 bytes)
-struct ParamSource {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
+struct ParamSource : VirtualSlots<5> {
     virtual const ResHandle& GetHandle();  // +0x28
 };
 struct ParamRef {
@@ -105,7 +102,6 @@ extern u8 g_7101777510[] __asm__("g_7101777510");
 extern u8 g_71017775E0[] __asm__("g_71017775E0");
 extern u8 g_7101777780[] __asm__("g_7101777780");
 
-void* AllocTagged(size_t size, int flags, int unk, size_t align, const char* tag, const void* heap);
 u32 FindOrAddGuidSlot(const ParamType* type) __asm__("fn_7100131530");
 void InitParamHeader(ParamHeader* self, const ParamType* type, u32 arg) __asm__("Fn_7100202EF0");
 void InitEmptyParams(void* self, const ParamType* type, u64 arg) __asm__("Fn_7100139D9C");

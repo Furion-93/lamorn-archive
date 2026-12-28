@@ -1,8 +1,7 @@
 // Enters a mount under its name, which says of which kind it is. False: no kind has that name. Names are guesses.
 #include "main/Mount.h"
-
-extern "C" int strcmp(const char* a, const char* b);
-int FormatString(char* buf, u32 size, const char* fmt, ...);  // 0x7100373270
+#include "util/CString.h"
+#include "util/FormatString.h"
 
 bool AddMountPoint(const MountInfo* mount) __asm__("Fn_7100B798F0");
 

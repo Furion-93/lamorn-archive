@@ -1,22 +1,8 @@
 #pragma once
 // Engine thread wrapper, 0x58 bytes (gAmiiboThread, FsThread at +0x58). Layout from Thread::Start
 // (0x7100911B90); names are guesses.
+#include "nn/os.h"
 #include "util/String.h"
-
-namespace nn::os {
-struct ThreadType;
-struct LightEventType {
-    u8 storage[0xC];
-};
-void ChangeThreadPriority(ThreadType* thread, int priority);
-ThreadType* GetCurrentThread();
-int GetThreadCurrentPriority(const ThreadType* thread);
-int CreateThread(ThreadType* thread, void (*fn)(void*), void* arg, void* stack, size_t stackSize, int priority,
-                 int core);
-void SetThreadName(ThreadType* thread, const char* name);
-void StartThread(ThreadType* thread);
-void FinalizeLightEvent(LightEventType* event);
-}  // namespace nn::os
 
 // the thread's start event; finalized when the Thread goes away. ~Thread (out of line at 0x71009602A8,
 // inline in ~GraphicsThread) releases the name first and finalizes the event after it, so the

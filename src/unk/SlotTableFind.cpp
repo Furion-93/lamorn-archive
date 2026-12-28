@@ -4,16 +4,9 @@
 // of a second instance with another block layout (SlotTableFindB).
 // Names are guesses.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
-struct SlotTableHandler {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
+struct SlotTableHandler : VirtualSlots<8> {
     virtual const u32* Find(s32 index);  // +0x40
 };
 

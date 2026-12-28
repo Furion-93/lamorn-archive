@@ -1,16 +1,17 @@
 // build-flags: -fno-builtin-memcpy
 // The message handler of the script flow GrappleHandSubflow. Message 0 (enter): tells the first person view when the
-// component waits in state 4, finds whether the 0x97EE0FEA component is ready (the times and limits follow from that),
-// takes the target from the lock-on and its 0xB207AB0E entity, resets the state and measures the distance to the
-// target. Message 1 (update): in state 0 the start delay runs down; when it is over the mover's record is reset, the
-// transform of the target is taken (turned to face away from the owner, on the ground plane, with a point 3 below), the
-// target is told to start, the 0x71019E0980 connections fire, the owner's body is stopped when it still moves, the
-// first person view is woken and the linked list gets a callback; in the other states the generic update runs.
-// Message 2 (leave): the first person view is released. Names are guesses.
+// component waits in state 4, finds whether the kTypePlayerLocomotion component is ready (the times and limits follow
+// from that), takes the target from the lock-on and its 0xB207AB0E entity, resets the state and measures the distance
+// to the target. Message 1 (update): in state 0 the start delay runs down; when it is over the mover's record is reset,
+// the transform of the target is taken (turned to face away from the owner, on the ground plane, with a point 3 below),
+// the target is told to start, the 0x71019E0980 connections fire, the owner's body is stopped when it still moves, the
+// first person view is woken and the linked list gets a callback; in the other states the generic update runs. Message
+// 2 (leave): the first person view is released. Names are guesses.
 // Status M: hand-made states (tools/synth/LinkedMover1202E9C.py, equiv --real --no-step-in with the type
 // functions native): REAL-EQUAL at 93 % / 92 % in 64 states, 20/24 mutations noticed.
 #include "audio/AudioVec.h"
 #include "game/ComponentTypes.h"
+#include "math/Near.h"
 #include "util/Product.h"
 #include "game/EntityWorld.h"
 #include "game/PlayerAim.h"
@@ -46,7 +47,6 @@ extern const f32 kRangeAdd __asm__("g_71013BED4C");
 extern u32 gStartState __asm__("g_71019E0980");
 
 constexpr u32 kTargetType = 0xB207AB0E;
-constexpr u32 kLinkType = 0x97EE0FEA;
 
 struct Watched {
     virtual void Unk00();
@@ -114,7 +114,7 @@ void HandleGrappleHand(GrappleHand* self, StateContext* ctx, u32 msg, f32 dt) {
     EntityWorld* world = (EntityWorld*)ctx;
     if (msg == 2) {
         if (EntityBase* e =
-                FindTypedEntityOnce(world, params->GetCounted(kFirstPersonViewClass), kFirstPersonViewClass)) {
+                FindTypedEntityOnce(world, params->GetCounted(kTypeFirstPersonView), kTypeFirstPersonView)) {
             Wake(e, ctx, 1);
             ((FirstPersonView*)e)->mUnk3A8 = 0;
         }
@@ -193,14 +193,13 @@ void HandleGrappleHand(GrappleHand* self, StateContext* ctx, u32 msg, f32 dt) {
         self->mXform[0][0] = 1.0f * n.z - 0.0f * n.y;
         if (Body* body = (Body*)OwnerBody(ctx, params)) {
             AudioVec3& v = body->mVelocity;
-            if (!(__builtin_fabsf(v.x) < 1.1920929e-07f && __builtin_fabsf(v.y) < 1.1920929e-07f &&
-                  __builtin_fabsf(v.z) < 1.1920929e-07f)) {
+            if (!IsSmall(v, kFloatEpsilon)) {
                 v = {0.0f, 0.0f, 0.0f};
                 body->mFlags |= 0x40;
             }
         }
         if (EntityBase* e =
-                FindTypedEntityOnce(world, params->GetCounted(kFirstPersonViewClass), kFirstPersonViewClass))
+                FindTypedEntityOnce(world, params->GetCounted(kTypeFirstPersonView), kTypeFirstPersonView))
             Wake(e, ctx, 1);
         if (void* linked = FindParamLinked(Params(self), ctx)) {
             void* list = ((LinkedOwner*)linked)->mList;
@@ -216,13 +215,14 @@ void HandleGrappleHand(GrappleHand* self, StateContext* ctx, u32 msg, f32 dt) {
 
     if (self->mState == 4 && self->mArmed) {
         if (EntityBase* e =
-                FindTypedEntityOnce(world, params->GetCounted(kFirstPersonViewClass), kFirstPersonViewClass))
+                FindTypedEntityOnce(world, params->GetCounted(kTypeFirstPersonView), kTypeFirstPersonView))
             ((FirstPersonView*)e)->mUnk3A8 = 1;
     } else {
         self->mArmed = 0;
     }
     bool ready = true;
-    if (EntityBase* l = FindTypedEntityTwiceOnce(world, Params(self)->GetCounted(kLinkType), kLinkType))
+    if (EntityBase* l = FindTypedEntityTwiceOnce(world, Params(self)->GetCounted(kTypePlayerLocomotion),
+                                                 kTypePlayerLocomotion))
         ready = ((LinkChecker*)l)->IsLinkReady(world);
     self->mLinkReady = ready;
     f32 delay = ready ? kReadyDelay : 0.25f;
@@ -230,7 +230,7 @@ void HandleGrappleHand(GrappleHand* self, StateContext* ctx, u32 msg, f32 dt) {
     self->mUnk148 = -1.0f;
     self->mDelayMax = delay;
     self->mDelay = delay;
-    if (EntityBase* p = FindTypedEntityTwiceOnce(world, params->GetCounted(kLockOnClass), kLockOnClass)) {
+    if (EntityBase* p = FindTypedEntityTwiceOnce(world, params->GetCounted(kTypeLockOn), kTypeLockOn)) {
         u32 h = ((LockOn*)p)->mOrbitTarget;
         if (h != kNullHandle) {
             EntityBase* q = FindAliveEntity(world, h);

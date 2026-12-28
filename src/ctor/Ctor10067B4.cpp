@@ -1,8 +1,9 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
 extern u8 G_7101006828[] __asm__("g_7101006828");
-extern ENGINE_API u8 G_71010068C8[] __asm__("g_71010068C8");
+extern u8 G_71010068C8[] __asm__("g_71010068C8");
 extern u8 Vtable_71017DA110[] __asm__("g_71017DA110");
 void ComponentBaseCtor(void*, u64) __asm__("Fn_7100283BC0");
 
@@ -38,12 +39,21 @@ struct Obj10067B4 {
 void Fn_71010067B4(Obj10067B4* self, u64 a1) __asm__("Fn_71010067B4");
 
 // 0x71010067B4
-void Fn_71010067B4(Obj10067B4* self, u64 a1) {
+void Fn_71010067B4(Obj10067B4* self, u64 a1) {  // hot
     ComponentBaseCtor(self, a1);
+    u8* vtable = (u8*)Vtable_71017DA110;
+    asm volatile("" : "+r"(vtable));
     self->mUnk80 = 0;
-    self->mVtable = Vtable_71017DA110;
-    self->mUnk70 = G_7101006828;
+    self->mVtable = vtable;
+    asm volatile("" : : : "memory");
+    u8* callback = (u8*)G_7101006828;
+    asm volatile("" : "+r"(callback));
+    self->mUnk70 = callback;
     self->mUnk78 = 0;
+    u8* callback2 = (u8*)G_71010068C8;
+    asm volatile("" : "+r"(callback2));
+    u64 constant = 0x3F8000003F800000;
+    asm volatile("" : "+r"(constant));
     self->mUnk100 = 0;
     self->mUnk114 = 0;
     self->mUnk40 = 0;
@@ -58,10 +68,11 @@ void Fn_71010067B4(Obj10067B4* self, u64 a1) {
     self->mUnkD8 = 0;
     self->mUnkE0 = 0;
     self->mUnkE8 = self;
-    self->mUnkF0 = G_71010068C8;
+    asm volatile("" : : : "memory");
+    self->mUnkF0 = callback2;
     self->mUnkF8 = 0;
-    self->mUnk104 = 1.0f;
-    self->mUnk108 = 1.0f;
-    self->mUnk10C = 1.0f;
-    self->mUnk110 = 1.0f;
+    u8* at104 = (u8*)self + 0x104;
+    asm volatile("" : "+r"(at104));
+    At<u64>(at104, 0) = constant;
+    At<u64>(at104, 0x8) = constant;
 }

@@ -1,11 +1,11 @@
 // CListController::Rebuild: see include/ui/ListControllerComponent.h.
+#include "memory/Alloc.h"
 #include "ui/LinkIterator.h"
 #include "ui/ListControllerComponent.h"
+#include "util/CString.h"
 #include "util/Heap.h"
 #include "util/ResizeArray.h"
 
-extern "C" void* memset(void* dst, int value, size_t n);
-void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
 void ReserveHandles(HandleArray* handles, u64 capacity)
     __asm__("_Z19ReserveU32HeapArrayP9HeapArrayIjEm");  // 0x71005659DC
 

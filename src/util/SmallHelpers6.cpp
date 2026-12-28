@@ -1,7 +1,11 @@
 // Small helpers, batch 6. Names are guesses.
 #include "game/EntityWorld.h"
+#include "math/MatrixMath.h"
 #include "math/Types.h"
+#include "nn/os.h"
+#include "util/HandleListParts.h"
 #include "util/PodElemReserve.h"
+#include "util/Random.h"
 
 #pragma clang diagnostic ignored "-Wuninitialized"  // Fn_7100F0BEB8 gets an unset x3 like in the original
 
@@ -148,8 +152,6 @@ Stats GetStats(StatsOwner* self, u8 mask) {
 // ---- fill a table of random s16 values in [-0x4000, 0x4000) (fixed seed), sized by a period
 void ReservePodElems(PodElemArray<2>* a, u64 count)
     __asm__("_Z21ReservePodElems0CA358P12PodElemArrayILm2EEm");  // 0x71000CA358
-s32 RandomRangeI(u32* seed, s32 lo, s32 hi);                 // 0x710049BE7C
-void SeedRandom(u32* seed, u32 value) __asm__("Fn_710066B314");
 
 struct Noise {
     s32 mTotal;                   // 0x00
@@ -230,15 +232,15 @@ Vec3 GetAxis(const Matrix34* mtx, s32 axis) __asm__("Fn_7100B4D8E8");
 Vec3 GetAxis(const Matrix34* mtx, s32 axis) {
     switch (axis) {
     case 0:
-        return Vec3{mtx->m[0][2], mtx->m[1][2], mtx->m[2][2]};  // warm 1
+        return ForwardOf(*mtx);  // warm 1
     case 1:
-        return Vec3{-mtx->m[0][2], -mtx->m[1][2], -mtx->m[2][2]};  // cold
+        return -ForwardOf(*mtx);  // cold
     case 2:
-        return Vec3{mtx->m[0][0], mtx->m[1][0], mtx->m[2][0]};  // cold
+        return LeftOf(*mtx);  // cold
     case 3:
         return Vec3{-mtx->m[0][0], -mtx->m[1][0], -mtx->m[2][0]};  // cold
     case 4:
-        return Vec3{mtx->m[0][1], mtx->m[1][1], mtx->m[2][1]};
+        return UpOf(*mtx);
     case 5:
         return Vec3{-mtx->m[0][1], -mtx->m[1][1], -mtx->m[2][1]};  // cold
     }
@@ -246,21 +248,9 @@ Vec3 GetAxis(const Matrix34* mtx, s32 axis) {
 }
 
 // ---- give a handle back: from the type's used list to its free channel, or else from its pending set
-namespace nn::os {
-struct ReaderWriterLockType;
-void AcquireWriteLock(ReaderWriterLockType* lock);
-void ReleaseWriteLock(ReaderWriterLockType* lock);
-}  // namespace nn::os
-
-struct HandleList {
-    u8 unk00[0x68];
-};
 struct HandleSet {
     u8 unk00[0x18];
 };
-void* TakeIf(HandleList* list, bool (*pred)(void* item, const u64* key), const u64* key)
-    __asm__("Fn_71008EFBA8");
-bool HandleEquals(void* item, const u64* key) __asm__("Fn_7100E76A6C");
 void PushBack(HandleList* channel, void* node) __asm__("_ZN11FreeChannel8PushBackEP8FreeNode");
 void* FindPending(HandleSet* set, u64 handle) __asm__("Fn_7100E76610");
 void AddFree(HandleSet* set, void* node) __asm__("Fn_7100544BF8");

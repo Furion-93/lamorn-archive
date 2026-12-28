@@ -4,10 +4,7 @@
 // Status M: equiv EQUAL (91 % / 91 %, 142 inputs); broken key argument and store caught (--no-step-in).
 // The cold releases of the temporaries are laid out inline.
 #include "util/KeyedSharedPtr.h"
-
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
+#include "util/PlacementNew.h"
 
 typedef TKeyedPtr<void> Shared;
 

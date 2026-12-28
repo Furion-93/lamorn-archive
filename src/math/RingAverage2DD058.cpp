@@ -2,6 +2,7 @@
 // storage); `fallback` when it is empty. The count comes from the iterator distance (Fn_71002DD124).
 // Names are guesses.
 #include "math/Types.h"
+#include "math/VectorMath.h"
 
 struct Ring {
     s32 mCount;     // 0x00
@@ -52,10 +53,8 @@ Vec3 RingAverage(const Ring* ring, const Vec3* fallback) {
     RingIter begin(ring, head);
     Vec3 sum = *begin.mPos;
     for (RingIter it = begin + 1; it != end; ++it) {
-        sum.x = sum.x + it.mPos->x;
-        sum.y = sum.y + it.mPos->y;
-        sum.z = sum.z + it.mPos->z;
+        sum = sum + *it.mPos;
     }
     f32 inv = 1.0f / (f32)n;
-    return {inv * sum.x, inv * sum.y, inv * sum.z};
+    return inv * sum;
 }

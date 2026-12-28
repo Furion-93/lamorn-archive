@@ -1,16 +1,8 @@
 // Removes the first 12-byte element with a key from a vector (erase through EraseElem12).
 // Names are guesses.
 #include "types.h"
+#include "util/Elem12.h"
 #include "util/Opaque.h"
-
-struct Elem12 {
-    u32 a, b, c;
-};
-
-struct Elem12Vector {
-    s32 mCount;     // 0x00
-    Elem12* mData;  // 0x08
-};
 
 Elem12* EraseElem12(Elem12Vector* v, Elem12* first, Elem12* last)
     __asm__("_Z18EraseElem12_1CED24P18Elem12Vector4946DCP13Elem12_4946DCS2_");  // 0x71001CED24

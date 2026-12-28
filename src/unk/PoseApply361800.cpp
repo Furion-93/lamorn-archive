@@ -1,17 +1,8 @@
 // Gives a node of a model its values (PoseReset7426D4.cpp): those that are kept here when they are on for the node and
 // at all, else the defaults. Names are guesses.
 #include "main/Module.h"
+#include "ui/NodeValues.h"
 #include "util/Opaque.h"
-
-// same type as in src/unk/PoseReset7426D4.cpp
-struct ModelNodeWithValues {
-    u8 unk000[0x158];
-    u8 mAreValuesChanged : 1;  // 0x158
-    u8 unk159[3];
-    u8 mValues[0x38];  // 0x15C
-
-    void ResetValues() __asm__("_ZN15PoseOwner7426D49ResetPoseEv");  // 0x71007426D4
-};
 
 struct NodeRef {
     ModelNodeWithValues* mNode;

@@ -1,6 +1,8 @@
 // CharacterRenderer::Load: makes the character with everything that belongs to it. See include/ui/CharacterRenderer.h.
+#include "game/ComponentState.h"
 #include "game/EntityWorld.h"
 #include "memory/GameMemory.h"
+#include "render/ModelEffect.h"
 #include "ui/CharacterDesc.h"
 #include "ui/CharacterRenderer.h"
 #include "ui/UvAnimations.h"
@@ -8,6 +10,7 @@
 #include "ui/SceneCalls.h"
 #include "util/EmptyText.h"
 #include "util/ExitHandler.h"
+#include "util/StaticGuard.h"
 
 u16 GetUnk94(LoadRequest* request, const IdGuid* name) __asm__("Fn_71004C5B8C");  // 0x71004C5B8C
 // the component has loaded without a character
@@ -270,7 +273,7 @@ SIZE_ASSERT(GameQueries, 0x68);
                                                            const EntityInfo* entity) {
     LoadedModel loaded(gAssetLoader->Load(MakeRequest('SMDL', &model->mModel, GetSceneKey(entity))));
     for (const TSharedPtr<ModelAssetPart>& part : loaded.mModel->GetParts()) {
-        if (!part->IsKind(0x56554143))  // 'CAUV'
+        if (!part->IsKind(kUvKind))
             continue;
         SkinnedNode* node = self->mCharacter ? self->mCharacter->GetMainNode() : nullptr;
         if (node) {
@@ -311,8 +314,6 @@ struct StaticName {
     void* mBuffer;
     s64 mLength;
 };
-extern "C" int __cxa_guard_acquire(u64* guard);
-extern "C" void __cxa_guard_release(u64* guard);
 void DestroyString(void* string) __asm__("g_710097F080");  // ~String
 extern StaticName gNoScaleName __asm__("g_710199BA70");  // 0x710199BA70
 extern u64 gNoScaleNameGuard __asm__("g_710199BA88");    // 0x710199BA88
@@ -405,7 +406,7 @@ void CharacterRenderer::Load(LoadRequest* request, CEntityComponent* owner, cons
     SharePlacement(&desc, (PlacedEntity*)owner->mEntity);
     desc.mAssetSource = gAssetLoader->GetUnk80();
     desc.mScene = mScene;
-    desc.mIsActive = (mFlags & kActive) && (owner->mFlags & 0xF8) == 0xD8;
+    desc.mIsActive = (mFlags & kActive) && IsActiveState(owner->mFlags);
     desc.mSeed = NextSeed(owner->mEntity);
     mNodeMaker = MakeNodeMaker(this, owner, style);
     desc.mNodeMaker = TSharedPtr<CharacterNodeMaker>(mNodeMaker);

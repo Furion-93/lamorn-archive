@@ -1,5 +1,6 @@
 // The key of a curve that comes last before time t. Of several keys at (almost) the same time it is the last one. After
 // the end it is the last key, or the one before it for a looping curve (mode 3) without the flag. Names are guesses.
+#include "math/Near.h"
 #include "types.h"
 
 extern const f32 kSameTime __asm__("g_71013BEEAC");  // 1e-5
@@ -22,7 +23,7 @@ struct Curve {
 static inline s32 SkipSameTime(const Curve* c, s32 i) {
     s32 last = c->mCount - 1;
     for (; i < last; i++) {
-        if (!(__builtin_fabsf(c->mTimes[i] - c->mTimes[i + 1]) < kSameTime))
+        if (!IsNear(c->mTimes[i], c->mTimes[i + 1], kSameTime))
             return i;
     }
     return i;

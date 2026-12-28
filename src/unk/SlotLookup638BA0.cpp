@@ -1,6 +1,7 @@
 // Looks a key up in one of four key/value tables of an object, chosen by kind; kind 2 values get bits
 // 21-23 replaced by 2. Names are guesses.
 #include "types.h"
+#include "ui/CharacterRenderer.h"
 
 struct KeyList {
     u16 mCount;
@@ -56,7 +57,7 @@ u32 LookupSlot(Owner* o, u32 key, s32 kind) {  // hot
     const u32* v;
     if (kind == 3) {
         v = Find(o->mTables->m18->mTable18, key);
-        return v ? *v : 0xFFFFFFFF;
+        return v ? *v : PoseValue::kNowhere;
     }
     switch (kind) {  // warm 10
     case 0:
@@ -68,14 +69,14 @@ u32 LookupSlot(Owner* o, u32 key, s32 kind) {  // hot
     case 2:
         if ((v = Find(o->mTables->m10->mTable10, key))) {  // warm 10
             u32 x = *v;  // warm 10
-            return x == 0xFFFFFFFF ? 0xFFFFFFFF : (x & 0xFF1FFFFF) | 0x400000;  // warm 10
+            return x == PoseValue::kNowhere ? PoseValue::kNowhere : (x & 0xFF1FFFFF) | 0x400000;  // warm 10
         }
-        return 0xFFFFFFFF;  // warm 10
+        return PoseValue::kNowhere;  // warm 10
     case 6:
         v = Find(o->mTables->m28->mTable, key);  // warm 10
         break;  // warm 10
     default:
-        return 0xFFFFFFFF;  // warm 10
+        return PoseValue::kNowhere;  // warm 10
     }
-    return v ? *v : 0xFFFFFFFF;
+    return v ? *v : PoseValue::kNowhere;
 }

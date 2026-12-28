@@ -3,12 +3,14 @@
 #include "math/Directions.h"
 #include "math/Transform.h"
 #include "math/Types.h"
+#include "unk/Entry07EE30.h"
+#include "unk/MaybeOwned.h"
 #include "util/DefaultId20.h"
 #include "util/Opaque.h"
 #include "util/OwnedObject.h"
+#include "util/PlacementNew.h"
 #include "util/SharedPtr.h"
-
-inline void* operator new(size_t, void* p) noexcept { return p; }
+#include "util/VirtualSlots.h"
 
 struct Part {
     void SetMode(s32 mode) __asm__("Fn_7100F5E320");
@@ -77,39 +79,23 @@ TSharedPtr<void> Holder::Get() const {
     return mPtr;
 }
 
-struct OptOwned {
-    bool has;
-    OwnedObject* obj;
-    OptOwned() : has(false), obj(nullptr) {}
-    ~OptOwned() {
-        if (has && obj)
-            obj->Delete();
-    }
-};
-
 struct Source;
 
-struct Maker {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual OptOwned Make(Source* src);  // 0x30
+struct Maker : VirtualSlots<6> {
+    virtual MaybeOwned Make(Source* src);  // 0x30
 };
 
 struct Source {
     Maker* mMaker;
 };
 
-OptOwned MakeOptional(Source* src) __asm__("_Z18MakeOptional67D684P12Source67D684");  // 0x710067D684
+MaybeOwned MakeOptional(Source* src) __asm__("_Z18MakeOptional67D684P12Source67D684");  // 0x710067D684
 
 // 0x710067D684 (as OptionalForward58BB90.cpp with slot 0x30)
-OptOwned MakeOptional(Source* src) {
+MaybeOwned MakeOptional(Source* src) {
     if (Maker* m = src->mMaker)
         return m->Make(src);
-    return OptOwned();
+    return MaybeOwned();
 }
 
 struct Src7432D0 {
@@ -164,15 +150,6 @@ Matrix34 ScaleMatrix(const Vec3* s) {
     m.m[2][3] = 0.0f;
     return m;
 }
-
-struct Entry07EE30 {
-    TSharedPtr<void> mPtr;  // 0x00
-    s32 mIndex;             // 0x10, -1
-    u32 mA;                 // 0x14
-    u32 mB;                 // 0x18
-
-    Entry07EE30(const TSharedPtr<void>& p, u32 a, u32 b);  // 0x710007EE30
-};
 
 // 0x710007EE30
 Entry07EE30::Entry07EE30(const TSharedPtr<void>& p, u32 a, u32 b) : mPtr(p), mIndex(-1), mA(a), mB(b) {}

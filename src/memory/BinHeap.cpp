@@ -4,12 +4,16 @@
 #include "types.h"
 
 struct BinHeapBlock {
-    uintptr_t mPrevAndFlags;   // 0x00, previous block | flags (bit 0 = in use)
+    // of mPrevAndFlags
+    static constexpr uintptr_t kInUse = 1;
+    static constexpr uintptr_t kFlags = 0xF;
+
+    uintptr_t mPrevAndFlags;   // 0x00, previous block | flags
     BinHeapBlock* mNext;       // 0x08, next block (null for the last one)
     BinHeapBlock* mFreePrev;   // 0x10, free list links (free blocks only)
     BinHeapBlock* mFreeNext;   // 0x18
 
-    BinHeapBlock* Prev() const { return (BinHeapBlock*)(mPrevAndFlags & ~(uintptr_t)0xF); }
+    BinHeapBlock* Prev() const { return (BinHeapBlock*)(mPrevAndFlags & ~kFlags); }
     u64 Size() const { return mNext ? (u64)((u8*)mNext - (u8*)this) - 0x10 : 0; }
 };
 
@@ -116,7 +120,7 @@ found:
     BinHeapBlock* next = block->mNext;
     u8* data = (u8*)&block->mFreePrev;
     u8* aligned = (u8*)((uintptr_t)(data + align - 1) & -align);
-    block->mPrevAndFlags |= 1;
+    block->mPrevAndFlags |= BinHeapBlock::kInUse;
     BinHeapBlock* result;
     if (data == aligned) {
         result = block;
@@ -127,7 +131,7 @@ found:
         result->mPrevAndFlags = (uintptr_t)block | 1;
         result->mNext = next;
         result->mFreePrev = nullptr;
-        next->mPrevAndFlags = (next->mPrevAndFlags & 0xF) | (uintptr_t)result;
+        next->mPrevAndFlags = (next->mPrevAndFlags & BinHeapBlock::kFlags) | (uintptr_t)result;
         block->mNext = result;
         Insert(this, block);
         block->mPrevAndFlags &= ~(uintptr_t)0xF;
@@ -141,7 +145,7 @@ found:
         rest->mNext = next;
         rest->mFreePrev = nullptr;
         rest->mFreeNext = nullptr;
-        next->mPrevAndFlags = (next->mPrevAndFlags & 0xF) | (uintptr_t)rest;
+        next->mPrevAndFlags = (next->mPrevAndFlags & BinHeapBlock::kFlags) | (uintptr_t)rest;
         result->mNext = rest;
         Insert(this, rest);
         rest->mPrevAndFlags &= ~(uintptr_t)0xF;
@@ -156,33 +160,33 @@ u64 BinHeap::Free(void* ptr) {
         BinHeapBlock* p = block;
         do
             p = p->mNext;
-        while (!(p->mPrevAndFlags & 1));
+        while (!(p->mPrevAndFlags & BinHeapBlock::kInUse));
         mRover = p;
     }
     BinHeapBlock* next = block->mNext;
     BinHeapBlock* cur = block->Prev();
     uintptr_t nextFlags;
-    if (!cur || (cur->mPrevAndFlags & 1)) {
+    if (!cur || (cur->mPrevAndFlags & BinHeapBlock::kInUse)) {
         cur = block;
         if (!next)
             goto insert;
         nextFlags = next->mPrevAndFlags;
     } else {
         Unlink(this, cur);
-        cur->mPrevAndFlags |= 1;
+        cur->mPrevAndFlags |= BinHeapBlock::kInUse;
         cur->mNext = next;
         if (!next)
             goto insert;
-        nextFlags = (next->mPrevAndFlags & 0xF) | (uintptr_t)cur;
+        nextFlags = (next->mPrevAndFlags & BinHeapBlock::kFlags) | (uintptr_t)cur;
         next->mPrevAndFlags = nextFlags;
     }
-    if (!(nextFlags & 1)) {
+    if (!(nextFlags & BinHeapBlock::kInUse)) {
         Unlink(this, next);
         BinHeapBlock* after = next->mNext;
-        next->mPrevAndFlags |= 1;
+        next->mPrevAndFlags |= BinHeapBlock::kInUse;
         cur->mNext = after;
         if (after)
-            after->mPrevAndFlags = (after->mPrevAndFlags & 0xF) | (uintptr_t)cur;
+            after->mPrevAndFlags = (after->mPrevAndFlags & BinHeapBlock::kFlags) | (uintptr_t)cur;
     }
 insert : {
     BinHeapBlock** list = &mFreeLists[SizeClass(cur->Size())];

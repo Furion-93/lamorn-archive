@@ -2,6 +2,7 @@
 // What the sources of the enemies share: entities with their placement, their components, and how a component finds
 // its target. The game's class names are not known, only their ids. What a class is for comes from the script functions
 // that read it, which have the original's names (see the list below). All names are guesses unless marked "script".
+#include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "math/Types.h"
@@ -61,7 +62,7 @@ static_assert(sizeof(AiComponent) == 0x30);
 // Enabled and running, of an entity or a component. Not a member function: the compiler may read ahead through `this`.
 template <class T>
 [[gnu::always_inline]] inline bool IsActive(const T* e) {
-    return (e->mFlags & 0xF8) == 0xD8;
+    return IsActiveState(e->mFlags);
 }
 
 [[gnu::always_inline]] inline AiEntity* EntityOf(EntityBase* component) { return ((AiComponent*)component)->mEntity; }

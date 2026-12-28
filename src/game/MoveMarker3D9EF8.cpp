@@ -1,6 +1,7 @@
 // Keeps the marker of an entity at a position: the markers at the last position are removed, then new ones are placed
 // (kPlace) or the position is given to the entity itself (kMove). The position is remembered in every case. That these
 // are markers is a guess, and so are the names.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "math/Types.h"
 
@@ -28,7 +29,6 @@ struct HandleList {
     u32 mHandles[6];
 };
 
-static constexpr u32 kTargetType = 0xD5DCB013;
 static constexpr u32 kMarkersType = 0x5BA03233;
 
 void RemoveMarkers(EntityBase* markers, EntityWorld* world, const Vec3* position, u32 target)
@@ -57,7 +57,7 @@ void MoveMarker(MarkerMover* self, EntityWorld* world, const Vec3* position, s32
 // 0x71003D9EF8
 void MoveMarker(MarkerMover* self, EntityWorld* world, const Vec3* position, s32 mode) {  // hot
     if (self->mParams->mIsEnabled) {
-        EntityBase* target = FindTypedEntityOnce(world, self->mTarget, kTargetType);
+        EntityBase* target = FindTypedEntityOnce(world, self->mTarget, kTypeDestination);
         if (self->mHasLast) {
             if (EntityBase* markers = FindMarkers(world, target))
                 RemoveMarkers(markers, world, &self->mLast, target->mHandle);

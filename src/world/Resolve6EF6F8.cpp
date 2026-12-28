@@ -3,6 +3,7 @@
 // +0x2A set, unless a plain node is set) is first mapped through the item itself, and goes to slot
 // 0x90. Always true. Names are guesses.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
 struct RefObj {
     virtual void Unk00();
@@ -22,30 +23,12 @@ struct Ref {
 
 Ref Derive(RefObj* node) __asm__("Fn_71006EF83C");
 
-struct Item {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
-    virtual void Unk70();
+struct Item : VirtualSlots<15> {
     virtual Item* Map(void* a1, RefObj* node);  // 0x78
 };
 
 struct Request;
-struct Provider {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
+struct Provider : VirtualSlots<3> {
     virtual Item* Find(void* a1, Request* request);  // 0x18
 };
 
@@ -57,25 +40,7 @@ struct Request {
     RefObj* mNode;        // 0x38
 };
 
-struct Owner {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
-    virtual void Unk70();
-    virtual void Unk78();
-    virtual void Unk80();
-    virtual void Unk88();
+struct Owner : VirtualSlots<18> {
     virtual void Apply(void* a1, Item* item);  // 0x90
 
     u8 unk08[0x18];

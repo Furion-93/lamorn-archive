@@ -2,8 +2,7 @@
 // scale (component 0xA4B59677); 0 when either is not positive. Not sound. Names are guesses.
 #include "audio/SoundShape.h"
 #include "graph/GraphMath.h"
-
-f32 FastSqrtOutOfLine(f32 x);  // 0x710060AC90
+#include "util/FastMath.h"
 
 struct Spring {
     u8 mUnk00[0x24];

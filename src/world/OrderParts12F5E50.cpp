@@ -18,6 +18,7 @@
 #include "memory/Alloc.h"
 #include "ui/SendStateFrom.h"
 #include "util/Heap.h"
+#include "world/NodeAlive.h"
 
 #include "b5/RingU32Insert.h"
 
@@ -195,15 +196,6 @@ void SortParts(Part* first, Part* last, InlineRing* order)
 void FireTypedConnections(EntityBase* self, EntityWorld* ctx, const Id* type, StateId state)
     __asm__("_Z26FireTypedConnections886C5CP16CEntityComponentP12StateContextPKj7StateId");  // 0x7100886C5C
 
-[[gnu::always_inline]] inline EntityBase* Alive(EntityWorld* world, u32 h) {
-    if (h == kNullHandle)
-        return nullptr;
-    EntityBase* e = world->mEntries[SlotOf(h)].mEntity;
-    if (!e || e->mHandle != h || !IsAlive(e))
-        return nullptr;
-    return e;
-}
-
 [[gnu::always_inline]] inline EntityBase* Owner(EntityWorld* world, Self* self) {
     EntityBase* e = world->mEntries[SlotOf(self->mOwner)].mEntity;
     e->GetTypeId();
@@ -243,7 +235,7 @@ void OrderParts(Self* self, EntityWorld* world, const u32* start, Out* out) {
         keys.Reserve(self->mPartCount);
         for (s64 i = 0; i < self->mPartCount; i++) {
             Part* p = &self->mParts[i];
-            if (p->mObject != 0xFFFFFFFF)
+            if (p->mObject != kNullHandle)
                 keys.Push(p->mKey);
         }
         EntityBase* o = Owner(world, self);

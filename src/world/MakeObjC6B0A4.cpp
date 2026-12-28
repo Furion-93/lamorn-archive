@@ -7,14 +7,13 @@
 // is inverted and the grow block is placed before the free block). Synth states (tools/synth/MakeObjC6B0A4.py,
 // --real --no-step-in) REAL-EQUAL 64 %: the rest (move / free / grow paths of the fresh list, the final
 // Destroy after two AddRefs) is unreachable; breaks caught (one AddRef less, empty items kept, m20 set).
+#include "game/SharedSource.h"
+#include "memory/Alloc.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 #include "util/OwnedObject.h"
+#include "util/PlacementNew.h"
 #include "util/RefCounted.h"
-
-inline void* operator new(size_t, void* where) noexcept { return where; }
-
-void* operator new[](size_t size, const char* tag, void* heap);
 
 struct Obj56FAA8 {
     Obj56FAA8(u8 flags) __asm__("_ZN9Obj56FAA8C2Eh");  // 0x710056FAA8
@@ -48,11 +47,6 @@ struct Source {
     s32 mCount;       // 0x108
     u8 _10C[4];
     Entry* mEntries;  // 0x110
-};
-
-struct SharedSource {
-    Source* mPtr;
-    RefCounted* mOwner;
 };
 
 void ReserveOpt(HeapArray<OptOwned>* vec, u64 cap)

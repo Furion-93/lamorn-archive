@@ -1,11 +1,8 @@
 #pragma once
 // The component of an object that a reference names by its id, and a call through it. Names are guesses.
 #include "util/NameHash.h"
+#include "util/PlacementNew.h"
 #include "util/SharedPtr.h"
-
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
 
 // only the functions used here have known places in the vtable
 struct RefComponent {

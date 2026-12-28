@@ -1,34 +1,12 @@
-// Running a slot command from any thread: on the audio thread right away, otherwise queued (kind =
-// the command) for the next audio update, like FinishAudioSlot (src/audio/SlotStopRequest.cpp).
+// Running a slot command from any thread: on the audio thread right away, otherwise queued
+// for the next audio update, like FinishAudioSlot (src/audio/SlotStopRequest.cpp).
 // Names are guesses.
+#include "audio/AudioCommandArray.h"
 #include "audio/AudioEngine.h"
 #include "audio/AudioSlot.h"
+#include "audio/SlotCommands.h"
+#include "nn/os.h"
 
-namespace nn {
-namespace os {
-struct ThreadType;
-ThreadType* GetCurrentThread();
-}  // namespace os
-}  // namespace nn
-
-void FinishSlot(AudioSlot* slot);                                 // 0x710005F27C
-void SetSlotMuted(AudioSlot* slot, bool muted);                   // 0x710005FA58
-void ResizeSlotParams(f32 value, SlotParams* params, s64 count);  // 0x710005F33C
-void StopSlotVoice(SlotVoice* voice);                             // 0x710005F3AC
-
-struct AudioCommand {
-    u32 kind;
-    u32 arg;
-    u8 unk08[0x30];
-};
-struct AudioCommandArray {
-    void Reserve(s64 capacity) __asm__("_ZN17AudioCommandArray7ReserveEl");  // 0x71008B51EC
-    s32 mCount;
-    s32 mCapacity;
-    AudioCommand* mData;
-};
-extern AudioCommandArray gAudioCommands;  // 0x7101850C60, filled under the mutex
-extern u8 gAudioCommandMutex[];           // 0x7101850C80, nn::os::MutexType
 extern nn::os::ThreadType* gAudioThread;  // 0x7101850DD0
 
 void RunSlotCommand(const u32* handle, u32 command) __asm__("fn_710005F030");
@@ -37,40 +15,40 @@ void RunSlotCommand(const u32* handle, u32 command) __asm__("fn_710005F030");
 void RunSlotCommand(const u32* handle, u32 command) {  // hot
     if (nn::os::GetCurrentThread() == gAudioThread) {
         u32 id = *handle;
-        if (id == 0xFFFFFFFF)
+        if (id == AudioSlot::kNoSlot)
             return;
         AudioSlot* slot = &gAudioSlotTable.mSlots[id & 0x7F];
         if ((u32)slot->mId != id)
             return;
         switch (command) {
-        case 3:
+        case AudioCommand::kSetTransform:
             slot->mVelocity[0] = 0.0f;
             slot->mVelocity[1] = 0.0f;
             slot->mVelocity[2] = 0.0f;
             break;
-        case 13:
+        case AudioCommand::kSetChannelGain:
             ResizeSlotParams(1.0f, &slot->mChannelGains, 0);
             break;
-        case 14:
+        case AudioCommand::kScaleBasePitch:
             slot->mPitchScale = __builtin_nanf("");
             break;
-        case 15:
+        case AudioCommand::kAddToBasePitch:
             slot->mPitch = __builtin_nanf("");
             break;
-        case 16:
+        case AudioCommand::kFinish:
             FinishSlot(slot);
             break;
-        case 17: {
+        case AudioCommand::kStop: {
             // AudioSlot::Stop
             u16 flags = slot->mFlags;
-            if (flags & 3) {
+            if (flags & (AudioSlot::kPaused | AudioSlot::kHeld)) {
                 slot->StopNow();
                 break;
             }
-            if (!(flags & 0x10)) {
-                u16 f = flags | 0x10;  // cold
+            if (!(flags & AudioSlot::kFinishing)) {
+                u16 f = flags | AudioSlot::kFinishing;  // cold
                 slot->mFlags = f;  // cold
-                if (flags & 0x20) {  // cold
+                if (flags & AudioSlot::kCounted) {  // cold
                     if (slot->mActive) {  // cold
                         s32* counter = slot->mOwner->mCounter;  // cold
                         if (counter && counter[1] > 0) {  // cold
@@ -78,23 +56,23 @@ void RunSlotCommand(const u32* handle, u32 command) {  // hot
                             f = slot->mFlags;  // cold
                         }
                     }
-                    slot->mFlags = f & ~0x20;  // cold
+                    slot->mFlags = f & ~AudioSlot::kCounted;  // cold
                 }
             }
             for (SlotVoice **v = slot->mVoices, **end = slot->mVoices + slot->mVoiceCount; v != end; v++)
                 StopSlotVoice(*v);  // count 10000
             break;
         }
-        case 18:
+        case AudioCommand::kMute:
             SetSlotMuted(slot, true);
             break;
-        case 19:
+        case AudioCommand::kUnmute:
             SetSlotMuted(slot, false);
             break;
         }
         return;
     }
-    if (*handle == 0xFFFFFFFF)
+    if (*handle == AudioSlot::kNoSlot)
         return;
     nn::os::LockMutex((nn::os::MutexType*)gAudioCommandMutex);
     AudioCommandArray& cmds = gAudioCommands;
@@ -111,7 +89,7 @@ void RunSlotCommand(const u32* handle, u32 command) {  // hot
         cmds.Reserve(cmds.mCapacity ? cmds.mCapacity * 2 : 4);  // cold
     AudioCommand* cmd = &cmds.mData[cmds.mCount];
     cmds.mCount++;
-    cmd->kind = command;
-    cmd->arg = *handle;
+    cmd->mType = command;
+    cmd->mSlot = *handle;
     nn::os::UnlockMutex((nn::os::MutexType*)gAudioCommandMutex);
 }

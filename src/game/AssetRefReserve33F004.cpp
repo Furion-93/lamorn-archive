@@ -7,8 +7,6 @@
 #include "util/Opaque.h"
 #include "util/VectorInsert.h"
 
-void Free(void* ptr);  // 0x7100002A38
-
 void ReserveAssetRefs(HeapArray<AssetRef>* vec, u64 cap)
     __asm__("_Z22ReserveAssetRefs33F004P20AssetRefVector33F004m");  // 0x710033F004
 

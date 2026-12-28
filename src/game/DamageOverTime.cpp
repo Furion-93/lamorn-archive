@@ -1,10 +1,9 @@
 // Damage that goes on for a while: see include/game/DamageOverTime.h.
 #include "game/HealthComponent.h"
 #include "math/Constants.h"
+#include "math/CurveValue.h"
+#include "memory/Alloc.h"
 #include "util/Heap.h"
-
-void* operator new(size_t size, const char* tag, void* unk);    // 0x710001B840
-void* operator new[](size_t size, const char* tag, void* unk);  // 0x71000227C0
 
 // an entity that can stop the time of a DamageOverTime, see mCheckEntity
 struct Gate {
@@ -13,7 +12,6 @@ struct Gate {
 };
 EntityBase* FindEntity6877DC(const ParamSet& target, EntityWorld* world);  // 0x71006877DC, the health component
 EntityBase* FindEntity67D918(const ParamSet& target, EntityWorld* world);  // 0x710067D918, the damage component
-f32 EvaluateCurveAt(const void* curve, f32 x, const void* unk);            // 0x7100018B48
 
 // the handle of the entity
 [[gnu::always_inline]] inline u32 GetId(const ParamSet* target) {

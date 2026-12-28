@@ -1,11 +1,13 @@
 // More small helpers (constructors, plane tests, grid lookups). Names are guesses.
+#include "math/Color.h"
+#include "math/Near.h"
 #include "math/Types.h"
+#include "util/AnimKeys.h"
 #include "util/ExitHandler.h"
+#include "util/PlacementNew.h"
+#include "util/StaticGuard.h"
 #include "util/String.h"
-
-inline void* operator new(size_t, void* ptr) noexcept {
-    return ptr;
-}
+#include "util/VirtualSlots.h"
 
 struct NamedIds;
 void InitNamedIds(NamedIds* p) __asm__("_Z18InitNamedIds5BD768P14NamedIds5BD768");  // 0x71005BD768
@@ -115,13 +117,8 @@ u32 ClassifyBox(const Planes* self, const Box* b) {
     return state == 1 ? 2 : state == 2 ? 1 : 0;
 }
 
-class Source {
+class Source : public VirtualSlots<5> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
     virtual const u8* Get(u32 id);  // 0x28
 };
 struct Ref {
@@ -185,10 +182,6 @@ Result MakeFromGrid(const Sel* sel, s32 row, const Src* src, s32 which) {
 }
 
 // ---- the duration of an animation: from its key list, a fixed value or a child
-struct AnimKey {
-    float mTime;  // 0x00
-    u8 unk04[0x18];
-};
 struct AnimData {
     u8 unk00[0x98];
     s32 mKeyCount;    // 0x98
@@ -199,24 +192,11 @@ struct AnimData {
     u8 unkD0[8];
     bool mUseData;    // 0xD8
 };
-class AnimChild {
-public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual float GetDuration();  // 0x28
-};
 class AnimBaseA11830DC {
 public:
     virtual void UnkA00();
     AnimData* mData;  // 0x08
     u8 unk10[8];
-};
-class AnimBaseB {
-public:
-    virtual float GetDuration() = 0;
 };
 class Anim11830DC : public AnimBaseA11830DC, public AnimBaseB {
 public:
@@ -256,7 +236,7 @@ struct Node {
 };
 
 static inline bool NearlyEqual(float a, float b) {
-    return __builtin_fabsf(a - b) < __FLT_EPSILON__;
+    return __builtin_fabsf(a - b) < kFloatEpsilon;
 }
 
 void SetRotation(Node* node, const Quat* rot) __asm__("fn_7100174A50");
@@ -468,9 +448,6 @@ Vec4 ReadVec4InPlace(CInputStream* in) {
 
 // ---- blend colors for a mode: the color itself, with zero / one around it
 // M: equiv EQUAL (100 %); the cases are laid out in another order
-struct Color {
-    f32 r, g, b, a;
-};
 struct Blend {
     u8 unk00[8];
     Color mLow;    // 0x08
@@ -508,9 +485,6 @@ void SetBlend(Blend* self, s32 mode, const Color* color) {  // hot
     }
 }
 
-// ---- a view of an object's table with a shared static fallback (registered for destruction once)
-extern "C" int __cxa_guard_acquire(u64* guard);
-extern "C" void __cxa_guard_release(u64* guard);
 ENGINE_API void StaticDtor(void* obj) __asm__("Fn_7100588AC0");
 extern u8 G_71018D1F00[] __asm__("g_71018D1F00");  // guard
 extern u8 G_71018272C0[] __asm__("g_71018272C0");  // the static object

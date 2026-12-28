@@ -9,8 +9,6 @@
 #include "util/Heap.h"
 #include "util/VectorInsert.h"
 
-void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
-
 struct LoadedObject {
     u8 _00[0xD0];
     u64 mGuid[2];  // 0xD0

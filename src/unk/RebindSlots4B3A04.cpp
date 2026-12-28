@@ -2,6 +2,7 @@
 // is attached to the descriptor's parent and takes the old node's place in the parent's children),
 // nodes without flag 1 are refreshed through a virtual. Names are guesses.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
 struct Node;
 
@@ -24,43 +25,7 @@ struct Desc {
     u8 mFlags;        // 0x28
 };
 
-struct Node {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
-    virtual void Unk70();
-    virtual void Unk78();
-    virtual void Unk80();
-    virtual void Unk88();
-    virtual void Unk90();
-    virtual void Unk98();
-    virtual void UnkA0();
-    virtual void UnkA8();
-    virtual void UnkB0();
-    virtual void UnkB8();
-    virtual void UnkC0();
-    virtual void UnkC8();
-    virtual void UnkD0();
-    virtual void UnkD8();
-    virtual void UnkE0();
-    virtual void UnkE8();
-    virtual void UnkF0();
-    virtual void UnkF8();
-    virtual void Unk100();
-    virtual void Unk108();
-    virtual void Unk110();
-    virtual void Unk118();
+struct Node : VirtualSlots<36> {
     virtual void Attach(void* ctx, Parent* parent);        // 0x120
     virtual void Unk128();
     virtual void Unk130();

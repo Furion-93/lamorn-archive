@@ -1,18 +1,10 @@
 // Forwards a call to the currently selected entry of a list of shared objects (none when the index is
 // negative). Names are guesses.
 #include "util/SharedPtr.h"
+#include "util/VirtualSlots.h"
 
-class SharedHandler {
+class SharedHandler : public VirtualSlots<9> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
     virtual void Handle(void* a, void* b);  // +0x48
 };
 

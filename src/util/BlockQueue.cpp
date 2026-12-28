@@ -1,12 +1,10 @@
 // Block queue maintenance (include/util/BlockQueue.h). Names are guesses.
 #include "util/BlockQueue.h"
 #include "memory/Alloc.h"
+#include "util/Bytes.h"
 #include "util/Heap.h"
 
-void CopyMemory(void* dst, const void* src, size_t size);  // jobs/Job.h
-
 namespace {
-
 struct LocalList {
     BlockQueueBlock* head = nullptr;
     BlockQueueBlock* tail = nullptr;

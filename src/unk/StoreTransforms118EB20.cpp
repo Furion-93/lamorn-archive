@@ -1,6 +1,7 @@
 // Fetches two transforms from a source (vtable slot 0x30) for the two nodes of the owner and keeps
 // them. Names are guesses.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
 typedef f32 F32x2 __attribute__((ext_vector_type(2)));
 
@@ -27,13 +28,7 @@ struct NodePair {
     Node mSecond;  // 0x78
 };
 
-struct TransformSource {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
+struct TransformSource : VirtualSlots<6> {
     virtual Transform GetTransform(const Node* node);  // 0x30
 };
 

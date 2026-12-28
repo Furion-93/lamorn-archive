@@ -1,8 +1,9 @@
-// mReady, unless the live object behind mTarget (type 0xE5F0B0FD) is not in state 0xD8 or does not
+// mReady, unless the live object behind mTarget (type kPointClass) is not active or does not
 // accept the id of the owner's parameter set: then false. Names are guesses.
+#include "game/ComponentState.h"
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
-
-extern const u32 kParamDefault;  // 0x71013CE3C0, returned for a missing name
+#include "game/ParamDefault.h"
 
 struct Params {
     u8 unk00[0x18];
@@ -49,8 +50,8 @@ bool LinkedReady(Self* self, EntityWorld* world) {  // hot
     u32 handle = self->mTarget;
     if (handle != kNullHandle) {
         Entity* e = (Entity*)entries[SlotOf(handle)].mEntity;
-        if (e && e->mHandle == handle && IsAlive(e) && e->GetTypeId() == 0xE5F0B0FD) {
-            if ((e->mFlags & 0xF8) != 0xD8)
+        if (e && e->mHandle == handle && IsAlive(e) && e->GetTypeId() == kPointClass) {
+            if (!IsActiveState(e->mFlags))
                 return false;
             Entity* owner = (Entity*)entries[SlotOf(self->mOwner)].mEntity;
             owner->Unk10();

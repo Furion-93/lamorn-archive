@@ -3,8 +3,7 @@
 // (count and MiB per block for each of the 11 heaps), sizes the blocks to the page size and creates the
 // block tracker and the pools for them. Names are guesses.
 #include "types.h"
-
-extern "C" void* memset(void* dst, int value, size_t count);
+#include "util/CString.h"
 
 // count and size (MiB) of the blocks of one heap
 struct HeapBlockConfig {

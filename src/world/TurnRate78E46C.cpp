@@ -2,14 +2,16 @@
 // is set: both records (+0x68, +0x1B4) must be in state 1 and the blocker test (Fn_7100253634) must
 // pass. The turn rate (+0x30C, in radians; the sign from +0x1B0) is reset when the direction changes, or
 // taken from the input curve (+0x130) of the stick value; it grows with the acceleration curve (+0x100)
-// over the time (+0x310) unless a linked 0x97EE0FEA entity faces the other way and still moves fast
+// over the time (+0x310) unless a linked kTypePlayerLocomotion entity faces the other way and still moves fast
 // shortly after the start. It is clamped to the configured degrees per second, and the body's turn
 // (+0xC0) gets the rotation about its local x axis, scaled. Names are guesses.
 // Status M: equiv no difference at 70 % / 72 % (332 inputs); a broken flag store and a broken rotation term
 // are caught. Block layout differs (the curve evaluations and the condition order).
 #include "audio/Curve.h"
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "graph/GraphMath.h"
+#include "math/Near.h"
 #include "physics/Physics.h"
 #include "unk/ParamSet.h"
 #include "util/Product.h"
@@ -109,11 +111,11 @@ static inline Linked* FindLinked(EntityWorld* world, const ParamSet* params, u32
 
 // just after the start, while the driver faces the other way and what carries it is still fast, the rate stays
 [[gnu::always_inline]] static inline bool KeepsRate(Self* self, EntityWorld* world, bool isReverse) {
-    Linked* carrier = FindLinked(world, self->mParams, 0xD77368BB);
+    Linked* carrier = FindLinked(world, self->mParams, kTypeBike);
     if (!carrier)
         return false;
     const ParamSet* params = self->mParams;
-    Linked* driver = FindLinked(world, params, 0x97EE0FEA);
+    Linked* driver = FindLinked(world, params, kTypePlayerLocomotion);
     bool isFacing = false;
     if (driver) {
         Placement* p = ((const PlacedEntity*)params)->mPlacement;
@@ -121,7 +123,7 @@ static inline Linked* FindLinked(EntityWorld* world, const ParamSet* params, u32
     }
     if (isReverse == isFacing || !(self->mTime > 0.0f) || !(self->mTime < kStartTime))
         return false;
-    Linked* other = FindLinked(world, carrier->mParams, 0x97EE0FEA);
+    Linked* other = FindLinked(world, carrier->mParams, kTypePlayerLocomotion);
     f32 vx = 0.0f, vy = 0.0f, vz = 0.0f;
     if (other) {
         vx = other->mVel[0];
@@ -161,7 +163,7 @@ void TurnRate(Self* self, EntityWorld* world, phys::Body* obj, bool keep, const 
     f32 sign = isReverse ? -1.0f : 1.0f;
     if (keep) {
         f32 before = self->mRate >= 0.0f ? 1.0f : -1.0f;
-        if (!(__builtin_fabsf(sign - before) < kTurnEps)) {
+        if (!IsNear(sign, before, kTurnEps)) {
             self->mRate = 0.0f;
             self->mTime = 0.0f;
         }

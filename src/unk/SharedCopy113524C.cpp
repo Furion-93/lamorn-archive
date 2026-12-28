@@ -1,5 +1,6 @@
 // Copies a value of the type D11826F6 (see src/unk/MakeShared2.cpp) or of one of its two relatives into a new shared
 // one: what the default-value maker of the type makes is filled with the values of self. Names are guesses.
+#include "util/PlacementNew.h"
 #include "util/SharedPtr.h"
 #include "util/Opaque.h"
 
@@ -21,10 +22,6 @@ struct CopyObj {
 TSharedPtr<CopyObj> Create1135360() __asm__("_Z17MakeShared1135360v");  // 0x7101135360
 TSharedPtr<CopyObj> Create113E760() __asm__("Fn_710113E760");           // 0x710113E760
 TSharedPtr<CopyObj> Create113ED20() __asm__("Fn_710113ED20");           // 0x710113ED20
-
-inline void* operator new(size_t, void* where) noexcept {
-    return where;
-}
 
 template <TSharedPtr<CopyObj> (*Create)()>
 [[gnu::always_inline]] inline TSharedPtr<CopyObj> SharedCopy(const CopyObj* self) {

@@ -120,8 +120,6 @@ struct Queue28 {
     void Reserve(u64 capacity) __asm__("_ZN14Queue28_329F387ReserveEm");  // 0x7100329F38
 };
 
-void Free(void* ptr);  // 0x7100002A38
-
 // 0x7100329F38
 void Queue28::Reserve(u64 capacity) {
     if (mCapacity >= capacity)

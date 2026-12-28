@@ -1,10 +1,13 @@
 // ModelRenderer: see include/ui/ModelRenderer.h.
 #include "game/EntityWorld.h"
+#include "render/ModelEffect.h"
 #include "ui/ModelRenderer.h"
 
 #include "ui/ConstructImageRenderer.h"
+#include "ui/IdentityMatrix.h"
 #include "ui/ModelNodeDesc.h"
 #include "ui/UvAnimations.h"
+#include "util/VirtualSlots.h"
 
 extern u8 vt_ModelRenderer[] __asm__("g_71017F9210");  // 0x71017F9210
 extern u8 vt_ModelNodes[] __asm__("g_71017F9430");     // 0x71017F9430
@@ -104,33 +107,11 @@ bool IsSwitch(u32 modelSwitch) __asm__("Fn_7100388850");  // 0x7100388850, false
 void InitSwitch(ModelSwitches* switches, u32 modelSwitch, bool on) __asm__("Fn_7100EC3574");  // 0x7100EC3574
 
 // EntityWorld::mUpdater, which also numbers names
-struct ModelNames {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
-    virtual void Unk70();
-    virtual void Unk78();
-    virtual void Unk80();
-    virtual void Unk88();
-    virtual void Unk90();
-    virtual void Unk98();
-    virtual void UnkA0();
+struct ModelNames : VirtualSlots<21> {
     virtual u16 GetUnk94(const IdGuid* name);  // +0xA8, for ImageNode::mUnk94
 };
 
 extern ENGINE_API const void* const vt_AssetRequest[] __asm__("gAssetEntryVt53DBCC");  // GOT entry 0x7101823BD8
-extern const Mtx34 kIdentity __asm__("g_71013C0168");                                  // 0x71013C0168
 
 struct InlineNodeParams : NodeParams {
     [[gnu::always_inline]] ~InlineNodeParams() { Destroy(); }
@@ -232,7 +213,7 @@ void ModelRenderer::Attach(StateContext* ctx, CEntityComponent* owner, const Ima
     }
 
     for (const TSharedPtr<ModelAssetPart>& part : model.mModel->GetParts()) {
-        if (part->IsKind(0x56554143)) {                                                 // warm 3, 'CAUV'
+        if (part->IsKind(kUvKind)) {  // warm 3
             if (mModel.mNode.mPtr) {                                                    // warm 1
                 mModel.mUvRateBit = MakeUvRate(mModel.mNode.mPtr, &mModel.mUvRate);     // warm 1
                 mModel.mUvPhaseBit = MakeUvPhase(mModel.mNode.mPtr, &mModel.mUvPhase);  // warm 1

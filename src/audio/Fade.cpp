@@ -5,22 +5,22 @@
 // 0x7100945238
 void UpdateAudio(void* data, f32 dt) {  // hot 10000
     Fade* fade = (Fade*)data;
-    if (fade->mState == 1) {  // cold
+    if (fade->mState == Fade::kFadingOut) {  // cold
         fade->mTime += dt * -8.0f;  // cold
         if (fade->mTime <= 0.0f) {  // cold
             fade->SetLevel(0.0f);  // cold
             OnFadedOut(fade);  // cold
             fade->mTime = 1.0f;  // cold
-            fade->mState = 2;  // cold
+            fade->mState = Fade::kFadingIn;  // cold
         } else {  // cold
             fade->SetLevel(fade->mTime);  // cold
         }  // cold
-    } else if (fade->mState == 2) {  // cold
+    } else if (fade->mState == Fade::kFadingIn) {  // cold
         fade->mTime += dt * -8.0f;  // cold
         if (fade->mTime <= 0.0f) {  // cold
             fade->SetLevel(1.0f);  // cold
             fade->mTime = 0.0f;  // cold
-            fade->mState = 0;  // cold
+            fade->mState = Fade::kIdle;  // cold
         } else {  // cold
             fade->SetLevel(1.0f - fade->mTime);  // cold
         }  // cold

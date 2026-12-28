@@ -1,10 +1,7 @@
 // TOptional<FocusTarget>::operator=(FocusTarget&&) (SetFocus, src/game/Focus.cpp): move-construct
 // into an empty optional, move-assign into an engaged one. Names are guesses.
 #include "types.h"
-
-inline void* operator new(size_t, void* ptr) noexcept {
-    return ptr;
-}
+#include "util/PlacementNew.h"
 
 // takes the value out of v and leaves empty in it
 template <typename T>

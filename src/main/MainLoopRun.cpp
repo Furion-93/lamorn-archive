@@ -4,9 +4,13 @@
 #include "main/Event.h"
 #include "main/GameSystem.h"
 #include "main/MainLoop.h"
+#include "nn/os.h"
+#include "res/Fence.h"
 #include "util/Allocator.h"
 #include "util/Heap.h"
+#include "util/SpinWait.h"
 #include "util/String.h"
+#include "util/VirtualSlots.h"
 
 namespace nn::oe {
 enum PerformanceMode {
@@ -16,10 +20,6 @@ enum PerformanceMode {
 bool TryPopNotificationMessage(u32* message);
 void SetPerformanceConfiguration(PerformanceMode, int);
 }  // namespace nn::oe
-
-namespace nn::os {
-void YieldThread();
-}
 
 // --- engine pieces only seen from here ------------------------------------------------------------
 
@@ -54,7 +54,6 @@ struct FrameTiming {
     TimingPair mTimes;  // 0x08
     f32 mDelta;         // 0x10
 };
-void WaitForLock(FrameTiming* timing);  // 0x7100057E44
 
 static void LockTiming(FrameTiming* t) {
     s32 expected = 0;
@@ -164,26 +163,8 @@ struct DebugStatsPoster {
     bool mShown;  // 0x0C
 };
 
-class Loader {
+class Loader : public VirtualSlots<18> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
-    virtual void Unk70();
-    virtual void Unk78();
-    virtual void Unk80();
-    virtual void Unk88();
     virtual bool IsIdle();  // +0x90
 };
 extern Loader* gLoader;  // 0x7101874E00
@@ -226,7 +207,6 @@ void SendFrameEnd();                                     // 0x7100E282C8
 void SubmitDebugStats(DebugStats* stats);                // 0x7100BADDF4
 void ReleaseAppResources(void* res);                     // 0x7100E44BB4
 void FinishAppResources(void* res);                      // 0x7100E44DA0
-void PumpLoader();                                       // 0x710027AF4C
 void UpdateAudio(void* audio, f32 dt);                   // 0x7100945238
 void ShutdownStepA();                                    // 0x7100DDAF48
 void ShutdownStepB();                                    // 0x7100DC7A84

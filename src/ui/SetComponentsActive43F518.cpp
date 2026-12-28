@@ -5,6 +5,7 @@
 // M: the hot path (loop, filter, the peeled 0x25D40AC3 case) matches up to register numbering
 // (x22..x25 instead of x23..x26); the compare tree of the other cases splits 4/4 at 0x079E2180 instead
 // of 5/3 at 0x224F782B, so the case blocks are in another order. A warm kTypeRumblePlayer case did not help.
+#include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 
@@ -83,7 +84,7 @@ template <u32 Id>
     return c->GetClassId() == Id ? c : nullptr;
 }
 
-[[gnu::always_inline]] inline bool IsActive(const SwitchedComponent* c) { return (c->mFlags & 0xF8) == 0xD8; }
+[[gnu::always_inline]] inline bool IsActive(const SwitchedComponent* c) { return IsActiveState(c->mFlags); }
 
 // 0x710043F518
 void SwitchTargets::SetActive(EntityWorld* world, void* unused, bool on) {  // hot

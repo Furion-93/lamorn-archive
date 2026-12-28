@@ -3,9 +3,8 @@
 // only when there is a set; it comes in two forms, 'CCAD' and 'CCAT' (what the letters stand for is not known).
 // Names are guesses.
 #include "game/PropertyStream.h"
+#include "memory/Alloc.h"
 #include "world/NavMesh.h"
-
-void* operator new(size_t size, const char* tag, void* heap);
 
 static constexpr size_t kReachTableCcadSize = 0x30;
 

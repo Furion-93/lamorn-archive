@@ -7,8 +7,7 @@
 // before the rest and the pre-checks last.
 #include "ai/CoverCombat.h"
 #include "game/ComponentTypes.h"
-
-void Free(void* ptr);  // 0x7100002A38
+#include "memory/Alloc.h"
 
 // has a state at +0x88, which is 8 when the enemy may hurry
 struct StateHolder : AiComponent {

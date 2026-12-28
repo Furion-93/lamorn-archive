@@ -2,6 +2,7 @@
 #include "game/ComponentTypes.h"
 #include "game/DamageComponent.h"
 
+#include "game/EntityLookup.h"
 #include "util/Opaque.h"
 
 extern const u32 kNoEnum __asm__("g_71013CB294");    // 0x71013CB294, 0x1344B4AA
@@ -103,15 +104,6 @@ void DamageEntity(EntityWorld* world, const void* sender, EntityHandle target, c
 
 // --- the parts of an entity
 
-// profile: _ZL13FindAliveOnceP11EntityWorldj
-[[gnu::always_inline]] static inline EntityBase* FindAliveOnce(EntityWorld* world, u32 handle) {
-    EntityBase* e;
-    if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||
-        !IsAlive(e))
-        e = nullptr;  // cold
-    return e;
-}
-
 // 0x7100738A40
 [[gnu::noinline]] void DamagePartsComponent::UseResponseSet(u32 part, const u32* id) {
     if (mParts[part].mIsUsed) {
@@ -124,7 +116,7 @@ void DamageEntity(EntityWorld* world, const void* sender, EntityHandle target, c
 // 0x7100738840
 [[gnu::noinline]] void DamageActor::SetDamageResponse(StateContext* ctx, const u32* id) {
     EntityWorld* world = (EntityWorld*)ctx;
-    DamagePartsComponent* parts = CastToDamageParts(FindAliveOnce(world, mDamageParts));  // inline FindAliveOnce
+    DamagePartsComponent* parts = CastToDamageParts(FindLiveEntityRare(world, mDamageParts));
     EntityEntry* table = world->mEntries;
 #pragma nounroll
     for (const u8 *it = mPartList, *end = it + mNumParts; it != end; it++) {

@@ -2,15 +2,9 @@
 // result. Names are guesses.
 #include "types.h"
 #include "util/Opaque.h"
+#include "util/VirtualSlots.h"
 
-struct Handler {
-    virtual void UnkF00();
-    virtual void UnkF08();
-    virtual void UnkF10();
-    virtual void UnkF18();
-    virtual void UnkF20();
-    virtual void UnkF28();
-    virtual void UnkF30();
+struct Handler : VirtualSlots<7> {
     virtual bool Accepts(void* key);                     // +0x38
     virtual void UnkF40();
     virtual void UnkF48();
@@ -40,27 +34,11 @@ void* CreatorChain::Create(void* key, void* arg, u32 flags) {
 }
 
 // --- asks the service 0x17 of each handler in the chain whether it handles an object
-struct HandlesService {
-    virtual void UnkF00();
-    virtual void UnkF08();
-    virtual void UnkF10();
-    virtual void UnkF18();
+struct HandlesService : VirtualSlots<4> {
     virtual bool Handles(void* obj);  // +0x20
 };
 
-struct Provider {
-    virtual void UnkF00();
-    virtual void UnkF08();
-    virtual void UnkF10();
-    virtual void UnkF18();
-    virtual void UnkF20();
-    virtual void UnkF28();
-    virtual void UnkF30();
-    virtual void UnkF38();
-    virtual void UnkF40();
-    virtual void UnkF48();
-    virtual void UnkF50();
-    virtual void UnkF58();
+struct Provider : VirtualSlots<12> {
     virtual bool GetService(u32 id, HandlesService*& out);  // +0x60
 };
 
@@ -125,10 +103,7 @@ s32 CountChain::Total(u32 kind) {  // hot 1000
 }
 
 // --- the same sum over the 64-bit sizes of service 1
-struct SizeService {
-    virtual void UnkF00();
-    virtual void UnkF08();
-    virtual void UnkF10();
+struct SizeService : VirtualSlots<3> {
     virtual u64 Size(u32 kind);  // +0x18
 };
 

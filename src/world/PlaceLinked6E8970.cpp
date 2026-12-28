@@ -13,17 +13,18 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "game/MatrixOwner.h"
+#include "math/CMath.h"
 #include "math/Directions.h"
 #include "math/Functions.h"
+#include "math/MatrixMath.h"
 #include "math/Transform.h"
+#include "math/VectorMath.h"
 #include "ui/LinkIterator.h"
 #include "unk/ParamSet.h"
 #include "util/Bytes.h"
+#include "util/OptF32.h"
 #include "util/RefCounted.h"
 #include "util/RefPairs.h"
-
-extern "C" f32 sinf(f32);
-extern "C" f32 cosf(f32);
 
 static constexpr u32 kLinkPlaced = 0xF0B8A4E8;
 static constexpr u32 kEventActivate = 'ACTV';
@@ -41,10 +42,6 @@ Matrix34 MakeTransform(const EulerAngles* angles, const AudioVec3* pos) __asm__(
 struct Attachment;
 struct World;
 struct Mtx;
-struct OptF32 {
-    f32 value;
-    bool has;
-};
 void SetAttachTransform(Attachment* self, World* world, const Mtx* src, u32 mode,
                         u32 addOffset, OptF32 param)
     // 0x7100216650
@@ -226,9 +223,7 @@ inline void GroupPlacer::PlaceOne(EntityWorld* world, const Matrix34* given, Pla
     CopyBytes(&matrix, given, sizeof(matrix));
     Turn(&matrix, given, entity);
     AudioVec3 move = GetMove(matrix, given, entity);
-    matrix.m[0][3] = move.x + matrix.m[0][3];
-    matrix.m[1][3] = move.y + matrix.m[1][3];
-    matrix.m[2][3] = move.z + matrix.m[2][3];
+    SetPositionOf(matrix, move + PositionOf(matrix));
 
     // an attachment or a part places the entity itself
     const ParamSet* params = (const ParamSet*)entity;

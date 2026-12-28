@@ -6,13 +6,9 @@
 // (fn_71000799B0); an empty own deque trims itself too. Names are guesses.
 #include "jobs/Job.h"
 #include "main/TickInfo.h"
+#include "nn/os.h"
 #include "render/RenderDevice.h"
 #include "util/BlockDeque.h"
-
-namespace nn::os {
-u64 GetSystemTick();
-void SignalEvent(EventType* event);
-}  // namespace nn::os
 
 extern const s32 gFrameRateMode __asm__("g_7101826D70");  // 0x7101826D70, 0 = 30 fps
 extern const f32 kBudget[2] __asm__("g_71013BF3D0");  // 0x71013BF3D0
@@ -58,7 +54,7 @@ void DrainQueue(Owner* self) __asm__("fn_7100079510");  // 0x7100079510
 // 0x7100079510
 void DrainQueue(Owner* self) {
     ItemDeque* deque = &self->mDeque;
-    u64 start = nn::os::GetSystemTick();
+    u64 start = nn::os::GetSystemTick().value;
     s32 n = deque->mCount;
     bool fast = gFrameRateMode == 0;
     if (n != 0) {
@@ -73,7 +69,7 @@ void DrainQueue(Owner* self) {
                 PushBack(&self->mShared->mDeque, item);
                 self->mShared->mLock.Unlock();
             }
-            u64 now = nn::os::GetSystemTick();
+            u64 now = nn::os::GetSystemTick().value;
             f32 spent = gTickToSeconds * (f32)(s64)(now - start);
             s32 left = deque->mCount;
             if (!(spent < budget) || left == 0)

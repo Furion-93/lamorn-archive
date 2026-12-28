@@ -7,15 +7,16 @@
 // move / free paths. Synth states (tools/synth/MakeListC71C44.py, --real --no-step-in) REAL-EQUAL 60 %: the
 // rest (move / free / grow paths of the fresh list, the final Destroy after two AddRefs) is unreachable;
 // breaks caught (one AddRef less, item kept by mOwned, result not owned).
+#include "game/SharedSource.h"
+#include "memory/Alloc.h"
+#include "util/BaseVtable.h"
 #include "util/HeapArray.h"
 #include "util/OwnedObject.h"
 #include "util/RefCounted.h"
 #include "util/Heap.h"
 #include "util/VectorInsert.h"
+#include "util/VirtualSlots.h"
 
-void* operator new[](size_t size, const char* tag, void* heap);
-
-extern u8 vt_ImageRendererBase[] __asm__("g_71017E3790");  // base vtable
 extern u8 G_71017F1CC0[] __asm__("g_71017F1CC0");          // list vtable
 
 // a pointer that may own its object
@@ -35,12 +36,7 @@ void ReserveMaybeOwned(HeapArray<MaybeOwned>* a, u64 count)
 
 struct SourceEntry;
 
-struct Maker {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
+struct Maker : VirtualSlots<5> {
     virtual MaybeOwned MakeItem(const SourceEntry* entry);  // +0x28
 };
 
@@ -54,11 +50,6 @@ struct Source {
     s32 mCount;             // 0x18
     u8 unk1C[4];
     SourceEntry* mEntries;  // 0x20
-};
-
-struct SharedSource {
-    Source* mPtr;
-    RefCounted* mOwner;
 };
 
 struct List {

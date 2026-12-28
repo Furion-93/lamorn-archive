@@ -1,15 +1,12 @@
 // The value node (graph/FloatNode.h) that makes a colour from a vector and an alpha: its value when both are always the
 // same. No channel is below 0. Names are guesses.
 #include "graph/FloatNode.h"
+#include "math/Color.h"
 
 struct ColorNode {
     u8 _00[0x18];
     GraphNode* mRgb;    // 0x18
     GraphNode* mAlpha;  // 0x20
-};
-
-struct Color {
-    f32 r, g, b, a;
 };
 
 static inline f32 AtLeast0(f32 x) { return x < 0.0f ? 0.0f : x; }

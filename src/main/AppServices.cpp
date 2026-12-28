@@ -3,11 +3,11 @@
 // and performance mode as letters and the CPU / GPU / memory clocks in MHz of the current performance
 // configuration.
 #include "main/App.h"
+#include "memory/StaticAlloc.h"
+#include "util/FormatString.h"
 
 extern u8 gStaticArena[0x1000];  // 0x7101829000
 extern size_t gStaticArenaUsed;  // 0x710182A000
-
-void* StaticAlloc(size_t size);  // 0x710097CDD0
 
 // 0x710097CDD0, inline in InitAppServices
 void* StaticAlloc(size_t size) {
@@ -42,8 +42,6 @@ extern PlatformInfo* gPlatformInfo;  // 0x710182A010
 extern s32 gPerformanceMode;         // 0x710182A068
 extern s32 gPerformanceConfig;       // 0x710182A070
 extern u8 gPerformanceConfigValid;   // 0x710182A074
-
-int FormatString(char* buf, u32 size, const char* fmt, ...);  // 0x7100373270
 
 // 0x710097D6B0
 void InitAppServices(App* app) {

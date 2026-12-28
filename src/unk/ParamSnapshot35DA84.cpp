@@ -2,9 +2,9 @@
 // per id (each id once): ids 0x54..0x71 as a buffer copy (CloneBuffer), 16-byte values (types 1,
 // 3, 4, 11, 12) as a value object (type 2) and types 2 and 10 through Fn_710035E7E0. Nothing happens
 // unless `count` is the number of distinct allowed ids. Names are guesses.
+#include "memory/Alloc.h"
 #include "types.h"
-
-void* operator new(size_t size, const char* tag, void* heap);  // 0x710001B840
+#include "util/VirtualSlots.h"
 
 struct Source;
 struct Buffer189900;
@@ -17,11 +17,7 @@ struct Value35DA84 {
     u64 a, b;
 };
 
-struct ParamSource {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
+struct ParamSource : VirtualSlots<4> {
     virtual Source* Buffer(u32 id);            // +0x20
     virtual void Unk28();
     virtual const Value35DA84* Value(u32 id);  // +0x30

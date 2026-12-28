@@ -13,14 +13,15 @@
 
 #include "audio/AudioVec.h"
 #include "audio/SoundShape.h"
+#include "math/Near.h"
+#include "math/VectorMath.h"
+#include "memory/Alloc.h"
+#include "util/CString.h"
 #include "util/FastMath.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 #include "util/PodElemReserve.h"
 #include "util/RefCounted.h"
-
-extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
-void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
 
 extern const f32 kSame __asm__("g_71013BEE0C");
 
@@ -135,8 +136,7 @@ static inline Vertex* Vertices(Node* n) {
 }
 
 static inline bool Near(const AudioVec3& a, const AudioVec3& b) {
-    return __builtin_fabsf(a.x - b.x) < kSame && __builtin_fabsf(a.y - b.y) < kSame &&
-           __builtin_fabsf(a.z - b.z) < kSame;
+    return IsNear(a, b, kSame);
 }
 
 // index of the vertex of n at p, -1 when there is none
@@ -215,7 +215,7 @@ bool InsertPolygon(Node* self, u64 world, u8* frame, Planes* planes, u32 kind, u
     for (Plane* p = begin; p != end; ++p) {
         if (outer) {
             Cut c;
-            AudioVec3 d = {p->mA.x - p->mC.x, p->mA.y - p->mC.y, p->mA.z - p->mC.z};
+            AudioVec3 d = p->mA - p->mC;
             c.mDir = CanNormalize(d) ? NormalizedInline(d) : AudioVec3{0.0f, 0.0f, 0.0f};
             c.mPoint = p->mC;
             c.mOther = p->mA;

@@ -1,84 +1,48 @@
-// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
-#include "types.h"
-#include "util/RawMemory.h"
+// Erases [first, last) from a counted inline array of shared pointers ({object, owner}): the erased
+// owners are released, the tail is moved down (each moved-from entry is left on the shared null object
+// and released again), the count becomes the new end. Returns first. Names are guesses.
+// Status M: equiv EQUAL (100 %); clang keeps the null object's count address (+8) in a register of its
+// own, the original adds 8 in the loop.
+#include "util/RefCounted.h"
 
-template <int N>
-struct Copy8 {
-    u64 mData[N / 8];
+// the shared null object, addressed directly here
+extern ENGINE_API RefCounted gNullResourceF5CF68 __asm__("g_7101825338");  // 0x7101825338
+
+struct SharedPtrF5CF68 {
+    void* mPtr;  // 0x00
+    RefCounted* mOwner;  // 0x08
 };
 
-extern ENGINE_API u8 kEmptyOwner[] __asm__("g_7101825338");
-
-struct ObjF5CF68 {
-    u32 mUnk00;  // 0x00
+struct SharedArrayF5CF68 {
+    s32 mCount;                   // 0x00
+    SharedPtrF5CF68 mItems[1];    // 0x08, mCount of them
 };
 
-u64 Fn_7100F5CF68(ObjF5CF68* self, u64 a1, u64 a2, f32 f0) __asm__("Fn_7100F5CF68");
+SharedPtrF5CF68* EraseSharedF5CF68(SharedArrayF5CF68* a, SharedPtrF5CF68* first, SharedPtrF5CF68* last)
+    __asm__("Fn_7100F5CF68");
 
 // 0x7100F5CF68
-u64 Fn_7100F5CF68(ObjF5CF68* self, u64 a1, u64 a2, f32 f0) {
-    if (!((u8*)a1 == (u8*)a2)) {
-        u64 m5;  // warm 10
-        f32 l0 = f0;  // warm 10
-        u64 l1 = (u64)self;  // warm 10
-        u64 l2 = a1;  // warm 10
-        for (;;) {  // warm 10
-            u32 m1 = DROP_REF_COUNT(At<u64>(l2, 0x8));
-            u64 m3;
-            if ((s32)m1 <= 0) {
-                u64 v1 = At<u64>(l2, 0x8);  // cold
-                u64 r0 = ((u64 (*)(u64))VtableEntry(v1, 0x8))(v1);  // cold
-                m3 = r0;  // cold
-            } else {
-                m3 = l1;
-            }
-            if ((u8*)((u64)l2 + 0x10) != (u8*)a2) {
-                l1 = m3;
-                l2 = (u64)l2 + 0x10;
-                continue;
-            }
-            m5 = m3;
-            break;
-        }
-        u64 v4 = (u64)(s32)self->mUnk00;  // warm 10
-        u64 t4 = (u64)((u64)a1 - (u64)((u64)self + 0x8));  // warm 10
-        u64 t5 = (s64)t4 >> 4;  // warm 10
-        u8* t6 = (u8*)((u64)((u64)((u64)self + 0x8) + (v4 << 4)));  // warm 10
-        u64 m15;  // warm 10
-        if (t6 == (u8*)a2) {  // warm 10
-            m15 = t5;
-        } else {  // warm 10
-            u64 l3 = m5;
-            u64 l4 = a2;
-            u64 l5 = t5;
-            for (;;) {
-                u64 t7 = (u64)((u64)((u64)self + 0x8) + (l5 << 4));
-                At<Copy8<16>>(t7, 0) = At<Copy8<16>>(l4, 0);
-                At<u64>(l4, 0) = 0;
-                At<void*>(l4, 0x8) = kEmptyOwner;
-                ADD_REF_COUNT(kEmptyOwner);
-                u32 m9 = DROP_REF_COUNT(At<u64>(l4, 0x8));
-                u64 m10;
-                if ((s32)m9 <= 0) {
-                    u64 v8 = At<u64>(l4, 0x8);  // cold
-                    u64 r1 = ((u64 (*)(u64))VtableEntry(v8, 0x8))(v8);  // cold
-                    m10 = r1;  // cold
-                } else {
-                    m10 = l3;
-                }
-                u64 v11 = (u64)(s32)self->mUnk00;
-                u8* t16 = (u8*)((u64)((u64)((u64)self + 0x8) + (v11 << 4)));
-                if ((u8*)((u64)l4 + 0x10) != t16) {
-                    l3 = m10;
-                    l4 = (u64)l4 + 0x10;
-                    l5 = (u64)l5 + 0x1;
-                    continue;
-                }
-                break;
-            }
-            m15 = (u64)((u64)l5 + 0x1);
-        }
-        self->mUnk00 = (u32)m15;  // warm 10
+SharedPtrF5CF68* EraseSharedF5CF68(SharedArrayF5CF68* a, SharedPtrF5CF68* first, SharedPtrF5CF68* last) {
+    if (first == last)  // warm 10
+        return first;  // count 700
+#pragma nounroll
+    for (SharedPtrF5CF68* it = first; it != last; ++it) {  // count 50
+        if (__atomic_sub_fetch(&it->mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // warm 10
+            it->mOwner->Destroy();  // cold
     }
-    return a1;
+    SharedPtrF5CF68* items = a->mItems;  // warm 10
+    s64 index = first - items;  // warm 10
+#pragma nounroll
+    for (SharedPtrF5CF68* src = last; src != items + a->mCount; ++src, ++index) {  // warm 10
+        SharedPtrF5CF68* dst = &items[index];  // count 100000
+        dst->mPtr = src->mPtr;  // count 100000
+        dst->mOwner = src->mOwner;  // count 100000
+        src->mPtr = nullptr;  // count 100000
+        src->mOwner = &gNullResourceF5CF68;  // count 100000
+        src->mOwner->AddRef();  // count 100000
+        if (__atomic_sub_fetch(&src->mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // count 100000
+            src->mOwner->Destroy();  // count 200
+    }
+    a->mCount = index;
+    return first;
 }

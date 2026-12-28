@@ -67,7 +67,7 @@ struct CrowdInstancesRefInline {
 class CCrowdSoundComponent : public TPropsComponent<CrowdSoundProps> {
 public:
     enum : u32 {
-        kClassCrowdSound = 0xA6DF0C4C,
+        kClassCrowdSound = kCrowdPartClass,
         kNobody = 0xFFFFFFFF,
     };
     static constexpr u16 kNoPlace = 0xFFFF;

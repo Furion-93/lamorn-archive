@@ -5,14 +5,14 @@
 // Names are guesses.
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "math/Near.h"
 #include "ui/CharacterRenderer.h"
 #include "util/Bytes.h"
-
+#include "util/OptF32.h"
 
 struct Mtx {
     f32 m[12];  // rows of 4, the translation in m[3], m[7], m[11]
 };
-
 
 struct AttachProps {
     u8 _00[0xC];
@@ -105,11 +105,6 @@ struct Attachment {
     Mtx mLast;      // 0x188
 };
 
-struct OptF32 {
-    f32 value;
-    bool has;
-};
-
 static inline Attached* Live(EntityWorld* world, u32 handle) {
     if (handle == kNullHandle)
         return nullptr;
@@ -117,10 +112,6 @@ static inline Attached* Live(EntityWorld* world, u32 handle) {
     if (!o || o->mId != handle || !IsAlive(o))
         return nullptr;
     return o;
-}
-
-[[gnu::always_inline]] static inline bool Near(f32 a, f32 b, f32 eps) {
-    return __builtin_fabsf(a - b) < eps;
 }
 
 void SetAttachTransform(Attachment* self, EntityWorld* world, const Mtx* src, u32 mode,
@@ -180,8 +171,8 @@ void SetAttachTransform(Attachment* self, EntityWorld* world, const Mtx* src, u3
                 if (AnimatedCharacter* character = instance->mCharacter) {
                     auto* place = (AnimatedCharacter::PlacementRef*)character->GetPose()->GetPlacementRef();
                     if (const f32* pos = (const f32*)place->mPlacement) {
-                        if (!(Near(m.m[3], pos[0xF], 1.0f / 256) && Near(m.m[7], pos[0x10], 1.0f / 256) &&
-                              Near(m.m[11], pos[0x11], 1.0f / 256))) {
+                        if (!(IsNear(m.m[3], pos[0xF], 1.0f / 256) && IsNear(m.m[7], pos[0x10], 1.0f / 256) &&
+                              IsNear(m.m[11], pos[0x11], 1.0f / 256))) {
                             for (AnimatedCharacter::PoseListener* l = place->mListeners; l; l = l->mNext)
                                 l->OnPlaced(&m);
                         }
@@ -195,7 +186,7 @@ void SetAttachTransform(Attachment* self, EntityWorld* world, const Mtx* src, u3
     Placed* placed = owner->mPlaced;
     bool same = true;
     for (int i = 0; i < 12; ++i) {
-        if (!Near(m.m[i], placed->mMatrix.m[i], __FLT_EPSILON__)) {
+        if (!IsNear(m.m[i], placed->mMatrix.m[i], kFloatEpsilon)) {
             same = false;
             break;
         }

@@ -4,14 +4,12 @@
 // draft). Names are guesses.
 #include <arm_neon.h>
 
+#include "audio/VoiceSettings.h"
+#include "memory/SmallAllocator.h"
 #include "types.h"
-
-void* AllocGameMemory(s32 size, u32 flags, s32 unk, s32* outSize);  // 0x71000FB750
 
 extern s32 gInfoSerial __asm__("g_71018520B8");
 extern s32 gCountedBuffers __asm__("g_71018520BC");
-
-struct Settings;
 
 struct Info {
     s32 mSerial;       // 0x00
@@ -27,38 +25,7 @@ struct Info {
 
 void InitInfo(Info* info) __asm__("Fn_71000A6308");  // 0x71000A6308
 
-struct Settings {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
-    virtual void GetCount(s32* out);  // +0x70
-
-    u64 _08;
-    Info* mInfo;  // 0x10
-};
-
 using InfoCreated = void (*)(Settings*);
-
-struct Holder {
-    u8 _000[0x2D8];
-    Settings* mSettings;  // 0x2D8
-};
-
-struct SettingsOwner {
-    u8 _00[0x38];
-    Holder* mHolder;  // 0x38
-};
 
 struct CountGrid;
 void ApplyCount(SettingsOwner* owner, u16 count, CountGrid* v) __asm__("Fn_71005BBAE0");  // 0x71005BBAE0

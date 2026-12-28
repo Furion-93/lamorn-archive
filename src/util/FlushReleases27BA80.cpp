@@ -6,11 +6,8 @@
 // (the lock is held by a release or a tick and freed by the back-off calls); 3 broken lines (the heap count,
 // the first budget check, `&&` in the second one) are DIFFERENT. ~262 lines differ (block order).
 #include "main/TickInfo.h"
+#include "nn/os.h"
 #include "util/SharedHandle.h"
-
-namespace nn::os {
-u64 GetSystemTick();
-}
 
 extern const f32 kTotalBudget __asm__("g_71013BE7F0");   // 0x71013BE7F0, 5e-4
 extern const f32 kSecondBudget __asm__("g_71013BEE0C");  // 0x71013BEE0C, 1e-4
@@ -59,10 +56,10 @@ void FlushReleases(s32 limited) __asm__("fn_710027BA80");
 
 // 0x710027BA80
 void FlushReleases(s32 limited) {
-    u64 start = nn::os::GetSystemTick();
+    u64 start = nn::os::GetSystemTick().value;
     gRegistry->mLock.Lock();
     while (gRegistry->mFirst.mCount != 0) {
-        if (limited && gTickToSeconds * (f32)(s64)(nn::os::GetSystemTick() - start) >= kTotalBudget)
+        if (limited && gTickToSeconds * (f32)(s64)(nn::os::GetSystemTick().value - start) >= kTotalBudget)
             break;
         Registry* r = gRegistry;
         Released* item = r->mFirst.Pop();
@@ -72,7 +69,7 @@ void FlushReleases(s32 limited) {
         gRegistry->mLock.Lock();
     }
     gRegistry->mLock.Unlock();
-    u64 mid = nn::os::GetSystemTick();
+    u64 mid = nn::os::GetSystemTick().value;
     f32 scale = gTickToSeconds;
     gRegistry->mLock.Lock();
     f32 first = scale * (f32)(s64)(mid - start);
@@ -86,7 +83,7 @@ void FlushReleases(s32 limited) {
         r->mLock.Unlock();
         if (item)
             item->Release();
-        u64 now = nn::os::GetSystemTick();
+        u64 now = nn::os::GetSystemTick().value;
         f32 s = gTickToSeconds;
         gRegistry->mLock.Lock();
         total = s * (f32)(s64)(now - start);

@@ -2,6 +2,11 @@
 // The voices of an AudioSlot and the containers of the slot update. Names are guesses.
 #include "audio/AudioSlot.h"
 
+// a filter type that does nothing without gain (peaking and shelves)
+static inline bool NeedsGain(u32 type) {
+    return type < MixerFilter::kNumTypes && ((1u << type) & MixerFilter::kGainTypes);
+}
+
 struct MixerFilters {
     s32 mCount;
     MixerFilter mItems[4];
@@ -26,13 +31,41 @@ struct AudioMixerChannel {
     f32 mGain;       // 0x98
     u8 unk9C[8];
 };
+// what MergeFilter has done with a filter
+enum MergeResult : s32 {
+    kNotMerged = 0,  // the two do not go together
+    kReplaced = 1,
+    kDropped = 2,
+};
+
 // a rule that changes the channels in its mask (0x60 bytes, sorted by priority)
 struct MixerRule {
+    enum Type : u8 {
+        kFixed = 2,  // its values as they are, else blended by mBlend
+    };
+    // the values that it changes, a bit for each in mApplies
+    enum Value : u8 {
+        kVolume = 1,
+        kSendVolume = 2,
+        kVoiceSend1 = 4,
+        kVoiceSend2 = 8,
+        kVoiceSend0 = 0x10,
+        kPitch = 0x20,
+        kFilter = 0x40,
+    };
+    // how its value goes together with the one of the rules before; else theirs stays
+    enum Combine : s8 {
+        kMax = 0,
+        kMin = 1,
+        kProduct = 2,
+        kAverage = 3,
+    };
+
     u8 unk00[0x10];
     f32 mBlend;       // 0x10, for mType 0 and 1
-    u8 mType;         // 0x14: 0/1 blended by mBlend, 2 fixed values
-    u8 mApplies;      // 0x15: 1 volume, 2 send volume, 4/8/0x10 the voice sends, 0x20 pitch, 0x40 filter
-    s8 mCombine : 4;  // 0x16: 0 max, 1 min, 2 product, 3 average, else the first rule wins
+    u8 mType;         // 0x14
+    u8 mApplies;      // 0x15
+    s8 mCombine : 4;  // 0x16
     u8 mFromSilence : 4;  // blended volumes start at -96 dB
     u8 mPriority;         // 0x17
     u32 mChannels[8];     // 0x18
@@ -44,10 +77,16 @@ struct MixerRule {
 };
 // a sound state that changes the channels in its mask (0xD8 bytes)
 struct MixerState {
+    // of mFlags
+    enum Flag : u16 {
+        kDucks = 4,
+        kSendVolume = 8,  // mVolume is one of the sends
+    };
+
     u8 unk00[8];
     f32 mLevel;      // 0x08
     u32 mChannels[8];  // 0x0C
-    u16 mFlags;      // 0x2C: 4 ducks, 8 send volume
+    u16 mFlags;      // 0x2C
     u8 unk2E[2];
     u32 mId;         // 0x30
     u8 unk34[0x64];
@@ -160,7 +199,7 @@ struct SlotVoiceData : SlotVoice {
         AudioEngine* engine = gAudioEngine;
         if (!engine)
             return 48000;  // cold
-        if (sound != 0xFFFFFFFF) {
+        if (sound != kNoSound) {
             Sound* s = &engine->mSounds[sound & 0xFFFF];
             if (s->mHandle == sound)
                 return s->mSampleRate;

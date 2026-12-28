@@ -2,10 +2,7 @@
 // optional 0x18-byte block, and (with bit 7 of the flags) a 0x590-byte sub-object built as a temporary and
 // moved into a heap copy that the record owns. Names are guesses.
 #include "unk/Init4D675C.h"
-
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
+#include "util/PlacementNew.h"
 
 struct Opt {
     u64 mValue[3];  // 0x00

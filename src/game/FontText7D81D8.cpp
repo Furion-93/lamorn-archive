@@ -6,20 +6,16 @@
 #include "game/AssetRef.h"
 #include "game/ArrayBundle.h"
 #include "math/Constants.h"
+#include "memory/Alloc.h"
 #include "render/RenderStateBlock.h"
 #include "res/ResourceRegistry.h"
 #include "util/HeapArray.h"
+#include "util/PlacementNew.h"
 #include "util/SharedPtr.h"
+#include "util/StaticGuard.h"
+#include "util/VirtualSlots.h"
 
-inline void* operator new(size_t, void* where) noexcept {
-    return where;
-}
-
-void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
 void* CopyBytes(void* dst, const void* src, size_t n) __asm__("Fn_710138EDC0");
-
-extern "C" int __cxa_guard_acquire(u64* guard);
-extern "C" void __cxa_guard_release(u64* guard);
 
 // function-local statics of 0.01 shared with other functions
 extern u64 gGuardScaleX __asm__("g_710182FB00");
@@ -140,12 +136,8 @@ struct SharedArray {
     TSharedPtr<void>* mData;  // 0x10
 };
 
-class AssetSource {
+class AssetSource : public VirtualSlots<4> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
     virtual AssetRef Resolve(const AssetKey* key);  // +0x20
 };
 

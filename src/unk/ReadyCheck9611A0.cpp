@@ -1,5 +1,6 @@
-// Whether an active object (state 0x1B) whose info allows it has all its items ready
+// Whether an active object whose info allows it has all its items ready
 // (Owner::AllReady). Names are guesses.
+#include "game/ComponentState.h"
 #include "types.h"
 
 struct Info {
@@ -11,7 +12,7 @@ struct Info {
 
 struct Owner {
     u8 _00[0x1C];
-    u8 mState;    // 0x1C, state in the top 5 bits
+    u8 mFlags;    // 0x1C
     u8 _1D[0x30 - 0x1D];
     Info* mInfo;  // 0x30
 
@@ -21,7 +22,7 @@ struct Owner {
 
 // 0x71009611A0
 bool Owner::ReadyChecked() {
-    if ((mState & 0xF8) != 0xD8)
+    if (!IsActiveState(mFlags))
         return false;
     Info* info = mInfo;
     if (!info->mAllowed || info->mLimit < 1)

@@ -1,21 +1,26 @@
 // Small helpers found bottom-up (work2, round 13). Names are guesses.
+#include "audio/SoundSmallBuffer.h"
+#include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "game/GameVariables.h"
 #include "game/InputStream.h"
+#include "game/ValueRange.h"
 #include "main/Module.h"
+#include "math/Box.h"
+#include "math/CMath.h"
+#include "math/MinMax.h"
 #include "math/Types.h"
+#include "math/VectorMath.h"
+#include "memory/Alloc.h"
+#include "unk/InlineVec.h"
 #include "util/DefaultId20.h"
 #include "util/EmptyText.h"
 #include "util/FastMath.h"
 #include "util/ObjId.h"
 #include "util/Opaque.h"
 #include "util/String.h"
-
-extern "C" f32 sinf(f32);
-extern "C" f32 cosf(f32);
-
-void* operator new(size_t size, const char* tag, void* heap, int flags, int category);
+#include "util/VirtualSlots.h"
 
 bool MapEnumValue(u32* out, u32 value, const void* table, s32 count) __asm__("_Z12MapEnumValuePjjPK12EnumMapEntryi");
 
@@ -44,11 +49,6 @@ u32 ReadMappedEnum7E3270(CInputStream& in) {
 }
 
 // --- 0x71007B31AC: corner of a box in a direction (support point)
-struct Box {
-    Vec3 mMin;  // 0x00
-    Vec3 mMax;  // 0x0C
-};
-
 Vec3 SupportPoint(const Box* box, const Vec3* dir)
     __asm__("_Z18SupportPoint7B31ACPK9Box7B31ACPK7Vec3_13");  // 0x71007B31AC
 
@@ -76,23 +76,22 @@ EntityBase* CastEntity82A9F8(EntityBase* e) {
 }
 
 // --- 0x710089736C: clamps a value to [0, limit] when in state 2
-struct Clamp {
+struct LimitedValue {
     u8 _pad0[0x2C];
     f32 mValue;  // 0x2C
     f32 mLimit;  // 0x30
     s32 mState;  // 0x34
 };
 
-bool Update(Clamp* o) __asm__("_Z12Update89736CP11Clamp89736C");  // 0x710089736C
+bool Update(LimitedValue* o) __asm__("_Z12Update89736CP11Clamp89736C");  // 0x710089736C
 
 // 0x710089736C
-bool Update(Clamp* o) {
+bool Update(LimitedValue* o) {
     if (o->mState == 2) {
         f32 limit = o->mLimit;
         o->mState = 1;
         f32 v = limit - o->mValue;
-        v = 0.0f - v >= 0.0f ? 0.0f : v;
-        v = v - limit >= 0.0f ? limit : v;
+        v = Clamp(v, 0.0f, limit);
         o->mValue = v;
     }
     return true;
@@ -131,12 +130,8 @@ Segment Translate(const Segment* s, const Vec3* d)
 // 0x710094734C
 Segment Translate(const Segment* s, const Vec3* d) {
     Segment r;
-    r.mA.x = s->mA.x + d->x;
-    r.mA.y = s->mA.y + d->y;
-    r.mA.z = s->mA.z + d->z;
-    r.mB.x = d->x + s->mB.x;
-    r.mB.y = d->y + s->mB.y;
-    r.mB.z = d->z + s->mB.z;
+    r.mA = s->mA + *d;
+    r.mB = *d + s->mB;
     r.mExtra = s->mExtra;
     return r;
 }
@@ -266,13 +261,7 @@ f32 FindValue(const KeyTreeOwner* o, u32 key) {
 }
 
 // --- 0x71008C4788: whether the map directory of a game knows by itself how much of the game is done
-struct MapDirectoryCalls {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
+struct MapDirectoryCalls : VirtualSlots<6> {
     // +0x30, then the percentage is at 0x0C, else it is worked out from what is known of the places (0x71008C47D0)
     virtual bool HasStoredPercentage();
 };
@@ -457,9 +446,6 @@ IterS Find71896C(TreeS* t, s32 key) __asm__("_Z10Find71896CP11TreeS71896Ci");  /
 }
 
 // --- 0x71005DABE8: two value ranges, a convergence parameter and defaults
-struct ValueRange;
-void ResetValueRange(ValueRange* r) __asm__("Fn_7100226710");
-
 struct Params5DABE8 {
     u8 mRangeA[0x30];   // 0x00
     u8 mRangeB[0x30];   // 0x30
@@ -543,7 +529,7 @@ struct Listener {
 
 struct ModeOwner {
     u8 _pad0[0x1C];
-    u8 mKind;             // 0x1C
+    u8 mFlags;             // 0x1C
     u8 _pad1D[0x80 - 0x1D];
     u8 mSource[8];        // 0x80
     Listener* mListener;  // 0x88
@@ -561,7 +547,7 @@ void SetMode(ModeOwner* o, s32 mode) {
     Listener* l = o->mListener;
     if (!l)
         return;
-    l->OnMode(Opaque((void*)o->mSource), (mode != -1) & ((o->mKind & 0xF8) == 0xD8));
+    l->OnMode(Opaque((void*)o->mSource), (mode != -1) & IsActiveState(o->mFlags));
 }
 
 // --- 0x71008ADC54: calls every member-function delegate in a list
@@ -648,8 +634,6 @@ void Fill(Values* o, f32 v) {
 }
 
 // --- 0x71008F002C: byte buffer of 5n+1 bytes, the first byte holds n
-void* AllocTagged(size_t size, int flags, int unk, size_t align, const char* tag, const void* heap);  // 0x71000223E4
-
 u8* AllocCounted(s32 n) __asm__("_Z18AllocCounted8F002Ci");  // 0x71008F002C
 
 // 0x71008F002C
@@ -824,9 +808,6 @@ void Add(IdListOwner* o, s32 id, bool flag) {
 }
 
 // --- 0x71007B9B60: destroys seven sound buffers
-struct SoundSmallBuffer;
-void DestroySoundSmallBuffer(SoundSmallBuffer* buffer) __asm__("Fn_710029F348");
-
 struct Buffers {
     u8 _pad0[0x28];
     u8 mBuffers[7][0x30];  // 0x28
@@ -848,8 +829,6 @@ void Destroy(Buffers* o) {
 // --- 0x71007C6C34: derived object with an id and a 16-byte key
 extern void* g_710179F3D8[];                       // --- 0x710179F3D8
 extern void* vt_Sphere[] __asm__("g_710179FBD0");  // --- 0x710179FBD0
-
-typedef u64 U64Align4 __attribute__((aligned(4)));
 
 struct Key {
     U64Align4 a, b;

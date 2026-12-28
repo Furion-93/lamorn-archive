@@ -1,19 +1,9 @@
 // Static initializer of the asset sources (game/AssetSources.cpp): the empty weak handle, the slot map
 // and its spin lock. Names are guesses.
 // M: equiv.py EQUAL (92 % / 92 %).
+#include "game/AssetSourceMap.h"
 #include "util/ExitHandler.h"
 #include "util/SharedHandle.h"
-
-struct AssetSourceMap {
-    s32 mCount;       // 0x00
-    s32* mSlots;      // 0x08
-    void* mUnk10;     // 0x10
-    WeakHandle* mItems;  // 0x18
-};
-
-extern WeakHandle gNoAssetSource;     // 0x710182C970, empty
-extern AssetSourceMap gAssetSources;  // 0x710182C980
-extern SpinLock gAssetSourcesLock;    // 0x710182C9A0
 
 void DestroyNoAssetSource(void*) __asm__("Fn_710014D810");   // ~WeakHandle thunk
 void DestroyAssetSources(void*) __asm__("Fn_7100D51864");

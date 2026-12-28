@@ -1,18 +1,14 @@
 // Asks every handler of a list; false as soon as one refuses. Names are guesses.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
 struct Context {
     u8 _00[0x48];
     u8 mValid;  // 0x48
 };
 
-class Handler {
+class Handler : public VirtualSlots<5> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
     virtual bool Accept(void* a, void* b, Context* ctx);  // +0x28
 };
 

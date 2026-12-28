@@ -1,17 +1,7 @@
 // Sets an entity's scale value (see LinkedScale4110E8.cpp, where this setter is inlined) and calls the
 // listeners when it changes. Names are guesses.
 #include "game/EntityWorld.h"
-
-struct Value {
-    f32 mValue;  // 0x00
-    bool mSet;   // 0x04
-};
-
-struct Listener {
-    struct Obj* mObj;                                    // 0x00
-    void (Obj::*mFn)(EntityWorld* world, Value* value);  // 0x08
-    u64 unk18;
-};
+#include "world/ScaleListener.h"
 
 struct Target {
     u8 unk000[0xFC];

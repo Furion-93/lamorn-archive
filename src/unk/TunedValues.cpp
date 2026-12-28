@@ -26,17 +26,17 @@ void TunedValues::Load(const ParamSet& params) {  // hot
     mValues[14] = params.Lookup(0x51422A18);
     mValues[15] = params.Lookup(0xC1C02476);
     mValues[9] = params.Lookup(0x2E8A5117);
-    mValues[5] = params.Lookup(0x949E5BBE);
+    mValues[5] = params.Lookup(kTypeActionSelector);
     mValues[2] = params.Lookup(kTypeAnimatedModel);
     mValues[12] = params.Lookup(kTypeNavigation);
-    mValues[3] = params.Lookup(0x97422C3F);
-    mValues[4] = params.Lookup(0x81718106);
+    mValues[3] = params.Lookup(kTypePosture);
+    mValues[4] = params.Lookup(kTypeInteractionUser);
     mValues[8] = params.Lookup(0x874AA246);
-    mValues[10] = params.Lookup(0xCDB24FAD);
+    mValues[10] = params.Lookup(kTypeHitReaction);
     mValues[16] = params.Lookup(0x378AD04B);
     mValues[25] = params.Lookup(kTypeDamageShield);
     mValues[18] = params.Lookup(0x9E73EB5D);
-    mValues[26] = params.Lookup(0x5453C979);
-    mValues[27] = params.Lookup(0x8BB84EB1);
+    mValues[26] = params.Lookup(kTypeAttachment);
+    mValues[27] = params.Lookup(kTypeTurn);
     mValues[28] = params.Lookup(0xAE80928B);
 }

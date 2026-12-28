@@ -1,22 +1,13 @@
 // Reserve of a {size, capacity, data} byte buffer whose allocation goes through the out-of-line
 // ScopedTaggedBufferUnchecked constructor (memory/ScopedTaggedBuffer.cpp). Names are guesses.
+#include "memory/Alloc.h"
+#include "memory/SmallByteBuffer.h"
 #include "types.h"
 
 struct ScopedTaggedBufferUnchecked {
     void* mData;
 
     explicit ScopedTaggedBufferUnchecked(u64 size);  // 0x71001868D4
-};
-
-void Free(void* ptr);  // 0x7100002A38
-
-// A growable byte buffer: size, capacity, data.
-struct TaggedByteBuffer {
-    s32 mSize;
-    s32 mCapacity;
-    u8* mData;
-
-    void Reserve(u64 capacity);  // 0x7100186860
 };
 
 // 0x7100186860

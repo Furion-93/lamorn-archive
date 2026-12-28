@@ -2,8 +2,7 @@
 // inside it (+0xD0, +0x108, +0x138, +0x168), the name (default "CGameAllocatorHeap"), zeroed
 // state and no current block (+0x158 = -1). Names are guesses.
 #include "types.h"
-
-extern "C" void* memset(void* dst, int c, size_t n);
+#include "util/CString.h"
 
 extern u8 vt_7101773B40[] __asm__("vt_7101773B40");  // 0x7101773B40
 

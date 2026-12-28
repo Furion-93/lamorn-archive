@@ -3,7 +3,10 @@
 // distance (len / sqrt(ref^2 + len^2)). Then every filter in the list may change it; the first one that returns true
 // ends the pass. What the value is, is not known; the sound curve type is the only link to sound. Names are guesses.
 #include "audio/Curve.h"
+#include "math/MinMax.h"
+#include "math/Near.h"
 #include "math/Types.h"
+#include "math/VectorMath.h"
 #include "util/FastMath.h"
 
 struct Ctx;
@@ -51,20 +54,19 @@ f32 SettingValue(BlendedComponent* self, Ctx* ctx, const void* settings) __asm__
 [[gnu::always_inline]] static inline f32 EvaluateCurve(const SoundCurve* curve, f32 x) {
     f32 y = EvaluateCurveRaw(curve, x, nullptr);
     s32 mode = curve->mOutMode;
-    if (mode == 1) {
+    if (mode == SoundCurve::kClamp) {
         f32 lo = curve->mMin;
         f32 hi = curve->mMax;
-        y = lo - y >= 0.0f ? lo : y;
-        y = y - hi >= 0.0f ? hi : y;
-    } else if (mode == 2) {
+        y = Clamp(y, lo, hi);
+    } else if (mode == SoundCurve::kWrap) {
         f32 lo = curve->mMin;
         f32 hi = curve->mMax;
         f32 length = hi - lo;
         if (!(length > 0.0f)) {
             y = lo;
-        } else if (y > hi + 1.1920929e-07f) {
+        } else if (y > hi + kFloatEpsilon) {
             y = y - length * (f32)((s32)((y - hi) / length) + 1);
-        } else if (y < lo + -1.1920929e-07f) {
+        } else if (y < lo + -kFloatEpsilon) {
             s32 n = (s32)((y - lo) / length);
             y = y + length * (f32)(s32)((n < 0 ? 0u - n : (u32)n) + 1);
         }
@@ -92,7 +94,7 @@ f32 BlendedValue(BlendedComponent* self, Ctx* ctx, const Vec3* offset) {
     }
     u32 mode = self->mMode;
     if (mode == 5 || mode <= 3) {
-        f32 len = FastSqrt(offset->y * offset->y + offset->x * offset->x + offset->z * offset->z);
+        f32 len = FastSqrt(LengthSquared(*offset));
         if (len > kMinLength) {
             f32 ref = self->mProps->mRefDistance;
             f32 len2 = len * len;

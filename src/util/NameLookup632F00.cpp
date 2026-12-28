@@ -1,20 +1,9 @@
 // Looks up a name (FNV-1a hash) in one of several hash -> value tables picked by kind. Names are
 // guesses.
 #include "util/NameHash.h"
+#include "util/NameTable.h"
 #include "util/Opaque.h"
 #include "util/String.h"
-
-struct NameHeader {
-    u16 mCount;
-    u8 _02[6];
-    u32 mHashes[1];  // 0x08
-};
-
-struct NameTable {
-    u8 _00[8];
-    NameHeader* mHeader;  // 0x08
-    u32 mValues[1];       // 0x10
-};
 
 struct TableHolderA {
     u8 _00[0x10];

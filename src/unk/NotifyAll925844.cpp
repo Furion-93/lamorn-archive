@@ -1,12 +1,9 @@
 // Calls virtual +0x20 on every object of three {key, object} arrays. Names are guesses.
 #include "types.h"
 #include "util/HeapArray.h"
+#include "util/VirtualSlots.h"
 
-struct Notified {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
+struct Notified : VirtualSlots<4> {
     virtual void Notify();  // +0x20
 };
 

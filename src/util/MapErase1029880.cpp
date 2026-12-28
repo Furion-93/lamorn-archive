@@ -1,8 +1,8 @@
 // Erases one node of a map whose values hold a shared buffer (the iterator's successor is computed
 // and dropped, as an erase(iterator) returning the next one). Names are guesses.
+#include "memory/Alloc.h"
 #include "util/RBTree.h"
 
-void Free(void* ptr);  // 0x7100002A38
 struct BufHolder;
 void ReleaseString(BufHolder* h) __asm__("_Z16ReleaseBuf5B5E00P15BufHolder5B5E00");  // 0x71005B5E00
 

@@ -5,10 +5,10 @@
 // Status M: hand-made states (tools/synth/PlaceShapes772C40.py, equiv --real --no-step-in --native with the copy
 // and the five GetTypeId functions): no difference at 90 % / 90 %; weak notes only where the stubbed placing
 // functions leave their result unwritten; 7 of 16 mutations differ.
+#include "memory/Alloc.h"
 #include "util/Bytes.h"
 #include "util/KeyedSharedPtr.h"
 
-void* operator new(size_t size, const char* tag, void* heap);
 extern const char kHeapTag[] __asm__("g_71013B3A56");  // "NA(0)"
 extern const u8 kIdentity[0x30] __asm__("g_71013C0168");
 

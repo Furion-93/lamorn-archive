@@ -6,13 +6,15 @@
 // Status M: tools/synth/SpreadBranch31AF2C.py
 #include <arm_neon.h>
 
+#include "math/CMath.h"
 #include "math/Directions.h"
 #include "math/Functions.h"
+#include "math/MatrixMath.h"
+#include "math/MinMax.h"
+#include "math/Normalize.h"
 #include "math/Transform.h"
+#include "math/VectorMath.h"
 #include "world/BranchEffect.h"
-
-extern "C" float sinf(float);
-extern "C" float cosf(float);
 
 extern const f32 kNearParallel __asm__("g_71013BEE28");  // 0x71013BEE28
 extern const f32 kScaleOne[] __asm__("g_71013CB16C");    // 0x71013CB16C
@@ -31,8 +33,6 @@ struct InversePlacement {
     f32 mInverseScale[3];
 };
 
-void NormalizedSafe(AudioVec3* out, const AudioVec3* v);  // 0x7100438AC4
-
 Vec3 GetSideInFrame(EffectContext* ctx, PointArray* path)
     __asm__("_Z10Init31BFC0P9Obj31BFC0Ph");  // 0x710031BFC0
 InversePlacement GetInversePlacement(EffectContext* outer) __asm__("_Z10Init31D000P9Obj31D000");  // 0x710031D000
@@ -47,10 +47,7 @@ struct Viewer {
 vec::Quat FaceViewer(const AudioVec3* dir, const AudioVec3* point, const Viewer* viewer)
     __asm__("Fn_710031C290");  // 0x710031C290
 
-[[gnu::always_inline]] static inline AudioVec3 ToVec(const Vec3& v) { return {v.x, v.y, v.z}; }
-[[gnu::always_inline]] static inline bool IsZero(const AudioVec3& v) {
-    return v.x == 0.0f && v.y == 0.0f && v.z == 0.0f;
-}
+[[gnu::always_inline]] static inline AudioVec3 ToVec(const Vec3& v) { return v; }
 [[gnu::always_inline]] static inline void Set(AudioVec3& to, const AudioVec3& v) {
     to.x = v.x;
     to.y = v.y;
@@ -141,8 +138,8 @@ static inline Side ChooseSide(BranchEffect* self, EffectContext* ctx, PointArray
     BranchParams* params = self->mParams;
     bool isAcrossBend = params->mIsAcrossBend;
     AudioVec3 first = points[0], second = points[1];
-    AudioVec3 toFirst = vec::Sub(first, second);
-    AudioVec3 toLast = vec::Sub(points[path->mCount - 1], second);
+    AudioVec3 toFirst = first - second;
+    AudioVec3 toLast = points[path->mCount - 1] - second;
     Side side;
     if (CanNormalize(toFirst) && CanNormalize(toLast)) {
         toFirst = NormalizedInline(toFirst);
@@ -169,7 +166,7 @@ static inline Side ChooseSide(BranchEffect* self, EffectContext* ctx, PointArray
         side.mDir = {0.0f, 1.0f, 0.0f};
     } else {
         Matrix34 m = LookAt(&points[0], &points[1], &kUnitY, 1.9073486e-06f);
-        side.mDir = {m.m[0][1], m.m[1][1], m.m[2][1]};
+        side.mDir = UpOf(m);
     }
     return side;
 }
@@ -180,8 +177,7 @@ static inline f32 GetRandomTurn(BranchEffect* self, EffectContext* ctx, Optional
     f32 flatness = 1.0f;
     if (EffectProperty* p = self->mParams->mFlatness)
         p->GetFloat(ctx, self->mId, &flatness);
-    flatness = 0.0f - flatness >= 0.0f ? 0.0f : flatness;
-    flatness = flatness + -1.0f >= 0.0f ? 1.0f : flatness;
+    flatness = Clamp01(flatness);
     f32 degrees = RandomRange(&self->mSeed, 0.0f, (1.0f - flatness) * 90.0f);
     if (NextRandom(&self->mSeed) & 0x10000)
         degrees = -degrees;
@@ -210,7 +206,7 @@ static inline AudioVec3 GetFramePos(EffectContext* ctx) {
     toOwner.mInverseScale[1] = inverseOne;
     toOwner.mInverseScale[2] = inverseOne;
     const Matrix34& frame = gFrames[index].mMatrix;
-    AudioVec3 pos = {frame.m[0][3], frame.m[1][3], frame.m[2][3]};
+    AudioVec3 pos = PositionOf(frame);
     pos = ToVec(ToLocal(&toOuter, &pos));
     return ToVec(ToLocal(&toOwner, &pos));
 }
@@ -218,7 +214,7 @@ static inline AudioVec3 GetFramePos(EffectContext* ctx) {
 // how far an end is moved. `dir` is where the path goes there.
 [[gnu::always_inline]] static inline void SetEndOffset(AudioVec3& offset, const AudioVec3& dir, const AudioVec3& point,
                                                        f32 weight, const Side& side, f32 turn, const Viewer& viewer) {
-    if (IsZero(dir))
+    if (IsZeroVector(dir))
         return;
     f32 half = turn * 0.5f;
     if (side.mFacesFrame) {
@@ -227,12 +223,12 @@ static inline AudioVec3 GetFramePos(EffectContext* ctx) {
         f32 c = cosf(half);
         vec::Quat q = vec::FromAxisAngle(axis, c, sinf(half));
         AudioVec3 x = QuatAxisX(FaceViewer(&dir, &point, &viewer));
-        Set(offset, QuatRotate(q, vec::Scale(x, weight)));
+        Set(offset, QuatRotate(q, x * weight));
     } else {
         AudioVec3 axis = vec::SafeNormalized(dir);
         f32 c = cosf(half);
         vec::Quat q = vec::FromAxisAngle(axis, c, sinf(half));
-        Set(offset, vec::Rotate(q, vec::Scale(side.mDir, weight)));
+        Set(offset, vec::Rotate(q, side.mDir * weight));
     }
 }
 
@@ -253,8 +249,8 @@ void SpreadBranch(BranchEffect* self, EffectContext* ctx, PointArray* out, Float
     s32 count = out->mCount;
     for (s64 i = 0; i < out->mCount - 2; i++) {
         AudioVec3* points = out->mData;
-        AudioVec3 dir = vec::Sub(side.mFacesFrame ? points[i + 2] : points[i + 1], points[i]);
-        if (IsZero(dir))
+        AudioVec3 dir = (side.mFacesFrame ? points[i + 2] : points[i + 1]) - points[i];
+        if (IsZeroVector(dir))
             continue;
         f32 ownTurn = params->mHasNoJitter ? 0.0f : jitter->mData[i] * 0.0f;  // the original has this factor 0 too
         AudioVec3 axis = vec::SafeNormalized(dir);
@@ -264,7 +260,7 @@ void SpreadBranch(BranchEffect* self, EffectContext* ctx, PointArray* out, Float
         f32 s = sinf(half);
         if (side.mFacesFrame)
             side.mDir = QuatAxisX(FaceViewer(&dir, &out->mData[i + 1], &viewer));
-        Set(self->mOffsets[i + 1], vec::Rotate(vec::FromAxisAngle(axis, c, s), vec::Scale(side.mDir, weight)));
+        Set(self->mOffsets[i + 1], vec::Rotate(vec::FromAxisAngle(axis, c, s), side.mDir * weight));
     }
 
     s32 last = count - 1;
@@ -272,8 +268,8 @@ void SpreadBranch(BranchEffect* self, EffectContext* ctx, PointArray* out, Float
     bool movesEnds = weightData[0] != 0.0f || weightData[last] != 0.0f;
     if (movesEnds) {
         AudioVec3* points = out->mData;
-        AudioVec3 firstDir = vec::Sub(points[1], points[0]);
-        AudioVec3 lastDir = vec::Sub(points[last], points[last - 1]);
+        AudioVec3 firstDir = points[1] - points[0];
+        AudioVec3 lastDir = points[last] - (points[last - 1]);
         f32 radians = turn * kDegToRad;
         SetEndOffset(self->mOffsets[0], firstDir, points[0], weightData[0], side, radians, viewer);
         SetEndOffset(self->mOffsets[last], lastDir, points[last], weightData[last], side, radians, viewer);

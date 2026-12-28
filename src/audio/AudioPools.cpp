@@ -1,14 +1,9 @@
 // Memory pools handed to the audio renderer: releasing one right away (the buffer is going away) and
 // the buffer object that owns one (AudioDevice::mUnk18). Names are guesses.
 #include "audio/AudioEngine.h"
+#include "nn/os.h"
 
 namespace nn {
-struct TimeSpan {
-    s64 nanoseconds;
-};
-namespace os {
-bool TimedWaitLightEvent(LightEventType* event, TimeSpan timeout);
-}  // namespace os
 namespace audio {
 void ReleaseMemoryPool(AudioRendererConfig* config, MemoryPoolType* pool);
 }  // namespace audio

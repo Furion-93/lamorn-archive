@@ -1,6 +1,7 @@
 // Small helpers that many component types share (each is an exact copy in dozens of places): a
 // dispatch on a four-character type tag, and two variants of "unregister and notify the listener".
 // Names are guesses.
+#include "game/ComponentState.h"
 #include "types.h"
 
 #pragma clang diagnostic ignored "-Wfour-char-constants"
@@ -191,7 +192,7 @@ void RemoveRegistryEntry(void* list, void* entry) __asm__("Fn_71001C2404");
 
 struct RegisteredEntry {
     u8 unk00[0x1C];
-    u8 mFlags1C;
+    u8 mFlags;
     u8 unk1D[0x3];
     RegistryOwner* mOwner;          // 0x20
     u8 unk28[0x18];
@@ -215,18 +216,18 @@ void RegisteredEntry::UnregisterFlagged() {  // hot
     void* entry = mEntry;
     RemoveRegistryEntry(mOwner->mRegistry + 0x2C0, entry);
     if (mListener)
-        mListener->OnRemoved(entry, (mFlags1C & 0xF8) == 0xD8);
+        mListener->OnRemoved(entry, IsActiveState(mFlags));
 }
 
 // UnregisterFlagged with the flags read before the removal (M like the others: clang rematerializes
 // the entry address instead of keeping it in x19)
 // 0x7100C27A70
 void RegisteredEntry::UnregisterFlaggedEarly() {  // hot
-    u8 flags = mFlags1C;
+    u8 flags = mFlags;
     void* entry = mEntry;
     RemoveRegistryEntry(mOwner->mRegistry + 0x2C0, entry);
     if (mListener)
-        mListener->OnRemoved(entry, (flags & 0xF8) == 0xD8);
+        mListener->OnRemoved(entry, IsActiveState(flags));
 }
 
 // 0x7100BCCA8C

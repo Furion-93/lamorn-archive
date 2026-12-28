@@ -1,14 +1,12 @@
 // Destructor body of an object with three small sound buffers after a b5 local-array block at +0x18.
 // Kept out of LocalArrayDtors.cpp so the call names the D1 symbol (there it resolves to the D2 alias).
 // Names are guesses.
+#include "audio/SoundSmallBuffer.h"
 #include "types.h"
 
 namespace b5 {
 struct LocalArrays6B6938;
 }
-
-struct SoundSmallBuffer;
-void DestroySoundSmallBuffer(SoundSmallBuffer* buffer) __asm__("Fn_710029F348");  // 0x710029F348
 
 void DestroyLocalArrays6B6938(b5::LocalArrays6B6938* a) __asm__("_ZN2b517LocalArrays6B6938D1Ev");
 

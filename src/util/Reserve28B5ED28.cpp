@@ -6,8 +6,6 @@
 #include "util/HeapArray.h"
 #include "util/Opaque.h"
 
-void DtorBaseFBF14(u8* self) __asm__("Fn_71000FBF14");
-
 struct Item28 {
     u8 mBytes[0x28];
 };
@@ -33,7 +31,7 @@ void Reserve28(HeapArray<Item28>* a, u64 count) {
         } while ((left -= 0x28) != 0);
         src = a->mData;
     }
-    DtorBaseFBF14((u8*)src);
+    FreeGameMemory(src);
     a->mData = data;
     a->mCapacity = (s32)count;
 }
@@ -64,7 +62,7 @@ void ReserveArrays(HeapArray<Arrays>* a, u64 count) {  // hot 1000000
         } while ((left -= 0xCC) != 0);  // cold
         src = a->mData;  // cold
     }
-    DtorBaseFBF14((u8*)src);
+    FreeGameMemory(src);
     a->mData = data;
     a->mCapacity = (s32)count;
 }

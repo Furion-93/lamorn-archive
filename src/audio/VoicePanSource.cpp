@@ -1,9 +1,9 @@
 // Speaker gains of a sound at a position (the out-of-line copy of the panner that
 // SlotVoiceData::Update has inline). Names are guesses.
+#include "audio/AudioDefaults.h"
 #include "audio/VoicePan.h"
 #include "math/Constants.h"
 
-extern const f32 kZero3[3];                      // 0x71013BFA7C
 extern const f32* const kSpeakerDirections2[6];  // 0x71017866F8, same as kSpeakerDirections (0x71017875D0)
 
 // pan: {x, y, front, range, spread amount, spread scale, spread width} (VoiceMix+0x0C);
@@ -45,16 +45,16 @@ extern const f32* const kSpeakerDirections2[6];  // 0x71017866F8, same as kSpeak
     f32* g = out->mGains[0];
     for (u32 k = 0; k < n; k++, g += 6) {
         u8 kind = kinds[k];
-        if (kind == 8) {
+        if (kind == kMono) {
             PanSpeakerInline(mode, dir, g, spread, center, gain, pan[6]);
-        } else if (kind == 7) {
+        } else if (kind == kLfe) {
             g[0] = 0.0f;
             g[1] = 0.0f;
             g[2] = 0.0f;
             g[3] = 0.0f;
             g[4] = 0.0f;
             g[5] = 1.0f;
-        } else if (kind == 6) {
+        } else if (kind == kCenter) {
             g[0] = 0.0f;
             g[1] = 0.0f;
             g[2] = 0.0f;
@@ -63,7 +63,7 @@ extern const f32* const kSpeakerDirections2[6];  // 0x71017866F8, same as kSpeak
             g[4] = center;
         } else if (!(__builtin_fabsf(pan[5]) < kEpsilon)) {
             // the speaker of this output kind sits off the sound's position
-            const f32* o = kind < 6 ? kSpeakerDirections2[kind] : kZero3;
+            const f32* o = kind < kCenter ? kSpeakerDirections2[kind] : kZero3;
             f32 s0 = o[0] * pan[5], s1 = o[1] * pan[5], s2 = o[2] * pan[5];
             f32 x = right + (m[1] * s1 + m[0] * s0 + m[2] * s2 + px);
             f32 z = ahead + (m[9] * s1 + m[8] * s0 + m[10] * s2 + pz);

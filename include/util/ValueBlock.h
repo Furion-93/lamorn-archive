@@ -2,10 +2,7 @@
 // Small shared objects: the control block and the object in one allocation. Names are guesses.
 #include "types.h"
 #include "util/Heap.h"
-
-inline void* operator new(size_t, void* where) noexcept {
-    return where;
-}
+#include "util/PlacementNew.h"
 
 template <typename T>
 struct ValueBlock {

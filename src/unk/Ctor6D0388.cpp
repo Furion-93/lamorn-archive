@@ -1,6 +1,7 @@
 // Constructor: a vector, three empty optional slots, a 24-byte record, a key, two values, two unset
 // handles, an object id and a kind. Names are guesses.
 #include "math/Types.h"
+#include "unk/InlineVec.h"
 #include "util/ObjId.h"
 
 struct [[gnu::packed, gnu::aligned(4)]] Record6D0388 {
@@ -16,8 +17,6 @@ struct OptSlot {
     u8 mHas;  // 0x08
     u8 _09[7];
 };
-
-typedef u64 U64Align4 __attribute__((aligned(4)));
 
 struct Ctor6D0388 {
     Vec3 mPos;             // 0x00

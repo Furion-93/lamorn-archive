@@ -1,17 +1,13 @@
 // A heap copy of a data source: a 0x20-byte buffer object (vtable 0x7101783878, kind copied from the
 // source, type 5) sized to the source's Size() and filled from its Data(). Names are guesses.
+#include "memory/Alloc.h"
+#include "util/Bytes.h"
 #include "util/Heap.h"
-
-void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
-void CopyMemory(void* dst, const void* src, size_t size);          // 0x7100022260
+#include "util/VirtualSlots.h"
 
 extern u8 vt_7101783878[] __asm__("vt_7101783878");  // 0x7101783878
 
-struct Source {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
+struct Source : VirtualSlots<4> {
     virtual const void* Data();  // +0x20
     virtual u32 Size();          // +0x28
     u32 mKind;                   // 0x08

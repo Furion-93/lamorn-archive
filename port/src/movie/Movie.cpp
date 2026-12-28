@@ -1139,6 +1139,9 @@ private:
             if (!Process(in)) return;  // stopped
             std::lock_guard<std::mutex> lock(mMutex);
             mQueued.pop_front();
+            // The buffer with the end is not given out again before Flush. MovieDecoderMain (0x7100E6FCF4) reads the flags of its chunk only after
+            // it has queued it: with the same buffer back at once, the input thread had cleared them by then, and the decoder never closed.
+            if (in.flags & BufferFlag_EndOfStream) continue;
             mInputs[(size_t)index].state = Input::Free;
             mFreeInputs.push_back(index);
             Signal(&DecoderEvents::inputBufferAvailable);

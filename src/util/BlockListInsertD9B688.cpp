@@ -1,8 +1,7 @@
 // Insert into a list of blocks of 64 16-byte items: shifts inside a block with room, otherwise links
 // a new block in front of (or behind) the full one. Names are guesses.
+#include "memory/Alloc.h"
 #include "util/Heap.h"
-
-void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
 
 struct Item {
     u64 a;

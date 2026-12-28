@@ -1,16 +1,12 @@
 // Small functions that tools/lift_equal.py had only as register-by-register lifts (src/lifted, status M).
 // Names are guesses.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
 extern u8 gIsAnyFlagged __asm__("g_7101874CE8");  // 0x7101874CE8
 
 struct TableOwner;
-struct TableEntry {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
+struct TableEntry : VirtualSlots<5> {
     virtual void Call28(TableOwner* owner, u64 arg);  // 0x28
     virtual void Unk30();
     virtual void Unk38();
@@ -23,10 +19,7 @@ struct TableEntry {
     virtual void Call70(TableOwner* owner, u64 arg);            // 0x70
     virtual void Call78(u64 arg, TableOwner* owner, u64 arg2);  // 0x78
 };
-struct Listener {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
+struct Listener : VirtualSlots<3> {
     virtual void Notify(u64 arg);  // 0x18
 };
 

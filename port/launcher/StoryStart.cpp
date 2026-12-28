@@ -50,6 +50,7 @@ GAME u64 _ZN16CEntityComponent9SendStateEjP12StateContext(u8* component, u32 sta
 GAME void mp4x_story_loaded(u8* game);
 GAME void mp4x_story_frame(u8* world);
 bool mp4x_story_on();
+GAME int mp4x_varmis_loads(const int* stage, const int* cell, const int* mine);  // FreeGame.cpp (Varmis.inc): 1 as a guest, 2 as a herald
 GAME void mp4x_bossrush_loaded(bool fresh, const u8* table);  // BossRush.cpp: a new game begins, or one goes on from a save
 bool mp4x_bossrush_on();                                      // there
 bool mp4x_story_keys(const u8* world, u32* keys, int* goal);
@@ -446,6 +447,40 @@ struct Copy {
 [[gnu::noinline]] u32 Unit(u8* stream, u64 a1, u8* tables, u8* rooms, u8* room, u64 a5) {
     return __real__Z10Init3918D0P9Obj3918D0mPhS1_S1_m(stream, a1, tables, rooms, room, a5);
 }
+// The setting VarmisGuest: the desert is to load his part, which it does up to stage 5
+constexpr Guid kDesert("1946abd6ef907f4db53bbf78739e35bc"), kVarmisStage("cb192e4d5c490b48aa55d9e978761999"), kVarmisCell("7a0ea697eee5774ba39ddd51095ed3b0"),
+    kMineKey("013cc4a29f74e34392843bd460d8ab20");
+int WithVarmis(const u8* table, const u8* room) {
+    return kDesert.Is(room) ? mp4x_varmis_loads(VariableIn(table, kVarmisStage, kDesert), VariableIn(table, kVarmisCell, kEverywhere), VariableIn(table, kMineKey, kEverywhere)) : 0;
+}
+[[gnu::noinline]] u8* AsWithVarmis(const u8* table, bool mine, Copy* copy) {
+    const int n = At<int>(table, 0);
+    const u8* from = At<u8*>(table, 0x4800);
+    copy->table.assign(table, table + 0x4808);
+    copy->rooms.assign(from, from + 0x28 * (size_t)n);
+    At<u8*>(copy->table.data(), 0x4800) = copy->rooms.data();
+    for (int i = 0; i < n; i++) {
+        u8* e = copy->rooms.data() + 0x28 * (size_t)i;
+        const u8* values = At<u8*>(e, 0x20);
+        for (int k = 0; values && k < At<int>(e, 0x18); k++) {
+            const bool stage = kVarmisStage.Is(values + 0x24 * (size_t)k);
+            if (!stage && !(mine && kMineKey.Is(values + 0x24 * (size_t)k))) continue;
+            auto& list = copy->lists.emplace_back(values, values + 0x24 * (size_t)At<int>(e, 0x18));
+            At<int>(list.data() + 0x24 * (size_t)k, 0x14) = stage ? 5 : 1;
+            At<u8*>(e, 0x20) = list.data();
+            break;
+        }
+    }
+    return copy->table.data();
+}
+[[gnu::noinline]] u32 UnitWithVarmis(u8* stream, u64 a1, u8* tables, u8* rooms, u8* room, u64 a5, bool mine) {
+    Copy copy, second;
+    u8 with[0x18];
+    std::memcpy(with, tables, sizeof with);
+    if (u8* table = gOn ? AsAtTheEnd(At<u8*>(tables, 0x10), room, &copy) : nullptr) At<u8*>(with, 0x10) = table;
+    At<u8*>(with, 0x10) = AsWithVarmis(At<u8*>(with, 0x10), mine, &second);
+    return Unit(stream, a1, with, rooms, room, a5);
+}
 [[gnu::noinline]] u32 UnitAtTheEnd(u8* stream, u64 a1, u8* tables, u8* rooms, u8* room, u64 a5) {
     Copy copy;
     u8 with[0x18];
@@ -453,9 +488,28 @@ struct Copy {
     if (u8* table = AsAtTheEnd(At<u8*>(tables, 0x10), room, &copy)) At<u8*>(with, 0x10) = table;
     return Unit(stream, a1, with, rooms, room, a5);
 }
+// Before the Great Mines his unit asks for their key as well, and so do parts of the desert that are not to come yet. So a condition is read as it is,
+// and only one that names both of his variables is read again with the other table. The stream: +0x08 position, +0x20 its data, +0x29 all of it is there
+bool HisCondition(const u8* from, const u8* to) {
+    const auto names = [&](const Guid& g) { return std::search(from, to, std::begin(g.bytes), std::end(g.bytes)) != to; };
+    return names(kVarmisStage) && names(kMineKey);
+}
 }  // namespace
+static u32 GAME HeraldUnit(u8* stream, u64 a1, u8* tables, u8* rooms, u8* room, u64 a5) {
+    u8 begin[0x40];
+    std::memcpy(begin, stream, sizeof begin);
+    const u32 loads = gOn ? UnitAtTheEnd(stream, a1, tables, rooms, room, a5) : __real__Z10Init3918D0P9Obj3918D0mPhS1_S1_m(stream, a1, tables, rooms, room, a5);
+    const u8* data = At<u8*>(begin, 0x20);
+    const u64 from = At<u64>(begin, 0x08), to = At<u64>(stream, 0x08);
+    if ((loads & 1) || !begin[0x29] || !data || to <= from || to - from > 0x1000 || !HisCondition(data + from, data + to)) return loads;
+    std::memcpy(stream, begin, sizeof begin);
+    return UnitWithVarmis(stream, a1, tables, rooms, room, a5, true);
+}
 u32 __wrap__Z10Init3918D0P9Obj3918D0mPhS1_S1_m(u8* stream, u64 a1, u8* tables, u8* rooms, u8* room, u64 a5) {
     const u8* table = At<u8*>(tables, 0x10);
+    const int varmis = table ? WithVarmis(table, room) : 0;
+    if (varmis == 2 && stream) return HeraldUnit(stream, a1, tables, rooms, room, a5);
+    if (varmis == 1) return UnitWithVarmis(stream, a1, tables, rooms, room, a5, false);
     if (!gOn || !table) return __real__Z10Init3918D0P9Obj3918D0mPhS1_S1_m(stream, a1, tables, rooms, room, a5);
     return UnitAtTheEnd(stream, a1, tables, rooms, room, a5);
 }

@@ -1,6 +1,7 @@
 // Storing a world position in an entity's record as a scaled offset from the record's origin; the
 // record is marked dirty (flag 0x40) only when the value changes. Names are guesses.
 #include "game/EntityWorld.h"
+#include "math/Near.h"
 #include "math/Types.h"
 
 struct EntityRecord {
@@ -40,9 +41,9 @@ void SetRecordLocalPos(EntityBase* e, EntityWorld* world, const Vec3* p) {
     f32 x = dx * inv;
     f32 y = dy * inv;
     f32 z = dz * inv;
-    if (__builtin_fabsf(rec->mLocal.x - x) < 1.1920929e-07f) {
-        if (__builtin_fabsf(rec->mLocal.y - y) < 1.1920929e-07f) {  // cold
-            if (__builtin_fabsf(rec->mLocal.z - z) < 1.1920929e-07f)  // cold
+    if (IsNear(rec->mLocal.x, x, kFloatEpsilon)) {
+        if (IsNear(rec->mLocal.y, y, kFloatEpsilon)) {  // cold
+            if (IsNear(rec->mLocal.z, z, kFloatEpsilon))  // cold
                 return;  // warm 1
         }
     }
@@ -94,8 +95,8 @@ void AddRecordMotion(EntityBase* e, EntityWorld* world, const Vec3* p) {
     f32 x = dx * inv;
     f32 y = dy * inv;
     f32 z = dz * inv;
-    if (__builtin_fabsf(x) < 1.1920929e-07f && __builtin_fabsf(y) < 1.1920929e-07f &&
-        __builtin_fabsf(z) < 1.1920929e-07f)
+    if (__builtin_fabsf(x) < kFloatEpsilon && __builtin_fabsf(y) < kFloatEpsilon &&
+        __builtin_fabsf(z) < kFloatEpsilon)
         return;
     rec->mMotion.x += x;
     rec->mMotion.y += y;

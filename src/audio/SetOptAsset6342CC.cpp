@@ -1,8 +1,8 @@
 // Sets the asset of a player component (type 0x49BD721E) or takes it away; a new one is started with the component's
 // settings. The object that plays without an asset is stopped in any case. Names are guesses.
 #include "game/AssetRef.h"
-
-inline void* operator new(size_t, void* where) noexcept { return where; }
+#include "util/PlacementNew.h"
+#include "util/VirtualSlots.h"
 
 struct Asset {
     AssetRef mRef;  // 0x00
@@ -23,13 +23,7 @@ struct OptAsset {
     bool mHas;  // 0x18
 };
 
-struct Fallback {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
+struct Fallback : VirtualSlots<6> {
     virtual void Stop();  // +0x30
 };
 

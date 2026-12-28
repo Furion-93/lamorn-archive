@@ -1,9 +1,8 @@
 // The signed angle from b to a of two 2D vectors (-atan2 of cross and dot), wrapped into [-pi, pi]
 // like GraphWrapPi (graph/GraphMath.h), with the scale written as r * (-1/2pi). Names are guesses.
+#include "math/CMath.h"
 #include "math/Constants.h"
 #include "types.h"
-
-extern "C" float atan2f(float y, float x);
 
 extern const f32 kNegInvTwoPi __asm__("g_71013BE9E4");  // 0x71013BE9E4, -1/2pi
 

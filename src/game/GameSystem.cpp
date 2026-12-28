@@ -1,50 +1,14 @@
 // GameSystem: construction, destruction, the fixed-step update and the event queue / dispatcher it
 // drives. All names are guesses.
 #include "main/GameSystem.h"
-
-inline void* operator new(size_t, void* ptr) noexcept {
-    return ptr;
-}
-
-namespace nn::os {
-struct Tick {
-    s64 value;
-};
-Tick GetSystemTick();
-s64 GetSystemTickFrequency();
-}  // namespace nn::os
-
-// system tick frequency, filled on first use (0x710182A040)
-struct TickInfo {
-    s64 frequency;        // 0x00
-    s64 ticksPerUsec;     // 0x08
-    f32 secondsPerTick;   // 0x10
-
-    void Init() {
-        s64 freq = nn::os::GetSystemTickFrequency();
-        secondsPerTick = 1.0f / (f32)freq;
-        frequency = freq;
-        ticksPerUsec = freq / 1000000;
-    }
-    u64 Now() {
-        if (frequency == 0)
-            Init();
-        return nn::os::GetSystemTick().value;
-    }
-    f32 ToSeconds(s64 ticks) const { return (f32)ticks * secondsPerTick; }
-};
-extern TickInfo gTickInfo;  // 0x710182A040
+#include "math/MinMax.h"
+#include "nn/os.h"
+#include "main/TickInfo.h"
+#include "util/PlacementNew.h"
 
 extern s32 gFrameRateMode;            // 0x7101826D70, 0 = 30 fps
 extern const f32 gFrameStepTimes[2];  // 0x71013BF400, {1/60, 1/30}
 extern const f32 kTimerBudgetScale;    // 0x71013BE794, 0.85
-
-static f32 Min(f32 a, f32 b) {
-    return a - b >= 0.0f ? b : a;
-}
-static f32 Max(f32 a, f32 b) {
-    return a - b >= 0.0f ? a : b;
-}
 
 // 0xE0-byte box created by CreateGameHandler: the default event handler of the game
 class GameHandler : public IEventHandler {};

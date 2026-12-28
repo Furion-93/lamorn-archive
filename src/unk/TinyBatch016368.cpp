@@ -1,4 +1,5 @@
 // Small leaf functions found by next.py that the generators missed. Names are guesses.
+#include "math/CurveValue.h"
 #include "math/Types.h"
 #include "util/Bytes.h"
 
@@ -119,8 +120,6 @@ struct Init8680D8 {
 Init8680D8::Init8680D8() : mOnes{1.0f, 1.0f, 1.0f, 1.0f}, mZero{} {}
 
 // --- 0x710089E250: the curve at +0x18 at the time at +0x50
-f32 EvaluateCurveAt(const void* curve, f32 x, const void* unk);  // 0x7100018B48
-
 struct CurveAt {
     u8 _00[0x18];
     u8 mCurve[0x38];  // 0x18

@@ -1,6 +1,7 @@
 // Cone test: is the angle between two directions within a half angle (compared through squared cosines,
 // so no square roots). Names are guesses.
 #include "math/Functions.h"
+#include "math/VectorMath.h"
 #include "util/FastTrig.h"
 
 // m: instruction scheduling and register choice (the products are the same)
@@ -8,7 +9,7 @@
 [[gnu::cold]] bool WithinAngle(const Vec3& a, const Vec3& b, const f32& angle) {
     if (angle > 3.14159265f)
         return true;  // cold
-    f32 d = a.x * b.x + a.y * b.y + a.z * b.z;
+    f32 d = Dot(a, b);
     f32 x = angle;
     if (!(__builtin_fabsf(x) <= 3.14159265f)) {
         f32 r = x + (f32)(s32)(x * 0.159154937f) * -6.28318548f;
@@ -31,8 +32,8 @@
     f32 d2 = d >= 0.0f ? dd : -dd;
     f32 cc = c * c;
     f32 c2 = c >= 0.0f ? cc : -cc;
-    [[gnu::nodebug]] f32 prod4 = (a.x * a.x + a.y * a.y + a.z * a.z) * c2;
-    f32 prod3 = (b.x * b.x + b.y * b.y + b.z * b.z) * (prod4);
+    [[gnu::nodebug]] f32 prod4 = Dot(a, a) * c2;
+    f32 prod3 = Dot(b, b) * (prod4);
     return d2 > prod3;
 }
 

@@ -1,9 +1,9 @@
 // Appends a 0x1C-byte item to an arena array (src/util/ArenaPodReserve.cpp), doubling the capacity
 // (at least 4) when it is full. Names are guesses.
 #include "types.h"
+#include "unk/InlineVec.h"
 
 // as in src/util/ArenaPodReserve.cpp
-typedef u64 U64Align4 __attribute__((aligned(4)));
 struct Head {
     U64Align4 mWords[3];
 };

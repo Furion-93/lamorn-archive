@@ -3,33 +3,25 @@
 // Names are guesses, except those of the script functions.
 #include "ai/IceBeltBoss.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityLookup.h"
 
 struct StageCounter : AiComponent {
     u8 _30[0x98 - 0x30];
     s32 mStage;  // 0x98
 };
 
-static inline EntityBase* FindComponent(EntityWorld* world, u32 handle, u32 type) {
-    if (handle == kNullHandle)
-        return nullptr;
-    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
-    if (e && e->mHandle == handle && IsAlive(e) && e->GetTypeId() == type)
-        return e;
-    return nullptr;
-}
-
 s32 GetPhaseIndex(IceBeltBoss* self, EntityWorld* world) __asm__("_Z15SlotIndex8D2E80P11Owner8D2E80P11EntityWorld");
 
 // 0x71008D2E80
 s32 GetPhaseIndex(IceBeltBoss* self, EntityWorld* world) {  // hot
-    if (EntityBase* health = FindComponent(world, self->mHealthHolder, kTypeHealthHolder)) {
+    if (EntityBase* health = FindTypedEntityEven(world, self->mHealthHolder, kTypeHealthHolder)) {
         s32 phase = (s32)GetHealthPhase((AiHealthHolder*)health);
         if (phase >= 0 &&
             phase < self->mProps->mPhaseCount)
             return phase;
         return 0;
     }
-    if (EntityBase* counter = FindComponent(world, self->mStageCounter, kTypeStageCounter)) {
+    if (EntityBase* counter = FindTypedEntityEven(world, self->mStageCounter, kTypeStageCounter)) {
         s32 stage = ((StageCounter*)counter)->mStage;
         if (stage >= 1 &&
             stage <= self->mProps->mPhaseCount)

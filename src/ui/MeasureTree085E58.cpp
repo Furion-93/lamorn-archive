@@ -1,6 +1,7 @@
 // Measures a node after its visible children. How much the counts of the children have grown by that is added to the
 // node's own growth. Names are guesses.
 #include "ui/NodeScope.h"
+#include "util/VirtualSlots.h"
 
 struct Node;
 
@@ -9,11 +10,7 @@ struct NodeChannels {
     u32 mHidden;  // 0x08
 };
 
-struct Node {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
-    virtual void V18();
+struct Node : VirtualSlots<4> {
     virtual NodeSource* GetSource();  // +0x20
     virtual void V28();
     virtual void V30();

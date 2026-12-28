@@ -1,8 +1,7 @@
 // Move assignment of a {count, capacity, data} array whose buffer is released with Free (14 identical
 // copies in the binary). Names are guesses.
+#include "memory/Alloc.h"
 #include "types.h"
-
-void Free(void* ptr);  // 0x7100002A38
 
 struct FreeArray {
     u32 mCount;     // 0x00

@@ -8,9 +8,8 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "util/Heap.h"
+#include "util/PlacementNew.h"
 #include "util/RefCounted.h"
-
-inline void* operator new(size_t, void* where) noexcept { return where; }
 
 struct Key {
     u32 mId;     // 0x00

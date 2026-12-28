@@ -1,5 +1,6 @@
-// The component of an entity that the scan visor can scan (class 0x157533DD, see world/PickTarget11FF9B0.cpp): the
+// The component of an entity that the scan visor can scan (class kTypeScannable, see world/PickTarget11FF9B0.cpp): the
 // first one that a filter accepts. Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "unk/ParamSet.h"
 #include "util/Opaque.h"
@@ -17,7 +18,6 @@ struct HandleFilter {
 };
 extern const HandleFilterFunctions gActiveFilter __asm__("g_71017BDB50");
 
-static constexpr u32 kScannableClass = 0x157533DD;
 
 EntityBase* FindScannable(EntityWorld* world, const u32* entity)
     __asm__("_Z22FindFilteredLink29F1D0P11EntityWorldPKj");  // 0x710029F1D0
@@ -39,7 +39,7 @@ EntityBase* FindScannable(EntityWorld* world, const u32* entity)
     const u32* value = &kParamDefault;  // warm 100
     EntityTable* table = Opaque(world->GetTable());  // warm 100
     for (s64 i = 0; i < params->mCount; i++) {  // warm 400
-        if (params->mKeys[i] == kScannableClass) {  // warm 400
+        if (params->mKeys[i] == kTypeScannable) {  // warm 400
             u32 v = params->mValues[i];  // warm 100
             if (filter.mFunctions->mAccepts(&filter, table, v)) {  // warm 100
                 value = &params->mValues[i];  // warm 100
@@ -47,5 +47,5 @@ EntityBase* FindScannable(EntityWorld* world, const u32* entity)
             }  // warm 100
         }  // warm 400
     }
-    return FindTypedEntity(world, *value, kScannableClass);  // warm 100
+    return FindTypedEntity(world, *value, kTypeScannable);  // warm 100
 }

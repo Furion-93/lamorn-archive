@@ -1,6 +1,7 @@
 // A slot's value as a tagged result (tag 4): a set slot wins, otherwise the value comes from the
-// owner's entity when it is of type 0x97422C3F (through a table at 0x71013D0B34), else 1.
+// owner's entity when it is of type kTypePosture (through a table at 0x71013D0B34), else 1.
 // Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 
 struct TaggedValue {
@@ -10,7 +11,7 @@ struct TaggedValue {
     ~TaggedValue() {}
 };
 
-// a component of type 0x97422C3F
+// a component of type kTypePosture
 struct KindComponent {
     u8 _00[0x88];
     s32 mKind;  // 0x88
@@ -38,7 +39,7 @@ TaggedValue GetSlotValue(HandleOwner* owner, EntityWorld* world, const Slot* slo
         u32 handle = owner->mHandle;
         EntityBase* e;
         if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||
-            !IsAlive(e) || e->GetTypeId() != 0x97422C3F)
+            !IsAlive(e) || e->GetTypeId() != kTypePosture)
             value = 1;  // cold
         else
             value = g_71013D0B34[((const KindComponent*)e)->mKind];

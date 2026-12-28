@@ -10,19 +10,14 @@
 #include "audio/AudioVec.h"
 #include "game/EntityWorld.h"
 #include "game/MatrixOwner.h"
+#include "math/CMath.h"
 #include "math/Functions.h"
 #include "math/Transform.h"
+#include "math/Vec3d.h"
 #include "math/Vectors.h"
 #include "util/FastMath.h"
+#include "util/StaticGuard.h"
 
-extern "C" f32 acosf(f32);
-extern "C" f32 sinf(f32);
-extern "C" f32 cosf(f32);
-
-// SetPose17487C's types (src/world/SetPose17487C.cpp)
-struct Vec3d {
-    f64 x, y, z;
-};
 struct PoseOwner {
     u8 unk00[0x18];
     u64 mDirty;  // 0x18
@@ -42,8 +37,6 @@ extern f32 sMaxDot __asm__("g_71018DCBA8");       // 0x71018DCBA8
 extern u64 sMaxDotGuard __asm__("g_71018DCBB0");  // 0x71018DCBB0
 extern f32 sMinDot __asm__("g_71018DCBB8");       // 0x71018DCBB8
 extern u64 sMinDotGuard __asm__("g_71018DCBC0");  // 0x71018DCBC0
-extern "C" int __cxa_guard_acquire(u64* guard);
-extern "C" void __cxa_guard_release(u64* guard);
 
 // the entity being turned: the virtual at +0x90 gives its pose; its +0x20 is the matrix owner
 struct Turner;
@@ -82,8 +75,7 @@ inline f32 GuardedStatic(f32* v, u64* guard, f32 (*init)()) {
 // the rotation from `from` to `to`, limited to maxAngle
 inline Quat RotationLimited(const Vec3* from, const Vec3* to, f32 maxAngle) {
     Quat q = RotationBetween(from, to);
-    f32 c = -1.0f - q.w >= 0.0f ? -1.0f : q.w;
-    c = c - 1.0f >= 0.0f ? 1.0f : c;
+    f32 c = ClampSigned(q.w);
     if (maxAngle >= acosf(c) * 2.0f)
         return q;
     return vec::FromAxisAngle(vec::SafeNormalized({q.x, q.y, q.z}), maxAngle);
@@ -123,7 +115,7 @@ void TurnUpToward(EntityWorld* world, Turner* self, const Vec3* dir, const f32* 
     f32 kMinDot = GuardedStatic(&sMinDot, &sMinDotGuard, MinDot);
     Rot33 r = RotationOf(pose->mRotation);
     Vec3 up = {r.m01, r.m11, r.m21};
-    f32 dot = up.x * dir->x + up.y * dir->y + up.z * dir->z;
+    f32 dot = Dot(up, *dir);
     if (dot >= kMaxDot || __builtin_fabsf(kMaxDot - dot) < kDotEps)
         return;
     if (dot <= kMinDot || __builtin_fabsf(kMinDot - dot) < kDotEps)

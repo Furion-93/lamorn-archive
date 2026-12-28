@@ -1,7 +1,9 @@
 // The bounds of a linked entity (named in the owner's settings) relative to the owner's position.
 // Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "unk/ParamSet.h"
+#include "util/VirtualSlots.h"
 
 struct BoxPosition {
     u8 mUnk00[0x3C];
@@ -38,11 +40,8 @@ struct OptionalBounds6 {
     u8 mValid;       // 0x18
 };
 
-class BoxProvider {
+class BoxProvider : public VirtualSlots<3> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
     virtual u32 GetKind();  // +0x18
     virtual void Unk20();
     virtual void Unk28();
@@ -68,10 +67,10 @@ struct BoxOwner {
 // 0x71001A7054
 OptionalBounds6 BoxOwner::GetLinkedBounds(EntityWorld* world) const {
     OptionalBounds6 r;  // hot
-    u32 handle = mData->GetSel(0x3F069BE4);  // inline GetSel
+    u32 handle = mData->GetSel(kColliderClass);  // inline GetSel
     EntityBase* e;
     if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||
-        !IsAlive(e) || ((BoxProvider*)e)->GetKind() != 0x3F069BE4) {
+        !IsAlive(e) || ((BoxProvider*)e)->GetKind() != kColliderClass) {
         r.mValid = 0;  // warm 300
         return r;  // warm 300
     }

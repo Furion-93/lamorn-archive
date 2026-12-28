@@ -1,14 +1,9 @@
 // Component with two owned objects, two optional resource handles, a heap array and an array of
 // owned objects (only the destructor is known). Names are guesses.
 #include "game/Component.h"
+#include "game/components/ResHandlePad.h"
 #include "res/AppResources.h"
 #include "util/InlineBuffer.h"
-
-struct ResHandlePad {
-    [[gnu::always_inline]] ~ResHandlePad() {}
-    AppResUnk90 handle;  // 0x00
-    u64 unk10;
-};
 
 struct OwnedEntry50 {
     [[gnu::always_inline]] ~OwnedEntry50() {}

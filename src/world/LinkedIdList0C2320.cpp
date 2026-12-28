@@ -3,12 +3,11 @@
 // Status M: the key searches (values walked in parallel, see ResolveDF31EC16.cpp) and the loop rotation.
 #include "game/ComponentTypes.h"
 #include "game/PlayerAim.h"
+#include "memory/Alloc.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 #include "util/SharedPtr.h"
 #include "world/ComponentTable.h"
-
-void* AllocTagged(size_t size, int flags, int unk, size_t align, const char* tag, const void* heap);  // 0x71000223E4
 
 void ReserveU32HeapArray(HeapArray<u32>* a, size_t capacity);  // 0x71005659DC
 

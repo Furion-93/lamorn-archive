@@ -1,11 +1,8 @@
 // ResHandleArray::Reserve (include/render/RenderDevice.h): grow the array, moving the handles over.
 // Names are guesses.
+#include "memory/Alloc.h"
 #include "render/RenderDevice.h"
-
-inline void* operator new(size_t, void* where) noexcept {
-    return where;
-}
-void* AllocTagged(size_t size, int flags, int unk, size_t align, const char* tag, const void* heap);  // 0x71000223E4
+#include "util/PlacementNew.h"
 
 // moves src into raw memory at dst; src is left empty (on the shared null object)
 static inline void MoveConstruct(ResHandle* dst, ResHandle& src) {

@@ -1,8 +1,7 @@
 // The point of a list of 12-byte points for an index: wrapped around when the list loops (bit 0 of
 // +0x08), clamped to the last point otherwise, the zero point for an empty list. Names are guesses.
+#include "audio/AudioDefaults.h"
 #include "types.h"
-
-extern const f32 kZero3[3];  // 0x71013BFA7C
 
 struct Vec3Track {
     u8 unk00[8];

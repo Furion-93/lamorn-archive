@@ -1,19 +1,11 @@
 // Lets the lazy object of a handle's kind (bits 26-28, see LazyChannelSet.cpp) handle the handle and
 // keeps the handle it returns. Names are guesses.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
 struct LazyObjectOwner;
 
-struct LazyHandler {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
+struct LazyHandler : VirtualSlots<9> {
     virtual u32 Handle(LazyObjectOwner* owner, const u32* handle);  // +0x48
 };
 

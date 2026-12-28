@@ -3,10 +3,7 @@
 #include "main/Module.h"
 #include "math/Directions.h"
 #include "math/Transform.h"
-
-inline void* operator new(size_t, void* where) noexcept {
-    return where;
-}
+#include "util/PlacementNew.h"
 
 // DecomposeTransform as the original calls it: result in x8
 typedef f32 F32x2 __attribute__((ext_vector_type(2)));

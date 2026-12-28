@@ -2,9 +2,11 @@
 // Passes on an input of six numbers, e.g. a direction and a blend: the last number (0 to 1) goes to one list of
 // targets, the length of the first three to another. While all of the first five are 0 it is inactive; it sends a state
 // when that changes. A converter may change the input first. Names are guesses.
+#include "game/ComponentState.h"
 #include "math/Vectors.h"
 #include "ui/BlendTargets.h"
 #include "util/FastMath.h"
+#include "util/VirtualSlots.h"
 
 struct BlendInput {
     f32 v[6];
@@ -13,10 +15,7 @@ struct BlendInput {
 static constexpr u32 kStateActive = 0xAFAA3CE0;
 static constexpr u32 kStateInactive = 0xC6E92B93;
 
-struct InputConverter {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
+struct InputConverter : VirtualSlots<3> {
     virtual BlendInput Convert(StateContext* ctx, const BlendInput* in);  // +0x18
 };
 
@@ -64,7 +63,7 @@ struct BlendInputComponent : CEntityComponent {
 // M: the cold blocks (blend targets, firing) are ordered differently (equiv EQUAL, 100 % coverage)
 // 0x7100BD1310
 void BlendInputComponent::Update(StateContext* ctx, const BlendInput* in) {  // hot
-    if ((mFlags & 0xF8) != 0xD8)
+    if (!IsActiveState(mFlags))
         return;
     BlendInput input = *in;
     if (mConverter)

@@ -3,16 +3,14 @@
 // whose condition holds are put together. In the end every binding is asked whether it is ready. Names are guesses.
 // Status M: hand-made states (tools/synth/BindStatesD66BA0.py, equiv --real --no-step-in with the options given
 // there, the merge run natively): REAL-EQUAL at 92 % / 94 % in 64 states, 22/24 mutations noticed.
+#include "memory/Alloc.h"
 #include "render/RenderStateBlock.h"
 #include "util/Bytes.h"
 #include "util/Heap.h"
 #include "util/KeyedSharedPtr.h"
 #include "util/Mutex.h"
+#include "util/PlacementNew.h"
 
-void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
-inline void* operator new(size_t, void* ptr) noexcept {
-    return ptr;
-}
 // the groups that are set in `src` go into `dst`
 void MergeRenderStates(RenderStateBlock* dst, const RenderStateBlock* src) __asm__("fn_71004613CC");  // 0x71004613CC
 

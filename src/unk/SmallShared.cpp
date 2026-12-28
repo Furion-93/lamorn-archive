@@ -1,10 +1,9 @@
 // Small helpers with many exact copies (found with dupes.py: one decompilation covers the group).
 // Names are guesses.
+#include "memory/Alloc.h"
 #include "memory/GameMemory.h"
 #include "util/Opaque.h"
 #include "types.h"
-
-void Free(void* ptr);  // 0x7100002A38
 
 // --- 0x7100B794E4 (32 exact copies): destroy through vtable slot +0x10, then free the memory
 struct Destroyed {

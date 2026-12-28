@@ -2,16 +2,10 @@
 // Names are guesses.
 #include "types.h"
 #include "util/Opaque.h"
+#include "util/VirtualSlots.h"
 
-class Handler {
+class Handler : public VirtualSlots<7> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
     virtual bool Accepts(void* key);  // 0x38
     virtual void* Get(void* key);     // 0x40
 };

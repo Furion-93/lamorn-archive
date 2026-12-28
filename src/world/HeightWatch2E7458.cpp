@@ -160,7 +160,7 @@ void UpdateHeightWatch(Watch* self, EntityWorld* world) {
     DamageEntity(world, self, {target}, DamageSource({self->mId}, {*UserKey(self)}, &kNoHandle, 0),
                  DamageInfo(1.0f, DamageKind::kEnvironment, DamageKind::kKillSelf, GetDefaultDamageType(),
                             DefaultHash(), self->mParams->mLists));
-    if (self->mParams->mNotify && self->mTrigger != 0xFFFFFFFF) {
+    if (self->mParams->mNotify && self->mTrigger != kNullHandle) {
         u32 trigger = self->mTrigger;
         DamagePlace sender;
         sender.mEntity = self->mId;

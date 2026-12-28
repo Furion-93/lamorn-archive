@@ -6,6 +6,7 @@
 #include "main/MainLoop.h"
 #include "util/String.h"
 #include "game/GameFlowInput.h"
+#include "util/VirtualSlots.h"
 
 struct FrameInfo;
 class EventDispatcher;
@@ -158,11 +159,8 @@ public:
 };
 
 // frame handlers registered with the game system
-class IFrameHandler {
+class IFrameHandler : public VirtualSlots<3> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
     virtual bool HandleFrame(FrameInfo* info);                  // +0x18, the frame starts here
     virtual bool WantsFrame(FrameInfo* info);                   // +0x20
     virtual bool PassesFrame();                                 // +0x28, lower handlers still see it

@@ -3828,7 +3828,8 @@ void Attach(GLuint fbo, GLenum attachment, const ViewRef& ref, GlTexture* t, boo
 // The depth textures BindTargets saw, for the passes over the finished picture (WeatherPass.inc and others), which need that of the world: the one with the most draws
 // of those about as large as the picture. Neither the last one nor the largest nor one that is not bound with the picture was right each time: a shadow map of 256 x 256
 // gave blocks, the depth of the helmet, of which a corner is used, made all above a straight line sky and all below it day. Out of the last two images, since an
-// image is counted where it is shown, which may be while the next one is drawn. The veil over the arm cannon when she is hit is the game's own
+// image is counted where it is shown, which may be while the next one is drawn. But one that has most of this image's draws so far is it: in a room
+// of few things the displays, which come after the passes, had more in the image before. The veil over the arm cannon when she is hit is the game's own
 GLuint gOwnDepth = 0;  // of the targets that are bound, noted by BindTargets
 struct SceneDepth {
     struct Seen {
@@ -3860,12 +3861,17 @@ struct SceneDepth {
         to->image = gPresents, to->order = ++count;
     }
     const Seen* World(float width, float height) const {  // of the picture
-        const Seen* best = nullptr;
+        const Seen *best = nullptr, *now = nullptr;
+        int second = 0;
         for (const Seen& s : seen) {
             if (!s.id || s.image + 1 < gPresents || s.width < 0.5f * width || std::abs(s.width * height - s.height * width) > 0.03f * s.height * width) continue;
             const int draws = std::max(s.draws, s.before), most = best ? std::max(best->draws, best->before) : 0;
             if (!best || draws > most || (draws == most && s.order > best->order)) best = &s;
+            const int here = s.image == gPresents ? s.draws : 0;
+            if (!now || here > now->draws) second = now ? now->draws : 0, now = here ? &s : now;
+            else second = std::max(second, here);
         }
+        if (now && now->draws >= 8 && now->draws >= 2 * second) return now;
         return best;
     }
 } gSceneDepth;
@@ -7090,6 +7096,7 @@ void Downsample(const ViewRef& src, const ViewRef& dst) {
 #include "TrailPass.inc"
 #include "ShaftPass.inc"
 #include "MoodPass.inc"
+#include "BurstPass.inc"
 #include "MirrorPass.inc"
 #include "AmbientPass.inc"
 

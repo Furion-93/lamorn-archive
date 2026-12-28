@@ -2,8 +2,8 @@
 // appends it to list and returns it (through x8). Unlike the shape, the empty list is the hot path
 // and prev/next are written once per branch. Names are guesses.
 #include "shapes/NewLinkNodePushBack.h"
+#include "unk/HeapTag.h"
 
-extern u8 kHeapTag[] __asm__("g_71013B3A56");
 extern u8 G_71017B8208[] __asm__("g_71017B8208");
 extern u8 G_71017C7FD8[] __asm__("g_71017C7FD8");
 extern u8 G_71017725F8[] __asm__("g_71017725F8");

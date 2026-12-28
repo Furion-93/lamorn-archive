@@ -16,6 +16,8 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "game/HitSource.h"
+#include "math/Constants.h"
+#include "math/VectorMath.h"
 #include "physics/Physics.h"
 #include "unk/ParamSet.h"
 
@@ -37,7 +39,6 @@ struct SurfaceIds {
 static_assert(sizeof(SurfaceIds) == 0x14);
 extern const SurfaceIds kNoIds __asm__("g_71013CB294");
 extern const BoxWithoutMaxZ kEmptyBox __asm__("g_71013C2E70");
-extern const f32 kMinWallUp __asm__("g_71013BE8B0");
 extern const f32 kFarBelow __asm__("g_71013BE848");  // -1e12
 
 class FlaggedKeyTable {
@@ -107,7 +108,6 @@ static inline EntityBase* FindAlive(EntityWorld* world, u32 h) {
     return h == kNullHandle ? nullptr : FindAliveEntity(world, h);
 }
 static inline const EntityInfo* InfoOf(EntityBase* component) { return (const EntityInfo*)component->mParams; }
-static inline f32 Dot(const Vec3& a, const Vec3& b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
 static inline phys::World* PhysicsOf(EntityWorld* world) { return world->GetPhysics(); }
 static inline bool IsGrounded(EntityWorld* world, Mover* mover) {
     phys::World* physics = PhysicsOf(world);

@@ -29,7 +29,7 @@ void PushJob(void* queue, void* job) __asm__("Fn_71000C1350");  // 0x71000C1350
     queue->mWrite = (queue->mWrite + 1) & (UpdateJobQueue::kSize - 1);
     UnlockUpdateJobs();
     UpdateJobSystem* system = gUpdateJobs;
-    if (__atomic_load_n(&system->mWorkerState, __ATOMIC_ACQUIRE) == 2) {
+    if (__atomic_load_n(&system->mWorkerState, __ATOMIC_ACQUIRE) == UpdateJobSystem::kWorkerSleeps) {
         __atomic_store_n(&system->mWorkerState, 0, __ATOMIC_RELEASE);
         PushJob(*gJobQueue, system->mWakeJob);
     }

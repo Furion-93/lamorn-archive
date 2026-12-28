@@ -1,17 +1,7 @@
 // An integer value for an owner: the number at +0xC of the parameters when it is not 0, otherwise
 // the table value of the linked entity's kind (+0xD8). Names are guesses.
 #include "game/EntityWorld.h"
-
-// a variant (non-trivially copyable, so it is returned through x8)
-struct Value {
-    s32 mValue;
-    u32 mType;
-
-    Value(const Value& other);
-};
-
-s32 ReadInt(const s32* p) __asm__("Fn_710054FF1C");      // 0x710054FF1C
-Value MakeInt(s32 value) __asm__("Fn_71006B9CA4");  // 0x71006B9CA4
+#include "world/IntValue.h"
 
 EntityBase* CastEntity(EntityBase* e) __asm__("_Z16CastEntity61E1A4P10EntityBase");  // 0x710061E1A4
 

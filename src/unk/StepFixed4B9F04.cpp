@@ -2,6 +2,7 @@
 // none is left; what a step has passed goes to Apply. When the character's pose is not up to date (kUnk0), the
 // animation is told first. When Advance fails twice, the rest is given up. At the end the type of the animation it
 // plays is told, and kUnk0 is set again when it was set before. Names are guesses.
+#include "math/Near.h"
 #include "ui/CharacterPose.h"
 #include "util/PtrArrayA59D74.h"
 
@@ -95,7 +96,7 @@ bool StepFixed(SteppedAnimation* self, AnimatedCharacter* character, f32 dt) {  
             self->Apply(character, &passed, step.mTime);
             {
                 f32 d = left - step.mTime;
-                left = __builtin_fabsf(left - step.mTime) < eps ? 0.0f : d;
+                left = IsNear(left, step.mTime, eps) ? 0.0f : d;
             }
             if (pose->mFlags & CharacterPose::kUnk0) {
                 pose->mFlags &= ~CharacterPose::kUnk0;  // warm 10

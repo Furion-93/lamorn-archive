@@ -182,6 +182,7 @@ Splitter* S(const SplitterType* s) { return (Splitter*)s->info; }
 template <typename T>
 Effect* E(const T* e) { return (Effect*)e->info; }
 
+std::atomic<int64_t> sQuietTill{0};  // port::QuietSound, ns of the steady clock
 void (*sTap)(const float* const ch[6], int samples);
 os::SystemEventType* sDeviceEvent;
 
@@ -566,6 +567,16 @@ void LogFrame(Renderer* r, const Block* out, int n) {
     peak = 0;
 }
 
+void Hush(Block* out, int n, int rate) {
+    static float loud = 1;
+    const float from = loud, step = (float)n / ((float)rate * 0.4f);
+    const bool quiet = std::chrono::steady_clock::now().time_since_epoch() < std::chrono::nanoseconds(sQuietTill.load(std::memory_order_relaxed));
+    loud = std::clamp(from + (quiet ? -step : step), 0.0f, 1.0f);
+    if (from == 1 && loud == 1) return;
+    for (int c = 0; c < 6; c++)
+        for (int i = 0; i < n; i++) out[c][i] *= from + (loud - from) * (float)(i + 1) / (float)n;
+}
+
 void RenderFrame(Renderer* r) {
     int n = r->param.sampleCount, rate = r->param.sampleRate;
     static Block out[6];
@@ -600,6 +611,7 @@ void RenderFrame(Renderer* r) {
             }
         }
     }
+    Hush(out, n, rate);
     LogFrame(r, out, n);
     const float* ch[6] = {out[0], out[1], out[2], out[3], out[4], out[5]};
     port::audio_dump::Write(ch, n, rate);
@@ -1481,6 +1493,10 @@ void ProcessAuxLightLimiter(AuxLightLimiterType* l, int* out, const int* in, uin
 }  // namespace nn::audio
 
 void port::SetAudioTap(void (*tap)(const float* const ch[6], int samples)) { nn::audio::sTap = tap; }
+void port::QuietSound(int ms) {
+    const auto till = std::chrono::steady_clock::now().time_since_epoch() + std::chrono::milliseconds(ms);
+    nn::audio::sQuietTill = std::chrono::duration_cast<std::chrono::nanoseconds>(till).count();
+}
 void port::NotifyAudioDevice() {
     if (nn::audio::sDeviceEvent)
         nn::os::SignalSystemEvent(nn::audio::sDeviceEvent);

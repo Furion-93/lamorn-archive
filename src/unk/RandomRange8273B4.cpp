@@ -1,8 +1,7 @@
 // A base value plus a random share of a range (only while the world does a step). Names are
 // guesses.
 #include "game/EntityWorld.h"
-
-f32 RandomUnit(u32* seed);  // 0x7100842034
+#include "util/Random.h"
 
 struct Params {
     u8 _00[0x34];

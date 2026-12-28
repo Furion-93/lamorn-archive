@@ -2,8 +2,8 @@
 // returns it: shapes/NewLinkNodePushBack.h with both the tail link and the head store on the hot
 // path. Names are guesses.
 #include "shapes/NewLinkNodePushBack.h"
+#include "unk/HeapTag.h"
 
-extern u8 kHeapTag[] __asm__("g_71013B3A56");
 extern u8 G_71017BD800[] __asm__("g_71017BD800");
 
 struct LinkOwner {

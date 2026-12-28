@@ -1,9 +1,9 @@
 // Release of a ref-counted blob made of sections of buffer references; the last release drops every
 // buffer and frees the blob. Names are guesses.
+#include "memory/Alloc.h"
 #include "util/Heap.h"
 
 extern "C" int printf(const char* fmt, ...);
-void Free(void* ptr);  // 0x7100002A38
 
 struct BlobBuffer {
     void* unk00;

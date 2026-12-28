@@ -4,7 +4,6 @@
 // parameters (+0x30 -> +0xB0). Names are guesses.
 #include "game/EntityWorld.h"
 
-EntityBase* FindAliveEntity31DF70(EntityTable* table, u64 handle);  // 0x710031DF70
 EntityBase* CastEntity673A64(EntityBase* e);                         // 0x7100673A64
 EntityBase* CastEntity4F06AC(EntityBase* e);                         // 0x71004F06AC
 void ResetLink(EntityBase* e, EntityWorld* world) __asm__("Fn_71002CF49C");
@@ -39,8 +38,8 @@ void ResetSelf(Linked* self, EntityWorld* world) __asm__("Fn_7100A4C120");
 // 0x7100A4C07C
 void Linked::Reset(EntityWorld* world) {  // hot
     EntityTable* table = world->GetTable();
-    ResetLink(CastEntity673A64(FindAliveEntity31DF70(table, mHandleA)), world);
-    EntityBase* b = CastEntity4F06AC(FindAliveEntity31DF70(table, mHandleB));
+    ResetLink(CastEntity673A64(FindAliveEntity(table, mHandleA)), world);
+    EntityBase* b = CastEntity4F06AC(FindAliveEntity(table, mHandleB));
     Block block = {};
     ClearBlock(b, &block);
     SetMode(b, 0);

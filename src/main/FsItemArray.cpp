@@ -1,7 +1,6 @@
 // The entry array of an FsQueue (include/main/Startup.h). Names are guesses.
 #include "main/Startup.h"
-
-extern "C" void* memset(void* dst, int value, size_t size);
+#include "util/CString.h"
 
 // 0x710097FB0C
 [[gnu::cold]] FsItemArray::FsItemArray(size_t count) : mCapacity(count), mFree(count), mData(nullptr) {

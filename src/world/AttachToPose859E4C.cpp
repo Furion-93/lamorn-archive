@@ -5,16 +5,11 @@
 #include "game/EntityWorld.h"
 #include "math/Transform.h"
 #include "util/Bytes.h"
-
-
+#include "util/OptF32.h"
 
 struct Attachment216650;
 struct World;
 struct Mtx;
-struct OptF32 {
-    f32 value;
-    bool has;
-};
 void SetAttachTransform(Attachment216650* self, World* world, const Mtx* src, u32 mode,
                         u32 addOffset, OptF32 param)
     // 0x7100216650

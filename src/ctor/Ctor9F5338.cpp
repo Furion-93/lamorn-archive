@@ -2,8 +2,8 @@
 #include "types.h"
 #include "util/RawMemory.h"
 
-extern ENGINE_API u8 G_71013A634F[] __asm__("g_71013A634F");  // "Controls_HintPrompt"
-extern ENGINE_API u8 kNoRef[] __asm__("g_71013CB294");
+extern u8 G_71013A634F[] __asm__("g_71013A634F");  // "Controls_HintPrompt"
+extern u8 kNoRef[] __asm__("g_71013CB294");
 extern u8 Vtable_710180FCF8[] __asm__("g_710180FCF8");
 
 struct Obj9F5338 {
@@ -20,22 +20,34 @@ struct Obj9F5338 {
     u32 mUnk50;  // 0x50
 };
 
-void Fn_71009F5338(Obj9F5338* self) __asm__("Fn_71009F5338");
+u64 Fn_71009F5338(Obj9F5338* self) __asm__("Fn_71009F5338");
 
 // 0x71009F5338
-void Fn_71009F5338(Obj9F5338* self) {
-    __builtin_memset((u8*)self + 0x54, 0, 0x10);
+u64 Fn_71009F5338(Obj9F5338* self) {
+    u8* vtable = Vtable_710180FCF8;
+    asm volatile("" : "+r"(vtable));
+    At<u64>(self, 0x54) = 0;
     __builtin_memset((u8*)self + 0x10, 0, 0x10);
-    self->mVtable = Vtable_710180FCF8;
+    u8* name = G_71013A634F;
+    asm volatile("" : "+r"(name));
+    u64 kind = 0x13;
+    asm volatile("" : "+r"(kind));
+    At<u64>(self, 0x5C) = 0;
+    self->mVtable = vtable;
     self->mUnk08 = 0;
+    u8* none = (u8*)kNoRef;
+    asm volatile("" : "+r"(none));
     self->mUnk20 = 0;
-    self->mUnk28 = G_71013A634F;
+    self->mUnk28 = name;
     self->mUnk30 = 0;
-    self->mUnk38 = 0x13;
-    u64 v0 = At<u64>(kNoRef, 0);
-    u64 v1 = At<u64>(kNoRef, 0x8);
-    self->mUnk50 = At<u32>(kNoRef, 0x10);
+    self->mUnk38 = kind;
+    asm volatile("" : : : "memory");
+    u64 low = At<u64>(none, 0);
+    u64 high = At<u64>(none, 0x8);
+    self->mUnk50 = At<u32>(none, 0x10);
     At<u64>(self, 0x64) = FloatPair(30.0f, 3.0f);
-    self->mUnk40 = v0;
-    self->mUnk48 = v1;
+    asm volatile("" : : : "memory");
+    self->mUnk40 = low;
+    self->mUnk48 = high;
+    return (u64)self;
 }

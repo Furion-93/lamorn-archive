@@ -3,18 +3,8 @@
 #include "main/GameSystem.h"
 #include "main/MainLoop.h"
 #include "audio/AudioEngine.h"
-
-namespace nn {
-struct TimeSpan {
-    s64 nanoseconds;
-};
-namespace os {
-struct MutexType;
-void SleepThread(TimeSpan time);
-void LockMutex(MutexType* mutex);
-void UnlockMutex(MutexType* mutex);
-}  // namespace os
-}  // namespace nn
+#include "main/RendererInitSteps.h"
+#include "nn/os.h"
 
 struct FrameTiming;
 
@@ -23,10 +13,6 @@ void WaitForLock(FrameTiming*) {
     nn::os::SleepThread({1000000});
 }
 
-void InitRendererBase();      // 0x7100910DF0
-bool InitRendererDevice();    // 0x7100910F20
-void InitRendererQueues();    // 0x7100910D48
-void InitRendererTextures();  // 0x710091139C
 void StartAmiiboDetection();  // 0x710091150C
 
 // 0x7100910D10
@@ -41,11 +27,6 @@ bool InitRenderer() {
     return ok;
 }
 
-// optional one-byte object at 0x710182C9CA, engaged flag at 0x710182C9CB
-struct ShutdownGuard {
-    ~ShutdownGuard();  // 0x7100911470
-    u8 unk;
-};
 extern ShutdownGuard gShutdownGuard;  // 0x710182C9CA
 extern u8 gShutdownGuardSet;          // 0x710182C9CB
 

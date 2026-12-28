@@ -2,8 +2,7 @@
 // SmallAllocator::Alloc and the shard lock helper (include/memory/SmallAllocator.h). Names are guesses.
 #include "memory/SmallAllocator.h"
 #include "memory/Alloc.h"
-
-extern "C" void* memset(void* dst, int value, size_t count);
+#include "util/CString.h"
 
 // an empty function (a debug hook compiled out)
 void SmallAllocHook() __asm__("Fn_71000FC970");

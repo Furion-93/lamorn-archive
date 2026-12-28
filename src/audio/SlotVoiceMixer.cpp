@@ -7,12 +7,8 @@
 // the filter blended from flat by t (the rule's mBlend)
 MixerFilter BlendFilter(f32 t, const MixerFilter* filter, s32 sampleRate);  // 0x71001811A8
 
-// a filter type that does nothing without gain (peaking and shelves)
-static inline bool NeedsGain(u32 type) {
-    return type <= 10 && ((1u << type) & 0x4E0);
-}
 static inline bool IsActive(const MixerFilter& f) {
-    if (f.mType > 10)
+    if (f.mType >= MixerFilter::kNumTypes)
         return false;
     return !NeedsGain(f.mType) || !(__builtin_fabsf(f.mGain) < kEpsilon);
 }
@@ -29,24 +25,24 @@ static inline bool CombineRules(AudioMixerChannels* m, u32 word, u32 bit, u8 fla
         if (!(rule->mChannels[word] & bit) || !(rule->mApplies & flag))
             continue;
         f32 v;
-        if (rule->mType == 2)
+        if (rule->mType == MixerRule::kFixed)
             v = value(rule, true);
-        else if (rule->mType <= 1)
+        else if (rule->mType < MixerRule::kFixed)
             v = value(rule, false);
         else
             continue;
         if (found) {
             switch (rule->mCombine) {
-            case 1:
+            case MixerRule::kMin:
                 v = result < v ? result : v;
                 break;
-            case 0:
+            case MixerRule::kMax:
                 v = v < result ? result : v;
                 break;
-            case 3:
+            case MixerRule::kAverage:
                 v = (result + v) * 0.5f;
                 break;
-            case 2:
+            case MixerRule::kProduct:
                 v = result * v;
                 break;
             default:
@@ -79,33 +75,33 @@ static inline f32 BlendVolume(const MixerRule* rule, f32 volume) {
         if (f.mType != it->mType)
             continue;
         switch (f.mType) {
-        case 1:  // low pass: the lowest frequency wins
+        case MixerFilter::kLowPass:  // low pass: the lowest frequency wins
             if (it->mQ <= 0.70710677f && f.mQ <= 0.70710677f) {
                 if (f.mFrequency < it->mFrequency)
                     *it = f;
                 return;
             }
             break;
-        case 2:  // high pass: the highest frequency wins
+        case MixerFilter::kHighPass:  // high pass: the highest frequency wins
             if (it->mQ <= 0.70710677f && f.mQ <= 0.70710677f) {
                 if (it->mFrequency < f.mFrequency)
                     *it = f;
                 return;
             }
             break;
-        case 6:
-        case 7:  // shelves at the same frequency: the stronger gain wins
+        case MixerFilter::kLowShelf:
+        case MixerFilter::kHighShelf:  // shelves at the same frequency: the stronger gain wins
             if (it->mFrequency == f.mFrequency && it->mGain * f.mGain >= 0.0f) {
                 if (__builtin_fabsf(it->mGain) < __builtin_fabsf(f.mGain))
                     *it = f;
                 return;
             }
             break;
-        case 8:
+        case MixerFilter::kOnePoleLowPass:
             if (f.mFrequency < it->mFrequency)
                 *it = f;
             return;
-        case 9:
+        case MixerFilter::kDcBlocker:
             return;
         }
     }
@@ -144,12 +140,12 @@ void UpdateMixerChannel(AudioMixerChannels* m, u8 channel) {
         for (MixerRule *rule = m->mRules, *end = rule + m->mRuleCount; rule != end; rule++) {
             if (rule->mPriority < priority)
                 break;
-            if (!(rule->mChannels[word] & bit) || !(rule->mApplies & 0x40))
+            if (!(rule->mChannels[word] & bit) || !(rule->mApplies & MixerRule::kFilter))
                 continue;
             MixerFilter f;
-            if (rule->mType == 2)
+            if (rule->mType == MixerRule::kFixed)
                 f = rule->mFilter;
-            else if (rule->mType <= 1)
+            else if (rule->mType < MixerRule::kFixed)
                 f = BlendFilter(rule->mBlend, &rule->mFilter, 48000);
             else
                 continue;
@@ -167,7 +163,7 @@ void UpdateMixerChannel(AudioMixerChannels* m, u8 channel) {
     }
     if (!(item->mValid & 2)) {
         f32 pitch;
-        if (!CombineRules(m, word, bit, 0x20, pitch, [](const MixerRule* r, bool fixed) {
+        if (!CombineRules(m, word, bit, MixerRule::kPitch, pitch, [](const MixerRule* r, bool fixed) {
                 return fixed ? r->mPitch : r->mPitch * r->mBlend;
             }))
             pitch = 1.0f;
@@ -185,19 +181,19 @@ void UpdateMixerChannel(AudioMixerChannels* m, u8 channel) {
     f32 send = 0.0f;
     for (MixerState *s = m->mStates.mItems, *end = s + m->mStates.mCount; s != end; s++) {
         if (s->mActive && (s->mChannels[word] & bit)) {
-            if (!(s->mFlags & 8))
+            if (!(s->mFlags & MixerState::kSendVolume))
                 volume += s->mVolume;
             else
                 send += s->mVolume;
         }
     }
     f32 ruleVolume;
-    if (!CombineRules(m, word, bit, 1, ruleVolume, [](const MixerRule* r, bool fixed) {
+    if (!CombineRules(m, word, bit, MixerRule::kVolume, ruleVolume, [](const MixerRule* r, bool fixed) {
             return fixed ? r->mVolume : BlendVolume(r, r->mVolume);
         }))
         ruleVolume = 0.0f;
     f32 ruleSend;
-    if (!CombineRules(m, word, bit, 2, ruleSend, [](const MixerRule* r, bool fixed) {
+    if (!CombineRules(m, word, bit, MixerRule::kSendVolume, ruleSend, [](const MixerRule* r, bool fixed) {
             return fixed ? r->mSendVolume : BlendVolume(r, r->mSendVolume);
         }))
         ruleSend = 0.0f;
@@ -207,7 +203,7 @@ void UpdateMixerChannel(AudioMixerChannels* m, u8 channel) {
     f32 total = ruleVolume + (volume + base);
     u8 valid = item->mValid;
     for (MixerState *s = m->mStates.mItems, *end = s + m->mStates.mCount; s != end; s++) {
-        if (s->mActive && (s->mChannels[word] & bit) && (s->mFlags & 4)) {
+        if (s->mActive && (s->mChannels[word] & bit) && (s->mFlags & MixerState::kDucks)) {
             m->mItems[index].mVolume = __builtin_fabsf(total) < kEpsilon ? 0.0f : total;
             item->mValid = valid | 0x11;
             return;

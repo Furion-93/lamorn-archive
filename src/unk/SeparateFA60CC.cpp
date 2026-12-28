@@ -4,11 +4,13 @@
 // and added to the member's force. Names are guesses.
 #include <arm_neon.h>
 
+#include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "math/Constants.h"
 #include "math/IsFinite.h"
 #include "math/Types.h"
+#include "math/VectorMath.h"
 #include "util/Product.h"
 
 struct Matrix34F {
@@ -85,7 +87,7 @@ void Separate(Self* self, EntityWorld* table, Forces* out, Group* group, const u
 // 0x7100FA60CC
 [[clang::no_builtin("memset")]] void Separate(Self* self, EntityWorld* table, Forces* out, Group* group,
                                               const u16* const* end) {
-    if ((self->mFlags & 0xF8) != 0xD8 || group->mCount < 2)
+    if (!IsActiveState(self->mFlags) || group->mCount < 2)
         return;
     f32 radius = *(self->mOwnRadius ? &self->mRadius : &self->mConfig->mRadius);
     if (!(radius > 0.0f))
@@ -107,7 +109,7 @@ void Separate(Self* self, EntityWorld* table, Forces* out, Group* group, const u
         for (const u16* q = p; q != begin + group->mCount; q++) {
             const Matrix34F* b = Matrix(t, *q);
             Vec3 d = {b->m[3] - a->m[3], b->m[7] - a->m[7], b->m[11] - a->m[11]};
-            f32 dist2 = d.x * d.x + d.y * d.y + d.z * d.z;
+            f32 dist2 = Dot(d, d);
             if (!(dist2 <= radius2))
                 continue;
             if (__builtin_fabsf(dist2) < kEpsilon)
@@ -129,9 +131,9 @@ void Separate(Self* self, EntityWorld* table, Forces* out, Group* group, const u
             f32 inv = RecipEstimate((f32)c);
             v = Vec3{v.x * inv, v.y * inv, v.z * inv};
         }
-        if (!IsFinite(v.x) || !IsFinite(v.y) || !IsFinite(v.z) || v.x * v.x + v.y * v.y + v.z * v.z < kMinLengthSq)
+        if (!IsFinite(v.x) || !IsFinite(v.y) || !IsFinite(v.z) || Dot(v, v) < kMinLengthSq)
             continue;
-        f32 len2 = v.y * v.y + v.x * v.x + v.z * v.z;
+        f32 len2 = LengthSquared(v);
         f32 len = len2 > 0.0f ? len2 * Rsqrt(len2) : 0.0f;
         f32 scale = len * invRadius;
         f32 il = RecipEstimate(len);

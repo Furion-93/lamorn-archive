@@ -1,4 +1,4 @@
-// Whether the audio slot of a handle still plays: it exists and was not asked to stop (flag 0x10). Names are guesses.
+// Whether the audio slot of a handle still plays: it exists and was not asked to stop. Names are guesses.
 #include "audio/AudioSlot.h"
 #include "util/Opaque.h"
 
@@ -7,12 +7,12 @@ bool IsSlotPlaying(const u32* id) __asm__("_Z15IsSlotUntrackedPKj");  // 0x7100B
 // 0x7100B62DEC
 bool IsSlotPlaying(const u32* id) {
     u32 handle = *id;
-    if (handle == 0xFFFFFFFF)
+    if (handle == AudioSlot::kNoSlot)
         return false;
     AudioSlot* slot = &gAudioSlotTable.mSlots[handle & 0x7F];
     if ((u32)slot->mId != handle)
         return false;
-    return (slot->mFlags & 0x10) == 0;
+    return (slot->mFlags & AudioSlot::kFinishing) == 0;
 }
 
 // a component (type 0xB6EC1A51) that plays one sound
@@ -28,14 +28,14 @@ struct SoundOwner {
 void SoundOwner::FinishSound() {
     u32* id = &mSlot;
     u32 handle = *id;
-    if (handle == 0xFFFFFFFF)
+    if (handle == AudioSlot::kNoSlot)
         return;  // hot
     if ((u32)gAudioSlotTable.mSlots[handle & 0x7F].mId != handle)  // warm 10
         return;  // warm 10
     // the slot address is computed again (the stride is not reused)
     const AudioSlot* again = (const AudioSlot*)((u8*)gAudioSlotTable.mSlots +
                                                 (u64)(handle & 0x7F) * (u64)Opaque((u32)sizeof(AudioSlot)));  // warm 10
-    if (again->mFlags & 0x10)  // warm 10
+    if (again->mFlags & AudioSlot::kFinishing)  // warm 10
         return;  // warm 10
     FinishAudioSlot(id);  // warm 10
 }

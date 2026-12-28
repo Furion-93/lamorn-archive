@@ -29,10 +29,13 @@
 #include "port/FreeGame.h"
 #include "port/Message.h"
 #include "nvn/nvn_port.h"
+#include "port/Mods.h"
 #include "port/PcMenu.h"
 #include "port/Port.h"
+#include "port/RecompLauncher.h"
 #include "port/SaveCopies.h"
 #include "port/Settings.h"
+#include "port/Weather.h"
 
 #define GAME __attribute__((sysv_abi))
 
@@ -44,6 +47,15 @@ using i64 = int64_t;
 extern "C" {
 GAME u64 __real__ZN6CWorld18UpdateSaveRequestsEv(u8* world, float seconds);  // the first thing of a world's update
 GAME u64 __wrap__ZN6CWorld18UpdateSaveRequestsEv(u8* world, float seconds);
+GAME int mp4x_varmis_loads(const int* stage, const int* cell, const int* mine);  // from StoryStart.cpp: his part of the desert is to be loaded
+GAME const u8* _ZN21LinkedComponent9D46CC9LinkedRefEP11EntityWorld(u8* varmis, u8* world);  // the transform of his arena
+GAME void __real_Fn_7100B393BC(u8* varmis, u8* world);  // it is switched on
+GAME void __wrap_Fn_7100B393BC(u8* varmis, u8* world);
+GAME u64 Fn_7100A42738(u8* varmis, u8* world, u64 state);
+GAME void __real__Z11Init135E82CP10Obj135E82CPhf(u8* varmis, u8* world, float seconds);  // a step of his director
+GAME void __wrap__Z11Init135E82CP10Obj135E82CPhf(u8* varmis, u8* world, float seconds);
+GAME void __real__Z11Init135E4DCP10Obj135E4DCmPhmmmmmff(u8* varmis, u8* world, u8* message, u64 a, u64 b, u64 c, u64 d, u64 e, float f, float g);
+GAME void __wrap__Z11Init135E4DCP10Obj135E4DCmPhmmmmmff(u8* varmis, u8* world, u8* message, u64 a, u64 b, u64 c, u64 d, u64 e, float f, float g);
 GAME void __real__Z11Init1266C0CP10Obj1266C0CPhf(u8* director, u8* world, float seconds);  // update of the desert's encounters
 GAME void __wrap__Z11Init1266C0CP10Obj1266C0CPhf(u8* director, u8* world, float seconds);
 GAME void __real__ZN17GameVariableTable10SetMaximumERK15GameVariableRefi(u8* inventory, const u8* key, u64 capacity);
@@ -77,6 +89,7 @@ GAME bool mp4x_paused(const u8* world);                       // for BossRush.cp
 GAME void mp4x_bossrush_frame(u8* world, float seconds);  // there
 GAME void mp4x_scene_after(u8* world);  // SkipScenes.cpp
 float mp4x_bossrush_force();
+bool mp4x_bossrush_fallen(const u8* name);  // somebody's health is gone: the GUID of the component. true: a boss, who keeps 0.05 of it
 bool mp4x_bossrush_on();
 bool mp4x_bossrush_can(bool run);
 void mp4x_bossrush_again(bool run);
@@ -1435,6 +1448,7 @@ void GAME LeaveBehind(u8* director, u8* world) {
 
 #include "Horde.inc"
 #include "Challenges.inc"
+#include "Varmis.inc"
 #include "Achievements.inc"
 
 // ============================================================================ each frame
@@ -1537,6 +1551,7 @@ u64 __wrap__ZN6CWorld18UpdateSaveRequestsEv(u8* world, float seconds) {
         if (!freegame::Active() && Ms() - last >= 500) last = Ms(), ShowNews(world), mp4x_rando_frame(world);  // the randomizer's finds
         if (freegame::On()) Greet();
         mp4x_memo(world);
+        VarmisFrame(world);
         mp4x_story_frame(world);
         mp4x_bossrush_frame(world, seconds);
         mp4x_scene_after(world);
@@ -1545,6 +1560,27 @@ u64 __wrap__ZN6CWorld18UpdateSaveRequestsEv(u8* world, float seconds) {
         Achievements(world, seconds);
     }
     return __real__ZN6CWorld18UpdateSaveRequestsEv(world, seconds);
+}
+
+int mp4x_varmis_loads(const int* stage, const int* cell, const int* mine) { return VarmisOurs(stage, cell) ? 1 : VarmisHeralds(stage, mine) ? 2 : 0; }
+void __wrap__Z11Init135E82CP10Obj135E82CPhf(u8* varmis, u8* world, float seconds) {
+    if (Shared(world) && kVarmisDirector.Is(At<u8*>(varmis, 0x10) + 0x10) && VarmisHere(world)) RunVarmis(varmis, world, seconds);
+    __real__Z11Init135E82CP10Obj135E82CPhf(varmis, world, seconds);
+}
+// Where she enters and leaves his old place he is told so: not while he is ours
+void __wrap__Z11Init135E4DCP10Obj135E4DCmPhmmmmmff(u8* varmis, u8* world, u8* message, u64 a, u64 b, u64 c, u64 d, u64 e, float f, float g) {
+    const u32 kind = At<u32>(message, 0x40);
+    if (gVarmis.handle && varmis == gVarmis.director && (kind == 0x310C5931 || kind == 0x12D4F0C3 || kind == 0x92EF4FBE)) return;
+    __real__Z11Init135E4DCP10Obj135E4DCmPhmmmmmff(varmis, world, message, a, b, c, d, e, f, g);
+}
+// He is switched on, and reads the stage himself: at the end of the story he would switch himself off again
+void __wrap_Fn_7100B393BC(u8* varmis, u8* world) {
+    int* stage = Shared(world) && kVarmisDirector.Is(At<u8*>(varmis, 0x10) + 0x10) ? Variable(world, kVarmisStage, kValley) : nullptr;
+    const bool ours = stage && VarmisHere(world);
+    const int had = ours ? *stage : 0;
+    if (ours) *stage = 1;
+    __real_Fn_7100B393BC(varmis, world);
+    if (ours) *stage = had;
 }
 
 void __wrap_fn_7101328E8C(u8* map, u8* world, float seconds) {
@@ -1559,7 +1595,7 @@ void __wrap__Z11Init1266C0CP10Obj1266C0CPhf(u8* director, u8* world, float secon
     if (Shared(world)) RunHorde(director, world, seconds);
     mp4x_encounters_begin(director, freegame::Active() && gHunt >= 0);
     const float pause = At<float>(director, 0x238);
-    const bool race = Racing();
+    const bool race = Racing() || VarmisHunts();
     if (race) At<float>(director, 0x238) = kNoPauseEnds;  // nothing new comes while a race runs
     for (int k = 0; !race && k < std::min(2, At<int>(director, 0xC8)); k++)  // a wait that began in one is an ordinary one again
         if (u8* s = director + 0xCC + 0x68 * (size_t)k; At<u32>(s, 0) == 7 && At<float>(s, 0xC) > kNoPauseEnds / 2) At<float>(s, 0xC) = pause;
@@ -1569,6 +1605,7 @@ void __wrap__Z11Init1266C0CP10Obj1266C0CPhf(u8* director, u8* world, float secon
 }
 
 void __wrap__ZN12HealthHolder9SetHealthEP12StateContextRK12DamagePlacesbf(u8* holder, u8* world, const u8* places, bool flag, float health) {
+    if (health < 0.1f && At<u8*>(holder, 0x10) && mp4x_bossrush_fallen(At<u8*>(holder, 0x10) + 0x10)) health = 0.05f;
     if (health < 0.001f && freegame::Active()) Fallen(holder, world);
     if (health < 0.001f) DareFallen(holder, world), AchFallen(holder, world);
     __real__ZN12HealthHolder9SetHealthEP12StateContextRK12DamagePlacesbf(holder, world, places, flag, health);
@@ -1577,6 +1614,7 @@ void __wrap__ZN12HealthHolder9SetHealthEP12StateContextRK12DamagePlacesbf(u8* ho
 bool __wrap__ZN16CDamageComponent13AcceptsDamageEP12StateContextRK12DamageSourceRK10DamageInfo(u8* component, u8* world, const u8* source, const u8* info) {
     const bool accepted = __real__ZN16CDamageComponent13AcceptsDamageEP12StateContextRK12DamageSourceRK10DamageInfo(component, world, source, info);
     tHit = {};
+    if (accepted && gVarmis.early && !VarmisTakes(component, world, source)) return false;
     if (!accepted || (!gLate && !mp4x_encounters_harder())) return accepted;
     const u32 from = At<u32>(source, 0);
     const u8* by = (from & 0x1FFFF) < kComponentCount ? At<u8*>(world, kComponents + 16 * (size_t)(from & 0x1FFFF)) : nullptr;
@@ -1585,7 +1623,7 @@ bool __wrap__ZN16CDamageComponent13AcceptsDamageEP12StateContextRK12DamageSource
 }
 float __wrap__Z14GetExtraFactorP12StateContextPK10EntityInfoPK15DamageResponses(u8* world, const u8* entity, const u8* responses) {
     const float factor = __real__Z14GetExtraFactorP12StateContextPK10EntityInfoPK15DamageResponses(world, entity, responses);
-    const float mods = mp4x_encounters_harder() ? OfEncounter(world, entity) : 1;
+    const float mods = (mp4x_encounters_harder() ? OfEncounter(world, entity) : 1) * VarmisHarder(world, entity);
     if (const float force = mp4x_bossrush_force(); force > 1 && entity && entity != PlayerEntity(world)) return factor * force;  // a test
     return mods * (freegame::Active() ? factor * Grown(world, entity) : factor);
 }

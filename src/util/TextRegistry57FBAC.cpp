@@ -3,14 +3,12 @@
 // copies every text of the right table whose key is not known yet. 0x710057EE30 reads a file and adds it. Names are
 // guesses.
 // M: equiv (generated inputs) INCONCLUSIVE without notes, 85 % / 82 % covered; breaks are caught.
+#include "memory/Alloc.h"
+#include "util/Bytes.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 #include "util/Mutex.h"
 #include "util/VectorInsert.h"  // placement new
-
-void Free(void* ptr);  // 0x7100002A38
-void CopyMemory(void* dst, const void* src, size_t size);  // 0x7100022260
-void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
 
 extern const u32 gRegion __asm__("g_7101825004");    // 0x7101825004, see GetLanguageRegion
 extern const u32 gLanguage __asm__("g_7101825008");  // 0x7101825008, see GetLanguage

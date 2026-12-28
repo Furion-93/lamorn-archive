@@ -3,13 +3,8 @@
 #include "res/HeapSet.h"
 #include "res/TaskGroup.h"
 #include "memory/Alloc.h"
-
-extern "C" void* memset(void* dst, int value, size_t count);
-void* AllocTagged(size_t size, int flags, int unk, size_t align, const char* tag, const void* heap);  // 0x71000223E4
-
-inline void* operator new(size_t, void* where) noexcept {
-    return where;
-}
+#include "util/CString.h"
+#include "util/PlacementNew.h"
 
 // callbacks of the loader (0x10 bytes, vtable 0x71017B2590)
 struct LoaderEvents {

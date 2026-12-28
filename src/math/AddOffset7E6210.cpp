@@ -1,5 +1,6 @@
 // Adds an offset to a position unless every component of the offset is below a small epsilon, and
 // sets the "moved" flag (0x200); compare AddOffset890310.cpp. Names are guesses.
+#include "math/Near.h"
 #include "math/Types.h"
 
 extern const f32 kAngleEpsilon;  // 0x71013BEF94
@@ -15,9 +16,7 @@ struct Mover {
 
 // 0x71007E6210
 void Mover::AddOffset(const Vec3* offset) {
-    if (__builtin_fabsf(offset->x) < kAngleEpsilon &&
-        __builtin_fabsf(offset->y) < kAngleEpsilon &&
-        __builtin_fabsf(offset->z) < kAngleEpsilon)
+    if (IsSmall(*offset, kAngleEpsilon))
         return;
     mPos.x = offset->x + mPos.x;
     mPos.y = offset->y + mPos.y;

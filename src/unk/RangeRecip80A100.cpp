@@ -1,6 +1,8 @@
 // Sets a clamped length and caches its reciprocal estimate (0 for tiny values). Names are guesses.
 #include <arm_neon.h>
 
+#include "math/MinMax.h"
+#include "math/Near.h"
 #include "types.h"
 
 struct RangeRecip {
@@ -14,14 +16,14 @@ struct RangeRecip {
 };
 
 static inline f32 Max80A100(f32 a, f32 b) {
-    return b - a >= 0.0f ? b : a;
+    return Max(b, a);
 }
 
 void SetValue(RangeRecip* self, f32 v) __asm__("_Z14SetValue80A100P16RangeRecip80A100f");  // 0x710080A100
 
 // 0x710080A100
 [[gnu::cold]] void SetValue(RangeRecip* self, f32 v) {  // hot
-    // Max(v, 0), or Min(Max(v, 0), hi) when bounded, through one shared select
+    // Max(v, 0), or Clamp(0, v, hi) when bounded, through one shared select
     f32 x, y, diff;
     if (!self->mBounded) {
         x = v;
@@ -37,7 +39,7 @@ void SetValue(RangeRecip* self, f32 v) __asm__("_Z14SetValue80A100P16RangeRecip8
     v = diff >= 0.0f ? y : x;
     self->mValue = v;
     float32x2_t r;
-    if (v > 1.1920929e-7f)
+    if (v > kFloatEpsilon)
         r = vrecpe_f32(vset_lane_f32(v, vdup_n_f32(1.0f), 0));
     else
         r = vdup_n_f32(0.0f);  // warm 10

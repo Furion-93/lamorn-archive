@@ -25,10 +25,6 @@ struct ShotPlaces {
     }
 };
 
-static inline bool IsUsable(Aberax* self, EntityWorld* world, const AberaxProps::Reference& point) {
-    return HasHealth(FindWeakPoint(self, world, &point.mId), world);
-}
-
 void SelectFourShotVolleyVariation(Aberax* self,
                                    EntityWorld* world) __asm__("_Z14PickSideCF430CP12PickerCF430CP11EntityWorld");
 

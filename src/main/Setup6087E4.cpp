@@ -9,9 +9,8 @@
 // (the stp xzr, xzr after every move) and nothing is called in between; 0x8A0-0x8B8 is the self-assignment of three
 // moves (this == &other), where other is at sp+0x50 and this inside the caller's object.
 #include "game/InputStream.h"
+#include "memory/Alloc.h"
 #include "util/Heap.h"
-
-void Free(void* ptr);  // 0x7100002A38
 
 // {count, capacity, data}: moved arrays leave nothing behind, their destructor frees the data
 struct Array {

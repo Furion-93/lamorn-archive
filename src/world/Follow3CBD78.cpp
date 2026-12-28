@@ -1,11 +1,14 @@
-// Whether the entity behind self's handle (type 0x92A21416, kind 0xD8) does not take the place: the place
+// Whether the entity behind self's handle (type kTypeGrappleLasso, active) does not take the place: the place
 // is the object's transform position, or the translation of the resolved model's node named in the
 // config (FNV-1a), the entity gives a vector (0x71003CC28C), and the shared object of self is combined with
 // the entity's one when that is set (Fn_71003CC470) before the query Fn_71003CC0C0. Names are guesses.
+#include "game/ComponentState.h"
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "math/Types.h"
 #include "util/KeyedSharedPtr.h"
 #include "util/NameHash.h"
+#include "util/NameTable.h"
 
 // Status M (hand-made states, see below): equiv 21 %/19 % (the stubbed type check stops generated inputs); hand-made
 // states (tools/synth/Follow3CBD78.py, equiv --real --no-step-in): REAL-EQUAL 87 %/87 % in 12 states, broken lines
@@ -24,18 +27,6 @@ Floats3f GetVector(Entity* self, EntityWorld* world) __asm__("_Z9Get3CC28CP9Obj3
 bool IsTaken(EntityWorld* world, u64 handle, void* shared, u64 arg, const f32* pos,
              const f32* vec) __asm__("Fn_71003CC0C0");
 TKeyedPtr<void> Combine(const TKeyedPtr<void>* a, TKeyedPtr<void> b) __asm__("Fn_71003CC470");
-
-struct NameHeader {
-    u16 mCount;
-    u8 _02[6];
-    u32 mHashes[1];  // 0x08
-};
-
-struct NameTable {
-    u8 _00[8];
-    NameHeader* mHeader;  // 0x08
-    u32 mValues[1];       // 0x10
-};
 
 struct Model {
     u8 _00[8];
@@ -107,8 +98,8 @@ bool IsPlaceFree(Self* self, EntityWorld* world) __asm__("_Z12Follow3CBD78P10Sel
 
 // 0x71003CBD78
 bool IsPlaceFree(Self* self, EntityWorld* world) {
-    EntityBase* e = FindTypedEntityOnce(world, self->mHandle, 0x92A21416);
-    if (!e || (e->mFlags & 0xF8) != 0xD8)
+    EntityBase* e = FindTypedEntityOnce(world, self->mHandle, kTypeGrappleLasso);
+    if (!e || !IsActiveState(e->mFlags))
         return false;
     Object* obj = self->mObj;
     f32 pos[3];

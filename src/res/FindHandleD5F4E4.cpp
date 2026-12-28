@@ -2,9 +2,6 @@
 // order. The result is empty when there is none. Names are guesses.
 #include "util/RefCounted.h"
 
-// the same object, addressed directly (lld relaxed this GOT load in the original)
-extern RefCounted gNullResourceDirect __asm__("gNullResource");
-
 struct SharedResource {
     SharedResource() : mData(nullptr), mOwner(&gNullResourceDirect) { mOwner->AddRef(); }
     SharedResource(const SharedResource& other) : mData(other.mData), mOwner(other.mOwner) { mOwner->AddRef(); }

@@ -9,8 +9,13 @@
 // Names are guesses, except those of the messages (tools/assets/known).
 #include <arm_neon.h>
 
+#include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
+#include "math/CMath.h"
 #include "math/Constants.h"
+#include "math/MinMax.h"
+#include "math/VectorMath.h"
+#include "memory/Alloc.h"
 #include "ui/MapModelViewer.h"
 #include "util/EmptyText.h"
 #include "util/FastMath.h"
@@ -18,11 +23,6 @@
 #include "util/HeapArray.h"
 #include "util/NameHash.h"
 #include "util/Product.h"
-
-extern "C" f32 sinf(f32);
-extern "C" f32 cosf(f32);
-extern "C" f32 tanf(f32);
-extern "C" f32 atan2f(f32, f32);
 
 template <typename T>
 [[gnu::always_inline]] static inline T& At(void* p, s64 off) {
@@ -41,7 +41,6 @@ void BindScene(Guid* g, void* owner, void* res) __asm__("Fn_7100881A74");      /
 void BindModel(void* src, void* owner, void* ref) __asm__("Fn_71008C4D68");    // 0x71008C4D68
 void BindTexture(void* src, void* owner, void* ref) __asm__("Fn_710091E37C");  // 0x710091E37C
 void* IsSceneLoaded(void* res) __asm__("Fn_7100D152DC");                       // 0x7100D152DC
-void* operator new[](size_t size, const char* tag, void* heap);
 void* GetAsset(void* ref) __asm__("_ZN8AssetRef3GetEv");                                              // 0x7100058990
 void FinishLoading(void* self, StateContext* ctx, u64 none) __asm__("_Z10Init219B0CP9Obj219B0CPhm");  // 0x7100219B0C
 void UpdateFreeView(void* self, StateContext* ctx, f32 dt) __asm__("Fn_710087F44C");                  // 0x710087F44C
@@ -269,8 +268,7 @@ namespace {
         u32 bitCount = parts->mShown.mCount;
         u32* shown = CopyWords(&parts->mShown);
         Settings* settings = self->mSettings;
-        Vec3 extension = {settings->mNeighbourDistance.x, settings->mNeighbourDistance.y,
-                          settings->mNeighbourDistance.z};
+        Vec3 extension = settings->mNeighbourDistance;
         Box box = {{own[0], own[1], own[2]}, {own[3], own[4], own[5]}};
         f32 reach[6] = {own[0] - extension.x, own[1] - extension.y, own[2] - extension.z,
                         own[3] + extension.x, own[4] + extension.y, own[5] + extension.z};
@@ -318,9 +316,9 @@ namespace {
             f32 ex = centerX - box.mMin.x, ex2 = box.mMax.x - centerX;
             f32 ey = centerY - box.mMin.y, ey2 = box.mMax.y - centerY;
             f32 ez = centerZ - box.mMin.z, ez2 = box.mMax.z - centerZ;
-            ex = ex - ex2 >= 0.0f ? ex : ex2;
-            ey = ey - ey2 >= 0.0f ? ey : ey2;
-            ez = ez - ez2 >= 0.0f ? ez : ez2;
+            ex = Max(ex, ex2);
+            ey = Max(ey, ey2);
+            ez = Max(ez, ez2);
             f32 boxSquare = ey * ey + ex * ex + ez * ez;
             f32 boxRadius = 0.0f;
             if (boxSquare > 0.0f)
@@ -331,7 +329,7 @@ namespace {
             f32 fov = camera->mArea.mFovDegrees * kInv360;
             f32 wanted = size * tanf(fov * kNegTwoPi * 0.5f + kHalfPi);
             f32 most = settings->mMaxAutoFrameDistance;
-            wanted = wanted - most >= 0.0f ? most : wanted;
+            wanted = Min(wanted, most);
             if (!camera->mSnapsDistance) {
                 f32 distance = camera->mArea.mDistance;
                 f32 step = settings->mAutoFrameDistanceRate * dt;
@@ -691,14 +689,14 @@ static_assert(__builtin_offsetof(TitleMessage, mVtE) == 0x100);
             u32* value;
             if (shownLevel != -1) {
                 value = (u32*)&camera->mLevel;
-                if ((levelCount->mFlags & 0xF8) == 0xD8) {
+                if (IsActiveState(levelCount->mFlags)) {
                     u32 old = levelCount->mValue;
                     SetCounter(levelCount, ctx, camera->mLevelCount, sender);
                     if (old != levelCount->mValue)
                         ReportCounter(levelCount, ctx, sender);
                 }
             } else {
-                if ((levelCount->mFlags & 0xF8) == 0xD8) {
+                if (IsActiveState(levelCount->mFlags)) {
                     u32 old = levelCount->mValue;
                     SetCounter(levelCount, ctx, 0, sender);
                     if (old != levelCount->mValue)
@@ -706,7 +704,7 @@ static_assert(__builtin_offsetof(TitleMessage, mVtE) == 0x100);
                 }
                 value = &level->mInitialValue;
             }
-            if ((level->mFlags & 0xF8) == 0xD8) {
+            if (IsActiveState(level->mFlags)) {
                 u32 old = level->mValue;
                 SetCounter(level, ctx, *value, sender);
                 if (old != level->mValue)

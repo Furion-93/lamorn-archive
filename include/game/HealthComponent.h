@@ -1,13 +1,11 @@
 #pragma once
-// CHealthComponent (component type 0xBDE4AB05, vtable 0x71017DBAC8): takes damage for an entity whose health is kept by
-// another object. Components that the entity links to can change the damage first. Its listeners are told about each
+// CHealthComponent (component type kTypeHealth, vtable 0x71017DBAC8): takes damage for an entity whose health is kept
+// by another object. Components that the entity links to can change the damage first. Its listeners are told about each
 // damage, and damage over time runs here as in the damage component. The name of the class and all others are guesses.
 #include "game/ComponentTypes.h"
 #include "game/DamageComponent.h"
 #include "game/HealthResult.h"
 #include "ui/SendStateFrom.h"
-
-void SendStateFrom(CEntityComponent* self, StateId state, StateContext* ctx, SenderInfo* sender);  // 0x710050B0E0
 
 // the object that keeps the health
 class Health {
@@ -116,7 +114,7 @@ public:
         kMsgSetHealth = 0xBF9B2587,
 
         kTypeDamageModifier = 0x7328C8EB,
-        kClassCollider = 0x3F069BE4,
+        kClassCollider = kColliderClass,
         kLinkModifier = 0x4954A807,
         // states of a connection: a damage over time begins, one has ended
         kStateOverTimeStarted = 0x8B404BAC,

@@ -4,17 +4,15 @@
 #include "memory/Alloc.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
+#include "util/VirtualSlots.h"
 
 struct InlineIds {
     s32 mCount;    // 0x00
     u64 mIds[6];   // 0x08
 };
 
-class Provider {
+class Provider : public VirtualSlots<3> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
     virtual void Collect(u64 key, InlineIds* out);  // 0x18
 };
 

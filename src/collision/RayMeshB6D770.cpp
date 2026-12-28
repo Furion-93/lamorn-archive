@@ -78,15 +78,15 @@ u32 CastAgainstMesh(Segment* ray, const CollisionMesh* mesh, bool usesOtherTest,
                                     distance) != SegmentHit::kHit)
                         continue;
                 } else {
-                    AudioVec3 e1 = Sub(triangle.mCorners[1], triangle.mCorners[0]);
-                    AudioVec3 e2 = Sub(triangle.mCorners[2], triangle.mCorners[0]);
+                    AudioVec3 e1 = triangle.mCorners[1] - triangle.mCorners[0];
+                    AudioVec3 e2 = triangle.mCorners[2] - triangle.mCorners[0];
                     AudioVec3 d = ray->mDir;
                     AudioVec3 p = Cross(d, e2);
                     f32 det = Dot(e1, p);
                     if (det > -0x1.4p-20f && det < 0x1.4p-20f)
                         continue;
                     f32 inv = 1.0f / det;
-                    AudioVec3 s = Sub(ray->mStart, triangle.mCorners[0]);
+                    AudioVec3 s = ray->mStart - triangle.mCorners[0];
                     f32 u = inv * Dot(s, p);
                     if (u < 0.0f || u > 1.0f)
                         continue;
@@ -103,7 +103,7 @@ u32 CastAgainstMesh(Segment* ray, const CollisionMesh* mesh, bool usesOtherTest,
                     bool away = Dot(*normal, ray->mDir) > 0.0f;
                     *isBackSide = away;
                     if (away)
-                        *normal = {-normal->x, -normal->y, -normal->z};
+                        *normal = -*normal;
                     else
                         *normal = {normal->x, normal->y, normal->z};
                 }
@@ -111,10 +111,10 @@ u32 CastAgainstMesh(Segment* ray, const CollisionMesh* mesh, bool usesOtherTest,
                 f32 len = *distance;
                 ray->mLength = len;
                 AudioVec3 o = ray->mStart;
-                AudioVec3 step = {len * ray->mDir.x, len * ray->mDir.y, len * ray->mDir.z};
-                AudioVec3 end = {o.x + step.x, o.y + step.y, o.z + step.z};
+                AudioVec3 step = len * ray->mDir;
+                AudioVec3 end = o + step;
                 ray->mEnd = end;
-                ray->mDelta = Sub(end, o);
+                ray->mDelta = end - o;
             }
         }
     } while (stack.mCount != 0);

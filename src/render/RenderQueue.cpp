@@ -8,8 +8,6 @@
 // ShutdownDevice is named after its use in InputSystem::~InputSystem: it hands an owned command to the
 // render thread.
 
-void ShutdownDevice(IDevice** device);  // 0x710067BDB8
-
 // 0x710067BF74: ring allocation rounded up to 4 bytes; the tag and heap are ignored
 void* IDevice::operator new(size_t size, const char*, void*) {  // hot
     return gRenderRing->Reserve((size + 3) & ~3u);

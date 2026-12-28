@@ -6,11 +6,12 @@
 #include "ui/CharacterPose.h"
 #include "ui/CrowdRenderer.h"
 #include "ui/CrowdSounds.h"
+#include "ui/IdentityMatrix.h"
 #include "ui/SetNodeDrawn.h"
+#include "util/Random.h"
 
 // --- the beginning and the end
 
-void SeedRandom(u32* self, u32 seed) __asm__("Fn_710066B314");                // 0x710066B314
 void ConstructColors(ModelColors* self) __asm__("_ZN12Scales49C7304InitEv");  // 0x710049C730
 void CopyAsset(AssetRef* self, const CrowdCharacter* asset) __asm__(
     "_Z21CopyLockedAsset49C754P17LockedAsset49C754PKS_");                        // 0x710049C754
@@ -20,7 +21,6 @@ void MakeSounds(CharacterInstances* self) __asm__("Fn_710049C784");             
 struct Position3 {
     f32 m[3];
 };
-extern const Mtx34 kIdentity __asm__("g_71013C0168");       // 0x71013C0168
 extern const Position3 kUnitScale __asm__("g_71013CB16C");  // 0x71013CB16C
 
 void ConstructInstances(CharacterInstances* self,

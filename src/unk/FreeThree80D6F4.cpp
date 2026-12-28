@@ -1,7 +1,6 @@
 // Frees three buffers (+0x40, +0x30, +0x20) with the global Free. Names are guesses.
+#include "memory/Alloc.h"
 #include "types.h"
-
-void Free(void* ptr);  // 0x7100002A38
 
 struct Buffers {
     u8 unk00[0x20];

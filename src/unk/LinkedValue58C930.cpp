@@ -1,7 +1,9 @@
-// Reads a 24-byte value from the entity a parameter (0x3F069BE4) names, when that entity is alive and
-// of type 0x3F069BE4; returns it as an optional. Names are guesses.
+// Reads a 24-byte value from the entity a parameter (kColliderClass) names, when that entity is alive and
+// of type kColliderClass; returns it as an optional. Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "unk/Params58C930.h"
+#include "util/VirtualSlots.h"
 
 struct Value {
     u64 mWords[3];
@@ -12,10 +14,7 @@ struct Optional {
     bool mHas;     // 0x18
 };
 
-struct Source {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
+struct Source : VirtualSlots<3> {
     virtual u32 GetTypeId();  // +0x18
     virtual void Unk20();
     virtual void Unk28();
@@ -38,12 +37,12 @@ Optional LinkedValue(const Params58C930* params, EntityWorld* world)
 
 // 0x710058C930
 Optional LinkedValue(const Params58C930* params, EntityWorld* world) {  // hot 2
-    u32 handle = params->GetCounted(0x3F069BE4);  // inline GetCounted
+    u32 handle = params->GetCounted(kColliderClass);  // inline GetCounted
     Optional r;
     Source* e;
     if (handle == kNullHandle ||
         !(e = (Source*)world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||
-        !IsAlive(e) || e->GetTypeId() != 0x3F069BE4) {
+        !IsAlive(e) || e->GetTypeId() != kColliderClass) {
         r.mHas = false;
     } else {
         r.mValue = e->GetValue(world);

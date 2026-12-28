@@ -1,8 +1,7 @@
 // memset with a 32-byte block loop for the aligned middle part. Cold in the original (the arguments
 // live on the stack across the calls). Names are guesses.
 #include "types.h"
-
-extern "C" void* memset(void* dst, int value, size_t size);
+#include "util/CString.h"
 
 [[gnu::cold]] void FillBytes(void* dst, u32 value, u64 size);  // 0x710021A68C
 

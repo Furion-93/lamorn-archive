@@ -5,9 +5,8 @@
 // plane check apart from the mode test (no ccmp), threads mode 2 into the orthographic case and computes the up
 // component after the switch; registers differ throughout.
 #include "camera/View.h"
+#include "math/CMath.h"
 #include "math/Constants.h"
-
-extern "C" float tanf(float x);
 
 [[gnu::always_inline]] static inline void SetRow(f32* row, f32 x, f32 y, f32 z, f32 w) {
     row[0] = x;

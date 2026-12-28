@@ -1,4 +1,5 @@
 // Finds a node by id and sets the flag of the component at +0x10 of it. Names are guesses.
+#include "game/EntityHandle.h"
 #include "types.h"
 
 struct Node;
@@ -13,7 +14,7 @@ void NodeSetFlag(NodeLists* lists, u32 id, bool flag)
 
 // 0x7100938618
 void NodeSetFlag(NodeLists* lists, u32 id, bool flag) {
-    if (id == 0xFFFFFFFF)
+    if (id == kNullHandle)
         return;
     Node* node = lists->Find(id);
     if (!node)

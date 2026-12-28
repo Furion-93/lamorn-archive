@@ -2,8 +2,11 @@
 // Varmis_SpawnWithPositionLogic, Varmis_TeleportSpawn, Varmis_UndergroundIdle: puts the Varmis at a place and turns it
 // as wanted (VarmisFacing). Names are guesses, except those of the script functions.
 #include "ai/Varmis.h"
+#include "game/ComponentTypes.h"
 #include "math/Directions.h"
 #include "math/Functions.h"
+#include "math/MatrixMath.h"
+#include "math/VectorMath.h"
 #include "util/Bytes.h"
 
 enum VarmisFacing : u32 {
@@ -62,8 +65,8 @@ void PlaceVarmis(VarmisMotion* self, EntityWorld* world, u32 facing, Vec3 pos) {
         if (!player)
             break;
         const Vec3& p = player->mTransform->mPos;             // cold
-        Vec3 d = {pos.x - p.x, pos.y - p.y, pos.z - p.z};  // cold
-        t = {pos.x + d.x, pos.y + d.y, pos.z + d.z};            // cold
+        Vec3 d = pos - p;  // cold
+        t = pos + d;            // cold
         r = LookAt(&pos, &t, &kUnitY, 1.9073486e-6f);           // cold
         CopyBytes(&m, &r, 0x30);                           // cold
         break;
@@ -80,7 +83,7 @@ void PlaceVarmis(VarmisMotion* self, EntityWorld* world, u32 facing, Vec3 pos) {
             Vec3 n = SafeNormalized(&v);                     // cold
             v = {x->m[0][2], 0, x->m[2][2]};                      // cold
             Vec3 f = SafeNormalized(&v);                     // cold
-            f32 dot = n.x * f.x + n.y * f.y + n.z * f.z;          // cold
+            f32 dot = Dot(n, f);          // cold
             f32 ax = f.x * dot, ay = f.y * dot, az = f.z * dot;   // cold
             v = {n.x - ax, n.y - ay, n.z - az};                   // cold
             s = SafeNormalized(&v);                               // cold
@@ -92,10 +95,10 @@ void PlaceVarmis(VarmisMotion* self, EntityWorld* world, u32 facing, Vec3 pos) {
     }
     case kFaceTerrain: {
         EntityBase* e = FindLive(world, self->mVarmis);  // cold
-        if (!e || e->GetTypeId() != kVarmisClass)
+        if (!e || e->GetTypeId() != kTypeVarmis)
             break;
         const Matrix34* ref = GetArenaTransform(e, world);  // cold
-        t = {ref->m[0][3], ref->m[1][3], ref->m[2][3]};     // cold
+        t = PositionOf(*ref);     // cold
         r = LookAt(&pos, &t, &kUnitY, 1.9073486e-6f);       // cold
         CopyBytes(&m, &r, 0x30);                            // cold
         break;

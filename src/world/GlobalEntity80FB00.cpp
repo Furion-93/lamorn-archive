@@ -1,4 +1,5 @@
-// The 0x3FFFCCB4 entity that the world's global parameter set links by handle. Names are guesses.
+// The kTypePlayer entity that the world's global parameter set links by handle. Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "unk/ParamSet.h"
 
@@ -10,5 +11,5 @@ EntityBase* FindGlobalEntity(EntityWorld* world) {  // hot
     const ParamSet* globals = world->mPlayer->mParams;
     if (!globals)
         return nullptr;
-    return FindTypedEntityOnce(world, globals->Lookup(0x3FFFCCB4), 0x3FFFCCB4);
+    return FindTypedEntityOnce(world, globals->Lookup(kTypePlayer), kTypePlayer);
 }

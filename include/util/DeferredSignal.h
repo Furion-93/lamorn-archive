@@ -29,8 +29,14 @@ struct SignalList {
 };
 
 struct SignalRequest {
+    enum Kind : s32 {
+        kReleaseTrue = 0,  // SignalOwner::Release with flag true
+        kReleaseFalse = 1,
+        kLink = 2,
+    };
+
     SignalNode* mNode;  // 0x00
-    s32 mKind;          // 0x08: 0 release (true), 1 release (false), 2 link
+    s32 mKind;          // 0x08, Kind
     u8 _0C[4];
 };
 
@@ -120,7 +126,7 @@ static_assert(__builtin_offsetof(DeferredSignal, mCount) == 0xC0, "count");
         s->mList.mLast = node;
         node->mPrev->mNext = node;
     } else {
-        PushSignalRequest(s, node, 2);
+        PushSignalRequest(s, node, SignalRequest::kLink);
     }
 }
 
@@ -135,11 +141,11 @@ static_assert(__builtin_offsetof(DeferredSignal, mCount) == 0xC0, "count");
     }
     for (SignalPos p = q->mBegin; p.mChunk != end.mChunk || p.mIndex != end.mIndex;) {
         SignalRequest& r = p.mChunk->mItems[p.mIndex];
-        if (r.mKind == 0)
+        if (r.mKind == SignalRequest::kReleaseTrue)
             s->Owner()->Release(r.mNode, true);
-        else if (r.mKind == 1)
+        else if (r.mKind == SignalRequest::kReleaseFalse)
             s->Owner()->Release(r.mNode, false);
-        else if (r.mKind == 2)
+        else if (r.mKind == SignalRequest::kLink)
             LinkSignalNode(s, r.mNode);
         if (++p.mIndex == 32) {
             p.mChunk = p.mChunk->mNext;

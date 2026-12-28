@@ -1,4 +1,5 @@
 // A component that shows a number to the rest of the game in a variable of its own. Names are guesses.
+#include "game/ComponentState.h"
 #include "game/GameVariables.h"
 
 struct VariableOwner {
@@ -8,7 +9,7 @@ struct VariableOwner {
     };
 
     // the component is enabled and active, see TPropsComponent::IsActive
-    [[gnu::always_inline]] bool IsActive() const { return (mFlags & 0xF8) == 0xD8; }
+    [[gnu::always_inline]] bool IsActive() const { return IsActiveState(mFlags); }
     void SetVariable(StateContext* ctx, s32 value) const __asm__("_ZN10Ctrl7352F411StartActionEP13Context7352F4");
 
     u8 _00[0x1C];

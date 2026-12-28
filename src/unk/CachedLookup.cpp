@@ -2,6 +2,7 @@
 // keeps the result in the key's entry. Three instances (two with an os mutex, one with a busy mutex);
 // names are guesses.
 #include "util/Mutex.h"
+#include "util/VirtualSlots.h"
 
 namespace nn::os {
 struct BusyMutexType {
@@ -16,20 +17,8 @@ inline void UnlockOs(nn::os::MutexType* m) { nn::os::UnlockMutex(m); }
 inline void LockOs(nn::os::BusyMutexType* m) { nn::os::LockBusyMutex(m); }
 inline void UnlockOs(nn::os::BusyMutexType* m) { nn::os::UnlockBusyMutex(m); }
 
-class ILookupSource {
+class ILookupSource : public VirtualSlots<12> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
     virtual bool Get(u8 key, u64* out);  // +0x60
 };
 

@@ -5,15 +5,10 @@
 #include "game/EntityWorld.h"
 #include "unk/ParamSet.h"
 #include "util/ExitHandler.h"
+#include "util/StaticGuard.h"
+#include "util/VirtualSlots.h"
 
-extern "C" int __cxa_guard_acquire(u64* guard);
-extern "C" void __cxa_guard_release(u64* guard);
-
-struct RefTarget {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
+struct RefTarget : VirtualSlots<4> {
     virtual s32 Get();  // +0x20
 };
 

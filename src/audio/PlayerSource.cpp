@@ -4,9 +4,12 @@
 // guesses.
 #include "audio/AudioSlot.h"
 #include "audio/SharedArray.h"
+#include "game/AssetAcquire.h"
 #include "game/AssetRef.h"
+#include "util/CString.h"
 #include "util/SharedHandle.h"
 #include "memory/Alloc.h"
+#include "util/VirtualSlots.h"
 
 // a shared object with its count: the control block at 0, the object at 0x10
 template <typename T>
@@ -155,23 +158,10 @@ public:
     virtual void Unk08();
     virtual u64 Make(const AssetKey* key);  // +0x10
 };
-class StreamAssetSource {
+class StreamAssetSource : public VirtualSlots<12> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
     virtual StreamInfoMaker* GetInfoMaker();  // +0x60
 };
-WeakHandle FindAssetSource(s32 slot);  // 0x710001A3BC
 
 // WeakHandle::~WeakHandle, out of line
 union WeakStorageBA01C {
@@ -384,8 +374,6 @@ TSharedPtr<SoundSource> GetPlayerSource(AudioPlayerList* players, SlotVoice::Own
     }
     return out;
 }
-
-extern "C" void* memset(void* dst, int c, size_t n);
 
 // the state is cleared by a memset call (not expanded inline)
 // 0x7100DD41C8

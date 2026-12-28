@@ -5,10 +5,7 @@
 #include "ui/FilteredConnections.h"
 #include "util/EmptyText.h"
 #include "util/Heap.h"
-
-inline void* operator new(size_t, void* where) noexcept {
-    return where;
-}
+#include "util/PlacementNew.h"
 
 void CopyEnumValue(const EnumValueProps& from, EnumValue* to) __asm__("Fn_71005B5E64");  // 0x71005B5E64
 RBNode* RBTreePrevious(RBTreeAnchor* tree, RBNode* n) __asm__("Fn_710080B490");  // 0x710080B490, the last node for null

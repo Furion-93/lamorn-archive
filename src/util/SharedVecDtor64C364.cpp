@@ -1,9 +1,8 @@
 // Destructor of a vector with an arena first buffer (as shapes/InlineVecReserve24.h) whose 40-byte
 // elements hold a shared pointer at 0x18: release them, then free the buffer unless it is the arena
 // one. Names are guesses.
+#include "memory/Alloc.h"
 #include "util/SharedPtr.h"
-
-void Free(void* ptr);  // 0x7100002A38
 
 struct Elem {
     u8 _00[0x18];

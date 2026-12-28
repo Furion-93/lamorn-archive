@@ -6,8 +6,6 @@
 #include "util/Bytes.h"
 #include "util/Opaque.h"
 
-void DtorBaseFBF14(u8* self) __asm__("Fn_71000FBF14");  // 0x71000FBF14
-
 struct Item28 {
     u8 mBytes[0x28];
 };
@@ -37,7 +35,7 @@ static inline void Reserve28(Array28* a, u64 count) {
         } while ((left -= 0x28) != 0);
         src = a->mData;
     }
-    DtorBaseFBF14((u8*)src);
+    FreeGameMemory(src);
     a->mData = data;
     a->mCapacity = (s32)count;
 }

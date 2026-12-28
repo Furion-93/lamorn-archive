@@ -6,6 +6,7 @@
 #include "math/Types.h"
 #include "ui/CharacterRenderer.h"
 #include "util/ExitHandler.h"
+#include "util/StaticGuard.h"
 
 // a name with its FNV-1a hash
 struct HashedName {
@@ -14,9 +15,6 @@ struct HashedName {
 };
 HashedName MakeHashedName(const char* str) __asm__("_Z20MakeHashedCStr6D7B60PKc");  // 0x71006D7B60
 void DestroyHashedName(void* name) __asm__("Fn_710041D920");                        // 0x710041D920
-
-extern "C" int __cxa_guard_acquire(u64* guard);
-extern "C" void __cxa_guard_release(u64* guard);
 
 extern HashedName gRotationFlagName __asm__("g_710189B310");    // 0x710189B310
 extern u64 gRotationFlagGuard __asm__("g_710189B330");          // 0x710189B330

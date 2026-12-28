@@ -1,15 +1,10 @@
 // Component destructor (members from the inlined destructors; the rest is unknown). Names are
 // guesses.
 #include "game/Component.h"
+#include "game/components/ResHandlePad.h"
 #include "res/AppResources.h"
 #include "util/InlineBuffer.h"
 #include "KeyedRef.h"
-
-struct ResHandlePad {
-    [[gnu::always_inline]] ~ResHandlePad() {}
-    AppResUnk90 handle;  // 0x00
-    u64 unk10;
-};
 
 struct ComponentC398D0 : Component {
     ~ComponentC398D0();  // 0x7100C398D0

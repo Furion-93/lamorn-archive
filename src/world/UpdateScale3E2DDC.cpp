@@ -6,6 +6,7 @@
 // They found the listener count read 4 bytes too far (padding after mScale); the old layout, the mode-2
 // settings for kind 1, an extra factor + 2 and a missing fabs are caught (DIFFERENT).
 #include "game/ComponentTypes.h"
+#include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
 
 struct Factor {
@@ -113,26 +114,19 @@ struct Comp {
 void UpdateController(Controller* c, EntityWorld* world, u32 mode, f32 f) __asm__("Fn_71003E3104");
 void Finish(Controller* c, EntityWorld* world, u32 mode, void* a3, f32 f) __asm__("Fn_71001EC92C");
 
-// the entity behind a handle, taken for granted (the type is only asked)
-[[gnu::always_inline]] inline EntityBase* GetEntity(EntityEntry* table, u32 handle) {
-    EntityBase* e = table[SlotOf(handle)].mEntity;
-    e->GetTypeId();
-    return e;
-}
-
 void UpdateScale(Comp* self, EntityWorld* world, u32 mode, void* a3, f32 f) __asm__("fn_71003E2DDC");
 
 // 0x71003E2DDC
 void UpdateScale(Comp* self, EntityWorld* world, u32 mode, void* a3, f32 f) {
     Main* main = (Main*)FindTypedEntityOnce(world, self->mHandle, kTypeNavigation);
     EntityEntry* table = world->mEntries;
-    EntityBase* owner = GetEntity(table, self->mHandle);
-    EntityBase* parent = GetEntity(table, ((Owner*)owner)->mParent);
+    EntityBase* owner = GetEntityAt(table, self->mHandle);
+    EntityBase* parent = GetEntityAt(table, ((Owner*)owner)->mParent);
     Controller* ctrl = ((Parent*)parent)->mController;
     if (mode == 1) {
-        EntityBase* o = GetEntity(table, self->mHandle);
+        EntityBase* o = GetEntityAt(table, self->mHandle);
         Scaled* scaled = (Scaled*)FindTypedEntityOnceIn(table, ((Owner*)o)->mScaled, kTypePhysics);
-        EntityBase* m = GetEntity(table, self->mModeHandle);
+        EntityBase* m = GetEntityAt(table, self->mModeHandle);
         u32 kind = ((Mode*)m)->mKind;
         Settings* settings;
         if (kind == 1)
@@ -141,7 +135,7 @@ void UpdateScale(Comp* self, EntityWorld* world, u32 mode, void* a3, f32 f) {
             settings = &self->mConfig->mMode2;  // cold
         else
             settings = &self->mConfig->mDefault;
-        Owner* o2 = (Owner*)GetEntity(table, self->mHandle);
+        Owner* o2 = (Owner*)GetEntityAt(table, self->mHandle);
         bool over = o2->mHasScale;
         f32 value = 0.0f;
         if (over)

@@ -1,6 +1,7 @@
 #pragma once
 // The LayoutList component (type 2c4f2d31) as far as CListController uses it: it places entities one behind the other
 // and moves them along when it scrolls. Names are guesses.
+#include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "ui/Ticker.h"
@@ -35,7 +36,7 @@ struct LayoutListProps {
 };
 
 struct LayoutList : CEntityComponent {
-    [[gnu::always_inline]] bool IsActive() const { return (mFlags & 0xF8) == 0xD8; }
+    [[gnu::always_inline]] bool IsActive() const { return IsActiveState(mFlags); }
 
     u8 _028[0x30 - 0x28];
     LayoutListProps* mProps;      // 0x030

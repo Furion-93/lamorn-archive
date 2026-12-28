@@ -4,16 +4,10 @@
 // in ui/ModelNode.h; what they belong to is not known. Names are guesses.
 #include <arm_neon.h>
 #include "types.h"
+#include "util/FastMath.h"
+#include "util/VirtualSlots.h"
 
 extern u8 gNodeScopeVtbl[] __asm__("g_7101788140");  // 0x7101788140
-
-[[gnu::always_inline]] static inline f32 Reciprocal(f32 x) {
-    float32x2_t v = vset_lane_f32(x, vdup_n_f32(1.0f), 0);
-    float32x2_t r = vrecpe_f32(v);
-    r = vmul_f32(r, vrecps_f32(r, v));
-    r = vmul_f32(r, vrecps_f32(r, v));
-    return vget_lane_f32(r, 0);
-}
 
 template <typename Node>
 struct NodeScope {
@@ -42,12 +36,7 @@ struct NodeScope {
     u8 mUnkB8;   // 0xB8
 };
 
-struct NodeSource {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
-    virtual void V18();
-    virtual void V20();
+struct NodeSource : VirtualSlots<5> {
     virtual bool HasValue();  // +0x28
     u8 _08[0x58 - 8];
     u64 mValue;  // 0x58
@@ -89,7 +78,7 @@ template <typename Node>
         f32 divisor = 1.0f;
         if (steps != 0)
             divisor = (f32)steps;
-        f32 fraction = (offset + (f32)step) * Reciprocal(divisor);
+        f32 fraction = (offset + (f32)step) * FastRecip(divisor);
         if (0.0f - fraction >= 0.0f)
             fraction = 0.0f;
         if (fraction + -1.0f >= 0.0f)

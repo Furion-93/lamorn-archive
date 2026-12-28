@@ -8,6 +8,7 @@
 // Status M: the original's threshold loop is not rotated (the first threshold is tested before it, then
 // the end test comes first in the loop, out of line); LLVM 19 rotates every spelling tried. The squared
 // lengths are also scheduled differently around the first square root.
+#include "math/Near.h"
 #include "render/ModelLod.h"
 #include "util/FastMath.h"
 
@@ -42,7 +43,7 @@ void SelectModelLod(LodInstance* self, LodState* state, const LodSettings* setti
                 return;  // warm 2
             }
             if (table->mType == 1) {
-                f32 inv = FastRecip(__builtin_fmaxf(scale * scale, 1.1920929e-7f));
+                f32 inv = FastRecip(__builtin_fmaxf(scale * scale, kFloatEpsilon));
                 f32 cx = (bounds->mMin.x + bounds->mMax.x) * 0.5f;
                 f32 cy = (bounds->mMin.y + bounds->mMax.y) * 0.5f;
                 f32 cz = (bounds->mMin.z + bounds->mMax.z) * 0.5f;

@@ -1,10 +1,9 @@
 // Reserve of an array of shared pointers (util/SharedPtr.h): moved into the new buffer, the old ones
 // destroyed, their buffer returned to its heap. Names are guesses.
+#include "util/PlacementNew.h"
 #include "util/SharedPtr.h"
 #include "memory/Alloc.h"
 #include "util/Heap.h"
-
-inline void* operator new(size_t, void* p) noexcept { return p; }
 
 struct SharedPtrArray {
     s32 mCount;

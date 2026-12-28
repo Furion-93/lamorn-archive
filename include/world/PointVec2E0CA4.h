@@ -1,11 +1,10 @@
 #pragma once
 // A list of the places where a spawner puts its entities. Names are guesses.
 #include "math/Transform.h"
+#include "memory/Alloc.h"
+#include "util/CString.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
-
-extern "C" void* memcpy(void* dst, const void* src, size_t n);
-void Free(void* ptr);
 
 struct PlaceHeap : HeapArray<Matrix34> {};
 

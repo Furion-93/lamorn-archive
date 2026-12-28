@@ -11,14 +11,14 @@
 // equiv INCONCLUSIVE 70 %, 0 different; synth states (tools/synth/MakeObjC59380.py, --real --no-step-in)
 // REAL-EQUAL 67 % (the move / free / grow paths of the fresh list are unreachable); breaks caught (block count
 // 2, first maker not called, empty pointers not pushed).
+#include "game/SharedSource.h"
+#include "memory/Alloc.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 #include "util/OwnedObject.h"
+#include "util/PlacementNew.h"
 #include "util/RefCounted.h"
-
-inline void* operator new(size_t, void* where) noexcept { return where; }
-
-void* operator new[](size_t size, const char* tag, void* heap);
+#include "util/VirtualSlots.h"
 
 extern ENGINE_API RefCounted gNull __asm__("g_7101825338");  // 0x7101825338, without the GOT
 extern u8 vt_BaseC59380[] __asm__("g_71017E3790");
@@ -50,12 +50,7 @@ struct MaybeOwned {
 };
 
 struct Entry;
-struct Maker {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
+struct Maker : VirtualSlots<5> {
     virtual MaybeOwned Make(Entry* entry);  // 0x28
 };
 
@@ -114,11 +109,6 @@ struct Source {
     u8 _EC[4];
     Entry* mEntries;  // 0xF0
     Entry mItem;      // 0xF8
-};
-
-struct SharedSource {
-    Source* mPtr;
-    RefCounted* mOwner;
 };
 
 void ReserveShared(HeapArray<Shared>* vec, u64 cap)

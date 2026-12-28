@@ -9,27 +9,14 @@
 #include "game/ComponentTypes.h"
 #include "math/Vectors.h"
 #include "physics/Physics.h"
+#include "util/VirtualSlots.h"
 #include "world/Navigator.h"
 
 static constexpr u32 kPointKind3 = 3;
 static constexpr u32 kFlag10 = 0x10;
 static constexpr f32 kReachSq = 25.0f;
 
-struct Action {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
+struct Action : VirtualSlots<14> {
     virtual bool IsDone();  // +0x70
     virtual void Unk78();
     virtual void Unk80();
@@ -106,7 +93,7 @@ void UpdateEnding(Actor* self, EntityWorld* world, f32 dt) {
         NavPoint* point = &path->mPoints[i - 1];
         if (point->mKind == kPointKind3) {
             AudioVec3 there = point->GetWorldPos();
-            AudioVec3 way = {there.x - pos.x, there.y - pos.y, there.z - pos.z};
+            AudioVec3 way = there - pos;
             if (vec::Dot(way, way) < kReachSq)
                 CurrentAction(self)->Reach(world, dt);
             return;

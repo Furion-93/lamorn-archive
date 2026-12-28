@@ -11,7 +11,7 @@ struct VarmisProps {
     f32 mFixedDelay;  // 0xE8
 };
 
-// the component kVarmisClass
+// the component kTypeVarmis
 struct Varmis : AiComponent {
     VarmisProps* mProps;  // 0x30
     u8 _38[0x288 - 0x38];

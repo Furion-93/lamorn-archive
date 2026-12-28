@@ -1,7 +1,8 @@
 // Updates what the first person view looks at (Fn_7100224FC0 with the view's +0x36C value, or its default at +0x380
-// when that is 1), then stores the basis of the look direction, unless the 0x7BC4824B component holds it. Names are
-// guesses.
+// when that is 1), then stores the basis of the look direction, unless the kTypeControlBeam component holds it. Names
+// are guesses.
 #include "audio/SoundShape.h"
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "game/PlayerAim.h"
 #include "main/Module.h"
@@ -40,10 +41,10 @@ void LinkedLook(EntityWorld* world, const ParamSet* params, Look* look, f32 t) {
     Matrix34 m;
     EntityEntry* entries = world->mEntries;
     asm("" : "+r"(entries));
-    u32 handle = params->GetCounted(kFirstPersonViewClass);  // inline GetCounted
+    u32 handle = params->GetCounted(kTypeFirstPersonView);  // inline GetCounted
     EntityBase* e;
     if (handle == kNullHandle || !(e = entries[SlotOf(handle)].mEntity) || e->mHandle != handle ||
-        !IsAlive(e) || e->GetTypeId() != kFirstPersonViewClass || e->GetTypeId() != kFirstPersonViewClass)
+        !IsAlive(e) || e->GetTypeId() != kTypeFirstPersonView || e->GetTypeId() != kTypeFirstPersonView)
         return;  // cold
     LookSource* src = (LookSource*)e;
     f32 value = src->mValue;
@@ -52,10 +53,10 @@ void LinkedLook(EntityWorld* world, const ParamSet* params, Look* look, f32 t) {
         value = fallback;
     UpdateLook(world, params, src->mData + 0x68, look, value, src->mUnk384, t);
     AudioVec3 dir = LookDirection(world, params, t);
-    u32 handle2 = params->GetCounted(0x7BC4824B);  // inline GetCounted
+    u32 handle2 = params->GetCounted(kTypeControlBeam);  // inline GetCounted
     EntityBase* holder;
     if (handle2 != kNullHandle && (holder = entries[SlotOf(handle2)].mEntity) && holder->mHandle == handle2 &&
-        IsAlive(holder) && holder->GetTypeId() == 0x7BC4824B && holder->GetTypeId() == 0x7BC4824B &&
+        IsAlive(holder) && holder->GetTypeId() == kTypeControlBeam && holder->GetTypeId() == kTypeControlBeam &&
         ((LookHolder*)holder)->mHold)
         return;
     m = LookBasis((const Owner*)params, &dir);

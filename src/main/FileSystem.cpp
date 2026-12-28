@@ -1,12 +1,12 @@
 // File system setup at startup (ConfigureStartup). Names are guesses.
 #include "main/Mount.h"
+#include "util/CString.h"
 
 namespace nn::fs {
 void SetAllocator(void* (*alloc)(size_t), void (*free)(void*, size_t));
 }
 
 extern "C" void* malloc(size_t size);
-extern "C" int snprintf(char* buf, size_t size, const char* fmt, ...);
 
 extern void* (*gFsAlloc)(size_t);        // 0x7101825018
 extern void (*gFsFree)(void*, size_t);   // 0x7101825020

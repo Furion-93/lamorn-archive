@@ -3,11 +3,9 @@
 // place of the node and the parameters of its materials, each once for the models with a skeleton and once for the
 // others. A step begins with a byte for its kind, the index in the table 0x71017B4E98; its values follow without
 // alignment. The function returns the next step. Names are guesses.
+#include "math/CMath.h"
 #include "ui/PoseSteps.h"
 #include "util/Bytes.h"
-
-extern "C" f32 sinf(f32);
-extern "C" f32 cosf(f32);
 
 typedef AnimatedCharacter::Nodes::Frame Frame;
 

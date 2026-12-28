@@ -1,11 +1,12 @@
 // AudioSlot state: reset, teardown and the per-frame gain/occlusion smoothing. Names are guesses.
 #include "audio/AudioSlot.h"
+#include "audio/ListenerRefs.h"
+#include "audio/SlotCommands.h"
 #include "audio/SoundShape.h"
+#include "math/MatrixMath.h"
+#include "math/Near.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
-
-// counts references on a listener id: op 1 adds one, op 2 drops one; owner is the slot
-void UpdateListenerRef(ListenerId* id, s32 op, AudioSlot* owner);  // 0x71000A41E0
 
 // the name of the sound that is currently announced, with the key of its source
 extern String gAudioName;        // 0x7101850DA0
@@ -84,13 +85,13 @@ void AudioSlot::ResetState() {
             if (gAudioNameKey[1] == mSource.mPtr->mKey[1] && SameName(gAudioName, owner->mName))  // cold
                 ClearAudioName();  // cold
         }
-        if (mFlags & 0x20) {
+        if (mFlags & kCounted) {
             if (mActive) {
                 s32* counter = mOwner->mCounter;
                 if (counter && counter[1] > 0)
                     counter[1]--;
             }
-            mFlags &= ~0x20;
+            mFlags &= ~kCounted;
         }
         if (mActive)
             mSource.~SlotSourceRef();
@@ -98,7 +99,7 @@ void AudioSlot::ResetState() {
     }
 
     u32 id = mId;
-    if (id != 0xFFFFFFFF) {
+    if (id != AudioSlot::kNoSlot) {
         mId = -1;
         gAudioSlotIds.Release(id & 0x7F);
     }
@@ -151,7 +152,7 @@ void AudioSlot::Reset() {
 
 // move value towards target, by dt / time per call
 static inline f32 Approach(f32 value, f32 target, f32 time, f32 dt) {
-    if (time > __FLT_EPSILON__) {
+    if (time > kFloatEpsilon) {
         f32 step = dt / time;
         if (!(__builtin_fabsf(step) < kEpsilon)) {
             if (target > value)
@@ -200,12 +201,12 @@ void UpdateSlotPan(AudioSlot* slot, f32 occlusionTime, f32 gainTime, f32 dt) {
         ApproachGain(cur, target, gainTime, dt);
     }
     f32 occlusionScale = 0.0f;
-    if ((slot->mFlags58 & 0x10) && (slot->mHandle | slot->mHandle2) != 0)
+    if ((slot->mPlayFlags & AudioSlot::kTracked) && (slot->mHandle | slot->mHandle2) != 0)
         occlusionScale = slot->mActive ? slot->mOwner->mOcclusionScale
                                        : 1.0f;
     f32 occlusion = cur.mOcclusion * occlusionScale;
     f32 gainScale = 0.0f;
-    if ((~slot->mFlags58 & 9) == 0)
+    if ((~slot->mPlayFlags & (AudioSlot::kPositioned | AudioSlot::kAudible)) == 0)
         gainScale = slot->mActive ? slot->mOwner->mGainScale
                                   : 1.0f;
     slot->mOcclusionOut = occlusion;
@@ -220,25 +221,23 @@ void UpdateSlotPan(AudioSlot* slot, f32 occlusionTime, f32 gainTime, f32 dt) {
     return SoundLevelAt<false>(sound, pos, listener, level);
 }
 
-// 0x7100283C20: the levels of a slot that plays without voices (flag 0x80): one per sound state
+// 0x7100283C20: the levels of a new slot, in its first update: one per sound state
 void UpdateSlotSoundsFixed(AudioSlot* slot, SoundStates* states, void* channels, void* listenerPos) {
     const AudioVec3* listener = (const AudioVec3*)listenerPos;
     AudioMixTable* table = (AudioMixTable*)channels;
-    u16 flags = slot->mFlags58;
+    u16 flags = slot->mPlayFlags;
     OptionalPos pos;
     pos.mValid = 0;
-    if (flags & 1) {
-        pos.mValue.x = slot->mTransform[0][3];
-        pos.mValue.y = slot->mTransform[1][3];
-        pos.mValue.z = slot->mTransform[2][3];
+    if (flags & AudioSlot::kPositioned) {
+        pos.mValue = PositionOf(slot->mTransform);
         pos.mValid = 1;
-    } else if (slot->mFlags57 & 1) {
+    } else if (slot->mFlags57 & AudioSlot::kSpatial) {
         pos.mValue = *listener;  // cold
         pos.mValid = 1;  // cold
     }
-    u32 soundFlags = (flags & 4) ? 0x4008 : 0;
-    if (flags & 1)
-        soundFlags |= 0x180;
+    u32 soundFlags = (flags & AudioSlot::kRanged) ? AudioSlot::kInputRange | AudioSlot::kInputDistance : 0;
+    if (flags & AudioSlot::kPositioned)
+        soundFlags |= AudioSlot::kInputApproach | AudioSlot::kInputListener;
     slot->mSoundFlags = soundFlags;
     for (u64 i = 0; i < 20; i++) {
         AudioSoundState* sound = &states->mSounds[i];
@@ -249,7 +248,7 @@ void UpdateSlotSoundsFixed(AudioSlot* slot, SoundStates* states, void* channels,
                 for (AudioMixChannel *c = table->mItems, *end = c + table->mCount; c != end; c++) {
                     if (c->mActive && c->mSoundId == sound->mId && (c->mMask[channel >> 5] & (1u << (channel & 31)))) {
                         level = Max(level, c->mLevel);
-                        if (__builtin_fabsf(level - 1.0f) < kEpsilon) {
+                        if (IsNear(level, 1.0f, kEpsilon)) {
                             level = 1.0f;
                             break;
                         }
@@ -266,10 +265,10 @@ void UpdateSlotSoundsFixed(AudioSlot* slot, SoundStates* states, void* channels,
                 entry.mLevel = level;
                 slot->mSoundBits[i >> 5] |= 1u << (i & 31);
                 u32 bits = sound->mFlags;
-                if (!(slot->mFlags58 & 2))
-                    bits &= ~0x20u;
-                if (!(slot->mFlags58 & 1))
-                    bits &= 0xFFFFB801;
+                if (!(slot->mPlayFlags & AudioSlot::kOriented))
+                    bits &= ~AudioSlot::kInputCone;
+                if (!(slot->mPlayFlags & AudioSlot::kPositioned))
+                    bits &= ~AudioSlot::kPositionInputs;
                 slot->mSoundFlags |= bits;
                 continue;
             }
@@ -278,14 +277,6 @@ void UpdateSlotSoundsFixed(AudioSlot* slot, SoundStates* states, void* channels,
         slot->mSoundBits[i >> 5] &= ~(1u << (i & 31));
     }
 }
-
-// listener ids with a reference count (0x7101850D48), and who is told about changes (0x7101850D30)
-struct ListenerRef {
-    s32 mRefs;
-    ListenerId mId;
-};
-extern HeapArray<ListenerRef> gListenerRefs;  // 0x7101850D48
-void ReserveListenerRefs(s64 capacity);  // 0x71000A43D4
 
 struct ListenerWatcher {
     u8 unk00[0x10];

@@ -78,22 +78,35 @@ extern const f32 kSpeakerRearLeft[3];    // 0x71013CE134, ( 0.707, 0, -0.707)
 extern const f32 kSpeakerFrontRight[3];  // 0x71013CE140, (-0.707, 0,  0.707)
 extern const f32 kSpeakerRearRight[3];   // 0x71013CE158, (-0.707, 0, -0.707)
 
+// one of the outputs of a sound's voices: the speakers that it is for
+enum OutputKind : u8 {
+    kFrontLeft,
+    kLeft,  // front and rear, in a sound without a rear channel
+    kRearLeft,
+    kFrontRight,
+    kRight,
+    kRearRight,
+    kCenter,
+    kLfe,   // the subwoofer
+    kMono,  // the only channel of the sound
+};
+
 // the output kinds of a voice format (one per output, at most 6): 0/1 front, 2 rear left, 3/4 side,
 // 5 rear right, 6/8 center (8 = the only output), 7 lfe
 static inline u32 GetOutputKinds(u16 format, u8* kinds) {
     u32 n = 0;
     if (format & 1)
-        kinds[n++] = (format & 0x10) == 0;
+        kinds[n++] = (format & 0x10) ? kFrontLeft : kLeft;
     if (format & 2)
-        kinds[n++] = (format & 0x20) ? 3 : 4;
+        kinds[n++] = (format & 0x20) ? kFrontRight : kRight;
     if (format & 4)
-        kinds[n++] = format == 4 ? 8 : 6;
+        kinds[n++] = format == 4 ? kMono : kCenter;
     if (format & 8)
-        kinds[n++] = 7;
+        kinds[n++] = kLfe;
     if (format & 0x10)
-        kinds[n++] = 2;
+        kinds[n++] = kRearLeft;
     if (format & 0x20)
-        kinds[n++] = 5;
+        kinds[n++] = kRearRight;
     return n;
 }
 

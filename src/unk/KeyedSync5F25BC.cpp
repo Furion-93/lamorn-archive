@@ -1,15 +1,12 @@
 // Copies a source's keyed reference (vtable +0x20, null source = empty) into another object, then
 // syncs the rest (0x71005F2714). Names are guesses.
 #include "util/KeyedSharedPtr.h"
+#include "util/VirtualSlots.h"
 
 struct KeyedTarget {};
 struct KeyedDerived : KeyedTarget {};
 
-struct KeyedSource {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
+struct KeyedSource : VirtualSlots<4> {
     virtual TKeyedPtr<KeyedDerived> GetRef();  // +0x20
 };
 

@@ -24,7 +24,7 @@ EntityBase* LinkedOfType345B84(const LinkOwner<0x18>* self, EntityWorld* world) 
 EntityBase* LinkedOfType59A894(const LinkOwner<0x18>* self, EntityWorld* world) __asm__("Fn_710059A894");
 // 0x710059A894
 EntityBase* LinkedOfType59A894(const LinkOwner<0x18>* self, EntityWorld* world) {  // hot
-    return FindTypedLinkOf(world, self->mHandle, 0xE8, 0x49ECFCA2);
+    return FindTypedLinkOf(world, self->mHandle, 0xE8, kTypePathFollower);
 }
 
 EntityBase* LinkedOfType758CCC(const LinkOwner<0x18>* self, EntityWorld* world) __asm__("Fn_7100758CCC");

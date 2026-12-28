@@ -1,9 +1,6 @@
 // Drops an owned object and stores a value with a kind derived from the request. Names are guesses.
 #include "types.h"
-
-struct Owned {
-    virtual ~Owned();
-};
+#include "unk/OwnedObjectBase.h"
 
 struct State {
     s32 mValue;  // 0x00

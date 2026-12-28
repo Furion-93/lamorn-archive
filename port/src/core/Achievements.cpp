@@ -64,6 +64,7 @@ double Percent(const Part (&items)[kCounted]) {
 // ============================================================================ the book
 
 void Book::Reach(int id, bool yes) {
+    if (yes && mSaid.insert(id).second) mTell.push_back({id, mLoaded});
     if (!yes || Has(id)) return;
     mDone[id] = (long long)std::time(nullptr), mChanged = true;
     mNew.push_back(id);
@@ -116,11 +117,11 @@ void Book::Fight(const Snapshot& s, double passed) {
 }
 
 std::vector<int> Book::Step(const Snapshot& s, double passed) {
-    mNew.clear();
+    mNew.clear(), mLoaded = false;
     if (s.slot < 0) return {};
     const auto known = mSlots.find(s.slot);
     Slot& slot = mSlots[s.slot];
-    if (s.seconds < kEarly && !s.beaten && (known == mSlots.end() || s.seconds < 30 || slot.seconds >= kEarly)) {  // a new game
+    if (s.seconds < kEarly && !s.beaten && (known == mSlots.end() || s.seconds < kBegins || slot.seconds >= kEarly)) {  // a new game
         const bool same = slot.whole && !slot.other && !slot.defeats && slot.seconds < kEarly;
         slot = {}, slot.whole = true, mChanged |= !same;
     } else if (known == mSlots.end()) {
@@ -131,6 +132,8 @@ std::vector<int> Book::Step(const Snapshot& s, double passed) {
     slot.seconds = s.seconds;
     if (slot.other) return mHave = false, mFight = -1, std::vector<int>();
 
+    // far ahead without a step in between: a later save of this slot, or what happened while nothing counted
+    if (jump || s.seconds > mLast.seconds + passed + kGap) mSaid.clear(), mChained = false, mLoaded = !(slot.whole && s.seconds < kBegins);
     if (jump) mFight = -1, mZero = 0, mDown = false, mLast = s;
     if (s.energy <= 0 && (mZero > 0 || mLast.energy > 0)) {  // 0 for a moment: a game that is being loaded
         mZero += std::max(passed, 1e-6);

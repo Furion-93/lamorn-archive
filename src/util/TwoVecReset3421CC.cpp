@@ -1,9 +1,8 @@
 // Clears two {count, capacity, data} vectors of 12-byte elements and makes room for `count` elements in
 // each (operator new[] buffer, elements copied, old buffer freed through its heap). Names are guesses.
+#include "memory/Alloc.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
-
-void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
 
 struct Elem {
     u32 mA;

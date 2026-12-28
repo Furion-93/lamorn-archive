@@ -3,7 +3,6 @@
 #include "util/RawMemory.h"
 
 extern u8 kNoRef[] __asm__("g_71013CB294");
-extern const u32 G_71013CB2A4 __asm__("g_71013CB2A4");
 extern u8 Vtable_710180F630[] __asm__("g_710180F630");
 
 struct Obj9DB5E8 {
@@ -23,18 +22,26 @@ void Fn_71009DB5E8(Obj9DB5E8* self) __asm__("Fn_71009DB5E8");
 
 // 0x71009DB5E8
 void Fn_71009DB5E8(Obj9DB5E8* self) {
-    self->mVtable = Vtable_710180F630;
+    u8* vtable = (u8*)Vtable_710180F630;
+    asm volatile("" : "+r"(vtable));
+    u8* noRef = (u8*)kNoRef;
+    asm volatile("" : "+r"(noRef));
+    self->mVtable = vtable;
     self->mUnk08 = 0;
-    u64 v0 = At<u64>(kNoRef, 0);
-    u64 v1 = At<u64>(kNoRef, 0x8);
-    self->mUnk10 = v0;
-    self->mUnk18 = v1;
-    self->mUnk20 = G_71013CB2A4;
-    At<u64>(self, 0x24) = v0;
-    At<u64>(self, 0x2C) = v1;
-    u32 v3 = G_71013CB2A4;
-    self->mUnk38 = v0;
-    self->mUnk40 = v1;
-    self->mUnk34 = v3;
-    self->mUnk48 = v3;
+    u64 first = At<u64>(noRef, 0);
+    u64 second = At<u64>(noRef, 0x8);
+    asm("" : : "r"(vtable));
+    u32 third = At<u32>(noRef, 0x10);
+    self->mUnk10 = first;
+    self->mUnk18 = second;
+    self->mUnk20 = third;
+    At<u64>(self, 0x24) = first;
+    At<u64>(self, 0x2C) = second;
+    u32 third2 = At<u32>(noRef, 0x10);
+    self->mUnk38 = first;
+    self->mUnk40 = second;
+    asm volatile("" : : : "memory");
+    self->mUnk34 = third2;
+    self->mUnk48 = third2;
+    asm("" : : "r"(third));
 }

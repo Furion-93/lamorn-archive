@@ -2,11 +2,9 @@
 // two arguments. 5 identical copies (D). Names are guesses. Status M: the original keeps the byte count
 // in x21 and the pointer in x22 (swapped here, like ReserveOwnedPtrs547DB0).
 #include "types.h"
+#include "util/VirtualSlots.h"
 
-struct Handler {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
+struct Handler : VirtualSlots<3> {
     virtual void Handle(void* a, void* b);  // 0x18
 };
 

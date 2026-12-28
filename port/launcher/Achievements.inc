@@ -16,11 +16,32 @@ constexpr size_t kDifficulty = 0x7F608, kLowest = 0x7F61C;               // chos
 constexpr size_t kFinishedOnce = 8, kTabs = 0x98, kKnown = 0x148;        // of the logbook, include/game/MapDirectory.h
 constexpr int kLogTabs = 10, kViewros = 2, kLamorn = 6, kLamornLogs = 7;  // its tabs; the last one, behind these, is not shown
 
+// RecompLauncher (port/RecompLauncher.h) hears of them by their keys; port/recomplauncher/achievements.json is its list
+[[gnu::noinline]] void BeginLink() {
+    static bool begun = false;
+    if (std::exchange(begun, true)) return;
+    port::recomplauncher::Link& link = port::recomplauncher::TheLink();
+    if (!port::mods::All().names.empty()) link.Casual("mods");
+    for (const char* tool : {"MP4X_INPUT", "MP4X_SPOT", "MP4X_ENCOUNTER", "MP4X_VARMIS"})
+        if (std::getenv(tool)) link.Casual("debug");
+    for (int id = 0; id < achievements::kCount; id++)  // a save does not show all of them
+        if (achievements::TheBook().Has(id)) link.Event(achievements::Of(id).key, true);
+}
+[[gnu::noinline]] void ReportAch() {  // apart from StepAch: GCC 13 for MinGW stops at the two together
+    std::lock_guard lock(achievements::TheLock());
+    BeginLink();
+    port::recomplauncher::Link& link = port::recomplauncher::TheLink();
+    if (achievements::TheBook().Loaded()) link.SaveLoaded();
+    for (const auto& told : achievements::TheBook().Tell()) link.Event(achievements::Of(told.id).key, told.earlier);
+}
 [[gnu::noinline]] void StepAch(double passed) {
     std::lock_guard lock(achievements::TheLock());
     for (int id : achievements::TheBook().Step(gAch.last, passed)) port::Log("achievement: %s", achievements::Of(id).key), gAch.news.push_back(id);
 }
-[[gnu::noinline]] void TellAch() { Tell(achievements::NewText(gAch.news)), gAch.news.clear(); }
+[[gnu::noinline]] void TellAch() {
+    if (!port::recomplauncher::TheLink().ShowsAchievements()) Tell(achievements::NewText(gAch.news));
+    gAch.news.clear();
+}
 [[gnu::noinline]] void OtherAch(int slot) {
     std::lock_guard lock(achievements::TheLock());
     achievements::TheBook().Other(slot);
@@ -135,6 +156,7 @@ void GAME Achievements(u8* world, float seconds) {
     const bool horde = port::settings::Value(port::settings::Horde) != 0;  // only for as long as it is on
     if (OtherMode()) return achievements::SetPaused(true), OtherAch(slot), achievements::Save();
     const int boss = BossHere(room + kRoomGuid, s.boss);
+    if (slot != s.slot || played + 1 < s.seconds || played > s.seconds + seconds + achievements::Book::kGap) gAch.looked = 0;  // another save: what it has is seen at once
     s.slot = slot, s.seconds = played, s.scene = mp4x_scene_runs();
     const bool counts = CountsAch(slot);
     achievements::SetPaused(horde || !counts);
@@ -144,6 +166,7 @@ void GAME Achievements(u8* world, float seconds) {
     else if (boss >= 0) s.beaten |= (u32)BeatenBoss(world, boss) << boss;
     s.boss = boss;
     StepAch(seconds);
+    ReportAch();
     achievements::Save();
     if (gAch.news.empty()) gAch.since = Ms();
     else if (Ms() - gAch.since > 1500 && Ms() - gTold > 4000 && (!s.scene || Ms() - gAch.since > 20000)) TellAch(), gAch.since = Ms();

@@ -73,7 +73,7 @@ void DamageHandler::MakeHalves(StateContext* ctx, const HitRules* rules, const H
 }
 
 // a component of type kTypeLife that can be killed; its name is not known
-struct UnkC0AF4F1D : CEntityComponent {
+struct LifePart : CEntityComponent {
     enum : u32 { kType = kTypeLife };
     struct Cause {
         u32 mSource;  // handle
@@ -91,7 +91,7 @@ struct UnkC0AF4F1D : CEntityComponent {
     u8 _28[8];
     const Props* mProps;  // 0x30
 };
-OFFSET_ASSERT(UnkC0AF4F1D, mProps, 0x30);
+OFFSET_ASSERT(LifePart, mProps, 0x30);
 
 // a component of type 0x3175DF36
 struct Unk3175DF36 {
@@ -119,10 +119,6 @@ bool ContainsHit(HeapItems<HitPair>* hits, const HitPair& hit) __asm__("Fn_71004
 [[gnu::always_inline]] static inline bool HasHealthComponent(StateContext* ctx, u32 handle) {
     const EntityInfo* entity = FindEntity(ctx, handle);
     return entity && FindSibling(entity, kTypeHealth) != kNullHandle;  // kTypeHealth
-}
-
-[[gnu::always_inline]] static inline f32 Max(f32 a, f32 b) {
-    return a - b >= 0.0f ? a : b;
 }
 
 // M, equiv: EQUAL, other block layout
@@ -188,7 +184,7 @@ void DamageHandler::Ignore(u32 handle, f32 time) {  // hot
     u64 flags = hit->mSecond.mFlags;
     if (!(flags & (HitHalf::kInstantKill | HitHalf::kKill)))
         return;
-    if (auto* killed = (UnkC0AF4F1D*)FindTypedEntityEven((EntityWorld*)ctx, mUnk1F80, UnkC0AF4F1D::kType)) {
+    if (auto* killed = (LifePart*)FindTypedEntityEven((EntityWorld*)ctx, mUnk1F80, LifePart::kType)) {
         if (flags & HitHalf::kInstantKill)
             killed->Kill(ctx, {other, OptionalPlace()}, 5, killed->mProps->mUnkA4, true);
         else

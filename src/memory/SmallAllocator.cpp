@@ -1,8 +1,7 @@
 // The small-block allocator setup (include/memory/SmallAllocator.h). Names are guesses.
 #include "memory/SmallAllocator.h"
 #include "memory/Alloc.h"
-
-extern "C" void* memset(void* dst, int value, size_t count);
+#include "util/CString.h"
 
 static const u32 kBinSizes[23] = {
     0x20,   0x40,   0x60,   0x80,   0xC0,   0x100,  0x180,  0x200,  0x300,   0x400,  0x600,   0x800,

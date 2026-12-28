@@ -3,19 +3,15 @@
 // 1), then gives the smoothed value to the pose of the character that the linked entity shows, through a clip
 // that only stands for inputs (+0x48). Names are guesses.
 // Status M: equiv EQUAL (100 %); register choice and scheduling differ.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "math/CMath.h"
 #include "math/Types.h"
 #include "ui/CharacterPose.h"
 #include "unk/ParamSet.h"
+#include "util/VirtualSlots.h"
 
-extern "C" f32 powf(f32, f32);
-
-struct Source {
-    virtual void Fn00();
-    virtual void Fn08();
-    virtual void Fn10();
-    virtual void Fn18();
-    virtual void Fn20();
+struct Source : VirtualSlots<5> {
     virtual Vec2 Get(EntityWorld* world, void* a, void* b);  // 0x28
 };
 
@@ -76,11 +72,11 @@ void SmoothedValue::Update(EntityWorld* world, Tune** tune, f32 dt) {  // hot 2
     mSmooth[0] = mSmooth[0] * b + a * mValue.x;
     mSmooth[1] = mSmooth[1] * b + a * mValue.y;
 
-    u32 handle = mParams->GetCounted(0xE7D5ED8B);
+    u32 handle = mParams->GetCounted(kTypePlayerAnimator);
     if (handle == kNullHandle) return;
     EntityBase* obj = world->mEntries[SlotOf(handle)].mEntity;
     if (!obj || obj->mHandle != handle || !IsAlive(obj)) return;
-    if (obj->GetTypeId() != 0xE7D5ED8B) return;
+    if (obj->GetTypeId() != kTypePlayerAnimator) return;
     s32 index = mClip;
     if (index == -1) return;
     if (index < 0) return;

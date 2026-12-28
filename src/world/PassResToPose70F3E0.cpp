@@ -3,10 +3,10 @@
 // phys::MotionState (physics/Physics.h) has mCollidesWith, so it may be a filter. Names are guesses.
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "util/RefCounted.h"
 #include "util/SharedPtr.h"
 
 struct Res56B2AC;
-extern RefCounted gNullResourceDirect __asm__("gNullResource");  // addressed directly here
 
 struct Holder {
     void SetRes(const TSharedPtr<Res56B2AC>& res)

@@ -1,5 +1,6 @@
 // Small functions with several callers from the next.py list. Names are guesses.
 #include "math/Types.h"
+#include "math/Vec3d.h"
 #include "ui/Component.h"
 #include "util/DefaultId20.h"
 
@@ -50,10 +51,6 @@ u32 Value(const Tagged* t) {
     u32 v = t->mValue;
     return t->mSub == 6 && t->mKind == 7 ? v : 0;
 }
-
-struct Vec3d {
-    f64 x, y, z;
-};
 
 Vec3d Sub(const Vec3d* a, const Vec3d* b) __asm__("_Z9SubD4D3D0PK11Vec3dD4D3D0S1_");  // 0x7100D4D3D0
 

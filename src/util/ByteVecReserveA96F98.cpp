@@ -3,8 +3,6 @@
 #include "memory/Alloc.h"
 #include "util/HeapArray.h"
 
-void Free(void* ptr);  // --- 0x7100002A38
-
 void ReserveBytes(HeapArray<u8>* v, u64 capacity) __asm__("_Z18ReserveBytesA96F98P13ByteVecA96F98m");  // 0x7100A96F98
 
 // 0x7100A96F98

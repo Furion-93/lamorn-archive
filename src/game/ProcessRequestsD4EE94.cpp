@@ -5,19 +5,13 @@
 // Status M: registers and block layout differ (size 0xAC8, original 0xA88). Hand-made states
 // (tools/synth/ProcessRequestsD4EE94.py, equiv --real --no-step-in): REAL-EQUAL 78 %/78 % in 36 states (also
 // taken locks); a wrong error code, a wrong done state and a broken unlink are caught (DIFFERENT).
+#include "game/AssetAcquire.h"
 #include "memory/GameMemory.h"
 #include "res/AssetLoading.h"
 #include "util/RefCounted.h"
 #include "util/SharedHandle.h"
+#include "util/VirtualSlots.h"
 
-namespace nn::os {
-struct Tick {
-    u64 value;
-};
-Tick GetSystemTick();
-}  // namespace nn::os
-
-WeakHandle FindAssetSource(s32 slot);  // 0x710001A3BC
 void AssignWeak(WeakHandle* self, const WeakHandle* other) __asm__("fn_7100B7AF98");
 
 // a strong handle from a weak one; an empty one (on the shared empty control block) when the object is gone
@@ -106,24 +100,8 @@ struct StepResult {
 class LoadingThread;
 AssetLoadPtr MakeAssetLoad(LoadingThread* self, u32 key) __asm__("_Z10InitB63080P9ObjB63080j");  // 0x7100B63080
 
-class LoadingThread {
+class LoadingThread : public VirtualSlots<16> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
-    virtual void Unk70();
-    virtual void Unk78();
     virtual StepResult Step(const AssetLoadKey* key, AssetSource* source, void* unused);  // 0x80
 
     u8 _08[0xC8 - 0x08];

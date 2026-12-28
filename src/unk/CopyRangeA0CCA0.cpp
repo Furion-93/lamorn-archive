@@ -1,10 +1,7 @@
 // Copy-constructs a range of 0x28-byte records whose link at +8 points at itself while the count at +0x20
 // is non-zero. Names are guesses.
 #include "types.h"
-
-struct Pair {
-    u64 a, b;
-};
+#include "util/U64Pair.h"
 
 struct Record {
     u32 mUnk00;   // 0x00

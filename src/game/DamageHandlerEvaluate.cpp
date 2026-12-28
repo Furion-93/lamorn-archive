@@ -81,7 +81,7 @@ inline void DamageHandler::ApplyRule(StateContext* ctx, const HitRules* rules, c
                                      HitHalf* second) {
     *first = HitHalf::kNone;
     *second = HitHalf::kNone;
-    DamageSource unknown(0xFFFFFFFFu, 0xFFFFFFFFu);
+    DamageSource unknown(kNullHandle, kNullHandle);
     mSelector.Select(ctx, rules, &mVariables.mVariables, &unknown, nullptr);
     if (mSelector.mIndex == -1)
         return;
@@ -139,21 +139,23 @@ HitPair DamageHandler::Evaluate(StateContext* ctx, const HitRules* rules, const 
                                  rules->mId, mSelector.mIndex));
 }
 
-// a component of class 0x49AD3E69
-struct UnkB692D28B {
-    enum : u32 { kClass = 0x49AD3E69, kType = 0xB692D28B };
+// a component of class kProjectileClass
+struct ProjectilePart {
+    enum : u32 { kClass = kProjectileClass, kType = kTypeProjectile };
 
     u8 _000[0x89C];
     HitHalf::Position mUnk89C;
     u8 _8A8[0xA08 - 0x8A8];
     u32 mUnkA08;  // a handle, for HitHalf::mUnkDEC
 };
-OFFSET_ASSERT(UnkB692D28B, mUnkA08, 0xA08);
+OFFSET_ASSERT(ProjectilePart, mUnkA08, 0xA08);
 
-[[gnu::always_inline]] static inline const UnkB692D28B* FindUnkB692D28B(StateContext* ctx, const EntityInfo* entity) {
+[[gnu::always_inline]] static inline const ProjectilePart* FindProjectilePart(StateContext* ctx,
+                                                                               const EntityInfo* entity) {
     EntityBase* component =
-        FindTypedEntityEven18((EntityWorld*)ctx, FindSiblingOfClass(entity, UnkB692D28B::kClass), UnkB692D28B::kClass);
-    return component && component->GetTypeId() == UnkB692D28B::kType ? (const UnkB692D28B*)component : nullptr;
+        FindTypedEntityEven18((EntityWorld*)ctx, FindSiblingOfClass(entity, ProjectilePart::kClass),
+                              ProjectilePart::kClass);
+    return component && component->GetTypeId() == ProjectilePart::kType ? (const ProjectilePart*)component : nullptr;
 }
 
 // M, equiv --real --no-step-in over tools/synth/EvaluateDamage6208DC.py: REAL-EQUAL, 69 % covered; the rest frees lists
@@ -206,7 +208,7 @@ HitPair DamageHandler::EvaluateDamage(StateContext* ctx, const HitRules* rules, 
     u32 unkDEC = 0xFFFFFFFF;
     if (entity) {
         place = OptionalPlace(*(const Matrix34*)entity->ref);
-        if (const UnkB692D28B* component = FindUnkB692D28B(ctx, entity)) {
+        if (const ProjectilePart* component = FindProjectilePart(ctx, entity)) {
             position.mValue = component->mUnk89C;
             position.mValid = true;
             unkDEC = component->mUnkA08;

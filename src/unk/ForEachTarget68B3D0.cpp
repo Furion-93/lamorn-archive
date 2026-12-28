@@ -1,11 +1,9 @@
 // Calls virtual slot +0x18 with two arguments on every present object of an array of 16-byte
 // entries. Names are guesses.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
-struct Target {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
+struct Target : VirtualSlots<3> {
     virtual void Call(void* a, void* b);  // +0x18
 };
 

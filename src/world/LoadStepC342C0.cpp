@@ -8,15 +8,12 @@
 // REAL-EQUAL 65 %; breaks: a wrong state DIFFERENT, missing clears of the scratch list / index count and a
 // wrong description flag only weak (stack arguments of the stubbed Init2DE144).
 #include "main/TickInfo.h"
+#include "nn/os.h"
 #include "util/Bytes.h"
 #include "util/ResizeArray.h"
 
-namespace nn::os {
-s64 GetSystemTick();
-}
-
 [[gnu::always_inline]] inline f32 Elapsed(s64 start) {
-    s64 now = nn::os::GetSystemTick();
+    s64 now = nn::os::GetSystemTick().value;
     return gTickToSeconds * (f32)(now - start);
 }
 
@@ -108,7 +105,7 @@ bool LoadStep(StepLoader* self, void* a1, f32 budget) __asm__("_Z14LoadStepC342C
 
 // 0x7100C342C0
 bool LoadStep(StepLoader* self, void* a1, f32 budget) {
-    s64 start = nn::os::GetSystemTick();
+    s64 start = nn::os::GetSystemTick().value;
     f32 elapsed = Elapsed(start);
     u32 state = self->mState;
     while (elapsed < budget && state != 2) {

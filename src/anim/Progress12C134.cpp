@@ -3,6 +3,7 @@
 // every channel of its description is applied and Init12C284 finishes. Always true. StepTimeline30BB1C.cpp fills the
 // same context. Names are guesses.
 #include "types.h"
+#include "math/MinMax.h"
 #include "util/FastMath.h"
 
 static constexpr s32 kEndless = 0x1000000;
@@ -54,9 +55,6 @@ struct EffectPart {
     void* mFinish;  // 0x250
 };
 
-static inline f32 Max(f32 a, f32 b) { return a - b >= 0.0f ? a : b; }
-static inline f32 Min(f32 a, f32 b) { return a - b >= 0.0f ? b : a; }
-
 bool BeginStep(EffectPart* self, StepContext* ctx) __asm__("_Z14Progress12C134P10Anim12C134P11State12C134");
 
 // M: the denominator is a csel (a branch in the original) and the progress stores are merged
@@ -75,7 +73,7 @@ bool BeginStep(EffectPart* self, StepContext* ctx) {  // hot 2
     } else {
         f32 denom = length != 0 ? (f32)length : 1.0f;
         f32 progress = (fraction + (f32)frame) * FastRecip(denom);
-        progress = Min(Max(0.0f, progress), 1.0f);
+        progress = Clamp01(progress);
         ctx->mProgress = progress;
         percent = progress * 100.0f;
     }

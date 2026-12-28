@@ -1,14 +1,9 @@
 // Calls a fixed sequence of virtual hooks on two objects. Names are guesses.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
-class PairHooks {
+class PairHooks : public VirtualSlots<6> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
     virtual void Hook30();  // +0x30
     virtual void Hook38();  // +0x38
     virtual void Hook40();  // +0x40

@@ -1,8 +1,7 @@
 // The largest component, at least 0, of the vectors that a swoosh gives its points for drawing
 // (SwooshDesc::mVectorRefs): one for all points or one for each. Names are guesses.
 #include "effect/ParticleSystem.h"
-
-static inline f32 Max(f32 a, f32 b) { return a - b >= 0.0f ? a : b; }
+#include "math/MinMax.h"
 
 f32 GetMaxOfVectors(const Swoosh* self) __asm__("_Z14MaxValueE082BCPK9ObjE082BC");
 

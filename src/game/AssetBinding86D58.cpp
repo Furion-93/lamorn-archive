@@ -10,8 +10,6 @@
 #include "util/VectorInsert.h"  // placement new
 
 extern u8 kTextureValueVtable[] __asm__("g_71017779F8");  // 0x71017779F8 (read through GOT entry 0x7101822F98)
-// the same object as gNullResource, addressed directly
-extern RefCounted gNullResourceDirect __asm__("gNullResource");
 
 struct TextureSettings {
     u8 mUnk00[0x48];

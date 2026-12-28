@@ -1,6 +1,8 @@
 // Vector normalization (see include/audio/AudioVec.h). Names are guesses.
 #include "audio/AudioVec.h"
 #include "math/Functions.h"
+#include "math/Normalize.h"
+#include "math/VectorMath.h"
 
 // 0x7100490DAC
 AudioVec3 Normalized(const AudioVec3* v) {
@@ -25,14 +27,12 @@ f32 Normalize(AudioVec3* v) {
 AudioVec3 SafeNormalized(const AudioVec3* v) {
     const u32* bits = (const u32*)v;
     if ((~bits[0] & 0x7F800000) != 0 && (~bits[1] & 0x7F800000) != 0 && (~bits[2] & 0x7F800000) != 0 &&
-        v->x * v->x + v->y * v->y + v->z * v->z >= __builtin_bit_cast(f32, 0x10FD87B5u)) {
+        Dot(*v, *v) >= __builtin_bit_cast(f32, 0x10FD87B5u)) {
         float32x4_t q = LoadVec4(v);
         return FromVec4(vmulxq_lane_f32(q, Rsqrt2(LengthSq2(q)), 0));
     }
     return {0.0f, 0.0f, 0.0f};  // cold
 }
-
-void NormalizedSafe(AudioVec3* out, const AudioVec3* v);  // 0x7100438AC4
 
 // Status m: the original keeps y in s0 (the shared zero) and stores the three floats unpaired.
 // 0x7100438AC4: zero for non-finite or too short vectors
@@ -57,8 +57,6 @@ void NormalizedSafe(AudioVec3* out, const AudioVec3* v) {
     }
     *out = {0.0f, 0.0f, 0.0f};  // cold
 }
-
-bool CanNormalizeVec(const AudioVec3* v);  // 0x7100490D48
 
 // 0x7100490D48: finite and long enough to normalize (NormalizedSafe's test)
 bool CanNormalizeVec(const AudioVec3* v) {

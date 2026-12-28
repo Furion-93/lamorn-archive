@@ -1,8 +1,12 @@
 // build-flags: -fno-builtin-memcpy
 // CRelayComponent: see include/ui/RelayComponent.h.
 #include "audio/AudioVec.h"
+#include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "game/ParamDefault.h"
+#include "game/ProcessedDamage.h"
+#include "math/MatrixMath.h"
 #include "math/Types.h"
 #include "math/Vectors.h"
 #include "ui/MessageRecord.h"
@@ -10,11 +14,11 @@
 #include "ui/SendStateFrom.h"
 #include "util/NameHash.h"
 #include "util/SharedPtr.h"
+#include "util/VirtualSlots.h"
 
 void QueueReserve(SenderQueue* queue) __asm__("Fn_710030B350");  // 0x710030B350, room for one more
 void QueueInsert(SenderQueue* queue, s64 index, SenderInfo* sender) __asm__("Fn_710030B528");  // 0x710030B528
 void QueueErase(SenderQueue* queue, SenderQueue* same, s64 index) __asm__("Fn_71009651DC");  // 0x71009651DC
-void SendStateFrom(CEntityComponent* self, StateId state, StateContext* ctx, SenderInfo* sender);  // 0x710050B0E0
 
 // 0x7100C41970
 CRelayComponent::~CRelayComponent() {}
@@ -40,7 +44,7 @@ struct EntityIdView {
 // 0x710030B03C
 void CRelayComponent::Trigger(StateContext* ctx, SenderInfo* sender) {
     u8 flags = mFlags;
-    if ((flags & 0x98) != 0x98)
+    if ((flags & kComponentSwitchedOn) != kComponentSwitchedOn)
         return;
     if ((flags & 0x60) != 0x40) {
         if (mProps->mQueueWhileInactive) {
@@ -130,7 +134,6 @@ struct LinkOwner {
 struct LinkFilter {
     const void* mVtbl;
 };
-extern const u8 vt_ActiveFilter[] __asm__("g_71017BDB50");  // 0x71017BDB50
 
 struct LinkQuery {
     LinkList* mList;     // 0x00
@@ -229,25 +232,7 @@ struct Handle {
 Object* FindEntityBehind(Handle handle, void* world) __asm__(
     "_Z24ResolveParamObject06289012Handle062890P11World062890");  // 0x7100062890
 
-struct Model {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
-    virtual void V18();
-    virtual void V20();
-    virtual void V28();
-    virtual void V30();
-    virtual void V38();
-    virtual void V40();
-    virtual void V48();
-    virtual void V50();
-    virtual void V58();
-    virtual void V60();
-    virtual void V68();
-    virtual void V70();
-    virtual void V78();
-    virtual void V80();
-    virtual void V88();
+struct Model : VirtualSlots<18> {
     virtual Skeleton* GetSkeleton();  // 0x90
 };
 
@@ -269,8 +254,6 @@ struct Skeleton {
 
 u32 PrepareSkeleton(Skeleton* skel) __asm__("Fn_71000A79A0");  // 0x71000A79A0
 Matrix34 GetJointToWorld(const Skeleton* node, u32 id) __asm__("_Z15NodeMatrixA7714PKhj");
-
-extern const u32 kParamDefault;  // 0x71013CE3C0
 
 static inline Model* ModelOf(Object* obj, EntityWorld* world) {
     if (obj->mHasModel) {
@@ -335,7 +318,7 @@ static inline Model* ModelOf(Object* obj, EntityWorld* world) {
                                 if (bone != -1) {
                                     PrepareSkeleton(skel);
                                     Matrix34 b = GetJointToWorld(skel, bone);
-                                    AudioVec3 x = NormalizedInline(AudioVec3{-b.m[0][0], -b.m[1][0], -b.m[2][0]});
+                                    AudioVec3 x = NormalizedInline(-LeftOf(b));
                                     AudioVec3 zc{b.m[0][2], b.m[1][2], b.m[2][2]};
                                     AudioVec3 y = NormalizedInline(vec::Cross(x, zc));
                                     AudioVec3 z = vec::Cross(y, x);
@@ -395,7 +378,7 @@ void CRelayComponent::HandleMessage(StateContext* ctx, Message* msg) {
 // Starts over when it is switched off, and passes on what waits when its layer has become active.
 // 0x710096500C
 void CRelayComponent::OnStateChange(StateContext* ctx, Message* msg) {
-    if ((~mFlags & 0x98) != 0) {
+    if ((~mFlags & kComponentSwitchedOn) != 0) {
         SenderInfo* data = mQueue.mData;
         mTriggered = false;
         mQueue.mData = nullptr;

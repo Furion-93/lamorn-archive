@@ -4,8 +4,7 @@
 #include "main/Module.h"
 #include "util/Heap.h"
 #include "memory/Alloc.h"
-
-inline void* operator new(size_t, void* p) noexcept { return p; }
+#include "util/PlacementNew.h"
 
 struct CallbackArray {
     s32 mCount;

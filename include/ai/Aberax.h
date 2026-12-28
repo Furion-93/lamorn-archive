@@ -2,6 +2,7 @@
 // The boss Aberax: his weak points and what his script functions (Aberax_...) decide with them. Which scripts read what
 // is known, the names of the members are guesses.
 #include "ai/AiEntity.h"
+#include "util/Random.h"
 
 struct WeakPointProps {
     u8 _00[8];
@@ -56,8 +57,6 @@ OFFSET_ASSERT(Aberax, mGuardMode, 0x63C);
 WeakPoint* FindWeakPoint(const Aberax* self, EntityWorld* world,
                          const u32* id) __asm__("_Z20FindHandleById91C7ECPK16HandleList91C7ECP11EntityWorldPKj");
 
-s32 RandomRangeI(u32* seed, s32 lo, s32 hi);  // 0x710049BE7C
-
 extern const f32 kNoHealth __asm__("g_71013BEEAC");  // 1e-5, less counts as none
 
 // whether a weak point is active and has health left
@@ -67,4 +66,8 @@ extern const f32 kNoHealth __asm__("g_71013BEEAC");  // 1e-5, less counts as non
     EntityBase* holder = world->mEntries[SlotOf(point->mHealthHolder)].mEntity;
     holder->GetTypeId();
     return !(__builtin_fabsf(((AiHealthHolder*)holder)->mHealth->Get(world)) < kNoHealth);
+}
+
+static inline bool IsUsable(Aberax* self, EntityWorld* world, const AberaxProps::Reference& point) {
+    return HasHealth(FindWeakPoint(self, world, &point.mId), world);
 }

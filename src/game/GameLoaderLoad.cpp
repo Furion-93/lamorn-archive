@@ -7,21 +7,15 @@
 #include "audio/AudioSlot.h"
 #include "audio/AudioStream.h"
 #include "game/GameSession.h"
+#include "memory/Alloc.h"
+#include "nn/os.h"
 #include "res/AppResources.h"
+#include "ui/IdentityMatrix.h"
 #include "util/Bytes.h"
 #include "util/PlacementNew.h"
+#include "util/VirtualSlots.h"
 
 #define INLINE [[gnu::always_inline]] static inline
-
-void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
-
-namespace nn {
-namespace os {
-struct ReaderWriterLockType;
-void AcquireReadLock(ReaderWriterLockType* lock);
-void ReleaseReadLock(ReaderWriterLockType* lock);
-}  // namespace os
-}  // namespace nn
 
 // --- counted handles ---------------------------------------------------------------------------------------
 
@@ -44,7 +38,6 @@ void AssignCheckpoint(Checkpoint* to, const Checkpoint* from) __asm__("_ZN14Keye
 
 // --- music -------------------------------------------------------------------------------------------------
 
-extern const Mtx34 kIdentity __asm__("g_71013C0168");  // 0x71013C0168
 void StopAllSounds() __asm__("Fn_710023842C");         // 0x710023842C
 
 INLINE void StartMusic(const AssetRef& music) {
@@ -359,32 +352,8 @@ struct NewWorld {
 void MoveWorld(SharedHandle* to, NewWorld* from) __asm__("Fn_710027AE30");  // 0x710027AE30
 
 // what the module gives to the world of a level
-class LevelServices {
+class LevelServices : public VirtualSlots<24> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
-    virtual void Unk70();
-    virtual void Unk78();
-    virtual void Unk80();
-    virtual void Unk88();
-    virtual void Unk90();
-    virtual void Unk98();
-    virtual void UnkA0();
-    virtual void UnkA8();
-    virtual void UnkB0();
-    virtual void UnkB8();
     virtual void* GetUnkMaker();  // +0xC0, a function
 };
 typedef THandle<GameStateHolder> GameHandle;

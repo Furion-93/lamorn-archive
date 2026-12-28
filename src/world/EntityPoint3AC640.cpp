@@ -1,8 +1,12 @@
-// A point of the 0x7AA90231 entity behind a handle, picked by mode: its position, one of its
+// A point of the kPlayerBaseClass entity behind a handle, picked by mode: its position, one of its
 // numbered points, the center of its bounds, its transform's translation or the middle between
 // position and target. Zero when the handle names no such entity. Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "math/MatrixMath.h"
 #include "math/Types.h"
+#include "math/VectorMath.h"
+#include "util/VirtualSlots.h"
 
 struct Box {
     f32 min[3];
@@ -10,17 +14,6 @@ struct Box {
 };
 
 Vec3 BoxCenter(const Box* b) __asm__("_Z15BoxCenter048F28PK9Box048F28");  // 0x7100048F28
-
-// separate operators: no fused multiply-add across them
-inline Vec3 operator-(const Vec3& a, const Vec3& b) {
-    return {a.x - b.x, a.y - b.y, a.z - b.z};
-}
-inline Vec3 operator+(const Vec3& a, const Vec3& b) {
-    return {a.x + b.x, a.y + b.y, a.z + b.z};
-}
-inline Vec3 operator*(const Vec3& a, f32 s) {
-    return {a.x * s, a.y * s, a.z * s};
-}
 
 // returned through x8 like a non-trivial type
 struct OptionalPoint {
@@ -34,11 +27,8 @@ struct OptionalBox {
     OptionalBox(const OptionalBox&);
 };
 
-struct PointEntity {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual u32 GetTypeId18();  // 0x18
+struct PointEntity : VirtualSlots<3> {
+    virtual u32 GetClassType();  // 0x18
     virtual void Unk20();
     virtual void Unk28();
     virtual void Unk30();
@@ -83,7 +73,7 @@ Vec3 EntityPoint(EntityWorld* world, void* context, u32 handle, u32 mode) {
     if (!base || base->mHandle != handle || !IsAlive(base))
         return {0.0f, 0.0f, 0.0f};
     PointEntity* e = (PointEntity*)base;
-    if (e->GetTypeId18() != 0x7AA90231)
+    if (e->GetClassType() != kPlayerBaseClass)
         return {0.0f, 0.0f, 0.0f};
     switch (mode) {
     case kPointPosition:
@@ -115,5 +105,5 @@ Vec3 EntityPoint(EntityWorld* world, void* context, u32 handle, u32 mode) {
         return e->GetPoint(world, 2);
     }
     const Matrix34* m = e->GetTransform(world);
-    return {m->m[0][3], m->m[1][3], m->m[2][3]};
+    return PositionOf(*m);
 }

@@ -2,9 +2,9 @@
 #include "types.h"
 #include "util/RawMemory.h"
 
-extern u8 G_7100FE9FB0[] __asm__("g_7100FE9FB0");
 extern u8 Vtable_71017D7520[] __asm__("g_71017D7520");
 void ComponentBaseCtor(void*, u64) __asm__("Fn_7100283BC0");
+extern u8 G_7100FE9FC0[] __asm__("Fn_7100FE9FC0");
 
 struct ObjFE9F2C {
     void* mVtable;  // 0x00
@@ -41,25 +41,46 @@ struct ObjFE9F2C {
 void Fn_7100FE9F2C(ObjFE9F2C* self, u64 a1) __asm__("Fn_7100FE9F2C");
 
 // 0x7100FE9F2C
-void Fn_7100FE9F2C(ObjFE9F2C* self, u64 a1) {
+void Fn_7100FE9F2C(ObjFE9F2C* self, u64 a1) {  // hot
     ComponentBaseCtor(self, a1);
-    self->mVtable = Vtable_71017D7520;
-    self->mUnk78 = 0;
+    u8* vtable = (u8*)Vtable_71017D7520;
+    asm volatile("" : "+r"(vtable));
     self->mUnk80 = 0;
-    self->mUnkB0 = (u8*)self + 0x90;
-    self->mUnk70 = (G_7100FE9FB0 + 0x10);
-    u64 v0 = self->mUnk30;
+    asm volatile("" : : : "memory");
+    self->mVtable = vtable;
+    u8* callback = (u8*)G_7100FE9FC0;
+    asm volatile("" : "+r"(callback));
+    self->mUnk70 = callback;
+    self->mUnk78 = 0;
+    u8* at90 = (u8*)self + 0x90;
+    asm volatile("" : : : "memory");
+    u8* atD4 = (u8*)self + 0xD4;
+    asm volatile("" : "+r"(atD4));
+    asm volatile("" : : : "memory");
+    self->mUnkB0 = at90;
+    asm volatile("" : : : "memory");
+    u64 field30 = self->mUnk30;
     self->mUnk84 = 0;
     self->mUnk88 = 0;
     self->mUnkD0 = 0;
-    __builtin_memset((u8*)self + 0x2D8, 0, 0x10);
+    self->mUnk2D8 = 0;
+    self->mUnk2E0 = 0;
+    asm volatile("" : : : "memory");
     At<u64>(self, 0xC5) = 0;
-    self->mUnk2E8 = (u8*)self + 0xD4;
-    __builtin_memset((u8*)self + 0x2F0, 0, 5);
-    __builtin_memset((u8*)self + 0x40, 0, 0x28);
+    asm volatile("" : : : "memory");
+    self->mUnk2E8 = atD4;
+    self->mUnk2F0 = 0;
+    self->mUnk2F4 = 0;
+    self->mUnk40 = 0;
+    self->mUnk48 = 0;
+    self->mUnk50 = 0;
+    self->mUnk58 = 0;
+    self->mUnk60 = 0;
     self->mUnk68 = self;
-    __builtin_memset((u8*)self + 0xA0, 0, 0x10);
-    __builtin_memset((u8*)self + 0xB8, 0, 0x10);
-    self->mUnk2F0 = At<u32>(v0, 0x44);
-    self->mUnk2F4 = (u8)At<u8>(v0, 0x4C);
+    self->mUnkA0 = 0;
+    self->mUnkA8 = 0;
+    self->mUnkB8 = 0;
+    At<u64>(self, 0xC0) = 0;
+    self->mUnk2F0 = At<u32>(field30, 0x44);
+    self->mUnk2F4 = At<u8>(field30, 0x4C);
 }

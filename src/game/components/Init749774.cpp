@@ -1,11 +1,12 @@
 // A component is activated. It drops the links that are not kept and looks up four other components of its entity
 // (without targeting it is activated later). Then it has itself called by them: restarter, script (number 4),
-// 0x16169AEA and move state (cast first), damage handler (twice), targeting (a callback, and a node in its list at
+// kTypeGesture and move state (cast first), damage handler (twice), targeting (a callback, and a node in its list at
 // +0x158 that this component owns) and the animated model (eight events in its animations). Names are guesses.
 // Status M: hand-made states (tools/synth/Init749774.py, equiv --real --no-step-in --native with the five
 // GetTypeId functions): REAL-EQUAL at 91 % / 87 % in 48 states; 19 of 20 mutations differ, the last one
 // with a note.
 #include "game/ComponentCallbacks.h"
+#include "game/ComponentTypes.h"
 #include "unk/ParamSet.h"
 #include "world/AnimatedModel.h"
 
@@ -44,7 +45,7 @@ struct Component749774 {
     u32 mTargeting;           // 0xE0
     u32 mNavigation;          // 0xE4
     u32 mMovement;            // 0xE8
-    u32 mHandleD;             // 0xEC, 0xD5DCB013
+    u32 mHandleD;             // 0xEC, kTypeDestination
 };
 
 void Activate(Component749774* self, EntityWorld* world) __asm__("fn_7100749774");
@@ -57,7 +58,7 @@ void Activate(Component749774* self, EntityWorld* world) {  // hot
     }
     self->mMovement = entity->GetCounted(kTypeMovement);
     self->mNavigation = entity->GetCounted(kTypeNavigation);
-    self->mHandleD = entity->GetCounted(0xD5DCB013);
+    self->mHandleD = entity->GetCounted(kTypeDestination);
     if (EntityBase* t = FindTypedEntityOnce(world, entity->GetCounted(kTypeRestarter), kTypeRestarter)) {
         BoundCallback cb = {self, (void*)&Fn_710073E610, 0, 0};
         AddRestartCallback(t, cb);
@@ -67,7 +68,7 @@ void Activate(Component749774* self, EntityWorld* world) {  // hot
         AddScriptCallback(t, cb, 4);
     }
     {
-        u32 h = entity->GetCounted(0x16169AEA);
+        u32 h = entity->GetCounted(kTypeGesture);
         if (h != kNullHandle) {
             if (EntityBase* t = CastEntity619D84(FindAliveEntity(world, h))) {
                 BoundCallback cb = {self, (void*)&Fn_7100BFFE1C, 0, 0};

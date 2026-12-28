@@ -50,7 +50,7 @@ void SearchForLinkedInteraction(ContextInteraction* self, EntityWorld* world) __
 // 0x71007044B4
 void SearchForLinkedInteraction(ContextInteraction* self, EntityWorld* world) {
     self->mUnk2CC = false;
-    self->mInteraction = 0xFFFFFFFF;
+    self->mInteraction = kNullHandle;
     self->mKeepsPlace = false;
     if (!self->mIsLinkedOnly || self->mLinkedSource == kNullHandle)
         return;
@@ -63,7 +63,7 @@ void SearchForLinkedInteraction(ContextInteraction* self, EntityWorld* world) {
     u32* seed = &user->mRoom->mSeed;                                                                          // cold
     self->mCandidates.mCount = 0;                                                                             // cold
     FindInteractionsOf(source, world, user, 4, &kNoInteractionId, seed, &self->mCandidates, -3.4028235e38f);  // cold
-    self->mCandidate = 0xFFFFFFFF;                                                                            // cold
+    self->mCandidate = kNullHandle;                                                                           // cold
     self->mWantedId = kNoInteractionId;                                                                       // cold
     s32 count = self->mCandidates.mCount;                                                                     // cold
     if (count == 0)                                                                                           // cold
@@ -85,9 +85,9 @@ void SearchForLinkedInteraction(ContextInteraction* self, EntityWorld* world) {
         self->mPlace = items[index].mPlace;                                                                   // cold
         self->mKeepsPlace = true;                                                                             // cold
     } else {
-        self->mLinkedSource = 0xFFFFFFFF;  // cold
-        self->mCandidate = 0xFFFFFFFF;     // cold
+        self->mLinkedSource = kNullHandle;  // cold
+        self->mCandidate = kNullHandle;     // cold
         if (!self->mKeepsPlace)            // cold
-            self->mPlace = 0xFFFFFFFF;     // cold
+            self->mPlace = kNullHandle;     // cold
     }
 }

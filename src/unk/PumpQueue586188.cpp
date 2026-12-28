@@ -1,13 +1,8 @@
 // Drains a small ring buffer of pending commands (8 entries) into the owner, then updates it.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
-struct Owner {
-    virtual void UnkF00();
-    virtual void UnkF08();
-    virtual void UnkF10();
-    virtual void UnkF18();
-    virtual void UnkF20();
-    virtual void UnkF28();
+struct Owner : VirtualSlots<6> {
     virtual void Update(bool a);  // 0x30
     u8 mPad08[0xCD - 0x08];
     u8 mFlagsCD;  // 0xCD

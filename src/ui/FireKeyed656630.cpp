@@ -3,9 +3,9 @@
 // those for the reference alone. A listener may put another reference in its place first and hears of every one that is
 // fired. The sender is the one that the caller gives. Names are guesses.
 #include "ui/FilteredConnections.h"
+#include "util/CString.h"
 #include "util/KeyedSharedPtr.h"
-
-extern "C" void* memcpy(void* dst, const void* src, u64 n);
+#include "util/VirtualSlots.h"
 
 // a 20-byte id, hashed in its first word
 struct [[gnu::packed, gnu::aligned(4)]] ReferenceId {
@@ -16,12 +16,7 @@ struct [[gnu::packed, gnu::aligned(4)]] ReferenceId {
 };
 extern ReferenceId gEmptyReference __asm__("g_71013CB294");  // 0x71013CB294
 
-struct ReferenceListener {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
+struct ReferenceListener : VirtualSlots<5> {
     virtual const ReferenceId* Resolve(StateContext* ctx, EntityInfo* entity, const ReferenceId* key);  // 0x28
     virtual void OnFire(StateContext* ctx, EntityInfo* entity, ReferenceId* key);                       // 0x30
 };

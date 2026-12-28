@@ -4,10 +4,12 @@
 // a second list (+0xE8) in step with the caller's and finally drops targets that reached state 2/3
 // from its own list. States: 1 = notify the targets, 2/6 = collect, 3 = wait, 4 = track, 0/5 = idle.
 // Callers: 4. Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "math/Types.h"
 #include "memory/Alloc.h"
 #include "util/Heap.h"
+#include "util/VirtualSlots.h"
 
 #define JUNK_X(n) ({ register u64 j_ __asm__("x" #n); __asm__ volatile("" : "=r"(j_)); j_; })
 
@@ -52,20 +54,7 @@ struct Target : Object {
     u32 mState;     // 0x17C
 };
 
-struct Goal {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
+struct Goal : VirtualSlots<13> {
     virtual bool IsDone();  // 0x68
 };
 
@@ -217,7 +206,6 @@ void NotifyA(void* n, EntityWorld* world) __asm__("Fn_7100F13D38");  // 0x7100F1
 void NotifyB(void* n, EntityWorld* world) __asm__("Fn_7100F13C98");  // 0x7100F13C98
 
 static const u32 kTarget = 0xB2BEEA9F;
-static const u32 kParent = 0x949E5BBE;
 
 // 0x71006B43FC
 void Tracker::Update(EntityWorld* world, void* ctx, const IdList* ids, f32 dt) {
@@ -305,12 +293,12 @@ void Tracker::Update(EntityWorld* world, void* ctx, const IdList* ids, f32 dt) {
             if (f != end) {
                 Target* t = (Target*)Live(world, id, kTarget);
                 if (t) {
-                    Parent* p = (Parent*)Live(world, t->mParent, kParent);
+                    Parent* p = (Parent*)Live(world, t->mParent, kTypeActionSelector);
                     Goal* g;
                     if (p->mGoalCount != 0 && (g = p->mGoals[p->mGoalCount - 1].mGoal) && !g->IsDone()) {
                         keep = true;
                     } else {
-                        p = (Parent*)Live(world, t->mParent, kParent);
+                        p = (Parent*)Live(world, t->mParent, kTypeActionSelector);
                         keep = p->m180 || p->m1B0 || p->m1B8 || p->mGoalCount;
                     }
                 }

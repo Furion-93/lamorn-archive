@@ -1,6 +1,6 @@
 // build-flags: -fno-builtin-memcpy
-// CMoviePlayer (0xBFF963D2): sends a state for each event that the movie reports in its byte of flags (bits 0 to 5 and
-// 7), movie.event_bit0 to 7 in tools/assets/known. The other names are guesses.
+// CMoviePlayer (kTypeMoviePlayer): sends a state for each event that the movie reports in its byte of flags (bits 0 to
+// 5 and 7), movie.event_bit0 to 7 in tools/assets/known. The other names are guesses.
 #include "ui/SendStateFrom.h"
 
 [[gnu::always_inline]] static inline void SendMovieState(CEntityComponent* self, StateContext* ctx, u32 state) {

@@ -10,16 +10,17 @@
 // tools/equiv.py 0x71002D5548 --no-step-in --seeds 24 --runs 800 --seconds 60 --variants 8
 // Block layout differs.
 #include "audio/AudioEngine.h"
+#include "memory/Alloc.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 #include "util/SharedPtr.h"
+#include "nn/os.h"
+#include "util/VirtualSlots.h"
 
 extern "C" NOCAPTURE void* memcpy(void* dst, const void* src, size_t size);
 extern "C" NOCAPTURE void* memset(void* dst, int c, size_t size);
-void Free(void* ptr);
 void* AllocTagged(size_t size, int flags, int unk, size_t align, const char* tag, const void* heap)
     __asm__("_Z11AllocTaggedmiimPKcPKv");
-u64 GetSystemTick() __asm__("_ZN2nn2os13GetSystemTickEv");
 
 // functions of the command buffer, as in render/VertexValues.cpp
 typedef void (*BindFeedbackBufferProc)(void* commands, s32 index, u64 address, u64 size);
@@ -122,11 +123,7 @@ struct DrawScene {
 
 // --- the passes ---
 
-struct CommandTarget {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
+struct CommandTarget : VirtualSlots<4> {
     virtual u8* Alloc(u32 size);  // +0x20
 };
 
@@ -501,12 +498,12 @@ void RunPassStage(PassStage* self, DrawScene* scene, RenderDrawContext* ctx, voi
     self->mOuterTimer->Begin(ctx);
     if (gTickInfo.frequency == 0)
         InitTickInfo(&gTickInfo);
-    self->mStartTick = GetSystemTick();
+    self->mStartTick = nn::os::GetSystemTick().value;
     self->mInnerTimer->Begin(ctx);
     if (self->mNumPasses != 0)
         DrawPasses(self, args, scene, ctx, user);
     self->mInnerTimer->End(ctx);
-    u64 now = GetSystemTick();
+    u64 now = nn::os::GetSystemTick().value;
     self->mMilliseconds = gTickToSeconds * (f32)(s64)(now - self->mStartTick) * 1000.0f;
     self->mOuterTimer->End(ctx);
     if (args.mDrawables.mData)

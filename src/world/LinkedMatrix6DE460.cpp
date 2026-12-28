@@ -1,14 +1,14 @@
-// Where a character looks from (a guess), upright: the component 0xC5CE49CA of the entity gives a joint of the model
+// Where a character looks from (a guess), upright: the component kTypeEye of the entity gives a joint of the model
 // by its name, or the place of the entity, then from the point that can be aimed at when there is one. Without it the
 // place of a component 0x3ED22227 counts. Unless its z axis points nearly straight up, the matrix gets new x and y
 // axes, so that it does not lean to a side. Names are guesses.
 #include "game/ComponentTypes.h"
+#include "math/MatrixMath.h"
 #include "math/Vectors.h"
 #include "world/ComponentTable.h"
 #include "world/EntityModel.h"
 #include "world/TargetPoint.h"
 
-static constexpr u32 kTypeEye = 0xC5CE49CA;
 static constexpr u32 kTypePlaced = 0x3ED22227;
 
 extern const Mtx34 kIdentityMatrix34;                      // 0x71013C0168
@@ -33,7 +33,7 @@ template <typename T>
 }
 
 static inline Mtx34 MakeUpright(Mtx34 matrix) {
-    Vec3 forward = {matrix.m[0][2], matrix.m[1][2], matrix.m[2][2]};
+    Vec3 forward = ForwardOf(matrix);
     if (!(forward.y > kNearlyVertical)) {
         Vec3 right = vec::Cross({0.0f, 1.0f, 0.0f}, forward);
         Vec3 up = vec::Cross(forward, right);
@@ -67,9 +67,7 @@ Mtx34 GetEyeMatrix(EntityWorld* world, u32 handle) {
                 matrix = *(const Mtx34*)GetPlace(entity)->mToWorld;
                 if (auto* points = FindPart<TargetPointComponent>(world, entity, kTypeTargetPoints)) {
                     Vec3 pos = GetTargetPoint(world, points);
-                    matrix.m[0][3] = pos.x;
-                    matrix.m[1][3] = pos.y;
-                    matrix.m[2][3] = pos.z;
+                    SetPositionOf(matrix, pos);
                 }
             }
             return MakeUpright(matrix);

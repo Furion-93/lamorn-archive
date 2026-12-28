@@ -3,6 +3,7 @@
 //
 // The places of a tab stand in a grid of menu items. There are entities only for some rows, so in a longer tab they
 // get other places while the list scrolls: from one row above the visible ones on, two at the end of the tab.
+#include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "ui/HintSystemComponent.h"
@@ -10,11 +11,10 @@
 #include "ui/MessageRecord.h"
 #include "util/ExitHandler.h"
 #include "util/Heap.h"
+#include "util/PlacementNew.h"
 #include "util/ResizeArray.h"
+#include "util/StaticGuard.h"
 
-inline void* operator new(size_t, void* where) noexcept { return where; }
-extern "C" int __cxa_guard_acquire(u64* guard);
-extern "C" void __cxa_guard_release(u64* guard);
 void DestroyMapItem(void* item) __asm__("Fn_7100AED024");  // MapItem::~MapItem
 
 struct TabSwitchActions;
@@ -83,7 +83,7 @@ extern u64 gEmptyMapItemGuard __asm__("g_7101AA94E8");                // 0x7101A
         MenuItemAction& down = item->mActions[CMenuItem::kDown];
         if (down.mSavedTarget != (u32)-1) {
             down.mTarget = down.mSavedTarget;
-            down.mSavedTarget = 0xFFFFFFFF;
+            down.mSavedTarget = kNullHandle;
         }
     }
     mRedirectedItems.mCount = 0;
@@ -123,7 +123,7 @@ extern u64 gEmptyMapItemGuard __asm__("g_7101AA94E8");                // 0x7101A
     if (!setting)
         return;
     CEntityComponent* entity = (CEntityComponent*)setting->mEntity;
-    if (!entity || (numHiddenRows > 0) == ((entity->mFlags & 0xF8) == 0xD8))
+    if (!entity || (numHiddenRows > 0) == ((entity->mFlags & kComponentStateMask) == kComponentActive))
         return;
     ConnectionArgs empty(ConnectionArgs::Direct{});
     MessageRecord msg(empty);

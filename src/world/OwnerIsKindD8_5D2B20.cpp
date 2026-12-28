@@ -1,9 +1,10 @@
-// Whether the live entity of a handle has an owner (+0x20) of kind 0xD8. Names are guesses.
+// Whether the live entity of a handle has an owner (+0x20) that is active. Names are guesses.
+#include "game/ComponentState.h"
 #include "game/EntityWorld.h"
 
 struct Owner {
     u8 _00[0x1C];
-    u8 mKind;  // 0x1C
+    u8 mFlags;  // 0x1C
 };
 
 struct Entity {
@@ -11,10 +12,10 @@ struct Entity {
     Owner* mOwner;  // 0x20
 };
 
-bool OwnerIsKindD8(EntityWorld* world, u32 handle) __asm__("_Z20OwnerIsKindD8_5D2B20P11EntityWorldj");  // 0x71005D2B20
+bool OwnerIsActive(EntityWorld* world, u32 handle) __asm__("_Z20OwnerIsKindD8_5D2B20P11EntityWorldj");  // 0x71005D2B20
 
 // 0x71005D2B20
-bool OwnerIsKindD8(EntityWorld* world, u32 handle) {  // hot
+bool OwnerIsActive(EntityWorld* world, u32 handle) {  // hot
     if (handle == kNullHandle)
         return false;  // cold
     EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
@@ -23,5 +24,5 @@ bool OwnerIsKindD8(EntityWorld* world, u32 handle) {  // hot
     Owner* owner = ((Entity*)e)->mOwner;
     if (!owner)
         return false;  // cold
-    return (owner->mKind & 0xF8) == 0xD8;
+    return IsActiveState(owner->mFlags);
 }

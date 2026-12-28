@@ -2,6 +2,7 @@
 // The value nodes of the particle effects: a setting of an effect is a small graph of them that is asked for its value
 // at a frame. Names are guesses.
 #include "math/Types.h"
+#include "math/VectorMath.h"
 #include "util/Random.h"
 
 // one node type per output type; each overrides its own slot
@@ -102,18 +103,6 @@ static inline f32 Random01(GraphContext* ctx) {
 
 static inline f32 RandomRange(GraphContext* ctx, f32 lo, f32 hi) {
     return Random01(ctx) * (hi - lo) + lo;
-}
-
-static inline Vec3 operator+(const Vec3& a, const Vec3& b) {
-    return {a.x + b.x, a.y + b.y, a.z + b.z};
-}
-
-static inline Vec3 operator*(const Vec3& a, f32 s) {
-    return {a.x * s, a.y * s, a.z * s};
-}
-
-static inline Vec3 operator*(f32 s, const Vec3& a) {
-    return {s * a.x, s * a.y, s * a.z};
 }
 
 // q * v * conj(q), written out

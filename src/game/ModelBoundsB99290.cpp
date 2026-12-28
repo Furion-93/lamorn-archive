@@ -11,9 +11,9 @@
 #include <arm_neon.h>
 
 #include "game/AssetAcquire.h"
+#include "math/RowSum.h"
+#include "util/StaticGuard.h"
 
-extern "C" int __cxa_guard_acquire(u64* guard);
-extern "C" void __cxa_guard_release(u64* guard);
 extern AssetPayload gLoading __asm__("g_710182C7D8");  // 0x710182C7D8, AcquireAssetInline's sLoading
 extern u64 gLoadingGuard __asm__("g_710182C7E8");      // 0x710182C7E8, its guard
 extern RefCounted* gNullOwner __asm__("g_7101822E08");  // 0x7101822E08, the empty handle's owner
@@ -159,12 +159,6 @@ struct LocalRef {
     }
 };
 
-// the sum of the four lanes, as the original adds them
-static inline f32 Sum(float32x4_t v) {
-    float32x2_t s = vadd_f32(vget_high_f32(v), vget_low_f32(v));
-    return vget_lane_f32(vpadd_f32(s, s), 0);
-}
-
 void AddModelBounds(Bounds* self, Entity* entity) __asm__("fn_7100B99290");
 
 // 0x7100B99290
@@ -191,8 +185,8 @@ void AddModelBounds(Bounds* self, Entity* entity) {
         float32x4_t r = vld1q_f32(rows[i]);
         float32x4_t a = vmulq_f32(r, lo);
         float32x4_t b = vmulq_f32(r, hi);
-        mn[i] = Sum(vminq_f32(a, b));
-        mx[i] = Sum(vmaxq_f32(a, b));
+        mn[i] = SumOfLanes(vminq_f32(a, b));
+        mx[i] = SumOfLanes(vmaxq_f32(a, b));
     }
     Box* box = self->mBox;
     if (!box) {

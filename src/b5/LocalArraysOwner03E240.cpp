@@ -1,5 +1,6 @@
 // Destructor of an object holding three LocalArrays03E2A4 blocks, a sound small buffer and a name.
 // Names are guesses.
+#include "audio/SoundSmallBuffer.h"
 #include "util/String.h"
 
 struct LocalArrays;
@@ -10,9 +11,6 @@ struct LocalArrays {
 
     ~LocalArrays() { DestroyLocalArrays03E2A4(this); }
 };
-
-struct SoundSmallBuffer;
-void DestroySoundSmallBuffer(SoundSmallBuffer* buffer) __asm__("Fn_710029F348");  // 0x710029F348
 
 struct SoundBufferMember {
     u8 _00[0x40];

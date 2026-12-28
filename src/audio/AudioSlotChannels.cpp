@@ -1,5 +1,8 @@
 // The per-frame update of an AudioSlot: listener parameters, pitch, the layer timers and event
 // queue that start new voices, and the voices themselves. Names are guesses.
+#include "audio/AudioDefaults.h"
+#include "audio/ListenerAngle.h"
+#include "audio/SlotTimer.h"
 #include "audio/SlotVoice.h"
 #include "game/AssetRef.h"
 #include "math/Constants.h"
@@ -7,68 +10,13 @@
 #include "util/NameHash.h"
 #include "util/Random.h"
 #include "util/TaggedAlloc.h"
+#include "util/VirtualSlots.h"
 
 extern const f32 kPitchEpsilon;          // 0x71013BEA10, 0.01
 extern const f32 kCentsToOctaves;        // 0x71013BE788, 1 / 1200
-extern const f32 kInvPi;                 // 0x71013BEA70
 extern const f32 kMinLoudness;           // 0x71013BED9C, 2^-16
-extern const f64 kAcosTable[65];         // 0x71013BFF60, acos on [0.925, 1]
-extern const f32 kIdentity34[12];        // 0x71013C0168
-extern const f32 kZero3[3];              // 0x71013BFA7C
 
-// acos(x) / pi: a polynomial up to 0.925, a table above
-static inline f32 AcosNormalized(f32 x) {
-    if (x < -1.0f || x > 1.0f)
-        return __builtin_nanf("");
-    constexpr f32 kStart = 0.925f;
-    f32 a = __builtin_fabsf(x);
-    f32 r;
-    if (a <= kStart) {
-        f32 x2 = x * x;
-        r = a * -0.9982272f + 1.5707964f;
-        f32 m = x2 * a;
-        r = m * -0.20586604f + r;
-        m = x2 * m;
-        r = m * 0.114254236f + r;
-        m = x2 * m;
-        r = m * -0.29697824f + r;
-    } else {
-        f64 t = ((f64)a - kStart) / (f64)(1.0f - kStart);
-        f64 s = __builtin_floor(t * 63.0);
-        s32 i = (s32)s;
-        r = (f32)(kAcosTable[i] + (t * 63.0 - s) * (kAcosTable[i + 1] - kAcosTable[i]));
-    }
-    if (x < 0.0f)
-        r = 3.1415927f - r;
-    return r * kInvPi;
-}
-
-// the angle between two vectors given their dot product and the product of their squared lengths
-static inline f32 AngleOf(f32 dot, f32 lengths2) {
-    if (__builtin_fabsf(lengths2) < kEpsilon)
-        return 0.0f;
-    f32 c = dot * FastRsqrt(lengths2);
-    return AcosNormalized(Min(Max(-1.0f, c), 1.0f));
-}
-
-// the listener (0x7101832FD8)
-struct AudioListenerState {
-    ListenerId mId;          // 0x00
-    f32 mTransform[12];      // 0x14, 3x4, position in column 3
-    u8 unk44[0x30];
-    f32 mDirection[3];       // 0x74
-};
-extern AudioListenerState gAudioListener;  // 0x7101832FD8
-extern u8 gAudioListenerReady;             // 0x7101850DD9
 extern u32 gAudioFrameNumber;              // 0x7101850D18
-
-static constexpr u32 kAnyListener = kNoNameHash;
-
-static inline bool IsFinite(const f32* m) {
-    return IsFinite(m[0]) && IsFinite(m[1]) && IsFinite(m[2]) && IsFinite(m[3]) && IsFinite(m[4]) &&
-           IsFinite(m[5]) && IsFinite(m[6]) && IsFinite(m[7]) && IsFinite(m[8]) && IsFinite(m[9]) &&
-           IsFinite(m[10]) && IsFinite(m[11]);
-}
 
 // summed voice levels per bus (0x7101850E88) and the channels routed to each bus (0x7101850F08)
 extern f32 gAudioBusLevels[];  // 0x7101850E88
@@ -78,11 +26,7 @@ struct AudioBusMasks {
 };
 extern AudioBusMasks gAudioBusMasks;  // 0x7101850F08
 
-// out-of-line pieces of the slot update
-bool UpdateSlotTimer(AudioSlot* slot, SlotEvent* event, AudioSlot::Layer* layers, u32* seed);  // 0x71000B6AE0
-u32 StartSoundOf(SlotVoice::Owner* item, bool flag, f32 unk);  // 0x71000B66C0
 void PlaySlotLayer(AudioSlot* slot, s32 layer, f32 value, f32 time);  // 0x71000B9690
-f32 GetVoicePlayTime(SlotVoice* voice);  // 0x7100664DF0
 
 struct VoiceLoudness {
     u32 mCount;
@@ -106,29 +50,6 @@ struct SoundCacheRef {
 VoiceSlot* GetVoiceSlot(AudioEngine* engine, s32 index);        // 0x7100DC965C
 f32 GetVoiceSlotLevel(VoiceSlot* slot);                         // 0x7100DCBB2C
 
-// Sound::SetPaused (0x710005F9CC), inline here
-static inline void PauseSound(Sound* sound, AudioEngine* engine, bool paused, bool held) {
-    u32 flags = sound->mFlags;
-    u32 bits = paused ? 0x800 : 0;
-    bits = (held ? 0x1000 : 0) | bits;
-    sound->mFlags = bits | (flags & ~0x1800u);
-    if (sound->mVoiceCount == 0 || (flags & Sound::kStopping))
-        return;
-    for (s32 index : sound->voices()) {
-        if (index >= 0 && index < engine->mVoiceSlots.mCount && engine->mVoiceSlots.mData) {
-            VoiceSlot* slot = &engine->mVoiceSlots[index];
-            slot->mFlags = (slot->mFlags & ~VoiceSlot::kPauseWhenStarved) | ((paused | held) & 1);
-        }
-    }
-}
-
-static inline Sound* FindSoundOf(u32 handle) {
-    AudioEngine* engine = gAudioEngine;
-    if (!engine || handle == 0xFFFFFFFF)
-        return nullptr;
-    return engine->FindSound(handle);
-}
-
 // listener parameters of the slot (the ones mSoundFlags asks for)
 static inline void UpdateListenerParams(AudioSlot* slot) {
     u32 flags = slot->mSoundFlags;
@@ -137,12 +58,12 @@ static inline void UpdateListenerParams(AudioSlot* slot) {
     f32 range;
     if (!slot->mHasListener || gAudioListenerReady != 1 ||
         (slot->mListener.mId != kAnyListener && gAudioListener.mId.mId != slot->mListener.mId)) {
-        if (flags & 8) {
+        if (flags & AudioSlot::kInputDistance) {
             slot->mOutDistance = 0.0f;
             slot->mOutDistanceXZ = 0.0f;
         }
         range = 0.0f;
-        if (!(flags & 0x4000))
+        if (!(flags & AudioSlot::kInputRange))
             goto voice;
         goto out_range;
     }
@@ -159,51 +80,51 @@ static inline void UpdateListenerParams(AudioSlot* slot) {
             f32 dx = m[3] - l[3];
             f32 dz = m[11] - l[11];
             const f32* v = slot->mVelocity;
-            if (flags & 0x40)
+            if (flags & AudioSlot::kInputSpeed)
                 slot->mOutSpeed = FastSqrt(v[1] * v[1] + v[0] * v[0] + v[2] * v[2]);
-            if (flags & 0x200)
+            if (flags & AudioSlot::kInputVelocityY)
                 slot->mOutVelocityY = v[1];
-            if (flags & 0x400)
+            if (flags & AudioSlot::kInputSpeedXZ)
                 slot->mOutSpeedXZ = FastSqrt(v[2] * v[2] + v[0] * v[0]);
             f32 dist2 = dx * dx + dy * dy + dz * dz;
-            if (flags & 8)
+            if (flags & AudioSlot::kInputDistance)
                 slot->mOutDistance = FastSqrt(dist2);
-            if (flags & 0x10)
+            if (flags & AudioSlot::kInputDistanceXZ)
                 slot->mOutDistanceXZ = FastSqrt(dx * dx + dz * dz);
             f32 fx = l[2];
             f32 fz = l[10];
-            if (flags & 2) {
+            if (flags & AudioSlot::kInputAngle) {
                 f32 fy = l[6];
                 slot->mOutAngle = AngleOf(dy * fy + fx * dx + fz * dz, dist2 * (fy * fy + fx * fx + fz * fz));
             }
-            if (flags & 4) {
+            if (flags & AudioSlot::kInputAzimuth) {
                 f32 angle = AngleOf(dz * fz + fx * dx, (dz * dz + dx * dx) * (fz * fz + fx * fx));
                 if (-(l[8] * dz) - l[0] * dx < 0.0f)
                     angle = -angle;
                 slot->mOutAzimuth = angle;
             }
-            if (flags & 0x20) {
+            if (flags & AudioSlot::kInputCone) {
                 f32 sx = m[2];
                 f32 sy = m[6];
                 f32 sz = m[10];
                 slot->mOutCone = AngleOf(-(dy * sy) - sx * dx - sz * dz, dist2 * (sy * sy + sx * sx + sz * sz));
             }
-            if (flags & 0x180) {
+            if (flags & (AudioSlot::kInputApproach | AudioSlot::kInputListener)) {
                 if (dist2 < 1e-14f) {
-                    if (flags & 0x80)
+                    if (flags & AudioSlot::kInputApproach)
                         slot->mOutApproach = 0.0f;
-                    if (flags & 0x100)
+                    if (flags & AudioSlot::kInputListener)
                         slot->mOutListener = 0.0f;
                 } else {
                     f32 inv = FastRsqrt(dist2);
-                    if (flags & 0x80)
+                    if (flags & AudioSlot::kInputApproach)
                         slot->mOutApproach = -((dy * v[1] + v[0] * dx + v[2] * dz) * inv);
-                    if (flags & 0x100)
+                    if (flags & AudioSlot::kInputListener)
                         slot->mOutListener = inv * (dy * dir[1] + dir[0] * dx + dir[2] * dz);
                 }
             }
         }
-        if (flags & 0x20) {
+        if (flags & AudioSlot::kInputCone) {
             f32 cone = slot->mConeAngle;
             f32 angle = slot->mOutCone;
             if (cone > 0.0f && !(angle > cone))
@@ -211,7 +132,7 @@ static inline void UpdateListenerParams(AudioSlot* slot) {
             else
                 slot->mOutCone = (1.0f - angle) / (1.0f - cone) - 1.0f;
         }
-        if (!(flags & 0x4000))
+        if (!(flags & AudioSlot::kInputRange))
             goto voice;
         range = slot->mPan.w;
         if (!(range >= 0.0f))
@@ -220,14 +141,14 @@ static inline void UpdateListenerParams(AudioSlot* slot) {
 out_range:
     slot->mOutRange = range;
 voice:
-    if (flags & 0x2000)
+    if (flags & AudioSlot::kInputPlayTime)
         slot->mOutPlayTime = slot->mVoiceVec.mSize == 0 ? 0.0f : GetVoicePlayTime(*slot->mVoiceVec.begin());
 }
 
 // pitch of the slot as a playback rate
 static inline f32 GetSlotRate(AudioSlot* slot, AudioMixerChannels* channels) {
     f32 rate = 1.0f;
-    if (slot->mActive && (slot->mOwner->mFlags19 & 2)) {
+    if (slot->mActive && (slot->mOwner->mFlags19 & AudioSlot::Owner::kPitched)) {
         f32 cents = slot->mPitch * (slot->mOwner->mPitchRange * 1200.0f);
         if (__builtin_fabsf(cents) < kPitchEpsilon)
             rate = 1.0f;
@@ -246,7 +167,7 @@ static inline f32 GetSlotRate(AudioSlot* slot, AudioMixerChannels* channels) {
 static inline s32 PickLayerItem(AudioSlot* slot, AudioSlot::Layer* layers, AudioSlot::Layer* layer, s32 n,
                                 bool& done) {
     done = false;
-    if (layer->mType == 3) {
+    if (layer->mType == AudioSlot::Layer::kSequence) {
         s32 count = layer->mSequenceCount;
         if (count == 0) {
             done = true;
@@ -262,7 +183,7 @@ static inline s32 PickLayerItem(AudioSlot* slot, AudioSlot::Layer* layers, Audio
     }
     s32 subs = layer->mSubCount;
     s32 last = -1;
-    if (layer->mType == 0 && !layer->mUnk14) {
+    if (layer->mType == AudioSlot::Layer::kRandom && !layer->mUnk14) {
         AudioSlot::Layer::State* state = layer->mState;
         if (state->mFrame != gAudioFrameNumber) {
             state->mFrame = gAudioFrameNumber;
@@ -315,65 +236,6 @@ static inline s32 PickLayerItem(AudioSlot* slot, AudioSlot::Layer* layers, Audio
     return pick;
 }
 
-// start a voice for item of the slot
-static inline void StartVoice(AudioSlot* slot, SlotVoice::Owner* item, f32 value) {
-    u32 sound = StartSoundOf(item, (item->mFlags >> 1) & 1, slot->mStartOffset);
-    AudioEngine* engine = gAudioEngine;
-    if (sound == 0xFFFFFFFF)
-        return;
-    s32 priority = item->mPriority;
-    if (AudioMixerChannel* channel = gAudioChannels->Find(slot->mChannel)) {
-        f32 p = channel->mPriority;
-        if (p <= 100.0f && p >= 0.0f)
-            priority = (s32)p;
-    }
-    if (engine) {
-        Sound* s = &engine->mSounds[sound & 0xFFFF];
-        if (s->mHandle == sound) {
-            PauseSound(s, engine, true, (s->mFlags >> 12) & 1);
-            u32 flags = s->mFlags;
-            u32 low = (flags & 7) | (slot->mFlags57 & 1) << 3;
-            s->mFlags = (flags & ~0xFu) | low;
-            s->mFlags = (flags & ~0x1FFu) | (flags & 0xF0) | low | (slot->mOutputMode == 1) << 8;
-        }
-    }
-    SlotVoiceVector& voices = slot->mVoiceVec;
-    s64 need = (s64)voices.mSize + 1;
-    if ((u64)voices.Capacity() < (u64)need) {
-        u64 capacity = voices.Capacity() * 2;
-        if (capacity < 2)
-            capacity = 1;
-        while (capacity < (u64)need)
-            capacity <<= 1;
-        ReserveVoices(&voices, capacity);
-    }
-    SlotVoiceData* voice = new (AllocTagged(sizeof(SlotVoiceData), 0, 1, 8, "NA(0)", nullptr))
-        SlotVoiceData(item, slot, sound, &slot->mSeed, value, slot->mStartOffset);
-    SlotVoice* owned = voice;
-    PushVoice(&voices, &owned);
-    if (owned)
-        delete owned;
-    if (Sound* s = FindSoundOf(voice->mSound)) {
-        if (priority > 99)
-            priority = 100;
-        s->mPriority = priority < 0 ? 0 : priority;
-    }
-    f32 minDistance, maxDistance, falloff;
-    if (!(slot->mFlags58 & 0x80)) {
-        SlotVoice::Owner* owner = voice->mOwner;
-        minDistance = owner->mMinDistance;
-        maxDistance = owner->mMaxDistance;
-        falloff = owner->mFalloff;
-    } else {
-        falloff = slot->mHasFalloff ? slot->mFalloff : voice->mOwner->mFalloff;
-        minDistance = slot->mMinDistance;
-        maxDistance = slot->mMaxDistance;
-    }
-    voice->SetDistances(minDistance, maxDistance, falloff);
-    voice->EnableSends((slot->mFlags57 & 2) ? (voice->mOwner->mFlags >> 4) & 1 : 0);
-    slot->mFlags |= 0x40;
-}
-
 // the events whose time has come start their layer
 static inline void ProcessEvents(AudioSlot* slot, f32 dt) {
     PendingEvents pending;
@@ -419,14 +281,8 @@ static inline void ProcessEvents(AudioSlot* slot, f32 dt) {
 }
 
 // SoundSource's slot +0x30: channel layout of the source (bits 16..23 per voice, 24..31 channels)
-struct SoundSourceInfo {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual u64 Info();
+struct SoundSourceInfo : VirtualSlots<6> {
+    virtual u64 Info();  // +0x30
 };
 static inline u64 SourceInfo(SoundSource* source) {
     return reinterpret_cast<SoundSourceInfo*>(source)->Info();
@@ -502,11 +358,11 @@ void UpdateSlotChannels(AudioSlot* slot, void* channelsArg, f32 dt) {
         }
     }
 
-    if (!(slot->mFlags & 3)) {
+    if (!(slot->mFlags & (AudioSlot::kPaused | AudioSlot::kHeld))) {
         UpdateListenerParams(slot);
         if (channels)
             UpdateMixerChannel(channels, slot->mChannel);
-        if (!(slot->mFlags & 0x10)) {
+        if (!(slot->mFlags & AudioSlot::kFinishing)) {
             f32 step = GetSlotRate(slot, channels) * dt;
             for (s32 i = 0; i < slot->mTimers.mSize;) {
                 AudioSlot::Layer* layers = slot->mOwner->mLayers;
@@ -515,7 +371,7 @@ void UpdateSlotChannels(AudioSlot* slot, void* channelsArg, f32 dt) {
                 e->mPrevTime = e->mTime;
                 f32 time = step + e->mTime;
                 e->mTime = time;
-                if (!(slot->mFlags & 0x10) && layer->mType == 2) {
+                if (!(slot->mFlags & AudioSlot::kFinishing) && layer->mType == AudioSlot::Layer::kLooped) {
                     f32 end = layer->mLoopEnd;
                     if (time - end >= 0.0f) {
                         SlotEvent last = {e->mLayer, e->mValue, end, e->mPrevTime};
@@ -548,14 +404,14 @@ void UpdateSlotChannels(AudioSlot* slot, void* channelsArg, f32 dt) {
             f32 sum = 0.0f;
             for (SlotVoice** it = slot->mVoiceVec.begin(); it != slot->mVoiceVec.end();) {
                 SlotVoice* voice = *it;
-                if (!(voice->mFlags & 1) || !FindSoundOf(voice->mSound)) {
+                if (!(voice->mFlags & SlotVoice::kPlaying) || !FindSoundOf(voice->mSound)) {
                     s64 i = it - slot->mVoiceVec.begin();
                     slot->mVoiceVec.Erase(i, i + 1);
                     it = slot->mVoiceVec.begin() + i;
                     continue;
                 }
                 static_cast<SlotVoiceData*>(voice)->Update(dt, channels);
-                if (slot->mFlags58 & 0x200)
+                if (slot->mPlayFlags & AudioSlot::kMeasured)
                     sum += GetVoiceLoudness(*it);
                 it++;
             }
@@ -573,9 +429,9 @@ void UpdateSlotChannels(AudioSlot* slot, void* channelsArg, f32 dt) {
 
     u16 flags = slot->mFlags;
     if (slot->mActive && slot->mVoiceVec.mSize == 0 &&
-        ((flags & 0x10) || (slot->mTimers.mSize == 0 && slot->mEvents.mCount == 0))) {
+        ((flags & AudioSlot::kFinishing) || (slot->mTimers.mSize == 0 && slot->mEvents.mCount == 0))) {
         slot->ResetState();
         flags = slot->mFlags;
     }
-    slot->mFlags = flags & 0xFF3F;
+    slot->mFlags = flags & (u16)~(AudioSlot::kVoiceStarted | AudioSlot::kNew);
 }

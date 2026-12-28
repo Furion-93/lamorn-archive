@@ -3,9 +3,9 @@
 // Status U: generated equiv 68 %/70 % (the copy and free paths only run when operator new[] changes the object);
 // synth states (tools/synth/MakeRingC93904.py, --real --no-step-in) 92 %, 0 different, broken lines caught.
 #include "shapes/NewWithSharedInline.h"
+#include "util/BaseVtable.h"
 #include "util/Heap.h"
 
-extern u8 vt_ImageRendererBase[] __asm__("g_71017E3790");  // base vtable
 extern u8 G_7101802500[] __asm__("g_7101802500");          // vtable
 
 struct Entry {

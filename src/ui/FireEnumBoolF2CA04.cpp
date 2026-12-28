@@ -6,11 +6,10 @@
 #include "ui/Message.h"
 #include "ui/ScriptEvents.h"
 #include "ui/SendStateFrom.h"
+#include "util/BoolValue.h"
 #include "util/RefCounted.h"
 
 void InitBoolValue(MessageValue* value) __asm__("Fn_7100B383B0");
-extern u8 vt_BoolValue[] __asm__("g_71017DE650");
-extern u8 vt_BoolValueBlock[] __asm__("g_71017C3D70");
 
 struct EventArgs {
     void* target;

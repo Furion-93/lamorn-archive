@@ -1,9 +1,8 @@
 // Arrays and pairs of {u64 key, RefCounted* ref}: free an array, assign a pair. Names are guesses.
+#include "memory/Alloc.h"
 #include "util/RefCounted.h"
 #include "util/Heap.h"
 #include "util/RefPairs.h"
-
-void Free(void* ptr);  // 0x7100002A38
 
 struct KeyRef : KeyedRef {};
 

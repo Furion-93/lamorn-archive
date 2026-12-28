@@ -1,9 +1,7 @@
 // Reserve of a vector of 3-byte elements: a new buffer from the heap ("NA(0)"), the elements copied, the
 // old buffer freed. Names are guesses.
+#include "memory/Alloc.h"
 #include "types.h"
-
-void Free(void* ptr);  // 0x7100002A38
-void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
 
 struct Elem3 {
     u8 b[3];

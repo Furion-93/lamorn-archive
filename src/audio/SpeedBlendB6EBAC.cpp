@@ -5,6 +5,8 @@
 // Status M: equiv EQUAL (95 %); the down-level select is gt instead of le (same result, NaN too), one
 // register differs and the original returns through the shared exit.
 #include "audio/SoundShape.h"
+#include "math/MinMax.h"
+#include "util/VirtualSlots.h"
 #include <arm_neon.h>
 
 struct EntityWorld;
@@ -25,12 +27,8 @@ struct Params {
     f32 mHighDown;  // 0xA4
 };
 
-class Controller {
+class Controller : public VirtualSlots<4> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
     virtual f32 Get(float32x4_t dir);  // +0x20
     virtual void Unk28();
     virtual void SetLevel(f32 level);  // +0x30
@@ -42,33 +40,8 @@ public:
     virtual void Reset(f32 level);  // +0x60
 };
 
-class Moving {
+class Moving : public VirtualSlots<25> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
-    virtual void Unk70();
-    virtual void Unk78();
-    virtual void Unk80();
-    virtual void Unk88();
-    virtual void Unk90();
-    virtual void Unk98();
-    virtual void UnkA0();
-    virtual void UnkA8();
-    virtual void UnkB0();
-    virtual void UnkB8();
-    virtual void UnkC0();
     virtual Mover* GetMover();  // +0xC8
 };
 
@@ -105,8 +78,7 @@ f32 BlendSpeed(SpeedBlend* self, EntityWorld* world, u64 handle, float32x4_t dir
     }
     f32 relative = Vec3Length(&vel) * FastRecip(vgetq_lane_f32(dir, 0));
     f32 t = relative * FastRecip(self->mParams->mRefSpeed);
-    t = 0.0f - t >= 0.0f ? 0.0f : t;
-    t = t - 1.0f >= 0.0f ? 1.0f : t;
+    t = Clamp01(t);
     f32 low = self->mParams->mLow;
     self->mController->SetLevel(low + t * (high - low));
     return self->mController->Get(dir);

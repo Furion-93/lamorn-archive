@@ -1,19 +1,10 @@
 // Asks a source for a handle: when the source says it can (vtable +0x38) the handle comes from its
 // vtable +0x10, else it is an empty handle on the shared null control block (frame-timing style spin
 // lock: pause, yield, then WaitForLock). Names are guesses.
+#include "nn/os.h"
 #include "types.h"
-
-namespace nn::os {
-void YieldThread();
-}
-
-struct FrameTiming;
-void WaitForLock(FrameTiming* timing);  // 0x7100057E44
-
-struct SpinLock {
-    s32 mSpinCount;  // 0x00
-    s32 mLock;       // 0x04
-};
+#include "util/SpinLock.h"
+#include "util/SpinWait.h"
 
 struct NullControl {
     u8 unk00[8];

@@ -3,12 +3,12 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityLookup.h"
 #include "game/PlayerAim.h"
+#include "math/MatrixMath.h"
 #include "physics/Physics.h"
 #include "ui/ComponentLinks.h"
 #include "util/Product.h"
 #include "world/EntityPlace.h"
 
-static constexpr u32 kTypeShape = 0x647EFCCA;
 
 // shape kind 7, here the way from one end to the other (Physics.h: kBox, with an edge radius)
 struct LongShape : phys::Shape {
@@ -37,8 +37,8 @@ struct ShapeComponent : CEntityComponent {
 }
 
 [[gnu::always_inline]] static inline const LongShape* FindLongShape(EntityWorld* world, const EntityInfo* entity) {
-    EntityBase* e = FindLiveEntity(world, FindSibling(entity, kTypeShape));
-    if (!e || e->GetTypeId() != kTypeShape || e->GetTypeId() != kTypeShape)
+    EntityBase* e = FindLiveEntity(world, FindSibling(entity, kTypeBikeShape));
+    if (!e || e->GetTypeId() != kTypeBikeShape || e->GetTypeId() != kTypeBikeShape)
         return nullptr;
     phys::Shape* shape = ((ShapeComponent*)e)->mShape;
     if (!shape || shape->GetKind() != phys::Shape::kBox)
@@ -82,5 +82,5 @@ Vec3 GetShapeEnd(CEntityComponent* self, EntityWorld* world, bool front) {
         }
     }
     const f32(*m)[4] = GetPlace(self->mEntity)->mToWorld;
-    return {m[0][3], m[1][3], m[2][3]};
+    return PositionOf(m);
 }

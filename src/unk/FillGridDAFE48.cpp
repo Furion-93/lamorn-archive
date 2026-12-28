@@ -1,6 +1,7 @@
 // Fills a 9x9 byte grid around a cell (from -4 to +4 in both directions) with the values a grid
 // source reports, 0xFF where it has none. Names are guesses.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
 struct GridCell {
     s32 mUnk00;
@@ -10,21 +11,7 @@ struct GridCell {
 };
 GridCell OffsetCell(void* cell, s32 dx, s32 dy) __asm__("Fn_7100DACE8C");
 
-struct GridSource {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
+struct GridSource : VirtualSlots<14> {
     virtual bool Get(s32 x, s32 y, u8* value);  // +0x70
 };
 

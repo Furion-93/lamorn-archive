@@ -163,7 +163,7 @@ u32 UpdateSkeleton(AnimatedSkeleton* self) {
     }
     if (isPoseChanged) {
         AnimatedCharacter::Pose* pose = self->mCharacter->GetPose();
-        pose->mFlags |= pose->mNextFlags & 0x200;
+        pose->mFlags |= pose->mNextFlags & AnimatedCharacter::Pose::kUnk9;
         pose->mVersion += 1;
     }
     return 1;

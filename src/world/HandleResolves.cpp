@@ -31,7 +31,7 @@ EntityBase* Resolve6B5574(const HandleOwner<0x54>* self, EntityWorld* world)
 
 // 0x71006B5574
 EntityBase* Resolve6B5574(const HandleOwner<0x54>* self, EntityWorld* world) {
-    return FindTypedEntityOnce(world, self->mHandle, 0x949E5BBE);  // cold
+    return FindTypedEntityOnce(world, self->mHandle, kTypeActionSelector);  // cold
 }
 
 EntityBase* Resolve69C474(const HandleOwner<0x6C>* self, EntityWorld* world)
@@ -63,7 +63,7 @@ EntityBase* Resolve59A938(const HandleOwner<0xE4>* self, EntityWorld* world)
 
 // 0x710059A938
 EntityBase* Resolve59A938(const HandleOwner<0xE4>* self, EntityWorld* world) {
-    return FindTypedEntityOnce(world, self->mHandle, 0x8BB84EB1);  // cold
+    return FindTypedEntityOnce(world, self->mHandle, kTypeTurn);  // cold
 }
 
 EntityBase* Resolve4D45F4(const HandleOwner<0x38>* self, EntityWorld* world)
@@ -71,7 +71,7 @@ EntityBase* Resolve4D45F4(const HandleOwner<0x38>* self, EntityWorld* world)
 
 // 0x71004D45F4
 EntityBase* Resolve4D45F4(const HandleOwner<0x38>* self, EntityWorld* world) {  // hot
-    return FindTypedEntityOnce18(world, self->mHandle, 0xE5F0B0FD);
+    return FindTypedEntityOnce18(world, self->mHandle, kPointClass);
 }
 
 EntityBase* Resolve3F578C(const HandleOwner<0x68>* self, EntityWorld* world)
@@ -79,7 +79,7 @@ EntityBase* Resolve3F578C(const HandleOwner<0x68>* self, EntityWorld* world)
 
 // 0x71003F578C
 EntityBase* Resolve3F578C(const HandleOwner<0x68>* self, EntityWorld* world) {
-    return FindTypedEntityOnce(world, self->mHandle, 0xD293B02F);  // cold
+    return FindTypedEntityOnce(world, self->mHandle, kTypeConversation);  // cold
 }
 
 EntityBase* Resolve35704C(const HandleOwner<0xE0>* self, EntityWorld* world)
@@ -177,7 +177,7 @@ EntityBase* ResolveLink1C4FC8(const HandleOwner<0x54>* self, EntityWorld* world)
 // the entity linked from the owner's entity (its handle at +0x38), checked against one type
 // 0x71001C4FC8
 EntityBase* ResolveLink1C4FC8(const HandleOwner<0x54>* self, EntityWorld* world) {
-    return FindTypedLinkOf(world, self->mHandle, 0x38, 0xBC5EB9D5);  // cold
+    return FindTypedLinkOf(world, self->mHandle, 0x38, kTypeSniperPoint);  // cold
 }
 
 EntityBase* ResolveLink4760C0(const HandleOwner<0xB4>* self, EntityWorld* world)

@@ -1,13 +1,9 @@
 // Finds every listed object (this +0x118 -> list of 16-byte entries) whose id (vtable +0x28)
 // matches and passes it a flag (vtable +0x38). Names are guesses.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
-struct Item {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
+struct Item : VirtualSlots<5> {
     virtual const u32* Id();  // +0x28
     virtual void Unk30();
     virtual void SetFlag(bool on);  // +0x38

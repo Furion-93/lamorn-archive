@@ -18,16 +18,16 @@ struct SubtitleSequencer {
 void SubtitleSequencer::StopVoice() {
     u32* id = &mSlot;
     u32 handle = *id;
-    if (handle == 0xFFFFFFFF)
+    if (handle == AudioSlot::kNoSlot)
         return;  // hot
     if ((u32)gAudioSlotTable.mSlots[handle & 0x7F].mId == handle) {  // warm 10
         // the slot address is computed again (the stride is not reused)
         const AudioSlot* again = (const AudioSlot*)((u8*)gAudioSlotTable.mSlots +
                                                      (u64)(handle & 0x7F) * (u64)Opaque((u32)sizeof(AudioSlot)));
-        if (!(again->mFlags & 0x10))  // warm 10
+        if (!(again->mFlags & AudioSlot::kFinishing))  // warm 10
             FinishAudioSlot(id);  // cold
     }
-    *id = 0xFFFFFFFF;  // warm 10
+    *id = AudioSlot::kNoSlot;  // warm 10
     if (mHasSound)  // warm 10
         mSound.~AppResUnk90();  // warm 10
     mHasSound = false;  // warm 10

@@ -1,6 +1,7 @@
 // Quaternions (w first): product, interpolation, from angles, turning a vector. Names are guesses.
 #include <arm_neon.h>
 
+#include "math/CMath.h"
 #include "math/Functions.h"
 
 // 0x7100277CE4
@@ -12,11 +13,6 @@ Quat QuatMul(const Quat& a, const Quat& b) {
     r.z = a.w * b.z + a.z * b.w + a.x * b.y - b.x * a.y;
     return r;
 }
-
-extern "C" f64 acos(f64);
-extern "C" f64 sin(f64);
-extern "C" f32 sinf(f32);
-extern "C" f32 cosf(f32);
 
 // 0x710006EC7C: normalized interpolation, spherical when the quaternions are apart; takes the short way
 Quat QuatSlerp(f32 t, const Quat* a, const Quat* b) {  // hot

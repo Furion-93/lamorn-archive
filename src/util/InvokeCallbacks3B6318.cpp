@@ -1,14 +1,10 @@
 // Calls every callback of a list with two arguments, from a copy (a small vector with 32 inline
 // callbacks), so callbacks may change the list. Names are guesses. M: harness with every instruction
 // covered; the copies point into the frame, which is 0x10 bytes bigger here (two more saved registers).
+#include "memory/Alloc.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
-
-void* operator new[](u64 size, const char* tag, void* heap);
-
-inline void* operator new(size_t, void* ptr) noexcept {
-    return ptr;
-}
+#include "util/PlacementNew.h"
 
 struct CallbackTarget;
 

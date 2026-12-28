@@ -1,18 +1,9 @@
 // The storage of the listener references (0x7101850D48). Names are guesses.
 #include "audio/AudioSlot.h"
+#include "audio/ListenerRefs.h"
+#include "memory/Alloc.h"
 #include "util/HeapArray.h"
 #include "util/TaggedAlloc.h"
-
-void Free(void* ptr);  // 0x7100002A38
-
-// a listener id with a reference count (24 bytes)
-struct ListenerRef {
-    s32 mRefs;
-    ListenerId mId;
-};
-extern HeapArray<ListenerRef> gListenerRefs;  // 0x7101850D48
-
-void ReserveListenerRefs(s64 capacity);  // 0x71000A43D4
 
 // 0x71000A43D4
 void ReserveListenerRefs(s64 capacity) {

@@ -1,7 +1,6 @@
 // Posts one of two messages without a value to the receiver that a component names. Names are guesses.
 #include "ui/Component.h"
-
-extern u8 gNullBytes[] __asm__("g_7101825338");  // 0x7101825338, gNullResource; its size is not known here
+#include "util/NullBytes.h"
 
 struct EventKind {
     u32 mId;

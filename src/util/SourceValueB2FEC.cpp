@@ -1,17 +1,14 @@
 // Value of the source the mode selects. Names are guesses.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
 struct Vec3B762C {
     float x, y, z;
 };
 
 // ---- a value from the source the mode selects
-class Source {
+class Source : public VirtualSlots<4> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
     virtual Vec3B762C Get(float t);  // 0x20
 };
 struct ObjB2FEC {

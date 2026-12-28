@@ -8,13 +8,12 @@
 #include "util/ExitHandler.h"
 #include "util/Guid.h"
 #include "util/PlacementNew.h"
+#include "util/StaticGuard.h"
 #include "util/String.h"
 
 void WriteGuid(const Guid* guid, COutputStream* out)
     __asm__("_Z15PutRecord2CDAFCPK12Record2CDAFCP13COutputStream");  // 0x71002CDAFC
 
-extern "C" int __cxa_guard_acquire(u64* guard);
-extern "C" void __cxa_guard_release(u64* guard);
 void DestroyString(void* s) __asm__("_ZN6StringD2Ev");  // 0x710097F080
 
 extern u64 gNoNameGuard __asm__("g_7101832E80");         // 0x7101832E80

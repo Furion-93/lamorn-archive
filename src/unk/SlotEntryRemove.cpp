@@ -1,8 +1,7 @@
 // Removing an entry from a slot's three parallel arrays (swap with the last). The slot table is an
 // array of 0x50-byte records. Names are guesses.
 #include "types.h"
-
-extern "C" void* memcpy(void* dst, const void* src, size_t n);
+#include "util/CString.h"
 
 struct EntryA {
     u64 w[3];

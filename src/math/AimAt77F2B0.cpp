@@ -3,6 +3,7 @@
 #include "audio/AudioVec.h"
 #include "math/Functions.h"
 #include "math/Transform.h"
+#include "math/VectorMath.h"
 #include "util/Bytes.h"
 
 struct Aimer {
@@ -20,10 +21,10 @@ void AimAt(const AudioVec3* target, Aimer* self, const AudioVec3* up)
 // 0x710077F2B0
 void AimAt(const AudioVec3* target, Aimer* self, const AudioVec3* up) {  // hot
     AudioVec3 eye = {self->mMatrix.m[0][3], self->mMatrix.m[1][3], self->mMatrix.m[2][3]};
-    AudioVec3 d = {target->x - eye.x, target->y - eye.y, target->z - eye.z};
+    AudioVec3 d = *target - eye;
     if (!IsFinite(d.x) || !IsFinite(d.y) || !IsFinite(d.z))
         return;  // cold
-    if (!(d.x * d.x + d.y * d.y + d.z * d.z >= kMinLengthSq))
+    if (!(Dot(d, d) >= kMinLengthSq))
         return;  // cold
     self->mTarget = *target;
     if (!self->mHasTarget)

@@ -3,17 +3,8 @@
 // release hook; then, under the lock again, the reference count goes down and the last reference
 // deletes the registry and clears the handle. Names are guesses.
 #include "types.h"
-
-struct FrameTiming;
-void WaitForLock(FrameTiming* timing);  // 0x7100057E44
-// the back-off steps get the lock as their (unused) argument
-void SpinPause(FrameTiming* timing) __asm__("fn_7100614DD4");  // 0x7100614DD4
-void YieldSpin(FrameTiming* timing) __asm__("Fn_7100614DDC");  // 0x7100614DDC, nn::os::YieldThread
-
-struct SpinLock {
-    s32 mSpinCount;  // 0x00
-    s32 mLock;       // 0x04
-};
+#include "util/SpinLock.h"
+#include "util/SpinWait.h"
 
 struct Registry {
     virtual ~Registry();

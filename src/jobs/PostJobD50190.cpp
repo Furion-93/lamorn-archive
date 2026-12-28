@@ -5,10 +5,7 @@
 // and signals the queue's event. Returns the handle. Names are guesses.
 #include "jobs/Job.h"
 #include "jobs/RunOneJob.h"
-
-namespace nn::os {
-void SignalEvent(EventType* event);
-}
+#include "nn/os.h"
 
 // what is posted: an ops object copied by value into Job::mOps
 struct PostOps {

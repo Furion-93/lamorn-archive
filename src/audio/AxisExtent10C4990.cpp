@@ -4,6 +4,7 @@
 #include "audio/SoundShape.h"
 #include "game/EntityWorld.h"
 #include "math/Functions.h"
+#include "math/VectorMath.h"
 
 struct HashedObject;
 HashedObject* FindObject(EntityWorld* world, u64 handle)
@@ -78,9 +79,7 @@ void UpdateExtent(ExtentNode* o, EntityWorld* world, const Selection* sel, const
     if (cfg->mProject) {
         AudioVec3 n = SafeNormalized(&v);
         f32 d = q->mAxisX * v.x + q->mAxisY * v.y + q->mAxisZ * v.z;
-        v.x = n.x * d;
-        v.y = n.y * d;
-        v.z = n.z * d;
+        v = n * d;
     }
     o->mExtent = Vec3Length(&v);
 }

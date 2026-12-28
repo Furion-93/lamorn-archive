@@ -1,8 +1,6 @@
 // Reserve of a {count, capacity, data} array of 16-byte PODs in tagged memory. Names are guesses.
 #include "memory/Alloc.h"
 
-void Free(void* ptr);  // 0x7100002A38
-
 struct Pod16 {
     u64 a, b;
 };

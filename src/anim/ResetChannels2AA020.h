@@ -1,11 +1,8 @@
 #pragma once
 // Types of ResetChannels2AA020.cpp (a header so that the markers in the inline helpers count).
 #include "util/HeapArray.h"
+#include "util/PlacementNew.h"
 #include "util/SharedPtr.h"
-
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
 
 struct Quat {
     f32 x, y, z, w;

@@ -1,8 +1,7 @@
 // Binds a set of render targets with otherwise default states (groups 0, 1, 3 and 9 set). Names are
 // guesses.
 #include "render/RenderStateBlock.h"
-
-extern "C" void* memcpy(void* dst, const void* src, size_t n);
+#include "util/CString.h"
 
 struct RenderTargetSet {
     u32 mode;

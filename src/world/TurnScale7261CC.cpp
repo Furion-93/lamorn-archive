@@ -11,6 +11,7 @@
 #include "game/EntityWorld.h"
 #include "math/Directions.h"
 #include "math/Functions.h"
+#include "math/MatrixMath.h"
 #include "math/Vectors.h"
 #include "util/Bytes.h"
 #include "util/FastMath.h"
@@ -57,11 +58,11 @@ void TurnScale(Self* self, EntityWorld* world, s32 clip, f32* scale, f32* turn,
                bool* aligned) __asm__("fn_71007261CC");
 
 // a without its part along the unit vector n
-static inline Vec3 Flatten(const Vec3& a, const Vec3& n) { return vec::Sub(a, vec::Scale(n, vec::Dot(n, a))); }
+static inline Vec3 Flatten(const Vec3& a, const Vec3& n) { return a - n * vec::Dot(n, a); }
 
 // normalizes v in place (zero when not finite or too short) and returns its length
 static inline f32 Normalize(Vec3& v) {
-    if (IsFinite(v.x) && IsFinite(v.y) && IsFinite(v.z) && v.x * v.x + v.y * v.y + v.z * v.z >= kMinLengthSq) {
+    if (IsFinite(v.x) && IsFinite(v.y) && IsFinite(v.z) && Dot(v, v) >= kMinLengthSq) {
         float32x2_t lo = vld1_f32(&v.x);
         float32x2_t hi = vcreate_f32(__builtin_bit_cast(u32, v.z));
         float32x4_t q = vcombine_f32(lo, hi);
@@ -87,10 +88,10 @@ void TurnScale(Self* self, EntityWorld* world, s32 clip, f32* scale, f32* turn, 
     AnimatedCharacter* character = (*AnimatedModelComponent::Of(e)->mModel)->mCharacter;
     Matrix34 m;
     CopyBytes(&m, self->mOwner->mMatrix, sizeof(m));
-    Vec3 pos = {m.m[0][3], m.m[1][3], m.m[2][3]};
+    Vec3 pos = PositionOf(m);
     Vec3 target = Target((ActorSelf*)self, world);
-    Vec3 up = {m.m[0][1], m.m[1][1], m.m[2][1]};
-    Vec3 dir = Flatten(vec::Sub(target, pos), up);
+    Vec3 up = UpOf(m);
+    Vec3 dir = Flatten(target - pos, up);
     f32 len = Normalize(dir);
     if (__builtin_fabsf(len) < kEpsilon) {
         *scale = 0.0f;
@@ -123,12 +124,12 @@ void TurnScale(Self* self, EntityWorld* world, s32 clip, f32* scale, f32* turn, 
         return;
     }
     f32 ratio = len / distance;
-    *scale = 1.0f - ratio >= 0.0f ? ratio : 1.0f;
+    *scale = Min(1.0f, ratio);
     if (self->mFullScale)
         *scale = 1.0f;
     if (!found || self->mMode != 0)
         return;
-    Vec3 fwd = {m.m[0][2], m.m[1][2], m.m[2][2]};
+    Vec3 fwd = ForwardOf(m);
     OptPoint t = FindPoint((Obj*)self, (u8*)world);
     if (!t.mValid)
         return;
@@ -139,7 +140,7 @@ void TurnScale(Self* self, EntityWorld* world, s32 clip, f32* scale, f32* turn, 
     Vec3 w = {rot.m[0][0] * dir.x + rot.m[0][1] * dir.y + rot.m[0][2] * dir.z,
                rot.m[1][0] * dir.x + rot.m[1][1] * dir.y + rot.m[1][2] * dir.z,
                rot.m[2][0] * dir.x + rot.m[2][1] * dir.y + rot.m[2][2] * dir.z};
-    f32 side = w.x * toward.x + w.y * toward.y + w.z * toward.z;
+    f32 side = Dot(w, toward);
     f32 goal = AngleBetween(dir, toward) * kInvTwoPi * 360.0f;
     goal = side >= 0.0f ? goal : -goal;
     Quat turned = QuatMul(RotationToQuat(m), found->mRotation);

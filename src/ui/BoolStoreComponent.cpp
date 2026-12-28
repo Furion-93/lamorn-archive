@@ -1,16 +1,16 @@
 // build-flags: -fno-builtin-memcpy
 // CBoolStoreComponent: see include/ui/BoolStoreComponent.h.
 #include "game/ComponentTypes.h"
+#include "game/ProcessedDamage.h"
+#include "memory/Alloc.h"
 #include "ui/BoolStoreComponent.h"
 #include "util/Heap.h"
 #include "world/FirstLinked.h"
-
 
 // lets only components through that are enabled and active
 struct LinkFilter {
     const void* vtable;
 };
-extern const u8 vt_ActiveFilter[] __asm__("g_71017BDB50");  // 0x71017BDB50
 
 // the handles of linked components: a small vector with inline room
 struct LinkedHandles {
@@ -35,7 +35,6 @@ void CollectLinkedFiltered(CEntityComponent* self, void* objects, u32 link, u32 
 
 void ReserveOwnedPtrs(OwnedListeners* list, u64 capacity)
     __asm__("_Z16ReserveOwnedPtrsP12PolicyVectorI15OwnedVirtualPtr16HeapInlinePolicyEm");  // 0x7100274F14
-void* operator new[](size_t size, const char* tag, void* heap);
 
 // 0x7100C36CD0
 CBoolStoreComponent::~CBoolStoreComponent() {}

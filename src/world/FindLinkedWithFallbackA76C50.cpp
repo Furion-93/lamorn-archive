@@ -1,4 +1,4 @@
-// The kNaniteArmClass object linked from a source's parameters, falling back to a second parameter set.
+// The kTypeNaniteArm object linked from a source's parameters, falling back to a second parameter set.
 // Names are guesses.
 #include "game/EntityWorld.h"
 #include "unk/ParamSet.h"
@@ -20,7 +20,7 @@ struct ParamFallback {
 EntityBase* FindLinkedWithFallback(EntityWorld* world, ParamSource* src, ParamFallback* fallback)
     __asm__("_Z28FindLinkedWithFallbackA76C50P11ObjectTableP16ParamSource76C50P18ParamFallback76C50");  // 0x7100A76C50
 
-// the kNaniteArmClass object linked from the source's parameters, else from the fallback's
+// the kTypeNaniteArm object linked from the source's parameters, else from the fallback's
 // 0x7100A76C50
 [[gnu::cold]] EntityBase* FindLinkedWithFallback(EntityWorld* world, ParamSource* src,
                                                    ParamFallback* fallback) {

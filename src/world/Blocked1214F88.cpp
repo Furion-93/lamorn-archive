@@ -1,11 +1,12 @@
 // Whether the way of an entity is free. It is while the entity is busy or held, and when its target (parameter
 // 0x0A6893AB) has no weight in the view's table. Else the ground decides: what its body stands on, or, when that says
-// nothing, what its shape (0x647EFCCA; a box is made shorter) hits when it is swept down by 20 from where it is or from
-// its anchor (0x0AB8E103). Ground on the layers mFreeLayers does not count. Names are guesses.
+// nothing, what its shape (kTypeBikeShape; a box is made shorter) hits when it is swept down by 20 from where it is or
+// from its anchor (0x0AB8E103). Ground on the layers mFreeLayers does not count. Names are guesses.
 // Status M: equiv REAL-EQUAL (87 % / 89 %, MP4_EQUIV_INTRET=1) with tools/synth/Blocked1214F88.py; 7 of 7 break
 // tests caught.
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "math/Constants.h"
 #include "physics/Physics.h"
 #include "unk/ParamSet.h"
 #include "util/Heap.h"
@@ -23,7 +24,6 @@ using phys::Vec3;
 
 extern const f32 kInset __asm__("g_71013BE734");             // 0x71013BE734, 0.8
 extern const f32 kMinusInset __asm__("g_71013BE718");        // 0x71013BE718, -0.8
-extern const f32 kMinWallUp __asm__("g_71013BE8B0");         // 0x71013BE8B0, minus the cosine of 45 degrees
 extern const u8 gShapeVtable[] __asm__("g_710179F3D8");      // 0x710179F3D8
 extern const u8 gSharedBoxVtable[] __asm__("g_71017BF728");  // 0x71017BF728
 extern const u8 gBoxVtable[] __asm__("g_71017BF7B0");        // 0x71017BF7B0
@@ -46,7 +46,7 @@ struct SharedBox {
 };
 static_assert(sizeof(SharedBox) == 0x58);
 
-// the entity of parameter 0x647EFCCA
+// the entity of parameter kTypeBikeShape
 struct ShapeEntity {
     u8 _00[0x38];
     TSharedPtr<Shape> mShape;  // 0x38
@@ -310,7 +310,7 @@ bool IsWayFree(Self* self, EntityWorld* world) {
         EntityBase* entity = handle != kNullHandle ? FindAliveEntity(world, handle) : nullptr;
         body = entity && ((Entity*)entity)->GetTypeId2() == kMoverClass ? ((Entity*)entity)->GetBody(world) : nullptr;
     }
-    ShapeEntity* shapeEntity = (ShapeEntity*)FindTyped(world, self->mParams->Get(0x647EFCCA), 0x647EFCCA);
+    ShapeEntity* shapeEntity = (ShapeEntity*)FindTyped(world, self->mParams->Get(kTypeBikeShape), kTypeBikeShape);
     if (!shapeEntity)
         return false;
     TSharedPtr<Shape> shape(shapeEntity->mShape);

@@ -1,9 +1,8 @@
 // Adds a pointer at the end of an array. Names are guesses.
 #include "memory/GameMemory.h"
 #include "types.h"
-
-void CopyMemory(void* dst, const void* src, size_t size);          // 0x7100022260
-void* AllocGameMemory(s32 size, u32 flags, s32 unk, s32* outSize);  // 0x71000FB750
+#include "memory/SmallAllocator.h"
+#include "util/Bytes.h"
 
 struct PointerArray {
     // the allocator may give more than asked for

@@ -1,6 +1,7 @@
 // The output device the audio renderer currently plays on, as the group set the fade switches to.
 // Names are guesses.
 #include "audio/AudioEngine.h"
+#include "util/CString.h"
 
 namespace nn::audio {
 struct AudioDeviceName {
@@ -8,8 +9,6 @@ struct AudioDeviceName {
 };
 void GetActiveAudioOutputDeviceName(AudioDeviceName* name);
 }  // namespace nn::audio
-
-extern "C" int strcmp(const char* a, const char* b);
 
 // 0x71008B6A8C: 0 TV, 1 built-in speaker, 2 headphones / external (3 with unk340 set), 3 USB
 [[gnu::cold]] s8 AudioEngine::GetOutputMode() {

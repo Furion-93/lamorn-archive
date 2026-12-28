@@ -35,6 +35,10 @@ static void Choose2(const std::string& title, const std::vector<Row>& rows, cons
 }
 static int Answer2() { return sAnswer != kNoAnswer ? std::exchange(sAnswer, kNoAnswer) : Answer(); }
 }  // namespace port::message
+namespace port::bikeradio {
+static bool sRides = false;
+static bool Rides2() { return sRides || Rides(); }
+}  // namespace port::bikeradio
 namespace port::pcmenu {
 bool HasThem();
 static bool sPress, sOffered;
@@ -51,6 +55,7 @@ static void CloseMap2() { sClosed++; }
 #define ShowText Tell
 #define Show Tell2
 #define HasFoundTexts HasThem
+#define Rides Rides2
 #include "../launcher/FreeGame.cpp"
 #undef Choose
 #undef Answer
@@ -60,6 +65,7 @@ static void CloseMap2() { sClosed++; }
 #undef ShowText
 #undef Show
 #undef HasFoundTexts
+#undef Rides
 #include "../src/pcmenu/Font.h"
 #include "../src/pcmenu/Pages.h"
 #include "Check.h"
@@ -78,14 +84,23 @@ float sAdded;
 void __real_fn_7101328E8C(u8*, u8*, float) {}
 extern "C" GAME void __real_fn_7100135F98(u8*, u8*, u8*, void*, const void*, const void*) { sPosts++; }
 extern "C" GAME void __real__Z10Init138890P9Obj138890PhS1_S1_S1_(u8*, u8*, u8*, u8*, u8*) {}
+static bool sWalls = false;  // rocks everywhere
 extern "C" GAME bool GroundRay(u8**, const float* start, const float*, float* hit, bool* found, float) __asm__("_Z13RaycastBD1638P11WorldBD1638PK10Vec3BD1638S3_PS1_Pbf");
 bool GroundRay(u8**, const float* start, const float*, float* hit, bool* found, float) {
-    hit[0] = start[0], hit[1] = 3, hit[2] = start[2];
+    hit[0] = start[0], hit[1] = sWalls && std::fmod(std::fabs(start[0]), 200.0f) > 60 ? 40 : 3, hit[2] = start[2];
     return *found = true;
 }
 extern "C" GAME void __wrap_fn_7100135F98(u8*, u8*, u8*, void*, const void*, const void*);
 u64 __real__ZN6CWorld18UpdateSaveRequestsEv(u8*, float seconds) { return sUpdates++, (u64)(seconds * 100); }
 void __real__Z11Init1266C0CP10Obj1266C0CPhf(u8*, u8*, float) {}
+// Varmis (launcher/Varmis.inc): his arena's place, and his state as he is told
+static float sArena[16];
+static int sVarmisTold = 0, sVarmisRead = 0, *sVarmisStage = nullptr;
+const u8* _ZN21LinkedComponent9D46CC9LinkedRefEP11EntityWorld(u8*, u8*) { return reinterpret_cast<const u8*>(sArena); }
+u64 Fn_7100A42738(u8* varmis, u8*, u64 state) { return varmis[0x2A1] = (u8)state; }
+void __real__Z11Init135E82CP10Obj135E82CPhf(u8*, u8*, float) {}
+void __real__Z11Init135E4DCP10Obj135E4DCmPhmmmmmff(u8*, u8*, u8*, u64, u64, u64, u64, u64, float, float) { sVarmisTold++; }
+void __real_Fn_7100B393BC(u8*, u8*) { sVarmisRead = *sVarmisStage; }
 static std::vector<std::array<float, 3>> sSpawned;
 u32 SpawnHere(u8*, u8*, const void* place, void*, u64) {
     const float* m = (const float*)place + 1;
@@ -148,12 +163,14 @@ static void Press(u8* world, u32 id, int to = 0) {
 // the game's window for finds: what its message says, and what a relay of a find sets off
 namespace {
 struct { std::string key; int channel = 0, count = 0, relays = 0; } sWindow;
+const u8* sRelay = nullptr;  // the last one that was set off
 }  // namespace
 const u8 kNoRef[20] = {1, 2, 3};
 u32 _ZNK15CRelayComponent7GetTypeEv(const u8*) { return 0x8FE0BFC9; }
 u32 _ZNK22CSoundEmitterComponent7GetTypeEv(const u8*) { return 0xFDD83489; }
 void _ZN16CEntityComponent9SendStateEjP12StateContext(u8* component, u32 state, u8* world) {
     sWindow.relays += state == 0xB4A0C8C1;
+    if (state == 0xB4A0C8C1) sRelay = component;
     if (component == sNext && component && state == 0x5C895041) Press(world, 0xC88D3067);
 }
 void Fn_710074DB30(u8*, u8*, const u8* m) { sWindow.key = At<const char*>(m, 8), sWindow.channel = At<int>(m, 0x64), sWindow.count += !std::memcmp(m + 0x50, kNoRef, 20); }
@@ -167,6 +184,8 @@ float mp4x_bossrush_force() { return 1; }
 bool mp4x_bossrush_on() { return false; }
 BossPlace mp4x_boss_place(int) { static const u8 kNo[16] = {}; return {kNo, kNo, kNo, kNo, 1, true}; }
 bool mp4x_bossrush_mood(port::nvn::Mood*) { return false; }
+bool mp4x_bossrush_burst(port::nvn::Burst*) { return false; }
+bool mp4x_bossrush_fallen(const u8*) { return false; }
 int mp4x_bossrush_fence(port::challenges::Light*, int) { return 0; }
 static bool sFight = true, sRun = false;
 static int sAgain = -1;
@@ -482,6 +501,16 @@ void TestWeather() {
     CHECK(storm.Now().sand > 0.99f);
     for (int i = 0; i < 40; i++) storm.Step(0.1f, 0, true, false);
     CHECK(sum(storm.Now()) == 0);
+    // a guest brings his own storm, also with the weather off: over his place only, and never so dense that he cannot be seen
+    storm.Guest(true, 3000, 0), storm.At(0, 0);
+    for (int i = 0; i < 400; i++) storm.Step(0.1f, 0, true, false);
+    CHECK(sum(storm.Now()) == 0);
+    storm.At(2900, 0);
+    for (int i = 0; i < 400; i++) storm.Step(0.1f, 0, true, false);
+    CHECK(storm.Now().sand > 0.3f && storm.Now().sand < 0.7f);
+    storm.Guest(false, 0, 0);
+    for (int i = 0; i < 400; i++) storm.Step(0.1f, 0, true, false);
+    CHECK(sum(storm.Now()) == 0);
     // rain makes the ground wet, which dries slowly
     for (int i = 0; i < 600; i++) storm.Step(0.1f, 5, true, false);
     CHECK(storm.Now().rain > 0.9f && storm.Now().wet > 0.9f);
@@ -631,6 +660,31 @@ static void TestAchievements() {
     CHECK(step().empty() && !book.Counts(3) && !book.Has(port::achievements::kShots));
     s.seconds = 5, s.shots = 0, step();
     CHECK(book.Counts(3));
+    // what RecompLauncher is told: a save's at the load, what follows as won now, also what was reached in another game before
+    {
+        const auto told = [&](Book& b) { std::vector<std::pair<int, bool>> out; for (const auto& t : b.Tell()) out.push_back({t.id, t.earlier}); return out; };
+        using List = std::vector<std::pair<int, bool>>;
+        Book b;
+        Snapshot n;
+        n.slot = 1, n.seconds = 5, n.energy = 99;
+        const auto go = [&](double t = 0.1) { n.seconds += t; return b.Step(n, t); };
+        go();
+        CHECK(!b.Loaded() && told(b).empty());
+        n.glove = true, go(), go();
+        CHECK(!b.Loaded() && told(b) == (List{{port::achievements::kGlove, false}}) && b.Has(port::achievements::kGlove));
+        n.slot = 2, n.seconds = 5000, go();
+        CHECK(b.Loaded() && told(b) == (List{{port::achievements::kGlove, true}}));
+        n.viola = true;
+        CHECK(!go().empty() && !b.Loaded() && told(b) == (List{{port::achievements::kViola, false}}));
+        n.seconds -= 300, n.viola = false, go();  // back to the last save, and again
+        CHECK(b.Loaded() && told(b) == (List{{port::achievements::kGlove, true}}));
+        n.viola = true;
+        CHECK(go().empty() && told(b) == (List{{port::achievements::kViola, false}}));
+        n.seconds += 500, n.mech = true, go();  // a later save of the same slot
+        CHECK(b.Loaded() && told(b).size() == 3 && b.Tell().empty());
+        b.Other(2), n.shots = 3, go();
+        CHECK(b.Tell().empty());
+    }
     // the file, with a line of a newer version
     CHECK(book.Changed() && !book.Changed());
     std::stringstream file;
@@ -1843,6 +1897,210 @@ int main(int argc, char** argv) {
         encounters = before, director.swap(common);
         for (size_t i = 0; i < 12; i++) At<u8*>(list.data(), 0x28 * i) = &encounters[0x100 * i];
         for (u32 i = 200; i < 223; i++) At<u8*>(w, kComponents + 16 * (size_t)i) = nullptr;
+    }
+
+    {  // the setting VarmisGuest: seen after a time on the bike, woken by her, beaten or left; the story's stage stays
+        using V = VarmisState;
+        namespace set = port::settings;
+        const auto marks = sMarks;
+        sMarks.clear(), At<int>(sMap, 0x78) = 0;
+        const Guid valley = kValley;
+        const int kept = g.Var(kHunts);
+        gHunt = -1, gVarmis = {}, gDare.race.Stop();
+        g.Enter(kValley);
+        // the variable of his stage is kept with the desert
+        std::vector<u8> own(0x24);
+        const bool visited = RoomRecord(w, kValley);
+        if (!visited) g.Visit(kValley);
+        for (int i = 0; i < At<int>(g.table.data(), 0); i++)
+            if (kValley.Is(&g.records[0x28 * (size_t)i])) At<u8*>(g.records.data(), 0x28 * (size_t)i + 0x20) = own.data(), At<int>(g.records.data(), 0x28 * (size_t)i + 0x18) = 1;
+        std::memcpy(own.data(), kVarmisStage.bytes, 16);
+        int& stage = *Variable(w, kVarmisStage, kValley);
+        stage = 6, g.Var(kVarmisCell) = 1;
+        std::vector<u8> varmis(0x300), info(0x20), piece(0x100), far(0x100), stone(0x40), other(0x40);
+        std::vector<float> at(16), away(16);
+        std::memcpy(&info[0x10], kVarmisDirector.bytes, 16);
+        At<u8*>(varmis.data(), 0x10) = info.data(), At<u32>(varmis.data(), kHandle) = 0x40000 + 300;
+        std::vector<u8> room(0x40);
+        std::memcpy(&room[kRoomGuid], valley.bytes, 16);
+        const auto place = [&](std::vector<u8>& entity, std::vector<u8>& part, std::vector<float>& m, u32 i, float x) {
+            At<u8*>(entity.data(), 0x90) = room.data(), At<float*>(entity.data(), 0x38) = m.data(), m[3] = x, m[11] = 600;
+            At<u32>(part.data(), kHandle) = 0x40000 + i, At<u8*>(part.data(), 0x20) = entity.data(), At<u8*>(w, kComponents + 16 * (size_t)i) = part.data();
+        };
+        place(piece, stone, at, 301, 1620), place(far, other, away, 302, 1900);
+        std::vector<u8> point(0x100), swim(0x40);
+        std::vector<float> ring(16);
+        u32 kind[] = {kSwimPoint};
+        place(point, swim, ring, 303, 1900), At<int>(point.data(), 0xE8) = 1, At<u32*>(point.data(), 0xF0) = kind, ring[7] = 5;
+        sArena[3] = 1640, sArena[7] = -75, sArena[11] = 620;
+        std::vector<u8> shows(0x40), hides(0x40), shown(0x40), hidden(0x40);  // the relays of his bar
+        std::memcpy(&shown[0x10], kVarmisShows.bytes, 16), std::memcpy(&hidden[0x10], kVarmisHides.bytes, 16);
+        At<u8*>(shows.data(), 0x10) = shown.data(), At<u8*>(hides.data(), 0x10) = hidden.data();
+        At<u32>(shows.data(), kHandle) = 0x40000 + 304, At<u32>(hides.data(), kHandle) = 0x40000 + 305;
+        At<u8*>(w, kComponents + 16 * 304) = shows.data(), At<u8*>(w, kComponents + 16 * 305) = hides.data();
+        const auto her = [&](float x, float z) { At<double>(g.body.data(), 0x28) = x, At<double>(g.body.data(), 0x38) = z; };
+        const auto step = [&](float seconds) {
+            gTold -= 20000;
+            __wrap__Z11Init135E82CP10Obj135E82CPhf(varmis.data(), w, seconds);
+            VarmisFrame(w);
+        };
+        const auto message = [&] {
+            std::vector<u8> m(0x60);
+            At<u32>(m.data(), 0x40) = 0x310C5931;
+            __wrap__Z11Init135E4DCP10Obj135E4DCmPhmmmmmff(varmis.data(), w, m.data(), 0, 0, 0, 0, 0, 0, 0);
+        };
+        mp4x_weather(valley.bytes, true, false, 1000000);
+        her(0, 0), At<double>(g.body.data(), 0x30) = 3;
+        port::bikeradio::sRides = true;
+        step(1), message();
+        CHECK(!gVarmis.director && sVarmisTold == 1 && !VarmisOurs(&stage, &g.Var(kVarmisCell)));  // off
+        set::SetPosition(set::VarmisGuest, 1);
+        for (const int story : {-1, 0, 3, 5}) {
+            stage = story;
+            CHECK(mp4x_varmis_loads(&stage, &g.Var(kVarmisCell), nullptr) == (stage < 1 ? 2 : 0));
+        }
+        stage = 6, g.Var(kVarmisCell) = 0;
+        CHECK(!mp4x_varmis_loads(&stage, &g.Var(kVarmisCell), nullptr) && !mp4x_varmis_loads(nullptr, nullptr, nullptr));
+        g.Var(kVarmisCell) = 1;
+        CHECK(mp4x_varmis_loads(&stage, &g.Var(kVarmisCell), nullptr));
+        sVarmisStage = &stage;
+        __wrap_Fn_7100B393BC(varmis.data(), w);
+        CHECK(sVarmisRead == 1 && stage == 6);  // he is switched on as if the story still had him
+        port::message::sTold.clear();
+        At<int>(varmis.data(), kVarmisPhase) = 5, varmis[kVarmisState] = 10;
+        step(1), message();
+        CHECK(gVarmis.step == V::Sleeps && varmis[kVarmisState] == kWaits && At<int>(varmis.data(), kVarmisPhase) == 1 && At<int>(varmis.data(), kVarmisZone) == -1 && sVarmisTold == 1);
+        CHECK(gVarmis.due >= kFirstSeen * 0.7f && gVarmis.due <= kFirstSeen * 1.5f);
+        // on foot no time goes by; during a race, a bounty or a scene neither
+        port::bikeradio::sRides = false, step(5000);
+        port::bikeradio::sRides = true, gHunt = 1, step(5000), gHunt = -1;
+        sScene = true, step(5000), sScene = false;
+        CHECK(gVarmis.rode < 2 && gVarmis.step == V::Sleeps);
+        // rocks everywhere: no place is good
+        sWalls = true, gVarmis.due = 10;
+        for (int i = 0; i < 300; i++) step(1);
+        CHECK(gVarmis.step == V::Sleeps && gVarmis.tries > 50 && sMarks.empty());
+        sWalls = false;
+        for (int i = 0; i < 300 && gVarmis.step == V::Sleeps; i++) step(1);
+        const float x = gVarmis.at[0], z = gVarmis.at[2], d = std::hypot(x, z);
+        CHECK(gVarmis.step == V::Seen && d >= 700 && d <= 2400 && gVarmis.at[1] == 3 && Told(Line("R_VarmisSeen")) && sMarks.size() == 1 && sMarks.begin()->second.symbol == kSkull);
+        // his arena came along, what is far from it did not
+        CHECK(std::fabs(at[3] - (x - 20)) < 0.01f && std::fabs(at[7] - 78) < 0.01f && away[3] == 1900 && std::fabs(ring[3] - (x + 260)) < 0.01f && ring[7] == 5 && At<float>(varmis.data(), kVarmisPlace) == x);
+        // he waits; she comes; he is told that she is there
+        step(1);
+        CHECK(At<int>(varmis.data(), kVarmisZone) == -1);
+        her(x + 100, z), step(1);
+        CHECK(gVarmis.step == V::Hunts && VarmisHunts() && At<int>(varmis.data(), kVarmisZone) == 1 && Told(Line("R_VarmisNear")));
+        sRelay = nullptr, step(1);
+        CHECK(!sRelay);
+        varmis[kVarmisState] = kHuntsNow, step(1);
+        CHECK(At<int>(varmis.data(), kVarmisZone) == 0 && sRelay == shows.data());  // his bar, at once
+        sRelay = nullptr, step(1);
+        CHECK(!sRelay);  // and only once
+        const u8* self = PlayerEntity(w);
+        g.Var(kHunts) = 0;
+        CHECK(VarmisHarder(w, self) == 1);
+        // she rides away: no reward, no mark; he sleeps again
+        sAdded = 0, varmis[kVarmisState] = kGoes, step(1);
+        CHECK(gVarmis.step == V::Sleeps && !sAdded && Told(Line("R_VarmisLeft")) && sRelay == hides.data() && sMarks.begin()->second.symbol == -1 && gVarmis.due > kFirstSeen);
+        // something of the desert that lies at his place does not come along to the next one
+        away[3] = gVarmis.at[0] + 5, away[11] = gVarmis.at[2], her(0, 0), gVarmis.due = 0, varmis[kVarmisState] = kWaits;
+        const float lies = away[3];
+        for (int i = 0; i < 300 && gVarmis.step == V::Sleeps; i++) step(1);
+        CHECK(gVarmis.step == V::Seen && away[3] == lies && std::fabs(ring[3] - (gVarmis.at[0] + 260)) < 0.01f);
+        // beaten: the story's stage is as before, the paint only once, the crystals more for the first time
+        CHECK(!set::Value(set::VarmisWon) && set::LastPosition(set::BikePaint) == 10);
+        const auto win = [&] {
+            gVarmis = {}, varmis[kVarmisState] = kWaits;
+            step(1), gVarmis.due = 0;
+            for (int i = 0; i < 300 && gVarmis.step == V::Sleeps; i++) step(1);
+            her(gVarmis.at[0], gVarmis.at[2]), step(1);
+            port::message::sTold.clear(), sAdded = 0;
+            varmis[kVarmisState] = kHuntsNow, step(1), sRelay = nullptr;
+            At<int>(varmis.data(), kVarmisPhase) = 4, stage = 4, step(1), step(1);
+            CHECK(!sRelay);  // the game takes the bar away itself
+            CHECK(gVarmis.step == V::Over && stage == 6 && Told(std::to_string((int)sAdded)));
+            her(0, 0);
+            return (int)sAdded;
+        };
+        CHECK(win() == kVarmisPay + kVarmisFirst && Told(Line("R_VarmisPaint")) && set::Value(set::VarmisWon) == 1 && set::LastPosition(set::BikePaint) == 11);
+        CHECK(win() == kVarmisPay && !Told(Line("R_VarmisPaint")) && g.Var(kHunts) == 2 << kWinBits);
+        gVarmis.step = V::Hunts;
+        CHECK(VarmisHarder(w, self) == (self ? 1.5f : 1.0f));
+        win(), win();
+        CHECK(g.Var(kHunts) == 3 << kWinBits);  // bits beside the others, no more than 3
+        {  // the heralds: before the Great Mines, without a mark, a bar or harm to him, and nothing of them in the save
+            const int keys[] = {g.Var(kVoltKey), g.Var(kIceKey), g.Var(kFlareKey), g.Var(kMineKey)}, cell = g.Var(kVarmisCell);
+            g.Var(kVoltKey) = g.Var(kIceKey) = g.Var(kFlareKey) = g.Var(kMineKey) = 0, g.Var(kVarmisCell) = 0, stage = -1;
+            CHECK(mp4x_varmis_loads(&stage, &g.Var(kVarmisCell), &g.Var(kMineKey)) == 2);
+            __wrap_Fn_7100B393BC(varmis.data(), w);
+            CHECK(sVarmisRead == 1 && stage == -1);
+            const auto marked = [&] { return std::count_if(sMarks.begin(), sMarks.end(), [](const auto& m) { return m.second.symbol == kSkull; }); };
+            const auto comes = [&] {
+                gVarmis.due = 0, varmis[kVarmisState] = kWaits, her(0, 0), sRelay = nullptr, port::message::sTold.clear();
+                for (int i = 0; i < 400 && gVarmis.step == V::Sleeps; i++) step(1);
+                CHECK(gVarmis.early && gVarmis.step == V::Hunts && At<int>(varmis.data(), kVarmisZone) == 1 && Told(Line("R_VarmisTrace")) && !marked());
+                varmis[kVarmisState] = kHuntsNow, step(1);
+                return (float)std::hypot(gVarmis.at[0], gVarmis.at[2]);
+            };
+            gVarmis = {}, varmis[kVarmisState] = kWaits, step(1);
+            CHECK(gVarmis.early && gVarmis.due <= kFirstTrace * 1.5f);
+            g.Var(kVoltKey) = 1;  // she has that one with the bike
+            At<int>(shown.data(), 0x30) = 3;
+            float d = comes();
+            CHECK(!At<int>(shown.data(), 0x30));  // his own timer shows no bar
+            CHECK(!gVarmis.chases && d >= kTraceNear && d <= kTraceFar);  // only seen
+            for (int i = 0; i < (int)kTraceFor; i++) step(1);
+            CHECK(varmis[kVarmisState] == kGoes);
+            step(1);
+            CHECK(At<int>(shown.data(), 0x30) == 3);
+            CHECK(gVarmis.step == V::Sleeps && !Told(Line("R_VarmisTraceEnds")) && !sRelay && stage == -1);
+            g.Var(kIceKey) = 1, d = comes();
+            CHECK(gVarmis.chases && d >= kChaseNear && d <= kChaseFar && At<int>(varmis.data(), kVarmisZone) == 0 && !sRelay);
+            CHECK(VarmisHarder(w, self) == (self ? 0.25f : 1.0f));
+            // a hit does him no harm, but he leaves
+            std::vector<u8> bodyOf(0x100), part(0x40), hisRoom(0x40);
+            u32 nobody = ~0u;
+            std::memcpy(&hisRoom[kRoomGuid], kVarmisRoom.bytes, 16), At<u8*>(bodyOf.data(), 0x90) = hisRoom.data(), At<u8*>(part.data(), 0x20) = bodyOf.data();
+            CHECK(!VarmisTakes(part.data(), w, reinterpret_cast<u8*>(&nobody)) && gVarmis.struck);
+            // while he is close to her he stays a little longer
+            std::vector<u8> onHim(0x40), named(0x40);
+            std::memcpy(&named[0x10], kVarmisBody.bytes, 16), At<u8*>(onHim.data(), 0x10) = named.data(), At<u8*>(onHim.data(), 0x20) = bodyOf.data();
+            At<u32>(onHim.data(), kHandle) = 0x40000 + 306, At<u8*>(w, kComponents + 16 * 306) = onHim.data();
+            float his[16] = {};
+            his[3] = 100, At<float*>(bodyOf.data(), 0x38) = his;
+            step(1), step(1);
+            CHECK(varmis[kVarmisState] == kHuntsNow);
+            his[3] = 450, step(1);
+            CHECK(varmis[kVarmisState] == kHuntsNow);
+            his[3] = 550, step(1);
+            CHECK(varmis[kVarmisState] == kGoes);
+            At<u8*>(w, kComponents + 16 * 306) = nullptr, step(1);
+            CHECK(gVarmis.step == V::Sleeps && Told(Line("R_VarmisTraceEnds")) && !gVarmis.struck);
+            comes();
+            // she rides on while he stirs: he comes after her
+            varmis[kVarmisState] = kStirs, At<float>(varmis.data(), kVarmisTimer) = 5, her(-1200, 0);
+            for (int i = 0; i < 400 && std::hypot(gVarmis.at[0] + 1200, gVarmis.at[2]) > kChaseFar; i++) step(0.01f);
+            CHECK(std::hypot(gVarmis.at[0] + 1200, gVarmis.at[2]) <= kChaseFar);
+            varmis[kVarmisState] = kHuntsNow;
+            for (int i = 0; i < (int)kChaseFor; i++) step(1);
+            step(1);
+            CHECK(gVarmis.step == V::Sleeps || varmis[kVarmisState] == kGoes);  // his time is over
+            stage = 1, step(1);  // the story has him
+            CHECK(!gVarmis.early && stage == 1 && !mp4x_varmis_loads(&stage, &g.Var(kVarmisCell), &g.Var(kMineKey)));
+            stage = -1, g.Var(kMineKey) = 1;
+            CHECK(!mp4x_varmis_loads(&stage, &g.Var(kVarmisCell), &g.Var(kMineKey)));
+            g.Var(kVoltKey) = keys[0], g.Var(kIceKey) = keys[1], g.Var(kFlareKey) = keys[2], g.Var(kMineKey) = keys[3], g.Var(kVarmisCell) = cell, stage = 6;
+        }
+        set::Reset(set::VarmisWon);
+        CHECK(set::Value(set::VarmisWon) == 1);  // a win stays
+        set::SetPosition(set::VarmisWon, 0), set::SetPosition(set::VarmisGuest, 0);
+        gVarmis = {}, g.Var(kHunts) = kept, sMarks = marks, At<int>(sMap, 0x78) = (int)marks.size();
+        for (int i = 0; i < At<int>(g.table.data(), 0); i++)
+            if (kValley.Is(&g.records[0x28 * (size_t)i])) At<u8*>(g.records.data(), 0x28 * (size_t)i + 0x20) = nullptr, At<int>(g.records.data(), 0x28 * (size_t)i + 0x18) = 0;
+        if (!visited) At<int>(g.table.data(), 0) = --g.known;
+        for (u32 i = 300; i < 306; i++) At<u8*>(w, kComponents + 16 * (size_t)i) = nullptr;
+        port::bikeradio::sRides = false;
     }
 
     {  // the setting Horde

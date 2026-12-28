@@ -1,8 +1,7 @@
 // The script DroneSwarmMCU_TryHeckle: sends its state with a certain chance, and starts to wait for the next time.
 // Names are guesses.
 #include "ui/Component.h"
-
-f32 RandomUnit(u32* seed);  // 0x7100842034
+#include "util/Random.h"
 
 struct HeckleProps {
     u8 _00[0x48];

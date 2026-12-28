@@ -1,14 +1,10 @@
 // Game info block in the static arena, written at the end of RegisterDefaultModule. Names are
 // guesses.
 #include "types.h"
-
-inline void* operator new(size_t, void* where) noexcept {
-    return where;
-}
-
-extern "C" void* memset(void* dst, int value, size_t size);
-
-void* StaticAlloc(size_t size);  // 0x710097CDD0, src/main/AppServices.cpp
+#include "memory/StaticAlloc.h"
+#include "util/CString.h"
+#include "util/FormatString.h"
+#include "util/PlacementNew.h"
 
 struct GameInfo {
     GameInfo() {
@@ -25,7 +21,6 @@ SIZE_ASSERT(GameInfo, 0x328);
 extern GameInfo* gGameInfo;  // 0x710187C9A0
 extern const char* gGameName;  // 0x7101874D60
 
-int FormatString(char* buf, u32 size, const char* fmt, ...);  // 0x7100373270
 bool IsValidGameName(const char* name) __asm__("Fn_710097E1CC");  // jump thunk, src/auto
 
 void InitGameInfo();  // 0x710097E130

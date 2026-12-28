@@ -3,16 +3,12 @@
 // vector of keyed references with room for one inline). The invalid id gets slot -2. The other copy of
 // this code (dupes.py) is the same constructor for another registry type. Names are guesses.
 #include "types.h"
+#include "nn/os.h"
 #include "util/Bytes.h"
 #include "util/KeyedSharedPtr.h"
 #include "util/Heap.h"
-
-namespace nn::os {
-void YieldThread();
-}
-
-struct FrameTiming;
-void WaitForLock(FrameTiming* timing);  // 0x7100057E44
+#include "util/PlacementNew.h"
+#include "util/SpinWait.h"
 
 struct [[gnu::packed, gnu::aligned(4)]] Id108120 {
     u64 lo, hi;
@@ -27,10 +23,6 @@ struct SlotItem {
     }
 };
 static_assert(sizeof(SlotItem) == 0x38);
-
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
 
 struct Slot {
     u32 mUnk00;                   // 0x00

@@ -1,5 +1,6 @@
 // Tells an object's listener whether it is visible: whether it is alive, but alive objects that are neither
 // forced nor shown take a fallback flag instead. Names are guesses.
+#include "game/ComponentState.h"
 #include "types.h"
 
 struct Listener {
@@ -10,7 +11,7 @@ struct Listener {
 
 struct Object {
     u8 _000[0x1C];
-    u8 mState;            // 0x1C
+    u8 mFlags;            // 0x1C
     u8 _01D[0x80 - 0x1D];
     u8 mSource[8];        // 0x80
     Listener* mListener;  // 0x88
@@ -25,7 +26,7 @@ void NotifyVisible(Object* o) __asm__("_Z19NotifyVisible617978P12Object617978");
 
 // 0x7100617978
 void NotifyVisible(Object* o) {
-    bool alive = (o->mState & 0xF8) == 0xD8;
+    bool alive = IsActiveState(o->mFlags);
     bool visible = alive;
     if (!o->mForce && !(!alive | (o->mShown != 0)))
         visible = o->mFallback != 0;

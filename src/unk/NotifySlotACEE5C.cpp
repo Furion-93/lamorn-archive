@@ -1,5 +1,6 @@
 // Tells a listener about an object, with whether its first active slot differs from the default one
 // (work3). Names are guesses.
+#include "game/ComponentState.h"
 #include "types.h"
 #include "util/Opaque.h"
 
@@ -17,7 +18,7 @@ struct Listener {
 
 struct Object {
     u8 unk00[0x1C];
-    u8 mKind;  // 0x1C
+    u8 mFlags;  // 0x1C
     u8 unk1D[0x40 - 0x1D];
     u8 mData[8];                  // 0x40
     Listener* mListener;    // 0x48
@@ -45,7 +46,7 @@ void NotifySlot(Object* o) __asm__("_Z16NotifySlotACEE5CP9ObjACEE5C");  // 0x710
     else  // count 1
         s = (o->mSlots[3].mFlags & 0x40) ? &o->mSlots[3] : def;  // count 1
     bool changed;
-    if ((o->mKind & 0xF8) == 0xD8)  // count 5
+    if (IsActiveState(o->mFlags))  // count 5
         changed = *(u8*)def != 0 && s != def;  // count 10000
     else  // count 100000
         changed = false;  // count 5

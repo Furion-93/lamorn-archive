@@ -1,18 +1,9 @@
 // World-space center of an object's shape bounds: the shape's local box moved by the object's position
 // relative to its origin (both kept as doubles). Names are guesses.
+#include "math/Box.h"
 #include "math/Types.h"
-
-struct Box {
-    Vec3 mMin;  // 0x00
-    Vec3 mMax;  // 0x0C
-};
-
-struct Shape {
-    virtual void _v00();
-    virtual void _v08();
-    virtual void _v10();
-    virtual Box GetBox() const;  // 0x18
-};
+#include "math/VectorMath.h"
+#include "unk/ShapeBounds.h"
 
 struct Object {
     u8 _00[0x28];
@@ -34,5 +25,5 @@ Vec3 Object::BoundsCenter() const {
     f32 ox = (f32)dx, oy = (f32)dy, oz = (f32)dz;
     Vec3 lo = {b.mMin.x + ox, b.mMin.y + oy, b.mMin.z + oz};
     Vec3 hi = {b.mMax.x + ox, b.mMax.y + oy, b.mMax.z + oz};
-    return {(lo.x + hi.x) * 0.5f, (lo.y + hi.y) * 0.5f, (lo.z + hi.z) * 0.5f};
+    return (lo + hi) * 0.5f;
 }

@@ -3,20 +3,9 @@
 // reference. The header declares them as returning ResHandle (same layout), which has no adopting
 // constructor, so it is not included here. Names are guesses.
 #include "main/MainLoop.h"
-
-inline void* operator new(size_t, void* where) noexcept {
-    return where;
-}
-void* operator new(size_t size, const char* tag, void* heap);  // 0x710001B840
-void* AllocTagged(size_t size, int flags, int unk, size_t align, const char* tag, const void* heap);  // 0x71000223E4
-
-// ResHandle that takes over the first reference
-struct AdoptedHandle {
-    ~AdoptedHandle();
-
-    void* mData;
-    RefCounted* mObj;
-};
+#include "memory/Alloc.h"
+#include "render/AdoptedHandle.h"
+#include "util/PlacementNew.h"
 
 // the block: reference count, then the object
 template <typename T>
@@ -123,9 +112,6 @@ struct JobQueue {
     u64 unk[10];
 };
 
-// the three containers of RenderConfigShared, sized for the same count
-void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
-
 struct ConfigEntry {
     ConfigEntry() {
         mObj = &gNullResource;
@@ -219,7 +205,6 @@ AdoptedHandle MakeJobQueueAligned() {
 AdoptedHandle MakeRenderConfigShared() {
     return NewOnHeap<RenderConfigShared>(2);
 }
-
 
 // 0x7100911254
 RenderConfigShared::RenderConfigShared(u32 count) : mTableA(count), mSlots(count) {

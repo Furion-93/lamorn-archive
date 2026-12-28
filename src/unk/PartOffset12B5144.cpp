@@ -4,9 +4,9 @@
 // with the transform's translation moved along its y and z axes (z mirrored for kind 4); other kinds
 // give zero. Names are guesses.
 #include "math/Types.h"
+#include "math/VectorMath.h"
+#include "util/CString.h"
 #include "util/Product.h"
-
-extern "C" void* memcpy(void* dst, const void* src, size_t n);
 
 struct Part {
     u8 unk00[0x68];
@@ -66,7 +66,7 @@ Vec3 PartOffset(Object* self, s32 kind, void* ctx, const Matrix34* mtx) {
         }
         Part* third = parts->mThird;
         Vec3 b = PartOffset12B5610(ctx, &moved, third->mA, third->mB);
-        return {a.x + b.x, a.y + b.y, a.z + b.z};
+        return a + b;
     }
     default:
         return {0.0f, 0.0f, 0.0f};

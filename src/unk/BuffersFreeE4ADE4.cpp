@@ -1,7 +1,6 @@
 // Frees three buffers of an object and drops its counted reference. Names are guesses.
+#include "memory/Alloc.h"
 #include "types.h"
-
-void Free(void* ptr);  // 0x7100002A38
 
 class Counted {
 public:

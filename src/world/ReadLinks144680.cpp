@@ -4,18 +4,11 @@
 // Init145620). Both tables grow by doubling (at least 4). Names are guesses.
 #include "game/EntityHandle.h"
 #include "game/InputStream.h"
+#include "stream/StreamGuid.h"
 #include "util/KeyedSharedPtr.h"
-
-struct StreamGuid {
-    u32 data1;
-    u16 data2;
-    u16 data3;
-    u8 data4[8];
-};
 
 extern const StreamGuid kNullGuid __asm__("g_71013CE3B0");  // 0x71013CE3B0
 
-void ReadGuid(StreamGuid* out, CInputStream* in) __asm__("Fn_7100144F8C");
 void ReadChunkHeader(u8* out, CInputStream* in) __asm__("Fn_71000FE854");
 
 // a keyed reference made from the readers' results by a converting copy

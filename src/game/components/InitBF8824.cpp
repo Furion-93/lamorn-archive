@@ -5,6 +5,7 @@
 // Status M (tools/synth/InitBF8824.py: REAL-EQUAL 93 %, 13/13 breaks caught): the original keeps each
 // lookup key in a register and lays the loop over the links out after the first lookup.
 #include "game/ComponentCallbacks.h"
+#include "game/ComponentTypes.h"
 #include "unk/ParamSet.h"
 
 struct Config {
@@ -66,15 +67,15 @@ void Activate(ComponentBF8824* self, EntityWorld* world) {  // hot
     }
     {
         ParamSlot slots[4] = {
-            {0x97422C3F, &self->mHandleD, false},
+            {kTypePosture, &self->mHandleD, false},
             {0x51422A18, &self->mHandleE, false},
-            {0x49ECFCA2, &self->mHandleF, false},
+            {kTypePathFollower, &self->mHandleF, false},
             {0xC8308724, &self->mHandleG, false},
         };
         for (s32 i = 0; i < 4; i++) {
             if (slots[i].mKey != 0)
                 *slots[i].mDst = entity->Lookup(slots[i].mKey);
-            if (slots[i].mRequired && *slots[i].mDst == 0xFFFFFFFF)
+            if (slots[i].mRequired && *slots[i].mDst == kNullHandle)
                 break;
         }
     }

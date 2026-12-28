@@ -12,11 +12,9 @@
 // guesses.
 #include "jobs/UnpackJobs.h"
 #include "util/KeyedSharedPtr.h"
+#include "util/VirtualSlots.h"
 
-struct FileRead {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
+struct FileRead : VirtualSlots<3> {
     virtual bool IsDone();  // 0x18
 };
 

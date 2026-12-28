@@ -1,11 +1,8 @@
 // Move constructor of a record with a name string, two self-linked members (MoveSelfLinked) and
 // plain trailing data. Names are guesses.
 #include "types.h"
+#include "unk/SelfLinked.h"
 #include "util/EmptyText.h"
-
-struct SelfLinked;
-void MoveSelfLinked(SelfLinked* dst, SelfLinked* src)
-    __asm__("_Z20MoveSelfLinked5F1C20P16SelfLinked5F1C20S0_");  // 0x71005F1C20
 
 struct Tail {
     u64 mA;

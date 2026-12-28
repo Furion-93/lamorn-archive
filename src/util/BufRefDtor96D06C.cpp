@@ -1,9 +1,8 @@
 // Destroys a buffer + reference pair: releases the reference at +0x18, then frees the buffer at +0x08.
 // Names are guesses.
 #include "main/Module.h"
+#include "memory/Alloc.h"
 #include "util/RefCounted.h"
-
-void Free(void* ptr);
 
 struct BufRef {
     u64 mUnk00;

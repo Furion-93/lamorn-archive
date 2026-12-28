@@ -1,11 +1,7 @@
 // Returns a binary tree's nodes to a small fixed pool (0x70 bytes of blocks with an 8-byte header that
 // links the free ones); nodes outside the pool are left alone. Names are guesses.
 #include "types.h"
-
-struct TreeNode {
-    TreeNode* mLeft;   // 0x0
-    TreeNode* mRight;  // 0x8
-};
+#include "util/TreeNode.h"
 
 struct PoolBlock {
     PoolBlock* mNext;  // 0x0

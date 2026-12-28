@@ -1,13 +1,7 @@
 // ReleaseDeferred: work off the deferred releases while the step has time left.
 #include "game/DeferredRelease.h"
 #include "main/TickInfo.h"
-
-namespace nn::os {
-struct Tick {
-    s64 value;
-};
-Tick GetSystemTick();
-}  // namespace nn::os
+#include "nn/os.h"
 
 static inline bool TimeUp(s64 start, const TimeLeft& left) {
     return left.mValid && gTickInfo.secondsPerTick * (f32)(nn::os::GetSystemTick().value - start) >= left.mSeconds;

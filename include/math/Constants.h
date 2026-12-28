@@ -14,5 +14,6 @@ extern const f32 kRadToDeg __asm__("g_71013BE4D4");  // 180 / pi
 
 // what counts as zero
 extern const f32 kEpsilon __asm__("g_71013BEEAC");      // 1e-5
-extern const f32 kNearEpsilon __asm__("g_71013BEE0C");  // 1e-4
+extern const f32 kNearEpsilon __asm__("g_71013BEE0C");  // 1e-4, places closer than this are the same
 extern const f32 kMinLengthSq __asm__("g_71013BE960");  // 1e-28, a vector with a smaller square cannot be normalized
+extern const f32 kMinWallUp __asm__("g_71013BE8B0");    // -0.70710677, minus the cosine of 45 degrees

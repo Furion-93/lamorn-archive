@@ -5,6 +5,7 @@
 // equiv (tools/synth/ProximitySlotsF0E4EC.py, the handler a natively run copy): 0 differences at 100 % / 100 %; weak
 // notes on the stack behind the message.
 #include "camera/View.h"
+#include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityLookup.h"
 #include "game/MatrixOwner.h"
@@ -12,7 +13,6 @@
 #include "ui/MessageRecord.h"
 #include "world/RoomManager.h"
 
-static constexpr u32 kAlwaysOnClass = 0x351763D9;  // is left as it is; it has a distance limit of its own
 static constexpr s32 kActivateComponent = 'ACMP';
 static constexpr s32 kDeactivateComponent = 'ICMP';
 
@@ -45,7 +45,7 @@ void TickPlacement(EntityBase* widget, EntityWorld* world)
 }
 
 [[gnu::always_inline]] static inline bool WasActive(const EntityBase* entity) {
-    return (entity->mFlags & 0x98) == 0x98;
+    return (entity->mFlags & kComponentSwitchedOn) == kComponentSwitchedOn;
 }
 
 // the position of the camera that is used now
@@ -61,7 +61,7 @@ void TickPlacement(EntityBase* widget, EntityWorld* world)
     const EntityComponents* components = (const EntityComponents*)entity;
     for (const u32 *it = components->mHandles, *end = it + components->mNumHandles; it != end; ++it) {
         EntityBase* component = FindLiveEntity(world, *it);
-        if (!component || component->GetTypeId() == kAlwaysOnClass)
+        if (!component || component->GetTypeId() == kTypeViewDistance)
             continue;
         u32 id = component->mHandle;
         PostMessage(((CEntityComponent*)component)->mEntity->calls, id, id, message, ConnectionArgs());

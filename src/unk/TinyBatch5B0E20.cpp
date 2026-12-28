@@ -1,6 +1,8 @@
 // Small leaf functions found by next.py (round 6). Names are guesses.
 #include "game/EntityHandle.h"
 #include "types.h"
+#include "unk/NotifyTarget.h"
+#include "util/U64Pair.h"
 
 // --- 0x71005B0E20: eight bools packed into the low bits of a word
 struct Bools {
@@ -29,10 +31,6 @@ u32 BitRange(s32 first, s32 last) __asm__("_Z14BitRange628920ii");  // 0x7100628
 
 // --- 0x71005B2D4C: stores 16 bytes (+0x1E0) into the audio slot a handle refers to, if it is live
 // slots indexed from gAudioSlotCount (0x7101833118): the handle at +0x08, the pair at +0x1E8
-struct Pair {
-    u64 a, b;
-};
-
 // the part of a slot from its handle on
 struct SlotBody {
     u32 mHandle;  // 0x000
@@ -94,12 +92,6 @@ void Holder::SetOpt(const Opt& o) {
 
 // --- 0x71007E0910: tells the first target (+0x48, value +0x40, vtable +0x10) whether an object with
 // all of the kind bits 0x98 (+0x1C) has a level (+0x80) above its owner's (+0x30 -> +0x08)
-struct Target {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Set(void* value, bool flag);  // +0x10
-};
-
 struct Owner {
     u8 _00[0x08];
     s32 mLevel;  // 0x08

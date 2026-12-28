@@ -9,9 +9,7 @@
 #include "ui/MessageRecord.h"
 #include "ui/SliderComponent.h"
 #include "util/Heap.h"
-
-extern "C" int __cxa_guard_acquire(u64* guard);
-extern "C" void __cxa_guard_release(u64* guard);
+#include "util/StaticGuard.h"
 
 extern u8 vt_CMenuItem[] __asm__("g_71017DDAC8");             // 0x71017DDAC8
 extern u8 vt_ItemStateValue[] __asm__("g_71017E1848");        // 0x71017E1848
@@ -59,12 +57,12 @@ u32 GetComponentOfType(EntityInfo* entity, u32 type)
     mInactiveState = kNoState;
     mInputDisabled = 1;
     mShown = 1;
-    mWidget = 0xFFFFFFFF;
+    mWidget = kNullHandle;
     mHeldInput = kNoRef;
     mActivatedTime = 0.0f;
     mMoveDelay = 0.0f;
     mUnlisted = false;
-    mFocusTarget = 0xFFFFFFFF;
+    mFocusTarget = kNullHandle;
     mFocusMoveDelay = 0.0f;
     mStateComponents.mCount = kNumStates;
     __builtin_memset(mStateComponents.mItems, 0, sizeof(mStateComponents.mItems));
@@ -328,7 +326,7 @@ void CMenuItem::Tick(StateContext* ctx, f32 dt) {
 
 // 0x710102AD00
 [[gnu::noinline]] bool CMenuItem::IsPointerOver(StateContext* ctx, const f32* position) {
-    EntityBase* widget = mWidget != 0xFFFFFFFF ? FindAliveEntity((EntityWorld*)ctx, mWidget) : nullptr;
+    EntityBase* widget = mWidget != kNullHandle ? FindAliveEntity((EntityWorld*)ctx, mWidget) : nullptr;
     CMenuItemArea* area = CastToArea(widget);
     return area && area->IsInside(position);
 }
@@ -364,7 +362,7 @@ void CMenuItem::Tick(StateContext* ctx, f32 dt) {
         if (__builtin_fabsf(mMoveDelay) >= kEpsilon)
             return 0;
         mFocusTarget = FindFocusable(ctx, action, mId);
-        if (mFocusTarget == 0xFFFFFFFF)
+        if (mFocusTarget == kNullHandle)
             return kResultBlocked;
         mFocusMoveDelay = pressed ? mProps->mFirstMoveDelay : mProps->mMoveDelay;
         switch (action.mDirection) {
@@ -413,7 +411,7 @@ void CMenuItem::Tick(StateContext* ctx, f32 dt) {
 // 0x71009A90FC
 [[gnu::noinline]] CMenuItem* GetMenuItem(StateContext* ctx, ItemHandle handle) {  // hot
     EntityBase* item;
-    if (handle.mValue == 0xFFFFFFFF || !(item = FindAliveEntity((EntityWorld*)ctx, handle.mValue)) ||
+    if (handle.mValue == kNullHandle || !(item = FindAliveEntity((EntityWorld*)ctx, handle.mValue)) ||
         item->GetTypeId() != kTypeMenuItem)
         item = nullptr;  // cold
     return (CMenuItem*)item;
@@ -434,17 +432,17 @@ void CMenuItem::Tick(StateContext* ctx, f32 dt) {
 // 0x71009A9004
 [[gnu::noinline]] u32 CMenuItem::FindFocusable(StateContext* ctx, MenuItemAction action, ItemHandle start) {  // hot
     if (action.mTarget == kNullHandle || action.mTarget == start.mValue)
-        return 0xFFFFFFFF;
+        return kNullHandle;
     CMenuItem* item = GetMenuItem(ctx, action.mTarget);
     if (!item)
-        return 0xFFFFFFFF;
+        return kNullHandle;
     if (item->mState == kNormal)
         return action.mTarget;
     if (item->mState == kState5 && item->mProps->mNavigableWhenDisabled)  // cold
         return action.mTarget;  // cold
     MenuItemAction next;
     if (!item->FindAction(action, &next))
-        return 0xFFFFFFFF;
+        return kNullHandle;
     return FindFocusable(ctx, next, start);
 }
 
@@ -455,7 +453,7 @@ void CMenuItem::Tick(StateContext* ctx, f32 dt) {
         ItemHandle sender = mId;
         SetItemState(ctx, focused, sender, kNormal, 0.0f);
         SetItemState(ctx, mFocusTarget, sender, kFocused, mFocusMoveDelay);
-        mFocusTarget = 0xFFFFFFFF;
+        mFocusTarget = kNullHandle;
         mFocusMoveDelay = 0.0f;
     }
     return target;
@@ -515,7 +513,7 @@ void CMenuItem::Tick(StateContext* ctx, f32 dt) {
     EntityWorld* world = (EntityWorld*)ctx;
     for (u32 *it = components.mData, *end = it + components.mCount; it != end; it++) {
         CEntityComponent* component =
-            *it != 0xFFFFFFFF ? (CEntityComponent*)FindAliveEntity(world, *it) : nullptr;
+            *it != kNullHandle ? (CEntityComponent*)FindAliveEntity(world, *it) : nullptr;
         if (!component || !component->mEntity)
             continue;
         u32 handle = GetComponentOfType(component->mEntity, kTypeText);

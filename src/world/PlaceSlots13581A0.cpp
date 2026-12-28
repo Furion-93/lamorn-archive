@@ -6,9 +6,13 @@
 // the slots of returned values held before.
 #include <arm_neon.h>
 
+#include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityLookup.h"
 #include "game/MatrixOwner.h"
+#include "math/CMath.h"
+#include "math/MatrixMath.h"
+#include "math/Near.h"
 #include "math/Vectors.h"
 #include "ui/Component.h"
 #include "ui/ComponentLinks.h"
@@ -18,8 +22,6 @@
 extern u32 gDeactivate __asm__("g_7101AB6078");                // 0x7101AB6078, 'ICTV'
 extern u32 gActivate __asm__("g_7101AB6074");                  // 0x7101AB6074, 'ACTV'
 extern const f32 kSmallCosine __asm__("g_71013BEEAC");         // 0x71013BEEAC, 1e-5
-
-extern "C" float acosf(float);
 
 struct HudMark {
     u32 mType;  // 0x00, one bit
@@ -92,7 +94,7 @@ struct HudSprite {
     static constexpr s32 kNoFrame = -1;
 
     MatrixOwner* GetPlace() const { return (MatrixOwner*)mEntity; }
-    bool IsShown() const { return (((const EntityBase*)mEntity)->mFlags & 0xF8) == 0xD8; }
+    bool IsShown() const { return IsActiveState(((const EntityBase*)mEntity)->mFlags); }
     void Send(u32 message) const {
         PostMessage(mEntity->self->calls, mEntity->id, mEntity->self->id, message, ConnectionArgs());
     }
@@ -194,10 +196,6 @@ struct SharedTables {
     return HudSprite::kNoFrame;
 }
 
-[[gnu::always_inline]] static inline AudioVec3 GetTranslation(const Matrix34& m) {
-    return {m.m[0][3], m.m[1][3], m.m[2][3]};
-}
-
 [[gnu::always_inline]] static inline AudioVec3 GetEye(const HudView* view, bool usesOffset) {
     const Matrix34& eye = view->mEye;
     float32x4_t offset = vdupq_n_f32(0.0f);
@@ -225,7 +223,7 @@ struct VisibleArea {
         f32 width = mMaxX - mMinX;
         f32 height = mMaxY - mMinY;
         AudioVec3 dir = NormalizedInline(*pos);
-        f32 angle = acosf(vec::Clamp(dir.x, -1.0f, 1.0f));
+        f32 angle = acosf(vec::ClampSigned(dir.x));
         f32 length;
         if (__builtin_fabsf(dir.x) >= kSmallCosine && __builtin_fabsf(dir.y / dir.x) < height / width)
             length = width * 0.5f / FastCos(angle);  // at the left or right
@@ -240,17 +238,15 @@ struct VisibleArea {
 };
 
 [[gnu::always_inline]] static inline bool IsAlmost(const f32* values, f32 x, f32 y, f32 z) {
-    return __builtin_fabsf(x - values[0]) < __FLT_EPSILON__ && __builtin_fabsf(y - values[1]) < __FLT_EPSILON__ &&
-           __builtin_fabsf(z - values[2]) < __FLT_EPSILON__;
+    return IsNear(x, values[0], kFloatEpsilon) && IsNear(y, values[1], kFloatEpsilon) &&
+           IsNear(z, values[2], kFloatEpsilon);
 }
 
 [[gnu::always_inline]] static inline void MoveTo(MatrixOwner* entity, const AudioVec3& pos) {
     MatrixState* state = entity->mState;
     if (IsAlmost(state->mTranslation, pos.x, pos.y, pos.z))
         return;
-    state->mMatrix.m[0][3] = pos.x;
-    state->mMatrix.m[1][3] = pos.y;
-    state->mMatrix.m[2][3] = pos.z;
+    SetPositionOf(state->mMatrix, pos);
     state = entity->mState;
     state->mTranslation[0] = pos.x;
     state->mTranslation[1] = pos.y;
@@ -287,7 +283,7 @@ struct VisibleArea {
                     {0.0f, 1.0f, 0.0f, start.m[1][3] + mark->mPos.y},
                     {0.0f, 0.0f, 1.0f, depth + mark->mPos.z}}};
     Matrix34 placed = PlaceInHudSpace(world, &at, (flags & kUseEyeOffset) != 0);
-    AudioVec3 pos = GetTranslation(placed);
+    AudioVec3 pos = PositionOf(placed);
     const HudView* view = GetHudView(world);
     AudioVec3 eye = GetEye(view, (flags & kUseEyeOffset) != 0);
     HudPos seen = CrossHudPlane(&eye, &pos);
@@ -300,7 +296,7 @@ struct VisibleArea {
     seen.mPos.z = depth;
     MoveTo(entity, seen.mPos);
     if (flags & kScaleByDistance)
-        SetScale(sprite->GetPlace(), GetScale(self->mProps, pos, GetTranslation(view->mEye)));
+        SetScale(sprite->GetPlace(), GetScale(self->mProps, pos, PositionOf(view->mEye)));
     return true;
 }
 

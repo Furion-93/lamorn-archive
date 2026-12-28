@@ -1,5 +1,5 @@
 // build-flags: -fno-jump-tables
-// The boss Varmis (component kVarmisClass; the script Varmis_FinalizeDeathCinematicState gets here): sets its state, 1
+// The boss Varmis (component kTypeVarmis; the script Varmis_FinalizeDeathCinematicState gets here): sets its state, 1
 // to 13. Each state has steps of its own: it sends a state, resets or starts the slots of a component 0xA17D5F1F, lets
 // one of two effects (components 0x8FD0BA5E) start at its place, or loads and unloads the rooms of the fight. The phase
 // counts up during the fight. Names are guesses, except that of the boss. (Jump tables are off so that the compiled

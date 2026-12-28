@@ -2,6 +2,7 @@
 // bit 1 set) and copies 16 bytes from +0xC of the primary source (+0x828), or of the fallback
 // (+0x988) when there is none. Names are guesses.
 #include "types.h"
+#include "unk/InlineVec.h"
 
 struct DirtyByte {
     u32 mFlags;  // 0x00
@@ -12,8 +13,6 @@ struct DirtyByte {
         mFlags |= 2;
     }
 };
-
-typedef u64 U64Align4 __attribute__((aligned(4)));
 
 struct Words16 {
     U64Align4 mWords[2];

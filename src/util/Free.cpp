@@ -1,11 +1,10 @@
 // The global out-of-line Free and FormatString. Names are guesses.
+#include "util/FormatString.h"
 #include "util/Heap.h"
 #include "util/String.h"
 
 typedef __builtin_va_list va_list;
 extern "C" int vsnprintf(char* buf, size_t size, const char* fmt, va_list args);
-
-int FormatString(char* buf, u32 size, const char* fmt, ...);  // 0x7100373270
 
 // 0x7100002A38
 void Free(void* ptr) {

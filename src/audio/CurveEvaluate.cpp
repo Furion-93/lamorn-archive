@@ -2,10 +2,11 @@
 // Evaluation of the keyed curves (SoundCurve): cubic Hermite segments with a cache of the last
 // segment, and the pre/post-infinity modes outside the keys. Names are guesses.
 extern "C" double modf(double x, double* ip);
-extern "C" float fmodf(float x, float y);
 
 #include "audio/Curve.h"
+#include "math/CMath.h"
 #include "math/Constants.h"
+#include "math/Near.h"
 
 // the cache's segment polynomial: y = y0 + ((a t + b) t + c) t with t = x - x0
 struct CurveSegment {
@@ -24,8 +25,8 @@ static inline const CurveKey* Keys(const SoundCurve* curve) {
     return (const CurveKey*)curve->mKeys;
 }
 
-// the value of x before the first or after the last key: 1 = linear, 2 = repeat, 3 = repeat with offset,
-// 4 = oscillate
+// the value of x before the first or after the last key,
+// by SoundCurve::OutsideMode
 template <bool kInline>
 [[gnu::always_inline]] static inline f32 EvaluateOutsideT(const SoundCurve* curve, f32 x, bool before) {
     s32 n = curve->mCount;
@@ -35,7 +36,7 @@ template <bool kInline>
     s32 last = n - 1;
     f32 first = keys[0].x;
     f32 end = keys[last].x;
-    if (__builtin_fabsf(end - first) < kEpsilon)
+    if (IsNear(end, first, kEpsilon))
         return keys[0].y;
     f32 from = x <= end ? first : end;
     double cycles;
@@ -45,9 +46,9 @@ template <bool kInline>
     f32 at = offset;  // the place inside the keys that x stands for
     if (!before) {
         u8 mode = curve->mPostMode;
-        if (mode == 1) {
+        if (mode == SoundCurve::kLinear) {
             const CurveKey* k = keys;
-            if (keys[last].mFlags & 1) {
+            if (keys[last].mFlags & CurveKey::kTangentsOutdated) {
                 ComputeTangents(&keys[last], n >= 2 ? &keys[n - 2] : nullptr, nullptr);
                 k = Keys(curve);
             }
@@ -55,16 +56,16 @@ template <bool kInline>
                 return k[last].y;
             return k[last].y + ((x - end) * keys[last].mOut[1]) / keys[last].mOut[0];
         }
-        if (mode >= 2 && mode <= 4)
+        if (mode >= SoundCurve::kRepeat && mode <= SoundCurve::kOscillate)
             at = first + offset;
         // every other cycle runs backwards
-        if (mode == 4 && !(__builtin_fabsf(fmodf(count, 2.0f)) < kEpsilon))
+        if (mode == SoundCurve::kOscillate && !(__builtin_fabsf(fmodf(count, 2.0f)) < kEpsilon))
             at = end - offset;
     } else {
         u8 mode = curve->mPreMode;
-        if (mode == 1) {
+        if (mode == SoundCurve::kLinear) {
             const CurveKey* k = keys;
-            if (keys[0].mFlags & 1) {
+            if (keys[0].mFlags & CurveKey::kTangentsOutdated) {
                 ComputeTangents(&keys[0], nullptr, &keys[1]);
                 k = Keys(curve);
             }
@@ -72,17 +73,17 @@ template <bool kInline>
                 return k[0].y;
             return k[0].y - ((first - x) * keys[0].mIn[1]) / keys[0].mIn[0];
         }
-        if (mode >= 2 && mode <= 4)
+        if (mode >= SoundCurve::kRepeat && mode <= SoundCurve::kOscillate)
             at = end - offset;
-        if (mode == 4 && !(__builtin_fabsf(fmodf(count, 2.0f)) < kEpsilon))
+        if (mode == SoundCurve::kOscillate && !(__builtin_fabsf(fmodf(count, 2.0f)) < kEpsilon))
             at = first + offset;
     }
     f32 y;
     [[clang::always_inline]] y = curve->Evaluate(at, nullptr);
     if (!before) {
-        if (curve->mPostMode == 3)
+        if (curve->mPostMode == SoundCurve::kRepeatWithOffset)
             y = y + (Keys(curve)[last].y - Keys(curve)[0].y) * count;
-    } else if (curve->mPreMode == 3) {
+    } else if (curve->mPreMode == SoundCurve::kRepeatWithOffset) {
         y = y - (Keys(curve)[last].y - Keys(curve)[0].y) * count;
     }
     return y;
@@ -106,13 +107,13 @@ f32 EvaluateCurveRaw(const void* curvePtr, f32 x, const void* cachePtr) {
     const CurveKey* keys = Keys(curve);
     f32 first = keys[0].x;
     if (x < first) {
-        if (curve->mPreMode != 0)
+        if (curve->mPreMode != SoundCurve::kConstant)
             return EvaluateCurveOutside(curve, x, true);
         return keys[0].y;
     }
     s32 last = n - 1;
     if (x > keys[last].x) {
-        if (curve->mPostMode == 0)
+        if (curve->mPostMode == SoundCurve::kConstant)
             return keys[last].y;
         return EvaluateOutsideT<true>(curve, x, false);
     }
@@ -167,7 +168,7 @@ f32 EvaluateCurveRaw(const void* curvePtr, f32 x, const void* cachePtr) {
         s16 k = (s16)s;
         cache->mSegment = k;
         cache->mNext = k;
-        if (Keys(curve)[k].mType == 3) {
+        if (Keys(curve)[k].mType == CurveKey::kUnit) {
             cache->mValid = 1;
             return Keys(curve)[k].y;
         }
@@ -178,7 +179,7 @@ f32 EvaluateCurveRaw(const void* curvePtr, f32 x, const void* cachePtr) {
         f32 x0 = a->x;
         f32 y0 = a->y;
         CurveKey* base = all;
-        if (a->mFlags & 1) {
+        if (a->mFlags & CurveKey::kTangentsOutdated) {
             ComputeTangents(a, k > 0 ? &all[k - 1] : nullptr, next < (s32)curve->mCount ? &all[next] : nullptr);
             base = (CurveKey*)curve->mKeys;
         }
@@ -187,14 +188,14 @@ f32 EvaluateCurveRaw(const void* curvePtr, f32 x, const void* cachePtr) {
         f32 outX3 = a->mOut[0] * 0.33333334f;
         f32 x0c = x0 + outX3;
         CurveKey* b = &base[next];
-        if (b->mFlags & 1)
+        if (b->mFlags & CurveKey::kTangentsOutdated)
             ComputeTangents(b, k >= 0 ? &base[k] : nullptr, k + 2 < (s32)curve->mCount ? &base[k + 2] : nullptr);
         f32 x1 = b->x;
         f32 y1 = b->y;
         f32 inX3 = b->mIn[0] * 0.33333334f;
         f32 x1c = x1 - inX3;
         f32 slope0;
-        if (__builtin_fabsf(x0c - x0) < kTangentEpsilon)
+        if (IsNear(x0c, x0, kTangentEpsilon))
             slope0 = 5729578.0f;
         else {
             f32 outY3 = outY * 0.33333334f;
@@ -203,7 +204,7 @@ f32 EvaluateCurveRaw(const void* curvePtr, f32 x, const void* cachePtr) {
         f32 dx = x1 - x0;
         f32 dy = y1 - y0;
         f32 slope1;
-        if (__builtin_fabsf(x1 - x1c) < kTangentEpsilon)
+        if (IsNear(x1, x1c, kTangentEpsilon))
             slope1 = 5729578.0f;
         else {
             f32 inY3 = b->mIn[1] * 0.33333334f;

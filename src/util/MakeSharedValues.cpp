@@ -1,11 +1,10 @@
 // make_shared makers of small value objects (shapes/MakeSharedValue.h). Names are guesses.
 #include "shapes/MakeSharedValue.h"
+#include "util/BoolValue.h"
 
 extern u8 vt_FloatValueBlock[] __asm__("g_71017BE2D8");
-extern u8 vt_BoolValueBlock[] __asm__("g_71017C3D70");
 extern u8 G_71017DE520[] __asm__("g_71017DE520");
 extern u8 G_71017DE588[] __asm__("g_71017DE588");
-extern u8 vt_BoolValue[] __asm__("g_71017DE650");
 extern u8 G_71017DEF40[] __asm__("g_71017DEF40");
 extern u8 G_71017DEFA8[] __asm__("g_71017DEFA8");
 extern u8 G_71017DEFD8[] __asm__("g_71017DEFD8");

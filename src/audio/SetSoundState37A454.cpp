@@ -2,8 +2,9 @@
 // position, 2 the stop sound, 1 ends the current one, 3 and 4 end all three. Nothing happens when the state stays the
 // same and its sound still plays. Names are guesses.
 #include "audio/AudioSlot.h"
+#include "math/MatrixMath.h"
 #include "math/Types.h"
-extern "C" void* memcpy(void* dst, const void* src, size_t size);
+#include "util/CString.h"
 
 // slot handles returned through memory (x8)
 struct Handle {
@@ -14,6 +15,9 @@ struct Entity {
     u8 unk00[0x38];
     const Matrix34* mTransform;  // 0x38
 };
+// as in src/audio/UpdateSound3777E4.cpp
+enum BeamState { kBeamStarting, kBeamRunning, kBeamStopping, kBeamOff };
+
 struct Beam {
     u8 unk00[0x20];
     Entity* mEntity;        // 0x20
@@ -51,28 +55,26 @@ void SetBeamSound(Beam* self, void* arg, s32 state) {
         return;
     self->mSoundState = state;
     switch (state) {
-    case 0:
+    case kBeamStarting:
         if (self->mHasStartSound)
             self->mMainSlot = Play(self->mEntity, self->mStartSound, 0, 1.0f).mId;
         if (self->mHasPlacedSound) {
             Vec3 pos = Position(self, arg);
             Entity* entity = self->mEntity;
             Matrix34 at = *entity->mTransform;
-            at.m[0][3] = pos.x;
-            at.m[1][3] = pos.y;
-            at.m[2][3] = pos.z;
+            SetPositionOf(at, pos);
             self->mPlacedSlot = PlayAt(entity, &at, self->mPlacedSound, 0, 1.0f).mId;
         }
         break;
-    case 1:
+    case kBeamRunning:
         if (IsSlotPlayingInline(&self->mMainSlot))
             FinishAudioSlot(&self->mMainSlot);
         break;
-    case 2:
+    case kBeamStopping:
         if (self->mHasStopSound)
             self->mMainSlot = Play(self->mEntity, self->mStopSound, 0, 1.0f).mId;
         break;
-    case 3:
+    case kBeamOff:
     case 4:
         if (IsSlotPlayingInline(&self->mMainSlot))
             FinishAudioSlot(&self->mMainSlot);

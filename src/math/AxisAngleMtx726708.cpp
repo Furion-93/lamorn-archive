@@ -1,9 +1,7 @@
 // Rotation matrix (3x4, zero translation) from a unit axis and an angle in radians. Names are guesses.
 
+#include "math/CMath.h"
 #include "math/Functions.h"
-
-extern "C" f32 sinf(f32);
-extern "C" f32 cosf(f32);
 
 // 0x7100726708
 Matrix34 AxisAngleMatrix(const Vec3& axis, const f32& angle) {

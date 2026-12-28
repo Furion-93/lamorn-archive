@@ -9,8 +9,10 @@
 // cross product is normalized): 1856 bytes against 1576, the original keeps the transform's columns in
 // s9-s14 and orders the cold blocks differently.
 #include "audio/Curve.h"
+#include "math/CurveValue.h"
 #include "math/Directions.h"
 #include "math/Functions.h"
+#include "math/MatrixMath.h"
 #include "math/Vectors.h"
 
 extern const AudioVec3 kRollAxis __asm__("g_71013BFD50");
@@ -37,7 +39,6 @@ f32 StepPathA(const Path* path, const AudioVec3* pos, u32 first, s32 last, const
               f32 t) __asm__("Fn_71001A3224");
 AudioVec3 GetPathDirection(const Path* path, f32 t) __asm__("Fn_710020AA48");
 AudioVec3 MatrixAngles(const Matrix34* m) __asm__("Fn_7100DDAB14");
-f32 EvaluateCurveAt(const void* curve, f32 x, const void* unk);  // 0x7100018B48
 
 namespace {
 
@@ -107,7 +108,7 @@ AudioVec3 OrientCurve(const SoundCurve* curve, const SoundCurve* roll, const Pat
     }
     AudioVec3 fwd = GetPathDirection(path, t);
     AudioVec3 u = *up;
-    if (!(__builtin_fabsf(u.x * u.x + u.y * u.y + u.z * u.z - 1.0f) < kEpsilon)) {
+    if (!(__builtin_fabsf(Dot(u, u) - 1.0f) < kEpsilon)) {
         if (CanNormalize(u))  // cold
             NormalizeInPlace(&u);  // cold
         else
@@ -119,9 +120,9 @@ AudioVec3 OrientCurve(const SoundCurve* curve, const SoundCurve* roll, const Pat
         AudioVec3 f = NormalizedInline(fwd);
         AudioVec3 side = vec::Cross(f, u);
         if (!CanNormalize(side)) {
-            side = vec::Cross(f, AudioVec3{xf->m[0][1], xf->m[1][1], xf->m[2][1]});  // cold
+            side = vec::Cross(f, UpOf(*xf));  // cold
             if (!CanNormalize(side)) {
-                AudioVec3 t0 = vec::Cross(f, AudioVec3{xf->m[0][0], xf->m[1][0], xf->m[2][0]});  // cold
+                AudioVec3 t0 = vec::Cross(f, LeftOf(*xf));  // cold
                 if (CanNormalize(t0))  // cold
                     NormalizeInPlace(&t0);  // cold
                 side = vec::Cross(f, t0);  // cold

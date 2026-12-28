@@ -3,17 +3,9 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "util/Opaque.h"
+#include "util/VirtualSlots.h"
 
-struct ValueSource {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
+struct ValueSource : VirtualSlots<9> {
     virtual f32 GetScale(EntityWorld* world);  // 0x48
     virtual void Unk50();
     virtual void Unk58();

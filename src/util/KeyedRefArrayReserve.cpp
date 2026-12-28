@@ -4,8 +4,6 @@
 #include "util/RefCounted.h"
 #include "memory/Alloc.h"
 
-void Free(void* ptr);  // 0x7100002A38
-
 struct KeyedObjRef {
     u64 key;          // 0x00
     RefCounted* obj;  // 0x08

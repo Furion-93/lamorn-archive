@@ -1,10 +1,8 @@
 // Copy assignment of a {count, capacity, data} array of 16-byte items: an empty source frees the
 // buffer, a bigger one grows it (AllocTagged, old items copied, old buffer to Free). Names are guesses.
 // Status M: equiv finds no difference (83 %); both copy loops count differently than in the original.
+#include "memory/Alloc.h"
 #include "types.h"
-
-void* AllocTagged(size_t size, int flags, int unk, size_t align, const char* tag, const void* heap);  // 0x71000223E4
-void Free(void* ptr);  // 0x7100002A38
 
 struct Item {
     u64 lo, hi;

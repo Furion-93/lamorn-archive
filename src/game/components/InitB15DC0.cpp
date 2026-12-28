@@ -3,6 +3,8 @@
 // that belongs to them new data for that many points, and sizes its own arrays. When one of the first three or that
 // component is missing, the world tries again later. Names are guesses. Status M: world and the parameters sit in
 // swapped registers (x20 / x21) and the queueing block is laid out at the end, not after the fourth lookup.
+#include "audio/SlotCommands.h"
+#include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "ui/ComponentLinks.h"
@@ -10,7 +12,6 @@
 
 struct SlotParams;
 struct ObjB164C0;
-void ResizeSlotParams(f32 fill, SlotParams* params, s64 count);  // 0x710005F33C
 void SetUpPoints(ObjB164C0* self, EntityWorld* world) __asm__("_Z10InitB164C0P9ObjB164C0Ph");  // 0x7100B164C0
 u32 PointCountOf(EntityBase* e) __asm__("Fn_71002B7BF8");                                  // 0x71002B7BF8
 void ResizeFlags(void* array, s64 count, bool value) __asm__("Fn_7100636738");        // 0x7100636738
@@ -46,7 +47,7 @@ static constexpr u32 kShapeDataUserType = 0xC87C4554;
 
 struct PointsComponent {
     u8 _00[0x1C];
-    u8 mBits;                 // 0x1C, the upper five are a kind
+    u8 mBits;                 // 0x1C, as EntityBase::mFlags
     u8 _1D[0x20 - 0x1D];
     const ParamSet* mParams;  // 0x20
     u8 _28[0xC0 - 0x28];
@@ -91,7 +92,7 @@ struct PointsComponent {
     EntityBase* user = FindShapeDataUser(params);
     if (!user)
         return false;
-    bool flag = (self->mBits & 0xF8) == 0xD8;
+    bool flag = IsActiveState(self->mBits);
     OwnedShapeData data = MakeShapeData(&countArg, &flag);
     GiveShapeData(user, static_cast<OwnedShapeData&&>(data));
 

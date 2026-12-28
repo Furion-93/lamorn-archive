@@ -1,9 +1,8 @@
 // Rotation vector of a unit quaternion {w, x, y, z}: the axis (x, y, z) scaled to the rotation angle
 // (2 acos w); zero when the axis is too short. Names are guesses.
+#include "math/CMath.h"
 #include "math/Types.h"
 #include "util/FastMath.h"
-
-extern "C" f64 acos(f64);
 
 extern const f32 kAxisEps __asm__("g_71013BEEAC");  // 1e-5
 

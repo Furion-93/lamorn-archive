@@ -2,9 +2,8 @@
 // entries at +0x28, 16-byte entries at +0x38) copied into fresh arrays of the same capacity. Names are
 // guesses.
 #include "types.h"
+#include "memory/Alloc.h"
 #include "util/Bytes.h"
-
-void* operator new[](size_t size, const char* tag, void* heap);
 
 template <class T>
 struct List {

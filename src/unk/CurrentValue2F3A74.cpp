@@ -1,6 +1,7 @@
 // Cached optional value, else asks the currently selected source. Names are guesses.
 #include "types.h"
 #include "util/RefCounted.h"
+#include "util/VirtualSlots.h"
 
 extern RefCounted gNullResource2F3A74 __asm__("gNullResource");
 
@@ -22,14 +23,7 @@ struct OptVal {
     u8 mPresent;  // 0x0C
 };
 
-struct Source {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
+struct Source : VirtualSlots<7> {
     virtual const OptVal& GetValue();  // +0x38
 };
 

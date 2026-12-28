@@ -6,8 +6,6 @@
 #include "memory/Alloc.h"
 #include "util/RefPairs.h"
 
-void Free(void* ptr);  // 0x7100002A38
-
 void ReserveKeyedRefs(HeapArray<KeyedRef>* v, u64 count) __asm__("Fn_710044BB78");
 // 0x710044BB78
 void ReserveKeyedRefs(HeapArray<KeyedRef>* v, u64 count) {  // hot

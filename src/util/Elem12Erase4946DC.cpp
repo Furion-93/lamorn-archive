@@ -1,14 +1,6 @@
 // erase(first, last) on a {count, data} vector of 12-byte plain elements. Names are guesses.
 #include "types.h"
-
-struct Elem12 {
-    u32 a, b, c;
-};
-
-struct Elem12Vector {
-    s32 mCount;     // 0x00
-    Elem12* mData;  // 0x08
-};
+#include "util/Elem12.h"
 
 Elem12* EraseElem12(Elem12Vector* v, Elem12* first, Elem12* last)
     __asm__("_Z18EraseElem12_4946DCP18Elem12Vector4946DCP13Elem12_4946DCS2_");  // 0x71004946DC

@@ -10,8 +10,7 @@
 #include "main/Module.h"
 #include "memory/Alloc.h"
 #include "util/Heap.h"
-
-inline void* operator new(size_t, void* p) noexcept { return p; }
+#include "util/PlacementNew.h"
 
 struct IdCallback {
     u32 mId;

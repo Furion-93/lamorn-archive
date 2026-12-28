@@ -1,7 +1,9 @@
 // The time an owner reports to its listeners: a fixed time once it is locked (+0x208), else one of two
-// times (+0x210 short, +0x218 long) depending on whether a gate entity (parameter 0x0AE5B877) lets it
+// times (+0x210 short, +0x218 long) depending on whether a gate entity (parameter kTypeJump) lets it
 // through, scaled; every listener is told until one answers 1. Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "math/MinMax.h"
 #include "math/Types.h"
 #include "unk/ParamSet.h"
 
@@ -56,7 +58,7 @@ f32 OpenTime(Owner* self, EntityWorld* world, ParamUser* user, f32 time) __asm__
 f32 ListenerTime(Owner* self, EntityWorld* world, ParamUser* user, const Vec3* pos, f32 dt)
     __asm__("fn_71002BA11C");
 
-// the 0x0AE5B877 entity
+// the kTypeJump entity
 struct Gate {
     u8 _00[0x110];
     u32 mOwner;  // 0x110
@@ -91,17 +93,17 @@ f32 ListenerTime(Owner* self, EntityWorld* world, ParamUser* user, const Vec3* p
     if (!(CanOpen(self, user, pos->x, pos->y, pos->z) & 1)) {
         open = false;
     } else {
-        EntityBase* gate = FindTypedEntityTwiceOnce(world, user->mParams->GetCounted(0x0AE5B877), 0x0AE5B877);
+        EntityBase* gate = FindTypedEntityTwiceOnce(world, user->mParams->GetCounted(kTypeJump), kTypeJump);
         open = !gate || GateOpen(world, (const Gate*)gate);
     }
     f32 t;
-    EntityBase* gate = FindTypedEntityTwiceOnce(world, user->mParams->GetCounted(0x0AE5B877), 0x0AE5B877);
+    EntityBase* gate = FindTypedEntityTwiceOnce(world, user->mParams->GetCounted(kTypeJump), kTypeJump);
     if (!gate) {
         t = open ? self->mLongTime : self->mShortTime;
     } else if (open) {
         f32 v = OpenTime(self, world, user, self->mLongTime);
         f32 l = self->mLongTime;
-        t = v - l >= 0.0f ? v : l;
+        t = Max(v, l);
     } else {
         t = self->mShortTime;
     }

@@ -1,15 +1,12 @@
 // The steps of InitRenderer (src/main/RunHelpers.cpp). The objects they create are not identified
 // yet; names are guesses.
+#include "main/RendererInitSteps.h"
 #include "memory/Alloc.h"
 #include "render/RenderDevice.h"
+#include "res/Fence.h"
 #include "util/Mutex.h"
+#include "util/PlacementNew.h"
 #include "util/String.h"
-
-inline void* operator new(size_t, void* where) noexcept {
-    return where;
-}
-
-void PumpLoader();  // 0x710027AF4C
 
 extern RenderBase* gRenderBase;  // 0x710182C858
 extern bool gRenderBaseOwned;    // 0x710182C860
@@ -19,11 +16,6 @@ void PrepareRenderDevice();  // 0x7100910FD8
 bool CreateRenderDevice(RenderDeviceSetupPtr& setup);  // 0x7100910F98
 void OnRenderDeviceFailed();  // 0x71009132A0
 
-// optional one-byte object at 0x710182C9CA, engaged flag at 0x710182C9CB (also src/main/RunHelpers.cpp)
-struct ShutdownGuard {
-    ~ShutdownGuard();  // 0x7100911470
-    u8 unk;
-};
 struct OptionalShutdownGuard {
     ShutdownGuard mValue;  // 0x00
     u8 mSet;               // 0x01
@@ -42,11 +34,6 @@ extern TextureCache* gTextureCache;  // 0x7101874988
 extern s32 gTextureCacheRefs;        // 0x7101874990
 extern String gTextureSetName;       // 0x71018748C8
 void ResetString(String* str);       // 0x7100911418
-
-void InitRendererBase();      // 0x7100910DF0
-bool InitRendererDevice();    // 0x7100910F20
-void InitRendererQueues();    // 0x7100910D48
-void InitRendererTextures();  // 0x710091139C
 
 // 0x7100910DF0
 void InitRendererBase() {

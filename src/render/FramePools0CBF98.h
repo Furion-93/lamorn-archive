@@ -1,8 +1,7 @@
 #pragma once
 // Frame pools of FramePoolsReset0CBF98.cpp. Names are guesses.
+#include "memory/Alloc.h"
 #include "types.h"
-
-void Free(void* ptr);  // 0x7100002A38
 
 struct RenderScratchSlots {
     u8* mBuffer;  // 0x00, 2 MB

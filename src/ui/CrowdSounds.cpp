@@ -4,15 +4,15 @@
 #include "audio/AudioSlot.h"
 #include "audio/AudioStream.h"
 #include "math/IsFinite.h"
+#include "memory/SmallAllocator.h"
+#include "ui/IdentityMatrix.h"
 #include "ui/ModelNode.h"
 #include "util/HeapFreeSel.h"
 #include "util/Random.h"
 
-void* AllocGameMemory(s32 size, u32 flags, s32 heap, s32* outHeap);  // 0x71000FB750
 void FreeGameMemory(void* ptr) __asm__("Fn_71000FBF14");             // 0x71000FBF14
 
 extern const PlaceTransform kIdentityPlace __asm__("g_71018745F0");  // 0x71018745F0
-extern const Mtx34 kIdentity __asm__("g_71013C0168");                // 0x71013C0168
 
 // room for more, as the lists of the game grow
 [[gnu::always_inline]] static inline s32 Doubled(s32 capacity) {
@@ -218,7 +218,6 @@ bool MoveCrowdSound(CrowdSound* self, CharacterInstances*, const CrowdSoundStep*
 }
 
 // --- a sound begins
-
 
 extern u8 vt_CrowdSoundBase[] __asm__("g_71017B47B8");  // 0x71017B47B8, without functions
 extern u8 vt_CrowdSound[] __asm__("g_71017B47E8");      // 0x71017B47E8

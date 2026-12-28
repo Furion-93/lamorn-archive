@@ -1,5 +1,6 @@
 // Sets an object's 3x4 matrix unless every element is already within FLT_EPSILON, keeps a copy of its
 // translation and tells the listeners (member function delegates). Names are guesses.
+#include "math/Near.h"
 #include "math/Transform.h"
 
 struct MatrixOwner;
@@ -33,7 +34,7 @@ void MatrixOwner::SetMatrix(const Matrix34* m) {
     const f32* a = &m->m[0][0];
     const f32* b = &mState->mMatrix.m[0][0];
     for (int i = 0; i < 12; i++) {
-        if (!(__builtin_fabsf(a[i] - b[i]) < __FLT_EPSILON__))  // cold
+        if (!IsNear(a[i], b[i], kFloatEpsilon))  // cold
             goto changed;
     }
     return;

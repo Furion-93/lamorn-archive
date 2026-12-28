@@ -4,11 +4,12 @@
 // its selection message. The pause menu uses it to show or hide rows (docs/ui-system.md): the graphics
 // mode row stays hidden on PC because the port's display mode never matches. SendState is the helper
 // almost every component uses to fire the connections of one state. Field names are guesses.
+#include "game/ComponentState.h"
 #include "ui/SystemStateWatcher.h"
 
 void CSystemStateWatcher::Activate(StateContext* ctx) {
     ActivateComponent(this, ctx);
-    if ((mFlags & 0xF8) != 0xD8 || !mProps->mEnabled)
+    if (!IsActiveState(mFlags) || !mProps->mEnabled)
         return;
     SendPlatformState(ctx);
     if (mSystemByte != (s8)gSystemByte)

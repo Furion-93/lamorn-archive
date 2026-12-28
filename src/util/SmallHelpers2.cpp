@@ -1,6 +1,9 @@
 // More small helpers the generators could not express. Names are guesses.
 #include "types.h"
+#include "memory/Alloc.h"
 #include "nn/Result.h"
+#include "nn/os.h"
+#include "util/HandleListParts.h"
 #include "util/RefCounted.h"
 #include "util/RefPairs.h"
 
@@ -122,7 +125,6 @@ struct AppResUnk18Item {
     u8* mCtrl;
     u64 mExtra;
 };
-void Free(void* ptr);  // 0x7100002A38
 
 void DestroyAppResUnk18Items(u8* begin, u8* end) __asm__("Fn_710030DB10");
 // 0x710030DB10
@@ -202,20 +204,6 @@ bool InitPageMap(PageMap* self, u8* base, u64 size, u64* pages, u64 pagesSize) _
 }
 
 // ---- take the entry with a handle out of its type's list (under the write lock)
-namespace nn::os {
-struct ReaderWriterLockType;
-void AcquireWriteLock(ReaderWriterLockType* lock);
-void ReleaseWriteLock(ReaderWriterLockType* lock);
-}  // namespace nn::os
-
-struct HandleList {
-    u8 unk00[0x68];
-};
-// removes the first node the predicate accepts and returns it (0 if none)
-void* TakeIf(HandleList* list, bool (*pred)(void* item, const u64* key),
-             const u64* key) __asm__("Fn_71008EFBA8");
-bool HandleEquals(void* item, const u64* key) __asm__("Fn_7100E76A6C");
-
 struct HandleTable {
     u8 unk000[0x558];
     HandleList mLists[11];  // 0x558, one per handle type

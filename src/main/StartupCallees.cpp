@@ -1,15 +1,7 @@
 // Callees of the startup helpers in src/main/Startup.cpp and src/main/App.cpp. Names are guesses.
 #include "main/AccountUser.h"
+#include "nn/os.h"
 #include "util/Heap.h"
-
-namespace nn::os {
-struct Tick {
-    s64 value;
-};
-Tick GetSystemTick();
-s64 GetSystemTickFrequency();
-}  // namespace nn::os
-
 
 using Handler = void (*)();
 
@@ -25,7 +17,6 @@ extern TickInfo gTickInfo;   // 0x710182A040
 extern s64 gStartTick;       // 0x710182A058
 
 extern Handler gHandler;     // 0x710182A030
-
 
 // scratch block allocated with a header in front of the returned pointer
 extern u8* gScratchBlock;        // 0x710182BAE0

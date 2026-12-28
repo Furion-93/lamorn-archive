@@ -31,11 +31,11 @@ template <class Link>
     }
     for (SignalPos p = q->mBegin; p.mChunk != end.mChunk || p.mIndex != end.mIndex;) {
         SignalRequest& r = p.mChunk->mItems[p.mIndex];
-        if (r.mKind == 0)
+        if (r.mKind == SignalRequest::kReleaseTrue)
             s->Owner()->Release(r.mNode, true);
-        else if (r.mKind == 1)
+        else if (r.mKind == SignalRequest::kReleaseFalse)
             s->Owner()->Release(r.mNode, false);
-        else if (r.mKind == 2)
+        else if (r.mKind == SignalRequest::kLink)
             link(r.mNode);
         if (++p.mIndex == 32) {
             p.mChunk = p.mChunk->mNext;

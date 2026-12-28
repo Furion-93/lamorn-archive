@@ -3,7 +3,9 @@
 // that of the script function.
 #include <arm_neon.h>
 
+#include "math/CMath.h"
 #include "math/Constants.h"
+#include "math/Near.h"
 #include "types.h"
 
 struct OmegaGriever {
@@ -19,7 +21,6 @@ struct Velocity {
 
 extern const f32 kFadeTime __asm__("g_71013BEA00");  // 0.05
 extern const f32 kFactor __asm__("g_71013BE8F8");      // 0.00999999
-extern "C" float powf(float, float);
 u8* FindMovingObject(u8* world, u64 id, u64 mode) __asm__("Fn_71000F4770");
 void* AddVelocity(u8* object, Velocity* v) __asm__("_Z10InitA29898P9ObjA29898Ph");
 
@@ -42,7 +43,7 @@ void FadeHeightOffset(OmegaGriever* self, u8* world, f32 dt) {  // hot 1000
     f32 perSecond = vget_lane_f32(vrecpe_f32(vset_lane_f32(dt, vdup_n_f32(1.0f), 0)), 0);
     f32 now = self->mHeightOffset;
     f32 delta = now - taken;
-    bool snap = __builtin_fabsf(now - taken) < kEpsilon;
+    bool snap = IsNear(now, taken, kEpsilon);
     f32 change = snap ? delta : taken;
     Velocity v;
     v.x = change * 0.0f * perSecond;

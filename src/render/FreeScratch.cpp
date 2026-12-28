@@ -4,6 +4,7 @@
 // Status M: the original peels the first compare-and-swap out of the retry loop. Hand-made states
 // (tools/synth/FreeScratch.py, equiv --real --no-step-in): REAL-EQUAL, all but the retry loop covered (60 %);
 // a wrong slot shift and a wrong buffer size are caught.
+#include "memory/Alloc.h"
 #include "types.h"
 
 struct RenderScratchSlots {
@@ -13,7 +14,6 @@ struct RenderScratchSlots {
 };
 extern RenderScratchSlots gRenderScratch;  // 0x7101832A28
 
-void Free(void* ptr);  // 0x7100002A38
 void FreeScratch(void* ptr);  // 0x7100B84350
 
 // 0x7100B84350

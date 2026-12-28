@@ -5,18 +5,16 @@
 #include "audio/AudioVec.h"
 #include "game/EntityLookup.h"
 #include "game/MatrixOwner.h"
+#include "math/Near.h"
 #include "ui/LinkIterator.h"
 
 extern const u32 kLinkKind __asm__("g_7101A33E50");  // 0x7101A33E50, 0xE9AA26C7
 
-[[gnu::always_inline]] static inline bool IsAlmost(f32 a, f32 b) {
-    return __builtin_fabsf(a - b) < __FLT_EPSILON__;
-}
-
 [[gnu::always_inline]] static inline void MoveTo(MatrixOwner* entity, const f32* pos) {
     MatrixState* state = entity->mState;
-    if (IsAlmost(pos[0], state->mTranslation[0]) && IsAlmost(pos[1], state->mTranslation[1]) &&
-        IsAlmost(pos[2], state->mTranslation[2]))
+    if (IsNear(pos[0], state->mTranslation[0], kFloatEpsilon) &&
+        IsNear(pos[1], state->mTranslation[1], kFloatEpsilon) &&
+        IsNear(pos[2], state->mTranslation[2], kFloatEpsilon))
         return;
     state->mMatrix.m[0][3] = pos[0];
     state->mMatrix.m[1][3] = pos[1];

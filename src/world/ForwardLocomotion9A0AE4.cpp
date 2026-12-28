@@ -5,6 +5,7 @@
 #include "ai/AiEntity.h"
 #include "game/ComponentTypes.h"
 #include "math/Functions.h"
+#include "math/MinMax.h"
 #include "util/FastMath.h"
 
 f32 EvaluateCurveAt(const void* curve, f32 x, const void* unk) __asm__("_Z15EvaluateCurveAtPKvfS0_");  // 0x7100018B48
@@ -96,8 +97,7 @@ void ForwardLocomotion(OmegaGriever* self, EntityWorld* world, u32 mode, void* a
                 scale = EvaluateCurveAt(self->mProps->mCurve, __builtin_fabsf(angle), nullptr);
             f32 limit = self->mProps->mLimit;
             f32 turn = angle * scale;
-            turn = -limit - turn >= 0.0f ? -limit : turn;
-            turn = turn - limit >= 0.0f ? limit : turn;
+            turn = Clamp(turn, -limit, limit);
             EntityBase* model = world->mEntries[SlotOf(self->mModel)].mEntity;
             model->GetTypeId();
             SetVariable(GetVariables(model), self->mTurnVariable, turn);

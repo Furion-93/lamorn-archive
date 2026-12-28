@@ -1,18 +1,9 @@
 // Constructor of an object that sets up a fixed-capacity hash table from a layout description
 // (buffers prepared by the caller) and stores u16 offsets of five sub-blocks. Names are guesses.
 #include "types.h"
+#include "unk/HashEntry.h"
 
-extern u8 g_71017B3528[];  // 0x71017B3528, vtable of the hash table base
 extern u8 g_71017B3F58[];  // 0x71017B3F58, vtable
-
-struct HashEntry {
-    u64 mKey;
-    u64 mValue;
-    s32 mPrev;   // 0x10
-    s32 mNext;   // 0x14
-    s32 mHash;   // 0x18
-    u16 mFree;   // 0x1C
-};
 
 struct HashLayout693C70 {
     u8 unk00[8];

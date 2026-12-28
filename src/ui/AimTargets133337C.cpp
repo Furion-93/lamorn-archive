@@ -6,13 +6,19 @@
 // fire the component's connections. Names are guesses.
 #include <arm_neon.h>
 
+#include "game/ComponentState.h"
 #include "game/EntityWorld.h"
+#include "math/MatrixMath.h"
+#include "math/MinMax.h"
+#include "math/Near.h"
 #include "math/Types.h"
+#include "math/VectorMath.h"
 #include "ui/Component.h"
 #include "util/FastMath.h"
 #include "util/FastTrig.h"
 #include "util/Heap.h"
 #include "util/KeyedSharedPtr.h"
+#include "util/StaticGuard.h"
 
 extern const u32 gEventExtra __asm__("g_71013CFA08");
 extern u32 gShowKind __asm__("g_7101AA0350");
@@ -264,8 +270,7 @@ static inline void Notify(BodyEntity* o) {
 // moves the body (its matrix translation and position) unless it is already there
 static inline void MoveTo(BodyEntity* o, const Vec3& p) {
     BodyTransform* t = o->mTransform;
-    if (__builtin_fabsf(p.x - t->mPos.x) < 1.1920929e-07f && __builtin_fabsf(p.y - t->mPos.y) < 1.1920929e-07f &&
-        __builtin_fabsf(p.z - t->mPos.z) < 1.1920929e-07f)
+    if (IsNear(p, t->mPos, kFloatEpsilon))
         return;
     t->mX = p.x;
     t->mY = p.y;
@@ -286,10 +291,6 @@ static inline void SendState(AimMarker* self, StateContext* ctx, u32 state) {
             FireConnection(self, ctx, c, &args, &sender);
 }
 
-// the connection state of each aim state: a function-local static in the original (0x7101AA1FE4, its guard at
-// 0x7101AA2008), spelled out so that both live at their original addresses
-extern "C" int __cxa_guard_acquire(u64* guard);
-extern "C" void __cxa_guard_release(u64* guard);
 extern u32 gStateIdTable[9] __asm__("g_7101AA1FE4");
 extern u64 gStateIdGuard __asm__("g_7101AA2008");
 
@@ -326,12 +327,12 @@ __attribute__((no_builtin("memcpy"))) void UpdateAimMarker(AimMarker* self, Enti
     switch (set->mMode) {
     case AimMarkerProps::kFollowAim: {
         bool locked;
-        if (aim->mPick != 0xFFFFFFFF) {
+        if (aim->mPick != kNullHandle) {
             targetId = aim->mPick;
             locked = aim->mLocked;
             state = 3;
             targetPart = aim->mLockPart;
-        } else if (aim->mLock != 0xFFFFFFFF) {
+        } else if (aim->mLock != kNullHandle) {
             targetId = aim->mLock;
             locked = aim->mLocked;
             state = 2;
@@ -340,7 +341,7 @@ __attribute__((no_builtin("memcpy"))) void UpdateAimMarker(AimMarker* self, Enti
             locked = false;
             targetId = kNullHandle;
             targetPart = 0xFFFFFFFF;
-            state = aim->mHover != 0xFFFFFFFF ? 2 : 1;
+            state = aim->mHover != kNullHandle ? 2 : 1;
         }
         lock = locked;
         if (aim->mAimAt.mValid) {
@@ -352,12 +353,12 @@ __attribute__((no_builtin("memcpy"))) void UpdateAimMarker(AimMarker* self, Enti
             }
         }
         BodyEntity* b = (BodyEntity*)self->mEntity;
-        target = {b->mWorld.m[0][3], b->mWorld.m[1][3], b->mWorld.m[2][3]};
+        target = PositionOf(b->mWorld);
         move = true;
         break;
     }
     case AimMarkerProps::kFollowPick: {
-        if (aim->mPick == 0xFFFFFFFF || !aim->mPickAt.mValid)
+        if (aim->mPick == kNullHandle || !aim->mPickAt.mValid)
             break;
         HitResult h = Probe(ctx, set, aim->mPickAt.mPos.x, aim->mPickAt.mPos.y, aim->mPickAt.mPos.z);
         if (!h.mValid)
@@ -374,7 +375,7 @@ __attribute__((no_builtin("memcpy"))) void UpdateAimMarker(AimMarker* self, Enti
         PointList points;
         bool ok = false;
         f32 x = 0.0f, y = 0.0f, z = 0.0f;
-        if (aim->mLock != 0xFFFFFFFF) {
+        if (aim->mLock != kNullHandle) {
             targetId = aim->mLock;
             bool has = aim->mLockAt.mValid;
             if (has) {
@@ -405,7 +406,7 @@ __attribute__((no_builtin("memcpy"))) void UpdateAimMarker(AimMarker* self, Enti
                 state = aim->mMulti ? 4 : 3;
                 ok = true;
             }
-        } else if (aim->mHover != 0xFFFFFFFF) {
+        } else if (aim->mHover != kNullHandle) {
             targetId = aim->mHover;
             targetPart = aim->mHoverPart;
             lock = false;
@@ -468,10 +469,10 @@ __attribute__((no_builtin("memcpy"))) void UpdateAimMarker(AimMarker* self, Enti
         f32 edge = set->mEdge;
         f32 aspect = ((AimCamera*)ctx->mView)->mLens->mAspect;
         f32 lim = 1.0f - (1.0f - edge) / aspect;
-        f32 x = -lim - sx >= 0.0f ? -lim : sx;
-        x = x - lim >= 0.0f ? lim : x;
-        f32 y = -edge - sy >= 0.0f ? -edge : sy;
-        y = y - edge >= 0.0f ? edge : y;
+        f32 x = Max(-lim, sx);
+        x = Min(x, lim);
+        f32 y = Max(-edge, sy);
+        y = Min(y, edge);
         AimView* v = ViewOf(ctx);
         if (set->mViewOffset) {
             float32x4_t prod[3];
@@ -548,7 +549,7 @@ __attribute__((no_builtin("memcpy"))) void UpdateAimMarker(AimMarker* self, Enti
         u32 hoverFlags = aim->mHoverFlags;
         bool has = false;
         f32 x = 0.0f, y = 0.0f, z = 0.0f;
-        if (!(held != 0 && (lockFlags & 4)) && aim->mLock != 0xFFFFFFFF) {
+        if (!(held != 0 && (lockFlags & 4)) && aim->mLock != kNullHandle) {
             targetId = aim->mLock;
             targetPart = aim->mLockPart;
             if (aim->mLockAt.mValid) {
@@ -561,7 +562,7 @@ __attribute__((no_builtin("memcpy"))) void UpdateAimMarker(AimMarker* self, Enti
             s32 s = (c & 1) ? 8 : 3;
             state = (lockFlags & 0x10) ? 1 : s;
         } else {
-            if (aim->mHover == 0xFFFFFFFF)
+            if (aim->mHover == kNullHandle)
                 break;
             targetId = aim->mHover;
             targetPart = aim->mHoverPart;
@@ -603,13 +604,13 @@ __attribute__((no_builtin("memcpy"))) void UpdateAimMarker(AimMarker* self, Enti
                 self->mTargetPart = targetPart;
                 self->mMoveTime = 0.0f;
                 self->mTargetId = targetId;
-                self->mMoveStart = {target.x - pos.x, target.y - pos.y, target.z - pos.z};
+                self->mMoveStart = target - pos;
                 t = 0.0f;
             }
             f32 total = s->mTime;
             if (t < total) {
-                Vec3 d = {target.x - pos.x, target.y - pos.y, target.z - pos.z};
-                if (d.x * self->mMoveStart.x + d.y * self->mMoveStart.y + d.z * self->mMoveStart.z < 0.0f) {
+                Vec3 d = target - pos;
+                if (Dot(d, self->mMoveStart) < 0.0f) {
                     t = total;
                     self->mMoveTime = total;
                     total = s->mTime;
@@ -622,7 +623,7 @@ __attribute__((no_builtin("memcpy"))) void UpdateAimMarker(AimMarker* self, Enti
                 target.x = cur.x * rest + target.x * k;
                 target.z = cur.z * rest + target.z * k;
                 target.y = cur.y * rest + target.y * k;
-                self->mMoveTime = nt - total >= 0.0f ? total : nt;
+                self->mMoveTime = Min(nt, total);
             }
         }
         MoveTo(body, target);
@@ -633,7 +634,7 @@ __attribute__((no_builtin("memcpy"))) void UpdateAimMarker(AimMarker* self, Enti
             EntityBase* e = ctx->mEntries[SlotOf(h)].mEntity;
             if (!e || e->mHandle != h || !IsAlive(e))
                 continue;
-            bool active = (e->mFlags & 0xF8) == 0xD8;
+            bool active = IsActiveState(e->mFlags);
             OptPoint* p = &self->mPoints[i];
             BodyEntity* o = ((Marker*)e)->mBody;
             if (p->mValid) {

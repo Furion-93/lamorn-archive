@@ -103,12 +103,6 @@ namespace {
     return m->m[i][0] * v.x + m->m[i][1] * v.y + m->m[i][2] * v.z + m->m[i][3];
 }
 
-[[gnu::always_inline]] inline f32 ClampToScreen(f32 v) {
-    v = -1.0f - v >= 0.0f ? -1.0f : v;
-    v = v + -1.0f >= 0.0f ? 1.0f : v;
-    return v;
-}
-
 [[gnu::always_inline]] inline bool IsSame(const Vec2& a, const Vec2& b, f32 distance) {
     return __builtin_fabsf(a.x - b.x) < distance && __builtin_fabsf(a.y - b.y) < distance;
 }
@@ -453,12 +447,12 @@ bool GetScreenRect(const Points* points, const Mtx44* projection, const Matrix34
             return false;
         GetRectOfOutline(&outline, &minX, &minY, &maxX, &maxY);
     }
-    minX = ClampToScreen(minX);
-    minY = ClampToScreen(minY);
+    minX = ClampSigned(minX);
+    minY = ClampSigned(minY);
     rect->mMinX = minX;
     rect->mMinY = minY;
-    maxX = ClampToScreen(maxX);
-    maxY = ClampToScreen(maxY);
+    maxX = ClampSigned(maxX);
+    maxY = ClampSigned(maxY);
     rect->mMaxX = maxX;
     rect->mMaxY = maxY;
     return maxX - minX > kMinWidth && maxY - minY > kMinHeight;

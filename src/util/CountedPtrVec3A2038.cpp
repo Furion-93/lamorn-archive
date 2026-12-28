@@ -1,10 +1,9 @@
 // Constructor of a CountedBuffer.h class (vtable 0x710178E8B8): the base header, a copied word at
 // +0x18 and a vector of owned objects with an initial capacity (the inline reserve moves the (no)
 // old elements and frees the old buffer). Names are guesses.
+#include "memory/Alloc.h"
 #include "shapes/CountedBuffer.h"
-
-void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
-inline void* operator new(size_t, void* p) noexcept { return p; }
+#include "util/PlacementNew.h"
 
 struct CountedBufferTypeStats {
     u32 mUnk00;

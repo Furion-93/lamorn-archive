@@ -1,10 +1,8 @@
 // The setup object InitRendererDevice hands to CreateRenderDevice (RenderDeviceSetup, its base and its
 // config). Names are guesses.
+#include "memory/Alloc.h"
 #include "render/RenderDevice.h"
-
-inline void* operator new(size_t, void* where) noexcept {
-    return where;
-}
+#include "util/PlacementNew.h"
 
 // 0x710091106C
 RenderDeviceSetupBase::RenderDeviceSetupBase()
@@ -25,8 +23,6 @@ RenderConfigLimits::RenderConfigLimits(int unk, f32 maxA, f32 maxB)
       mUnkD0(0), mUnkD8(0) {}
 
 // --- the render scratch buffer (an optional in static storage) ---
-
-void* AllocTagged(size_t size, int flags, int unk, size_t align, const char* tag, const void* heap);  // 0x71000223E4
 
 struct RenderScratch {
     RenderScratch() : mBuffer(nullptr), mSlots(0x20) {}

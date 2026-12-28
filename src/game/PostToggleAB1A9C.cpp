@@ -1,14 +1,12 @@
 // Sends an entity the event to switch on or off, but only when that makes sense: on needs at least one of two flags,
 // off needs that both are clear. What the flags stand for is not known. Names are guesses.
 #include "game/EntityWorld.h"
+#include "util/RefCounted.h"
 #include "util/SharedPtr.h"
 #include "util/Opaque.h"
 
 struct EventSender566;
 void PostSharedEvent(EventSender566* sender, u32 kind, const TSharedPtr<void>& payload);  // 0x7100566998
-
-// the same object, addressed directly (lld relaxed the GOT load in the original)
-extern RefCounted gNullResourceDirect __asm__("gNullResource");
 
 extern u32 gSwitchOff __asm__("g_7101A33F40");  // 0x7101A33F40
 extern u32 gSwitchOn __asm__("g_7101A33F44");   // 0x7101A33F44

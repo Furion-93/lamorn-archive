@@ -2,6 +2,7 @@
 // another. Names are guesses.
 #include "ui/CharacterPose.h"
 #include "util/PtrArrayA59D74.h"
+#include "util/VirtualSlots.h"
 
 // Adds self to `out` when it plays the clip: -> out, or nullptr.
 PtrArray* FindClip(PlayingAnimation* self, s32 clip, PtrArray* out) __asm__("Fn_7100E4E86C");  // 0x7100E4E86C
@@ -18,24 +19,7 @@ PtrArray* FindClip(PlayingAnimation* self, s32 clip, PtrArray* out) __asm__("Fn_
     return out;
 }
 
-struct Source {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
-    virtual void Unk70();
-    virtual void Unk78();
-    virtual void Unk80();
+struct Source : VirtualSlots<17> {
     virtual void* Find(u32 clip);  // +0x88
 };
 

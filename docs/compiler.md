@@ -2835,3 +2835,68 @@ suchen lassen.
   noch einmal der Vergleich selbst (0x710058AAE4).
 - *Falsche Argumente im Entwurf:* 0x7100941FB8 übergab 0, wo das Original `Ende - Anfang` übergibt. `sub x2, x8, x1` direkt vor
   einem Aufruf ist immer ein Argument.
+
+### Zwanzigste Runde
+
+19 Funktionen. Die meisten Entwürfe waren nicht falsch angeordnet, sondern riefen etwas mit falschen Argumenten auf.
+
+- *`mov w3, wzr` zu viel vor einem Aufruf:* Der Entwurf übergibt ein Argument, das es nicht gibt (0x710004A1E0,
+  0x71006AB1A0, 0x7100704750). Umgekehrt fehlt eines, wenn das Original vor dem Aufruf `mov x3, x21` hat (0x7100D20AD0)
+  oder `mov x1, sp` (0x710076C0DC), und `cbz x8; bl` ohne `mov x0` ist ein Aufruf ohne Argument (0x710076C0DC).
+- *Kein `scvtf` im Original:* Die Felder sind schon `f32`. 0x7100DF31A4 war als Kurve ganzer Zahlen gelesen, ist aber eine von
+  Kommazahlen. `mov w0, #1` vor dem `ret` heißt, dass die Funktion etwas zurückgibt.
+- *Zeiger `x1 + 0x38` in einem gesicherten Register:* Die Adresse ist eine eigene Variable vor dem ersten Aufruf
+  (0x7100ADFDE8, 0x7100704750). Ebenso `add x23, x19, #0x2dc` mitten in den Ladebefehlen (0x710004A1E0).
+- *Zwei Puffer auf dem Stapel:* Der zuerst deklarierte liegt oben (`x29 - …`), der zweite unten (`sp`) (0x7100A0C894).
+- *`add x8, x8, w0, sxth #3`:* Der Rückgabewert ist `s16` und indiziert einen Zeiger auf 8 Byte; mit `u64` und Schieben
+  entsteht `lsl` und `asr` (0x7100DDE964).
+- *`msub` mit 30 statt `madd` mit -30:* `% 30` schreiben, nicht die Multiplikation mit dem Kehrwert (0x7100790D28).
+- *`sub x8, x8, #0xb8` vor dem `and`:* clang zieht die Subtraktion sonst hinter die Maske. Ein `asm` auf die Differenz hält
+  sie davor (0x7100E6E68C).
+- *Blöcke am Ende:* Steht der seltene Zweig noch hinter einem anderen seltenen, bekommt er `// cold` und der andere
+  `// warm 10` (0x7100DF31A4). In 0x7100E65628 entscheidet die Reihenfolge der Abfragen: erst `kind == 0`, dann `== 1`.
+- *Drei Wege, die erst danach gemeinsam laden:* Ein `asm` auf den Zeiger in jedem Weg verhindert, dass clang die Offsets
+  zusammenlegt (`mov w9, #0x94`), und `// warm 2` neben `// warm 1` ordnet die Wege (0x710097A850).
+
+### Einundzwanzigste Runde
+
+25 Funktionen. Neu waren zwei Suchen: eine probiert die Marker (`// cold`, `// warm n`, `// count n`) Block für Block durch,
+die andere verschiebt in Funktionen ohne Verzweigungen Anweisungen und Barrieren.
+
+- *`asm volatile` statt `asm`:* Ein leeres `asm("" : "+r"(x))` mit Ausgabe ist nicht flüchtig; clang darf es verschieben.
+  Mit `volatile` bleiben mehrere davon in ihrer Reihenfolge, und damit auch `adrp x8` vor `adrp x9` (0x7100D9373C,
+  0x7100A5DC38, 0x7100785914, 0x71009F5338).
+- *Speicherbefehle in fester Reihenfolge:* `asm volatile("" : : : "memory")` zwischen zwei Zuweisungen hält sie auseinander.
+  Dazwischen entsteht aber kein `stp`; ein Paar muss also ganz auf einer Seite stehen (0x710102BAD0). Steht
+  `str xzr, [x0, #0x2d8]` vor `#0x2d0`, sind es zwei Zuweisungen mit Barriere, kein `memset` (0x7100FF31B0).
+- *`mov x8, x9; stur x8`:* Eine Kopie bleibt nur, wenn der alte Wert danach noch gebraucht wird: `asm("" : : "r"(alt))` am
+  Ende (0x7100CCBFA4).
+- *Endwert einer Schleife zuerst geladen:* `ldr x11, [x0, #0x88]` vor den beiden `add` heißt, dass Grenze, Anfang und Ende
+  eigene Variablen vor der Schleife sind (0x7100AE59A0, 0x7100BE6D8C).
+- *`movi d0, #0` statt `fmov s0, s8` vor einem Aufruf:* Das erste Argument ist 0.0f, nicht der eigene Parameter
+  (0x7100CC6CCC, 0x7100CC6DDC).
+- *Gleicher Aufruf an zwei Stellen:* Kehrt eine Schleife mitten im Lauf mit demselben Endaufruf zurück, schreibt man ihn
+  zweimal aus. clang legt ihn zusammen, und die Register stimmen (0x7100E7913C).
+- *Abfrage am Anfang mit `ret` davor:* Der ganze Rest steht im `if` und seine Zeilen tragen `// count 100`
+  (0x71006AAF68, 0x7100B8D3CC).
+- *`cmp x21, x22` mit vertauschten Seiten:* Das Schleifenende steht rechts: `while (item != end)` nach dem Erhöhen
+  (0x71006E75C0). `csel` mit vertauschten Seiten: den zweiten Wert vorher als eigene Variable rechnen (0x7100024E58).
+
+### Zweiundzwanzigste Runde
+
+35 Funktionen, fast alle ohne Verzweigungen. Neu war ein Umweg um den Entwurf herum: Die Anweisungen werden in der
+Reihenfolge des Originals hingeschrieben, eine je Befehl, und danach fallen alle Barrieren weg, die nichts bewirken.
+
+- *Adressen erst dort bilden, wo das Original es tut:* Viele Entwürfe hielten `self + 0x…` über Aufrufe hinweg in einer
+  Variablen. Das kostet ein gesichertes Register (`stp x20, x19` zu viel) und verschiebt alles danach.
+- *Barriere nach jeder Adresse und Konstante:* `asm volatile("" : "+r"(p))` legt fest, wann `adrp`/`add`/`mov` kommt
+  (0x710068BA04, 0x7100ADEAE8). Zwischen zwei Zuweisungen hält `asm volatile("" : : : "memory")` die Reihenfolge und
+  verhindert ein falsches `stp` (0x7100787594, 0x71005DEBF4).
+- *`ldp x10, x9` mit vertauschten Registern:* Der zweite Wert wird vor dem ersten gelesen (0x71009B9338).
+- *Register länger belegt als nötig:* Ein `asm("" : : "r"(v))` weiter hinten hält den Wert am Leben, damit clang das
+  Register nicht früher wieder vergibt (0x71009DB5E8, 0x71009291F4, 0x7100905124).
+- *Zwei Schleifen über Listen, `cbnz` und `mov x20, xzr` in beiden Zweigen:* Die Summe wird in jedem Zweig einzeln
+  gesetzt, und das letzte Ergebnis lebt neben ihr weiter. Mit einer einzigen Summe vor dem `if` dreht clang die Abfrage
+  (0x7100E77F68).
+- *Noch offen:* Steht im Original `ldr x21, [sp, #0x10]` mitten zwischen den letzten Zuweisungen, hält eine flüchtige
+  Barriere danach das Laden am Ende fest (0x710066D784, 0x71005B61C8, 0x71011E0024).

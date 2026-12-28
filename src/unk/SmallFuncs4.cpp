@@ -1,9 +1,12 @@
 // Small list helpers and accessors (work3, round 4). Names are guesses.
 #include "game/EntityWorld.h"
+#include "math/CMath.h"
 #include "math/Types.h"
+#include "math/VectorMath.h"
 #include "ui/CharacterPose.h"
 #include "util/DefaultId20.h"
 #include "util/Opaque.h"
+#include "util/VirtualSlots.h"
 
 struct Node {
     u64 unk00;
@@ -137,10 +140,7 @@ Obj12E39F4::Obj12E39F4() {
     mB = 3.0f;
 }
 
-struct Handler {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
+struct Handler : VirtualSlots<3> {
     virtual void Handle(void* owner, u32 arg);  // 0x18
 };
 
@@ -474,7 +474,7 @@ Vec3 Reflect(const Vec3* v, const Vec3* n) {
     f32 nx = n->x + n->x;
     f32 ny = n->y + n->y;
     f32 nz = n->z + n->z;
-    f32 d = n->x * v->x + n->y * v->y + n->z * v->z;
+    f32 d = Dot(*n, *v);
     f32 x = nx * d;
     f32 y = ny * d;
     f32 z = nz * d;
@@ -655,7 +655,7 @@ f32* FindPoseNumber(CharacterPose* self, u32 value)
 // m: clang drops the redundant value == -1 test (the original keeps it as a separate early return)
 // 0x7100ABAE08
 f32* FindPoseNumber(CharacterPose* self, u32 value) {
-    if (value == 0xFFFFFFFF)
+    if (value == PoseValue::kNowhere)
         return nullptr;
     if ((value & 0x1F0000) != PoseValue::kNumber << 16)
         return nullptr;
@@ -702,18 +702,7 @@ OptU32 FindValue(Table* self, const u32* key) __asm__("_Z15FindValueB652E0P11Tab
     return {value, has};
 }
 
-struct ReadyCheck {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
+struct ReadyCheck : VirtualSlots<11> {
     virtual bool IsReady();  // +0x58
 };
 
@@ -742,8 +731,6 @@ bool AllReady(ReadyList* self) __asm__("_Z14AllReadyD442A4P15ReadyListD442A4"); 
 void SetAnimationRate(AnimatedCharacter* self, f32 value)
     __asm__("_Z18SetQuantizedE4D21CP15QuantizedE4D21Cf");  // 0x7100E4D21C
 
-extern "C" f32 floorf(f32);
-
 // m: register choice (s0/s1 swapped)
 // 0x7100E4D21C
 void SetAnimationRate(AnimatedCharacter* self, f32 value) {  // hot
@@ -765,7 +752,7 @@ f32* FindPoseRotation(CharacterPose* self, u32 value)
 // m: clang drops the redundant value == -1 test (the original keeps it as a separate early return)
 // 0x7100E56BBC
 f32* FindPoseRotation(CharacterPose* self, u32 value) {
-    if (value == 0xFFFFFFFF)
+    if (value == PoseValue::kNowhere)
         return nullptr;
     if ((value & 0x1F0000) != PoseValue::kRotation << 16)
         return nullptr;
@@ -775,32 +762,7 @@ f32* FindPoseRotation(CharacterPose* self, u32 value) {
     return &blocks[value & 0x3F]->mNumbers[(value >> 6) & 0x3FF];
 }
 
-struct Query {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
-    virtual void Unk70();
-    virtual void Unk78();
-    virtual void Unk80();
-    virtual void Unk88();
-    virtual void Unk90();
-    virtual void Unk98();
-    virtual void UnkA0();
-    virtual void UnkA8();
-    virtual void UnkB0();
-    virtual void UnkB8();
-    virtual void UnkC0();
+struct Query : VirtualSlots<25> {
     virtual bool Check();  // +0xC8
 };
 

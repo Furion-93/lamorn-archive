@@ -4,6 +4,8 @@
 // Init3732DC and three others. Names are guesses.
 #include <arm_neon.h>
 
+#include "math/MinMax.h"
+#include "math/Near.h"
 #include "math/Types.h"
 #include "util/FastMath.h"
 
@@ -76,13 +78,13 @@ void OnPointsMoved(PointShape* self, void* arg) __asm__("Fn_71003742FC");
 
 static inline bool Near(const Placement* p, const float32x4_t* n, f32 eps) {
     for (int i = 0; i < 3; i++) {
-        if (!(__builtin_fabsf(p->m[i][0] - vgetq_lane_f32(n[i], 0)) < eps))
+        if (!IsNear(p->m[i][0], vgetq_lane_f32(n[i], 0), eps))
             return false;
-        if (!(__builtin_fabsf(p->m[i][1] - vgetq_lane_f32(n[i], 1)) < eps))
+        if (!IsNear(p->m[i][1], vgetq_lane_f32(n[i], 1), eps))
             return false;
-        if (!(__builtin_fabsf(p->m[i][2] - vgetq_lane_f32(n[i], 2)) < eps))
+        if (!IsNear(p->m[i][2], vgetq_lane_f32(n[i], 2), eps))
             return false;
-        if (!(__builtin_fabsf(p->m[i][3] - vgetq_lane_f32(n[i], 3)) < eps))
+        if (!IsNear(p->m[i][3], vgetq_lane_f32(n[i], 3), eps))
             return false;
     }
     return true;
@@ -103,10 +105,6 @@ static inline void TransformPoints(const Matrix* m, const Vec3* src, Vec3* dst, 
         dst[i].y = vgetq_lane_f32(v, 1);
         dst[i].z = vgetq_lane_f32(v, 2);
     }
-}
-
-static inline f32 Smaller(f32 a, f32 b) {
-    return a - b >= 0.0f ? b : a;
 }
 
 void SetTransform(PointShape* self, void* arg, const Matrix* m) __asm__("Fn_7100373D10");
@@ -131,7 +129,7 @@ void SetTransform(PointShape* self, void* arg, const Matrix* m) {
 
     owner = self->mOwner;
     self->mUnk174 = -1;
-    if (!Near(owner->mPose, n, __FLT_EPSILON__)) {
+    if (!Near(owner->mPose, n, kFloatEpsilon)) {
         Placement* p = owner->mPose;
         vst1q_f32(p->m[0], n[0]);
         vst1q_f32(p->m[1], n[1]);
@@ -164,7 +162,7 @@ void SetTransform(PointShape* self, void* arg, const Matrix* m) {
     }
     f32 minx = vgetq_lane_f32(mn, 0), miny = vgetq_lane_f32(mn, 1), minz = vgetq_lane_f32(mn, 2);
     f32 maxx = vgetq_lane_f32(mx, 0), maxy = vgetq_lane_f32(mx, 1), maxz = vgetq_lane_f32(mx, 2);
-    if (Smaller(Smaller(maxx - minx, maxy - miny), maxz - minz) < 0.0f)
+    if (Min(Min(maxx - minx, maxy - miny), maxz - minz) < 0.0f)
         return;
     f32 cx = (maxx + minx) * 0.5f;
     f32 cy = (maxy + miny) * 0.5f;

@@ -3,12 +3,10 @@
 // zero) is returned as it is. Names are guesses.
 #include <arm_neon.h>
 
+#include "math/Box.h"
+#include "math/MinMax.h"
+#include "math/RowSum.h"
 #include "math/Types.h"
-
-struct Box {
-    Vec3 mMin;
-    Vec3 mMax;
-};
 
 class TransformedBox {
 public:
@@ -21,18 +19,8 @@ public:
     f32 mMtx[3][4];  // 0x08
 };
 
-// a - b >= 0 ? b : a
-static inline f32 SelMin(f32 a, f32 b) {
-    return a - b >= 0.0f ? b : a;
-}
-
 static inline float32x4_t Point(const f32* p) {
     return vcombine_f32(vld1_f32(p), vset_lane_f32(p[2], vdup_n_f32(1.0f), 0));
-}
-
-static inline float32x2_t RowSum(float32x4_t v) {
-    float32x2_t s = vadd_f32(vget_high_f32(v), vget_low_f32(v));
-    return vpadd_f32(s, s);
 }
 
 static inline void Extent(float32x4_t lo, float32x4_t hi, const f32* row, f32* mn, f32* mx) {
@@ -51,7 +39,7 @@ Box TransformedBox::GetBox() {
     f32 dx = box->mMax.x - box->mMin.x;
     f32 dy = box->mMax.y - box->mMin.y;
     f32 dz = box->mMax.z - box->mMin.z;
-    if (SelMin(SelMin(dx, dy), dz) < 0.0f)
+    if (Min(Min(dx, dy), dz) < 0.0f)
         return *box;  // cold
     float32x4_t lo = Point(&box->mMin.x);
     float32x4_t hi = Point(&box->mMax.x);

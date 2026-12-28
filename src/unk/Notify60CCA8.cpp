@@ -1,13 +1,9 @@
-// Tells the second target (+0x88, value +0x80, vtable +0x10) whether an active object (+0x1C & 0xF8 ==
-// 0xD8) is engaged: its owner's flag (+0x30 -> +0x2D8) is set, or the owner is busy (+0x0C) while the
+// Tells the second target (+0x88, value +0x80, vtable +0x10) whether an active object
+// is engaged: its owner's flag (+0x30 -> +0x2D8) is set, or the owner is busy (+0x0C) while the
 // object has bit 6 of +0xE4 or the flag at +0xE8. Compare Notify67322C.cpp. Names are guesses.
+#include "game/ComponentState.h"
 #include "types.h"
-
-struct Target {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Set(void* value, bool flag);  // +0x10
-};
+#include "unk/NotifyTarget.h"
 
 struct Owner {
     u8 _00[0x0C];
@@ -18,7 +14,7 @@ struct Owner {
 
 struct Object {
     u8 _00[0x1C];
-    u8 mKind;  // 0x1C
+    u8 mFlags;  // 0x1C
     u8 _1D[0x30 - 0x1D];
     Owner* mOwner;  // 0x30
     u8 _38[0x80 - 0x38];
@@ -43,7 +39,7 @@ void Object::NotifyEngaged() {
             busy = mHeld;  // count 100
     }
     bool flag = false;
-    if ((mKind & 0xF8) == 0xD8)
+    if (IsActiveState(mFlags))
         flag = o->mEngaged != 0 || busy;  // count 100
     if (mTargetB)  // count 100
         mTargetB->Set(mValueB, flag);  // count 100000

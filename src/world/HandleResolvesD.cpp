@@ -15,7 +15,7 @@ EntityBase* ResolveEE9708(const HandleOwner<0x3C>* self, EntityWorld* world)
 
 // 0x7100EE9708
 EntityBase* ResolveEE9708(const HandleOwner<0x3C>* self, EntityWorld* world) {  // hot
-    return FindTypedEntityOnce18(world, self->mHandle, 0xE5F0B0FD);
+    return FindTypedEntityOnce18(world, self->mHandle, kPointClass);
 }
 
 EntityBase* ResolveFC1218(const HandleOwner<0x270>* self, EntityWorld* world)
@@ -31,7 +31,7 @@ EntityBase* ResolveFC129C(const HandleOwner<0x26C>* self, EntityWorld* world)
 
 // 0x7100FC129C
 EntityBase* ResolveFC129C(const HandleOwner<0x26C>* self, EntityWorld* world) {  // hot
-    return FindTypedEntityOnce18(world, self->mHandle, 0x7AA90231);
+    return FindTypedEntityOnce18(world, self->mHandle, kPlayerBaseClass);
 }
 
 EntityBase* Resolve100D69C(const HandleOwner<0x54>* self, EntityWorld* world)
@@ -55,7 +55,7 @@ EntityBase* Resolve10D808C(const HandleOwner<0xE8>* self, EntityWorld* world)
 
 // 0x71010D808C
 EntityBase* Resolve10D808C(const HandleOwner<0xE8>* self, EntityWorld* world) {  // hot
-    return FindTypedEntityOnce(world, self->mHandle, 0xD5DCB013);
+    return FindTypedEntityOnce(world, self->mHandle, kTypeDestination);
 }
 
 EntityBase* Resolve10D90D4(const HandleOwner<0x18>* self, EntityWorld* world)
@@ -63,7 +63,7 @@ EntityBase* Resolve10D90D4(const HandleOwner<0x18>* self, EntityWorld* world)
 
 // 0x71010D90D4
 EntityBase* Resolve10D90D4(const HandleOwner<0x18>* self, EntityWorld* world) {  // hot
-    return FindTypedEntityOnce(world, self->mHandle, 0xD5DCB013);
+    return FindTypedEntityOnce(world, self->mHandle, kTypeDestination);
 }
 
 EntityBase* Resolve10DA074(const HandleOwner<0x48>* self, EntityWorld* world)
@@ -71,7 +71,7 @@ EntityBase* Resolve10DA074(const HandleOwner<0x48>* self, EntityWorld* world)
 
 // 0x71010DA074
 EntityBase* Resolve10DA074(const HandleOwner<0x48>* self, EntityWorld* world) {  // hot
-    return FindTypedEntityOnce(world, self->mHandle, 0xD5DCB013);
+    return FindTypedEntityOnce(world, self->mHandle, kTypeDestination);
 }
 
 EntityBase* Resolve10DAFC0(const HandleOwner<0xC4>* self, EntityWorld* world)
@@ -79,7 +79,7 @@ EntityBase* Resolve10DAFC0(const HandleOwner<0xC4>* self, EntityWorld* world)
 
 // 0x71010DAFC0
 EntityBase* Resolve10DAFC0(const HandleOwner<0xC4>* self, EntityWorld* world) {  // hot
-    return FindTypedEntityOnce(world, self->mHandle, 0xD5DCB013);
+    return FindTypedEntityOnce(world, self->mHandle, kTypeDestination);
 }
 
 EntityBase* Resolve10DC2BC(const HandleOwner<0xA8>* self, EntityWorld* world)
@@ -87,7 +87,7 @@ EntityBase* Resolve10DC2BC(const HandleOwner<0xA8>* self, EntityWorld* world)
 
 // 0x71010DC2BC
 EntityBase* Resolve10DC2BC(const HandleOwner<0xA8>* self, EntityWorld* world) {  // hot
-    return FindTypedEntityOnce(world, self->mHandle, 0xD5DCB013);
+    return FindTypedEntityOnce(world, self->mHandle, kTypeDestination);
 }
 
 EntityBase* Resolve10DD44C(const HandleOwner<0x250>* self, EntityWorld* world)
@@ -95,7 +95,7 @@ EntityBase* Resolve10DD44C(const HandleOwner<0x250>* self, EntityWorld* world)
 
 // 0x71010DD44C
 EntityBase* Resolve10DD44C(const HandleOwner<0x250>* self, EntityWorld* world) {  // hot
-    return FindTypedEntityOnce(world, self->mHandle, 0xD5DCB013);
+    return FindTypedEntityOnce(world, self->mHandle, kTypeDestination);
 }
 
 EntityBase* Resolve10DDD5C(const HandleOwner<0x28>* self, EntityWorld* world)
@@ -103,7 +103,7 @@ EntityBase* Resolve10DDD5C(const HandleOwner<0x28>* self, EntityWorld* world)
 
 // 0x71010DDD5C
 EntityBase* Resolve10DDD5C(const HandleOwner<0x28>* self, EntityWorld* world) {  // hot
-    return FindTypedEntityOnce(world, self->mHandle, 0xD5DCB013);
+    return FindTypedEntityOnce(world, self->mHandle, kTypeDestination);
 }
 
 EntityBase* Resolve10DE704(const HandleOwner<0x158>* self, EntityWorld* world)
@@ -111,7 +111,7 @@ EntityBase* Resolve10DE704(const HandleOwner<0x158>* self, EntityWorld* world)
 
 // 0x71010DE704
 EntityBase* Resolve10DE704(const HandleOwner<0x158>* self, EntityWorld* world) {  // hot
-    return FindTypedEntityOnce(world, self->mHandle, 0xD5DCB013);
+    return FindTypedEntityOnce(world, self->mHandle, kTypeDestination);
 }
 
 EntityBase* Resolve1260FAC(const HandleOwner<0x64>* self, EntityWorld* world)
@@ -127,7 +127,7 @@ EntityBase* Resolve12D4114(const HandleOwner<0xC8>* self, EntityWorld* world)
 
 // 0x71012D4114
 EntityBase* Resolve12D4114(const HandleOwner<0xC8>* self, EntityWorld* world) {  // hot
-    return FindTypedEntityOnce(world, self->mHandle, 0xD5DCB013);
+    return FindTypedEntityOnce(world, self->mHandle, kTypeDestination);
 }
 
 EntityBase* Resolve12D86F0(const HandleOwner<0x24>* self, EntityWorld* world)
@@ -143,7 +143,7 @@ EntityBase* Resolve12DAE28(const HandleOwner<0x18>* self, EntityWorld* world)
 
 // 0x71012DAE28
 EntityBase* Resolve12DAE28(const HandleOwner<0x18>* self, EntityWorld* world) {  // hot
-    return FindTypedEntityOnce(world, self->mHandle, 0x351763D9);
+    return FindTypedEntityOnce(world, self->mHandle, kTypeViewDistance);
 }
 
 EntityBase* Resolve12E12E0(const HandleOwner<0x68>* self, EntityWorld* world)
@@ -151,7 +151,7 @@ EntityBase* Resolve12E12E0(const HandleOwner<0x68>* self, EntityWorld* world)
 
 // 0x71012E12E0
 EntityBase* Resolve12E12E0(const HandleOwner<0x68>* self, EntityWorld* world) {  // hot
-    return FindTypedEntityOnce(world, self->mHandle, 0x351763D9);
+    return FindTypedEntityOnce(world, self->mHandle, kTypeViewDistance);
 }
 
 EntityBase* Resolve12EB980(const HandleOwner<0x34>* self, EntityWorld* world)
@@ -167,7 +167,7 @@ EntityBase* Resolve13022E0(const HandleOwner<0xDC>* self, EntityWorld* world)
 
 // 0x71013022E0
 EntityBase* Resolve13022E0(const HandleOwner<0xDC>* self, EntityWorld* world) {  // hot
-    return FindTypedEntityOnce(world, self->mHandle, 0xD5DCB013);
+    return FindTypedEntityOnce(world, self->mHandle, kTypeDestination);
 }
 
 EntityBase* Resolve131C724(const HandleOwner<0x44>* self, EntityWorld* world)
@@ -175,5 +175,5 @@ EntityBase* Resolve131C724(const HandleOwner<0x44>* self, EntityWorld* world)
 
 // 0x710131C724
 EntityBase* Resolve131C724(const HandleOwner<0x44>* self, EntityWorld* world) {  // hot
-    return FindTypedEntityOnce(world, self->mHandle, 0xD5DCB013);
+    return FindTypedEntityOnce(world, self->mHandle, kTypeDestination);
 }

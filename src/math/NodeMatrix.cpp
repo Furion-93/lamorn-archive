@@ -1,17 +1,16 @@
 // The matrix of a transform node (include/math/Transform.h). Names are guesses.
 #include "math/Directions.h"
 #include "math/Transform.h"
+#include "util/CString.h"
 #include "util/Product.h"
 
-extern "C" void* memcpy(void* dst, const void* src, size_t n);
-
 void BuildNodeMatrix(OptionalMatrix34* out, TransformSource* source, const TransformNode* node) {
-    if (node->mMode == 0) {
+    if (node->mMode == TransformNode::kIdentity) {
         bool wasValid = out->mValid;
         memcpy(&out->mMatrix, &kIdentityMatrix, sizeof(Matrix34));
         if (!wasValid)
             out->mValid = 1;
-    } else if (node->mMode == 2) {
+    } else if (node->mMode == TransformNode::kOfSource) {
         SourceTransform t = source->GetTransform(node);
         f32* o = &out->mMatrix.m[0][0];
         f32 a = t.mQuat[0], b = t.mQuat[1], c = t.mQuat[2], d = t.mQuat[3];

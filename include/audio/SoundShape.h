@@ -5,6 +5,8 @@
 #include "audio/AudioSlot.h"
 #include "math/AudioVec3.h"
 #include "math/Constants.h"
+#include "math/MatrixMath.h"
+#include "math/Near.h"
 #include "util/FastMath.h"
 #include "util/Product.h"
 
@@ -64,8 +66,8 @@ static inline f32 FadeAxis(f32 local, f32 extent, f32 width) {
     f32 f = 0.0f;
     if (-extent <= local && local <= extent) {
         f = 1.0f;
-        if (width > __FLT_EPSILON__)
-            f = Min(Max(0.0f, Min(extent - local, local + extent) / width), 1.0f);
+        if (width > kFloatEpsilon)
+            f = Clamp01(Min(extent - local, local + extent) / width);
     }
     return f;
 }
@@ -73,10 +75,10 @@ static inline f32 FadeAxis(f32 local, f32 extent, f32 width) {
 static inline f32 FadeRange(f32 p, f32 min, f32 max, f32 width) {
     f32 f = 0.0f;
     if (min <= p && p <= max) {
-        if (width <= __FLT_EPSILON__)
+        if (width <= kFloatEpsilon)
             f = 1.0f;
         else
-            f = Min(Max(0.0f, Min(max - p, p - min) / width), 1.0f);
+            f = Clamp01(Min(max - p, p - min) / width);
     }
     return f;
 }
@@ -187,10 +189,10 @@ template <bool kInline>
 static inline f32 ShapeFactor(const AudioSoundState* sound, const OptionalPos* pos) {
     u8 mode = sound->mShapeMode;
     if (!pos->mValid)
-        return mode != 0 ? 1.0f : 0.0f;
-    if (mode == 1)
+        return mode != AudioSoundState::kInsideShapes ? 1.0f : 0.0f;
+    if (mode == AudioSoundState::kEverywhere)
         return 1.0f;
-    if (mode != 0)
+    if (mode != AudioSoundState::kInsideShapes)
         return 0.0f;
     const SoundShape* shapes = sound->mShapes;
     s32 count = sound->mShapeCount;
@@ -223,9 +225,9 @@ static inline f32 ShapeFactor(const AudioSoundState* sound, const OptionalPos* p
 // level of a sound state heard at pos from the listener
 template <bool kInline>
 static inline f32 SoundLevelAt(AudioSoundState* sound, OptionalPos* pos, const AudioVec3* listener, f32 level) {
-    if (sound->mLevelMode == 0)
+    if (sound->mLevelMode == AudioSoundState::kAtSound)
         return level * ShapeFactor<kInline>(sound, pos);
-    if (sound->mLevelMode == 1)
+    if (sound->mLevelMode == AudioSoundState::kAtListener)
         return level * GetListenerLevel(&sound->mShapeMode, listener);
     return level;
 }
@@ -256,7 +258,7 @@ static inline f32 MixLevelOf(AudioMixTable* table, u8 channel, u32 id) {
         for (AudioMixChannel *c = table->mItems, *end = c + table->mCount; c != end; c++) {
             if (c->mActive && c->mSoundId == id && (c->mMask[channel >> 5] & (1u << (channel & 31)))) {
                 level = Max(level, c->mLevel);
-                if (__builtin_fabsf(level - 1.0f) < kEpsilon)
+                if (IsNear(level, 1.0f, kEpsilon))
                     return 1.0f;
             }
         }
@@ -266,13 +268,11 @@ static inline f32 MixLevelOf(AudioMixTable* table, u8 channel, u32 id) {
 
 // where the slot is heard from: its own position, or the listener's
 static inline void GetSlotPos(AudioSlot* slot, const AudioVec3* listener, OptionalPos& pos) {
-    u16 flags = slot->mFlags58;
-    if (flags & 1) {
-        pos.mValue.x = slot->mTransform[0][3];
-        pos.mValue.y = slot->mTransform[1][3];
-        pos.mValue.z = slot->mTransform[2][3];
+    u16 flags = slot->mPlayFlags;
+    if (flags & AudioSlot::kPositioned) {
+        pos.mValue = PositionOf(slot->mTransform);
         pos.mValid = 1;
-    } else if (slot->mFlags57 & 1) {
+    } else if (slot->mFlags57 & AudioSlot::kSpatial) {
         pos.mValue = *listener;
         pos.mValid = 1;
     }
@@ -280,18 +280,18 @@ static inline void GetSlotPos(AudioSlot* slot, const AudioVec3* listener, Option
 
 // the sound flags a slot starts a frame with
 static inline u32 SlotSoundFlags(u16 flags) {
-    u32 soundFlags = (flags & 4) ? 0x4008 : 0;
-    if (flags & 1)
-        soundFlags |= 0x180;
+    u32 soundFlags = (flags & AudioSlot::kRanged) ? AudioSlot::kInputRange | AudioSlot::kInputDistance : 0;
+    if (flags & AudioSlot::kPositioned)
+        soundFlags |= AudioSlot::kInputApproach | AudioSlot::kInputListener;
     return soundFlags;
 }
 
 // the flags of an audible sound state that apply to the slot
 static inline void AddSoundFlags(AudioSlot* slot, AudioSoundState* sound) {
     u32 bits = sound->mFlags;
-    if (!(slot->mFlags58 & 2))
-        bits &= ~0x20u;
-    if (!(slot->mFlags58 & 1))
-        bits &= 0xFFFFB801;
+    if (!(slot->mPlayFlags & AudioSlot::kOriented))
+        bits &= ~AudioSlot::kInputCone;
+    if (!(slot->mPlayFlags & AudioSlot::kPositioned))
+        bits &= ~AudioSlot::kPositionInputs;
     slot->mSoundFlags |= bits;
 }

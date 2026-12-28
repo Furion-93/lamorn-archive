@@ -1,17 +1,16 @@
 // Answers a keyed value-list query (the key is the list's first word) for an object: a function-local
 // static table of 72 handlers sorted by key (sorted once by Init862780) is searched; when the key is not
 // there or its entry does not stop the search (+0x38), the object's linked entity (handle +0x68, type
-// 0x5453C979) and its linked one (handle +0x5C) lead through their parameters (FindParamLinked862684) to the
+// kTypeAttachment) and its linked one (handle +0x5C) lead through their parameters (FindParamLinked862684) to the
 // next object (at +0x280 of what it finds) and the search goes on there. A found handler (a member
 // function pointer) answers; otherwise the object's own sorted list (+0x78 count, +0x80 entries) may hold a
 // delegate for the key; without one the query comes back unchanged. Names are guesses.
 // Status M: generated equiv EQUAL 99 %; hand-made states (tools/synth/AnswerQuery8614DC.py, equiv --real
 // --no-step-in --native 0x7100FE01B8) REAL-EQUAL 99 % / 99 % in 256 states; 63 of 64 mutants differ (the
 // last changes the low half of a table key, which the memory compare takes for float rounding).
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
-
-extern "C" int __cxa_guard_acquire(u64* guard);
-extern "C" void __cxa_guard_release(u64* guard);
+#include "util/StaticGuard.h"
 
 struct EntityWorld;
 struct ParamSet;
@@ -281,7 +280,7 @@ extern bool gHandlersSorted861 __asm__("g_71018AE9C0");
     if (h == kNullHandle)
         return nullptr;
     Linked861* e = (Linked861*)world->mEntries[SlotOf(h)].mEntity;
-    if (!e || e->mId != h || !IsAlive(e) || e->GetTypeId() != 0x5453C979)
+    if (!e || e->mId != h || !IsAlive(e) || e->GetTypeId() != kTypeAttachment)
         return nullptr;
     u32 h2 = e->mNext;
     if (h2 == kNullHandle)

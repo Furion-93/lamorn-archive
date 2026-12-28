@@ -4,10 +4,7 @@
 #include "memory/Alloc.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
-
-inline void* operator new(size_t, void* ptr) noexcept {
-    return ptr;
-}
+#include "util/PlacementNew.h"
 
 struct InlineCallback463130 {
     InlineCallback463130(const InlineCallback463130& other) : mSelf(nullptr), mUnk08(0), mUnk10(0), mFunc(0) {

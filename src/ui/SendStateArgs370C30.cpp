@@ -3,8 +3,6 @@
 #include "util/Opaque.h"
 #include "ui/SendStateFrom.h"
 
-void SendStateArgs(CEntityComponent* self, StateId state, StateContext* ctx, ConnectionArgs* args);  // 0x7100370C30
-
 // 0x7100370C30
 void SendStateArgs(CEntityComponent* self, StateId state, StateContext* ctx, ConnectionArgs* args) {
     auto* keep = Opaque(self);

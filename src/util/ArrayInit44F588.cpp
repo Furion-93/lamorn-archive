@@ -1,10 +1,9 @@
 // Constructor of an array {count, capacity, data} of 0x1CD8-byte elements with an initial capacity:
 // the inline Reserve allocates, moves the (no) old elements over (Fn_710044FBF0), destroys them and
 // frees the old buffer. Names are guesses.
+#include "memory/Alloc.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
-
-void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
 
 namespace b5 {
 struct Object2FD6F4 {

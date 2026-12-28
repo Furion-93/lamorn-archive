@@ -1,8 +1,7 @@
 // Drops the references held by an inline array of 0x18-byte entries (plain heap blobs with a count at
 // +8, freed on the last release). Names are guesses.
+#include "memory/Alloc.h"
 #include "types.h"
-
-void Free(void* ptr);  // --- 0x7100002A38
 
 struct Blob {
     u64 mUnk00;

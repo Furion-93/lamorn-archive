@@ -1,11 +1,10 @@
 // Starting the render device (CreateRenderDevice): the render thread object with its command FIFO,
 // wake-up event and device, then the "Graphics Thread" itself. Names are guesses.
+#include "memory/Alloc.h"
+#include "nn/os.h"
 #include "render/RenderDevice.h"
+#include "util/PlacementNew.h"
 
-namespace nn::os {
-ThreadType* GetCurrentThread();
-}
-void* AllocTagged(size_t size, int flags, int unk, size_t align, const char* tag, const void* heap);  // 0x71000223E4
 nn::os::ThreadType* GetCurrentThreadThunk() __asm__("Fn_710093B25C");  // jump to nn::os::GetCurrentThread
 
 extern GraphicsThread* gGraphicsThread __asm__("gRenderThread");  // 0x710182CAF8
@@ -90,10 +89,6 @@ static inline void MoveHandle(ResHandle& dst, ResHandle&& src) {
         src.mObj.mPtr = &gNullResource;
         src.mObj.mPtr->AddRef();
     }
-}
-
-inline void* operator new(size_t, void* where) noexcept {
-    return where;
 }
 
 // the TSharedPtr version (SharedPtr.h has no move assignment)

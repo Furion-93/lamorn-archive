@@ -1,6 +1,6 @@
 // Heading blend of a controlled entity (handle in out+0): after Fn_71002AB044, an entity of base type
-// 0x7AA90231 links (by param key) a blocker check on four entities (0x9007569F, 0xAD5E5963, 0x1D25A83B,
-// 0x4F1C9890) and a driver kLockOnClass. A state in self+0x19 steps on the driver's speed (+0x184) and
+// kPlayerBaseClass links (by param key) a blocker check on four entities (kTypeMorphBall, 0xAD5E5963, 0x1D25A83B,
+// kTypePlayerGrab) and a driver kTypeLockOn. A state in self+0x19 steps on the driver's speed (+0x184) and
 // the blockers: 0 idle, 1 easing in, 3 held, 4 easing out, 2 back to the target; self+0x28 is the
 // clamped timer. The result angle (out+0x78) eases from self+0x24 to the source's heading (src+0x274)
 // in state 1 and back in state 4 along a sine curve, angles wrapped to [0, 2 pi). Names are guesses.
@@ -8,9 +8,9 @@
 // registers at a virtual call. Block layout and scheduling differ.
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "math/CMath.h"
 #include "math/Constants.h"
-
-extern "C" float fabsf(float);
+#include "math/MinMax.h"
 
 extern const u32 kNoParam __asm__("g_71013CE3C0");  // 0xFFFFFFFF
 extern const f32 kTimerLimit[2] __asm__("g_71013BF318");
@@ -96,7 +96,7 @@ static inline Comp* CompOf(EntityBase* e) {
 
 // The components of the player that keep the heading as it is. The first is the morph ball (game/MorphBall.h).
 struct Ball : EntityBase {
-    static constexpr u32 kType = 0x9007569F;
+    static constexpr u32 kType = kTypeMorphBall;
     u8 _144[0x266C - 0x144];
     u8 mIsInMorphBall;  // 0x266C
 };
@@ -112,12 +112,12 @@ struct StateC {
     s32 mState;  // 0xD0
 };
 struct StateD {
-    static constexpr u32 kType = 0x4F1C9890;
+    static constexpr u32 kType = kTypePlayerGrab;
     u8 _000[0x12A];
     u8 mIsActive;  // 0x12A
 };
 struct LockOn : EntityBase {
-    static constexpr u32 kType = kLockOnClass;  // kLockOnClass in game/PlayerAim.h
+    static constexpr u32 kType = kTypeLockOn;
     u8 _144[0x184 - 0x144];
     f32 mButtonHeldTime;       // 0x184
     f32 mSinceButtonReleased;  // 0x188
@@ -138,7 +138,7 @@ static inline f32 Wrap2Pi(f32 a) {
 
 // ease factor of a ramp value: sin(min(x, 0.25) * 4 * pi / 2) for x > 0
 static inline f32 Ease(f32 x) {
-    x = 0.0f - x >= 0.0f ? 0.0f : x;
+    x = Max(0.0f, x);
     f32 u = x + -0.25f >= 0.0f ? kHalfPi : x * 4.0f * kHalfPi;
     if (!(fabsf(u) <= kPi)) {
         u = (f32)(s32)(u * kInvTwoPi) * kNegTwoPi + u;
@@ -161,7 +161,7 @@ void BlendHeading(Self* self, EntityWorld* world, Src* src, Out* out, f32 dt) {
     Update(self, world, src, out, dt);
     EntityEntry* table = world->mEntries;
     EntityBase* e = AliveIn(table, out->mHandle);
-    if (e && ((Ent*)e)->GetBaseType() == 0x7AA90231) {
+    if (e && ((Ent*)e)->GetBaseType() == kPlayerBaseClass) {
         Comp* c = CompOf(e);
         bool blocked = false;
         if (Ball* p = Find<Ball>(table, c))
@@ -186,7 +186,7 @@ void BlendHeading(Self* self, EntityWorld* world, Src* src, Out* out, f32 dt) {
             f32 speed = d->mButtonHeldTime;
             f32 held = d->mSinceButtonReleased;
             f32 t = self->mTimer + dt;
-            t = t - limit >= 0.0f ? limit : t;
+            t = Min(t, limit);
             self->mTimer = t;
             u8 st = self->mState;
             bool go = !blocked && moving;
@@ -212,9 +212,9 @@ void BlendHeading(Self* self, EntityWorld* world, Src* src, Out* out, f32 dt) {
     }
 
     e = AliveIn(table, out->mHandle);
-    if (!e || ((Ent*)e)->GetBaseType() != 0x7AA90231)
+    if (!e || ((Ent*)e)->GetBaseType() != kPlayerBaseClass)
         return;
-    EntityBase* d = TypedIn(table, ParamOf(CompOf(e), kLockOnClass), kLockOnClass);
+    EntityBase* d = TypedIn(table, ParamOf(CompOf(e), kTypeLockOn), kTypeLockOn);
     if (!d)
         return;
     f32 r;

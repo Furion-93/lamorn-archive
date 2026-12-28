@@ -1,10 +1,10 @@
 // Builds an optional-record list: for each of 8 table entries (16 bytes each at 0x7101876140) three
 // points from a constant table (copied to the stack with memcpy), each followed by Fn_7100957F40 with the
 // entry; the finished list is built in place at self. Names are guesses.
+#include "memory/Alloc.h"
 #include "unk/OptionalRecord.h"
 #include "util/Bytes.h"
-
-void Free(void* ptr);  // 0x7100002A38
+#include "util/PlacementNew.h"
 
 struct Block29AE18 {
     alignas(8) u8 mData[0x118];
@@ -36,10 +36,6 @@ Result Finish(OptionalRecordBuilder* builder, u32 a1) __asm__("Fn_710015A42C");
 
 extern const optrec::Vec3f g_71013CF2A8[3] __asm__("g_71013CF2A8");
 extern const Item g_7101876140[8] __asm__("g_7101876140");
-
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
 
 struct Obj957C60;
 void Init957C60(Obj957C60* self);

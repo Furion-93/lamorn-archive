@@ -7,13 +7,7 @@
 // names are guesses. The input branch found the same queue from InputSystem::Post (0x710005A190):
 // its commands are ProxyCommand (include/input/RenderCommand.h).
 #include "main/MainLoop.h"
-
-namespace nn::os {
-struct LightEventType;
-void SignalLightEvent(LightEventType* event);
-void WaitLightEvent(LightEventType* event);
-void YieldThread();
-}  // namespace nn::os
+#include "nn/os.h"
 
 // what a sender does while the ring or the FIFO is full (src/input/ThreadYield.cpp)
 void ThreadYield();  // 0x710099CBE8

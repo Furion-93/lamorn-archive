@@ -6,9 +6,11 @@
 // Returns the number of triangles. Names are guesses.
 // Status M: equiv.py no difference (95 % covered) apart from a stack word past the key handed to a callee (another
 // local); with the pointee compare cut to 16 bytes EQUAL, mutants 12/20 strongly and 7 weakly different.
+#include "math/MinMax.h"
 #include "math/Types.h"
 #include "memory/Alloc.h"
 #include "util/Heap.h"
+#include "util/VirtualSlots.h"
 
 struct Tri {
     u32 a, b, c;
@@ -51,22 +53,7 @@ struct ShapeInfo {
     u8* mGrid;       // 0x148, +0x28: origin
 };
 
-struct Shape {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
-    virtual void Unk70();
+struct Shape : VirtualSlots<15> {
     virtual Vec3 Adjust(const Vec3* p);  // 0x78
     virtual void Unk80();
     virtual void Unk88();
@@ -144,8 +131,8 @@ s32 Fn_71000ED28C(Owner* self, void* unused, Array<Vec3>* verts, Array<Tri>* tri
     f32 minExt = info->mMinExtent * g_71013BE78C;
     f32 scale = g_71013C3578[level];
     f32 cell = kCellOffset[level];
-    f32 ex = hx - minExt >= 0.0f ? hx : minExt;
-    f32 ey = hy - minExt >= 0.0f ? hy : minExt;
+    f32 ex = Max(hx, minExt);
+    f32 ey = Max(hy, minExt);
     f32 xmin = cx - ex, xmax = cx + ex;
     f32 ymin = cy - ey, ymax = cy + ey;
     const f32* origin = (const f32*)(info->mGrid + 0x28);

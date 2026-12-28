@@ -3,6 +3,7 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "game/MapDirectory.h"
+#include "math/CMath.h"
 #include "math/Types.h"
 #include "math/Vectors.h"
 #include "util/Opaque.h"
@@ -346,8 +347,6 @@ bool IsInRange(AngleCheck* self) {
     return v <= kCos40 && v >= kMinusSqrtHalf;
 }
 
-extern "C" f32 fabsf(f32);
-
 struct AimState {
     u8 _000[0x124];
     f32 mWeight;     // 0x124
@@ -450,7 +449,7 @@ bool GetExtent(void* self, BoxedShape* shape, void* unused, Vec3* out)
 // 0x7100E15D3C
 bool GetExtent(void* self, BoxedShape* shape, void* unused, Vec3* out) {
     Box* box = shape->mBox;
-    Vec3 extent = {box->mMax.x - box->mMin.x, box->mMax.y - box->mMin.y, box->mMax.z - box->mMin.z};
+    Vec3 extent = box->mMax - box->mMin;
     *out = extent;
     return true;
 }
@@ -542,7 +541,7 @@ void TakeNext(LimitedValue* self) __asm__("_Z12Clamp11239C4Ph");  // 0x71011239C
 void TakeNext(LimitedValue* self) {
     f32 min = self->mProps->mMin;
     f32 v = self->mNext;
-    f32 r = v - min >= 0.0f ? v : min;
+    f32 r = Max(v, min);
     self->mValue = r;
     self->mNext = r >= 0.0f ? 0.0f : r;
 }
@@ -602,7 +601,7 @@ Vec3 GetPointAbove(HeightOwner* self) {
     f32 height = self->mProps->mHeight;
     const Vec3* pos = &entity->mPlace->mPos;
     Vec3 up = {0.0f * height, 1.0f * height, 0.0f * height};
-    return {up.x + pos->x, up.y + pos->y, up.z + pos->z};
+    return up + *pos;
 }
 
 struct EventSender {
@@ -645,7 +644,7 @@ void Blend(BlendState* out, BlendState* a, BlendState* b, f32 t) __asm__("_Z10Le
 
 // 0x7100E4FEC0
 void Blend(BlendState* out, BlendState* a, BlendState* b, f32 t) {
-    out->mPos = vec::Add(vec::Scale(b->mPos, t), a->mPos);
+    out->mPos = b->mPos * t + a->mPos;
     BlendRest(out, a, b, t);
 }
 
@@ -673,8 +672,6 @@ struct SizedOwner {
 };
 
 s32 GetCellCount(SizedOwner* self) __asm__("_Z11VolumeB1F4CPh");  // 0x71011B1F4C
-
-extern "C" f32 floorf(f32);
 
 // 0x71011B1F4C
 s32 GetCellCount(SizedOwner* self) {

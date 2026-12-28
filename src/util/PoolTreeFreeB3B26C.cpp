@@ -2,14 +2,10 @@
 // into a block that is pushed back onto the pool's free list. Names are guesses.
 #include "types.h"
 #include "util/OwnedObject.h"
+#include "util/TreeNode.h"
 
 struct PoolBlock {
     PoolBlock* mNext;
-};
-
-struct TreeNode {
-    TreeNode* mLeft;   // 0x00
-    TreeNode* mRight;  // 0x08
 };
 
 struct TreePool1E0 {

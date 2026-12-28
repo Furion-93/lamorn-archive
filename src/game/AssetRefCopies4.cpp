@@ -1,9 +1,6 @@
 // Copies of records holding an asset reference (work3, round 4). Names are guesses.
 #include "game/AssetRef.h"
-
-inline void* operator new(size_t, void* ptr) noexcept {
-    return ptr;
-}
+#include "util/PlacementNew.h"
 
 struct LockedAssetBD1984 {
     AssetRef mRef;  // 0x00

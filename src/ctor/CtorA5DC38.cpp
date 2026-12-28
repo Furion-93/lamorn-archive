@@ -33,22 +33,31 @@ void InitA5DC38(ObjA5DC38* self);
 
 // 0x7100A5DC38
 void InitA5DC38(ObjA5DC38* self) {
+    u8* part = (u8*)self + 0xC;
+    asm volatile("" : "+r"(part));
     self->mUnk00 = 0;
     self->mUnk04 = 0;
+    self->mUnk40 = part;
+    u8* rest = (u8*)self + 0x54;
+    asm volatile("" : "+r"(rest));
     self->mUnk08 = 0;
-    self->mUnk30 = 0;
-    self->mUnk38 = 0;
-    self->mUnk40 = (u8*)self + 0xC;
+    self->mUnk968 = rest;
+    u8* list = (u8*)self + 0x970;
+    asm volatile("" : "+r"(list));
     self->mUnk48 = 0;
+    *(u32*)list = 0;
+    self->mUnkBD0 = list + 0xC;
+    asm("" : : : "memory");
+    u32 none = 0xFFFFFFFF;
     self->mUnk4C = 0;
     self->mUnk50 = 0;
     __builtin_memset((u8*)self + 0x958, 0, 0x10);
-    self->mUnk968 = (u8*)self + 0x54;
-    self->mUnk970 = 0;
     self->mUnk974 = 0;
     self->mUnk978 = 0;
     self->mUnkBC0 = 0;
     self->mUnkBC8 = 0;
-    self->mUnkBD0 = (u8*)self + 0x97C;
-    self->mUnkBD8 = 0xFFFFFFFF;
+    self->mUnkBD8 = none;
+    asm("" : : : "memory");
+    self->mUnk30 = 0;
+    self->mUnk38 = 0;
 }

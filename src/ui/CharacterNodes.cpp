@@ -3,6 +3,7 @@
 #include <arm_neon.h>
 
 #include "game/AssetAcquire.h"
+#include "math/RowSum.h"
 #include "ui/BoundsMath.h"
 #include "ui/CharacterPlacement.h"
 #include "ui/CharacterPose.h"
@@ -18,11 +19,6 @@ typedef AnimatedCharacter::Nodes Nodes;
 
 static constexpr f32 kBoundsMargin = 1.2f;
 
-// a corner of the box, for a row of a matrix
-[[gnu::always_inline]] static inline float32x4_t Corner(const f32* p) {
-    return vcombine_f32(vld1_f32(p), vcreate_f32(*(const u32*)&p[2] | 0x3F80000000000000ull));
-}
-
 struct Range {
     f32 mMin;
     f32 mMax;
@@ -31,7 +27,7 @@ struct Range {
 [[gnu::always_inline]] static inline Range TransformAxis(float32x4_t row, float32x4_t min, float32x4_t max) {
     float32x4_t a = vmulq_f32(row, min);
     float32x4_t b = vmulq_f32(row, max);
-    return {Sum(vminq_f32(a, b)), Sum(vmaxq_f32(a, b))};
+    return {SumOfLanes(vminq_f32(a, b)), SumOfLanes(vmaxq_f32(a, b))};
 }
 
 [[gnu::always_inline]] static inline Range Widen(const Range& range) {
@@ -44,8 +40,8 @@ struct Range {
 // profile: _ZL11PlaceBoundsPN14CharacterAsset5ModelEPKS_PK4Aabb
 [[gnu::always_inline]] static inline void PlaceBounds(CharacterAsset::Model* model, const CharacterAsset* asset,
                                                       const Aabb* bounds) {
-    float32x4_t min = Corner(bounds->mMin);
-    float32x4_t max = Corner(bounds->mMax);
+    float32x4_t min = LoadPoint(bounds->mMin);
+    float32x4_t max = LoadPoint(bounds->mMax);
     const CharacterAsset::Matrices* matrices = asset->mMatrices;
     const Mtx34* matrix = &matrices->Get()[matrices->mNumMatrices];
     Range x = Widen(TransformAxis(vld1q_f32(matrix->m[0]), min, max));
@@ -79,7 +75,7 @@ extern const Aabb kEmptyBounds __asm__("g_71013C2E70");  // 0x71013C2E70, 1e12 t
 struct ModelBounds : AnimatedCharacter::BoundsSource {
     const Aabb* GetBounds(AnimatedCharacter* character) override;  // 0x7100E61F90
 
-    u32 mJoint;  // 0x20, a PoseValue, 0xFFFFFFFF: none
+    u32 mJoint;  // 0x20, a PoseValue, PoseValue::kNowhere: none
 };
 SIZE_ASSERT(ModelBounds, 0x28);
 
@@ -114,13 +110,13 @@ struct PoseMatrix {
     GetToWorld(character, &toWorld);
     const Mtx34* joint = &kIdentityMatrix;
     PoseValue value = __builtin_bit_cast(PoseValue, mJoint);
-    if (mJoint != 0xFFFFFFFF && value.mKind == PoseValue::kMatrix)
+    if (mJoint != PoseValue::kNowhere && value.mKind == PoseValue::kMatrix)
         joint =
             &((const PoseMatrix*)(character->GetPose()->GetBlocks(PoseValue::kMatrix)[value.mBlock] + value.mIndex * 8))
                  ->mMatrix;
     float32x4_t rows[3] = {vld1q_f32(joint->m[0]), vld1q_f32(joint->m[1]), vld1q_f32(joint->m[2])};
-    float32x4_t min = Corner(local->mMin);
-    float32x4_t max = Corner(local->mMax);
+    float32x4_t min = LoadPoint(local->mMin);
+    float32x4_t max = LoadPoint(local->mMax);
     Range x = TransformAxis(MultiplyRow(vld1q_f32(toWorld.m[0]), rows), min, max);
     Range y = TransformAxis(MultiplyRow(vld1q_f32(toWorld.m[1]), rows), min, max);
     Range z = TransformAxis(MultiplyRow(vld1q_f32(toWorld.m[2]), rows), min, max);
@@ -174,7 +170,7 @@ extern const void* const vt_ShapeBounds[] __asm__("g_71017B4A00");  // 0x71017B4
     for (s32 i = 0; i < count; i++)
         if (value[i] & 1 << 26)  // PoseValue::mUnk26
             return value[i];
-    return 0xFFFFFFFF;
+    return PoseValue::kNowhere;
 }
 
 [[gnu::always_inline]] static inline ModelBounds* NewModelBounds(const CharacterAsset* asset) {

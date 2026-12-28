@@ -9,7 +9,6 @@
 #include "util/Heap.h"
 #include "memory/Alloc.h"
 
-void Free(void* ptr);  // 0x7100002A38
 void GrowNormals(PodArray12* a, u64 n) __asm__("Fn_7101234708");  // 0x7101234708
 void PushNormal(PodArray12* a, const Pod12* value) __asm__("Fn_7100385B2C");  // 0x7100385B2C
 

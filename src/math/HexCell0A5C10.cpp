@@ -1,8 +1,7 @@
 // The cell of a hexagon grid level that contains a 2D point: the point is scaled into the level's
 // cell units, the fractional part picks one of the neighbouring hexagons. Names are guesses.
+#include "math/CMath.h"
 #include "types.h"
-
-extern "C" float fmodf(float x, float y);
 
 struct HexLevel {
     u8 unk00[0x10];

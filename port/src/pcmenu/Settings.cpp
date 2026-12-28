@@ -73,8 +73,8 @@ const Info kInfo[kIds] = {
     {"RadioOwn", Kind::Switch, 0},
     {"RadioShuffle", Kind::Switch, 0},
     {"BikeDesign", Kind::Named, 0, 0, 0, 0, {0, 1, 2}, {"V_Fixed", "V_Chance", "V_InTurn"}},
-    {"BikePaint", Kind::Named, 0, 0, 0, 0, {0, 0xF0F0F0, 0x141414, 0xC81414, 0xF06A10, 0xF0C010, 0x28A028, 0x18B4A8, 0x1450D8, 0x7430D0, 0xE850A0},
-     {"V_AsDesign", "V_White", "V_Black", "V_Red", "V_Orange", "V_Yellow", "V_Green", "V_Turquoise", "V_Blue", "V_Violet", "V_Pink"}},
+    {"BikePaint", Kind::Named, 0, 0, 0, 0, {0, 0xF0F0F0, 0x141414, 0xC81414, 0xF06A10, 0xF0C010, 0x28A028, 0x18B4A8, 0x1450D8, 0x7430D0, 0xE850A0, 0x9A3F2E},
+     {"V_AsDesign", "V_White", "V_Black", "V_Red", "V_Orange", "V_Yellow", "V_Green", "V_Turquoise", "V_Blue", "V_Violet", "V_Pink", "V_Varmis"}},
     {"BikeGlow", Kind::Named, 0, 0, 0, 0, {0, 0xFFFFFF, 0xFF3030, 0xFF8A20, 0xFFF020, 0x60FF40, 0x30FFD0, 0x3080FF, 0x7A30FF, 0xFF50C0},
      {"V_AsDesign", "V_White", "V_Red", "V_Orange", "V_Yellow", "V_Green", "V_Turquoise", "V_Blue", "V_Violet", "V_Pink"}},
     {"BikeTrail", Kind::Switch, 0},
@@ -115,6 +115,8 @@ const Info kInfo[kIds] = {
     {"RandoShots", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}, true},
     {"FreeGame", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}, true},
     {"Horde", Kind::Named, 0, 0, 0, 0, {0, 10, 25, 50}, {"V_Off", "=10", "=25", "=50"}},
+    {"VarmisGuest", Kind::Switch, 0},
+    {"VarmisWon", Kind::Number, 0, 0, 1, 1},
     {"MenuMemory", Kind::Switch, 1},
     {"ChipShots", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}, true},
     {"Dares", Kind::Switch, 0},
@@ -293,6 +295,7 @@ int Value(Id id) {
 int Position(Id id) { return NearestPosition(id, Own(id)); }
 int LastPosition(Id id) {
     const Info& s = kInfo[id];
+    if (id == BikePaint && !Own(VarmisWon)) return (int)s.values.size() - 2;  // the last one is won
     return s.kind == Kind::Switch ? 1 : s.kind == Kind::Slider || s.kind == Kind::Number ? s.last : (int)s.values.size() - 1;
 }
 
@@ -334,7 +337,7 @@ void NewSeed() {
 }
 
 void Reset(Id id) {
-    if (id == Quality || Own(id) == kInfo[id].standard) return;  // the first follows from the others
+    if (id == Quality || id == VarmisWon || Own(id) == kInfo[id].standard) return;  // the first follows from the others, the second is won
     OwnAgain(id);
     gValue[id] = kInfo[id].standard;
     gStored[id] = true;

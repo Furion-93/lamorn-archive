@@ -9,7 +9,9 @@
 // difference, 99 % covered; only a weak note on a saved register past the quaternion passed to SetPose;
 // wrong flags, products, signs, matrix entries and stores are caught (DIFFERENT).
 #include "game/EntityWorld.h"
+#include "math/Near.h"
 #include "math/Types.h"
+#include "math/VectorMath.h"
 #include "ui/CharacterRenderer.h"
 #include "util/FastMath.h"
 
@@ -77,7 +79,7 @@ void TickFollowers(Followers* followers, StateContext* ctx, AnimatedCharacter* c
 static inline bool MovesUnscaled(const CharacterRenderer* renderer) {
     const AnimatedCharacter* character = renderer->mCharacter;
     u32 flag = renderer->mNoScaleProp;
-    if (!character || flag == 0xFFFFFFFF)
+    if (!character || flag == PoseValue::kNowhere)
         return false;
     return ((const AnimatedCharacter::Pose*)((const u8*)character + character->mPose))->GetFlag(flag);
 }
@@ -165,11 +167,6 @@ static inline void TellListeners(AnimatedEntity* entity) {
     }
 }
 
-static inline bool IsNear(f32 a, f32 b) { return __builtin_fabsf(a - b) < __FLT_EPSILON__; }
-static inline bool IsShort(const Vec3& v, f32 limit) {
-    return __builtin_fabsf(v.x) < limit && __builtin_fabsf(v.y) < limit && __builtin_fabsf(v.z) < limit;
-}
-
 static inline Mover* FindMover(EntityWorld* world, u32 handle) {
     if (handle == kNullHandle)
         return nullptr;
@@ -186,11 +183,9 @@ static inline Mover* FindMover(EntityWorld* world, u32 handle) {
     if (flags & AnimatedCharacter::Pose::kRootRotates) {
         Vec3 turn = QuatLog(&root->mRotation);
         f32 rate = 1.0f / GetFrameTime(world);
-        turn = Rotate(mover->mRotation, {turn.x * rate, turn.y * rate, turn.z * rate});
-        if (!IsShort(turn, kMinTurn)) {
-            mover->mTurn.x = turn.x + mover->mTurn.x;
-            mover->mTurn.y = turn.y + mover->mTurn.y;
-            mover->mTurn.z = turn.z + mover->mTurn.z;
+        turn = Rotate(mover->mRotation, turn * rate);
+        if (!IsSmall(turn, kMinTurn)) {
+            mover->mTurn = turn + mover->mTurn;
             mover->mChanges |= Mover::kTurned;
         }
     }
@@ -199,11 +194,9 @@ static inline Mover* FindMover(EntityWorld* world, u32 handle) {
         f32 scale = mover->mScale;
         move = {move.x * scale, move.y * scale, scale * move.z};
         f32 rate = 1.0f / GetFrameTime(world);
-        move = {move.x * rate, move.y * rate, move.z * rate};
-        if (!IsShort(move, __FLT_EPSILON__)) {
-            mover->mMovement.x = move.x + mover->mMovement.x;
-            mover->mMovement.y = move.y + mover->mMovement.y;
-            mover->mMovement.z = move.z + mover->mMovement.z;
+        move = move * rate;
+        if (!IsSmall(move, kFloatEpsilon)) {
+            mover->mMovement = move + mover->mMovement;
             mover->mChanges |= Mover::kMoved;
         }
     }
@@ -261,7 +254,7 @@ static inline Mover* FindMover(EntityWorld* world, u32 handle) {
         position = MulPoint(placement, GetMovement(self, root, placement));
         if (flags == AnimatedCharacter::Pose::kRootMoves) {
             const Vec3& old = placement->mPosition;
-            if (IsNear(position.x, old.x) && IsNear(position.y, old.y) && IsNear(position.z, old.z))
+            if (IsNear(position, old, kFloatEpsilon))
                 return;
             placement->m[3] = position.x;
             placement->m[7] = position.y;
@@ -280,7 +273,7 @@ static inline Mover* FindMover(EntityWorld* world, u32 handle) {
     matrix[11] = position.z;
     bool isSame = true;
     for (s32 i = 0; i < 12; i++) {
-        if (!IsNear(matrix[i], placement->m[i])) {
+        if (!IsNear(matrix[i], placement->m[i], kFloatEpsilon)) {
             isSame = false;
             break;
         }

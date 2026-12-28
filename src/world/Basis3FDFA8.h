@@ -2,9 +2,7 @@
 // The function-local basis table of fn_71003FD780 (MakeTransform3FDFA8 has its own copy): four {id, x, y, z, w}
 // entries, built on first use. Names are guesses.
 #include "types.h"
-
-extern "C" int __cxa_guard_acquire(u64* guard);
-extern "C" void __cxa_guard_release(u64* guard);
+#include "util/StaticGuard.h"
 
 struct BasisEntry {
     u8 mId;

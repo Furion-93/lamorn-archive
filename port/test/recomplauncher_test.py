@@ -1,5 +1,6 @@
 """recomplauncher.json against what it describes: the keys, values and standards of pc_settings.ini (port/src/pcmenu/Settings.cpp),
-the folders and options of the launchers (port/setup), and the names tools/package.py and appimage.py give their files."""
+the folders and options of the launchers (port/setup), and the names tools/package.py and appimage.py give their files.
+port/recomplauncher/achievements.json, the list for its achievements, against the ones of the port (port/src/core/Achievements.cpp)."""
 import json
 import os
 import re
@@ -29,8 +30,28 @@ def menu():
     return out
 
 
-def main():
+def achievements():
+    """what is wrong with the list; https://github.com/elripalda/RecompAchievements/blob/main/docs/SPEC.md"""
     bad = []
+    data = json.loads(read('port', 'recomplauncher', 'achievements.json'))
+    texts = dict(re.findall(r'^T\("(R_Ach\w+)", "((?:[^"\\]|\\.)*)"', read('port', 'src', 'pcmenu', 'Strings.inc'), re.M))
+    ours = {key: bool(secret) for key, secret in re.findall(r'\{"(\w+)", k(?:Story|Collect|Special)(, true)?\}', read('port', 'src', 'core', 'Achievements.cpp'))}
+    listed = [a['event'] for a in data['achievements']]
+    if sorted(listed) != sorted(ours):
+        bad.append(f'achievements.json: other achievements than the port has: {", ".join(sorted(set(listed) ^ set(ours))) or "one twice"}')
+    if len({a['id'] for a in data['achievements']}) != len(listed):
+        bad.append('achievements.json: an id twice')
+    for a in data['achievements']:
+        key = a['event']
+        if a['title'] != texts.get('R_Ach_' + key) or (a['description'] == texts.get('R_AchT_' + key)) == ours.get(key):
+            bad.append(f'achievements.json: {key}: not the words of the menu, or it tells a secret')
+        if a['points'] not in (5, 10, 25, 50) or a.get('type', 'win') not in ('progression', 'win', 'missable'):
+            bad.append(f'achievements.json: {key}: points or type')
+    return bad, len(listed)
+
+
+def main():
+    bad, count = achievements()
     data = json.loads(read('recomplauncher.json'))
     known = menu()
     for s in data['settings']:
@@ -64,7 +85,7 @@ def main():
     for tool in ('package.py', 'appimage.py'):
         if 'shutil.copy2(' not in (text := read('tools', tool)) or 'RECOMPLAUNCHER, ' not in text:
             bad.append(f'tools/{tool} does not pack recomplauncher.json')
-    print('\n'.join(bad) or f'{len(data["settings"])} settings, {len(places)} places: fine')
+    print('\n'.join(bad) or f'{len(data["settings"])} settings, {len(places)} places, {count} achievements: fine')
     return bool(bad)
 
 

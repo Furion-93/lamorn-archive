@@ -1,15 +1,10 @@
 // Component with a heap array, keyed references, an optional resource handle and an owned object
 // (only the destructor is known). Names are guesses.
 #include "game/Component.h"
+#include "game/components/ResHandlePad.h"
 #include "res/AppResources.h"
 #include "util/InlineBuffer.h"
 #include "KeyedRef.h"
-
-struct ResHandlePad {
-    [[gnu::always_inline]] ~ResHandlePad() {}
-    AppResUnk90 handle;  // 0x00
-    u64 unk10;
-};
 
 struct ComponentC39DFC : Component {
     ~ComponentC39DFC() __asm__("Fn_7100C39DFC");  // 0x7100C39DFC

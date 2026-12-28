@@ -3,23 +3,12 @@
 #include <arm_neon.h>
 
 #include "graph/FloatNode.h"
-
-extern "C" f32 sinf(f32);
-extern "C" f32 cosf(f32);
+#include "math/CMath.h"
+#include "util/FastMath.h"
 
 extern Vec3 gCylinderAxis;  // 0x7101874810
 extern Vec3 gCylinderDir;   // 0x710187481C
 extern const Quat kIdentityQuat;  // 0x71013CE3CC, {1, 0, 0, 0}
-
-// x * 1/sqrt(x) with one Newton step, 0 for x <= 0
-static inline f32 SqrtMasked(f32 x) {
-    float32x2_t v = vset_lane_f32(x, vdup_n_f32(1.0f), 0);
-    float32x2_t e = vrsqrte_f32(v);
-    uint32x2_t neg = vclez_f32(v);
-    e = vmul_f32(e, vrsqrts_f32(v, vmul_f32(e, e)));
-    e = vreinterpret_f32_u32(vbic_u32(vreinterpret_u32_f32(e), neg));
-    return x * vget_lane_f32(e, 0);
-}
 
 class RandomInCylinderNode {
 public:
@@ -53,7 +42,7 @@ bool RandomInCylinderNode::Evaluate(GraphContext* ctx, s32 index, Vec3* outPos, 
     f32 angle = RandomRange(ctx, 0.0f, 6.28318548f);
     f32 r = radius;
     if (!onSurface)
-        r = radius * SqrtMasked(RandomRange(ctx, 0.0f, 1.0f));
+        r = radius * RoughSqrt(RandomRange(ctx, 0.0f, 1.0f));
     f32 h = RandomRange(ctx, 0.0f, height);
 
     f32 half = angle * 0.5f;

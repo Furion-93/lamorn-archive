@@ -3,14 +3,10 @@
 // current keyed reference (vtable 0x7101777A48). Names are guesses.
 #include "util/RefCounted.h"
 #include "util/RefPairs.h"
+#include "util/VirtualSlots.h"
 
-class Source {
+class Source : public VirtualSlots<5> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
     virtual const KeyedRef* GetKey();  // +0x28
 };
 

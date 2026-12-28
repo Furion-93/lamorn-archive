@@ -1,5 +1,6 @@
-// Forwards to the object attached at +0x48 (virtual slot 2) with the part at +0x40 and whether the
-// kind in the low bits of +0x1C is 0xD8..0xDF. 64 identical copies. Names are guesses.
+// Forwards to the object attached at +0x48 (virtual slot 2) with the part at +0x40 and whether
+// it is active itself (its flags at +0x1C). 64 identical copies. Names are guesses.
+#include "game/ComponentState.h"
 #include "types.h"
 
 struct Attached48 {
@@ -14,6 +15,6 @@ void NotifyAttached48(u8* self);  // 0x7100EE8F44
 void NotifyAttached48(u8* self) {
     if (Attached48* obj = *(Attached48**)(self + 0x48)) {
         void* part = self + 0x40;
-        obj->Notify(part, (self[0x1C] & 0xF8) == 0xD8);
+        obj->Notify(part, IsActiveState(self[0x1C]));
     }
 }

@@ -6,12 +6,8 @@
 // Status M: the original halves the run lengths with `cmp; cinc lt; asr` (LLVM 19 gives
 // `add x, x, lsr #63`; a select is folded back), keeps len1/len2 and the values' first pointer on the
 // stack instead of in callee-saved registers, and its frame is 0x10 bytes bigger.
+#include "util/KeyLess.h"
 #include "util/SboEE9D10.h"
-
-struct KeyLess {
-    u8 mUnused;
-    bool operator()(u32 a, u32 b) const { return a < b; }
-};
 
 void SwapEntries(u32* keyA, SboEE9D10* valA, u32* keyB, SboEE9D10* valB)
     __asm__("_Z17SwapEntriesEE9D10PjP9SboEE9D10S_S1_");  // 0x7100EE9D10

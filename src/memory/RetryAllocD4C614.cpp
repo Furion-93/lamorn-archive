@@ -5,6 +5,7 @@
 // equiv --real --no-step-in): REAL-EQUAL, 100 % covered; a wrong handler argument, retry test or unlock
 // test is caught (DIFFERENT), a wrong interface id only weakly (INCONCLUSIVE).
 #include "types.h"
+#include "util/VirtualSlots.h"
 
 struct Allocator {
     virtual void V00();
@@ -12,19 +13,7 @@ struct Allocator {
     virtual void* Allocate(u64 size, u64 align, u32 flags, u32 tag, void* info);  // +0x10
 };
 
-struct Provider {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
-    virtual void V18();
-    virtual void V20();
-    virtual void V28();
-    virtual void V30();
-    virtual void V38();
-    virtual void V40();
-    virtual void V48();
-    virtual void V50();
-    virtual void V58();
+struct Provider : VirtualSlots<12> {
     virtual bool QueryInterface(u32 id, void* out);  // +0x60
 };
 

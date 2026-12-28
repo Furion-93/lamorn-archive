@@ -8,8 +8,7 @@
 
 #include "audio/AudioVec.h"
 #include "physics/Raycast.h"
-
-extern "C" void* memcpy(void* dst, const void* src, size_t n);  // a real call, as in the original (no_builtin)
+#include "util/CString.h"
 
 using Vec3 = AudioVec3;
 

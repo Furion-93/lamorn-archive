@@ -1,8 +1,7 @@
 // Grows an array of 12-byte elements (operator new[], freed through the heap inline) to hold at
 // least cap elements. Names are guesses.
+#include "memory/Alloc.h"
 #include "util/Heap.h"
-
-void* operator new[](size_t size, const char* tag, void* heap);
 
 struct Elem12 {
     u32 v[3];

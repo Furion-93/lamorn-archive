@@ -4,6 +4,7 @@
 // the arm's own one if it has one, else that of its targeting component. The distance is only taken once while
 // kKnowsDistance is set. Names are guesses, except those of the script functions.
 #include "ai/NaniteArms.h"
+#include "math/MinMax.h"
 #include "util/FastMath.h"
 
 struct DistanceRange {
@@ -51,8 +52,7 @@ f32 GetTargetDistance(NaniteArm* self, EntityWorld* world, const DistanceRange* 
     u32 how = *mapping;
     if (how & kLimitToRange) {
         f32 lo = range->mMin, hi = range->mMax;            // count 500
-        distance = lo - distance >= 0.0f ? lo : distance;  // count 500
-        distance = distance - hi >= 0.0f ? hi : distance;  // count 500
+        distance = Clamp(distance, lo, hi);  // count 500
     }
     if (how & (kMapToZeroOne | kMapToMinusOneOne)) {
         f32 lo = range->mMin;

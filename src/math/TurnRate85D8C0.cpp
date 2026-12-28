@@ -2,7 +2,9 @@
 // guesses.
 #include "audio/SoundShape.h"
 #include "math/Functions.h"
+#include "math/MinMax.h"
 #include "math/Transform.h"
+#include "math/VectorMath.h"
 
 struct Pose {
     Matrix34 GetMatrix() const __asm__("_ZNK10Pose1B7C1C9GetMatrixEv");  // 0x71001B7C1C
@@ -39,7 +41,7 @@ AudioVec3 TurnRate::GetVelocity(f32 dt, const Vec3& dir, const Pose& pose, s32 e
     if (n.x == 0.0f && n.y == 0.0f && n.z == 0.0f)
         return {0.0f, 0.0f, 0.0f};  // cold
     f32 step = mRate * dt;
-    step = step - angle >= 0.0f ? angle : step;
+    step = Min(step, angle);
     step /= dt;
-    return {n.x * step, n.y * step, n.z * step};
+    return n * step;
 }

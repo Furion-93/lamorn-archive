@@ -2,8 +2,7 @@
 // wanted, the block that was not used for the longest time is filled anew from the file. What a block has may be less
 // than what is wanted. Returns 0, or 4 when the file has nothing there, or the error of reading. Names are guesses.
 #include "types.h"
-
-void CopyMemory(void* dst, const void* src, size_t size);  // 0x7100022260
+#include "util/Bytes.h"
 
 enum : u8 { kReadOk = 0, kNothingThere = 4, kEndOfFile = 5 };  // kEndOfFile is no error (a guess at its meaning)
 enum : u64 { kNoFile = ~0ull };

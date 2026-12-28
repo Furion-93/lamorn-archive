@@ -3,9 +3,8 @@
 // constructor and the destructor of the mesh are known to use it. Names are guesses.
 #include "game/InputStream.h"
 #include "game/PropertyStream.h"
+#include "memory/Alloc.h"
 #include "util/Heap.h"
-
-void* operator new[](u64 size, const char* name, void* heap);
 
 template <class T>
 struct StreamArray {

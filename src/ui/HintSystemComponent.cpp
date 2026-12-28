@@ -1,6 +1,7 @@
 // build-flags: -fno-builtin-memcpy
 // CHintSystem: see include/ui/HintSystemComponent.h. Its message handler is in HintSystemMessages.cpp.
 #include "game/ComponentTypes.h"
+#include "math/MinMax.h"
 #include "ui/HintSystemComponent.h"
 #include "game/EntityWorld.h"
 #include "ui/ComponentLinks.h"
@@ -10,6 +11,7 @@
 #include "ui/SliderBar.h"
 #include "util/FastMath.h"
 #include "util/Heap.h"
+#include "util/Random.h"
 
 template <>
 TPropsComponent<HintSystemProps>::~TPropsComponent() __asm__("Fn_71002ED5C4");  // 0x71002ED5C4
@@ -27,7 +29,6 @@ GameVariableTable* GetVariablesOf(GameState* state) __asm__("Fn_71004DB12C");  /
 void SendStateWithArgs(CEntityComponent* self, u32 state, StateContext* ctx, SenderInfo* sender, ConnectionArgs* args)
     __asm__("_Z17SendStateWithArgsP16CEntityComponent7StateIdP12StateContextP10SenderInfoP14ConnectionArgs");
 u32 NextRandom(SceneCalls* calls) __asm__("Fn_710066B31C");        // 0x710066B31C
-void SeedRandom(u32* state, u32 seed) __asm__("Fn_710066B314");    // 0x710066B314
 f64 GetPlayTime(GameState* state) __asm__("_Z13ElapsedEAD050Ph");  // 0x7100EAD050, seconds
 void SetStoredRoom(GameState* state, const u64* room) __asm__("Fn_710082AF84");            // 0x710082AF84
 void MarkFinished(GameState* state, GameVariableRef* difficulty) __asm__("Fn_7100B42844");  // 0x7100B42844
@@ -73,7 +74,6 @@ struct TextPages {
 bool GetTextPages(TextComponent* text, TextPages* pages) __asm__("Fn_710086EB20");  // 0x710086EB20, false: no text yet
 void SetTextPage(TextComponent* text, u32 page) __asm__("Fn_710086EB5C");           // 0x710086EB5C
 
-static constexpr u32 kTypeTextLink = 0x47F1169B;  // the class of Text
 
 extern u8 vt_CHintSystem[] __asm__("g_710181ECD8");  // 0x710181ECD8
 
@@ -92,21 +92,21 @@ CHintSystem::CHintSystem(ComponentDesc* desc) : TPropsComponent(desc) {
     for (u32& subtitles : mSubtitles)
         subtitles = kNullHandle;
     mAnnouncementTime = 0.0f;
-    mBaseSlider = 0xFFFFFFFF;
-    mExtraSlider = 0xFFFFFFFF;
+    mBaseSlider = kNullHandle;
+    mExtraSlider = kNullHandle;
     mTabList = kNullHandle;
-    mTab = 0xFFFFFFFF;
-    mEntryList = 0xFFFFFFFF;
-    mScrollSetting = 0xFFFFFFFF;
+    mTab = kNullHandle;
+    mEntryList = kNullHandle;
+    mScrollSetting = kNullHandle;
     __builtin_memset(&mEntryItems, 0, offsetof(CHintSystem, mRefreshAlways) + 1 - offsetof(CHintSystem, mEntryItems));
     for (u32& counter : mCounters)
-        counter = 0xFFFFFFFF;
-    mCountSlider = 0xFFFFFFFF;
+        counter = kNullHandle;
+    mCountSlider = kNullHandle;
     mCountSpeed = 0.0f;
     mRangeBegin = -1;
     mRangeEnd = -1;
     mCounting = false;
-    mMessageText = 0xFFFFFFFF;
+    mMessageText = kNullHandle;
     mTexts.mData = nullptr;
     mTexts.mHead = 0;
     mTexts.mTail = 0;
@@ -122,10 +122,10 @@ CHintSystem::~CHintSystem() {  // hot
 }
 
 u32 CHintSystem::GetType() const {
-    return 0x91666769;
+    return kTypeHintSystem;
 }
 u32 CHintSystem::GetClassType() const {
-    return 0x91666769;
+    return kTypeHintSystem;
 }
 
 // 0x710133FAAC
@@ -181,7 +181,7 @@ void CHintSystem::FindLinks(StateContext* ctx) {
     mCounters[1] = FindLinkOfType(this, table, gHintIds.mLinkCounters[1], kTypeIntCounter);
     mCounters[2] = FindLinkOfType(this, table, gHintIds.mLinkCounters[2], kTypeIntCounter);
     mCountSlider = FindLinkOfType(this, table, gHintIds.mLinkCountSlider, kTypeSliderBar);
-    mMessageText = FindLinkOfType(this, table, gHintIds.mLinkMessageText, kTypeTextLink);
+    mMessageText = FindLinkOfType(this, table, gHintIds.mLinkMessageText, kTextClass);
 
     HandleArray subtitles;
     subtitles.mCount = 0;
@@ -243,7 +243,7 @@ void CHintSystem::OnHudMessage(StateContext* ctx, HudMessage* message) {
 
     f32 max = mProps->mMaxCountSpeed;
     f32 speed = mCountSpeed + max * (dt / mProps->mCountAccelerationTime);
-    mCountSpeed = speed - max >= 0.0f ? max : speed;
+    mCountSpeed = Min(speed, max);
     s32 next = count + (s32)__builtin_floorf(mCountSpeed * dt + 0.5f);
     count = next < limit ? next : limit;
     items->SetInline(mProps->mCountedItem, count);
@@ -433,8 +433,7 @@ void CHintSystem::UpdateSliders(StateContext* ctx) {
         return;
     f32 value = GetVariableValue(variables, mProps->mProgressVariable);
     SetSliderValue(base, ctx, true, 0.0f, baseSize, baseSize);
-    f32 baseValue = 0.0f - value >= 0.0f ? 0.0f : value;
-    baseValue = baseValue - baseSize >= 0.0f ? baseSize : baseValue;
+    f32 baseValue = Clamp(value, 0.0f, baseSize);
     SetSliderTarget(base, baseValue, baseSize, baseSize);
     SetSliderValue(extra, ctx, true, 0.0f, extraSize, extraSize);
     SetSliderTarget(extra, value - baseSize, extraSize, extraSize);

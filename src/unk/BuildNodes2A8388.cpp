@@ -6,22 +6,11 @@
 // Status M: equiv EQUAL (--solve 8 --max-insns 100000: 91 % / 92 % in 57 inputs); the block order differs
 // (the early return sits behind the first loop in the original; no profile comes closer).
 #include "unk/NodePool.h"
+#include "unk/ValueNode.h"
 #include "util/OwnedObject.h"
+#include "util/VirtualSlots.h"
 
 extern u8 gValueNodeVtable[] __asm__("g_7101777908");  // vtable of the value node
-
-struct Value {
-    u32 mWords[4];
-};
-
-struct ValueNode {
-    void* mVtable;  // 0x00
-    u32 mType;      // 0x08
-    u16 mWords;     // 0x0C
-    u16 mNext;      // 0x0E
-    u16 mFlags;     // 0x10
-    Value mValue;   // 0x14
-};
 
 struct ValueNodePool : NodePool {
     ValueNodePool& Add(u32 type, const Value& value)
@@ -67,13 +56,7 @@ struct Desc {
     u8 mSecondCount;  // 0x3B
 };
 
-struct Lookup {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
+struct Lookup : VirtualSlots<6> {
     virtual const Value* Find(u32 id);  // +0x30
 };
 

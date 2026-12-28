@@ -3,8 +3,7 @@
 // the scope in which the parts of a model are drawn (PartScope). Names are guesses.
 #include "render/DrawParams.h"
 #include "render/RenderStateBlock.h"
-
-extern "C" void* memcpy(void* dst, const void* src, size_t size);
+#include "util/CString.h"
 
 struct AabbCorners {
     f32 mMin[3];

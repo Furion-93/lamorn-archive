@@ -1,12 +1,9 @@
 // The vibration thread: updates the SDK vibration nodes on every tick of the vibration timer while
 // InputDevices exist.
+#include "nn/os.h"
 #include "types.h"
 
 namespace nn {
-namespace os {
-struct TimerEventType;
-void WaitTimerEvent(TimerEventType* event);
-}  // namespace os
 namespace hid {
 struct VibrationNode {
     static void Update();

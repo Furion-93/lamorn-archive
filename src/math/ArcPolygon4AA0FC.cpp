@@ -1,9 +1,7 @@
 // Arc polygon: places points on an arc and computes the weighted polygon centroid.
 #include "types.h"
+#include "math/CMath.h"
 #include "util/FastMath.h"
-
-extern "C" f32 sinf(f32);
-extern "C" f32 cosf(f32);
 
 struct ArcPoint {
     u8 pad0[0xC];

@@ -6,9 +6,13 @@
 // compared up to the 12-byte points (POINTEE / MP4_EQUIV_POINTEE_SAME = 12): REAL-EQUAL in 48 states, 98 % / 98 %
 // covered (at 64 / 16 bytes only weak notes past the point buffers remain, other frame layout).
 #include "audio/SoundShape.h"
+#include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
+#include "math/Constants.h"
 #include "math/Directions.h"
 #include "math/Functions.h"
+#include "math/MatrixMath.h"
+#include "math/MinMax.h"
 #include "math/Transform.h"
 #include "util/Product.h"
 
@@ -89,7 +93,6 @@ struct EvadeMove {
 };
 
 extern const f32 kMinDistance __asm__("g_71013BEA10");  // 0x71013BEA10
-extern const f32 kSamePlace __asm__("g_71013BEE0C");    // 0x71013BEE0C, 1e-4
 extern const f32 kAtCenter __asm__("g_71013BEEAC");     // 0x71013BEEAC, 1e-5
 extern const Vec3 kSideDirs[] __asm__("g_71018F28EC");  // 0x71018F28EC
 
@@ -104,12 +107,6 @@ u8* GetTargetInfo(EntityBase* e) __asm__("Fn_7100490D3C");  // 0x7100490D3C
 
 OptionalPoint AddEvadePoint(Evader* self, EntityWorld* world, u32 side, u32 mode, EvadePath* path)
     __asm__("fn_71002DAC38");  // 0x71002DAC38
-
-static inline EntityBase* AliveOrNull(EntityWorld* world, u32 handle) {
-    if (handle == kNullHandle)
-        return nullptr;
-    return FindAliveEntity(world, handle);
-}
 
 static inline AudioVec3 FlatPos(Body* body) {
     Placement* place = body->mPlace;
@@ -146,7 +143,7 @@ static inline bool GoAround(Evader* self, EntityWorld* world, EntityBase* center
         angle = -angle;
     Vec3 end = PointOnCircle(look, angle, middle, radius, height);
     Vec3 halfWay = PointOnCircle(look, angle * 0.5f, middle, radius, height);
-    EntityBase* ground = CastEntity6BE93C(AliveOrNull(world, self->mGround));
+    EntityBase* ground = CastEntity6BE93C(FindLiveEntity(world, self->mGround));
     PutOnGround(world, ground, &halfWay, 0.0f);
     PutOnGround(world, ground, &end, 0.0f);
     path->Add(halfWay);
@@ -158,7 +155,7 @@ static inline bool GoAround(Evader* self, EntityWorld* world, EntityBase* center
 // 0x71002DAC38
 OptionalPoint AddEvadePoint(Evader* self, EntityWorld* world, u32 side, u32 mode, EvadePath* path) {
     OptionalPoint out;
-    EntityBase* source = CastEntity5EBE90(AliveOrNull(world, self->mSource));
+    EntityBase* source = CastEntity5EBE90(FindLiveEntity(world, self->mSource));
     u32 sourceValue = GetSourceValue((u8*)source + 0x280, world);
     EvadeMove move;
     move.mOffset = {0.0f, 0.0f, 0.0f};
@@ -179,8 +176,8 @@ OptionalPoint AddEvadePoint(Evader* self, EntityWorld* world, u32 side, u32 mode
 
     Placement* place = self->mBody->mPlace;
     f32 minDistance = kMinDistance;
-    f32 distance = minDistance - move.mDistance >= 0.0f ? minDistance : move.mDistance;
-    Vec3 origin = {place->mMatrix.m[0][3], place->mMatrix.m[1][3], place->mMatrix.m[2][3]};
+    f32 distance = Max(minDistance, move.mDistance);
+    Vec3 origin = PositionOf(place->mMatrix);
     bool isSideways = side - kLeft <= kRight - kLeft;
     if (self->mUnk144 == 0xFFFFFFFF && isSideways) {
         EvadeSettings* settings = self->mSettings;
@@ -197,7 +194,7 @@ OptionalPoint AddEvadePoint(Evader* self, EntityWorld* world, u32 side, u32 mode
             }
         }
         if (settings->mBesideTarget || settings->mAroundCenter) {
-            EntityBase* center = AliveOrNull(world, self->mCenter);
+            EntityBase* center = FindLiveEntity(world, self->mCenter);
             if (center && GetBody(center) && GoAround(self, world, center, side, distance, origin.y, path, &out))
                 return out;
         }
@@ -207,8 +204,8 @@ OptionalPoint AddEvadePoint(Evader* self, EntityWorld* world, u32 side, u32 mode
     Vec3 dir = RotateVector(&place->mMatrix, &sideDir);
     Vec3 end = {origin.x + Product(distance, dir.x), origin.y + Product(distance, dir.y),
                 origin.z + Product(distance, dir.z)};
-    PutOnGround(world, CastEntity6BE93C(AliveOrNull(world, self->mGround)), &end, 0.0f);
-    if (!NearlyEqual(end, origin, kSamePlace))
+    PutOnGround(world, CastEntity6BE93C(FindLiveEntity(world, self->mGround)), &end, 0.0f);
+    if (!NearlyEqual(end, origin, kNearEpsilon))
         path->Add(end);
     out.Set(end);
     return out;

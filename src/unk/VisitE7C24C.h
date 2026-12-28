@@ -1,5 +1,6 @@
 #pragma once
 #include "types.h"
+#include "util/VirtualSlots.h"
 
 // Hands a node to a sink by its kind: kind 8 marks it done and flushes the pending chain (each node's
 // flags hold the offset back to the next one, bit 1 ends the chain), kind 2 hands over its payload,
@@ -17,20 +18,11 @@ struct Node {
     u32 mFlags;  // 0x18: bit 0 done, bit 1 last, the rest the offset back to the next node
 };
 
-struct Handler {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
+struct Handler : VirtualSlots<3> {
     virtual bool Handle(Node* node);  // 0x18
 };
 
-struct SinkE7C24C {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
+struct SinkE7C24C : VirtualSlots<6> {
     virtual bool Add(void* item);  // 0x30
     virtual void Unk38();
     virtual void Unk40();
@@ -40,13 +32,7 @@ struct SinkE7C24C {
     virtual bool Query(u32 what, Handler** out);  // 0x60
 };
 
-struct FilterE7C24C {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
+struct FilterE7C24C : VirtualSlots<6> {
     virtual bool Accepts(void* payload);  // 0x30
 };
 

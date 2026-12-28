@@ -1,19 +1,11 @@
 // A value of the source (+0x88, vtable +0x78) divided by its scale (vtable +0x48); 0 when the scale
 // is about zero. Names are guesses.
 #include "util/FastMath.h"
+#include "util/VirtualSlots.h"
 
 extern const f32 kRatioEps __asm__("g_71013BEEAC");  // 1e-5
 
-struct Source {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
+struct Source : VirtualSlots<9> {
     virtual f32 Scale();  // +0x48
     virtual void Unk50();
     virtual void Unk58();

@@ -1,6 +1,7 @@
 // Fill constructor of a vector of 0x38-byte lists (up to six words each) with eight inline elements and
 // a heap block ("uint8" allocations) once it outgrows them: count copies of value. Init275F28 reserves
 // first. Names are guesses.
+#include "memory/Alloc.h"
 #include "util/Heap.h"
 
 struct List {
@@ -19,9 +20,7 @@ struct SmallVec {
     List* mData;        // 0x1E0
 };
 
-void* AllocTagged(size_t size, int flags, int unk, size_t align, const char* tag, const void* heap);
 void Reserve(SmallVec* self, u64 count) __asm__("_Z10Init275F28P9Obj275F28m");
-
 
 void SmallVecFill(SmallVec* self, u64 count, const List* value) __asm__("fn_7100275CFC");
 

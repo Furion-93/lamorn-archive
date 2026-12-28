@@ -37,13 +37,21 @@ void Fn_71007DC7A8(Obj7DC7A8* self) {
     self->mUnk28 = 0;
     ResetValueRange((u8*)self + 0x30);
     InitIdRefs50D52C((u8*)self + 0x60);
+    u64 constant = 0x3E4CCCCD3E99999A;
+    asm volatile("" : "+r"(constant));
+    u8* at111 = (u8*)self + 0x111;
+    asm volatile("" : "+r"(at111));
     self->mUnkF0 = 0;
-    self->mUnkF8 = FloatPair(0.3f, 0.2f);
-    self->mUnk100 = FloatBits(135.0f);
-    At<u64>(self, 0x104) = 0;
-    At<u64>(self, 0x109) = 0;
+    self->mUnkF8 = constant;
+    u64 constant2 = 0x43070000;
+    asm volatile("" : "+r"(constant2));
+    self->mUnk100 = (u32)constant2;
+    u8* at104 = (u8*)self + 0x104;
+    asm volatile("" : "+r"(at104));
+    At<u64>(at104, 0) = 0;
+    At<u64>(at104, 0x5) = 0;
     self->mUnkE0 = 0;
     self->mUnkE8 = 0;
-    At<u32>(self, 0x111) = 0x1000001;
+    At<u32>(at111, 0) = 0x1000001;
     At<u16>(self, 0x115) = 0x100;
 }

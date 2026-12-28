@@ -1,12 +1,8 @@
 // PumpJobs: hand the game's job batch to the job system once per step. All names are guesses.
 #include "game/EngineServices.h"
 #include "jobs/Job.h"
+#include "nn/os.h"
 #include "util/Opaque.h"
-
-namespace nn::os {
-struct EventType;
-void SignalEvent(EventType* event);
-}  // namespace nn::os
 
 struct JobLane;
 struct JobLaneRef {

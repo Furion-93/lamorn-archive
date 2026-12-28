@@ -7,9 +7,10 @@
 // looked up first. Names are guesses.
 // Status M: block layout and stack slots differ. equiv --max-insns 400000 --max-calls 3000: EQUAL 99 %/98 %; a swapped
 // quaternion product and a wrong row filter show up as differences (INCONCLUSIVE).
+#include "anim/ModelControl.h"
 #include "math/Functions.h"
+#include "math/MinMax.h"
 #include "ui/CharacterPose.h"
-
 
 struct AudioVec3;
 
@@ -58,10 +59,6 @@ Row* GetRow(const Rows* rows, u32 row) __asm__("Fn_71004D083C");
 
 struct RowTables {
     Rows* Find(s32 name) __asm__("_ZN11Table4D084C4FindEi");  // 0x71004D084C
-};
-struct ModelControl {
-    u8 _00[8];
-    AnimatedCharacter* mCharacter;  // 0x08
 };
 
 struct NameHash {
@@ -180,7 +177,7 @@ void CollectMotions(MotionCollector* self, World* world) {
                                 p = found->mPos;
                                 f32 longest = self->mMaxLength;
                                 f32 len = Vec3Length((const AudioVec3*)&found->mPos);
-                                self->mMaxLength = longest - len >= 0.0f ? longest : len;
+                                self->mMaxLength = Max(longest, len);
                                 self->mTurn0[i][j][k] = found->mRot;
                             }
                         }

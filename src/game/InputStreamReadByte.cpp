@@ -1,7 +1,6 @@
 // CInputStream::ReadByte: one byte, with Read (mode 0) inlined for the buffered case.
 #include "game/InputStream.h"
-
-void CopyMemory(void* dst, const void* src, size_t size);  // jobs/Job.h
+#include "util/Bytes.h"
 
 // M: clang folds the size-1 loop (no direct reads past the buffer); the original keeps the generic loop
 // 0x710060910C

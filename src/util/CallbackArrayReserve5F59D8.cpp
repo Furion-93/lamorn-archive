@@ -4,16 +4,9 @@
 #include "main/Module.h"
 #include "util/Heap.h"
 #include "memory/Alloc.h"
+#include "util/IdCallback.h"
 #include "util/Opaque.h"
-
-inline void* operator new(size_t, void* p) noexcept { return p; }
-
-struct IdCallback {
-    u32 mId;
-    StoredCallback<void()> mCallback;  // 0x08
-
-    IdCallback(const IdCallback& o) : mId(o.mId), mCallback(o.mCallback) {}
-};
+#include "util/PlacementNew.h"
 
 struct IdCallbackArray {
     s32 mCount;
@@ -46,8 +39,6 @@ void IdCallbackArray::Reserve(u64 count) {  // hot 2
     mData = data;
     mCapacity = count;  // count 5
 }
-
-void Free(void* ptr);  // 0x7100002A38
 
 struct CallbackArray {
     s32 mCount;

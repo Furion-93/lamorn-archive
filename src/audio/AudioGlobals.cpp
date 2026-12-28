@@ -1,42 +1,42 @@
 // The audio globals that ShutdownStepB (0x7100DC7A84) tears down. Names are guesses.
 #include "audio/AudioSlot.h"
+#include "audio/SlotCommands.h"
 #include "audio/VoiceList.h"
 
 void UpdateAudioSlots();  // 0x71002388A0
-void StopSlotVoice(SlotVoice* voice);  // 0x710005F3AC
 
 // 0x710005F3AC
 void StopSlotVoice(SlotVoice* voice) {
     AudioEngine* engine = gAudioEngine;
-    if (voice->mState == 0) {
-        if (engine && voice->mSound != 0xFFFFFFFF) {  // cold
+    if (voice->mState == SlotVoice::kWaiting) {
+        if (engine && voice->mSound != SlotVoice::kNoSound) {  // cold
             if (Sound* sound = engine->FindSound(voice->mSound))  // cold
                 [[clang::noinline]] sound->SetPaused(engine, false, (sound->mFlags >> 12) & 1);  // cold
         }  // cold
-        voice->mState = 4;  // cold
+        voice->mState = SlotVoice::kStopped;  // cold
     }
-    if (voice->mSound != 0xFFFFFFFF) {
+    if (voice->mSound != SlotVoice::kNoSound) {
         [[clang::noinline]] engine->ReleaseSound(voice->mSound);
-        voice->mSound = 0xFFFFFFFF;
+        voice->mSound = SlotVoice::kNoSound;
         s32* counter = voice->mOwner->mCounter;
         if (counter && counter[1] > 0)
             counter[1]--;
     }
     voice->unk20 = 0;
-    voice->mFlags &= ~1;
+    voice->mFlags &= ~SlotVoice::kPlaying;
 }
 
 // 0x71002382A0
 void AudioSlot::Stop() {
     u16 flags = mFlags;
-    if (flags & 3) {
+    if (flags & (kPaused | kHeld)) {
         [[clang::noinline]] StopNow();  // cold
         return;  // cold
     }
-    if (!(flags & 0x10)) {
-        u16 f = flags | 0x10;  // cold
+    if (!(flags & kFinishing)) {
+        u16 f = flags | kFinishing;  // cold
         mFlags = f;  // cold
-        if (flags & 0x20) {  // cold
+        if (flags & kCounted) {  // cold
             if (mActive) {  // cold
                 s32* counter = mOwner->mCounter;  // cold
                 if (counter && counter[1] > 0) {  // cold
@@ -44,7 +44,7 @@ void AudioSlot::Stop() {
                     f = mFlags;  // cold
                 }
             }
-            mFlags = f & ~0x20;  // cold
+            mFlags = f & ~kCounted;  // cold
         }
     }
     for (SlotVoice **v = mVoices, **end = mVoices + mVoiceCount; v != end; v++)
@@ -184,13 +184,13 @@ void ClearAudioLists() {
     gAudioListB = AudioList();
 }
 
-// 0x710005F9CC: flags 0x800 (paused) and 0x1000 (held); either one keeps the voices paused when they
+// 0x710005F9CC: paused and held; either one keeps the voices paused when they
 // run out of data
 void Sound::SetPaused(AudioEngine* engine, bool paused, bool held) {
     u32 flags = mFlags;
-    u32 bits = paused ? 0x800 : 0;
-    bits = (held ? 0x1000 : 0) | bits;
-    mFlags = bits | (flags & ~0x1800u);
+    u32 bits = paused ? kPaused : 0;
+    bits = (held ? kHeld : 0) | bits;
+    mFlags = bits | (flags & ~(kPaused | kHeld));
     if (mVoiceCount == 0 || (flags & kStopping))
         return;
     for (s32 index : voices()) {
@@ -203,7 +203,7 @@ void Sound::SetPaused(AudioEngine* engine, bool paused, bool held) {
 
 // 0x71000B99EC
 void AudioEngine::ReleaseSound(u32 handle) {
-    if (handle == 0xFFFFFFFF)
+    if (handle == AudioSlot::kNoSlot)
         return;
     if (Sound* sound = FindSound(handle))
         sound->Stop(this);

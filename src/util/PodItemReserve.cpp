@@ -3,8 +3,6 @@
 #include "memory/Alloc.h"
 #include "util/Bytes.h"
 
-void Free(void* ptr);  // 0x7100002A38
-
 template <u64 Size>
 struct PodItem {
     u8 mBytes[Size];

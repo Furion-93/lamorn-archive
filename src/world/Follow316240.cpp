@@ -10,15 +10,14 @@
 // 1 -> 0, a set flag set again).
 #include "ai/Carvex.h"
 #include "game/ComponentTypes.h"
+#include "math/CMath.h"
+#include "math/Directions.h"
 #include "math/Functions.h"
+#include "math/MinMax.h"
+#include "math/VectorMath.h"
+#include "ui/ComponentLinks.h"
 #include "util/Product.h"
 
-extern "C" float sinf(float);
-extern "C" float cosf(float);
-extern "C" float powf(float, float);
-
-extern const u32 kNoComponent __asm__("g_71013CE3C0");  // kNullHandle
-extern const AudioVec3 kZero __asm__("g_71013BFA7C");
 extern const s32 gIsFullRate __asm__("g_7101826D70");
 
 struct PushVec;
@@ -75,15 +74,13 @@ static inline void Face(PhysicsBody* body, const AudioVec3& v) {
     body->mPush.x += 0.0f;
     body->mPush.y += 0.0f;
     body->mPush.z += 0.0f;
-    body->mTurn.x += v.x;
-    body->mTurn.y += v.y;
-    body->mTurn.z += v.z;
+    body->mTurn += v;
 }
 
 // 0x7100316240
 void UpdateFacingForAttack(VineFacing* self, EntityWorld* world, f32 dt) {
     f32 t = self->mTrackTimer - dt;
-    t = 0.0f - t >= 0.0f ? 0.0f : t;
+    t = Max(0.0f, t);
     self->mTrackTimer = t;
     if (__builtin_fabsf(t) < 1e-5f) {
         EntityBase* targeting = world->mEntries[SlotOf(self->mTargeting)].mEntity;
@@ -109,8 +106,8 @@ void UpdateFacingForAttack(VineFacing* self, EntityWorld* world, f32 dt) {
     AiEntity* coreInfo = EntityOf(coreEntity);
     if (!coreInfo)
         return;
-    EntityBase* core = FindLiveIn(table, GetComponent(coreInfo, kCarvexCoreClass));
-    if (!core || core->GetTypeId() != kCarvexCoreClass || core->GetTypeId() != kCarvexCoreClass)
+    EntityBase* core = FindLiveIn(table, GetComponent(coreInfo, kTypeCarvexCore));
+    if (!core || core->GetTypeId() != kTypeCarvexCore || core->GetTypeId() != kTypeCarvexCore)
         return;
     EntityBase* targeting = table[SlotOf(self->mTargeting)].mEntity;
     targeting->GetTypeId();
@@ -184,17 +181,13 @@ void UpdateFacingForAttack(VineFacing* self, EntityWorld* world, f32 dt) {
             AudioVec3* it = (u8*)last - (u8*)cur > 0xC ? cur + 1 : cur - 29;
             AudioVec3* stop = ring->mEnd;
             while (it != stop) {
-                sum.x += it->x;
-                sum.y += it->y;
-                sum.z += it->z;
+                sum += *it;
                 ++it;
                 if (it == last)
                     it = ring->mSamples;
             }
             f32 inv = 1.0f / (f32)n;
-            velocity.x = inv * sum.x;
-            velocity.y = inv * sum.y;
-            velocity.z = inv * sum.z;
+            velocity = inv * sum;
         }
         f32 k = self->mProps->mLeadTime;
         const f32* targetPos = &targetInfo->mTransform->mPos.x;

@@ -1,9 +1,8 @@
 // Copies the 24-byte entries of a list into a heap array: clear, reserve the count, then push each one.
 // Names are guesses.
+#include "memory/Alloc.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
-
-void* operator new[](size_t size, const char* tag, void* heap);
 
 struct Entry {
     u64 a;

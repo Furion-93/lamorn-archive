@@ -4,11 +4,8 @@
 #include "game/AssetRef.h"
 #include "SpinLockWarm.h"
 #include "jobs/Job.h"
+#include "util/PlacementNew.h"
 #include "util/SharedPtr.h"
-
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
 
 struct Key {
     u64 mLo;

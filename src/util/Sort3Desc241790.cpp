@@ -1,6 +1,8 @@
 // three-element insertion network (std::sort helper) for pointers ordered by descending float at +0x34.
 // Names are guesses.
+#include "math/Near.h"
 #include "types.h"
+#include "util/SortItems.h"
 
 struct SortItemF34 {
     u8 unk00[0x34];
@@ -41,13 +43,6 @@ void Sort3Desc(SortItemF34** a, SortItemF34** b, SortItemF34** c)
 }
 
 // --- the same network for pointers ordered by ascending s32 at +8
-struct SortItemS8 {
-    u8 unk00[8];
-    s32 mKey;  // 0x08
-};
-
-void Sort3Asc(SortItemS8** a, SortItemS8** b, SortItemS8** c)
-    __asm__("_Z14Sort3Asc46A8E0PP17SortItemS8_46A8E0S1_S1_");  // 0x710046A8E0
 
 // 0x710046A8E0
 [[gnu::cold]] void Sort3Asc(SortItemS8** a, SortItemS8** b, SortItemS8** c) {
@@ -224,21 +219,9 @@ void Sort3Rec(SortIdKey32* a, SortIdKey32* b, SortIdKey32* c)
 }
 
 // --- the same network for float pairs ordered by x, then y
-struct SortPairF32 {
-    f32 x;
-    f32 y;
-};
-
 namespace {
 
-inline bool PairLess(const SortPairF32& a, const SortPairF32& b) {
-    return a.x < b.x || (a.x == b.x && a.y < b.y);
-}
-
 }  // namespace
-
-void Sort3Pair(SortPairF32* a, SortPairF32* b, SortPairF32* c)
-    __asm__("_Z15Sort3Pair323D70P18SortPairF32_323D70S0_S0_");  // 0x7100323D70
 
 // M: clang merges the x/y compares with fccmp; the original branches on each compare.
 // 0x7100323D70
@@ -469,7 +452,7 @@ struct SortRec20Point {
 namespace {
 
 inline bool RecLess1262FF0(const SortRec20Point& a, const SortRec20Point& b) {
-    if (__builtin_fabsf(a.x - b.x) < 1e-5f)
+    if (IsNear(a.x, b.x, 1e-5f))
         return a.y < b.y;
     return a.x > b.x;
 }
@@ -526,7 +509,7 @@ struct SortRec12Point {
 namespace {
 
 inline bool RecLess986550(const SortRec12Point& a, const SortRec12Point& b) {
-    if (__builtin_fabsf(a.x - b.x) < 1e-5f)
+    if (IsNear(a.x, b.x, 1e-5f))
         return a.y < b.y;
     return a.x > b.x;
 }

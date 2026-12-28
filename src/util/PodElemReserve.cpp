@@ -7,8 +7,6 @@
 #include "util/HeapArray.h"
 #include "util/PodElemReserve.h"
 
-void Free(void* ptr);  // 0x7100002A38
-
 // CheckZero: a request for no bytes leaves the array without memory
 template <u64 Size, bool CheckZero = false>
 [[gnu::always_inline]] inline void ReservePodElems(PodElemArray<Size>* a, u64 count) {

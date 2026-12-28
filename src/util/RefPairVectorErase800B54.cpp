@@ -3,8 +3,6 @@
 // guesses.
 #include "util/RefCounted.h"
 
-extern RefCounted gNullResourceDirect __asm__("gNullResource");  // addressed directly here
-
 struct RefPair {
     u64 mKey;                // 0x00
     TRef<RefCounted> mRef;   // 0x08

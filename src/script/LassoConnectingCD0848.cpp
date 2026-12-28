@@ -1,5 +1,6 @@
 // The script function UpdateGrappleLassoConnecting: the lasso flies to its target. When the time for that is over it is
 // connected and pulls; when the target is gone the lasso ends. Only that name is the original's.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 
 extern const u8 kConnectedPose[] __asm__("g_71013D62A8");  // 0x71013D62A8
@@ -30,7 +31,7 @@ void UpdateGrappleLassoConnecting(GrappleLasso* self, EntityWorld* world)
 
 // 0x7100CD0848
 void UpdateGrappleLassoConnecting(GrappleLasso* self, EntityWorld* world) {
-    EntityBase* target = FindTypedEntityOnce(world, self->mTarget, 0x92A21416);
+    EntityBase* target = FindTypedEntityOnce(world, self->mTarget, kTypeGrappleLasso);
     u32 state;
     if (!target || (target->mFlags & 0xF8) != 0xD8) {
         state = GrappleLasso::kNone;

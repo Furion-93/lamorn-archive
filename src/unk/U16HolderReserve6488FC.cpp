@@ -3,8 +3,6 @@
 #include "memory/Alloc.h"
 #include "util/HeapArray.h"
 
-void Free(void* ptr);  // 0x7100002A38
-
 struct U16ArrayHolder;
 void CopyU16ArrayHolder(U16ArrayHolder* self, const U16ArrayHolder* o)
     __asm__("_Z24CopyU16ArrayHolderA81F70P20U16ArrayHolderA81F70PKS_");  // 0x7100A81F70

@@ -5,44 +5,11 @@
 // description's records. Names are guesses.
 // Status M (tools/synth/CtorA9A05C.py: REAL-EQUAL 100 %; 11/11 breaks turn it INCONCLUSIVE, weak notes
 // because the object's memory is not part of the states): store order and register use differ.
+#include "game/ComponentDesc.h"
+#include "util/CString.h"
 #include "util/DefaultId20.h"
 #include "util/EmptyText.h"
 #include "util/String.h"
-
-// as in src/game/ComponentBase.cpp
-struct OwnedRef {
-    bool owned;  // 0x00, cleared on the source when moved
-    u8 _01[7];
-    void* ptr;  // 0x08
-};
-
-struct ComponentDesc {
-    u8 _00[0x18];
-    u32 id;  // 0x18
-    u8 _1C[0x3C - 0x1C];
-    bool flag;  // 0x3C
-    u8 _3D[3];
-    OwnedRef first;   // 0x40
-    OwnedRef second;  // 0x50
-};
-
-struct ComponentBase {
-    void* vtable;    // 0x00
-    OwnedRef first;  // 0x08
-    u32 id;          // 0x18
-    u8 kind : 3;     // 0x1C
-    u8 flag : 1;
-    u8 active : 1;
-    u8 bit5 : 1;
-    u8 bits6 : 2;
-    u8 _1D[3];
-    void* _20;        // 0x20
-    OwnedRef second;  // 0x28
-};
-
-void ComponentBaseCtor(ComponentBase* self, ComponentDesc* desc) __asm__("Fn_7100283BC0");  // 0x7100283BC0
-
-extern "C" void* memset(void* dst, int c, size_t n);
 
 extern u8 kVtable[] __asm__("g_710180F720");            // 0x710180F720
 extern u8 kQueueVtable[] __asm__("g_710180F798");       // 0x710180F798

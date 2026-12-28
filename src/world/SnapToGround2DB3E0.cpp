@@ -6,6 +6,7 @@
 // box and vertex array addresses passed to the gather call, which shift with the frame (the original keeps
 // no x22). Executing the gather call itself only reaches 77 % of it, so it stays stubbed.
 #include "audio/AudioVec.h"
+#include "math/VectorMath.h"
 #include "util/Heap.h"
 
 extern const f32 kFlatNormal __asm__("kFlatNormal2DB3E0");  // 0x71013BEEAC, 1e-5
@@ -67,12 +68,12 @@ bool SnapToGround(Ground* self, AudioVec3* p) {
             continue;
         if (!(inv * ((a.x - px) * (b.z - pz) - (b.x - px) * (a.z - pz)) >= 0.0f))
             continue;
-        AudioVec3 e1 = {b.x - a.x, b.y - a.y, b.z - a.z};
-        AudioVec3 e2 = {c.x - a.x, c.y - a.y, c.z - a.z};
+        AudioVec3 e1 = b - a;
+        AudioVec3 e2 = c - a;
         AudioVec3 cross = {e1.y * e2.z - e2.y * e1.z, e1.z * e2.x - e2.z * e1.x, e1.x * e2.y - e2.x * e1.y};
         AudioVec3 normal;
         if (IsFinite(cross.x) && IsFinite(cross.y) && IsFinite(cross.z) &&
-            cross.x * cross.x + cross.y * cross.y + cross.z * cross.z >= kMinLengthSq) {
+            Dot(cross, cross) >= kMinLengthSq) {
             float32x4_t q = LoadVec4(&cross);
             normal = FromVec4(vmulxq_lane_f32(q, Rsqrt2(LengthSq2(q)), 0));
         } else {

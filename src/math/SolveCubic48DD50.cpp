@@ -3,13 +3,10 @@
 // zero. Names are guesses.
 #include <arm_neon.h>
 
+#include "math/CMath.h"
 #include "types.h"
 
 f64 SqrtRefined(f64 x);  // 0x710048E0B0
-extern "C" f64 pow(f64, f64);
-extern "C" f64 sin(f64);
-extern "C" f64 cos(f64);
-extern "C" f64 atan2(f64, f64);
 
 extern f64 gSqrt3 __asm__("g_710182C7D0");  // sqrt(3), set by a static initializer
 

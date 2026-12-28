@@ -4,6 +4,7 @@
 // description says in which order: as they are, sorted along the view, or by a list of the effect. The layout of the
 // vertices is made once. Names are guesses, except for NParticleSceneNode::SSortedParticleListItem.
 #include "effect/ParticleRenderState.h"
+#include "math/MinMax.h"
 #include "memory/Alloc.h"
 #include "render/GpuArena.h"
 #include "util/Heap.h"
@@ -141,7 +142,7 @@ INLINE u16 ToHalf(f32 value) {
 }
 
 INLINE f32 Clamp01(f32 v) {
-    v = 0.0f - v >= 0.0f ? 0.0f : v;
+    v = Max(0.0f, v);
     return v + kMinusOne >= 0.0f ? kOne : v;
 }
 

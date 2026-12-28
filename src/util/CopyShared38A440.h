@@ -1,14 +1,9 @@
 #pragma once
 // Types of CopyShared38A440.cpp (in a header so that their markers reach the profile). Names are guesses.
+#include "memory/Alloc.h"
 #include "util/Heap.h"
+#include "util/PlacementNew.h"
 #include "util/RefCounted.h"
-
-void* operator new(size_t size, const char* tag, void* heap);  // 0x710001B840
-void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
-void Free(void* ptr);                                            // 0x7100002A38
-inline void* operator new(size_t, void* ptr) noexcept {
-    return ptr;
-}
 
 struct Guid38A440 {
     u64 mLo, mHi;

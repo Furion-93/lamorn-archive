@@ -1,13 +1,12 @@
 // World bounds of a shape: the local box (a sphere around a center, or a box from its corner and size)
 // grown into an optional box in the result, then moved by the pose (rotation from a quaternion, scale and
 // translation, or a full matrix). Names are guesses.
+#include "math/Box.h"
+#include "math/RowSum.h"
 #include "math/Types.h"
+#include "math/VectorMath.h"
+#include "util/VirtualSlots.h"
 #include <arm_neon.h>
-
-struct Box {
-    Vec3 mMin;  // 0x00
-    Vec3 mMax;  // 0x0C
-};
 
 // a box that may be absent: points at its own storage once set
 struct OptBox {
@@ -16,12 +15,7 @@ struct OptBox {
 };
 
 struct Shape;
-struct Part {
-    virtual void V0();
-    virtual void V1();
-    virtual void V2();
-    virtual void V3();
-    virtual void V4();
+struct Part : VirtualSlots<5> {
     virtual void GetRadius(void* ctx, u32 id, f32* out);       // 0x28
     virtual void GetPoint(void* ctx, u32 id, Vec3* out);  // 0x30
 };
@@ -72,11 +66,6 @@ OptBox* ShapeBounds(Result* self, Ctx* ctx)
     return vcombine_f32(vld1_f32(&v.x), vcreate_f32(__builtin_bit_cast(u32, v.z)));
 }
 
-[[gnu::always_inline]] static inline f32 Sum4(float32x4_t v) {
-    float32x2_t s = vadd_f32(vget_high_f32(v), vget_low_f32(v));
-    return vget_lane_f32(vpadd_f32(s, s), 0);
-}
-
 [[gnu::always_inline]] static inline float32x4_t Point4(const Vec3& v) {
     return vcombine_f32(vld1_f32(&v.x), vcreate_f32(__builtin_bit_cast(u32, v.z) | 0x3F80000000000000ull));
 }
@@ -88,8 +77,8 @@ OptBox* ShapeBounds(Result* self, Ctx* ctx)
     for (int i = 0; i < 3; i++) {
         float32x4_t a = vmulq_f32(row[i], pmin);
         float32x4_t c = vmulq_f32(row[i], pmax);
-        nmin[i] = Sum4(vminq_f32(a, c));
-        nmax[i] = Sum4(vmaxq_f32(a, c));
+        nmin[i] = SumOfLanes(vminq_f32(a, c));
+        nmax[i] = SumOfLanes(vmaxq_f32(a, c));
     }
     vst1_f32(&b->mMin.x, (vset_lane_f32(nmin[1], vdup_n_f32(nmin[0]), 1)));
     b->mMin.z = nmin[2];
@@ -122,7 +111,7 @@ OptBox* ShapeBounds(Result* self, Ctx* ctx) {
         hi = {r + center.x, r + center.y, r + center.z};
     } else if (flags & 0x40) {
         desc->mCorner->GetPoint(ctx, obj->mId, &lo);
-        hi = {lo.x + center.x, lo.y + center.y, lo.z + center.z};
+        hi = lo + center;
     }
     if (Box* e = out->mBox) {
         float32x4_t pv = Load4(lo);

@@ -1,16 +1,15 @@
 // Small functions (work3, round 12). Names are guesses.
+#include "game/ValueRange.h"
 #include "math/Functions.h"
+#include "math/MatrixMath.h"
 #include "math/Transform.h"
+#include "memory/Alloc.h"
 #include "ui/Component.h"
 #include "util/Bytes.h"
 #include "util/NameHash.h"
 #include "util/ObjId.h"
 #include "util/Opaque.h"
 #include "util/Random.h"
-
-// --- 0x7100AFD49C: two value ranges and a cleared tail
-struct ValueRange;
-void ResetValueRange(ValueRange* r) __asm__("Fn_7100226710");  // 0x7100226710
 
 struct RangePair {
     u8 mA[0x30];  // 0x00, ValueRange
@@ -54,7 +53,7 @@ Vec3 LocalPos(const Matrix34* m, const Matrix34* space) __asm__("_Z14LocalPosF3C
 // 0x7100F3CC00
 Vec3 LocalPos(const Matrix34* m, const Matrix34* space) {
     Matrix34 inv = InvertMatrix34(*space);
-    Vec3 p = {m->m[0][3], m->m[1][3], m->m[2][3]};
+    Vec3 p = PositionOf(*m);
     return TransformPoint(inv, p);
 }
 
@@ -180,7 +179,6 @@ void InitSettings(Settings* s) {
 }
 
 // --- 0x7100DB535C: destructor body of two buffers around an owned-pointer array
-void Free(void* ptr);  // 0x7100002A38
 struct OwnedVirtualObject;
 struct OwnedVirtualPtrArray9E65E4 {
     s32 mCount;                  // 0x00

@@ -2,10 +2,8 @@
 #include "game/AssetRef.h"
 #include "game/InputStream.h"
 #include "res/Fence.h"
-
-inline void* operator new(size_t, void* ptr) noexcept {
-    return ptr;
-}
+#include "util/PlacementNew.h"
+#include "util/VirtualSlots.h"
 
 class CInputStream;
 
@@ -39,12 +37,8 @@ LoadRequest MakeLoadRequest(const AssetId& asset, const AssetId& key) {
     return request;
 }
 
-class IAssetLoader {
+class IAssetLoader : public VirtualSlots<4> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
     virtual AssetRef Load(const LoadRequest& request);  // +0x20
 };
 extern IAssetLoader* gAssetLoader;  // 0x7101874E00
@@ -159,7 +153,6 @@ SIZE_ASSERT(FocusCommand, 0x38);
         delete left;
     }
 }
-
 
 // --- FocusQuery::Run -----------------------------------------------------------------------------
 
@@ -286,13 +279,8 @@ void ReadProperty(f32* value, CInputStream& in, const LooseDataScope& scope);  /
     }
 }
 
-class ResourceTable {
+class ResourceTable : public VirtualSlots<5> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
     virtual const LoadRequest* Find(const char* name);  // +0x28
 };
 

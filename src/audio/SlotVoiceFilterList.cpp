@@ -1,14 +1,10 @@
 // The filter list of a voice's mix (16 inline filters, then the heap). Names are guesses.
 #include "audio/SlotVoice.h"
+#include "audio/VoiceFilter.h"
+#include "memory/Alloc.h"
 #include "util/HeapArray.h"
 #include "util/String.h"
 
-void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
-
-struct VoiceFilter {
-    MixerFilter mFilter;
-    s32 mSource;
-};
 using VoiceFilters = SlotSmallVector<VoiceFilter, 16>;
 
 [[gnu::noinline]] void ReserveVoiceFilterHeap(void* heap, s64 capacity);               // 0x7100DD5374
@@ -46,7 +42,7 @@ void PushVoiceFilterHeap(void* heap, const VoiceFilter* filter) {
 // 0x7100DD5418
 void PushEmptyVoiceFilterHeap(void* heap) {
     VoiceFilter* f = Grow((HeapArray<VoiceFilter>*)heap);
-    f->mFilter.mType = 0xFFFFFFFF;
+    f->mFilter.mType = MixerFilter::kNoFilter;
     f->mFilter.mFrequency = 0.0f;
     f->mFilter.mQ = 0.0f;
     f->mFilter.mGain = 0.0f;

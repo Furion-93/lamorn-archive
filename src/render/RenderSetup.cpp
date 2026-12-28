@@ -1,8 +1,6 @@
 // CreateRenderSetup (called by InitRenderTarget). Names are guesses.
+#include "memory/Alloc.h"
 #include "render/RenderSetup.h"
-
-// allocation with heap tag, heap, flags and a category id
-void* operator new(size_t size, const char* tag, void* heap, int flags, int category);  // 0x7100107C60
 
 // 0x710099FC3C
 RenderSetup* CreateRenderSetup(App*, u32 unk) {

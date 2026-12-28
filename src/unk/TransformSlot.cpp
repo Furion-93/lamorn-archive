@@ -1,7 +1,6 @@
 // A polymorphic holder of a 3x4 matrix (starts as identity) with an id. Names are guesses.
+#include "audio/AudioDefaults.h"
 #include "main/Module.h"
-
-extern const f32 kIdentity34[12];  // 0x71013C0168
 
 class ENGINE_API TransformSlot;
 

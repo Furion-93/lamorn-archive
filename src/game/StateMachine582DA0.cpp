@@ -2,15 +2,11 @@
 // current one: that one is stopped and left, the new one entered and, while the behaviour is on, started. Names are
 // guesses, except that of the script function.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
 struct EntityWorld;
 
-struct BehaviorState {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
+struct BehaviorState : VirtualSlots<5> {
     virtual void Enter(EntityWorld* world);  // +0x28
     virtual void Leave(EntityWorld* world);  // +0x30
     virtual void Start(EntityWorld* world);  // +0x38

@@ -1,7 +1,9 @@
 // CMenuItemArea: see include/ui/MenuItemArea.h.
 #include <arm_neon.h>
 
+#include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
+#include "memory/Alloc.h"
 #include "ui/BoundsMath.h"
 #include "ui/MenuItemArea.h"
 #include "game/EntityWorld.h"
@@ -15,11 +17,9 @@ OwnedShape<AreaShape<AreaRectangle>> MakeRectangle(CMenuItemArea* self, const TS
     __asm__("Fn_71005BE4E0");  // 0x71005BE4E0
 OwnedShape<AreaShape<AreaCircle>> MakeCircle(CMenuItemArea* self, const TSharedPtr<AreaCircle>& shape)
     __asm__("Fn_71005BE59C");  // 0x71005BE59C
-void Free(void* ptr);  // 0x7100002A38
 void ReserveHandles(AreaContent* handles, u64 capacity)
     __asm__("_Z19ReserveU32HeapArrayP9HeapArrayIjEm");  // 0x71005659DC
 
-static constexpr u32 kClassText = 0x47F1169B;  // of kTypeText
 
 struct TextComponent;
 bool GetTextBounds(TextComponent* text, Aabb* bounds) __asm__("Fn_71000F5874");  // 0x71000F5874
@@ -129,7 +129,7 @@ void CMenuItemArea::OnLinksResolved(StateContext* ctx) {  // hot
         const EntityInfo* entity = ((CEntityComponent*)component)->mEntity;
         if (!entity)
             continue;
-        u32 content = FindSiblingOfClass(entity, kClassText);
+        u32 content = FindSiblingOfClass(entity, kTextClass);
         if (content == (u32)-1)
             content = FindSiblingOfClass(entity, kTypeImageWidget);
         if (content != (u32)-1)
@@ -163,7 +163,7 @@ void CMenuItemArea::OnLinksResolved(StateContext* ctx) {  // hot
 }
 
 [[gnu::always_inline]] static inline bool IsActive(const EntityBase* component) {
-    return (component->mFlags & 0xF8) == 0xD8;
+    return IsActiveState(component->mFlags);
 }
 
 // 0x71000F557C

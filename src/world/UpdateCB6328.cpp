@@ -3,15 +3,17 @@
 // entity at +0x8C (type kTypeCurveTargetDriver) is alive, the first curve (+0x38) at the object's +0x8C is sent to that
 // entity with a description built from +0x18 / +0x20 (Fn_7100065CA0). The rate at +0xAC (the object's -+0x90
 // when that is not tiny) moves by the data's +0x8C times the time step and stays in [-1, 1]; the second curve
-// (+0x08) at the value of the parameter entity 0x7BC4824B / 96 (clamped to [0, 1]) scales the change of +0xA8.
+// (+0x08) at the value of the parameter entity kTypeControlBeam / 96 (clamped to [0, 1]) scales the change of +0xA8.
 // The time step is the world's (+0x6F02E0, its +4) unless the owner's data has the flag +0x642. Names are guesses.
 // M: 171 differences (the first curve's wrap block is laid out early, the description's loads are in another
 // order, ldrb instead of ldrsb for the curve mode). Generated equiv EQUAL 100 %, 0 different; breaks caught
 // (rate clamp, time step); a wrong divisor or description flag only reaches stubbed calls (weak).
 #include "audio/Curve.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
 #include "math/Constants.h"
+#include "math/MinMax.h"
 #include "unk/ParamSet.h"
 #include "util/Bytes.h"
 
@@ -83,15 +85,6 @@ f32 Level(EntityBase* e, EntityWorld* world) __asm__("Fn_71002431CC");
 void Update(TimedUpdate* self, EntityWorld* world, f32 step)
     __asm__("_Z12UpdateCB6328P9ObjCB6328P11EntityWorldf");
 
-// FindTypedEntityTwiceOnce on the entry table itself
-[[gnu::always_inline]] inline EntityBase* FindTypedEntityTwiceOnceIn(EntityEntry* table, u32 handle, u32 type) {
-    EntityBase* e;
-    if (handle == kNullHandle || !(e = table[SlotOf(handle)].mEntity) || e->mHandle != handle ||
-        !IsAlive(e) || e->GetTypeId() != type || e->GetTypeId() != type)
-        e = nullptr;
-    return e;
-}
-
 // 0x7100CB6328
 void Update(TimedUpdate* self, EntityWorld* world, f32 step) {  // hot
     EntityEntry* table = world->mEntries;
@@ -117,17 +110,17 @@ void Update(TimedUpdate* self, EntityWorld* world, f32 step) {  // hot
     }
     [[gnu::nodebug]] f32 prod1 = rate * self->mData->mRateSpeed;
     f32 v = self->mRate + prod1 * step;
-    v = -1.0f - v >= 0.0f ? -1.0f : v;
-    v = v - 1.0f >= 0.0f ? 1.0f : v;
+    v = ClampSigned(v);
     self->mRate = v;
     f32 level = 0.0f;
     if (const ParamSet* params = world->mPlayer->mParams) {
-        if (EntityBase* e = FindTypedEntityTwiceOnceIn(table, params->GetCounted(0x7BC4824B), 0x7BC4824B))  // inline GetCounted
+        if (EntityBase* e = FindTypedEntityTwiceOnceIn(
+                table, params->GetCounted(kTypeControlBeam),  // inline GetCounted
+                kTypeControlBeam))
             level = Level(e, world);
     }
     f32 t = level / 96.0f;
-    t = 0.0f - t >= 0.0f ? 0.0f : t;
-    t = t - 1.0f >= 0.0f ? 1.0f : t;
+    t = Clamp01(t);
     f32 scale = self->mData->mScaleCurve.Evaluate(t, nullptr);  // inline Evaluate
     [[gnu::nodebug]] f32 change = step * (scale * self->mRate * kScale);
     self->mValue = self->mValue + change;

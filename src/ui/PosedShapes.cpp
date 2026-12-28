@@ -25,7 +25,6 @@ extern const float32x4_t kIdentityRow2 __asm__("g_71013BE250");  // 0x71013BE250
 extern const float32x2_t kDefaultAxis __asm__("g_71013BF300");   // 0x71013BF300, x and y: 0, 1
 
 u32 HashId(const u8* id) __asm__("_Z12Crc32Block16PKh");  // 0x710052F2FC
-void CopyMemory(void* to, const void* from, u64 size);    // 0x7100022260
 
 struct EulerAngles {
     Point mAngles;
@@ -239,7 +238,7 @@ struct PoseMatrix {
     Mtx34 toWorld;
     GetToWorld(character, &toWorld);
     float32x4_t local[3];
-    if (Bits(joint) == 0xFFFFFFFF) {
+    if (Bits(joint) == PoseValue::kNowhere) {
         local[0] = kIdentityRow0;  // cold
         local[1] = kIdentityRow1;  // cold
         local[2] = kIdentityRow2;  // cold

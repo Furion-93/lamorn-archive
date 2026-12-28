@@ -1,8 +1,7 @@
 // Destroys a range of 0x28-byte items holding an optional counted pointer at +0x08 (count at +8 of the
 // pointee, freed with Free when it drops to zero). Names are guesses.
+#include "memory/Alloc.h"
 #include "types.h"
-
-void Free(void* ptr);  // 0x7100002A38
 
 struct Counted {
     u64 mUnk00;

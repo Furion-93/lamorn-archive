@@ -3,6 +3,7 @@
 // share: the component base with its property block, the list of value listeners and the queue for the first
 // report. Names are guesses.
 #include "game/Component.h"
+#include "game/ComponentState.h"
 #include "ui/Message.h"
 #include "ui/SceneCalls.h"
 #include "util/TList.h"
@@ -30,7 +31,7 @@ public:
     [[gnu::always_inline]] ~TPropsComponent() { reinterpret_cast<::Component*>(this)->~Component(); }
 
     // the state bits of an enabled and active component
-    bool IsActive() const { return (mFlags & 0xF8) == 0xD8; }
+    bool IsActive() const { return IsActiveState(mFlags); }
 
     // the handle of the entity
     [[gnu::always_inline]] const u32& GetEntityId() const {

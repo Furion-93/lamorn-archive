@@ -7,10 +7,10 @@
 // laid out as cold blocks. Hand-made states (tools/synth/ParseVars899FB0.py, equiv --real --no-step-in):
 // REAL-EQUAL, 96 %/97 % in 6 states (not covered: releases of MakeString results, which never own a
 // buffer); broken lines (bool test, comment char, changed flag, name length, blank space, type) are caught.
+#include "util/CString.h"
 #include "util/String.h"
 
 extern "C" int sscanf(const char* str, const char* format, ...);
-extern "C" u64 strlen(const char* str);
 
 // the String constructor's default allocator argument (an empty object the original passes by address)
 struct Alloc {};

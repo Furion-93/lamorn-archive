@@ -1,8 +1,7 @@
 // The direction at a point from the nearest of an object's entries: the first entry that contains the
 // point, else the one whose closest point is nearest; {0, 1, 0} without entries. Names are guesses.
 #include "math/Types.h"
-
-extern "C" void* memcpy(void* dst, const void* src, size_t size);
+#include "util/CString.h"
 
 struct FrameSource {
     u8 mMatrix[0x30];  // 0x00

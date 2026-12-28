@@ -3,10 +3,7 @@
 #include "res/HeapSet.h"
 #include "res/TaskGroup.h"
 #include "res/ResourceRegistry.h"
-
-inline void* operator new(size_t, void* ptr) noexcept {
-    return ptr;
-}
+#include "util/PlacementNew.h"
 
 // the shared block: reference count and the AppResources right behind it
 class AppResourcesBlock : public RefCounted {

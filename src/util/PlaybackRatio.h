@@ -5,29 +5,9 @@
 // statements keep LLVM from sinking it. Updates a member at +Sub, then asks an interface at +Iface (two flags, two values) for a ratio and a
 // scale and stores {ratio, 0, scale, flag} at +Out. Names are guesses.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
-struct PlaybackRatioSource {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
-    virtual void Unk70();
-    virtual void Unk78();
-    virtual void Unk80();
-    virtual void Unk88();
-    virtual void Unk90();
-    virtual void Unk98();
-    virtual void UnkA0();
+struct PlaybackRatioSource : VirtualSlots<21> {
     virtual bool IsActive();    // +0xA8
     virtual bool IsLooping();   // +0xB0
     virtual void UnkB8();

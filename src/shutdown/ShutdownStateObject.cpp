@@ -4,6 +4,7 @@
 #include "jobs/Job.h"
 #include "memory/Alloc.h"
 #include "res/AppResources.h"
+#include "util/PlacementNew.h"
 
 void AcquireRenderShaders();  // 0x71009121E0
 void ReleaseRenderShaders();  // 0x7100D53F30
@@ -141,10 +142,6 @@ OFFSET_ASSERT(ShutdownState, mRemovedLock, 0x200E0);
 OFFSET_ASSERT(ShutdownState, mRemovedItems, 0x200F8);
 
 extern ShutdownState gShutdownStateStorage;  // 0x7101852318
-
-inline void* operator new(size_t, void* where) noexcept {
-    return where;
-}
 
 // 0x710091201C
 void InitShutdownState() {

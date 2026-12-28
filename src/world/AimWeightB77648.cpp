@@ -3,7 +3,11 @@
 // gives the weight, by a curve or by a range over which it falls. Nothing calls it directly; it is a virtual function.
 // What asks for the weight is not known. Names are guesses.
 #include "game/RangedCurve.h"
+#include "math/CMath.h"
+#include "math/Near.h"
 #include "math/Vectors.h"
+#include "util/CString.h"
+#include "util/VirtualSlots.h"
 
 struct Matrix {
     f32 m[3][4];
@@ -17,11 +21,8 @@ struct Placement {
     bool mIsValid;   // 0x68
 };
 
-class AimPair {
+class AimPair : public VirtualSlots<3> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
     virtual Placement* GetAimer();   // +0x18
     virtual Placement* GetTarget();  // +0x20
 };
@@ -56,8 +57,6 @@ struct OptionalPoint {
 
 extern const f32 kShortLength __asm__("g_71013BEE0C");      // 0x71013BEE0C, 1e-4
 
-extern "C" void* memcpy(void* dst, const void* src, size_t size);
-extern "C" f32 acosf(f32);
 void* GetLooker(AimPair* pair) __asm__("Fn_7100763F90");                                  // 0x7100763F90
 AudioVec3 GetLookDirection(void* world, void* looker) __asm__("Fn_7100372B80");           // 0x7100372B80
 void Orthonormalize(Matrix* m, u32 keptAxis) __asm__("Fn_7100D4D450");                    // 0x7100D4D450
@@ -77,18 +76,17 @@ static inline AudioVec3 ToWorld(const Matrix& m, const AudioVec3& v) {
 
 // v without its part along `axis`
 static inline AudioVec3 Flattened(const AudioVec3& v, const AudioVec3& axis) {
-    AudioVec3 along = vec::Scale(axis, vec::Dot(axis, v));
-    return vec::Sub(v, along);
+    AudioVec3 along = axis * vec::Dot(axis, v);
+    return v - along;
 }
 
 static inline bool IsShort(const AudioVec3& v) {
-    return __builtin_fabsf(v.x) < kShortLength && __builtin_fabsf(v.y) < kShortLength &&
-           __builtin_fabsf(v.z) < kShortLength;
+    return IsSmall(v, kShortLength);
 }
 
 // in degrees, 0 when one of them has no length
 static inline f32 AngleBetween(const AudioVec3& dir, const AudioVec3& toTarget) {
-    static constexpr f32 kMinLength = 1.1920929e-07f;
+    static constexpr f32 kMinLength = kFloatEpsilon;
     f32 dirLength = FastSqrt(vec::Dot(dir, dir));
     f32 targetSq = vec::Dot(toTarget, toTarget);
     if (!(targetSq > 0.0f && dirLength > kMinLength))
@@ -97,7 +95,7 @@ static inline f32 AngleBetween(const AudioVec3& dir, const AudioVec3& toTarget) 
     if (!(targetLength > kMinLength))
         return 0.0f;
     f32 cosine = (toTarget.y * dir.y + dir.x * toTarget.x + dir.z * toTarget.z) / (dirLength * targetLength);
-    return acosf(vec::Clamp(cosine, -1.0f, 1.0f)) * kInvTwoPi * 360.0f;
+    return acosf(vec::ClampSigned(cosine)) * kInvTwoPi * 360.0f;
 }
 
 static inline f32 WeightOfAngle(const AimWeightSettings* settings, f32 angle) {
@@ -108,7 +106,7 @@ static inline f32 WeightOfAngle(const AimWeightSettings* settings, f32 angle) {
         return 1.0f;
     if (angle >= zero)
         return 0.0f;
-    if (__builtin_fabsf(full - zero) < kEpsilon)
+    if (IsNear(full, zero, kEpsilon))
         return 1.0f;
     return 1.0f - (angle - full) / (zero - full);
 }
@@ -162,7 +160,7 @@ f32 GetAimWeight(AimWeight* self, void* world, AimPair* pair) {
 
     AimWeightSettings* settings = self->mSettings;
     AudioVec3 dir = ToWorld(frame, settings->mDirection);
-    AudioVec3 toTarget = vec::Sub(targetPos, frame.Column(3));
+    AudioVec3 toTarget = targetPos - frame.Column(3);
     if (settings->mIgnoresHeight) {
         AudioVec3 up = frame.Column(1);
         dir = Flattened(dir, up);
@@ -181,5 +179,5 @@ f32 GetAimWeight(AimWeight* self, void* world, AimPair* pair) {
             angle = vec::Dot(frame.Column(0), toTarget) >= 0.0f ? angle : -angle;
         weight = WeightOfAngle(settings, angle);
     }
-    return vec::Clamp(weight, 0.0f, 1.0f);
+    return vec::Clamp01(weight);
 }

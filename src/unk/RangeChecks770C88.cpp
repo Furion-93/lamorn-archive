@@ -1,18 +1,14 @@
 // A check that passes when an optional lower limit lies above the owner's value (+0xBC) and an
 // optional upper limit above that, or when one of the listed sub-checks passes. Names are guesses.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
 struct CheckContext {
     u8 mUnk00[0x48];
     u8 mActive;  // 0x48
 };
 
-struct SubCheck {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
+struct SubCheck : VirtualSlots<5> {
     virtual bool Test(void* a, void* b, CheckContext* ctx);  // +0x28
 };
 

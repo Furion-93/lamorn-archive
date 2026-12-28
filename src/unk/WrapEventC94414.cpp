@@ -2,6 +2,7 @@
 // event (vtable 0x71017BE490), with only the first one in a single event (0x71017C5108), else as it
 // is. No target gives 0. Names are guesses.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
 struct Record3DB598 {
     u64 mWords[0xF];
@@ -16,11 +17,7 @@ struct Event {
     virtual const Record3DB598* First();    // 0x20
 };
 
-struct Target {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
+struct Target : VirtualSlots<4> {
     virtual f32 Handle(void* a1, void* event);  // 0x20
 };
 

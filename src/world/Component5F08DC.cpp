@@ -5,30 +5,12 @@
 // heap, the other two through Free). Names are guesses.
 #include "types.h"
 #include "memory/Alloc.h"
+#include "util/CString.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
+#include "world/NodeDesc.h"
 
-extern "C" void* memset(void* dst, int c, size_t n);
-void Free(void* ptr);  // 0x7100002A38
-
-extern u8 vt_71017BDA60[] __asm__("g_71017BDA60");
 extern u8 vt_71017C3CF8[] __asm__("g_71017C3CF8");
-
-struct Owned {
-    bool mOwned;  // 0x00
-    u8 _01[7];
-    void* mPtr;   // 0x08
-};
-
-struct Desc {
-    u8 _00[0x18];
-    u32 mId;        // 0x18
-    u8 _1C[0x3C - 0x1C];
-    bool mFlag;     // 0x3C
-    u8 _3D[3];
-    Owned mOwnerA;  // 0x40
-    Owned mOwnerB;  // 0x50
-};
 
 struct Record {
     u32 mData[5];

@@ -1,6 +1,7 @@
 #pragma once
 // An entity can stand in for another one, e.g. for the camera of the main view: whoever looks it up gets the other
 // one, as long as there is one. Names are guesses.
+#include "util/VirtualSlots.h"
 #include "world/ComponentTable.h"
 
 struct ViewUser {
@@ -9,21 +10,8 @@ struct ViewUser {
 };
 
 // a component that names the entity that its own one stands in for
-class StandInComponent {
+class StandInComponent : public VirtualSlots<13> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
     virtual EntityInfo* GetEntity(EntityWorld* world);  // +0x68
 };
 

@@ -3,13 +3,10 @@
 // Names are guesses.
 #include "types.h"
 #include "util/Bytes.h"
+#include "util/PlacementNew.h"
 #include "util/RefCounted.h"
 
 extern ENGINE_API RefCounted gNullResource87711C __asm__("g_7101825338");  // 0x7101825338, gNullResource without the GOT
-
-inline void* operator new(size_t, void* ptr) noexcept {
-    return ptr;
-}
 
 struct TreeNode;
 struct Node;

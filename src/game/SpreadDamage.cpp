@@ -210,7 +210,7 @@ void DamageTouched(StateContext* ctx, u32 component, const DamageInfo& info, con
 [[gnu::noinline]] void DamageArea(StateContext* ctx, u32 component, const DamageInfo& info, const HandleSpan& ignored,
                                   const OnHealthResult& onHealthResult, const OnDamageOutcome& onOutcome,
                                   const HandleSpan& others) {
-    if (component == 0xFFFFFFFF)
+    if (component == kNullHandle)
         return;
     auto* self = (CEntityComponent*)FindAliveEntity((EntityWorld*)ctx, component);
     const EntityInfo* entity = self ? self->mEntity : nullptr;

@@ -2,6 +2,7 @@
 // The point of an entity that can be aimed at: a component of the class kTypeTargetPoints (game/PlayerAim.h, there
 // TargetPoints) knows it, from a source, or it is the place of the entity, each plus an offset. Names are guesses.
 #include "game/PlayerAim.h"
+#include "util/VirtualSlots.h"
 #include "world/EntityPlace.h"
 
 struct TargetPoint {
@@ -9,10 +10,7 @@ struct TargetPoint {
     bool mIsValid;  // 0x0C
     u32 mUnk10;     // 0x10
 };
-struct TargetPointSource {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
+struct TargetPointSource : VirtualSlots<3> {
     // the selected point for the index -1
     virtual TargetPoint GetPoint(EntityWorld* world, const EntityInfo* entity, s32 index, s32 unk);  // +0x18
 };

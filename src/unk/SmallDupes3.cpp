@@ -2,13 +2,10 @@
 #include "types.h"
 #include "util/DefaultId20.h"
 #include "util/Opaque.h"
+#include "util/VirtualSlots.h"
 
 // --- 0x7101083D7C: calls virtual +0x20 on every set object of a {key, object} array
-struct ResettableD7C {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
+struct ResettableD7C : VirtualSlots<4> {
     virtual void Reset();  // 0x20
 };
 struct ItemD7C {

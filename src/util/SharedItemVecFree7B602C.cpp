@@ -1,9 +1,8 @@
 // Releases a heap vector (count +0x00, data +0x08) of 0x18-byte items starting with a shared pointer,
 // then frees the buffer (tail call). 4 identical copies (D). Names are guesses.
+#include "memory/Alloc.h"
 #include "util/HeapArray.h"
 #include "util/SharedPtr.h"
-
-void Free(void* ptr);  // 0x7100002A38
 
 struct SharedItem {
     TSharedPtr<void> mRef;  // 0x00

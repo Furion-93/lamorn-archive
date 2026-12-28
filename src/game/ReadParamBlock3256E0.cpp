@@ -9,11 +9,9 @@
 #include "game/InputStream.h"
 #include "unk/NodePool.h"
 #include "util/OwnedObject.h"
+#include "util/PlacementNew.h"
 #include "util/RefCounted.h"
-
-inline void* operator new(size_t, void* where) noexcept {
-    return where;
-}
+#include "util/VirtualSlots.h"
 
 enum ParamKind : u32 {
     kParamTexture = 1,  // the GUID of a 'TXTR' asset, asked from the factory, and its parameters
@@ -70,11 +68,7 @@ struct TextureRequest {
     u64 m28;            // 0x28
 };
 
-struct AssetFactory {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
+struct AssetFactory : VirtualSlots<4> {
     virtual AssetRef Get(const TextureRequest* req);  // +0x20
 };
 

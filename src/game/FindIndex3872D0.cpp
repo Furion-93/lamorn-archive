@@ -1,8 +1,7 @@
 // Position of an id among the valid entries that Fn_71002748E0 collects (1-based, 0 = not found or
 // the invalid id 0x5EB11BBE). Names are guesses.
+#include "memory/Alloc.h"
 #include "util/Heap.h"
-
-void Free(void* ptr);
 
 struct Entry {
     u32 mId;

@@ -4,8 +4,6 @@
 #include "util/HeapArray.h"
 #include "util/Opaque.h"
 
-void Free(void* ptr);  // 0x7100002A38
-
 struct TwoRefs {
     void Release() __asm__("_ZN13TwoRefs4480D07ReleaseEv");  // 0x71004480D0
 };

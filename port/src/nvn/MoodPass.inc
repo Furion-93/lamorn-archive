@@ -1,6 +1,36 @@
 // The light of the boss rush's rest room (launcher/BossRush.cpp): all of the room towards one colour, and a door that glows in another. Part of NvnGl.cpp, inside gl.
 // The room has no lamps to turn, its light is baked into the textures. So the finished picture of the world is coloured, with its depth for the
 // places, before the displays are drawn.
+
+// The picture so far, for a pass that reads it and writes it anew
+struct Before {
+    GLuint copy = 0;
+    GLenum format = 0;
+    int w = 0, h = 0;
+    port::Rect at;  // where it lies in the target
+    // false: none, the log says so
+    bool Take(GpuState& g, const char* key, const char* problem) {
+        GlTexture* const t = gBoundTargets.empty() || !g.targets.numColors ? nullptr : gBoundTargets[0];
+        if (!t || t->target != GL_TEXTURE_2D || gBoundLevels[0] != 0 || t->format.compressed || !glr.CopyImageSubData || !(g.viewportsSet & 1))
+            return port::LogOnce(key, "gl: %s", problem), false;
+        const float* const v = g.viewports[0];
+        at = {std::max((int)v[0], 0), std::max((int)v[1], 0), 0, 0};
+        at.w = std::min((int)v[2], t->desc.width - at.x), at.h = std::min((int)v[3], t->desc.height - at.y);
+        if (at.w < 64 || at.h < 64) return false;
+        if (w != at.w || h != at.h || format != t->format.internal) {
+            if (copy) glf.DeleteTextures(1, &copy);
+            glf.CreateTextures(GL_TEXTURE_2D, 1, &copy);
+            glf.TextureStorage2D(copy, 1, t->format.internal, at.w, at.h);
+            format = t->format.internal, w = at.w, h = at.h;
+        }
+        glf.CopyImageSubData(t->id, GL_TEXTURE_2D, 0, at.x, at.y, 0, copy, GL_TEXTURE_2D, 0, 0, 0, 0, at.w, at.h, 1);
+        InvalidateState();
+        PassState();
+        glf.Disable(GL_SCISSOR_TEST);
+        glf.Disable(GL_FRAMEBUFFER_SRGB);
+        return true;
+    }
+};
 void Mood(GpuState& g, const MoodCmd& c) {
     static const char* const kFragment = R"(#version 450
 layout(binding = 0) uniform sampler2D before;
@@ -14,6 +44,8 @@ layout(location = 16) uniform float partY; layout(location = 17) uniform float r
 layout(location = 19) uniform float roomB; layout(location = 20) uniform float roomPart; layout(location = 21) uniform float doorR;
 layout(location = 22) uniform float doorG; layout(location = 23) uniform float doorB; layout(location = 24) uniform float reach;
 layout(location = 25) uniform float halfX; layout(location = 26) uniform float halfY; layout(location = 27) uniform float halfZ;
+layout(location = 28) uniform float night; layout(location = 29) uniform float pool;
+layout(location = 30) uniform float lampX; layout(location = 31) uniform float lampZ; layout(location = 32) uniform float wide;
 layout(location = 0) in vec2 pos;
 layout(location = 0) out vec4 color;
 void main() {
@@ -33,53 +65,36 @@ void main() {
     float shine = gun ? 0.0 : exp(-away * away / (reach * reach));
     float is = gun ? 0.0 : 1.0 - smoothstep(0.0, 0.5, away);
     lit += door * shine * (0.1 + 0.9 * grey) * (1.0 - is);
+    float lamp = gun || wide <= 0.0 ? 0.0 : night * (1.0 - smoothstep(0.55, 1.0, length(p.xz - vec2(lampX, lampZ)) / wide));
+    lit = mix(lit * mix(1.0, 0.01 + 0.03 * grey, smoothstep(0.2, 1.0, away / pool) * (gun ? 0.75 * night : night)), mix(vec3(1.0), door, 0.6) * (grey * (0.22 + 0.45 * grey)), lamp);  // the door alone has light, and what is near it
     lit = mix(lit, door * (0.07 + 2.2 * grey) + vec3(0.6 * grey * grey), is);  // brighter than it was: it glows
     lit = pow(max(lit, vec3(0.0)), vec3(1.0 / 2.2));
     lit += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;  // no bands
     color = vec4(clamp(lit, 0.0, 1.0), was.a);
 })";
-    static GLuint program = 0, copy = 0;
+    static GLuint program = 0;
+    static Before before;
     static bool failed = false;
-    static GLenum format = 0;
-    static int w = 0, h = 0;
     std::lock_guard<std::recursive_mutex> lock(gMutex);
     if (failed || !Ensure() || ScreenSkipped(g)) return;
     BindTargets(g);
-    GlTexture* const t = gBoundTargets.empty() || !g.targets.numColors ? nullptr : gBoundTargets[0];
     const SceneDepth::Seen* const world = WorldDepth(g);
     const GLuint depth = world ? world->id : 0;
     const float* const part = world ? world->part : nullptr;
-    if (!t || t->target != GL_TEXTURE_2D || gBoundLevels[0] != 0 || t->format.compressed || !glr.CopyImageSubData || !(g.viewportsSet & 1) || !depth || !glf.IsTexture(depth)) {
-        port::LogOnce("mood", "gl: no picture for the light of the rest room");
-        return;
-    }
-    const float* const v = g.viewports[0];
-    port::Rect r{std::max((int)v[0], 0), std::max((int)v[1], 0), 0, 0};
-    r.w = std::min((int)v[2], t->desc.width - r.x), r.h = std::min((int)v[3], t->desc.height - r.y);
-    if (r.w < 64 || r.h < 64) return;
+    if (!depth || !glf.IsTexture(depth)) return port::LogOnce("mood", "gl: no depth for the light of the rest room"), (void)0;
     if (!program && !(program = PassProgram(kFragment, "the rest room keeps its light"))) return failed = true, (void)0;
-    if (w != r.w || h != r.h || format != t->format.internal) {
-        if (copy) glf.DeleteTextures(1, &copy);
-        glf.CreateTextures(GL_TEXTURE_2D, 1, &copy);
-        glf.TextureStorage2D(copy, 1, t->format.internal, r.w, r.h);
-        format = t->format.internal, w = r.w, h = r.h;
-    }
-    glf.CopyImageSubData(t->id, GL_TEXTURE_2D, 0, r.x, r.y, 0, copy, GL_TEXTURE_2D, 0, 0, 0, 0, r.w, r.h, 1);
-    InvalidateState();
-    PassState();
-    glf.Disable(GL_SCISSOR_TEST);
-    glf.Disable(GL_FRAMEBUFFER_SRGB);
+    if (!before.Take(g, "mood", "no picture for the light of the rest room")) return;
     glf.ProgramUniform1i(program, 0, 0);
     // the camera measured from the door: x along the wall, z into the room
     const auto& m = c.mood;
     const auto turned = [&](const float* a, float* to) { to[0] = a[0] * m.side[0] + a[2] * m.side[1], to[1] = a[1], to[2] = a[2] * m.side[0] - a[0] * m.side[1]; };
     const float from[3] = {c.view.eye[0] - m.place[0], c.view.eye[1] - m.place[1], c.view.eye[2] - m.place[2]};
-    float values[27];
+    float values[32];
     turned(c.view.right, values), turned(c.view.up, values + 3), turned(c.view.back, values + 6), turned(from, values + 9);
-    const float rest[] = {c.view.depthA, c.view.depthB, part[0], part[1], m.room[0], m.room[1], m.room[2], m.amount, m.door[0], m.door[1], m.door[2], m.reach, m.half[0], m.half[1], m.half[2]};
+    const float rest[] = {c.view.depthA, c.view.depthB, part[0], part[1], m.room[0], m.room[1], m.room[2], m.amount, m.door[0], m.door[1], m.door[2], m.reach, m.half[0], m.half[1], m.half[2], m.night, m.pool, m.lamp[0], m.lamp[1], m.wide};
     std::copy(std::begin(rest), std::end(rest), values + 12);
     for (int i = 0; i < (int)std::size(values); i++) glf.ProgramUniform1f(program, i + 1, values[i]);
-    PassDraw(program, copy, r, depth);
+    PassDraw(program, before.copy, before.at, depth);
     glf.Enable(GL_FRAMEBUFFER_SRGB);
     TargetsWritten();
     DrawDone();

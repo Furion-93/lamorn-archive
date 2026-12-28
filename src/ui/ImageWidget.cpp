@@ -1,5 +1,6 @@
 // build-flags: -fno-builtin-memcpy -fno-builtin-memset -mllvm -sink-common-insts=false
 // CImageWidget: see include/ui/ImageWidget.h.
+#include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "ui/ImageWidget.h"
@@ -12,9 +13,7 @@
 #include "ui/ComponentLinks.h"
 #include "ui/SendStateFrom.h"
 #include "game/PlayerSession.h"
-
-extern "C" void* memset(void* dst, int value, size_t n);
-void SendStateFrom(CEntityComponent* self, StateId state, StateContext* ctx, SenderInfo* sender);  // 0x710050B0E0
+#include "util/CString.h"
 
 extern u8 vt_CImageWidget[] __asm__("g_71017DA1B0");  // 0x71017DA1B0
 
@@ -692,18 +691,18 @@ void CImageWidget::HandleMessage(StateContext* ctx, Message* msg) {
     // HandleActivateComponent and HandleDeactivateComponent, inline
     case 'ACMP': {
         bool wasActive = IsActive();
-        mFlags |= 8;
+        mFlags |= kComponentSelfOn;
         if ((void*)mEntity == this)
-            mFlags |= 0x10;
+            mFlags |= kComponentEntityOn;
         if (wasActive != IsActive())
             CallOnStateChange(ctx, msg);
         return;
     }
     case 'ICMP': {
         bool wasActive = IsActive();
-        mFlags &= ~8;
+        mFlags &= ~kComponentSelfOn;
         if ((void*)mEntity == this)
-            mFlags &= ~0x10;
+            mFlags &= ~kComponentEntityOn;
         if (wasActive)
             CallOnStateChange(ctx, msg);
         return;

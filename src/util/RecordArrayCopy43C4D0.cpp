@@ -2,9 +2,8 @@
 // items (the copy gets the source's capacity; items copied with memcpy). Names are guesses.
 #include "types.h"
 #include "main/Module.h"
+#include "memory/Alloc.h"
 #include "util/Opaque.h"
-
-void* AllocTagged(size_t size, int flags, int unk, size_t align, const char* tag, const void* heap);  // 0x71000223E4
 
 struct Item {
     u8 mBytes[0x24];

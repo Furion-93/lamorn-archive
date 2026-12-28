@@ -5,15 +5,13 @@
 // leaves an old name buffer and heap keys in the fresh object to reach the paths a fresh object cannot);
 // breaks of the buffer header, an id source, the release test and the first count are DIFFERENT. The
 // original keeps the field addresses from construction in registers and on the stack (frame 0xa0).
+#include "memory/Alloc.h"
 #include "util/DefaultId20.h"
 #include "util/EmptyText.h"
 #include "util/Heap.h"
+#include "util/PlacementNew.h"
 #include "util/SharedPtr.h"
 #include "util/String.h"
-
-inline void* operator new(size_t, void* where) noexcept { return where; }
-
-void* operator new[](size_t size, const char* tag, void* heap);
 
 extern u8 vt_Block[] __asm__("g_7101802EE8");
 extern u8 vt_CurveParams[] __asm__("g_7101802E48");

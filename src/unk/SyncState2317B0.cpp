@@ -2,8 +2,8 @@
 // fields), then a list of shared pointers, which is only assigned again when its id changed, and the
 // values after it. Names are guesses.
 #include "game/InputStream.h"
+#include "memory/SmallAllocator.h"
 #include "util/Bytes.h"
-void* AllocGameMemory(s32 size, u32 flags, s32 unk, s32* outSize);  // 0x71000FB750
 #include "util/SharedPtr.h"
 #include "util/VectorInsert.h"
 

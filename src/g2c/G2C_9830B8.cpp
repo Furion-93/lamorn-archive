@@ -1,5 +1,6 @@
 // Keeps a direction near its rest direction: more than 30 degrees away from it the rest direction is taken.
 // Names are guesses.
+#include "math/CurveValue.h"
 #include "math/Types.h"
 #include "util/Product.h"
 
@@ -31,7 +32,6 @@ struct Obj9830B8 {
 OFFSET_ASSERT(Obj9830B8, mRest, 0x60);
 OFFSET_ASSERT(Obj9830B8, mHasDirection, 0x9E);
 
-f32 EvaluateCurveAt(const void* curve, f32 x, const void* cache);
 void UpdateDirection(Obj9830B8* self) __asm__("Fn_71009830B8");
 
 // 0x71009830B8

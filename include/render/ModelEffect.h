@@ -6,6 +6,7 @@
 #include "types.h"
 #include "ui/ModelNode.h"
 #include "util/SharedPtr.h"
+#include "util/VirtualSlots.h"
 
 // what the shaders get for a mesh
 struct ShaderParams {
@@ -20,14 +21,7 @@ struct ShaderParamsOfMeshes {
     u64 mCount;           // 0x08
 };
 
-struct SceneClock {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
-    virtual void V18();
-    virtual void V20();
-    virtual void V28();
-    virtual void V30();
+struct SceneClock : VirtualSlots<7> {
     virtual f32 GetTime();  // +0x38, seconds, the same for all models
 };
 
@@ -74,11 +68,7 @@ struct FlagsAnimation : ModelAnimation {
 struct CallbackList;
 
 // what makes the effects of a model
-struct EffectHost {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
-    virtual void V18();
+struct EffectHost : VirtualSlots<4> {
     virtual CallbackList* GetBeforeDraw();  // +0x20, called before a model is drawn; may be null
 };
 

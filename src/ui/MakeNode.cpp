@@ -5,11 +5,10 @@
 #include "ui/ModelNodeDesc.h"
 #include "ui/ModelNodeState.h"
 #include "ui/NodeState.h"
+#include "ui/OwnedNodeParams.h"
 #include "ui/QuadNodeDesc.h"
 #include "ui/SimpleModelRenderer.h"
-
-extern "C" void* memcpy(void* dst, const void* src, size_t n);
-extern "C" void* memset(void* dst, int value, size_t n);
+#include "util/CString.h"
 
 extern ENGINE_API const void* const vt_AssetRequest[] __asm__("gAssetEntryVt53DBCC");  // GOT entry 0x7101823BD8
 
@@ -350,13 +349,6 @@ CharacterNodeMaker::NewNode CharacterNodeMaker::MakeSkinned(const TSharedPtr<Ima
     return node;
 }
 
-// with their destructors out of line
-struct OwnedNodeParams : NodeParams {
-    ~OwnedNodeParams() __asm__("_ZN2b510Dtor361CECD1Ev");  // 0x7100361CEC
-};
-struct OwnedNodeDesc : ModelNodeDesc {
-    ~OwnedNodeDesc() __asm__("Fn_7100361B84");  // 0x7100361B84
-};
 AssetRequest RequestModel(const AssetGuid* model, const AssetGuid* sceneKey) __asm__("Fn_71001C04A0");  // 0x71001C04A0
 
 // `request`: gives the vtable

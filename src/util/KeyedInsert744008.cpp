@@ -3,9 +3,9 @@
 // pointers: grows when full, relocates the tail one slot back from the end (move-construct, then destroy
 // the moved-from item) and move-constructs the new item in the gap. Returns the new item. Names are
 // guesses.
+#include "util/CString.h"
 #include "util/KeyedSharedPtr.h"
-
-extern "C" void* memcpy(void* dst, const void* src, u64 size);
+#include "util/PlacementNew.h"
 
 // copied as one block of 0x14 bytes
 struct __attribute__((packed, aligned(4))) Mid {
@@ -33,8 +33,6 @@ struct ItemArray {
 };
 
 void GrowItems(ItemArray* self) __asm__("Fn_71007452F0");  // 0x71007452F0
-
-inline void* operator new(u64, void* p) noexcept { return p; }
 
 Item* InsertItem(ItemArray* self, Item* pos, Item* value)
     __asm__("_Z16InsertItem744008P15ItemArray744008P10Item744008S2_");  // 0x7100744008

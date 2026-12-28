@@ -3,6 +3,7 @@
 // ([[gnu::cold]]). Names are guesses.
 #include "audio/SoundShape.h"
 #include "math/Functions.h"
+#include "math/MatrixMath.h"
 
 struct Object {
     u8 _00[0x48];
@@ -28,11 +29,11 @@ static inline f32 Dot(const AudioVec3& a, const AudioVec3* v) {
     case 3:
         return Dot({0.0f, 0.0f, 1.0f}, v);
     case 4:
-        return Dot({obj->mMtx[0][1], obj->mMtx[1][1], obj->mMtx[2][1]}, v);
+        return Dot(UpOf(obj->mMtx), v);
     case 5:
-        return Dot({-obj->mMtx[0][0], -obj->mMtx[1][0], -obj->mMtx[2][0]}, v);
+        return Dot(-LeftOf(obj->mMtx), v);
     case 6:
-        return Dot({obj->mMtx[0][2], obj->mMtx[1][2], obj->mMtx[2][2]}, v);
+        return Dot(ForwardOf(obj->mMtx), v);
     default:
         return 0.0f;
     }

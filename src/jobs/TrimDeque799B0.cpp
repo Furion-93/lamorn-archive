@@ -7,9 +7,8 @@
 // list or newly allocated), up to `max` blocks in all half in front and half behind, and the rest of the
 // local list is freed. Names are guesses.
 #include "util/BlockDeque.h"
+#include "util/Bytes.h"
 #include "util/Heap.h"
-
-void CopyMemory(void* dst, const void* src, size_t size);  // 0x7100022260
 
 typedef TBlockDeque<u64, kPointersPerBlock> PoolDeque;
 typedef PoolDeque::Block PoolBlock;

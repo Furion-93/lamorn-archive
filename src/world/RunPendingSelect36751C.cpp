@@ -2,13 +2,13 @@
 // kTypeTokenPool) gets the id for the token group with the enemy's key. The request is forgotten either way; then the
 // action that is prepared is dropped, unless it is locked or has no kind. Names are guesses, except that of the script
 // function.
+#include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "util/RefCounted.h"
+#include "util/VirtualSlots.h"
 
-extern RefCounted gNullResourceDirect __asm__("gNullResource");  // addressed directly here
 extern const u32 kNoKind __asm__("g_71013CB294");
-
 
 struct TokenGroup {
     u8 _00[8];
@@ -40,42 +40,8 @@ struct ActionProps {
     u32 mKind;  // 0x14
 };
 
-class Action {
+class Action : public VirtualSlots<34> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
-    virtual void Unk70();
-    virtual void Unk78();
-    virtual void Unk80();
-    virtual void Unk88();
-    virtual void Unk90();
-    virtual void Unk98();
-    virtual void UnkA0();
-    virtual void UnkA8();
-    virtual void UnkB0();
-    virtual void UnkB8();
-    virtual void UnkC0();
-    virtual void UnkC8();
-    virtual void UnkD0();
-    virtual void UnkD8();
-    virtual void UnkE0();
-    virtual void UnkE8();
-    virtual void UnkF0();
-    virtual void UnkF8();
-    virtual void Unk100();
-    virtual void Unk108();
     virtual ActionProps* GetProps();  // 0x110
 };
 
@@ -114,7 +80,7 @@ void ForceReleaseActionToken(TokenUser* self, EntityWorld* world) {  // hot 1000
     if (handle != kNullHandle) {    // count 1000
         TokenPool* pool = (TokenPool*)world->mEntries[SlotOf(handle)].mEntity;
         if (pool && pool->mId == handle && IsAlive(pool) && pool->GetTypeId() == kTypeTokenPool &&
-            (pool->mFlags & 0xF8) == 0xD8) {
+            IsActiveState(pool->mFlags)) {
             u32 id = self->mTokenId;
             SharedTokenGroup* it = pool->mGroups;
             SharedTokenGroup* end = it + pool->mGroupCount;

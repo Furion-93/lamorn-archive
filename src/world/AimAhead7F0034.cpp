@@ -4,8 +4,9 @@
 // Names are guesses.
 #include "audio/AudioVec.h"
 #include "math/Directions.h"
-
-bool CanNormalizeVec(const AudioVec3* v);  // 0x7100490D48
+#include "math/Normalize.h"
+#include "math/VectorMath.h"
+#include "util/VirtualSlots.h"
 
 struct Mover;
 struct Aimer;
@@ -16,11 +17,7 @@ struct Tracked;
 AudioVec3 PredictOwner(Tracked* other) __asm__("Fn_71007F0134");
 AudioVec3 PredictMover(const Mover* mover) __asm__("_ZNK11Mover7F01407PredictEv");
 
-struct Controller {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
+struct Controller : VirtualSlots<4> {
     virtual f32 Offset(f32 distance);  // 0x20
     virtual void Unk28();
     virtual void Unk30();
@@ -40,13 +37,13 @@ void AimAhead(Aim* self, f32 distance, void* unused, Tracked* other,
 void AimAhead(Aim* self, f32 distance, void* unused, Tracked* other, Mover* mover) {
     AudioVec3 from = PredictOwner(other);
     AudioVec3 to = PredictMover(mover);
-    AudioVec3 dir = {to.x - from.x, to.y - from.y, to.z - from.z};
+    AudioVec3 dir = to - from;
     f32 length = 0.0f;
     if (CanNormalizeVec(&dir))
         length = Normalize(&dir);
     self->mController->SetLength(length);
     f32 offset = self->mController->Offset(distance);
-    AudioVec3 back = {offset * dir.x, offset * dir.y, offset * dir.z};
+    AudioVec3 back = offset * dir;
     AudioVec3 target = {to.x - back.x, to.y - back.y, to.z - back.z};
     AimAt(&target, mover, &kUnitY);
 }

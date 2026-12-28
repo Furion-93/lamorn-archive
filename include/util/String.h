@@ -1,9 +1,8 @@
 #pragma once
 // Engine string: a char pointer plus an optional ref-counted buffer that owns the characters.
 // Layout from RunMain (0x710097CB78); names are guesses.
+#include "memory/Alloc.h"
 #include "types.h"
-
-void Free(void* ptr);  // 0x7100002A38, global heap free (looks up the owning heap by address)
 
 struct StringBuffer {
     void* unk00;

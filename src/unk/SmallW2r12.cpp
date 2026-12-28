@@ -1,7 +1,13 @@
 // Small constructors and helpers found bottom-up (work2, round 12). Names are guesses.
+#include "game/ComponentState.h"
+#include "game/ValueRange.h"
 #include "main/Module.h"
+#include "math/Box.h"
+#include "math/CMath.h"
 #include "math/Types.h"
+#include "memory/Alloc.h"
 #include "util/ObjId.h"
+#include "util/PlacementNew.h"
 #include "util/Random.h"
 #include "util/SharedPtr.h"
 #include "util/String.h"
@@ -261,9 +267,6 @@ void InitIdValue9C664C(IdValue* o) {
 }
 
 // --- 0x710091ABA8: a pointer, a count, a value range and a limit
-struct ValueRange;
-void ResetValueRange(ValueRange* r) __asm__("Fn_7100226710");  // 0x7100226710
-
 struct RangeLimit {
     void* mPtr;          // 0x00
     u32 mCount;          // 0x08
@@ -517,8 +520,6 @@ struct BufferAndObject {
     void Release() __asm__("_ZN11Owner7B5FF47ReleaseEv");  // 0x71007B5FF4
 };
 
-void Free(void* ptr);  // 0x7100002A38
-
 // 0x71007B5FF4
 void BufferAndObject::Release() {
     if (Deletable* o = mObject) {
@@ -579,11 +580,11 @@ struct PendingNode {
 // 0x710055868C
 void PendingNode::ClearPending(void* a, void* b) {
     u8 f = mFlags;
-    u8 state = f & 0xF8;
-    mFlags = f & ~0x08;
+    u8 state = f & kComponentStateMask;
+    mFlags = f & ~kComponentSelfOn;
     if (mOwner == this)
-        mFlags = f & ~0x18;
-    if (state == 0xD8)
+        mFlags = f & ~(kComponentSelfOn | kComponentEntityOn);
+    if (state == kComponentActive)
         OnReady(a, b);  // cold
 }
 
@@ -605,11 +606,6 @@ struct Slots57D77C {
 Slots57D77C::Slots57D77C() {}
 
 // --- 0x71005B040C: a box moved by an offset
-struct Box {
-    Vec3 mMin;  // 0x00
-    Vec3 mMax;  // 0x0C
-};
-
 Box OffsetBox(const Box* box, const Vec3* d)
     __asm__("_Z15OffsetBox5B040CPK9Box5B040CPK11Vec3_5B040C");  // 0x71005B040C
 
@@ -649,7 +645,7 @@ void ListenedNode::NotifyListener() {
     Listener* l = mListener;
     if (!l)
         return;
-    bool ready = (mFlags & 0xF8) == 0xD8;
+    bool ready = IsActiveState(mFlags);
     u32 mode = mMode;
     auto lhs = ready;
     auto rhs = ((mode & ~2u) == 1);
@@ -723,8 +719,6 @@ void List::PushBackB(ListNode* node) {  // hot
 }
 
 // --- 0x7100658CD0: decibels to a linear gain (1 at or above 0 dB, silent at -95 dB and below)
-extern "C" f32 powf(f32 x, f32 y);
-
 f32 DbToGain(f32 db) __asm__("_Z14DbToGain658CD0f");  // 0x7100658CD0
 
 // 0x7100658CD0
@@ -873,7 +867,7 @@ struct ValueSelector {
 
 // 0x71005FB520
 f32 ValueSelector::SelectedValue() {
-    if ((mFlags & 0xF8) != 0xD8)
+    if (!IsActiveState(mFlags))
         return 0.0f;
     s32 i = mSelected;
     if (i < 0)
@@ -1018,8 +1012,6 @@ SharedRangeIds7D7A1C::SharedRangeIds7D7A1C() {
 // --- 0x7100871900: a derived object around a shared pointer (base ctor Fn_7100871954)
 void ConstructBase(void* self) __asm__("Fn_7100871954");  // 0x7100871954, sets the base vtable
 extern u8 G_7101786478[] __asm__("g_7101786478");
-
-inline void* operator new(size_t, void* where) { return where; }
 
 struct SharedHolder {
     void* mVtbl;               // 0x00

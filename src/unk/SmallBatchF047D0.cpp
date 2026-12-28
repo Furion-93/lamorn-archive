@@ -1,6 +1,7 @@
 // Small functions with several callers from the next.py list. Names are guesses.
 #include "math/Directions.h"
 #include "math/Types.h"
+#include "math/VectorMath.h"
 
 f32 Sum5(const f32* v) __asm__("_Z10Sum5F047D0PKf");  // 0x7100F047D0
 
@@ -97,8 +98,8 @@ Vec3 Mover::Predict() const {
         return mTarget;
     Vec3 p = {mAxes[0].pos, mAxes[1].pos, mAxes[2].pos};
     Vec3 v = {mAxes[0].vel, mAxes[1].vel, mAxes[2].vel};
-    Vec3 d = {v.x * 10.0f, v.y * 10.0f, v.z * 10.0f};
-    return {p.x + d.x, p.y + d.y, p.z + d.z};
+    Vec3 d = v * 10.0f;
+    return p + d;
 }
 
 struct Padded {

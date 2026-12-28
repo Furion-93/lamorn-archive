@@ -6,6 +6,7 @@
 // guesses.
 // M: equiv EQUAL (99 % / 95 %).
 #include "types.h"
+#include "util/VirtualSlots.h"
 
 namespace movie {
 class Buffer {
@@ -30,10 +31,7 @@ struct LinkList {
 void PushBackNode0(LinkList<LinkNode0>* list, LinkNode0* node);    // 0x710029500C
 void PushFrontNode0B(LinkList<LinkNode0>* list, LinkNode0* node);  // 0x71002950BC
 
-struct Fence {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
+struct Fence : VirtualSlots<3> {
     virtual bool Passed();  // +0x18
 };
 
@@ -53,10 +51,7 @@ struct Frame : LinkNode0 {
     bool mBusy;             // 0xB1
 };
 
-struct Sink {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
+struct Sink : VirtualSlots<3> {
     virtual void Release(Frame* frame, bool now);  // +0x18
 };
 

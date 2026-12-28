@@ -1,8 +1,7 @@
 // Frees the buffer of each element of an array, then the array. The loop runs over a byte offset (the
 // pointer form swaps x20/x21). Names are guesses.
+#include "memory/Alloc.h"
 #include "types.h"
-
-void Free(void* ptr);  // 0x7100002A38
 
 struct BufferElem {
     u8 unk00[0x10];

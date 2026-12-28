@@ -1,6 +1,7 @@
 // Sets a 16-byte property value: ids 0x54..0x71 go to the base handler (0x7100B835F0), every
 // other id is written into the slot the object returns for it (vtable +0x48). Names are guesses.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
 struct PropKey {
     u32 mUnk00;
@@ -12,16 +13,7 @@ struct Value16 {
     u64 mHi;
 };
 
-struct Object {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
+struct Object : VirtualSlots<9> {
     virtual Value16* Slot(u32 id);  // +0x48
 
     bool Set(const PropKey* key, const Value16* value)

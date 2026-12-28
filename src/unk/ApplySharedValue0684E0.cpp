@@ -1,11 +1,12 @@
 // Sets a float variable in everything that a component is linked to, see include/effect/EffectVariables.h. The variable
 // is looked up first when that was not done yet or an effect is among the targets. Callers: 5. Names are guesses.
 #include "effect/EffectVariables.h"
+#include "game/ComponentState.h"
 #include "ui/LinkIterator.h"
 
 // 0x71000684E0
 void VariableComponent::SetFloat(EntityWorld* world, f32 value) {
-    if ((mFlags & 0xF8) != 0xD8)
+    if (!IsActiveState(mFlags))
         return;
     if ((!mSeveralTables && mIndex == kNoVariable) || mHasEffects)
         ResolveVariable(world);

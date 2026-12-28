@@ -1,6 +1,7 @@
 // Sylux_RotateToFaceTarget: turns an entity: builds the matrix of the rotation at its position and, unless it equals
 // the current one within FLT_EPSILON, stores it and tells the listeners of the entity. Names are guesses, except that
 // of the script function.
+#include "math/Near.h"
 #include "math/Types.h"
 
 struct Transform {
@@ -62,7 +63,7 @@ void MovableEntity::SetRotation(const Quat* q) {
     m[10] = (1.0f - xx) - yy;
     m[11] = t->mPos[2];
     for (int i = 0; i < 12; i++) {
-        if (!(__builtin_fabsf(m[i] - t->m[i]) < 1.1920929e-7f)) {
+        if (!IsNear(m[i], t->m[i], kFloatEpsilon)) {
             for (int j = 0; j < 12; j++)
                 t->m[j] = m[j];
             Transform* t2 = mTransform;

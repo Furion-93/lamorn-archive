@@ -1,14 +1,9 @@
 #pragma once
 // Per-thread allocation settings read by operator new (0x710001B840). Each table holds 16 thread
 // slots: the owning thread and the value for it. Names are guesses.
+#include "nn/os.h"
 #include "util/Allocator.h"
-
-namespace nn {
-namespace os {
-struct ThreadType;
-ThreadType* GetCurrentThread();
-}  // namespace os
-}  // namespace nn
+#include "util/VirtualSlots.h"
 
 template <typename T>
 struct PerThread {
@@ -105,13 +100,8 @@ inline const AllocScope& GetThreadAllocScope() {
 
 // Allocator vtable slot +0x28, still called Unk28() in util/Allocator.h: allocate size bytes.
 // The last two arguments are always 1 and null in operator new.
-class AllocatorAllocView {
+class AllocatorAllocView : public VirtualSlots<5> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
     virtual void* Alloc(size_t size, size_t align, u32 flags, s32 unk, const char* unk2);  // +0x28
 };
 

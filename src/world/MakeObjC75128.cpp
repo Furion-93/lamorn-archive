@@ -7,12 +7,13 @@
 // M: 36 differences (the order of the -1 stores at +0x80..+0x98 and of the cold blocks at the end). Generated
 // equiv EQUAL 93 %; breaks caught (+0x124 not -1; shared pointer not stored: weak, the object comes from the
 // stubbed operator new).
+#include "game/SharedSource.h"
 #include "util/KeyedSharedPtr.h"
 #include "main/Module.h"
 #include "util/Heap.h"
 #include "util/OwnedObject.h"
-
-inline void* operator new(size_t, void* where) noexcept { return where; }
+#include "util/PlacementNew.h"
+#include "util/VirtualSlots.h"
 
 // a pointer that may own its object
 struct MaybeOwned {
@@ -85,12 +86,7 @@ struct ValueBlock {
 };
 extern u8 vt_ValueBlockC75128[] __asm__("g_71017F2D40");
 
-struct Maker {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
+struct Maker : VirtualSlots<5> {
     virtual MaybeOwned Make(Maker** holder);  // +0x28
 };
 
@@ -101,11 +97,6 @@ struct Source {
     u8 mHasShared;  // 0x13F
     u8 _140[0x38];
     Maker* mMaker;  // 0x178
-};
-
-struct SharedSource {
-    Source* mPtr;
-    RefCounted* mOwner;
 };
 
 extern u8 vt_BaseC75128[] __asm__("g_71017E3790");

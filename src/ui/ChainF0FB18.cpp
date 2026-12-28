@@ -1,19 +1,22 @@
-// CSelectionPair (0x3DE68AF9), the choice of two entries in the pause menu: what happens when one is chosen. A locked
-// entry only makes it say so, unless the item that unlocks them is there. The first entry is held, and the next one is
-// marked. A second one ends the choice: the settings that stand for one of the two entries get the other one, further
-// ones follow from the linked switches, and all changes are stored. That the two are exchanged is a guess, as are the
-// names here; tools/assets/known has the types and messages.
+// CSelectionPair (kTypeSelectionPair), the choice of two entries in the pause menu: what happens when one is chosen. A
+// locked entry only makes it say so, unless the item that unlocks them is there. The first entry is held, and the next
+// one is marked. A second one ends the choice: the settings that stand for one of the two entries get the other one,
+// further ones follow from the linked switches, and all changes are stored. That the two are exchanged is a guess, as
+// are the names here; tools/assets/known has the types and messages.
+#include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
 #include "game/GameVariables.h"
+#include "game/ParamDefault.h"
+#include "memory/Alloc.h"
 #include "ui/Component.h"
 #include "ui/FilteredConnections.h"
+#include "util/CString.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
+#include "util/PlacementNew.h"
 
-void* operator new[](size_t size, const char* tag, void* heap);
-extern "C" void* memcpy(void* dst, const void* src, size_t n);
-extern const u32 kParamDefault;                           // 0x71013CE3C0
 extern const u32 kNextEntryLink __asm__("g_71013CFDEC");  // 0x71013CFDEC
 
 static constexpr u32 kStateLocked = 0x123EEEC3;       // enumreg.locked
@@ -115,8 +118,6 @@ static inline Settings* GetSettings(EntityWorld* world) {
     return (Settings*)GetState((StateContext*)world)->mItemCounts;
 }
 
-inline void* operator new(size_t, void* where) noexcept { return where; }
-
 static inline void SendOneState(SelectionPair* self, EntityWorld* world, u32 state, SenderInfo* sender, void* argsMem) {
     sender->sender = self->mId;
     memcpy(sender->ref, self->mEntity->ref, sizeof(sender->ref));
@@ -155,15 +156,6 @@ struct Locals {
         HeapArray<Assignment> followUps;
     };
 };
-
-static inline EntityBase* FindAlive(EntityWorld* world, u32 h) {
-    if (h == kNullHandle)
-        return nullptr;
-    EntityBase* e = world->mEntries[SlotOf(h)].mEntity;
-    if (!e || e->mHandle != h || !IsAlive(e))
-        return nullptr;
-    return e;
-}
 
 static inline EntityComponentList* GetComponents(EntityBase* e) { return (EntityComponentList*)e->mParams; }
 
@@ -208,9 +200,9 @@ void SelectEntry(SelectionPair* self, EntityWorld* world, EntityBase* entry, boo
                 ReserveLinks(&f.kept, self->mLinkCount);
                 for (u64 *l = self->mLinks, *le = l + self->mLinkCount; l != le; ++l) {
                     f.link = *l;
-                    EntityBase* e = FindAlive(world, (u32)f.link);
+                    EntityBase* e = FindLiveEntity(world, (u32)f.link);
                     EntityComponentList* p;
-                    if (!e || !(p = GetComponents(e)) || (p->mFlags & 0xF8) != 0xD8)
+                    if (!e || !(p = GetComponents(e)) || !IsActiveState(p->mFlags))
                         continue;
                     if (self->mIndex != (u32)(f.link >> 32)) {
                         PushLink(&f.kept, &f.link);
@@ -238,11 +230,11 @@ void SelectEntry(SelectionPair* self, EntityWorld* world, EntityBase* entry, boo
                             continue;
                         Assignment* cur = &data[i];
                         for (u64* l = keptBegin; l != keptEnd; ++l) {
-                            EntityBase* e = FindAlive(world, (u32)*l);
+                            EntityBase* e = FindLiveEntity(world, (u32)*l);
                             EntityComponentList* p;
                             if (!e || !(p = GetComponents(e)))
                                 continue;
-                            EntityBase* n = FindAlive(world, p->Get(kTypeIndexedEntitySwitch));
+                            EntityBase* n = FindLiveEntity(world, p->Get(kTypeIndexedEntitySwitch));
                             if (!n || n->GetTypeId() != kTypeIndexedEntitySwitch ||
                                 n->GetTypeId() != kTypeIndexedEntitySwitch)
                                 continue;
@@ -288,12 +280,12 @@ void SelectEntry(SelectionPair* self, EntityWorld* world, EntityBase* entry, boo
             }
         }
         HeapFree(f.changes.mData);
-        nowHeld = 0xFFFFFFFF;
+        nowHeld = kNullHandle;
     } else {
         SetEntryState(entry, world, 5);
         u32 h = FindLinkedEntry(entry, EntitiesOf(world), kNextEntryLink, kTypeEnumRegistryTrigger);
         u32 next;
-        EntityBase* e = FindAlive(world, h);
+        EntityBase* e = FindLiveEntity(world, h);
         if (e && e->GetTypeId() == kTypeEnumRegistryTrigger && e->mHandle != kNullHandle) {
             next = e->mHandle;
         } else {
@@ -312,7 +304,7 @@ void SelectEntry(SelectionPair* self, EntityWorld* world, EntityBase* entry, boo
                 }
             }
         }
-        if (EntityBase* ne = FindAlive(world, next)) {
+        if (EntityBase* ne = FindLiveEntity(world, next)) {
             if (void* p = GetComponents(ne))
                 if (void* c = FindEntry(p, world))
                     SetEntryState(c, world, 4);

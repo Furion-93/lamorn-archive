@@ -5,8 +5,6 @@
 #include "util/HeapArray.h"
 #include "util/RefCounted.h"
 
-void Free(void* ptr);  // 0x7100002A38
-
 struct RefPair {
     u64 mValue;        // 0x00
     RefCounted* mRef;  // 0x08, never null

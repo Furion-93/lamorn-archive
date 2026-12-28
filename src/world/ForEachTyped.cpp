@@ -1,4 +1,5 @@
 // Calls something for every live entity of one type in a list of handles. Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 
 struct HandleList {
@@ -30,39 +31,39 @@ template <u32 Type, typename F>
 void SetUnkA0_7E76F0(EntityWorld* world, const HandleList* list, u32 value) __asm__("Fn_71007E76F0");
 // 0x71007E76F0
 [[gnu::cold]] void SetUnkA0_7E76F0(EntityWorld* world, const HandleList* list, u32 value) {
-    ForEachTyped<0x3B81DCA3>(world, list, [=](EntityBase* e) { ((EntityFade*)e)->mUnkA0 = value; });
+    ForEachTyped<kTypeOnOff>(world, list, [=](EntityBase* e) { ((EntityFade*)e)->mUnkA0 = value; });
 }
 
 void SetUnkA0_7E77A0(EntityWorld* world, const HandleList* list, u32 value) __asm__("Fn_71007E77A0");
 // 0x71007E77A0
 [[gnu::cold]] void SetUnkA0_7E77A0(EntityWorld* world, const HandleList* list, u32 value) {
-    ForEachTyped<0x3B81DCA3>(world, list, [=](EntityBase* e) { ((EntityFade*)e)->mUnkA0 = value; });
+    ForEachTyped<kTypeOnOff>(world, list, [=](EntityBase* e) { ((EntityFade*)e)->mUnkA0 = value; });
 }
 
 void Apply881208(EntityBase* e, void* arg) __asm__("Fn_7100881208");  // 0x7100881208
 void ApplyAll881154(EntityWorld* world, void* arg, const HandleList* list) __asm__("Fn_7100881154");
 // 0x7100881154
 [[gnu::cold]] void ApplyAll881154(EntityWorld* world, void* arg, const HandleList* list) {
-    ForEachTyped<0x3B81DCA3>(world, list, [=](EntityBase* e) { Apply881208(e, arg); });
+    ForEachTyped<kTypeOnOff>(world, list, [=](EntityBase* e) { Apply881208(e, arg); });
 }
 
 void ApplyAll881210(EntityWorld* world, void* arg, const HandleList* list) __asm__("Fn_7100881210");
 // 0x7100881210
 [[gnu::cold]] void ApplyAll881210(EntityWorld* world, void* arg, const HandleList* list) {
-    ForEachTyped<0x3B81DCA3>(world, list, [=](EntityBase* e) { Apply881208(e, arg); });
+    ForEachTyped<kTypeOnOff>(world, list, [=](EntityBase* e) { Apply881208(e, arg); });
 }
 
 void Apply8D0808(EntityBase* e, void* self, EntityWorld* world, u32 arg) __asm__("Fn_71008D0808");  // 0x71008D0808
 void ApplyAll8D073C(void* self, EntityWorld* world, u32 arg, const HandleList* list) __asm__("Fn_71008D073C");
 // 0x71008D073C
 [[gnu::cold]] void ApplyAll8D073C(void* self, EntityWorld* world, u32 arg, const HandleList* list) {
-    ForEachTyped<0x3B81DCA3>(world, list, [=](EntityBase* e) { Apply8D0808(e, self, world, arg); });
+    ForEachTyped<kTypeOnOff>(world, list, [=](EntityBase* e) { Apply8D0808(e, self, world, arg); });
 }
 
 void ApplyAll8D09C4(void* self, EntityWorld* world, u32 arg, const HandleList* list) __asm__("Fn_71008D09C4");
 // 0x71008D09C4
 [[gnu::cold]] void ApplyAll8D09C4(void* self, EntityWorld* world, u32 arg, const HandleList* list) {
-    ForEachTyped<0x3B81DCA3>(world, list, [=](EntityBase* e) { Apply8D0808(e, self, world, arg); });
+    ForEachTyped<kTypeOnOff>(world, list, [=](EntityBase* e) { Apply8D0808(e, self, world, arg); });
 }
 
 void SetOn7AD57C(EntityBase* e, void* arg, EntityWorld* world, bool on)
@@ -70,13 +71,13 @@ void SetOn7AD57C(EntityBase* e, void* arg, EntityWorld* world, bool on)
 void SetAllOn7AD4B4(EntityWorld* world, void* arg, const HandleList* list) __asm__("Fn_71007AD4B4");
 // 0x71007AD4B4
 [[gnu::cold]] void SetAllOn7AD4B4(EntityWorld* world, void* arg, const HandleList* list) {
-    ForEachTyped<0x3B81DCA3>(world, list, [=](EntityBase* e) { SetOn7AD57C(e, arg, world, true); });
+    ForEachTyped<kTypeOnOff>(world, list, [=](EntityBase* e) { SetOn7AD57C(e, arg, world, true); });
 }
 
 void SetAllOn7AD5B0(EntityWorld* world, void* arg, const HandleList* list) __asm__("Fn_71007AD5B0");
 // 0x71007AD5B0
 [[gnu::cold]] void SetAllOn7AD5B0(EntityWorld* world, void* arg, const HandleList* list) {
-    ForEachTyped<0x3B81DCA3>(world, list, [=](EntityBase* e) { SetOn7AD57C(e, arg, world, true); });
+    ForEachTyped<kTypeOnOff>(world, list, [=](EntityBase* e) { SetOn7AD57C(e, arg, world, true); });
 }
 
 struct SwitchEntity {
@@ -90,34 +91,29 @@ struct EntityList {
     EntityBase** Data() { return (EntityBase**)mStorage; }
 };
 
-bool IsAnyOffA9E060(EntityWorld* world, const HandleList* list) __asm__("Fn_7100A9E060");
-// 0x7100A9E060
-[[gnu::cold]] bool IsAnyOffA9E060(EntityWorld* world, const HandleList* list) {
+[[gnu::always_inline]] inline bool IsAnyOff(EntityWorld* world, const HandleList* list) {
     EntityEntry* table = world->mEntries;
     for (const u32 *it = list->Data(), *end = it + list->mCount; it != end; ++it) {
         u32 handle = *it;
         if (handle == kNullHandle)
             continue;
         EntityBase* e = table[SlotOf(handle)].mEntity;
-        if (e && e->mHandle == handle && IsAlive(e) && e->GetTypeId() == 0x3B81DCA3 && !((SwitchEntity*)e)->mOn)
+        if (e && e->mHandle == handle && IsAlive(e) && e->GetTypeId() == kTypeOnOff && !((SwitchEntity*)e)->mOn)
             return true;
     }
     return false;
 }
 
+bool IsAnyOffA9E060(EntityWorld* world, const HandleList* list) __asm__("Fn_7100A9E060");
+// 0x7100A9E060
+[[gnu::cold]] bool IsAnyOffA9E060(EntityWorld* world, const HandleList* list) {
+    return IsAnyOff(world, list);
+}
+
 bool IsAnyOffA9E118(EntityWorld* world, const HandleList* list) __asm__("Fn_7100A9E118");
 // 0x7100A9E118
 [[gnu::cold]] bool IsAnyOffA9E118(EntityWorld* world, const HandleList* list) {
-    EntityEntry* table = world->mEntries;
-    for (const u32 *it = list->Data(), *end = it + list->mCount; it != end; ++it) {
-        u32 handle = *it;
-        if (handle == kNullHandle)
-            continue;
-        EntityBase* e = table[SlotOf(handle)].mEntity;
-        if (e && e->mHandle == handle && IsAlive(e) && e->GetTypeId() == 0x3B81DCA3 && !((SwitchEntity*)e)->mOn)
-            return true;
-    }
-    return false;
+    return IsAnyOff(world, list);
 }
 
 void CollectA891B4(EntityWorld* world, const HandleList* list, EntityList* out) __asm__("Fn_7100A891B4");
@@ -126,7 +122,7 @@ void CollectA891B4(EntityWorld* world, const HandleList* list, EntityList* out) 
     EntityBase** entities = out->Data();
     EntityEntry* table = world->mEntries;
     for (const u32 *it = list->Data(), *end = it + list->mCount; it != end; ++it) {
-        EntityBase* e = FindTypedEntityOnceIn(table, *it, 0x3B81DCA3);
+        EntityBase* e = FindTypedEntityOnceIn(table, *it, kTypeOnOff);
         entities[out->mCount] = e;
         out->mCount++;
     }
@@ -138,7 +134,7 @@ void CollectA89288(EntityWorld* world, const HandleList* list, EntityList* out) 
     EntityBase** entities = out->Data();
     EntityEntry* table = world->mEntries;
     for (const u32 *it = list->Data(), *end = it + list->mCount; it != end; ++it) {
-        EntityBase* e = FindTypedEntityOnceIn(table, *it, 0x3B81DCA3);
+        EntityBase* e = FindTypedEntityOnceIn(table, *it, kTypeOnOff);
         entities[out->mCount] = e;
         out->mCount++;
     }

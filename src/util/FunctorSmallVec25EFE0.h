@@ -1,12 +1,10 @@
 #pragma once
 // A callable array with room for one element inside the object; past that the elements live in a heap
 // array (FunctorSmallVecInsert25EFE0.cpp). Names are guesses.
+#include "memory/Alloc.h"
 #include "shapes/PushBackFunctor.h"
 #include "util/Heap.h"
 #include "util/VectorInsert.h"
-
-void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
-void Free(void* ptr);                                            // 0x7100002A38
 
 struct Functor25EFE0 : ShapeFunctor {
     Functor25EFE0() = default;

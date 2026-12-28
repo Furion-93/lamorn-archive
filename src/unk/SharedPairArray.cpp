@@ -1,9 +1,8 @@
 // Destructor of an array of {object, shared control} pairs: drop one reference per element (the
 // control's slot 1 runs when the count reaches zero), then free the buffer. 10 identical copies.
 // Names are guesses.
+#include "memory/Alloc.h"
 #include "types.h"
-
-void Free(void* ptr);  // 0x7100002A38
 
 struct SharedPairControl {
     virtual void Unk00();

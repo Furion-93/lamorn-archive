@@ -2,14 +2,10 @@
 // table value (Fn_710084B570), two pools of 25 shared slots (Fn_7100846098), a table of 0xD27 entries, a free
 // list over them (Fn_71007AB214), and the first pool filled with 25 fresh items (blocks of 0x720 bytes,
 // vtable 0x71017847F8) that know the owner, the back pointer and their index. Names are guesses.
+#include "util/CString.h"
 #include "util/KeyedSharedPtr.h"
 #include "util/Heap.h"
-
-extern "C" void* memset(void* dst, int c, size_t n);
-
-inline void* operator new(size_t, void* where) noexcept {
-    return where;
-}
+#include "util/PlacementNew.h"
 
 f32 BaseLength(u32 kind) __asm__("Fn_710084B570");  // 0x710084B570
 extern const f32 kLengthScale __asm__("g_71013BEE5C");  // 0x71013BEE5C

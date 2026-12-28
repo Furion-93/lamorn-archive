@@ -1,14 +1,13 @@
 // Pushes an event onto a fixed stack of 8 (overwriting the top when full) and notifies the listener.
 // Names are guesses.
 #include "types.h"
+#include "unk/InlineVec.h"
 
 struct Listener {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Notify(void* source, u32 kind);  // 0x10
 };
-
-typedef u64 U64Align4 __attribute__((aligned(4)));
 
 struct Event {
     U64Align4 mValue;  // 0x00

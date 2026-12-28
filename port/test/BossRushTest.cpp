@@ -15,7 +15,7 @@ int sChanges = 0;
 int sBeaten[kCount], sWays = 0, sFilled = 0, sAmmo = 0, sBegun = 0, sSaves = 0, sLeft = 0;
 u8 sTimer[0x20], sTimerInfo[0x20], sRelay[0x20], sRelayInfo[0x40], sFolk[kFolks][0x20], sFolkInfo[kFolks][0x20];
 Link sLinks[10];
-u8 sMusic[0x40], sMusicInfo[0x20], sMusicData[0x20];
+u8 sHolder[0x40], sHolderInfo[0x20], sMusic[0x40], sMusicInfo[0x20], sMusicData[0x20];
 int sPlayed = 0;
 bool sPaused = false, sScene = false, sInRoom = true;
 u8 sTo[16];
@@ -52,6 +52,9 @@ float mp4x_story_amount(const u8*, u32 item) { return item == kEnergy ? sEnergy 
 bool mp4x_story_equipped(const u8*) { return true; }
 bool mp4x_story_spot(const u8*, double* at) { return std::copy(sAt, sAt + 3, at), true; }
 double* mp4x_story_position(const u8*) { return sPlace; }
+Health sHealth;
+u8* _Z16FindHealthHolderP16CDamageComponentP12StateContext12EntityHandle(u8*, u8*, u32) { return sHolder; }
+Health __real__ZN16CDamageComponent14EvaluateHealthEP12StateContextRK10DamageInfo12EntityHandlebRK12DamageEffectPif(u8*, u8*, const u8*, u32, bool, const u8*, int*, float) { return sHealth; }
 u64 __real_Fn_71009B9730(u8*, u8*, u8*) { return ++sChanges, 0; }
 int sKept = 0, sBack = 0;
 void mp4x_story_keep(u8*, bool back) { (back ? sBack : sKept)++; }
@@ -146,18 +149,20 @@ int main() {
             CHECK(gRun.won && gRun.now == i);
         }
         Pass(kTells + 0.2);
-        CHECK(gRun.now == kCount);
+        CHECK(gRun.now == kCount && gRun.rests);
         const int ways = sWays;
-        Pass(30);
-        CHECK(sWays == ways && Near(gRun.clock, each * kCount + (defeat ? kPenalty : 0)));
+        Pass(2);
+        CHECK(sWays == ways + 1 && kRest.Is(sTo));  // where the run ends
+        Arrive(), Pass(30);
+        CHECK(gRun.told && sWays == ways + 1 && Near(gRun.clock, each * kCount + (defeat ? kPenalty : 0)));
         return gRun.clock;
     };
     CHECK(Best() == 0);
     const double slow = run(20, true);
-    CHECK(sBack == kCount - 1 && sKept);
+    CHECK(sBack == kCount && sKept);
     CHECK(Near(Best(), slow));
     ReadBests();
-    CHECK(gBests.size() == kCount && Near(gBests[0], gRun.split[0]) && Near(gBests[kCount - 1], slow) && !sLeft);
+    CHECK(gBests.size() == kCount && Near(gBests[0], gRun.split[0]) && Near(gBests[kCount - 1], slow) && sLeft > 0);  // her companions where it ends
     const double fast = run(10, false);
     CHECK(Near(Best(), fast));
     run(15, false);
@@ -261,15 +266,16 @@ int main() {
     alignas(8) u8 request[0x70] = {};
     std::memset(request + 0x14, 0x22, 16);
     port::challenges::Light lines[4];
-    stand(0, 91), Pass(3);  // she may start in front of a door
-    CHECK(gRun.there && sPlace[2] == 91 && !mp4x_bossrush_fence(lines, 4));
-    stand(0, 70), Pass(1), stand(0, 86), Pass(0.05);
-    CHECK(sPlace[0] == 1000 && sPlace[2] == 70);
+    for (const double z : {-20.0, 0.0, 70.0, 91.0, 120.0}) {  // nothing holds her within his room
+        stand(0, z), Pass(1);
+        CHECK(gRun.there && sPlace[2] == z && !mp4x_bossrush_fence(lines, 4));
+    }
+    stand(0, 70), Pass(1);
+    sRoom = Guid("22222222222222222222222222222222"), stand(0, 86), ways = sWays, Pass(0.05);
+    CHECK(sPlace[0] == 1000 && sPlace[2] == 70 && sWays == ways);  // the next room of the zone
     CHECK(mp4x_bossrush_fence(lines, 4) == 4 && Near(lines[0].points[4].at[2], 72.2) && lines[0].points[0].at[0] != lines[0].points[8].at[0]);
-    stand(0, 70), Pass(2);
+    sRoom = kBosses[4].room, stand(0, 70), Pass(2);
     CHECK(!mp4x_bossrush_fence(lines, 4));
-    sRoom = Guid("22222222222222222222222222222222"), stand(20, 70), ways = sWays, Pass(0.05);
-    CHECK(sPlace[0] == 1000 && sWays == ways);  // the next room of the zone
     sRoom = kBosses[4].room, __wrap_Fn_71009B9730(nullptr, sWorld, request);
     CHECK(!sChanges);
     std::memcpy(request + 0x14, kBosses[4].room.bytes, 16), __wrap_Fn_71009B9730(nullptr, sWorld, request);
@@ -331,16 +337,28 @@ int main() {
     std::fill(std::begin(sBeaten), std::end(sBeaten), 0), Arrive(), mp4x_bossrush_loaded(false, nullptr), Pass(2);
     CHECK(gRun.there && !gRun.defeats && Near(gRun.clock, 2) && sWays == ways + 1);
     gRun = before, gRun.clock = 8, sBeaten[Order()[0]] = 1, std::memcpy(sTo, kBosses[Order()[1]].room.bytes, 16), gRun.there = false;
-    // the last boss: the time is kept at once, there may be no way back into the game
-    Arrive(), Pass(2), sBeaten[Order()[1]] = 4, sScene = true, Pass(0.05);
+    // the last boss falls in another way than by the last hit: the time is kept at once, his scene is left, and the run ends in the room of the rests
+    Arrive(), Pass(2), sBeaten[Order()[1]] = 4, sScene = true, ways = sWays, Pass(0.05);
     CHECK(Near(Best(), 10) && gRun.now == 1);
-    CHECK(!mp4x_bossrush_skips() && !mp4x_bossrush_can(false));  // the ending is to be seen
-    sScene = false, Pass(2);
-    CHECK(gRun.now == 2);
+    CHECK(mp4x_bossrush_skips() && !mp4x_bossrush_can(false));
+    Pass(kCuts + kFades + 0.1), sScene = false;
+    CHECK(gRun.now == 2 && gRun.rests && sWays == ways + 1 && kRest.Is(sTo) && mp4x_bossrush_skips());
+    Arrive(), Pass(0.05);
+    CHECK(!gRun.told);
+    Pass(2);
+    port::nvn::Mood end;
+    CHECK(gRun.told && gRun.rests && !gRun.arrives && Near(gRun.clock, 10) && sWays == ways + 1 && !mp4x_bossrush_skips());
+    CHECK(mp4x_bossrush_mood(&end) && end.door[1] == kGold[1] && !end.amount);
+    std::memset(sRoom.bytes, 0x44, 16), Pass(5);  // through the door: she stays there
+    CHECK(!gRun.rests && !mp4x_bossrush_mood(&end) && sWays == ways + 1);
+    sLeft = sPlayed = 0;
+    for (auto& folk : sFolk) folk[0x1C] = 0xDB;
     ways = sWays, mp4x_bossrush_again(false), Pass(kFades + 0.05);  // all beaten: only the whole run is left
     CHECK(sWays == ways + 1 && kBosses[Order()[0]].room.Is(sTo) && !gRun.now);
 
     // ---- a rest between two fights
+    sLeft = sPlayed = 0;
+    for (auto& folk : sFolk) folk[0x1C] = 0xDB;
     using port::message::ChoiceInput;
     settings::SetPosition(settings::RushRest, 1);
     CHECK(Name() == "pool,finale");  // from the next run on
@@ -425,6 +443,78 @@ int main() {
     }
     for (int i = 0; i < 70; i++) mp4x_bossrush_mood(&mood);
     CHECK(!mp4x_bossrush_mood(&mood));  // the world stands still
+    // ---- the last hit
+    port::nvn::Burst burst;
+    const auto slowly = [](double seconds) {  // real time: the world gets its share of it
+        for (int i = 0; i < (int)(seconds * 20 + 0.5); i++) mp4x_bossrush_frame(sWorld, 0.05f * mp4x_bossrush_pace());
+    };
+    const auto meet = [&](int boss, bool rests) {
+        for (const auto& b : kBosses) settings::SetPosition(b.chosen, b.chosen == settings::RushCarvex || b.chosen == settings::RushKeratos);
+        settings::SetPosition(settings::RushRest, rests), std::fill(std::begin(sBeaten), std::end(sBeaten), 0);
+        mp4x_bossrush_loaded(true, nullptr), gRun.now = boss, gRun.arrives = false, sRoom = kBosses[Order()[(size_t)boss]].room, At<int>(sSession, kAgain) = -1, sScene = false, Pass(8);
+    };
+    for (const auto& b : kBosses) CHECK(!b.heart.Is(kNone.bytes));
+    for (bool rests : {true, false}) {
+        meet(0, rests);
+        const u8* heart = kBosses[Order()[0]].heart.bytes;
+        CHECK(Order().size() == 2 && gRun.there && !gRun.won && !mp4x_bossrush_burst(&burst));
+        CHECK(!mp4x_bossrush_fallen(kBosses[Order()[1]].heart.bytes));  // somebody else
+        CHECK(!gRun.won && mp4x_bossrush_pace() == 1);
+        ways = sWays;
+        CHECK(mp4x_bossrush_fallen(heart));  // the boss does not get to know
+        CHECK(gRun.won && gRun.blow && mp4x_bossrush_pace() == kSlow && Near(gRun.split[0], 8));
+        CHECK(mp4x_bossrush_fallen(heart) && Near(gRun.split[0], 8));
+        slowly(0.5);
+        CHECK(mp4x_bossrush_burst(&burst) && burst.amount > 0.4f && burst.amount < 0.6f && burst.flash < 0.1f && Near(burst.seconds, 0.5) && Near(gRun.clock, 8));
+        sPaused = true, slowly(5), sPaused = false;
+        CHECK(Near(gRun.since, 0.5) && mp4x_bossrush_pace() == kSlow);
+        slowly(kBlow - 0.6);
+        CHECK(gRun.now == 0 && sWays == ways);
+        slowly(kFades + 0.4);
+        CHECK(sBeaten[Order()[0]] == kBosses[Order()[0]].value);  // as if he had died
+        CHECK(!mp4x_bossrush_fallen(heart));
+        CHECK(sWays == ways + 1 && gRun.now == 1 && !gRun.blow && !gRun.won && mp4x_bossrush_pace() == 1 && !mp4x_bossrush_burst(&burst) && Near(gRun.clock, 8));
+        CHECK(rests ? kRest.Is(sTo) : kBosses[Order()[1]].room.Is(sTo));
+    }
+    // of the last one the same, and then to the room where the run ends, with rests or without. The time is kept at once
+    meet(1, false), gRun.best = false, ways = sWays;
+    mp4x_bossrush_fallen(kBosses[Order()[1]].heart.bytes);
+    CHECK(gRun.won && Best() > 0 && gRun.best);
+    slowly(kBlow - 0.2);
+    CHECK(mp4x_bossrush_pace() == kSlow && mp4x_bossrush_burst(&burst) && sWays == ways);
+    slowly(kFades + 0.4);
+    CHECK(!gRun.blow && gRun.now == 2 && mp4x_bossrush_pace() == 1 && !mp4x_bossrush_burst(&burst) && sWays == ways + 1 && kRest.Is(sTo));
+    Arrive(), Pass(2);
+    CHECK(gRun.told && gRun.rests && sWays == ways + 1);
+    // the scene between the finale's rooms, while the second one loads: covered until it is over, but no other boss's
+    for (const bool finale : {true, false}) {
+        meet(0, false), settings::SetPosition(settings::RushFinale, 1), mp4x_bossrush_loaded(true, nullptr);
+        gRun.now = finale ? (int)Order().size() - 1 : 0, gRun.arrives = false, sRoom = kBosses[Order()[(size_t)gRun.now]].room, Pass(8);
+        CHECK((kBosses[Order()[(size_t)gRun.now]].chosen == settings::RushFinale) == finale && gRun.there);
+        CHECK(!gRun.covered);
+        sScene = true, Pass(3), sInRoom = false, Pass(3);
+        CHECK(finale ? Near(gRun.covered, 6) : !gRun.covered);
+        sScene = false, Pass(1);  // the room is not there yet
+        CHECK(finale ? Near(gRun.covered, 7) : !gRun.covered);
+        sInRoom = true, Pass(0.05);
+        CHECK(!gRun.covered);
+    }
+    // the damage that ends him leaves him a trace, but only him
+    meet(0, false);
+    int fate = 2;
+    const auto hit = [&](const Guid& who, Health health) {
+        std::memcpy(sHolderInfo + 0x10, who.bytes, 16), At<u8*>(sHolder, 0x10) = sHolderInfo, sHealth = health, fate = 2;
+        return __wrap__ZN16CDamageComponent14EvaluateHealthEP12StateContextRK10DamageInfo12EntityHandlebRK12DamageEffectPif(nullptr, sWorld, nullptr, 0, true, nullptr, &fate, 1).after;
+    };
+    CHECK(hit(kBosses[Order()[0]].heart, {5, 0}) == kLeast && !fate && !gRun.won);
+    CHECK(hit(kBosses[Order()[0]].heart, {kLeast, 0}) == kLeast && !fate);
+    CHECK(hit(kBosses[Order()[0]].heart, {5, 4}) == 4 && fate == 2);
+    CHECK(hit(kBosses[Order()[1]].heart, {5, 0}) == 0 && fate == 2);
+    // both fall at once, and the run again in the midst of it: at its usual pace
+    meet(0, false), mp4x_bossrush_fallen(kBosses[Order()[0]].heart.bytes), sEnergy = 0, slowly(0.1);
+    CHECK(gRun.won && !gRun.blow && !gRun.lost && mp4x_bossrush_pace() == 1);
+    sEnergy = 99, meet(0, false), mp4x_bossrush_fallen(kBosses[Order()[0]].heart.bytes), slowly(0.1), mp4x_bossrush_again(true), slowly(0.1);
+    CHECK(mp4x_bossrush_pace() == 1 && !mp4x_bossrush_burst(&burst));
     std::filesystem::remove_all(folder);
     return Done();
 }

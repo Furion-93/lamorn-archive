@@ -5,6 +5,8 @@
 #include "audio/Curve.h"
 #include "game/EntityWorld.h"
 #include "math/Constants.h"
+#include "math/MinMax.h"
+#include "math/Near.h"
 #include "util/NameHash.h"
 
 struct HashVal {
@@ -24,21 +26,13 @@ const SoundCurve* CurveOf(Source* source, u32 index) __asm__("_Z9InitF1190P8ObjF
 
 static constexpr u32 kPlaceholderHash = kNoNameHash;
 
-[[gnu::always_inline]] static inline f32 Min(f32 a, f32 b) {
-    return a - b >= 0.0f ? b : a;
-}
-
-[[gnu::always_inline]] static inline f32 Max(f32 a, f32 b) {
-    return a - b >= 0.0f ? a : b;
-}
-
 // the input clamped into [min(v, 1), max(v, 1)], relative to that range (1 when it is empty)
 [[gnu::always_inline]] static inline f32 Normalise(f32 x, f32 v) {
     f32 lo = Min(v, 1.0f);
     f32 hi = Max(v, 1.0f);
-    if (__builtin_fabsf(hi - lo) < kEpsilon)
+    if (IsNear(hi, lo, kEpsilon))
         return 1.0f;
-    return (Min(Max(lo, x), hi) - lo) / (hi - lo);
+    return (Clamp(x, lo, hi) - lo) / (hi - lo);
 }
 
 f32 CurveTerm(EntityWorld* self, const f32* in, u32 kind, const HashVal* hash, Source* source,

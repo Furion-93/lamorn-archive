@@ -8,6 +8,7 @@
 // All names are guesses.
 #include "math/Vectors.h"
 #include "util/Random.h"
+#include "util/VirtualSlots.h"
 
 struct FloatSpan {
     f32* mData;
@@ -35,11 +36,7 @@ struct BranchLevels {
 struct EffectContext;
 
 // a value that may change with time or be random
-struct EffectProperty {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
+struct EffectProperty : VirtualSlots<4> {
     virtual void GetInt(EffectContext* ctx, u32 id, s32* out);    // +0x20
     virtual void GetFloat(EffectContext* ctx, u32 id, f32* out);  // +0x28
 };

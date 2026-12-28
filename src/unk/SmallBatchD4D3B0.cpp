@@ -1,13 +1,10 @@
 // build-flags: -falign-loops=16
 // Small functions with several callers from the next.py list. Names are guesses.
+#include "game/ParamDefault.h"
 #include "math/Types.h"
+#include "math/Vec3d.h"
 #include "ui/Component.h"
-
-inline void* operator new(size_t, void* p) noexcept { return p; }
-
-struct Vec3d {
-    f64 x, y, z;
-};
+#include "util/PlacementNew.h"
 
 Vec3d Add(const Vec3d* a, const Vec3d* b) __asm__("_Z9AddD4D3B0PK11Vec3dD4D3B0S1_");  // 0x7100D4D3B0
 
@@ -90,8 +87,6 @@ Vec3 ParamEntityPos(const ParamSet* p, EntityWorld* world)
         r = {0.0f, 0.0f, 0.0f};  // cold
     return r;
 }
-
-extern const u32 kParamDefault;  // 0x71013CE3C0
 
 struct ValueList {
     s32 count;

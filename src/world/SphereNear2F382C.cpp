@@ -1,6 +1,7 @@
 // Is a point within reach (radius + margin) of anything tagged with an id: fixed spheres, spheres
 // reported through member-function callbacks, and entities of one type whose current position is known
 // (their own radius when set, else their type's). Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "math/Types.h"
 #include "util/RefCounted.h"
@@ -115,7 +116,7 @@ bool InReach(Self* self, EntityWorld* world, const Vec3* pos, u32 id, f32 margin
         Entity* ent = (Entity*)world->mEntries[SlotOf(handle)].mEntity;
         if (!ent || ent->mId != handle || !IsAlive(ent))
             continue;
-        if (ent->TypeId() != 0xD5DCB013)
+        if (ent->TypeId() != kTypeDestination)
             continue;
         if (!((Owner*)ent)->GetValue().mPresent)
             continue;

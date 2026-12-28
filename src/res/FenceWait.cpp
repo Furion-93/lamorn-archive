@@ -1,9 +1,6 @@
 // Fence: reset and wait (see res/Fence.h).
+#include "nn/os.h"
 #include "res/Fence.h"
-
-namespace nn::os {
-void WaitLightEvent(LightEventType* event);
-}
 
 // 0x710027B010
 void Fence::Reset() {

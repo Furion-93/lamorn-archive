@@ -1,9 +1,15 @@
 // Small helpers without a better home (round 4). Names are guesses.
+#include "game/ComponentState.h"
+#include "game/ValueRange.h"
 #include "main/Module.h"
+#include "math/Near.h"
 #include "math/Types.h"
+#include "memory/SmallAllocator.h"
+#include "util/CString.h"
 #include "util/ObjId.h"
 #include "util/Opaque.h"
 #include "util/SharedPtr.h"
+#include "util/VirtualSlots.h"
 
 // --- a block with unit scales and a cleared tail
 struct Scales {
@@ -41,10 +47,6 @@ struct IdPair7DDB3C {
 
 // 0x71007DDB3C
 IdPair7DDB3C::IdPair7DDB3C() : a(*GetEmptyObjId()), b(*GetEmptyObjId()) {}
-
-// --- four value ranges and three tuning values
-struct ValueRange;
-void ResetValueRange(ValueRange* r) __asm__("Fn_7100226710");  // 0x7100226710
 
 struct RangesA {
     u8 mRange[4][0x30];  // 0x00, ValueRange
@@ -135,10 +137,7 @@ struct IdShared57370C {
 IdShared57370C::IdShared57370C() : mId(gEmptyObjId) {}
 
 // --- forwards a call to every listener of an array
-struct PairListener {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
+struct PairListener : VirtualSlots<3> {
     virtual void Notify(void* a, void* b);  // 0x18
 };
 
@@ -205,10 +204,7 @@ void FreeList::ReleaseAll() {
 // --- an optional listener array notified with the owner
 struct ListenedOwner;
 
-struct OwnerListener {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
+struct OwnerListener : VirtualSlots<3> {
     virtual void Notify(void* a, ListenedOwner* owner, void* data);  // 0x18
 };
 
@@ -398,8 +394,6 @@ List::Iter List::Erase(ListNode* n) {
 }
 
 // --- an object with a shared back-reference block that points at it
-void* AllocGameMemory(s32 size, u32 flags, s32 unk, s32* outSize);  // 0x71000FB750
-
 struct BackRef {
     u64 mUnk00[4];
     void* mOwner;    // 0x20
@@ -517,7 +511,7 @@ struct Source {
 
 struct Tracker {
     u8 mUnk00[0x1C];
-    u8 mState;         // 0x1C, bits 3..7
+    u8 mFlags;         // 0x1C
     u8 mUnk1D[0x30 - 0x1D];
     Source* mSource;   // 0x30
     u8 mUnk38[0x198 - 0x38];
@@ -535,15 +529,15 @@ struct Tracker {
 // M: clang selects the value address (csel) where the original branches and loads in each arm
 // 0x71008635A4
 [[gnu::cold]] bool Tracker::HasChanged() {
-    if ((mState & 0xF8) != 0xD8)
+    if (!IsActiveState(mFlags))
         return false;
     if (mForce)
         return true;
     f32 a = mHasOverrideA ? mOverrideA : mSource->mValueA;
-    if (!(__builtin_fabsf(a - mLastA) < 1e-5f))
+    if (!IsNear(a, mLastA, 1e-5f))
         return true;
     f32 b = mHasOverrideB ? mOverrideB : mSource->mValueB;
-    if (!(__builtin_fabsf(b - mLastB) < 1e-5f))
+    if (!IsNear(b, mLastB, 1e-5f))
         return true;
     return false;
 }
@@ -651,7 +645,6 @@ bool Gate::Allows(const Request* r) const {
 
 // --- parses "<two-letter code><int> <float> <float>"; the code's index in a table of codes, or -1
 extern "C" {
-char* strstr(const char* haystack, const char* needle);
 long strtol(const char* str, char** end, int base);
 float strtof(const char* str, char** end);
 }

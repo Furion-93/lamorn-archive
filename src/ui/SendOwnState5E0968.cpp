@@ -5,8 +5,6 @@
 #include "game/EntityWorld.h"
 #include "ui/SendStateFrom.h"
 
-void SendStateFrom(CEntityComponent* self, StateId state, StateContext* ctx, SenderInfo* sender);  // 0x710050B0E0
-
 extern StateId gState __asm__("g_7101A5E77C");  // 0x7101A5E77C
 
 void SendStateTo(CEntityComponent* self, CEntityComponent* target,

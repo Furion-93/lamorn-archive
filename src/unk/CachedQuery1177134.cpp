@@ -1,20 +1,15 @@
 // Marks a cached query as done and, while its owner has nothing pending, refills the cached 0x60-byte
 // result from a source object (virtual slot 6). Names are guesses.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
 struct QueryResult {
     f64 mValues[10];  // 0x00
     u64 mUnk50[2];    // 0x50
 };
 
-class QuerySource {
+class QuerySource : public VirtualSlots<6> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
     virtual QueryResult Query(const void* key);  // +0x30
 };
 

@@ -61,6 +61,8 @@ struct {
 } gRunning;  // of Progress
 std::atomic<int> gClock{0};             // of Clock
 std::atomic<double> gClockAt{-10};
+std::atomic<int> gClockTenth{-1};       // it stands: shown too
+std::atomic<const char*> gClockKey{nullptr};
 std::atomic<const char*> gHeld{nullptr};  // of Hold
 Font gFont;
 std::atomic<int> gState{0};            // of the font: 0 not asked for, 1 being read, 2 there, 3 failed
@@ -261,7 +263,11 @@ void Progress(const char* key, const std::string& value, int percent) {
     if (key) gRunning.value = value, gRunning.percent = percent;
 }
 
-void Clock(double seconds) { gClock = (int)seconds, gClockAt = Now(); }
+void Clock(double seconds) { gClockTenth = -1, gClockKey = nullptr, gClock = (int)seconds, gClockAt = Now(); }
+void ClockStands(double seconds, const char* key) {
+    const int tenths = (int)(seconds * 10 + 0.5);
+    gClockTenth = tenths % 10, gClockKey = key, gClock = tenths / 10, gClockAt = Now();
+}
 
 void Hold(const char* key) { gHeld = key; }
 bool Ready() { return gState == 2; }
@@ -583,6 +589,8 @@ bool NextProgress(int width, int height, bool free, double now, const Picture** 
         if (clock) {
             const int s = gClock;
             value = std::to_string(s / 60) + (s % 60 < 10 ? ":0" : ":") + std::to_string(s % 60);
+            if (const int tenth = gClockTenth; tenth >= 0) value += "." + std::to_string(tenth);
+            if (const char* const key = gClockKey) value += "\n\1" + InGameLanguage(key) + "\2";
         }
         if (!made || Resized(width, height) || (shown != value && now - madeAt > 0.2)) {  // drawing the letters takes some ms
             const std::string text = clock ? "%" : Text(gRunning.key, GameLanguage());

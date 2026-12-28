@@ -5,9 +5,8 @@
 // Status M: the original is 0xAC bytes larger (scheduling of the 15 inlined copies). Hand-made states
 // (tools/synth/MakeHandlersCA7B0C.py, equiv --real --no-step-in): REAL-EQUAL 90 %/91 % in 8 states; a wrong
 // slot and a wrong ref count are caught (DIFFERENT).
+#include "memory/Alloc.h"
 #include "util/RefCounted.h"
-
-void* operator new(size_t size, const char* tag, void* heap);  // 0x710001B840
 
 extern u8 vt_710180B008[] __asm__("vt_710180B008");  // 0x710180B008, block 0
 extern u8 vt_710180B2D8[] __asm__("vt_710180B2D8");  // 0x710180B2D8, its object

@@ -1,6 +1,7 @@
 // Converts a value with a unit (0 absolute, 1 and 2 scaled by one of two factors of the owner) to an
 // absolute value; a near-zero value is absolute zero, an unknown unit or a factor that is not positive
 // gives nothing. Names are guesses.
+#include "math/Near.h"
 #include "types.h"
 
 extern const f32 kPlaybackEps __asm__("g_71013BEEAC");  // 0x71013BEEAC, 1e-5
@@ -51,7 +52,7 @@ OptUnitValue Owner::ToAbsolute(const UnitValue& v) const {  // hot 2
     } else {
         return r;
     }
-    if (s > __FLT_EPSILON__) {
+    if (s > kFloatEpsilon) {
         r.mValue.mValue = x * s;
         r.mValue.mUnit = 0;
         r.mHas = true;

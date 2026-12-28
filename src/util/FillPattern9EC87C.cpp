@@ -1,8 +1,7 @@
 // Fills size bytes at dst with copies of a pattern: one copy, then the filled part doubled while it
 // fits, then the rest (from the pattern itself when it is longer than the buffer). Names are guesses.
 #include "types.h"
-
-void CopyMemory(void* dst, const void* src, size_t size);  // 0x7100022260
+#include "util/Bytes.h"
 
 void FillPattern(u8* dst, u64 size, const void* pattern, u64 patternSize)
     __asm__("_Z17FillPattern9EC87CPhmPKvm");  // 0x71009EC87C

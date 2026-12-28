@@ -15,8 +15,10 @@
 
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "game/ParamDefault.h"
 #include "math/Constants.h"
 #include "math/IsFinite.h"
+#include "math/MinMax.h"
 #include "math/Types.h"
 #include "util/Heap.h"
 
@@ -27,7 +29,6 @@ struct Mtx {
     f32 m[12];
 };
 extern const Mtx kIdentity __asm__("g_71013C0168");    // 0x71013C0168
-extern const u32 kParamDefault;                        // 0x71013CE3C0
 
 // a segment (two points) with a radius
 struct SweptSegment {
@@ -205,7 +206,7 @@ void DamageTouchedMembers(CrowdDamage* self, EntityWorld* world, Sender* sender,
     float32x4_t lo = vminq_f32(vminq_f32(lo0, lo1), hi1);
     float32x4_t hi = vmaxq_f32(vmaxq_f32(hi0, lo1), hi1);
     f32 d = self->mProps->mHeight - shape->mRadius;
-    f32 g = 0.0f - d >= 0.0f ? 0.0f : d;
+    f32 g = Max(0.0f, d);
     f32 g0 = g * 0.0f;
     Box box;
     box.mMin.x = g0 + vgetq_lane_f32(lo, 0);
@@ -303,7 +304,7 @@ void DamageTouchedMembers(CrowdDamage* self, EntityWorld* world, Sender* sender,
             } else if (hit.mHit) {
                 f32 old = values[member];
                 if (!(old > 0.0f)) {
-                    values[member] = old - v >= 0.0f ? old : v;
+                    values[member] = Max(old, v);
                     times = self->mTimes;
                 }
             }

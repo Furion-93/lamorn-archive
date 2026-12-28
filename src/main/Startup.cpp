@@ -2,7 +2,9 @@
 // hooks compiled out).
 #include "main/App.h"
 #include "memory/SmallAllocator.h"
+#include "memory/StaticAlloc.h"
 #include "util/Allocator.h"
+#include "util/PlacementNew.h"
 #include "util/String.h"
 
 namespace nv {
@@ -99,8 +101,6 @@ extern Handler gDefaultCallback;         // 0x71019D03D8
 Handler SetHandler(Handler handler);     // 0x710097CD00, returns the previous one
 void DefaultHandler();                   // at 0x7100D33900
 void RecordStartTick();                  // 0x710097C94C
-void* StaticAlloc(size_t size);          // 0x710097CDD0
-
 
 void InitDyingMessage();                 // 0x710097CCC0
 Handler InstallDefaultHandler();         // 0x710097CC8C
@@ -147,9 +147,6 @@ struct CoreInfo {
 };
 SIZE_ASSERT(CoreInfo, 0x54);
 
-inline void* operator new(size_t, void* where) noexcept {
-    return where;
-}
 extern CoreInfo* gCoreInfo;  // 0x710182A008
 
 // 0x710097CD60

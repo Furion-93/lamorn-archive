@@ -1,9 +1,6 @@
 // Inserting into the resource type and factory arrays (see res/ResourceRegistry.h).
 #include "res/ResourceRegistry.h"
-
-inline void* operator new(size_t, void* where) noexcept {
-    return where;
-}
+#include "util/PlacementNew.h"
 
 // 0x7100855220: n copies of value at pos
 void ResourceTypeArray::Insert(ResourceType* pos, s64 n, const ResourceType& value, void* unk) {

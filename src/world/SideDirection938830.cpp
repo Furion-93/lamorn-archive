@@ -2,6 +2,7 @@
 // face back, 4 forward, 5 and 6 the two perpendiculars. In modes 7 (and 6 with the flag at +0x463)
 // of an object with +0x4A8 set, sides 3/4 and 5/6 take the target matrix's x or z axis, turned
 // towards the source matrix, and the other sides the source's z axis. Names are guesses.
+#include "math/MatrixMath.h"
 #include "math/Transform.h"
 #include "math/Types.h"
 
@@ -41,7 +42,7 @@ Vec3 SideDirection(u32 side, const Vec3* fwd, const Mover* mover,
                     return {dst->m[0][2], 0.0f, dst->m[2][2]};  // cold
                 return {-dst->m[0][2], 0.0f, -dst->m[2][2]};  // cold
             }
-            return {src->m[0][2], src->m[1][2], src->m[2][2]};  // cold
+            return ForwardOf(*src);  // cold
         }
     }
     Vec3 dirs[7] = {

@@ -1,5 +1,6 @@
 // The live object whose handle a parameter set holds under 0xFB5F652A, cast to that type.
 // Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "unk/ParamSet.h"
 #include "util/Opaque.h"
@@ -39,7 +40,7 @@ EntityBase* FindParamLinked7A6FB4(const ParamSet* params, EntityWorld* world)
 
 // 0x71007A6FB4
 EntityBase* FindParamLinked7A6FB4(const ParamSet* params, EntityWorld* world) {  // hot
-    return ParamTypedEntity<0x7BC4824B>(params, world);  // inline ParamTypedEntity
+    return ParamTypedEntity<kTypeControlBeam>(params, world);  // inline ParamTypedEntity
 }
 
 EntityBase* FindParamLinked8B34E8(const ParamSet* params, EntityWorld* world)
@@ -47,7 +48,7 @@ EntityBase* FindParamLinked8B34E8(const ParamSet* params, EntityWorld* world)
 
 // 0x71008B34E8
 EntityBase* FindParamLinked8B34E8(const ParamSet* params, EntityWorld* world) {  // hot
-    return ParamTypedEntity<0xC5CE49CA>(params, world);  // inline ParamTypedEntity
+    return ParamTypedEntity<kTypeEye>(params, world);  // inline ParamTypedEntity
 }
 
 EntityBase* FindParamLinked7BD6FC(const ParamSet* params, EntityWorld* world)
@@ -76,9 +77,9 @@ struct Counted {
 bool HasLinkedCount(EntityWorld* world, const ParamSet* params)
     __asm__("_Z20HasLinkedCount7ABD80P11ObjectTablePK8ParamSet");  // 0x71007ABD80
 
-// whether the linked 0xAC126D56 object counts above zero (M: the same lookup difference)
+// whether the linked kTypeBikeMode object counts above zero (M: the same lookup difference)
 // 0x71007ABD80
 bool HasLinkedCount(EntityWorld* world, const ParamSet* params) {
-    EntityBase* obj = FindParamLinkedTyped<0xAC126D56, true>(params, world);
+    EntityBase* obj = FindParamLinkedTyped<kTypeBikeMode, true>(params, world);
     return obj && ((Counted*)obj)->mCount > 0;
 }

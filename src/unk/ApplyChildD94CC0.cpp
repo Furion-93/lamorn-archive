@@ -1,22 +1,16 @@
 // Looks up a child by the key's id and, when found, hands the target the name (past a 2-byte prefix)
 // with the value read from the child's data. Names are guesses.
+#include "unk/KeyId.h"
 #include "util/Opaque.h"
 #include "types.h"
+#include "util/VirtualSlots.h"
 
 struct MaskedChildSetD94CC0;
 void* FindChild(MaskedChildSetD94CC0* set, s32 id) __asm__("_ZN14MaskedChildSet4FindEi");
 f32 F_7100D94D2C(const u8* p) __asm__("Fn_7100D94D2C");
 
-struct Target {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
+struct Target : VirtualSlots<3> {
     virtual void Set(const char* name, f32 value);  // +0x18
-};
-
-struct Key {
-    u32 mUnk00;
-    s32 mId;  // 0x04
 };
 
 struct Applier {

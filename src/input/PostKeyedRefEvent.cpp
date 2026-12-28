@@ -2,12 +2,10 @@
 // 0x30445548). Names are guesses.
 #include "main/Event.h"
 #include "util/Opaque.h"
+#include "util/RefCounted.h"
 
 extern u8 gKeyedRefPayloadBlockVtbl[] __asm__("g_710180A6F0");  // control block
 extern u8 gKeyedRefPayloadVtbl[] __asm__("g_710180A720");       // the embedded object
-
-// referenced directly here (adrp+add), not through the GOT
-extern RefCounted gNullResourceDirect __asm__("gNullResource");
 
 struct KeyedRefSource {
     u64 key;

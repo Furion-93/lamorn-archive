@@ -1,8 +1,7 @@
 // build-flags: -fno-builtin-memcpy
 // More small leaf functions found by next.py. Names are guesses.
 #include "types.h"
-
-extern "C" void* memcpy(void* dst, const void* src, size_t n);
+#include "util/CString.h"
 
 // --- 0x7100DA26B4: the item when its id matches
 struct Item {

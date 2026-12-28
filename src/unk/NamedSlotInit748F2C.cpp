@@ -1,14 +1,9 @@
 // Initialises a record with a 200-byte name buffer (copied from a string), a String view of it and
 // empty handles. Names are guesses.
 #include "util/Bytes.h"
+#include "util/FormatString.h"
+#include "util/PlacementNew.h"
 #include "util/String.h"
-
-inline void* operator new(size_t, void* ptr) noexcept {
-    return ptr;
-}
-
-// memset as a real call (clang would expand a small __builtin_memset inline)
-int FormatString(char* buf, u32 size, const char* fmt, ...);  // 0x7100373270
 
 struct NamedSlot {
     char mName[0xC8];  // 0x00

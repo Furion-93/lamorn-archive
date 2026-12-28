@@ -6,9 +6,8 @@
 #include "ai/AiEntity.h"
 #include "game/ComponentTypes.h"
 #include "math/Types.h"
+#include "util/CString.h"
 #include "util/DefaultId20.h"
-
-extern "C" void* memcpy(void* dst, const void* src, size_t n);
 
 struct Interaction;
 bool ResolveTarget(Interaction* self, EntityWorld* world, s32 index, Matrix34* out) __asm__(
@@ -79,7 +78,7 @@ static inline Matrix34* MatrixOf(EntityBase* e) { return (Matrix34*)EntityOf(e)-
 // 0x710029084C
 void ContextInteraction::SearchForInteraction(EntityWorld* world, u32 arg) {  // hot
     ContextInteraction* self = this;
-    self->mInteraction = 0xFFFFFFFF;
+    self->mInteraction = kNullHandle;
     if (!self->mIsOn || self->mIsLinkedOnly)
         return;
     s32 index = self->mCandidate;

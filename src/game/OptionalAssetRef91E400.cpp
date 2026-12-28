@@ -1,8 +1,7 @@
 // Emplaces a copy of an AssetRef in an optional slot (the old value is destroyed first). Names are
 // guesses.
 #include "game/AssetRef.h"
-
-inline void* operator new(size_t, void* where) { return where; }
+#include "util/PlacementNew.h"
 
 struct OptionalAssetRef {
     alignas(8) u8 mStorage[sizeof(AssetRef)];  // 0x00

@@ -1,20 +1,8 @@
 // NodePool::Add of a node holding a type and 16 bytes (node vtable 0x7101777908). Names are guesses.
 #include "unk/NodePool.h"
+#include "unk/ValueNode.h"
 
 extern u8 gValueNodeVtable[] __asm__("g_7101777908");  // vtable of the value node
-
-struct Value {
-    u32 mWords[4];
-};
-
-struct ValueNode {
-    void* mVtable;  // 0x00
-    u32 mType;      // 0x08
-    u16 mWords;     // 0x0C
-    u16 mNext;      // 0x0E
-    u16 mFlags;     // 0x10
-    Value mValue;   // 0x14
-};
 
 struct NodePool186534 : NodePool {
     NodePool186534& Add(u32 type, const Value& value)

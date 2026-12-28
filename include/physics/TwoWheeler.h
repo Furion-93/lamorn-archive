@@ -9,7 +9,11 @@
 //
 // Copies and moves are written out as the original inlines them; the users build with -fno-builtin-memcpy.
 #include "math/Constants.h"
+#include "math/MinMax.h"
+#include "math/Near.h"
+#include "math/VectorMath.h"
 #include "physics/Physics.h"
+#include "util/VirtualSlots.h"
 
 namespace phys {
 
@@ -37,16 +41,13 @@ struct WheelSettings {
     f32 mCurveStart;  // 0x30
     f32 mCurveEnd;    // 0x34
     u8 _38[2];
-    s8 mCurveMode;  // 0x3A, 1: clamped, 2: repeated
+    s8 mCurveMode;  // 0x3A, SoundCurve::RangeMode
     u8 _3B[5];
 };
 static_assert(sizeof(WheelSettings) == 0x40);
 
 // decides which bodies stop the vehicle
-struct VehicleRules {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
+struct VehicleRules : VirtualSlots<3> {
     virtual bool IsPassable(Shape* shape, const Surface* surface, const Vec3* normal);  // +0x18
 };
 
@@ -293,18 +294,7 @@ Step* BuildStep(void* out, VehicleHits* hits, NextPose* pose, Plan* plan, Handle
 // whether one of the contacts is floor for the body
 bool IsOnFloor(Body* body, CastResult* result) __asm__("Fn_7100296810");  // 0x7100296810
 
-static constexpr f32 kFloatEpsilon = 1.1920929e-07f;
-
-[[gnu::always_inline]] inline bool IsSmall(f32 x) { return __builtin_fabsf(x) < kEpsilon; }
-[[gnu::always_inline]] inline bool IsNear(const Vec3& a, const Vec3& b, f32 epsilon) {
-    return __builtin_fabsf(a.x - b.x) < epsilon && __builtin_fabsf(a.y - b.y) < epsilon &&
-           __builtin_fabsf(a.z - b.z) < epsilon;
-}
-[[gnu::always_inline]] inline f32 Max(f32 a, f32 b) { return a - b >= 0.0f ? a : b; }
-[[gnu::always_inline]] inline f32 Min(f32 a, f32 b) { return a - b >= 0.0f ? b : a; }
-[[gnu::always_inline]] inline f32 Dot(const Vec3& a, const Vec3& b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
-[[gnu::always_inline]] inline Vec3 UpOf(const Matrix& m) { return {m.m[0][1], m.m[1][1], m.m[2][1]}; }
-[[gnu::always_inline]] inline Vec3 DownOf(const Matrix& m) { return {-m.m[0][1], -m.m[1][1], -m.m[2][1]}; }
+[[gnu::always_inline]] inline bool IsAboutZero(f32 x) { return __builtin_fabsf(x) < kEpsilon; }
 // how far d goes along the forward axis of q
 [[gnu::always_inline]] inline f32 AlongForward(const Quat& q, const Vec3& d) {
     f32 x2 = q.x + q.x, y2 = q.y + q.y;

@@ -1,10 +1,9 @@
 // build-flags: -falign-loops=16 -fno-builtin-memset
 // Small functions with many callers from the next.py list. Names are guesses.
+#include "unk/InlineVec.h"
+#include "util/CString.h"
+#include "util/PlacementNew.h"
 #include "util/SharedPtr.h"
-
-inline void* operator new(size_t, void* p) noexcept { return p; }
-
-extern "C" void* memset(void* dst, int c, size_t n);
 
 struct RefHolder {
     u8 _00[0x50];
@@ -70,8 +69,6 @@ struct MemStream57B428 : StreamBase {
 MemStream57B428::MemStream57B428(const u8* data, u64 size) : StreamBase(data, size) {
     mVtbl = gVtbl;
 }
-
-typedef u64 U64Align4 __attribute__((aligned(4)));
 
 // a zeroed byte buffer
 struct Bytes {

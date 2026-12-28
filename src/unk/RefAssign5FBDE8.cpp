@@ -1,8 +1,7 @@
 // Copy assignment of a (value, counted reference, value) triple at 0x30; the reference count sits at
 // +8 of the referenced block, which goes back to the heap when it drops to zero. Names are guesses.
+#include "memory/Alloc.h"
 #include "types.h"
-
-void Free(void* ptr);  // 0x7100002A38
 
 struct Counted {
     u64 unk00;

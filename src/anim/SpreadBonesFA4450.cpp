@@ -2,12 +2,14 @@
 // added up (and taken from theirs). The offset of the member then moves along the mean of them, by the angle between it
 // and the member's own forward axis and by a scale from the settings. The places are those of a PlacesComponent (type
 // kTypeCrowdPlaces, ui/CrowdRenderer.h). Names are guesses.
+#include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "math/CMath.h"
 #include "math/Constants.h"
+#include "math/MinMax.h"
+#include "math/Near.h"
 #include "util/FastMath.h"
-
-extern "C" f32 acosf(f32 x);
 
 struct Mtx34 {
     f32 m[12];
@@ -68,7 +70,7 @@ void SpreadCrowd(CrowdSpread* self, EntityWorld* world, Offsets* out, MemberList
 // REAL-EQUAL, 99 % / 99 % in 12 states, no notes; a wrong sign in the back sum or a dropped scale is caught.
 // 0x7100FA4450
 void SpreadCrowd(CrowdSpread* self, EntityWorld* world, Offsets* out, MemberList* list, u16** end) {
-    if ((self->mFlags & 0xF8) != 0xD8 || list->mCount < 2)
+    if (!IsActiveState(self->mFlags) || list->mCount < 2)
         return;
     PlacesComponent* places = (PlacesComponent*)FindTypedEntityOnce(world, self->mPlaces, PlacesComponent::kType);
     u16* ids = list->mIds;
@@ -121,12 +123,11 @@ void SpreadCrowd(CrowdSpread* self, EntityWorld* world, Offsets* out, MemberList
         f32 az = own->m[10];
         f32 angle = 0.0f;
         f32 alen2 = ay * ay + ax * ax + az * az;
-        if (alen2 > 0.0f && len > 1.1920929e-7f) {
+        if (alen2 > 0.0f && len > kFloatEpsilon) {
             f32 alen = alen2 * FastRsqrt(alen2);
-            if (alen > 1.1920929e-7f) {
+            if (alen > kFloatEpsilon) {
                 f32 c = (x * ax + y * ay + z * az) / (len * alen);
-                c = -1.0f - c >= 0.0f ? -1.0f : c;
-                c = c + -1.0f >= 0.0f ? 1.0f : c;
+                c = ClampSigned(c);
                 angle = acosf(c) / kPi;
             }
         }

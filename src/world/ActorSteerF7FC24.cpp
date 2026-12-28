@@ -8,15 +8,22 @@
 #include "audio/Curve.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "game/SteerGroups.h"
+#include "math/MatrixMath.h"
+#include "math/Near.h"
+#include "math/VectorMath.h"
 #include "physics/Physics.h"
 #include "util/FastMath.h"
 #include "util/FastTrig.h"
 #include "util/Random.h"
+#include "util/VirtualSlots.h"
+#include "world/ActorSlot.h"
 #include "world/Navigator.h"
 
 using phys::Body;
 using phys::Vec3;
 
+// where the operator gives other machine code
 static inline Vec3 Scale(const Vec3& v, f32 s) {
     Vec3 r;
     r.x = v.x * s;
@@ -24,27 +31,9 @@ static inline Vec3 Scale(const Vec3& v, f32 s) {
     r.z = v.z * s;
     return r;
 }
-static inline Vec3 Add(const Vec3& a, const Vec3& b) {
-    Vec3 r;
-    r.x = a.x + b.x;
-    r.y = a.y + b.y;
-    r.z = a.z + b.z;
-    return r;
-}
-static inline Vec3 Sub(const Vec3& a, const Vec3& b) {
-    Vec3 r;
-    r.x = a.x - b.x;
-    r.y = a.y - b.y;
-    r.z = a.z - b.z;
-    return r;
-}
-static inline f32 Dot(const Vec3& a, const Vec3& b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
-static inline f32 Length(const Vec3& v) { return FastSqrt(v.y * v.y + v.x * v.x + v.z * v.z); }
+static inline f32 Length(const Vec3& v) { return FastSqrt(LengthSquared(v)); }
 // the length of a vector in the x/z plane
 static inline f32 LengthXZ(const Vec3& v) { return FastSqrt(v.z * v.z + v.x * v.x); }
-static inline bool CanNormalize(const Vec3& v) {
-    return IsFinite(v.x) && IsFinite(v.y) && IsFinite(v.z) && !(v.x * v.x + v.y * v.y + v.z * v.z < kMinLengthSq);
-}
 static inline float32x4_t ToQ(const Vec3& v) {
     float32x2_t lo = vset_lane_f32(v.y, vdup_n_f32(v.x), 1);
     float32x2_t hi = vset_lane_f32(v.z, vdup_n_f32(0.0f), 0);
@@ -70,7 +59,7 @@ static inline Vec3 SafeNormalized(const Vec3& v) {
     return {0.0f, 0.0f, 0.0f};
 }
 // normalizes v, returns its old length (0 and a zero vector when it cannot be normalized)
-static inline f32 Normalize(Vec3* v) {
+static inline f32 NormalizeInPlace(Vec3* v) {
     if (CanNormalize(*v)) {
         float32x4_t q = ToQ(*v);
         float32x2_t e = RsqrtLenQ(q);
@@ -134,42 +123,8 @@ struct GroupNode {
     u8 _28[0x40 - 0x28];
     GroupNode* mNext;  // 0x40
 };
-struct GroupBucket {
-    u8 _00[0x10];
-    GroupNode* mFirst;  // 0x10
-};
-struct GroupSlot {
-    GroupBucket* mBucket;
-    u64 mUnk08;
-};
-struct Groups {
-    u8 _00[0x60];
-    s32 mCount;         // 0x60
-    GroupSlot* mSlots;  // 0x68
-};
-struct Action {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
-    virtual void Unk70();
-    virtual void Unk78();
-    virtual void Unk80();
+struct Action : VirtualSlots<17> {
     virtual bool Allows(EntityWorld* world);  // +0x88
-};
-struct ActionSlot {
-    Action* mAction;
-    u64 mUnk08;
 };
 
 struct CondObj;
@@ -177,13 +132,6 @@ struct Condition {
     CondObj* mObj;
     bool (CondObj::*mFn)(EntityWorld* world);
     u64 mUnk18;
-};
-
-struct SlotWorld11F7A8;
-struct SlotEntity11F7A8;
-struct SlotUser {
-    bool IsItemUsable(SlotWorld11F7A8* world, SlotEntity11F7A8* entity)
-        __asm__("_ZN14SlotUser11F7A812IsItemUsableEP15SlotWorld11F7A8P16SlotEntity11F7A8");
 };
 
 struct Driver {
@@ -223,24 +171,14 @@ OptVec3 NormalAt(const NavHit* hit, void* surface) __asm__("Fn_710022D414");
 u32 Nearest(Navigator* nav, const Vec3* from, Vec3* to, s32 mode, u8* flags, const u32* accessIds,
             f32 range) __asm__("Fn_71004466A0");
 
-template <typename T>
-[[gnu::always_inline]] static inline T* Get(EntityWorld* world, u32 handle) {
-    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
-    e->GetTypeId();
-    return (T*)e;
-}
-
-static inline bool IsZero(const Vec3& v) { return v.x == 0.0f && v.y == 0.0f && v.z == 0.0f; }
-
 static inline bool IsTiny(const Vec3& v) {
-    return __builtin_fabsf(v.x) < 1.1920929e-07f && __builtin_fabsf(v.y) < 1.1920929e-07f &&
-           __builtin_fabsf(v.z) < 1.1920929e-07f;
+    return IsSmall(v, kFloatEpsilon);
 }
 
 [[gnu::always_inline]] static inline void AddPush(Body* body, const Vec3& v) {
     if (IsTiny(v))
         return;
-    body->mNow.mPush = Add(v, body->mNow.mPush);
+    body->mNow.mPush = v + body->mNow.mPush;
     body->mNow.mChanged |= phys::MotionState::kPush;
 }
 
@@ -270,10 +208,10 @@ static inline bool IsTiny(const Vec3& v) {
     Vec3 pos = body->mNow.LocalPos();
     phys::Matrix axes = phys::ToMatrix(body->mNow.mRot, pos);
     void* out = nullptr;
-    Vec3 forward = SafeNormalized({axes.m[0][2], axes.m[1][2], axes.m[2][2]});
+    Vec3 forward = SafeNormalized(ForwardOf(axes));
     u32 pushed = AxisPush(self, world, body, &out, &pos, &forward, dt);
     if (out) {
-        Vec3 right = SafeNormalized({axes.m[0][0], axes.m[1][0], axes.m[2][0]});
+        Vec3 right = SafeNormalized(LeftOf(axes));
         pushed |= AxisPush(self, world, body, &out, &pos, &right, dt);
     }
     return pushed & 1;
@@ -293,8 +231,8 @@ static inline bool IsTiny(const Vec3& v) {
             const Member* other = node->mMember;
             if (other->mId == own->mId)
                 continue;
-            Vec3 d = Sub(other->mPose->mPos, own->mPose->mPos);
-            if (d.x * d.x + d.y * d.y + d.z * d.z > rangeSq)
+            Vec3 d = other->mPose->mPos - own->mPose->mPos;
+            if (Dot(d, d) > rangeSq)
                 continue;
             count++;
             sum->x = sum->x - d.x;
@@ -325,13 +263,13 @@ static inline bool IsTiny(const Vec3& v) {
         return;
     f32 inv = 1.0f / (f32)count;
     Vec3 away = {inv * sum.x, inv * sum.y, sum.z * inv};
-    f32 length = Normalize(&away);
-    if (IsZero(away))
+    f32 length = NormalizeInPlace(&away);
+    if (IsZeroVector(away))
         away = RandomDirection(self->mMember->mRandom);
-    if (IsZero(away))
+    if (IsZeroVector(away))
         return;
     f32 strength = self->mSettings->mAwayCurve.Evaluate(length, nullptr);
-    AddPush(body, Scale(Scale(away, strength), body->mNow.mMass));
+    AddPush(body, away * strength * body->mNow.mMass);
 }
 
 static inline u8 CastFlags(const Navigator* nav) { return nav->mAccessFlags[0] | 0x20; }
@@ -342,24 +280,24 @@ static inline u8 CastFlags(const Navigator* nav) { return nav->mAccessFlags[0] |
     OptVec3 normal = NormalAt(hit, SurfaceOf(nav));
     Vec3 slide = {0.0f, 0.0f, 0.0f};
     if (normal.mHas) {
-        Vec3 rest = Sub(goal, at);
-        slide = Sub(rest, Scale(normal.mValue, Dot(rest, normal.mValue)));
+        Vec3 rest = goal - at;
+        slide = rest - Scale(normal.mValue, Dot(rest, normal.mValue));
     }
     if (!CanNormalize(slide))
         return at;
     f32 length = Length(slide);
     u8 flags = CastFlags(nav);
     void* out = nullptr;
-    Vec3 dir = Scale(slide, 1.0f / length);
+    Vec3 dir = slide * (1.0f / length);
     NavHit next = Cast(nav, &out, &at, &dir, 1, &flags, nav->mAccessIds, stopDistance + length, 0.0f);
     if (!next.mValid)
         return at;
     if (next.mBlocked) {
-        f32 reach = Length(Sub(next.mPos, at)) - stopDistance;
+        f32 reach = Length(next.mPos - at) - stopDistance;
         if (length > reach)
             slide = Scale(dir, reach);
     }
-    return Add(at, slide);
+    return at + slide;
 }
 
 // there is no path here: back to the nearest point of one
@@ -372,7 +310,7 @@ static inline u8 CastFlags(const Navigator* nav) { return nav->mAccessFlags[0] |
     if (!CanNormalize(way))
         return;
     f32 strength = self->mSettings->mPathCurve.Evaluate(LengthXZ(way), nullptr);
-    AddPush(body, Scale(Scale(Normalized(way), strength), body->mNow.mMass));
+    AddPush(body, Scale(Normalized(way), strength) * body->mNow.mMass);
 }
 
 // keeps the body's next step on the navigation: where the way is blocked, the push takes it to where it can get
@@ -392,7 +330,7 @@ static inline u8 CastFlags(const Navigator* nav) { return nav->mAccessFlags[0] |
     f32 stopDistance = self->mSettings->mStopDistance;
     void* out = nullptr;
     u8 flags = CastFlags(nav);
-    Vec3 dir = Scale(way, 1.0f / length);
+    Vec3 dir = way * (1.0f / length);
     NavHit hit = Cast(nav, &out, &pos, &dir, 1, &flags, nav->mAccessIds, length + stopDistance, 0.0f);
     if (!out) {
         ReturnToPath(self, nav, body, pos);
@@ -400,12 +338,12 @@ static inline u8 CastFlags(const Navigator* nav) { return nav->mAccessFlags[0] |
     }
     if (!hit.mValid || !hit.mBlocked)
         return;
-    f32 reach = Length(Sub(hit.mPos, pos)) - stopDistance;
+    f32 reach = Length(hit.mPos - pos) - stopDistance;
     if (!(length > reach))
         return;
-    Vec3 at = Add(Scale(dir, reach), pos);
+    Vec3 at = Scale(dir, reach) + pos;
     Vec3 end = SlideAlong(nav, &hit, at, goal, stopDistance);
-    AddPush(body, Scale(Scale(Sub(end, goal), body->mNow.mMass), 1.0f / dt));
+    AddPush(body, Scale(end - goal, body->mNow.mMass) * (1.0f / dt));
 }
 
 void Steer(Actor* self, EntityWorld* world,

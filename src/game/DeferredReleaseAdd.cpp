@@ -1,9 +1,6 @@
 // Queues an object on the deferred release list. Names are guesses.
 #include "game/DeferredRelease.h"
-
-namespace nn::os {
-void YieldThread();
-}
+#include "nn/os.h"
 
 // 0x71001F3C2C
 void DeferredReleaseList::Add(IReleasable* item) {

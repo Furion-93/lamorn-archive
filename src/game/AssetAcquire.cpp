@@ -5,9 +5,7 @@
 // Status M: equiv.py no difference at 70 % coverage (not covered: the spin-lock waits, as in AssetRef::Get);
 // of 14 executed mutants 12 differ, two (the sleep time constant) don't matter without contention.
 #include "game/AssetAcquire.h"
-
-extern "C" int __cxa_guard_acquire(u64* guard);
-extern "C" void __cxa_guard_release(u64* guard);
+#include "util/StaticGuard.h"
 
 extern AssetPayload gLoadingPayload __asm__("g_710182C7D8");  // 0x710182C7D8, AcquireAssetInline's sLoading
 extern u64 gLoadingPayloadGuard __asm__("g_710182C7E8");      // 0x710182C7E8

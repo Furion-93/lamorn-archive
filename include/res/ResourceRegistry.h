@@ -3,6 +3,7 @@
 // factories sorted by FourCC, each array behind a reader/writer lock. Filled by BindAppResources
 // (0x7100854F88) before the main loop starts. Names are guesses; the Register* functions are named
 // after the FourCCs they register.
+#include "memory/Alloc.h"
 #include "types.h"
 
 namespace nn::os {
@@ -79,7 +80,6 @@ SIZE_ASSERT(FactoryEntry, 0x28);
 // engine allocation with a heap tag and a type name; size 0 is not allowed
 void* AllocTagged(size_t size, s32 unk1, s32 unk2, s32 align, const char* tag, const char* type)
     __asm__("_Z11AllocTaggedmiimPKcPKv");  // 0x71000223E4
-void Free(void* ptr);  // 0x7100002A38
 
 // move-constructs [first, last) to dest
 void MoveFactoryEntries(FactoryEntry* first, FactoryEntry* last, FactoryEntry* dest);  // 0x7100855A00

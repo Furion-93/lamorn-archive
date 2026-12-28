@@ -8,6 +8,7 @@
 #include "types.h"
 #include "util/HeapArray.h"
 #include "util/OwnedObject.h"
+#include "util/VirtualSlots.h"
 
 struct MaybeOwned {
     u8 mOwns;                  // 0x00
@@ -19,12 +20,7 @@ struct MaybeOwned {
 };
 
 struct Source;
-struct Maker {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
+struct Maker : VirtualSlots<5> {
     virtual MaybeOwned Make(Source* src);  // 0x28
 };
 struct Source {

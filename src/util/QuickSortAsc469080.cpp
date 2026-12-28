@@ -3,14 +3,8 @@
 // middle and last (Hoare partition); the left part is sorted recursively, the right part in the loop.
 // Names are guesses.
 #include "types.h"
+#include "util/SortItems.h"
 
-struct SortItemS8 {
-    u8 unk00[8];
-    s32 mKey;  // 0x08
-};
-
-void Sort3Asc(SortItemS8** a, SortItemS8** b, SortItemS8** c)
-    __asm__("_Z14Sort3Asc46A8E0PP17SortItemS8_46A8E0S1_S1_");  // 0x710046A8E0
 void QuickSortAsc(SortItemS8** first, SortItemS8** last) __asm__("Fn_7100469080");
 
 // 0x7100469080

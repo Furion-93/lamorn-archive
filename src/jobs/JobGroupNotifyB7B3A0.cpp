@@ -8,19 +8,12 @@
 // done (3) and notifies its waiters (NotifyWaiters inline). In state 2 it counts the finished
 // dependencies and notifies the waiters after the last one. Names are guesses.
 #include "jobs/Job.h"
+#include "jobs/ReleaseStrong.h"
+#include "nn/os.h"
 #include "render/RenderDevice.h"
+#include "util/VirtualSlots.h"
 
-namespace nn::os {
-void SignalEvent(EventType* event);
-}
-
-struct JobGroupListener {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
-    virtual void V18();
-    virtual void V20();
-    virtual void V28();
+struct JobGroupListener : VirtualSlots<6> {
     virtual void Notify(JobQueue* queue);  // +0x30
 };
 
@@ -55,19 +48,6 @@ OFFSET_ASSERT(JobGroupB7B3A0, mDone, 0x80);
 
 void DeferJobGroup(JobGroupB7B3A0* self, JobQueue* queue) __asm__("Fn_71001506B8");
 void NotifyWaiters(JobGroupB7B3A0* self, JobQueue* queue) __asm__("fn_71000C1744");
-
-static inline void ReleaseStrong(SharedControl* c) {
-    c->mLock.Lock();
-    s32 strong = --c->mStrongCount;
-    c->mLock.Unlock();
-    if (strong == 0)
-        c->DestroyObject();
-    c->mLock.Lock();
-    if (--c->mWeakCount == 0)
-        delete c;
-    else
-        c->mLock.Unlock();
-}
 
 // 0x7100B7B3A0
 void JobGroupB7B3A0::Notify(JobQueue* queue) { // hot

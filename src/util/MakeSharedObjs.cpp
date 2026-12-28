@@ -1,11 +1,11 @@
 // make_shared makers of small value objects (shapes/MakeSharedObj.h), see MakeSharedValues.cpp.
 // Names are guesses.
 #include "shapes/MakeSharedObj.h"
+#include "ui/HudMessage.h"
 
 extern u8 G_71017C3980[] __asm__("g_71017C3980");
 extern u8 G_71017CA440[] __asm__("g_71017CA440");
 extern u8 G_71017CA8D8[] __asm__("g_71017CA8D8");
-extern u8 vt_HudMessageE0[] __asm__("g_71017DEED8");
 extern u8 G_71017DF400[] __asm__("g_71017DF400");
 extern u8 G_71017DF468[] __asm__("g_71017DF468");
 extern u8 G_71017DF730[] __asm__("g_71017DF730");
@@ -16,7 +16,6 @@ extern u8 G_71017DFEB8[] __asm__("g_71017DFEB8");
 extern u8 G_71017DFF20[] __asm__("g_71017DFF20");
 extern u8 G_71017DFF50[] __asm__("g_71017DFF50");
 extern u8 G_71017DFFB8[] __asm__("g_71017DFFB8");
-extern u8 vt_HudMessageB0[] __asm__("g_71017E14B8");
 extern u8 G_71017E1520[] __asm__("g_71017E1520");
 extern u8 G_71017E2100[] __asm__("g_71017E2100");
 extern u8 G_71017E2168[] __asm__("g_71017E2168");

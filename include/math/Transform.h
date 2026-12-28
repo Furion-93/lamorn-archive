@@ -1,6 +1,7 @@
 #pragma once
 // Rotation / scale / translation and the 3x4 matrix it is decomposed from. Names are guesses.
 #include "math/Matrix34.h"
+#include "util/VirtualSlots.h"
 
 struct DecomposedTransform {
     f32 rotW;      // 0x00, quaternion stored w first
@@ -30,18 +31,18 @@ struct SourceTransform {
     u8 _38[0x28];  // written by the callee (InitF4AAC4), not read here
 };
 static_assert(sizeof(SourceTransform) == 0x60);
-struct TransformSource {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
+struct TransformSource : VirtualSlots<6> {
     virtual SourceTransform GetTransform(const void* node);  // slot 6, 0x30
 };
 struct TransformNode {
+    enum Mode : s32 {
+        kIdentity = 0,
+        kNone = 1,      // it has no matrix
+        kOfSource = 2,  // the rotation of the source
+    };
+
     u8 mUnk[0x48];
-    s32 mMode;  // 0: identity, 1: none, 2: from the source's rotation
+    s32 mMode;  // Mode
 };
 
 void BuildNodeMatrix(OptionalMatrix34* out, TransformSource* source, const TransformNode* node);  // 0x71000AE6D4

@@ -3,12 +3,10 @@
 // the bit are asked (slot 0x18) until one answers. The answer goes to Fn_71005FD750 with the key
 // behind the context. Names are guesses.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
 struct ComponentD95BA4;
-struct Entry {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
+struct Entry : VirtualSlots<3> {
     virtual ComponentD95BA4* Find(s32 id);  // 0x18
 };
 

@@ -8,7 +8,6 @@
 #include "memory/Alloc.h"
 #include "util/Heap.h"
 
-void Free(void* ptr);  // 0x7100002A38
 void ReserveBolts(DrawnBoltVector* vec, s64 capacity) __asm__("Fn_71001D5254");       // 0x71001D5254
 void PushBolt(DrawnBoltVector* vec, DrawnBoltSlot* bolt) __asm__("Fn_71001D53E8");  // 0x71001D53E8
 

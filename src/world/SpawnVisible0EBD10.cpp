@@ -3,14 +3,15 @@
 // distance. What is spawned is not known. Names are guesses.
 #include "camera/View.h"
 #include "math/Constants.h"
+#include "math/Near.h"
+#include "util/FastMath.h"
+#include "util/Random.h"
 
 struct PhaseOwner;
 struct PhaseOffset;
 // the angle of the camera entity and that of the director together
 f32 GetTotalFov(const PhaseOwner* entity, const PhaseOffset* director) __asm__(
     "_Z14SumPhase22F684PK16PhaseOwner22F684PK17PhaseOffset22F684");  // 0x710022F684
-f32 RandomRangeF(u32* seed, f32 lo, f32 hi);                         // 0x71005D1974
-f32 FastSqrtOutOfLine(f32 x);                                        // 0x710060AC90
 bool IsBoxInFrustum(const ViewFrustum* frustum,
                     const ViewBox* box) __asm__("_Z13TestBox1B51E0PK14PlaneSet1B51E0PK9Box1B51E0");  // 0x71001B51E0
 
@@ -86,7 +87,7 @@ bool CanSpawn(Spawner* self, EntityWorld* world, const SpawnTarget* target) {  /
     f32 distanceSquared = dx * dx + dy * dy + dz * dz;
     if (distanceSquared < self->mMinDistanceSquared || distanceSquared > self->mMaxDistanceSquared)
         return false;
-    if (__builtin_fabsf(self->mNearChance - 1.0f) < kEpsilon && __builtin_fabsf(self->mFarChance - 1.0f) < kEpsilon)
+    if (IsNear(self->mNearChance, 1.0f, kEpsilon) && IsNear(self->mFarChance, 1.0f, kEpsilon))
         return true;
     SpawnSettings* settings = self->mSettings;                                // cold
     if (settings->mNotInCinematic && IsInCinematic(view->mDirector))          // cold

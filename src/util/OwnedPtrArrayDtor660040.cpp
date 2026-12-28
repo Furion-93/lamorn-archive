@@ -1,10 +1,7 @@
 // Destructor of an array of owned polymorphic objects: each object is detached and deleted, then the
 // array goes back to its heap. Names are guesses.
+#include "unk/OwnedObjectBase.h"
 #include "util/Heap.h"
-
-struct Owned {
-    virtual ~Owned();
-};
 
 struct OwnedArray660040 {
     s32 mCount;

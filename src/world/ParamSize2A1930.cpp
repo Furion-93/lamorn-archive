@@ -3,8 +3,10 @@
 // depending on which other names are present. Names are guesses.
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "game/ParamDefault.h"
+#include "math/MinMax.h"
+#include "util/VirtualSlots.h"
 
-extern const u32 kParamDefault;  // 0x71013CE3C0, returned for a missing name
 extern const f32 kSizeEpsilon __asm__("g_71013BEEAC");  // 0x71013BEEAC
 
 struct Box {
@@ -13,10 +15,7 @@ struct Box {
 };
 
 // entities asked through other virtual functions than EntityBase::GetTypeId
-struct Shape {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
+struct Shape : VirtualSlots<3> {
     virtual Box GetBox();  // +0x18
 };
 
@@ -32,10 +31,7 @@ struct ShapeOwner {
     SharedCount* mCount;  // 0x170
 };
 
-struct Volume {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
+struct Volume : VirtualSlots<3> {
     virtual u32 GetKindId();  // +0x18
     virtual void Unk20();
     virtual void Unk28();
@@ -130,7 +126,7 @@ static inline Volume* FindVolume(EntityWorld* world, u32 handle, u32 type) {
 static inline f32 HalfExtent(const Box& b) {
     f32 dz = b.max[2] - b.min[2];
     f32 dx = b.max[0] - b.min[0];
-    f32 d = dx - dz >= 0.0f ? dx : dz;
+    f32 d = Max(dx, dz);
     d = d * 0.5f;
     return __builtin_fabsf(d) < kSizeEpsilon ? 0.5f : d;
 }
@@ -143,7 +139,7 @@ f32 GetTargetSize(EntityWorld* world, const Params* params, s32 mode)
 // 0x71002A1930
 f32 GetTargetSize(EntityWorld* world, const Params* params, s32 mode) {
     if (params->mFlags & 0x80) {
-        if (SizeEntity* e = FindSized(world, params->Get(0x97EE0FEA), 0x97EE0FEA)) {
+        if (SizeEntity* e = FindSized(world, params->Get(kTypePlayerLocomotion), kTypePlayerLocomotion)) {
             s32 n = e->mCallbackCount - 1;
             if (n < 0)
                 return 0.0f;
@@ -152,7 +148,7 @@ f32 GetTargetSize(EntityWorld* world, const Params* params, s32 mode) {
         }
     }
     if (params->mFlags & 0x100) {
-        if (SizeEntity* e = FindSized(world, params->Get(0xD5DCB013), 0xD5DCB013)) {
+        if (SizeEntity* e = FindSized(world, params->Get(kTypeDestination), kTypeDestination)) {
             if (mode == 1)
                 return e->m230;
             return e->mUse208 ? e->m208 : e->GetData()->m54;
@@ -167,7 +163,7 @@ f32 GetTargetSize(EntityWorld* world, const Params* params, s32 mode) {
     }
     if (SizeEntity* e = FindSized(world, params->Get(kTypeTargetable), kTypeTargetable))
         return e->GetData()->m4C;
-    if (Volume* v = FindVolume(world, params->Get2(0x3F069BE4), 0x3F069BE4))
+    if (Volume* v = FindVolume(world, params->Get2(kColliderClass), kColliderClass))
         return HalfExtent(v->GetBox(world));
     u32 handle = params->Get(kTypeCharacterPhysics);
     if (handle == kNullHandle)

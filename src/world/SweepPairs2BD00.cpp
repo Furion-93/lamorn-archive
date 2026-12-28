@@ -5,8 +5,10 @@
 // guesses.
 // Status M: tools/synth/Fn2BD00.py, equiv.py --real --no-step-in --max-insns 200000 REAL-EQUAL (94 %), mutants
 // 22/24 caught (one not executed). Not covered: a heap block left in the pass, one rotation case.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "util/Heap.h"
+#include "util/VirtualSlots.h"
 #include "world/SweepBroadphase.h"
 
 struct ColliderGroup {
@@ -16,10 +18,7 @@ struct ColliderGroup {
 
 extern const u32 kNoGroup __asm__("g_71013CE3C0");  // the id without a group
 
-struct Collider {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
+struct Collider : VirtualSlots<3> {
     virtual u32 GetTypeHash();  // 0x18
     virtual void Unk20();
     virtual void Unk28();
@@ -275,7 +274,6 @@ struct PairSet : SweepBroadphase {
 // whether their shapes touch (a guess)
 bool AreTouching(EntityWorld* world, Collider* a, Collider* b) __asm__("Fn_710002C600");
 
-static constexpr u32 kColliderType = 0x3F069BE4;
 
 void FindContacts(PairSet* self, EntityWorld* world) __asm__("Fn_710002BD00");
 
@@ -324,7 +322,7 @@ void FindContacts(PairSet* self, EntityWorld* world) {
                         u32 group = collider->GroupId();
                         for (u32* it = hits.mHandles; it != hits.mHandles + hits.mCount;) {
                             Collider* other = FindAlive(world, *it);
-                            if (!other || other->GetTypeHash() != kColliderType) {
+                            if (!other || other->GetTypeHash() != kColliderClass) {
                                 ++it;
                                 continue;
                             }
@@ -338,7 +336,7 @@ void FindContacts(PairSet* self, EntityWorld* world) {
                     u32 id = collider->mId;
                     for (u32* it = hits.mHandles; it != hits.mHandles + hits.mCount; ++it) {
                         Collider* other = FindAlive(world, *it);
-                        if (!other || other->GetTypeHash() != kColliderType)
+                        if (!other || other->GetTypeHash() != kColliderClass)
                             continue;
                         u32 oid = other->mId;
                         u32 lo = oid < id ? oid : id;

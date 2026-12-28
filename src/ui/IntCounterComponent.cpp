@@ -1,6 +1,7 @@
 // build-flags: -fno-builtin-memcpy
 // CIntCounterComponent: see include/ui/IntCounterComponent.h.
 #include "game/ComponentTypes.h"
+#include "game/EntityHandle.h"
 #include "ui/IntCounterComponent.h"
 #include "ui/BlendTargets.h"
 #include "util/FastMath.h"
@@ -144,7 +145,7 @@ void CIntCounterComponent::OnStateChange(StateContext* ctx, Message* msg) {
 void CIntCounterComponent::ResolveTargets(StateContext* ctx) {
     SenderInfo sender;
     FillSender(sender);
-    if (FindLinkedTarget(this, EntitiesOf(ctx), LinkKind{kLinkTargets}) != 0xFFFFFFFF) {
+    if (FindLinkedTarget(this, EntitiesOf(ctx), LinkKind{kLinkTargets}) != kNullHandle) {
         if (!mTargets) {
             BlendTargets* targets = new ("NA(0)", nullptr) BlendTargets;
             MoveTargets(&mTargets, &targets);

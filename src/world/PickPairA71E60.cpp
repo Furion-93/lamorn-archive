@@ -6,6 +6,8 @@
 
 #include "ai/IceBeltBoss.h"
 #include "math/Functions.h"
+#include "math/MinMax.h"
+#include "math/VectorMath.h"
 
 struct Floats3f {
     f32 f0, f1, f2;
@@ -28,14 +30,8 @@ static inline f32 LengthFromSquare(f32 sq) {
     return len;
 }
 
-static inline f32 Clamp01(f32 t) {
-    t = 0.0f - t >= 0.0f ? 0.0f : t;
-    t = t - 1.0f >= 0.0f ? 1.0f : t;
-    return t;
-}
-
 static inline Vec3 Scaled(const Vec3& v, f32 s) {
-    Vec3 r = {v.x * s, v.y * s, v.z * s};
+    Vec3 r = v * s;
     return r;
 }
 

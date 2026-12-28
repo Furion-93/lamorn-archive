@@ -3,27 +3,16 @@
 // the id gives a value, which counts only when it is set in the caller's mask. 0xFFFF otherwise.
 // Names are guesses.
 #include "types.h"
+#include "unk/KeyId.h"
+#include "util/VirtualSlots.h"
 
 struct Bits128 {
     u64 w[2];
     bool Test(size_t i) const { return (w[i / 64] & (1ull << (i % 64))) != 0; }
 };
 
-struct Key {
-    u32 mUnk00;
-    s32 mId;  // 0x04
-};
-
-class SlotHandler {
+class SlotHandler : public VirtualSlots<8> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
     virtual const u32* Find(s32 id);  // +0x40
 };
 

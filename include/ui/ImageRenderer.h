@@ -4,6 +4,7 @@
 // node in the scene to where the entity is. Names are guesses.
 #include "game/AssetRef.h"
 #include "game/Component.h"
+#include "game/ComponentState.h"
 #include "game/EntityWorld.h"
 #include "math/Constants.h"
 #include "res/AssetRequest.h"
@@ -305,7 +306,7 @@ struct ImageRenderer : ImageRendererBase {
     ~ImageRenderer();
 
     [[gnu::always_inline]] bool IsMoving() const {
-        return ((mFlags & kActive) && (mOwner->mFlags & 0xF8) == 0xD8) || (mFlags & kFinishing);
+        return ((mFlags & kActive) && IsActiveState(mOwner->mFlags)) || (mFlags & kFinishing);
     }
 
     CEntityComponent* mOwner;       // 0x18

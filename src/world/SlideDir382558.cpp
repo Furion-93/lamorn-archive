@@ -3,14 +3,17 @@
 // FindFlattestWall is called, which has no such arguments, shows up as weak notes.
 // Updates the direction the owner moves in, along what it touches. A registered callback can tell it. Else it is the
 // velocity of the body that parameter kTypeCharacterPhysics names, or the push from the input while that is slower than
-// the tuned speed, without its parts into the floor and into the flattest wall that the actor of parameter 0x9007569F
-// touches. What the owner would break does not turn it. Without a velocity the direction stays; when there is none it
-// is set from the facing. Names are guesses.
+// the tuned speed, without its parts into the floor and into the flattest wall that the actor of parameter
+// kTypeMorphBall touches. What the owner would break does not turn it. Without a velocity the direction stays; when
+// there is none it is set from the facing. Names are guesses.
 #include <arm_neon.h>
 
 #include "audio/AudioVec.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "game/ParamDefault.h"
+#include "math/Constants.h"
+#include "math/MatrixMath.h"
 #include "math/Vectors.h"
 #include "physics/Physics.h"
 
@@ -41,8 +44,6 @@ struct Transform {
     AudioVec3 mPos;  // 0x3C
 };
 
-extern const u32 kParamDefault;  // 0x71013CE3C0
-
 // a ParamSet (unk/ParamSet.h) of an entity, with its transform
 struct Params {
     const u32& Get(u32 key) const {
@@ -69,7 +70,7 @@ struct ActorTuning {
     f32 mHeight;  // 0xDA8
 };
 
-// the entity of parameter 0x9007569F
+// the entity of parameter kTypeMorphBall
 struct Actor : Entity {
     const Params* mParams;  // 0x20
     u8 _28[8];
@@ -124,7 +125,6 @@ struct Floats3f {
 
 extern const f32 kTouchRadius __asm__("g_71013BE78C");   // 0x71013BE78C, 1.1
 extern const f32 kInsideRadius __asm__("g_71013BEFA8");  // 0x71013BEFA8, 1.05
-extern const f32 kMinWallUp __asm__("g_71013BE8B0");     // 0x71013BE8B0, -0.70710677
 extern const f32 kMinMoveSq __asm__("g_71013BE4C0");     // 0x71013BE4C0, 1e-6
 
 // what the shape touches at `at`
@@ -143,7 +143,6 @@ Floats3f GetInputPush(Actor* actor, EntityWorld* world, f32 input) __asm__("Fn_7
 // a direction for an owner that does not move
 Floats3f GetRestingDir(AudioVec3* forward, bool alongGround, AudioVec3* ground, u32 alongWall,
                        AudioVec3* wall) __asm__("Fn_7100385A30");  // 0x7100385A30
-AudioVec3 Normalized(const AudioVec3* v);                          // 0x7100490DAC
 
 template <typename T>
 [[gnu::always_inline]] inline T* FindEntity(const Params* params, EntityWorld* world, u32 key) {
@@ -166,7 +165,7 @@ template <typename T>
     return {v.x - x, v.y - y, v.z - z};
 }
 
-[[gnu::always_inline]] inline AudioVec3 ToAudioVec3(const phys::Vec3& v) { return {v.x, v.y, v.z}; }
+[[gnu::always_inline]] inline AudioVec3 ToAudioVec3(const phys::Vec3& v) { return v; }
 
 // the original's stack slots, some of them shared
 struct Frame {
@@ -198,14 +197,14 @@ void UpdateSlideDir(Self* self, EntityWorld* world) __asm__("fn_7100382558");
 // 0x7100382558
 void UpdateSlideDir(Self* self, EntityWorld* world) {
     const Params* params = self->mParams;
-    Actor* actor = FindEntity<Actor>(params, world, 0x9007569F);
+    Actor* actor = FindEntity<Actor>(params, world, kTypeMorphBall);
     Frame frame;
     AudioVec3& ground = frame.ground;
     AudioVec3& wall = frame.wall;
     ground = {0.0f, 0.0f, 0.0f};
     wall = {0.0f, 0.0f, 0.0f};
     frame.point = params->mTransform->mPos;
-    frame.groundEntity = 0xFFFFFFFF;
+    frame.groundEntity = kNullHandle;
     for (Callback *cb = self->mCallbacks, *end = cb + self->mCallbackCount; cb != end; ++cb) {
         if ((cb->mObj->*cb->mFn)(world, &frame.dir)) {
             self->mDir = frame.dir;
@@ -275,7 +274,7 @@ void UpdateSlideDir(Self* self, EntityWorld* world) {
                     if (CanNormalize(ground) && NormalizedInline(ground).y > phys::kMinFloorUp)
                         leavesGround = isInside | (bool)(WouldDamage(self, world, &frame.groundEntity) & 1);
                 }
-                frame.wallEntity = 0xFFFFFFFF;
+                frame.wallEntity = kNullHandle;
                 frame.isWallUnusable = false;
                 bool isWall = false;
                 if (FindFlattestWall(actor, body, &result, &wall, &frame.point, &frame.wallEntity,
@@ -313,16 +312,16 @@ void UpdateSlideDir(Self* self, EntityWorld* world) {
         }
     }
     const AudioVec3& push = self->mPush;
-    if (!(push.x * push.x + push.y * push.y + push.z * push.z < kMinMoveSq)) {
+    if (!(Dot(push, push) < kMinMoveSq)) {
         f32 speed = self->mTuning->mSpeed;
-        if (velocity.x * velocity.x + velocity.y * velocity.y + velocity.z * velocity.z < speed * speed)
+        if (Dot(velocity, velocity) < speed * speed)
             velocity = self->mPush;
     }
     if (alongGround)
         velocity = Slide(velocity, ground);
     if (alongWall)
         velocity = Slide(velocity, wall);
-    if (velocity.x * velocity.x + velocity.y * velocity.y + velocity.z * velocity.z >= kMinMoveSq &&
+    if (Dot(velocity, velocity) >= kMinMoveSq &&
         CanNormalize(velocity)) {
         self->mDir = NormalizedInline(velocity);
         return;
@@ -331,12 +330,12 @@ void UpdateSlideDir(Self* self, EntityWorld* world) {
         return;
     const Matrix& m = params->mTransform->mMtx;
     AudioVec3& forward = frame.forward;
-    forward = {m.m[0][2], m.m[1][2], m.m[2][2]};
+    forward = ForwardOf(m);
     Floats3f resting = GetRestingDir(&forward, alongGround, &ground, alongWall, &wall);
     AudioVec3& v = frame.dir;
     v = {resting.f0, resting.f1, resting.f2};
     AudioVec3 dir = forward;
-    if (!(v.x * v.x + v.y * v.y + v.z * v.z < kMinMoveSq) && CanNormalize(v))
+    if (!(Dot(v, v) < kMinMoveSq) && CanNormalize(v))
         dir = Normalized(&v);
     self->mDir = dir;
 }

@@ -7,12 +7,11 @@
 // (tools/synth/InitC17868.py, equiv --real --no-step-in): REAL-EQUAL 83 %/85 % in 24 states; a wrong node
 // flag, a wrong list callback and a wrong parameter key are caught (DIFFERENT).
 #include "game/ComponentCallbacks.h"
+#include "game/ComponentTypes.h"
+#include "memory/Alloc.h"
 #include "unk/ParamSet.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
-
-void Free(void* ptr);  // 0x7100002A38
-void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
 
 extern "C" void Fn_7100C17360();
 extern "C" void Fn_7100F8CA30();
@@ -179,12 +178,12 @@ void Comp::Init(EntityWorld* world) {
     u32 a = mModel = entity->GetSel(kTypeAnimatedModel);
     u32 b = mCharacterPhysics = entity->GetSel(kTypeCharacterPhysics);
     u32 c = mScript = entity->GetSel(kTypeScript);
-    if (a == 0xFFFFFFFF || b == 0xFFFFFFFF || c == 0xFFFFFFFF) {
+    if (a == kNullHandle || b == kNullHandle || c == kNullHandle) {
         ActivateLater(world->mObjectTable, this, nullptr);
         return;
     }
     mMoveState = entity->GetSel(kTypeMoveState);
-    mHandleE = entity->GetSel(0x0AE5B877);
+    mHandleE = entity->GetSel(kTypeJump);
     mTargeting = entity->GetSel(kTypeTargeting);
     Config* cfg = mConfig;
     if (cfg->mUseNameA && cfg->mHasNameA) {

@@ -9,11 +9,12 @@
 // overlaps where it is are collected. Names are guesses.
 #include <arm_neon.h>
 
+#include "math/CMath.h"
+#include "math/MatrixMath.h"
+#include "math/Near.h"
 #include "math/Vectors.h"
 #include "physics/ShapeDriver.h"
 #include "util/FastMath.h"
-
-extern "C" f32 acosf(f32);
 
 namespace phys {
 
@@ -146,8 +147,6 @@ extern const f32 kCos6 __asm__("g_71013BE6E4");            // 0x71013BE6E4
 extern const f32 kCos8 __asm__("g_71013BEF78");            // 0x71013BEF78
 extern const f32 kMinusSmall __asm__("g_71013BEB9C");      // 0x71013BEB9C
 extern const u32 gSteppingLayers __asm__("g_7101827618");  // 0x7101827618, bits of Surface::mUnk10
-static constexpr f32 kFloatEpsilon = 1.1920929e-07f;
-
 }  // namespace phys
 
 namespace phys {
@@ -157,11 +156,7 @@ ShapeStep MoveShape(ShapeDriver* driver, World* world, Body* body, Pose* wanted,
 
 namespace {
 
-[[gnu::always_inline]] inline bool IsSmall(f32 x) { return __builtin_fabsf(x) < kEpsilon; }
-[[gnu::always_inline]] inline bool CanNormalize(const Vec3& v) {
-    return IsFinite(v.x) && IsFinite(v.y) && IsFinite(v.z) && !(v.x * v.x + v.y * v.y + v.z * v.z < kMinLengthSq);
-}
-[[gnu::always_inline]] inline f32 LengthSq(const Vec3& v) { return v.y * v.y + v.x * v.x + v.z * v.z; }
+[[gnu::always_inline]] inline bool IsAboutZero(f32 x) { return __builtin_fabsf(x) < kEpsilon; }
 
 struct Direction {
     Vec3 mDir;
@@ -178,16 +173,6 @@ struct Direction {
     r = vmul_f32(r, vrsqrts_f32(sq, vmul_f32(r, r)));
     q = vmulxq_lane_f32(q, r, 0);
     return {{vgetq_lane_f32(q, 0), vgetq_lane_f32(q, 1), vgetq_lane_f32(q, 2)}, vget_lane_f32(vmul_f32(sq, r), 0)};
-}
-
-// q * v * q^-1
-[[gnu::always_inline]] inline Vec3 Rotate(const Quat& q, const Vec3& v) {
-    f32 tw = q.x * v.x + v.y * q.y + q.z * v.z;
-    f32 tx = q.w * v.x + v.z * q.y - v.y * q.z;
-    f32 ty = q.w * v.y + v.x * q.z - v.z * q.x;
-    f32 tz = q.w * v.z + v.y * q.x - v.x * q.y;
-    return {tx * q.w + q.x * tw - ty * q.z + q.y * tz, ty * q.w + q.y * tw - tz * q.x + q.z * tx,
-            tz * q.w + q.z * tw - tx * q.y + q.x * ty};
 }
 
 [[gnu::always_inline]] inline void AddHits(CastHits* from, CastHits* to) {
@@ -240,14 +225,14 @@ struct Direction {
 
 // how far before the hit it must stop so that there is a gap across the surface
 [[gnu::always_inline]] inline f32 GetWayBack(const Vec3& dir, const Vec3& normal, f32 distance) {
-    f32 normalLength = FastSqrt(LengthSq(normal));
+    f32 normalLength = FastSqrt(LengthSquared(normal));
     f32 angle = 0.0f;
-    f32 dirLengthSq = LengthSq(dir);
+    f32 dirLengthSq = LengthSquared(dir);
     if (dirLengthSq > 0.0f && normalLength > kFloatEpsilon) {
         f32 dirLength = dirLengthSq * FastRsqrt(dirLengthSq);
         if (dirLength > kFloatEpsilon) {
-            Vec3 back = {-dir.x, -dir.y, -dir.z};
-            f32 c = (normal.x * back.x + normal.y * back.y + normal.z * back.z) / (normalLength * dirLength);
+            Vec3 back = -dir;
+            f32 c = Dot(normal, back) / (normalLength * dirLength);
             angle = acosf(vec::ClampSigned(c));
         }
     }
@@ -283,7 +268,7 @@ ShapeStep MoveShape(ShapeDriver* driver, World* world, Body* body, Pose* wanted,
     Vec3 pos = wanted->mPos;
     Quat rot = wanted->mRot;
     sweep.mTo = ToMatrix(rot, pos);
-    const Vec3 bodyWay = {pos.x - startPos.x, pos.y - startPos.y, pos.z - startPos.z};
+    const Vec3 bodyWay = pos - startPos;
     const ShapeWay shapeWay = GetShapeWay(body, wanted);
     const bool isBesideBody = shapeWay.mIsBesideBody;
     sweep.mHits.Init();
@@ -308,7 +293,7 @@ ShapeStep MoveShape(ShapeDriver* driver, World* world, Body* body, Pose* wanted,
             for (s64 i = 0; i < n; ++i) {
                 ContactPair* pair = &sweep.mHits.mContacts.mData[i];
                 Contact* own = pair->mSides[0].mBody == sweep.mSelf ? &pair->mSides[0] : &pair->mSides[1];
-                if (!IsSmall(own->mDepth)) {
+                if (!IsAboutZero(own->mDepth)) {
                     endState = kOverlaps;
                     sweep.mState = kOverlaps;
                     break;
@@ -378,8 +363,8 @@ ShapeStep MoveShape(ShapeDriver* driver, World* world, Body* body, Pose* wanted,
             rot = turned.mPose.mRot;
             if (isBesideBody) {
                 Vec3 center = ((SphereShape*)motion->mShape)->mCenter;
-                Vec3 before = Rotate(startRot, center);
-                Vec3 after = Rotate(rot, center);
+                Vec3 before = vec::Rotate(startRot, center);
+                Vec3 after = vec::Rotate(rot, center);
                 pos.x = pos.x - (after.x - before.x);
                 pos.y = pos.y - (after.y - before.y);
                 pos.z = pos.z - (after.z - before.z);
@@ -390,8 +375,8 @@ ShapeStep MoveShape(ShapeDriver* driver, World* world, Body* body, Pose* wanted,
             FixedPose fixed = FixPose(world, body, body->mNow.mShape, &sweep.mTo);
             if ((motion->mSurface.mUnk10 & gSteppingLayers) && motion->mShape) {
                 Shape::Kind kind = motion->mShape->GetKind();
-                if (!IsSmall(wayLength) && kind == Shape::kSphere && fixed.mKind == FixedPose::kFits &&
-                    (hasNormal & 1) && IsSmall(sweep.mDistance)) {
+                if (!IsAboutZero(wayLength) && kind == Shape::kSphere && fixed.mKind == FixedPose::kFits &&
+                    (hasNormal & 1) && IsAboutZero(sweep.mDistance)) {
                     // it did not get anywhere: again with a gap
                     TSharedPtr<Shape> wider((TSharedPtr<Shape>&&)MakeWiderShape(body, kRoomGap));
                     if (wider.mPtr) {
@@ -414,7 +399,7 @@ ShapeStep MoveShape(ShapeDriver* driver, World* world, Body* body, Pose* wanted,
                 sweep.mHits.Clear();
                 AddHits(&fixed.mHits, &sweep.mHits);
             } else if (fixed.mKind == FixedPose::kMoved) {
-                pos = {fixed.mPose.m[0][3], fixed.mPose.m[1][3], fixed.mPose.m[2][3]};
+                pos = PositionOf(fixed.mPose);
                 rot = RotationToQuat(&fixed.mPose);
             }
             fixed.mHits.Free();
@@ -449,7 +434,7 @@ ShapeStep MoveShape(ShapeDriver* driver, World* world, Body* body, Pose* wanted,
         time = 0.0f;
     } else {
         *wanted = end.mPose;
-        if (end.mState != kFree && !IsSmall(end.mWayLength)) {
+        if (end.mState != kFree && !IsAboutZero(end.mWayLength)) {
             time = end.mTimePart * dt;
             if (hits->mHits.mCount) {
                 Deflection deflection = Deflect(body, wanted, hits, a4, time);
@@ -465,7 +450,7 @@ ShapeStep MoveShape(ShapeDriver* driver, World* world, Body* body, Pose* wanted,
             if (motion->mIsGrounded != 1) {
                 if (hits->mHits.mCount)
                     UpdateGrounded(world, body, hits);
-            } else if (!IsSmall(time)) {
+            } else if (!IsAboutZero(time)) {
                 GroundStep ground = FindGround(driver, world, body);
                 UpdateGrounded(world, body, &ground.mEnd.mHits);
                 if ((motion->mSurface.mUnk10 & gSteppingLayers) && ground.mEnd.mHits.mHits.mCount)
@@ -483,8 +468,7 @@ ShapeStep MoveShape(ShapeDriver* driver, World* world, Body* body, Pose* wanted,
         f32 height = (f32)(motion->mPos[1] - motion->mOrigin[1]);
         if (height - (groundMotion.y + lastHeight) < kMinusSmall) {
             Vec3& velocity = motion->mVelocity;
-            if (!(__builtin_fabsf(velocity.x) < kFloatEpsilon && __builtin_fabsf(velocity.y) < kFloatEpsilon &&
-                  __builtin_fabsf(velocity.z) < kFloatEpsilon)) {
+            if (!IsSmall(velocity, kFloatEpsilon)) {
                 velocity = {0.0f, 0.0f, 0.0f};
                 motion->mChanged |= MotionState::kVelocity;
             }

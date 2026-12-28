@@ -5,8 +5,6 @@
 #include "memory/Alloc.h"
 #include "util/Opaque.h"
 
-void Free(void* ptr);  // 0x7100002A38
-
 // the shared null object, addressed directly here
 
 struct SharedItem {

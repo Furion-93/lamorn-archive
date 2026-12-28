@@ -1,11 +1,7 @@
 // Clear of an inline array of 16-byte items that each hold a reference at +0x08. Names are guesses.
 #include "util/RefCounted.h"
 #include "util/Opaque.h"
-
-struct RefItem {
-    u64 mKey;
-    TRef<RefCounted> mRef;  // 0x08
-};
+#include "util/RefItem.h"
 
 struct RefItems {
     s32 mCount;         // 0x00

@@ -1,6 +1,7 @@
 // Sets an optional slot entry (engaged flag +0x18) from an rvalue: assigns through Fn_71006AD7E0 when it
 // holds one already, otherwise move-constructs it. The moved-from entry is left empty (no slots, owner
 // gNullResource). Entry layout as SlotEntryRef (SlotEntryRef.cpp). Names are guesses.
+#include "util/PlacementNew.h"
 #include "util/RefCounted.h"
 
 struct EntrySlot;
@@ -33,10 +34,6 @@ struct SlotEntry {
 
 struct OptionalSlotEntry;
 void AssignSlotEntry(OptionalSlotEntry* self, SlotEntry* v) __asm__("Fn_71006AD7E0");
-
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
 
 struct OptionalSlotEntry {
     union {

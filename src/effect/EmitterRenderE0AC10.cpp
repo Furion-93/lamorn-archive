@@ -6,19 +6,16 @@
 
 #include "effect/ParticleRenderState.h"
 #include "effect/ParticleSystem.h"
+#include "math/VectorMath.h"
 #include "util/Heap.h"
+#include "util/VirtualSlots.h"
 
 extern const u8 kContextVtbl[] __asm__("g_7101788140");     // 0x7101788140
 extern const f64 kSecondsPerTick __asm__("g_71013BF338");   // 0x71013BF338, 1 / 60
 extern const f32 kDefaultColor[4] __asm__("g_71013CE4C0");  // 0x71013CE4C0, {0, 0, 0, 1}
 extern const NodeOffset kNoOffset __asm__("g_71013C2E88");  // 0x71013C2E88, zeros
 
-struct EffectOwnerRef {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
+struct EffectOwnerRef : VirtualSlots<5> {
     virtual bool HasValue();  // 0x28
 
     u8 _08[0x58 - 8];
@@ -52,7 +49,6 @@ using namespace particle;
 
 #define INLINE [[gnu::always_inline]] inline
 
-INLINE f32 LengthSq(const Vec3& v) { return v.y * v.y + v.x * v.x + v.z * v.z; }
 INLINE f32 AtLeast0(f32 x) { return x < 0.0f ? 0.0f : x; }
 // p + (q - p) * t
 INLINE void MoveTowards(Vec3* p, const Vec3& q, f32 t) {
@@ -236,7 +232,7 @@ INLINE f32 StretchHead(Swoosh* self, SwooshRenderData* data, f32 length) {
     f32 stretch = 0.0f;
     if (points[before].mIsAlive && points[head].mIsAlive) {
         Vec3 way = points[head].mPos - points[before].mPos;
-        f32 lengthSq = LengthSq(way);
+        f32 lengthSq = LengthSquared(way);
         points[head].mPos = self->mEmitPos;
         if (lengthSq > 0.0f) {
             f32 lastLength = lengthSq * FastRsqrt(lengthSq);
@@ -301,7 +297,7 @@ INLINE f32 SmoothEnds(Swoosh* self, const GraphContext& ctx, SwooshRenderData* d
     Vec3 way = self->mEmitPos - self->mPoints[self->mHead].mPos;
     f32 stretch = 0.0f;
     f32 headSubFrame = 0.0f;
-    f32 lengthSq = LengthSq(way);
+    f32 lengthSq = LengthSquared(way);
     f32 length = lengthSq <= 0.0f ? 0.0f : lengthSq * FastRsqrt(lengthSq);
     if (!(length <= 0.0f)) {
         if (TextureStaysAtPoints(self))

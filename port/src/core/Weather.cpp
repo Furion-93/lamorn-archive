@@ -136,11 +136,16 @@ void Forecast::Step(float seconds, int setting, bool outside, bool calm, const C
         by = seconds / 12, quick = seconds / 5;
         if (mPower <= 0) mKind = kClear, mAfterStorm = true, mLeft = (60 + 90 * Random()) * (climate.often == 0 ? 2.0f : climate.often == 2 ? 0.4f : 1.0f);
     }
+    if (mGuest) {  // from its edge on more and more, never so dense that he cannot be seen
+        const float over = 0.55f * (1 - Smooth(250, 750, std::hypot(mAt[0] - mGuestAt[0], mAt[1] - mGuestAt[1])));
+        if (over > 0) to = Mix(to, kInfo[kSandstorm].look, over), by = seconds / 12, quick = seconds / 6;
+    }
+    const bool shows = setting || mGuest || mLook.sand > 0.01f;
     mLook.cloud = Toward(mLook.cloud, to.cloud, by), mLook.haze = Toward(mLook.haze, to.haze, by), mLook.sand = Toward(mLook.sand, to.sand, quick);
     mLook.rain = Toward(mLook.rain, to.rain, quick), mLook.wind = Toward(mLook.wind, to.wind, quick);
     mWet = Toward(mWet, mLook.rain > 0.3f ? 1.0f : 0.0f, seconds * (mLook.rain > 0.3f ? mLook.rain / 25 : (1 + 4 * mLook.sand) / kDries));
     if (!setting) mWet = 0;
-    mOpen = Toward(mOpen, outside && setting ? 1.0f : 0.0f, seconds / kDoor);
+    mOpen = Toward(mOpen, outside && shows ? 1.0f : 0.0f, seconds / kDoor);
     mCalm = Toward(mCalm, calm ? 1.0f : 0.0f, seconds / kDoor);
     mDrift += seconds * (2 + 26 * mLook.wind);
     if (mDrift > 65536) mDrift -= 65536;  // the noise repeats there
@@ -254,6 +259,7 @@ std::atomic<float> gWind{0}, gRain{0}, gWet{0};
 std::atomic<bool> gRains{false};  // somewhere in the desert
 float gWall = 0, gWallAge = 0;     // the storm of Wall, and the seconds since
 float gHer[2] = {};               // the world's thread only
+struct { bool on; float x, z; } gGuest = {};  // also
 std::atomic<int> gThunder{0};
 std::atomic<float> gThunderAway{1000};
 std::atomic<int64_t> gAlive{-100000};  // when the world last told of itself: for the sound, which fades
@@ -270,6 +276,8 @@ void Hold() {
 }
 void Wall(float strength) { gWall = std::clamp(strength, 0.0f, 1.0f), gWallAge = 0; }
 bool Rains() { return gWet > 0 || gRains; }
+void Guest(bool on, float x, float z) { gGuest = {on, x, z}; }
+
 void Update(float seconds, bool outside, bool calm, float sun) {
     gAlive = Now();
     gStep = seconds;
@@ -278,6 +286,7 @@ void Update(float seconds, bool outside, bool calm, float sun) {
     static int told = -1;
     const int setting = settings::Value(settings::Weather);
     forecast.At(gHer[0], gHer[1]);
+    forecast.Guest(gGuest.on, gGuest.x, gGuest.z);
     forecast.Step(seconds, setting, outside, calm, {sun, settings::Value(settings::WeatherOften)});
     time = std::fmod(time + std::clamp(seconds, 0.0f, 0.25f), 4096.0f);
     Look l = forecast.Now();

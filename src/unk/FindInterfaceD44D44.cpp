@@ -1,6 +1,7 @@
 // Walks a list of components, asks each for interface 2 and lets the first one whose component
 // accepts the key produce the result; an empty result otherwise. Names are guesses.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
 struct Result {
     u64 unk00[4];
@@ -17,14 +18,7 @@ struct Interface {
     virtual Result Get(const void* key);  // +0x10
 };
 
-struct Component {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
+struct Component : VirtualSlots<7> {
     virtual bool Accepts(const void* key);  // +0x38
     virtual void Unk40();
     virtual void Unk48();

@@ -7,6 +7,7 @@
 // Status M: hand-made states (tools/synth/ReleaseSlots960698.py, equiv --real --no-step-in): REAL-EQUAL, 99 % / 99 % in
 // 48 states; a broken slot key reset and a broken config copy are caught.
 #include "ai/NaniteArms.h"
+#include "game/ComponentTypes.h"
 #include "unk/ParamSet.h"
 
 bool IsNotReady(EntityBase* arm) __asm__("Fn_7100960B88");
@@ -44,7 +45,7 @@ bool SetGroupActions(NaniteArms* self, EntityWorld* world, u32 group, bool force
         const ParamSet* components = ((ParamUser*)e)->mParams;
         if (!components)
             continue;
-        u32 armHandle = components->GetCounted(kNaniteArmClass);
+        u32 armHandle = components->GetCounted(kTypeNaniteArm);
         if (armHandle == kNullHandle)
             continue;
         EntityBase* arm = world->mEntries[SlotOf(armHandle)].mEntity;

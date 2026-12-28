@@ -1,13 +1,9 @@
-// Tells the first target (+0x48, value +0x40, vtable +0x10) whether the object is busy: only objects of
-// kind 0xD8 (+0x1C & 0xF8) can be, when one of their counters (+0xC8, +0xC0 of them) is set or their
+// Tells the first target (+0x48, value +0x40, vtable +0x10) whether the object is busy: only active
+// objects can be, when one of their counters (+0xC8, +0xC0 of them) is set or their
 // owner's flag (+0x30 -> +0x50) is. Same object layout as Obj4358AC (Activate4358AC.cpp). Names are guesses.
+#include "game/ComponentState.h"
 #include "types.h"
-
-struct Target {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Set(void* value, bool flag);  // +0x10
-};
+#include "unk/NotifyTarget.h"
 
 struct Owner {
     u8 _00[0x50];
@@ -16,7 +12,7 @@ struct Owner {
 
 struct Object {
     u8 _00[0x1C];
-    u8 mKind;  // 0x1C
+    u8 mFlags;  // 0x1C
     u8 _1D[0x30 - 0x1D];
     Owner* mOwner;  // 0x30
     u8 _38[0x40 - 0x38];
@@ -30,7 +26,7 @@ struct Object {
 };
 
 static inline bool IsBusy(const Object* o) {
-    if ((o->mKind & 0xF8) != 0xD8)
+    if (!IsActiveState(o->mFlags))
         return false;
     for (const s32 *it = o->mCounters, *end = it + o->mCounterCount; it != end; ++it)  // cold
         if (*it != 0)

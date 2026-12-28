@@ -11,12 +11,13 @@
 #include <arm_neon.h>
 
 #include "game/EntityWorld.h"
+#include "math/MatrixMath.h"
 #include "math/Types.h"
+#include "math/VectorMath.h"
 #include "physics/Raycast.h"
+#include "util/CString.h"
 #include "util/HeapArray.h"
 #include "util/RefCounted.h"
-
-extern "C" void* memcpy(void* dst, const void* src, size_t n);
 
 using Vec3 = AudioVec3;
 struct Box {
@@ -175,12 +176,12 @@ bool FindGround(GroundDecals* self, phys::World* physics, const BodyCandidates* 
     if (__builtin_fabsf(hit->mNormal.y) < kMinNormalY)
         return false;
     f32 t = hit->mDistance;
-    Vec3 way = {t * segment->mDir.x, t * segment->mDir.y, t * segment->mDir.z};
-    Vec3 pos = {way.x + segment->mStart.x, way.y + segment->mStart.y, way.z + segment->mStart.z};
+    Vec3 way = t * segment->mDir;
+    Vec3 pos = way + segment->mStart;
     memcpy(frame, &kIdentity, sizeof(Matrix34));
     Plane plane;
     plane.n = hit->mNormal;
-    plane.d = pos.x * hit->mNormal.x + pos.y * hit->mNormal.y + pos.z * hit->mNormal.z;
+    plane.d = Dot(pos, hit->mNormal);
     return PlaceOnPlane(&self->mDecalBounds, &plane, frame);
 }
 
@@ -220,7 +221,7 @@ INLINE void AddPatchOfEverySurface(GroundDecals* self, CastHits* hits, const Vec
         const Vec3* first = GetFirstPoint(surface, hits);
         Plane plane;
         plane.n = (const Vec3&)surface->mNormal;
-        plane.d = first->x * surface->mNormal.x + first->y * surface->mNormal.y + first->z * surface->mNormal.z;
+        plane.d = Dot(*first, surface->mNormal);
         GroundPatch* same = patches.mData;
         for (GroundPatch* last = same + patches.mCount; same != last; same++) {
             if (IsSamePlane(&plane, same, kSamePlaneTolerance))
@@ -244,7 +245,7 @@ INLINE void AddPatchOfEverySurface(GroundDecals* self, CastHits* hits, const Vec
 
 // One patch in the plane of the ground, with the contact points near to it
 INLINE void AddOnePatch(GroundDecals* self, const CastHits& hits, const Vec3& pos, const Vec3& up, f32 thickness) {
-    f32 d = pos.x * up.x + pos.y * up.y + pos.z * up.z;
+    f32 d = Dot(pos, up);
     BoxWithoutMaxZ box = kEmptyBoxWithoutMaxZ;
     f32 maxZ = kLowest;
     s32 count = hits.mPoints.mCount;
@@ -254,7 +255,7 @@ INLINE void AddOnePatch(GroundDecals* self, const CastHits& hits, const Vec3& po
         float32x4_t max4 = vcombine_f32(maxXY, vset_lane_f32(kLowest, vdup_n_f32(0.0f), 0));
         for (s32 i = count; i != 0; i--) {
             const Vec3* point = (const Vec3*)&hits.mPoints.mData[count - i];
-            if (__builtin_fabsf(up.x * point->x + up.y * point->y + up.z * point->z - d) <= thickness) {
+            if (__builtin_fabsf(Dot(up, *point) - d) <= thickness) {
                 float32x2_t xy = vld1_f32(&point->x);
                 maxXY = vmax_f32(maxXY, xy);
                 float32x4_t p = vcombine_f32(xy, vcreate_f32((u64) __builtin_bit_cast(u32, point->z)));
@@ -368,8 +369,8 @@ void UpdateGroundDecals(GroundDecals* self, EntityWorld* world) {
     }
     memcpy(&frame, &placed.mMtx, sizeof(Matrix34));
     f32 ownerHeight = bounds.mMax.y - bounds.mMin.y;
-    Vec3 pos = {frame.m[0][3], frame.m[1][3], frame.m[2][3]};
-    Vec3 axis = {frame.m[0][2], frame.m[1][2], frame.m[2][2]};
+    Vec3 pos = PositionOf(frame);
+    Vec3 axis = ForwardOf(frame);
     Vec3 up;
     NormalizeSafely(&up, &axis);
 

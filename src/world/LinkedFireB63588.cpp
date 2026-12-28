@@ -8,7 +8,6 @@
 extern u32 gShieldState __asm__("g_7101A92B50");  // 0x7101A92B50
 extern u32 gHitState __asm__("g_7101A92B40");  // 0x7101A92B40
 
-static constexpr u32 kShieldLink = 0x47DD70D9;
 
 struct EntityPlace {
     u8 _00[0x38];
@@ -34,7 +33,7 @@ void OnShieldHit(ShieldedComponent* self, EntityWorld* world, u32 handle)
 // 0x7100B63588
 void OnShieldHit(ShieldedComponent* self, EntityWorld* world, u32 handle) {  // hot
     self->mUnk484 = 0;
-    if (!FindFirstLinked(self, world, gShieldState, kShieldLink, kTypeDamageShield))
+    if (!FindFirstLinked(self, world, gShieldState, kBehaviorClass, kTypeDamageShield))
         return;
     self->mHasShield = true;
     {

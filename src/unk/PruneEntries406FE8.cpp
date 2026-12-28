@@ -1,5 +1,6 @@
 // What a component does when it is activated and nothing else is to be done: it drops the links that are not kept.
 // Names are guesses.
+#include "game/ComponentState.h"
 #include "ui/ComponentLinks.h"
 #include "util/Opaque.h"
 
@@ -16,7 +17,7 @@ void Activate(CEntityComponent* self) {
     ComponentLink* link = def->mLinks.mData;  // warm 10
 #pragma nounroll
     do {
-        if (!(link->mFlags & 2))  // warm 10
+        if (!(link->mFlags & ComponentLink::kKept))  // warm 10
             link = def->mLinks.Erase(link, link + 1);  // cold
         else
             ++link;  // warm 10
@@ -34,12 +35,12 @@ void ActivateAndStart(CEntityComponent* self, StateContext* ctx) {
         ComponentLink* link = def->mLinks.mData;  // warm 10
 #pragma nounroll
         do {
-            if (!(link->mFlags & 2))  // warm 10
+            if (!(link->mFlags & ComponentLink::kKept))  // warm 10
                 link = def->mLinks.Erase(Opaque(link), Opaque(link) + 1);  // cold
             else
                 ++link;  // warm 10
         } while (link != def->mLinks.mData + def->mLinks.mCount);  // warm 10
     }
-    if ((self->mFlags & 0xF8) == 0xD8)  // hot 20000
+    if (IsActiveState(self->mFlags))  // hot 20000
         Start(self, ctx);  // warm 10
 }

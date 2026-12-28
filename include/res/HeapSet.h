@@ -5,6 +5,7 @@
 // Release at +0x20).
 #include "util/Heap.h"
 #include "util/String.h"
+#include "util/VirtualSlots.h"
 
 class ManagedHeap {
 public:
@@ -23,22 +24,8 @@ public:
     virtual void Update(f32 dt);  // +0x68
 
     // an object a pending free waits for
-    class PendingObject {
+    class PendingObject : public VirtualSlots<14> {
     public:
-        virtual void Unk00();
-        virtual void Unk08();
-        virtual void Unk10();
-        virtual void Unk18();
-        virtual void Unk20();
-        virtual void Unk28();
-        virtual void Unk30();
-        virtual void Unk38();
-        virtual void Unk40();
-        virtual void Unk48();
-        virtual void Unk50();
-        virtual void Unk58();
-        virtual void Unk60();
-        virtual void Unk68();
         virtual bool IsBusy();  // +0x70
     };
 

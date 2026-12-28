@@ -1,17 +1,10 @@
 // Small helpers without a better home. Names are guesses.
 #include "util/RefCounted.h"
 #include "util/Opaque.h"
+#include "util/VirtualSlots.h"
 
-class SlotLookup {
+class SlotLookup : public VirtualSlots<8> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
     virtual u32* FindSlot(u64 key);  // 0x40
 };
 

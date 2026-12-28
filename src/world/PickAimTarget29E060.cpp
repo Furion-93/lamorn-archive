@@ -7,12 +7,14 @@
 // 0x710029E290:1,0x710029E44C:1,0x710029E2E4:1,0x710029E1C0:0.
 #include "ai/AiEntity.h"
 #include "camera/View.h"
+#include "math/CMath.h"
 #include "math/Constants.h"
+#include "math/MatrixMath.h"
+#include "math/Near.h"
 #include "math/Types.h"
+#include "math/VectorMath.h"
 #include "util/FastMath.h"
 #include "util/Product.h"
-
-extern "C" f32 acosf(f32 x);
 
 struct LookPoint {
     Vec3 mPos;    // 0x00
@@ -119,7 +121,7 @@ s32 FindBestInteraction(EntityWorld* world, PlayerEntity* player, const SearchPr
     Vec3 here = player->mTransform->mPos;
     const Matrix34* view = &((CameraEntity*)world->mEntries[SlotOf(*handle)].mEntity)->mTransform->mMatrix;
     s32 mode = props->mMode;
-    Vec3 fwd = {view->m[0][2], view->m[1][2], view->m[2][2]};
+    Vec3 fwd = ForwardOf(*view);
     Bucket* bucket = table->mBuckets;
     Bucket* end = bucket + n;
     Interaction* node = nullptr;
@@ -131,7 +133,7 @@ s32 FindBestInteraction(EntityWorld* world, PlayerEntity* player, const SearchPr
         return -1;
     s32 best = -1;
     f32 bestScore = -3.4028235e38f;
-    f32 fwdSq = fwd.y * fwd.y + fwd.x * fwd.x + fwd.z * fwd.z;
+    f32 fwdSq = LengthSquared(fwd);
     Interaction** link = &bucket->mHead->mFirst;
     for (;;) {
         Interaction* cur = node;
@@ -178,9 +180,9 @@ s32 FindBestInteraction(EntityWorld* world, PlayerEntity* player, const SearchPr
                         }
                         f32 len = FastSqrt(vx * vx + vy * vy + vz * vz);
                         f32 turn = 0.0f;
-                        if (fwdSq > 0.0f && len > 1.1920929e-7f) {
+                        if (fwdSq > 0.0f && len > kFloatEpsilon) {
                             f32 fwdLen = FastSqrt(fwdSq);
-                            if (fwdLen > 1.1920929e-7f)
+                            if (fwdLen > kFloatEpsilon)
                                 turn =
                                     acosf(Clamp((fwd.x * vx + fwd.y * vy + fwd.z * vz) / (len * fwdLen), -1.0f, 1.0f));
                         }

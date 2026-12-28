@@ -1,6 +1,7 @@
 // Forwards to Fn_71001B5378 for a part of a larger target: the offset, from the start of the part or from its current
 // place, becomes one from the start of the target. Names are guesses.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
 struct Result {
     u8 mData[0x18];
@@ -14,14 +15,7 @@ Result Run1B5378(void* a0, u64 a1, u64 a2, u64 a3, u32 mode, u64 offset, u32 a6,
 // what an offset counts from
 enum OffsetMode : u32 { kFromStart = 0, kFromCurrent = 1 };  // others: the start, without the offset
 
-struct Object {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
+struct Object : VirtualSlots<7> {
     virtual u64 GetCurrentOffset();  // 0x38
 
     void* mTarget;  // 0x08

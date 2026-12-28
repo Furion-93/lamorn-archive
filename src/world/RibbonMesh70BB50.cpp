@@ -5,6 +5,7 @@
 // Status M: hand-made states (tools/synth/RibbonMesh70BB50.py, equiv --real --no-step-in): no difference at 85 % / 75
 // % in 64 states (weak notes only on the stack behind the arrays), 22/24 mutations noticed. Fn_710070C780 (W) counts
 // s0-s7 as read, so the bounds' max z is left in s1 before the call as in the original.
+#include "math/VectorMath.h"
 #include "util/Product.h"
 #include "world/PathMesh.h"
 
@@ -42,20 +43,20 @@ enum Material : u32 { kUpper = 0, kEdge = 1, kLower = 2 };
             frame.mUp = kUp;
             AudioVec3 pos = GetPathPosition(mover, distance);
             AudioVec3 middle = {pos.x - down0, pos.y - down, pos.z - down0};
-            AudioVec3 half = {halfWidth * frame.mSide.x, halfWidth * frame.mSide.y, halfWidth * frame.mSide.z};
-            vertices.Push({middle.x - half.x, middle.y - half.y, middle.z - half.z});
-            vertices.Push({half.x + middle.x, half.y + middle.y, half.z + middle.z});
+            AudioVec3 half = halfWidth * frame.mSide;
+            vertices.Push(middle - half);
+            vertices.Push(half + middle);
             distance = partLength + distance;
         }
         // the end, where the parts may not come to exactly
         AudioVec3 dir = GetPathDirection(mover, length);
         AudioVec3 side = GetSide(&dir, &frame.mSide, &frame.mUp);
         AudioVec3 pos = GetPathPosition(mover, length);
-        AudioVec3 half = {halfWidth * side.x, halfWidth * side.y, halfWidth * side.z};
+        AudioVec3 half = halfWidth * side;
         AudioVec3 middle = {pos.x - down0, pos.y - down, pos.z - down0};
-        AudioVec3 v = {middle.x - half.x, middle.y - half.y, middle.z - half.z};
+        AudioVec3 v = middle - half;
         PushVec3(&vertices, &v);
-        v = {half.x + middle.x, half.y + middle.y, half.z + middle.z};
+        v = half + middle;
         PushVec3(&vertices, &v);
         down = down + drop;
         if (!wasUpper)

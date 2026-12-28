@@ -1,8 +1,7 @@
 // Constructor: vtable 0x71017DF7C8, an empty name, 0x30 zero bytes, the default 20-byte id (0x50)
 // and 0xE zero bytes from 0x64. Names are guesses.
+#include "ui/HudMessage.h"
 #include "util/DefaultId20.h"
-
-extern u8 vt_HudMessageText[] __asm__("g_71017DF7C8");  // 0x71017DF7C8, vtable
 
 struct Name {
     const char* mText;  // 0x00

@@ -3,6 +3,7 @@
 #include "math/Directions.h"
 #include "math/Transform.h"
 #include "math/Types.h"
+#include "math/VectorMath.h"
 
 extern const u32 kCrc32Table[256];  // 0x71013C416C
 extern const f32 kMicrosPerSecond __asm__("g_71013BEACC");  // 1e6
@@ -50,7 +51,7 @@ Vec3 BoxCenter(const Box* b) __asm__("_Z15BoxCenter048F28PK9Box048F28");  // 0x7
 // 0x7100048F28
 Vec3 BoxCenter(const Box* b) {
     Vec3 s = {b->min[0] + b->max[0], b->min[1] + b->max[1], b->min[2] + b->max[2]};
-    return {s.x * 0.5f, s.y * 0.5f, s.z * 0.5f};
+    return s * 0.5f;
 }
 
 u32 Crc32String(const char* str) __asm__("_Z17Crc32String304C98PKc");  // 0x7100304C98

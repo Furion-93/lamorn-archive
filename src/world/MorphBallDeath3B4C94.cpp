@@ -12,13 +12,13 @@
 #include "game/ComponentTypes.h"
 #include "game/GameVariables.h"
 #include "game/MorphBall.h"
+#include "math/CMath.h"
+#include "math/Near.h"
 #include "math/Vectors.h"
 #include "physics/Physics.h"
 #include "util/FastMath.h"
 
 extern "C" NOCAPTURE void* memcpy(void* dst, const void* src, size_t size);
-extern "C" f64 acos(f64);
-extern "C" f64 sin(f64);
 
 extern const u32 kNoLayers __asm__("g_71013D20EC");          // 0
 extern const f32 kCos10 __asm__("g_71013BE54C");             // 0.9848
@@ -238,7 +238,7 @@ void UpdateMorphBallEffects(MorphBall* self, EntityWorld* world, f32 dt) __asm__
     Quat& kept = self->mStraightRotation;
     bool& has = self->mHasStraightRotation;
     if (straight) {
-        if (__builtin_fabsf(weight - 1.0f) < kEpsilon) {
+        if (IsNear(weight, 1.0f, kEpsilon)) {
             kept = RotationToQuat(pose);
             if (!has)
                 has = true;
@@ -269,10 +269,10 @@ void UpdateMorphBallEffects(MorphBall* self, EntityWorld* world, f32 dt) __asm__
             phys::Body* ground = physics->Find(ph);
             if (!ground) {
                 prev.mHas = false;
-                self->mGround = 0xFFFFFFFF;
+                self->mGround = kNullHandle;
             } else {
                 phys::Vec3 now = ground->mNow.LocalPos();
-                Vec3 p = {now.x, now.y, now.z};
+                Vec3 p = now;
                 if (prev.mHas && self->mGround == ph) {
                     Vec3 q = prev.mValue;
                     if (!(__builtin_fabsf(p.x - q.x) < kNotMoved && __builtin_fabsf(p.y - q.y) < kNotMoved &&
@@ -340,7 +340,7 @@ void UpdateMorphBallEffects(MorphBall* self, EntityWorld* world, f32 dt) __asm__
     if (!other.mIsWanted) {
         if (shown) {
             f32 time = self->mTrailOverrideTime - step;
-            time = 0.0f - time >= 0.0f ? 0.0f : time;
+            time = Max(0.0f, time);
             self->mTrailOverrideTime = time;
             if (__builtin_fabsf(time) < kEpsilon) {
                 shown = false;
@@ -364,7 +364,7 @@ void UpdateMorphBallEffects(MorphBall* self, EntityWorld* world, f32 dt) __asm__
             }
         }
         f32 time = step + self->mTrailOverrideTime;
-        self->mTrailOverrideTime = time - MorphBall::kFadeTime >= 0.0f ? MorphBall::kFadeTime : time;
+        self->mTrailOverrideTime = Min(time, MorphBall::kFadeTime);
     }
 }
 
@@ -403,7 +403,7 @@ void UpdateMorphBallEffects(MorphBall* self, EntityWorld* world, f32 dt) {
         }
         if (any) {
             f32 v = step + self->mStraightTime;
-            straightTime = v - MorphBall::kFadeTime >= 0.0f ? MorphBall::kFadeTime : v;
+            straightTime = Min(v, MorphBall::kFadeTime);
             self->mStraightTime = straightTime;
             showsTrail = true;
         }
@@ -411,22 +411,22 @@ void UpdateMorphBallEffects(MorphBall* self, EntityWorld* world, f32 dt) {
     f32 fastTime;
     if (showsTrail) {
         f32 v = self->mFastTime - step;
-        fastTime = 0.0f - v >= 0.0f ? 0.0f : v;
+        fastTime = Max(0.0f, v);
     } else {
         f32 v = self->mStraightTime - step;
-        v = 0.0f - v >= 0.0f ? 0.0f : v;
-        straightTime = v - MorphBall::kFadeTime >= 0.0f ? MorphBall::kFadeTime : v;
+        v = Max(0.0f, v);
+        straightTime = Min(v, MorphBall::kFadeTime);
         self->mStraightTime = straightTime;
         Vec3 l = velocity;
-        f32 len = FastSqrt(l.y * l.y + l.x * l.x + l.z * l.z);
+        f32 len = FastSqrt(LengthSquared(l));
         if (len >= self->mProps->mFastSpeed) {
             fastTime = step + self->mFastTime;
         } else {
             f32 v2 = self->mFastTime - step;
-            fastTime = 0.0f - v2 >= 0.0f ? 0.0f : v2;
+            fastTime = Max(0.0f, v2);
         }
     }
-    fastTime = fastTime - MorphBall::kFadeTime >= 0.0f ? MorphBall::kFadeTime : fastTime;
+    fastTime = Min(fastTime, MorphBall::kFadeTime);
     self->mFastTime = fastTime;
     f32 trailWeight = vec::Clamp01(straightTime + straightTime);
     f32 fastWeight = vec::Clamp01(fastTime + fastTime);

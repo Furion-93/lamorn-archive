@@ -1,8 +1,8 @@
 // Destroys the member at +8 of each 0x58-byte element of an array, then frees the array.
 // Names are guesses.
+#include "memory/Alloc.h"
 #include "types.h"
 
-void Free(void* ptr);  // 0x7100002A38
 void DestroyMember(void* p) __asm__("Fn_7100019F00");
 
 struct Elem {

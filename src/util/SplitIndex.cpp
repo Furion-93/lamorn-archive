@@ -1,24 +1,17 @@
 // Reads from a buffer first and hands the rest of the request to a second reader. Names are guesses.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
-struct SplitTarget {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual bool Unk20(void* a, s32 size, void* b);
+struct SplitTarget : VirtualSlots<4> {
+    virtual bool Unk20(void* a, s32 size, void* b);  // +0x20
     virtual bool Unk28(void* a, s32 size, void* b);
     virtual bool Unk30(void* a, s32 size, void* b);
     virtual bool Unk38(void* a, s32 size, void* b);
     virtual bool Unk40(void* a, s32 size, void* b);
     virtual bool Unk48(void* a, s32 size, void* b);
 };
-struct SplitSource {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void GetSize(void* a, s32 size, s32* out);
+struct SplitSource : VirtualSlots<4> {
+    virtual void GetSize(void* a, s32 size, s32* out);  // +0x20
 };
 
 struct SplitOwner {

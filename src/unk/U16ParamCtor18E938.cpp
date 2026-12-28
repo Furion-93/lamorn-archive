@@ -1,8 +1,7 @@
 // Constructor of a parameter object holding a tagged u16 array copied from a source, a shared
 // reference and a default u16; the current value starts as the first array item. Names are guesses.
+#include "memory/Alloc.h"
 #include "types.h"
-
-void* AllocTagged(size_t size, int flags, int unk, size_t align, const char* tag, const void* heap);  // 0x71000223E4
 
 extern u8 gU16ParamVtbl[] __asm__("g_71017B0200");    // --- 0x71017B0200
 extern u8 gU16ParamSubVtbl[] __asm__("g_71017B0000"); // --- 0x71017B0000

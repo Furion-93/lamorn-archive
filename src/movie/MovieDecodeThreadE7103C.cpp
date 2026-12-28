@@ -4,11 +4,9 @@
 // Status M: the original keeps the member addresses (mutexes, event, condition) and the constants in
 // callee-saved registers / stack slots across the loop; clang rematerializes them (as in the property
 // readers, src/props/Props01348CD8.cpp). The vector growth is written out twice as in the original.
+#include "memory/Alloc.h"
 #include "movie/MovieDecoder.h"
-
-void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
-
-inline void* operator new(size_t, void* where) noexcept { return where; }
+#include "util/PlacementNew.h"
 
 // 0x7100E7103C
 s32 MovieDecoder::Run() {  // hot 2

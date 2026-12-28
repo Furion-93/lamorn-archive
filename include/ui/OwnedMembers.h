@@ -1,8 +1,7 @@
 #pragma once
 // Members of components that are freed with them. Names are guesses.
+#include "memory/Alloc.h"
 #include "types.h"
-
-void Free(void* ptr);  // 0x7100002A38
 
 // an object that belongs to the component and is deleted with it
 template <typename T>

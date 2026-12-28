@@ -2,10 +2,8 @@
 // from it (0x710052983C) and a holder (0x710007FA0C), then hands the holder's result to out. Names are
 // guesses.
 #include "util/Heap.h"
+#include "util/PlacementNew.h"
 #include "util/RefCounted.h"
-inline void* operator new(size_t, void* where) noexcept {
-    return where;
-}
 
 // a heap buffer that frees its memory only when owned
 struct OwnedBuf7F870 {

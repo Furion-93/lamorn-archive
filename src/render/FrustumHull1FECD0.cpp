@@ -59,13 +59,13 @@ inline AudioVec3 Corner(const Matrix34* view, const Matrix34* world, f32 x, f32 
 }
 
 inline AudioVec3 PushToPlane(const AudioVec3& p, const AudioVec3& eye, f32 length, const CuttingPlane* plane) {
-    AudioVec3 d = {p.x - eye.x, p.y - eye.y, p.z - eye.z};
+    AudioVec3 d = p - eye;
     AudioVec3 dir = {0.0f, 0.0f, 0.0f};
     if (CanNormalize(d))
         dir = NormalizedInline(d);
-    AudioVec3 push = {length * dir.x, length * dir.y, length * dir.z};  // not fused into the sum
-    AudioVec3 q = {p.x + push.x, p.y + push.y, p.z + push.z};
-    AudioVec3 seg = {q.x - p.x, q.y - p.y, q.z - p.z};
+    AudioVec3 push = length * dir;  // not fused into the sum
+    AudioVec3 q = p + push;
+    AudioVec3 seg = q - p;
     f32 along = vec::Dot(seg, plane->mNormal);
     f32 t = 1.0f;
     if (!(__builtin_fabsf(along) < kParallel)) {

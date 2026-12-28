@@ -153,19 +153,19 @@ inline EntityBase* FindTypedEntityOnce(EntityWorld* world, u32 handle, u32 type)
     return e;
 }
 
-// the type check through vtable slot +0x18 instead of GetTypeId (+0x10)
-struct EntityTypeSlot18 {
+// asked for its class (ComponentClassId in game/ComponentTypes.h), vtable slot +0x18, instead of its type (+0x10)
+struct EntityWithClass {
     virtual void Unk00();
     virtual void Unk08();
     virtual u32 Unk10();
-    virtual u32 GetTypeId18();  // +0x18
+    virtual u32 GetClassType();  // +0x18
 };
 
 // profile: _Z21FindTypedEntityOnce18P11EntityWorldjj
 inline EntityBase* FindTypedEntityOnce18(EntityWorld* world, u32 handle, u32 type) {
     EntityBase* e;
     if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||
-        !IsAlive(e) || ((EntityTypeSlot18*)e)->GetTypeId18() != type)
+        !IsAlive(e) || ((EntityWithClass*)e)->GetClassType() != type)
         e = nullptr;  // cold
     return e;
 }

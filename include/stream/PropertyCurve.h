@@ -1,10 +1,10 @@
 #pragma once
 // A property that is a curve (SoundCurve in audio/Curve.h): a value for every x, from keys. Names are guesses.
+#include "memory/Alloc.h"
 #include "stream/PropertyReaders.h"
 #include "util/Heap.h"
 
 struct ShapeArena;
-void Free(void* ptr);  // 0x7100002A38
 
 struct StreamCurve {
     ShapeArena* mArena;  // 0x00, null: the keys are on the heap

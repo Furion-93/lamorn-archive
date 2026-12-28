@@ -1,45 +1,27 @@
-// A sidestep: the entity named by parameter 0x97EE0FEA (of that type) has a vector at 0x688; when the
+// A sidestep: the entity named by parameter kTypePlayerLocomotion (of that type) has a vector at 0x688; when the
 // angle between it and dir is at least the threshold, out = origin moved sideways (perpendicular to dir
 // in the ground plane, away from that vector) by a distance that grows with dir's flat length and the
 // world's time step over the angle. Returns whether out was set. Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "game/ParamDefault.h"
+#include "math/CMath.h"
 #include "math/Constants.h"
+#include "math/Near.h"
 #include "math/Types.h"
 #include "util/FastMath.h"
 #include "util/Product.h"
+#include "world/TargetParams.h"
 
 // Status M (hand-made states, see below): equiv 38 %/39 % (the stubbed type check stops generated inputs); hand-made
 // states (tools/synth/Sidestep35F370.py, equiv --real --no-step-in): REAL-EQUAL 94 %/97 % in 12 states, a flipped side
 // test and a wrong scale are caught (DIFFERENT).
 
-extern "C" f32 acosf(f32 x);
-
-extern const u32 kParamDefault;    // 0x71013CE3C0
 extern const f32 kMinAngle __asm__("g_71013BEF18");
 extern const f32 kScale __asm__("g_71013BE478");
 extern const f32 kDivisor __asm__("g_71013BED30");
 
-struct Params {
-    u8 _00[0xB0];
-    u32* mValues;  // 0xB0
-    u8 _B8[0xE8 - 0xB8];
-    s32 mCount;  // 0xE8
-    u32* mKeys;  // 0xF0
-
-    u32 Get(u32 key) const {
-        const u32* result = &kParamDefault;
-        const u32* end = mKeys + mCount;
-        const u32* it = mKeys;
-        for (; it != end; ++it)
-            if (*it == key)
-                break;
-        if (it != end)
-            result = &mValues[it - mKeys];
-        return *result;
-    }
-};
-
-// type 0x97EE0FEA
+// type kTypePlayerLocomotion
 struct MovingPart {
     u8 _00[0x688];
     Vec3 mVelocity;  // 0x688
@@ -51,7 +33,7 @@ bool Sidestep(EntityWorld* world, const Params* params, const Vec3* origin, cons
 // 0x710035F370
 bool Sidestep(EntityWorld* world, const Params* params, const Vec3* origin, const Vec3* dir, Vec3* out) {
     f32 vx = 0.0f, vy = 0.0f, vz = 0.0f;
-    if (EntityBase* e = FindTypedEntity(world, params->Get(0x97EE0FEA), 0x97EE0FEA)) {
+    if (EntityBase* e = FindTypedEntity(world, params->Get(kTypePlayerLocomotion), kTypePlayerLocomotion)) {
         const Vec3& velocity = ((MovingPart*)e)->mVelocity;
         vx = velocity.x;
         vy = velocity.y;
@@ -62,10 +44,10 @@ bool Sidestep(EntityWorld* world, const Params* params, const Vec3* origin, cons
     f32 lenV2 = vy * vy + vx * vx + vz * vz;
     if (!(lenV2 > 0.0f))
         return false;
-    if (!(lenD > 1.1920929e-07f))
+    if (!(lenD > kFloatEpsilon))
         return false;
     f32 lenV = lenV2 * FastRsqrt(lenV2);
-    if (!(lenV > 1.1920929e-07f))
+    if (!(lenV > kFloatEpsilon))
         return false;
     f32 c = (dx * vx + vy * dy + dz * vz) / (lenD * lenV);
     if (-1.0f - c >= 0.0f)

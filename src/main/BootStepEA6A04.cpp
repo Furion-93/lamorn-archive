@@ -5,21 +5,14 @@
 #include "game/AssetRef.h"
 #include "main/GameSystem.h"
 #include "memory/Alloc.h"
+#include "nn/os.h"
+#include "util/CString.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
+#include "util/StaticGuard.h"
 #include "util/String.h"
 #include "util/UniquePtr.h"
-
-extern "C" void* memset(void* dst, int c, size_t n);
-extern "C" char* strncpy(char* dst, const char* src, size_t n);
-extern "C" int __cxa_guard_acquire(u64* guard);
-extern "C" void __cxa_guard_release(u64* guard);
-namespace nn::os {
-struct ReaderWriterLockType;
-u64 GetSystemTick();
-void AcquireReadLock(ReaderWriterLockType* lock);
-void ReleaseReadLock(ReaderWriterLockType* lock);
-}  // namespace nn::os
+#include "util/VirtualSlots.h"
 
 extern RefCounted gNullDirect __asm__("gNullResource");
 extern const s64 gTickFrequency __asm__("g_710182A048");
@@ -56,15 +49,7 @@ struct Handler7;
 struct Handler12;
 struct Handler1B;
 
-struct Item {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
-    virtual void V18();
-    virtual void V20();
-    virtual void V28();
-    virtual void V30();
-    virtual void V38();
+struct Item : VirtualSlots<8> {
     virtual bool IsReady();  // +0x40
 };
 struct ItemSlot {
@@ -84,19 +69,10 @@ struct ResourceSys {
     nn::os::ReaderWriterLockType* LockAt() { return (nn::os::ReaderWriterLockType*)((u8*)this + 0x80); }
 };
 
-struct AssetNames {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
-    virtual void V18();
-    virtual void V20();
+struct AssetNames : VirtualSlots<5> {
     virtual void* Find(const char* name);  // +0x28
 };
-struct BootAssetLoader {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
-    virtual void V18();
+struct BootAssetLoader : VirtualSlots<4> {
     virtual AssetRef Get(void* group);          // +0x20
     virtual AssetRef GetByName(const char* name);  // +0x28
     virtual void V30();
@@ -312,7 +288,7 @@ struct IniLoader {
 };
 
 [[gnu::always_inline]] static inline s64 Elapsed(u64 start) {
-    return (s64)(nn::os::GetSystemTick() - start) / gTickFrequency;
+    return (s64)(nn::os::GetSystemTick().value - start) / gTickFrequency;
 }
 
 [[gnu::always_inline]] static inline void Push(EventQueue* q, const Event& e) {
@@ -365,7 +341,7 @@ struct IniLoader {
 
 // the progress display gets the time left of this slice
 [[gnu::always_inline]] static inline bool LoadAssetGroup(AssetGroup* p, u64 start) {
-    u64 now = nn::os::GetSystemTick();
+    u64 now = nn::os::GetSystemTick().value;
     if (!p)
         return true;
     f32 left = (f32)(10000 - (s64)(now - start) / gTickFrequency) / kTicksPerSecond;
@@ -381,7 +357,7 @@ void BootStep(Boot* self, EventQueue* queue) __asm__("_Z14BootStepEA6A04P10BootE
 // scheduling differ.
 // 0x7100EA6A04
 void BootStep(Boot* self, EventQueue* queue) {
-    u64 start = nn::os::GetSystemTick();
+    u64 start = nn::os::GetSystemTick().value;
     if (Elapsed(start) > 9999)
         return;
     do {

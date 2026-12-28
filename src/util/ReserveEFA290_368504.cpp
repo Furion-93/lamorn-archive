@@ -1,10 +1,8 @@
 // Reserve of a {count, capacity, data} vector of Elem (operator new[] / Free; the old elements
 // are copied with CopyRange and not destroyed). Names are guesses.
 #include "types.h"
+#include "memory/Alloc.h"
 #include "util/HeapArray.h"
-
-void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
-void Free(void* ptr);                                              // 0x7100002A38
 
 struct Elem {
     u8 unk00[0x48];

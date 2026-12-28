@@ -1,13 +1,8 @@
 // Hands an owned object to the handler at +0x40, or deletes it when there is none. Names are guesses.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
-struct Owned {
-    virtual void UnkF00();
-    virtual void UnkF08();
-    virtual void UnkF10();
-    virtual void UnkF18();
-    virtual void UnkF20();
-    virtual void UnkF28();
+struct Owned : VirtualSlots<6> {
     virtual void Release();  // +0x30
 };
 
@@ -20,10 +15,7 @@ struct Ctx {
     u8* mData;  // 0x38
 };
 
-struct Handler {
-    virtual void UnkF00();
-    virtual void UnkF08();
-    virtual void UnkF10();
+struct Handler : VirtualSlots<3> {
     virtual void Begin(u8* data, u8* extra);  // +0x18
     virtual void UnkF20();
     virtual void UnkF28();

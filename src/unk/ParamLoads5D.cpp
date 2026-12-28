@@ -17,8 +17,8 @@ struct ParamBlock : ParamUser {
 void ParamBlock::Load() {  // hot
     const ParamSet& p = *mParams;
     mUnk118 = p.Lookup(kTypeMovement);
-    mUnk11C = p.Lookup(0xD5DCB013);
-    mUnk120 = p.Lookup(0x8BB84EB1);
+    mUnk11C = p.Lookup(kTypeDestination);
+    mUnk120 = p.Lookup(kTypeTurn);
     mUnk124 = p.Lookup(kTypeNavigation);
     mUnk128 = p.Lookup(kTypeTargeting);
 }

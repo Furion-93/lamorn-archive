@@ -1,8 +1,7 @@
 // Deletes every object of an owned pointer array (count, items), clearing each slot first, then frees the
 // item buffer. Names are guesses.
+#include "memory/Alloc.h"
 #include "types.h"
-
-void Free(void* ptr);  // 0x7100002A38
 
 class Owned {
 public:

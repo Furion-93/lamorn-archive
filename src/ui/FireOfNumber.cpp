@@ -1,8 +1,7 @@
 // Fires the connections of one state that are for the component's own number (FilteredConnections.h). Names are
 // guesses.
 #include "ui/FilteredConnections.h"
-
-extern u8 gNullBytes[] __asm__("g_7101825338");  // 0x7101825338, gNullResource; its size is not known here
+#include "util/NullBytes.h"
 
 struct NumberedComponent : CEntityComponent {
     u8 _28[0xB4 - 0x28];

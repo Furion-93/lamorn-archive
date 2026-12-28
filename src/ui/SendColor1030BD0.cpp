@@ -1,8 +1,8 @@
 // Component 0x0CE6F658: sends a state with four bytes, in the order 2, 3, 0, 1, as its value. The sender has no
 // reference. Whether they are a colour is a guess, as are the names.
+#include "memory/Alloc.h"
 #include "ui/SendStateFrom.h"
 
-void* operator new(size_t size, const char* tag, void* heap);  // 0x710001B840
 void SendStateWithArgs(CEntityComponent* self, StateId state, StateContext* ctx, SenderInfo* sender,
                        ConnectionArgs* args);  // 0x71004066E8
 

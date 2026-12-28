@@ -4,8 +4,6 @@
 #include "memory/Alloc.h"
 #include "util/Heap.h"
 
-void Free(void* ptr);  // 0x7100002A38
-
 template <typename T>
 struct ResizeArray {
     // OutOfLineFree: the caller calls the global Free instead of inlining the heap lookup

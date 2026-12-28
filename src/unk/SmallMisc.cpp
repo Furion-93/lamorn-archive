@@ -1,12 +1,9 @@
 // Small functions of range A. Names are guesses.
 #include "math/Types.h"
+#include "memory/Alloc.h"
+#include "nn/os.h"
+#include "util/CString.h"
 #include "util/Opaque.h"
-
-namespace nn::os {
-struct ReaderWriterLockType;
-void AcquireReadLock(ReaderWriterLockType* lock);
-void ReleaseReadLock(ReaderWriterLockType* lock);
-}  // namespace nn::os
 
 struct LockedIdTable {
     struct Entry {
@@ -131,12 +128,6 @@ void PresetState::Init(s32 preset) {
     mLast = -1;
 }
 
-namespace nn::os {
-struct MutexType;
-void LockMutex(MutexType* mutex);
-void UnlockMutex(MutexType* mutex);
-}  // namespace nn::os
-
 extern ENGINE_API u8 (*gLockedQueryFn)(void* arg, void* data);  // through the GOT entry 0x7101823688
 
 struct LockedQuery {
@@ -236,8 +227,6 @@ const U32Pair* LowerBoundPair(const U32Pair* first, const U32Pair* last, const U
     return first;
 }
 
-extern "C" void* memcpy(void* dst, const void* src, size_t size);
-
 struct U64List16Owner {
     u8 unk000[0xCB8];
     u16 mFlags;       // 0xCB8, 0x100: items changed
@@ -292,8 +281,6 @@ struct FreeRecordArray {
 
     void Destroy();  // 0x71001D5180
 };
-
-void Free(void* ptr);  // 0x7100002A38
 
 // 0x71001D5180
 void FreeRecordArray::Destroy() {

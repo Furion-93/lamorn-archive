@@ -2,11 +2,9 @@
 // Creates a 0xE8-byte node of kind 0x57 and fills it from a source (a1) and a context (a2): a small
 // array of up to four 16-byte entries, a 64-byte block, a pointer and an optional 64-byte block.
 // Returns {true, node}. Names are guesses.
+#include "memory/Alloc.h"
 #include "types.h"
-
-void* operator new(size_t size, const char* tag, void* heap);
-
-extern "C" void* memcpy(void* dst, const void* src, size_t n);
+#include "util/CString.h"
 
 struct Entry {
     u32 w[4];

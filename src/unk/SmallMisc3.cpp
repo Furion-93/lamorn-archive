@@ -1,14 +1,14 @@
 // Small unrelated functions (batch 3). Names are guesses.
 #include "game/ComponentTypes.h"
 #include "types.h"
+#include "game/ValueRange.h"
+#include "memory/Alloc.h"
 #include "util/DefaultId20.h"
 #include "util/Opaque.h"
 #include "util/OwnedObject.h"
+#include "util/VirtualSlots.h"
 
-struct VirtualChild {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
+struct VirtualChild : VirtualSlots<3> {
     virtual void Stop();  // vtable +0x18
 };
 
@@ -29,7 +29,6 @@ void StateOwner::StopChild() {
     }
 }
 
-void Free(void* ptr);  // 0x7100002A38
 void DeleteOwned(void** self) __asm__("Fn_710033E2A8");  // 0x710033E2A8
 struct ArrayBundle;
 void DestroyArrayBundle(ArrayBundle* b) __asm__("_ZN11ArrayBundleD1Ev");  // 0x71003B90C4
@@ -281,9 +280,6 @@ void OwnedPolyListAB1A24::Clear() {
     }
 }
 
-struct ValueRange;
-void ResetValueRange(ValueRange* r) __asm__("Fn_7100226710");  // 0x7100226710
-
 struct RangePairs {
     u8 mRangeA[0x30];   // 0x00, ValueRange
     u8 mBlockA[0x18];   // 0x30, 0x14 bytes copied from the default
@@ -374,11 +370,7 @@ bool RectList::Contains(const u8* pos) const {
     return false;
 }
 
-struct QueryResult {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
+struct QueryResult : VirtualSlots<4> {
     virtual void Run();  // +0x20
 };
 
@@ -388,19 +380,7 @@ struct QueryResultArg {
     virtual void Run(void* arg);  // +0x10
 };
 
-struct QueryTarget {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
+struct QueryTarget : VirtualSlots<12> {
     virtual bool Query(u32 kind, QueryResult** out);  // +0x60
 };
 

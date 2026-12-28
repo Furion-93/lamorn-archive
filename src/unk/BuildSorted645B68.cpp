@@ -5,10 +5,7 @@
 #include "memory/Alloc.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
-
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
+#include "util/PlacementNew.h"
 
 struct Header {
     u32 mKey;  // 0x00

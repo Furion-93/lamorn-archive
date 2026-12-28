@@ -3,25 +3,26 @@
 // perpendicular to both. The name is a guess.
 #include "audio/AudioVec.h"
 #include "math/Functions.h"
+#include "math/MinMax.h"
 #include "math/Transform.h"
+#include "math/VectorMath.h"
 
 // M: the default direction's constants are set per branch instead of once, float register choice
 // 0x710012CDEC
 Matrix34 LookAt(const AudioVec3* eye, const AudioVec3* target, const AudioVec3* up, f32 minLength) {  // hot
-    AudioVec3 way = {target->x - eye->x, target->y - eye->y, target->z - eye->z};
+    AudioVec3 way = *target - *eye;
     AudioVec3 forward;
     if (!IsFinite(way.x) || !IsFinite(way.y) || !IsFinite(way.z)) {
         forward = {0.0f, 0.0f, 1.0f};  // cold
-    } else if (way.x * way.x + way.y * way.y + way.z * way.z < kMinLengthSq) {
+    } else if (Dot(way, way) < kMinLengthSq) {
         forward = {0.0f, 0.0f, 1.0f};
     } else {
         forward = NormalizedInline(way);
     }
     f32 dot = up->x * forward.x + up->y * forward.y + up->z * forward.z;
-    dot = -1.0f - dot >= 0.0f ? -1.0f : dot;
-    dot = dot + -1.0f >= 0.0f ? 1.0f : dot;
+    dot = ClampSigned(dot);
     AudioVec3 along = {forward.x * dot, forward.y * dot, forward.z * dot};
-    AudioVec3 upright = {up->x - along.x, up->y - along.y, up->z - along.z};
+    AudioVec3 upright = *up - along;
     f32 length = FastSqrt(upright.y * upright.y + upright.x * upright.x + upright.z * upright.z);
     if (!(length > minLength)) {
         along = {forward.y * forward.x, forward.y * forward.y, forward.z * forward.y};                 // cold

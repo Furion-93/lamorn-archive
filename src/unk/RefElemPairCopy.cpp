@@ -1,17 +1,9 @@
 // Copy of up to two polymorphic elements that hold a RefCounted reference (base vtable 0x7101776380,
 // derived 0x71017763A0). Names are guesses.
+#include "unk/RefElem.h"
+#include "util/OptRefValue.h"
 #include "util/RefCounted.h"
 
-extern u8 gRefValueBaseVtbl[] __asm__("g_7101776380");  // 0x7101776380, base vtable
-extern u8 g_71017763A0[];                               // 0x71017763A0, derived vtable
-
-struct RefElem {
-    void* mVtbl;        // 0x00
-    u64 m08;            // 0x08
-    RefCounted* mRef;   // 0x10
-    u64 m18;            // 0x18
-    u32 m20;            // 0x20
-};
 static_assert(sizeof(RefElem) == 0x28);
 
 struct RefElemPair {

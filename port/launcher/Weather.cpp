@@ -22,7 +22,8 @@ using u8 = uint8_t;
 using u64 = uint64_t;
 
 bool mp4x_in_displays();  // Hud.cpp
-bool mp4x_bossrush_mood(port::nvn::Mood* mood);  // BossRush.cpp
+bool mp4x_bossrush_mood(port::nvn::Mood* mood);     // BossRush.cpp
+bool mp4x_bossrush_burst(port::nvn::Burst* burst);  // there
 int mp4x_bossrush_fence(port::challenges::Light* lines, int most);  // there
 
 extern "C" {
@@ -101,6 +102,8 @@ struct {
     float sun = 0;  // strength of the light shafts
     bool moody = false;  // the light of the boss rush's rest room
     port::nvn::Mood mood;
+    bool bursts = false;  // the last blow in the boss rush
+    port::nvn::Burst burst;
     port::biketune::Lamp lamp;  // the light at its front; strength 0: off
     int trail = 0;  // points of the light behind the bike
     uint32_t trailColour = 0;
@@ -126,6 +129,7 @@ void Draw(u8* context) {
     if (gNext.weather) port::nvn::DrawWeather(commands, gNext.view, gNext.shown);
     if (gNext.sun > 0) port::nvn::DrawLightShafts(commands, gNext.view, gNext.day ? gNext.sky.sun : kSun, gNext.sun);
     if (gNext.moody) port::nvn::DrawMood(commands, gNext.view, gNext.mood);
+    if (gNext.bursts) port::nvn::DrawBurst(commands, gNext.burst);
 }
 
 bool gOutside = false;
@@ -192,12 +196,12 @@ void GAME __wrap_fn_7100135F98(u8* self, u8* context, u8* params, void* a3, cons
             for (int i = 0; i < 3; i++) shown.sun[i] = gNext.day ? gNext.sky.sun[i] : kSun[i];
             if (gNext.day) shown.sunlight = 1 + (std::clamp(gNext.sky.sun[1] / 0.12f, 0.0f, 1.0f) - 1) * gNext.sky.amount;
             gNext.lamp = gNext.weather || gNext.day ? LampFor(gNext.weather ? shown.look : port::weather::Look{}, gNext.day ? gNext.sky : port::daytime::Sky{}) : port::biketune::Lamp{};
-            gNext.moody = mp4x_bossrush_mood(&gNext.mood);
+            gNext.moody = mp4x_bossrush_mood(&gNext.mood), gNext.bursts = mp4x_bossrush_burst(&gNext.burst);
             gNext.trail = port::biketune::TrailNow(gNext.points, &gNext.trailColour);
             port::challenges::Light (&own)[port::challenges::kLights] = reinterpret_cast<port::challenges::Light (&)[port::challenges::kLights]>(gNext.light);
             gNext.lights = port::challenges::Lights(own);
             gNext.lights += mp4x_bossrush_fence(gNext.light + gNext.lights, 4);
-            draw = gNext.weather || gNext.day || gNext.sun > 0 || gNext.trail || gNext.lights || gNext.moody;
+            draw = gNext.weather || gNext.day || gNext.sun > 0 || gNext.trail || gNext.lights || gNext.moody || gNext.bursts;
         }
     }
     gNext.context = draw ? context : nullptr;

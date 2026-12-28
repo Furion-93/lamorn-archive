@@ -6,7 +6,9 @@
 // the switch and the threshold loop, whose float temporaries are spilled around FireConnection, out of line) and the
 // first search's exit test. tools/synth/FireThresholds117E2C.py, MP4_EQUIV_POINTEE_AT=0x71000E9EE0=0x10 equiv.py --real
 // --no-step-in: REAL-EQUAL (93 % / 94 %).
+#include "math/Near.h"
 #include "ui/Component.h"
+#include "ui/FireConnection.h"
 
 enum MarkDirection { kBothWays, kForward, kBackward };
 
@@ -26,29 +28,6 @@ static const u32 kStateMarkPassed = 0x76B9A40B;
 static const u32 kStateEnter = 0xEA9F5B1A;  // 0x71013BEB54
 static const u32 kStateLeave = 0x6D13A268;  // 0x71013BEA9C
 
-static inline Connection* FindConnection(Connection* it, Connection* end, u32 state) {
-    for (; it != end; ++it)
-        if (it->state == state)
-            return it;
-    return end;
-}
-
-// CEntityComponent::SendState, inlined
-[[gnu::always_inline]] static inline void SendStateInline(CEntityComponent* self, const u32& state, StateContext* ctx) {
-    SenderInfo sender;
-    sender.sender = self->mId;
-    sender.valid = true;
-    memcpy(sender.ref, self->mEntity->ref, sizeof(sender.ref));
-    ConnectionArgs args;
-    ComponentDef* def = self->mDef;
-    if (s64 n = def->numConnections) {
-        for (Connection *conn = def->connections, *end = conn + n; conn != end; conn++) {
-            if (conn->state == state)
-                FireConnection(self, ctx, conn, &args, &sender);
-        }
-    }
-}
-
 void FirePassedMarks(TimelineComponent* self, StateContext* ctx, s32 transition, f32 from,
                      f32 to) __asm__("_Z20FireThresholds117E2CP17TimelineComponentP12StateContextiff");
 
@@ -63,11 +42,11 @@ void FirePassedMarks(TimelineComponent* self, StateContext* ctx, s32 transition,
          conn = FindConnection(conn + 1, def->connections + def->numConnections, kStateMarkPassed)) {  // cold
         TimeMark* mark = (TimeMark*)conn->filter;                                                      // cold
         f32 time = mark->value;                                                                        // cold
-        if (__builtin_fabsf(from - time) < 1e-5f)                                                      // cold
+        if (IsNear(from, time, 1e-5f))  // cold
             continue;                                                                                  // cold
-        if (!(time >= low || __builtin_fabsf(low - time) < 1e-5f))                                     // cold
+        if (!(time >= low || IsNear(low, time, 1e-5f)))  // cold
             continue;                                                                                  // cold
-        if (!(time <= high || __builtin_fabsf(high - time) < 1e-5f))                                   // cold
+        if (!(time <= high || IsNear(high, time, 1e-5f)))  // cold
             continue;                                                                                  // cold
         if (self->kind == 1) {                                                                         // cold
             if (!(mark->dir == kBothWays || mark->dir == kForward))                                    // cold

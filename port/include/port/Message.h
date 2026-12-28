@@ -28,6 +28,7 @@ void Progress(const char* key, const std::string& value = "", int percent = -1);
 
 // A clock in the same corner, for as long as it is called: gone after a second without. Any thread
 void Clock(double seconds);
+void ClockStands(double seconds, const char* key = nullptr);  // with tenths, and the text of that key below it
 
 // The only line while the game stands still, also with settings::Messages off; null: it goes on. Any thread
 void Hold(const char* key);

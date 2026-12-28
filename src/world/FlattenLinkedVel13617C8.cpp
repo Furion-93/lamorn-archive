@@ -2,6 +2,8 @@
 // record dirty when it changes) and counts a timer down to zero. Names are guesses.
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "math/MinMax.h"
+#include "math/Near.h"
 #include "math/Types.h"
 
 struct Record {
@@ -26,8 +28,8 @@ static inline Record* FindRecord(EntityWorld* world, const EntityBase* e) {
 }
 
 static inline bool Near(const Vec3& a, const Vec3& b) {
-    const f32 eps = 1.1920929e-7f;
-    return __builtin_fabsf(a.x - b.x) < eps && __builtin_fabsf(a.y - b.y) < eps && __builtin_fabsf(a.z - b.z) < eps;
+    const f32 eps = kFloatEpsilon;
+    return IsNear(a, b, eps);
 }
 
 struct Self {
@@ -51,5 +53,5 @@ void Self::Update(EntityWorld* world, f32 dt) {  // hot 1
         }
     }
     f32 t = mTimer - dt;
-    mTimer = 0.0f - t >= 0.0f ? 0.0f : t;
+    mTimer = Max(0.0f, t);
 }

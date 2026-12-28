@@ -2,8 +2,7 @@
 // message, then the four animations in it (each a plain name or a group of up to 8 pairs) are built into a record and
 // sent to the component as an event. Two kinds of messages are known, one for each form. Names are guesses.
 #include "util/Heap.h"
-
-inline void* operator new(size_t, void* where) noexcept { return where; }
+#include "util/PlacementNew.h"
 
 struct ListenerObject {};
 

@@ -2,11 +2,13 @@
 // CDamageComponent (component type 0xe860f513, class 2f12a3bc, vtable 0x71017C5FA0): what damage does to an entity, as
 // far as it is known: the choice of a set of damage responses, by scripts and by the variant of a character. The names
 // of the script functions are the original's (table made by 0x7100910BB8), the others are guesses.
+#include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
 #include "game/DamageInfo.h"
 #include "game/MadeObject.h"
 #include "game/EntityWorld.h"
 #include "game/HealthResult.h"
+#include "math/MinMax.h"
 #include "ui/OwnedMembers.h"
 #include "ui/Ticker.h"
 #include "ui/ValueComponent.h"
@@ -322,7 +324,7 @@ struct HealthListenerList : DamageListenerList {
         f32 health = 0.0f;
 #pragma nounroll
         for (f32 answer : answers)
-            health = health - answer >= 0.0f ? health : answer;
+            health = Max(health, answer);
         return health;
     }
 };
@@ -722,7 +724,7 @@ struct DamagePartsComponent {
 #pragma nounroll
         for (s64 i = 0; i != mItems->mCount; i++) {
             const Item* item = mItems->mItems[i];
-            if (item->mHasPart && entity != 0xFFFFFFFF && (item->mEntity == entity || item->mEntity2 == entity))
+            if (item->mHasPart && entity != kNullHandle && (item->mEntity == entity || item->mEntity2 == entity))
                 return item->mPart;
         }
         return kNoPart;
@@ -825,7 +827,7 @@ struct DamageActor {
     void SNA_RestorePrimaryDamageResponse(StateContext* ctx, ScriptArgs args);  // 0x7100CE0B98
     void SNA_UseAlternateDamageResponse(StateContext* ctx, ScriptArgs args);    // 0x7100CE0E34
 
-    [[gnu::always_inline]] bool IsActive() const { return (mFlags & 0xF8) == 0xD8; }
+    [[gnu::always_inline]] bool IsActive() const { return IsActiveState(mFlags); }
 
     struct Props {
         u8 _00[0x1C];

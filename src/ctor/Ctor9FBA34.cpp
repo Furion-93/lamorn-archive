@@ -2,7 +2,7 @@
 #include "types.h"
 #include "util/RawMemory.h"
 
-extern ENGINE_API u8 Vtable_7101812278[] __asm__("g_7101812278");
+extern u8 Vtable_7101812278[] __asm__("g_7101812278");
 void ComponentBaseCtor(void*, u64) __asm__("Fn_7100283BC0");
 
 struct Obj9FBA34 {
@@ -21,17 +21,23 @@ struct Obj9FBA34 {
 void Fn_71009FBA34(Obj9FBA34* self, u64 a1) __asm__("Fn_71009FBA34");
 
 // 0x71009FBA34
-void Fn_71009FBA34(Obj9FBA34* self, u64 a1) {
+void Fn_71009FBA34(Obj9FBA34* self, u64 a1) {  // hot
     ComponentBaseCtor(self, a1);
+    u8* vtable = (u8*)Vtable_7101812278;
     self->mUnk60 = 0;
-    self->mVtable = Vtable_7101812278;
-    self->mUnk48 = 0xFFFFFFFF;
-    self->mUnk68 = 0xFFFFFFFF;
+    u64 none = 0xFFFFFFFF;
+    asm volatile("" : "+r"(none));
+    self->mVtable = vtable;
+    u8* vtable80 = vtable + 0x80;
+    asm volatile("" : "+r"(vtable80));
+    self->mUnk48 = (u32)none;
+    self->mUnk68 = (u32)none;
     At<u64>(self, 0x6C) = 0;
     At<u64>(self, 0x74) = 0;
     At<u64>(self, 0x7C) = 0;
+    asm volatile("" : : : "memory");
     At<u64>(self, 0x82) = 0;
-    self->mUnk38 = Vtable_7101812278 + 0x80;
+    self->mUnk38 = vtable80;
     self->mUnk40 = 0;
     self->mUnk50 = 0;
     self->mUnk58 = 0;

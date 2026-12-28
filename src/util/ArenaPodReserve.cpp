@@ -3,8 +3,6 @@
 // one. 8 identical copies (0x71003F53F4). Names are guesses.
 #include "shapes/ArenaNew.h"
 
-void Free(void* ptr);  // 0x7100002A38
-
 struct ArenaPodArray32 {
     ShapeArena* mArena;  // 0x00
     void* mArenaBuf;     // 0x08, the buffer taken from the arena (this: released)
@@ -95,6 +93,7 @@ void ReserveArenaPod64(ArenaPodArray64* a, u64 count)
 
 // The same for shared pointers ({object, owner}): the elements are moved over (the old ones are left
 // on gNullResource and released), the old buffer goes to the heap that owns it. 3 identical copies.
+#include "memory/Alloc.h"
 #include "util/Heap.h"
 #include "util/SharedPtr.h"
 

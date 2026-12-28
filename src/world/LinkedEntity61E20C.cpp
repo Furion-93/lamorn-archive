@@ -32,7 +32,7 @@ EntityBase* FindLinkedEntity(const LinkSource* src, EntityWorld* world) {
     else
         value = &params->mValues[it - begin];
     u32 next = *value;
-    if (next == 0xFFFFFFFF)
+    if (next == kNullHandle)
         return nullptr;
     return FindAliveEntity(world, next);
 }

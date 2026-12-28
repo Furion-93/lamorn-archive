@@ -1,5 +1,6 @@
 // TaskGroup: waiting for the tracked tasks and submitting the group's job (see res/TaskGroup.h).
 #include "res/TaskGroup.h"
+#include "util/PlacementNew.h"
 
 // 0x71007C8C2C
 bool TaskGroup::Wait(u32 mask) {
@@ -36,7 +37,6 @@ TaskGroup::~TaskGroup() {
     Job()->WaitDone();  // inline WaitDone
 }
 
-
 // 0x7100375F58: the task and every task that waits for it drop their jobs
 void TaskGroup::UpdateWaitingTask(TrackedTask* task) {
     for (TrackedTask* t = mTasks.begin(), *end = mTasks.end(); t != end; ++t) {
@@ -47,10 +47,6 @@ void TaskGroup::UpdateWaitingTask(TrackedTask* task) {
         task->mJob.mValue = TrackedTaskJob();
         task->mActive = true;
     }
-}
-
-inline void* operator new(size_t, void* ptr) noexcept {
-    return ptr;
 }
 
 // 0x71007C8F98

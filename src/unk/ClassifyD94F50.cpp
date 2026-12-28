@@ -2,6 +2,7 @@
 // holds the id is asked for it, and the kind of what it finds picks the result (kind + 2) when the
 // caller's flags allow that; otherwise 1 (flag bit 1), 0 (flag bit 0) or -1. Names are guesses.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
 struct BitSet128 {
     u64 mWords[2];
@@ -14,17 +15,11 @@ struct Info {
     s32 mKind;  // 0x08
 };
 
-struct Found {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
+struct Found : VirtualSlots<3> {
     virtual Info* GetInfo();  // +0x18
 };
 
-struct Item {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
+struct Item : VirtualSlots<3> {
     virtual Found* Find(s32 id);  // +0x18
 };
 

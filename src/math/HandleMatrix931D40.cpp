@@ -4,8 +4,7 @@
 #include "math/Directions.h"
 #include "math/Transform.h"
 #include "ui/CharacterRenderer.h"
-
-extern "C" void* memcpy(void* dst, const void* src, size_t n);
+#include "util/CString.h"
 
 // a block of the pose with matrices
 struct [[gnu::packed]] MatrixBlock {

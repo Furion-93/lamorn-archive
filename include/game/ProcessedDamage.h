@@ -1,9 +1,11 @@
 #pragma once
 // What CDamageComponent::EvaluateDamage (0x71003847C4) finds out about a damage before anything is changed, and the
 // objects that CDamageComponent::ProcessDamage (0x71002E7A5C) then tells about it. Names are guesses.
+#include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
 #include "game/DamageComponent.h"
 #include "game/HitPair.h"
+#include "math/Near.h"
 
 struct OptionalHitPair {
     [[gnu::always_inline]] OptionalHitPair() : mValid(false) {}
@@ -465,25 +467,25 @@ struct DamageHandler : CEntityComponent {
     HeapItems<Delegate<void(StateContext* ctx, HitVariableSet* variables, s32 side)>> mCollectors;  // set more variables
     HeapItems<Listener> mListeners;  // 0x1E90
     u8 _1EA0[0x1F40 - 0x1EA0];
-    u32 mUnkHealth;  // 0x1F40, handles, of an UnkHealth81519976
-    u32 mHealthHolder;      // 0x1F44
-    u32 mUnkA60A6693;       // 0x1F48, of components with these types
-    u32 mUnk01B1EBDD;       // 0x1F4C
-    u32 mUnk97422C3F;       // 0x1F50
-    u32 mUnk86692789;       // 0x1F54
-    u32 mUnk51422A18;       // 0x1F58
-    u32 mUnk5453C979;       // 0x1F5C
-    u32 mUnk3449A5DF;       // 0x1F60
-    u32 mUnk9E73EB5D;       // 0x1F64
-    u32 mUnk6B3CDB28;       // 0x1F68
-    u32 mUnkC1C02476;       // 0x1F6C
-    u32 mShield;            // 0x1F70
-    u32 mUnk81718106;       // 0x1F74
+    u32 mUnkHealth;        // 0x1F40, handles, of an UnkHealth81519976
+    u32 mHealthHolder;     // 0x1F44
+    u32 mMoveState;        // 0x1F48, from here to 0x1F6C: of the components with these names or types
+    u32 mUnk01B1EBDD;      // 0x1F4C
+    u32 mPosture;          // 0x1F50
+    u32 mUnk86692789;      // 0x1F54
+    u32 mUnk51422A18;      // 0x1F58
+    u32 mAttachment;       // 0x1F5C
+    u32 mLiquidContact;    // 0x1F60
+    u32 mUnk9E73EB5D;      // 0x1F64
+    u32 mUnk6B3CDB28;      // 0x1F68
+    u32 mUnkC1C02476;      // 0x1F6C
+    u32 mShield;           // 0x1F70
+    u32 mInteractionUser;  // 0x1F74
     u32 mParts;            // 0x1F78, of a DamagePartsComponent
     u32 mDamageComponent;  // 0x1F7C
     u32 mUnk1F80;          // of a component of type kTypeLife
-    u32 mUnkCDB24FAD;      // 0x1F84
-    u32 mUnk1F88;  // of a component of type 0x3175DF36
+    u32 mHitReaction;      // 0x1F84
+    u32 mUnk1F88;          // of a component of type 0x3175DF36
 };
 OFFSET_ASSERT(DamageHandler, mRules, 0xF0);
 OFFSET_ASSERT(DamageHandler, mConditions, 0x1D0);
@@ -498,7 +500,7 @@ OFFSET_ASSERT(DamageHandler, mListeners, 0x1E90);
 struct DamageShield {
     enum : u32 { kType = kTypeDamageShield };
 
-    [[gnu::always_inline]] bool IsActive() const { return (mFlags & 0xF8) == 0xD8; }
+    [[gnu::always_inline]] bool IsActive() const { return IsActiveState(mFlags); }
 
     // does it take damage of that kind?
     bool Accepts(const DamageKind& kind) const __asm__("Fn_71003062AC");  // 0x71003062AC
@@ -619,7 +621,7 @@ struct HealthHolder : CEntityComponent {
         enum Direction : u32 { kDown = 0, kUp = 1, kBoth = 2 };
 
         [[gnu::always_inline]] bool IsNear(f32 health) const {
-            return __builtin_fabsf(mHealth - health) < kAsGoodAsZero;
+            return ::IsNear(mHealth, health, kAsGoodAsZero);
         }
         [[gnu::always_inline]] bool IsReachedDown(f32 health) const { return mHealth >= health || IsNear(health); }
         [[gnu::always_inline]] bool IsReachedUp(f32 health) const { return mHealth <= health || IsNear(health); }

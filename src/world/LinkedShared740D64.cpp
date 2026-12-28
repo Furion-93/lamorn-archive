@@ -1,18 +1,16 @@
 // What a component keeps from another one that it is linked to: as long as it wants to follow it, it asks the first
 // active one again every time. Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityLookup.h"
 #include "ui/LinkIterator.h"
+#include "util/VirtualSlots.h"
 
 static constexpr u32 kLinkSource = 0xBDEAA539;
-static constexpr u32 kSourceClass = 0x9042A665;
 
 struct SharedContent;
 
-class ContentSource {
+class ContentSource : public VirtualSlots<3> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
     virtual u32 GetTypeId();  // +0x18
     virtual void Unk20();
     virtual void Unk28();
@@ -36,7 +34,7 @@ OFFSET_ASSERT(ContentUser, mFollows, 0x4C);
 
 [[gnu::always_inline]] static inline ContentSource* FindSource(CEntityComponent* self, EntityWorld* world) {
     ActiveFilter filter;
-    LinkQuery query(self, (StateContext*)world, kLinkSource, kSourceClass, filter);
+    LinkQuery query(self, (StateContext*)world, kLinkSource, kInputGraphNodeClass, filter);
     LinkValue* links = (LinkValue*)query.mLinks->mData;
     s32 count = query.mLinks->mCount;
     LinkCursor it(&query, links, links + count);
@@ -45,7 +43,7 @@ OFFSET_ASSERT(ContentUser, mFollows, 0x4C);
     it.Next();
     if (it.IsAtEnd())
         return nullptr;
-    return (ContentSource*)FindTypedEntityEven18(world, it.mTargets.mHandle, kSourceClass);
+    return (ContentSource*)FindTypedEntityEven18(world, it.mTargets.mHandle, kInputGraphNodeClass);
 }
 
 TSharedPtr<SharedContent> GetLinkedContent(ContentUser* self, EntityWorld* world)

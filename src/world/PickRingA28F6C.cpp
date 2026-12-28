@@ -3,9 +3,8 @@
 // visited in the order +1, -1, +2, -2, ... (modulo the ring size at +0xA98); a slot is taken when the
 // caller's candidate list holds an entry that the map sends to it. Every taken record (0x8C bytes at
 // +0xAA0) gets the source's value at +0x7C. Names are guesses.
+#include "memory/Alloc.h"
 #include "types.h"
-
-void Free(void* ptr);  // 0x7100002A38
 
 struct Vec {
     s32 mCount;     // 0x00

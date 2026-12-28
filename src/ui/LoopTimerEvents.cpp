@@ -1,6 +1,8 @@
 // build-flags: -fno-builtin-memcpy
 // CLoopTimerComponent::FireEvents: fires the keys of all tracks that the time passed. See
 // include/ui/LoopTimerComponent.h; names are guesses.
+#include "game/EntityHandle.h"
+#include "math/Near.h"
 #include "ui/LoopTimerComponent.h"
 #include "ui/Receivers.h"
 
@@ -130,7 +132,7 @@ namespace {
 struct ReceiverRange {
     [[gnu::always_inline]] ReceiverRange(ReceiverWorld* world, const Connection* conn)
         : mSingle(conn->target), mNext(world->list.end), mEnd(world->list.end) {
-        if (mSingle == 0xFFFFFFFF)
+        if (mSingle == kNullHandle)
             FindKey(world, conn->key);
     }
 
@@ -150,7 +152,7 @@ struct ReceiverRange {
         mEnd = node;
     }
 
-    bool IsEmpty() const { return mNext == mEnd && mSingle == 0xFFFFFFFF; }
+    bool IsEmpty() const { return mNext == mEnd && mSingle == kNullHandle; }
 
     [[gnu::always_inline]] u32 Take() {
         u32 target = mSingle;
@@ -158,7 +160,7 @@ struct ReceiverRange {
             target = mNext->target;
             mNext = mNext->next;
         } else {
-            mSingle = 0xFFFFFFFF;
+            mSingle = kNullHandle;
         }
         return target;
     }
@@ -180,7 +182,7 @@ void CLoopTimerComponent::FireEvents(StateContext* ctx, f32 from, f32 to) {
             if (!(time >= from))
                 continue;
             f32 length = mProps->mLength;
-            if (time < to || (__builtin_fabsf(time - length) < 1e-5f && length <= to))
+            if (time < to || (IsNear(time, length, 1e-5f) && length <= to))
                 due.Add(track->mConnection, time, key->mOrder);
         }
     }

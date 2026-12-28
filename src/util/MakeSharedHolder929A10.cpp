@@ -3,12 +3,11 @@
 // holds an empty reference at +0x10; the middle class (vtable 0x71017F77B8) builds and drops a
 // temporary empty reference; the final class (vtable 0x71017F7728) copies a 16-byte value to +0x18.
 // Returns {object, control block}. Names are guesses.
+#include "memory/Alloc.h"
+#include "util/BaseVtable.h"
 #include "util/RefCounted.h"
 
-void* operator new(size_t size, const char* tag, void* heap);
-
 extern u8 G_71017C7030[] __asm__("g_71017C7030");          // control block vtable
-extern u8 vt_ImageRendererBase[] __asm__("g_71017E3790");  // base vtable
 extern u8 G_71017F77B8[] __asm__("g_71017F77B8");          // middle vtable
 extern u8 G_71017F7728[] __asm__("g_71017F7728");          // final vtable
 

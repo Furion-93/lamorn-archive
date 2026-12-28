@@ -5,9 +5,7 @@
 #include "types.h"
 #include "util/Heap.h"
 #include "util/SharedHandle.h"
-
-struct FrameTiming;
-void WaitForLock(FrameTiming* lock);  // 0x7100057E44, sleeps 1 ms, the argument is not used
+#include "util/SpinWait.h"
 
 // HeapFreeSel, rarely anything to free
 [[gnu::always_inline]] inline void FreeOldList(void* list) {

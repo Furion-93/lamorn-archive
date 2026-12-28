@@ -52,7 +52,7 @@ bool StopClip(AnimationLayer** first, AnimatedCharacter* character, const StopOp
             }
             layer->mUnk29 = 0;
             CharacterPose* pose = (CharacterPose*)((u8*)character + character->mPose);
-            pose->mFlags |= pose->mNextFlags & 0x3E;
+            pose->mFlags |= pose->mNextFlags & CharacterPose::kAfterAnimations;
         } else {
             for (PlayingAnimation *animation = layer->mAnimations, *after; animation; animation = after) {
                 after = animation->mNext;
@@ -79,7 +79,7 @@ bool StopClip(AnimationLayer** first, AnimatedCharacter* character, const StopOp
                     after->mRefCount++;
                 RemoveChild(layer, character, after);
                 CharacterPose* pose = (CharacterPose*)((u8*)character + character->mPose);
-                pose->mFlags |= pose->mNextFlags & 0x3E;
+                pose->mFlags |= pose->mNextFlags & CharacterPose::kAfterAnimations;
                 if (after && --after->mRefCount <= 0)
                     after->Destroy();  // cold
             }

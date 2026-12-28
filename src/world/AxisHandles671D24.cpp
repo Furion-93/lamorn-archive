@@ -1,5 +1,6 @@
 // Gives a pair of angles to the pose of a character through four clips that only stand for inputs: scaled by 1/60 and
 // 1/45 and clamped to [-1, 1] unless the options say that this is done already. Names are guesses.
+#include "math/MinMax.h"
 #include "math/Types.h"
 #include "ui/CharacterPose.h"
 
@@ -20,10 +21,8 @@ void SetInputAngles(const s32* clips, AnimatedCharacter* character, const Vec2* 
     if (!opts->mNormalized) {
         f32 x = v.x / 60.0f;  // cold
         f32 y = v.y / 45.0f;  // cold
-        x = -1.0f - x >= 0.0f ? -1.0f : x;  // cold
-        x = x - 1.0f >= 0.0f ? 1.0f : x;    // cold
-        y = -1.0f - y >= 0.0f ? -1.0f : y;  // cold
-        y = y - 1.0f >= 0.0f ? 1.0f : y;    // cold
+        x = ClampSigned(x);  // cold
+        y = ClampSigned(y);  // cold
         v.x = x;  // cold
         v.y = y;  // cold
     }

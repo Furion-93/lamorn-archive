@@ -3,6 +3,8 @@
 // solved as a quadratic in t. A ray parallel to the axis only tests the distance to the axis.
 // Callers: 5. Names are guesses.
 // equiv: REAL-EQUAL with tools/synth/RayCylinder47A780.py (--real --no-step-in --native 0x710047AB20).
+#include "math/MinMax.h"
+#include "math/Near.h"
 #include "physics/Raycast.h"
 
 s32 SolveQuadratic(f32* roots, f32 a, f32 b, f32 c);  // 0x710047AB20
@@ -17,14 +19,6 @@ struct Cylinder {
     f32 radius;      // 0x1C
 };
 
-[[gnu::always_inline]] static inline f32 Larger(f32 a, f32 b) {
-    return a - b >= 0.0f ? a : b;
-}
-
-[[gnu::always_inline]] static inline f32 Smaller(f32 a, f32 b) {
-    return a - b >= 0.0f ? b : a;
-}
-
 [[gnu::always_inline]] static inline f32 Dot(const f32* a, const f32* b) {
     return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 }
@@ -37,8 +31,8 @@ struct Cylinder {
 
 // SolveQuadratic, inlined where the original has it inline; the roots of the side, false: no root
 [[gnu::always_inline]] static inline bool FindSideRoots(f32 a, f32 b, f32 c, f32& lo, f32& hi) {
-    if (__builtin_fabsf(a) < 1.1920929e-7f) {
-        if (__builtin_fabsf(b) < 1.1920929e-7f)
+    if (__builtin_fabsf(a) < kFloatEpsilon) {
+        if (__builtin_fabsf(b) < kFloatEpsilon)
             return false;
         lo = hi = -c / b;
         return true;
@@ -124,11 +118,11 @@ s32 CastAgainstCylinder(const Segment* ray, const Cylinder* cyl, f32* distance) 
     f32 tTop = -(atStart - atTop) * inv;
     f32 enter, leave;
     if (tBottom <= tTop) {
-        enter = Larger(0.0f, tBottom);
-        leave = Smaller(length, tTop);
+        enter = Max(0.0f, tBottom);
+        leave = Min(length, tTop);
     } else {
-        enter = Larger(0.0f, tTop);
-        leave = Smaller(length, tBottom);
+        enter = Max(0.0f, tTop);
+        leave = Min(length, tBottom);
     }
     if (leave <= 0.0f)
         return SegmentHit::kNone;
@@ -153,7 +147,7 @@ s32 CastAgainstCylinder(const Segment* ray, const Cylinder* cyl, f32* distance) 
     }
     if (!(hi > enter && lo < leave))
         return SegmentHit::kNone;
-    f32 hit = Smaller(Larger(enter, lo), leave);
+    f32 hit = Clamp(lo, enter, leave);
     if (__builtin_fabsf(hit) < eps)
         return SegmentHit::kStartsInside;
     if (!(hit < length))

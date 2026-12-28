@@ -13,7 +13,7 @@ bool AllowsDamage(EntityBase* entity)
         return false;
     if (player->mUnk190)
         return player->mUnk190->mAllowsDamage;
-    if (player->mUnk64 == 0xFFFFFFFF || player->mUnk68 == 0xFFFFFFFF)
+    if (player->mUnk64 == kNullHandle || player->mUnk68 == kNullHandle)
         return true;
     EntityBase* entity = FindAliveEntity(world, player->mUnk68);
     if (entity)

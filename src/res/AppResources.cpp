@@ -1,11 +1,8 @@
 // Shutdown half of the app resources (MainLoop::Run calls Release, waits for the loader, then Finish).
+#include "nn/os.h"
 #include "res/AppResources.h"
 #include "res/HeapSet.h"
 #include "res/TaskGroup.h"
-
-namespace nn::os {
-void YieldThread();
-}
 
 void PostLoaderTick();        // 0x7100B7D188, PumpLoader + a queued command
 void UpdateWhileLoading();    // 0x7100DC7A34, fade, Unk33078, Unk50DF8 and Unk33070 updates

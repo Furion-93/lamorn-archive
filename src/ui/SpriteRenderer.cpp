@@ -1,5 +1,7 @@
 // SpriteRenderer: see include/ui/SpriteRenderer.h.
+#include "ui/OwnedNodeParams.h"
 #include "ui/SpriteRenderer.h"
+#include "util/Random.h"
 
 #include "ui/ModelNodeDesc.h"
 
@@ -13,14 +15,6 @@ void DestroyWeakClip(WeakModelAnimation* animation) __asm__("fn_710069109C");   
 void LockClipAnimation(LockedAnimation* out, WeakModelAnimation animation) __asm__("fn_71004DEAFC");  // 0x71004DEAFC
 
 // --- Attach: makes the node
-
-// with their destructors out of line
-struct OwnedNodeParams : NodeParams {
-    ~OwnedNodeParams() __asm__("_ZN2b510Dtor361CECD1Ev");  // 0x7100361CEC
-};
-struct OwnedNodeDesc : ModelNodeDesc {
-    ~OwnedNodeDesc() __asm__("Fn_7100361B84");  // 0x7100361B84
-};
 
 // not set for 0
 void GetNonZero(CEntityComponent* owner, OptionalF32* out, const f32* value) __asm__("Fn_7100328F30");  // 0x7100328F30
@@ -98,8 +92,6 @@ void SpriteRenderer::Attach(StateContext* ctx, CEntityComponent* owner, const Im
     calls->mTick.Set(this, &SpriteRenderer::Tick);
     PlayDefault(ctx);
 }
-
-f32 RandomRangeF(u32* seed, f32 min, f32 max);  // 0x71005D1974
 
 // 0x71003295FC
 [[gnu::noinline]] void SpriteRenderer::PlayDefault(StateContext* ctx) {

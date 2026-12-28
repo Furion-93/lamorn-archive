@@ -1,6 +1,8 @@
 // Which parts of an entity a damage hits: all those within its reach. Names are guesses.
 #include "game/EntityWorld.h"
 #include "game/ProcessedDamage.h"
+#include "math/MatrixMath.h"
+#include "math/MinMax.h"
 #include "math/Types.h"
 
 struct Bounds {
@@ -106,7 +108,7 @@ HitParts PartHealth::FindHitParts(StateContext* ctx, const DamageSource& source,
     }
 
     PartBody* body = CastToPartBody(FindAliveEntity((EntityWorld*)ctx, mBody));
-    Capsule reach(to, from, size - radius >= 0.0f ? size : radius);
+    Capsule reach(to, from, Max(size, radius));
     Sphere sphere = {{0.0f, 0.0f, 0.0f}, body->mProps->mPartRadius};
     HitParts near;
     body->mGrid.Find(ctx, &near, reach.GetBounds());
@@ -114,7 +116,7 @@ HitParts PartHealth::FindHitParts(StateContext* ctx, const DamageSource& source,
     for (s32 i = 0; i != near.mCount; i++) {
         u16 part = near.mParts[i];
         const Matrix34& matrix = body->GetMatrix(part);
-        sphere.mCenter = {matrix.m[0][3], matrix.m[1][3], matrix.m[2][3]};
+        sphere.mCenter = PositionOf(matrix);
         if (reach.Touches(sphere))
             hit.mParts[hit.mCount++] = part;
     }

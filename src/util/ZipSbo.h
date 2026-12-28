@@ -2,6 +2,7 @@
 // Parallel arrays (u32 keys and SboEE9D10 values) iterated together as one zip iterator
 // (src/util/ZipSbo5CA964.cpp). Names are guesses.
 #include "util/HeapArray.h"
+#include "util/PlacementNew.h"
 #include "util/SboEE9D10.h"
 
 struct ZipSbo {
@@ -23,8 +24,6 @@ struct ZipSbo {
     if (d->mTag)
         d->mPtr = d;  // cold
 }
-
-inline void* operator new(size_t, void* p) noexcept { return p; }
 
 // the value built in place: value-initialized, then copied
 [[gnu::always_inline]] inline void SboConstruct(SboEE9D10* d, const SboEE9D10* s) {

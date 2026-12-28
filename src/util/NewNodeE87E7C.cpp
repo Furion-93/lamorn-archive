@@ -1,10 +1,7 @@
 // Allocates a 0x28-byte node {key, link, value} and moves the value in (its first 16 bytes are
 // cleared in the source). Names are guesses.
 #include "memory/Alloc.h"
-
-inline void* operator new(size_t, void* ptr) noexcept {
-    return ptr;
-}
+#include "util/PlacementNew.h"
 
 struct Value {
     u32 mA;    // 0x00

@@ -1,9 +1,8 @@
 // Destroys an array of {key, counted reference} entries (every reference released), then frees the
 // storage unless it is the inline one. Names are guesses.
+#include "memory/Alloc.h"
 #include "util/RefCounted.h"
 #include "util/RefPairs.h"
-
-void Free(void* ptr);  // 0x7100002A38
 
 struct Array {
     u64 _00;

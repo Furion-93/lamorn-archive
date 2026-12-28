@@ -4,13 +4,11 @@
 // it blends. That it is fog and all names are guesses.
 #include "audio/Curve.h"
 #include "math/Constants.h"
+#include "math/MatrixMath.h"
 #include "math/Transform.h"
 #include "math/Types.h"
 #include "res/AssetRequest.h"
-
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
+#include "util/PlacementNew.h"
 
 // the optional asset handle InitFog moves in (OptTexture there)
 struct TextureHandle {
@@ -170,9 +168,7 @@ Fog MakeFog(FogComponent* self) {
     Vec3 dir = props->mDir;
     if (props->mDirFromEntity) {
         Matrix34 m = ScaledMatrix((const Node*)self->mEntity);
-        dir.x = m.m[0][2];
-        dir.y = m.m[1][2];
-        dir.z = m.m[2][2];
+        dir = ForwardOf(m);
     }
     f32 rate = props->mRate;
     f32 inv = __builtin_fabsf(rate) < kEpsilon ? 1.0f : CurveRecip(rate);

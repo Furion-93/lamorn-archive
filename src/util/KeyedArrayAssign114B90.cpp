@@ -7,8 +7,6 @@
 #include "util/RefCounted.h"
 #include "util/RefPairs.h"
 
-void Free(void* ptr);  // 0x7100002A38
-
 struct KeyedArray {
     s32 mCount;        // 0x00
     u32 mCapacity;     // 0x04

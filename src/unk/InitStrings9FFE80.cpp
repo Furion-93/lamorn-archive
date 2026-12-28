@@ -3,11 +3,9 @@
 // copy (0x71009FFF30, 0x71009FFFE0 are the same code; 0x7100A00090 registers another destructor
 // copy). Names are guesses.
 #include "util/ExitHandler.h"
+#include "util/StaticGuard.h"
 #include "util/String.h"
 #include "util/VectorInsert.h"  // placement new
-
-extern "C" int __cxa_guard_acquire(u64* guard);
-extern "C" void __cxa_guard_release(u64* guard);
 
 extern ENGINE_API u64 gStringsGuard_7101823080;   // GOT entry 0x7101823080
 extern ENGINE_API String gStringsGot_7101823078[5];  // GOT entry 0x7101823078

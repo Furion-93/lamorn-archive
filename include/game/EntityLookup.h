@@ -43,9 +43,19 @@ inline EntityBase* FindTypedEntityEven18(EntityWorld* world, u32 handle, u32 typ
     if (handle == kNullHandle)
         return nullptr;
     EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
-    if (e && e->mHandle == handle && IsAlive(e) && ((EntityTypeSlot18*)e)->GetTypeId18() == type)
+    if (e && e->mHandle == handle && IsAlive(e) && ((EntityWithClass*)e)->GetClassType() == type)
         return e;
     return nullptr;
+}
+
+// the entity behind a handle, taken for granted: its type is asked but the answer is not used
+[[gnu::always_inline]] inline EntityBase* GetEntityAt(EntityEntry* table, u32 handle) {
+    EntityBase* e = table[SlotOf(handle)].mEntity;
+    e->GetTypeId();
+    return e;
+}
+[[gnu::always_inline]] inline EntityBase* GetEntityAt(EntityWorld* world, u32 handle) {
+    return GetEntityAt(world->mEntries, handle);
 }
 
 // typed, without the test for the empty handle

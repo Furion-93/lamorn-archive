@@ -1,6 +1,7 @@
 // Equality of a transform-like value: a flag with an id that settles it, a flag for twelve floats
 // compared with a tolerance, and references that may point into the object's own inline storage
 // (then the referenced values are compared). Names are guesses.
+#include "math/Near.h"
 #include "types.h"
 
 struct Value {
@@ -27,7 +28,7 @@ static inline bool SameRef(const u64* a, const u64* b, const u64* begin, const u
 }
 
 static inline bool Near(f32 a, f32 b) {
-    return __builtin_fabsf(a - b) < 1e-3f;
+    return IsNear(a, b, 1e-3f);
 }
 
 bool Equal(const Value* a, const Value* b) __asm__("fn_71003DB8B8");

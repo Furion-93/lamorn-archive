@@ -4,7 +4,6 @@
 #include "memory/Alloc.h"
 #include "util/Heap.h"
 
-void Free(void* ptr);                                          // 0x7100002A38
 void PushBackU32(void* vec, void* value) __asm__("Fn_71001C1B50");
 
 struct InlineVec {

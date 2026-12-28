@@ -1,16 +1,7 @@
 // Runs the exit handlers of one owner (see ExitHandlers.cpp) from the last to the first; handlers
 // that one of them registers on the way run right after it. Called by _fini. Names are guesses.
+#include "main/ExitHandlerList.h"
 #include "types.h"
-
-struct ExitHandler {
-    void (*func)(void*);
-    void* arg;
-    void* owner;
-};
-
-extern ExitHandler* gExitHandlersBegin;  // 0x7101822DA0
-extern ExitHandler* gExitHandlersEnd;    // 0x7101822DA8
-extern u64 gExitHandlerCount;            // 0x7101828000
 
 void RunExitHandlers(void* owner, u64 first, u64 last) ;
 

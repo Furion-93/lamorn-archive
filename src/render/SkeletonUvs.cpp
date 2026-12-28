@@ -2,14 +2,10 @@
 // SetAsset and Refresh have status M: equiv EQUAL with 100 %.
 #include "render/SkeletonUvs.h"
 
+#include "math/CMath.h"
 #include "memory/Alloc.h"
 #include "util/Bytes.h"
 #include "util/PlacementNew.h"
-
-extern "C" {
-f32 sinf(f32);
-f32 cosf(f32);
-}
 
 // 0x7100D4E318
 [[gnu::noinline]] void MakeUvMatrix(UvMatrix* out, f32 moveU, f32 moveV, f32 scaleU, f32 scaleV, f32 angle) {

@@ -10,11 +10,9 @@
 // 2 inconclusive, 3 never executed.
 #include "game/EntityWorld.h"
 #include "memory/Alloc.h"
+#include "util/CString.h"
 #include "util/Heap.h"
 #include "util/NameHash.h"
-
-extern "C" void* memcpy(void* dst, const void* src, size_t n);
-void Free(void* ptr);  // 0x7100002A38
 
 struct U32Vec {
     s32 mSize;    // 0x00

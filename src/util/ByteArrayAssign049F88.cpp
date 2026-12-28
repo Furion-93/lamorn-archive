@@ -1,9 +1,7 @@
 // Copy assignment of a tagged {count, capacity, data} byte array: grows the buffer when needed, frees
 // it when the source is empty. Names are guesses.
+#include "memory/Alloc.h"
 #include "util/Heap.h"
-
-void Free(void* ptr);  // 0x7100002A38
-void* AllocTagged(size_t size, int flags, int unk, size_t align, const char* tag, const void* heap);  // 0x71000223E4
 
 struct ByteArray {
     s32 mCount;     // 0x00

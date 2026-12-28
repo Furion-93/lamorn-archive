@@ -247,6 +247,7 @@ WordShared9FD0FC::WordShared9FD0FC(const u32* word, TSharedPtr<void>* ptr)
 
 // --- an enum read through a table of 0x15 entries
 #include "game/InputStream.h"
+#include "util/VirtualSlots.h"
 
 bool MapEnumValue(u32* out, u32 value, const void* table, s32 count) __asm__("_Z12MapEnumValuePjjPK12EnumMapEntryi");
 extern u8 kEnumTable[] __asm__("g_71013D2A4C");
@@ -286,7 +287,12 @@ struct ChainNode {
 
 // --- a value read as an integer or as a fraction of a count
 struct Amount {
-    s32 mKind;      // 0: absolute, 1: fraction
+    enum Kind : s32 {
+        kAbsolute = 0,
+        kFraction = 1,
+    };
+
+    s32 mKind;      // Kind
     s32 mAbsolute;  // 0x04
     f32 mFraction;  // 0x08
 };
@@ -302,11 +308,11 @@ struct AmountOwner {
 // 0x71009BFB0C
 s32 AmountOwner::Resolve(const Amount* a) const {  // hot
     s32 kind = a->mKind;
-    if (kind == 1) {
+    if (kind == Amount::kFraction) {
         f32 v = a->mFraction * (f32)mCount;
         return (s32)__builtin_floorf(v + 0.5f);
     }
-    if (kind != 0)
+    if (kind != Amount::kAbsolute)
         return 0;  // cold
     return a->mAbsolute;
 }
@@ -373,11 +379,7 @@ Vec3 Mtx34::MultiplyTransposed(const Vec3& v) const {
 }
 
 // --- two arrays of 16-byte slots whose objects are told to stop (vtable +0x20)
-struct Stoppable {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
+struct Stoppable : VirtualSlots<4> {
     virtual void Stop();  // +0x20
 };
 

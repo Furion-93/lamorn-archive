@@ -3,9 +3,6 @@
 #include "types.h"
 #include "util/Random.h"
 
-f32 RandomRangeF(u32* seed, f32 lo, f32 hi);  // 0x71005D1974
-s32 RandomRangeI(u32* seed, s32 lo, s32 hi);  // 0x710049BE7C
-
 // 0x71005D1974
 f32 RandomRangeF(u32* seed, f32 lo, f32 hi) {
     f32 r = RandomUnit(NextRandom(seed));
@@ -17,8 +14,6 @@ f32 RandomRangeF(u32* seed, f32 lo, f32 hi) {
 s32 RandomRangeI(u32* seed, s32 lo, s32 hi) {
     return (s32)(NextRandom(seed) >> 16) % (hi - lo + 1) + lo;
 }
-
-f32 RandomUnit(u32* seed);  // 0x7100842034
 
 // [0, 1) from the low 28 bits (m like RandomRangeF)
 // 0x7100842034

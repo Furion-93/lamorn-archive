@@ -1,20 +1,17 @@
 // The voice of an AudioSlot: construction from the sound definition. Names are guesses.
 #include "audio/SlotVoice.h"
 #include "util/Random.h"
+#include "util/VirtualSlots.h"
 
 extern const f32 kDecibelStep;  // 0x71013BEA00, 1 / 20
 
 // SoundSource slot +0x20
-struct SoundSourceFormat {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual u32 Format();
+struct SoundSourceFormat : VirtualSlots<4> {
+    virtual u32 Format();  // +0x20
 };
 
 // a random number in [0, 1)
-static inline f32 RandomUnit(u32* seed) {
+static inline f32 RandomUnitInline(u32* seed) {
     return RandomUnit(NextRandom(seed));
 }
 
@@ -24,10 +21,10 @@ SlotVoiceData::SlotVoiceData(SlotVoice::Owner* item, AudioSlot* slot, u32 sound,
       mUnk2C(item->mUnk7C), mPointsA(item->mPointsA), mPointsB(item->mPointsB) {
     if (s32* counter = mOwner->mCounter)
         counter[1]++;
-    mFlags |= 1;
+    mFlags |= kPlaying;
 
     Sound* s = nullptr;
-    if (gAudioEngine && mSound != 0xFFFFFFFF) {
+    if (gAudioEngine && mSound != kNoSound) {
         s = &gAudioEngine->mSounds[mSound & 0xFFFF];
         if (s->mHandle != mSound)
             s = nullptr;
@@ -35,15 +32,16 @@ SlotVoiceData::SlotVoiceData(SlotVoice::Owner* item, AudioSlot* slot, u32 sound,
     unk20 = 0;
     if (SoundSource* source = s->mSource.mPtr)
         unk20 = reinterpret_cast<SoundSourceFormat*>(source)->Format();
-    s->mFlags = (s->mFlags & ~0x80u) | ((~mSlot->mFlags58 & 9) == 0) << 7;
-    s->mFlags = (s->mFlags & ~0x200u) | ((mSlot->mFlags58 >> 11) & 1) << 9;
-    s->mFlags = (s->mFlags & ~0x400u) | (mGroups > 1) << 10;
+    constexpr u16 kPlacedAndAudible = AudioSlot::kPositioned | AudioSlot::kAudible;
+    s->mFlags = (s->mFlags & ~Sound::kHasGainMix) | ((~mSlot->mPlayFlags & kPlacedAndAudible) == 0) << 7;
+    s->mFlags = (s->mFlags & ~Sound::kSilent) | ((mSlot->mPlayFlags >> 11) & 1) << 9;  // AudioSlot::kMuted
+    s->mFlags = (s->mFlags & ~Sound::kGrouped) | (mGroups > 1) << 10;
 
     f32 range = mOwner->mPitchRange;
-    mPitch = __builtin_floorf(mOwner->mPitch + (RandomUnit(seed) * (range + range) - range));
-    mDelay = mOwner->mDelay + RandomUnit(seed) * mOwner->mDelayRange;
+    mPitch = __builtin_floorf(mOwner->mPitch + (RandomUnitInline(seed) * (range + range) - range));
+    mDelay = mOwner->mDelay + RandomUnitInline(seed) * mOwner->mDelayRange;
     if (offset < 0.0f)
-        offset = mOwner->mStart + (RandomUnit(seed) * mOwner->mStartRange + 0.0f);
+        offset = mOwner->mStart + (RandomUnitInline(seed) * mOwner->mStartRange + 0.0f);
     mOffset = offset;
     if (s->mVoiceCount == 0 || (s->mFlags & Sound::kStopping))
         s->mTime = offset;
@@ -51,7 +49,7 @@ SlotVoiceData::SlotVoiceData(SlotVoice::Owner* item, AudioSlot* slot, u32 sound,
 
     f32 volume = mOwner->mVolume;
     range = mOwner->mVolumeRange;
-    f32 db = RandomUnit(seed) * (range + range) - range;
+    f32 db = RandomUnitInline(seed) * (range + range) - range;
     f32 gain = 1.0f;
     if (!(__builtin_fabsf(db) < kDecibelStep))
         gain = __builtin_powf(10.0f, db * kDecibelStep);

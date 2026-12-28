@@ -1,5 +1,6 @@
 // Small helpers, batch 5. Names are guesses.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
 typedef __builtin_va_list va_list;
 extern "C" int vsnprintf(char* buf, size_t size, const char* fmt, va_list args);
@@ -54,28 +55,17 @@ struct CharacterHead {
     u8 _00[0x16];
     u16 mPose;  // 0x16
 };
-class Handler {
+class Handler : public VirtualSlots<3> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
     virtual void Handle(AnimatedCharacter* character, void* arg);  // 0x18
 };
-class Target {
+class Target : public VirtualSlots<5> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
     virtual bool Take(AnimatedCharacter* character, s32 index, f32 dt);  // 0x28
 };
 class MessageReceiver;
-class Timer {
+class Timer : public VirtualSlots<3> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
     virtual f32 Delta(Target* target, MessageReceiver* owner);  // 0x18
 };
 class MessageReceiver {
@@ -174,43 +164,12 @@ struct OptS32 {
     s32 mValue;
     u8 mHas;
 };
-class Leaf {
+class Leaf : public VirtualSlots<27> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
-    virtual void Unk70();
-    virtual void Unk78();
-    virtual void Unk80();
-    virtual void Unk88();
-    virtual void Unk90();
-    virtual void Unk98();
-    virtual void UnkA0();
-    virtual void UnkA8();
-    virtual void UnkB0();
-    virtual void UnkB8();
-    virtual void UnkC0();
-    virtual void UnkC8();
-    virtual void UnkD0();
     virtual OptS32 GetValue();  // 0xD8
 };
-class Child {
+class Child : public VirtualSlots<4> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
     virtual Leaf* GetLeaf();  // 0x20
 };
 struct Entry {
@@ -221,20 +180,8 @@ struct List {
     s32 mCount;       // 0x00
     Entry* mEntries;  // 0x08
 };
-class Source {
+class Source : public VirtualSlots<12> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
     virtual List* GetChildren();  // 0x60
 };
 struct AgreedValue {

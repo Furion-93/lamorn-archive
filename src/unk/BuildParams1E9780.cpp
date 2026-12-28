@@ -5,9 +5,9 @@
 // Caller 0x71001E6338. Names are guesses.
 #include "types.h"
 #include "util/KeyedSharedPtr.h"
+#include "util/StaticGuard.h"
+#include "util/VirtualSlots.h"
 
-extern "C" int __cxa_guard_acquire(u64* guard);
-extern "C" void __cxa_guard_release(u64* guard);
 void StaticNamedInit(void* obj, const char* name, s32 a, s32 b, void* extra) __asm__("Fn_710011235C");
 
 extern u8 gNamedGuard[] __asm__("g_7101831BB0");
@@ -31,12 +31,7 @@ struct Value {
 
 enum ParamType : u32 { kObject = 1, kValue = 2, kInt = 4 };
 
-struct ParamObj {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
+struct ParamObj : VirtualSlots<5> {
     virtual const TKeyedPtr<ParamObj>& Resolve();  // +0x28
 };
 typedef TKeyedPtr<ParamObj> ParamRef;

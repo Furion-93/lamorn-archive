@@ -10,10 +10,7 @@
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 #include "util/OwnedObject.h"
-
-inline void* operator new(size_t, void* where) noexcept {
-    return where;
-}
+#include "util/PlacementNew.h"
 
 struct OwnerRecord {
     DecomposedTransform mBlocks[3];  // 0x00

@@ -1,15 +1,15 @@
 // ImageRenderer and QuadRenderer: see include/ui/ImageRenderer.h.
 #include <arm_neon.h>
 
+#include "math/Near.h"
 #include "ui/ConstructImageRenderer.h"
 #include "ui/ImageRenderer.h"
 
 #include "ui/QuadNodeDesc.h"
 #include "ui/SceneCalls.h"
 #include "ui/SetNodeDrawn.h"
+#include "util/CString.h"
 #include "util/VectorInsert.h"
-
-extern "C" void* memcpy(void* dst, const void* src, size_t n);
 
 extern u8 vt_QuadRenderer[] __asm__("g_71017F9990");       // 0x71017F9990
 
@@ -217,7 +217,7 @@ void ImageRenderer::SetParam(u32 param, const ImageColor* value) {
         mColor = *value;  // count 100000
         if (__builtin_fabsf(mColor.a) < kEpsilon)  // count 100000
             mColor.a = 0.0f;  // cold
-        else if (__builtin_fabsf(mColor.a - 1.0f) < kEpsilon)
+        else if (IsNear(mColor.a, 1.0f, kEpsilon))
             mColor.a = 1.0f;
         SetBit(&mChangedParams, kParamColor, !Is(mColor, 1.0f));
         break;

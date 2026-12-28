@@ -4,8 +4,6 @@
 #include "memory/Alloc.h"
 #include "util/HeapArray.h"
 
-void Free(void* ptr);  // 0x7100002A38
-
 struct OwnedBuf {
     u32 mUnk00;
     u32 mUnk04;

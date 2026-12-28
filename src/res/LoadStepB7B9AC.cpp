@@ -10,14 +10,11 @@
 #include "jobs/UnpackJobs.h"
 #include "memory/Alloc.h"
 #include "memory/ThreadAlloc.h"
+#include "nn/os.h"
 #include "res/AssetLoading.h"
 #include "util/Heap.h"
 #include "util/RefCounted.h"
 #include "util/VectorInsert.h"  // placement new
-
-namespace nn::os {
-u64 GetSystemTick();
-}  // namespace nn::os
 
 struct AllocScopeRange;
 void PushAllocScope(AllocScope* saved, Allocator* allocator, const s32* id, const AllocScopeRange* a,
@@ -73,7 +70,7 @@ LoadedObject StepAssetLoad(AssetLoad* self, AssetLoadKey* key, AssetFile* file, 
 
 // 0x7100B7B9AC
 LoadedObject StepAssetLoad(AssetLoad* self, AssetLoadKey* key, AssetFile* file, void* source, OptionalTime time) {
-    u64 start = nn::os::GetSystemTick();
+    u64 start = nn::os::GetSystemTick().value;
     // the locals in the original's frame order: the emptied buffer, the unpack job's description sharing
     // its slot with the allocator scope, the stream the create function reads
     struct {
@@ -94,7 +91,7 @@ LoadedObject StepAssetLoad(AssetLoad* self, AssetLoadKey* key, AssetFile* file, 
     auto& slot = f.slot;
     for (;;) {
         if (time.mIsSet) {
-            f32 spent = kTickToSeconds * (f32)(s64)(nn::os::GetSystemTick() - start);
+            f32 spent = kTickToSeconds * (f32)(s64)(nn::os::GetSystemTick().value - start);
             if (!(spent < time.mSeconds))
                 return {};
         }

@@ -2,6 +2,7 @@
 // Sends one of two states of a component in the name of the first other one in the world with the same key, or in its
 // own when there is none. Names are guesses. Status M: equiv 0 different at 100 % (only weak notes); the block layout
 // of the search differs.
+#include "game/ComponentState.h"
 #include "game/EntityWorld.h"
 #include "ui/Component.h"
 
@@ -48,7 +49,7 @@ struct KeyedSender : CEntityComponent {
 
 template <u32 State>
 [[gnu::always_inline]] static inline void SendInNameOf(KeyedSender* self, StateContext* ctx) {
-    if ((self->mFlags & 0xF8) != 0xD8)
+    if (!IsActiveState(self->mFlags))
         return;
     KeyedProps* props = self->mProps;
     Scene* scene = (Scene*)((EntityWorld*)ctx)->mUpdater;

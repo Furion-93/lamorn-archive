@@ -1,17 +1,7 @@
 // Constructor of a fixed-capacity hash table placed in a caller-provided block: bucket heads at an
 // offset from the object, the entries after them. Names are guesses.
 #include "types.h"
-
-extern u8 g_71017B3528[];  // 0x71017B3528, vtable
-
-struct HashEntry {
-    u64 mKey;
-    u64 mValue;
-    s32 mPrev;   // 0x10
-    s32 mNext;   // 0x14
-    s32 mHash;   // 0x18
-    u16 mFree;   // 0x1C
-};
+#include "unk/HashEntry.h"
 
 struct HashTable6936C8 {
     void* mVtbl;          // 0x00

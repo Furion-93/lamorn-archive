@@ -6,14 +6,15 @@
 #include "game/ComponentTypes.h"
 #include "game/PlayerAim.h"
 #include "math/Constants.h"
+#include "math/MatrixMath.h"
+#include "memory/Alloc.h"
 #include "util/FastMath.h"
 #include "util/Heap.h"
 #include "util/KeyedSharedPtr.h"
 #include "util/RefCounted.h"
 #include "util/VectorInsert.h"
+#include "util/VirtualSlots.h"
 #include "world/FirstLinked.h"
-
-void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
 
 extern u32 g_71019E7C6C;                                  // link kind
 extern const f64 kAcosTable[65] __asm__("g_71013BFF60");  // acos on [0.925, 1]
@@ -112,10 +113,7 @@ struct TargetFinder {
     RangeCallback* mRanges;  // 0xE8
 };
 
-struct Mover {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
+struct Mover : VirtualSlots<3> {
     virtual u32 GetKindId();  // +0x18
     virtual void Unk20();
     virtual void Unk28();
@@ -243,7 +241,7 @@ void ScoreTargets(FreeAim* self, EntityWorld* world, const Vec2* wanted, const O
     TRef<RefCounted> keepC8(finder->mUnkC8);
     TRef<RefCounted> keepD8(finder->mUnkD8);
     Matrix34 m = GetFinderMatrix(finder, world);
-    Vec3 eye = {m.m[0][3], m.m[1][3], m.m[2][3]};
+    Vec3 eye = PositionOf(m);
     HandleList handles;
     FreeAimProps* weights = self->mProps;
     ListTargets(finder, world, &handles, eye.x, eye.y, eye.z);

@@ -1,6 +1,7 @@
 // Allocates through interface 0x17 of the thread's allocator (the default one, or the scoped one
 // when the flags ask for it). Names are guesses.
 #include "memory/ThreadAlloc.h"
+#include "util/VirtualSlots.h"
 
 class AllocInterface17 {
 public:
@@ -9,20 +10,8 @@ public:
     virtual u64 Alloc(size_t size, size_t align, u32 flags, s32 unk, s32 zero);  // +0x10
 };
 
-class AllocatorQueryView {
+class AllocatorQueryView : public VirtualSlots<12> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
     virtual u64 Query(s32 id, AllocInterface17** out);  // +0x60, bit 0 of the result = found
 };
 

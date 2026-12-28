@@ -4,6 +4,7 @@
 // Status M: block layout and registers
 #include "audio/Curve.h"
 #include "game/EntityWorld.h"
+#include "math/MatrixMath.h"
 #include "math/Vectors.h"
 #include "util/FastMath.h"
 #include "world/TargetList.h"
@@ -89,7 +90,7 @@ void Refresh(BlendBox* self, EntityWorld* world) __asm__("Fn_7100819470");  // 0
     if (PosedEntity* player = ((Player*)world->mPlayer)->mEntity)
         return player->mPose->mPos;
     const Matrix34* m = GetMatrix(GetAudioListener());  // cold
-    return {m->m[0][3], m->m[1][3], m->m[2][3]};     // cold
+    return PositionOf(*m);     // cold
 }
 
 // 0x71000C39B0

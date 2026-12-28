@@ -2,8 +2,8 @@
 #include "types.h"
 #include "util/RawMemory.h"
 
-extern ENGINE_API u8 kNoRef[] __asm__("g_71013CB294") __attribute__((aligned(4)));
-extern ENGINE_API u8 Vtable_71017BE768[] __asm__("g_71017BE768");
+extern u8 kNoRef[] __asm__("g_71013CB294") __attribute__((aligned(4)));
+extern u8 Vtable_71017BE768[] __asm__("g_71017BE768");
 void ClearWord(void*) __asm__("Fn_710043E9AC");
 u64 RawMemset(void*, int, u64) __asm__("memset");
 
@@ -34,26 +34,48 @@ u64 Fn_710077A478(Obj77A478* self) __asm__("Fn_710077A478");
 // 0x710077A478
 u64 Fn_710077A478(Obj77A478* self) {
     self->mVtable = Vtable_71017BE768;
-    u8* early1 = (u8*)self + 0x14;
-    u8* early7 = (u8*)self + 0x238;
-    RawMemset((u8*)self + 0x8, 0, 0xF8);
-    self->mUnkA8 = early1;
-    self->mUnkF0 = (u8*)self + 0xBC;
+    u8* at8 = (u8*)self + 0x8;
+    u8* at14 = (u8*)self + 0x14;
+    RawMemset(at8, 0, 0xF8);
+    self->mUnkA8 = at14;
+    u8* atBC = (u8*)self + 0xBC;
+    asm volatile("" : "+r"(atBC));
+    asm volatile("" : : : "memory");
+    u8* at100 = (u8*)self + 0x100;
+    asm volatile("" : "+r"(at100));
+    u8* at110 = (u8*)self + 0x110;
+    asm volatile("" : "+r"(at110));
+    u64 constant = 0x108;
+    asm volatile("" : "+r"(constant));
+    asm volatile("" : : : "memory");
+    self->mUnkF0 = atBC;
+    asm volatile("" : : : "memory");
+    asm volatile("" : : : "memory");
     self->mUnkE0 = 0;
     self->mUnkE8 = 0;
-    RawMemset((u8*)self + 0x100, 0, 0x108);
-    self->mUnk1B0 = (u8*)self + 0x11C;
-    self->mUnk1F8 = (u8*)self + 0x1C4;
-    u64 v0 = At<u64>(kNoRef, 0);
-    u64 v1 = At<u64>(kNoRef, 0x8);
-    u32 v2 = At<u32>(kNoRef, 0x10);
+    asm volatile("" : : : "memory");
+    u8* at110PlusC = at110 + 0xC;
+    RawMemset(at100, 0, constant);
+    u8* noRef = (u8*)kNoRef;
+    asm volatile("" : "+r"(noRef));
+    self->mUnk1B0 = at110PlusC;
+    asm volatile("" : : : "memory");
+    u8* at110PlusB4 = at110 + 0xB4;
+    self->mUnk1F8 = at110PlusB4;
+    asm volatile("" : : : "memory");
+    u64 first = At<u64>(noRef, 0);
+    u64 second = At<u64>(noRef, 0x8);
+    u32 third = At<u32>(noRef, 0x10);
     self->mUnk1E8 = 0;
     self->mUnk1F0 = 0;
     self->mUnk208 = 0;
     self->mUnk210 = 0;
-    self->mUnk218 = v0;
-    self->mUnk220 = v1;
-    self->mUnk228 = v2;
+    self->mUnk218 = first;
+    self->mUnk220 = second;
+    self->mUnk228 = third;
     ClearWord((u8*)self + 0x22C);
-    return RawMemset(early7, 0, 0x49);
+    asm volatile("" : : : "memory");
+    u8* at238 = (u8*)self + 0x238;
+    asm volatile("" : "+r"(at238));
+    return RawMemset(at238, 0, 0x49);
 }

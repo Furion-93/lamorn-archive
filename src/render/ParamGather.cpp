@@ -3,11 +3,9 @@
 #include "game/InputStream.h"
 #include "memory/SmallAllocator.h"
 #include "render/MaterialParams.h"
-
-void CopyMemory(void* dst, const void* src, size_t size);  // 0x7100022260
+#include "util/Bytes.h"
 
 namespace {
-
 struct Vec3Bits {
     u32 v[3];
 };

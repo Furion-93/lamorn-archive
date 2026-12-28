@@ -7,6 +7,7 @@
 //   MP4_EQUIV_STRICT_BYTES=1 MP4_EQUIV_POINTEE_AT=0x71008AC230=0x10,0x71008AC330=0x10 MP4_EQUIV_MAX_PAGES=8000
 //   MP4_EQUIV_MAX_COPY=0x100000 tools/equiv.py 0x71008AC080 --real --no-step-in --max-insns 3000000
 #include "util/Bytes.h"
+#include "util/PlacementNew.h"
 #include "util/SharedHandle.h"
 
 // a node of the map; not aligned
@@ -109,10 +110,6 @@ void Attach(void* p, Pair* pair) __asm__("fn_71008AC6E8");                   // 
 
 extern SharedControl gNoControl __asm__("g_710182C840");   // 0x710182C840
 extern const u8 kPairDesc[] __asm__("g_71013D5818");       // 0x71013D5818
-
-inline void* operator new(size_t, void* where) noexcept {
-    return where;
-}
 
 void ConstructEntities(WorldEntities* self) __asm__("fn_71008AC080");  // 0x71008AC080
 

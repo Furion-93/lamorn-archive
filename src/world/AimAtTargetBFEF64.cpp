@@ -5,6 +5,7 @@
 #include "ai/CoverCombat.h"
 #include "game/ComponentTypes.h"
 #include "math/Functions.h"
+#include "util/StaticGuard.h"
 
 struct Navigation {
     u8 _000[0x558];
@@ -14,9 +15,6 @@ struct Navigation {
 bool WithinAngle2D(const Vec2& a, const Vec2& b, const f32& angle);  // 0x71006CE0D4
 
 static inline f32 Quarter(f32 x) { return x * 0.25f; }
-
-extern "C" int __cxa_guard_acquire(u64* guard);
-extern "C" void __cxa_guard_release(u64* guard);
 
 // a static variable of the function (45 degrees) and its guard, spelled out
 extern f32 sMaxAngle __asm__("g_71018F0BE8");

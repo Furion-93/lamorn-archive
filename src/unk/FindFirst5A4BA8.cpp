@@ -2,6 +2,7 @@
 // capacity is the last one any such array grew to) and lets the first hit's target handle it.
 // Names are guesses.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
 struct PtrArray {
     s16 mCount;     // 0x00
@@ -19,36 +20,7 @@ extern s32 gPtrArrayLastCapacity __asm__("g_7101826E4C");
 struct Ctx;
 struct Hit;
 
-struct Target {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
-    virtual void Unk70();
-    virtual void Unk78();
-    virtual void Unk80();
-    virtual void Unk88();
-    virtual void Unk90();
-    virtual void Unk98();
-    virtual void UnkA0();
-    virtual void UnkA8();
-    virtual void UnkB0();
-    virtual void UnkB8();
-    virtual void UnkC0();
-    virtual void UnkC8();
-    virtual void UnkD0();
-    virtual void UnkD8();
-    virtual void UnkE0();
+struct Target : VirtualSlots<29> {
     virtual bool Handle(void* arg, Hit* hit, Ctx* ctx);  // 0xE8
 };
 
@@ -57,48 +29,11 @@ struct Hit {
     Target** mTarget;  // 0x08
 };
 
-struct Item {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
-    virtual void Unk70();
-    virtual void Unk78();
-    virtual void Unk80();
+struct Item : VirtualSlots<17> {
     virtual Hit* Find(s32 key, PtrArray* out);  // 0x88
 };
 
-struct Source {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
-    virtual void Unk70();
-    virtual void Unk78();
-    virtual void Unk80();
-    virtual void Unk88();
-    virtual void Unk90();
-    virtual void Unk98();
+struct Source : VirtualSlots<20> {
     virtual s32 Count();                        // 0xA0
     virtual bool List(s32 n, Item** out);  // 0xA8
 };

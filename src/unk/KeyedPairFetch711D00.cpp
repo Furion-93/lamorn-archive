@@ -1,15 +1,13 @@
 // Copies two shared pointers out of a holder's two sources (virtual getter, slot 4) into a pair of
 // pointers; a missing source gives an empty pointer. Names are guesses.
 #include "util/KeyedSharedPtr.h"
+#include "util/PlacementNew.h"
+#include "util/VirtualSlots.h"
 
 struct KeyedItem;
 struct KeyedItemBase;
 
-struct KeyedSource {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
+struct KeyedSource : VirtualSlots<4> {
     virtual TKeyedPtr<KeyedItem> Get();  // 0x20
 };
 
@@ -28,8 +26,6 @@ struct KeyedPair {
 
 struct KeyedItemBase {};
 struct KeyedItem : KeyedItemBase {};
-
-inline void* operator new(size_t, void* where) noexcept { return where; }
 
 void FetchKeyedPair(KeyedHolder* self, KeyedPair* out)
     __asm__("_Z20FetchKeyedPair711D00P17KeyedHolder711D00P15KeyedPair711D00");  // 0x7100711D00

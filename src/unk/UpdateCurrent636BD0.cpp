@@ -1,14 +1,9 @@
 // Positioning_ForceUpdatePositionLogic: updates the position logic that an enemy uses now, if it has one. Names are
 // guesses, except that of the script function.
 #include "util/KeyedSharedPtr.h"
+#include "util/VirtualSlots.h"
 
-struct PositionLogic {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
+struct PositionLogic : VirtualSlots<6> {
     virtual void Update(void* world, f32 time);  // +0x30
 };
 

@@ -2,8 +2,7 @@
 // The lists live in game memory (AllocGameMemory / FreeGameMemory).
 #include "game/DeferredRelease.h"
 #include "game/EngineServices.h"
-
-void* AllocGameMemory(s32 size, u32 flags, s32 unk, s32* outSize);  // 0x71000FB750
+#include "memory/SmallAllocator.h"
 
 inline DeferredReleaseShard::~DeferredReleaseShard() {
     FreeGameMemory(mItems);

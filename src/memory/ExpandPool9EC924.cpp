@@ -2,6 +2,7 @@
 // (tag "PooledHeapExpansion"), marks it in the owner's range map and hands it to the pool; on failure
 // the range is unmarked and the block freed again. Names are guesses.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
 struct AllocDesc {
     u64 mSize;          // 0x00
@@ -21,29 +22,12 @@ public:
     virtual void Unk08();
     virtual bool AddBlock(void* mem, u64 size);  // 0x10
 };
-class Service {
+class Service : public VirtualSlots<12> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
     virtual bool Query(u32 kind, Pool** out);  // 0x60
 };
-class Allocator {
+class Allocator : public VirtualSlots<5> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
     virtual void* Allocate(u64 size, u64 align, u32 a, u32 b, const AllocDesc* desc);  // 0x28
     virtual void Free(void* mem);                                                      // 0x30
 };

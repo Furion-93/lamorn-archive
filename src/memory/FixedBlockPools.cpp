@@ -1,12 +1,7 @@
 // Three fixed-size block pools (0x58 bytes each at 0x710182C868): a block that lies in one of them
 // goes back onto its free list, anything else to the owning heap. Names are guesses.
+#include "nn/os.h"
 #include "util/Heap.h"
-
-namespace nn::os {
-struct MutexType;
-void LockMutex(MutexType* mutex);
-void UnlockMutex(MutexType* mutex);
-}  // namespace nn::os
 
 struct FixedBlockPool {
     u8 unk00[0x10];

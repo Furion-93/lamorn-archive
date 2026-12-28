@@ -2,15 +2,13 @@
 // hold one hash each) and a lookup that returns a copy of an entry (entry 0 when the index is out of
 // range). Names are guesses.
 #include "types.h"
+#include "util/StaticGuard.h"
 
 struct HashVal43BB0 {
     u32 w[5];
 };
 
 void InitHashVal43BB0(HashVal43BB0* self, u32 hash) __asm__("Fn_7100017BC4");  // 0x7100017BC4
-
-extern "C" int __cxa_guard_acquire(u64* guard);
-extern "C" void __cxa_guard_release(u64* guard);
 
 struct HashTable {
     HashVal43BB0 e[36];

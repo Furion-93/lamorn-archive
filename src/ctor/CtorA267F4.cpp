@@ -9,7 +9,6 @@ struct Copy4 {
 
 extern u8 G_7100FA05C0[] __asm__("g_7100FA05C0");
 extern u8 Vtable_71017CFCD0[] __asm__("g_71017CFCD0");
-extern u8 G_71017CFD50[] __asm__("g_71017CFD50");
 u64 GetNoRef() __asm__("Fn_71001CFE90");
 void ComponentBaseCtor(void*, u64) __asm__("Fn_7100283BC0");
 
@@ -48,11 +47,13 @@ void Fn_7100A267F4(ObjA267F4* self, u64 a1) __asm__("Fn_7100A267F4");
 // 0x7100A267F4
 void Fn_7100A267F4(ObjA267F4* self, u64 a1) {
     ComponentBaseCtor(self, a1);
+    u8* vtable = (u8*)Vtable_71017CFCD0;
     self->mUnkE8 = 0;
-    self->mVtable = Vtable_71017CFCD0;
+    self->mVtable = vtable;
+    u8* vtable80 = vtable + 0x80;
     self->mUnk11C = 0;
     self->mUnk88 = 0;
-    self->mUnk38 = G_71017CFD50;
+    self->mUnk38 = vtable80;
     self->mUnk40 = 0;
     self->mUnk48 = 0;
     self->mUnk50 = 0;
@@ -62,16 +63,23 @@ void Fn_7100A267F4(ObjA267F4* self, u64 a1) {
     self->mUnk70 = G_7100FA05C0;
     self->mUnk78 = 0;
     self->mUnk80 = 0;
-    u64 r1 = GetNoRef();
-    At<Copy4<20>>(self, 0x120) = At<Copy4<20>>(r1, 0);
-    u64 r2 = GetNoRef();
-    u32 v3 = At<u32>(r2, 0x10);
-    u64 v4 = At<u64>(r2, 0);
-    u64 v5 = At<u64>(r2, 0x8);
+    u64 noRef = GetNoRef();
+    u32 third = At<u32>(noRef, 0x10);
+    u8* at134 = (u8*)self + 0x134;
+    asm volatile("" : "+r"(at134));
+    u64 second = At<u64>(noRef, 0x8);
+    u64 first = At<u64>(noRef, 0);
+    self->mUnk130 = third;
+    self->mUnk120 = first;
+    self->mUnk128 = second;
+    u64 noRef2 = GetNoRef();
+    u32 third2 = At<u32>(noRef2, 0x10);
+    u64 second2 = At<u64>(noRef2, 0x8);
+    u64 first2 = At<u64>(noRef2, 0);
     self->mUnk148 = 0;
     self->mUnk14C = 0;
     self->mUnk150 = 0;
-    self->mUnk144 = v3;
-    At<u64>(self, 0x134) = v4;
-    At<u64>(self, 0x13C) = v5;
+    self->mUnk144 = third2;
+    At<u64>(at134, 0) = first2;
+    At<u64>(at134, 0x8) = second2;
 }

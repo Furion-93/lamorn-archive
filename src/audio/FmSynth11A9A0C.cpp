@@ -3,10 +3,10 @@
 // amplitude and frequency towards the targets, the modulator's output (curve-shaped amplitude times
 // the sine of its phase) offsets the carrier's phase, and both phases advance by their
 // curve-shaped frequency. Returns the voice's position in samples. Names are guesses.
+#include "math/CMath.h"
+#include "math/CurveValue.h"
 #include "types.h"
 
-extern "C" f32 fmodf(f32 x, f32 y);
-f32 EvaluateCurveAt(const void* curve, f32 x, const void* cache);  // 0x7100018B48
 extern const f32 gSineTable[512] __asm__("g_71019AC3CC");  // 0x71019AC3CC, one period
 
 struct FmOperator {

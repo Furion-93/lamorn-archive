@@ -2,6 +2,7 @@
 // hold, the owner a mask of all of them. Slots [0, mLowCount) are searched first, then
 // mHighCount slots from the top (19 down). Names are guesses.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
 struct IdMask128 {
     u64 mBits[2];
@@ -9,11 +10,7 @@ struct IdMask128 {
     bool Test(s64 id) const { return mBits[(u64)id >> 6] & (1ull << id); }
 };
 
-struct MaskedChild {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
+struct MaskedChild : VirtualSlots<4> {
     virtual void* Find(s32 id);  // 0x20
 
     IdMask128 mMask;  // 0x08

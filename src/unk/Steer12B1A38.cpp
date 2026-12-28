@@ -8,6 +8,7 @@
 #include "audio/AudioVec.h"
 #include "math/Directions.h"
 #include "math/Functions.h"
+#include "math/MatrixMath.h"
 #include "math/Vectors.h"
 
 struct Body {
@@ -40,24 +41,17 @@ struct Walker {
 f32 Push(Walker* self, Body* body, const Matrix34* frame,
          const AudioVec3* target) __asm__("Fn_71012B2084");  // 0x71012B2084
 
-[[gnu::always_inline]] inline f32 ClampLo(f32 a, f32 b) { return b - a >= 0.0f ? b : a; }
-[[gnu::always_inline]] inline f32 ClampHi(f32 a, f32 b) { return a - b >= 0.0f ? b : a; }
-
 enum Side : s32 { kOneWay = 3, kOtherWay = 4 };
 static constexpr f32 kMaxOff = 15.0f;  // degrees
-
-static inline AudioVec3 Column(const Matrix34* frame, s32 i) {
-    return {frame->m[0][i], frame->m[1][i], frame->m[2][i]};
-}
 
 // whether something that lies ahead by that much is on the side the walker does not turn to
 static inline bool IsWrongSide(f32 ahead, s32 mode) { return ahead < 0.0f ? mode == kOtherWay : mode == kOneWay; }
 
-static inline f32 ClampTurnSpeed(f32 speed) { return ClampHi(ClampLo(speed, 45.0f), 105.0f); }
+static inline f32 ClampTurnSpeed(f32 speed) { return Clamp(speed, 45.0f, 105.0f); }
 
 [[gnu::always_inline]] static inline void SetForce(Walker* self, s32 mode, const AudioVec3& up, const Matrix34* frame,
                                                    const AudioVec3& d, f32 push) {
-    AudioVec3 x = Column(frame, 0);
+    AudioVec3 x = LeftOf(*frame);
     AudioVec3 n;
     n.x = x.y * d.z + -(d.y * x.z);
     n.y = x.z * d.x + -(d.z * x.x);
@@ -84,11 +78,8 @@ void Steer(Walker* self, s32 mode, Body* body, const Matrix34* frame, const Audi
 void Steer(Walker* self, s32 mode, Body* body, const Matrix34* frame, const AudioVec3* target) {
     if (mode != kOneWay && mode != kOtherWay)
         return;
-    AudioVec3 d;
-    d.x = target->x - frame->m[0][3];
-    d.y = target->y - frame->m[1][3];
-    d.z = target->z - frame->m[2][3];
-    AudioVec3 forward = Column(frame, 2);
+    AudioVec3 d = *target - PositionOf(*frame);
+    AudioVec3 forward = ForwardOf(*frame);
     bool isTargetWrong = IsWrongSide(vec::Dot(forward, d), mode);
     f32 off = AngleBetween(kDown, d) * kRadToDeg;
     bool isTurning = self->mTurning != 0.0f;
@@ -97,7 +88,7 @@ void Steer(Walker* self, s32 mode, Body* body, const Matrix34* frame, const Audi
         if (off > kMaxOff)
             return;
         self->mTurnSpeed = ClampTurnSpeed(self->mTurnSpeed + -7.5f);
-        lean = ClampHi(self->mLean + -0.75f, self->mLimits->mLeanMin);
+        lean = Min(self->mLean + -0.75f, self->mLimits->mLeanMin);
         self->mLeft = mode != kOneWay;
         self->mRight = mode == kOneWay;
         mode = mode == kOneWay ? kOtherWay : kOneWay;
@@ -112,7 +103,8 @@ void Steer(Walker* self, s32 mode, Body* body, const Matrix34* frame, const Audi
             return;
         }
         self->mTurnSpeed = ClampTurnSpeed(self->mTurnSpeed + 15.0f);
-        lean = ClampHi(ClampLo(self->mLean + 0.75f, self->mLimits->mLeanMin), self->mLimits->mLeanMax);
+        f32 more = self->mLean + 0.75f;
+        lean = Min(Max(self->mLimits->mLeanMin, more), self->mLimits->mLeanMax);
     }
     self->mLeanOut = lean;
     f32 push = Push(self, body, frame, target);

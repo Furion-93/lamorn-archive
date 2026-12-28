@@ -5,6 +5,7 @@
 // / 100 %. The words of the query are read only by the stubbed iterators, check.py shows the same kinds and filter.
 #include "game/ComponentTypes.h"
 #include "game/EntityLookup.h"
+#include "math/MinMax.h"
 #include "ui/FloatValueComponent.h"
 #include "ui/LinkIterator.h"
 
@@ -45,13 +46,6 @@ struct NumberComponent : CEntityComponent {
     u32 mSecond;  // 0x4C
 };
 OFFSET_ASSERT(NumberComponent, mFirst, 0x48);
-
-static inline f32 Min(f32 a, f32 b) {
-    return a - b >= 0.0f ? b : a;
-}
-static inline f32 Max(f32 a, f32 b) {
-    return a - b >= 0.0f ? a : b;
-}
 
 static inline f32 GetNumberOrZero(EntityWorld* world, u32 handle) {
     if (handle == kNullHandle)

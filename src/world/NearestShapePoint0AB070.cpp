@@ -1,11 +1,12 @@
 // The point closest to p on the shapes of a list of objects: for every alive object with a node, the
-// shape set of its link 0x3F069BE4 (an object of that type, vtable +0x80) is tested shape by shape
+// shape set of its link kColliderClass (an object of that type, vtable +0x80) is tested shape by shape
 // (Fn_71000931D0 with the node's transform); the nearest hit wins. Returns the squared distance
 // (FLT_MAX for none) and stores the point when asked. Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "game/ParamDefault.h"
 #include "math/Types.h"
-
-extern const u32 kParamDefault;  // 0x71013CE3C0, returned for a missing key
+#include "util/VirtualSlots.h"
 
 struct Xform {
     Matrix34 mMatrix;  // 0x00
@@ -53,10 +54,7 @@ struct ShapeSet {
     ShapeEntry* mEntries;  // 0x30
 };
 
-struct Object {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
+struct Object : VirtualSlots<3> {
     virtual u32 GetTypeId();  // +0x18
     u8 _08[0x10];
     u32 mId;                  // 0x18
@@ -99,8 +97,8 @@ f32 NearestShapePoint(EntityTable* table, const Vec3* p, const HandleList* list,
         Node* node = o->mNode;
         if (!node)
             continue;
-        Object* e = FindAlive(table, node->Get(0x3F069BE4));
-        if (!e || e->GetTypeId() != 0x3F069BE4)
+        Object* e = FindAlive(table, node->Get(kColliderClass));
+        if (!e || e->GetTypeId() != kColliderClass)
             continue;
         ShapeSet* set = e->Shapes();
         Xform* xf = node->mXform;

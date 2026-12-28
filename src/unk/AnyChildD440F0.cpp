@@ -1,14 +1,8 @@
 // Asks each object of a linked list whether it accepts the argument. Names are guesses.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
-struct Tester {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
+struct Tester : VirtualSlots<7> {
     virtual bool Accepts(void* arg);  // 0x38
 };
 

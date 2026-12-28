@@ -6,6 +6,8 @@
 
 // A link names the component it leads to, or everything counts that is registered in the world under its key.
 struct ComponentLink {
+    static constexpr u32 kKept = 2;  // of mFlags: stays when the component is activated
+
     struct [[gnu::packed, gnu::aligned(4)]] Key {
         bool IsEmpty() const { return lo == 0 && hi == 0; }
 
@@ -53,7 +55,7 @@ struct LinkedDef {
     if (links->mCount != 0) {
         ComponentLink* link = links->mData;
         do {
-            if (link->mFlags & 2)
+            if (link->mFlags & ComponentLink::kKept)
                 link++;
             else
                 link = links->Erase(link, link + 1);

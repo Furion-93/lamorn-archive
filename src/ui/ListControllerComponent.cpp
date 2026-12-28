@@ -1,20 +1,21 @@
 // CListController: see include/ui/ListControllerComponent.h. Rebuild is in ListControllerRebuild.cpp.
+#include "game/ComponentState.h"
 #include "math/Constants.h"
+#include "math/MinMax.h"
+#include "math/Near.h"
 #include "ui/ListControllerComponent.h"
 #include "ui/ComponentLinks.h"
 #include "ui/MessageRecord.h"
+#include "util/BoolValue.h"
 #include "util/Heap.h"
+#include "util/PlacementNew.h"
 
 #include <arm_neon.h>
-
-inline void* operator new(size_t, void* where) noexcept { return where; }
 
 template <>
 TPropsComponent<ListControllerProps>::~TPropsComponent() __asm__("Fn_71002ED5C4");  // 0x71002ED5C4
 
 extern u8 vt_CListController[] __asm__("g_71017DD8B8");  // 0x71017DD8B8
-extern u8 vt_BoolValue[] __asm__("g_71017DE650");
-extern u8 vt_BoolValueBlock[] __asm__("g_71017C3D70");
 
 u32 GetInputDisabledMessage() __asm__("Fn_710032CC48");  // 0x710032CC48, 4fa24219 (item.disable_input), with a bool
 u32 GetResetItemMessage() __asm__("Fn_71005EEAB0");      // 0x71005EEAB0, 4baef0b1 (item.reset_initial_state)
@@ -41,15 +42,15 @@ inline CListController::CListController(ComponentCreateDesc* desc) {
     InitTicker(mInputTicker, this, (void (Ticker::Target::*)(StateContext*, f32))&CListController::TickInputEnabled);
     mItemsShown = 1;
     __builtin_memset(&mItems, 0, 3 * sizeof(HandleArray));
-    mScrollSetting = 0xFFFFFFFF;
-    mScrollItem = 0xFFFFFFFF;
+    mScrollSetting = kNullHandle;
+    mScrollItem = kNullHandle;
     mCooldown = 0.0f;
     mInputWanted = false;
     mInputEnabled = false;
     mModifier.mObject = nullptr;
     mNumRowsToMove = 1.0f;
     mScrolls = false;
-    mLayoutList = 0xFFFFFFFF;
+    mLayoutList = kNullHandle;
     mRow = -1;
     mMaxRow = -1;
 }
@@ -283,7 +284,7 @@ void CListController::Tick(StateContext* ctx, f32 dt) {
         return;
     if (mCooldown > 0.0f) {
         f32 left = mCooldown - dt;
-        mCooldown = 0.0f - left >= 0.0f ? 0.0f : left;
+        mCooldown = Max(0.0f, left);
         return;
     }
     u32 result = 0;
@@ -475,9 +476,8 @@ OFFSET_ASSERT(PlacedEntity, mHome, 0x138);
 OFFSET_ASSERT(PlacedEntity, mListeners, 0x178);
 
 [[gnu::always_inline]] static inline bool AreEqual(float32x4_t a, const f32* b) {
-    constexpr f32 kFloatEpsilon = 0x1p-23f;
-    return __builtin_fabsf(a[0] - b[0]) < kFloatEpsilon && __builtin_fabsf(a[1] - b[1]) < kFloatEpsilon &&
-           __builtin_fabsf(a[2] - b[2]) < kFloatEpsilon && __builtin_fabsf(a[3] - b[3]) < kFloatEpsilon;
+    return IsNear(a[0], b[0], kFloatEpsilon) && IsNear(a[1], b[1], kFloatEpsilon) &&
+           IsNear(a[2], b[2], kFloatEpsilon) && IsNear(a[3], b[3], kFloatEpsilon);
 }
 
 [[gnu::always_inline]] static inline void MoveHome(PlacedEntity* entity) {
@@ -516,12 +516,12 @@ OFFSET_ASSERT(PlacedEntity, mListeners, 0x178);
 // RequestUpdate(list, ctx, true), inline
 [[gnu::always_inline]] static inline void RequestUpdateInline(LayoutList* list) {
     list->mUpdateRequested = true;
-    bool active = (list->mFlags & 0xF8) == 0xD8 && list->mNumEntries != 0;
+    bool active = IsActiveState(list->mFlags) && list->mNumEntries != 0;
     if (list->mTickers[0].mSignal)
         list->mTickers[0].SetActive(active);
     else
         list->mTickers[1].SetActive(active);  // cold
-    if ((list->mMoving | list->mUpdateRequested) && (list->mFlags & 0xF8) == 0xD8 && list->mNumEntries != 0)
+    if ((list->mMoving | list->mUpdateRequested) && IsActiveState(list->mFlags) && list->mNumEntries != 0)
         list->mTickers[2].SetActive(true);
 }
 

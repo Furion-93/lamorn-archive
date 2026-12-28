@@ -1,5 +1,6 @@
 // Three components that send a state on a condition: while a timer runs, when one is still due (component 0x5650B971),
 // and while a linked component is in mode 1. Names are guesses.
+#include "game/ComponentState.h"
 #include "game/EntityWorld.h"
 #include "ui/Component.h"
 #include "util/Opaque.h"
@@ -14,7 +15,7 @@ void SendIfRunning(RunningComponent* self, StateContext* ctx,
 
 // 0x7100F5E2B0
 [[gnu::cold]] void SendIfRunning(RunningComponent* self, StateContext* ctx, bool send) {
-    if ((self->mFlags & 0xF8) == 0xD8 && self->mTimer > 0.0f && Opaque(send))
+    if (IsActiveState(self->mFlags) && self->mTimer > 0.0f && Opaque(send))
         self->SendState(0xB005125C, ctx);
 }
 

@@ -1,9 +1,6 @@
 // Out-of-line members of the two arrays of ResourceRegistry (see res/ResourceRegistry.h).
 #include "res/ResourceRegistry.h"
-
-inline void* operator new(size_t, void* ptr) noexcept {
-    return ptr;
-}
+#include "util/PlacementNew.h"
 
 // 0x7100855184
 void ResourceTypeArray::Reserve(u64 count) {

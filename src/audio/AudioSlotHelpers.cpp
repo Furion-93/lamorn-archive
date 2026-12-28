@@ -1,5 +1,6 @@
 // Small helpers of the slot update: voice and sound lookups, containers, shape tests. Names are
 // guesses.
+#include "math/CurveValue.h"
 #include "util/Opaque.h"
 #include "audio/SlotVoice.h"
 #include "audio/SoundShape.h"
@@ -20,7 +21,7 @@ f32 GetVoiceSlotLevel(VoiceSlot* slot) {  // hot
 
 static inline Sound* SoundOfVoice(SlotVoice* voice) {
     AudioEngine* engine = gAudioEngine;
-    if (!engine || voice->mSound == 0xFFFFFFFF)
+    if (!engine || voice->mSound == SlotVoice::kNoSound)
         return nullptr;
     return engine->FindSound(voice->mSound);
 }
@@ -35,7 +36,7 @@ f32 GetVoicePlayTime(SlotVoice* voice) {
 // 0x71000B6204
 void SlotVoiceData::EnableSends(bool enabled) {
     if (Sound* sound = SoundOfVoice(this))
-        sound->mFlags = (sound->mFlags & ~0x40u) | (enabled ? 0x40 : 0);
+        sound->mFlags = (sound->mFlags & ~Sound::kUsesSends) | (enabled ? Sound::kUsesSends : 0);
 }
 
 // m: the memcpy size is computed before the source address
@@ -101,7 +102,6 @@ f32 Vec3Length(const AudioVec3* v) {
 }
 
 s32 CurveIsSet(const void* curve) __asm__("Fn_7100664BB0");  // 0x7100664BB0, the number of points
-f32 EvaluateCurveAt(const void* curve, f32 x, const void* unk);  // 0x7100018B48
 
 // 0x71002D894C: the curve at the input selected by the mode (first byte)
 f32 EvaluateCurve(const s8* curve, const CurveInput* input) {

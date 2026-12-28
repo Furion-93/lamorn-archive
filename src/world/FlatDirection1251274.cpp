@@ -2,6 +2,7 @@
 // zero when the offset is not finite or too short, nothing without a tracked entity. Names are guesses.
 #include "game/EntityWorld.h"
 #include "graph/GraphMath.h"
+#include "math/VectorMath.h"
 #include "util/FastMath.h"
 
 // not trivially copyable (returned through memory)
@@ -52,7 +53,7 @@ static inline Vec3 FlatDirection(const Placement* a, const Placement* b) {
     if (!IsFinite(dz))
         return {0.0f, 0.0f, 0.0f};
     Vec3 d = {dx, 0.0f, dz};
-    if (d.x * d.x + d.y * d.y + d.z * d.z < kMinLengthSq)
+    if (Dot(d, d) < kMinLengthSq)
         return {0.0f, 0.0f, 0.0f};
     return Normalized(d);
 }

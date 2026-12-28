@@ -3,6 +3,7 @@
 // The null node gets a block of its own (asm), so that `// warm 1` on the other rare block orders the two
 // cold blocks like the original.
 #include "types.h"
+#include "unk/LoadNext.h"
 
 template <u32 Prev>
 struct BigNode {
@@ -23,12 +24,6 @@ struct BigList {
     Node* mTail;  // 0x08
     s64 mCount;   // 0x10
 };
-
-// the original reads the next link again after every store through a node
-template <typename Node>
-[[gnu::always_inline]] inline Node* LoadNext(Node* node) {
-    return *(Node* volatile*)&node->mNext;
-}
 
 BigList<0x208>::Iterator EraseNode(BigList<0x208>* list, BigNode<0x208>* node)
     __asm__("_Z15EraseNodeB4D588P13BigListB4D588ILj520EEP13BigNodeB4D588ILj520EE");  // 0x7100B4D588

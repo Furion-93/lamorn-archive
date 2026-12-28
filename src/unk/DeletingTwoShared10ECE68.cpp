@@ -2,6 +2,7 @@
 // +0x28) are released last to first, then the base part (vtable 0x71017E3790, shared pointer at +0x08)
 // and the object is freed through its heap. The layout trick is the one of
 // src/shapes/DeletingThreeShared.h. 4 identical copies (D). Names are guesses.
+#include "util/BaseVtable.h"
 #include "util/SharedPtr.h"
 #include "util/Heap.h"
 
@@ -15,8 +16,6 @@ struct TwoSharedObject {
     u8 _28[0x30 - 0x28];
     RefCounted* mRefB;  // 0x30
 };
-
-extern u8 vt_ImageRendererBase[] __asm__("g_71017E3790");
 
 void DeletingTwoShared(TwoSharedObject* self) __asm__("Fn_71010ECE68");
 // 0x71010ECE68

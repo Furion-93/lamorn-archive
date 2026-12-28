@@ -2,6 +2,7 @@
 // release inline: strong, then weak reference) and, when the object was still alive, hands it to the
 // listener at +0x08 (vtable +0x10). Names are guesses.
 #include "util/SharedHandle.h"
+#include "util/TrySpinLock.h"
 
 struct Handle {
     SharedControl* mControl;  // 0x00
@@ -22,34 +23,6 @@ struct Self {
     Listener* mListener;  // 0x08
     Handle mWeak;         // 0x10
 };
-
-static inline bool TryLockSpin(s32* lock) {
-    s32 expected = 0;
-    return __atomic_compare_exchange_n(lock, &expected, 1, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-}
-
-[[gnu::always_inline]] static inline void LockSpin(SpinLock* lock) {
-    if (TryLockSpin(&lock->mLocked))
-        return;
-    s32 spins = 0;  // cold
-    for (;;) {  // cold
-        s32 limit = lock->mSpinCount;  // cold
-        if (limit == 0) {  // cold
-            if ((u32)spins >= 10000)  // cold
-                nn::os::YieldThread();  // cold
-        } else if (spins < (limit >> 2)) {  // cold
-        } else if (spins < (limit >> 1)) {  // cold
-            __builtin_arm_yield();  // cold
-        } else if (spins < limit) {  // cold
-            nn::os::YieldThread();  // cold
-        } else {  // cold
-            nn::os::SleepThread({1000000});  // cold
-        }  // cold
-        if (TryLockSpin(&lock->mLocked))  // cold
-            return;  // cold
-        spins++;  // cold
-    }  // cold
-}
 
 void UseLocked(Self* self) __asm__("fn_7100BEB374");
 

@@ -3,7 +3,7 @@
 // component (+0x18 -> +0x20) must pass AcceptParams and have a node source (its +0x120 list when +0xF8, else
 // the +0x148 of its part kTypeImageWidget) that yields the node set (vtable +0x90). Every node of the object's list
 // (+0x70: node id, record index) is placed by its matrix plus the record's offset (+0x18, turned by the component's
-// rotation); a viewer distance limit (+0x4C of the 0x351763D9 part's data) and the candidate filters
+// rotation); a viewer distance limit (+0x4C of the kTypeViewDistance part's data) and the candidate filters
 // (Fn_710055B210, any one accepting) decide whether it is kept, with the part's value (Get12DC5A4) and a tag taken
 // from the world's ring (with `ring`) or from the kTypeEntityMarks part. Names are guesses.
 // Status M: equiv --real --no-step-in --native 0x71002066A0 over tools/synth/CollectNodes12FEF8C.py: REAL-EQUAL in
@@ -15,11 +15,12 @@
 #include "math/Transform.h"
 #include "math/Types.h"
 #include "memory/Alloc.h"
+#include "util/CString.h"
 #include "util/Heap.h"
+#include "util/VirtualSlots.h"
+#include "world/GuidHandleMap.h"
+#include "world/NodeAlive.h"
 
-extern "C" void* memcpy(void* dst, const void* src, u64 n);
-
-extern const u32 kInvalidHandle __asm__("kParamDefault");  // 0x71013CE3C0
 extern const u32 kNoTag __asm__("g_71013D20F8");           // 0x71013D20F8
 
 struct [[gnu::packed]] Hit {
@@ -57,25 +58,7 @@ void Reserve(HitVec* v, s64 n) __asm__("_Z10Init2064B4P9Obj2064B4m");          /
 void PushHeap(HitHeap* v, const Hit* hit) __asm__("Fn_71002066A0");      // 0x71002066A0
 
 struct NodeSet;
-struct NodeSource {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
-    virtual void Unk70();
-    virtual void Unk78();
-    virtual void Unk80();
-    virtual void Unk88();
+struct NodeSource : VirtualSlots<18> {
     virtual NodeSet* Nodes();  // +0x90
 };
 
@@ -157,7 +140,7 @@ struct SourcePart : EntityBase {
     NodeSource* mSource;  // 0x148
 };
 
-// the 0x351763D9 part
+// the kTypeViewDistance part
 struct NodePart : EntityBase {
     struct Props {
         u8 _00[0x4C];
@@ -202,15 +185,6 @@ struct Viewer {
             return &c->mHandles[it - types];
     }
     return &kInvalidHandle;
-}
-
-[[gnu::always_inline]] inline EntityBase* Alive(EntityWorld* world, u32 h) {
-    if (h == kNullHandle)
-        return nullptr;
-    EntityBase* e = world->mEntries[SlotOf(h)].mEntity;
-    if (!e || e->mHandle != h || !IsAlive(e))
-        return nullptr;
-    return e;
 }
 
 [[gnu::always_inline]] inline void Fill(Hit* h, u32 owner, u32 part, const AudioVec3& p, f32 radius,
@@ -302,7 +276,7 @@ void CollectNodes(Self* self, EntityWorld* world, Viewer* viewer, Filters* filte
     Records* records = self->mRecords;
     const Matrix34* rot = comp->mRotation;
     NodePart* part = (NodePart*)Alive(world, self->mHandle);
-    if (part && part->GetTypeId() != 0x351763D9)
+    if (part && part->GetTypeId() != kTypeViewDistance)
         part = nullptr;
     if (self->mNodeCount == 0)
         return;

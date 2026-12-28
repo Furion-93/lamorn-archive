@@ -4,8 +4,6 @@
 #include "memory/Alloc.h"
 #include "util/OwnedObject.h"
 
-void Free(void* ptr);  // 0x7100002A38
-
 struct OwnedPtr {
     u64 mKey;              // 0x00
     u8 mOwned;             // 0x08

@@ -1,6 +1,7 @@
 #pragma once
 // How a world does one step: its updater runs, with two flags set for the others meanwhile. Names are guesses.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
 struct EntityWorld;
 
@@ -15,12 +16,7 @@ struct WorldUpdateContext {
     EntityWorld* mWorld;
 };
 
-struct WorldUpdater {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
+struct WorldUpdater : VirtualSlots<5> {
     virtual void Update(EntityWorld* world, f32 timeStep, const WorldUpdateContext* ctx);  // +0x28
 };
 

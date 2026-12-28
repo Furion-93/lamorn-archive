@@ -14,7 +14,7 @@ EntityBase* FindComponent368B40(EntityWorld* world, const u32* handle);  // 0x71
 EntityBase* FindComponent6AD190(EntityWorld* world, u32 handle) {
     if (handle != kNullHandle) {
         if (EntityBase* e = FindAliveEntity(world, handle))
-            return FindTypedEntityOnce(world, e->mParams->Get(0x3FFFCCB4), 0x3FFFCCB4);
+            return FindTypedEntityOnce(world, e->mParams->Get(kTypePlayer), kTypePlayer);
     }
     return nullptr;
 }
@@ -23,7 +23,7 @@ EntityBase* FindComponent6AD190(EntityWorld* world, u32 handle) {
 EntityBase* FindComponent692790(EntityWorld* world, u32 handle) {
     if (handle != kNullHandle) {
         if (EntityBase* e = FindAliveEntity(world, handle))
-            return FindTypedEntityOnce(world, e->mParams->Get(0x3FFFCCB4), 0x3FFFCCB4);
+            return FindTypedEntityOnce(world, e->mParams->Get(kTypePlayer), kTypePlayer);
     }
     return nullptr;
 }
@@ -34,7 +34,7 @@ EntityBase* FindComponent368B40(EntityWorld* world, const u32* handle) {
     if (h != kNullHandle) {
         EntityBase* e = FindAliveEntity(world, h);
         if (e && e->mParams)
-            return FindTypedEntity(world, e->mParams->Get(0x157533DD), 0x157533DD);
+            return FindTypedEntity(world, e->mParams->Get(kTypeScannable), kTypeScannable);
     }
     return nullptr;
 }
@@ -52,14 +52,14 @@ EntityBase* ComponentRef::Find(EntityWorld* world) {
     if (h != kNullHandle) {
         EntityBase* e = FindAliveEntity(world, h);
         if (e && e->mParams)
-            return FindTypedEntity(world, e->mParams->Get(0xB692D28B), 0xB692D28B);
+            return FindTypedEntity(world, e->mParams->Get(kTypeProjectile), kTypeProjectile);
     }
     return nullptr;
 }
 
 // returned in s0-s2
 
-// a component of type 0x97EE0FEA
+// a component of type kTypePlayerLocomotion
 struct VectorComponent {
     u8 _000[0x598];
     Vec3 mVectorA;  // 0x598
@@ -80,7 +80,7 @@ struct Query : ParamUser {
 Vec3 Query::GetValue(EntityWorld* world) {
     if (mUseCached)
         return mCached;
-    EntityBase* e = FindTypedEntity(world, mParams->Get(0x97EE0FEA), 0x97EE0FEA);
+    EntityBase* e = FindTypedEntity(world, mParams->Get(kTypePlayerLocomotion), kTypePlayerLocomotion);
     return e ? ((const VectorComponent*)e)->mVectorA : Vec3{0.0f, 0.0f, 0.0f};
 }
 
@@ -89,7 +89,7 @@ Vec3 QueryValue(const ParamSet& params, EntityWorld* world)
 
 // 0x7100447820
 Vec3 QueryValue(const ParamSet& params, EntityWorld* world) {
-    EntityBase* e = FindTypedEntity(world, params.Get(0x97EE0FEA), 0x97EE0FEA);
+    EntityBase* e = FindTypedEntity(world, params.Get(kTypePlayerLocomotion), kTypePlayerLocomotion);
     return *(e ? &((const VectorComponent*)e)->mVectorB : &kZero);
 }
 

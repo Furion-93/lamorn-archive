@@ -2,6 +2,7 @@
 // type 3 in the top four bits) that keeps references to the source's parent and to extra. A source whose
 // parent chain starts with type-3 nodes first gets their scales set to 1.5^depth (at most 16); when that
 // chain is 8 or more deep the source's cached object (+0x50) is returned instead. Names are guesses.
+#include "memory/SmallAllocator.h"
 #include "types.h"
 
 struct Counted {
@@ -45,7 +46,6 @@ struct Made {
 extern u8 kBaseVtable[] __asm__("g_71017B28A8");
 extern u8 kVtable[] __asm__("g_71017B4448");
 extern u32 gNextId __asm__("g_7101826E48");  // 0x7101826E48
-void* AllocGameMemory(s32 size, u32 flags, s32 unk, s32* outSize);
 
 static inline u32 NextId() {
     u32 id = __atomic_add_fetch(&gNextId, 1, __ATOMIC_SEQ_CST) & 0xFFFFFFF;

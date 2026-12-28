@@ -4,9 +4,6 @@
 #include "game/EntityWorld.h"
 #include "util/RefCounted.h"
 
-// the same object as gNullResource, addressed directly (lld relaxed this GOT load in the original)
-extern RefCounted gNullResourceDirect __asm__("gNullResource");
-
 // TSharedPtr (util/SharedPtr.h) on the directly addressed empty owner
 struct Ref {
     void* mPtr;

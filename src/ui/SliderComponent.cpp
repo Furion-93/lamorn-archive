@@ -1,6 +1,8 @@
 // build-flags: -fno-builtin-memcpy
 // CSliderComponent: see include/ui/SliderComponent.h.
 #include "math/Constants.h"
+#include "math/MinMax.h"
+#include "math/Near.h"
 #include "ui/SliderComponent.h"
 #include "game/EntityWorld.h"
 #include "ui/MessageRecord.h"
@@ -19,7 +21,6 @@ TPropsComponent<SliderProps>::~TPropsComponent() __asm__("Fn_71002ED5C4");  // 0
 u32 FindLinkOfType(CEntityComponent* self, EntityTable* table, u32 kind, u32 type)
     __asm__("Fn_7100321464");                          // 0x7100321464
 const EnumRef& GetNoRef() __asm__("Fn_71001CFE90");  // 0x71001CFE90, kNoRef
-void SendStateArgs(CEntityComponent* self, StateId state, StateContext* ctx, ConnectionArgs* args);  // 0x7100370C30
 
 // the payload of kStateSettingValue
 struct SettingValue {
@@ -47,11 +48,6 @@ template <typename Block>
     return ConnectionArgs(&block->value, TRef<RefCounted>((RefCounted*)block, TRef<RefCounted>::Adopt()));
 }
 
-[[gnu::always_inline]] static inline f32 Limit(f32 value, f32 min, f32 max) {
-    value = min - value >= 0.0f ? min : value;
-    return value - max >= 0.0f ? max : value;
-}
-
 [[gnu::always_inline]] static inline f32 RoundPosition(f32 position) {
     return __builtin_floorf(position + 0.5f);
 }
@@ -64,7 +60,7 @@ CSliderComponent* CreateSlider(ComponentCreateDesc* desc) {
 // 0x7100672154
 [[gnu::noinline]] CSliderComponent::CSliderComponent(ComponentDesc* desc) : TPropsComponent(desc) {
     *(const void**)this = vt_CSliderComponent;
-    mBar = 0xFFFFFFFF;
+    mBar = kNullHandle;
     mPosition = 0.0f;
     mRoundedPosition = 0.0f;
     mDecreaseHeld = {0, 0.0f, __FLT_MAX__};
@@ -98,12 +94,12 @@ void CSliderComponent::OnStateChange(StateContext* ctx, Message* msg) {}
 [[gnu::always_inline]] inline void CSliderComponent::SetValue(StateContext* ctx, const MessageValue* setting) {
     f32 min = mProps->mMinValue;
     f32 max = mProps->mMaxValue;
-    if (__builtin_fabsf(max - min) < kEpsilon) {
+    if (IsNear(max, min, kEpsilon)) {
         SetPosition(ctx, kReportNothing, 0.0f);  // cold
         return;  // cold
     }
-    f32 fraction = (Limit(setting->f, min, max) - min) / (max - min);
-    f32 position = Limit(fraction * mProps->mPositionRange, 0.0f, mProps->mPositionRange);
+    f32 fraction = (Clamp(setting->f, min, max) - min) / (max - min);
+    f32 position = Clamp(fraction * mProps->mPositionRange, 0.0f, mProps->mPositionRange);
     f32 rounded = RoundPosition(position);
     if (rounded == mRoundedPosition)
         return;
@@ -165,7 +161,7 @@ void CSliderComponent::HandleMessage(StateContext* ctx, Message* msg) {  // hot
 [[gnu::noinline]] f32 CSliderComponent::GetValue() const {
     if (mRoundedPosition < 0.0f || mProps->mPositionRange <= 0.0f)
         return 0.0f;
-    f32 fraction = Limit(mRoundedPosition / mProps->mPositionRange, 0.0f, 1.0f);
+    f32 fraction = Clamp01(mRoundedPosition / mProps->mPositionRange);
     f32 min = mProps->mMinValue;
     return (mProps->mMaxValue - min) * fraction + min;
 }
@@ -192,7 +188,7 @@ void CSliderComponent::HandleMessage(StateContext* ctx, Message* msg) {  // hot
 
 [[gnu::always_inline]] inline void CSliderComponent::SetPositionInline(StateContext* ctx, Report report,
                                                                        f32 position) {
-    position = Limit(position, 0.0f, mProps->mPositionRange);
+    position = Clamp(position, 0.0f, mProps->mPositionRange);
     if (__builtin_fabsf(position - mPosition) < kMinChange)
         return;
     mPosition = position;
@@ -207,7 +203,7 @@ void CSliderComponent::HandleMessage(StateContext* ctx, Message* msg) {  // hot
 }
 
 [[gnu::always_inline]] inline void CSliderComponent::StepBy(StateContext* ctx, f32 delta) {
-    f32 position = Limit(mRoundedPosition + delta, 0.0f, mProps->mPositionRange);
+    f32 position = Clamp(mRoundedPosition + delta, 0.0f, mProps->mPositionRange);
     f32 rounded = RoundPosition(position);
     if (rounded == mRoundedPosition)
         return;

@@ -23,6 +23,9 @@ public:
 extern ENGINE_API RefCounted gNullResource;      // 0x7101825338
 extern ENGINE_API RefCounted gEmptyKeyedObject;  // GOT entry 0x7101822E08
 
+// the same object, addressed directly (lld relaxed this GOT load in the original)
+extern RefCounted gNullResourceDirect __asm__("gNullResource");
+
 // never-null reference; empty ones point at a shared static object
 template <typename T>
 class TRef {

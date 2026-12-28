@@ -109,6 +109,7 @@ enum Op : uint32_t {
     OpTrail,                 // TrailCmd: also
     OpSky,                   // SkyCmd: also
     OpLamp,                  // LampCmd: also
+    OpBurst,                 // Burst: also
 };
 
 // names for MP4_GLTRACE, in the order of the enum
@@ -124,8 +125,9 @@ const char* const kOpNames[] = {
     "SetDepthClamp", "SetPolygonOffset", "BindFeedbackBuffer", "BeginFeedback", "EndFeedback",
     "BindImages", "SetAlphaRef", "SetViewportArray", "SetDepthBounds", "BindSeparateTextures", "BindSeparateSamplers",
     "SetSampleMask", "SetConservativeRaster", "SetPatch", "SetRenderEnable", "Hud", "Weather", "World", "Shafts", "Mood", "Trail", "Sky", "Lamp",
+    "Burst",
 };
-static_assert(std::size(kOpNames) == OpLamp + 1);
+static_assert(std::size(kOpNames) == OpBurst + 1);
 
 struct PatchCmd {
     int size, which;
@@ -995,6 +997,12 @@ void Execute(GpuState& g, const uint8_t* p, int depth, uint64_t* commands, LookA
             MoodCmd c;
             std::memcpy(&c, payload, sizeof(c));
             if (gl::Active()) gl::Mood(g, c);
+            break;
+        }
+        case OpBurst: {
+            Burst c;
+            std::memcpy(&c, payload, sizeof(c));
+            if (gl::Active()) gl::Burst(g, c);
             break;
         }
         case OpSky: {
@@ -2013,6 +2021,7 @@ void DrawMood(NVNcommandBuffer* commands, const WeatherView& view, const Mood& m
     const MoodCmd c{view, mood};
     Emit(commands, OpMood, &c, sizeof(c));
 }
+void DrawBurst(NVNcommandBuffer* commands, const Burst& burst) { Emit(commands, OpBurst, &burst, sizeof(burst)); }
 void DrawTrail(NVNcommandBuffer* commands, const WeatherView& view, const biketune::TrailPoint* points, int count, uint32_t rgb, float wide) {
     if (count < 2 || count > biketune::kTrail) return;
     TrailCmd c{view, {(float)(rgb >> 16 & 255) / 255, (float)(rgb >> 8 & 255) / 255, (float)(rgb & 255) / 255}, wide, count, {}};

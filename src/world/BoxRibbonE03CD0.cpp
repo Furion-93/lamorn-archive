@@ -6,6 +6,7 @@
 // there): no difference at 100 % / 99 % in 64 states, 17/24 mutations noticed (the rest only in the bounds and a
 // vertex passed on the stack, weak). Fn_710070C780 counts s0-s7 as read, so the bounds' max z is left in s2.
 #include "math/Functions.h"
+#include "math/VectorMath.h"
 #include "world/PathMesh.h"
 
 extern const MeshBounds kEmptyBounds __asm__("g_71013C2E70");  // min 1e12, max -1e12
@@ -31,9 +32,9 @@ namespace {
             lastSide = side;
         }
         up = kUp;
-        AudioVec3 half = {halfWidth * lastSide.x, halfWidth * lastSide.y, halfWidth * lastSide.z};
-        AudioVec3 left = {pos.x - half.x, pos.y - half.y, pos.z - half.z};
-        AudioVec3 right = {pos.x + half.x, pos.y + half.y, pos.z + half.z};
+        AudioVec3 half = halfWidth * lastSide;
+        AudioVec3 left = pos - half;
+        AudioVec3 right = pos + half;
         vertices.Push({left.x - halfHeight0, left.y - halfHeight, left.z - halfHeight0});
         vertices.Push({right.x - halfHeight0, right.y - halfHeight, right.z - halfHeight0});
         vertices.Push({left.x + halfHeight0, left.y + halfHeight, left.z + halfHeight0});
@@ -44,9 +45,9 @@ namespace {
     AudioVec3 pos = GetPathPosition(mover, length);
     AudioVec3 dir = GetPathDirection(mover, length);
     AudioVec3 side = GetSide(&dir, &lastSide, &up);
-    AudioVec3 half = {halfWidth * side.x, halfWidth * side.y, halfWidth * side.z};
-    AudioVec3 left = {pos.x - half.x, pos.y - half.y, pos.z - half.z};
-    AudioVec3 right = {pos.x + half.x, pos.y + half.y, pos.z + half.z};
+    AudioVec3 half = halfWidth * side;
+    AudioVec3 left = pos - half;
+    AudioVec3 right = pos + half;
     AudioVec3 v = {left.x - halfHeight0, left.y - halfHeight, left.z - halfHeight0};
     PushVec3(&vertices, &v);
     v = {right.x - halfHeight0, right.y - halfHeight, right.z - halfHeight0};

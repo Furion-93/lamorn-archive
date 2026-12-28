@@ -2,12 +2,10 @@
 #include "types.h"
 #include "util/RawMemory.h"
 
-extern u8 G_7100801228[] __asm__("g_7100801228");
+extern u8 G_7100801228[] __asm__("g_7100801228") __attribute__((aligned(8)));
 extern u8 G_7100F9F904[] __asm__("g_7100F9F904");
-extern u8 kNoRef[] __asm__("g_71013CB294") __attribute__((aligned(4)));
-extern u8 G_71013CB29C[] __asm__("g_71013CB29C") __attribute__((aligned(4)));
-extern const u32 G_71013CB2A4 __asm__("g_71013CB2A4");
-extern u8 Vtable_71017CFC30[] __asm__("g_71017CFC30");
+extern u8 kNoRef[] __asm__("g_71013CB294") __attribute__((aligned(8)));
+extern u8 Vtable_71017CFC30[] __asm__("g_71017CFC30") __attribute__((aligned(8)));
 void ComponentBaseCtor(void*, u64) __asm__("Fn_7100283BC0");
 
 struct ObjA45F84 {
@@ -53,18 +51,31 @@ void Fn_7100A45F84(ObjA45F84* self, u64 a1) {
     ComponentBaseCtor(self, a1);
     self->mUnk120 = 0;
     self->mVtable = Vtable_71017CFC30;
-    u32 v0 = G_71013CB2A4;
-    self->mUnk70 = G_7100F9F904;
+    u8* callback = (u8*)G_7100F9F904;
+    asm volatile("" : "+r"(callback));
+    u8* noRef = (u8*)kNoRef;
+    asm volatile("" : "+r"(noRef));
+    u32 third = At<u32>(noRef, 0x10);
+    self->mUnk70 = callback;
     self->mUnk78 = 0;
-    u64 v1 = At<u64>(kNoRef, 0);
-    u64 v2 = At<u64>(G_71013CB29C, 0);
-    self->mUnkB0 = G_7100801228;
+    u8* callback2 = (u8*)G_7100801228;
+    asm("" : "+r"(callback2));
+    u64 second = At<u64>(noRef, 0x8);
+    u64 first = At<u64>(noRef, 0);
+    self->mUnkB0 = callback2;
     self->mUnkB8 = 0;
+    u64 none = 0xFFFFFFFFFFFFFFFF;
+    asm volatile("" : "+r"(none));
+    asm volatile("" : : : "memory");
     self->mUnkE0 = 0;
-    self->mUnkE8 = 0xFFFFFFFFFFFFFFFF;
+    self->mUnkE8 = none;
+    asm volatile("" : : : "memory");
     self->mUnkF0 = 0x7F7FFFFFFFFFFFFF;
-    self->mUnk108 = v0;
-    self->mUnk11C = v0;
+    u8* at10C = (u8*)self + 0x10C;
+    asm volatile("" : "+r"(at10C));
+    asm volatile("" : : : "memory");
+    self->mUnk108 = third;
+    self->mUnk11C = third;
     self->mUnk130 = 0;
     self->mUnk40 = 0;
     self->mUnk48 = 0;
@@ -74,17 +85,22 @@ void Fn_7100A45F84(ObjA45F84* self, u64 a1) {
     self->mUnk68 = self;
     self->mUnk80 = 0;
     self->mUnk88 = 0;
+    asm("" : : "r"(at10C));
     self->mUnk90 = 0;
     self->mUnk98 = 0;
+    asm volatile("" : : : "memory");
     self->mUnkA0 = 0;
     self->mUnkA8 = self;
     self->mUnkC0 = 0;
     self->mUnkC8 = 0;
     self->mUnkD0 = 0;
     self->mUnkD8 = 0;
-    self->mUnkF8 = v1;
-    self->mUnk100 = v2;
-    At<u64>(self, 0x10C) = v1;
-    At<u64>(self, 0x114) = v2;
-    At<u32>(self, 0x129) = 0;
+    self->mUnkF8 = first;
+    self->mUnk100 = second;
+    At<u64>(at10C, 0) = first;
+    At<u64>(at10C, 0x8) = second;
+    asm volatile("" : : : "memory");
+    u8* at129 = (u8*)self + 0x129;
+    asm volatile("" : "+r"(at129));
+    At<u32>(at129, 0) = 0;
 }

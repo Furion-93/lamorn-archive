@@ -3,9 +3,11 @@
 // three times when flagged, near (20 units) and linked to `other` through its kTypeTargeting link. Returns
 // the balance scaled to [-300, 300]. Names are guesses. M: harness, every instruction covered.
 #include "game/ComponentTypes.h"
+#include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
+#include "game/ParamDefault.h"
+#include "math/MinMax.h"
 
-extern const u32 kParamDefault;  // 0x71013CE3C0, returned for a missing name
 extern const f32 kBehind __asm__("g_71013BE6EC");  // 0.6
 
 bool Visible(void* scene, void* node, EntityBase* other, u32 mode) __asm__("Fn_71002D5350");
@@ -56,15 +58,6 @@ struct Voter {
     VoteEntry* mEntries;  // 0x1C0
 };
 
-static inline EntityBase* Live(EntityWorld* world, u32 handle) {
-    if (handle == kNullHandle)
-        return nullptr;
-    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
-    if (!e || e->mHandle != handle || !IsAlive(e))
-        return nullptr;
-    return e;
-}
-
 f32 SideVote(EntityWorld* world, Voter* self, EntityBase* other) __asm__("fn_7100475E10");
 
 // 0x7100475E10
@@ -77,7 +70,7 @@ f32 SideVote(EntityWorld* world, Voter* self, EntityBase* other) {
         u32 h = it->mHandle;
         if (h == kNullHandle || h == other->mHandle)
             continue;
-        EntityBase* e = Live(world, h);
+        EntityBase* e = FindLiveEntity(world, h);
         if (!e)
             continue;
         Params* p = (Params*)e->mParams;
@@ -86,7 +79,7 @@ f32 SideVote(EntityWorld* world, Voter* self, EntityBase* other) {
         u32 link = p->Get(kTypeTargeting);
         u32 linked = kNullHandle;
         EntityBase* t;
-        if ((t = Live(world, link)) && t->GetTypeId() == kTypeTargeting && t->GetTypeId() == kTypeTargeting)
+        if ((t = FindLiveEntity(world, link)) && t->GetTypeId() == kTypeTargeting && t->GetTypeId() == kTypeTargeting)
             linked = ((TargetPart*)t)->mTarget;
         const f32* a = p->mXf;
         const f32* b = self->mEntity->mXf;
@@ -103,6 +96,6 @@ f32 SideVote(EntityWorld* world, Voter* self, EntityBase* other) {
     if (!(total > 0.0f))
         return 0.0f;
     f32 r = sum / total;
-    r = -1.0f - r >= 0.0f ? -1.0f : r;
+    r = Max(-1.0f, r);
     return r + -1.0f >= 0.0f ? 300.0f : r * 300.0f;
 }

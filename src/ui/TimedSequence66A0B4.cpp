@@ -1,6 +1,7 @@
 // A sequence of phases in time, e.g. for something that is shown and hidden again: intro, wait, outro. After the outro
 // it sends one state, and another one as soon as its two effects and three sounds have ended too. Names are guesses. M:
 // equiv INCONCLUSIVE at 100 % with one weak note (FireConnection reads past the arguments into the frame record).
+#include "math/MinMax.h"
 #include "ui/ComponentLinks.h"
 
 struct CurveKey {
@@ -128,7 +129,7 @@ void UpdateSequence(TimedSequence* self, StateContext* ctx, f32 dt) {
         SequenceProps* d = self->mProps;
         f32 a = Duration(&d->mFirstIntro);
         f32 b = Duration(&d->mSecondIntro);
-        if (t < (a - b >= 0.0f ? a : b))
+        if (t < Max(a, b))
             return;
         SetPhase(self, ctx, kPhaseWait);
         return;

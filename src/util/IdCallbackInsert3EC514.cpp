@@ -3,15 +3,8 @@
 // Names are guesses.
 #include "main/Module.h"
 #include "memory/Alloc.h"
-
-inline void* operator new(size_t, void* p) noexcept { return p; }
-
-struct IdCallback {
-    u32 mId;
-    StoredCallback<void()> mCallback;  // 0x08
-
-    IdCallback(const IdCallback& o) : mId(o.mId), mCallback(o.mCallback) {}
-};
+#include "util/IdCallback.h"
+#include "util/PlacementNew.h"
 
 struct IdCallbackArray {
     s32 mCount;

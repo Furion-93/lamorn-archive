@@ -1,6 +1,7 @@
 // Asks the owner (+0x08) for its interface 2 and lets it describe the given key; without the
 // interface the result is empty (zeroed, +0x21 = 0xFF). Names are guesses.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
 // returned through x8 (it has a user-provided copy constructor)
 struct Info {
@@ -17,19 +18,7 @@ struct Iface {
     virtual Info Describe(void* key);  // +0x10
 };
 
-struct Owner {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
+struct Owner : VirtualSlots<12> {
     virtual bool QueryInterface(u32 id, Iface** out);  // +0x60
 };
 

@@ -46,7 +46,7 @@ add_library(mp4port STATIC
     src/shader/Decoder.cpp
     src/shader/Translate.cpp
     src/pcmenu/Scene.cpp src/pcmenu/Texts.cpp src/pcmenu/Pages.cpp src/pcmenu/Build.cpp src/pcmenu/Overlay.cpp src/pcmenu/Mods.cpp src/pcmenu/Looks.cpp src/pcmenu/Crystals.cpp src/pcmenu/TabBar.cpp src/pcmenu/PagePaths.cpp src/pcmenu/Restart.cpp src/pcmenu/ChipScenes.cpp src/pcmenu/FreeGame.cpp
-    src/pcmenu/Settings.cpp src/pcmenu/Profiles.cpp src/pcmenu/Quick.cpp src/pcmenu/Input.cpp src/core/Screenshot.cpp src/core/Pause.cpp src/core/Photo.cpp src/core/Weather.cpp src/core/DayTime.cpp src/core/BikeTune.cpp src/core/Challenges.cpp src/core/Achievements.cpp src/pcmenu/Font.cpp src/pcmenu/Symbols.cpp src/pcmenu/Messages.cpp
+    src/pcmenu/Settings.cpp src/pcmenu/Profiles.cpp src/pcmenu/Quick.cpp src/pcmenu/Input.cpp src/core/Screenshot.cpp src/core/Pause.cpp src/core/Photo.cpp src/core/Weather.cpp src/core/DayTime.cpp src/core/BikeTune.cpp src/core/Challenges.cpp src/core/Achievements.cpp src/core/RecompLauncher.cpp src/pcmenu/Font.cpp src/pcmenu/Symbols.cpp src/pcmenu/Messages.cpp
 )
 target_include_directories(mp4port PUBLIC include PRIVATE src/nvn "${CMAKE_CURRENT_BINARY_DIR}/generated")
 # what makes the GLSL: a change of one of these files makes the translations on disk void
@@ -174,7 +174,7 @@ if(MP4PORT_TESTS)
         add_test(NAME mp4port_saveinfo_test
                  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test/saveinfo_test.py)
         # recomplauncher.json against the menu's settings and the launchers
-        add_test(NAME mp4port_recomplauncher_test
+        add_test(NAME mp4port_recomplauncher_files_test
                  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test/recomplauncher_test.py)
     endif()
 
@@ -210,7 +210,7 @@ if(MP4PORT_TESTS)
     target_include_directories(mp4port_shaderbits PRIVATE src/shader)
     target_link_libraries(mp4port_shaderbits PRIVATE mp4port)
 
-    foreach(part Audio Copies Hid Fs Mem Movie PcMenu Ui Randomizer FreeGame StoryStart BossRush SaveSlots Looks ChipScenes Mods BikeRadio)
+    foreach(part Audio Copies Hid Fs Mem Movie PcMenu Ui Randomizer FreeGame StoryStart BossRush SaveSlots Looks ChipScenes Mods BikeRadio RecompLauncher)
         string(TOLOWER ${part} name)
         add_executable(mp4port_${name}_test test/${part}Test.cpp)
         target_link_libraries(mp4port_${name}_test PRIVATE mp4port)

@@ -7,6 +7,7 @@
 #include "audio/AudioVec.h"
 #include "audio/Curve.h"
 #include "game/EntityWorld.h"
+#include "math/VectorMath.h"
 
 extern const f32 kTiny __asm__("g_71013BEF18");  // 1e-3
 extern const f32 kAngleScale __asm__("g_71013BE4D4");
@@ -90,7 +91,7 @@ void TurnTrack(Turn* self, EntityWorld* world, f32 dt) {
             const Placement* place = self->mEntity->mPlacement;
             AudioVec3 h = {place->mMatrix[0][2], 0.0f, place->mMatrix[2][2]};
             AudioVec3 n = {0.0f, 0.0f, 0.0f};
-            if (IsFinite(h.x) && IsFinite(h.z) && h.x * h.x + h.y * h.y + h.z * h.z >= kMinLengthSq) {
+            if (IsFinite(h.x) && IsFinite(h.z) && Dot(h, h) >= kMinLengthSq) {
                 float32x4_t q = LoadVec4(&h);
                 n = FromVec4(vmulxq_lane_f32(q, Rsqrt2(LengthSq2(q)), 0));
             }

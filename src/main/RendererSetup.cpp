@@ -1,11 +1,8 @@
 // Callees of the InitRenderer steps (src/main/RendererInit.cpp). Names are guesses.
+#include "memory/Alloc.h"
 #include "render/RenderDevice.h"
+#include "util/PlacementNew.h"
 #include "util/String.h"
-
-inline void* operator new(size_t, void* where) noexcept {
-    return where;
-}
-void* operator new(size_t size, const char* tag, void* heap);  // 0x710001B840
 
 // --- StartRenderBase ---
 struct RenderPool;

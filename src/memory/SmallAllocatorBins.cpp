@@ -1,7 +1,6 @@
 // The free lists of the small-block allocator (include/memory/SmallAllocator.h). Names are guesses.
 #include "memory/SmallAllocator.h"
-
-extern "C" void* memset(void* dst, int value, size_t count);
+#include "util/CString.h"
 
 // 0x7100AA92A4: count pages of 2 KB, each split into 127 free 16-byte blocks
 void InitSmallAllocatorBins(u32 count) {

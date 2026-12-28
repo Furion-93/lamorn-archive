@@ -7,10 +7,12 @@
 //   LockOn      HasLockOnTarget, ClearLockOnTarget, UpdateLockOnTimes, IsLockOnButtonHeld,
 //   UpdateLockOnTargetForTransition PlayerInput read by every "...ButtonHeld" and "...ButtonPressedRecently"
 // Members marked "script" are proven that way; all other names are guesses.
+#include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "math/Types.h"
 #include "unk/ParamSet.h"
+#include "util/VirtualSlots.h"
 
 
 struct OptAimVec2 {
@@ -28,7 +30,7 @@ struct AimCurve {
     f32 mMin;  // 0x20
     f32 mMax;  // 0x24
     u8 _28[2];
-    s8 mMode;  // 0x2A, 1: keep the result inside the limits, 2: wrap it into them
+    s8 mMode;  // 0x2A, SoundCurve::RangeMode for the limits
     u8 _2B[5];
 };
 static_assert(sizeof(AimCurve) == 0x30);
@@ -52,7 +54,7 @@ struct AimEntity {
     u32* mClasses;        // 0xF0
 
     // enabled and running
-    bool IsActive() const { return (mFlags & 0xF8) == 0xD8; }
+    bool IsActive() const { return IsActiveState(mFlags); }
 };
 OFFSET_ASSERT(AimEntity, mClasses, 0xF0);
 
@@ -146,7 +148,7 @@ struct PlayerMove : AimComponent {
 };
 
 struct FirstPersonView : AimComponent {
-    static constexpr u32 kClass = kFirstPersonViewClass;
+    static constexpr u32 kClass = kTypeFirstPersonView;
 
     u8 _30[0x318 - 0x30];
     Vec2 mTurn;  // 0x318
@@ -157,7 +159,7 @@ OFFSET_ASSERT(FirstPersonView, mTurn, 0x318);
 
 // the component of PlayerGun.h as the aiming reads it; either flag stops the gun (script: AllowShooting)
 struct PlayerGunState : AimComponent {
-    static constexpr u32 kClass = kPlayerGunClass;
+    static constexpr u32 kClass = kTypePlayerGun;
 
     u8 _30[0x3D6 - 0x30];
     bool mUnk3D6;  // 0x3D6
@@ -168,7 +170,7 @@ OFFSET_ASSERT(PlayerGunState, mUnk3D7, 0x3D7);
 // ---- lock-on ----
 
 struct LockOn : AimComponent {
-    static constexpr u32 kClass = kLockOnClass;
+    static constexpr u32 kClass = kTypeLockOn;
     // how long the lock-on counts as just released
     static constexpr f32 kReleaseTime = 1.0f / 3.0f;
 
@@ -192,11 +194,7 @@ OFFSET_ASSERT(LockOn, mIsButtonHeld, 0x1E1);
 // ---- targets ----
 
 // asks which of a target's points is nearest to a position
-struct TargetPointFinder {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
+struct TargetPointFinder : VirtualSlots<4> {
     virtual u32 FindNearest(EntityWorld* world, AimEntity* entity, const Vec3* pos);  // +0x20
 };
 struct TargetPoints : AimComponent {
@@ -327,7 +325,7 @@ struct AimOverride {
 };
 
 struct FreeAim : AimComponent {
-    static constexpr u32 kClass = kFreeAimClass;
+    static constexpr u32 kClass = kTypeFreeAim;
     static constexpr s32 kHistory = 12;
 
     // whether the stick moves the selection (see mStickStart and mStickStop)

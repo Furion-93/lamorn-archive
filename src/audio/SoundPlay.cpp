@@ -115,8 +115,9 @@ bool Sound::Play(AudioEngine* engine, s32 mode) {
     auto source = [this] { return reinterpret_cast<StreamSource*>(mSource.mPtr); };  // read again at every use
     u32 format = source()->GetFormat();
     u32 flags = mFlags;
-    s8 state = ((flags & 0x1800) == 0 && mode != 1 && !(flags & 0x1000)) ? VoiceSlot::Starting : VoiceSlot::Pausing;
-    s32 outputs = (flags & 0x40) ? 6 : (flags >> 6) & 2;
+    s8 state = ((flags & (kPaused | kHeld)) == 0 && mode != 1 && !(flags & kHeld)) ? VoiceSlot::Starting
+                                                                                        : VoiceSlot::Pausing;
+    s32 outputs = (flags & kUsesSends) ? 6 : (flags >> 6) & 2;  // kHasGainMix: 2
     u32 channels;
     if ((format & 0xFFFF) == 0 || (format & 0xFF000000) == 0x1000000)
         channels = (format >> 16) & 0xFF;
@@ -130,21 +131,21 @@ bool Sound::Play(AudioEngine* engine, s32 mode) {
             continue;
         VoiceSlot* slot = &engine->mVoiceSlots[(u32)index];
         nn::audio::VoiceType* voice = &engine->mVoiceTypes[(u32)index];
-        slot->mFlags = (slot->mFlags & ~8) | (((mFlags >> 10) & 1) << 3);
+        slot->mFlags = (slot->mFlags & ~VoiceSlot::kGrouped) | (((mFlags >> 10) & 1) << 3);  // kGrouped
         if (slot->mVolume != 0.0f) {
             slot->mVolume = 0.0f;
-            slot->mFlags |= 0x10;
+            slot->mFlags |= VoiceSlot::kSilent;
             nn::audio::SetVoiceVolume(voice, 0.0f);
         }
         if (format & 8)
-            slot->mFlags = (slot->mFlags & ~4) | LfeFlag(format, (s32)i % (s32)channels);  // cold
-        if ((flags & 0xC0) && slot->mState != VoiceSlot::Free) {
+            slot->mFlags = (slot->mFlags & ~VoiceSlot::kLfe) | LfeFlag(format, (s32)i % (s32)channels);  // cold
+        if ((flags & (kUsesSends | kHasGainMix)) && slot->mState != VoiceSlot::Free) {
             nn::audio::AcquireSplitter(engine->config(), &slot->mSplitter, engine->mSampleRate, 1, outputs);
             nn::audio::SetVoiceDestination(engine->config(), voice, &slot->mSplitter);
             slot->mFlags |= VoiceSlot::kHasSplitter;
         }
         SetVoiceMix(slot, engine->config(), voice, 0, &engine->mMasterMix);
-        if (mFlags & 0x80)
+        if (mFlags & kHasGainMix)
             SetVoiceMix(slot, engine->config(), voice, 1, &engine->mMix198);
     }
 
@@ -195,7 +196,7 @@ bool Sound::Play(AudioEngine* engine, s32 mode) {
         while (source()->HasData())
             source()->Read(blocks, count, 0);
     }
-    mFilters[0].mType = 0xFFFFFFFF;
+    mFilters[0].mType = MixerFilter::kNoFilter;
     mAppliedVolume = 1.0f;
     mAppliedPitch = 1.0f;
     mVolume = 1.0f;
@@ -203,10 +204,10 @@ bool Sound::Play(AudioEngine* engine, s32 mode) {
     mFilters[0].mFrequency = 0.0f;
     mFilters[0].mQ = 0.0f;
     mFilters[0].mGain = 0.0f;
-    mFilters[1].mType = 0xFFFFFFFF;
+    mFilters[1].mType = MixerFilter::kNoFilter;
     mFilters[1].mFrequency = 0.0f;
     mFilters[1].mQ = 0.0f;
     mFilters[1].mGain = 0.0f;
-    mFlags |= 2;
+    mFlags |= kFirstUpdate;
     return ok;
 }

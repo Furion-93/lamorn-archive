@@ -1,8 +1,8 @@
 // Asks a source object for a temporary (maybe owned) handle and a value from it; without a source a
 // default object is created. Names are guesses.
+#include "memory/Alloc.h"
 #include "types.h"
-
-void* operator new(size_t size, const char* tag, void* heap);
+#include "util/VirtualSlots.h"
 
 extern u8 gVtbl1809C88[] __asm__("g_7101809C88");
 
@@ -22,12 +22,7 @@ struct QueryHandle {
     }
 };
 
-struct QuerySource {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
+struct QuerySource : VirtualSlots<5> {
     virtual QueryHandle Open(QuerySource** holder);  // 0x28
 };
 

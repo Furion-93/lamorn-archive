@@ -1,10 +1,9 @@
 // Creates a shared object (control block with the object inline at +0x10, one zeroed word) and
 // copies the caller's value at +0x08 into it out of line. Names are guesses.
+#include "util/SharedClone.h"
 #include "util/SharedPtr.h"
 #include "util/Heap.h"
 #include "util/Opaque.h"
-
-extern RefCounted gNullBlock __asm__("g_7101825338");  // 0x7101825338
 
 struct InitObj {
     void* mVtbl;  // 0x00

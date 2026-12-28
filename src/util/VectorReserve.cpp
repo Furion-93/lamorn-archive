@@ -8,12 +8,11 @@
 #include "util/EmptyText.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
+#include "util/KeyedOptBlock.h"
 #include "util/OwnedObject.h"
 #include "util/SharedPtr.h"
 #include "util/VectorInsert.h"
 #include "util/Opaque.h"
-
-void Free(void* ptr);  // 0x7100002A38
 
 // operator new[] / Free
 struct HeapPolicy {
@@ -1023,10 +1022,13 @@ struct TripleArraysResult {
 };
 
 struct TripleArraysBuilder {
+    static constexpr u8 kHasValue = 1;
+    static constexpr u8 kFinished = 2;
+
     u8 unk00[0x28];
     TripleArraysOwnerSource* mSource;  // 0x28
     u8 unk30[0x18];
-    u8 mFlags;                        // 0x48: bit 1 = finished, bit 0 = has a value
+    u8 mFlags;                        // 0x48
     u8 unk49[7];
     TripleArraysResult* mResult;      // 0x50
     u8 unk58[8];
@@ -1040,17 +1042,17 @@ struct TripleArraysBuilder {
 // 0x71001847C4
 void TripleArraysBuilder::Publish() {
     u8 flags = mFlags;
-    if (!(flags & 2)) {
+    if (!(flags & kFinished)) {
         mResult->mHasValue = 0;
     } else {
         TripleArraysResult* r = mResult;
-        r->mHasValue = flags & 1;
-        if (flags & 1) {
+        r->mHasValue = flags & kHasValue;
+        if (flags & kHasValue) {
             r->mValue = mValue;
             r->mMode = mSource->mMode;
         }
     }
-    if (mFlags & 2) {
+    if (mFlags & kFinished) {
         TripleArraysResult* r = mResult;
         r->mArrays.Reserve(0x80);
         SwapVectors(r->mArrays.mKeys, mArrays.mKeys);
@@ -2050,24 +2052,6 @@ void ReserveOwnedBlockPairs(PolicyVector<OwnedBlockPair, HeapUncheckedPolicy>* v
     vec->mData = data;
     vec->mCapacity = (s32)cap;
 }
-
-// {key, optional 48-byte block} element; the block is copied with a real memcpy
-struct OptBlock {
-    u8 mBlock[0x30];
-    u8 mHasBlock;  // 0x30
-    u8 pad31[7];
-    OptBlock(OptBlock&& o) {
-        mHasBlock = o.mHasBlock;
-        if (*(volatile u8*)&o.mHasBlock)  // reloaded in the original
-            CopyBytes(mBlock, o.mBlock, sizeof(mBlock));
-    }
-};
-
-struct KeyedOptBlock {
-    u64 mKey;
-    OptBlock mOpt;  // 0x08
-    KeyedOptBlock(KeyedOptBlock&& o) : mKey(o.mKey), mOpt(static_cast<OptBlock&&>(o.mOpt)) {}
-};
 
 void ReserveKeyedOptBlocks(PolicyVector<KeyedOptBlock, HeapPolicy>* vec, u64 cap)
     __asm__("_Z27ReserveKeyedOptBlocks272520P12PolicyVectorI19KeyedOptBlock27252010HeapPolicyEm");  // 0x7100272520

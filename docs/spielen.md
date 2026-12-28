@@ -87,8 +87,9 @@ beginnen. Mit „Freie Reihenfolge“ kann auch Nötiges überall liegen, wo man
 
 Auf derselben Seite schaltet **Freies Spiel** eine freiere Reihenfolge der Gebiete samt Schnellreise, Zielliste, Schuss nach Wahl und Kopfgeldern ein, nach „Jetzt neu starten“.
 **Wüstenhorden** (Aus, 10, 25, 50) lässt im Sol-Tal ohne Ende Gegner kommen, bis zu so viele gleichzeitig; das wirkt sofort und geht mit allen Spielarten.
+**Varmis-Jagd (WIP)** ist noch in Arbeit: Vor der Großen Mine zeigt sich Varmis schon als Vorbote im Sol-Tal, noch unbesiegbar. Nach der Story wird Varmis ab und zu im Sol-Tal gesichtet, mit Totenkopf auf der Karte; wer hinfährt, kann ihn für Kristalle und einen Lack jagen ([mehr](../port/README.md#varmis-jagd-in-arbeit)).
 **Schüsse direkt beim Chip** gibt Fire, Ice und Thunder Shot samt ihrer Szene schon am Fundort des Chips statt erst im Basislager; nur im gewöhnlichen Spiel, nach einem Neustart ([mehr](../port/README.md#schüsse-direkt-beim-chip)).
-**Boss-Rush** bringt Samus voll ausgerüstet von Boss zu Boss, gegen die Uhr und mit Bestzeit: einschalten, neu starten, „Neues Spiel“ wählen. Unter „Boss-Rush-Einstellungen“ lässt sich jeder Boss einzeln ein- und ausschalten. Dort steht auch der „Zwischenraum“: ein ruhiger Raum zwischen zwei Bossen, in dem die Uhr steht und Samus sich für 20 Sekunden heilen kann. Licht, Farbe der Tür und Musik zeigen dort, wie nah das Ende ist und wer als Nächstes kommt. Neu starten geht auf der Karte im Pausenmenü mit dem rechten Stick (drücken). Der Modus hat eigene Spielstände ([mehr](../port/README.md#boss-rush)).
+**Boss-Rush** bringt Samus voll ausgerüstet von Boss zu Boss, gegen die Uhr und mit Bestzeit: einschalten, neu starten, „Neues Spiel“ wählen. Unter „Boss-Rush-Einstellungen“ lässt sich jeder Boss einzeln ein- und ausschalten. Dort steht auch der „Zwischenraum“: ein ruhiger Raum zwischen zwei Bossen, in dem die Uhr steht und Samus sich für 20 Sekunden heilen kann. Es ist dort dunkel bis auf die Tür und die Statue; ihre Farbe und die Musik zeigen, wie nah das Ende ist und wer als Nächstes kommt. Neu starten geht auf der Karte im Pausenmenü mit dem rechten Stick (drücken). Der Modus hat eigene Spielstände ([mehr](../port/README.md#boss-rush)).
 Es geht nur eins der drei: Freies Spiel, Boss-Rush und Randomizer schalten einander aus. Einzelheiten: [port/README.md](../port/README.md#freies-spiel). Bei der Wahl des Spielstands steht in der Zeile, ob er mit „Freies Spiel“ oder dem Randomizer
 gespeichert wurde.
 
@@ -211,5 +212,12 @@ Die Dateien werden entpackt und mit ihren Prüfsummen verglichen, das braucht et
 
 Die Umgebungsvariable `RECOMPLAUNCHER_DATA` nennt dabei den Ordner für alles, was geschrieben wird: Spieldateien, `save`, `mods` und
 `pc_settings.ini` liegen darin wie sonst im Spielordner, Logs in `logs`, Shader und Zwischenspeicher in `cache`. Ohne sie bleibt alles beim Alten.
+
+**Erfolge:** Startet RecompLauncher das Spiel, nennt `RL_SESSION` eine Verbindung zu ihm, und das Spiel meldet dort jeden seiner 40 Erfolge
+([Recomp Achievements](https://github.com/elripalda/RecompAchievements), Quelle „events“, `port/src/core/RecompLauncher.cpp`). Was
+`achievements.txt` beim Start und der Spielstand beim Laden schon hat, geht als `earlier` hinaus und zählt dort nicht für die Rangliste, ebenso alles mit Mods. Freies Spiel, Randomizer,
+Boss-Rush und „Nach der Story“ melden nichts, wie im Menü. Die Liste dazu steht in `port/recomplauncher/achievements.json`; RecompLauncher
+führt sie auf seiner Seite, dort muss sie jemand eintragen. `game` darin ist die Kennung des Projekts dort. Solange er keine Liste schickt,
+zeigt das Spiel seine eigene Meldung weiter an, auch wenn er schon eine zeigt.
 
 Neue Einstellung im Menü oder andere Werte: auch in `recomplauncher.json` nachtragen, wenn sie dort steht (`port/test/recomplauncher_test.py` prüft es).

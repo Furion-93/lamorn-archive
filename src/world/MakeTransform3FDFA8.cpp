@@ -6,9 +6,7 @@
 // Callers: Fn_71002D286C, fn_71003FD780. Names are guesses.
 // Status M: equiv EQUAL (100 %/100 %, 76 inputs); instructions differ (block order, register choice).
 #include "math/Types.h"
-
-extern "C" int __cxa_guard_acquire(u64* guard);
-extern "C" void __cxa_guard_release(u64* guard);
+#include "util/StaticGuard.h"
 
 Vec4 ScaleAxis(const void* q, f32 s) __asm__("Fn_710051FB84");  // 0x710051FB84
 

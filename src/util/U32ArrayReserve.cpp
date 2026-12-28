@@ -4,9 +4,6 @@
 #include "util/HeapArray.h"
 #include "util/OwnedObject.h"
 
-void* AllocTagged(size_t size, int flags, int unk, size_t align, const char* tag, const void* heap);  // 0x71000223E4
-void Free(void* ptr);  // 0x7100002A38
-
 struct U32Array {
     s32 mCount;     // 0x00
     s32 mCapacity;  // 0x04

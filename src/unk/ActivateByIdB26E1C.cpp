@@ -1,24 +1,9 @@
 // Switches on the objects of a list that have a certain id and, when asked, the others off. Names are guesses.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
-class Switchable {
+class Switchable : public VirtualSlots<16> {
 public:
-    virtual void Unk000();
-    virtual void Unk008();
-    virtual void Unk010();
-    virtual void Unk018();
-    virtual void Unk020();
-    virtual void Unk028();
-    virtual void Unk030();
-    virtual void Unk038();
-    virtual void Unk040();
-    virtual void Unk048();
-    virtual void Unk050();
-    virtual void Unk058();
-    virtual void Unk060();
-    virtual void Unk068();
-    virtual void Unk070();
-    virtual void Unk078();
     virtual void SetActive(bool isActive);  // +0x80
     virtual void Unk088();
     virtual void Unk090();

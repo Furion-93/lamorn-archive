@@ -5,10 +5,11 @@
 // Status M: equiv EQUAL (100 % covered); the blocks are laid out differently (the original merges the kObject path into
 // the kPlace tail and puts the call for kind 3 after the search of kClock).
 #include "game/EntityWorld.h"
+#include "game/ParamDefault.h"
 #include "math/Types.h"
+#include "util/FastMath.h"
+#include "util/VirtualSlots.h"
 #include <arm_neon.h>
-
-extern const u32 kParamDefault;  // 0x71013CE3C0, returned for a missing name
 
 struct alignas(16) Range {
     f32 lo, hi, scale, unk;
@@ -59,33 +60,13 @@ struct Params {
     const u32& GetLink(u32 key) const { return Find(mValues, mLinkKeys, mLinkCount, key); }
 };
 
-struct PathObject {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
-    virtual void Unk70();
-    virtual void Unk78();
-    virtual void Unk80();
+struct PathObject : VirtualSlots<17> {
     virtual Vec3 GetPosition(EntityWorld* world, void* context);  // 0x88
     u8 _08[0x18];
     Params* mParams;  // 0x20
 };
 
-struct ClockComponent {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
+struct ClockComponent : VirtualSlots<3> {
     virtual u32 GetTypeId();  // 0x18
     virtual void Unk20();
     virtual void Unk28();
@@ -102,14 +83,6 @@ struct ClockComponent {
 };
 
 enum ProgressMode : u32 { kObject = 0, kClock = 1, kPlace = 3 };
-
-static inline f32 FastRecip(f32 x) {
-    float32x2_t v = vset_lane_f32(x, vdup_n_f32(1.0f), 0);
-    float32x2_t r = vrecpe_f32(v);
-    r = vmul_f32(r, vrecps_f32(r, v));
-    r = vmul_f32(r, vrecps_f32(r, v));
-    return vget_lane_f32(r, 0);
-}
 
 static inline void Measure(void* curve, Path* path, const Vec3& at, f32 lastProgress, f32* progress, f32* length) {
     Range range;

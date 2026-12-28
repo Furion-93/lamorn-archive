@@ -1,9 +1,8 @@
 // Lets a shared pointer own another object: a new reference counter for it, the empty one for no object. Names are
 // guesses.
 #include "util/Heap.h"
+#include "util/NullBytes.h"
 #include "util/RefCounted.h"
-
-extern u8 gNullBytes[] __asm__("g_7101825338");  // 0x7101825338, gNullResource; its size is not known here
 
 struct PointerBlock {
     void* mVtbl;    // 0x00

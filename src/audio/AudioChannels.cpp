@@ -1,13 +1,8 @@
 // The channels of the audio system (0x7101833110): a table of 0xA4-byte entries, each with a bit in two masks.
 // Names are guesses.
+#include "audio/AudioChannelEntry.h"
 #include "util/Heap.h"
 
-struct AudioChannelEntry {
-    u8 mBit;    // 0x00, bit index in the masks
-    u8 unk01;
-    u8 mFlags;  // 0x02, 0x10 is kept
-    u8 unk03[0xA1];
-};
 SIZE_ASSERT(AudioChannelEntry, 0xA4);
 
 struct AudioChannelTable : HeapObject {
@@ -41,18 +36,16 @@ OFFSET_ASSERT(AudioChannelTable, mBuffer2A20, 0x2A20);
 }
 OFFSET_ASSERT(AudioChannelTable, mMaskB, 0x2A48);
 
-void ClearChannelFlags(void* data) __asm__("_Z14AudioUnkDDA5B0Pv");
-
-// 0x7100DDA5B0: clear every entry's flags (but 0x10) and its bits
+// 0x7100DDA5B0: clear every entry's flags (but kKept) and its bits
 void ClearChannelFlags(void* data) {
     AudioChannelTable* table = (AudioChannelTable*)data;
     for (AudioChannelEntry& e : *table) {
-        if ((e.mFlags & ~0x10) == 0)
+        if ((e.mFlags & ~AudioChannelEntry::kKept) == 0)
             continue;
         u8 index = e.mBit;
         table->mMaskA[index >> 5] &= ~(1u << (index & 31));
         table->mMaskB[index >> 5] &= ~(1u << (index & 31));
-        e.mFlags &= 0x10;
+        e.mFlags &= AudioChannelEntry::kKept;
     }
 }
 

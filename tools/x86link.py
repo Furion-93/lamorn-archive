@@ -1073,7 +1073,8 @@ PCMENU_WRAPS = ('_ZN20CBoolSwitchComponent13HandleMessageEP12StateContextP7Messa
                 '_ZN16COptionComponent13HandleMessageEP7MessageP12StateContext', '_ZN15CListController13HandleMessageEP12StateContextP7Message', '_ZN15CListController4TickEP12StateContextf',
                 '_Z10Init18B9B4P9Obj18B9B4Ph', 'Fn_710018BDA8',
                 'Fn_710003A208', 'Fn_7100602134', '_Z10Init147764P9Obj147764Phf', 'Fn_710003D7A8', 'Fn_71001103A4',   # these five: SkipScenes.cpp
-                'Fn_7101214F48', 'Fn_71012162C4', 'Fn_71009B9730',   # these three: BossRush.cpp
+                'Fn_7101214F48', 'Fn_71012162C4', 'Fn_71009B9730',
+                '_ZN16CDamageComponent14EvaluateHealthEP12StateContextRK10DamageInfo12EntityHandlebRK12DamageEffectPif',   # these four: BossRush.cpp
                 'Fn_7100769BDC', '_Z10Init5E4B60P9Obj5E4B60Phmm', '_Z10Init525498P9Obj525498mmmmmmmffffffff', 'Fn_710074DB30', 'Fn_7100241B50',   # these five: Radio.cpp
                 '_Z9InitDED10P8ObjDED10mPhS1_', '_Z10Init1F4530P9Obj1F4530PhS1_S1_', 'Fn_710011848C', '_Z10Init12DD10P9Obj12DD10PhS1_',
                 'Fn_71000ADDFC', 'Fn_7100AB5B3C',   # these six: Hud.cpp
@@ -1085,6 +1086,7 @@ PCMENU_WRAPS = ('_ZN20CBoolSwitchComponent13HandleMessageEP12StateContextP7Messa
                 '_Z10Init8F7564P9Obj8F7564Phjj', 'Fn_7100978FEC', 'Fn_7100EC8F90', 'Fn_7100EC8F4C', '_Z10Init92C2A0P9Obj92C2A0Phm',
                 'Fn_710071E520',   # these thirteen: Randomizer.cpp
                 'Fn_71001028E0', 'Fn_7100658484', 'Fn_7100EC92B8', '_Z10Init3918D0P9Obj3918D0mPhS1_S1_m',   # these four: StoryStart.cpp
+                'Fn_7100B393BC', '_Z11Init135E82CP10Obj135E82CPhf', '_Z11Init135E4DCP10Obj135E4DCmPhmmmmmff',
                 '_ZN6CWorld18UpdateSaveRequestsEv', '_Z11Init1266C0CP10Obj1266C0CPhf', '_ZN12HealthHolder9SetHealthEP12StateContextRK12DamagePlacesbf', 'Fn_71003F5DC0',
                 'Fn_7100DB2FC8', 'Fn_7100DB3040', 'Fn_7100DB30C0', 'Fn_7100DB318C', 'Fn_7100DB3204', 'Fn_7100DB3280',
                 'Fn_7100698A74', 'Fn_7100C45A14', 'Fn_710069D868', 'fn_7101328E8C',

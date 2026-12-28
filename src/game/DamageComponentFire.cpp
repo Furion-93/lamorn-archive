@@ -8,9 +8,8 @@
 #include "game/ProcessedDamage.h"
 #include "ui/ComponentLinks.h"
 #include "ui/Message.h"
+#include "util/StaticGuard.h"
 
-extern "C" int __cxa_guard_acquire(u64* guard);
-extern "C" void __cxa_guard_release(u64* guard);
 u32 Crc32UpdateString(const char* text, u32 crc);        // 0x7100017BD4
 extern u32 gNoPartName __asm__("g_7101875EE4");          // 0x7101875EE4
 extern u64 gNoPartNameGuard __asm__("g_7101875EE8");     // 0x7101875EE8
@@ -127,7 +126,7 @@ extern u64 gNoPartNameGuard __asm__("g_7101875EE8");     // 0x7101875EE8
 [[gnu::always_inline]] static inline void FillSender(SenderInfo* sender, const DamageFilterProps& filter,
                                                      const DamagePlaces& places, const EntityInfo* player) {
     sender->valid = false;
-    sender->sender = 0xFFFFFFFF;
+    sender->sender = kNullHandle;
     if (filter.mSender < DamageFilterProps::kPlayer) {
         const DamagePlace& place = places.mPlaces[filter.mSender];
         sender->sender = place.mEntity;

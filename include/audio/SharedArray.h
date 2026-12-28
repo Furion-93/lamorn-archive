@@ -2,10 +2,9 @@
 // Growable array of shared pointers: {count, capacity, data}, 0x10 bytes. Elements are moved with the
 // TSharedPtr move constructor (the source is left on gNullResource) and destroyed one by one.
 // Layout from VoiceList::Update (0x7100DD61D4) and AudioPlayerList::Update (0x7100B67570).
+#include "memory/Alloc.h"
 #include "util/PlacementNew.h"
 #include "util/SharedPtr.h"
-
-void Free(void* ptr);  // 0x7100002A38
 
 template <typename T>
 struct TSharedArray {

@@ -3,13 +3,12 @@
 // SolveShotAtAngle, first in steps through the allowed range until one has an allowed speed, then closer and closer to
 // the one whose speed is nearest to the preferred one. Names are guesses.
 // Status M: REAL-EQUAL on tools/synth/AimShot3CC730.py (96 states, 98 % of the original covered).
+#include "math/CMath.h"
+#include "math/VectorMath.h"
 #include "util/FastTrig.h"
 #include "world/Ballistics.h"
 
 extern const f32 kNoGravity __asm__("g_71013BEEAC");  // 0x71013BEEAC, 1e-5
-extern "C" float sinf(float);
-extern "C" float cosf(float);
-extern "C" float asinf(float);
 
 struct WeaponFrame {
     Matrix34 mMatrix;  // 0x00
@@ -66,14 +65,12 @@ static inline bool AimStraight(const AudioVec3* to, const AudioVec3* velocity, c
                                AudioVec3* outImpact) {
     if (!Intercept(from, to, velocity, outImpact, limits->mPreferredSpeed))
         return false;
-    AudioVec3 shot = vec::Sub(*outImpact, *from);
+    AudioVec3 shot = *outImpact - *from;
     if (frame->mIsLimited && !IsAllowed(frame, limits, shot))
         return false;
     AudioVec3 dir = vec::SafeNormalized(shot);
     f32 speed = limits->mPreferredSpeed;
-    outVelocity->x = dir.x * speed;
-    outVelocity->y = dir.y * speed;
-    outVelocity->z = dir.z * speed;
+    *outVelocity = dir * speed;
     return true;
 }
 
@@ -136,8 +133,8 @@ bool AimShot(const AudioVec3* to, const AudioVec3* velocity, const AudioVec3* ac
     f32 minHeight = HeightOfElevation(frame, limits->mMinElevation);
     f32 maxHeight = HeightOfElevation(frame, limits->mMaxElevation);
     ElevationSearch search;
-    search.mLow = asinf(vec::Min(vec::Max(-1.0f, minHeight), 1.0f));
-    search.mHigh = asinf(vec::Min(vec::Max(-1.0f, maxHeight), 1.0f));
+    search.mLow = asinf(vec::ClampSigned(minHeight));
+    search.mHigh = asinf(vec::ClampSigned(maxHeight));
     search.mMiddle = (search.mLow + search.mHigh) * 0.5f;
     search.mStep = search.mHigh - search.mLow;
     search.mAngle = search.mMiddle;

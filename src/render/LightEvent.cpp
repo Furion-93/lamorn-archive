@@ -1,17 +1,7 @@
 // Wrapper around nn::os::LightEventType (the render thread's wake-up event, the Fence's event).
 // Names are guesses.
+#include "nn/os.h"
 #include "types.h"
-
-namespace nn::os {
-struct LightEventType {
-    u32 storage[3];
-};
-enum EventClearMode {
-    EventClearMode_ManualClear = 0,
-    EventClearMode_AutoClear = 1,
-};
-void InitializeLightEvent(LightEventType* event, bool signaled, EventClearMode mode);
-}  // namespace nn::os
 
 struct LightEvent {
     LightEvent(int cleared, int autoClear);  // 0x7100911AB8

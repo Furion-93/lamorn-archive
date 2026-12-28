@@ -1,9 +1,8 @@
 // Appending one engine String to another: makes the own buffer unique with room for both (capacity
 // starting at 8 and doubling), then copies the other's characters behind it. Names are guesses.
+#include "memory/Alloc.h"
 #include "util/String.h"
 #include "util/Heap.h"
-
-void* operator new[](size_t size, const char* tag, void* heap);
 
 String& AppendString(String& self, const String& other) __asm__("_Z18AppendString4BA644R6StringRKS_");  // 0x71004BA644
 

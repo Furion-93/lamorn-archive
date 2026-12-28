@@ -10,6 +10,7 @@
 #include "math/Types.h"
 #include "util/FastMath.h"
 #include "util/SharedPtr.h"
+#include "util/VirtualSlots.h"
 
 struct OptF32 {
     f32 mValue;
@@ -18,17 +19,7 @@ struct OptF32 {
 
 struct Self;
 
-struct Behavior {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
+struct Behavior : VirtualSlots<10> {
     virtual bool Accepts(EntityWorld* world, Self* self, const Vec3* to);  // +0x50
     virtual f32 Value(EntityWorld* world, u32 step);                              // +0x58
 };
@@ -45,19 +36,7 @@ struct Accel {
     f32 mAccel[2];  // 0x54
 };
 
-struct Component {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
+struct Component : VirtualSlots<12> {
     virtual f32 TopSpeed(EntityWorld* world);  // +0x60
 };
 

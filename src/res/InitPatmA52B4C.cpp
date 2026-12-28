@@ -3,11 +3,8 @@
 // is none. Names are guesses.
 #include "game/InputStream.h"
 #include "util/Heap.h"
+#include "util/PlacementNew.h"
 #include "util/SharedPtr.h"
-
-inline void* operator new(size_t, void* where) noexcept {
-    return where;
-}
 
 // a buffer that is freed only when it is its own (as in src/unk/MakeEntryE2EB00.cpp)
 struct MaybeOwnedBuffer {

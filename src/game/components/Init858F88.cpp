@@ -1,13 +1,14 @@
 // A component is activated. It drops the links that are not kept and looks up four other components of its entity
 // (without character physics and animated model it is activated later). When the properties ask for it, it hooks
 // into a list of the character physics (+0x218). It copies the placement of the entity twice, runs the pose
-// attachment (kind 0xD8 with the property set) and hooks into a second list (+0x200). Then it has itself called by
-// the restarter, the script and, when the properties ask for it, twice by the animated model, and at eight events in
-// its animations. Names are guesses.
+// attachment (when it is active and has the property set) and hooks into a second list (+0x200). Then it has itself
+// called by the restarter, the script and, when the properties ask for it, twice by the animated model, and at eight
+// events in its animations. Names are guesses.
 // Status M: hand-made states (tools/synth/Init858F88.py, equiv --real --no-step-in --native with the four
 // GetTypeId functions): no difference at 89 % / 85 % in 40 states (weak notes past the listener results only);
 // a broken listener id, node delete and parameter key are caught.
 #include "game/ComponentCallbacks.h"
+#include "game/ComponentState.h"
 #include "unk/ParamSet.h"
 #include "util/Bytes.h"
 #include "world/AnimatedModel.h"
@@ -75,7 +76,7 @@ void Activate(Component858F88* self, EntityWorld* world) {
     DropUnkeptLinks(self->mDef);
     const ParamSet* entity = self->mEntity;
     u32 a = self->mCharacterPhysics = entity->GetCounted(kTypeCharacterPhysics);
-    if ((self->mModel = entity->GetCounted(kTypeAnimatedModel)) == kNullHandle || a == 0xFFFFFFFF) {
+    if ((self->mModel = entity->GetCounted(kTypeAnimatedModel)) == kNullHandle || a == kNullHandle) {
         ActivateLater(world->mObjectTable, self, nullptr);
         return;
     }
@@ -93,7 +94,7 @@ void Activate(Component858F88* self, EntityWorld* world) {
     const u8* matrix = *(const u8**)((u8*)entity + 0x38);
     CopyBytes(self->mMatrix, matrix, 0x30);
     MoveBytes(self->mPrevMatrix, matrix, 0x30);
-    if (cfg->mMode == 0 && (self->mFlags & 0xF8) == 0xD8 && cfg->mAttach) {
+    if (cfg->mMode == 0 && IsActiveState(self->mFlags) && cfg->mAttach) {
         AttachToPose(self, world);
         entity = self->mEntity;
     }

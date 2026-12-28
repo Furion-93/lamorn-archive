@@ -6,9 +6,9 @@
 
 #include "util/Bytes.h"
 #include "util/Heap.h"
+#include "util/PlacementNew.h"
 
 extern u8 g_71017C28C8[] __asm__("g_71017C28C8");
-inline void* operator new(size_t, void* where) noexcept { return where; }
 
 struct Src {
     u8 pad0[0x18];

@@ -1,18 +1,6 @@
 // lower_bound over a sorted array of Guids (lexicographic by fields). Names are guesses.
 #include "util/Guid.h"
-
-static inline bool GuidLess(const Guid& a, const Guid& b) {
-    if (a.data1 != b.data1)
-        return a.data1 < b.data1;
-    if (a.data2 != b.data2)
-        return a.data2 < b.data2;
-    if (a.data3 != b.data3)
-        return a.data3 < b.data3;
-    for (int i = 0; i < 8; i++)
-        if (a.data4[i] != b.data4[i])
-            return a.data4[i] < b.data4[i];
-    return false;
-}
+#include "util/GuidMap.h"
 
 const Guid* GuidLowerBound(const Guid* first, const Guid* last, const Guid* key);  // 0x7100728050
 
@@ -25,7 +13,7 @@ const Guid* GuidLowerBound(const Guid* first, const Guid* last, const Guid* key)
         do {
             unsigned long half = n >> 1;
             const Guid* mid = first + half;
-            if (GuidLess(*mid, k)) {
+            if (GuidLessInline(*mid, k)) {
                 first = mid + 1;
                 n = n + ~half;
             } else {

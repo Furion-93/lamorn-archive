@@ -1,5 +1,7 @@
 // Projects a point onto a plane {normal, distance}. Names are guesses.
+#include "math/MatrixMath.h"
 #include "math/Types.h"
+#include "math/VectorMath.h"
 
 struct Plane4 {
     f32 nx, ny, nz, d;
@@ -13,7 +15,7 @@ Vec3 ProjectOnPlane(const Plane4* plane, const Vec3* p)
 Vec3 ProjectOnPlane(const Plane4* plane, const Vec3* p) {
     f32 dist = plane->nx * p->x + plane->ny * p->y + plane->nz * p->z - plane->d;
     Vec3 offset = {plane->nx * dist, plane->ny * dist, plane->nz * dist};
-    return {p->x - offset.x, p->y - offset.y, p->z - offset.z};
+    return *p - offset;
 }
 
 struct Ray {
@@ -31,7 +33,7 @@ Vec3 ProjectOnRay(const Ray* ray, const Vec3* p) {
     f32 t = (p->x - ray->origin.x) * ray->dir.x + (p->y - ray->origin.y) * ray->dir.y +
             (p->z - ray->origin.z) * ray->dir.z;
     Vec3 offset = {ray->dir.x * t, ray->dir.y * t, ray->dir.z * t};
-    return {ray->origin.x + offset.x, ray->origin.y + offset.y, ray->origin.z + offset.z};
+    return ray->origin + offset;
 }
 
 struct Positioned {
@@ -39,20 +41,13 @@ struct Positioned {
     Vec3 pos;  // 0x3C
 };
 
-static inline f32 DistSq(const Vec3& a, const Vec3& b) {
-    f32 dx = b.x - a.x;
-    f32 dy = b.y - a.y;
-    f32 dz = b.z - a.z;
-    return dx * dx + dy * dy + dz * dz;
-}
-
 bool CloserTo(const Vec3* p, const Positioned* a, const Positioned* b)
     __asm__("_Z14CloserTo2D9F84PK9PlaneVec3PK16Positioned2D9F84S4_");  // 0x71002D9F84
 
 // whether a is closer to p than b
 // 0x71002D9F84
 bool CloserTo(const Vec3* p, const Positioned* a, const Positioned* b) {
-    return DistSq(*p, a->pos) < DistSq(*p, b->pos);
+    return DistanceSquared(*p, a->pos) < DistanceSquared(*p, b->pos);
 }
 
 struct Placed {
@@ -72,11 +67,11 @@ bool CloserPred1All(const CloserPred* pred, const Placed* a, const Placed* b)
 // 0x7100168F44
 bool CloserPred1All(const CloserPred* pred, const Placed* a, const Placed* b) {
     const Vec3& c = *pred->center;
-    Vec3 pa = {a->mtx[0][3], a->mtx[1][3], a->mtx[2][3]};
-    Vec3 pb = {b->mtx[0][3], b->mtx[1][3], b->mtx[2][3]};
-    Vec3 da = {pa.x - c.x, pa.y - c.y, pa.z - c.z};
-    Vec3 db = {pb.x - c.x, pb.y - c.y, pb.z - c.z};
-    f32 la = da.x * da.x + da.y * da.y + da.z * da.z;
-    f32 lb = db.x * db.x + db.y * db.y + db.z * db.z;
+    Vec3 pa = PositionOf(a->mtx);
+    Vec3 pb = PositionOf(b->mtx);
+    Vec3 da = pa - c;
+    Vec3 db = pb - c;
+    f32 la = Dot(da, da);
+    f32 lb = Dot(db, db);
     return la < lb;
 }

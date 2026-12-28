@@ -2,11 +2,8 @@
 // Helpers of KeyedDesc38A00C.cpp: a {key, ref} pair on the shared empty object and an element list that
 // moves its data. Names are guesses.
 #include "util/Heap.h"
+#include "util/PlacementNew.h"
 #include "util/RefCounted.h"
-
-inline void* operator new(size_t, void* ptr) noexcept {
-    return ptr;
-}
 
 struct Value38A00C {
     u32 mWords[4];

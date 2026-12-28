@@ -1,11 +1,8 @@
 // Registering command line option groups.
 #include "render/CommandOptions.h"
+#include "util/PlacementNew.h"
 
 bool operator==(const String& a, const String& b);  // 0x710085BF90
-
-inline void* operator new(size_t, void* where) noexcept {
-    return where;
-}
 
 struct CommandOptionTable {
     s32 mCount;               // 0x00

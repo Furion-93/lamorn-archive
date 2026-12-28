@@ -4,16 +4,13 @@
 #include "types.h"
 #include "util/KeyedSharedPtr.h"
 #include "util/String.h"
+#include "util/VirtualSlots.h"
 
 struct KeyedBase {};
 struct Keyed : KeyedBase {};  // the pointer type the getters return
 
-class Provider {
+class Provider : public VirtualSlots<4> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
     virtual TKeyedPtr<Keyed> Get();  // +0x20
 };
 

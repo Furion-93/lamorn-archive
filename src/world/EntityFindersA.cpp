@@ -14,10 +14,10 @@ EntityBase* FindEntity26E414(const ParamSet& params, EntityWorld* world) {  // h
 
 // 0x7100278988
 EntityBase* FindEntity278988(const ParamSet* params, EntityWorld* world) {  // hot
-    u32 handle = params->GetCounted(0x16169AEA);  // inline GetCounted
+    u32 handle = params->GetCounted(kTypeGesture);  // inline GetCounted
     EntityBase* e;
     if (handle == kNullHandle || !(e = world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||  // count 10
-        !IsAlive(e) || e->GetTypeId() != 0x16169AEA)                                                        // count 10
+        !IsAlive(e) || e->GetTypeId() != kTypeGesture)  // count 10
         e = nullptr;
     return e;
 }

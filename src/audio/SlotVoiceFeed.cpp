@@ -1,6 +1,7 @@
 // Feeding the next wave buffers of a sound's source to its hardware voices. Names are guesses.
 #include "audio/SlotVoice.h"
 #include "util/FastMath.h"
+#include "util/VirtualSlots.h"
 
 namespace nn::audio {
 bool AppendWaveBuffer(VoiceType* voice, const WaveBuffer* buffer);
@@ -33,24 +34,7 @@ struct RawWaveBuffer {
 static_assert(sizeof(RawWaveBuffer) == 0x40);
 
 // SoundSource slots +0x88 and +0xA0
-struct SoundSourceFeed {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
-    virtual void Unk70();
-    virtual void Unk78();
-    virtual void Unk80();
+struct SoundSourceFeed : VirtualSlots<17> {
     virtual bool NeedsData();   // +0x88
     virtual void Unk90();
     virtual void Unk98();
@@ -143,9 +127,9 @@ void SetSoundOutputs(Sound* sound, AudioEngine* engine, const VoiceOutputs* outp
         VoiceSlot* vs = &engine->mVoiceSlots.mData[(u32)index];
         s32 rows = outputs->mCount;
         nn::audio::VoiceType* voice = &engine->mVoiceTypes.mPtr[(u32)index];
-        if (vs->mFlags & 8) {
+        if (vs->mFlags & VoiceSlot::kGrouped) {
             SetVoiceMix(vs, engine->config(), voice, 0, &engine->mMasterMix);
-            if (sound->mFlags & 0x80)
+            if (sound->mFlags & Sound::kHasGainMix)
                 SetVoiceMix(vs, engine->config(), voice, 1, &engine->mMasterMix);
         }
         s32 q = rows != 0 ? (s32)i / rows : 0;
@@ -154,7 +138,7 @@ void SetSoundOutputs(Sound* sound, AudioEngine* engine, const VoiceOutputs* outp
         for (s32 k = 0; k < 6; k++)
             g[k] = a * row[k];
         SetVoiceSpeakerGains(vs, voice, 0, g);
-        if (sound->mFlags & 0x80) {
+        if (sound->mFlags & Sound::kHasGainMix) {
             for (s32 k = 0; k < 6; k++)
                 g[k] = b * row[k];
             SetVoiceSpeakerGains(vs, voice, 1, g);

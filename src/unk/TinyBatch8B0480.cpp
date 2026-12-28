@@ -2,6 +2,7 @@
 // More small leaf functions found by next.py. Names are guesses.
 #include "math/Types.h"
 #include "ui/Component.h"
+#include "util/CString.h"
 
 // --- 0x71008B0480: whether either of two handles is set
 struct Handles {
@@ -151,8 +152,6 @@ u32 TableValue(s8 index) {
 }
 
 // --- 0x7100DA23B4: copy the 0x28-byte body (after 8 bytes) into another object
-extern "C" void* memcpy(void* dst, const void* src, size_t n);
-
 struct Body {
     u64 _00;
     u8 mBody[0x28];  // 0x08

@@ -9,6 +9,7 @@
 #include "effect/ParticleSystem.h"
 #include "graph/GraphMath.h"
 #include "math/Types.h"
+#include "math/VectorMath.h"
 #include "util/FastMath.h"
 
 extern const f32 kHeightSpan __asm__("kSphereSpan37105C");   // 0x71013BE860, 2 - 1.3e-5
@@ -157,9 +158,7 @@ bool SphereShape::Sample(GraphContext* ctx, s32 index, Vec3* outPos, Vec3* outVe
     }
     Matrix34 matrix = EulerToMatrix(&rotation);
     pos = TransformPoint(matrix, pos);
-    outPos->x = offset.x + pos.x;
-    outPos->y = offset.y + pos.y;
-    outPos->z = offset.z + pos.z;
+    *outPos = offset + pos;
     if (CanNormalize(pos))
         pos = Normalized(&pos);  // cold
     outVelocity->x = pos.x * speed;

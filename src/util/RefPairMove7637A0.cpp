@@ -1,21 +1,7 @@
 // Move constructor of a record with a word, a 20-byte head and two keyed references; the source's
 // references are left empty. Names are guesses.
+#include "util/ObjectHead.h"
 #include "util/RefCounted.h"
-
-struct Head {
-    u64 mA;  // 0x00
-    u64 mB;  // 0x08
-    u32 mC;  // 0x10
-
-    Head(const Head& o) {
-        u64 a = o.mA;
-        u64 b = o.mB;
-        u32 c = o.mC;
-        mC = c;
-        mA = a;
-        mB = b;
-    }
-};
 
 struct KeyedRef {
     u64 mKey;          // 0x00

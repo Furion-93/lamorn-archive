@@ -4,6 +4,7 @@
 // are guesses (E86FC4: a third variant with the first unlink cold). After
 // `prev->next = n->next` the original loads n->next again.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
 struct TwoListNode {
     TwoListNode* prevA;  // 0x00
@@ -13,11 +14,7 @@ struct TwoListNode {
     TwoListNode* nextB;  // 0x20
 };
 
-struct TwoListOwner {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
+struct TwoListOwner : VirtualSlots<4> {
     virtual bool InFirstList(TwoListNode* n);  // 0x20
     u8 unk08[0x38];
     TwoListNode mSentinel;  // 0x40

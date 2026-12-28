@@ -1,6 +1,7 @@
 // A table of 228 20-byte hash values built on first use (entry 0 is the default value, the others
 // hold one hash each) and an index lookup into it that falls back to the default. Names are guesses.
 #include "types.h"
+#include "util/StaticGuard.h"
 
 struct HashVal {
     u32 w[5];
@@ -8,9 +9,6 @@ struct HashVal {
 
 const HashVal* GetDefaultHashVal() __asm__("Fn_71001CFE90");  // 0x71001CFE90
 void InitHashVal(HashVal* self, u32 hash) __asm__("Fn_7100017BC4");  // 0x7100017BC4
-
-extern "C" int __cxa_guard_acquire(u64* guard);
-extern "C" void __cxa_guard_release(u64* guard);
 
 struct HashTable {
     HashVal e[228];

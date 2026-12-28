@@ -1,11 +1,8 @@
 // Default settings of a locomotion block (part of the object CtorB31FF8 builds at +0xA0): contact and
 // ball names, eight default hash values, slide names and tuning values. Names are guesses.
 #include "types.h"
+#include "util/PlacementNew.h"
 #include "util/String.h"
-
-inline void* operator new(size_t, void* where) noexcept {
-    return where;
-}
 
 struct HashVal {
     u32 w[5];

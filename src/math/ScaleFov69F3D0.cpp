@@ -1,9 +1,7 @@
 // The horizontal angle of view that belongs to a vertical one at this width / height (or the other way round with
 // the inverse), in radians from 0 to 2 pi. The name is a guess.
+#include "math/CMath.h"
 #include "types.h"
-
-extern "C" f32 tanf(f32 x);
-extern "C" f32 atanf(f32 x);
 
 f32 ScaleFov(const f32* fov, f32 aspect);  // 0x710069F3D0
 

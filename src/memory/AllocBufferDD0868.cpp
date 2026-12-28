@@ -1,16 +1,11 @@
 // Allocates a 64-byte aligned buffer, from the owner's allocator when it has one, else from the
 // global heap. Names are guesses.
+#include "memory/Alloc.h"
 #include "types.h"
+#include "util/VirtualSlots.h"
 
-void* AllocTagged(size_t size, int flags, int unk, size_t align, const char* tag, const void* heap);  // 0x71000223E4
-
-class Allocator {
+class Allocator : public VirtualSlots<5> {
 public:
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
-    virtual void V18();
-    virtual void V20();
     virtual void* Alloc(size_t size, size_t align, int flags, int unk, const char* tag);  // 0x28
 };
 

@@ -10,17 +10,11 @@
 //     --max-insns 100000 --max-calls 1000
 //     --native 0x710029F3B0,0x71002D4A00,0x71002D4950,0x71002D4AB0,0x7100F894F0,0x7100F89590
 #include "types.h"
+#include "memory/Alloc.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
+#include "util/KeyLess.h"
 #include "util/NameFourCC.h"
-
-void Free(void* ptr);
-void* operator new[](size_t size, const char* tag, void* heap);
-
-struct KeyLess {
-    u8 mUnused;
-    bool operator()(u32 a, u32 b) const { return a < b; }
-};
 
 struct Zip {
     u32* key;

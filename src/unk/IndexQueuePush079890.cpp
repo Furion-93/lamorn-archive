@@ -2,14 +2,9 @@
 // queued already (0x18000 marks "not linked" / "empty"). The lock is the frame-timing style spin lock
 // whose last back-off step is WaitForLock. Names are guesses.
 #include "game/EntityHandle.h"
+#include "nn/os.h"
 #include "types.h"
-
-namespace nn::os {
-void YieldThread();
-}
-
-struct FrameTiming;
-void WaitForLock(FrameTiming* timing);  // 0x7100057E44
+#include "util/SpinWait.h"
 
 struct IndexQueue {
     s32 mSpinCount;  // 0x00

@@ -1,9 +1,6 @@
 // ~EngineServices, in a file of its own (ReleaseSharedState calls it as D1).
 #include "game/EngineServices.h"
-
-namespace nn::os {
-void YieldThread();
-}
+#include "nn/os.h"
 
 // 0x7100DFF630
 EngineServices::~EngineServices() {

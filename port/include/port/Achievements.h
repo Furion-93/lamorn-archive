@@ -10,7 +10,9 @@
 #include <map>
 #include <mutex>
 #include <ostream>
+#include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace port::achievements {
@@ -73,6 +75,7 @@ public:
     static constexpr int kChainOf = 5, kHunt = 500, kNoDamage = 5, kRideOf = 100;
     static constexpr double kChainTime = 5, kFastTime = 180, kNarrowEnergy = 30;
     static constexpr double kEarly = 600;  // s: a game that is seen that early was watched from its start
+    static constexpr double kBegins = 30, kGap = 60;  // s: a new game; more than any scene or loading takes between two steps
 
     std::vector<int> Step(const Snapshot& s, double passed);  // what was reached now
     void Fell(double now);                                    // an enemy; now: of any clock in s
@@ -84,6 +87,14 @@ public:
     int Done() const { return (int)mDone.size(); }
     std::string Date(int id) const;  // 2026-12-28, empty: not reached
     Progress How(int id) const;      // of the game that runs
+    // For RecompLauncher, which keeps a list of its own: all that is so in this game, once after each load, also what mDone has already.
+    // earlier: the save had it when it was loaded
+    struct Told {
+        int id;
+        bool earlier;
+    };
+    std::vector<Told> Tell() { return std::exchange(mTell, {}); }
+    bool Loaded() const { return mLoaded; }  // a save was loaded before the last Step
     bool Changed();                  // since the last Write; once
     void Read(std::istream& in);
     void Write(std::ostream& out) const;
@@ -108,6 +119,9 @@ private:
     Snapshot mLast;
     bool mHave = false;
     std::vector<int> mNew;
+    std::vector<Told> mTell;
+    std::set<int> mSaid;  // told since the last load
+    bool mLoaded = false;
     int mFight = -1;
     bool mHurt = false, mShot = false, mDown = false;
     double mClock = 0, mZero = 0;

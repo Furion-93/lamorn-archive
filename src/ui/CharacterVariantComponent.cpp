@@ -1,21 +1,20 @@
 // build-flags: -fno-builtin-memcpy
 // CCharacterVariantComponent: see include/ui/CharacterVariantComponent.h.
 #include "game/ComponentTypes.h"
+#include "memory/Alloc.h"
 #include "ui/CharacterVariantComponent.h"
 #include "game/DamageComponent.h"
 #include "game/AssetAcquire.h"
 #include "game/EntityWorld.h"
+#include "ui/HudMessage.h"
 #include "ui/LinkIterator.h"
+#include "ui/RendererEntity.h"
 #include "util/Bytes.h"
 #include "util/Heap.h"
-
-extern "C" int __cxa_guard_acquire(u64* guard);
-extern "C" void __cxa_guard_release(u64* guard);
-void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
+#include "util/StaticGuard.h"
 
 extern u8 vt_CCharacterVariantComponent[] __asm__("g_71017D0108");     // 0x71017D0108
 extern u8 vt_VariantVariableListener[] __asm__("g_71017D0180");        // 0x71017D0180
-extern const EnumRef kNoRef __asm__("g_71013CB294");                   // 0x71013CB294
 extern const CharacterAsset::Name kEmptyName __asm__("g_7101875238");  // 0x7101875238
 // a name in the character's pose values: the one that holds the index of the variant; filled at the start of the game
 extern const u32 kVariantValueName __asm__("g_7101875CA8");  // 0x7101875CA8
@@ -31,13 +30,6 @@ extern u64 gModelsSceneKeyGuard __asm__("g_7101916A40");             // 0x710191
     __cxa_guard_release(guard);
 }
 
-// an entity with renderers, as far as it is known
-struct RendererEntity {
-    u8 _00[0xF8];
-    s32 mNumRenderers;  // 0xF8
-    u8 _FC[0x120 - 0xFC];
-    ImageRenderer** mRenderers;  // 0x120
-};
 OFFSET_ASSERT(RendererEntity, mRenderers, 0x120);
 
 // other components wait for it as well
@@ -481,11 +473,11 @@ bool CharacterRenderer::GetModelRequests(const OptionalAssetGuid& sceneKey, Asse
     for (u64 i = 0; i != count; i++)
         if (names->mNames->mHashes[i] == kVariantValueName)
             return names->mValues[i];
-    return 0xFFFFFFFF;
+    return PoseValue::kNowhere;
 }
 [[gnu::always_inline]] static inline u32 FindVariantValue(const CharacterAsset* asset) {
     u32 value = FindVariantValueIn(asset->mUnk18->mNames);
-    if (value == 0xFFFFFFFF && asset->mMoreNames)
+    if (value == PoseValue::kNowhere && asset->mMoreNames)
         value = FindVariantValueIn(asset->mMoreNames->mNames);
     return value;
 }

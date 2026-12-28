@@ -1,6 +1,7 @@
 // Destructors of objects that keep a heap array of optionally owned entries (+0x18 count, +0x20
 // data): owned entries are deleted, the array is freed, then the base part drops its reference
 // (+0x10). Names are guesses.
+#include "util/BaseVtable.h"
 #include "util/Heap.h"
 #include "util/OwnedObject.h"
 #include "util/RefCounted.h"
@@ -18,7 +19,6 @@ struct OwnedList {
     OwnedEntry* mEntries;  // 0x20
 };
 
-extern u8 vt_ImageRendererBase[] __asm__("g_71017E3790");  // 0x71017E3790, base vtable (+0x10)
 extern u8 g_71017E6328[];                                  // 0x71017E6328, vtables (+0x10)
 extern u8 g_71017E7908[];                                  // 0x71017E7908
 extern u8 g_71017E80E8[];                                  // 0x71017E80E8

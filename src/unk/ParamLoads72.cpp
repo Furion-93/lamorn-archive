@@ -25,8 +25,8 @@ void ParamBlock::Load() {  // hot
     mUnkE4 = p.Lookup(0xDB0310B9);
     mUnkE8 = p.Lookup(0xC8308724);
     mUnkEC = p.Lookup(kTypePhysics);
-    mUnkF0 = p.Lookup(0x8BB84EB1);
-    mUnkF4 = p.Lookup(0x0AE5B877);
+    mUnkF0 = p.Lookup(kTypeTurn);
+    mUnkF4 = p.Lookup(kTypeJump);
     mUnkC8 = p.Lookup(kTypeAnimatedModel);
     mUnkD4 = p.Lookup(kTypeDamageParts);
     mUnkE0 = p.Lookup(kTypeCharacterPhysics);

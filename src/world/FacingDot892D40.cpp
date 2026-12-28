@@ -4,6 +4,7 @@
 #include "ai/NaniteArms.h"
 #include "audio/SoundShape.h"
 #include "math/Functions.h"
+#include "math/MinMax.h"
 #include "util/Opaque.h"
 
 // FindUsableArm (0x710061738C) with the handle passed zero-extended
@@ -52,7 +53,6 @@ bool IsArmAlignedToTarget(NaniteArms* self, EntityWorld* world, u64 armEntity, f
     f32 m1 = m->m[1][2];
     f32 m2 = m->m[2][2];
     f32 dot = n.x * m0 + n.y * m1 + n.z * m2;
-    f32 c = 0.0f - dot >= 0.0f ? 0.0f : dot;
-    c = c + -1.0f >= 0.0f ? 1.0f : c;
+    f32 c = Clamp01(dot);
     return c > threshold;
 }

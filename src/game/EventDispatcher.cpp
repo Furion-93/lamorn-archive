@@ -1,14 +1,9 @@
 // EventDispatcher: the two handler lists of the game system (registration, removal, lookup by name) and
 // the storage of the EventQueue ring buffer. All names are guesses.
 #include "main/GameSystem.h"
+#include "memory/Alloc.h"
 #include "util/Heap.h"
-
-inline void* operator new(size_t, void* ptr) noexcept {
-    return ptr;
-}
-
-// array allocation with a heap tag (0x71000227C0)
-void* operator new[](size_t size, const char* tag, void* heap);
+#include "util/PlacementNew.h"
 
 // --- name lookup ---------------------------------------------------------------------------------
 

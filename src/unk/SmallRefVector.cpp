@@ -1,8 +1,7 @@
 // Small vector of reference-holding entries. Names are guesses.
+#include "memory/Alloc.h"
 #include "util/Heap.h"
 #include "util/RefCounted.h"
-
-void Free(void* ptr);  // 0x7100002A38
 
 struct RefAt8 {
     void* mUnk00;

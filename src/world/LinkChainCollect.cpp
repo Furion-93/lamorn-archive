@@ -1,4 +1,5 @@
-// Collects the handles of a chain of linked 0x5453C979 objects (depth first). Names are guesses.
+// Collects the handles of a chain of linked kTypeAttachment objects (depth first). Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 
 struct LinkChainState {
@@ -24,7 +25,7 @@ void LinkChainNode::Collect(EntityWorld* world, s32* out) const {
         if (handle == kNullHandle)
             continue;
         EntityBase* obj = world->mEntries[SlotOf(handle)].mEntity;
-        if (!obj || obj->mHandle != handle || !IsAlive(obj) || obj->GetTypeId() != 0x5453C979)
+        if (!obj || obj->mHandle != handle || !IsAlive(obj) || obj->GetTypeId() != kTypeAttachment)
             continue;
         const LinkChainNode* node = (const LinkChainNode*)obj;
         if (!node->mState || !node->mState->mEnabled)

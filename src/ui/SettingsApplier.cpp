@@ -4,13 +4,13 @@
 // base handler; the generic activate / complete messages ('ACTV', 'ACMP', 'ICTV', 'ICMP') to the shared
 // helpers. Which setting each float is is not known yet; names are guesses.
 #include "audio/AudioEngine.h"
+#include "game/ComponentState.h"
 #include "ui/Message.h"
+#include "ui/SystemStateWatcher.h"
 
 // the original calls even the one-store setters below instead of inlining them
 #define NOINLINE __attribute__((noinline))
 
-struct DisplayConfig;
-extern DisplayConfig* gDisplayConfig;  // 0x7101874D50
 void SetDisplayModeValue(DisplayConfig* cfg, s32 mode) __asm__("Fn_7100887F00");
 
 extern f32 gSettingFloat968;  // 0x7101826968
@@ -35,7 +35,7 @@ public:
     void HandleMessage62B7704C(StateContext* ctx, Message* msg) __asm__("fn_710088803C");
     void HandleMessage26737ADC(StateContext* ctx, MessageValue* value) __asm__("fn_710088840C");
 
-    bool IsActive() const { return (mFlags & 0xF8) == 0xD8; }
+    bool IsActive() const { return IsActiveState(mFlags); }
 };
 
 void SetSettingFloat974(f32 value);  // 0x7100887F08

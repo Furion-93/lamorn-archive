@@ -1,36 +1,13 @@
 // How far an animated parameter is (component 0xF91DE5DE), by the time of its clock: mode 1 the value of a curve from
 // its first key on, mode 2 the time over its own duration, else over the one of its description (1 without a duration).
 // Names are guesses.
+#include "math/CurveValue.h"
 #include "types.h"
+#include "util/VirtualSlots.h"
 
-f32 EvaluateCurveAt(const void* curve, f32 x, const void* unk);  // 0x7100018B48
 f32 CurveStart(const void* curve) __asm__("Fn_710046DAF4");  // 0x710046DAF4
 
-struct Clock {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
-    virtual void Unk70();
-    virtual void Unk78();
-    virtual void Unk80();
-    virtual void Unk88();
-    virtual void Unk90();
-    virtual void Unk98();
-    virtual void UnkA0();
-    virtual void UnkA8();
-    virtual void UnkB0();
-    virtual void UnkB8();
+struct Clock : VirtualSlots<24> {
     virtual f32 GetTime();  // 0xC0
 };
 

@@ -1,9 +1,8 @@
 // Destructor of an object with two heap buffers, a shared count block and two references. Names are
 // guesses.
+#include "memory/Alloc.h"
 #include "util/InlineBuffer.h"
 #include "util/RefCounted.h"
-
-void Free(void* ptr);  // 0x7100002A38
 
 // a block whose count at +8 frees it through Free when it drops to zero
 struct SharedBlock {

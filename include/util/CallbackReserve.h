@@ -4,12 +4,7 @@
 #include "memory/Alloc.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
-
-void Free(void* ptr);  // 0x7100002A38
-
-inline void* operator new(size_t, void* ptr) noexcept {
-    return ptr;
-}
+#include "util/PlacementNew.h"
 
 struct CallbackData {
     u64 mUnk08;

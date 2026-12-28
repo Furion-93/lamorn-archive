@@ -1,15 +1,8 @@
 // AudioEngine (0x7101850DF8): voice pool, sub mixes and sounds on top of nn::audio. Names are guesses.
 #include "audio/VoiceSlots.h"
 #include "math/Constants.h"
-
-namespace nn {
-struct TimeSpan {
-    s64 nanoseconds;
-};
-namespace os {
-bool TimedWaitSystemEvent(SystemEventType* event, TimeSpan timeout);
-}  // namespace os
-}  // namespace nn
+#include "math/Near.h"
+#include "nn/os.h"
 
 class MutexLock {
 public:
@@ -82,7 +75,7 @@ struct SoundRanking {
 
     // ties: playing sounds (with voices) before silent ones, then by voices used
     static bool Less(const Entry& a, f32 audibility, Sound* sound) {
-        if (__builtin_fabsf(a.mAudibility - audibility) < 0.0001f) {
+        if (IsNear(a.mAudibility, audibility, 0.0001f)) {
             bool aIdle = a.mSound->mVoiceCount == 0;
             if (aIdle == (sound->mVoiceCount == 0))
                 return a.mSound->mVoicesUsed < sound->mVoicesUsed;
@@ -213,7 +206,7 @@ void AudioEngine::UpdateSounds(f32 dt) {
             if (excess > 0) {
                 excess -= s->mVoicesUsed;
                 s->Kill(this);
-            } else if (e.mAudibility > 1.1920929e-07f) {
+            } else if (e.mAudibility > kFloatEpsilon) {
                 if (s->mVoiceCount == 0)
                     s->Play(this, 0);
             } else {

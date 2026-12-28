@@ -3,11 +3,9 @@
 #include <arm_neon.h>
 
 #include "graph/FloatNode.h"
+#include "math/CMath.h"
 #include "util/FastMath.h"
 #include "util/FastTrig.h"
-
-extern "C" f32 sinf(f32);
-extern "C" f32 cosf(f32);
 
 extern const s32 kNextAxis[3];  // 0x71013CE3EC, {1, 2, 0}
 

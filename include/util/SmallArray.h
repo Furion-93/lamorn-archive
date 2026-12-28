@@ -3,10 +3,8 @@
 // information (0x710085FF40, 0x7100301C94); names are guesses.
 // The heap block goes through Free, which some sources of the original have inline.
 #include "types.h"
+#include "memory/Alloc.h"
 #include "util/PlacementNew.h"
-
-void Free(void* ptr);                                       // 0x7100002A38
-void* operator new[](size_t size, const char* tag, void*);  // 0x71000227C0
 
 // elements on the heap
 template <typename T>

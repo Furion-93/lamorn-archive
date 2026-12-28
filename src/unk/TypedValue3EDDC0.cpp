@@ -1,14 +1,7 @@
 // Reads slot idx of an object's 4-byte value table (+8) as a typed value: the callees build the value
 // for types 0..3 and 5, type 4 is built in place, anything else gives the empty value. Names are guesses.
 #include "types.h"
-
-// returned through x8 (it has a user-provided copy constructor)
-struct TypedValue {
-    u32 data;
-    u32 type;
-    TypedValue(u32 d, u32 t) : data(d), type(t) {}
-    TypedValue(const TypedValue& other);
-};
+#include "unk/TypedValue.h"
 
 TypedValue MakeValue4C69B0(u32 v) __asm__("Fn_71004C69B0");
 TypedValue MakeValue3EDE30(u32 v) __asm__("Fn_71003EDE30");

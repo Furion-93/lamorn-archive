@@ -6,8 +6,6 @@
 #include "ui/SendStateFrom.h"
 #include "util/DeferredSignal.h"
 
-void SendStateArgs(CEntityComponent* self, StateId state, StateContext* ctx, ConnectionArgs* args);  // 0x7100370C30
-
 // CEntityComponent::SendState with the state as a struct, as some callers see it
 void SendStateId(CEntityComponent* self, StateId state, StateContext* ctx)
     __asm__("_ZN16CEntityComponent9SendStateEjP12StateContext");  // 0x71000C3DB0

@@ -4,6 +4,7 @@
 // a stream without attributes is read from in front of the array, as in the original.
 // Status M: REAL-EQUAL on hand-made states (tools/synth/VertexLayoutDCDC4.py, --real --no-step-in), 98 %
 // covered; 13 of 14 broken lines DIFFERENT (the 14th, the first grow size, is unreachable after the reserve).
+#include "memory/Alloc.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 
@@ -82,7 +83,6 @@ extern const s32 gFloatFormats[] __asm__("g_71013BE230");   // by component coun
 extern const s32 gIntFormats[] __asm__("g_71013BE2F0");     // by component count - 1
 extern const u32 gFormatSizes[] __asm__("g_71013C3BB0");    // 0x29 formats
 
-void* AllocTagged(size_t size, int flags, int unk, size_t align, const char* tag, const void* heap);
 void SortVertexAttrs(VertexAttr* first, VertexAttr* last) __asm__("_Z9InitDD410P8ObjDD410Phf");
 s32 OtherFormat(u32 type, u8 mask) __asm__("Fn_71000DD794");
 void Grow(HeapArray<StreamDesc>* vec, s64 capacity) __asm__("Fn_71000DD808");

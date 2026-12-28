@@ -5,11 +5,13 @@
 // M (equiv --real --no-step-in over tools/synth/FillPath319B90.py). Inputs whose jittered t passes 1 make both the
 // original and this read past the control point array (stack slots that differ between the builds); the spec keeps t
 // inside 0..1.
+#include "math/VectorMath.h"
 #include "world/BranchEffect.h"
 
 [[gnu::always_inline]] static inline bool IsNonZero(const AudioVec3* v) {
     return v->x != 0.0f || v->y != 0.0f || v->z != 0.0f;
 }
+// by value: here the operator gives other machine code
 [[gnu::always_inline]] static inline AudioVec3 Add(AudioVec3 a, AudioVec3 b) {
     return AudioVec3{a.x + b.x, a.y + b.y, a.z + b.z};
 }
@@ -22,7 +24,7 @@
     f32 w1 = (t * 3.0f) * restSq;
     f32 w2 = rest * (tSq * 3.0f);
     f32 w3 = t * tSq;
-    return Add(Add(Add(vec::Scale(c[0], w0), vec::Scale(c[1], w1)), vec::Scale(c[2], w2)), vec::Scale(c[3], w3));
+    return c[0] * w0 + c[1] * w1 + c[2] * w2 + c[3] * w3;
 }
 
 // between b and c
@@ -38,7 +40,7 @@
     f32 wb = t3 * 1.5f + t2 * -2.5f + 1.0f;
     f32 wc = t3 * -1.5f + t2 * 2.0f + t * 0.5f;
     f32 wd = t3 * 0.5f + t2 * -0.5f;
-    return Add(Add(Add(vec::Scale(*a, wa), vec::Scale(*b, wb)), vec::Scale(*c, wc)), vec::Scale(*d, wd));
+    return Add(Add(Add(*a * wa, *b * wb), *c * wc), *d * wd);
 }
 
 // conj(q) * v * q
@@ -59,8 +61,8 @@
     AudioVec3 pos = out->mData[0];
     u32 last = count - 1;
     for (u32 i = 1; i != last; i++) {
-        pos = Add(pos, step);
-        out->mData[i] = Add(pos, vec::Scale(step, *jitter++));
+        pos = pos + step;
+        out->mData[i] = pos + step * *jitter++;
     }
 }
 
@@ -80,7 +82,7 @@
 // a control point: a place between the ends, and how far it is moved to the side
 [[gnu::always_inline]] static inline void PlaceControlPoint(BranchEffect* self, const f32* value, const AudioVec3* from,
                                                             const AudioVec3* to, OptionalQuat* rot, AudioVec3* out) {
-    f32 t = vec::Clamp(value[2], 0.0f, 1.0f);
+    f32 t = vec::Clamp01(value[2]);
     f32 rest = 1.0f - t;
     f32 x = from->x * rest + to->x * t;
     f32 z = from->z * rest + to->z * t;
@@ -151,9 +153,9 @@ void FillPath(BranchEffect* self, EffectContext* ctx, const AudioVec3* from, con
     if (maxLength.IsSet()) {
         f32 length = vec::Max(0.001f, *ctx->GetValue(maxLength));
         AudioVec3 start = *from;
-        AudioVec3 d = vec::Sub(*to, start);
+        AudioVec3 d = *to - start;
         if (length * length < vec::Dot(d, d)) {
-            closer = Add(start, vec::Scale(Normalized(&d), length));
+            closer = start + Normalized(&d) * length;
             to = &closer;
         }
     }
@@ -172,13 +174,13 @@ void FillPath(BranchEffect* self, EffectContext* ctx, const AudioVec3* from, con
         AudioVec3 control[4];
         control[0] = *from;
         if (hasBend0) {
-            control[1] = Add(*from, *bend0);
-            control[2] = Add(*from, Add(*bend0, *bend0));
+            control[1] = *from + *bend0;
+            control[2] = *from + (*bend0 + *bend0);
             if (hasBend1)
                 control[2] = Add(*to, *bend1);
         } else {
             control[1] = Add(*to, Add(*bend1, *bend1));
-            control[2] = Add(*to, *bend1);
+            control[2] = *to + *bend1;
         }
         control[3] = *to;
         if (count >= 3)

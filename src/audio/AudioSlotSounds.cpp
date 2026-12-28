@@ -14,10 +14,10 @@ void UpdateSlotSounds(AudioSlot* slot, AudioFrame frame, SoundStates* states, vo
     OptionalPos pos;
     pos.mValid = 0;
     u32 mask = slot->mSoundBits[0] | frame.mFrame;
-    if (slot->mFlags & 0x40)
+    if (slot->mFlags & AudioSlot::kVoiceStarted)
         mask = 0xFFFFF;
     GetSlotPos(slot, listener, pos);
-    slot->mSoundFlags = SlotSoundFlags(slot->mFlags58);
+    slot->mSoundFlags = SlotSoundFlags(slot->mPlayFlags);
     for (u64 i = 0; i < 20; i++) {
         u32 bit = 1u << (i & 31);
         if (!(bit & mask))

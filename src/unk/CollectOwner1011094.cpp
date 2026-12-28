@@ -21,7 +21,7 @@ extern u8 kImageVisitorVtable[] __asm__("g_71017DAE00");   // 0x71017DAE00
 extern u8 kNodeVisitorVtable[] __asm__("g_71017DACB0");   // 0x71017DACB0
 extern u8 kColliderVisitorVtable[] __asm__("g_71017DAE28");  // 0x71017DAE28
 
-enum ItemType : u32 { kImageWidget = kTypeImageWidget, kCollider = 0x3F069BE4 };  // see game/HitSource.h
+enum ItemType : u32 { kImageWidget = kTypeImageWidget, kCollider = kColliderClass };  // see game/HitSource.h
 
 struct Node {
     struct VTable {

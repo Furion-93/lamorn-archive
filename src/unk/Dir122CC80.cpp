@@ -6,6 +6,7 @@
 #include "audio/AudioVec.h"
 #include "game/EntityWorld.h"
 #include "math/Types.h"
+#include "math/VectorMath.h"
 
 struct Actor {
     u32 mId;  // 0x00
@@ -87,10 +88,7 @@ AudioVec3 PairDir(Owner* self, EntityWorld* world, const u32* first, const u32* 
             if (b) {
                 AudioVec3 oa = Offset(a);
                 AudioVec3 ob = Offset(b);
-                AudioVec3 d;
-                d.x = oa.x - ob.x;
-                d.y = oa.y - ob.y;
-                d.z = oa.z - ob.z;
+                AudioVec3 d = oa - ob;
                 if (CanNormalize(d)) {
                     AudioVec3 n = NormalizedInline(d);
                     const Matrix34* f = self->mPose->mFrame;
@@ -114,9 +112,7 @@ AudioVec3 PairDir(Owner* self, EntityWorld* world, const u32* first, const u32* 
     for (s32 i = 0; i < a->mContactCount; i++) {
         const Contact& c = a->mContacts[i];
         const ContactHalf& h = c.mHalf[0].mOwner != id ? c.mHalf[0] : c.mHalf[1];
-        sum.x += h.mNormal.x;
-        sum.y += h.mNormal.y;
-        sum.z += h.mNormal.z;
+        sum += h.mNormal;
     }
     if (!CanNormalize(sum))
         return up;

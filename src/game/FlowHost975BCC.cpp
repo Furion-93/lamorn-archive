@@ -8,10 +8,8 @@
 #include "util/PlacementNew.h"
 #include "util/SharedHandle.h"
 #include "util/SharedPtr.h"
+#include "util/SpinWait.h"
 #include "world/RoomManager.h"
-
-struct FrameTiming;
-void WaitForLock(FrameTiming* timing);  // 0x7100057E44
 
 extern "C" NOCAPTURE void* memset(void* to, int value, size_t size);
 extern const char kNoTag[] __asm__("g_71013B3A56");  // 0x71013B3A56, "NA(0)"

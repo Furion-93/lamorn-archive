@@ -4,11 +4,11 @@
 // 0.001 away (and, unless it is closer than 0.025, within 90 degrees of the wanted direction), the
 // direction to the target scaled by its distance (less a damping term, not below 0), faded in by
 // 1 - 0.8667^(dt * 60). Otherwise zero. Names are guesses.
+#include "math/CMath.h"
 #include "math/Functions.h"
+#include "math/MinMax.h"
 #include "util/FastMath.h"
 #include "util/Product.h"
-
-extern "C" f32 powf(f32, f32);
 
 struct OptPos {
     Vec3 mPos;
@@ -85,7 +85,7 @@ Vec2 Push(Slider* self, World* world, f32 dt) __asm__("_Z11Push120DC0CP13Slider1
     }
     f32 damp = Damping(world, (u8*)self + 0x3E8);
     f32 t = dist + Product(damp * 0.0f, -0.01f);
-    f32 len = 0.0f - t >= 0.0f ? 0.0f : t;
+    f32 len = Max(0.0f, t);
     Vec2 dir = SafeNormalized2D(&d);
     f32 x = dir.x * len;
     f32 y = dir.y * len;

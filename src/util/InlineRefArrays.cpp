@@ -1,8 +1,7 @@
 // Destructors of inline-storage arrays of {word, reference} items: the references are released,
 // then the buffer is freed unless it is the inline storage. Names are guesses.
+#include "memory/Alloc.h"
 #include "util/RefCounted.h"
-
-void Free(void* ptr);  // 0x7100002A38
 
 struct RefItem16 {
     u64 mUnk00;

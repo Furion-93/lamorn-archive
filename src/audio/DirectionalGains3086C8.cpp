@@ -8,11 +8,12 @@
 // block order differ from the original.
 #include "audio/Curve.h"
 #include "game/EntityWorld.h"
+#include "math/CMath.h"
+#include "math/MatrixMath.h"
+#include "math/Near.h"
 #include "math/Types.h"
 #include "math/Vectors.h"
 #include "util/FastMath.h"
-
-extern "C" float acosf(float);
 
 struct Node {
     u8 _00[0x38];
@@ -37,12 +38,18 @@ struct ListenerKey {
 };
 
 struct Params {
+    // where the direction to the sound starts, else at the origin of the world
+    enum Reference : s32 {
+        kCamera = 0,
+        kListener = 1,
+    };
+
     SoundCurve mAngleFar;   // 0x00
     SoundCurve mAngleNear;  // 0x30
     SoundCurve mDistFar;    // 0x60
     SoundCurve mDistNear;   // 0x90
     u8 _C0[0xF0 - 0xC0];
-    s32 mReference;         // 0xF0: 0 camera, 1 listener, else origin
+    s32 mReference;         // 0xF0, Reference
     f32 mGain;              // 0xF4
     f32 mGainA;             // 0xF8
     f32 mGainB;             // 0xFC
@@ -94,7 +101,7 @@ bool DirectionalGains(GainSource* self, EntityWorld* world, Params* params, cons
     if (!camera)
         return false;  // cold
     Matrix34* cx = camera->mXform;
-    Vec3 eye = {cx->m[0][3], cx->m[1][3], cx->m[2][3]};
+    Vec3 eye = PositionOf(*cx);
     f32 baseFar = farByCamera->Evaluate(Dist(eye, pos), nullptr);
     f32 baseNear = nearByCamera->Evaluate(Dist(eye, pos), nullptr);
     bool audible = (baseFar > 0.0f) | (baseNear > 0.0f);
@@ -102,7 +109,7 @@ bool DirectionalGains(GainSource* self, EntityWorld* world, Params* params, cons
         return false;
     s32 reference = params->mReference;
     Matrix34* refXf;
-    if (reference == 0) {
+    if (reference == Params::kCamera) {
         if (!((LevelView*)world->mPlayer)->mCamera)  // cold
             return false;  // cold
         refXf = ((LevelView*)world->mPlayer)->mCamera->mXform;  // cold
@@ -112,44 +119,43 @@ bool DirectionalGains(GainSource* self, EntityWorld* world, Params* params, cons
     if (!node)
         node = (Node*)world->mEntries[SlotOf(l->mHandle)].mEntity;
     Matrix34* xf = node->mXform;
-    if (reference == 1)
+    if (reference == Params::kListener)
         refXf = xf;
     Vec3 ref;
-    if (reference == 0 || reference == 1)
-        ref = {refXf->m[0][3], refXf->m[1][3], refXf->m[2][3]};
+    if (reference == Params::kCamera || reference == Params::kListener)
+        ref = PositionOf(*refXf);
     else
         ref = {0.0f, 0.0f, 0.0f};  // cold
-    Vec3 d = {pos->x - ref.x, pos->y - ref.y, pos->z - ref.z};
-    Vec3 up = {xf->m[0][1], xf->m[1][1], xf->m[2][1]};
-    Vec3 fwd = {xf->m[0][2], xf->m[1][2], xf->m[2][2]};
+    Vec3 d = *pos - ref;
+    Vec3 up = UpOf(*xf);
+    Vec3 fwd = ForwardOf(*xf);
     f32 along = vec::Dot(d, up);
-    Vec3 proj = {up.x * along, up.y * along, up.z * along};
-    Vec3 flat = {d.x - proj.x, d.y - proj.y, d.z - proj.z};
+    Vec3 proj = up * along;
+    Vec3 flat = d - proj;
     f32 fwdLen = FastSqrt(Len2(fwd));
-    Vec3 right = {xf->m[0][0], xf->m[1][0], xf->m[2][0]};
+    Vec3 toLeft = LeftOf(*xf);
     f32 angle = 0.0f;
     f32 flatLen2 = Len2(flat);
-    if (flatLen2 > 0.0f && fwdLen > 1.1920929e-07f) {
+    if (flatLen2 > 0.0f && fwdLen > kFloatEpsilon) {
         f32 flatLen = flatLen2 * FastRsqrt(flatLen2);
-        if (flatLen > 1.1920929e-07f) {
+        if (flatLen > kFloatEpsilon) {
             f32 c = vec::Dot(fwd, flat) / (fwdLen * flatLen);
-            c = -1.0f - c >= 0.0f ? -1.0f : c;
-            c = c - 1.0f >= 0.0f ? 1.0f : c;
+            c = ClampSigned(c);
             angle = acosf(c);
         }
     }
-    Vec3 left = {-right.x, -right.y, -right.z};
-    angle = vec::Dot(left, d) >= 0.0f ? angle : -angle;
+    Vec3 toRight = -toLeft;
+    angle = vec::Dot(toRight, d) >= 0.0f ? angle : -angle;
     f32 nearDist = params->mDistNear.Evaluate(Dist(ref, pos), nullptr);
     f32 a = params->mAngleNear.Evaluate(-angle, nullptr);
-    *leftNear = baseNear * (nearDist - a >= 0.0f ? nearDist : a);
+    *leftNear = baseNear * Max(nearDist, a);
     a = params->mAngleNear.Evaluate(angle, nullptr);
-    *rightNear = baseNear * (nearDist - a >= 0.0f ? nearDist : a);
+    *rightNear = baseNear * Max(nearDist, a);
     f32 farDist = params->mDistFar.Evaluate(Dist(ref, pos), nullptr);
     a = params->mAngleFar.Evaluate(-angle, nullptr);
-    *leftFar = baseFar * (farDist - a >= 0.0f ? farDist : a);
+    *leftFar = baseFar * Max(farDist, a);
     a = params->mAngleFar.Evaluate(angle, nullptr);
-    *rightFar = baseFar * (farDist - a >= 0.0f ? farDist : a);
+    *rightFar = baseFar * Max(farDist, a);
     const f32* gain;
     if (self->mOwner->GetState(self->mId)->mA)
         gain = &params->mGainA;
@@ -165,10 +171,10 @@ bool DirectionalGains(GainSource* self, EntityWorld* world, Params* params, cons
 #pragma nounroll
         for (s32 i = 1; i < n; ++i) {
             f32 v = self->mValues[i];
-            top = top - v >= 0.0f ? top : v;
+            top = Max(top, v);
         }
     }
-    f32 f = n == 0 || __builtin_fabsf(top) < 1.1920929e-07f ? 1.0f : scale / top;
+    f32 f = n == 0 || __builtin_fabsf(top) < kFloatEpsilon ? 1.0f : scale / top;
     g = g * f;
     *leftNear = *leftNear * g;
     *leftFar = *leftFar * g;

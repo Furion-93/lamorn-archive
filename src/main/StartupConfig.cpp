@@ -3,9 +3,8 @@
 // Names are guesses.
 #include "main/Mount.h"
 #include "main/Startup.h"
-
-extern "C" int snprintf(char* buf, size_t size, const char* fmt, ...);
-int FormatString(char* buf, u32 size, const char* fmt, ...);  // 0x7100373270
+#include "util/CString.h"
+#include "util/FormatString.h"
 
 void* FsAlloc(size_t size);             // 0x7100086600
 void FsFree(void* ptr, size_t size);    // 0x710004AD50

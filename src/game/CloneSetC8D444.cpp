@@ -1,14 +1,14 @@
 // As CloneSetC87CA4.cpp with another vtable. Makes a set object (0x28 bytes, vtable 0x71017FC840 over the base
 // 0x71017E3790) from a shared source and clones every entry of the source's list into its own list of optional owned
 // objects. Returns it as an owned optional pointer. Names are guesses.
+#include "game/SharedSource.h"
+#include "memory/Alloc.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 #include "util/OwnedObject.h"
+#include "util/PlacementNew.h"
 #include "util/RefCounted.h"
-
-inline void* operator new(size_t, void* where) noexcept { return where; }
-
-void* operator new[](size_t size, const char* tag, void* heap);
+#include "util/VirtualSlots.h"
 
 // {owned, object}: copied as a whole, moving clears the source's flag
 struct OptOwned {
@@ -27,12 +27,7 @@ struct OptOwned {
 };
 
 struct Entry;
-struct Cloner {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
+struct Cloner : VirtualSlots<5> {
     virtual OptOwned Clone(Entry* entry);  // 0x28
 };
 struct Entry {
@@ -45,11 +40,6 @@ struct Source {
     s32 mCount;       // 0x18
     u8 _1C[4];
     Entry* mEntries;  // 0x20
-};
-
-struct SharedSource {
-    Source* mPtr;
-    RefCounted* mOwner;
 };
 
 void ReserveOpt(HeapArray<OptOwned>* vec, u64 cap)

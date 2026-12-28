@@ -3,9 +3,6 @@
 // the way. Names are guesses.
 #include "util/RefCounted.h"
 
-// the same object, addressed directly (lld relaxed this GOT load in the original)
-extern RefCounted gNullResourceDirect __asm__("gNullResource");
-
 // returned through x8 (it has a user-provided copy constructor)
 struct Record {
     s64 mId;           // 0x00

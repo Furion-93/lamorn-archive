@@ -7,29 +7,18 @@
 // original. Names are guesses.
 #include "types.h"
 #include "util/Random.h"
+#include "util/VirtualSlots.h"
 
 struct Script;
-struct Context {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
+struct Context : VirtualSlots<5> {
     virtual bool Accept(void* a1, f32 time, s32 limit);  // 0x28
 };
 
-struct Timer {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
+struct Timer : VirtualSlots<3> {
     virtual f32 Time(Context* context, Script* script);  // 0x18
 };
 
-struct Sink {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
+struct Sink : VirtualSlots<4> {
     virtual void Add(u32 count, u32 count2);  // 0x20
 };
 

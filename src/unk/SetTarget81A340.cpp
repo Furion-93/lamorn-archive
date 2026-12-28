@@ -1,5 +1,6 @@
 // Stores a target index and resets a blend factor, then tells the listener whether an active object
 // now has a target. Names are guesses.
+#include "game/ComponentState.h"
 #include "util/Opaque.h"
 #include "types.h"
 
@@ -11,7 +12,7 @@ struct Listener {
 
 struct Targeter {
     u8 _00[0x1C];
-    u8 mState;            // 0x1C, state in the top 5 bits
+    u8 mFlags;            // 0x1C
     u8 _1D[0x40 - 0x1D];
     u8 mSource[8];        // 0x40
     Listener* mListener;  // 0x48
@@ -28,5 +29,5 @@ void Targeter::SetTarget(void* unused, s32 target) {
     mTarget = Opaque(target);
     mBlend = 0.5f;
     if (Listener* l = mListener)
-        l->Changed(mSource, (mState & 0xF8) == 0xD8 && Opaque(target) != -1);
+        l->Changed(mSource, IsActiveState(mFlags) && Opaque(target) != -1);
 }

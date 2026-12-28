@@ -9,9 +9,9 @@
 #include "math/Transform.h"
 #include "render/RenderStateBlock.h"
 #include "util/FastMath.h"
+#include "util/PlacementNew.h"
 
 extern "C" NOCAPTURE void* memcpy(void* dst, const void* src, size_t size);
-inline void* operator new(size_t, void* where) noexcept { return where; }
 
 struct GuidPairKey3813B0 {
     u8 _00[0x30];

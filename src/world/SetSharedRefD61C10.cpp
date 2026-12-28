@@ -4,17 +4,15 @@
 // a reference. Names are guesses.
 #include "util/RefCounted.h"
 #include "util/RefPairs.h"
+#include "util/VirtualSlots.h"
 
 struct Slot {
     u8 unk00[0x10];
     SharedRef mRef;  // 0x10
 };
 
-class SlotOwner {
+class SlotOwner : public VirtualSlots<3> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
     virtual Slot* GetSlot(u64 key);  // 0x18
 };
 

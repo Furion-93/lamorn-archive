@@ -8,6 +8,7 @@
 #include "util/Bytes.h"
 #include "util/KeyedSharedPtr.h"
 #include "util/VectorInsert.h"  // placement new
+#include "util/VirtualSlots.h"
 
 struct Id108120;
 struct GuidSlotHandle;
@@ -40,12 +41,8 @@ struct Owner {
 };
 
 // asset sources make assets through vtable +0x20
-class AssetMaker {
+class AssetMaker : public VirtualSlots<4> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
     virtual AssetRef Make(const void* key);  // +0x20
 };
 

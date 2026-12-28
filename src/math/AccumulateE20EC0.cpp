@@ -2,6 +2,7 @@
 // the weight the source reports for this object (+0x28), and the progress record (+0x94) is stepped
 // through the elements first. Names are guesses.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
 struct Progress {
     u32 mUnk00;      // 0x00
@@ -21,12 +22,7 @@ struct FloatArray {
 
 struct Accumulator;
 
-struct WeightSource {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
+struct WeightSource : VirtualSlots<5> {
     virtual void GetWeight(Accumulator* obj, s32 unk, f32* weight);  // +0x28
 };
 

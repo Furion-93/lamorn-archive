@@ -1,7 +1,9 @@
-// Starts a component's timer and, when it is linked to an entity of type 0x2C9D30B, pushes a scaled
+// Starts a component's timer and, when it is linked to an entity of type kTypePhysics, pushes a scaled
 // value to that entity: the current state's factor times (its speed + 1, or 1), notifying the entity's
 // listeners when the value changes. Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "world/ScaleListener.h"
 
 struct SpeedValue {
     u8 unk00[0x64];
@@ -20,17 +22,6 @@ struct State {
 struct StateSlot {
     State* mState;
     u64 unk08;
-};
-
-struct Value {
-    f32 mValue;  // 0x00
-    bool mSet;   // 0x04
-};
-
-struct Listener {
-    struct Obj* mObj;                                    // 0x00
-    void (Obj::*mFn)(EntityWorld* world, Value* value);  // 0x08
-    u64 unk18;
 };
 
 struct Target {
@@ -62,7 +53,7 @@ void ScaledComponent::Start(EntityWorld* world, f32 time) {
         mStarted = true;
     mStartTime = time;
     if (mLinked) {
-        Target* e = (Target*)FindTypedEntityOnce(world, mTarget, 0x2C9D30B);
+        Target* e = (Target*)FindTypedEntityOnce(world, mTarget, kTypePhysics);
         f32 factor = mStates[mState].mState->Factor(world);
         SpeedValue* s = mStates[mState].mState->Speed();
         f32 next = s->mSpeed + 1.0f;

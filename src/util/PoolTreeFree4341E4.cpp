@@ -1,14 +1,10 @@
 // Frees a binary tree whose nodes come from a fixed 0xA000-byte pool: children first, then the node's block
 // goes back onto the pool's free list. Nodes outside the pool are left alone. Names are guesses.
 #include "types.h"
+#include "util/TreeNode.h"
 
 struct PoolBlock {
     PoolBlock* mNext;
-};
-
-struct TreeNode {
-    TreeNode* mLeft;
-    TreeNode* mRight;
 };
 
 struct NodePool {

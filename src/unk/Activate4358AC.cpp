@@ -1,5 +1,6 @@
 // Something is triggered: it remembers that and tells one of two handlers, the first when it is active itself, else the
 // second. Names are guesses (compare Notify5A4224.cpp).
+#include "game/ComponentState.h"
 #include "types.h"
 
 struct TriggerHandler {
@@ -26,7 +27,7 @@ struct Trigger {
 // 0x71004358AC
 [[gnu::cold]] void Trigger::Fire() {
     mHasFired = true;
-    if ((mFlags & 0xF8) == 0xD8) {
+    if (IsActiveState(mFlags)) {
         if (mWhenActive)
             mWhenActive->OnFired(mActiveSlot, true);
     } else {

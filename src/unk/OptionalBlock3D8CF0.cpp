@@ -2,8 +2,8 @@
 // The optional 0x30-byte block of the record a source returns (vtable +0x18), copied out; empty
 // when there is no record. Names are guesses.
 #include "types.h"
-
-extern "C" void* memcpy(void* dst, const void* src, size_t n);
+#include "util/CString.h"
+#include "util/VirtualSlots.h"
 
 struct Block3D8CF0 {
     u8 mBytes[0x30];
@@ -20,10 +20,7 @@ struct Record {
     bool mHas;           // 0x68
 };
 
-struct Source {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
+struct Source : VirtualSlots<3> {
     virtual Record* GetRecord();  // +0x18
 
     OptionalBlock Block() __asm__("_ZN12Source3D8CF05BlockEv");  // 0x71003D8CF0

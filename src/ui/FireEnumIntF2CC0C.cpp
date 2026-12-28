@@ -2,6 +2,7 @@
 // Fires the connections that a script's event is for, with a variable as a whole number: a tiny bit is added before the
 // fraction is cut off. The same as FireEnumValue7C6530.cpp but for how the shared value is handed over.
 // Names are guesses.
+#include "math/Near.h"
 #include "memory/Alloc.h"
 #include "ui/Message.h"
 #include "ui/ScriptEvents.h"
@@ -43,7 +44,7 @@ void FireEventWithIntVar(CEntityComponent* self, StateContext* ctx, ScriptEvent*
                 memcpy(sender.ref, src, sizeof(sender.ref));
                 MessageValue value;
                 InitIntValue(&value);
-                value.i = (s32)(__builtin_bit_cast(f32, number.value) + 1.1920929e-07f);
+                value.i = (s32)(__builtin_bit_cast(f32, number.value) + kFloatEpsilon);
                 MessageValueBlock* block =
                     (MessageValueBlock*)operator new(sizeof(MessageValueBlock), "NA(0)", nullptr);
                 block->refCount = 1;

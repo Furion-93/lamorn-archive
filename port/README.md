@@ -35,7 +35,8 @@ cmake -G Ninja -S port -B build\port -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMP
 | `mp4port_hid_test` | Eingabe, Tastenbelegung, Vibrationsgraph, BNVIB |
 | `mp4port_fs_test` | Dateien; liest mit `MP4_ROMFS=<Ordner>` zusätzlich das ganze entpackte RomFS |
 | `mp4port_module_test`, `mp4port_install_test`, `mp4port_places_test` | Spieldaten aus der `main` des Spielers laden; was der Launcher (`setup/`) mit Dateien und `.nup`-Paketen macht; seine Ortsliste für den Randomizer |
-| `mp4port_recomplauncher_test` | `recomplauncher.json` gegen die Einstellungen des Menüs, die Launcher und die Pakete (braucht Python) |
+| `mp4port_recomplauncher_test` | Verbindung zu RecompLauncher gegen einen nachgestellten Launcher: Reihenfolge, voller Puffer, Abbruch und Wiederkehr |
+| `mp4port_recomplauncher_files_test` | `recomplauncher.json` gegen die Einstellungen des Menüs, die Launcher und die Pakete, `recomplauncher/achievements.json` gegen die Erfolge (braucht Python) |
 | `mp4port_mem_test` | `nn::mem::StandardAllocator`: Ausrichtung, Reallocate, Zusammenführen freier Blöcke, mehrere Threads |
 | `mp4port_shader_test`, `mp4port_gl_test`, `mp4port_texture_test` | Shader-Übersetzer, NVN über OpenGL, Texturspeicher |
 
@@ -159,13 +160,15 @@ und der Modus auch wieder ausschalten („Spielmodus“, „Jetzt neu starten“
 **Spielen** führt ohne die Auswahl des Spielstands zum Schwierigkeitsgrad und beginnt einen Lauf direkt beim ersten Boss: Samus hat alle Fähigkeiten und sieben Energietanks und wird von Boss zu Boss gebracht, in dieser Reihenfolge: Aberax, Carvex,
 Sylux im Archiv der Volt-Schmiede, Xelios, Keratos, Phenoros, Sylux am Energiekern, Omega-Griever, Varmis, Sylux im Finale. Nach einem Sieg sind Raketen und Schuss-Munition wieder voll, der Schaden bleibt. Eine Niederlage kostet 30 Sekunden, der Kampf beginnt
 mit voller Energie von vorn. Die Uhr unten in der Mitte läuft nur, solange man Samus steuert, nicht in Pausen, Szenen und beim Laden. Am Ende stehen die Zeiten der Kämpfe und die Bestzeit.
-Zwischensequenzen überspringt der Modus von selbst, bis auf das, was nach dem letzten Boss kommt, und den Griff, mit dem Phenoros Samus ins Maul nimmt.
-Die Ausgänge sind gesperrt, solange Samus bei einem Boss ist, auch vor und nach dem Kampf: Die Türen bleiben zu, und wo keine ist, hält ein rotes Lichtgitter sie auf. Bei Varmis im offenen Sol-Tal zieht zum Rand seines Jagdgebiets hin ein Sandsturm auf, an dem es nicht weitergeht. Vor jedem Raumwechsel wird das Bild weich schwarz und kommt erst wieder, wenn Samus im neuen Raum steht.
+Zwischensequenzen überspringt der Modus von selbst, bis auf den Griff, mit dem Phenoros Samus ins Maul nimmt. Im Finale bleibt das Bild zwischen den beiden Kämpfen schwarz und still, bis der nächste Raum geladen ist.
+Die Ausgänge sind gesperrt, solange Samus bei einem Boss ist, auch vor und nach dem Kampf: Die Türen bleiben zu, und wer doch in einen Nebenraum gerät, wird von einem roten Lichtgitter zurückgehalten. Bei Varmis im offenen Sol-Tal zieht zum Rand seines Jagdgebiets hin ein Sandsturm auf, an dem es nicht weitergeht. Vor jedem Raumwechsel wird das Bild weich schwarz und kommt erst wieder, wenn Samus im neuen Raum steht.
 Was in den Bossräumen zum Einsammeln läge (Energietanks bei beiden Sylux-Kämpfen und bei Phenoros, dort auch Munition) oder nach einem Sieg auftauchte (Fähigkeiten, Superbomben, Schlüssel), fehlt in diesem Modus.
 **Neu starten:** Die Karte, mit der das Pausenmenü aufgeht, hat dafür unten einen Knopf (rechter Stick gedrückt). „Kampf neu starten“ beginnt denselben Boss mit voller Energie von vorn und kostet 30 Sekunden wie eine Niederlage, „Lauf neu starten“ führt zum ersten Boss zurück und stellt die Uhr auf null.
+**Der letzte Treffer**: Die Uhr bleibt sofort stehen und zeigt Zehntel, die Anzeigen verschwinden, und das Spiel läuft zwei Sekunden in Zeitlupe, während das Bild nach außen verwischt. Dann wird es
+schwarz, und es geht ohne Todesszene weiter. Beim letzten Boss des Laufs steht eine neue Bestzeit gleich unter der Uhr. Danach endet der Lauf im Zwischenraum, mit allen Zeiten und goldenem Licht; das Ende der Geschichte und der Abspann kommen nicht.
 **Zwischenraum:** Zwischen zwei Bossen kommt Samus in den Raum des letzten Lamorn im Chrono-Turm (`RushRest`, „Boss-Rush-Einstellungen“, anfangs an). Dort steht die Uhr, und ihre Begleiter sind nicht dabei. An der Statue und an der leuchtenden Tür öffnet sich ein
 Fenster mit dem Zwischenstand (besiegte Bosse, letzter Kampf, Zeit bisher, Abstand zur Bestzeit ab dem zweiten Lauf) und der Wahl: „Kampf beginnen“ oder, wenn Energie fehlt, „Heilen“ für 20 Sekunden. Wer durch die Tür geht, kommt ebenfalls zum nächsten Boss. Läufe mit Zwischenraum haben eigene Bestzeiten. Er kostet vor jedem Kampf ein zweites Laden.
-Der Raum zeigt, wie weit der Lauf ist: Mit jedem Sieg wird sein Licht dunkler und röter, beim ersten Mal ist es wie im Original, vor dem letzten Boss am stärksten. Die Tür leuchtet in der Farbe des nächsten Bosses, etwa Eisblau
+Der Raum liegt im Dunkeln, nur auf der Tür und auf der Statue liegt Licht, beides in der Farbe des nächsten Bosses. Er zeigt, wie weit der Lauf ist: Mit jedem Sieg wird das Licht röter, vor dem letzten Boss am stärksten. Die Tür leuchtet in der Farbe des nächsten Bosses, etwa Eisblau
 vor Keratos. Dazu läuft die ruhige Musik der Speicherstationen, vor dem letzten Boss die gespannte, die das Spiel vor seinem Finale spielt.
 **Bossauswahl:** Unter „Spielmodus“, „Boss-Rush-Einstellungen“ steht jeder Boss mit „Ein“ oder „Aus“ (`RushAberax` bis `RushFinale`). Das gilt ohne Neustart ab dem nächsten „Neuen Spiel“; sind alle aus, kommen alle. Jede Auswahl hat
 ihre eigene Bestzeit. Varmis jagt Samus im Sol-Tal: Sie sitzt dort von Anfang an auf dem Motorrad, getroffen wird er am Schwanz, und mit dem dritten Treffer ist er besiegt.
@@ -180,6 +183,18 @@ Spiel, mit „Freies Spiel“, im Randomizer und nach der Story. Im Sol-Tal komm
 solange sie auf der Vi-O-La fährt, Grievers zu Fuß (als Rudel an einer Stelle, das auf dem Radar steht und angreift, sobald man näher kommt; höchstens 25). Nach zweieinhalb Minuten Nachschub wechselt die Art; Pausen dazwischen dauern ein paar Sekunden.
 Dauert ein Bild länger als 45 ms, kommt kein Nachschub, bis es wieder schneller geht; auf einem langsamen Rechner werden es also weniger. Mit gesetztem `MP4_HORDE`
 gilt diese Grenze nicht (für Tests). In Gebieten, unter einem Dach und beim Kampf um ein Kopfgeld bleibt alles wie sonst. `launcher/Horde.inc`.
+
+## Varmis-Jagd (in Arbeit)
+
+Seite „Spielmodus“ der PC-Einstellungen (`VarmisGuest`), ab Werk aus. **Noch in Arbeit**, im Menü mit „WIP“ gekennzeichnet: Ort, Stärke und Belohnung können sich noch ändern.
+Ist Varmis in der Story besiegt, kommt er als seltener Gast ins Sol-Tal zurück. Nach rund sechs bis zwölf Minuten auf der Vi-O-La, danach etwa einmal je Stunde Fahrt, wird er irgendwo
+auf offenem, ebenem Sand gesichtet: eine Meldung, ein Totenkopf auf der Karte und ein Sandsturm über der Stelle (auch bei ausgeschaltetem Wetter). Wer hinfährt, hat die Jagd wie in der Story, mit drei
+Treffern in den Schwanz. Wer wegbleibt oder davonfährt, hat Ruhe. Es zählt nur die Zeit auf der Vi-O-La, nicht die in einem Rennen, bei einem Kopfgeld oder in einer Szene.
+Ein Sieg bringt 250 grüne Kristalle, der erste 500 und einen Lack „Varmis“ für die Garage. Mit jedem Sieg (bis zum dritten) trifft er ein Viertel härter.
+**Vorboten (Versuch):** Schon vor der Großen Mine regt er sich im Sol-Tal, zuerst nur weit weg mit Sandsturm und einer Meldung ohne Namen. Sobald Samus den Schlüssel der Flammenbucht oder des Eisgürtels hat, taucht er
+näher auf und jagt sie rund 45 Sekunden unter klarem Himmel; nach einem Treffer, egal bei wem, geht er früher. Er nimmt dabei keinen Schaden, trifft nur ein Viertel so hart und hat weder Lebensbalken noch Totenkopf. Mit dem Schlüssel der Großen Mine ist das vorbei,
+sein Kampf in der Story bleibt, wie er ist.
+Die Einstellung gilt ab dem nächsten Laden der Wüste. In den Spielständen ändert sich an Varmis nichts. Im Boss-Rush kommt er nicht dazu. `launcher/Varmis.inc`, zum Testen: `MP4X_VARMIS=<s>` bringt ihn nach so vielen Sekunden Fahrt.
 
 ## Schüsse direkt beim Chip
 
@@ -428,7 +443,7 @@ Listen und Schalter, samt Schrift, Cursor, Animationen und Tönen.
   - **Design:** Alle acht Farben sind von Anfang an wählbar, ohne amiibo und ohne die 50 km Fahrt je Design. „Bei jeder Fahrt“ (ab Werk: Gleich) gibt der
     Vi-O-La nach jedem Absteigen ein anderes, per Zufall oder der Reihe nach. Gespeichert wird nur die Farbe, die Freigaben im Spielstand bleiben, wie sie sind.
   - **Lack, Leuchtfarbe, Lichtspur** (ab Werk aus): Zehn Farben für den Lack und neun für alles, was leuchtet (Linien, Reifen, Spur). Für den Lack trägt die
-    Vi-O-La das graue Design; „Wie das Design“ bringt das vorige zurück, ein anderes Design schaltet den Lack ab. „Bei jeder Fahrt“ ruht so lange. Die
+    Vi-O-La das graue Design; ein elfter kommt mit dem ersten Sieg bei der [Varmis-Jagd](#varmis-jagd-in-arbeit). „Wie das Design“ bringt das vorige zurück, ein anderes Design schaltet den Lack ab. „Bei jeder Fahrt“ ruht so lange. Die
     Lichtspur zieht hinter dem Hinterrad her und verblasst in gut anderthalb Sekunden. `launcher/BikeTune.cpp`, `src/nvn/Ramps.cpp` (Verläufe), `src/nvn/TrailPass.inc` (Spur).
   - **Fahren** (ab Werk wie im Original): Fahrverhalten „Wendig“, „Stabil“ oder „Drift“; das Tempolimit bei den Eingängen der Gebiete lässt sich abschalten;
     die Kamera bleibt nah, weit oder sehr weit hinter der Vi-O-La oder sitzt an Samus' Augen. Im Fotomodus und in Szenen gilt die des Spiels. `launcher/BikeTune.cpp`.
@@ -448,7 +463,7 @@ Listen und Schalter, samt Schrift, Cursor, Animationen und Tönen.
     Raketen und Munition, mit höchstens 30 Energie, in 3 Minuten; die Geschichte unbesiegt, auf Schwer, in 10 oder 7 Stunden, mit höchstens
     50 % der Items). Acht verraten etwas über die Geschichte und stehen bis dahin als „???“ da. Sie gehören dem Spieler, nicht dem
     Spielstand: `achievements.txt` neben dem Spielstand. Freies Spiel, Randomizer, Boss-Rush und „Nach der Story“ zählen nicht, bis in dem
-    Platz ein neues Spiel beginnt; mit den Wüstenhorden ruht die Zählung nur. `src/core/Achievements.cpp`, `launcher/Achievements.inc`.
+    Platz ein neues Spiel beginnt; mit den Wüstenhorden ruht die Zählung nur. RecompLauncher erfährt davon (docs/spielen.md). `src/core/Achievements.cpp`, `launcher/Achievements.inc`.
 - **Vi-O-La-Radio** (Seite Ton, ab Werk aus): das Radio des Motorrads im Sol-Tal. "Alle Titel": die fünf Titel des Spiels von Anfang an; im
   Original braucht es ein amiibo, zwei Titel den Abschluss des Spiels. "Mit Spielmusik": dazu 31 Stücke aus allen Gebieten, benannt nach dem
   Gebiet mit einer Nummer (im Spiel haben sie keine Namen). Beim Fahren öffnet Steuerkreuz oben das Radio, nochmal oben schaltet es ein und aus,

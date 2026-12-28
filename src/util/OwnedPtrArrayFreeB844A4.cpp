@@ -1,10 +1,9 @@
 // Frees the buffers owned by the 16-byte items of an array (pointer at +0x00, reset to null), then the
 // array buffer itself. Names are guesses.
+#include "memory/Alloc.h"
 #include "util/HeapArray.h"
 #include "util/Opaque.h"
 #include "util/Heap.h"
-
-void Free(void* ptr);  // 0x7100002A38
 
 struct OwnedItem {
     void* mPtr;  // 0x00

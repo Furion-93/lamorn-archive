@@ -3,15 +3,10 @@
 // descriptors. The first construction does the work, the last destruction undoes it. Names are guesses.
 #include "render/RenderDevice.h"
 #include "render/ShaderCache.h"
+#include "util/CString.h"
 #include "util/Mutex.h"
 #include "unk/NodePool.h"
-
-inline void* operator new(size_t, void* where) noexcept {
-    return where;
-}
-
-extern "C" void* memcpy(void* dst, const void* src, size_t size);
-
+#include "util/PlacementNew.h"
 
 // intrusive list without a vtable
 struct CallbackNode {

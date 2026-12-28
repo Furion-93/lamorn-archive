@@ -8,17 +8,15 @@
 // keeps the LCG multiplier in a callee-saved register from the entry (hoisted over the start fallback),
 // mine rematerializes it; the push block needs a lower count or ControlHeightReduction merges it with
 // the recursion branch.
+#include "math/CMath.h"
 #include "math/Directions.h"
 #include "math/Functions.h"
+#include "math/MatrixMath.h"
+#include "math/Normalize.h"
 #include "math/Transform.h"
+#include "math/VectorMath.h"
+#include "memory/Alloc.h"
 #include "world/BranchEffect.h"
-
-extern "C" float sinf(float);
-extern "C" float cosf(float);
-
-void Free(void* ptr);  // 0x7100002A38
-
-void NormalizedSafe(AudioVec3* out, const AudioVec3* v);  // 0x7100438AC4
 
 void Reserve(BranchLevels* levels, s64 count) __asm__("Fn_710031CE94");          // 0x710031CE94
 void Push(BranchLevels* levels, BranchLevel* level) __asm__("Fn_7100E1C3A4");    // 0x7100E1C3A4
@@ -75,7 +73,7 @@ void GrowBranches(BranchEffect* self, EffectContext* ctx, f32 width, f32 widthFa
             AudioVec3 axis;  // count 4000
             {
                 Matrix34 frame = LookAt(p0, p1, &kUnitY, 1.9073486e-06f);      // count 4000
-                AudioVec3 up = {frame.m[0][1], frame.m[1][1], frame.m[2][1]};  // count 4000
+                AudioVec3 up = UpOf(frame);  // count 4000
                 NormalizedSafe(&axis, &up);  // count 4000
             }
             f32 half = angle * kDegToRad * 0.5f;          // count 4000
@@ -85,7 +83,7 @@ void GrowBranches(BranchEffect* self, EffectContext* ctx, f32 width, f32 widthFa
         }
         AudioVec3 r;  // count 4000
         {
-            AudioVec3 v = {dir.x * len, dir.y * len, dir.z * len};  // count 4000
+            AudioVec3 v = dir * len;  // count 4000
             r = QuatRotate(q, v);  // count 4000
         }
         AudioVec3 tip = {base->x + r.x, base->y + r.y, r.z + base->z};  // count 4000

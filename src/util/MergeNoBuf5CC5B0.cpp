@@ -1,12 +1,8 @@
 // Same merge as MergeNoBufEE9D10.cpp (libstdc++'s __merge_without_buffer over u32 keys and parallel
 // values), instantiated for another value type of the same size: only the swap and rotate callees
 // differ. The value type is a stand-in. Names are guesses.
+#include "util/KeyLess.h"
 #include "util/SboEE9D10.h"
-
-struct KeyLess {
-    u8 mUnused;
-    bool operator()(u32 a, u32 b) const { return a < b; }
-};
 
 void SwapEntries(u32* keyA, SboEE9D10* valA, u32* keyB, SboEE9D10* valB) __asm__("fn_7100EE9F10");
 void RotateEntries(u32* firstKey, SboEE9D10* firstVal, u32* middleKey, SboEE9D10* middleVal, u32* lastKey,

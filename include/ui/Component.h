@@ -1,14 +1,10 @@
 #pragma once
 // Shared by the UI component sources: how a component fires the connections of one state.
 // Layouts from CEntityComponent::SendState (0x71000C3DB0) and CSystemStateWatcher; names are guesses.
+#include "util/CString.h"
 #include "util/RefCounted.h"
 
-extern "C" void* memcpy(void* dst, const void* src, size_t n);
-
 struct StateContext;
-
-// the same object, addressed directly (lld relaxed this GOT load in the original)
-extern RefCounted gNullResourceDirect __asm__("gNullResource");
 
 // what a fired connection carries: the sender id and its 0x30-byte entity reference
 struct SenderInfo {

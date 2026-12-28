@@ -4,8 +4,6 @@
 #include "util/Heap.h"
 #include "util/Opaque.h"
 
-void Free(void* ptr);  // 0x7100002A38
-
 struct Item24 {
     u64 a, b, c;
 };

@@ -4,9 +4,8 @@
 // are guesses. The loop is written rotated by hand so that the sample profile reaches its guard.
 // M: LLVM 19 carries the count load around the loop (PRE) where the original loads it again in the
 // latch (ldrsw after the increment).
+#include "memory/GameMemory.h"
 #include "types.h"
-
-void DtorBaseFBF14(u8* self) __asm__("Fn_71000FBF14");
 
 extern u8 G_710178EA40[] __asm__("g_710178EA40");
 
@@ -50,8 +49,8 @@ void Dtor(Self* self) { // hot
             } while (++i < self->mCount);  // warm 400
         }
     }
-    DtorBaseFBF14(self->mBlock38);
-    DtorBaseFBF14(self->mBlock28);
-    DtorBaseFBF14((u8*)self->mEntries);
-    DtorBaseFBF14((u8*)self);
+    FreeGameMemory(self->mBlock38);
+    FreeGameMemory(self->mBlock28);
+    FreeGameMemory(self->mEntries);
+    FreeGameMemory(self);
 }

@@ -1,5 +1,6 @@
 // CharacterRenderer: see include/ui/CharacterRenderer.h. MakeRenderer is a copy (D), Load is in
 // src/ui/CharacterRendererLoad.cpp, Tick in src/anim/ApplyRootMotion114D460.cpp.
+#include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
 #include "ui/CharacterRenderer.h"
 
@@ -294,7 +295,8 @@ void RemoveFollower(Follower* follower, StateContext* ctx,
 [[gnu::always_inline]] static inline bool IsCharacterDrawn(CharacterRenderer* self) {
     bool drawn = false;
     if ((self->mFlags & ImageRenderer::kActive) && (self->mFlags & ImageRenderer::kVisible))
-        drawn = (self->mOwner->mFlags & 0xF8) == 0xD8 ? !(self->mFlags & ImageRenderer::kHidden) : false;
+        drawn = (self->mOwner->mFlags & kComponentStateMask) == kComponentActive
+                    ? !(self->mFlags & ImageRenderer::kHidden) : false;
     drawn = Opaque(drawn);  // the original keeps the result instead of threading the branch
     const AnimatedCharacter* character = self->GetCharacterConst();
     if (character && drawn)

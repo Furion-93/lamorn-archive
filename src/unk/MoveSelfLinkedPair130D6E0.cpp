@@ -1,9 +1,6 @@
 // Move construction of self-linked members followed by copied bytes. Names are guesses.
 #include "main/Module.h"
-
-struct SelfLinked;
-void MoveSelfLinked(SelfLinked* dst, SelfLinked* src)
-    __asm__("_Z20MoveSelfLinked5F1C20P16SelfLinked5F1C20S0_");  // 0x71005F1C20
+#include "unk/SelfLinked.h"
 
 struct SelfLinkedPair {
     u8 mFirst[0x30];   // 0x00

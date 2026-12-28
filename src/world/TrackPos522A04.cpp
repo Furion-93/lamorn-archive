@@ -1,7 +1,9 @@
 // Updates the tracked position of a message source: copies the position into the record, then
 // unregisters the old entry (through the listener list or the provider) and registers the record anew.
 // Names are guesses.
+#include "game/ComponentState.h"
 #include "game/EntityWorld.h"
+#include "util/VirtualSlots.h"
 
 struct Vec3 { f32 x, y, z; };
 struct Mtx34 { f32 m[3][4]; };
@@ -26,7 +28,7 @@ struct Out {
 
 struct Msg {
     u8 _00[0x1C];
-    u8 mKind;             // 0x1C
+    u8 mFlags;             // 0x1C
     u8 _1D[0x20 - 0x1D];
     u8* mSource;          // 0x20
     u8 _28[0x38 - 0x28];
@@ -62,10 +64,7 @@ struct Registry {
     virtual u32 Add(EntityWorld* world, Out* rec);   // +0x10, returns the new id
     virtual void Remove(EntityWorld* world, u32 id);       // +0x18
 };
-struct Provider {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
+struct Provider : VirtualSlots<3> {
     virtual Registry* Get();  // +0x18
 };
 struct Sys {
@@ -91,7 +90,7 @@ void TrackPos(Self* self, EntityWorld* world, const Msg* msg, Out* out,
 // 0x7100522A04
 void TrackPos(Self* self, EntityWorld* world, const Msg* msg, Out* out,
               const TrackInput* in) {
-    if ((msg->mKind & 0xF8) != 0xD8)
+    if (!IsActiveState(msg->mFlags))
         return;
     const HandleSrc* src = (const HandleSrc*)in;
     if (!(out->mFlags & 4)) {

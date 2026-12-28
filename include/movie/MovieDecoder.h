@@ -3,26 +3,9 @@
 // and three more for its input buffers (MovieDecodeThreadE7103C.cpp), its output and its output format. Names are
 // guesses except those of the SDK.
 #include "movie/MovieChunk.h"
+#include "nn/os.h"
 #include "util/Heap.h"
 #include "util/String.h"
-
-namespace nn::os {
-struct MutexType {
-    u8 storage[0x20];
-};
-struct EventType {
-    u8 storage[0x28];
-};
-struct ConditionVariableType {
-    u8 storage[8];
-};
-void LockMutex(MutexType* mutex);
-void UnlockMutex(MutexType* mutex);
-void WaitConditionVariable(ConditionVariableType* cond, MutexType* mutex);
-void BroadcastConditionVariable(ConditionVariableType* cond);
-void WaitEvent(EventType* event);
-void SignalEvent(EventType* event);
-}  // namespace nn::os
 
 namespace movie {
 enum DecoderType : s32 {};

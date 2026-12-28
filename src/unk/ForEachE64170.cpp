@@ -1,18 +1,8 @@
 // Asks the nodes of a list one after the other. Names are guesses.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
-struct Node {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
+struct Node : VirtualSlots<11> {
     virtual u64 Handle(void* arg, u32 kind, u64 result);  // +0x58
 
     u64 _08;

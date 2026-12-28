@@ -2,6 +2,7 @@
 // space of a 3x4 matrix: the axis end the direction points to plus the radius along the direction's
 // part that is perpendicular to the axis.
 #include "audio/AudioVec.h"
+#include "math/Near.h"
 #include "math/Types.h"
 #include "math/Vectors.h"
 
@@ -10,11 +11,6 @@ using namespace vec;
 extern const f32 kPerpEpsilon;  // 0x71013BED44, 1e-35
 
 using Vec = AudioVec3;
-
-static inline bool IsNear(const Vec& a, const Vec& b) {
-    return __builtin_fabsf(a.x - b.x) < kNearEpsilon && __builtin_fabsf(a.y - b.y) < kNearEpsilon &&
-           __builtin_fabsf(a.z - b.z) < kNearEpsilon;
-}
 
 class CylinderShape {
 public:
@@ -52,12 +48,12 @@ Vec CylinderShape::Support(const Matrix34* mtx, const Vec* dirp) const {
 
     Vec dir = *dirp;
     f32 d = Dot(axis, dir);
-    Vec along = Scale(axis, d);
-    Vec perp = Sub(dir, along);
-    if (IsNear(dir, along)) {
+    Vec along = axis * d;
+    Vec perp = dir - along;
+    if (IsNear(dir, along, kNearEpsilon)) {
         // the direction is along the axis: any other direction will do
         Vec alt = {dir.y, -dir.x, dir.z};
-        if (IsNear(alt, dir))
+        if (IsNear(alt, dir, kNearEpsilon))
             alt = {dir.z, dir.y, -dir.x};
         perp = alt;
     }
@@ -65,12 +61,12 @@ Vec CylinderShape::Support(const Matrix34* mtx, const Vec* dirp) const {
         f32 e = Dot(axis, perp);
         if (!(__builtin_fabsf(e) > kPerpEpsilon))
             break;
-        perp = Sub(perp, Scale(axis, e));
+        perp = perp - axis * e;
     }
     perp = SafeNormalized(perp);
 
     f32 half = (mLength + mLength) * 0.5f;
     f32 sign = d >= 0.0f ? 1.0f : -1.0f;
-    Vec end = Add(center, Scale(Scale(axis, sign), half));
-    return Add(end, Scale(perp, mRadius));
+    Vec end = center + axis * sign * half;
+    return end + perp * mRadius;
 }

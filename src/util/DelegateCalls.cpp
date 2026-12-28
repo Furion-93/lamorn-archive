@@ -120,8 +120,3 @@ bool CallDelegateACD32C(void* self, void* a) __asm__("_Z12InvokeACD32CP11OwnerAC
 bool CallDelegateACD32C(void* self, void* a) {  // hot
     return CallHeldDelegateOr<0x5B0, bool>(self, true, a, 0.0f);  // inline CallHeldDelegateOr
 }
-
-struct IdOwner {
-    u8 _00[0x20];
-    const u8* mEntity;  // 0x20, its id at 0x18
-};

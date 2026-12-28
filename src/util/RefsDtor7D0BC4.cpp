@@ -1,15 +1,11 @@
 // Same code as Refs::Destroy (RefsDtor9353E0.cpp). Destructor: drops the references at +0x38 and +0x28, then the shared buffer at +0x10 (count at
 // +0x8 of the buffer, freed when it reaches zero), then the base (Fn_710014D92C, tail call).
 // Names are guesses.
+#include "memory/Alloc.h"
 #include "util/RefCounted.h"
+#include "util/SharedBuf.h"
 
-void Free(void* ptr);  // 0x7100002A38
 void BaseDtor(u8* self) __asm__("Fn_710014D92C");  // 0x710014D92C
-
-struct SharedBuf {
-    u64 unk00;
-    s32 mRefCount;  // 0x08
-};
 
 struct Refs {
     u8 unk00[0x10];

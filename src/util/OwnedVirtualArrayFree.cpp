@@ -1,9 +1,8 @@
 // Frees an array of maybe-owned polymorphic pointers ({owned, ptr}, 16 bytes): owned ones are
 // deleted (vtable slot 1), then the buffer goes to the global Free. Names are guesses.
 #include "types.h"
+#include "memory/Alloc.h"
 #include "util/OwnedObject.h"
-
-void Free(void* ptr);  // 0x7100002A38
 
 struct MaybeOwnedVirtual {
     u8 mOwned;

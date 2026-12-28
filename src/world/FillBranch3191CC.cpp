@@ -4,11 +4,11 @@
 // Status M: equiv.py (generated inputs) 100 % / 100 % covered, 0 different; with the stack buffers compared up to
 // the 16-byte spans (POINTEE / MP4_EQUIV_POINTEE_SAME = 16) the only notes left are weak: s0 at the unevenness'
 // GetFloat, where the original already holds the 0.0 default. The frame is 0x40 instead of 0x50 bytes.
+#include "math/MinMax.h"
+#include "util/CString.h"
 #include "world/BranchEffect.h"
 
 extern const f32 kUnevennessScale __asm__("g_71013BEE24");  // 0x71013BEE24
-
-extern "C" void* memset(void* dst, int c, size_t n);
 
 // weights for a branch that gets thinner; which part of it is not known
 void SetWeights(BranchEffect* self, u32 first, u32 last, f32 width) __asm__("Fn_710031D13C");  // 0x710031D13C
@@ -24,8 +24,7 @@ void FillBranch(BranchEffect* self, EffectContext* ctx, const AudioVec3* from, c
     f32 range = 0.0f;
     if (EffectProperty* p = self->mParams->mUnevenness) {
         p->GetFloat(ctx, self->mId, &unevenness);
-        unevenness = 0.0f - unevenness >= 0.0f ? 0.0f : unevenness;
-        unevenness = unevenness + -1.0f >= 0.0f ? 1.0f : unevenness;
+        unevenness = Clamp01(unevenness);
         range = unevenness * kUnevennessScale;
     }
     s32 innerCount = self->mPointCount - 2;

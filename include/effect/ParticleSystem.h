@@ -8,7 +8,10 @@
 // is which is concluded from what they do. CParticleDynamicRenderState is an original name (the array of them in
 // Fn_71001D4820 is tagged with it). All other names are guesses.
 #include "graph/FloatNode.h"
+#include "math/MinMax.h"
+#include "math/VectorMath.h"
 #include "util/FastMath.h"
+#include "util/VirtualSlots.h"
 
 // Names a value: its type and a place in one of the tables of GraphContext, in floats
 struct ValueRef {
@@ -55,10 +58,7 @@ struct ValueWriters {
 enum FollowKind : u8 { kFollowsMovement = 2, kFollowsMovementUnlessSet = 4 };
 
 // The description of an effect: what all kinds have
-struct SystemDesc {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
+struct SystemDesc : VirtualSlots<3> {
     virtual f32 GetDepth();  // 0x18
 
     // whether the movement of the effect is added to its particles
@@ -424,19 +424,12 @@ static_assert(__builtin_offsetof(Swoosh, mRenderStates) == 0x238);
     return i;
 }
 
-static inline Vec3 operator-(const Vec3& a, const Vec3& b) { return {a.x - b.x, a.y - b.y, a.z - b.z}; }
-
 // --- helpers of all kinds ---
 
 namespace particle {
 
-[[gnu::always_inline]] inline f32 Clamp01(f32 x) {
-    x = 0.0f - x >= 0.0f ? 0.0f : x;
-    return x + -1.0f >= 0.0f ? 1.0f : x;
-}
-
 // a scale that can be divided by
-[[gnu::always_inline]] inline f32 AtLeastTiny(f32 x) { return x + -0.0009765625f >= 0.0f ? x : 0.0009765625f; }
+[[gnu::always_inline]] inline f32 AtLeastTiny(f32 x) { return Max(x, 0.0009765625f); }
 
 [[gnu::always_inline]] inline void SetPercent(LifeProgress* age, f32 percent) {
     s32 whole = (s32)percent;

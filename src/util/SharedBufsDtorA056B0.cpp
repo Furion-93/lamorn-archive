@@ -1,8 +1,7 @@
 // Destroys an array of 32-byte entries holding shared buffers (count at +0x8 of each buffer; the
 // last release frees it), then frees the storage unless it is the inline one. Names are guesses.
+#include "memory/Alloc.h"
 #include "types.h"
-
-void Free(void* ptr);  // 0x7100002A38
 
 struct Buf {
     u64 _00;

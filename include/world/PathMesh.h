@@ -2,11 +2,9 @@
 // For meshes that are built along the path of a mover (world/RibbonMesh70BB50.cpp, BoxRibbonE03CD0.cpp). Names are
 // guesses.
 #include "audio/AudioVec.h"
+#include "memory/Alloc.h"
 #include "util/FastMath.h"
 #include "util/Heap.h"
-
-void Free(void* ptr);  // 0x7100002A38
-void* operator new(size_t size, const char* tag, void* heap);
 
 struct PathMover {
     u8 _00[0xA8];

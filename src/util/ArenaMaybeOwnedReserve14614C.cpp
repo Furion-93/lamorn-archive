@@ -1,9 +1,8 @@
 // Reserve of an arena-backed array of maybe-owned SharedArrays pointers ({owned flag, object}): the
 // elements are moved over (the old ones lose ownership) and the old ones released. Names are guesses.
+#include "memory/Alloc.h"
 #include "shapes/ArenaNew.h"
 #include "util/Opaque.h"
-
-void Free(void* ptr);  // 0x7100002A38
 
 struct SharedArrays;
 

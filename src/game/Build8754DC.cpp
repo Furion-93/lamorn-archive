@@ -5,11 +5,12 @@
 // Why there are copies is a guess, as are the names.
 // Status M: equiv EQUAL at 100 % / 94 % (47 inputs, --no-step-in --max-insns 200000 --max-calls 3000);
 // every executed one of 16 mutations is caught (10 different, 5 with a memory note).
+#include "math/Near.h"
 #include "types.h"
+#include "memory/Alloc.h"
 #include "util/Bytes.h"
 #include "util/HeapArray.h"
 
-void* operator new(size_t size, const char* tag, void* heap);  // 0x710001B840
 extern const char kHeapTag[] __asm__("g_71013B3A56");    // "NA(0)"
 extern const u8 kIdentity[0x30] __asm__("g_71013C0168");  // the identity Matrix34
 
@@ -330,13 +331,13 @@ void CopyNavMesh(NavMeshData* self, NavMeshData* src) {  // hot
             continue;
         slot->mOwner = o;
         if (Slot* t = o->mSlotPtr)
-            if (t->mWeight > 1.1920929e-07f)
+            if (t->mWeight > kFloatEpsilon)
                 weighted++;
     }
     ReserveSlotList(&b->mUsedSlots, weighted);
     for (s32 i = 0; i < b->mViews[1].mCount; i++) {
         Slot* slot = (Slot*)(b->mViews[1].mData + (s64)i * 0x18);
-        if (slot->mOwner && slot->mWeight > 1.1920929e-07f)
+        if (slot->mOwner && slot->mWeight > kFloatEpsilon)
             PushSlotIndex(&b->mUsedSlots, &i);
     }
 

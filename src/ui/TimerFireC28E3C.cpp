@@ -4,8 +4,7 @@
 // guesses.
 #include "ui/Component.h"
 #include "util/Opaque.h"
-
-inline void* operator new(size_t, void* where) noexcept { return where; }
+#include "util/PlacementNew.h"
 
 struct ValueListener {
     virtual void V00();

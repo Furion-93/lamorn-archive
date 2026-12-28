@@ -1,5 +1,6 @@
 // The slot's pan values for a voice and the default speaker mix. Names are guesses.
 #include "audio/SlotVoice.h"
+#include "audio/VoicePan.h"
 #include "math/Vectors.h"
 #include "util/FastMath.h"
 
@@ -51,33 +52,6 @@ void PanDefault(const void* format, VoiceOutputs* out) {
     }
 }
 
-// the output kinds of a sound format (one per output of its voices)
-static inline u32 OutputKinds(u16 format, u8* kinds) {
-    u32 n = 0;
-    if (format & 1)
-        kinds[n++] = (format & 0x10) == 0;
-    if (format & 2)
-        kinds[n++] = (format & 0x20) ? 3 : 4;
-    if (format & 4)
-        kinds[n++] = format == 4 ? 8 : 6;
-    if (format & 8)
-        kinds[n++] = 7;
-    if (format & 0x10)
-        kinds[n++] = 2;
-    if (format & 0x20)
-        kinds[n++] = 5;
-    return n;
-}
-
-static inline void ResizeOutputs(VoiceOutputs* out, u32 n) {
-    s64 grow = (s64)n - out->mCount;
-    if (grow != 0) {
-        if ((u64)(s64)out->mCount <= n && grow > 0)
-            __builtin_memset(out->mGains[out->mCount], 0, grow * sizeof(out->mGains[0]));
-        out->mCount = n;
-    }
-}
-
 // 0x7100DCD370: an unpositioned sound: each output kind to its speakers by the left/right and
 // front/back pan
 void PanStereo(const void* format, const f32* pan, VoiceOutputs* out) {
@@ -109,38 +83,38 @@ void PanStereo(const void* format, const f32* pan, VoiceOutputs* out) {
     if (1.0f - near < 0.0f)
         near = 1.0f;
     u8 kinds[8];
-    u32 n = OutputKinds(*(const u16*)format, kinds);
+    u32 n = GetOutputKinds(*(const u16*)format, kinds);
     ResizeOutputs(out, n);
     f32* g = out->mGains[0];
 #pragma nounroll
     for (u32 i = 0; i < n; i++, g += 6) {
         g[0] = g[1] = g[2] = g[3] = g[4] = g[5] = 0.0f;
         switch (kinds[i]) {
-        case 0:
+        case kFrontLeft:
             g[0] = left * back;
             break;
-        case 1:
+        case kLeft:
             g[0] = left * far;
             g[2] = left * near;
             break;
-        case 2:
+        case kRearLeft:
             g[2] = front * left;
             break;
-        case 3:
+        case kFrontRight:
             g[1] = right * back;
             break;
-        case 4:
+        case kRight:
             g[1] = right * far;
             g[3] = right * near;
             break;
-        case 5:
+        case kRearRight:
             g[3] = front * right;
             break;
-        case 6:
-        case 8:
+        case kCenter:
+        case kMono:
             g[4] = 1.0f;
             break;
-        case 7:
+        case kLfe:
             g[5] = 1.0f;
             break;
         }

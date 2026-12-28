@@ -1,9 +1,8 @@
 // MakeFence (PumpLoader, StartRenderDevice): one heap block with the reference count and the Fence
 // after it. res/Fence.h declares it as returning TSharedPtr<Fence> (same layout), which has no adopting
 // constructor, so the header is not included here. Names are guesses.
+#include "memory/Alloc.h"
 #include "util/RefCounted.h"
-
-void* operator new(size_t size, const char* tag, void* heap);  // 0x710001B840
 
 // nn::os light event wrapper (src/render/LightEvent.cpp)
 struct LightEvent {

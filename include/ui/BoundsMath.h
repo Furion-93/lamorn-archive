@@ -2,23 +2,16 @@
 // The range that a box covers after a transform. Names are guesses.
 #include <arm_neon.h>
 
+#include "math/RowSum.h"
 #include "ui/ImageRenderer.h"
-
-[[gnu::always_inline]] static inline f32 Sum(float32x4_t v) {
-    float32x2_t halves = vadd_f32(vget_high_f32(v), vget_low_f32(v));
-    return vget_lane_f32(vpadd_f32(halves, halves), 0);
-}
-[[gnu::always_inline]] static inline float32x4_t LoadPoint(const f32* point) {
-    return vcombine_f32(vld1_f32(point), vcreate_f32(*(const u32*)&point[2] | 0x3F80000000000000));  // w = 1
-}
 
 // the range of one world coordinate over the box from `min` to `max`; `row` is that row of the matrix
 [[gnu::always_inline]] static inline void GetRange(float32x4_t min, float32x4_t max, float32x4_t row, f32* low,
                                                    f32* high) {
     float32x4_t a = vmulq_f32(row, min);
     float32x4_t b = vmulq_f32(row, max);
-    *low = Sum(vminq_f32(a, b));
-    *high = Sum(vmaxq_f32(a, b));
+    *low = SumOfLanes(vminq_f32(a, b));
+    *high = SumOfLanes(vmaxq_f32(a, b));
 }
 
 // makes the box large enough for the point, whose fourth number does not matter

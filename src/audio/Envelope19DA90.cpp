@@ -3,15 +3,13 @@
 // -log(level at that distance) / distance; the curve is sampled 64 times, at the squares of 0..1 along the distance;
 // the ramp is 1 - (v - lo) / (hi - lo) when it is on, else the constant 1. The two textures are moved in.
 #include "audio/Curve.h"
+#include "math/CMath.h"
 #include "math/Constants.h"
+#include "math/Near.h"
 #include "math/Types.h"
+#include "util/PlacementNew.h"
 
-extern "C" float logf(float x);
 extern const f32 kMinRange __asm__("g_71013BEF18");  // 1e-3
-
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
 
 struct Quad {
     u64 a, b;
@@ -135,7 +133,7 @@ void InitFog(Fog* self, f32 a, f32 b, f32 c, OptTexture* textureA, const Vec3* d
     }
     if (ramp) {
         f32 range = hi - lo;
-        if (__builtin_fabsf(hi - lo) < kEpsilon)
+        if (IsNear(hi, lo, kEpsilon))
             range = kMinRange;
         f32 r = CurveRecip(range);
         self->mRampSlope = -r;

@@ -3,8 +3,6 @@
 // behalf of another sender (154 callers). Names are guesses.
 #include "ui/SendStateFrom.h"
 
-void SendStateFrom(CEntityComponent* self, StateId state, StateContext* ctx, SenderInfo* sender);  // 0x710050B0E0
-
 // 0x710050B0E0
 void SendStateFrom(CEntityComponent* self, StateId state, StateContext* ctx, SenderInfo* sender) {
     ConnectionArgs args;  // hot

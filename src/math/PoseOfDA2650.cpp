@@ -1,5 +1,6 @@
 // The position of an entity as a record with two factors of 1 and flags; unless a global switch is on, the second flag
 // is cleared again. What takes the record is not known. Names are guesses.
+#include "math/MatrixMath.h"
 #include "math/Types.h"
 
 extern bool gKeepsFlag __asm__("g_710182E4C8");
@@ -26,9 +27,7 @@ PlaceRecord PlacedEntity::MakePlaceRecord() const {  // hot
     PlaceRecord r;
     r.mScaleA = 1.0f;
     *(u32*)&r.mFlag10 = 0;
-    r.mPos.x = mMatrix.m[0][3];
-    r.mPos.y = mMatrix.m[1][3];
-    r.mPos.z = mMatrix.m[2][3];
+    r.mPos = PositionOf(mMatrix);
     if (!gKeepsFlag)
         r.mFlag11 = 0;
     r.mScaleB = 1.0f;

@@ -2,10 +2,7 @@
 // guesses.
 #include "memory/SmallAllocator.h"
 #include "res/FactoryResources.h"
-
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
+#include "util/PlacementNew.h"
 
 extern u8 kTextureBlockVtable[] __asm__("g_71017B0C08");
 extern ENGINE_API u8 kTextureVtable[] __asm__("g_71017B1A70");  // GOT

@@ -150,7 +150,7 @@ void LinkHandles(HandleLinker* self, EntityWorld* world, HandleList* list) {  //
             if (!rec || rec[0] != h)
                 continue;
             u32 eh = rec[1];
-            if (eh == 0xFFFFFFFF)
+            if (eh == kNullHandle)
                 continue;
             EntityBase* e = FindAliveEntity(world, eh);
             if (!e)
@@ -222,9 +222,9 @@ void LinkHandles(HandleLinker* self, EntityWorld* world, HandleList* list) {  //
             }
         }
     }
-    if (self->mFound != 0xFFFFFFFF) {
+    if (self->mFound != kNullHandle) {
         FinishA(self, world);
         FinishB(self, world);
-        self->mFound = 0xFFFFFFFF;
+        self->mFound = kNullHandle;
     }
 }

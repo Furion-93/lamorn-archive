@@ -1,5 +1,6 @@
 // Collects a list of callbacks (a small vector with 5 inline entries of 0x90 bytes), tells the
 // listener at 0x48 about it, then destroys the list. Names are guesses.
+#include "game/ComponentState.h"
 #include "util/Heap.h"
 
 struct CallbackImpl8758C {
@@ -60,7 +61,7 @@ struct Listener8758C {
 
 struct Obj8758C {
     u8 mPad0[0x1C];
-    u8 mFlags1C;                // 0x1C
+    u8 mFlags;                // 0x1C
     u8 mPad1D[0x40 - 0x1D];
     u8 mOwner[8];               // 0x40
     Listener8758C* mListener;   // 0x48
@@ -77,5 +78,5 @@ void Notify8758C(Obj8758C* self, void* arg) {  // hot
     CallbackList8758C list;
     Collect876F0(self, arg, &list, -1);
     if (Listener8758C* l = self->mListener)
-        l->OnCallbacks(self->mOwner, (self->mFlags1C & 0xF8) == 0xD8 | (self->mUnkC8 != nullptr));
+        l->OnCallbacks(self->mOwner, IsActiveState(self->mFlags) | (self->mUnkC8 != nullptr));
 }

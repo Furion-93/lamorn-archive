@@ -1,31 +1,7 @@
 // Copies the settings of a graph node (called from the clone function of several node types): the header, a clone of
 // the shared object, three bytes and the bytes behind it. Not sound. Names are guesses.
+#include "audio/ClonableSettings.h"
 #include "util/SharedPtr.h"
-
-class CloneSource;
-class Clonable;
-
-class CloneSource {
-public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual TSharedPtr<Clonable> Clone();  // 0x20
-};
-
-// what Clone hands back: the same kind of object
-class Clonable : public CloneSource {};
-
-struct Bytes3 {
-    u8 b[3];
-};
-
-void CopyBytes3(const Bytes3* src, Bytes3* dst) __asm__("Fn_71011D9504");  // 0x71011D9504
-
-struct Header {
-    u32 m[5];  // 0x00
-};
 
 struct Settings {
     Header mHeader;                   // 0x00

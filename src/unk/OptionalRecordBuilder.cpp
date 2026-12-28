@@ -5,8 +5,6 @@
 #include "util/Heap.h"
 #include "memory/Alloc.h"
 
-void Free(void* ptr);  // 0x7100002A38
-
 namespace {
 
 // OptionalRecordVector::Reserve with the allocation inline

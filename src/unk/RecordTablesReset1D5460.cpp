@@ -1,8 +1,7 @@
 // Destroys the record tables held by an optional owning pointer: the nested record arrays, both
 // buffers, then the object itself (freed through its heap). Names are guesses.
+#include "memory/Alloc.h"
 #include "util/Heap.h"
-
-void Free(void* ptr);  // --- 0x7100002A38
 
 struct FreeRecordArray {
     s32 mCount;

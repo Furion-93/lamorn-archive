@@ -37,7 +37,7 @@ bool GetPoseFlag(AnimatedCharacter* self, u32 flag, bool* out)
 
 // 0x71005C5208
 bool GetPoseFlag(AnimatedCharacter* self, u32 flag, bool* out) {
-    if (flag == 0xFFFFFFFF)
+    if (flag == PoseValue::kNowhere)
         return false;
     CharacterPose* pose = self->GetPose();
     bool value = false;

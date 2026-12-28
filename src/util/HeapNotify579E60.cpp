@@ -1,27 +1,13 @@
 // Ask the heap that owns an address for interface 0x17 and hand it the address. Names are guesses.
 #include "util/Heap.h"
+#include "util/VirtualSlots.h"
 
-struct HeapPtrHandler {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
+struct HeapPtrHandler : VirtualSlots<3> {
     virtual void Handle(void* ptr);  // +0x18
 };
 
 // the allocator with its interface query at +0x60
-struct QueryAllocator {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
+struct QueryAllocator : VirtualSlots<12> {
     virtual bool Query(u32 id, HeapPtrHandler** out);  // +0x60
 };
 

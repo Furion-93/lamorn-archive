@@ -5,10 +5,13 @@
 // Names are guesses.
 #include "game/EntityWorld.h"
 #include "math/Constants.h"
+#include "math/CurveValue.h"
 #include "math/Functions.h"
+#include "math/MatrixMath.h"
+#include "math/VectorMath.h"
 #include "util/FastMath.h"
+#include "util/VirtualSlots.h"
 
-f32 EvaluateCurveAt(const void* curve, f32 x, const void* unk);  // 0x7100018B48
 f32 AngleX(f32 a) __asm__("Fn_710058B980");
 f32 AngleY(f32 a) __asm__("Fn_710058B990");
 
@@ -20,28 +23,20 @@ struct Curve {
 };
 
 struct OrbitDesc {
+    // how the place on the orbit goes together with the one it starts from
+    enum Mode : s32 {
+        kTransformed = 0,  // turned as well
+        kMoved = 1,
+    };
+
     u8 unk00[0x20];
     Curve mRadius;  // 0x20
     Curve mHeight;  // 0x50
-    s32 mMode;      // 0x80
+    s32 mMode;      // 0x80, Mode
     f32 mPeriod;    // 0x84
 };
 
-struct Owner {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
+struct Owner : VirtualSlots<14> {
     virtual EntityBase* Entity();  // 0x70
 };
 
@@ -70,11 +65,11 @@ void UpdateOrbit(Orbit* self, f32 dt, Owner* owner, EntityWorld* world) {  // ho
     f32 z = EvaluateCurveAt(&desc->mHeight, self->mTime, nullptr);
     Vec3 local = {x, y, z};
     Vec3 pos;
-    if (desc->mMode == 0) {
+    if (desc->mMode == OrbitDesc::kTransformed) {
         Vec3 p = TransformPoint(self->mLocal, local);
-        pos = {p.x, p.y, p.z};
-    } else if (desc->mMode == 1) {  // cold
-        pos = {local.x + self->mLocal.m[0][3], local.y + self->mLocal.m[1][3], local.z + self->mLocal.m[2][3]};  // cold
+        pos = p;
+    } else if (desc->mMode == OrbitDesc::kMoved) {  // cold
+        pos = local + PositionOf(self->mLocal);  // cold
     }
     SetRecordLocalPos(owner->Entity(), world, &pos);
 }

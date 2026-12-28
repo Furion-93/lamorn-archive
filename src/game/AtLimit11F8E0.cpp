@@ -7,6 +7,7 @@
 // differs.
 #include "ai/AiEntity.h"
 #include "game/ComponentTypes.h"
+#include "util/VirtualSlots.h"
 
 struct OtherPath {
     u8 mUnk00[0x10];
@@ -22,21 +23,7 @@ struct MovementPaths {
     bool mPrefersOwn;  // 0xD15
 };
 
-struct BehaviorState {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
+struct BehaviorState : VirtualSlots<14> {
     virtual bool Answers70();  // +0x70
     virtual bool Answers78();  // +0x78
 };

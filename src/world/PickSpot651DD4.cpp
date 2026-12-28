@@ -15,15 +15,13 @@
 #include "math/Functions.h"
 #include "physics/Raycast.h"
 #include "util/Product.h"
+#include "util/StaticGuard.h"
 #include "world/Navigator.h"
 
 extern const f32 kCos1 __asm__("g_71013BE5A4");
 extern const f32 kCos2 __asm__("g_71013BE69C");
 extern const f32 kCos3 __asm__("g_71013BE6E4");
 extern const f32 kCos4 __asm__("g_71013BEF78");
-
-extern "C" int __cxa_guard_acquire(u64* guard);
-extern "C" void __cxa_guard_release(u64* guard);
 
 // the function-local static (45 degrees in radians) and its guard
 extern f32 sMaxAngle __asm__("g_71018F0BD8");

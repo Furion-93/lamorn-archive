@@ -4,9 +4,9 @@
 // Names are guesses.
 #include "math/Constants.h"
 #include "types.h"
+#include "util/CString.h"
 #include "util/FastMath.h"
-
-extern "C" void* memset(void* dst, int value, size_t size);
+#include "util/VirtualSlots.h"
 
 extern const f32 kSin1 __asm__("g_71013BEC3C");      // 0.99980587
 extern const f32 kSin3 __asm__("g_71013BEF7C");      // -0.16621658
@@ -57,12 +57,7 @@ struct Context {
     }
 };
 
-struct Node {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
-    virtual void V18();
-    virtual void V20();
+struct Node : VirtualSlots<5> {
     virtual void Eval(Context* ctx, u32 index, f32* out);  // +0x28
 };
 

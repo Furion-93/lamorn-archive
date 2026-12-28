@@ -6,7 +6,9 @@
 #include "audio/AudioVec.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityLookup.h"
+#include "math/MatrixMath.h"
 #include "math/Transform.h"
+#include "util/VirtualSlots.h"
 
 void* CopyBytes(void* dst, const void* src, size_t size) __asm__("memcpy");
 
@@ -16,11 +18,7 @@ struct PlacedRecord {
     OptionalMatrix34 mMatrix;  // 0x38
 };
 
-struct PlacedObject {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
+struct PlacedObject : VirtualSlots<4> {
     virtual PlacedRecord* GetRecord();  // +0x20
 
     OptionalMatrix34 GetMatrix() __asm__("_ZN12Source3D8CF05BlockEv");  // 0x71003D8CF0
@@ -93,13 +91,13 @@ struct VolumeGroups {
     PlacedRecord* record = object->GetRecord();
     if (record && record->mMatrix.mValid) {
         const Matrix34& m = record->mMatrix.mMatrix;
-        *pos = {m.m[0][3], m.m[1][3], m.m[2][3]};
+        *pos = PositionOf(m);
         return true;
     }
     OptionalMatrix34 matrix = object->GetMatrix();
     if (!matrix.mValid)
         return false;
-    *pos = {matrix.mMatrix.m[0][3], matrix.mMatrix.m[1][3], matrix.mMatrix.m[2][3]};
+    *pos = PositionOf(matrix.mMatrix);
     return true;
 }
 

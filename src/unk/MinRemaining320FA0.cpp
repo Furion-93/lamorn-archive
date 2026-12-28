@@ -1,6 +1,7 @@
 // How long an object still lasts at least: the shortest of the times that its parts have left - a timer (type 0), two
 // kinds of parts with a duration and the share of it that is done (0x17, 0x28), an animation (4) and a time limit (8).
 // False when no part has a time. An object with bit 3 of its flags is over at once. Names are guesses.
+#include "math/MinMax.h"
 #include "ui/CharacterPose.h"
 
 enum PartType : u32 { kTimer = 0, kAnimation = 4, kTimeLimit = 8, kProgressA = 0x17, kProgressB = 0x28 };
@@ -77,7 +78,7 @@ static inline Part* FindPart(const TimedObject* self, u32 type) {
 
 static inline void TakeSmaller(f32* out, f32 v) {
     f32 cur = *out;
-    *out = cur - v >= 0.0f ? v : cur;
+    *out = Min(cur, v);
 }
 
 // PlayingAnimation::GetTimeLeft, its virtual function +0xB0, called through the table

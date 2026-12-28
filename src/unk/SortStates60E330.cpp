@@ -4,8 +4,7 @@
 // guesses.
 #include "types.h"
 #include "util/Bytes.h"
-
-extern "C" void* memset(void* dst, int c, size_t n);
+#include "util/CString.h"
 
 struct Pair {
     u64 a;

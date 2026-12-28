@@ -1,7 +1,7 @@
 // Sends a message without a value to the listeners of a component. Names are guesses.
+#include "game/ComponentState.h"
 #include "ui/Component.h"
-
-extern u8 gNullBytes[] __asm__("g_7101825338");  // 0x7101825338, gNullResource; its size is not known here
+#include "util/NullBytes.h"
 
 void Post(CEntityComponent* self, u32 message, const ConnectionArgs& args)
     __asm__("_ZN11EventPoster4PostEjRK10TSharedPtrIvE");  // 0x71004BF7AC
@@ -14,7 +14,7 @@ struct PostingComponent : CEntityComponent {
     u8 _28[8];
     const PostProps* mProps;  // 0x30
 
-    [[gnu::always_inline]] bool IsActive() const { return (mFlags & 0xF8) == 0xD8; }
+    [[gnu::always_inline]] bool IsActive() const { return IsActiveState(mFlags); }
 };
 
 extern u32 gMessage1A1A924 __asm__("g_7101A1A924");  // 0x7101A1A924

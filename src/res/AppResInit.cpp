@@ -1,12 +1,8 @@
 // Constructors of the objects AppResources::AppResources creates (see res/AppResources.h).
 #include "memory/Alloc.h"
 #include "res/AppResources.h"
-
-extern "C" void* memset(void* dst, int value, size_t count);
-
-inline void* operator new(size_t, void* where) noexcept {
-    return where;
-}
+#include "util/CString.h"
+#include "util/PlacementNew.h"
 
 // --- AppResUnk00 ---
 

@@ -1,22 +1,15 @@
 // Ends a pending state (1 or 2): forwards a value pair to the owner's target when its info allows it, then
 // marks the state as none. Names are guesses.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
 struct Info {
     u8 _00[4];
     u8 mFlags;  // 0x04
 };
 
-class Target {
+class Target : public VirtualSlots<8> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
     virtual void Apply(s32 a, s32 b);  // 0x40
     virtual void Unk48();
     virtual void Unk50();

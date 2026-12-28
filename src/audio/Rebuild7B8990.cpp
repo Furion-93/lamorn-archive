@@ -12,14 +12,11 @@
 //   tools/synthsnap.py 0x71007B8990 tools/synth/Rebuild7B8990.py
 //   MP4_EQUIV_STRICT_BYTES=1 tools/equiv.py 0x71007B8990 --real --no-step-in
 #include "game/EntityWorld.h"
+#include "memory/Alloc.h"
+#include "util/CString.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 #include "util/SharedPtr.h"
-
-void* operator new(size_t size, const char* tag, void* heap);    // 0x710001B840
-void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
-extern "C" void* memset(void* dst, int c, size_t n);
-void Free(void* ptr);  // 0x7100002A38
 
 struct Curve;
 void CopyCurve(void* dst, const void* src) __asm__("Fn_710013FF44");

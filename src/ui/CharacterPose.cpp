@@ -103,7 +103,8 @@ template <bool kIsSwapInline>
     if (PoseSource* source = layers->mSource)
         source->mFinish(source->mSelf, nullptr);
     pose->mFlags = (pose->mFlags & ~CharacterPose::kUpdateAnimations) |
-                   (pose->mNextFlags & (CharacterPose::kMakeJoints | CharacterPose::kMakeMatrices | 1 << 9));
+                   (pose->mNextFlags &
+                    (CharacterPose::kMakeJoints | CharacterPose::kMakeMatrices | CharacterPose::kUnk9));
     return true;
 }
 

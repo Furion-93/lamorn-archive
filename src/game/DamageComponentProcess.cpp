@@ -176,7 +176,7 @@ SIZE_ASSERT(SharedHitPair, 0x1CE8);
     HitEffects* effects = GetDamageState(ctx)->mHitEffects;
     EntityFilter filter = {vt_EffectEntityFilter};
     u32 entity = FindLinkedEntity(this, EntitiesOf(ctx), kLinkEffectEntity, &filter);
-    if (entity == 0xFFFFFFFF)
+    if (entity == kNullHandle)
         entity = GetEntityId();
     HitEffects::Key key;
     key.mValid = false;
@@ -192,7 +192,7 @@ SIZE_ASSERT(SharedHitPair, 0x1CE8);
         TSharedPtr<HitPair> hit = ShareHit(damage.mHit);
         if (mRecent.mPtr) {
             mRecent->AddHit(ctx, damage.mInfo, damage.mOutcome, hit,
-                            {damage.mHit.mValid ? damage.mHit.mValue.mSecond.mOtherComponent : 0xFFFFFFFF});
+                            {damage.mHit.mValid ? damage.mHit.mValue.mSecond.mOtherComponent : kNullHandle});
             if (IsActive() && !mTicker.mNext)
                 mTicker.SetActive(true);
         }

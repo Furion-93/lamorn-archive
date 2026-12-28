@@ -171,7 +171,7 @@ extern PoseStep* const kMatrixSteps[] __asm__("g_71017B3A98");  // 0x71017B3A98
     if (pose->mFlags & CharacterPose::kMakeMatrices) {
         pose->mFlags &= ~CharacterPose::kMakeMatrices;                                              // cold
         RunSteps(kMatrixSteps, pose->GetPlacementRef()->mMatrixSteps, pose->mUnk48, pose->mUnk40);  // cold
-        pose->mFlags |= pose->mNextFlags & 0x300;                                                   // cold
+        pose->mFlags |= pose->mNextFlags & CharacterPose::kAfterMatrices;                           // cold
         pose->mVersion++;                                                                           // cold
     }
     if (pose->mFlags & CharacterPose::kTellListeners) {

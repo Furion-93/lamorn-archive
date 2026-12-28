@@ -3,7 +3,6 @@
 #include "util/RawMemory.h"
 
 extern u8 kIdentityQuat[] __asm__("g_71013CE3CC");
-extern u8 G_71013CE3D4[] __asm__("g_71013CE3D4") __attribute__((aligned(4)));
 extern u8 Vtable_71017B3638[] __asm__("g_71017B3638");
 u64 AllocGameMemory(u64, u64, u64, u64) __asm__("_Z15AllocGameMemoryijiPi");
 
@@ -13,17 +12,21 @@ void InitBA880C(ObjBA880C* self);
 
 // 0x7100BA880C
 void InitBA880C(ObjBA880C* self) {
-    u64 r0 = AllocGameMemory(0x48, 1, 8, 0);
-    At<u32>(r0, 0x20) = 0;
-    At<u64>(r0, 0x34) = 0;
-    At<void*>(r0, 0) = Vtable_71017B3638;
-    At<void*>(r0, 0x8) = self;
-    u64 v0 = At<u64>(kIdentityQuat, 0);
-    u64 v1 = At<u64>(G_71013CE3D4, 0);
-    At<u64>(r0, 0x3C) = 0;
-    At<u8>(r0, 0x44) = 0;
-    At<u64>(r0, 0x24) = v0;
-    At<u64>(r0, 0x2C) = v1;
-    At<u64>(r0, 0x10) = 0;
-    At<u64>(r0, 0x18) = 0;
+    u64 made = AllocGameMemory(0x48, 0x1, 0x8, 0);
+    u8* data = (u8*)kIdentityQuat;
+    asm volatile("" : "+r"(data));
+    At<u32>(made, 0x20) = 0;
+    u8* vtable = (u8*)Vtable_71017B3638;
+    asm volatile("" : "+r"(vtable));
+    At<u64>(made, 0x34) = 0;
+    At<u64>(made, 0) = (u64)vtable;
+    At<u64>(made, 0x8) = (u64)self;
+    u64 first = At<u64>(data, 0);
+    u64 second = At<u64>(data, 0x8);
+    At<u64>(made, 0x3C) = 0;
+    At<u8>(made, 0x44) = 0;
+    At<u64>(made, 0x24) = first;
+    At<u64>(made, 0x2C) = second;
+    At<u64>(made, 0x10) = 0;
+    At<u64>(made, 0x18) = 0;
 }

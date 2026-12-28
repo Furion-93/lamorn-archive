@@ -42,10 +42,15 @@ u64 __real_Fn_71001028E0(const u8*, u8* world, const u8* variable) {
 }
 u8* __real_Fn_7100658484(u8* table, const u8* room) { return reinterpret_cast<Table*>(table)->Entry(room); }
 u8* __real_Fn_7100EC92B8(u8* table, const u8* room) { return reinterpret_cast<Table*>(table)->Entry(room); }
-u32 __real__Z10Init3918D0P9Obj3918D0mPhS1_S1_m(u8*, u64, u8* tables, u8*, u8*, u64) {
+static int sStage = 0, sMineSeen = 0, sUnits = 0;
+static u32 sLoads = 1;
+u32 __real__Z10Init3918D0P9Obj3918D0mPhS1_S1_m(u8* stream, u64, u8* tables, u8*, u8*, u64) {
+    sUnits++;
+    if (stream) At<u64>(stream, 8) += 0x30;  // what a condition of the test is long
     sAsked = At<u8*>(tables, 0x10);
     sFruit = ValueIn(sAsked, kFruit, kEverywhere), sIceKey = ValueIn(sAsked, kKeys[3], kEverywhere), sOwnKey = ValueIn(sAsked, kKeys[0], kEverywhere);
-    return 1;
+    sStage = ValueIn(sAsked, kVarmisStage, kDesert), sMineSeen = ValueIn(sAsked, kMineKey, kEverywhere);
+    return sLoads;
 }
 void* AllocTagged(u64 size, u64, u64, u64, const char*, const void*) {
     static std::vector<std::vector<u64>> all;
@@ -58,6 +63,8 @@ void mp4x_give_place(u8*, u32) { sGiven++; }
 void mp4x_give_prologue(u8*) {}
 bool mp4x_bossrush_on() { return false; }
 GAME void mp4x_bossrush_loaded(bool, const u8*) {}
+static bool sGuest = false;
+int mp4x_varmis_loads(const int* stage, const int*, const int*) { return !sGuest || !stage ? 0 : *stage == 6 ? 1 : *stage < 1 ? 2 : 0; }
 u64 _ZN16CEntityComponent9SendStateEjP12StateContext(u8*, u32 state, u8*) { return sSent.push_back(state), 0; }
 
 int main() {
@@ -109,6 +116,57 @@ int main() {
     for (const Guid& k : kKeys) *VariableIn(table.bytes, k, kEverywhere) = 1;
     unit(kCamp);
     CHECK(sFruit == 1 && sIceKey == 1);
+
+    // ---- Varmis as a guest: only the desert's units are asked as if he were still hunted, on top of the end of the story; the save keeps its stage
+    {
+        table.Entry(kDesert.bytes);
+        int* stage = VariableIn(table.bytes, kVarmisStage, kDesert);
+        std::vector<u8> own(0x24);
+        if (!stage) {
+            u8* e = table.Entry(kDesert.bytes);
+            CHECK(!At<int>(e, 0x18));
+            std::memcpy(own.data(), kVarmisStage.bytes, 16), At<u8*>(e, 0x20) = own.data(), At<int>(e, 0x18) = 1;
+            stage = VariableIn(table.bytes, kVarmisStage, kDesert);
+        }
+        const int had = *stage;
+        *stage = 6;
+        unit(kDesert);
+        CHECK(sStage == 6);
+        sGuest = true;
+        unit(kDesert);
+        CHECK(sStage == 5 && *stage == 6 && sFruit == 1);
+        unit(kAltar);
+        CHECK(sStage == 6 && sFruit == 0);
+        *stage = 3, unit(kDesert);
+        CHECK(sStage == 3);
+        const bool on = gOn;
+        gOn = false, *stage = 6, unit(kDesert);  // also in the normal game
+        CHECK(sStage == 5 && *stage == 6);
+        // as a herald: only the condition that names his stage and the key of the mines is read again, as if both were as after the mines
+        u8 data[0x100] = {}, stream[0x40] = {};
+        const auto condition = [&](bool his) {
+            std::memset(data, 0, sizeof data), std::memcpy(data + 0x18, kMineKey.bytes, 16);
+            if (his) std::memcpy(data + 0x2C, kVarmisStage.bytes, 16);
+            At<u64>(stream, 8) = 0x10, At<u8*>(stream, 0x20) = data, stream[0x29] = 1, sUnits = 0;
+            u8 tables[0x18] = {};
+            At<u8*>(tables, 0x10) = table.bytes;
+            Guid g = kDesert;
+            return __wrap__Z10Init3918D0P9Obj3918D0mPhS1_S1_m(stream, 0, tables, nullptr, g.bytes, 0);
+        };
+        int* mine = VariableIn(table.bytes, kMineKey, kEverywhere);
+        CHECK(mine);
+        const int mineHad = *mine;
+        *stage = -1, *mine = 0, sLoads = 0;
+        condition(false);
+        CHECK(sUnits == 1 && sStage == -1 && sMineSeen == 0 && At<u64>(stream, 8) == 0x40);
+        condition(true);
+        CHECK(sUnits == 2 && sStage == 5 && sMineSeen == 1 && At<u64>(stream, 8) == 0x40 && *stage == -1 && *mine == 0);
+        sLoads = 1, condition(true);
+        CHECK(sUnits == 1);  // it loads as it is
+        *mine = mineHad;
+        gOn = on, sGuest = false, *stage = had;
+        if (At<u8*>(table.Entry(kDesert.bytes), 0x20) == own.data()) At<int>(table.Entry(kDesert.bytes), 0x18) = 0, At<u8*>(table.Entry(kDesert.bytes), 0x20) = nullptr;
+    }
 
     // ---- games from before: open once, the core only while its item is there
     int* mark = VariableIn(table.bytes, kMark, kEverywhere);

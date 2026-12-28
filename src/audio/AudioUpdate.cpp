@@ -2,19 +2,21 @@
 // faders, the listener (which slots are audible, their emitters, occlusion and panning), then the
 // engine itself (fade, voices, players, sounds, slots, voice slots) and the renderer update.
 // Names are guesses.
+#include "audio/AudioChannelEntry.h"
+#include "audio/AudioCommandArray.h"
 #include "audio/AudioSlot.h"
 #include "audio/Fade.h"
+#include "audio/ListenerAngle.h"
+#include "audio/SlotCommands.h"
 #include "audio/SlotVoice.h"
 #include "audio/VoiceList.h"
 #include "math/Constants.h"
+#include "nn/os.h"
 #include "util/NameHash.h"
 
 void UpdateAudio(void* data, f32 dt);  // 0x7100945238 (src/audio/Fade.cpp)
 extern VoiceList* gVoiceList;           // 0x7101833070
 extern AudioPlayerList* gAudioPlayers;  // 0x7101833078
-namespace nn::os {
-bool TryWaitSystemEvent(SystemEventType* event);
-}
 
 // --- globals -----------------------------------------------------------------------------------
 
@@ -38,20 +40,8 @@ struct AudioCallback {
 };
 extern AudioCallback* gAudioCallbacks;  // 0x7101850D70
 
-// commands queued from other threads, double buffered (0x38 bytes each)
-struct AudioCommand {
-    void Execute();  // 0x7100043584
-    u8 unk00[0x38];
-};
-struct AudioCommandArray {
-    void Reserve(s64 capacity);  // 0x71008B51EC
-    s32 mCount;
-    s32 mCapacity;
-    AudioCommand* mData;
-};
-extern AudioCommandArray gAudioCommands;      // 0x7101850C60, filled under the mutex
+// commands queued from other threads, double buffered
 extern AudioCommandArray gAudioCommandsBack;  // 0x7101850C70, executed here
-extern u8 gAudioCommandMutex[];               // 0x7101850C80, nn::os::MutexType
 
 // values that move towards their target at 4 units per second
 struct AudioFader {
@@ -73,8 +63,17 @@ extern AudioFader gAudioFaders[4];  // 0x7101826964
 
 // what the listener knows about an emitter (shared by the slots with the same key)
 struct AudioEmitter {
+    // of mFlags; the first three are found out anew in every update
+    enum Flag : u8 {
+        kUsed = 1,  // by a playing slot
+        kAudible = 2,
+        kTracked = 4,
+        kHasPosition = 0x10,
+        kKept = 0xF8,
+    };
+
     u8 unk00[5];
-    u8 mFlags;           // 0x05: 1 known, 2 audible, 4 tracked, 8, 0x10 has a position
+    u8 mFlags;           // 0x05
     u8 unk06[0x32];
     f32 mPos[3];         // 0x38
     f32 mRadius;         // 0x44
@@ -162,7 +161,6 @@ struct ListenerState {
 };
 extern ListenerState gListenerState;          // 0x7101832FD8
 extern const ListenerId kDefaultListenerId;   // 0x71013CB294
-static constexpr u32 kAnyListener = kNoNameHash;
 
 // counters cleared every frame
 struct AudioFrameCounters {
@@ -177,7 +175,6 @@ struct AudioChannelResult {
 AudioChannelResult UpdateAudioChannels(void* channels, SoundStates* states, f32 dt);  // 0x710019EA10
 void UpdateAudioStreams();  // 0x7100B892B0
 extern u8 gListenerPos[] __asm__("gAudioUnk33080");  // 0x7101833080
-void ClearChannelFlags(void* channels) __asm__("_Z14AudioUnkDDA5B0Pv");  // 0x7100DDA5B0 (inline here)
 
 struct AudioFrame {
     u32 mFrame;
@@ -188,12 +185,6 @@ void UpdateSlotSoundsFixed(AudioSlot* slot, SoundStates* states, void* channels,
 void UpdateSlotPan(AudioSlot* slot, f32 a, f32 b, f32 dt);                                   // 0x7100DD4A28
 void UpdateSlotChannels(AudioSlot* slot, void* channels, f32 dt);                            // 0x71000AF560
 
-struct AudioChannelEntry {
-    u8 mBit;
-    u8 unk01;
-    u8 mFlags;
-    u8 unk03[0xA1];
-};
 struct AudioChannelTable {
     s32 mCount;
     s32 mCapacity;
@@ -222,7 +213,8 @@ struct SlotEntryList {
     if (gAudioUseListenerTransform == 1) {
         const ListenerId* id = slot->mHasListener ? &slot->mListener : &kDefaultListenerId;
         bool heard = id->mId == kAnyListener || gListenerState.mId.mId == id->mId;
-        bool settled = ((slot->mFlags58 & 0x20) || (slot->mFlags & 0x10)) && slot->mUpdated;
+        bool settled =
+            ((slot->mPlayFlags & AudioSlot::kSettled) || (slot->mFlags & AudioSlot::kFinishing)) && slot->mUpdated;
         if (heard && !settled) {
             f32 lx = 0.0f, ly = 0.0f, lz = 0.0f;
             bool finite = true;
@@ -246,6 +238,8 @@ struct SlotEntryList {
     return slot->mUpdated ? slot->mGain : 0.0f;
 }
 
+static constexpr u16 kPlacedAndAudible = AudioSlot::kPositioned | AudioSlot::kAudible;
+
 static void UpdateListener(AudioListener* listener) {
     bool occlusionOn = listener->IsOcclusionOn();
     bool trackingOn = listener->IsTrackingOn();
@@ -258,7 +252,7 @@ static void UpdateListener(AudioListener* listener) {
 
     for (AudioEmitterMap::Value *v = gAudioEmitters.mValues, *end = v + gAudioEmitters.mValueCount; v != end; v++) {
         AudioEmitter* e = v->mEmitter;
-        e->mFlags &= 0xF8;
+        e->mFlags &= AudioEmitter::kKept;
         e->mLevel = 0.0f;
         e->mReach = e->mRadius;
     }
@@ -269,8 +263,9 @@ static void UpdateListener(AudioListener* listener) {
     for (AudioSlot *slot = gAudioSlots, *end = gAudioSlots + gAudioSlotCount; slot != end; slot++) {
         if (slot->mId == -1 || !slot->mActive)
             continue;
-        bool tracked = trackingOn && (slot->mFlags58 & 0x10) && (slot->mHandle != 0 || slot->mHandle2 != 0);
-        bool audible = occlusionOn && (~slot->mFlags58 & 9) == 0;
+        bool tracked = trackingOn && (slot->mPlayFlags & AudioSlot::kTracked) &&
+                       (slot->mHandle != 0 || slot->mHandle2 != 0);
+        bool audible = occlusionOn && (~slot->mPlayFlags & kPlacedAndAudible) == 0;
         if (!tracked && !audible) {
             slot->mGain = 0.0f;
             slot->mOcclusion = 0.0f;
@@ -279,7 +274,7 @@ static void UpdateListener(AudioListener* listener) {
         }
 
         AudioEmitter* emitter = nullptr;
-        if (slot->mKey != 0xFFFFFFFF)
+        if (slot->mKey != AudioSlot::kNoEmitter)
             emitter = gAudioEmitters.Find((u64)slot->mKey << 32 | (u32)slot->mHandle);
 
         bool add = true;
@@ -292,7 +287,7 @@ static void UpdateListener(AudioListener* listener) {
             bool valid = true;
             for (s32 i = 0; i < n; i++) {
                 u32 handle = voices[i]->mSound;
-                Sound* sound = handle != 0xFFFFFFFF ? gAudioEngine->FindSound(handle) : nullptr;
+                Sound* sound = handle != SlotVoice::kNoSound ? gAudioEngine->FindSound(handle) : nullptr;
                 if (!sound) {
                     valid = false;
                     break;
@@ -304,7 +299,7 @@ static void UpdateListener(AudioListener* listener) {
             if (valid && voicesLeft == 0 && slot->unk130 == 0 && slot->unk12C == 0) {
                 add = false;
                 for (s32 i = 0; i < n; i++) {
-                    if (voices[i]->mState == 0) {
+                    if (voices[i]->mState == SlotVoice::kWaiting) {
                         add = true;
                         break;
                     }
@@ -320,7 +315,7 @@ static void UpdateListener(AudioListener* listener) {
         if (!emitter)
             continue;
         u8 flags = emitter->mFlags;
-        if (flags & 0x10) {
+        if (flags & AudioEmitter::kHasPosition) {
             f32 dx = slot->mTransform[0][3] - emitter->mPos[0];
             f32 dy = slot->mTransform[1][3] - emitter->mPos[1];
             f32 dz = slot->mTransform[2][3] - emitter->mPos[2];
@@ -331,10 +326,12 @@ static void UpdateListener(AudioListener* listener) {
         }
         f32 level = slot->CurrentMaxDistance() + emitter->mReach;
         emitter->mLevel = emitter->mLevel <= level ? level : emitter->mLevel;
-        if (!(flags & 1))
-            flags = (flags & 0xF8) | (audible ? 3 : 1) | (tracked ? 4 : 0);
+        if (!(flags & AudioEmitter::kUsed))
+            flags = (flags & AudioEmitter::kKept) |
+                    (audible ? AudioEmitter::kUsed | AudioEmitter::kAudible : AudioEmitter::kUsed) |
+                    (tracked ? AudioEmitter::kTracked : 0);
         else
-            flags = flags | (audible ? 2 : 0) | (tracked ? 4 : 0);
+            flags = flags | (audible ? AudioEmitter::kAudible : 0) | (tracked ? AudioEmitter::kTracked : 0);
         emitter->mFlags = flags;
         slot->mPan = emitter->mPan;
     }
@@ -348,7 +345,7 @@ static void UpdateListener(AudioListener* listener) {
             u64 i = cursor < count ? cursor : 0;
             gAudioEmitterCursor = cursor = i + 1;
             if (AudioEmitter* e = gAudioEmitters.mValues[i].mEmitter) {
-                if (!(e->mFlags & 1)) {
+                if (!(e->mFlags & AudioEmitter::kUsed)) {
                     e->mFlags &= ~8;
                 } else {
                     listener->Refresh(e);
@@ -361,7 +358,7 @@ static void UpdateListener(AudioListener* listener) {
         for (u64 j = 0; j < left; j++) {
             u64 i = cursor < count ? cursor : 0;
             if (AudioEmitter* e = gAudioEmitters.mValues[i].mEmitter) {
-                if (!(e->mFlags & 1))
+                if (!(e->mFlags & AudioEmitter::kUsed))
                     e->mFlags &= ~8;
                 else
                     listener->Skip(e);
@@ -374,9 +371,9 @@ static void UpdateListener(AudioListener* listener) {
         AudioSlot* slot = entry->mSlot;
         if (slot->mId == -1 || !slot->mActive)
             continue;
-        u16 flags = slot->mFlags58;
-        bool audible = occlusionOn && (~flags & 9) == 0;
-        bool tracked = trackingOn && (flags & 0x10) && (slot->mHandle != 0 || slot->mHandle2 != 0);
+        u16 flags = slot->mPlayFlags;
+        bool audible = occlusionOn && (~flags & kPlacedAndAudible) == 0;
+        bool tracked = trackingOn && (flags & AudioSlot::kTracked) && (slot->mHandle != 0 || slot->mHandle2 != 0);
         f32 occlusion = 0.0f;
         f32 gain = 0.0f;
         PanParams pan = {0.0f, 0.0f, 0.0f, -1.0f};
@@ -387,7 +384,7 @@ static void UpdateListener(AudioListener* listener) {
             pan = e->mPan;
         } else {
             ListenerPos pos;
-            pos.mValid = (flags & 1) != 0;
+            pos.mValid = (flags & AudioSlot::kPositioned) != 0;
             if (pos.mValid) {
                 pos.x = slot->mTransform[0][3];
                 pos.y = slot->mTransform[1][3];
@@ -459,7 +456,7 @@ void UpdateAudioSystem(f32 dt) {  // 0x7100236D78
             gAudioFadeIn = Min(1.0f, gAudioFadeIn + dt * 10.0f);
             f32 volume = gAudioFadeIn * gAudioMasterVolume;
             for (AudioSlot *slot = gAudioSlots, *end = gAudioSlots + gAudioSlotCount; slot != end; slot++) {
-                if (slot->mId != -1 && slot->mActive && (slot->mOwner->mFlags & 8))
+                if (slot->mId != -1 && slot->mActive && (slot->mOwner->mFlags & AudioSlot::Owner::kMasterFade))
                     slot->mVolume = volume;
             }
         }
@@ -507,7 +504,7 @@ void UpdateAudioSystem(f32 dt) {  // 0x7100236D78
             continue;
         f32 b;
         [[gnu::nodebug]] f32 a;
-        if (!(slot->mFlags & 0x80)) {
+        if (!(slot->mFlags & AudioSlot::kNew)) {
             UpdateSlotSounds(slot, AudioFrame{gSoundStates->mFrame}, gSoundStates, &gAudioChannels->mStates,
                              gListenerPos, dt);
             a = kSlotPanA;
@@ -534,11 +531,11 @@ void UpdateAudioSystem(f32 dt) {  // 0x7100236D78
 
     AudioChannelTable* table = (AudioChannelTable*)gAudioChannels;
     for (AudioChannelEntry *e = table->mEntries, *end = e + table->mCount; e != end; e++) {
-        if ((e->mFlags & ~0x10) == 0)
+        if ((e->mFlags & ~AudioChannelEntry::kKept) == 0)
             continue;
         u8 index = e->mBit;
         table->mMaskA[index >> 5] &= ~(1u << (index & 31));
         table->mMaskB[index >> 5] &= ~(1u << (index & 31));
-        e->mFlags &= 0x10;
+        e->mFlags &= AudioChannelEntry::kKept;
     }
 }

@@ -3,12 +3,8 @@
 // Names are guesses.
 #include "types.h"
 #include "memory/Alloc.h"
-
-inline void* operator new(size_t, void* ptr) noexcept {
-    return ptr;
-}
-
-extern "C" void* memset(void* dst, int c, size_t n);
+#include "util/CString.h"
+#include "util/PlacementNew.h"
 
 extern ENGINE_API const void* const gModelHookObjVt[];  // GOT entry 0x71018239D8
 extern u8 G_71017B5200[] __asm__("g_71017B5200");       // vtable (+0x10) of the MCON hook object

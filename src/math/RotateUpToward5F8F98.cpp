@@ -2,6 +2,7 @@
 // with its vector part brought into the matrix's frame (MultiplyTransposed); the identity when the target is
 // not set. Of the two targets (+0x00, +0x28; set flag at +0x10), +0x38 selects the second. Names are guesses.
 #include "math/Functions.h"
+#include "math/MatrixMath.h"
 
 struct Mtx34 {
     f32 m[3][4];
@@ -38,7 +39,7 @@ Quat RotateUpToward(const Self* self, const Mtx34* m) {  // hot
     Vec3 up;
     f32 maxAngle;
     maxAngle = 3.14159274f;
-    up = {m->m[0][1], m->m[1][1], m->m[2][1]};
+    up = UpOf(*m);
     q = RotateTowardLimited(&up, &t->mDir, &maxAngle);
     f32 w = q.w;
     Vec3 v = m->MultiplyTransposed(*(const Vec3*)&q.x);

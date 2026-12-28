@@ -1,11 +1,8 @@
 // The module list (include/main/Module.h). Names are guesses.
 #include "main/Module.h"
 #include "memory/Alloc.h"
+#include "util/PlacementNew.h"
 #include "util/String.h"
-
-inline void* operator new(size_t, void* where) noexcept {
-    return where;
-}
 
 // the original keeps an unsigned max here (cmp #1 + csinc hi); a plain `a < b ? b : a` folds to `a != 0`
 static inline u32 Max(u32 a, u32 b) {

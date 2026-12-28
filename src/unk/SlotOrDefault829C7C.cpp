@@ -3,9 +3,7 @@
 // clears it, its empty destructor is registered to run at exit). Names are guesses, except that of the script function.
 #include "ai/NaniteArms.h"
 #include "util/ExitHandler.h"
-
-extern "C" int __cxa_guard_acquire(u64* guard);
-extern "C" void __cxa_guard_release(u64* guard);
+#include "util/StaticGuard.h"
 
 extern u64 sNoPhasePropsGuard __asm__("g_7101A39A38");                    // 0x7101A39A38
 extern PhaseProps sNoPhaseProps __asm__("g_7101A39A30");                  // 0x7101A39A30

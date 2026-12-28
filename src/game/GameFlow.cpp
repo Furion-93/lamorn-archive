@@ -3,14 +3,12 @@
 // All names are guesses.
 #include "main/GameSystem.h"
 
-inline void* operator new(size_t, void* ptr) noexcept {
-    return ptr;
-}
-
 extern IGameFlowState* gGameFlowState;  // 0x7101875EF0
 
+#include "memory/Alloc.h"
 #include "util/Heap.h"
 #include "main/Thread.h"
+#include "util/PlacementNew.h"
 #include "util/SharedHandle.h"
 
 // boxed value with its owner; one copy per argument list:
@@ -135,14 +133,6 @@ static void PushEvent(EventQueue& queue, const Event& event) {
 // --- InputDevices --------------------------------------------------------------------------------
 
 namespace nn {
-namespace os {
-struct TimerEventType {
-    u8 storage[0x48];
-};
-enum EventClearMode { EventClearMode_ManualClear, EventClearMode_AutoClear };
-void InitializeTimerEvent(TimerEventType* event, EventClearMode clearMode);
-void StartPeriodicTimerEvent(TimerEventType* event, TimeSpan first, TimeSpan interval);
-}  // namespace os
 namespace hid {
 class VibrationNode {
 public:
@@ -174,8 +164,6 @@ int VibrationThreadMain(void* arg);             // 0x7100D348B0
 }
 
 // --- message array -------------------------------------------------------------------------------
-
-void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
 
 // 0x710096F640
 [[gnu::noinline]] void GameFlowMessages::Reserve(u64 capacity) {

@@ -27,7 +27,7 @@ du am Code arbeiten, geht es [hier](#loslegen) weiter.
 | | |
 |---|---|
 | Dekompilierung | Jede Funktion hat Quellcode oder ist ein exaktes Duplikat einer Funktion, die welchen hat. Matching ist erst ein Teil, siehe Bild oben. Die übrigen sollen dasselbe tun, sind aber nicht Byte für Byte gleich und können noch Fehler enthalten |
-| PC-Version | Testversion. Das erste Level, Chrono Tower und Volt Forge sind bis zum Ende gespielt, Fury Green zum Teil, dabei auch die Bosse Aberax, Flight Drone MCU, Sylux und Xelios (in Testläufen, teils mit aufgefüllter Energie). Sol Valley und Flare Pool sind zum Teil gespielt. 40 Räume aus allen Gebieten sind je etwa zwei Minuten angesehen. Im Boss-Rush sind alle zehn Bosse erschienen, aber nicht jeder Kampf wurde gewonnen. Noch nicht gespielt: Ice Belt und Great Mines |
+| PC-Version | Testversion. Das erste Level, Chrono Tower, Fury Green und Volt Forge sind bis zum Ende gespielt, dabei auch die Bosse Aberax, Flight Drone MCU, Sylux und Xelios (in Testläufen, teils mit aufgefüllter Energie). Sol Valley und Flare Pool sind zum Teil gespielt. 40 Räume aus allen Gebieten sind je etwa zwei Minuten angesehen. Im Boss-Rush sind alle zehn Bosse erschienen, aber nicht jeder Kampf wurde gewonnen. Noch nicht gespielt: Ice Belt und Great Mines |
 | Grafik | OpenGL ist Standard. Vulkan ist wählbar und lief schon auf einer echten Grafikkarte (RTX 4080 SUPER), ist dort aber noch nicht vollständig geprüft |
 | Fertige Downloads | [Releases](https://github.com/Furion-93/lamorn-archive/releases): Testversionen für Windows und Linux, nicht signiert, ohne Spieldaten. Selbst bauen geht auch, siehe [docs/spielen.md](docs/spielen.md) |
 

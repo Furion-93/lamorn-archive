@@ -24,7 +24,8 @@ Wetter und Licht im Sol-Tal, ein aufgeräumtes Pausenmenü, `.nup`-Pakete: [Down
 **Spiel**
 - **Chips sofort:** Feuer-, Eis- und Donnerschuss werden dort eingebaut, wo der Chip gefunden wird. Standardmäßig aus
 - **Boss-Rush:** Der Kampf gegen Varmis endet mit seinem letzten Treffer, in den Räumen der Bosse bleibt nichts liegen, und das Bild blendet
-  zwischen zwei Bossen über
+  zwischen zwei Bossen über. Die Wege aus einem Kampf sind gesperrt: Türen, Zäune aus Licht und ein Ring aus Sandsturm um das Jagdgebiet von
+  Varmis. Die Szenen, in denen Phenoros Samus packt, sind wieder zu sehen, sie gehören zum Kampf
 
 **Launcher**
 - **Aktualisiert sich selbst:** Beim Öffnen sieht er auf GitHub nach einer neueren Version und fragt, bevor er etwas lädt. Er prüft die
@@ -39,9 +40,10 @@ Wetter und Licht im Sol-Tal, ein aufgeräumtes Pausenmenü, `.nup`-Pakete: [Down
 **Fehlerbehebungen**
 - Windows: Die automatischen Kopien des Spielstands wurden nach dem ersten Lauf nicht mehr erneuert, und Boss-Rush verlor die Optionen des Spiels
 - Controller zählen nur, solange das Fenster des Spiels vorn ist: Ein Overlay oder ein anderes Programm bewegt Samus nicht mehr
+- Samus fällt am Lift hinauf ins Sol-Tal nicht mehr durch die Welt, wenn man die Szene früh überspringt
 
 **Dekompilierung**
-- 899 Funktionen mehr stimmen Byte für Byte (jetzt 72.228), und große Teile des Codes sind leichter zu lesen: benannte Typen und Felder, gemeinsame Vektor- und
+- 1.025 Funktionen mehr stimmen Byte für Byte (jetzt 72.354), und große Teile des Codes sind leichter zu lesen: benannte Typen und Felder, gemeinsame Vektor- und
   Matrixtypen
 
 ## v0.3.0 (28.12.2026)

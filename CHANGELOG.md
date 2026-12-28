@@ -23,7 +23,8 @@ Weather and light in Sol Valley, a tidier pause menu, `.nup` packages: [download
 **Game**
 - **Chips at once:** the Fire, Ice and Thunder Shot are built in where the chip is found. Off by default
 - **Boss rush:** the fight against Varmis ends with his last hit, nothing is left lying in the bosses' rooms, and the picture fades between
-  two bosses
+  two bosses. The ways out of a fight are locked: doors, fences of light, and a ring of sandstorm around Varmis' hunting ground. The scenes
+  in which Phenoros grabs Samus are shown again, they belong to the fight
 
 **Launcher**
 - **Updates itself:** when opened, it looks on GitHub for a newer version and asks before it downloads anything. It checks the file's checksum,
@@ -36,9 +37,10 @@ Weather and light in Sol Valley, a tidier pause menu, `.nup` packages: [download
 **Fixes**
 - Windows: the automatic copies of the save were no longer renewed after the first run, and boss rush lost the game's options
 - Controllers count only while the game's window is in front, so an overlay or another program no longer moves Samus
+- Samus no longer falls through the world at the lift up into Sol Valley when its scene is skipped early
 
 **Decompilation**
-- 899 more functions match byte for byte (72,228 now), and large parts of the code are easier to read: named types and fields, shared vector and matrix types
+- 1,025 more functions match byte for byte (72,354 now), and large parts of the code are easier to read: named types and fields, shared vector and matrix types
 
 ## v0.3.0 (2026-12-28)
 

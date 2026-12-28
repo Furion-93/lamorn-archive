@@ -3,8 +3,6 @@
 // elements, each measured in turn by Fn_7100154340. Names are guesses.
 #include "game/PropertySize.h"
 
-AllocSize Fn_7100154340(CInputStream& in) __asm__("Fn_7100154340");
-
 AllocSize Measure5C172C(CInputStream& in);  // 0x71005C172C
 
 // 0x71005C172C
@@ -20,7 +18,7 @@ AllocSize Measure5C172C(CInputStream& in) {
                 acc.mAlign = acc.mAlign > 8 ? acc.mAlign : 8;
                 acc.mSize = ((acc.mSize + 7) & ~(u64)7) + (u64)n * 16;
                 for (u32 j = n; j != 0; j--) {
-                    AllocSize r = Fn_7100154340(in);
+                    AllocSize r = MeasureTypedObject(in);
                     if (r.mSize != 0) {
                         acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;
                         acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;

@@ -19,15 +19,13 @@ AllocSize MeasureProps11CF338(CInputStream& in);
         case 0x710A9E16:
             r = Fn_71011CF1E0(in);
             if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+                acc.Add(r);  // fold  // cold
             }
             break;
         case 0x71B1518A:
             r = Fn_71011CF1E0(in);
             if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+                acc.Add(r);  // fold  // cold
             }
             break;
         default:

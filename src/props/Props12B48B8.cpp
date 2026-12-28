@@ -3,12 +3,10 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-AllocSize Fn_7100154340(CInputStream& in) __asm__("Fn_7100154340");
-
-AllocSize Fn_71012B48B8(CInputStream& in) __asm__("Fn_71012B48B8");
+AllocSize MeasureProps12B48B8(CInputStream& in) __asm__("Fn_71012B48B8");
 
 // 0x71012B48B8
-AllocSize Fn_71012B48B8(CInputStream& in) {  // hot 1000
+AllocSize MeasureProps12B48B8(CInputStream& in) {  // hot 1000
     AllocSize acc = {1, 0};
     AllocSize r;
 #pragma nounroll
@@ -17,24 +15,21 @@ AllocSize Fn_71012B48B8(CInputStream& in) {  // hot 1000
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0xCE581237:
-            r = Fn_7100154340(in);  // count 10000
+            r = MeasureTypedObject(in);  // count 10000
             if (r.mSize != 0) {  // count 10000
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+                acc.Add(r);  // fold  // cold
             }
             break;  // count 10000
         case 0xC605C4A7:
-            r = Fn_7100154340(in);  // count 10000
+            r = MeasureTypedObject(in);  // count 10000
             if (r.mSize != 0) {  // count 10000
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+                acc.Add(r);  // fold  // cold
             }
             break;  // count 10000
         case 0x308891C7:
-            r = Fn_7100154340(in);  // count 10000
+            r = MeasureTypedObject(in);  // count 10000
             if (r.mSize != 0) {  // count 10000
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+                acc.Add(r);  // fold  // cold
             }
             break;  // count 10000
         default:

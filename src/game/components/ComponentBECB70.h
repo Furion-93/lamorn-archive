@@ -22,15 +22,15 @@ struct OptionalSlotEntry {
 };
 
 // shared pointer: {object, owner}, the owner is released
-struct SharedRefBECB70 {
+struct SharedRef {
     void* mPtr;
     RefCounted* mOwner;  // 0x08
 };
 
 // shared pointers: one inline, the rest on the heap
-struct SharedPtrsBECB70 {
-    [[gnu::always_inline]] ~SharedPtrsBECB70() {
-        for (SharedRefBECB70 *it = mHeap, *end = mHeap + mHeapCount; it != end; ++it) {  // count 20000
+struct SharedPtrs {
+    [[gnu::always_inline]] ~SharedPtrs() {
+        for (SharedRef *it = mHeap, *end = mHeap + mHeapCount; it != end; ++it) {  // count 20000
             if (__atomic_sub_fetch(&it->mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // count 20000
                 it->mOwner->Destroy();  // cold
         }
@@ -42,10 +42,10 @@ struct SharedPtrsBECB70 {
         }
     }
     s32 mCount;
-    SharedRefBECB70 mItems[1];  // 0x08
+    SharedRef mItems[1];  // 0x08
     s32 mHeapCount;  // 0x18
     s32 mHeapCapacity;
-    SharedRefBECB70* mHeap;  // 0x20
+    SharedRef* mHeap;  // 0x20
 };
 
 struct ListenerNode {
@@ -93,8 +93,8 @@ struct ListenerList : NodeList {
 };
 
 // owned objects: ten inline, the rest on the heap
-struct UniquesBECB70 {
-    [[gnu::always_inline]] ~UniquesBECB70() {
+struct Uniques {
+    [[gnu::always_inline]] ~Uniques() {
         for (ComponentOwnedObject **it = mHeap, **end = mHeap + mHeapCount; it != end; ++it) {  // cold
             if (ComponentOwnedObject* obj = *it) {  // cold
                 *it = nullptr;  // cold
@@ -118,8 +118,8 @@ struct UniquesBECB70 {
 };
 
 // optionally owned object whose delete is rare
-struct OwnedRefBECB70 {
-    [[gnu::always_inline]] ~OwnedRefBECB70() {
+struct OwnedRef {
+    [[gnu::always_inline]] ~OwnedRef() {
         if (owned) {
             if (ComponentOwnedObject* obj = ptr)  // cold
                 delete obj;  // cold
@@ -130,8 +130,8 @@ struct OwnedRefBECB70 {
 };
 
 // optionally owned objects: fifteen inline, the rest on the heap
-struct OwnedRefsBECB70 {
-    [[gnu::always_inline]] ~OwnedRefsBECB70() {
+struct OwnedRefs {
+    [[gnu::always_inline]] ~OwnedRefs() {
         for (ComponentOwnedRef *it = mHeap, *end = mHeap + mHeapCount;
              it != end;
              ++it) {  // cold

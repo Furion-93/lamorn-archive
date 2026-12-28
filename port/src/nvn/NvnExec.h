@@ -160,8 +160,22 @@ struct WeatherCmd {
     WeatherView view;
     weather::Shown shown;
 };
+struct SkyCmd {
+    WeatherView view;
+    daytime::Sky sky;
+};
+struct TrailCmd {
+    WeatherView view;
+    float rgb[3], wide;
+    int count;
+    biketune::TrailPoint points[biketune::kTrail];
+};
 struct ShaftsCmd {  // where the sun is in the picture (-1..1; may lie beside it), how strong its light is, and [10], [11] of the projection
     float x, y, strength, depthA, depthB;
+};
+struct MoodCmd {
+    WeatherView view;
+    nvn::Mood mood;
 };
 namespace gl {
 bool Active();
@@ -185,7 +199,10 @@ void Draw(GpuState& g, const DrawCmd& d);
 void Dispatch(GpuState& g, int x, int y, int z);
 void Hud(GpuState& g, const HudCmd& c);
 void Weather(GpuState& g, const WeatherCmd& c);
+void Sky(GpuState& g, const SkyCmd& c);
 void Shafts(GpuState& g, const ShaftsCmd& c);
+void Mood(GpuState& g, const MoodCmd& c);
+void Trail(GpuState& g, const TrailCmd& c);
 bool CopyTexture(const ViewRef& src, const CopyRegion& srcRegion, const ViewRef& dst, const CopyRegion& dstRegion);
 bool Present(const TextureState* t, const int crop[4], int presentInterval);
 void Downsample(const ViewRef& src, const ViewRef& dst);

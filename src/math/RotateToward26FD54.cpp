@@ -5,10 +5,11 @@
 extern "C" f32 cosf(f32);
 extern "C" f32 sinf(f32);
 
-AudioVec3 RotateToward26FD54(const AudioVec3* a, const AudioVec3* b, const f32* angle);  // 0x710026FD54
+AudioVec3 RotateToward(const AudioVec3* a, const AudioVec3* b, const f32* angle)
+    __asm__("_Z18RotateToward26FD54PK9AudioVec3S1_PKf");  // 0x710026FD54
 
 // 0x710026FD54
-AudioVec3 RotateToward26FD54(const AudioVec3* a, const AudioVec3* b, const f32* angle) {  // hot
+AudioVec3 RotateToward(const AudioVec3* a, const AudioVec3* b, const f32* angle) {  // hot
     AudioVec3 va = *a;
     AudioVec3 vb = *b;
     f32 ax = va.x, ay = va.y, az = va.z;

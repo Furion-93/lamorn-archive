@@ -7,19 +7,20 @@
 
 AudioVec3 SafeNormalized(const AudioVec3* v);  // 0x710034ACF4
 
-struct Mtx34_1B3960 {
+struct Mtx34 {
     f32 m[3][4];
 };
 
-struct Transform1B3960 {
+struct Transform {
     f32 m[3][4];
 };
-struct Owner1B3960 {
+struct Owner {
     u8 _00[0x38];
-    const Transform1B3960* mTransform;  // 0x38
+    const Transform* mTransform;  // 0x38
 };
 
-Mtx34_1B3960 LookBasis1B3960(const Owner1B3960* owner, const AudioVec3* dir);  // 0x71001B3960
+Mtx34 LookBasis(const Owner* owner, const AudioVec3* dir)
+    __asm__("_Z15LookBasis1B3960PK11Owner1B3960PK9AudioVec3");  // 0x71001B3960
 
 namespace {
 
@@ -32,7 +33,7 @@ inline AudioVec3 Cross(const AudioVec3& a, const AudioVec3& b) {
 }  // namespace
 
 // 0x71001B3960
-Mtx34_1B3960 LookBasis1B3960(const Owner1B3960* owner, const AudioVec3* dir) {  // hot 100000
+Mtx34 LookBasis(const Owner* owner, const AudioVec3* dir) {  // hot 100000
     AudioVec3 h = {dir->x, 0.0f, dir->z};
     AudioVec3 facing;
     if (IsFiniteF(h.x) && IsFiniteF(h.z) && h.x * h.x + h.y * h.y + h.z * h.z >= kSegmentEpsilon) {
@@ -43,7 +44,7 @@ Mtx34_1B3960 LookBasis1B3960(const Owner1B3960* owner, const AudioVec3* dir) {  
     }
     if (!(IsFiniteF(facing.x) && IsFiniteF(facing.y) && IsFiniteF(facing.z) &&
           facing.x * facing.x + facing.y * facing.y + facing.z * facing.z >= kSegmentEpsilon)) {
-        const Transform1B3960* t = owner->mTransform;  // cold
+        const Transform* t = owner->mTransform;  // cold
         AudioVec3 forward = {t->m[0][2], 0.0f, t->m[2][2]};  // cold
         facing = SafeNormalized(&forward);  // cold
     }
@@ -51,7 +52,7 @@ Mtx34_1B3960 LookBasis1B3960(const Owner1B3960* owner, const AudioVec3* dir) {  
     AudioVec3 x = Neg(side);
     AudioVec3 up = NormalizedInline(Cross(x, Neg(facing)));
     AudioVec3 z = Cross(up, side);
-    Mtx34_1B3960 r;
+    Mtx34 r;
     r.m[0][0] = x.x;
     r.m[0][1] = up.x;
     r.m[0][2] = z.x;

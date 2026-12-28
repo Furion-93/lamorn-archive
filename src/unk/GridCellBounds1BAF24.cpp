@@ -2,15 +2,15 @@
 // at most 12): false when the level or the cell is out of range. Names are guesses.
 #include "types.h"
 
-extern const f32 kCellSize1BAF24[] __asm__("g_71013C35A8");
-extern const f32 kCellOffset1BAF24[] __asm__("g_71013C3548");
+extern const f32 kCellSize[] __asm__("g_71013C35A8");
+extern const f32 kCellOffset[] __asm__("g_71013C3548");
 
-struct LevelSize1BAF24 {
+struct LevelSize {
     s32 mWidth;
     s32 mHeight;
 };
 
-struct LevelData1BAF24 {
+struct LevelData {
     u64 unk00;
     f32 (*mCells)[2];  // 0x08
 };
@@ -23,9 +23,9 @@ struct Grid1BAF24 {
     f32 mOriginX;  // 0x28
     f32 mOriginY;  // 0x2C
     u8 unk30[0x58 - 0x30];
-    LevelSize1BAF24* mSizes;   // 0x58
+    LevelSize* mSizes;   // 0x58
     u8 unk60[8];
-    LevelData1BAF24* mLevels;  // 0x68
+    LevelData* mLevels;  // 0x68
 
     u32 LevelIndex(s32 level) const {
         s32 d = level - mBase;
@@ -55,12 +55,12 @@ bool Grid1BAF24::CellBounds(s32 level, const s32* cell, f32* out) const {
         return false;
     if (x >= mSizes[idx].mWidth || y >= mSizes[idx].mHeight)
         return false;
-    f32 size = kCellSize1BAF24[level];
+    f32 size = kCellSize[level];
     f32 fx = size * (f32)x + mOriginX;
     f32 fy = size * (f32)y + mOriginY;
     u32 i = LevelIndex2(level);
     const f32* data = mLevels[i].mCells[(u32)(mSizes[i].mWidth * y + x)];
-    f32 half = kCellOffset1BAF24[level] * -0.5f;
+    f32 half = kCellOffset[level] * -0.5f;
     f32 a = data[0];
     f32 b = data[1];
     out[0] = fx + half;

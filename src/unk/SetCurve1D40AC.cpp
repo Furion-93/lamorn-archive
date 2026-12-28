@@ -10,22 +10,22 @@
 void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
 void Free(void* ptr);                                           // 0x7100002A38
 
-struct PointData1D40AC {
+struct PointData {
     u8 _0[0x10];
     f32 mX, mY, mZ;  // 0x10
     u8 _1C[0x24];
 };
 
-struct Point1D40AC {
-    PointData1D40AC mData;
+struct Point {
+    PointData mData;
     u32 mUnk40;  // 0x40
 };
-static_assert(sizeof(Point1D40AC) == 0x44, "point");
+static_assert(sizeof(Point) == 0x44, "point");
 
-struct PointArray1D40AC {
+struct PointArray {
     s32 mCount;
     s32 mCapacity;
-    Point1D40AC* mData;
+    Point* mData;
 };
 
 struct FreeRecordArray {
@@ -36,57 +36,58 @@ struct FreeRecordArray {
     void Destroy();  // 0x71001D5180
 };
 
-struct Group1D40AC {
+struct Group {
     s32 mCount;
     s32 mCapacity;
     u8 (*mData)[0x10];
 };
 
-struct Groups1D40AC {
+struct Groups {
     u32 mCount;
     s32 mCapacity;
-    Group1D40AC* mData;
+    Group* mData;
 };
 
-struct Curve1D40AC {
-    s32 mCount;                   // 0x00
-    s32 mCapacity;                // 0x04
-    Point1D40AC* mData;           // 0x08
-    f32 mInvLength;               // 0x10
+struct Curve {
+    s32 mCount;                // 0x00
+    s32 mCapacity;             // 0x04
+    Point* mData;              // 0x08
+    f32 mInvLength;            // 0x10
     u8 _14[4];
-    s32 mArrayCount;              // 0x18
-    u32 mArrayCapacity;           // 0x1C
-    FreeRecordArray* mArrays;     // 0x20
-    s32 mSegments;                // 0x28
+    s32 mArrayCount;           // 0x18
+    u32 mArrayCapacity;        // 0x1C
+    FreeRecordArray* mArrays;  // 0x20
+    s32 mSegments;             // 0x28
 };
-static_assert(__builtin_offsetof(Curve1D40AC, mArrayCount) == 0x18, "arrays");
+static_assert(__builtin_offsetof(Curve, mArrayCount) == 0x18, "arrays");
 
-struct CurveSlot1D40AC {
+struct CurveSlot {
     u64 mUnk00;
-    Curve1D40AC* mCurve;
+    Curve* mCurve;
 };
 
-struct Curves1D40AC {
+struct Curves {
     u8 _0[0x220];
-    CurveSlot1D40AC* mSlots;  // 0x220
+    CurveSlot* mSlots;  // 0x220
     u8 _228[0x2D0 - 0x228];
-    s32 mTotal;               // 0x2D0
+    s32 mTotal;         // 0x2D0
 };
 
 // appends a record array built from [*begin, *end)
 void Fn_71001D5378(s32* arrays, u8 (**begin)[0x10], u8 (**end)[0x10]) __asm__("Fn_71001D5378");
 
-void SetCurve1D40AC(Curves1D40AC* self, u32 index, const PointArray1D40AC* points, const Groups1D40AC* groups);  // 0x71001D40AC
+void SetCurve1D40AC(Curves* self, u32 index, const PointArray* points, const Groups* groups)
+    __asm__("_Z14SetCurve1D40ACP12Curves1D40ACjPK16PointArray1D40ACPK12Groups1D40AC");  // 0x71001D40AC
 
 // 0x71001D40AC
-void SetCurve1D40AC(Curves1D40AC* self, u32 index, const PointArray1D40AC* points, const Groups1D40AC* groups) {
-    Curve1D40AC* c = self->mSlots[index].mCurve;
+void SetCurve1D40AC(Curves* self, u32 index, const PointArray* points, const Groups* groups) {
+    Curve* c = self->mSlots[index].mCurve;
     c->mSegments = points->mCount - 1;
     s32 n = points->mCount;
     s32 cap = points->mCapacity;
-    Point1D40AC* data = nullptr;
+    Point* data = nullptr;
     if (cap != 0)
-        data = (Point1D40AC*)operator new[](cap * sizeof(Point1D40AC), "NA(0)", nullptr);
+        data = (Point*)operator new[](cap * sizeof(Point), "NA(0)", nullptr);
     for (s32 i = 0; i < n; i++)
         data[i] = points->mData[i];
     f32 len = 0.0f;
@@ -125,8 +126,8 @@ void SetCurve1D40AC(Curves1D40AC* self, u32 index, const PointArray1D40AC* point
         c->mArrays = fresh;
         c->mArrayCapacity = want;
     }
-    for (Group1D40AC *it = groups->mData, *last = it + (s32)groups->mCount; it != last; ++it) {
-        Group1D40AC& g = *it;
+    for (Group *it = groups->mData, *last = it + (s32)groups->mCount; it != last; ++it) {
+        Group& g = *it;
         u8 (*begin)[0x10] = g.mData;
         u8 (*end)[0x10] = g.mData + g.mCount;
         Fn_71001D5378(&c->mArrayCount, &begin, &end);

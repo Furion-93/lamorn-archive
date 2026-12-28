@@ -9,7 +9,7 @@ struct DelegateListPP {
     void Invoke(void* a, void* b);  // 0x71001C9320
 };
 
-struct Message27CE1C {
+struct Message {
     u64 mKindAndId;  // kind in the low half, id in the high half
     void* mData;
 };
@@ -29,7 +29,7 @@ struct Slot27CE1C {
 // 0x710027CE1C
 void Slot27CE1C::Close(void* sender) {  // hot 10000
     if (mActive) {
-        Message27CE1C msg = {0x207 | (u64)mId << 32, nullptr};
+        Message msg = {0x207 | (u64)mId << 32, nullptr};
         if (mListeners)
             mListeners->Invoke(sender, &msg);  // warm 300
         if (mActive)

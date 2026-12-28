@@ -5,10 +5,10 @@
 
 AllocSize Fn_71011D2260(CInputStream& in) __asm__("Fn_71011D2260");
 
-AllocSize Fn_71010AB880(CInputStream& in) __asm__("Fn_71010AB880");
+AllocSize MeasureProps10AB880(CInputStream& in) __asm__("Fn_71010AB880");
 
 // 0x71010AB880
-[[gnu::cold]] AllocSize Fn_71010AB880(CInputStream& in) {  // hot 1000
+[[gnu::cold]] AllocSize MeasureProps10AB880(CInputStream& in) {  // hot 1000
     AllocSize acc = {1, 0};
     AllocSize r;
 #pragma nounroll
@@ -19,8 +19,7 @@ AllocSize Fn_71010AB880(CInputStream& in) __asm__("Fn_71010AB880");
         case 0xE695F0E1:
             r = Fn_71011D2260(in);
             if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+                acc.Add(r);  // fold  // cold
             }
             break;
         default:

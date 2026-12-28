@@ -9,12 +9,13 @@ char* strncpy(char* dst, const char* src, size_t count);
 
 // Copies the next path segment of src (up to and including the following separators) into dst,
 // at most maxLen characters. Returns the number of characters copied.
-size_t CopyPathSegment83C930(char* dst, const char* src, size_t maxLen);  // 0x710083C930
+size_t CopyPathSegment(char* dst, const char* src, size_t maxLen)
+    __asm__("_Z21CopyPathSegment83C930PcPKcm");  // 0x710083C930
 
 // 0x710083C930
-size_t CopyPathSegment83C930(char* dst, const char* src, size_t maxLen) {
-    size_t seg = strcspn(src, "/\\:");
-    size_t len = seg + strspn(src + seg, "/\\:");
+size_t CopyPathSegment(char* dst, const char* src, size_t maxLen) {
+    size_t name = strcspn(src, "/\\:");
+    size_t len = name + strspn(src + name, "/\\:");
     if (len < maxLen)
         maxLen = len;
     strncpy(dst, src, maxLen);

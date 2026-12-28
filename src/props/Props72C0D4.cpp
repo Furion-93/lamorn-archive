@@ -4,8 +4,6 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-AllocSize MeasureElem154340(CInputStream& in) __asm__("Fn_7100154340");
-
 AllocSize MeasureProps72C0D4(CInputStream& in);
 
 // 0x710072C0D4
@@ -21,7 +19,7 @@ AllocSize MeasureProps72C0D4(CInputStream& in) {
                 acc.mAlign = acc.mAlign > 8 ? acc.mAlign : 8;
                 acc.mSize = ((acc.mSize + 7) & ~(u64)7) + (u64)count * 0x10;
                 do {
-                    AllocSize e = MeasureElem154340(in);
+                    AllocSize e = MeasureTypedObject(in);
                     if (e.mSize != 0) {
                         u64 align = acc.mAlign > e.mAlign ? acc.mAlign : e.mAlign;
                         acc.mSize = ((acc.mSize + e.mAlign - 1) & -e.mAlign) + e.mSize;

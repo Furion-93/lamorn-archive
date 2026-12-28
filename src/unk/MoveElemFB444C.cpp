@@ -12,44 +12,44 @@ void YieldThread();
 void SleepThread(nn::TimeSpan time);
 }  // namespace nn::os
 
-struct SpinLockFB444C {
+struct SpinLock {
     s32 mSpinCount;  // 0x00
     s32 mLock;       // 0x04
 };
 
-struct RegistryFB444C {
+struct Registry {
     u8 unk00[8];
-    SpinLockFB444C mLock;  // 0x08
-    s32 mRefs;             // 0x10
-    s32 mUses;             // 0x14
+    SpinLock mLock;  // 0x08
+    s32 mRefs;       // 0x10
+    s32 mUses;       // 0x14
 };
 
-extern RegistryFB444C g_710182C840;
+extern Registry g_710182C840;
 
-struct RefFB444C {
-    RegistryFB444C* mOwner;  // 0x00
-    u64 mUnk08;              // 0x08
+struct Ref {
+    Registry* mOwner;  // 0x00
+    u64 mUnk08;        // 0x08
 };
 
-struct [[gnu::packed]] TailFB444C {
+struct [[gnu::packed]] Tail {
     u8 mBytes[0x1F];
 };
 
-struct ElemFB444C {
-    u64 mUnk00;         // 0x00
-    RefFB444C mRef;     // 0x08
-    TailFB444C mTail;   // 0x18
+struct Elem {
+    u64 mUnk00;  // 0x00
+    Ref mRef;    // 0x08
+    Tail mTail;  // 0x18
     u8 unk37;
 };
-static_assert(sizeof(ElemFB444C) == 0x38);
+static_assert(sizeof(Elem) == 0x38);
 
-void MoveElemFB444C(ElemFB444C* self, ElemFB444C* other);  // 0x7100FB444C
+void MoveElem(Elem* self, Elem* other) __asm__("_Z14MoveElemFB444CP10ElemFB444CS0_");  // 0x7100FB444C
 
 // 0x7100FB444C
-void MoveElemFB444C(ElemFB444C* self, ElemFB444C* other) {  // hot
+void MoveElem(Elem* self, Elem* other) {  // hot
     self->mUnk00 = other->mUnk00;
     self->mRef = other->mRef;
-    SpinLockFB444C* lock = &g_710182C840.mLock;
+    SpinLock* lock = &g_710182C840.mLock;
     for (s32 i = 0;; i++) {
         s32 expected = 0;
         if (__atomic_compare_exchange_n(&lock->mLock, &expected, 1, true, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST))

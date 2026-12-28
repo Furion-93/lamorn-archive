@@ -1,86 +1,76 @@
-// Opens the file of a path buffer (see src/fs/OpenPath83C6C0.cpp) for reading: the path's mount
-// prefix is replaced by the mount's device path, a drive letter goes into the '*' of that path, the
-// handle keeps the mount kind in its low bits and the size is read. Returns 0 (also when already
-// open) or the category of the failed open or size read. Names are guesses.
+// Opens a file for reading and gets its size. The mount in front of the path is replaced by its place on the
+// device; when that place has a '*' and the path starts with a drive letter, the letter goes there. Returns 0, also
+// when the file is open already, or the category of the error. Names are guesses.
 // Status M: equiv EQUAL (100 %); the blocks are laid out differently (the original puts the shared
 // exit right after the entry and the drive-letter block last).
-#include "nn/Result.h"
+#include "fs/File.h"
 #include "main/Mount.h"
 
 extern "C" char* strchr(const char* s, int c);
 
 namespace nn::fs {
-struct FileHandle {
-    u64 mHandle;
-};
 Result OpenFile(FileHandle* out, const char* path, int mode);
-Result GetFileSize(s64* out, FileHandle handle);
-void CloseFile(FileHandle handle);
 }  // namespace nn::fs
 
-u32 ResultCategoryOf9C9220(nn::Result result) __asm__("_Z17GetResultCategoryj");  // 0x71002263C0
-int FormatString(char* buf, u32 size, const char* fmt, ...);                      // 0x7100373270
-u32 SplitMountPrefix9C9220(const char** rest, char** path) __asm__("Fn_710030D4A0");  // 0x710030D4A0
+int FormatString(char* buf, u32 size, const char* fmt, ...);  // 0x7100373270
+// 0x710030D4A0, the kind of the mount and what comes after its name
+u32 SplitMountPrefix(const char** rest, const char** path) __asm__("Fn_710030D4A0");
 
-extern const char g_71013A57F2[];  // 0x71013A57F2
-extern FsPath gFsPaths9C9220[6] __asm__("g_710182A838");     // 0x710182A838
-extern FsPath gDefaultFsPath9C9220 __asm__("g_7101773460");  // 0x7101773460
+extern const char kNothing[] __asm__("g_71013A57F2");      // 0x71013A57F2
+extern FsPath gFsPaths[6] __asm__("g_710182A838");         // 0x710182A838, by MountKind
+extern FsPath gDefaultFsPath __asm__("g_7101773460");      // 0x7101773460
 
-struct PathFile9C9220 {
-    char mBuf[200];  // 0x00
-    char* mStr;      // 0xC8
-    u64 mPos;        // 0xD0
-    u64 mLength;     // 0xD8
-    u64 mHandle;     // 0xE0, file handle | mount kind
-    s32 mState;      // 0xE8, 0 = open
-    u8 _EC[4];
-    s64 mSize;       // 0xF0
+struct SizedFile : PathFile {
+    s64 mSize;  // 0xF0
 };
+OFFSET_ASSERT(SizedFile, mSize, 0xF0);
 
-u32 OpenFile9C9220(PathFile9C9220* self) __asm__("fn_71009C9220");
+enum { kMaxPath = 200, kModeRead = 1 };
+
+u32 OpenWithSize(SizedFile* self) __asm__("fn_71009C9220");
 // 0x71009C9220
-[[gnu::cold]] u32 OpenFile9C9220(PathFile9C9220* self) {
-    if (self->mState == 0)
+[[gnu::cold]] u32 OpenWithSize(SizedFile* self) {
+    if (self->mState == PathFile::kReading)
         return 0;
-    char* path = (char*)__builtin_alloca(200);
+    char* path = (char*)__builtin_alloca(kMaxPath);
     path[0] = 0;
     {
-        const char* rest = g_71013A57F2;
-        u32 mount = SplitMountPrefix9C9220(&rest, &self->mStr);
-        const FsPath* base = mount < 6 ? &gFsPaths9C9220[mount] : &gDefaultFsPath9C9220;
-        FormatString(path, 200, "%s%s", base->mPath, rest);
+        const char* rest = kNothing;
+        u32 mount = SplitMountPrefix(&rest, &self->mPath.mName);
+        const FsPath* place = mount < kMountCount ? &gFsPaths[mount] : &gDefaultFsPath;
+        FormatString(path, kMaxPath, "%s%s", place->mPath, rest);
     }
-    if (self->mLength >= 2) {
-        char* str = self->mStr;
-        if (str[1] == ':') {
+    if (self->mPath.mLength >= 2) {
+        const char* name = self->mPath.mName;
+        if (name[1] == ':') {
             char* star = strchr(path, '*');
             if (star)
-                *star = str[0];
+                *star = name[0];
         }
     }
     nn::Result result;
     {
         nn::fs::FileHandle file;
-        result = nn::fs::OpenFile(&file, path, 1);
+        result = nn::fs::OpenFile(&file, path, kModeRead);
         if (result.IsSuccess()) {
-            u64 handle = file.mHandle;
+            u64 handle = (u64)file.handle;
             u32 kind = *(u32*)&FindMountEntry((MountPoint*)path)->mUnk18;
-            self->mHandle = (s64)(s32)(kind < 6 ? kind : 7) | handle;
+            self->mFile.mHandle = (s64)(s32)(kind < kMountCount ? kind : 7) | handle;
         }
     }
-    u32 category = ResultCategoryOf9C9220(result);
+    u32 category = ResultCategoryOf(result);
     if ((u8)category)
         return category;
     {
         s64 size;
-        nn::Result sized = nn::fs::GetFileSize(&size, {self->mHandle & ~7ull});
+        nn::Result sized = nn::fs::GetFileSize(&size, self->mFile.GetHandle());
         self->mSize = size;
-        category = ResultCategoryOf9C9220(sized);
+        category = ResultCategoryOf(sized);
     }
     if ((u8)category) {
-        nn::fs::CloseFile({self->mHandle & ~7ull});
+        nn::fs::CloseFile(self->mFile.GetHandle());
         return category;
     }
-    self->mState = 0;
+    self->mState = PathFile::kReading;
     return 0;
 }

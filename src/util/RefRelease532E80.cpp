@@ -4,24 +4,24 @@
 
 void FreeGameMemory(void* ptr) __asm__("Fn_71000FBF14");
 
-class Owned532E80 {
+class Owned {
 public:
-    virtual ~Owned532E80();
+    virtual ~Owned();
 };
 
-struct Block532E80 {
-    s32 mCount;            // 0x00
+struct Block {
+    s32 mCount;     // 0x00
     u8 _04[0xC];
-    Owned532E80* mOwned;   // 0x10
+    Owned* mOwned;  // 0x10
 };
 
-void ReleaseRef532E80(Block532E80** ref);  // 0x7100532E80
+void ReleaseRef(Block** ref) __asm__("_Z16ReleaseRef532E80PP11Block532E80");  // 0x7100532E80
 
 // 0x7100532E80
-[[gnu::cold]] void ReleaseRef532E80(Block532E80** ref) {  // hot
-    if (Block532E80* b = *ref) {
+[[gnu::cold]] void ReleaseRef(Block** ref) {  // hot
+    if (Block* b = *ref) {
         if (__atomic_sub_fetch(&b->mCount, 1, __ATOMIC_SEQ_CST) == 0) {
-            if (Owned532E80* p = b->mOwned) {  // warm 100
+            if (Owned* p = b->mOwned) {  // warm 100
                 b->mOwned = nullptr;  // warm 100
                 delete p;  // warm 100
             }  // warm 100

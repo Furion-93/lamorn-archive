@@ -4,7 +4,6 @@
 #include "stream/ReadHot.h"
 
 AllocSize Fn_71008AB1C8(CInputStream& in) __asm__("Fn_71008AB1C8");
-AllocSize Fn_MeasureValueDescs(CInputStream& in) __asm__("_Z17MeasureValueDescsR12CInputStream");
 
 AllocSize MeasureProps8AAF70(CInputStream& in);
 
@@ -18,7 +17,7 @@ AllocSize MeasureProps8AAF70(CInputStream& in) {
         u16 size = ReadShortHot(in);
         switch (id) {
         case 0xDD04C5BB:
-            r = Fn_MeasureValueDescs(in);
+            r = MeasureCurve(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold

@@ -337,10 +337,11 @@ void RemoveNode8(LinkList<LinkNode8>* list, LinkNode8* node) {
     node->mNext = nullptr;
 }
 
-void RemoveNode0ACF580(LinkList<LinkNode0>* list, LinkNode0* node);  // 0x7100ACF580
+void RemoveNode(LinkList<LinkNode0>* list, LinkNode0* node)
+    __asm__("_Z17RemoveNode0ACF580P8LinkListI9LinkNode0EPS0_");  // 0x7100ACF580
 
 // 0x7100ACF580
-void RemoveNode0ACF580(LinkList<LinkNode0>* list, LinkNode0* node) {
+void RemoveNode(LinkList<LinkNode0>* list, LinkNode0* node) {
     if (list->mHead == node)
         list->mHead = node->mNext;
     if (list->mTail == node)

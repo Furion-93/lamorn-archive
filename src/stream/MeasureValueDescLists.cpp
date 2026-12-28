@@ -1,66 +1,64 @@
-// Measuring pass for a counted list of value descriptor lists (MeasureValueDescs.cpp, kept in its own
-// unit so the callee stays a call). Names are guesses.
+// Measuring passes (game/PropertySize.h) that find curves: a counted list of them, and property blocks of which some
+// properties are curves. The pass for a curve is in a unit of its own (MeasureValueDescs.cpp) so that it stays a call.
+// The first three match only with AllocSize::Append written out, in the order they have here. Names are guesses.
 #include "game/PropertySize.h"
 
-AllocSize MeasureValueDescs(CInputStream& in);  // 0x71003A5BD4
+AllocSize MeasureCurve(CInputStream& in) __asm__("_Z17MeasureValueDescsR12CInputStream");  // 0x71003A5BD4
 
-AllocSize MeasureValueDescLists70FB34(CInputStream& in);  // 0x710070FB34
+AllocSize MeasureCurveList(CInputStream& in) __asm__("_Z27MeasureValueDescLists70FB34R12CInputStream");  // 0x710070FB34
 
-// a counted list of value descriptor lists, each appended with its alignment
 // 0x710070FB34
-AllocSize MeasureValueDescLists70FB34(CInputStream& in) {
+AllocSize MeasureCurveList(CInputStream& in) {
     s32 count = in.ReadLongInline();  // inline ReadLongInline
-    u64 align = 1;
-    u64 size = 0;
+    AllocSize total = {1, 0};
 #pragma nounroll
     for (s32 i = 0; i < count; i++) {
-        AllocSize s = MeasureValueDescs(in);  // count 100000
-        if (s.mSize != 0) {  // count 100000
-            align = align > s.mAlign ? align : s.mAlign;
-            size = ((size + s.mAlign - 1) & -s.mAlign) + s.mSize;
+        AllocSize curve = MeasureCurve(in);  // count 100000
+        if (curve.mSize != 0) {  // count 100000
+            total.mAlign = total.mAlign > curve.mAlign ? total.mAlign : curve.mAlign;
+            total.mSize = ((total.mSize + curve.mAlign - 1) & -curve.mAlign) + curve.mSize;
         }
     }
-    return {align, size};
+    return total;
 }
 
 AllocSize MeasureProperties920FC8(CInputStream& in);  // 0x7100920FC8
 
-// a property block whose four value descriptor properties are measured, the others skipped
 // 0x7100920FC8
 AllocSize MeasureProperties920FC8(CInputStream& in) {  // hot 1000
-    AllocSize acc = {1, 0};
-    AllocSize r;
+    AllocSize total = {1, 0};
+    AllocSize curve;
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
+    for (s32 i = 0, properties = in.ReadShort(); i < properties; i++) {
         u32 id = in.ReadLong();  // count 10000
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0x8EB5C62D:
-            r = MeasureValueDescs(in);  // count 10000
-            if (r.mSize != 0) {  // count 10000
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+            curve = MeasureCurve(in);  // count 10000
+            if (curve.mSize != 0) {  // count 10000
+                total.mSize = ((total.mSize + curve.mAlign - 1) & -curve.mAlign) + curve.mSize;  // fold  // cold
+                total.mAlign = total.mAlign > curve.mAlign ? total.mAlign : curve.mAlign;  // fold  // cold
             }
             break;  // count 10000
         case 0xE642358D:
-            r = MeasureValueDescs(in);  // count 10000
-            if (r.mSize != 0) {  // count 10000
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+            curve = MeasureCurve(in);  // count 10000
+            if (curve.mSize != 0) {  // count 10000
+                total.mSize = ((total.mSize + curve.mAlign - 1) & -curve.mAlign) + curve.mSize;  // fold  // cold
+                total.mAlign = total.mAlign > curve.mAlign ? total.mAlign : curve.mAlign;  // fold  // cold
             }
             break;  // count 10000
         case 0xFED19216:
-            r = MeasureValueDescs(in);  // count 10000
-            if (r.mSize != 0) {  // count 10000
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+            curve = MeasureCurve(in);  // count 10000
+            if (curve.mSize != 0) {  // count 10000
+                total.mSize = ((total.mSize + curve.mAlign - 1) & -curve.mAlign) + curve.mSize;  // fold  // cold
+                total.mAlign = total.mAlign > curve.mAlign ? total.mAlign : curve.mAlign;  // fold  // cold
             }
             break;  // count 10000
         case 0x55AB7EDF:
-            r = MeasureValueDescs(in);  // count 10000
-            if (r.mSize != 0) {  // count 10000
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+            curve = MeasureCurve(in);  // count 10000
+            if (curve.mSize != 0) {  // count 10000
+                total.mSize = ((total.mSize + curve.mAlign - 1) & -curve.mAlign) + curve.mSize;  // fold  // cold
+                total.mAlign = total.mAlign > curve.mAlign ? total.mAlign : curve.mAlign;  // fold  // cold
             }
             break;  // count 10000
         default:
@@ -68,26 +66,25 @@ AllocSize MeasureProperties920FC8(CInputStream& in) {  // hot 1000
             break;  // count 10000
         }
     }
-    return acc;
+    return total;
 }
 
 AllocSize MeasureProperties9347C4(CInputStream& in);  // 0x71009347C4
 
-// a property block whose one value descriptor property is measured, the others skipped
 // 0x71009347C4
 [[gnu::cold]] AllocSize MeasureProperties9347C4(CInputStream& in) {  // hot 1000
-    AllocSize acc = {1, 0};
-    AllocSize r;
+    AllocSize total = {1, 0};
+    AllocSize curve;
 #pragma nounroll
-    for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
+    for (s32 i = 0, properties = in.ReadShort(); i < properties; i++) {
         u32 id = in.ReadLong();  // count 2000
         u16 size = in.ReadShort();  // count 2000
         switch (id) {  // count 2000
         case 0x37349DEB:
-            r = MeasureValueDescs(in);
-            if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+            curve = MeasureCurve(in);
+            if (curve.mSize != 0) {
+                total.mSize = ((total.mSize + curve.mAlign - 1) & -curve.mAlign) + curve.mSize;  // fold  // cold
+                total.mAlign = total.mAlign > curve.mAlign ? total.mAlign : curve.mAlign;  // fold  // cold
             }
             break;
         default:
@@ -95,30 +92,23 @@ AllocSize MeasureProperties9347C4(CInputStream& in);  // 0x71009347C4
             break;
         }
     }
-    return acc;
+    return total;
 }
 
-AllocSize MeasureTaggedDescs57E87C(CInputStream& in);  // 0x710057E87C
+AllocSize MeasureProperties57E87C(CInputStream& in) __asm__("_Z24MeasureTaggedDescs57E87CR12CInputStream");
 
-// tagged properties: the value descriptor lists under 0x83531920 are measured, the others skipped
 // (M: the original keeps the stream in a stack slot and the loop is laid out differently)
 // 0x710057E87C
-AllocSize MeasureTaggedDescs57E87C(CInputStream& in) {
-    u32 count = in.ReadShortInline();  // inline ReadShortInline
-    u64 align = 1;
-    u64 size = 0;
-    for (; count != 0; --count) {
-        u32 tag = in.ReadLong();
-        u16 len = in.ReadShort();
-        if (tag == 0x83531920) {
-            AllocSize s = MeasureValueDescs(in);
-            if (s.mSize != 0) {
-                align = align > s.mAlign ? align : s.mAlign;
-                size = ((s.mAlign + size - 1) & -s.mAlign) + s.mSize;
-            }
-        } else {
-            in.Skip(len);
-        }
+AllocSize MeasureProperties57E87C(CInputStream& in) {
+    u32 left = in.ReadShortInline();  // inline ReadShortInline
+    AllocSize total = {1, 0};
+    for (; left != 0; --left) {
+        u32 id = in.ReadLong();
+        u16 size = in.ReadShort();
+        if (id == 0x83531920)
+            total.Append(MeasureCurve(in));
+        else
+            in.Skip(size);
     }
-    return {align, size};
+    return total;
 }

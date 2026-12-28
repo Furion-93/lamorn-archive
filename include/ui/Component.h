@@ -54,7 +54,8 @@ struct SceneCalls;
 struct EntityInfo {
     u8 _00[0x18];
     u32 id;  // 0x18, handle
-    u8 _1C[4];
+    u8 flags;  // 0x1C, as CEntityComponent::mFlags
+    u8 _1D[3];
     EntityInfo* self;  // 0x20, where a component has its entity
     u8 _28[0x38 - 0x28];
     const u8* ref;  // 0x38, 0x30 bytes

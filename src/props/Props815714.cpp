@@ -5,17 +5,17 @@
 
 NOCAPTURE void Fn_71008157B0(AllocSize* acc, CInputStream& in) __asm__("Fn_71008157B0");
 
-AllocSize Fn_7100815714(CInputStream& in) __asm__("Fn_7100815714");
+AllocSize MeasureProps815714(CInputStream& in) __asm__("Fn_7100815714");
 
 // 0x7100815714
-AllocSize Fn_7100815714(CInputStream& in) {  // hot 1000
+AllocSize MeasureProps815714(CInputStream& in) {  // hot 1000
     AllocSize acc = {1, 0};
 #pragma nounroll
     for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
         u32 id = in.ReadLong();
         u16 size = in.ReadShort();
         switch (id) {
-        case 0xC28A7ECD:
+        case 0xC28A7ECD:  // RegistryTableProvider.Entries
             Fn_71008157B0(&acc, in);
             break;
         default:

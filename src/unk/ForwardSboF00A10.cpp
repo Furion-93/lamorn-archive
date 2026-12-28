@@ -3,15 +3,16 @@
 // guesses.
 #include "util/SboEE9D10.h"
 
-struct ResultF00A10 {
+struct Result {
     u64 mWords[4];
 };
 
-ResultF00A10 CallWithSboF010F4(void* target, u64 a, u32 b, SboEE9D10 callback) __asm__("Fn_7100F010F4");
+Result CallWithSbo(void* target, u64 a, u32 b, SboEE9D10 callback) __asm__("Fn_7100F010F4");
 
-ResultF00A10 ForwardSboF00A10(u8* self, u64 a, u32 b, SboEE9D10 callback);  // 0x7100F00A10
+Result ForwardSbo(u8* self, u64 a, u32 b, SboEE9D10 callback)
+    __asm__("_Z16ForwardSboF00A10Phmj9SboEE9D10");  // 0x7100F00A10
 
 // 0x7100F00A10
-ResultF00A10 ForwardSboF00A10(u8* self, u64 a, u32 b, SboEE9D10 callback) {  // hot
-    return CallWithSboF010F4(self + 0x24C8, a, b, callback);  // inline hot SboEE9D10
+Result ForwardSbo(u8* self, u64 a, u32 b, SboEE9D10 callback) {  // hot
+    return CallWithSbo(self + 0x24C8, a, b, callback);  // inline hot SboEE9D10
 }

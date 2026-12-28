@@ -6,10 +6,10 @@ struct Id768600 {
     Id768600() { mValue = -1; }
 };
 
-Id768600* GetInvalidId768600();  // 0x7100768600
+Id768600* GetInvalidId() __asm__("_Z18GetInvalidId768600v");  // 0x7100768600
 
 // 0x7100768600
-Id768600* GetInvalidId768600() { // hot
+Id768600* GetInvalidId() { // hot
     [[gnu::used]] static Id768600 sId;  // cold
     return &sId;
 }

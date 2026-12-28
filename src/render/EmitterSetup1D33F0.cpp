@@ -96,7 +96,7 @@ INLINE void SetOffset(ElectricSystem* self, ParticleRenderState* state) {
 
 }  // namespace
 
-// M: equiv no difference, 89 % covered in 79 generated inputs (not covered: the move of the indices to the heap past 32
+// M: equiv no difference, 95 % covered in 62 generated inputs (not covered: the move of the indices to the heap past 32
 // and part of the test for white); 5 of 16 mutations strong, most others only in unrealistic inputs. Not matching:
 // registers and block order
 // 0x71001D33F0

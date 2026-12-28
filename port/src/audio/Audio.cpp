@@ -21,6 +21,7 @@
 #include "AudioOut.h"
 #include "nn/audio.h"
 #include "nn/oe.h"
+#include "port/BikeRadio.h"
 #include "port/Port.h"
 
 #ifdef __SSE2__
@@ -146,6 +147,7 @@ struct Voice : Object {
     bool started = false;                 // it has played before
     float lastSample[kMaxVoiceChannels] = {};
     unsigned id = 0;       // in the log of MP4_AUDIO_DUMP
+    int radio = -1;        // port/BikeRadio.h: Voice
     bool starved = false;  // logged
 };
 
@@ -424,6 +426,8 @@ void RenderVoice(Voice* v, int n, int rate) {
             v->lastSend = v->now.send;
         }
         Resample(v, out, n, rate);
+        if (v->radio >= 0 && rate == 48000)  // the bike's radio plays something else here (port/BikeRadio.h)
+            port::bikeradio::Mix(v->radio, out[0], n);
         for (int c = 0; c < v->channels; ++c) {
             for (int f = 0; f < 2; ++f)
                 if (v->now.filter[f].enable)
@@ -571,8 +575,10 @@ void RenderFrame(Renderer* r) {
         if (Graph* g = r->graph) {
             for (Mix* m : g->order)
                 memset(m->data, 0, sizeof(Block) * (size_t)m->buffers);
+            port::bikeradio::Begin();
             for (auto& v : g->voices)
                 RenderVoice(v.get(), n, rate);
+            port::bikeradio::End(n);
             for (auto& s : g->splitters)
                 s->last = s->now;
             for (Mix* m : g->order) {
@@ -974,6 +980,7 @@ bool AcquireVoiceSlot(AudioRendererConfig* config, VoiceType* voice, int sampleR
     v->id = ++ids;
     if (parameter)
         memcpy(v->adpcm, parameter, std::min(parameterSize, sizeof(v->adpcm)));
+    v->radio = format == SampleFormat_Adpcm ? port::bikeradio::Voice(parameter, parameterSize) : -1;
     voice->info = v.get();
     g->voices.push_back(std::move(v));
     return true;

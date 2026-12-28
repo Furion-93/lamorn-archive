@@ -3,7 +3,7 @@
 // (then the referenced values are compared). Names are guesses.
 #include "types.h"
 
-struct Value3DB8B8 {
+struct Value {
     const u64* mRef0;       // 0x00
     u64 mUnk08;             // 0x08
     const u64* mRef10;      // 0x10
@@ -30,10 +30,10 @@ static inline bool Near(f32 a, f32 b) {
     return __builtin_fabsf(a - b) < 1e-3f;
 }
 
-bool Equal3DB8B8(const Value3DB8B8* a, const Value3DB8B8* b) __asm__("fn_71003DB8B8");
+bool Equal(const Value* a, const Value* b) __asm__("fn_71003DB8B8");
 
 // 0x71003DB8B8
-bool Equal3DB8B8(const Value3DB8B8* a, const Value3DB8B8* b) {
+bool Equal(const Value* a, const Value* b) {
     if ((a->mHasId != 0) != (b->mHasId != 0))
         return false;
     if (a->mHasId && a->mId == b->mId)

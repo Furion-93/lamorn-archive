@@ -1,13 +1,5 @@
 // Property block reader (tag, size, value; unknown tags are skipped). Names are guesses.
-#include "game/InputStream.h"
-
-struct StreamGuid {
-    u32 data1;
-    u16 data2;
-    u16 data3;
-    u8 data4[8];
-};
-void ReadGuid(StreamGuid* out, CInputStream* in) __asm__("Fn_7100144F8C");
+#include "stream/PropertyReaders.h"
 
 struct Properties37B400 {
     StreamGuid mUnk00;  // 0x00

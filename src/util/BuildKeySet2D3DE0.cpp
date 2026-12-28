@@ -16,41 +16,42 @@
 void Free(void* ptr);
 void* operator new[](size_t size, const char* tag, void* heap);
 
-struct KeyLess2D4AB0 {
+struct KeyLess {
     u8 mUnused;
     bool operator()(u32 a, u32 b) const { return a < b; }
 };
 
-struct Zip2D3DE0 {
+struct Zip {
     u32* key;
     u64* value;
 };
 
-[[gnu::always_inline]] inline bool ZipEq(const Zip2D3DE0& a, const Zip2D3DE0& b) {
+[[gnu::always_inline]] inline bool ZipEq(const Zip& a, const Zip& b) {
     return a.key == b.key || a.value == b.value;
 }
 
-struct ZipContainsPred2D3DE0 {
-    Zip2D3DE0* first;
-    Zip2D3DE0* last;
-    KeyLess2D4AB0* comp;
+struct ZipContainsPred {
+    Zip* first;
+    Zip* last;
+    KeyLess* comp;
 };
 
-void SortZip29F3B0(u32* first, u64* firstV, u32* last, u64* lastV) __asm__("_Z10Init29F3B0P9Obj29F3B0mPhS1_f");
-Zip2D3DE0 RemoveIfZip2D4A00(const Zip2D3DE0* first, const Zip2D3DE0* last, const ZipContainsPred2D3DE0* pred) __asm__(
+void SortZip(u32* first, u64* firstV, u32* last, u64* lastV) __asm__("_Z10Init29F3B0P9Obj29F3B0mPhS1_f");
+Zip RemoveIfZip(const Zip* first, const Zip* last, const ZipContainsPred* pred) __asm__(
     "_Z10Init2D4A00P9Obj2D4A00Phmf");
-Zip2D3DE0 UniqueZip2D4950(Zip2D3DE0 first, Zip2D3DE0 last) __asm__("_Z10Init2D4950P9Obj2D4950Phmm");
-void MergeNoBuf2D4AB0(u32* first, u64* firstVal, u32* middle, u64* middleVal, u32* last, u64* lastVal,
-                      s64 len1, s64 len2, KeyLess2D4AB0 comp);  // 0x71002D4AB0
+Zip UniqueZip(Zip first, Zip last) __asm__("_Z10Init2D4950P9Obj2D4950Phmm");
+void MergeNoBuf(u32* first, u64* firstVal, u32* middle, u64* middleVal, u32* last, u64* lastVal,
+                s64 len1, s64 len2, KeyLess comp)
+    __asm__("_Z16MergeNoBuf2D4AB0PjPmS_S0_S_S0_ll13KeyLess2D4AB0");  // 0x71002D4AB0
 
-struct KeyVec2D3DE0 {
+struct KeyVec {
     s32 mCount;     // 0x00
     s32 mCapacity;  // 0x04
     u32* mData;     // 0x08
 
 };
 
-struct ValueVec2D3DE0 {
+struct ValueVec {
     s32 mCount;     // 0x00
     s32 mCapacity;  // 0x04
     u64* mData;     // 0x08
@@ -67,59 +68,59 @@ template <typename T, typename V>
     v->mCount = i;  // cold
 }
 
-struct Value2D3DE0 {
+struct Value {
     u32 mA;  // 0x00
     u8 mB;   // 0x04
 };
 
-struct KeySet2D3DE0 {
+struct KeySet {
     u8 mPad00[8];
-    KeyVec2D3DE0 mKeys;      // 0x08
-    ValueVec2D3DE0 mValues;  // 0x18
-    u64 m28;                 // 0x28
-    s64 mSorted;             // 0x30
+    KeyVec mKeys;      // 0x08
+    ValueVec mValues;  // 0x18
+    u64 m28;           // 0x28
+    s64 mSorted;       // 0x30
 };
 
-u64 InsertKey2D47A4(KeySet2D3DE0* set, u32 key, const Value2D3DE0* value) __asm__("_Z9Get2D47A4P9Obj2D47A4mPhm");
+u64 InsertKey(KeySet* set, u32 key, const Value* value) __asm__("_Z9Get2D47A4P9Obj2D47A4mPhm");
 
-struct Name2D3DE0 {
+struct Name {
     const u8* mData;  // 0x00
     u64 m08;
     u64 mSize;        // 0x10
 };
 
-[[gnu::always_inline]] inline u32 FourCC2D3DE0(const Name2D3DE0& name) {
+[[gnu::always_inline]] inline u32 FourCC2D3DE0(const Name& name) {
     return NameFourCC(name.mData, name.mSize);
 }
 
-struct Elem2D3DE0 {
+struct Elem {
     u8 mPad00[0x18];
-    Name2D3DE0 mName;   // 0x18
-    Name2D3DE0 mName2;  // 0x30, only in the last group
+    Name mName;   // 0x18
+    Name mName2;  // 0x30, only in the last group
 };
-static_assert(sizeof(Elem2D3DE0) == 0x48);
+static_assert(sizeof(Elem) == 0x48);
 
-struct Group2D3DE0 {
-    s32 mCount;         // 0x00
-    s32 mCapacity;      // 0x04
-    Elem2D3DE0* mData;  // 0x08
+struct Group {
+    s32 mCount;     // 0x00
+    s32 mCapacity;  // 0x04
+    Elem* mData;    // 0x08
     u8 mPad10[0x10];
 };
 
-struct Source2D3DE0 {
+struct Source {
     u8 mPad00[0x18];
-    Group2D3DE0 mGroups[7];  // 0x18
+    Group mGroups[7];  // 0x18
 };
 
-extern const u32 kFixedKeys2D3DE0[165] __asm__("g_71013D0FB8");  // 0x71013D0FB8
+extern const u32 kFixedKeys[165] __asm__("g_71013D0FB8");  // 0x71013D0FB8
 
-void BuildKeySet2D3DE0(KeySet2D3DE0* set, const Source2D3DE0* src) __asm__("fn_71002D3DE0");
+void BuildKeySet2D3DE0(KeySet* set, const Source* src) __asm__("fn_71002D3DE0");
 
 // Not matching: 0xADC vs 0x9C4 bytes (the short-name FourCC paths and the unique loop are laid out differently).
 // equiv INCONCLUSIVE, 90 % covered: only weak stack leftovers next to the zip iterators (the frame differs);
 // 15 of 24 mutations caught, the rest inconclusive for the same reason.
 // 0x71002D3DE0
-void BuildKeySet2D3DE0(KeySet2D3DE0* set, const Source2D3DE0* src) {
+void BuildKeySet2D3DE0(KeySet* set, const Source* src) {
     s64 total = (s64)src->mGroups[0].mCount + src->mGroups[1].mCount + src->mGroups[2].mCount +
                 src->mGroups[3].mCount + src->mGroups[4].mCount + src->mGroups[5].mCount +
                 2 * (s64)src->mGroups[6].mCount + 165;
@@ -147,89 +148,89 @@ void BuildKeySet2D3DE0(KeySet2D3DE0* set, const Source2D3DE0* src) {
     }
 
     for (u32 i = 0; i < 165; i++) {
-        Value2D3DE0 v;
+        Value v;
         v.mA = 4;
         v.mB = 0;
-        InsertKey2D47A4(set, kFixedKeys2D3DE0[i], &v);
+        InsertKey(set, kFixedKeys[i], &v);
     }
     if (src->mGroups[0].mCount != 0) {
-        const Elem2D3DE0* e = src->mGroups[0].mData;
+        const Elem* e = src->mGroups[0].mData;
         do {
             u32 key = FourCC2D3DE0(e->mName);  // count 10000
-            Value2D3DE0 v;  // count 10000
+            Value v;  // count 10000
             v.mA = 4;  // count 10000
             v.mB = 0;  // count 10000
-            InsertKey2D47A4(set, key, &v);  // count 10000
+            InsertKey(set, key, &v);  // count 10000
             e++;  // count 10000
         } while (e != src->mGroups[0].mData + src->mGroups[0].mCount);  // count 10000
     }
     if (src->mGroups[1].mCount != 0) {
-        const Elem2D3DE0* e = src->mGroups[1].mData;
+        const Elem* e = src->mGroups[1].mData;
         do {
             u32 key = FourCC2D3DE0(e->mName);  // count 10000
-            Value2D3DE0 v;  // count 10000
+            Value v;  // count 10000
             v.mA = 4;  // count 10000
             v.mB = 0;  // count 10000
-            InsertKey2D47A4(set, key, &v);  // count 10000
+            InsertKey(set, key, &v);  // count 10000
             e++;  // count 10000
         } while (e != src->mGroups[1].mData + src->mGroups[1].mCount);  // count 10000
     }
     if (src->mGroups[2].mCount != 0) {
-        const Elem2D3DE0* e = src->mGroups[2].mData;
+        const Elem* e = src->mGroups[2].mData;
         do {
             u32 key = FourCC2D3DE0(e->mName);  // count 10000
-            Value2D3DE0 v;  // count 10000
+            Value v;  // count 10000
             v.mA = 4;  // count 10000
             v.mB = 0;  // count 10000
-            InsertKey2D47A4(set, key, &v);  // count 10000
+            InsertKey(set, key, &v);  // count 10000
             e++;  // count 10000
         } while (e != src->mGroups[2].mData + src->mGroups[2].mCount);  // count 10000
     }
     if (src->mGroups[3].mCount != 0) {
-        const Elem2D3DE0* e = src->mGroups[3].mData;
+        const Elem* e = src->mGroups[3].mData;
         do {
             u32 key = FourCC2D3DE0(e->mName);  // count 10000
-            Value2D3DE0 v;  // count 10000
+            Value v;  // count 10000
             v.mA = 4;  // count 10000
             v.mB = 0;  // count 10000
-            InsertKey2D47A4(set, key, &v);  // count 10000
+            InsertKey(set, key, &v);  // count 10000
             e++;  // count 10000
         } while (e != src->mGroups[3].mData + src->mGroups[3].mCount);  // count 10000
     }
     if (src->mGroups[4].mCount != 0) {
-        const Elem2D3DE0* e = src->mGroups[4].mData;
+        const Elem* e = src->mGroups[4].mData;
         do {
             u32 key = FourCC2D3DE0(e->mName);  // count 10000
-            Value2D3DE0 v;  // count 10000
+            Value v;  // count 10000
             v.mA = 4;  // count 10000
             v.mB = 0;  // count 10000
-            InsertKey2D47A4(set, key, &v);  // count 10000
+            InsertKey(set, key, &v);  // count 10000
             e++;  // count 10000
         } while (e != src->mGroups[4].mData + src->mGroups[4].mCount);  // count 10000
     }
     if (src->mGroups[5].mCount != 0) {
-        const Elem2D3DE0* e = src->mGroups[5].mData;
+        const Elem* e = src->mGroups[5].mData;
         do {
             u32 key = FourCC2D3DE0(e->mName);  // count 10000
-            Value2D3DE0 v;  // count 10000
+            Value v;  // count 10000
             v.mA = 4;  // count 10000
             v.mB = 0;  // count 10000
-            InsertKey2D47A4(set, key, &v);  // count 10000
+            InsertKey(set, key, &v);  // count 10000
             e++;  // count 10000
         } while (e != src->mGroups[5].mData + src->mGroups[5].mCount);  // count 10000
     }
     if (src->mGroups[6].mCount != 0) {
-        const Elem2D3DE0* e = src->mGroups[6].mData;
+        const Elem* e = src->mGroups[6].mData;
         do {
             u32 key = FourCC2D3DE0(e->mName);  // count 10000
-            Value2D3DE0 v;  // count 10000
+            Value v;  // count 10000
             v.mA = 4;  // count 10000
             v.mB = 0;  // count 10000
-            InsertKey2D47A4(set, key, &v);  // count 10000
+            InsertKey(set, key, &v);  // count 10000
             u32 key2 = FourCC2D3DE0(e->mName2);  // count 10000
             v.mA = 4;  // count 10000
             v.mB = 0;  // count 10000
-            InsertKey2D47A4(set, key2, &v);  // count 10000
+            InsertKey(set, key2, &v);  // count 10000
             e++;  // count 10000
         } while (e != src->mGroups[6].mData + src->mGroups[6].mCount);  // count 10000
     }
@@ -239,15 +240,15 @@ void BuildKeySet2D3DE0(KeySet2D3DE0* set, const Source2D3DE0* src) {
         return;
     u32* keys = set->mKeys.mData;
     if (set->mSorted == 0) {
-        Zip2D3DE0 begin = {keys, set->mValues.mData};
-        Zip2D3DE0 end = {keys + n, set->mValues.mData + set->mValues.mCount};
-        SortZip29F3B0(begin.key, begin.value, end.key, end.value);
+        Zip begin = {keys, set->mValues.mData};
+        Zip end = {keys + n, set->mValues.mData + set->mValues.mCount};
+        SortZip(begin.key, begin.value, end.key, end.value);
         // unique by key
-        Zip2D3DE0 newEnd = end;
+        Zip newEnd = end;
         if (!ZipEq(begin, end)) {
-            Zip2D3DE0 result = begin;
-            Zip2D3DE0 first = begin;
-            KeyLess2D4AB0 comp;
+            Zip result = begin;
+            Zip first = begin;
+            KeyLess comp;
 #pragma nounroll
             for (;;) {
                 first = {first.key + 1, first.value + 1};
@@ -268,16 +269,16 @@ void BuildKeySet2D3DE0(KeySet2D3DE0* set, const Source2D3DE0* src) {
         EraseTail(&set->mValues, begin.value + count, end.value);
         set->mSorted = count;
     } else {  // cold
-        Zip2D3DE0 begin = {keys, set->mValues.mData};  // cold
-        Zip2D3DE0 mid = {begin.key + set->mSorted, begin.value + set->mSorted};  // cold
-        Zip2D3DE0 end = {keys + n, set->mValues.mData + set->mValues.mCount};  // cold
-        KeyLess2D4AB0 comp;  // cold
-        ZipContainsPred2D3DE0 pred = {&begin, &mid, &comp};  // cold
-        Zip2D3DE0 newEnd = RemoveIfZip2D4A00(&mid, &end, &pred);  // cold
-        SortZip29F3B0(mid.key, mid.value, newEnd.key, newEnd.value);  // cold
-        newEnd = UniqueZip2D4950(mid, newEnd);  // cold
-        MergeNoBuf2D4AB0(begin.key, begin.value, mid.key, mid.value, newEnd.key, newEnd.value,  // cold
-                         mid.key - begin.key, newEnd.key - mid.key, comp);  // cold
+        Zip begin = {keys, set->mValues.mData};  // cold
+        Zip mid = {begin.key + set->mSorted, begin.value + set->mSorted};  // cold
+        Zip end = {keys + n, set->mValues.mData + set->mValues.mCount};  // cold
+        KeyLess comp;  // cold
+        ZipContainsPred pred = {&begin, &mid, &comp};  // cold
+        Zip newEnd = RemoveIfZip(&mid, &end, &pred);  // cold
+        SortZip(mid.key, mid.value, newEnd.key, newEnd.value);  // cold
+        newEnd = UniqueZip(mid, newEnd);  // cold
+        MergeNoBuf(begin.key, begin.value, mid.key, mid.value, newEnd.key, newEnd.value,  // cold
+                   mid.key - begin.key, newEnd.key - mid.key, comp);  // cold
         s64 count = newEnd.key - begin.key;  // cold
         EraseTail(&set->mKeys, begin.key + count, end.key);  // cold
         EraseTail(&set->mValues, begin.value + count, end.value);  // cold

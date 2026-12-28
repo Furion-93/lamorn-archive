@@ -22,15 +22,16 @@ EntityBase* FindAliveEntity31DF70(EntityTable* table, u64 handle) {
 #include "unk/ParamSet.h"
 #include "util/Opaque.h"
 
-u32 GetEntityParamId8217B0(u64 handle, EntityTable* table);  // 0x71008217B0
+u32 GetEntityParamId(u64 handle, EntityTable* table)
+    __asm__("_Z22GetEntityParamId8217B0mP11EntityTable");  // 0x71008217B0
 
 // 0x71008217B0
-[[gnu::cold]] u32 GetEntityParamId8217B0(u64 handle, EntityTable* table) {
+[[gnu::cold]] u32 GetEntityParamId(u64 handle, EntityTable* table) {
     EntityBase* e;
     if ((u32)handle == 0xFFFFFFFF || !(e = table->mEntries[handle & 0x1FFFF].mEntity) ||
         e->mHandle != (u32)handle || (e->mFlags & 6) != 2)
         return 0xFFFFFFFF;
-    const ParamSet* params = *(ParamSet**)((u8*)e + 0x20);
+    const ParamSet* params = e->mParams;
     const u32* id = &kParamDefault;
     if (params)
         id = &params->mUnk18;  // cold
@@ -38,15 +39,21 @@ u32 GetEntityParamId8217B0(u64 handle, EntityTable* table);  // 0x71008217B0
 }
 
 // --- a typed value (kind 4) from a slot list, or from the linked entity's level table
-extern const u32 kLevelValues6374C0[] __asm__("g_71013CFE44");
+extern const u32 kLevelValues[] __asm__("g_71013CFE44");
 
-struct TypedValue6374C0 {
+// type 0xA60A6693
+struct LevelEntity {
+    u8 _00[0xD8];
+    s32 mLevel;  // 0xD8
+};
+
+struct TypedValue {
     u32 mValue;
     u32 mKind;
 
-    TypedValue6374C0() {}
-    TypedValue6374C0(u32 value, u32 kind) : mValue(value), mKind(kind) {}
-    TypedValue6374C0(const TypedValue6374C0& other) : mValue(other.mValue), mKind(other.mKind) {}
+    TypedValue() {}
+    TypedValue(u32 value, u32 kind) : mValue(value), mKind(kind) {}
+    TypedValue(const TypedValue& other) : mValue(other.mValue), mKind(other.mKind) {}
 };
 
 struct SlotValue6374C0 {
@@ -58,25 +65,26 @@ struct Owner6374C0 {
     u8 mUnk00[0x5C];
     u32 mLinked;  // 0x5C, entity handle
 
-    [[gnu::noinline]] TypedValue6374C0 GetValue(EntityWorld* world, const SlotValue6374C0* slots, u32 index) const;  // 0x71006374C0
+    // 0x71006374C0
+    [[gnu::noinline]] TypedValue GetValue(EntityWorld* world, const SlotValue6374C0* slots, u32 index) const;
 };
 
 // 0x71006374C0
-TypedValue6374C0 Owner6374C0::GetValue(EntityWorld* world, const SlotValue6374C0* slots, u32 index) const {  // hot
+TypedValue Owner6374C0::GetValue(EntityWorld* world, const SlotValue6374C0* slots, u32 index) const {  // hot
     u32 value = slots[index].mValue;
     if (value == 0) {
         EntityBase* e = FindTypedEntityOnce(world, mLinked, 0xA60A6693);
-        value = e ? kLevelValues6374C0[*(s32*)((u8*)e + 0xD8)] : 1;
+        value = e ? kLevelValues[((LevelEntity*)e)->mLevel] : 1;
     }
     return {value, 4};
 }
 
 // a list of up to 8 typed values with its count in front (the slot list GetValue reads, as raw words)
-struct ValueList6374C0 {
+struct ValueList {
     s32 mCount;
-    TypedValue6374C0 mItems[8];  // 0x04
+    TypedValue mItems[8];  // 0x04
 
-    ValueList6374C0(const ValueList6374C0& other) : mCount(other.mCount) {
+    ValueList(const ValueList& other) : mCount(other.mCount) {
         // field by field (no memcpy)
 #pragma nounroll
         for (s64 i = 0; i != mCount; i++) {
@@ -86,14 +94,15 @@ struct ValueList6374C0 {
     }
 };
 
-struct TaggedValueList6374C0 {
+struct TaggedValueList {
     u32 mTag;
-    ValueList6374C0 mList;  // 0x04
+    ValueList mList;  // 0x04
 
-    TaggedValueList6374C0(u32 tag, const ValueList6374C0& list) : mTag(tag), mList(list) {}
+    TaggedValueList(u32 tag, const ValueList& list) : mTag(tag), mList(list) {}
 };
 
-TaggedValueList6374C0 WithLinkedValueBD5C80(const Owner6374C0* self, EntityWorld* world, u32 tag, const TaggedValueList6374C0* list);  // 0x7100BD5C80
+TaggedValueList WithLinkedValue(const Owner6374C0* self, EntityWorld* world, u32 tag, const TaggedValueList* list)
+    __asm__("_Z21WithLinkedValueBD5C80PK11Owner6374C0P11EntityWorldjPK21TaggedValueList6374C0");  // 0x7100BD5C80
 
 // a copy of the list (of a tagged list) whose second value is replaced by the owner's value for slot 1 (read from the list
 // itself, as GetValue's slots), tagged; GetValue is in this file, so its slot pointer is known to be only
@@ -101,10 +110,10 @@ TaggedValueList6374C0 WithLinkedValueBD5C80(const Owner6374C0* self, EntityWorld
 // the local, a pointer loop into the result, with the local's count loaded again before the call);
 // here both are the same copy constructor and the count stays in a register.
 // 0x7100BD5C80
-TaggedValueList6374C0 WithLinkedValueBD5C80(const Owner6374C0* self, EntityWorld* world, u32 tag, const TaggedValueList6374C0* list) {
-    ValueList6374C0 copy(list->mList);
+TaggedValueList WithLinkedValue(const Owner6374C0* self, EntityWorld* world, u32 tag, const TaggedValueList* list) {
+    ValueList copy(list->mList);
     copy.mItems[1] = self->GetValue(world, (const SlotValue6374C0*)&copy, 1);
-    return TaggedValueList6374C0(tag, copy);
+    return TaggedValueList(tag, copy);
 }
 
 EntityBase* FindParamEntity7469D0(const ParamSet* p, EntityWorld* world);  // 0x71007469D0
@@ -120,24 +129,25 @@ EntityBase* FindParamEntity7469D0(const ParamSet* p, EntityWorld* world) {  // h
     return e;
 }
 
-struct HandleOwner7BEFA4 {
+struct HandleOwner {
     u8 mUnk00[0x1060];
     u32 mHandle;  // 0x1060
 };
 
-EntityBase* FindLinkedEntity7BEFA4(const HandleOwner7BEFA4* owner, EntityWorld* world);  // 0x71007BEFA4
+EntityBase* FindLinkedEntity(const HandleOwner* owner, EntityWorld* world)
+    __asm__("_Z22FindLinkedEntity7BEFA4PK17HandleOwner7BEFA4P11EntityWorld");  // 0x71007BEFA4
 
 // the alive entity whose handle the parameter set of the owner's alive entity stores under 0x2871BE2A
 // (M: the key lookup selects the default with csel; the original keeps the GetSel branches, as in the
 // gen_params loaders)
 // 0x71007BEFA4
-EntityBase* FindLinkedEntity7BEFA4(const HandleOwner7BEFA4* owner, EntityWorld* world) {
+EntityBase* FindLinkedEntity(const HandleOwner* owner, EntityWorld* world) {
     u32 handle = owner->mHandle;
     EntityBase* e;
     if (handle == 0xFFFFFFFF || !(e = world->mEntries[handle & 0x1FFFF].mEntity) || e->mHandle != handle ||
         (e->mFlags & 6) != 2)
         return nullptr;
-    const ParamSet* params = *(ParamSet**)((u8*)e + 0x20);
+    const ParamSet* params = e->mParams;
     if (!params)
         return nullptr;
     handle = params->GetSel(0x2871BE2A);

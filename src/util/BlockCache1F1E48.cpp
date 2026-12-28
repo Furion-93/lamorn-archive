@@ -1,124 +1,125 @@
-// Reads bytes of a file through a small LRU cache of loaded blocks (list at +0x50, most recent first):
-// a cached block that overlaps the range gives its part and moves to the front; otherwise the least
-// recent block is loaded again through the callback (at the range's offset rounded down to the block
-// size at +0x48), put in front, and the range is looked up once more. -> 0, 4 when nothing overlaps,
-// or the callback's error (5 counts as success). Names are guesses.
+// Reads from a file through a cache of a few blocks, the one used last in front. When no block has the start of what is
+// wanted, the block that was not used for the longest time is filled anew from the file. What a block has may be less
+// than what is wanted. Returns 0, or 4 when the file has nothing there, or the error of reading. Names are guesses.
 #include "types.h"
 
 void CopyMemory(void* dst, const void* src, size_t size);  // 0x7100022260
 
-struct Block1F1E48 {
-    Block1F1E48* mPrev;  // 0x00
-    Block1F1E48* mNext;  // 0x08
+enum : u8 { kReadOk = 0, kNothingThere = 4, kEndOfFile = 5 };  // kEndOfFile is no error (a guess at its meaning)
+enum : u64 { kNoFile = ~0ull };
+
+struct CachedBlock {
+    CachedBlock* mPrev;  // 0x00
+    CachedBlock* mNext;  // 0x08
     u8* mData;           // 0x10
     u64 mCapacity;       // 0x18
     u64 mFile;           // 0x20
-    u64 mOffset;         // 0x28
+    u64 mOffset;         // 0x28, in the file
     u64 mSize;           // 0x30
+
+    [[gnu::always_inline]] void Set(u64 file, u64 offset, u64 size) {
+        mFile = file;
+        mOffset = offset;
+        mSize = size;
+    }
 };
 
-struct BlockList1F1E48 {
-    Block1F1E48* mHead;  // 0x00
-    Block1F1E48* mTail;  // 0x08
+struct CachedBlockList {
+    CachedBlock* mHead;  // 0x00
+    CachedBlock* mTail;  // 0x08
     u64 mCount;          // 0x10
 
-    void Remove(Block1F1E48* b) {
-        if (mHead == b)
-            mHead = b->mNext;
-        if (mTail == b)
-            mTail = b->mPrev;
+    void Remove(CachedBlock* block) {
+        if (mHead == block)
+            mHead = block->mNext;
+        if (mTail == block)
+            mTail = block->mPrev;
         --mCount;
-        if (b->mPrev)
-            b->mPrev->mNext = b->mNext;
-        if (b->mNext)
-            b->mNext->mPrev = b->mPrev;
-        b->mPrev = nullptr;
-        b->mNext = nullptr;
+        if (block->mPrev)
+            block->mPrev->mNext = block->mNext;
+        if (block->mNext)
+            block->mNext->mPrev = block->mPrev;
+        block->mPrev = nullptr;
+        block->mNext = nullptr;
     }
 
-    void PushFront(Block1F1E48* b) {
-        Block1F1E48* head = mHead;
-        b->mPrev = nullptr;
-        b->mNext = head;
+    void PushFront(CachedBlock* block) {
+        CachedBlock* head = mHead;
+        block->mPrev = nullptr;
+        block->mNext = head;
         if (head)
-            head->mPrev = b;
+            head->mPrev = block;
         ++mCount;
         if (mHead == head)
-            mHead = b;
+            mHead = block;
         if (!mTail)
-            mTail = b;
+            mTail = block;
     }
 };
 
-void PushBack1F2110(BlockList1F1E48* list, Block1F1E48* b) __asm__(
+void PushBack(CachedBlockList* list, CachedBlock* block) __asm__(
     "_Z22LinkListPushBack1F2110P14LinkList1F2110P14LinkNode1F2110");  // 0x71001F2110
 
-using Load1F1E48 = u8 (*)(u64* loaded, u64 offset, u8* data, u64 capacity, void* ctx);
+using ReadBlockFn = u8 (*)(u64* outSize, u64 offset, u8* data, u64 capacity, void* context);
 
-struct Cache1F1E48 {
+struct BlockCache {
     u8 _00[0x48];
-    u64 mBlockSize;         // 0x48
-    BlockList1F1E48 mList;  // 0x50
+    u64 mBlockSize;           // 0x48, a power of two
+    CachedBlockList mBlocks;  // 0x50
 };
 
-u8 Read1F1E48(Cache1F1E48* self, u64* read, u64 file, u64 offset, u8* dst, u64 size, Load1F1E48 load, void* ctx);
+u8 ReadThroughCache(BlockCache* self, u64* outSize, u64 file, u64 offset, u8* dst, u64 size, ReadBlockFn readBlock,
+                    void* context) __asm__("_Z10Read1F1E48P11Cache1F1E48PmmmPhmPFhS1_mS2_mPvES3_");
 
 // 0x71001F1E48
-u8 Read1F1E48(Cache1F1E48* self, u64* read, u64 file, u64 offset, u8* dst, u64 size, Load1F1E48 load,
-              void* ctx) {  // cold
+u8 ReadThroughCache(BlockCache* self, u64* outSize, u64 file, u64 offset, u8* dst, u64 size, ReadBlockFn readBlock,
+                    void* context) {  // cold
     u64 end = offset + size;  // cold
-    for (Block1F1E48* b = self->mList.mHead; b; b = b->mNext) {  // cold
-        if (b->mFile != file)  // cold
+    for (CachedBlock* block = self->mBlocks.mHead; block; block = block->mNext) {  // cold
+        if (block->mFile != file)  // cold
             continue;
-        u64 lo = b->mOffset > offset ? b->mOffset : offset;
-        u64 bend = b->mOffset + b->mSize;
-        u64 hi = end < bend ? end : bend;
-        if (hi > lo) {
-            u64 n = hi - lo;  // cold
-            CopyMemory(dst + (lo - offset), b->mData + (lo - b->mOffset), n);  // cold
-            *read = n;  // cold
-            self->mList.Remove(b);  // cold
-            self->mList.PushFront(b);  // cold
-            return 0;  // cold
+        u64 from = block->mOffset > offset ? block->mOffset : offset;
+        u64 blockEnd = block->mOffset + block->mSize;
+        u64 to = end < blockEnd ? end : blockEnd;
+        if (to > from) {
+            u64 count = to - from;  // cold
+            CopyMemory(dst + (from - offset), block->mData + (from - block->mOffset), count);  // cold
+            *outSize = count;  // cold
+            self->mBlocks.Remove(block);  // cold
+            self->mBlocks.PushFront(block);  // cold
+            return kReadOk;  // cold
         }
     }
-    *read = 0;
-    Block1F1E48* b = self->mList.mTail;
-    self->mList.Remove(b);
+    *outSize = 0;
+    CachedBlock* oldest = self->mBlocks.mTail;
+    self->mBlocks.Remove(oldest);
     u64 loaded = 0;
     u64 start = offset & -self->mBlockSize;
-    u8 r = load(&loaded, start, b->mData, b->mCapacity, ctx);
-    bool ok = r == 0 || r == 5;
-    if (ok) {
-        b->mFile = file;
-        b->mOffset = start;
-        b->mSize = loaded;
-    } else {
-        b->mFile = (u64)-1;
-        b->mOffset = 0;
-        b->mSize = 0;
+    u8 result = readBlock(&loaded, start, oldest->mData, oldest->mCapacity, context);
+    bool isLoaded = result == kReadOk || result == kEndOfFile;
+    if (isLoaded)
+        oldest->Set(file, start, loaded);
+    else
+        oldest->Set(kNoFile, 0, 0);
+    if (!isLoaded) {
+        oldest->Set(kNoFile, 0, 0);
+        PushBack(&self->mBlocks, oldest);
+        return result;
     }
-    if (!ok) {
-        b->mFile = (u64)-1;
-        b->mOffset = 0;
-        b->mSize = 0;
-        PushBack1F2110(&self->mList, b);
-        return r;
-    }
-    self->mList.PushFront(b);  // cold
-    for (Block1F1E48* c = self->mList.mHead; c; c = c->mNext) {  // cold
-        if (c->mFile != file)  // cold
+    self->mBlocks.PushFront(oldest);  // cold
+    for (CachedBlock* block = self->mBlocks.mHead; block; block = block->mNext) {  // cold
+        if (block->mFile != file)  // cold
             continue;
-        u64 lo = c->mOffset > offset ? c->mOffset : offset;
-        u64 cend = c->mOffset + c->mSize;
-        u64 hi = end < cend ? end : cend;
-        if (hi > lo) {
-            u64 n = hi - lo;
-            CopyMemory(dst + (lo - offset), c->mData + (lo - c->mOffset), n);
-            *read = n;
-            return 0;
+        u64 from = block->mOffset > offset ? block->mOffset : offset;
+        u64 blockEnd = block->mOffset + block->mSize;
+        u64 to = end < blockEnd ? end : blockEnd;
+        if (to > from) {
+            u64 count = to - from;
+            CopyMemory(dst + (from - offset), block->mData + (from - block->mOffset), count);
+            *outSize = count;
+            return kReadOk;
         }
     }
-    *read = 0;
-    return 4;
+    *outSize = 0;
+    return kNothingThere;
 }

@@ -1,25 +1,16 @@
-// Property block loader (u16 count, then id, size, value; unknown ids are skipped). Names are
-// guesses.
-#include "game/InputStream.h"
-
-void ReadBool(bool* out, CInputStream* in);  // 0x7100206710
-struct LooseDataScope;
-void ReadProperty(f32* value, CInputStream& in, const LooseDataScope& scope);  // 0x7100226690
-struct StreamVec3 {
-    u32 x, y, z;
-};
-void ReadVector3(StreamVec3* out, CInputStream* in);  // 0x710011F49C
+// Property block loader (u16 count, then id, size, value; unknown ids are skipped). Names are guesses.
+#include "stream/PropertyReaders.h"
 
 struct PropsBED96C {
     u8 _00[0x8];
     StreamVec3 mUnk08;  // 0x08
-    f32 mUnk14;  // 0x14
-    bool mUnk18;  // 0x18
-    bool mUnk19;  // 0x19
-    bool mUnk1A;  // 0x1A
-    bool mUnk1B;  // 0x1B
-    bool mUnk1C;  // 0x1C
-    bool mUnk1D;  // 0x1D
+    f32 mUnk14;         // 0x14
+    bool mUnk18;        // 0x18
+    bool mUnk19;        // 0x19
+    bool mUnk1A;        // 0x1A
+    bool mUnk1B;        // 0x1B
+    bool mUnk1C;        // 0x1C
+    bool mUnk1D;        // 0x1D
 
     void Load(CInputStream& in, const LooseDataScope& scope);  // 0x7100BED96C
 };
@@ -40,7 +31,7 @@ void PropsBED96C::Load(CInputStream& in, const LooseDataScope& scope) {
             ReadBool(&mUnk1A, &in);
             break;
         case 0xB596284F:
-            ReadProperty(&mUnk14, in, scope);
+            ReadFloat(&mUnk14, in, scope);
             break;
         case 0xEE2016DC:
             ReadBool(&mUnk1D, &in);
@@ -51,7 +42,7 @@ void PropsBED96C::Load(CInputStream& in, const LooseDataScope& scope) {
         case 0x64BCC78B:
             {
                 StreamVec3 value;
-                ReadVector3(&value, &in);
+                ReadVec3(&value, in);
                 mUnk08 = value;
             }
             break;

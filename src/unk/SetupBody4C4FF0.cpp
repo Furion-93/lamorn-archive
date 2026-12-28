@@ -7,125 +7,125 @@
 // Called from Fn_71004C3BC8. Names are guesses.
 // M: equiv REAL-EQUAL on tools/synth/SetupBody4C4FF0.py (--real --no-step-in), 98 % covered.
 
-struct FieldDesc4C4FF0 {
+struct FieldDesc {
     u16 mType : 5;
     u16 mRest : 11;
     u16 mSize;
     u16 mKind;
 };
 
-struct Slot4C4FF0 {
+struct Slot {
     u16 mType : 5;
     u16 mRest : 11;
     u16 mSize;
 };
 
-struct Comp4C4FF0;
+struct Comp;
 
-struct Part4C4FF0;
+struct Part;
 
-struct PartRef4C4FF0 {
-    PartRef4C4FF0(Part4C4FF0* p);
-    PartRef4C4FF0(const PartRef4C4FF0& other);
-    ~PartRef4C4FF0();
+struct PartRef {
+    PartRef(Part* p);
+    PartRef(const PartRef& other);
+    ~PartRef();
 
-    Part4C4FF0* mPtr;
+    Part* mPtr;
 };
 
-struct Part4C4FF0 {
+struct Part {
     virtual void V00();
     virtual void Destroy();  // +0x08
     virtual void V10();
     virtual void V18();
     virtual void V20();
-    virtual Part4C4FF0* Make(Comp4C4FF0* comp);  // +0x28
+    virtual Part* Make(Comp* comp);  // +0x28
     virtual void V30();
     virtual void V38();
-    virtual void OnAttach(Comp4C4FF0* comp);  // +0x40
-    virtual void Append(const PartRef4C4FF0& part);  // +0x48
+    virtual void OnAttach(Comp* comp);  // +0x40
+    virtual void Append(const PartRef& part);  // +0x48
 
     u8 _08[0x28 - 0x08];
     s32 mRefs;  // 0x28
     u8 _2C[0x38 - 0x2C];
-    Part4C4FF0* mNext;  // 0x38
+    Part* mNext;  // 0x38
 };
 
-inline PartRef4C4FF0::PartRef4C4FF0(Part4C4FF0* p) : mPtr(p) {
+inline PartRef::PartRef(Part* p) : mPtr(p) {
     if (mPtr)
         __atomic_add_fetch(&mPtr->mRefs, 1, __ATOMIC_SEQ_CST);
 }
 
-inline PartRef4C4FF0::PartRef4C4FF0(const PartRef4C4FF0& other) : mPtr(other.mPtr) {
+inline PartRef::PartRef(const PartRef& other) : mPtr(other.mPtr) {
     if (mPtr)
         __atomic_add_fetch(&mPtr->mRefs, 1, __ATOMIC_SEQ_CST);
 }
 
-inline PartRef4C4FF0::~PartRef4C4FF0() {
+inline PartRef::~PartRef() {
     if (mPtr && __atomic_sub_fetch(&mPtr->mRefs, 1, __ATOMIC_SEQ_CST) == 0)
         mPtr->Destroy();
 }
 
-struct PartList4C4FF0 {
+struct PartList {
     s32 mCount;
-    Part4C4FF0** mItems;  // 0x08
+    Part** mItems;  // 0x08
 };
 
-struct LayoutA4C4FF0 {
+struct LayoutA {
     u8 mCount;
     u8 _01[0x06 - 0x01];
     u16 mDataOff;      // 0x06
     u16 mDefaultsOff;  // 0x08
     u8 _0A[0x18 - 0x0A];
-    FieldDesc4C4FF0 mFields[1];  // 0x18
+    FieldDesc mFields[1];  // 0x18
 };
 
-struct Words4C4FF0 {
+struct Words {
     u8 _00[0x10];
     u32 mWords[1];  // 0x10
 };
 
-struct LayoutB4C4FF0 {
+struct LayoutB {
     u16 mCount;
     u16 mWordCount;  // 0x02
     u8 _04[0x0E - 0x04];
     s8 mFlag;  // 0x0E
     u8 _0F;
-    FieldDesc4C4FF0* mFields;  // 0x10
-    Words4C4FF0* mWords;       // 0x18
+    FieldDesc* mFields;  // 0x10
+    Words* mWords;       // 0x18
     u8 _20[0x38 - 0x20];
     const u8* mCode;  // 0x38
 };
 
-struct LayoutC4C4FF0 {
+struct LayoutC {
     u16 mCount;
     u8 _02[0x10 - 0x02];
-    PartList4C4FF0* mParts;  // 0x10
-    FieldDesc4C4FF0 mFields[1];  // 0x18
+    PartList* mParts;      // 0x10
+    FieldDesc mFields[1];  // 0x18
 };
 
-struct IdValue4C4FF0 {
+struct IdValue {
     u16 mId;
     u32 mValue;  // 0x04
 };
 
-struct Desc4C4FF0 {
+struct Desc {
     u8 _00[0x08];
-    const s16* mSign;      // 0x08
-    LayoutA4C4FF0* mA;     // 0x10
-    LayoutB4C4FF0* mB;     // 0x18
+    const s16* mSign;  // 0x08
+    LayoutA* mA;       // 0x10
+    LayoutB* mB;       // 0x18
     u8 _20[0x28 - 0x20];
-    LayoutC4C4FF0* mC;     // 0x28
+    LayoutC* mC;  // 0x28
     u8 _30[0x3B - 0x30];
-    u8 mIdCount;           // 0x3B
+    u8 mIdCount;  // 0x3B
     u8 _3C[0x50 - 0x3C];
-    IdValue4C4FF0* mIds;   // 0x50
+    IdValue* mIds;  // 0x50
 };
 
 struct Info4C4FF0 {
     const u8* mCode0;  // 0x00
     const u8* mCode1;  // 0x08
     u8 _10[0x20 - 0x10];
-    Part4C4FF0* mHead;  // 0x20
+    Part* mHead;  // 0x20
 };
 
 struct Body4C4FF0 {
@@ -146,22 +146,31 @@ struct Body4C4FF0 {
     Info4C4FF0* Info() { return (Info4C4FF0*)((u8*)this + mInfo); }
 };
 
-struct Comp4C4FF0 {
+struct Comp {
     u8 _00[0x08];
-    Desc4C4FF0* mDesc;  // 0x08
+    Desc* mDesc;  // 0x08
     u8 _10[0x16 - 0x10];
     u16 mBody;  // 0x16
 
     Body4C4FF0* Body() { return (Body4C4FF0*)((u8*)this + mBody); }
 };
 
+// in front of the slots that the init programs work on (the first block has only 0x20 bytes of it)
+struct ProgramHead {
+    Comp* mComp;  // 0x00
+    u8 _08[8];
+    u8* mData;   // 0x10
+    u64 mUnk18;  // 0x18
+    u64 mUnk20;  // 0x20
+};
+
 typedef const u8* (*Op4C4FF0)(const u8* pc, u8* a, u8* b);
-extern Op4C4FF0 const gOpsA4C4FF0[] __asm__("g_71017B3A98");
-extern Op4C4FF0 const gOpsB4C4FF0[] __asm__("g_71017B3B48");
+extern Op4C4FF0 const gOpsA[] __asm__("g_71017B3A98");
+extern Op4C4FF0 const gOpsB[] __asm__("g_71017B3B48");
 
-void SetupBody4C4FF0(Body4C4FF0* self, Comp4C4FF0* comp) __asm__("Fn_71004C4FF0");  // 0x71004C4FF0
+void SetupBody(Body4C4FF0* self, Comp* comp) __asm__("Fn_71004C4FF0");  // 0x71004C4FF0
 
-[[gnu::always_inline]] static inline void Run4C4FF0(Op4C4FF0 const* ops, const u8* pc, u8* a, u8* b) {
+[[gnu::always_inline]] static inline void Run(Op4C4FF0 const* ops, const u8* pc, u8* a, u8* b) {
     #pragma nounroll
     while (pc) {
         u8 op = *pc++;
@@ -171,7 +180,7 @@ void SetupBody4C4FF0(Body4C4FF0* self, Comp4C4FF0* comp) __asm__("Fn_71004C4FF0"
 
 // a block of `head` bytes, a pointer per field, then the slots
 template <u32 Head>
-[[gnu::always_inline]] static inline u8* BuildSlots4C4FF0(const FieldDesc4C4FF0* fields, u64 count) {
+[[gnu::always_inline]] static inline u8* BuildSlots(const FieldDesc* fields, u64 count) {
     s32 size = 0;
     #pragma nounroll
     for (u64 i = 0; i < count; i++)
@@ -179,20 +188,20 @@ template <u32 Head>
     size += count * 8 + Head;
     u8* block = (u8*)AllocTagged(size, 0, 1, 8, "NA(0)", "uint8");
     __builtin_memset(block, 0, size);
-    Slot4C4FF0** table = (Slot4C4FF0**)(block + Head);
-    Slot4C4FF0* slot = (Slot4C4FF0*)(block + Head + count * 8);
+    Slot** table = (Slot**)(block + Head);
+    Slot* slot = (Slot*)(block + Head + count * 8);
     #pragma nounroll
     for (u64 i = 0; i < count; i++) {
         slot->mType = fields[i].mType;
         slot->mRest = fields[i].mRest;
         slot->mSize = fields[i].mSize;
         table[i] = slot;
-        slot = (Slot4C4FF0*)((u8*)slot + fields[i].mSize + 4);
+        slot = (Slot*)((u8*)slot + fields[i].mSize + 4);
     }
     return block;
 }
 
-static inline u32 FindId4C4FF0(const LayoutB4C4FF0* b) {
+static inline u32 FindId(const LayoutB* b) {
     #pragma nounroll
     for (u32 i = 0; i < b->mWordCount; i++) {
         u32 w = b->mWords->mWords[i];
@@ -202,14 +211,14 @@ static inline u32 FindId4C4FF0(const LayoutB4C4FF0* b) {
     return 0xFFFFFFFF;
 }
 
-static inline void Attach4C4FF0(Comp4C4FF0* comp, PartRef4C4FF0 part) {
+static inline void Attach(Comp* comp, PartRef part) {
     Info4C4FF0* info = comp->Body()->Info();
     if (!info->mHead) {
         info->mHead = part.mPtr;
         if (part.mPtr)
             __atomic_add_fetch(&part.mPtr->mRefs, 1, __ATOMIC_SEQ_CST);
     } else {
-        Part4C4FF0* last = info->mHead;
+        Part* last = info->mHead;
         #pragma nounroll
         while (last->mNext)
             last = last->mNext;
@@ -218,18 +227,18 @@ static inline void Attach4C4FF0(Comp4C4FF0* comp, PartRef4C4FF0 part) {
 }
 
 // 0x71004C4FF0
-void SetupBody4C4FF0(Body4C4FF0* self, Comp4C4FF0* comp) {
-    Desc4C4FF0* desc = comp->mDesc;
+void SetupBody(Body4C4FF0* self, Comp* comp) {
+    Desc* desc = comp->mDesc;
     Info4C4FF0* info = self->Info();
-    LayoutC4C4FF0* c = desc->mC;
-    LayoutA4C4FF0* a = desc->mA;
-    LayoutB4C4FF0* b = desc->mB;
+    LayoutC* c = desc->mC;
+    LayoutA* a = desc->mA;
+    LayoutB* b = desc->mB;
     if (*desc->mSign >= 0)
         self->mFlagsB &= ~4u;
     if (!c && b->mFlag < 0 && !info->mHead)
         self->mFlagsB &= ~0x100u;
 
-    self->mSlots[0] = BuildSlots4C4FF0<0>(a->mFields, a->mCount);
+    self->mSlots[0] = BuildSlots<0>(a->mFields, a->mCount);
     const u64* defaults = (const u64*)((u8*)a + a->mDefaultsOff);
     self->mMask = 0;
     #pragma nounroll
@@ -254,29 +263,29 @@ void SetupBody4C4FF0(Body4C4FF0* self, Comp4C4FF0* comp) {
     self->mMask = mask & ~bits;
     self->mSlots[1] = (u8*)a + a->mDataOff;
 
-    u8* block = BuildSlots4C4FF0<0x20>(a->mFields, a->mCount);
+    u8* block = BuildSlots<0x20>(a->mFields, a->mCount);
     self->mSlots[2] = block + 0x20;
-    *(Comp4C4FF0**)block = comp;
-    *(u8**)(block + 0x10) = (u8*)a + a->mDataOff;
+    ((ProgramHead*)block)->mComp = comp;
+    ((ProgramHead*)block)->mData = (u8*)a + a->mDataOff;
     ((u8**)self->mSlots[2])[-1] = block;
 
-    block = BuildSlots4C4FF0<0x30>(b->mFields, b->mCount);
+    block = BuildSlots<0x30>(b->mFields, b->mCount);
     self->mSlots[3] = block + 0x30;
-    *(Comp4C4FF0**)block = comp;
-    *(u64*)(block + 0x18) = 0;
-    *(u64*)(block + 0x20) = 0;
-    *(u8**)(block + 0x10) = (u8*)a + a->mDataOff;
+    ((ProgramHead*)block)->mComp = comp;
+    ((ProgramHead*)block)->mUnk18 = 0;
+    ((ProgramHead*)block)->mUnk20 = 0;
+    ((ProgramHead*)block)->mData = (u8*)a + a->mDataOff;
     ((u8**)self->mSlots[3])[-1] = block;
 
     if (c) {
         u32 slot = self->mSlot;
-        self->mSlots[slot] = BuildSlots4C4FF0<0x18>(c->mFields, c->mCount) + 0x18;
+        self->mSlots[slot] = BuildSlots<0x18>(c->mFields, c->mCount) + 0x18;
     }
 
-    u32 id = FindId4C4FF0(b);
+    u32 id = FindId(b);
     if (id != 0xFFFFFFFF && (id & 0x20000000)) {
         self->mId = id;
-        Desc4C4FF0* d = comp->mDesc;
+        Desc* d = comp->mDesc;
         #pragma nounroll
         for (u32 i = 0; i < d->mIdCount; i++) {
             if (d->mIds[i].mId == (u16)id) {
@@ -288,22 +297,22 @@ void SetupBody4C4FF0(Body4C4FF0* self, Comp4C4FF0* comp) {
     }
 
     if (const u8* code = b->mCode)
-        Run4C4FF0(gOpsA4C4FF0, code, self->mSlots[3], self->mSlots[2]);
-    Run4C4FF0(gOpsB4C4FF0, info->mCode0, self->mSlots[2], self->mSlots[0]);
-    Run4C4FF0(gOpsA4C4FF0, info->mCode1, self->mSlots[3], self->mSlots[2]);
+        Run(gOpsA, code, self->mSlots[3], self->mSlots[2]);
+    Run(gOpsB, info->mCode0, self->mSlots[2], self->mSlots[0]);
+    Run(gOpsA, info->mCode1, self->mSlots[3], self->mSlots[2]);
 
     if (c) {
-        PartList4C4FF0* list = c->mParts;
+        PartList* list = c->mParts;
         if (!list)
             return;
         #pragma nounroll
-        for (Part4C4FF0 **it = list->mItems, **end = it + list->mCount; it != end; ++it) {
-            PartRef4C4FF0 part((*it)->Make(comp));
+        for (Part **it = list->mItems, **end = it + list->mCount; it != end; ++it) {
+            PartRef part((*it)->Make(comp));
             if (part.mPtr)
-                Attach4C4FF0(comp, part);
+                Attach(comp, part);
         }
         #pragma nounroll
-        for (Part4C4FF0* p = self->Info()->mHead; p; p = p->mNext)
+        for (Part* p = self->Info()->mHead; p; p = p->mNext)
             p->OnAttach(comp);
     }
 }

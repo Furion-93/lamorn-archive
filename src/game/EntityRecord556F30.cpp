@@ -2,10 +2,11 @@
 // guesses.
 #include "game/EntityWorld.h"
 
-u32* FindEntityRecord556F30(EntityBase* e, EntityWorld* world);  // 0x7100556F30
+u32* FindEntityRecord(EntityBase* e, EntityWorld* world)
+    __asm__("_Z22FindEntityRecord556F30P10EntityBaseP11EntityWorld");  // 0x7100556F30
 
 // 0x7100556F30
-[[gnu::cold]] u32* FindEntityRecord556F30(EntityBase* e, EntityWorld* world) {  // hot
+[[gnu::cold]] u32* FindEntityRecord(EntityBase* e, EntityWorld* world) {  // hot
     RecordTable* table = world->mRecords;
     u32 link;
     u32* rec;

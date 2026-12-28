@@ -9,7 +9,7 @@ struct OwnedObject31F8EC {
     u32 mType;  // 0x08
 };
 
-struct OwningNode31F8EC {
+struct OwningNode {
     void* mVtable;               // 0x00
     u32 mType;                   // 0x08
     u16 mWords;                  // 0x0C
@@ -30,8 +30,8 @@ NodePool31F8EC& NodePool31F8EC::Add(OwnedObject31F8EC** owned) {  // hot 100000
         *owned = nullptr;
         u64 end = (u64)(s64)mBuffer.mSize + 7;
         u64 offset = end & ~7ULL;
-        Grow(offset + sizeof(OwningNode31F8EC));  // inline Grow
-        OwningNode31F8EC* node = (OwningNode31F8EC*)(mBuffer.mData + offset);
+        Grow(offset + sizeof(OwningNode));  // inline Grow
+        OwningNode* node = (OwningNode*)(mBuffer.mData + offset);
         node->mType = type;
         node->mWords = 7;
         node->mNext = 0xFFFF;

@@ -4,7 +4,7 @@
 
 extern "C" f32 fabsf(f32);
 
-class Handler5B5B68 {
+class Handler {
 public:
     virtual void Unk00();
     virtual void Unk08();
@@ -16,7 +16,7 @@ struct Entry5B5B68 {
     u8 mKind;  // 0x1C
     u8 _1D[0x40 - 0x1D];
     u8 mRecord[8];             // 0x40
-    Handler5B5B68* mHandler;   // 0x48
+    Handler* mHandler;   // 0x48
     u8 _50[0x124 - 0x50];
     f32 mValue;  // 0x124
 
@@ -32,6 +32,6 @@ struct Entry5B5B68 {
         f32 v = mValue;
         flag = fabsf(0.0f - v) < 1e-05f ? false : !(v <= 0.0f);
     }
-    if (Handler5B5B68* h = mHandler)
+    if (Handler* h = mHandler)
         h->Handle(mRecord, flag);
 }

@@ -1,28 +1,26 @@
-// Component factory: the component is placed in the description's arena (heap without one) and
-// built with the inlined base constructor. Names are guesses.
-#include "game/Component.h"
+// A component of type d298fc35. Names are guesses.
+#include "game/ComponentParts.h"
 
-extern u8 G_71017D3AD8[] __asm__("g_71017D3AD8");
-extern "C" void F_710027296C() __asm__("Fn_710027296C");
+extern const u8 kComponentD298FC35Vtable[] __asm__("g_71017D3AD8");  // 0x71017D3AD8
+void OnSignal() __asm__("Fn_710027296C");                            // 0x710027296C
 
-void* CreateComponentBC0940(ComponentCreateDesc* desc);  // 0x7100BC0940
+struct alignas(64) ComponentD298FC35 : Component {
+    explicit ComponentD298FC35(ComponentCreateDesc* desc) : Component(desc), mListener(this, OnSignal) {
+        vtable = kComponentD298FC35Vtable;
+    }
+
+    u8 _38[0x40 - 0x38];
+    ComponentListener mListener;  // 0x40
+    bool mUnk80 = false;          // 0x80
+    u8 _81[0x84 - 0x81];
+    u32 mUnk84[3] = {kNoHandle, kNoHandle, kNoHandle};  // 0x84
+};
+SIZE_ASSERT(ComponentD298FC35, 0xC0);
+
+ComponentD298FC35* CreateComponentD298FC35(ComponentCreateDesc* desc)
+    __asm__("_Z21CreateComponentBC0940P19ComponentCreateDesc");
 
 // 0x7100BC0940
-void* CreateComponentBC0940(ComponentCreateDesc* desc) {
-    u64* puVar3 = (u64*)ComponentAlloc(desc->arena, 0xc0);
-    new (puVar3) Component(desc);
-    *puVar3 = (u64)(G_71017D3AD8);
-    puVar3[8] = (u64)(0);
-    puVar3[9] = (u64)(0);
-    puVar3[10] = (u64)(0);
-    puVar3[0xb] = (u64)(0);
-    *(u8 *)(puVar3 + 0x10) = 0;
-    puVar3[0xc] = (u64)(0);
-    puVar3[0xd] = (u64)(puVar3);
-    *(u64 *)((s64)puVar3 + 0x84) = 0xffffffffffffffff;
-    puVar3[0xe] = (u64)((u64)F_710027296C);
-    puVar3[0xf] = (u64)(0);
-    *(u32 *)((s64)puVar3 + 0x8c) = 0xffffffff;
-    return puVar3;
-    return puVar3;
+ComponentD298FC35* CreateComponentD298FC35(ComponentCreateDesc* desc) {
+    return new (ComponentAlloc(desc->arena, sizeof(ComponentD298FC35))) ComponentD298FC35(desc);
 }

@@ -1,19 +1,20 @@
-// Picks the contact of a manifold whose normal (on the body's side) is the most horizontal one and returns
-// that normal, the contact point and its id; on the way it collects the distinct walkable normals (y in
-// [-0.707, 0.766]) in a small buffer of 20 that spills into a heap array, and flags a second, non-parallel
-// one. Small buffer as Pod12Spill653460. Names are guesses.
+// The steepest thing that a body touches: the contact with the most horizontal normal gives the normal, the point and
+// the entity. It also tells whether the body is in a corner, that is, touches two walls that are not parallel; floors
+// and ceilings do not count for this. Returns whether it touches anything. Names are guesses.
 // M: REAL-EQUAL with tools/synth/ContactNormals38409C.py (59 %); the rest cannot run: with more than 20
 // contacts Reserve spills before the loop, so the in-loop spill, the copies of old elements and the regrowth
 // of the heap array never happen.
+#include "physics/Physics.h"
 #include "shapes/PushPod12.h"
 #include "util/Heap.h"
 #include "memory/Alloc.h"
 
 void Free(void* ptr);  // 0x7100002A38
-void GrowPod12_38409C(PodArray12* a, u64 n) __asm__("Fn_7101234708");  // 0x7101234708
-void PushPod12_38409C(PodArray12* a, const Pod12* value) __asm__("Fn_7100385B2C");  // 0x7100385B2C
+void GrowNormals(PodArray12* a, u64 n) __asm__("Fn_7101234708");  // 0x7101234708
+void PushNormal(PodArray12* a, const Pod12* value) __asm__("Fn_7100385B2C");  // 0x7100385B2C
 
-struct Pod12Spill38409C {
+// the walls so far: 20 of them inside, more on the heap (phys::SmallVec in another order of steps)
+struct WallNormals {
     s32 mCount;         // 0x00
     u8 mSpilled;        // 0x04
     s32 mInlineCount;   // 0x08
@@ -21,8 +22,8 @@ struct Pod12Spill38409C {
     PodArray12 mHeap;   // 0x100
     Pod12* mCursor;     // 0x110
 
-    Pod12Spill38409C() : mCount(0), mSpilled(0), mInlineCount(0), mHeap{0, 0, nullptr}, mCursor(mInline) {}
-    ~Pod12Spill38409C() { HeapFree(mHeap.mData); }
+    WallNormals() : mCount(0), mSpilled(0), mInlineCount(0), mHeap{0, 0, nullptr}, mCursor(mInline) {}
+    ~WallNormals() { HeapFree(mHeap.mData); }
 
     [[gnu::always_inline]] void Spill(u64 n) {
         mSpilled = 1;
@@ -35,7 +36,7 @@ struct Pod12Spill38409C {
             mHeap.mCapacity = (s32)n;
         }
         for (Pod12 *it = mInline, *end = it + mInlineCount; it != end; ++it)
-            PushPod12_38409C(&mHeap, it);
+            PushNormal(&mHeap, it);
         mCursor = mHeap.mData;
     }
     [[gnu::always_inline]] void Reserve(u64 n) {
@@ -67,7 +68,7 @@ struct Pod12Spill38409C {
             Spill((u64)(s64)mCount + 1);
         }
         if (mSpilled) {
-            PushPod12<GrowPod12_38409C>(&mHeap, &v);
+            PushPod12<GrowNormals>(&mHeap, &v);
             mCursor = mHeap.mData;
         } else {
             mInline[mInlineCount++] = v;
@@ -76,81 +77,63 @@ struct Pod12Spill38409C {
     }
 };
 
-struct Vec3f38409C {
-    f32 x, y, z;
-};
-struct ContactSide38409C {
+// the head of a phys::Body
+struct EntityBody {
     u8 _00[4];
-    s16 mPoint;           // 0x04
-    u8 _06[2];
-    Vec3f38409C mNormal;  // 0x08
-    u8 _14[0x34 - 0x14];
-    u32 mBody;            // 0x34
-    u8 _38[0x48 - 0x38];
-};
-struct Contact38409C {
-    ContactSide38409C mSide[2];
-};
-struct Manifold38409C {
-    u8 _00[0x48];
-    s32 mCount;                  // 0x48
-    u8 _4C[0x968 - 0x4C];
-    Contact38409C* mContacts;    // 0x968
-    u8 _970[0xBD0 - 0x970];
-    Vec3f38409C* mPoints;        // 0xBD0
-};
-struct Body38409C {
-    u8 _00[4];
-    u32 mId;  // 0x04
+    u32 mEntity;  // 0x04, handle
 };
 
-bool FlattestContact38409C(void* unused, const Body38409C* body, const Manifold38409C* m, Vec3f38409C* normal,
-                           Vec3f38409C* point, u32* id, bool* second) __asm__("fn_710038409C");  // 0x710038409C
+static constexpr f32 kMaxUp = 0.76604444f;    // cos 40 degrees, what is steeper is no floor
+static constexpr f32 kMinUp = -0.70710677f;   // -cos 45 degrees, below is a ceiling
+static constexpr f32 kParallel = 0.1f;        // of the squared sine of the angle between two walls
+
+bool FindSteepestContact(void* unused, const EntityBody* body, const phys::CastHits* hits, phys::Vec3* normal,
+                         phys::Vec3* point, u32* entity, bool* isCorner) __asm__("fn_710038409C");
 
 // 0x710038409C
-bool FlattestContact38409C(void* unused, const Body38409C* body, const Manifold38409C* m, Vec3f38409C* normal,
-                           Vec3f38409C* point, u32* id, bool* second) {
-    Pod12Spill38409C seen;
-    seen.Reserve((u64)(s64)m->mCount);
-    s32 n = m->mCount;
-    f32 best = -1.0f;
+bool FindSteepestContact(void* unused, const EntityBody* body, const phys::CastHits* hits, phys::Vec3* normal,
+                         phys::Vec3* point, u32* entity, bool* isCorner) {
+    WallNormals walls;
+    walls.Reserve((u64)(s64)hits->mContacts.mCount);
+    s32 count = hits->mContacts.mCount;
+    f32 lowest = -1.0f;
     bool any = false;
-    for (Contact38409C *c = m->mContacts, *end = c + n; c != end; c++) {
-        bool mine = c->mSide[0].mBody != body->mId;
-        ContactSide38409C* s = &c->mSide[1];
-        if (mine)  // cold
-            s = &c->mSide[0];  // cold
-        const ContactSide38409C* o = mine ? &c->mSide[1] : &c->mSide[0];
-        f32 a = __builtin_fabsf(s->mNormal.y);
-        if (!(any && !(a < best))) {
-            best = a;
-            *normal = s->mNormal;
-            *point = m->mPoints[o->mPoint];
-            *id = s->mBody;
+    for (phys::ContactPair *pair = hits->mContacts.mData, *end = pair + count; pair != end; pair++) {
+        bool isFirst = pair->mSides[0].mEntity != body->mEntity;
+        phys::Contact* other = &pair->mSides[1];
+        if (isFirst)  // cold
+            other = &pair->mSides[0];  // cold
+        const phys::Contact* own = isFirst ? &pair->mSides[1] : &pair->mSides[0];
+        f32 slope = __builtin_fabsf(other->mNormal.y);
+        if (!(any && !(slope < lowest))) {
+            lowest = slope;
+            *normal = other->mNormal;
+            *point = hits->mPoints.mData[own->mFirstPoint];
+            *entity = other->mEntity;
         }
         any = true;
-        if (*second)
+        if (*isCorner)
             continue;
-        f32 y = s->mNormal.y;
-        if (y > 0.76604444f || !(y >= -0.70710677f))
+        f32 y = other->mNormal.y;
+        if (y > kMaxUp || !(y >= kMinUp))
             continue;
-        const Vec3f38409C* v = (const Vec3f38409C*)seen.mCursor;
-        bool parallel = true;
-        for (s32 i = 0; i < seen.mCount; i++) {
-            f32 nx = s->mNormal.x, nz = s->mNormal.z;
-            f32 cx = v[i].y * nz + v[i].z * -y;
-            f32 cy = v[i].z * nx + v[i].x * -nz;
-            [[gnu::nodebug]] f32 cz = v[i].x * y + v[i].y * -nx;
-            if (!(__builtin_fabsf(cx * cx + cy * cy + cz * cz) < 0.1f)) {
-                parallel = false;
+        const phys::Vec3* wall = (const phys::Vec3*)walls.mCursor;
+        bool isParallel = true;
+        for (s32 i = 0; i < walls.mCount; i++) {
+            f32 x = other->mNormal.x, z = other->mNormal.z;
+            f32 crossX = wall[i].y * z + wall[i].z * -y;
+            f32 crossY = wall[i].z * x + wall[i].x * -z;
+            [[gnu::nodebug]] f32 crossZ = wall[i].x * y + wall[i].y * -x;
+            if (!(__builtin_fabsf(crossX * crossX + crossY * crossY + crossZ * crossZ) < kParallel)) {
+                isParallel = false;
                 break;
             }
         }
-        if (!parallel) {
-            *second = true;
+        if (!isParallel) {
+            *isCorner = true;
             continue;
         }
-        seen.Push(*(const Pod12*)&s->mNormal);
+        walls.Push(*(const Pod12*)&other->mNormal);
     }
-    return n != 0;
+    return count != 0;
 }

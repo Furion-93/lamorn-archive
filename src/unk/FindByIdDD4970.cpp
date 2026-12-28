@@ -7,18 +7,19 @@ struct ObjDD4970 {
     ObjId mId;  // 0x4C
 };
 
-struct HandleDD4970 {
+struct Handle {
     ObjDD4970* mObj;
 };
 
-HandleDD4970** FindByIdDD4970(HandleDD4970** first, HandleDD4970** last, const ObjId* id);  // 0x7100DD4970
+Handle** FindById(Handle** first, Handle** last, const ObjId* id)
+    __asm__("_Z14FindByIdDD4970PP12HandleDD4970S1_PK5ObjId");  // 0x7100DD4970
 
 // 0x7100DD4970
-HandleDD4970** FindByIdDD4970(HandleDD4970** first, HandleDD4970** last, const ObjId* id) {  // hot
+Handle** FindById(Handle** first, Handle** last, const ObjId* id) {  // hot
     if (first == last)
         return first;
     do {
-        if (HandleDD4970* h = *first) {  // count 50
+        if (Handle* h = *first) {  // count 50
             ObjDD4970* o = h->mObj;  // count 50
             if (o->mId.a == id->a) {  // count 1
                 if (o->mId.b == id->b &&  // cold

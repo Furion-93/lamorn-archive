@@ -3,12 +3,12 @@
 #include "game/AssetRef.h"
 #include "util/VectorInsert.h"
 
-struct EntryDB8C80 {
+struct Entry {
     AssetRef mRef;  // 0x00
     u64 mValue;     // 0x10
 
-    EntryDB8C80(const EntryDB8C80& o) : mRef(o.mRef), mValue(o.mValue) {}
-    EntryDB8C80& operator=(const EntryDB8C80& o) {
+    Entry(const Entry& o) : mRef(o.mRef), mValue(o.mValue) {}
+    Entry& operator=(const Entry& o) {
         if (&o != this) {
             mRef = o.mRef;
             mValue = o.mValue;
@@ -18,14 +18,14 @@ struct EntryDB8C80 {
 };
 
 struct SrcDB8C80 {
-    u8 mFlag;           // 0x00
-    EntryDB8C80 mEntry; // 0x08
+    u8 mFlag;      // 0x00
+    Entry mEntry;  // 0x08
 };
 
 struct DstDB8C80 {
     u8 mFlag;  // 0x00
     union {
-        EntryDB8C80 mEntry;  // 0x08
+        Entry mEntry;  // 0x08
     };
     u8 mHas;  // 0x20
 
@@ -39,7 +39,7 @@ void DstDB8C80::Assign(const SrcDB8C80& src) {  // hot
     if (has) {
         mEntry = src.mEntry;
     } else {
-        new (&mEntry) EntryDB8C80(src.mEntry);  // warm 500
+        new (&mEntry) Entry(src.mEntry);  // warm 500
         mHas = true;  // warm 500
     }
 }

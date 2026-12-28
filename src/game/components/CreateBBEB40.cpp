@@ -1,38 +1,43 @@
-// Component factory: the component is placed in the description's arena (heap without one) and
-// built with the inlined base constructor. Names are guesses.
-#include "game/Component.h"
+// The NativeStateGate component (type ceafd99c): fires when a state of the entity's other components changes. Names
+// are guesses.
+#include "game/ComponentParts.h"
 
-extern u8 G_71017D8040[] __asm__("g_71017D8040");
-extern "C" void F_7100FEFA68() __asm__("Fn_7100FEFA68");
+extern const u8 kNativeStateGateVtable[] __asm__("g_71017D8040");  // 0x71017D8040
+void OnSignal() __asm__("Fn_7100FEFA68");                          // 0x7100FEFA68
 
-void* CreateComponentBBEB40(ComponentCreateDesc* desc);  // 0x7100BBEB40
+struct NativeStateGateProps {
+    u8 _00[0xDE];
+    bool mIsEnabled;  // 0xDE
+};
+
+struct alignas(64) NativeStateGate : Component {
+    explicit NativeStateGate(ComponentCreateDesc* desc) : Component(desc), mListener(this, OnSignal) {
+        vtable = kNativeStateGateVtable;
+    }
+
+    u8 _38[0x40 - 0x38];
+    ComponentListener mListener;  // 0x40
+    u64 mUnk80 = 0;               // 0x80
+    u32 mUnk88 = 0;               // 0x88
+    u32 mUnk8C = kNoHandle;       // 0x8C
+    bool mUnk90 = false;          // 0x90
+    u8 _91[0x98 - 0x91];
+    u64 mUnk98[7] = {};    // 0x98, from 0xB8: who is told of a change
+    u32 mUnkD0 = 0;        // 0xD0
+    bool mUnkD4 = false;   // 0xD4
+    bool mUnkD5 = false;   // 0xD5
+    bool mIsOpen = false;  // 0xD6, the last result
+    u8 _D7;
+    u64 mUnkD8[2] = {};  // 0xD8
+};
+SIZE_ASSERT(NativeStateGate, 0x100);
+
+NativeStateGate* CreateNativeStateGate(ComponentCreateDesc* desc)
+    __asm__("_Z21CreateComponentBBEB40P19ComponentCreateDesc");
 
 // 0x7100BBEB40
-void* CreateComponentBBEB40(ComponentCreateDesc* desc) {
-    u64* puVar3 = (u64*)ComponentAlloc(desc->arena, 0x100);
-    *(u8 *)((u64)desc + 0x3c) = *(u8 *)((u64)desc + 0x3c) & *(u8 *)(((u64*)desc)[0xb] + 0xde) ;
-    new (puVar3) Component(desc);
-    *puVar3 = (u64)(G_71017D8040);
-    puVar3[8] = (u64)(0);
-    puVar3[9] = (u64)(0);
-    *(u8 *)(puVar3 + 0x12) = 0;
-    puVar3[10] = (u64)(0);
-    puVar3[0xb] = (u64)(0);
-    puVar3[0x19] = (u64)(0);
-    puVar3[0xc] = (u64)(0);
-    puVar3[0xd] = (u64)(puVar3);
-    *(u64 *)((s64)puVar3 + 0xcf) = 0;
-    puVar3[0x13] = (u64)(0);
-    puVar3[0x14] = (u64)(0);
-    puVar3[0x15] = (u64)(0);
-    puVar3[0x16] = (u64)(0);
-    puVar3[0x17] = (u64)(0);
-    puVar3[0x18] = (u64)(0);
-    puVar3[0x1b] = (u64)(0);
-    puVar3[0x1c] = (u64)(0);
-    puVar3[0xe] = (u64)((u64)F_7100FEFA68);
-    puVar3[0xf] = (u64)(0);
-    puVar3[0x10] = (u64)(0);
-    puVar3[0x11] = (u64)(0xffffffff00000000);
-    return puVar3;
+NativeStateGate* CreateNativeStateGate(ComponentCreateDesc* desc) {
+    void* where = ComponentAlloc(desc->arena, sizeof(NativeStateGate));
+    desc->flag = desc->flag & GetProps<NativeStateGateProps>(desc)->mIsEnabled;
+    return new (where) NativeStateGate(desc);
 }

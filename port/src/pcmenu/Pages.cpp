@@ -16,6 +16,7 @@ namespace {
 
 Entry Head(const char* key) { return {Row::Head, 0, std::string("Head_") + key, ""}; }
 Entry Set(Id id) { return {Row::Setting, id, Of(id).key, Of(id).key}; }
+Entry Set(Id id, const char* label) { return {Row::Setting, id, label, Of(id).key}; }
 
 // NpadButton 0..15, then the sticks: left, up, right, down
 const char* const kActionLabels[kKeyActions] = {
@@ -35,18 +36,28 @@ std::vector<Category> Make() {
                      Head("Color"), Set(Gamma), Set(Contrast), Set(Saturation), Set(ColorFilter), Set(FilterStrength)}},
         {"Graphics", {Head("General"), Set(Quality), {Row::Action, kMeasureRow, "Measure", "Measure"}, Set(Renderer), kRestart, Head("Textures"), Set(Anisotropy), Set(TextureDetail),
                       Head("Picture"), Set(FieldOfView), Set(Upscaling), Set(Supersampling), Set(FullScale), Set(Scaling), Set(Sharpening),
-                      Set(Smoothing), Set(Gradients), Set(Glow), Set(LightShafts), Set(Occlusion), Set(Reflections), Set(Shadows), Set(ShadowEdges), Set(ObjectDetail), Set(Weather)}},
+                      Set(Smoothing), Set(Gradients), Set(Glow), Set(LightShafts), Set(Occlusion), Set(Reflections), Set(Shadows), Set(ShadowEdges), Set(ObjectDetail), Set(Weather), Set(DayTime)}},
         {"Performance", {Head("FrameRate"), Set(FrameRate), Set(LoadRate), Set(Overlay), Head("Loading"), Set(Shaders), Set(Ahead)}},
-        {"Audio", {Set(Volume), Set(Background), Set(BikeRadio), Set(Radio), Set(SubtitleSize), Set(Speakers), kRestart}},
+        {"Audio", {Set(Volume), Set(Background), Set(BikeRadio), Set(RadioOwn), Set(RadioShuffle), Set(Radio), Set(SubtitleSize), Set(Speakers), kRestart}},
         {"Controls", {Head("Mouse"), Set(MouseLook), Set(MouseSteers), Set(MouseSpeed), Set(MouseInvert),
                       Head("Controller"), Set(ButtonSymbols), Set(QuickButton), Set(Layout), Set(Vibration), Set(DeadZone), Set(LightBar), Set(Triggers)}},
         {"Keys", {}},
-        {"GameMode", {Set(FreeGame), Set(BossRush), Set(RushCarvex), Set(RushXelios), Set(RushKeratos), Set(RushPhenoros), Set(RushArchive), Set(RushCore), Set(RushGriever), Set(RushFinale),
-                      Set(Horde), Set(Randomizer), {Row::Action, kSeedRow, "RandoSeed", "RandoSeed"}, {Row::Action, kNewSeedRow, "RandoNew", "RandoNew"}, Set(RandoLogic), Set(RandoFree), Set(RandoStory), Set(RandoKeys), Set(RandoShots), Set(RandoSmall), Set(RandoColours), Set(RandoHints), kRestart}},
+        {"GameMode", {Set(FreeGame), Set(BossRush), Set(Randomizer), Set(Horde)}},  // and a row for each page below it
         {"Profiles", {{Row::Action, kProfileRow, "Profile1", "Profile"}, {Row::Action, kProfileRow + 1, "Profile2", "Profile"},
                       {Row::Action, kProfileRow + 2, "Profile3", "Profile"}, {Row::Action, kProfileRow + 3, "Profile4", "Profile"}}},
         {"System", {Head("General"), Set(PauseAway), Set(Language), Set(SkipScenes), Set(Switch2), kRestart, Head("Reset"), {Row::Action, kResetAllRow, "ResetAll", "ResetAll"}}},
     };
+    c.push_back({"RushPage", {Set(RushRest), Set(RushAberax), Set(RushCarvex), Set(RushArchive), Set(RushXelios), Set(RushKeratos), Set(RushPhenoros), Set(RushCore), Set(RushGriever), Set(RushVarmis), Set(RushFinale)}, "GameMode"});
+    c.push_back({"RandoPage", {{Row::Action, kSeedRow, "RandoSeed", "RandoSeed"}, {Row::Action, kNewSeedRow, "RandoNew", "RandoNew"}, Set(RandoLogic), Set(RandoFree), Set(RandoStory), Set(RandoKeys),
+                               Set(RandoShots), Set(RandoSmall), Set(RandoColours), Set(RandoHints), kRestart}, "GameMode"});
+    // what the pause menu has on the game's own pages, here for the title screen too
+    c[4].entries.push_back({Row::Go, (int)c.size(), "GameControls", "GameControls"});
+    c.push_back({"GameControls", {Set(ControlType), Head("Camera"), Set(LookX), Set(LookY), Set(LookInvertX), Set(LookInvertY), Set(GyroAim),
+                                  Head("LockOn"), Set(LockX, "LookX"), Set(LockY, "LookY"), Set(LockInvertX, "LookInvertX"), Set(LockInvertY, "LookInvertY")}, "Controls"});
+    std::vector<Entry>& modes = c[6].entries;
+    for (int n = 0; n < (int)c.size(); n++)
+        if (c[(size_t)n].parent == "GameMode") modes.push_back({Row::Go, n, c[(size_t)n].key, c[(size_t)n].key});
+    modes.push_back(kRestart);
     std::vector<Entry> log;
     for (int n = 0; n < kLogRows; n++) log.push_back({Row::Action, kLogRow + n, LogKey(n), LogKey(n)});
     c.push_back({"RadioLog", log});
@@ -118,16 +129,41 @@ const std::vector<Category>& Categories() {
     return c;
 }
 
+int ParentOf(int category) {
+    const std::vector<Category>& all = Categories();
+    for (int n = 0; n < (int)all.size(); n++)
+        if (all[(size_t)n].key == all[(size_t)category].parent) return n;
+    return -1;
+}
+
 std::vector<std::vector<Entry>> Pages(bool title) {
     std::vector<std::vector<Entry>> out(1);
     for (const Category& c : Categories()) {
         if (title && (c.key == "Travel" || c.key == "RandoList" || c.key == "RadioLog")) continue;
-        out[0].push_back({Row::Go, (int)out[0].size(), c.key, c.key});
+        if (c.parent.empty()) out[0].push_back({Row::Go, (int)out.size() - 1, c.key, c.key});
         out.push_back(c.entries);
     }
     return out;
 }
 
+const std::vector<std::vector<Entry>>& BikePages() {
+    static const std::vector<std::vector<Entry>> pages = [] {
+        std::vector<Entry> titles;
+        for (int n = 0; n < kTitleRows; n++) titles.push_back({Row::Action, kTitleRow + n, TitleKey(n), "BikeTitle"});
+        int row = kDareRow;
+        const auto dare = [&](const char* key) { return Entry{Row::Action, row++, key, row <= kDareRow + 5 ? "DareTime" : key}; };
+        return std::vector<std::vector<Entry>>{
+            {Head("BikeDesign"), {Row::Action, kDesignRow, "BikePick", "BikePick"}, Set(BikeDesign), Set(BikePaint), Set(BikeGlow), Set(BikeTrail),
+             Head("BikeDrive"), Set(BikeDrive), Set(BikeLimit), Set(BikeCamera),
+             Head("BikeRadio"), {Row::Action, kTitlesRow, "BikeTitles", "BikeTitles"}, Set(BikeRadio), Set(RadioOwn), Set(RadioShuffle),
+             Head("BikeLog"), {Row::Action, kKmRow, "BikeKm", "BikeKm"}, {Row::Action, kTimeRow, "BikeTime", "BikeTime"}, {Row::Action, kSpeedRow, "BikeSpeed", "BikeSpeed"},
+             Head("Dares"), Set(Dares), dare("Dare_Tower"), dare("Dare_Crater"), dare("Dare_Dunes"), dare("Dare_South"), dare("Dare_North"), dare("DareJump"), dare("DareDrift"), dare("DareRow")},
+            titles};
+    }();
+    return pages;
+}
+
+std::string TitleKey(int row) { return "Title" + std::to_string(row); }
 std::string LogKey(int row) { return "Log" + std::to_string(row); }
 std::string ListKey(int row) { return "Found" + std::to_string(row); }
 std::string ValueKey(Row row, int n) {
@@ -142,7 +178,8 @@ bool ValueOf(const std::string& key, Row* row, int* n) {
     return true;
 }
 bool Greyable(int id) {
-    return id == WindowSize || id == FilterStrength || id == LoadRate || id == Layout || id == Vibration || id == DeadZone || id == LightBar || id == Triggers;
+    return id == WindowSize || id == FilterStrength || id == LoadRate || id == Layout || id == Vibration || id == DeadZone || id == LightBar || id == Triggers ||
+           (id > ControlType && OfGame((Id)id));
 }
 
 const char* Text(const char* key, Lang lang) {
@@ -219,16 +256,21 @@ void AddMenuTexts(Lang lang, const PutText& put) {
     for (int a = 0; a < kKeyActions; a++)
         if (kActionLabels[a][0] == '=') put(LabelKey("Bind_" + std::to_string(a)), fitted(kActionLabels[a] + 1), kLabel);
     for (int row = 0; row < 3; row++) for (const char* key : {"Port_SlotNo", "Port_SlotMark"}) put(key + std::to_string(row), "-", kValue);  // save slots
+    put("Port_MenuMode", fitted(Text("R_MenuRush", lang)), kLabel);
     for (int row = 0; row < kLogRows; row++) put(LabelKey(LogKey(row)), "-", kLabel), put(TipKey(LogKey(row), false), "-", kTip);
+    for (int row = 0; row < kTitleRows; row++) put(LabelKey(TitleKey(row)), "-", kLabel);
     for (int row = 0; row < kListRows; row++) put(LabelKey(ListKey(row)), "-", kLabel), put(TipKey(ListKey(row), false), "-", kTip);
     // the map's second line of buttons: picture 0x89 is the right stick pressed; the colour of what is not possible now, as the game writes it
     const std::string name = Text("R_TravelButton", lang), picture("\x0E\x01\0\x02\uCD89", 7), grey("\x0E\0\x03\x04\u8080\u4080", 10), normal("\x0E\0\x03\x04\0\uFF00", 8);
     put(kTravelLineKey, "{0}", "Menu_MapControls");
     put(kTravelKey, picture + " " + fitted(name), "Menu_MapControls_EnterZone");
+    put(kAgainKey, picture + " " + fitted(Text("R_RushAgain", lang)), "Menu_MapControls_EnterZone");
     put(kTravelOffKey, grey + picture + " " + fitted(name) + normal, "Menu_MapControls_EnterZone");
     std::set<std::string> values;  // a row can be on several pages
-    for (const Category& c : Categories())
-        for (const Entry& e : c.entries)
+    std::vector<std::vector<Entry>> pages = BikePages();
+    for (const Category& c : Categories()) pages.push_back(c.entries);
+    for (const auto& entries : pages)
+        for (const Entry& e : entries)
             if ((e.row == Row::Setting && Of((Id)e.n).kind == Kind::Named) || e.row == Row::Bind || e.row == Row::Action)
                 if (values.insert(ValueKey(e.row, e.n)).second) put(ValueKey(e.row, e.n), "-", kValue);
 }

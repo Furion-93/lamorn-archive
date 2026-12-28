@@ -1,16 +1,16 @@
 // The push away from another entity (kind 0xD8, not the owner's own target): none when it is excluded by
-// the record of entity 0x94 (type 0xD0368513), farther than its size plus both radii or not accepted by
+// the navigator of the movement component (its access ids), farther than its size plus both radii or not accepted by
 // Fn_71001CBC40; else the flat direction from it scaled by how deep it is inside the band between the two
 // radii (a delegate may change them first), or the own forward when the direction can't be normalized.
 // Names are guesses.
 #include "game/EntityWorld.h"
 #include "util/FastMath.h"
+#include "world/Navigator.h"
 
 // Status M: equiv 97 %/98 % (--force 7100349628:0), 0 different; the s2 note at ParamSize2A1930 is a
 // leftover (it takes no floats; the original only keeps the zero result there).
 
 extern const u32 kParamDefault;    // 0x71013CE3C0
-extern const f32 kSegmentEpsilon;  // 0x71013BE960, 1e-28
 
 struct Floats3f {
     f32 x, y, z;
@@ -41,13 +41,7 @@ struct Self {
     u8 _00[0x20];
     Owner* mOwner;  // 0x20
     u8 _28[0x94 - 0x28];
-    u32 mGuard;  // 0x94
-};
-
-struct GuardRecord {
-    u8 _00[0xBF4];
-    u32 mExcluded2;  // 0xBF4
-    u32 mExcluded1;  // 0xBF8
+    u32 mMovement;  // 0x94, handle
 };
 
 // a bound member function: object, function (or vtable offset when mAdj bit 0 is set), adjustment * 2
@@ -76,11 +70,12 @@ static inline void ChangeRadii(const Delegate* d, EntityWorld* world, EntityBase
 }
 
 static inline bool IsExcluded(const Self* self, EntityWorld* world, const EntityBase* other) {
-    EntityBase* guard = FindTypedEntityOnce(world, self->mGuard, 0xD0368513);
-    if (!guard || other->mHandle == 0xFFFFFFFF)
+    MovementComponent* movement = (MovementComponent*)FindTypedEntityOnce(world, self->mMovement, 0xD0368513);
+    if (!movement || other->mHandle == 0xFFFFFFFF)
         return false;
-    const GuardRecord* record = *(GuardRecord**)At(guard, 0xA8);
-    return record->mExcluded1 == other->mHandle || record->mExcluded2 == other->mHandle;
+    // it may enter the regions of these two
+    const u32* accessIds = movement->mNavigator->mAccessIds;
+    return accessIds[1] == other->mHandle || accessIds[0] == other->mHandle;
 }
 
 static inline f32 Saturate(f32 t) {

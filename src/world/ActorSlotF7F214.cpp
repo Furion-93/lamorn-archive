@@ -72,7 +72,8 @@ struct SlotUser11F7A8 {
     bool IsItemUsable(SlotWorld11F7A8* world, SlotEntity11F7A8* entity);
 };
 struct Actor11F8E0;
-bool AtLimit11F8E0(Actor11F8E0* actor, EntityWorld* world);
+bool AtLimit(Actor11F8E0* actor, EntityWorld* world)
+    __asm__("_Z13AtLimit11F8E0P11Actor11F8E0P11EntityWorld");
 
 struct Actor {
     u8 mUnk00[0x20];
@@ -220,15 +221,17 @@ struct WorldCtx {
     phys::World* mPhysics;  // 0x6F02B8
 };
 
-struct Attachment216650;
+struct Attachment;
 struct World216650;
-struct Mtx216650;
-struct OptF32_216650 {
+struct Mtx;
+struct OptF32 {
     f32 value;
     bool has;
 };
-void SetAttachTransform216650(Attachment216650* self, World216650* world, const Mtx216650* src, u32 mode, u32 addOffset,
-                              OptF32_216650 param);  // 0x7100216650
+void SetAttachTransform(Attachment* self, World216650* world, const Mtx* src, u32 mode, u32 addOffset,
+                        OptF32 param)
+    // 0x7100216650
+    __asm__("_Z24SetAttachTransform216650P16Attachment216650P11World216650PK9Mtx216650jj13OptF32_216650");
 void Restart(Actor* self, EntityWorld* world, u64 mode) __asm__("Fn_71002BF228");
 u64 Leave(Actor* self, EntityWorld* world, u64 mode, u64 a3, u32* id, f32 dt) __asm__("Fn_710050EB38");
 f32 ListenerRange(SlotUser11F7A8* self, EntityWorld* world, EntityBase* user, const Vec3* pos,
@@ -240,6 +243,19 @@ static inline EntityBase* EntityAt(EntityWorld* world, u32 handle) {
     return e;
 }
 
+struct EntriesTarget {
+    u8 _00[0xA8];
+    EntryList* mEntries;  // 0xA8
+};
+struct GameTables {
+    u8 _00[0x7F5D0];
+    Lists* mLists;  // 0x7F5D0
+};
+struct SharedTables {
+    u8 _00[0x8];
+    GameTables* mTables;  // 0x08
+};
+
 [[gnu::always_inline]] static inline WorldCtx* CtxOf(EntityWorld* world) { return (WorldCtx*)((u8*)world + 0x6F0260); }
 
 static inline f32 DistanceSq(const Vec3& a, const Vec3& b) {
@@ -249,7 +265,7 @@ static inline f32 DistanceSq(const Vec3& a, const Vec3& b) {
     return dx * dx + dy * dy + dz * dz;
 }
 
-static inline bool IsAtLimit(Actor* self, EntityWorld* world) { return AtLimit11F8E0((Actor11F8E0*)self, world); }
+static inline bool IsAtLimit(Actor* self, EntityWorld* world) { return AtLimit((Actor11F8E0*)self, world); }
 
 [[gnu::always_inline]] static inline bool CanLeave(Actor* self, EntityWorld* world) {
     if (!(self->mActive && self->Cur()->CanAct()) && !(self->mActive && self->Cur()->CanActLate()))
@@ -283,7 +299,7 @@ static inline Record* FindRecord(RecordSet* set, u32 id) {
     if (Requirements1A0474* required = GetRequirements(entry)) {
         if (required->mData && required->mData->mSet)
             return false;
-        EntryList* list = *(EntryList**)((u8*)target + 0xA8);
+        EntryList* list = ((EntriesTarget*)target)->mEntries;
         if (required->IsMissing(list->mFlags, list->mIds))
             return false;
     }
@@ -298,7 +314,7 @@ static inline Record* FindRecord(RecordSet* set, u32 id) {
 }
 
 [[gnu::always_inline]] static inline bool AreEntriesUsable(Actor* self, EntityWorld* world, EntityBase* target) {
-    EntryList* list = *(EntryList**)((u8*)target + 0xA8);
+    EntryList* list = ((EntriesTarget*)target)->mEntries;
     for (s64 i = self->mFirstEntry; i < list->mCount; ++i) {
         if (!IsEntryUsable(world, target, &list->mEntries[i]))
             return false;
@@ -352,7 +368,7 @@ static inline Record* FindRecord(RecordSet* set, u32 id) {
 [[gnu::always_inline]] static inline void UpdateRemoval(Actor* self, EntityWorld* world) {
     if (!(self->mRemoveStart + kRemoveDelay < CtxOf(world)->mClock->mTime))
         return;
-    Lists* lists = *(Lists**)(*(u8**)(*(u8**)((u8*)world + 0x10) + 8) + 0x7F5D0);
+    Lists* lists = ((SharedTables*)world->mShared)->mTables->mLists;
     RemoveId(&lists->mLists[self->mList], self->mId);
     self->mRemovePending = 0;
 }
@@ -403,8 +419,8 @@ static inline bool IsSteep(const phys::Contact* contact) {
     phys::Vec3 to = {Product(normal.x, kPushStep) + pos.x, Product(normal.y, kPushStep) + pos.y,
                      Product(normal.z, kPushStep) + pos.z};
     phys::Matrix pose = phys::ToMatrix(motion.mRot, to);
-    Attachment216650* attachment = (Attachment216650*)EntityAt(world, self->mAttachHandle);
-    SetAttachTransform216650(attachment, (World216650*)world, (const Mtx216650*)&pose, 1, 1, OptF32_216650{});
+    Attachment* attachment = (Attachment*)EntityAt(world, self->mAttachHandle);
+    SetAttachTransform(attachment, (World216650*)world, (const Mtx*)&pose, 1, 1, OptF32{});
 }
 
 // an actor that is stuck at something steep for a while is pushed off it

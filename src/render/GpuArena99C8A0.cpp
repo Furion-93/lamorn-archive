@@ -1,130 +1,106 @@
-// Allocation from the GPU memory arenas (0x710182D6A0): 32 shared regions with a size and alignment, or, with
-// flag bit 1, the current one of two 16-byte aligned regions (index 0x710182E480) behind a spin lock. A region
-// grows in 2 MiB pages (a new one through Fn_710099CBF0 on first use); an allocation never crosses a page. A
-// region that is full is left with lock value 2. Names are guesses.
-#include "types.h"
+// Gives out memory of the GPU arenas (render/GpuArena.h): from the first shared region that is free and has room, or,
+// with kAligned, from the current one of the two regions for pieces at multiples of 16 bytes. A piece never crosses a
+// page. A region that is full stays locked. Names are guesses.
+#include "render/GpuArena.h"
 
 void ThreadYield();  // 0x710099CBE8
-void GrowRegion99C8A0(void* owner, u8** heap, u32 size) __asm__("Fn_710099CBF0");  // 0x710099CBF0
 
-struct Region99C8A0 {
-    u8* mHeap;      // 0x00
-    u8 m08[8];
-    u32 mLock;      // 0x10
-    u8 m14[0x14];
-    u8* mBase;      // 0x28
-    u8 m30[0x10];
-    u32 mLimit;     // 0x40
-    u32 mUsed;      // 0x44
-    u8 m48[0x20];
-};
-static_assert(sizeof(Region99C8A0) == 0x68);
+extern s32 gAlignedRegion __asm__("g_710182E480");  // 0x710182E480, which of mAligned is in use, negative: none
 
-struct Arenas99C8A0 {
-    u32 mCount;                 // 0x000
-    Region99C8A0 mShared[32];   // 0x008
-    u64 mD08;
-    Region99C8A0 mAligned[2];   // 0xD10
-};
-extern ENGINE_API Arenas99C8A0 gArenas99C8A0 __asm__("g_710182D6A0");  // 0x710182D6A0
-extern s32 gAlignedIndex99C8A0 __asm__("g_710182E480");    // 0x710182E480
-
-struct GpuAlloc99C8A0 {
-    u32 mId;      // 0x00
-    u32 mOffset;  // 0x04, inside the page
-    u32 mSize;    // 0x08
-    u8* mPtr;     // 0x10
-};
-
-static constexpr u32 kPage = 0x200000;
+enum GpuMemoryFlags : u32 { kAligned = 1 << 1 };
 
 [[gnu::always_inline]] inline bool TryLock(u32* lock) {
-    u32 expected = 0;
-    return __atomic_compare_exchange_n(lock, &expected, 1, false, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);
+    u32 expected = GpuRegion::kFree;
+    return __atomic_compare_exchange_n(lock, &expected, GpuRegion::kLocked, false, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);
 }
+
+[[gnu::always_inline]] inline void Unlock(u32* lock, u32 state) { __atomic_store_n(lock, state, __ATOMIC_SEQ_CST); }
 
 // the start of size bytes at used aligned to align, moved to the next page when it would cross one
 [[gnu::always_inline]] inline u32 Place(u32 used, u32 size, u32 align, u32* end) {
     u32 at = (used + align - 1) & -align;
-    u32 next = ((used | (kPage - 1)) + align) & -align;
-    bool fits = at + size <= (used & ~(kPage - 1)) + kPage;
+    u32 next = ((used | (kGpuPageSize - 1)) + align) & -align;
+    bool fits = at + size <= (used & ~(kGpuPageSize - 1)) + kGpuPageSize;
     *end = fits ? at + size : next + size;
     return fits ? at : next;
 }
 
-GpuAlloc99C8A0 Alloc99C8A0(void* owner, u32 size, u32 align, u32 flags);
+GpuMemory AllocGpuMemory(void* owner, u32 size, u32 align, u32 flags) __asm__("_Z11Alloc99C8A0Pvjjj");
 
 // M: block layout and register choice differ (equiv REAL-EQUAL, the yield paths not covered)
 // 0x710099C8A0
-GpuAlloc99C8A0 Alloc99C8A0(void* owner, u32 size, u32 align, u32 flags) {
-    GpuAlloc99C8A0 r;  // hot 100000
-    if (flags & 2) {
+GpuMemory AllocGpuMemory(void* owner, u32 size, u32 align, u32 flags) {
+    GpuMemory memory;  // hot 100000
+    if (flags & kAligned) {
         s32 index;
-        if (size == 0 || (index = gAlignedIndex99C8A0) < 0)
+        if (size == 0 || (index = gAlignedRegion) < 0)
             goto fail;
-        Region99C8A0* g = &gArenas99C8A0.mAligned[index];
-        u32 spins = 0;
-        bool got;
+        GpuRegion* region = &gGpuArenas.mAligned[index];
+        u32 numTries = 0;
+        bool isLocked;
         do {
-            got = TryLock(&g->mLock);
-            if (!got && spins >= 9001) {
+            isLocked = TryLock(&region->mLock);
+            if (!isLocked && numTries >= 9001) {
                 ThreadYield();  // cold
-                spins = 0;  // cold
+                numTries = 0;  // cold
             }
-            spins++;
-        } while (!got);
+            numTries++;
+        } while (!isLocked);
         u32 end;
-        u32 at = Place(g->mUsed, size, 16, &end);
-        if (end > g->mLimit + kPage) {
-            __atomic_store_n(&g->mLock, 2, __ATOMIC_SEQ_CST);  // cold
+        u32 at = Place(region->mUsed, size, 16, &end);
+        if (end > region->mLimit + kGpuPageSize) {
+            Unlock(&region->mLock, GpuRegion::kFull);  // cold
             goto fail;  // cold
         }
-        r.mId = -1;
-        r.mOffset = 0;
-        r.mSize = 0;
-        r.mPtr = nullptr;
-        if (at + size <= g->mLimit + kPage) {
-            if (g->mHeap == nullptr)
-                GrowRegion99C8A0(owner, &g->mHeap, kPage);  // cold
-            g->mUsed = at + size;
-            u32 off = at & (kPage - 1);
-            r.mId = (index & 0x7FF) | 0x800 | (index & 3) << 13 | off / 48 << 15;
-            r.mOffset = off;
-            r.mSize = size;
-            r.mPtr = g->mBase + off;
+        memory.mId = GpuMemoryId::kNone;
+        memory.mOffset = 0;
+        memory.mSize = 0;
+        memory.mPtr = nullptr;
+        if (at + size <= region->mLimit + kGpuPageSize) {
+            if (region->mMemory.mPtr == nullptr)
+                GrowRegion(owner, &region->mMemory, kGpuPageSize);  // cold
+            region->mUsed = at + size;
+            u32 offset = at & (kGpuPageSize - 1);
+            memory.mId = (index & GpuMemoryId::kRegionMask) | GpuMemoryId::kAligned |
+                         (index & GpuMemoryId::kAlignedMask) << GpuMemoryId::kAlignedShift |
+                         offset / 48 << GpuMemoryId::kPlaceShift;
+            memory.mOffset = offset;
+            memory.mSize = size;
+            memory.mPtr = region->mBase + offset;
         }
-        __atomic_store_n(&g->mLock, 0, __ATOMIC_SEQ_CST);
-        return r;
+        Unlock(&region->mLock, GpuRegion::kFree);
+        return memory;
     }
-    if (size != 0 && size <= kPage) {
-        u32 n = gArenas99C8A0.mCount;
-        for (u64 i = 0; i < n; i++) {
-            Region99C8A0* g = &gArenas99C8A0.mShared[i];
-            if (!TryLock(&g->mLock))
+    if (size != 0 && size <= kGpuPageSize) {
+        u32 count = gGpuArenas.mCount;
+        for (u64 i = 0; i < count; i++) {
+            GpuRegion* region = &gGpuArenas.mShared[i];
+            if (!TryLock(&region->mLock))
                 continue;
             u32 end;
-            u32 at = Place(g->mUsed, size, align, &end);
-            if (end > g->mLimit + kPage) {
-                __atomic_store_n(&g->mLock, size <= 0x400 ? 2 : 0, __ATOMIC_SEQ_CST);
+            u32 at = Place(region->mUsed, size, align, &end);
+            if (end > region->mLimit + kGpuPageSize) {
+                // without room for a small piece it counts as full
+                Unlock(&region->mLock, size <= 0x400 ? GpuRegion::kFull : GpuRegion::kFree);
                 continue;
             }
-            g = &gArenas99C8A0.mShared[(u32)i];
-            if (g->mHeap == nullptr)
-                GrowRegion99C8A0(owner, &g->mHeap, kPage);  // cold
-            u32 off = at & (kPage - 1);
-            r.mId = i & 0x7FF;
-            r.mOffset = off;
-            r.mSize = size;
-            g->mUsed = at + size;
-            r.mPtr = g->mBase + off;
-            __atomic_store_n(&g->mLock, 0, __ATOMIC_SEQ_CST);
-            return r;
+            region = &gGpuArenas.mShared[(u32)i];
+            if (region->mMemory.mPtr == nullptr)
+                GrowRegion(owner, &region->mMemory, kGpuPageSize);  // cold
+            u32 offset = at & (kGpuPageSize - 1);
+            memory.mId = i & GpuMemoryId::kRegionMask;
+            memory.mOffset = offset;
+            memory.mSize = size;
+            region->mUsed = at + size;
+            memory.mPtr = region->mBase + offset;
+            Unlock(&region->mLock, GpuRegion::kFree);
+            return memory;
         }
     }
 fail:
-    r.mId = -1;  // cold
-    r.mOffset = 0;  // cold
-    r.mSize = 0;  // cold
-    r.mPtr = nullptr;  // cold
-    return r;
+    memory.mId = GpuMemoryId::kNone;  // cold
+    memory.mOffset = 0;  // cold
+    memory.mSize = 0;  // cold
+    memory.mPtr = nullptr;  // cold
+    return memory;
 }

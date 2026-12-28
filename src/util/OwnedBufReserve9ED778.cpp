@@ -5,29 +5,29 @@
 
 void Free(void* ptr);  // 0x7100002A38
 
-struct OwnedBuf9ED778 {
+struct OwnedBuf {
     u32 mUnk00;
     u32 mUnk04;
     void* mBuf;  // 0x08
 };
 
-struct OwnedBufVec9ED778 {
+struct OwnedBufVec {
     s32 mCount;
     s32 mCapacity;
-    OwnedBuf9ED778* mData;
+    OwnedBuf* mData;
 };
 
-void ReserveOwnedBufs9ED778(OwnedBufVec9ED778* v, u64 count) __asm__("Fn_71009ED778");
+void ReserveOwnedBufs(OwnedBufVec* v, u64 count) __asm__("Fn_71009ED778");
 // 0x71009ED778
-void ReserveOwnedBufs9ED778(OwnedBufVec9ED778* v, u64 count) {  // hot
+void ReserveOwnedBufs(OwnedBufVec* v, u64 count) {  // hot
     if ((u64)v->mCapacity >= count)
         return;
-    OwnedBuf9ED778* data = (OwnedBuf9ED778*)operator new[](count * sizeof(OwnedBuf9ED778), "NA(0)", nullptr);
-    OwnedBuf9ED778* old = v->mData;
+    OwnedBuf* data = (OwnedBuf*)operator new[](count * sizeof(OwnedBuf), "NA(0)", nullptr);
+    OwnedBuf* old = v->mData;
     if (v->mCount != 0) {
-        OwnedBuf9ED778* d = data;
+        OwnedBuf* d = data;
 #pragma nounroll
-        for (OwnedBuf9ED778 *s = old, *end = old + v->mCount; s != end; ++s, ++d) {
+        for (OwnedBuf *s = old, *end = old + v->mCount; s != end; ++s, ++d) {
             d->mUnk00 = s->mUnk00;
             d->mUnk04 = s->mUnk04;
             d->mBuf = s->mBuf;
@@ -37,13 +37,13 @@ void ReserveOwnedBufs9ED778(OwnedBufVec9ED778* v, u64 count) {  // hot
         }
         old = v->mData;
         if (v->mCount != 0) {
-            s64 left = v->mCount * (s32)sizeof(OwnedBuf9ED778);
-            OwnedBuf9ED778* it = old;
+            s64 left = v->mCount * (s32)sizeof(OwnedBuf);
+            OwnedBuf* it = old;
 #pragma nounroll
             do {
                 Free(it->mBuf);
                 ++it;
-            } while ((left -= sizeof(OwnedBuf9ED778)) != 0);
+            } while ((left -= sizeof(OwnedBuf)) != 0);
             old = v->mData;
         }
     }

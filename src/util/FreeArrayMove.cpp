@@ -28,12 +28,12 @@ FreeArray& FreeArray::MoveFrom(FreeArray&& other) {
 }
 
 // --- move constructor of five such arrays
-struct MovableArray21A0FC {
+struct MovableArray {
     u32 mCount;     // 0x00
     u32 mCapacity;  // 0x04
     void* mData;    // 0x08
 
-    MovableArray21A0FC(MovableArray21A0FC&& o) : mCount(o.mCount), mCapacity(o.mCapacity), mData(o.mData) {
+    MovableArray(MovableArray&& o) : mCount(o.mCount), mCapacity(o.mCapacity), mData(o.mData) {
         o.mCount = 0;
         o.mCapacity = 0;
         o.mData = nullptr;
@@ -41,13 +41,13 @@ struct MovableArray21A0FC {
 };
 
 struct ArrayBundle21A0FC {
-    MovableArray21A0FC mArrays[5];
+    MovableArray mArrays[5];
 
     ArrayBundle21A0FC(ArrayBundle21A0FC&& o);  // 0x710021A0FC
 };
 
 // 0x710021A0FC
 ArrayBundle21A0FC::ArrayBundle21A0FC(ArrayBundle21A0FC&& o)
-    : mArrays{static_cast<MovableArray21A0FC&&>(o.mArrays[0]), static_cast<MovableArray21A0FC&&>(o.mArrays[1]),
-              static_cast<MovableArray21A0FC&&>(o.mArrays[2]), static_cast<MovableArray21A0FC&&>(o.mArrays[3]),
-              static_cast<MovableArray21A0FC&&>(o.mArrays[4])} {}
+    : mArrays{static_cast<MovableArray&&>(o.mArrays[0]), static_cast<MovableArray&&>(o.mArrays[1]),
+              static_cast<MovableArray&&>(o.mArrays[2]), static_cast<MovableArray&&>(o.mArrays[3]),
+              static_cast<MovableArray&&>(o.mArrays[4])} {}

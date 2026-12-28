@@ -13,8 +13,9 @@ struct Vec3f {
 };
 
 Vec3f WithoutPartAlong(const Vec3f* v, const Vec3f* axis) __asm__("_Z12RejectFF8310PK5Vec3fS1_");  // 0x7100FF8310
-Matrix34 LookAt12CDEC(const AudioVec3* eye, const AudioVec3* target, const AudioVec3* up,
-                      f32 minLength);  // 0x710012CDEC
+Matrix34 LookAt(const AudioVec3* eye, const AudioVec3* target, const AudioVec3* up,
+                f32 minLength)
+    __asm__("_Z12LookAt12CDECPK9AudioVec3S1_S1_f");  // 0x710012CDEC
 
 struct BallPose {
     u8 _0[0x84];
@@ -66,5 +67,5 @@ Matrix34 SpiderBall::GetFrameOnSurface(const BallPose* pose, const AudioVec3* ey
     }
     f32 ex = eye->x, ey = eye->y, ez = eye->z;
     AudioVec3 target = {d.x + ex, d.y + ey, d.z + ez};
-    return LookAt12CDEC(eye, &target, up, 1.9073486e-06f);
+    return LookAt(eye, &target, up, 1.9073486e-06f);
 }

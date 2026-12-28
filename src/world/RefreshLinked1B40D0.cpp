@@ -14,7 +14,7 @@
 extern "C" void* memcpy(void* dst, const void* src, size_t n);
 void Free(void* ptr);  // 0x7100002A38
 
-struct U32Vec1B40D0 {
+struct U32Vec {
     s32 mSize;    // 0x00
     s32 mCap;     // 0x04
     u32* mData;   // 0x08
@@ -31,23 +31,23 @@ struct U32Vec1B40D0 {
         }
     }
 };
-void Grow1B40D0(U32Vec1B40D0* v, s64 cap) __asm__("fn_71001B4884");                  // 0x71001B4884
-void Push1B40D0(U32Vec1B40D0* v, const u32* value) __asm__("Fn_71001B4924");          // 0x71001B4924
+void Grow(U32Vec* v, s64 cap) __asm__("fn_71001B4884");                  // 0x71001B4884
+void Push(U32Vec* v, const u32* value) __asm__("Fn_71001B4924");          // 0x71001B4924
 
 // u32 handles: one inline, then on the heap
-struct HandleSet1B40D0 {
-    s32 mCount;          // 0x00
-    u8 mOnHeap;          // 0x04
-    s32 mInlineCount;    // 0x08
-    u32 mInline[1];      // 0x0C
-    U32Vec1B40D0 mHeap;  // 0x10
-    u32* mItems;         // 0x20
+struct HandleSet {
+    s32 mCount;        // 0x00
+    u8 mOnHeap;        // 0x04
+    s32 mInlineCount;  // 0x08
+    u32 mInline[1];    // 0x0C
+    U32Vec mHeap;      // 0x10
+    u32* mItems;       // 0x20
 
     [[gnu::always_inline]] void ToHeap(s32 n) {
         mOnHeap = 1;
         mHeap.Reserve(n);
         for (s32 i = 0; i < mInlineCount; i++)
-            Push1B40D0(&mHeap, &mInline[i]);
+            Push(&mHeap, &mInline[i]);
         mItems = mHeap.mData;
     }
     [[gnu::always_inline]] void Reserve(s32 n) {
@@ -63,7 +63,7 @@ struct HandleSet1B40D0 {
             ToHeap(mCount + 1);
         if (mOnHeap) {
             if (mHeap.mSize >= mHeap.mCap)
-                Grow1B40D0(&mHeap, mHeap.mCap == 0 ? 4 : mHeap.mCap * 2);
+                Grow(&mHeap, mHeap.mCap == 0 ? 4 : mHeap.mCap * 2);
             mHeap.mData[mHeap.mSize++] = h;
             mItems = mHeap.mData;
         } else {
@@ -72,59 +72,59 @@ struct HandleSet1B40D0 {
         mCount++;
     }
 };
-static_assert(sizeof(HandleSet1B40D0) == 0x28);
+static_assert(sizeof(HandleSet) == 0x28);
 
 // the results of the filter: 17 inline
-struct ResultSet1B40D0 {
-    s32 mCount;          // 0x00
-    u8 mOnHeap;          // 0x04
-    s32 mInlineCount;    // 0x08
-    u32 mInline[17];     // 0x0C
-    U32Vec1B40D0 mHeap;  // 0x50
-    u32* mItems;         // 0x60
+struct ResultSet {
+    s32 mCount;        // 0x00
+    u8 mOnHeap;        // 0x04
+    s32 mInlineCount;  // 0x08
+    u32 mInline[17];   // 0x0C
+    U32Vec mHeap;      // 0x50
+    u32* mItems;       // 0x60
 };
-static_assert(sizeof(ResultSet1B40D0) == 0x68);
+static_assert(sizeof(ResultSet) == 0x68);
 
-struct World1B40D0;
-struct Entity1B40D0;
+struct World;
+struct Entity;
 
 // a filter object built in place (its vtable set by hand: called through it, slot 0x10 visits a child)
-struct Filter1B40D0 {
+struct Filter {
     const void* mVtbl;         // 0x00
     const u64* mKey;           // 0x08
     u8 mLast;                  // 0x10
-    ResultSet1B40D0 mResults;  // 0x18
+    ResultSet mResults;  // 0x18
     u8 mFlag;                  // 0x80
     u8 mUnk81;                 // 0x81
 };
-extern const u8 gFilterVtbl1B40D0[] __asm__("g_71017CE750");  // 0x71017CE750
+extern const u8 gFilterVtbl[] __asm__("g_71017CE750");  // 0x71017CE750
 
-struct Params1B40D0 {
+struct Params {
     u8 _00[0xF8];
     s32 mChildCount;          // 0xF8
     u8 _FC[0x120 - 0xFC];
-    Entity1B40D0** mChildren;  // 0x120
+    Entity** mChildren;  // 0x120
 };
 
-struct Object1B40D0 {
+struct Object {
     u8 _00[0x18];
-    u32 mId;                // 0x18
-    u8 mFlags;              // 0x1C
+    u32 mId;          // 0x18
+    u8 mFlags;        // 0x1C
     u8 _1D[3];
-    Params1B40D0* mParams;  // 0x20
+    Params* mParams;  // 0x20
 };
 
-struct Slot1B40D0 {
-    Object1B40D0* mObject;
+struct Slot {
+    Object* mObject;
     u64 _08;
 };
 
-struct World1B40D0 {
+struct World {
     u8 _00[0x570160];
-    Slot1B40D0 mSlots[1];  // 0x570160
+    Slot mSlots[1];  // 0x570160
 };
 
-struct Desc1B40D0 {
+struct Desc {
     u8 _00[8];
     u8 mHashSource[0x18];  // 0x08
     u32 mHash;             // 0x20
@@ -137,7 +137,7 @@ struct Desc1B40D0 {
     u8 mFilterFlag;        // 0x88
 };
 
-struct Query1B40D0 {
+struct Query {
     u32 mCount;    // 0x00
     u32 _04;
     u32* mHandles;  // 0x08
@@ -145,27 +145,27 @@ struct Query1B40D0 {
     u8 mFlag;      // 0x18
 };
 
-struct Linked1B40D0 {
+struct Linked {
     u8 _00[0x30];
-    Desc1B40D0* mDesc;      // 0x30
-    u64 mKey;               // 0x38
-    u8 mLast;               // 0x40
+    Desc* mDesc;     // 0x30
+    u64 mKey;        // 0x38
+    u8 mLast;        // 0x40
     u8 _41[7];
-    HandleSet1B40D0 mSet;   // 0x48
-    bool mHas;              // 0x70
+    HandleSet mSet;  // 0x48
+    bool mHas;       // 0x70
 };
 
-u32 HashName1B40D0(void* s) __asm__("Fn_71001B4870");  // 0x71001B4870
-void QueryLinked1B40D0(Linked1B40D0* self, World1B40D0* world, u32 kind, Query1B40D0* q) __asm__("Fn_71001CCA10");
+u32 HashName(void* s) __asm__("Fn_71001B4870");  // 0x71001B4870
+void QueryLinked(Linked* self, World* world, u32 kind, Query* q) __asm__("Fn_71001CCA10");
 
-void RefreshLinked1B40D0(Linked1B40D0* self, World1B40D0* world) __asm__("fn_71001B40D0");
+void RefreshLinked(Linked* self, World* world) __asm__("fn_71001B40D0");
 
 // 0x71001B40D0
-void RefreshLinked1B40D0(Linked1B40D0* self, World1B40D0* world) {
+void RefreshLinked(Linked* self, World* world) {
     if (self->mHas)
         HeapFree(self->mSet.mHeap.mData);
     self->mHas = false;
-    Desc1B40D0* d = self->mDesc;
+    Desc* d = self->mDesc;
     u64 len = d->mNameLength;
     if (len > 4)
         return;
@@ -189,17 +189,17 @@ void RefreshLinked1B40D0(Linked1B40D0* self, World1B40D0* world) {
     else if (d->mHashKind != 0)
         hash = 0xFFFFFFFF;
     else
-        hash = HashName1B40D0(d->mHashSource);
-    Query1B40D0 q;
+        hash = HashName(d->mHashSource);
+    Query q;
     q.mFlag = 1;
     q.mCount = 0;
     q._04 = 0;
     q.mHandles = nullptr;
     q.mKey = (u64)__builtin_bswap32(tag) | (u64)hash << 32;
-    QueryLinked1B40D0(self, world, 0xEFD361A5, &q);
+    QueryLinked(self, world, 0xEFD361A5, &q);
     u32 n = q.mCount;
     if (n != 0) {
-        HandleSet1B40D0 set;
+        HandleSet set;
         set.mCount = 0;
         set.mOnHeap = 0;
         set.mInlineCount = 0;
@@ -214,14 +214,14 @@ void RefreshLinked1B40D0(Linked1B40D0* self, World1B40D0* world) {
             u32 h = *it;
             if (h == 0xFFFFFFFF)
                 continue;
-            Object1B40D0* o = world->mSlots[h & 0x1FFFF].mObject;
+            Object* o = world->mSlots[h & 0x1FFFF].mObject;
             if (!o || o->mId != h || (o->mFlags & 6) != 2)
                 continue;
-            Params1B40D0* p = o->mParams;
+            Params* p = o->mParams;
             if (!p)
                 continue;
-            Filter1B40D0 f;
-            f.mVtbl = gFilterVtbl1B40D0;
+            Filter f;
+            f.mVtbl = gFilterVtbl;
             f.mKey = &q.mKey;
             f.mLast = last;
             f.mResults.mCount = 0;
@@ -234,7 +234,7 @@ void RefreshLinked1B40D0(Linked1B40D0* self, World1B40D0* world) {
             f.mResults.mHeap.mCap = 0;
             f.mResults.mHeap.mData = nullptr;
             for (s32 i = 0; i < p->mChildCount; i++)
-                ((void (*const*)(Filter1B40D0*, World1B40D0*, Entity1B40D0*))f.mVtbl)[2](&f, world, p->mChildren[i]);
+                ((void (*const*)(Filter*, World*, Entity*))f.mVtbl)[2](&f, world, p->mChildren[i]);
             s32 zeros = 0;
             for (s32 i = 0; i < f.mResults.mCount; i++)
                 zeros += f.mResults.mItems[i] == 0;

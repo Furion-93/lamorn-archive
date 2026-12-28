@@ -1,13 +1,5 @@
 // Property block reader (tag, size, value; unknown tags are skipped). Names are guesses.
-#include "game/InputStream.h"
-
-struct LooseDataScope {
-    u64 mUnk00;
-    u64 mUnk08;
-    u64 mUnk10;
-};
-
-void ReadProperty(f32* value, CInputStream& in, const LooseDataScope& scope);  // 0x7100226690
+#include "stream/PropertyReaders.h"
 
 struct Properties53B8E0 {
     u32 mUnk00;  // 0x00
@@ -30,16 +22,16 @@ void ReadProperties53B8E0(Properties53B8E0* props, CInputStream& in, const Loose
             props->mUnk00 = in.ReadLongInline();  // inline ReadLongInline
             break;
         case 0x9606EE98:
-            ReadProperty(&props->mUnk04, in, scope);
+            ReadFloat(&props->mUnk04, in, scope);
             break;
         case 0xB38874AF:
-            ReadProperty(&props->mUnk0C, in, scope);
+            ReadFloat(&props->mUnk0C, in, scope);
             break;
         case 0xF40A6F71:
-            ReadProperty(&props->mUnk08, in, scope);
+            ReadFloat(&props->mUnk08, in, scope);
             break;
         case 0x345F7629:
-            ReadProperty(&props->mUnk10, in, scope);
+            ReadFloat(&props->mUnk10, in, scope);
             break;
         default:
             in.Skip(size);  // cold

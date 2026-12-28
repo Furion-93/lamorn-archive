@@ -7,28 +7,28 @@
 // spills the set around the rare IsReady path; the common exits come first there.
 #include "unk/CollectChildrenC07E64.h"
 
-struct ListItemC07E64 {
+struct ListItem {
     u8 _00[0x30];
     MaskedChild* mChild;  // 0x30
 };
 
 struct ChildOwnerC07E64 {
     u8 _000[0x260];
-    MaskedChild* mExtra;        // 0x260
+    MaskedChild* mExtra;     // 0x260
     u8 _268[0x450 - 0x268];
-    u8 mUseList;                // 0x450 (bool)
+    u8 mUseList;             // 0x450 (bool)
     u8 _451[0x468 - 0x451];
-    MaskedChild mListChild;     // 0x468
+    MaskedChild mListChild;  // 0x468
     u8 _488[0x4B8 - 0x488];
-    s32 mItemCount;             // 0x4B8
-    ListItemC07E64* mItems;     // 0x4C0
+    s32 mItemCount;          // 0x4B8
+    ListItem* mItems;        // 0x4C0
     u8 _4C8[0x4D0 - 0x4C8];
-    u8 mUseOwn;                 // 0x4D0 (bool)
+    u8 mUseOwn;              // 0x4D0 (bool)
     u8 _4D1[0x530 - 0x4D1];
-    MaskedChild mOwnChild;      // 0x530
+    MaskedChild mOwnChild;   // 0x530
     u8 _550[0x5F8 - 0x550];
-    s32 mThirdId;               // 0x5F8
-    MaskedChild* mThird;        // 0x600
+    s32 mThirdId;            // 0x5F8
+    MaskedChild* mThird;     // 0x600
 
     void Collect(MaskedChildSet* set, s32 mode);  // 0x7100C07E64
 };

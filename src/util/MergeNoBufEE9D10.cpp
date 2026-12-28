@@ -13,9 +13,10 @@ struct KeyLessEE9D10 {
     bool operator()(u32 a, u32 b) const { return a < b; }
 };
 
-void SwapEntriesEE9D10(u32* keyA, SboEE9D10* valA, u32* keyB, SboEE9D10* valB);  // 0x7100EE9D10
-void RotateEntriesEE9E20(u32* firstKey, SboEE9D10* firstVal, u32* middleKey, SboEE9D10* middleVal, u32* lastKey,
-                         SboEE9D10* lastVal) __asm__("Fn_7100EE9E20");
+void SwapEntries(u32* keyA, SboEE9D10* valA, u32* keyB, SboEE9D10* valB)
+    __asm__("_Z17SwapEntriesEE9D10PjP9SboEE9D10S_S1_");  // 0x7100EE9D10
+void RotateEntries(u32* firstKey, SboEE9D10* firstVal, u32* middleKey, SboEE9D10* middleVal, u32* lastKey,
+                   SboEE9D10* lastVal) __asm__("Fn_7100EE9E20");
 
 void MergeNoBufEE9D10(u32* first, SboEE9D10* firstVal, u32* middle, SboEE9D10* middleVal, u32* last,
                       SboEE9D10* lastVal, s64 len1, s64 len2, KeyLessEE9D10 comp);  // 0x71005CC390
@@ -73,7 +74,7 @@ void MergeNoBufEE9D10(u32* first, SboEE9D10* firstVal, u32* middle, SboEE9D10* m
             }
             len11 = firstCut - first;
         }
-        RotateEntriesEE9E20(firstCut, firstCutVal, middle, middleVal, secondCut, secondCutVal);
+        RotateEntries(firstCut, firstCutVal, middle, middleVal, secondCut, secondCutVal);
         u32* newMiddle = firstCut + len22;
         SboEE9D10* newMiddleVal = firstCutVal + len22;
         MergeNoBufEE9D10(first, firstVal, firstCut, firstCutVal, newMiddle, newMiddleVal, len11, len22, comp);
@@ -89,5 +90,5 @@ void MergeNoBufEE9D10(u32* first, SboEE9D10* firstVal, u32* middle, SboEE9D10* m
             return;
     }
     if (comp(*middle, *first))
-        SwapEntriesEE9D10(first, firstVal, middle, middleVal);
+        SwapEntries(first, firstVal, middle, middleVal);
 }

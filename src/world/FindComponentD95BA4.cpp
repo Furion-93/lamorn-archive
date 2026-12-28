@@ -5,39 +5,43 @@
 #include "types.h"
 
 struct ComponentD95BA4;
-struct EntryD95BA4 {
+struct Entry {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
     virtual ComponentD95BA4* Find(s32 id);  // 0x18
 };
 
-struct TableD95BA4 {
+struct Table {
     u8 unk00[8];
-    u64 mMask[2];               // 0x08
+    u64 mMask[2];         // 0x08
     u8 unk18[4];
-    u16 mFrontCount;            // 0x1C
-    u16 mBackCount;             // 0x1E
-    u64 mMasks[20][2];          // 0x20
-    EntryD95BA4* mEntries[20];  // 0x160
+    u16 mFrontCount;      // 0x1C
+    u16 mBackCount;       // 0x1E
+    u64 mMasks[20][2];    // 0x20
+    Entry* mEntries[20];  // 0x160
 };
 
-struct KeyD95BA4 {
+struct Key {
     u32 unk00;
     s32 mId;  // 0x04
 };
 
-struct ContextD95BA4 {
+struct Context {
     u8* mKey;  // 0x00, the key starts at +4
 };
 
-u64 UseD95BA4(void* self, void* key, ComponentD95BA4* component) __asm__("Fn_71005FD750");
+u64 Use(void* self, void* key, ComponentD95BA4* component) __asm__("Fn_71005FD750");
+
+u64 FindComponent(void* self, void* a1, void* a2, Table* table, const Key* key,
+                  Context* context)
+    __asm__("_Z19FindComponentD95BA4PvS_S_P11TableD95BA4PK9KeyD95BA4P13ContextD95BA4");
 
 // M: the loops address the masks differently (strength reduction) and the blocks are laid out
 // in another order; equiv: no difference at 100 %
 // 0x7100D95BA4
-u64 FindComponentD95BA4(void* self, void* a1, void* a2, TableD95BA4* table, const KeyD95BA4* key,
-                        ContextD95BA4* context) {  // hot
+u64 FindComponent(void* self, void* a1, void* a2, Table* table, const Key* key,
+                  Context* context) {  // hot
     s64 id = key->mId;
     u64 mask[2] = {table->mMask[0], table->mMask[1]};
     u64 word = (u64)id >> 6;
@@ -48,7 +52,7 @@ u64 FindComponentD95BA4(void* self, void* a1, void* a2, TableD95BA4* table, cons
             if (table->mMasks[i][word] & bit) {
                 found = table->mEntries[i]->Find((s32)id);
                 if (found)
-                    goto done;
+                    return Use(self, context->mKey + 4, found);
             }
         }
         for (u64 i = 0; i < table->mBackCount; i++) {
@@ -56,11 +60,10 @@ u64 FindComponentD95BA4(void* self, void* a1, void* a2, TableD95BA4* table, cons
             if (table->mMasks[j][word] & bit) {
                 found = table->mEntries[j]->Find((s32)id);
                 if (found)
-                    goto done;
+                    return Use(self, context->mKey + 4, found);
             }
         }
         found = nullptr;
     }
-done:
-    return UseD95BA4(self, context->mKey + 4, found);
+    return Use(self, context->mKey + 4, found);
 }

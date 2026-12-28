@@ -5,7 +5,7 @@
 
 AllocSize Fn_710043A624(CInputStream& in) __asm__("Fn_710043A624");
 AllocSize Fn_710043A7D8(CInputStream& in) __asm__("Fn_710043A7D8");
-AllocSize Fn_710043AB88(CInputStream& in) __asm__("Fn_710043AB88");
+AllocSize MeasureProps43AB88(CInputStream& in) __asm__("Fn_710043AB88");
 
 AllocSize MeasureProps43A3C8(CInputStream& in);
 
@@ -33,7 +33,7 @@ AllocSize MeasureProps43A3C8(CInputStream& in) {
             }
             break;
         case 0xD808C23B:
-            r = Fn_710043AB88(in);
+            r = MeasureProps43AB88(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;

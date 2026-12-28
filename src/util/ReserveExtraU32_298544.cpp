@@ -5,18 +5,18 @@
 void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
 void Free(void* ptr);                                              // 0x7100002A38
 
-struct U32Vector298544 {
+struct U32Vector {
     s32 mCount;     // 0x00
     s32 mCapacity;  // 0x04
     u32* mData;     // 0x08
 };
 
-void ReserveExtraU32_298544(U32Vector298544* vec, u64 n);  // 0x7100298544
+void ReserveExtraU32(U32Vector* vec, u64 n) __asm__("_Z22ReserveExtraU32_298544P15U32Vector298544m");  // 0x7100298544
 
 // m: the original sign-extends the count in the blocks before the copy test (ldp + sxtw instead of
 // ldpsw)
 // 0x7100298544
-void ReserveExtraU32_298544(U32Vector298544* vec, u64 n) {
+void ReserveExtraU32(U32Vector* vec, u64 n) {
     u64 cap = n + vec->mCount;
     if (cap <= (u64)(s64)vec->mCapacity)
         return;

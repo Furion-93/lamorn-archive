@@ -2,7 +2,7 @@
 #include "types.h"
 #include "util/Opaque.h"
 
-struct Counts5A43F8 {
+struct Counts {
     u8 unk000[0x2A8];
     s32 mTotal;     // 0x2A8
     u8 mAltMode;    // 0x2AC
@@ -12,10 +12,10 @@ struct Counts5A43F8 {
     s32 mCountB;    // 0x2F8
 };
 
-void CountDown5A43F8(Counts5A43F8* c);  // 0x71005A43F8
+void CountDown(Counts* c) __asm__("_Z15CountDown5A43F8P12Counts5A43F8");  // 0x71005A43F8
 
 // 0x71005A43F8
-void CountDown5A43F8(Counts5A43F8* c) {
+void CountDown(Counts* c) {
     s32 total = c->mTotal;
     s32* a = Opaque(&c->mCountA);
     s32* b = Opaque(&c->mCountB);

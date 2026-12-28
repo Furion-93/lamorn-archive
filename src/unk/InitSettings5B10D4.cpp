@@ -31,7 +31,7 @@ void InitNamedValue5B1098(NamedValue5B1098* p) {
 }
 
 // the named value followed by a count. Names are guesses.
-struct CountedNamedValue5736C8 {
+struct CountedNamedValue {
     DefaultId20 mValue;  // 0x00
     const char* mName;   // 0x18
     void* mNameBuffer;   // 0x20
@@ -43,10 +43,11 @@ struct CountedNamedValue5736C8 {
     u32 mCount;          // 0x48
 };
 
-void InitCountedNamedValue5736C8(CountedNamedValue5736C8* p);  // 0x71005736C8
+void InitCountedNamedValue(CountedNamedValue* p)
+    __asm__("_Z27InitCountedNamedValue5736C8P23CountedNamedValue5736C8");  // 0x71005736C8
 
 // 0x71005736C8
-void InitCountedNamedValue5736C8(CountedNamedValue5736C8* p) {
+void InitCountedNamedValue(CountedNamedValue* p) {
     p->mValue = kDefaultId20;
     p->mName = g_71013A57F2;
     p->mNameBuffer = nullptr;

@@ -2,18 +2,19 @@
 // guesses.
 #include "game/InputStream.h"
 
-u32 PeekLongAEDB68(CInputStream* s);  // 0x7100AEDB68
+u32 PeekLong(CInputStream* s) __asm__("_Z14PeekLongAEDB68P12CInputStream");  // 0x7100AEDB68
 
-struct LayoutA8C4A0 {
+struct Layout {
     u64 mAlign;  // 0x00
     u64 mSize;   // 0x08
 };
 
-LayoutA8C4A0 AddArrayLayoutA8C4A0(LayoutA8C4A0* layout, CInputStream* s, u16 skip);  // 0x7100A8C4A0
+Layout AddArrayLayout(Layout* layout, CInputStream* s, u16 skip)
+    __asm__("_Z20AddArrayLayoutA8C4A0P12LayoutA8C4A0P12CInputStreamt");  // 0x7100A8C4A0
 
 // 0x7100A8C4A0
-LayoutA8C4A0 AddArrayLayoutA8C4A0(LayoutA8C4A0* layout, CInputStream* s, u16 skip) {
-    u32 count = PeekLongAEDB68(s);
+Layout AddArrayLayout(Layout* layout, CInputStream* s, u16 skip) {
+    u32 count = PeekLong(s);
     u64 align = layout->mAlign;
     u64 size;
     if (count) {

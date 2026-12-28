@@ -4,12 +4,12 @@
 #include "stream/ReadHot.h"
 
 AllocSize Fn_7100545BF8(CInputStream& in) __asm__("Fn_7100545BF8");
-AllocSize Fn_SkipAllPropertiesHot(CInputStream& in) __asm__("_Z20SkipAllPropertiesHotR12CInputStream");
+AllocSize SkipAllPropertiesHot(CInputStream& in) __asm__("_Z20SkipAllPropertiesHotR12CInputStream");
 
-AllocSize Fn_71009F2604(CInputStream& in) __asm__("Fn_71009F2604");
+AllocSize MeasureProps9F2604(CInputStream& in) __asm__("Fn_71009F2604");
 
 // 0x71009F2604
-AllocSize Fn_71009F2604(CInputStream& in) {  // hot 1000
+AllocSize MeasureProps9F2604(CInputStream& in) {  // hot 1000
     AllocSize acc = {1, 0};
     AllocSize r;
 #pragma nounroll
@@ -20,15 +20,13 @@ AllocSize Fn_71009F2604(CInputStream& in) {  // hot 1000
         case 0x1745C038:
             r = Fn_7100545BF8(in);
             if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+                acc.Add(r);  // fold  // cold
             }
             break;
         case 0x3B1CEB0A:
-            r = Fn_SkipAllPropertiesHot(in);
+            r = SkipAllPropertiesHot(in);
             if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+                acc.Add(r);  // fold  // cold
             }
             break;
         default:

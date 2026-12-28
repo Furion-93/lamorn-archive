@@ -31,6 +31,7 @@ GAME u32 __wrap_Fn_7100BB4900(u8* self, u8* step);
 GAME void __real_Fn_7100146E60(u8* view, u8* world, float seconds);
 GAME void __wrap_Fn_7100146E60(u8* view, u8* world, float seconds);
 extern u8 g_7101852190[];  // per kind of world 0x48 bytes, the camera's matrix first
+GAME bool mp4x_bike_eye(u8* world, float (*matrix)[4]);  // BikeTune.cpp
 GAME void Fn_7100024228(u8* world, float seconds);  // the camera of a world, and what is seen from it
 }
 
@@ -115,6 +116,12 @@ void Back(u8* world) {  // gives the game its camera again
     return true;
 }
 
+// once more what the game did last: the view and its six planes from that matrix (Fn_710015382C)
+void Moved(u8* view, u8* world, const Matrix* matrix) {
+    ((GAME void(*)(u8*, u8*))At<u64>(At<u8*>(view, 0), 0x10))(view, world);
+    std::memcpy(g_7101852190 + (size_t)At<u32>(world, 8) * 0x48, matrix, sizeof(Matrix));
+}
+
 // The game has just set its camera again; what comes after (what is seen, the drawing) shall take ours
 [[gnu::noinline]] void Move(u8* view, u8* world) {
     u8* const camera = CameraObject(world);
@@ -127,9 +134,19 @@ void Back(u8* world) {  // gives the game its camera again
     mp4x_photo = At<const u8*>(camera, 0) == mp4x_game_camera && At<u32>(camera, 0x28C) != ~0u && gView.angle > 0.9f && gView.angle < 0.97f;
     Turned(gView.own, pose, matrix);
     At<float>(camera, 0x394) = 2 * std::atan(std::tan(gView.angle / 2) * pose.zoom);
-    // and once more what it did last: the view and its six planes from that matrix (Fn_710015382C)
-    ((GAME void(*)(u8*, u8*))At<u64>(At<u8*>(view, 0), 0x10))(view, world);
-    std::memcpy(g_7101852190 + (size_t)At<u32>(world, 8) * 0x48, matrix, sizeof(Matrix));
+    Moved(view, world, matrix);
+}
+// The camera behind the bike, or out of her eyes on it: the game gets its own back at the next step, as from the photo mode
+[[gnu::noinline]] void Ride(u8* view, u8* world) {
+    u8* const camera = At<u32>(world, 8) == 1 ? CameraObject(world) : nullptr;
+    Matrix* const matrix = camera ? At<Matrix*>(camera, 0x38) : nullptr;
+    if (!matrix || At<u32>(camera, 0x28C) == ~0u) return;  // of a film
+    Matrix own;
+    std::memcpy(&own, matrix, sizeof(Matrix));
+    if (!mp4x_bike_eye(world, *matrix)) return;
+    gView.camera = camera, gView.angle = At<float>(camera, 0x394);
+    std::memcpy(&gView.own, &own, sizeof(Matrix));
+    Moved(view, world, matrix);
 }
 
 }  // namespace
@@ -159,4 +176,5 @@ GAME u32 __wrap_Fn_7100BB4900(u8* self, u8* step) {
 GAME void __wrap_Fn_7100146E60(u8* view, u8* world, float seconds) {
     __real_Fn_7100146E60(view, world, seconds);
     if (gView.on) Move(view, world);
+    else Ride(view, world);
 }

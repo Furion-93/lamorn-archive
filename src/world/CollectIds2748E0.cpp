@@ -28,55 +28,57 @@ struct Packed16 {
     u64 v[2];
 };
 
-void ReserveHeapPodElems5DA3D8(PodElemArray<0x14>* a, u64 count);  // 0x71005DA3D8
-void PushPod14_7AC120(PodElemArray<0x14>* a, const PodElem<0x14>* value);  // 0x71007AC120
+void ReserveHeapPodElems(PodElemArray<0x14>* a, u64 count)
+    __asm__("_Z25ReserveHeapPodElems5DA3D8P12PodElemArrayILm20EEm");  // 0x71005DA3D8
+void PushPod14(PodElemArray<0x14>* a, const PodElem<0x14>* value)
+    __asm__("_Z16PushPod14_7AC120P12PodElemArrayILm20EEPK7PodElemILm20EE");  // 0x71007AC120
 void ReservePacked16HeapArrayNew(HeapArray<Packed16>* a, size_t capacity);  // 0x71008D74F0
 
-struct IdEntry2748E0 {
+struct IdEntry {
     u32 mId;
     u32 mUnk[4];
 };
 
-struct IdVec2748E0;
-void ReserveIds3289B0(IdVec2748E0* v, u64 capacity) __asm__("_ZN10SmallArrayI15GameVariableRefLi32EE7ReserveEm");
+struct IdVec;
+void ReserveIds(IdVec* v, u64 capacity) __asm__("_ZN10SmallArrayI15GameVariableRefLi32EE7ReserveEm");
 
-struct IdArray2748E0 {
+struct IdArray {
     s32 mCount;
     s32 mCapacity;
-    IdEntry2748E0* mData;
+    IdEntry* mData;
 };
 
 // 0x2A8 bytes
-struct IdVec2748E0 {
-    s32 mCount;                    // 0x00
-    bool mOnHeap;                  // 0x04
-    s32 mInlineCount;              // 0x08
-    IdEntry2748E0 mInline[32];     // 0x0C
-    IdArray2748E0 mHeap;           // 0x290
-    IdEntry2748E0* mData;          // 0x2A0
+struct IdVec {
+    s32 mCount;           // 0x00
+    bool mOnHeap;         // 0x04
+    s32 mInlineCount;     // 0x08
+    IdEntry mInline[32];  // 0x0C
+    IdArray mHeap;        // 0x290
+    IdEntry* mData;       // 0x2A0
 
 };
 
-struct Node2748E0;
-NOCAPTURE void DestroyHandle2748E0(AppResUnk90* h) __asm__("Fn_7100019F00");  // ~AppResUnk90
+struct Node;
+NOCAPTURE void DestroyHandle(AppResUnk90* h) __asm__("Fn_7100019F00");  // ~AppResUnk90
 
 // resolved reference: an AppResUnk90 handle and the node, engaged flag at 0x18
-struct Resolved2748E0 {
+struct Resolved {
     union {
         struct {
             AppResUnk90 mHandle;  // 0x00
-            Node2748E0* mNode;    // 0x10
+            Node* mNode;    // 0x10
         } mValue;
     };
     bool mEngaged;  // 0x18
 
-    ~Resolved2748E0() {
+    ~Resolved() {
         if (mEngaged)
-            DestroyHandle2748E0(&mValue.mHandle);
+            DestroyHandle(&mValue.mHandle);
     }
 };
 
-struct Node2748E0 {
+struct Node {
     s32 mIdCount;              // 0x00
     u32* mIds;                 // 0x08
     u8 mResolver[0x10];        // 0x10
@@ -84,12 +86,13 @@ struct Node2748E0 {
     Packed16* mRefs;           // 0x28
 };
 
-NOCAPTURE Resolved2748E0 Resolve274DEC(const Packed16* ref, void* resolver) __asm__("Fn_7100274DEC");
+NOCAPTURE Resolved Resolve(const Packed16* ref, void* resolver) __asm__("Fn_7100274DEC");
 
-void CollectIds2748E0(Node2748E0* node, IdVec2748E0* out, HeapArray<Packed16>* visited);  // 0x71002748E0
+void CollectIds(Node* node, IdVec* out, HeapArray<Packed16>* visited)
+    __asm__("_Z16CollectIds2748E0P10Node2748E0P11IdVec2748E0P9HeapArrayI8Packed16E");  // 0x71002748E0
 
 // 0x71002748E0
-void CollectIds2748E0(Node2748E0* node, IdVec2748E0* out, HeapArray<Packed16>* visited) {
+void CollectIds(Node* node, IdVec* out, HeapArray<Packed16>* visited) {
     {
         s64 add = node->mIdCount;
         u64 need = (u64)((s64)out->mCount + add);
@@ -99,23 +102,23 @@ void CollectIds2748E0(Node2748E0* node, IdVec2748E0* out, HeapArray<Packed16>* v
             u64 c = (u64)add > twice ? (u64)add : twice;  // cold
             while (c < need)  // cold
                 c *= 2;  // cold
-            ReserveIds3289B0(out, c);  // cold
+            ReserveIds(out, c);  // cold
         }
     }
     for (u64 i = 0; i < (u64)(s64)node->mIdCount; i++) {
-        IdEntry2748E0 e = {node->mIds[i], {0, 0, 0, 0}};
+        IdEntry e = {node->mIds[i], {0, 0, 0, 0}};
         u32 need = out->mCount + 1;
         if (!out->mOnHeap && need >= 33) {
             out->mOnHeap = true;  // cold
             if ((u32)out->mHeap.mCapacity < need) {  // cold
-                IdEntry2748E0* data = static_cast<IdEntry2748E0*>(  // cold
-                    operator new[]((s64)(s32)need * sizeof(IdEntry2748E0), "NA(0)", nullptr));  // cold
-                IdEntry2748E0* src = out->mHeap.mData;  // cold
+                IdEntry* data = static_cast<IdEntry*>(  // cold
+                    operator new[]((s64)(s32)need * sizeof(IdEntry), "NA(0)", nullptr));  // cold
+                IdEntry* src = out->mHeap.mData;  // cold
                 if (out->mHeap.mCount != 0) {  // cold
-                    IdEntry2748E0* dst = data;  // cold
+                    IdEntry* dst = data;  // cold
 #pragma clang loop unroll(disable)
-                    for (s64 left = out->mHeap.mCount * sizeof(IdEntry2748E0); left != 0;  // cold
-                         left -= sizeof(IdEntry2748E0))  // cold
+                    for (s64 left = out->mHeap.mCount * sizeof(IdEntry); left != 0;  // cold
+                         left -= sizeof(IdEntry))  // cold
                         *dst++ = *src++;  // cold
                     src = out->mHeap.mData;  // cold
                 }
@@ -124,18 +127,18 @@ void CollectIds2748E0(Node2748E0* node, IdVec2748E0* out, HeapArray<Packed16>* v
                 out->mHeap.mCapacity = need;  // cold
             }
             if (out->mInlineCount != 0) {  // cold
-                IdEntry2748E0* it = out->mInline;  // cold
+                IdEntry* it = out->mInline;  // cold
 #pragma clang loop unroll(disable)
-                for (s64 left = out->mInlineCount * sizeof(IdEntry2748E0); left != 0;  // cold
-                     left -= sizeof(IdEntry2748E0))  // cold
-                    PushPod14_7AC120((PodElemArray<0x14>*)&out->mHeap, (const PodElem<0x14>*)it++);  // cold
+                for (s64 left = out->mInlineCount * sizeof(IdEntry); left != 0;  // cold
+                     left -= sizeof(IdEntry))  // cold
+                    PushPod14((PodElemArray<0x14>*)&out->mHeap, (const PodElem<0x14>*)it++);  // cold
             }
             out->mData = out->mHeap.mData;  // cold
         }
         if (out->mOnHeap) {
             if (out->mHeap.mCount >= out->mHeap.mCapacity)  // cold
-                ReserveHeapPodElems5DA3D8((PodElemArray<0x14>*)&out->mHeap,  // cold
-                                          out->mHeap.mCapacity == 0 ? 4 : out->mHeap.mCapacity * 2);  // cold
+                ReserveHeapPodElems((PodElemArray<0x14>*)&out->mHeap,  // cold
+                                    out->mHeap.mCapacity == 0 ? 4 : out->mHeap.mCapacity * 2);  // cold
             out->mHeap.mData[out->mHeap.mCount++] = e;  // cold
             out->mData = out->mHeap.mData;  // cold
         } else {
@@ -221,8 +224,8 @@ void CollectIds2748E0(Node2748E0* node, IdVec2748E0* out, HeapArray<Packed16>* v
             ReservePacked16HeapArrayNew(visited, visited->mCapacity == 0 ? 4 : visited->mCapacity * 2);  // cold
         visited->mData[visited->mCount++] = *ref;
 
-        Resolved2748E0 r = Resolve274DEC(ref, node->mResolver);
+        Resolved r = Resolve(ref, node->mResolver);
         if (r.mEngaged)
-            CollectIds2748E0(r.mValue.mNode, out, visited);
+            CollectIds(r.mValue.mNode, out, visited);
     }
 }

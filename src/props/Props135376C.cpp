@@ -4,12 +4,13 @@
 #include "stream/ReadHot.h"
 
 AllocSize Fn_710050CC94(CInputStream& in) __asm__("Fn_710050CC94");
-AllocSize Fn_MeasureArrayAEDAF0(AllocSize* acc, CInputStream& in, u16 size) __asm__("_Z18MeasureArrayAEDAF0P12LayoutAEDAF0P12CInputStreamt");
+AllocSize MeasureArrayAEDAF0(AllocSize* acc, CInputStream& in, u16 size)
+    __asm__("_Z18MeasureArrayAEDAF0P12LayoutAEDAF0P12CInputStreamt");
 
-AllocSize Fn_710135376C(CInputStream& in) __asm__("Fn_710135376C");
+AllocSize MeasureProps135376C(CInputStream& in) __asm__("Fn_710135376C");
 
 // 0x710135376C
-[[gnu::cold]] AllocSize Fn_710135376C(CInputStream& in) {  // hot 1000
+[[gnu::cold]] AllocSize MeasureProps135376C(CInputStream& in) {  // hot 1000
     AllocSize acc = {1, 0};
     AllocSize r;
     AllocSize sum;
@@ -19,7 +20,7 @@ AllocSize Fn_710135376C(CInputStream& in) __asm__("Fn_710135376C");
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0x0D2945C3:
-            acc = Fn_MeasureArrayAEDAF0(&acc, in, size);  // count 10000
+            acc = MeasureArrayAEDAF0(&acc, in, size);  // count 10000
             break;  // count 10000
         case 0x7410682B:
             r = Fn_710050CC94(in);  // count 10000

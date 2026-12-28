@@ -1,6 +1,6 @@
-// Static initializer: constant tables and ids of one translation unit.
-// Layout and order follow the original (tools/gen_init.py).
-#include "types.h"
+// Static initializer: the constants and ids of one source file.
+// Written by tools/gen_init.py, in the original's order.
+#include "InitTags.h"
 
 struct [[gnu::packed, gnu::aligned(4)]] Obj_710182F5B0 {
     const void* f_0;
@@ -68,12 +68,10 @@ struct [[gnu::packed, gnu::aligned(4)]] Obj_710182F5B0 {
     u32 f_1B8;
 };
 
+extern u32 g_710182F770;
 extern Obj_710182F5B0 g_710182F5B0;  // 0x710182F5B0
-extern u32 g_710182F770;  // 0x710182F770
-s32 RegisterExitHandler(void (*func)(void*), void* arg, void* owner) __asm__("Fn_7100015B50");
-void F_7100D5E570(void*) __asm__("_Z29DestroyStringPairs_710182F5B0v");
-extern u8 g_71017725E0;  // 0x71017725E0
-void F_7100D5EF00(void*) __asm__("fn_7100D5EF00");
+void DestroyDestroyStringPairs_710182F5B0_7100D5E570(void*) __asm__("_Z29DestroyStringPairs_710182F5B0v");
+void Destroy_7100D5EF00(void*) __asm__("fn_7100D5EF00");
 
 void Init_00D5EC80() {  // 0x7100D5EC80
     g_710182F5B0.f_0 = "None";
@@ -92,47 +90,47 @@ void Init_00D5EC80() {  // 0x7100D5EC80
     g_710182F5B0.f_68 = 1;
     g_710182F5B0.f_70 = "DeferredGBuffer";
     g_710182F5B0.f_78 = 0;
-    g_710182F5B0.f_80 = 0xF;
+    g_710182F5B0.f_80 = 0x0000000F;
     g_710182F5B0.f_88 = "g";
     g_710182F5B0.f_90 = 0;
     g_710182F5B0.f_98 = 1;
     g_710182F5B0.f_A0 = 2;
     g_710182F5B0.f_A8 = "DeferredInstance";
     g_710182F5B0.f_B0 = 0;
-    g_710182F5B0.f_B8 = 0x10;
+    g_710182F5B0.f_B8 = 0x00000010;
     g_710182F5B0.f_C0 = "i";
     g_710182F5B0.f_C8 = 0;
     g_710182F5B0.f_D0 = 1;
     g_710182F5B0.f_D8 = 3;
     g_710182F5B0.f_E0 = "ForwardRender";
     g_710182F5B0.f_E8 = 0;
-    g_710182F5B0.f_F0 = 0xD;
+    g_710182F5B0.f_F0 = 0x0000000D;
     g_710182F5B0.f_F8 = "f";
     g_710182F5B0.f_100 = 0;
     g_710182F5B0.f_108 = 1;
     g_710182F5B0.f_110 = 4;
     g_710182F5B0.f_118 = "ParticleTechniqueSprite";
     g_710182F5B0.f_120 = 0;
-    g_710182F5B0.f_128 = 0x17;
+    g_710182F5B0.f_128 = 0x00000017;
     g_710182F5B0.f_130 = "s";
     g_710182F5B0.f_138 = 0;
     g_710182F5B0.f_140 = 1;
     g_710182F5B0.f_148 = 5;
     g_710182F5B0.f_150 = "ParticleTechniqueSwoosh";
     g_710182F5B0.f_158 = 0;
-    g_710182F5B0.f_160 = 0x17;
+    g_710182F5B0.f_160 = 0x00000017;
     g_710182F5B0.f_168 = "w";
     g_710182F5B0.f_170 = 0;
     g_710182F5B0.f_178 = 1;
     g_710182F5B0.f_180 = 6;
     g_710182F5B0.f_188 = "ParticleTechniqueModel";
     g_710182F5B0.f_190 = 0;
-    g_710182F5B0.f_198 = 0x16;
+    g_710182F5B0.f_198 = 0x00000016;
     g_710182F5B0.f_1A0 = "m";
     g_710182F5B0.f_1A8 = 0;
     g_710182F5B0.f_1B0 = 1;
     g_710182F5B0.f_1B8 = 7;
-    RegisterExitHandler(F_7100D5E570, nullptr, &g_71017725E0);
+    DestroyAtExit(DestroyDestroyStringPairs_710182F5B0_7100D5E570, nullptr);
     g_710182F770 = 0;
-    RegisterExitHandler(F_7100D5EF00, &g_710182F770, &g_71017725E0);
+    DestroyAtExit(Destroy_7100D5EF00, &g_710182F770);
 }

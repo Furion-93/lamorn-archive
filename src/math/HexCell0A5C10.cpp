@@ -4,32 +4,33 @@
 
 extern "C" float fmodf(float x, float y);
 
-struct HexLevel0A5C10 {
+struct HexLevel {
     u8 unk00[0x10];
     f32 mScaleX;  // 0x10
     f32 mScaleY;  // 0x14
 };
 
-struct HexGrid0A5C10 {
+struct HexGrid {
     u8 unk00[0x24];
-    f32 mOriginX;              // 0x24
-    f32 mOriginY;              // 0x28
+    f32 mOriginX;       // 0x24
+    f32 mOriginY;       // 0x28
     u8 unk2C[0x38 - 0x2C];
-    HexLevel0A5C10* mLevels;   // 0x38
+    HexLevel* mLevels;  // 0x38
 };
 
-struct HexCell0A5C10 {
+struct HexCell {
     u32 mLevel;
     s32 mColumn;
     s32 mRow;
 };
 
-HexCell0A5C10 FindHexCell0A5C10(const HexGrid0A5C10* grid, u32 level, const f32* pos);  // 0x71000A5C10
+HexCell FindHexCell(const HexGrid* grid, u32 level, const f32* pos)
+    __asm__("_Z17FindHexCell0A5C10PK13HexGrid0A5C10jPKf");  // 0x71000A5C10
 
 // M: same selects, but clang combines them differently and keeps fewer callee-saved registers
 // 0x71000A5C10
-HexCell0A5C10 FindHexCell0A5C10(const HexGrid0A5C10* grid, u32 level, const f32* pos) {
-    const HexLevel0A5C10* l = &grid->mLevels[level];
+HexCell FindHexCell(const HexGrid* grid, u32 level, const f32* pos) {
+    const HexLevel* l = &grid->mLevels[level];
     f32 fx = (pos[0] - grid->mOriginX) * l->mScaleX;
     f32 fy = (pos[1] - grid->mOriginY) * l->mScaleY;
     s32 ix = (s32)fx;
@@ -52,7 +53,7 @@ HexCell0A5C10 FindHexCell0A5C10(const HexGrid0A5C10* grid, u32 level, const f32*
     s32 colR = odd;
     if (!(right > 0.0f))  // warm 100
         colR = even + 2;  // warm 100
-    HexCell0A5C10 cell;
+    HexCell cell;
     cell.mLevel = level;
     cell.mColumn = !(u > 0.0f) ? colL : colR;
     cell.mRow = !(u > 0.0f) ? rowL : rowR;

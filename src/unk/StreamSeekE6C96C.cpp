@@ -1,7 +1,7 @@
 // Seeks a stream source to a clamped position and accounts the skipped amount. Names are guesses.
 #include "types.h"
 
-struct StreamSourceE6C96C {
+struct StreamSource {
     virtual void _00();
     virtual void _08();
     virtual void _10();
@@ -17,20 +17,20 @@ struct StreamSourceE6C96C {
     virtual s32 GetPosition(s64* out);   // +0x60
 };
 
-struct StreamE6C96C {
+struct Stream {
     u8 unk00[0x40];
-    StreamSourceE6C96C* mSource;  // 0x40
+    StreamSource* mSource;  // 0x40
     u8 unk48[0x58];
-    s32 mIndexCount;              // 0xA0
+    s32 mIndexCount;        // 0xA0
     u8 unkA4[0x2C];
-    s64 mLength;                  // 0xD0
-    s64 mSkipped;                 // 0xD8
-    s64 mPosition;                // 0xE0
-    s32 mIndex;                   // 0xE8
-    u8 mClosed;                   // 0xEC
+    s64 mLength;            // 0xD0
+    s64 mSkipped;           // 0xD8
+    s64 mPosition;          // 0xE0
+    s32 mIndex;             // 0xE8
+    u8 mClosed;             // 0xEC
 };
 
-static inline s32 Refresh(StreamE6C96C* self) {
+static inline s32 Refresh(Stream* self) {
     s64 index = -1;
     self->mSource->GetIndex(&index);
     s64 pos = -1;
@@ -40,12 +40,12 @@ static inline s32 Refresh(StreamE6C96C* self) {
     return status;
 }
 
-void SeekStreamE6C96C(StreamE6C96C* self, s64 from, s64 to);  // 0x7100E6C96C
+void SeekStream(Stream* self, s64 from, s64 to) __asm__("_Z16SeekStreamE6C96CP12StreamE6C96Cll");  // 0x7100E6C96C
 
 // m: the -1 constant and the start position swap callee-saved registers
 // 0x7100E6C96C
-void SeekStreamE6C96C(StreamE6C96C* self, s64 from, s64 to) {
-    StreamSourceE6C96C* source = self->mSource;
+void SeekStream(Stream* self, s64 from, s64 to) {
+    StreamSource* source = self->mSource;
     bool closed = self->mClosed;
     if (!((source == nullptr) | closed)) {
         self->mSource->Prepare();  // hot

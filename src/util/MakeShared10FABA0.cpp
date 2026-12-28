@@ -25,7 +25,7 @@ struct SharedRef10FABA0 {
     ~SharedRef10FABA0();  // not trivial: returned through x8
 };
 
-SharedRef10FABA0 MakeShared10FABA0();  // 0x71010FABA0
+SharedRef10FABA0 MakeShared10FABA0() __asm__("_Z17MakeShared10FABA0v");  // 0x71010FABA0
 
 // 0x71010FABA0
 SharedRef10FABA0 MakeShared10FABA0() {
@@ -46,12 +46,12 @@ SharedRef10FABA0 MakeShared10FABA0() {
 extern u8 kCtrlVtbl1130E60[];  // 0x71017F5BE0
 extern u8 kObjVtbl1130E60[];   // 0x71017F5B38
 
-typedef u64 U64Align4_1130E60 __attribute__((aligned(4)));
+typedef u64 U64Align4 __attribute__((aligned(4)));
 
 struct Obj1130E60 {
     const void* mVtable;  // 0x00
     u32 mA;               // 0x08
-    U64Align4_1130E60 mBC;  // 0x0c
+    U64Align4 mBC;  // 0x0c
     u8 mFlag;             // 0x14
 } __attribute__((aligned(8)));
 
@@ -217,7 +217,7 @@ extern u8 kObjVtbl10A7460[];   // 0x71017E9A80
 struct Obj10A7460 {
     const void* mVtable;  // 0x00
     u32 mA;               // 0x08
-    U64Align4_1130E60 mRange;  // 0x0c: {0.0f, 30.0f}
+    U64Align4 mRange;  // 0x0c: {0.0f, 30.0f}
     u32 mB;               // 0x14
 };
 

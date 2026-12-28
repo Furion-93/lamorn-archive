@@ -2,14 +2,14 @@
 // at +8 of an entry). Names are guesses.
 #include "util/String.h"
 
-struct Entry8D98E0 {
+struct Entry {
     u64 mKey;
     void* mBuffer;  // 0x8
 };
 
 struct EntryArray8D98E0 {
     s32 mCount;
-    Entry8D98E0 mEntries[1];  // 0x8
+    Entry mEntries[1];  // 0x8
 
     void FreeBuffers();  // 0x71008D98E0
 };

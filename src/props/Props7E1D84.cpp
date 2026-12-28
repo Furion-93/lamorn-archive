@@ -1,25 +1,19 @@
 // Property block loader (u16 count, then id, size, value; unknown ids are skipped), written by
 // tools/gen_props.py. Names are guesses.
-#include "stream/ReadHot.h"
+#include "stream/PropertyReaders.h"
 
-struct LooseDataScope;
 u32 Fn_71007E1E40(CInputStream& in) __asm__("Fn_71007E1E40");
-void Fn_ReadBool(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("_Z8ReadBoolPbP12CInputStream");
-
-struct Blob1 {
-    u8 mData[1];
-};
 
 struct Props7E1D84 {
-    u8 mPadUnk00[0x8];
-    u32 mUnk08;  // 0x08
-    Blob1 mUnk0C;  // 0x0C
+    u8 _00[0x8];
+    u32 mUnk08;   // 0x08
+    bool mUnk0C;  // 0x0C
 };
 
-void Fn_71007E1D84(Props7E1D84* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007E1D84");
+void ReadProps7E1D84(Props7E1D84* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007E1D84");
 
 // 0x71007E1D84
-[[gnu::cold]] void Fn_71007E1D84(Props7E1D84* p, CInputStream& in, const LooseDataScope& scope) {  // hot 2
+[[gnu::cold]] void ReadProps7E1D84(Props7E1D84* p, CInputStream& in, const LooseDataScope& scope) {  // hot 2
 #pragma nounroll
     for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
         u32 id = in.ReadLong();  // count 1000
@@ -29,7 +23,7 @@ void Fn_71007E1D84(Props7E1D84* p, CInputStream& in, const LooseDataScope& scope
             p->mUnk08 = Fn_71007E1E40(in);  // count 1000
             break;  // count 1000
         case 0x28361BD2:
-            Fn_ReadBool(&p->mUnk0C, in, scope);  // count 1000
+            ReadBool(&p->mUnk0C, in, scope);  // count 1000
             break;  // count 1000
         default:
             in.Skip(size);  // cold

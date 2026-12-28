@@ -4,12 +4,12 @@
 #include "stream/ReadHot.h"
 
 AllocSize Fn_7100545BF8(CInputStream& in) __asm__("Fn_7100545BF8");
-AllocSize Fn_SkipAllPropertiesHot(CInputStream& in) __asm__("_Z20SkipAllPropertiesHotR12CInputStream");
+AllocSize SkipAllPropertiesHot(CInputStream& in) __asm__("_Z20SkipAllPropertiesHotR12CInputStream");
 
-AllocSize Fn_7100C9D838(CInputStream& in) __asm__("Fn_7100C9D838");
+AllocSize MeasurePropsC9D838(CInputStream& in) __asm__("Fn_7100C9D838");
 
 // 0x7100C9D838
-AllocSize Fn_7100C9D838(CInputStream& in) {  // hot 1000
+AllocSize MeasurePropsC9D838(CInputStream& in) {  // hot 1000
     AllocSize acc = {1, 0};
     AllocSize r;
     AllocSize sum;
@@ -30,7 +30,7 @@ AllocSize Fn_7100C9D838(CInputStream& in) {  // hot 1000
             acc = sum;  // count 1
             break;  // count 1
         case 0xEE74DACF:
-            r = Fn_SkipAllPropertiesHot(in);  // count 1
+            r = SkipAllPropertiesHot(in);  // count 1
             sum.mAlign = acc.mAlign;  // count 1
             if (r.mSize != 0) {  // count 1
                 sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold  // cold

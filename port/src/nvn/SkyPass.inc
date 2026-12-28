@@ -1,0 +1,141 @@
+// The time of day in Sol Valley over the finished picture of the world, before its weather (port/DayTime.h, launcher/Weather.cpp). Part of NvnGl.cpp, inside gl.
+// Sky is what lies at the very back; its own clouds stay, in another light. Everything else is dyed, except what shines by itself.
+void Sky(GpuState& g, const SkyCmd& c) {
+    static const char* const kFragment = R"(#version 450
+layout(binding = 0) uniform sampler2D before;
+layout(binding = 1) uniform sampler2D depths;
+layout(location = 1) uniform float rx; layout(location = 2) uniform float ry; layout(location = 3) uniform float rz;
+layout(location = 4) uniform float ux; layout(location = 5) uniform float uy; layout(location = 6) uniform float uz;
+layout(location = 7) uniform float bx; layout(location = 8) uniform float by; layout(location = 9) uniform float bz;
+layout(location = 10) uniform float depthA; layout(location = 11) uniform float depthB;
+layout(location = 12) uniform float partX; layout(location = 13) uniform float partY;
+layout(location = 14) uniform float sunX; layout(location = 15) uniform float sunY; layout(location = 16) uniform float sunZ;
+layout(location = 17) uniform float amount; layout(location = 18) uniform float time;
+layout(location = 19) uniform float groundR; layout(location = 20) uniform float groundG; layout(location = 21) uniform float groundB;
+layout(location = 22) uniform float skyR; layout(location = 23) uniform float skyG; layout(location = 24) uniform float skyB;
+layout(location = 25) uniform float dusk; layout(location = 26) uniform float night;
+layout(location = 0) in vec2 pos;
+layout(location = 0) out vec4 color;
+float Hash(ivec3 p) {
+    uvec3 q = uvec3(p) * uvec3(1597334673u, 3812015801u, 2798796415u);
+    uint n = (q.x ^ q.y ^ q.z) * 1597334673u;
+    return float(n >> 8) * (1.0 / 16777216.0);
+}
+float Noise(vec2 p) {
+    vec2 c = floor(p), f = p - c;
+    ivec3 i = ivec3(c, 0);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(Hash(i), Hash(i + ivec3(1, 0, 0)), f.x), mix(Hash(i + ivec3(0, 1, 0)), Hash(i + ivec3(1, 1, 0)), f.x), f.y);
+}
+vec3 Stars(vec3 dir, float pixel) {  // on the faces of a cube, one cell in six has one
+    vec3 a = abs(dir), p = a.x > a.y && a.x > a.z ? dir.yzx : a.y > a.z ? dir.zxy : dir;
+    int face = (a.x > a.y && a.x > a.z ? 0 : a.y > a.z ? 1 : 2) * 2 + int(p.z > 0.0);
+    vec2 at = atan(p.xy / abs(p.z)) * 70.0, cell = floor(at);
+    ivec3 i = ivec3(cell, face);
+    float h = Hash(i);
+    if (h > 0.17) return vec3(0.0);
+    vec2 to = at - cell - 0.15 - 0.7 * vec2(Hash(i + ivec3(71, 0, 9)), Hash(i + ivec3(0, 53, 17)));
+    float size = max(pixel * 0.75, 0.0011) * 70.0, k = Hash(i + ivec3(5, 5, 31));
+    float bright = (0.08 + 0.92 * pow(k, 6.0)) * (0.85 + 0.15 * sin(time * (1.5 + 3.0 * h) + h * 400.0));
+    return mix(vec3(0.72, 0.82, 1.0), vec3(1.0, 0.86, 0.70), h * 5.8) * bright * exp(-dot(to, to) / (size * size));
+}
+void main() {
+    vec4 was = textureLod(before, pos, 0);
+    float d = textureLod(depths, pos * vec2(partX, partY), 0).r;
+    vec2 at = pos * 2.0 - 1.0;
+    vec3 ray = vec3(rx, ry, rz) * at.x + vec3(ux, uy, uz) * at.y - vec3(bx, by, bz);
+    float far = length(ray);
+    vec3 dir = ray / far, sun = vec3(sunX, sunY, sunZ), groundLight = vec3(groundR, groundG, groundB), skyLight = vec3(skyR, skyG, skyB);
+    bool gun = d < 0.0469, back = d > 0.999999;  // as in WeatherPass.inc
+    vec3 own = pow(was.rgb, vec3(2.2)), c = own;
+    float grey = dot(c, vec3(0.2126, 0.7152, 0.0722)), most = max(c.r, max(c.g, c.b)), full = (most - min(c.r, min(c.g, c.b))) / max(most, 0.001);
+    float toSun = max(dot(normalize(dir.xz + vec2(1e-5)), normalize(sun.xz + vec2(1e-5))), 0.0);
+    if (back) {
+        float clear = smoothstep(0.2, 0.55, full);  // the sky of the game is violet, its clouds are pale
+        float low = exp(-max(dir.y, 0.0) * 4.5);
+        c = mix(c, vec3(grey), 0.5 * night) * skyLight;
+        // evening: fire where the sun goes down, violet above it, and light on the clouds from below
+        c += dusk * (vec3(0.95, 0.30, 0.07) * low * (0.16 + 0.60 * toSun * toSun * toSun) + vec3(0.28, 0.06, 0.16) * 0.35 * exp(-abs(dir.y - 0.32) * 5.0));
+        c += dusk * (1.0 - clear) * grey * vec3(0.55, 0.20, 0.12);
+        float up = smoothstep(0.0, 0.18, dir.y);
+        if (night > 0.0) {
+            float turn = atan(sun.y, -sun.x), cs = cos(turn), sn = sin(turn);  // the stars move as the sun does
+            vec3 r = vec3(-dir.x * cs + dir.y * sn, dir.x * sn + dir.y * cs, dir.z);
+            float pixel = 2.0 * length(vec3(ux, uy, uz)) / float(textureSize(before, 0).y);
+            float band = dot(r, vec3(0.35, 0.62, 0.70)) * 3.4;
+            band = exp(-band * band);  // a band of faint light across, like the milky way
+            vec2 q = vec2(dot(r, vec3(0.94, -0.23, -0.26)) * 6.0, dot(r, vec3(0.0, -0.75, 0.66)) * 6.0);  // in the plane of the band: no seam
+            float dust = 0.55 * Noise(q) + 0.3 * Noise(q * 2.3 + 5.0) + 0.15 * Noise(q * 5.1 + 9.0);
+            c += night * up * (0.35 + 0.65 * clear) * (Stars(r, pixel) * (0.8 + band) + vec3(0.030, 0.034, 0.060) * band * smoothstep(0.25, 0.8, dust));
+            // the moon rises as the sun sets
+            vec3 moon = normalize(vec3(-sun.x, -sun.y, -sun.z + 0.45)), side = normalize(cross(moon, vec3(0.0, 0.0, 1.0)));
+            vec2 m = vec2(dot(dir, side), dot(dir, cross(side, moon))) / 0.042;
+            float r2 = dot(m, m), ahead = dot(dir, moon);
+            if (ahead > 0.0) {
+                float edge = 1.0 - smoothstep(1.0 - pixel / 0.042 * 1.5, 1.0 + pixel / 0.042 * 0.5, sqrt(r2));
+                float seas = 0.62 * Noise(m * 2.3 + 11.0) + 0.38 * Noise(m * 5.7 + 3.0);
+                vec3 face = mix(vec3(0.42, 0.45, 0.52), vec3(0.93, 0.94, 0.90), smoothstep(0.3, 0.62, seas)) * (1.0 - 0.25 * r2);
+                c = mix(c, face, edge * night) + night * vec3(0.16, 0.20, 0.32) * (0.5 * exp(-max(sqrt(r2) - 1.0, 0.0) * 1.1) + 0.12 * exp(-sqrt(r2) * 0.13)) * (1.0 - edge);
+            }
+        }
+        // the sun: white by day, orange and larger to the eye when it is low
+        float away = length(dir - sun), red = smoothstep(0.30, 0.02, sun.y);
+        vec3 light = mix(vec3(1.0, 0.94, 0.80), vec3(1.0, 0.42, 0.12), red);
+        c += light * (exp(-away * mix(26.0, 15.0, red)) * 0.55 + exp(-away * 5.0) * 0.12) * smoothstep(-0.16, 0.02, sun.y);
+        c = mix(c, mix(vec3(1.0, 0.98, 0.92), vec3(1.0, 0.70, 0.36), red), 1.0 - smoothstep(0.024, 0.0275, away));
+    } else {
+        float dist = gun ? 1.0 : depthB / (depthA + clamp((d - 0.046875) / 0.953125, 0.0, 1.0) * 2.0 - 1.0) * far;
+        float distant = 1.0 - exp(-dist / 2500.0);
+        // cold and strong colours near by: lamps, crystals, shots, the bike's light. The desert has none
+        float shines = smoothstep(0.10, 0.35, max(c.g, c.b) - c.r) * smoothstep(0.55, 0.75, full) * exp(-dist / 90.0);
+        vec3 light = mix(groundLight, skyLight, distant * 0.75);
+        light = mix(light, vec3(1.0), max(shines * 0.85, gun ? 0.3 : 0.0));
+        c = mix(c, mix(c, vec3(grey), 0.45) * pow(max(grey, 0.0005), -0.3) * 0.72, night * (1.0 - shines)) * light;  // what lies in shadow stays visible at night
+        c += dusk * vec3(0.55, 0.20, 0.07) * distant * (0.10 + 0.40 * toSun * toSun);  // air between here and there
+    }
+    c = pow(max(mix(own, c, amount), vec3(0.0)), vec3(1.0 / 2.2)) + (Hash(ivec3(gl_FragCoord.xy, int(time * 60.0))) - 0.5) / 255.0;  // no bands
+    color = vec4(clamp(c, 0.0, 1.0), was.a);
+})";
+    static GLuint program = 0, copy = 0;
+    static bool failed = false;
+    static GLenum format = 0;
+    static int w = 0, h = 0;
+    std::lock_guard<std::recursive_mutex> lock(gMutex);
+    if (failed || !Ensure() || ScreenSkipped(g)) return;
+    BindTargets(g);
+    GlTexture* const t = gBoundTargets.empty() || !g.targets.numColors ? nullptr : gBoundTargets[0];
+    const SceneDepth& s = gSceneDepth;
+    const bool own = g.targets.depth.texture != nullptr;
+    const GLuint depth = own ? s.scene : s.now;
+    const float* const part = own ? s.scenePart : s.part;
+    if (!t || t->target != GL_TEXTURE_2D || gBoundLevels[0] != 0 || t->format.compressed || !glr.CopyImageSubData || !(g.viewportsSet & 1) || !depth || !glf.IsTexture(depth)) {
+        port::LogOnce("sky", "gl: no picture for the time of day");
+        return;
+    }
+    const float* const v = g.viewports[0];
+    port::Rect r{std::max((int)v[0], 0), std::max((int)v[1], 0), 0, 0};
+    r.w = std::min((int)v[2], t->desc.width - r.x), r.h = std::min((int)v[3], t->desc.height - r.y);
+    if (r.w < 64 || r.h < 64) return;
+    if (!program && !(program = PassProgram(kFragment, "no time of day"))) return failed = true, (void)0;
+    if (w != r.w || h != r.h || format != t->format.internal) {
+        if (copy) glf.DeleteTextures(1, &copy);
+        glf.CreateTextures(GL_TEXTURE_2D, 1, &copy);
+        glf.TextureStorage2D(copy, 1, t->format.internal, r.w, r.h);
+        format = t->format.internal, w = r.w, h = r.h;
+    }
+    glf.CopyImageSubData(t->id, GL_TEXTURE_2D, 0, r.x, r.y, 0, copy, GL_TEXTURE_2D, 0, 0, 0, 0, r.w, r.h, 1);
+    InvalidateState();
+    PassState();
+    glf.Disable(GL_SCISSOR_TEST);
+    glf.Disable(GL_FRAMEBUFFER_SRGB);
+    glf.ProgramUniform1i(program, 0, 0);
+    const auto& e = c.view;
+    const auto& k = c.sky;
+    const float values[] = {e.right[0], e.right[1], e.right[2], e.up[0], e.up[1], e.up[2], e.back[0], e.back[1], e.back[2], e.depthA, e.depthB, part[0], part[1],
+                            k.sun[0], k.sun[1], k.sun[2], k.amount, k.time, k.ground[0], k.ground[1], k.ground[2], k.sky[0], k.sky[1], k.sky[2], k.dusk, k.night};
+    for (int i = 0; i < (int)std::size(values); i++) glf.ProgramUniform1f(program, i + 1, values[i]);
+    PassDraw(program, copy, r, depth);
+    glf.Enable(GL_FRAMEBUFFER_SRGB);
+    TargetsWritten();
+    DrawDone();
+}

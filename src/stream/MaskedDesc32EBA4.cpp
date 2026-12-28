@@ -1,196 +1,228 @@
-// A description read from a stream behind a u32 mask: every set bit reads one member, the others keep
-// their defaults. The scalar readers take an empty type tag (as in cinput_stream_helper), the struct
-// members are built by their stream constructors and copied. Names are guesses.
+// Reads the render states of a part of a material (Fn_710032D770) from a stream. A mask says which groups of states
+// follow; the others keep their defaults. The result is a RenderStateBlock (render/RenderStateBlock.h), and what
+// each group is for is known from FlushStates7BF50.cpp, which hands them to NVN. Names are guesses.
 #include "stream/ReadLongHot.h"
 
-struct TType32EBA4 {};
+struct TypeTag {};  // which type to read, for the readers of single numbers
 
 inline void* operator new(size_t, void* p) noexcept { return p; }
 
-u8 GetByte58B33C(CInputStream& in, const TType32EBA4& t) __asm__("Fn_710058B33C");  // 0x710058B33C
-bool GetBool58B39C(CInputStream& in, const TType32EBA4& t) __asm__("fn_710058B39C");  // 0x710058B39C
-u32 GetLong58AEC0(CInputStream& in, const TType32EBA4& t) __asm__("fn_710058AEC0");  // 0x710058AEC0
-u32 GetLong58B2C8(CInputStream& in, const TType32EBA4& t) __asm__("fn_710058B2C8");  // 0x710058B2C8
-f32 GetFloat32EBA4(CInputStream& in, const TType32EBA4& t) __asm__("_ZN12CInputStream9ReadFloatEv");
+u8 ReadByteAs(CInputStream& in, const TypeTag& type) __asm__("Fn_710058B33C");               // 0x710058B33C
+bool ReadBoolAs(CInputStream& in, const TypeTag& type) __asm__("fn_710058B39C");             // 0x710058B39C
+u32 ReadLongAs(CInputStream& in, const TypeTag& type) __asm__("fn_710058AEC0");              // 0x710058AEC0
+u32 ReadBoolLongAs(CInputStream& in, const TypeTag& type) __asm__("fn_710058B2C8");          // 0x710058B2C8
+f32 ReadFloatAs(CInputStream& in, const TypeTag& type) __asm__("_ZN12CInputStream9ReadFloatEv");  // 0x71009548E8
 
-struct Quad4 {
-    u32 v[4];
+struct Color4 {
+    u32 v[4];  // floats
 };
-extern Quad4 g_710182EFA0;           // 0x710182EFA0
-extern u32 gDefaultD5A89C __asm__("g_710182EFB0");
-extern u32 g_7101825398;             // 0x7101825398
+extern Color4 gDefaultBlendColor __asm__("g_710182EFA0");  // 0x710182EFA0
+extern u32 gDefaultSamples __asm__("g_710182EFB0");        // 0x710182EFB0
+extern u32 gDefaultDepthClip __asm__("g_7101825398");      // 0x7101825398
 
-struct Triple32EF54 {
-    u32 mA = 1;
-    u32 mB = 4;
-    u32 mC = 1;
+struct DepthState {
+    u32 mTest = 1;
+    u32 mCompareFunc = 4;
+    u32 mWrite = 1;
 };
-void ReadTriple32EF54(Triple32EF54* out, CInputStream& in) __asm__("Fn_710032EF54");
+void ReadDepthState(DepthState* out, CInputStream& in) __asm__("Fn_710032EF54");  // 0x710032EF54
 
-struct Ids2 {
-    u32 mA = 0;
-    u32 mB = 0;
+struct DepthBiasSlopes {
+    u32 mFactor = 0;  // floats
+    u32 mUnits = 0;
 };
-struct Pair32F4B0 {
-    Ids2 mIds;
-    f32 mC = 0.0f;
+struct DepthBias {
+    DepthBiasSlopes mSlopes;
+    f32 mClamp = 0.0f;
 
-    Pair32F4B0& operator=(const Pair32F4B0& o) {
-        mIds = o.mIds;
-        mC = o.mC;
+    DepthBias& operator=(const DepthBias& o) {
+        mSlopes = o.mSlopes;
+        mClamp = o.mClamp;
         return *this;
     }
 };
-void ReadPair32F4B0(Pair32F4B0* out, CInputStream& in) __asm__("Fn_710032F4B0");
+void ReadDepthBias(DepthBias* out, CInputStream& in) __asm__("Fn_710032F4B0");  // 0x710032F4B0
 
-struct Five32F5D4 {
-    u32 mV[5] = {};
+struct StencilState {
+    u32 mTest = 0;
+    u32 mCompareFunc = 0;
+    u32 mPassOp = 0;
+    u32 mDepthFailOp = 0;
+    u32 mFailOp = 0;
 };
-void ReadFive32F5D4(Five32F5D4* out, CInputStream& in) __asm__("Fn_710032F5D4");
+void ReadStencilState(StencilState* out, CInputStream& in) __asm__("Fn_710032F5D4");  // 0x710032F5D4
 
-struct Bytes32F508 {
-    u8 mA = 0;
-    u8 mB = 0xFF;
-    u8 mC = 0xFF;
+struct StencilMasks {
+    u8 mReference = 0;
+    u8 mCompareMask = 0xFF;
+    u8 mWriteMask = 0xFF;
 };
-void ReadBytes32F508(Bytes32F508* out, CInputStream& in) __asm__("Fn_710032F508");
+void ReadStencilMasks(StencilMasks* out, CInputStream& in) __asm__("Fn_710032F508");  // 0x710032F508
 
-// 0x30 bytes
-struct Item32EFAC {
-    u64 mA = 0;
-    u64 mB = 1;
-    u32 mC = 0;
-    u32 mD = 1;
-    u32 mE = 0;
-    Quad4 mQuad = g_710182EFA0;
-    s32 mF = -1;
+// how a render target is blended; the defaults replace what is there
+struct BlendTarget {
+    u32 mUnk00 = 0;
+    u32 mColorEquation = 0;  // 0x04
+    u64 mColorFactors = 1;   // 0x08, of the source and of the target
+    u32 mAlphaEquation = 0;  // 0x10
+    u32 mAlphaSource = 1;    // 0x14
+    u32 mAlphaTarget = 0;    // 0x18
+    Color4 mColor = gDefaultBlendColor;  // 0x1C
+    s32 mLogicOp = -1;                   // 0x2C, -1: none
 };
+static_assert(sizeof(BlendTarget) == 0x30);
 
-struct Items32EFAC {
-    u32 mId;
-    s32 mCount;
-    alignas(8) u8 mStorage[2 * sizeof(Item32EFAC)];
+struct BlendState {
+    static constexpr u32 kAllTargets = 0xFFFFFFFF;  // the first BlendTarget is for all of them
+    static constexpr s32 kMaxTargets = 2;
 
-    Item32EFAC* Data() { return (Item32EFAC*)mStorage; }
-    const Item32EFAC* Data() const { return (const Item32EFAC*)mStorage; }
-    Items32EFAC() : mId(0xFFFFFFFF), mCount(1) { new (mStorage) Item32EFAC; }
-    Items32EFAC& operator=(const Items32EFAC& o) {
-        mId = o.mId;
+    u32 mTargetMask;  // 0x00
+    s32 mCount;       // 0x04
+    alignas(8) u8 mStorage[kMaxTargets * sizeof(BlendTarget)];
+
+    BlendTarget* GetTargets() { return (BlendTarget*)mStorage; }
+    const BlendTarget* GetTargets() const { return (const BlendTarget*)mStorage; }
+    BlendState() : mTargetMask(kAllTargets), mCount(1) { new (mStorage) BlendTarget; }
+    BlendState& operator=(const BlendState& o) {
+        mTargetMask = o.mTargetMask;
         mCount = o.mCount;
-        Item32EFAC* d = Data();
-        for (const Item32EFAC *s = o.Data(), *e = s + o.mCount; s != e; ++s, ++d)
-            *d = *s;
+        BlendTarget* to = GetTargets();
+        for (const BlendTarget *from = o.GetTargets(), *end = from + o.mCount; from != end; ++from, ++to)
+            *to = *from;
         return *this;
     }
 };
-void ReadItems32EFAC(Items32EFAC* out, CInputStream& in) __asm__("Fn_710032EFAC");
+void ReadBlendState(BlendState* out, CInputStream& in) __asm__("Fn_710032EFAC");  // 0x710032EFAC
 
-struct Short32F420 {
-    u16 mV = 0xFF0F;
+struct ColorMask {
+    u16 mBits = 0xFF0F;  // the channels in the lower byte, the render targets in the upper one
 };
-void ReadShort32F420(Short32F420* out, CInputStream& in) __asm__("Fn_710032F420");
+void ReadColorMask(ColorMask* out, CInputStream& in) __asm__("Fn_710032F420");  // 0x710032F420
 
-struct Elem32F560 {
-    u32 mV[4];
+struct ViewportRect {
+    u32 mValues[4];  // left, top, right, bottom
 };
-struct Elems32F560 {
+struct Viewports {
+    static constexpr s32 kMaxCount = 4;
+
     s32 mCount;
-    Elem32F560 mItems[4];
+    ViewportRect mRects[kMaxCount];
 
-    Elems32F560() : mCount(0) {}
-    Elems32F560& operator=(const Elems32F560& o) {
+    Viewports() : mCount(0) {}
+    Viewports& operator=(const Viewports& o) {
         mCount = o.mCount;
-        Elem32F560* d = mItems;
-        for (const Elem32F560 *s = o.mItems, *e = s + o.mCount; s != e; ++s, ++d)
-            *d = *s;
+        ViewportRect* to = mRects;
+        for (const ViewportRect *from = o.mRects, *end = from + o.mCount; from != end; ++from, ++to)
+            *to = *from;
         return *this;
     }
 };
-void ReadElems32F560(Elems32F560* out, CInputStream& in) __asm__("Fn_710032F560");
+void ReadViewports(Viewports* out, CInputStream& in) __asm__("Fn_710032F560");  // 0x710032F560
 
-struct Vec4F32F130 {
+struct FloatVec4 {
     f32 x, y, z, w;
 };
-static const Vec4F32F130 kVec = {0.0f, 0.0f, 0.0f, 1.0f};
-Vec4F32F130 ReadVec4F32F130(CInputStream& in) __asm__("Fn_710032F130");
+static const FloatVec4 kZeroW1 = {0.0f, 0.0f, 0.0f, 1.0f};
+FloatVec4 ReadFloatVec4(CInputStream& in) __asm__("Fn_710032F130");  // 0x710032F130
 
-struct Ids32F468 {
-    u32 mA = g_7101825398;
-    u32 mB = gDefaultD5A89C;
-    u32 mC = 0;
+struct RasterState {
+    u32 mDepthClip = gDefaultDepthClip;  // 0: depths are clamped, not clipped
+    u32 mSamples = gDefaultSamples;
+    u32 mConservative = 0;  // always 0 when it is read
 };
-void ReadIds32F468(Ids32F468* out, CInputStream& in) __asm__("Fn_710032F468");
+void ReadRasterState(RasterState* out, CInputStream& in) __asm__("Fn_710032F468");  // 0x710032F468
 
 template <class T, void (*Read)(T*, CInputStream&)>
-[[gnu::always_inline]] inline T Build(CInputStream& in) {
-    alignas(T) u8 buf[sizeof(T)];
-    Read((T*)buf, in);
-    return *(T*)buf;
+[[gnu::always_inline]] inline T ReadGroup(CInputStream& in) {
+    alignas(T) u8 buffer[sizeof(T)];
+    Read((T*)buffer, in);
+    return *(T*)buffer;
 }
 
+// the render states; it keeps its old name because the symbol of the constructor is made of it
 struct MaskedDesc32EBA4 {
-    u32 mMask = 0;             // 0x00
-    u8 mByteA = 2;             // 0x04, bit 1
-    u8 mByteB = 0;             // 0x05, bit 2
-    Triple32EF54 mTriple;      // 0x08, bit 3
-    Pair32F4B0 mPair;          // 0x14, bit 12
-    Five32F5D4 mFive;          // 0x20, bit 4
-    Bytes32F508 mBytes;        // 0x34, bit 11
-    bool mFlag = false;        // 0x37, bit 13
-    Items32EFAC mItems;        // 0x38, bit 0
-    Short32F420 mShort;        // 0xA0, bit 10
-    Elems32F560 mElems;        // 0xA4, bit 9
-    u32 mLongA = 1;            // 0xE8, bit 5
-    Vec4F32F130 mVec = kVec;          // 0xEC, bit 6
-    f32 mFloatA = 1.0f;        // 0xFC, bit 7
-    u32 mLongB = 0;            // 0x100, bit 8
-    Ids32F468 mIds;            // 0x104, bit 14
-    f32 mFloatB = 1.0f;        // 0x110, bit 15
+    enum Group : u32 {
+        kBlend = 1 << 0,
+        kCullMode = 1 << 1,
+        kFrontFace = 1 << 2,
+        kDepth = 1 << 3,
+        kStencil = 1 << 4,
+        kPolygonMode = 1 << 5,
+        kUnkEC = 1 << 6,  // these three are only kept by FlushStates
+        kUnkFC = 1 << 7,
+        kUnk100 = 1 << 8,
+        kViewports = 1 << 9,
+        kColorMask = 1 << 10,
+        kStencilMasks = 1 << 11,
+        kDepthBias = 1 << 12,
+        kAlphaToCoverage = 1 << 13,
+        kRaster = 1 << 14,
+        kLineWidth = 1 << 15,
+    };
+
+    u32 mGroups = 0;                // 0x00
+    u8 mCullMode = 2;               // 0x04
+    u8 mFrontFace = 0;              // 0x05
+    DepthState mDepth;              // 0x08
+    DepthBias mDepthBias;           // 0x14
+    StencilState mStencil;          // 0x20
+    StencilMasks mStencilMasks;     // 0x34
+    bool mAlphaToCoverage = false;  // 0x37
+    BlendState mBlend;              // 0x38
+    ColorMask mColorMask;           // 0xA0
+    Viewports mViewports;           // 0xA4
+    u32 mPolygonMode = 1;           // 0xE8, 0: only the lines
+    FloatVec4 mUnkEC = kZeroW1;     // 0xEC
+    f32 mUnkFC = 1.0f;              // 0xFC
+    u32 mUnk100 = 0;                // 0x100
+    RasterState mRaster;            // 0x104
+    f32 mLineWidth = 1.0f;          // 0x110
 
     MaskedDesc32EBA4(CInputStream& in);
 };
-static_assert(offsetof(MaskedDesc32EBA4, mItems) == 0x38);
-static_assert(offsetof(MaskedDesc32EBA4, mElems) == 0xA4);
-static_assert(offsetof(MaskedDesc32EBA4, mIds) == 0x104);
+static_assert(offsetof(MaskedDesc32EBA4, mBlend) == 0x38);
+static_assert(offsetof(MaskedDesc32EBA4, mViewports) == 0xA4);
+static_assert(offsetof(MaskedDesc32EBA4, mRaster) == 0x104);
 
 // 0x710032EBA4
 MaskedDesc32EBA4::MaskedDesc32EBA4(CInputStream& in) {  // hot
-    mMask = ReadLongHot(in);
-    if (mMask & (1 << 1))
-        mByteA = GetByte58B33C(in, TType32EBA4());  // warm 10
-    if (mMask & (1 << 2))
-        mByteB = GetByte58B33C(in, TType32EBA4());  // warm 10
-    if (mMask & (1 << 3))
-        mTriple = Build<Triple32EF54, ReadTriple32EF54>(in);  // warm 100
-    if (mMask & (1 << 12))
-        mPair = Build<Pair32F4B0, ReadPair32F4B0>(in);  // warm 10
-    if (mMask & (1 << 4))
-        mFive = Build<Five32F5D4, ReadFive32F5D4>(in);  // warm 10
-    if (mMask & (1 << 11))
-        mBytes = Build<Bytes32F508, ReadBytes32F508>(in);  // warm 10
-    if (mMask & (1 << 13))
-        mFlag = GetBool58B39C(in, TType32EBA4());  // warm 10
-    if (mMask & (1 << 0))
-        mItems = Build<Items32EFAC, ReadItems32EFAC>(in);  // warm 100
-    if (mMask & (1 << 10))
-        mShort = Build<Short32F420, ReadShort32F420>(in);  // warm 10
-    if (mMask & (1 << 5))
-        mLongA = GetLong58AEC0(in, TType32EBA4());  // warm 10
-    if (mMask & (1 << 6))
-        mVec = ReadVec4F32F130(in);  // warm 10
-    if (mMask & (1 << 7))
-        mFloatA = GetFloat32EBA4(in, TType32EBA4());  // warm 10
-    if (mMask & (1 << 8))
-        mLongB = GetLong58B2C8(in, TType32EBA4());  // warm 10
-    if (mMask & (1 << 14))
-        mIds = Build<Ids32F468, ReadIds32F468>(in);  // warm 10
-    if (mMask & (1 << 9)) {
-        Elems32F560 t = Build<Elems32F560, ReadElems32F560>(in);  // warm 10
-        mElems.mCount = t.mCount;  // warm 10
-        Elem32F560* d = mElems.mItems;  // warm 10
-        for (const Elem32F560 *p = t.mItems, *e = p + t.mCount; p != e; ++p, ++d)  // warm 10
-            *d = *p;  // cold
+    mGroups = ReadLongHot(in);
+    if (mGroups & kCullMode)
+        mCullMode = ReadByteAs(in, TypeTag());  // warm 10
+    if (mGroups & kFrontFace)
+        mFrontFace = ReadByteAs(in, TypeTag());  // warm 10
+    if (mGroups & kDepth)
+        mDepth = ReadGroup<DepthState, ReadDepthState>(in);  // warm 100
+    if (mGroups & kDepthBias)
+        mDepthBias = ReadGroup<DepthBias, ReadDepthBias>(in);  // warm 10
+    if (mGroups & kStencil)
+        mStencil = ReadGroup<StencilState, ReadStencilState>(in);  // warm 10
+    if (mGroups & kStencilMasks)
+        mStencilMasks = ReadGroup<StencilMasks, ReadStencilMasks>(in);  // warm 10
+    if (mGroups & kAlphaToCoverage)
+        mAlphaToCoverage = ReadBoolAs(in, TypeTag());  // warm 10
+    if (mGroups & kBlend)
+        mBlend = ReadGroup<BlendState, ReadBlendState>(in);  // warm 100
+    if (mGroups & kColorMask)
+        mColorMask = ReadGroup<ColorMask, ReadColorMask>(in);  // warm 10
+    if (mGroups & kPolygonMode)
+        mPolygonMode = ReadLongAs(in, TypeTag());  // warm 10
+    if (mGroups & kUnkEC)
+        mUnkEC = ReadFloatVec4(in);  // warm 10
+    if (mGroups & kUnkFC)
+        mUnkFC = ReadFloatAs(in, TypeTag());  // warm 10
+    if (mGroups & kUnk100)
+        mUnk100 = ReadBoolLongAs(in, TypeTag());  // warm 10
+    if (mGroups & kRaster)
+        mRaster = ReadGroup<RasterState, ReadRasterState>(in);  // warm 10
+    if (mGroups & kViewports) {
+        Viewports viewports = ReadGroup<Viewports, ReadViewports>(in);  // warm 10
+        mViewports.mCount = viewports.mCount;  // warm 10
+        ViewportRect* to = mViewports.mRects;  // warm 10
+        const ViewportRect* end = viewports.mRects + viewports.mCount;  // warm 10
+        for (const ViewportRect* from = viewports.mRects; from != end; ++from, ++to)  // warm 10
+            *to = *from;  // cold
     }
-    if (mMask & (1 << 15))
-        mFloatB = GetFloat32EBA4(in, TType32EBA4());  // warm 10
+    if (mGroups & kLineWidth)
+        mLineWidth = ReadFloatAs(in, TypeTag());  // warm 10
 }

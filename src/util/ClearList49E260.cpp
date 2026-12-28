@@ -2,28 +2,28 @@
 // one by one. Names are guesses.
 #include "types.h"
 
-struct Node49E260 {
+struct Node {
     u8 unk00[8];
-    Node49E260* mPrev;  // 0x08
-    Node49E260* mNext;  // 0x10
+    Node* mPrev;   // 0x08
+    Node* mNext;   // 0x10
     u8 unk18[0x20];
-    void* mOwner;       // 0x38
+    void* mOwner;  // 0x38
 };
-struct Owner49E260 {
+struct Owner {
     u8 unk00[0x28];
-    Node49E260* mHead;  // 0x28
-    Node49E260* mTail;  // 0x30
-    u64 mCount;         // 0x38
+    Node* mHead;  // 0x28
+    Node* mTail;  // 0x30
+    u64 mCount;   // 0x38
 };
 
-void ClearList49E260(Owner49E260* self) __asm__("Fn_710049E260");
+void ClearList(Owner* self) __asm__("Fn_710049E260");
 
 // 0x710049E260
-void ClearList49E260(Owner49E260* self) {
-    for (Node49E260* n = self->mHead; n; n = n->mNext)
+void ClearList(Owner* self) {
+    for (Node* n = self->mHead; n; n = n->mNext)
         n->mOwner = nullptr;
-    for (Node49E260* node = self->mHead; node;) {
-        Node49E260* next = node ? node->mNext : nullptr;
+    for (Node* node = self->mHead; node;) {
+        Node* next = node ? node->mNext : nullptr;
         if (self->mHead == node)
             self->mHead = node->mNext;
         if (self->mTail == node)

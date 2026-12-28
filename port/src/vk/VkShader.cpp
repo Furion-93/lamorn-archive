@@ -20,6 +20,8 @@
 #include <map>
 #include <mutex>
 #include <thread>
+#include <unordered_map>
+#include <utility>
 
 #include "port/Port.h"
 
@@ -443,6 +445,34 @@ void Exact(std::vector<uint32_t>* code) {
     out.insert(out.end(), in.begin() + (ptrdiff_t)types, in.end());
 }
 
+// The same vertex shader comes with many pixel shaders (3630 stored programs of the game had 1215 different ones): it is
+// translated once. Two threads with the same text: the second waits for the first
+struct Translated {
+    std::once_flag once;
+    bool ok = false;
+    std::vector<uint32_t> code;
+    std::string log;
+};
+bool CompileVertex(const std::string& text, std::vector<uint32_t>* code, std::string* log) {
+    static std::mutex mutex;
+    static std::unordered_map<std::string, std::shared_ptr<Translated>> all;
+    static size_t bytes = 0;
+    std::shared_ptr<Translated> t;
+    {
+        std::lock_guard<std::mutex> lock(mutex);
+        if (bytes > (64u << 20)) all.clear(), bytes = 0;
+        std::shared_ptr<Translated>& known = all[text];
+        if (!known) known = std::make_shared<Translated>(), bytes += text.size() * 2;  // the code is about as long
+        t = known;
+    }
+    std::call_once(t->once, [&] {
+        t->ok = Compile(text, GL_VERTEX_SHADER, &t->code, &t->log);
+        if (t->ok) Exact(&t->code);
+    });
+    *code = t->code, *log += t->log;
+    return t->ok;
+}
+
 }  // namespace
 
 Linked Link(const std::vector<ShaderSource>& given, const std::vector<std::string>& feedback) {
@@ -492,8 +522,10 @@ Linked Link(const std::vector<ShaderSource>& given, const std::vector<std::strin
         }
         Linked::Stage out;
         out.stage = StageBit(s.stage);
-        if (!Compile(s.text, s.stage, &out.code, &p.log)) p.ok = false;
+        if (s.stage == GL_VERTEX_SHADER) p.ok &= CompileVertex(s.text, &out.code, &p.log);
+        else if (!Compile(s.text, s.stage, &out.code, &p.log)) p.ok = false;
         else Exact(&out.code);
+        out.words = out.code.size();
         p.stages.push_back(std::move(out));
     }
     return p;
@@ -504,10 +536,65 @@ Linked Link(const std::vector<ShaderSource>& given, const std::vector<std::strin
 namespace {
 std::mutex gQueueMutex;
 std::condition_variable gQueued;
-std::deque<std::function<void()>> gWork, gLater;     // before and after the links
+struct Work {
+    std::function<void()> run;
+    size_t weight = 0;
+};
+std::deque<Work> gWork;                              // before the links
+std::deque<std::function<void()>> gLater;            // after them
 std::deque<std::shared_ptr<LinkJob>> gLinkQueue[3];  // by LinkJob::rank; a hurried one also stays in its old queue
 std::vector<std::thread> gThreads;
 bool gStop = false;
+bool gAll = false;    // AllAtOnce
+int gMost = 0;        // threads that work while the game is played
+int gBusy = 0;        // threads that work now
+int gUnhurried = 0;   // of them with something nobody waits for yet
+
+// What a thread takes next. A driver takes 100 to 200 ms for a large shader, so what a draw was left out for must not find
+// every thread at something nobody has asked for: a quarter of them stays free of that
+struct Next {
+    std::function<void()> work;
+    std::shared_ptr<LinkJob> job;
+    bool unhurried = false;
+};
+int Unhurried(int n) { return n < 2 ? 1 : n - std::max(1, n / 4); }
+int Allowed() { return gAll ? (int)gThreads.size() : gMost; }
+template <typename Q, typename W>
+size_t Pick(const Q& queue, const W& weight) {  // the oldest of equal ones
+    size_t best = 0;
+    for (size_t i = 1; i < queue.size(); i++)
+        if (gAll ? weight(queue[i]) > weight(queue[best]) : weight(queue[i]) < weight(queue[best])) best = i;
+    return best;
+}
+bool CanTake() {  // gQueueMutex held
+    const int n = Allowed();
+    if (gBusy >= n) return false;
+    if (!gWork.empty() || !gLinkQueue[2].empty() || !gLinkQueue[1].empty()) return true;
+    if (gAll && !gLinkQueue[0].empty()) return true;
+    return gUnhurried < Unhurried(n) && (!gLinkQueue[0].empty() || !gLater.empty());
+}
+Next Take() {  // gQueueMutex held, CanTake said yes
+    Next next;
+    if (!gWork.empty()) {
+        size_t i = 0;
+        while (i < gWork.size() && gWork[i].weight) i++;  // a draw waits
+        if (i == gWork.size()) i = Pick(gWork, [](const Work& w) { return w.weight; });
+        next.work = std::move(gWork[i].run);
+        gWork.erase(gWork.begin() + (ptrdiff_t)i);
+        return next;
+    }
+    for (int rank = 2; rank >= 0; rank--) {
+        auto& queue = gLinkQueue[rank];
+        if (queue.empty()) continue;
+        const size_t i = Pick(queue, [](const std::shared_ptr<LinkJob>& j) { return j->weight; });
+        next.job = std::move(queue[i]), next.unhurried = rank == 0;
+        queue.erase(queue.begin() + (ptrdiff_t)i);
+        return next;
+    }
+    next.work = std::move(gLater.front()), next.unhurried = true;
+    gLater.pop_front();
+    return next;
+}
 }  // namespace
 
 bool LinkJob::Run(bool worker) {
@@ -517,8 +604,8 @@ bool LinkJob::Run(bool worker) {
     parts = MakeParts(result);
     const std::shared_ptr<Parts> made = parts;  // the program takes its own as soon as this is done
     Finished();
-    if (made && worker) CompileParts(made);
-    else if (made) StartLater([made] { CompileParts(made); });
+    if (made && worker) CompileParts(made, rank.load(std::memory_order_relaxed) > 0);
+    else if (made) StartLater([made] { CompileParts(made, false); });
     return true;
 }
 void LinkJob::Finished() {
@@ -531,34 +618,29 @@ void LinkJob::Wait() {
 
 void RunLinks() {
     SDL_SetThreadPriority(SDL_THREAD_PRIORITY_LOW);  // the game's threads go first
+    std::unique_lock<std::mutex> lock(gQueueMutex);
     for (;;) {
-        std::function<void()> work;
-        std::shared_ptr<LinkJob> job;
-        {
-            std::unique_lock<std::mutex> lock(gQueueMutex);
-            gQueued.wait(lock, [] { return gStop || !gWork.empty() || !gLinkQueue[0].empty() || !gLinkQueue[1].empty() || !gLinkQueue[2].empty() || !gLater.empty(); });
-            if (gStop) return;
-            if (!gWork.empty()) {
-                work = std::move(gWork.front());
-                gWork.pop_front();
-            } else if (gLinkQueue[0].empty() && gLinkQueue[1].empty() && gLinkQueue[2].empty()) {
-                work = std::move(gLater.front());
-                gLater.pop_front();
-            } else {
-                auto& queue = !gLinkQueue[2].empty() ? gLinkQueue[2] : !gLinkQueue[1].empty() ? gLinkQueue[1] : gLinkQueue[0];
-                job = std::move(queue.front());
-                queue.pop_front();
-            }
-        }
-        if (work) work();
-        else job->Run(true);
+        gQueued.wait(lock, [] { return gStop || CanTake(); });
+        if (gStop) return;
+        Next next = Take();
+        gBusy++, gUnhurried += next.unhurried;
+        lock.unlock();
+        if (next.work) next.work();
+        else next.job->Run(true);
+        const bool unhurried = next.unhurried;
+        next = Next();  // may be the last user of a program
+        lock.lock();
+        gBusy--, gUnhurried -= unhurried;
+        if (CanTake()) gQueued.notify_one();  // for a thread that was not allowed to
     }
 }
 
 static void StartThreads() {  // gQueueMutex held
     if (!gThreads.empty()) return;
     // in a new room hundreds of links wait, and effects and objects are missing until theirs are done
-    const int n = gDev.slowCompile ? 12 : std::clamp((int)std::thread::hardware_concurrency() * 3 / 4, 1, 12);  // those only sleep
+    const int cores = (int)std::thread::hardware_concurrency();
+    gMost = gDev.slowCompile ? 12 : std::clamp(cores * 3 / 4, 1, 12);  // those only sleep
+    const int n = std::clamp(cores - 1, gMost, 24);
     std::atexit(StopLinks);  // for programs that end without Stop
     for (int i = 0; i < n; i++) gThreads.emplace_back(RunLinks);
 }
@@ -566,6 +648,7 @@ static void StartThreads() {  // gQueueMutex held
 void StartLink(std::shared_ptr<LinkJob> job) {
     std::lock_guard<std::mutex> lock(gQueueMutex);
     StartThreads();
+    for (const ShaderSource& s : job->sources) job->weight += s.text.size();
     gLinkQueue[0].push_back(std::move(job));
     gQueued.notify_one();
 }
@@ -578,14 +661,27 @@ void HurryLink(const std::shared_ptr<LinkJob>& job, bool effect) {
     gLinkQueue[rank].push_back(job);
     gQueued.notify_one();
 }
-static void Enqueue(std::deque<std::function<void()>>& queue, std::function<void()> work) {
+void StartWork(std::function<void()> work, size_t weight) {
     std::lock_guard<std::mutex> lock(gQueueMutex);
     StartThreads();
-    queue.push_back(std::move(work));
+    gWork.push_back({std::move(work), weight});
     gQueued.notify_one();
 }
-void StartWork(std::function<void()> work) { Enqueue(gWork, std::move(work)); }
-void StartLater(std::function<void()> work) { Enqueue(gLater, std::move(work)); }
+void StartLater(std::function<void()> work) {
+    std::lock_guard<std::mutex> lock(gQueueMutex);
+    StartThreads();
+    gLater.push_back(std::move(work));
+    gQueued.notify_one();
+}
+void AllAtOnce(bool all) {
+    std::lock_guard<std::mutex> lock(gQueueMutex);
+    if (std::exchange(gAll, all) != all && all) gQueued.notify_all();
+}
+int CompileThreads() {
+    std::lock_guard<std::mutex> lock(gQueueMutex);
+    StartThreads();
+    return Allowed();
+}
 
 std::string WorkOpen() {
     std::lock_guard<std::mutex> lock(gQueueMutex);
@@ -673,6 +769,7 @@ bool Load(const void* data, size_t size, Linked* p) {
         if (words > r.left / 4) return false;
         s.code.resize(words);
         r.Bytes(s.code.data(), words * 4ull);
+        s.words = words;
         p->stages.push_back(std::move(s));
     }
     r.Num(n);

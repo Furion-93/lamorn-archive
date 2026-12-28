@@ -1,47 +1,33 @@
-// Component factory: the component is placed in the description's arena (heap without one) and
-// built with the inlined base constructor. Names are guesses.
-#include "game/Component.h"
+// A collider component (type 1a4117ab). Names are guesses.
+#include "game/ComponentParts.h"
+#include "game/ColliderParts.h"
 
-extern u8 G_71017DCF08[] __asm__("g_71017DCF08");
-extern u8 G_71017DD058[] __asm__("g_71017DD058");
-extern u8 D_71013C0168[] __asm__("g_71013C0168");
+extern const u8 kCollider1A4117ABVtable[] __asm__("g_71017DD058");  // 0x71017DD058
 
-void* CreateComponentBBBAF0(ComponentCreateDesc* desc);  // 0x7100BBBAF0
+struct alignas(64) Collider1A4117AB : Collider {
+    Collider1A4117AB(ComponentCreateDesc* desc, const ColliderProps* props) : Collider(desc), mUnk130(props->mUnk10) {
+        vtable = kCollider1A4117ABVtable;
+    }
+
+    u64 mUnk50[15] = {};  // 0x050
+    u32 mUnkC8 = 0;       // 0x0C8
+    bool mUnkCC = false;  // 0x0CC
+    u8 _0CD[0xD0 - 0xCD];
+    ComponentInlineArray<0x10, 8> mUnkD0;  // 0x0D0
+    ComponentTransform mTransform;         // 0x100
+    ComponentEnumRef mUnk130;              // 0x130
+    u32 mUnk144[6] = {};                   // 0x144
+    bool mUnk15C = true;                   // 0x15C
+    bool mUnk15D = true;                   // 0x15D
+};
+SIZE_ASSERT(Collider1A4117AB, 0x180);
+
+Collider1A4117AB* CreateCollider1A4117AB(ComponentCreateDesc* desc)
+    __asm__("_Z21CreateComponentBBBAF0P19ComponentCreateDesc");
 
 // 0x7100BBBAF0
-void* CreateComponentBBBAF0(ComponentCreateDesc* desc) {
-    u64 uVar2;
-    u64 uVar3;
-    u32 uVar4;
-    u64 lVar6;
-    u64* puVar7 = (u64*)ComponentAlloc(desc->arena, 0x180);
-    lVar6 = ((u64*)desc)[0xb];
-    *(bool *)((u64)desc + 0x3c) = *(char *)((u64)desc + 0x3c) != '\0' && *(char *)(lVar6 + 0x50) != '\0';
-    new (puVar7) Component(desc);
-    *puVar7 = (u64)(G_71017DCF08);
-    puVar7[7] = (u64)(0);
-    puVar7[8] = (u64)(0);
-    *(u32 *)(puVar7 + 9) = *(u32 *)(lVar6 + 8);
-    uVar4 = *(u32 *)(lVar6 + 0xc);
-    *puVar7 = (u64)(G_71017DD058);
-    *(u32 *)(puVar7 + 0x1a) = 0;
-    puVar7[0x1d] = (u64)(0);
-    puVar7[0x1e] = (u64)(0);
-    *(u32 *)((s64)puVar7 + 0x4c) = uVar4;
-    __builtin_memset((void*)(puVar7 + 10),0,0x7d);
-    puVar7[0x1f] = (u64)(puVar7 + 0x1b);
-    __builtin_memcpy((void*)(puVar7 + 0x20),D_71013C0168,0x30);
-    lVar6 = puVar7[6];
-    uVar4 = *(u32 *)(lVar6 + 0x20);
-    uVar2 = *(u64 *)(lVar6 + 0x10);
-    uVar3 = *(u64 *)(lVar6 + 0x18);
-    *(u64 *)((s64)puVar7 + 0x144) = 0;
-    *(u64 *)((s64)puVar7 + 0x14c) = 0;
-    *(u64 *)((s64)puVar7 + 0x154) = 0;
-    *(u32 *)(puVar7 + 0x28) = uVar4;
-    puVar7[0x26] = (u64)(uVar2);
-    puVar7[0x27] = (u64)(uVar3);
-    *(u16 *)((s64)puVar7 + 0x15c) = 0x101;
-    return puVar7;
-    return puVar7;
+Collider1A4117AB* CreateCollider1A4117AB(ComponentCreateDesc* desc) {
+    void* where = ComponentAlloc(desc->arena, sizeof(Collider1A4117AB));
+    desc->flag = desc->flag && GetProps<ColliderProps>(desc)->mIsEnabled;
+    return new (where) Collider1A4117AB(desc, GetProps<ColliderProps>(desc));
 }

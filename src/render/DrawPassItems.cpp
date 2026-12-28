@@ -149,18 +149,19 @@ inline void DrawList(DrawPassScene* scene, RenderDrawContext* ctx, void* target,
 
 }  // namespace
 
-void DrawPassItems(DrawPassScene* scene, RenderDrawContext* ctx, void* target, const DrawPassLists* lists, s32 pass);  // 0x71000541C8
+void DrawPassItems(DrawPassScene* scene, RenderDrawContext* ctx, void* target, const DrawPassLists* lists,
+                   s32 pass);  // 0x71000541C8
 
 // 0x71000541C8
 void DrawPassItems(DrawPassScene* scene, RenderDrawContext* ctx, void* target, const DrawPassLists* lists, s32 pass) {
-    RenderStateBlock s;
-    s.dirty = 0;
-    s.Reset(0xFFFF);
-    s.dirty = 0xB;
-    s.state08[0] = 0;
-    s.state08[1] = 1;
-    s.state08[2] = 0;
-    ctx->ApplyStates(&s);
+    // neither tests the depth nor writes it
+    RenderStateBlock states;
+    states.SetDefaults();
+    states.dirty = RenderStateBlock::kBlend | RenderStateBlock::kCullMode | RenderStateBlock::kDepth;
+    states.state08[0] = 0;
+    states.state08[1] = 1;
+    states.state08[2] = 0;
+    ctx->ApplyStates(&states);
     if (pass == 0) {
         DrawList<DrawPassArgsPlain>(scene, ctx, target, lists->mOpaque);
         DrawList<DrawPassArgsFull>(scene, ctx, target, lists->mTransparent);

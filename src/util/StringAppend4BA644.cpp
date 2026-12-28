@@ -5,12 +5,12 @@
 
 void* operator new[](size_t size, const char* tag, void* heap);
 
-String& AppendString4BA644(String& self, const String& other);  // 0x71004BA644
+String& AppendString(String& self, const String& other) __asm__("_Z18AppendString4BA644R6StringRKS_");  // 0x71004BA644
 
 // m: with the `// cold` on the copy loop only the final add differs: the original adds the lengths with
 // the other register first (add x8, x8, x9). No order of the source operands or temporaries gives that.
 // 0x71004BA644
-String& AppendString4BA644(String& self, const String& other) {  // hot
+String& AppendString(String& self, const String& other) {  // hot
     size_t need = self.mLength + other.mLength + 1;
     StringBuffer* old = self.mBuffer;
     if (!old || old->refCount != 1 || *(size_t*)old < need) {

@@ -3,7 +3,7 @@
 // masks that just became used are returned. Names are guesses.
 #include "types.h"
 
-struct MaskSet1C6274 {
+struct MaskSet {
     u8 mUnk00[0x08];
     u32 mBase;   // 0x08
     u32 mMaskC;  // 0x0C
@@ -15,7 +15,7 @@ struct MaskRefs1C6274 {
     u32 Update(u32 bits, s32 release);  // 0x71001C6274
 
     u8 mUnk00[0x30];
-    MaskSet1C6274* mSet;  // 0x30
+    MaskSet* mSet;  // 0x30
     u8 mUnk38[0x330 - 0x38];
     s32 mCount;   // 0x330
     s8 mRefs[3];  // 0x334
@@ -26,7 +26,7 @@ struct MaskRefs1C6274 {
 // M: clang puts the release copy of the unswitched loop first and rotates the loops
 // 0x71001C6274
 u32 MaskRefs1C6274::Update(u32 bits, s32 release) {
-    MaskSet1C6274* set = mSet;
+    MaskSet* set = mSet;
     const u32* masks[3] = {&set->mMaskA, &set->mMaskB, &set->mMaskC};
     mActive = set->mBase;
     s8 delta = release ? -1 : 1;

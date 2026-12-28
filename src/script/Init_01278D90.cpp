@@ -1,160 +1,47 @@
-// Static initializer: constant tables and ids of one translation unit.
-// Layout and order follow the original (tools/gen_init.py).
-#include "types.h"
+// Static initializer: the constants and ids of one source file.
+// Written by tools/gen_init.py, in the original's order.
+#include "InitTags.h"
 
-typedef u64 u64a4 [[gnu::aligned(4)]];
-
-struct [[gnu::packed, gnu::aligned(4)]] Obj_7101A37CB4 {
-    u64 f_0;
-    u64 f_8;
-    u32 f_10;
-    u32 f_14;
-};
-struct [[gnu::packed, gnu::aligned(4)]] Obj_7101A37CCC {
-    u32 f_0;
-    u64 f_4;
-    u64 f_C;
-};
-struct [[gnu::packed, gnu::aligned(4)]] Obj_7101A37CE0 {
-    u32 f_0;
-    u64 f_4;
-    u64 f_C;
-};
-struct [[gnu::packed, gnu::aligned(4)]] Obj_7101A37CF4 {
-    u32 f_0;
-    u64 f_4;
-    u64 f_C;
-};
-struct [[gnu::packed, gnu::aligned(4)]] Obj_7101A37D08 {
-    u32 f_0;
-    u64 f_4;
-    u64 f_C;
-};
-struct [[gnu::packed, gnu::aligned(4)]] Obj_7101A39A04 {
-    u64 f_0;
-    u64 f_8;
-    u32 f_10;
-    u32 f_14;
-};
-
-extern u64a4 g_7101A37CAC;  // 0x7101A37CAC
-extern Obj_7101A37CB4 g_7101A37CB4;  // 0x7101A37CB4
-extern Obj_7101A37CCC g_7101A37CCC;  // 0x7101A37CCC
-extern Obj_7101A37CE0 g_7101A37CE0;  // 0x7101A37CE0
-extern Obj_7101A37CF4 g_7101A37CF4;  // 0x7101A37CF4
-extern Obj_7101A37D08 g_7101A37D08;  // 0x7101A37D08
-extern Obj_7101A39A04 g_7101A39A04;  // 0x7101A39A04
-extern u32 g_7101A37C70;  // 0x7101A37C70
-extern u32 g_7101A37C74;  // 0x7101A37C74
-extern u32 g_7101A37C78;  // 0x7101A37C78
-extern u32 g_7101A37C7C;  // 0x7101A37C7C
-extern u32 g_7101A37C80;  // 0x7101A37C80
-extern u32 g_7101A37C84;  // 0x7101A37C84
-extern u32 g_7101A37C88;  // 0x7101A37C88
-extern u32 g_7101A37C8C;  // 0x7101A37C8C
-extern u32 g_7101A37C90;  // 0x7101A37C90
-extern u32 g_7101A37C94;  // 0x7101A37C94
-extern u32 g_7101A37C98;  // 0x7101A37C98
-extern u32 g_7101A37C9C;  // 0x7101A37C9C
-extern u32 g_7101A37CA0;  // 0x7101A37CA0
-extern u32 g_7101A37CA4;  // 0x7101A37CA4
-extern u32 g_7101A37CA8;  // 0x7101A37CA8
-extern u32 g_7101A37D1C;  // 0x7101A37D1C
-extern u32 g_7101A39940;  // 0x7101A39940
-extern f32 g_7101A39944;  // 0x7101A39944
-extern f32 g_7101A39948;  // 0x7101A39948
-extern u32 g_7101A3994C;  // 0x7101A3994C
-extern f32 g_7101A39950;  // 0x7101A39950
-extern u32 g_7101A39954;  // 0x7101A39954
-extern u32 g_7101A39958;  // 0x7101A39958
-extern u32 g_7101A3995C;  // 0x7101A3995C
-extern u32 g_7101A39960;  // 0x7101A39960
-extern u32 g_7101A39964;  // 0x7101A39964
-extern u32 g_7101A39968;  // 0x7101A39968
-extern u32 g_7101A3996C;  // 0x7101A3996C
-extern u32 g_7101A39970;  // 0x7101A39970
-extern u32 g_7101A39974;  // 0x7101A39974
-extern u32 g_7101A39978;  // 0x7101A39978
-extern u32 g_7101A3997C;  // 0x7101A3997C
-extern u32 g_7101A39980;  // 0x7101A39980
-extern u32 g_7101A39984;  // 0x7101A39984
-extern u32 g_7101A39988;  // 0x7101A39988
-extern u32 g_7101A3998C;  // 0x7101A3998C
-extern u32 g_7101A39990;  // 0x7101A39990
-extern u32 g_7101A39994;  // 0x7101A39994
-extern u32 g_7101A39998;  // 0x7101A39998
-extern u32 g_7101A3999C;  // 0x7101A3999C
-extern f32 g_7101A399A0;  // 0x7101A399A0
-extern u32 g_7101A399A4;  // 0x7101A399A4
-extern u32 g_7101A399A8;  // 0x7101A399A8
-extern u32 g_7101A399AC;  // 0x7101A399AC
-extern u32 g_7101A399B0;  // 0x7101A399B0
-extern u32 g_7101A399B4;  // 0x7101A399B4
-extern u32 g_7101A399B8;  // 0x7101A399B8
-extern u32 g_7101A399BC;  // 0x7101A399BC
-extern u32 g_7101A399C0;  // 0x7101A399C0
-extern u32 g_7101A399C4;  // 0x7101A399C4
-extern u32 g_7101A399C8;  // 0x7101A399C8
-extern f32 g_7101A399CC;  // 0x7101A399CC
-extern f32 g_7101A399D0;  // 0x7101A399D0
-extern u32 g_7101A399D4;  // 0x7101A399D4
-extern u32 g_7101A399D8;  // 0x7101A399D8
-extern u32 g_7101A399DC;  // 0x7101A399DC
-extern u32 g_7101A399E0;  // 0x7101A399E0
-extern u32 g_7101A399E4;  // 0x7101A399E4
-extern u32 g_7101A399E8;  // 0x7101A399E8
-extern u32 g_7101A399EC;  // 0x7101A399EC
-extern u32 g_7101A399F0;  // 0x7101A399F0
-extern u32 g_7101A399F4;  // 0x7101A399F4
-extern u32 g_7101A399F8;  // 0x7101A399F8
-extern f32 g_7101A399FC;  // 0x7101A399FC
-extern f32 g_7101A39A00;  // 0x7101A39A00
-extern f32 g_7101A39A1C;  // 0x7101A39A1C
-extern f32 g_7101A39A20;  // 0x7101A39A20
-s32 RegisterExitHandler(void (*func)(void*), void* arg, void* owner) __asm__("Fn_7100015B50");
-extern const u8 g_71013CB294[];  // 0x71013CB294
-ENGINE_API void F_71009FC994(void*) __asm__("Fn_71009FC994");
-extern u8 g_71017725E0;  // 0x71017725E0
-ENGINE_API void F_7100AE4294(void*) __asm__("Fn_7100AE4294");
+extern u64a4 gInvalid __asm__("g_7101A37CAC");
+extern u32 gLinkNone __asm__("g_7101A37C70"), gLinkThka __asm__("g_7101A37C74"), gLinkComp __asm__("g_7101A37C78"),
+    gLinkTemp __asm__("g_7101A37C7C");
+extern u32 gStateNone __asm__("g_7101A37C80"), gStateActv __asm__("g_7101A37C84"), gStateIctv __asm__("g_7101A37C88");
+extern u32 gMessageNone __asm__("g_7101A37C8C"), gMessageActv __asm__("g_7101A37C90"),
+    gMessageIctv __asm__("g_7101A37C94"), gMessageXdel __asm__("g_7101A37C98"), gMessageLact __asm__("g_7101A37C9C"),
+    gMessageTact __asm__("g_7101A37CA0"), gMessageAcmp __asm__("g_7101A37CA4"), gMessageIcmp __asm__("g_7101A37CA8");
+extern TypeHashAndId g_7101A37CCC, g_7101A37CE0, g_7101A37CF4, g_7101A37D08;
+extern u32 g_7101A37D1C, g_7101A39940, g_7101A3994C, g_7101A39954, g_7101A39958, g_7101A3995C, g_7101A39960,
+    g_7101A39964, g_7101A39968, g_7101A3996C, g_7101A39970, g_7101A39974, g_7101A39978, g_7101A3997C, g_7101A39980,
+    g_7101A39984, g_7101A39988, g_7101A3998C, g_7101A39990, g_7101A39994, g_7101A39998, g_7101A3999C, g_7101A399A4,
+    g_7101A399A8, g_7101A399AC, g_7101A399B0, g_7101A399B4, g_7101A399B8, g_7101A399BC, g_7101A399C0, g_7101A399C4,
+    g_7101A399C8, g_7101A399D4, g_7101A399D8, g_7101A399DC, g_7101A399E0, g_7101A399E4, g_7101A399E8, g_7101A399EC,
+    g_7101A399F0, g_7101A399F4, g_7101A399F8;
+extern f32 g_7101A39944, g_7101A39948, g_7101A39950, g_7101A399A0, g_7101A399CC, g_7101A399D0, g_7101A399FC,
+    g_7101A39A00, g_7101A39A1C, g_7101A39A20;
+extern TypedRef g_7101A37CB4;  // 0x7101A37CB4
+extern TypedRef g_7101A39A04;  // 0x7101A39A04
+ENGINE_API void Destroy_71009FC994(void*) __asm__("Fn_71009FC994");
+ENGINE_API void Destroy_7100AE4294(void*) __asm__("Fn_7100AE4294");
 
 void Init_01278D90() {  // 0x7101278D90
-    g_7101A37C70 = 0;
-    g_7101A37C74 = 0x54484B41;
-    g_7101A37C78 = 0x434F4D50;
-    g_7101A37C7C = 0x54454D50;
-    g_7101A37C80 = 0;
-    g_7101A37C84 = 0x41435456;
-    g_7101A37C88 = 0x49435456;
-    g_7101A37C8C = 0;
-    g_7101A37C90 = 0x41435456;
-    g_7101A37C94 = 0x49435456;
-    g_7101A37C98 = 0x5844454C;
-    g_7101A37C9C = 0x4C414354;
-    g_7101A37CA0 = 0x54414354;
-    g_7101A37CA4 = 0x41434D50;
-    g_7101A37CA8 = 0x49434D50;
-    g_7101A37CAC = 0xFFFFFFFFFFFFFFFF;
-    __builtin_memcpy(&g_7101A37CB4, g_71013CB294, 20);
-    g_7101A37CB4.f_14 = 0;
-    RegisterExitHandler(F_71009FC994, &g_7101A37CB4, &g_71017725E0);
-    g_7101A37CCC.f_0 = 0xF1735348;
-    g_7101A37CCC.f_4 = 0;
-    g_7101A37CCC.f_C = 0;
-    g_7101A37CE0.f_0 = 0x8E3F9FA5;
-    g_7101A37CE0.f_4 = 0;
-    g_7101A37CE0.f_C = 0;
-    g_7101A37CF4.f_0 = 0x12D934F4;
-    g_7101A37CF4.f_4 = 0;
-    g_7101A37CF4.f_C = 0;
-    g_7101A37D08.f_0 = 0x69D08E75;
-    g_7101A37D08.f_4 = 0;
-    g_7101A37D08.f_C = 0;
+    SetLinkKinds(gLinkNone, gLinkThka, gLinkComp, gLinkTemp);
+    SetStates(gStateNone, gStateActv, gStateIctv);
+    SetMessages(gMessageNone, gMessageActv, gMessageIctv, gMessageXdel, gMessageLact, gMessageTact, gMessageAcmp,
+                gMessageIcmp);
+    gInvalid = 0xFFFFFFFFFFFFFFFF;
+    g_7101A37CB4.mType = kDefaultType;
+    g_7101A37CB4.mValue = 0;
+    DestroyAtExit(Destroy_71009FC994, &g_7101A37CB4);
+    g_7101A37CCC.Set(0xF1735348);
+    g_7101A37CE0.Set(0x8E3F9FA5);
+    g_7101A37CF4.Set(0x12D934F4);
+    g_7101A37D08.Set(0x69D08E75);
     g_7101A37D1C = 0;
     g_7101A39940 = 0xEF42FBE0;
-    g_7101A39944 = 9395.236328125f;
-    g_7101A39948 = 10885516.0f;
+    g_7101A39944 = HashAsFloat(0x4612CCF2);
+    g_7101A39948 = HashAsFloat(0x4B26198C);
     g_7101A3994C = 0xA55FCEE4;
-    g_7101A39950 = 13715360.0f;
+    g_7101A39950 = HashAsFloat(0x4B5147A0);
     g_7101A39954 = 0xDEE89C68;
     g_7101A39958 = 0x14557EC9;
     g_7101A3995C = 0xE37CEF94;
@@ -171,10 +58,10 @@ void Init_01278D90() {  // 0x7101278D90
     g_7101A39988 = 0xEB54E91D;
     g_7101A3998C = 0xAC95CA7D;
     g_7101A39990 = 0x32FCA08D;
-    g_7101A39994 = 0x4228B2B;
+    g_7101A39994 = 0x04228B2B;
     g_7101A39998 = 0x1A51B458;
     g_7101A3999C = 0x1A85A536;
-    g_7101A399A0 = -1439.375244140625f;
+    g_7101A399A0 = HashAsFloat(0xC4B3EC02);
     g_7101A399A4 = 0x766F1C24;
     g_7101A399A8 = 0x51374610;
     g_7101A399AC = 0x81E0DADE;
@@ -185,10 +72,10 @@ void Init_01278D90() {  // 0x7101278D90
     g_7101A399C0 = 0x254C53C8;
     g_7101A399C4 = 0x64EBBF44;
     g_7101A399C8 = 0x2B7B6CF4;
-    g_7101A399CC = 1.9126124382019043f;
-    g_7101A399D0 = 5.136763138580136e-05f;
+    g_7101A399CC = HashAsFloat(0x3FF4D07C);
+    g_7101A399D0 = HashAsFloat(0x38577393);
     g_7101A399D4 = 0x90DDCB9E;
-    g_7101A399D8 = 0x4A6E57E;
+    g_7101A399D8 = 0x04A6E57E;
     g_7101A399DC = 0x16D40DCD;
     g_7101A399E0 = 0x6413C3F6;
     g_7101A399E4 = 0xF6854F44;
@@ -197,12 +84,11 @@ void Init_01278D90() {  // 0x7101278D90
     g_7101A399F0 = 0x12168D76;
     g_7101A399F4 = 0xF1B82831;
     g_7101A399F8 = 0x5CFFBC92;
-    g_7101A399FC = 1209.328369140625f;
-    g_7101A39A00 = 0.7853981852531433f;
-    __builtin_memcpy(&g_7101A39A04, g_71013CB294, 20);
-    g_7101A39A04.f_14 = 0xFFFFFFFF;
-    RegisterExitHandler(F_7100AE4294, &g_7101A39A04, &g_71017725E0);
-    g_7101A39A1C = 0.9612616896629333f;
-    g_7101A39A20 = 0.9271838665008545f;
+    g_7101A399FC = HashAsFloat(0x44972A82);
+    g_7101A39A00 = 0.785398185f;  // 45 degrees
+    g_7101A39A04.mType = kDefaultType;
+    g_7101A39A04.mValue = 0xFFFFFFFF;
+    DestroyAtExit(Destroy_7100AE4294, &g_7101A39A04);
+    g_7101A39A1C = HashAsFloat(0x3F76153F);
+    g_7101A39A20 = HashAsFloat(0x3F6D5BEC);
 }
-

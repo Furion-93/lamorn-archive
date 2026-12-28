@@ -591,12 +591,33 @@ int main(int, char**) {
         SetPosition(ButtonSymbols, 0);
         CHECK(pcmenu::ShownDevice() == pcmenu::Current());
     }
+    // the pages of single modes: not in the list, a row of "GameMode" leads to each, and back leads there
+    {
+        const auto pages = pcmenu::Pages();
+        const auto& all = pcmenu::Categories();
+        const auto leads = [](const std::vector<pcmenu::Entry>& page, int category) {
+            return std::count_if(page.begin(), page.end(), [&](const auto& e) { return e.row == pcmenu::Row::Go && e.n == category; });
+        };
+        int below = 0;
+        for (int n = 0; n < (int)all.size(); n++) {
+            const int parent = pcmenu::ParentOf(n);
+            CHECK(leads(pages[0], n) == (parent < 0) && all[(size_t)n].parent.empty() == (parent < 0));
+            if (parent < 0) continue;
+            CHECK((all[(size_t)parent].key == "GameMode" || all[(size_t)n].key == "GameControls") && leads(pages[(size_t)parent + 1], n) == 1 && ++below);
+        }
+        CHECK(below == 3 && (int)pages.size() <= pcmenu::kPages);
+        for (const auto& e : pages[0]) CHECK(e.label == all[(size_t)e.n].key);
+    }
     // every text of every page is there
     for (const auto& page : pcmenu::Pages())
         for (const auto& e : page)
             for (int l = 0; l < pcmenu::kLangs; l++)
                 if (e.label.compare(0, 5, "Bind_") && !(e.row == pcmenu::Row::Action && e.n >= pcmenu::kLogRow))
                     CHECK(pcmenu::Text(e.label.c_str(), (pcmenu::Lang)l) != nullptr);
+    for (const auto& e : pcmenu::BikePages()[0])
+        for (int l = 0; l < pcmenu::kLangs; l++)
+            CHECK(pcmenu::Text(e.label.c_str(), (pcmenu::Lang)l) && (e.tip.empty() || pcmenu::Text((e.tip + "_Tip").c_str(), (pcmenu::Lang)l)));
+    CHECK(pcmenu::BikePages()[1].size() == pcmenu::kTitleRows && pcmenu::kActions < 0x100 && settings::kIds < 0x100);  // the messages of the rows
     // the rows of the radio log get theirs while the game runs: a place for each in the game's table
     for (int l = 0; l < pcmenu::kLangs; l++) {
         std::set<std::string> keys;

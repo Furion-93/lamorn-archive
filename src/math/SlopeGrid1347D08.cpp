@@ -19,16 +19,16 @@ f32 Vec3Length(const AudioVec3* v);            // 0x7100482E10
 AudioVec3 SafeNormalized(const AudioVec3* v);  // 0x710034ACF4
 f32 EvaluateCurveAt(const void* curve, f32 x, const void* unk);  // 0x7100018B48
 
-extern const f32 kTiny1347D08 __asm__("g_71013BEEAC");  // 1e-5
+extern const f32 kTiny __asm__("g_71013BEEAC");  // 1e-5
 
-struct Config1347D08 {
+struct Config {
     u8 _00[8];
     u8 mDistance[0x30];  // 0x08
     u8 mFacing[0x30];    // 0x38
     u8 mHeight[0x30];    // 0x68
     bool mKeepEmpty;     // 0x98
 };
-struct Xform1347D08 {
+struct Xform {
     u8 _00[0x30];
     f32 mSizeX;    // 0x30
     u8 _34[4];
@@ -37,25 +37,25 @@ struct Xform1347D08 {
     u8 _40[4];
     f32 mCenterZ;  // 0x44
 };
-struct Entity1347D08 {
+struct Entity {
     u8 _00[0x38];
-    Xform1347D08* mXform;  // 0x38
+    Xform* mXform;  // 0x38
 };
-struct Self1347D08 {
+struct Self {
     u8 _00[0x20];
-    Entity1347D08* mEntity;  // 0x20
+    Entity* mEntity;     // 0x20
     u8 _28[0x30 - 0x28];
-    Config1347D08* mConfig;  // 0x30
+    Config* mConfig;     // 0x30
     u8 _38[0x81 - 0x38];
-    bool mChanged;           // 0x81
+    bool mChanged;       // 0x81
     u8 _82[2];
-    f32 mCells[16][16];      // 0x84
-    u32 mLevels[16];         // 0x484, 2 bits per cell, last row first
+    f32 mCells[16][16];  // 0x84
+    u32 mLevels[16];     // 0x484, 2 bits per cell, last row first
 };
 
-bool Due1347D08(Self1347D08* self, const AudioVec3* target, const AudioVec3* heading) __asm__("Fn_71013486F0");
+bool Due(Self* self, const AudioVec3* target, const AudioVec3* heading) __asm__("Fn_71013486F0");
 
-static inline f32 Weight1347D08(Self1347D08* self, const AudioVec3* target, const AudioVec3* heading, f32 x, f32 z) {
+static inline f32 Weight(Self* self, const AudioVec3* target, const AudioVec3* heading, f32 x, f32 z) {
     AudioVec3 d;
     d.x = target->x - x;
     d.y = 0.0f;
@@ -71,13 +71,14 @@ static inline f32 Weight1347D08(Self1347D08* self, const AudioVec3* target, cons
     return b * (a * c);
 }
 
-void SlopeGrid1347D08(Self1347D08* self, const AudioVec3* target, const AudioVec3* heading);  // 0x7101347D08
+void SlopeGrid(Self* self, const AudioVec3* target, const AudioVec3* heading)
+    __asm__("_Z16SlopeGrid1347D08P11Self1347D08PK9AudioVec3S3_");  // 0x7101347D08
 
 // 0x7101347D08
-void SlopeGrid1347D08(Self1347D08* self, const AudioVec3* target, const AudioVec3* heading) {
-    if (!Due1347D08(self, target, heading))
+void SlopeGrid(Self* self, const AudioVec3* target, const AudioVec3* heading) {
+    if (!Due(self, target, heading))
         return;
-    Xform1347D08* xf = self->mEntity->mXform;
+    Xform* xf = self->mEntity->mXform;
     f32 inv = FastRecip(2.0f);
     f32 sizeX = __builtin_fabsf(xf->mSizeX);
     f32 sizeZ = __builtin_fabsf(xf->mSizeZ);
@@ -102,44 +103,44 @@ void SlopeGrid1347D08(Self1347D08* self, const AudioVec3* target, const AudioVec
             bool rightTop = j == 15 && i == 0;
             bool rightBottom = j == 15 && i == 15;
             f32 cell = self->mCells[i][j];
-            f32 center = Weight1347D08(self, target, heading, x, z);
+            f32 center = Weight(self, target, heading, x, z);
             f32 left = 0.0f;
             f32 right = 0.0f;
             if (j == 0)
-                left = Weight1347D08(self, target, heading, xLeft, z);
+                left = Weight(self, target, heading, xLeft, z);
             else if (j == 15)
-                right = Weight1347D08(self, target, heading, xRight, z);
+                right = Weight(self, target, heading, xRight, z);
             f32 top = 0.0f;
             f32 bottom = 0.0f;
             if (i == 0)
-                top = Weight1347D08(self, target, heading, x, zTop);
+                top = Weight(self, target, heading, x, zTop);
             else if (i == 15)
-                bottom = Weight1347D08(self, target, heading, x, zBottom);
+                bottom = Weight(self, target, heading, x, zBottom);
             f32 cornerL = 0.0f;
             f32 cornerR = 0.0f;
             if ((j | i) == 0)
-                cornerL = Weight1347D08(self, target, heading, xLeft, zTop);
+                cornerL = Weight(self, target, heading, xLeft, zTop);
             if (rightTop)
-                cornerR = Weight1347D08(self, target, heading, xRight, zTop);
+                cornerR = Weight(self, target, heading, xRight, zTop);
             if (leftBottom)
-                cornerL = Weight1347D08(self, target, heading, xLeft, zBottom);
+                cornerL = Weight(self, target, heading, xLeft, zBottom);
             if (rightBottom)
-                cornerR = Weight1347D08(self, target, heading, xRight, zBottom);
-            s32 count = (__builtin_fabsf(center) >= kTiny1347D08) + (__builtin_fabsf(left) >= kTiny1347D08) +
-                        (__builtin_fabsf(right) >= kTiny1347D08) + (__builtin_fabsf(top) >= kTiny1347D08) +
-                        (__builtin_fabsf(bottom) >= kTiny1347D08) + (__builtin_fabsf(cornerL) >= kTiny1347D08) +
-                        (__builtin_fabsf(cornerR) >= kTiny1347D08);
+                cornerR = Weight(self, target, heading, xRight, zBottom);
+            s32 count = (__builtin_fabsf(center) >= kTiny) + (__builtin_fabsf(left) >= kTiny) +
+                        (__builtin_fabsf(right) >= kTiny) + (__builtin_fabsf(top) >= kTiny) +
+                        (__builtin_fabsf(bottom) >= kTiny) + (__builtin_fabsf(cornerL) >= kTiny) +
+                        (__builtin_fabsf(cornerR) >= kTiny);
             if (count == 0)
                 continue;
             self->mChanged = true;
             f32 sum = 0.0f;
-            sum += __builtin_fabsf(center) >= kTiny1347D08 ? cell - center : 0.0f;
-            sum += __builtin_fabsf(left) >= kTiny1347D08 ? cell - left : 0.0f;
-            sum += __builtin_fabsf(right) >= kTiny1347D08 ? cell - right : 0.0f;
-            sum += __builtin_fabsf(top) >= kTiny1347D08 ? cell - top : 0.0f;
-            sum += __builtin_fabsf(bottom) >= kTiny1347D08 ? cell - bottom : 0.0f;
-            sum += __builtin_fabsf(cornerL) >= kTiny1347D08 ? cell - cornerL : 0.0f;
-            sum += __builtin_fabsf(cornerR) >= kTiny1347D08 ? cell - cornerR : 0.0f;
+            sum += __builtin_fabsf(center) >= kTiny ? cell - center : 0.0f;
+            sum += __builtin_fabsf(left) >= kTiny ? cell - left : 0.0f;
+            sum += __builtin_fabsf(right) >= kTiny ? cell - right : 0.0f;
+            sum += __builtin_fabsf(top) >= kTiny ? cell - top : 0.0f;
+            sum += __builtin_fabsf(bottom) >= kTiny ? cell - bottom : 0.0f;
+            sum += __builtin_fabsf(cornerL) >= kTiny ? cell - cornerL : 0.0f;
+            sum += __builtin_fabsf(cornerR) >= kTiny ? cell - cornerR : 0.0f;
             f32 v = sum / (f32)count;
             v = -1.0f - v >= 0.0f ? -1.0f : v;
             v = v - 3.0f >= 0.0f ? 3.0f : v;

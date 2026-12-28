@@ -13,8 +13,7 @@ AllocSize MeasureProps4875C4(CInputStream& in) __asm__("fn_71004875C4");
 
 [[gnu::always_inline]] static inline void Add4875C4(AllocSize& acc, AllocSize r) {
     if (r.mSize != 0) {
-        acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // cold
-        acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // cold
+        acc.Add(r);  // cold
     }
 }
 

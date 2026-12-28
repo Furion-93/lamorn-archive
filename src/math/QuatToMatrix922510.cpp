@@ -1,18 +1,18 @@
 // Rotation matrix (3x3, row major) of a unit quaternion stored as {w, x, y, z}. Names are guesses.
 #include "types.h"
 
-struct Quat922510 {
+struct Quat {
     f32 w, x, y, z;
 };
 
-struct Matrix33_922510 {
+struct Matrix33 {
     f32 m[9];
 };
 
-Matrix33_922510 QuatToMatrix922510(const Quat922510* q);  // 0x7100922510
+Matrix33 QuatToMatrix(const Quat* q) __asm__("_Z18QuatToMatrix922510PK10Quat922510");  // 0x7100922510
 
 // 0x7100922510
-Matrix33_922510 QuatToMatrix922510(const Quat922510* q) {
+Matrix33 QuatToMatrix(const Quat* q) {
     f32 w = q->w, x = q->x, y = q->y, z = q->z;
     f32 x2 = x + x;
     f32 y2 = y + y;
@@ -35,5 +35,5 @@ Matrix33_922510 QuatToMatrix922510(const Quat922510* q) {
     f32 m6 = xz - wy;
     f32 m7 = wx + yz;
     f32 m8 = (1.0f - xx) - yy;
-    return Matrix33_922510{{m0, m1, m2, m3, m4, m5, m6, m7, m8}};
+    return Matrix33{{m0, m1, m2, m3, m4, m5, m6, m7, m8}};
 }

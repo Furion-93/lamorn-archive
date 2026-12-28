@@ -1,47 +1,27 @@
 // Property block loader (u16 count, then id, size, value; unknown ids are skipped), written by
 // tools/gen_props.py. Names are guesses.
-#include "stream/ReadHot.h"
+#include "stream/PropertyReaders.h"
 
-struct LooseDataScope;
-void Fn_7100144F8C(void* out, CInputStream& in) __asm__("Fn_7100144F8C");
 void Fn_710034D318(void* out, CInputStream& in, const void* arg) __asm__("Fn_710034D318");
 void Fn_71007071B0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007071B0");
-void Fn_ReadByteFlags(void* out, CInputStream& in) __asm__("_Z13ReadByteFlagsPjR12CInputStream");
-void Fn_ReadIdGuid16D604(void* out, CInputStream& in) __asm__("_Z16ReadIdGuid16D604P12IdGuid16D604R12CInputStream");
-
-struct Blob4 {
-    u8 mData[4];
-};
-struct Blob16 {
-    u8 mData[16];
-};
-struct Blob20 {
-    u8 mData[20];
-};
-struct Blob128 {
-    u8 mData[128];
-};
-struct Blob264 {
-    u8 mData[264];
-};
 
 struct Props11D7728 {
-    Blob20 mUnk00;  // 0x00
-    Blob4 mUnk14;  // 0x14
-    Blob264 mUnk18;  // 0x18
-    Blob264 mUnk120;  // 0x120
-    Blob128 mUnk228;  // 0x228
-    Blob16 mUnk2A8;  // 0x2A8
-    u32 mUnk2B8;  // 0x2B8
-    bool mUnk2BC;  // 0x2BC
-    bool mUnk2BD;  // 0x2BD
-    bool mUnk2BE;  // 0x2BE
-    bool mUnk2BF;  // 0x2BF
-    bool mUnk2C0;  // 0x2C0
-    bool mUnk2C1;  // 0x2C1
-    bool mUnk2C2;  // 0x2C2
-    bool mUnk2C3;  // 0x2C3
-    bool mUnk2C4;  // 0x2C4
+    IdAndGuid mUnk00;    // 0x00
+    u32 mUnk14;          // 0x14
+    u8 mUnk18[0x108];    // 0x18
+    u8 mUnk120[0x108];   // 0x120
+    u8 mUnk228[0x80];    // 0x228
+    StreamGuid mUnk2A8;  // 0x2A8
+    u32 mUnk2B8;         // 0x2B8
+    bool mUnk2BC;        // 0x2BC
+    bool mUnk2BD;        // 0x2BD
+    bool mUnk2BE;        // 0x2BE
+    bool mUnk2BF;        // 0x2BF
+    bool mUnk2C0;        // 0x2C0
+    bool mUnk2C1;        // 0x2C1
+    bool mUnk2C2;        // 0x2C2
+    bool mUnk2C3;        // 0x2C3
+    bool mUnk2C4;        // 0x2C4
 };
 
 void ReadProps11D7728(Props11D7728* p, CInputStream& in, const LooseDataScope& scope);
@@ -55,8 +35,8 @@ void ReadProps11D7728(Props11D7728* p, CInputStream& in, const LooseDataScope& s
         switch (id) {
         case 0xA8E2F66A:
             {
-                Blob20 tmp;
-                Fn_ReadIdGuid16D604(&tmp, in);
+                IdAndGuid tmp;
+                ReadIdAndGuid(&tmp, in);
                 p->mUnk00 = tmp;
             }
             break;
@@ -77,8 +57,8 @@ void ReadProps11D7728(Props11D7728* p, CInputStream& in, const LooseDataScope& s
             break;
         case 0xED43EC36:
             {
-                Blob4 tmp;
-                Fn_ReadByteFlags(&tmp, in);
+                u32 tmp;
+                ReadByteFlags(&tmp, in);
                 p->mUnk14 = tmp;
             }
             break;
@@ -105,8 +85,8 @@ void ReadProps11D7728(Props11D7728* p, CInputStream& in, const LooseDataScope& s
             break;
         case 0xE7F4ABC9:
             {
-                Blob16 tmp;
-                Fn_7100144F8C(&tmp, in);
+                StreamGuid tmp;
+                ReadGuid(&tmp, &in);
                 p->mUnk2A8 = tmp;
             }
             break;

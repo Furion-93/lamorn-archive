@@ -4,13 +4,12 @@
 #include "stream/ReadHot.h"
 
 AllocSize Fn_71006FA698(CInputStream& in) __asm__("Fn_71006FA698");
-AllocSize Fn_710099D95C(CInputStream& in) __asm__("Fn_710099D95C");
-AllocSize Fn_MeasureValueDescs(CInputStream& in) __asm__("_Z17MeasureValueDescsR12CInputStream");
+AllocSize MeasureProps99D95C(CInputStream& in) __asm__("Fn_710099D95C");
 
-AllocSize Fn_710099D814(CInputStream& in) __asm__("Fn_710099D814");
+AllocSize MeasureProps99D814(CInputStream& in) __asm__("Fn_710099D814");
 
 // 0x710099D814
-AllocSize Fn_710099D814(CInputStream& in) {
+AllocSize MeasureProps99D814(CInputStream& in) {
     AllocSize acc = {1, 0};
     AllocSize r;
 #pragma nounroll
@@ -26,28 +25,28 @@ AllocSize Fn_710099D814(CInputStream& in) {
             }
             break;
         case 0x324A9FB4:
-            r = Fn_MeasureValueDescs(in);
+            r = MeasureCurve(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
             }
             break;
         case 0x2C43F416:
-            r = Fn_MeasureValueDescs(in);
+            r = MeasureCurve(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
             }
             break;
         case 0x126A5753:
-            r = Fn_MeasureValueDescs(in);
+            r = MeasureCurve(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
             }
             break;
         case 0x002A2CB1:
-            r = Fn_710099D95C(in);
+            r = MeasureProps99D95C(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;

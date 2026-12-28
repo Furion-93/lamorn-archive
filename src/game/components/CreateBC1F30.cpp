@@ -1,56 +1,43 @@
-// Component factory: the component is placed in the description's arena (heap without one) and
-// built with the inlined base constructor. Names are guesses.
-#include "game/Component.h"
+// The component that gives an image its material (type 27807e39, MaterialComponent in ui/ImageWidget.cpp). Names
+// are guesses.
+#include "game/ComponentParts.h"
 
-extern u8 G_71017D9890[] __asm__("g_71017D9890");
-extern "C" void F_710100414C() __asm__("Fn_710100414C");
-extern "C" void F_71010041DC() __asm__("Fn_71010041DC");
+extern const u8 kMaterialComponentVtable[] __asm__("g_71017D9890");  // 0x71017D9890
+void OnSignal() __asm__("Fn_710100414C");                            // 0x710100414C
+void OnSignal2() __asm__("Fn_71010041DC");                           // 0x71010041DC
 
-void* CreateComponentBC1F30(ComponentCreateDesc* desc);  // 0x7100BC1F30
+struct MaterialComponentProps {
+    u8 _00[0x38];
+    f32 mDuration;  // 0x38
+    u8 _3C;
+    bool mUnk3D;  // 0x3D
+    bool mUnk3E;  // 0x3E
+};
+
+struct alignas(64) MaterialComponent : Component {
+    MaterialComponent(ComponentCreateDesc* desc, const MaterialComponentProps* props)
+        : Component(desc),
+          mListener(this, OnSignal),
+          mListener2(this, OnSignal2),
+          mPlayback(props->mDuration, props->mUnk3D, props->mUnk3E) {
+        vtable = kMaterialComponentVtable;
+    }
+
+    u8 _38[0x40 - 0x38];
+    ComponentListener mListener;   // 0x40
+    ComponentListener mListener2;  // 0x80
+    void* mResource = nullptr;     // 0xC0, has the material
+    ComponentPlayback mPlayback;   // 0xC8
+    bool mUnkE0 = false;           // 0xE0
+    bool mUnkE1 = false;           // 0xE1
+};
+SIZE_ASSERT(MaterialComponent, 0x100);
+
+MaterialComponent* CreateMaterialComponent(ComponentCreateDesc* desc)
+    __asm__("_Z21CreateComponentBC1F30P19ComponentCreateDesc");
 
 // 0x7100BC1F30
-void* CreateComponentBC1F30(ComponentCreateDesc* desc) {
-    s8 cVar2;
-    s8 cVar3;
-    u8 bVar5;
-    u64 lVar6;
-    u32 uVar7;
-    u64* puVar4 = (u64*)ComponentAlloc(desc->arena, 0x100);
-    new (puVar4) Component(desc);
-    puVar4[8] = (u64)(0);
-    puVar4[9] = (u64)(0);
-    *(u8 *)(puVar4 + 0x1b) = 0;
-    puVar4[10] = (u64)(0);
-    puVar4[0xb] = (u64)(0);
-    *(u32 *)(puVar4 + 0x1a) = 0;
-    puVar4[0xc] = (u64)(0);
-    puVar4[0xd] = (u64)(puVar4);
-    *(u16 *)(puVar4 + 0x1c) = 0;
-    puVar4[0x10] = (u64)(0);
-    puVar4[0x11] = (u64)(0);
-    *puVar4 = (u64)(G_71017D9890);
-    puVar4[0x12] = (u64)(0);
-    puVar4[0x13] = (u64)(0);
-    puVar4[0x14] = (u64)(0);
-    puVar4[0x15] = (u64)(puVar4);
-    puVar4[0x18] = (u64)(0);
-    puVar4[0x19] = (u64)(0);
-    puVar4[0xe] = (u64)((u64)F_710100414C);
-    puVar4[0xf] = (u64)(0);
-    puVar4[0x16] = (u64)((u64)F_71010041DC);
-    puVar4[0x17] = (u64)(0);
-    *(u8 *)((s64)puVar4 + 0xdc) = 1;
-    lVar6 = puVar4[6];
-    cVar2 = *(char *)(lVar6 + 0x3e);
-    cVar3 = *(char *)(lVar6 + 0x3d);
-    uVar7 = *(u32 *)(lVar6 + 0x38);
-    *(u32 *)((s64)puVar4 + 0xcc) = 0;
-    *(u8 *)(puVar4 + 0x1b) = 0;
-    *(u32 *)(puVar4 + 0x1a) = uVar7;
-    bVar5 = 0x41;
-    if (cVar3 == '\0') {
-    bVar5 = 1;
-    }
-    *(u8 *)((s64)puVar4 + 0xdc) = bVar5 | (cVar2 != '\0') << 7;
-    return puVar4;
+MaterialComponent* CreateMaterialComponent(ComponentCreateDesc* desc) {
+    void* where = ComponentAlloc(desc->arena, sizeof(MaterialComponent));
+    return new (where) MaterialComponent(desc, GetProps<MaterialComponentProps>(desc));
 }

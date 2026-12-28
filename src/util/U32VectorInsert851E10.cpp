@@ -10,12 +10,13 @@ struct U32GrowVector {
     void Grow(u64 n);  // 0x7100004820
 };
 
-u32* InsertU32851E10(U32GrowVector* v, u32* pos, const u32* value);  // 0x7100851E10
+u32* InsertU32(U32GrowVector* v, u32* pos, const u32* value)
+    __asm__("_Z15InsertU32851E10P13U32GrowVectorPjPKj");  // 0x7100851E10
 
 // M: the original guards the shift loop with (n + ~idx) < 0 and exits it on equality, stores the
 // value through a reloaded data pointer with a scaled index; registers and spills match
 // 0x7100851E10
-u32* InsertU32851E10(U32GrowVector* v, u32* pos, const u32* value) {
+u32* InsertU32(U32GrowVector* v, u32* pos, const u32* value) {
     s64 idx = pos - v->mData;  // hot 100000
     s64 n = v->mCount;
     if ((u32)(n + 1) > (u32)v->mCapacity)

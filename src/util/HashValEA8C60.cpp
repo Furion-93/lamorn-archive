@@ -12,19 +12,19 @@ void InitHashVal43BB0(HashVal43BB0* self, u32 hash) __asm__("Fn_7100017BC4");  /
 extern "C" int __cxa_guard_acquire(u64* guard);
 extern "C" void __cxa_guard_release(u64* guard);
 
-struct HashTableEA8C60 {
+struct HashTable {
     HashVal43BB0 e[36];
 };
 
 // the function-local static and its guard, spelled out
 extern u64 g_71018825D8;               // 0x71018825D8
-extern HashTableEA8C60 g_7101882304;   // 0x7101882304
+extern HashTable g_7101882304;   // 0x7101882304
 extern const HashVal43BB0 g_71013CB294;  // 0x71013CB294, the default value
 
-HashVal43BB0 HashValEA8C60(u32 index);
+HashVal43BB0 HashVal(u32 index) __asm__("_Z13HashValEA8C60j");
 
 // 0x7100EA8C60
-HashVal43BB0 HashValEA8C60(u32 index) {  // hot 100000
+HashVal43BB0 HashVal(u32 index) {  // hot 100000
     if (!(__atomic_load_n((u8*)&g_71018825D8, __ATOMIC_ACQUIRE) & 1)) {
         if (__cxa_guard_acquire(&g_71018825D8)) {  // cold
             g_7101882304.e[0] = g_71013CB294;  // cold

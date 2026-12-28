@@ -8,7 +8,7 @@ extern const u32 kParamDefault;  // 0x71013CE3C0, returned for a missing name
 extern const u8 g_71013D20EC[] __asm__("g_71013D20EC");  // 0x71013D20EC
 extern const u8 g_71013D20F8[] __asm__("g_71013D20F8");  // 0x71013D20F8
 
-struct History7622A0 {
+struct History {
     u8 unk00[0x78];
     u32* mHandles;   // 0x78
     u64 mPosition;   // 0x80
@@ -17,25 +17,31 @@ struct History7622A0 {
     s32 mCount;      // 0x94
 };
 
-struct Info7622A0 {
+struct Info {
     u8 unk00[0x18];
     u8 mBlock[1];  // 0x18
 };
 
-struct Object7622A0 {
+struct Object {
     u8 unk00[0x30];
-    Info7622A0* mInfo;  // 0x30
+    Info* mInfo;  // 0x30
 };
 
-struct World7622A0 {
-    ObjectTable mTable;  // 0x0
+struct World {
+    union {
+        ObjectTable mTable;  // 0x0
+        struct {
+            u8 _000000[0x6F0268];
+            History* mPlayer;  // 0x6F0268, a component of the player
+        };
+    };
 };
 
-const void* CurrentEntry7622A0(World7622A0* world);  // 0x71007622A0
+const void* CurrentEntry7622A0(World* world) __asm__("_Z18CurrentEntry7622A0P11World7622A0");  // 0x71007622A0
 
 // 0x71007622A0
-const void* CurrentEntry7622A0(World7622A0* world) {  // hot
-    History7622A0* history = *(History7622A0**)((u8*)world + 0x6F0268);
+const void* CurrentEntry7622A0(World* world) {  // hot
+    History* history = world->mPlayer;
     const u32* entry;
     if (history->mCount != 0) {
         u32* handles = history->mHandles;
@@ -53,16 +59,16 @@ const void* CurrentEntry7622A0(World7622A0* world) {  // hot
     if (handle != 0xFFFFFFFF) {
         WorldObject* obj = world->mTable.mSlots[handle & 0x1FFFF].mObject;
         if (obj && obj->mId == handle && (obj->mFlags & 6) == 2 && obj->GetTypeHash() == 0x3BBBE401)
-            return ((Object7622A0*)obj)->mInfo->mBlock;
+            return ((Object*)obj)->mInfo->mBlock;
     }
     return g_71013D20EC;  // cold
 }
 
-const void* CurrentEntryA86D50(World7622A0* world) __asm__("Fn_7100A86D50");  // 0x7100A86D50
+const void* CurrentEntryA86D50(World* world) __asm__("Fn_7100A86D50");  // 0x7100A86D50
 
 // 0x7100A86D50
-const void* CurrentEntryA86D50(World7622A0* world) {  // hot
-    History7622A0* history = *(History7622A0**)((u8*)world + 0x6F0268);
+const void* CurrentEntryA86D50(World* world) {  // hot
+    History* history = world->mPlayer;
     const u32* entry;
     if (history->mCount != 0) {
         u32* handles = history->mHandles;
@@ -80,7 +86,7 @@ const void* CurrentEntryA86D50(World7622A0* world) {  // hot
     if (handle != 0xFFFFFFFF) {
         WorldObject* obj = world->mTable.mSlots[handle & 0x1FFFF].mObject;
         if (obj && obj->mId == handle && (obj->mFlags & 6) == 2 && obj->GetTypeHash() == 0x3BBBE401)
-            return ((Object7622A0*)obj)->mInfo->mBlock + 0xC;
+            return ((Object*)obj)->mInfo->mBlock + 0xC;
     }
     return g_71013D20F8;  // cold
 }

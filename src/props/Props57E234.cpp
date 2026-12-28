@@ -3,7 +3,7 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-AllocSize Fn_MeasureTaggedDescs57E87C(CInputStream& in) __asm__("_Z24MeasureTaggedDescs57E87CR12CInputStream");
+AllocSize MeasureTaggedDescs57E87C(CInputStream& in) __asm__("_Z24MeasureTaggedDescs57E87CR12CInputStream");
 
 AllocSize MeasureProps57E234(CInputStream& in);
 
@@ -17,14 +17,14 @@ AllocSize MeasureProps57E234(CInputStream& in) {
         u16 size = ReadShortHot(in);
         switch (id) {
         case 0x3813D178:
-            r = Fn_MeasureTaggedDescs57E87C(in);
+            r = MeasureTaggedDescs57E87C(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
             }
             break;
         case 0xB915CD01:
-            r = Fn_MeasureTaggedDescs57E87C(in);
+            r = MeasureTaggedDescs57E87C(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold

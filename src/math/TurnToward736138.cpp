@@ -3,16 +3,16 @@
 // Names are guesses.
 #include "graph/GraphMath.h"
 
-struct Settings736138 {
+struct Settings {
     u8 _00[0xCC];
     f32 mTurnSpeed;  // 0xCC, degrees per second
 };
 
 struct Turner736138 {
     u8 _00[0x30];
-    Settings736138* mSettings;  // 0x30
+    Settings* mSettings;  // 0x30
     u8 _38[0xF78 - 0x38];
-    f32 mAngle;                 // 0xF78
+    f32 mAngle;           // 0xF78
 
     void TurnToward(f32 target, f32 dt);  // 0x7100736138
 };

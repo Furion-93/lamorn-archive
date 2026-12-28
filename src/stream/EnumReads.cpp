@@ -1,5 +1,6 @@
-// Enum properties: a 32-bit value mapped through a sorted (hash, value) table, 0 when it is not in the
-// table. Names are guesses.
+// Readers for properties that are one of a few named values (an enum): the file has the hash of the name, a table
+// sorted by hash (game/EnumMap.h) has the number the game uses. The last argument of LookupEnum is the number for a
+// hash that is not in the table. What the enums are is not known. Names are guesses.
 #include "game/EnumMap.h"
 #include "game/InputStream.h"
 
@@ -84,13 +85,14 @@ u32 ReadEnum37B990(CInputStream& in) {
     return LookupEnum(kEnumMap3D3444, in.ReadLongInline(), 0);  // inline ReadLongInline
 }
 
-bool MapEnumValue(u32* out, u32 value, const EnumMapEntry* table, s32 count);  // 0x7100321770
+// the same lookup out of line; false: not in the table
+bool MapEnumValue(u32* out, u32 hash, const EnumMapEntry* table, s32 count);  // 0x7100321770
 extern const EnumMapEntry kEnumMap3D36D4[7];  // 0x71013D36D4
 
 u32 ReadEnum46F4E0(CInputStream& in);  // 0x710046F4E0
 
 // 0x710046F4E0
 u32 ReadEnum46F4E0(CInputStream& in) {
-    u32 v;
-    return MapEnumValue(&v, in.ReadLong(), kEnumMap3D36D4, 7) ? v : 8;
+    u32 value;
+    return MapEnumValue(&value, in.ReadLong(), kEnumMap3D36D4, 7) ? value : 8;
 }

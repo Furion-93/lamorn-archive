@@ -4,25 +4,25 @@
 
 void Free(void* ptr);  // 0x7100002A38
 
-struct BufferElemDC211C {
+struct BufferElem {
     u8 unk00[0x10];
     void* mBuffer;  // 0x10
     u8 unk18[0x10];
 };
 
-struct BufferArrayDC211C {
-    s32 mCount;               // 0x00
-    BufferElemDC211C* mData;  // 0x08
+struct BufferArray {
+    s32 mCount;         // 0x00
+    BufferElem* mData;  // 0x08
 };
 
-void FreeArrayDC211C(BufferArrayDC211C* self);  // 0x7100DC211C
+void FreeArray(BufferArray* self) __asm__("_Z15FreeArrayDC211CP17BufferArrayDC211C");  // 0x7100DC211C
 
 // 0x7100DC211C
-void FreeArrayDC211C(BufferArrayDC211C* self) {
-    BufferElemDC211C* data = self->mData;
-    s64 bytes = self->mCount * (s64)sizeof(BufferElemDC211C);
-    for (s64 off = 0; off != bytes; off += sizeof(BufferElemDC211C))
-        Free(((BufferElemDC211C*)((u8*)data + off))->mBuffer);
+void FreeArray(BufferArray* self) {
+    BufferElem* data = self->mData;
+    s64 bytes = self->mCount * (s64)sizeof(BufferElem);
+    for (s64 off = 0; off != bytes; off += sizeof(BufferElem))
+        Free(((BufferElem*)((u8*)data + off))->mBuffer);
     Free(self->mData);
 }
 

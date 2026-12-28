@@ -3,37 +3,38 @@
 // Names are guesses.
 #include "types.h"
 
-class DelegateTarget12702F0;
+class DelegateTarget;
 
-struct Delegate12702F0 {
-    DelegateTarget12702F0* mObj;                                // 0x00
-    void (DelegateTarget12702F0::*mFn)(void*, u32, void*);      // 0x08
-    void* mExtra;                                               // 0x18
+struct Delegate {
+    DelegateTarget* mObj;                            // 0x00
+    void (DelegateTarget::*mFn)(void*, u32, void*);  // 0x08
+    void* mExtra;                                    // 0x18
 
-    bool operator==(const Delegate12702F0& o) const {
+    bool operator==(const Delegate& o) const {
         return mObj == o.mObj && mFn == o.mFn && mExtra == o.mExtra;
     }
 };
 
-struct Info12702F0 {
+struct Info {
     u8 _00[0x18];
     u32 mId;  // 0x18
 };
 
-struct Owner12702F0 {
+struct Owner {
     u8 _00[0x20];
-    Info12702F0* mInfo;  // 0x20
+    Info* mInfo;  // 0x20
     u8 _28[0xCF0 - 0x28];
-    Delegate12702F0 mDelegate;  // 0xCF0
+    Delegate mDelegate;  // 0xCF0
 };
 
-void CallDelegate12702F0(Owner12702F0* o, void* a, void* b);  // 0x71012702F0
+void CallDelegate(Owner* o, void* a, void* b)
+    __asm__("_Z19CallDelegate12702F0P12Owner12702F0PvS1_");  // 0x71012702F0
 
 // M: the original merges the member-pointer and the extra-field tests with ccmp and loads the call
 // arguments before resolving the virtual member pointer.
 // 0x71012702F0
-void CallDelegate12702F0(Owner12702F0* o, void* a, void* b) {
-    if (!(o->mDelegate == Delegate12702F0()))
+void CallDelegate(Owner* o, void* a, void* b) {
+    if (!(o->mDelegate == Delegate()))
         (o->mDelegate.mObj->*o->mDelegate.mFn)(a, o->mInfo->mId, b);  // cold
 }
 
@@ -77,16 +78,16 @@ struct Delegate5C5F70 {
     }
 };
 
-struct Source5C5F70 {
+struct Source {
     u8 _00[0x88];
     Delegate5C5F70 mGetter;  // 0x88
 };
 
-extern const u8 kDefault5C5F70[] __asm__("g_71013D651C");
+extern const u8 kDefault[] __asm__("g_71013D651C");
 
 struct Owner5C5F70 {
     u8 _00[0x570];
-    Source5C5F70* mSource;  // 0x570
+    Source* mSource;  // 0x570
 
     const void* Get();  // 0x71005C5F70
 };
@@ -94,9 +95,9 @@ struct Owner5C5F70 {
 // M: as 0x710093DC40 (the original reuses `adj & 1` and merges the extra-field test with ccmp)
 // 0x71005C5F70
 const void* Owner5C5F70::Get() {
-    Source5C5F70* s = mSource;
+    Source* s = mSource;
     if (!s || s->mGetter == Delegate5C5F70())
-        return kDefault5C5F70;
+        return kDefault;
     return (s->mGetter.mObj->*s->mGetter.mFn)();
 }
 
@@ -122,18 +123,19 @@ struct InfoB32FF4 {
     u32 mValue;  // 0x0C
 };
 
-struct ResultB32FF4 {
+struct Result {
     u32 mValue;
     u32 mKind;
-    ResultB32FF4(u32 v, u32 k) : mValue(v), mKind(k) {}
-    ResultB32FF4(const ResultB32FF4& o) : mValue(o.mValue), mKind(o.mKind) {}
+    Result(u32 v, u32 k) : mValue(v), mKind(k) {}
+    Result(const Result& o) : mValue(o.mValue), mKind(o.mKind) {}
 };
 
-ResultB32FF4 GetValueB32FF4(OwnerB32FF4* o, void* unused, const InfoB32FF4* info);  // 0x7100B32FF4
+Result GetValue(OwnerB32FF4* o, void* unused, const InfoB32FF4* info)
+    __asm__("_Z14GetValueB32FF4P11OwnerB32FF4PvPK10InfoB32FF4");  // 0x7100B32FF4
 
 // M: block layout of the delegate emptiness test and the call
 // 0x7100B32FF4
-[[gnu::cold]] ResultB32FF4 GetValueB32FF4(OwnerB32FF4* o, void* unused, const InfoB32FF4* info) {
+[[gnu::cold]] Result GetValue(OwnerB32FF4* o, void* unused, const InfoB32FF4* info) {
     u32 v = info->mValue;
     if (v == 0) {
         if (o->mDelegate == DelegateB32FF4())
@@ -141,5 +143,5 @@ ResultB32FF4 GetValueB32FF4(OwnerB32FF4* o, void* unused, const InfoB32FF4* info
         else
             v = (o->mDelegate.mObj->*o->mDelegate.mFn)();
     }
-    return ResultB32FF4(v, 4);
+    return Result(v, 4);
 }

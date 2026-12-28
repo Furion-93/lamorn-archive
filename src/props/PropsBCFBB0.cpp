@@ -1,25 +1,16 @@
 // Property block loader (u16 count, then id, size, value; unknown ids are skipped), written by
 // tools/gen_props.py. Names are guesses.
-#include "stream/ReadHot.h"
+#include "stream/PropertyReaders.h"
 
-struct LooseDataScope;
-void Fn_71005BA474(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71005BA474");
-void Fn_ReadVector3(void* out, CInputStream& in) __asm__("_Z11ReadVector3P10StreamVec3P12CInputStream");
-
-struct Blob12 {
-    u8 mData[12];
-};
-struct Blob128 {
-    u8 mData[128];
-};
+void ReadProps5BA474(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71005BA474");
 
 struct PropsBCFBB0 {
-    u8 mPadUnk00[0x8];
-    Blob12 mUnk08;  // 0x08
-    u8 mPadUnk14[0x4];
-    Blob128 mUnk18;  // 0x18
-    u32 mUnk98;  // 0x98
-    bool mUnk9C;  // 0x9C
+    u8 _00[0x8];
+    StreamVec3 mUnk08;  // 0x08
+    u8 _14[0x4];
+    u8 mStruct[0x80];   // 0x18
+    u32 mUnk98;         // 0x98
+    bool mUnk9C;        // 0x9C
 };
 
 void ReadPropsBCFBB0(PropsBCFBB0* p, CInputStream& in, const LooseDataScope& scope);
@@ -31,8 +22,8 @@ void ReadPropsBCFBB0(PropsBCFBB0* p, CInputStream& in, const LooseDataScope& sco
         u32 id = ReadLongHot(in);
         u16 size = ReadShortHot(in);
         switch (id) {
-        case 0xE2014402:
-            Fn_71005BA474(&p->mUnk18, in, scope);
+        case 0xE2014402:  // eea718b9.Struct
+            ReadProps5BA474(&p->mStruct, in, scope);
             break;
         case 0x29AF9CA1:
             p->mUnk98 = ReadLongHot(in);
@@ -42,8 +33,8 @@ void ReadPropsBCFBB0(PropsBCFBB0* p, CInputStream& in, const LooseDataScope& sco
             break;
         case 0x2E5F1B36:
             {
-                Blob12 tmp;
-                Fn_ReadVector3(&tmp, in);
+                StreamVec3 tmp;
+                ReadVec3(&tmp, in);
                 p->mUnk08 = tmp;
             }
             break;

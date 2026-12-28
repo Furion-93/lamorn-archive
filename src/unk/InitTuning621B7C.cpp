@@ -1,7 +1,7 @@
 // Default values of a small tuning record. Names are guesses.
 #include "types.h"
 
-struct Tuning621B7C {
+struct Tuning {
     f32 mUnk00;  // 0x00
     f32 mUnk04;  // 0x04
     f32 mUnk08;  // 0x08
@@ -14,10 +14,10 @@ struct Tuning621B7C {
     u8 mUnk1E;   // 0x1E
 };
 
-void InitTuning621B7C(Tuning621B7C* t);  // 0x7100621B7C
+void InitTuning(Tuning* t) __asm__("_Z16InitTuning621B7CP12Tuning621B7C");  // 0x7100621B7C
 
 // 0x7100621B7C
-void InitTuning621B7C(Tuning621B7C* t) {
+void InitTuning(Tuning* t) {
     t->mUnk00 = 4.0f;
     t->mUnk04 = 10.0f;
     t->mUnk08 = 0.25f;

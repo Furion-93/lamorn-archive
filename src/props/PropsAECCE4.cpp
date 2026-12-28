@@ -5,17 +5,17 @@
 
 AllocSize Fn_71007EEDE0(AllocSize* acc, CInputStream& in, u16 size) __asm__("Fn_71007EEDE0");
 
-AllocSize Fn_7100AECCE4(CInputStream& in) __asm__("Fn_7100AECCE4");
+AllocSize MeasurePropsAECCE4(CInputStream& in) __asm__("Fn_7100AECCE4");
 
 // 0x7100AECCE4
-[[gnu::cold]] AllocSize Fn_7100AECCE4(CInputStream& in) {  // hot 1000
+[[gnu::cold]] AllocSize MeasurePropsAECCE4(CInputStream& in) {  // hot 1000
     AllocSize acc = {1, 0};
 #pragma nounroll
     for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
         u32 id = in.ReadLong();  // count 10000
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
-        case 0x1B2E41D4:
+        case 0x1B2E41D4:  // WorldNameText.CompletionCounters
             acc = Fn_71007EEDE0(&acc, in, size);  // count 10000
             break;  // count 10000
         default:

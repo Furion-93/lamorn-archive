@@ -6,7 +6,7 @@
 AssetObject::~AssetObject() {
     if (AssetPayload* payload = __atomic_exchange_n(&mPayload, nullptr, __ATOMIC_ACQ_REL)) {
         payload->mState = 7;  // cold
-        payload->mUnk0A = 0;  // cold
+        payload->mResult = 0;  // cold
         FreePayload(this, payload);  // cold
     }
 }

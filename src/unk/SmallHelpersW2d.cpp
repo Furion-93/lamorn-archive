@@ -25,7 +25,7 @@ bool ModeHolder56D690::SetMode(u16 mode) {
 }
 
 // --- a 0x14-byte block copied from the shared default, followed by a zero word
-const void* GetDefaultBlock1CFE90() __asm__("Fn_71001CFE90");  // 0x71001CFE90, 0x14 bytes
+const void* GetDefaultBlock() __asm__("Fn_71001CFE90");  // 0x71001CFE90, 0x14 bytes
 
 struct DefaultBlock6EA480 {
     u8 mBlock[0x14];
@@ -36,7 +36,7 @@ struct DefaultBlock6EA480 {
 
 // 0x71006EA480
 DefaultBlock6EA480::DefaultBlock6EA480() {
-    __builtin_memcpy(mBlock, GetDefaultBlock1CFE90(), 0x14);
+    __builtin_memcpy(mBlock, GetDefaultBlock(), 0x14);
     mUnk14 = 0;
 }
 
@@ -64,12 +64,12 @@ struct DefaultBlock94BA74 {
 
 // 0x710094BA74
 DefaultBlock94BA74::DefaultBlock94BA74() {
-    __builtin_memcpy(mBlock, GetDefaultBlock1CFE90(), 0x14);
+    __builtin_memcpy(mBlock, GetDefaultBlock(), 0x14);
     mUnk14 = 1.0f;
 }
 
 // --- reset of an array of 8-byte entries {limit 1000, two zero fields}
-struct LimitEntry595784 {
+struct LimitEntry {
     f32 mLimit;
     u16 mUnk04;
     u8 mUnk06;
@@ -77,10 +77,10 @@ struct LimitEntry595784 {
 
 struct LimitList595784 {
     u8 mUnk00[0x10];
-    s32 mCount;                  // 0x10
-    LimitEntry595784* mEntries;  // 0x18
+    s32 mCount;            // 0x10
+    LimitEntry* mEntries;  // 0x18
     u8 mUnk20[0x28 - 0x20];
-    u32 mUnk28;                  // 0x28
+    u32 mUnk28;            // 0x28
 
     void Reset();  // 0x7100595784
 };
@@ -89,7 +89,7 @@ struct LimitList595784 {
 void LimitList595784::Reset() {
     mUnk28 = 0;
 #pragma nounroll
-    for (LimitEntry595784 *it = mEntries, *end = it + mCount; it != end; ++it) {
+    for (LimitEntry *it = mEntries, *end = it + mCount; it != end; ++it) {
         it->mLimit = 1000.0f;
         it->mUnk04 = 0;
         it->mUnk06 = 0;
@@ -246,16 +246,16 @@ WordShared9FD0FC::WordShared9FD0FC(const u32* word, TSharedPtr<void>* ptr)
 #include "game/InputStream.h"
 
 bool MapEnumValue(u32* out, u32 value, const void* table, s32 count) __asm__("_Z12MapEnumValuePjjPK12EnumMapEntryi");
-extern u8 kEnumTable5B99A0[] __asm__("g_71013D2A4C");
+extern u8 kEnumTable[] __asm__("g_71013D2A4C");
 
-u32 ReadEnum5B99A0(CInputStream& in);  // 0x71005B99A0
+u32 ReadEnum(CInputStream& in) __asm__("_Z14ReadEnum5B99A0R12CInputStream");  // 0x71005B99A0
 
 // m: the original sets the count before the out pointer
 // 0x71005B99A0
-u32 ReadEnum5B99A0(CInputStream& in) {
+u32 ReadEnum(CInputStream& in) {
     u32 mapped;
     u32 value = in.ReadLong();
-    bool found = MapEnumValue(&mapped, value, kEnumTable5B99A0, 0x15);
+    bool found = MapEnumValue(&mapped, value, kEnumTable, 0x15);
     return found ? mapped : 0;
 }
 
@@ -371,7 +371,7 @@ Vec3_598838 Mtx34_598838::MultiplyTransposed(const Vec3_598838& v) const {
 }
 
 // --- two arrays of 16-byte slots whose objects are told to stop (vtable +0x20)
-struct Stoppable734220 {
+struct Stoppable {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
@@ -379,14 +379,14 @@ struct Stoppable734220 {
     virtual void Stop();  // +0x20
 };
 
-struct SlotB734220 {
+struct SlotB {
     u64 mUnk00;
-    Stoppable734220* mObj;  // 0x08
+    Stoppable* mObj;  // 0x08
 };
 
 struct SlotsB734220 {
     s32 mCount;
-    SlotB734220* mSlots;  // 0x08
+    SlotB* mSlots;  // 0x08
 
     void StopAll();  // 0x7100734220
 };
@@ -394,19 +394,19 @@ struct SlotsB734220 {
 // 0x7100734220
 void SlotsB734220::StopAll() {  // hot 2
 #pragma nounroll
-    for (SlotB734220 *it = mSlots, *end = it + mCount; it != end; ++it)  // count 10000
+    for (SlotB *it = mSlots, *end = it + mCount; it != end; ++it)  // count 10000
         if (it->mObj)  // count 10000
             it->mObj->Stop();  // count 10000
 }
 
-struct SlotA79BAB0 {
-    Stoppable734220* mObj;
+struct SlotA {
+    Stoppable* mObj;
     u64 mUnk08;
 };
 
 struct SlotsA79BAB0 {
     s32 mCount;
-    SlotA79BAB0* mSlots;  // 0x08
+    SlotA* mSlots;  // 0x08
 
     void StopAll();  // 0x710079BAB0
 };
@@ -415,9 +415,9 @@ struct SlotsA79BAB0 {
 void SlotsA79BAB0::StopAll() {
     if (mCount == 0)
         return;  // hot
-    SlotA79BAB0* it = mSlots;  // warm 10
+    SlotA* it = mSlots;  // warm 10
 #pragma nounroll
-    for (SlotA79BAB0* end = it + mCount; it != end; ++it)  // warm 10
+    for (SlotA* end = it + mCount; it != end; ++it)  // warm 10
         if (it->mObj)  // warm 10
             it->mObj->Stop();  // warm 10
 }
@@ -425,11 +425,11 @@ void SlotsA79BAB0::StopAll() {
 // --- a flag whose clearing resets the limit entries (see LimitList595784)
 struct LimitOwner756944 {
     u8 mUnk00[0xB8];
-    s32 mCount;                  // 0xB8
-    LimitEntry595784* mEntries;  // 0xC0
+    s32 mCount;            // 0xB8
+    LimitEntry* mEntries;  // 0xC0
     u8 mUnkC8[0x386 - 0xC8];
-    bool mOn;                    // 0x386
-    bool mUnk387;                // 0x387
+    bool mOn;              // 0x386
+    bool mUnk387;          // 0x387
 
     void SetOn(bool on);  // 0x7100756944
 };
@@ -442,7 +442,7 @@ void LimitOwner756944::SetOn(bool on) {
     if (on)
         return;
 #pragma nounroll
-    for (LimitEntry595784 *it = mEntries, *end = it + mCount; it != end; ++it) {
+    for (LimitEntry *it = mEntries, *end = it + mCount; it != end; ++it) {
         it->mLimit = 1000.0f;
         it->mUnk06 = 0;
         it->mUnk04 = 0;
@@ -451,38 +451,38 @@ void LimitOwner756944::SetOn(bool on) {
 }
 
 // --- exact lookup in a tree keyed by s32 (key at +0x1C)
-struct TreeNode77D260 {
-    TreeNode77D260* mLeft;   // 0x00
-    TreeNode77D260* mRight;  // 0x08
+struct TreeNode {
+    TreeNode* mLeft;   // 0x00
+    TreeNode* mRight;  // 0x08
     u8 mUnk10[0x1C - 0x10];
-    s32 mKey;                // 0x1C
+    s32 mKey;          // 0x1C
 };
 
 struct Tree77D260;
 
-struct TreeIter77D260 {
-    TreeNode77D260* mNode;
+struct TreeIter {
+    TreeNode* mNode;
     void* mEnd;
 };
 
 struct Tree77D260 {
     u8 mUnk00[8];
-    u8 mEnd[0x10];          // 0x08
-    TreeNode77D260* mRoot;  // 0x18
+    u8 mEnd[0x10];    // 0x08
+    TreeNode* mRoot;  // 0x18
 
-    TreeIter77D260 Find(s32 key);  // 0x710077D260
+    TreeIter Find(s32 key) __asm__("_ZN10Tree77D2604FindEi");  // 0x710077D260
 };
 
 // 0x710077D260
-TreeIter77D260 Tree77D260::Find(s32 key) {
-    TreeNode77D260* result = nullptr;
-    TreeNode77D260* n = mRoot;
+TreeIter Tree77D260::Find(s32 key) {
+    TreeNode* result = nullptr;
+    TreeNode* n = mRoot;
     while (n) {  // count 100000
         bool less = n->mKey < key;  // count 100000
         // an integer: as a pointer, clang computes it after the compare
         u64 right = (u64)n + 8;  // count 100000
-        TreeNode77D260* found = less ? result : n;  // count 100000
-        TreeNode77D260** next = less ? (TreeNode77D260**)right : &n->mLeft;  // count 100000
+        TreeNode* found = less ? result : n;  // count 100000
+        TreeNode** next = less ? (TreeNode**)right : &n->mLeft;  // count 100000
         result = found;  // count 100000
         n = *next;  // count 100000
     }  // count 100000

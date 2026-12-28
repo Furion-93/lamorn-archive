@@ -4,12 +4,12 @@
 #include "stream/ReadHot.h"
 
 AllocSize Fn_710054CB84(CInputStream& in) __asm__("Fn_710054CB84");
-AllocSize Fn_MeasureSkipArrays3A6A28(CInputStream& in) __asm__("_Z23MeasureSkipArrays3A6A28R12CInputStream");
+AllocSize MeasureSkipArrays3A6A28(CInputStream& in) __asm__("_Z23MeasureSkipArrays3A6A28R12CInputStream");
 
-AllocSize Fn_7100A5CC54(CInputStream& in) __asm__("Fn_7100A5CC54");
+AllocSize MeasurePropsA5CC54(CInputStream& in) __asm__("Fn_7100A5CC54");
 
 // 0x7100A5CC54
-[[gnu::cold]] AllocSize Fn_7100A5CC54(CInputStream& in) {  // hot 1000
+[[gnu::cold]] AllocSize MeasurePropsA5CC54(CInputStream& in) {  // hot 1000
     AllocSize acc = {1, 0};
     AllocSize r;
 #pragma nounroll
@@ -18,17 +18,15 @@ AllocSize Fn_7100A5CC54(CInputStream& in) __asm__("Fn_7100A5CC54");
         u16 size = in.ReadShort();
         switch (id) {
         case 0x0A7DAC85:
-            r = Fn_MeasureSkipArrays3A6A28(in);
+            r = MeasureSkipArrays3A6A28(in);
             if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+                acc.Add(r);  // fold  // cold
             }
             break;
         case 0x357A76EB:
             r = Fn_710054CB84(in);
             if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+                acc.Add(r);  // fold  // cold
             }
             break;
         default:

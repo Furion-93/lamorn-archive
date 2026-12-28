@@ -3,7 +3,7 @@
 // Names are guesses.
 #include "game/Component.h"
 
-struct Ref38927C {
+struct Ref {
     [[gnu::always_inline]] void Reset() {
         if (owned) {
             if (SharedArrays* arrays = ptr) {
@@ -12,8 +12,8 @@ struct Ref38927C {
             }
         }
     }
-    [[gnu::always_inline]] ~Ref38927C() { Reset(); }
-    [[gnu::always_inline]] Ref38927C& operator=(Ref38927C&& other) {
+    [[gnu::always_inline]] ~Ref() { Reset(); }
+    [[gnu::always_inline]] Ref& operator=(Ref&& other) {
         if (&other != this) {
             if (owned) {
                 if (SharedArrays* arrays = ptr) {  // cold
@@ -31,19 +31,19 @@ struct Ref38927C {
     SharedArrays* ptr;   // 0x08
 };
 
-struct Holder38927C {
+struct Holder {
     u64 unk00;
-    Ref38927C mRef;  // 0x08
+    Ref mRef;  // 0x08
 };
 
-Ref38927C CopyShared38927C(SharedArrays* src) __asm__("Fn_710038A440");
-u8* MakeOwned38927C(Holder38927C* self) __asm__("Fn_710038927C");
+Ref CopyShared(SharedArrays* src) __asm__("Fn_710038A440");
+u8* MakeOwned(Holder* self) __asm__("Fn_710038927C");
 
 // 0x710038927C
-u8* MakeOwned38927C(Holder38927C* self) {  // hot
-    Ref38927C* ref = &self->mRef;
+u8* MakeOwned(Holder* self) {  // hot
+    Ref* ref = &self->mRef;
     if (!ref->owned) {  // count 1000
-        Ref38927C copy = CopyShared38927C(ref->ptr);  // count 10
+        Ref copy = CopyShared(ref->ptr);  // count 10
         if (&copy != ref) {  // count 10
             if (ref->owned) {  // count 10
                 if (SharedArrays* arrays = ref->ptr) {  // cold

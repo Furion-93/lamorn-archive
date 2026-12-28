@@ -6,19 +6,19 @@
 // the equal-bounds path out of line and schedules the polynomial differently.
 #include "types.h"
 
-static inline f32 Min60A8B0(f32 a, f32 b) { return a - b >= 0.0f ? b : a; }
-static inline f32 Max60A8B0(f32 a, f32 b) { return a - b >= 0.0f ? a : b; }
+static inline f32 Min(f32 a, f32 b) { return a - b >= 0.0f ? b : a; }
+static inline f32 Max(f32 a, f32 b) { return a - b >= 0.0f ? a : b; }
 
-static inline f32 Ratio60A8B0(f32 a, f32 mid, f32 b) {
-    f32 lo = Min60A8B0(a, b);
-    f32 hi = Max60A8B0(a, b);
+static inline f32 Ratio(f32 a, f32 mid, f32 b) {
+    f32 lo = Min(a, b);
+    f32 hi = Max(a, b);
     if (__builtin_fabsf(hi - lo) < 1e-5f)
         return 1.0f;
-    f32 c = Min60A8B0(Max60A8B0(lo, mid), hi);
+    f32 c = Min(Max(lo, mid), hi);
     return (c - lo) / (hi - lo);
 }
 
-static inline f32 Sin60A8B0(f32 x) {
+static inline f32 Sin(f32 x) {
     if (!(__builtin_fabsf(x) <= 3.1415927f)) {
         f32 r = x + (f32)(s32)(x * 0.15915494f) * -6.2831855f;
         f32 down = r + -6.2831855f;
@@ -34,17 +34,17 @@ static inline f32 Sin60A8B0(f32 x) {
     return x3 * -0.16621658f + x * 0.99980587f + x5 * 0.008087108f + x7 * -0.000152977f;
 }
 
-f32 EaseInSine60A8B0(f32 a, f32 mid, f32 b);     // 0x710060A8B0
-f32 EaseInOutSine60ADB0(f32 a, f32 mid, f32 b);  // 0x710060ADB0
+f32 EaseInSine(f32 a, f32 mid, f32 b) __asm__("_Z16EaseInSine60A8B0fff");        // 0x710060A8B0
+f32 EaseInOutSine(f32 a, f32 mid, f32 b) __asm__("_Z19EaseInOutSine60ADB0fff");  // 0x710060ADB0
 
 // 0x710060A8B0
-[[gnu::cold]] f32 EaseInSine60A8B0(f32 a, f32 mid, f32 b) {
-    f32 t = Ratio60A8B0(a, mid, b);
-    return 1.0f - Sin60A8B0(1.5707964f - t * 1.5707964f);
+[[gnu::cold]] f32 EaseInSine(f32 a, f32 mid, f32 b) {
+    f32 t = Ratio(a, mid, b);
+    return 1.0f - Sin(1.5707964f - t * 1.5707964f);
 }
 
 // 0x710060ADB0
-[[gnu::cold]] f32 EaseInOutSine60ADB0(f32 a, f32 mid, f32 b) {
-    f32 t = Ratio60A8B0(a, mid, b);
-    return Sin60A8B0(t * 3.1415927f + -1.5707964f) * 0.5f + 0.5f;
+[[gnu::cold]] f32 EaseInOutSine(f32 a, f32 mid, f32 b) {
+    f32 t = Ratio(a, mid, b);
+    return Sin(t * 3.1415927f + -1.5707964f) * 0.5f + 0.5f;
 }

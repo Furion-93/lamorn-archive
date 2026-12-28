@@ -2,21 +2,21 @@
 // counters cleared in the source, a payload) plus a trailing u32. Names are guesses.
 #include "types.h"
 
-struct LinkedSlotEFF8B0 {
-    u64 mValue;                // 0x00
-    LinkedSlotEFF8B0* mLink;   // 0x08
-    s32 mA;                    // 0x10
-    s32 mB;                    // 0x14
-    u64 mC;                    // 0x18
+struct LinkedSlot {
+    u64 mValue;         // 0x00
+    LinkedSlot* mLink;  // 0x08
+    s32 mA;             // 0x10
+    s32 mB;             // 0x14
+    u64 mC;             // 0x18
     struct Tail {
         u8 b[11];
     } mTail;                   // 0x20
 };
 
 struct SlotPairEFF8B0 {
-    LinkedSlotEFF8B0 mFirst;   // 0x00
-    LinkedSlotEFF8B0 mSecond;  // 0x30
-    u32 mUnk60;                // 0x60
+    LinkedSlot mFirst;   // 0x00
+    LinkedSlot mSecond;  // 0x30
+    u32 mUnk60;          // 0x60
 
     SlotPairEFF8B0(SlotPairEFF8B0&& o);  // 0x7100EFF8B0
 };
@@ -26,7 +26,7 @@ struct SlotPairEFF8B0 {
 SlotPairEFF8B0::SlotPairEFF8B0(SlotPairEFF8B0&& o) {
     mFirst.mValue = o.mFirst.mValue;
     mFirst.mLink = nullptr;
-    if (LinkedSlotEFF8B0* link = o.mFirst.mLink) {
+    if (LinkedSlot* link = o.mFirst.mLink) {
         if (link == &o.mFirst) {  // cold
             mFirst.mLink = &mFirst;  // cold
         } else {
@@ -45,7 +45,7 @@ SlotPairEFF8B0::SlotPairEFF8B0(SlotPairEFF8B0&& o) {
     mFirst.mTail = o.mFirst.mTail;
     mSecond.mValue = o.mSecond.mValue;
     mSecond.mLink = nullptr;
-    if (LinkedSlotEFF8B0* link = o.mSecond.mLink) {
+    if (LinkedSlot* link = o.mSecond.mLink) {
         if (link == &o.mSecond) {  // cold
             mSecond.mLink = &mSecond;  // cold
         } else {

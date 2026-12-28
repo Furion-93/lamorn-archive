@@ -2,26 +2,26 @@
 // type 0x1F969D66 (+0xED4), unless the owner is flagged (bit 1 of +0xDBD). Names are guesses.
 #include "game/EntityWorld.h"
 
-struct Tuning8CA218 {
+struct Tuning {
     u8 _000[0x634];
     f32 mValueA;  // 0x634
     f32 mValueB;  // 0x638
 };
 
-struct Linked8CA218 : EntityBase {
+struct Linked : EntityBase {
     u8 _144[0xED4 - 0x144];
     f32 mValue;  // 0xED4
 };
 
 struct Owner8CA218 {
     u8 _000[0x30];
-    Tuning8CA218* mTuning;  // 0x30
+    Tuning* mTuning;  // 0x30
     u8 _038[0xD60 - 0x38];
-    u32 mMode;              // 0xD60
+    u32 mMode;        // 0xD60
     u8 _D64[0xD8C - 0xD64];
-    u32 mLinked;            // 0xD8C
+    u32 mLinked;      // 0xD8C
     u8 _D90[0xDBD - 0xD90];
-    u8 mFlags;              // 0xDBD
+    u8 mFlags;        // 0xDBD
 
     void ApplyTuning(EntityWorld* world);  // 0x71008CA218
 };
@@ -30,7 +30,7 @@ struct Owner8CA218 {
 void Owner8CA218::ApplyTuning(EntityWorld* world) {  // hot
     if (mFlags & 2)
         return;
-    Linked8CA218* e = (Linked8CA218*)FindTypedEntityOnce(world, mLinked, 0x1F969D66);
+    Linked* e = (Linked*)FindTypedEntityOnce(world, mLinked, 0x1F969D66);
     const f32* value;
     switch (mMode) {
     case 1:

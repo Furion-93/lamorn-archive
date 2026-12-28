@@ -158,6 +158,10 @@ void Fn_710071E88C(u8* s, void* stream, u8*, u32 version, void* options) {
     std::memcpy(s + kBytes, ((Stream*)stream)->data, kBuffer);
     At<u32>(s, kVersion) = version;
 }
+
+void mp4x_bossrush_start(u8*) {}
+int sLeaves = -1;
+int mp4x_bossrush_slots() { return sLeaves; }
 void Fn_710071EA40(u8*, void*) {}
 void Fn_710071E820() {}
 void SlotsStream(void* s, const u8* data, u64 size) { *(Stream*)s = {data, size}; }

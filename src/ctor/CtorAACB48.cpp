@@ -1,3 +1,4 @@
+// build-flags: -Os
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 #include "util/PlacementNew.h"
@@ -70,14 +71,16 @@ void Fn_7100AACB48(f32 f0, ObjAACB48* self, u8* a1, Arg2_AACB48* a2, Arg3_AACB48
         if (v3 == 0) {  // cold
             goto tail0;  // cold
         }
+        u8* field1 = (u8*)r1 + 0x170;  // cold
         f32 r5 = Fn_7100B3DF54(self, a1);  // cold
+        asm volatile("" : : "r"(field1));  // cold
         u8* v4 = (u8*)self->mUnk08;  // cold
         f32 v5 = At<f32>(v4, 0x5C);  // cold
         u64 r6 = Fn_71006FAB9C(self, a1);  // cold
         u8* v6 = At<u8*>(r6, 0xA8);  // cold
         u8* r7 = (u8*)Placed12C0638Fn(self, a1);  // cold
         u8* v7 = At<u8*>(r7, 0x38);  // cold
-        f32 r8 = Fn_7100356388((u8*)r1 + 0x170, r6, v7 + 0x3C);  // cold
+        f32 r8 = Fn_7100356388(field1, r6, v7 + 0x3C);  // cold
         u8* v8 = (u8*)self->mUnk08;  // cold
         f32 v9 = a3->mUnk00;  // cold
         u8* early1 = (u8*)self + 0x20;

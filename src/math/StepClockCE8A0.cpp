@@ -5,9 +5,9 @@
 // --mutate 24: 23 different.
 #include "types.h"
 
-extern const f32 kTargetEpsCE8A0 __asm__("g_71013BEEAC");  // 1e-5
+extern const f32 kTargetEps __asm__("g_71013BEEAC");  // 1e-5
 
-struct ClockCE8A0 {
+struct Clock {
     f32 mTime;        // 0x00
     f32 mStart;       // 0x04
     f32 mEnd;         // 0x08
@@ -19,25 +19,25 @@ struct ClockCE8A0 {
     u8 mLoop : 1;
 };
 
-static inline f32 QuantizeCE8A0(f32 t) {
+static inline f32 Quantize(f32 t) {
     f64 ticks = (f64)t * 60000.0;
     ticks = __builtin_floor(ticks + 0.5);
     f64 prod1 = ticks * (1.0 / 60000.0);
     return (f32)(prod1);
 }
 
-u32 StepClockCE8A0(ClockCE8A0* c, f32 dt);  // 0x71000CE8A0
+u32 StepClock(Clock* c, f32 dt) __asm__("_Z14StepClockCE8A0P10ClockCE8A0f");  // 0x71000CE8A0
 
 // 0x71000CE8A0
-[[gnu::cold]] u32 StepClockCE8A0(ClockCE8A0* c, f32 dt) {  // hot
+[[gnu::cold]] u32 StepClock(Clock* c, f32 dt) {  // hot
     if (!c->mActive)
         return 0;  // warm
     f32 t = c->mTime;
     if (!c->mLoop) {
         if (c->mDirection == 1) {  // warm
-            t = QuantizeCE8A0(t + dt);  // warm
+            t = Quantize(t + dt);  // warm
             if (c->mHasTarget) {  // warm
-                if (c->mTarget <= t || __builtin_fabsf(c->mTarget - t) < kTargetEpsCE8A0) {  // cold
+                if (c->mTarget <= t || __builtin_fabsf(c->mTarget - t) < kTargetEps) {  // cold
                 c->mHasTarget = false;  // cold
                 c->mActive = false;  // cold
                 c->mTime = t;  // cold
@@ -52,8 +52,8 @@ u32 StepClockCE8A0(ClockCE8A0* c, f32 dt);  // 0x71000CE8A0
             c->mTime = t;  // warm
             return 0;  // warm
         }
-        t = QuantizeCE8A0(t - dt);  // cold
-        if (c->mHasTarget && (c->mTarget >= t || __builtin_fabsf(c->mTarget - t) < kTargetEpsCE8A0)) {  // cold
+        t = Quantize(t - dt);  // cold
+        if (c->mHasTarget && (c->mTarget >= t || __builtin_fabsf(c->mTarget - t) < kTargetEps)) {  // cold
             c->mHasTarget = false;  // cold
             c->mActive = false;  // cold
             c->mTime = t;  // cold
@@ -74,7 +74,7 @@ u32 StepClockCE8A0(ClockCE8A0* c, f32 dt);  // 0x71000CE8A0
             if (__builtin_fabsf(c->mTarget - t) < dt * 0.5f) {  // cold
                 c->mActive = false;  // cold
                 c->mHasTarget = false;  // cold
-                c->mTime = QuantizeCE8A0(c->mTarget);  // cold
+                c->mTime = Quantize(c->mTarget);  // cold
                 return 3;  // cold
             }
         }
@@ -87,7 +87,7 @@ u32 StepClockCE8A0(ClockCE8A0* c, f32 dt);  // 0x71000CE8A0
         if (c->mHasTarget && __builtin_fabsf(c->mTarget - t) < dt * 0.5f) {  // cold
             c->mActive = false;  // cold
             c->mHasTarget = false;  // cold
-            c->mTime = QuantizeCE8A0(c->mTarget);  // cold
+            c->mTime = Quantize(c->mTarget);  // cold
             return 3;  // cold
         }
         if (t < 0.0f) {  // cold
@@ -95,6 +95,6 @@ u32 StepClockCE8A0(ClockCE8A0* c, f32 dt);  // 0x71000CE8A0
             result = 5;  // cold
         }
     }
-    c->mTime = QuantizeCE8A0(t);
+    c->mTime = Quantize(t);
     return result;
 }

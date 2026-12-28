@@ -4,7 +4,7 @@
 
 struct LazyObjectOwner;
 
-struct LazyHandler6AB058 {
+struct LazyHandler {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
@@ -18,18 +18,19 @@ struct LazyHandler6AB058 {
 };
 
 // LazyObjectOwner::Get (0x71001AE970)
-LazyHandler6AB058* GetLazyHandler6AB058(LazyObjectOwner* owner, s32 kind, u64 index) __asm__("_ZN15LazyObjectOwner3GetEim");
+LazyHandler* GetLazyHandler(LazyObjectOwner* owner, s32 kind, u64 index) __asm__("_ZN15LazyObjectOwner3GetEim");
 
-struct HandleSlot6AB058 {
+struct HandleSlot {
     u8 mUnk00[0x18];
     u32 mHandle;  // 0x18
     u16 mIndex;   // 0x1C
 };
 
-void RefreshHandle6AB058(HandleSlot6AB058* s, LazyObjectOwner* owner);  // 0x71006AB058
+void RefreshHandle(HandleSlot* s, LazyObjectOwner* owner)
+    __asm__("_Z19RefreshHandle6AB058P16HandleSlot6AB058P15LazyObjectOwner");  // 0x71006AB058
 
 // 0x71006AB058
-void RefreshHandle6AB058(HandleSlot6AB058* s, LazyObjectOwner* owner) {
+void RefreshHandle(HandleSlot* s, LazyObjectOwner* owner) {
     u32* handle = &s->mHandle;
-    *handle = GetLazyHandler6AB058(owner, (*handle >> 26) & 7, s->mIndex)->Handle(owner, handle);
+    *handle = GetLazyHandler(owner, (*handle >> 26) & 7, s->mIndex)->Handle(owner, handle);
 }

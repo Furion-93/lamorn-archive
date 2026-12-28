@@ -6,11 +6,11 @@
 
 static constexpr u32 kTypeBoolSwitch = 0x05DD288E;
 
-// a filter object on the stack without an effect
+// lets only components through that are enabled and active
 struct LinkFilter {
     const void* vtable;
 };
-extern const u8 vt_LinkFilter[] __asm__("g_71017BDB50");  // 0x71017BDB50
+extern const u8 vt_ActiveFilter[] __asm__("g_71017BDB50");  // 0x71017BDB50
 
 // the handles of linked components: a small vector with inline room
 struct LinkedHandles {
@@ -141,7 +141,7 @@ void CBoolStoreComponent::Update(StateContext* ctx) {
         return;
     LinkedHandles inputs;
     {
-        LinkFilter filter = {vt_LinkFilter};
+        LinkFilter filter = {vt_ActiveFilter};
         CollectLinkedFiltered(this, World(ctx)->mObjects, kLinkInput, kTypeBoolSwitch, &filter, &inputs);
     }
     bool result = false;

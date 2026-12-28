@@ -144,7 +144,6 @@ die Geschichte, wie sie ist, das Ziel bleibt der Chrono-Turm. Dazwischen:
   schwere mehr. Der Boost der Vi-O-La ist schneller und hält länger, und Myles wiederholt einen Hinweis nur noch, wenn man ihn ruft.
 - **Kopfgelder:** Sechs starke Gegner im Sol-Tal, die mit der Geschichte nach und nach dazukommen. Ein Totenkopf auf der Karte des Tals zeigt den Ort; dort kommt der
   Kampf, und der stärkste Gegner darin ist das Ziel. Dafür gibt es einmal 150 grüne Kristalle und eine Erweiterung für Raketen (+5) oder Schuss-Munition (+20).
-- **Schwer** ist für ein neues Spiel sofort wählbar.
 
 Zusammen mit dem Randomizer geht es nicht: Wer das eine einschaltet, schaltet das andere aus. Passt eine Spieldatei nicht zur erwarteten Fassung, bleibt alles
 wie im Original, und eine Meldung sagt es. Spielstände bleiben gewöhnliche Spielstände; was man bekommen hat, bleibt auch nach dem Ausschalten.
@@ -154,12 +153,20 @@ wie im Original, und eine Meldung sagt es. Spielstände bleiben gewöhnliche Spi
 ## Boss-Rush
 
 Schalter **Boss-Rush** auf der Seite „Spielmodus“ (`BossRush`, Anfangswert `MP4_BOSSRUSH`), gilt ab dem nächsten Start und schaltet Freies Spiel und Randomizer aus.
-**Neues Spiel** beginnt dann einen Lauf: Samus hat alle Fähigkeiten und sieben Energietanks und wird von Boss zu Boss gebracht, in der Reihenfolge der Geschichte (Carvex,
-Xelios, Keratos, Phenoros, zweimal Sylux in der Volt-Schmiede, Omega-Griever, Sylux im Finale). Nach einem Sieg sind Raketen und Schuss-Munition wieder voll, der Schaden bleibt. Eine Niederlage kostet 30 Sekunden, der Kampf beginnt
+Das Titelbild zeigt dann gleich das Hauptmenü mit Spielstart, Optionen und „Spiel beenden“, darüber den Hinweis, dass der Modus an ist: Dort lässt sich vor dem Lauf alles einstellen (Steuerung unter „PC-Einstellungen“, „Steuerung“, „Kamera und Zielen“)
+und der Modus auch wieder ausschalten („Spielmodus“, „Jetzt neu starten“).
+**Spielen** führt ohne die Auswahl des Spielstands zum Schwierigkeitsgrad und beginnt einen Lauf direkt beim ersten Boss: Samus hat alle Fähigkeiten und sieben Energietanks und wird von Boss zu Boss gebracht, in dieser Reihenfolge: Aberax, Carvex,
+Sylux im Archiv der Volt-Schmiede, Xelios, Keratos, Phenoros, Sylux am Energiekern, Omega-Griever, Varmis, Sylux im Finale. Nach einem Sieg sind Raketen und Schuss-Munition wieder voll, der Schaden bleibt. Eine Niederlage kostet 30 Sekunden, der Kampf beginnt
 mit voller Energie von vorn. Die Uhr unten in der Mitte läuft nur, solange man Samus steuert, nicht in Pausen, Szenen und beim Laden. Am Ende stehen die Zeiten der Kämpfe und die Bestzeit.
-**Bossauswahl:** Unter dem Schalter steht jeder Boss mit „Ein“ oder „Aus“ (`RushCarvex` bis `RushFinale`). Das gilt ohne Neustart ab dem nächsten „Neuen Spiel“; sind alle aus, kommen alle. Jede Auswahl hat
-ihre eigene Bestzeit.
-Der Modus hat einen eigenen Ordner `save_bossrush` neben den Spielständen: Er ist bei jedem Start leer bis auf die Bestzeiten (`best.txt`), die anderen Spielstände bleiben unberührt.
+Zwischensequenzen überspringt der Modus von selbst, bis auf das, was nach dem letzten Boss kommt.
+**Neu starten:** Die Karte, mit der das Pausenmenü aufgeht, hat dafür unten einen Knopf (rechter Stick gedrückt). „Kampf neu starten“ beginnt denselben Boss mit voller Energie von vorn und kostet 30 Sekunden wie eine Niederlage, „Lauf neu starten“ führt zum ersten Boss zurück und stellt die Uhr auf null.
+**Zwischenraum:** Zwischen zwei Bossen kommt Samus in den Raum des letzten Lamorn im Chrono-Turm (`RushRest`, „Boss-Rush-Einstellungen“, anfangs an). Dort steht die Uhr, und ihre Begleiter sind nicht dabei. An der Statue und an der leuchtenden Tür öffnet sich ein
+Fenster mit dem Zwischenstand (besiegte Bosse, letzter Kampf, Zeit bisher, Abstand zur Bestzeit ab dem zweiten Lauf) und der Wahl: „Kampf beginnen“ oder, wenn Energie fehlt, „Heilen“ für 20 Sekunden. Wer durch die Tür geht, kommt ebenfalls zum nächsten Boss. Läufe mit Zwischenraum haben eigene Bestzeiten. Er kostet vor jedem Kampf ein zweites Laden.
+Der Raum zeigt, wie weit der Lauf ist: Mit jedem Sieg wird sein Licht dunkler und röter, beim ersten Mal ist es wie im Original, vor dem letzten Boss am stärksten. Die Tür leuchtet in der Farbe des nächsten Bosses, etwa Eisblau
+vor Keratos. Dazu läuft die ruhige Musik der Speicherstationen, vor dem letzten Boss die gespannte, die das Spiel vor seinem Finale spielt.
+**Bossauswahl:** Unter „Spielmodus“, „Boss-Rush-Einstellungen“ steht jeder Boss mit „Ein“ oder „Aus“ (`RushAberax` bis `RushFinale`). Das gilt ohne Neustart ab dem nächsten „Neuen Spiel“; sind alle aus, kommen alle. Jede Auswahl hat
+ihre eigene Bestzeit. Varmis jagt Samus im Sol-Tal: Sie sitzt dort von Anfang an auf dem Motorrad, getroffen wird er am Schwanz.
+Der Modus hat einen eigenen Ordner `save_bossrush` neben den Spielständen: Er ist bei jedem Start leer bis auf die Bestzeiten (`best.txt`) und die Optionen des Spiels (`save.bin` ohne Spielstand, dazu die Kopie `options.bin`), die anderen Spielstände bleiben unberührt.
 `launcher/BossRush.cpp`, geprüft von `test/BossRushTest.cpp`. Zum Testen: `MP4X_BOSSRUSH=volt,ice` nimmt nur diese Bosse in dieser Reihenfolge, mit `MP4X_BOSSRUSH_FORCE=<n>` zählen
 Samus' Treffer n-fach (dann ohne Bestzeit).
 
@@ -185,11 +192,11 @@ Seite „Spielmodus“. Er vertauscht die 28 Einzel-Gegenstände (Anzüge, Strah
 Boost- und Energietanks) und die 92 großen grünen Kristalle im Sol Valley: Dort kann dann auch eine Fähigkeit liegen, mit Logik nur eine, die man zum Weiterkommen nicht braucht (außer mit [freier Reihenfolge](#freie-reihenfolge)).
 Mit „Kleine Kristalle“ kommen auch die 907 Kristalle zu 6 dazu; die zu 1 und 3 bleiben, wie sie sind. `launcher/Randomizer.cpp`.
 
-- **Im Menü:** an/aus, Seed, „Neuer Seed“ (würfelt einen), Logik, freie Reihenfolge, „Nach der Story“, Schlüssel für den Turm, kleine Kristalle, Kristallfarben und Hinweise. Fast alles gilt nach einem Neustart („Jetzt neu starten“ steht auf derselben Seite);
+- **Im Menü:** an/aus auf der Seite „Spielmodus“, alles andere darunter in „Randomizer-Einstellungen“: Seed, „Neuer Seed“ (würfelt einen), Logik, freie Reihenfolge, „Nach der Story“, Schlüssel für den Turm, kleine Kristalle, Kristallfarben und Hinweise. Fast alles gilt nach einem Neustart („Jetzt neu starten“ steht auf derselben Seite);
   die Hinweise wirken sofort, die Schlüsselzahl beim nächsten neuen Spiel.
   Beim ersten Einschalten kommt von selbst ein Seed. Einen bestimmten gibt man in der Zeile „Seed“ ein: bestätigen, Ziffern tippen oder mit dem
   Steuerkreuz einstellen (links/rechts wählt die Stelle, hoch/runter die Ziffer), noch mal bestätigen; B oder Esc bricht ab. Möglich ist 1 bis 9999999,
-  wie in mp4-recomp. Zurücksetzen schaltet den Randomizer aus, der Seed bleibt stehen.
+  wie in mp4-recomp. Zurücksetzen der Seite „Spielmodus“ schaltet den Randomizer aus, das der „Randomizer-Einstellungen“ setzt nur diese zurück; der Seed bleibt stehen.
 - `MP4_RANDOMIZER=<Seed>` (ganze Zahl bis 4294967295, `0`: aus) `MP4_RANDOMIZER_LOGIC=0`, `MP4_RANDOMIZER_FREE=1`, `MP4_RANDOMIZER_STORY=1`, `MP4_RANDOMIZER_KEYS=1…5`, `MP4_RANDOMIZER_HINTS=0…2`, `MP4_RANDOMIZER_SHOTS=1`, `MP4_RANDOMIZER_SMALL=1` und `MP4_RANDOMIZER_COLOURS=1` sind nur die Anfangswerte: Was im Menü geändert wurde,
   steht in `pc_settings.ini` (`Randomizer`, `RandoSeed`, `RandoLogic`, `RandoFree`, `RandoStory`, `RandoKeys`, `RandoSmall`, `RandoColours`, `RandoHints`, `RandoShots`) und geht vor.
 - `randomizer_places.txt` erstellt der Launcher beim Installieren, und vor jedem Spielstart, falls sie fehlt, aus den installierten Spieldateien
@@ -358,7 +365,7 @@ offen, ohne die Sperren der Story, mit den Gegnern vom Ende. Laufende Spielstän
 ### PC-Einstellungen im Spielmenü (`port/PcMenu.h`, `port/Settings.h`)
 
 In den Einstellungen des Spiels, im Titelbildschirm und im Pausemenü, steht ein Eintrag „PC-Einstellungen“ mit den Seiten Anzeige,
-Grafik, Leistung, Ton, Steuerung, Tasten und Knöpfe, Spielmodus und System. Das Spiel zeichnet sie selbst: Es sind Kopien seiner eigenen Zeilen,
+Grafik, Leistung, Ton, Steuerung, Tasten und Knöpfe, Spielmodus (mit eigenen Seiten für Boss-Rush und Randomizer) und System. Das Spiel zeichnet sie selbst: Es sind Kopien seiner eigenen Zeilen,
 Listen und Schalter, samt Schrift, Cursor, Animationen und Tönen.
 
 - **Keine Spieldaten im Repository.** Öffnet das Spiel sein Patch-Paket (`Z_198_NXPatch.pak.patch`), liest das Port daraus die beiden
@@ -384,10 +391,41 @@ Listen und Schalter, samt Schrift, Cursor, Animationen und Tönen.
 - **Wetter im Sol-Tal** (Seite Grafik, ab Werk aus): Im Original hat die Wüste immer dasselbe Wetter. „Wechselnd“ lässt nach und nach Wolken mit
   Schatten, Staubdunst, Sandstürme und Gewitter mit Regen und Blitzen aufziehen; Bewölkt, Staubdunst, Sandsturm und Gewitter bleiben stehen. Wind, Regen
   und Donner sind zu hören. Unter einem Dach ist nichts davon zu sehen, in Szenen weniger. Nur Bild und Ton: Gegner, Fahrverhalten und Spielstand
-  bleiben, wie sie sind. Unter Felsbögen und Überhängen regnet es nicht. `launcher/Weather.cpp`, `src/core/Weather.cpp` (Ablauf, Ton), `src/nvn/WeatherPass.inc` (Bild).
-- **Vi-O-La-Radio** (Seite Ton, ab Werk aus): das Radio des Motorrads im Sol-Tal, mit allen fünf Titeln von Anfang an. Im Original braucht es ein
-  amiibo, zwei Titel den Abschluss des Spiels. Beim Fahren öffnet Steuerkreuz oben das Radio, nochmal oben schaltet es ein und aus, links und
-  rechts wechseln den Titel. `launcher/BikeRadio.cpp`; im Spielstand wird nichts freigeschaltet.
+  bleiben, wie sie sind. Unter Felsbögen und Überhängen regnet es nicht. Auf der Vi-O-La kommen Regen und Sand der Fahrt entgegen. `launcher/Weather.cpp`, `src/core/Weather.cpp` (Ablauf, Ton), `src/nvn/WeatherPass.inc` (Bild).
+- **Tageszeit im Sol-Tal** (Seite Grafik, ab Werk aus): Im Original ist in der Wüste immer derselbe Nachmittag. „Wechselnd“ lässt in 40 Minuten einen Tag vergehen: Die Sonne
+  wandert, es gibt Abendrot, eine Nacht mit Sternen, Milchstraße und Mond und einen Morgen; Tag, Abend, Nacht und Morgen bleiben stehen. Wolken und Staub vom Wetter und die
+  Sonnenstrahlen richten sich danach. Lampen, Kristalle und Schüsse leuchten auch nachts. Die Schatten der Felsen sind fest im Level und wandern nicht mit. Nur das Bild:
+  Gegner und Spielstand bleiben, wie sie sind. `src/core/DayTime.cpp` (Ablauf), `src/nvn/SkyPass.inc` (Bild).
+- **Schwer** ist immer sofort wählbar (ohne Schalter), für ein neues Spiel und im laufenden unter „Schwierigkeitsgrad anpassen“. Im Original muss man das
+  Spiel dafür einmal abgeschlossen haben.
+- **Seite „Vi-O-La“** (Pausemenü, ganz rechts; im Original „amiibo“, die Zeile „amiibo scannen“ fehlt, weil es keinen Leser gibt). `BikePages` in `src/pcmenu/Pages.cpp`.
+  - **Design:** Alle acht Farben sind von Anfang an wählbar, ohne amiibo und ohne die 50 km Fahrt je Design. „Bei jeder Fahrt“ (ab Werk: Gleich) gibt der
+    Vi-O-La nach jedem Absteigen ein anderes, per Zufall oder der Reihe nach. Gespeichert wird nur die Farbe, die Freigaben im Spielstand bleiben, wie sie sind.
+  - **Lack, Leuchtfarbe, Lichtspur** (ab Werk aus): Zehn Farben für den Lack und neun für alles, was leuchtet (Linien, Reifen, Spur). Für den Lack trägt die
+    Vi-O-La das graue Design; „Wie das Design“ bringt das vorige zurück, ein anderes Design schaltet den Lack ab. „Bei jeder Fahrt“ ruht so lange. Die
+    Lichtspur zieht hinter dem Hinterrad her und verblasst in gut anderthalb Sekunden. `launcher/BikeTune.cpp`, `src/nvn/Ramps.cpp` (Verläufe), `src/nvn/TrailPass.inc` (Spur).
+  - **Fahren** (ab Werk wie im Original): Fahrverhalten „Wendig“, „Stabil“ oder „Drift“; das Tempolimit bei den Eingängen der Gebiete lässt sich abschalten;
+    die Kamera bleibt nah, weit oder sehr weit hinter der Vi-O-La oder sitzt an Samus' Augen. Im Fotomodus und in Szenen gilt die des Spiels. `launcher/BikeTune.cpp`.
+  - **Radio:** Die Titelliste zeigt alles, was das Radio spielen kann. Der gewählte Titel läuft, sobald man fährt, das Radio geht dafür von selbst an. Darunter
+    stehen dieselben drei Schalter wie auf der Seite Ton.
+  - **Fahrtenbuch:** Strecke, Fahrzeit und Höchsttempo dieses Spielstands. Die Strecke zählt das Spiel selbst; Zeit und Tempo gibt es im Original nicht, sie
+    stehen je Platz in `bikelog.txt` neben dem Spielstand und zählen erst seit dieser Version. `launcher/BikeLog.cpp`.
+  - **Herausforderungen** (ab Werk aus, im freien Spiel immer an, in der Boss-Jagd nie): fünf Rundkurse im Sol-Tal. Ihre Starts stehen auf der Karte und
+    leuchten als Lichttor in der Wüste, in der Farbe der Medaille. Wer hindurchfährt, startet die Uhr; das nächste Tor leuchtet gelb, das übernächste blau.
+    Das Licht der eigenen besten Fahrt fährt mit. Für Bronze, Silber und Gold gibt es 40, 60 und 100 grüne Kristalle. Absteigen, weit abkommen oder die
+    doppelte Bronzezeit beendet das Rennen. Währenddessen beginnt keine neue Begegnung (außer mit den Wüstenhorden). Dazu zählen Sprünge und Drifts ab 60 m
+    und Serien ab drei Gegnern, die von der Vi-O-La aus binnen je 8 Sekunden fallen: fünf Kristalle für jede neue Stufe. Jede Belohnung gibt es einmal, sie
+    steht im Spielstand; Zeiten, Weiten und die Fahrten liegen je Platz unter `challenges/` daneben. Die Seite zeigt alle Bestwerte.
+    `src/core/Challenges.cpp`, `src/core/Challenges.inc` (Strecken), `launcher/Challenges.inc`.
+- **Vi-O-La-Radio** (Seite Ton, ab Werk aus): das Radio des Motorrads im Sol-Tal. "Alle Titel": die fünf Titel des Spiels von Anfang an; im
+  Original braucht es ein amiibo, zwei Titel den Abschluss des Spiels. "Mit Spielmusik": dazu 31 Stücke aus allen Gebieten, benannt nach dem
+  Gebiet mit einer Nummer (im Spiel haben sie keine Namen). Beim Fahren öffnet Steuerkreuz oben das Radio, nochmal oben schaltet es ein und aus,
+  links und rechts wechseln den Titel. `launcher/BikeRadio.cpp`; im Spielstand wird nichts freigeschaltet.
+- **Eigene Musik** (Seite Ton, ab Werk aus): eigene Musikdateien im selben Radio. Der Ordner `music` liegt neben dem Ordner der Spielstände und
+  wird beim Einschalten angelegt, Unterordner zählen mit (MP3, Ogg, Opus, FLAC, WAV, M4A, AAC, WMA, AIFF; bis zu 500 Dateien). Angezeigt wird der
+  Titel aus der Datei, sonst ihr Name. Alles ist etwa so laut wie die Titel des Spiels. Neue Dateien: den Schalter aus- und wieder einschalten.
+- **Radio: Zufall** (Seite Ton, ab Werk aus): Ist ein Titel zu Ende, folgt ein zufälliger anderer, jeder einmal, bevor sich einer wiederholt;
+  "links" geht zum vorigen zurück. Ohne den Schalter läuft ein Titel weiter, bis man ihn wechselt.
 - **Funksprüche** (Seite Ton): An, Nur Text oder Aus, für Personen, die nicht in der Nähe sind. Wer vor Samus steht, spricht weiter, und Szenen
   bleiben, wie sie sind. Jede Zeile dauert so lange wie sonst, die Handlung läuft also gleich weiter; ganz aus entgehen einem Hinweise, wohin es
   geht. Ausnahme: die Kartenführung in der Volt-Schmiede, sie endet mit einer Rückfrage. `launcher/Radio.cpp`, `MP4X_RADIO=1` schreibt jede
@@ -451,6 +489,8 @@ Listen und Schalter, samt Schrift, Cursor, Animationen und Tönen.
 - **Schnellmenü**: F2 oder die gehaltene Minus-Taste öffnet links eine kleine Leiste, während das Spiel weiterläuft: Lautstärke, Qualität, Bildrate,
   Funksprüche, Anzeigen, Leistungsanzeige, Profil und Fotomodus. Eine kurz gedrückte Minus-Taste öffnet wie immer die Karte, nur erst beim Loslassen;
   „Taste für Schnellmenü“ (Seite Steuerung) schaltet das ab. `src/pcmenu/Quick.cpp`.
+- **Schneller blättern**: In langen Listen läuft eine gehaltene Richtung weiter, auch in denen des Spiels (Optionen im Pausemenü, Logbuch), und schnelle Tastendrücke gehen dort
+  nicht mehr verloren. In den Optionen führt „Hoch“ auf dem ersten Eintrag gleich zu „PC-Einstellungen“ (`UpdateList` in `launcher/PcMenu.cpp`).
 - **Fotomodus**: F10 oder das Schnellmenü hält das Level an, blendet die Anzeigen aus und löst die Kamera (bis 25 m weit); die Tasten stehen am unteren
   Rand, X blendet sie aus. Räume, die von Samus aus nicht zu sehen sind, können fehlen. `src/core/Photo.cpp`, `launcher/Photo.cpp`.
 - **Profile** (eigene Seite): bis zu vier Sätze Einstellungen unter einem Namen, etwa „Fernseher“ und „Laptop“, in `pc_profiles.ini` neben
@@ -597,6 +637,9 @@ vtable-Reihenfolge, Status-Codes und das Verhalten stammen aus `subsdk0` und aus
 - `mp4port_movie_test` prüft `Buffer`/`MediaData` und spielt, wenn das Programm `ffmpeg` da ist, zwei
   selbst erzeugte Clips (VP8 + Vorbis in WebM aus dem Speicher, H.264 + AAC in MP4 über einen
   `ClientStreamReader`) wie das Spiel ab.
+- Threads: `MediaData` hat eine eigene Sperre, und der Decoder ersetzt ein Format immer im Ganzen. Der Ausgabe-Thread des
+  Spiels (`0x7100E71438`) liest das Format des Films nämlich ohne Sperre, während der Format-Thread (`0x7100E71760`) es
+  mit `GetOutputFormat` holt; beide weckt das erste Bild. Ohne die Sperre stürzte das Spiel dabei selten ab.
 
 ### Grafik (`nvn/nvn_port.h`, `nn/vi.h`)
 

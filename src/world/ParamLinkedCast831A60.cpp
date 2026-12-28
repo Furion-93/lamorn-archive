@@ -9,7 +9,8 @@
 
 EntityBase* CastEntityFB5F652A(EntityBase* e) __asm__("Fn_7100831B1C");  // shape member, src/shapes/CastEntityType.h
 
-EntityBase* FindParamLinked831A60(const ParamSet* params, ObjectTable* world);  // 0x7100831A60
+EntityBase* FindParamLinked831A60(const ParamSet* params, ObjectTable* world)
+    __asm__("_Z21FindParamLinked831A60PK8ParamSetP11ObjectTable");  // 0x7100831A60
 
 // 0x7100831A60
 EntityBase* FindParamLinked831A60(const ParamSet* params, ObjectTable* world) {  // hot
@@ -61,16 +62,17 @@ WorldObject* FindParamLinked8C0580(const ParamSet* params, ObjectTable* world); 
 
 WorldObject* FindParamLinked93FE4C(const ParamSet* params, ObjectTable* world);  // 0x710093FE4C
 
-struct Counted7ABD80 {
+struct Counted {
     u8 mUnk000[0x138];
     s32 mCount;  // 0x138
 };
 
-bool HasLinkedCount7ABD80(ObjectTable* world, const ParamSet* params);  // 0x71007ABD80
+bool HasLinkedCount(ObjectTable* world, const ParamSet* params)
+    __asm__("_Z20HasLinkedCount7ABD80P11ObjectTablePK8ParamSet");  // 0x71007ABD80
 
 // whether the linked 0xAC126D56 object counts above zero (M: the same lookup difference)
 // 0x71007ABD80
-bool HasLinkedCount7ABD80(ObjectTable* world, const ParamSet* params) {
+bool HasLinkedCount(ObjectTable* world, const ParamSet* params) {
     WorldObject* obj = FindParamLinkedTyped<0xAC126D56, true>(params, world);
-    return obj && ((Counted7ABD80*)obj)->mCount > 0;
+    return obj && ((Counted*)obj)->mCount > 0;
 }

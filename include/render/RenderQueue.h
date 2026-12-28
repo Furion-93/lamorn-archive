@@ -118,6 +118,7 @@ enum {
     kRenderCmd_AcquireBuffer = 0x02,
     kRenderCmd_UpdateEnd = 0x03,
     kRenderCmd_UpdateFlush = 0x05,
+    kRenderCmd_Scene = 0x0F,  // SceneCommand, include/render/SceneCommand.h
     kRenderCmd_Proxy = 0x10,  // ProxyCommand, include/input/RenderCommand.h
     kRenderCmd_TargetBegin = 0x14,
     kRenderCmd_TargetFlags = 0x16,

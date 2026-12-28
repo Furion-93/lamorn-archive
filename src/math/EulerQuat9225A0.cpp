@@ -5,19 +5,19 @@
 extern "C" f32 sinf(f32);
 extern "C" f32 cosf(f32);
 
-struct Quat9225A0 {
+struct Quat {
     f32 w, x, y, z;
 };
 
-static inline Quat9225A0 AxisAngle9225A0(f32 angle, f32 ax, f32 ay, f32 az) {
+static inline Quat AxisAngle(f32 angle, f32 ax, f32 ay, f32 az) {
     f32 half = angle * 0.5f;
     f32 c = cosf(half);
     f32 s = sinf(half);
     return {c, s * ax, s * ay, s * az};
 }
 
-static inline Quat9225A0 Mul9225A0(const Quat9225A0& a, const Quat9225A0& b) {
-    Quat9225A0 r;
+static inline Quat Mul(const Quat& a, const Quat& b) {
+    Quat r;
     r.w = a.w * b.w - (a.x * b.x + a.y * b.y + a.z * b.z);
     r.x = a.w * b.x + a.x * b.w + a.y * b.z - b.y * a.z;
     r.y = a.w * b.y + a.y * b.w + a.z * b.x - b.z * a.x;
@@ -26,8 +26,8 @@ static inline Quat9225A0 Mul9225A0(const Quat9225A0& a, const Quat9225A0& b) {
 }
 
 // the same product with x computed before w (the last product of the original is written this way)
-static inline Quat9225A0 MulXFirst9225A0(const Quat9225A0& a, const Quat9225A0& b) {
-    Quat9225A0 r;
+static inline Quat MulXFirst(const Quat& a, const Quat& b) {
+    Quat r;
     r.x = a.w * b.x + a.x * b.w + a.y * b.z - b.y * a.z;
     r.w = a.w * b.w - (a.x * b.x + a.y * b.y + a.z * b.z);
     r.y = a.w * b.y + a.y * b.w + a.z * b.x - b.z * a.x;
@@ -35,13 +35,14 @@ static inline Quat9225A0 MulXFirst9225A0(const Quat9225A0& a, const Quat9225A0& 
     return r;
 }
 
-Quat9225A0 EulerQuat9225A0(const f32* zAngle, const f32* yAngle, const f32* xAngle);  // 0x71009225A0
+Quat EulerQuat(const f32* zAngle, const f32* yAngle, const f32* xAngle)
+    __asm__("_Z15EulerQuat9225A0PKfS0_S0_");  // 0x71009225A0
 
 // 0x71009225A0
-Quat9225A0 EulerQuat9225A0(const f32* zAngle, const f32* yAngle, const f32* xAngle) {
-    Quat9225A0 q1 = AxisAngle9225A0(*zAngle, 0.0f, 0.0f, 1.0f);
-    Quat9225A0 q2 = AxisAngle9225A0(*yAngle, 0.0f, 1.0f, 0.0f);
-    Quat9225A0 p = Mul9225A0(q1, q2);
-    Quat9225A0 q3 = AxisAngle9225A0(*xAngle, 1.0f, 0.0f, 0.0f);
-    return MulXFirst9225A0(p, q3);
+Quat EulerQuat(const f32* zAngle, const f32* yAngle, const f32* xAngle) {
+    Quat q1 = AxisAngle(*zAngle, 0.0f, 0.0f, 1.0f);
+    Quat q2 = AxisAngle(*yAngle, 0.0f, 1.0f, 0.0f);
+    Quat p = Mul(q1, q2);
+    Quat q3 = AxisAngle(*xAngle, 1.0f, 0.0f, 0.0f);
+    return MulXFirst(p, q3);
 }

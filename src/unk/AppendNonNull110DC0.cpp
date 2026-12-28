@@ -15,29 +15,31 @@ struct PolicyVector {
     T* mData;       // 0x08
 };
 
-typedef PolicyVector<u64, GameMemoryPolicy<0x15>> PtrVector110DC0;
-void ReserveGameU64Pool21(PtrVector110DC0* vec, u64 cap);  // 0x7100110EE8
+typedef PolicyVector<u64, GameMemoryPolicy<0x15>> PtrVector;
+void ReserveGameU64Pool21(PtrVector* vec, u64 cap)
+    __asm__("_Z20ReserveGameU64Pool21P12PolicyVectorIm16GameMemoryPolicyILi21EEEm");  // 0x7100110EE8
 
-struct PtrSpan110DC0 {
+struct PtrSpan {
     u64* mData;  // 0x00
     u64 mCount;  // 0x08
 };
 
-struct PtrOwner110DC0 {
+struct PtrOwner {
     u8 unk00[0x18];
-    PtrVector110DC0 mPtrs;  // 0x18
+    PtrVector mPtrs;  // 0x18
 };
 
-void AppendNonNull110DC0(PtrOwner110DC0* self, PtrSpan110DC0* items);  // 0x7100110DC0
+void AppendNonNull(PtrOwner* self, PtrSpan* items)
+    __asm__("_Z19AppendNonNull110DC0P14PtrOwner110DC0P13PtrSpan110DC0");  // 0x7100110DC0
 
 // 0x7100110DC0
-void AppendNonNull110DC0(PtrOwner110DC0* self, PtrSpan110DC0* items) {
+void AppendNonNull(PtrOwner* self, PtrSpan* items) {
     u64 n = 0;
 #pragma nounroll
     for (u64 *p = items->mData, *e = p + items->mCount; p != e; ++p)
         if (*p)  // count 3000
             ++n;
-    PtrVector110DC0* vec = &self->mPtrs;
+    PtrVector* vec = &self->mPtrs;
     u64 cap = vec->mCount + n;
     if (cap > (u64)(s64)vec->mCapacity) {
         u64* data = (u64*)AllocGameMemoryWide(cap * 8, 1, 0x15, nullptr);  // count 100000
@@ -71,20 +73,20 @@ void AppendNonNull110DC0(PtrOwner110DC0* self, PtrSpan110DC0* items) {
     }
 }
 
-struct PtrHolder2754B0 {
+struct PtrHolder {
     u8 unk00[0x10];
-    PtrOwner110DC0* mOwner;  // 0x10
+    PtrOwner* mOwner;  // 0x10
 };
 
-void AppendPtr2754B0(PtrHolder2754B0* self, u64 p);  // 0x71002754B0
+void AppendPtr(PtrHolder* self, u64 p) __asm__("_Z15AppendPtr2754B0P15PtrHolder2754B0m");  // 0x71002754B0
 
 // M: same block layout, but the original copies p to x19 at entry and reuses the loaded capacity
 // when no reserve is needed (register choice plus one reload)
 // 0x71002754B0
-void AppendPtr2754B0(PtrHolder2754B0* self, u64 p) {
+void AppendPtr(PtrHolder* self, u64 p) {
     if (!p)  // warm 100
         return;  // hot
-    PtrVector110DC0* vec = &self->mOwner->mPtrs;  // warm 100
+    PtrVector* vec = &self->mOwner->mPtrs;  // warm 100
     u64 cap = (s64)vec->mCount + 1;  // warm 100
     if (cap > (u64)(s64)vec->mCapacity) {  // warm 100
         u64* data = (u64*)AllocGameMemoryWide(cap * 8, 1, 0x15, nullptr);  // warm 100

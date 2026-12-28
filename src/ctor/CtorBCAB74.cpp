@@ -40,25 +40,18 @@ void InitBCAB74(ObjBCAB74* self, u64 a1, u8* a2) {
             Fn_710042FD18(self, a1);  // cold
             return;  // cold
     }
-        u32 v1 = self->mUnk38;
-        u64 m2;
+    u32 v1 = self->mUnk38;
     if ((u32)(v1 + 1) != 0) {
-        u64 r6 = Fn_7100764500(self, a1);
-        u64 m0;
-        if (r6 == 0) {
-            m0 = r6;
-        } else {
-            u64 r7 = ParamUserUnk18(self);
-            u64 r8 = ((u64 (*)(u64, u64, u64))VtableEntry(r6, 0x88))(r6, a1, (u64)At<u32>(r7, 0));
-            m0 = r8;
+        u64 r6 = Fn_7100764500(self, a1);  // warm 10
+        if (r6 != 0) {  // warm 10
+            u64 r7 = ParamUserUnk18(self);  // warm 10
+            ((u64 (*)(u64, u64, u64))VtableEntry(r6, 0x88))(r6, a1, (u64)At<u32>(r7, 0));  // warm 10
         }
-        u32 v5 = self->mUnk38;
-        if (!((u32)(v5 + 1) == 0)) {
-            self->mUnk3C = v5;
+        u32 v5 = self->mUnk38;  // warm 10
+        if (!((u32)(v5 + 1) == 0)) {  // warm 10
+            self->mUnk3C = v5;  // warm 10
         }
-        self->mUnk38 = 0xFFFFFFFF;
-        m2 = m0;
+        self->mUnk38 = 0xFFFFFFFF;  // warm 10
     } else {
-        m2 = (u64)self;
     }
 }

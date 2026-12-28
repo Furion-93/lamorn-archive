@@ -1352,7 +1352,7 @@ Stand 393b480, `src/auto` mit LLVM 17 neu generiert, danach `check.py --write`:
 
 - `{id, 0, 0}`-Objekte in `src/script/Init_*.cpp`: Felder einzeln in ihrer Reihenfolge zuweisen statt das ganze Aggregat
   (160 Funktionen `O`), in 36 Dateien die letzte Null zuerst. Zusammen 196 statt 159. `gen_init.py` behält die
-  Reihenfolge, die eine Datei hat.
+  Reihenfolge, die eine Datei hat (heute `Set` und `SetIdFirst`, siehe `tools/initstyle.py`).
 - `NewSlotHolder` (48): einen Wert, der gespeichert und danach geprüft wird, in ein Local laden statt ihn zweimal aus dem
   Parameter zu lesen.
 - `PlatformDispatch` (42), `DispatchByTagB`: Der `default`-Fall liegt vor den anderen kalten Fällen, also eine Stufe wärmer
@@ -1947,6 +1947,69 @@ In handgeschriebenem Code (`src/unk`, `util`, `math`, `res`, `render`) waren es 
 - Für das Probieren reichen der erste Eintrag des Profils und die Deklarationen, die die Funktion benutzt: gleicher Code in 60
   von 60 Stichproben, aber ein Drittel schneller. Ohne Profil war er in 29 von 60 anders, mit vorübersetztem `prefix.h` in 25.
 
+## Wo ein Block in der Quelle steht (27.12.2026)
+
+Die Anordnung am Ende folgt den Zählern. Vorher entscheidet clang aber schon einiges nach der Reihenfolge der Blöcke in der
+Quelle (`tools/liftplace.py`: `placed`, `level`, `climb`):
+
+- **`cmp w8, #2; b.hs` oder `cmp w8, #1; b.hi`**, ebenso `cmp w8, #0; b.le` oder `cmp w8, #1; b.lt`: Folgt das Ziel einer
+  Bedingung direkt, dreht clang sie um und vereinfacht dabei die Zahl. Das passiert vor der Anordnung. Steht der Block in
+  der Quelle an anderer Stelle, bleibt die Bedingung, wie sie ist.
+- **`b` zu einem `ret` statt eines eigenen `ret`**: clang verdoppelt ein `ret` nicht in den Block, der direkt davor steht.
+  Der seltene Block gehört in der Quelle also unmittelbar vor das `return`, auch wenn er am Ende hinter der Funktion landet.
+- Oft reicht der Platz allein nicht, und die Zähler allein auch nicht. `climb` ändert beides in kleinen Schritten und behält,
+  was nicht schlechter ist. Treffer: 15 % bei zwei Unterschieden, etwa 4 % bei 3 bis 10, darüber fast keine.
+
+## Konstanten und Vektoren als Parameter (27.12.2026)
+
+`lift.py` zeigt Werte so, wie die Maschine sie sieht. Näher an der Quelle (`tools/liftconst.py`):
+
+- **`literal`**: `*(f32*)(G_71013BEF24)` ist eine Zahl, die clang in den Konstantenbereich gelegt hat. Als Zahl geschrieben steht sie
+  in einem Produkt rechts (`fmul s3, s0, s1`), als geladener Wert nicht unbedingt.
+- **`vectors`**: Drei `f32` nebeneinander sind oft ein Vektor als Wert (`F3`). Seine Teile ordnet clang in `fmul` und `fadd`
+  anders ein als einzelne Parameter.
+- **`thin`**: 32 Bit breite Parameter und Argumente: `mov w4, w5` statt `and x4, x5, #0xffffffff`.
+- **`bare`**: Barrieren und `Opaque()` aus früheren Schritten wieder weg. Was damals näher brachte, steht nach anderen Änderungen
+  im Weg. Diese Regel gehört an den Anfang jeder Runde, sie kostet rund eine Sekunde je Funktion.
+
+Der PC-Bau ersetzt in einigen Funktionen die geladene Konstante 1/60 (`port/tools/frame_step.py`). Seit `literal` erkennt er sie
+auch als Zahl. Wer weitere Konstanten umschreibt, lässt danach `ci_check.py code` laufen.
+
+Ergebnis des Laufs: 247 Funktionen in `src/lifted` von M auf O. 28 weitere, die nur näher kamen, verhielten sich nicht
+nachweislich gleich und stehen wieder in ihrer alten Form, ebenso 10, denen dabei ein Argument verloren ging.
+
+## Auswahl oder seltener Zweig (28.12.2026)
+
+Regeln aus `tools/liftforms.py` (`liftfix.py --only <Name>`), nach dem, was im Original auffällt:
+
+- **`csel …, ne`, wo eine einfache Auswahl `eq` gibt** (`seldom`): In der Quelle stand ein Sprung in einen seltenen Block, der
+  den Wert setzt. clang macht daraus erst spät ein `csel`, die Richtung des Vergleichs bleibt die des Sprungs. Der Wert der
+  seltenen Seite (etwa die umgedrehten Bytes) wird im Block berechnet.
+- **`b.eq` hinaus und danach `b` zurück am Schleifenende** (`counted`, `asked`): Eine Schleife mit nur einer Prüfung, vor jedem
+  Durchlauf, und einer Häufigkeit von etwa 1: `for (s32 i = 0; i < n; ++i) {  // count 1`. Die Prüfung vor der Schleife ist
+  ihre eigene erste. Steht sie zusätzlich davor, entsteht `b.ne` zurück und `b` hinaus (0x71009AE47C, 0x710065FA0C).
+  clang dreht die Zählung um, deshalb zählt das Original auf 0 herunter.
+- **`and w0, w0, #1` dort, wo die Wege zusammenlaufen** (`flags`): Die Funktion gibt `bool` zurück, ebenso der letzte Aufruf.
+  Die Maske von Hand (`x & 1`) rutscht vor den Epilog (0x7100DE8EA4).
+- **`cmp w8, w20` mit vertauschten Seiten** (`equals`): clang sortiert die Seiten danach, was sie sind (Umwandlung vor
+  Rechnung). Geladene Bytes als Bytes vergleichen, `(u8)a == (u8)b` (0x710079A3F8), oder `Opaque()` auf die andere Seite
+  (0x7100891068).
+- **`mov w1, w1` statt `and x1, x1, #0xffffffff`** (`short`): Der Parameter ist `u32`, ebenso der Rückgabewert eines Aufrufs.
+- **`add x8, x2, #8` vor dem `adrp` der nächsten Zeile** (`anchored`): Eine Barriere, die auch den Speicher dort nennt,
+  `asm("" : "+r"(x8), "+m"(*(u32*)x8));`, hält die Adresse an ihrem Platz (0x7100527880).
+- **`fadd`, danach `fcsel`** (`held`): clang macht aus `c ? a + b : a` ein `a + (c ? b : -0)`. Eine Barriere auf der Summe hält
+  sie fest.
+- **`add x8, x0, x8`** (`pointed`): Zeiger plus Abstand behält den Zeiger links, eine Summe zweier Zahlen sortiert clang.
+- **`sxtw x9, w10` in einem Schritt** (`outer`): `Opaque()` um den ganzen Wert statt um einen Teil.
+- **`mov w22, wzr` statt `mov x22, xzr`** (`narrow`): Die Variable hält nur 32 Bit und ist so deklariert.
+- **Lokale Puffer an vertauschten Stellen im Stackrahmen** (`slots`): Ein Zugriff mit 8 Byte hebt die Ausrichtung auf 8, und nach
+  der Ausrichtung sortiert clang. Zwei Zugriffe mit je 4 Byte lassen sie bei 4 (0x7100E26460).
+- **`mov x1, …` vor einem Aufruf, das niemand liest** (`given`): Das Argument fehlt in unserem Aufruf.
+- **`nop` vor einem Schleifenkopf:** Der Teil des Originals wurde mit `-falign-loops=16` gebaut. Der Schalter gilt je Datei
+  (`// build-flags: -falign-loops=16`), übersetzte Funktionen dieser Art stehen in src/lifted/lift_m_14.cpp.
+- *Offen:* die Reihenfolge gleichwertiger Operanden bei `orr`, `fmul` und `fadd`, die Reihenfolge von `mov` zwischen gleich
+  dringenden Kopien, und die Wahl zwischen `[x19]` und `[x0]`, wenn beide denselben Zeiger halten.
+
 ## Entwürfe in src/ctor von M auf O (26.12.2026)
 
 Erste Runde: 175 Entwürfe matchen. Was mehreren davon fehlte:
@@ -2198,3 +2261,148 @@ Die häufigsten Ursachen, jede an vielen Entwürfen bestätigt:
   (0x7100C4621C). Solche Stellen zuerst mit dem Original vergleichen, dann erst an der Form arbeiten.
 - *Offen:* `b.eq` und `b.ne` am Schleifenende (0x71009F90AC, 0x7100769350, 0x7100A03614), `csel` mit `wzr` und umgekehrter Bedingung
   (0x7100F76440, 0x7100DB1310), `sxtw` nach `mov` (0x7100F9B130).
+
+### Zehnte Runde
+
+- **Ausgeschriebene Heap-Suche ist `HeapOwner`**: Über 400 M-Entwürfe rechnen den Besitzer eines Blocks noch von Hand aus
+  (`>> 17`, `& 0x7FFFFFFFFFF8`, zwei Ladebefehle, `== 0 ?`). `HeapOwner(ptr)` aus `include/util/HeapOwner.h` lädt in der
+  Reihenfolge des Originals und behebt vertauschte Register und `ldr x, [x, x]` (0x7100E3A7D8, 0x7100E3D784, 0x7100E8DAFC,
+  0x7100D665AC, 0x7100D66870, 0x7100F9D65C, 0x71010055DC).
+- **Destruktoren ohne Werte aus x1**: `Pair2 p0 = ...; m5 = p0.y;` und die Ketten danach sind Reste im Register. Sie fallen
+  weg, übrig bleiben `HeapFree(ptr)` und `ReleaseRefAt(&self->mUnk30)`. Die passende Endung (`Cold`, `Warm1`, `Warm100`) je
+  Aufruf probieren (0x71006D23FC, 0x7100DDB748).
+- **Neues Objekt mit Zähler**: Die lesende Barriere auf der Vtable steht hinter dem Schreiben der Vtable, nicht davor
+  (0x7100004EB4, 0x710012DAA4, 0x7100906B08, 0x7100E345C4).
+- **`std::lower_bound` über Paare**: Zeiger auf eine Struktur aus zwei `u16` statt `u64` mit `<< 2`. „Nicht gefunden“ wird
+  ein kalter Block, `it = end;` mit Barriere, sonst entsteht ein `csel` (0x7100D65640, 0x7100D656E0, 0x7100D65784,
+  0x7100D65A00).
+- **Zeiger in `u32`**: Der alte Entwurf passte dadurch scheinbar besser, war aber falsch. Erst die Breite richtigstellen,
+  auch wenn der Abstand zum Original dabei wächst.
+- *Offen:* ein `b` auf ein frühes `ret` (0x71008E6490, 0x7100498BA0, 0x7100D57130, 0x7100D65824).
+
+### Elfte Runde
+
+- **Typisierte Parametersuche als lesbare Quelle**: Rund 1000 offene Funktionen suchen einen Schlüssel in der
+  Parametertabelle und dazu die Entität. Statt den Entwurf zu reparieren, die Suche neu schreiben:
+  `FindTypedEntityTwiceOnce(world, params->GetCounted(T), T);  // inline GetCounted` (zwei Typprüfungen) oder
+  `FindTypedEntityOnce` (eine). Passt oft beim ersten Versuch (0x710120D64C, 0x71006D86B0, 0x71007C521C, 0x7100B05424).
+  - *Zwei Suchen hintereinander:* `EntityEntry* table = world->mEntries;` vorziehen, beide Suchen auf `table`
+    (0x710075F3A0, 0x7100278780, 0x71012A70C4).
+  - *Rückgabe `gefunden & Merker`:* zwei `u32`, nach dem `if` ein `asm("" : "+r"(has));` (0x7101240518, 0x71007B2250). Liegt
+    noch ein `ldr x21` im Epilog, gehört die Barriere in den `else`-Zweig (0x710128FDF4).
+  - *Fehlschlag steht direkt hinter der ersten Prüfung:* Bedingung ausschreiben, der Fehlschlag bekommt `asm("");` und
+    `return false;`, beide mit `// count 2001` (0x7100C5F890).
+  - *`nop` vor der Suchschleife:* `// build-flags: -falign-loops=16` (0x7100092E60, 0x7100193EB0).
+- **Früher Rücksprung am Anfang**: `asm("");  // count 1001` und `return;  // count 1001` halten das `ret` vorn (0x7100244DF8,
+  0x7101216A18). Folgt noch viel Code, hilft `[[gnu::cold]]` an der Funktion und alles hinter der Prüfung `// cold`
+  (0x71008767C0, 0x7100D57130). `[[gnu::cold]]` verhindert auch, dass der Epilog verdoppelt wird (0x7100EFA4F4, 0x7101347684).
+- **Quelle eines passenden Zwillings übernehmen**: Die gelöste Funktion mit dem ähnlichsten Befehlsstrom suchen, Symbole,
+  Offsets und Konstanten austauschen. Die Elementgröße weicht dabei oft ab (0x7100E416DC, 0x710042B0E8, 0x7100639B58).
+- **Nachrichten-Behandler (`switch` über 'ACTV', 'XDEL', …)**: Die Funktion ist `void`, viele Entwürfe geben Werte zurück, die
+  es nicht gibt. Der frühe Ausstieg der Komponentenprüfung ist `return;  // cold` (0x7100F50EE0, 0x7101008EB8, 0x7100C118CC).
+- **Nullblock einer Anforderung**: `asm("");  // cold` und `data = nullptr;  // cold` schieben ihn ganz ans Ende
+  (0x7100B60598, 0x71009DE628).
+- **Seltener Aufruf in einer Schleife mit Werten in x0–x18**: Funktion `// hot 20000`, Schleife `// warm 10`, Aufruf `// cold`
+  (0x71003219EC, 0x71005A5828, 0x7100C3B43C).
+- **Entfernen über zwei Zeiger**: beide Zeiger vor dem Vergleich zurücksetzen, einen davon durch `Opaque`
+  (0x71007ACAE0, 0x71008EB750).
+- **Reihenfolge der Blöcke am Ende**: Steht ein eigener Block hinter dem `adrp` von `kNoParam` statt davor, `// warm 1` statt
+  `// cold` (0x7100CB4F70, 0x71001FB03C).
+- **Vertauschte Bedingung im Entwurf**: Ein `tbz` statt `tbnz` ist meistens ein echter Fehler im Entwurf und keine Frage der
+  Blockreihenfolge (0x7100CC87C4).
+- *Offen:* `b.ne` auf einen Fehlschlag mitten in der Funktion (0x7100C5F310, 0x7100CAE320), ein `ldr x21` vor dem `and` (0x7101351A3C, 0x71002159C0).
+
+### Zwölfte Runde
+
+46 Funktionen, viele davon mit zwei Suchen über die Entity-Tabelle.
+
+- *Zwei Suchen in einer Funktion:* Steht im Original die Adresse der Tabelle nur einmal
+  (`add x8, x1, #0x570, lsl #12` … `add x8, x8, #0x160`), dann `EntityEntry* table = world->mEntries;` und beide
+  Suchen darauf. Dafür gibt es `FindLiveEntityIn`, `FindLiveEntityRareIn`, `FindTypedEntityEvenIn`,
+  `FindTypedEntityOnceIn` und `FindTypedEntityTwiceOnceIn`. Zwei Suchen auf `world` holen die Konstante jedes Mal
+  neu (`mov w10, #0x160` / `movk`).
+- *`and w9, w0, #0x1ffff` + `ubfiz x9, x9, #4, #0x20`:* Der Griff ist ein `u32`, der aus einem Aufruf kommt. Mit
+  `u64` wird daraus ein einziges `ubfiz … #0x11`.
+- *`lsl x, #n` + `subs x, x, #size` als Zähler:* eine Schleife von Zeiger zu Endzeiger
+  (`for (u32* end = it + n; it != end; ++it)`). Ein Zähler, der von Hand herunterläuft, wird zu `neg` + `adds`.
+- *`mov w0, wzr` statt `mov x0, xzr`:* Der Rückgabetyp ist `u32`.
+- *Wert nach einem Aufruf neu laden:* `u8* params = (u8*)self->mParams;` hinter den ersten Aufruf setzen. Das legt
+  auch fest, wo `movi d8, #0` steht (0x71006DED8C).
+- *Noch offen:* Funktionen, die Register um einen kalten Aufruf herum im Rahmen sichern (0x7100FA66C0), und
+  `ldr x21` vor dem letzten `and` (0x71002159C0, 0x7101351A3C).
+
+### Dreizehnte Runde
+
+50 Funktionen. Der größte Fund sind Blöcke, die nur eine Konstante setzen.
+
+- *Block hinter der Funktion, der nur `mov x21, xzr` (oder eine andere Konstante) setzt und zurückspringt:* Aus so einem
+  Block wird sonst ein bloßer Phi-Wert, und er verschwindet. `Opaque` hält ihn, die Marke bestimmt seinen Platz. Das
+  Ergebnis der Suche wird danach nicht noch einmal geprüft:
+
+  ```cpp
+  u32 handle = self->mUnk18;
+  EntityBase* e;
+  if (handle == 0xFFFFFFFF || !(e = world->mEntries[handle & 0x1FFFF].mEntity) || e->mHandle != handle ||
+      (e->mFlags & 6) != 2 || e->GetTypeId() != 0xD5DCB013)
+      e = Opaque((EntityBase*)nullptr);  // cold
+  ```
+
+  So passen 0x7100466268, 0x7100C6B91C, 0x7100D01164, 0x7100F78400 und andere. Dasselbe gilt für Zahlen:
+  `value = Opaque(0xFFFFFFFF);  // cold` (0x710045AC20).
+- *Mehrere solche Blöcke hintereinander:* Sie stehen nach fallendem Zähler. Der erste bekommt `// count 20`, der
+  mittlere `// count 5`, der letzte `// cold`. Die Reihenfolge im Quelltext ändert daran nichts.
+- *`gefunden & Wert` als Ergebnis* (`and w0, w8, w9` am Ende, zwei Blöcke mit `mov w8, wzr`): zwei getrennte
+  Fehlschläge, der zweite Wert bleibt dort ungesetzt. Das `asm` verhindert, dass LLVM das `and` in die Zweige zieht
+  (0x7100F850F0, 0x71012472EC, 0x7101245804):
+
+  ```cpp
+  if (handle == 0xFFFFFFFF) {
+      has = Opaque(0u);  // count 20
+  } else if ((e = ...) && e->mHandle == handle && (e->mFlags & 6) == 2 && e->GetTypeId() == 0x...) {
+      flag = ...;
+      has = 1;
+  } else {
+      has = Opaque(0u);  // cold
+  }
+  asm("" : "+r"(has));
+  return has & flag;
+  ```
+- *Suche nach einer Entity in einer Schleife, der Fehlschlag steht hinter der Schleife* (`b.ne` nach hinten, dort
+  `mov x0, xzr` / `b` zurück): Der Block, der nur null setzt, verschwindet sonst, weil daraus ein bloßer Phi-Wert
+  wird. `Opaque` hält ihn, und die Zähler schieben ihn hinaus. LLVM nimmt einen Block aus der Schleife, wenn er
+  seltener als ein Fünftel des Eintritts läuft:
+
+  ```cpp
+  EntityEntry* table = world->mEntries;  // vor der Schleife
+  ...
+  if (handle == 0xFFFFFFFF || !(e = table[handle & 0x1FFFF].mEntity) || e->mHandle != handle || (e->mFlags & 6) != 2)
+      e = (EntityBase*)Opaque((u64)0);  // count 100
+  ```
+
+  Die übrigen Zeilen der Schleife bekommen `// count 20000`, soweit nötig, der Fehlschlag `// count 100` oder
+  `// cold`. Die Schleife läuft von Zeiger zu Endzeiger (0x7100A89A1C, 0x7100F28510, 0x7100994980).
+- *`mov w9, #1` / `lsl` / `and` mit einer Maske / `ccmp`:* eine Prüfung auf mehrere kleine Werte, als `switch` oder
+  als `kind != 2 && kind != 3 && kind != 5`. Wer `1 << kind & 0x2C` von Hand schreibt, bekommt etwas anderes
+  (0x710092A254, 0x7100C7621C).
+- *`mov w10, #0x64` / `msub`:* schlicht `wert % 100` mit `s32` (0x710075A8C4, 0x710075A9C8).
+- *`ldp` am Anfang, `stur x` weiter unten:* ein Struct aus vier `u32`, erst in eine lokale Variable kopiert und
+  später geschrieben. Zwei einzelne `u64` lassen das `sub sp, sp, #0x10` weg (0x71001D24C4).
+- *Zweite Adresse per `add x8, x8, #0xb0` aus der ersten:* Beide Symbole liegen in derselben Tabelle; das zweite ist
+  `Vtable + 0xB0`, und die Tabelle ist ohne `ENGINE_API` deklariert (0x71008B889C).
+- *Reihenfolge der `case`:* Bei Sprungketten aus kalten Blöcken entscheidet die Reihenfolge im Quelltext, wo jeder
+  Block steht (0x7100BD3CA4).
+- *`orr x9, x21, #8` statt `add`:* Der Puffer ist zu streng ausgerichtet. Mit einem Struct aus `f32` (Ausrichtung 4)
+  wird es ein `add`.
+- *Zwei Ladebefehle zu einem zusammengezogen (`csel` der Adressen):* `asm("" : "+w"(value));` vor dem `return` hält den
+  zweiten `f32` getrennt (0x7100466268).
+- *`mov w3, wzr` statt `mov x3, xzr`:* Der Parameter (oder der Rückgabewert) ist `u32`, nicht `u64` (0x7100D01164).
+- *`ubfiz` oder `cmp w8, w22, uxth` im Vergleich:* Der Parameter ist `u16` und wird einmal in einen `u64` kopiert
+  (0x710045AC20).
+- *`ldr w2, [x9, w8, sxtw #2]` statt `uxtw`:* Die Schranke ist ohne Vorzeichen geprüft, der Index aber ein `s32`. LLVM
+  weiß dann, dass er nicht negativ ist; `(s64)Opaque(kind)` nimmt ihm dieses Wissen (0x7100B05868).
+- *Eine Konstante liegt in einem geretteten Register, wird aber nur einmal gebraucht:* `Opaque(0x71A1C997)` als
+  Argument der Suche hält sie dort (0x71002CF338).
+- *Zwei gleiche Kopien, erst danach die Frage nach dem Merker:* Zuweisung an ein optionales Feld. Beide Zweige kopieren
+  mit `__builtin_memcpy(&slot, a2, 12)`, nur einer setzt `set = true` (0x71004EFF20).
+- *Noch offen:* `b.ne` hinaus und `b` zurück am Ende einer Schleife, wo wir `b.eq` zurück bekommen (0x71010DA194,
+  0x71010DDE84).

@@ -3,7 +3,7 @@
 // the walk wraps from the last one to the first. Names are guesses.
 #include "types.h"
 
-struct Entry8428EC {
+struct Entry {
     u8 unk000[0x4B0];
     f32 mValueA;  // 0x4B0
     u8 unk4B4[0x4D0 - 0x4B4];
@@ -13,17 +13,17 @@ struct Entry8428EC {
 };
 
 struct Ring8428EC {
-    s32 mCount;                 // 0x0000
-    Entry8428EC mEntries[16];   // 0x0004
-    Entry8428EC* mCurrent;      // 0x6108
-    Entry8428EC* mEnd;          // 0x6110
+    s32 mCount;          // 0x0000
+    Entry mEntries[16];  // 0x0004
+    Entry* mCurrent;     // 0x6108
+    Entry* mEnd;         // 0x6110
 
     f32 SumUntil(f32 time) const;  // 0x71008428EC
 };
 
 // 0x71008428EC
 f32 Ring8428EC::SumUntil(f32 time) const {  // hot 2
-    Entry8428EC* it = mCurrent;
+    Entry* it = mCurrent;
     if (mCount == 0 || it == nullptr) {
         asm("");  // cold
         return 0.0f;
@@ -35,7 +35,7 @@ f32 Ring8428EC::SumUntil(f32 time) const {  // hot 2
         sum += it->mValueA + it->mValueB;  // count 10000
         ++it;  // count 10000
         if (it == &mEntries[16])
-            it = const_cast<Entry8428EC*>(&mEntries[0]);
+            it = const_cast<Entry*>(&mEntries[0]);
     } while (it != mEnd);  // count 10000
     return sum;
 }

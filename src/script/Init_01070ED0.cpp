@@ -1,44 +1,23 @@
-// Static initializer: constant tables and ids of one translation unit.
-// Layout and order follow the original (tools/gen_init.py).
-#include "types.h"
+// Static initializer: the constants and ids of one source file and the types it registers.
+// Written by tools/gen_init.py, in the original's order.
+#include "InitTags.h"
 #include "game/TypeRegistry.h"
 
-extern u32 g_7101978708;  // 0x7101978708
-extern u32 g_710197870C;  // 0x710197870C
-extern u32 g_7101978710;  // 0x7101978710
-extern u32 g_7101978714;  // 0x7101978714
-extern u32 g_7101978718;  // 0x7101978718
-extern u32 g_710197871C;  // 0x710197871C
-extern u32 g_7101978720;  // 0x7101978720
-extern u32 g_7101978724;  // 0x7101978724
-extern u32 g_7101978728;  // 0x7101978728
-extern u32 g_710197872C;  // 0x710197872C
-extern u32 g_7101978730;  // 0x7101978730
-extern u32 g_7101978734;  // 0x7101978734
-extern u32 g_7101978738;  // 0x7101978738
-extern u32 g_710197873C;  // 0x710197873C
-extern u32 g_7101978740;  // 0x7101978740
-extern bool g_7101978744;  // 0x7101978744
-void F_7100C56080(void*) __asm__("fn_7100C56080");
-void F_7100C561C0(void*) __asm__("fn_7100C561C0");
+extern u32 gLinkNone __asm__("g_7101978708"), gLinkThka __asm__("g_710197870C"), gLinkComp __asm__("g_7101978710"),
+    gLinkTemp __asm__("g_7101978714");
+extern u32 gStateNone __asm__("g_7101978718"), gStateActv __asm__("g_710197871C"), gStateIctv __asm__("g_7101978720");
+extern u32 gMessageNone __asm__("g_7101978724"), gMessageActv __asm__("g_7101978728"),
+    gMessageIctv __asm__("g_710197872C"), gMessageXdel __asm__("g_7101978730"), gMessageLact __asm__("g_7101978734"),
+    gMessageTact __asm__("g_7101978738"), gMessageAcmp __asm__("g_710197873C"), gMessageIcmp __asm__("g_7101978740");
+extern bool gRegistered __asm__("g_7101978744");
+void Make_7100C56080(void*) __asm__("Fn_7100C56080");
+void MeasurePropsC561C0(void*) __asm__("_Z18MeasurePropsC561C0R12CInputStream");
 
 // 0x7101070ED0
 void Init_01070ED0() {
-    g_7101978708 = 0;
-    g_710197870C = 0x54484B41;
-    g_7101978710 = 0x434F4D50;
-    g_7101978714 = 0x54454D50;
-    g_7101978718 = 0;
-    g_710197871C = 0x41435456;
-    g_7101978720 = 0x49435456;
-    g_7101978724 = 0;
-    g_7101978728 = 0x41435456;
-    g_710197872C = 0x49435456;
-    g_7101978730 = 0x5844454C;
-    g_7101978734 = 0x4C414354;
-    g_7101978738 = 0x54414354;
-    g_710197873C = 0x41434D50;
-    g_7101978740 = 0x49434D50;
-    g_7101978744 = RegisterType(0xC5F53342, (const void*)&F_7100C56080,
-                                (const void*)&F_7100C561C0);  // hot
+    SetLinkKinds(gLinkNone, gLinkThka, gLinkComp, gLinkTemp);
+    SetStates(gStateNone, gStateActv, gStateIctv);
+    SetMessages(gMessageNone, gMessageActv, gMessageIctv, gMessageXdel, gMessageLact, gMessageTact, gMessageAcmp,
+                gMessageIcmp);
+    gRegistered = RegisterType(0xC5F53342, Make_7100C56080, MeasurePropsC561C0);  // hot
 }

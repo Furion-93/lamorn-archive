@@ -7,8 +7,8 @@
 # the resource checks (inner vtable +0x10) return 0 or 1; operator new / new[] give zeroed buffers; the query
 # (Fn_71002A94D0) gives a result with a reference and maybe a tree:
 #   tools/synthsnap.py 0x7100D66BA0 tools/synth/BindStatesD66BA0.py
-#   MP4_EQUIV_POINTEE_AT=0x71002A94D0=8 tools/equiv.py 0x7100D66BA0 --real --no-step-in --native 0x71004613CC \
-#       --max-insns 60000 --max-calls 800
+#   MP4_EQUIV_ARITY=0x71002D6A88=1:0 MP4_EQUIV_POINTEE_AT=0x71002A94D0=8 tools/equiv.py 0x7100D66BA0 \
+#       --real --no-step-in --native 0x71004613CC --max-insns 60000 --max-calls 800
 # (8: the query's x3 is a pointer to one pointer; the frames differ, so more bytes reach other locals)
 import os
 import random
@@ -17,7 +17,7 @@ import struct
 A = 0x7700000000
 NEW, NEWA, QUERY, SRC_INIT = 0x710001B840, 0x71000227C0, 0x71002A94D0, 0x71000C0C80
 CHECK, INNER_CHECK, TREE_FREE = 0x7100D68D2C, 0x7100272E30, 0x71002A9728
-STUB = 0x710007A864
+STUB = 0x71002D6A88  # only the object counts: MP4_EQUIV_ARITY
 STATES = []
 
 

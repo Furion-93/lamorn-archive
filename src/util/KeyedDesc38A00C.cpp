@@ -11,48 +11,48 @@
 //   MP4_EQUIV_STRICT_BYTES=1 tools/equiv.py 0x710038A00C --real --no-step-in
 #include "util/KeyedDesc38A00C.h"
 
-extern const Value38A00C kDefaultValue38A00C __asm__("g_71013CE3B0");  // 0x71013CE3B0
+extern const Value38A00C kDefaultValue __asm__("g_71013CE3B0");  // 0x71013CE3B0
 
-struct Body38A00C {
+struct Body {
     KeyRef38A00C mKey;               // 0x00
     Value38A00C mValue;              // 0x10
     List38A00C<ElemA38A00C> mFirst;  // 0x20
     List38A00C<ElemB38A00C> mSecond; // 0x40
 
-    explicit Body38A00C(RefCounted* empty) : mKey(empty), mValue(kDefaultValue38A00C) {}
+    explicit Body(RefCounted* empty) : mKey(empty), mValue(kDefaultValue) {}
 };
-static_assert(sizeof(Body38A00C) == 0x60);
+static_assert(sizeof(Body) == 0x60);
 
-struct OptU64_38A00C {
+struct OptU64 {
     bool mHas;  // 0x00
     u64 mValue; // 0x08
 };
 
-struct Desc38A00C {
-    KeyRef38A00C mKey;    // 0x00
-    u64 m10;              // 0x10
-    u32 mId;              // 0x18
-    Value38A00C mA;       // 0x1C
-    Value38A00C mB;       // 0x2C
-    bool mModeOne;        // 0x3C
+struct Desc {
+    KeyRef38A00C mKey;  // 0x00
+    u64 m10;            // 0x10
+    u32 mId;            // 0x18
+    Value38A00C mA;     // 0x1C
+    Value38A00C mB;     // 0x2C
+    bool mModeOne;      // 0x3C
     u8 _3D[3];
-    bool m40;             // 0x40
-    Body38A00C* mBody;    // 0x48
-    OptU64_38A00C mOpt;   // 0x50
+    bool m40;           // 0x40
+    Body* mBody;        // 0x48
+    OptU64 mOpt;        // 0x50
 };
-static_assert(__builtin_offsetof(Desc38A00C, mA) == 0x1C);
-static_assert(__builtin_offsetof(Desc38A00C, mBody) == 0x48);
+static_assert(__builtin_offsetof(Desc, mA) == 0x1C);
+static_assert(__builtin_offsetof(Desc, mBody) == 0x48);
 
-void InitDesc38A00C(Desc38A00C* self, u64 id, const Value38A00C* value, const Value38A00C* a,
-                    const Value38A00C* b, s32 mode, List38A00C<ElemA38A00C>* first,
-                    List38A00C<ElemB38A00C>* second, OptU64_38A00C* opt) __asm__("fn_710038A00C");
+void InitDesc(Desc* self, u64 id, const Value38A00C* value, const Value38A00C* a,
+              const Value38A00C* b, s32 mode, List38A00C<ElemA38A00C>* first,
+              List38A00C<ElemB38A00C>* second, OptU64* opt) __asm__("fn_710038A00C");
 
 // 0x710038A00C
-void InitDesc38A00C(Desc38A00C* self, u64 id, const Value38A00C* value, const Value38A00C* a,
-                    const Value38A00C* b, s32 mode, List38A00C<ElemA38A00C>* first,
-                    List38A00C<ElemB38A00C>* second, OptU64_38A00C* opt) {  // hot
+void InitDesc(Desc* self, u64 id, const Value38A00C* value, const Value38A00C* a,
+              const Value38A00C* b, s32 mode, List38A00C<ElemA38A00C>* first,
+              List38A00C<ElemB38A00C>* second, OptU64* opt) {  // hot
     RefCounted* null = &gNullResource;
-    Body38A00C* body = new ("NA(0)", nullptr) Body38A00C(null);
+    Body* body = new ("NA(0)", nullptr) Body(null);
     EmptyRef38A00C empty(null);
     new (&self->mKey) KeyRef38A00C(null);
     self->m10 = 0;

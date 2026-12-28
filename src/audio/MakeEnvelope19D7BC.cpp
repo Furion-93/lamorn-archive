@@ -3,37 +3,14 @@
 // colour times the intensity and the inverse of a rate (1 below 1e-5). BlendPose38D6A0.cpp calls it for the two fogs
 // it blends. That it is fog and all names are guesses.
 #include "audio/Curve.h"
-#include "game/AssetRef.h"
 #include "math/Transform.h"
+#include "res/AssetRequest.h"
 
 inline void* operator new(size_t, void* p) noexcept {
     return p;
 }
 
 extern const f32 kEps __asm__("g_71013BEEAC");  // 1e-5
-
-struct Guid {
-    u64 lo, hi;
-};
-
-// 0x30 bytes: tag 'TXTR', asset id, key (as MakeLoadRequest in game/Focus.cpp builds it)
-struct Request {
-    u32 mTag;
-    u8 mAsset[0x10];  // 0x04, unaligned
-    u8 mKey[0x10];    // 0x14
-    u8 unk24[4];
-    u64 mUnk28;       // 0x28
-};
-
-class Loader {
-public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual AssetRef Load(const Request& request);  // +0x20
-};
-extern Loader* gLoader __asm__("g_7101874E00");  // 0x7101874E00
 
 // the optional asset handle InitFog moves in (OptTexture there)
 struct TextureHandle {
@@ -78,8 +55,8 @@ struct Fog {
     f32 m024;              // 0x024
     FogVec3 mDirection;    // 0x028
     u8 pad034[0xC];
-    Guid m040;             // 0x040
-    Guid mColour;          // 0x050
+    AssetGuid m040;        // 0x040
+    AssetGuid mColour;     // 0x050
     u8 m060;               // 0x060
     f32 mCurve[64];        // 0x064
     f32 m164;              // 0x164
@@ -90,38 +67,38 @@ struct Fog {
 };
 static_assert(sizeof(Fog) == 0x1B0);
 
-extern const Guid kDefault __asm__("g_71013D0A2C");  // 0x71013D0A2C
+extern const AssetGuid kDefault __asm__("g_71013D0A2C");  // 0x71013D0A2C
 
 struct FogProps {
     u8 unk00[8];
-    Guid mTextureA;     // 0x08
-    Colour mColour;     // 0x18
-    Guid mTextureB;     // 0x28
-    Guid m038;          // 0x38
-    u8 m048[0x30];      // 0x48, a SoundCurve
-    f32 mLo;            // 0x78
-    f32 mHi;            // 0x7C
-    u8 mRamp;           // 0x80
+    AssetGuid mTextureA;  // 0x08
+    Colour mColour;       // 0x18
+    AssetGuid mTextureB;  // 0x28
+    AssetGuid m038;       // 0x38
+    u8 m048[0x30];        // 0x48, a SoundCurve
+    f32 mLo;              // 0x78
+    f32 mHi;              // 0x7C
+    u8 mRamp;             // 0x80
     u8 pad81[3];
-    FogVec3 mDir;       // 0x84
+    FogVec3 mDir;         // 0x84
     u8 pad90;
-    u8 mDirFromEntity;  // 0x91
+    u8 mDirFromEntity;    // 0x91
     u8 pad92[2];
-    f32 mDistance;      // 0x94
-    f32 mLevel;         // 0x98
-    f32 mRate;          // 0x9C
-    f32 mA0;            // 0xA0
-    f32 mIntensity;     // 0xA4
-    f32 mA8;            // 0xA8
-    f32 mAC;            // 0xAC
-    f32 mB0, mB4, mB8;  // 0xB0
-    f32 mLast;          // 0xBC
-    u8 mC0;             // 0xC0
+    f32 mDistance;        // 0x94
+    f32 mLevel;           // 0x98
+    f32 mRate;            // 0x9C
+    f32 mA0;              // 0xA0
+    f32 mIntensity;       // 0xA4
+    f32 mA8;              // 0xA8
+    f32 mAC;              // 0xAC
+    f32 mB0, mB4, mB8;    // 0xB0
+    f32 mLast;            // 0xBC
+    u8 mC0;               // 0xC0
 };
 
 struct AssetFile {
     u8 unk00[0x10];
-    Guid mKey;  // 0x10
+    AssetGuid mKey;  // 0x10
 };
 
 struct Node;
@@ -146,15 +123,15 @@ void InitFog(Fog* self, f32 a, f32 b, f32 c, OptTexture* textureA, const FogVec3
              f32 lo, f32 hi, f32 last)
     __asm__("_Z18InitEnvelope19DA90P14Envelope19DA90fffP15OptHandle19DA90PK11Vec3_19DA90PK10Quad19DA90S8_ffffS2_hPK10SoundCurveffhfff");  // 0x710019DA90
 
-static inline void LoadTexture(OptTexture* out, const Guid& id, const Guid& key) {
-    if (!id.lo && !id.hi)
+static inline void LoadTexture(OptTexture* out, const AssetGuid& id, const AssetGuid& key) {
+    if (!id.mData[0] && !id.mData[1])
         return;
-    Request request;
-    request.mTag = 'TXTR';
-    __builtin_memcpy(request.mAsset, &id, sizeof(id));
-    __builtin_memcpy(request.mKey, &key, sizeof(key));
+    AssetRequest request;
+    request.mKind = 'TXTR';
+    request.mAsset = id;
+    request.mSceneKey = key;
     request.mUnk28 = 0;
-    out->Emplace(gLoader->Load(request));
+    out->Emplace(gAssetLoader->Load(request));
     if (!out->mValue.mRef.mLocked) {
         AcquireAsset(out->mValue.mRef.mObj);
         out->mValue.mRef.mLocked = 1;
@@ -187,7 +164,7 @@ Fog MakeFog(FogComponent* self) {
     fog.m168 = 1.0f;
 
     const FogProps* props = self->mProps;
-    const Guid& key = self->mEntity->mFile->mKey;
+    const AssetGuid& key = self->mEntity->mFile->mKey;
     OptTexture textureA;
     LoadTexture(&textureA, props->mTextureA, key);
     OptTexture textureB;

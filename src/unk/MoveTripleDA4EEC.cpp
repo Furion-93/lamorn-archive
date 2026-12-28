@@ -2,12 +2,12 @@
 // Names are guesses.
 #include "types.h"
 
-struct BufferDA4EEC {
+struct Buffer {
     u32 mCount;
     u32 mCapacity;
     void* mData;
 
-    BufferDA4EEC(BufferDA4EEC&& o) : mCount(o.mCount), mCapacity(o.mCapacity), mData(o.mData) {
+    Buffer(Buffer&& o) : mCount(o.mCount), mCapacity(o.mCapacity), mData(o.mData) {
         o.mCount = 0;
         o.mCapacity = 0;
         o.mData = nullptr;
@@ -15,15 +15,15 @@ struct BufferDA4EEC {
 };
 
 struct TripleDA4EEC {
-    BufferDA4EEC mA;  // 0x00
-    BufferDA4EEC mB;  // 0x10
-    BufferDA4EEC mC;  // 0x20
-    u32 mUnk30;       // 0x30
+    Buffer mA;   // 0x00
+    Buffer mB;   // 0x10
+    Buffer mC;   // 0x20
+    u32 mUnk30;  // 0x30
 
     TripleDA4EEC(TripleDA4EEC&& o);  // 0x7100DA4EEC
 };
 
 // 0x7100DA4EEC
 TripleDA4EEC::TripleDA4EEC(TripleDA4EEC&& o)
-    : mA(static_cast<BufferDA4EEC&&>(o.mA)), mB(static_cast<BufferDA4EEC&&>(o.mB)),
-      mC(static_cast<BufferDA4EEC&&>(o.mC)), mUnk30(o.mUnk30) {}
+    : mA(static_cast<Buffer&&>(o.mA)), mB(static_cast<Buffer&&>(o.mB)),
+      mC(static_cast<Buffer&&>(o.mC)), mUnk30(o.mUnk30) {}

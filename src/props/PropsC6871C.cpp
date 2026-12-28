@@ -3,15 +3,12 @@
 #include "stream/ReadHot.h"
 
 struct LooseDataScope;
-void Fn_ReadProps34A530(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("_Z15ReadProps34A530P11Props34A530R12CInputStreamRK14LooseDataScope");
-
-struct Blob1 {
-    u8 mData[1];
-};
+void ReadProps34A530(void* out, CInputStream& in, const LooseDataScope& scope)
+    __asm__("_Z15ReadProps34A530P11Props34A530R12CInputStreamRK14LooseDataScope");
 
 struct PropsC6871C {
-    u8 mPadUnk00[0x8];
-    Blob1 mUnk08;  // 0x08
+    u8 _00[0x8];
+    u8 mUnk08[0x1];  // 0x08
 };
 
 void ReadPropsC6871C(PropsC6871C* p, CInputStream& in, const LooseDataScope& scope);
@@ -24,7 +21,7 @@ void ReadPropsC6871C(PropsC6871C* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShortInline();  // inline ReadShortInline
         switch (id) {
         case 0x70A66C80:
-            Fn_ReadProps34A530(&p->mUnk08, in, scope);
+            ReadProps34A530(&p->mUnk08, in, scope);
             break;
         default:
             in.Skip(size);

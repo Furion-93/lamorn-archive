@@ -1,6 +1,6 @@
-// Static initializer: constant tables and ids of one translation unit.
-// Layout and order follow the original (tools/gen_init.py).
-#include "types.h"
+// Static initializer: the constants and ids of one source file.
+// Written by tools/gen_init.py, in the original's order.
+#include "InitTags.h"
 #include "util/Opaque.h"
 
 struct [[gnu::packed, gnu::aligned(4)]] Obj_7101874E30 {
@@ -167,11 +167,9 @@ extern Obj_7101874E30 g_7101874E30;  // 0x7101874E30
 extern Obj_7101874E50 g_7101874E50;  // 0x7101874E50
 extern Obj_71018751D0 g_71018751D0;  // 0x71018751D0
 extern Obj_71018751F0 g_71018751F0;  // 0x71018751F0
-s32 RegisterExitHandler(void (*func)(void*), void* arg, void* owner) __asm__("Fn_7100015B50");
-void F_710041D920(void*) __asm__("Fn_710041D920");
-extern u8 g_71017725E0;  // 0x71017725E0
-void F_7100E48FB0(void*) __asm__("_Z30DestroySpacePirateGridAimBonesv");
-void F_7100E49C00(void*) __asm__("Fn_7100E49C00");
+void Destroy_710041D920(void*) __asm__("Fn_710041D920");
+void DestroyDestroySpacePirateGridAimBones_7100E48FB0(void*) __asm__("_Z30DestroySpacePirateGridAimBonesv");
+void Destroy_7100E49C00(void*) __asm__("Fn_7100E49C00");
 
 void Init_00E49C10() {  // 0x7100E49C10
     g_7101874E30.f_0 = "SpacePirateGridAim";
@@ -179,7 +177,7 @@ void Init_00E49C10() {  // 0x7100E49C10
     u64 k0 = Opaque<u64>(0x12);
     g_7101874E30.f_10 = k0;
     g_7101874E30.f_18 = 0x22E1AC09;
-    RegisterExitHandler(F_710041D920, &g_7101874E30, &g_71017725E0);
+    DestroyAtExit(Destroy_710041D920, &g_7101874E30);
     g_7101874E50.f_110 = k0;
     g_7101874E50.f_208 = 0;
     g_7101874E50.f_20 = "blendspace";
@@ -188,13 +186,13 @@ void Init_00E49C10() {  // 0x7100E49C10
     g_7101874E50.f_40 = "Skeleton_Root";
     g_7101874E50.f_48 = 0;
     g_7101874E50.f_58 = 0x7C386F5F;
-    g_7101874E50.f_50 = 0xD;
+    g_7101874E50.f_50 = 0x0000000D;
     g_7101874E50.f_60 = "spine_01_bind";
     g_7101874E50.f_68 = 0;
-    g_7101874E50.f_70 = 0xD;
-    g_7101874E50.f_90 = 0xD;
-    g_7101874E50.f_B0 = 0xD;
-    g_7101874E50.f_D0 = 0xD;
+    g_7101874E50.f_70 = 0x0000000D;
+    g_7101874E50.f_90 = 0x0000000D;
+    g_7101874E50.f_B0 = 0x0000000D;
+    g_7101874E50.f_D0 = 0x0000000D;
     g_7101874E50.f_78 = 0xEF5E6FE4;
     g_7101874E50.f_D8 = 0xFA03AF4D;
     g_7101874E50.f_228 = 0;
@@ -213,19 +211,19 @@ void Init_00E49C10() {  // 0x7100E49C10
     g_7101874E50.f_80 = "spine_02_bind";
     g_7101874E50.f_88 = 0;
     g_7101874E50.f_98 = 0x15E47D3B;
-    g_7101874E50.f_B8 = -0.0002117150870617479f;
+    g_7101874E50.f_B8 = HashAsFloat(0xB95DFFD6);
     g_7101874E50.f_A0 = "spine_03_bind";
     g_7101874E50.f_A8 = 0;
-    g_7101874E50.f_150 = 0x13;
-    g_7101874E50.f_1F0 = 0x13;
+    g_7101874E50.f_150 = 0x00000013;
+    g_7101874E50.f_1F0 = 0x00000013;
     g_7101874E50.f_1F8 = 0x1F3C7A14;
     g_7101874E50.f_260 = "pelvis_bind";
-    g_7101874E50.f_278 = 2.2444579371949658e-05f;
+    g_7101874E50.f_278 = HashAsFloat(0x37BC475E);
     g_7101874E50.f_280 = "hip_r_bind";
     g_7101874E50.f_298 = 0xAA53DFBB;
-    g_7101874E50.f_2B8 = -31805.623046875f;
+    g_7101874E50.f_2B8 = HashAsFloat(0xC6F87B3F);
     g_7101874E50.f_2C0 = "upperLegEnd_r_bind";
-    g_7101874E50.f_2D8 = 3.809915085639659e-07f;
+    g_7101874E50.f_2D8 = HashAsFloat(0x34CC8B13);
     g_7101874E50.f_2E0 = "ankle_r_bind";
     g_7101874E50.f_2F8 = 0x6D874E99;
     g_7101874E50.f_E0 = "neck_bind";
@@ -234,34 +232,34 @@ void Init_00E49C10() {  // 0x7100E49C10
     g_7101874E50.f_F8 = 0xFFF3EB30;
     g_7101874E50.f_0 = "root.anchorBlend";
     g_7101874E50.f_8 = 0;
-    g_7101874E50.f_10 = 0x10;
-    g_7101874E50.f_18 = -1.6032861471176147f;
-    g_7101874E50.f_30 = 0xA;
-    g_7101874E50.f_290 = 0xA;
-    g_7101874E50.f_310 = 0xA;
+    g_7101874E50.f_10 = 0x00000010;
+    g_7101874E50.f_18 = HashAsFloat(0xBFCD387B);
+    g_7101874E50.f_30 = 0x0000000A;
+    g_7101874E50.f_290 = 0x0000000A;
+    g_7101874E50.f_310 = 0x0000000A;
     g_7101874E50.f_318 = 0x63DD4CB5;
     g_7101874E50.f_320 = "knee_l_bind";
-    g_7101874E50.f_338 = -5.287066073833557e-07f;
+    g_7101874E50.f_338 = HashAsFloat(0xB50DEC71);
     g_7101874E50.f_340 = "upperLegEnd_l_bind";
     g_7101874E50.f_358 = 0x7B04ED1D;
-    g_7101874E50.f_378 = 3.5577447761170333e-06f;
+    g_7101874E50.f_378 = HashAsFloat(0x366EC197);
     g_7101874E50.f_160 = "shoulder_r_bind";
     g_7101874E50.f_168 = 0;
     g_7101874E50.f_198 = 0x4C210F25;
     g_7101874E50.f_C0 = "spine_04_bind";
     g_7101874E50.f_C8 = 0;
-    g_7101874E50.f_130 = 0xF;
-    g_7101874E50.f_170 = 0xF;
-    g_7101874E50.f_1D0 = 0xF;
-    g_7101874E50.f_210 = 0xF;
+    g_7101874E50.f_130 = 0x0000000F;
+    g_7101874E50.f_170 = 0x0000000F;
+    g_7101874E50.f_1D0 = 0x0000000F;
+    g_7101874E50.f_210 = 0x0000000F;
     g_7101874E50.f_218 = 0xF10202FC;
     g_7101874E50.f_220 = "elbow_l_bind";
-    g_7101874E50.f_238 = -0.005509113427251577f;
+    g_7101874E50.f_238 = HashAsFloat(0xBBB485CB);
     g_7101874E50.f_240 = "wrist_l_bind";
-    g_7101874E50.f_258 = 0.0011180503061041236f;
-    g_7101874E50.f_270 = 0xB;
-    g_7101874E50.f_2B0 = 0xB;
-    g_7101874E50.f_330 = 0xB;
+    g_7101874E50.f_258 = HashAsFloat(0x3A928B8B);
+    g_7101874E50.f_270 = 0x0000000B;
+    g_7101874E50.f_2B0 = 0x0000000B;
+    g_7101874E50.f_330 = 0x0000000B;
     g_7101874E50.f_360 = "ankle_l_bind";
     g_7101874E50.f_100 = "head_tracking_bind";
     g_7101874E50.f_108 = 0;
@@ -271,7 +269,7 @@ void Init_00E49C10() {  // 0x7100E49C10
     g_7101874E50.f_1B8 = 0x4FF662E5;
     g_7101874E50.f_120 = "clavicle_r_bind";
     g_7101874E50.f_128 = 0;
-    g_7101874E50.f_138 = -19655326.0f;
+    g_7101874E50.f_138 = HashAsFloat(0xCB95F54F);
     g_7101874E50.f_1C0 = "clavicle_l_bind";
     g_7101874E50.f_1C8 = 0;
     g_7101874E50.f_1D8 = 0x8FB7A2A1;
@@ -286,23 +284,22 @@ void Init_00E49C10() {  // 0x7100E49C10
     g_7101874E50.f_300 = "hip_l_bind";
     g_7101874E50.f_180 = "elbow_r_bind";
     g_7101874E50.f_188 = 0;
-    g_7101874E50.f_190 = 0xC;
-    g_7101874E50.f_1B0 = 0xC;
-    g_7101874E50.f_230 = 0xC;
-    g_7101874E50.f_250 = 0xC;
-    g_7101874E50.f_2F0 = 0xC;
-    g_7101874E50.f_370 = 0xC;
-    RegisterExitHandler(F_7100E48FB0, nullptr, &g_71017725E0);
-    RegisterExitHandler(F_7100E49C00, nullptr, &g_71017725E0);
+    g_7101874E50.f_190 = 0x0000000C;
+    g_7101874E50.f_1B0 = 0x0000000C;
+    g_7101874E50.f_230 = 0x0000000C;
+    g_7101874E50.f_250 = 0x0000000C;
+    g_7101874E50.f_2F0 = 0x0000000C;
+    g_7101874E50.f_370 = 0x0000000C;
+    DestroyAtExit(DestroyDestroySpacePirateGridAimBones_7100E48FB0, nullptr);
+    DestroyAtExit(Destroy_7100E49C00, nullptr);
     g_71018751D0.f_10 = k0;
     g_71018751D0.f_0 = "SpacePirateRagdoll";
     g_71018751D0.f_8 = 0;
     g_71018751D0.f_18 = 0x14D21CFB;
-    RegisterExitHandler(F_710041D920, &g_71018751D0, &g_71017725E0);
+    DestroyAtExit(Destroy_710041D920, &g_71018751D0);
     g_71018751F0.f_10 = k0;
     g_71018751F0.f_0 = "SpacePirateHeadAim";
     g_71018751F0.f_8 = 0;
     g_71018751F0.f_18 = 0xDD0403C7;
-    RegisterExitHandler(F_710041D920, &g_71018751F0, &g_71017725E0);
+    DestroyAtExit(Destroy_710041D920, &g_71018751F0);
 }
-

@@ -4,19 +4,13 @@
 
 struct LooseDataScope;
 void Fn_7100564C40(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100564C40");
-void Fn_Props737B18_Load(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("_ZN11Props737B184LoadER12CInputStream");
-
-struct Blob1 {
-    u8 mData[1];
-};
-struct Blob8 {
-    u8 mData[8];
-};
+void LoadProps737B18(void* out, CInputStream& in, const LooseDataScope& scope)
+    __asm__("_ZN11Props737B184LoadER12CInputStream");
 
 struct Props737960 {
-    u8 mPadUnk00[0x8];
-    Blob8 mUnk08;  // 0x08
-    Blob1 mUnk10;  // 0x10
+    u8 _00[0x8];
+    u8 mUnk08[0x8];  // 0x08
+    u8 mUnk10[0x1];  // 0x10
 };
 
 void ReadProps737960(Props737960* p, CInputStream& in, const LooseDataScope& scope);
@@ -29,7 +23,7 @@ void ReadProps737960(Props737960* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShortInline();  // inline ReadShortInline
         switch (id) {
         case 0x3826B691:
-            Fn_Props737B18_Load(&p->mUnk08, in, scope);
+            LoadProps737B18(&p->mUnk08, in, scope);
             break;
         case 0xAE98C24C:
             Fn_7100564C40(&p->mUnk10, in, scope);

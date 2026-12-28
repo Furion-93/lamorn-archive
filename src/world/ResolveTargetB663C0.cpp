@@ -85,7 +85,7 @@ static inline CharacterController* ControllerOf(EntityBase* movement) {
     return *(CharacterController**)((u8*)movement + 0xA8);
 }
 
-static inline MovementProps* PropsOf(EntityBase* movement) { return *(MovementProps**)((u8*)movement + 0x30); }
+static inline MovementProps* PropsOf(EntityBase* movement) { return (MovementProps*)movement->mProps; }
 
 OptionalContext UpdateNavigationTarget(ActionUser* self, EntityWorld* world, void* arg, AiVec3* pos) __asm__(
     "_Z19ResolveTargetB663C0P11OwnerB663C0P11EntityWorldPvP9PosB663C0");  // 0x7100B663C0

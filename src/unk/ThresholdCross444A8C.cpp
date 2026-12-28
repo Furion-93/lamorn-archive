@@ -3,7 +3,7 @@
 // 0x40 are set. Names are guesses.
 #include "types.h"
 
-struct Threshold444A8C {
+struct Threshold {
     f32 mValue;  // 0x00
     f32 mLow;    // 0x04
     f32 mHigh;   // 0x08
@@ -11,10 +11,10 @@ struct Threshold444A8C {
     u8 mState;   // 0x14, bit 6 kept separately
 };
 
-s32 UpdateThreshold444A8C(Threshold444A8C* t, f32 v);  // 0x7100444A8C
+s32 UpdateThreshold(Threshold* t, f32 v) __asm__("_Z21UpdateThreshold444A8CP15Threshold444A8Cf");  // 0x7100444A8C
 
 // 0x7100444A8C
-s32 UpdateThreshold444A8C(Threshold444A8C* t, f32 v) {  // hot
+s32 UpdateThreshold(Threshold* t, f32 v) {  // hot
     s32 r = 0;
     if (t->mValue > t->mLow && t->mLow >= v) {
         if ((t->mState & ~0x40) == 0)  // warm

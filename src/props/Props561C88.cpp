@@ -1,27 +1,18 @@
 // Property block loader (u16 count, then id, size, value; unknown ids are skipped), written by
 // tools/gen_props.py. Names are guesses.
-#include "stream/ReadHot.h"
+#include "stream/PropertyReaders.h"
 
-struct LooseDataScope;
-void Fn_71005620B0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71005620B0");
-void Fn_ReadProperty(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("_Z12ReadPropertyPfR12CInputStreamRK14LooseDataScope");
-
-struct Blob4 {
-    u8 mData[4];
-};
-struct Blob160 {
-    u8 mData[160];
-};
+void ReadProps5620B0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71005620B0");
 
 struct Props561C88 {
-    Blob160 mUnk00;  // 0x00
-    u32 mUnkA0;  // 0xA0
-    u32 mUnkA4;  // 0xA4
-    Blob4 mUnkA8;  // 0xA8
-    Blob4 mUnkAC;  // 0xAC
-    u32 mUnkB0;  // 0xB0
-    u32 mUnkB4;  // 0xB4
-    bool mUnkB8;  // 0xB8
+    u8 mUnk00[0xA0];  // 0x00
+    u32 mUnkA0;       // 0xA0
+    u32 mUnkA4;       // 0xA4
+    f32 mUnkA8;       // 0xA8
+    f32 mUnkAC;       // 0xAC
+    u32 mUnkB0;       // 0xB0
+    u32 mUnkB4;       // 0xB4
+    bool mUnkB8;      // 0xB8
 };
 
 void ReadProps561C88(Props561C88* p, CInputStream& in, const LooseDataScope& scope);
@@ -34,7 +25,7 @@ void ReadProps561C88(Props561C88* p, CInputStream& in, const LooseDataScope& sco
         u16 size = ReadShortHot(in);
         switch (id) {
         case 0xA92C7286:
-            Fn_71005620B0(&p->mUnk00, in, scope);
+            ReadProps5620B0(&p->mUnk00, in, scope);
             break;
         case 0x61EE193A:
             p->mUnkB4 = ReadLongHot(in);
@@ -52,10 +43,10 @@ void ReadProps561C88(Props561C88* p, CInputStream& in, const LooseDataScope& sco
             p->mUnkA4 = ReadLongHot(in);
             break;
         case 0xC5ACF95B:
-            Fn_ReadProperty(&p->mUnkA8, in, scope);
+            ReadFloat(&p->mUnkA8, in, scope);
             break;
         case 0x7DC20FE7:
-            Fn_ReadProperty(&p->mUnkAC, in, scope);
+            ReadFloat(&p->mUnkAC, in, scope);
             break;
         default:
             in.Skip(size);

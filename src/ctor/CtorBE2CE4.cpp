@@ -1,12 +1,14 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/Opaque.h"
+#include "unk/ParamSet.h"
+#include "game/EntityLookup.h"
 #include "world/SourceTransform.h"
 #include "util/RawMemory.h"
 
 u64 Fn_71000C3ED4(u64, u64, void*, void*, f32) __asm__("Fn_71000C3ED4");
 u64 ActiveList43F518_SetActive(u64, u64, void*, u64) __asm__("_ZN16ActiveList43F5189SetActiveEP17ActiveWorld43F518Pvb");
 f32 Obj58F28C_Ratio(void*, u64) __asm__("_ZN9Obj58F28C5RatioEPv");
-void RawMemcpy(void*, u64, u64) __asm__("memcpy");
 
 struct ObjBE2CE4 {
     u8 mPad00[0x18];
@@ -24,40 +26,23 @@ struct ObjBE2CE4 {
 u64 InitBE2CE4(ObjBE2CE4* self, u64 a1);
 
 // 0x7100BE2CE4
-u64 InitBE2CE4(ObjBE2CE4* self, u64 a1) {
-    alignas(4) u8 loc8[0x38];
-    u32 t0 = (u32)(((u32)self->mUnk1C) & 0xF8u);
-    u64 m0;
-    if (t0 != 0xD8u) {
-        m0 = 0;
-    } else {
-        u64 v1 = self->mUnk88;
-        u64 r0 = ((u64 (*)(u64))(At<u64>(At<u8*>(v1, 0), 0x38)))(v1);
-        m0 = r0;
-    }
-    u64 v4 = self->mUnk48;
-    if (v4 != 0) {
-        ((void (*)(u64, void*, u64))At<u64>(At<u8*>(v4, 0), 0x10))(v4, (u8*)self + 0x40, (u64)((u32)m0 & 1));
-    }
-    u64 v7 = self->mUnk90;
-    u64 m6;
-    if (v7 != 0) {
-        u32 t2 = (u32)(((u32)self->mUnk1C) & 0xF8u);
-        u64 r2 = ActiveList43F518_SetActive(v7, a1, self, (u64)(t2 == 0xD8u));
-        u32 t4 = (u32)(((u32)self->mUnk1C) & 0xF8u);
-        u64 m4;
-        if (t4 != 0xD8u) {
-            m4 = r2;
-        } else {
-            u64 v10 = self->mUnk90;
-            f32 r3 = Obj58F28C_Ratio(self, a1);
-            new (loc8) SourceTransform(self->mUnk18, At<u64>((u8*)self->mUnk20, 0x38));
-            u64 r5 = Fn_71000C3ED4(v10, a1, self, loc8, r3);
-            m4 = r5;
-        }
-        m6 = m4;
-    } else {
-        m6 = v7;
-    }
-    return m6;
+u64 InitBE2CE4(ObjBE2CE4* self, u64 a1) {  // hot
+    alignas(4) u8 source[0x38];
+    u32 active;
+    if ((self->mUnk1C & 0xF8) != 0xD8)
+        active = Opaque(0);  // count 20
+    else
+        active = ((u32 (*)(u64))VtableEntry(self->mUnk88, 0x38))(self->mUnk88);
+    if (u64 slot = self->mUnk48)
+        ((void (*)(u64, void*, u64))VtableEntry(slot, 0x10))(slot, (u8*)self + 0x40, (u64)(active & 1));
+    u64 list = self->mUnk90;
+    if (list == 0)
+        return list;
+    u64 result = ActiveList43F518_SetActive(list, a1, self, (u64)((self->mUnk1C & 0xF8) == 0xD8));  // cold
+    if ((self->mUnk1C & 0xF8) != 0xD8)  // cold
+        return result;  // cold
+    list = self->mUnk90;  // cold
+    f32 ratio = Obj58F28C_Ratio(self, a1);  // cold
+    new (source) SourceTransform(self->mUnk18, At<u64>((u8*)self->mUnk20, 0x38));  // cold
+    return Fn_71000C3ED4(list, a1, self, source, ratio);  // cold
 }

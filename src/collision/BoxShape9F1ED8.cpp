@@ -4,50 +4,51 @@
 // Names are guesses.
 #include "util/RefCounted.h"
 
-extern u8 G_71017E3790[] __asm__("g_71017E3790");  // base vtable
-extern u8 G_71017F77B8[] __asm__("g_71017F77B8");  // middle vtable
-extern u8 G_71017F72A8[] __asm__("g_71017F72A8");  // box vtable
+extern u8 kShapeVtable[] __asm__("g_71017E3790");  // base vtable
+extern u8 kMiddleVtable[] __asm__("g_71017F77B8");  // middle vtable
+extern u8 kBoxVtable[] __asm__("g_71017F72A8");  // box vtable
 
-struct Vec9F1ED8 {
+struct Vec3 {
     f32 x, y, z;
 };
-static inline Vec9F1ED8 operator+(const Vec9F1ED8& a, const Vec9F1ED8& b) {
+static inline Vec3 operator+(const Vec3& a, const Vec3& b) {
     return {a.x + b.x, a.y + b.y, a.z + b.z};
 }
-static inline Vec9F1ED8 operator-(const Vec9F1ED8& a, const Vec9F1ED8& b) {
+static inline Vec3 operator-(const Vec3& a, const Vec3& b) {
     return {a.x - b.x, a.y - b.y, a.z - b.z};
 }
-static inline Vec9F1ED8 operator*(const Vec9F1ED8& a, f32 k) {
+static inline Vec3 operator*(const Vec3& a, f32 k) {
     return {a.x * k, a.y * k, a.z * k};
 }
 
-struct Aabb9F1ED8 {
-    Vec9F1ED8 min;  // 0x00
-    Vec9F1ED8 max;  // 0x0C
+struct Aabb {
+    Vec3 min;  // 0x00
+    Vec3 max;  // 0x0C
 };
 
-struct BoxShape9F1ED8 {
+struct BoxShape {
     void* mVtbl;            // 0x00
     void* mUnk08;           // 0x08
     TRef<RefCounted> mRef;  // 0x10
-    Vec9F1ED8 mCenter;      // 0x18
-    Vec9F1ED8 mSize;        // 0x24
+    Vec3 mCenter;      // 0x18
+    Vec3 mSize;        // 0x24
 };
 
-void ConstructBoxShape9F1ED8(BoxShape9F1ED8* o, const Aabb9F1ED8* box);  // 0x71009F1ED8
+void ConstructBoxShape(BoxShape* o, const Aabb* box)
+    __asm__("_Z23ConstructBoxShape9F1ED8P14BoxShape9F1ED8PK10Aabb9F1ED8");  // 0x71009F1ED8
 
 // 0x71009F1ED8
-void ConstructBoxShape9F1ED8(BoxShape9F1ED8* o, const Aabb9F1ED8* box) {  // hot
+void ConstructBoxShape(BoxShape* o, const Aabb* box) {  // hot
     RefCounted* null = &gNullResource;
     null->AddRef();
-    o->mVtbl = G_71017E3790;
+    o->mVtbl = kShapeVtable;
     o->mUnk08 = nullptr;
     *(RefCounted**)&o->mRef = null;
     null->AddRef();  // the middle constructor's temporary empty reference
-    o->mVtbl = G_71017F77B8;
+    o->mVtbl = kMiddleVtable;
     if (__atomic_sub_fetch(&null->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
         null->Destroy();  // cold
-    o->mVtbl = G_71017F72A8;
+    o->mVtbl = kBoxVtable;
     o->mCenter = (box->min + box->max) * 0.5f;
     o->mSize = box->max - box->min;
 }

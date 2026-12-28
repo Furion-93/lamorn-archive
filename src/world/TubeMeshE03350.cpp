@@ -13,49 +13,49 @@
 
 void Free(void* ptr);  // 0x7100002A38
 
-struct MoverE03350 {
+struct Mover {
     u8 _00[0xA8];
     f32 mLength;  // 0xA8
 };
-AudioVec3 PathPositionE03350(MoverE03350* mover, f32 t) __asm__("Fn_710009BEF8");
-AudioVec3 PathDirectionE03350(MoverE03350* mover, f32 t) __asm__("fn_710020AA48");
+AudioVec3 PathPosition(Mover* mover, f32 t) __asm__("Fn_710009BEF8");
+AudioVec3 PathDirection(Mover* mover, f32 t) __asm__("fn_710020AA48");
 
-struct MtxE03350 {
+struct Mtx {
     f32 m[3][4];
 };
-MtxE03350 MatrixFromColumnsE03350(const AudioVec3* x, const AudioVec3* y, const AudioVec3* z, const AudioVec3* t)
+Mtx MatrixFromColumns(const AudioVec3* x, const AudioVec3* y, const AudioVec3* z, const AudioVec3* t)
     __asm__("_Z23MatrixFromColumns650EBCPK4Vec3S1_S1_S1_");
-AudioVec3 MulPointE03350(const MtxE03350& m, const AudioVec3& v) __asm__("_Z13Mtx34MulPointRK5Mtx34RK5Vec3f");
-void NormalizeInPlaceE03350(AudioVec3* v) __asm__("_Z22NormalizeInPlace66BAECP9AudioVec3");
-f32 FastCos66BB40(f32 a);  // 0x710066BB40
-f32 FastSin6FEC20(f32 a);  // 0x71006FEC20
+AudioVec3 MulPoint(const Mtx& m, const AudioVec3& v) __asm__("_Z13Mtx34MulPointRK5Mtx34RK5Vec3f");
+void NormalizeInPlace(AudioVec3* v) __asm__("_Z22NormalizeInPlace66BAECP9AudioVec3");
+f32 FastCos(f32 a) __asm__("_Z13FastCos66BB40f");  // 0x710066BB40
+f32 FastSin(f32 a) __asm__("_Z13FastSin6FEC20f");  // 0x71006FEC20
 
-void ReserveVertsE03350(void* array, s64 count) __asm__("_Z24ReservePacked12HeapArrayP9HeapArrayI8Packed12Em");
-void ReserveQuadsE03350(void* array, s64 count) __asm__("_Z30ReservePacked16HeapArray70D3FCP9HeapArrayI8Packed16Em");
-void ReservePartsE03350(void* array, u64 count) __asm__("_Z21ReservePodElems70D360P12PodElemArrayILm32EEm");
-void ReserveMaterialsE03350(void* array, u64 count) __asm__("_Z25ReserveHeapPodElems70C604P11Array70C604m");
-void PushMaterialE03350(void* array, void* material) __asm__("Fn_710070C474");
-struct QuadE03350 {
+void ReserveVerts(void* array, s64 count) __asm__("_Z24ReservePacked12HeapArrayP9HeapArrayI8Packed12Em");
+void ReserveQuads(void* array, s64 count) __asm__("_Z30ReservePacked16HeapArray70D3FCP9HeapArrayI8Packed16Em");
+void ReserveParts(void* array, u64 count) __asm__("_Z21ReservePodElems70D360P12PodElemArrayILm32EEm");
+void ReserveMaterials(void* array, u64 count) __asm__("_Z25ReserveHeapPodElems70C604P11Array70C604m");
+void PushMaterial(void* array, void* material) __asm__("Fn_710070C474");
+struct Quad {
     u32 a, b, c, d;
 };
-void PushQuadE03350(void* array, const QuadE03350* q) __asm__("Fn_710070C40C");
-void BuildPartsE03350(void* verts, void* quads, void* out, void* parts) __asm__("Fn_710070C780");
-void CtorMeshE03350(void* self, void* verts, void* out, void* parts, void* materials) __asm__("Fn_710070C6F0");
+void PushQuad(void* array, const Quad* q) __asm__("Fn_710070C40C");
+void BuildParts(void* verts, void* quads, void* out, void* parts) __asm__("Fn_710070C780");
+void CtorMesh(void* self, void* verts, void* out, void* parts, void* materials) __asm__("Fn_710070C6F0");
 void* operator new(size_t size, const char* tag, void* heap);
 
-extern const f32 kSweepEpsE03350 __asm__("g_71013BEEAC");  // 1e-5
-extern const f32 kTwoPiE03350 __asm__("g_71013BE478");     // 2 pi
+extern const f32 kSweepEps __asm__("g_71013BEEAC");  // 1e-5
+extern const f32 kTwoPi __asm__("g_71013BE478");     // 2 pi
 
 // the bounds before any vertex: min +1e12, max -1e12
-struct BoundsE03350 {
+struct Bounds {
     AudioVec3 mMin;
     f32 mMax[2];
 };
-extern const BoundsE03350 kEmptyBoundsE03350 __asm__("g_71013C2E70");
+extern const Bounds kEmptyBounds __asm__("g_71013C2E70");
 
 template <class T, void (*Grow)(void*, s64)>
-struct ArrayE03350 {
-    ~ArrayE03350() { Free(mData); }
+struct Array {
+    ~Array() { Free(mData); }
     [[gnu::always_inline]] void Push(const T& v) {
         if (mCount >= mCapacity)
             Grow(this, mCapacity == 0 ? 4 : mCapacity * 2);  // cold
@@ -66,14 +66,14 @@ struct ArrayE03350 {
     T* mData = nullptr;
 };
 
-struct PlainE03350 {
-    ~PlainE03350() { Free(mData); }
+struct Plain {
+    ~Plain() { Free(mData); }
     s32 mCount = 0;
     s32 mCapacity = 0;
     void* mData = nullptr;
 };
-struct RawArrayE03350 {
-    ~RawArrayE03350() { Free(mData); }
+struct RawArray {
+    ~RawArray() { Free(mData); }
     s32 mCount;
     s32 mCapacity;
     void* mData;
@@ -81,34 +81,34 @@ struct RawArrayE03350 {
 
 // what the parts builder gets: an array it fills and the bounds (only max x / y are kept)
 struct OutE03350 {
-    RawArrayE03350 mArray;
-    BoundsE03350 mBounds;
+    RawArray mArray;
+    Bounds mBounds;
 };
 
-static inline AudioVec3 CrossE03350(const AudioVec3& a, const AudioVec3& b) {
+static inline AudioVec3 Cross(const AudioVec3& a, const AudioVec3& b) {
     return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x};
 }
-static inline bool FiniteE03350(const AudioVec3& v) {
+static inline bool Finite(const AudioVec3& v) {
     return IsFiniteF(v.x) && IsFiniteF(v.y) && IsFiniteF(v.z);
 }
-static inline f32 LengthSqE03350(const AudioVec3& v) {
+static inline f32 LengthSq(const AudioVec3& v) {
     return v.x * v.x + v.y * v.y + v.z * v.z;
 }
 
-void* BuildTubeE03350(MoverE03350* mover, const AudioVec3* upIn, void* material, f32 step, f32 radius, f32 arcStep,
-                      f32 thickness, f32 start, f32 sweep) __asm__("Fn_7100E03350");
-void* BuildTubeE03350(MoverE03350* mover, const AudioVec3* upIn, void* material, f32 step, f32 radius, f32 arcStep,
-                      f32 thickness, f32 start, f32 sweep) {
+void* BuildTube(Mover* mover, const AudioVec3* upIn, void* material, f32 step, f32 radius, f32 arcStep,
+                f32 thickness, f32 start, f32 sweep) __asm__("Fn_7100E03350");
+void* BuildTube(Mover* mover, const AudioVec3* upIn, void* material, f32 step, f32 radius, f32 arcStep,
+                f32 thickness, f32 start, f32 sweep) {
     if (step <= 0.0f || radius <= 0.0f || arcStep <= 0.0f || mover->mLength <= 0.0f)
         return nullptr;
     f32 length = mover->mLength;
-    ArrayE03350<AudioVec3, ReserveVertsE03350> verts;
-    ArrayE03350<QuadE03350, ReserveQuadsE03350> quads;
-    PlainE03350 parts;
-    PlainE03350 materials;
+    Array<AudioVec3, ReserveVerts> verts;
+    Array<Quad, ReserveQuads> quads;
+    Plain parts;
+    Plain materials;
     f32 absSweep = __builtin_fabsf(sweep);
-    bool closed = absSweep < kSweepEpsE03350;
-    f32 arc = closed ? kTwoPiE03350 : sweep;
+    bool closed = absSweep < kSweepEps;
+    f32 arc = closed ? kTwoPi : sweep;
     f32 cuts = length * FastRecip(step);
     s32 n = (s32)__builtin_ceilf(cuts);
     s32 arcCuts = (s32)__builtin_ceilf(arc * radius * FastRecip(arcStep));
@@ -134,34 +134,34 @@ void* BuildTubeE03350(MoverE03350* mover, const AudioVec3* upIn, void* material,
     }
     f32 seg = length * FastRecip(__builtin_ceilf(cuts));
     f32 angleStep = arc * FastRecip((f32)sides);
-    ReserveVertsE03350(&verts, vertCount);
-    ReserveQuadsE03350(&quads, 2 * quadCount);
-    ReservePartsE03350(&parts, 1);
+    ReserveVerts(&verts, vertCount);
+    ReserveQuads(&quads, 2 * quadCount);
+    ReserveParts(&parts, 1);
     materials.mCount = 0;
-    ReserveMaterialsE03350(&materials, 1);
-    PushMaterialE03350(&materials, material);
+    ReserveMaterials(&materials, 1);
+    PushMaterial(&materials, material);
 
     for (s32 layer = 0; layer < layers; layer++) {
         f32 r = (layer == 0 ? -0.0f : thickness) + radius;
         AudioVec3 up = *upIn;
         f32 t = 0.0f;
         for (s32 i = 0; i <= n; i++) {
-            AudioVec3 p = PathPositionE03350(mover, t);
-            AudioVec3 d = PathDirectionE03350(mover, t);
-            AudioVec3 side = CrossE03350(d, up);
-            if (!FiniteE03350(side) || !(LengthSqE03350(side) >= kSegmentEpsilon)) {
-                side = CrossE03350(up, {-1.0f, 0.0f, 0.0f});
-                if (!FiniteE03350(side) || LengthSqE03350(side) < kSegmentEpsilon)
+            AudioVec3 p = PathPosition(mover, t);
+            AudioVec3 d = PathDirection(mover, t);
+            AudioVec3 side = Cross(d, up);
+            if (!Finite(side) || !(LengthSq(side) >= kSegmentEpsilon)) {
+                side = Cross(up, {-1.0f, 0.0f, 0.0f});
+                if (!Finite(side) || LengthSq(side) < kSegmentEpsilon)
                     return nullptr;
             }
-            NormalizeInPlaceE03350(&side);
-            up = CrossE03350(side, d);
+            NormalizeInPlace(&side);
+            up = Cross(side, d);
             AudioVec3 negSide = {-side.x, -side.y, -side.z};
-            MtxE03350 m = MatrixFromColumnsE03350(&negSide, &up, &d, &p);
+            Mtx m = MatrixFromColumns(&negSide, &up, &d, &p);
             f32 a = start;
             for (s32 k = 0; k < ring; k++) {
-                AudioVec3 local = {-(FastCos66BB40(a) * r), r * FastSin6FEC20(a), 0.0f};
-                verts.Push(MulPointE03350(m, local));
+                AudioVec3 local = {-(FastCos(a) * r), r * FastSin(a), 0.0f};
+                verts.Push(MulPoint(m, local));
                 a = angleStep + a;
             }
             f32 next = seg + t;
@@ -190,40 +190,40 @@ void* BuildTubeE03350(MoverE03350* mover, const AudioVec3* upIn, void* material,
     }
     // with a thickness: the two ends, and the open arc's edges
     if (thickness > 1.1920929e-07f) {
-        QuadE03350 q;
+        Quad q;
         for (s32 j = 0; j < sides; j++) {
             u32 j1 = (j + 1) % ring;
             q = {(u32)(layerVerts + j), j1, (u32)j, 0};
-            PushQuadE03350(&quads, &q);
+            PushQuad(&quads, &q);
             q = {j1 + layerVerts, j1, (u32)(layerVerts + j), 0};
-            PushQuadE03350(&quads, &q);
+            PushQuad(&quads, &q);
         }
         u32 inner = vertCount - ring;
         u32 outer = ring * n;
         for (s32 j = 0; j < sides; j++) {
             u32 j1 = (j + 1) % ring;
             q = {inner + j, outer + j, j1 + outer, 0};
-            PushQuadE03350(&quads, &q);
+            PushQuad(&quads, &q);
             q = {j1 + inner, inner + j, j1 + outer, 0};
-            PushQuadE03350(&quads, &q);
+            PushQuad(&quads, &q);
         }
         if (!closed) {
             for (s32 i = 0; i < n; i++) {
                 u32 b = i * ring;
                 q = {layerVerts + b, b, ring + b, 0};
-                PushQuadE03350(&quads, &q);
+                PushQuad(&quads, &q);
                 q = {ring + layerVerts + b, layerVerts + b, ring + b, 0};
-                PushQuadE03350(&quads, &q);
+                PushQuad(&quads, &q);
                 q = {ring + layerVerts - 1 + b, 2 * ring - 1 + b, ring - 1 + b, 0};
-                PushQuadE03350(&quads, &q);
+                PushQuad(&quads, &q);
                 q = {2 * ring - 1 + layerVerts + b, 2 * ring - 1 + b, ring + layerVerts - 1 + b, 0};
-                PushQuadE03350(&quads, &q);
+                PushQuad(&quads, &q);
             }
         }
     }
 
     OutE03350 out;
-    out.mBounds = kEmptyBoundsE03350;
+    out.mBounds = kEmptyBounds;
     if (verts.mCount != 0) {
         // max x / y in two lanes, the max with z in four (only x / y are kept), the min in four
         float32x2_t maxXY = vdup_n_f32(-1e12f);
@@ -248,8 +248,8 @@ void* BuildTubeE03350(MoverE03350* mover, const AudioVec3* upIn, void* material,
     out.mArray.mCount = 0;
     out.mArray.mCapacity = 0;
     out.mArray.mData = nullptr;
-    BuildPartsE03350(&verts, &quads, &out, &parts);
+    BuildParts(&verts, &quads, &out, &parts);
     void* mesh = operator new(0x50, "NA(0)", nullptr);
-    CtorMeshE03350(mesh, &verts, &out, &parts, &materials);
+    CtorMesh(mesh, &verts, &out, &parts, &materials);
     return mesh;
 }

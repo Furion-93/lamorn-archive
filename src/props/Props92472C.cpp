@@ -1,12 +1,6 @@
-// Property block loader (u16 count, then id, size, value; unknown ids are skipped). Names are
-// guesses.
-#include "game/InputStream.h"
+// Property block loader (u16 count, then id, size, value; unknown ids are skipped). Names are guesses.
+#include "stream/PropertyReaders.h"
 
-struct LooseDataScope;
-struct StreamVec3 {
-    u32 x, y, z;
-};
-void ReadVector3(StreamVec3* out, CInputStream* in);  // 0x710011F49C
 u32 ReadMapped79C590(CInputStream& in) __asm__("Fn_710079C590");
 // appends the entries of a counted list property (shape AppendCount)
 void AppendList924830(void* list, CInputStream* in, const LooseDataScope* scope) __asm__("Fn_7100924830");
@@ -15,8 +9,8 @@ struct Props92472C {
     u8 _00[0x8];
     StreamVec3 mUnk08;  // 0x08
     u8 _14[0x4];
-    u8 mUnk18[0x20];  // 0x18, list
-    u32 mUnk38;  // 0x38
+    u8 mUnk18[0x20];    // 0x18, list
+    u32 mUnk38;         // 0x38
 
     void Load(CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710092472C");  // 0x710092472C
 };
@@ -33,7 +27,7 @@ void Props92472C::Load(CInputStream& in, const LooseDataScope& scope) {
         case 0x6DFC83C5:
             {
                 StreamVec3 value;
-                ReadVector3(&value, &in);
+                ReadVec3(&value, in);
                 mUnk08 = value;
             }
             break;

@@ -2,29 +2,29 @@
 // listeners (member function delegates) when the result changes. Names are guesses.
 #include "types.h"
 
-struct MaskListener54C2B8;
-typedef void (MaskListener54C2B8::*MaskFn54C2B8)(void* arg, u32 mask);
+struct MaskListener;
+typedef void (MaskListener::*MaskFn)(void* arg, u32 mask);
 
-struct MaskListenerNode54C2B8 {
+struct MaskListenerNode {
     u8 unk00[0x10];
-    MaskListenerNode54C2B8* mNext;  // 0x10
-    MaskListener54C2B8* mObj;       // 0x18
-    MaskFn54C2B8 mFn;               // 0x20
+    MaskListenerNode* mNext;  // 0x10
+    MaskListener* mObj;       // 0x18
+    MaskFn mFn;               // 0x20
 };
 
-struct MaskOwner54C2B8 {
+struct MaskOwner {
     u8 unk000[0x438];
-    MaskListenerNode54C2B8* mListeners;  // 0x438
+    MaskListenerNode* mListeners;  // 0x438
     u8 unk440[0x10];
     u32 mMask;           // 0x450
     u32 mMasks[10];      // 0x454
     u8 mEnabled[10];     // 0x47C
 };
 
-void UpdateMask54C2B8(MaskOwner54C2B8* o, void* arg);  // 0x710054C2B8
+void UpdateMask(MaskOwner* o, void* arg) __asm__("_Z16UpdateMask54C2B8P15MaskOwner54C2B8Pv");  // 0x710054C2B8
 
 // 0x710054C2B8
-[[gnu::cold]] void UpdateMask54C2B8(MaskOwner54C2B8* o, void* arg) {
+[[gnu::cold]] void UpdateMask(MaskOwner* o, void* arg) {
     u8 e0 = o->mEnabled[0];
     u32 m0 = o->mMasks[0];
     u32 mask = e0 ? m0 & 7 : 7;
@@ -57,12 +57,12 @@ void UpdateMask54C2B8(MaskOwner54C2B8* o, void* arg);  // 0x710054C2B8
     mask &= e9 ? m9 : 0xFFFFFFFF;
     if (o->mMask == mask)
         return;
-    MaskListenerNode54C2B8* n = o->mListeners;
+    MaskListenerNode* n = o->mListeners;
     o->mMask = mask;
     if (!n)
         return;
     do {
-        MaskListenerNode54C2B8* next = n->mNext;
+        MaskListenerNode* next = n->mNext;
         (n->mObj->*n->mFn)(arg, mask);
         n = next;
     } while (n);

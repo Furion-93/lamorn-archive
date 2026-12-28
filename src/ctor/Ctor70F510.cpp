@@ -1,5 +1,7 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "unk/ParamSet.h"
+#include "game/EntityLookup.h"
 #include "util/RawMemory.h"
 
 struct Floats4f {
@@ -22,97 +24,47 @@ struct Arg1_70F510 {
     u64 mUnk6F02B8;  // 0x6F02B8
 };
 
-u64 Fn_710070F510(Obj70F510* self, Arg1_70F510* a1) __asm__("Fn_710070F510");
+void Fn_710070F510(Obj70F510* self, Arg1_70F510* a1) __asm__("Fn_710070F510");
 
 // 0x710070F510
-u64 Fn_710070F510(Obj70F510* self, Arg1_70F510* a1) {
+void Fn_710070F510(Obj70F510* self, Arg1_70F510* a1) {  // hot
     u32 v0 = self->mUnk88;
     u64 m24;
-    u64 m4;
-    u64 m20;
-    if ((u32)(v0 + 1) == 0) {
-        m4 = (u64)self;  // warm 1
-        goto tail0;  // warm 1
-    }
+    if (v0 == 0xFFFFFFFF)
+        goto none;
     {
-        u8* t1 = (u8*)((u64)((u64)a1 + (((u32)v0 & 0x1FFFFu) << 4)));
-        u8* t2 = (u8*)((u64)(t1) + 0x570160ull);
-        u64 v1 = At<u64>(t2, 0);
-        if (v1 == 0) {
-            m4 = (u64)self;  // cold
-            goto tail0;  // cold
-        }
-        if (At<u32>(v1, 0x18) != v0) {
-            m4 = (u64)self;  // cold
-            goto tail0;  // cold
-        }
-        if ((At<u8>(v1, 0x1C) & 6) != 2) {
-            m4 = (u64)self;  // cold
-            goto tail0;  // cold
-        }
-        u64 r0 = ((u64 (*)(u64))VtableEntry(v1, 0x10))(v1);
-        if ((u32)r0 != 0x21C57D2Bu) {
-            m4 = r0;  // cold
-            goto tail0;  // cold
-        }
+        u64 v1 = (u64)((EntityWorld*)a1)->mEntries[v0 & 0x1FFFF].mEntity;
+        if (v1 == 0)
+            goto none;
+        if (At<u32>(v1, 0x18) != v0)
+            goto none;
+        if ((At<u8>(v1, 0x1C) & 6) != 2)
+            goto none;
+        if ((u32)(((EntityBase*)v1)->GetTypeId()) != 0x21C57D2B)
+            goto none;
         m24 = v1;
-        m20 = r0;
-        goto tail2;
+        goto found;
     }
-    tail0:;
-    {
-        m24 = 0;
-        m20 = m4;
-    }
-    tail2:;
+none:
+    m24 = 0;
+found:
     u64 v6 = a1->mUnk6F02B8;
-    if (v6 == 0) {
-        goto tail3;  // cold
+    if (v6 == 0)
+        return;
+    u32 v7 = At<u32>(m24, 0x140);
+    if (v7 == 0xFFFFFFFF)
+        return;
+    u64 v8 = ((u64*)v6)[((u64)v7 & 0x7FF) + 2];
+    if (v8 == 0 || At<u32>(v8, 0) != v7 || self->mUnkD0 != 0)
+        return;
+    Fn_71006F8AC8((u8*)self + 0xD0, (u8*)v8 + 0x198);
+    u64 v11 = a1->mUnk6F02B8;
+    u64 m38;
+    if (v11 == 0) {
+        EnsureRecords(a1);  // warm 1
+        m38 = a1->mUnk6F02B8;  // warm 1
     } else {
-        u32 v7 = At<u32>(m24, 0x140);
-        if ((u32)(v7 + 1) == 0) {
-            goto tail3;  // cold
-        } else {
-            u8* t5 = (u8*)((u64)&((u64*)(v6))[((u64)v7 & 0x7FFull)]);
-            u64 v8 = At<u64>(t5, 0x10);
-            if (v8 == 0) {
-                goto tail3;  // cold
-            } else {
-                if (At<u32>(v8, 0) != v7) {
-                    goto tail3;  // cold
-                } else {
-                    if (self->mUnkD0 != 0) {
-                        goto tail3;  // cold
-                    } else {
-                        Fn_71006F8AC8((u8*)self + 0xD0, (u8*)v8 + 0x198);
-                        u64 v11 = a1->mUnk6F02B8;
-                        u64 m38;
-                        f32 m32;
-                        f32 m33;
-                        f32 m34;
-                        f32 m35;
-                        if (v11 == 0) {
-                            Floats4f r2 = EnsureRecords(a1);  // cold
-                            m38 = a1->mUnk6F02B8;  // cold
-                            m32 = r2.f0;  // cold
-                            m33 = r2.f1;  // cold
-                            m34 = r2.f2;  // cold
-                            m35 = r2.f3;  // cold
-                        } else {
-                            m38 = v11;
-                            m32 = 0.0f;
-                            m33 = 0.0f;
-                            m34 = 0.0f;
-                            m35 = 0.0f;
-                        }
-                        return Holder56B2AC_SetRes(v8, m38 + 0x4110ull);
-                    }
-                }
-            }
-        }
+        m38 = v11;
     }
-    tail3:;
-    {
-        return m20;
-    }
+    Holder56B2AC_SetRes(v8, m38 + 0x4110);
 }

@@ -2,7 +2,7 @@
 // 0x7F and a 0xFF terminator. Names are guesses.
 #include "main/Module.h"
 
-struct BlockE67E78 {
+struct Block {
     f32 mScale;       // 0x00
     f32 mValues[4];   // 0x04
     u8 mFlags : 6;    // 0x14
@@ -11,11 +11,11 @@ struct BlockE67E78 {
     u16 mEnd;         // 0x118
 };
 
-void InitE67E78(BlockE67E78* self);  // 0x7100E67E78
+void InitE67E78(Block* self) __asm__("_Z10InitE67E78P11BlockE67E78");  // 0x7100E67E78
 
 // m: the memset arguments are set in another order (scheduling only)
 // 0x7100E67E78
-void InitE67E78(BlockE67E78* self) {
+void InitE67E78(Block* self) {
     self->mScale = 1.0f;
     self->mValues[0] = 0.0f;
     self->mValues[1] = 0.0f;

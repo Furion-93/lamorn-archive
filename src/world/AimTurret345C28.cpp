@@ -32,7 +32,7 @@ extern const f32 kHeightPartSize[3] __asm__("g_71013BF500");  // 0x71013BF500, 6
 f32 Smooth(CameraFilter* filter, f32 value) __asm__("Fn_71003472D0");  // 0x71003472D0
 f32 YawOf(const AudioVec3* dir) __asm__("Fn_710069F440");              // 0x710069F440
 AudioVec3 RotateToward(const AudioVec3* from, const AudioVec3* to, const f32* maxAngle)
-    __asm__("_Z20RotateToward26FD54PK9AudioVec3S1_PKf");  // 0x710026FD54
+    __asm__("_Z18RotateToward26FD54PK9AudioVec3S1_PKf");  // 0x710026FD54
 
 void UpdateBikeView(BikeCameraView* self, const AudioVec3* player, const AudioVec3* groundNormal, u32 unused,
                     u32 hasInput, f32 stickX, f32 stickY, f32 extraTurn, f32 unusedTurn, f32 sensitivity,

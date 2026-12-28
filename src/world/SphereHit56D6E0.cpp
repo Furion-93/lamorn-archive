@@ -15,19 +15,19 @@ struct Transform {
     u8 _00[0x3C];
     Vec3 mPos;  // 0x3C
 };
-struct Params56D6E0 {
+struct Params {
     u8 _00[0x38];
     Transform* mTransform;  // 0x38
 };
-struct Tuning56D6E0 {
+struct Tuning {
     u8 _000[0xDA8];
     f32 mHeight;  // 0xDA8
 };
-struct Owner56D6E0 {
+struct Owner {
     u8 _000[0x20];
-    Params56D6E0* mParams;  // 0x20
+    Params* mParams;  // 0x20
     u8 _028[0x30 - 0x28];
-    Tuning56D6E0* mTuning;  // 0x30
+    Tuning* mTuning;  // 0x30
     u8 _038[0xF98 - 0x38];
     u64 mBodyGroups;  // 0xF98
     u8 _FA0[0xFA8 - 0xFA0];
@@ -46,10 +46,10 @@ bool IsFlatEnough(const Vec3* normal) __asm__("Fn_710056D9D0");  // 0x710056D9D0
     return contact->mNormal.y > kMinFloorUp;
 }
 
-bool SphereHit56D6E0(Owner56D6E0* owner, GameWorld* world, f32 distance) __asm__("fn_710056D6E0");
+bool SphereHit(Owner* owner, GameWorld* world, f32 distance) __asm__("fn_710056D6E0");
 
 // 0x710056D6E0
-bool SphereHit56D6E0(Owner56D6E0* owner, GameWorld* world, f32 distance) {  // hot
+bool SphereHit(Owner* owner, GameWorld* world, f32 distance) {  // hot
     TestSphere sphere;
     CastResult result;
     f32 height = owner->mTuning->mHeight;

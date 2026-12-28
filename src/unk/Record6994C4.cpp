@@ -2,15 +2,15 @@
 // value, a second scale and a pointer, the rest cleared. Names are guesses.
 #include "types.h"
 
-extern u8 gRecordBaseVtbl6994C4[] __asm__("g_71017867A8");
-extern u8 gRecordVtbl6994C4[] __asm__("g_7101787640");
+extern u8 gRecordBaseVtbl[] __asm__("g_71017867A8");
+extern u8 gRecordVtbl[] __asm__("g_7101787640");
 
 struct Pair6994C4 {
     u64 a;
     u64 b;
 };
 
-struct RecordBase6994C4 {
+struct RecordBase {
     void* mVtbl;     // 0x00
     u16 mMask;       // 0x08
     u8 mFlag0A;      // 0x0A
@@ -19,10 +19,11 @@ struct RecordBase6994C4 {
     f32 mScale;      // 0x14
     Pair6994C4 mValue;   // 0x18
 
-    RecordBase6994C4(u32 key, const Pair6994C4* value) : mVtbl(gRecordBaseVtbl6994C4), mMask(0xFF), mFlag0A(0), mIndex(-1), mKey(key), mScale(1.0f), mValue(*value) {}
+    RecordBase(u32 key, const Pair6994C4* value)
+        : mVtbl(gRecordBaseVtbl), mMask(0xFF), mFlag0A(0), mIndex(-1), mKey(key), mScale(1.0f), mValue(*value) {}
 };
 
-struct Record6994C4 : RecordBase6994C4 {
+struct Record6994C4 : RecordBase {
     u8 mFlag28;          // 0x28
     f32 mScale2;         // 0x2C
     u64 m30;             // 0x30
@@ -39,8 +40,8 @@ struct Record6994C4 : RecordBase6994C4 {
 };
 
 // 0x71006994C4
-Record6994C4::Record6994C4(u32 key, const Pair6994C4* value, void* owner) : RecordBase6994C4(key, value) {
-    mVtbl = gRecordVtbl6994C4;
+Record6994C4::Record6994C4(u32 key, const Pair6994C4* value, void* owner) : RecordBase(key, value) {
+    mVtbl = gRecordVtbl;
     mFlag28 = 0;
     mScale2 = 1.0f;
     m30 = 0;

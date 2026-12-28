@@ -20,7 +20,7 @@ struct List35E700 {
     Node35E700* mTail;  // 0x08
     u64 mCount;         // 0x10
 
-    Iter35E700 Remove(Node35E700* node);  // 0x710035E700
+    Iter35E700 Remove(Node35E700* node) __asm__("_ZN10List35E7006RemoveEP10Node35E700");  // 0x710035E700
 };
 
 // m: the original reloads node->mNext after the prev->next store (load forwarding, see docs/compiler.md).
@@ -44,22 +44,22 @@ Iter35E700 List35E700::Remove(Node35E700* node) {  // hot
 }
 
 // --- the same with the links at +0 / +8, taking and returning an iterator {node, list}
-struct Node40A624 {
-    Node40A624* mPrev;  // 0x00
-    Node40A624* mNext;  // 0x08
+struct Node {
+    Node* mPrev;  // 0x00
+    Node* mNext;  // 0x08
 };
 
 struct List40A624;
 
 struct Iter40A624 {
-    Node40A624* mNode;
+    Node* mNode;
     List40A624* mList;
 };
 
 struct List40A624 {
-    Node40A624* mHead;  // 0x00
-    Node40A624* mTail;  // 0x08
-    u64 mCount;         // 0x10
+    Node* mHead;  // 0x00
+    Node* mTail;  // 0x08
+    u64 mCount;   // 0x10
 
     Iter40A624 Erase(const Iter40A624* it);  // 0x710040A624
 };
@@ -67,8 +67,8 @@ struct List40A624 {
 // M: load forwarding as above, and the null-node block sits after the link updates.
 // 0x710040A624
 Iter40A624 List40A624::Erase(const Iter40A624* it) {  // hot 10000
-    Node40A624* node = it->mNode;
-    Node40A624* next = nullptr;  // warm 1
+    Node* node = it->mNode;
+    Node* next = nullptr;  // warm 1
     if (node)
         next = node->mNext;
     if (mHead == node)

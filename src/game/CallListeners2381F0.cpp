@@ -1,29 +1,29 @@
 // Calls every listener of a singly linked list (member function delegates). Names are guesses.
 #include "types.h"
 
-struct Listener2381F0;
-typedef void (Listener2381F0::*ListenerFn2381F0)();
+struct Listener;
+typedef void (Listener::*ListenerFn)();
 
-struct ListenerNode2381F0 {
+struct ListenerNode {
     u8 unk00[0x10];
-    ListenerNode2381F0* mNext;  // 0x10
-    Listener2381F0* mObj;       // 0x18
-    ListenerFn2381F0 mFn;       // 0x20
+    ListenerNode* mNext;  // 0x10
+    Listener* mObj;       // 0x18
+    ListenerFn mFn;       // 0x20
 };
 
-struct ListenerList2381F0 {
-    ListenerNode2381F0* mHead;
+struct ListenerList {
+    ListenerNode* mHead;
 };
 
-void CallListeners2381F0(ListenerList2381F0* list);  // 0x71002381F0
+void CallListeners(ListenerList* list) __asm__("_Z19CallListeners2381F0P18ListenerList2381F0");  // 0x71002381F0
 
 // 0x71002381F0
-[[gnu::cold]] void CallListeners2381F0(ListenerList2381F0* list) {
-    ListenerNode2381F0* n = list->mHead;
+[[gnu::cold]] void CallListeners(ListenerList* list) {
+    ListenerNode* n = list->mHead;
     if (!n)
         return;
     do {
-        ListenerNode2381F0* next = n->mNext;
+        ListenerNode* next = n->mNext;
         (n->mObj->*n->mFn)();
         n = next;
     } while (n);

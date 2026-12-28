@@ -17,14 +17,14 @@ bool Handles8B0480::AnySet() const {
 }
 
 // --- 0x71008E6000: (z, y, x, 1)
-struct Vec4f8E6000 {
+struct Vec4f {
     f32 x, y, z, w;
 };
 
-Vec4f8E6000 Reversed8E6000(f32 x, f32 y, f32 z);  // 0x71008E6000
+Vec4f Reversed(f32 x, f32 y, f32 z) __asm__("_Z14Reversed8E6000fff");  // 0x71008E6000
 
 // 0x71008E6000
-Vec4f8E6000 Reversed8E6000(f32 x, f32 y, f32 z) {
+Vec4f Reversed(f32 x, f32 y, f32 z) {
     return {z, y, x, 1.0f};
 }
 
@@ -84,13 +84,13 @@ struct SectionsBA9A04 {
     void AddHeader();  // 0x7100BA9A04
 };
 
-void MeasureSectionsBA9A04(SectionsBA9A04* s) __asm__("_Z21MeasureSections5788B8P11Sections578");
+void MeasureSections(SectionsBA9A04* s) __asm__("_Z21MeasureSections5788B8P11Sections578");
 
 // 0x7100BA9A04
 void SectionsBA9A04::AddHeader() {
     mHeader = 0x60;
     mSize += 0x60;
-    MeasureSectionsBA9A04(this);
+    MeasureSections(this);
 }
 
 struct LayoutBA9A40 {
@@ -101,13 +101,13 @@ struct LayoutBA9A40 {
     void AddHeader();  // 0x7100BA9A40
 };
 
-void UpdateLayoutBA9A40(LayoutBA9A40* l) __asm__("_Z18UpdateLayout59AEE4P12Layout59AEE4");
+void UpdateLayout(LayoutBA9A40* l) __asm__("_Z18UpdateLayout59AEE4P12Layout59AEE4");
 
 // 0x7100BA9A40
 void LayoutBA9A40::AddHeader() {
     mHeader = 0x30;
     mSize += 0x30;
-    UpdateLayoutBA9A40(this);
+    UpdateLayout(this);
 }
 
 // --- 0x7100BEAF40: send state 0x25E0FECF of the component at +0x10
@@ -125,7 +125,7 @@ void SenderBEAF40::Send() {
 }
 
 // --- 0x7100D5A89C: {a, the default at 0x710182EFB0, b}
-extern u32 gDefaultD5A89C __asm__("g_710182EFB0");
+extern u32 gDefault __asm__("g_710182EFB0");
 
 struct TripleD5A89C {
     u32 mA;        // 0x00
@@ -137,19 +137,19 @@ struct TripleD5A89C {
 
 // 0x7100D5A89C
 TripleD5A89C::TripleD5A89C(u32 a, u32 b) {
-    mDefault = gDefaultD5A89C;
+    mDefault = gDefault;
     mA = a;
     mB = b;
 }
 
 // --- 0x7100D8BF00: a table value by a signed 8-bit index
-extern const u32 kTableD8BF00[] __asm__("g_71013BE380");
+extern const u32 kTable[] __asm__("g_71013BE380");
 
-u32 TableValueD8BF00(s8 index);  // 0x7100D8BF00
+u32 TableValue(s8 index) __asm__("_Z16TableValueD8BF00a");  // 0x7100D8BF00
 
 // 0x7100D8BF00
-u32 TableValueD8BF00(s8 index) {
-    return kTableD8BF00[index];
+u32 TableValue(s8 index) {
+    return kTable[index];
 }
 
 // --- 0x7100DA23B4: copy the 0x28-byte body (after 8 bytes) into another object

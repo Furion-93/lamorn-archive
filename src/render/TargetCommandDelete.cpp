@@ -1,41 +1,42 @@
-// Deleting destructors (D0) of render commands that hold one counted reference: the vtable is
-// reset, the reference released and the entry handed back to the render ring. Each translation unit
-// that uses the command has its own copy. Names are guesses.
+// Deleting destructors (D0) of the render commands that hold one reference: the one with a render target
+// (render/RenderTarget.h) and the scene command of kind 1 (render/SceneCommand.h). The entry goes back to the ring.
+// Each translation unit that uses a command has its own copy. Names are guesses.
 #include "render/RenderQueue.h"
 #include "util/RefCounted.h"
 
 extern u8 gTargetCommandVtbl[] __asm__("g_7101775518");  // 0x7101775518
-extern u8 gCommandVtblDAA5DC[] __asm__("g_7101784178");  // 0x7101784178
+extern u8 gSceneCommand1Vtbl[] __asm__("g_7101784178");  // 0x7101784178
 
 // the render ring pointer, reached directly in these translation units (not through the GOT) and
 // with no known alignment (adrp + add, then the load)
 extern u8 gRenderRingLocal[] __asm__("gRenderRing");  // 0x710182CAF0
 
-struct RefHolder {
-    void* mVtbl;                 // 0x00
+struct CommandWithRef {
+    void* mVtable;       // 0x00
     u8 _08[0x10];
-    RefCounted* mRef;            // 0x18
+    RefCounted* mOwner;  // 0x18, of the reference
 };
 
-void DeleteTargetCommandD53018(RefHolder* self);  // 0x7100D53018
-void DeleteCommandDAA5DC(RefHolder* self);        // 0x7100DAA5DC
+// profile: _ZL13DeleteCommandP14CommandWithRefPh
+[[gnu::always_inline]] static inline void DeleteCommand(CommandWithRef* self, u8* vtable) {  // hot 100000
+    self->mVtable = vtable;
+    if (__atomic_sub_fetch(&self->mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        self->mOwner->Destroy();  // cold
+    u32 size = ((u32*)self)[-1];
+    __atomic_store_n(&(*(RenderRing**)gRenderRingLocal)->mRead, size + (u8*)self, __ATOMIC_RELEASE);
+}
+
+void DeleteTargetCommand(CommandWithRef* self) __asm__("_Z25DeleteTargetCommandD53018P9RefHolder");
+void DeleteSceneCommand1(CommandWithRef* self) __asm__("_Z19DeleteCommandDAA5DCP9RefHolder");
 
 // M: scheduling only: the ring pointer is loaded before the new read position is computed
 // 0x7100D53018
-void DeleteTargetCommandD53018(RefHolder* self) {  // hot 100000
-    self->mVtbl = gTargetCommandVtbl;
-    if (__atomic_sub_fetch(&self->mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
-        self->mRef->Destroy();  // cold
-    __atomic_store_n(&(*(RenderRing**)gRenderRingLocal)->mRead, ((u32*)self)[-1] + (u8*)self,
-                     __ATOMIC_RELEASE);
+void DeleteTargetCommand(CommandWithRef* self) {  // hot 100000
+    DeleteCommand(self, gTargetCommandVtbl);
 }
 
-// M: scheduling only (as DeleteTargetCommandD53018)
+// M: scheduling only (as DeleteTargetCommand)
 // 0x7100DAA5DC
-void DeleteCommandDAA5DC(RefHolder* self) {  // hot 100000
-    self->mVtbl = gCommandVtblDAA5DC;
-    if (__atomic_sub_fetch(&self->mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
-        self->mRef->Destroy();  // cold
-    __atomic_store_n(&(*(RenderRing**)gRenderRingLocal)->mRead, ((u32*)self)[-1] + (u8*)self,
-                     __ATOMIC_RELEASE);
+void DeleteSceneCommand1(CommandWithRef* self) {  // hot 100000
+    DeleteCommand(self, gSceneCommand1Vtbl);
 }

@@ -4,12 +4,12 @@
 #include "stream/ReadHot.h"
 
 AllocSize Fn_71006FA698(CInputStream& in) __asm__("Fn_71006FA698");
-AllocSize Fn_7100941068(CInputStream& in) __asm__("Fn_7100941068");
+AllocSize MeasureProps941068(CInputStream& in) __asm__("Fn_7100941068");
 
-AllocSize Fn_7100940F54(CInputStream& in) __asm__("Fn_7100940F54");
+AllocSize MeasureProps940F54(CInputStream& in) __asm__("Fn_7100940F54");
 
 // 0x7100940F54
-[[gnu::cold]] AllocSize Fn_7100940F54(CInputStream& in) {  // hot 1000
+[[gnu::cold]] AllocSize MeasureProps940F54(CInputStream& in) {  // hot 1000
     AllocSize acc = {1, 0};
     AllocSize r;
 #pragma nounroll
@@ -20,29 +20,25 @@ AllocSize Fn_7100940F54(CInputStream& in) __asm__("Fn_7100940F54");
         case 0xDAA50E07:
             r = Fn_71006FA698(in);  // count 10000
             if (r.mSize != 0) {  // count 10000
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+                acc.Add(r);  // fold  // cold
             }
             break;  // count 10000
         case 0xC26117E7:
-            r = Fn_7100941068(in);  // count 10000
+            r = MeasureProps941068(in);  // count 10000
             if (r.mSize != 0) {  // count 10000
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+                acc.Add(r);  // fold  // cold
             }
             break;  // count 10000
         case 0x3E8D48D5:
-            r = Fn_7100941068(in);  // count 10000
+            r = MeasureProps941068(in);  // count 10000
             if (r.mSize != 0) {  // count 10000
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+                acc.Add(r);  // fold  // cold
             }
             break;  // count 10000
         case 0x61C48CE4:
-            r = Fn_7100941068(in);  // count 10000
+            r = MeasureProps941068(in);  // count 10000
             if (r.mSize != 0) {  // count 10000
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+                acc.Add(r);  // fold  // cold
             }
             break;  // count 10000
         default:

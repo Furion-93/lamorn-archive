@@ -41,7 +41,11 @@ struct Row {
 struct Prompt {
     std::string button, text;  // "A", "Select": in the last line
 };
-void Choose(const std::string& title, const std::vector<Row>& rows, const std::vector<Prompt>& prompts);
+struct Fact {
+    std::string name, value;  // a line between the title and the list
+    int tone = 0;             // of the value: 1 good, -1 bad
+};
+void Choose(const std::string& title, const std::vector<Row>& rows, const std::vector<Prompt>& prompts, const std::vector<Fact>& facts = {});
 constexpr int kNoAnswer = -1, kLater = -2;
 int Answer();         // the row that was taken or kLater, once; kNoAnswer: none (yet)
 bool Choosing();      // it is open, or about to be

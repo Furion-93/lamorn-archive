@@ -2,22 +2,22 @@
 // Names are guesses.
 #include "types.h"
 
-struct Target12A67C4 {
+struct Target {
     u8 mUnk00[0x3C];
     f32 mPos[3];  // 0x3C
 };
 
-struct TargetRef12A67C4 {
+struct TargetRef {
     u8 mUnk00[0x38];
-    Target12A67C4* mTarget;  // 0x38
+    Target* mTarget;  // 0x38
 };
 
 struct Checker12A67C4 {
     u8 mUnk00[0x20];
-    TargetRef12A67C4* mRef;  // 0x20
+    TargetRef* mRef;  // 0x20
     u8 mUnk28[0x20];
-    f32 mPoint[3];           // 0x48
-    u8 mActive;              // 0x54
+    f32 mPoint[3];    // 0x48
+    u8 mActive;       // 0x54
 
     bool IsNear();  // 0x71012A67C4
 };

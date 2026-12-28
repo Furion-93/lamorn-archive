@@ -3,16 +3,12 @@
 #include "stream/ReadHot.h"
 
 struct LooseDataScope;
-void Fn_71005BA474(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71005BA474");
-
-struct Blob128 {
-    u8 mData[128];
-};
+void ReadProps5BA474(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71005BA474");
 
 struct Props5496B4 {
-    Blob128 mUnk00;  // 0x00
-    bool mUnk80;  // 0x80
-    bool mUnk81;  // 0x81
+    u8 mStruct[0x80];  // 0x00
+    bool mUnk80;       // 0x80
+    bool mUnk81;       // 0x81
 };
 
 void ReadProps5496B4(Props5496B4* p, CInputStream& in, const LooseDataScope& scope);
@@ -24,8 +20,8 @@ void ReadProps5496B4(Props5496B4* p, CInputStream& in, const LooseDataScope& sco
         u32 id = ReadLongHot(in);
         u16 size = ReadShortHot(in);
         switch (id) {
-        case 0x3001F643:
-            Fn_71005BA474(&p->mUnk00, in, scope);
+        case 0x3001F643:  // 4fe57689.Struct
+            ReadProps5BA474(&p->mStruct, in, scope);
             break;
         case 0x55072300:
             p->mUnk80 = ReadBoolHot(in);

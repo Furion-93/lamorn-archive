@@ -2,21 +2,21 @@
 #include "util/RefCounted.h"
 #include "util/Opaque.h"
 
-struct RefItem8FF420 {
+struct RefItem {
     u64 mKey;
     TRef<RefCounted> mRef;  // 0x08
 };
 
-struct RefItems8FF420 {
-    s32 mCount;               // 0x00
-    RefItem8FF420 mItems[1];  // 0x08
+struct RefItems {
+    s32 mCount;         // 0x00
+    RefItem mItems[1];  // 0x08
 };
 
-void ClearRefItems8FF420(RefItems8FF420* self);  // 0x71008FF420
+void ClearRefItems(RefItems* self) __asm__("_Z19ClearRefItems8FF420P14RefItems8FF420");  // 0x71008FF420
 
 // 0x71008FF420
-void ClearRefItems8FF420(RefItems8FF420* self) {  // hot 10000
-    RefItem8FF420* items = Opaque(self->mItems);
+void ClearRefItems(RefItems* self) {  // hot 10000
+    RefItem* items = Opaque(self->mItems);
 #pragma nounroll
     for (s64 i = 0; i < self->mCount; i++) {
         TRef<RefCounted>& ref = items[i].mRef;

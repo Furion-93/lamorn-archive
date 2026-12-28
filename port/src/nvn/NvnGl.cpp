@@ -2685,6 +2685,7 @@ struct LinkJob {
     std::atomic<GLuint> id{0};
     std::vector<GLuint> shaders;
     bool cached = false, linked = false;
+    size_t bytes = 0;  // of the file it came from
     std::unordered_map<std::string, GLint> locations;  // of all uniforms and blocks (AskNames)
     bool allNames = false;
     std::atomic<bool> wanted{false}, effect{false};  // HurryLink
@@ -3222,7 +3223,8 @@ std::string ProgramCacheKey(uint64_t variant, bool feedbackPosition, const std::
     return name;
 }
 
-bool LoadProgramBinary(GLuint id, const std::string& file, bool used = true) {
+constexpr uint32_t kVulkanBlob = 0x564B;  // the format src/vk gives its programs
+bool LoadProgramBinary(GLuint id, const std::string& file, bool used = true, size_t* bytes = nullptr) {
     HitchTimer hitch(kHitchBinary);
     std::ifstream in(port::HostPath(file), std::ios::binary | std::ios::ate);
     if (!in) return false;
@@ -3231,6 +3233,7 @@ bool LoadProgramBinary(GLuint id, const std::string& file, bool used = true) {
     in.seekg(0);
     uint32_t fmt = 0;
     in.read(reinterpret_cast<char*>(&fmt), sizeof(fmt));
+    if ((fmt == kVulkanBlob) != gVulkan) return false;  // of the other renderer: both keep theirs in this folder
     std::vector<char> blob((size_t)size - sizeof(fmt));
     in.read(blob.data(), (std::streamsize)blob.size());
     if (!in) return false;
@@ -3240,6 +3243,7 @@ bool LoadProgramBinary(GLuint id, const std::string& file, bool used = true) {
     glr.GetProgramiv(id, GL_LINK_STATUS, &linked);
     if (!linked) port::LogOnce("gl-cache-rejected", "gl: cached program %s rejected by the driver, linking again", file.c_str());
     else if (used) MarkCacheFileUsed(port::HostPath(file), CacheClock());
+    if (bytes) *bytes = blob.size();
     return linked != 0;
 }
 
@@ -3253,7 +3257,15 @@ size_t gSharedIdle = 0;
 std::atomic<uint64_t> gSharedHits{0};
 int gShareOn = -1;  // -1: MP4_GL_SHARE (default on); gl::SetSharedPrograms
 constexpr size_t kIdlePrograms = 6000;
-constexpr size_t kPreload = 4000;  // the newest of the binary cache; some 80 KB each
+constexpr size_t kPreload = 4000;  // OpenGL: the newest of the binary cache; some 80 KB each
+size_t gPreloaded = 0;             // programs that came ahead
+// Vulkan: as much of the cache as this computer's memory has room for (MP4_GL_PRELOAD_MB). A program is there in 1.6 ms of a
+// thread, one that has to be looked for when a room needs it comes too late for the first images
+int PreloadSet() {  // also with a software renderer (tests)
+    static const int mb = EnvInt("MP4_GL_PRELOAD_MB", -1);
+    return mb;
+}
+size_t PreloadBytes() { return (size_t)(PreloadSet() >= 0 ? PreloadSet() : std::clamp(SDL_GetSystemRAM() / 16, 512, 1024)) << 20; }
 // A software renderer keeps the machine code of every program in this process (some MB each): 1000 programs loaded
 // ahead took 2 GB, and a level that needs 12 GB was killed for lack of memory. There only a few stay, none come ahead.
 constexpr size_t kIdleProgramsSoftware = 64;
@@ -3281,7 +3293,7 @@ void ReleaseShared(SharedProgram* s) {
 }
 
 void DropIdlePrograms() {  // GL thread, once per present
-    const size_t limit = gSoftwareRenderer ? kIdleProgramsSoftware : kIdlePrograms;
+    const size_t limit = gSoftwareRenderer ? kIdleProgramsSoftware + gPreloaded : std::max(kIdlePrograms, gPreloaded + 2000);
     if (gSharedIdle <= limit) return;
     std::vector<std::pair<uint64_t, const std::string*>> idle;
     for (const auto& [key, s] : gShared)
@@ -3316,7 +3328,7 @@ size_t LinksOpen() { return gLinkJobs.size(); }
 void PreloadPrograms() {  // GL thread, once per present
     static std::vector<std::string> files;  // the next one at the end
     static bool listed = false;
-    if (gMode != Mode::Sdl || !gPrewarmOn || PrewarmMs() <= 0 || !Sharing() || (listed && files.empty()) || gSoftwareRenderer) return;
+    if (gMode != Mode::Sdl || !gPrewarmOn || PrewarmMs() <= 0 || !Sharing() || (listed && files.empty()) || (gSoftwareRenderer && PreloadSet() <= 0)) return;
     const std::string& dir = ProgramCacheDir();
     if (!listed) {
         listed = true;
@@ -3326,9 +3338,9 @@ void PreloadPrograms() {  // GL thread, once per present
         for (std::filesystem::directory_iterator it(port::HostPath(dir), ec), end; !ec && it != end; it.increment(ec))
             if (it->path().extension() == ".bin") all.push_back({it->last_write_time(bad), it->path().filename().string()});
         std::sort(all.begin(), all.end());
-        if (all.size() > kPreload) all.erase(all.begin(), all.end() - kPreload);
+        if (!gVulkan && all.size() > kPreload) all.erase(all.begin(), all.end() - kPreload);
         for (auto& [time, name] : all) files.push_back(std::move(name));
-        port::Log("gl: %zu programs of the shader cache are loaded ahead", files.size());
+        if (!gVulkan) port::Log("gl: %zu programs of the shader cache are loaded ahead", files.size());  // else the link thread knows
     }
     if (LinksInBackground()) {  // all of them, while the thread has nothing else to do
         std::lock_guard<std::mutex> lock(gLinker.mutex);
@@ -6197,6 +6209,7 @@ struct MissingNow {
     std::vector<GLuint> links;     // programs that the driver (or VkShader.cpp) links in threads of its own
 } gMissingNow;
 std::atomic<bool> gMenuOpen{false};    // MenuOpen
+std::atomic<int64_t> gHiddenTill{0};   // HidePicture, SteadyMs
 std::atomic<uint64_t> gSceneRuns{0};  // calls of SceneRuns
 std::atomic<uint64_t> gPicturesHeld{0};
 int64_t SteadyMs() {
@@ -6225,7 +6238,7 @@ bool HoldPicture() {
         if (since && now - since >= 100 && lines < kMaxLines && ++lines)
             port::Log("gl: the picture stood still for %d ms, up to %d objects had no program yet, %d still have none", (int)(now - since), most, missing.draws);
         since = 0, most = 0;
-        if (gVulkan) vk::ForgetMissing();
+        if (gVulkan) vk::ForgetMissing(), vk::AllAtOnce(LoadingScreen());
         return false;
     };
     if (!missing.draws || gHoldLinks || LoadingScreen()) return show();
@@ -6236,6 +6249,7 @@ bool HoldPicture() {
     }
     HitchTimer hitch(kHitchHold, (uint64_t)missing.draws);
     if (!since) since = now;
+    if (gVulkan) vk::AllAtOnce(true);
     most = std::max(most, missing.draws);
     const auto start = std::chrono::steady_clock::now();
     double ms = 0;
@@ -7016,8 +7030,11 @@ void Downsample(const ViewRef& src, const ViewRef& dst) {
 #include "ScreenshotPass.inc"
 #include "QualityPass.inc"
 #include "HudPass.inc"
+#include "SkyPass.inc"
 #include "WeatherPass.inc"
+#include "TrailPass.inc"
 #include "ShaftPass.inc"
+#include "MoodPass.inc"
 #include "MirrorPass.inc"
 #include "AmbientPass.inc"
 
@@ -7111,7 +7128,10 @@ bool Present(const TextureState* ts, const int crop[4], int presentInterval) {
     }
     int dx = r.x, dy = r.y, dw = r.w, dh = r.h;
     glf.Disable(GL_FRAMEBUFFER_SRGB);  // copy the stored bytes as they are
-    if ((PictureChanged() || cw > r.w) && DrawPicture(*t, target, cx, cy, cw, ch, r, DeviceWindowOriginMode() != 0))
+    const bool hidden = SteadyMs() < gHiddenTill.load(std::memory_order_relaxed);
+    if (hidden)
+        ;  // black, as cleared
+    else if ((PictureChanged() || cw > r.w) && DrawPicture(*t, target, cx, cy, cw, ch, r, DeviceWindowOriginMode() != 0))
         ;  // done, with the player's settings or made smaller
     else if (DeviceWindowOriginMode() == 0)  // lower left: memory row 0 is the bottom of the image, as in GL
         glf.BlitNamedFramebuffer(readFbo, target, cx, cy, cx + cw, cy + ch, dx, dy, dx + dw, dy + dh, GL_COLOR_BUFFER_BIT, GL_LINEAR);
@@ -7129,7 +7149,7 @@ bool Present(const TextureState* ts, const int crop[4], int presentInterval) {
             HitchTimer hitch(kHitchSwap, 0);
             if (gSwapHook) gSwapHook(port::GetWindow());
             vk::Swap(swapInterval);
-            vk::KeepAwake(gMenuOpen.load(), gDrawsAsked.load());
+            vk::KeepAwake(gMenuOpen.load() || hidden || LoadingScreen(), gDrawsAsked.load());
             return true;
         }
         std::lock_guard<std::mutex> swap(gSwapMutex);
@@ -7424,6 +7444,7 @@ std::vector<int> QueuedLinks() {
 }
 uint64_t DrawsLeftOut() { return gAsyncSkipped; }
 void MenuOpen(bool open) { gMenuOpen.store(open, std::memory_order_relaxed); }
+void HidePicture(int ms) { gHiddenTill.store(SteadyMs() + ms, std::memory_order_relaxed); }
 void SceneRuns() { gSceneRuns.fetch_add(1, std::memory_order_relaxed); }
 uint64_t PicturesHeld() { return gPicturesHeld; }
 void SetSlowCompile(int ms) { vk::SetSlowCompile(ms); }

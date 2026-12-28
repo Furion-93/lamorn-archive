@@ -3,12 +3,10 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-AllocSize Fn_MeasureValueDescs(CInputStream& in) __asm__("_Z17MeasureValueDescsR12CInputStream");
-
-AllocSize Fn_71008FF634(CInputStream& in) __asm__("Fn_71008FF634");
+AllocSize MeasureProps8FF634(CInputStream& in) __asm__("Fn_71008FF634");
 
 // 0x71008FF634
-[[gnu::cold]] AllocSize Fn_71008FF634(CInputStream& in) {  // hot 1000
+[[gnu::cold]] AllocSize MeasureProps8FF634(CInputStream& in) {  // hot 1000
     AllocSize acc = {1, 0};
     AllocSize r;
 #pragma nounroll
@@ -17,17 +15,15 @@ AllocSize Fn_71008FF634(CInputStream& in) __asm__("Fn_71008FF634");
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0x938138D0:
-            r = Fn_MeasureValueDescs(in);  // count 10000
+            r = MeasureCurve(in);  // count 10000
             if (r.mSize != 0) {  // count 10000
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+                acc.Add(r);  // fold  // cold
             }
             break;  // count 10000
         case 0xF65C6F12:
-            r = Fn_MeasureValueDescs(in);  // count 10000
+            r = MeasureCurve(in);  // count 10000
             if (r.mSize != 0) {  // count 10000
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+                acc.Add(r);  // fold  // cold
             }
             break;  // count 10000
         default:

@@ -5,10 +5,10 @@
 
 class SharedHandle;
 
-extern const void* const kVtable77C084[];  // 0x7101784358
+extern const void* const kVtable[] __asm__("kVtable77C084");  // 0x7101784358
 
-void ReleaseState77C0C0(void* self) __asm__("Fn_710077C0C0");      // 0x710077C0C0
-void DestroyMember5F06F0(void* member) __asm__("Fn_71005F06F0");   // 0x71005F06F0
+void ReleaseState(void* self) __asm__("Fn_710077C0C0");      // 0x710077C0C0
+void DestroyMember(void* member) __asm__("Fn_71005F06F0");   // 0x71005F06F0
 void ReleaseSharedHandle(SharedHandle* h) __asm__("Fn_7100109984");  // 0x7100109984
 
 struct Obj77C084 {
@@ -21,8 +21,8 @@ struct Obj77C084 {
 
 // 0x710077C084
 Obj77C084::~Obj77C084() {
-    mVtable = kVtable77C084;
-    ReleaseState77C0C0(this);
-    DestroyMember5F06F0(mMember);
+    mVtable = kVtable;
+    ReleaseState(this);
+    DestroyMember(mMember);
     ReleaseSharedHandle((SharedHandle*)mHandle);
 }

@@ -1,32 +1,20 @@
 // Property block loader (u16 count, then id, size, value; unknown ids are skipped), written by
 // tools/gen_props.py. Names are guesses.
-#include "stream/ReadHot.h"
+#include "stream/PropertyReaders.h"
 
-struct LooseDataScope;
 void Fn_7100825110(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100825110");
-void Fn_ReadIdGuid16D604(void* out, CInputStream& in) __asm__("_Z16ReadIdGuid16D604P12IdGuid16D604R12CInputStream");
-
-struct Blob1 {
-    u8 mData[1];
-};
-struct Blob20 {
-    u8 mData[20];
-};
-struct Blob32 {
-    u8 mData[32];
-};
 
 struct PropsD12CD4 {
-    Blob20 mUnk00;  // 0x00
-    u8 mPadUnk14[0x4];
-    Blob32 mUnk18;  // 0x18
-    Blob1 mUnk38;  // 0x38
+    IdAndGuid mUnk00;  // 0x00
+    u8 _14[0x4];
+    u8 mUnk18[0x20];   // 0x18
+    u8 mUnk38[0x1];    // 0x38
 };
 
-void Fn_7100D12CD4(PropsD12CD4* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100D12CD4");
+void ReadPropsD12CD4(PropsD12CD4* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100D12CD4");
 
 // 0x7100D12CD4
-[[gnu::cold]] void Fn_7100D12CD4(PropsD12CD4* p, CInputStream& in, const LooseDataScope& scope) {  // hot 1000
+[[gnu::cold]] void ReadPropsD12CD4(PropsD12CD4* p, CInputStream& in, const LooseDataScope& scope) {  // hot 1000
 #pragma nounroll
     for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
         u32 id = in.ReadLong();  // count 10000
@@ -34,8 +22,8 @@ void Fn_7100D12CD4(PropsD12CD4* p, CInputStream& in, const LooseDataScope& scope
         switch (id) {  // count 10000
         case 0xA5E791E2:
             {
-                Blob20 tmp;  // count 10000
-                Fn_ReadIdGuid16D604(&tmp, in);  // count 10000
+                IdAndGuid tmp;  // count 10000
+                ReadIdAndGuid(&tmp, in);  // count 10000
                 p->mUnk00 = tmp;  // count 10000
             }
             break;  // count 10000

@@ -4,12 +4,13 @@
 #include "stream/ReadHot.h"
 
 void Fn_7100FE4320(AllocSize* acc, CInputStream& in, u16 size) __asm__("Fn_7100FE4320");
-void Fn_MeasureElemArrayInline(AllocSize* acc, CInputStream& in, u16 size) __asm__("_Z22MeasureElemArrayInlineP9AllocSizeR12CInputStream");
+void MeasureElemArrayInline(AllocSize* acc, CInputStream& in, u16 size)
+    __asm__("_Z22MeasureElemArrayInlineP9AllocSizeR12CInputStream");
 
-AllocSize Fn_7100FE36DC(CInputStream& in) __asm__("Fn_7100FE36DC");
+AllocSize MeasurePropsFE36DC(CInputStream& in) __asm__("Fn_7100FE36DC");
 
 // 0x7100FE36DC
-[[gnu::cold]] AllocSize Fn_7100FE36DC(CInputStream& in) {  // hot 1000
+[[gnu::cold]] AllocSize MeasurePropsFE36DC(CInputStream& in) {  // hot 1000
     AllocSize acc = {1, 0};
 #pragma nounroll
     for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
@@ -20,7 +21,7 @@ AllocSize Fn_7100FE36DC(CInputStream& in) __asm__("Fn_7100FE36DC");
             Fn_7100FE4320(&acc, in, size);  // count 10000
             break;  // count 10000
         case 0xCF90CA29:
-            Fn_MeasureElemArrayInline(&acc, in, size);  // count 10000
+            MeasureElemArrayInline(&acc, in, size);  // count 10000
             break;  // count 10000
         default:
             in.Skip(size);  // count 10000

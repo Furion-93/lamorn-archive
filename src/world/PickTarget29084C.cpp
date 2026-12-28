@@ -100,11 +100,11 @@ void ContextInteraction::SearchForInteraction(EntityWorld* world, u32 arg) {  //
         } while (++callback != end);  // cold
         index = self->mCandidate;  // cold
     }
-    if (index >= self->mCount)
+    if (index >= self->mCount) {
         self->mCandidate = -1;  // cold
-    else if (index != -1)
-        goto pick;
-    {
+        index = -1;             // cold
+    }
+    if (index == -1) {
         u32* seed = &user->mRoom->mSeed;
         FindInteractions(world, user, arg, &self->mWantedId, seed, &self->mCount);
         self->mWantedId = kDefaultId20;
@@ -115,7 +115,6 @@ void ContextInteraction::SearchForInteraction(EntityWorld* world, u32 arg) {  //
             const f32* pos = &self->mEntity->mTransform->mPos.x;      // cold
             f32 x = pos[0], y = pos[1], z = pos[2];                   // cold
             f32 nearest = 3.40282347e+38f;                            // cold
-            index = -1;                                               // cold
             for (s64 i = 0; i < self->mCount; ++i) {                  // cold
                 Candidate* c = &self->mCandidates[i];                 // cold
                 EntityBase* e = FindInteraction(world, c->mHandle);   // cold
@@ -133,14 +132,13 @@ void ContextInteraction::SearchForInteraction(EntityWorld* world, u32 arg) {  //
                     index = (s32)i;                                   // cold
                 }
             }
-            if (index != -1)       // cold
-                goto pick;         // cold
             count = self->mCount;  // cold
         }
-        *seed = *seed * 1103515245 + 12345;
-        index = (s32)(*seed >> 16) % count;
+        if (index == -1) {
+            *seed = *seed * 1103515245 + 12345;
+            index = (s32)(*seed >> 16) % count;
+        }
     }
-pick: {
     Candidate* list = self->mCandidates;
     EntityBase* e = FindInteraction(world, list[index].mHandle);
     if (!e)
@@ -154,5 +152,4 @@ pick: {
     self->mCandidate = -1;     // cold
     if (!self->mKeepsPlace)    // cold
         self->mPlace = -1;     // cold
-}
 }

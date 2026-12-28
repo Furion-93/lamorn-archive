@@ -3,7 +3,7 @@
 #include "main/Module.h"
 #include "util/DefaultId20.h"
 
-struct IdSettings8567A0 {
+struct IdSettings {
     DefaultId20 mIdA;   // 0x00
     DefaultId20 mIdB;   // 0x14
     u8 mZero28[0x84];   // 0x28
@@ -18,10 +18,10 @@ struct IdSettings8567A0 {
     u8 mZeroC6[7];      // 0xC6
 };
 
-void InitIdSettings8567A0(IdSettings8567A0* p);  // 0x71008567A0
+void InitIdSettings(IdSettings* p) __asm__("_Z20InitIdSettings8567A0P16IdSettings8567A0");  // 0x71008567A0
 
 // 0x71008567A0
-void InitIdSettings8567A0(IdSettings8567A0* p) {
+void InitIdSettings(IdSettings* p) {
     p->mIdA = kDefaultId20;
     p->mIdB = kDefaultId20;
     int z = 0;

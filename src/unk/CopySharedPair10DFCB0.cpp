@@ -7,37 +7,38 @@
 #include "util/SharedPtr.h"
 
 struct SharedObject {};
-struct SharedDerived10DFCB0 : SharedObject {};
+struct SharedDerived : SharedObject {};
 
-struct SharedSource10DFCB0 {
+struct SharedSource {
     virtual void Slot0();
     virtual void Slot1();
     virtual void Slot2();
     virtual void Slot3();
-    virtual TSharedPtr<SharedDerived10DFCB0> Get();
+    virtual TSharedPtr<SharedDerived> Get();
 };
 
-struct SharedPairSrc10DFCB0 {
+struct SharedPairSrc {
     u8 pad0[8];
-    SharedSource10DFCB0* mFirst;  // 0x08
+    SharedSource* mFirst;  // 0x08
     u8 pad10[8];
-    SharedSource10DFCB0* mSecond;  // 0x18
+    SharedSource* mSecond;  // 0x18
 };
 
-struct SharedPairDst10DFCB0 {
+struct SharedPairDst {
     u8 pad0[8];
     TSharedPtr<SharedObject> mFirst;  // 0x08
     TSharedPtr<SharedObject> mSecond;  // 0x18
 };
 
-void CopySharedPair10DFCB0(SharedPairSrc10DFCB0* self, SharedPairDst10DFCB0* out);  // 0x71010DFCB0
+void CopySharedPair10DFCB0(SharedPairSrc* self, SharedPairDst* out)
+    __asm__("_Z21CopySharedPair10DFCB0P20SharedPairSrc10DFCB0P20SharedPairDst10DFCB0");  // 0x71010DFCB0
 
 // 0x71010DFCB0
-void CopySharedPair10DFCB0(SharedPairSrc10DFCB0* self, SharedPairDst10DFCB0* out) {  // hot
-    SharedSource10DFCB0* a = self->mFirst;
+void CopySharedPair10DFCB0(SharedPairSrc* self, SharedPairDst* out) {  // hot
+    SharedSource* a = self->mFirst;
     out->mFirst.MoveFromCold(a ? TSharedPtr<SharedObject>(a->Get())
                            : TSharedPtr<SharedObject>());  // warm 1
-    SharedSource10DFCB0* b = self->mSecond;
+    SharedSource* b = self->mSecond;
     out->mSecond.MoveFromCold(b ? TSharedPtr<SharedObject>(b->Get())
                            : TSharedPtr<SharedObject>());  // warm 1
 }

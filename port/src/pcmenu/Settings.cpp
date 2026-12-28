@@ -58,6 +58,7 @@ const Info kInfo[kIds] = {
     {"FieldOfView", Kind::Named, 86, 0, 0, 0, {70, 75, 80, 86, 90, 95, 100, 105, 110, 115, 120},
      {"=70", "=75", "=80", "V_Game", "=90", "=95", "=100", "=105", "=110", "=115", "=120"}},
     {"Weather", Kind::Named, 0, 0, 0, 0, {0, 1, 2, 3, 4, 5}, {"V_Off", "V_Changing", "V_Cloudy", "V_Haze", "V_Sandstorm", "V_Thunder"}},
+    {"DayTime", Kind::Named, 0, 0, 0, 0, {0, 1, 2, 3, 4, 5}, {"V_Off", "V_Changing", "V_Day", "V_Evening", "V_Night", "V_Morning"}},
     {"FrameRate", Kind::Named, 60, 0, 0, 0, {60, 90, 120, 144, 0}, {"=60", "=90", "=120", "=144", "V_Unlimited"}},
     {"LoadRate", Kind::Named, 1000, 0, 0, 0, {0, 240, 1000}, {"V_Same", "=240", "V_Unlimited"}},
     {"Overlay", Kind::Named, 0, 0, 0, 0, {0, 1, 2}, {"V_Off", "=FPS", "V_Details"}},
@@ -65,7 +66,19 @@ const Info kInfo[kIds] = {
     {"Ahead", Kind::Switch, 1},
     {"Volume", Kind::Slider, 100, 0, 5, 20},
     {"Background", Kind::Switch, 1},
-    {"BikeRadio", Kind::Switch, 0},
+    {"BikeRadio", Kind::Named, 0, 0, 0, 0, {0, 1, 2}, {"V_Game", "V_AllTitles", "V_GameMusic"}},
+    {"RadioOwn", Kind::Switch, 0},
+    {"RadioShuffle", Kind::Switch, 0},
+    {"BikeDesign", Kind::Named, 0, 0, 0, 0, {0, 1, 2}, {"V_Fixed", "V_Chance", "V_InTurn"}},
+    {"BikePaint", Kind::Named, 0, 0, 0, 0, {0, 0xF0F0F0, 0x141414, 0xC81414, 0xF06A10, 0xF0C010, 0x28A028, 0x18B4A8, 0x1450D8, 0x7430D0, 0xE850A0},
+     {"V_AsDesign", "V_White", "V_Black", "V_Red", "V_Orange", "V_Yellow", "V_Green", "V_Turquoise", "V_Blue", "V_Violet", "V_Pink"}},
+    {"BikeGlow", Kind::Named, 0, 0, 0, 0, {0, 0xFFFFFF, 0xFF3030, 0xFF8A20, 0xFFF020, 0x60FF40, 0x30FFD0, 0x3080FF, 0x7A30FF, 0xFF50C0},
+     {"V_AsDesign", "V_White", "V_Red", "V_Orange", "V_Yellow", "V_Green", "V_Turquoise", "V_Blue", "V_Violet", "V_Pink"}},
+    {"BikeTrail", Kind::Switch, 0},
+    {"BikeDrive", Kind::Named, 0, 0, 0, 0, {0, 1, 2, 3}, {"V_Game", "V_Agile", "V_Steady", "V_Drift"}},
+    {"BikeLimit", Kind::Switch, 1},
+    {"BikeCamera", Kind::Named, 0, 0, 0, 0, {0, 1, 2, 3, 4}, {"V_Game", "V_Close", "V_Far", "V_Farther", "V_Eyes"}},
+    {"BikeBefore", Kind::Number, 0, 0, 1, 8},
     {"Radio", Kind::Named, 1, 0, 0, 0, {1, 2, 0}, {"V_On", "V_TextOnly", "V_Off"}},
     {"SubtitleSize", Kind::Named, 100, 0, 0, 0, {75, 100, 125, 150}, {"=75 %", "=100 %", "=125 %", "=150 %"}},
     {"Speakers", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Auto", "V_Stereo"}, true},
@@ -99,6 +112,7 @@ const Info kInfo[kIds] = {
     {"RandoShots", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}, true},
     {"FreeGame", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}, true},
     {"Horde", Kind::Named, 0, 0, 0, 0, {0, 10, 25, 50}, {"V_Off", "=10", "=25", "=50"}},
+    {"Dares", Kind::Switch, 0},
     {"BossRush", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}, true},
     {"RushCarvex", Kind::Named, 1, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}},
     {"RushXelios", Kind::Named, 1, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}},
@@ -108,6 +122,19 @@ const Info kInfo[kIds] = {
     {"RushCore", Kind::Named, 1, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}},
     {"RushGriever", Kind::Named, 1, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}},
     {"RushFinale", Kind::Named, 1, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}},
+    {"RushAberax", Kind::Named, 1, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}},
+    {"RushVarmis", Kind::Named, 1, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}},
+    {"RushRest", Kind::Named, 1, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}},
+    {"ControlType", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_DualStick", "V_Pointer"}},
+    {"LookX", Kind::Slider, 50, 0, 5, 20},
+    {"LookY", Kind::Slider, 50, 0, 5, 20},
+    {"LookInvertX", Kind::Switch, 0},
+    {"LookInvertY", Kind::Switch, 0},
+    {"GyroAim", Kind::Switch, 0},
+    {"LockX", Kind::Slider, 50, 0, 5, 20},
+    {"LockY", Kind::Slider, 50, 0, 5, 20},
+    {"LockInvertX", Kind::Switch, 0},
+    {"LockInvertY", Kind::Switch, 0},
 };
 // The levels of Quality; the launchers have the same (port/setup/Session.cpp)
 constexpr struct {
@@ -223,7 +250,7 @@ void Write() {
         std::ofstream out(fresh, std::ios::trunc);
         out << "# Settings of the PC version, written by the menu \"PC Settings\". Only what differs from the start options\n";
         for (int i = 0; i < kIds; i++) {
-            if (!gStored[i] || i == Quality) continue;
+            if (!gStored[i] || i == Quality || OfGame((Id)i)) continue;
             out << kInfo[i].key << " = ";
             if (i == Language) out << (Value(Language) ? kLanguages[Value(Language)] : "auto") << "\n";
             else out << Own((Id)i) << "\n";
@@ -312,6 +339,10 @@ void Reset(Id id) {
     Changed();
 }
 
+void Mirror(Id id, int value) {
+    if (gValue[id].exchange(value) != value) gGeneration++;
+}
+
 void Corrected(Id id, int value) {
     gStart[id] = value;
     if (gValue[id].exchange(value) != value && gStored[id]) Changed();
@@ -336,7 +367,10 @@ bool Enabled(Id id) {
     case RandoFree: return Own(RandoLogic) != 0 && !(Own(Randomizer) && Own(RandoStory));  // a kind of logic, and After the Story always has it
     case RandoStory: case RandoSmall: case RandoColours: case RandoHints: case RandoShots: return Own(Randomizer) != 0;
     case RandoKeys: return Own(Randomizer) && Own(RandoStory);
-    case RushCarvex: case RushXelios: case RushKeratos: case RushPhenoros: case RushArchive: case RushCore: case RushGriever: case RushFinale: return Own(BossRush) != 0;
+    case RushCarvex: case RushXelios: case RushKeratos: case RushPhenoros: case RushArchive: case RushCore: case RushGriever: case RushFinale: case RushAberax: case RushVarmis: case RushRest: return Own(BossRush) != 0;
+    case LookX: case LookY: case LookInvertX: case LookInvertY: case GyroAim: case LockX: case LockY: case LockInvertX: case LockInvertY:
+        return Own(ControlType) == 0;  // the pointer has its own ones
+    case Dares: return !AtStart(FreeGame);
     default: return true;
     }
 }

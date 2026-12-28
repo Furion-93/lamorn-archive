@@ -1,5 +1,8 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "game/EntityWorld.h"
+#include "unk/ParamSet.h"
+#include "util/Opaque.h"
 #include "game/EntityLookup.h"
 #include "util/RawMemory.h"
 
@@ -20,30 +23,26 @@ void Init4EFF20(Obj4EFF20* self, u64 a1, u8* a2);
 
 // 0x71004EFF20
 void Init4EFF20(Obj4EFF20* self, u64 a1, u8* a2) {
-    alignas(4) u8 loc4[0x1C];
-    u32 v0 = self->mUnkDC;
-    u64 m31;
-    u64 m23;
-    EntityBase* ent0 = FindTypedEntityOnce((EntityWorld*)a1, v0, 0xD5DCB013u);
-    if (!ent0) {
-        m23 = 0;  // cold
+    alignas(4) u8 result[0x1C];
+    struct Slot {
+        u32 a, b, c;
+        bool set;
+    };
+    Slot& slot = At<Slot>(self, 0x84);
+    u32 handle = self->mUnkDC;
+    EntityBase* e;
+    if (handle == 0xFFFFFFFF || !(e = ((EntityWorld*)a1)->mEntries[handle & 0x1FFFF].mEntity) ||
+        e->mHandle != handle || (e->mFlags & 6) != 2 || e->GetTypeId() != 0xD5DCB013)
+        e = Opaque((EntityBase*)nullptr);  // cold
+    if (slot.set)
+        Fn_71002CEDF4((u64)e, a1, (u8*)&slot);  // cold
+    u8* params = (u8*)self->mUnk08;
+    At<u32>(result, 0) = 0;
+    Fn_71004F0028((u64)e, a1, a2, params + 0x1C, result, At<f32>(params, 0x110));
+    if (slot.set) {
+        __builtin_memcpy(&slot, a2, 12);
     } else {
-        u64 m0 = (u64)ent0;
-        m23 = m0;
-    }
-    m31 = m23;
-    if (((u32)self->mUnk90) != 0) {
-        Fn_71002CEDF4(m31, a1, (u8*)self + 0x84);  // cold
-    }
-    u8* v7 = (u8*)self->mUnk08;
-    At<u32>(loc4, 0) = 0;
-    Fn_71004F0028(m31, a1, a2, v7 + 0x1C, loc4, At<f32>(v7, 0x110));
-    u64 v9 = At<u64>(a2, 0);
-    u32 v10 = At<u32>(a2, 0x8);
-    At<u64>(self, 0x84) = v9;
-    u32 v11 = self->mUnk90;
-    self->mUnk8C = v10;
-    if (v11 == 0) {
-        self->mUnk90 = 1;
+        __builtin_memcpy(&slot, a2, 12);
+        slot.set = true;
     }
 }

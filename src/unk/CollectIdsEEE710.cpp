@@ -8,30 +8,30 @@
 void Free(void* ptr);                                            // 0x7100002A38
 void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
 
-struct IdList6EEE710 {
+struct IdList6 {
     s32 mCount;    // 0x00
     u64 mIds[6];   // 0x08
 };
 
-class SourceEEE710 {
+class Source {
 public:
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
-    virtual void Collect(void* context, IdList6EEE710* out);  // +0x18
+    virtual void Collect(void* context, IdList6* out);  // +0x18
 };
 
-struct IdArrayEEE710 {
+struct IdArray {
     s32 mCount;     // 0x00
     s32 mCapacity;  // 0x04
     u64* mIds;      // 0x08
 };
 
-void CollectIdsEEE710(void* context, SourceEEE710* source, IdArrayEEE710* out) __asm__("fn_7100EEE710");
+void CollectIds(void* context, Source* source, IdArray* out) __asm__("fn_7100EEE710");
 
 // 0x7100EEE710
-void CollectIdsEEE710(void* context, SourceEEE710* source, IdArrayEEE710* out) {
-    IdList6EEE710 list;
+void CollectIds(void* context, Source* source, IdArray* out) {
+    IdList6 list;
     list.mCount = 0;
     s32 count = 0;
     u64* ids = nullptr;

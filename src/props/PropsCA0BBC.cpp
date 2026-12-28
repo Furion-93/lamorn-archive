@@ -1,10 +1,7 @@
-// Property block loader (u16 count, then id, size, value; unknown ids are skipped). Names are
-// guesses.
-#include "game/InputStream.h"
+// Property block loader (u16 count, then id, size, value; unknown ids are skipped). Names are guesses.
 #include "game/PropertyStream.h"
+#include "stream/PropertyReaders.h"
 
-struct LooseDataScope;
-void ReadProperty(f32* value, CInputStream& in, const LooseDataScope& scope);  // 0x7100226690
 extern const EnumMapEntry kEnumMap13D2784[5];  // 0x71013D2784
 
 struct PropsCA0BBC {
@@ -28,7 +25,7 @@ void PropsCA0BBC::Load(CInputStream& in, const LooseDataScope& scope) {
             mUnk00 = MapEnum(kEnumMap13D2784, in.ReadLongInline());  // inline ReadLongInline
             break;
         case 0x4401A0F2:
-            ReadProperty(&mUnk04, in, scope);
+            ReadFloat(&mUnk04, in, scope);
             break;
         default:
             in.Skip(size);

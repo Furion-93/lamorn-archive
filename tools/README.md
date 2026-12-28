@@ -62,6 +62,9 @@ Run them from the root of the repository with the Python of the virtual environm
 | `liftbits.py` | Module of `liftfix.py`: `widths`, `zeros`, `stays`, `sides`, `truths`, `apart`, `down` (signs, widths and comparisons of single values) |
 | `liftmore.py` | Module of `liftfix.py`: `inside`, `outside`, `formed`, `known`, `pin`, `null`, `gives`, `more`, `around`, `lanes`, `swapped` (one kind of remaining difference each) |
 | `liftaim.py` | Module of `liftfix.py`: `aim` varies only the source lines behind the differing instructions (line table of clang); `--where unk,util` also for hand-written code |
+| `liftplace.py` | Module of `liftfix.py`: `placed`, `level`, `climb` (where a block stands in the source, together with its counts) |
+| `liftconst.py` | Module of `liftfix.py`: `literal`, `vectors`, `thin`, `bare` (constants as numbers, float parameters by value, 32 bit arguments, barriers no longer needed) |
+| `liftforms.py` | Module of `liftfix.py`: `seldom`, `held`, `given`, `flags`, `asflag`, `short`, `equals`, `anchored`, `counted`, `asked`, `slots`, `pointed`, `units`, `outer`, `narrow` (choices as rare branches, loops with one test, flags as `bool`, sums as pointers, alignment of locals) |
 | `lifttype.py` | Module of `liftfix.py`: `typed`, `turned` (registers that hold pointers as pointers, addresses formed once) |
 | `propfit.py` | Find the loop spelling and the case counts that make a property block loader match (CPU only) |
 | `sigfit.py` | Fit the argument widths of src/ctor functions (CPU only) |
@@ -96,7 +99,8 @@ Run them from the root of the repository with the Python of the virtual environm
 | `gen_props.py` | Write the C++ source of a property block loader (u16 count, then u32 id, u16 size, value; unknown ids are skipped) from the original's machine code |
 | `gen_params.py` | Write the C++ source of a ParamSet loader (src/unk/ParamSet.h) |
 | `gen_init.py` | Write the C++ source of a static initializer that only stores constants and ParseGuid results |
-| `gen_bind.py` | Write the functions that register script bindings |
+| `initstyle.py` | The readable spelling of those initializers (src/script/InitTags.h): named header constants, registered types, component types. gen_init.py runs it |
+| `gen_bind.py` | Write the functions that register script bindings; the bound functions get the names the scripts use |
 | `gen_arena.py` | Write make_shared-in-an-arena functions whose objects get constant fields (src/shapes/ArenaMakeSharedFields.h) |
 | `gen_zstd.py` | Write the zstd decoder sources of src/zstd/ from upstream zstd v1.5.6 (BSD, https://github.com/facebook/zstd) |
 | `lift.py` | Generic fallback of gen_trivial.py: translate a small function instruction by instruction into C++ (registers become variables, branches become gotos), compile it with several return types and keep the first version that matches the original byte for byte |
@@ -125,6 +129,7 @@ Run them from the root of the repository with the Python of the virtual environm
 | `icallx8.py` | Find indirect calls (blr) whose result buffer the decompilation drops |
 | `sretsize.py` | Finds calls whose result buffer is smaller than what the callee writes through x8 |
 | `argroom.py` | The same for pointers to locals passed as arguments (`--size ADDR REG`: what one function writes) |
+| `propstyle.py` | The readable spelling of the property block loaders that `gen_props.py` writes; without arguments over all of src/props |
 | `props00.py` | Find property block loaders whose first block is read to +0x00 of the object although the original reads it to +0x08 (behind the vtable) |
 | `strides.py` | Find M functions that step through an array with another element size than the original (task 20); `--fused`: that round a product and sum once instead of twice (task 32) |
 | `sumorder.py` | Find M functions whose sums of products round another product than the original (order of the summands, task 32); static, 2 minutes for all |

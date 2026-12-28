@@ -9,7 +9,7 @@ struct Node544C38 {
 
 struct List544C38;
 
-struct Iter544C38 {
+struct Iter {
     Node544C38* node;
     List544C38* list;
 };
@@ -19,12 +19,12 @@ struct List544C38 {
     Node544C38* mTail;  // 0x08
     s64 mCount;         // 0x10
 
-    Iter544C38 Erase(Node544C38* node);  // 0x7100544C38
+    Iter Erase(Node544C38* node) __asm__("_ZN10List544C385EraseEP10Node544C38");  // 0x7100544C38
 };
 
 // m: the original reloads node->next after the cold prev->next store
 // 0x7100544C38
-Iter544C38 List544C38::Erase(Node544C38* node) {
+Iter List544C38::Erase(Node544C38* node) {
     Node544C38* next = node ? node->next : nullptr;  // hot
     if (mHead == node)
         mHead = node->next;

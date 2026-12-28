@@ -10,15 +10,12 @@
 // 16/24 mutations noticed (the others only through values passed on the stack).
 #include <arm_neon.h>
 
-#include "types.h"
+#include "physics/Raycast.h"
 #include "util/RefCounted.h"
-#include "util/Product.h"
 
 extern "C" void* memcpy(void* dst, const void* src, size_t n);
 
-struct Vec3 {
-    f32 x, y, z;
-};
+using Vec3 = AudioVec3;
 struct Box {
     Vec3 mMin, mMax;
 };
@@ -38,108 +35,12 @@ struct Vec4 {
     f32 v[4];
 };
 
-struct HitIds {
-    u32 mIds[3];
-    u32 mUnk0C;
-    u32 mUnk10;
-};
-HitIds GetNoIds() __asm__("Fn_71003B45D0");
-extern const Vec3 kUp __asm__("g_71013BFA88");
-struct RayHit {
-    u32 mHit;      // 0x00
-    s32 mA;        // 0x04
-    s32 mB;        // 0x08
-    f32 mT;        // 0x0C
-    Vec3 mNormal;  // 0x10
-    HitIds mIds;   // 0x1C
-
-    RayHit() : mIds(GetNoIds()) {
-        mNormal = kUp;
-        mHit = 0;
-        mA = -1;
-        mB = -1;
-        mT = 0.0f;
-    }
-};
-
-struct Segment {
-    Vec3 mStart;  // 0x00
-    Vec3 mEnd;    // 0x0C
-    Vec3 mDelta;  // 0x18
-    Vec3 mDir;    // 0x24
-    f32 mLength;  // 0x30
-
-    void Set(const Vec3& start, const Vec3& dir, f32 length) __asm__("_ZN13Segment1230FC3SetERK11Vec3_1230FCS2_f");
-};
-
-struct ContactPair;
-
-// the contacts of a query (Contacts19C3D0, src/math/PointMotion19C3D0.cpp)
-struct Contacts {
-    s32 mCountA;   // 0x000
-    u8 mHeapA;     // 0x004
-    s32 mInlineA;  // 0x008
-    u8 _00C[0x30 - 0xC];
-    u64 mHeapSizeA;    // 0x030
-    void* mHeapDataA;  // 0x038
-    void* mItemsA;     // 0x040
-    s32 mCountB;       // 0x048, of mPairs
-    u8 mHeapB;         // 0x04C
-    s32 mInlineB;      // 0x050
-    u8 _054[0x958 - 0x54];
-    u64 mHeapSizeB;       // 0x958
-    void* mHeapDataB;     // 0x960
-    ContactPair* mPairs;  // 0x968
-    s32 mCount;           // 0x970, the contact points
-    u8 mHeap;             // 0x974
-    s32 mInline;          // 0x978
-    u8 _97C[0xBC0 - 0x97C];
-    u64 mHeapSize;    // 0xBC0
-    void* mHeapData;  // 0xBC8
-    Vec3* mPoints;    // 0xBD0
-    s32 mUnkBD8;      // 0xBD8
-
-    Contacts() {
-        mHeapSizeA = 0;
-        mHeapDataA = nullptr;
-        mItemsA = (u8*)this + 0xC;
-        mCount = 0;
-        mHeapSizeB = 0;
-        mHeapDataB = nullptr;
-        mPairs = (ContactPair*)((u8*)this + 0x54);
-        mHeapSize = 0;
-        mHeapData = nullptr;
-        mPoints = (Vec3*)((u8*)this + 0x97C);
-        mUnkBD8 = -1;
-        mCountA = 0;
-        mHeapA = 0;
-        mInlineA = 0;
-        mCountB = 0;
-        mHeapB = 0;
-        mInlineB = 0;
-        mHeap = 0;
-        mInline = 0;
-    }
-};
-static_assert(sizeof(Contacts) == 0xBE0);
-void FreeContacts(Contacts* c) __asm__("_Z16FreeThreeBuffersP16ThreeBufferOwner");
-
-// one surface of the contacts
-struct ContactSurface {
-    u32 mKind;     // 0x00
-    s16 mFirst;    // 0x04
-    s16 mLast;     // 0x06
-    Vec3 mNormal;  // 0x08
-    u8 _14[0x20];
-    s32 mId;  // 0x34, -1: none
-    u8 _38[0x10];
-};
-static_assert(sizeof(ContactSurface) == 0x48);
-struct ContactPair {
-    ContactSurface mSurfaces[2];  // the second one counts when the first has no id
-};
-const Vec3* GetSurfacePoint(ContactSurface* s, Contacts* c, s32 k) __asm__("Fn_71005CA3D4");
-const Vec3* GetSurfaceCentre(ContactSurface* s, Contacts* c) __asm__("Fn_71005CA3C0");
+using phys::CastHits;
+using phys::Contact;
+using phys::ContactPair;
+void FreeHits(CastHits* hits) __asm__("_Z16FreeThreeBuffersP16ThreeBufferOwner");
+const Vec3* GetContactPoint(Contact* contact, CastHits* hits, s32 k) __asm__("Fn_71005CA3D4");
+const Vec3* GetFirstPoint(Contact* contact, CastHits* hits) __asm__("Fn_71005CA3C0");
 
 struct GroundPatch {
     Plane mPlane;   // 0x00
@@ -189,28 +90,21 @@ struct Curve {
 };
 f32 EvaluateCurve(Curve* c, f32 t) __asm__("Fn_7100D939CC");
 
-struct CollisionWorld;
 struct World {
     u8 _000[0x6F02B8];
-    CollisionWorld* mCollision;  // 0x6F02B8
-};
-void CreateCollision(World* world) __asm__("Fn_710017316C");
-struct CollisionFilter {
-    const void* mVtable;
+    phys::World* mPhysics;  // 0x6F02B8
 };
 extern const u8 kAreaFilterVtbl[] __asm__("g_71017DAD50");
-extern const u8 kRayFilterVtbl[] __asm__("g_710179FB90");
 extern const u8 kContactFilterVtbl[] __asm__("g_71017DAD90");
-void FindInBox(CollisionWorld* c, const Box* box, u32 layer, CollisionFilter* f, u32* found) __asm__("Fn_71009E6370");
-u32 CastSegment(CollisionWorld* c, const u32* found, const Segment* seg, CollisionFilter* f,
-                RayHit* hit) __asm__("Fn_7100122E90");
-struct CollisionBody {
+void FindInBox(phys::World* physics, const Box* box, u32 layer, SurfaceFilter* filter,
+               BodyCandidates* found) __asm__("Fn_71009E6370");
+struct BodyWithRef {
     u8 _000[0x170];
     RefCounted* mRef;  // 0x170
 };
-CollisionBody* GetBody(CollisionWorld* c, const s32* id) __asm__("Fn_7100E04B40");
-bool CollectContacts(CollisionWorld* c, const Box* box, const u32* found, CollisionFilter* f,
-                     Contacts* out) __asm__("Fn_7100E00740");
+BodyWithRef* FindBody(phys::World* physics, const u32* handle) __asm__("Fn_7100E04B40");
+bool CollectContacts(phys::World* physics, const Box* box, const BodyCandidates* found, SurfaceFilter* filter,
+                     CastHits* out) __asm__("Fn_7100E00740");
 
 struct GroundDecals;
 bool IsEnabled(GroundDecals* self) __asm__("Fn_71010109A0");
@@ -280,18 +174,18 @@ static constexpr f32 kMinNormalY = 0.5f;  // of the ground, else it is too steep
 static constexpr s32 kNumProbes = 3;
 
 // The frame of the ground under one of the probes
-bool FindGround(GroundDecals* self, CollisionWorld* collision, const u32* found, Segment* segment, RayHit* hit,
-                const Vec3& start, const Vec3& down, f32 height, Mtx34* frame) {
+bool FindGround(GroundDecals* self, phys::World* physics, const BodyCandidates* found, Segment* segment,
+                SegmentHit* hit, const Vec3& start, const Vec3& down, f32 height, Mtx34* frame) {
     segment->Set(start, down, height);
-    CollisionFilter filter = {kRayFilterVtbl};
-    if (!CastSegment(collision, found, segment, &filter, hit))
+    SurfaceFilter filter = {kAnySurfaceVtable};
+    if (!CastSegment(physics, found, segment, &filter, hit))
         return false;
-    if (CollisionBody* body = GetBody(collision, &hit->mB)) {
+    if (BodyWithRef* body = FindBody(physics, &hit->mBody)) {
         TRef<RefCounted> keep(body->mRef);
     }
     if (__builtin_fabsf(hit->mNormal.y) < kMinNormalY)
         return false;
-    f32 t = hit->mT;
+    f32 t = hit->mDistance;
     Vec3 way = {t * segment->mDir.x, t * segment->mDir.y, t * segment->mDir.z};
     Vec3 pos = {way.x + segment->mStart.x, way.y + segment->mStart.y, way.z + segment->mStart.z};
     memcpy(frame, &kIdentity, sizeof(Mtx34));
@@ -316,28 +210,28 @@ INLINE void KeepSide(Box* box, const Vec3& offset, const Vec3& pos) {
 }
 
 // A patch for every surface that is not steep; those in one plane share it
-INLINE void AddPatchOfEverySurface(GroundDecals* self, Contacts* contacts, const Vec3& pos) {
+INLINE void AddPatchOfEverySurface(GroundDecals* self, CastHits* hits, const Vec3& pos) {
     PatchArray& patches = self->mPatches;
-    for (ContactPair *pair = contacts->mPairs, *end = pair + contacts->mCountB; pair != end; pair++) {
-        ContactSurface* surface = &pair->mSurfaces[0];
-        if (surface->mId == -1)
-            surface = &pair->mSurfaces[1];
-        if (surface->mKind != 0)
+    for (ContactPair *pair = hits->mContacts.mData, *end = pair + hits->mContacts.mCount; pair != end; pair++) {
+        Contact* surface = &pair->mSides[0];
+        if (surface->mEntity == phys::kNoHandle)
+            surface = &pair->mSides[1];
+        if (surface->mUnk00 != 0)
             continue;
-        s32 numPoints = surface->mLast - surface->mFirst + 1;
+        s32 numPoints = surface->mLastPoint - surface->mFirstPoint + 1;
         if (numPoints < 1)
             continue;
         if (__builtin_fabsf(surface->mNormal.y) < kMinNormalY)
             continue;
         Box box = kEmptyBox;
         for (s32 i = 0; i < numPoints; i++)
-            Extend(&box, GetSurfacePoint(surface, contacts, i));
+            Extend(&box, GetContactPoint(surface, hits, i));
         if (box.mMax.x - box.mMin.x <= 0.0f || box.mMax.z - box.mMin.z <= 0.0f)
             continue;
-        const Vec3* centre = GetSurfaceCentre(surface, contacts);
+        const Vec3* first = GetFirstPoint(surface, hits);
         Plane plane;
-        plane.n = surface->mNormal;
-        plane.d = centre->x * surface->mNormal.x + centre->y * surface->mNormal.y + centre->z * surface->mNormal.z;
+        plane.n = (const Vec3&)surface->mNormal;
+        plane.d = first->x * surface->mNormal.x + first->y * surface->mNormal.y + first->z * surface->mNormal.z;
         GroundPatch* same = patches.mData;
         for (GroundPatch* last = same + patches.mCount; same != last; same++) {
             if (IsSamePlane(&plane, same, kSamePlaneTolerance))
@@ -360,16 +254,17 @@ INLINE void AddPatchOfEverySurface(GroundDecals* self, Contacts* contacts, const
 }
 
 // One patch in the plane of the ground, with the contact points near to it
-INLINE void AddOnePatch(GroundDecals* self, const Contacts& contacts, const Vec3& pos, const Vec3& up, f32 thickness) {
+INLINE void AddOnePatch(GroundDecals* self, const CastHits& hits, const Vec3& pos, const Vec3& up, f32 thickness) {
     f32 d = pos.x * up.x + pos.y * up.y + pos.z * up.z;
     BoxWithoutMaxZ box = kEmptyBoxWithoutMaxZ;
     f32 maxZ = kLowest;
-    if (contacts.mCount >= 1) {
+    s32 count = hits.mPoints.mCount;
+    if (count >= 1) {
         // max x / y in two lanes, the max with z in four (only z is kept), the min in four
         float32x2_t maxXY = vdup_n_f32(-1e12f);
         float32x4_t max4 = vcombine_f32(maxXY, vset_lane_f32(kLowest, vdup_n_f32(0.0f), 0));
-        for (s32 i = contacts.mCount; i != 0; i--) {
-            const Vec3* point = &contacts.mPoints[contacts.mCount - i];
+        for (s32 i = count; i != 0; i--) {
+            const Vec3* point = (const Vec3*)&hits.mPoints.mData[count - i];
             if (__builtin_fabsf(up.x * point->x + up.y * point->y + up.z * point->z - d) <= thickness) {
                 float32x2_t xy = vld1_f32(&point->x);
                 maxXY = vmax_f32(maxXY, xy);
@@ -450,16 +345,16 @@ void UpdateGroundDecals(GroundDecals* self, World* world) {
         return;
     if (!IsBoxInView(world, &self->mDecalBounds, 1))
         return;
-    CollisionWorld* collision = world->mCollision;
-    if (!collision) {
-        CreateCollision(world);         // cold
-        collision = world->mCollision;  // cold
+    phys::World* physics = world->mPhysics;
+    if (!physics) {
+        CreatePhysics(world);       // cold
+        physics = world->mPhysics;  // cold
     }
-    u32 found[0x81];  // count, then up to 0x80 ids
-    found[0] = 0;
-    CollisionFilter areaFilter = {kAreaFilterVtbl};
-    FindInBox(collision, &grown, self->mLayer, &areaFilter, found);
-    if (found[0] == 0)
+    BodyCandidates found;
+    found.mCount = 0;
+    SurfaceFilter areaFilter = {kAreaFilterVtbl};
+    FindInBox(physics, &grown, self->mLayer, &areaFilter, &found);
+    if (found.mCount == 0)
         return;
 
     f32 width = grown.mMax.x - grown.mMin.x;
@@ -467,7 +362,7 @@ void UpdateGroundDecals(GroundDecals* self, World* world) {
     f32 middleX = grown.mMin.x + Product(width, 0.5f);
     f32 top = grown.mMax.y;
     f32 middleZ = grown.mMin.z + Product(grown.mMax.z - grown.mMin.z, 0.5f);
-    RayHit hit;
+    SegmentHit hit;
     Vec3 down = {0.0f, -1.0f, 0.0f};
     Vec3 offsets[kNumProbes] = {{0.0f, 0.0f, 0.0f}, {width * 0.5f, 0.0f, 0.0f}, {-(width * 0.5f), 0.0f, 0.0f}};
     Mtx34 frame;
@@ -479,7 +374,7 @@ void UpdateGroundDecals(GroundDecals* self, World* world) {
         if (probe == kNumProbes)
             return;
         Vec3 start = {middleX + offsets[probe].x, top + offsets[probe].y, middleZ + offsets[probe].z};
-        if (FindGround(self, collision, found, &segment, &hit, start, down, height, &placed.mMtx))
+        if (FindGround(self, physics, &found, &segment, &hit, start, down, height, &placed.mMtx))
             break;
     }
     memcpy(&frame, &placed.mMtx, sizeof(Mtx34));
@@ -489,7 +384,7 @@ void UpdateGroundDecals(GroundDecals* self, World* world) {
     Vec3 up;
     NormalizeSafely(&up, &axis);
 
-    f32 heightAbove = hit.mT - ownerHeight;
+    f32 heightAbove = hit.mDistance - ownerHeight;
     heightAbove = heightAbove >= 0.0f ? heightAbove : 0.0f;
     f32 alphaShare = EvaluateCurve(&self->mAlphaByHeight, heightAbove);
     if (alphaShare <= 0.0f)
@@ -514,20 +409,21 @@ void UpdateGroundDecals(GroundDecals* self, World* world) {
     }
     KeepSide(&area, offsets[probe], pos);
 
-    Contacts contacts;
-    CollisionFilter contactFilter = {kContactFilterVtbl};
-    if (!CollectContacts(collision, &area, found, &contactFilter, &contacts)) {
-        FreeContacts(&contacts);
+    CastHits hits;
+    hits.Init();
+    SurfaceFilter contactFilter = {kContactFilterVtbl};
+    if (!CollectContacts(physics, &area, &found, &contactFilter, &hits)) {
+        FreeHits(&hits);
         return;
     }
     settings = self->mSettings;
     self->mPatches.mCount = 0;
     if (settings->mMode > 1)
-        AddPatchOfEverySurface(self, &contacts, pos);
+        AddPatchOfEverySurface(self, &hits, pos);
     else
-        AddOnePatch(self, contacts, pos, up, settings->mThickness);
+        AddOnePatch(self, hits, pos, up, settings->mThickness);
     if (scale != 1.0f)
         ScaleDecalBounds(self, scale);
     PlaceDecals(self, alpha);
-    FreeContacts(&contacts);
+    FreeHits(&hits);
 }

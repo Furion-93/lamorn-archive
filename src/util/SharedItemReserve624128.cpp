@@ -8,31 +8,32 @@ void Free(void* ptr);  // 0x7100002A38
 
 // the shared null object, addressed directly here
 
-struct SharedItem624128 {
+struct SharedItem {
     void* mPtr;           // 0x00
     RefCounted* mOwner;   // 0x08
     u32 mValue;           // 0x10
 };
 
-struct SharedItemArray624128 {
+struct SharedItemArray {
     s32 mCount;
     s32 mCapacity;
-    SharedItem624128* mData;
+    SharedItem* mData;
 };
 
-void ReserveSharedItems624128(SharedItemArray624128* a, u64 count);  // 0x7100624128
+void ReserveSharedItems(SharedItemArray* a, u64 count)
+    __asm__("_Z24ReserveSharedItems624128P21SharedItemArray624128m");  // 0x7100624128
 
 // M: register allocation around the loops and the cold release differ
 // 0x7100624128
-void ReserveSharedItems624128(SharedItemArray624128* a, u64 count) {  // hot 100000
+void ReserveSharedItems(SharedItemArray* a, u64 count) {  // hot 100000
     if ((u64)a->mCapacity >= count)
         return;
-    SharedItem624128* data = (SharedItem624128*)operator new[](count * sizeof(SharedItem624128), "NA(0)", nullptr);
-    SharedItem624128* old = a->mData;
+    SharedItem* data = (SharedItem*)operator new[](count * sizeof(SharedItem), "NA(0)", nullptr);
+    SharedItem* old = a->mData;
     if (a->mCount != 0) {
-        SharedItem624128* src = old;  // warm 10
-        SharedItem624128* end = old + a->mCount;  // warm 10
-        SharedItem624128* dst = data;  // warm 10
+        SharedItem* src = old;  // warm 10
+        SharedItem* end = old + a->mCount;  // warm 10
+        SharedItem* dst = data;  // warm 10
 #pragma nounroll
         do {  // warm 10
             dst->mPtr = src->mPtr;  // cold
@@ -47,7 +48,7 @@ void ReserveSharedItems624128(SharedItemArray624128* a, u64 count) {  // hot 100
         old = a->mData;  // warm 10
         if (a->mCount != 0) {  // warm 10
 #pragma nounroll
-            for (SharedItem624128 *it = old, *e = old + a->mCount; it != e; ++it) {  // cold
+            for (SharedItem *it = old, *e = old + a->mCount; it != e; ++it) {  // cold
                 if (__atomic_sub_fetch(&it->mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // cold
                     it->mOwner->Destroy();  // cold
             }

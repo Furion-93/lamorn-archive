@@ -25,14 +25,14 @@ void Cursor570CC8::Advance() {
 }
 
 // --- 0x71007AA630: exact equality of two 2D vectors
-struct Vec2_7AA630 {
+struct Vec2 {
     f32 x, y;
 };
 
-bool Equal7AA630(const Vec2_7AA630& a, const Vec2_7AA630& b);  // 0x71007AA630
+bool Equal(const Vec2& a, const Vec2& b) __asm__("_Z11Equal7AA630RK11Vec2_7AA630S1_");  // 0x71007AA630
 
 // 0x71007AA630
-bool Equal7AA630(const Vec2_7AA630& a, const Vec2_7AA630& b) {
+bool Equal(const Vec2& a, const Vec2& b) {
     return a.x == b.x && a.y == b.y;
 }
 
@@ -69,27 +69,27 @@ Params57CF00::Params57CF00() {}
 void CopyBytes6AD160(void* dst, const void* src, size_t size) __asm__("memcpy");
 
 // --- 0x71006AD160: an optional 0x30-byte value (+0xD8, engaged +0x120) or the shared default
-struct Value6AD160 {
+struct Value {
     u8 mData[0x30];
 };
 
-extern const Value6AD160 kDefault6AD160 __asm__("g_71013C0168");  // 0x71013C0168
+extern const Value kDefault __asm__("g_71013C0168");  // 0x71013C0168
 
 struct Holder6AD160 {
     u8 _00[0xD8];
-    Value6AD160 mValue;  // 0xD8
+    Value mValue;    // 0xD8
     u8 _108[0x18];
-    bool mHasValue;      // 0x120
+    bool mHasValue;  // 0x120
 
-    Value6AD160 ValueOr() const;  // 0x71006AD160
+    Value ValueOr() const __asm__("_ZNK12Holder6AD1607ValueOrEv");  // 0x71006AD160
 };
 
 // 0x71006AD160
-Value6AD160 Holder6AD160::ValueOr() const {
-    Value6AD160 v;
+Value Holder6AD160::ValueOr() const {
+    Value v;
     if (mHasValue)
         CopyBytes6AD160(Opaque(&v), &mValue, sizeof(v));
     else
-        CopyBytes6AD160(&v, &kDefault6AD160, sizeof(v));
+        CopyBytes6AD160(&v, &kDefault, sizeof(v));
     return v;
 }

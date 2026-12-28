@@ -3,14 +3,12 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-AllocSize Fn_710041DBE0(CInputStream& in) __asm__("Fn_710041DBE0");
 NOCAPTURE AllocSize Fn_7100A90BA0(AllocSize* acc, CInputStream& in) __asm__("Fn_7100A90BA0");
-AllocSize Fn_MeasureValueDescs(CInputStream& in) __asm__("_Z17MeasureValueDescsR12CInputStream");
 
-AllocSize Fn_7100A90A44(CInputStream& in) __asm__("Fn_7100A90A44");
+AllocSize MeasurePropsA90A44(CInputStream& in) __asm__("Fn_7100A90A44");
 
 // 0x7100A90A44
-AllocSize Fn_7100A90A44(CInputStream& in) {  // hot 1000
+AllocSize MeasurePropsA90A44(CInputStream& in) {  // hot 1000
     AllocSize acc = {1, 0};
     AllocSize r;
     AllocSize sum;
@@ -20,7 +18,7 @@ AllocSize Fn_7100A90A44(CInputStream& in) {  // hot 1000
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0xE82C3883:
-            r = Fn_MeasureValueDescs(in);  // count 10000
+            r = MeasureCurve(in);  // count 10000
             sum.mAlign = acc.mAlign;  // count 10000
             if (r.mSize != 0) {  // count 10000
                 sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold  // cold
@@ -31,7 +29,7 @@ AllocSize Fn_7100A90A44(CInputStream& in) {  // hot 1000
             acc = sum;  // count 10000
             break;  // count 10000
         case 0x2394A882:
-            r = Fn_MeasureValueDescs(in);  // count 10000
+            r = MeasureCurve(in);  // count 10000
             sum.mAlign = acc.mAlign;  // count 10000
             if (r.mSize != 0) {  // count 10000
                 sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold  // cold
@@ -42,7 +40,7 @@ AllocSize Fn_7100A90A44(CInputStream& in) {  // hot 1000
             acc = sum;  // count 10000
             break;  // count 10000
         case 0x32A98F7E:
-            r = Fn_710041DBE0(in);  // count 10000
+            r = MeasureNothing41DBE0(in);  // count 10000
             sum.mAlign = acc.mAlign;  // count 10000
             if (r.mSize != 0) {  // count 10000
                 sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold  // cold
@@ -53,7 +51,7 @@ AllocSize Fn_7100A90A44(CInputStream& in) {  // hot 1000
             acc = sum;  // count 10000
             break;  // count 10000
         case 0xC982E1C2:
-            r = Fn_710041DBE0(in);  // count 10000
+            r = MeasureNothing41DBE0(in);  // count 10000
             sum.mAlign = acc.mAlign;  // count 10000
             if (r.mSize != 0) {  // count 10000
                 sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold  // cold

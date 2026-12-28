@@ -3,7 +3,7 @@
 #include "util/GuidMap.h"
 
 // field-wise compare; the last eight bytes as std::lexicographical_compare
-[[gnu::always_inline]] static inline bool GuidLess496A00(const Guid& a, const Guid& b) {
+[[gnu::always_inline]] static inline bool GuidLess(const Guid& a, const Guid& b) {
     if (a.data1 != b.data1)
         return a.data1 < b.data1;
     if (a.data2 != b.data2)
@@ -23,19 +23,20 @@
     return false;
 }
 
-Guid* GuidLowerBound496A00(Guid* first, Guid* last, const Guid& key);  // 0x7100496A00
+Guid* GuidLowerBound(Guid* first, Guid* last, const Guid& key)
+    __asm__("_Z20GuidLowerBound496A00P4GuidS0_RKS_");  // 0x7100496A00
 
 // M: the original tests the last byte through two flags (differs, below) and places the taken half
 // of the search at the end
 // 0x7100496A00
-Guid* GuidLowerBound496A00(Guid* first, Guid* last, const Guid& key) {
+Guid* GuidLowerBound(Guid* first, Guid* last, const Guid& key) {
     long bytes = (char*)last - (char*)first;
     if (bytes > 0) {
         unsigned long n = (unsigned long)bytes >> 4;
         do {
             unsigned long half = n >> 1;
             Guid* mid = first + half;
-            if (GuidLess496A00(*mid, key)) {
+            if (GuidLess(*mid, key)) {
                 first = mid + 1;
                 n = n + ~half;
             } else {

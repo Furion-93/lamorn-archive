@@ -5,10 +5,10 @@
 
 AllocSize Fn_71006A357C(CInputStream& in) __asm__("Fn_71006A357C");
 
-AllocSize Fn_71007F2564(CInputStream& in) __asm__("Fn_71007F2564");
+AllocSize MeasureProps7F2564(CInputStream& in) __asm__("Fn_71007F2564");
 
 // 0x71007F2564
-AllocSize Fn_71007F2564(CInputStream& in) {
+AllocSize MeasureProps7F2564(CInputStream& in) {
     AllocSize acc = {1, 0};
     AllocSize r;
 #pragma nounroll

@@ -1,94 +1,76 @@
 // Property block loader (u16 count, then id, size, value; unknown ids are skipped), written by
 // tools/gen_props.py. Names are guesses.
-#include "stream/ReadHot.h"
+#include "stream/PropertyReaders.h"
 
-struct LooseDataScope;
 void Fn_71005D836C(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71005D836C");
 void Fn_71008D4900(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71008D4900");
-void Fn_ReadBool(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("_Z8ReadBoolPbP12CInputStream");
-void Fn_ReadProperties5D7D38(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("_Z20ReadProperties5D7D38P16Properties5D7D38R12CInputStreamRK14LooseDataScope");
-void Fn_ReadProperty(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("_Z12ReadPropertyPfR12CInputStreamRK14LooseDataScope");
-
-struct Blob1 {
-    u8 mData[1];
-};
-struct Blob4 {
-    u8 mData[4];
-};
-struct Blob16 {
-    u8 mData[16];
-};
-struct Blob32 {
-    u8 mData[32];
-};
-struct Blob128 {
-    u8 mData[128];
-};
+void ReadProperties5D7D38(void* out, CInputStream& in, const LooseDataScope& scope)
+    __asm__("_Z20ReadProperties5D7D38P16Properties5D7D38R12CInputStreamRK14LooseDataScope");
 
 struct Props8D45E8 {
-    u8 mPadUnk00[0x8];
-    Blob32 mUnk08;  // 0x08
-    Blob128 mUnk28;  // 0x28
-    Blob16 mUnkA8;  // 0xA8
-    Blob4 mUnkB8;  // 0xB8
-    Blob4 mUnkBC;  // 0xBC
-    Blob4 mUnkC0;  // 0xC0
-    Blob4 mUnkC4;  // 0xC4
-    Blob4 mUnkC8;  // 0xC8
-    Blob4 mUnkCC;  // 0xCC
-    Blob4 mUnkD0;  // 0xD0
-    Blob4 mUnkD4;  // 0xD4
-    Blob1 mUnkD8;  // 0xD8
-    Blob1 mUnkD9;  // 0xD9
+    u8 _00[0x8];
+    u8 mUnk08[0x20];  // 0x08
+    u8 mUnk28[0x80];  // 0x28
+    u8 mUnkA8[0x10];  // 0xA8
+    f32 mUnkB8;       // 0xB8
+    f32 mUnkBC;       // 0xBC
+    f32 mUnkC0;       // 0xC0
+    f32 mUnkC4;       // 0xC4
+    f32 mUnkC8;       // 0xC8
+    f32 mUnkCC;       // 0xCC
+    f32 mUnkD0;       // 0xD0
+    f32 mUnkD4;       // 0xD4
+    bool mUnkD8;      // 0xD8
+    bool mUnkD9;      // 0xD9
 };
 
-void Fn_71008D45E8(Props8D45E8* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71008D45E8");
+void ReadProps8D45E8(Props8D45E8* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71008D45E8");
 
 // 0x71008D45E8
-void Fn_71008D45E8(Props8D45E8* p, CInputStream& in, const LooseDataScope& scope) {
+void ReadProps8D45E8(Props8D45E8* p, CInputStream& in, const LooseDataScope& scope) {
 #pragma nounroll
     for (u32 count = in.ReadShort(); count != 0; count--) {
         u32 id = ReadLongHot(in);
         u16 size = ReadShortHot(in);
         switch (id) {
         case 0xB76882E7:
-            Fn_ReadProperty(&p->mUnkC8, in, scope);
+            ReadFloat(&p->mUnkC8, in, scope);
             break;
         case 0x573CC792:
-            Fn_ReadProperty(&p->mUnkBC, in, scope);
+            ReadFloat(&p->mUnkBC, in, scope);
             break;
         case 0xE329E9A4:
-            Fn_ReadBool(&p->mUnkD8, in, scope);
+            ReadBool(&p->mUnkD8, in, scope);
             break;
         case 0x78147E1D:
-            Fn_ReadProperties5D7D38(&p->mUnk08, in, scope);
+            ReadProperties5D7D38(&p->mUnk08, in, scope);
             break;
         case 0x1175AAD9:
             Fn_71005D836C(&p->mUnk28, in, scope);
             break;
         case 0xDCD5857E:
-            Fn_ReadProperty(&p->mUnkB8, in, scope);
+            ReadFloat(&p->mUnkB8, in, scope);
             break;
         case 0x0B6D05F9:
-            Fn_ReadProperty(&p->mUnkCC, in, scope);
+            ReadFloat(&p->mUnkCC, in, scope);
             break;
         case 0x6BAC2920:
             Fn_71008D4900(&p->mUnkA8, in, scope);
             break;
         case 0x5D72BABB:
-            Fn_ReadBool(&p->mUnkD9, in, scope);
+            ReadBool(&p->mUnkD9, in, scope);
             break;
         case 0x51FBF23C:
-            Fn_ReadProperty(&p->mUnkC0, in, scope);
+            ReadFloat(&p->mUnkC0, in, scope);
             break;
         case 0x7CC26D49:
-            Fn_ReadProperty(&p->mUnkD4, in, scope);
+            ReadFloat(&p->mUnkD4, in, scope);
             break;
         case 0xBC415674:
-            Fn_ReadProperty(&p->mUnkC4, in, scope);
+            ReadFloat(&p->mUnkC4, in, scope);
             break;
         case 0x118B36DD:
-            Fn_ReadProperty(&p->mUnkD0, in, scope);
+            ReadFloat(&p->mUnkD0, in, scope);
             break;
         default:
             in.Skip(size);

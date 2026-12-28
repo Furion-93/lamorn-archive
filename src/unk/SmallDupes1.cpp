@@ -5,7 +5,7 @@
 extern const char g_71013A57F2[];  // 0x71013A57F2
 
 // memset as a real call
-void MemsetCallD43010(void* dst, int value, size_t size) __asm__("memset");
+void MemsetCall(void* dst, int value, size_t size) __asm__("memset");
 
 // a cleared 0x58-byte value, returned through memory
 struct Zero58 {
@@ -17,7 +17,7 @@ Zero58 MakeZero58() __asm__("Fn_7100D43010");
 // original sets w2 before w1
 [[gnu::cold]] Zero58 MakeZero58() {
     Zero58 r;
-    MemsetCallD43010(&r, 0, sizeof(r));
+    MemsetCall(&r, 0, sizeof(r));
     return r;
 }
 
@@ -31,9 +31,9 @@ struct Named92EE60 {
 Named92EE60::Named92EE60() : mName(MakeString(g_71013A57F2)) {}
 
 // deleting destructor of a render command with nothing to destroy: the entry goes back to the ring
-void DeleteRenderCommandD52B0C(RenderCommand* cmd) __asm__("Fn_7100D52B0C");
+void DeleteRenderCommand(RenderCommand* cmd) __asm__("Fn_7100D52B0C");
 // 0x7100D52B0C
-void DeleteRenderCommandD52B0C(RenderCommand* cmd) {
+void DeleteRenderCommand(RenderCommand* cmd) {
     RenderCommand::operator delete(cmd);
 }
 
@@ -43,22 +43,33 @@ struct Val12 {
     u32 w[3];
 };
 
-void SetOptional98(u8* self, void* unused, const Val12* v) __asm__("Fn_71010D6AC8");
+struct ValueAt98 {
+    u8 _00[0x98];
+    Val12 mValue;    // 0x98
+    bool mHasValue;  // 0xA4
+};
+struct ValueAt24 {
+    u8 _00[0x24];
+    Val12 mValue;    // 0x24
+    bool mHasValue;  // 0x30
+};
+
+void SetOptional98(ValueAt98* self, void* unused, const Val12* v) __asm__("Fn_71010D6AC8");
 // 0x71010D6AC8
-void SetOptional98(u8* self, void* unused, const Val12* v) {
-    if (*(bool*)(self + 0xA4)) {
-        *(Val12*)(self + 0x98) = *v;  // cold
+void SetOptional98(ValueAt98* self, void* unused, const Val12* v) {
+    if (self->mHasValue) {
+        self->mValue = *v;  // cold
     } else {
-        *(Val12*)(self + 0x98) = *v;
-        *(bool*)(self + 0xA4) = true;
+        self->mValue = *v;
+        self->mHasValue = true;
     }
 }
 
-void SetOptional24(u8* self, void* unused, const Val12* v) __asm__("Fn_71010DB974");
+void SetOptional24(ValueAt24* self, void* unused, const Val12* v) __asm__("Fn_71010DB974");
 // 0x71010DB974
-void SetOptional24(u8* self, void* unused, const Val12* v) {
-    *(Val12*)(self + 0x24) = *v;
-    if (self[0x30])
+void SetOptional24(ValueAt24* self, void* unused, const Val12* v) {
+    self->mValue = *v;
+    if (self->mHasValue)
         return;  // cold
-    self[0x30] = 1;
+    self->mHasValue = true;
 }

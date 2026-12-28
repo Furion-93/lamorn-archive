@@ -1,51 +1,23 @@
-// Generated-by-hand initializer (see tools): stores a constant block into globals at fixed addresses.
-#include "types.h"
-#include "util/Guid.h"
+// Static initializer: the constants and ids of one source file.
+// Based on the output of tools/gen_init.py.
+#include "InitTags.h"
 
-static inline u64 GuidWord(const Guid& g, int i) {
-    u64 w[2];
-    __builtin_memcpy(w, &g, 16);
-    return w[i];
-}
-
-extern u32 g_71018825F4;  // 0x71018825F4
-extern u32 g_71018825F8;  // 0x71018825F8
-extern u32 g_71018825FC;  // 0x71018825FC
-extern u32 g_7101882600;  // 0x7101882600
-extern u32 g_7101882604;  // 0x7101882604
-extern u32 g_7101882608;  // 0x7101882608
-extern u32 g_710188260C;  // 0x710188260C
-extern u32 g_7101882610;  // 0x7101882610
-extern u32 g_7101882614;  // 0x7101882614
-extern u32 g_7101882618;  // 0x7101882618
-extern u32 g_710188261C;  // 0x710188261C
-extern u32 g_7101882620;  // 0x7101882620
-extern u32 g_7101882624;  // 0x7101882624
-extern u32 g_7101882628;  // 0x7101882628
-extern u32 g_710188262C;  // 0x710188262C
-extern u32 g_7101882630;  // 0x7101882630
-extern u32 g_7101882634;  // 0x7101882634
-extern u64 g_7101882638;  // 0x7101882638
-extern u64 g_7101882640;  // 0x7101882640
+extern u32 gLinkNone __asm__("g_71018825FC"), gLinkThka __asm__("g_7101882600"), gLinkComp __asm__("g_7101882604"),
+    gLinkTemp __asm__("g_7101882608");
+extern u32 gStateNone __asm__("g_710188260C"), gStateActv __asm__("g_7101882610"), gStateIctv __asm__("g_7101882614");
+extern u32 gMessageNone __asm__("g_7101882618"), gMessageActv __asm__("g_710188261C"),
+    gMessageIctv __asm__("g_7101882620"), gMessageXdel __asm__("g_7101882624"), gMessageLact __asm__("g_7101882628"),
+    gMessageTact __asm__("g_710188262C"), gMessageAcmp __asm__("g_7101882630"), gMessageIcmp __asm__("g_7101882634");
+extern f32 g_71018825F4, g_71018825F8;
+extern u64 g_7101882638, g_7101882640;
 
 void Init_00EA9910() {  // 0x7100EA9910
-    g_71018825F4 = 0x3e32b8c2;
-    g_71018825F8 = 0x3db2b8c2;
-    g_71018825FC = 0;
-    g_7101882600 = 0x54484b41;
-    g_7101882604 = 0x434f4d50;
-    g_7101882608 = 0x54454d50;
-    g_710188260C = 0;
-    g_7101882610 = 0x41435456;
-    g_7101882614 = 0x49435456;
-    g_7101882618 = 0;
-    g_710188261C = 0x41435456;
-    g_7101882620 = 0x49435456;
-    g_7101882624 = 0x5844454c;
-    g_7101882628 = 0x4c414354;
-    g_710188262C = 0x54414354;
-    g_7101882630 = 0x41434d50;
-    g_7101882634 = 0x49434d50;
-    g_7101882638 = 0x3ecccccd3f800000;
-    g_7101882640 = 0x3f80000000000000;
+    g_71018825F4 = 0.17453292f;  // 10 degrees
+    g_71018825F8 = 0.0872664601f;  // 5 degrees
+    SetLinkKinds(gLinkNone, gLinkThka, gLinkComp, gLinkTemp);
+    SetStates(gStateNone, gStateActv, gStateIctv);
+    SetMessages(gMessageNone, gMessageActv, gMessageIctv, gMessageXdel, gMessageLact, gMessageTact, gMessageAcmp,
+                gMessageIcmp);
+    g_7101882638 = 0x3ECCCCCD3F800000;  // as two f32: 1 and 0.4
+    g_7101882640 = 0x3F80000000000000;  // 0 and 1
 }

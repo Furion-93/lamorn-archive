@@ -22,8 +22,9 @@ extern const AudioVec3 kUp __asm__("g_71013BFA88");    // {0, 1, 0}
 
 AudioVec3 QuatRotate(const vec::Quat& q, const AudioVec3& v)
     __asm__("_Z10QuatRotateRK5QuatWRK5QVec3");  // 0x71001FC7D0
-Matrix34 LookAt12CDEC(const AudioVec3* eye, const AudioVec3* target, const AudioVec3* up,
-                      f32 minLength);                     // 0x710012CDEC
+Matrix34 LookAt(const AudioVec3* eye, const AudioVec3* target, const AudioVec3* up,
+                f32 minLength)
+    __asm__("_Z12LookAt12CDECPK9AudioVec3S1_S1_f");                     // 0x710012CDEC
 void NormalizedSafe(AudioVec3* out, const AudioVec3* v);  // 0x7100438AC4
 
 void Reserve(BranchLevels* levels, s64 count) __asm__("Fn_710031CE94");          // 0x710031CE94
@@ -80,7 +81,7 @@ void GrowBranches(BranchEffect* self, EffectContext* ctx, f32 width, f32 widthFa
         {
             AudioVec3 axis;  // count 4000
             {
-                Matrix34 frame = LookAt12CDEC(p0, p1, &kUp, 1.9073486e-06f);  // count 4000
+                Matrix34 frame = LookAt(p0, p1, &kUp, 1.9073486e-06f);  // count 4000
                 AudioVec3 up = {frame.m[0][1], frame.m[1][1], frame.m[2][1]};  // count 4000
                 NormalizedSafe(&axis, &up);  // count 4000
             }

@@ -4,17 +4,31 @@
 #include "ui/Component.h"
 #include "util/Heap.h"
 
+// A link names the component it leads to, or everything counts that is registered in the world under its key.
 struct ComponentLink {
-    u32 mKind;  // 0x00
-    u8 _04[0x24];
-    u8 mFlags;  // 0x28, bit 1: keep
-    u8 _29[7];
+    struct [[gnu::packed, gnu::aligned(4)]] Key {
+        bool IsEmpty() const { return lo == 0 && hi == 0; }
+
+        u64 lo;
+        u64 hi;
+    };
+
+    u32 mKind;                 // 0x00
+    Key mKey;                  // 0x04
+    u32 mTarget;               // 0x14, handle, -1: look the key up
+    void* mPayload;            // 0x18, with its owner a TSharedPtr
+    RefCounted* mPayloadOwner;  // 0x20
+    u8 mFlags;                 // 0x28, bit 0: look the target up when the world is ready, bit 1: keep
 };
+SIZE_ASSERT(ComponentLink, 0x30);
 struct ComponentLinks {
     u8 _00[0x10];
     s32 mCount;            // 0x10
     s32 mCapacity;         // 0x14
     ComponentLink* mData;  // 0x18
+
+    ComponentLink* begin() const { return mData; }
+    ComponentLink* end() const { return mData + mCount; }
 
     ComponentLink* Erase(ComponentLink* first, ComponentLink* last)
         __asm__("_ZN19SharedEntry30Vector5EraseEP13SharedEntry30S1_");  // 0x7100407060

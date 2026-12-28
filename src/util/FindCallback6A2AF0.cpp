@@ -3,14 +3,14 @@
 // objects match too. Names are guesses.
 #include "types.h"
 
-struct Target6A2AF0 {};
+struct Target {};
 
-struct Callback6A2AF0 {
-    Target6A2AF0* mSelf;                  // 0x00
-    void (Target6A2AF0::*mInvoke)();      // 0x08
-    void* mFn;                            // 0x18
+struct Callback {
+    Target* mSelf;              // 0x00
+    void (Target::*mInvoke)();  // 0x08
+    void* mFn;                  // 0x18
 
-    bool operator==(const Callback6A2AF0& o) const {
+    bool operator==(const Callback& o) const {
         if (mInvoke != o.mInvoke)
             return false;
         if (mFn != o.mFn)
@@ -21,11 +21,12 @@ struct Callback6A2AF0 {
     }
 };
 
-Callback6A2AF0* FindCallback6A2AF0(Callback6A2AF0* first, Callback6A2AF0* last, const Callback6A2AF0* value);  // 0x71006A2AF0
+Callback* FindCallback(Callback* first, Callback* last, const Callback* value)
+    __asm__("_Z18FindCallback6A2AF0P14Callback6A2AF0S0_PKS_");  // 0x71006A2AF0
 
 // m: block layout of the match tests (the original falls through to the found ret) and orr operand order
 // 0x71006A2AF0
-[[gnu::cold]] Callback6A2AF0* FindCallback6A2AF0(Callback6A2AF0* first, Callback6A2AF0* last, const Callback6A2AF0* value) {  // hot 2
+[[gnu::cold]] Callback* FindCallback(Callback* first, Callback* last, const Callback* value) {  // hot 2
     if (first == last)
         return last;
     do {

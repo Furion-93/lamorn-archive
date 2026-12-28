@@ -5,7 +5,7 @@
 
 extern u8 g_71017B3528[] __asm__("g_71017B3528");  // 0x71017B3528
 
-struct Slot693840 {
+struct Slot {
     u64 mA;       // 0x00
     u64 mB;       // 0x08
     s64 mKey;     // 0x10, -1
@@ -21,7 +21,7 @@ struct Desc693840 {
     u16 mPtrCount;     // 0x10
     u8 mKind;          // 0x12
     u8 _13[0x25];
-    Slot693840* mSlots;  // 0x38
+    Slot* mSlots;  // 0x38
     void** mPtrs;        // 0x40
 };
 
@@ -34,7 +34,7 @@ struct Pool693840 {
     u16 mKind;           // 0x1A
     s32 mSlotCount;      // 0x1C
     void** mPtrs = nullptr;        // 0x20
-    Slot693840* mSlots = nullptr;  // 0x28
+    Slot* mSlots = nullptr;  // 0x28
 
     Pool693840(const Desc693840* d);  // 0x7100693840
 };
@@ -55,7 +55,7 @@ Pool693840::Pool693840(const Desc693840* d) {
     for (u64 i = 0; i < mPtrCount; i++)
         mPtrs[i] = nullptr;  // cold
     for (s64 i = 0; i < mSlotCount; i++) {
-        Slot693840* s = &mSlots[i];  // count 10000
+        Slot* s = &mSlots[i];  // count 10000
         s->mA = 0;  // count 10000
         s->mB = 0;  // count 10000
         s->mKey = -1;  // count 10000

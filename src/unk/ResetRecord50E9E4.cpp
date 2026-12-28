@@ -3,7 +3,7 @@
 // (src/util/MapEnumValue.cpp).
 #include "types.h"
 
-struct Record50E9E4 {
+struct Record {
     f32 mValue;    // 0x00
     u8 mUnk04;     // 0x04
     u8 mFlagA;     // 0x05
@@ -11,17 +11,18 @@ struct Record50E9E4 {
     u8 mUnk07;     // 0x07
 };
 
-struct KeyedRecords50E9E4 {
-    s32 mCount;               // 0x00
-    const u32* mKeys;         // 0x08
-    u8 mUnk10[8];             // 0x10
-    Record50E9E4* mRecords;   // 0x18
+struct KeyedRecords {
+    s32 mCount;        // 0x00
+    const u32* mKeys;  // 0x08
+    u8 mUnk10[8];      // 0x10
+    Record* mRecords;  // 0x18
 };
 
-void ResetRecord50E9E4(KeyedRecords50E9E4* list, const u32* key);  // 0x710050E9E4
+void ResetRecord(KeyedRecords* list, const u32* key)
+    __asm__("_Z17ResetRecord50E9E4P18KeyedRecords50E9E4PKj");  // 0x710050E9E4
 
 // 0x710050E9E4
-void ResetRecord50E9E4(KeyedRecords50E9E4* list, const u32* key) {
+void ResetRecord(KeyedRecords* list, const u32* key) {
     const u32* first = list->mKeys;
     const u32* last = first + list->mCount;
     u32 k = *key;
@@ -40,8 +41,8 @@ void ResetRecord50E9E4(KeyedRecords50E9E4* list, const u32* key) {
     }
     if (first == last || k < *first)
         return;
-    if (Record50E9E4* records = list->mRecords) {
-        Record50E9E4* r = &records[first - list->mKeys];
+    if (Record* records = list->mRecords) {
+        Record* r = &records[first - list->mKeys];
         r->mValue = 1000.0f;
         r->mFlagA = 0;
         r->mFlagB = 0;

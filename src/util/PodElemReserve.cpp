@@ -847,10 +847,11 @@ void ReserveTaggedPodElems36E6EC(PodElemArray<4>* a, u64 count) {
     ReserveTaggedPodElems<4, 2>(a, count);
 }
 
-void ReserveTaggedBytes418F34(PodElemArray<1>* a, u64 count);  // 0x7100418F34
+void ReserveTaggedBytes(PodElemArray<1>* a, u64 count)
+    __asm__("_Z24ReserveTaggedBytes418F34P12PodElemArrayILm1EEm");  // 0x7100418F34
 
 // 0x7100418F34
-void ReserveTaggedBytes418F34(PodElemArray<1>* a, u64 count) {
+void ReserveTaggedBytes(PodElemArray<1>* a, u64 count) {
     if ((u64)a->mCapacity >= count)
         return;
     PodElem<1>* data = (PodElem<1>*)AllocTagged(count, 2, 1, 8, "NA(0)", "uint8");
@@ -971,10 +972,10 @@ void ReserveTaggedPodElems15D80C(PodElemArray<4>* a, u64 count) {
 
 extern PodElemArray<8> g_7101882BB0;  // 0x7101882BB0
 
-void ReserveGlobalPodElems644508(u64 count);  // 0x7100644508
+void ReserveGlobalPodElems(u64 count) __asm__("_Z27ReserveGlobalPodElems644508m");  // 0x7100644508
 
 // 0x7100644508
-void ReserveGlobalPodElems644508(u64 count) {
+void ReserveGlobalPodElems(u64 count) {
     PodElemArray<8>* a = &g_7101882BB0;
     if ((u64)a->mCapacity >= count)
         return;
@@ -1595,12 +1596,13 @@ void ReserveHeapPodElems62425C(Array62425C* a, u64 count);  // 0x710062425C
     a->mCapacity = count;
 }
 
-void ReserveTaggedHeapPodElems393C10(PodElemArray<0x24>* a, u64 count);  // 0x7100393C10
+void ReserveTaggedHeapPodElems(PodElemArray<0x24>* a, u64 count)
+    __asm__("_Z31ReserveTaggedHeapPodElems393C10P12PodElemArrayILm36EEm");  // 0x7100393C10
 
 // tagged allocation, items copied with memcpy, the old buffer goes back to its owning heap
 // m: the item size constant and the destination copy are set up in the other order
 // 0x7100393C10
-[[gnu::cold]] void ReserveTaggedHeapPodElems393C10(PodElemArray<0x24>* a, u64 count) {  // hot
+[[gnu::cold]] void ReserveTaggedHeapPodElems(PodElemArray<0x24>* a, u64 count) {  // hot
     if ((u64)a->mCapacity >= count)
         return;
     size_t bytes = count * 0x24;

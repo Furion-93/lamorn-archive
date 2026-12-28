@@ -162,6 +162,8 @@ class NnMediaData;
 // Keys the decoder and extractor use: mime, durationUs, bitrate, width, height, frame-rate,
 // channel-count, sample-rate, max-input-size, csd-0 (codec setup data), stride, slice-height, crop,
 // nv12-y-offset, nv12-uv-offset, nv12-y-stride, nv12-uv-stride, timeUs, is-sync-frame.
+// Every call may run beside others on the same object; what FindString, FindBuffer and GetEntryNameAt point to is
+// gone once another thread replaces the entry.
 class MediaData {
 public:
     enum Type { Type_Int32, Type_Int64, Type_Size, Type_Float, Type_Double, Type_Pointer, Type_String,

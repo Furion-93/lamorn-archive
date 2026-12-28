@@ -6,10 +6,10 @@ struct Obj110DF10 {
     void* mOverride;
 };
 
-void* Select110DF10(Obj110DF10* self, bool useOverride) __asm__("Fn_710110DF10");  // 0x710110DF10
+void* Select(Obj110DF10* self, bool useOverride) __asm__("Fn_710110DF10");  // 0x710110DF10
 
 // 0x710110DF10
-void* Select110DF10(Obj110DF10* self, bool useOverride) {
+void* Select(Obj110DF10* self, bool useOverride) {
     void* p = self->mOverride;
     return useOverride && p ? p : self->mInline;
 }

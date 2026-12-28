@@ -1,22 +1,14 @@
 // Property block loader (u16 count, then id, size, value; unknown ids are skipped), written by
 // tools/gen_props.py. Names are guesses.
-#include "stream/ReadHot.h"
+#include "stream/PropertyReaders.h"
 
-struct LooseDataScope;
-void Fn_ReadProperty(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("_Z12ReadPropertyPfR12CInputStreamRK14LooseDataScope");
-void Fn_ReadProps599F00(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("_Z15ReadProps599F00P11Props599F00R12CInputStream");
-
-struct Blob1 {
-    u8 mData[1];
-};
-struct Blob20 {
-    u8 mData[20];
-};
+void ReadProps599F00(void* out, CInputStream& in, const LooseDataScope& scope)
+    __asm__("_Z15ReadProps599F00P11Props599F00R12CInputStream");
 
 struct Props599D54 {
-    u8 mPadUnk00[0x8];
-    Blob20 mUnk08;  // 0x08
-    Blob1 mUnk1C;  // 0x1C
+    u8 _00[0x8];
+    u8 mUnk08[0x14];  // 0x08
+    f32 mUnk1C;       // 0x1C
 };
 
 void ReadProps599D54(Props599D54* p, CInputStream& in, const LooseDataScope& scope);
@@ -29,10 +21,10 @@ void ReadProps599D54(Props599D54* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShortInline();  // inline ReadShortInline
         switch (id) {
         case 0xBC21E754:
-            Fn_ReadProps599F00(&p->mUnk08, in, scope);
+            ReadProps599F00(&p->mUnk08, in, scope);
             break;
         case 0x4C7E5200:
-            Fn_ReadProperty(&p->mUnk1C, in, scope);
+            ReadFloat(&p->mUnk1C, in, scope);
             break;
         default:
             in.Skip(size);

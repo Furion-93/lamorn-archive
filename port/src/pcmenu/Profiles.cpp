@@ -30,8 +30,8 @@ bool Belongs(int id) {
     switch (id) {
     case Quality:  // follows from the others
     case Language: case Randomizer: case RandoSeed: case RandoLogic: case RandoFree: case RandoStory: case RandoSmall: case RandoColours: case RandoKeys: case RandoHints: case RandoShots: case FreeGame: case Horde: case BossRush:
-    case RushCarvex: case RushXelios: case RushKeratos: case RushPhenoros: case RushArchive: case RushCore: case RushGriever: case RushFinale: return false;
-    default: return true;
+    case RushCarvex: case RushXelios: case RushKeratos: case RushPhenoros: case RushArchive: case RushCore: case RushGriever: case RushFinale: case RushAberax: case RushVarmis: case RushRest: return false;
+    default: return !OfGame((Id)id);
     }
 }
 // as values, not positions: a later version may have more of them

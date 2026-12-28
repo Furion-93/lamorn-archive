@@ -8,22 +8,22 @@
 // covered. The original turns the copies to and from locals into memcpy calls.
 
 template <class T, int N>
-struct FixedVec404F20 {
+struct FixedVec {
     s32 mCount;
     T mItems[N];
 
-    FixedVec404F20(FixedVec404F20&& other) : mCount(other.mCount) {
+    FixedVec(FixedVec&& other) : mCount(other.mCount) {
         #pragma nounroll
         for (s32 i = 0; i < mCount; i++)
             mItems[i] = other.mItems[i];
         other.mCount = 0;
     }
-    FixedVec404F20(const FixedVec404F20& other) : mCount(other.mCount) {
+    FixedVec(const FixedVec& other) : mCount(other.mCount) {
         #pragma nounroll
         for (const T *p = other.mItems, *end = other.mItems + other.mCount; p != end; ++p)
             mItems[p - other.mItems] = *p;
     }
-    FixedVec404F20& operator=(FixedVec404F20&& other) {
+    FixedVec& operator=(FixedVec&& other) {
         if (this != &other) {
             T* out = mItems;
             #pragma nounroll
@@ -36,28 +36,28 @@ struct FixedVec404F20 {
     }
 };
 
-struct Item16_404F20 {
+struct Item16 {
     u32 a, b, c, d;
 };
 
-struct Item12_404F20 {
+struct Item12 {
     u32 a, b, c;
 };
 
-struct Record404F20 {
-    Record404F20(Record404F20&& other)
+struct Record {
+    Record(Record&& other)
         : mKey(other.mKey), mA(static_cast<decltype(mA)&&>(other.mA)), mB(static_cast<decltype(mB)&&>(other.mB)) {
         CopyTail(other);
     }
-    Record404F20(const Record404F20& other) : mKey(other.mKey), mA(other.mA), mB(other.mB) { CopyTail(other); }
-    Record404F20& operator=(Record404F20&& other) {
+    Record(const Record& other) : mKey(other.mKey), mA(other.mA), mB(other.mB) { CopyTail(other); }
+    Record& operator=(Record&& other) {
         mKey = other.mKey;
         mA = static_cast<decltype(mA)&&>(other.mA);
         mB = static_cast<decltype(mB)&&>(other.mB);
         CopyTail(other);
         return *this;
     }
-    void CopyTail(const Record404F20& other) {
+    void CopyTail(const Record& other) {
         mCC = other.mCC;
         m0 = other.m0;
         m1 = other.m1;
@@ -67,8 +67,8 @@ struct Record404F20 {
     }
 
     f32 mKey;
-    FixedVec404F20<Item16_404F20, 6> mA;  // 0x04
-    FixedVec404F20<Item12_404F20, 8> mB;  // 0x68
+    FixedVec<Item16, 6> mA;  // 0x04
+    FixedVec<Item12, 8> mB;  // 0x68
     u8 mCC;                               // 0xCC
     alignas(4) u8 m0;                     // 0xD0
     u8 m1;
@@ -76,11 +76,11 @@ struct Record404F20 {
     u8 m3;
     bool m4;  // 0xD4
 };
-static_assert(sizeof(Record404F20) == 0xD8);
+static_assert(sizeof(Record) == 0xD8);
 
-typedef Record404F20 R;
+typedef Record R;
 
-static inline bool Less404F20(const R& a, const R& b) {
+static inline bool Less(const R& a, const R& b) {
     if (a.m2 != b.m2)
         return a.m2;
     if (a.m4 != b.m4)
@@ -90,16 +90,16 @@ static inline bool Less404F20(const R& a, const R& b) {
     return a.m0 < b.m0;
 }
 
-static inline void Swap404F20(R& a, R& b) {
+static inline void Swap(R& a, R& b) {
     R t(static_cast<R&&>(a));
     a = static_cast<R&&>(b);
     b = static_cast<R&&>(t);
 }
 
-void QuickSort404F20(R* first, R* last) __asm__("Fn_7100404F20");  // 0x7100404F20
+void QuickSort(R* first, R* last) __asm__("Fn_7100404F20");  // 0x7100404F20
 
 // 0x7100404F20
-void QuickSort404F20(R* first, R* last) {
+void QuickSort(R* first, R* last) {
     #pragma nounroll
     while (last - first > 1) {
         if (last - first <= 20) {
@@ -108,36 +108,36 @@ void QuickSort404F20(R* first, R* last) {
                 R tmp(static_cast<R&&>(*i));
                 R* j = i;
                 #pragma nounroll
-                for (; j > first && Less404F20(tmp, j[-1]); --j)
+                for (; j > first && Less(tmp, j[-1]); --j)
                     *j = static_cast<R&&>(j[-1]);
                 *j = static_cast<R&&>(tmp);
             }
             return;
         }
         R* mid = first + (last - first) / 2;
-        if (Less404F20(*mid, *first))
-            Swap404F20(*first, *mid);
-        if (Less404F20(last[-1], *mid)) {
-            Swap404F20(last[-1], *mid);
-            if (Less404F20(*mid, *first))
-                Swap404F20(*mid, *first);
+        if (Less(*mid, *first))
+            Swap(*first, *mid);
+        if (Less(last[-1], *mid)) {
+            Swap(last[-1], *mid);
+            if (Less(*mid, *first))
+                Swap(*mid, *first);
         }
         R pivot(*mid);
         R* i = first;
         R* j = last - 2;
         #pragma nounroll
         for (;;) {
-            while (Less404F20(*++i, pivot)) {
+            while (Less(*++i, pivot)) {
             }
             #pragma nounroll
-            while (Less404F20(pivot, *j))
+            while (Less(pivot, *j))
                 --j;
             if (i >= j)
                 break;
-            Swap404F20(*i, *j);
+            Swap(*i, *j);
             --j;
         }
-        QuickSort404F20(first, i);
+        QuickSort(first, i);
         first = i;
     }
 }

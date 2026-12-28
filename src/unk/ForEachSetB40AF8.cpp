@@ -1,7 +1,7 @@
 // Calls a virtual setter with true on every element of a pointer array. Names are guesses.
 #include "types.h"
 
-struct ElemB40AF8 {
+struct Elem {
     virtual void Unk000();
     virtual void Unk008(); virtual void Unk010(); virtual void Unk018(); virtual void Unk020();
     virtual void Unk028(); virtual void Unk030(); virtual void Unk038(); virtual void Unk040();
@@ -16,20 +16,20 @@ struct ElemB40AF8 {
     virtual void Set(bool on);  // +0x140
 };
 
-struct OwnerB40AF8 {
+struct Owner {
     u8 _00[0x60];
-    ElemB40AF8** mItems;  // 0x60
-    s32 mCount;           // 0x68
+    Elem** mItems;  // 0x60
+    s32 mCount;     // 0x68
 };
 
-void SetAllB40AF8(OwnerB40AF8* o);  // 0x7100B40AF8
+void SetAll(Owner* o) __asm__("_Z12SetAllB40AF8P11OwnerB40AF8");  // 0x7100B40AF8
 
 // 0x7100B40AF8
-void SetAllB40AF8(OwnerB40AF8* o) {
+void SetAll(Owner* o) {
     s32 count = o->mCount;
     if (count < 1)
         return;
     s64 bytes = (s64)count * 8;
     for (s64 off = 0; off != bytes; off += 8)
-        (*(ElemB40AF8**)((u8*)o->mItems + off))->Set(true);
+        (*(Elem**)((u8*)o->mItems + off))->Set(true);
 }

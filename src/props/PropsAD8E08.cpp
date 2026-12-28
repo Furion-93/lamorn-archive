@@ -1,20 +1,10 @@
 // Property block loader (u16 count, then id, size, value; unknown ids are skipped), written by
 // tools/gen_props.py. Names are guesses.
-#include "stream/ReadHot.h"
-
-struct LooseDataScope;
-void Fn_ReadProperty(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("_Z12ReadPropertyPfR12CInputStreamRK14LooseDataScope");
-
-struct Blob1 {
-    u8 mData[1];
-};
-struct Blob4 {
-    u8 mData[4];
-};
+#include "stream/PropertyReaders.h"
 
 struct PropsAD8E08 {
-    Blob4 mUnk00;  // 0x00
-    Blob1 mUnk04;  // 0x04
+    f32 mUnk00;  // 0x00
+    f32 mUnk04;  // 0x04
 };
 
 void ReadPropsAD8E08(PropsAD8E08* p, CInputStream& in, const LooseDataScope& scope);
@@ -27,10 +17,10 @@ void ReadPropsAD8E08(PropsAD8E08* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 1001
         switch (id) {  // count 1001
         case 0xDE878FDD:
-            Fn_ReadProperty(&p->mUnk00, in, scope);  // count 100
+            ReadFloat(&p->mUnk00, in, scope);  // count 100
             break;  // count 100
         case 0xDB30D17F:
-            Fn_ReadProperty(&p->mUnk04, in, scope);  // count 900
+            ReadFloat(&p->mUnk04, in, scope);  // count 900
             break;  // count 900
         default:
             in.Skip(size);  // count 1

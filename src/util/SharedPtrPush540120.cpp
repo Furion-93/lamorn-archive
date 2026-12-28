@@ -20,7 +20,7 @@ void SharedPtrArray5401FC::PushMove(TSharedPtr<void>* value) {  // hot 100000
     new (&mData[mCount++]) TSharedPtr<void>(static_cast<TSharedPtr<void>&&>(*value));
 }
 
-// --- the same for the array of ReserveHeapShared847F70 (util/VectorReserve.cpp)
+// --- the same for the array of ReserveHeapShared (util/VectorReserve.cpp)
 struct SharedPtrArray847F70 {
     s32 mCount;
     s32 mCapacity;
@@ -30,13 +30,13 @@ struct SharedPtrArray847F70 {
 // 0x7100847CE0
 };
 
-void ReserveHeapShared847F70(SharedPtrArray847F70* vec, u64 cap)
+void ReserveHeapShared(SharedPtrArray847F70* vec, u64 cap)
     __asm__("_Z23ReserveHeapShared847F70P12PolicyVectorI10TSharedPtrIvE10HeapPolicyEm");
 
 // 0x7100847CE0
 void SharedPtrArray847F70::PushMove(TSharedPtr<void>* value) {
     if (mCount >= mCapacity)
-        ReserveHeapShared847F70(this, mCapacity == 0 ? 4 : mCapacity * 2);  // cold
+        ReserveHeapShared(this, mCapacity == 0 ? 4 : mCapacity * 2);  // cold
     new (&mData[mCount++]) TSharedPtr<void>(static_cast<TSharedPtr<void>&&>(*value));
 }
 

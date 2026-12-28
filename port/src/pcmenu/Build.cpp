@@ -19,7 +19,7 @@ enum : uint32_t {
     mColor = 0xC8C524B0, mItemState = 0x6054E76D, mPrompt = 0x9E91CD67,
     sFocus = 0x4F3FF594, sBlur = 0xA9FAD299, sPress = 0x1BD14AC2, sRelay = 0xB4A0C8C1, sYes = 0x5C895041, sNo = 0x8F34387F,
     sTrue = 0xA12A38A8, sFalse = 0x2A88DB57, sHidden = 0x4F0CFF8B, sShown = 0xEE94561D, sPosition = 0x00670640,
-    pTextKey = 0xD643E3F9, pSteps = 0x7E36F95B, pMin = 0x0FD866B6, pMax = 0x88B2069A, pVisible = 0x321284A5, pNoWait = 0x39AB90D5, pScroll = 0x1113AFBD,
+    pTextKey = 0xD643E3F9, pSteps = 0x7E36F95B, pMin = 0x0FD866B6, pMax = 0x88B2069A, pVisible = 0x321284A5, pNoWait = 0x39AB90D5, pScroll = 0x1113AFBD, pWraps = 0x51E25E8C,
     kSwitch = 0x05DD288E, kMenuItem = 0x3CFFFC01, kBar = 0xDF31EC16, kLayout = 0x2C4F2D31, kMenuText = 0x38ACAAF1,
     kTooltip = 0x4F0CD05E, kColorParams = 0xC33CCAAE, kItemState = 0x781CF6A7, pItemState = 0x6668E057, kNormal = 0xEC25DB43,
 };
@@ -266,14 +266,16 @@ void AddMainEntries(Scene& s) {
     s.AddListEntry(kList, kOfferItem, 3 + added);
 }
 
-// "Hard" for a new game: the switch of its card starts on, and the empty gate behind it, which would turn it off again, lets go of it.
+constexpr uint32_t pOn = 0xFEB45495;  // of a switch: it starts on
+const Bytes lOutput("\x23\x42\xd3\xa6", 4);  // of a gate: the switch it sets
+
+// "Hard" for a new game, which the game gives only after its end: the switch of its card starts on, and the empty gate behind it, which would turn it off again, lets go of it.
 // There are two such pages.
 void UnlockHard(Scene& s) {
-    const Bytes kOutput("\x23\x42\xd3\xa6", 4);
     for (const auto& [card, gate] : {std::pair{2044, 7355}, std::pair{2089, 7368}}) {
         Is(s.Type(card) == 0x05DD288E && s.Data(card).size() == 6, 1, "switch of the difficulty Hard");
-        s.AddProp(card, 0xFEB45495, Bytes(1, '\1'));
-        Is(s.DropLink(gate, kOutput, s.Guid(card)), 1, "gate of the difficulty Hard");
+        s.AddProp(card, pOn, Bytes(1, '\1'));
+        Is(s.DropLink(gate, lOutput, s.Guid(card)), 1, "gate of the difficulty Hard");
     }
 }
 
@@ -354,10 +356,41 @@ void AddSaveSlots(Scene& s) {
     }
 }
 
+// The film before the title screen: a second after its start a listener waits for a button, but only once there is a save. Now always.
+void SkipIntro(Scene& s) {
+    constexpr int kFilmRuns = 6172, kHasSave = 8051, kListens = 7414;
+    constexpr uint32_t mStart = 0x877ED630;  // of a timer
+    Is(s.Disconnect(kFilmRuns, sRelay, s.Guid(kHasSave)), 1, "skipping the film");
+    s.Connect(kFilmRuns, sRelay, mStart, kListens);
+}
+
+// Without a save the game goes from the title screen straight on to a new game. The boss rush has a save folder of its own, and there the main
+// menu comes at once: the way to the options, and out of this mode.
+void MenuWithoutSave(Scene& s) {
+    constexpr int kStarts = 4582, kStates = 4567;
+    constexpr uint32_t sNoSave = 0xC5E802CA, mHasSaves = 0x0C0B3051;
+    Is(s.SetConnMsgTo(kStarts, sNoSave, s.Guid(kStates), mHasSaves), 1, "main menu without a save");
+}
+
+// Above the main menu: that the boss rush is on. A copy of a text of the entry "Options", which has one for each state it can be in.
+void TellMode(Scene& s) {
+    constexpr int kMenu = 21061, kText = 20650, kTextc = 3617, kOpens = 6356, kCloses = 6358;
+    constexpr uint32_t pColour = 0x9BCEFD83;
+    const Map m = s.Clone(kText, kMenu);
+    const int text = m.at(kText), textc = m.at(kTextc);
+    s.Move(text, 1.7f);
+    s.SetProp(textc, pTextKey, s.TextRef("Port_MenuMode"));
+    s.SetProp(textc, pColour, Pack(1.0f, 0.62f, 0.12f, 1.0f));
+    s.Connect(kOpens, sRelay, mActivate, text);
+    s.Connect(kCloses, sRelay, mDeactivate, text);
+}
+
 Bytes BuildTitle(const Bytes& file, const Bytes& scrollingLayout) {
     Scene s(file);
     AddMainEntries(s);
-    if (freegame::On()) UnlockHard(s);
+    SkipIntro(s);
+    if (settings::AtStart(settings::BossRush)) MenuWithoutSave(s), TellMode(s);
+    UnlockHard(s);
     AddSaveSlots(s);
     constexpr int kPage = 20945, kListEntity = 18820, kList = 2199, kOptions = 7622;
     constexpr int kOpen = 6191, kClose = 6199, kReset = 6195, kResetEntity = 18821, kHidePage = 6192, kPageLayout = 3329, kPlain = 18835;
@@ -532,8 +565,33 @@ Bytes BuildTitle(const Bytes& file, const Bytes& scrollingLayout) {
 
 // ============================================================================ pause menu > Options
 
+// "Hard" in a running game too (options, "adjust the difficulty"): the same lock, set here from the variable itself.
+void UnlockHardInGame(Scene& s) {
+    constexpr int kUnlocked = 1172, kReads = 7127;
+    Require(s.Type(kUnlocked) == kSwitch && s.Type(kReads) == 0xA190EAA2, "switch of Hard in a running game");
+    s.AddProp(kUnlocked, pOn, Bytes(1, '\1'));
+    Is(s.Disconnect(kReads, 0xD344495A, s.Guid(kUnlocked)), 1, "lock of Hard in a running game");
+}
+
+// The colours of Vi-O-La: the game shows them on its amiibo page once an amiibo was read, and each of the seven new ones after another 50 km.
+// Here all are open from the start. The game's own variables stay as they are, only the choice is saved, as always.
+void OpenDesigns(Scene& s) {
+    constexpr uint32_t kGate = 0x9340932C;
+    constexpr int kFirstGate = 6867, kFirstSwitch = 1462, kDesigns = 7;
+    constexpr int kFirstShownGate = 6608, kFirstShown = 330;  // name and picture of the design that is pointed at
+    auto open = [&](int gate, int sw) {
+        Require(s.Type(gate) == kGate && s.Type(sw) == kSwitch, "lock of the designs");
+        s.AddProp(sw, pOn, Bytes(1, '\1'));
+        Is(s.DropLink(gate, lOutput, s.Guid(sw)), 1, "lock of the designs");
+        s.ClearConns(gate);
+    };
+    for (int i = 0; i < kDesigns; i++) open(kFirstGate + i, kFirstSwitch + i), open(kFirstShownGate + i, kFirstShown + i);
+}
+
 Bytes BuildPause(const Bytes& file, Bytes* scrollingLayout) {
     Scene s(file);
+    UnlockHardInGame(s);
+    OpenDesigns(s);
     {
         constexpr int kScrolling = 2846;
         Require(s.Type(kScrolling) == kLayout && s.Links(kScrolling).empty() && s.Conns(kScrolling).empty(), "scrolling layout");
@@ -555,6 +613,7 @@ Bytes BuildPause(const Bytes& file, Bytes* scrollingLayout) {
     Builder b(s, slider, toggle, 12873, kTabSwitch, Get<uint32_t>(body, 2), false);
 
 
+    int design = -1;  // the row that opens the designs of the bike
     // --- pages: copies of "Video" with one switch and one slider row, from which the others are copied
     auto makePage = [&](const std::vector<Entry>& entries) {
         const bool sliders = std::any_of(entries.begin(), entries.end(), Builder::IsSlider);
@@ -624,6 +683,9 @@ Bytes BuildPause(const Bytes& file, Bytes* scrollingLayout) {
                 if (s.Type(to) == kEntity) s.Move(to, dy);
             if (e.row == Row::Head)
                 for (int i : {m.at(p.itemc), m.at(p.subc)}) s.Connect(page.at(kShow), sRelay, mItemState, i, -1, greyHead);
+            if (e.row == Row::Action && e.n >= kTitleRow && e.n < kTitleRow + kTitleRows)
+                s.Connect(page.at(kShow), sRelay, kUse + (uint32_t)(e.n - kTitleRow), b.GreySwitch(e.n, m.at(p.itemc), page.at(kPage)));
+            if (e.row == Row::Action && e.n == kDesignRow) design = m.at(p.subc);
             if (e.row == Row::Setting && Greyable(e.n))
                 s.Connect(page.at(kShow), sRelay, kGrey + e.n, b.GreySwitch(e.n, m.at(p.itemc), page.at(kPage)));
         }
@@ -634,22 +696,58 @@ Bytes BuildPause(const Bytes& file, Bytes* scrollingLayout) {
 
     // --- the entry "PC Settings" stands for all of them: relays like the four of one page
     const int parent = s.Parent(kPage);
-    std::map<int, int> host;
-    for (int r : {kShow, kHide, kEnable, kDisable}) {
-        host[r] = s.Clone(kShowEntity, parent).at(kShow);
-        s.ClearConns(host[r]);
-    }
-    for (size_t k = 0; k < pages.size(); k++) {
-        const Map& p = pages[k];
-        for (const auto& [on, off, msg] : {std::tuple{kShow, kHide, (uint32_t)kShowPause}, std::tuple{kEnable, kDisable, (uint32_t)kInputPause}}) {
-            const int sw = b.NewSwitch(parent);
-            s.Connect(host[on], sRelay, msg + (uint32_t)k, sw);
-            s.Connect(sw, sTrue, mRelay, p.at(on));
-            s.Connect(sw, sFalse, mRelay, p.at(off));
+    auto join = [&](const std::vector<Map>& all, uint32_t show, uint32_t input, uint32_t lists) {
+        std::map<int, int> host;
+        for (int r : {kShow, kHide, kEnable, kDisable}) {
+            host[r] = s.Clone(kShowEntity, parent).at(kShow);
+            s.ClearConns(host[r]);
         }
-        for (int r : {kHide, kDisable}) s.Connect(host[r], sRelay, mRelay, p.at(r));
-        s.Connect(p.at(kEnable), sRelay, mFocus, p.at(kList));  // the first row may be a header: the next one gets the focus
-        s.Connect(p.at(kShow), sRelay, kListPause + (uint32_t)k, p.at(kList));
+        for (size_t k = 0; k < all.size(); k++) {
+            const Map& p = all[k];
+            for (const auto& [on, off, msg] : {std::tuple{kShow, kHide, show}, std::tuple{kEnable, kDisable, input}}) {
+                const int sw = b.NewSwitch(parent);
+                s.Connect(host[on], sRelay, msg + (uint32_t)k, sw);
+                s.Connect(sw, sTrue, mRelay, p.at(on));
+                s.Connect(sw, sFalse, mRelay, p.at(off));
+            }
+            for (int r : {kHide, kDisable}) s.Connect(host[r], sRelay, mRelay, p.at(r));
+            s.Connect(p.at(kEnable), sRelay, mFocus, p.at(kList));  // the first row may be a header: the next one gets the focus
+            s.Connect(p.at(kShow), sRelay, lists + (uint32_t)k, p.at(kList));
+        }
+        return host;
+    };
+    std::map<int, int> host = join(pages, kShowPause, kInputPause, kListPause);
+
+    // --- the last page, "amiibo" in the game: that of the bike (PcMenu.cpp gives it its name). The rows that read an amiibo and choose a design
+    // stay away. Ours come when the page opens and when the designs are closed, and go when these open. The figure of Vi-O-La moves to the
+    // left of the rows, those of the others out of the picture
+    {
+        constexpr int kMachine = 4357, kOpen = 6439, kOn = 6440, kOff = 6441, kClose = 6442, kOldList = 1547, kSound = 4555;
+        constexpr uint32_t kDesigns = 0x42B53B97;
+        const int kAround[] = {12871, 12782, 12783};  // the description of a row; what covers the rows above and below the seven that are shown
+        std::vector<Map> bike;
+        for (const auto& entries : BikePages()) bike.push_back(makePage(entries));
+        const std::map<int, int> to = join(bike, kShowBike, kInputBike, kListBike);
+        Require(design >= 0 && s.Type(kMachine) == s.Type(kStates) && s.ComponentOf(20330, kMenuItem) == 4147 && s.Type(kOldList) == s.Type(kList), "page of the bike");
+        s.Connect(design, sPress, kDesigns, kMachine);
+        s.Connect(design, sPress, mRelay, kSound);
+        for (int relay : {kOpen, kOn, kOff, kClose}) s.ClearConns(relay);
+        s.Connect(kOpen, sRelay, mRelay, kOn);
+        for (int entity : kAround) s.Connect(kOn, sRelay, mActivate, entity);
+        for (int r : {kShow, kEnable}) s.Connect(kOn, sRelay, mRelay, to.at(r));
+        for (const Map& page : bike)  // again: when she comes from the options, these take them away after our page has opened
+            for (int entity : kAround) s.Connect(page.at(kEnable), sRelay, mActivate, entity);
+        for (int relay : {kOff, kClose}) {
+            for (int r : {kDisable, kHide}) s.Connect(relay, sRelay, mRelay, to.at(r));
+            for (int entity : kAround) s.Connect(relay, sRelay, mDeactivate, entity);
+        }
+        for (int figure : {13202, 13203, 13205, 13206}) s.Move(figure, 100);
+        for (int figure : {13204, 13207}) {
+            Vec3 p = s.Position(figure);
+            p.x = -5.95f, p.y = -0.3f;
+            s.SetPosition(figure, p);
+            s.Shrink(figure, 0.68f);
+        }
     }
 
     // --- the list on the left: a section header and the entry
@@ -668,6 +766,7 @@ Bytes BuildPause(const Bytes& file, Bytes* scrollingLayout) {
     shift(tab, sectionY - 0.35f - kTabY);
     for (int t : {3281, 3282}) s.SetProp(tab.at(t), pTextKey, s.TextRef(LabelKey("PcSettings")));
     s.AddListEntry(kLeftList, tab.at(kTabItem), 9, kLeftLast);
+    s.AddProp(kLeftList, pWraps, Bytes(1, 1));  // up from the first entry leads to the last one, ours
     Is(s.Retarget(tab.at(kTabItemc), sFocus, s.Guid(kShow), s.Guid(host[kShow])), 1, "focus of the entry");
     Is(s.Retarget(tab.at(kTabItemc), sBlur, s.Guid(kHide), s.Guid(host[kHide])), 1, "focus of the entry");
 
@@ -699,7 +798,7 @@ Bytes BuildPause(const Bytes& file, Bytes* scrollingLayout) {
     through(0xC635E473, kEnable, again);
     through(0x78545D68, kReset, reset);
     // Fast travel: a second line of buttons above the one of the map, a copy of it. The game's line is a text with four places, each filled from
-    // a list of texts; the copy has one place, whose list is chosen from by launcher/FreeGame.cpp: nothing, the button, the button in grey
+    // a list of texts; the copy has one place, whose list is chosen from by launcher/FreeGame.cpp: nothing, the button, the button in grey, and the one of the boss rush
     constexpr int kLine = 13534, kLineText = 3178, kRotateEntity = 13532, kRotate = 4232, kLineOn = 7290, kLineOff = 4620, kLineBuild = 4619;
     constexpr uint32_t kSelector = 0x5445F685, pValues = 0x077B209E, pName = 0x02D82635, pIndex = 0x9D57D098, pValue = 0xF3046B43;
     constexpr uint32_t mBuild = 0xA1F829A3, sChanged = 0xABFA7BB8;
@@ -711,12 +810,12 @@ Bytes BuildPause(const Bytes& file, Bytes* scrollingLayout) {
             "buttons of the map");
     choices.resize(kFirstEnd);
     int number = 1;
-    for (const char* key : {kTravelKey, kTravelOffKey}) {
+    for (const char* key : {kTravelKey, kTravelOffKey, kAgainKey}) {
         const Bytes ref = s.TextRef(key);
         choices += Pack((uint16_t)3) + Pack(pName, (uint16_t)ref.size()) + ref + Pack(pIndex, (uint16_t)4, number) + Pack(pValue, (uint16_t)4, number);
         number++;
     }
-    Set(choices, 12, 3u), Set(choices, 10, (uint16_t)(choices.size() - 12));
+    Set(choices, 12, (uint32_t)number), Set(choices, 10, (uint16_t)(choices.size() - 12));
     const Map line = s.Clone(kLine, -1), place = s.Clone(kRotateEntity, -1);
     const int lineText = line.at(kLineText), selector = place.at(kRotate);
     s.SetData(selector, choices);

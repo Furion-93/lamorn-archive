@@ -27,6 +27,11 @@ struct Pose {
     Quat mRot;  // 0x0C
 };
 
+struct Box {
+    Vec3 mMin;  // 0x00
+    Vec3 mMax;  // 0x0C
+};
+
 // what a surface is made of; the type decides whether one can stand on it whatever its slope
 struct Surface {
     u32 mType;    // 0x00, one of the three below or another
@@ -44,7 +49,7 @@ extern const Surface gSurfaceNotWalkableB __asm__("g_71019C3450");  // 0x71019C3
 
 // one side of a contact
 struct Contact {
-    u8 _00[4];
+    u32 mUnk00;       // 0x00, decals are only laid on contacts with 0 here
     s16 mFirstPoint;  // 0x04, in CastResult::mPoints
     s16 mLastPoint;   // 0x06
     Vec3 mNormal;     // 0x08
@@ -209,11 +214,11 @@ void AddHit(CastResult* from, Hit* hit, CastResult* to) __asm__("Fn_7100096780")
 }
 
 struct Shape {
-    enum Kind : s32 { kSphere = 5, kBox = 7, kCapsule = 8 };  // the capsule is a guess
+    enum Kind : s32 { kUnk4 = 4, kSphere = 5, kBox = 7, kCapsule = 8 };  // the capsule is a guess
 
     virtual void Unk00();
     virtual void Unk08();
-    virtual void Unk10();
+    virtual Box GetBounds();  // +0x10
     virtual void Unk18();
     virtual Kind GetKind();  // +0x20
 
@@ -377,7 +382,8 @@ struct MotionState {
     Quat mLastRot;       // 0x058
     Vec3 mLastVelocity;  // 0x068
     Vec3 mVelocity;      // 0x074
-    u8 _080[0x24];
+    Vec3 mSpin;          // 0x080, the axis it turns around, by the speed
+    u8 _08C[0x18];
     Vec3 mPush;       // 0x0A4, added to the velocity for this step
     Vec3 mTurn;       // 0x0B0, a rotation around this axis by its length
     Vec3 mVelocityA;  // 0x0BC, two more parts of the velocity, only their sum counts
@@ -398,7 +404,7 @@ struct MotionState {
     u8 _160[8];
     BodyMover* mMover;  // 0x168
     u8 _170[0x18];
-    u64 mCollidesWith;  // 0x188, of surfaces
+    u64 mCollidesWith;  // 0x188, address of a SurfaceFilter (physics/Raycast.h)
     u8 _190[8];
     u64 mBodyGroups;  // 0x198, of the bodies it is tested against
     u8 _1A0[8];

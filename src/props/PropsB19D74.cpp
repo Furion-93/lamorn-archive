@@ -3,15 +3,14 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-AllocSize Fn_7100154340(CInputStream& in) __asm__("Fn_7100154340");
 AllocSize Fn_7100568890(CInputStream& in) __asm__("Fn_7100568890");
 AllocSize Fn_7100B19ED8(CInputStream& in) __asm__("Fn_7100B19ED8");
 NOCAPTURE AllocSize Fn_7100B19F30(AllocSize* acc, CInputStream& in) __asm__("Fn_7100B19F30");
 
-AllocSize Fn_7100B19D74(CInputStream& in) __asm__("Fn_7100B19D74");
+AllocSize MeasurePropsB19D74(CInputStream& in) __asm__("Fn_7100B19D74");
 
 // 0x7100B19D74
-[[gnu::cold]] AllocSize Fn_7100B19D74(CInputStream& in) {  // hot 1000
+[[gnu::cold]] AllocSize MeasurePropsB19D74(CInputStream& in) {  // hot 1000
     AllocSize acc = {1, 0};
     AllocSize r;
     AllocSize sum;
@@ -24,7 +23,7 @@ AllocSize Fn_7100B19D74(CInputStream& in) __asm__("Fn_7100B19D74");
             acc = Fn_7100B19F30(&acc, in);  // count 10000
             break;  // count 10000
         case 0xD485D607:
-            r = Fn_7100154340(in);  // count 10000
+            r = MeasureTypedObject(in);  // count 10000
             sum.mAlign = acc.mAlign;  // count 10000
             if (r.mSize != 0) {  // count 10000
                 sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold  // cold
@@ -35,7 +34,7 @@ AllocSize Fn_7100B19D74(CInputStream& in) __asm__("Fn_7100B19D74");
             acc = sum;  // count 10000
             break;  // count 10000
         case 0xD8B9CDFC:
-            r = Fn_7100154340(in);  // count 10000
+            r = MeasureTypedObject(in);  // count 10000
             sum.mAlign = acc.mAlign;  // count 10000
             if (r.mSize != 0) {  // count 10000
                 sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold  // cold

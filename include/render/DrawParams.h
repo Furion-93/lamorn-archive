@@ -9,7 +9,7 @@ struct ShaderParam;
 struct ParamBlock {
     virtual void Destroy();
     virtual void Delete();
-    virtual void V10();
+    virtual bool IsReady();         // +0x10
     virtual void V18();
     virtual ShaderParam* Find(u32 id);  // +0x20, null: not in this block
 
@@ -42,6 +42,7 @@ struct DrawParams {
     Ids mIds;                       // 0x008, of all blocks
     u32 mOptions;                   // 0x018, of all blocks
     u16 mCount;                     // 0x01C
+    u16 mCountAtEnd;                // 0x01E, more blocks, at the end of the arrays
     Ids mIdsOfBlocks[20];           // 0x020
     const ParamBlock* mBlocks[20];  // 0x160
 };

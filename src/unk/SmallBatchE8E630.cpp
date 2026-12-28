@@ -13,54 +13,54 @@ struct Record578484 {
     Record578484(const u32& a, const u32& b, const u32& c, Word578484 d, u32 e);  // 0x7100578484
 };
 
-u32 CurrentIdE8E630() __asm__("Fn_71011DCEB4");
+u32 CurrentId() __asm__("Fn_71011DCEB4");
 
-Record578484 MakeDefaultE8E630();  // 0x7100E8E630
+Record578484 MakeDefault() __asm__("_Z17MakeDefaultE8E630v");  // 0x7100E8E630
 
 // 0x7100E8E630: the default ids, the current id last
-Record578484 MakeDefaultE8E630() {
+Record578484 MakeDefault() {
     const u32& def = kDefaultId20.w[0];
-    return Record578484(def, def, def, Word578484{0}, CurrentIdE8E630());
+    return Record578484(def, def, def, Word578484{0}, CurrentId());
 }
 
-struct Vec2_85D7B0 {
+struct Vec2 {
     f32 x, y;
 };
 
-Vec2_85D7B0 Scale85D7B0(const Vec2_85D7B0* v, const f32* s);
+Vec2 Scale(const Vec2* v, const f32* s) __asm__("_Z11Scale85D7B0PK11Vec2_85D7B0PKf");
 // 0x710085D7B0
 
 // 0x710085D7B0
-Vec2_85D7B0 Scale85D7B0(const Vec2_85D7B0* v, const f32* s) {
+Vec2 Scale(const Vec2* v, const f32* s) {
     f32 x = v->x;
     f32 k = *s;
     return {x * k, k * v->y};
 }
 
-struct TaggedF020C4 {
+struct Tagged {
     u8 mKind;    // 0x00
     u8 mSub;     // 0x01
     u8 _02[6];
     u32 mValue;  // 0x08
 };
 
-u32 ValueF020C4(const TaggedF020C4* t);  // 0x7100F020C4
+u32 Value(const Tagged* t) __asm__("_Z11ValueF020C4PK12TaggedF020C4");  // 0x7100F020C4
 
 // m: the original tests both bytes with ccmp before the select
 // 0x7100F020C4: the value of a kind 7 / sub 6 record, else 0
-u32 ValueF020C4(const TaggedF020C4* t) {
+u32 Value(const Tagged* t) {
     u32 v = t->mValue;
     return t->mSub == 6 && t->mKind == 7 ? v : 0;
 }
 
-struct Vec3dD4D3D0 {
+struct Vec3d {
     f64 x, y, z;
 };
 
-Vec3dD4D3D0 SubD4D3D0(const Vec3dD4D3D0* a, const Vec3dD4D3D0* b);  // 0x7100D4D3D0
+Vec3d Sub(const Vec3d* a, const Vec3d* b) __asm__("_Z9SubD4D3D0PK11Vec3dD4D3D0S1_");  // 0x7100D4D3D0
 
 // 0x7100D4D3D0
-Vec3dD4D3D0 SubD4D3D0(const Vec3dD4D3D0* a, const Vec3dD4D3D0* b) {
+Vec3d Sub(const Vec3d* a, const Vec3d* b) {
     return {a->x - b->x, a->y - b->y, a->z - b->z};
 }
 
@@ -80,7 +80,7 @@ struct GameStartInLevel {
 // 0x71008F79C8
 GameStartInLevel::GameStartInLevel(const LevelId& level) : mLevel(level), mSaveSlot(-1) {}
 
-struct SlotE4114C {
+struct Slot {
     u8 _00[0x20];
     s32 mCount;  // 0x20
     u8 _24[4];
@@ -89,7 +89,7 @@ struct SlotE4114C {
 struct TableE4114C {
     u8 mActive;  // 0x00
     u8 _01[0xF];
-    SlotE4114C mSlots[1];  // 0x10, more follow past mId
+    Slot mSlots[1];  // 0x10, more follow past mId
     u8 _38[0x48];
     s32 mId;     // 0x80
 

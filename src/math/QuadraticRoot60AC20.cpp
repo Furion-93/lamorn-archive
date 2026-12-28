@@ -4,10 +4,10 @@
 
 f32 FastSqrtOutOfLine(f32 x);  // 0x710060AC90
 
-f32 QuadraticRoot60AC20(f32 a, f32 b, f32 c);  // 0x710060AC20
+f32 QuadraticRoot(f32 a, f32 b, f32 c) __asm__("_Z19QuadraticRoot60AC20fff");  // 0x710060AC20
 
 // 0x710060AC20
-f32 QuadraticRoot60AC20(f32 a, f32 b, f32 c) {
+f32 QuadraticRoot(f32 a, f32 b, f32 c) {
     f32 s = FastSqrtOutOfLine(b * b + a * -4.0f * c);
     f32 nb = -b;
     f32 d1 = s - b;

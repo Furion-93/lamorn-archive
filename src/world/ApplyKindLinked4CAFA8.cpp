@@ -2,22 +2,23 @@
 // alive). Names are guesses.
 #include "game/EntityWorld.h"
 
-EntityBase* CastEntity4CB07C(EntityBase* e);  // 0x71004CB07C
-void ApplyKind7389C4(EntityBase* e, const u32* kind) __asm__("_ZN16CDamageComponent14UseResponseSetEPKj");  // 0x71007389C4
+EntityBase* CastEntity(EntityBase* e) __asm__("_Z16CastEntity4CB07CP10EntityBase");  // 0x71004CB07C
+void ApplyKind(EntityBase* e, const u32* kind) __asm__("_ZN16CDamageComponent14UseResponseSetEPKj");  // 0x71007389C4
 
-struct Owner4CAFA8 {
+struct Owner {
     u8 mUnk00[0xA4];
     u32 mHandle;  // 0xA4
 };
 
-void ApplyKindLinked4CAFA8(Owner4CAFA8* self, EntityWorld* world, const u32* kind);  // 0x71004CAFA8
+void ApplyKindLinked(Owner* self, EntityWorld* world, const u32* kind)
+    __asm__("_Z21ApplyKindLinked4CAFA8P11Owner4CAFA8P11EntityWorldPKj");  // 0x71004CAFA8
 
 // 0x71004CAFA8
-void ApplyKindLinked4CAFA8(Owner4CAFA8* self, EntityWorld* world, const u32* kind) {  // hot
+void ApplyKindLinked(Owner* self, EntityWorld* world, const u32* kind) {  // hot
     u32 handle = self->mHandle;
     EntityBase* e;
     if (handle == 0xFFFFFFFF || !(e = world->mEntries[handle & 0x1FFFF].mEntity) || e->mHandle != handle ||
         (e->mFlags & 6) != 2)
         e = nullptr;  // cold
-    ApplyKind7389C4(CastEntity4CB07C(e), kind);
+    ApplyKind(CastEntity(e), kind);
 }

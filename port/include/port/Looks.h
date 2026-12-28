@@ -31,6 +31,11 @@ struct Sign {
     std::string look;    // GUID of the effect
     uint32_t state = 0;  // the effect's component puts itself out when this is sent from it (SendState)
 };
+// Files a room uses, by others that are always loaded (GUIDs): wherever the room names the first, it names the second.
+struct Swap {
+    std::string room;
+    std::vector<std::pair<std::string, std::string>> files;
+};
 // Where a crystal is, for the map: filled in from its room when the game opens the package.
 struct Spot {
     std::string guid;  // 16 bytes, as in Crystal
@@ -44,5 +49,6 @@ const std::vector<Model>& Models();
 const std::vector<Crystal>& Crystals();
 const std::vector<Sign>& Signs();
 const std::vector<Spot>& Spots();
+void SetSwaps(std::vector<Swap> swaps);  // before that too, on their own
 
 }  // namespace port::looks

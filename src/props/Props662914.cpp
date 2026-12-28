@@ -3,15 +3,14 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-AllocSize Fn_710065C9D8(CInputStream& in) __asm__("Fn_710065C9D8");
-AllocSize Fn_7100662AF0(CInputStream& in) __asm__("Fn_7100662AF0");
-AllocSize Fn_7100662BF8(CInputStream& in) __asm__("Fn_7100662BF8");
-AllocSize Fn_MeasureValueDescs(CInputStream& in) __asm__("_Z17MeasureValueDescsR12CInputStream");
+AllocSize MeasureProps65C9D8(CInputStream& in) __asm__("Fn_710065C9D8");
+AllocSize MeasureProps662AF0(CInputStream& in) __asm__("Fn_7100662AF0");
+AllocSize MeasureProps662BF8(CInputStream& in) __asm__("Fn_7100662BF8");
 
-AllocSize Fn_7100662914(CInputStream& in) __asm__("Fn_7100662914");
+AllocSize MeasureProps662914(CInputStream& in) __asm__("Fn_7100662914");
 
 // 0x7100662914
-AllocSize Fn_7100662914(CInputStream& in) {
+AllocSize MeasureProps662914(CInputStream& in) {
     AllocSize acc = {1, 0};
     AllocSize r;
 #pragma nounroll
@@ -20,28 +19,28 @@ AllocSize Fn_7100662914(CInputStream& in) {
         u16 size = ReadShortHot(in);
         switch (id) {
         case 0xF9A44F06:
-            r = Fn_710065C9D8(in);
+            r = MeasureProps65C9D8(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
             }
             break;
         case 0x3B824928:
-            r = Fn_7100662BF8(in);
+            r = MeasureProps662BF8(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
             }
             break;
         case 0x8727D084:
-            r = Fn_7100662AF0(in);
+            r = MeasureProps662AF0(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
             }
             break;
         case 0x043D013D:
-            r = Fn_MeasureValueDescs(in);
+            r = MeasureCurve(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold

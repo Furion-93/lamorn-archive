@@ -3,7 +3,7 @@
 // Names are guesses.
 #include "util/SboEE9D10.h"
 
-struct KeyedSboEEE2B0 {
+struct KeyedSbo {
     s32 mKey;
     SboEE9D10 mValue;  // 0x08
 };
@@ -11,13 +11,14 @@ struct KeyedSboEEE2B0 {
 // Status m: the original loads the copy's key after the first value pair and computes the address of
 // the inline buffer in the cold block as sp + 8, + 8 (scheduling only). The escape on j keeps the
 // one-pointer loop (ldur / sub) instead of a pre-indexed load.
-void InsertionSortKeyedSboEEE2B0(KeyedSboEEE2B0* first, KeyedSboEEE2B0* last);  // 0x7100EEE2B0
+void InsertionSortKeyedSbo(KeyedSbo* first, KeyedSbo* last)
+    __asm__("_Z27InsertionSortKeyedSboEEE2B0P14KeyedSboEEE2B0S0_");  // 0x7100EEE2B0
 
 // 0x7100EEE2B0
-void InsertionSortKeyedSboEEE2B0(KeyedSboEEE2B0* first, KeyedSboEEE2B0* last) {  // hot
-    for (KeyedSboEEE2B0* i = first + 1; i < last; i++) {
-        KeyedSboEEE2B0 t(*i);
-        KeyedSboEEE2B0* j = i;
+void InsertionSortKeyedSbo(KeyedSbo* first, KeyedSbo* last) {  // hot
+    for (KeyedSbo* i = first + 1; i < last; i++) {
+        KeyedSbo t(*i);
+        KeyedSbo* j = i;
         while (j > first && t.mKey < j[-1].mKey) { j[0] = j[-1]; asm("" : "+r"(j)); j--; }
         *j = t;
     }

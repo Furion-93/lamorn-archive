@@ -1,36 +1,28 @@
 // Property block loader (u16 count, then id, size, value; unknown ids are skipped), written by
 // tools/gen_props.py. Names are guesses.
-#include "stream/ReadHot.h"
+#include "stream/PropertyReaders.h"
 
-struct LooseDataScope;
-void Fn_7100144F8C(void* out, CInputStream& in) __asm__("Fn_7100144F8C");
 void Fn_7100428BB0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100428BB0");
-void Fn_ReadProps53A160(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("_Z15ReadProps53A160P11Props53A160R12CInputStreamRK14LooseDataScope");
-
-struct Blob16 {
-    u8 mData[16];
-};
-struct Blob1768 {
-    u8 mData[1768];
-};
+void ReadProps53A160(void* out, CInputStream& in, const LooseDataScope& scope)
+    __asm__("_Z15ReadProps53A160P11Props53A160R12CInputStreamRK14LooseDataScope");
 
 struct Props83AA68 {
-    u8 mPadUnk00[0x8];
-    Blob16 mUnk08;  // 0x08
-    Blob1768 mUnk18;  // 0x18
-    Blob16 mUnk700;  // 0x700
-    Blob16 mUnk710;  // 0x710
-    u32 mUnk720;  // 0x720
-    u32 mUnk724;  // 0x724
-    u32 mUnk728;  // 0x728
-    u32 mUnk72C;  // 0x72C
-    bool mUnk730;  // 0x730
+    u8 _00[0x8];
+    StreamGuid mUnk08;   // 0x08
+    u8 mUnk18[0x6E8];    // 0x18
+    u8 mUnk700[0x10];    // 0x700
+    StreamGuid mUnk710;  // 0x710
+    u32 mUnk720;         // 0x720
+    u32 mUnk724;         // 0x724
+    u32 mUnk728;         // 0x728
+    u32 mUnk72C;         // 0x72C
+    bool mUnk730;        // 0x730
 };
 
-void Fn_710083AA68(Props83AA68* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710083AA68");
+void ReadProps83AA68(Props83AA68* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710083AA68");
 
 // 0x710083AA68
-void Fn_710083AA68(Props83AA68* p, CInputStream& in, const LooseDataScope& scope) {
+void ReadProps83AA68(Props83AA68* p, CInputStream& in, const LooseDataScope& scope) {
 #pragma nounroll
     for (s32 i = 0, n = in.ReadShortInline(); i < n; i++) {  // inline ReadShortInline
         u32 id = ReadLongHot(in);
@@ -41,15 +33,15 @@ void Fn_710083AA68(Props83AA68* p, CInputStream& in, const LooseDataScope& scope
             break;
         case 0xC3E9C52D:
             {
-                Blob16 tmp;
-                Fn_7100144F8C(&tmp, in);
+                StreamGuid tmp;
+                ReadGuid(&tmp, &in);
                 p->mUnk710 = tmp;
             }
             break;
         case 0xD0017A79:
             {
-                Blob16 tmp;
-                Fn_7100144F8C(&tmp, in);
+                StreamGuid tmp;
+                ReadGuid(&tmp, &in);
                 p->mUnk08 = tmp;
             }
             break;
@@ -69,7 +61,7 @@ void Fn_710083AA68(Props83AA68* p, CInputStream& in, const LooseDataScope& scope
             p->mUnk730 = ReadBoolHot(in);
             break;
         case 0x5601D13D:
-            Fn_ReadProps53A160(&p->mUnk18, in, scope);
+            ReadProps53A160(&p->mUnk18, in, scope);
             break;
         default:
             SkipHot(in, size);

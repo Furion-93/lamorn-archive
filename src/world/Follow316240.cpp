@@ -78,7 +78,7 @@ static inline AudioVec3 GroundDirection(const f32* to, const f32* from) {
 
 static inline void Face(PhysicsBody* body, const AudioVec3& v) {
     body->mIsPushed = true;
-    body->mPushCount += 1.0f;
+    body->mPushWeight += 1.0f;
     body->mPush.x += 0.0f;
     body->mPush.y += 0.0f;
     body->mPush.z += 0.0f;

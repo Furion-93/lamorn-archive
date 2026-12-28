@@ -55,11 +55,11 @@ inline HandlePair InvalidHandle() {
 
 }  // namespace
 
-const HandlePair* GetInvalidHandle8ED398();  // 0x71008ED398
+const HandlePair* GetInvalidHandle() __asm__("_Z22GetInvalidHandle8ED398v");  // 0x71008ED398
 
 // m: the original keeps the address add separate from the store and stores after the guard address
 // 0x71008ED398
-const HandlePair* GetInvalidHandle8ED398() {
+const HandlePair* GetInvalidHandle() {
     [[gnu::used]] static HandlePair sInvalid = InvalidHandle();
     return &sInvalid;  // hot
 }

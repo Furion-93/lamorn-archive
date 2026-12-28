@@ -52,10 +52,11 @@ void PairArrays6626F0::GrowOne() {
     ReservePodElems66265C(&mB, cap);        // warm 10
 }
 
-void ReservePodElems5DA3D8(PodElemArray<0x14>* a, u64 count) __asm__("_Z25ReserveHeapPodElems5DA3D8P12PodElemArrayILm20EEm");  // 0x71005DA3D8
+void ReservePodElems5DA3D8(PodElemArray<0x14>* a, u64 count)
+    __asm__("_Z25ReserveHeapPodElems5DA3D8P12PodElemArrayILm20EEm");  // 0x71005DA3D8
 void ReservePodElems84CF60(PodElemArray<0x8>* a, u64 count) __asm__("Fn_710084CF60");  // 0x710084CF60
 
-struct PairArrays84D0F0 {
+struct PairArrays {
     PodElemArray<0x14> mA;      // 0x00
     PodElemArray<0x8> mB;      // 0x10
 
@@ -63,7 +64,7 @@ struct PairArrays84D0F0 {
 };
 
 // 0x710084D0F0
-void PairArrays84D0F0::GrowOne() {
+void PairArrays::GrowOne() {
     u64 need = (s64)mA.mCount + 1;
     u64 cap = (u64)(s64)mA.mCapacity;
     if (need <= cap)

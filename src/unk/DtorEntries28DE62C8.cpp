@@ -10,40 +10,40 @@ void DtorBaseFBF14(u8* self) __asm__("Fn_71000FBF14");
 
 extern u8 G_710178EA40[] __asm__("g_710178EA40");
 
-struct EntryObjDE62C8 {
+struct EntryObj {
     virtual void Unk00();
     virtual void Release();  // +0x08
 };
 
-struct EntryDE62C8 {
+struct Entry {
     u64 mUnk00;
-    EntryObjDE62C8* mObj;  // 0x08
+    EntryObj* mObj;  // 0x08
     u8 _10[0x18];
 };
 
-struct SelfDE62C8 {
-    u8* mVtable;            // 0x00
+struct Self {
+    u8* mVtable;      // 0x00
     u8 _08[8];
-    s32 mCount;             // 0x10
+    s32 mCount;       // 0x10
     u8 _14[4];
-    EntryDE62C8* mEntries;  // 0x18
+    Entry* mEntries;  // 0x18
     u8 _20[8];
-    u8* mBlock28;           // 0x28
+    u8* mBlock28;     // 0x28
     u8 _30[8];
-    u8* mBlock38;           // 0x38
+    u8* mBlock38;     // 0x38
     u8 _40[0x30];
-    u8 mOwnsEntries;        // 0x70
+    u8 mOwnsEntries;  // 0x70
 };
 
-void DtorDE62C8(SelfDE62C8* self) __asm__("Fn_7100DE62C8");
+void Dtor(Self* self) __asm__("Fn_7100DE62C8");
 // 0x7100DE62C8
-void DtorDE62C8(SelfDE62C8* self) { // hot
+void Dtor(Self* self) { // hot
     self->mVtable = G_710178EA40;
     if (self->mOwnsEntries) {
         if (self->mCount >= 1) {  // warm 400
             s64 i = 0;  // warm 400
             do {
-                if (EntryObjDE62C8* obj = self->mEntries[i].mObj) {  // warm 400
+                if (EntryObj* obj = self->mEntries[i].mObj) {  // warm 400
                     obj->Release();  // warm 400
                     self->mEntries[i].mObj = nullptr;  // warm 400
                 }

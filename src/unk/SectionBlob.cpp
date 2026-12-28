@@ -51,17 +51,12 @@ void ReleaseSectionBlob(SectionBlob* blob) {
     if (!storage || storage->mRefCount != 1) {
         printf("How?");
         storage = blob->mStorage;
-        if (!storage)
-            goto done;
     }
-    if (__atomic_sub_fetch(&storage->mRefCount, 1, __ATOMIC_SEQ_CST) == 0)
+    if (storage && __atomic_sub_fetch(&storage->mRefCount, 1, __ATOMIC_SEQ_CST) == 0)
         Free(blob->mStorage);
-done:
-    {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)blob - gHeapRegions.base) >> 20];
-        if (!owner)
-            owner = gDefaultAllocator;
-        if (owner)
-            owner->Free(blob);
-    }
+    Allocator* owner = gHeapRegions.owners[((uintptr_t)blob - gHeapRegions.base) >> 20];
+    if (!owner)
+        owner = gDefaultAllocator;
+    if (owner)
+        owner->Free(blob);
 }

@@ -1,22 +1,16 @@
 // Property block loader (u16 count, then id, size, value; unknown ids are skipped), written by
 // tools/gen_props.py. Names are guesses.
-#include "stream/ReadHot.h"
-
-void Fn_ReadIdGuid16D604(void* out, CInputStream& in) __asm__("_Z16ReadIdGuid16D604P12IdGuid16D604R12CInputStream");
-
-struct Blob20 {
-    u8 mData[20];
-};
+#include "stream/PropertyReaders.h"
 
 struct PropsF44334 {
-    u8 mPadUnk00[0x8];
-    Blob20 mUnk08;  // 0x08
+    u8 _00[0x8];
+    IdAndGuid mUnk08;  // 0x08
 };
 
-void Fn_7100F44334(PropsF44334* p, CInputStream& in) __asm__("Fn_7100F44334");
+void ReadPropsF44334(PropsF44334* p, CInputStream& in) __asm__("Fn_7100F44334");
 
 // 0x7100F44334
-[[gnu::cold]] void Fn_7100F44334(PropsF44334* p, CInputStream& in) {  // hot 1000
+[[gnu::cold]] void ReadPropsF44334(PropsF44334* p, CInputStream& in) {  // hot 1000
 #pragma nounroll
     for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
         u32 id = in.ReadLong();  // count 10000
@@ -24,8 +18,8 @@ void Fn_7100F44334(PropsF44334* p, CInputStream& in) __asm__("Fn_7100F44334");
         switch (id) {  // count 10000
         case 0x81D23370:
             {
-                Blob20 tmp;  // count 10000
-                Fn_ReadIdGuid16D604(&tmp, in);  // count 10000
+                IdAndGuid tmp;  // count 10000
+                ReadIdAndGuid(&tmp, in);  // count 10000
                 p->mUnk08 = tmp;  // count 10000
             }
             break;  // count 10000

@@ -2,23 +2,23 @@
 // object, then the count is reset. Names are guesses.
 #include "types.h"
 
-struct OwnedObj6191D4 {
+struct OwnedObj {
     virtual void Unk00();
     virtual void Destroy();  // 0x08
 };
 
-struct OptOwned6191D4 {
+struct OptOwned {
     u8 has;
-    OwnedObj6191D4* obj;
-    ~OptOwned6191D4() {
+    OwnedObj* obj;
+    ~OptOwned() {
         if (has && obj)
             obj->Destroy();
     }
 };
 
 struct OptOwnedArray6191D4 {
-    s32 mCount;               // 0x00
-    OptOwned6191D4* mItems;   // 0x08
+    s32 mCount;        // 0x00
+    OptOwned* mItems;  // 0x08
 
     void Clear();  // 0x71006191D4
 };
@@ -27,7 +27,7 @@ struct OptOwnedArray6191D4 {
 // 0x71006191D4
 [[gnu::cold]] void OptOwnedArray6191D4::Clear() {
 #pragma nounroll
-    for (OptOwned6191D4 *it = mItems, *end = it + mCount; it != end; ++it) {  // warm 2
+    for (OptOwned *it = mItems, *end = it + mCount; it != end; ++it) {  // warm 2
         if (it->has)  // warm 2
             if (it->obj)  // cold
                 it->obj->Destroy();  // cold

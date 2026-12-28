@@ -1,27 +1,38 @@
-// Component factory: the component is placed in the description's arena (heap without one) and
-// built with the inlined base constructor. Names are guesses.
-#include "game/Component.h"
+// A component of type ddd9f7b8. Names are guesses.
+#include "game/ComponentParts.h"
 
-extern u8 G_71017C0DB0[] __asm__("g_71017C0DB0");
-extern "C" void F_7100F0C758() __asm__("Fn_7100F0C758");
+extern const u8 kComponentDDD9F7B8Vtable[] __asm__("g_71017C0DB0");  // 0x71017C0DB0
+void OnSignal() __asm__("Fn_7100F0C758");                            // 0x7100F0C758
 
-void* CreateComponentBCA3D0(ComponentCreateDesc* desc);  // 0x7100BCA3D0
+struct ComponentDDD9F7B8Props {
+    u8 _00[0x20];
+    u32 mUnk20;  // 0x20
+    u8 mUnk24;   // 0x24
+};
+
+struct alignas(64) ComponentDDD9F7B8 : Component {
+    ComponentDDD9F7B8(ComponentCreateDesc* desc, const ComponentDDD9F7B8Props* props)
+        : Component(desc),
+          mListener(this, OnSignal),
+          mUnk80(props->mUnk20),
+          mUnkC8(props->mUnk24) {
+        vtable = kComponentDDD9F7B8Vtable;
+    }
+
+    u8 _38[0x40 - 0x38];
+    ComponentListener mListener;  // 0x40
+    u32 mUnk80;                   // 0x80
+    u8 _84[0xC0 - 0x84];
+    u32 mUnkC0[2] = {kNoHandle, kNoHandle};  // 0xC0
+    u8 mUnkC8;                               // 0xC8
+};
+SIZE_ASSERT(ComponentDDD9F7B8, 0x100);
+
+ComponentDDD9F7B8* CreateComponentDDD9F7B8(ComponentCreateDesc* desc)
+    __asm__("_Z21CreateComponentBCA3D0P19ComponentCreateDesc");
 
 // 0x7100BCA3D0
-void* CreateComponentBCA3D0(ComponentCreateDesc* desc) {
-    u64* puVar3 = (u64*)ComponentAlloc(desc->arena, 0x100);
-    new (puVar3) Component(desc);
-    *puVar3 = (u64)(G_71017C0DB0);
-    *(u32 *)(puVar3 + 0x10) = *(u32 *)(puVar3[6] + 0x20);
-    puVar3[8] = (u64)(0);
-    puVar3[9] = (u64)(0);
-    puVar3[10] = (u64)(0);
-    puVar3[0xb] = (u64)(0);
-    puVar3[0x18] = (u64)(0xffffffffffffffff);
-    puVar3[0xc] = (u64)(0);
-    puVar3[0xd] = (u64)(puVar3);
-    puVar3[0xe] = (u64)((u64)F_7100F0C758);
-    puVar3[0xf] = (u64)(0);
-    *(u8 *)(puVar3 + 0x19) = *(u8 *)(puVar3[6] + 0x24);
-    return puVar3;
+ComponentDDD9F7B8* CreateComponentDDD9F7B8(ComponentCreateDesc* desc) {
+    void* where = ComponentAlloc(desc->arena, sizeof(ComponentDDD9F7B8));
+    return new (where) ComponentDDD9F7B8(desc, GetProps<ComponentDDD9F7B8Props>(desc));
 }

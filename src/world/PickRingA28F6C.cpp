@@ -7,63 +7,63 @@
 
 void Free(void* ptr);  // 0x7100002A38
 
-struct VecA28F6C {
+struct Vec {
     s32 mCount;     // 0x00
     s32 mCapacity;  // 0x04
     s32* mData;     // 0x08
 
-    VecA28F6C(const VecA28F6C& o) __asm__("fn_7100A291D4");  // 0x7100A291D4, copy of U32Vec875E14's
-    ~VecA28F6C() { Free(mData); }
+    Vec(const Vec& o) __asm__("fn_7100A291D4");  // 0x7100A291D4, copy of U32Vec875E14's
+    ~Vec() { Free(mData); }
 };
 
-struct RecordA28F6C {
+struct Record {
     u8 unk00[0x80];
     s32 mValue;  // 0x80
     u8 unk84[8];
 };
 
-struct WorldA28F6C {
+struct World {
     u8 unk00[0x90];
     void* mRandom;  // 0x90
 };
 
-struct SourceA28F6C {
+struct Source {
     u8 unk00[0x7C];
     s32 mValue;  // 0x7C
 };
 
 struct ObjA28F6C {
     u8 unk00[0x20];
-    WorldA28F6C* mWorld;   // 0x20
+    World* mWorld;   // 0x20
     u8 unk28[0xA98 - 0x28];
     s32 mRingSize;         // 0xA98
-    RecordA28F6C* mRecords;  // 0xAA0
-    VecA28F6C mMap;        // 0xAA8
+    Record* mRecords;  // 0xAA0
+    Vec mMap;        // 0xAA8
 };
 
-s32 RandomA28F6C(void* random) __asm__("Fn_710066B31C");  // 0x710066B31C
+s32 Random(void* random) __asm__("Fn_710066B31C");  // 0x710066B31C
 
 template <typename P>
-[[gnu::always_inline]] static inline s32* FindIfA28F6C(s32* it, s32* end, P pred) {
+[[gnu::always_inline]] static inline s32* FindIf(s32* it, s32* end, P pred) {
     for (; it != end; ++it)
         if (pred(*it))
             return it;
     return end;
 }
 
-void PickRingA28F6C(ObjA28F6C* self, s32* count, SourceA28F6C* src, s32 index, s32** list, s32 n)
+void PickRing(ObjA28F6C* self, s32* count, Source* src, s32 index, s32** list, s32 n)
     __asm__("fn_7100A28F6C");
 
 // M: the original inlines Free (0x7100002A38) for the predicate copy when nothing is found and calls it
 // elsewhere (an inline Free here gets inlined at other calls too); with Free run natively the heap calls
 // line up: equiv --real over tools/synth/PickRingA28F6C.py: REAL-EQUAL, 99 % covered.
 // 0x7100A28F6C
-void PickRingA28F6C(ObjA28F6C* self, s32* count, SourceA28F6C* src, s32 index, s32** list, s32 n) {
+void PickRing(ObjA28F6C* self, s32* count, Source* src, s32 index, s32** list, s32 n) {
     s32 picks[self->mMap.mCount];
     const s32* start;
     if (index == -1) {
         (*count)--;
-        s32 r = RandomA28F6C(self->mWorld->mRandom);
+        s32 r = Random(self->mWorld->mRandom);
         if (*count < 1)
             return;
         start = &self->mMap.mData[r % self->mMap.mCount];
@@ -83,7 +83,7 @@ void PickRingA28F6C(ObjA28F6C* self, s32* count, SourceA28F6C* src, s32 index, s
             auto taken = [&slot, map = self->mMap](s32 x) { return map.mData[x] == slot; };
             s32* begin = *list;
             s32* end = begin + n;
-            s32* it = FindIfA28F6C(begin, end, taken);
+            s32* it = FindIf(begin, end, taken);
             if (it != end)
                 picks[picked++] = *it;
         }

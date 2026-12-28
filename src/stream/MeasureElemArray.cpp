@@ -1,155 +1,51 @@
-// Measuring passes for an array of 16-byte elements that own a buffer each: the array grows the
-// running {alignment, size} by count * 16 (8-aligned), then every element's own buffer is measured
-// (0x7100154340) and appended with its alignment. The loop never ran in the original's profile (the
-// arrays were empty). Three variants (count read out of line / inline, result returned or not), with
-// 14, 8 and 5 identical copies. Names are guesses.
+// Measuring passes (game/PropertySize.h) for an array whose elements have 16 bytes and own a buffer each: room for the
+// elements, then for each buffer. The loop never ran in the original's profile (the arrays were empty). The variants
+// differ in what the elements are, in whether the result is also returned and in how the count is read; of the first
+// three there are 14, 8 and 5 identical copies. Names are guesses.
 #include "game/PropertySize.h"
+#include "shapes/MeasureArrayResult.h"
 
-AllocSize MeasureElemBuffer(CInputStream& in) __asm__("Fn_7100154340");
+static constexpr u64 kElementSize = 16;
 
-void MeasureElemArray(AllocSize* acc, CInputStream& in);              // 0x710054D050
-AllocSize MeasureElemArrayResult(AllocSize* acc, CInputStream& in);   // 0x71006B2CB0
-AllocSize MeasureElemArrayInline(AllocSize* acc, CInputStream& in);   // 0x71005D1E00
+AllocSize MeasureElementBuffer(CInputStream& in) __asm__("Fn_7100154340");   // 0x7100154340
+AllocSize MeasureElement11D54F0(CInputStream& in) __asm__("Fn_71011D54F0");  // 0x71011D54F0
+AllocSize MeasureElement11D1B38(CInputStream& in) __asm__("Fn_71011D1B38");  // 0x71011D1B38
+// skips the properties of the element; its result {true, null} is the same as {1, 0}: nothing is needed
+AllocSize MeasureNothing(CInputStream& in) __asm__("_Z23SkipAllPropertiesInlineR12CInputStream");  // 0x710036A1A0
+
+void MeasureElemArray(AllocSize* total, CInputStream& in);             // 0x710054D050
+AllocSize MeasureElemArrayResult(AllocSize* total, CInputStream& in);  // 0x71006B2CB0
+AllocSize MeasureElemArrayInline(AllocSize* total, CInputStream& in);  // 0x71005D1E00
+AllocSize MeasureElemArrayA4AC60(AllocSize* total, CInputStream& in) __asm__("Fn_7100A4AC60");
+AllocSize MeasureElemArrayFE72F0(AllocSize* total, CInputStream& in) __asm__("Fn_7100FE72F0");
+AllocSize MeasureElemArray11D1960(AllocSize* total, CInputStream& in) __asm__("Fn_71011D1960");
 
 // 0x710054D050
-void MeasureElemArray(AllocSize* acc, CInputStream& in) {  // hot 1000000
-    u32 count = in.ReadLong();
-    if (count == 0)
-        return;
-    acc->mAlign = acc->mAlign > 8 ? acc->mAlign : 8;  // cold
-    acc->mSize = ((acc->mSize + 7) & ~(u64)7) + (u64)count * 16;  // cold
-    do {
-        AllocSize s = MeasureElemBuffer(in);  // cold
-        u64 align = acc->mAlign;  // cold
-        u64 size;  // cold
-        if (s.mSize != 0) {  // cold
-            align = align > s.mAlign ? align : s.mAlign;  // cold
-            size = ((s.mAlign + acc->mSize - 1) & -s.mAlign) + s.mSize;  // cold
-        } else {
-            size = acc->mSize;  // warm 100
-        }
-        acc->mAlign = align;  // cold
-        acc->mSize = size;  // cold
-    } while (--count != 0);  // cold
+void MeasureElemArray(AllocSize* total, CInputStream& in) {
+    MeasureArrayResult<MeasureElementBuffer, kElementSize, 8>(total, in);  // hot 1000000
 }
 
 // 0x71006B2CB0
-AllocSize MeasureElemArrayResult(AllocSize* acc, CInputStream& in) {  // hot 1000000
-    u32 count = in.ReadLong();
-    if (count != 0) {
-        acc->mAlign = acc->mAlign > 8 ? acc->mAlign : 8;  // cold
-        acc->mSize = ((acc->mSize + 7) & ~(u64)7) + (u64)count * 16;  // cold
-        do {
-            AllocSize s = MeasureElemBuffer(in);  // cold
-            u64 align = acc->mAlign;  // cold
-            u64 size;  // cold
-            if (s.mSize != 0) {  // cold
-                align = align > s.mAlign ? align : s.mAlign;  // cold
-                size = ((s.mAlign + acc->mSize - 1) & -s.mAlign) + s.mSize;  // cold
-            } else {
-                size = acc->mSize;  // warm 100
-            }
-            acc->mAlign = align;  // cold
-            acc->mSize = size;  // cold
-        } while (--count != 0);  // cold
-    }
-    return *acc;
+AllocSize MeasureElemArrayResult(AllocSize* total, CInputStream& in) {
+    return MeasureArrayResult<MeasureElementBuffer, kElementSize, 8>(total, in);  // hot 1000000
 }
 
 // 0x71005D1E00
-AllocSize MeasureElemArrayInline(AllocSize* acc, CInputStream& in) {
-    u32 count = in.ReadLongInline();  // inline ReadLongInline
-    if (count != 0) {
-        acc->mAlign = acc->mAlign > 8 ? acc->mAlign : 8;  // cold
-        acc->mSize = ((acc->mSize + 7) & ~(u64)7) + (u64)count * 16;  // cold
-        do {
-            AllocSize s = MeasureElemBuffer(in);  // cold
-            u64 align = acc->mAlign;  // cold
-            u64 size;  // cold
-            if (s.mSize != 0) {  // cold
-                align = align > s.mAlign ? align : s.mAlign;  // cold
-                size = ((s.mAlign + acc->mSize - 1) & -s.mAlign) + s.mSize;  // cold
-            } else {
-                size = acc->mSize;  // cold
-            }
-            acc->mAlign = align;  // cold
-            acc->mSize = size;  // cold
-        } while (--count != 0);  // cold
-    }
-    return *acc;
+AllocSize MeasureElemArrayInline(AllocSize* total, CInputStream& in) {  // hot
+    return MeasureList<MeasureElementBuffer, kElementSize, 8>(total, in);
 }
 
-AllocSize MeasureElemA4AC60(CInputStream& in) __asm__("_Z23SkipAllPropertiesInlineR12CInputStream");
-AllocSize MeasureElemArrayResultA4AC60(AllocSize* acc, CInputStream& in) __asm__("Fn_7100A4AC60");
 // 0x7100A4AC60
-AllocSize MeasureElemArrayResultA4AC60(AllocSize* acc, CInputStream& in) {  // hot 1000000
-    u32 count = in.ReadLong();
-    if (count != 0) {
-        acc->mAlign = acc->mAlign > 4 ? acc->mAlign : 4;  // cold
-        acc->mSize = ((acc->mSize + 3) & ~(u64)3) + (u64)count * 16;  // cold
-        do {
-            AllocSize s = MeasureElemA4AC60(in);  // cold
-            u64 align = acc->mAlign;  // cold
-            u64 size;  // cold
-            if (s.mSize != 0) {  // cold
-                align = align > s.mAlign ? align : s.mAlign;  // cold
-                size = ((s.mAlign + acc->mSize - 1) & -s.mAlign) + s.mSize;  // cold
-            } else {
-                size = acc->mSize;  // warm 100
-            }
-            acc->mAlign = align;  // cold
-            acc->mSize = size;  // cold
-        } while (--count != 0);  // cold
-    }
-    return *acc;
+AllocSize MeasureElemArrayA4AC60(AllocSize* total, CInputStream& in) {
+    return MeasureArrayResult<MeasureNothing, kElementSize, 4>(total, in);  // hot 1000000
 }
 
-AllocSize MeasureElemFE72F0(CInputStream& in) __asm__("Fn_71011D54F0");
-AllocSize MeasureElemArrayResultFE72F0(AllocSize* acc, CInputStream& in) __asm__("Fn_7100FE72F0");
 // 0x7100FE72F0
-AllocSize MeasureElemArrayResultFE72F0(AllocSize* acc, CInputStream& in) {  // hot 1000000
-    u32 count = in.ReadLong();
-    if (count != 0) {
-        acc->mAlign = acc->mAlign > 4 ? acc->mAlign : 4;  // cold
-        acc->mSize = ((acc->mSize + 3) & ~(u64)3) + (u64)count * 16;  // cold
-        do {
-            AllocSize s = MeasureElemFE72F0(in);  // cold
-            u64 align = acc->mAlign;  // cold
-            u64 size;  // cold
-            if (s.mSize != 0) {  // cold
-                align = align > s.mAlign ? align : s.mAlign;  // cold
-                size = ((s.mAlign + acc->mSize - 1) & -s.mAlign) + s.mSize;  // cold
-            } else {
-                size = acc->mSize;  // warm 100
-            }
-            acc->mAlign = align;  // cold
-            acc->mSize = size;  // cold
-        } while (--count != 0);  // cold
-    }
-    return *acc;
+AllocSize MeasureElemArrayFE72F0(AllocSize* total, CInputStream& in) {
+    return MeasureArrayResult<MeasureElement11D54F0, kElementSize, 4>(total, in);  // hot 1000000
 }
 
-AllocSize MeasureElem11D1960(CInputStream& in) __asm__("Fn_71011D1B38");
-AllocSize MeasureElemArrayResult11D1960(AllocSize* acc, CInputStream& in) __asm__("Fn_71011D1960");
 // 0x71011D1960
-AllocSize MeasureElemArrayResult11D1960(AllocSize* acc, CInputStream& in) {  // hot 1000000
-    u32 count = in.ReadLong();
-    if (count != 0) {
-        acc->mAlign = acc->mAlign > 4 ? acc->mAlign : 4;  // cold
-        acc->mSize = ((acc->mSize + 3) & ~(u64)3) + (u64)count * 16;  // cold
-        do {
-            AllocSize s = MeasureElem11D1960(in);  // cold
-            u64 align = acc->mAlign;  // cold
-            u64 size;  // cold
-            if (s.mSize != 0) {  // cold
-                align = align > s.mAlign ? align : s.mAlign;  // cold
-                size = ((s.mAlign + acc->mSize - 1) & -s.mAlign) + s.mSize;  // cold
-            } else {
-                size = acc->mSize;  // warm 100
-            }
-            acc->mAlign = align;  // cold
-            acc->mSize = size;  // cold
-        } while (--count != 0);  // cold
-    }
-    return *acc;
+AllocSize MeasureElemArray11D1960(AllocSize* total, CInputStream& in) {
+    return MeasureArrayResult<MeasureElement11D1B38, kElementSize, 4>(total, in);  // hot 1000000
 }

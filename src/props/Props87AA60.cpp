@@ -1,28 +1,23 @@
-// Property block loader (u16 count, then id, size, value; unknown ids are skipped). Names are
-// guesses.
-#include "game/InputStream.h"
-
-void ReadBool(bool* out, CInputStream* in);  // 0x7100206710
-struct LooseDataScope;
-void ReadProperty(f32* value, CInputStream& in, const LooseDataScope& scope);  // 0x7100226690
+// Property block loader (u16 count, then id, size, value; unknown ids are skipped). Names are guesses.
+#include "stream/PropertyReaders.h"
 
 struct Props87AA60 {
-    f32 mUnk00;  // 0x00
-    f32 mUnk04;  // 0x04
-    f32 mUnk08;  // 0x08
-    f32 mUnk0C;  // 0x0C
-    f32 mUnk10;  // 0x10
-    f32 mUnk14;  // 0x14
-    f32 mUnk18;  // 0x18
-    f32 mUnk1C;  // 0x1C
-    f32 mUnk20;  // 0x20
-    f32 mUnk24;  // 0x24
-    f32 mUnk28;  // 0x28
-    f32 mUnk2C;  // 0x2C
-    f32 mUnk30;  // 0x30
-    f32 mUnk34;  // 0x34
-    f32 mUnk38;  // 0x38
-    f32 mUnk3C;  // 0x3C
+    f32 mUnk00;   // 0x00
+    f32 mUnk04;   // 0x04
+    f32 mUnk08;   // 0x08
+    f32 mUnk0C;   // 0x0C
+    f32 mUnk10;   // 0x10
+    f32 mUnk14;   // 0x14
+    f32 mUnk18;   // 0x18
+    f32 mUnk1C;   // 0x1C
+    f32 mUnk20;   // 0x20
+    f32 mUnk24;   // 0x24
+    f32 mUnk28;   // 0x28
+    f32 mUnk2C;   // 0x2C
+    f32 mUnk30;   // 0x30
+    f32 mUnk34;   // 0x34
+    f32 mUnk38;   // 0x38
+    f32 mUnk3C;   // 0x3C
     bool mUnk40;  // 0x40
     bool mUnk41;  // 0x41
     bool mUnk42;  // 0x42
@@ -51,22 +46,22 @@ void Props87AA60::Load(CInputStream& in, const LooseDataScope& scope) {
             ReadBool(&mUnk4D, &in);
             break;
         case 0x37348B0A:
-            ReadProperty(&mUnk10, in, scope);
+            ReadFloat(&mUnk10, in, scope);
             break;
         case 0x42849A9E:
-            ReadProperty(&mUnk3C, in, scope);
+            ReadFloat(&mUnk3C, in, scope);
             break;
         case 0x4783B4E7:
-            ReadProperty(&mUnk2C, in, scope);
+            ReadFloat(&mUnk2C, in, scope);
             break;
         case 0x4EB34370:
-            ReadProperty(&mUnk18, in, scope);
+            ReadFloat(&mUnk18, in, scope);
             break;
         case 0x54FDB2E2:
-            ReadProperty(&mUnk0C, in, scope);
+            ReadFloat(&mUnk0C, in, scope);
             break;
         case 0x483DE57B:
-            ReadProperty(&mUnk20, in, scope);
+            ReadFloat(&mUnk20, in, scope);
             break;
         case 0x5F7F5BAE:
             ReadBool(&mUnk44, &in);
@@ -78,13 +73,13 @@ void Props87AA60::Load(CInputStream& in, const LooseDataScope& scope) {
             ReadBool(&mUnk46, &in);
             break;
         case 0x5CFD618B:
-            ReadProperty(&mUnk14, in, scope);
+            ReadFloat(&mUnk14, in, scope);
             break;
         case 0x5B377C99:
-            ReadProperty(&mUnk1C, in, scope);
+            ReadFloat(&mUnk1C, in, scope);
             break;
         case 0x5A80271A:
-            ReadProperty(&mUnk00, in, scope);
+            ReadFloat(&mUnk00, in, scope);
             break;
         case 0x82E95C83:
             ReadBool(&mUnk40, &in);
@@ -102,7 +97,7 @@ void Props87AA60::Load(CInputStream& in, const LooseDataScope& scope) {
             ReadBool(&mUnk43, &in);
             break;
         case 0xAEBEF5BE:
-            ReadProperty(&mUnk08, in, scope);
+            ReadFloat(&mUnk08, in, scope);
             break;
         case 0xAE3397D9:
             ReadBool(&mUnk41, &in);
@@ -114,13 +109,13 @@ void Props87AA60::Load(CInputStream& in, const LooseDataScope& scope) {
             ReadBool(&mUnk47, &in);
             break;
         case 0xC21944F1:
-            ReadProperty(&mUnk34, in, scope);
+            ReadFloat(&mUnk34, in, scope);
             break;
         case 0xF1C0CBB5:
-            ReadProperty(&mUnk28, in, scope);
+            ReadFloat(&mUnk28, in, scope);
             break;
         case 0xC4E89C50:
-            ReadProperty(&mUnk38, in, scope);
+            ReadFloat(&mUnk38, in, scope);
             break;
         case 0x1845F14A:
             ReadBool(&mUnk49, &in);
@@ -129,13 +124,13 @@ void Props87AA60::Load(CInputStream& in, const LooseDataScope& scope) {
             ReadBool(&mUnk45, &in);
             break;
         case 0x17694F81:
-            ReadProperty(&mUnk04, in, scope);
+            ReadFloat(&mUnk04, in, scope);
             break;
         case 0xF1CE79DF:
-            ReadProperty(&mUnk24, in, scope);
+            ReadFloat(&mUnk24, in, scope);
             break;
         case 0xF98419D8:
-            ReadProperty(&mUnk30, in, scope);
+            ReadFloat(&mUnk30, in, scope);
             break;
         default:
             in.Skip(size);

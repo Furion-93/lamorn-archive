@@ -1,33 +1,30 @@
-// Component factory: the component is placed in the description's arena (heap without one) and
-// built with the inlined base constructor. Names are guesses.
-#include "game/Component.h"
+// A component of type 5904644c. Names are guesses.
+#include "game/ComponentParts.h"
 
-extern u8 G_71017CB4B0[] __asm__("g_71017CB4B0");
-extern "C" void F_7100F65B94() __asm__("Fn_7100F65B94");
+extern const u8 kComponent5904644CVtable[] __asm__("g_71017CB4B0");  // 0x71017CB4B0
+void OnSignal() __asm__("Fn_7100F65B94");                            // 0x7100F65B94
 
-void* CreateComponentBC5390(ComponentCreateDesc* desc);  // 0x7100BC5390
+struct alignas(64) Component5904644C : Component {
+    explicit Component5904644C(ComponentCreateDesc* desc) : Component(desc), mListener(this, OnSignal) {
+        vtable = kComponent5904644CVtable;
+    }
+
+    u8 _38[0x40 - 0x38];
+    ComponentListener mListener;                                                         // 0x40
+    u64 mUnk80 = 0;                                                                      // 0x80
+    u32 mUnk88[6] = {kNoHandle, kNoHandle, kNoHandle, kNoHandle, kNoHandle, kNoHandle};  // 0x88
+    u64 mUnkA0 = 0;                                                                      // 0xA0
+    u32 mUnkA8[4] = {kNoHandle, kNoHandle, kNoHandle, kNoHandle};                        // 0xA8
+    s32 mUnkB8 = -2;                                                                     // 0xB8
+    bool mUnkBC = false;                                                                 // 0xBC
+    bool mUnkBD = false;                                                                 // 0xBD
+};
+SIZE_ASSERT(Component5904644C, 0xC0);
+
+Component5904644C* CreateComponent5904644C(ComponentCreateDesc* desc)
+    __asm__("_Z21CreateComponentBC5390P19ComponentCreateDesc");
 
 // 0x7100BC5390
-void* CreateComponentBC5390(ComponentCreateDesc* desc) {
-    u64* puVar3 = (u64*)ComponentAlloc(desc->arena, 0xc0);
-    new (puVar3) Component(desc);
-    *puVar3 = (u64)(G_71017CB4B0);
-    puVar3[8] = (u64)(0);
-    puVar3[9] = (u64)(0);
-    puVar3[10] = (u64)(0);
-    puVar3[0xb] = (u64)(0);
-    puVar3[0x16] = (u64)(0xffffffffffffffff);
-    puVar3[0xc] = (u64)(0);
-    puVar3[0xd] = (u64)(puVar3);
-    *(u16 *)((s64)puVar3 + 0xbc) = 0;
-    puVar3[0x10] = (u64)(0);
-    puVar3[0x11] = (u64)(0xffffffffffffffff);
-    *(u32 *)(puVar3 + 0x17) = 0xfffffffe;
-    puVar3[0xe] = (u64)((u64)F_7100F65B94);
-    puVar3[0xf] = (u64)(0);
-    puVar3[0x12] = (u64)(0xffffffffffffffff);
-    puVar3[0x13] = (u64)(0xffffffffffffffff);
-    puVar3[0x14] = (u64)(0);
-    puVar3[0x15] = (u64)(0xffffffffffffffff);
-    return puVar3;
+Component5904644C* CreateComponent5904644C(ComponentCreateDesc* desc) {
+    return new (ComponentAlloc(desc->arena, sizeof(Component5904644C))) Component5904644C(desc);
 }

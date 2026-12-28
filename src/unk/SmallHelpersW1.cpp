@@ -36,10 +36,10 @@ void ReleaseCounted(RefCounted* obj) {
 // an SDK query through an imported function pointer (GOT entry 0x7101823260)
 extern ENGINE_API void (*pfnc_Query823260)(void* a, void* b, s32* out);
 
-s32 QueryValue016FB0(void* a, void* b);  // 0x7100016FB0
+s32 QueryValue(void* a, void* b) __asm__("_Z16QueryValue016FB0PvS_");  // 0x7100016FB0
 
 // 0x7100016FB0
-s32 QueryValue016FB0(void* a, void* b) {
+s32 QueryValue(void* a, void* b) {
     s32 value = 0;
     pfnc_Query823260(a, b, &value);
     return value;

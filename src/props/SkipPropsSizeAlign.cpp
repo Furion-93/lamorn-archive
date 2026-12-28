@@ -1,17 +1,13 @@
-// A loader that skips a property block (count, then per property a u32 id and a u16 size followed by
-// that many bytes, stream reads inlined) and returns {size 8, alignment 0x40}. Eleven identical copies
-// (0x710104B0E0, 0x710105A750, ... are exact duplicates). Names are guesses.
-#include "game/InputStream.h"
+// Measuring passes (game/PropertySize.h) for objects without a property that needs memory: they skip the property block
+// and return only the object's own size. The groups differ in that size or in how the code is laid out, all copies of
+// a group are the same; SkipPropsSizeAlign has eleven (0x710104B0E0, 0x710105A750, ... are exact duplicates). Names are
+// guesses.
+#include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
 struct LoadResultP {
     bool ok;
     void* object;
-};
-
-struct SizeAlign {
-    u64 size;
-    u64 align;
 };
 
 // profile: _ZL13ReadShortPropR12CInputStream
@@ -57,24 +53,24 @@ struct SizeAlign {
     }
 }
 
-SizeAlign SkipPropsSizeAlign(CInputStream& in);  // 0x7101040430
+AllocSize SkipPropsSizeAlign(CInputStream& in);  // 0x7101040430
 
 // 0x7101040430
-SizeAlign SkipPropsSizeAlign(CInputStream& in) {
+AllocSize SkipPropsSizeAlign(CInputStream& in) {
     SkipPropsBody(in);
     return {8, 0x40};
 }
 
-// the same loader, laid out differently (another group of eight identical copies)
-SizeAlign SkipPropsSizeAlignB(CInputStream& in);  // 0x710105FC60
+// laid out differently (eight identical copies)
+AllocSize SkipPropsSizeAlignB(CInputStream& in);  // 0x710105FC60
 
 // 0x710105FC60
-SizeAlign SkipPropsSizeAlignB(CInputStream& in) {
+AllocSize SkipPropsSizeAlignB(CInputStream& in) {
     SkipPropsBody(in);
     return {8, 0x40};
 }
 
-// the same loader returning {true, null} (five identical copies)
+// A loader that has nothing to load (five identical copies)
 LoadResultP SkipPropsResult(CInputStream& in);  // 0x7100EFEEC8
 
 // 0x7100EFEEC8
@@ -83,112 +79,110 @@ LoadResultP SkipPropsResult(CInputStream& in) {
     return {true, nullptr};
 }
 
-// the same with other alignments (each group of copies is identical)
+// the same for objects of other sizes
 
-SizeAlign SkipPropsSizeAlign1081E40(CInputStream& in);  // 0x7101081E40
+AllocSize SkipPropsSizeAlign1081E40(CInputStream& in);  // 0x7101081E40
 
 // 0x7101081E40
-SizeAlign SkipPropsSizeAlign1081E40(CInputStream& in) {
+AllocSize SkipPropsSizeAlign1081E40(CInputStream& in) {
     SkipPropsBody(in);
     return {8, 0x48};
 }
 
-SizeAlign SkipPropsSizeAlign107D050(CInputStream& in);  // 0x710107D050
+AllocSize SkipPropsSizeAlign107D050(CInputStream& in);  // 0x710107D050
 
 // 0x710107D050
-SizeAlign SkipPropsSizeAlign107D050(CInputStream& in) {
+AllocSize SkipPropsSizeAlign107D050(CInputStream& in) {
     SkipPropsBody(in);
     return {8, 0x50};
 }
 
-SizeAlign SkipPropsSizeAlign10FE5D0(CInputStream& in);  // 0x71010FE5D0
+AllocSize SkipPropsSizeAlign10FE5D0(CInputStream& in);  // 0x71010FE5D0
 
 // 0x71010FE5D0
-SizeAlign SkipPropsSizeAlign10FE5D0(CInputStream& in) {
+AllocSize SkipPropsSizeAlign10FE5D0(CInputStream& in) {
     SkipPropsBody(in);
     return {8, 0x78};
 }
 
-SizeAlign SkipPropsSizeAlign10FDCD0(CInputStream& in);  // 0x71010FDCD0
+AllocSize SkipPropsSizeAlign10FDCD0(CInputStream& in);  // 0x71010FDCD0
 
 // 0x71010FDCD0
-SizeAlign SkipPropsSizeAlign10FDCD0(CInputStream& in) {
+AllocSize SkipPropsSizeAlign10FDCD0(CInputStream& in) {
     SkipPropsBody(in);
     return {8, 0x80};
 }
 
-SizeAlign SkipPropsSizeAlign10FCC70(CInputStream& in);  // 0x71010FCC70
+AllocSize SkipPropsSizeAlign10FCC70(CInputStream& in);  // 0x71010FCC70
 
 // 0x71010FCC70
-SizeAlign SkipPropsSizeAlign10FCC70(CInputStream& in) {
+AllocSize SkipPropsSizeAlign10FCC70(CInputStream& in) {
     SkipPropsBody(in);
     return {8, 0x70};
 }
 
-// more groups of identical copies (0x7100C5xxxx-0x7100C8xxxx), found with gen_shapes.py --family
-
-SizeAlign SkipPropsSizeAlignC73520(CInputStream& in);  // 0x7100C73520
+AllocSize SkipPropsSizeAlignC73520(CInputStream& in);  // 0x7100C73520
 
 // 0x7100C73520
-SizeAlign SkipPropsSizeAlignC73520(CInputStream& in) {
+AllocSize SkipPropsSizeAlignC73520(CInputStream& in) {
     SkipPropsBody(in);
     return {8, 0x50};
 }
 
-SizeAlign SkipPropsSizeAlignC64F30(CInputStream& in);  // 0x7100C64F30
+AllocSize SkipPropsSizeAlignC64F30(CInputStream& in);  // 0x7100C64F30
 
 // 0x7100C64F30
-SizeAlign SkipPropsSizeAlignC64F30(CInputStream& in) {
+AllocSize SkipPropsSizeAlignC64F30(CInputStream& in) {
     SkipPropsBody(in);
     return {8, 0x48};
 }
 
-SizeAlign SkipPropsSizeAlignC66500(CInputStream& in);  // 0x7100C66500
+AllocSize SkipPropsSizeAlignC66500(CInputStream& in);  // 0x7100C66500
 
 // 0x7100C66500
-SizeAlign SkipPropsSizeAlignC66500(CInputStream& in) {
+AllocSize SkipPropsSizeAlignC66500(CInputStream& in) {
     SkipPropsBody(in);
     return {8, 0x68};
 }
 
-SizeAlign SkipPropsSizeAlignC69350(CInputStream& in);  // 0x7100C69350
+AllocSize SkipPropsSizeAlignC69350(CInputStream& in);  // 0x7100C69350
 
 // 0x7100C69350
-SizeAlign SkipPropsSizeAlignC69350(CInputStream& in) {
+AllocSize SkipPropsSizeAlignC69350(CInputStream& in) {
     SkipPropsBody(in);
     return {8, 0x58};
 }
 
-SizeAlign SkipPropsSizeAlignC50850(CInputStream& in);  // 0x7100C50850
+AllocSize SkipPropsSizeAlignC50850(CInputStream& in);  // 0x7100C50850
 
 // 0x7100C50850
-SizeAlign SkipPropsSizeAlignC50850(CInputStream& in) {
+AllocSize SkipPropsSizeAlignC50850(CInputStream& in) {
     SkipPropsBody(in);
     return {8, 0x50};
 }
 
-SizeAlign SkipPropsSizeAlignC7C2B0(CInputStream& in);  // 0x7100C7C2B0
+AllocSize SkipPropsSizeAlignC7C2B0(CInputStream& in);  // 0x7100C7C2B0
 
 // 0x7100C7C2B0
-SizeAlign SkipPropsSizeAlignC7C2B0(CInputStream& in) {
+AllocSize SkipPropsSizeAlignC7C2B0(CInputStream& in) {
     SkipPropsBody(in);
     return {8, 0x48};
 }
 
-SizeAlign SkipPropsSizeAlignC81090(CInputStream& in);  // 0x7100C81090
+AllocSize SkipPropsSizeAlignC81090(CInputStream& in);  // 0x7100C81090
 
 // 0x7100C81090
-SizeAlign SkipPropsSizeAlignC81090(CInputStream& in) {
+AllocSize SkipPropsSizeAlignC81090(CInputStream& in) {
     SkipPropsBody(in);
     return {8, 0x60};
 }
 
 // The same with only the count read inline (id, size and skip out of line; the loop never ran).
 // 10 identical copies.
-SizeAlign SkipPropsSizeAlignCalls(CInputStream& in);  // 0x7100C4FF60
+AllocSize SkipPropsSizeAlignCalls(CInputStream& in);  // 0x7100C4FF60
 
 // 0x7100C4FF60
-[[gnu::cold]] SizeAlign SkipPropsSizeAlignCalls(CInputStream& in) {
+[[gnu::cold]] AllocSize SkipPropsSizeAlignCalls(CInputStream& in) {
     for (u32 count = ReadShortHot(in); count != 0; count--) {
         in.ReadLong();  // warm 1
         u16 size = in.ReadShort();  // cold
@@ -197,10 +191,10 @@ SizeAlign SkipPropsSizeAlignCalls(CInputStream& in);  // 0x7100C4FF60
     return {8, 0x40};
 }
 
-SizeAlign SkipPropsSizeAlignCallsC866F0(CInputStream& in);  // 0x7100C866F0
+AllocSize SkipPropsSizeAlignCallsC866F0(CInputStream& in);  // 0x7100C866F0
 
 // 0x7100C866F0
-[[gnu::cold]] SizeAlign SkipPropsSizeAlignCallsC866F0(CInputStream& in) {
+[[gnu::cold]] AllocSize SkipPropsSizeAlignCallsC866F0(CInputStream& in) {
     for (u32 count = ReadShortHot(in); count != 0; count--) {  // inline ReadShortHot
         in.ReadLong();  // warm 1
         u16 size = in.ReadShort();  // cold

@@ -1,7 +1,7 @@
 // True when enabled, not waiting and every child agrees. Names are guesses.
 #include "types.h"
 
-class Child87C434 {
+class Child {
 public:
     virtual void Unk00();
     virtual void Unk08();
@@ -10,15 +10,15 @@ public:
     virtual bool Check(void* a, void* b);  // +0x20
 };
 
-struct ChildEntry87C434 {
+struct ChildEntry {
     u64 mKey;
-    Child87C434* mChild;  // 0x08
+    Child* mChild;  // 0x08
 };
 
 struct Group87C434 {
     u8 _00[8];
     s32 mCount;                  // 0x08
-    ChildEntry87C434* mEntries;  // 0x10
+    ChildEntry* mEntries;  // 0x10
     u8 _18[0x228 - 0x18];
     f32 mDelay;  // 0x228
     u8 _22C[0x24A - 0x22C];

@@ -7,17 +7,10 @@ void Fn_7100895CE8(void* out, CInputStream& in, const LooseDataScope& scope) __a
 void Fn_7100895FD8(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100895FD8");
 void Fn_71008962C8(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71008962C8");
 
-struct Blob1 {
-    u8 mData[1];
-};
-struct Blob16 {
-    u8 mData[16];
-};
-
 struct Props895B04 {
-    Blob16 mUnk00;  // 0x00
-    Blob16 mUnk10;  // 0x10
-    Blob1 mUnk20;  // 0x20
+    u8 mUnk00[0x10];  // 0x00
+    u8 mUnk10[0x10];  // 0x10
+    u8 mUnk20[0x1];   // 0x20
 };
 
 void ReadProps895B04(Props895B04* p, CInputStream& in, const LooseDataScope& scope);

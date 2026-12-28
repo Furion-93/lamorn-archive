@@ -4,19 +4,19 @@
 #include "util/DeferredSignal.h"
 
 void LinkOrQueue99A78C(DeferredSignal* s, SignalNode* node) __asm__("Fn_710099A78C");  // 0x710099A78C
-void PopSignalRequest69E200(SignalDeque* q) __asm__("fn_710069E200");                   // 0x710069E200
+void PopSignalRequest(SignalDeque* q) __asm__("fn_710069E200");                   // 0x710069E200
 
-void InvokeSignals69DAB0(SignalHolders* self, u64 a, u64 b) __asm__("fn_710069DAB0");  // 0x710069DAB0
+void InvokeSignals(SignalHolders* self, u64 a, u64 b) __asm__("fn_710069DAB0");  // 0x710069DAB0
 
-typedef void (SignalListener::*ListenerFn69DAB0)(u64 a, u64 b);
+typedef void (SignalListener::*ListenerFn)(u64 a, u64 b);
 
 // 0x710069DAB0
-void InvokeSignals69DAB0(SignalHolders* self, u64 a, u64 b) {
+void InvokeSignals(SignalHolders* self, u64 a, u64 b) {
     for (SignalHolderNode* n = self->mBegin; n != self->mEnd; n = n->mNext) {
         DeferredSignal* s = (DeferredSignal*)(n->mHolder + 0x19C0);
         s->mBusy = 1;
         for (SignalNode* l = s->mList.mFirst; l != (SignalNode*)&s->mList; l = l->mNext)
-            (l->mObj->*(ListenerFn69DAB0)l->mFn)(a, b);
+            (l->mObj->*(ListenerFn)l->mFn)(a, b);
         u32 count = s->mCount;
         s->mBusy = 0;
         if (count == 0)
@@ -41,6 +41,6 @@ void InvokeSignals69DAB0(SignalHolders* self, u64 a, u64 b) {
             }
         }
         while (s->mCount != 0)
-            PopSignalRequest69E200(q);
+            PopSignalRequest(q);
     }
 }

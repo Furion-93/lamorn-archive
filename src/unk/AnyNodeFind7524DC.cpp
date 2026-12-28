@@ -2,27 +2,27 @@
 // node is asked once per entry of its own entry list. Names are guesses.
 #include "types.h"
 
-struct Node7524DC;
+struct Node;
 
-struct NodeHandler7524DC {
+struct NodeHandler {
     virtual void v00();
     virtual void v08();
-    virtual void* Find(Node7524DC* node, u32 flags);  // 0x10
+    virtual void* Find(Node* node, u32 flags);  // 0x10
 };
 
-extern ENGINE_API NodeHandler7524DC* gNodeHandlers7524DC[16] __asm__("gNodeHandlers");  // GOT entry 0x7101823D28
+extern ENGINE_API NodeHandler* gNodeHandlers7524DC[16] __asm__("gNodeHandlers");  // GOT entry 0x7101823D28
 
-struct Entry7524DC {
+struct Entry {
     u8 unk00[0x10];
-    Entry7524DC* mNext;  // 0x10
+    Entry* mNext;  // 0x10
 };
 
-struct Node7524DC {
+struct Node {
     u8 unk00[0x10];
-    Node7524DC* mNext;      // 0x10
-    u32 mType;              // 0x18, low 4 bits select the handler
+    Node* mNext;      // 0x10
+    u32 mType;        // 0x18, low 4 bits select the handler
     u8 unk1C[4];
-    Entry7524DC* mEntries;  // 0x20
+    Entry* mEntries;  // 0x20
 };
 
 struct NodeOwner7524DC {
@@ -34,8 +34,8 @@ struct NodeOwner7524DC {
 
 // 0x71007524DC
 bool NodeOwner7524DC::AnyFound(u32 flags) const {
-    for (Node7524DC* n = *(Node7524DC* const*)((const u8*)this + mHeadOffset); n; n = n->mNext) {  // cold
-        for (Entry7524DC* e = n->mEntries; e; e = e->mNext) {
+    for (Node* n = *(Node* const*)((const u8*)this + mHeadOffset); n; n = n->mNext) {  // cold
+        for (Entry* e = n->mEntries; e; e = e->mNext) {
             if (gNodeHandlers7524DC[n->mType & 0xF]->Find(n, flags))
                 return true;
         }

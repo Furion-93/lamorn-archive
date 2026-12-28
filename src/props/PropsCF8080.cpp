@@ -5,8 +5,6 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-AllocSize Fn_7100154340(CInputStream& in) __asm__("Fn_7100154340");
-
 AllocSize MeasurePropsCF8080(CInputStream& in) __asm__("fn_7100CF8080");
 
 // 0x7100CF8080
@@ -25,7 +23,7 @@ AllocSize MeasurePropsCF8080(CInputStream& in) {
                 acc.mAlign = acc.mAlign > 8 ? acc.mAlign : 8;  // cold
                 acc.mSize = ((acc.mSize + 7) & ~u64(7)) + u64(count) * 16;  // cold
                 do {
-                    r = Fn_7100154340(in);  // cold
+                    r = MeasureTypedObject(in);  // cold
                     if (r.mSize != 0) {
                         acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // cold
                         acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // cold

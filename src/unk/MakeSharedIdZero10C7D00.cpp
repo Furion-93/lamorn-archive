@@ -7,9 +7,9 @@
 
 // the id initialisers, taking the id's address
 // 0x71011CD27C
-void InitDefaultId10C7D00(void* id) __asm__("_Z20InitDefaultId11CD27CP11DefaultId20");
+void InitDefaultId(void* id) __asm__("_Z20InitDefaultId11CD27CP11DefaultId20");
 // 0x71005AD8C0
-void InitIdFlag10C7D00(void* id) __asm__("_Z16InitIdFlag5AD8C0P12IdFlag5AD8C0");
+void InitIdFlag(void* id) __asm__("_Z16InitIdFlag5AD8C0P12IdFlag5AD8C0");
 
 extern u8 g_71017EC5F8[];  // 0x71017EC5F8, block vtable (+0x10)
 extern u8 g_71017EC550[];  // 0x71017EC550, object vtable (+0x10)
@@ -20,27 +20,27 @@ extern u8 g_7101805CA8[];  // 0x7101805CA8
 extern u8 g_7101805F48[];  // 0x7101805F48
 extern u8 g_7101805E88[];  // 0x7101805E88
 
-struct IdZeroObj10C7D00 {
+struct IdZeroObj {
     void* mVtbl;     // 0x00
     u8 mId[0x18];    // 0x08, DefaultId20 (+ a flag)
     u64 mUnk20[4];   // 0x20
 };
 
-struct IdZeroBlock10C7D00 {
-    void* mVtbl;            // 0x00
-    u32 mRefCount;          // 0x08
-    IdZeroObj10C7D00 mObj;  // 0x10
+struct IdZeroBlock {
+    void* mVtbl;     // 0x00
+    u32 mRefCount;   // 0x08
+    IdZeroObj mObj;  // 0x10
 };
 
-struct SharedIdZero10C7D00 {
-    IdZeroObj10C7D00* mObj;
-    IdZeroBlock10C7D00* mBlock;
-    ~SharedIdZero10C7D00();
+struct SharedIdZero {
+    IdZeroObj* mObj;
+    IdZeroBlock* mBlock;
+    ~SharedIdZero();
 };
 
 template <u8* BlockVtbl, u8* ObjVtbl, void (*Init)(void*)>
-[[gnu::always_inline]] inline SharedIdZero10C7D00 MakeSharedIdZero() {
-    IdZeroBlock10C7D00* block = (IdZeroBlock10C7D00*)operator new(0x50, "NA(0)", nullptr);
+[[gnu::always_inline]] inline SharedIdZero MakeSharedIdZero() {
+    IdZeroBlock* block = (IdZeroBlock*)operator new(0x50, "NA(0)", nullptr);
     block->mRefCount = 1;
     block->mVtbl = BlockVtbl;
     block->mObj.mVtbl = ObjVtbl;
@@ -52,29 +52,29 @@ template <u8* BlockVtbl, u8* ObjVtbl, void (*Init)(void*)>
     return {&block->mObj, block};
 }
 
-SharedIdZero10C7D00 MakeSharedIdZero10C7D00();  // 0x71010C7D00
-SharedIdZero10C7D00 MakeSharedIdZero10CA130();  // 0x71010CA130
-SharedIdZero10C7D00 MakeSharedIdZero11C2030();  // 0x71011C2030
-SharedIdZero10C7D00 MakeSharedIdZero11C3120();  // 0x71011C3120
+SharedIdZero MakeSharedIdZero10C7D00() __asm__("_Z23MakeSharedIdZero10C7D00v");  // 0x71010C7D00
+SharedIdZero MakeSharedIdZero10CA130() __asm__("_Z23MakeSharedIdZero10CA130v");  // 0x71010CA130
+SharedIdZero MakeSharedIdZero11C2030() __asm__("_Z23MakeSharedIdZero11C2030v");  // 0x71011C2030
+SharedIdZero MakeSharedIdZero11C3120() __asm__("_Z23MakeSharedIdZero11C3120v");  // 0x71011C3120
 
 // 0x71010C7D00
-SharedIdZero10C7D00 MakeSharedIdZero10C7D00() {
-    return MakeSharedIdZero<g_71017EC5F8, g_71017EC550, InitDefaultId10C7D00>();
+SharedIdZero MakeSharedIdZero10C7D00() {
+    return MakeSharedIdZero<g_71017EC5F8, g_71017EC550, InitDefaultId>();
 }
 
 // 0x71010CA130
-SharedIdZero10C7D00 MakeSharedIdZero10CA130() {
-    return MakeSharedIdZero<g_71017EC880, g_71017EC7D8, InitDefaultId10C7D00>();
+SharedIdZero MakeSharedIdZero10CA130() {
+    return MakeSharedIdZero<g_71017EC880, g_71017EC7D8, InitDefaultId>();
 }
 
 // 0x71011C2030
-SharedIdZero10C7D00 MakeSharedIdZero11C2030() {
-    return MakeSharedIdZero<g_7101805D68, g_7101805CA8, InitIdFlag10C7D00>();
+SharedIdZero MakeSharedIdZero11C2030() {
+    return MakeSharedIdZero<g_7101805D68, g_7101805CA8, InitIdFlag>();
 }
 
 // 0x71011C3120
-SharedIdZero10C7D00 MakeSharedIdZero11C3120() {
-    return MakeSharedIdZero<g_7101805F48, g_7101805E88, InitIdFlag10C7D00>();
+SharedIdZero MakeSharedIdZero11C3120() {
+    return MakeSharedIdZero<g_7101805F48, g_7101805E88, InitIdFlag>();
 }
 
 // --- 0x7101080F20: a larger object; the cleared words are at +0xD8

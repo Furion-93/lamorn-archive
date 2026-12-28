@@ -290,10 +290,11 @@ void ReserveU16HeapArray(HeapArray<u16>* a, size_t capacity) {
     a->mCapacity = (s32)capacity;
 }
 
-void ReserveU8HeapArray638F9C(HeapArray<u8>* a, size_t capacity);  // 0x7100638F9C
+void ReserveU8HeapArray(HeapArray<u8>* a, size_t capacity)
+    __asm__("_Z24ReserveU8HeapArray638F9CP9HeapArrayIhEm");  // 0x7100638F9C
 
 // 0x7100638F9C
-[[gnu::cold]] void ReserveU8HeapArray638F9C(HeapArray<u8>* a, size_t capacity) {  // hot 10000
+[[gnu::cold]] void ReserveU8HeapArray(HeapArray<u8>* a, size_t capacity) {  // hot 10000
     using T = u8;
     if ((size_t)a->mCapacity >= capacity)
         return;
@@ -352,15 +353,15 @@ void ReservePacked16HeapArray70D3FC(HeapArray<Packed16>* a, size_t capacity) {  
 
 // owning pointers (deleted through the vtable) moved into the new buffer, the emptied old ones
 // destroyed one by one
-struct Owned639DA4 {
+struct Owned {
     virtual void Unk00();
     virtual void Delete();  // 0x08
 };
 
 struct OwnedArray639DA4 {
-    s32 mCount;            // 0x00
-    s32 mCapacity;         // 0x04
-    Owned639DA4** mData;   // 0x08
+    s32 mCount;     // 0x00
+    s32 mCapacity;  // 0x04
+    Owned** mData;  // 0x08
 
     void Reserve(size_t capacity);  // 0x7100639DA4
 };
@@ -370,25 +371,25 @@ struct OwnedArray639DA4 {
 void OwnedArray639DA4::Reserve(size_t capacity) {
     if ((size_t)mCapacity >= capacity)
         return;
-    size_t bytes = capacity * sizeof(Owned639DA4*);
-    Owned639DA4** data;
+    size_t bytes = capacity * sizeof(Owned*);
+    Owned** data;
     if (bytes)
-        data = static_cast<Owned639DA4**>(operator new[](bytes, "NA(0)", nullptr));
+        data = static_cast<Owned**>(operator new[](bytes, "NA(0)", nullptr));
     else
         data = nullptr;  // cold
-    Owned639DA4** old = mData;
+    Owned** old = mData;
     if (mCount != 0) {
-        Owned639DA4** dst = data;
+        Owned** dst = data;
 #pragma clang loop unroll(disable)
-        for (s64 left = mCount * sizeof(Owned639DA4*); left != 0; left -= sizeof(Owned639DA4*)) {
+        for (s64 left = mCount * sizeof(Owned*); left != 0; left -= sizeof(Owned*)) {
             *dst++ = *old;
             *old++ = nullptr;
         }
         old = mData;
         if (mCount != 0) {
 #pragma clang loop unroll(disable)
-            for (Owned639DA4 **it = old, **end = old + mCount; it != end; ++it) {
-                if (Owned639DA4* p = *it) {
+            for (Owned **it = old, **end = old + mCount; it != end; ++it) {
+                if (Owned* p = *it) {
                     *it = nullptr;
                     p->Delete();
                 }

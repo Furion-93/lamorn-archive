@@ -3,7 +3,7 @@
 // Names are guesses.
 #include "types.h"
 
-struct PtrArray5A4BA8 {
+struct PtrArray {
     s16 mCount;     // 0x00
     s16 mUnk02;     // 0x02
     s16 mCapacity;  // 0x04
@@ -12,14 +12,14 @@ struct PtrArray5A4BA8 {
     void** mItems;  // 0x08
 };
 
-void FreePtrArray5A4BA8(PtrArray5A4BA8* a) __asm__("Fn_71000F0194");
+void FreePtrArray(PtrArray* a) __asm__("Fn_71000F0194");
 
-extern s32 gPtrArrayLastCapacity5A4BA8 __asm__("g_7101826E4C");
+extern s32 gPtrArrayLastCapacity __asm__("g_7101826E4C");
 
-struct Ctx5A4BA8;
-struct Hit5A4BA8;
+struct Ctx;
+struct Hit;
 
-struct Target5A4BA8 {
+struct Target {
     virtual void v00();
     virtual void v08();
     virtual void v10();
@@ -49,15 +49,15 @@ struct Target5A4BA8 {
     virtual void vD0();
     virtual void vD8();
     virtual void vE0();
-    virtual bool Handle(void* arg, Hit5A4BA8* hit, Ctx5A4BA8* ctx);  // 0xE8
+    virtual bool Handle(void* arg, Hit* hit, Ctx* ctx);  // 0xE8
 };
 
-struct Hit5A4BA8 {
+struct Hit {
     u8 unk00[8];
-    Target5A4BA8** mTarget;  // 0x08
+    Target** mTarget;  // 0x08
 };
 
-struct Item5A4BA8 {
+struct Item {
     virtual void v00();
     virtual void v08();
     virtual void v10();
@@ -75,10 +75,10 @@ struct Item5A4BA8 {
     virtual void v70();
     virtual void v78();
     virtual void v80();
-    virtual Hit5A4BA8* Find(s32 key, PtrArray5A4BA8* out);  // 0x88
+    virtual Hit* Find(s32 key, PtrArray* out);  // 0x88
 };
 
-struct Source5A4BA8 {
+struct Source {
     virtual void v00();
     virtual void v08();
     virtual void v10();
@@ -100,34 +100,34 @@ struct Source5A4BA8 {
     virtual void v90();
     virtual void v98();
     virtual s32 Count();                        // 0xA0
-    virtual bool List(s32 n, Item5A4BA8** out);  // 0xA8
+    virtual bool List(s32 n, Item** out);  // 0xA8
 };
 
-struct Key5A4BA8 {
+struct Key {
     u8 unk00[0x14];
     s16 mKey;  // 0x14
 };
 
-struct Ctx5A4BA8 {
+struct Ctx {
     u8 unk00[0x28];
-    Key5A4BA8* mKey;        // 0x28
-    Source5A4BA8* mSource;  // 0x30
+    Key* mKey;        // 0x28
+    Source* mSource;  // 0x30
 };
 
-bool FindFirst5A4BA8(void* self, void* arg, Ctx5A4BA8* ctx) __asm__("Fn_71005A4BA8");
+bool FindFirst(void* self, void* arg, Ctx* ctx) __asm__("Fn_71005A4BA8");
 
 // 0x71005A4BA8
-bool FindFirst5A4BA8(void* self, void* arg, Ctx5A4BA8* ctx) {
-    Source5A4BA8* source = ctx->mSource;
+bool FindFirst(void* self, void* arg, Ctx* ctx) {
+    Source* source = ctx->mSource;
     s32 n = source->Count();
     if (n < 1)
         return false;
-    Item5A4BA8** items = (Item5A4BA8**)__builtin_alloca((u64)(u32)n * 8);
+    Item** items = (Item**)__builtin_alloca((u64)(u32)n * 8);
     if (!source->List(n, items))
         return false;
     s32 key = ctx->mKey->mKey;
-    s32 cap = gPtrArrayLastCapacity5A4BA8;
-    PtrArray5A4BA8 arr;
+    s32 cap = gPtrArrayLastCapacity;
+    PtrArray arr;
     void** buffer = (void**)__builtin_alloca((s64)cap * 8);
     arr.mCount = 0;
     arr.mUnk02 = -1;
@@ -135,19 +135,14 @@ bool FindFirst5A4BA8(void* self, void* arg, Ctx5A4BA8* ctx) {
     arr.mUnk06 = 0;
     arr.mFlags = 0;
     arr.mItems = buffer;
-    bool result;
-    Hit5A4BA8* hit;
+    Hit* hit = nullptr;
     for (u64 left = (u32)n; left != 0; items++, left--) {
         hit = (*items)->Find(key, &arr);
         if (hit)
-            goto found;
+            break;
     }
-    result = false;
-    goto done;
-found:
-    result = (*hit->mTarget)->Handle(arg, hit, ctx);
-done:
+    bool result = hit && (*hit->mTarget)->Handle(arg, hit, ctx);
     if (arr.mFlags & 0x7f)
-        FreePtrArray5A4BA8(&arr);  // cold
+        FreePtrArray(&arr);  // cold
     return result;
 }

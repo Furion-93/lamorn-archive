@@ -3,13 +3,13 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-AllocSize Fn_710044C324(CInputStream& in) __asm__("Fn_710044C324");
-AllocSize Fn_71004CDA68(CInputStream& in) __asm__("Fn_71004CDA68");
+AllocSize MeasureProps44C324(CInputStream& in) __asm__("Fn_710044C324");
+AllocSize MeasureProps4CDA68(CInputStream& in) __asm__("Fn_71004CDA68");
 
-AllocSize Fn_71009699B4(CInputStream& in) __asm__("Fn_71009699B4");
+AllocSize MeasureProps9699B4(CInputStream& in) __asm__("Fn_71009699B4");
 
 // 0x71009699B4
-AllocSize Fn_71009699B4(CInputStream& in) {
+AllocSize MeasureProps9699B4(CInputStream& in) {
     AllocSize acc = {1, 0};
     AllocSize r;
 #pragma nounroll
@@ -18,42 +18,42 @@ AllocSize Fn_71009699B4(CInputStream& in) {
         u16 size = in.ReadShort();
         switch (id) {
         case 0xD87F3286:
-            r = Fn_710044C324(in);
+            r = MeasureProps44C324(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
             }
             break;
         case 0xE2B011BF:
-            r = Fn_710044C324(in);
+            r = MeasureProps44C324(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
             }
             break;
         case 0x5FDC14B4:
-            r = Fn_710044C324(in);
+            r = MeasureProps44C324(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
             }
             break;
         case 0x25684343:
-            r = Fn_710044C324(in);
+            r = MeasureProps44C324(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
             }
             break;
         case 0xA9485EC9:
-            r = Fn_71004CDA68(in);
+            r = MeasureProps4CDA68(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;
             }
             break;
         case 0xCCEDF76A:
-            r = Fn_71004CDA68(in);
+            r = MeasureProps4CDA68(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;

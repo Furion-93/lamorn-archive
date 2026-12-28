@@ -5,21 +5,21 @@
 
 void Free(void* ptr);  // 0x7100002A38
 
-struct Object40E19C {
+struct Object {
     virtual void Unk00();
     virtual void Delete();  // +0x08
 };
 
-struct OwnedPtr40E19C {
+struct OwnedPtr {
     u64 mKey;              // 0x00
     u8 mOwned;             // 0x08
-    Object40E19C* mObject;  // 0x10
+    Object* mObject;  // 0x10
 };
 
 struct OwnedPtrArray40E19C {
     s32 mCount;
     s32 mCapacity;
-    OwnedPtr40E19C* mData;
+    OwnedPtr* mData;
 
     void Reserve(u64 count);  // 0x710040E19C
 };
@@ -28,12 +28,12 @@ struct OwnedPtrArray40E19C {
 void OwnedPtrArray40E19C::Reserve(u64 count) {
     if ((u64)mCapacity >= count)
         return;
-    OwnedPtr40E19C* data = (OwnedPtr40E19C*)operator new[](count * sizeof(OwnedPtr40E19C), "NA(0)", nullptr);  // count 10
-    OwnedPtr40E19C* old = mData;  // count 10
+    OwnedPtr* data = (OwnedPtr*)operator new[](count * sizeof(OwnedPtr), "NA(0)", nullptr);  // count 10
+    OwnedPtr* old = mData;  // count 10
     if (mCount != 0) {  // count 10
-        OwnedPtr40E19C* dst = data;  // cold
+        OwnedPtr* dst = data;  // cold
 #pragma nounroll
-        for (OwnedPtr40E19C *src = old, *end = old + mCount; src != end; ++src, ++dst) {  // cold
+        for (OwnedPtr *src = old, *end = old + mCount; src != end; ++src, ++dst) {  // cold
             dst->mKey = src->mKey;
             dst->mOwned = src->mOwned;
             dst->mObject = src->mObject;
@@ -41,8 +41,8 @@ void OwnedPtrArray40E19C::Reserve(u64 count) {
         }
         old = mData;  // cold
         if (mCount != 0) {  // cold
-            s64 left = mCount * (s32)sizeof(OwnedPtr40E19C);
-            OwnedPtr40E19C* it = old;
+            s64 left = mCount * (s32)sizeof(OwnedPtr);
+            OwnedPtr* it = old;
 #pragma nounroll
             do {
                 if (it->mOwned) {  // count 1
@@ -50,7 +50,7 @@ void OwnedPtrArray40E19C::Reserve(u64 count) {
                         it->mObject->Delete();  // cold
                 }
                 ++it;  // cold
-            } while ((left -= sizeof(OwnedPtr40E19C)) != 0);
+            } while ((left -= sizeof(OwnedPtr)) != 0);
             old = mData;
         }
     }

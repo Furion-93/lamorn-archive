@@ -4,12 +4,13 @@
 #include "stream/ReadHot.h"
 
 void Fn_7100B25120(AllocSize* acc, CInputStream& in) __asm__("Fn_7100B25120");
-void Fn_MeasureElemArrayInline(AllocSize* acc, CInputStream& in, u16 size) __asm__("_Z22MeasureElemArrayInlineP9AllocSizeR12CInputStream");
+void MeasureElemArrayInline(AllocSize* acc, CInputStream& in, u16 size)
+    __asm__("_Z22MeasureElemArrayInlineP9AllocSizeR12CInputStream");
 
-AllocSize Fn_7100B25054(CInputStream& in) __asm__("Fn_7100B25054");
+AllocSize MeasurePropsB25054(CInputStream& in) __asm__("Fn_7100B25054");
 
 // 0x7100B25054
-AllocSize Fn_7100B25054(CInputStream& in) {  // hot 1000
+AllocSize MeasurePropsB25054(CInputStream& in) {  // hot 1000
     AllocSize acc = {1, 0};
 #pragma nounroll
     for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
@@ -17,7 +18,7 @@ AllocSize Fn_7100B25054(CInputStream& in) {  // hot 1000
         u16 size = in.ReadShort();  // count 2000
         switch (id) {  // count 2000
         case 0x2AAED4DB:
-            Fn_MeasureElemArrayInline(&acc, in, size);  // count 2000
+            MeasureElemArrayInline(&acc, in, size);  // count 2000
             break;  // count 2000
         case 0xD09981C3:
             Fn_7100B25120(&acc, in);  // count 10000

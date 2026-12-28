@@ -3,7 +3,7 @@
 #include "game/EntityWorld.h"
 #include "unk/ParamSet.h"
 
-struct Params2EC940 {
+struct Params {
     u8 unk00[0xB0];
     u32* mValues;  // 0xB0, parallel to mKeys
     u8 unkB8[0xC8 - 0xB8];
@@ -19,12 +19,13 @@ struct Params2EC940 {
         return mValues[it - begin];
     }
 };
-static_assert(offsetof(Params2EC940, mKeys) == 0xD0);
+static_assert(offsetof(Params, mKeys) == 0xD0);
 
-EntityBase* FindParamEntity2EC940(EntityWorld* world, const Params2EC940* params);  // 0x71002EC940
+EntityBase* FindParamEntity(EntityWorld* world, const Params* params)
+    __asm__("_Z21FindParamEntity2EC940P11EntityWorldPK12Params2EC940");  // 0x71002EC940
 
 // M: the original branches on the found key where clang selects the default (csel).
 // 0x71002EC940
-EntityBase* FindParamEntity2EC940(EntityWorld* world, const Params2EC940* params) { // hot
+EntityBase* FindParamEntity(EntityWorld* world, const Params* params) { // hot
     return FindTypedEntityOnce(world, params->Get(0x3449A5DF), 0x3449A5DF);
 }

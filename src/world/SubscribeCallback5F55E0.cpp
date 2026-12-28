@@ -6,52 +6,53 @@
 
 extern u8 G_71017C1878[] __asm__("g_71017C1878");
 
-struct ListenerList5F55E0;
+struct ListenerList;
 
-struct Handle5F55E0 {
+struct Handle {
     u32 mId;
     u32 mUnk04;
 };
 
-struct ListenerNode5F55E0 {
-    ListenerNode5F55E0(const InlineCallback463130& cb)
+struct ListenerNode {
+    ListenerNode(const InlineCallback463130& cb)
         : mVtable(G_71017C1878), mPrev(nullptr), mNext(nullptr), mCallback(cb) {}
-    void* mVtable;                  // 0x00
-    ListenerNode5F55E0* mPrev;      // 0x08
-    ListenerNode5F55E0* mNext;      // 0x10
-    InlineCallback463130 mCallback; // 0x18
-    ListenerList5F55E0* mList;      // 0x38
+    void* mVtable;                   // 0x00
+    ListenerNode* mPrev;             // 0x08
+    ListenerNode* mNext;             // 0x10
+    InlineCallback463130 mCallback;  // 0x18
+    ListenerList* mList;             // 0x38
 };
 
-struct ListenerList5F55E0 {
-    ListenerNode5F55E0* mHead;  // 0x00
-    ListenerNode5F55E0* mTail;  // 0x08
-    u64 mCount;                 // 0x10
+struct ListenerList {
+    ListenerNode* mHead;  // 0x00
+    ListenerNode* mTail;  // 0x08
+    u64 mCount;           // 0x10
 };
 
-struct Listened5F55E0 {
+struct Listened {
     u8 _000[0x8B0];
-    ListenerList5F55E0 mListeners;  // 0x8B0
+    ListenerList mListeners;  // 0x8B0
 };
 
-struct ListenerRef5F55E0 {
-    ~ListenerRef5F55E0();
-    ListenerNode5F55E0* mNode;
+struct ListenerRef {
+    ~ListenerRef();
+    ListenerNode* mNode;
 };
 
-ListenerRef5F55E0 SubscribeCallback5F55E0(EntityWorld* world, void* unused, Handle5F55E0 handle,
-                                          const InlineCallback463130* cb);  // 0x71005F55E0
+ListenerRef SubscribeCallback(EntityWorld* world, void* unused, Handle handle,
+                              const InlineCallback463130* cb)
+    __asm__("_Z23SubscribeCallback5F55E0P11EntityWorldPv12Handle5F55E0PK20InlineCallback463130");  // 0x71005F55E0
 
 // 0x71005F55E0
-ListenerRef5F55E0 SubscribeCallback5F55E0(EntityWorld* world, void* unused, Handle5F55E0 handle,
-                                          const InlineCallback463130* cb) {  // hot
+ListenerRef SubscribeCallback(EntityWorld* world, void* unused, Handle handle,
+                              const InlineCallback463130* cb) {  // hot
     EntityBase* e = FindTypedEntityOnce(world, handle.mId, 0xE860F513);
     if (!e)
         return {nullptr};  // count 5
-    ListenerList5F55E0* list = &((Listened5F55E0*)e)->mListeners;
-    ListenerNode5F55E0* node = new ("NA(0)", nullptr) ListenerNode5F55E0(*cb);
+    ListenerList* list = &((Listened*)e)->mListeners;
+    ListenerNode* node = new ("NA(0)", nullptr) ListenerNode(*cb);
     node->mList = list;
-    ListenerNode5F55E0* tail = list->mTail;
+    ListenerNode* tail = list->mTail;
     node->mPrev = tail;
     node->mNext = nullptr;
     if (tail)

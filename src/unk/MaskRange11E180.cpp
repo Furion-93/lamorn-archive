@@ -6,58 +6,55 @@
 // and the second state loop at the end).
 #include "types.h"
 
-struct MaskPair11E180 {
+struct MaskPair {
     u64 mA;
     u64 mB;
 };
 
-struct Elem11E180 {
-    void* mVtbl;            // 0x00
-    MaskPair11E180 mMasks;  // 0x08
-    u32 mMaskC;             // 0x18
-    s32 mState;             // 0x1C
+struct Elem {
+    void* mVtbl;      // 0x00
+    MaskPair mMasks;  // 0x08
+    u32 mMaskC;       // 0x18
+    s32 mState;       // 0x1C
 };
 
-struct Range11E180 {
+struct Range {
     u16 mFront;
     u16 mBack;
 };
 
 struct Obj11E180 {
-    s32 mState;                    // 0x000
-    u64 mMaskA;                    // 0x008
-    u64 mMaskB;                    // 0x010
-    u32 mMaskC;                    // 0x018
-    u16 mFront;                    // 0x01C
-    u16 mBack;                     // 0x01E
-    MaskPair11E180 mMasks[20];     // 0x020
-    Elem11E180* mElems[20];        // 0x160
+    s32 mState;           // 0x000
+    u64 mMaskA;           // 0x008
+    u64 mMaskB;           // 0x010
+    u32 mMaskC;           // 0x018
+    u16 mFront;           // 0x01C
+    u16 mBack;            // 0x01E
+    MaskPair mMasks[20];  // 0x020
+    Elem* mElems[20];     // 0x160
 };
 
-void SelectRange11E180(Obj11E180* self, Range11E180 range) __asm__("fn_710011E180");
+void SelectRange(Obj11E180* self, Range range) __asm__("fn_710011E180");
+
+// the first state of the selected elements that is not -2
+[[gnu::always_inline]] static inline s32 FirstState(const Obj11E180* self, Range range) {
+    for (u32 i = 0; i < range.mFront; i++)
+        if (self->mElems[i]->mState != -2)
+            return self->mElems[i]->mState;
+    for (u32 i = 20 - range.mBack; i < 20; i++)
+        if (self->mElems[i]->mState != -2)
+            return self->mElems[i]->mState;
+    return -2;
+}
 
 // 0x710011E180
-void SelectRange11E180(Obj11E180* self, Range11E180 range) {
+void SelectRange(Obj11E180* self, Range range) {
     if (self->mFront == range.mFront && self->mBack == range.mBack)
         return;
     self->mBack = range.mBack;
     self->mFront = range.mFront;
-    if (self->mState != -2) {
-        self->mState = -2;
-        for (u32 i = 0; i < range.mFront; i++) {
-            if (self->mElems[i]->mState != -2) {
-                self->mState = self->mElems[i]->mState;
-                goto combine;
-            }
-        }
-        for (u32 i = 20 - range.mBack; i < 20; i++) {
-            if (self->mElems[i]->mState != -2) {
-                self->mState = self->mElems[i]->mState;
-                goto combine;
-            }
-        }
-    }
-combine:
+    if (self->mState != -2)
+        self->mState = FirstState(self, range);
     u64 a = 0;
     u64 b = 0;
     u32 c = 0;

@@ -11,7 +11,7 @@
 #include "util/SharedHandle.h"
 
 extern "C" NOCAPTURE void* memset(void* dst, int c, size_t size);
-u32 PeekLongAEDB68(CInputStream* s);  // 0x7100AEDB68
+u32 PeekLong(CInputStream* s) __asm__("_Z14PeekLongAEDB68P12CInputStream");  // 0x7100AEDB68
 
 struct Header28 {
     u8 data[0x28];
@@ -21,15 +21,15 @@ struct Header20 {
 };
 
 // what Fn_71003A819C reads
-struct Extras3A79BC {
-    u32 m00;                          // 0x00
-    BundleBlock18 mBlock;             // 0x04 (unaligned)
-    MoveArray<BundleRefElem> mRefs;   // 0x20
-    OwnedPtr<BundlePoly> mObject2;    // 0x30
+struct Extras {
+    u32 m00;                         // 0x00
+    BundleBlock18 mBlock;            // 0x04 (unaligned)
+    MoveArray<BundleRefElem> mRefs;  // 0x20
+    OwnedPtr<BundlePoly> mObject2;   // 0x30
 } __attribute__((packed, aligned(8)));
-static_assert(sizeof(Extras3A79BC) == 0x38);
+static_assert(sizeof(Extras) == 0x38);
 
-struct Self3A79BC {
+struct Self {
     u8 _000[0x10];
     u8 mCtx[0xE8 - 0x10];    // 0x010
     u8 mE8[0xFC - 0xE8];     // 0x0E8
@@ -37,49 +37,49 @@ struct Self3A79BC {
     ArrayBundle* mBundle;    // 0x138
 };
 
-SharedHandle AssetSourceOf3A7F88(const Self3A79BC* self) __asm__("fn_71003A7F88");
-void ReadHeader36D114(Header28* out, CInputStream* in) __asm__("Fn_710036D114");
+SharedHandle AssetSourceOf(const Self* self) __asm__("fn_71003A7F88");
+void ReadHeader(Header28* out, CInputStream* in) __asm__("Fn_710036D114");
 void ReadHeaderFE854(Header20* out, CInputStream* in) __asm__("Fn_71000FE854");
-void ReadExtras3A819C(Extras3A79BC* out, CInputStream* in, u8* a, void* source) __asm__("Fn_71003A819C");
-OwnedPtr<BundlePoly> ReadObject3AAAD0(CInputStream* in, void* source, u8* a) __asm__("fn_71003AAAD0");
-void ReadSource3AA2F0(BundleSource* out, CInputStream* in) __asm__("Fn_71003AA2F0");
-void ReadElems3A91D0(CInputStream* in, u8* ctx, MoveArray<BundleElem60>* out, u64 a) __asm__("Fn_71003A91D0");
-void ReadItems3A866C(CInputStream* in, u8* ctx, MoveArray<BundleItem28>* out) __asm__("Fn_71003A866C");
+void ReadExtras(Extras* out, CInputStream* in, u8* a, void* source) __asm__("Fn_71003A819C");
+OwnedPtr<BundlePoly> ReadObject(CInputStream* in, void* source, u8* a) __asm__("fn_71003AAAD0");
+void ReadSource(BundleSource* out, CInputStream* in) __asm__("Fn_71003AA2F0");
+void ReadElems(CInputStream* in, u8* ctx, MoveArray<BundleElem60>* out, u64 a) __asm__("Fn_71003A91D0");
+void ReadItems(CInputStream* in, u8* ctx, MoveArray<BundleItem28>* out) __asm__("Fn_71003A866C");
 
-bool ReadBundle3A79BC(Self3A79BC* self, CInputStream* in) __asm__("fn_71003A79BC");
+bool ReadBundle3A79BC(Self* self, CInputStream* in) __asm__("fn_71003A79BC");
 
 // 0x71003A79BC
-bool ReadBundle3A79BC(Self3A79BC* self, CInputStream* in) {
-    SharedHandle source = AssetSourceOf3A7F88(self);
+bool ReadBundle3A79BC(Self* self, CInputStream* in) {
+    SharedHandle source = AssetSourceOf(self);
     if (in->mNativeOrder == 0) {
-        PeekLongAEDB68(in);
+        PeekLong(in);
     } else {
         u32 v = 0;
         if (!in->mInMemory)
             in->Read(&v, 4, 1);
     }
     Header28 h0;
-    ReadHeader36D114(&h0, in);
+    ReadHeader(&h0, in);
     Header20 h1;
     ReadHeaderFE854(&h1, in);
-    Extras3A79BC extras;
-    ReadExtras3A819C(&extras, in, self->mE8, source.mObject);
-    OwnedPtr<BundlePoly> object = ReadObject3AAAD0(in, source.mObject, self->mFC);
+    Extras extras;
+    ReadExtras(&extras, in, self->mE8, source.mObject);
+    OwnedPtr<BundlePoly> object = ReadObject(in, source.mObject, self->mFC);
     Header20 h2;
     ReadHeaderFE854(&h2, in);
     BundleSource src;
     memset(&src, 0, sizeof(src));
-    ReadSource3AA2F0(&src, in);
+    ReadSource(&src, in);
     MoveArray<BundleElem60> elems;
     elems.mCount = 0;
     elems.mCapacity = 0;
     elems.mData = nullptr;
-    ReadElems3A91D0(in, self->mCtx, &elems, 0);
+    ReadElems(in, self->mCtx, &elems, 0);
     MoveArray<BundleItem28> items;
     items.mCount = 0;
     items.mCapacity = 0;
     items.mData = nullptr;
-    ReadItems3A866C(in, self->mCtx, &items);
+    ReadItems(in, self->mCtx, &items);
     ArrayBundle* bundle = new ("NA(0)", nullptr) ArrayBundle;
     ArrayBundle* old = self->mBundle;
     if (old != bundle) {

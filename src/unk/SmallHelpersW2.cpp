@@ -3,7 +3,7 @@
 #include "util/Opaque.h"
 
 // --- counters
-struct Counters554BE4 {
+struct Counters {
     u8 mUnk00[0x40];
     s32 mTotal;   // 0x40
     u8 mAlt;      // 0x44
@@ -12,11 +12,11 @@ struct Counters554BE4 {
     s32 mCountB;  // 0x110
 };
 
-void DecrementCounters554BE4(Counters554BE4* c);  // 0x7100554BE4
+void DecrementCounters(Counters* c) __asm__("_Z23DecrementCounters554BE4P14Counters554BE4");  // 0x7100554BE4
 
 // M: clang selects between the two offsets instead of the two addresses
 // 0x7100554BE4
-void DecrementCounters554BE4(Counters554BE4* c) {
+void DecrementCounters(Counters* c) {
     s32 total = c->mTotal;
     s32* a = Opaque(&c->mCountA);
     s32* b = Opaque(&c->mCountB);
@@ -26,7 +26,7 @@ void DecrementCounters554BE4(Counters554BE4* c) {
 }
 
 // --- layout sizes
-struct Layout59AEE4 {
+struct Layout {
     u8 mUnk00[0xC];
     s32 mRecordCount;  // 0x0C, 0x68 bytes each
     u16 mPairCount;    // 0x10, 8 bytes each
@@ -36,11 +36,11 @@ struct Layout59AEE4 {
     u32 mPairBytes;    // 0x20
 };
 
-bool UpdateLayout59AEE4(Layout59AEE4* l);  // 0x710059AEE4
+bool UpdateLayout(Layout* l) __asm__("_Z18UpdateLayout59AEE4P12Layout59AEE4");  // 0x710059AEE4
 
 // m: the record product is scheduled first
 // 0x710059AEE4
-bool UpdateLayout59AEE4(Layout59AEE4* l) {
+bool UpdateLayout(Layout* l) {
     l->mPairBytes = l->mPairCount * 8;
     l->mTotal += l->mPairBytes;
     l->mRecordBytes = l->mRecordCount * 0x68;
@@ -49,23 +49,24 @@ bool UpdateLayout59AEE4(Layout59AEE4* l) {
 }
 
 // --- a callable that points at itself while it holds a target
-struct SelfRef74F2C8 {
+struct SelfRef {
     void* mSelf;     // 0x00
     void* mUnk08;    // 0x08
     void* mUnk10;    // 0x10
     void* mTarget;   // 0x18
 };
 
-struct SelfRefOwner74F2C8 {
+struct SelfRefOwner {
     u8 mUnk000[0x5B0];
-    SelfRef74F2C8 mRef;  // 0x5B0
+    SelfRef mRef;  // 0x5B0
 };
 
-void AssignSelfRef74F2C8(SelfRefOwner74F2C8* o, const SelfRef74F2C8* src);  // 0x710074F2C8
+void AssignSelfRef(SelfRefOwner* o, const SelfRef* src)
+    __asm__("_Z19AssignSelfRef74F2C8P18SelfRefOwner74F2C8PK13SelfRef74F2C8");  // 0x710074F2C8
 
 // 0x710074F2C8
-void AssignSelfRef74F2C8(SelfRefOwner74F2C8* o, const SelfRef74F2C8* src) {
-    SelfRef74F2C8* dst = &o->mRef;
+void AssignSelfRef(SelfRefOwner* o, const SelfRef* src) {
+    SelfRef* dst = &o->mRef;
     if (dst == src)
         return;
     dst->mSelf = src->mSelf;
@@ -79,31 +80,32 @@ void AssignSelfRef74F2C8(SelfRefOwner74F2C8* o, const SelfRef74F2C8* src) {
 }
 
 // --- a tag and a counted array of pairs copied from a source
-struct Pair521250 {
+struct Pair {
     u32 mA;
     u32 mB;
 };
 
-struct PairSource521250 {
-    s32 mCount;            // 0x00
-    Pair521250 mPairs[1];  // 0x04
+struct PairSource {
+    s32 mCount;      // 0x00
+    Pair mPairs[1];  // 0x04
 };
 
-struct PairCopy521250 {
-    u32 mTag;              // 0x00
-    s32 mCount;            // 0x04
-    Pair521250 mPairs[1];  // 0x08
+struct PairCopy {
+    u32 mTag;        // 0x00
+    s32 mCount;      // 0x04
+    Pair mPairs[1];  // 0x08
 };
 
-void CopyPairs521250(PairCopy521250* dst, u32 tag, const PairSource521250* src);  // 0x7100521250
+void CopyPairs(PairCopy* dst, u32 tag, const PairSource* src)
+    __asm__("_Z15CopyPairs521250P14PairCopy521250jPK16PairSource521250");  // 0x7100521250
 
 // 0x7100521250
-void CopyPairs521250(PairCopy521250* dst, u32 tag, const PairSource521250* src) {
+void CopyPairs(PairCopy* dst, u32 tag, const PairSource* src) {
     dst->mTag = tag;
     s64 count = src->mCount;
     dst->mCount = count;
-    const Pair521250* s = src->mPairs;
-    Pair521250* d = dst->mPairs;
+    const Pair* s = src->mPairs;
+    Pair* d = dst->mPairs;
 #pragma nounroll
     for (; count != 0; count--, d++, s++) {
         d->mA = s->mA;
@@ -132,11 +134,11 @@ struct Sections578 {
     u8* mPairs;                 // 0x40
 };
 
-bool MeasureSections5788B8(Sections578* s);  // 0x71005788B8
-void PlaceSections578908(Sections578* s);    // 0x7100578908
+bool MeasureSections(Sections578* s) __asm__("_Z21MeasureSections5788B8P11Sections578");  // 0x71005788B8
+void PlaceSections(Sections578* s) __asm__("_Z19PlaceSections578908P11Sections578");    // 0x7100578908
 
 // 0x71005788B8
-[[gnu::cold]] bool MeasureSections5788B8(Sections578* s) {
+[[gnu::cold]] bool MeasureSections(Sections578* s) {
     SectionHeader578* h = s->mHeader;
     s->mRecordBytes = h->mRecordCount * 0x68;
     s->mTotal += s->mRecordBytes;
@@ -146,7 +148,7 @@ void PlaceSections578908(Sections578* s);    // 0x7100578908
 }
 
 // 0x7100578908
-void PlaceSections578908(Sections578* s) {
+void PlaceSections(Sections578* s) {
     SectionHeader578* h = s->mHeader;
     u8* cursor = s->mCursor;
     if (h->mRecordCount != 0)
@@ -159,15 +161,15 @@ void PlaceSections578908(Sections578* s) {
 }
 
 // --- an object holding a copy of a {object, optional owner, value} triple
-struct CountedOwner929744 {
+struct CountedOwner {
     void* mUnk00;
     s32 mRefCount;  // 0x08
 };
 
 struct OwnedTriple929744 {
-    void* mObject;                // 0x00
-    CountedOwner929744* mOwner;   // 0x08, may be null
-    u64 mValue;                   // 0x10
+    void* mObject;         // 0x00
+    CountedOwner* mOwner;  // 0x08, may be null
+    u64 mValue;            // 0x10
 };
 
 extern "C" const void* const vt_71017B5B50[];

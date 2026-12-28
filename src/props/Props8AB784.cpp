@@ -5,15 +5,15 @@
 
 AllocSize Fn_71003EDAE8(CInputStream& in) __asm__("Fn_71003EDAE8");
 AllocSize Fn_71008AB914(CInputStream& in) __asm__("Fn_71008AB914");
-AllocSize Fn_71008AB968(CInputStream& in) __asm__("Fn_71008AB968");
+AllocSize MeasureProps8AB968(CInputStream& in) __asm__("Fn_71008AB968");
 NOCAPTURE AllocSize Fn_71008ABA10(AllocSize* acc, CInputStream& in) __asm__("Fn_71008ABA10");
-AllocSize Fn_71008ABACC(CInputStream& in) __asm__("Fn_71008ABACC");
-AllocSize Fn_SkipAllPropertiesHot(CInputStream& in) __asm__("_Z20SkipAllPropertiesHotR12CInputStream");
+AllocSize MeasureProps8ABACC(CInputStream& in) __asm__("Fn_71008ABACC");
+AllocSize SkipAllPropertiesHot(CInputStream& in) __asm__("_Z20SkipAllPropertiesHotR12CInputStream");
 
-AllocSize Fn_71008AB784(CInputStream& in) __asm__("Fn_71008AB784");
+AllocSize MeasureProps8AB784(CInputStream& in) __asm__("Fn_71008AB784");
 
 // 0x71008AB784
-AllocSize Fn_71008AB784(CInputStream& in) {
+AllocSize MeasureProps8AB784(CInputStream& in) {
     AllocSize acc = {1, 0};
     AllocSize r;
 #pragma nounroll
@@ -22,41 +22,36 @@ AllocSize Fn_71008AB784(CInputStream& in) {
         u16 size = in.ReadShort();
         switch (id) {
         case 0xFEDD2083:
-            r = Fn_SkipAllPropertiesHot(in);
+            r = SkipAllPropertiesHot(in);
             if (r.mSize != 0) {
-                acc.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
+                acc.Add(r);  // fold
             }
             break;
         case 0x962701B3:
             acc = Fn_71008ABA10(&acc, in);
             break;
         case 0x42E59AEC:
-            r = Fn_71008ABACC(in);
+            r = MeasureProps8ABACC(in);
             if (r.mSize != 0) {
-                acc.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
+                acc.Add(r);  // fold
             }
             break;
         case 0x45F4001F:
             r = Fn_71008AB914(in);
             if (r.mSize != 0) {
-                acc.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
+                acc.Add(r);  // fold
             }
             break;
         case 0xF94FCB2F:
-            r = Fn_71008AB968(in);
+            r = MeasureProps8AB968(in);
             if (r.mSize != 0) {
-                acc.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
+                acc.Add(r);  // fold
             }
             break;
         case 0x7BE46A00:
             r = Fn_71003EDAE8(in);
             if (r.mSize != 0) {
-                acc.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
+                acc.Add(r);  // fold
             }
             break;
         default:

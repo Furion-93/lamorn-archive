@@ -41,8 +41,14 @@ struct Linked {
     struct Stage {
         uint32_t stage = 0;  // VkShaderStageFlagBits
         std::vector<uint32_t> code;
+        size_t words = 0;  // of the code, also when that is gone
     };
     std::vector<Stage> stages;
+    // The driver has its own copy and the file is on disk: with thousands of programs loaded ahead this one is half of the memory
+    void DropCode() {
+        for (Stage& s : stages) std::vector<uint32_t>().swap(s.code);
+    }
+    bool HasCode() const { return !stages.empty() && !stages[0].code.empty(); }
     std::vector<Slot> slots;
     std::vector<Uniform> uniforms;
     uint32_t pushSize = 0;
@@ -67,6 +73,7 @@ struct LinkJob {
     std::shared_ptr<Parts> parts;  // of the result, set with it
     bool Done() const { return state.load(std::memory_order_acquire) == kDone; }
     void Wait();  // one nobody has begun with is linked here: behind the queue of a new room it took up to 1.8 s
+    size_t weight = 0;  // characters of source: how long it will take, more or less
     void Set() { Finished(); }  // `result` is there
 
 private:
@@ -82,8 +89,13 @@ private:
 void StartLink(std::shared_ptr<LinkJob> job);
 // A draw was left out for it: it goes before those nothing has asked for yet, one of an effect before all others
 void HurryLink(const std::shared_ptr<LinkJob>& job, bool effect);
-void StartWork(std::function<void()> work);  // on the same threads, before every link that waits
+// On the same threads, before every link that waits. weight: words of SPIR-V the driver compiles for it; 0: a draw waits
+void StartWork(std::function<void()> work, size_t weight);
 void StartLater(std::function<void()> work);  // after everything else
+// The picture waits until everything is there (a cut of a scene, a loading screen): the largest shaders begin, on all cores.
+// Else the smallest, so that most of what is missing shows up soon, and the game keeps some of the cores
+void AllAtOnce(bool all);  // also in VkGl.h
+int CompileThreads();  // that may work now
 std::string WorkOpen();  // what waits in the queues, for the log
 void StopLinks();  // work that has not begun by then never does
 Linked Link(const std::vector<ShaderSource>& sources, const std::vector<std::string>& feedback);

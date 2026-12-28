@@ -3,13 +3,12 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-AllocSize Fn_7100154340(CInputStream& in) __asm__("Fn_7100154340");
 NOCAPTURE AllocSize Fn_7100A45DA0(AllocSize* acc, CInputStream& in) __asm__("Fn_7100A45DA0");
 
-AllocSize Fn_7100A45CA4(CInputStream& in) __asm__("Fn_7100A45CA4");
+AllocSize MeasurePropsA45CA4(CInputStream& in) __asm__("Fn_7100A45CA4");
 
 // 0x7100A45CA4
-[[gnu::cold]] AllocSize Fn_7100A45CA4(CInputStream& in) {  // hot 1000
+[[gnu::cold]] AllocSize MeasurePropsA45CA4(CInputStream& in) {  // hot 1000
     AllocSize acc = {1, 0};
     AllocSize r;
     AllocSize sum;
@@ -22,7 +21,7 @@ AllocSize Fn_7100A45CA4(CInputStream& in) __asm__("Fn_7100A45CA4");
             acc = Fn_7100A45DA0(&acc, in);  // count 10000
             break;  // count 10000
         case 0xB5CE9AFB:
-            r = Fn_7100154340(in);  // count 10000
+            r = MeasureTypedObject(in);  // count 10000
             sum.mAlign = acc.mAlign;  // count 10000
             if (r.mSize != 0) {  // count 10000
                 sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold  // cold

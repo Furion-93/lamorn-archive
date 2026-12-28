@@ -18,6 +18,9 @@ bool PipelineReady(unsigned mode);
 bool MissingReady();
 void SetSlowCompile(int ms);  // tests: MP4_VKSLOWCOMPILE from now on
 void ForgetMissing();
+// The picture waits for everything (a cut of a scene, a loading screen): the largest shaders are compiled first and on all cores,
+// else the smallest first and on some of them. Every present says it anew
+void AllAtOnce(bool all);
 // A draw was left out because this program (glCreateProgram) is not linked yet: its link goes before those nothing has asked for
 void HurryProgram(unsigned program, bool effect);
 // A draw with this linked program comes soon: its shaders are compiled before what can wait. raster: what the vertex shader is

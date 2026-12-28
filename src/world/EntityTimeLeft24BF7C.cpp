@@ -2,7 +2,7 @@
 // absolute. Names are guesses.
 #include "game/EntityWorld.h"
 
-struct EntityState24BF7C {
+struct EntityState {
     u8 _0[0x40];
     u8 mAbsolute;  // 0x40
 };
@@ -24,7 +24,7 @@ struct Watcher24BF7C {
         EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;
         if (e && e->mHandle == handle && (e->mFlags & 6) == 2 && e->GetTypeId() == 0xF0240D23) {
             u8* b = (u8*)e;
-            if (!(*(EntityState24BF7C**)(b + 0x30))->mAbsolute && !(*(b + 0xC8) & 1))
+            if (!(*(EntityState**)(b + 0x30))->mAbsolute && !(*(b + 0xC8) & 1))
                 r = *(f32*)(b + 0x168) - mBase;
             else
                 r = *(f32*)(b + 0x168);

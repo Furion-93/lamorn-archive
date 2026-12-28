@@ -4,7 +4,7 @@
 #include "game/EntityWorld.h"
 #include "unk/ParamSet.h"
 
-struct State1ECBA0 {
+struct State {
     u8 _000[0x654];
     s32 mTargetValue;  // 0x654
     s32 mUnk658;       // 0x658
@@ -12,34 +12,34 @@ struct State1ECBA0 {
     bool mDirty;       // 0x7B5
 };
 
-struct Controller1ECBA0 {
-    State1ECBA0* mState;  // 0x00
+struct Controller {
+    State* mState;  // 0x00
 };
 
-struct Owner1ECBA0 {
+struct Owner {
     u8 _000[0x208];
-    Controller1ECBA0* mController;  // 0x208
+    Controller* mController;  // 0x208
 };
 
-struct Target1ECBA0 {
+struct Target {
     u8 _000[0x6D4];
     s32 mValue;  // 0x6D4
 };
 
-void Update1ECDC4(Controller1ECBA0* c, EntityWorld* world, u32 mode, f32 t) __asm__("Fn_71001ECDC4");
-void LinkTarget1ECBA0(EntityWorld* world, const ParamSet* params, u32 mode, f32 t) __asm__("fn_71001ECBA0");
+void Update(Controller* c, EntityWorld* world, u32 mode, f32 t) __asm__("Fn_71001ECDC4");
+void LinkTarget(EntityWorld* world, const ParamSet* params, u32 mode, f32 t) __asm__("fn_71001ECBA0");
 
 // 0x71001ECBA0
-void LinkTarget1ECBA0(EntityWorld* world, const ParamSet* params, u32 mode, f32 t) {  // hot
+void LinkTarget(EntityWorld* world, const ParamSet* params, u32 mode, f32 t) {  // hot
     EntityBase* e = FindTypedEntityOnce(world, params->GetCounted(0xE7D5ED8B), 0xE7D5ED8B);  // inline GetCounted
     if (!e || mode == 2)
         return;
-    Controller1ECBA0* c = ((Owner1ECBA0*)e)->mController;
+    Controller* c = ((Owner*)e)->mController;
     EntityBase* target = FindTypedEntityTwiceOnce(world, params->GetCounted(0x97EE0FEA), 0x97EE0FEA);  // inline GetCounted
-    s32 value = target ? ((Target1ECBA0*)target)->mValue : 0;
-    State1ECBA0* s = c->mState;
+    s32 value = target ? ((Target*)target)->mValue : 0;
+    State* s = c->mState;
     s->mTargetValue = value;
     s->mUnk658 = 0;
     s->mDirty = true;
-    Update1ECDC4(c, world, mode, t);
+    Update(c, world, mode, t);
 }

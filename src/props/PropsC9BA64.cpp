@@ -1,7 +1,5 @@
-// Property block loader (u16 count, then id, size, value; unknown ids are skipped). Names are
-// guesses.
+// Property block loader (u16 count, then id, size, value; unknown ids are skipped). Names are guesses.
 #include "game/InputStream.h"
-
 
 struct PropsC9BA64 {
     u8 _00[0x8];

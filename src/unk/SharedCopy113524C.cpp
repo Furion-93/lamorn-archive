@@ -3,38 +3,38 @@
 #include "util/SharedPtr.h"
 #include "util/Opaque.h"
 
-extern ENGINE_API RefCounted gNullResource113524C __asm__("g_7101825338");  // 0x7101825338
+extern ENGINE_API RefCounted gNullBlock __asm__("g_7101825338");  // 0x7101825338
 
-struct Vec12_113524C {
+struct Vec12 {
     u32 w[3];
 };
 
-struct CopyObj113524C {
-    void* mVtbl;         // 0x00
-    Vec12_113524C mA;    // 0x08
-    Vec12_113524C mB;    // 0x14
-    f32 mFactorA;        // 0x20
-    f32 mFactorB;        // 0x24
-    bool mFlag;          // 0x28
+struct CopyObj {
+    void* mVtbl;   // 0x00
+    Vec12 mA;      // 0x08
+    Vec12 mB;      // 0x14
+    f32 mFactorA;  // 0x20
+    f32 mFactorB;  // 0x24
+    bool mFlag;    // 0x28
 };
 
-TSharedPtr<CopyObj113524C> Create1135360() __asm__("_Z17MakeShared1135360v");  // 0x7101135360
-TSharedPtr<CopyObj113524C> Create113E760() __asm__("Fn_710113E760");           // 0x710113E760
-TSharedPtr<CopyObj113524C> Create113ED20() __asm__("Fn_710113ED20");           // 0x710113ED20
+TSharedPtr<CopyObj> Create1135360() __asm__("_Z17MakeShared1135360v");  // 0x7101135360
+TSharedPtr<CopyObj> Create113E760() __asm__("Fn_710113E760");           // 0x710113E760
+TSharedPtr<CopyObj> Create113ED20() __asm__("Fn_710113ED20");           // 0x710113ED20
 
 inline void* operator new(size_t, void* where) noexcept {
     return where;
 }
 
-template <TSharedPtr<CopyObj113524C> (*Create)()>
-[[gnu::always_inline]] inline TSharedPtr<CopyObj113524C> SharedCopy(const CopyObj113524C* self) {
+template <TSharedPtr<CopyObj> (*Create)()>
+[[gnu::always_inline]] inline TSharedPtr<CopyObj> SharedCopy(const CopyObj* self) {
     union Slot {
-        TSharedPtr<CopyObj113524C> p;
+        TSharedPtr<CopyObj> p;
         Slot() {}
         ~Slot() {}
     } t;
-    new (&t.p) TSharedPtr<CopyObj113524C>(Create());
-    CopyObj113524C* obj = t.p.mPtr;
+    new (&t.p) TSharedPtr<CopyObj>(Create());
+    CopyObj* obj = t.p.mPtr;
     RefCounted* owner = t.p.mOwner;
     obj->mA = self->mA;
     obj->mB = self->mB;
@@ -42,10 +42,10 @@ template <TSharedPtr<CopyObj113524C> (*Create)()>
     obj->mFactorB = self->mFactorB;
     obj->mFlag = self->mFlag;
     owner->AddRef();
-    TSharedPtr<CopyObj113524C> r(obj, owner, TSharedPtr<CopyObj113524C>::AdoptTag{});
+    TSharedPtr<CopyObj> r(obj, owner, TSharedPtr<CopyObj>::AdoptTag{});
     {
         asm("" ::: "memory");
-        RefCounted* null = Opaque(&gNullResource113524C);
+        RefCounted* null = Opaque(&gNullBlock);
         null->AddRef();
         asm("" : "+r"(null));
         if (__atomic_sub_fetch(&null->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
@@ -56,27 +56,30 @@ template <TSharedPtr<CopyObj113524C> (*Create)()>
     return r;
 }
 
-TSharedPtr<CopyObj113524C> SharedCopy113524C(const CopyObj113524C* self);  // 0x710113524C
-TSharedPtr<CopyObj113524C> SharedCopy113E650(const CopyObj113524C* self);  // 0x710113E650
-TSharedPtr<CopyObj113524C> SharedCopy113EC10(const CopyObj113524C* self);  // 0x710113EC10
+TSharedPtr<CopyObj> SharedCopy113524C(const CopyObj* self)
+    __asm__("_Z17SharedCopy113524CPK14CopyObj113524C");  // 0x710113524C
+TSharedPtr<CopyObj> SharedCopy113E650(const CopyObj* self)
+    __asm__("_Z17SharedCopy113E650PK14CopyObj113524C");  // 0x710113E650
+TSharedPtr<CopyObj> SharedCopy113EC10(const CopyObj* self)
+    __asm__("_Z17SharedCopy113EC10PK14CopyObj113524C");  // 0x710113EC10
 
 // M: the object pointer is loaded after the first source values, and the null release is laid
 // out after the owner release
 // 0x710113524C
-TSharedPtr<CopyObj113524C> SharedCopy113524C(const CopyObj113524C* self) {  // hot
+TSharedPtr<CopyObj> SharedCopy113524C(const CopyObj* self) {  // hot
     return SharedCopy<Create1135360>(self);  // inline SharedCopy
 }
 
 // M: the object pointer is loaded after the first source values, and the null release is laid
 // out after the owner release
 // 0x710113E650
-TSharedPtr<CopyObj113524C> SharedCopy113E650(const CopyObj113524C* self) {  // hot
+TSharedPtr<CopyObj> SharedCopy113E650(const CopyObj* self) {  // hot
     return SharedCopy<Create113E760>(self);  // inline SharedCopy
 }
 
 // M: the object pointer is loaded after the first source values, and the null release is laid
 // out after the owner release
 // 0x710113EC10
-TSharedPtr<CopyObj113524C> SharedCopy113EC10(const CopyObj113524C* self) {  // hot
+TSharedPtr<CopyObj> SharedCopy113EC10(const CopyObj* self) {  // hot
     return SharedCopy<Create113ED20>(self);  // inline SharedCopy
 }

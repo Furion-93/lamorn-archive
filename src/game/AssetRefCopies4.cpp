@@ -20,14 +20,14 @@ LockedAssetBD1984::LockedAssetBD1984(const LockedAssetBD1984& o) : mRef(o.mRef),
     }
 }
 
-struct TaggedAssetDB8BF8 {
+struct TaggedAsset {
     u8 mTag;        // 0x00
     AssetRef mRef;  // 0x08
     u64 mUnk18;     // 0x18
 };
 
 struct OptTaggedAssetDB8BF8 {
-    alignas(8) u8 mStorage[sizeof(TaggedAssetDB8BF8)];
+    alignas(8) u8 mStorage[sizeof(TaggedAsset)];
     u8 mEngaged;  // 0x20
 
     OptTaggedAssetDB8BF8(const OptTaggedAssetDB8BF8& o);  // 0x7100DB8BF8
@@ -38,5 +38,5 @@ struct OptTaggedAssetDB8BF8 {
 OptTaggedAssetDB8BF8::OptTaggedAssetDB8BF8(const OptTaggedAssetDB8BF8& o) {
     mEngaged = o.mEngaged;
     if (o.mEngaged)
-        new (mStorage) TaggedAssetDB8BF8(*(const TaggedAssetDB8BF8*)o.mStorage);
+        new (mStorage) TaggedAsset(*(const TaggedAsset*)o.mStorage);
 }

@@ -3,12 +3,12 @@
 // are guesses.
 #include "types.h"
 
-struct EntryFBA830 {
+struct Entry {
     u32 mValue;
     u8 pad04[0xC];
 };
 
-struct ObjectFBA830 {
+struct Object {
     u8 pad00[0x1C];
     u8 mKindBits;  // 0x1C: kind in the upper five bits
     u8 pad1D[0x1C0 - 0x1D];
@@ -16,18 +16,18 @@ struct ObjectFBA830 {
     u8 pad1C4[0x1E0 - 0x1C4];
     s32 mCount;  // 0x1E0
     s32 mCapacity;  // 0x1E4
-    EntryFBA830* mData;  // 0x1E8
+    Entry* mData;  // 0x1E8
 };
 
-bool HasActiveEntryFBA830(const ObjectFBA830* self);  // 0x7100FBA830
+bool HasActiveEntry(const Object* self) __asm__("_Z20HasActiveEntryFBA830PK12ObjectFBA830");  // 0x7100FBA830
 
 // 0x7100FBA830
-bool HasActiveEntryFBA830(const ObjectFBA830* self) {
+bool HasActiveEntry(const Object* self) {
     if ((self->mKindBits & 0xF8) != 0xD8)
         return false;
     if (self->mActive)
         return true;
-    for (const EntryFBA830 *it = self->mData, *end = it + self->mCount; it != end; ++it) {
+    for (const Entry *it = self->mData, *end = it + self->mCount; it != end; ++it) {
         if (it->mValue)
             return true;
     }

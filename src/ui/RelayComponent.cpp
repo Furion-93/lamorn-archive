@@ -126,7 +126,7 @@ struct LinkOwner {
 struct LinkFilter {
     const void* mVtbl;
 };
-extern const u8 gLinkFilterVtbl[] __asm__("g_71017BDB50");  // 0x71017BDB50
+extern const u8 vt_ActiveFilter[] __asm__("g_71017BDB50");  // 0x71017BDB50
 
 struct LinkQuery {
     LinkList* mList;     // 0x00
@@ -312,7 +312,7 @@ static inline AudioVec3 Cross(const AudioVec3& a, const AudioVec3& b) {
     q.mDb = (u8*)world + 0x38;
     q.mKind = kLinkSender;
     q.mFilter = &filter;
-    filter.mVtbl = gLinkFilterVtbl;
+    filter.mVtbl = vt_ActiveFilter;
     if (FirstLinked(&q).mHas) {
         OptLinkValue first = FirstLinked(&q);
         Object* obj = ResolveParamObject(Handle{first.mHas ? first.mValue.mHandle : 0}, world);

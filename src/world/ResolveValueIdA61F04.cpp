@@ -1,16 +1,17 @@
 // Resolves a typed reference (a pointer to one of several objects told apart by the type id at +8) to
 // a value and a 20-byte id: enum references go through the enum table of the owner's target
-// (TargetEnumA620DC), the value read as a float; plain ones carry the value themselves. -1 when the
+// (TargetEnum), the value read as a float; plain ones carry the value themselves. -1 when the
 // reference is empty or the enum value is unknown. Names are guesses.
 #include "util/DefaultId20.h"
 
 struct EntityWorld;
-struct OwnerA620DC;
+struct Owner;
 struct OptionalU32 {
     u32 value;
     u8 has;  // bool in TargetEnumA620DC.cpp; the original tests the whole byte here
 };
-OptionalU32 TargetEnumA620DC(OwnerA620DC* o, EntityWorld* world, u32 value);  // 0x7100A620DC
+OptionalU32 TargetEnum(Owner* o, EntityWorld* world, u32 value)
+    __asm__("_Z16TargetEnumA620DCP11OwnerA620DCP11EntityWorldj");  // 0x7100A620DC
 
 struct TypedRefObj {
     void* vtable;
@@ -55,16 +56,17 @@ struct ValueId {
     DefaultId20 mId;  // 0x04
 };
 
-ValueId ResolveValueIdA61F04(OwnerA620DC* o, EntityWorld* world, void** ref);  // 0x7100A61F04
+ValueId ResolveValueId(Owner* o, EntityWorld* world, void** ref)
+    __asm__("_Z20ResolveValueIdA61F04P11OwnerA620DCP11EntityWorldPPv");  // 0x7100A61F04
 
 // 0x7100A61F04
-ValueId ResolveValueIdA61F04(OwnerA620DC* o, EntityWorld* world, void** ref) {
+ValueId ResolveValueId(Owner* o, EntityWorld* world, void** ref) {
     DefaultId20 id = kDefaultId20;
     s32 value;
     OptionalU32 r;
     EnumRef* d;
     if (EnumIdRef* a = (EnumIdRef*)CastEnumIdRef(ref)) {
-        r = TargetEnumA620DC(o, world, a->mEnum);
+        r = TargetEnum(o, world, a->mEnum);
         if (!r.has) {
             value = -1;  // cold
         } else {
@@ -80,7 +82,7 @@ ValueId ResolveValueIdA61F04(OwnerA620DC* o, EntityWorld* world, void** ref) {
         value = -2;  // cold
     } else if ((d = (EnumRef*)CastEnumRef(ref))) {  // cold
     lookup:
-        r = TargetEnumA620DC(o, world, d->mEnum);  // cold
+        r = TargetEnum(o, world, d->mEnum);  // cold
         if (!r.has)
             value = -1;  // cold
         else

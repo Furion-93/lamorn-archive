@@ -3,12 +3,13 @@
 #include "game/EntityWorld.h"
 #include "unk/ParamSet.h"
 
-EntityBase* LinkedEntity9B0560(EntityWorld* world, u32 handle);  // 0x71009B0560
+EntityBase* LinkedEntity(EntityWorld* world, u32 handle)
+    __asm__("_Z18LinkedEntity9B0560P11EntityWorldj");  // 0x71009B0560
 
 // M: the first index is masked as a word (and w, then lsl) and the last alive check becomes a csel
 // (the original branches to a shared null return)
 // 0x71009B0560
-EntityBase* LinkedEntity9B0560(EntityWorld* world, u32 handle) {  // hot
+EntityBase* LinkedEntity(EntityWorld* world, u32 handle) {  // hot
     if (handle == 0xFFFFFFFF)
         return nullptr;
     EntityEntry* entries = world->mEntries;
@@ -18,7 +19,7 @@ EntityBase* LinkedEntity9B0560(EntityWorld* world, u32 handle) {  // hot
     EntityBase* e = entries[index].mEntity;
     if (!e || e->mHandle != handle || (e->mFlags & 6) != 2)
         return nullptr;
-    const ParamSet* params = *(const ParamSet**)((u8*)e + 0x20);
+    const ParamSet* params = e->mParams;
     if (!params)
         return nullptr;
     u32 linked = params->GetCounted(0xFB5F652A);  // inline GetCounted

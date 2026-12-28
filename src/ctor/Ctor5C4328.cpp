@@ -1,5 +1,7 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/Opaque.h"
+#include "game/EntityLookup.h"
 #include "util/RawMemory.h"
 
 u64 Fn_7100A1B804(u64) __asm__("Fn_7100A1B804");
@@ -16,101 +18,26 @@ struct Obj5C4328 {
 u32 Get5C4328(Obj5C4328* self, u64 a1);
 
 // 0x71005C4328
-u32 Get5C4328(Obj5C4328* self, u64 a1) {
-    u32 v0 = self->mUnk158;
-    if ((u32)(v0 + 1) != 0) {
-        u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)v0 & 0x1FFFFu)));  // cold
-        u8* t2 = (u8*)((u64)(t1) + 0x570160ull);  // cold
-        u64 v1 = At<u64>(t2, 0);  // cold
-        u64 m3;  // cold
-        if (v1 == 0) {  // cold
-            m3 = 0;  // cold
-        } else {
-            u32 v2 = At<u32>(v1, 0x18);  // cold
-            u64 m1;  // cold
-            if (v2 != v0) {  // cold
-                m1 = 0;  // cold
-            } else {
-                u32 t3 = At<u8>(v1, 0x1C) & 6;  // cold
-                u64 m0;  // cold
-                if (t3 != 2) {  // cold
-                    m0 = 0;  // cold
-                } else {
-                    m0 = v1;  // cold
-                }
-                m1 = m0;  // cold
-            }
-            m3 = m1;  // cold
-        }
-        u64 r0 = Fn_7100A1B804(m3);  // cold
-        u8* t4 = (u8*)((u64)((u8*)r0) + 0x194Cull);  // cold
-        if (At<u8>(t4, 0) == 0) {  // cold
-            return IsIdle2E794C(r0);  // cold
-        } else {
-            return 1;  // cold
-        }
-    } else {
-        u32 v5 = self->mUnk128;
-        u32 m22;
-        u64 m20;
-        if ((u32)(v5 + 1) == 0) {
-            m22 = 0;  // cold
-            m20 = (u64)self;  // cold
-        } else {
-            u8* t6 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)v5 & 0x1FFFFu)));
-            u8* t7 = (u8*)((u64)(t6) + 0x570160ull);
-            u64 v6 = At<u64>(t7, 0);
-            u32 m19;
-            u64 m17;
-            if (v6 == 0) {
-                m19 = 0;  // cold
-                m17 = (u64)self;  // cold
-            } else {
-                u32 v7 = At<u32>(v6, 0x18);
-                u32 m16;
-                u64 m14;
-                if (v7 != v5) {
-                    m16 = 0;  // cold
-                    m14 = (u64)self;  // cold
-                } else {
-                    u32 t8 = At<u8>(v6, 0x1C) & 6;
-                    u32 m13;
-                    u64 m11;
-                    if (t8 != 2) {
-                        m13 = 0;  // cold
-                        m11 = (u64)self;  // cold
-                    } else {
-                        u64 r2 = ((u64 (*)(u64))VtableEntry(v6, 0x10))(v6);
-                        u32 m10;
-                        u64 m8;
-                        if ((u32)r2 != 0xC0AF4F1Du) {
-                            m10 = 0;  // cold
-                            m8 = r2;  // cold
-                        } else {
-                            u8* v11 = At<u8*>(v6, 0x30);
-                            u64 r3 = FlaggedKeyTable_IsFlagged(v6, v11 + 0xA4);
-                            u64 m6;
-                            if ((((u32)r3 >> 0) & 1) != 0) {
-                                m6 = 1;  // cold
-                            } else {
-                                u64 r4 = FlaggedKeyTable_IsFlagged(v6, v11 + 0x90);
-                                m6 = r4;
-                            }
-                            m10 = 1;
-                            m8 = m6;
-                        }
-                        m13 = m10;
-                        m11 = m8;
-                    }
-                    m16 = m13;
-                    m14 = m11;
-                }
-                m19 = m16;
-                m17 = m14;
-            }
-            m22 = m19;
-            m20 = m17;
-        }
-        return (u64)(m22 & (u32)m20);
+u32 Get5C4328(Obj5C4328* self, u64 a1) {  // hot
+    if (self->mUnk158 != 0xFFFFFFFF) {  // cold
+        u64 part = Fn_7100A1B804((u64)FindLiveEntityRare((EntityWorld*)a1, self->mUnk158));  // cold
+        if (At<u8>(part, 0x194C) == 0)  // cold
+            return IsIdle2E794C(part);  // cold
+        return 1;  // cold
     }
+    EntityBase* e = FindTypedEntityOnce((EntityWorld*)a1, self->mUnk128, 0xC0AF4F1D);
+    u32 has;
+    u32 flag;
+    if (e) {
+        u8* params = At<u8*>(e, 0x30);
+        if (FlaggedKeyTable_IsFlagged((u64)e, params + 0xA4) & 1)
+            flag = Opaque((u32)1);  // warm 1
+        else
+            flag = (u32)FlaggedKeyTable_IsFlagged((u64)e, params + 0x90);
+        has = 1;
+    } else {
+        has = 0;
+    }
+    asm("" : "+r"(has));
+    return has & flag;
 }

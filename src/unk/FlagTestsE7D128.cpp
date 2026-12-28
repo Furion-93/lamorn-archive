@@ -1,9 +1,9 @@
 #include "effect/ElectricSystem.h"
 
-bool TestFlagsE7D128(void* self, u32 flags) __asm__("Fn_7100E7D128");  // 0x7100E7D128
+bool TestFlags(void* self, u32 flags) __asm__("Fn_7100E7D128");  // 0x7100E7D128
 
 // 0x7100E7D128
-bool TestFlagsE7D128(void* self, u32 flags) {
+bool TestFlags(void* self, u32 flags) {
     if (flags & 8) return true;
     if (flags & 2) return !(flags & 4);
     return false;

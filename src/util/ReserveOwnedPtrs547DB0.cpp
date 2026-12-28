@@ -7,40 +7,40 @@
 
 void Free(void* ptr);  // 0x7100002A38
 
-struct OwnedObj547DB0 {
+struct OwnedObj {
     virtual void Unk00();
     virtual void Delete();  // 0x08
 };
 
-struct OwnedPtr547DB0 {
-    u8 mOwned;             // 0x00
-    OwnedObj547DB0* mObj;  // 0x08
+struct OwnedPtr {
+    u8 mOwned;       // 0x00
+    OwnedObj* mObj;  // 0x08
 };
 
-struct OwnedPtrVec547DB0 {
-    s32 mCount;             // 0x00
-    s32 mCapacity;          // 0x04
-    OwnedPtr547DB0* mData;  // 0x08
+struct OwnedPtrVec {
+    s32 mCount;       // 0x00
+    s32 mCapacity;    // 0x04
+    OwnedPtr* mData;  // 0x08
 };
 
-void ReserveOwnedPtrs547DB0(OwnedPtrVec547DB0* v, u64 n) __asm__("Fn_7100547DB0");
+void ReserveOwnedPtrs(OwnedPtrVec* v, u64 n) __asm__("Fn_7100547DB0");
 // 0x7100547DB0
-void ReserveOwnedPtrs547DB0(OwnedPtrVec547DB0* v, u64 n) {
+void ReserveOwnedPtrs(OwnedPtrVec* v, u64 n) {
     if (n <= (u64)(s64)v->mCapacity)
         return;
-    OwnedPtr547DB0* buf = (OwnedPtr547DB0*)operator new[](n * sizeof(OwnedPtr547DB0), "NA(0)", nullptr);
-    OwnedPtr547DB0* data = v->mData;
+    OwnedPtr* buf = (OwnedPtr*)operator new[](n * sizeof(OwnedPtr), "NA(0)", nullptr);
+    OwnedPtr* data = v->mData;
     if (s32 count = v->mCount) {
-        OwnedPtr547DB0* dst = buf;  // cold
+        OwnedPtr* dst = buf;  // cold
 #pragma nounroll
-        for (OwnedPtr547DB0 *src = data, *end = data + count; src != end; ++src, ++dst) {  // cold
+        for (OwnedPtr *src = data, *end = data + count; src != end; ++src, ++dst) {  // cold
             dst->mOwned = src->mOwned;  // cold
             dst->mObj = src->mObj;  // cold
             src->mOwned = 0;  // cold
         }
         data = v->mData;  // cold
         if (s32 count2 = v->mCount) {  // cold
-            for (OwnedPtr547DB0* it = data; it != data + count2; ++it) {  // count 10000
+            for (OwnedPtr* it = data; it != data + count2; ++it) {  // count 10000
                 if (it->mOwned && it->mObj)  // count 10000
                     it->mObj->Delete();  // count 10000
             }

@@ -1,7 +1,5 @@
 // Property block of flags (some read inline, the rest through ReadBool). Names are guesses.
-#include "game/InputStream.h"
-
-void ReadBool(bool* out, CInputStream* in);  // 0x7100206710
+#include "stream/PropertyReaders.h"
 
 struct PropsCF775C {
     u8 _00[8];

@@ -5,17 +5,17 @@
 
 NOCAPTURE AllocSize Fn_7100A17870(AllocSize* acc, CInputStream& in) __asm__("Fn_7100A17870");
 
-AllocSize Fn_7100A177B4(CInputStream& in) __asm__("Fn_7100A177B4");
+AllocSize MeasurePropsA177B4(CInputStream& in) __asm__("Fn_7100A177B4");
 
 // 0x7100A177B4
-AllocSize Fn_7100A177B4(CInputStream& in) {  // hot 1000
+AllocSize MeasurePropsA177B4(CInputStream& in) {  // hot 1000
     AllocSize acc = {1, 0};
 #pragma nounroll
     for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
         u32 id = in.ReadLong();
         u16 size = in.ReadShort();
         switch (id) {
-        case 0xCFD6BA83:
+        case 0xCFD6BA83:  // GameStateModeRelay.KeyedValues
             acc = Fn_7100A17870(&acc, in);
             break;
         default:

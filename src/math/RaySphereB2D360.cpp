@@ -1,17 +1,17 @@
 // Ray / sphere intersection: when the start lies inside the sphere it is first moved back by the
 // diameter along the (unit) direction; returns whether the ray line hits and both hit points.
 // Names are guesses.
+#include "audio/SoundShape.h"
 #include "util/FastMath.h"
 
-struct Vec3B2D360 {
-    f32 x, y, z;
-};
-
-bool RaySphereB2D360(const Vec3B2D360& start, const Vec3B2D360& dir, const Vec3B2D360& center, Vec3B2D360* hitNear, Vec3B2D360* hitFar, f32 radius);  // 0x7100B2D360
+bool CutLineWithSphere(const AudioVec3& start, const AudioVec3& dir, const AudioVec3& center, AudioVec3* hitNear,
+                       AudioVec3* hitFar, f32 radius)
+    __asm__("_Z15RaySphereB2D360RK10Vec3B2D360S1_S1_PS_S2_f");  // 0x7100B2D360
 
 // M: register choice, scheduling of the vector steps and a duplicated miss test block
 // 0x7100B2D360
-bool RaySphereB2D360(const Vec3B2D360& start, const Vec3B2D360& dir, const Vec3B2D360& center, Vec3B2D360* hitNear, Vec3B2D360* hitFar, f32 radius) {
+bool CutLineWithSphere(const AudioVec3& start, const AudioVec3& dir, const AudioVec3& center, AudioVec3* hitNear,
+                       AudioVec3* hitFar, f32 radius) {
     f32 r2 = radius * radius;
     f32 px = start.x;
     f32 py = start.y;

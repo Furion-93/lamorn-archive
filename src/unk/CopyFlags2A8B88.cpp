@@ -1,7 +1,7 @@
 // Copies a block of 14 byte flags (+0x08..+0x15) one by one. Names are guesses.
 #include "types.h"
 
-struct Flags2A8B88 {
+struct Flags {
     u8 mUnk00[8];
     u8 mFlag08;
     u8 mFlag09;
@@ -19,10 +19,10 @@ struct Flags2A8B88 {
     u8 mFlag15;
 };
 
-void CopyFlags2A8B88(const Flags2A8B88* src, Flags2A8B88* dst);  // 0x71012A8B88
+void CopyFlags(const Flags* src, Flags* dst) __asm__("_Z15CopyFlags2A8B88PK11Flags2A8B88PS_");  // 0x71012A8B88
 
 // 0x71012A8B88
-void CopyFlags2A8B88(const Flags2A8B88* src, Flags2A8B88* dst) {
+void CopyFlags(const Flags* src, Flags* dst) {
     dst->mFlag08 = src->mFlag08;
     dst->mFlag09 = src->mFlag09;
     dst->mFlag0A = src->mFlag0A;

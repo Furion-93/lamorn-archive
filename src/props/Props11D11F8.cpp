@@ -1,22 +1,12 @@
 // Property block loader (u16 count, then id, size, value; unknown ids are skipped), written by
 // tools/gen_props.py. Names are guesses.
-#include "stream/ReadHot.h"
-
-struct LooseDataScope;
-void Fn_ReadProperty(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("_Z12ReadPropertyPfR12CInputStreamRK14LooseDataScope");
-
-struct Blob1 {
-    u8 mData[1];
-};
-struct Blob4 {
-    u8 mData[4];
-};
+#include "stream/PropertyReaders.h"
 
 struct Props11D11F8 {
-    Blob4 mUnk00;  // 0x00
-    Blob4 mUnk04;  // 0x04
-    Blob4 mUnk08;  // 0x08
-    Blob1 mUnk0C;  // 0x0C
+    f32 mUnk00;  // 0x00
+    f32 mUnk04;  // 0x04
+    f32 mUnk08;  // 0x08
+    f32 mUnk0C;  // 0x0C
 };
 
 void ReadProps11D11F8(Props11D11F8* p, CInputStream& in, const LooseDataScope& scope);
@@ -29,16 +19,16 @@ void ReadProps11D11F8(Props11D11F8* p, CInputStream& in, const LooseDataScope& s
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0xC929E9C9:
-            Fn_ReadProperty(&p->mUnk04, in, scope);  // count 10000
+            ReadFloat(&p->mUnk04, in, scope);  // count 10000
             break;  // count 10000
         case 0x0C5B9FB8:
-            Fn_ReadProperty(&p->mUnk08, in, scope);  // count 10000
+            ReadFloat(&p->mUnk08, in, scope);  // count 10000
             break;  // count 10000
         case 0x83915AEF:
-            Fn_ReadProperty(&p->mUnk0C, in, scope);  // count 10000
+            ReadFloat(&p->mUnk0C, in, scope);  // count 10000
             break;  // count 10000
         case 0x2CD542CB:
-            Fn_ReadProperty(&p->mUnk00, in, scope);  // count 10000
+            ReadFloat(&p->mUnk00, in, scope);  // count 10000
             break;  // count 10000
         default:
             in.Skip(size);  // count 10000

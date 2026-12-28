@@ -25,7 +25,7 @@ void ScratchAllocOutDBE4E0(ScratchArena* arena, void** out, u64 size) {
         used = 8;
     }
     u8* base = (u8*)arena->mHead;
-    u8* ptr = (u8*)(((uintptr_t)base + used + 7) & ~(uintptr_t)7);
+    u8* ptr = ScratchArena::Place(base, used);
     *out = ptr;
-    arena->mUsed = size - (uintptr_t)base + (uintptr_t)ptr;  // hot
+    arena->SetUsedTo(base, ptr, size);  // hot
 }

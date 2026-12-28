@@ -8,19 +8,19 @@ extern "C" void* memcpy(void* dst, const void* src, size_t n);
 
 extern ENGINE_API RefCounted gEmptyKeyedObject;  // GOT entry 0x7101822E08
 
-struct Plain2C2AC0 {
+struct Plain {
     u32 w[15];
 };
 
-struct Item2C2AC0 {
-    Plain2C2AC0 mPlain;  // 0x00
+struct Item {
+    Plain mPlain;      // 0x00
     u8 _3C[4];
-    u64 mKey;            // 0x40
-    RefCounted* mObj;    // 0x48
-    u64 mValue;          // 0x50
-    u8 mFlag;            // 0x58
+    u64 mKey;          // 0x40
+    RefCounted* mObj;  // 0x48
+    u64 mValue;        // 0x50
+    u8 mFlag;          // 0x58
 
-    void MoveFrom(Item2C2AC0& o) {
+    void MoveFrom(Item& o) {
         memcpy(&mPlain, &o.mPlain, sizeof(mPlain));
         mKey = o.mKey;
         mObj = o.mObj;
@@ -33,28 +33,28 @@ struct Item2C2AC0 {
         mValue = value;
     }
 };
-static_assert(sizeof(Item2C2AC0) == 0x60, "item");
+static_assert(sizeof(Item) == 0x60, "item");
 
-struct Ring2C2AC0 {
-    Item2C2AC0* mData;  // 0x00
-    u64 mStart;         // 0x08
+struct Ring {
+    Item* mData;    // 0x00
+    u64 mStart;     // 0x08
     u8 _10[8];
-    s32 mCapacity;      // 0x18
+    s32 mCapacity;  // 0x18
 
-    Item2C2AC0& At(u64 i) {
+    Item& At(u64 i) {
         u64 pos = mStart + i;
         return mData[pos - (pos < (u64)(s64)mCapacity ? 0 : (s64)mCapacity)];
     }
 };
 
-void MoveRange2C2AC0(Ring2C2AC0* firstRing, u64 first, Ring2C2AC0* lastRing, u64 last, Item2C2AC0* dest)
+void MoveRange(Ring* firstRing, u64 first, Ring* lastRing, u64 last, Item* dest)
     __asm__("fn_71002C2AC0");
 
 // m: the prologue moves come after the ring compare in the original, which branches on its flags (b.ne)
 // where this tests the kept bool (tbnz); both loops match. equiv --real (tools/synth/MoveRange2C2AC0.py):
 // REAL-EQUAL, 64 % (the two-ring loop never ends).
 // 0x71002C2AC0
-void MoveRange2C2AC0(Ring2C2AC0* firstRing, u64 first, Ring2C2AC0* lastRing, u64 last, Item2C2AC0* dest) {
+void MoveRange(Ring* firstRing, u64 first, Ring* lastRing, u64 last, Item* dest) {
     bool otherRing = firstRing != lastRing;
     __asm__("" : "+r"(otherRing));  // the original tests the bool again where both loops split
     for (; otherRing || first != last; first++, dest++)

@@ -3,13 +3,12 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-AllocSize Fn_710044C324(CInputStream& in) __asm__("Fn_710044C324");
-AllocSize Fn_MeasureValueDescs(CInputStream& in) __asm__("_Z17MeasureValueDescsR12CInputStream");
+AllocSize MeasureProps44C324(CInputStream& in) __asm__("Fn_710044C324");
 
-AllocSize Fn_7100A4CD64(CInputStream& in) __asm__("Fn_7100A4CD64");
+AllocSize MeasurePropsA4CD64(CInputStream& in) __asm__("Fn_7100A4CD64");
 
 // 0x7100A4CD64
-AllocSize Fn_7100A4CD64(CInputStream& in) {  // hot 1000
+AllocSize MeasurePropsA4CD64(CInputStream& in) {  // hot 1000
     AllocSize acc = {1, 0};
     AllocSize r;
 #pragma nounroll
@@ -18,17 +17,15 @@ AllocSize Fn_7100A4CD64(CInputStream& in) {  // hot 1000
         u16 size = in.ReadShort();
         switch (id) {
         case 0x79597E48:
-            r = Fn_MeasureValueDescs(in);
+            r = MeasureCurve(in);
             if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+                acc.Add(r);  // fold  // cold
             }
             break;
         case 0x677E154D:
-            r = Fn_710044C324(in);
+            r = MeasureProps44C324(in);
             if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+                acc.Add(r);  // fold  // cold
             }
             break;
         default:

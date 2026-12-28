@@ -2,32 +2,31 @@
 // Names are guesses.
 #include "util/String.h"
 
-struct LocalArrays03E240;
-// b5::LocalArrays03E2A4::~LocalArrays03E2A4 (base-object symbol)
-void DestroyLocalArrays03E2A4(LocalArrays03E240* self) __asm__("_ZN2b517LocalArrays03E2A4D2Ev");  // --- 0x710003E2A4
+struct LocalArrays;
+void DestroyLocalArrays03E2A4(LocalArrays* self) __asm__("_ZN2b517LocalArrays03E2A4D2Ev");  // 0x710003E2A4
 
-struct LocalArrays03E240 {
-    u8 unk00[0x68];
+struct LocalArrays {
+    u8 _00[0x68];
 
-    ~LocalArrays03E240() { DestroyLocalArrays03E2A4(this); }
+    ~LocalArrays() { DestroyLocalArrays03E2A4(this); }
 };
 
 struct SoundSmallBuffer;
-void DestroySoundSmallBuffer(SoundSmallBuffer* buffer) __asm__("Fn_710029F348");  // --- 0x710029F348
+void DestroySoundSmallBuffer(SoundSmallBuffer* buffer) __asm__("Fn_710029F348");  // 0x710029F348
 
-struct SoundBufferMember03E240 {
-    u8 unk00[0x40];
+struct SoundBufferMember {
+    u8 _00[0x40];
 
-    ~SoundBufferMember03E240() { DestroySoundSmallBuffer((SoundSmallBuffer*)this); }
+    ~SoundBufferMember() { DestroySoundSmallBuffer((SoundSmallBuffer*)this); }
 };
 
 struct LocalArraysOwner03E240 {
-    u8 unk00[0x28];
-    LocalArrays03E240 m28;      // 0x028
-    LocalArrays03E240 m90;      // 0x090
-    LocalArrays03E240 mF8;      // 0x0F8
-    SoundBufferMember03E240 m160;  // 0x160
-    String mName;                  // 0x1A0
+    u8 _00[0x28];
+    LocalArrays mUnk28;         // 0x028
+    LocalArrays mUnk90;         // 0x090
+    LocalArrays mUnkF8;         // 0x0F8
+    SoundBufferMember mUnk160;  // 0x160
+    String mName;               // 0x1A0
 
     ~LocalArraysOwner03E240();  // 0x710003E240
 };

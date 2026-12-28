@@ -2,29 +2,29 @@
 // divide; zero when w is about zero. The x axis comes out negated. Names are guesses.
 #include "main/Module.h"
 
-extern const f32 kIdentity44_193FDC[16] __asm__("g_71013C2F14");  // --- 0x71013C2F14
+extern const f32 kIdentity44[16] __asm__("g_71013C2F14");  // --- 0x71013C2F14
 
 struct Vec3_193FDC {
     f32 x, y, z;
 };
 
-struct Mtx44_193FDC {
+struct Mtx44 {
     f32 m[4][4];
-    Mtx44_193FDC() { CopyBytes(m, kIdentity44_193FDC, sizeof(m)); }
+    Mtx44() { CopyBytes(m, kIdentity44, sizeof(m)); }
 };
 
 struct Projector193FDC {
     u8 unk00[0xA8];
-    Mtx44_193FDC mMatrix;  // 0xA8
-    u8 mHasMatrix;         // 0xE8
+    Mtx44 mMatrix;  // 0xA8
+    u8 mHasMatrix;  // 0xE8
 
     Vec3_193FDC Project(const Vec3_193FDC* p);  // 0x7100193FDC
 };
 
 // 0x7100193FDC
 [[gnu::cold]] Vec3_193FDC Projector193FDC::Project(const Vec3_193FDC* p) {  // hot
-    [[gnu::used]] static Mtx44_193FDC sIdentity;
-    const Mtx44_193FDC* m = mHasMatrix ? &mMatrix : &sIdentity;
+    [[gnu::used]] static Mtx44 sIdentity;
+    const Mtx44* m = mHasMatrix ? &mMatrix : &sIdentity;
     f32 x = p->x, y = p->y, z = p->z;
     f32 w = x * m->m[3][0] + y * m->m[3][1] + z * m->m[3][2] + m->m[3][3];
     Vec3_193FDC r;

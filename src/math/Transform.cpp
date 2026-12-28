@@ -173,12 +173,12 @@ PointBlocks4 TransformBlocks(const PointBlocks4& a, const PointBlocks4& b) {
     return out;
 }
 
-Matrix34 RotationPart4AE308(const Matrix34& m);  // 0x71004AE308
+Matrix34 RotationPart(const Matrix34& m) __asm__("_Z18RotationPart4AE308RK8Matrix34");  // 0x71004AE308
 
 // the matrix with the translation cleared
 // m: same loads and stores, scheduled differently
 // 0x71004AE308
-Matrix34 RotationPart4AE308(const Matrix34& m) {
+Matrix34 RotationPart(const Matrix34& m) {
     Matrix34 r;
     for (int i = 0; i < 3; i++) {
         r.m[i][0] = m.m[i][0];

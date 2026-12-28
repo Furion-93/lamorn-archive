@@ -3,7 +3,7 @@
 #include "util/Heap.h"
 #include "util/RefCounted.h"
 
-class HandleTargetE3C530 {
+class HandleTarget {
 public:
     virtual void _00();
     virtual void _08();
@@ -13,7 +13,7 @@ public:
     virtual void Stop();    // +0x28
 };
 
-class OwnedE3C530 {
+class Owned {
 public:
     virtual void _00();
     virtual void Delete();  // +0x08
@@ -22,24 +22,24 @@ public:
 struct HandleOwnerE3C530 {
     const void* mVtable;
     u8 unk08[0x98];
-    void* mBufferA0;               // 0xA0
+    void* mBufferA0;           // 0xA0
     u8 unkA8[0x50];
-    void* mBufferF8;               // 0xF8
+    void* mBufferF8;           // 0xF8
     u8 unk100[8];
-    OwnedE3C530* mOwned;           // 0x108
-    HandleTargetE3C530* mHandle;   // 0x110
-    RefCounted* mHandleOwner;      // 0x118
+    Owned* mOwned;             // 0x108
+    HandleTarget* mHandle;     // 0x110
+    RefCounted* mHandleOwner;  // 0x118
 
     ~HandleOwnerE3C530();  // 0x7100E3C530
 };
 
-extern const void* const kHandleOwnerVtableE3C530[];  // 0x71017B1AB0
+extern const void* const kHandleOwnerVtable[] __asm__("kHandleOwnerVtableE3C530");  // 0x71017B1AB0
 
 // m: the null resource refcount address is kept in x20 (the original keeps the object address
 // and an extra register is used here)
 // 0x7100E3C530
 HandleOwnerE3C530::~HandleOwnerE3C530() {
-    mVtable = kHandleOwnerVtableE3C530;
+    mVtable = kHandleOwnerVtable;
     if (mHandle) {
         mHandle->Stop();  // warm 1
         mHandle->Detach();  // warm 1
@@ -57,7 +57,7 @@ HandleOwnerE3C530::~HandleOwnerE3C530() {
     }
     if (__atomic_sub_fetch(&mHandleOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
         mHandleOwner->Destroy();  // warm 2
-    if (OwnedE3C530* owned = mOwned) {
+    if (Owned* owned = mOwned) {
         mOwned = nullptr;
         owned->Delete();
     }

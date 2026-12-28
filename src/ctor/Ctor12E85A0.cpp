@@ -27,11 +27,12 @@ Ret12E85A0 Init12E85A0(Obj12E85A0* self);
 Ret12E85A0 Init12E85A0(Obj12E85A0* self) {
     Ret12E85A0 ret;
     u64 r0 = AllocTagged(0x30, kAllocTag, 0);
+    u8* vt = (u8*)G_7101817D18;
     At<u32>((void*)r0, 0x8) = 1;
     At<void*>((void*)r0, 0) = Vtable_7101817DC0;
-    At<void*>((void*)r0, 0x10) = G_7101817D18;
-    At<u64>((void*)r0, 0x18) = At<u64>(kNoRef, 0);
+    At<void*>((void*)r0, 0x10) = vt;
     At<u64>((void*)r0, 0x20) = At<u64>(kNoRef, 0x8);
+    At<u64>((void*)r0, 0x18) = At<u64>(kNoRef, 0);
     At<u32>((void*)r0, 0x28) = At<u32>(kNoRef, 0x10);
     At<u32>((void*)r0, 0x2C) = 0;
     Fn_71011CE968((u8*)self + 0x8, (u8*)r0 + 0x18);
@@ -42,12 +43,9 @@ Ret12E85A0 Init12E85A0(Obj12E85A0* self) {
     ret.mUnk08 = r0;
     ADD_REF_COUNT(kEmptyOwner);
     u32 m5 = DROP_REF_COUNT(kEmptyOwner);
-    u64 m10;
     if ((s32)m5 <= 0) {
-        u64 r2 = ((u64 (*)(void*, f32))VtableEntry(kEmptyOwner, 0x8))(kEmptyOwner, v3);  // cold
-        m10 = r2;  // cold
+        ((u64 (*)(void*, f32))VtableEntry(kEmptyOwner, 0x8))(kEmptyOwner, v3);  // cold
     } else {
-        m10 = (u64)kEmptyOwner;
     }
     if ((s32)DROP_REF_COUNT(r0) <= 0) {
         u64 v7 = (u64)VtableEntry(r0, 0x8);  // cold

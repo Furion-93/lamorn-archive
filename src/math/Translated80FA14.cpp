@@ -2,14 +2,15 @@
 #include "main/Module.h"
 #include "math/Transform.h"
 
-struct Vec3_80FA14 {
+struct Vec3 {
     f32 x, y, z;
 };
 
-Matrix34 Translated80FA14(const Matrix34* m, const Vec3_80FA14* v);  // 0x710080FA14
+Matrix34 Translated(const Matrix34* m, const Vec3* v)
+    __asm__("_Z16Translated80FA14PK8Matrix34PK11Vec3_80FA14");  // 0x710080FA14
 
 // 0x710080FA14
-Matrix34 Translated80FA14(const Matrix34* m, const Vec3_80FA14* v) {
+Matrix34 Translated(const Matrix34* m, const Vec3* v) {
     Matrix34 r;
     CopyBytes(&r, m, sizeof(Matrix34));
     r.m[0][3] = v->x + r.m[0][3];

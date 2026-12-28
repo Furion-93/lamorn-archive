@@ -1,45 +1,34 @@
-// Component factory: the component is placed in the description's arena (heap without one) and
-// built with the inlined base constructor. Names are guesses.
-#include "game/Component.h"
+// The OptionSetting component (type a190eaa2): reads and writes a setting of the game for a menu. Names are
+// guesses.
+#include "game/ComponentParts.h"
 
-extern u8 G_71017C3DF8[] __asm__("g_71017C3DF8");
-extern "C" void F_7100680740() __asm__("Fn_7100680740");
+extern const u8 kOptionSettingVtable[] __asm__("g_71017C3DF8");  // 0x71017C3DF8
+void OnSignal() __asm__("Fn_7100680740");                        // 0x7100680740
 
-void* CreateComponentBC4E00(ComponentCreateDesc* desc);  // 0x7100BC4E00
+struct alignas(64) OptionSetting : Component {
+    explicit OptionSetting(ComponentCreateDesc* desc) : Component(desc), mListener(this, OnSignal) {
+        vtable = kOptionSettingVtable;
+    }
+
+    u8 _038[0x40 - 0x38];
+    ComponentListener mListener;  // 0x040
+    bool mUnk80 = false;          // 0x080
+    u8 _081[0x88 - 0x81];
+    u64 mUnk88[8] = {};  // 0x088
+    u8 _0C8[0xD0 - 0xC8];
+    u64 mUnkD0[4] = {};  // 0x0D0
+    u8 _0F0[0xF8 - 0xF0];
+    u64 mUnkF8[4] = {};  // 0x0F8
+    u8 _118[0x120 - 0x118];
+    u64 mUnk120[4] = {};  // 0x120
+    u8 _140[0x180 - 0x140];
+};
+SIZE_ASSERT(OptionSetting, 0x180);
+
+OptionSetting* CreateOptionSetting(ComponentCreateDesc* desc)
+    __asm__("_Z21CreateComponentBC4E00P19ComponentCreateDesc");
 
 // 0x7100BC4E00
-void* CreateComponentBC4E00(ComponentCreateDesc* desc) {
-    u64* puVar3 = (u64*)ComponentAlloc(desc->arena, 0x180);
-    new (puVar3) Component(desc);
-    *puVar3 = (u64)(G_71017C3DF8);
-    puVar3[8] = (u64)(0);
-    puVar3[9] = (u64)(0);
-    *(u8 *)(puVar3 + 0x10) = 0;
-    puVar3[10] = (u64)(0);
-    puVar3[0xb] = (u64)(0);
-    puVar3[0xc] = (u64)(0);
-    puVar3[0xd] = (u64)(puVar3);
-    puVar3[0xe] = (u64)((u64)F_7100680740);
-    puVar3[0xf] = (u64)(0);
-    puVar3[0x1a] = (u64)(0);
-    puVar3[0x1b] = (u64)(0);
-    puVar3[0x1c] = (u64)(0);
-    puVar3[0x1d] = (u64)(0);
-    puVar3[0x1f] = (u64)(0);
-    puVar3[0x20] = (u64)(0);
-    puVar3[0x21] = (u64)(0);
-    puVar3[0x22] = (u64)(0);
-    puVar3[0x26] = (u64)(0);
-    puVar3[0x27] = (u64)(0);
-    puVar3[0x24] = (u64)(0);
-    puVar3[0x25] = (u64)(0);
-    puVar3[0x11] = (u64)(0);
-    puVar3[0x12] = (u64)(0);
-    puVar3[0x13] = (u64)(0);
-    puVar3[0x14] = (u64)(0);
-    puVar3[0x15] = (u64)(0);
-    puVar3[0x16] = (u64)(0);
-    puVar3[0x17] = (u64)(0);
-    puVar3[0x18] = (u64)(0);
-    return puVar3;
+OptionSetting* CreateOptionSetting(ComponentCreateDesc* desc) {
+    return new (ComponentAlloc(desc->arena, sizeof(OptionSetting))) OptionSetting(desc);
 }

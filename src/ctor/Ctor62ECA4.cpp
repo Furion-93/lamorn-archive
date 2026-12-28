@@ -1,5 +1,7 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/HeapFreeSel.h"
+#include "shapes/HeapFreeCold.h"
 #include "util/Heap.h"
 #include "util/RawMemory.h"
 
@@ -17,7 +19,7 @@ struct Obj62ECA4 {
 void Init62ECA4(Obj62ECA4* self, u8* a1);
 
 // 0x710062ECA4
-void Init62ECA4(Obj62ECA4* self, u8* a1) {
+void Init62ECA4(Obj62ECA4* self, u8* a1) {  // hot 1000000
     u32 v0 = self->mUnkE0;
     u64 v1 = (u64)(s32)self->mUnkE4;
     u64 t0 = (u64)(s32)v0;
@@ -33,8 +35,8 @@ void Init62ECA4(Obj62ECA4* self, u8* a1) {
         u64 t4 = (u64)(s32)t3;
         u64 l0 = t4;
         for (;;) {
-            u64 t5 = l0 << 1;
-            if (l0 < t1) {
+            u64 t5 = l0 << 1;  // count 100000000
+            if (l0 < t1) {  // count 100000000
                 l0 = t5;
                 continue;
             }
@@ -59,71 +61,71 @@ void Init62ECA4(Obj62ECA4* self, u8* a1) {
         u64 v3 = self->mUnkE8;
         u64 m8;
         if (m4 != 0) {
-            u64 t8 = (u64)(v3 + (m5 << 5));
-            u64 l1 = v3;
+            u64 t8 = (u64)(v3 + (m5 << 5));  // warm 10
+            u64 l1 = v3;  // warm 10
             u64 l2 = m3;
             for (;;) {
                 At<u64>((void*)l2, 0x10) = 0;
-                At<u64>((void*)l2, 0x18) = 0;
-                At<u64>((void*)l2, 0) = 0;
-                At<u64>((void*)l2, 0x8) = 0;
-                At<u64>((void*)l2, 0) = At<u64>((void*)l1, 0);
-                u64 v5 = At<u64>((void*)l1, 0x8);
-                u64 v6 = At<u64>((void*)l1, 0x10);
-                At<u64>((void*)l2, 0x8) = v5;
-                At<u64>((void*)l2, 0x10) = v6;
-                u64 v7 = At<u64>((void*)l1, 0x18);
-                At<u64>((void*)l2, 0x18) = v7;
-                if (v7 != 0) {
-                    At<u64>((void*)l2, 0) = l2;
+                At<u64>((void*)l2, 0x18) = 0;  // warm 10
+                At<u64>((void*)l2, 0) = 0;  // warm 10
+                At<u64>((void*)l2, 0x8) = 0;  // warm 10
+                At<u64>((void*)l2, 0) = At<u64>((void*)l1, 0);  // warm 10
+                u64 v5 = At<u64>((void*)l1, 0x8);  // warm 10
+                u64 v6 = At<u64>((void*)l1, 0x10);  // warm 10
+                At<u64>((void*)l2, 0x8) = v5;  // warm 10
+                At<u64>((void*)l2, 0x10) = v6;  // warm 10
+                u64 v7 = At<u64>((void*)l1, 0x18);  // warm 10
+                At<u64>((void*)l2, 0x18) = v7;  // warm 10
+                if (v7 != 0) {  // warm 10
+                    At<u64>((void*)l2, 0) = l2;  // cold
                 }
-                if ((u64)((u8*)l1 + 0x20) != t8) {
+                if ((u8*)(((u8*)l1 + 0x20)) != (u8*)t8) {  // warm 10
                     l1 = (u64)(u8*)l1 + 0x20;
                     l2 = (u64)(u8*)l2 + 0x20;
                     continue;
                 }
                 break;
             }
-            m8 = self->mUnkE8;
+            m8 = self->mUnkE8;  // count 100000
         } else {
             m8 = v3;
         }
         if (m8 != 0) {
             HeapFree((void*)m8);
         }
-        u32 v15 = self->mUnkE0;
-        self->mUnkE8 = m3;
-        self->mUnkE4 = (u32)l0;
-        m18 = v15;
+        u32 v15 = self->mUnkE0;  // count 100000000
+        self->mUnkE8 = m3;  // count 100000000
+        self->mUnkE4 = (u32)l0;  // count 100000000
+        m18 = v15;  // count 100000000
         m17 = l0;
     }
-    u32 m21;
-    if ((s32)m18 >= (s32)(u32)m17) {
-        u32 t14 = (u32)((u32)m17 << 1);
-        u32 t15 = (u32)(((u32)m17 == 0) ? 4 : t14);
-        u64 t16 = (u64)(s32)t15;
-        Fn_71008AC774((u8*)self + 0xE0, t16);
-        m21 = self->mUnkE0;
+    u32 m21;  // count 100000000
+    if ((s32)m18 >= (s32)(u32)m17) {  // count 100000000
+        u32 t14 = (u32)((u32)m17 << 1);  // warm 100
+        u32 t15 = (u32)(((u32)m17 == 0) ? 4 : t14);  // warm 100
+        u64 t16 = (u64)(s32)t15;  // warm 100
+        Fn_71008AC774((u8*)self + 0xE0, t16);  // warm 100
+        m21 = self->mUnkE0;  // warm 100
     } else {
         m21 = m18;
     }
-    u64 v17 = self->mUnkE8;
-    u32 t17 = (u32)(m21 + 1);
-    u64 t18 = (u64)(s32)m21;
-    self->mUnkE0 = t17;
-    u64 t19 = (u64)(v17 + (t18 << 5));
-    At<u64>((void*)t19, 0x10) = 0;
-    At<u64>((void*)t19, 0x18) = 0;
-    At<u64>((void*)t19, 0) = 0;
-    At<u64>((void*)t19, 0x8) = 0;
-    At<u64>((void*)t19, 0) = At<u64>(a1, 0);
-    u64 v19 = At<u64>(a1, 0x8);
-    u64 v20 = At<u64>(a1, 0x10);
-    At<u64>((void*)t19, 0x8) = v19;
-    At<u64>((void*)t19, 0x10) = v20;
-    u64 v21 = At<u64>(a1, 0x18);
-    At<u64>((void*)t19, 0x18) = v21;
-    if (v21 != 0) {
-        At<u64>((void*)t19, 0) = t19;
+    u64 v17 = self->mUnkE8;  // count 100000000
+    u32 t17 = (u32)(m21 + 1);  // count 100000000
+    u64 t18 = (u64)(s32)m21;  // count 100000000
+    self->mUnkE0 = t17;  // count 100000000
+    u64 t19 = (u64)(v17 + (t18 << 5));  // count 100000000
+    At<u64>((void*)t19, 0x10) = 0;  // count 100000000
+    At<u64>((void*)t19, 0x18) = 0;  // count 100000000
+    At<u64>((void*)t19, 0) = 0;  // count 100000000
+    At<u64>((void*)t19, 0x8) = 0;  // count 100000000
+    At<u64>((void*)t19, 0) = At<u64>(a1, 0);  // count 100000000
+    u64 v19 = At<u64>(a1, 0x8);  // count 100000000
+    u64 v20 = At<u64>(a1, 0x10);  // count 100000000
+    At<u64>((void*)t19, 0x8) = v19;  // count 100000000
+    At<u64>((void*)t19, 0x10) = v20;  // count 100000000
+    u64 v21 = At<u64>(a1, 0x18);  // count 100000000
+    At<u64>((void*)t19, 0x18) = v21;  // count 100000000
+    if (v21 != 0) {  // count 100000000
+        At<u64>((void*)t19, 0) = t19;  // warm 10
     }
 }

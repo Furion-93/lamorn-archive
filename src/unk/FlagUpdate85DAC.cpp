@@ -2,7 +2,7 @@
 // Names are guesses.
 #include "types.h"
 
-struct Query85DAC {
+struct Query {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
@@ -21,23 +21,23 @@ struct Query85DAC {
     virtual bool CheckC();  // 0x78
 };
 
-struct Inner85DAC {
+struct Inner {
     u8 unk00[0x60];
     void* mUnk60;  // 0x60
 };
 
-struct Middle85DAC {
+struct Middle {
     u8 unk00[0x20];
-    Inner85DAC* mInner;  // 0x20
+    Inner* mInner;  // 0x20
 };
 
 struct Obj85DAC {
     u8 unk00[0x48];
-    Middle85DAC* mMiddle;  // 0x48
+    Middle* mMiddle;  // 0x48
     u8 unk50[0xCC - 0x50];
-    u32 mFlags;            // 0xCC
+    u32 mFlags;       // 0xCC
     u8 unkD0[0x1A0 - 0xD0];
-    Query85DAC* mQuery;    // 0x1A0
+    Query* mQuery;    // 0x1A0
 
     void UpdateFlag4000();  // 0x7100085DAC
 };

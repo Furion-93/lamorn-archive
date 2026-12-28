@@ -10,7 +10,7 @@ struct ItemD90260 {
     virtual void* Second();  // 0x20
 };
 
-struct TargetD90260 {
+struct Target {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
@@ -24,7 +24,7 @@ struct TargetD90260 {
 };
 
 struct OwnerD90260 {
-    TargetD90260* mTarget;  // 0x00
+    Target* mTarget;  // 0x00
 
     bool Forward(void* key, ItemD90260* item);  // 0x7100D90260
 };

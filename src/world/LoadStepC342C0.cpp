@@ -13,16 +13,16 @@ namespace nn::os {
 s64 GetSystemTick();
 }
 
-extern f32 gTickToSecondsC342C0 __asm__("g_710182A050");  // 0x710182A050
+extern f32 gTickToSeconds __asm__("g_710182A050");  // 0x710182A050
 
-void CopyBytesC342C0(void* dst, const void* src, size_t size) __asm__("memcpy");
+void CopyBytes(void* dst, const void* src, size_t size) __asm__("memcpy");
 
-[[gnu::always_inline]] inline f32 ElapsedC342C0(s64 start) {
+[[gnu::always_inline]] inline f32 Elapsed(s64 start) {
     s64 now = nn::os::GetSystemTick();
-    return gTickToSecondsC342C0 * (f32)(now - start);
+    return gTickToSeconds * (f32)(now - start);
 }
 
-struct SourceC342C0 {
+struct Source {
     u8 _00[0x80];
     s32 mCount;  // 0x80
     u8 _84[0x19];
@@ -33,21 +33,21 @@ struct SourceC342C0 {
     u8 mAB;      // 0xAB
 };
 
-struct DescSourceC342C0 {
+struct DescSource {
     u8 _00[0x18];
     u32 m18;     // 0x18
     u8 _1C[0x1C];
     u8* m38;     // 0x38
 };
 
-struct DescC342C0 {
+struct Desc {
     u32 m00;      // 0x00
     u8 m04[0x30]; // 0x04
     u8 m34;       // 0x34
 };
 
 // list with inline entries that moves to the heap when they run out
-struct ScratchC342C0 {
+struct Scratch {
     s32 mCount;            // 0x000
     u8 mOnHeap;            // 0x004
     s32 mInlineCount;      // 0x008
@@ -55,9 +55,9 @@ struct ScratchC342C0 {
     ResizeArray<u32> mHeap;  // 0x310
     u32* mData;            // 0x320
 
-    ScratchC342C0() : mCount(0), mOnHeap(0), mInlineCount(0), mHeap{0, 0, nullptr}, mData(mInline) {}
-    // profile: _ZN13ScratchC342C0D2Ev
-    ~ScratchC342C0() {
+    Scratch() : mCount(0), mOnHeap(0), mInlineCount(0), mHeap{0, 0, nullptr}, mData(mInline) {}
+    // profile: _ZN7ScratchD2Ev
+    ~Scratch() {
         if (mHeap.mData)
             HeapFree(mHeap.mData);  // cold
     }
@@ -68,71 +68,69 @@ struct ScratchC342C0 {
     }
 };
 
-struct IndicesC342C0 : ResizeArray<u32> {
-    IndicesC342C0() : ResizeArray<u32>{0, 0, nullptr} {}
-    // profile: _ZN13IndicesC342C0D2Ev
-    ~IndicesC342C0() {
+struct Indices : ResizeArray<u32> {
+    Indices() : ResizeArray<u32>{0, 0, nullptr} {}
+    // profile: _ZN7IndicesD2Ev
+    ~Indices() {
         if (mData)
             HeapFree(mData);  // cold
     }
 };
 
 // freed with the global Free
-struct OutListC342C0 {
+struct OutList {
     u64 m00;
     void* mData;
-    OutListC342C0() : m00(0), mData(nullptr) {}
-    ~OutListC342C0() { Free(mData); }
+    OutList() : m00(0), mData(nullptr) {}
+    ~OutList() { Free(mData); }
 };
 
 struct ObjC342C0 {
     u8 _00[0x18];
-    u32 m18;                 // 0x18
+    u32 m18;          // 0x18
     u8 _1C[4];
-    DescSourceC342C0* m20;   // 0x20
+    DescSource* m20;  // 0x20
     u8 _28[8];
-    SourceC342C0* mSource;   // 0x30
+    Source* mSource;  // 0x30
     u8 _38[8];
-    s32 m40;                 // 0x40
+    s32 m40;          // 0x40
     u8 _44[0xC];
-    u8 m50[0xBC];            // 0x50
-    u32 mState;              // 0x10C
-    s32 mIndex;              // 0x110
+    u8 m50[0xBC];     // 0x50
+    u32 mState;       // 0x10C
+    s32 mIndex;       // 0x110
 };
 
-void ReserveSetC342C0(void* set, s64 n) __asm__("Fn_710026E1E0");
-void Init2DE144C342C0(ObjC342C0* self, void* a1, s32* a2, ScratchC342C0* scratch, DescC342C0* desc,
-                      IndicesC342C0* indices, u64 a6) __asm__("_Z10Init2DE144P9Obj2DE144mmmPhmm");
-u32 Fn_71002DD480C342C0(ObjC342C0* self, void* a1, DescC342C0* desc, OutListC342C0* out, s32 a4)
+void ReserveSet(void* set, s64 n) __asm__("Fn_710026E1E0");
+void Init2DE144C342C0(ObjC342C0* self, void* a1, s32* a2, Scratch* scratch, Desc* desc,
+                      Indices* indices, u64 a6) __asm__("_Z10Init2DE144P9Obj2DE144mmmPhmm");
+u32 Fn_71002DD480C342C0(ObjC342C0* self, void* a1, Desc* desc, OutList* out, s32 a4)
     __asm__("Fn_71002DD480");
 
-bool LoadStepC342C0(ObjC342C0* self, void* a1, f32 budget);
+bool LoadStep(ObjC342C0* self, void* a1, f32 budget) __asm__("_Z14LoadStepC342C0P9ObjC342C0Pvf");
 
 // 0x7100C342C0
-bool LoadStepC342C0(ObjC342C0* self, void* a1, f32 budget) {
+bool LoadStep(ObjC342C0* self, void* a1, f32 budget) {
     s64 start = nn::os::GetSystemTick();
-    f32 elapsed = ElapsedC342C0(start);
+    f32 elapsed = Elapsed(start);
     u32 state = self->mState;
-    while (elapsed < budget) {
+    while (elapsed < budget && state != 2) {
         switch (state) {
-        case 2:
-            goto done;
         case 0: {
-            SourceC342C0* src = self->mSource;
+            Source* src = self->mSource;
             if (src->m9D && src->mAB) {
-                ReserveSetC342C0(self->m50, src->mCount);
-                DescC342C0 desc;
+                ReserveSet(self->m50, src->mCount);
+                Desc desc;
                 desc.m00 = self->m18;
-                CopyBytesC342C0(desc.m04, self->m20->m38, 0x30);
+                CopyBytes(desc.m04, self->m20->m38, 0x30);
                 desc.m34 = 1;
-                ScratchC342C0 scratch;
-                IndicesC342C0 indices;
+                Scratch scratch;
+                Indices indices;
                 if (s32 n = self->m40) {
                     indices.mData = (u32*)AllocTagged((s64)n * sizeof(u32), 2, 1, 8, "NA(0)", "uint8");  // cold
                     indices.mCapacity = n;  // cold
                 }
                 while (self->mIndex < self->mSource->mCount) {
-                    if (!(ElapsedC342C0(start) < budget))
+                    if (!(Elapsed(start) < budget))
                         break;
                     Init2DE144C342C0(self, a1, &self->m40, &scratch, &desc, &indices, 0);
                     scratch.Clear();
@@ -148,11 +146,11 @@ bool LoadStepC342C0(ObjC342C0* self, void* a1, f32 budget) {
         }
         case 1:  // warm 10
             if (self->mSource->mA6) {  // warm 10
-                DescC342C0 desc;  // cold
+                Desc desc;  // cold
                 desc.m00 = self->m20->m18;  // cold
-                CopyBytesC342C0(desc.m04, self->m20->m38, 0x30);  // cold
+                CopyBytes(desc.m04, self->m20->m38, 0x30);  // cold
                 desc.m34 = 1;  // cold
-                OutListC342C0 out;  // cold
+                OutList out;  // cold
                 Fn_71002DD480C342C0(self, a1, &desc, &out, -1);  // cold
             }  // cold
             self->mState++;  // warm 10
@@ -160,9 +158,8 @@ bool LoadStepC342C0(ObjC342C0* self, void* a1, f32 budget) {
         default:
             self->mState = 2;  // cold
         }
-        elapsed = ElapsedC342C0(start);
+        elapsed = Elapsed(start);
         state = self->mState;
     }
-done:
     return state == 2;
 }

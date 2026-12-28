@@ -3,12 +3,10 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-AllocSize Fn_MeasureValueDescs(CInputStream& in) __asm__("_Z17MeasureValueDescsR12CInputStream");
-
-AllocSize Fn_71010B1BF8(CInputStream& in) __asm__("Fn_71010B1BF8");
+AllocSize MeasureProps10B1BF8(CInputStream& in) __asm__("Fn_71010B1BF8");
 
 // 0x71010B1BF8
-AllocSize Fn_71010B1BF8(CInputStream& in) {  // hot 1000
+AllocSize MeasureProps10B1BF8(CInputStream& in) {  // hot 1000
     AllocSize acc = {1, 0};
     AllocSize r;
 #pragma nounroll
@@ -17,31 +15,27 @@ AllocSize Fn_71010B1BF8(CInputStream& in) {  // hot 1000
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0x9BB47604:
-            r = Fn_MeasureValueDescs(in);  // count 10000
+            r = MeasureCurve(in);  // count 10000
             if (r.mSize != 0) {  // count 10000
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+                acc.Add(r);  // fold  // cold
             }
             break;  // count 10000
         case 0xFA9602A9:
-            r = Fn_MeasureValueDescs(in);  // count 10000
+            r = MeasureCurve(in);  // count 10000
             if (r.mSize != 0) {  // count 10000
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+                acc.Add(r);  // fold  // cold
             }
             break;  // count 10000
         case 0x147CDA2F:
-            r = Fn_MeasureValueDescs(in);  // count 10000
+            r = MeasureCurve(in);  // count 10000
             if (r.mSize != 0) {  // count 10000
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+                acc.Add(r);  // fold  // cold
             }
             break;  // count 10000
         case 0x67B69D1C:
-            r = Fn_MeasureValueDescs(in);  // count 10000
+            r = MeasureCurve(in);  // count 10000
             if (r.mSize != 0) {  // count 10000
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+                acc.Add(r);  // fold  // cold
             }
             break;  // count 10000
         default:

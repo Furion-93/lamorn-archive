@@ -1,116 +1,126 @@
-// Per-frame update of the stream manager (global at 0x710182FB18). Requests move through lists:
-// pending (+0x38: wait for their task, then drop it and go to loading), cancelled (+0x50: freed once
-// their task is done), loading (+0x68: state -1 is handed to the worker list +0xC0 under the lock +0xB4,
-// state 2 starts at level 3 and goes to fading), finished (+0x80: state 2 is freed, a ready request is
-// taken back from the worker list while the worker is active), fading (+0x98: the fade time counts down,
-// each quarter second steps the level, at 0 the request is freed). With requests left and the worker
-// idle, the worker job (+0x138) is queued. Names are guesses.
+// The textures whose large mip levels come later than the texture: what happens with them in a frame. A request
+// goes from list to list:
+//   mPending    its file is being read
+//   mLoading    the bytes are unpacked by the worker; when they are there the texture gets its new levels
+//   mFadingIn   the new levels come in over a second, in steps of a quarter: each step has a sampler of its own that
+//               keeps the levels finer than it out of sight; after the last the request is done
+//   mCancelled  nobody wants it any more while its file is read
+//   mDropped    nobody wants it any more while the worker may have it
+// While there is something to unpack and the unpack jobs have no threads of their own, a job for the worker is queued.
+// That these are textures shows in the two functions the handles come from: gGetTextureHandle is nvn's
+// nvnDeviceGetTextureHandle and gGetImageHandle its nvnDeviceGetImageHandle (src/nvn/NvnLoadCProcs.cpp). Names are
+// guesses.
+#include "jobs/UnpackJobs.h"
 #include "util/KeyedSharedPtr.h"
 
-struct Task1A7B60 {
+struct FileRead {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
     virtual bool IsDone();  // 0x18
 };
 
-struct LevelTable1A7B60 {
+// ids of samplers
+struct SamplerSet {
     u8 _00[0x44];
-    u32 mOff;         // 0x44, level 0xFF
+    u32 mAllLevels;     // 0x44
     u8 _48[0x20];
-    u32 mLevels[8];   // 0x68
+    u32 mFadeSteps[8];  // 0x68, the higher the step the coarser the finest level it lets through (a guess)
 };
 
-struct Sound1A7B60 {
+struct StreamedTexture {
+    enum : u8 { kAllLevels = 0xFF };
+
     u8 _00[0x58];
-    u64 mHandleA;              // 0x58
-    u64 mHandleB;              // 0x60
-    u32 mId;                   // 0x68
+    u64 mTextureHandle;     // 0x58, with the sampler in it
+    u64 mImageHandle;       // 0x60
+    u32 mTextureId;         // 0x68
     u8 _6C[0x2C];
-    LevelTable1A7B60* mTable;  // 0x98
+    SamplerSet* mSamplers;  // 0x98
     u8 _A0[0xC0];
-    s32 mSlot;                 // 0x160
-    u8 mLevel;                 // 0x164
+    s32 mRequest;           // 0x160, index of its request; -1: none (a guess)
+    u8 mFadeStep;           // 0x164, kAllLevels: not fading
 };
 
-struct Request1A7B60 {
-    Request1A7B60* mPrev;        // 0x00
-    Request1A7B60* mNext;        // 0x08
-    Request1A7B60* mWorkPrev;    // 0x10
-    Request1A7B60* mWorkNext;    // 0x18
-    Sound1A7B60* mSound;         // 0x20
-    TKeyedPtr<Task1A7B60> mTask; // 0x28
-    u64 mUnk38;                  // 0x38
+struct StreamRequest {
+    enum State : s32 { kNew = -1, kAtWorker = 0, kUnpacked = 2 };
+    enum ListIndex : s32 { kInLoading = 2, kInFadingIn = 4 };
+
+    StreamRequest* mPrev;       // 0x00
+    StreamRequest* mNext;       // 0x08
+    StreamRequest* mWorkPrev;   // 0x10
+    StreamRequest* mWorkNext;   // 0x18
+    StreamedTexture* mTexture;  // 0x20
+    TKeyedPtr<FileRead> mRead;  // 0x28
+    u64 mUnk38;                 // 0x38
     u8 _40[8];
-    TKeyedPtr<void> mData;       // 0x48
+    TKeyedPtr<void> mData;      // 0x48
     u8 _58[0x14];
-    f32 mFade;                   // 0x6C
+    f32 mFadeTime;              // 0x6C, seconds that are left
     u8 _70[4];
-    s32 mList;                   // 0x74
-    s32 mState;                  // 0x78, atomic
-    bool mReady;                 // 0x7C, atomic
+    s32 mList;                  // 0x74, ListIndex
+    s32 mState;                 // 0x78, atomic, State
+    bool mIsTakenBack;          // 0x7C, atomic, the worker is not to start with it any more
 };
 
-struct List1A7B60 {
-    Request1A7B60* mHead;
-    Request1A7B60* mTail;
+struct RequestList {
+    StreamRequest* mHead;
+    StreamRequest* mTail;
     s64 mCount;
 };
 
-struct Manager1A7B60 {
+struct TextureStreaming {
     u8 _00[0x38];
-    List1A7B60 mPending;    // 0x38
-    List1A7B60 mCancelled;  // 0x50
-    List1A7B60 mLoading;    // 0x68
-    List1A7B60 mFinished;   // 0x80
-    List1A7B60 mFading;     // 0x98
+    RequestList mPending;    // 0x38
+    RequestList mCancelled;  // 0x50
+    RequestList mLoading;    // 0x68
+    RequestList mDropped;    // 0x80
+    RequestList mFadingIn;   // 0x98
     u8 _B0[4];
-    s32 mLock;              // 0xB4, atomic
-    bool mBusy;             // 0xB8, atomic
-    bool mStarted;          // 0xB9
+    s32 mWorkLock;           // 0xB4, atomic, for mWork
+    bool mIsWorking;         // 0xB8, atomic
+    bool mHasWorked;         // 0xB9
     u8 _BA[6];
-    List1A7B60 mWork;       // 0xC0, linked through mWorkPrev / mWorkNext
+    RequestList mWork;       // 0xC0, linked through mWorkPrev / mWorkNext
     u8 _D8[0x138 - 0xD8];
-    u8 mJob[0x10];          // 0x138
-    s32 mJobState;          // 0x148, atomic
-    s32 mJobCount;          // 0x14C, atomic
-    s32 mJobTotal;          // 0x150
+    u8 mJob[0x10];           // 0x138
+    s32 mJobState;           // 0x148, atomic
+    s32 mJobCount;           // 0x14C, atomic
+    s32 mJobTotal;           // 0x150
     u8 _154[0x1C];
-    bool mJobDone;          // 0x170, atomic
-    bool mJobFlag;          // 0x171, atomic
+    bool mJobDone;           // 0x170, atomic
+    bool mJobFlag;           // 0x171, atomic
 };
 
-struct Context1A7B60 {
+struct RenderDevice {
     u64 _00;
-    u8 mAudio[1];  // 0x08
+    u8 mNvnDevice[1];  // 0x08
 };
 
-typedef u64 (*SetLevelFn1A7B60)(u8* audio, u32 id, u32 level);
-typedef u64 (*GetLevelFn1A7B60)(u8* audio, u32 id);
+typedef u64 (*GetTextureHandleFn)(u8* device, u32 texture, u32 sampler);
+typedef u64 (*GetImageHandleFn)(u8* device, u32 texture);
 
-extern Manager1A7B60* const gStreams1A7B60 __asm__("g_710182FB18");
-extern SetLevelFn1A7B60* const gSetLevel1A7B60 __asm__("g_7101823268");
-extern GetLevelFn1A7B60* const gGetLevel1A7B60 __asm__("g_7101823270");
-extern void* gWorkerOn1A7B60 __asm__("g_710182C858");
-extern u8 gWorkerFlag1A7B60 __asm__("g_710182C860");
-extern void** const gJobQueue1A7B60 __asm__("g_710182C830");
+extern TextureStreaming* const gTextureStreaming __asm__("g_710182FB18");
+extern GetTextureHandleFn* const gGetTextureHandle __asm__("g_7101823268");
+extern GetImageHandleFn* const gGetImageHandle __asm__("g_7101823270");
+extern void** const gStreamingJobQueue __asm__("g_710182C830");
 
-void LoadSound1A9340(Sound1A7B60* sound, Context1A7B60* ctx) __asm__("_Z10Init1A9340P9Obj1A9340Ph");
-void FreeRequest1A9480(Manager1A7B60* m, Request1A7B60* r) __asm__("Fn_71001A9480");
-Request1A7B60* RemoveNode1A7B60(List1A7B60* list, Request1A7B60* node) __asm__(
+void UseNewLevels(StreamedTexture* texture, RenderDevice* device) __asm__("_Z10Init1A9340P9Obj1A9340Ph");
+void FreeRequest(TextureStreaming* m, StreamRequest* r) __asm__("Fn_71001A9480");
+StreamRequest* RemoveRequest(RequestList* list, StreamRequest* node) __asm__(
     "_Z11RemoveNode0P8LinkListI9LinkNode0EPS0_");
-void EraseWork1A7B60(List1A7B60* list, Request1A7B60* node) __asm__("_Z11EraseNode10P8LinkListI10LinkNode10EPS0_");
-void PushJob1A7B60(void* queue, void* job) __asm__("Fn_71000C1350");
+void RemoveWork(RequestList* list, StreamRequest* node) __asm__("_Z11EraseNode10P8LinkListI10LinkNode10EPS0_");
+void PushJob(void* queue, void* job) __asm__("Fn_71000C1350");
 
-void UpdateStreams1A7B60(Context1A7B60* ctx, f32 dt) __asm__("fn_71001A7B60");
+void UpdateTextureStreaming(RenderDevice* device, f32 dt) __asm__("fn_71001A7B60");
 
 namespace {
 
-[[gnu::always_inline]] inline Request1A7B60* LoadNext(Request1A7B60* r) {
-    return *(Request1A7B60* volatile*)&r->mNext;
+[[gnu::always_inline]] inline StreamRequest* LoadNext(StreamRequest* r) {
+    return *(StreamRequest* volatile*)&r->mNext;
 }
 
-[[gnu::always_inline]] inline void Unlink(List1A7B60* list, Request1A7B60* r) {
+[[gnu::always_inline]] inline void Unlink(RequestList* list, StreamRequest* r) {
     if (list->mHead == r)
         list->mHead = r->mNext;
     if (list->mTail == r)
@@ -124,8 +134,8 @@ namespace {
     r->mNext = nullptr;
 }
 
-[[gnu::always_inline]] inline void PushBack(List1A7B60* list, Request1A7B60* r) {
-    Request1A7B60* tail = list->mTail;
+[[gnu::always_inline]] inline void PushBack(RequestList* list, StreamRequest* r) {
+    StreamRequest* tail = list->mTail;
     r->mPrev = tail;
     r->mNext = nullptr;
     if (tail)
@@ -137,8 +147,8 @@ namespace {
         list->mTail = r;
 }
 
-[[gnu::always_inline]] inline void PushBackWork(List1A7B60* list, Request1A7B60* r) {
-    Request1A7B60* tail = list->mTail;
+[[gnu::always_inline]] inline void PushBackWork(RequestList* list, StreamRequest* r) {
+    StreamRequest* tail = list->mTail;
     r->mWorkPrev = tail;
     r->mWorkNext = nullptr;
     if (tail)
@@ -155,12 +165,13 @@ namespace {
     return __atomic_compare_exchange_n(lock, &expected, 1, true, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);
 }
 
-[[gnu::always_inline]] inline void SetLevel(Sound1A7B60* s, u8* audio, u32 level) {
-    s->mLevel = level;
-    u32 id = s->mId;
-    u32 v = level == 0xFF ? s->mTable->mOff : s->mTable->mLevels[level];
-    s->mHandleA = (*gSetLevel1A7B60)(audio, id, v);
-    s->mHandleB = (*gGetLevel1A7B60)(audio, id);
+[[gnu::always_inline]] inline void SetFadeStep(StreamedTexture* texture, u8* device, u32 step) {
+    texture->mFadeStep = step;
+    u32 id = texture->mTextureId;
+    const SamplerSet* samplers = texture->mSamplers;
+    u32 sampler = step == StreamedTexture::kAllLevels ? samplers->mAllLevels : samplers->mFadeSteps[step];
+    texture->mTextureHandle = (*gGetTextureHandle)(device, id, sampler);
+    texture->mImageHandle = (*gGetImageHandle)(device, id);
 }
 
 }  // namespace
@@ -168,103 +179,103 @@ namespace {
 // M: equiv EQUAL (96 % covered, 87 inputs); 22 of 24 mutations caught (one only as a store order
 // before EraseNode10). 443 differing lines (register allocation, block order).
 // 0x71001A7B60
-void UpdateStreams1A7B60(Context1A7B60* ctx, f32 dt) {
-    Manager1A7B60* m = gStreams1A7B60;
+void UpdateTextureStreaming(RenderDevice* device, f32 dt) {
+    TextureStreaming* m = gTextureStreaming;
     if (!m)
         return;
-    for (Request1A7B60* r = m->mPending.mHead; r;) {
-        if (!r->mTask.mPtr->IsDone())
+    for (StreamRequest* r = m->mPending.mHead; r;) {
+        if (!r->mRead.mPtr->IsDone())
             break;
-        r->mTask.MoveFrom(TKeyedPtr<Task1A7B60>());
-        __atomic_store_n(&r->mReady, false, __ATOMIC_RELEASE);
-        Request1A7B60* next = r->mNext;
+        r->mRead.MoveFrom(TKeyedPtr<FileRead>());
+        __atomic_store_n(&r->mIsTakenBack, false, __ATOMIC_RELEASE);
+        StreamRequest* next = r->mNext;
         Unlink(&m->mPending, r);
         PushBack(&m->mLoading, r);
-        r->mList = 2;
+        r->mList = StreamRequest::kInLoading;
         r = next;
     }
-    for (Request1A7B60* r = m->mCancelled.mHead; r && r->mTask.mPtr->IsDone();) {
-        Request1A7B60* next = RemoveNode1A7B60(&m->mCancelled, r);
-        FreeRequest1A9480(m, r);
+    for (StreamRequest* r = m->mCancelled.mHead; r && r->mRead.mPtr->IsDone();) {
+        StreamRequest* next = RemoveRequest(&m->mCancelled, r);
+        FreeRequest(m, r);
         r = next;
     }
-    for (Request1A7B60* r = m->mLoading.mHead; r;) {
+    for (StreamRequest* r = m->mLoading.mHead; r;) {
         s32 state = __atomic_load_n(&r->mState, __ATOMIC_ACQUIRE);
-        if (state == -1) {
-            if (TryLock(&m->mLock)) {
-                __atomic_store_n(&r->mState, 0, __ATOMIC_RELEASE);
+        if (state == StreamRequest::kNew) {
+            if (TryLock(&m->mWorkLock)) {
+                __atomic_store_n(&r->mState, StreamRequest::kAtWorker, __ATOMIC_RELEASE);
                 PushBackWork(&m->mWork, r);
-                __atomic_store_n(&m->mLock, 0, __ATOMIC_RELEASE);
+                __atomic_store_n(&m->mWorkLock, 0, __ATOMIC_RELEASE);
             }
-        } else if (state == 2) {
+        } else if (state == StreamRequest::kUnpacked) {
             r->mUnk38 = 0;
             r->mData.mOwner->Release();
             r->mData.mPtr = nullptr;
             r->mData.mOwner = &gEmptyKeyedObject;
             r->mData.mOwner->AddRef();
-            __atomic_store_n(&r->mState, -1, __ATOMIC_RELEASE);
-            __atomic_store_n(&r->mReady, false, __ATOMIC_RELEASE);
-            LoadSound1A9340(r->mSound, ctx);
-            SetLevel(r->mSound, ctx->mAudio, 3);
-            Request1A7B60* next = r->mNext;
+            __atomic_store_n(&r->mState, StreamRequest::kNew, __ATOMIC_RELEASE);
+            __atomic_store_n(&r->mIsTakenBack, false, __ATOMIC_RELEASE);
+            UseNewLevels(r->mTexture, device);
+            SetFadeStep(r->mTexture, device->mNvnDevice, 3);
+            StreamRequest* next = r->mNext;
             Unlink(&m->mLoading, r);
-            PushBack(&m->mFading, r);
-            r->mList = 4;
+            PushBack(&m->mFadingIn, r);
+            r->mList = StreamRequest::kInFadingIn;
             r = next;
         } else {
             r = r->mNext;
         }
     }
-    for (Request1A7B60* r = m->mFinished.mHead; r;) {
-        if (__atomic_load_n(&r->mState, __ATOMIC_ACQUIRE) == 2) {
-            __atomic_store_n(&r->mState, -1, __ATOMIC_RELEASE);
-            Request1A7B60* next = RemoveNode1A7B60(&m->mFinished, r);
-            FreeRequest1A9480(m, r);
+    for (StreamRequest* r = m->mDropped.mHead; r;) {
+        if (__atomic_load_n(&r->mState, __ATOMIC_ACQUIRE) == StreamRequest::kUnpacked) {
+            __atomic_store_n(&r->mState, StreamRequest::kNew, __ATOMIC_RELEASE);
+            StreamRequest* next = RemoveRequest(&m->mDropped, r);
+            FreeRequest(m, r);
             r = next;
             continue;
         }
-        if (__atomic_load_n(&r->mReady, __ATOMIC_ACQUIRE) && gWorkerOn1A7B60 && gWorkerFlag1A7B60 &&
-            TryLock(&m->mLock)) {
-            EraseWork1A7B60(&m->mWork, r);
-            __atomic_store_n(&r->mState, 2, __ATOMIC_RELEASE);
-            __atomic_store_n(&m->mLock, 0, __ATOMIC_RELEASE);
+        if (__atomic_load_n(&r->mIsTakenBack, __ATOMIC_ACQUIRE) && gUnpackJobs && gUnpackJobsHaveThreads &&
+            TryLock(&m->mWorkLock)) {
+            RemoveWork(&m->mWork, r);
+            __atomic_store_n(&r->mState, StreamRequest::kUnpacked, __ATOMIC_RELEASE);
+            __atomic_store_n(&m->mWorkLock, 0, __ATOMIC_RELEASE);
         }
         r = r->mNext;
     }
-    if (m->mFading.mHead) {
-        for (Request1A7B60* r = m->mFading.mHead; r; r = r->mNext) {
-            f32 fade = r->mFade;
+    if (m->mFadingIn.mHead) {
+        for (StreamRequest* r = m->mFadingIn.mHead; r; r = r->mNext) {
+            f32 fade = r->mFadeTime;
             s32 before = (s32)(fade * 4.0f);
             fade = __builtin_fmaxf(fade - dt, 0.0f);
-            r->mFade = fade;
+            r->mFadeTime = fade;
             s32 after = (s32)(fade * 4.0f);
             if (before != after)
-                SetLevel(r->mSound, ctx->mAudio, after);
+                SetFadeStep(r->mTexture, device->mNvnDevice, after);
         }
-        for (Request1A7B60* r = m->mFading.mHead; r;) {
-            if (r->mFade > 0.0f)
+        for (StreamRequest* r = m->mFadingIn.mHead; r;) {
+            if (r->mFadeTime > 0.0f)
                 break;
-            SetLevel(r->mSound, ctx->mAudio, 0xFF);
-            r->mSound->mSlot = -1;
-            Request1A7B60* next = r->mNext;
-            Unlink(&m->mFading, r);
-            FreeRequest1A9480(m, r);
+            SetFadeStep(r->mTexture, device->mNvnDevice, StreamedTexture::kAllLevels);
+            r->mTexture->mRequest = -1;
+            StreamRequest* next = r->mNext;
+            Unlink(&m->mFadingIn, r);
+            FreeRequest(m, r);
             r = next;
         }
     }
-    if (!m->mLoading.mHead && !m->mFinished.mHead)
+    if (!m->mLoading.mHead && !m->mDropped.mHead)
         return;
-    if (gWorkerOn1A7B60 && gWorkerFlag1A7B60)
+    if (gUnpackJobs && gUnpackJobsHaveThreads)
         return;
-    if (__atomic_load_n(&m->mBusy, __ATOMIC_ACQUIRE))
+    if (__atomic_load_n(&m->mIsWorking, __ATOMIC_ACQUIRE))
         return;
-    if (m->mStarted && !__atomic_load_n(&m->mJobDone, __ATOMIC_ACQUIRE))
+    if (m->mHasWorked && !__atomic_load_n(&m->mJobDone, __ATOMIC_ACQUIRE))
         return;
-    m->mStarted = true;
-    __atomic_store_n(&m->mBusy, true, __ATOMIC_RELEASE);
+    m->mHasWorked = true;
+    __atomic_store_n(&m->mIsWorking, true, __ATOMIC_RELEASE);
     __atomic_store_n(&m->mJobState, m->mJobTotal, __ATOMIC_RELEASE);
     __atomic_store_n(&m->mJobCount, 0, __ATOMIC_RELEASE);
     __atomic_store_n(&m->mJobDone, false, __ATOMIC_RELEASE);
     __atomic_store_n(&m->mJobFlag, false, __ATOMIC_RELEASE);
-    PushJob1A7B60(*gJobQueue1A7B60, m->mJob);
+    PushJob(*gStreamingJobQueue, m->mJob);
 }

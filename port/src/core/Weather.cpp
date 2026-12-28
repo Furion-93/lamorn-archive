@@ -90,6 +90,25 @@ Look Forecast::Now() const {
     return l;
 }
 
+void Air::Step(const float at[3], float seconds, float wind) {
+    if (seconds <= 0) return;
+    seconds = std::min(seconds, 0.25f);
+    const float now[2] = {at[0], at[2]};
+    float v[2] = {(now[0] - mAt[0]) / seconds, (now[1] - mAt[1]) / seconds};
+    if (!mKnown || std::hypot(v[0], v[1]) > 400) v[0] = mSpeed[0], v[1] = mSpeed[1];  // put somewhere else, not ridden there
+    mKnown = true;
+    const float part = 1 - std::exp(-seconds / 0.3f);
+    for (int i = 0; i < 2; i++) mAt[i] = now[i], mSpeed[i] += (v[i] - mSpeed[i]) * part;
+    const float speed = std::hypot(mSpeed[0], mSpeed[1]), lean = std::min(1 / 22.0f, kMostLean / std::max(speed, 1.0f));
+    mLean[0] = mSpeed[0] * lean, mLean[1] = mSpeed[1] * lean;
+    constexpr float kWind[2] = {0.86f, 0.51f};  // WeatherPass.inc
+    const float x = kWind[0] * 28 * wind - mSpeed[0], z = kWind[1] * 28 * wind - mSpeed[1], sand = std::hypot(x, z);
+    if (sand > 0.5f) mSandAt = std::atan2(z, x);
+    // less than a quarter of the way to the next one in 1/60 s: more would look like going backward
+    mRain = std::fmod(mRain + seconds * std::min(7 + 0.1f * speed, 12.0f), 4096.0f);
+    mSand = std::fmod(mSand + seconds * std::min(0.35f * sand, 14.0f), 4096.0f);
+}
+
 void Cover::Forget() {
     std::fill(std::begin(mHeight), std::end(mHeight), kOpen);
     std::fill(std::begin(mKnown), std::end(mKnown), false);
@@ -152,6 +171,7 @@ float gHeights[Cover::kSize * Cover::kSize];
 uint32_t gCoverVersion = 0;  // 0: none yet
 Shown gShown;
 bool gShows = false;
+float gStep = 0;  // seconds of the last Update; the world's thread only
 int gImages = 0;  // since the world last told of itself. Not a time: after a hitch the weather would be gone for one image
 std::atomic<float> gWind{0}, gRain{0};
 std::atomic<int> gThunder{0};
@@ -169,6 +189,7 @@ void Hold() {
 }
 void Update(float seconds, bool outside, bool calm) {
     gAlive = Now();
+    gStep = seconds;
     static Forecast forecast((uint32_t)std::chrono::steady_clock::now().time_since_epoch().count());
     static float time = 0;
     static int told = -1;
@@ -184,8 +205,21 @@ void Update(float seconds, bool outside, bool calm) {
     gWind = std::max(0.0f, l.wind - 0.12f), gRain = l.rain, gThunder = forecast.Strikes();
     std::lock_guard lock(gLock);
     gImages = 0;
-    gShown = {l, time, forecast.DriftX(), forecast.StrikeAt()};
+    gShown.look = l, gShown.time = time, gShown.drift = forecast.DriftX(), gShown.strikeAt = forecast.StrikeAt();
     gShows = l.cloud + l.haze + l.sand + l.rain > 0.002f;
+}
+
+void Move(const float at[3]) {
+    static Air air;
+    float wind;
+    {
+        std::lock_guard lock(gLock);
+        wind = gShown.look.wind;
+    }
+    air.Step(at, gStep, wind);
+    gStep = 0;
+    std::lock_guard lock(gLock);
+    gShown.leanX = air.LeanX(), gShown.leanZ = air.LeanZ(), gShown.sandAt = air.SandAt(), gShown.rainFlow = air.Rain(), gShown.sandFlow = air.Sand();
 }
 
 void UpdateCover(const float at[3], Cover::Ray ray, void* world) {

@@ -5,21 +5,21 @@
 
 extern "C" f32 floorf(f32);
 
-struct DataOwnerE56140 {
+struct DataOwner {
     u8 unk00[0x16];
     u16 mDataOffset;  // 0x16
 };
 
 struct ObjE56140 {
     u8 unk00[0x2C];
-    f32 mValue;               // 0x2C
+    f32 mValue;         // 0x2C
     u8 unk30[0x10];
-    DataOwnerE56140* mOwner;  // 0x40
+    DataOwner* mOwner;  // 0x40
 };
 
-bool AddQuantizedE56140(ObjE56140* self, f32 delta) __asm__("Fn_7100E56140");
+bool AddQuantized(ObjE56140* self, f32 delta) __asm__("Fn_7100E56140");
 // 0x7100E56140
-bool AddQuantizedE56140(ObjE56140* self, f32 delta) {
+bool AddQuantized(ObjE56140* self, f32 delta) {
     f32 scaled = (self->mValue + delta) * 1024.0f;
     scaled = scaled + 0.5f;
     self->mValue = floorf(scaled) * (1.0f / 1024.0f);

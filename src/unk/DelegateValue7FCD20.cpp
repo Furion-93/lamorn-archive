@@ -3,23 +3,23 @@
 // +0x30. Names are guesses.
 #include "types.h"
 
-struct Target7FCD20;
-typedef const u32* (Target7FCD20::*Getter7FCD20)();
+struct Target;
+typedef const u32* (Target::*Getter)();
 
-struct Defaults7FCD20 {
+struct Defaults {
     u8 _00[8];
     u32 mValue;  // 0x08
 };
 
 struct Comp7FCD20 {
     u8 _000[0x30];
-    Defaults7FCD20* mDefaults;  // 0x30
+    Defaults* mDefaults;  // 0x30
     u8 _038[0xEC];
-    u32 mValue;                 // 0x124
+    u32 mValue;           // 0x124
     u8 _128[0x20];
-    Target7FCD20* mTarget;      // 0x148
-    Getter7FCD20 mGetter;       // 0x150
-    void* mExtra;               // 0x160
+    Target* mTarget;      // 0x148
+    Getter mGetter;       // 0x150
+    void* mExtra;         // 0x160
 
     const u32* Value();  // 0x71007FCD20
 };

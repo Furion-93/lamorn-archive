@@ -2,16 +2,16 @@
 // release frees it) between two plain words (+0x00, +0x10) and a u32 (+0x18). Names are guesses.
 #include "util/Heap.h"
 
-struct Block86AC20 {
+struct Block {
     u8 _00[8];
     s32 mCount;  // 0x08
 };
 
 struct Record86AC20 {
-    u64 mUnk00;            // 0x00
-    Block86AC20* mBlock;   // 0x08
-    u64 mUnk10;            // 0x10
-    u32 mUnk18;            // 0x18
+    u64 mUnk00;     // 0x00
+    Block* mBlock;  // 0x08
+    u64 mUnk10;     // 0x10
+    u32 mUnk18;     // 0x18
 
     Record86AC20& operator=(const Record86AC20& o);  // 0x710086AC20
 };

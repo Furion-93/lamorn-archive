@@ -4,12 +4,12 @@
 #include "stream/ReadHot.h"
 
 AllocSize Fn_71006FA698(CInputStream& in) __asm__("Fn_71006FA698");
-AllocSize Fn_7100B27E00(CInputStream& in) __asm__("Fn_7100B27E00");
+AllocSize MeasurePropsB27E00(CInputStream& in) __asm__("Fn_7100B27E00");
 
-AllocSize Fn_7100B27D24(CInputStream& in) __asm__("Fn_7100B27D24");
+AllocSize MeasurePropsB27D24(CInputStream& in) __asm__("Fn_7100B27D24");
 
 // 0x7100B27D24
-[[gnu::cold]] AllocSize Fn_7100B27D24(CInputStream& in) {  // hot 1000
+[[gnu::cold]] AllocSize MeasurePropsB27D24(CInputStream& in) {  // hot 1000
     AllocSize acc = {1, 0};
     AllocSize r;
 #pragma nounroll
@@ -20,15 +20,13 @@ AllocSize Fn_7100B27D24(CInputStream& in) __asm__("Fn_7100B27D24");
         case 0xF12DB60E:
             r = Fn_71006FA698(in);  // count 10000
             if (r.mSize != 0) {  // count 10000
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+                acc.Add(r);  // fold  // cold
             }
             break;  // count 10000
         case 0x8566E7DF:
-            r = Fn_7100B27E00(in);  // count 10000
+            r = MeasurePropsB27E00(in);  // count 10000
             if (r.mSize != 0) {  // count 10000
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+                acc.Add(r);  // fold  // cold
             }
             break;  // count 10000
         default:

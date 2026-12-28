@@ -2,25 +2,25 @@
 // destroyed, then the array goes back to its heap. Names are guesses.
 #include "util/Heap.h"
 
-struct Owned6D56BC {
+struct Owned {
     virtual void Unk00();
     virtual void Destroy();  // +0x08
 };
 
 struct OwnedArray6D56BC {
-    s32 mCount;            // 0x00
-    Owned6D56BC** mData;   // 0x08
+    s32 mCount;     // 0x00
+    Owned** mData;  // 0x08
 
     ~OwnedArray6D56BC();  // 0x71006D56BC
 };
 
 // 0x71006D56BC
 OwnedArray6D56BC::~OwnedArray6D56BC() {  // hot 2
-    Owned6D56BC** data = mData;
+    Owned** data = mData;
     asm("" : "+r"(data));  // the original loads the data before the count
     if (s64 n = mCount) {
-        for (Owned6D56BC **p = data, **e = data + n; p != e; ++p) {
-            if (Owned6D56BC* o = *p) {  // count 10000
+        for (Owned **p = data, **e = data + n; p != e; ++p) {
+            if (Owned* o = *p) {  // count 10000
                 *p = nullptr;  // cold
                 o->Destroy();  // cold
             }

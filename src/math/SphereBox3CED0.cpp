@@ -2,21 +2,22 @@
 #include "types.h"
 #include "util/Product.h"
 
-struct Sphere3CED0 {
+struct Sphere {
     f32 x, y, z, r;
 };
 
-struct Box3CED0 {
+struct Box {
     f32 minX, minY, minZ;
     f32 maxX, maxY, maxZ;
 };
 
-bool SphereTouchesBox3CED0(const Sphere3CED0* s, const Box3CED0* b);  // 0x710003CED0
+bool SphereTouchesBox(const Sphere* s, const Box* b)
+    __asm__("_Z21SphereTouchesBox3CED0PK11Sphere3CED0PK8Box3CED0");  // 0x710003CED0
 
 // M: the original computes the x and y terms with fcsel (both sides speculated), z with branches.
 // 0x710003CED0
-bool SphereTouchesBox3CED0(const Sphere3CED0* s, const Box3CED0* b) {
-    f32 d = 0.0f;
+bool SphereTouchesBox(const Sphere* s, const Box* b) {
+    f32 d = 0.0f;  // the squared distance
     if (s->x < b->minX)
         d = (s->x - b->minX) * (s->x - b->minX);
     else if (s->x > b->maxX)

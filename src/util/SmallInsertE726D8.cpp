@@ -27,12 +27,13 @@ struct SmallPacked12 {
     Packed12* mBegin;            // 0xB0
 };
 
-void InsertSmallE726D8(SmallPacked12* self, Packed12* pos, const Packed12* first, const Packed12* last);
+void InsertSmall(SmallPacked12* self, Packed12* pos, const Packed12* first, const Packed12* last)
+    __asm__("_Z17InsertSmallE726D8P13SmallPacked12P8Packed12PKS1_S4_");
 
 // M: the item count lives in another register and the shift loop counts items instead of bytes;
 // equiv: no difference (68 %)
 // 0x7100E726D8
-void InsertSmallE726D8(SmallPacked12* self, Packed12* pos, const Packed12* first, const Packed12* last) {
+void InsertSmall(SmallPacked12* self, Packed12* pos, const Packed12* first, const Packed12* last) {
     s64 idx = pos - self->mBegin;
     s64 n = last - first;
     s32 size = self->mSize + (s32)n;

@@ -4,12 +4,13 @@
 #include "stream/ReadHot.h"
 
 AllocSize Fn_71009A2464(CInputStream& in) __asm__("Fn_71009A2464");
-AllocSize Fn_AddArrayLayoutA8C4A0(AllocSize* acc, CInputStream& in, u16 size) __asm__("_Z20AddArrayLayoutA8C4A0P12LayoutA8C4A0P12CInputStreamt");
+AllocSize AddArrayLayoutA8C4A0(AllocSize* acc, CInputStream& in, u16 size)
+    __asm__("_Z20AddArrayLayoutA8C4A0P12LayoutA8C4A0P12CInputStreamt");
 
-AllocSize Fn_7100A8C3A4(CInputStream& in) __asm__("Fn_7100A8C3A4");
+AllocSize MeasurePropsA8C3A4(CInputStream& in) __asm__("Fn_7100A8C3A4");
 
 // 0x7100A8C3A4
-[[gnu::cold]] AllocSize Fn_7100A8C3A4(CInputStream& in) {  // hot 1000
+[[gnu::cold]] AllocSize MeasurePropsA8C3A4(CInputStream& in) {  // hot 1000
     AllocSize acc = {1, 0};
     AllocSize r;
     AllocSize sum;
@@ -19,7 +20,7 @@ AllocSize Fn_7100A8C3A4(CInputStream& in) __asm__("Fn_7100A8C3A4");
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0x53EBDFE4:
-            acc = Fn_AddArrayLayoutA8C4A0(&acc, in, size);  // cold
+            acc = AddArrayLayoutA8C4A0(&acc, in, size);  // cold
             break;  // cold
         case 0xB1C02D18:
             r = Fn_71009A2464(in);  // count 10000

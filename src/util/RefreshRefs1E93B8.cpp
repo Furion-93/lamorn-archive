@@ -3,22 +3,22 @@
 // are guesses.
 #include "util/RefItems1E93B8.h"
 
-struct List1E93B8;
+struct List;
 
-class Source1E93B8 {
+class Source {
 public:
     virtual void Unk00();
     virtual void Unk08();
     virtual bool IsReady();        // +0x10
-    virtual List1E93B8* GetList();  // +0x18
+    virtual List* GetList();  // +0x18
 };
 
-RefItems1E93B8 CollectRefs1E9600(List1E93B8* list) __asm__("Fn_71001E9600");  // 0x71001E9600
+RefItems1E93B8 CollectRefs(List* list) __asm__("Fn_71001E9600");  // 0x71001E9600
 
 struct Owner1E93B8 {
     u8 _00[0x68];
-    Source1E93B8* mSource;   // 0x68
-    RefItems1E93B8 mItems;   // 0x70
+    Source* mSource;        // 0x68
+    RefItems1E93B8 mItems;  // 0x70
 
     void Refresh();  // 0x71001E93B8
 };
@@ -33,5 +33,5 @@ void Owner1E93B8::Refresh() {  // hot
             mItems.mItems[i].mObj->Destroy();  // cold
     }
     mItems.mCount = 0;
-    mItems = CollectRefs1E9600(mSource->GetList());
+    mItems = CollectRefs(mSource->GetList());
 }

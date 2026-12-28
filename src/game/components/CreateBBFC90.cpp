@@ -1,31 +1,43 @@
-// Component factory: the component is placed in the description's arena (heap without one) and
-// built with the inlined base constructor. Names are guesses.
-#include "game/Component.h"
+// The TextureSwitcher component (type d8726471): gives an image one of several textures. Names are guesses.
+#include "game/ComponentParts.h"
 
-extern u8 G_71017D1EF0[] __asm__("g_71017D1EF0");
-extern "C" void F_7100205460() __asm__("Fn_7100205460");
+extern const u8 kTextureSwitcherVtable[] __asm__("g_71017D1EF0");  // 0x71017D1EF0
+void OnSignal() __asm__("Fn_7100205460");                          // 0x7100205460
 
-void* CreateComponentBBFC90(ComponentCreateDesc* desc);  // 0x7100BBFC90
+struct TextureSwitcherProps {
+    u8 _00[0x18];
+    u32 mNumTextures;  // 0x18
+    u8 _1C[0x28 - 0x1C];
+    u32 mFirstTexture;  // 0x28
+    u8 _2C[0x34 - 0x2C];
+    bool mStartsAlone;  // 0x34
+};
+
+struct alignas(64) TextureSwitcher : Component {
+    TextureSwitcher(ComponentCreateDesc* desc, const TextureSwitcherProps* props)
+        : Component(desc),
+          mListener(this, OnSignal),
+          mTexture(props->mFirstTexture),
+          mNumTextures(props->mNumTextures),
+          mIsStarted(props->mStartsAlone) {
+        vtable = kTextureSwitcherVtable;
+    }
+
+    u8 _38[0x40 - 0x38];
+    ComponentListener mListener;             // 0x40
+    u32 mUnk80[2] = {kNoHandle, kNoHandle};  // 0x80
+    u64 mUnk88 = 0;                          // 0x88
+    u32 mTexture;                            // 0x90
+    u32 mNumTextures;                        // 0x94
+    bool mIsStarted;                         // 0x98
+};
+SIZE_ASSERT(TextureSwitcher, 0xC0);
+
+TextureSwitcher* CreateTextureSwitcher(ComponentCreateDesc* desc)
+    __asm__("_Z21CreateComponentBBFC90P19ComponentCreateDesc");
 
 // 0x7100BBFC90
-void* CreateComponentBBFC90(ComponentCreateDesc* desc) {
-    u64 lVar4;
-    u64* puVar3 = (u64*)ComponentAlloc(desc->arena, 0xc0);
-    new (puVar3) Component(desc);
-    puVar3[8] = (u64)(0);
-    puVar3[9] = (u64)(0);
-    *puVar3 = (u64)(G_71017D1EF0);
-    puVar3[10] = (u64)(0);
-    puVar3[0xb] = (u64)(0);
-    puVar3[0xc] = (u64)(0);
-    puVar3[0xd] = (u64)(puVar3);
-    puVar3[0xe] = (u64)((u64)F_7100205460);
-    puVar3[0xf] = (u64)(0);
-    puVar3[0x10] = (u64)(0xffffffffffffffff);
-    puVar3[0x11] = (u64)(0);
-    lVar4 = puVar3[6];
-    *(u32 *)(puVar3 + 0x12) = *(u32 *)(lVar4 + 0x28);
-    *(u32 *)((s64)puVar3 + 0x94) = *(u32 *)(lVar4 + 0x18);
-    *(u8 *)(puVar3 + 0x13) = *(u8 *)(lVar4 + 0x34);
-    return puVar3;
+TextureSwitcher* CreateTextureSwitcher(ComponentCreateDesc* desc) {
+    void* where = ComponentAlloc(desc->arena, sizeof(TextureSwitcher));
+    return new (where) TextureSwitcher(desc, GetProps<TextureSwitcherProps>(desc));
 }

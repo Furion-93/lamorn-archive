@@ -3,7 +3,7 @@
 // Names are guesses.
 #include "types.h"
 
-struct GridSection8E3784 {
+struct GridSection {
     f32 mStart;  // 0x00
     u8 unk04[4];
     f32 mStep;   // 0x08
@@ -13,16 +13,16 @@ struct GridSection8E3784 {
 struct Grid8E3784 {
     s32 mCount;  // 0x00
     u8 unk04[0x2C];
-    GridSection8E3784* mSections;  // 0x30
+    GridSection* mSections;  // 0x30
 
     f32 NextStep(f32 t, s32 level) const;  // 0x71008E3784
 };
 
 // 0x71008E3784
 f32 Grid8E3784::NextStep(f32 t, s32 level) const {
-    const GridSection8E3784* begin = mSections;
-    const GridSection8E3784* p = begin + mCount;
-    const GridSection8E3784* s = begin;
+    const GridSection* begin = mSections;
+    const GridSection* p = begin + mCount;
+    const GridSection* s = begin;
     while (p != begin) {
         --p;
         if (p->mStart <= t) {

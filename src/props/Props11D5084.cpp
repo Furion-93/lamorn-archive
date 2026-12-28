@@ -4,7 +4,6 @@
 #include "stream/ReadHot.h"
 
 AllocSize Fn_710050CC94(CInputStream& in) __asm__("Fn_710050CC94");
-AllocSize Fn_MeasureValueDescs(CInputStream& in) __asm__("_Z17MeasureValueDescsR12CInputStream");
 
 AllocSize MeasureProps11D5084(CInputStream& in);
 
@@ -20,15 +19,13 @@ AllocSize MeasureProps11D5084(CInputStream& in);
         case 0x3477A6A5:
             r = Fn_710050CC94(in);
             if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+                acc.Add(r);  // fold  // cold
             }
             break;
         case 0x04E1282E:
-            r = Fn_MeasureValueDescs(in);
+            r = MeasureCurve(in);
             if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+                acc.Add(r);  // fold  // cold
             }
             break;
         default:

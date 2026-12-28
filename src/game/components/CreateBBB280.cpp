@@ -1,28 +1,34 @@
-// Component factory: the component is placed in the description's arena (heap without one) and
-// built with the inlined base constructor. Names are guesses.
-#include "game/Component.h"
+// The InputActionListener component (type d616ee8b): waits for an input action of the UI and fires when it comes.
+// Names are guesses.
+#include "game/ComponentParts.h"
 
-extern u8 G_71017D4218[] __asm__("g_71017D4218");
-extern "C" void F_71001100E8() __asm__("Fn_71001100E8");
+extern const u8 kInputActionListenerVtable[] __asm__("g_71017D4218");  // 0x71017D4218
+void OnSignal() __asm__("Fn_71001100E8");                              // 0x71001100E8
 
-void* CreateComponentBBB280(ComponentCreateDesc* desc);  // 0x7100BBB280
+struct InputActionListenerProps {
+    u8 _00[0x28];
+    bool mIsEnabled;  // 0x28
+};
+
+struct alignas(64) InputActionListener : Component {
+    explicit InputActionListener(ComponentCreateDesc* desc) : Component(desc), mListener(this, OnSignal) {
+        vtable = kInputActionListenerVtable;
+    }
+
+    u8 _38[0x40 - 0x38];
+    ComponentListener mListener;  // 0x40
+    u64 mUnk80 = 0;               // 0x80
+    bool mUnk88 = false;          // 0x88
+    bool mUnk89 = false;          // 0x89
+};
+SIZE_ASSERT(InputActionListener, 0xC0);
+
+InputActionListener* CreateInputActionListener(ComponentCreateDesc* desc)
+    __asm__("_Z21CreateComponentBBB280P19ComponentCreateDesc");
 
 // 0x7100BBB280
-void* CreateComponentBBB280(ComponentCreateDesc* desc) {
-    u64* puVar3 = (u64*)ComponentAlloc(desc->arena, 0xc0);
-    *(u8 *)((u64)desc + 0x3c) = *(u8 *)((u64)desc + 0x3c) & *(u8 *)(((u64*)desc)[0xb] + 0x28) ;
-    new (puVar3) Component(desc);
-    *puVar3 = (u64)(G_71017D4218);
-    puVar3[0x10] = (u64)(0);
-    puVar3[8] = (u64)(0);
-    puVar3[9] = (u64)(0);
-    *(u16 *)(puVar3 + 0x11) = 0;
-    puVar3[10] = (u64)(0);
-    puVar3[0xb] = (u64)(0);
-    puVar3[0xc] = (u64)(0);
-    puVar3[0xd] = (u64)(puVar3);
-    puVar3[0xe] = (u64)((u64)F_71001100E8);
-    puVar3[0xf] = (u64)(0);
-    return puVar3;
-    return puVar3;
+InputActionListener* CreateInputActionListener(ComponentCreateDesc* desc) {
+    void* where = ComponentAlloc(desc->arena, sizeof(InputActionListener));
+    desc->flag = desc->flag & GetProps<InputActionListenerProps>(desc)->mIsEnabled;
+    return new (where) InputActionListener(desc);
 }

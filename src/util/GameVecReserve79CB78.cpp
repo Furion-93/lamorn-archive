@@ -6,35 +6,35 @@
 #include "game/EngineServices.h"
 
 // The size argument is passed on without truncation here.
-void* AllocGameMemory79CB78(u64 size, u32 flags, s32 unk, s32* outSize) __asm__("_Z15AllocGameMemoryijiPi");
+void* AllocGameMemory(u64 size, u32 flags, s32 unk, s32* outSize) __asm__("_Z15AllocGameMemoryijiPi");
 
-struct Item79CB78 {
+struct Item {
     u8 mBytes[0x30];
 };
 
-struct GameVec79CB78 {
-    s32 mCount;         // 0x00
-    s32 mCapacity;      // 0x04
-    Item79CB78* mData;  // 0x08
+struct GameVec {
+    s32 mCount;     // 0x00
+    s32 mCapacity;  // 0x04
+    Item* mData;    // 0x08
 };
 
-void ReserveGameVec79CB78(GameVec79CB78* v, u64 capacity);  // 0x710079CB78
+void ReserveGameVec(GameVec* v, u64 capacity) __asm__("_Z20ReserveGameVec79CB78P13GameVec79CB78m");  // 0x710079CB78
 
 // 0x710079CB78
-void ReserveGameVec79CB78(GameVec79CB78* v, u64 capacity) {
+void ReserveGameVec(GameVec* v, u64 capacity) {
     if ((u64)(s64)v->mCapacity >= capacity)
         return;
-    Item79CB78* data = (Item79CB78*)AllocGameMemory79CB78(capacity * sizeof(Item79CB78), 1, 0xF, nullptr);
-    Item79CB78* src = v->mData;
+    Item* data = (Item*)AllocGameMemory(capacity * sizeof(Item), 1, 0xF, nullptr);
+    Item* src = v->mData;
     if (v->mCount != 0) {
-        Item79CB78* dst = data;
-        s64 left = Opaque(v->mCount * (s64)sizeof(Item79CB78));
+        Item* dst = data;
+        s64 left = Opaque(v->mCount * (s64)sizeof(Item));
 #pragma clang loop unroll(disable)
         do {  // hot
-            CopyBytes(dst, src, sizeof(Item79CB78));
+            CopyBytes(dst, src, sizeof(Item));
             ++src;
             ++dst;
-        } while ((left -= sizeof(Item79CB78)) != 0);
+        } while ((left -= sizeof(Item)) != 0);
         src = v->mData;
     }
     FreeGameMemory(src);

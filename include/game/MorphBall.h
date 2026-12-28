@@ -116,17 +116,3 @@ OFFSET_ASSERT(MorphBall, mTrailValues, 0x13A4);
 OFFSET_ASSERT(MorphBall, mStraightTime, 0x13FC);
 OFFSET_ASSERT(MorphBall, mGround, 0x141C);
 OFFSET_ASSERT(MorphBall, mUsesOwnTime, 0x2698);
-
-// a body of the physics (the record behind EntityBase::mLinkHandle)
-struct PhysicsBody {
-    u32 mHandle;  // 0x000
-    u8 _004[0x28 - 4];
-    f64 mPos[3];  // 0x028
-    u8 _040[0x84 - 0x40];
-    AimVec3 mVelocity;  // 0x084
-    AimVec3 mSpin;      // 0x090, the axis it turns around
-    u8 _09C[0x120 - 0x9C];
-    f64 mOrigin[3];  // 0x120, what mPos is relative to
-    u32 mGround;     // 0x138, handle of the body it stands on
-};
-OFFSET_ASSERT(PhysicsBody, mGround, 0x138);

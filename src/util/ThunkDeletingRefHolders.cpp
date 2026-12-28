@@ -5,9 +5,9 @@
 
 extern u8 G_71017E3790[] __asm__("g_71017E3790");
 
-void ThunkDeleteRefHolder1177038(u8* sub);  // 0x7101177038
+void ThunkDeleteRefHolder(u8* sub) __asm__("_Z27ThunkDeleteRefHolder1177038Ph");  // 0x7101177038
 
 // 0x7101177038
-void ThunkDeleteRefHolder1177038(u8* sub) {  // hot
+void ThunkDeleteRefHolder(u8* sub) {  // hot
     ThunkDeletingRefHolder<G_71017E3790>(sub);
 }

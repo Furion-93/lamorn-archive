@@ -4,12 +4,13 @@
 #include "stream/ReadHot.h"
 
 AllocSize Fn_710054C6A4(CInputStream& in) __asm__("Fn_710054C6A4");
-AllocSize Fn_MeasurePeekedArray6E0A00(AllocSize* acc, CInputStream& in, u16 size) __asm__("_Z24MeasurePeekedArray6E0A00P9AllocSizeR12CInputStreamt");
+AllocSize MeasurePeekedArray6E0A00(AllocSize* acc, CInputStream& in, u16 size)
+    __asm__("_Z24MeasurePeekedArray6E0A00P9AllocSizeR12CInputStreamt");
 
-AllocSize Fn_7101248DFC(CInputStream& in) __asm__("Fn_7101248DFC");
+AllocSize MeasureProps1248DFC(CInputStream& in) __asm__("Fn_7101248DFC");
 
 // 0x7101248DFC
-[[gnu::cold]] AllocSize Fn_7101248DFC(CInputStream& in) {  // hot 1000
+[[gnu::cold]] AllocSize MeasureProps1248DFC(CInputStream& in) {  // hot 1000
     AllocSize acc = {1, 0};
     AllocSize r;
     AllocSize sum;
@@ -19,7 +20,7 @@ AllocSize Fn_7101248DFC(CInputStream& in) __asm__("Fn_7101248DFC");
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0x904CCA86:
-            acc = Fn_MeasurePeekedArray6E0A00(&acc, in, size);  // count 10000
+            acc = MeasurePeekedArray6E0A00(&acc, in, size);  // count 10000
             break;  // count 10000
         case 0x13044DDB:
             r = Fn_710054C6A4(in);  // count 10000

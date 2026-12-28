@@ -1,9 +1,9 @@
 // Constructor of an object with two members built by 0x710043E9AC. Names are guesses.
 #include "types.h"
 
-void InitMember43E9AC(void* self) __asm__("Fn_710043E9AC");
+void InitMember(void* self) __asm__("Fn_710043E9AC");
 
-extern const void* const kPairVtable12FA444[];  // 0x7101819B68
+extern const void* const kPairVtable[] __asm__("kPairVtable12FA444");  // 0x7101819B68
 
 struct Pair12FA444 {
     const void* mVtable;
@@ -16,8 +16,8 @@ struct Pair12FA444 {
 
 // 0x71012FA444
 Pair12FA444::Pair12FA444() {
-    mVtable = kPairVtable12FA444;
-    InitMember43E9AC(&mFirst);
-    InitMember43E9AC(&mSecond);
+    mVtable = kPairVtable;
+    InitMember(&mFirst);
+    InitMember(&mSecond);
     mFlags = 0;
 }

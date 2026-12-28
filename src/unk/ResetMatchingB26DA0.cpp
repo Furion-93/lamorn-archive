@@ -1,7 +1,7 @@
 // Calls a reset on every listed object whose descriptor id matches. Names are guesses.
 #include "types.h"
 
-struct DescB26DA0 {
+struct Desc {
     u32 mId;
 };
 
@@ -40,26 +40,26 @@ struct ObjB26DA0 {
     virtual void vF8();
     virtual void v100();
     virtual void v108();
-    virtual DescB26DA0* GetDesc();  // +0x110
+    virtual Desc* GetDesc();  // +0x110
 };
 
-struct EntryB26DA0 {
+struct Entry {
     ObjB26DA0* mObj;
     u64 mUnk08;
 };
 
-struct ListB26DA0 {
+struct List {
     u8 mUnk00[0xA0];
-    s32 mCount;            // 0xA0
-    EntryB26DA0* mEntries; // 0xA8
+    s32 mCount;       // 0xA0
+    Entry* mEntries;  // 0xA8
 };
 
-void ResetMatchingB26DA0(ListB26DA0* list, const u32* id);  // 0x7100B26DA0
+void ResetMatching(List* list, const u32* id) __asm__("_Z19ResetMatchingB26DA0P10ListB26DA0PKj");  // 0x7100B26DA0
 
 // 0x7100B26DA0
-void ResetMatchingB26DA0(ListB26DA0* list, const u32* id) {
+void ResetMatching(List* list, const u32* id) {
 #pragma nounroll
-    for (EntryB26DA0 *it = list->mEntries, *end = it + list->mCount; it != end; ++it)
+    for (Entry *it = list->mEntries, *end = it + list->mCount; it != end; ++it)
         if (it->mObj->GetDesc()->mId == *id)  // count 100000
             it->mObj->Reset(0);
 }

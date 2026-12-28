@@ -18,7 +18,7 @@ LinkNodeIter LinkOwner881FE0::Append(const LinkItem* item) {  // hot
     return NewLinkNodePushBack<G_71013B3A56, G_710180CAE8, false>(&mNodes, item);  // inline NewLinkNodePushBack
 }
 
-struct LinkOwnerC2C5A4 {
+struct LinkOwner {
     u8 _000[0x38];
     ListRaw16 mNodes;  // 0x38
 
@@ -26,6 +26,6 @@ struct LinkOwnerC2C5A4 {
 };
 
 // 0x7100C2C5A4
-LinkNodeIter LinkOwnerC2C5A4::Append(const LinkItem* item) {  // hot
+LinkNodeIter LinkOwner::Append(const LinkItem* item) {  // hot
     return NewLinkNodePushBack<G_71013B3A56, G_71017D1718, false>(&mNodes, item);  // inline NewLinkNodePushBack
 }

@@ -100,7 +100,7 @@ void ReleaseInlineKeyRefs(InlineKeyRefs* a) {  // hot
 }
 
 // --- six empty pairs ({0, gNullResource}), the shared object reached through the GOT (relaxed)
-extern ENGINE_API RefCounted gNullResourceLocal4E1470 __asm__("g_7101825338");
+extern ENGINE_API RefCounted gNullResourceLocal __asm__("g_7101825338");
 
 struct KeyRefSix4E1470 {
     KeyRef mPairs[6];
@@ -110,7 +110,7 @@ struct KeyRefSix4E1470 {
 
 // 0x71004E1470
 KeyRefSix4E1470::KeyRefSix4E1470() {
-    RefCounted* null = &gNullResourceLocal4E1470;
+    RefCounted* null = &gNullResourceLocal;
     for (s32 i = 0; i < 6; ++i) {
         mPairs[i].mKey = 0;
         mPairs[i].mRef = null;
@@ -142,11 +142,11 @@ struct KeyRefRecord28AC3C {
     return *this;
 }
 
-void FreeKeyRefArrayHeap6BC140(KeyRefArray* a);  // 0x71006BC140
+void FreeKeyRefArrayHeap(KeyRefArray* a) __asm__("_Z25FreeKeyRefArrayHeap6BC140P11KeyRefArray");  // 0x71006BC140
 
 // the same as FreeKeyRefArray, the buffer freed through its owning heap
 // 0x71006BC140
-void FreeKeyRefArrayHeap6BC140(KeyRefArray* a) {  // hot
+void FreeKeyRefArrayHeap(KeyRefArray* a) {  // hot
     KeyRef* data = a->mData;
     if (a->mCount != 0) {
 #pragma nounroll

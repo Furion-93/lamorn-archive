@@ -2,7 +2,7 @@
 #include "types.h"
 #include "util/RawMemory.h"
 
-u64 Fn_710042FD18() __asm__("Fn_710042FD18");
+u64 Fn_710042FD18(void*) __asm__("Fn_710042FD18");
 u64 HandleICTV(void*) __asm__("Fn_71005072C4");
 u64 HandleACTV(void*) __asm__("Fn_7100507A34");
 u64 ActivateObject3C29A0(void*) __asm__("_Z20ActivateObject3C29A0P23ActivatableObject3C29A0PvS1_");
@@ -15,7 +15,7 @@ struct ObjC2791C {
     u8 mUnk98;  // 0x98
 };
 
-void InitC2791C(ObjC2791C* self, u64 a1, u8* a2);
+void InitC2791C(ObjC2791C* self, u64 a1, u8* a2) __asm__("_Z10InitC2791CP9ObjC2791CmPh");
 
 // 0x7100C2791C
 void InitC2791C(ObjC2791C* self, u64 a1, u8* a2) {
@@ -39,12 +39,12 @@ void InitC2791C(ObjC2791C* self, u64 a1, u8* a2) {
         case 0x5844454C:  // 'XDEL'
             break;
         default:  // cold
-            Fn_710042FD18();  // cold
+            Fn_710042FD18(self);  // cold
             return;  // cold
     }
-        u64 v1 = self->mUnk48;
-    if (v1 != 0) {
-        ((u64 (*)(u64, void*))VtableEntry(v1, 0x8))(v1, (u8*)self + 0x40);
+    u64 v3 = self->mUnk48;
+    if (v3 != 0) {
+        ((u64 (*)(u64, void*))VtableEntry(v3, 0x8))(v3, (u8*)self + 0x40);
     }
     self->mUnk48 = 0;
 }

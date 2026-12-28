@@ -107,7 +107,7 @@ void MoveChildren(Spawner* self, EntityWorld* world, GrowingHandles* spawned) __
 [[gnu::always_inline]] static inline void AddRoot(HandleSet* roots, const GrowingHandles* spawned, EntityWorld* world,
                                                   SpawnedEntity* entity) {
     while (entity) {
-        u32 parent = FindLinkedTarget((CEntityComponent*)entity, (World*)((u8*)world + 0x38), kLinkParent);
+        u32 parent = FindLinkedTarget((CEntityComponent*)entity, (World*)world->mObjectTable, kLinkParent);
         if (Contains(roots->mData, roots->mData + roots->mCount, parent))
             return;
         if (!Contains(spawned->mData, spawned->mData + spawned->mCount, parent)) {

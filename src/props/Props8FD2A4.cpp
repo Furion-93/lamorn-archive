@@ -5,12 +5,13 @@
 
 AllocSize Fn_7100477480(CInputStream& in) __asm__("Fn_7100477480");
 AllocSize Fn_71007C5680(AllocSize* acc, CInputStream& in, u16 size) __asm__("Fn_71007C5680");
-void Fn_MeasureElemArrayInline(AllocSize* acc, CInputStream& in) __asm__("_Z22MeasureElemArrayInlineP9AllocSizeR12CInputStream");
+void MeasureElemArrayInline(AllocSize* acc, CInputStream& in)
+    __asm__("_Z22MeasureElemArrayInlineP9AllocSizeR12CInputStream");
 
-AllocSize Fn_71008FD2A4(CInputStream& in) __asm__("Fn_71008FD2A4");
+AllocSize MeasureProps8FD2A4(CInputStream& in) __asm__("Fn_71008FD2A4");
 
 // 0x71008FD2A4
-AllocSize Fn_71008FD2A4(CInputStream& in) {
+AllocSize MeasureProps8FD2A4(CInputStream& in) {
     AllocSize acc = {1, 0};
     AllocSize r;
     AllocSize sum;
@@ -34,7 +35,7 @@ AllocSize Fn_71008FD2A4(CInputStream& in) {
             acc = sum;
             break;
         case 0x921BA633:
-            Fn_MeasureElemArrayInline(&acc, in);
+            MeasureElemArrayInline(&acc, in);
             break;
         default:
             in.Skip(size);

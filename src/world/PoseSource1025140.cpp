@@ -57,7 +57,7 @@ EntityPlacement ResolvePlace(const PlaceComponent* self, u8* world,
                              const PlaceSource* src) {  // hot
     EntityPlacement r;
     u32 id;
-    const PlacedEntity* obj;
+    const PlacedEntity* obj = nullptr;
     switch (self->mProps->mMode) {
     case PlaceProps::kOwn:
         id = self->mId;
@@ -66,22 +66,19 @@ EntityPlacement ResolvePlace(const PlaceComponent* self, u8* world,
         break;
     case PlaceProps::kOther:
         obj = FindAliveEntity((EntityTable*)(world + 0x38), src->mHandle);  // cold
-        if (obj == nullptr)
-            goto fallback;
-        id = src->mHandle;       // cold
+        id = src->mHandle;  // cold
         __asm__("" : "+r"(id));  // cold
-        break;                   // cold
+        break;  // cold
     default:
-        goto fallback;
+        break;
     }
-    {
+    if (obj) {
         const EntityPlace* h = obj->mPlace;
         r.mId = id;
         r.mMatrix.mValid = 1;
         CopyBytes(&r.mMatrix.mMatrix, h->mMatrix, sizeof(Matrix34));
+        return r;
     }
-    return r;
-fallback:
     r.mId = src->mId;                                                            // cold
     r.mMatrix.mValid = src->mMatrix.mValid;                                      // cold
     if (r.mMatrix.mValid)                                                        // cold

@@ -4,8 +4,8 @@
 #include "stream/ReadHot.h"
 
 AllocSize Fn_71011DC210(CInputStream& in) __asm__("Fn_71011DC210");
-AllocSize Fn_71011DC4F8(CInputStream& in) __asm__("Fn_71011DC4F8");
-AllocSize Fn_71011DC700(CInputStream& in) __asm__("Fn_71011DC700");
+AllocSize MeasureProps11DC4F8(CInputStream& in) __asm__("Fn_71011DC4F8");
+AllocSize MeasureProps11DC700(CInputStream& in) __asm__("Fn_71011DC700");
 AllocSize Fn_71011DC96C(CInputStream& in) __asm__("Fn_71011DC96C");
 AllocSize Fn_71011DCC24(CInputStream& in) __asm__("Fn_71011DCC24");
 
@@ -22,7 +22,7 @@ AllocSize MeasureProps11DBFB8(CInputStream& in);
         u16 size = in.ReadShort();  // count 64
         switch (id) {  // count 64
         case 0x03E33F4B:
-            r = Fn_71011DC700(in);  // count 1000
+            r = MeasureProps11DC700(in);  // count 1000
             sum.mAlign = acc.mAlign;  // count 1000
             if (r.mSize != 0) {  // count 1000
                 sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold  // cold
@@ -66,7 +66,7 @@ AllocSize MeasureProps11DBFB8(CInputStream& in);
             acc = sum;  // count 1000
             break;  // count 1000
         case 0xA57AB877:
-            r = Fn_71011DC4F8(in);  // count 1000
+            r = MeasureProps11DC4F8(in);  // count 1000
             sum.mAlign = acc.mAlign;  // count 1000
             if (r.mSize != 0) {  // count 1000
                 sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold  // cold

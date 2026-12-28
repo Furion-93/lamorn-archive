@@ -1,18 +1,24 @@
-// Deleting destructor (D0) of a component with an array of owning pointers (count +0x38, heap buffer
-// +0x40): each set pointer is cleared and deleted, the buffer freed, then ~Component and the free of
-// the object (ComponentBufDtor.h). 3 identical copies (D). Names are guesses.
+// Deleting destructors (D0) of four components: what the component owns goes first, then ~Component and the free of the
+// object (ComponentBufDtor.h). Three identical copies of each of the first three are in the game (D). Names are
+// guesses.
 #include "game/components/ComponentBufDtor.h"
 
-struct OwnedPtrArrayF437CC {
+[[gnu::always_inline]] static inline void*& PointerAt(Component* self, u64 offset) {
+    return *(void**)((u8*)self + offset);
+}
+
+// an array of pointers that own their objects
+struct OwnedPtrArray {
     s32 mCount;                      // 0x38
     u8 _3C[4];
     ComponentOwnedObject** mData;    // 0x40
 };
 
-void DeletingComponentF437CC(Component* self) __asm__("Fn_7100F437CC");
+void DeleteWithPointerArray(Component* self) __asm__("Fn_7100F437CC");
+
 // 0x7100F437CC
-void DeletingComponentF437CC(Component* self) { // hot
-    OwnedPtrArrayF437CC* a = (OwnedPtrArrayF437CC*)((u8*)self + 0x38);
+void DeleteWithPointerArray(Component* self) { // hot
+    OwnedPtrArray* a = (OwnedPtrArray*)((u8*)self + 0x38);
     ComponentOwnedObject** data = a->mData;
     if (s32 n = a->mCount) {
 #pragma clang loop unroll(disable)
@@ -29,20 +35,22 @@ void DeletingComponentF437CC(Component* self) { // hot
     ComponentBufDtorSelf(self);
 }
 
-// --- with two heap buffers (+0x50, +0x40) instead of the array; 3 identical copies (D)
-void DeletingComponentF0AFF0(Component* self) __asm__("Fn_7100F0AFF0");
+// two heap buffers
+void DeleteWithTwoBuffers(Component* self) __asm__("Fn_7100F0AFF0");
+
 // 0x7100F0AFF0
-void DeletingComponentF0AFF0(Component* self) { // hot
-    ComponentBufDtorFree(*(void**)((u8*)self + 0x50));
-    ComponentBufDtorFree(*(void**)((u8*)self + 0x40));
+void DeleteWithTwoBuffers(Component* self) { // hot
+    ComponentBufDtorFree(PointerAt(self, 0x50));
+    ComponentBufDtorFree(PointerAt(self, 0x40));
     ((ComponentBufDtorLayoutW*)self)->~ComponentBufDtorLayoutW();
     ComponentBufDtorSelf(self);
 }
 
-// --- with an owning pointer (+0x80) and a type-erased callable (+0x40); 3 identical copies (D)
-void DeletingComponentF66184(Component* self) __asm__("Fn_7100F66184");
+// an object and a callback
+void DeleteWithObjectAndCallback(Component* self) __asm__("Fn_7100F66184");
+
 // 0x7100F66184
-void DeletingComponentF66184(Component* self) { // hot
+void DeleteWithObjectAndCallback(Component* self) { // hot
     ComponentOwnedObject** p = (ComponentOwnedObject**)((u8*)self + 0x80);
     if (ComponentOwnedObject* obj = *p) {
         *p = nullptr;  // warm 200
@@ -53,12 +61,13 @@ void DeletingComponentF66184(Component* self) { // hot
     ComponentBufDtorSelf(self);
 }
 
-// --- the same with the first buffer at +0x2E0
-void DeletingComponent123A448(Component* self) __asm__("_Z11Init123A448P10Obj123A448");
+// two heap buffers, the first further back
+void DeleteWithTwoBuffersB(Component* self) __asm__("_Z11Init123A448P10Obj123A448");
+
 // 0x710123A448
-void DeletingComponent123A448(Component* self) { // hot
-    ComponentBufDtorFree(*(void**)((u8*)self + 0x2E0));
-    ComponentBufDtorFree(*(void**)((u8*)self + 0x40));
+void DeleteWithTwoBuffersB(Component* self) { // hot
+    ComponentBufDtorFree(PointerAt(self, 0x2E0));
+    ComponentBufDtorFree(PointerAt(self, 0x40));
     ((ComponentBufDtorLayoutW*)self)->~ComponentBufDtorLayoutW();
     ComponentBufDtorSelf(self);
 }

@@ -6,40 +6,40 @@
 
 extern ENGINE_API RefCounted g_7101825338;  // gNullResource, addressed directly
 
-struct Item367D1C {
+struct Item {
     u8 _00[8];
     u32 mId;  // 0x08
 };
 
-struct Handle367D1C {
-    Item367D1C* mObj;
+struct Handle {
+    Item* mObj;
     RefCounted* mRef;
 
-    Handle367D1C() : mObj(nullptr), mRef(&g_7101825338) { mRef->AddRef(); }  // inline-cold
-    Handle367D1C(const Handle367D1C& o) : mObj(o.mObj), mRef(o.mRef) { mRef->AddRef(); }
-    ~Handle367D1C() {
+    Handle() : mObj(nullptr), mRef(&g_7101825338) { mRef->AddRef(); }  // inline-cold
+    Handle(const Handle& o) : mObj(o.mObj), mRef(o.mRef) { mRef->AddRef(); }
+    ~Handle() {
         if (__atomic_sub_fetch(&mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
             mRef->Destroy();  // inline-cold
     }
 };
 
-struct Owner367D1C {
+struct Owner {
     u8 _00[0xE8];
-    s32 mCount;            // 0xE8
-    Handle367D1C* mData;   // 0xF0
+    s32 mCount;     // 0xE8
+    Handle* mData;  // 0xF0
 };
 
-Handle367D1C FindById367D1C(Owner367D1C* self, u32 id) __asm__("fn_7100367D1C");
+Handle FindById(Owner* self, u32 id) __asm__("fn_7100367D1C");
 
 // 0x7100367D1C
-Handle367D1C FindById367D1C(Owner367D1C* self, u32 id) {  // hot 10000
-    Handle367D1C* it = self->mData;
-    for (Handle367D1C* end = it + self->mCount; it != end; ++it) {
-        Handle367D1C h = *it;
+Handle FindById(Owner* self, u32 id) {  // hot 10000
+    Handle* it = self->mData;
+    for (Handle* end = it + self->mCount; it != end; ++it) {
+        Handle h = *it;
         if (h.mObj->mId == id)
             break;
-    }  // inline ~Handle367D1C
+    }  // inline ~Handle
     if (it == self->mData + self->mCount)
-        return Handle367D1C();  // inline Handle367D1C
+        return Handle();  // inline Handle
     return *it;
 }

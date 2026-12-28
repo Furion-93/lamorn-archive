@@ -1,62 +1,16 @@
-// Ray against a triangle mesh with a bounding volume tree: nodes whose box the ray (clipped to its
-// current length) crosses are pushed on a local stack; leaf triangles are tested with Moller-Trumbore
-// (or, with the custom flag, by RayTriangleB6DC90). A hit shortens the ray and sets its end point,
-// the hit length, the unit normal facing the ray and whether the triangle faced away. Returns 2 on a
-// hit, else 0. Names are guesses.
+// The nearest triangle of a mesh that a ray hits. The boxes of the mesh's tree lead to the triangles; each hit shortens
+// the ray to its distance, so that only nearer ones count after it. The normal is turned towards the start of the ray;
+// isBackSide tells that it faced away. Moller-Trumbore, or another test when it is asked for. Names are guesses.
 #include <arm_neon.h>
 
-#include "audio/AudioVec.h"
+#include "physics/CollisionMesh.h"
+#include "physics/Raycast.h"
 
-typedef f32 F4B6D770 __attribute__((ext_vector_type(4), aligned(4)));
+// the same test, but the triangle counts from one side only (a guess)
+u32 HitTriangle(Segment* ray, AudioVec3* a, AudioVec3* b, AudioVec3* c, AudioVec3* normal,
+                f32* distance) __asm__("_Z10InitB6DC90P9ObjB6DC90PhS1_S1_S1_S1_");  // 0x7100B6DC90
 
-struct RayB6D770 {
-    AudioVec3 mOrigin;  // 0x00
-    AudioVec3 mEnd;     // 0x0C
-    AudioVec3 mDelta;   // 0x18
-    AudioVec3 mDir;     // 0x24
-    f32 mLength;        // 0x30
-};
-
-struct BvhNodeB6D770 {
-    f32 mMin[3];    // 0x00
-    f32 mMax[3];    // 0x0C
-    s32 mFirst;     // 0x18
-    u16 mCount;     // 0x1C
-    u16 mType;      // 0x1E, 0: inner, 1: leaf
-};
-
-struct MeshTriB6D770 {
-    s32 mVerts[3];  // 0x00
-    s16 mMaterial;  // 0x0C
-};
-
-struct MaterialB6D770 {
-    u64 mA;  // 0x00
-    u64 mB;  // 0x08
-    u32 mC;  // 0x10
-};
-
-struct MeshB6D770 {
-    u8 mUnk0[0x10];
-    const AudioVec3* mVerts;     // 0x10
-    u8 mUnk18[8];
-    const MeshTriB6D770* mTris;  // 0x20
-    u8 mUnk28[8];
-    const BvhNodeB6D770* mNodes; // 0x30
-    u8 mUnk38[8];
-    const MaterialB6D770* mMats; // 0x40
-};
-
-struct TriangleB6D770 {
-    AudioVec3 mV[3];           // 0x00
-    MaterialB6D770 mMaterial;  // 0x28
-};
-
-struct ObjB6DC90;
-u32 RayTriangleB6DC90(RayB6D770* ray, AudioVec3* v0, AudioVec3* v1, AudioVec3* v2, AudioVec3* normal, f32* t)
-    __asm__("_Z10InitB6DC90P9ObjB6DC90PhS1_S1_S1_S1_");  // 0x7100B6DC90
-
-struct NodeStackB6D770 {
+struct NodeStack {
     s32 mCount;
     s32 mItems[512];
 };
@@ -78,27 +32,29 @@ static inline f32 Dot(const AudioVec3& a, const AudioVec3& b) {
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }
 
-u32 RayMeshB6D770(RayB6D770* ray, const MeshB6D770* mesh, bool custom, AudioVec3* normal, f32* t, bool* back);  // 0x7100B6D770
+u32 CastAgainstMesh(Segment* ray, const CollisionMesh* mesh, bool usesOtherTest, AudioVec3* normal, f32* distance,
+                    bool* isBackSide) __asm__("_Z13RayMeshB6D770P9RayB6D770PK10MeshB6D770bP9AudioVec3PfPb");
 
 // M: 0x4FC vs 0x514 bytes; equiv REAL-EQUAL (tools/synth/RayMeshB6D770.py, MP4_EQUIV_INTRET=1)
 // 0x7100B6D770
-u32 RayMeshB6D770(RayB6D770* ray, const MeshB6D770* mesh, bool custom, AudioVec3* normal, f32* t, bool* back) {
-    u32 result = 0;
-    *back = false;
-    NodeStackB6D770 stack;
+u32 CastAgainstMesh(Segment* ray, const CollisionMesh* mesh, bool usesOtherTest, AudioVec3* normal, f32* distance,
+                    bool* isBackSide) {
+    u32 result = SegmentHit::kNone;
+    *isBackSide = false;
+    NodeStack stack;
     stack.mCount = 1;
     stack.mItems[0] = 0;
     do {
         s32 top = --stack.mCount;
-        const BvhNodeB6D770* node = &mesh->mNodes[stack.mItems[top]];
-        if (node->mType == 0) {
+        const MeshNode* node = &mesh->mNodes[stack.mItems[top]];
+        if (node->mKind == MeshNode::kInner) {
             if (node->mCount == 0)
                 continue;
             float32x4_t dir = vld1q_f32(&ray->mDir.x);
             float32x4_t inv = Recip4(dir);
             for (s64 i = node->mFirst; i < node->mFirst + node->mCount; i++) {
-                const BvhNodeB6D770* child = &mesh->mNodes[i];
-                float32x4_t org = vld1q_f32(&ray->mOrigin.x);
+                const MeshNode* child = &mesh->mNodes[i];
+                float32x4_t org = vld1q_f32(&ray->mStart.x);
                 float32x4_t lo = vld1q_f32(child->mMin);
                 float32x4_t hi = vcombine_f32(vld1_f32(child->mMax), vcreate_f32((u64) * (const u32*)&child->mMax[2]));
                 lo = vmulq_f32(inv, vsubq_f32(lo, org));
@@ -114,29 +70,30 @@ u32 RayMeshB6D770(RayB6D770* ray, const MeshB6D770* mesh, bool custom, AudioVec3
                 if (vget_lane_u32(vcge_f32(b, a), 0) & 1)
                     stack.mItems[stack.mCount++] = (s32)i;
             }
-        } else if (node->mType == 1) {
+        } else if (node->mKind == MeshNode::kLeaf) {
             if (node->mCount == 0)
                 continue;
             for (s64 i = node->mFirst; i < node->mFirst + node->mCount; i++) {
-                const MeshTriB6D770* tri = &mesh->mTris[i];
-                TriangleB6D770 tr;
-                tr.mV[0] = mesh->mVerts[tri->mVerts[0]];
-                tr.mV[1] = mesh->mVerts[tri->mVerts[1]];
-                tr.mV[2] = mesh->mVerts[tri->mVerts[2]];
-                tr.mMaterial = mesh->mMats[tri->mMaterial];
-                if (custom) {
-                    if (RayTriangleB6DC90(ray, &tr.mV[0], &tr.mV[1], &tr.mV[2], normal, t) != 2)
+                const MeshTriangle* source = &mesh->mTriangles[i];
+                SurfaceTriangle triangle;
+                triangle.mCorners[0] = mesh->mVertices[source->mVertices[0]];
+                triangle.mCorners[1] = mesh->mVertices[source->mVertices[1]];
+                triangle.mCorners[2] = mesh->mVertices[source->mVertices[2]];
+                triangle.mSurface = mesh->mSurfaces[source->mSurface];
+                if (usesOtherTest) {
+                    if (HitTriangle(ray, &triangle.mCorners[0], &triangle.mCorners[1], &triangle.mCorners[2], normal,
+                                    distance) != SegmentHit::kHit)
                         continue;
                 } else {
-                    AudioVec3 e1 = Sub(tr.mV[1], tr.mV[0]);
-                    AudioVec3 e2 = Sub(tr.mV[2], tr.mV[0]);
+                    AudioVec3 e1 = Sub(triangle.mCorners[1], triangle.mCorners[0]);
+                    AudioVec3 e2 = Sub(triangle.mCorners[2], triangle.mCorners[0]);
                     AudioVec3 d = ray->mDir;
                     AudioVec3 p = Cross(d, e2);
                     f32 det = Dot(e1, p);
                     if (det > -0x1.4p-20f && det < 0x1.4p-20f)
                         continue;
                     f32 inv = 1.0f / det;
-                    AudioVec3 s = Sub(ray->mOrigin, tr.mV[0]);
+                    AudioVec3 s = Sub(ray->mStart, triangle.mCorners[0]);
                     f32 u = inv * Dot(s, p);
                     if (u < 0.0f || u > 1.0f)
                         continue;
@@ -147,20 +104,20 @@ u32 RayMeshB6D770(RayB6D770* ray, const MeshB6D770* mesh, bool custom, AudioVec3
                     f32 h = inv * Dot(e2, q);
                     if (h < 0.0f || h > ray->mLength)
                         continue;
-                    *t = h;
+                    *distance = h;
                     AudioVec3 n = Cross(e1, e2);
                     *normal = CanNormalize(n) ? NormalizedInline(n) : AudioVec3{0.0f, 0.0f, 0.0f};
                     bool away = Dot(*normal, ray->mDir) > 0.0f;
-                    *back = away;
+                    *isBackSide = away;
                     if (away)
                         *normal = {-normal->x, -normal->y, -normal->z};
                     else
                         *normal = {normal->x, normal->y, normal->z};
                 }
-                result = 2;
-                f32 len = *t;
+                result = SegmentHit::kHit;
+                f32 len = *distance;
                 ray->mLength = len;
-                AudioVec3 o = ray->mOrigin;
+                AudioVec3 o = ray->mStart;
                 AudioVec3 step = {len * ray->mDir.x, len * ray->mDir.y, len * ray->mDir.z};
                 AudioVec3 end = {o.x + step.x, o.y + step.y, o.z + step.z};
                 ray->mEnd = end;

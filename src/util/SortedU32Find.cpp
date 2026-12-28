@@ -51,7 +51,7 @@ const u32* FindSortedU32_1DFA80(const u32* first, const u32* last, const u32* ke
 }
 
 // --- a sorted key array with a parallel value array: the flag byte of the key's value
-struct FlagValue4A6B10 {
+struct FlagValue {
     u8 unk00[6];
     u8 mFlag;  // 0x06
     u8 unk07;
@@ -61,7 +61,7 @@ struct SortedFlagMap4A6B10 {
     s32 mCount;               // 0x00
     u32* mKeys;               // 0x08
     u8 unk10[8];
-    FlagValue4A6B10* mValues;  // 0x18
+    FlagValue* mValues;  // 0x18
 
     bool GetFlag(const u32* key) const;  // 0x71004A6B10
 };

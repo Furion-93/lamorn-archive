@@ -3,13 +3,13 @@
 #include "main/Module.h"
 #include "util/RefCounted.h"
 
-struct Cleared658DE4 {
+struct Cleared {
     u8 mBytes[0x68];
-    Cleared658DE4() { FillBytes(mBytes, 0, sizeof(mBytes)); }
+    Cleared() { FillBytes(mBytes, 0, sizeof(mBytes)); }
 };
 
 struct RefHolder658DE4 {
-    Cleared658DE4 m00;      // 0x00
+    Cleared m00;            // 0x00
     TRef<RefCounted> mRef;  // 0x68
     u32 mLimit;             // 0x70
     u32 mStep;              // 0x74

@@ -6,6 +6,8 @@
 #include <functional>
 #include <string>
 
+#include "port/BikeTune.h"
+#include "port/DayTime.h"
 #include "port/Weather.h"
 
 struct NVNdevice;
@@ -53,8 +55,21 @@ struct WeatherView {  // y is up; the ray of a pixel at x, y (-1..1) is right * 
     float depthA, depthB;  // of the projection: [10] and [11]
 };
 void DrawWeather(NVNcommandBuffer* commands, const WeatherView& view, const weather::Shown& shown);
+// The time of day (port/DayTime.h) over the same picture, before the weather
+void DrawSky(NVNcommandBuffer* commands, const WeatherView& view, const daytime::Sky& sky);
+// The trail of light behind the bike over the same picture (port/BikeTune.h)
+void DrawTrail(NVNcommandBuffer* commands, const WeatherView& view, const biketune::TrailPoint* points, int count, uint32_t rgb, float wide = 1);
+// The gradients the bike glows with (src/nvn/Ramps.cpp): in this colour, 0..1 each; null: as the game has it. How many of its textures are there
+int PaintRamps(const float* rgb);
 // "Light Shafts" over the same picture. sun: the direction to it, of length 1
 void DrawLightShafts(NVNcommandBuffer* commands, const WeatherView& view, const float sun[3], float strength);
+struct Mood {  // the rest room of the boss rush
+    float room[3] = {1, 1, 1}, amount = 0;  // all of it towards this colour, 0..1
+    float door[3] = {1, 1, 1}, reach = 1;   // the door in this one, and so far (meters) it shines
+    float place[3] = {}, side[2] = {1, 0};  // the middle of the door in the world, and the way along its wall (x, z), of length 1
+    float half[3] = {};                     // half of its width, height and depth
+};
+void DrawMood(NVNcommandBuffer* commands, const WeatherView& view, const Mood& mood);
 // "Ambient Occlusion", "Reflections": the camera of the world in this image; the next one is drawn with it
 void SetWorldCamera(NVNcommandBuffer* commands, const WeatherView& view);
 // For a pass that draws a whole texture over its target while the picture fills only the corner at 0, 0 of that texture, 1/x of its
@@ -174,6 +189,7 @@ struct HitchFrame {
 // people and buildings, so the last complete picture stays on the screen for a moment instead (HoldPicture in NvnGl.cpp).
 void MenuOpen(bool open);     // the game, in every image: the pause menu or the map hides the world
 void SceneRuns();             // the game, in every image of a cutscene
+void HidePicture(int ms);     // black for so long in place of the game's picture; what the port draws on it stays
 uint64_t PicturesHeld();      // so far
 void SetSlowCompile(int ms);  // tests: the driver takes that long for each shader (Vulkan)
 void SetHitchLog(double ms);  // tests: 0 off; the next present starts the clock

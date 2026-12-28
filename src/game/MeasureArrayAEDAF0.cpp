@@ -2,18 +2,19 @@
 // {alignment, size} layout, then skips the given byte count. Names are guesses.
 #include "game/InputStream.h"
 
-u32 PeekLongAEDB68(CInputStream* s);  // 0x7100AEDB68
+u32 PeekLong(CInputStream* s) __asm__("_Z14PeekLongAEDB68P12CInputStream");  // 0x7100AEDB68
 
-struct LayoutAEDAF0 {
+struct Layout {
     u64 mAlign;
     u64 mSize;
 };
 
-LayoutAEDAF0 MeasureArrayAEDAF0(LayoutAEDAF0* layout, CInputStream* in, u16 skip);  // 0x7100AEDAF0
+Layout MeasureArray(Layout* layout, CInputStream* in, u16 skip)
+    __asm__("_Z18MeasureArrayAEDAF0P12LayoutAEDAF0P12CInputStreamt");  // 0x7100AEDAF0
 
 // 0x7100AEDAF0
-LayoutAEDAF0 MeasureArrayAEDAF0(LayoutAEDAF0* layout, CInputStream* in, u16 skip) {  // hot
-    u32 count = PeekLongAEDB68(in);
+Layout MeasureArray(Layout* layout, CInputStream* in, u16 skip) {  // hot
+    u32 count = PeekLong(in);
     u64 align = layout->mAlign;
     u64 size;
     if (count) {

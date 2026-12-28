@@ -44,7 +44,7 @@ enum class ShowChange : u32 {
     kBelowMaximum = 2,  // not once the variable is full
 };
 
-struct DisplayLinks6F4EE4 {
+struct DisplayLinks {
     u8 _00[0x20];
     const KeyValueLists703620* mLinks;  // 0x20
 };
@@ -64,7 +64,7 @@ void AddToVariable(GameVariableTable* variables, u8* world, const GameVariableRe
     } else if (show != ShowChange::kAlways) {
         return;
     }
-    const KeyValueLists703620* links = (*(DisplayLinks6F4EE4**)(world + 0x6F0268))->mLinks;  // cold
+    const KeyValueLists703620* links = (*(DisplayLinks**)(world + 0x6F0268))->mLinks;  // cold
     if (!links)                                                                             // cold
         return;                                                                             // cold
     void* table = world + 0x38;                                                             // cold

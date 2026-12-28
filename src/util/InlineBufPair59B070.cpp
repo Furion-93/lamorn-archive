@@ -3,7 +3,7 @@
 #include "util/RefCounted.h"
 #include "util/String.h"
 
-struct InlineBufFree59B070 {
+struct InlineBufFree {
     u64 unk00;
     void* mPtr;     // 0x08
     u64 unk10;
@@ -12,8 +12,8 @@ struct InlineBufFree59B070 {
 
 struct BufPair59B070 {
     u8 unk00[0x20];
-    InlineBufFree59B070 m20;  // 0x20
-    InlineBufFree59B070 m40;  // 0x40
+    InlineBufFree m20;  // 0x20
+    InlineBufFree m40;  // 0x40
 
     ~BufPair59B070();  // 0x710059B070
 };
@@ -35,8 +35,8 @@ BufPair59B070::~BufPair59B070() {  // hot
 
 struct RefBuf840088 {
     u8 unk00[0x30];
-    TRef<RefCounted> mRef;      // 0x30
-    InlineBufFree59B070 mBuf;   // 0x38
+    TRef<RefCounted> mRef;  // 0x30
+    InlineBufFree mBuf;     // 0x38
 
     ~RefBuf840088();  // 0x7100840088
 };

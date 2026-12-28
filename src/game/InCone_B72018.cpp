@@ -10,58 +10,58 @@
 #include "audio/AudioVec.h"
 #include "graph/GraphMath.h"
 
-extern const f32 kZeroEpsB72018 __asm__("g_71013BEE0C");  // 0x71013BEE0C, 1e-4
-extern const f32 kCos1B72018 __asm__("g_71013BE5A4");     // 0x71013BE5A4
-extern const f32 kCos2B72018 __asm__("g_71013BE69C");     // 0x71013BE69C
-extern const f32 kCos3B72018 __asm__("g_71013BE6E4");     // 0x71013BE6E4
-extern const f32 kCos4B72018 __asm__("g_71013BEF78");     // 0x71013BEF78
+extern const f32 kZeroEps __asm__("g_71013BEE0C");  // 0x71013BEE0C, 1e-4
+extern const f32 kCos1 __asm__("g_71013BE5A4");     // 0x71013BE5A4
+extern const f32 kCos2 __asm__("g_71013BE69C");     // 0x71013BE69C
+extern const f32 kCos3 __asm__("g_71013BE6E4");     // 0x71013BE6E4
+extern const f32 kCos4 __asm__("g_71013BEF78");     // 0x71013BEF78
 
-struct ConeB72018 {
+struct Cone {
     u8 _00[8];
     s32 mMode;    // 0x08
     f32 mAngle;   // 0x0C, degrees
 };
 
-struct XformB72018 {
+struct Xform {
     u8 _00[0x3C];
     AudioVec3 mPos;  // 0x3C
 };
 
-struct NodeB72018 {
+struct Node {
     u8 _00[0x38];
-    XformB72018* mXform;  // 0x38
+    Xform* mXform;  // 0x38
 };
 
-struct TargetB72018 {
+struct Target {
     u8 _00[8];
-    NodeB72018* mNode;  // 0x08
+    Node* mNode;  // 0x08
 };
 
-struct ViewerB72018;
-struct ViewerVtblB72018 {
+struct Viewer;
+struct ViewerVtbl {
     void* _00[2];
-    NodeB72018* (*GetNode)(ViewerB72018* self);  // 0x10
+    Node* (*GetNode)(Viewer* self);  // 0x10
 };
-struct ViewerB72018 {
-    const ViewerVtblB72018* mVtbl;
+struct Viewer {
+    const ViewerVtbl* mVtbl;
 };
 
-struct SelfB72018 {
+struct Self {
     u8 _00[8];
-    ConeB72018* mCone;  // 0x08
+    Cone* mCone;  // 0x08
 };
 
-struct CtxB72018;
+struct Ctx;
 
-AudioVec3 ForwardB72018(CtxB72018* ctx, NodeB72018* node) __asm__("Fn_71001B9490");
-bool InConeModeZeroB72018(SelfB72018* self, CtxB72018* ctx, ViewerB72018* viewer, TargetB72018* target)
+AudioVec3 Forward(Ctx* ctx, Node* node) __asm__("Fn_71001B9490");
+bool InConeModeZero(Self* self, Ctx* ctx, Viewer* viewer, Target* target)
     __asm__("Fn_7100B723A4");
 
-bool InConeB72018(SelfB72018* self, CtxB72018* ctx, ViewerB72018* viewer, TargetB72018* target)
+bool InCone(Self* self, Ctx* ctx, Viewer* viewer, Target* target)
     __asm__("fn_7100B72018");
 
 // v / |v| with z moved into the upper half as its bits, as the original builds it
-static inline AudioVec3 NormalizedB72018(const AudioVec3& v) {
+static inline AudioVec3 Normalized(const AudioVec3& v) {
     float32x2_t lo = {v.x, v.y};
     float32x2_t hi = vcreate_f32((u64)__builtin_bit_cast(u32, v.z));
     float32x4_t q = vcombine_f32(lo, hi);
@@ -69,37 +69,37 @@ static inline AudioVec3 NormalizedB72018(const AudioVec3& v) {
 }
 
 // finite and long enough to normalize
-static inline bool NormalizableB72018(const AudioVec3& v) {
+static inline bool Normalizable(const AudioVec3& v) {
     return IsFiniteF(v.x) && IsFiniteF(v.y) && IsFiniteF(v.z) &&
            v.x * v.x + v.y * v.y + v.z * v.z >= kSegmentEpsilon;
 }
 
-static inline bool NearZeroB72018(const AudioVec3& v) {
-    return __builtin_fabsf(v.x) < kZeroEpsB72018 && __builtin_fabsf(v.y) < kZeroEpsB72018 &&
-           __builtin_fabsf(v.z) < kZeroEpsB72018;
+static inline bool NearZero(const AudioVec3& v) {
+    return __builtin_fabsf(v.x) < kZeroEps && __builtin_fabsf(v.y) < kZeroEps &&
+           __builtin_fabsf(v.z) < kZeroEps;
 }
 
 // 0x7100B72018
-bool InConeB72018(SelfB72018* self, CtxB72018* ctx, ViewerB72018* viewer, TargetB72018* target) {
+bool InCone(Self* self, Ctx* ctx, Viewer* viewer, Target* target) {
     s32 mode = self->mCone->mMode;
     if (mode != 1) {
         if (mode != 0)
             return false;  // cold
-        return InConeModeZeroB72018(self, ctx, viewer, target);  // cold
+        return InConeModeZero(self, ctx, viewer, target);  // cold
     }
     if (!target)
         return false;
-    XformB72018* to = target->mNode->mXform;
-    XformB72018* from = viewer->mVtbl->GetNode(viewer)->mXform;
+    Xform* to = target->mNode->mXform;
+    Xform* from = viewer->mVtbl->GetNode(viewer)->mXform;
     AudioVec3 v = {to->mPos.x - from->mPos.x, to->mPos.y - from->mPos.y, to->mPos.z - from->mPos.z};
-    AudioVec3 dir = ForwardB72018(ctx, target->mNode);
+    AudioVec3 dir = Forward(ctx, target->mNode);
     AudioVec3 nv = {0.0f, 0.0f, 0.0f};
-    if (NormalizableB72018(v))
-        nv = NormalizedB72018(v);
+    if (Normalizable(v))
+        nv = Normalized(v);
     AudioVec3 nd = {0.0f, 0.0f, 0.0f};
-    if (NormalizableB72018(dir))
-        nd = NormalizedB72018(dir);
-    if (NearZeroB72018(nv) || NearZeroB72018(nd))
+    if (Normalizable(dir))
+        nd = Normalized(dir);
+    if (NearZero(nv) || NearZero(nd))
         return false;
     f32 angle = self->mCone->mAngle * kGraphDegToRad;
     if (angle > kGraphPi)
@@ -110,7 +110,7 @@ bool InConeB72018(SelfB72018* self, CtxB72018* ctx, ViewerB72018* viewer, Target
     f32 x2 = x * x;
     f32 x3 = x * x2;
     f32 x4 = x * x3;
-    f32 c = 1.0f + x * kCos1B72018 + x2 * kCos2B72018 + x3 * kCos3B72018 + x4 * kCos4B72018;
+    f32 c = 1.0f + x * kCos1 + x2 * kCos2 + x3 * kCos3 + x4 * kCos4;
     f32 sd = dot >= 0.0f ? dot * dot : -(dot * dot);
     [[gnu::nodebug]] f32 sc = c >= 0.0f ? c * c : -(c * c);
     f32 lv = v.x * v.x + v.y * v.y + v.z * v.z;

@@ -4,15 +4,15 @@
 // are guesses.
 #include "math/Transform.h"
 
-struct Vec3AD4FE4 {
+struct Vec3 {
     f32 x, y, z;
 };
 
 extern const f32 g_71013BECC4 __asm__("g_71013BECC4");  // 0x71013BECC4, 0.3
 
-struct WorldAD4FE4;
+struct World;
 
-struct ObjectAD4FE4 {
+struct Object {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
@@ -34,39 +34,39 @@ struct ObjectAD4FE4 {
     virtual void Unk90();
     virtual void Unk98();
     virtual void UnkA0();
-    virtual const Matrix34* GetTransform(WorldAD4FE4* world);  // 0xA8
+    virtual const Matrix34* GetTransform(World* world);  // 0xA8
     u8 _08[0x10];
     u32 mId;     // 0x18
     u8 mFlags;   // 0x1C, bits 1-2 = state (2 = alive)
 };
 
-struct SlotAD4FE4 {
-    ObjectAD4FE4* mObject;
+struct Slot {
+    Object* mObject;
     u64 _08;
 };
 
-struct WorldAD4FE4 {
+struct World {
     u8 _00[0x570160];
-    SlotAD4FE4 mSlots[1];  // 0x570160, indexed by handle & 0x1FFFF
+    Slot mSlots[1];  // 0x570160, indexed by handle & 0x1FFFF
 };
 
-struct TargetRefAD4FE4 {
-    u32 mHandle;      // 0x00
+struct TargetRef {
+    u32 mHandle;   // 0x00
     u8 _04[0x28 - 4];
-    Vec3AD4FE4 mPos;  // 0x28
-    bool mHasPos;     // 0x34
+    Vec3 mPos;     // 0x28
+    bool mHasPos;  // 0x34
 };
 
-Vec3AD4FE4 TargetPosAD4FE4(WorldAD4FE4* world, const TargetRefAD4FE4* ref) __asm__("fn_7100AD4FE4");
+Vec3 TargetPos(World* world, const TargetRef* ref) __asm__("fn_7100AD4FE4");
 
 // 0x7100AD4FE4
-Vec3AD4FE4 TargetPosAD4FE4(WorldAD4FE4* world, const TargetRefAD4FE4* ref) {
+Vec3 TargetPos(World* world, const TargetRef* ref) {
     if (ref->mHasPos)
         return ref->mPos;  // cold
     u32 handle = ref->mHandle;  // hot
     if (handle == 0xFFFFFFFF)
         return {0.0f, 0.0f, 0.0f};  // cold
-    ObjectAD4FE4* obj = world->mSlots[handle & 0x1FFFF].mObject;
+    Object* obj = world->mSlots[handle & 0x1FFFF].mObject;
     if (!obj || obj->mId != handle || (obj->mFlags & 6) != 2)
         return {0.0f, 0.0f, 0.0f};  // cold
     if (obj->GetTypeHash() != 0x7AA90231)

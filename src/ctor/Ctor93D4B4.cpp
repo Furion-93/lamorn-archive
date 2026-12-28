@@ -1,5 +1,7 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "unk/ParamSet.h"
+#include "game/EntityLookup.h"
 #include "util/RawMemory.h"
 
 u64 Fn_710042FD18(void*) __asm__("Fn_710042FD18");
@@ -17,17 +19,17 @@ struct Obj93D4B4 {
 u64 Init93D4B4(Obj93D4B4* self, u64 a1, u8* a2);
 
 // 0x710093D4B4
-u64 Init93D4B4(Obj93D4B4* self, u64 a1, u8* a2) {
+u64 Init93D4B4(Obj93D4B4* self, u64 a1, u8* a2) {  // hot
     u32 v0 = At<u32>(a2, 0x40);
-    if (v0 != 0x5844454Cu) {
+    if (v0 != 0x5844454C) {
         if ((s32)v0 <= (s32)0x49435455u) {
-            if (v0 == 0x41434D50u) {
+            if (v0 == 0x41434D50) {
                 return ActivateObject3C29A0(self);
             } else {
-                if (v0 == 0x41435456u) {
+                if (v0 == 0x41435456) {  // count 1001
                     return HandleACTV(self);
                 } else {
-                    if (v0 != 0x49434D50u) {
+                    if (v0 != 0x49434D50) {
                         return Fn_710042FD18(self);
                     } else {
                         return Node55868C_ClearPending(self);
@@ -35,9 +37,9 @@ u64 Init93D4B4(Obj93D4B4* self, u64 a1, u8* a2) {
                 }
             }
         } else {
-            if (v0 != 0x4FD4D592u) {
-                if (v0 != 0x49435456u) {
-                    return Fn_710042FD18(self);
+            if (v0 != 0x4FD4D592) {  // count 1001
+                if (v0 != 0x49435456) {
+                    return Fn_710042FD18(self);  // cold
                 } else {
                     return HandleICTV(self);
                 }
@@ -51,8 +53,7 @@ u64 Init93D4B4(Obj93D4B4* self, u64 a1, u8* a2) {
         if (v1 == 0) {
             m0 = v1;
         } else {
-            u64 r7 = ((u64 (*)(u64, void*))VtableEntry(v1, 0x8))(v1, (u8*)self + 0x40);
-            m0 = r7;
+            m0 = (((u64 (*)(u64, void*))VtableEntry(v1, 0x8))(v1, (u8*)self + 0x40));
         }
         self->mUnk48 = 0;
         return m0;

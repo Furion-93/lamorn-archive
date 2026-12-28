@@ -3,9 +3,9 @@
 // NodeDtorUnlink.h: the original clears mPrev/mNext before the owner pointer.
 #include "shapes/NodeDtorUnlink.h"
 
-void UnlinkOwnedNodeE72D08(OwnedListNode* n) __asm__("Fn_7100E72D08");
+void UnlinkOwnedNode(OwnedListNode* n) __asm__("Fn_7100E72D08");
 // 0x7100E72D08
-void UnlinkOwnedNodeE72D08(OwnedListNode* n) {
+void UnlinkOwnedNode(OwnedListNode* n) {
     if (ListRaw16* list = n->owner) {  // hot
         if (list->head == (ListNode16*)n)
             list->head = (ListNode16*)n->next;

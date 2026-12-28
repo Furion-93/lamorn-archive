@@ -8,12 +8,11 @@ AllocSize Fn_710081DE00(AllocSize* acc, CInputStream& in) __asm__("Fn_710081DE00
 AllocSize Fn_7100A8C7A0(AllocSize* acc, CInputStream& in) __asm__("Fn_7100A8C7A0");
 AllocSize Fn_7100A8C860(AllocSize* acc, CInputStream& in) __asm__("Fn_7100A8C860");
 AllocSize Fn_7100A8C920(AllocSize* acc, CInputStream& in) __asm__("Fn_7100A8C920");
-AllocSize Fn_MeasureValueDescs(CInputStream& in) __asm__("_Z17MeasureValueDescsR12CInputStream");
 
-AllocSize Fn_7100A8C584(CInputStream& in) __asm__("Fn_7100A8C584");
+AllocSize MeasurePropsA8C584(CInputStream& in) __asm__("Fn_7100A8C584");
 
 // 0x7100A8C584
-AllocSize Fn_7100A8C584(CInputStream& in) {
+AllocSize MeasurePropsA8C584(CInputStream& in) {
     AllocSize acc = {1, 0};
     AllocSize r;
     AllocSize sum;
@@ -32,7 +31,7 @@ AllocSize Fn_7100A8C584(CInputStream& in) {
             acc = Fn_7100A8C7A0(&acc, in);
             break;
         case 0x6220D112:
-            r = Fn_MeasureValueDescs(in);
+            r = MeasureCurve(in);
             sum.mAlign = acc.mAlign;
             if (r.mSize != 0) {
                 sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold
@@ -43,7 +42,7 @@ AllocSize Fn_7100A8C584(CInputStream& in) {
             acc = sum;
             break;
         case 0x207A3090:
-            r = Fn_MeasureValueDescs(in);
+            r = MeasureCurve(in);
             sum.mAlign = acc.mAlign;
             if (r.mSize != 0) {
                 sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold
@@ -54,7 +53,7 @@ AllocSize Fn_7100A8C584(CInputStream& in) {
             acc = sum;
             break;
         case 0xC9AB33DB:
-            r = Fn_MeasureValueDescs(in);
+            r = MeasureCurve(in);
             sum.mAlign = acc.mAlign;
             if (r.mSize != 0) {
                 sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold
@@ -65,7 +64,7 @@ AllocSize Fn_7100A8C584(CInputStream& in) {
             acc = sum;
             break;
         case 0xD1CB61C8:
-            r = Fn_MeasureValueDescs(in);
+            r = MeasureCurve(in);
             sum.mAlign = acc.mAlign;
             if (r.mSize != 0) {
                 sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold
@@ -76,7 +75,7 @@ AllocSize Fn_7100A8C584(CInputStream& in) {
             acc = sum;
             break;
         case 0xB0227CBC:
-            r = Fn_MeasureValueDescs(in);
+            r = MeasureCurve(in);
             sum.mAlign = acc.mAlign;
             if (r.mSize != 0) {
                 sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold

@@ -1,29 +1,11 @@
-// Static initializer: constant tables and ids of one translation unit.
-// Layout and order follow the original (tools/gen_init.py).
-#include "types.h"
-#include "util/Guid.h"
+// Static initializer: the constants and ids of one source file.
+// Written by tools/gen_init.py, in the original's order.
+#include "InitTags.h"
 #include "util/Opaque.h"
 
-extern Guid g_7101875328;  // 0x7101875328
-extern Guid g_7101875338;  // 0x7101875338
-extern Guid g_7101875348;  // 0x7101875348
-extern Guid g_7101875358;  // 0x7101875358
-extern Guid g_7101875368;  // 0x7101875368
-extern Guid g_7101875378;  // 0x7101875378
-extern Guid g_7101875388;  // 0x7101875388
-extern Guid g_7101875398;  // 0x7101875398
-extern Guid g_71018753A8;  // 0x71018753A8
-extern Guid g_71018753B8;  // 0x71018753B8
-extern Guid g_71018753C8;  // 0x71018753C8
-extern Guid g_71018753D8;  // 0x71018753D8
-extern Guid g_71018753E8;  // 0x71018753E8
-extern Guid g_71018753F8;  // 0x71018753F8
-extern Guid g_7101875408;  // 0x7101875408
-extern Guid g_7101875418;  // 0x7101875418
-extern Guid g_7101875428;  // 0x7101875428
-extern Guid g_7101875438;  // 0x7101875438
-extern Guid g_7101875448;  // 0x7101875448
-extern Guid g_7101875458;  // 0x7101875458
+extern Guid g_7101875328, g_7101875338, g_7101875348, g_7101875358, g_7101875368, g_7101875378, g_7101875388,
+    g_7101875398, g_71018753A8, g_71018753B8, g_71018753C8, g_71018753D8, g_71018753E8, g_71018753F8, g_7101875408,
+    g_7101875418, g_7101875428, g_7101875438, g_7101875448, g_7101875458;
 
 void Init_00E52490() {  // 0x7100E52490
     // The original keeps the length in a callee-saved register across all calls.

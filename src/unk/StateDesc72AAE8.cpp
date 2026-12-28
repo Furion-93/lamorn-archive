@@ -4,7 +4,7 @@
 // name.
 #include "types.h"
 
-struct Values72AAE8 {
+struct Values {
     f32 v[4];
 };
 
@@ -13,7 +13,7 @@ struct StateDesc72AAE8 {
     u32 mId;              // 0x04
     u16 mState;           // 0x08
     u8 _0A[2];
-    Values72AAE8 mValues;  // 0x0C
+    Values mValues;  // 0x0C
     u8 m1C;               // 0x1C
     u8 m1D;               // 0x1D
 

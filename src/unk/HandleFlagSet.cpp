@@ -38,10 +38,11 @@ bool SetHandleFlag(FlagTableOwner* o, u32 handle, bool value) {
     return valid;
 }
 
-bool GetHandleFlag5C5208(FlagTableOwner* o, u32 handle, bool* out);  // 0x71005C5208
+bool GetHandleFlag(FlagTableOwner* o, u32 handle, bool* out)
+    __asm__("_Z19GetHandleFlag5C5208P14FlagTableOwnerjPb");  // 0x71005C5208
 
 // 0x71005C5208
-bool GetHandleFlag5C5208(FlagTableOwner* o, u32 handle, bool* out) {
+bool GetHandleFlag(FlagTableOwner* o, u32 handle, bool* out) {
     if (handle == 0xFFFFFFFF)
         return false;
     FlagPageLists* lists = (FlagPageLists*)((u8*)o + o->mTableOffset);

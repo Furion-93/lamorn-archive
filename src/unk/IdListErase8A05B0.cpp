@@ -4,14 +4,14 @@
 // after the erased range. Names are guesses.
 #include "types.h"
 
-struct InlineIds8A05B0 {
+struct InlineIds {
     s32 mCount;    // 0x00
     u32 mData[17]; // 0x04
 
     u32* Data() { return mData; }
 };
 
-struct HeapIds8A05B0 {
+struct HeapIds {
     s32 mCount;  // 0x00
     u8 _4[4];
     u32* mData;  // 0x08
@@ -33,11 +33,11 @@ static inline u32* EraseIds(V* v, s64 first, s64 last) {
 }
 
 struct IdList8A05B0 {
-    s32 mTotal;               // 0x00
-    bool mOnHeap;             // 0x04
-    InlineIds8A05B0 mInline;  // 0x08
-    HeapIds8A05B0 mHeap;      // 0x50
-    u32* mBegin;              // 0x60
+    s32 mTotal;         // 0x00
+    bool mOnHeap;       // 0x04
+    InlineIds mInline;  // 0x08
+    HeapIds mHeap;      // 0x50
+    u32* mBegin;        // 0x60
 
     u32* Erase(u32* first, u32* last);  // 0x71008A05B0
 };

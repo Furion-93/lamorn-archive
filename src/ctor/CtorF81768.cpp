@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/Opaque.h"
 #include "util/RawMemory.h"
 
 struct Elem10 {
@@ -18,33 +19,24 @@ u32 GetF81768(ObjF81768* self);
 
 // 0x7100F81768
 u32 GetF81768(ObjF81768* self) {
-    u32 v0 = self->mUnk553;
-    u32 m20;
-    if (v0 == 0) {
-        m20 = 1;  // cold
+    u32 busy;
+    if (self->mUnk553 == 0) {
+        busy = Opaque(1);  // cold
     } else {
-        u64 v1 = (u64)(s32)self->mUnk100;
-        u64 t1 = (u64)&((Elem10*)((u8*)self->mUnkF8))[v1];
-        u64 v3 = At<u64>(t1, 0);
-        u64 r0 = ((u64 (*)(u64))VtableEntry(v3, 0x70))(v3);
-        u32 m13;
-        if ((((u32)r0 >> 0) & 1) == 0) {
-            u32 v6 = self->mUnk553;  // cold
-            u32 m6;  // cold
-            if (v6 == 0) {  // cold
-                m6 = 1;  // cold
+        u64 index = (u64)(s32)self->mUnk100;
+        u64 slot = At<u64>(&((Elem10*)self->mUnkF8)[index], 0);
+        if ((((u64 (*)(u64))VtableEntry(slot, 0x70))(slot) & 1) == 0) {
+            if (self->mUnk553 == 0) {  // cold
+                busy = Opaque(1);  // cold
             } else {
-                u64 v7 = (u64)(s32)self->mUnk100;  // cold
-                u64 t3 = (u64)&((Elem10*)((u8*)self->mUnkF8))[v7];  // cold
-                u64 v9 = At<u64>(t3, 0);  // cold
-                u64 r1 = ((u64 (*)(u64))VtableEntry(v9, 0x78))(v9);  // cold
-                m6 = (u32)r1 ^ 1;  // cold
+                u64 next = (u64)(s32)self->mUnk100;
+                u64 other = At<u64>(&((Elem10*)self->mUnkF8)[next], 0);
+                busy = (u32)((u64 (*)(u64))VtableEntry(other, 0x78))(other) ^ 1;
             }
-            m13 = m6;  // cold
         } else {
-            m13 = 0;
+            busy = Opaque(0);
         }
-        m20 = m13;
     }
-    return m20 & 1;
+    asm("" : "+r"(busy));
+    return busy & 1;
 }

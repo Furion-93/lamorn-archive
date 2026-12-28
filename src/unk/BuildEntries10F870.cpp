@@ -3,7 +3,7 @@
 typedef u64 u64a4 __attribute__((aligned(4)));
 
 // one input record (28 bytes)
-struct SrcEntry10F870 {
+struct SrcEntry {
     u64a4 mValue;  // 0x00
     u32 mUnk08;    // 0x08
     s32 mKind;     // 0x0C, index into g_71013C2588
@@ -11,10 +11,10 @@ struct SrcEntry10F870 {
     u32 mUnk14;    // 0x14, not copied
     u32 mUnk18;    // 0x18
 };
-SIZE_ASSERT(SrcEntry10F870, 0x1C);
+SIZE_ASSERT(SrcEntry, 0x1C);
 
 // the record handed on to Fn_710010F924 (28 bytes)
-struct Entry10F870 {
+struct Entry {
     u32 mBit;      // 0x00
     u8 mFlag;      // 0x04
     u64a4 mValue;  // 0x08
@@ -22,12 +22,12 @@ struct Entry10F870 {
     u32 mMapped;   // 0x14
     u32 mUnk18;    // 0x18
 };
-SIZE_ASSERT(Entry10F870, 0x1C);
+SIZE_ASSERT(Entry, 0x1C);
 
-u32 Fn_710010F924(void* self, u64 mask, Entry10F870* entries, u32 count) __asm__("Fn_710010F924");
+u32 Fn_710010F924(void* self, u64 mask, Entry* entries, u32 count) __asm__("Fn_710010F924");
 
 // kind -> format code; the compiler turns this into the table at 0x71013C2588
-static inline u32 MapKind10F870(s32 kind) {
+static inline u32 MapKind(s32 kind) {
     switch (kind) {
     case 0: return 0x01;
     case 1: return 0x03;
@@ -74,21 +74,22 @@ static inline u32 MapKind10F870(s32 kind) {
     }
 }
 
-u32 BuildEntries10F870(void* self, const SrcEntry10F870* src, u32 count);  // 0x710010F870
+u32 BuildEntries(void* self, const SrcEntry* src, u32 count)
+    __asm__("_Z18BuildEntries10F870PvPK14SrcEntry10F870j");  // 0x710010F870
 
 // 0x710010F870
-[[gnu::cold]] u32 BuildEntries10F870(void* self, const SrcEntry10F870* src, u32 count) {
-    Entry10F870 entries[29];
+[[gnu::cold]] u32 BuildEntries(void* self, const SrcEntry* src, u32 count) {
+    Entry entries[29];
     u32 mask = 0;
     u64 bits = 0;
     for (u32 i = 0; i < count; i++) {
-        const SrcEntry10F870& s = src[i];
-        Entry10F870& e = entries[i];
+        const SrcEntry& s = src[i];
+        Entry& e = entries[i];
         e.mFlag = 0;
         e.mValue = s.mValue;
         e.mBit = s.mBit;
         e.mUnk10 = s.mUnk08;
-        e.mMapped = MapKind10F870(s.mKind);
+        e.mMapped = MapKind(s.mKind);
         e.mUnk18 = s.mUnk18;
         bits = mask | (1ull << s.mBit);
         mask = bits;

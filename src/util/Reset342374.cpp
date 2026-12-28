@@ -5,45 +5,45 @@
 
 void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
 
-struct Elem342374 {
+struct Elem {
     u32 mA;
     u32 mB;
     u32 mC;
 };
-static_assert(sizeof(Elem342374) == 0xC);
+static_assert(sizeof(Elem) == 0xC);
 
 template <class T>
-struct Vec342374 {
+struct Vec {
     s32 mCount;
     s32 mCapacity;
     T* mData;
 };
 
-struct Lists342374 {
+struct Lists {
     u8 unk00[0x20];
-    Vec342374<Elem342374> mFirst;   // 0x20
+    Vec<Elem> mFirst;   // 0x20
     u8 unk30[0x10];
-    Vec342374<Elem342374> mSecond;  // 0x40
-    Vec342374<float> mThird;        // 0x50
+    Vec<Elem> mSecond;  // 0x40
+    Vec<float> mThird;  // 0x50
     u8 unk60[0x54];
-    s32 mSelected;                  // 0xB4
+    s32 mSelected;      // 0xB4
 };
 
-void Reset342374(Lists342374* self, u32 count) __asm__("fn_7100342374");
+void Reset(Lists* self, u32 count) __asm__("fn_7100342374");
 
 // 0x7100342374
-[[gnu::cold]] void Reset342374(Lists342374* self, u32 count) {
+[[gnu::cold]] void Reset(Lists* self, u32 count) {
     self->mFirst.mCount = 0;
     self->mSecond.mCount = 0;
     self->mThird.mCount = 0;
     if (count != 0) {
     if ((u64)(s64)self->mFirst.mCapacity < count) {
-    auto* data = (Elem342374*)operator new[]((u64)count * sizeof(Elem342374), "NA(0)", nullptr);  // warm 50
-    Elem342374* old = self->mFirst.mData;  // warm 50
+    auto* data = (Elem*)operator new[]((u64)count * sizeof(Elem), "NA(0)", nullptr);  // warm 50
+    Elem* old = self->mFirst.mData;  // warm 50
     if (self->mFirst.mCount != 0) {  // warm 50
-        Elem342374* dst = data;  // warm 2
+        Elem* dst = data;  // warm 2
 #pragma nounroll
-        for (Elem342374 *src = old, *end = old + self->mFirst.mCount; src != end; ++src, ++dst)  // warm 2
+        for (Elem *src = old, *end = old + self->mFirst.mCount; src != end; ++src, ++dst)  // warm 2
             *dst = *src;  // warm 2
         old = self->mFirst.mData;  // warm 2
     }
@@ -57,12 +57,12 @@ void Reset342374(Lists342374* self, u32 count) __asm__("fn_7100342374");
     self->mFirst.mCapacity = count;  // warm 50
     }
     if ((u64)(s64)self->mSecond.mCapacity < count) {
-    auto* data = (Elem342374*)operator new[]((u64)count * sizeof(Elem342374), "NA(0)", nullptr);  // warm 50
-    Elem342374* old = self->mSecond.mData;  // warm 50
+    auto* data = (Elem*)operator new[]((u64)count * sizeof(Elem), "NA(0)", nullptr);  // warm 50
+    Elem* old = self->mSecond.mData;  // warm 50
     if (self->mSecond.mCount != 0) {  // warm 50
-        Elem342374* dst = data;  // warm 2
+        Elem* dst = data;  // warm 2
 #pragma nounroll
-        for (Elem342374 *src = old, *end = old + self->mSecond.mCount; src != end; ++src, ++dst)  // warm 2
+        for (Elem *src = old, *end = old + self->mSecond.mCount; src != end; ++src, ++dst)  // warm 2
             *dst = *src;  // warm 2
         old = self->mSecond.mData;  // warm 2
     }

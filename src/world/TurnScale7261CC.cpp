@@ -59,7 +59,7 @@ struct OptPoint {
     u8 _0D[0xB];
 };
 
-struct Actor7267CCSelf;
+struct ActorSelf;
 struct Parent;
 
 extern const QVec3 kForward __asm__("g_71013BFD50");  // {0, 0, 1}
@@ -73,7 +73,7 @@ f32 AngleBetween2D(const Vec2f& a, const Vec2f& b);
 AudioVec3 SafeNormalized(const AudioVec3* v);
 f32 Vec3Length(const AudioVec3* v);
 Mtx34 AxisAngleMtx(const Vec& axis, const f32& angle) __asm__("_Z18AxisAngleMtx726708RK10Vec3726708RKf");
-Vec3f Target(Actor7267CCSelf* self, EntityWorld* world) __asm__("_Z12Target7267CCP15Actor7267CCSelfP11EntityWorld");
+Vec3f Target(ActorSelf* self, EntityWorld* world) __asm__("_Z12Target7267CCP15Actor7267CCSelfP11EntityWorld");
 void* CopyBytes(void* dst, const void* src, size_t n) __asm__("Fn_710138EDC0");
 
 // the pose a child reports; the original passes a fourth (unused) argument
@@ -149,7 +149,7 @@ void TurnScale(Self* self, EntityWorld* world, s32 index, f32* scale, f32* turn,
     Matrix34 m;
     CopyBytes(&m, self->mOwner->mMatrix, sizeof(m));
     Vec3f pos = {m.m[0][3], m.m[1][3], m.m[2][3]};
-    Vec3f target = Target((Actor7267CCSelf*)self, world);
+    Vec3f target = Target((ActorSelf*)self, world);
     Vec3f up = {m.m[0][1], m.m[1][1], m.m[2][1]};
     Vec3f dir = Flatten(Sub(target, pos), up);
     f32 len = Normalize(dir);

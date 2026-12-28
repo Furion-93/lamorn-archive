@@ -7,68 +7,113 @@
 // modulus, bucket update or link is caught.
 #include "types.h"
 
-struct RecF89780 {
-    u32 mId;                     // 0x00
-    u32 mKind;                   // 0x04
-    const RecF89780* mSub;       // 0x08
-    u64 mSubCount;               // 0x10
+struct Rec {
+    u32 mId;          // 0x00
+    u32 mKind;        // 0x04
+    const Rec* mSub;  // 0x08
+    u64 mSubCount;    // 0x10
 };
 
-struct NameF89780 {
+struct Name {
     u32 mHash;    // 0x00
     u32 mRest[4]; // 0x04
 };
 
-struct TablesF89780 {
-    u32 mWords[15];            // 0x000
-    NameF89780 mNames[3];      // 0x03C
-    RecF89780 mRecs[65];       // 0x078
+struct Tables {
+    u32 mWords[15];  // 0x000
+    Name mNames[3];  // 0x03C
+    Rec mRecs[65];   // 0x078
 };
-static_assert(sizeof(TablesF89780) == 0x690);
+static_assert(sizeof(Tables) == 0x690);
 
-struct [[gnu::packed, gnu::aligned(4)]] SetNodeF89780 {
-    SetNodeF89780* mPrev;  // 0x00
-    SetNodeF89780* mNext;  // 0x08
-    s32 mKey;              // 0x10
+struct [[gnu::packed, gnu::aligned(4)]] SetNode {
+    SetNode* mPrev;  // 0x00
+    SetNode* mNext;  // 0x08
+    s32 mKey;        // 0x10
 };
 
-struct [[gnu::packed, gnu::aligned(4)]] SetEntryF89780 {
-    SetEntryF89780* mFree;  // 0x00
-    SetNodeF89780 mNode;    // 0x08
+struct [[gnu::packed, gnu::aligned(4)]] SetEntry {
+    SetEntry* mFree;  // 0x00
+    SetNode mNode;    // 0x08
 };
-static_assert(sizeof(SetEntryF89780) == 0x1C);
+static_assert(sizeof(SetEntry) == 0x1C);
 
-struct IdSetF89780 {
-    SetEntryF89780* mFirst;         // 0x000
-    SetEntryF89780* mNextFree;      // 0x008
-    SetNodeF89780* mBegin;          // 0x010
-    SetNodeF89780* mEnd;            // 0x018
-    SetNodeF89780* mSentinel[2];    // 0x020
-    u32 mCount;                     // 0x030
+struct IdSet {
+    SetEntry* mFirst;       // 0x000
+    SetEntry* mNextFree;    // 0x008
+    SetNode* mBegin;        // 0x010
+    SetNode* mEnd;          // 0x018
+    SetNode* mSentinel[2];  // 0x020
+    u32 mCount;             // 0x030
     u32 pad34;
-    SetEntryF89780 mEntries[92];    // 0x038
-    s32 mBucketCount;               // 0xA48
+    SetEntry mEntries[92];  // 0x038
+    s32 mBucketCount;       // 0xA48
     u32 padA4C;
-    SetNodeF89780* mBuckets[98];    // 0xA50
+    SetNode* mBuckets[98];  // 0xA50
 };
-static_assert(__builtin_offsetof(IdSetF89780, mBuckets) == 0xA50);
+static_assert(__builtin_offsetof(IdSet, mBuckets) == 0xA50);
 
-extern TablesF89780 gTablesF89780 __asm__("g_71018FFA80");  // 0x71018FFA80
-extern IdSetF89780 gIdSetF89780 __asm__("g_7101900110");     // 0x7101900110
-extern const s32 kIdsF89780[92] __asm__("g_71013D1268");     // 0x71013D1268
-extern const u64 kPrimesF89780[25] __asm__("g_71013D13D8");  // 0x71013D13D8, 2..97
-extern const u64 kWheelF89780[4] __asm__("g_71013BFB50");    // 0x71013BFB50
+extern Tables gTables __asm__("g_71018FFA80");  // 0x71018FFA80
+extern IdSet gIdSet __asm__("g_7101900110");     // 0x7101900110
+extern const s32 kIds[92] __asm__("g_71013D1268");     // 0x71013D1268
+extern const u64 kPrimes[25] __asm__("g_71013D13D8");  // 0x71013D13D8, 2..97
+extern const u64 kWheel[4] __asm__("g_71013BFB50");    // 0x71013BFB50
 extern u8 g_71017725E0;                                      // 0x71017725E0
 
-void InitPoolF89780(IdSetF89780* set) __asm__("_ZN6Pool1C4InitEv");                       // 0x710044F880
+void InitPool(IdSet* set) __asm__("_ZN6Pool1C4InitEv");                       // 0x710044F880
 s32 RegisterExitHandler(void (*func)(void*), void* arg, void* owner) __asm__("Fn_7100015B50");
-void DestroyIdSetF89780(void*) __asm__("fn_7100F8961C");                                 // 0x7100F8961C
+void DestroyIdSet(void*) __asm__("fn_7100F8961C");                                 // 0x7100F8961C
 
-void InitTablesF89780() __asm__("fn_7100F89780");
+void InitTables() __asm__("fn_7100F89780");
+
+// trial division, then a wheel past 101 * 101
+[[gnu::always_inline]] static inline bool IsPrime(u64 n) {
+    if (n < 2)
+        return false;
+    for (s32 i = 0; i < 25; i++) {
+        u64 p = kPrimes[i];
+        if (p * p > n)
+            return true;
+        if (n % p == 0)
+            return false;
+    }
+    u64 d = 101;
+    for (u64 k = 0; d * d <= n; k++) {
+        if (n % d == 0)
+            return false;
+        d += kWheel[k & 3];
+    }
+    return true;
+}
+
+[[gnu::always_inline]] static inline void AddId(IdSet* set, s32 key) {
+    u64 b = (u64)(s64)key % (u64)((s64)set->mBucketCount - 1);
+    SetNode* end = set->mBuckets[b + 1];
+    for (SetNode* it = set->mBuckets[b]; it != end; it = it->mNext)
+        if (it->mKey == key)
+            return;
+    SetEntry* e = set->mNextFree;
+    e->mNode.mNext = end;
+    e->mNode.mKey = key;
+    set->mNextFree = e->mFree;
+    e->mFree = nullptr;
+    SetNode* node = &e->mNode;
+    node->mPrev = end->mPrev;
+    if (set->mBegin == end)
+        set->mBegin = node;
+    node->mPrev->mNext = node;
+    end->mPrev = node;
+    set->mCount++;
+    for (u64 j = b + 1; j-- != 0;) {
+        if (set->mBuckets[j] != end)
+            break;
+        set->mBuckets[j] = node;
+    }
+}
 
 // 0x7100F89780
-void InitTablesF89780() {
-    TablesF89780* t = &gTablesF89780;
+void InitTables() {
+    Tables* t = &gTables;
     t->mWords[0] = 0x0;
     t->mWords[1] = 'THKA';
     t->mWords[2] = 'COMP';
@@ -153,70 +198,17 @@ void InitTablesF89780() {
     t->mRecs[63] = {'OIKI', 0x3, nullptr, 0};
     t->mRecs[64] = {'ODAM', 0x3, nullptr, 0};
 
-    IdSetF89780* set = &gIdSetF89780;
-    InitPoolF89780(set);
-    // the bucket count: the next prime from 93 on (trial division, then a wheel past 101 * 101)
+    IdSet* set = &gIdSet;
+    InitPool(set);
+    // the bucket count: the next prime from 93 on
     u64 n = 93;
-    for (;; n += 2) {
-        if (n < 2)
-            continue;
-        s32 i = 0;
-        for (; i < 25; i++) {
-            u64 p = kPrimesF89780[i];
-            if (p * p > n)
-                break;
-            if (n % p == 0)
-                goto next;
-        }
-        if (n < 101 * 101)
-            break;
-        {
-            u64 d = 101;
-            for (u64 k = 0;; k++) {
-                if (n % d == 0)
-                    goto next;
-                d += kWheelF89780[k & 3];
-                if (d * d > n)
-                    break;
-            }
-        }
-        if (n > 0x7FFFFFFFFFFFFFFE)
-            goto sized;
-        break;
-    next:;
-    }
-    for (u64 i = 0; i != n + 1; i++)
-        set->mBuckets[i] = set->mEnd;
-sized:
+    while (!IsPrime(n))
+        n += 2;
+    if (n <= 0x7FFFFFFFFFFFFFFE)
+        for (u64 i = 0; i != n + 1; i++)
+            set->mBuckets[i] = set->mEnd;
     set->mBucketCount = (s32)n + 1;
-    for (const s32* p = kIdsF89780; p != kIdsF89780 + 92; ++p) {
-        s32 key = *p;
-        u64 b = (u64)(s64)key % (u64)((s64)set->mBucketCount - 1);
-        SetNodeF89780* end = set->mBuckets[b + 1];
-        SetNodeF89780* it = set->mBuckets[b];
-        for (; it != end; it = it->mNext)
-            if (it->mKey == key)
-                goto skip;
-        {
-            SetEntryF89780* e = set->mNextFree;
-            e->mNode.mNext = end;
-            e->mNode.mKey = key;
-            set->mNextFree = e->mFree;
-            e->mFree = nullptr;
-            SetNodeF89780* node = &e->mNode;
-            node->mPrev = end->mPrev;
-            if (set->mBegin == end)
-                set->mBegin = node;
-            node->mPrev->mNext = node;
-            end->mPrev = node;
-            set->mCount++;
-            for (u64 j = b + 1; j-- != 0;) {
-                if (set->mBuckets[j] != end)
-                    break;
-                set->mBuckets[j] = node;
-            }
-        }
-    skip:;
-    }
-    RegisterExitHandler(DestroyIdSetF89780, set, &g_71017725E0);
+    for (const s32* p = kIds; p != kIds + 92; ++p)
+        AddId(set, *p);
+    RegisterExitHandler(DestroyIdSet, set, &g_71017725E0);
 }

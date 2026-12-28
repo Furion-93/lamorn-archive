@@ -3,58 +3,58 @@
 #include "util/Opaque.h"
 #include "util/RBTree.h"
 
-struct CallbackDataA75000 {
+struct CallbackData {
     u64 a;
     u64 b;
 };
 
-struct InlineCallbackA75000 {
-    void* mSelf;               // 0x00, points at itself when mFunc is set
-    CallbackDataA75000 mData;  // 0x08
-    u64 mFunc;                 // 0x18
+struct InlineCallback {
+    void* mSelf;         // 0x00, points at itself when mFunc is set
+    CallbackData mData;  // 0x08
+    u64 mFunc;           // 0x18
 };
 
-struct KeyedCallbackA75000 {
+struct KeyedCallback {
     s32 mKey;
-    InlineCallbackA75000 mCallback;  // 0x08
+    InlineCallback mCallback;  // 0x08
 };
 
-struct [[gnu::packed, gnu::aligned(8)]] PoolMapNodeA75000 {
-    PoolMapNodeA75000* mNextFree;  // 0x00
+struct [[gnu::packed, gnu::aligned(8)]] PoolMapNode {
+    PoolMapNode* mNextFree;  // 0x00
     RBNode* left;                  // 0x08
     RBNode* right;                 // 0x10
     RBNode* parent;                // 0x18
     s32 color;                     // 0x20
     s32 mKey;                      // 0x24
     u32 pad28;
-    InlineCallbackA75000 mCallback;  // 0x2C
+    InlineCallback mCallback;  // 0x2C
 };
 
-struct PoolMapA75000 {
+struct PoolMap {
     u64 unk00;
-    PoolMapNodeA75000* mFree;  // 0x08
+    PoolMapNode* mFree;  // 0x08
     u32 unk10;
-    s32 mCount;                // 0x14
-    RBTreeAnchor mTree;        // 0x18
+    s32 mCount;          // 0x14
+    RBTreeAnchor mTree;  // 0x18
 };
 
-struct PoolMapInsertResultA75000 {
+struct PoolMapInsertResult {
     RBNode* mNode;
     RBTreeAnchor* mTree;
     bool mInserted;
 };
 
-static inline s32 NodeKey(RBNode* n) { return ((PoolMapNodeA75000*)((u8*)n - 8))->mKey; }
+static inline s32 NodeKey(RBNode* n) { return ((PoolMapNode*)((u8*)n - 8))->mKey; }
 
-static inline RBNode* NewNode(PoolMapA75000* map, RBNode* parent, s32 color, const KeyedCallbackA75000* value) {
-    PoolMapNodeA75000* n = map->mFree;
+static inline RBNode* NewNode(PoolMap* map, RBNode* parent, s32 color, const KeyedCallback* value) {
+    PoolMapNode* n = map->mFree;
     map->mFree = n->mNextFree;
     n->mNextFree = nullptr;
     n->left = nullptr;
     n->right = nullptr;
     n->parent = parent;
     n->color = color;
-    InlineCallbackA75000* cb = Opaque((InlineCallbackA75000*)((u8*)n + 0x2C));
+    InlineCallback* cb = Opaque((InlineCallback*)((u8*)n + 0x2C));
     cb->mSelf = nullptr;
     cb->mData = {};
     cb->mFunc = 0;
@@ -67,11 +67,12 @@ static inline RBNode* NewNode(PoolMapA75000* map, RBNode* parent, s32 color, con
     return (RBNode*)&n->left;
 }
 
-PoolMapInsertResultA75000 InsertA75000(PoolMapA75000* map, RBNode* node, const KeyedCallbackA75000* value);  // 0x7100A75000
+PoolMapInsertResult Insert(PoolMap* map, RBNode* node, const KeyedCallback* value)
+    __asm__("_Z12InsertA75000P13PoolMapA75000P6RBNodePK19KeyedCallbackA75000");  // 0x7100A75000
 
 // M: loop rotation, node init store pairing and the self-pointer block placement differ
 // 0x7100A75000
-PoolMapInsertResultA75000 InsertA75000(PoolMapA75000* map, RBNode* node, const KeyedCallbackA75000* value) {
+PoolMapInsertResult Insert(PoolMap* map, RBNode* node, const KeyedCallback* value) {
     if (!node) {
         RBNode* root = NewNode(map, nullptr, kRBBlack, value);
         map->mTree.leftmost = root;

@@ -4,12 +4,11 @@
 #include "stream/ReadHot.h"
 
 AllocSize Fn_7100753178(CInputStream& in) __asm__("Fn_7100753178");
-AllocSize Fn_MeasureValueDescs(CInputStream& in) __asm__("_Z17MeasureValueDescsR12CInputStream");
 
-AllocSize Fn_71011D5780(CInputStream& in) __asm__("Fn_71011D5780");
+AllocSize MeasureProps11D5780(CInputStream& in) __asm__("Fn_71011D5780");
 
 // 0x71011D5780
-[[gnu::cold]] AllocSize Fn_71011D5780(CInputStream& in) {  // hot 1000
+[[gnu::cold]] AllocSize MeasureProps11D5780(CInputStream& in) {  // hot 1000
     AllocSize acc = {1, 0};
     AllocSize r;
 #pragma nounroll
@@ -20,22 +19,19 @@ AllocSize Fn_71011D5780(CInputStream& in) __asm__("Fn_71011D5780");
         case 0xC274EC59:
             r = Fn_7100753178(in);
             if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+                acc.Add(r);  // fold  // cold
             }
             break;
         case 0xB317BB48:
-            r = Fn_MeasureValueDescs(in);
+            r = MeasureCurve(in);
             if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+                acc.Add(r);  // fold  // cold
             }
             break;
         case 0x15EAAC59:
-            r = Fn_MeasureValueDescs(in);
+            r = MeasureCurve(in);
             if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+                acc.Add(r);  // fold  // cold
             }
             break;
         default:

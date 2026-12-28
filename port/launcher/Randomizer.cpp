@@ -864,8 +864,11 @@ template <class F>
         std::ifstream file(saves / name, std::ios::binary);
         const std::string bytes((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
         const std::string number((const char*)&seed, sizeof seed);
-        for (size_t at = bytes.find(number, sizeof(u32)); at != bytes.npos; at = bytes.find(number, at + 1))
-            if (is(At<u32>(bytes.data(), at - sizeof(u32)) & ~(u32)Round::kShotStages)) return true;  // progressive or not, its places are the same
+        for (size_t at = bytes.find(number, sizeof(u32)); at != bytes.npos; at = bytes.find(number, at + 1)) {
+            u32 flags;  // before the seed, which can stand at any byte of the file
+            std::memcpy(&flags, bytes.data() + at - sizeof flags, sizeof flags);
+            if (is(flags & ~(u32)Round::kShotStages)) return true;  // progressive or not, its places are the same
+        }
     }
     return false;
 }

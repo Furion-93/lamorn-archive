@@ -41,10 +41,10 @@ extern u8 vt_710180B2A8[] __asm__("vt_710180B2A8");  // 0x710180B2A8, block 14
 extern u8 vt_710180B968[] __asm__("vt_710180B968");  // 0x710180B968, its object
 
 // the handler object with the object that owns it
-struct SlotRefCA7B0C {
+struct SlotRef {
     void* mData;
     RefCounted* mOwner;
-    SlotRefCA7B0C& operator=(SlotRefCA7B0C&& other) {
+    SlotRef& operator=(SlotRef&& other) {
         if (mData != other.mData) {
             mOwner->Release();
             mData = other.mData;
@@ -55,18 +55,18 @@ struct SlotRefCA7B0C {
         }
         return *this;
     }
-    ~SlotRefCA7B0C() { mOwner->Release(); }
+    ~SlotRef() { mOwner->Release(); }
 };
 
-struct SlotVecCA7B0C {
-    s32 mCount;             // 0x00
-    s32 mCapacity;          // 0x04
-    SlotRefCA7B0C* mData;   // 0x08
-    ~SlotVecCA7B0C();
+struct SlotVec {
+    s32 mCount;      // 0x00
+    s32 mCapacity;   // 0x04
+    SlotRef* mData;  // 0x08
+    ~SlotVec();
 };
-void ResizeCA7B0C(SlotVecCA7B0C* v, u64 count) __asm__("Fn_71002B6068");
+void Resize(SlotVec* v, u64 count) __asm__("Fn_71002B6068");
 
-struct BlockCA7B0C {
+struct Block {
     void* mVtable;        // 0x00, RefCounted
     s32 mRefCount;        // 0x08
     u8 _0C[4];
@@ -75,29 +75,29 @@ struct BlockCA7B0C {
     u8 _19[7];
     u64 mState[6];        // 0x20
 };
-static_assert(sizeof(BlockCA7B0C) == 0x50);
+static_assert(sizeof(Block) == 0x50);
 
-static inline void PutCA7B0C(SlotVecCA7B0C& v, u32 slot, u8* vtBlock, u8* vtObject) {
-    BlockCA7B0C* b = (BlockCA7B0C*)operator new(sizeof(BlockCA7B0C), "NA(0)", nullptr);
+static inline void PutCA7B0C(SlotVec& v, u32 slot, u8* vtBlock, u8* vtObject) {
+    Block* b = (Block*)operator new(sizeof(Block), "NA(0)", nullptr);
     b->mFlag = 0;
     b->mRefCount = 1;
     b->mVtable = vtBlock;
     b->mObjectVtable = vtObject;
     for (u32 i = 0; i < 6; i++)
         b->mState[i] = 0;
-    SlotRefCA7B0C made = {&b->mObjectVtable, (RefCounted*)b};
-    v.mData[slot] = static_cast<SlotRefCA7B0C&&>(made);
+    SlotRef made = {&b->mObjectVtable, (RefCounted*)b};
+    v.mData[slot] = static_cast<SlotRef&&>(made);
 }
 
-SlotVecCA7B0C MakeHandlersCA7B0C();  // 0x7100CA7B0C
+SlotVec MakeHandlers() __asm__("_Z18MakeHandlersCA7B0Cv");  // 0x7100CA7B0C
 
 // 0x7100CA7B0C
-SlotVecCA7B0C MakeHandlersCA7B0C() {
-    SlotVecCA7B0C v;
+SlotVec MakeHandlers() {
+    SlotVec v;
     v.mCount = 0;
     v.mCapacity = 0;
     v.mData = nullptr;
-    ResizeCA7B0C(&v, 15);
+    Resize(&v, 15);
     PutCA7B0C(v, 1, vt_710180B008, vt_710180B2D8);
     PutCA7B0C(v, 2, vt_710180B038, vt_710180B350);
     PutCA7B0C(v, 3, vt_710180B068, vt_710180B3C8);

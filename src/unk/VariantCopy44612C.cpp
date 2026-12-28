@@ -2,19 +2,19 @@
 // size depends on the type (1: 24 bytes, 3: 16, 4: 32, 5: 28; 2 has none). Names are guesses.
 #include "types.h"
 
-void CopyBytes44612C(void* dst, const void* src, size_t size) __asm__("memcpy");
+void CopyBytes(void* dst, const void* src, size_t size) __asm__("memcpy");
 
-struct Payload16_44612C {
+struct Payload16 {
     u64 a, b;
 };
-struct Payload24_44612C {
+struct Payload24 {
     u64 a, b, c;
 };
-struct [[gnu::packed, gnu::aligned(4)]] Payload28_44612C {
+struct [[gnu::packed, gnu::aligned(4)]] Payload28 {
     u64 a, b, c;
     u32 d;
 };
-struct Payload32_44612C {
+struct Payload32 {
     u64 a, b, c, d;
 };
 
@@ -22,10 +22,10 @@ struct Variant44612C {
     s32 mType;       // 0x00
     u8 mData[0x3C];  // 0x04
     union {          // 0x40
-        Payload24_44612C mType1;
-        Payload16_44612C mType3;
-        Payload32_44612C mType4;
-        Payload28_44612C mType5;
+        Payload24 mType1;
+        Payload16 mType3;
+        Payload32 mType4;
+        Payload28 mType5;
     };
 
     Variant44612C(const Variant44612C& o);  // 0x710044612C
@@ -35,7 +35,7 @@ struct Variant44612C {
 Variant44612C::Variant44612C(const Variant44612C& o) {
     s32 type = o.mType;
     mType = type;
-    CopyBytes44612C(mData, o.mData, sizeof(mData));
+    CopyBytes(mData, o.mData, sizeof(mData));
     switch (type) {
     case 4:
         mType4 = o.mType4;  // count 5
@@ -53,13 +53,13 @@ Variant44612C::Variant44612C(const Variant44612C& o) {
 }
 
 // a second copy with its own jump table
-void CopyVariant446340(Variant44612C* self, const Variant44612C& o) __asm__("Fn_7100446340");
+void CopyVariant(Variant44612C* self, const Variant44612C& o) __asm__("Fn_7100446340");
 
 // 0x7100446340
-void CopyVariant446340(Variant44612C* self, const Variant44612C& o) {
+void CopyVariant(Variant44612C* self, const Variant44612C& o) {
     s32 type = o.mType;
     self->mType = type;
-    CopyBytes44612C(self->mData, o.mData, sizeof(self->mData));
+    CopyBytes(self->mData, o.mData, sizeof(self->mData));
     switch (type) {
     case 4:
         self->mType4 = o.mType4;  // count 5

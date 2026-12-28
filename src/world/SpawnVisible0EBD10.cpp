@@ -3,10 +3,10 @@
 // distance. What is spawned is not known. Names are guesses.
 #include "camera/View.h"
 
-struct PhaseOwner22F684;
-struct PhaseOffset22F684;
+struct PhaseOwner;
+struct PhaseOffset;
 // the angle of the camera entity and that of the director together
-f32 GetTotalFov(const PhaseOwner22F684* entity, const PhaseOffset22F684* director) __asm__(
+f32 GetTotalFov(const PhaseOwner* entity, const PhaseOffset* director) __asm__(
     "_Z14SumPhase22F684PK16PhaseOwner22F684PK17PhaseOffset22F684");  // 0x710022F684
 f32 RandomRangeF(u32* seed, f32 lo, f32 hi);                         // 0x71005D1974
 f32 FastSqrtOutOfLine(f32 x);                                        // 0x710060AC90
@@ -72,12 +72,12 @@ bool CanSpawn(Spawner* self, EntityWorld* world, const SpawnTarget* target) {  /
     f32 toX = to->mPos.x, toY = to->mPos.y, toZ = to->mPos.z;
     f32 fromX = from->mPos.x, fromY = from->mPos.y, fromZ = from->mPos.z;
     if (!self->mSettings->mAlsoOutOfView) {
-        f32 fov = GetTotalFov((const PhaseOwner22F684*)camera, (const PhaseOffset22F684*)director);  // cold
-        f32 aspect = GetAspect(view);                                                                // cold
-        f32 near = GetNear(camera);                                                                  // cold
-        ViewFrustum frustum = MakeFrustum(from, &fov, 0xFF, aspect, near, GetFar(camera));           // cold
-        ViewBox box;                                                                                 // cold
-        GetBox(&box, target);                                                                        // cold
+        f32 fov = GetTotalFov((const PhaseOwner*)camera, (const PhaseOffset*)director);     // cold
+        f32 aspect = GetAspect(view);                                                       // cold
+        f32 near = GetNear(camera);                                                         // cold
+        ViewFrustum frustum = MakeFrustum(from, &fov, 0xFF, aspect, near, GetFar(camera));  // cold
+        ViewBox box;                                                                        // cold
+        GetBox(&box, target);                                                               // cold
         if (!IsBoxInFrustum(&frustum, &box))                                                         // cold
             return false;                                                                            // cold
     }

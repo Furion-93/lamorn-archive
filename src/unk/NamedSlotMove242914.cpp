@@ -4,12 +4,12 @@
 #include "types.h"
 
 struct SlotCallable;
-void MoveSlotCallable242914(SlotCallable* self, SlotCallable* other) __asm__("Fn_7100242980");  // 0x7100242980
+void MoveSlotCallable(SlotCallable* self, SlotCallable* other) __asm__("Fn_7100242980");  // 0x7100242980
 
 extern u8 G_71017DF7C8[] __asm__("g_71017DF7C8");
 extern const char kEmptyString[];  // 0x71013BF994
 
-struct NameString242914 {
+struct NameString {
     const char* mData;
     void* mBuffer;
     u64 mLength;
@@ -17,9 +17,9 @@ struct NameString242914 {
 
 struct NamedSlot242914 {
     void* mVtbl;
-    NameString242914 mName;  // 0x08
-    u8 mCallable[0x20];      // 0x20, SlotCallable
-    u8 mData[0x32];          // 0x40
+    NameString mName;    // 0x08
+    u8 mCallable[0x20];  // 0x20, SlotCallable
+    u8 mData[0x32];      // 0x40
 
     NamedSlot242914(NamedSlot242914&& o);  // 0x7100242914
 };
@@ -33,6 +33,6 @@ NamedSlot242914::NamedSlot242914(NamedSlot242914&& o) {
     o.mName.mBuffer = nullptr;
     o.mName.mData = kEmptyString;
     o.mName.mLength = 0;
-    MoveSlotCallable242914((SlotCallable*)mCallable, (SlotCallable*)o.mCallable);
+    MoveSlotCallable((SlotCallable*)mCallable, (SlotCallable*)o.mCallable);
     CopyBytes(mData, o.mData, sizeof(mData));
 }

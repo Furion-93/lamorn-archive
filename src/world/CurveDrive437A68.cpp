@@ -6,7 +6,7 @@
 
 extern const u32 kParamDefault;  // 0x71013CE3C0, returned for a missing name
 
-struct Params437A68 {
+struct Params {
     u8 _00[0xB0];
     u32* mValues;  // 0xB0
     u8 _B8[0xE8 - 0xB8];
@@ -27,28 +27,28 @@ struct Params437A68 {
     }
 };
 
-struct CurveOwner437A68 {
+struct CurveOwner {
     u8 unk00[8];
     SoundCurve mCurve;  // 0x08
 };
 
-struct CurveDriver437A68 {
+struct CurveDriver {
     u8 unk00[0x1C];
-    u8 mFlags;                  // 0x1C
+    u8 mFlags;           // 0x1C
     u8 unk1D[3];
-    Params437A68* mParams;      // 0x20
+    Params* mParams;     // 0x20
     u8 unk28[8];
-    CurveOwner437A68* mOwner;   // 0x30
-    f32 mInput;                 // 0x38
+    CurveOwner* mOwner;  // 0x30
+    f32 mInput;          // 0x38
 };
 
-void ApplyCurveValue437C40(EntityBase* target, EntityWorld* world, f32 value) __asm__("Fn_7100437C40");
+void ApplyCurveValue(EntityBase* target, EntityWorld* world, f32 value) __asm__("Fn_7100437C40");
 
-void SetInput437A68(CurveDriver437A68* self, EntityWorld* world, f32 input) __asm__("fn_7100437A68");
+void SetInput(CurveDriver* self, EntityWorld* world, f32 input) __asm__("fn_7100437A68");
 
 // M: equiv EQUAL; the key search and the block order differ
 // 0x7100437A68
-void SetInput437A68(CurveDriver437A68* self, EntityWorld* world, f32 input) {
+void SetInput(CurveDriver* self, EntityWorld* world, f32 input) {
     self->mInput = input;
     if ((self->mFlags & 0xF8) != 0xD8)
         return;
@@ -56,5 +56,5 @@ void SetInput437A68(CurveDriver437A68* self, EntityWorld* world, f32 input) {
     if (!e)
         return;
     f32 value = self->mOwner->mCurve.Evaluate(self->mInput, nullptr);
-    ApplyCurveValue437C40(e, world, value);
+    ApplyCurveValue(e, world, value);
 }

@@ -7,8 +7,8 @@
 #include "util/FastMath.h"
 
 f32 EvaluateCurveAt(const void* curve, f32 x, const void* unk);  // 0x7100018B48
-f32 AngleX58B844(f32 a) __asm__("Fn_710058B980");
-f32 AngleY58B844(f32 a) __asm__("Fn_710058B990");
+f32 AngleX(f32 a) __asm__("Fn_710058B980");
+f32 AngleY(f32 a) __asm__("Fn_710058B990");
 
 struct RecPos3 {
     f32 x, y, z;
@@ -23,22 +23,22 @@ struct Vec3f {
 };
 Vec3f Mtx34MulPoint(const Mtx34& m, const Vec3f& v);  // 0x710040C238
 
-extern const f32 kDegToRad58B844 __asm__("g_71013BEF24");
-extern const f32 kTwoPi58B844 __asm__("g_71013BE478");
+extern const f32 kDegToRad __asm__("g_71013BEF24");
+extern const f32 kTwoPi __asm__("g_71013BE478");
 
-struct Curve58B844 {
+struct Curve {
     u8 mBytes[0x30];
 };
 
-struct OrbitDesc58B844 {
+struct OrbitDesc {
     u8 unk00[0x20];
-    Curve58B844 mRadius;  // 0x20
-    Curve58B844 mHeight;  // 0x50
-    s32 mMode;            // 0x80
-    f32 mPeriod;          // 0x84
+    Curve mRadius;  // 0x20
+    Curve mHeight;  // 0x50
+    s32 mMode;      // 0x80
+    f32 mPeriod;    // 0x84
 };
 
-struct Owner58B844 {
+struct Owner {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
@@ -56,25 +56,28 @@ struct Owner58B844 {
     virtual EntityBase* Entity();  // 0x70
 };
 
-struct Orbit58B844 {
+struct Orbit {
     u8 unk00[8];
-    OrbitDesc58B844* mDesc;  // 0x08
+    OrbitDesc* mDesc;  // 0x08
     u8 unk10[8];
-    f32 mTime;               // 0x18
-    f32 mPhase;              // 0x1C, degrees
-    Mtx34 mLocal;            // 0x20
+    f32 mTime;         // 0x18
+    f32 mPhase;        // 0x1C, degrees
+    Mtx34 mLocal;      // 0x20
 };
 
+void UpdateOrbit(Orbit* self, f32 dt, Owner* owner, EntityWorld* world)
+    __asm__("_Z11Orbit58B844P11Orbit58B844fP11Owner58B844P11EntityWorld");
+
 // 0x710058B844
-void Orbit58B844(Orbit58B844* self, f32 dt, Owner58B844* owner, EntityWorld* world) {  // hot
+void UpdateOrbit(Orbit* self, f32 dt, Owner* owner, EntityWorld* world) {  // hot
     self->mTime = self->mTime + dt;
-    OrbitDesc58B844* desc = self->mDesc;
+    OrbitDesc* desc = self->mDesc;
     f32 radius = EvaluateCurveAt(&desc->mRadius, self->mTime, nullptr);
-    f32 phase = self->mPhase * kDegToRad58B844;
+    f32 phase = self->mPhase * kDegToRad;
     f32 recip = FastRecip(desc->mPeriod);
-    f32 angle = kTwoPi58B844 * recip * self->mTime + phase;
-    f32 x = radius * AngleX58B844(angle);
-    f32 y = radius * AngleY58B844(angle);
+    f32 angle = kTwoPi * recip * self->mTime + phase;
+    f32 x = radius * AngleX(angle);
+    f32 y = radius * AngleY(angle);
     f32 z = EvaluateCurveAt(&desc->mHeight, self->mTime, nullptr);
     Vec3f local = {x, y, z};
     RecPos3 pos;

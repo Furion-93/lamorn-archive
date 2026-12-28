@@ -1,40 +1,41 @@
-// Removes the first 12-byte element with a key from a vector (erase through EraseElem12_1CED24).
+// Removes the first 12-byte element with a key from a vector (erase through EraseElem12).
 // Names are guesses.
 #include "types.h"
 #include "util/Opaque.h"
 
-struct Elem12_4946DC {
+struct Elem12 {
     u32 a, b, c;
 };
 
-struct Elem12Vector4946DC {
-    s32 mCount;             // 0x00
-    Elem12_4946DC* mData;   // 0x08
+struct Elem12Vector {
+    s32 mCount;     // 0x00
+    Elem12* mData;  // 0x08
 };
 
-Elem12_4946DC* EraseElem12_1CED24(Elem12Vector4946DC* v, Elem12_4946DC* first, Elem12_4946DC* last);  // 0x71001CED24
+Elem12* EraseElem12(Elem12Vector* v, Elem12* first, Elem12* last)
+    __asm__("_Z18EraseElem12_1CED24P18Elem12Vector4946DCP13Elem12_4946DCS2_");  // 0x71001CED24
 
-struct Elem12Owner58390C {
+struct Elem12Owner {
     u8 _0000[0x4DC8];
-    Elem12Vector4946DC mItems;  // 0x4DC8
+    Elem12Vector mItems;  // 0x4DC8
 };
 
-void RemoveByKey58390C(Elem12Owner58390C* self, u32 key);  // 0x710058390C
+void RemoveByKey(Elem12Owner* self, u32 key) __asm__("_Z17RemoveByKey58390CP17Elem12Owner58390Cj");  // 0x710058390C
 
 // M: the original walks a second pointer to the key field and keeps the found block in line.
 // 0x710058390C
-void RemoveByKey58390C(Elem12Owner58390C* self, u32 key) {  // hot
-    Elem12Vector4946DC* v = Opaque(&self->mItems);
+void RemoveByKey(Elem12Owner* self, u32 key) {  // hot
+    Elem12Vector* v = Opaque(&self->mItems);
     s32 count = v->mCount;
     if (count == 0)
         return;  // hot
-    Elem12_4946DC* it = self->mItems.mData;  // warm 10
-    s64 left = count * (s32)sizeof(Elem12_4946DC);  // warm 10
+    Elem12* it = self->mItems.mData;  // warm 10
+    s64 left = count * (s32)sizeof(Elem12);  // warm 10
     do {
         if (it->b == key) {  // warm 10
-            EraseElem12_1CED24(v, it, it + 1);
+            EraseElem12(v, it, it + 1);
             return;
         }
         ++it;  // warm 5
-    } while ((left -= sizeof(Elem12_4946DC)) != 0);  // warm 5
+    } while ((left -= sizeof(Elem12)) != 0);  // warm 5
 }

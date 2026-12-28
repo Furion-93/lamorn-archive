@@ -9,19 +9,19 @@ extern "C" f32 acosf(f32);
 extern "C" f32 sinf(f32);
 extern "C" f32 cosf(f32);
 
-struct Vec3_650E90 {
+struct Vec3 {
     f32 x, y, z;
 };
-struct QuatW_1EDDCC {
+struct QuatW {
     f32 w, x, y, z;
 };
 
 extern const f32 kSegmentEpsilon;     // 0x71013BE960, 1e-28
 
 // the shortest rotation from `from` to `to`
-QuatW_1EDDCC RotationBetween1EE140(const Vec3_650E90* from, const Vec3_650E90* to) __asm__("Fn_71001EE140");
+QuatW RotationBetween(const Vec3* from, const Vec3* to) __asm__("Fn_71001EE140");
 
-QuatW_1EDDCC RotateLimited4AD684(const Vec3_650E90* from, const Vec3_650E90* to, const f32* maxAngle) __asm__("fn_71004AD684");
+QuatW RotateLimited(const Vec3* from, const Vec3* to, const f32* maxAngle) __asm__("fn_71004AD684");
 
 namespace {
 
@@ -29,12 +29,12 @@ inline bool Finite(f32 x) {
     return (~__builtin_bit_cast(u32, x) & 0x7F800000) != 0;
 }
 
-inline bool CanNormalize(const Vec3_650E90& v) {
+inline bool CanNormalize(const Vec3& v) {
     return Finite(v.x) && Finite(v.y) && Finite(v.z) && !(v.x * v.x + v.y * v.y + v.z * v.z < kSegmentEpsilon);
 }
 
 // a unit vector, or zero when the vector is not finite or too short
-inline Vec3_650E90 SafeNormalized(const Vec3_650E90& v) {
+inline Vec3 SafeNormalized(const Vec3& v) {
     if (!CanNormalize(v))
         return {0.0f, 0.0f, 0.0f};
     float32x4_t q = vcombine_f32(vset_lane_f32(v.y, vdup_n_f32(v.x), 1), vset_lane_f32(v.z, vdup_n_f32(0.0f), 0));
@@ -49,7 +49,7 @@ inline Vec3_650E90 SafeNormalized(const Vec3_650E90& v) {
     return {vgetq_lane_f32(q, 0), vgetq_lane_f32(q, 1), vgetq_lane_f32(q, 2)};
 }
 
-inline QuatW_1EDDCC FromAxisAngle(const Vec3_650E90& axis, f32 angle) {
+inline QuatW FromAxisAngle(const Vec3& axis, f32 angle) {
     f32 half = angle * 0.5f;
     f32 c = cosf(half);
     f32 s = sinf(half);
@@ -60,8 +60,8 @@ inline QuatW_1EDDCC FromAxisAngle(const Vec3_650E90& axis, f32 angle) {
 
 // M: equiv EQUAL; spills and registers differ (as in RotateTowardLimited1EDDCC)
 // 0x71004AD684
-QuatW_1EDDCC RotateLimited4AD684(const Vec3_650E90* from, const Vec3_650E90* to, const f32* maxAngle) {
-    QuatW_1EDDCC q = RotationBetween1EE140(from, to);
+QuatW RotateLimited(const Vec3* from, const Vec3* to, const f32* maxAngle) {
+    QuatW q = RotationBetween(from, to);
     f32 c = -1.0f - q.w >= 0.0f ? -1.0f : q.w;
     c = c - 1.0f >= 0.0f ? 1.0f : c;
     if (*maxAngle >= acosf(c) * 2.0f)

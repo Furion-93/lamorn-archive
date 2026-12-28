@@ -1,30 +1,29 @@
-// Component factory: the component is placed in the description's arena (heap without one) and
-// built with the inlined base constructor. Names are guesses.
-#include "game/Component.h"
+// A component of type 81ef49cd. Names are guesses.
+#include "game/ComponentParts.h"
 
-extern u8 G_71018218A8[] __asm__("g_71018218A8");
-extern "C" void F_71004EB450() __asm__("Fn_71004EB450");
+extern const u8 kComponent81EF49CDVtable[] __asm__("g_71018218A8");  // 0x71018218A8
+void OnSignal() __asm__("Fn_71004EB450");                            // 0x71004EB450
 
-void* CreateComponentCE8EC0(ComponentCreateDesc* desc);  // 0x7100CE8EC0
+struct alignas(64) Component81EF49CD : Component {
+    explicit Component81EF49CD(ComponentCreateDesc* desc) : Component(desc), mListener(this, OnSignal) {
+        vtable = kComponent81EF49CDVtable;
+    }
+
+    u8 _38[0x40 - 0x38];
+    ComponentListener mListener;                                   // 0x40
+    u64 mUnk80 = 0;                                                // 0x80
+    u32 mUnk88[4] = {kNoHandle, kNoHandle, kNoHandle, kNoHandle};  // 0x88
+    u64 mUnk98 = 0;                                                // 0x98
+    u32 mUnkA0 = 0;                                                // 0xA0
+    f32 mUnkA4 = kMaxFloat;                                        // 0xA4
+    s32 mUnkA8 = -2;                                               // 0xA8
+};
+SIZE_ASSERT(Component81EF49CD, 0xC0);
+
+Component81EF49CD* CreateComponent81EF49CD(ComponentCreateDesc* desc)
+    __asm__("_Z21CreateComponentCE8EC0P19ComponentCreateDesc");
 
 // 0x7100CE8EC0
-void* CreateComponentCE8EC0(ComponentCreateDesc* desc) {
-    u64* puVar3 = (u64*)ComponentAlloc(desc->arena, 0xc0);
-    new (puVar3) Component(desc);
-    *puVar3 = (u64)(G_71018218A8);
-    puVar3[8] = (u64)(0);
-    puVar3[9] = (u64)(0);
-    puVar3[10] = (u64)(0);
-    puVar3[0xb] = (u64)(0);
-    *(u32 *)(puVar3 + 0x14) = 0;
-    puVar3[0xc] = (u64)(0);
-    puVar3[0xd] = (u64)(puVar3);
-    puVar3[0x10] = (u64)(0);
-    puVar3[0x11] = (u64)(0xffffffffffffffff);
-    puVar3[0x12] = (u64)(0xffffffffffffffff);
-    puVar3[0x13] = (u64)(0);
-    puVar3[0xe] = (u64)((u64)F_71004EB450);
-    puVar3[0xf] = (u64)(0);
-    *(u64 *)((s64)puVar3 + 0xa4) = 0xfffffffe7f7fffff;
-    return puVar3;
+Component81EF49CD* CreateComponent81EF49CD(ComponentCreateDesc* desc) {
+    return new (ComponentAlloc(desc->arena, sizeof(Component81EF49CD))) Component81EF49CD(desc);
 }

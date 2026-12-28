@@ -2,7 +2,6 @@
 #include "types.h"
 #include "util/RawMemory.h"
 
-extern u8 G_71013BF994[] __asm__("g_71013BF994");
 u64 Fn_710092A7E8(u64) __asm__("Fn_710092A7E8");
 u64 Fn_710092A9E4(void*, void*, u64) __asm__("Fn_710092A9E4");
 u64 Free(u64) __asm__("_Z4FreePv");
@@ -15,92 +14,64 @@ struct Obj92A8DC {
     u64 mUnk18;  // 0x18
 };
 
-u64 Fn_710092A8DC(Obj92A8DC* self, u64 a1) __asm__("Fn_710092A8DC");
+void Fn_710092A8DC(Obj92A8DC* self, u64 a1) __asm__("Fn_710092A8DC");
+
+extern u8 G_71013BF994[] __asm__("g_71013BF994");
+struct Rec14 {
+    u32 w[5];
+};
 
 // 0x710092A8DC
-u64 Fn_710092A8DC(Obj92A8DC* self, u64 a1) {
-    alignas(8) u8 loc8[0x38];
-    u64 v0 = (u64)(s32)self->mUnk14;
-    u64 m14;
-    if (v0 >= (u64)a1) {
-        m14 = (u64)self;
-    } else {
-        u64 t0 = (u64)((u64)a1 << 6);
-        u64 r0 = Fn_710092A9E4(self, (loc8 + 0), t0);
-        u64 v1 = self->mUnk18;
-        u64 v2 = (u64)(s32)self->mUnk10;
-        u64 m11;
-        u64 m9;
-        if ((u32)v2 != 0) {
-            u64 v3 = At<u64>(loc8, 0);
-            u64 t1 = (u64)(v1 + (v2 << 6));
-            u64 l0 = v1;
-            u64 l1 = v3;
-            for (;;) {
-                u64 v4 = At<u64>((void*)l0, 0);
-                u64 v5 = At<u64>((void*)l0, 0x8);
-                At<u32>((void*)l1, 0x10) = At<u32>((void*)l0, 0x10);
-                At<u64>((void*)l1, 0) = v4;
-                At<u64>((void*)l1, 0x8) = v5;
-                At<u64>((void*)l1, 0x18) = At<u64>((void*)l0, 0x18);
-                At<u64>((void*)l1, 0x20) = At<u64>((void*)l0, 0x20);
-                At<u64>((void*)l1, 0x28) = At<u64>((void*)l0, 0x28);
-                At<void*>((void*)l0, 0x18) = G_71013BF994;
-                At<u64>((void*)l0, 0x20) = 0;
-                At<u64>((void*)l0, 0x28) = 0;
-                u64 v10 = At<u64>((void*)l0, 0x30);
-                At<u64>((void*)l1, 0x36) = At<u64>((void*)l0, 0x36);
-                At<u64>((void*)l1, 0x30) = v10;
-                if ((u64)((u8*)l0 + 0x40) != t1) {
-                    l0 = (u64)(u8*)l0 + 0x40;
-                    l1 = (u64)(u8*)l1 + 0x40;
-                    continue;
-                }
-                break;
-            }
-            u64 v12 = self->mUnk18;
-            u64 v13 = (u64)(s32)self->mUnk10;
-            u64 m8;
-            u64 m6;
-            if ((u32)v13 == 0) {
-                m8 = v12;
-                m6 = r0;
+[[gnu::cold]] void Fn_710092A8DC(Obj92A8DC* self, u64 a1) {  // hot
+    alignas(8) u8 loc8[8];  // count 1001
+    u64 v0 = (u64)(s32)self->mUnk14;  // count 1001
+    if (!(v0 >= (u64)a1)) {  // count 1001
+        Fn_710092A9E4(self, loc8, (u64)a1 << 6);  // cold
+        u64 v1 = self->mUnk18;  // cold
+        u64 v2 = (u64)(s32)self->mUnk10;  // cold
+        u64 m25;  // cold
+        if ((u32)v2 != 0) {  // cold
+            u8* src = (u8*)v1;  // cold
+            u8* end = src + (s64)(s32)v2 * 0x40;  // cold
+            u8* dst = At<u8*>(loc8, 0);  // cold
+#pragma clang loop unroll(disable)
+            do {  // count 210
+                *(Rec14*)dst = *(Rec14*)src;  // count 210
+                At<u64>(dst, 0x18) = At<u64>(src, 0x18);  // count 210
+                At<u64>(dst, 0x20) = At<u64>(src, 0x20);  // count 210
+                At<u64>(dst, 0x28) = At<u64>(src, 0x28);  // count 210
+                At<const void*>(src, 0x18) = G_71013BF994;  // count 210
+                At<u64>(src, 0x20) = 0;  // count 210
+                At<u64>(src, 0x28) = 0;  // count 210
+                __builtin_memcpy(dst + 0x30, src + 0x30, 0xE);  // count 210
+                src += 0x40;  // count 210
+                dst += 0x40;  // count 210
+            } while (src != end);  // count 210
+            u64 v11 = self->mUnk18;  // count 86
+            u64 v12 = (u64)(s32)self->mUnk10;  // count 86
+            u64 m18;  // count 86
+            if ((u32)v12 == 0) {  // count 86
+                m18 = v11;
             } else {
-                u64 m3;
-                u64 l2 = v12;
-                u64 l3 = v13 << 6;
-                for (;;) {
-                    u64 r1 = Fn_710092A7E8(l2);
-                    u64 t3 = l3 - 0x40ull;
-                    if (l3 == 0x40ull) {
-                        m3 = r1;
-                        break;
-                    }
-                    l2 = (u64)(u8*)l2 + 0x40;
-                    l3 = t3;
-                }
-                m8 = self->mUnk18;
-                m6 = m3;
+                u8* l2 = (u8*)(v11);  // count 69
+                u8* e3 = (u8*)((u64)(l2 + (v12 << 6)));  // count 69
+                do {  // count 69
+                    u8* nl2 = l2 + 0x40;  // count 55
+                    Fn_710092A7E8((u64)l2);  // count 55
+                    l2 = nl2;  // count 55
+                } while (l2 != e3);  // count 55
+                m18 = self->mUnk18;  // count 44
             }
-            m11 = m8;
-            m9 = m6;
+            m25 = m18;
         } else {
-            m11 = v1;
-            m9 = r0;
+            m25 = v1;
         }
-        u64 v15 = self->mUnk08;
-        u64 m12;
-        if (v15 != m11) {
-            u64 r2 = Free(m11);
-            m12 = r2;
+        if (self->mUnk08 != m25) {  // count 641
+            Free(m25);  // count 263
         } else {
-            At<void*>(self, 0x8) = self;
-            m12 = m9;
+            At<void*>(self, 0x8) = self;  // count 513
         }
-        u64 v16 = At<u64>(loc8, 0);
-        self->mUnk14 = (u32)a1;
-        self->mUnk18 = v16;
-        m14 = m12;
+        self->mUnk18 = At<u64>(loc8, 0);  // count 410
+        self->mUnk14 = (u32)a1;  // count 410
     }
-    return m14;
 }

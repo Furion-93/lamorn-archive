@@ -2,8 +2,10 @@
 #include "game/DamageComponent.h"
 #include "game/PlayerSession.h"
 
-EntityBase* CastEntity385AE4(EntityBase* entity);                // 0x7100385AE4, null: another type
-bool AllowsDamage(EntityBase* entity) __asm__("Fn_7100385AD8");  // 0x7100385AD8, from its properties
+EntityBase* CastEntity(EntityBase* entity)
+    __asm__("_Z16CastEntity385AE4P10EntityBase");  // 0x7100385AE4, null: another type
+bool AllowsDamage(EntityBase* entity)
+    __asm__("Fn_7100385AD8");                           // 0x7100385AD8, from its properties
 
 // may an entity of the player be damaged now?
 [[gnu::always_inline]] static inline bool CanDamagePlayer(EntityWorld* world, const PlayerHandle* player) {
@@ -15,7 +17,7 @@ bool AllowsDamage(EntityBase* entity) __asm__("Fn_7100385AD8");  // 0x7100385AD8
         return true;
     EntityBase* entity = FindAliveEntity(world, player->mUnk68);
     if (entity)
-        entity = CastEntity385AE4(entity);
+        entity = CastEntity(entity);
     return !entity || AllowsDamage(entity);
 }
 

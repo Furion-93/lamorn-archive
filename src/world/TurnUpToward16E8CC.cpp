@@ -196,7 +196,7 @@ void TurnUpToward(EntityWorld* world, Turner* self, const Vec3* dir, const f32* 
     if (self->mHandle == 0xFFFFFFFF || !(e = world->mEntries[self->mHandle & 0x1FFFF].mEntity) ||
         e->mHandle != self->mHandle || (e->mFlags & 6) != 2)
         e = nullptr;
-    MatrixOwner* owner = e ? *(MatrixOwner**)((u8*)e + 0x20) : nullptr;
+    MatrixOwner* owner = e ? (MatrixOwner*)e->mParams : nullptr;
     Rot33 n = RotationOf(rot);
     const f32* t = owner->mState->mTranslation;
     Matrix34 mtx = {{{n.m00, n.m01, n.m02, t[0]}, {n.m10, n.m11, n.m12, t[1]}, {n.m20, n.m21, n.m22, t[2]}}};

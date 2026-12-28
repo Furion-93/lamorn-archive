@@ -5,28 +5,29 @@
 
 struct EntityTable;
 EntityBase* FindAliveEntity31DF70(EntityTable* table, u64 handle);  // 0x710031DF70
-EntityBase* CastEntity575D28(EntityBase* e);  // 0x7100575D28
+EntityBase* CastEntity(EntityBase* e) __asm__("_Z16CastEntity575D28P10EntityBase");  // 0x7100575D28
 
-struct LinkedComponent81E988 {
+struct LinkedComponent {
     u8 unk00[0x38];
     u8* mData;  // 0x38
 };
 
-struct LinkedEntity81E988 {
+struct LinkedEntity {
     u8 unk00[0x20];
-    LinkedComponent81E988* mComponent;  // 0x20
+    LinkedComponent* mComponent;  // 0x20
 };
 
-struct HandleHolder81E988 {
+struct HandleHolder {
     u8 unk00[0x38];
     u32 mHandle;  // 0x38
 };
 
-u8* GetLinkedBlock81E988(HandleHolder81E988* h, u8* world);  // 0x710081E988
+u8* GetLinkedBlock(HandleHolder* h, u8* world)
+    __asm__("_Z20GetLinkedBlock81E988P18HandleHolder81E988Ph");  // 0x710081E988
 
 // 0x710081E988
-u8* GetLinkedBlock81E988(HandleHolder81E988* h, u8* world) {
+u8* GetLinkedBlock(HandleHolder* h, u8* world) {
     EntityTable* table = Opaque((EntityTable*)(world + 0x38));
-    LinkedEntity81E988* e = (LinkedEntity81E988*)CastEntity575D28(FindAliveEntity31DF70(table, h->mHandle));
+    LinkedEntity* e = (LinkedEntity*)CastEntity(FindAliveEntity31DF70(table, h->mHandle));
     return e->mComponent->mData + 0x3C;
 }

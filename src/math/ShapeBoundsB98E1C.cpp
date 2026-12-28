@@ -4,78 +4,79 @@
 #include "types.h"
 #include <arm_neon.h>
 
-struct Vec3B98E1C {
+struct Vec3 {
     f32 x, y, z;
 };
 
-struct BoxB98E1C {
-    Vec3B98E1C mMin;  // 0x00
-    Vec3B98E1C mMax;  // 0x0C
+struct Box {
+    Vec3 mMin;  // 0x00
+    Vec3 mMax;  // 0x0C
 };
 
 // a box that may be absent: points at its own storage once set
-struct OptBoxB98E1C {
-    BoxB98E1C* mBox;     // 0x00
-    BoxB98E1C mStorage;  // 0x08
+struct OptBox {
+    Box* mBox;     // 0x00
+    Box mStorage;  // 0x08
 };
 
-struct Mtx34B98E1C {
+struct Mtx34 {
     f32 m[3][4];
 };
 
-struct ShapeB98E1C;
-struct PartB98E1C {
+struct Shape;
+struct Part {
     virtual void V0();
     virtual void V1();
     virtual void V2();
     virtual void V3();
     virtual void V4();
     virtual void GetRadius(void* ctx, u32 id, f32* out);       // 0x28
-    virtual void GetPoint(void* ctx, u32 id, Vec3B98E1C* out);  // 0x30
+    virtual void GetPoint(void* ctx, u32 id, Vec3* out);  // 0x30
 };
 
-struct ShapeDescB98E1C {
+struct ShapeDesc {
     u8 mPad0[0x150];
-    PartB98E1C* mRadius;  // 0x150
-    PartB98E1C* mCenter;  // 0x158
-    PartB98E1C* mCorner;  // 0x160
+    Part* mRadius;  // 0x150
+    Part* mCenter;  // 0x158
+    Part* mCorner;  // 0x160
     u8 mPad168[0x10];
     u16 mFlags;  // 0x178
 };
 
-struct PoseIndicesB98E1C {
+struct PoseIndices {
     u8 mPad0[0xA8];
     u32 mTranslation;  // 0xA8
     u32 mRotation;     // 0xAC
     u32 mScale;        // 0xB0
 };
 
-struct ShapeObjB98E1C {
+struct ShapeObj {
     u8 mPad0[0x18];
-    PoseIndicesB98E1C* mPose;  // 0x18
+    PoseIndices* mPose;  // 0x18
     u8 mPad20[0xC];
     u32 mId;  // 0x2C
     u8 mPad30[0x8];
     f32* mValues;  // 0x38
     u8 mPad40[0x160];
-    ShapeDescB98E1C* mDesc;  // 0x1A0
+    ShapeDesc* mDesc;  // 0x1A0
 };
 
-struct CtxB98E1C {
+struct Ctx {
     u8 mPad0[0x8];
-    ShapeObjB98E1C* mObj;  // 0x08
+    ShapeObj* mObj;  // 0x08
 };
 
-struct ResultB98E1C {
+struct Result {
     u8 mPad0[0x20];
-    OptBoxB98E1C mBounds;  // 0x20
+    OptBox mBounds;  // 0x20
 };
 
-Mtx34B98E1C Fn_7100091AD8(ShapeObjB98E1C* obj) __asm__("Fn_7100091AD8");
+Mtx34 Fn_7100091AD8(ShapeObj* obj) __asm__("Fn_7100091AD8");
 
-OptBoxB98E1C* ShapeBoundsB98E1C(ResultB98E1C* self, CtxB98E1C* ctx);  // 0x7100B98E1C
+OptBox* ShapeBounds(Result* self, Ctx* ctx)
+    __asm__("_Z17ShapeBoundsB98E1CP12ResultB98E1CP9CtxB98E1C");  // 0x7100B98E1C
 
-[[gnu::always_inline]] static inline float32x4_t Load4(const Vec3B98E1C& v) {
+[[gnu::always_inline]] static inline float32x4_t Load4(const Vec3& v) {
     return vcombine_f32(vld1_f32(&v.x), vcreate_f32(__builtin_bit_cast(u32, v.z)));
 }
 
@@ -84,11 +85,11 @@ OptBoxB98E1C* ShapeBoundsB98E1C(ResultB98E1C* self, CtxB98E1C* ctx);  // 0x7100B
     return vget_lane_f32(vpadd_f32(s, s), 0);
 }
 
-[[gnu::always_inline]] static inline float32x4_t Point4(const Vec3B98E1C& v) {
+[[gnu::always_inline]] static inline float32x4_t Point4(const Vec3& v) {
     return vcombine_f32(vld1_f32(&v.x), vcreate_f32(__builtin_bit_cast(u32, v.z) | 0x3F80000000000000ull));
 }
 
-[[gnu::always_inline]] static inline void Transform(BoxB98E1C* b, const float32x4_t* row) {
+[[gnu::always_inline]] static inline void Transform(Box* b, const float32x4_t* row) {
     float32x4_t pmin = Point4(b->mMin);
     float32x4_t pmax = Point4(b->mMax);
     f32 nmin[3], nmax[3];
@@ -108,19 +109,19 @@ OptBoxB98E1C* ShapeBoundsB98E1C(ResultB98E1C* self, CtxB98E1C* ctx);  // 0x7100B
 // REAL-EQUAL with tools/synth/ShapeBoundsB98E1C.py. Neither shape bit reads the uninitialized lo / hi, as the
 // original does.
 // 0x7100B98E1C
-OptBoxB98E1C* ShapeBoundsB98E1C(ResultB98E1C* self, CtxB98E1C* ctx) {
-    OptBoxB98E1C* out = &self->mBounds;
+OptBox* ShapeBounds(Result* self, Ctx* ctx) {
+    OptBox* out = &self->mBounds;
     out->mBox = nullptr;
-    ShapeObjB98E1C* obj = ctx->mObj;
-    ShapeDescB98E1C* desc = obj->mDesc;
-    Vec3B98E1C center;
+    ShapeObj* obj = ctx->mObj;
+    ShapeDesc* desc = obj->mDesc;
+    Vec3 center;
     if (desc->mCenter != nullptr) {
         desc->mCenter->GetPoint(ctx, obj->mId, &center);  // cold
     } else {
         center = {0.0f, 0.0f, 0.0f};
     }
-    Vec3B98E1C lo;
-    Vec3B98E1C hi;
+    Vec3 lo;
+    Vec3 hi;
     u16 flags = desc->mFlags;
     if (flags & 0x80) {
         f32 r = 0.0f;
@@ -131,7 +132,7 @@ OptBoxB98E1C* ShapeBoundsB98E1C(ResultB98E1C* self, CtxB98E1C* ctx) {
         desc->mCorner->GetPoint(ctx, obj->mId, &lo);
         hi = {lo.x + center.x, lo.y + center.y, lo.z + center.z};
     }
-    if (BoxB98E1C* e = out->mBox) {
+    if (Box* e = out->mBox) {
         float32x4_t pv = Load4(lo);
         float32x4_t mn = vminq_f32(vld1q_f32(&e->mMin.x), pv);
         float32x4_t mx = vmaxq_f32(Load4(e->mMax), pv);
@@ -144,7 +145,7 @@ OptBoxB98E1C* ShapeBoundsB98E1C(ResultB98E1C* self, CtxB98E1C* ctx) {
         out->mBox = &out->mStorage;
         out->mStorage.mMax = lo;
     }
-    if (BoxB98E1C* e = out->mBox) {
+    if (Box* e = out->mBox) {
         float32x4_t pv = Load4(hi);
         float32x4_t mn = vminq_f32(vld1q_f32(&e->mMin.x), pv);
         float32x4_t mx = vmaxq_f32(Load4(e->mMax), pv);
@@ -158,13 +159,13 @@ OptBoxB98E1C* ShapeBoundsB98E1C(ResultB98E1C* self, CtxB98E1C* ctx) {
         out->mStorage.mMax = hi;
     }
 
-    BoxB98E1C* b = &self->mBounds.mStorage;
+    Box* b = &self->mBounds.mStorage;
     if (obj->mDesc->mFlags & 0x100) {
-        Mtx34B98E1C m = Fn_7100091AD8(obj);  // cold
+        Mtx34 m = Fn_7100091AD8(obj);  // cold
         float32x4_t row[3] = {vld1q_f32(m.m[0]), vld1q_f32(m.m[1]), vld1q_f32(m.m[2])};
         Transform(b, row);
     } else {
-        PoseIndicesB98E1C* pose = obj->mPose;
+        PoseIndices* pose = obj->mPose;
         f32* vals = obj->mValues;
         const f32* t = vals + (pose->mTranslation & 0x7FF);
         const f32* q = vals + (pose->mRotation & 0x7FF);

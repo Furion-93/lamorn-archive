@@ -2,9 +2,9 @@
 // Names are guesses.
 #include "shapes/InlineVecReserve24.h"
 
-void InlineVecDtor24AB7670(InlineVec24* self);  // 0x7100AB7670
+void InlineVecDtor24(InlineVec24* self) __asm__("_Z21InlineVecDtor24AB7670P11InlineVec24");  // 0x7100AB7670
 
-struct PodInlineVecAF45C8 {
+struct PodInlineVec {
     void* arena;   // 0x00
     void* buffer;  // 0x08, the arena buffer while it is in use
     s32 size;      // 0x10
@@ -14,8 +14,8 @@ struct PodInlineVecAF45C8 {
 
 struct InlineVecPairAF45C8 {
     u8 mUnk00[0x18];
-    InlineVec24 mElems;         // 0x18
-    PodInlineVecAF45C8 mPods;   // 0x38
+    InlineVec24 mElems;  // 0x18
+    PodInlineVec mPods;  // 0x38
 
     void Destroy();  // 0x7100AF45C8
 };
@@ -27,5 +27,5 @@ struct InlineVecPairAF45C8 {
         mPods.buffer = &mPods;
     else
         Free(data);  // warm 100
-    InlineVecDtor24AB7670(&mElems);
+    InlineVecDtor24(&mElems);
 }

@@ -5,17 +5,17 @@
 
 AllocSize Fn_71006913B0(AllocSize* acc, CInputStream& in, u16 size) __asm__("Fn_71006913B0");
 
-AllocSize Fn_71007BEE94(CInputStream& in) __asm__("Fn_71007BEE94");
+AllocSize MeasureProps7BEE94(CInputStream& in) __asm__("Fn_71007BEE94");
 
 // 0x71007BEE94
-AllocSize Fn_71007BEE94(CInputStream& in) {  // hot 2
+AllocSize MeasureProps7BEE94(CInputStream& in) {  // hot 2
     AllocSize acc = {1, 0};
 #pragma nounroll
     for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
         u32 id = in.ReadLong();  // count 1000
         u16 size = in.ReadShort();  // count 1000
         switch (id) {  // count 1000
-        case 0xADC8C639:
+        case 0xADC8C639:  // AudioMixSnapshot.MixEntries
             acc = Fn_71006913B0(&acc, in, size);  // count 1000
             break;  // count 1000
         default:

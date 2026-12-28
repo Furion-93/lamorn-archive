@@ -2,9 +2,9 @@
 // word is -1, then the six floats rearranged). Names are guesses.
 #include "types.h"
 
-extern const s32 kTableDD7C60[];  // 0x71013CE2CC
+extern const s32 kTable[] __asm__("kTableDD7C60");  // 0x71013CE2CC
 
-struct ParamsDD7C60 {
+struct Params {
     s32 mIndex;   // 0x00
     s32 mMode;    // 0x04
     f32 mF[6];    // 0x08
@@ -12,12 +12,12 @@ struct ParamsDD7C60 {
 
 struct SourceDD7C60 {
     u64 unk00;
-    ParamsDD7C60 mParams;  // 0x08
+    Params mParams;  // 0x08
 };
 
 struct TargetDD7C60 {
     u8 _00[0x18];
-    ParamsDD7C60 mParams;  // 0x18
+    Params mParams;  // 0x18
     u8 _38[0x10];
     s32 mIndex;            // 0x48
     volatile f32 m4C;               // 0x4c
@@ -41,7 +41,7 @@ void TargetDD7C60::Set(const SourceDD7C60* src) {
     mIndex = mParams.mIndex;
     s32 value = mParams.mMode;
     if (value == -1)
-        value = kTableDD7C60[mIndex];
+        value = kTable[mIndex];
     mTableValue = value;
     m68 = 1.0f;
     m6C = 1.0f;
@@ -57,17 +57,17 @@ extern const s32 kTableDD97EC[];  // 0x71013CE304
 
 struct TargetDD97EC {
     u8 _00[0x30];
-    ParamsDD7C60 mParams;  // 0x30
-    s32 mIndex;            // 0x50
+    Params mParams;   // 0x30
+    s32 mIndex;       // 0x50
     u8 _54[0xc];
-    s32 mIndex60;          // 0x60
-    f32 m64;               // 0x64
-    f32 m68;               // 0x68
-    s32 mTableValue;       // 0x6c
-    f32 m70;               // 0x70
-    f32 m74;               // 0x74
-    f32 m78;               // 0x78
-    f32 m7C;               // 0x7c
+    s32 mIndex60;     // 0x60
+    f32 m64;          // 0x64
+    f32 m68;          // 0x68
+    s32 mTableValue;  // 0x6c
+    f32 m70;          // 0x70
+    f32 m74;          // 0x74
+    f32 m78;          // 0x78
+    f32 m7C;          // 0x7c
 
     void Set(const SourceDD7C60* src);  // 0x7100DD97EC
 };

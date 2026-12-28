@@ -7,10 +7,10 @@ AllocSize Fn_710050CC94(CInputStream& in) __asm__("Fn_710050CC94");
 NOCAPTURE AllocSize Fn_7100F3AD00(AllocSize* acc, CInputStream& in) __asm__("Fn_7100F3AD00");
 NOCAPTURE AllocSize Fn_7100F3ADC0(AllocSize* acc, CInputStream& in) __asm__("Fn_7100F3ADC0");
 
-AllocSize Fn_7100F38FE4(CInputStream& in) __asm__("Fn_7100F38FE4");
+AllocSize MeasurePropsF38FE4(CInputStream& in) __asm__("Fn_7100F38FE4");
 
 // 0x7100F38FE4
-AllocSize Fn_7100F38FE4(CInputStream& in) {
+AllocSize MeasurePropsF38FE4(CInputStream& in) {
     AllocSize acc = {1, 0};
     AllocSize r;
 #pragma nounroll
@@ -21,29 +21,25 @@ AllocSize Fn_7100F38FE4(CInputStream& in) {
         case 0xC0027C6C:
             r = Fn_710050CC94(in);
             if (r.mSize != 0) {
-                acc.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
+                acc.Add(r);  // fold
             }
             break;
         case 0x18B5F28F:
             r = Fn_710050CC94(in);
             if (r.mSize != 0) {
-                acc.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
+                acc.Add(r);  // fold
             }
             break;
         case 0xA3719997:
             r = Fn_710050CC94(in);
             if (r.mSize != 0) {
-                acc.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
+                acc.Add(r);  // fold
             }
             break;
         case 0x62CD8B22:
             r = Fn_710050CC94(in);
             if (r.mSize != 0) {
-                acc.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
+                acc.Add(r);  // fold
             }
             break;
         case 0x20A004A8:

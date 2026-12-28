@@ -4,20 +4,13 @@
 
 // 0x7100B1CF50
 bool LinkPoints(TerrainPoint* self, TerrainPoint* other, const SoundCurve* curve, u32 key, u32 id) {  // hot 100000
-    PointLink* begin = other->mLinks.mBegin;
-    s32 n = other->mLinks.mSize;
-    PointLink* it = begin;
-    PointLink* end = begin + n;
-    if (n != 0) {
-        for (; it != end; ++it)
-            if (it->mId == key)
-                goto found;
-        goto missing;
-    }
-found:
+    PointLink* it = other->mLinks.mBegin;
+    PointLink* end = it + other->mLinks.mSize;
+    while (it != end && it->mId != key)
+        ++it;
     if (it != end)
-        return true;
-missing:
+        return true;  // there already
+
     f32 dx = self->mPos[0] - other->mAxisX[1];
     f32 dy = self->mPos[1] - other->mAxisY[1];
     f32 dz = self->mPos[2] - other->mAxisZ[1];

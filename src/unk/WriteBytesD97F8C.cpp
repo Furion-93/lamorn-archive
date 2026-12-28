@@ -2,7 +2,7 @@
 // span is empty. Names are guesses.
 #include "types.h"
 
-struct WriterD97F8C {
+struct Writer {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
@@ -28,7 +28,7 @@ struct SpanD97F8C {
 };
 
 struct HolderD97F8C {
-    WriterD97F8C* mWriter;
+    Writer* mWriter;
 
     void WriteSpan(u64 key, const SpanD97F8C* span);  // 0x7100D97F8C
 };

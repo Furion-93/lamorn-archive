@@ -2,42 +2,42 @@
 // object. Names are guesses.
 #include "types.h"
 
-struct OwnedObj58BB90 {
+struct OwnedObj {
     virtual void Unk00();
     virtual void Destroy();  // 0x08
 };
 
 // an optional owning pointer: 16 bytes, returned through x8 (it has a destructor)
-struct OptOwned58BB90 {
+struct OptOwned {
     bool has;
-    OwnedObj58BB90* obj;
-    OptOwned58BB90() : has(false), obj(nullptr) {}
-    ~OptOwned58BB90() {
+    OwnedObj* obj;
+    OptOwned() : has(false), obj(nullptr) {}
+    ~OptOwned() {
         if (has && obj)
             obj->Destroy();
     }
 };
 
-struct Source58BB90;
+struct Source;
 
-struct Maker58BB90 {
+struct Maker {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
     virtual void Unk18();
     virtual void Unk20();
-    virtual OptOwned58BB90 Make(Source58BB90* src);  // 0x28
+    virtual OptOwned Make(Source* src);  // 0x28
 };
 
-struct Source58BB90 {
-    Maker58BB90* mMaker;
+struct Source {
+    Maker* mMaker;
 };
 
-OptOwned58BB90 MakeOptional58BB90(Source58BB90* src);  // 0x710058BB90
+OptOwned MakeOptional(Source* src) __asm__("_Z18MakeOptional58BB90P12Source58BB90");  // 0x710058BB90
 
 // 0x710058BB90
-OptOwned58BB90 MakeOptional58BB90(Source58BB90* src) {
-    if (Maker58BB90* m = src->mMaker)  // hot
+OptOwned MakeOptional(Source* src) {
+    if (Maker* m = src->mMaker)  // hot
         return m->Make(src);  // cold
-    return OptOwned58BB90();
+    return OptOwned();
 }

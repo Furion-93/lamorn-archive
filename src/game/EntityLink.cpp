@@ -24,10 +24,11 @@ u32* FindLinkedRecord(const ParamUser* user, EntityWorld* world) {
     return nullptr;
 }
 
-u32* FindRecordEC9A58(RecordTable* const* records, const u32* handle);  // 0x7100EC9A58
+u32* FindRecord(RecordTable* const* records, const u32* handle)
+    __asm__("_Z16FindRecordEC9A58PKP11RecordTablePKj");  // 0x7100EC9A58
 
 // 0x7100EC9A58
-u32* FindRecordEC9A58(RecordTable* const* records, const u32* handle) {  // hot
+u32* FindRecord(RecordTable* const* records, const u32* handle) {  // hot
     u32* rec;
     u32 link = *handle;
     if (link != 0xFFFFFFFF) {
@@ -87,16 +88,17 @@ bool LinkChecker::IsLinkReady(EntityWorld* world) {
     return rec[0x14C / 4] == 1;
 }
 
-struct LinkHolder4D05D0 {
+struct LinkHolder {
     u8 mUnk00[0x10];
     EntityBase* mEntity;  // 0x10
 };
 
-bool IsLinkReady4D05D0(EntityWorld* world, LinkHolder4D05D0* holder);  // 0x71004D05D0
+bool IsLinkReady4D05D0(EntityWorld* world, LinkHolder* holder)
+    __asm__("_Z17IsLinkReady4D05D0P11EntityWorldP16LinkHolder4D05D0");  // 0x71004D05D0
 
 // LinkChecker::IsLinkReady's check for an entity held directly
 // 0x71004D05D0
-bool IsLinkReady4D05D0(EntityWorld* world, LinkHolder4D05D0* holder) {
+bool IsLinkReady4D05D0(EntityWorld* world, LinkHolder* holder) {
     EntityBase* e = holder->mEntity;
     if (!e || e->GetTypeId() != 0x21C57D2B)
         return false;  // warm 2

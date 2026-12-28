@@ -1,104 +1,85 @@
-// Stream loader: a header long, a value, a list of three-long entries, then a flag that picks which
-// of two sub-objects is read. Names are guesses.
+// Reads the table that follows the three NavReach of a navigation mesh ('PATH', Fn_71003D1C44): a number, entries
+// of three numbers and then indices, with 8 or with 16 bits each. What the table is for is not known: only the
+// constructor and the destructor of the mesh are known to use it. Names are guesses.
 #include "game/InputStream.h"
 #include "game/PropertyStream.h"
 #include "util/Heap.h"
 
 void* operator new[](u64 size, const char* name, void* heap);
 
-template <u64 Size>
-struct PodElem {
-    u8 mBytes[Size];
+template <class T>
+struct StreamArray {
+    s32 mCount;     // 0x00
+    s32 mCapacity;  // 0x04
+    T* mData;       // 0x08
 };
 
-template <u64 Size>
-struct PodElemArray {
-    s32 mCount;
-    s32 mCapacity;
-    PodElem<Size>* mData;
+struct NavIndexTable {
+    struct Entry {
+        u32 mValues[3];
+    };
+
+    u32 mUnk00;
+    StreamArray<Entry> mEntries;        // 0x08
+    StreamArray<u16> mShortIndices;     // 0x18
+    StreamArray<u8> mByteIndices;       // 0x28
+    bool mHasByteIndices;               // 0x38, else mShortIndices are filled
 };
+static_assert(sizeof(NavIndexTable) == 0x40);
 
-void ReservePodElems3D59F4(PodElemArray<0xC>* a, u64 count);  // 0x71003D59F4
-void Fn_7100101D14(void* self, CInputStream* s) __asm__("Fn_7100101D14");
-void Fn_7100537770(void* self, CInputStream* s) __asm__("Fn_7100537770");
+void ReserveEntries(StreamArray<NavIndexTable::Entry>* array,
+                    u64 capacity) __asm__("_Z21ReservePodElems3D59F4P12PodElemArrayILm12EEm");  // 0x71003D59F4
+void ReadByteArray(StreamArray<u8>* array, CInputStream* in) __asm__("Fn_7100101D14");          // 0x7100101D14
+void ReadShortArray(StreamArray<u16>* array, CInputStream* in) __asm__("Fn_7100537770");        // 0x7100537770
 
-struct Triple3D515C {
-    u32 a, b, c;
-};
-
-struct Sub3D515C {
-    u64 m0;
-    u64 m8;
-};
-
-struct Obj3D515C {
-    u32 mValue;                   // 0x00
-    PodElemArray<0xC> mEntries;   // 0x08
-    Sub3D515C mFirst;             // 0x18
-    Sub3D515C mSecond;            // 0x28
-    bool mUseSecond;              // 0x38
-};
-
-void Load3D515C(Obj3D515C* self, CInputStream* s) __asm__("fn_71003D515C");
+void ReadNavIndexTable(NavIndexTable* table, CInputStream* in) __asm__("fn_71003D515C");
 
 // 0x71003D515C
-void Load3D515C(Obj3D515C* self, CInputStream* s) {
-    self->mValue = 0;  // hot
-    self->mEntries.mCount = 0;
-    self->mEntries.mCapacity = 0;
-    self->mEntries.mData = nullptr;
-    self->mFirst.m0 = 0;
-    self->mFirst.m8 = 0;
-    self->mSecond.m0 = 0;
-    self->mSecond.m8 = 0;
-    self->mUseSecond = false;
+void ReadNavIndexTable(NavIndexTable* table, CInputStream* in) {
+    table->mUnk00 = 0;  // hot
+    table->mEntries.mCount = 0;
+    table->mEntries.mCapacity = 0;
+    table->mEntries.mData = nullptr;
+    table->mShortIndices.mCount = 0;
+    table->mShortIndices.mCapacity = 0;
+    table->mShortIndices.mData = nullptr;
+    table->mByteIndices.mCount = 0;
+    table->mByteIndices.mCapacity = 0;
+    table->mByteIndices.mData = nullptr;
+    table->mHasByteIndices = false;
 
-    {
-        u32 buf = 0;
-        if (s->mInMemory) {
-            s->mPos += 4;
-            s->mTotalRead += 4;
-        } else {
-            s->Read(&buf, 4, 0);  // cold
-        }
-    }
-    u32 value = ReadLongSwapLoaded(*s);  // inline ReadLongSwapLoaded
-    self->mValue = value;
-    u32 count = ReadLongSwapLoaded(*s);  // inline ReadLongSwapLoaded
-    s32 n = count;
-    PodElemArray<0xC>* arr = &self->mEntries;
-    s64 need = (s64)arr->mCount + n;
-    if ((u32)arr->mCapacity < (u32)need) {
-        PodElem<0xC>* data = (PodElem<0xC>*)operator new[](need * 0xC, "NA(0)", nullptr);
-        PodElem<0xC>* src = arr->mData;
-        if (arr->mCount != 0) {
-            PodElem<0xC>* dst = data;  // cold
+    in->ReadLongInline();  // inline ReadLongInline
+    table->mUnk00 = ReadLongSwapLoaded(*in);  // inline ReadLongSwapLoaded
+    s32 left = ReadLongSwapLoaded(*in);  // inline ReadLongSwapLoaded
+    StreamArray<NavIndexTable::Entry>* entries = &table->mEntries;
+    s64 total = (s64)entries->mCount + left;
+    if ((u32)entries->mCapacity < (u32)total) {
+        NavIndexTable::Entry* data =
+            (NavIndexTable::Entry*)operator new[](total * sizeof(NavIndexTable::Entry), "NA(0)", nullptr);
+        NavIndexTable::Entry* old = entries->mData;
+        if (entries->mCount != 0) {
 #pragma clang loop unroll(disable)
-            for (s64 left = arr->mCount * 0xC; left != 0; left -= 0xC)
-                *dst++ = *src++;  // cold
-            src = arr->mData;  // cold
+            for (s64 i = 0; i != entries->mCount; i++)
+                data[i] = old[i];  // cold
+            old = entries->mData;  // cold
         }
-        if (src)
-            HeapFree(src);  // cold
-        arr->mData = data;
-        arr->mCapacity = need;
+        if (old)
+            HeapFree(old);  // cold
+        entries->mData = data;
+        entries->mCapacity = total;
     }
 #pragma nounroll
-    for (; n > 0; n--) {
-        u32 a = ReadLongSwapLoaded(*s);  // inline ReadLongSwapLoaded
-        u32 b = ReadLongSwapLoaded(*s);  // inline ReadLongSwapLoaded
-        u32 c = ReadLongSwapLoaded(*s);  // inline ReadLongSwapLoaded
-        if (arr->mCount >= arr->mCapacity)
-            ReservePodElems3D59F4(arr, arr->mCapacity ? arr->mCapacity * 2 : 4);  // cold
-        Triple3D515C* e = (Triple3D515C*)&arr->mData[arr->mCount++];
-        e->a = a;
-        e->b = b;
-        e->c = c;
+    for (; left > 0; left--) {
+        u32 a = ReadLongSwapLoaded(*in);  // inline ReadLongSwapLoaded
+        u32 b = ReadLongSwapLoaded(*in);  // inline ReadLongSwapLoaded
+        u32 c = ReadLongSwapLoaded(*in);  // inline ReadLongSwapLoaded
+        if (entries->mCount >= entries->mCapacity)
+            ReserveEntries(entries, entries->mCapacity ? entries->mCapacity * 2 : 4);  // cold
+        entries->mData[entries->mCount++] = {{a, b, c}};
     }
-    bool flag = s->ReadBoolInline();
-    self->mUseSecond = flag;
-    if (flag)
-        Fn_7100101D14(&self->mSecond, s);
+    table->mHasByteIndices = in->ReadBoolInline();
+    if (table->mHasByteIndices)
+        ReadByteArray(&table->mByteIndices, in);
     else
-        Fn_7100537770(&self->mFirst, s);
+        ReadShortArray(&table->mShortIndices, in);
 }

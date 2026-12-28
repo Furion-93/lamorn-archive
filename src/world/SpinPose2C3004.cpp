@@ -148,11 +148,11 @@ inline MatrixOwner* FindMatrixOwner(EntityWorld* world, u32 handle) {
     EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;
     if (!e || e->mHandle != handle || (e->mFlags & 6) != 2)
         return nullptr;
-    return *(MatrixOwner**)((u8*)e + 0x20);
+    return (MatrixOwner*)e->mParams;
 }
 
 inline Body* FindBody(EntityWorld* world, const Self* self) {
-    BodyTable* table = *(BodyTable**)((u8*)world + 0x6F02B8);
+    BodyTable* table = (BodyTable*)world->mRecords;
     if (!table)
         return nullptr;
     u32 h = self->mBodyRef->mBody;

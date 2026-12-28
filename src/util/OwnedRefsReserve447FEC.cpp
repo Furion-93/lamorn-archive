@@ -9,21 +9,22 @@ struct TwoRefs4480D0 {
     void Release();  // 0x71004480D0
 };
 
-struct OwnedRefs447FEC {
+struct OwnedRefs {
     TwoRefs4480D0* mPtr;
 };
 
-struct OwnedRefsVector447FEC {
+struct OwnedRefsVector {
     s32 mCount;
     s32 mCapacity;
-    OwnedRefs447FEC* mData;  // 0x08
+    OwnedRefs* mData;  // 0x08
 };
 
-void ReserveOwnedRefs447FEC(OwnedRefsVector447FEC* vec, u64 cap);  // 0x7100447FEC
+void ReserveOwnedRefs(OwnedRefsVector* vec, u64 cap)
+    __asm__("_Z22ReserveOwnedRefs447FECP21OwnedRefsVector447FECm");  // 0x7100447FEC
 
 // 0x7100447FEC
-[[gnu::cold]] void ReserveOwnedRefs447FEC(OwnedRefsVector447FEC* vec, u64 cap) {  // hot 10000
-    typedef OwnedRefs447FEC T;
+[[gnu::cold]] void ReserveOwnedRefs(OwnedRefsVector* vec, u64 cap) {  // hot 10000
+    typedef OwnedRefs T;
     if (cap <= (u64)(s64)vec->mCapacity)
         return;  // hot
     u64 bytes = cap * sizeof(T);

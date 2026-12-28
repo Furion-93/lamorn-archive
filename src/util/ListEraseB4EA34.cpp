@@ -21,7 +21,7 @@ struct ListB4EA34 {
     NodeB4EA34* mTail;  // 0x08
     u64 mCount;         // 0x10
 
-    IterB4EA34 Erase(NodeB4EA34* node);  // 0x7100B4EA34
+    IterB4EA34 Erase(NodeB4EA34* node) __asm__("_ZN10ListB4EA345EraseEP10NodeB4EA34");  // 0x7100B4EA34
 };
 
 // 0x7100B4EA34

@@ -5,19 +5,15 @@
 struct LooseDataScope;
 void Fn_7100FB77C0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100FB77C0");
 
-struct Blob1 {
-    u8 mData[1];
-};
-
 struct Props9CD4E8 {
-    u8 mPadUnk00[0x8];
-    Blob1 mUnk08;  // 0x08
+    u8 _00[0x8];
+    u8 mUnk08[0x1];  // 0x08
 };
 
-void Fn_71009CD4E8(Props9CD4E8* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71009CD4E8");
+void ReadProps9CD4E8(Props9CD4E8* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71009CD4E8");
 
 // 0x71009CD4E8
-void Fn_71009CD4E8(Props9CD4E8* p, CInputStream& in, const LooseDataScope& scope) {  // hot 2
+void ReadProps9CD4E8(Props9CD4E8* p, CInputStream& in, const LooseDataScope& scope) {  // hot 2
 #pragma nounroll
     for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
         u32 id = in.ReadLong();

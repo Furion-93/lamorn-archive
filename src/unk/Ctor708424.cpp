@@ -2,7 +2,7 @@
 // for n entries, then initialized by 0x7100708474. Names are guesses.
 #include "types.h"
 
-struct SmallVec708628 {
+struct SmallVec {
     s32 mCount;        // 0x00 (+0x08)
     u8 mOnHeap;        // 0x04
     u32 mUnk08;        // 0x08
@@ -13,15 +13,15 @@ struct SmallVec708628 {
     u8 mUnk68;         // 0x68
 };
 
-void ReserveSmallVec708628(SmallVec708628* v, s64 count) __asm__("Fn_7100708628");
+void ReserveSmallVec(SmallVec* v, s64 count) __asm__("Fn_7100708628");
 
 struct Record708424;
-void InitRecord708474(Record708424* r) __asm__("Fn_7100708474");
+void InitRecord(Record708424* r) __asm__("Fn_7100708474");
 
 struct Record708424 {
-    s32 mSize;             // 0x00
-    s32 mUnk04;            // 0x04, -1
-    SmallVec708628 mVec;   // 0x08 (count at 0x08)
+    s32 mSize;      // 0x00
+    s32 mUnk04;     // 0x04, -1
+    SmallVec mVec;  // 0x08 (count at 0x08)
 
     Record708424(s32 size);  // 0x7100708424
 };
@@ -37,6 +37,6 @@ Record708424::Record708424(s32 size) {
     mVec.mHeapEnd = nullptr;
     mVec.mData = mVec.mInline;
     mVec.mUnk68 = 0;
-    ReserveSmallVec708628(&mVec, size);
-    InitRecord708474(this);
+    ReserveSmallVec(&mVec, size);
+    InitRecord(this);
 }

@@ -1,16 +1,10 @@
 // Property block loader (u16 count, then id, size, value; unknown ids are skipped), written by
 // tools/gen_props.py. Names are guesses.
-#include "stream/ReadHot.h"
-
-void Fn_ReadByteFlags(void* out, CInputStream& in) __asm__("_Z13ReadByteFlagsPjR12CInputStream");
-
-struct Blob4 {
-    u8 mData[4];
-};
+#include "stream/PropertyReaders.h"
 
 struct PropsCA3F7C {
-    Blob4 mUnk00;  // 0x00
-    Blob4 mUnk04;  // 0x04
+    u32 mUnk00;  // 0x00
+    u32 mUnk04;  // 0x04
 };
 
 void ReadPropsCA3F7C(PropsCA3F7C* p, CInputStream& in);
@@ -24,15 +18,15 @@ void ReadPropsCA3F7C(PropsCA3F7C* p, CInputStream& in);
         switch (id) {  // count 500
         case 0x3B7E073B:
             {
-                Blob4 tmp;  // count 1000
-                Fn_ReadByteFlags(&tmp, in);  // count 1000
+                u32 tmp;  // count 1000
+                ReadByteFlags(&tmp, in);  // count 1000
                 p->mUnk04 = tmp;  // count 1000
             }
             break;  // count 1000
         case 0xD58D4F03:
             {
-                Blob4 tmp;  // count 999
-                Fn_ReadByteFlags(&tmp, in);  // count 999
+                u32 tmp;  // count 999
+                ReadByteFlags(&tmp, in);  // count 999
                 p->mUnk00 = tmp;  // count 999
             }
             break;  // count 999

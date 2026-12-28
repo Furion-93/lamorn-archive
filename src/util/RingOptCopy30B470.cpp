@@ -4,19 +4,19 @@
 
 void CopyBytes(void* dst, const void* src, size_t size) __asm__("memcpy");
 
-struct OptItem30B470 {
+struct OptItem {
     u32 mKey;          // 0x00
     u8 mValue[0x30];   // 0x04
     u8 mValid;         // 0x34
 };
 
-struct Ring30B470 {
-    OptItem30B470* mData;  // 0x00
-    u64 mStart;            // 0x08
+struct Ring {
+    OptItem* mData;  // 0x00
+    u64 mStart;      // 0x08
     u64 mUnk10;
-    s32 mCapacity;         // 0x18
+    s32 mCapacity;   // 0x18
 
-    OptItem30B470* At(u64 i) {
+    OptItem* At(u64 i) {
         u64 phys = mStart + i;
         if (phys >= (u64)(s64)mCapacity)
             phys = i + (mStart - (s64)mCapacity);
@@ -24,13 +24,14 @@ struct Ring30B470 {
     }
 };
 
-void CopyRingRange30B470(Ring30B470* ring, u64 i, Ring30B470* endRing, u64 end, OptItem30B470* dst);  // 0x710030B470
+void CopyRingRange(Ring* ring, u64 i, Ring* endRing, u64 end, OptItem* dst)
+    __asm__("_Z19CopyRingRange30B470P10Ring30B470mS0_mP13OptItem30B470");  // 0x710030B470
 
 // M: the original tests the end iterator in another form and reloads the valid flag.
 // 0x710030B470
-void CopyRingRange30B470(Ring30B470* ring, u64 i, Ring30B470* endRing, u64 end, OptItem30B470* dst) {
+void CopyRingRange(Ring* ring, u64 i, Ring* endRing, u64 end, OptItem* dst) {
     for (; ring != endRing || i != end; ++i, ++dst) {
-        OptItem30B470* src = ring->At(i);
+        OptItem* src = ring->At(i);
         dst->mKey = src->mKey;
         dst->mValid = src->mValid;
         if (src->mValid)

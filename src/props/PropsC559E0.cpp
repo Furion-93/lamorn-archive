@@ -4,7 +4,7 @@
 #include "stream/ReadHot.h"
 
 AllocSize Fn_710043ADCC(CInputStream& in) __asm__("Fn_710043ADCC");
-AllocSize Fn_MeasureSkipArrays3A6A28(CInputStream& in) __asm__("_Z23MeasureSkipArrays3A6A28R12CInputStream");
+AllocSize MeasureSkipArrays3A6A28(CInputStream& in) __asm__("_Z23MeasureSkipArrays3A6A28R12CInputStream");
 
 AllocSize MeasurePropsC559E0(CInputStream& in);
 
@@ -25,7 +25,7 @@ AllocSize MeasurePropsC559E0(CInputStream& in) {
             }
             break;
         case 0x8D3F231D:
-            r = Fn_MeasureSkipArrays3A6A28(in);
+            r = MeasureSkipArrays3A6A28(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;

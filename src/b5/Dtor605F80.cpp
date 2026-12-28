@@ -4,10 +4,10 @@
 namespace b5 {
 
 struct Dtor605F80 {
-    String m00;  // 0x00
-    String m18;  // 0x18
-    String m30;  // 0x30
-    String m48;  // 0x48
+    String mUnk00;  // 0x00
+    String mUnk18;  // 0x18
+    String mUnk30;  // 0x30
+    String mUnk48;  // 0x48
 
     ~Dtor605F80();  // 0x7100605F80
 };

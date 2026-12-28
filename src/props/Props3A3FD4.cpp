@@ -5,9 +5,9 @@
 
 AllocSize Fn_71003A45C4(CInputStream& in) __asm__("Fn_71003A45C4");
 AllocSize Fn_71003A4768(CInputStream& in) __asm__("Fn_71003A4768");
-AllocSize Fn_71003A491C(CInputStream& in) __asm__("Fn_71003A491C");
-AllocSize Fn_71003A4AD8(CInputStream& in) __asm__("Fn_71003A4AD8");
-AllocSize Fn_71003A4E0C(CInputStream& in) __asm__("Fn_71003A4E0C");
+AllocSize MeasureProps3A491C(CInputStream& in) __asm__("Fn_71003A491C");
+AllocSize MeasureProps3A4AD8(CInputStream& in) __asm__("Fn_71003A4AD8");
+AllocSize MeasureProps3A4E0C(CInputStream& in) __asm__("Fn_71003A4E0C");
 AllocSize Fn_71003A5020(CInputStream& in) __asm__("Fn_71003A5020");
 AllocSize Fn_71003A54C4(CInputStream& in) __asm__("Fn_71003A54C4");
 AllocSize Fn_71003A56F4(CInputStream& in) __asm__("Fn_71003A56F4");
@@ -17,12 +17,12 @@ AllocSize Fn_71003DF0D0(CInputStream& in) __asm__("Fn_71003DF0D0");
 AllocSize Fn_71003DF284(CInputStream& in) __asm__("Fn_71003DF284");
 AllocSize Fn_71003DF4EC(CInputStream& in) __asm__("Fn_71003DF4EC");
 AllocSize Fn_71003DF6A0(CInputStream& in) __asm__("Fn_71003DF6A0");
-AllocSize Fn_SkipAllPropertiesRare(CInputStream& in) __asm__("_Z21SkipAllPropertiesRareR12CInputStream");
+AllocSize SkipAllPropertiesRare(CInputStream& in) __asm__("_Z21SkipAllPropertiesRareR12CInputStream");
 
-AllocSize Fn_71003A3FD4(CInputStream& in) __asm__("Fn_71003A3FD4");
+AllocSize MeasureProps3A3FD4(CInputStream& in) __asm__("Fn_71003A3FD4");
 
 // 0x71003A3FD4
-AllocSize Fn_71003A3FD4(CInputStream& in) {
+AllocSize MeasureProps3A3FD4(CInputStream& in) {
     AllocSize acc = {1, 0};
     AllocSize r;
 #pragma nounroll
@@ -38,7 +38,7 @@ AllocSize Fn_71003A3FD4(CInputStream& in) {
             }
             break;
         case 0xDC7A9540:
-            r = Fn_71003A4AD8(in);
+            r = MeasureProps3A4AD8(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
@@ -101,7 +101,7 @@ AllocSize Fn_71003A3FD4(CInputStream& in) {
             }
             break;
         case 0x31F63C93:
-            r = Fn_SkipAllPropertiesRare(in);
+            r = SkipAllPropertiesRare(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
@@ -122,14 +122,14 @@ AllocSize Fn_71003A3FD4(CInputStream& in) {
             }
             break;
         case 0xE2FE5508:
-            r = Fn_71003A491C(in);
+            r = MeasureProps3A491C(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
             }
             break;
         case 0x4E589D94:
-            r = Fn_71003A4E0C(in);
+            r = MeasureProps3A4E0C(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;

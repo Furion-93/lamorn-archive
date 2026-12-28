@@ -6,33 +6,33 @@
 
 struct EntityWorld;
 
-struct TaggedValue94658C {
+struct TaggedValue {
     u32 mValue;  // 0x0
     u32 mTag;    // 0x4
-    TaggedValue94658C() {}
-    TaggedValue94658C(u32 value, u32 tag) : mValue(value), mTag(tag) {}
-    ~TaggedValue94658C() {}
+    TaggedValue() {}
+    TaggedValue(u32 value, u32 tag) : mValue(value), mTag(tag) {}
+    ~TaggedValue() {}
 };
 
-struct HandleOwner5D27A0;
-struct Slot5D27A0;
+struct HandleOwner;
+struct Slot;
 
-TaggedValue94658C GetSlotValue94658C(HandleOwner5D27A0* owner, EntityWorld* world, const Slot5D27A0* slots, u32 index)
+TaggedValue GetSlotValue(HandleOwner* owner, EntityWorld* world, const Slot* slots, u32 index)
     __asm__("_Z18GetSlotValue5D27A0P17HandleOwner5D27A0P11EntityWorldPK10Slot5D27A0j");
-TaggedValue94658C GetTypedValue94658C(HandleOwner5D27A0* owner, EntityWorld* world, const Slot5D27A0* slots, u32 index)
+TaggedValue GetTypedValue(HandleOwner* owner, EntityWorld* world, const Slot* slots, u32 index)
     __asm__("_Z14GetValue7F2E38P11Owner7F2E38P11EntityWorldP13ArgSlot7F2E38j");
-u32 Fallback94658C(HandleOwner5D27A0* owner, EntityWorld* world) __asm__("Fn_7100946684");
+u32 Fallback(HandleOwner* owner, EntityWorld* world) __asm__("Fn_7100946684");
 
-struct TaggedList94658C {
-    s32 mCount;                       // 0x00
-    TaggedValue94658C mItems[8];      // 0x04
+struct TaggedList {
+    s32 mCount;             // 0x00
+    TaggedValue mItems[8];  // 0x04
 
-    TaggedList94658C() {}
-    TaggedList94658C(const TaggedList94658C& o) : mCount(o.mCount) {
+    TaggedList() {}
+    TaggedList(const TaggedList& o) : mCount(o.mCount) {
         s64 n = mCount;
         if (n != 0) {
-            TaggedValue94658C* d = mItems;
-            const TaggedValue94658C* s = o.mItems;
+            TaggedValue* d = mItems;
+            const TaggedValue* s = o.mItems;
 #pragma clang loop unroll(disable)
             do {
                 d->mValue = s->mValue;  // count 4
@@ -44,22 +44,26 @@ struct TaggedList94658C {
     }
 };
 
-struct KeyedTaggedList94658C {
+struct KeyedTaggedList {
     u32 mKey;               // 0x00
-    TaggedList94658C mList;  // 0x04
+    TaggedList mList;  // 0x04
 
-    KeyedTaggedList94658C(u32 key, const TaggedList94658C& list) : mKey(key), mList(list) {}
+    KeyedTaggedList(u32 key, const TaggedList& list) : mKey(key), mList(list) {}
 };
 
+KeyedTaggedList WithSlotValues(HandleOwner* owner, EntityWorld* world, u32 key,
+                               const KeyedTaggedList* src)
+    __asm__("_Z20WithSlotValues94658CP17HandleOwner5D27A0P11EntityWorldjPK21KeyedTaggedList94658C");
+
 // 0x710094658C
-KeyedTaggedList94658C WithSlotValues94658C(HandleOwner5D27A0* owner, EntityWorld* world, u32 key,
-                                           const KeyedTaggedList94658C* src) {  // hot 1
-    TaggedList94658C list(src->mList);
+KeyedTaggedList WithSlotValues(HandleOwner* owner, EntityWorld* world, u32 key,
+                               const KeyedTaggedList* src) {  // hot 1
+    TaggedList list(src->mList);
     u32 v2 = list.mItems[2].mValue;
-    list.mItems[0] = GetSlotValue94658C(owner, world, (const Slot5D27A0*)&list, 0);
-    list.mItems[1] = GetTypedValue94658C(owner, world, (const Slot5D27A0*)&list, 1);
+    list.mItems[0] = GetSlotValue(owner, world, (const Slot*)&list, 0);
+    list.mItems[1] = GetTypedValue(owner, world, (const Slot*)&list, 1);
     if (!v2)
-        v2 = Fallback94658C(owner, world);  // count 1
-    list.mItems[2] = TaggedValue94658C(v2, 4);
-    return KeyedTaggedList94658C(key, list);
+        v2 = Fallback(owner, world);  // count 1
+    list.mItems[2] = TaggedValue(v2, 4);
+    return KeyedTaggedList(key, list);
 }

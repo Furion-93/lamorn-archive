@@ -2,12 +2,12 @@
 // pair and once with {1, 1}. Names are guesses.
 #include "types.h"
 
-struct StatePairAD5B84 {
+struct StatePair {
     s32 mA;
     s32 mB;
 };
 
-class ItemViewAD5B84 {
+class ItemView {
 public:
     virtual void Unk00();
     virtual void Unk08();
@@ -17,29 +17,29 @@ public:
     virtual void Unk28();
     virtual void Unk30();
     virtual void Unk38();
-    virtual void Highlight(void* ctx, const StatePairAD5B84& state);  // 0x40
-    virtual void Normal(void* ctx, const StatePairAD5B84& state);     // 0x48
+    virtual void Highlight(void* ctx, const StatePair& state);  // 0x40
+    virtual void Normal(void* ctx, const StatePair& state);     // 0x48
 };
 
-class ItemAD5B84 {
+class Item {
 public:
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
-    virtual ItemViewAD5B84* GetView();  // 0x18
+    virtual ItemView* GetView();  // 0x18
 };
 
-struct ItemEntryAD5B84 {
+struct ItemEntry {
     u64 mUnk00;
-    ItemAD5B84* mItem;  // 0x08
+    Item* mItem;  // 0x08
 };
 
-struct ItemListAD5B84 {
-    s32 mCount;                 // 0x00
-    ItemEntryAD5B84* mEntries;  // 0x08
+struct ItemList {
+    s32 mCount;           // 0x00
+    ItemEntry* mEntries;  // 0x08
 };
 
-class ItemSourceAD5B84 {
+class ItemSource {
 public:
     virtual void Unk00();
     virtual void Unk08();
@@ -52,7 +52,7 @@ public:
     virtual void Unk40();
     virtual void Unk48();
     virtual void Unk50();
-    virtual ItemListAD5B84* GetList();  // 0x58
+    virtual ItemList* GetList();  // 0x58
 };
 
 class MenuAD5B84 {
@@ -81,7 +81,7 @@ public:
     virtual bool ShowSelection();  // 0xA8
     virtual bool HighlightAll();   // 0xB0
 
-    ItemSourceAD5B84* mSource;  // 0x08
+    ItemSource* mSource;  // 0x08
     u8 _10[0xC];
     u32 mSelected;  // 0x1C
 
@@ -92,13 +92,13 @@ public:
 // swap and the {1, 1} constant rematerialized in the cold block.
 // 0x7100AD5B84
 void MenuAD5B84::NotifyItems(void* ctx) {
-    ItemListAD5B84* list = mSource->GetList();
+    ItemList* list = mSource->GetList();
 #pragma nounroll
     for (s64 i = 0; i < list->mCount; i++) {
-        ItemEntryAD5B84* entries = list->mEntries;
+        ItemEntry* entries = list->mEntries;
         bool show = ShowSelection();
         u32 selected = mSelected;
-        ItemViewAD5B84* view = entries[i].mItem->GetView();
+        ItemView* view = entries[i].mItem->GetView();
         if (show) {
             if (i == selected)
                 view->Highlight(ctx, {0, 0});  // cold

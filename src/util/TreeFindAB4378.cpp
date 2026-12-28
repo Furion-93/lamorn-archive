@@ -3,37 +3,37 @@
 #include "types.h"
 #include "util/Opaque.h"
 
-struct NodeAB4378 {
-    NodeAB4378* mLeft;   // 0x00
-    NodeAB4378* mRight;  // 0x08
+struct Node {
+    Node* mLeft;   // 0x00
+    Node* mRight;  // 0x08
     u8 _pad10[0x1C - 0x10];
-    u32 mKey;            // 0x1C
+    u32 mKey;      // 0x1C
 };
 
-struct TreeAB4378 {
+struct Tree {
     u8 _pad0[0x08];
-    u8 mHeader[0x10];    // 0x08
-    NodeAB4378* mRoot;   // 0x18
+    u8 mHeader[0x10];  // 0x08
+    Node* mRoot;       // 0x18
 };
 
-struct IterAB4378 {
-    NodeAB4378* mNode;
+struct Iter {
+    Node* mNode;
     void* mTree;
 };
 
-IterAB4378 FindAB4378(TreeAB4378* t, u32 key);  // 0x7100AB4378
+Iter Find(Tree* t, u32 key) __asm__("_Z10FindAB4378P10TreeAB4378j");  // 0x7100AB4378
 
 // 0x7100AB4378
-[[gnu::cold]] IterAB4378 FindAB4378(TreeAB4378* t, u32 key) {
-    NodeAB4378* node = t->mRoot;
-    NodeAB4378* found = nullptr;
+[[gnu::cold]] Iter Find(Tree* t, u32 key) {
+    Node* node = t->mRoot;
+    Node* found = nullptr;
     if (!node)
         __asm__ volatile("");  // hot
     else {  // warm 10
 #pragma nounroll
         do {
             u32 k = node->mKey;
-            NodeAB4378** next = Opaque(&node->mRight);
+            Node** next = Opaque(&node->mRight);
             if (!(k < key)) {
                 found = node;
                 next = &node->mLeft;

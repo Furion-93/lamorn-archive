@@ -4,11 +4,11 @@
 
 // same layout as in util/RingU32Reserve.cpp
 struct RingU32 {
-    u32* mData;    // 0x00
-    u64 mHead;     // 0x08
-    u64 mTail;     // 0x10
-    s32 mCapacity; // 0x18
-    s32 mCount;    // 0x1C
+    u32* mData;     // 0x00
+    u64 mHead;      // 0x08
+    u64 mTail;      // 0x10
+    s32 mCapacity;  // 0x18
+    s32 mCount;     // 0x1C
 };
 
 void RingU32ReserveB(RingU32* ring, u64 capacity);

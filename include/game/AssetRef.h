@@ -12,13 +12,17 @@ public:
 
 // the loaded data of an asset (heap block)
 struct AssetPayload {
-    AssetPayload() : mObject(nullptr), mState(0), mUnk0A(0), mUnk0B(0) {}
+    enum State : u16 { kLoading = 1, kReleased = 7, kFinished = 8 };
+    enum Result : u8 { kNoResult = 0, kLoaded = 1, kFailed = 2 };
+    enum Error : u8 { kNoError = 0, kNoSource = 1, kNoFile = 4, kUnknownKind = 5, kLoadFailed = 6 };
+
+    AssetPayload() : mObject(nullptr), mState(0), mResult(0), mError(0) {}
     static void* operator new(size_t, void* where) { return where; }
 
     IObject* mObject;          // 0x00
-    volatile u16 mState : 16;  // 0x08, 1 = loading, 7 = released
-    volatile u8 mUnk0A : 8;    // 0x0A
-    volatile u8 mUnk0B : 8;    // 0x0B
+    volatile u16 mState : 16;  // 0x08
+    volatile u8 mResult : 8;   // 0x0A
+    volatile u8 mError : 8;    // 0x0B, why it failed
 };
 
 struct AssetKey {
@@ -40,11 +44,11 @@ extern AssetPool* gAssetPool;  // 0x710182C7F0
 struct AssetObject {
     ~AssetObject();  // 0x7100D4E698
 
-    s32 mRefCount;                  // 0x00, references (ReleaseAssetObject)
-    s32 mLockCount;                 // 0x04
-    AssetKey mKey;                  // 0x08
+    s32 mRefCount;                    // 0x00, references (ReleaseAssetObject)
+    s32 mLockCount;                   // 0x04
+    AssetKey mKey;                    // 0x08
     AssetPayload* volatile mPayload;  // 0x38
-    s32 mPoolSlot;                  // 0x40, >= 1: the payload belongs to gAssetPool
+    s32 mPoolSlot;                    // 0x40, >= 1: the payload belongs to gAssetPool
 };
 
 void AcquireAsset(AssetObject* asset);      // 0x71000AC830, the first lock starts loading the payload

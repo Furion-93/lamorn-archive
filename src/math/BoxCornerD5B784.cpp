@@ -2,19 +2,19 @@
 // x from min or max, bit 1 y, bit 2 z. Names are guesses.
 #include "types.h"
 
-struct Vec3D5B784 {
+struct Vec3 {
     f32 x, y, z;
 };
 
 struct BoxD5B784 {
-    Vec3D5B784 mMin;  // 0x00
-    Vec3D5B784 mMax;  // 0x0C
+    Vec3 mMin;  // 0x00
+    Vec3 mMax;  // 0x0C
 
-    Vec3D5B784 Corner(u32 index) const;  // 0x7100D5B784
+    Vec3 Corner(u32 index) const __asm__("_ZNK9BoxD5B7846CornerEj");  // 0x7100D5B784
 };
 
 // 0x7100D5B784
-Vec3D5B784 BoxD5B784::Corner(u32 index) const {
-    const Vec3D5B784* bounds[2] = {&mMin, &mMax};
+Vec3 BoxD5B784::Corner(u32 index) const {
+    const Vec3* bounds[2] = {&mMin, &mMax};
     return {bounds[index & 1]->x, bounds[(index >> 1) & 1]->y, bounds[(index >> 2) & 1]->z};
 }

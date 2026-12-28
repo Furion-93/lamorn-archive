@@ -4,39 +4,39 @@
 // guesses.
 #include "types.h"
 
-void OperatorDelete17CD38(void* p) __asm__("_ZdlPv");
+void OperatorDelete(void* p) __asm__("_ZdlPv");
 
-struct View17CD38 {
+struct View {
     u8* mCur;    // 0x00
     bool mOwned; // 0x08
     u8* mBase;   // 0x10
     u32 mSize;   // 0x18
 
-    View17CD38() : mCur(nullptr), mOwned(false), mBase(nullptr), mSize(0) {}
+    View() : mCur(nullptr), mOwned(false), mBase(nullptr), mSize(0) {}
     void Set(u8* p, u32 n) {
         mSize = n;
         if (mOwned && mBase)
-            OperatorDelete17CD38(mBase);
+            OperatorDelete(mBase);
         mOwned = false;
         mBase = p;
         mCur = p;
     }
 };
-static_assert(sizeof(View17CD38) == 0x20);
+static_assert(sizeof(View) == 0x20);
 
-struct Holder17CD38 {
+struct Holder {
     u8 _00[0x10];
     u8* mData;  // 0x10
 };
 
 struct BufferRef17CD38 {
     void* mObj;
-    Holder17CD38* mHolder;
+    Holder* mHolder;
 };
 
 struct BufferViews17CD38 {
-    View17CD38 mViews[4];   // 0x00
-    BufferRef17CD38 mBuf;   // 0x80
+    View mViews[4];        // 0x00
+    BufferRef17CD38 mBuf;  // 0x80
 
     BufferViews17CD38(BufferRef17CD38* buf, const u32* sizes);
 };

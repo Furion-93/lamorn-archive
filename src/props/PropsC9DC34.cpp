@@ -1,32 +1,20 @@
 // Property block loader (u16 count, then id, size, value; unknown ids are skipped), written by
 // tools/gen_props.py. Names are guesses.
-#include "stream/ReadHot.h"
+#include "stream/PropertyReaders.h"
 
-struct LooseDataScope;
 void Fn_7100553934(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100553934");
-void Fn_ReadIdGuid16D604(void* out, CInputStream& in) __asm__("_Z16ReadIdGuid16D604P12IdGuid16D604R12CInputStream");
-
-struct Blob1 {
-    u8 mData[1];
-};
-struct Blob20 {
-    u8 mData[20];
-};
-struct Blob48 {
-    u8 mData[48];
-};
 
 struct PropsC9DC34 {
-    Blob20 mUnk00;  // 0x00
-    u8 mPadUnk14[0x4];
-    Blob48 mUnk18;  // 0x18
-    Blob1 mUnk48;  // 0x48
+    IdAndGuid mUnk00;  // 0x00
+    u8 _14[0x4];
+    u8 mUnk18[0x30];   // 0x18
+    u8 mUnk48[0x1];    // 0x48
 };
 
-void Fn_7100C9DC34(PropsC9DC34* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100C9DC34");
+void ReadPropsC9DC34(PropsC9DC34* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100C9DC34");
 
 // 0x7100C9DC34
-void Fn_7100C9DC34(PropsC9DC34* p, CInputStream& in, const LooseDataScope& scope) {
+void ReadPropsC9DC34(PropsC9DC34* p, CInputStream& in, const LooseDataScope& scope) {
 #pragma nounroll
     for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
         u32 id = ReadLongHot(in);
@@ -34,8 +22,8 @@ void Fn_7100C9DC34(PropsC9DC34* p, CInputStream& in, const LooseDataScope& scope
         switch (id) {
         case 0xEB56A9E1:
             {
-                Blob20 tmp;
-                Fn_ReadIdGuid16D604(&tmp, in);
+                IdAndGuid tmp;
+                ReadIdAndGuid(&tmp, in);
                 p->mUnk00 = tmp;
             }
             break;

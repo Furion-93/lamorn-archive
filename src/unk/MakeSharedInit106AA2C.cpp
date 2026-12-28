@@ -5,17 +5,17 @@
 #include "util/Heap.h"
 #include "util/Opaque.h"
 
-extern RefCounted gNullResource106AA2C __asm__("g_7101825338");  // 0x7101825338
+extern RefCounted gNullBlock __asm__("g_7101825338");  // 0x7101825338
 
-struct SharedInitObj106AA2C {
+struct SharedInitObj {
     void* mVtbl;     // 0x00
     u64 mUnk08[4];   // 0x08
 };
 
-struct SharedInitBlock106AA2C {
-    void* mVtbl;               // 0x00
-    s32 mRefCount;             // 0x08
-    SharedInitObj106AA2C mObj; // 0x10
+struct SharedInitBlock {
+    void* mVtbl;         // 0x00
+    s32 mRefCount;       // 0x08
+    SharedInitObj mObj;  // 0x10
 };
 
 extern u8 g_71017E3600[];  // 0x71017E3600, block vtable (+0x10)
@@ -25,14 +25,14 @@ extern u8 g_71017F1D70[];  // 0x71017F1D70
 extern u8 g_710181A010[];  // 0x710181A010
 extern u8 g_7101819F40[];  // 0x7101819F40
 
-void Fill106AB44(void* src, SharedInitObj106AA2C* obj) __asm__("Fn_710106AB44");   // 0x710106AB44
-void Fill1105C74(void* src, SharedInitObj106AA2C* obj) __asm__("Fn_7101105C74");   // 0x7101105C74
-void Fill12FEDF8(void* src, SharedInitObj106AA2C* obj) __asm__("Fn_71012FEDF8");   // 0x71012FEDF8
+void Fill106AB44(void* src, SharedInitObj* obj) __asm__("Fn_710106AB44");  // 0x710106AB44
+void Fill1105C74(void* src, SharedInitObj* obj) __asm__("Fn_7101105C74");  // 0x7101105C74
+void Fill12FEDF8(void* src, SharedInitObj* obj) __asm__("Fn_71012FEDF8");  // 0x71012FEDF8
 
-template <u8* BlockVtbl, u8* ObjVtbl, void (*Fill)(void*, SharedInitObj106AA2C*)>
-[[gnu::always_inline]] inline TSharedPtr<SharedInitObj106AA2C> MakeSharedInit(void* src) {
-    SharedInitBlock106AA2C* block =
-        (SharedInitBlock106AA2C*)operator new(0x38, "NA(0)", nullptr);
+template <u8* BlockVtbl, u8* ObjVtbl, void (*Fill)(void*, SharedInitObj*)>
+[[gnu::always_inline]] inline TSharedPtr<SharedInitObj> MakeSharedInit(void* src) {
+    SharedInitBlock* block =
+        (SharedInitBlock*)operator new(0x38, "NA(0)", nullptr);
     block->mRefCount = 1;
     block->mObj.mUnk08[0] = 0;
     block->mObj.mUnk08[1] = 0;
@@ -43,11 +43,11 @@ template <u8* BlockVtbl, u8* ObjVtbl, void (*Fill)(void*, SharedInitObj106AA2C*)
     RefCounted* owner = (RefCounted*)block;
     Fill(src, &block->mObj);
     owner->AddRef();
-    TSharedPtr<SharedInitObj106AA2C> r(&block->mObj, owner,
-                                       TSharedPtr<SharedInitObj106AA2C>::AdoptTag{});
+    TSharedPtr<SharedInitObj> r(&block->mObj, owner,
+                                TSharedPtr<SharedInitObj>::AdoptTag{});
     {
         asm("" ::: "memory");
-        RefCounted* null = Opaque(&gNullResource106AA2C);
+        RefCounted* null = Opaque(&gNullBlock);
         null->AddRef();
         asm("" : "+r"(null));
         if (__atomic_sub_fetch(&null->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
@@ -58,21 +58,21 @@ template <u8* BlockVtbl, u8* ObjVtbl, void (*Fill)(void*, SharedInitObj106AA2C*)
     return r;
 }
 
-TSharedPtr<SharedInitObj106AA2C> MakeSharedInit106AA2C(void* src);  // 0x710106AA2C
-TSharedPtr<SharedInitObj106AA2C> MakeSharedInit1105B5C(void* src);  // 0x7101105B5C
-TSharedPtr<SharedInitObj106AA2C> MakeSharedInit12FECE0(void* src);  // 0x71012FECE0
+TSharedPtr<SharedInitObj> MakeSharedInit106AA2C(void* src) __asm__("_Z21MakeSharedInit106AA2CPv");  // 0x710106AA2C
+TSharedPtr<SharedInitObj> MakeSharedInit1105B5C(void* src) __asm__("_Z21MakeSharedInit1105B5CPv");  // 0x7101105B5C
+TSharedPtr<SharedInitObj> MakeSharedInit12FECE0(void* src) __asm__("_Z21MakeSharedInit12FECE0Pv");  // 0x71012FECE0
 
 // 0x710106AA2C
-TSharedPtr<SharedInitObj106AA2C> MakeSharedInit106AA2C(void* src) {  // hot
+TSharedPtr<SharedInitObj> MakeSharedInit106AA2C(void* src) {  // hot
     return MakeSharedInit<g_71017E3600, g_71017E3530, Fill106AB44>(src);  // inline MakeSharedInit
 }
 
 // 0x7101105B5C
-TSharedPtr<SharedInitObj106AA2C> MakeSharedInit1105B5C(void* src) {  // hot
+TSharedPtr<SharedInitObj> MakeSharedInit1105B5C(void* src) {  // hot
     return MakeSharedInit<g_71017F1E30, g_71017F1D70, Fill1105C74>(src);  // inline MakeSharedInit
 }
 
 // 0x71012FECE0
-TSharedPtr<SharedInitObj106AA2C> MakeSharedInit12FECE0(void* src) {  // hot
+TSharedPtr<SharedInitObj> MakeSharedInit12FECE0(void* src) {  // hot
     return MakeSharedInit<g_710181A010, g_7101819F40, Fill12FEDF8>(src);  // inline MakeSharedInit
 }

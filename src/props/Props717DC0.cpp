@@ -1,26 +1,14 @@
 // Property block loader (u16 count, then id, size, value; unknown ids are skipped), written by
 // tools/gen_props.py. Names are guesses.
-#include "stream/ReadHot.h"
+#include "stream/PropertyReaders.h"
 
-struct LooseDataScope;
-void Fn_7100144F8C(void* out, CInputStream& in) __asm__("Fn_7100144F8C");
-void Fn_ReadIdGuid16D604(void* out, CInputStream& in) __asm__("_Z16ReadIdGuid16D604P12IdGuid16D604R12CInputStream");
-void Fn_ReadProperties717FB4(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("_Z20ReadProperties717FB4P16Properties717FB4R12CInputStreamRK14LooseDataScope");
-
-struct Blob1 {
-    u8 mData[1];
-};
-struct Blob16 {
-    u8 mData[16];
-};
-struct Blob20 {
-    u8 mData[20];
-};
+void ReadProperties717FB4(void* out, CInputStream& in, const LooseDataScope& scope)
+    __asm__("_Z20ReadProperties717FB4P16Properties717FB4R12CInputStreamRK14LooseDataScope");
 
 struct Props717DC0 {
-    Blob16 mUnk00;  // 0x00
-    Blob20 mUnk10;  // 0x10
-    Blob1 mUnk24;  // 0x24
+    StreamGuid mUnk00;  // 0x00
+    IdAndGuid mUnk10;   // 0x10
+    u8 mUnk24[0x1];     // 0x24
 };
 
 void ReadProps717DC0(Props717DC0* p, CInputStream& in, const LooseDataScope& scope);
@@ -34,18 +22,18 @@ void ReadProps717DC0(Props717DC0* p, CInputStream& in, const LooseDataScope& sco
         switch (id) {
         case 0x9599E4BB:
             {
-                Blob16 tmp;
-                Fn_7100144F8C(&tmp, in);
+                StreamGuid tmp;
+                ReadGuid(&tmp, &in);
                 p->mUnk00 = tmp;
             }
             break;
         case 0x8E60FB16:
-            Fn_ReadProperties717FB4(&p->mUnk24, in, scope);
+            ReadProperties717FB4(&p->mUnk24, in, scope);
             break;
         case 0x5DFD1106:
             {
-                Blob20 tmp;
-                Fn_ReadIdGuid16D604(&tmp, in);
+                IdAndGuid tmp;
+                ReadIdAndGuid(&tmp, in);
                 p->mUnk10 = tmp;
             }
             break;

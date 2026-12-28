@@ -1,22 +1,22 @@
 // A node's 3x4 matrix with its columns scaled by the node's scale. Names are guesses.
 #include "math/Transform.h"
 
-struct ScaledXform69A9B8 {
+struct ScaledXform {
     Matrix34 mMatrix;  // 0x00
     f32 mScale[3];     // 0x30
 };
 
-struct Node69A9B8 {
+struct Node {
     u8 mUnk00[0x38];
-    ScaledXform69A9B8* mXform;  // 0x38
+    ScaledXform* mXform;  // 0x38
 };
 
-Matrix34 ScaledMatrix69A9B8(const Node69A9B8* n);  // 0x710069A9B8
+Matrix34 ScaledMatrix(const Node* n) __asm__("_Z18ScaledMatrix69A9B8PK10Node69A9B8");  // 0x710069A9B8
 
 // m: load and store scheduling differs
 // 0x710069A9B8
-Matrix34 ScaledMatrix69A9B8(const Node69A9B8* n) {
-    const ScaledXform69A9B8* x = n->mXform;
+Matrix34 ScaledMatrix(const Node* n) {
+    const ScaledXform* x = n->mXform;
     const Matrix34& m = x->mMatrix;
     f32 sx = x->mScale[0], sy = x->mScale[1], sz = x->mScale[2];
     f32 v[3][4];

@@ -2,20 +2,12 @@
 // Status M: like the other inline-stream loaders (gen_props.py): the original reads the tag without the
 // stack slot on the fast path and keeps -1 for the enum search in x28 across the calls.
 #include "game/EnumMap.h"
-#include "game/InputStream.h"
-
-struct LooseDataScope {
-    u64 mUnk00;
-    u64 mUnk08;
-    u64 mUnk10;
-};
-
-void ReadProperty(f32* value, CInputStream& in, const LooseDataScope& scope);  // 0x7100226690
+#include "stream/PropertyReaders.h"
 
 // both get the scope as a third argument here
-void ReadBoolC5CAC8(bool* out, CInputStream* in, const LooseDataScope& scope) __asm__("_Z8ReadBoolPbP12CInputStream");
 struct Properties450F94;
-void ReadProperties450F94_C5CAC8(Properties450F94* props, CInputStream& in, const LooseDataScope& scope) __asm__("_Z20ReadProperties450F94P16Properties450F94R12CInputStream");
+void ReadProperties450F94_C5CAC8(Properties450F94* props, CInputStream& in, const LooseDataScope& scope)
+    __asm__("_Z20ReadProperties450F94P16Properties450F94R12CInputStream");
 
 extern const EnumMapEntry kEnumMap3D403C[7];  // 0x71013D403C
 
@@ -50,28 +42,28 @@ void ReadPropertiesC5CAC8(PropertiesC5CAC8* props, CInputStream& in, const Loose
             props->mUnk10 = in.ReadLongInline();  // inline ReadLongInline
             break;
         case 0xE61AE22F:
-            ReadProperty(&props->mUnk14, in, scope);
+            ReadFloat(&props->mUnk14, in, scope);
             break;
         case 0x5D93075C:
             props->mUnk18 = LookupEnum(kEnumMap3D403C, in.ReadLongInline(), 0);  // inline ReadLongInline
             break;
         case 0x1E9F488C:
-            ReadProperty(&props->mUnk1C, in, scope);
+            ReadFloat(&props->mUnk1C, in, scope);
             break;
         case 0x57E0CF12:
-            ReadProperty(&props->mUnk20, in, scope);
+            ReadFloat(&props->mUnk20, in, scope);
             break;
         case 0x9977B0A1:
-            ReadBoolC5CAC8(&props->mUnk24, &in, scope);
+            ReadBool(&props->mUnk24, in, scope);
             break;
         case 0x64C7B1DB:
-            ReadBoolC5CAC8(&props->mUnk25, &in, scope);
+            ReadBool(&props->mUnk25, in, scope);
             break;
         case 0xF7634162:
-            ReadBoolC5CAC8(&props->mUnk26, &in, scope);
+            ReadBool(&props->mUnk26, in, scope);
             break;
         case 0xF8B01FAB:
-            ReadBoolC5CAC8(&props->mUnk27, &in, scope);
+            ReadBool(&props->mUnk27, in, scope);
             break;
         default:
             in.Skip(size);  // cold

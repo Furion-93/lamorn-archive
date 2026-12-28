@@ -6,14 +6,13 @@
 AllocSize Fn_71011D0DE8(CInputStream& in) __asm__("Fn_71011D0DE8");
 AllocSize Fn_71011D130C(CInputStream& in) __asm__("Fn_71011D130C");
 AllocSize Fn_71011D6D30(CInputStream& in) __asm__("Fn_71011D6D30");
-AllocSize Fn_MeasureProps11D0F24(CInputStream& in) __asm__("_Z19MeasureProps11D0F24R12CInputStream");
-AllocSize Fn_MeasureProps11D112C(CInputStream& in) __asm__("_Z19MeasureProps11D112CR12CInputStream");
-AllocSize Fn_MeasureValueDescs(CInputStream& in) __asm__("_Z17MeasureValueDescsR12CInputStream");
+AllocSize MeasureProps11D0F24(CInputStream& in) __asm__("_Z19MeasureProps11D0F24R12CInputStream");
+AllocSize MeasureProps11D112C(CInputStream& in) __asm__("_Z19MeasureProps11D112CR12CInputStream");
 
-AllocSize Fn_7100F2B958(CInputStream& in) __asm__("Fn_7100F2B958");
+AllocSize MeasurePropsF2B958(CInputStream& in) __asm__("Fn_7100F2B958");
 
 // 0x7100F2B958
-AllocSize Fn_7100F2B958(CInputStream& in) {
+AllocSize MeasurePropsF2B958(CInputStream& in) {
     AllocSize acc = {1, 0};
     AllocSize r;
 #pragma nounroll
@@ -22,28 +21,28 @@ AllocSize Fn_7100F2B958(CInputStream& in) {
         u16 size = in.ReadShort();
         switch (id) {
         case 0xB480483C:
-            r = Fn_MeasureProps11D112C(in);
+            r = MeasureProps11D112C(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
             }
             break;
         case 0x34E2E6FB:
-            r = Fn_MeasureValueDescs(in);
+            r = MeasureCurve(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
             }
             break;
         case 0xE5624446:
-            r = Fn_MeasureValueDescs(in);
+            r = MeasureCurve(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
             }
             break;
         case 0x471EF380:
-            r = Fn_MeasureValueDescs(in);
+            r = MeasureCurve(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
@@ -71,7 +70,7 @@ AllocSize Fn_7100F2B958(CInputStream& in) {
             }
             break;
         case 0xD24498C1:
-            r = Fn_MeasureProps11D0F24(in);
+            r = MeasureProps11D0F24(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold

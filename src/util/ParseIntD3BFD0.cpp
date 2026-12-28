@@ -3,22 +3,22 @@
 // return block sits elsewhere than in the original. Names are guesses.
 #include "types.h"
 
-struct StrViewD3BFD0 {
+struct StrView {
     const char* mData;    // 0x00
     u8 _08[8];
     u64 mSize;            // 0x10
 };
 
-struct OptIntD3BFD0 {
+struct OptInt {
     s32 mValue;
     bool mHas;
 };
 
-OptIntD3BFD0 ParseIntD3BFD0(const StrViewD3BFD0* s) __asm__("fn_7100D3BFD0");
+OptInt ParseInt(const StrView* s) __asm__("fn_7100D3BFD0");
 
 // 0x7100D3BFD0
-[[gnu::cold]] OptIntD3BFD0 ParseIntD3BFD0(const StrViewD3BFD0* s) {
-    OptIntD3BFD0 r;
+[[gnu::cold]] OptInt ParseInt(const StrView* s) {
+    OptInt r;
     r.mHas = false;
     u64 end = s->mSize;
     if (end == 0)

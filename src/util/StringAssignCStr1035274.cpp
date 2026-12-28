@@ -14,19 +14,19 @@ struct OwnedString : String {
 // moves src into dst; src becomes the empty string
 void StringMoveAssign(String* dst, String* src) __asm__("Fn_71005B5EE8");
 
-struct CStrSource1035274 {
+struct CStrSource {
     u8 unk00[8];
     const char* mText;  // 0x08
 };
 
-struct StringTarget1035274 {
+struct StringTarget {
     u8 unk00[8];
     String mText;  // 0x08
 };
 
-void AssignCStr1035274(CStrSource1035274* src, StringTarget1035274* dst) __asm__("Fn_7101035274");
+void AssignCStr(CStrSource* src, StringTarget* dst) __asm__("Fn_7101035274");
 // 0x7101035274
-void AssignCStr1035274(CStrSource1035274* src, StringTarget1035274* dst) {
+void AssignCStr(CStrSource* src, StringTarget* dst) {
     OwnedString tmp(src->mText, (size_t)-1, StringAllocTag());
     StringMoveAssign(&dst->mText, &tmp);  // hot
 }  // inline ~String

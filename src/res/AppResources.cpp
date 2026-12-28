@@ -23,9 +23,9 @@ void LeaveStateB();           // 0x7100E7FA00
 // 0x7100E44BB4
 void ReleaseAppResources(void* data) {
     AppResources* res = (AppResources*)data;
-    if (res->mHasUnk90)
-        res->mUnk90.~AppResUnk90();
-    res->mHasUnk90 = false;
+    if (res->mHasHeldAsset)
+        res->mHeldAsset.~AppResUnk90();
+    res->mHasHeldAsset = false;
     if (res->mTasks.mPtr) {
         while (!res->mTasks->Wait(-1))
             WaitStep();
@@ -34,14 +34,14 @@ void ReleaseAppResources(void* data) {
     ShutdownUnk9D8230();
     LeaveStateA();
     LeaveStateB();
-    res->mUnk18.Reset(nullptr);
+    res->mAssetNames.Reset(nullptr);
     res->mUnk28.Reset();  // hot
 }
 
 // 0x7100E44DA0
 void FinishAppResources(void* data) {
     AppResources* res = (AppResources*)data;
-    res->mUnk00.Reset(nullptr);  // hot
+    res->mAssets.Reset(nullptr);  // hot
     if (res->mHeaps.mPtr) {
         while (!res->mHeaps->ReleaseIdle())
             WaitStep();
@@ -49,7 +49,7 @@ void FinishAppResources(void* data) {
     }
     if (res->mFreeQueues.mPtr)
         res->mFreeQueues.Clear();
-    res->mUnk08 = SharedHandle();
+    res->mLoader = SharedHandle();
     gUnk74D48 = nullptr;
     gResourceFactory = nullptr;
     gLoader = nullptr;

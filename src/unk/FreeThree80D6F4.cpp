@@ -3,7 +3,7 @@
 
 void Free(void* ptr);  // 0x7100002A38
 
-struct Buffers80D6F4 {
+struct Buffers {
     u8 unk00[0x20];
     void* mBuffer20;  // 0x20
     u8 unk28[8];
@@ -12,10 +12,10 @@ struct Buffers80D6F4 {
     void* mBuffer40;  // 0x40
 };
 
-void FreeBuffers80D6F4(Buffers80D6F4* b);  // 0x710080D6F4
+void FreeBuffers(Buffers* b) __asm__("_Z17FreeBuffers80D6F4P13Buffers80D6F4");  // 0x710080D6F4
 
 // 0x710080D6F4
-void FreeBuffers80D6F4(Buffers80D6F4* b) {
+void FreeBuffers(Buffers* b) {
     Free(b->mBuffer40);
     Free(b->mBuffer30);
     Free(b->mBuffer20);

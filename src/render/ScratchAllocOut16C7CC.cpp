@@ -1,4 +1,5 @@
-// ScratchArena::Alloc through an owner's arena pointer, result written through a pointer. Names are guesses.
+// ScratchArena::Alloc for the arena of an owner, with the result in `out`. The two copies differ in which paths are
+// rare. Names are guesses.
 #include "render/ScratchArena.h"
 #include "util/Opaque.h"
 
@@ -34,7 +35,7 @@ void ScratchAllocOut16C7CC(ScratchArenaOwner16C7CC* owner, void** out, u64 size)
     }
     u8* ptr = (u8*)(((uintptr_t)base + used + 7) & ~(uintptr_t)7);
     *out = ptr;
-    arena->mUsed = size - (uintptr_t)base + (uintptr_t)ptr;  // hot
+    arena->SetUsedTo(base, ptr, size);  // hot
 }
 
 void ScratchAllocOut16C9B4(ScratchArenaOwner16C7CC* owner, void** out, u64 size);  // 0x710016C9B4
@@ -65,5 +66,5 @@ void ScratchAllocOut16C9B4(ScratchArenaOwner16C7CC* owner, void** out, u64 size)
     }
     u8* ptr = (u8*)(((uintptr_t)base + used + 7) & ~(uintptr_t)7);
     *out = ptr;
-    arena->mUsed = size - (uintptr_t)base + (uintptr_t)ptr;  // hot 100000
+    arena->SetUsedTo(base, ptr, size);  // hot 100000
 }

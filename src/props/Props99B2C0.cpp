@@ -3,26 +3,19 @@
 #include "stream/ReadHot.h"
 
 struct LooseDataScope;
-void Fn_71004509A8(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71004509A8");
+void ReadProps4509A8(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71004509A8");
 void Fn_71007071B0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007071B0");
 
-struct Blob1 {
-    u8 mData[1];
-};
-struct Blob128 {
-    u8 mData[128];
-};
-
 struct Props99B2C0 {
-    u8 mPadUnk00[0x8];
-    Blob128 mUnk08;  // 0x08
-    Blob1 mUnk88;  // 0x88
+    u8 _00[0x8];
+    u8 mUnk08[0x80];  // 0x08
+    u8 mUnk88[0x1];   // 0x88
 };
 
-void Fn_710099B2C0(Props99B2C0* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710099B2C0");
+void ReadProps99B2C0(Props99B2C0* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710099B2C0");
 
 // 0x710099B2C0
-[[gnu::cold]] void Fn_710099B2C0(Props99B2C0* p, CInputStream& in, const LooseDataScope& scope) {  // hot 2
+[[gnu::cold]] void ReadProps99B2C0(Props99B2C0* p, CInputStream& in, const LooseDataScope& scope) {  // hot 2
 #pragma nounroll
     for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
         u32 id = in.ReadLong();  // count 1000
@@ -32,7 +25,7 @@ void Fn_710099B2C0(Props99B2C0* p, CInputStream& in, const LooseDataScope& scope
             Fn_71007071B0(&p->mUnk08, in, scope);  // count 1000
             break;  // count 1000
         case 0x3B1CEB0A:
-            Fn_71004509A8(&p->mUnk88, in, scope);  // count 1000
+            ReadProps4509A8(&p->mUnk88, in, scope);  // count 1000
             break;  // count 1000
         default:
             in.Skip(size);  // cold

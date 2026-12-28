@@ -7,45 +7,46 @@ void FreeGameMemory(void* ptr) __asm__("Fn_71000FBF14");  // 0x71000FBF14
 void Free(void* ptr);  // 0x7100002A38
 
 // --- 0x7100B794E4 (32 exact copies): destroy through vtable slot +0x10, then free the memory
-struct DestroyedB794E4 {
+struct Destroyed {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Destruct();  // +0x10
 };
 
-void DestroyAndFreeB794E4(DestroyedB794E4* obj);  // 0x7100B794E4
+void DestroyAndFree(Destroyed* obj) __asm__("_Z20DestroyAndFreeB794E4P15DestroyedB794E4");  // 0x7100B794E4
 
 // 0x7100B794E4
-void DestroyAndFreeB794E4(DestroyedB794E4* obj) {
+void DestroyAndFree(Destroyed* obj) {
     obj->Destruct();
     FreeGameMemory(obj);
 }
 
 // --- 0x710065CF6C (16 exact copies): append a node to an intrusive doubly linked list (m: the
 // original computes the link address before clearing it)
-struct ListNode65CF6C;
-struct ListLink65CF6C {
-    ListNode65CF6C* mPrev;
-    ListNode65CF6C* mNext;
+struct ListNode;
+struct ListLink {
+    ListNode* mPrev;
+    ListNode* mNext;
 };
-struct List65CF6C;
-struct ListNode65CF6C {
-    void* mUnk00;               // 0x00
-    ListLink65CF6C mLink;       // 0x08
+struct List;
+struct ListNode {
+    void* mUnk00;    // 0x00
+    ListLink mLink;  // 0x08
     u8 mUnk18[0x38 - 0x18];
-    List65CF6C* mList;          // 0x38, only for nodes that know their list
+    List* mList;  // 0x38, only for nodes that know their list
 };
-struct List65CF6C {
-    ListNode65CF6C* mHead;      // 0x00
-    ListNode65CF6C* mTail;      // 0x08
-    u64 mCount;                 // 0x10
+struct List {
+    ListNode* mHead;  // 0x00
+    ListNode* mTail;  // 0x08
+    u64 mCount;       // 0x10
 };
 
-void PushBack65CF6C(List65CF6C* list, ListNode65CF6C* node);  // 0x710065CF6C
+void PushBack(List* list, ListNode* node)
+    __asm__("_Z14PushBack65CF6CP10List65CF6CP14ListNode65CF6C");  // 0x710065CF6C
 
 // 0x710065CF6C
-void PushBack65CF6C(List65CF6C* list, ListNode65CF6C* node) {
-    ListNode65CF6C* tail = list->mTail;
+void PushBack(List* list, ListNode* node) {
+    ListNode* tail = list->mTail;
     if (tail) {
         node->mLink.mPrev = tail;  // cold
         node->mLink.mNext = nullptr;  // cold
@@ -61,11 +62,11 @@ void PushBack65CF6C(List65CF6C* list, ListNode65CF6C* node) {
 }
 
 // --- 0x7100D33A44 (11 exact copies): unlink a node from the list it is in
-void Unlink65CF6C(ListNode65CF6C* node);  // 0x7100D33A44
+void Unlink(ListNode* node) __asm__("_Z12Unlink65CF6CP14ListNode65CF6C");  // 0x7100D33A44
 
 // 0x7100D33A44
-void Unlink65CF6C(ListNode65CF6C* node) {  // hot
-    if (List65CF6C* list = node->mList) {
+void Unlink(ListNode* node) {  // hot
+    if (List* list = node->mList) {
         if (list->mHead == node)
             list->mHead = node->mLink.mNext;
         if (list->mTail == node)
@@ -114,21 +115,22 @@ void DestroyRefAt10(RefAt10* h) {  // hot
 }
 
 // --- 0x7100E83964 (11 exact copies): push a node at the front of an intrusive list
-struct FrontNodeE83964 {
-    FrontNodeE83964* mNext;  // 0x00
-    FrontNodeE83964* mPrev;  // 0x08
+struct FrontNode {
+    FrontNode* mNext;  // 0x00
+    FrontNode* mPrev;  // 0x08
 };
-struct FrontListE83964 {
-    FrontNodeE83964* mTail;  // 0x00
-    FrontNodeE83964* mHead;  // 0x08
-    u64 mCount;              // 0x10
+struct FrontList {
+    FrontNode* mTail;  // 0x00
+    FrontNode* mHead;  // 0x08
+    u64 mCount;        // 0x10
 };
 
-void PushFrontE83964(FrontListE83964* list, FrontNodeE83964* node);  // 0x7100E83964
+void PushFrontE83964(FrontList* list, FrontNode* node)
+    __asm__("_Z15PushFrontE83964P15FrontListE83964P15FrontNodeE83964");  // 0x7100E83964
 
 // 0x7100E83964
-void PushFrontE83964(FrontListE83964* list, FrontNodeE83964* node) {
-    FrontNodeE83964* head = list->mHead;
+void PushFrontE83964(FrontList* list, FrontNode* node) {
+    FrontNode* head = list->mHead;
     node->mNext = head;
     if (head)
         head->mPrev = node;
@@ -142,35 +144,35 @@ void PushFrontE83964(FrontListE83964* list, FrontNodeE83964* node) {
 
 // --- 0x71002F4538 (11 exact copies): move a bucket iterator to the first non-empty bucket (M: the
 // original tests cur == end at the top of the loop and jumps back from the bottom)
-struct BucketNode2F4538 {
+struct BucketNode {
     u8 mUnk00[0x10];
     void* mFirst;  // 0x10
 };
-struct Bucket2F4538 {
-    BucketNode2F4538* mNode;
+struct Bucket {
+    BucketNode* mNode;
     u64 mUnk08;
 };
-struct BucketIter2F4538 {
-    Bucket2F4538* mCur;    // 0x00
-    Bucket2F4538* mEnd;    // 0x08
-    void* mFirst;          // 0x10
-    void* mFirstSlot;      // 0x18
-    void* mUnk20;          // 0x20
-    void* mSlot;           // 0x28
-    bool mValid;           // 0x30
+struct BucketIter {
+    Bucket* mCur;      // 0x00
+    Bucket* mEnd;      // 0x08
+    void* mFirst;      // 0x10
+    void* mFirstSlot;  // 0x18
+    void* mUnk20;      // 0x20
+    void* mSlot;       // 0x28
+    bool mValid;       // 0x30
 };
 
-void SeekBucket2F4538(BucketIter2F4538* it);  // 0x71002F4538
+void SeekBucket(BucketIter* it) __asm__("_Z16SeekBucket2F4538P16BucketIter2F4538");  // 0x71002F4538
 
 // 0x71002F4538
-[[gnu::cold]] void SeekBucket2F4538(BucketIter2F4538* it) {
-    Bucket2F4538* end = it->mEnd;
-    Bucket2F4538* cur = it->mCur;
+[[gnu::cold]] void SeekBucket(BucketIter* it) {
+    Bucket* end = it->mEnd;
+    Bucket* cur = it->mCur;
     it->mValid = false;
     for (;;) {
         if (cur == end)
             return;
-        BucketNode2F4538* node = cur->mNode;
+        BucketNode* node = cur->mNode;
         if (!node || !node->mFirst) {
             it->mCur = ++cur;
             continue;
@@ -186,22 +188,25 @@ void SeekBucket2F4538(BucketIter2F4538* it);  // 0x71002F4538
     }
 }
 
-// --- erase(node) on List65CF6C, returning the iterator {next, list}; three layouts (6 exact copies each).
+// --- erase(node) on List, returning the iterator {next, list}; three layouts (6 exact copies each).
 // m: LLVM 19 forwards node->next across the store to prev->next (the same value if prev == node) and
 // pairs the two link loads; the original loads the next link again after that store.
-struct ListIter65CF6C {
-    ListNode65CF6C* mNode;
-    List65CF6C* mList;
+struct ListIter {
+    ListNode* mNode;
+    List* mList;
 };
 
-ListIter65CF6C EraseNode7ECC98(List65CF6C* list, ListNode65CF6C* node);  // 0x71007ECC98
-ListIter65CF6C EraseNode71B6AC(List65CF6C* list, ListNode65CF6C* node);  // 0x710071B6AC
-ListIter65CF6C EraseNodeEAD4F0(List65CF6C* list, ListNode65CF6C* node);  // 0x7100EAD4F0
+ListIter EraseNode7ECC98(List* list, ListNode* node)
+    __asm__("_Z15EraseNode7ECC98P10List65CF6CP14ListNode65CF6C");  // 0x71007ECC98
+ListIter EraseNode71B6AC(List* list, ListNode* node)
+    __asm__("_Z15EraseNode71B6ACP10List65CF6CP14ListNode65CF6C");  // 0x710071B6AC
+ListIter EraseNodeEAD4F0(List* list, ListNode* node)
+    __asm__("_Z15EraseNodeEAD4F0P10List65CF6CP14ListNode65CF6C");  // 0x7100EAD4F0
 
 // the end updates inline, the neighbours' links cold
 // 0x71007ECC98
-ListIter65CF6C EraseNode7ECC98(List65CF6C* list, ListNode65CF6C* node) {
-    ListNode65CF6C* next = node ? node->mLink.mNext : nullptr;
+ListIter EraseNode7ECC98(List* list, ListNode* node) {
+    ListNode* next = node ? node->mLink.mNext : nullptr;
     if (list->mHead == node)
         list->mHead = node->mLink.mNext;
     if (list->mTail == node)
@@ -215,55 +220,32 @@ ListIter65CF6C EraseNode7ECC98(List65CF6C* list, ListNode65CF6C* node) {
     return {next, list};
 }
 
-template <class T>
-[[gnu::always_inline]] inline T& At(void* p, s64 off) {
-    return *(T*)((u8*)p + off);
-}
-
 // the neighbours' links inline, the end updates cold
 // 0x710071B6AC
-ListIter65CF6C EraseNode71B6AC(List65CF6C* self, ListNode65CF6C* node) {
-    u8* a1 = (u8*)node;
-    void* m1;
-    u64 m0;
-    if ((u64)a1 == 0) {
-        m1 = a1;  // cold
-        m0 = 0x0;  // cold
-    } else {
-        u64 v0 = At<u64>(a1, 0x10);
-        m1 = a1;
-        m0 = v0;
+ListIter EraseNode71B6AC(List* list, ListNode* node) {
+    ListNode* next;
+    if (!node)
+        next = nullptr;  // cold
+    else
+        next = node->mLink.mNext;
+    if (list->mHead == node)
+        list->mHead = node->mLink.mNext;  // warm 10
+    if (list->mTail == node) {
+        ListNode* prev = node->mLink.mPrev;  // warm 300
+        list->mTail = prev;  // cold
     }
-    u64 v1 = At<u64>(self, 0x0);
-    if (v1 == (u64)(u64)m1) {
-        u64 v2 = At<u64>((void*)m1, 0x10);  // warm 10
-        At<u64>(self, 0x0) = v2;  // warm 10
-    }
-    u64 v3 = At<u64>(self, 0x8);
-    if (v3 == (u64)(u64)m1) {
-        u64 v4 = At<u64>((void*)m1, 0x8);  // warm 300
-        At<u64>(self, 0x8) = v4;  // cold
-    }
-    u64 v5 = At<u64>(self, 0x10);
-    At<void*>(self, 0x10) = (u8*)v5 - 0x1;
-    u64 v6 = At<u64>((void*)m1, 0x8);
-    if (!(v6 == 0)) {
-        u64 v7 = At<u64>((void*)m1, 0x10);
-        At<u64>((void*)v6, 0x10) = v7;
-    }
-    u64 v8 = At<u64>((void*)m1, 0x10);
-    if (!(v8 == 0)) {
-        u64 v9 = At<u64>((void*)m1, 0x8);
-        At<u64>((void*)v8, 0x8) = v9;
-    }
-    At<u64>((void*)m1, 0x8) = 0x0;
-    At<u64>((void*)m1, 0x10) = 0x0;
-    return {(ListNode65CF6C*)m0, self};
+    list->mCount--;
+    if (node->mLink.mPrev)
+        node->mLink.mPrev->mLink.mNext = node->mLink.mNext;
+    if (node->mLink.mNext)
+        node->mLink.mNext->mLink.mPrev = node->mLink.mPrev;
+    node->mLink = {};
+    return {next, list};
 }
 
 // 0x7100EAD4F0
-ListIter65CF6C EraseNodeEAD4F0(List65CF6C* list, ListNode65CF6C* node) {
-    ListNode65CF6C* next = node ? node->mLink.mNext : nullptr;
+ListIter EraseNodeEAD4F0(List* list, ListNode* node) {
+    ListNode* next = node ? node->mLink.mNext : nullptr;
     if (list->mHead == node)
         list->mHead = node->mLink.mNext;  // warm 2
     if (list->mTail == node)
@@ -278,21 +260,22 @@ ListIter65CF6C EraseNodeEAD4F0(List65CF6C* list, ListNode65CF6C* node) {
 }
 
 // --- 0x7100E83914 (11 exact copies): push a node at the front ({prev, next} at +0)
-struct Node2E83914 {
-    Node2E83914* mPrev;  // 0x00
-    Node2E83914* mNext;  // 0x08
+struct Node2 {
+    Node2* mPrev;  // 0x00
+    Node2* mNext;  // 0x08
 };
-struct List2E83914 {
-    Node2E83914* mHead;  // 0x00
-    Node2E83914* mTail;  // 0x08
-    u64 mCount;          // 0x10
+struct List2 {
+    Node2* mHead;  // 0x00
+    Node2* mTail;  // 0x08
+    u64 mCount;    // 0x10
 };
 
-void PushFrontE83914(List2E83914* list, Node2E83914* node);  // 0x7100E83914
+void PushFrontE83914(List2* list, Node2* node)
+    __asm__("_Z15PushFrontE83914P11List2E83914P11Node2E83914");  // 0x7100E83914
 
 // 0x7100E83914
-void PushFrontE83914(List2E83914* list, Node2E83914* node) {
-    Node2E83914* head = list->mHead;
+void PushFrontE83914(List2* list, Node2* node) {
+    Node2* head = list->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
     if (head)
@@ -316,10 +299,10 @@ struct TwoAttached {
 };
 
 void DestroyBase2ED5C4(TwoAttached* self) __asm__("Fn_71002ED5C4");
-void DetachTwoC167CC(TwoAttached* self);  // 0x7100C167CC
+void DetachTwo(TwoAttached* self) __asm__("_Z15DetachTwoC167CCP11TwoAttached");  // 0x7100C167CC
 
 // 0x7100C167CC
-void DetachTwoC167CC(TwoAttached* self) {  // hot
+void DetachTwo(TwoAttached* self) {  // hot
     if (Detachable* a = self->mA) {
         self->mA = nullptr;  // warm 500
         a->Detach();  // warm 500
@@ -344,22 +327,22 @@ void DestroyRefAt10B(RefAt10* h) {  // hot
 
 // --- 0x71008D75C4 (8 exact copies): free every entry's buffer (+8 of 16 bytes), then the array (m:
 // x20/x21 swapped)
-struct BufEntry8D75C4 {
+struct BufEntry {
     u64 mUnk00;
     void* mBuffer;  // 0x08
 };
-struct BufArray8D75C4 {
-    s32 mCount;               // 0x00
-    BufEntry8D75C4* mData;    // 0x08
+struct BufArray {
+    s32 mCount;       // 0x00
+    BufEntry* mData;  // 0x08
 };
 
-void FreeBufArray8D75C4(BufArray8D75C4* a);  // 0x71008D75C4
+void FreeBufArray(BufArray* a) __asm__("_Z18FreeBufArray8D75C4P14BufArray8D75C4");  // 0x71008D75C4
 
 // 0x71008D75C4
-void FreeBufArray8D75C4(BufArray8D75C4* a) {
-    BufEntry8D75C4* data = a->mData;
+void FreeBufArray(BufArray* a) {
+    BufEntry* data = a->mData;
     if (a->mCount != 0) {
-        for (BufEntry8D75C4 *it = data, *end = data + a->mCount; it != end; ++it)
+        for (BufEntry *it = data, *end = data + a->mCount; it != end; ++it)
             Free(it->mBuffer);
         data = a->mData;
     }
@@ -372,7 +355,7 @@ public:
     virtual void Unk00();
     virtual void OnDetached(void* entry);  // +0x08
 };
-struct TwoEntries8676B4 {
+struct TwoEntries {
     u8 mUnk00[0x40];
     u8 mEntryA[8];              // 0x40
     EntryListener* mListenerA;  // 0x48
@@ -381,10 +364,10 @@ struct TwoEntries8676B4 {
     EntryListener* mListenerB;  // 0x88
 };
 
-void DetachEntries8676B4(TwoEntries8676B4* self);  // 0x71008676B4
+void DetachEntries(TwoEntries* self) __asm__("_Z19DetachEntries8676B4P16TwoEntries8676B4");  // 0x71008676B4
 
 // 0x71008676B4
-void DetachEntries8676B4(TwoEntries8676B4* self) {
+void DetachEntries(TwoEntries* self) {
     if (self->mListenerA)
         self->mListenerA->OnDetached(self->mEntryA);
     self->mListenerA = nullptr;
@@ -393,12 +376,12 @@ void DetachEntries8676B4(TwoEntries8676B4* self) {
     self->mListenerB = nullptr;
 }
 
-// --- 0x7100E83560 (5 exact copies): Unlink65CF6C with the end updates cold and the links inline
-void Unlink65CF6CB(ListNode65CF6C* node);  // 0x7100E83560
+// --- 0x7100E83560 (5 exact copies): Unlink with the end updates cold and the links inline
+void Unlink65CF6CB(ListNode* node) __asm__("_Z13Unlink65CF6CBP14ListNode65CF6C");  // 0x7100E83560
 
 // 0x7100E83560
-void Unlink65CF6CB(ListNode65CF6C* node) {
-    if (List65CF6C* list = node->mList) {
+void Unlink65CF6CB(ListNode* node) {
+    if (List* list = node->mList) {
         if (list->mHead == node)
             list->mHead = node->mLink.mNext;  // cold
         if (list->mTail == node)

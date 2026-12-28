@@ -18,7 +18,7 @@ bool ShouldJump(Aberax* self, EntityWorld* world) {
     s64 n = self->mWeakPointCount;
     if (n == 0)
         return false;
-    EntityLinks* links = (EntityLinks*)((u8*)world + 0x38);
+    EntityLinks* links = (EntityLinks*)world->mObjectTable;
     EntityEntry* table = world->mEntries;
     for (u32 *it = self->mWeakPoints, *end = it + n; it != end; it++) {
         u32 h = *it;         // warm 300

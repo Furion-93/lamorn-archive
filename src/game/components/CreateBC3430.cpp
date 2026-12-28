@@ -1,35 +1,44 @@
-// Component factory: the component is placed in the description's arena (heap without one) and
-// built with the inlined base constructor. Names are guesses.
-#include "game/Component.h"
-#include "util/RefCounted.h"
+// A component of type 2d0f036c. Names are guesses.
+#include "game/ComponentParts.h"
 
-extern u8 G_71017C8670[] __asm__("g_71017C8670");
+extern const u8 kComponent2D0F036CVtable[] __asm__("g_71017C8670");  // 0x71017C8670
 
-void* CreateComponentBC3430(ComponentCreateDesc* desc);  // 0x7100BC3430
+struct Component2D0F036CProps {
+    u8 _00[0xD0];
+    u8 mUnkD0;  // 0xD0
+};
+
+struct alignas(64) Component2D0F036C : Component {
+    Component2D0F036C(ComponentCreateDesc* desc, const Component2D0F036CProps* props)
+        : Component(desc),
+          mUnkB8(props->mUnkD0) {
+        vtable = kComponent2D0F036CVtable;
+    }
+
+    u64 mUnk38[2] = {};                                 // 0x38
+    u32 mUnk48[3] = {kNoHandle, kNoHandle, kNoHandle};  // 0x48
+    u8 _54[0x58 - 0x54];
+    u64 mUnk58 = 0;           // 0x58
+    TSharedPtr<void> mUnk60;  // 0x60
+    TSharedPtr<void> mUnk70;  // 0x70
+    f32 mUnk80 = 1.0f;        // 0x80
+    u32 mUnk84 = 0;           // 0x84
+    u64 mUnk88 = 0;           // 0x88
+    u8 _90[0xA4 - 0x90];
+    bool mUnkA4 = false;  // 0xA4
+    u8 _A5[0xB4 - 0xA5];
+    bool mUnkB4 = false;  // 0xB4
+    u8 _B5[0xB8 - 0xB5];
+    u8 mUnkB8;            // 0xB8
+    bool mUnkB9 = false;  // 0xB9
+};
+SIZE_ASSERT(Component2D0F036C, 0xC0);
+
+Component2D0F036C* CreateComponent2D0F036C(ComponentCreateDesc* desc)
+    __asm__("_Z21CreateComponentBC3430P19ComponentCreateDesc");
 
 // 0x7100BC3430
-void* CreateComponentBC3430(ComponentCreateDesc* desc) {
-    u8 uVar3;
-    u64* puVar5 = (u64*)ComponentAlloc(desc->arena, 0xc0);
-    new (puVar5) Component(desc);
-    *puVar5 = (u64)(G_71017C8670);
-    puVar5[7] = (u64)(0);
-    puVar5[8] = (u64)(0);
-    *(u32 *)(puVar5 + 10) = 0xffffffff;
-    puVar5[0xb] = (u64)(0);
-    puVar5[0xc] = (u64)(0);
-    puVar5[9] = (u64)(0xffffffffffffffff);
-    puVar5[0xd] = (u64)((u64)&gNullResource);
-    gNullResource.AddRef();
-    puVar5[0xe] = (u64)(0);
-    puVar5[0xf] = (u64)((u64)&gNullResource);
-    gNullResource.AddRef();
-    *(u8 *)((s64)puVar5 + 0xa4) = 0;
-    *(u8 *)((s64)puVar5 + 0xb4) = 0;
-    puVar5[0x10] = (u64)(0x3f800000);
-    puVar5[0x11] = (u64)(0);
-    uVar3 = *(u8 *)(puVar5[6] + 0xd0);
-    *(u8 *)((s64)puVar5 + 0xb9) = 0;
-    *(u8 *)(puVar5 + 0x17) = uVar3;
-    return puVar5;
+Component2D0F036C* CreateComponent2D0F036C(ComponentCreateDesc* desc) {
+    void* where = ComponentAlloc(desc->arena, sizeof(Component2D0F036C));
+    return new (where) Component2D0F036C(desc, GetProps<Component2D0F036CProps>(desc));
 }

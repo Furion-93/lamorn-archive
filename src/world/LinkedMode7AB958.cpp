@@ -3,7 +3,7 @@
 // +0x394 and +0x398 are set, else 1 (also without the entity). Names are guesses.
 #include "game/EntityWorld.h"
 
-struct ModeEntity7AB958 {
+struct ModeEntity {
     u8 _000[0x394];
     s32 mA;        // 0x394
     u8 mB;         // 0x398
@@ -17,24 +17,25 @@ struct ModeEntry7AB958 {
     u32 mValue;  // 0x04
 };
 
-struct TaggedValue7AB958 {
+struct TaggedValue {
     u32 mValue;
     u32 mType;
-    ~TaggedValue7AB958();
+    ~TaggedValue();
 };
 
 struct Owner7AB958 {
     u8 _00[8];
     u32 mHandle;  // 0x08
 
-    TaggedValue7AB958 Mode(EntityWorld* world, const ModeEntry7AB958* entries, u32 index);  // 0x71007AB958
+    TaggedValue Mode(EntityWorld* world, const ModeEntry7AB958* entries, u32 index)
+        __asm__("_ZN11Owner7AB9584ModeEP11EntityWorldPK15ModeEntry7AB958j");  // 0x71007AB958
 };
 
 // 0x71007AB958
-TaggedValue7AB958 Owner7AB958::Mode(EntityWorld* world, const ModeEntry7AB958* entries, u32 index) {
+TaggedValue Owner7AB958::Mode(EntityWorld* world, const ModeEntry7AB958* entries, u32 index) {
     u32 value = entries[index].mValue;
     if (value == 0) {
-        ModeEntity7AB958* e = (ModeEntity7AB958*)FindTypedEntityOnce(world, mHandle, 0xBCA078F7);
+        ModeEntity* e = (ModeEntity*)FindTypedEntityOnce(world, mHandle, 0xBCA078F7);
         if (e == nullptr)
             value = 1;  // cold
         else if (e->mHasFixed)

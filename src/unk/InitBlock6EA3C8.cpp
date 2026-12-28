@@ -4,7 +4,7 @@
 #include "types.h"
 
 void FillBytes(void* dst, int value, size_t size) __asm__("memset");
-const void* GetDefaultBlock1CFE90() __asm__("Fn_71001CFE90");  // 0x71001CFE90, 0x14 bytes
+const void* GetDefaultBlock() __asm__("Fn_71001CFE90");  // 0x71001CFE90, 0x14 bytes
 
 struct Pair16 {
     u64 a, b;
@@ -26,7 +26,7 @@ struct Obj6EA3C8 {
 
 // 0x71006EA3C8
 Obj6EA3C8::Obj6EA3C8() {
-    __builtin_memcpy(mBlock, GetDefaultBlock1CFE90(), 0x14);
+    __builtin_memcpy(mBlock, GetDefaultBlock(), 0x14);
     u8* inner = (u8*)this + 0x24;  // kept in x20 across the memset
     FillBytes(unk18, 0, 0xF8);
     mPtrB8 = inner;

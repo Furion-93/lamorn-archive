@@ -3,32 +3,33 @@
 #include "util/Opaque.h"
 #include "types.h"
 
-struct SlotEntry7A6A78 {
+struct SlotEntry {
     u32 unk00;
     u32 mSlot;  // 0x04, low 11 bits
 };
 
-struct SlotTable7A6A78 {
+struct SlotTable {
     u8 unk00[0x18];
-    SlotEntry7A6A78* mEntries;  // 0x18
+    SlotEntry* mEntries;  // 0x18
 };
 
-struct SlotValues7A6A78 {
-    SlotTable7A6A78* mTable;  // 0x00
-    f32* mValues;             // 0x08
+struct SlotValues {
+    SlotTable* mTable;  // 0x00
+    f32* mValues;       // 0x08
 };
 
-void SetSlotFloat7A6A78(SlotValues7A6A78* s, const s16* index, f32 value);  // 0x71007A6A78
+void SetSlotFloat(SlotValues* s, const s16* index, f32 value)
+    __asm__("_Z18SetSlotFloat7A6A78P16SlotValues7A6A78PKsf");  // 0x71007A6A78
 
 // 0x71007A6A78
-void SetSlotFloat7A6A78(SlotValues7A6A78* s, const s16* index, f32 value) {
-    SlotTable7A6A78* table = s->mTable;
+void SetSlotFloat(SlotValues* s, const s16* index, f32 value) {
+    SlotTable* table = s->mTable;
     if (!table)
         return;
     s64 i = *index;
     if (i == -1)
         return;
-    SlotEntry7A6A78* e = Opaque(&table->mEntries[i]);
+    SlotEntry* e = Opaque(&table->mEntries[i]);
     f32* values = s->mValues;
     asm volatile("" ::: "memory");
     values[e->mSlot & 0x7FF] = value;

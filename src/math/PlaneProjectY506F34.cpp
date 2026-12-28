@@ -2,7 +2,7 @@
 // nearly vertical gives the plane point's height instead. Names are guesses.
 #include "types.h"
 
-extern const f32 kPlaneEps506F34 __asm__("g_71013BEEAC");  // 0x71013BEEAC, 1e-5
+extern const f32 kPlaneEps __asm__("g_71013BEEAC");  // 0x71013BEEAC, 1e-5
 
 struct Vec3_506F34 {
     f32 x, y, z;
@@ -21,7 +21,7 @@ struct Plane506F34 {
 [[gnu::cold]] void Plane506F34::ProjectY(Vec3_506F34* p) const {
     f32 ny = mNormal.y;
     f32 y;
-    if (__builtin_fabsf(ny) < kPlaneEps506F34) {
+    if (__builtin_fabsf(ny) < kPlaneEps) {
         y = mPoint.y;  // cold
     } else {
         f32 dx = p->x - mPoint.x;

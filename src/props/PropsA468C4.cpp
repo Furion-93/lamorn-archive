@@ -5,12 +5,12 @@
 
 NOCAPTURE AllocSize Fn_7100A46A20(AllocSize* acc, CInputStream& in) __asm__("Fn_7100A46A20");
 NOCAPTURE AllocSize Fn_7100A46AE0(AllocSize* acc, CInputStream& in) __asm__("Fn_7100A46AE0");
-AllocSize Fn_MeasureSkipArrays3A6A28(CInputStream& in) __asm__("_Z23MeasureSkipArrays3A6A28R12CInputStream");
+AllocSize MeasureSkipArrays3A6A28(CInputStream& in) __asm__("_Z23MeasureSkipArrays3A6A28R12CInputStream");
 
-AllocSize Fn_7100A468C4(CInputStream& in) __asm__("Fn_7100A468C4");
+AllocSize MeasurePropsA468C4(CInputStream& in) __asm__("Fn_7100A468C4");
 
 // 0x7100A468C4
-AllocSize Fn_7100A468C4(CInputStream& in) {
+AllocSize MeasurePropsA468C4(CInputStream& in) {
     AllocSize acc = {1, 0};
     AllocSize r;
 #pragma nounroll
@@ -19,24 +19,21 @@ AllocSize Fn_7100A468C4(CInputStream& in) {
         u16 size = in.ReadShort();
         switch (id) {
         case 0x28A775E5:
-            r = Fn_MeasureSkipArrays3A6A28(in);
+            r = MeasureSkipArrays3A6A28(in);
             if (r.mSize != 0) {
-                acc.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
+                acc.Add(r);  // fold
             }
             break;
         case 0x57F9C2D9:
-            r = Fn_MeasureSkipArrays3A6A28(in);
+            r = MeasureSkipArrays3A6A28(in);
             if (r.mSize != 0) {
-                acc.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
+                acc.Add(r);  // fold
             }
             break;
         case 0xBAE26D35:
-            r = Fn_MeasureSkipArrays3A6A28(in);
+            r = MeasureSkipArrays3A6A28(in);
             if (r.mSize != 0) {
-                acc.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
+                acc.Add(r);  // fold
             }
             break;
         case 0x1DCFF7AA:

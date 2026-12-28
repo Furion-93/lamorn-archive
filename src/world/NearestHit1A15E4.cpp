@@ -15,14 +15,14 @@
 #include "util/Heap.h"
 #include "util/RefCounted.h"
 
-struct HitInfo1A15E4 {
+struct HitInfo {
     f32 mDist2;     // 0x00
     f32 mPoint[3];  // 0x04
     u8 _10[4];
     u32 mStamp;     // 0x14
 };
 
-struct Collider1A15E4 {
+struct Collider {
     u8 _000[0x20];
     u8* mContainer;    // 0x20, +0x610: has parts
     u8 _028[0x18];
@@ -38,11 +38,11 @@ struct Collider1A15E4 {
     u8 _08A[0x148 - 0x8A];
     s32 mId;           // 0x148
     u8 _14C[4];
-    HitInfo1A15E4* mHit;  // 0x150
+    HitInfo* mHit;  // 0x150
 };
 
 template <class T>
-struct SmallVec1A15E4 {
+struct SmallVec {
     s32 mSize;        // 0x000
     u8 mOnHeap;       // 0x004
     s32 mInlineSize;  // 0x008
@@ -64,111 +64,111 @@ struct SmallVec1A15E4 {
         mHeap.mData = nullptr;
     }
 };
-static_assert(sizeof(SmallVec1A15E4<void*>) == 0x228);
+static_assert(sizeof(SmallVec<void*>) == 0x228);
 
-struct Cell1A15E4 {
+struct Cell {
     s32 mCount;
     u8 _04[4];
-    Collider1A15E4** mItems;  // 0x08
+    Collider** mItems;  // 0x08
 };
 
 // a collider part with its owner reference
-struct Part1A15E4 {
-    Collider1A15E4* mPart;
+struct Part {
+    Collider* mPart;
     RefCounted* mRef;
 };
-struct PartVec1A15E4 {
+struct PartVec {
     s32 mCount;
     s32 mCapacity;
-    Part1A15E4* mData;
+    Part* mData;
 };
 
-struct CellGrid1A15E4;
-struct World1A15E4 {
+struct CellGrid;
+struct World {
     u8 _00000[4];
-    f32 mHitPoint[3];       // 0x00004
+    f32 mHitPoint[3];  // 0x00004
     u8 _00010[0x18];
-    u32 mStamp;             // 0x00028
+    u32 mStamp;        // 0x00028
     u8 _0002C[0x14AE0 - 0x2C];
-    s32 mGridCount;         // 0x14AE0
+    s32 mGridCount;    // 0x14AE0
     u8 _14AE4[4];
-    u8* mGrids;             // 0x14AE8, 0x58 bytes each
+    u8* mGrids;        // 0x14AE8, 0x58 bytes each
     u8 _14AF0[0x1558C - 0x14AF0];
-    s32 mPartHint;          // 0x1558C
+    s32 mPartHint;     // 0x1558C
 };
-static_assert(__builtin_offsetof(World1A15E4, mPartHint) == 0x1558C);
+static_assert(__builtin_offsetof(World, mPartHint) == 0x1558C);
 
 // e where v > 0, else 0
-[[gnu::always_inline]] static inline float32x2_t vbic_f32_1A15E4(float32x2_t e, float32x2_t v) {
+[[gnu::always_inline]] static inline float32x2_t vbic_f32(float32x2_t e, float32x2_t v) {
     return vreinterpret_f32_u32(vbic_u32(vreinterpret_u32_f32(e), vcle_f32(v, vdup_n_f32(0.0f))));
 }
 
 extern ENGINE_API RefCounted gEmptyKeyedObject;  // GOT entry 0x7101822E08
 
-void CollectCells1A15E4(CellGrid1A15E4* grid, SmallVec1A15E4<Cell1A15E4*>* out, const f32* p, f32 radius)
+void CollectCells(CellGrid* grid, SmallVec<Cell*>* out, const f32* p, f32 radius)
     __asm__("_Z10Init1A1EB8P9Obj1A1EB8PhS1_f");
-bool TestHit1A15E4(Collider1A15E4* c, const f32* p, u32 flags, u32 single, f32 radius2)
+bool TestHit(Collider* c, const f32* p, u32 flags, u32 single, f32 radius2)
     __asm__("_Z10Init1A2194P9Obj1A2194mjjf");
-bool TestA1A15E4(Collider1A15E4* c, const f32* p) __asm__("Fn_71001A3BF4");
-bool TestB1A15E4(Collider1A15E4* c, const f32* p) __asm__("Fn_71001A3D00");
-void CollectParts1A15E4(Collider1A15E4* c, PartVec1A15E4* out) __asm__("_Z10Init1A3080P9Obj1A3080Phmmmmmmffffffff");
-void Reserve1A15E4(SmallVec1A15E4<Collider1A15E4*>* v, s64 n) __asm__("Fn_71001A2F64");
-void PushHeap1A15E4(void* heap, Collider1A15E4* const* value) __asm__("Fn_7100875C88");
+bool TestA(Collider* c, const f32* p) __asm__("Fn_71001A3BF4");
+bool TestB(Collider* c, const f32* p) __asm__("Fn_71001A3D00");
+void CollectParts(Collider* c, PartVec* out) __asm__("_Z10Init1A3080P9Obj1A3080Phmmmmmmffffffff");
+void Reserve(SmallVec<Collider*>* v, s64 n) __asm__("Fn_71001A2F64");
+void PushHeap(void* heap, Collider* const* value) __asm__("Fn_7100875C88");
 
-Collider1A15E4* Fn_71001A15E4(World1A15E4* world, const f32* p, u32 flags, u32 maskHi, u32 single, const u8* byteMask,
-                              const s32* ids, u32 mode, f32 radius, u32 subObjects, u32 extraTests, u32 yMargin)
+Collider* Fn_71001A15E4(World* world, const f32* p, u32 flags, u32 maskHi, u32 single, const u8* byteMask,
+                        const s32* ids, u32 mode, f32 radius, u32 subObjects, u32 extraTests, u32 yMargin)
     __asm__("Fn_71001A15E4");
 
 // 0x71001A15E4
-Collider1A15E4* Fn_71001A15E4(World1A15E4* world, const f32* p, u32 flags, u32 maskHi, u32 single, const u8* byteMask,
-                              const s32* ids, u32 mode, f32 radius, u32 subObjects, u32 extraTests, u32 yMargin) {
-    SmallVec1A15E4<Cell1A15E4*> cells;
+Collider* Fn_71001A15E4(World* world, const f32* p, u32 flags, u32 maskHi, u32 single, const u8* byteMask,
+                        const s32* ids, u32 mode, f32 radius, u32 subObjects, u32 extraTests, u32 yMargin) {
+    SmallVec<Cell*> cells;
     cells.Init();
-    CollectCells1A15E4((CellGrid1A15E4*)(world->mGrids + (s64)world->mGridCount * 0x58 - 0x58), &cells, p, radius);
-    Collider1A15E4* best = nullptr;
+    CollectCells((CellGrid*)(world->mGrids + (s64)world->mGridCount * 0x58 - 0x58), &cells, p, radius);
+    Collider* best = nullptr;
     f32 bestDist = radius;
     f32 radius2 = radius * radius;
     for (s64 ci = 0; ci < cells.mSize; ci++) {
-        Cell1A15E4* cell = cells.mData[ci];
+        Cell* cell = cells.mData[ci];
         for (s64 i = 0; i < cell->mCount; i++) {
-            Collider1A15E4* obj = cell->mItems[i];
+            Collider* obj = cell->mItems[i];
             u32 stamp = world->mStamp;
             if (obj->mHit->mStamp == stamp)
                 continue;
             obj->mHit->mStamp = stamp;
-            SmallVec1A15E4<Collider1A15E4*> list;
+            SmallVec<Collider*> list;
             list.Init();
             if (subObjects == 1 && obj->mContainer && *(u32*)(obj->mContainer + 0x610)) {
-                PartVec1A15E4 parts = {0, 0, nullptr};
+                PartVec parts = {0, 0, nullptr};
                 s32 hint = world->mPartHint;
                 if (hint) {
-                    Part1A15E4* fresh = (Part1A15E4*)operator new[]((s64)hint * 16, "NA(0)", nullptr);
+                    Part* fresh = (Part*)operator new[]((s64)hint * 16, "NA(0)", nullptr);
                     if (parts.mCount) {
-                        Part1A15E4* src = parts.mData;
-                        Part1A15E4* dst = fresh;
+                        Part* src = parts.mData;
+                        Part* dst = fresh;
                         for (; src != parts.mData + parts.mCount; src++, dst++) {
                             *dst = *src;
                             src->mPart = nullptr;
                             src->mRef = &gEmptyKeyedObject;
                             gEmptyKeyedObject.AddRef();
                         }
-                        for (Part1A15E4* e = parts.mData; e != parts.mData + parts.mCount; e++)
+                        for (Part* e = parts.mData; e != parts.mData + parts.mCount; e++)
                             e->mRef->Release();
                     }
                     HeapFree(parts.mData);
                     parts.mData = fresh;
                     parts.mCapacity = hint;
                 }
-                CollectParts1A15E4(obj, &parts);
+                CollectParts(obj, &parts);
                 if (parts.mCount) {
-                    for (Part1A15E4* e = parts.mData; e != parts.mData + parts.mCount; e++) {
+                    for (Part* e = parts.mData; e != parts.mData + parts.mCount; e++) {
                         s32 cap = list.mOnHeap ? list.mHeap.mCapacity : 0x40;
                         if (list.mSize >= cap)
                             break;
-                        Collider1A15E4* value = e->mPart;
-                        Reserve1A15E4(&list, list.mSize + 1);
+                        Collider* value = e->mPart;
+                        Reserve(&list, list.mSize + 1);
                         if (list.mOnHeap) {
-                            PushHeap1A15E4(&list.mHeap, &value);
+                            PushHeap(&list.mHeap, &value);
                             list.mData = list.mHeap.mData;
                         } else {
                             list.mInline[list.mInlineSize] = value;
@@ -176,7 +176,7 @@ Collider1A15E4* Fn_71001A15E4(World1A15E4* world, const f32* p, u32 flags, u32 m
                         }
                         list.mSize++;
                     }
-                    for (Part1A15E4* e = parts.mData; e != parts.mData + parts.mCount; e++)
+                    for (Part* e = parts.mData; e != parts.mData + parts.mCount; e++)
                         e->mRef->Release();
                 }
                 HeapFree(parts.mData);
@@ -185,8 +185,8 @@ Collider1A15E4* Fn_71001A15E4(World1A15E4* world, const f32* p, u32 flags, u32 m
                 list.mInlineSize = 1;
                 list.mSize = 1;
             }
-            for (Collider1A15E4** it = list.mData; it != list.mData + list.mSize; it++) {
-                Collider1A15E4* c = *it;
+            for (Collider** it = list.mData; it != list.mData + list.mSize; it++) {
+                Collider* c = *it;
                 u32 m = c->mMasks;
                 if ((m & (flags & 0xFFFF)) == 0 || ((m >> 16) & maskHi) == 0)
                     continue;
@@ -239,18 +239,18 @@ Collider1A15E4* Fn_71001A15E4(World1A15E4* world, const f32* p, u32 flags, u32 m
                     if (!(d < 30.0f))
                         continue;
                 }
-                if (!TestHit1A15E4(c, p, flags, single & 1, radius2))
+                if (!TestHit(c, p, flags, single & 1, radius2))
                     continue;
                 if (extraTests) {
-                    if (!(yMargin == 0 && TestA1A15E4(c, p)) && !TestB1A15E4(c, p))
+                    if (!(yMargin == 0 && TestA(c, p)) && !TestB(c, p))
                         continue;
                 }
-                HitInfo1A15E4* hit = c->mHit;
+                HitInfo* hit = c->mHit;
                 f32 d2 = hit->mDist2;
                 float32x2_t v = vset_lane_f32(d2, vdup_n_f32(1.0f), 0);
                 float32x2_t e = vrsqrte_f32(v);
                 e = vmul_f32(e, vrsqrts_f32(v, vmul_f32(e, e)));
-                e = vbic_f32_1A15E4(e, v);
+                e = vbic_f32(e, v);
                 f32 dist = d2 * vget_lane_f32(e, 0);
                 if (!(dist < bestDist))
                     continue;

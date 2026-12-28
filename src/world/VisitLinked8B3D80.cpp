@@ -3,39 +3,40 @@
 // component sits at +0x20, its items at +0x120 (count +0xF8). Names are guesses.
 #include "game/EntityWorld.h"
 
-struct Item8B3D80;
+struct Item;
 
-struct Visitor8B3D80;
-struct VisitorVtbl8B3D80 {
+struct Visitor;
+struct VisitorVtbl {
     void* unk00;
     void* unk08;
-    void (*visit)(Visitor8B3D80* self, EntityWorld* world, Item8B3D80* item);  // 0x10
+    void (*visit)(Visitor* self, EntityWorld* world, Item* item);  // 0x10
 };
-extern const VisitorVtbl8B3D80 kVisitorVtbl8B3D80 __asm__("g_71017CE778");
+extern const VisitorVtbl kVisitorVtbl __asm__("g_71017CE778");
 
-struct Visitor8B3D80 {
-    const VisitorVtbl8B3D80* vtbl;  // 0x00
-    void* arg;                      // 0x08
+struct Visitor {
+    const VisitorVtbl* vtbl;  // 0x00
+    void* arg;                // 0x08
 };
 
 struct Component8B3D80 {
     u8 _00[0xF8];
-    s32 mItemCount;           // 0xF8
+    s32 mItemCount;  // 0xF8
     u8 _FC[0x120 - 0xFC];
-    Item8B3D80** mItems;      // 0x120
+    Item** mItems;   // 0x120
 };
 
-struct HandleList8B3D80 {
+struct HandleList {
     u8 _00[0x48];
     s32 mCount;               // 0x48
     u8 _4C[0x68 - 0x4C];
     u32* mHandles;            // 0x68
 };
 
-void VisitLinked8B3D80(HandleList8B3D80* list, EntityWorld* world, void* arg);  // 0x71008B3D80
+void VisitLinked(HandleList* list, EntityWorld* world, void* arg)
+    __asm__("_Z17VisitLinked8B3D80P16HandleList8B3D80P11EntityWorldPv");  // 0x71008B3D80
 
 // 0x71008B3D80
-void VisitLinked8B3D80(HandleList8B3D80* list, EntityWorld* world, void* arg) {  // hot
+void VisitLinked(HandleList* list, EntityWorld* world, void* arg) {  // hot
     s32 count = list->mCount;
     if (count == 0)
         return;
@@ -50,16 +51,16 @@ void VisitLinked8B3D80(HandleList8B3D80* list, EntityWorld* world, void* arg) { 
         EntityBase* e = entries[handle & 0x1FFFF].mEntity;
         if (!e || e->mHandle != handle || (e->mFlags & 6) != 2)
             continue;
-        Component8B3D80* c = *(Component8B3D80**)((u8*)e + 0x20);
+        Component8B3D80* c = (Component8B3D80*)e->mParams;
         if (!c)
             continue;
-        Visitor8B3D80 visitor = {&kVisitorVtbl8B3D80, arg};
+        Visitor visitor = {&kVisitorVtbl, arg};
         s32 n = c->mItemCount;
         if (n == 0)
             continue;
-        Item8B3D80** item = c->mItems;
+        Item** item = c->mItems;
 #pragma clang loop unroll(disable)
-        for (Item8B3D80** last = item + n; item != last; ++item)
+        for (Item** last = item + n; item != last; ++item)
             visitor.vtbl->visit(&visitor, world, *item);
     } while (++it != end);
 }

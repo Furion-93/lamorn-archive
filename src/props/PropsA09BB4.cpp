@@ -3,15 +3,13 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-AllocSize Fn_7100154340(CInputStream& in) __asm__("Fn_7100154340");
-AllocSize Fn_71004CDA68(CInputStream& in) __asm__("Fn_71004CDA68");
+AllocSize MeasureProps4CDA68(CInputStream& in) __asm__("Fn_71004CDA68");
 NOCAPTURE AllocSize Fn_7100A09D20(AllocSize* acc, CInputStream& in) __asm__("Fn_7100A09D20");
-AllocSize Fn_MeasureValueDescs(CInputStream& in) __asm__("_Z17MeasureValueDescsR12CInputStream");
 
-AllocSize Fn_7100A09BB4(CInputStream& in) __asm__("Fn_7100A09BB4");
+AllocSize MeasurePropsA09BB4(CInputStream& in) __asm__("Fn_7100A09BB4");
 
 // 0x7100A09BB4
-AllocSize Fn_7100A09BB4(CInputStream& in) {
+AllocSize MeasurePropsA09BB4(CInputStream& in) {
     AllocSize acc = {1, 0};
     AllocSize r;
 #pragma nounroll
@@ -20,10 +18,9 @@ AllocSize Fn_7100A09BB4(CInputStream& in) {
         u16 size = in.ReadShort();
         switch (id) {
         case 0x5C9D722D:
-            r = Fn_MeasureValueDescs(in);
+            r = MeasureCurve(in);
             if (r.mSize != 0) {
-                acc.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
+                acc.Add(r);  // fold
             }
             break;
         case 0x8C48D2A8:
@@ -33,17 +30,15 @@ AllocSize Fn_7100A09BB4(CInputStream& in) {
             acc = Fn_7100A09D20(&acc, in);
             break;
         case 0xD475E610:
-            r = Fn_71004CDA68(in);
+            r = MeasureProps4CDA68(in);
             if (r.mSize != 0) {
-                acc.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
+                acc.Add(r);  // fold
             }
             break;
         case 0x05D63417:
-            r = Fn_7100154340(in);
+            r = MeasureTypedObject(in);
             if (r.mSize != 0) {
-                acc.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
+                acc.Add(r);  // fold
             }
             break;
         default:

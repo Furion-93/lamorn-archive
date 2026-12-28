@@ -2,7 +2,7 @@
 // below the requested one, and the flags at +1 set without bit 2. Names are guesses.
 #include "types.h"
 
-union Mode8483B0 {
+union Mode {
     u8 mRaw;
     struct {
         u8 mExclusive : 1;
@@ -10,18 +10,19 @@ union Mode8483B0 {
     };
 };
 
-struct Info8483B0 {
+struct Info {
     s8 mLevel;  // 0x00
     u8 mFlags;  // 0x01
     u8 _02;
     u8 mAny;    // 0x03
 };
 
-bool CanUse8483B0(s8 slot, const Info8483B0* info, s8 level, Mode8483B0 mode);  // 0x71008483B0
+bool CanUse(s8 slot, const Info* info, s8 level, Mode mode)
+    __asm__("_Z12CanUse8483B0aPK10Info8483B0a10Mode8483B0");  // 0x71008483B0
 
 // m: the zero test of the mode is `and x9, x3, #0xff` + cbz here, tst + b.eq in the original
 // 0x71008483B0
-bool CanUse8483B0(s8 slot, const Info8483B0* info, s8 level, Mode8483B0 mode) {
+bool CanUse(s8 slot, const Info* info, s8 level, Mode mode) {
     if (slot == -1)
         return false;
     s8 cur = info->mLevel;

@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/Opaque.h"
 #include "game/EntityLookup.h"
 #include "util/RawMemory.h"
 
@@ -16,48 +17,23 @@ struct Obj6E1B2C {
 u32 Fn_71006E1B2C(Obj6E1B2C* self, u64 a1) __asm__("Fn_71006E1B2C");
 
 // 0x71006E1B2C
-u32 Fn_71006E1B2C(Obj6E1B2C* self, u64 a1) {
-    alignas(16) u8 loc0[0x10];
-    alignas(4) u8 loc2C[4];
-    u32 v0 = self->mUnk88;
-    u64 m31;
-    u64 m23;
-    EntityBase* ent0 = FindTypedEntityOnce((EntityWorld*)a1, v0, 0xD0368513u);
-    if (!ent0) {
-        m23 = 0;  // cold
-    } else {
-        u64 m15;
-        u64 m7 = (u64)ent0;
-        m15 = m7;
-        m23 = m15;
+u32 Fn_71006E1B2C(Obj6E1B2C* self, u64 a1) {  // hot
+    alignas(16) u8 pos[0x10];
+    alignas(4) u8 dist[4];
+    EntityBase* e = FindTypedEntityOnce((EntityWorld*)a1, self->mUnk88, 0xD0368513);
+    EntityBase* t = ((EntityWorld*)a1)->mEntries[self->mUnk8C & 0x1FFFF].mEntity;
+    t->GetTypeId();
+    u32 state = At<u8>(t, 0x3BC);
+    At<u8>(pos, 0xC) = (u8)state;
+    if (state != 0) {
+        u64 xy = At<u64>(t, 0x3B0);
+        u32 z = At<u32>(t, 0x3B8);
+        At<u32>(dist, 0) = 0;
+        At<u64>(pos, 0) = xy;
+        At<u32>(pos, 0x8) = z;
+        Adjust(At<u64>(e, 0xA8), pos, dist, 0, 0, 0.0f);
+        if (At<f32>(dist, 0) < At<f32>((u8*)self->mUnk30, 0x70))
+            return Opaque(1);  // warm 10
     }
-    m31 = m23;
-    u8* t5 = (u8*)((u64)((Stride<16>*)(u64)a1 + ((u32)self->mUnk8C & 0x1FFFFu)));
-    u8* t6 = (u8*)((u64)(t5) + 0x570160ull);
-    u64 v7 = At<u64>(t6, 0);
-    ((void (*)(u64))(At<u64>(At<u8*>(v7, 0), 0x10)))(v7);
-    u32 v10 = At<u8>(v7, 0x3BC);
-    At<u8>(loc0, 0xC) = (u8)v10;
-    u32 m36;
-    if (v10 == 0) {
-        m36 = 0;
-    } else {
-        u64 v11 = At<u64>(v7, 0x3B0);
-        u32 v12 = At<u32>(v7, 0x3B8);
-        u64 v13 = At<u64>(m31, 0xA8);
-        At<u32>(loc2C, 0) = 0;
-        At<u64>(loc0, 0) = v11;
-        At<u32>(loc0, 0x8) = v12;
-        Adjust(v13, loc0, loc2C, 0, 0, 0.0f);
-        f32 v15 = At<f32>(loc2C, 0);
-        f32 v16 = At<f32>((u8*)self->mUnk30, 0x70);
-        u32 m33;
-        if (v15 < v16) {
-            m33 = 1;  // cold
-        } else {
-            m33 = 0;
-        }
-        m36 = m33;
-    }
-    return m36;
+    return Opaque(0);
 }

@@ -27,7 +27,8 @@ EntityBase* FindCastEntity7142E0(const ParamSet& params, EntityWorld* world) {
 }
 
 EntityBase* CastEntity700178(EntityBase* e);  // 0x7100700178
-EntityBase* FindCastEntity7000BC(const ParamSet* params, EntityWorld* world) __asm__("_Z20FindCastEntity7000BCRK8ParamSetP11EntityWorld");  // 0x71007000BC
+EntityBase* FindCastEntity7000BC(const ParamSet* params, EntityWorld* world)
+    __asm__("_Z20FindCastEntity7000BCRK8ParamSetP11EntityWorld");  // 0x71007000BC
 
 // 0x71007000BC
 EntityBase* FindCastEntity7000BC(const ParamSet* params, EntityWorld* world) {  // hot
@@ -41,7 +42,8 @@ EntityBase* FindCastEntity7000BC(const ParamSet* params, EntityWorld* world) {  
 }
 
 EntityBase* CastEntity6F5680(EntityBase* e);  // 0x71006F5680
-EntityBase* FindCastEntity6F55C4(const ParamSet* params, EntityWorld* world) __asm__("_Z20FindCastEntity6F55C4RK8ParamSetP11EntityWorld");  // 0x71006F55C4
+EntityBase* FindCastEntity6F55C4(const ParamSet* params, EntityWorld* world)
+    __asm__("_Z20FindCastEntity6F55C4RK8ParamSetP11EntityWorld");  // 0x71006F55C4
 
 // 0x71006F55C4
 EntityBase* FindCastEntity6F55C4(const ParamSet* params, EntityWorld* world) {  // hot
@@ -55,7 +57,8 @@ EntityBase* FindCastEntity6F55C4(const ParamSet* params, EntityWorld* world) {  
 }
 
 EntityBase* CastEntity6EFF98(EntityBase* e);  // 0x71006EFF98
-EntityBase* FindCastEntity6F0028(const ParamSet* params, EntityWorld* world) __asm__("_Z20FindCastEntity6F0028RK8ParamSetP11EntityWorld");  // 0x71006F0028
+EntityBase* FindCastEntity6F0028(const ParamSet* params, EntityWorld* world)
+    __asm__("_Z20FindCastEntity6F0028RK8ParamSetP11EntityWorld");  // 0x71006F0028
 
 // 0x71006F0028
 EntityBase* FindCastEntity6F0028(const ParamSet* params, EntityWorld* world) {  // hot
@@ -69,7 +72,8 @@ EntityBase* FindCastEntity6F0028(const ParamSet* params, EntityWorld* world) {  
 }
 
 EntityBase* CastEntity6CDD54(EntityBase* e);  // 0x71006CDD54
-EntityBase* FindCastEntity6CDC98(const ParamSet* params, EntityWorld* world) __asm__("_Z20FindCastEntity6CDC98RK8ParamSetP11EntityWorld");  // 0x71006CDC98
+EntityBase* FindCastEntity6CDC98(const ParamSet* params, EntityWorld* world)
+    __asm__("_Z20FindCastEntity6CDC98RK8ParamSetP11EntityWorld");  // 0x71006CDC98
 
 // 0x71006CDC98
 EntityBase* FindCastEntity6CDC98(const ParamSet* params, EntityWorld* world) {  // hot
@@ -83,7 +87,8 @@ EntityBase* FindCastEntity6CDC98(const ParamSet* params, EntityWorld* world) {  
 }
 
 EntityBase* CastEntity6B23D4(EntityBase* e);  // 0x71006B23D4
-EntityBase* FindCastEntity6B2318(const ParamSet* params, EntityWorld* world) __asm__("_Z20FindCastEntity6B2318RK8ParamSetP11EntityWorld");  // 0x71006B2318
+EntityBase* FindCastEntity6B2318(const ParamSet* params, EntityWorld* world)
+    __asm__("_Z20FindCastEntity6B2318RK8ParamSetP11EntityWorld");  // 0x71006B2318
 
 // 0x71006B2318
 EntityBase* FindCastEntity6B2318(const ParamSet* params, EntityWorld* world) {  // hot
@@ -97,7 +102,8 @@ EntityBase* FindCastEntity6B2318(const ParamSet* params, EntityWorld* world) {  
 }
 
 EntityBase* CastEntity6B0EF8(EntityBase* e);  // 0x71006B0EF8
-EntityBase* FindCastEntity6B0E3C(const ParamSet* params, EntityWorld* world) __asm__("_Z20FindCastEntity6B0E3CRK8ParamSetP11EntityWorld");  // 0x71006B0E3C
+EntityBase* FindCastEntity6B0E3C(const ParamSet* params, EntityWorld* world)
+    __asm__("_Z20FindCastEntity6B0E3CRK8ParamSetP11EntityWorld");  // 0x71006B0E3C
 
 // 0x71006B0E3C
 EntityBase* FindCastEntity6B0E3C(const ParamSet* params, EntityWorld* world) {  // hot
@@ -125,7 +131,8 @@ EntityBase* FindCastEntity6A94CC(const ParamSet& params, EntityWorld* world) {  
 }
 
 EntityBase* CastEntity6A0920(EntityBase* e);  // 0x71006A0920
-EntityBase* FindCastEntity6A0864(const ParamSet* params, EntityWorld* world) __asm__("_Z20FindCastEntity6A0864RK8ParamSetP11EntityWorld");  // 0x71006A0864
+EntityBase* FindCastEntity6A0864(const ParamSet* params, EntityWorld* world)
+    __asm__("_Z20FindCastEntity6A0864RK8ParamSetP11EntityWorld");  // 0x71006A0864
 
 // 0x71006A0864
 EntityBase* FindCastEntity6A0864(const ParamSet* params, EntityWorld* world) {  // hot
@@ -139,7 +146,8 @@ EntityBase* FindCastEntity6A0864(const ParamSet* params, EntityWorld* world) {  
 }
 
 EntityBase* CastEntity67E018(EntityBase* e);  // 0x710067E018
-EntityBase* FindCastEntity67DF5C(const ParamSet* params, EntityWorld* world) __asm__("_Z20FindCastEntity67DF5CRK8ParamSetP11EntityWorld");  // 0x710067DF5C
+EntityBase* FindCastEntity67DF5C(const ParamSet* params, EntityWorld* world)
+    __asm__("_Z20FindCastEntity67DF5CRK8ParamSetP11EntityWorld");  // 0x710067DF5C
 
 // 0x710067DF5C
 EntityBase* FindCastEntity67DF5C(const ParamSet* params, EntityWorld* world) {  // hot
@@ -153,7 +161,8 @@ EntityBase* FindCastEntity67DF5C(const ParamSet* params, EntityWorld* world) {  
 }
 
 EntityBase* CastEntity679224(EntityBase* e);  // 0x7100679224
-EntityBase* FindCastEntity678E00(const ParamSet* params, EntityWorld* world) __asm__("_Z20FindCastEntity678E00RK8ParamSetP11EntityWorld");  // 0x7100678E00
+EntityBase* FindCastEntity678E00(const ParamSet* params, EntityWorld* world)
+    __asm__("_Z20FindCastEntity678E00RK8ParamSetP11EntityWorld");  // 0x7100678E00
 
 // 0x7100678E00
 EntityBase* FindCastEntity678E00(const ParamSet* params, EntityWorld* world) {  // hot
@@ -167,7 +176,8 @@ EntityBase* FindCastEntity678E00(const ParamSet* params, EntityWorld* world) {  
 }
 
 EntityBase* CastEntity678A24(EntityBase* e);  // 0x7100678A24
-EntityBase* FindCastEntity678968(const ParamSet* params, EntityWorld* world) __asm__("_Z20FindCastEntity678968RK8ParamSetP11EntityWorld");  // 0x7100678968
+EntityBase* FindCastEntity678968(const ParamSet* params, EntityWorld* world)
+    __asm__("_Z20FindCastEntity678968RK8ParamSetP11EntityWorld");  // 0x7100678968
 
 // 0x7100678968
 EntityBase* FindCastEntity678968(const ParamSet* params, EntityWorld* world) {  // hot
@@ -223,7 +233,8 @@ EntityBase* FindCastEntity65ABB0(const ParamSet& params, EntityWorld* world) {  
 }
 
 EntityBase* CastEntity6389AC(EntityBase* e);  // 0x71006389AC
-EntityBase* FindCastEntity6388F0(const ParamSet* params, EntityWorld* world) __asm__("_Z20FindCastEntity6388F0RK8ParamSetP11EntityWorld");  // 0x71006388F0
+EntityBase* FindCastEntity6388F0(const ParamSet* params, EntityWorld* world)
+    __asm__("_Z20FindCastEntity6388F0RK8ParamSetP11EntityWorld");  // 0x71006388F0
 
 // 0x71006388F0
 EntityBase* FindCastEntity6388F0(const ParamSet* params, EntityWorld* world) {  // hot
@@ -237,7 +248,8 @@ EntityBase* FindCastEntity6388F0(const ParamSet* params, EntityWorld* world) {  
 }
 
 EntityBase* CastEntity6388A8(EntityBase* e);  // 0x71006388A8
-EntityBase* FindCastEntity6387EC(const ParamSet* params, EntityWorld* world) __asm__("_Z20FindCastEntity6387ECRK8ParamSetP11EntityWorld");  // 0x71006387EC
+EntityBase* FindCastEntity6387EC(const ParamSet* params, EntityWorld* world)
+    __asm__("_Z20FindCastEntity6387ECRK8ParamSetP11EntityWorld");  // 0x71006387EC
 
 // 0x71006387EC
 EntityBase* FindCastEntity6387EC(const ParamSet* params, EntityWorld* world) {  // hot
@@ -251,7 +263,8 @@ EntityBase* FindCastEntity6387EC(const ParamSet* params, EntityWorld* world) {  
 }
 
 EntityBase* CastEntity5EA650(EntityBase* e);  // 0x71005EA650
-EntityBase* FindCastEntity5EA594(const ParamSet* params, EntityWorld* world) __asm__("_Z20FindCastEntity5EA594RK8ParamSetP11EntityWorld");  // 0x71005EA594
+EntityBase* FindCastEntity5EA594(const ParamSet* params, EntityWorld* world)
+    __asm__("_Z20FindCastEntity5EA594RK8ParamSetP11EntityWorld");  // 0x71005EA594
 
 // 0x71005EA594
 EntityBase* FindCastEntity5EA594(const ParamSet* params, EntityWorld* world) {  // hot
@@ -265,7 +278,8 @@ EntityBase* FindCastEntity5EA594(const ParamSet* params, EntityWorld* world) {  
 }
 
 EntityBase* CastEntity5D060C(EntityBase* e);  // 0x71005D060C
-EntityBase* FindCastEntity5D0550(const ParamSet* params, EntityWorld* world) __asm__("_Z20FindCastEntity5D0550RK8ParamSetP11EntityWorld");  // 0x71005D0550
+EntityBase* FindCastEntity5D0550(const ParamSet* params, EntityWorld* world)
+    __asm__("_Z20FindCastEntity5D0550RK8ParamSetP11EntityWorld");  // 0x71005D0550
 
 // 0x71005D0550
 EntityBase* FindCastEntity5D0550(const ParamSet* params, EntityWorld* world) {  // hot
@@ -293,7 +307,8 @@ EntityBase* FindCastEntity5C2E58(const ParamSet& params, EntityWorld* world) {  
 }
 
 EntityBase* CastEntity57CB90(EntityBase* e);  // 0x710057CB90
-EntityBase* FindCastEntity57CAD4(const ParamSet* params, EntityWorld* world) __asm__("_Z20FindCastEntity57CAD4RK8ParamSetP11EntityWorld");  // 0x710057CAD4
+EntityBase* FindCastEntity57CAD4(const ParamSet* params, EntityWorld* world)
+    __asm__("_Z20FindCastEntity57CAD4RK8ParamSetP11EntityWorld");  // 0x710057CAD4
 
 // 0x710057CAD4
 EntityBase* FindCastEntity57CAD4(const ParamSet* params, EntityWorld* world) {  // hot
@@ -307,7 +322,8 @@ EntityBase* FindCastEntity57CAD4(const ParamSet* params, EntityWorld* world) {  
 }
 
 EntityBase* CastEntity40438C(EntityBase* e);  // 0x710040438C
-EntityBase* FindCastEntity4042D0(const ParamSet* params, EntityWorld* world) __asm__("_Z20FindCastEntity4042D0RK8ParamSetP11EntityWorld");  // 0x71004042D0
+EntityBase* FindCastEntity4042D0(const ParamSet* params, EntityWorld* world)
+    __asm__("_Z20FindCastEntity4042D0RK8ParamSetP11EntityWorld");  // 0x71004042D0
 
 // 0x71004042D0
 EntityBase* FindCastEntity4042D0(const ParamSet* params, EntityWorld* world) {  // hot
@@ -321,7 +337,8 @@ EntityBase* FindCastEntity4042D0(const ParamSet* params, EntityWorld* world) {  
 }
 
 EntityBase* CastEntity3EC838(EntityBase* e);  // 0x71003EC838
-EntityBase* FindCastEntity3EC77C(const ParamSet* params, EntityWorld* world) __asm__("_Z20FindCastEntity3EC77CRK8ParamSetP11EntityWorld");  // 0x71003EC77C
+EntityBase* FindCastEntity3EC77C(const ParamSet* params, EntityWorld* world)
+    __asm__("_Z20FindCastEntity3EC77CRK8ParamSetP11EntityWorld");  // 0x71003EC77C
 
 // 0x71003EC77C
 EntityBase* FindCastEntity3EC77C(const ParamSet* params, EntityWorld* world) {  // hot
@@ -335,7 +352,8 @@ EntityBase* FindCastEntity3EC77C(const ParamSet* params, EntityWorld* world) {  
 }
 
 EntityBase* CastEntity3DC38C(EntityBase* e);  // 0x71003DC38C
-EntityBase* FindCastEntity3D9CE0(const ParamSet* params, EntityWorld* world) __asm__("_Z20FindCastEntity3D9CE0RK8ParamSetP11EntityWorld");  // 0x71003D9CE0
+EntityBase* FindCastEntity3D9CE0(const ParamSet* params, EntityWorld* world)
+    __asm__("_Z20FindCastEntity3D9CE0RK8ParamSetP11EntityWorld");  // 0x71003D9CE0
 
 // 0x71003D9CE0
 EntityBase* FindCastEntity3D9CE0(const ParamSet* params, EntityWorld* world) {  // hot
@@ -349,13 +367,14 @@ EntityBase* FindCastEntity3D9CE0(const ParamSet* params, EntityWorld* world) {  
 }
 
 
-EntityBase* FindCastTypedEntity678FB8(const ParamSet& params, EntityWorld* world);  // 0x7100678FB8
+EntityBase* FindCastTypedEntity(const ParamSet& params, EntityWorld* world)
+    __asm__("_Z25FindCastTypedEntity678FB8RK8ParamSetP11EntityWorld");  // 0x7100678FB8
 
 // like FindCastEntity7142E0 with the type id checked after the cast
 // (M: the key lookup selects the default with csel, as in the gen_params loaders; the original spills
 // the cast entity to the stack instead of x19)
 // 0x7100678FB8
-EntityBase* FindCastTypedEntity678FB8(const ParamSet& params, EntityWorld* world) {
+EntityBase* FindCastTypedEntity(const ParamSet& params, EntityWorld* world) {
     u32 handle = params.GetSel(0x81519976);
     if (handle == 0xFFFFFFFF)
         return nullptr;
@@ -368,16 +387,18 @@ EntityBase* FindCastTypedEntity678FB8(const ParamSet& params, EntityWorld* world
     return e;
 }
 
-EntityBase* FindTypedEntity7DF2C8(const ParamSet* params, EntityWorld* world) __asm__("_Z21FindTypedEntity7DF2C8RK8ParamSetP11EntityWorld");  // 0x71007DF2C8
+EntityBase* FindTypedEntity(const ParamSet* params, EntityWorld* world)
+    __asm__("_Z21FindTypedEntity7DF2C8RK8ParamSetP11EntityWorld");  // 0x71007DF2C8
 
 // the entity named under its own type id, if it has that type
 // 0x71007DF2C8
-EntityBase* FindTypedEntity7DF2C8(const ParamSet* params, EntityWorld* world) {  // hot
+EntityBase* FindTypedEntity(const ParamSet* params, EntityWorld* world) {  // hot
     return ParamTypedEntity<0xF29B7124>(params, world);  // inline ParamTypedEntity
 }
 
 EntityBase* CastEntity123F1B4(EntityBase* e) __asm__("Fn_710123F1B4");  // 0x710123F1B4
-EntityBase* FindCastEntity8B35D4(const ParamSet* params, EntityWorld* world) __asm__("_Z20FindCastEntity8B35D4RK8ParamSetP11EntityWorld");  // 0x71008B35D4
+EntityBase* FindCastEntity8B35D4(const ParamSet* params, EntityWorld* world)
+    __asm__("_Z20FindCastEntity8B35D4RK8ParamSetP11EntityWorld");  // 0x71008B35D4
 
 // M: as FindCastEntity7142E0
 // 0x71008B35D4

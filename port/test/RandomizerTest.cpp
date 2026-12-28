@@ -132,6 +132,9 @@ void __real_Fn_71006F4600(u8* pickup, u8* world, u64, u64) {
 
 // The save file system: a slot is its number of bytes and one letter, the file has them one after the other
 namespace {
+// numbers behind the slots can stand at any byte of the file
+u32 Number(const u8* at) { u32 n; return std::memcpy(&n, at, sizeof n), n; }
+void PutNumber(u8* at, u32 n) { std::memcpy(at, &n, sizeof n); }
 struct Slot { u32 size; u8 letter; };
 struct Saves {
     alignas(8) u8 bytes[0x4100] = {};
@@ -174,7 +177,7 @@ void __real__Z10Init92C2A0P9Obj92C2A0Phm(u8* saves, u8*, u64) {
     for (u64 i = 0; i < 6; i++) {
         const Slot* slot = (*sSaves)[i];
         if (!slot) continue;
-        At<u32>(file, at) = slot->size, std::memset(file + at + 4, slot->letter, slot->size), at += 4 + slot->size;
+        PutNumber(file + at, slot->size), std::memset(file + at + 4, slot->letter, slot->size), at += 4 + slot->size;
     }
     At<u32>(file, 4) = (u32)at - 8, At<u32>(file, 0) = _Z17Crc32Update8CCA6CPKhjj(file + 8, (u32)at - 8, ~0u);
     At<u32>(saves, kFileSize) = (u32)at;
@@ -185,8 +188,8 @@ void __real_Fn_710071E520(u8*) {
     for (u64 i = 0; i < 6; i++) {
         (*sSaves)[i] = nullptr;
         if (!file[8 + i]) continue;
-        sSaves->Put(i, {At<u32>(file, at), file[at + 4]});
-        at += 4 + At<u32>(file, at);
+        sSaves->Put(i, {Number(file + at), file[at + 4]});
+        at += 4 + Number(file + at);
     }
 }
 
@@ -272,7 +275,7 @@ void TestSaves(const std::string& folder) {
     std::vector<u8> odd = one;
     odd[odd.size() - 12]++;
     CHECK(!f.Read(odd));  // the CRC covers the tail
-    odd = one, At<u32>(odd.data(), odd.size() - 16) = 2;
+    odd = one, PutNumber(&odd[odd.size() - 16], 2);
     At<u32>(odd.data(), 0) = _Z17Crc32Update8CCA6CPKhjj(odd.data() + 8, (u32)odd.size() - 8, ~0u);
     open(f, odd);
     CHECK(!sRounds[1].flags);

@@ -4,9 +4,9 @@
 // type 0x088E7782. Otherwise the shared default block. Names are guesses.
 #include "world/ObjectTable.h"
 
-const void* GetDefaultBlock1CFE90() __asm__("Fn_71001CFE90");  // 0x71001CFE90, 0x14 bytes
+const void* GetDefaultBlock() __asm__("Fn_71001CFE90");  // 0x71001CFE90, 0x14 bytes
 
-struct History801550 {
+struct History {
     u8 unk00[0x58];
     u32* mHandles;   // 0x58
     u64 mPosition;   // 0x60
@@ -15,25 +15,31 @@ struct History801550 {
     s32 mCount;      // 0x74
 };
 
-struct BlockInfo801550 {
+struct BlockInfo {
     u8 unk00[8];
     u8 mBlock[0x14];  // 0x08
 };
 
-struct BlockObject801550 {
+struct BlockObject {
     u8 unk00[0x30];
-    BlockInfo801550* mInfo;  // 0x30
+    BlockInfo* mInfo;  // 0x30
 };
 
-struct World801550 {
-    ObjectTable mTable;  // 0x0
+struct World {
+    union {
+        ObjectTable mTable;  // 0x0
+        struct {
+            u8 _000000[0x6F0268];
+            History* mPlayer;  // 0x6F0268, a component of the player
+        };
+    };
 };
 
-const void* CurrentBlock801550(World801550* world);  // 0x7100801550
+const void* CurrentBlock(World* world) __asm__("_Z18CurrentBlock801550P11World801550");  // 0x7100801550
 
 // 0x7100801550
-const void* CurrentBlock801550(World801550* world) {  // hot
-    History801550* history = *(History801550**)((u8*)world + 0x6F0268);
+const void* CurrentBlock(World* world) {  // hot
+    History* history = world->mPlayer;
     if (history->mCount != 0) {
         u32* handles = history->mHandles;
         u64 pos = history->mPosition;
@@ -46,8 +52,8 @@ const void* CurrentBlock801550(World801550* world) {  // hot
         if (handle != 0xFFFFFFFF) {
             WorldObject* obj = world->mTable.mSlots[handle & 0x1FFFF].mObject;
             if (obj && obj->mId == handle && (obj->mFlags & 6) == 2 && obj->GetTypeHash() == 0x088E7782)
-                return ((BlockObject801550*)obj)->mInfo->mBlock;
+                return ((BlockObject*)obj)->mInfo->mBlock;
         }
     }
-    return GetDefaultBlock1CFE90();  // cold
+    return GetDefaultBlock();  // cold
 }

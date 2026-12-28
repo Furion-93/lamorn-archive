@@ -1,4 +1,4 @@
-# Entry states for ReadHeader3E8C5C (0x71003E8C5C), hand-made: in-memory streams of chunk headers (read by
+# Entry states for ReadSoundHeader (0x71003E8C5C), hand-made: in-memory streams of chunk headers (read by
 # Fn_71000FE854, run --native) up to "DATA", in native and in swapped byte order; FMTA's short and bytes
 # follow their header in the stream, everything else the stubs take (Skip, ReadShort/ReadByte, the
 # element, record, format, label and loop readers do not advance the stream). CRMS with one element

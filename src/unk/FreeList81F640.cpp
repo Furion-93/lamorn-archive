@@ -12,7 +12,7 @@ struct Pool81F640 {
     void Init();  // 0x710081F640
 };
 
-void Reset81F6A4(Pool81F640* pool, int mode) __asm__("Fn_710081F6A4");
+void Reset(Pool81F640* pool, int mode) __asm__("Fn_710081F6A4");
 
 // M: the original sets up the memset size before the fill value (the asm trick of
 // TinyBatch016368.cpp costs a register here)
@@ -20,7 +20,7 @@ void Reset81F6A4(Pool81F640* pool, int mode) __asm__("Fn_710081F6A4");
 void Pool81F640::Init() {
     u16* next = mNext;
     FillBytes(this, 0, sizeof(*this));
-    Reset81F6A4(this, 0);
+    Reset(this, 0);
     mCount = 0x1F;
     u64 i = 0;
     do {

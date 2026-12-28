@@ -2,35 +2,36 @@
 // Names are guesses.
 #include "types.h"
 
-struct GridTrack1947C4;
-f32 SnapToGrid1947C4(const GridTrack1947C4* track, s32 level, f32 t);  // 0x71001947C4
+struct GridTrack;
+f32 SnapToGrid(const GridTrack* track, s32 level, f32 t)
+    __asm__("_Z16SnapToGrid1947C4PK15GridTrack1947C4if");  // 0x71001947C4
 
-struct EntryF0153C {
+struct Entry {
     u8 mUnk00[0x20];
-    const GridTrack1947C4* mTrack;  // 0x20
+    const GridTrack* mTrack;  // 0x20
     u8 mUnk28[0x10];
-    f32 mKey;                       // 0x38
-    f32 mValue;                     // 0x3C
+    f32 mKey;                 // 0x38
+    f32 mValue;               // 0x3C
 };
 
 struct OwnerF0153C {
     u8 mUnk00[0x40];
-    s32 mCount;              // 0x40
-    EntryF0153C** mEntries;  // 0x48
+    s32 mCount;        // 0x40
+    Entry** mEntries;  // 0x48
 
     f32 SnapOffset(s32 level, f32 key);  // 0x7100F0153C
 };
 
 // 0x7100F0153C
 [[gnu::cold]] f32 OwnerF0153C::SnapOffset(s32 level, f32 key) {
-    EntryF0153C** it = mEntries;
-    EntryF0153C** end = it + mCount;
+    Entry** it = mEntries;
+    Entry** end = it + mCount;
     if (it != end) {
     do {
-        EntryF0153C* e = *it;  // cold
+        Entry* e = *it;  // cold
         if (e && e->mKey == key) {  // cold
             f32 v = e->mValue;  // cold
-            return v - SnapToGrid1947C4(e->mTrack, level, v);  // cold
+            return v - SnapToGrid(e->mTrack, level, v);  // cold
         }
         ++it;
     } while (it != end);

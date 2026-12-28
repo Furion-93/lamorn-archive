@@ -1,59 +1,48 @@
-// Component factory: the component is placed in the description's arena (heap without one) and
-// built with the inlined base constructor. Names are guesses.
-#include "game/Component.h"
+// A component of type 9ee5541d: something that runs for a time from its properties. Names are guesses.
+#include "game/ComponentParts.h"
 
-extern u8 G_71017D67F8[] __asm__("g_71017D67F8");
-extern "C" void F_7100212FE8() __asm__("Fn_7100212FE8");
-extern "C" void F_710060CC14() __asm__("Fn_710060CC14");
+extern const u8 kComponent9EE5541DVtable[] __asm__("g_71017D67F8");  // 0x71017D67F8
+void OnSignal() __asm__("Fn_7100212FE8");                            // 0x7100212FE8
+void OnSignal2() __asm__("Fn_710060CC14");                           // 0x710060CC14
 
-void* CreateComponentBBABB0(ComponentCreateDesc* desc);  // 0x7100BBABB0
+struct Component9EE5541DProps {
+    u8 _000[0x8];
+    f32 mDuration;  // 0x008
+    u8 _00C;
+    bool mUnk0D;  // 0x00D
+    bool mUnk0E;  // 0x00E
+    u8 _00F[0x388 - 0xF];
+    bool mIsEnabled;  // 0x388
+};
+
+struct alignas(64) Component9EE5541D : Component {
+    Component9EE5541D(ComponentCreateDesc* desc, const Component9EE5541DProps* props)
+        : Component(desc),
+          mListener(this, OnSignal),
+          mListener2(this, OnSignal2),
+          mPlayback(props->mDuration, props->mUnk0D, props->mUnk0E) {
+        vtable = kComponent9EE5541DVtable;
+    }
+
+    u8 _38[0x40 - 0x38];
+    ComponentListener mListener;   // 0x40
+    ComponentListener mListener2;  // 0x80
+    u64 mUnkC0 = 0;                // 0xC0
+    f32 mUnkC8 = 1.0f;             // 0xC8
+    f32 mUnkCC = 1.0f;             // 0xCC
+    ComponentPlayback mPlayback;   // 0xD0
+    bool mUnkE8 = false;           // 0xE8
+    bool mUnkE9 = false;           // 0xE9
+    bool mUnkEA = true;            // 0xEA
+};
+SIZE_ASSERT(Component9EE5541D, 0x100);
+
+Component9EE5541D* CreateComponent9EE5541D(ComponentCreateDesc* desc)
+    __asm__("_Z21CreateComponentBBABB0P19ComponentCreateDesc");
 
 // 0x7100BBABB0
-void* CreateComponentBBABB0(ComponentCreateDesc* desc) {
-    s8 cVar2;
-    s8 cVar3;
-    u8 bVar5;
-    u64 lVar6;
-    u32 uVar7;
-    u64* puVar4 = (u64*)ComponentAlloc(desc->arena, 0x100);
-    *(u8 *)((u64)desc + 0x3c) = *(u8 *)(((u64*)desc)[0xb] + 0x388);
-    new (puVar4) Component(desc);
-    *puVar4 = (u64)(G_71017D67F8);
-    puVar4[8] = (u64)(0);
-    puVar4[9] = (u64)(0);
-    puVar4[0x1a] = (u64)(0);
-    puVar4[10] = (u64)(0);
-    puVar4[0xb] = (u64)(0);
-    *(u32 *)(puVar4 + 0x1b) = 0;
-    puVar4[0xc] = (u64)(0);
-    puVar4[0xd] = (u64)(puVar4);
-    *(u8 *)(puVar4 + 0x1c) = 0;
-    puVar4[0x10] = (u64)(0);
-    puVar4[0x11] = (u64)(0);
-    *(u16 *)(puVar4 + 0x1d) = 0;
-    puVar4[0x12] = (u64)(0);
-    puVar4[0x13] = (u64)(0);
-    puVar4[0x14] = (u64)(0);
-    puVar4[0x15] = (u64)(puVar4);
-    puVar4[0xe] = (u64)((u64)F_7100212FE8);
-    puVar4[0xf] = (u64)(0);
-    puVar4[0x16] = (u64)((u64)F_710060CC14);
-    puVar4[0x17] = (u64)(0);
-    puVar4[0x18] = (u64)(0);
-    puVar4[0x19] = (u64)(0x3f8000003f800000);
-    *(u8 *)((s64)puVar4 + 0xe4) = 1;
-    *(u8 *)((s64)puVar4 + 0xea) = 1;
-    lVar6 = puVar4[6];
-    cVar2 = *(char *)(lVar6 + 0xe);
-    cVar3 = *(char *)(lVar6 + 0xd);
-    uVar7 = *(u32 *)(lVar6 + 8);
-    *(u32 *)((s64)puVar4 + 0xd4) = 0;
-    *(u8 *)(puVar4 + 0x1c) = 0;
-    *(u32 *)(puVar4 + 0x1b) = uVar7;
-    bVar5 = 0x41;
-    if (cVar3 == '\0') {
-    bVar5 = 1;
-    }
-    *(u8 *)((s64)puVar4 + 0xe4) = bVar5 | (cVar2 != '\0') << 7;
-    return puVar4;
+Component9EE5541D* CreateComponent9EE5541D(ComponentCreateDesc* desc) {
+    void* where = ComponentAlloc(desc->arena, sizeof(Component9EE5541D));
+    desc->flag = GetProps<Component9EE5541DProps>(desc)->mIsEnabled;
+    return new (where) Component9EE5541D(desc, GetProps<Component9EE5541DProps>(desc));
 }

@@ -12,18 +12,18 @@ public:
     Task4158E0(void (*fn)(void*)) : mFn(fn), mNext(nullptr) {}
     virtual ~Task4158E0();
 
-    void (*mFn)(void*);   // 0x08
-    Task4158E0* mNext;    // 0x10
+    void (*mFn)(void*);  // 0x08
+    Task4158E0* mNext;         // 0x10
     u64 mUnk18;
 };
 
-struct Slot4158E0 {
+struct Slot {
     u32 unk00;
     s32 mState;  // 0x04
 };
 
 struct StateTasks4158E0 {
-    Slot4158E0 mSlots[2];  // 0x00
+    Slot mSlots[2];  // 0x00
     u8 unk10[8];
     Task4158E0* mTasks;    // 0x18
 

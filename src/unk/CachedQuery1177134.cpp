@@ -2,7 +2,7 @@
 // result from a source object (virtual slot 6). Names are guesses.
 #include "types.h"
 
-struct QueryResult1177134 {
+struct QueryResult {
     f64 mValues[10];  // 0x00
     u64 mUnk50[2];    // 0x50
 };
@@ -15,10 +15,10 @@ public:
     virtual void Unk18();
     virtual void Unk20();
     virtual void Unk28();
-    virtual QueryResult1177134 Query(const void* key);  // +0x30
+    virtual QueryResult Query(const void* key);  // +0x30
 };
 
-struct QueryOwner1177134 {
+struct QueryOwner {
     u8 _00[0x30];
     u8 mKey[0x48];   // 0x30
     s32 mPending;    // 0x78
@@ -26,10 +26,10 @@ struct QueryOwner1177134 {
 
 struct CachedQuery1177134 {
     u8 _00[8];
-    QueryOwner1177134* mOwner;  // 0x08
+    QueryOwner* mOwner;   // 0x08
     u8 _10[0x40 - 0x10];
-    QueryResult1177134 mResult; // 0x40
-    bool mDone;                 // 0xA0
+    QueryResult mResult;  // 0x40
+    bool mDone;           // 0xA0
 
     void Refresh(QuerySource1177134* src);  // 0x7101177134
 };
@@ -38,7 +38,7 @@ struct CachedQuery1177134 {
 void CachedQuery1177134::Refresh(QuerySource1177134* src) {  // hot 1
     mDone = true;
     if (mOwner->mPending == 0) {
-        QueryResult1177134 r = src->Query(mOwner->mKey);
+        QueryResult r = src->Query(mOwner->mKey);
         mResult.mValues[0] = r.mValues[0];
         mResult.mValues[1] = r.mValues[1];
         mResult.mValues[2] = r.mValues[2];

@@ -258,8 +258,8 @@ void ScoreTargets(FreeAim* self, EntityWorld* world, const AimVec2* wanted, cons
         }
     }
     targets->mCount = 0;
-    targets->mUnk008 = 0;
-    targets->mUnk590 = 0;
+    targets->mInlineCount = 0;
+    targets->mHeapCount = 0;
     dirs->mCount = 0;
     ReserveTargets(targets, handles.mCount);
     u32 count = handles.mCount;

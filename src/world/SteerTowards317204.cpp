@@ -175,7 +175,7 @@ void UpdateFacingForIdle(VineFacing* self, EntityWorld* world) {
         body = nullptr;
     if (!staysPut && body->mLocked != 1) {
         body->mIsPushed = true;
-        body->mPushCount += 1.0f;
+        body->mPushWeight += 1.0f;
         body->mPush.x += 0.0f;
         body->mPush.y += 0.0f;
         body->mPush.z += 0.0f;

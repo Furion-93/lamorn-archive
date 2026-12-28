@@ -5,15 +5,12 @@
 #include "game/AssetRef.h"
 #include "game/Component.h"
 #include "game/EntityWorld.h"
+#include "res/AssetRequest.h"
 #include "ui/OwnedMembers.h"
 #include "ui/ValueComponent.h"
 #include "util/HeapFreeSel.h"
 #include "util/Mutex.h"
 #include "util/SharedPtr.h"
-
-struct [[gnu::packed, gnu::aligned(4)]] AssetGuid {
-    u64 mData[2];
-};
 
 struct ImageColor {
     f32 r, g, b, a;
@@ -30,45 +27,6 @@ struct ImageDrawStyle {
     u8 mUnk3A[2];
 };
 SIZE_ASSERT(ImageDrawStyle, 0x3C);
-
-// what an asset is loaded with: its kind (four letters), its GUID and the scene it is for
-struct [[gnu::packed]] AssetRequest {
-    u32 mKind;            // 0x00
-    AssetGuid mAsset;     // 0x04
-    AssetGuid mSceneKey;  // 0x14
-    u32 mUnk24;           // 0x24
-    u64 mUnk28;           // 0x28
-};
-struct AssetLoader {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
-    virtual void V18();
-    virtual AssetRef Load(const AssetRequest& request);  // +0x20
-    virtual void V28();
-    virtual void V30();
-    virtual void V38();
-    virtual void V40();
-    virtual bool Has(const AssetRequest& request);  // +0x48
-    virtual void V50();
-    virtual void V58();
-    virtual void V60();
-    virtual void V68();
-    virtual void V70();
-    virtual void V78();
-    virtual u32 GetUnk80();  // +0x80, for CharacterDesc::mUnk14
-};
-extern AssetLoader* gAssetLoader;  // 0x7101874E00
-
-[[gnu::always_inline]] static inline AssetRequest MakeRequest(u32 kind, const AssetGuid* asset,
-                                                              const AssetGuid* sceneKey) {
-    AssetRequest request;
-    request.mKind = kind;
-    request.mAsset = *asset;
-    request.mSceneKey = *sceneKey;
-    request.mUnk28 = 0;
-    return request;
-}
 
 struct Aabb {
     f32 mMin[3];
@@ -134,9 +92,9 @@ struct RendererCall<Result(Args...)> {
     }
     [[gnu::always_inline]] Result operator()(Args... args) const { return (mTarget->*mFunction)(args...); }
 
-    Target* mTarget;                       // 0x00
+    Target* mTarget;  // 0x00
     Result (Target::*mFunction)(Args...);  // 0x08
-    void* mUnk18;                          // 0x18
+    void* mUnk18;     // 0x18
 };
 
 // what a renderer wants to be called for, filled in by its Attach
@@ -154,17 +112,17 @@ struct LoadRequest {
 
 // the scene that draws the nodes; the outermost one collects those that have been added
 struct ImageScene {
-    ImageScene* mParent;  // 0x00
+    ImageScene* mParent;       // 0x00
     u8 _08[0x10 - 0x08];
-    ImageNode* mFirstNode;  // 0x10, all its nodes, the lists below have only those that are drawn
-    ImageNode* mLastNode;   // 0x18
-    u64 mNumNodes;          // 0x20
-    ImageNode* mFirst;      // 0x28
-    ImageNode* mLast;       // 0x30
-    u64 mCount;             // 0x38
+    ImageNode* mFirstNode;     // 0x10, all its nodes, the lists below have only those that are drawn
+    ImageNode* mLastNode;      // 0x18
+    u64 mNumNodes;             // 0x20
+    ImageNode* mFirst;         // 0x28
+    ImageNode* mLast;          // 0x30
+    u64 mCount;                // 0x38
     u8 _40[0x60 - 0x40];
-    u8 mIsDrawn;  // 0x60, for ImageNode::kSceneDrawn
-    u8 mLayer;    // 0x61, for FindVolume
+    u8 mIsDrawn;               // 0x60, for ImageNode::kSceneDrawn
+    u8 mLayer;                 // 0x61, for FindVolume
     u8 _62[0x78 - 0x62];
     nn::os::MutexType mMutex;  // 0x78
 };
@@ -230,7 +188,7 @@ extern const f32 kEpsilon __asm__("g_71013BEEAC");  // 0x71013BEEAC, 0.00001
 
 // an asset that the source gives to its node besides the model or the texture
 struct RendererAsset {
-    AssetGuid mAsset;  // 0x00, mKind 0
+    AssetGuid mAsset;   // 0x00, mKind 0
     u8 _10[0x10];
     AssetGuid mAsset2;  // 0x20, mKind 1
     u32 mKind;          // 0x30
@@ -248,7 +206,7 @@ struct RendererAssets {
     RendererAssetSpan GetSpan() const { return {mData, mCount}; }
 
     u8 _00[0x10];
-    s32 mCount;  // 0x10
+    s32 mCount;            // 0x10
     u8 _14[4];
     RendererAsset* mData;  // 0x18
 };
@@ -377,30 +335,30 @@ struct QuadSource : ImageSource {
     RendererAssets mAssets;  // 0x18, 38b5ed9f
     f32 mUnk38;              // 0x38, c855b207
     // 9cccb031
-    bool mUnk3C;          // 0x3C, 2c5970fc
-    bool mUnk3D;          // 0x3D, 9f74aa4c
-    bool mUnk3E;          // 0x3E, 3e27ac91
-    bool mUnk3F;          // 0x3F, d16a1fea
-    bool mUnk40;          // 0x40
-    bool mUnk41;          // 0x41, ea1a51ed
-    bool mUnk42;          // 0x42, cbca8b95
-    bool mUnk43;          // 0x43, 20cabef1
-    bool mHasClip;        // 0x44, cc7066ee
-    bool mUnk45;          // 0x45, 6ae04782
-    bool mUnk46;          // 0x46, b80b82c9
-    AssetGuid mMaterial;  // 0x48, 9c1c5f66
-    u32 mUnk58;           // 0x58, 79b21a53
-    u32 mUnk5C;           // 0x5C, 6e514731
-    u32 mUnk60;           // 0x60, 1a0c1d95
+    bool mUnk3C;             // 0x3C, 2c5970fc
+    bool mUnk3D;             // 0x3D, 9f74aa4c
+    bool mUnk3E;             // 0x3E, 3e27ac91
+    bool mUnk3F;             // 0x3F, d16a1fea
+    bool mUnk40;             // 0x40
+    bool mUnk41;             // 0x41, ea1a51ed
+    bool mUnk42;             // 0x42, cbca8b95
+    bool mUnk43;             // 0x43, 20cabef1
+    bool mHasClip;           // 0x44, cc7066ee
+    bool mUnk45;             // 0x45, 6ae04782
+    bool mUnk46;             // 0x46, b80b82c9
+    AssetGuid mMaterial;     // 0x48, 9c1c5f66
+    u32 mUnk58;              // 0x58, 79b21a53
+    u32 mUnk5C;              // 0x5C, 6e514731
+    u32 mUnk60;              // 0x60, 1a0c1d95
     // the sides of the part that is seen?
-    f32 mClipLeft;    // 0x64, ace7f976
-    f32 mClipRight;   // 0x68, 02620c29
-    f32 mClipTop;     // 0x6C, 9cc428db
-    f32 mClipBottom;  // 0x70, cec2257b
-    f32 mUnk74;       // 0x74, 09f51c63
-    f32 mUnk78;       // 0x78, ab34d992
-    bool mUnk7C;      // 0x7C, c2d110ab, Attach makes no node
-    bool mUnk7D;      // 0x7D, b498904f
+    f32 mClipLeft;           // 0x64, ace7f976
+    f32 mClipRight;          // 0x68, 02620c29
+    f32 mClipTop;            // 0x6C, 9cc428db
+    f32 mClipBottom;         // 0x70, cec2257b
+    f32 mUnk74;              // 0x74, 09f51c63
+    f32 mUnk78;              // 0x78, ab34d992
+    bool mUnk7C;             // 0x7C, c2d110ab, Attach makes no node
+    bool mUnk7D;             // 0x7D, b498904f
 };
 OFFSET_ASSERT(QuadSource, mClipLeft, 0x64);
 OFFSET_ASSERT(QuadSource, mUnk7D, 0x7D);

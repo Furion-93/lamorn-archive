@@ -4,12 +4,11 @@
 #include "stream/ReadHot.h"
 
 NOCAPTURE AllocSize Fn_7100FAAE40(AllocSize* acc, CInputStream& in) __asm__("Fn_7100FAAE40");
-AllocSize Fn_MeasureValueDescs(CInputStream& in) __asm__("_Z17MeasureValueDescsR12CInputStream");
 
-AllocSize Fn_7100FAA034(CInputStream& in) __asm__("Fn_7100FAA034");
+AllocSize MeasurePropsFAA034(CInputStream& in) __asm__("Fn_7100FAA034");
 
 // 0x7100FAA034
-[[gnu::cold]] AllocSize Fn_7100FAA034(CInputStream& in) {  // hot 1000
+[[gnu::cold]] AllocSize MeasurePropsFAA034(CInputStream& in) {  // hot 1000
     AllocSize acc = {1, 0};
     AllocSize r;
     AllocSize sum;
@@ -22,7 +21,7 @@ AllocSize Fn_7100FAA034(CInputStream& in) __asm__("Fn_7100FAA034");
             acc = Fn_7100FAAE40(&acc, in);  // count 10000
             break;  // count 10000
         case 0x4FF6A015:
-            r = Fn_MeasureValueDescs(in);  // count 10000
+            r = MeasureCurve(in);  // count 10000
             sum.mAlign = acc.mAlign;  // count 10000
             if (r.mSize != 0) {  // count 10000
                 sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold  // cold

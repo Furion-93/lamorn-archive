@@ -2,7 +2,7 @@
 // mode bit 0, runs to a limit and restarts with bit 2 set. Names are guesses.
 #include "types.h"
 
-struct FrameCursor3C7CC0 {
+struct FrameCursor {
     u8 unk00[0x44];
     s32 mLast;       // 0x44
     u8 unk48[0xC];
@@ -17,11 +17,11 @@ struct FrameCursor3C7CC0 {
     s32 mPeriod;     // 0x88
 };
 
-void AdvanceFrame3C7CC0(FrameCursor3C7CC0* c);  // 0x71003C7CC0
+void AdvanceFrame(FrameCursor* c) __asm__("_Z18AdvanceFrame3C7CC0P17FrameCursor3C7CC0");  // 0x71003C7CC0
 
 // M: clang merges the restart path into the shared frame store; the original keeps it separate (stp)
 // 0x71003C7CC0
-[[gnu::cold]] void AdvanceFrame3C7CC0(FrameCursor3C7CC0* c) {
+[[gnu::cold]] void AdvanceFrame(FrameCursor* c) {
     s32 tick = c->mTick + 1;
     c->mTick = tick >= c->mPeriod ? 0 : tick;
     s32 frame = c->mFrame;

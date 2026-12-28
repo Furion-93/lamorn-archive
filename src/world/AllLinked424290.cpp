@@ -51,7 +51,16 @@ static inline EntityBase* FindLive(EntityWorld* world, u32 handle) {
     return e;
 }
 
-static inline ComponentList* GetComponents(EntityBase* e) { return *(ComponentList**)((u8*)e + 0x20); }
+static inline ComponentList* GetComponents(EntityBase* e) { return (ComponentList*)e->mParams; }
+
+struct PartHealth {
+    u8 _00[0x194C];
+    bool mIsGone;  // 0x194C
+};
+struct HandlerProps {
+    u8 _00[0xA4];
+    u32 mGoneFlag;  // 0xA4
+};
 
 struct LinkNode {
     u8 _000[0x1A8];
@@ -154,7 +163,7 @@ bool AreAllVinesDown(LinkCtx* ctx, EntityWorld* world) __asm__("fn_7100424290");
 // 0x7100424290
 bool AreAllVinesDown(LinkCtx* ctx, EntityWorld* world) {
     LinkList* list = &ctx->mOwner->mLinks;
-    LinkQuery q = {list, ctx, (LinkDb*)((u8*)world + 0x38), kLinkVine, nullptr};
+    LinkQuery q = {list, ctx, (LinkDb*)world->mObjectTable, kLinkVine, nullptr};
     struct {
         LinkEntry* it;
         LinkEntry* end;
@@ -170,7 +179,7 @@ bool AreAllVinesDown(LinkCtx* ctx, EntityWorld* world) {
             EntityBase* health;
             if (healthHandle != kNoHandle && (health = CastPartHealth(FindLive(world, healthHandle))) &&
                 health->GetTypeId() == kPartHealthClass) {
-                if (!*((u8*)health + 0x194C))
+                if (!((PartHealth*)health)->mIsGone)
                     return false;
             } else {
                 u32 handlerHandle = components->Get(kDamageHandlerClass);
@@ -178,8 +187,8 @@ bool AreAllVinesDown(LinkCtx* ctx, EntityWorld* world) {
                     EntityBase* handler = FindLive(world, handlerHandle);
                     if (!handler || handler->GetTypeId() != kDamageHandlerClass)
                         return false;
-                    u8* props = *(u8**)((u8*)handler + 0x30);
-                    if (!((FlaggedKeyTable*)handler)->IsFlagged(*(u32*)(props + 0xA4)))
+                    const HandlerProps* props = (const HandlerProps*)handler->mProps;
+                    if (!((FlaggedKeyTable*)handler)->IsFlagged(props->mGoneFlag))
                         return false;
                 }
             }

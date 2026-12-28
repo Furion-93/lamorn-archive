@@ -4,7 +4,7 @@
 #include "util/Opaque.h"
 
 template <typename T, int N>
-struct SmallArray90BB78 {
+struct SmallArray {
     u32 mUnk00;
     u8 mOnHeap;       // 0x04
     s32 mCount;       // 0x08
@@ -16,8 +16,8 @@ struct SmallArray90BB78 {
 };
 
 struct SmallArrayPair90BB78 {
-    SmallArray90BB78<u32, 0x21> mA;  // 0x00
-    SmallArray90BB78<u8, 0x24> mB;   // 0xA8
+    SmallArray<u32, 0x21> mA;  // 0x00
+    SmallArray<u8, 0x24> mB;   // 0xA8
     u64 mUnkF0;
     struct { u64 a, b; } mUnkF8;
 
@@ -75,8 +75,8 @@ SmallArrayPair90BB78::SmallArrayPair90BB78(SmallArrayPair90BB78& o) {  // hot
 void FillBytes(void* dst, int value, size_t size) __asm__("memset");
 
 struct SmallArrayPairInit5FB1EC {
-    SmallArray90BB78<u32, 0x21> mA;  // 0x00
-    SmallArray90BB78<u8, 0x24> mB;   // 0xA8
+    SmallArray<u32, 0x21> mA;  // 0x00
+    SmallArray<u8, 0x24> mB;   // 0xA8
     u64 mUnkF0;
     struct { u64 a, b; } mUnkF8;
 

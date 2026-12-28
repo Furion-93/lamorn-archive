@@ -2,22 +2,23 @@
 // is non-zero. Names are guesses.
 #include "types.h"
 
-struct PairA0CCA0 {
+struct Pair {
     u64 a, b;
 };
 
-struct RecordA0CCA0 {
-    u32 mUnk00;        // 0x00
-    void* mLink;       // 0x08
-    PairA0CCA0 mPair;  // 0x10
-    u64 mCount;        // 0x20
+struct Record {
+    u32 mUnk00;   // 0x00
+    void* mLink;  // 0x08
+    Pair mPair;   // 0x10
+    u64 mCount;   // 0x20
 };
 
-void CopyRangeA0CCA0(const RecordA0CCA0* first, const RecordA0CCA0* last, RecordA0CCA0* dst);  // 0x7100A0CCA0
+void CopyRange(const Record* first, const Record* last, Record* dst)
+    __asm__("_Z15CopyRangeA0CCA0PK12RecordA0CCA0S1_PS_");  // 0x7100A0CCA0
 
 // m: the loop latch branches to the exit (b.eq) and jumps back unconditionally in the original
 // 0x7100A0CCA0
-void CopyRangeA0CCA0(const RecordA0CCA0* first, const RecordA0CCA0* last, RecordA0CCA0* dst) {
+void CopyRange(const Record* first, const Record* last, Record* dst) {
     if (first == last)
         return;  // hot
 #pragma nounroll

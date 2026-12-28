@@ -2,9 +2,9 @@
 // is about zero. Names are guesses.
 #include "util/FastMath.h"
 
-extern const f32 kRatioEps58F28C __asm__("g_71013BEEAC");  // 1e-5
+extern const f32 kRatioEps __asm__("g_71013BEEAC");  // 1e-5
 
-struct Source58F28C {
+struct Source {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
@@ -25,7 +25,7 @@ struct Source58F28C {
 
 struct Obj58F28C {
     u8 _00[0x88];
-    Source58F28C* mSource;  // 0x88
+    Source* mSource;  // 0x88
 
     f32 Ratio(void* key);  // 0x710058F28C
 };
@@ -33,7 +33,7 @@ struct Obj58F28C {
 // 0x710058F28C
 f32 Obj58F28C::Ratio(void* key) {
     f32 scale = mSource->Scale();
-    if (__builtin_fabsf(scale) < kRatioEps58F28C)
+    if (__builtin_fabsf(scale) < kRatioEps)
         return 0.0f;  // cold
     return mSource->Value(key) * FastRecip(scale);
 }

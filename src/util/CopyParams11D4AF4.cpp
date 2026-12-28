@@ -1,7 +1,7 @@
 // Field-wise copy of a small parameter block (work3). Names are guesses.
 #include "types.h"
 
-struct Params11D4AF4 {
+struct Params {
     f32 m00;  // 0x00
     f32 m04;  // 0x04
     f32 m08;  // 0x08
@@ -14,10 +14,11 @@ struct Params11D4AF4 {
     u8 m1E;   // 0x1E
 };
 
-void CopyParams11D4AF4(const Params11D4AF4* src, Params11D4AF4* dst);  // 0x71011D4AF4
+void CopyParams(const Params* src, Params* dst)
+    __asm__("_Z17CopyParams11D4AF4PK13Params11D4AF4PS_");  // 0x71011D4AF4
 
 // 0x71011D4AF4
-void CopyParams11D4AF4(const Params11D4AF4* src, Params11D4AF4* dst) {
+void CopyParams(const Params* src, Params* dst) {
     dst->m00 = src->m00;
     dst->m04 = src->m04;
     dst->m08 = src->m08;

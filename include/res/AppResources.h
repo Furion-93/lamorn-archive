@@ -1,8 +1,9 @@
 #pragma once
-// The object behind MainLoop::mAppRes.mData (created by LoadAppResources, 0x7100AE2700). It owns the
-// loader and the other resource singletons. Layout from ReleaseAppResources (0x7100E44BB4) and
-// FinishAppResources (0x7100E44DA0); names are guesses. The TUniquePtr members are instantiated in the
-// original right after those two functions (0x7100E44CA8..0x7100E44F38).
+// What loading needs for as long as the game runs: where the assets are, the loader, their names, the heaps they go
+// to and the tasks that load them. One object, behind MainLoop::mAppRes.mData (created by LoadAppResources,
+// 0x7100AE2700). Layout from ReleaseAppResources (0x7100E44BB4) and FinishAppResources (0x7100E44DA0); names are
+// guesses. The TUniquePtr members are instantiated in the original right after those two functions
+// (0x7100E44CA8..0x7100E44F38).
 #include "main/MainLoop.h"
 #include "util/Heap.h"
 #include "util/SharedHandle.h"
@@ -26,11 +27,11 @@ struct AppResUnk00Unk18Item {
 struct AppResUnk00Unk18 {
     ~AppResUnk00Unk18();  // 0x7100E45730
 
-    s32 mCount;                       // 0x00
+    s32 mCount;                          // 0x00
     union {
         AppResUnk00Unk18Item mItems[6];  // 0x08, only the first mCount are constructed
     };
-    u8 mLock[0x30];                   // 0x68, nn::os::ReaderWriterLockType
+    u8 mLock[0x30];                      // 0x68, nn::os::ReaderWriterLockType
 };
 SIZE_ASSERT(AppResUnk00Unk18, 0x98);
 // a weak handle; the placeholder name is what the auto thunk at 0x710014D810 calls
@@ -41,16 +42,17 @@ struct AppResUnk00UnkB0 {
     SharedControl* mControl;
     void* mObject;  // 0xB8
 };
+// knows the assets: of what kind one is, how it is loaded (behind gResourceFactory)
 struct AppResUnk00 : public HeapObject {
     AppResUnk00();   // 0x7100935664
     ~AppResUnk00();  // 0x7100E45700
 
     u64 unk00;
-    AppResUnk00Unk08 mUnk08;  // 0x08
-    AppResUnk00Unk18 mUnk18;  // 0x18
-    AppResUnk00UnkB0 mUnkB0;  // 0xB0
+    AppResUnk00Unk08 mUnk08;   // 0x08
+    AppResUnk00Unk18 mUnk18;   // 0x18
+    AppResUnk00UnkB0 mLoader;  // 0xB0, weak
 };
-OFFSET_ASSERT(AppResUnk00, mUnkB0, 0xB0);
+OFFSET_ASSERT(AppResUnk00, mLoader, 0xB0);
 
 struct AppResBuffer {
     ~AppResBuffer() { Free(mData); }
@@ -116,6 +118,7 @@ struct AppResUnk18Unk90 {
     u64 unk18;
     AppResHeapBuffer mBuffer;       // 0x20
 };
+// the names of the assets; also the rooms that are registered (res/TypeRegistry.h, game/GameLoaderLoad.cpp)
 struct AppResUnk18 : public AppResUnk18Base, public HeapObject {
     AppResUnk18();   // 0x71009A5360
     ~AppResUnk18();  // 0x7100EA5028
@@ -136,17 +139,18 @@ struct HeapFreeQueues;  // res/HeapSet.h
 struct HeapSet;         // res/HeapSet.h
 struct TaskGroup;       // res/TaskGroup.h
 
-// 0x10 bytes inside an optional at +0x90
+// the same as AssetRef (game/AssetRef.h): its destructor is the same function. A type of its own because the names of
+// the functions that take one are made from it.
 struct AppResUnk90 {
     AppResUnk90() = default;
     explicit AppResUnk90(void* arg);  // 0x7100912284
     ~AppResUnk90() __asm__("Fn_7100019F00");  // 0x7100019F00, an auto thunk jumps to it
 
-    void* mUnk00;
-    u8 mUnk08;
+    void* mObj;  // 0x00, an AssetObject
+    u8 mLocked;  // 0x08
 };
 
-// releases the object an AppResUnk90 holds (reference count at +4)
+// drops the lock on an asset that an AppResUnk90 has
 void ReleaseTaskItem(void* item);  // 0x7100376380
 
 // count, capacity, items
@@ -189,25 +193,25 @@ struct AppResUnkB0 {
 AppResUnkB0 MakeAppResUnkB0();  // 0x7100BA58C0
 
 struct AppResources {
-    TUniquePtr<AppResUnk00> mUnk00;  // 0x00
-    SharedHandle mUnk08;             // 0x08, the loader (gLoader)
-    TUniquePtr<AppResUnk18> mUnk18;  // 0x18
-    AppResUnk20* mUnk20;             // 0x20
-    ResHandle mUnk28;                // 0x28
-    ResHandle mUnk38;                // 0x38
-    ResHandle mUnk48;                // 0x48, cleared by MainLoop::Run
-    void* mUnk58;                    // 0x58, a 1-byte block
+    TUniquePtr<AppResUnk00> mAssets;         // 0x00
+    SharedHandle mLoader;                    // 0x08, a Loader
+    TUniquePtr<AppResUnk18> mAssetNames;     // 0x18
+    AppResUnk20* mUnk20;                     // 0x20
+    ResHandle mUnk28;                        // 0x28
+    ResHandle mUnk38;                        // 0x38
+    ResHandle mUnk48;                        // 0x48, cleared by MainLoop::Run
+    void* mUnk58;                            // 0x58, a 1-byte block
     u64 mUnk60;
     TUniquePtr<HeapFreeQueues> mFreeQueues;  // 0x68
     TUniquePtr<HeapSet> mHeaps;              // 0x70
     TUniquePtr<TaskGroup> mTasks;            // 0x78
-    AppResUnk80* mUnk80;             // 0x80
-    void* mUnk88;                    // 0x88, 0x90 cleared bytes
-    AppResUnk90 mUnk90;              // 0x90, engaged when mHasUnk90
-    u8 mHasUnk90;                    // 0xA0
+    AppResUnk80* mUnk80;                     // 0x80
+    void* mUnk88;                            // 0x88, 0x90 cleared bytes
+    AppResUnk90 mHeldAsset;                  // 0x90, only when mHasHeldAsset is set
+    u8 mHasHeldAsset;                        // 0xA0
     u8 unkA1[7];
-    u32 mUnkA8;                      // 0xA8
-    AppResUnkB0 mUnkB0;              // 0xB0
+    u32 mUnkA8;                              // 0xA8
+    AppResUnkB0 mUnkB0;                      // 0xB0
 
     explicit AppResources(App* app);  // 0x7100AE2778
 };
@@ -215,11 +219,12 @@ SIZE_ASSERT(AppResources, 0xC0);
 OFFSET_ASSERT(AppResources, mUnk28, 0x28);
 OFFSET_ASSERT(AppResources, mUnk48, 0x48);
 OFFSET_ASSERT(AppResources, mFreeQueues, 0x68);
-OFFSET_ASSERT(AppResources, mUnk90, 0x90);
-OFFSET_ASSERT(AppResources, mHasUnk90, 0xA0);
+OFFSET_ASSERT(AppResources, mHeldAsset, 0x90);
+OFFSET_ASSERT(AppResources, mHasHeldAsset, 0xA0);
 
 // singletons owned by AppResources, cleared by FinishAppResources
 struct ResourceFactory;
+// the first two are AppResources::mAssets, the last two its loader (also declared as gAssetLoader, res/AssetRequest.h)
 extern ResourceFactory* gResourceFactory;  // 0x7101874DF0
 extern void* gUnk74D48;                    // 0x7101874D48
 extern void* gUnk747F0;                    // 0x71018747F0

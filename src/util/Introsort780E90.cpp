@@ -5,27 +5,27 @@
 // weak notes only (that leftover x0).
 #include "types.h"
 
-struct SortRecord780E90 {
+struct SortRecord {
     u8 unk00[0x1C];
     f32 mKey;  // 0x1C
     u8 unk20[0x18];
 };
-static_assert(sizeof(SortRecord780E90) == 0x38);
+static_assert(sizeof(SortRecord) == 0x38);
 
-struct PartitionResult780E90 {
-    SortRecord780E90* mPivot;
+struct PartitionResult {
+    SortRecord* mPivot;
     bool mSorted;
 };
 
-typedef SortRecord780E90 R;
-void Sort3_780E90(R* a, R* b, R* c) __asm__("fn_7100F47CE0");                                  // 0x7100F47CE0
-void Sort5_780E90(R* a, R* b, R* c, R* d, R* e) __asm__("Fn_7100781440");                      // 0x7100781440
-void InsertionSort780E90(R* first, R* last) __asm__("Fn_7100781750");                          // 0x7100781750
-void InsertionSortUnguarded780E90(R* first, R* last) __asm__("fn_7100F47BF0");                 // 0x7100F47BF0
-void PartialSort780E90(R* first, R* middle, R* last) __asm__("Fn_7100F48130");                 // 0x7100F48130
-bool InsertionSortIncomplete780E90(R* first, R* last) __asm__("Fn_7100B36AE0");                // 0x7100B36AE0
-R* PartitionLeft780E90(R* first, R* last) __asm__("_Z10InitF47E20P9ObjF47E20Ph");              // 0x7100F47E20
-PartitionResult780E90 PartitionRight780E90(R* first, R* last) __asm__("_Z10InitF47FA0P9ObjF47FA0mf");  // 0x7100F47FA0
+typedef SortRecord R;
+void Sort3(R* a, R* b, R* c) __asm__("fn_7100F47CE0");                                  // 0x7100F47CE0
+void Sort5(R* a, R* b, R* c, R* d, R* e) __asm__("Fn_7100781440");                      // 0x7100781440
+void InsertionSort(R* first, R* last) __asm__("Fn_7100781750");                          // 0x7100781750
+void InsertionSortUnguarded(R* first, R* last) __asm__("fn_7100F47BF0");                 // 0x7100F47BF0
+void PartialSort(R* first, R* middle, R* last) __asm__("Fn_7100F48130");                 // 0x7100F48130
+bool InsertionSortIncomplete(R* first, R* last) __asm__("Fn_7100B36AE0");                // 0x7100B36AE0
+R* PartitionLeft(R* first, R* last) __asm__("_Z10InitF47E20P9ObjF47E20Ph");              // 0x7100F47E20
+PartitionResult PartitionRight(R* first, R* last) __asm__("_Z10InitF47FA0P9ObjF47FA0mf");  // 0x7100F47FA0
 
 namespace {
 
@@ -91,41 +91,41 @@ void Introsort780E90(R* first, R* last, s64 depth, bool leftmost) {
             return;
         }
         case 5:
-            Sort5_780E90(first, first + 1, first + 2, first + 3, last - 1);
+            Sort5(first, first + 1, first + 2, first + 3, last - 1);
             return;
         }
         if (len < 24) {
             if (leftmost)
-                InsertionSort780E90(first, last);
+                InsertionSort(first, last);
             else
-                InsertionSortUnguarded780E90(first, last);
+                InsertionSortUnguarded(first, last);
             return;
         }
         if (depth == 0) {
             if (first != last)
-                PartialSort780E90(first, last, last);
+                PartialSort(first, last, last);
             return;
         }
         --depth;
         s64 half = len / 2;
         if (len > 128) {
-            Sort3_780E90(first, first + half, last - 1);
-            Sort3_780E90(first + 1, first + (half - 1), last - 2);
-            Sort3_780E90(first + 2, first + (half + 1), last - 3);
-            Sort3_780E90(first + (half - 1), first + half, first + (half + 1));
+            Sort3(first, first + half, last - 1);
+            Sort3(first + 1, first + (half - 1), last - 2);
+            Sort3(first + 2, first + (half + 1), last - 3);
+            Sort3(first + (half - 1), first + half, first + (half + 1));
             Swap(first, first + half);
         } else {
-            Sort3_780E90(first + half, first, last - 1);
+            Sort3(first + half, first, last - 1);
         }
         if (!leftmost && !Less(first - 1, first)) {
-            first = PartitionLeft780E90(first, last);
+            first = PartitionLeft(first, last);
             continue;
         }
-        PartitionResult780E90 ret = PartitionRight780E90(first, last);
+        PartitionResult ret = PartitionRight(first, last);
         R* i = ret.mPivot;
         if (ret.mSorted) {
-            bool fs = InsertionSortIncomplete780E90(first, i);
-            if (InsertionSortIncomplete780E90(i + 1, last)) {
+            bool fs = InsertionSortIncomplete(first, i);
+            if (InsertionSortIncomplete(i + 1, last)) {
                 if (fs)
                     return;
                 last = i;

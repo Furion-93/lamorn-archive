@@ -10,6 +10,14 @@ struct ScratchArena {
     u64 mBlockSize;    // 0x08
     u64 mUsed;         // 0x10, bytes used in the current block
 
+    // where the next piece starts when `used` bytes of the block are taken: at a multiple of 8
+    [[gnu::always_inline]] static u8* Place(void* block, u64 used) {
+        return (u8*)(((uintptr_t)block + used + 7) & ~(uintptr_t)7);
+    }
+    [[gnu::always_inline]] void SetUsedTo(void* block, u8* ptr, u64 size) {
+        mUsed = size - (uintptr_t)block + (uintptr_t)ptr;
+    }
+
     void* Alloc(u64 size) {
         if (size == 0)
             return nullptr;
@@ -32,6 +40,14 @@ struct ScratchArena {
         return ptr;
     }
 };
+
+// `numBytes`: of all elements together
+template <typename T>
+[[gnu::always_inline]] inline void CopyElements(T* to, const T* from, s64 numBytes) {
+#pragma nounroll
+    for (; numBytes != 0; numBytes -= sizeof(T))
+        *to++ = *from++;
+}
 
 // a vector whose buffers come from a scratch arena (never freed)
 template <typename T>

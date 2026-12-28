@@ -374,7 +374,9 @@ Read this before changing anything under port/.
   again. NVIDIA holds a lock for all sharing contexts while it links, so calls of the drawing thread wait: hence at most
   MP4_GL_LINK_MS=3 ms per image unless a loading screen is up or a draw waits (0: no limit). A draw that is left out moves its
   job before those nothing asked for (HurryLink); blended ones without depth writes (explosions, smoke) go first of all and past that limit. MP4_GL_LINK_THREAD=0: the drawing
-  thread links. The newest 4000 programs of the cache come ahead (PreloadPrograms).
+  thread links. The newest programs of the cache come ahead (PreloadPrograms): 4000 with OpenGL; with Vulkan as many as a 16th of the
+  memory holds (512 to 1024 MiB of files, some 140 KB each, MP4_GL_PRELOAD_MB; a set value also counts for a software renderer). Files of the other renderer are
+  passed over by their format. The log says how many it were and how many files were left.
   Store thread (StoreWorker): glGetProgramBinary and the file run on a thread with a context that shares the programs, made
   at the first store on a hidden window (port::GetStoreWindow; created in Port.cpp by the thread that pumps events, so the
   close button no longer gives SDL_QUIT by itself: PumpEvents looks for the main window's close event). A program that is
@@ -783,11 +785,49 @@ Read this before changing anything under port/.
   fn_7100135F98 (tones and glow, once per image; context + 0x10 + index * 0x2CC + 0x100: view 3x4, projection 4x4 behind it; y is up) (before Init138890 when that last step runs, it reads a copy) and before the small map, which draws
   over the depth of the world. That depth is the one bound before the target's own (NoteDepth in NvnGl.cpp); below 3/64 is the arm cannon, 1 the sky.
   Rooms with a roof: kInside in launcher/Weather.cpp. Under arches and rocks: weather::Cover, a map of heights around her from the game's own rays (0x7100BD1638), made
-  while it rains only; a ray costs about 30 us, starts above all mountains (one from within the rock misses its surface). Its uniforms fill the push constants of Vulkan nearly (25 of 32 numbers). The sounds are added in AudioOut's Push.
+  while it rains only; a ray costs about 30 us, starts above all mountains (one from within the rock misses its surface). Its uniforms fill the push constants of Vulkan nearly (30 of 32 numbers). The sounds are added in AudioOut's Push.
+  On the bike (30 m/s when its display says 700: half a meter from image to image) nothing small may keep its place in the world: it would jump. weather::Air gives rain and sand phases of their own, less than a
+  quarter of a drop per 1/60 s, and the way they come from (ride and wind). Shadows of clouds end at 700 m: at 10 km one step of the depth is tens of meters, so mountains got noise.
+- "Time of Day in Sol Valley" (port/DayTime.h, SkyPass.inc, command OpSky): a pass of our own before the weather's, over the finished picture. Sky is depth 1 (the far mountains
+  are level with a depth of their own, about 10 km away), it is dyed and keeps the game's clouds: they are pale, the sky is violet. Everything else is dyed too, except cold strong
+  colours near by (lamps, crystals, shots: the desert has none). Colours come from DayTime.cpp; the weather gets them as Shown::light, which fills its 32 uniforms: no more fit there.
+- Always on, without a setting (Build.cpp): UnlockHard (title, new game), UnlockHardInGame (options of the pause menu, variable 0xF19B0CAF) and OpenDesigns (pause menu, page "amiibo", 8832ea4d C4357). The designs: the choice is the enum variable
+  0xDEEC41D3, which the bike in universeRoom reads by itself; each design has a switch (05dd288e) that a gate (9340932c) sets from boolean variables (one per 50 km), and a second
+  set of seven for name and picture. The switches start on and lose their gates. The heading MenuTitle_amiibo is changed in ChangeText (PcMenu.cpp).
+- The page "Vi-O-La" there (Pages.cpp BikePages, end of BuildPause): copies of "Video" like the other pages, with a PageSet of their own (gBike). The machine C4357 sends its four
+  relays C6439 (opens), C6440 (rows on, also after the designs), C6441 (the designs open), C6442 (closes); they lead to our pages instead of the game's list C1547. Show and
+  input come at once there, so gBike waits a few updates before it takes input (PageSet::late). "Choose Design" sends 0x42B53B97 to C4357, as the game's row does.
+  The titles: rows kTitleRow.., 24 at a time; a row without a title is switched off by kUse. Titles() and Want() of port/BikeRadio.h; names of the game's texts through BikeSource.
+- Logbook and changing design (launcher/BikeLog.cpp, each frame from FreeGame.cpp). The game's options are at [[[world+0x10]+8]+0x81C08]: tables of count, 20-byte keys (id, rest 0) at +8,
+  values at +0x18; +0x50 numbers (8 bytes; 0x3028B47A: metres on the bike), +0x78 choices (40 bytes, the id first). Fn_71008C84A4 sets a choice, the bike is painted at once. "She rides" is
+  the switch e02e44bb (C2066 of universeRoom). Time and top speed: bikelog.txt beside the save, a line per slot.
+- Riding, colours, camera (launcher/BikeTune.cpp, port/BikeTune.h). Fn_71002546EC(bike, world) returns the set of numbers (0x238 bytes) for the step, in this order: list AC126D56, set
+  6501CF1D, linked channel, bike+0x780 (drift), bike+0x2E0 (a zone "speed limited", its set is copied to bike+0xA8), upgrades, the default. Curves in it (count at -8, points of 28
+  bytes, x and y first): +0xA8 turning, +0x108 grip, +0x138 drag, +0x168 drag in turns, +0x198 brake; +0x1F8 top speed, +0x1FC acceleration. We return a copy that stays at its place.
+  Each design is a model (viola_bike_01..08) with five painted materials: BCLR a texture of the paint, DIFC the factor for it (white), ICNC or CCH3 what glows. Init3BAD20 makes a
+  material from the file; kPaints knows them by the texture. What is drawn are copies that Fn_7100189424 makes of its block when a model is set up. A sixth material per design is the tread and the light in the middle (texture 652db7e9, its glow is CCH2). Three more use a gradient,
+  512x1, one per colour (src/nvn/Ramps.cpp, known by the sum of its texels); they were not drawn in the pictures looked at.
+  The camera for first person that the room has (E13753) wakes up but never gets the picture, so Photo.cpp moves the game's camera as in the photo mode and gives it back at the next step.
+- Challenges on the bike (setting Dares; port/Challenges.h). The core (src/core/Challenges.cpp, .inc: the courses) knows nothing of the game: Race takes positions and the game's seconds, a gate
+  counts when the way since the last step goes through it; Ghost, Feats (jump, drift), Row; LightsFor gives gates, the beam over the next one and the ghost, drawn by the pass of the trail (TrailPass.inc, factor `wide`).
+  launcher/Challenges.inc, part of FreeGame.cpp, runs it each step, marks the starts on the map (symbol 14, once per start of the game) and pays. What was paid are bits of kHunts, a
+  variable of the save nothing in the game reads: 0-5 bounties, 6-15 medals (2 per course), 16-19 jump, 20-23 drift, 24-27 row, 30 the first ammo. Records and ghosts: challenges/ beside the save.
+  A ray from above her meets the bike, so the height for jumps comes from two rays 3 m beside it. The courses were laid on a scan of the ground (rays down every 4 m); a new one
+  needs that again: walls of a few metres do not show in a grid of 20 m. Test: MP4X_DARE=1 logs place, height and direction each step and keeps encounters away.
+  While a race runs the director starts no new encounter (its pause, +0x238, is long for the call), except with Horde.
+  Code with floating point numbers beside objects that clean up belongs in the core: GCC 13 for MinGW stops at it in the launcher ("choose_baseaddr").
 - "Vi-O-La Radio" (launcher/BikeRadio.cpp): the game's own radio, all in the room universeRoom (4cc32d0a). Bool switches (05dd288e, value at +0x38) hold what is
   unlocked: E9823 the radio (option 9a054dc9, set by an amiibo), E9850 the item 0x6F454085 (sv_1040 gives it), E9831-9833 (amiibo), E9845/9846 (game
-  finished); E9847/9848 are two places with sound but without a title ("<ERROR>") that nothing unlocks, left out. The port sets them in memory, never the save's options. They are checked four times a second: the option component E9824 sends its values
+  finished); E9847/9848 are two places with sound but without a title ("<ERROR>") that nothing unlocks (used by the next point). The port sets them in memory, never the save's options. They are checked four times a second: the option component E9824 sends its values
   again whenever Samus gets on the bike.
+- More titles on it ("With Game Music", "Own Music", "Radio: Random"): places 5 and 6 of the game's radio have sound but no title and no unlock. BikeRadio.cpp
+  unlocks them and wraps the IntCounter of the places (a7db53c1, value +0x50): it picks the next title of its own list and leads the counter to the title's
+  place, ours to 5 and 6 in turn, always by one real step (value one beside it, then the message), so the game's fade, sound, display and saved option run as
+  ever. A title that is over presses "next" for the player: state 0x5C895041 of the button's condition. src/audio/BikeRadio.cpp plays: a thread per place
+  reads ahead 2 s; Audio.cpp knows the game's voices of the two places by the coefficients of their ADPCM and takes the other samples after its resampler, so
+  volume, fades and pauses stay the game's. The display makes the text "GEN_SingleParam" with the title's key (HUD_ViolaTrack05) as its parameter each time: RadioTitle in PcMenu.cpp. Sounds of the game: CSMP, chunks FMTA (channels),
+  RAS3 (block size, blocks, samples per block, loop start and last sample as block + sample), DATA (DSP headers 0x80 apart, blocks from +0x100, left half
+  then right half). Volume: -17 dB on average like the game's titles, measured over the first 2 minutes. Test: mp4port_bikeradio_test, radio part of FreeGameTest.
 - "Radio Messages" (launcher/Radio.cpp): a talk is an asset DLOG (lines with speaker, sounds and text key); Fn_7100769BDC starts its next line: the
   sound goes to the speaker's voices (components 0x229CEAE; Init5E4B60 only loads it, Init525498 starts it), the text to the screen (Fn_710074DB30).
   A voice for the radio stands alone and has property 0x1B34551D set (names "Comms_..."), a person's stands with the person. Off, the messages of a line with
@@ -898,12 +938,22 @@ Read this before changing anything under port/.
   Fn_710071E520. Not behind a slot: the reader (Fn_710071E88C) parses slot after slot from one stream and writes each anew. Set by saving
   (_Z10Init8F7564), copying (Fn_7100EC8F90) and deleting (Fn_7100EC8F4C), compared when a slot is loaded (Fn_7100978FEC).
 - Boss rush (settings::BossRush, MP4_BOSSRUSH; launcher/BossRush.cpp, called from FreeGame.cpp's wrap of UpdateSaveRequests): a new game starts as in After the Story (settings::StoryStarts), without a
-  randomizer round. GoTo takes her to a room without a door: Fn_710082AF84 (the room a save starts in), RequestSave with 1|4 (keep that room, only in memory), then session (state+0x7F5D0) +0x4F8 = 3, the
+  randomizer round. Each row of the slot page has the room a new game begins in (data +0x38), the save station (Build.cpp); when the page opens, mp4x_bossrush_start puts the first boss's there, whose `before` is put into the table right after the story (mp4x_bossrush_loaded). Begin, in the first frame in a room, gives her everything and keeps the save of the run's start.
+  Not with Aberax first (`later`): when the game begins in his room, the film of his death (C3918) plays over the fight, whatever is loaded after that. There it is the station, behind a black picture (gl::HidePicture), and OnTheWay goes on to him when the scene of her arrival has run: straight on from the loading screen is too early, the film plays then too. The runs of the test script have to be looked at past the first five seconds of the fight: the film looks like a scene before it.
+  The slot page has nothing to choose then: TickList in SaveSlots.cpp presses A on it by itself (PressForGame), or B on the way back (mp4x_bossrush_slots). TellMode puts the notice above the main menu: the texts of an entry only show while it is in the list, so it is a single text, shown and hidden by the relays of the menu.
+  The folder save_bossrush loses its games at each start (Port.cpp), but the options are in save.bin too: without a game it is 16 KB and stays, else options.bin is put back.
+  Without a save the title screen's state machine (C4567) goes on to a new game; MenuWithoutSave sends it the message for "there are saves", so the main menu comes. GoTo takes her to a room without a door: Fn_710082AF84 (the room a save starts in), RequestSave with 1|4 (keep that room, only in memory), then session (state+0x7F5D0) +0x4F8 = 3, the
   game's own "last checkpoint"; idle is -1. So "last checkpoint" after a defeat leads to the boss too. The game also saves by
   itself when she enters an arena; "last checkpoint" brings that back, with the energy she had then, and no hook of ours sees it. A defeat is told by her energy (item 97FB12A6), 0 from her end until then; so is a save loaded in the middle of a fight (mp4x_bossrush_loaded, from StoryStart.cpp). A boss is a line in kBosses: his setting, his room, the variable it sets when he is beaten (component F05BC9C3 of the room, told 0FAF75F3 with the value as payload) and the last value; next: a second room of the fight
   (Flare Pool: fp_4021 inside him; finale: ct_2020 sets b93fc29a to 1, ct_2030 subspace to 2 and 3, ct_2020 to 4 at the end). begins/state: a component told to send that state once she is there and in control, for the power core, where Sylux comes when she takes a chip that is gone after the story
-  (its timer 0c8222a7 has "elapsed", 8B072938). StoryStart.cpp's Places give nothing in this mode. The variable is looked at in scenes too, since they set it. Which bosses come: settings RushCarvex.., read with
-  each new game. The best time of a run is kept at its last win, as the finale may never give her back. Port.cpp gives the mode its own save folder, emptied at the start. The clock is message::Clock. Tests: BossRushTest.
+  (its timer 0c8222a7 has "elapsed", 8B072938). leaves: Aberax sets no variable; the scenes behind him empty the inventory, so mp4x_story_keep remembers it in each fight and Next puts it back; his death leads from gf_1080_hangar to gf_1080_sv_1020. before: variables of the story, set before GoTo's save, or a defeat brings the old ones back. roams: every room counts once she is there.
+  Varmis: a director in zone_solValley (component A1C91362 e235, code Init135E82C and SetStateA42738; +0x290 stage, +0x2A1 state) reads his stage from cb192e4d: 1 (set by sv_5000_MechPartE_varmis_intro, after the Great Mines) he hunts her around (1645, 626), 6 at the story's end; from 4 on he is
+  gone from the desert. The fight begins well inside of 1250 m. He has 3 health, one for each hit on the tail; sv_5000_varmis_dead sets 7a0ea697. She starts in RoomTile 03_02, where that scene leads her, in the midst of it; sv_5000_Varmis itself has no start. StoryStart.cpp's Places give nothing in this mode. The variable is looked at in scenes too, since they set it. Which bosses come: settings RushAberax.., read with
+  each new game. Scenes: mp4x_bossrush_skips makes SkipScenes.cpp mark every scene and take the skip button (Fn_71001103A4) as pressed after 0.3 s, but for the ending. The game takes no skip while the config (world +0x6F0268) has 2 at +0x264, "loading": a scene after a win is left by GoTo instead (WonInScene). The bike: ShouldForceSnapIntoBike (Fn_7101214F48) says yes until its Consume (Fn_71012162C4) comes. Again: the last save lies whole in the state, +4 to +0x7F558 (its size
+  at the end); BossRush.cpp keeps a copy at the start of the run and of each fight and puts it back before "last checkpoint", so the variables of beaten bosses go too. Asked for on the pause menu's map (OnRushMap in FreeGame.cpp), with the place of the fast travel button. Rest between two bosses (RushRest): GoTo to ct_3040_lastLamorn 33e76802; at the story's end her five companions stand there and no scene starts; they belong to zone_chronoTower (actors kFolk, no relay reaches them) and are switched off with 'ICTV', sent through the links of the room's relay 752d641c, which itself only ends what they say (kSilence). The window shows the standing (message::Fact); best.txt has the clock at each win behind the best time since then. She starts at 0/0.1/6 of the room, statue at z 28, the door of light at z 0 (mp4x_story_spot measures); the way there keeps no save, so a fight begun anew has no rest before it. Its light is baked (all 119 lamps are off), so nvn::DrawMood (nvn/MoodPass.inc, from Weather.cpp) colours the finished picture with its depth: the room red and dark by the bosses beaten, a box around the door in kColours of the next boss. Music: selector component 5cb0de9c (kMusic) has a value id at data +0x10 and plays it at message 0xDC5E199F; the zone's players 6022e66c answer to one value each. One of them (10dbe43a) is chosen by no room: looks::SetSwaps gives it the save stations' music (CAUD 678ca6f0, in DuplicateData.pak) when the package is opened. The best time of a run is kept at its last win, as the finale may never give her back. Port.cpp gives the mode its own save folder, emptied at the start. The clock is message::Clock. Tests: BossRushTest.
+- The film before the title screen: the game has a listener for a button (C9249) that ends it, but starts it only when a save exists (condition C8051). SkipIntro in Build.cpp takes the condition away.
+- The game's own options (settings::OfGame: control type, sticks, motion; page "GameControls" below "Controls"): the game keeps them, not pc_settings.ini. PcMenu.cpp reads them when a row asks for its value (ReadOption) and
+  writes them when a row changes (WriteOption): manager at state +0x81C08, floats at +0, switches at +0x28, choices at +0x78, each found by {u32 id, group GUID}. Ids and ranges are those of the pause menu's rows.
 - Free Roam (settings::FreeGame, MP4_FREEGAME; page "Game Mode"; freegame::On() is the value at the start, settings::AtStart): two halves.
   src/pcmenu/FreeGame.cpp gives Overlay.cpp the numbers of FreeGame.inc (package, offset, from, to), all of a package or none; six places are changed twice, in
   the order of the file. They are the switches open_ice_chip and open_early_mech of mp4-recomp (runtime/): change both together. The table of the patch
@@ -911,8 +961,11 @@ Read this before changing anything under port/.
   launcher/FreeGame.cpp is the running side, twice a second at the start of a world's update, and does nothing unless freegame::Active(): GUIDs of rooms and
   story variables, a change of rooms as a door asks for it (Fn_71009B9730, 0x70 bytes). A journey goes to the place in Sol Valley in
   front of a zone (door 0x5A00517C); from another zone only the one of Fury Green fades in (tried with Flare Pool, Tower, Mines: the picture stays away), so it is always the first stop. The page "Travel" (goals) is the last category and only in
-  the pause menu (Pages(title)). A journey is chosen on the world map: fn_7101328E8C is a frame of the map's component (hash 4a284a1d), OnMap runs after it. +0x6FA4 is 1 for the
+  the pause menu (Pages(title)). A page below another one is a Category with a parent (RushPage, RandoPage below GameMode): the parent gets a Go row, B leads back there (ParentOf). A journey is chosen on the world map: fn_7101328E8C is a frame of the map's component (hash 4a284a1d), OnMap runs after it. +0x6FA4 is 1 for the
   world map, +0x6FF4 the cursor's place, +0x268/+0x270 the marks the cursor can be on (0x90 bytes: map, kind, sphere at +8, GUID at +0x78, on at +0x8C; kind 13 is a zone with its GUID).
+  Music (component 5cb0de9c, message dc5e199f starts a piece, a0bbdb1b ends it): *(*(world+0x6F0268)+0x778) is the list of the pieces that play or wait (count, list of 0x38 bytes: id, enum, on at +0x14, rank at +0x18),
+  the one with the highest rank is heard. A piece goes on when its room is gone; the next room of the way, or the lift, ends it. A journey skips those, so EndMusic does it (Fn_71006639DC): the save station
+  in Sol Valley has rank 0x5a, above the bike radio (0x50) and the desert (0x32), which both stayed silent for good.
   The button "Fast travel" stands in a second line above the map's line of buttons, a copy of it (Build.cpp): that text,
   Menu_MapControls, has four places, each a CEnumSelectorComponent with a list of text keys; a fifth button in it would be cut off at the edges. ShowButton chooses from
   the copy's list: nothing, normal, grey. Picture 0x89 is the right stick pressed. Filter keeps that press from the game (OfferPress, TakePress), Choose asks, CloseMap presses "-", and the journey starts when the menu is closed.
@@ -1007,6 +1060,9 @@ Read this before changing anything under port/.
   Also calls whose declaration in src/ is too short (`Fn_71000AD070()` in Fn_71000AD010, which has the argument): 25
   functions. The table names a callee by every symbol src/ calls it by, otherwise x86_ir.py does not find the call.
   `lostargs.py --few` lists what the table does not cover.
+  It also lists calls that leave out a register the callee only hands on to a virtual call (`mov x3, xzr` before
+  AcceptedBy72669C). liftfix.py had taken 42 of these arguments out of src/lifted as not read (2026-12-26): the game
+  crashed in InitB0C448 at the start of a fight, 2026-12-27. Run it after every round that shortens calls.
   Registers that src/ declares nowhere but that stay untouched until a call through a pointer are in it as well
   (hidden() in intarg.py): Fn_710071A360 left x3, the list Fn_710071A1C4 collects the Psy-Bots in, for InitD09F00, which wrote
   to address 2 (crash when Psy-Bots attack in the storage room of Tower 2, after 5 hours of play, 2026-12-24). 26 have a direct
@@ -1140,6 +1196,13 @@ Read this before changing anything under port/.
   (RTX 4080 SUPER, 2026-12-23) effects were missing and the rate was uneven; what came of it:
   - Order of the link threads (VkShader.cpp): pipelines (StartWork), then programs of left out effects, of left out objects, the
     rest (LinkJob::rank, HurryProgram), then what can wait (StartLater). A draw that has to wait for a link nobody began does it itself.
+    Within one kind the smallest shader comes first, so that half of what is missing is there a third sooner; while the picture waits for all
+    of it (HoldPicture, loading screen: AllAtOnce) the largest, and all cores but one work instead of 3/4 (at most 12). The driver takes 100 to
+    200 ms for a large shader (RTX 4080 SUPER) and 1 to 2 ms for one of its cache. What nobody has asked for never has all threads. Measured with
+    the sizes of 3630 stored programs and a driver that sleeps, 12 threads, 40 programs: all there after 340 -> 275 ms when the picture waits, half
+    of them after 166 -> 120 ms in play. The largest first is wrong in play: on average a program came later than with no order at all.
+  - The same vertex shader comes with three pixel shaders on average: its text is translated once (CompileVertex). A program from the cache
+    does not keep its SPIR-V after the driver has it (Linked::DropCode), so it cannot be stored again.
   - Parts (VK_EXT_graphics_pipeline_library, VkState.h): the vertex and pixel shaders of a program are compiled as soon as it is
     linked, a draw only adds formats and blending (FromParts); a thread makes the whole pipeline afterwards, the next draw takes that.
     Only vertex and pixel shaders. Off on software renderers (memory) but with MP4_VKLIBRARY=1 (tests); MP4_VKNOLIBRARY=1: off.

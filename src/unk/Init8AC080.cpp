@@ -10,33 +10,33 @@
 
 #include "util/SharedHandle.h"
 
-void InitHeader8AC560(u8* self) __asm__("Fn_71008AC560");                    // 0x71008AC560
-void MakeHandle8AC230(void* out) __asm__("Fn_71008AC230");                    // 0x71008AC230
-void ReleaseHandle8AC330(void* handle) __asm__("Fn_71008AC330");               // 0x71008AC330
+void InitHeader(u8* self) __asm__("Fn_71008AC560");                    // 0x71008AC560
+void MakeHandle(void* out) __asm__("Fn_71008AC230");                    // 0x71008AC230
+void ReleaseHandle(void* handle) __asm__("Fn_71008AC330");               // 0x71008AC330
 // returned through x8 (not trivially copyable)
-struct Pair8AC5E0 {
+struct Pair {
     u64 a, b;
-    ~Pair8AC5E0();
+    ~Pair();
 };
-Pair8AC5E0 MakePair8AC5E0(const void* desc) __asm__("Fn_71008AC5E0");          // 0x71008AC5E0
-void Init8AC664(u8* p, u32 a) __asm__("Fn_71008AC664");                        // 0x71008AC664
-void Init8AC830(u8* p, u64 a, u64 b) __asm__("Fn_71008AC830");                 // 0x71008AC830
-void Init8AC3F8(u8* p, u32 n) __asm__("Fn_71008AC3F8");                        // 0x71008AC3F8
-void Init8AC774(u8* p, u32 a) __asm__("fn_71008AC774");                        // 0x71008AC774
-void Attach8AC6E8(u8* p, Pair8AC5E0* pair) __asm__("fn_71008AC6E8");           // 0x71008AC6E8
+Pair MakePair(const void* desc) __asm__("Fn_71008AC5E0");       // 0x71008AC5E0
+void Init8AC664(u8* p, u32 a) __asm__("Fn_71008AC664");         // 0x71008AC664
+void Init8AC830(u8* p, u64 a, u64 b) __asm__("Fn_71008AC830");  // 0x71008AC830
+void Init8AC3F8(u8* p, u32 n) __asm__("Fn_71008AC3F8");         // 0x71008AC3F8
+void Init8AC774(u8* p, u32 a) __asm__("fn_71008AC774");         // 0x71008AC774
+void Attach(u8* p, Pair* pair) __asm__("fn_71008AC6E8");        // 0x71008AC6E8
 
 extern SharedControl g_710182C840 __asm__("g_710182C840");  // 0x710182C840
 extern const u8 g_71013D5818[] __asm__("g_71013D5818");     // 0x71013D5818
 
 // memset as a real call
-void FillBytes8AC080(void* dst, int value, size_t size) __asm__("memset");
+void FillBytes(void* dst, int value, size_t size) __asm__("memset");
 
 inline void* operator new(size_t, void* where) noexcept {
     return where;
 }
 
 // unaligned 8-byte store
-static inline void StorePtr8AC080(u8* p, const void* v) {
+static inline void StorePtr(u8* p, const void* v) {
     memcpy(p, &v, 8);
 }
 
@@ -49,12 +49,12 @@ void Init8AC080(u8* self) __asm__("fn_71008AC080");  // 0x71008AC080
 
 // 0x71008AC080
 void Init8AC080(u8* self) {
-    FillBytes8AC080(self, 0, 0x90010);
-    InitHeader8AC560(self);
+    FillBytes(self, 0, 0x90010);
+    InitHeader(self);
     u8* nodes = self + 0x90048;
     for (u32 i = 0; i < 0x17FFF; i++)
-        StorePtr8AC080(nodes + i * 0x2C, nodes + (i + 1) * 0x2C);
-    StorePtr8AC080(nodes + 0x17FFF * 0x2C, nullptr);
+        StorePtr(nodes + i * 0x2C, nodes + (i + 1) * 0x2C);
+    StorePtr(nodes + 0x17FFF * 0x2C, nullptr);
     u8* list = self + 0x90010;
     At8AC080<u32>(list, 0x30) = 0;
     At8AC080<u8*>(list, 0) = nodes;
@@ -78,25 +78,25 @@ void Init8AC080(u8* self) {
     At8AC080<u64>(r, 8) = 0;
     At8AC080<u64>(r, 0x10) = 0;
     u8 handle[16];
-    MakeHandle8AC230(handle);
+    MakeHandle(handle);
     memcpy(self + 0x570108, handle, 16);
     struct {
         SharedControl* ctl;
         u64 zero;
     } ref = {g_710182C840.Ref(), 0};
-    ReleaseHandle8AC330(&ref);
-    Pair8AC5E0* pair = (Pair8AC5E0*)(self + 0x570118);
-    new (pair) Pair8AC5E0(MakePair8AC5E0(g_71013D5818));
+    ReleaseHandle(&ref);
+    Pair* pair = (Pair*)(self + 0x570118);
+    new (pair) Pair(MakePair(g_71013D5818));
     Init8AC664(self + 0x570128, 0);
     At8AC080<u64>(self, 0x6F0138) = 0;
     At8AC080<u64>(self, 0x6F0140) = 0;
     Init8AC830(self + 0x6F0148, 0x2328, 0);
-    FillBytes8AC080(self + 0x6F01D0, 0, 0x51);
+    FillBytes(self + 0x6F01D0, 0, 0x51);
     self[0x6F0223] = 0;
     u16 limit = 0x3C;
     memcpy(self + 0x6F0221, &limit, 2);
     Init8AC3F8(self + 0x6F01D0, 0x40);
     Init8AC774(self + 0x6F01F0, 1);
     Init8AC3F8(self + 0x6F0200, 0x40);
-    Attach8AC6E8(At8AC080<u8*>(self, 0x570110) + 0x40, pair);
+    Attach(At8AC080<u8*>(self, 0x570110) + 0x40, pair);
 }

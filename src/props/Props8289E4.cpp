@@ -3,12 +3,13 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-void Fn_MeasureElemArrayResult(AllocSize* acc, CInputStream& in, u16 size) __asm__("_Z22MeasureElemArrayResultP9AllocSizeR12CInputStream");
+void MeasureElemArrayResult(AllocSize* acc, CInputStream& in, u16 size)
+    __asm__("_Z22MeasureElemArrayResultP9AllocSizeR12CInputStream");
 
-AllocSize Fn_71008289E4(CInputStream& in) __asm__("Fn_71008289E4");
+AllocSize MeasureProps8289E4(CInputStream& in) __asm__("Fn_71008289E4");
 
 // 0x71008289E4
-AllocSize Fn_71008289E4(CInputStream& in) {  // hot 1000
+AllocSize MeasureProps8289E4(CInputStream& in) {  // hot 1000
     AllocSize acc = {1, 0};
 #pragma nounroll
     for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
@@ -16,7 +17,7 @@ AllocSize Fn_71008289E4(CInputStream& in) {  // hot 1000
         u16 size = in.ReadShort();
         switch (id) {
         case 0x3CAC468D:
-            Fn_MeasureElemArrayResult(&acc, in, size);
+            MeasureElemArrayResult(&acc, in, size);
             break;
         default:
             in.Skip(size);  // cold

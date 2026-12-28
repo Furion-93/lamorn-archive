@@ -1,5 +1,5 @@
 // Entities named by a handle member, checked against one type. Names are guesses.
-#include "game/EntityWorld.h"
+#include "game/EntityLookup.h"
 #include "util/Opaque.h"
 
 struct HandleOwner6F704C {
@@ -158,19 +158,20 @@ EntityBase* HandleOwner172AB0::Resolve(EntityWorld* world) {
     return FindTypedEntityOnce(world, mHandle, 0xD0368513);  // cold
 }
 
-struct WorldRef7F4634 {
+struct WorldRef {
     EntityWorld* mWorld;
 };
 
-struct HandleOwner7F4634 {
+struct HandleOwner {
     u8 mUnk00[0x8];
     u32 mHandle;  // 0x8
 };
 
-EntityBase* ResolveAlive7F4634(const WorldRef7F4634* ref, const HandleOwner7F4634* owner);  // 0x71007F4634
+EntityBase* ResolveAlive(const WorldRef* ref, const HandleOwner* owner)
+    __asm__("_Z18ResolveAlive7F4634PK14WorldRef7F4634PK17HandleOwner7F4634");  // 0x71007F4634
 
 // 0x71007F4634
-EntityBase* ResolveAlive7F4634(const WorldRef7F4634* ref, const HandleOwner7F4634* owner) {
+EntityBase* ResolveAlive(const WorldRef* ref, const HandleOwner* owner) {
     u32 handle = owner->mHandle;
     EntityBase* e;
     if (handle == 0xFFFFFFFF || !(e = ref->mWorld->mEntries[handle & 0x1FFFF].mEntity) || e->mHandle != handle ||
@@ -191,7 +192,7 @@ EntityBase* HandleOwner29D47C::Resolve(EntityWorld* world) {
     return FindTypedEntityOnce(world, mHandle, 0xD0368513);  // cold
 }
 
-struct Linked357538 {
+struct Linked {
     u8 mUnk000[0x550];
     u8 mFlag550;  // 0x550
 };
@@ -216,7 +217,7 @@ f32 HandleOwner357538::GetValue(EntityWorld* world) {  // hot
         (e->mFlags & 6) != 2 || e->GetTypeId() != 0x228A335D)
         e = nullptr;
     const f32* p;
-    if (!e || !reinterpret_cast<Linked357538*>(e)->mFlag550)
+    if (!e || !reinterpret_cast<Linked*>(e)->mFlag550)
         p = Opaque(&mValueOff);
     else
         p = Opaque(&mValueOn);
@@ -233,21 +234,7 @@ struct HandleOwner1C4FC8 {
 // the entity linked from the owner's entity (its handle at +0x38), checked against one type
 // 0x71001C4FC8
 EntityBase* HandleOwner1C4FC8::ResolveLink(EntityWorld* world) {
-    u32 handle = mHandle;
-    EntityEntry* entries = world->mEntries;
-    EntityBase* e = entries[handle & 0x1FFFF].mEntity;
-    (void)e->GetTypeId();
-    u32 link = *(u32*)((u8*)e + 0x38);
-    if (link == 0xFFFFFFFF)
-        goto none;  // cold
-    e = entries[link & 0x1FFFF].mEntity;
-    if (!e || e->mHandle != link || (e->mFlags & 6) != 2)
-        goto none;  // cold
-    if (e->GetTypeId() != 0xBC5EB9D5)
-        goto none;  // cold
-    return e;
-none:
-    return nullptr;  // cold
+    return FindTypedLinkOf(world, mHandle, 0x38, 0xBC5EB9D5);  // cold
 }
 
 struct HandleOwner4760C0 {
@@ -260,19 +247,5 @@ struct HandleOwner4760C0 {
 // as HandleOwner1C4FC8::ResolveLink with another type
 // 0x71004760C0
 EntityBase* HandleOwner4760C0::ResolveLink(EntityWorld* world) {
-    u32 handle = mHandle;
-    EntityEntry* entries = world->mEntries;
-    EntityBase* e = entries[handle & 0x1FFFF].mEntity;
-    (void)e->GetTypeId();
-    u32 link = *(u32*)((u8*)e + 0x38);
-    if (link == 0xFFFFFFFF)
-        goto none;  // cold
-    e = entries[link & 0x1FFFF].mEntity;
-    if (!e || e->mHandle != link || (e->mFlags & 6) != 2)
-        goto none;  // cold
-    if (e->GetTypeId() != 0xC0366DC7)
-        goto none;  // cold
-    return e;
-none:
-    return nullptr;  // cold
+    return FindTypedLinkOf(world, mHandle, 0x38, 0xC0366DC7);  // cold
 }

@@ -29,22 +29,22 @@ u64 InitBD8348(ObjBD8348* self, u8* a1, u8* a2) {
             return ActivateObject3C29A0(self, a1);  // cold
         case 0x49434D50:  // 'ICMP'  // cold
             return Node55868C_ClearPending(self, a1);  // cold
-        case 0x5844454C: {  // 'XDEL'
-            u64 v1 = self->mUnk48;
-            u64 m0;
-            if (v1 == 0) {
-                m0 = v1;
-            } else {
-                u64 r6 = ((u64 (*)(u64, void*))VtableEntry(v1, 0x8))(v1, (u8*)self + 0x40);
-                m0 = r6;
+        case 0x5844454C: {  // 'XDEL'  // warm 10
+            u64 v1 = self->mUnk48;  // warm 10
+            u64 m0;  // warm 10
+            if (v1 == 0) {  // warm 10
+                m0 = v1;  // warm 10
+            } else {  // warm 10
+                u64 r6 = ((u64 (*)(u64, void*))VtableEntry(v1, 0x8))(v1, (u8*)self + 0x40);  // warm 10
+                m0 = r6;  // warm 10
             }
-            self->mUnk48 = 0;
-            u64 t0 = (u64)(a1) + 0x6F0268ull;
-            u64 v4 = At<u64>(t0, 0);
-            if (self->mUnk18 == At<u32>(v4, 0x50)) {
-                At<u32>(v4, 0x50) = 0xFFFFFFFF;
+            self->mUnk48 = 0;  // warm 10
+            u64 t0 = (u64)(a1) + 0x6F0268ull;  // warm 10
+            u64 v4 = At<u64>(t0, 0);  // warm 10
+            if (At<u32>(v4, 0x50) == self->mUnk18) {  // warm 10
+                At<u32>(v4, 0x50) = 0xFFFFFFFF;  // warm 10
             }
-            return m0;
+            return m0;  // warm 10
         }
         default:  // cold
             return Fn_710042FD18(self, a1);  // cold

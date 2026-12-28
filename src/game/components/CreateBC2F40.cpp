@@ -1,39 +1,33 @@
-// Component factory: the component is placed in the description's arena (heap without one) and
-// built with the inlined base constructor. Names are guesses.
-#include "game/Component.h"
+// The component with the parts of an enemy that take damage on their own (type 6548cfcc, DamagePartsComponent).
+// Names are guesses.
+#include "game/ComponentParts.h"
 
-extern u8 G_71017C2050[] __asm__("g_71017C2050");
-extern "C" void F_71000DDA20() __asm__("Fn_71000DDA20");
+extern const u8 kDamagePartsVtable[] __asm__("g_71017C2050");  // 0x71017C2050
+void OnSignal() __asm__("Fn_71000DDA20");                      // 0x71000DDA20
 
-void* CreateComponentBC2F40(ComponentCreateDesc* desc);  // 0x7100BC2F40
+struct alignas(64) DamageParts : Component {
+    explicit DamageParts(ComponentCreateDesc* desc) : Component(desc), mListener(this, OnSignal) {
+        vtable = kDamagePartsVtable;
+    }
+
+    u8 _38[0x40 - 0x38];
+    ComponentListener mListener;                                              // 0x40
+    ComponentArray mUnk80;                                                    // 0x80
+    ComponentArray mUnk90;                                                    // 0x90
+    u64 mUnkA0 = 0;                                                           // 0xA0
+    u32 mUnkA8[5] = {kNoHandle, kNoHandle, kNoHandle, kNoHandle, kNoHandle};  // 0xA8
+    u8 _BC[0xC0 - 0xBC];
+    u64 mUnkC0[3] = {};  // 0xC0
+    u8 _D8[0xDC - 0xD8];
+    u32 mUnkDC[7] = {};   // 0xDC
+    bool mUnkF8[3] = {};  // 0xF8
+};
+SIZE_ASSERT(DamageParts, 0x100);
+
+DamageParts* CreateDamageParts(ComponentCreateDesc* desc)
+    __asm__("_Z21CreateComponentBC2F40P19ComponentCreateDesc");
 
 // 0x7100BC2F40
-void* CreateComponentBC2F40(ComponentCreateDesc* desc) {
-    u64* puVar3 = (u64*)ComponentAlloc(desc->arena, 0x100);
-    new (puVar3) Component(desc);
-    *puVar3 = (u64)(G_71017C2050);
-    puVar3[8] = (u64)(0);
-    puVar3[9] = (u64)(0);
-    puVar3[10] = (u64)(0);
-    puVar3[0xb] = (u64)(0);
-    puVar3[0x1a] = (u64)(0);
-    puVar3[0xc] = (u64)(0);
-    puVar3[0xd] = (u64)(puVar3);
-    *(u64 *)((s64)puVar3 + 0xf3) = 0;
-    puVar3[0x10] = (u64)(0);
-    puVar3[0x11] = (u64)(0);
-    *(u64 *)((s64)puVar3 + 0xec) = 0;
-    puVar3[0x12] = (u64)(0);
-    puVar3[0x13] = (u64)(0);
-    *(u64 *)((s64)puVar3 + 0xe4) = 0;
-    puVar3[0x18] = (u64)(0);
-    puVar3[0x19] = (u64)(0);
-    *(u64 *)((s64)puVar3 + 0xdc) = 0;
-    puVar3[0xe] = (u64)((u64)F_71000DDA20);
-    puVar3[0xf] = (u64)(0);
-    puVar3[0x16] = (u64)(0xffffffffffffffff);
-    puVar3[0x14] = (u64)(0);
-    puVar3[0x15] = (u64)(0xffffffffffffffff);
-    *(u32 *)(puVar3 + 0x17) = 0xffffffff;
-    return puVar3;
+DamageParts* CreateDamageParts(ComponentCreateDesc* desc) {
+    return new (ComponentAlloc(desc->arena, sizeof(DamageParts))) DamageParts(desc);
 }

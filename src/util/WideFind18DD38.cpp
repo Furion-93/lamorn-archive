@@ -5,35 +5,36 @@
 // survivors switch between those equivalent loops.
 #include "types.h"
 
-struct WideBuf18DD38 {
+struct WideBuf {
     const u16* mData;
 };
 
-struct WideIter18DD38 {
-    const WideBuf18DD38* mOwner;
+struct WideIter {
+    const WideBuf* mOwner;
     s64 mIndex;
 
     u16 operator*() const { return mOwner->mData[mIndex]; }
-    WideIter18DD38& operator++() {
+    WideIter& operator++() {
         ++mIndex;
         return *this;
     }
-    bool operator==(const WideIter18DD38& o) const { return mOwner == o.mOwner && mIndex == o.mIndex; }
-    bool operator!=(const WideIter18DD38& o) const { return !(*this == o); }
+    bool operator==(const WideIter& o) const { return mOwner == o.mOwner && mIndex == o.mIndex; }
+    bool operator!=(const WideIter& o) const { return !(*this == o); }
 };
 
-s64 WideFind18DD38(WideIter18DD38 first, WideIter18DD38 last, WideIter18DD38 needle, WideIter18DD38 needleEnd);  // 0x710018DD38
+s64 WideFind(WideIter first, WideIter last, WideIter needle, WideIter needleEnd)
+    __asm__("_Z14WideFind18DD3814WideIter18DD38S_S_S_");  // 0x710018DD38
 
 // 0x710018DD38
-s64 WideFind18DD38(WideIter18DD38 first, WideIter18DD38 last, WideIter18DD38 needle, WideIter18DD38 needleEnd) {
+s64 WideFind(WideIter first, WideIter last, WideIter needle, WideIter needleEnd) {
     if (needle == needleEnd)
         return 0;
     s64 pos = 0;
-    for (WideIter18DD38 it = first; it != last; ++it, ++pos) {
+    for (WideIter it = first; it != last; ++it, ++pos) {
         if (*it != *needle)
             continue;
-        WideIter18DD38 a = it;
-        WideIter18DD38 b = needle;
+        WideIter a = it;
+        WideIter b = needle;
         while (true) {
             if (++b == needleEnd)
                 return pos;

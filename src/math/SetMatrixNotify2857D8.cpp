@@ -3,17 +3,17 @@
 #include "math/Transform.h"
 
 struct MatrixOwner2857D8;
-struct MatrixListener2857D8;
-typedef void (MatrixListener2857D8::*MatrixListenerFn2857D8)(MatrixOwner2857D8* owner);
+struct MatrixListener;
+typedef void (MatrixListener::*MatrixListenerFn)(MatrixOwner2857D8* owner);
 
-struct MatrixListenerNode2857D8 {
+struct MatrixListenerNode {
     u8 unk00[0x10];
-    MatrixListenerNode2857D8* mNext;  // 0x10
-    MatrixListener2857D8* mObj;       // 0x18
-    MatrixListenerFn2857D8 mFn;       // 0x20
+    MatrixListenerNode* mNext;  // 0x10
+    MatrixListener* mObj;       // 0x18
+    MatrixListenerFn mFn;       // 0x20
 };
 
-struct MatrixState2857D8 {
+struct MatrixState {
     Matrix34 mMatrix;
     f32 mPos[3];  // 0x30
     f32 mTranslation[3];  // 0x3C
@@ -23,9 +23,9 @@ struct MatrixOwner2857D8 {
     void SetMatrix(const Matrix34* m);  // 0x71002857D8
 
     u8 mUnk00[0x38];
-    MatrixState2857D8* mState;  // 0x38
+    MatrixState* mState;  // 0x38
     u8 mUnk40[0x178 - 0x40];
-    MatrixListenerNode2857D8* mListeners;  // 0x178
+    MatrixListenerNode* mListeners;  // 0x178
 };
 
 // 0x71002857D8
@@ -42,12 +42,12 @@ changed:
     f32 x = m->m[0][3];
     f32 y = m->m[1][3];
     f32 z = m->m[2][3];
-    MatrixState2857D8* s = mState;
+    MatrixState* s = mState;
     s->mTranslation[0] = x;
     s->mTranslation[1] = y;
     s->mTranslation[2] = z;
-    for (MatrixListenerNode2857D8* n = mListeners; n;) {
-        MatrixListenerNode2857D8* next = n->mNext;  // cold
+    for (MatrixListenerNode* n = mListeners; n;) {
+        MatrixListenerNode* next = n->mNext;  // cold
         (n->mObj->*n->mFn)(this);  // cold
         n = next;  // cold
     }

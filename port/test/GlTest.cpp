@@ -6,6 +6,13 @@
 #include "nvn/nvn_port.h"
 #include "../src/vk/Awake.h"
 #include "../src/vk/VkGl.h"
+#ifdef MP4PORT_HAS_VULKAN  // of src/vk/VkShader.h
+namespace port::vk {
+void StartWork(std::function<void()> work, size_t weight);
+void StartLater(std::function<void()> work);
+int CompileThreads();
+}  // namespace port::vk
+#endif
 #include "port/Port.h"
 #include "port/Settings.h"
 
@@ -21,6 +28,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <condition_variable>
 #include <cmath>
 #include <ctime>
 #include <cstdio>
@@ -28,6 +36,7 @@
 #include <cstring>
 #include <filesystem>
 #include <functional>
+#include <mutex>
 #include <random>
 #include <set>
 #include <string>
@@ -4913,6 +4922,64 @@ static void Run() {
             CHECK((texel[0] & 0xFF) >= 0xFB && (texel[0] >> 8 & 0xFF) <= 8 && (texel[0] >> 16 & 0xFF) <= 8);
             CHECK(haze > 0 ? (texel[1] >> 8 & 0xFF) > 80 && (texel[1] & 0xFF) < 0xF0 : (texel[1] & 0xFF) >= 0xFE && (texel[1] >> 8 & 0xFF) <= 1);
         }
+        // the time of day: at night the sky (left) is dark with stars in it, sand near by is darker and blue, a green lamp shines on. None of it: as it was
+        {
+            std::vector<uint32_t> all[2];
+            for (int run = 0; run < 2; run++) {
+                nvnCommandBufferBeginRecording(&cb);
+                nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, &far, nullptr);
+                nvnCommandBufferSetScissor(&cb, 0, 0, 1 << 30, 1 << 30);
+                const float violet[4] = {0.3f, 0.15f, 0.8f, 1}, sand[4] = {0.8f, 0.4f, 0.2f, 1}, lamp[4] = {0, 1, 0, 1};
+                nvnCommandBufferClearColor(&cb, 0, violet, 0xF);
+                nvnCommandBufferClearDepthStencil(&cb, 1.0f, 1, 0, 0xFF);
+                nvnCommandBufferSetScissor(&cb, 384, 0, 384, 432);
+                nvnCommandBufferClearColor(&cb, 0, sand, 0xF);
+                nvnCommandBufferClearDepthStencil(&cb, 0.99f, 1, 0, 0xFF);
+                nvnCommandBufferSetScissor(&cb, 700, 200, 20, 20);
+                nvnCommandBufferClearColor(&cb, 0, lamp, 0xF);
+                nvnCommandBufferSetScissor(&cb, 0, 0, 1 << 30, 1 << 30);
+                nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, nullptr, nullptr);
+                const port::nvn::WeatherView view{{1, 0, 0}, {0, 0.56f, 0}, {0, -0.6f, 0.8f}, {10, 2, 10}, -1.0f, -0.2f};  // she looks up
+                port::daytime::Clock clock;
+                for (int i = 0; i < 100; i++) clock.Step(0.1f, port::daytime::kNight, run == 1);
+                port::nvn::DrawSky(reinterpret_cast<NVNcommandBuffer*>(&cb), view, clock.Now());
+                cmds = nvnCommandBufferEndRecording(&cb);
+                nvnQueueSubmitCommands(&queue, 1, &cmds);
+                all[run].resize(768 * 432);
+                const CopyRegion whole{0, 0, 0, 768, 432, 1};
+                nvnTextureReadTexels(&wide, nullptr, &whole, all[run].data());
+            }
+            const auto part = [&](int run, int x, int y, int c) { return (int)(all[run][(size_t)(y * 768 + x)] >> 8 * c & 0xFF); };
+            int stars = 0, dark = 0;
+            for (int y = 0; y < 432; y++)
+                for (int x = 0; x < 384; x++) stars += part(1, x, y, 0) > 110, dark += part(1, x, y, 0) < 70;
+            std::printf("night: %d star texels, %d dark; sand %d %d %d -> %d %d %d, lamp %d\n", stars, dark, part(0, 500, 216, 0), part(0, 500, 216, 1), part(0, 500, 216, 2),
+                        part(1, 500, 216, 0), part(1, 500, 216, 1), part(1, 500, 216, 2), part(1, 710, 210, 1));
+            CHECK(stars > 20 && dark > 384 * 432 * 3 / 4);
+            CHECK(part(1, 500, 216, 0) < part(0, 500, 216, 0) / 2 && part(1, 500, 216, 2) * 10 > part(1, 500, 216, 0) * 7 && part(1, 710, 210, 1) > 210);
+            CHECK(std::abs(part(0, 100, 216, 2) - part(0, 101, 217, 2)) <= 1);
+        }
+        // shadows of clouds end before the far mountains: 10 km away the depth cannot tell their places, each pixel got a shade of its own
+        {
+            nvnCommandBufferBeginRecording(&cb);
+            nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, &far, nullptr);
+            nvnCommandBufferClearColor(&cb, 0, red, 0xF);
+            nvnCommandBufferClearDepthStencil(&cb, 0.99999f, 1, 0, 0xFF);
+            nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, nullptr, nullptr);
+            const port::nvn::WeatherView view{{1, 0, 0}, {0, 0.56f, 0}, {0, 0, 1}, {10, 2, 10}, -1.0f, -0.2f};
+            port::weather::Shown shown;
+            shown.look.cloud = 1;
+            port::nvn::DrawWeather(reinterpret_cast<NVNcommandBuffer*>(&cb), view, shown);
+            cmds = nvnCommandBufferEndRecording(&cb);
+            nvnQueueSubmitCommands(&queue, 1, &cmds);
+            std::vector<uint32_t> all(768 * 432);
+            const CopyRegion whole{0, 0, 0, 768, 432, 1};
+            nvnTextureReadTexels(&wide, nullptr, &whole, all.data());
+            uint32_t least = 255, most = 0;
+            for (const uint32_t t : all) least = std::min(least, t & 0xFF), most = std::max(most, t & 0xFF);
+            std::printf("shadows of clouds far away: %u to %u\n", least, most);
+            CHECK(most - least <= 2 && least > 250);
+        }
         // light shafts: with a wall over the left of the picture and the sun over its right, light comes over the edge of the wall and gets weaker
         // away from it. Nothing without the setting, or with the sun behind her
         {
@@ -4946,6 +5013,71 @@ static void Run() {
                 else CHECK(!light[0] && !light[1] && !light[2] && !light[3]);
             }
             port::settings::Reset(port::settings::LightShafts);
+        }
+        // the light of the rest room: a grey wall 5 m away, whose left 2 m are the door. The room gets redder and darker with the amount, the door has its
+        // own colour with any, and shines on the wall beside it
+        for (const float amount : {0.0f, 1.0f}) {
+            static const float grey[4] = {0.5f, 0.5f, 0.5f, 1};
+            nvnCommandBufferBeginRecording(&cb);
+            nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, &far, nullptr);
+            nvnCommandBufferSetViewport(&cb, 0, 0, 768, 432);
+            nvnCommandBufferSetScissor(&cb, 0, 0, 1 << 30, 1 << 30);
+            nvnCommandBufferClearColor(&cb, 0, grey, 0xF);
+            nvnCommandBufferClearDepthStencil(&cb, 0.046875f + 0.953125f * (1.0f - 0.2f / 5 + 1.0f) / 2, 1, 0, 0xFF);
+            nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, nullptr, nullptr);
+            const port::nvn::WeatherView view{{1, 0, 0}, {0, 0.56f, 0}, {0, 0, 1}, {10, 2, 10}, -1.0f, -0.2f};
+            port::nvn::Mood mood;
+            mood.room[1] = mood.room[2] = 0.3f, mood.amount = amount;
+            mood.door[0] = 0.2f, mood.door[1] = 0.6f, mood.reach = 1.5f;
+            mood.place[0] = 6, mood.place[1] = 2, mood.place[2] = 5;
+            mood.half[0] = 1, mood.half[1] = 3, mood.half[2] = 0.5f;
+            port::nvn::DrawMood(reinterpret_cast<NVNcommandBuffer*>(&cb), view, mood);
+            cmds = nvnCommandBufferEndRecording(&cb);
+            nvnQueueSubmitCommands(&queue, 1, &cmds);
+            int rgb[3][3] = {};  // on the door, 1 m beside it, far away
+            const int columns[3] = {77, 230, 700};
+            for (int i = 0; i < 3; i++) {
+                uint32_t texel = 0;
+                const CopyRegion at{columns[i], 216, 0, 1, 1, 1};
+                nvnTextureReadTexels(&wide, nullptr, &at, &texel);
+                for (int k = 0; k < 3; k++) rgb[i][k] = (int)(texel >> 8 * k & 0xFF);
+            }
+            std::printf("mood %.0f: door %d %d %d, beside %d %d %d, far %d %d %d\n", amount, rgb[0][0], rgb[0][1], rgb[0][2], rgb[1][0], rgb[1][1], rgb[1][2], rgb[2][0], rgb[2][1], rgb[2][2]);
+            CHECK(rgb[0][2] > rgb[0][1] + 20 && rgb[0][1] > rgb[0][0] + 20 && rgb[1][2] > rgb[2][2] + 10);
+            if (amount > 0) CHECK(rgb[2][0] < 120 && rgb[2][0] > rgb[2][1] + 15 && std::abs(rgb[2][1] - rgb[2][2]) <= 2);
+            else CHECK(std::abs(rgb[2][0] - 127) <= 3 && std::abs(rgb[2][1] - 127) <= 3 && std::abs(rgb[2][2] - 127) <= 3);
+        }
+        // the trail of light behind the bike: a band away from her through the middle, hidden behind the wall on the left
+        {
+            nvnCommandBufferBeginRecording(&cb);
+            nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, &far, nullptr);
+            nvnCommandBufferSetViewport(&cb, 0, 0, 768, 432);
+            nvnCommandBufferSetScissor(&cb, 0, 0, 1 << 30, 1 << 30);
+            nvnCommandBufferClearColor(&cb, 0, black, 0xF);
+            nvnCommandBufferClearDepthStencil(&cb, 1.0f, 1, 0, 0xFF);
+            nvnCommandBufferSetScissor(&cb, 0, 0, 384, 432);
+            nvnCommandBufferClearDepthStencil(&cb, 0.5f, 1, 0, 0xFF);
+            nvnCommandBufferSetScissor(&cb, 0, 0, 1 << 30, 1 << 30);
+            nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, nullptr, nullptr);
+            const port::nvn::WeatherView view{{1, 0, 0}, {0, 0.56f, 0}, {0, 0, 1}, {10, 2, 10}, -1.0f, -0.2f};
+            port::biketune::TrailPoint points[8];
+            for (int i = 0; i < 8; i++) points[i] = {{6.0f + (float)i, 2.0f, 5.0f}, 1.0f};  // 5 m away, from the left to the right
+            port::nvn::DrawTrail(reinterpret_cast<NVNcommandBuffer*>(&cb), view, points, 8, 0xFF2000);
+            port::biketune::TrailPoint gate[2] = {{{6, 4.5f, 5}, 1}, {{13, 4.5f, 5}, 1}};  // a second one in the same picture, wider: a gate of the challenges
+            port::nvn::DrawTrail(reinterpret_cast<NVNcommandBuffer*>(&cb), view, gate, 2, 0x0020FF, 3);
+            cmds = nvnCommandBufferEndRecording(&cb);
+            nvnQueueSubmitCommands(&queue, 1, &cmds);
+            uint32_t texel[5] = {};
+            // the first band and beside it; the second one, 193 pixels above or below it, and 25 pixels from its middle
+            const int at[5][2] = {{500, 216}, {200, 216}, {500, 300}, {500, 216 - 193}, {500, 216 + 193}};
+            for (int i = 0; i < 5; i++) {
+                const CopyRegion region{at[i][0], at[i][1], 0, 1, 1, 1};
+                nvnTextureReadTexels(&wide, nullptr, &region, &texel[i]);
+            }
+            std::printf("trail of light: %08X, behind the wall %08X, beside it %08X\n", texel[0], texel[1], texel[2]);
+            CHECK((texel[0] & 0xFF) > 150 && (texel[0] & 0xFF) > (texel[0] >> 16 & 0xFF) && !(texel[1] & 0xFFFFFF) && !(texel[2] & 0xFFFFFF));
+            const uint32_t gateAt = texel[3] & 0xFFFFFF ? texel[3] : texel[4];
+            CHECK((gateAt >> 16 & 0xFF) > 150 && (gateAt >> 16 & 0xFF) > (gateAt & 0xFF) + 50);
         }
         // everything at once with lightning in the middle of the sky: no pixel is black (not a number)
         {
@@ -5129,7 +5261,84 @@ static void TestBufferOrder() {
     CHECK(same);
 }
 
+#ifdef MP4PORT_HAS_VULKAN
+// What the compiler threads of src/vk take first: a draw that waits, then the smallest shader, or the largest when the picture
+// waits for all of them. What nobody has asked for leaves a quarter of the threads free
+static void TestCompileOrder() {
+    std::mutex mutex;
+    std::condition_variable changed;
+    int open = 0, let = 0, ended = 0;  // blockers that began, that may end, that did
+    std::vector<int> order;
+    const auto blocker = [&] {
+        std::unique_lock<std::mutex> lock(mutex);
+        const int mine = open++;
+        changed.notify_all();
+        changed.wait(lock, [&] { return mine < let; });
+        ended++;
+        changed.notify_all();
+    };
+    const auto until = [&](auto what) {
+        std::unique_lock<std::mutex> lock(mutex);
+        return changed.wait_for(lock, std::chrono::seconds(20), what);
+    };
+    const auto release = [&](int n) {
+        std::lock_guard<std::mutex> lock(mutex);
+        let = n;
+        changed.notify_all();
+    };
+    for (const bool all : {false, true}) {
+        port::vk::AllAtOnce(all);
+        const int n = port::vk::CompileThreads();
+        open = let = ended = 0, order.clear();
+        for (int i = 0; i < n; i++) port::vk::StartWork(blocker, 1);
+        CHECK(until([&] { return open == n; }));
+        for (int weight : {30, 10, 0, 20})
+            port::vk::StartWork([&, weight] {
+                std::lock_guard<std::mutex> lock(mutex);
+                order.push_back(weight);
+                changed.notify_all();
+            }, (size_t)weight);
+        release(1);  // one thread does all four
+        CHECK(until([&] { return order.size() == 4; }));
+        CHECK(order == (all ? std::vector<int>{0, 30, 20, 10} : std::vector<int>{0, 10, 20, 30}));
+        release(n);
+        CHECK(until([&] { return ended == n; }));
+        // later work on every thread it may have, and still something urgent begins
+        const int most = n < 2 ? 1 : n - std::max(1, n / 4);
+        int first = 0, done = 0;
+        {
+            std::unique_lock<std::mutex> lock(mutex);
+            open = let = 0;
+        }
+        for (int i = 0; i < n + 2; i++)
+            port::vk::StartLater([&] {
+                blocker();
+                std::lock_guard<std::mutex> lock(mutex);
+                done++;
+                changed.notify_all();
+            });
+        CHECK(until([&] { return open == most; }));
+        if (most < n) {
+            port::vk::StartWork([&] {
+                std::lock_guard<std::mutex> lock(mutex);
+                first = open;
+                changed.notify_all();
+            }, 1);
+            CHECK(until([&] { return first != 0; }));
+            CHECK(first == most);
+        }
+        release(1000);
+        CHECK(until([&] { return done == n + 2; }));
+        std::printf("compiler threads: %d, %d of them for what can wait; first of all %d, then %d\n", n, most, order.empty() ? -1 : order[0], order.size() < 2 ? -1 : order[1]);
+    }
+    port::vk::AllAtOnce(false);
+}
+#endif
+
 int main() {
+#ifdef MP4PORT_HAS_VULKAN
+    TestCompileOrder();
+#endif
     if (!MakeGlContext()) {
         std::printf("no OpenGL 4.5 context: skipped\n");
         return 0;

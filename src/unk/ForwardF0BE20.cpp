@@ -3,9 +3,9 @@
 // register as it is, like the original. Names are guesses.
 #include "types.h"
 
-struct Unused0F0BE20 {};
+struct Unused {};
 
-struct HandlerF0BE20 {
+struct Handler {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
@@ -21,22 +21,23 @@ struct HandlerF0BE20 {
     virtual void Notify(u32 id, void* what, u32 kind, void* state);  // 0x60
 };
 
-struct OwnerF0BE20 {
-    HandlerF0BE20* mHandler;  // 0x00
-    u32 mId;                  // 0x08
+struct Owner {
+    Handler* mHandler;  // 0x00
+    u32 mId;            // 0x08
     u8 _0C[0x88 - 0xC];
-    u8 mState[1];             // 0x88
+    u8 mState[1];       // 0x88
 };
 
-void UpdateF0BEB8(OwnerF0BE20* self, void* a1, void* what, Unused0F0BE20, void* a4, void* a5, void* a6,
-                  void* a7, void* a8, f32 f) __asm__("Fn_7100F0BEB8");
+void Update(Owner* self, void* a1, void* what, Unused, void* a4, void* a5, void* a6,
+            void* a7, void* a8, f32 f) __asm__("Fn_7100F0BEB8");
 
-void ForwardF0BE20(OwnerF0BE20* self, void* a1, void* what, Unused0F0BE20, f32 f, u32 kind, void* a5,
-                   void* a6, void* a7, void* a8, void* a9);  // 0x7100F0BE20
+void Forward(Owner* self, void* a1, void* what, Unused, f32 f, u32 kind, void* a5,
+             void* a6, void* a7, void* a8, void* a9)
+    __asm__("_Z13ForwardF0BE20P11OwnerF0BE20PvS1_13Unused0F0BE20fjS1_S1_S1_S1_S1_");  // 0x7100F0BE20
 
 // 0x7100F0BE20
-void ForwardF0BE20(OwnerF0BE20* self, void* a1, void* what, Unused0F0BE20, f32 f, u32 kind, void* a5,
-                   void* a6, void* a7, void* a8, void* a9) {
+void Forward(Owner* self, void* a1, void* what, Unused, f32 f, u32 kind, void* a5,
+             void* a6, void* a7, void* a8, void* a9) {
     self->mHandler->Notify(self->mId, what, kind, self->mState);
-    UpdateF0BEB8(self, a1, what, Unused0F0BE20{}, a5, a6, a7, a8, a9, f);
+    Update(self, a1, what, Unused{}, a5, a6, a7, a8, a9, f);
 }

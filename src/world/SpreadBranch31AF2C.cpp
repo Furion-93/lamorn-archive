@@ -39,8 +39,9 @@ struct Floats3 {
 AudioVec3 QuatRotate(const vec::Quat& q, const AudioVec3& v)
     __asm__("_Z10QuatRotateRK5QuatWRK5QVec3");                                   // 0x71001FC7D0
 AudioVec3 QuatAxisX(const vec::Quat& q) __asm__("_Z9QuatAxisXRK5QuatW");  // 0x710019CB74
-Matrix34 LookAt12CDEC(const AudioVec3* eye, const AudioVec3* target, const AudioVec3* up,
-                      f32 minLength);                     // 0x710012CDEC
+Matrix34 LookAt(const AudioVec3* eye, const AudioVec3* target, const AudioVec3* up,
+                f32 minLength)
+    __asm__("_Z12LookAt12CDECPK9AudioVec3S1_S1_f");                     // 0x710012CDEC
 void NormalizedSafe(AudioVec3* out, const AudioVec3* v);  // 0x7100438AC4
 
 Floats3 GetSideInFrame(EffectContext* ctx, PointArray* path)
@@ -178,7 +179,7 @@ static inline Side ChooseSide(BranchEffect* self, EffectContext* ctx, PointArray
     } else if (first.x == second.x && first.y == second.y && first.z == second.z) {
         side.mDir = {0.0f, 1.0f, 0.0f};
     } else {
-        Matrix34 m = LookAt12CDEC(&points[0], &points[1], &kUp, 1.9073486e-06f);
+        Matrix34 m = LookAt(&points[0], &points[1], &kUp, 1.9073486e-06f);
         side.mDir = {m.m[0][1], m.m[1][1], m.m[2][1]};
     }
     return side;

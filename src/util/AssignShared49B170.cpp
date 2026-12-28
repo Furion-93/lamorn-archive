@@ -3,14 +3,15 @@
 // code as CopyAssign08F240. Names are guesses.
 #include "util/SharedHandle.h"
 
-void DropShared49B288(SharedHandle* h) __asm__("fn_710049B288");  // 0x710049B288 (= DropSharedHandle8700CC)
+void DropShared(SharedHandle* h) __asm__("fn_710049B288");  // 0x710049B288 (= DropSharedHandle8700CC)
 
-SharedHandle* AssignShared49B170(SharedHandle* self, const SharedHandle* other);  // 0x710049B170
+SharedHandle* AssignShared(SharedHandle* self, const SharedHandle* other)
+    __asm__("_Z18AssignShared49B170P12SharedHandlePKS_");  // 0x710049B170
 
 // 0x710049B170
-SharedHandle* AssignShared49B170(SharedHandle* self, const SharedHandle* other) { // hot
+SharedHandle* AssignShared(SharedHandle* self, const SharedHandle* other) { // hot
     if (other->mControl != self->mControl) {
-        DropShared49B288(self);
+        DropShared(self);
         SharedControl* control = other->mControl;
         control->AddRef();
         void* object = other->mObject;

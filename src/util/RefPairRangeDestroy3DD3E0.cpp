@@ -9,7 +9,8 @@ struct RefPairItem3DD3E0 {
     u64 mUnk20;
 };
 
-void DestroyRefPairRange3DD3E0(RefPairItem3DD3E0* begin, RefPairItem3DD3E0* end);  // 0x71003DD3E0
+void DestroyRefPairRange3DD3E0(RefPairItem3DD3E0* begin, RefPairItem3DD3E0* end)
+    __asm__("_Z25DestroyRefPairRange3DD3E0P17RefPairItem3DD3E0S0_");  // 0x71003DD3E0
 
 // 0x71003DD3E0
 void DestroyRefPairRange3DD3E0(RefPairItem3DD3E0* begin, RefPairItem3DD3E0* end) {
@@ -22,7 +23,8 @@ void DestroyRefPairRange3DD3E0(RefPairItem3DD3E0* begin, RefPairItem3DD3E0* end)
     }
 }
 
-void DestroyRefPairRange3DD7F0(RefPairItem3DD3E0* begin, RefPairItem3DD3E0* end);  // 0x71003DD7F0
+void DestroyRefPairRange3DD7F0(RefPairItem3DD3E0* begin, RefPairItem3DD3E0* end)
+    __asm__("_Z25DestroyRefPairRange3DD7F0P17RefPairItem3DD3E0S0_");  // 0x71003DD7F0
 
 // 0x71003DD7F0
 void DestroyRefPairRange3DD7F0(RefPairItem3DD3E0* begin, RefPairItem3DD3E0* end) {
@@ -42,7 +44,8 @@ struct RefPairItemA5B010 {
     TRef<RefCounted> mSecond;  // 0x38
 };
 
-void DestroyRefPairRangeA5B010(RefPairItemA5B010* begin, RefPairItemA5B010* end) __asm__("Fn_7100A5B010");  // 0x7100A5B010
+void DestroyRefPairRangeA5B010(RefPairItemA5B010* begin, RefPairItemA5B010* end)
+    __asm__("Fn_7100A5B010");  // 0x7100A5B010
 
 // 0x7100A5B010
 void DestroyRefPairRangeA5B010(RefPairItemA5B010* begin, RefPairItemA5B010* end) {

@@ -6,23 +6,16 @@ struct LooseDataScope;
 void Fn_71004BC9B4(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71004BC9B4");
 void Fn_710087A3A0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710087A3A0");
 
-struct Blob1 {
-    u8 mData[1];
-};
-struct Blob208 {
-    u8 mData[208];
-};
-
 struct Props897584 {
-    u8 mPadUnk00[0x8];
-    Blob208 mUnk08;  // 0x08
-    Blob1 mUnkD8;  // 0xD8
+    u8 _00[0x8];
+    u8 mUnk08[0xD0];  // 0x08
+    u8 mUnkD8[0x1];   // 0xD8
 };
 
-void Fn_7100897584(Props897584* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100897584");
+void ReadProps897584(Props897584* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100897584");
 
 // 0x7100897584
-[[gnu::cold]] void Fn_7100897584(Props897584* p, CInputStream& in, const LooseDataScope& scope) {  // hot 2
+[[gnu::cold]] void ReadProps897584(Props897584* p, CInputStream& in, const LooseDataScope& scope) {  // hot 2
 #pragma nounroll
     for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
         u32 id = in.ReadLong();  // count 1000

@@ -4,12 +4,12 @@
 
 extern const u32 kParamDefault;  // 0x71013CE3C0, returned for a missing name
 
-struct Params1302378 {
+struct Params {
     u8 unk00[0x18];
     u32 mId;  // 0x18
 };
 
-struct Entity1302378 {
+struct Entity {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();      // called on the owner, result not used
@@ -28,20 +28,20 @@ struct Entity1302378 {
     u32 mHandle;   // 0x18
     u8 mFlags;     // 0x1C
     u8 unk1D[3];
-    Params1302378* mParams;  // 0x20
+    Params* mParams;  // 0x20
 };
 
-struct Slot1302378 {
-    Entity1302378* mEntity;
+struct Slot {
+    Entity* mEntity;
     u64 unk08;
 };
 
-struct World1302378 {
+struct World {
     u8 unk00[0x570160];
-    Slot1302378 mSlots[1];  // 0x570160, indexed by handle & 0x1FFFF
+    Slot mSlots[1];  // 0x570160, indexed by handle & 0x1FFFF
 };
 
-struct Self1302378 {
+struct Self {
     u8 unk00[0x90];
     bool mReady;     // 0x90
     u8 unk91[0xDC - 0x91];
@@ -50,18 +50,21 @@ struct Self1302378 {
     u32 mTarget;     // 0x108
 };
 
+bool LinkedReady(Self* self, World* world)
+    __asm__("_Z18LinkedReady1302378P11Self1302378P12World1302378");
+
 // 0x7101302378
-bool LinkedReady1302378(Self1302378* self, World1302378* world) {  // hot
-    Slot1302378* slots = world->mSlots;
+bool LinkedReady(Self* self, World* world) {  // hot
+    Slot* slots = world->mSlots;
     u32 handle = self->mTarget;
     if (handle != 0xFFFFFFFF) {
-        Entity1302378* e = slots[handle & 0x1FFFF].mEntity;
+        Entity* e = slots[handle & 0x1FFFF].mEntity;
         if (e && e->mHandle == handle && (e->mFlags & 6) == 2 && e->GetTypeId() == 0xE5F0B0FD) {
             if ((e->mFlags & 0xF8) != 0xD8)
                 return false;
-            Entity1302378* owner = slots[self->mOwner & 0x1FFFF].mEntity;
+            Entity* owner = slots[self->mOwner & 0x1FFFF].mEntity;
             owner->Unk10();
-            Params1302378* params = owner->mParams;
+            Params* params = owner->mParams;
             const u32* id = params ? &params->mId : &kParamDefault;
             if (!e->Accepts(*id))
                 return false;

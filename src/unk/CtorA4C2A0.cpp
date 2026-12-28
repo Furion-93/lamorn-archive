@@ -4,8 +4,8 @@
 #include "util/SharedHandle.h"
 
 // a SharedHandle whose destructor is the copy at 0x710027AE84
-struct HandleA4C2A0 {
-    HandleA4C2A0(const HandleA4C2A0& other) {
+struct Handle {
+    Handle(const Handle& other) {
         SharedControl* control = other.mControl;
         SpinLock* lock = &control->mLock;
         for (s32 i = 0;; i++) {
@@ -31,20 +31,20 @@ struct HandleA4C2A0 {
         mControl = control;
         mObject = other.mObject;
     }
-    ~HandleA4C2A0() __asm__("Fn_710027AE84");
+    ~Handle() __asm__("Fn_710027AE84");
 
     SharedControl* mControl;
     void* mObject;
 };
 
-void InitBaseA4C2A0(void* self, void* a, void* b, HandleA4C2A0 handle, u32 flags) __asm__("Fn_71009296C0");
-void RegisterA4C2A0(void* self) __asm__("Fn_7100EB01EC");
+void InitBase(void* self, void* a, void* b, Handle handle, u32 flags) __asm__("Fn_71009296C0");
+void Register(void* self) __asm__("Fn_7100EB01EC");
 extern u8 vt_710180A228[] __asm__("g_710180A228");
 
-void InitA4C2A0(void** self, void* a, const HandleA4C2A0& handle, void* b, u32 flags) __asm__("fn_7100A4C2A0");
+void InitA4C2A0(void** self, void* a, const Handle& handle, void* b, u32 flags) __asm__("fn_7100A4C2A0");
 // 0x7100A4C2A0
-void InitA4C2A0(void** self, void* a, const HandleA4C2A0& handle, void* b, u32 flags) {  // hot
-    InitBaseA4C2A0(self, a, b, handle, flags);  // inline HandleA4C2A0
+void InitA4C2A0(void** self, void* a, const Handle& handle, void* b, u32 flags) {  // hot
+    InitBase(self, a, b, handle, flags);  // inline Handle
     *self = vt_710180A228;
-    RegisterA4C2A0(self);
+    Register(self);
 }

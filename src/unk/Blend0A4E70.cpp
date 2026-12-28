@@ -2,16 +2,16 @@
 // both old ones, 2 per-pair maximum, 3 accumulate. Names are guesses.
 #include "types.h"
 
-struct Pairs0A4E70 {
+struct Pairs {
     f32 v0, w0;
     f32 v1, w1;
 };
 
-void Merge0A4E70(Pairs0A4E70* a, const Pairs0A4E70* b, s32 mode);  // 0x71000A4E70
+void Merge(Pairs* a, const Pairs* b, s32 mode) __asm__("_Z11Merge0A4E70P11Pairs0A4E70PKS_i");  // 0x71000A4E70
 
 // m: the original branches to the ret of the accumulate path instead of a ret after the copy.
 // 0x71000A4E70
-void Merge0A4E70(Pairs0A4E70* a, const Pairs0A4E70* b, s32 mode) {  // hot
+void Merge(Pairs* a, const Pairs* b, s32 mode) {  // hot
     if (mode == 3) {
         a->v0 = b->v0 + a->v0;
         a->w0 = b->w0 * b->v0 + a->w0;

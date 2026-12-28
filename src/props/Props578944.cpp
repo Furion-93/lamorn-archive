@@ -4,7 +4,7 @@
 #include "stream/ReadHot.h"
 
 AllocSize Fn_7100578B10(CInputStream& in) __asm__("Fn_7100578B10");
-AllocSize Fn_MeasureProperties578CC4(CInputStream& in) __asm__("_Z23MeasureProperties578CC4R12CInputStream");
+AllocSize MeasureProperties578CC4(CInputStream& in) __asm__("_Z23MeasureProperties578CC4R12CInputStream");
 
 AllocSize MeasureProps578944(CInputStream& in);
 
@@ -18,7 +18,7 @@ AllocSize MeasureProps578944(CInputStream& in) {
         u16 size = ReadShortHot(in);
         switch (id) {
         case 0x75F771C1:
-            r = Fn_MeasureProperties578CC4(in);
+            r = MeasureProperties578CC4(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold

@@ -6,7 +6,7 @@ struct Vec3B762C {
 };
 
 // ---- a value from the source the mode selects
-class SourceB2FEC {
+class Source {
 public:
     virtual void Unk00();
     virtual void Unk08();
@@ -16,12 +16,12 @@ public:
 };
 struct ObjB2FEC {
     u8 unk00[0x18];
-    s32 mMode;              // 0x18
+    s32 mMode;         // 0x18
     u8 unk1C[0x44];
-    SourceB2FEC* mSourceA;  // 0x60, modes 1-3
+    Source* mSourceA;  // 0x60, modes 1-3
     u8 unk68[8];
     struct {
-        SourceB2FEC* mSource;
+        Source* mSource;
     } mB;                   // 0x70, mode 4
 };
 
@@ -29,7 +29,7 @@ Vec3B762C GetB2FEC(ObjB2FEC* self, float t) __asm__("fn_71012B2FEC");
 // 0x71012B2FEC
 Vec3B762C GetB2FEC(ObjB2FEC* self, float t) {  // hot
     Vec3B762C r = {0.0f, 0.0f, 0.0f};
-    SourceB2FEC* src;
+    Source* src;
     if ((u32)(self->mMode - 1) < 3) {
         src = self->mSourceA;
     } else {

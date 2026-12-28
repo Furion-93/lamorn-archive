@@ -4,12 +4,11 @@
 #include "stream/ReadHot.h"
 
 AllocSize Fn_7100773CDC(CInputStream& in) __asm__("Fn_7100773CDC");
-AllocSize Fn_MeasureValueDescs(CInputStream& in) __asm__("_Z17MeasureValueDescsR12CInputStream");
 
-AllocSize Fn_7100CB8A64(CInputStream& in) __asm__("Fn_7100CB8A64");
+AllocSize MeasurePropsCB8A64(CInputStream& in) __asm__("Fn_7100CB8A64");
 
 // 0x7100CB8A64
-[[gnu::cold]] AllocSize Fn_7100CB8A64(CInputStream& in) {  // hot 10
+[[gnu::cold]] AllocSize MeasurePropsCB8A64(CInputStream& in) {  // hot 10
     AllocSize acc = {1, 0};
     AllocSize r;
 #pragma nounroll
@@ -25,24 +24,21 @@ AllocSize Fn_7100CB8A64(CInputStream& in) __asm__("Fn_7100CB8A64");
             }
             break;  // count 64
         case 0x05EA7BC8:
-            r = Fn_MeasureValueDescs(in);  // count 1000
+            r = MeasureCurve(in);  // count 1000
             if (r.mSize != 0) {  // count 1000
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+                acc.Add(r);  // fold  // cold
             }
             break;  // count 1000
         case 0x841BD0F1:
-            r = Fn_MeasureValueDescs(in);  // count 1000
+            r = MeasureCurve(in);  // count 1000
             if (r.mSize != 0) {  // count 1000
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+                acc.Add(r);  // fold  // cold
             }
             break;  // count 1000
         case 0x65557E4F:
-            r = Fn_MeasureValueDescs(in);  // count 999
+            r = MeasureCurve(in);  // count 999
             if (r.mSize != 0) {  // count 999
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+                acc.Add(r);  // fold  // cold
             }
             break;  // count 999
         default:

@@ -3,20 +3,14 @@
 #include "stream/ReadHot.h"
 
 struct LooseDataScope;
-void Fn_ReadProps9D9508(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("_Z15ReadProps9D9508P11Props9D9508R12CInputStream");
-
-struct Blob1 {
-    u8 mData[1];
-};
-struct Blob96 {
-    u8 mData[96];
-};
+void ReadProps9D9508(void* out, CInputStream& in, const LooseDataScope& scope)
+    __asm__("_Z15ReadProps9D9508P11Props9D9508R12CInputStream");
 
 struct Props9D9404 {
-    Blob96 mUnk00;  // 0x00
-    Blob96 mUnk60;  // 0x60
-    Blob96 mUnkC0;  // 0xC0
-    Blob1 mUnk120;  // 0x120
+    u8 mUnk00[0x60];  // 0x00
+    u8 mUnk60[0x60];  // 0x60
+    u8 mUnkC0[0x60];  // 0xC0
+    u8 mUnk120[0x1];  // 0x120
 };
 
 void ReadProps9D9404(Props9D9404* p, CInputStream& in, const LooseDataScope& scope);
@@ -29,16 +23,16 @@ void ReadProps9D9404(Props9D9404* p, CInputStream& in, const LooseDataScope& sco
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0x72B64732:
-            Fn_ReadProps9D9508(&p->mUnk60, in, scope);  // count 10000
+            ReadProps9D9508(&p->mUnk60, in, scope);  // count 10000
             break;  // count 10000
         case 0xBC442E87:
-            Fn_ReadProps9D9508(&p->mUnkC0, in, scope);  // count 10000
+            ReadProps9D9508(&p->mUnkC0, in, scope);  // count 10000
             break;  // count 10000
         case 0xAB16927A:
-            Fn_ReadProps9D9508(&p->mUnk00, in, scope);  // count 10000
+            ReadProps9D9508(&p->mUnk00, in, scope);  // count 10000
             break;  // count 10000
         case 0x0F8D64C6:
-            Fn_ReadProps9D9508(&p->mUnk120, in, scope);  // count 10000
+            ReadProps9D9508(&p->mUnk120, in, scope);  // count 10000
             break;  // count 10000
         default:
             in.Skip(size);  // cold

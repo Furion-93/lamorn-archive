@@ -1,5 +1,8 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/Opaque.h"
+#include "unk/ParamSet.h"
+#include "game/EntityLookup.h"
 #include "util/RawMemory.h"
 
 u64 Fn_710004E040(void*, void*, u64) __asm__("Fn_710004E040");
@@ -21,90 +24,72 @@ struct Arg1_4DF20 {
     u64 mUnkE0;  // 0xE0
 };
 
-u64 Fn_710004DF20(Obj4DF20* self, Arg1_4DF20* a1) __asm__("Fn_710004DF20");
+void Fn_710004DF20(Obj4DF20* self, Arg1_4DF20* a1) __asm__("Fn_710004DF20");
 
 // 0x710004DF20
-u64 Fn_710004DF20(Obj4DF20* self, Arg1_4DF20* a1) {
-    u64 v0 = self->mUnk18;
-    u32 v1 = self->mUnk2C;
-    u32 v2 = At<u8>(v0, 0xA);
-    u64 m21;
-    u64 m19;
-    if (v1 != v2) {
-        u32 m10;
-        u64 m9;
-        u64 m7;
-        if (v2 == 0) {
-            u64 v3 = (u64)(s16)self->mUnk30;  // count 400
-            u64 m6;  // count 400
-            if ((u64)(v3 + 1) == 0) {  // count 400
-                m6 = v0;
-            } else {  // count 400
-                u64 v4 = a1->mUnkE0;
-                u8* t0 = (u8*)((u64)(v4 + (v3 << 4)));
-                u8* v5 = At<u8*>(t0, 0x8);
-                if (!(At<u8*>(v5, 0) != (u8*)self)) {
-                    At<u64>(v5, 0) = self->mUnk10;
+void Fn_710004DF20(Obj4DF20* self, Arg1_4DF20* a1) {  // hot
+    u64 node = self->mUnk18;
+    u32 kind = self->mUnk2C;
+    u32 wanted = At<u8>(node, 0xA);
+    u64 last;
+    if (kind != wanted) {
+        u32 id;
+        u64 cur;
+        if (wanted == 0) {
+            u64 index = (u64)(s16)self->mUnk30;  // warm 10
+            if (index + 1 == 0) {  // warm 10
+                cur = node;  // warm 1
+                id = Opaque((u32)0xFFFF);  // warm 1
+            } else {  // warm 10
+                u64 lists = a1->mUnkE0;  // warm 10
+                u8* entry = (u8*)(lists + (index << 4));  // warm 10
+                u8* list = At<u8*>(entry, 0x8);  // warm 10
+                if (At<u8*>(list, 0) == (u8*)self) {  // warm 10
+                    At<u64>(list, 0) = self->mUnk10;  // warm 10
                 }
-                if (!(At<u8*>(v5, 0x8) != (u8*)self)) {
-                    At<u64>(v5, 0x8) = self->mUnk08;
+                if (At<u8*>(list, 0x8) == (u8*)self) {  // warm 10
+                    At<u64>(list, 0x8) = self->mUnk08;
                 }
-                At<void*>(v5, 0x10) = At<u8*>(v5, 0x10) - 1;
-                u8* v11 = (u8*)self->mUnk08;
-                if (v11 != 0) {
-                    At<u64>(v11, 0x10) = self->mUnk10;
+                At<void*>(list, 0x10) = At<u8*>(list, 0x10) - 1;  // warm 10
+                u8* prev = (u8*)self->mUnk08;  // warm 10
+                if (prev != 0) {  // warm 10
+                    At<u64>(prev, 0x10) = self->mUnk10;  // warm 10
                 }
-                u8* v13 = (u8*)self->mUnk10;
-                if (v13 != 0) {
-                    At<u64>(v13, 0x8) = self->mUnk08;
+                u8* next = (u8*)self->mUnk10;  // warm 10
+                if (next != 0) {  // warm 10
+                    At<u64>(next, 0x8) = self->mUnk08;  // warm 10
                 }
-                self->mUnk08 = 0;
-                self->mUnk10 = 0;
-                u64 v15 = self->mUnk18;
-                self->mUnk30 = 0xFFFF;
-                m6 = v15;
+                self->mUnk08 = 0;  // warm 10
+                self->mUnk10 = 0;  // warm 10
+                u64 now = self->mUnk18;  // warm 10
+                self->mUnk30 = 0xFFFF;  // warm 10
+                cur = now;  // warm 10
+                id = 0xFFFF;  // warm 10
             }
-            m10 = 0xFFFF;  // count 400
-            m9 = m6;  // count 400
-            m7 = (u64)self;  // count 400
         } else {
-            u64 r0 = Fn_710004E040(a1, self, (u64)At<u16>(v0, 0x8));
-            u64 v17 = self->mUnk18;
-            m10 = At<u16>(v17, 0x8);
-            m9 = v17;
-            m7 = r0;
+            Fn_710004E040(a1, self, (u64)At<u16>(node, 0x8));
+            u64 now = self->mUnk18;
+            id = At<u16>(now, 0x8);
+            cur = now;
         }
-        self->mUnk2E = (u16)m10;
-        self->mUnk2C = (u8)At<u8>(m9, 0xA);
-        m21 = m9;
-        m19 = m7;
+        self->mUnk2E = (u16)id;
+        self->mUnk2C = (u8)At<u8>(cur, 0xA);
+        last = cur;
     } else {
-        u64 m17;
-        u64 m15;
-        if (v1 == 0) {
-            m17 = v0;
-            m15 = (u64)self;
+        if (kind == 0) {
+            last = node;
         } else {
-            u32 v20 = self->mUnk2E;
-            u32 v21 = At<u16>(v0, 0x8);
-            u64 m13;
-            u64 m11;
-            if (v20 != v21) {
-                u64 r1 = Fn_710004E040(a1, self, (u64)v21);
-                u64 v22 = self->mUnk18;
-                self->mUnk2E = (u16)At<u16>(v22, 0x8);
-                m13 = v22;
-                m11 = r1;
+            u32 ownId = self->mUnk2E;
+            u32 newId = At<u16>(node, 0x8);
+            if (ownId != newId) {
+                Fn_710004E040(a1, self, (u64)newId);  // cold
+                u64 now = self->mUnk18;  // cold
+                self->mUnk2E = (u16)At<u16>(now, 0x8);  // cold
+                last = now;  // cold
             } else {
-                m13 = v0;
-                m11 = (u64)self;
+                last = node;
             }
-            m17 = m13;
-            m15 = m11;
         }
-        m21 = m17;
-        m19 = m15;
     }
-    self->mUnk2D = (u8)At<u8>(m21, 0xB);
-    return m19;
+    self->mUnk2D = (u8)At<u8>(last, 0xB);
 }

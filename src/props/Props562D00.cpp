@@ -5,31 +5,24 @@
 struct LooseDataScope;
 void Fn_7100562FF0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100562FF0");
 
-struct Blob1 {
-    u8 mData[1];
-};
-struct Blob80 {
-    u8 mData[80];
-};
-
 struct Props562D00 {
-    Blob80 mUnk00;  // 0x00
-    Blob80 mUnk50;  // 0x50
-    Blob80 mUnkA0;  // 0xA0
-    Blob80 mUnkF0;  // 0xF0
-    Blob80 mUnk140;  // 0x140
-    Blob80 mUnk190;  // 0x190
-    Blob80 mUnk1E0;  // 0x1E0
-    Blob80 mUnk230;  // 0x230
-    Blob80 mUnk280;  // 0x280
-    Blob80 mUnk2D0;  // 0x2D0
-    Blob1 mUnk320;  // 0x320
+    u8 mUnk00[0x50];   // 0x00
+    u8 mUnk50[0x50];   // 0x50
+    u8 mUnkA0[0x50];   // 0xA0
+    u8 mUnkF0[0x50];   // 0xF0
+    u8 mUnk140[0x50];  // 0x140
+    u8 mUnk190[0x50];  // 0x190
+    u8 mUnk1E0[0x50];  // 0x1E0
+    u8 mUnk230[0x50];  // 0x230
+    u8 mUnk280[0x50];  // 0x280
+    u8 mUnk2D0[0x50];  // 0x2D0
+    u8 mUnk320[0x1];   // 0x320
 };
 
-void Fn_7100562D00(Props562D00* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100562D00");
+void ReadProps562D00(Props562D00* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100562D00");
 
 // 0x7100562D00
-void Fn_7100562D00(Props562D00* p, CInputStream& in, const LooseDataScope& scope) {
+void ReadProps562D00(Props562D00* p, CInputStream& in, const LooseDataScope& scope) {
 #pragma nounroll
     for (u32 count = in.ReadShortInline(); count != 0; count--) {  // inline ReadShortInline
         u32 id = ReadLongHot(in);

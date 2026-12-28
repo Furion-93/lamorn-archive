@@ -425,32 +425,33 @@ void ReserveTaggedShared43DE5C(TaggedSharedVector* vec, u64 cap);  // 0x710043DE
     vec->mCapacity = (s32)cap;
 }
 
-struct SharedItem4A5F6C {
+struct SharedItem {
     u64 mUnk00;
     u32 mUnk08;
     TSharedPtr<void> mRef;  // 0x10
 };
 
-void ReserveSharedItems4A5F6C(PolicyVector<SharedItem4A5F6C, HeapPolicy>* vec, u64 cap);  // 0x71004A5F6C
+void ReserveSharedItems(PolicyVector<SharedItem, HeapPolicy>* vec, u64 cap)
+    __asm__("_Z24ReserveSharedItems4A5F6CP12PolicyVectorI16SharedItem4A5F6C10HeapPolicyEm");  // 0x71004A5F6C
 
 // M: the release loop keeps the Destroy call inline (the original moves it behind the loop)
 // 0x71004A5F6C
-[[gnu::cold]] void ReserveSharedItems4A5F6C(PolicyVector<SharedItem4A5F6C, HeapPolicy>* vec, u64 cap) {  // hot 100000
+[[gnu::cold]] void ReserveSharedItems(PolicyVector<SharedItem, HeapPolicy>* vec, u64 cap) {  // hot 100000
     if (cap <= (u64)(s64)vec->mCapacity)
         return;
-    u64 bytes = cap * sizeof(SharedItem4A5F6C);
-    SharedItem4A5F6C* data;
+    u64 bytes = cap * sizeof(SharedItem);
+    SharedItem* data;
     if (bytes) {
-        data = (SharedItem4A5F6C*)operator new[](bytes, "NA(0)", nullptr);
+        data = (SharedItem*)operator new[](bytes, "NA(0)", nullptr);
     } else {
         data = nullptr;  // cold
         __asm__ volatile("");  // cold
     }
-    SharedItem4A5F6C* old = vec->mData;
+    SharedItem* old = vec->mData;
     if (vec->mCount != 0) {
-        SharedItem4A5F6C* dst = data;  // cold
+        SharedItem* dst = data;  // cold
 #pragma nounroll
-        for (SharedItem4A5F6C *src = old, *end = old + vec->mCount; src != end; ++src, ++dst) {  // cold
+        for (SharedItem *src = old, *end = old + vec->mCount; src != end; ++src, ++dst) {  // cold
             u64 a = src->mUnk00;  // cold
             dst->mUnk08 = src->mUnk08;  // cold
             dst->mUnk00 = a;  // cold
@@ -459,7 +460,7 @@ void ReserveSharedItems4A5F6C(PolicyVector<SharedItem4A5F6C, HeapPolicy>* vec, u
         old = vec->mData;  // cold
         if (vec->mCount != 0) {  // cold
 #pragma nounroll
-            for (SharedItem4A5F6C *it = old, *e = old + vec->mCount; it != e; ++it) {  // cold
+            for (SharedItem *it = old, *e = old + vec->mCount; it != e; ++it) {  // cold
                 if (__atomic_sub_fetch(&it->mRef.mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // cold
                     it->mRef.mOwner->Destroy();  // cold
             }  // cold
@@ -1865,7 +1866,7 @@ void ReserveSharedPtrRegistry(u64 cap) {
     vec->mCapacity = (s32)cap;
 }
 
-class CountedObject53FA7C {
+class CountedObject {
 public:
     virtual void Unk00();
     virtual void Destroy();  // +0x08, called when the last reference goes away
@@ -1873,11 +1874,11 @@ public:
 };
 
 // nullable counted reference: moving steals, the destructor drops the reference
-struct CountedPtr53FA7C {
-    CountedObject53FA7C* mPtr;
-    CountedPtr53FA7C(CountedPtr53FA7C&& o) : mPtr(o.mPtr) { o.mPtr = nullptr; }
-    ~CountedPtr53FA7C() {
-        if (CountedObject53FA7C* p = mPtr) {
+struct CountedPtr {
+    CountedObject* mPtr;
+    CountedPtr(CountedPtr&& o) : mPtr(o.mPtr) { o.mPtr = nullptr; }
+    ~CountedPtr() {
+        if (CountedObject* p = mPtr) {
             if (__atomic_sub_fetch(&p->mRefCount, 1, __ATOMIC_SEQ_CST) == 0)
                 p->Destroy();
             mPtr = nullptr;
@@ -1885,30 +1886,31 @@ struct CountedPtr53FA7C {
     }
 };
 
-void ReserveCountedPtrs53FA7C(PolicyVector<CountedPtr53FA7C, HeapUncheckedPolicy>* vec, u64 cap);  // 0x710053FA7C
+void ReserveCountedPtrs(PolicyVector<CountedPtr, HeapUncheckedPolicy>* vec, u64 cap)
+    __asm__("_Z24ReserveCountedPtrs53FA7CP12PolicyVectorI16CountedPtr53FA7C19HeapUncheckedPolicyEm");  // 0x710053FA7C
 
 // M: the original keeps the old buffer in x22 and lays the release loop out differently
 // 0x710053FA7C
-void ReserveCountedPtrs53FA7C(PolicyVector<CountedPtr53FA7C, HeapUncheckedPolicy>* vec, u64 cap) {  // hot
+void ReserveCountedPtrs(PolicyVector<CountedPtr, HeapUncheckedPolicy>* vec, u64 cap) {  // hot
     if (cap <= (u64)(s64)vec->mCapacity)
         return;
-    CountedPtr53FA7C* data = vec->Allocate(cap);
-    CountedPtr53FA7C* old = vec->mData;
+    CountedPtr* data = vec->Allocate(cap);
+    CountedPtr* old = vec->mData;
     if (vec->mCount != 0) {
-        CountedPtr53FA7C* src = old;  // warm 400
-        CountedPtr53FA7C* dst = data;  // warm 400
+        CountedPtr* src = old;  // warm 400
+        CountedPtr* dst = data;  // warm 400
 #pragma nounroll
-        for (s64 left = vec->mCount * (s32)sizeof(CountedPtr53FA7C); left != 0; left -= sizeof(CountedPtr53FA7C))  // warm 400
+        for (s64 left = vec->mCount * (s32)sizeof(CountedPtr); left != 0; left -= sizeof(CountedPtr))  // warm 400
         {
-            CountedObject53FA7C* p = src->mPtr;  // warm 400
+            CountedObject* p = src->mPtr;  // warm 400
             (src++)->mPtr = nullptr;  // warm 400
             (dst++)->mPtr = p;  // warm 400
         }
         old = vec->mData;  // warm 400
         if (vec->mCount != 0) {  // warm 400
 #pragma nounroll
-            for (CountedPtr53FA7C* e = old + vec->mCount; old != e; ++old) {  // warm 400
-                if (CountedObject53FA7C* p = old->mPtr) {  // warm 400
+            for (CountedPtr* e = old + vec->mCount; old != e; ++old) {  // warm 400
+                if (CountedObject* p = old->mPtr) {  // warm 400
                     if (__atomic_sub_fetch(&p->mRefCount, 1, __ATOMIC_SEQ_CST) == 0)  // warm 400
                         p->Destroy();  // cold
                     old->mPtr = nullptr;  // warm 400
@@ -1925,38 +1927,39 @@ void ReserveCountedPtrs53FA7C(PolicyVector<CountedPtr53FA7C, HeapUncheckedPolicy
 #include "res/AppResources.h"
 
 // an AppResUnk90 and a word, both moved out (the source is left empty)
-struct MovedRes830C78 {
+struct MovedRes {
     AppResUnk90 mRes;  // 0x00
     u64 mWord;         // 0x10
 };
 
-struct MovedResArray830C78 {
+struct MovedResArray {
     s32 mCount;
     s32 mCapacity;
-    MovedRes830C78* mData;
+    MovedRes* mData;
 };
 
-void ReserveMovedRes830C78(MovedResArray830C78* a, u64 count);  // 0x7100830C78
+void ReserveMovedRes(MovedResArray* a, u64 count)
+    __asm__("_Z21ReserveMovedRes830C78P19MovedResArray830C78m");  // 0x7100830C78
 
 // m: the original keeps the old buffer in x22 from the start (clang uses x0 on the hot path)
 // 0x7100830C78
-[[gnu::cold]] void ReserveMovedRes830C78(MovedResArray830C78* a, u64 count) {  // hot
+[[gnu::cold]] void ReserveMovedRes(MovedResArray* a, u64 count) {  // hot
     if ((u64)a->mCapacity >= count)
         return;
-    u64 bytes = count * sizeof(MovedRes830C78);
-    MovedRes830C78* data = bytes ? (MovedRes830C78*)operator new[](bytes, "NA(0)", nullptr) : nullptr;
-    MovedRes830C78* old = a->mData;
+    u64 bytes = count * sizeof(MovedRes);
+    MovedRes* data = bytes ? (MovedRes*)operator new[](bytes, "NA(0)", nullptr) : nullptr;
+    MovedRes* old = a->mData;
     if (a->mCount != 0) {
-        MovedRes830C78* end = old + a->mCount;  // warm 300
-        MovedRes830C78* dst = data;  // warm 300
+        MovedRes* end = old + a->mCount;  // warm 300
+        MovedRes* dst = data;  // warm 300
 #pragma nounroll
         do {
-            void* p = old->mRes.mUnk00;  // warm 300
-            old->mRes.mUnk00 = nullptr;  // warm 300
-            dst->mRes.mUnk00 = p;  // warm 300
-            u8 b = old->mRes.mUnk08;  // warm 300
-            old->mRes.mUnk08 = 0;  // warm 300
-            dst->mRes.mUnk08 = b;  // warm 300
+            void* p = old->mRes.mObj;  // warm 300
+            old->mRes.mObj = nullptr;  // warm 300
+            dst->mRes.mObj = p;  // warm 300
+            u8 b = old->mRes.mLocked;  // warm 300
+            old->mRes.mLocked = 0;  // warm 300
+            dst->mRes.mLocked = b;  // warm 300
             u64 w = old->mWord;  // warm 300
             old->mWord = 0;  // warm 300
             dst->mWord = w;  // warm 300
@@ -1966,7 +1969,7 @@ void ReserveMovedRes830C78(MovedResArray830C78* a, u64 count);  // 0x7100830C78
         old = a->mData;  // warm 300
         if (a->mCount != 0) {  // warm 300
 #pragma nounroll
-            for (s64 left = a->mCount * (s32)sizeof(MovedRes830C78); left != 0; left -= sizeof(MovedRes830C78))  // warm 300
+            for (s64 left = a->mCount * (s32)sizeof(MovedRes); left != 0; left -= sizeof(MovedRes))  // warm 300
                 (old++)->mRes.~AppResUnk90();  // warm 300
             old = a->mData;  // warm 300
         }
@@ -1977,29 +1980,30 @@ void ReserveMovedRes830C78(MovedResArray830C78* a, u64 count);  // 0x7100830C78
 }
 
 // a pointer that may own its object: moving hands the ownership over, the destructor deletes an owned one
-struct MaybeOwned88F0D4 {
+struct MaybeOwned {
     u8 mOwned;              // 0x00
     OwnedVirtual* mPtr;     // 0x08
 };
 
-struct MaybeOwnedArray88F0D4 {
+struct MaybeOwnedArray {
     s32 mCount;
     s32 mCapacity;
-    MaybeOwned88F0D4* mData;
+    MaybeOwned* mData;
 };
 
-void ReserveMaybeOwned88F0D4(MaybeOwnedArray88F0D4* a, u64 count);  // 0x710088F0D4
+void ReserveMaybeOwned88F0D4(MaybeOwnedArray* a, u64 count)
+    __asm__("_Z23ReserveMaybeOwned88F0D4P21MaybeOwnedArray88F0D4m");  // 0x710088F0D4
 
 // 0x710088F0D4
-void ReserveMaybeOwned88F0D4(MaybeOwnedArray88F0D4* a, u64 count) {  // hot 100000
+void ReserveMaybeOwned88F0D4(MaybeOwnedArray* a, u64 count) {  // hot 100000
     if ((u64)a->mCapacity >= count)
         return;
-    u64 bytes = count * sizeof(MaybeOwned88F0D4);
-    MaybeOwned88F0D4* data = bytes ? (MaybeOwned88F0D4*)operator new[](bytes, "NA(0)", nullptr) : nullptr;
-    MaybeOwned88F0D4* old = a->mData;
+    u64 bytes = count * sizeof(MaybeOwned);
+    MaybeOwned* data = bytes ? (MaybeOwned*)operator new[](bytes, "NA(0)", nullptr) : nullptr;
+    MaybeOwned* old = a->mData;
     if (a->mCount != 0) {
-        MaybeOwned88F0D4* end = old + a->mCount;  // warm 10
-        MaybeOwned88F0D4* dst = data;  // warm 10
+        MaybeOwned* end = old + a->mCount;  // warm 10
+        MaybeOwned* dst = data;  // warm 10
 #pragma nounroll
         do {
             dst->mOwned = old->mOwned;  // warm 10
@@ -2011,7 +2015,7 @@ void ReserveMaybeOwned88F0D4(MaybeOwnedArray88F0D4* a, u64 count) {  // hot 1000
         old = a->mData;  // warm 10
         if (a->mCount != 0) {  // warm 10
 #pragma nounroll
-            for (s64 left = a->mCount * (s32)sizeof(MaybeOwned88F0D4); left != 0; left -= sizeof(MaybeOwned88F0D4)) {
+            for (s64 left = a->mCount * (s32)sizeof(MaybeOwned); left != 0; left -= sizeof(MaybeOwned)) {
                 if (old->mOwned && old->mPtr)  // warm 10
                     old->mPtr->Delete();  // warm 10
                 ++old;  // warm 10
@@ -2025,23 +2029,25 @@ void ReserveMaybeOwned88F0D4(MaybeOwnedArray88F0D4* a, u64 count) {  // hot 1000
 }
 
 // {u32, u32, heap block} element: moving steals the whole element, the destructor frees the block
-struct OwnedBlockPair44D80C {
+struct OwnedBlockPair {
     u32 mUnk00;
     u32 mUnk04;
     void* mBlock;  // 0x08
-    OwnedBlockPair44D80C(OwnedBlockPair44D80C&& o) : mUnk00(o.mUnk00), mUnk04(o.mUnk04), mBlock(o.mBlock) {
+    OwnedBlockPair(OwnedBlockPair&& o) : mUnk00(o.mUnk00), mUnk04(o.mUnk04), mBlock(o.mBlock) {
         o.mUnk00 = 0;
         o.mUnk04 = 0;
         o.mBlock = nullptr;
     }
-    ~OwnedBlockPair44D80C() { Free(mBlock); }
+    ~OwnedBlockPair() { Free(mBlock); }
 };
 
-void ReserveOwnedBlockPairs44D80C(PolicyVector<OwnedBlockPair44D80C, HeapUncheckedPolicy>* vec, u64 cap);  // 0x710044D80C
+void ReserveOwnedBlockPairs(PolicyVector<OwnedBlockPair, HeapUncheckedPolicy>* vec, u64 cap)
+    // 0x710044D80C
+    __asm__("_Z28ReserveOwnedBlockPairs44D80CP12PolicyVectorI20OwnedBlockPair44D80C19HeapUncheckedPolicyEm");
 
 // 0x710044D80C
-void ReserveOwnedBlockPairs44D80C(PolicyVector<OwnedBlockPair44D80C, HeapUncheckedPolicy>* vec, u64 cap) {
-    typedef OwnedBlockPair44D80C T;
+void ReserveOwnedBlockPairs(PolicyVector<OwnedBlockPair, HeapUncheckedPolicy>* vec, u64 cap) {
+    typedef OwnedBlockPair T;
     if (cap <= (u64)(s64)vec->mCapacity)
         return;  // hot
     T* data = vec->Allocate(cap);
@@ -2070,29 +2076,30 @@ void ReserveOwnedBlockPairs44D80C(PolicyVector<OwnedBlockPair44D80C, HeapUncheck
 void CopyBytes(void* dst, const void* src, size_t size) __asm__("memcpy");
 
 // {key, optional 48-byte block} element; the block is copied with a real memcpy
-struct OptBlock272520 {
+struct OptBlock {
     u8 mBlock[0x30];
     u8 mHasBlock;  // 0x30
     u8 pad31[7];
-    OptBlock272520(OptBlock272520&& o) {
+    OptBlock(OptBlock&& o) {
         mHasBlock = o.mHasBlock;
         if (*(volatile u8*)&o.mHasBlock)  // reloaded in the original
             CopyBytes(mBlock, o.mBlock, sizeof(mBlock));
     }
 };
 
-struct KeyedOptBlock272520 {
+struct KeyedOptBlock {
     u64 mKey;
-    OptBlock272520 mOpt;  // 0x08
-    KeyedOptBlock272520(KeyedOptBlock272520&& o) : mKey(o.mKey), mOpt(static_cast<OptBlock272520&&>(o.mOpt)) {}
+    OptBlock mOpt;  // 0x08
+    KeyedOptBlock(KeyedOptBlock&& o) : mKey(o.mKey), mOpt(static_cast<OptBlock&&>(o.mOpt)) {}
 };
 
-void ReserveKeyedOptBlocks272520(PolicyVector<KeyedOptBlock272520, HeapPolicy>* vec, u64 cap);  // 0x7100272520
+void ReserveKeyedOptBlocks(PolicyVector<KeyedOptBlock, HeapPolicy>* vec, u64 cap)
+    __asm__("_Z27ReserveKeyedOptBlocks272520P12PolicyVectorI19KeyedOptBlock27252010HeapPolicyEm");  // 0x7100272520
 
 // m: the source and destination cursors use swapped registers (x22/x23).
 // 0x7100272520
-void ReserveKeyedOptBlocks272520(PolicyVector<KeyedOptBlock272520, HeapPolicy>* vec, u64 cap) {
-    typedef KeyedOptBlock272520 T;
+void ReserveKeyedOptBlocks(PolicyVector<KeyedOptBlock, HeapPolicy>* vec, u64 cap) {
+    typedef KeyedOptBlock T;
     if (cap <= (u64)(s64)vec->mCapacity)
         return;  // hot
     u64 bytes = cap * sizeof(T);
@@ -2153,11 +2160,12 @@ void ReserveOwnedPtrs4454AC(PolicyVector<OwnedVirtualPtr, HeapPolicy>* vec, u64 
     vec->mCapacity = (s32)cap;
 }
 
-void ResizeWords21A848(PolicyVector<u32, HeapInlinePolicy>* vec, u64 count);  // 0x710021A848
+void ResizeWords(PolicyVector<u32, HeapInlinePolicy>* vec, u64 count)
+    __asm__("_Z17ResizeWords21A848P12PolicyVectorIj16HeapInlinePolicyEm");  // 0x710021A848
 
 // m: the original places the null-allocation block after the heap free block.
 // 0x710021A848
-void ResizeWords21A848(PolicyVector<u32, HeapInlinePolicy>* vec, u64 count) {  // hot
+void ResizeWords(PolicyVector<u32, HeapInlinePolicy>* vec, u64 count) {  // hot
     if (count > (u64)(s64)vec->mCapacity) {
         u64 bytes = count * sizeof(u32);
         u32* data = bytes ? (u32*)operator new[](bytes, "NA(0)", nullptr) : nullptr;  // hot
@@ -2184,10 +2192,11 @@ void ResizeWords21A848(PolicyVector<u32, HeapInlinePolicy>* vec, u64 count) {  /
     vec->mCount = (s32)count;
 }
 
-void ReserveWords473BFC(PolicyVector<u32, TaggedPolicy>* vec, u64 cap);  // 0x7100473BFC
+void ReserveWords(PolicyVector<u32, TaggedPolicy>* vec, u64 cap)
+    __asm__("_Z18ReserveWords473BFCP12PolicyVectorIj12TaggedPolicyEm");  // 0x7100473BFC
 
 // 0x7100473BFC
-void ReserveWords473BFC(PolicyVector<u32, TaggedPolicy>* vec, u64 cap) {  // hot 10000
+void ReserveWords(PolicyVector<u32, TaggedPolicy>* vec, u64 cap) {  // hot 10000
     if (cap <= (u64)(s64)vec->mCapacity)
         return;
     u32* data = (u32*)AllocTagged(cap * sizeof(u32), 2, 1, 8, "NA(0)", "uint8");
@@ -2259,18 +2268,19 @@ void ReserveMaybeOwned2EB5D8(PolicyVector<MaybeOwnedPtr2EB5D8, HeapUncheckedPoli
 
 void FillBytes(void* dst, int value, size_t size) __asm__("memset");
 
-struct [[gnu::packed, gnu::aligned(4)]] Pod20_28996C {
+struct [[gnu::packed, gnu::aligned(4)]] Pod20 {
     u64 a;
     u64 b;
     u32 c;
 };
 
-void ResizePod20_28996C(PolicyVector<Pod20_28996C, HeapUncheckedPolicy>* vec, u64 count);  // 0x710028996C
+void ResizePod20(PolicyVector<Pod20, HeapUncheckedPolicy>* vec, u64 count)
+    __asm__("_Z18ResizePod20_28996CP12PolicyVectorI12Pod20_28996C19HeapUncheckedPolicyEm");  // 0x710028996C
 
 // M: clang duplicates the reserve block and checks the count before the prologue in another order.
 // 0x710028996C
-void ResizePod20_28996C(PolicyVector<Pod20_28996C, HeapUncheckedPolicy>* vec, u64 count) {
-    typedef Pod20_28996C T;
+void ResizePod20(PolicyVector<Pod20, HeapUncheckedPolicy>* vec, u64 count) {
+    typedef Pod20 T;
     u64 cur = (u64)(s64)vec->mCount;
     if (count == cur)
         return;  // warm 10
@@ -2296,11 +2306,12 @@ void ResizePod20_28996C(PolicyVector<Pod20_28996C, HeapUncheckedPolicy>* vec, u6
     vec->mCount = (s32)count;
 }
 
-void ReserveFloats3A30F4(PolicyVector<f32, TaggedPolicy>* vec, u64 cap);  // 0x71003A30F4
+void ReserveFloats(PolicyVector<f32, TaggedPolicy>* vec, u64 cap)
+    __asm__("_Z19ReserveFloats3A30F4P12PolicyVectorIf12TaggedPolicyEm");  // 0x71003A30F4
 
 // m: the original places the null-allocation block after the heap free block.
 // 0x71003A30F4
-void ReserveFloats3A30F4(PolicyVector<f32, TaggedPolicy>* vec, u64 cap) {  // hot
+void ReserveFloats(PolicyVector<f32, TaggedPolicy>* vec, u64 cap) {  // hot
     if (cap <= (u64)(s64)vec->mCapacity)
         return;
     u64 bytes = cap * sizeof(f32);
@@ -2326,17 +2337,18 @@ void ReserveFloats3A30F4(PolicyVector<f32, TaggedPolicy>* vec, u64 cap) {  // ho
     vec->mCapacity = (s32)cap;
 }
 
-struct Pod16_40FB78 {
+struct Pod16 {
     u64 a;
     u64 b;
 };
 
-void ReservePod16_40FB78(PolicyVector<Pod16_40FB78, TaggedPolicy>* vec, u64 cap);  // 0x710040FB78
+void ReservePod16(PolicyVector<Pod16, TaggedPolicy>* vec, u64 cap)
+    __asm__("_Z19ReservePod16_40FB78P12PolicyVectorI12Pod16_40FB7812TaggedPolicyEm");  // 0x710040FB78
 
 // m: the original places the null-allocation block last.
 // 0x710040FB78
-void ReservePod16_40FB78(PolicyVector<Pod16_40FB78, TaggedPolicy>* vec, u64 cap) {  // hot
-    typedef Pod16_40FB78 T;
+void ReservePod16(PolicyVector<Pod16, TaggedPolicy>* vec, u64 cap) {  // hot
+    typedef Pod16 T;
     if (cap <= (u64)(s64)vec->mCapacity)
         return;
     u64 bytes = cap * sizeof(T);
@@ -2363,13 +2375,13 @@ void ReservePod16_40FB78(PolicyVector<Pod16_40FB78, TaggedPolicy>* vec, u64 cap)
 }
 
 // the same for a global vector
-extern PolicyVector<OwnedVirtualPtr, TaggedPolicy> gOwnedPtrs1A9A98 __asm__("g_710182ED88");
+extern PolicyVector<OwnedVirtualPtr, TaggedPolicy> gOwnedPtrs __asm__("g_710182ED88");
 
-void ReserveGlobalOwnedPtrs1A9A98(u64 cap);  // 0x71001A9A98
+void ReserveGlobalOwnedPtrs(u64 cap) __asm__("_Z28ReserveGlobalOwnedPtrs1A9A98m");  // 0x71001A9A98
 
 // 0x71001A9A98
-void ReserveGlobalOwnedPtrs1A9A98(u64 cap) {
-    PolicyVector<OwnedVirtualPtr, TaggedPolicy>* vec = &gOwnedPtrs1A9A98;
+void ReserveGlobalOwnedPtrs(u64 cap) {
+    PolicyVector<OwnedVirtualPtr, TaggedPolicy>* vec = &gOwnedPtrs;
     typedef OwnedVirtualPtr T;
     if (cap <= (u64)(s64)vec->mCapacity)
         return;  // hot
@@ -2408,17 +2420,18 @@ void ReserveGlobalOwnedPtrs1A9A98(u64 cap) {
     vec->mCapacity = (s32)cap;
 }
 
-struct [[gnu::packed, gnu::aligned(4)]] Pod12_2F6DC8 {
+struct [[gnu::packed, gnu::aligned(4)]] Pod12 {
     u64 a;
     u32 b;
 };
 
-void ReservePod12_2F6DC8(PolicyVector<Pod12_2F6DC8, HeapInlinePolicy>* vec, u64 cap);  // 0x71002F6DC8
+void ReservePod12(PolicyVector<Pod12, HeapInlinePolicy>* vec, u64 cap)
+    __asm__("_Z19ReservePod12_2F6DC8P12PolicyVectorI12Pod12_2F6DC816HeapInlinePolicyEm");  // 0x71002F6DC8
 
 // m: the original shrink-wraps the early ret before the prologue and orders the rare blocks differently.
 // 0x71002F6DC8
-void ReservePod12_2F6DC8(PolicyVector<Pod12_2F6DC8, HeapInlinePolicy>* vec, u64 cap) {  // hot
-    typedef Pod12_2F6DC8 T;
+void ReservePod12(PolicyVector<Pod12, HeapInlinePolicy>* vec, u64 cap) {  // hot
+    typedef Pod12 T;
     if (cap <= (u64)(s64)vec->mCapacity)
         return;
     u64 bytes = cap * sizeof(T);
@@ -2446,12 +2459,12 @@ void ReservePod12_2F6DC8(PolicyVector<Pod12_2F6DC8, HeapInlinePolicy>* vec, u64 
 
 // {u32, u32, heap block, u32} element: moving steals the first three fields, the destructor frees the
 // block
-struct OwnedBlockTriple3EA910 {
+struct OwnedBlockTriple {
     u32 mUnk00;
     u32 mUnk04;
     void* mBlock;  // 0x08
     u32 mUnk10;
-    OwnedBlockTriple3EA910(OwnedBlockTriple3EA910&& o)
+    OwnedBlockTriple(OwnedBlockTriple&& o)
         : mUnk00(o.mUnk00), mUnk04(o.mUnk04), mBlock(o.mBlock) {
         u32 c = o.mUnk10;
         o.mUnk00 = 0;
@@ -2459,14 +2472,16 @@ struct OwnedBlockTriple3EA910 {
         o.mBlock = nullptr;
         mUnk10 = c;
     }
-    ~OwnedBlockTriple3EA910() { Free(mBlock); }
+    ~OwnedBlockTriple() { Free(mBlock); }
 };
 
-void ReserveOwnedBlockTriples3EA910(PolicyVector<OwnedBlockTriple3EA910, TaggedUncheckedPolicy>* vec, u64 cap);  // 0x71003EA910
+void ReserveOwnedBlockTriples(PolicyVector<OwnedBlockTriple, TaggedUncheckedPolicy>* vec, u64 cap)
+    // 0x71003EA910
+    __asm__("_Z30ReserveOwnedBlockTriples3EA910P12PolicyVectorI22OwnedBlockTriple3EA91021TaggedUncheckedPolicyEm");
 
 // 0x71003EA910
-void ReserveOwnedBlockTriples3EA910(PolicyVector<OwnedBlockTriple3EA910, TaggedUncheckedPolicy>* vec, u64 cap) {
-    typedef OwnedBlockTriple3EA910 T;
+void ReserveOwnedBlockTriples(PolicyVector<OwnedBlockTriple, TaggedUncheckedPolicy>* vec, u64 cap) {
+    typedef OwnedBlockTriple T;
     if (cap <= (u64)(s64)vec->mCapacity)
         return;  // hot
     T* data = vec->Allocate(cap);
@@ -2530,25 +2545,26 @@ void ReserveHeapShared64A290(HeapSharedVector* vec, u64 cap);  // 0x710064A290
     vec->mCapacity = (s32)cap;
 }
 
-void ReserveHeapMaybeOwned816AD0(MaybeOwnedArray88F0D4* a, u64 count);  // 0x7100816AD0
+void ReserveHeapMaybeOwned(MaybeOwnedArray* a, u64 count)
+    __asm__("_Z27ReserveHeapMaybeOwned816AD0P21MaybeOwnedArray88F0D4m");  // 0x7100816AD0
 
 // the same with the old buffer going back to its owning heap (m: the epilogue branches to the early ret)
 // 0x7100816AD0
-[[gnu::cold]] void ReserveHeapMaybeOwned816AD0(MaybeOwnedArray88F0D4* a, u64 count) {  // hot
+[[gnu::cold]] void ReserveHeapMaybeOwned(MaybeOwnedArray* a, u64 count) {  // hot
     if ((u64)a->mCapacity >= count)
         return;  // warm 5000
-    u64 bytes = count * sizeof(MaybeOwned88F0D4);
-    MaybeOwned88F0D4* data;
+    u64 bytes = count * sizeof(MaybeOwned);
+    MaybeOwned* data;
     if (bytes) {
-        data = (MaybeOwned88F0D4*)operator new[](bytes, "NA(0)", nullptr);
+        data = (MaybeOwned*)operator new[](bytes, "NA(0)", nullptr);
     } else {
         data = nullptr;  // warm 3
         __asm__ volatile("");  // warm 3
     }
-    MaybeOwned88F0D4* old = a->mData;
+    MaybeOwned* old = a->mData;
     if (a->mCount != 0) {
-        MaybeOwned88F0D4* end = old + a->mCount;  // warm 2
-        MaybeOwned88F0D4* dst = data;  // warm 2
+        MaybeOwned* end = old + a->mCount;  // warm 2
+        MaybeOwned* dst = data;  // warm 2
 #pragma nounroll
         do {
             dst->mOwned = old->mOwned;  // warm 2
@@ -2560,7 +2576,7 @@ void ReserveHeapMaybeOwned816AD0(MaybeOwnedArray88F0D4* a, u64 count);  // 0x710
         old = a->mData;  // warm 2
         if (a->mCount != 0) {  // warm 2
 #pragma nounroll
-            for (s64 left = a->mCount * (s32)sizeof(MaybeOwned88F0D4); left != 0; left -= sizeof(MaybeOwned88F0D4)) {  // warm 2
+            for (s64 left = a->mCount * (s32)sizeof(MaybeOwned); left != 0; left -= sizeof(MaybeOwned)) {  // warm 2
                 if (old->mOwned && old->mPtr)  // warm 2
                     old->mPtr->Delete();  // warm 2
                 ++old;  // warm 2
@@ -2618,10 +2634,11 @@ void ReserveTaggedShared9F9380(TaggedSharedVector* vec, u64 cap);  // 0x71009F93
     vec->mCapacity = (s32)cap;
 }
 
-void ReserveTaggedUncheckedU64E341B0(PolicyVector<u64, TaggedUncheckedPolicy>* vec, u64 cap);  // 0x7100E341B0
+void ReserveTaggedUncheckedU64(PolicyVector<u64, TaggedUncheckedPolicy>* vec, u64 cap)
+    __asm__("_Z31ReserveTaggedUncheckedU64E341B0P12PolicyVectorIm21TaggedUncheckedPolicyEm");  // 0x7100E341B0
 
 // 0x7100E341B0
-void ReserveTaggedUncheckedU64E341B0(PolicyVector<u64, TaggedUncheckedPolicy>* vec, u64 cap) {
+void ReserveTaggedUncheckedU64(PolicyVector<u64, TaggedUncheckedPolicy>* vec, u64 cap) {
     if (cap <= (u64)(s64)vec->mCapacity)
         return;
     u64* data = vec->Allocate(cap);
@@ -2667,13 +2684,14 @@ void ReserveHeapShared847F70(HeapSharedVector* vec, u64 cap) {  // hot 100000
     vec->mCapacity = (s32)cap;  // count 50000
 }
 
-void InsertTaggedU32EC6C88(PolicyVector<u32, TaggedPolicy>* vec, u32* pos, const u32& value);  // 0x7100EC6C88
+void InsertTaggedU32(PolicyVector<u32, TaggedPolicy>* vec, u32* pos, const u32& value)
+    __asm__("_Z21InsertTaggedU32EC6C88P12PolicyVectorIj12TaggedPolicyEPjRKj");  // 0x7100EC6C88
 
 // insert(pos, value) on a vector of u32 (AllocTagged / Free). M: the original tests the byte distance
 // of pos for the prefix copy (and keeps the max(at, 1) select), and places the in-place case between
 // the prefix copy and the rest of the growth.
 // 0x7100EC6C88
-[[gnu::cold]] void InsertTaggedU32EC6C88(PolicyVector<u32, TaggedPolicy>* vec, u32* pos, const u32& value) {  // hot
+[[gnu::cold]] void InsertTaggedU32(PolicyVector<u32, TaggedPolicy>* vec, u32* pos, const u32& value) {  // hot
     InsertCopies<u32>(vec, pos, 1, value);
 }
 

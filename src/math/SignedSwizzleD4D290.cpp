@@ -2,11 +2,11 @@
 // each negated unless its sign bit (4, 2, 1) is set. Names are guesses.
 #include "types.h"
 
-f32 SignedSwizzleSumD4D290(u32 mode, f32 a, f32 b, f32 c, f32 d);  // 0x7100D4D290
+f32 SignedSwizzleSum(u32 mode, f32 a, f32 b, f32 c, f32 d) __asm__("_Z22SignedSwizzleSumD4D290jffff");  // 0x7100D4D290
 
 // M: the first three selects use the inverted condition and the first fadd has its operands swapped
 // 0x7100D4D290
-f32 SignedSwizzleSumD4D290(u32 mode, f32 a, f32 b, f32 c, f32 d) {
+f32 SignedSwizzleSum(u32 mode, f32 a, f32 b, f32 c, f32 d) {
     u32 rot = (mode >> 3) & 3;
     f32 x = b, y = c, z = d;
     if (rot != 3) {

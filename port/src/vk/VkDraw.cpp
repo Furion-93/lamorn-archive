@@ -661,6 +661,12 @@ VkPipeline MakePipeline(const Program& prog, const PipelineKey& k, bool quick = 
     return Create(s, k, 0, quick, compile);
 }
 
+size_t Words(const Linked& p) {
+    size_t n = 1;
+    for (const auto& s : p.stages) n += s.words;
+    return n;
+}
+
 // ---- pipelines from parts (Parts in VkState.h)
 
 // what of a draw's state the shaders before the rasterizer are compiled for
@@ -713,8 +719,8 @@ VkPipeline FromParts(Program& prog, const PipelineKey& k, bool wait) {
     if (pixel.state != Line::kDone || began != Line::kDone) {
         if (prog.askedFront != key) {
             prog.askedFront = key;
-            StartWork([parts = prog.parts, key] { RunPart(*parts, *parts->Front(key), false, key); });
-            if (!wait) StartWork([parts = prog.parts, key] { RunPart(*parts, parts->pixel, true, key); });
+            StartWork([parts = prog.parts, key] { RunPart(*parts, *parts->Front(key), false, key); }, wait ? 0 : prog.parts->Weight(false));
+            if (!wait) StartWork([parts = prog.parts, key] { RunPart(*parts, parts->pixel, true, key); }, prog.parts->Weight(true));
         }
         if (!wait) return VK_NULL_HANDLE;
         static const char* const kLate[3][3] = {{"shaders (vertex not begun, pixel not begun)", "shaders (vertex not begun, pixel runs)", "shaders (vertex not begun)"},
@@ -849,7 +855,7 @@ VkPipeline PipelineFor(Program& prog, const Targets& t, VkPrimitiveTopology topo
                 held->state = Line::kDone;
                 held->state.notify_all();
                 StoreNowAndThen();
-            });
+            }, Words(prog.p));
         }
     }
     if (ready) *ready = false;
@@ -1045,18 +1051,26 @@ std::shared_ptr<Parts> MakeParts(const Linked& p) {
         ci.codeSize = s.code.size() * 4, ci.pCode = s.code.data();
         VkShaderModule m = VK_NULL_HANDLE;
         if (!Ok(vk.CreateShaderModule(gDev.device, &ci, nullptr, &m), "vkCreateShaderModule")) return nullptr;
-        parts->modules.push_back(m), parts->stages.push_back(s.stage);
+        parts->modules.push_back(m), parts->stages.push_back(s.stage), parts->words.push_back(s.words);
     }
     return (parts->layout = LayoutFor(p)) ? parts : nullptr;
 }
-void CompileParts(const std::shared_ptr<Parts>& parts) {
+size_t Parts::Weight(bool pixel) const {
+    size_t n = 1;
+    for (size_t i = 0; i < modules.size(); i++)
+        if ((stages[i] == VK_SHADER_STAGE_FRAGMENT_BIT) == pixel) n += words[i];
+    return n;
+}
+void CompileParts(const std::shared_ptr<Parts>& parts, bool hurried) {
     const uint32_t front = gLastFront.load(std::memory_order_relaxed);  // most likely the next draw's
-    if (RunPart(*parts, *parts->Front(front), false, front) | RunPart(*parts, parts->pixel, true, front)) StoreNowAndThen();
+    if (hurried) StartWork([parts, front] { RunPart(*parts, *parts->Front(front), false, front); }, parts->Weight(false));
+    // the pixel shader is nearly always the large one: with it first another thread has the other meanwhile
+    if (RunPart(*parts, parts->pixel, true, front) | RunPart(*parts, *parts->Front(front), false, front)) StoreNowAndThen();
 }
 void HurryParts(const std::shared_ptr<Parts>& parts, uint32_t key) {
     parts->hurried = std::chrono::steady_clock::now().time_since_epoch().count();
-    if (parts->pixel.state == Line::kWaits) StartWork([parts, key] { RunPart(*parts, parts->pixel, true, key); });
-    if (parts->Front(key)->state == Line::kWaits) StartWork([parts, key] { RunPart(*parts, *parts->Front(key), false, key); });
+    if (parts->pixel.state == Line::kWaits) StartWork([parts, key] { RunPart(*parts, parts->pixel, true, key); }, parts->Weight(true));
+    if (parts->Front(key)->state == Line::kWaits) StartWork([parts, key] { RunPart(*parts, *parts->Front(key), false, key); }, parts->Weight(false));
 }
 
 // ============================================================================ outside of passes
@@ -1264,7 +1278,7 @@ void StartCompute(Program& prog) {
     prog.compute = std::make_shared<Line>();
     StartWork([l = prog.compute, module = prog.modules[0], layout = prog.layout->layout] {  // ~Program waits for it
         if (MakeCompute(*l, module, layout)) StoreNowAndThen();
-    });
+    }, Words(prog.p));
 }
 
 void Dispatch(GLuint x, GLuint y, GLuint z) {

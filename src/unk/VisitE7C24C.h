@@ -4,7 +4,7 @@
 // Hands a node to a sink by its kind: kind 8 marks it done and flushes the pending chain (each node's
 // flags hold the offset back to the next one, bit 1 ends the chain), kind 2 hands over its payload,
 // anything else goes to the handler the sink returns for 0x17. Names are guesses.
-struct NodeE7C24C {
+struct Node {
     virtual void Retain();             // 0x00
     virtual void V08();
     virtual void V10();
@@ -17,11 +17,11 @@ struct NodeE7C24C {
     u32 mFlags;  // 0x18: bit 0 done, bit 1 last, the rest the offset back to the next node
 };
 
-struct HandlerE7C24C {
+struct Handler {
     virtual void V00();
     virtual void V08();
     virtual void V10();
-    virtual bool Handle(NodeE7C24C* node);  // 0x18
+    virtual bool Handle(Node* node);  // 0x18
 };
 
 struct SinkE7C24C {
@@ -37,7 +37,7 @@ struct SinkE7C24C {
     virtual void V48();
     virtual void V50();
     virtual void V58();
-    virtual bool Query(u32 what, HandlerE7C24C** out);  // 0x60
+    virtual bool Query(u32 what, Handler** out);  // 0x60
 };
 
 struct FilterE7C24C {
@@ -53,18 +53,18 @@ struct FilterE7C24C {
 // The visitor's fields as offsets from `this`: the three instances are the same member of differently laid out
 // classes (one sees its object through a base at +0x18, so the sink sits at -0x10).
 template <s64 SinkOff, s64 FilterOff, s64 PendingOff>
-struct VisitorE7C24C {
+struct Visitor {
     SinkE7C24C*& Sink() { return *(SinkE7C24C**)((u8*)this + SinkOff); }
     FilterE7C24C*& Filter() { return *(FilterE7C24C**)((u8*)this + FilterOff); }
-    NodeE7C24C*& Pending() { return *(NodeE7C24C**)((u8*)this + PendingOff); }
-    bool Visit(NodeE7C24C* node);
+    Node*& Pending() { return *(Node**)((u8*)this + PendingOff); }
+    bool Visit(Node* node);
 };
 
 template <s64 SinkOff, s64 FilterOff, s64 PendingOff>
-[[gnu::always_inline]] inline bool VisitorE7C24C<SinkOff, FilterOff, PendingOff>::Visit(NodeE7C24C* node) {
+[[gnu::always_inline]] inline bool Visitor<SinkOff, FilterOff, PendingOff>::Visit(Node* node) {
     if (!node->IsKind(8)) {
         if (!node->IsKind(2)) {
-            HandlerE7C24C* handler = nullptr;  // cold
+            Handler* handler = nullptr;  // cold
             if (!Sink()->Query(0x17, &handler)) return false;
             return handler->Handle(node);
         }
@@ -77,13 +77,13 @@ template <s64 SinkOff, s64 FilterOff, s64 PendingOff>
         return (payload != nullptr) & added;
     }
     node->mFlags |= 1;  // cold
-    for (NodeE7C24C* cur = Pending(); cur && (cur->mFlags & 1); cur = Pending()) {
+    for (Node* cur = Pending(); cur && (cur->mFlags & 1); cur = Pending()) {
         u32 flags = cur->mFlags;
         if (Filter()->Accepts(cur->Payload())) {
             cur->Retain();
             Sink()->Add(cur);
         }
-        Pending() = (flags & 2) ? nullptr : (NodeE7C24C*)((u64)cur - (flags & ~3u));
+        Pending() = (flags & 2) ? nullptr : (Node*)((u64)cur - (flags & ~3u));
     }
     return true;
 }

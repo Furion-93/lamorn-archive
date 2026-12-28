@@ -1,20 +1,20 @@
 #include "util/PtrArrayA59D74.h"
 
-struct InfoE4E86C {
+struct Info {
     u8 _00[0x14];
     s16 mKind;
 };
 
 struct ObjE4E86C {
     u8 _00[0x20];
-    InfoE4E86C* mInfo;
+    Info* mInfo;
 };
 
 // Adds self to `out` when its kind is `kind`: -> out, or nullptr.
-PtrArrayA59D74* CollectE4E86C(ObjE4E86C* self, s32 kind, PtrArrayA59D74* out) __asm__("Fn_7100E4E86C");  // 0x7100E4E86C
+PtrArrayA59D74* Collect(ObjE4E86C* self, s32 kind, PtrArrayA59D74* out) __asm__("Fn_7100E4E86C");  // 0x7100E4E86C
 
 // 0x7100E4E86C
-[[gnu::cold]] PtrArrayA59D74* CollectE4E86C(ObjE4E86C* self, s32 kind, PtrArrayA59D74* out) {  // hot 100000
+[[gnu::cold]] PtrArrayA59D74* Collect(ObjE4E86C* self, s32 kind, PtrArrayA59D74* out) {  // hot 100000
     if (self->mInfo->mKind == kind) {
         if (out->mCount >= out->mCapacity)
             GrowPtrArrayA59D74(out);  // cold
@@ -25,7 +25,7 @@ PtrArrayA59D74* CollectE4E86C(ObjE4E86C* self, s32 kind, PtrArrayA59D74* out) __
     return out;
 }
 
-struct SourceE4EC4C {
+struct Source {
     virtual void V00();
     virtual void V08();
     virtual void V10();
@@ -48,7 +48,7 @@ struct SourceE4EC4C {
 
 struct ObjE4EC4C {
     u8 _00[0x20];
-    SourceE4EC4C* mSource;
+    Source* mSource;
 };
 
 // Adds self to `out` when the source's Find (vtable +0x88) gives something: -> that, or nullptr.

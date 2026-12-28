@@ -422,6 +422,7 @@ void GlTextureFinalized(const TextureState* ts);
 void GlPoolFinalized(const void* data, size_t size);
 // nvnTexturePoolRegisterTexture: the game is going to sample it (NvnGl.cpp UploadAhead)
 void GlTextureRegistered(const TextureState& s);
+void RampSeen(const TextureState& s);  // Ramps.cpp
 // nvnProgramSetShaders / nvnProgramFinalize: the GL backend starts links early (NvnGl.cpp Prewarm)
 void GlProgramShadersSet(ProgramImpl* impl);
 void GlProgramChanging(ProgramImpl* impl);   // before its stages change: no link reads them any more

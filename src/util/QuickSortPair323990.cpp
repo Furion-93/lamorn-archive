@@ -1,31 +1,32 @@
-// Quicksort of float pairs ordered by x, then y (the order of Sort3Pair323D70, Sort3Desc241790.cpp): ranges
+// Quicksort of float pairs ordered by x, then y (the order of Sort3Pair, Sort3Desc241790.cpp): ranges
 // of up to 20 pairs get an insertion sort, longer ones are split around the median of first, middle and
 // last (Hoare partition); the left part is sorted recursively, the right part in the loop. Names are guesses.
 #include "types.h"
 
-struct SortPairF32_323D70 {
+struct SortPairF32 {
     f32 x;
     f32 y;
 };
 
-static inline bool PairLess323990(const SortPairF32_323D70& a, const SortPairF32_323D70& b) {
+static inline bool PairLess(const SortPairF32& a, const SortPairF32& b) {
     return a.x < b.x || (a.x == b.x && a.y < b.y);
 }
 
-void Sort3Pair323D70(SortPairF32_323D70* a, SortPairF32_323D70* b, SortPairF32_323D70* c);  // 0x7100323D70
-void QuickSortPair323990(SortPairF32_323D70* first, SortPairF32_323D70* last) __asm__("fn_7100323990");
+void Sort3Pair(SortPairF32* a, SortPairF32* b, SortPairF32* c)
+    __asm__("_Z15Sort3Pair323D70P18SortPairF32_323D70S0_S0_");  // 0x7100323D70
+void QuickSortPair(SortPairF32* first, SortPairF32* last) __asm__("fn_7100323990");
 
 // 0x7100323990
-void QuickSortPair323990(SortPairF32_323D70* first, SortPairF32_323D70* last) {
+void QuickSortPair(SortPairF32* first, SortPairF32* last) {
     if (last - first < 2)
         return;
     for (;;) {
-        u64 count = ((uintptr_t)last - (uintptr_t)first) / sizeof(SortPairF32_323D70);
+        u64 count = ((uintptr_t)last - (uintptr_t)first) / sizeof(SortPairF32);
         if (count <= 20) {
-            for (SortPairF32_323D70* p = first + 1; p < last; ++p) {
-                SortPairF32_323D70 v = *p;
-                SortPairF32_323D70* q = p;
-                while (q > first && PairLess323990(v, q[-1])) {
+            for (SortPairF32* p = first + 1; p < last; ++p) {
+                SortPairF32 v = *p;
+                SortPairF32* q = p;
+                while (q > first && PairLess(v, q[-1])) {
                     *q = q[-1];
                     --q;
                 }
@@ -33,23 +34,23 @@ void QuickSortPair323990(SortPairF32_323D70* first, SortPairF32_323D70* last) {
             }
             return;
         }
-        SortPairF32_323D70* mid = first + count / 2;
-        Sort3Pair323D70(first, mid, last - 1);
-        SortPairF32_323D70 pivot = *mid;
-        SortPairF32_323D70* i = first;
-        SortPairF32_323D70* j = last - 1;
+        SortPairF32* mid = first + count / 2;
+        Sort3Pair(first, mid, last - 1);
+        SortPairF32 pivot = *mid;
+        SortPairF32* i = first;
+        SortPairF32* j = last - 1;
         for (;;) {
-            while (PairLess323990(*++i, pivot)) {
+            while (PairLess(*++i, pivot)) {
             }
-            while (PairLess323990(pivot, *--j)) {
+            while (PairLess(pivot, *--j)) {
             }
             if (i >= j)
                 break;
-            SortPairF32_323D70 t = *i;
+            SortPairF32 t = *i;
             *i = *j;
             *j = t;
         }
-        QuickSortPair323990(first, i);
+        QuickSortPair(first, i);
         first = i;
         if (last - first < 2)
             return;

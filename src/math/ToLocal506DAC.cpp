@@ -1,25 +1,10 @@
-// Transforms a world point into the local space of a 3x4 transform held deep inside a large object
-// (transposed rotation applied to the point minus the translation). Names are guesses.
-#include "types.h"
-
-struct Vec3_506DAC {
-    f32 x, y, z;
-};
-
-struct Xf506DAC {
-    f32 m[3][4];  // rows: rotation | translation
-};
-
-struct Owner506DAC {
-    u8 _00[0x235F0];
-    Xf506DAC mXf;  // 0x235F0
-
-    Vec3_506DAC ToLocal(const Vec3_506DAC& p) const;  // 0x7100506DAC
-};
+// A position of the world in the frame of a navigation mesh. Names are guesses.
+#include "world/NavMesh.h"
 
 // 0x7100506DAC
-Vec3_506DAC Owner506DAC::ToLocal(const Vec3_506DAC& p) const {
-    const Xf506DAC& t = mXf;
+AudioVec3 NavMesh::ToLocal(const AudioVec3& p) const {
+    // written out: the inline function loads in another order
+    const NavMeshFrame& t = mFrame;
     f32 dx = p.x - t.m[0][3];
     f32 dy = p.y - t.m[1][3];
     f32 dz = p.z - t.m[2][3];

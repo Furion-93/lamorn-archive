@@ -1,33 +1,11 @@
 // Starts an audio stream for an asset of type 'CAUD' at a position: the asset is requested from the
 // loader (0x7101874E00) for the id and the owner's key, the stream gets a translation transform and
 // the length of the owner's velocity. Names are guesses.
-#include "game/AssetRef.h"
+#include "res/AssetRequest.h"
 #include "util/FastMath.h"
 #include "util/Heap.h"
 
 inline void* operator new(size_t, void* where) noexcept { return where; }
-
-struct Id {
-    u64 mLo;
-    u64 mHi;
-};
-
-struct [[gnu::packed]] Request {
-    u32 mType;     // 0x00
-    Id mId;   // 0x04
-    Id mSub;  // 0x14
-    u32 mUnk24;    // 0x24
-    u64 mUnk28;    // 0x28
-};
-
-struct Loader {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual AssetRef Load(const Request* req);  // +0x20
-};
-extern Loader* gAssetLoader __asm__("g_7101874E00");
 
 struct AudioStreamId {
     AudioStreamId() {}
@@ -37,42 +15,38 @@ struct AudioStreamId {
 
 // the parameter block of StartAudioStream (src/audio/AudioStreams.cpp) as built here
 struct AudioStreamParams {
-    Id mKey;     // 0x00
-    u32 mUnk10;       // 0x10
+    AssetGuid mKey;        // 0x00
+    u32 mUnk10;            // 0x10
     volatile u16 mFlags;   // 0x14
     volatile u16 mUnk16;   // 0x16
-    f32 mUnk18;       // 0x18
+    f32 mUnk18;            // 0x18
     volatile u8 mFlags1C;  // 0x1C
-    u8 mUnk1D;        // 0x1D
-    u8 mMode1E;       // 0x1E
+    u8 mUnk1D;             // 0x1D
+    u8 mMode1E;            // 0x1E
     volatile u8 mMode1F;   // 0x1F
-    u32 mSeed;        // 0x20
-    u8 mHasSeed;      // 0x24
+    u32 mSeed;             // 0x20
+    u8 mHasSeed;           // 0x24
     u8 unk25[3];
-    f32 mUnk28[8];    // 0x28
-    f32 mUnk48;       // 0x48
-    f32 mUnk4C;       // 0x4C
-    f32 mRadius;      // 0x50
-    f32 mUnk54;       // 0x54
-    f32 mLevel;       // 0x58
-    f32 mConeAngle;   // 0x5C
-    f32 mTransform[12];  // 0x60
-    f32 mScale[4];    // 0x90
-    u64 mUnkA0;       // 0xA0
-    void* mBuffer;    // 0xA8
+    f32 mUnk28[8];         // 0x28
+    f32 mUnk48;            // 0x48
+    f32 mUnk4C;            // 0x4C
+    f32 mRadius;           // 0x50
+    f32 mUnk54;            // 0x54
+    f32 mLevel;            // 0x58
+    f32 mConeAngle;        // 0x5C
+    f32 mTransform[12];    // 0x60
+    f32 mScale[4];         // 0x90
+    u64 mUnkA0;            // 0xA0
+    void* mBuffer;         // 0xA8
 };
 static_assert(sizeof(AudioStreamParams) == 0xB0);
 
-struct StreamSource {
-    AssetRef mRef;  // 0x00
-    void* mData;    // 0x10, the asset's +0x8
-};
+AudioStreamId StartAudioStream(LoadedAsset* source, AudioStreamParams* params)
+    __asm__("_Z16StartAudioStreamP12StreamSourceP17AudioStreamParams");  // 0x710005D700
 
-AudioStreamId StartAudioStream(StreamSource* source, AudioStreamParams* params);  // 0x710005D700
-
-struct KeyHolder {
+struct SceneFile {
     u8 _00[0x10];
-    Id mKey;  // 0x10
+    AssetGuid mKey;  // 0x10
 };
 struct Body {
     u8 _00[0x30];
@@ -80,40 +54,40 @@ struct Body {
 };
 struct Owner {
     u8 _00[0x18];
-    u32 mUnk18;              // 0x18
+    u32 mUnk18;         // 0x18
     u8 _1C[0x38 - 0x1C];
     Body* mBody;        // 0x38
     u8 _40[0x90 - 0x40];
-    KeyHolder* mKeys;   // 0x90
+    SceneFile* mScene;  // 0x90
 };
 
-AudioStreamId StartPositionalStream(Owner* owner, const f32* pos, const Id* id, f32 level)
+AudioStreamId StartPositionalStream(Owner* owner, const f32* pos, const AssetGuid* sound, f32 level)
     __asm__("Fn_71000EB320");
 
 // 0x71000EB320
-AudioStreamId StartPositionalStream(Owner* owner, const f32* pos, const Id* id, f32 level) {
-    if (id->mLo == 0 && id->mHi == 0) {
+AudioStreamId StartPositionalStream(Owner* owner, const f32* pos, const AssetGuid* sound, f32 level) {
+    if (sound->mData[0] == 0 && sound->mData[1] == 0) {
         AudioStreamId r;  // cold
         r.mId = 0xFFFFFFFF;  // cold
         return r;  // cold
     }
-    KeyHolder* keys = owner->mKeys;
+    SceneFile* scene = owner->mScene;
     union SourceSlot {
-        StreamSource s;
+        LoadedAsset s;
         SourceSlot() {}
         ~SourceSlot() { s.mRef.~AssetRef(); }
     } slot;
-    StreamSource& source = slot.s;
+    LoadedAsset& source = slot.s;
     {
-        Loader* loader = gAssetLoader;
-        Request req;
-        req.mType = 0x43415544;
-        req.mId = *id;
-        req.mSub = keys->mKey;
-        req.mUnk28 = 0;
-        AssetRef ref = loader->Load(&req);
+        AssetLoader* loader = gAssetLoader;
+        AssetRequest request;
+        request.mKind = 0x43415544;  // 'CAUD'
+        request.mAsset = *sound;
+        request.mSceneKey = scene->mKey;
+        request.mUnk28 = 0;
+        AssetRef ref = loader->Load(request);
         new (&source.mRef) AssetRef(ref);
-        source.mData = ((void**)source.mRef.Get())[1];
+        source.mData = GetAssetData(&source.mRef);
     }
     AudioStreamParams p;
     p.mHasSeed = 0;
@@ -156,7 +130,7 @@ AudioStreamId StartPositionalStream(Owner* owner, const f32* pos, const Id* id, 
     p.mScale[3] = 1.0f;
     p.mUnkA0 = 0;
     p.mBuffer = nullptr;
-    p.mKey = keys->mKey;
+    p.mKey = scene->mKey;
     p.mUnk10 = owner->mUnk18;
     const f32* v = owner->mBody->mVelocity;
     p.mRadius = FastSqrt(v[1] * v[1] + v[0] * v[0] + v[2] * v[2]);

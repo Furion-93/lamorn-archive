@@ -15,10 +15,15 @@
 #include <cstdio>
 #include <cstring>
 #include <filesystem>
+#include <mutex>
 #include <string>
 #include <utility>
 #include <system_error>
 
+#include "SaveSlots.h"
+#include "port/BikeLog.h"
+#include "port/BikeRadio.h"
+#include "port/Challenges.h"
 #include "port/FreeGame.h"
 #include "port/Message.h"
 #include "nvn/nvn_port.h"
@@ -57,6 +62,7 @@ GAME u64 __real_Fn_71003F5DC0(u8* radio, u8* world, u64 from, const u32* id);  /
 GAME u64 __wrap_Fn_71003F5DC0(u8* radio, u8* world, u64 from, const u32* id);
 GAME u8* Fn_71003F60D8(u8* radio, u64 id);  // the line
 GAME u64 Fn_71009B9730(u8* change, u8* world, u8* request);  // starts a change of rooms, as a door does
+GAME u64 Fn_71006639DC(u8* players, u8* world, const u8* piece, u32 component);  // a piece of music ends
 bool mp4x_tell_find(u32 item, int amount);
 const char* mp4x_find_text(u32 item, int amount);
 int mp4x_finds_of(const char* text, u32* items, int most);
@@ -68,6 +74,9 @@ bool mp4x_story_on();                                         // there
 GAME bool mp4x_paused(const u8* world);                       // for BossRush.cpp
 GAME void mp4x_bossrush_frame(u8* world, float seconds);  // there
 float mp4x_bossrush_force();
+bool mp4x_bossrush_on();
+bool mp4x_bossrush_can(bool run);
+void mp4x_bossrush_again(bool run);
 GAME void mp4x_encounters_begin(u8* director, bool hunting);  // Encounters.cpp
 GAME void mp4x_encounters_end();
 GAME bool mp4x_encounters_harder();
@@ -82,6 +91,8 @@ GAME void _ZN16CEntityComponent9SendStateEjP12StateContext(u8* component, u32 st
 GAME void Fn_710074DB30(u8* component, u8* world, const u8* message);  // a message for the player, as the scenes of finds send it
 extern const u8 kNoRef[20] __asm__("g_71013CB294");
 GAME void mp4x_bike_radio(u8* world, long long ms);  // BikeRadio.cpp
+GAME void mp4x_bike_log(u8* world, const double* position, bool paused, long long ms);  // BikeLog.cpp
+GAME void mp4x_bike_tune(const double* position, bool paused, long long ms);  // BikeTune.cpp
 GAME void mp4x_weather(const u8* room, bool valley, bool paused, long long ms);  // Weather.cpp
 GAME void mp4x_weather_cover(u8* world, const double* at);                            // also
 GAME u32 SpawnHere(u8* spawner, u8* world, const void* place, void* made, u64 from) __asm__("Fn_71002DD480");
@@ -741,6 +752,7 @@ constexpr Guid kStations[] = {
     "3f540e810e70e34bad6647e6d34443c4",  // gm_3085
     "e5bccb3abca3e743b77dc01d354b633a",  // sv_6011
 };
+constexpr size_t kMusicHolder = 0x6F0268, kMusicPlayers = 0x778;  // the pieces that play or wait: count, list
 constexpr u32 kToZone = 0x5A00517C;  // the door of the places in front of the zones
 constexpr struct {
     Guid zone, front;  // the place in Sol Valley
@@ -791,6 +803,24 @@ bool Unfinished(const u8* world) {
     }
 }
 
+// The music that goes on after a room is gone is ended by the next one on the way: a journey takes another way. The music of the save station
+// in Sol Valley comes before the desert's and the bike radio's, both would never be heard again
+void GAME EndMusic(u8* world) {
+    // the desert's own piece and the seven of the bike's radio, whose rooms stay
+    static constexpr u32 kStay[] = {0xF3BF8155, 0xEA794578, 0x773C0146, 0x51689D07, 0x61802882, 0xEA360812, 0xEC0359EB, 0x7295A186};
+    u8* holder = At<u8*>(world, kMusicHolder);
+    u8* players = holder ? At<u8*>(holder, kMusicPlayers) : nullptr;
+    if (!players) return;
+    for (int i = At<int>(players, 0) - 1; i >= 0; i--) {
+        if (i >= At<int>(players, 0)) continue;
+        alignas(8) u8 piece[0x18];
+        std::memcpy(piece, At<const u8*>(players, 8) + 0x38 * (size_t)i, sizeof piece);
+        if (std::find(std::begin(kStay), std::end(kStay), At<u32>(piece, 0)) != std::end(kStay)) continue;
+        port::Log("free roam: music %08x ends", At<u32>(piece, 0));
+        Fn_71006639DC(players, world, piece, ~0u);
+    }
+}
+
 // Asks the game for a change of rooms the way its doors do. The game loads the room, changes, and loads what lies behind it by itself.
 bool GAME StartChange(u8* world, const Guid& room, u32 door) {
     u8 *change = At<u8*>(world, kChange), *from = Room(world);
@@ -814,7 +844,9 @@ bool GAME StartChange(u8* world, const Guid& room, u32 door) {
     }
     Fn_71009B9730(change, world, request);
     port::Log("free roam: journey, door %08x, step %d%s", door, At<int>(change, kChangeStep), sample ? "" : ", no door here to go by");
-    return At<int>(change, kChangeStep) != 0;
+    const bool started = At<int>(change, kChangeStep) != 0;
+    if (started) EndMusic(world);
+    return started;
 }
 
 // From another zone the picture comes back only in front of Fury Green (the others wait for a scene or for rooms that are not there):
@@ -905,7 +937,7 @@ int ZoneAt(const u8* map) {  // freegame::Zone, -1: none. Never the Chrono Tower
 std::string ZoneName(int zone) { return InGameLanguage(("Zone_" + std::to_string(zone)).c_str()); }
 
 // The second line of buttons of the map (pcmenu/Build.cpp): which of its texts shows
-enum { kButtonNone, kButtonTravel, kButtonGrey };
+enum { kButtonNone, kButtonTravel, kButtonGrey, kButtonAgain, kButtons };
 u8* GAME ButtonPlace(u8* world) {
     static size_t at = 0;
     static i64 looked = -1000;
@@ -913,7 +945,7 @@ u8* GAME ButtonPlace(u8* world) {
         u8* o = At<u8*>(world, kComponents + 16 * i);
         if (!o || (At<u32>(o, kHandle) & 0x1FFFF) != i || !Awake(o) || At<u64>(At<u8*>(o, 0), 16) != (u64)&_ZNK22CEnumSelectorComponent7GetTypeEv) return nullptr;
         const u8* p = At<u8*>(o, kProperties);
-        if (!p || At<int>(p, 0x18) != 3) return nullptr;
+        if (!p || At<int>(p, 0x18) != kButtons) return nullptr;
         const char* name = At<const char*>(At<u8*>(p, 0x20), 0x20 * kButtonTravel);
         return name && !std::strcmp(name, "Port_MapTravel") ? o : nullptr;
     };
@@ -964,6 +996,37 @@ void GAME OnMap(const u8* map, u8* world) {
     if (why) return Say(why);
     asked = zone;
     AskTravel(zone, Unfinished(world));
+}
+
+// The same button of the map in a boss rush, wherever the cursor is: the map is the first the pause menu shows, so to start again takes two presses
+[[gnu::noinline]] void AskAgain(bool fight, bool run) {
+    std::vector<port::message::Row> rows;
+    if (fight) rows.push_back({InGameLanguage("R_RushFight"), InGameLanguage("R_RushFightTip")});
+    if (run) rows.push_back({InGameLanguage("R_RushRun"), InGameLanguage("R_RushRunTip")});
+    port::message::Choose(InGameLanguage("BossRush"), rows, {{ButtonName(1), InGameLanguage("R_Close")}, {ButtonName(0), InGameLanguage("R_ChoiceTake")}});
+}
+void GAME OnRushMap(u8* world) {
+    if (!PauseOpen(world)) return;
+    static bool asked = false, fight = false;  // the question shows; its first row is the fight
+    static i64 last = 0;
+    if (Ms() - last > 2000 && asked) asked = false, DropQuestion();
+    last = Ms();
+    const bool pressed = port::pcmenu::TakePress();
+    if (asked) {
+        const int answer = port::message::Answer();
+        if (answer == port::message::kNoAnswer) return;
+        asked = false;
+        if (answer < 0) return;
+        mp4x_bossrush_again(!fight || answer > 0);
+        return port::pcmenu::CloseMap();
+    }
+    u8* place = ButtonPlace(world);
+    if (!place) return;
+    const bool run = mp4x_bossrush_can(true);
+    ShowButton(place, world, run ? kButtonAgain : kButtonNone);
+    if (!run) return;
+    port::pcmenu::OfferPress();
+    if (pressed) asked = true, fight = mp4x_bossrush_can(false), AskAgain(fight, run);
 }
 
 // ============================================================================ Sol Valley
@@ -1367,6 +1430,7 @@ void GAME LeaveBehind(u8* director, u8* world) {
 }
 
 #include "Horde.inc"
+#include "Challenges.inc"
 
 // ============================================================================ each frame
 
@@ -1456,6 +1520,8 @@ u64 __wrap__ZN6CWorld18UpdateSaveRequestsEv(u8* world, float seconds) {
         mp4x_bike_radio(world, Ms());
         const u8* room = Room(world);
         const bool paused = PauseOpen(world);
+        mp4x_bike_log(world, Position(world), paused, Ms());
+        mp4x_bike_tune(Position(world), paused, Ms());
         mp4x_weather(room ? room + kRoomGuid : nullptr, Used(world, kValley), paused, Ms());
         if (room && !paused) mp4x_weather_cover(world, Position(world));
     }
@@ -1468,6 +1534,7 @@ u64 __wrap__ZN6CWorld18UpdateSaveRequestsEv(u8* world, float seconds) {
         mp4x_story_frame(world);
         mp4x_bossrush_frame(world, seconds);
         if (!freegame::Active()) MarkCrystals(world);
+        Challenges(world, seconds);
     }
     return __real__ZN6CWorld18UpdateSaveRequestsEv(world, seconds);
 }
@@ -1475,6 +1542,7 @@ u64 __wrap__ZN6CWorld18UpdateSaveRequestsEv(u8* world, float seconds) {
 void __wrap_fn_7101328E8C(u8* map, u8* world, float seconds) {
     __real_fn_7101328E8C(map, world, seconds);
     if (freegame::Active() && Shared(world)) OnMap(map, world);
+    else if (mp4x_bossrush_on() && Shared(world)) OnRushMap(world);
 }
 
 void __wrap__Z11Init1266C0CP10Obj1266C0CPhf(u8* director, u8* world, float seconds) {
@@ -1482,12 +1550,19 @@ void __wrap__Z11Init1266C0CP10Obj1266C0CPhf(u8* director, u8* world, float secon
     else if (mp4x_story_on()) Mix(director, world, true), LeaveBehind(director, world);
     if (Shared(world)) RunHorde(director, world, seconds);
     mp4x_encounters_begin(director, freegame::Active() && gHunt >= 0);
+    const float pause = At<float>(director, 0x238);
+    const bool race = Racing();
+    if (race) At<float>(director, 0x238) = kNoPauseEnds;  // nothing new comes while a race runs
+    for (int k = 0; !race && k < std::min(2, At<int>(director, 0xC8)); k++)  // a wait that began in one is an ordinary one again
+        if (u8* s = director + 0xCC + 0x68 * (size_t)k; At<u32>(s, 0) == 7 && At<float>(s, 0xC) > kNoPauseEnds / 2) At<float>(s, 0xC) = pause;
     __real__Z11Init1266C0CP10Obj1266C0CPhf(director, world, seconds);
+    if (race) At<float>(director, 0x238) = pause;
     mp4x_encounters_end();
 }
 
 void __wrap__ZN12HealthHolder9SetHealthEP12StateContextRK12DamagePlacesbf(u8* holder, u8* world, const u8* places, bool flag, float health) {
     if (health < 0.001f && freegame::Active()) Fallen(holder, world);
+    if (health < 0.001f) DareFallen(holder, world);
     __real__ZN12HealthHolder9SetHealthEP12StateContextRK12DamagePlacesbf(holder, world, places, flag, health);
 }
 
@@ -1559,3 +1634,15 @@ u64 __wrap_Fn_7100DB3280(u8* w, u8* tile, u32* a, u32* b) {
 ARRIVAL(Fn_7100698A74)
 ARRIVAL(Fn_7100C45A14)
 ARRIVAL(Fn_710069D868)
+
+namespace port::challenges {
+Records Now() {
+    std::lock_guard lock(gDareLock);
+    return gRecords;
+}
+int Lights(Light (&out)[kLights]) {
+    std::lock_guard lock(gDareLock);
+    std::copy(gLights, gLights + gLightCount, out);
+    return gLightCount;
+}
+}  // namespace port::challenges

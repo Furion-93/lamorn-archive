@@ -3,16 +3,15 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-AllocSize Fn_7100154340(CInputStream& in) __asm__("Fn_7100154340");
-AllocSize Fn_71004CDA68(CInputStream& in) __asm__("Fn_71004CDA68");
+AllocSize MeasureProps4CDA68(CInputStream& in) __asm__("Fn_71004CDA68");
 AllocSize Fn_7100568890(CInputStream& in) __asm__("Fn_7100568890");
 AllocSize Fn_7100938474(CInputStream& in) __asm__("Fn_7100938474");
-AllocSize Fn_MeasureProps6E08C0(CInputStream& in) __asm__("_Z18MeasureProps6E08C0R12CInputStream");
+AllocSize MeasureProps6E08C0(CInputStream& in) __asm__("_Z18MeasureProps6E08C0R12CInputStream");
 
-AllocSize Fn_7100938324(CInputStream& in) __asm__("Fn_7100938324");
+AllocSize MeasureProps938324(CInputStream& in) __asm__("Fn_7100938324");
 
 // 0x7100938324
-AllocSize Fn_7100938324(CInputStream& in) {
+AllocSize MeasureProps938324(CInputStream& in) {
     AllocSize acc = {1, 0};
     AllocSize r;
 #pragma nounroll
@@ -28,21 +27,21 @@ AllocSize Fn_7100938324(CInputStream& in) {
             }
             break;
         case 0xB49041C3:
-            r = Fn_MeasureProps6E08C0(in);
+            r = MeasureProps6E08C0(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
             }
             break;
         case 0xCB13BE4B:
-            r = Fn_71004CDA68(in);
+            r = MeasureProps4CDA68(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
             }
             break;
         case 0x1894001D:
-            r = Fn_7100154340(in);
+            r = MeasureTypedObject(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold

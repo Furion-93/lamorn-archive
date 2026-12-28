@@ -1,9 +1,5 @@
-// Property block loader (u16 count, then id, size, value; unknown ids are skipped). Names are
-// guesses.
-#include "game/InputStream.h"
-
-struct LooseDataScope;
-void ReadProperty(f32* value, CInputStream& in, const LooseDataScope& scope);  // 0x7100226690
+// Property block loader (u16 count, then id, size, value; unknown ids are skipped). Names are guesses.
+#include "stream/PropertyReaders.h"
 
 struct Props9CEC40 {
     f32 mUnk00;  // 0x00
@@ -28,37 +24,37 @@ void Props9CEC40::Load(CInputStream& in, const LooseDataScope& scope) {
         u16 size = in.ReadShortInline();  // inline ReadShortInline
         switch (id) {
         case 0xCCAF53F9:
-            ReadProperty(&mUnk08, in, scope);
+            ReadFloat(&mUnk08, in, scope);
             break;
         case 0xE96E0BB0:
-            ReadProperty(&mUnk0C, in, scope);
+            ReadFloat(&mUnk0C, in, scope);
             break;
         case 0x048859C7:
-            ReadProperty(&mUnk1C, in, scope);
+            ReadFloat(&mUnk1C, in, scope);
             break;
         case 0x98CA82B6:
-            ReadProperty(&mUnk04, in, scope);
+            ReadFloat(&mUnk04, in, scope);
             break;
         case 0x804E7B38:
-            ReadProperty(&mUnk14, in, scope);
+            ReadFloat(&mUnk14, in, scope);
             break;
         case 0x1A199387:
-            ReadProperty(&mUnk24, in, scope);
+            ReadFloat(&mUnk24, in, scope);
             break;
         case 0x1B84AA27:
-            ReadProperty(&mUnk20, in, scope);
+            ReadFloat(&mUnk20, in, scope);
             break;
         case 0x28CEB0D6:
-            ReadProperty(&mUnk28, in, scope);
+            ReadFloat(&mUnk28, in, scope);
             break;
         case 0x46970AD2:
-            ReadProperty(&mUnk00, in, scope);
+            ReadFloat(&mUnk00, in, scope);
             break;
         case 0x2B649926:
-            ReadProperty(&mUnk10, in, scope);
+            ReadFloat(&mUnk10, in, scope);
             break;
         case 0x6F9DB26E:
-            ReadProperty(&mUnk18, in, scope);
+            ReadFloat(&mUnk18, in, scope);
             break;
         default:
             in.Skip(size);

@@ -4,35 +4,36 @@
 
 f32 RandomUnit(u32* seed);  // 0x7100842034
 
-struct Params8273B4 {
+struct Params {
     u8 _00[0x34];
     f32 mBase;   // 0x34
     f32 mRange;  // 0x38
 };
 
-struct Random8273B4 {
+struct Random {
     u8 _00[0x90];
     u32* mSeed;  // 0x90
 };
 
-struct Owner8273B4 {
+struct Owner {
     u8 _00[0x20];
-    Random8273B4* mRandom;  // 0x20
+    Random* mRandom;  // 0x20
     u8 _28[8];
-    Params8273B4* mParams;  // 0x30
+    Params* mParams;  // 0x30
 };
 
-struct World8273B4 {
+struct World {
     u8 _000[0x6F0920];
     u8 mRandomize;  // 0x6F0920
 };
 
-f32 RandomValue8273B4(Owner8273B4* self, World8273B4* world);  // 0x71008273B4
+f32 RandomValue(Owner* self, World* world)
+    __asm__("_Z17RandomValue8273B4P11Owner8273B4P11World8273B4");  // 0x71008273B4
 
 // 0x71008273B4
 [[gnu::cold]]
-f32 RandomValue8273B4(Owner8273B4* self, World8273B4* world) {  // hot
-    Params8273B4* p = self->mParams;
+f32 RandomValue(Owner* self, World* world) {  // hot
+    Params* p = self->mParams;
     f32 base = p->mBase;
     f32 r;
     if (world->mRandomize)

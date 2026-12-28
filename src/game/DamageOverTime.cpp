@@ -6,7 +6,7 @@ void* operator new(size_t size, const char* tag, void* unk);    // 0x710001B840
 void* operator new[](size_t size, const char* tag, void* unk);  // 0x71000227C0
 
 // an entity that can stop the time of a DamageOverTime, see mCheckEntity
-struct Gate85FA80 {
+struct Gate {
     u8 _00[0xD0];
     u32 mBlocking;  // 0xD0
 };
@@ -22,9 +22,9 @@ extern const f32 kEpsilon __asm__("g_71013BEEAC");  // 0x71013BEEAC, 0.00001
 }
 
 EntityBase* FindEntity1B7B20(const ParamSet& target, EntityWorld* world);  // 0x71001B7B20
-Gate85FA80* FindGate85FA80(const ParamSet* target, EntityWorld* world) __asm__("Fn_71008600E0");
-bool GateOpen85FA80(Gate85FA80* gate, EntityWorld* world) __asm__("_Z10Get1019C0CP10Obj1019C0CPhmmmmmmffffffff");
-bool EntityBusy85FA80(EntityBase* e, EntityWorld* world) __asm__("Fn_71003B675C");
+Gate* FindGate(const ParamSet* target, EntityWorld* world) __asm__("Fn_71008600E0");
+bool GateOpen(Gate* gate, EntityWorld* world) __asm__("_Z10Get1019C0CP10Obj1019C0CPhmmmmmmffffffff");
+bool EntityBusy(EntityBase* e, EntityWorld* world) __asm__("Fn_71003B675C");
 
 // a new owner for `condition`
 struct ConditionOwner {
@@ -152,16 +152,16 @@ DamageOverTime* DamageOverTimeList::Erase(DamageOverTime* first, DamageOverTime*
 bool DamageOverTime::Update(EntityWorld* world, const ParamSet* target, f32 dt) {  // hot 100000
     mElapsed += dt;
     if (mCheckEntity) {
-        EntityBase* e = FindEntity1B7B20(*target, world);      // cold
-        if (e) {                                               // cold
-            Gate85FA80* gate = FindGate85FA80(target, world);  // cold
-            bool blocking = false;                             // cold
-            if (gate) {                                        // cold
-                blocking = gate->mBlocking != 0;               // cold
-                if (GateOpen85FA80(gate, world))               // cold
+        EntityBase* e = FindEntity1B7B20(*target, world);  // cold
+        if (e) {                                           // cold
+            Gate* gate = FindGate(target, world);          // cold
+            bool blocking = false;                         // cold
+            if (gate) {                                    // cold
+                blocking = gate->mBlocking != 0;           // cold
+                if (GateOpen(gate, world))               // cold
                     goto checked;                              // cold
             }
-            bool busy = EntityBusy85FA80(e, world);  // cold
+            bool busy = EntityBusy(e, world);  // cold
             if (blocking || busy)                    // cold
                 return false;                        // cold
         }

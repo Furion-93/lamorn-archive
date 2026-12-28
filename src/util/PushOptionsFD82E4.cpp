@@ -4,23 +4,23 @@
 
 extern const char kEmptyString[];  // 0x71013BF994
 
-struct StringFD82E4 {
+struct String {
     const char* mData;  // 0x00
     u64 mLength;        // 0x08
     u64 mCapacity;      // 0x10
 };
 
-struct Value16FD82E4 {
+struct Value16 {
     u32 mWords[4];
 };
 
 struct EntryFD82E4 {
-    u64 mId;                 // 0x00
-    bool mHasId;             // 0x08
-    Value16FD82E4 mValue;    // 0x0C
-    bool mHasValue;          // 0x1C
-    StringFD82E4 mName;      // 0x20
-    bool mHasName;           // 0x38
+    u64 mId;         // 0x00
+    bool mHasId;     // 0x08
+    Value16 mValue;  // 0x0C
+    bool mHasValue;  // 0x1C
+    String mName;    // 0x20
+    bool mHasName;   // 0x38
     u8 _39[0x40 - 0x39];
 
     EntryFD82E4(EntryFD82E4&& o) {

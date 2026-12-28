@@ -4,41 +4,42 @@
 
 void* operator new[](size_t size, const char* tag, void* heap);
 
-struct Entry100C0BC {
+struct Entry {
     u64 a;
     u64 b;
     u64 c;
 };
 
-struct EntryArray100C0BC {
+struct EntryArray {
     s32 mCount;     // 0x00
     s32 mCapacity;  // 0x04
-    Entry100C0BC* mData;  // 0x08
+    Entry* mData;  // 0x08
 };
 
-struct Source100C0BC {
+struct Source {
     u8 pad00[0x70];
     s32 mCount;  // 0x70
     u8 pad74[0xC0 - 0x74];
-    Entry100C0BC* mBegin;  // 0xC0
+    Entry* mBegin;  // 0xC0
 };
 
-void CopyEntries100C0BC(Source100C0BC* src, EntryArray100C0BC* out);
+void CopyEntries(Source* src, EntryArray* out)
+    __asm__("_Z18CopyEntries100C0BCP13Source100C0BCP17EntryArray100C0BC");
 
 // M: the two grow checks become one combined branch (cset/tbz) and the store is not split from the
 // grow path like in the original; the code is the same otherwise. equiv --real with
 // tools/synth/CopyEntries100C0BC.py: REAL-EQUAL, 100 % / 83 % (a wrong grow factor is caught)
 // 0x710100C0BC
-void CopyEntries100C0BC(Source100C0BC* src, EntryArray100C0BC* out) {
+void CopyEntries(Source* src, EntryArray* out) {
     out->mCount = 0;
     s32 n = src->mCount;
     if ((u32)out->mCapacity < (u32)n) {
-        Entry100C0BC* data = (Entry100C0BC*)operator new[]((s64)n * sizeof(Entry100C0BC), "NA(0)", nullptr);
-        Entry100C0BC* old = out->mData;
+        Entry* data = (Entry*)operator new[]((s64)n * sizeof(Entry), "NA(0)", nullptr);
+        Entry* old = out->mData;
         if (out->mCount != 0) {
-            Entry100C0BC* dst = data;
+            Entry* dst = data;
 #pragma nounroll
-            for (Entry100C0BC *it = old, *end = old + out->mCount; it != end; ++it)
+            for (Entry *it = old, *end = old + out->mCount; it != end; ++it)
                 *dst++ = *it;
             old = out->mData;
         }
@@ -52,18 +53,18 @@ void CopyEntries100C0BC(Source100C0BC* src, EntryArray100C0BC* out) {
         out->mCapacity = n;
     }
     if (s32 count = src->mCount) {
-        Entry100C0BC* it = src->mBegin;
-        Entry100C0BC* end = it + count;
+        Entry* it = src->mBegin;
+        Entry* end = it + count;
         do {
             if (out->mCount >= out->mCapacity) {
                 s32 cap = out->mCapacity == 0 ? 4 : out->mCapacity * 2;
                 if ((u32)out->mCapacity < (u32)cap) {
-                    Entry100C0BC* data = (Entry100C0BC*)operator new[]((s64)cap * sizeof(Entry100C0BC), "NA(0)", nullptr);
-                    Entry100C0BC* old = out->mData;
+                    Entry* data = (Entry*)operator new[]((s64)cap * sizeof(Entry), "NA(0)", nullptr);
+                    Entry* old = out->mData;
                     if (out->mCount != 0) {
-                        Entry100C0BC* dst = data;
+                        Entry* dst = data;
 #pragma nounroll
-                        for (Entry100C0BC *p = old, *e = old + out->mCount; p != e; ++p)
+                        for (Entry *p = old, *e = old + out->mCount; p != e; ++p)
                             *dst++ = *p;
                         old = out->mData;
                     }

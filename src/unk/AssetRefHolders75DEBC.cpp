@@ -30,16 +30,17 @@ LockedAsset75DEBC::LockedAsset75DEBC(const AssetRef& ref) : mRef(ref) {
 }
 
 // --- 0x7100881B28: optional asset reference, (re)constructed from another reference
-struct OptAsset881B28 {
+struct OptAsset {
     AssetRef mRef;   // 0x00
     u64 mUnk10;      // 0x10
     u8 mHas;         // 0x18
 };
 
-OptAsset881B28* Emplace881B28(OptAsset881B28* o, const AssetRef& ref);  // 0x7100881B28
+OptAsset* Emplace(OptAsset* o, const AssetRef& ref)
+    __asm__("_Z13Emplace881B28P14OptAsset881B28RK8AssetRef");  // 0x7100881B28
 
 // 0x7100881B28
-OptAsset881B28* Emplace881B28(OptAsset881B28* o, const AssetRef& ref) {
+OptAsset* Emplace(OptAsset* o, const AssetRef& ref) {
     if (o->mHas)  // hot
         o->mRef.~AssetRef();
     o->mHas = 1;

@@ -2,9 +2,8 @@
 // tools/gen_props.py. Names are guesses.
 #include "stream/ReadHot.h"
 
-
 struct Props107A674 {
-    u8 mPadUnk00[0x8];
+    u8 _00[0x8];
     bool mUnk08;  // 0x08
 };
 

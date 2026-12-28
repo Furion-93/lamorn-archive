@@ -17,14 +17,14 @@ struct PositionedA76AA8 {
     void SetPosition(const Vec3A76AA8& pos);  // 0x7100A76AA8
 };
 
-static inline f32 AbsA76AA8(f32 v) {
+static inline f32 Abs(f32 v) {
     return __builtin_fabsf(v);
 }
 
 // 0x7100A76AA8
 void PositionedA76AA8::SetPosition(const Vec3A76AA8& pos) {  // hot
-    if (AbsA76AA8(mPos.x - pos.x) < kAngleEpsilon && AbsA76AA8(mPos.y - pos.y) < kAngleEpsilon &&
-        AbsA76AA8(mPos.z - pos.z) < kAngleEpsilon)
+    if (Abs(mPos.x - pos.x) < kAngleEpsilon && Abs(mPos.y - pos.y) < kAngleEpsilon &&
+        Abs(mPos.z - pos.z) < kAngleEpsilon)
         return;
     mPos = pos;  // cold
     mFlags |= 0x200;  // cold

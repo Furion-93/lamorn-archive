@@ -15,13 +15,13 @@ struct Mtx34_35C260 {
     f32 m[3][4];
 };
 
-extern const f32 kUnitEpsilon35C260 __asm__("g_71013BEEAC");  // 1e-5
-extern const f32 kDegToRad35C260 __asm__("g_71013BEF24");
-extern const AudioVec3 kUp35C260 __asm__("g_71013BFA88");
-extern const AudioVec3 kRollAxis35C260 __asm__("g_71013BFD50");
+extern const f32 kUnitEpsilon __asm__("g_71013BEEAC");  // 1e-5
+extern const f32 kDegToRad __asm__("g_71013BEF24");
+extern const AudioVec3 kUp __asm__("g_71013BFA88");
+extern const AudioVec3 kRollAxis __asm__("g_71013BFD50");
 
 // a path: its point count, its kind (2 = the other stepper) and length
-struct Path35C260 {
+struct Path {
     u8 _00[0x40];
     s32 mCount;   // 0x40
     u8 _44[0xAC - 0x44];
@@ -29,33 +29,34 @@ struct Path35C260 {
     s32 mKind;    // 0xB0
 };
 
-struct StepParams35C260 {
+struct StepParams {
     f32 mStep;  // 0x0, 0.01
     f32 mUnk04;
     f32 mUnk08;
     u32 mUnk0C;
 };
 
-f32 StepPathB35C260(const Path35C260* path, const AudioVec3* pos, u32 first, s32 last, const StepParams35C260* p,
-                    f32 t) __asm__("Fn_710009D860");
-f32 StepPathA35C260(const Path35C260* path, const AudioVec3* pos, u32 first, s32 last, const StepParams35C260* p,
-                    f32 t) __asm__("Fn_71001A3224");
-AudioVec3 PathDirection35C260(const Path35C260* path, f32 t) __asm__("Fn_710020AA48");
-AudioVec3 MatrixAngles35C260(const Mtx34_35C260* m) __asm__("Fn_7100DDAB14");
+f32 StepPathB(const Path* path, const AudioVec3* pos, u32 first, s32 last, const StepParams* p,
+              f32 t) __asm__("Fn_710009D860");
+f32 StepPathA(const Path* path, const AudioVec3* pos, u32 first, s32 last, const StepParams* p,
+              f32 t) __asm__("Fn_71001A3224");
+AudioVec3 PathDirection(const Path* path, f32 t) __asm__("Fn_710020AA48");
+AudioVec3 MatrixAngles(const Mtx34_35C260* m) __asm__("Fn_7100DDAB14");
 f32 EvaluateCurveAt(const void* curve, f32 x, const void* unk);  // 0x7100018B48
-void NormalizeInPlace66BAEC(AudioVec3* v);                        // 0x710066BAEC
+void NormalizeInPlace(AudioVec3* v) __asm__("_Z22NormalizeInPlace66BAECP9AudioVec3");  // 0x710066BAEC
 
-struct Vec3726708 {
+struct Vec3 {
     f32 x, y, z;
 };
 struct Mtx34726708 {
     f32 m[3][4];
 };
-Mtx34726708 AxisAngleMtx726708(const Vec3726708& axis, const f32& angle);  // 0x7100726708
+Mtx34726708 AxisAngleMtx(const Vec3& axis, const f32& angle)
+    __asm__("_Z18AxisAngleMtx726708RK10Vec3726708RKf");  // 0x7100726708
 struct Mtx34 {
     f32 m[3][4];
 };
-Mtx34 Mtx34Mul5712F8(const Mtx34& a, const Mtx34& b);                      // 0x71005712F8
+Mtx34 Mtx34Mul(const Mtx34& a, const Mtx34& b) __asm__("_Z14Mtx34Mul5712F8RK5Mtx34S1_");  // 0x71005712F8
 
 namespace {
 
@@ -63,7 +64,7 @@ inline AudioVec3 Cross(const AudioVec3& a, const AudioVec3& b) {
     return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x};
 }
 
-// Mtx34Mul5712F8 inline: a * b for affine 3x4 matrices
+// Mtx34Mul inline: a * b for affine 3x4 matrices
 inline Mtx34_35C260 Mul(const Mtx34_35C260& a, const Mtx34_35C260& b) {
     float32x4_t a0 = vld1q_f32(a.m[0]);
     float32x4_t a1 = vld1q_f32(a.m[1]);
@@ -93,15 +94,15 @@ inline Mtx34_35C260 Mul(const Mtx34_35C260& a, const Mtx34_35C260& b) {
 
 }  // namespace
 
-AudioVec3 OrientCurve35C260(const SoundCurve* curve, const SoundCurve* roll, const Path35C260* path,
-                            const Mtx34_35C260* xf, const Mtx34_35C260* parent, const AudioVec3* up,
-                            bool flatten, bool inParent, bool stepped, f32* state, f32 x)
+AudioVec3 OrientCurve(const SoundCurve* curve, const SoundCurve* roll, const Path* path,
+                      const Mtx34_35C260* xf, const Mtx34_35C260* parent, const AudioVec3* up,
+                      bool flatten, bool inParent, bool stepped, f32* state, f32 x)
     __asm__("fn_710035C260");
 
 // 0x710035C260
-AudioVec3 OrientCurve35C260(const SoundCurve* curve, const SoundCurve* roll, const Path35C260* path,
-                            const Mtx34_35C260* xf, const Mtx34_35C260* parent, const AudioVec3* up,
-                            bool flatten, bool inParent, bool stepped, f32* state, f32 x) { // hot
+AudioVec3 OrientCurve(const SoundCurve* curve, const SoundCurve* roll, const Path* path,
+                      const Mtx34_35C260* xf, const Mtx34_35C260* parent, const AudioVec3* up,
+                      bool flatten, bool inParent, bool stepped, f32* state, f32 x) { // hot
     Mtx34_35C260 r;
     r.m[0][0] = xf->m[0][0];
     r.m[0][1] = xf->m[0][1];
@@ -118,22 +119,22 @@ AudioVec3 OrientCurve35C260(const SoundCurve* curve, const SoundCurve* roll, con
     f32 t;
     if (stepped) {
         AudioVec3 pos = {xf->m[0][3], xf->m[1][3], xf->m[2][3]};
-        StepParams35C260 params = {0.01f, 1.0f, 1.0f, 0};
+        StepParams params = {0.01f, 1.0f, 1.0f, 0};
         if (path->mKind == 2)
-            t = StepPathB35C260(path, &pos, 0, path->mCount - 1, &params, *state);
+            t = StepPathB(path, &pos, 0, path->mCount - 1, &params, *state);
         else
-            t = StepPathA35C260(path, &pos, 0, path->mCount - 1, &params, *state);  // cold
+            t = StepPathA(path, &pos, 0, path->mCount - 1, &params, *state);  // cold
         *state = t;
     } else {
         t = curve->Evaluate(x, nullptr) * path->mLength;  // cold
     }
-    AudioVec3 fwd = PathDirection35C260(path, t);
+    AudioVec3 fwd = PathDirection(path, t);
     AudioVec3 u = *up;
-    if (!(__builtin_fabsf(u.x * u.x + u.y * u.y + u.z * u.z - 1.0f) < kUnitEpsilon35C260)) {
+    if (!(__builtin_fabsf(u.x * u.x + u.y * u.y + u.z * u.z - 1.0f) < kUnitEpsilon)) {
         if (CanNormalize(u))  // cold
-            NormalizeInPlace66BAEC(&u);  // cold
+            NormalizeInPlace(&u);  // cold
         else
-            u = kUp35C260;  // cold
+            u = kUp;  // cold
     }
     if (flatten)
         fwd.y = 0.0f;  // cold
@@ -145,7 +146,7 @@ AudioVec3 OrientCurve35C260(const SoundCurve* curve, const SoundCurve* roll, con
             if (!CanNormalize(side)) {
                 AudioVec3 t0 = Cross(f, AudioVec3{xf->m[0][0], xf->m[1][0], xf->m[2][0]});  // cold
                 if (CanNormalize(t0))  // cold
-                    NormalizeInPlace66BAEC(&t0);  // cold
+                    NormalizeInPlace(&t0);  // cold
                 side = Cross(f, t0);  // cold
             }
         }
@@ -165,12 +166,12 @@ AudioVec3 OrientCurve35C260(const SoundCurve* curve, const SoundCurve* roll, con
         r.m[2][3] = 0.0f;
     }
     if (roll->mCount != 0) {
-        f32 angle = EvaluateCurveAt(roll, x, nullptr) * kDegToRad35C260;  // cold
-        Mtx34726708 rot = AxisAngleMtx726708(*(const Vec3726708*)&kRollAxis35C260, angle);  // cold
-        Mtx34 m = Mtx34Mul5712F8(*(const Mtx34*)&r, *(const Mtx34*)&rot);  // cold
+        f32 angle = EvaluateCurveAt(roll, x, nullptr) * kDegToRad;  // cold
+        Mtx34726708 rot = AxisAngleMtx(*(const Vec3*)&kRollAxis, angle);  // cold
+        Mtx34 m = Mtx34Mul(*(const Mtx34*)&r, *(const Mtx34*)&rot);  // cold
         __builtin_memcpy(&r, &m, sizeof(r));  // cold
     }
     if (inParent)
         r = Mul(r, *parent);  // cold
-    return MatrixAngles35C260(&r);
+    return MatrixAngles(&r);
 }

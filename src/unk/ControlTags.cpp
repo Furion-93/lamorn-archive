@@ -92,7 +92,6 @@ int ControlTagState::ParseTag(const u32* tag) {
         return 1;
     mSeenTags.Insert(key);
 
-    s32 value;
     switch (TagValue(tag)) {
     case 'MESA': return 3;
     case 'MESP': return 4;
@@ -100,39 +99,33 @@ int ControlTagState::ParseTag(const u32* tag) {
     case 'NONE': mNone = true; return 0;
     case 'PAUS': mPause = true; return 0;
     case 'TBRK': mBreak = true; return 0;
-    case 'SE00': value = 0; goto sound_effect;
-    case 'SE01': value = 1; goto sound_effect;
-    case 'SE02': value = 2; goto sound_effect;
-    case 'SE03': value = 3; goto sound_effect;
-    case 'SE04': value = 4; goto sound_effect;
-    case 'SE05': value = 5; goto sound_effect;
-    case 'SE06': value = 6; goto sound_effect;
-    case 'SE07': value = 7; goto sound_effect;
-    case 'SE08': value = 8; goto sound_effect;
-    case 'SE09': value = 9; goto sound_effect;
-    case 'SE10': value = 10; goto sound_effect;
-    case 'SE11': value = 11; goto sound_effect;
-    case 'SE12': value = 12; goto sound_effect;
-    case 'SE13': value = 13; goto sound_effect;
-    case 'SE14': value = 14; goto sound_effect;
-    case 'SE15': value = 15; goto sound_effect;
-    case 'SE16': value = 16; goto sound_effect;
-    case 'SE17': value = 17; goto sound_effect;
-    case 'SE18': value = 18; goto sound_effect;
-    case 'SE19': value = 19; goto sound_effect;
-    case 'SE20': value = 20; goto sound_effect;
-    case 'UH00': value = 0; goto unk_d78;
-    case 'UH01': value = 1; goto unk_d78;
-    case 'UH02': value = 2; goto unk_d78;
-    case 'UH03': value = 3; goto unk_d78;
-    case 'UH04': value = 4; goto unk_d78;
-    case 'UDHL': value = -1; goto unk_d78;
+    case 'SE00': mSoundEffect = 0; return 0;
+    case 'SE01': mSoundEffect = 1; return 0;
+    case 'SE02': mSoundEffect = 2; return 0;
+    case 'SE03': mSoundEffect = 3; return 0;
+    case 'SE04': mSoundEffect = 4; return 0;
+    case 'SE05': mSoundEffect = 5; return 0;
+    case 'SE06': mSoundEffect = 6; return 0;
+    case 'SE07': mSoundEffect = 7; return 0;
+    case 'SE08': mSoundEffect = 8; return 0;
+    case 'SE09': mSoundEffect = 9; return 0;
+    case 'SE10': mSoundEffect = 10; return 0;
+    case 'SE11': mSoundEffect = 11; return 0;
+    case 'SE12': mSoundEffect = 12; return 0;
+    case 'SE13': mSoundEffect = 13; return 0;
+    case 'SE14': mSoundEffect = 14; return 0;
+    case 'SE15': mSoundEffect = 15; return 0;
+    case 'SE16': mSoundEffect = 16; return 0;
+    case 'SE17': mSoundEffect = 17; return 0;
+    case 'SE18': mSoundEffect = 18; return 0;
+    case 'SE19': mSoundEffect = 19; return 0;
+    case 'SE20': mSoundEffect = 20; return 0;
+    case 'UH00': mUnkD78 = 0; return 0;
+    case 'UH01': mUnkD78 = 1; return 0;
+    case 'UH02': mUnkD78 = 2; return 0;
+    case 'UH03': mUnkD78 = 3; return 0;
+    case 'UH04': mUnkD78 = 4; return 0;
+    case 'UDHL': mUnkD78 = -1; return 0;
     default: return 0;
     }
-sound_effect:
-    mSoundEffect = value;
-    return 0;
-unk_d78:
-    mUnkD78 = value;
-    return 0;
 }

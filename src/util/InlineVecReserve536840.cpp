@@ -5,7 +5,7 @@
 
 void Free(void* ptr);  // 0x7100002A38
 
-struct InlineVec4_536840 {
+struct InlineVec4 {
     void* arena;    // 0x00
     void* buffer;   // 0x08, the arena buffer while it is in use
     s32 size;       // 0x10
@@ -13,12 +13,13 @@ struct InlineVec4_536840 {
     u32* data;      // 0x18
 };
 
-void ArenaAlloc536840(InlineVec4_536840* vec, void** out, size_t size) __asm__("Fn_71005368D0");  // 0x71005368D0
+void ArenaAlloc536840(InlineVec4* vec, void** out, size_t size) __asm__("Fn_71005368D0");  // 0x71005368D0
 
-void InlineVecReserve536840(InlineVec4_536840* vec, u64 count);  // 0x7100536840
+void InlineVecReserve536840(InlineVec4* vec, u64 count)
+    __asm__("_Z22InlineVecReserve536840P17InlineVec4_536840m");  // 0x7100536840
 
 // 0x7100536840
-void InlineVecReserve536840(InlineVec4_536840* vec, u64 count) {  // hot 100000
+void InlineVecReserve536840(InlineVec4* vec, u64 count) {  // hot 100000
     u64 n = count;
     if (n <= (u64)(s64)vec->capacity)
         return;
@@ -40,12 +41,12 @@ void InlineVecReserve536840(InlineVec4_536840* vec, u64 count) {  // hot 100000
     vec->capacity = (s32)n;
 }
 
-void ArenaAlloc9D3BC0(InlineVec4_536840* vec, void** out, size_t size) __asm__("Fn_71009D3C50");  // 0x71009D3C50
+void ArenaAlloc9D3BC0(InlineVec4* vec, void** out, size_t size) __asm__("Fn_71009D3C50");  // 0x71009D3C50
 
-void InlineVecReserve9D3BC0(InlineVec4_536840* vec, u64 count) __asm__("Fn_71009D3BC0");  // 0x71009D3BC0
+void InlineVecReserve9D3BC0(InlineVec4* vec, u64 count) __asm__("Fn_71009D3BC0");  // 0x71009D3BC0
 
 // 0x71009D3BC0
-void InlineVecReserve9D3BC0(InlineVec4_536840* vec, u64 count) {  // hot 100000
+void InlineVecReserve9D3BC0(InlineVec4* vec, u64 count) {  // hot 100000
     u64 n = count;
     if (n <= (u64)(s64)vec->capacity)
         return;
@@ -67,12 +68,12 @@ void InlineVecReserve9D3BC0(InlineVec4_536840* vec, u64 count) {  // hot 100000
     vec->capacity = (s32)n;
 }
 
-void ArenaAllocB14100(InlineVec4_536840* vec, void** out, size_t size) __asm__("Fn_7100B14190");  // 0x7100B14190
+void ArenaAllocB14100(InlineVec4* vec, void** out, size_t size) __asm__("Fn_7100B14190");  // 0x7100B14190
 
-void InlineVecReserveB14100(InlineVec4_536840* vec, u64 count) __asm__("Fn_7100B14100");  // 0x7100B14100
+void InlineVecReserveB14100(InlineVec4* vec, u64 count) __asm__("Fn_7100B14100");  // 0x7100B14100
 
 // 0x7100B14100
-void InlineVecReserveB14100(InlineVec4_536840* vec, u64 count) {  // hot 100000
+void InlineVecReserveB14100(InlineVec4* vec, u64 count) {  // hot 100000
     u64 n = count;
     if (n <= (u64)(s64)vec->capacity)
         return;

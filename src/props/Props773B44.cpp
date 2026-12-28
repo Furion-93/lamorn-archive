@@ -4,12 +4,12 @@
 #include "stream/ReadHot.h"
 
 AllocSize Fn_7100773CDC(CInputStream& in) __asm__("Fn_7100773CDC");
-AllocSize Fn_7100773FDC(CInputStream& in) __asm__("Fn_7100773FDC");
+AllocSize MeasureProps773FDC(CInputStream& in) __asm__("Fn_7100773FDC");
 
-AllocSize Fn_7100773B44(CInputStream& in) __asm__("Fn_7100773B44");
+AllocSize MeasureProps773B44(CInputStream& in) __asm__("Fn_7100773B44");
 
 // 0x7100773B44
-AllocSize Fn_7100773B44(CInputStream& in) {
+AllocSize MeasureProps773B44(CInputStream& in) {
     AllocSize acc = {1, 0};
     AllocSize r;
 #pragma nounroll
@@ -32,7 +32,7 @@ AllocSize Fn_7100773B44(CInputStream& in) {
             }
             break;
         case 0x2ACA9280:
-            r = Fn_7100773FDC(in);
+            r = MeasureProps773FDC(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold

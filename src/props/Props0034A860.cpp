@@ -1,8 +1,6 @@
 // A little-endian bit field of up to four bytes (byte count first, longer ones are skipped), followed
 // by a word that is read and dropped. Names are guesses.
-#include "game/InputStream.h"
-
-void ReadByteFlags(u32* flags, CInputStream& in);  // 0x710034A860
+#include "stream/PropertyReaders.h"
 
 // 0x710034A860
 void ReadByteFlags(u32* flags, CInputStream& in) {

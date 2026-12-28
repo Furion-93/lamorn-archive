@@ -5,7 +5,7 @@
 
 extern u8 G_71017B00E0[] __asm__("g_71017B00E0");
 
-struct U16ArrayHolderA81F70 {
+struct U16ArrayHolder {
     u8* mVtbl;            // 0x00
     s32 mCount;           // 0x08
     s32 mCapacity;        // 0x0C
@@ -15,10 +15,11 @@ struct U16ArrayHolderA81F70 {
     u64 mUnk28;           // 0x28
 };
 
-void CopyU16ArrayHolderA81F70(U16ArrayHolderA81F70* self, const U16ArrayHolderA81F70* o);  // 0x7100A81F70
+void CopyU16ArrayHolder(U16ArrayHolder* self, const U16ArrayHolder* o)
+    __asm__("_Z24CopyU16ArrayHolderA81F70P20U16ArrayHolderA81F70PKS_");  // 0x7100A81F70
 
 // 0x7100A81F70
-void CopyU16ArrayHolderA81F70(U16ArrayHolderA81F70* self, const U16ArrayHolderA81F70* o) {  // hot
+void CopyU16ArrayHolder(U16ArrayHolder* self, const U16ArrayHolder* o) {  // hot
     self->mVtbl = G_71017B00E0;
     self->mCount = o->mCount;
     s32 capacity = o->mCapacity;

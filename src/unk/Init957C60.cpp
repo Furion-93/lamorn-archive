@@ -3,20 +3,20 @@
 // entry; the finished list is built in place at self. Names are guesses.
 #include "unk/OptionalRecord.h"
 
-void Free(void* ptr);                                         // 0x7100002A38
-void Memcpy957C60(void* dst, const void* src, u64 size) __asm__("memcpy");
+void Free(void* ptr);  // 0x7100002A38
+void Memcpy(void* dst, const void* src, u64 size) __asm__("memcpy");
 
 struct Block29AE18 {
     alignas(8) u8 mData[0x118];
     Block29AE18();  // 0x710029AE18
 };
 
-struct Item957C60 {
+struct Item {
     u8 mData[0x10];
 };
 
 // a result built where the caller says (x8)
-struct Result957C60 {
+struct Result {
     u8 mData[0x40];
 };
 
@@ -31,11 +31,11 @@ struct OptionalRecordBuilder {
     void Begin(const optrec::Vec3f& value);  // 0x7100159B34
 };
 
-void Add957F40(OptionalRecordBuilder* builder, const Item957C60* item) __asm__("Fn_7100957F40");
-Result957C60 Finish15A42C(OptionalRecordBuilder* builder, u32 a1) __asm__("Fn_710015A42C");
+void Add(OptionalRecordBuilder* builder, const Item* item) __asm__("Fn_7100957F40");
+Result Finish(OptionalRecordBuilder* builder, u32 a1) __asm__("Fn_710015A42C");
 
 extern const optrec::Vec3f g_71013CF2A8[3] __asm__("g_71013CF2A8");
-extern const Item957C60 g_7101876140[8] __asm__("g_7101876140");
+extern const Item g_7101876140[8] __asm__("g_7101876140");
 
 inline void* operator new(size_t, void* p) noexcept {
     return p;
@@ -47,17 +47,17 @@ void Init957C60(Obj957C60* self);
 // 0x7100957C60
 void Init957C60(Obj957C60* self) {
     optrec::Vec3f points[3];
-    Memcpy957C60(points, g_71013CF2A8, sizeof(points));
+    Memcpy(points, g_71013CF2A8, sizeof(points));
     OptionalRecordBuilder builder;
     const optrec::Vec3f* p1 = &points[1];
     const optrec::Vec3f* p2 = &points[2];
     for (s32 i = 0; i < 8; i++) {
         builder.Begin(points[0]);
-        Add957F40(&builder, &g_7101876140[i]);
+        Add(&builder, &g_7101876140[i]);
         builder.Begin(*p1);
-        Add957F40(&builder, &g_7101876140[i]);
+        Add(&builder, &g_7101876140[i]);
         builder.Begin(*p2);
-        Add957F40(&builder, &g_7101876140[i]);
+        Add(&builder, &g_7101876140[i]);
     }
-    new (self) Result957C60(Finish15A42C(&builder, 0));
+    new (self) Result(Finish(&builder, 0));
 }

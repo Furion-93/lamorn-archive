@@ -1,41 +1,29 @@
 // Property block loader (u16 count, then id, size, value; unknown ids are skipped), written by
 // tools/gen_props.py. Names are guesses.
-#include "stream/ReadHot.h"
+#include "stream/PropertyReaders.h"
 
-struct LooseDataScope;
-void Fn_71003628D0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71003628D0");
 void Fn_71005B55E0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71005B55E0");
 void Fn_7100F38EF0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100F38EF0");
 void Fn_7100F38F70(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100F38F70");
 
-struct Blob1 {
-    u8 mData[1];
-};
-struct Blob32 {
-    u8 mData[32];
-};
-struct Blob80 {
-    u8 mData[80];
-};
-
 struct PropsF38CDC {
-    u8 mPadUnk00[0x8];
-    Blob32 mUnk08;  // 0x08
-    Blob32 mUnk28;  // 0x28
-    Blob32 mUnk48;  // 0x48
-    Blob32 mUnk68;  // 0x68
-    Blob32 mUnk88;  // 0x88
-    Blob80 mUnkA8;  // 0xA8
-    Blob80 mUnkF8;  // 0xF8
-    Blob80 mUnk148;  // 0x148
-    Blob80 mUnk198;  // 0x198
-    Blob1 mUnk1E8;  // 0x1E8
+    u8 _00[0x8];
+    u8 mUnk08[0x20];   // 0x08
+    u8 mUnk28[0x20];   // 0x28
+    u8 mUnk48[0x20];   // 0x48
+    u8 mUnk68[0x20];   // 0x68
+    u8 mUnk88[0x20];   // 0x88
+    u8 mUnkA8[0x50];   // 0xA8
+    u8 mUnkF8[0x50];   // 0xF8
+    u8 mUnk148[0x50];  // 0x148
+    u8 mUnk198[0x50];  // 0x198
+    u32 mUnk1E8;       // 0x1E8
 };
 
-void Fn_7100F38CDC(PropsF38CDC* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100F38CDC");
+void ReadPropsF38CDC(PropsF38CDC* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100F38CDC");
 
 // 0x7100F38CDC
-[[gnu::cold]] void Fn_7100F38CDC(PropsF38CDC* p, CInputStream& in, const LooseDataScope& scope) {  // hot 2
+[[gnu::cold]] void ReadPropsF38CDC(PropsF38CDC* p, CInputStream& in, const LooseDataScope& scope) {  // hot 2
 #pragma nounroll
     for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
         u32 id = in.ReadLong();  // count 250
@@ -69,7 +57,7 @@ void Fn_7100F38CDC(PropsF38CDC* p, CInputStream& in, const LooseDataScope& scope
             Fn_71005B55E0(&p->mUnk198, in, scope);  // count 10000
             break;  // count 10000
         case 0x32597DCF:
-            Fn_71003628D0(&p->mUnk1E8, in, scope);  // count 10000
+            ReadLongValue(&p->mUnk1E8, in, scope);  // count 10000
             break;  // count 10000
         default:
             in.Skip(size);  // count 2000

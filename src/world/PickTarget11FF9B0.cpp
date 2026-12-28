@@ -48,7 +48,7 @@ struct SeenEntity : ParamSet {
     u16 GetFlags() const { return *(const u16*)((const u8*)this + 0x8C); }
 };
 
-// decides which of several scannable components of an entity counts; an object with nothing but a vtable
+// lets only components through that are enabled and active; an object with nothing but a vtable
 struct HandleFilter {
     struct Functions {
         void* mUnk00;
@@ -57,7 +57,7 @@ struct HandleFilter {
     };
     const Functions* mFunctions;
 };
-extern const HandleFilter::Functions gScannableFilter __asm__("g_71017BDB50");  // 0x71017BDB50
+extern const HandleFilter::Functions gActiveFilter __asm__("g_71017BDB50");  // 0x71017BDB50
 
 struct ScanGrid {
     // what a cell holds
@@ -169,16 +169,16 @@ ScanResult PickScanTarget(EntityWorld* world, ScanGridOwner* owner, const ParamS
     if (handle == kNoHandle)
         return nullptr;
     EntityBase* found = FindAliveEntity(world, handle);
-    return found ? *(const SeenEntity**)((u8*)found + 0x20) : nullptr;
+    return found ? (const SeenEntity*)found->mParams : nullptr;
 }
 
 // the first scannable component of an entity that the filter accepts
 [[gnu::always_inline]] static inline Scannable* FindScannable(EntityWorld* world, const SeenEntity* entity) {
-    HandleFilter filter{&gScannableFilter};
+    HandleFilter filter{&gActiveFilter};
     const u32* handle = &kParamDefault;
     for (s64 i = 0; i < entity->mCount; i++) {
         if (entity->mKeys[i] == Scannable::kClass &&
-            filter.mFunctions->mAccepts(&filter, (u8*)world + 0x38, entity->mValues[i])) {
+            filter.mFunctions->mAccepts(&filter, world->mObjectTable, entity->mValues[i])) {
             handle = &entity->mValues[i];
             break;
         }
@@ -287,14 +287,14 @@ ScanResult PickScanTarget(EntityWorld* world, ScanGridOwner* owner, const ParamS
         Matrix34 matrix;
         if (aim.mHas)
             matrix = aim.mMatrix;
-        else if (void* node = FindNode(lockOn, (u8*)world + 0x38, gNodeKind))
+        else if (void* node = FindNode(lockOn, world->mObjectTable, gNodeKind))
             matrix = GetNodeMatrix(node, world);
         else
             matrix = kIdentityMatrix;
         // one unit in front of it
         const auto& m = matrix.m;
         Vec3 point{m[0][3] + m[0][2], m[1][3] + m[1][2], m[2][3] + m[2][2]};
-        Vec3 onScreen = ProjectPoint(*(void**)((u8*)world + 0x6F0298), world, &point, 0);
+        Vec3 onScreen = ProjectPoint(world->mView, world, &point, 0);
         if (!(onScreen.z >= 0.0f && onScreen.z < 1.0f))
             return;
         x = onScreen.x;

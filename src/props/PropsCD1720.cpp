@@ -1,27 +1,16 @@
 // Property block loader (u16 count, then id, size, value; unknown ids are skipped), written by
 // tools/gen_props.py. Names are guesses.
-#include "stream/ReadHot.h"
-
-struct LooseDataScope;
-void Fn_ReadIdGuid16D604(void* out, CInputStream& in) __asm__("_Z16ReadIdGuid16D604P12IdGuid16D604R12CInputStream");
-void Fn_ReadProperty(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("_Z12ReadPropertyPfR12CInputStreamRK14LooseDataScope");
-
-struct Blob1 {
-    u8 mData[1];
-};
-struct Blob20 {
-    u8 mData[20];
-};
+#include "stream/PropertyReaders.h"
 
 struct PropsCD1720 {
-    Blob20 mUnk00;  // 0x00
-    Blob1 mUnk14;  // 0x14
+    IdAndGuid mUnk00;  // 0x00
+    f32 mUnk14;        // 0x14
 };
 
-void Fn_7100CD1720(PropsCD1720* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100CD1720");
+void ReadPropsCD1720(PropsCD1720* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100CD1720");
 
 // 0x7100CD1720
-[[gnu::cold]] void Fn_7100CD1720(PropsCD1720* p, CInputStream& in, const LooseDataScope& scope) {  // hot 1000
+[[gnu::cold]] void ReadPropsCD1720(PropsCD1720* p, CInputStream& in, const LooseDataScope& scope) {  // hot 1000
 #pragma nounroll
     for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
         u32 id = in.ReadLong();  // count 10000
@@ -29,13 +18,13 @@ void Fn_7100CD1720(PropsCD1720* p, CInputStream& in, const LooseDataScope& scope
         switch (id) {  // count 10000
         case 0xA76B027E:
             {
-                Blob20 tmp;  // count 10000
-                Fn_ReadIdGuid16D604(&tmp, in);  // count 10000
+                IdAndGuid tmp;  // count 10000
+                ReadIdAndGuid(&tmp, in);  // count 10000
                 p->mUnk00 = tmp;  // count 10000
             }
             break;  // count 10000
         case 0xD38AC638:
-            Fn_ReadProperty(&p->mUnk14, in, scope);  // count 10000
+            ReadFloat(&p->mUnk14, in, scope);  // count 10000
             break;  // count 10000
         default:
             in.Skip(size);  // cold

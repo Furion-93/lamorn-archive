@@ -2,8 +2,8 @@
 // and derives from a {vtable, KeyRef} base). Names are guesses.
 #include "util/RefCounted.h"
 
-extern u8 gKeyRefBaseVtbl28AB80[] __asm__("g_7101776380");
-extern u8 gKeyRefRecordVtbl28AB80[] __asm__("g_71017763C0");
+extern u8 gKeyRefBaseVtbl[] __asm__("g_7101776380");
+extern u8 gKeyRefRecordVtbl[] __asm__("g_71017763C0");
 
 struct KeyRef {
     u64 mKey;          // 0x00
@@ -34,12 +34,12 @@ OptKeyRefRecord28AB80& OptKeyRefRecord28AB80::operator=(const OptKeyRefRecord28A
         if (mHasValue) {
             mValue = o.mValue;  // warm 3
         } else {
-            mValue.mVtbl = gKeyRefBaseVtbl28AB80;
+            mValue.mVtbl = gKeyRefBaseVtbl;
             mValue.mRef.mKey = o.mValue.mRef.mKey;
             mValue.mRef.mRef = o.mValue.mRef.mRef;
             mValue.mRef.mRef->AddRef();
             u64 unk18 = o.mValue.mUnk18;
-            mValue.mVtbl = gKeyRefRecordVtbl28AB80;
+            mValue.mVtbl = gKeyRefRecordVtbl;
             mValue.mUnk18 = unk18;
             mValue.mUnk20 = o.mValue.mUnk20;
             mHasValue = 1;

@@ -3,21 +3,21 @@
 #include "types.h"
 
 // returned through x8 (it has a user-provided copy constructor)
-struct InfoE7C7BC {
+struct Info {
     u8 mData[0x21];  // 0x00
     u8 mKind;        // 0x21, 0xFF = none
     u8 _22[0xE];
-    InfoE7C7BC() {}
-    InfoE7C7BC(const InfoE7C7BC& other);
+    Info() {}
+    Info(const Info& other);
 };
 
-struct IfaceE7C7BC {
+struct Iface {
     virtual void Unk00();
     virtual void Unk08();
-    virtual InfoE7C7BC Describe(void* key);  // +0x10
+    virtual Info Describe(void* key);  // +0x10
 };
 
-struct OwnerE7C7BC {
+struct Owner {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
@@ -30,22 +30,22 @@ struct OwnerE7C7BC {
     virtual void Unk48();
     virtual void Unk50();
     virtual void Unk58();
-    virtual bool QueryInterface(u32 id, IfaceE7C7BC** out);  // +0x60
+    virtual bool QueryInterface(u32 id, Iface** out);  // +0x60
 };
 
 struct HolderE7C7BC {
     u64 mUnk00;
-    OwnerE7C7BC* mOwner;  // 0x08
+    Owner* mOwner;  // 0x08
 
-    InfoE7C7BC Describe(void* key);  // 0x7100E7C7BC
+    Info Describe(void* key) __asm__("_ZN12HolderE7C7BC8DescribeEPv");  // 0x7100E7C7BC
 };
 
 // 0x7100E7C7BC
-[[gnu::cold]] InfoE7C7BC HolderE7C7BC::Describe(void* key) {
-    IfaceE7C7BC* iface = nullptr;
+[[gnu::cold]] Info HolderE7C7BC::Describe(void* key) {
+    Iface* iface = nullptr;
     if (mOwner->QueryInterface(2, &iface))
         return iface->Describe(key);
-    InfoE7C7BC r;
+    Info r;
     u64* words = (u64*)&r;
     words[2] = 0;
     words[3] = 0;

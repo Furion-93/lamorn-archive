@@ -1,89 +1,67 @@
-// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
+// build-flags: -fno-builtin-memcpy
+// Like WithSlotValuesBD53AC (src/world/SlotListValuesBD53AC.cpp), with other getters for the entries.
+// Names are guesses.
 #include "types.h"
-#include "util/PlacementNew.h"
-#include "util/RawMemory.h"
 
-// a result built where the caller says (x8); its size does not matter
-struct Result {
-    u8 mData[0x18];
+struct EntityWorld;
+
+struct TaggedValueBD5E14 {
+    u32 mValue;  // 0x0
+    u32 mTag;    // 0x4
+    TaggedValueBD5E14() {}
+    TaggedValueBD5E14(u32 value, u32 tag) : mValue(value), mTag(tag) {}
+    ~TaggedValueBD5E14() {}
 };
 
-u64 SourceValue(void*, u64) __asm__("Fn_71002C6DC0");
-Result Fn_710065F184(void*, u64, void*, u32) __asm__("Fn_710065F184");
-Result Init65F004(void*, u64, void*, u32) __asm__("_Z10Init65F004P9Obj65F004Phmj");
+struct HandleOwner5D27A0;
+struct Slot5D27A0;
 
-struct ObjBD5E14;
+TaggedValueBD5E14 Fn_710065F184(HandleOwner5D27A0* owner, EntityWorld* world, const Slot5D27A0* slots, u32 index)
+    __asm__("Fn_710065F184");
+TaggedValueBD5E14 Init65F004(HandleOwner5D27A0* owner, EntityWorld* world, const Slot5D27A0* slots, u32 index)
+    __asm__("_Z10Init65F004P9Obj65F004Phmj");
+u32 SourceValue(HandleOwner5D27A0* owner, EntityWorld* world) __asm__("Fn_71002C6DC0");
 
-struct RetBD5E14 {
-    u32 mUnk00;  // 0x00
-    u32 mUnk04;  // 0x04
-    u8 mPad8[0x10];
+struct TaggedListBD5E14 {
+    s32 mCount;                       // 0x00
+    TaggedValueBD5E14 mItems[8];      // 0x04
+
+    TaggedListBD5E14() {}
+    TaggedListBD5E14(const TaggedListBD5E14& o) : mCount(o.mCount) {
+        s64 n = mCount;
+        if (n != 0) {
+            TaggedValueBD5E14* d = mItems;
+            const TaggedValueBD5E14* s = o.mItems;
+#pragma clang loop unroll(disable)
+            do {
+                d->mValue = s->mValue;  // count 4
+                d->mTag = s->mTag;
+                d++;
+                s++;
+            } while (--n);
+        }
+    }
 };
 
-RetBD5E14 InitBD5E14(ObjBD5E14* self, u64 a1, u32 a2, u8* a3);
+struct KeyedTaggedListBD5E14 {
+    u32 mKey;               // 0x00
+    TaggedListBD5E14 mList;  // 0x04
+
+    KeyedTaggedListBD5E14(u32 key, const TaggedListBD5E14& list) : mKey(key), mList(list) {}
+};
+
+KeyedTaggedListBD5E14 WithSlotValuesBD5E14(HandleOwner5D27A0* owner, EntityWorld* world, u32 key,
+                                           const KeyedTaggedListBD5E14* src) __asm__("_Z10InitBD5E14P9ObjBD5E14mjPh");
 
 // 0x7100BD5E14
-RetBD5E14 InitBD5E14(ObjBD5E14* self, u64 a1, u32 a2, u8* a3) {
-    alignas(4) u8 locC[0x44];
-    alignas(8) u8 loc0[0xC];
-    RetBD5E14 ret;
-    u64 v0 = (u64)(s32)At<u32>(a3, 0x4);
-    At<u32>(locC, 0) = (u32)v0;
-    u64 m6;
-    if ((u32)v0 == 0) {
-        m6 = 0;
-    } else {
-        u64 l0 = (u64)(u8*)a3 + 0x8;
-        u64 l1 = v0;
-        u64 l2 = (u64)(locC + 0x4);
-        for (;;) {
-            u32 v1 = At<u32>((void*)l0, 0);
-            u32 v2 = At<u32>((void*)l0, 0x4);
-            u64 t0 = (u64)(l1 - 1);
-            At<u32>((void*)l2, 0) = v1;
-            At<u32>((void*)l2, 0x4) = v2;
-            if (l1 == 1) {
-                break;
-            }
-            l0 = (u64)(u8*)l0 + 0x8;
-            l1 = t0;
-            l2 = (u64)(u8*)l2 + 0x8;
-        }
-        m6 = (u64)At<u32>(locC, 0x14);
-    }
-    new ((loc0 + 0)) Result(Fn_710065F184(self, a1, (locC + 0), 0));
-    At<u64>(locC, 0x4) = At<u64>(loc0, 0);
-    new ((loc0 + 0)) Result(Init65F004(self, a1, (locC + 0), 1));
-    At<u64>(locC, 0xC) = At<u64>(loc0, 0);
-    u32 m15;
-    if ((u32)m6 != 5) {
-        m15 = m6;
-    } else {
-        u64 r2 = SourceValue(self, a1);
-        m15 = (u64)(u32)r2;
-    }
-    u64 t1 = (u64)((u64)(u32)m15 | 0x400000000ull);
-    At<u64>(locC, 0x14) = t1;
-    u64 v6 = (u64)(s32)At<u32>(locC, 0);
-    ret.mUnk00 = (u32)a2;
-    ret.mUnk04 = (u32)v6;
-    if (!((u32)v6 == 0)) {
-        u64 l3 = (u64)(u8*)&ret + 0x8;
-        u64 l4 = v6;
-        u64 l5 = (u64)(locC + 0x4);
-        for (;;) {
-            u32 v7 = At<u32>((void*)l5, 0);
-            u32 v8 = At<u32>((void*)l5, 0x4);
-            u64 t2 = (u64)(l4 - 1);
-            At<u32>((void*)l3, 0) = v7;
-            At<u32>((void*)l3, 0x4) = v8;
-            if (l4 == 1) {
-                break;
-            }
-            l3 = (u64)(u8*)l3 + 0x8;
-            l4 = t2;
-            l5 = (u64)(u8*)l5 + 0x8;
-        }
-    }
-    return ret;
+KeyedTaggedListBD5E14 WithSlotValuesBD5E14(HandleOwner5D27A0* owner, EntityWorld* world, u32 key,
+                                           const KeyedTaggedListBD5E14* src) {  // hot 1
+    TaggedListBD5E14 list(src->mList);
+    u32 v2 = list.mItems[2].mValue;
+    list.mItems[0] = Fn_710065F184(owner, world, (const Slot5D27A0*)&list, 0);
+    list.mItems[1] = Init65F004(owner, world, (const Slot5D27A0*)&list, 1);
+    if (v2 == 5)
+        v2 = SourceValue(owner, world);  // count 1
+    list.mItems[2] = TaggedValueBD5E14(v2, 4);
+    return KeyedTaggedListBD5E14(key, list);
 }

@@ -28,11 +28,14 @@ u64 Init7D18FC(Obj7D18FC* self);
 
 // 0x71007D18FC
 u64 Init7D18FC(Obj7D18FC* self) {
+    f32 v2 = At<f32>(self->mUnk10, 0x210);
     f32 v0 = self->mUnk1C0;
     f32 t0 = v0 + -0.25f;
-    f32 v2 = At<f32>(self->mUnk10, 0x210);
-    f32 t2 = v2 * ((t0 >= 0.0f) ? 0.25f : v0);
+    auto op0 = v2;
+    asm("" : "+w"(op0));
+    f32 t2 = ((t0 >= 0.0f) ? 0.25f : v0) * op0;
     f32 t3 = (self->mUnk16A == 0) ? t2 : 0.25f;
+    asm("" : "+w"(t3));
     f32 v4 = At<f32>(G_71013BE920, 0);
     f32 v5 = At<f32>(kPitchMin, 0);
     f32 v6 = At<f32>(kTwoPi, 0);

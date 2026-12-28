@@ -3,15 +3,13 @@
 #include "game/PropertySize.h"
 #include "stream/ReadLongHot.h"
 
-AllocSize Fn_MeasureValueDescs(CInputStream& in) __asm__("_Z17MeasureValueDescsR12CInputStream");
-
-AllocSize Fn_71007E4A54(CInputStream& in) __asm__("Fn_71007E4A54");  // 0x71007E4A54
+AllocSize MeasureProps7E4A54(CInputStream& in) __asm__("Fn_71007E4A54");  // 0x71007E4A54
 
 // M: equiv REAL-EQUAL on tools/synth/MeasureOneProps.py (--no-step-in --native 0x710012C0C0). About 70
 // diffs: the original reads the size swap before the id compare and keeps fewer callee-saved registers;
 // propfit finds no profile.
 // 0x71007E4A54
-AllocSize Fn_71007E4A54(CInputStream& in) {  // hot 1000
+AllocSize MeasureProps7E4A54(CInputStream& in) {  // hot 1000
     AllocSize acc = {1, 0};
     AllocSize r;
 #pragma nounroll
@@ -20,7 +18,7 @@ AllocSize Fn_71007E4A54(CInputStream& in) {  // hot 1000
         u16 size = in.ReadShortInline();  // count 10000
         switch (id) {  // count 10000
         case 0x6A0464D3:
-            r = Fn_MeasureValueDescs(in);  // count 250
+            r = MeasureCurve(in);  // count 250
             if (r.mSize != 0) {  // count 250
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // count 250
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // count 250

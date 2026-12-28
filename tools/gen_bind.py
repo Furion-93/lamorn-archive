@@ -22,7 +22,13 @@ from common import BASE, ROOT, load_functions, open_orig  # noqa: E402
 
 import capstone  # noqa: E402
 
-REGISTER = (0x710036A354, 0x710036603C, 0x7100424B40, 0x71004247EC)
+# the registration functions, with their names in src/script/ScriptBinding.h
+REGISTER = {
+    0x710036A354: 'RegisterConditions',
+    0x710036603C: 'RegisterActions',
+    0x7100424B40: 'RegisterStates',
+    0x71004247EC: 'RegisterSubflows',
+}
 OUT = os.path.join(ROOT, 'src', 'script', 'BindingsGen_%02d.cpp')
 PER_FILE = 300
 ENTRY = 0x30
@@ -344,8 +350,22 @@ def fn_name(by, a):
     return (f.name if f and f.name else 'Fn_%X' % a)
 
 
+def bound_names(items):
+    """Names for the bound functions: the script's name for a function (the first one when it has several),
+    with the address behind it when two functions share the name."""
+    names, users = {}, {}
+    for _, d in items:
+        for _, entries, _ in d['calls']:
+            for name, _, fn in entries or ():
+                if fn >= 0 and name and fn not in names:
+                    names[fn] = re.sub(r'\W', '_', name)
+                    users.setdefault(names[fn], set()).add(fn)
+    return {fn: n if len(users[n]) == 1 else '%s_%X' % (n, fn) for fn, n in names.items()}
+
+
 def source(items, by, flat=()):
     decls, seen, body = [], set(), []
+    bound, bound_decls = bound_names(items), []
     # parameter counts: a plain call passes on as many arguments as its callee takes (all that are
     # still in x0..x3 when the callee is not in this file)
     nparams = {f.addr: d['n'] for f, d in items}
@@ -376,17 +396,16 @@ def source(items, by, flat=()):
                     raise Unsupported('call with fewer arguments')
                 if t not in seen:
                     seen.add(t)
-                    decls.append('void F_%X(%s) __asm__("%s");' % (t, ', '.join(['void*'] * k), fn_name(by, t)))
-                lines.append('    F_%X(%s);' % (t, ', '.join(arg_text(names, i) for i in args[:k])))
+                    decls.append((t, 'void RegisterBindings_%X(%s) __asm__("%s");' % (
+                        t, ', '.join(['void*'] * k), fn_name(by, t))))
+                lines.append('    RegisterBindings_%X(%s);' % (t, ', '.join(arg_text(names, i) for i in args[:k])))
                 continue
-            for a in [t] + [e[2] for e in entries if e[2] >= 0]:
+            for a in [e[2] for e in entries if e[2] >= 0]:
                 if a not in seen:
                     seen.add(a)
-                    if a in REGISTER:
-                        decls.append('void F_%X(void* registry, const ScriptBinding* bindings,\n'
-                                     '                 s32 count) __asm__("%s");' % (a, fn_name(by, a)))
-                    else:
-                        decls.append('void F_%X() __asm__("%s");' % (a, fn_name(by, a)))
+                    bound.setdefault(a, 'Unnamed_%X' % a)
+                    line = 'void %s() __asm__("%s");' % (bound[a], fn_name(by, a))
+                    bound_decls.append((a, line if len(line) <= 120 else line.replace(' __asm__', '\n    __asm__')))
             k = len([x for x in lines if x.endswith('[] = {')])
             if early:
                 # this table's lines go to tables, its registration to post
@@ -404,19 +423,17 @@ def source(items, by, flat=()):
                 e = ind + '    '
                 name = '"%s"' % name if name is not None else 'nullptr'
                 # a virtual function: its vtable offset, then 1
-                fv = '(const void*)&F_%X, 0' % fn if fn >= 0 else '(const void*)0x%X, 1' % (-fn - 1)
-                line = '%s{%s, 0x%08X, self, %s, 0},' % (e, name, h, fv)
+                fv = '&' + bound[fn] if fn >= 0 else '(BoundFunction)0x%X, 1' % (-fn - 1)
+                line = '%s{%s, 0x%08X, self, %s},' % (e, name, h, fv)
                 if len(line) > lim:
-                    line = '%s{%s, 0x%08X, self,\n%s %s, 0},' % (e, name, h, e, fv)
-                if max(len(x) for x in line.split('\n')) > lim:
-                    line = '%s{%s,\n%s 0x%08X, self, %s, 0},' % (e, name, e, h, fv)
+                    line = '%s{%s, 0x%08X, self,\n%s %s},' % (e, name, h, e, fv)
                 lines.append(line)
             lines.append(ind + '};')
             if early:
-                post.append('%sF_%X(registry, %s, %d);' % (ind, t, var, len(entries)))
+                post.append('%s%s(registry, %s, %d);' % (ind, REGISTER[t], var, len(entries)))
                 lines = out
                 continue
-            lines.append('%sF_%X(registry, %s, %d);' % (ind, t, var, len(entries)))
+            lines.append('%s%s(registry, %s, %d);' % (ind, REGISTER[t], var, len(entries)))
             if f.addr not in flat:
                 lines.append('    }')
         for _, tl in sorted(tables):
@@ -432,11 +449,14 @@ def source(items, by, flat=()):
             lines = (['    void* p = %s;' % arg_text(names, d['guard'][1:]), '    if (p != nullptr) {'] +
                      ['    ' + x if x else x for x in '\n'.join(lines).split('\n')] +
                      ['    }', '    return p != nullptr;'])
-        decls.append('%s%s F_%X(%s) __asm__("%s");' % (attr, ret, f.addr, params, name))
-        body.append('// 0x%X\n%s F_%X(%s) {\n%s\n}\n' % (f.addr, ret, f.addr, params, '\n'.join(lines)))
+        decls.append((f.addr, '%s%s RegisterBindings_%X(%s) __asm__("%s");' % (attr, ret, f.addr, params, name)))
+        body.append('// 0x%X\n%s RegisterBindings_%X(%s) {\n%s\n}\n' % (f.addr, ret, f.addr, params, '\n'.join(lines)))
     return ('// Generated by tools/gen_bind.py (src/script/ScriptBinding.h). Do not edit: rerun the tool.\n'
-            '// Names are guesses.\n#include "script/ScriptBinding.h"\n\n' +
-            '\n'.join(sorted(decls)) + '\n\n' + '\n'.join(body))
+            '// The names of the bound functions are the ones the scripts use for them. An address behind a name keeps two\n'
+            '// functions with the same script name apart; Unnamed_... have no name in the table, only its hash.\n'
+            '#include "script/ScriptBinding.h"\n\n' +
+            '\n'.join(d for _, d in sorted(decls)) + '\n\n// the bound functions\n' +
+            '\n'.join(d for _, d in sorted(bound_decls)) + '\n\n' + '\n'.join(body))
 
 
 def main():

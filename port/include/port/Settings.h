@@ -10,16 +10,19 @@ namespace port::settings {
 
 enum Id {
     Fullscreen, WindowSize, PictureFormat, Resolution, Upscaling, Supersampling, FullScale, VSync, Mode, HudSize, HudOpacity, Messages, MessageSize, Gamma, Contrast, Saturation, ColorFilter, FilterStrength,
-    Quality, Renderer, Anisotropy, TextureDetail, Scaling, Sharpening, Smoothing, Gradients, Glow, LightShafts, Occlusion, Reflections, Shadows, ShadowEdges, ObjectDetail, FieldOfView, Weather,
+    Quality, Renderer, Anisotropy, TextureDetail, Scaling, Sharpening, Smoothing, Gradients, Glow, LightShafts, Occlusion, Reflections, Shadows, ShadowEdges, ObjectDetail, FieldOfView, Weather, DayTime,
     FrameRate, LoadRate, Overlay, Shaders, Ahead,
-    Volume, Background, BikeRadio, Radio, SubtitleSize, Speakers,
+    Volume, Background, BikeRadio, RadioOwn, RadioShuffle, BikeDesign, BikePaint, BikeGlow, BikeTrail, BikeDrive, BikeLimit, BikeCamera, BikeBefore /* the design under BikePaint + 1 */, Radio, SubtitleSize, Speakers,
     MouseLook, MouseSteers, MouseSpeed, MouseInvert, ButtonSymbols, QuickButton, Layout, Vibration, DeadZone, LightBar, Triggers,
     PauseAway, Language, SkipScenes, Switch2,
     Randomizer, RandoSeed, RandoLogic, RandoFree, RandoStory, RandoSmall, RandoColours, RandoKeys, RandoHints, RandoShots,
     FreeGame,  // port/FreeGame.h; it and Randomizer switch each other off
     Horde,     // so many enemies at once in Sol Valley, 0: as in the game
+    Dares,     // races and feats on the bike (port/Challenges.h); Free Roam always has them
     BossRush,  // launcher/BossRush.cpp: one boss after the other against the clock; it, Randomizer and FreeGame switch each other off
-    RushCarvex, RushXelios, RushKeratos, RushPhenoros, RushArchive, RushCore, RushGriever, RushFinale,  // its bosses, as in the story
+    RushCarvex, RushXelios, RushKeratos, RushPhenoros, RushArchive, RushCore, RushGriever, RushFinale, RushAberax, RushVarmis,  // its bosses, as in the story
+    RushRest,  // a room to rest in between two of them
+    ControlType, LookX, LookY, LookInvertX, LookInvertY, GyroAim, LockX, LockY, LockInvertX, LockInvertY,  // OfGame
     kIds
 };
 enum class Kind { Switch, Named, Slider, Number /* 0..last, 0: none yet; set by a row of its own */ };
@@ -38,6 +41,8 @@ const Info& Of(Id id);
 int Value(Id id);     // what is in effect; any thread
 int Position(Id id);  // the player's choice, also while Compare or TryQuality shows another
 int LastPosition(Id id);
+constexpr bool OfGame(Id id) { return id >= ControlType && id <= LockInvertY; }  // an option of the game, which keeps it itself (launcher/PcMenu.cpp): never in our file
+void Mirror(Id id, int value);          // of those: what the game has
 void SetPosition(Id id, int position);  // applies it at once where that is possible, and saves it
 bool Enabled(Id id);                    // false: has no effect now, shown grey
 bool Stored(Id id);                     // from the player's file, not from the start options

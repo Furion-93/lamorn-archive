@@ -11,8 +11,12 @@
 #include <utility>
 #include <algorithm>
 #include <chrono>
+#include <sstream>
 #include <vector>
 
+#include "nvn/nvn_port.h"
+#include "port/BikeLog.h"
+#include "port/BikeRadio.h"
 #include "port/Message.h"
 #include "port/PcMenu.h"
 namespace port::message {
@@ -59,6 +63,8 @@ static void CloseMap2() { sClosed++; }
 #include "../src/pcmenu/Font.h"
 #include "../src/pcmenu/Pages.h"
 #include "Check.h"
+#include "port/BikeTune.h"
+#include "port/DayTime.h"
 #include "port/Weather.h"
 
 namespace {
@@ -95,6 +101,13 @@ u64 Fn_71009B9730(u8* change, u8*, u8* request) {
     At<int>(change, kChangeStep) = 1;
     return 0;
 }
+u64 Fn_71006639DC(u8* players, u8*, const u8* piece, u32 component) {  // as the game: out of the list, the rest moves up
+    int& count = At<int>(players, 0);
+    u8* list = At<u8*>(players, 8);
+    for (int i = 0; i < count && component == ~0u; i++)
+        if (!std::memcmp(list + 0x38 * i, piece, 0x14)) return std::memmove(list + 0x38 * i, list + 0x38 * (i + 1), 0x38 * (size_t)(count - i - 1)), count--, 1;
+    return 0;
+}
 static int sDamages, sLines;
 static u8* sLine;
 void __real__ZN12HealthHolder9SetHealthEP12StateContextRK12DamagePlacesbf(u8*, u8*, const u8*, bool, float) { sDamages++; }
@@ -115,6 +128,23 @@ extern "C" GAME u64 __real__ZN20CBoolSwitchComponent13HandleMessageEP12StateCont
     return 0;
 }
 static u32 GAME SwitchType(u8*) { return 0x05DD288E; }
+static u32 GAME CounterType(u8*) { return 0xA7DB53C1; }
+static u32 GAME ConditionType(u8*) { return 0xABBCFC6A; }
+static u8 *sPlaces, *sNext;  // the counter of the radio's places and its button
+extern "C" GAME u64 __real__ZN20CIntCounterComponent13HandleMessageEP12StateContextP7Message(u8* self, u8*, u8* message) {
+    const u32 id = At<u32>(message, 0x40);
+    int& n = At<int>(self, 0x50);
+    n = id == 0xC88D3067 ? n + 1 : id == 0xFE64C574 ? n - 1 : At<int>(At<u8*>(message, 0x48), 8);
+    CHECK(n >= 0 && n < 7);  // the port never lets it run over
+    return 9;
+}
+extern "C" GAME u64 __wrap__ZN20CIntCounterComponent13HandleMessageEP12StateContextP7Message(u8* self, u8* world, u8* message);
+static void Press(u8* world, u32 id, int to = 0) {
+    alignas(16) u8 message[160] = {};
+    At<u32>(message, 0x40) = id, At<u8*>(message, 0x48) = message + 96, At<int>(message, 104) = to;
+    __wrap__ZN20CIntCounterComponent13HandleMessageEP12StateContextP7Message(sPlaces, world, message);
+    CHECK(At<u32>(message, 0x40) == id);  // others get the same message
+}
 // the game's window for finds: what its message says, and what a relay of a find sets off
 namespace {
 struct { std::string key; int channel = 0, count = 0, relays = 0; } sWindow;
@@ -122,7 +152,10 @@ struct { std::string key; int channel = 0, count = 0, relays = 0; } sWindow;
 const u8 kNoRef[20] = {1, 2, 3};
 u32 _ZNK15CRelayComponent7GetTypeEv(const u8*) { return 0x8FE0BFC9; }
 u32 _ZNK22CSoundEmitterComponent7GetTypeEv(const u8*) { return 0xFDD83489; }
-void _ZN16CEntityComponent9SendStateEjP12StateContext(u8*, u32 state, u8*) { sWindow.relays += state == 0xB4A0C8C1; }
+void _ZN16CEntityComponent9SendStateEjP12StateContext(u8* component, u32 state, u8* world) {
+    sWindow.relays += state == 0xB4A0C8C1;
+    if (component == sNext && component && state == 0x5C895041) Press(world, 0xC88D3067);
+}
 void Fn_710074DB30(u8*, u8*, const u8* m) { sWindow.key = At<const char*>(m, 8), sWindow.channel = At<int>(m, 0x64), sWindow.count += !std::memcmp(m + 0x50, kNoRef, 20); }
 static bool sScene;
 bool mp4x_scene_runs() { return sScene; }
@@ -130,6 +163,12 @@ void mp4x_memo(u8*) {}
 void mp4x_story_frame(u8*) {}
 void mp4x_bossrush_frame(u8*, float) {}
 float mp4x_bossrush_force() { return 1; }
+bool mp4x_bossrush_on() { return false; }
+bool mp4x_bossrush_mood(port::nvn::Mood*) { return false; }
+static bool sFight = true, sRun = false;
+static int sAgain = -1;
+bool mp4x_bossrush_can(bool run) { return run ? sRun : sFight; }
+void mp4x_bossrush_again(bool run) { sAgain = run; }
 static std::vector<std::pair<int, Mark>> sCrystals;  // of the randomizer: what mp4x_crystal_mark says
 int mp4x_crystal_mark(const u8*, int i, float* at) {
     if (i >= (int)sCrystals.size()) return 0;
@@ -285,6 +324,39 @@ void TestCover() {
     CHECK(height(5, 0) == Cover::kOpen);
 }
 
+// the time of day there (port/DayTime.h)
+void TestDayTime() {
+    using namespace port::daytime;
+    // off: nothing, whatever the time; a day of 40 minutes, evening before night before morning, no jump in the light, and each long enough
+    Clock clock;
+    for (int i = 0; i < 100; i++) clock.Step(0.1f, 0, true);
+    CHECK(clock.Now().amount == 0);
+    for (int i = 0; i < 20; i++) clock.Step(0.1f, 1, true);
+    Sky last = clock.Now();
+    CHECK(last.amount == 1 && last.dusk == 0 && last.night == 0 && last.ground[0] == 1 && last.sky[2] == 1);
+    float quickest = 0;
+    int night = 0, day = 0, rises = 0, sets = 0;
+    for (int i = 0; i < 24000; i++) {
+        clock.Step(0.1f, 1, true);
+        const Sky s = clock.Now();
+        quickest = std::max({quickest, std::abs(s.ground[0] - last.ground[0]), std::abs(s.sky[2] - last.sky[2]), std::abs(s.dusk - last.dusk)});
+        night += s.night > 0.99f, day += s.night == 0 && s.dusk == 0;
+        rises += last.sun[1] < 0 && s.sun[1] >= 0, sets += last.sun[1] >= 0 && s.sun[1] < 0;
+        if (last.sun[1] >= 0 && s.sun[1] < 0) CHECK(s.sun[0] < -0.9f);  // where the game's own sky is brightest
+        last = s;
+    }
+    CHECK(rises == 1 && sets == 1 && night > 6000 && day > 9000 && quickest < 0.005f);
+    CHECK(std::abs(clock.Angle() - 60) < 2);
+    // a chosen one comes within seconds and stays; under a roof there is none of it
+    for (const int kind : {(int)kNight, (int)kMorning, (int)kEvening, (int)kDay}) {
+        for (int i = 0; i < 100; i++) clock.Step(0.1f, kind, true);
+        const Sky s = clock.Now();
+        CHECK((s.night > 0.99f) == (kind == kNight) && (s.dusk > 0.5f) == (kind == kEvening || kind == kMorning) && (kind == kNight || (s.sun[0] < 0) == (kind != kMorning)));
+    }
+    for (int i = 0; i < 20; i++) clock.Step(0.1f, kNight, false);
+    CHECK(clock.Now().amount == 0);
+}
+
 // the weather of Sol Valley (port/Weather.h, launcher/Weather.cpp)
 void TestWeather() {
     using namespace port::weather;
@@ -316,6 +388,25 @@ void TestWeather() {
     CHECK(storm.Now().sand > 0.99f);
     for (int i = 0; i < 40; i++) storm.Step(0.1f, 0, true, false);
     CHECK(sum(storm.Now()) == 0);
+    // the ride: however fast, rain comes from ahead, leaning no more than so far, sand flies against her, and neither gets on by more than a quarter of a drop
+    // from one image to the next. A journey is no ride; standing still, sand flies with the wind and rain falls straight
+    Air air;
+    float her[3] = {5000, 10, -3000}, most = 0;
+    const auto ride = [&](float x, float z, int steps, float wind) {
+        for (int i = 0; i < steps; i++) {
+            const float rain = air.Rain(), sand = air.Sand();
+            her[0] += x / 60, her[2] += z / 60, air.Step(her, 1 / 60.0f, wind);
+            most = std::max({most, air.Rain() - rain, air.Sand() - sand});
+        }
+    };
+    ride(0, 0, 60, 1);
+    CHECK(air.LeanX() == 0 && air.LeanZ() == 0 && std::abs(air.SandAt() - std::atan2(0.51f, 0.86f)) < 0.01f && air.Rain() > 6 && air.Sand() > 5);
+    ride(0, -200, 180, 1);
+    CHECK(std::abs(air.LeanZ() + Air::kMostLean) < 0.01f && std::abs(air.LeanX()) < 0.01f && std::abs(air.SandAt() - 1.5708f) < 0.2f && most < 0.25f);
+    her[0] += 3000, ride(0, -200, 1, 1);
+    CHECK(std::abs(air.LeanX()) < 0.01f);
+    ride(0, 0, 180, 0);
+    CHECK(std::abs(air.LeanX()) + std::abs(air.LeanZ()) < 0.01f);
     // the running game: off as delivered, then a storm with sound outside only, and not in the pictures of the displays
     const Guid desert("1946abd6ef907f4db53bbf78739e35bc"), tunnel("4378f62a681efb4daa8ba263234ec29a");
     std::vector<float> left(480), right(480);
@@ -371,6 +462,411 @@ void TestWeather() {
     CHECK(CoverNow(&version, heights.data()) && std::all_of(heights.begin(), heights.end(), [](float h) { return h == 3; }) && !CoverNow(&version, heights.data()));
     SetPosition(port::settings::Weather, 0), run(desert, true);
     CHECK(!Current(&shown));
+}
+
+// more titles on the bike's radio: the two places without a title take them in turn
+// the bike's logbook and its changing design (launcher/BikeLog.cpp)
+static int sDesignSets, sSlot = 3;
+static u8* sDesignValue;
+namespace port::slots {
+int Slot() { return sSlot; }
+}
+extern "C" GAME void Fn_71008C84A4(u8*, const void* key, const void* value) {
+    CHECK(*(const u32*)key == 0xDEEC41D3);
+    std::memcpy(sDesignValue, value, 20), sDesignSets++;
+}
+// The core of the challenges: courses, race, ghost, feats (src/core/Challenges.cpp)
+static void TestChallenges() {
+    using namespace port::challenges;
+    CHECK((int)Courses().size() == kCourses);
+    // along each course at 72 m/s, `side` m beside the middle of the gates
+    const auto ride = [](Race& race, int course, float side, double most, auto&& each) {
+        const auto& g = Courses()[(size_t)course].gates;
+        const auto place = [&](int i) {
+            const Point n = Across(Courses()[(size_t)course], i), &p = g[(size_t)i];
+            return Point{p.x + n.z * side, p.y, p.z - n.x * side};
+        };
+        const Point n = Across(Courses()[(size_t)course], 0), first = place(0);
+        Point at{first.x - n.x * 30, first.y, first.z - n.z * 30};
+        double time = 0;
+        for (int i = 0; i <= (int)g.size(); i++) {
+            Point to = place(i % (int)g.size());
+            const Point on = Across(Courses()[(size_t)course], i % (int)g.size());
+            to.x += on.x * 2, to.z += on.z * 2;  // through it
+            for (float left; (left = std::hypot(to.x - at.x, to.z - at.z)) > 0.01f && time < most; time += 1 / 60.0) {
+                const float step = std::min(left, 1.2f);
+                at = {at.x + (to.x - at.x) / left * step, at.y + (to.y - at.y) / left * step, at.z + (to.z - at.z) / left * step};
+                each(race.Step(at, 1 / 60.0, true), at);
+            }
+        }
+    };
+    for (int course = 0; course < kCourses; course++) {
+        const Course& c = Courses()[(size_t)course];
+        double length = 0;
+        for (size_t i = 0; i < c.gates.size(); i++) {
+            const Point &a = c.gates[i], &b = c.gates[(i + 1) % c.gates.size()];
+            const double leg = std::hypot(a.x - b.x, a.z - b.z);
+            length += leg;
+            CHECK(leg > 200 && leg < 700);
+        }
+        CHECK(c.seconds[0] > c.seconds[1] && c.seconds[1] > c.seconds[2] && length / c.seconds[2] < 72.5 && length / c.seconds[0] > 40);
+        Race race;
+        int counts[5] = {};
+        ride(race, course, 0, 1000, [&](Event e, const Point&) { counts[(int)e]++; });
+        CHECK(counts[(int)Event::Started] == 1 && counts[(int)Event::Finished] == 1 && !counts[(int)Event::Left] && counts[(int)Event::Passed] == (int)c.gates.size() - 1 && race.Now() < 0);
+        CHECK(std::abs(race.Clock() - length / 72) < 2 && Medal(c, race.Clock()) == kMedals);
+        const Ghost ghost = race.Ridden();
+        Point p;
+        CHECK(ghost.Where(0, &p) && std::hypot(p.x - c.gates[0].x, p.z - c.gates[0].z) < 3 && !ghost.Where(-1, &p) && !ghost.Where(race.Clock() + 1, &p));
+        CHECK(ghost.Where(race.Clock() - 0.2, &p) && std::hypot(p.x - c.gates[0].x, p.z - c.gates[0].z) < 20);
+        Race beside;
+        ride(beside, course, kHalf + 3, 1000, [&](Event e, const Point&) { CHECK(e == Event::None); });
+    }
+    {  // getting off, another place, and too slow
+        Race race;
+        ride(race, 1, 5, 20, [](Event, const Point&) {});
+        CHECK(race.Now() == 1 && race.Step({0, 0, 0}, 0.02, false) == Event::Left && race.Now() < 0);
+        ride(race, 2, 0, 20, [](Event, const Point&) {});
+        CHECK(race.Now() == 2 && race.Step({3000, 0, 3000}, 0.02, true) == Event::Left);
+        Point last{};
+        ride(race, 0, 0, 20, [&](Event, const Point& at) { last = at; });
+        int left = 0;
+        for (int i = 0; i < 6000; i++) left += race.Step(last, 0.1, true) == Event::Left;
+        CHECK(left == 1 && race.Now() < 0);
+    }
+    CHECK(Medal(Courses()[0], 1000) == 0 && Medal(Courses()[0], Courses()[0].seconds[0]) == 1 && Medal(Courses()[0], Courses()[0].seconds[1]) == 2);
+    CHECK(Time(83.44) == "1:23.4" && Time(59.96) == "1:00.0");
+    // 50 m/s along z: 2 s in the air, 3 s sideways, and both cut short by a wall
+    const auto feats = [](double seconds, float height, float turned, bool wall) {
+        Feats f;
+        Point at{};
+        Feat got;
+        const auto go = [&](double s, float h, float a, float v) {
+            for (double t = 0; t < s; t += 0.02) {
+                at.z += v * 0.02f;
+                if (const Feat one = f.Step(at, {std::sin(a), 0, std::cos(a)}, h, 0.02, true); one.kind != Feat::None) {
+                    CHECK(got.kind == Feat::None);
+                    got = one;
+                }
+            }
+        };
+        go(1, 0, 0, 50), go(seconds, height, turned, 50);
+        if (wall) go(0.5, 0, 0, 0);
+        go(1, 0, 0, 50);
+        return got;
+    };
+    const Feat jump = feats(2, 4, 0, false), drift = feats(3, 0, 0.42f, false);
+    CHECK(jump.kind == Feat::Jump && std::abs(jump.metres - 100) < 3 && drift.kind == Feat::Drift && std::abs(drift.metres - 150) < 5);
+    CHECK(feats(2, 4, 0, true).kind == Feat::None && feats(3, 0, 0.42f, true).kind == Feat::None && feats(3, 0, 0.2f, false).kind == Feat::None && feats(0.6, 4, 0, false).kind == Feat::None);
+    CHECK(feats(3, 0, 3.1f, false).kind == Feat::None);  // backwards is none
+    CHECK(!LevelOf(Feat::Jump, 59) && LevelOf(Feat::Jump, 60) == 1 && LevelOf(Feat::Jump, 5000) == kLevels && !LevelOf(Feat::Drift, 59) && LevelOf(Feat::Drift, 95) == 4 && !LevelOfRow(2) && LevelOfRow(3) == 1 && LevelOfRow(99) == kLevels);
+    {  // the picture: one start, then two gates and the ghost; each gate stands across the way
+        port::challenges::Light lights[kLights];
+        Race race;
+        const int medals[kCourses] = {0, 3, 0, 0, 0};
+        const Course& c = Courses()[1];
+        CHECK(!LightsFor(lights, race, {}, medals, {-3000, 0, 3000}) && LightsFor(lights, race, {}, medals, c.gates[0]) == 2 && lights[0].rgb == 0xFFC818);
+        const auto &a = lights[0].points[0], &b = lights[0].points[23];
+        const Point n = Across(c, 0);
+        CHECK(std::abs(std::hypot(a.at[0] - b.at[0], a.at[2] - b.at[2]) - 2 * kHalf) < 0.01f && std::abs((a.at[0] - b.at[0]) * n.x + (a.at[2] - b.at[2]) * n.z) < 0.01f);
+        CHECK(a.at[1] < c.gates[0].y && lights[0].points[12].at[1] > c.gates[0].y + 10);
+        ride(race, 1, 0, 1000, [](Event, const Point&) {});
+        const Ghost ghost = race.Ridden();
+        ride(race, 1, 0, 30, [](Event, const Point&) {});
+        CHECK(race.Now() == 1 && LightsFor(lights, race, ghost, medals, {0, 0, 0}) == 4 && lights[3].count == 20 && LightsFor(lights, race, {}, medals, {0, 0, 0}) == 3);
+        std::stringstream file;
+        ghost.Write(file);
+        Ghost read;
+        read.Read(file);
+        Point p, q;
+        CHECK(ghost.Where(50, &p) && read.Where(50, &q) && std::hypot(p.x - q.x, p.y - q.y, p.z - q.z) < 0.3f);
+    }
+    Row row;
+    CHECK(row.Hit(1) == 1 && row.Hit(5) == 2 && !row.Over(9) && row.Hit(12) == 3 && row.Over(21) == 3 && !row.Over(22) && row.Hit(30) == 1);
+}
+
+static void TestBikeLog(u8* w) {
+    using namespace port::settings;
+    using port::bikelog::Speed;
+    {
+        Speed s;
+        double p[3] = {0, 0, 0}, t = 0;
+        auto go = [&](double metres, int steps) { for (int i = 0; i < steps; i++) t += 1 / 60.0, p[0] += metres / 60, s.At(p, t); };
+        go(40, 180);
+        CHECK(s.Top() > 39 && s.Top() < 41);
+        p[2] += 5000, go(10, 120);  // another place
+        CHECK(s.Top() < 41);
+        t += 30, p[1] += 900, go(10, 60);  // the clock stood still for her
+        CHECK(s.Top() < 41);
+        s.Reset();
+        CHECK(!s.Top());
+    }
+    for (unsigned r = 0; r < 50; r++) CHECK(port::bikelog::Next(5, true, r) != 5 && port::bikelog::Next(5, true, r) < 8);
+    CHECK(port::bikelog::Next(6, false, 1) == 7 && port::bikelog::Next(7, false, 1) == 0);
+
+    const std::filesystem::path file = port::HostPath(port::GetConfig().savePath) / "bikelog.txt";
+    std::filesystem::create_directories(file.parent_path());
+    std::ofstream(file) << "3 1000 120 50\n";
+    std::vector<u8> game(0x20), state(0x81C10), options(0x100), sw(0x60), def(0x40);
+    u32 numberKeys[10] = {1, 0, 0, 0, 0, 0x3028B47A}, choiceKeys[5] = {0xDEEC41D3};
+    u64 numbers[2] = {7, 1500};
+    u8 design[40] = {};
+    sDesignValue = design, *(u32*)design = 0xF6EDDA2E;
+    u8* const before = At<u8*>(w, 0x10);
+    At<u8*>(w, 0x10) = game.data(), At<u8*>(game.data(), 8) = state.data(), At<u8*>(state.data(), 0x81C08) = options.data();
+    At<int>(options.data(), 0x50) = 2, At<u32*>(options.data(), 0x58) = numberKeys, At<u64*>(options.data(), 0x68) = numbers;
+    At<int>(options.data(), 0x78) = 1, At<u32*>(options.data(), 0x80) = choiceKeys, At<u8*>(options.data(), 0x90) = design;
+    u64 type[3] = {0, 0, (u64)&SwitchType};  // she rides
+    std::memcpy(def.data() + 0x10, Guid("e02e44bb76c3bc4682302140584d7527").bytes, 16);
+    At<u64*>(sw.data(), 0) = type, At<u8*>(sw.data(), 0x10) = def.data(), At<u32>(sw.data(), kHandle) = 0x20000 + 620, At<u8>(sw.data(), kState) = 0xD8;
+    std::vector<u8> radio = sw, radioDef = def;  // without it nothing is looked for
+    std::memcpy(radioDef.data() + 0x10, Guid("22999a5848c08941b23dd99ab0aa9167").bytes, 16);
+    At<u8*>(radio.data(), 0x10) = radioDef.data(), At<u32>(radio.data(), kHandle) = 0x20000 + 621;
+    At<u8*>(w, kComponents + 16 * (size_t)620) = sw.data(), At<u8*>(w, kComponents + 16 * (size_t)621) = radio.data();
+    long long ms = Ms() + 20000000;  // later than the tests before
+    double p[3] = {};
+    auto run = [&](bool rides, double seconds, bool paused = false) {
+        sw[0x38] = rides;
+        for (int i = 0; i < seconds * 50; i++) ms += 20, p[0] += rides && !paused ? 60 / 50.0 : 0, mp4x_bike_radio(w, ms), mp4x_bike_log(w, p, paused, ms);
+    };
+    run(false, 4);
+    port::bikelog::Log log = port::bikelog::Now();
+    CHECK(log.metres == 1500 && log.seconds == 120 && log.top == 50 && port::bikelog::Design() == 0);
+    run(true, 60), numbers[1] = 5100, run(true, 30, true), run(false, 3);
+    log = port::bikelog::Now();
+    CHECK(log.metres == 5100 && log.seconds > 177 && log.seconds < 182 && log.top > 59 && log.top < 61 && !sDesignSets);
+    std::string kept;
+    std::getline(std::ifstream(file), kept);
+    CHECK(!kept.compare(0, 7, "3 5100 "));
+    // another design after each ride
+    SetPosition(BikeDesign, 2), run(true, 2);
+    CHECK(!sDesignSets);
+    run(false, 3);
+    CHECK(sDesignSets == 1 && port::bikelog::Design() == 1);
+    SetPosition(BikeDesign, 1), run(true, 2), run(false, 1), run(true, 2);
+    CHECK(sDesignSets == 1);  // she got on again at once
+    run(false, 3);
+    CHECK(sDesignSets == 2 && port::bikelog::Design() != 1);
+    SetPosition(BikeDesign, 0);
+    // a new game in the slot
+    numbers[1] = 0, run(false, 2);
+    log = port::bikelog::Now();
+    CHECK(!log.metres && log.seconds < 1 && !log.top);
+    At<u8*>(w, 0x10) = before;
+    At<u8*>(w, kComponents + 16 * (size_t)620) = At<u8*>(w, kComponents + 16 * (size_t)621) = nullptr;
+    std::filesystem::remove(file);
+}
+
+static std::vector<u8> sNumbers;
+static bool sLimited;
+static u8* sCopy;
+extern "C" {
+GAME const u8* __wrap_Fn_71002546EC(u8* bike, u8* world);
+GAME const u8* __real_Fn_71002546EC(u8* bike, u8*) { return sLimited = bike[0x2E0], sNumbers.data(); }
+GAME void __real__Z10Init3BAD20P9Obj3BAD20Phmffffffff(u8* self, u8*, u64, u8** out) { out[0] = (u8*)1, out[1] = self; }
+GAME void __real_Fn_7100189424(const u8*, u8** out) { *out = sCopy; }
+GAME void mp4x_drawn(const u8* user, u8** out);
+GAME void mp4x_material(u8* self, u8* in, u64 size, u8** out, float, float, float, float, float, float, float, float);
+GAME void mp4x_bike_tune(const double* position, bool paused, long long ms);
+GAME bool mp4x_bike_eye(u8* world, float (*matrix)[4]);
+}
+static void TestBikeTune(u8* w) {
+    using namespace port::settings;
+    using namespace port::biketune;
+    // driving: a copy with other numbers, the game's stay; the limit of a zone is passed over for the one call
+    sNumbers.assign(0x238, 0);
+    u8 curves[3][2 * 28] = {};
+    const size_t places[] = {0xA8, 0x108, 0x198};
+    for (int i = 0; i < 3; i++) {
+        At<u32>(sNumbers.data(), places[i] - 8) = 2, At<u8*>(sNumbers.data(), places[i]) = curves[i];
+        for (size_t k = 0; k < 2; k++) At<float>(curves[i], k * 28) = 30.0f * (float)k, At<float>(curves[i], k * 28 + 4) = 10;
+    }
+    At<float>(sNumbers.data(), 0x1FC) = 48;
+    std::vector<u8> bike(0x400);
+    bike[0x2E0] = 1;
+    CHECK(__wrap_Fn_71002546EC(bike.data(), w) == sNumbers.data() && sLimited);
+    SetPosition(BikeLimit, 0);
+    CHECK(__wrap_Fn_71002546EC(bike.data(), w) == sNumbers.data() && !sLimited && bike[0x2E0] == 1);
+    Reset(BikeLimit);
+    for (const int drive : {(int)kAgile, (int)kSteady, (int)kDrift}) {
+        SetPosition(BikeDrive, drive);
+        const u8* const set = __wrap_Fn_71002546EC(bike.data(), w);
+        const Factors f = Of(drive);
+        CHECK(set != sNumbers.data() && __wrap_Fn_71002546EC(bike.data(), w) == set);
+        CHECK(std::abs(At<float>(At<u8*>(set, 0x108), 32) - 10 * f.grip) < 0.01f && At<float>(At<u8*>(set, 0xA8), 28) == 30 && std::abs(At<float>(set, 0x1FC) - 48 * f.gain) < 0.01f);
+        CHECK(At<float>(curves[1], 32) == 10 && At<float>(sNumbers.data(), 0x1FC) == 48);
+    }
+    At<u32>(sNumbers.data(), 0xA0) = 500;  // not what we know: as it is
+    CHECK(!std::memcmp(__wrap_Fn_71002546EC(bike.data(), w), sNumbers.data(), 0x238));
+    Reset(BikeDrive);
+
+    // colours
+    float c[3];
+    Light(0x7A30FF, c);
+    CHECK(c[2] == 8 && c[1] > 0.1f && c[1] < 1);
+    Paint(0, c);
+    CHECK(!c[0] && !c[1] && !c[2]);
+    CHECK(GlowOf(0x112233, 3) == 0x112233 && GlowOf(0, 5) == 0xFFF020 && GlowOf(0, -1) == GlowOf(0, 0));
+
+    // a painted material of the grey design is loaded: it gets the colours, and its own back
+    float block[0x30] = {};
+    u32* const words = (u32*)block;
+    words[8] = 3 << 16 | 0x28, words[10] = 0x40 << 16 | 0x21, words[11] = 0x50 << 16 | 0x31, words[12] = 0x60 << 16 | 0x24;
+    for (int i = 16; i < 20; i++) block[i] = 1;
+    const float own[4] = {8, 0.265f, 0.361f, 1};
+    std::memcpy(block + 20, own, 16);
+    float* material[2] = {block};
+    u8* box[2] = {nullptr, (u8*)material};
+    std::string file = "RFRM" + std::string(16, '\0') + "MATI" + std::string(8, '\0') + "BCLR\5\x01\x43\x4e\x92" + std::string(12, '\0') + "DIFC\3" + std::string(16, 'x') + "CCH3\3" + std::string((const char*)own, 16);
+    At<u64>(file.data(), 4) = file.size() - 32;
+    u8 in[0x40] = {};
+    At<char*>(in, 0x20) = file.data(), in[0x29] = 1;
+    u8* made[3] = {};
+    mp4x_material((u8*)box, in, file.size(), made, 0, 0, 0, 0, 0, 0, 0, 0);
+    CHECK(made[1] == (u8*)box);
+    words[8] |= 0x8000;  // as the game does when it is ready
+    float copy[0x20] = {};  // what a program reads of it
+    ((u32*)copy)[8] = 1 << 16 | 0x28, ((u32*)copy)[10] = 0x40 << 16 | 0x31;
+    std::memcpy(copy + 16, own, 16), sCopy = (u8*)copy;
+    u8* drawn = nullptr;
+    const float* user[2] = {block};
+    mp4x_drawn((const u8*)user, &drawn);
+    CHECK(drawn == (u8*)copy);
+    double where[3] = {};
+    long long now = Ms() + 40000000;
+    SetPosition(BikePaint, 8), SetPosition(BikeGlow, 7);
+    mp4x_bike_tune(where, false, now += 20);
+    Paint((uint32_t)Value(BikePaint), c);
+    CHECK(Value(BikePaint) == 0x1450D8 && !std::memcmp(block + 16, c, 12) && block[19] == 1);
+    Light((uint32_t)Value(BikeGlow), c);
+    CHECK(!std::memcmp(block + 20, c, 12) && block[23] == 1 && !std::memcmp(copy + 16, c, 12));
+    SetPosition(BikePaint, 0), SetPosition(BikeGlow, 0);
+    mp4x_bike_tune(where, false, now += 20);
+    CHECK(block[16] == 1 && block[18] == 1 && !std::memcmp(block + 20, own, 16) && !std::memcmp(copy + 16, own, 16));
+    block[16] = 5, SetPosition(BikeGlow, 7);  // it is something else now: hands off
+    mp4x_bike_tune(where, false, now += 20);
+    CHECK(block[16] == 5 && block[20] == 8);
+    Reset(BikeGlow);
+
+    // the trail: behind her, the newest first, gone when she stands, none from another place
+    Trail trail;
+    TrailPoint points[kTrail];
+    double p[3] = {0, 5, 0}, t = 1;
+    const auto ride = [&](double speed, double seconds, bool shines = true) {
+        for (int i = 0; i < seconds * 60; i++) t += 1 / 60.0, p[2] += speed / 60, trail.At(p, t, shines);
+        return trail.Points(points);
+    };
+    CHECK(!ride(40, 1, false) && !ride(3, 1));
+    const int n = ride(40, 4);
+    CHECK(n > kTrail / 2 && n <= kTrail && points[0].left > 0.9f && points[n - 1].left < 0.1f && points[0].at[2] < p[2] && points[n - 1].at[2] < points[0].at[2] - 50);
+    for (int i = 1; i < n; i++) CHECK(points[i].left <= points[i - 1].left && points[i].at[2] <= points[i - 1].at[2]);
+    p[0] += 3000;
+    CHECK(!ride(40, 1 / 60.0) || points[0].at[0] > 2000);
+    ride(40, 1);
+    CHECK(!ride(0, 2));
+
+    // the camera: the game's own while nothing is chosen
+    float m[3][4] = {{1, 0, 0, 0}, {0, 1, 0, 3}, {0, 0, 1, 6}};
+    CHECK(!mp4x_bike_eye(w, m) && m[2][3] == 6 && Arm(kOwnView) == 1 && Arm(kClose) < 1 && Arm(kFarther) > Arm(kFar));
+}
+
+static void TestRadioTitles(u8* w) {
+    using namespace port::settings;
+    const char* const guids[] = {"22999a5848c08941b23dd99ab0aa9167", "ea121fe7ff4b6a4db9ad08ec3e299fa0", "d229113529d18a4c8cc93737b841223c", "3b60dcbc053c28429b869e9fb7ca4137",
+                                 "474961e241de2f4e80ccdafcb8df2a9a", "5bf75a0fbe7cdf49baba34340db3e4f6", "7cae2598fc46fa46a9babeea25068253", "140fe6e4efc5254baf131b90c2e6a2ca",
+                                 "149b06302eec6b4d9504b80d7beb9843", "e7c583a93cf3454a8b29eb4291c33e74", "294614e6c59cea4fbbcd2ba20a860ca4", "aae3025706bc9048ad4a4208cef82518"};
+    constexpr int kCount = 12;
+    constexpr size_t kOn = 0x38;
+    std::vector<std::vector<u8>> parts(kCount, std::vector<u8>(0x60)), defs(kCount, std::vector<u8>(0x40));
+    u64 types[3][3] = {{0, 0, (u64)&SwitchType}, {0, 0, (u64)&CounterType}, {0, 0, (u64)&ConditionType}};
+    for (int i = 0; i < kCount; i++) {
+        std::memcpy(defs[(size_t)i].data() + 0x10, Guid(guids[i]).bytes, 16);
+        u8* p = parts[(size_t)i].data();
+        At<u64*>(p, 0) = types[i == 10 ? 1 : i == 11 ? 2 : 0], At<u8*>(p, 0x10) = defs[(size_t)i].data();
+        At<u32>(p, kHandle) = 0x20000 + 700 + (u32)i, At<u8>(p, kState) = 0xD8;
+        At<u8*>(w, kComponents + 16 * (size_t)(700 + i)) = p;
+    }
+    sPlaces = parts[10].data(), sNext = parts[11].data();
+    int& place = At<int>(sPlaces, 0x50);
+    long long ms = Ms() + 100000;
+    auto run = [&](long long by = 3000) { mp4x_bike_radio(w, ms += by); };
+    auto title = [&] {
+        port::bikeradio::Piece p;
+        return place < 5 ? "game " + std::to_string(place) : port::bikeradio::Playing(place - 5, &p) ? std::to_string(p.number) : std::string("none");
+    };
+    constexpr u32 kMore = 0xC88D3067, kLess = 0xFE64C574, kSet = 0xB8FE9FD9;
+    const std::filesystem::path package = port::HostPath(port::GetConfig().romPath) / "Worlds/Suits/Fury Green/zone_furyGreen.pak";
+    std::filesystem::create_directories(package.parent_path());
+    std::ofstream(package) << "no package";
+
+    run();
+    CHECK(!parts[0][kOn] && !parts[7][kOn]);
+    Press(w, kMore);
+    CHECK(place == 1);  // all off: as the game does it
+    SetPosition(BikeRadio, 1), run();
+    CHECK(parts[0][kOn] && parts[6][kOn] && !parts[7][kOn]);
+    place = 4, Press(w, kMore);
+    CHECK(title() == "game 0");
+    Press(w, kLess);
+    CHECK(title() == "game 4");
+
+    SetPosition(BikeRadio, 2), run();
+    CHECK(parts[7][kOn] && parts[8][kOn]);
+    std::string heard;
+    for (int i = 0; i < 7; i++) Press(w, kMore), heard += title() + "/" + std::to_string(place) + " ";
+    CHECK(heard == "1/5 2/6 3/5 4/6 5/5 game 0/0 game 1/1 ");
+    heard.clear();
+    for (int i = 0; i < 4; i++) Press(w, kLess), heard += title() + "/" + std::to_string(place) + " ";
+    CHECK(heard == "game 0/0 5/5 4/6 3/5 ");
+    Press(w, kSet, 2), Press(w, kMore);
+    CHECK(title() == "game 3");  // the game has chosen one in between
+    place = 0, Press(w, kMore);
+    CHECK(title() == "game 1");  // or without a message
+    Press(w, kSet, 6);           // of a save: the first piece goes to a place that has none
+    CHECK(title() == "4");       // this one still has its piece
+    // pieces that cannot be played are left out while the radio is heard
+    parts[9][kOn] = 1;
+    for (int i = 0; i < 400 && title().size() == 1; i++) std::this_thread::sleep_for(std::chrono::milliseconds(5)), run();
+    CHECK(place < 5);
+    heard.clear();
+    for (int i = 0; i < 5; i++) Press(w, kMore), heard += title() + " ";
+    CHECK(heard.find("none") == std::string::npos);
+
+    // by chance: each once, then all again, and the way back
+    SetPosition(BikeRadio, 1), SetPosition(RadioShuffle, 1), run();
+    for (int round = 0; round < 20; round++) {
+        const int before = place;
+        Press(w, kMore);
+        CHECK(place != before && place < 5);
+        Press(w, kLess);
+        CHECK(place == before);
+    }
+    const int before = place;
+    for (int i = 0; i < 700 && place == before; i++) run(1000);  // a title is over
+    CHECK(place != before && place < 5);
+    // a title of choice, from the page with the list: it plays while she rides, and the radio goes on for it
+    SetPosition(RadioShuffle, 0), run();
+    unsigned version = 0;
+    auto list = port::bikeradio::Titles(&version);
+    CHECK(list.size() == 5 && list[(size_t)place].now);
+    const int other = (place + 3) % 5;
+    port::bikeradio::Want(other), run();
+    CHECK(place == other && port::bikeradio::Titles(nullptr)[(size_t)other].now);
+    parts[9][kOn] = 0, port::bikeradio::Want((other + 1) % 5), run();
+    CHECK(place == other && port::bikeradio::Titles(nullptr)[(size_t)(other + 1) % 5].now);  // not heard: it waits
+    parts[9][kOn] = 1, run(), run();
+    CHECK(place == (other + 1) % 5);
+    unsigned later = version;
+    SetPosition(BikeRadio, 2), list = port::bikeradio::Titles(&later);  // from the pause menu, before the game goes on
+    CHECK(later != version && list.size() > 5);
+    SetPosition(BikeRadio, 1), port::bikeradio::Titles(nullptr), run();
+    // all off with a place of ours: back to a title of the game, if there is one
+    SetPosition(BikeRadio, 0), SetPosition(RadioShuffle, 0), parts[3][kOn] = 0, place = 5, run();
+    CHECK(!parts[7][kOn] && !parts[0][kOn]);
+    parts[9][kOn] = 0, run();
+    sPlaces = sNext = nullptr;
+    for (int i = 0; i < kCount; i++) At<u8*>(w, kComponents + 16 * (size_t)(700 + i)) = nullptr;
+    std::filesystem::remove(package);
 }
 
 int main(int argc, char** argv) {
@@ -649,8 +1145,13 @@ int main(int argc, char** argv) {
         SetPosition(BikeRadio, 0), run();
         for (size_t i = 0; i < 3; i++) At<u8*>(w, kComponents + 16 * (600 + i)) = nullptr;
     }
+    TestRadioTitles(w);
+    TestChallenges();
+    TestBikeLog(w);
+    TestBikeTune(w);
     TestCover();
     TestWeather();
+    TestDayTime();
 
     // a save station: the shot of a chip that was found, then a word about journeys
     g.Enter(kStations[1]);  // Volt Forge
@@ -683,6 +1184,16 @@ int main(int argc, char** argv) {
     CHECK(!Unfinished(w));
     g.Var(kZoneNow) = 7;
     CHECK(!Unfinished(w));
+    // the music: that of a save station and of a zone ends, the desert's and the radio's stay
+    std::vector<u8> pieces(0x38 * 4), holder(0x780), players(0x10);
+    const u32 ids[4] = {0xB4A07298, 0xF3BF8155, 0x773C0146, 0x6AA1E055};
+    for (int i = 0; i < 4; i++) At<u32>(pieces.data(), 0x38 * i) = ids[i];
+    At<int>(players.data(), 0) = 4, At<u8*>(players.data(), 8) = pieces.data(), At<u8*>(holder.data(), kMusicPlayers) = players.data();
+    EndMusic(w);  // none there yet
+    u8* const none = std::exchange(At<u8*>(w, kMusicHolder), holder.data());
+    EndMusic(w);
+    CHECK(At<int>(players.data(), 0) == 2 && At<u32>(pieces.data(), 0) == ids[1] && At<u32>(pieces.data(), 0x38) == ids[2]);
+    At<u8*>(w, kMusicHolder) = none;
 
     // the world map: the cursor on a symbol, the press, the question
     std::vector<u8> map(0x7400);
@@ -715,7 +1226,7 @@ int main(int argc, char** argv) {
     std::vector<u8> place(0x60), choices(0x30), texts(0x80);  // the place in the line of buttons
     u64 selector[3] = {0, 0, (u64)&_ZNK22CEnumSelectorComponent7GetTypeEv};
     At<u64*>(place.data(), 0) = selector, At<u32>(place.data(), kHandle) = 6, At<u8>(place.data(), kState) = 0xD8, At<u8*>(place.data(), kProperties) = choices.data();
-    At<int>(choices.data(), 0x18) = 3, At<u8*>(choices.data(), 0x20) = texts.data(), At<const char*>(texts.data(), 0x20) = "Port_MapTravel";
+    At<int>(choices.data(), 0x18) = kButtons, At<u8*>(choices.data(), 0x20) = texts.data(), At<const char*>(texts.data(), 0x20) = "Port_MapTravel";
     At<u8*>(w, kComponents + 16 * 6) = place.data();
     const int& button = At<int>(place.data(), 0x58);
     OnMap(map.data(), w);
@@ -758,6 +1269,21 @@ int main(int argc, char** argv) {
     OnMap(map.data(), w);
     CHECK(freegame::Waiting() == ice && port::pcmenu::sClosed == 1);
     port::message::Choose("", {}, {});
+    // a boss rush has the button to start again there, wherever the cursor is
+    port::message::sChoice.clear(), port::pcmenu::sPress = true, OnRushMap(w);
+    CHECK(button == kButtonNone && port::message::sChoice.empty());  // no fight yet
+    sRun = true;
+    const auto choose = [&](int answer, size_t rows) {
+        sAgain = -1, port::pcmenu::sPress = true, OnRushMap(w);
+        CHECK(button == kButtonAgain && port::message::sChoice.size() == rows);
+        port::message::sAnswer = answer, OnRushMap(w);
+        return sAgain;
+    };
+    CHECK(choose(0, 2) == 0 && choose(1, 2) == 1 && port::pcmenu::sClosed == 3);
+    CHECK(choose(port::message::kLater, 2) == -1 && port::pcmenu::sClosed == 3);
+    sFight = false;
+    CHECK(choose(0, 1) == 1 && port::pcmenu::sClosed == 4);  // between two bosses
+    port::pcmenu::sClosed = 1, port::message::Choose("", {}, {});
     At<u8*>(w, kComponents + 16 * 6) = nullptr;
     g.Enter(kStations[1]);
     std::ofstream(dir / "save" / "save.bin") << "a save";
@@ -983,6 +1509,39 @@ int main(int argc, char** argv) {
         CHECK(sMarks.begin()->second.symbol == 19 && std::next(sMarks.begin())->second.symbol == -1);
         MarkHunts(w, 3);
         CHECK(sMarks.begin()->second.symbol == 19 && std::next(sMarks.begin())->second.symbol == kSkull);
+        // challenges: a mark at each start, once; what is there stays, and off takes away only ours
+        {
+            const size_t bounties = sMarks.size();
+            gDare.marked = 0, gDare.slot = 3;
+            MarkCourses(w, true);
+            int flags = 0;
+            for (auto& [place, mark] : sMarks) flags += mark.symbol == kFlag;
+            CHECK(flags > 0 && gDare.marked == (1 << challenges::kCourses) - 1);
+            for (auto& [place, mark] : sMarks)
+                if (mark.symbol == kFlag) mark.symbol = -1;
+            MarkCourses(w, true);
+            CHECK(std::none_of(sMarks.begin(), sMarks.end(), [](const auto& m) { return m.second.symbol == kFlag; }));
+            gDare.marked = 0, MarkCourses(w, true), MarkCourses(w, false);
+            CHECK(!gDare.marked && sMarks.size() >= bounties && std::none_of(sMarks.begin(), sMarks.end(), [](const auto& m) { return m.second.symbol == kFlag; }));
+            // each medal and each level is paid once, beside the bounties in the same variable
+            g.Var(kHunts) = 1 | kAmmoBit;
+            CHECK(Reach(w, kMedalBits + 2 * 4, 2, 2, kMedalPay) == 100 && !Reach(w, kMedalBits + 2 * 4, 2, 2, kMedalPay) && !Reach(w, kMedalBits + 2 * 4, 2, 1, kMedalPay));
+            CHECK(Reach(w, kMedalBits + 2 * 4, 2, 3, kMedalPay) == 100 && Reach(w, kMedalBits, 2, 3, kMedalPay) == 200);
+            CHECK(g.Var(kHunts) == (1 | kAmmoBit | 3 << 14 | 3 << 6));
+            const fs::path records = port::HostPath(port::GetConfig().savePath) / "challenges" / "3.txt";
+            ReadRecords(3);
+            CHECK(!challenges::Now().jump);
+            Did(w, {challenges::Feat::Jump, 95}), Did(w, {challenges::Feat::Jump, 90}), Did(w, {challenges::Feat::Drift, 81});
+            RowOver(w, 2), RowOver(w, 5);
+            CHECK((g.Var(kHunts) >> kJumpBits & 15) == 3 && (g.Var(kHunts) >> kDriftBits & 15) == 3 && (g.Var(kHunts) >> kRowBits & 15) == 3 && g.Var(kHunts) & kAmmoBit);
+            gRecords = {}, ReadRecords(3);
+            CHECK(challenges::Now().jump == 95 && challenges::Now().drift == 81 && challenges::Now().row == 5 && fs::exists(records));
+            Finished(w, 1);  // a clock at 0: the best time there is
+            CHECK((g.Var(kHunts) >> (kMedalBits + 2) & 3) == 3 && fs::exists(records.parent_path() / "3-1.txt") && Told(Line("Dare_Crater")));
+            ForgetRecords(3);
+            CHECK(!challenges::Now().row && !fs::exists(records) && !fs::exists(records.parent_path() / "3-1.txt"));
+            g.Var(kHunts) = 0;
+        }
         // the randomizer's crystals: a mark for each with an item, one for two in the same hexagon, none in place of hers
         {
             const auto had = sMarks;

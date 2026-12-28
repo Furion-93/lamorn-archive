@@ -1,24 +1,24 @@
-// Push-back (move) of a KeyedOptBlock272520 into its vector. Types as in src/util/VectorReserve.cpp.
+// Push-back (move) of a KeyedOptBlock into its vector. Types as in src/util/VectorReserve.cpp.
 // Names are guesses.
 #include "util/VectorInsert.h"
 
 #include "main/Module.h"
 
-struct OptBlock272520 {
+struct OptBlock {
     u8 mBlock[0x30];
     u8 mHasBlock;  // 0x30
     u8 pad31[7];
-    OptBlock272520(OptBlock272520&& o) {
+    OptBlock(OptBlock&& o) {
         mHasBlock = o.mHasBlock;
         if (*(volatile u8*)&o.mHasBlock)  // reloaded in the original
             CopyBytes(mBlock, o.mBlock, sizeof(mBlock));
     }
 };
 
-struct KeyedOptBlock272520 {
+struct KeyedOptBlock {
     u64 mKey;
-    OptBlock272520 mOpt;  // 0x08
-    KeyedOptBlock272520(KeyedOptBlock272520&& o) : mKey(o.mKey), mOpt(static_cast<OptBlock272520&&>(o.mOpt)) {}
+    OptBlock mOpt;  // 0x08
+    KeyedOptBlock(KeyedOptBlock&& o) : mKey(o.mKey), mOpt(static_cast<OptBlock&&>(o.mOpt)) {}
 };
 
 struct HeapPolicy;
@@ -29,16 +29,18 @@ struct PolicyVector {
     T* mData;       // 0x08
 };
 
-void ReserveKeyedOptBlocks272520(PolicyVector<KeyedOptBlock272520, HeapPolicy>* vec, u64 cap);  // 0x7100272520
+void ReserveKeyedOptBlocks(PolicyVector<KeyedOptBlock, HeapPolicy>* vec, u64 cap)
+    __asm__("_Z27ReserveKeyedOptBlocks272520P12PolicyVectorI19KeyedOptBlock27252010HeapPolicyEm");  // 0x7100272520
 
-void PushKeyedOptBlock271DC4(PolicyVector<KeyedOptBlock272520, HeapPolicy>* vec, KeyedOptBlock272520* item);  // 0x7100271DC4
+void PushKeyedOptBlock(PolicyVector<KeyedOptBlock, HeapPolicy>* vec, KeyedOptBlock* item)
+    __asm__("_Z23PushKeyedOptBlock271DC4P12PolicyVectorI19KeyedOptBlock27252010HeapPolicyEPS0_");  // 0x7100271DC4
 
 // 0x7100271DC4
-void PushKeyedOptBlock271DC4(PolicyVector<KeyedOptBlock272520, HeapPolicy>* vec, KeyedOptBlock272520* item) {
+void PushKeyedOptBlock(PolicyVector<KeyedOptBlock, HeapPolicy>* vec, KeyedOptBlock* item) {
     if (vec->mCount >= vec->mCapacity)
-        ReserveKeyedOptBlocks272520(vec, vec->mCapacity == 0 ? 4 : vec->mCapacity * 2);
+        ReserveKeyedOptBlocks(vec, vec->mCapacity == 0 ? 4 : vec->mCapacity * 2);
     s32 index = vec->mCount;
-    KeyedOptBlock272520* data = vec->mData;
+    KeyedOptBlock* data = vec->mData;
     vec->mCount = index + 1;
-    new (&data[index]) KeyedOptBlock272520(static_cast<KeyedOptBlock272520&&>(*item));
+    new (&data[index]) KeyedOptBlock(static_cast<KeyedOptBlock&&>(*item));
 }

@@ -4,20 +4,21 @@
 
 extern ENGINE_API RefCounted gEmptyKeyedObject;  // GOT entry 0x7101822E08
 
-struct KeyedRef6899F4 {
+struct KeyedRef {
     u64 mKey;          // 0x00
     RefCounted* mObj;  // 0x08
 };
 
-struct KeyedRefPair6899F4 {
-    KeyedRef6899F4 mA;  // 0x00
-    KeyedRef6899F4 mB;  // 0x10
+struct KeyedRefPair {
+    KeyedRef mA;  // 0x00
+    KeyedRef mB;  // 0x10
 };
 
-KeyedRefPair6899F4* MoveKeyedRefPair6899F4(KeyedRefPair6899F4* self, KeyedRefPair6899F4* o);  // 0x71006899F4
+KeyedRefPair* MoveKeyedRefPair(KeyedRefPair* self, KeyedRefPair* o)
+    __asm__("_Z22MoveKeyedRefPair6899F4P18KeyedRefPair6899F4S0_");  // 0x71006899F4
 
 // 0x71006899F4
-KeyedRefPair6899F4* MoveKeyedRefPair6899F4(KeyedRefPair6899F4* self, KeyedRefPair6899F4* o) {  // hot
+KeyedRefPair* MoveKeyedRefPair(KeyedRefPair* self, KeyedRefPair* o) {  // hot
     if (self->mA.mKey != o->mA.mKey) {
         if (__atomic_sub_fetch(&self->mA.mObj->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // count 10
             self->mA.mObj->Destroy();  // cold

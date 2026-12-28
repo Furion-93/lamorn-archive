@@ -4,8 +4,9 @@
 #include "util/SharedPtr.h"
 
 struct Weighted8E39B8;
-void InitWeighted8E390C(Weighted8E39B8* self, const TSharedPtr<void>* ref, f32 weight) __asm__("_ZN14Weighted8E39B84InitEPK10TSharedPtrIvEf");  // 0x71008E39B8
-void OnEvent8E390C(void* self, void* arg, const u8* event) __asm__("Fn_71001946EC");  // 0x71001946EC
+void InitWeighted(Weighted8E39B8* self, const TSharedPtr<void>* ref, f32 weight)
+    __asm__("_ZN14Weighted8E39B84InitEPK10TSharedPtrIvEf");  // 0x71008E39B8
+void OnEvent(void* self, void* arg, const u8* event) __asm__("Fn_71001946EC");  // 0x71001946EC
 
 struct Tracker8E390C {
     u8 _00[0x48];
@@ -26,11 +27,11 @@ struct Tracker8E390C {
 void Tracker8E390C::Init(const TSharedPtr<void>* ref, f32 weight) {
     {
         TSharedPtr<void> copy(*ref);
-        InitWeighted8E390C((Weighted8E39B8*)this, &copy, weight);
+        InitWeighted((Weighted8E39B8*)this, &copy, weight);
     }
     m6C = 0;
     mCallbackSelf = this;
-    mCallback = OnEvent8E390C;
+    mCallback = OnEvent;
     m58 = 0;
     m60 = 0;
     m68 = 8;

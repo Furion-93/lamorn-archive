@@ -3,10 +3,10 @@
 // are guesses.
 #include "util/FastMath.h"
 
-bool NormalFromCross31C6E0(f32* v, s32 a, s32 b, s32 out);  // 0x710031C6E0
+bool NormalFromCross(f32* v, s32 a, s32 b, s32 out) __asm__("_Z21NormalFromCross31C6E0Pfiii");  // 0x710031C6E0
 
 // 0x710031C6E0
-bool NormalFromCross31C6E0(f32* v, s32 a, s32 b, s32 out) {
+bool NormalFromCross(f32* v, s32 a, s32 b, s32 out) {
     f32 p0 = v[a], p1 = v[a + 1], p2 = v[a + 2];
     f32 q0 = v[b], q1 = v[b + 1], q2 = v[b + 2];
     f32 x = p1 * q2 - q1 * p2;

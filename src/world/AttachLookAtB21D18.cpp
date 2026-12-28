@@ -69,7 +69,7 @@ void PlaceVarmis(VarmisMotion* self, EntityWorld* world, u32 facing, AudioVec3 p
     case kFacePlayer: {
         AiEntity* player = ((PlayerSlot*)world)->mPlayer->mEntity;
         if (!player)
-            goto attach;
+            break;
         r = LookAt(&pos, (const AudioVec3*)&player->mTransform->mPos, &kUnitY, 1.9073486e-6f);
         Memcpy(&m, &r, 0x30);
         break;
@@ -77,7 +77,7 @@ void PlaceVarmis(VarmisMotion* self, EntityWorld* world, u32 facing, AudioVec3 p
     case kFaceAwayFromPlayer: {
         AiEntity* player = ((PlayerSlot*)world)->mPlayer->mEntity;  // cold
         if (!player)
-            goto attach;
+            break;
         const AiVec3& p = player->mTransform->mPos;             // cold
         AudioVec3 d = {pos.x - p.x, pos.y - p.y, pos.z - p.z};  // cold
         t = {pos.x + d.x, pos.y + d.y, pos.z + d.z};            // cold
@@ -88,7 +88,7 @@ void PlaceVarmis(VarmisMotion* self, EntityWorld* world, u32 facing, AudioVec3 p
     case kFaceAcrossPlayer: {
         AiEntity* player = ((PlayerSlot*)world)->mPlayer->mEntity;  // cold
         if (!player)
-            goto attach;
+            break;
         AiTransform* x = player->mTransform;  // cold
         f32 px = pos.x, pz = pos.z;           // cold
         AudioVec3 s;
@@ -110,7 +110,7 @@ void PlaceVarmis(VarmisMotion* self, EntityWorld* world, u32 facing, AudioVec3 p
     case kFaceTerrain: {
         EntityBase* e = FindLive(world, self->mVarmis);  // cold
         if (!e || e->GetTypeId() != kVarmisClass)
-            goto attach;
+            break;
         const Matrix34* ref = GetTerrainPoint(e, world);  // cold
         t = {ref->m[0][3], ref->m[1][3], ref->m[2][3]};   // cold
         r = LookAt(&pos, &t, &kUnitY, 1.9073486e-6f);     // cold
@@ -118,23 +118,6 @@ void PlaceVarmis(VarmisMotion* self, EntityWorld* world, u32 facing, AudioVec3 p
         break;
     }
     }
-attach:
-    EntityBase* a;
-    {
-        u32 h = self->mMovement;
-        if (h == kNoHandle)
-            goto none;
-        a = world->mEntries[h & 0x1FFFF].mEntity;
-        if (!a)
-            goto none;
-        if (a->mHandle != h)
-            goto none;
-        if (IsAlive(a))
-            goto have;
-    }
-none:
-    a = nullptr;  // cold
-have:
-    EntityBase* movement = CastMovement(a);
+    EntityBase* movement = CastMovement(FindLive(world, self->mMovement));
     SetTransform(movement, world, &m, 0, 0, {});
 }

@@ -313,7 +313,7 @@ struct DamageHandler : CEntityComponent {
         void Select(void* unk, const HitRules* rules, const HitVariables* variables, const DamageSource* unk2,
                     HitConditionSet* conditions) __asm__("fn_7100302078");  // 0x7100302078
 
-        Delegate<bool(const void* condition)> mSet;
+        Delegate<s32(const void* condition)> mSet;  // 1: it held already (a guess)
         s32 mIndex;  // 0x20, of the rule, -1: none
     };
 
@@ -552,7 +552,7 @@ struct EntityFilter {
 
     const void* vtable;
 };
-extern const u8 vt_AnyEntityFilter[] __asm__("g_71017BDB50");  // 0x71017BDB50
+extern const u8 vt_ActiveFilter[] __asm__("g_71017BDB50");  // 0x71017BDB50
 DamageShield* FindDamageShield(
     const EntityInfo* entity, StateContext* ctx,
     const EntityFilter* filter) __asm__("Fn_710073758C");  // 0x710073758C, null: there is none

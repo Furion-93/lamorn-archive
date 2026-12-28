@@ -11,7 +11,7 @@
 
 struct World6B43FC;
 
-struct Object6B43FC {
+struct Object {
     virtual void Unk00();
     virtual void Unk08();
     virtual u32 TypeId();  // 0x10
@@ -20,20 +20,20 @@ struct Object6B43FC {
     u8 mFlags;   // 0x1C, bits 1-2 = state (2 = alive)
 };
 
-struct Slot6B43FC {
-    Object6B43FC* mObject;
+struct Slot {
+    Object* mObject;
     u64 _08;
 };
 
 struct World6B43FC {
     u8 _0[0x570160];
-    Slot6B43FC mSlots[1];  // 0x570160, indexed by handle & 0x1FFFF
+    Slot mSlots[1];  // 0x570160, indexed by handle & 0x1FFFF
 };
 
-static inline Object6B43FC* Live6B43FC(World6B43FC* w, u32 id, u32 type) {
+static inline Object* Live(World6B43FC* w, u32 id, u32 type) {
     if (id == 0xFFFFFFFF)
         return nullptr;
-    Object6B43FC* o = w->mSlots[id & 0x1FFFF].mObject;
+    Object* o = w->mSlots[id & 0x1FFFF].mObject;
     if (!o || o->mId != id || (o->mFlags & 6) != 2)
         return nullptr;
     if (o->TypeId() != type)
@@ -41,32 +41,32 @@ static inline Object6B43FC* Live6B43FC(World6B43FC* w, u32 id, u32 type) {
     return o;
 }
 
-struct Pos6B43FC {
+struct Pos {
     f32 x, y, z;
 };
 
-struct PosHolder6B43FC {
+struct PosHolder {
     u8 _00[0x3C];
-    Pos6B43FC mPos;  // 0x3C
+    Pos mPos;  // 0x3C
 };
 
-struct Model6B43FC {
+struct Model {
     u8 _00[0x38];
-    PosHolder6B43FC* mHolder;  // 0x38
+    PosHolder* mHolder;  // 0x38
 };
 
-struct Target6B43FC : Object6B43FC {
+struct Target : Object {
     u8 _1D[0x20 - 0x1D];
-    Model6B43FC* mModel;  // 0x20
+    Model* mModel;  // 0x20
     u8 _28[0x54 - 0x28];
-    u32 mParent;          // 0x54
+    u32 mParent;    // 0x54
     u8 _58[0x74 - 0x58];
-    u32 mReceiver;        // 0x74
+    u32 mReceiver;  // 0x74
     u8 _78[0x17C - 0x78];
-    u32 mState;           // 0x17C
+    u32 mState;     // 0x17C
 };
 
-struct Goal6B43FC {
+struct Goal {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
@@ -83,13 +83,13 @@ struct Goal6B43FC {
     virtual bool IsDone();  // 0x68
 };
 
-struct GoalSlot6B43FC {
-    Goal6B43FC* mGoal;  // 0x00
+struct GoalSlot {
+    Goal* mGoal;  // 0x00
     u8 _08[0x20];
 };
-static_assert(sizeof(GoalSlot6B43FC) == 0x28);
+static_assert(sizeof(GoalSlot) == 0x28);
 
-struct Parent6B43FC : Object6B43FC {
+struct Parent : Object {
     u8 _1D[0x180 - 0x1D];
     void* m180;          // 0x180
     u8 _188[0x1B0 - 0x188];
@@ -99,17 +99,17 @@ struct Parent6B43FC : Object6B43FC {
     u8 _1C0[0x1E0 - 0x1C0];
     s32 mGoalCount;      // 0x1E0
     u8 _1E4[0x390 - 0x1E4];
-    GoalSlot6B43FC* mGoals;  // 0x390
+    GoalSlot* mGoals;  // 0x390
 };
 
-struct PosParam6B43FC {
-    Pos6B43FC mPos;
+struct PosParam {
+    Pos mPos;
     bool mSet;
 
-    PosParam6B43FC(const Pos6B43FC& p, bool set) : mPos(p), mSet(set) {}
+    PosParam(const Pos& p, bool set) : mPos(p), mSet(set) {}
 };
 
-struct HeapIds6B43FC {
+struct HeapIds {
     s32 mCount;  // 0x00
     s32 mCap;    // 0x04
     u32* mData;  // 0x08
@@ -146,7 +146,7 @@ struct IdList6B43FC {
     bool mOnHeap;       // 0x04
     s32 mInlineCount;   // 0x08
     u32 mInline[16];    // 0x0C
-    HeapIds6B43FC mHeap;  // 0x50
+    HeapIds mHeap;  // 0x50
     u32* mBegin;        // 0x60
 
     u32* Erase(u32* first, u32* last) __asm__("_ZN12IdList8A05B05EraseEPjS0_");  // 0x71008A05B0
@@ -179,7 +179,7 @@ struct IdList6B43FC {
 };
 static_assert(sizeof(IdList6B43FC) == 0x68);
 
-struct Owner6B43FC {
+struct Owner {
     u8 _000[0x134];
     u32 mKind;      // 0x134
     u8 _138[0x1A8 - 0x138];
@@ -195,7 +195,7 @@ struct Owner6B43FC {
 };
 
 struct Tracker6B43FC {
-    Owner6B43FC* mOwner;  // 0x000
+    Owner* mOwner;  // 0x000
     u8 _008[0x18 - 0x8];
     IdList6B43FC mIds;    // 0x018
     s32 m80;              // 0x080
@@ -220,17 +220,17 @@ struct Tracker6B43FC {
     void Update(World6B43FC* world, void* ctx, const IdList6B43FC* ids, f32 dt);  // 0x71006B43FC
 };
 
-void Goto6B43FC(Tracker6B43FC* self, World6B43FC* world, void* ctx, u32 state,
-                const IdList6B43FC* ids) __asm__("Fn_71006B5A90");  // 0x71006B5A90
-void Untrack6B43FC(Tracker6B43FC* self, u64 a1, u64 a2, u32 id) __asm__("Fn_7100887368");  // 0x7100887368
-void SetPos6B43FC(Object6B43FC* receiver, World6B43FC* world,
-                  PosParam6B43FC* param) __asm__("Fn_71006B419C");  // 0x71006B419C
-void* Notify6B43FC(Object6B43FC* target, World6B43FC* world) __asm__("Fn_7100887138");  // 0x7100887138
-void NotifyA6B43FC(void* n, World6B43FC* world) __asm__("Fn_7100F13D38");  // 0x7100F13D38
-void NotifyB6B43FC(void* n, World6B43FC* world) __asm__("Fn_7100F13C98");  // 0x7100F13C98
+void Goto(Tracker6B43FC* self, World6B43FC* world, void* ctx, u32 state,
+          const IdList6B43FC* ids) __asm__("Fn_71006B5A90");  // 0x71006B5A90
+void Untrack(Tracker6B43FC* self, u64 a1, u64 a2, u32 id) __asm__("Fn_7100887368");  // 0x7100887368
+void SetPos(Object* receiver, World6B43FC* world,
+            PosParam* param) __asm__("Fn_71006B419C");  // 0x71006B419C
+void* Notify(Object* target, World6B43FC* world) __asm__("Fn_7100887138");  // 0x7100887138
+void NotifyA(void* n, World6B43FC* world) __asm__("Fn_7100F13D38");  // 0x7100F13D38
+void NotifyB(void* n, World6B43FC* world) __asm__("Fn_7100F13C98");  // 0x7100F13C98
 
-static const u32 kTarget6B43FC = 0xB2BEEA9F;
-static const u32 kParent6B43FC = 0x949E5BBE;
+static const u32 kTarget = 0xB2BEEA9F;
+static const u32 kParent = 0x949E5BBE;
 
 // 0x71006B43FC
 void Tracker6B43FC::Update(World6B43FC* world, void* ctx, const IdList6B43FC* ids, f32 dt) {
@@ -245,32 +245,32 @@ void Tracker6B43FC::Update(World6B43FC* world, void* ctx, const IdList6B43FC* id
         s32 kept = 0;
         for (u32* it = ids->mBegin; it != ids->mBegin + ids->mTotal; ++it) {
             u32 id = *it;
-            Target6B43FC* t = (Target6B43FC*)Live6B43FC(world, id, kTarget6B43FC);
+            Target* t = (Target*)Live(world, id, kTarget);
             if (!t)
                 continue;
             if ((t->mState & ~1u) == 2) {
-                Pos6B43FC pos = t->mModel->mHolder->mPos;
-                Object6B43FC* r = world->mSlots[t->mReceiver & 0x1FFFF].mObject;
+                Pos pos = t->mModel->mHolder->mPos;
+                Object* r = world->mSlots[t->mReceiver & 0x1FFFF].mObject;
                 r->TypeId();
-                PosParam6B43FC param(pos, true);
-                SetPos6B43FC(r, world, &param);
+                PosParam param(pos, true);
+                SetPos(r, world, &param);
             } else {
                 mIds.Push(id);
                 kept++;
             }
         }
         if ((!mOwner->mPartial && kept < ids->mTotal) || (kept == 0 && mState == 2))
-            Goto6B43FC(this, world, ctx, 3, ids);
+            Goto(this, world, ctx, 3, ids);
         break;
     }
     case 1:
         for (u32 id : *ids) {
-            Object6B43FC* t = Live6B43FC(world, id, kTarget6B43FC);
+            Object* t = Live(world, id, kTarget);
             if (!t || mOwner->mSilent)
                 continue;
-            void* n = Notify6B43FC(t, world);
-            NotifyA6B43FC(n, world);
-            NotifyB6B43FC(n, world);
+            void* n = Notify(t, world);
+            NotifyA(n, world);
+            NotifyB(n, world);
         }
         SetState(2);
         break;
@@ -285,12 +285,12 @@ void Tracker6B43FC::Update(World6B43FC* world, void* ctx, const IdList6B43FC* id
                 break;
         }
         if (mOwner->mTracks)
-            Goto6B43FC(this, world, ctx, 4, ids);
+            Goto(this, world, ctx, 4, ids);
         else
             SetState(5);
         break;
     case 4: {
-        Owner6B43FC* owner = mOwner;
+        Owner* owner = mOwner;
         if (!owner->mTracks || mBudgetTotal == 0) {
             SetState(5);
             break;
@@ -316,14 +316,14 @@ void Tracker6B43FC::Update(World6B43FC* world, void* ctx, const IdList6B43FC* id
                     break;
             bool keep = false;
             if (f != end) {
-                Target6B43FC* t = (Target6B43FC*)Live6B43FC(world, id, kTarget6B43FC);
+                Target* t = (Target*)Live(world, id, kTarget);
                 if (t) {
-                    Parent6B43FC* p = (Parent6B43FC*)Live6B43FC(world, t->mParent, kParent6B43FC);
-                    Goal6B43FC* g;
+                    Parent* p = (Parent*)Live(world, t->mParent, kParent);
+                    Goal* g;
                     if (p->mGoalCount != 0 && (g = p->mGoals[p->mGoalCount - 1].mGoal) && !g->IsDone()) {
                         keep = true;
                     } else {
-                        p = (Parent6B43FC*)Live6B43FC(world, t->mParent, kParent6B43FC);
+                        p = (Parent*)Live(world, t->mParent, kParent);
                         keep = p->m180 || p->m1B0 || p->m1B8 || p->mGoalCount;
                     }
                 }
@@ -331,7 +331,7 @@ void Tracker6B43FC::Update(World6B43FC* world, void* ctx, const IdList6B43FC* id
             if (keep)
                 ++it;
             else
-                Untrack6B43FC(this, JUNK_X(1), JUNK_X(2), id);
+                Untrack(this, JUNK_X(1), JUNK_X(2), id);
         }
         if (mTracked.mTotal == 0 && mBudgetLeft <= 0)
             SetState(5);
@@ -340,7 +340,7 @@ void Tracker6B43FC::Update(World6B43FC* world, void* ctx, const IdList6B43FC* id
     }
 
     for (u32* it = mIds.mBegin; it != mIds.mBegin + mIds.mTotal;) {
-        Target6B43FC* t = (Target6B43FC*)Live6B43FC(world, *it, kTarget6B43FC);
+        Target* t = (Target*)Live(world, *it, kTarget);
         if (t && (t->mState & ~1u) == 2)
             it = mIds.Erase(it, it + 1);
         else

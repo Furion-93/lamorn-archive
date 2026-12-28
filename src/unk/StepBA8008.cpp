@@ -7,8 +7,8 @@
 // original. Names are guesses.
 #include "types.h"
 
-struct ScriptBA8008;
-struct ContextBA8008 {
+struct Script;
+struct Context {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
@@ -17,14 +17,14 @@ struct ContextBA8008 {
     virtual bool Accept(void* a1, f32 time, s32 limit);  // 0x28
 };
 
-struct TimerBA8008 {
+struct Timer {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
-    virtual f32 Time(ContextBA8008* context, ScriptBA8008* script);  // 0x18
+    virtual f32 Time(Context* context, Script* script);  // 0x18
 };
 
-struct SinkBA8008 {
+struct Sink {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
@@ -32,32 +32,35 @@ struct SinkBA8008 {
     virtual void Add(u32 count, u32 count2);  // 0x20
 };
 
-struct OwnerBA8008 {
+struct Owner {
     u8 unk00[0x48];
     bool mReport;  // 0x48
 };
 
-typedef void (*HandlerBA8008)(ScriptBA8008* script, s8* op);
-extern HandlerBA8008 g_71017B3270[] __asm__("g_71017B3270");
+typedef void (*Handler)(Script* script, s8* op);
+extern Handler g_71017B3270[] __asm__("g_71017B3270");
 
-struct ScriptBA8008 {
+struct Script {
     u8 unk00[0x20];
-    OwnerBA8008* mOwner;       // 0x20
+    Owner* mOwner;      // 0x20
     u8 unk28[8];
-    SinkBA8008* mSink;         // 0x30
-    s8* mCursor;               // 0x38
-    ContextBA8008* mContext;   // 0x40
-    u32 mPending;              // 0x48
+    Sink* mSink;        // 0x30
+    s8* mCursor;        // 0x38
+    Context* mContext;  // 0x40
+    u32 mPending;       // 0x48
     u8 unk4C[0xC];
-    TimerBA8008* mTimer;       // 0x58
-    u32 mRandom;               // 0x60
+    Timer* mTimer;      // 0x58
+    u32 mRandom;        // 0x60
 };
 
-u64 Prepare35BEF8(ScriptBA8008* self, void* a1, ScriptBA8008* a2) __asm__("_Z10Init35BEF8P9Obj35BEF8mm");
+u64 Prepare(Script* self, void* a1, Script* a2) __asm__("_Z10Init35BEF8P9Obj35BEF8mm");
+
+Sink* Step(Script* self, void* a1)
+    __asm__("_Z10StepBA8008P12ScriptBA8008Pv");
 
 // 0x7100BA8008
-SinkBA8008* StepBA8008(ScriptBA8008* self, void* a1) {  // hot
-    ContextBA8008* context = self->mContext;
+Sink* Step(Script* self, void* a1) {  // hot
+    Context* context = self->mContext;
     f32 time;
     if (self->mTimer)
         time = self->mTimer->Time(context, self);
@@ -67,14 +70,14 @@ SinkBA8008* StepBA8008(ScriptBA8008* self, void* a1) {  // hot
         return nullptr;
     s8* op = self->mCursor + 8;  // warm
     if (*op != 2) {  // warm
-        Prepare35BEF8(self, a1, self);  // warm
+        Prepare(self, a1, self);  // warm
         self->mRandom = self->mRandom * 0x41C64E6D + 0x3039;  // warm
         self->mCursor = op;  // warm
         g_71017B3270[*op](self, op);  // warm
         return nullptr;
     }
     bool report = self->mOwner->mReport;  // warm 50
-    Prepare35BEF8(self, a1, self);  // warm 50
+    Prepare(self, a1, self);  // warm 50
     self->mRandom = self->mRandom * 0x41C64E6D + 0x3039;  // warm 50
     self->mCursor = op;  // warm 50
     g_71017B3270[*op](self, op);  // warm 50

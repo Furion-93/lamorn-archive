@@ -7,7 +7,7 @@
 extern RefCounted gNullResourceDirect __asm__("gNullResource");
 
 // returned through x8 (it has a user-provided copy constructor)
-struct RecordAEF70C {
+struct Record {
     s64 mId;           // 0x00
     s32 mIndex;        // 0x08
     u8 _0C[0x3C - 0xC];
@@ -17,16 +17,16 @@ struct RecordAEF70C {
     } mUnk40;          // 0x40
     RefCounted* mRef;  // 0x50
 
-    RecordAEF70C() {}
-    RecordAEF70C(const RecordAEF70C& other);
+    Record() {}
+    Record(const Record& other);
 };
 
-RecordAEF70C EmptyRecordAEF70C();  // 0x7100AEF70C
+Record EmptyRecord() __asm__("_Z17EmptyRecordAEF70Cv");  // 0x7100AEF70C
 
 // M: the reference (+0x50) is paired with +0x48 in one stp; the original stores it alone first
 // 0x7100AEF70C
-RecordAEF70C EmptyRecordAEF70C() {
-    RecordAEF70C r;
+Record EmptyRecord() {
+    Record r;
     RefCounted* empty = &gNullResourceDirect;
     asm("" : "+r"(empty));
     empty->AddRef();

@@ -32,8 +32,8 @@ AppResUnk00Unk08 MakeAppResUnk00Unk08() {
 // 0x7100935664
 AppResUnk00::AppResUnk00() : unk00((u64)(gAppResUnk00VTable + 0x10)), mUnk08(MakeAppResUnk00Unk08()) {
     InitAppResUnk00Unk18(&mUnk18);
-    mUnkB0.mControl = gNullSharedControl.WeakRef();
-    mUnkB0.mObject = nullptr;
+    mLoader.mControl = gNullSharedControl.WeakRef();
+    mLoader.mObject = nullptr;
     AttachAppResUnk00Unk08(mUnk08.mObject, &mUnk08);
 }
 

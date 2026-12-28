@@ -5,14 +5,14 @@
 
 void ReleaseWeak526EF8(WeakHandle* h) __asm__("fn_71000E99E0");  // 0x71000E99E0
 
-static inline bool TryLock526EF8(s32* lock) {
+static inline bool TryLock(s32* lock) {
     s32 expected = 0;
     return __atomic_compare_exchange_n(lock, &expected, 1, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
 }
 
 // SpinLock::Lock in the form the original inlines here (the first attempt before the back-off loop)
 [[gnu::always_inline]] static inline void Lock526EF8(SpinLock* lock) {
-    if (TryLock526EF8(&lock->mLocked))
+    if (TryLock(&lock->mLocked))
         return;
     s32 spins = 0;  // cold
     for (;;) {  // cold
@@ -28,27 +28,28 @@ static inline bool TryLock526EF8(s32* lock) {
         } else {  // cold
             nn::os::SleepThread({1000000});  // cold
         }  // cold
-        if (TryLock526EF8(&lock->mLocked))  // cold
+        if (TryLock(&lock->mLocked))  // cold
             return;  // cold
         spins++;  // cold
     }  // cold
 }
 
-struct WeakSource526EF8 {
+struct WeakSource {
     u8 unk00[0x20];
     WeakHandle mWeak;  // 0x20
 };
 
-struct WeakTarget526EF8 {
+struct WeakTarget {
     u8 unk00[0x10];
     WeakHandle mWeak;  // 0x10
 };
 
-void AssignWeak526EF8(WeakTarget526EF8* self, const WeakSource526EF8* other);  // 0x7100526EF8
+void AssignWeak(WeakTarget* self, const WeakSource* other)
+    __asm__("_Z16AssignWeak526EF8P16WeakTarget526EF8PK16WeakSource526EF8");  // 0x7100526EF8
 
 // M: equiv EQUAL (91 %/94 % in 49 inputs); a broken weak count is DIFFERENT
 // 0x7100526EF8
-void AssignWeak526EF8(WeakTarget526EF8* self, const WeakSource526EF8* other) {  // hot
+void AssignWeak(WeakTarget* self, const WeakSource* other) {  // hot
     WeakHandle* dst = &self->mWeak;
     const WeakHandle* src = &other->mWeak;
     if (src->mControl != dst->mControl) {

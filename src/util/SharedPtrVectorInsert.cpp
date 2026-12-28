@@ -254,15 +254,16 @@ void InsertTaggedU32s(TaggedFreeVector<u32>* vec, u32* pos, s64 n, const u32* va
     InsertElements(vec, pos, n, values);
 }
 
-void InsertTaggedU32Copies11E014C(TaggedFreeVector<u32>* vec, u32* pos, s64 n, const u32* value);  // 0x71011E014C
+void InsertTaggedU32Copies(TaggedFreeVector<u32>* vec, u32* pos, s64 n, const u32* value)
+    __asm__("_Z28InsertTaggedU32Copies11E014CP16TaggedFreeVectorIjEPjlPKj");  // 0x71011E014C
 
 // M: as InsertTaggedU32s (the prefix copy loop is unrolled here, registers differ)
 // 0x71011E014C
-void InsertTaggedU32Copies11E014C(TaggedFreeVector<u32>* vec, u32* pos, s64 n, const u32* value) {
+void InsertTaggedU32Copies(TaggedFreeVector<u32>* vec, u32* pos, s64 n, const u32* value) {
     InsertCopies(vec, pos, n, *value);
 }
 
-struct HeapU64Vector662330 {
+struct HeapU64Vector {
     s32 mCount;     // 0x00
     s32 mCapacity;  // 0x04
     u64* mData;     // 0x08
@@ -271,10 +272,11 @@ struct HeapU64Vector662330 {
     static void Release(u64* data) { Free(data); }
 };
 
-void InsertU64Copies662330(HeapU64Vector662330* vec, u64* pos, s64 n, const u64& value);  // 0x7100662330
+void InsertU64Copies662330(HeapU64Vector* vec, u64* pos, s64 n, const u64& value)
+    __asm__("_Z21InsertU64Copies662330P19HeapU64Vector662330PmlRKm");  // 0x7100662330
 
 // M: like the other InsertElements instances
 // 0x7100662330
-void InsertU64Copies662330(HeapU64Vector662330* vec, u64* pos, s64 n, const u64& value) {
+void InsertU64Copies662330(HeapU64Vector* vec, u64* pos, s64 n, const u64& value) {
     InsertCopies(vec, pos, n, value);
 }

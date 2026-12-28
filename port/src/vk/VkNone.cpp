@@ -12,6 +12,7 @@ void* GetProc(const char*) { return nullptr; }
 bool PipelineReady(unsigned) { return true; }
 bool MissingReady() { return true; }
 void ForgetMissing() {}
+void AllAtOnce(bool) {}
 void SetSlowCompile(int) {}
 void HurryProgram(unsigned, bool) {}
 void PrepareProgram(unsigned, unsigned) {}

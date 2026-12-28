@@ -3,8 +3,8 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-AllocSize Fn_710044C324(CInputStream& in) __asm__("Fn_710044C324");
-AllocSize Fn_71004CDE38(CInputStream& in) __asm__("Fn_71004CDE38");
+AllocSize MeasureProps44C324(CInputStream& in) __asm__("Fn_710044C324");
+AllocSize MeasureProps4CDE38(CInputStream& in) __asm__("Fn_71004CDE38");
 
 AllocSize MeasureProps4CE2B4(CInputStream& in);
 
@@ -17,15 +17,15 @@ AllocSize MeasureProps4CE2B4(CInputStream& in) {
         u32 id = ReadLongHot(in);
         u16 size = ReadShortHot(in);
         switch (id) {
-        case 0x0CD52A5D:
-            r = Fn_71004CDE38(in);
+        case 0x0CD52A5D:  // CameraBlend.PositionEasing
+            r = MeasureProps4CDE38(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
             }
             break;
         case 0x3ABB8EB6:
-            r = Fn_710044C324(in);
+            r = MeasureProps44C324(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;

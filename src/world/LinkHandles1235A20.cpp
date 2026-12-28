@@ -10,7 +10,7 @@
 #include "game/components/InitB15DC0.h"
 #include "util/Heap.h"
 
-struct SmallBuf1235A20 {
+struct SmallBuf {
     u32 mUnk00;        // 0x00
     u8 mUnk04;         // 0x04
     u32 mUnk08;        // 0x08
@@ -19,24 +19,24 @@ struct SmallBuf1235A20 {
     void* mHeap;       // 0x78
     u8* mData;         // 0x80
 
-    SmallBuf1235A20() : mUnk00(0), mUnk04(0), mUnk08(0), mUnk70(0), mHeap(nullptr), mData(mInline) {}
-    ~SmallBuf1235A20() { HeapFree(mHeap); }
+    SmallBuf() : mUnk00(0), mUnk04(0), mUnk08(0), mUnk70(0), mHeap(nullptr), mData(mInline) {}
+    ~SmallBuf() { HeapFree(mHeap); }
 };
 
-struct Opt1235A20 {
+struct Opt {
     u32 mData[0xC];
     bool mHas;  // 0x30
 };
 
-struct Query1235A20 {
-    u32 mOwnerId;          // 0x00
-    u32 mHandle;           // 0x04
-    SmallBuf1235A20 mBuf;  // 0x08
-    u64 mOne;              // 0x90
+struct Query {
+    u32 mOwnerId;   // 0x00
+    u32 mHandle;    // 0x04
+    SmallBuf mBuf;  // 0x08
+    u64 mOne;       // 0x90
 };
 
 // optional query result: two buffers freed through their heaps when it holds a value
-struct Result1235A20 {
+struct Result {
     u8 _00[0x20];
     u32 mKind;      // 0x20
     u8 _24[0xC0 - 0x24];
@@ -47,7 +47,7 @@ struct Result1235A20 {
     bool mValid;    // 0x130
     u8 _131[7];
 
-    ~Result1235A20() {
+    ~Result() {
         if (mValid) {
             HeapFree(mHeapB);
             HeapFree(mHeapA);
@@ -55,34 +55,34 @@ struct Result1235A20 {
     }
 };
 
-struct Callback1235A20 {
+struct Callback {
     void* mSelf;
     void* mFn;
     u64 mUnk10;
     u64 mUnk18;
 };
 
-struct IdList1235A20 {
+struct IdList {
     s32 mCount;
     u32* mData;  // 0x08
 };
 
-struct Config1235A20 {
+struct Config {
     u8 _00[0x10DC];
     f32 mA;  // 0x10DC
     f32 mB;  // 0x10E0
 };
 
-struct ParamsHolder1235A20 {
+struct ParamsHolder {
     u8 _00[0x18];
     u32 mId;  // 0x18
 };
 
 // a parameter set (keys and values as ParamsB15DC0) with its holder at +0x20
-struct Params1235A20 : ParamsB15DC0 {};
+struct Params : ParamsB15DC0 {};
 
 static inline const u32* IdOf(void* p) {
-    ParamsHolder1235A20* h = *(ParamsHolder1235A20**)((u8*)p + 0x20);
+    ParamsHolder* h = *(ParamsHolder**)((u8*)p + 0x20);
     return h ? &h->mId : &kParamDefault;
 }
 
@@ -90,9 +90,9 @@ struct Obj1235A20 {
     u8 _00[0x18];
     u32 mId;                 // 0x18
     u8 _1C[4];
-    ParamsHolder1235A20* mHolder;  // 0x20
+    ParamsHolder* mHolder;  // 0x20
     u8 _28[8];
-    Config1235A20* mConfig;  // 0x30
+    Config* mConfig;  // 0x30
     u8 _38[0x80 - 0x38];
     u8 mSetup[0x108 - 0x80];  // 0x80
     u32 mFlags;              // 0x108
@@ -105,7 +105,7 @@ struct Obj1235A20 {
     u8 _928[0x9D0 - 0x928];
     u8 mHasSecond;           // 0x9D0
     u8 _9D1[0xCA8 - 0x9D1];
-    IdList1235A20 mExcluded;  // 0xCA8
+    IdList mExcluded;  // 0xCA8
     u8 _CB8[0xD28 - 0xCB8];
     u32 mFound;              // 0xD28
     u8 _D2C[0xEA4 - 0xD2C];
@@ -114,28 +114,28 @@ struct Obj1235A20 {
     f32 mA;                  // 0xEAC
 };
 
-struct HandleList1235A20 {
+struct HandleList {
     s32 mCount;
     u32 mHandles[1];
 };
 
-void EnsureRecords1235A20(EntityWorld* world) __asm__("Fn_710017316C");  // 0x710017316C
-NOCAPTURE Result1235A20 Query1235A20Fn(EntityBase* e, EntityWorld* world, Query1235A20* q, u8* setup, u32 one)
+void EnsureRecords(EntityWorld* world) __asm__("Fn_710017316C");  // 0x710017316C
+NOCAPTURE Result Query1235A20Fn(EntityBase* e, EntityWorld* world, Query* q, u8* setup, u32 one)
     __asm__("_ZN16CDamageComponent13PredictDamageEP12StateContextRK12DamageSourceRK10DamageInfob");  // 0x7100383CE0
-void UpdateExcluded1235A20(EntityWorld* world, const u32* id, IdList1235A20* list) __asm__("Fn_710026DCD0");
-void Setup1235A20(u8* setup, EntityWorld* world, const u32* id, const u32* handle, SmallBuf1235A20* buf,
-                  const u32* def, Opt1235A20* b, Opt1235A20* a, Callback1235A20* empty, Callback1235A20* cb)
+void UpdateExcluded(EntityWorld* world, const u32* id, IdList* list) __asm__("Fn_710026DCD0");
+void Setup(u8* setup, EntityWorld* world, const u32* id, const u32* handle, SmallBuf* buf,
+           const u32* def, Opt* b, Opt* a, Callback* empty, Callback* cb)
     __asm__("Fn_7100572CA0");  // 0x7100572CA0
-void FinishA1235A20(Obj1235A20* self, EntityWorld* world) __asm__("_Z10InitCC7A20P9ObjCC7A20Ph");
-void FinishB1235A20(Obj1235A20* self, EntityWorld* world) __asm__("_Z10InitCC7C1CP9ObjCC7C1Cmfff");
+void FinishA(Obj1235A20* self, EntityWorld* world) __asm__("_Z10InitCC7A20P9ObjCC7A20Ph");
+void FinishB(Obj1235A20* self, EntityWorld* world) __asm__("_Z10InitCC7C1CP9ObjCC7C1Cmfff");
 extern "C" void Fn_7100CC7D60();
 
-void LinkHandles1235A20(Obj1235A20* self, EntityWorld* world, HandleList1235A20* list) __asm__("fn_7101235A20");
+void LinkHandles(Obj1235A20* self, EntityWorld* world, HandleList* list) __asm__("fn_7101235A20");
 
 // 0x7101235A20
-void LinkHandles1235A20(Obj1235A20* self, EntityWorld* world, HandleList1235A20* list) {  // hot
+void LinkHandles(Obj1235A20* self, EntityWorld* world, HandleList* list) {  // hot
     if (!world->mRecords)
-        EnsureRecords1235A20(world);  // cold
+        EnsureRecords(world);  // cold
     RecordTable* records = world->mRecords;
     if (list->mCount != 0) {
         bool found = false;
@@ -153,7 +153,7 @@ void LinkHandles1235A20(Obj1235A20* self, EntityWorld* world, HandleList1235A20*
             EntityBase* e = FindAliveEntity(world, eh);
             if (!e)
                 continue;
-            Params1235A20* params = *(Params1235A20**)((u8*)e + 0x20);
+            Params* params = (Params*)e->mParams;
             if (!params)
                 continue;
             if (self->mExcluded.mCount != 0) {
@@ -170,11 +170,11 @@ void LinkHandles1235A20(Obj1235A20* self, EntityWorld* world, HandleList1235A20*
             EntityBase* target = FindTypedEntityTwiceOnce(world, params->Get(0xE860F513), 0xE860F513);
             if (!target)
                 continue;
-            Query1235A20 q;
+            Query q;
             q.mOwnerId = self->mId;
             q.mHandle = rec[1];
             q.mOne = 1;
-            Result1235A20 r = Query1235A20Fn(target, world, &q, self->mSetup, 1);
+            Result r = Query1235A20Fn(target, world, &q, self->mSetup, 1);
             if (!r.mValid)
                 continue;
             u32 kind = r.mKind;
@@ -183,13 +183,10 @@ void LinkHandles1235A20(Obj1235A20* self, EntityWorld* world, HandleList1235A20*
                 self->mFound = *id;
                 self->mA = self->mConfig->mA;
                 self->mB = self->mConfig->mB;
-                UpdateExcluded1235A20(world, id, &self->mExcluded);
-                if (!r.mValid)
-                    goto done;
+                UpdateExcluded(world, id, &self->mExcluded);
                 found = true;
-            }
-            if (kind == 1)
                 break;
+            }
         }
         if (!found) {
             for (s32 i = 0, n = list->mCount; i < n; i++) {
@@ -202,18 +199,18 @@ void LinkHandles1235A20(Obj1235A20* self, EntityWorld* world, HandleList1235A20*
                 u32 handle = rec[1];
                 const u32* id = self->mHolder ? &self->mHolder->mId : &kParamDefault;
                 u32 flags = self->mFlags;
-                Opt1235A20 b;
+                Opt b;
                 b.mHas = false;
                 self->mUnk47C = 0xFFFFFFFF;
-                Callback1235A20 cb = {self, (void*)&Fn_7100CC7D60, 0, 0};
-                Callback1235A20 empty = {nullptr, nullptr, 0, 0};
+                Callback cb = {self, (void*)&Fn_7100CC7D60, 0, 0};
+                Callback empty = {nullptr, nullptr, 0, 0};
                 if (self->mHasSecond)
                     self->mUnk924 = 0xFFFFFFFF;
                 {
-                    SmallBuf1235A20 buf;
-                    Opt1235A20 a;
+                    SmallBuf buf;
+                    Opt a;
                     a.mHas = false;
-                    Setup1235A20(self->mSetup, world, id, &handle, &buf, &kParamDefault, &b, &a, &empty, &cb);
+                    Setup(self->mSetup, world, id, &handle, &buf, &kParamDefault, &b, &a, &empty, &cb);
                 }
                 if (!(flags & 0x10)) {
                     self->mFlags &= ~0x10u;
@@ -223,10 +220,9 @@ void LinkHandles1235A20(Obj1235A20* self, EntityWorld* world, HandleList1235A20*
             }
         }
     }
-done:
     if (self->mFound != 0xFFFFFFFF) {
-        FinishA1235A20(self, world);
-        FinishB1235A20(self, world);
+        FinishA(self, world);
+        FinishB(self, world);
         self->mFound = 0xFFFFFFFF;
     }
 }

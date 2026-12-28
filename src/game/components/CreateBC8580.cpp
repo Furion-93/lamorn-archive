@@ -1,28 +1,29 @@
-// Component factory: the component is placed in the description's arena (heap without one) and
-// built with the inlined base constructor. Names are guesses.
-#include "game/Component.h"
+// A component of type 400bc147. Names are guesses.
+#include "game/ComponentParts.h"
 
-extern u8 G_71017C3700[] __asm__("g_71017C3700");
-extern "C" void F_71004A1B40() __asm__("Fn_71004A1B40");
+extern const u8 kComponent400BC147Vtable[] __asm__("g_71017C3700");  // 0x71017C3700
+void OnSignal() __asm__("Fn_71004A1B40");                            // 0x71004A1B40
 
-void* CreateComponentBC8580(ComponentCreateDesc* desc);  // 0x7100BC8580
+struct alignas(64) Component400BC147 : Component {
+    explicit Component400BC147(ComponentCreateDesc* desc) : Component(desc), mListener(this, OnSignal) {
+        vtable = kComponent400BC147Vtable;
+    }
+
+    u8 _38[0x40 - 0x38];
+    ComponentListener mListener;  // 0x40
+    u32 mUnk80 = kNoHandle;       // 0x80
+    u32 mUnk84 = 2;               // 0x84
+    u8 _88[0x90 - 0x88];
+    bool mUnk90 = false;  // 0x90
+    u8 _91[0x94 - 0x91];
+    u32 mUnk94 = kNoHandle;  // 0x94
+};
+SIZE_ASSERT(Component400BC147, 0xC0);
+
+Component400BC147* CreateComponent400BC147(ComponentCreateDesc* desc)
+    __asm__("_Z21CreateComponentBC8580P19ComponentCreateDesc");
 
 // 0x7100BC8580
-void* CreateComponentBC8580(ComponentCreateDesc* desc) {
-    u64* puVar3 = (u64*)ComponentAlloc(desc->arena, 0xc0);
-    new (puVar3) Component(desc);
-    *puVar3 = (u64)(G_71017C3700);
-    puVar3[0x10] = (u64)(0x2ffffffff);
-    puVar3[8] = (u64)(0);
-    puVar3[9] = (u64)(0);
-    *(u8 *)(puVar3 + 0x12) = 0;
-    puVar3[10] = (u64)(0);
-    puVar3[0xb] = (u64)(0);
-    puVar3[0xc] = (u64)(0);
-    puVar3[0xd] = (u64)(puVar3);
-    puVar3[0xe] = (u64)((u64)F_71004A1B40);
-    puVar3[0xf] = (u64)(0);
-    *(u32 *)((s64)puVar3 + 0x94) = 0xffffffff;
-    return puVar3;
-    return puVar3;
+Component400BC147* CreateComponent400BC147(ComponentCreateDesc* desc) {
+    return new (ComponentAlloc(desc->arena, sizeof(Component400BC147))) Component400BC147(desc);
 }

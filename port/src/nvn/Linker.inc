@@ -32,7 +32,7 @@ double LinkMs() {
 bool FromCache(LinkJob& job) {
     if (job.file.empty()) return false;
     job.id = glr.CreateProgram();
-    if (LoadProgramBinary(job.id, job.file, !job.sources.empty())) return job.cached = job.linked = true;
+    if (LoadProgramBinary(job.id, job.file, !job.sources.empty(), &job.bytes)) return job.cached = job.linked = true;
     glr.DeleteProgram(job.id);
     job.id = 0;
     return false;
@@ -99,6 +99,7 @@ void LinkThread() {
     Linker& w = gLinker;
     const bool ok = w.current(true);
     std::vector<LinkJobRef> running, done;
+    size_t ahead = 0, aheadBytes = 0;  // Vulkan: loaded for nobody yet (PreloadPrograms)
     std::unique_lock<std::mutex> lock(w.mutex);
     w.usable = ok;
     w.ready.notify_all();
@@ -143,7 +144,13 @@ void LinkThread() {
             if (!done.empty() && !gVulkan) glr.Finish();  // the drawing thread's context sees only finished changes
         }
         const double spent = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
+        const bool preload = gVulkan && next && next->sources.empty();
+        if (preload && next->linked) ahead++, aheadBytes += next->bytes;
         lock.lock();
+        if (preload && (w.preload.empty() || aheadBytes >= PreloadBytes())) {
+            port::Log("gl: %zu programs of the shader cache are loaded ahead (%zu MiB, %zu files left)", ahead, aheadBytes >> 20, w.preload.size());
+            w.preload.clear();
+        }
         if (w.budget > 0) w.budget = std::max(0.0, w.budget - spent);
         if (!done.empty()) {
             for (auto& job : done) {
@@ -219,6 +226,7 @@ void CollectLinks(bool present) {  // GL thread
         s.id = job->id, s.idleSince = gPresents;
         s.locations = std::move(job->locations), s.allNames = job->allNames;
         gSharedIdle++;
+        gPreloaded += job->sources.empty();
         if (!job->cached && !job->file.empty()) QueueStore(job->id, job->file);
     }
 }

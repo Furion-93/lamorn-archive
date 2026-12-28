@@ -3,37 +3,37 @@
 #include "types.h"
 #include "main/Module.h"
 
-struct Vec4_4203C {
+struct Vec4 {
     f32 x, y, z, w;
 };
 
-struct Vec3_4203C {
+struct Vec3 {
     f32 x, y, z;
 };
 
 template <typename T>
-struct Opt4203C {
+struct Opt {
     T mValue;
     u8 mEngaged;
 
-    Opt4203C() {}
-    Opt4203C(const Opt4203C& o) : mEngaged(o.mEngaged) {
+    Opt() {}
+    Opt(const Opt& o) : mEngaged(o.mEngaged) {
         if (o.mEngaged)
             mValue = o.mValue;
     }
 };
 
-struct Tail4203C {
+struct Tail {
     u8 mBytes[0x45];
 };
 
 struct OptionalSet4203C {
-    u32 mUnk00;                // 0x00
-    Opt4203C<Vec4_4203C> mA;   // 0x04
-    Opt4203C<Vec3_4203C> mB;   // 0x18
-    Opt4203C<Vec3_4203C> mC;   // 0x28
-    Opt4203C<Vec3_4203C> mD;   // 0x38
-    Tail4203C mTail;           // 0x48
+    u32 mUnk00;    // 0x00
+    Opt<Vec4> mA;  // 0x04
+    Opt<Vec3> mB;  // 0x18
+    Opt<Vec3> mC;  // 0x28
+    Opt<Vec3> mD;  // 0x38
+    Tail mTail;    // 0x48
 
     OptionalSet4203C(const OptionalSet4203C& o);  // 0x710004203C
 };

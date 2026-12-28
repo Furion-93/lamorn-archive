@@ -31,6 +31,7 @@ std::vector<looks::Model> gModels;
 std::vector<looks::Crystal> gCrystals;
 std::vector<looks::Sign> gSigns;
 std::vector<looks::Spot> gSpots;
+std::vector<looks::Swap> gSwaps;
 
 using Loads = std::map<Bytes, Bytes>;  // GUID -> type
 
@@ -636,7 +637,7 @@ Bytes AddSigns(const Bytes& file, const Bytes& room, const std::vector<std::pair
 
 std::vector<std::pair<size_t, Bytes>> ChangedRooms(std::ifstream& package, const Bytes& contents, const std::string& path, std::vector<NewAsset>* added) {
     std::vector<std::pair<size_t, Bytes>> out;
-    if (gPlaces.empty() && gCrystals.empty() && gSigns.empty() && gSpots.empty()) return out;
+    if (gPlaces.empty() && gCrystals.empty() && gSigns.empty() && gSpots.empty() && gSwaps.empty()) return out;
     const auto start = std::chrono::steady_clock::now();
     Preload preload(HostPath(path).parent_path().parent_path() / "Preload" / "DuplicateData.pak");
     std::map<Bytes, Bytes> instead;            // effects that could not be made
@@ -680,7 +681,9 @@ std::vector<std::pair<size_t, Bytes>> ChangedRooms(std::ifstream& package, const
     int effects = 0, left = 0, put = 0;
     size_t bytes = 0;
     for (const Asset& a : Assets(contents)) {
-        if (a.type != "ROOM" || (open.empty() && crystals.empty() && signs.empty() && spots.empty())) continue;
+        if (a.type != "ROOM" || (open.empty() && crystals.empty() && signs.empty() && spots.empty() && gSwaps.empty())) continue;
+        const auto swap = std::find_if(gSwaps.begin(), gSwaps.end(), [&](const looks::Swap& s) { return s.room == a.guid; });
+        if (open.empty() && crystals.empty() && signs.empty() && spots.empty() && swap == gSwaps.end()) continue;  // no need to look into it
         try {
             Require(a.size < (256u << 20) && a.stored <= a.size, "size of a room");
             Bytes file;
@@ -703,9 +706,16 @@ std::vector<std::pair<size_t, Bytes>> ChangedRooms(std::ifstream& package, const
                 if (auto it = spots.find(guid); it != spots.end()) ask.push_back(it->second), spots.erase(it);
             }
             const auto sign = signs.find(a.guid);
-            if (here.empty() && green.empty() && ask.empty() && sign == signs.end()) continue;
+            if (here.empty() && green.empty() && ask.empty() && sign == signs.end() && swap == gSwaps.end()) continue;
             whole();
-            bool withSign = false;
+            bool withSign = false;  // or with other files
+            if (swap != gSwaps.end()) {
+                int names = 0;
+                for (const auto& [from, to] : swap->files)
+                    for (size_t p = 0; from.size() == 16 && to.size() == 16 && (p = file.find(from, p)) != Bytes::npos; p += 16) file.replace(p, 16, to), names++;
+                Log("looks: %zu files of a room are others now, in %d places", swap->files.size(), names);
+                withSign = names > 0;
+            }
             if (sign != signs.end()) {
                 try {
                     file = AddSigns(file, a.guid, sign->second), withSign = true, put += (int)sign->second.size();
@@ -785,6 +795,7 @@ std::vector<std::pair<size_t, Bytes>> ChangedRooms(std::ifstream& package, const
 void port::looks::Set(std::vector<Place> places, std::vector<Model> models, std::vector<Crystal> crystals, std::vector<Sign> signs, std::vector<Spot> spots) {
     pcmenu::gPlaces = std::move(places), pcmenu::gModels = std::move(models), pcmenu::gCrystals = std::move(crystals), pcmenu::gSigns = std::move(signs), pcmenu::gSpots = std::move(spots);
 }
+void port::looks::SetSwaps(std::vector<Swap> swaps) { pcmenu::gSwaps = std::move(swaps); }
 const std::vector<port::looks::Crystal>& port::looks::Crystals() { return pcmenu::gCrystals; }
 const std::vector<port::looks::Spot>& port::looks::Spots() { return pcmenu::gSpots; }
 const std::vector<port::looks::Sign>& port::looks::Signs() { return pcmenu::gSigns; }

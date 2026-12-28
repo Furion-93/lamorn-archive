@@ -2,7 +2,7 @@
 // greater first. Names are guesses.
 #include "types.h"
 
-struct KeyE80C48 {
+struct Key {
     u8 mA;     // 0x00
     u8 mB;     // 0x01
     u8 _02[2];
@@ -12,10 +12,10 @@ struct KeyE80C48 {
     u8 mE;     // 0x0a
 };
 
-bool KeyGreaterE80C48(const KeyE80C48* a, const KeyE80C48* b);  // 0x7100E80C48
+bool KeyGreater(const Key* a, const Key* b) __asm__("_Z16KeyGreaterE80C48PK9KeyE80C48S1_");  // 0x7100E80C48
 
 // 0x7100E80C48
-bool KeyGreaterE80C48(const KeyE80C48* a, const KeyE80C48* b) {
+bool KeyGreater(const Key* a, const Key* b) {
     if (a->mId != b->mId)
         return a->mId > b->mId;
     if (a->mA != b->mA)

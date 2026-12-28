@@ -11,7 +11,7 @@ struct RefValue2A98A8 {
 };
 #pragma pack(pop)
 
-struct RefNode2A98A8 {
+struct RefNode {
     void* mA;              // 0x00
     void* mB;              // 0x08
     void* mC;              // 0x10
@@ -20,12 +20,13 @@ struct RefNode2A98A8 {
 };
 
 struct RefNodeFactory2A98A8 {
-    RefNode2A98A8* Create(void* a, void* b, void* c, u32 d, const RefValue2A98A8& value);  // 0x71002A98A8
+    RefNode* Create(void* a, void* b, void* c, u32 d, const RefValue2A98A8& value)
+        __asm__("_ZN20RefNodeFactory2A98A86CreateEPvS0_S0_jRK14RefValue2A98A8");  // 0x71002A98A8
 };
 
 // 0x71002A98A8
-RefNode2A98A8* RefNodeFactory2A98A8::Create(void* a, void* b, void* c, u32 d, const RefValue2A98A8& value) {  // hot
-    RefNode2A98A8* node = static_cast<RefNode2A98A8*>(operator new[](sizeof(RefNode2A98A8), "NA(0)", nullptr));
+RefNode* RefNodeFactory2A98A8::Create(void* a, void* b, void* c, u32 d, const RefValue2A98A8& value) {  // hot
+    RefNode* node = static_cast<RefNode*>(operator new[](sizeof(RefNode), "NA(0)", nullptr));
     node->mA = a;
     node->mB = b;
     node->mC = c;

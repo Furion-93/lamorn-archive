@@ -5,14 +5,14 @@
 u32 Fn_71007F0A90(CInputStream& in) __asm__("Fn_71007F0A90");
 
 struct Props7F0A04 {
-    u8 mPadUnk00[0x8];
+    u8 _00[0x8];
     u32 mUnk08;  // 0x08
 };
 
-void Fn_71007F0A04(Props7F0A04* p, CInputStream& in) __asm__("Fn_71007F0A04");
+void ReadProps7F0A04(Props7F0A04* p, CInputStream& in) __asm__("Fn_71007F0A04");
 
 // 0x71007F0A04
-void Fn_71007F0A04(Props7F0A04* p, CInputStream& in) {  // hot 2
+void ReadProps7F0A04(Props7F0A04* p, CInputStream& in) {  // hot 2
 #pragma nounroll
     for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
         u32 id = in.ReadLong();

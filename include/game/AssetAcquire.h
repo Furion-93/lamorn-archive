@@ -8,6 +8,16 @@
 #include "memory/ThreadAlloc.h"
 #include "util/SharedHandle.h"
 
+struct AssetFile;     // res/AssetLoading.h
+struct AssetLoadKey;  // res/AssetLoading.h
+
+class AssetFiles {
+public:
+    virtual void Unk00();
+    virtual void Unk08();
+    virtual AssetFile* Open(const AssetLoadKey* key);  // +0x10, null: it has no such asset
+};
+
 // the object behind an asset source's handle
 class AssetSource {
 public:
@@ -24,7 +34,7 @@ public:
     virtual void Unk48();
     virtual void Unk50();
     virtual void Unk58();
-    virtual void Unk60();
+    virtual AssetFiles* GetFiles();  // +0x60
     virtual void Unk68();
     virtual void Unk70();
     virtual void Unk78();

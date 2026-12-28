@@ -113,9 +113,10 @@ void HandleByKind(LazyObjectOwner* owner, const u32* handle, u64 index) {
     owner->Get((*handle >> 26) & 7, index)->Handle(owner, handle);
 }
 
-void SetLazyObjectDDD7B8(LazyObjectOwner* owner, s32 kind, s32 a, s32 b, void* arg);  // 0x7100DDD7B8
+void SetLazyObject(LazyObjectOwner* owner, s32 kind, s32 a, s32 b, void* arg)
+    __asm__("_Z19SetLazyObjectDDD7B8P15LazyObjectOwneriiiPv");  // 0x7100DDD7B8
 
 // 0x7100DDD7B8
-void SetLazyObjectDDD7B8(LazyObjectOwner* owner, s32 kind, s32 a, s32 b, void* arg) {
+void SetLazyObject(LazyObjectOwner* owner, s32 kind, s32 a, s32 b, void* arg) {
     owner->Get(kind, 0xFFFF)->Set(kind, a, b, arg);
 }

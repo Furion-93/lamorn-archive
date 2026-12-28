@@ -6,14 +6,14 @@
 void* AllocTagged(size_t size, int flags, int unk, size_t align, const char* tag, const void* heap);  // 0x71000223E4
 void Free(void* ptr);  // 0x7100002A38
 
-struct Item3698B0 {
+struct Item {
     u64 lo, hi;
 };
 
 struct Array3698B0 {
-    s32 mCount;         // 0x00
-    s32 mCapacity;      // 0x04
-    Item3698B0* mData;  // 0x08
+    s32 mCount;     // 0x00
+    s32 mCapacity;  // 0x04
+    Item* mData;    // 0x08
 
     Array3698B0& operator=(const Array3698B0& other);  // 0x71003698B0
 };
@@ -31,14 +31,14 @@ Array3698B0& Array3698B0::operator=(const Array3698B0& other) {
         mData = nullptr;  // warm 300
         return *this;  // warm 300
     }
-    Item3698B0* dst;
+    Item* dst;
     if ((u32)mCapacity < (u32)n) {
-        Item3698B0* data = static_cast<Item3698B0*>(AllocTagged((size_t)n * sizeof(Item3698B0), 2, 1, 8, "NA(0)", "uint8"));
-        Item3698B0* old = mData;
+        Item* data = static_cast<Item*>(AllocTagged((size_t)n * sizeof(Item), 2, 1, 8, "NA(0)", "uint8"));
+        Item* old = mData;
         if (mCount != 0) {
-            Item3698B0* d = data;  // cold
+            Item* d = data;  // cold
 #pragma clang loop unroll(disable)
-            for (s64 left = mCount * sizeof(Item3698B0); left != 0; left -= sizeof(Item3698B0))  // cold
+            for (s64 left = mCount * sizeof(Item); left != 0; left -= sizeof(Item))  // cold
                 *d++ = *old++;  // cold
             old = mData;  // cold
         }
@@ -51,7 +51,7 @@ Array3698B0& Array3698B0::operator=(const Array3698B0& other) {
     }
     if (other.mCount != 0) {
 #pragma clang loop unroll(disable)
-        for (const Item3698B0 *it = other.mData, *end = it + other.mCount; it != end; ++it)
+        for (const Item *it = other.mData, *end = it + other.mCount; it != end; ++it)
             *dst++ = *it;
     }
     mCount = other.mCount;

@@ -190,10 +190,10 @@ struct ElectricRenderData {
     u32 mUnk2DC;         // 0x2DC, of ElectricDesc::mUnk160
     f32 mInverseUnk2E0;  // 0x2E0, of ElectricDesc::mUnk164
     u8 _2E4[0x300 - 0x2E4];
-    ValueRef* mValueRefs;        // 0x300
-    s32 mNumValueRefs;           // 0x308
-    u64* mValueTargets;          // 0x310
-    ValueSetter* mValueSetters;  // 0x318
+    ValueRef* mValueRefs;          // 0x300
+    s32 mNumValueRefs;             // 0x308
+    u64 mValueTargets[1];          // 0x310, both tables lie in here: there is at most one
+    ValueSetter mValueSetters[1];  // 0x318
 };
 static_assert(__builtin_offsetof(ElectricRenderData, mActive) == 0x228);
 static_assert(__builtin_offsetof(ElectricRenderData, mNumSegments) == 0x2D0);

@@ -2,27 +2,27 @@
 // Names are guesses.
 #include "types.h"
 
-struct PolyRef62CFCC;
-struct OwnedPoly62CFCC;
+struct PolyRef;
+struct OwnedPoly;
 
-struct Poly62CFCC {
-    virtual ~Poly62CFCC();
+struct Poly {
+    virtual ~Poly();
     virtual u32 GetKind() const;
     virtual void V3();
     virtual void V4();
-    virtual OwnedPoly62CFCC Clone(const PolyRef62CFCC* ref) const;
+    virtual OwnedPoly Clone(const PolyRef* ref) const;
 };
 
-struct OwnedPoly62CFCC {
+struct OwnedPoly {
     u8 mOwned;
-    Poly62CFCC* mPtr;
+    Poly* mPtr;
 
-    OwnedPoly62CFCC() : mOwned(0), mPtr(nullptr) {}
-    ~OwnedPoly62CFCC() {
+    OwnedPoly() : mOwned(0), mPtr(nullptr) {}
+    ~OwnedPoly() {
         if (mOwned && mPtr)  // cold
             delete mPtr;  // cold
     }
-    OwnedPoly62CFCC& operator=(OwnedPoly62CFCC&& o) {
+    OwnedPoly& operator=(OwnedPoly&& o) {
         if (this != &o) {
             if (mOwned && mPtr)  // cold
                 delete mPtr;  // cold
@@ -34,16 +34,17 @@ struct OwnedPoly62CFCC {
     }
 };
 
-struct PolyRef62CFCC {
-    Poly62CFCC* mPtr;
+struct PolyRef {
+    Poly* mPtr;
 };
 
-bool AssignIfKindDiffers62CFCC(OwnedPoly62CFCC* dst, const PolyRef62CFCC* src);  // 0x710062CFCC
+bool AssignIfKindDiffers(OwnedPoly* dst, const PolyRef* src)
+    __asm__("_Z25AssignIfKindDiffers62CFCCP15OwnedPoly62CFCCPK13PolyRef62CFCC");  // 0x710062CFCC
 
 // M: block layout (the epilogue follows the clone path; the self-move case reads the object, not the temporary)
 // 0x710062CFCC
-bool AssignIfKindDiffers62CFCC(OwnedPoly62CFCC* dst, const PolyRef62CFCC* src) {  // hot
-    Poly62CFCC* cur = dst->mPtr;
+bool AssignIfKindDiffers(OwnedPoly* dst, const PolyRef* src) {  // hot
+    Poly* cur = dst->mPtr;
     if (!((cur == nullptr) ^ (src->mPtr == nullptr))) {
         if (!cur)
             return false;
@@ -51,6 +52,6 @@ bool AssignIfKindDiffers62CFCC(OwnedPoly62CFCC* dst, const PolyRef62CFCC* src) {
         if (kind == src->mPtr->GetKind())
             return false;
     }
-    *dst = src->mPtr ? src->mPtr->Clone(src) : OwnedPoly62CFCC();  // warm 500
+    *dst = src->mPtr ? src->mPtr->Clone(src) : OwnedPoly();  // warm 500
     return true;  // warm 500
 }

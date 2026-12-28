@@ -1,10 +1,10 @@
 // Writes one byte to an output stream, flushing a full buffer first (work3). Names are guesses.
 #include "game/OutputStream.h"
 
-void PutByteB7DEF0(COutputStream* out, const u8* value);  // 0x7100B7DEF0
+void PutByte(COutputStream* out, const u8* value) __asm__("_Z13PutByteB7DEF0P13COutputStreamPKh");  // 0x7100B7DEF0
 
 // 0x7100B7DEF0
-[[gnu::cold]] void PutByteB7DEF0(COutputStream* out, const u8* value) {  // hot
+[[gnu::cold]] void PutByte(COutputStream* out, const u8* value) {  // hot
     u8 v = *value;
     if (out->mPos >= out->mCapacity)
         out->FlushBuffer();  // cold

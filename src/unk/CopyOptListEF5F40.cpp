@@ -1,18 +1,18 @@
 // Copy of a record with an optional fixed list of up to eight (u32, u32) pairs. Names are guesses.
 #include "types.h"
 
-struct PairEF5F40 {
+struct Pair {
     u32 a;
     u32 b;
 };
 
 struct OptListEF5F40 {
-    u32 mUnk00;            // 0x00
-    u32 mUnk04;            // 0x04
-    s32 mCount;            // 0x08
-    PairEF5F40 mItems[8];  // 0x0C
-    u8 mHasList;           // 0x4C
-    u32 mUnk50;            // 0x50
+    u32 mUnk00;      // 0x00
+    u32 mUnk04;      // 0x04
+    s32 mCount;      // 0x08
+    Pair mItems[8];  // 0x0C
+    u8 mHasList;     // 0x4C
+    u32 mUnk50;      // 0x50
 
     void Copy(const OptListEF5F40* o);  // 0x7100EF5F40
 };
@@ -26,8 +26,8 @@ void OptListEF5F40::Copy(const OptListEF5F40* o) {
         mUnk04 = o->mUnk04;
         s64 n = o->mCount;
         mCount = n;
-        const PairEF5F40* src = o->mItems;
-        PairEF5F40* d = mItems;
+        const Pair* src = o->mItems;
+        Pair* d = mItems;
 #pragma nounroll
         for (; n != 0; --n) {
             d->a = src->a;

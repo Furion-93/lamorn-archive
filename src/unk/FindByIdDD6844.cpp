@@ -7,18 +7,18 @@ struct ObjDD6844 {
     u32 mId;  // 0x04
 };
 
-struct EntryDD6844 {
+struct Entry {
     ObjDD6844* obj;
     u64 extra;
 };
 
-struct ListDD6844 {
-    s32 mCount;            // 0x00
-    EntryDD6844* mItems;   // 0x08
+struct List {
+    s32 mCount;     // 0x00
+    Entry* mItems;  // 0x08
 };
 
 // std::find_if
-[[gnu::always_inline]] inline EntryDD6844* FindIdDD6844(EntryDD6844* first, EntryDD6844* last, u32 id) {
+[[gnu::always_inline]] inline Entry* FindId(Entry* first, Entry* last, u32 id) {
     for (; first != last; ++first)
         if (first->obj && first->obj->mId == id)
             break;
@@ -27,8 +27,8 @@ struct ListDD6844 {
 
 struct OwnerDD6844 {
     u8 _00[0x10];
-    ListDD6844 mSecond;  // 0x10
-    ListDD6844 mFirst;   // 0x20
+    List mSecond;  // 0x10
+    List mFirst;   // 0x20
 
     ObjDD6844* Find(u32 id) const;  // 0x7100DD6844
 };
@@ -37,12 +37,12 @@ struct OwnerDD6844 {
 // RemoveKey887068); clang folds both
 // 0x7100DD6844
 ObjDD6844* OwnerDD6844::Find(u32 id) const {
-    EntryDD6844* end = mFirst.mItems + mFirst.mCount;
-    EntryDD6844* it = FindIdDD6844(mFirst.mItems, end, id);
+    Entry* end = mFirst.mItems + mFirst.mCount;
+    Entry* it = FindId(mFirst.mItems, end, id);
     if (it != mFirst.mItems + mFirst.mCount)
         return it->obj;  // cold
     end = mSecond.mItems + mSecond.mCount;
-    it = FindIdDD6844(mSecond.mItems, end, id);
+    it = FindId(mSecond.mItems, end, id);
     if (it != mSecond.mItems + mSecond.mCount)
         return it->obj;
     return nullptr;

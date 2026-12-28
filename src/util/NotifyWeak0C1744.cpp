@@ -2,7 +2,7 @@
 // handle is locked into a strong one for the call and released after it. Names are guesses.
 #include "util/SharedHandle.h"
 
-struct Listener0C1744 {
+struct Listener {
     virtual void V00();
     virtual void V08();
     virtual void V10();
@@ -12,14 +12,14 @@ struct Listener0C1744 {
     virtual void Notify(void* arg);  // +0x30
 };
 
-struct WeakList0C1744 {
+struct WeakList {
     u8 _00[0x18];
     s32 mCount;          // 0x18
     u8 _1C[4];
     WeakHandle* mItems;  // 0x20
 };
 
-static inline void ReleaseStrong0C1744(SharedControl* c) {
+static inline void ReleaseStrong(SharedControl* c) {
     c->mLock.Lock();
     s32 strong = --c->mStrongCount;
     c->mLock.Unlock();
@@ -32,10 +32,10 @@ static inline void ReleaseStrong0C1744(SharedControl* c) {
         c->mLock.Unlock();
 }
 
-void NotifyWeak0C1744(WeakList0C1744* self, void* arg) __asm__("fn_71000C1744");
+void NotifyWeak(WeakList* self, void* arg) __asm__("fn_71000C1744");
 
 // 0x71000C1744
-void NotifyWeak0C1744(WeakList0C1744* self, void* arg) {
+void NotifyWeak(WeakList* self, void* arg) {
     if (s64 n = self->mCount) {
         for (WeakHandle *it = self->mItems, *end = it + n; it != end; ++it) {
             SharedControl* c = it->mControl;
@@ -51,8 +51,8 @@ void NotifyWeak0C1744(WeakList0C1744* self, void* arg) {
                 obj = nullptr;
             }
             if (obj)
-                ((Listener0C1744*)obj)->Notify(arg);
-            ReleaseStrong0C1744(c);
+                ((Listener*)obj)->Notify(arg);
+            ReleaseStrong(c);
         }
     }
 }

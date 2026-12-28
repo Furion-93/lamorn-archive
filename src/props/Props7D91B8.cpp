@@ -5,10 +5,10 @@
 
 NOCAPTURE AllocSize Fn_71007D9310(AllocSize* acc, CInputStream& in) __asm__("Fn_71007D9310");
 
-AllocSize Fn_71007D91B8(CInputStream& in) __asm__("Fn_71007D91B8");
+AllocSize MeasureProps7D91B8(CInputStream& in) __asm__("Fn_71007D91B8");
 
 // 0x71007D91B8
-AllocSize Fn_71007D91B8(CInputStream& in) {
+AllocSize MeasureProps7D91B8(CInputStream& in) {
     AllocSize acc = {1, 0};
 #pragma nounroll
     for (s32 i = 0, n = in.ReadShort(); i < n; i++) {

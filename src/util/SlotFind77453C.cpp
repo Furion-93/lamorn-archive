@@ -7,16 +7,16 @@ struct Key77453C {
     u64 mB;  // 0x08
 };
 
-struct State77453C {
+struct State {
     u32 mBits;  // 0x00, state in the low 3 bits
     u32 m04;
 };
 
 struct Slots77453C {
-    s32 mCount;            // 0x00
-    Key77453C* mKeys;      // 0x08
-    u64 m10;               // 0x10
-    State77453C* mStates;  // 0x18
+    s32 mCount;        // 0x00
+    Key77453C* mKeys;  // 0x08
+    u64 m10;           // 0x10
+    State* mStates;    // 0x18
 
     u16 FindState1(const Key77453C* key) const;  // 0x710077453C
     u16 FindState2(const Key77453C* key) const;  // 0x71007745AC

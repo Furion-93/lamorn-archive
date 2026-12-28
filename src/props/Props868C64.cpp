@@ -3,13 +3,10 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-AllocSize Fn_710041DBE0(CInputStream& in) __asm__("Fn_710041DBE0");
-AllocSize Fn_710066E204(CInputStream& in) __asm__("Fn_710066E204");
-
-AllocSize Fn_7100868C64(CInputStream& in) __asm__("Fn_7100868C64");
+AllocSize MeasureProps868C64(CInputStream& in) __asm__("Fn_7100868C64");
 
 // 0x7100868C64
-AllocSize Fn_7100868C64(CInputStream& in) {
+AllocSize MeasureProps868C64(CInputStream& in) {
     AllocSize acc = {1, 0};
     AllocSize r;
 #pragma nounroll
@@ -18,14 +15,14 @@ AllocSize Fn_7100868C64(CInputStream& in) {
         u16 size = ReadShortHot(in);
         switch (id) {
         case 0xBC6ED470:
-            r = Fn_710041DBE0(in);
+            r = MeasureNothing41DBE0(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
             }
             break;
         case 0x0061C8B1:
-            r = Fn_710066E204(in);
+            r = MeasureNothing66E204(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;

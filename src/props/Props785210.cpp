@@ -5,7 +5,7 @@
 u32 Fn_71007852F0(CInputStream& in) __asm__("Fn_71007852F0");
 
 struct Props785210 {
-    u8 mPadUnk00[0x8];
+    u8 _00[0x8];
     u32 mUnk08;  // 0x08
 };
 

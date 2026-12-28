@@ -2,8 +2,8 @@
 #include "types.h"
 #include "util/Heap.h"
 
-extern u8 gVtblBlockC80920[];  // 0x71017DD1A8, vtable (+0x10)
-extern u8 gVtblObjC80920[];    // 0x71017F7268, vtable (+0x10)
+extern u8 gVtblBlock[] __asm__("gVtblBlockC80920");  // 0x71017DD1A8, vtable (+0x10)
+extern u8 gVtblObj[] __asm__("gVtblObjC80920");    // 0x71017F7268, vtable (+0x10)
 
 struct ObjC80920 {
     void* mVtbl;   // 0x00
@@ -15,26 +15,26 @@ struct ObjC80920 {
     u8 mUnk20;     // 0x20
 };
 
-struct BlockC80920 {
+struct Block {
     void* mVtbl;     // 0x00
     u32 mRefCount;   // 0x08
     ObjC80920 mObj;  // 0x10
 };
 
-struct SharedC80920 {
+struct Shared {
     ObjC80920* mObj;
-    BlockC80920* mBlock;
-    ~SharedC80920();
+    Block* mBlock;
+    ~Shared();
 };
 
-SharedC80920 MakeSharedC80920();  // 0x7100C80920
+Shared MakeShared() __asm__("_Z16MakeSharedC80920v");  // 0x7100C80920
 
 // 0x7100C80920
-SharedC80920 MakeSharedC80920() {
-    BlockC80920* block = (BlockC80920*)operator new(0x38, "NA(0)", nullptr);
-    block->mVtbl = gVtblBlockC80920;
+Shared MakeShared() {
+    Block* block = (Block*)operator new(0x38, "NA(0)", nullptr);
+    block->mVtbl = gVtblBlock;
     block->mRefCount = 1;
-    block->mObj.mVtbl = gVtblObjC80920;
+    block->mObj.mVtbl = gVtblObj;
     block->mObj.mUnk08 = 0;
     block->mObj.mUnk10 = 0.0f;
     block->mObj.mUnk14 = 1.0f;

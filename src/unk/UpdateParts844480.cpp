@@ -3,23 +3,23 @@
 // kept as raw storage here so that clang does not devirtualize the calls. Names are guesses.
 #include "types.h"
 
-struct Part844480 {
+struct Part {
     virtual void Update();
     u8 unk08[0x20];
 };
 
 struct Parts844480 {
-    s32 mCount;               // 0x00
+    s32 mCount;          // 0x00
     u8 unk04[4];
-    u8 mParts[0x50];          // 0x08, Part844480[], count unknown
+    u8 mParts[0x50];     // 0x08, Part[], count unknown
     u8 unk58[8];
-    bool mPartsEnabled;       // 0x60
+    bool mPartsEnabled;  // 0x60
     u8 unk61[7];
-    u8 mMain[0x28];           // 0x68, Part844480
-    bool mMainEnabled;        // 0x90
+    u8 mMain[0x28];      // 0x68, Part
+    bool mMainEnabled;   // 0x90
 
-    Part844480* Parts() { return (Part844480*)mParts; }
-    Part844480* Main() { return (Part844480*)mMain; }
+    Part* Parts() { return (Part*)mParts; }
+    Part* Main() { return (Part*)mMain; }
 
     void Update();  // 0x7100844480
 };
@@ -32,7 +32,7 @@ void Parts844480::Update() {
     if (mMainEnabled)
         Main()->Update();
     if (mPartsEnabled) {
-        Part844480* parts = Parts();
+        Part* parts = Parts();
         for (s64 i = 0; i < mCount; i++)
             parts[i].Update();
     }

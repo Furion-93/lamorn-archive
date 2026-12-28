@@ -2,12 +2,12 @@
 // the key, then the field-wise compare against the key itself. Names are guesses.
 #include "util/GuidMap.h"
 
-struct GuidValue132C630 {
+struct GuidValue {
     u64 unk00;
     u64 unk08;
 };
 
-static inline bool GuidLess132C630(const Guid& a, const Guid& b) {
+static inline bool GuidLess(const Guid& a, const Guid& b) {
     if (a.data1 != b.data1)
         return a.data1 < b.data1;
     if (a.data2 != b.data2)
@@ -20,14 +20,14 @@ static inline bool GuidLess132C630(const Guid& a, const Guid& b) {
     return false;
 }
 
-static inline Guid* LowerBound132C630(Guid* first, Guid* last, const Guid& k) {
+static inline Guid* LowerBound(Guid* first, Guid* last, const Guid& k) {
     long bytes = (char*)last - (char*)first;
     if (bytes > 0) {
         unsigned long n = (unsigned long)bytes >> 4;
         do {
             unsigned long half = n >> 1;
             Guid* mid = first + half;
-            if (GuidLess132C630(*mid, k)) {
+            if (GuidLess(*mid, k)) {
                 first = mid + 1;
                 n = n + ~half;
             } else {
@@ -38,14 +38,15 @@ static inline Guid* LowerBound132C630(Guid* first, Guid* last, const Guid& k) {
     return first;
 }
 
-GuidValue132C630* FindGuidValue132C630(const GuidMap<GuidValue132C630>* map, const Guid& key);  // 0x710132C630
+GuidValue* FindGuidValue(const GuidMap<GuidValue>* map, const Guid& key)
+    __asm__("_Z20FindGuidValue132C630PK7GuidMapI16GuidValue132C630ERK4Guid");  // 0x710132C630
 
 // 0x710132C630
-GuidValue132C630* FindGuidValue132C630(const GuidMap<GuidValue132C630>* map, const Guid& key) {
+GuidValue* FindGuidValue(const GuidMap<GuidValue>* map, const Guid& key) {
     Guid* first = map->mKeys;
     Guid* last = first + map->mCount;
-    Guid* it = LowerBound132C630(first, last, key);
-    if (it != last && !GuidLess132C630(key, *it))
-        return (GuidValue132C630*)((char*)map->mValues + ((char*)it - (char*)first));
+    Guid* it = LowerBound(first, last, key);
+    if (it != last && !GuidLess(key, *it))
+        return (GuidValue*)((char*)map->mValues + ((char*)it - (char*)first));
     return nullptr;
 }

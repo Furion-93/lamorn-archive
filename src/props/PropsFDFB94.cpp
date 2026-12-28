@@ -3,12 +3,13 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-AllocSize Fn_AddArrayLayoutA8C4A0(AllocSize* acc, CInputStream& in, u16 size) __asm__("_Z20AddArrayLayoutA8C4A0P12LayoutA8C4A0P12CInputStreamt");
+AllocSize AddArrayLayoutA8C4A0(AllocSize* acc, CInputStream& in, u16 size)
+    __asm__("_Z20AddArrayLayoutA8C4A0P12LayoutA8C4A0P12CInputStreamt");
 
-AllocSize Fn_7100FDFB94(CInputStream& in) __asm__("Fn_7100FDFB94");
+AllocSize MeasurePropsFDFB94(CInputStream& in) __asm__("Fn_7100FDFB94");
 
 // 0x7100FDFB94
-[[gnu::cold]] AllocSize Fn_7100FDFB94(CInputStream& in) {  // hot 1000
+[[gnu::cold]] AllocSize MeasurePropsFDFB94(CInputStream& in) {  // hot 1000
     AllocSize acc = {1, 0};
 #pragma nounroll
     for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
@@ -16,7 +17,7 @@ AllocSize Fn_7100FDFB94(CInputStream& in) __asm__("Fn_7100FDFB94");
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0x090907A2:
-            acc = Fn_AddArrayLayoutA8C4A0(&acc, in, size);  // count 10000
+            acc = AddArrayLayoutA8C4A0(&acc, in, size);  // count 10000
             break;  // count 10000
         default:
             in.Skip(size);  // count 10000

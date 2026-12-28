@@ -2,24 +2,25 @@
 #include "types.h"
 #include "util/Opaque.h"
 
-typedef u64 U64Align4_125E144 __attribute__((aligned(4)));
+typedef u64 U64Align4 __attribute__((aligned(4)));
 
-struct InlineVec125E144 {
-    u32 m00;                          // 0x00
-    u8 mExternal;                     // 0x04
-    s32 mCount;                       // 0x08
-    U64Align4_125E144 mInline[10];    // 0x0C
+struct InlineVec {
+    u32 m00;                // 0x00
+    u8 mExternal;           // 0x04
+    s32 mCount;             // 0x08
+    U64Align4 mInline[10];  // 0x0C
     u8 unk5C[4];
-    u32 m60;                          // 0x60
-    u32 m64;                          // 0x64
-    u64* mHeap;                       // 0x68
-    u64* mData;                       // 0x70
+    u32 m60;                // 0x60
+    u32 m64;                // 0x64
+    u64* mHeap;             // 0x68
+    u64* mData;             // 0x70
 };
 
-void MoveInlineVec125E144(InlineVec125E144* self, InlineVec125E144* o);  // 0x710125E144
+void MoveInlineVec(InlineVec* self, InlineVec* o)
+    __asm__("_Z20MoveInlineVec125E144P16InlineVec125E144S0_");  // 0x710125E144
 
 // 0x710125E144
-void MoveInlineVec125E144(InlineVec125E144* self, InlineVec125E144* o) {
+void MoveInlineVec(InlineVec* self, InlineVec* o) {
     self->m00 = o->m00;
     self->mExternal = o->mExternal;
     o->m00 = 0;

@@ -1,69 +1,73 @@
-// Two stream wrappers that forward a seek to their inner stream, with the offset made absolute
-// plus the wrapper's base (whence 0: the offset, 1: the current position plus the offset, else 0). Names are guesses.
+// Reading a file that lies inside another one: the place is counted from where the inner file begins. Two
+// functions, with the flags from the caller and with the stream's own. What the arguments passed on mean is a
+// guess, as the names are.
 #include "types.h"
 
-struct SeekResultE466B0 {
-    u64 mValue[3];
+enum SeekOrigin : s32 { kFromStart = 0, kFromHere = 1 };  // any other value: at the start
+
+struct ReadTicket {
+    u64 mUnk00[3];
 };
 
-struct InnerStreamE466B0 {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual SeekResultE466B0 Seek(u64 a, u64 b, s32 whence, s64 offset, u32 c);  // 0x58
+struct OuterFile {
+    virtual void V00();
+    virtual void V08();
+    virtual void V10();
+    virtual void V18();
+    virtual void V20();
+    virtual void V28();
+    virtual void V30();
+    virtual void V38();
+    virtual void V40();
+    virtual void V48();
+    virtual void V50();
+    virtual ReadTicket ReadAt(u64 buffer, u64 size, s32 origin, s64 offset, u32 flags);  // +0x58
 };
 
-struct WrapStreamE466B0 {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual s64 Tell();  // 0x38
-    InnerStreamE466B0* mInner;  // 0x08
-    u32 mFlags;                 // 0x10
-    s64 mBase;                  // 0x18
+struct FileInFile {
+    virtual void V00();
+    virtual void V08();
+    virtual void V10();
+    virtual void V18();
+    virtual void V20();
+    virtual void V28();
+    virtual void V30();
+    virtual s64 Tell();  // +0x38
+
+    OuterFile* mOuter;  // 0x08
+    u32 mFlags;         // 0x10
+    s64 mStart;         // 0x18, in mOuter
 };
 
-SeekResultE466B0 SeekE466B0(WrapStreamE466B0* self, u64 a, u64 b, s32 whence, s64 offset, u32 c)
+ReadTicket ReadAtWithFlags(FileInFile* self, u64 buffer, u64 size, s32 origin, s64 offset, u32 flags)
     __asm__("_Z10InitE466B0P9ObjE466B0mmmmm");
-SeekResultE466B0 SeekE46734(WrapStreamE466B0* self, u64 a, u64 b, s32 whence, s64 offset)
+ReadTicket ReadAt(FileInFile* self, u64 buffer, u64 size, s32 origin, s64 offset)
     __asm__("_Z10InitE46734P9ObjE46734mmmm");
 
 // 0x7100E466B0
-SeekResultE466B0 SeekE466B0(WrapStreamE466B0* self, u64 a, u64 b, s32 whence, s64 offset, u32 c) {  // hot 10000
-    InnerStreamE466B0* inner = self->mInner;
-    s64 base = self->mBase;
-    if (whence != 0) {
-        if (whence == 1)  // cold
+ReadTicket ReadAtWithFlags(FileInFile* self, u64 buffer, u64 size, s32 origin, s64 offset, u32 flags) {  // hot 10000
+    OuterFile* outer = self->mOuter;
+    s64 start = self->mStart;
+    if (origin != kFromStart) {
+        if (origin == kFromHere)  // cold
             offset = self->Tell() + offset;  // cold
         else
             offset = 0;  // cold
     }
-    offset += base;
-    return inner->Seek(a, b, 0, offset, c);
+    offset += start;
+    return outer->ReadAt(buffer, size, kFromStart, offset, flags);
 }
 
 // 0x7100E46734
-SeekResultE466B0 SeekE46734(WrapStreamE466B0* self, u64 a, u64 b, s32 whence, s64 offset) {  // hot 100000
-    InnerStreamE466B0* inner = self->mInner;
-    s64 base = self->mBase;
-    if (whence != 0) {
-        if (whence == 1)  // cold
+ReadTicket ReadAt(FileInFile* self, u64 buffer, u64 size, s32 origin, s64 offset) {  // hot 100000
+    OuterFile* outer = self->mOuter;
+    s64 start = self->mStart;
+    if (origin != kFromStart) {
+        if (origin == kFromHere)  // cold
             offset = self->Tell() + offset;  // cold
         else
             offset = 0;  // cold
     }
-    offset += base;
-    return inner->Seek(a, b, 0, offset, self->mFlags);
+    offset += start;
+    return outer->ReadAt(buffer, size, kFromStart, offset, self->mFlags);
 }

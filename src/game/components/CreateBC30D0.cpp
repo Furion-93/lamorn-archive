@@ -1,41 +1,54 @@
-// Component factory: the component is placed in the description's arena (heap without one) and
-// built with the inlined base constructor. Names are guesses.
-#include "game/Component.h"
+// The physics of a being that the AI moves (type 02c9d30b, kPhysicsClass in game/AiEntity.h). Names are guesses.
+#include "game/ComponentParts.h"
 
-extern u8 G_71017C7F60[] __asm__("g_71017C7F60");
-extern "C" void F_7100BEDBEC() __asm__("Fn_7100BEDBEC");
+extern const u8 kAiPhysicsVtable[] __asm__("g_71017C7F60");  // 0x71017C7F60
+void OnSignal() __asm__("Fn_7100BEDBEC");                    // 0x7100BEDBEC
 
-void* CreateComponentBC30D0(ComponentCreateDesc* desc);  // 0x7100BC30D0
+struct AiPhysicsProps {
+    u8 _00[0x14];
+    f32 mAngle;  // 0x14
+    u8 _18[0x1A - 0x18];
+    u8 mUnk1A;  // 0x1A
+};
+
+struct alignas(64) AiPhysics : Component {
+    AiPhysics(ComponentCreateDesc* desc, const AiPhysicsProps* props)
+        : Component(desc),
+          mListener(this, OnSignal),
+          mAngle(props->mAngle * kRadiansPerDegree),
+          mUnk116(props->mUnk1A) {
+        vtable = kAiPhysicsVtable;
+    }
+
+    u8 _038[0x40 - 0x38];
+    ComponentListener mListener;                                                         // 0x040
+    u64 mUnk80 = 0;                                                                      // 0x080
+    u32 mUnk88[6] = {kNoHandle, kNoHandle, kNoHandle, kNoHandle, kNoHandle, kNoHandle};  // 0x088
+    u8 _0A0[0xAC - 0xA0];
+    bool mUnkAC = false;  // 0x0AC
+    u8 _0AD[0xB0 - 0xAD];
+    u64 mUnkB0[9] = {};      // 0x0B0
+    f32 mAngle;              // 0x0F8
+    f32 mScale;              // 0x0FC, with mHasScale
+    bool mHasScale = false;  // 0x100
+    u8 _101[0x104 - 0x101];
+    u32 mUnk104;              // 0x104, probably with mHasUnk104
+    bool mHasUnk104 = false;  // 0x108
+    u8 _109[0x10C - 0x109];
+    u32 mUnk10C[2] = {};   // 0x10C
+    bool mUnk114 = false;  // 0x114
+    bool mUnk115 = true;   // 0x115
+    u8 mUnk116;            // 0x116
+    u8 _117;
+    u32 mUnk118 = kNoHandle;  // 0x118
+    u32 mUnk11C[37] = {};     // 0x11C
+};
+SIZE_ASSERT(AiPhysics, 0x1C0);
+
+AiPhysics* CreateAiPhysics(ComponentCreateDesc* desc)
+    __asm__("_Z21CreateComponentBC30D0P19ComponentCreateDesc");
 
 // 0x7100BC30D0
-void* CreateComponentBC30D0(ComponentCreateDesc* desc) {
-    float fVar5;
-    u64* puVar4 = (u64*)ComponentAlloc(desc->arena, 0x1c0);
-    new (puVar4) Component(desc);
-    *puVar4 = (u64)(G_71017C7F60);
-    *(u8 *)((s64)puVar4 + 0xac) = 0;
-    puVar4[8] = (u64)(0);
-    puVar4[9] = (u64)(0);
-    puVar4[10] = (u64)(0);
-    puVar4[0xb] = (u64)(0);
-    puVar4[0xc] = (u64)(0);
-    puVar4[0xd] = (u64)(puVar4);
-    puVar4[0xe] = (u64)((u64)F_7100BEDBEC);
-    puVar4[0xf] = (u64)(0);
-    puVar4[0x10] = (u64)(0);
-    puVar4[0x11] = (u64)(0xffffffffffffffff);
-    puVar4[0x12] = (u64)(0xffffffffffffffff);
-    puVar4[0x13] = (u64)(0xffffffffffffffff);
-    __builtin_memset((void*)(puVar4 + 0x16),0,0x48);
-    fVar5 = *(float *)(puVar4[6] + 0x14);
-    *(u8 *)(puVar4 + 0x20) = 0;
-    *(u8 *)(puVar4 + 0x21) = 0;
-    *(u16 *)((s64)puVar4 + 0x114) = 0x100;
-    *(u64 *)((s64)puVar4 + 0x10c) = 0;
-    *(float *)(puVar4 + 0x1f) = fVar5 * 0.017453292f;
-    *(u8 *)((s64)puVar4 + 0x116) = *(u8 *)(puVar4[6] + 0x1a);
-    *(u32 *)(puVar4 + 0x23) = 0xffffffff;
-    __builtin_memset((void*)((s64)puVar4 + 0x11c),0,0x94);
-    return puVar4;
-    return puVar4;
+AiPhysics* CreateAiPhysics(ComponentCreateDesc* desc) {
+    return new (ComponentAlloc(desc->arena, sizeof(AiPhysics))) AiPhysics(desc, GetProps<AiPhysicsProps>(desc));
 }

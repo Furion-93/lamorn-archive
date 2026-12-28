@@ -6,79 +6,82 @@
 #include "audio/AudioVec.h"
 #include "math/Transform.h"
 
-extern const f32 kPiNeg1F3140 __asm__("g_71013BEB2C");     // -pi
-extern const f32 kPi1F3140 __asm__("g_71013BED30");        // pi
-extern const f32 kInvTwoPi1F3140 __asm__("g_71013BEE04");  // 1 / 2pi
-extern const f32 kTwoPi1F3140 __asm__("g_71013BE478");     // 2pi
-extern const f32 kHalfPiNeg1F3140 __asm__("g_71013BE8F4");  // -pi/2
-extern const f32 kHalfPi1F3140 __asm__("g_71013BE9B0");     // pi/2
-extern const f32 kParallelEps1F3140 __asm__("g_71013BEEAC");  // 1e-5
-extern const float32x4_t kUnitY1F3140 __asm__("g_71013BE320");  // {0, 1, 0, 0}
+extern const f32 kPiNeg __asm__("g_71013BEB2C");     // -pi
+extern const f32 kPi __asm__("g_71013BED30");        // pi
+extern const f32 kInvTwoPi __asm__("g_71013BEE04");  // 1 / 2pi
+extern const f32 kTwoPi __asm__("g_71013BE478");     // 2pi
+extern const f32 kHalfPiNeg __asm__("g_71013BE8F4");  // -pi/2
+extern const f32 kHalfPi __asm__("g_71013BE9B0");     // pi/2
+extern const f32 kParallelEps __asm__("g_71013BEEAC");  // 1e-5
+extern const float32x4_t kUnitY __asm__("g_71013BE320");  // {0, 1, 0, 0}
 
 extern "C" f32 sinf(f32);
 extern "C" f32 cosf(f32);
 extern "C" f32 asinf(f32);
 extern "C" f32 acosf(f32);
 
-struct Angles1F3140 {
+struct Angles {
     f32 pitch, yaw, roll;
 
-    Angles1F3140() {}
-    Angles1F3140(const Angles1F3140& o) : pitch(o.pitch), yaw(o.yaw), roll(o.roll) {}
+    Angles() {}
+    Angles(const Angles& o) : pitch(o.pitch), yaw(o.yaw), roll(o.roll) {}
 };
 
-static inline f32 Max1F3140(f32 a, f32 b) { return a - b >= 0.0f ? a : b; }
-static inline f32 Min1F3140(f32 a, f32 b) { return a - b >= 0.0f ? b : a; }
+static inline f32 MaxOf(f32 a, f32 b) { return a - b >= 0.0f ? a : b; }
+static inline f32 MinOf(f32 a, f32 b) { return a - b >= 0.0f ? b : a; }
 
-static inline AudioVec3 SafeNormalized1F3140(const AudioVec3& v) {
+static inline AudioVec3 SafeNormalized(const AudioVec3& v) {
     if (CanNormalize(v))
         return NormalizedInline(v);
     AudioVec3 z = {0.0f, 0.0f, 0.0f};
     return z;
 }
 
-static inline f32 Dot1F3140(const AudioVec3& a, const AudioVec3& b) {
+static inline f32 Dot(const AudioVec3& a, const AudioVec3& b) {
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }
 
-static inline AudioVec3 Forward1F3140(const Matrix34* m) {
+static inline AudioVec3 Forward(const Matrix34* m) {
     AudioVec3 f = {m->m[0][2], m->m[1][2], m->m[2][2]};
-    return SafeNormalized1F3140(f);
+    return SafeNormalized(f);
 }
 
-static inline f32 Yaw1F3140(const Matrix34* m) {
-    AudioVec3 f = Forward1F3140(m);
+static inline f32 Yaw(const Matrix34* m) {
+    AudioVec3 f = Forward(m);
     AudioVec3 up = {0.0f, 1.0f, 0.0f};
     f32 a = 0.0f;
-    if (!(__builtin_fabsf(__builtin_fabsf(Dot1F3140(f, up)) - 1.0f) < kParallelEps1F3140)) {
+    if (!(__builtin_fabsf(__builtin_fabsf(Dot(f, up)) - 1.0f) < kParallelEps)) {
         AudioVec3 flat = {f.x, 0.0f, f.z};
-        AudioVec3 h = SafeNormalized1F3140(flat);
+        AudioVec3 h = SafeNormalized(flat);
         AudioVec3 fwd = {0.0f, 0.0f, 1.0f};
         f32 side = fwd.z * h.x - fwd.x * h.z;
-        a = acosf(Min1F3140(Max1F3140(-1.0f, Dot1F3140(h, fwd)), 1.0f));
+        a = acosf(MinOf(MaxOf(-1.0f, Dot(h, fwd)), 1.0f));
         if (side < 0.0f)
             a = -a;
-        a = Min1F3140(Max1F3140(kPiNeg1F3140, a), kPi1F3140);
-        f32 q = (f32)(s32)(a * kInvTwoPi1F3140);
-        a = a - q * kTwoPi1F3140;
+        a = MinOf(MaxOf(kPiNeg, a), kPi);
+        f32 q = (f32)(s32)(a * kInvTwoPi);
+        a = a - q * kTwoPi;
         if (a < 0.0f)
-            a = a + kTwoPi1F3140;
+            a = a + kTwoPi;
     }
     return a;
 }
 
-static inline f32 Pitch1F3140(const Matrix34* m) {
-    AudioVec3 f = Forward1F3140(m);
-    f32 a = asinf(Min1F3140(Max1F3140(-1.0f, -f.y), 1.0f));
-    return Min1F3140(Max1F3140(kHalfPiNeg1F3140, a), kHalfPi1F3140);
+static inline f32 Pitch(const Matrix34* m) {
+    AudioVec3 f = Forward(m);
+    f32 a = asinf(MinOf(MaxOf(-1.0f, -f.y), 1.0f));
+    return MinOf(MaxOf(kHalfPiNeg, a), kHalfPi);
 }
 
+Angles MatrixAngles(const Matrix34* m)
+    __asm__("_Z18MatrixAngles1F3140PK8Matrix34");
+
 // 0x71001F3140
-Angles1F3140 MatrixAngles1F3140(const Matrix34* m) {
-    Angles1F3140 r;
-    f32 yaw = Yaw1F3140(m);
+Angles MatrixAngles(const Matrix34* m) {
+    Angles r;
+    f32 yaw = Yaw(m);
     r.yaw = yaw;
-    f32 pitch = Pitch1F3140(m);
+    f32 pitch = Pitch(m);
     r.pitch = pitch;
 
     f32 sy = sinf(yaw);
@@ -89,7 +92,7 @@ Angles1F3140 MatrixAngles1F3140(const Matrix34* m) {
     f32 sp = sinf(pitch);
     f32 cp = cosf(pitch);
     float32x4_t u = vmulq_f32(c0, zero);
-    u = vfmaq_n_f32(u, kUnitY1F3140, cp);
+    u = vfmaq_n_f32(u, kUnitY, cp);
     u = vfmaq_n_f32(u, c2, sp);
     u = vaddq_f32(u, zero);
 
@@ -99,7 +102,7 @@ Angles1F3140 MatrixAngles1F3140(const Matrix34* m) {
     float32x4_t t = vmulq_laneq_f32(row0, u, 0);
     t = vfmaq_laneq_f32(t, row1, u, 1);
     t = vfmaq_laneq_f32(t, row2, u, 2);
-    f32 a = asinf(Min1F3140(Max1F3140(-1.0f, vgetq_lane_f32(t, 0) + 0.0f), 1.0f));
-    r.roll = Min1F3140(Max1F3140(kHalfPiNeg1F3140, a), kHalfPi1F3140);
+    f32 a = asinf(MinOf(MaxOf(-1.0f, vgetq_lane_f32(t, 0) + 0.0f), 1.0f));
+    r.roll = MinOf(MaxOf(kHalfPiNeg, a), kHalfPi);
     return r;
 }

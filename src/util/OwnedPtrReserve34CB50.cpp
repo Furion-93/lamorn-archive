@@ -5,21 +5,21 @@
 
 void Free(void* ptr);  // 0x7100002A38
 
-struct Object34CB50 {
+struct Object {
     virtual void Unk00();
     virtual void Delete();  // +0x08
 };
 
-struct OwnedPtr34CB50 {
-    u8 mOwned;              // 0x00
-    Object34CB50* mObject;  // 0x08
-    f32 mValue;             // 0x10
+struct OwnedPtr {
+    u8 mOwned;        // 0x00
+    Object* mObject;  // 0x08
+    f32 mValue;       // 0x10
 };
 
 struct OwnedPtrArray34CB50 {
     s32 mCount;
     s32 mCapacity;
-    OwnedPtr34CB50* mData;
+    OwnedPtr* mData;
 
     void Reserve(u64 count);  // 0x710034CB50
 };
@@ -29,12 +29,12 @@ struct OwnedPtrArray34CB50 {
 void OwnedPtrArray34CB50::Reserve(u64 count) {  // hot 100000
     if ((u64)mCapacity >= count)
         return;
-    OwnedPtr34CB50* data = (OwnedPtr34CB50*)operator new[](count * sizeof(OwnedPtr34CB50), "NA(0)", nullptr);
-    OwnedPtr34CB50* old = mData;
+    OwnedPtr* data = (OwnedPtr*)operator new[](count * sizeof(OwnedPtr), "NA(0)", nullptr);
+    OwnedPtr* old = mData;
     if (mCount != 0) {
-        OwnedPtr34CB50* dst = data;  // warm 2
+        OwnedPtr* dst = data;  // warm 2
 #pragma nounroll
-        for (OwnedPtr34CB50 *src = old, *end = old + mCount; src != end; ++src, ++dst) {  // warm 2
+        for (OwnedPtr *src = old, *end = old + mCount; src != end; ++src, ++dst) {  // warm 2
             dst->mOwned = src->mOwned;  // warm 2
             dst->mObject = src->mObject;  // warm 2
             f32 value = src->mValue;  // warm 2
@@ -43,8 +43,8 @@ void OwnedPtrArray34CB50::Reserve(u64 count) {  // hot 100000
         }
         old = mData;  // warm 2
         if (mCount != 0) {  // warm 2
-            s64 left = mCount * (s32)sizeof(OwnedPtr34CB50);  // warm 2
-            OwnedPtr34CB50* it = old;  // warm 2
+            s64 left = mCount * (s32)sizeof(OwnedPtr);  // warm 2
+            OwnedPtr* it = old;  // warm 2
 #pragma nounroll
             do {  // warm 2000
                 if (it->mOwned) {  // warm 2000
@@ -52,7 +52,7 @@ void OwnedPtrArray34CB50::Reserve(u64 count) {  // hot 100000
                         it->mObject->Delete();  // cold
                 }
                 ++it;  // warm 2000
-            } while ((left -= sizeof(OwnedPtr34CB50)) != 0);  // warm 2000
+            } while ((left -= sizeof(OwnedPtr)) != 0);  // warm 2000
             old = mData;  // warm 2
         }
     }

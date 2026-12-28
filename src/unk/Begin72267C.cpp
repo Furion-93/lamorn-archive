@@ -4,7 +4,7 @@
 
 struct Source72267C;
 
-struct Cursor72267C {
+struct Cursor {
     const Source72267C* mSource;  // 0x00
     u32 mBegin;                   // 0x08
     u32 mEnd;                     // 0x0C
@@ -14,7 +14,7 @@ struct Cursor72267C {
     u8 mFlag;                     // 0x19
     u32 mCount;                   // 0x1C
 
-    Cursor72267C(const Source72267C* source);
+    Cursor(const Source72267C* source);
 };
 
 struct Source72267C {
@@ -26,15 +26,15 @@ struct Source72267C {
     u8 _24;
     u8 mFlag;    // 0x25
 
-    Cursor72267C Begin() const;  // 0x710072267C
+    Cursor Begin() const __asm__("_ZNK12Source72267C5BeginEv");  // 0x710072267C
 };
 
-inline Cursor72267C::Cursor72267C(const Source72267C* source)
+inline Cursor::Cursor(const Source72267C* source)
     : mSource(source), mBegin(source->mBegin), mEnd(source->mEnd), mPos(0), mLimit(source->mLimit),
       mDone(false), mFlag(source->mFlag), mCount(0) {}
 
 // m: scheduling only (the original loads 0x20 and 0x25 after the first stores).
 // 0x710072267C
-Cursor72267C Source72267C::Begin() const {
-    return Cursor72267C(this);
+Cursor Source72267C::Begin() const {
+    return Cursor(this);
 }

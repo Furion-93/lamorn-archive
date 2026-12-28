@@ -4,27 +4,27 @@
 
 void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
 
-struct ItemD9B688 {
+struct Item {
     u64 a;
     u64 b;
 };
 
-struct BlockD9B688 {
-    BlockD9B688* mPrev;  // 0x00
-    BlockD9B688* mNext;  // 0x08
+struct Block {
+    Block* mPrev;  // 0x00
+    Block* mNext;  // 0x08
     u64 mCount;          // 0x10
-    ItemD9B688 mItems[64];  // 0x18
+    Item mItems[64];  // 0x18
 };
 
-struct BlockListD9B688 {
-    BlockD9B688* mHead;  // 0x00
-    BlockD9B688* mEnd;   // 0x08
+struct BlockList {
+    Block* mHead;  // 0x00
+    Block* mEnd;   // 0x08
     u8 unk10[0x18];
-    u32 mVersion;        // 0x28
+    u32 mVersion;  // 0x28
 };
 
-static inline BlockD9B688* NewBlock(BlockD9B688* prev, BlockD9B688* next, const ItemD9B688& item) {
-    BlockD9B688* b = (BlockD9B688*)operator new[](sizeof(BlockD9B688), "NA(0)", nullptr);
+static inline Block* NewBlock(Block* prev, Block* next, const Item& item) {
+    Block* b = (Block*)operator new[](sizeof(Block), "NA(0)", nullptr);
     b->mPrev = prev;
     b->mNext = next;
     b->mCount = 1;
@@ -32,12 +32,13 @@ static inline BlockD9B688* NewBlock(BlockD9B688* prev, BlockD9B688* next, const 
     return b;
 }
 
-void InsertD9B688(BlockListD9B688* list, BlockD9B688* block, u64 index, const ItemD9B688* value);  // 0x7100D9B688
+void InsertD9B688(BlockList* list, Block* block, u64 index, const Item* value)
+    __asm__("_Z12InsertD9B688P15BlockListD9B688P11BlockD9B688mPK10ItemD9B688");  // 0x7100D9B688
 
 // m: the shift loop guard is merged into a subs here, and the original duplicates the link-up
 // into the head-insert branch
 // 0x7100D9B688
-[[gnu::cold]] void InsertD9B688(BlockListD9B688* list, BlockD9B688* block, u64 index, const ItemD9B688* value) {
+[[gnu::cold]] void InsertD9B688(BlockList* list, Block* block, u64 index, const Item* value) {
     list->mVersion++;
     if (block != list->mEnd && block->mCount < 64) {
 #pragma nounroll
@@ -46,7 +47,7 @@ void InsertD9B688(BlockListD9B688* list, BlockD9B688* block, u64 index, const It
         block->mItems[index] = *value;
         block->mCount++;
     } else if (index != 64) {
-        BlockD9B688* nb;
+        Block* nb;
         if (index == 0) {
             nb = NewBlock(block->mPrev, block, *value);
             if (list->mHead == block)
@@ -63,8 +64,8 @@ void InsertD9B688(BlockListD9B688* list, BlockD9B688* block, u64 index, const It
         nb->mPrev->mNext = nb;
         nb->mNext->mPrev = nb;
     } else {
-        BlockD9B688* next = block->mNext;
-        BlockD9B688* nb = NewBlock(block, next, *value);
+        Block* next = block->mNext;
+        Block* nb = NewBlock(block, next, *value);
         next->mPrev = nb;
         nb->mPrev->mNext = nb;
     }

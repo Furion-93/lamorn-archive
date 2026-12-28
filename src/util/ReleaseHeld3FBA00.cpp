@@ -4,20 +4,20 @@
 
 void Free(void* ptr);  // 0x7100002A38
 
-struct Held3FBA00 {
+struct Held {
     virtual void Destroy();  // slot 0
 };
 
-struct HeldOwner3FBA00 {
+struct HeldOwner {
     u64 unk00;
-    void* mCursor;      // 0x08
-    Held3FBA00* mHeld;  // 0x10
+    void* mCursor;  // 0x08
+    Held* mHeld;    // 0x10
 };
 
-void ReleaseHeld3FBA00(HeldOwner3FBA00* o);  // 0x71003FBA00
+void ReleaseHeld(HeldOwner* o) __asm__("_Z17ReleaseHeld3FBA00P15HeldOwner3FBA00");  // 0x71003FBA00
 
 // 0x71003FBA00
-void ReleaseHeld3FBA00(HeldOwner3FBA00* o) {
+void ReleaseHeld(HeldOwner* o) {
     o->mHeld->Destroy();
     if (o->mCursor == o->mHeld) {
         o->mCursor = o;

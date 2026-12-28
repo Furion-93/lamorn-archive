@@ -18,8 +18,7 @@ AllocSize MeasureProps44C324(CInputStream& in) {  // hot 100000
         if (id == 0xB81E8DAC) {
             r = Measure44C570(in);
             if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // cold
+                acc.Add(r);  // cold
             }
         } else if (id == 0x9888F01B) {
             u32 count = ReadLongHot(in);

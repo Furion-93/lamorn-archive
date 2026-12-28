@@ -2,7 +2,7 @@
 #include "game/InputStream.h"
 
 struct Properties0048A118 {
-    u32 mUnk00;  // 0x00
+    u32 mUnk00;   // 0x00
     bool mUnk04;  // 0x04
     bool mUnk05;  // 0x05
     bool mUnk06;  // 0x06

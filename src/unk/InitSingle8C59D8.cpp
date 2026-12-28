@@ -3,7 +3,7 @@
 // Names are guesses.
 #include "types.h"
 
-extern u8 gVtbl8C59D8[] __asm__("g_71017BEA00");  // 0x71017BEA00, vtable (+0x10)
+extern u8 gVtbl[] __asm__("g_71017BEA00");  // 0x71017BEA00, vtable (+0x10)
 
 struct Single8C59D8 {
     void* mVtbl;        // 0x00
@@ -19,7 +19,7 @@ struct Single8C59D8 {
 // 0x71008C59D8
 void Single8C59D8::Init(const u32* value) {
     mSize = 0;
-    mVtbl = gVtbl8C59D8;
+    mVtbl = gVtbl;
     mFlag = false;
     mCount = 0;
     __builtin_memset(&mInline[1], 0, 16);

@@ -50,13 +50,9 @@ void ReserveKeyedObjRefs(KeyedObjRefArray* a, size_t capacity) {
                 next = it + 1;  // warm 5
                 it = next;  // warm 5
             } while (next != stop);  // warm 5
-        } else {
-            old = it;  // cold
-            goto done;
         }
         old = a->mData;  // cold
     }
-done:
     Free(old);
     a->mData = data;
     a->mCapacity = (s32)capacity;

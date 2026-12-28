@@ -69,10 +69,11 @@ struct EntityRecord22DA8C {
 };
 static_assert(offsetof(EntityRecord22DA8C, mOrigin) == 0x120);
 
-void AddRecordMotion22DA8C(EntityBase* e, EntityWorld* world, const RecPos3* p);  // 0x710022DA8C
+void AddRecordMotion(EntityBase* e, EntityWorld* world, const RecPos3* p)
+    __asm__("_Z21AddRecordMotion22DA8CP10EntityBaseP11EntityWorldPK7RecPos3");  // 0x710022DA8C
 
 // 0x710022DA8C
-void AddRecordMotion22DA8C(EntityBase* e, EntityWorld* world, const RecPos3* p) {
+void AddRecordMotion(EntityBase* e, EntityWorld* world, const RecPos3* p) {
     RecordTable* table = world->mRecords;
     if (!table)
         return;

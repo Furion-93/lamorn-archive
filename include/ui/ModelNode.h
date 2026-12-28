@@ -55,13 +55,13 @@ struct MaterialParam {
     // the first four letters of its name
     [[gnu::always_inline]] u32 GetTag() const { return __builtin_bswap32((u32)mName); }
 
-    u64 mName;  // 0x00, up to 8 letters
+    u64 mName;           // 0x00, up to 8 letters
     union {
         f32 mFloats[8];  // 0x08, a number, a colour or the first two rows of a matrix for the texture coordinates
         s32 mInt;
     };
-    u16 mUnk28;  // 0x28, belongs to the name; the lowest bit is for the model that is asked whether it knows it
-    u16 mUnk2A;  // 0x2A, 0xFFFF
+    u16 mUnk28;          // 0x28, belongs to the name; the lowest bit is for the model that is asked whether it knows it
+    u16 mUnk2A;          // 0x2A, 0xFFFF
     u8 _2C[4];
 };
 SIZE_ASSERT(MaterialParam, 0x30);
@@ -77,8 +77,8 @@ struct MaterialParams {
     // replaces the one with the same name
     void Set(const MaterialParam& param);  // 0x7100082844
 
-    List mValues;    // 0x00
-    List mTextures;  // 0x10, those with the names TEX0, TEX1 and TEX2
+    List mValues;              // 0x00
+    List mTextures;            // 0x10, those with the names TEX0, TEX1 and TEX2
 };
 SIZE_ASSERT(MaterialParams, 0x20);
 
@@ -296,14 +296,6 @@ static inline const AssetGuid* GetSceneKey(const EntityInfo* entity) {
 }
 const AssetGuid* SceneKeyOf(const EntityInfo* entity) __asm__("Fn_710049BE64");  // 0x710049BE64, the same
 
-struct LoadedAsset {
-    void* mUnk00;
-    void* mData;  // 0x08
-};
-[[gnu::always_inline]] static inline void* GetAssetData(AssetRef* asset) {
-    return ((LoadedAsset*)asset->Get())->mData;
-}
-
 // a part of a model asset with data for one purpose
 struct ModelAssetPart {
     virtual void V00();
@@ -349,7 +341,7 @@ struct ModelAsset {
     Parts GetParts() const { return {mParts, mNumParts}; }
 
     u8 _00[0x50];
-    ModelMaterials* mMaterials;  // 0x50
+    ModelMaterials* mMaterials;          // 0x50
     u8 _58[0x78 - 0x58];
     Aabb mBounds;                        // 0x78
     s32 mNumParts;                       // 0x90

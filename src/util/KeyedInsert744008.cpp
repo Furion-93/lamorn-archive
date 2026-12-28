@@ -8,51 +8,52 @@
 extern "C" void* memcpy(void* dst, const void* src, u64 size);
 
 // copied as one block of 0x14 bytes
-struct __attribute__((packed, aligned(4))) Mid744008 {
+struct __attribute__((packed, aligned(4))) Mid {
     u64 mUnk00;
     u64 mUnk08;
     u32 mUnk10;
 };
 
-struct Item744008 {
+struct Item {
     u8 mHeader[0x50];
     TKeyedPtr<void> mFirst;   // 0x50
-    Mid744008 mMid;           // 0x60
+    Mid mMid;                 // 0x60
     TKeyedPtr<void> mSecond;  // 0x78
 
-    Item744008(Item744008&& o)
+    Item(Item&& o)
         : mFirst((memcpy(mHeader, o.mHeader, sizeof(mHeader)), static_cast<TKeyedPtr<void>&&>(o.mFirst))),
           mMid(o.mMid), mSecond(static_cast<TKeyedPtr<void>&&>(o.mSecond)) {}
 };
-SIZE_ASSERT(Item744008, 0x88);
+SIZE_ASSERT(Item, 0x88);
 
-struct ItemArray744008 {
-    s32 mCount;          // 0x00
-    s32 mCapacity;       // 0x04
-    Item744008* mItems;  // 0x08
+struct ItemArray {
+    s32 mCount;     // 0x00
+    s32 mCapacity;  // 0x04
+    Item* mItems;   // 0x08
 };
 
-void GrowItems744008(ItemArray744008* self) __asm__("Fn_71007452F0");  // 0x71007452F0
+void GrowItems(ItemArray* self) __asm__("Fn_71007452F0");  // 0x71007452F0
 
 inline void* operator new(u64, void* p) noexcept { return p; }
 
-Item744008* InsertItem744008(ItemArray744008* self, Item744008* pos, Item744008* value);  // 0x7100744008
+Item* InsertItem(ItemArray* self, Item* pos, Item* value)
+    __asm__("_Z16InsertItem744008P15ItemArray744008P10Item744008S2_");  // 0x7100744008
 
 // 0x7100744008
-Item744008* InsertItem744008(ItemArray744008* self, Item744008* pos, Item744008* value) {  // hot
+Item* InsertItem(ItemArray* self, Item* pos, Item* value) {  // hot
     s64 index = pos - self->mItems;
     s64 count = self->mCount;
     if ((u32)(count + 1) > (u32)self->mCapacity)
-        GrowItems744008(self);  // cold
+        GrowItems(self);  // cold
 #pragma nounroll
     for (s64 n = count - 1 - index; n >= 0; n--) {
         s64 i = n + index;  // count 10000
         s64 next = i + 1;  // count 10000
-        Item744008* items = self->mItems;  // count 10000
-        new (&items[next]) Item744008(static_cast<Item744008&&>(items[i]));  // count 10000
-        self->mItems[i].~Item744008();  // count 10000
+        Item* items = self->mItems;  // count 10000
+        new (&items[next]) Item(static_cast<Item&&>(items[i]));  // count 10000
+        self->mItems[i].~Item();  // count 10000
     }
-    new (&self->mItems[index]) Item744008(static_cast<Item744008&&>(*value));
+    new (&self->mItems[index]) Item(static_cast<Item&&>(*value));
     self->mCount++;
     return &self->mItems[index];
 }

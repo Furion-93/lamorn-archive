@@ -19,23 +19,24 @@ struct [[gnu::packed, gnu::aligned(4)]] TargetRecord {
     u32 mMode;       // 0x34
 };
 
-struct [[gnu::packed, gnu::aligned(4)]] Link462910 {
+struct [[gnu::packed, gnu::aligned(4)]] Link {
     u64 mValue;
 };
 
 struct TargetRecordOwner {
     u8 unk000[0x654];
-    Link462910 mLink;  // 0x654
+    Link mLink;  // 0x654
     u8 unk65C[0x7B5 - 0x65C];
     u8 mLinked;      // 0x7B5
 
     [[gnu::cold]] void SetTarget(const TargetRecord& target);  // 0x71001EE78C
 };
 
-void SetTargetId462910(TargetRecordOwner* owner, u32 id, u32 value);  // 0x7100462910
+void SetTargetId(TargetRecordOwner* owner, u32 id, u32 value)
+    __asm__("_Z17SetTargetId462910P17TargetRecordOwnerjj");  // 0x7100462910
 
 // 0x7100462910
-void SetTargetId462910(TargetRecordOwner* owner, u32 id, u32 value) {
+void SetTargetId(TargetRecordOwner* owner, u32 id, u32 value) {
     u64 link = 0;
     u8 hasLink = 0;
     if (owner->mLinked) {

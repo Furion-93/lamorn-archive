@@ -1,56 +1,29 @@
-// Static initializer: constant tables and ids of one translation unit.
-// Layout and order follow the original (tools/gen_init.py).
-#include "types.h"
-#include "util/Guid.h"
+// Static initializer: the constants and ids of one source file.
+// Written by tools/gen_init.py, in the original's order.
+#include "InitTags.h"
 
-typedef u64 u64a4 [[gnu::aligned(4)]];
-
-extern u64a4 g_7101A41D14;  // 0x7101A41D14
-extern Guid g_7101A41D20;  // 0x7101A41D20
-extern u32 g_7101A41CD8;  // 0x7101A41CD8
-extern u32 g_7101A41CDC;  // 0x7101A41CDC
-extern u32 g_7101A41CE0;  // 0x7101A41CE0
-extern u32 g_7101A41CE4;  // 0x7101A41CE4
-extern u32 g_7101A41CE8;  // 0x7101A41CE8
-extern u32 g_7101A41CEC;  // 0x7101A41CEC
-extern u32 g_7101A41CF0;  // 0x7101A41CF0
-extern u32 g_7101A41CF4;  // 0x7101A41CF4
-extern u32 g_7101A41CF8;  // 0x7101A41CF8
-extern u32 g_7101A41CFC;  // 0x7101A41CFC
-extern u32 g_7101A41D00;  // 0x7101A41D00
-extern u32 g_7101A41D04;  // 0x7101A41D04
-extern u32 g_7101A41D08;  // 0x7101A41D08
-extern u32 g_7101A41D0C;  // 0x7101A41D0C
-extern u32 g_7101A41D10;  // 0x7101A41D10
-extern u32 g_7101A41D30;  // 0x7101A41D30
-extern u32 g_7101A43954;  // 0x7101A43954
-extern u32 g_7101A43958;  // 0x7101A43958
-extern u32 g_7101A4395C;  // 0x7101A4395C
-extern u32 g_7101A43960;  // 0x7101A43960
-extern f32 g_7101A43964;  // 0x7101A43964
+extern u64a4 gInvalid __asm__("g_7101A41D14");
+extern u32 gLinkNone __asm__("g_7101A41CD8"), gLinkThka __asm__("g_7101A41CDC"), gLinkComp __asm__("g_7101A41CE0"),
+    gLinkTemp __asm__("g_7101A41CE4");
+extern u32 gStateNone __asm__("g_7101A41CE8"), gStateActv __asm__("g_7101A41CEC"), gStateIctv __asm__("g_7101A41CF0");
+extern u32 gMessageNone __asm__("g_7101A41CF4"), gMessageActv __asm__("g_7101A41CF8"),
+    gMessageIctv __asm__("g_7101A41CFC"), gMessageXdel __asm__("g_7101A41D00"), gMessageLact __asm__("g_7101A41D04"),
+    gMessageTact __asm__("g_7101A41D08"), gMessageAcmp __asm__("g_7101A41D0C"), gMessageIcmp __asm__("g_7101A41D10");
+extern Guid g_7101A41D20;
+extern u32 g_7101A41D30, g_7101A43954, g_7101A43958, g_7101A4395C, g_7101A43960;
+extern f32 g_7101A43964;
 
 void Init_01287090() {  // 0x7101287090
-    g_7101A41CD8 = 0;
-    g_7101A41CDC = 0x54484B41;
-    g_7101A41CE0 = 0x434F4D50;
-    g_7101A41CE4 = 0x54454D50;
-    g_7101A41CE8 = 0;
-    g_7101A41CEC = 0x41435456;
-    g_7101A41CF0 = 0x49435456;
-    g_7101A41CF4 = 0;
-    g_7101A41CF8 = 0x41435456;
-    g_7101A41CFC = 0x49435456;
-    g_7101A41D00 = 0x5844454C;
-    g_7101A41D04 = 0x4C414354;
-    g_7101A41D08 = 0x54414354;
-    g_7101A41D0C = 0x41434D50;
-    g_7101A41D10 = 0x49434D50;
-    g_7101A41D14 = 0xFFFFFFFFFFFFFFFF;
-    g_7101A41D20 = ParseGuid("44405b91-f65a-43aa-9afa-be3f3f838011", 0x24);
+    SetLinkKinds(gLinkNone, gLinkThka, gLinkComp, gLinkTemp);
+    SetStates(gStateNone, gStateActv, gStateIctv);
+    SetMessages(gMessageNone, gMessageActv, gMessageIctv, gMessageXdel, gMessageLact, gMessageTact, gMessageAcmp,
+                gMessageIcmp);
+    gInvalid = 0xFFFFFFFFFFFFFFFF;
+    g_7101A41D20 = ParseGuid("44405b91-f65a-43aa-9afa-be3f3f838011");
     g_7101A41D30 = 0;
     g_7101A43954 = 0x228F168D;
     g_7101A43958 = 0xFBB4FA3D;
     g_7101A4395C = 0xB1822624;
     g_7101A43960 = 0xEFB2DF15;
-    g_7101A43964 = 176.3457794189453f;
+    g_7101A43964 = HashAsFloat(0x43305885);
 }

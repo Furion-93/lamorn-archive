@@ -38,20 +38,20 @@ void DestroyRange(MaybeOwnedBufferPtr* first, MaybeOwnedBufferPtr* last) {
 }
 
 // an array of maybe-owned objects with a virtual deleting destructor
-struct Deletable6A54C0 {
+struct Deletable {
     virtual void Unk00();
     virtual void Delete();  // 0x08
 };
 
-struct MaybeOwned6A54C0 {
+struct MaybeOwned {
     u8 mOwned;
-    Deletable6A54C0* mPtr;
+    Deletable* mPtr;
 };
 
 struct MaybeOwnedArray6A54C0 {
     s32 mCount;
     s32 mCapacity;
-    MaybeOwned6A54C0* mData;
+    MaybeOwned* mData;
 
     ~MaybeOwnedArray6A54C0();  // 0x71006A54C0
 };
@@ -59,9 +59,9 @@ struct MaybeOwnedArray6A54C0 {
 // m: the loop is placed before the return block (block layout and register choice)
 // 0x71006A54C0
 MaybeOwnedArray6A54C0::~MaybeOwnedArray6A54C0() {
-    MaybeOwned6A54C0* data = mData;
+    MaybeOwned* data = mData;
     if (mCount != 0) {
-        for (MaybeOwned6A54C0 *it = data, *end = data + mCount; it != end; ++it)
+        for (MaybeOwned *it = data, *end = data + mCount; it != end; ++it)
             if (it->mOwned && it->mPtr)
                 it->mPtr->Delete();
         data = mData;
@@ -96,17 +96,17 @@ SharedPtrArray5B3490::~SharedPtrArray5B3490() {
 void Free(void* ptr);  // 0x7100002A38
 
 // a buffer and an array of {key, owned block} entries
-struct BlockEntry726F20 {
+struct BlockEntry {
     u64 mKey;
     void* mBlock;
 };
 
 struct BlockTable726F20 {
     u64 mUnk00;
-    void* mBuffer;               // 0x08
-    s32 mCount;                  // 0x10
-    s32 mCapacity;               // 0x14
-    BlockEntry726F20* mEntries;  // 0x18
+    void* mBuffer;         // 0x08
+    s32 mCount;            // 0x10
+    s32 mCapacity;         // 0x14
+    BlockEntry* mEntries;  // 0x18
 
     ~BlockTable726F20();  // 0x7100726F20
 };
@@ -114,10 +114,10 @@ struct BlockTable726F20 {
 // m: the loop pointer and counter registers are swapped
 // 0x7100726F20
 BlockTable726F20::~BlockTable726F20() {  // hot
-    BlockEntry726F20* entries = mEntries;
+    BlockEntry* entries = mEntries;
     if (mCount != 0) {
 #pragma nounroll
-        for (BlockEntry726F20 *it = entries, *end = entries + mCount; it != end; ++it)  // warm 400
+        for (BlockEntry *it = entries, *end = entries + mCount; it != end; ++it)  // warm 400
             Free(it->mBlock);  // warm 400
         entries = mEntries;  // warm 400
     }

@@ -9,13 +9,16 @@
 #include "port/GameAbi.h"
 
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <mutex>
 #include <string>
+#include <thread>
 #include <vector>
 
 namespace {
@@ -114,6 +117,100 @@ struct Events {
         for (nn::os::EventType* e : {&input, &output, &format, &error}) nn::os::FinalizeEvent(e);
     }
 };
+
+// The keys 0x7100E7183C asks for, first in the stream's format, then in the picture's
+const char* const kFormatKeys[] = {"width", "height", "stride", "slice-height"};
+
+// One thread replaces a MediaData while another reads it: every read finds the old or the new entries
+void TestMediaDataThreads() {
+    movie::MediaData a, b, shared;
+    for (const char* key : kFormatKeys) {
+        a.SetInt32(key, 1);
+        b.SetInt32(key, 2);
+    }
+    a.SetString("mime", "video/avc");
+    b.SetString("mime", "video/x-vnd.on2.vp8");
+    shared = a;
+    std::atomic<bool> stop{false};
+    std::atomic<int> passes{0};
+    int missing = 0, wrong = 0;
+    std::thread reader([&] {
+        do {
+            for (const char* key : kFormatKeys) {
+                int32_t v = -1;
+                if (!shared.FindInt32(key, &v)) missing++;
+                else if (v != 1 && v != 2) wrong++;
+            }
+            movie::MediaData copy(shared);
+            if (copy.CountEntries() != 5) missing++;
+            passes++;
+        } while (!stop);
+    });
+    while (!passes) std::this_thread::yield();
+    for (int i = 0; i < 20000 || passes < 5000; i++) shared = i & 1 ? a : b;
+    stop = true;
+    reader.join();
+    CHECK(missing == 0);
+    CHECK(wrong == 0);
+}
+
+// The game's decoder threads at the start of a video (0x7100E71760, 0x7100E71438): the format thread fetches the
+// output format under the decoder's mutex; the output thread, woken at the same time by the first picture, reads
+// that same MediaData after it has left the mutex. The decoder is `rounds` times new, as the overlap is short.
+void TestFormatThreads(movie::Extractor& ex, int track, movie::DecoderType type, int rounds) {
+    movie::MediaData config;
+    CHECK(ex.GetTrackConfiguration(track, &config) == movie::Status_Success);
+    CHECK(ex.SelectTrack(track) == movie::Status_Success);
+    std::vector<uint8_t> sample(1 << 20);
+    movie::Buffer packet(sample.data(), sample.size());
+    CHECK(ex.Read(&packet) == movie::Status_Success);
+    for (int round = 0; round < rounds; round++) {
+        movie::MediaData streamFormat, pictureFormat;  // decoder object +0x150, +0x158
+        Events ev;
+        movie::Decoder dec(type, movie::DecoderOutputFormat_VideoArgb, movie::DecoderMode_Cpu, movie::GetThreadPriority());
+        CHECK(dec.Configure(&config) == movie::Status_Success);
+        CHECK(dec.RegisterClientEvents(&ev.table) == movie::Status_Success);
+        std::mutex decoderMutex;
+        bool complete = false, fetched = false;
+        std::thread formatThread([&] {
+            nn::os::WaitEvent(&ev.format);
+            std::lock_guard<std::mutex> lock(decoderMutex);
+            fetched = dec.GetOutputFormat(&streamFormat) == movie::Status_Success;
+        });
+        std::thread outputThread([&] {
+            nn::os::WaitEvent(&ev.output);
+            {
+                std::lock_guard<std::mutex> lock(decoderMutex);
+                int index = -1, remaining = 0;
+                int64_t timeUs = 0;
+                uint32_t flags = 0;
+                if (dec.AcquireOutputBufferIndex(&index, &timeUs, &flags, &remaining) != movie::Status_Success) return;
+                if (dec.GetOutputBufferFormat(index, &pictureFormat) != movie::Status_Success) return;
+            }
+            complete = true;
+            for (const char* key : kFormatKeys) {
+                int32_t v = -1;
+                complete = complete && (streamFormat.FindInt32(key, &v) || pictureFormat.FindInt32(key, &v)) && v > 0;
+            }
+        });
+        CHECK(dec.Start() == movie::Status_Success);
+        int index = -1, remaining = 0;
+        movie::Buffer in;
+        CHECK(dec.AcquireInputBufferIndex(&index, &remaining) == movie::Status_Success);
+        CHECK(dec.GetInputBuffer(index, &in) == movie::Status_Success && in.Capacity() >= (size_t)packet.Size());
+        std::memcpy(in.Base(), packet.Data(), (size_t)packet.Size());
+        CHECK(dec.SendInputBufferForDecode(index, 0, packet.Size(), 0, 0) == movie::Status_Success);
+        // the end flag brings out a picture the codec holds back
+        CHECK(dec.AcquireInputBufferIndex(&index, &remaining) == movie::Status_Success);
+        CHECK(dec.SendInputBufferForDecode(index, 0, 0, 0, movie::BufferFlag_EndOfStream) == movie::Status_Success);
+        formatThread.join();
+        outputThread.join();
+        CHECK(fetched && complete);
+        CHECK(dec.Stop() == movie::Status_Success);
+    }
+    CHECK(ex.UnselectTrack(track) == movie::Status_Success);
+    CHECK(ex.SeekTo(0) == movie::Status_Success);
+}
 
 struct Played {
     int outputs = 0;
@@ -380,6 +477,7 @@ struct TestTexture {
         if (v.first.size() >= 4) CHECK(v.first[0] == 0xFF && v.first[1] == 0 && v.first[2] == 0 && v.first[3] == 0);
         CHECK(ex.SeekTo(0) == movie::Status_Success);
     }
+    TestFormatThreads(ex, 0, movie::DecoderType_VideoAvc, 50);
 }
 
 [[maybe_unused]] void TestClips(const char* ffmpeg) {
@@ -436,6 +534,7 @@ struct TestTexture {
             CHECK(px[0] == 0xFF && px[1] > 180 && px[2] < 90 && px[3] < 60);
         }
         CHECK(ex.SeekTo(0) == movie::Status_Success);
+        TestFormatThreads(ex, video, movie::DecoderType_VideoVp8, 50);
         Played a = Play(ex, audio, movie::DecoderType_AudioVorbis, movie::DecoderOutputFormat_AudioPcm16);
         // about 48000 stereo frames (the encoder pads and trims a little)
         CHECK(a.outputs > 0 && a.bytes > 40000 * 4 && a.bytes < 56000 * 4 && a.timesIncrease);
@@ -480,6 +579,7 @@ struct TestTexture {
 int main() {
     TestBuffer();
     TestMediaData();
+    TestMediaDataThreads();
     TestStatus();
     TestTextureColors();
     if (!port::movie::HasBackend()) TestBlank();

@@ -1,13 +1,17 @@
 // Global table of 1000 registered types, filled by the static initializers of many translation
-// units. Each entry holds a type hash and two functions of that type (probably a factory and a
-// reflection getter). Names are guesses.
+// units. Each entry holds a type hash and two functions of that type: one makes a shared object of it
+// (src/shapes: MakeRefByKey, ArenaSharedRef), the other says how much memory it needs (LayoutSize,
+// MeasureProps...). Names are guesses.
 #pragma once
 #include "types.h"
 
+// Their real parameters and results differ from type to type.
+typedef void (*TypeFunction)(void*);
+
 struct TypeRegistrySlot {
-    u32 mHash;           // 0x00
-    const void* mFnA;    // 0x08
-    const void* mFnB;    // 0x10
+    u32 mHash;             // 0x00
+    TypeFunction mMake;    // 0x08
+    TypeFunction mLayout;  // 0x10
 };
 
 struct TypeRegistry {
@@ -20,8 +24,8 @@ struct TypeRegistry {
     TypeRegistry() {
         for (s64 i = 0; i < 1000; i++) {
             mSlots[i].mHash = 0;
-            mSlots[i].mFnA = nullptr;
-            mSlots[i].mFnB = nullptr;
+            mSlots[i].mMake = nullptr;
+            mSlots[i].mLayout = nullptr;
         }
         mCount = 0;
         mSorted = 0;
@@ -35,12 +39,12 @@ inline TypeRegistry& GetTypeRegistry() {
     return sRegistry;
 }
 
-inline bool RegisterType(u32 hash, const void* fnA, const void* fnB) {
+inline bool RegisterType(u32 hash, TypeFunction make, TypeFunction layout) {
     TypeRegistry& r = GetTypeRegistry();
     TypeRegistrySlot& s = r.mSlots[r.mCount];
     s.mHash = hash;
-    s.mFnA = fnA;
-    s.mFnB = fnB;
+    s.mMake = make;
+    s.mLayout = layout;
     r.mSorted = 0;
     r.mCount++;
     return true;
@@ -56,8 +60,8 @@ struct LocalTypeRegistry {
     LocalTypeRegistry() {
         for (s64 i = 0; i < 200; i++) {
             mSlots[i].mHash = 0;
-            mSlots[i].mFnA = nullptr;
-            mSlots[i].mFnB = nullptr;
+            mSlots[i].mMake = nullptr;
+            mSlots[i].mLayout = nullptr;
         }
         mCount = 0;
         mSorted = 0;
@@ -69,13 +73,13 @@ static inline LocalTypeRegistry& GetLocalTypeRegistry() {
     return sRegistry;
 }
 
-static inline bool RegisterLocalType(u32 hash, const void* fnA, const void* fnB) {
+static inline bool RegisterLocalType(u32 hash, TypeFunction make, TypeFunction layout) {
     LocalTypeRegistry& r = GetLocalTypeRegistry();
     r.mSorted = 0;
     TypeRegistrySlot& s = r.mSlots[r.mCount];
     s.mHash = hash;
-    s.mFnA = fnA;
-    s.mFnB = fnB;
+    s.mMake = make;
+    s.mLayout = layout;
     r.mCount++;
     return true;
 }

@@ -419,10 +419,10 @@ void ReadGuid(StreamGuid* out, CInputStream* in) {
     in->Read(out->data4, 8, 0);
 }
 
-u32 PeekLongAEDB68(CInputStream* s);  // 0x7100AEDB68
+u32 PeekLong(CInputStream* s) __asm__("_Z14PeekLongAEDB68P12CInputStream");  // 0x7100AEDB68
 
 // 0x7100AEDB68
-u32 PeekLongAEDB68(CInputStream* s) {  // hot 100000
+u32 PeekLong(CInputStream* s) {  // hot 100000
     u32 value = 0;
     if (s->mInMemory)
         value = *(const u32*)(s->mData + s->mPos);

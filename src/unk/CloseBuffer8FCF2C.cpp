@@ -3,7 +3,7 @@
 #include "util/Heap.h"
 
 // a global function pointer, read through the GOT
-extern ENGINE_API void (*gCloseHook8FCF2C)(void* self) __asm__("g_710182EA90");
+extern ENGINE_API void (*gCloseHook)(void* self) __asm__("g_710182EA90");
 
 struct Closable8FCF2C {
     u8 mUnk000[0x100];
@@ -18,7 +18,7 @@ struct Closable8FCF2C {
 // 0x71008FCF2C
 void Closable8FCF2C::Close() {  // hot
     if (mOpen) {
-        gCloseHook8FCF2C(this);
+        gCloseHook(this);
         if (void* ptr = mBuffer) {
             mBuffer = nullptr;  // warm 300
             Allocator* owner = gHeapRegions.owners[((uintptr_t)ptr - gHeapRegions.base) >> 20];  // warm 300
@@ -49,7 +49,7 @@ struct Closable8FCE80 : Closable8FCF2C {
     if (!mOpen) {
         ptr = nullptr;  // cold
     } else {
-        gCloseHook8FCF2C(this);
+        gCloseHook(this);
         ptr = mBuffer;
         if (keepBuffer) {
             mBuffer = nullptr;  // cold

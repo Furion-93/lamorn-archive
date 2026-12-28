@@ -1,104 +1,42 @@
-// Static initializer: constant tables and ids of one translation unit.
-// Layout and order follow the original (tools/gen_init.py).
-#include "types.h"
-#include "util/Guid.h"
+// Static initializer: the constants and ids of one source file.
+// Written by tools/gen_init.py, in the original's order.
+#include "InitTags.h"
 
-typedef u64 u64a4 [[gnu::aligned(4)]];
-
-struct [[gnu::packed, gnu::aligned(4)]] Obj_7101AB0AB4 {
-    u32 f_0;
-    u64 f_4;
-    u64 f_C;
-};
-struct [[gnu::packed, gnu::aligned(4)]] Obj_7101AB0AC8 {
-    u32 f_0;
-    u64 f_4;
-    u64 f_C;
-};
-struct [[gnu::packed, gnu::aligned(4)]] Obj_7101AB0ADC {
-    u32 f_0;
-    u64 f_4;
-    u64 f_C;
-};
-
-extern u64a4 g_7101AB0AAC;  // 0x7101AB0AAC
-extern Obj_7101AB0AB4 g_7101AB0AB4;  // 0x7101AB0AB4
-extern Obj_7101AB0AC8 g_7101AB0AC8;  // 0x7101AB0AC8
-extern Obj_7101AB0ADC g_7101AB0ADC;  // 0x7101AB0ADC
-extern Guid g_7101AB0AF0;  // 0x7101AB0AF0
-extern u32 g_7101AB0A70;  // 0x7101AB0A70
-extern u32 g_7101AB0A74;  // 0x7101AB0A74
-extern u32 g_7101AB0A78;  // 0x7101AB0A78
-extern u32 g_7101AB0A7C;  // 0x7101AB0A7C
-extern u32 g_7101AB0A80;  // 0x7101AB0A80
-extern u32 g_7101AB0A84;  // 0x7101AB0A84
-extern u32 g_7101AB0A88;  // 0x7101AB0A88
-extern u32 g_7101AB0A8C;  // 0x7101AB0A8C
-extern u32 g_7101AB0A90;  // 0x7101AB0A90
-extern u32 g_7101AB0A94;  // 0x7101AB0A94
-extern u32 g_7101AB0A98;  // 0x7101AB0A98
-extern u32 g_7101AB0A9C;  // 0x7101AB0A9C
-extern u32 g_7101AB0AA0;  // 0x7101AB0AA0
-extern u32 g_7101AB0AA4;  // 0x7101AB0AA4
-extern u32 g_7101AB0AA8;  // 0x7101AB0AA8
-extern u32 g_7101AB0B00;  // 0x7101AB0B00
-extern f32 g_7101AB2724;  // 0x7101AB2724
-extern u32 g_7101AB2728;  // 0x7101AB2728
-extern u32 g_7101AB272C;  // 0x7101AB272C
-extern u32 g_7101AB2730;  // 0x7101AB2730
-extern u32 g_7101AB2734;  // 0x7101AB2734
-extern u32 g_7101AB2738;  // 0x7101AB2738
-extern f32 g_7101AB273C;  // 0x7101AB273C
-extern u32 g_7101AB2740;  // 0x7101AB2740
-extern u32 g_7101AB2744;  // 0x7101AB2744
-extern u32 g_7101AB2748;  // 0x7101AB2748
-extern f32 g_7101AB274C;  // 0x7101AB274C
-extern u32 g_7101AB2750;  // 0x7101AB2750
-extern u32 g_7101AB2754;  // 0x7101AB2754
-extern u32 g_7101AB2758;  // 0x7101AB2758
-extern u32 g_7101AB275C;  // 0x7101AB275C
-extern u32 g_7101AB2760;  // 0x7101AB2760
-extern u32 g_7101AB2764;  // 0x7101AB2764
+extern u64a4 gInvalid __asm__("g_7101AB0AAC");
+extern u32 gLinkNone __asm__("g_7101AB0A70"), gLinkThka __asm__("g_7101AB0A74"), gLinkComp __asm__("g_7101AB0A78"),
+    gLinkTemp __asm__("g_7101AB0A7C");
+extern u32 gStateNone __asm__("g_7101AB0A80"), gStateActv __asm__("g_7101AB0A84"), gStateIctv __asm__("g_7101AB0A88");
+extern u32 gMessageNone __asm__("g_7101AB0A8C"), gMessageActv __asm__("g_7101AB0A90"),
+    gMessageIctv __asm__("g_7101AB0A94"), gMessageXdel __asm__("g_7101AB0A98"), gMessageLact __asm__("g_7101AB0A9C"),
+    gMessageTact __asm__("g_7101AB0AA0"), gMessageAcmp __asm__("g_7101AB0AA4"), gMessageIcmp __asm__("g_7101AB0AA8");
+extern TypeHashAndId g_7101AB0AB4, g_7101AB0AC8, g_7101AB0ADC;
+extern Guid g_7101AB0AF0;
+extern u32 g_7101AB0B00, g_7101AB2728, g_7101AB272C, g_7101AB2730, g_7101AB2734, g_7101AB2738, g_7101AB2740,
+    g_7101AB2744, g_7101AB2748, g_7101AB2750, g_7101AB2754, g_7101AB2758, g_7101AB275C, g_7101AB2760, g_7101AB2764;
+extern f32 g_7101AB2724, g_7101AB273C, g_7101AB274C;
 
 void Init_0134BCB0() {  // 0x710134BCB0
-    g_7101AB0A70 = 0;
-    g_7101AB0A74 = 0x54484B41;
-    g_7101AB0A78 = 0x434F4D50;
-    g_7101AB0A7C = 0x54454D50;
-    g_7101AB0A80 = 0;
-    g_7101AB0A84 = 0x41435456;
-    g_7101AB0A88 = 0x49435456;
-    g_7101AB0A8C = 0;
-    g_7101AB0A90 = 0x41435456;
-    g_7101AB0A94 = 0x49435456;
-    g_7101AB0A98 = 0x5844454C;
-    g_7101AB0A9C = 0x4C414354;
-    g_7101AB0AA0 = 0x54414354;
-    g_7101AB0AA4 = 0x41434D50;
-    g_7101AB0AA8 = 0x49434D50;
-    g_7101AB0AAC = 0xFFFFFFFFFFFFFFFF;
-    g_7101AB0AB4.f_0 = 0xF1735348;
-    g_7101AB0AB4.f_4 = 0;
-    g_7101AB0AB4.f_C = 0;
-    g_7101AB0AC8.f_0 = 0x8E3F9FA5;
-    g_7101AB0AC8.f_4 = 0;
-    g_7101AB0AC8.f_C = 0;
-    g_7101AB0ADC.f_0 = 0x12D934F4;
-    g_7101AB0ADC.f_4 = 0;
-    g_7101AB0ADC.f_C = 0;
-    g_7101AB0AF0 = ParseGuid("44405b91-f65a-43aa-9afa-be3f3f838011", 0x24);
+    SetLinkKinds(gLinkNone, gLinkThka, gLinkComp, gLinkTemp);
+    SetStates(gStateNone, gStateActv, gStateIctv);
+    SetMessages(gMessageNone, gMessageActv, gMessageIctv, gMessageXdel, gMessageLact, gMessageTact, gMessageAcmp,
+                gMessageIcmp);
+    gInvalid = 0xFFFFFFFFFFFFFFFF;
+    g_7101AB0AB4.Set(0xF1735348);
+    g_7101AB0AC8.Set(0x8E3F9FA5);
+    g_7101AB0ADC.Set(0x12D934F4);
+    g_7101AB0AF0 = ParseGuid("44405b91-f65a-43aa-9afa-be3f3f838011");
     g_7101AB0B00 = 0;
-    g_7101AB2724 = -0.012220829725265503f;
-    g_7101AB2728 = 0x8DC29B44;
-    g_7101AB272C = 0x987419DE;
-    g_7101AB2730 = 0x753C3853;
-    g_7101AB2734 = 0x4CC52523;
-    g_7101AB2738 = 0xD66FC8A8;
-    g_7101AB273C = -18031688.0f;
-    g_7101AB2740 = 0xA72150E;
-    g_7101AB2744 = 0xF010248;
-    g_7101AB2748 = 0x36926E1;
-    g_7101AB274C = -42455.01171875f;
+    g_7101AB2724 = HashAsFloat(0xBC4839E0);  // message hudenum.text_next_page
+    g_7101AB2728 = 0x8DC29B44;  // message gamestate.command10
+    g_7101AB272C = 0x987419DE;  // message hudenum.value_on
+    g_7101AB2730 = 0x753C3853;  // message hudenum.value_off
+    g_7101AB2734 = 0x4CC52523;  // message hudenum.full_on
+    g_7101AB2738 = 0xD66FC8A8;  // message hudenum.full_off
+    g_7101AB273C = HashAsFloat(0xCB899224);  // message areaflags.text_at_end
+    g_7101AB2740 = 0x0A72150E;  // message areaflags.text_at_end_mode10
+    g_7101AB2744 = 0x0F010248;
+    g_7101AB2748 = 0x036926E1;
+    g_7101AB274C = HashAsFloat(0xC725D703);
     g_7101AB2750 = 0xE3380956;
     g_7101AB2754 = 0x666EF8B3;
     g_7101AB2758 = 0x9089AF66;

@@ -6,10 +6,10 @@
 AllocSize Fn_71004264F0(AllocSize* acc, CInputStream& in) __asm__("Fn_71004264F0");
 AllocSize Fn_71006CA600(CInputStream& in) __asm__("Fn_71006CA600");
 
-AllocSize Fn_71006CA404(CInputStream& in) __asm__("Fn_71006CA404");
+AllocSize MeasureProps6CA404(CInputStream& in) __asm__("Fn_71006CA404");
 
 // 0x71006CA404
-AllocSize Fn_71006CA404(CInputStream& in) {
+AllocSize MeasureProps6CA404(CInputStream& in) {
     AllocSize acc = {1, 0};
     AllocSize r;
     AllocSize sum;

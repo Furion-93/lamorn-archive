@@ -1,38 +1,29 @@
-// Component factory: the component is placed in the description's arena (heap without one) and
-// built with the inlined base constructor. Names are guesses.
-#include "game/Component.h"
+// A collider component (type 91f73d69). Names are guesses.
+#include "game/ComponentParts.h"
+#include "game/ColliderParts.h"
 
-extern ENGINE_API u8 G_71017DCF08[] __asm__("g_71017DCF08");
-extern u8 G_71017DD4C0[] __asm__("g_71017DD4C0");
+extern const u8 kCollider91F73D69Vtable[] __asm__("g_71017DD4C0");  // 0x71017DD4C0
 
-void* CreateComponentBC00D0(ComponentCreateDesc* desc);  // 0x7100BC00D0
+struct alignas(64) Collider91F73D69 : Collider {
+    explicit Collider91F73D69(ComponentCreateDesc* desc) : Collider(desc) {
+        vtable = kCollider91F73D69Vtable;
+    }
+
+    u64 mUnk50[4] = {};   // 0x50
+    u32 mUnk70 = 0;       // 0x70
+    bool mUnk74 = false;  // 0x74
+    u8 _75[0x78 - 0x75];
+    ComponentInlineArray<0x10, 8> mUnk78;  // 0x78
+    u64 mUnkA8[3] = {};                    // 0xA8
+    bool mUnkC0 = false;                   // 0xC0
+    bool mUnkC1 = true;                    // 0xC1
+};
+SIZE_ASSERT(Collider91F73D69, 0x100);
+
+Collider91F73D69* CreateCollider91F73D69(ComponentCreateDesc* desc)
+    __asm__("_Z21CreateComponentBC00D0P19ComponentCreateDesc");
 
 // 0x7100BC00D0
-void* CreateComponentBC00D0(ComponentCreateDesc* desc) {
-    u32 uVar2;
-    u64 lVar5;
-    u64* puVar4 = (u64*)ComponentAlloc(desc->arena, 0x100);
-    new (puVar4) Component(desc);
-    lVar5 = ((u64*)desc)[0xb];
-    puVar4[7] = (u64)(0);
-    puVar4[8] = (u64)(0);
-    *puVar4 = (u64)(G_71017DCF08);
-    *(u32 *)(puVar4 + 9) = *(u32 *)(lVar5 + 8);
-    uVar2 = *(u32 *)(lVar5 + 0xc);
-    *puVar4 = (u64)(G_71017DD4C0);
-    *(u32 *)(puVar4 + 0xf) = 0;
-    puVar4[0x12] = (u64)(0);
-    puVar4[0x13] = (u64)(0);
-    *(u16 *)(puVar4 + 0x18) = 0x100;
-    puVar4[10] = (u64)(0);
-    puVar4[0xb] = (u64)(0);
-    *(u32 *)((s64)puVar4 + 0x4c) = uVar2;
-    puVar4[0xc] = (u64)(0);
-    puVar4[0xd] = (u64)(0);
-    *(u64 *)((s64)puVar4 + 0x6d) = 0;
-    puVar4[0x14] = (u64)(puVar4 + 0x10);
-    puVar4[0x15] = (u64)(0);
-    puVar4[0x16] = (u64)(0);
-    puVar4[0x17] = (u64)(0);
-    return puVar4;
+Collider91F73D69* CreateCollider91F73D69(ComponentCreateDesc* desc) {
+    return new (ComponentAlloc(desc->arena, sizeof(Collider91F73D69))) Collider91F73D69(desc);
 }

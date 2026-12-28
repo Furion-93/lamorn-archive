@@ -6,7 +6,7 @@
 #include "util/SharedPtr.h"
 
 // --- a block with unit scales and a cleared tail
-struct Scales5F2E00 {
+struct Scales {
     f32 mScale[4];    // 0x00
     u64 mUnk10;       // 0x10, a unit float and a zero
     u8 mFlag18;       // 0x18
@@ -15,11 +15,11 @@ struct Scales5F2E00 {
     u8 mValid;        // 0x64
 };
 
-void InitScales5F2E00(Scales5F2E00* s);  // 0x71005F2E00
+void InitScales(Scales* s) __asm__("_Z16InitScales5F2E00P12Scales5F2E00");  // 0x71005F2E00
 
 // m: store scheduling differs (the 0x10 pair is stored first in the original)
 // 0x71005F2E00
-void InitScales5F2E00(Scales5F2E00* s) {
+void InitScales(Scales* s) {
     s->mUnk10 = 0x3F800000;
     s->mScale[0] = 1.0f;
     s->mScale[1] = 1.0f;
@@ -102,14 +102,14 @@ void Ranges93E0C0::Init() {
 }
 
 // --- copy of the 3x3 rotation part of a matrix with 16-byte rows
-struct Rows92DB64 {
+struct Rows {
     f32 m[3][4];
 };
 
-void CopyRotation92DB64(Rows92DB64* dst, const Rows92DB64* src);  // 0x710092DB64
+void CopyRotation(Rows* dst, const Rows* src) __asm__("_Z18CopyRotation92DB64P10Rows92DB64PKS_");  // 0x710092DB64
 
 // 0x710092DB64
-void CopyRotation92DB64(Rows92DB64* dst, const Rows92DB64* src) {
+void CopyRotation(Rows* dst, const Rows* src) {
     for (int r = 0; r < 3; r++) {
         dst->m[r][0] = src->m[r][0];
         dst->m[r][1] = src->m[r][1];
@@ -171,18 +171,18 @@ void Listeners827E24::NotifyAll(void* a, const Event827E24* e) {
 }
 
 // --- a singly linked free list that hands every node to a release callback
-struct FreeNode9FFE00 {
-    FreeNode9FFE00* mNext;
+struct FreeNode {
+    FreeNode* mNext;
 };
 
 struct FreeList9FFE00 {
     u8 mUnk00[0x10];
-    FreeNode9FFE00* mHead;                 // 0x10
+    FreeNode* mHead;                // 0x10
     u8 mUnk18[8];
-    void (*mRelease)(FreeNode9FFE00* n);   // 0x20
+    void (*mRelease)(FreeNode* n);  // 0x20
 
-    FreeNode9FFE00* Pop() {
-        FreeNode9FFE00* n = mHead;
+    FreeNode* Pop() {
+        FreeNode* n = mHead;
         if (n)
             mHead = n->mNext;
         return n;
@@ -195,10 +195,10 @@ struct FreeList9FFE00 {
 // 0x71009FFE00
 void FreeList9FFE00::ReleaseAll() {
     s32 count = 0;
-    for (FreeNode9FFE00* n = mHead; n; n = n->mNext)
+    for (FreeNode* n = mHead; n; n = n->mNext)
         count++;
     for (; count != 0; count--)
-        if (FreeNode9FFE00* n = Pop())
+        if (FreeNode* n = Pop())
             mRelease(n);
 }
 
@@ -217,23 +217,23 @@ struct ListenerEntry801600 {
     void* mUnk08;
 };
 
-struct Listeners801600 {
+struct Listeners {
     s32 mCount;                     // 0x00
     ListenerEntry801600* mEntries;  // 0x08
 };
 
 struct Owner801600 {
     u8 mUnk000[0x20];
-    void* mData;                    // 0x020
+    void* mData;            // 0x020
     u8 mUnk028[0x118 - 0x28];
-    Listeners801600* mListeners;    // 0x118
+    Listeners* mListeners;  // 0x118
 
     void NotifyListeners(void* a);  // 0x7100801600
 };
 
 // 0x7100801600
 void Owner801600::NotifyListeners(void* a) {
-    if (Listeners801600* l = mListeners) {
+    if (Listeners* l = mListeners) {
 #pragma nounroll
         for (ListenerEntry801600 *it = l->mEntries, *end = l->mEntries + l->mCount; it != end; ++it)
             it->mListener->Notify(a, this, mData);
@@ -241,44 +241,45 @@ void Owner801600::NotifyListeners(void* a) {
 }
 
 // --- sends a fixed message to the handler registered for an id and direction
-struct Msg6DB15C {
+struct Msg {
     u32 mValue;   // 0x4BFFFFFF
     u32 mHandle;  // ~0
 };
 
-struct Handler6DB15C {
-    void (*mFunc)(void* data, void* sender, Msg6DB15C* msg);
+struct Handler {
+    void (*mFunc)(void* data, void* sender, Msg* msg);
     u8 mUnk08[5];
     u8 mData[1];  // 0x0D
 };
 
-struct Dispatch6DB15C {
-    Handler6DB15C** mHandlers;  // 0x00
+struct Dispatch {
+    Handler** mHandlers;  // 0x00
     u8 mUnk08[0x30];
-    u16* mSlots;                // 0x38, handler index per (id << 1 | flag) ^ 1
+    u16* mSlots;          // 0x38, handler index per (id << 1 | flag) ^ 1
 };
 
-struct Context6DB15C {
+struct Context {
     u8 mUnk00[0xA0];
-    Dispatch6DB15C* mDispatch;  // 0xA0
+    Dispatch* mDispatch;  // 0xA0
 };
 
-struct Sender6DB15C {
+struct Sender {
     void* mUnk00;
-    Context6DB15C* mContext;  // 0x08
+    Context* mContext;  // 0x08
 };
 
-bool SendFixedMsg6DB15C(Sender6DB15C* s, u32 id, bool flag);  // 0x71006DB15C
+bool SendFixedMsg6DB15C(Sender* s, u32 id, bool flag)
+    __asm__("_Z18SendFixedMsg6DB15CP12Sender6DB15Cjb");  // 0x71006DB15C
 
 // 0x71006DB15C
-bool SendFixedMsg6DB15C(Sender6DB15C* s, u32 id, bool flag) {
-    Dispatch6DB15C* d = s->mContext->mDispatch;
+bool SendFixedMsg6DB15C(Sender* s, u32 id, bool flag) {
+    Dispatch* d = s->mContext->mDispatch;
     if (!d)
         return false;
-    Handler6DB15C* h = d->mHandlers[d->mSlots[(s32)(((id << 1) | flag) ^ 1)]];
+    Handler* h = d->mHandlers[d->mSlots[(s32)(((id << 1) | flag) ^ 1)]];
     if (!h)
         return false;
-    Msg6DB15C msg = {0x4BFFFFFF, 0xFFFFFFFF};
+    Msg msg = {0x4BFFFFFF, 0xFFFFFFFF};
     h->mFunc(h->mData, s, &msg);
     return true;
 }
@@ -384,7 +385,7 @@ List987928::Iter List987928::Erase(ListNode987928* n) {
 // --- an object with a shared back-reference block that points at it
 void* AllocGameMemory(s32 size, u32 flags, s32 unk, s32* outSize);  // 0x71000FB750
 
-struct BackRef903128 {
+struct BackRef {
     u64 mUnk00[4];
     void* mOwner;    // 0x20
     u64 mUnk28;
@@ -395,8 +396,8 @@ struct Owner903128 {
     struct { u64 a, b; } mUnk00;
     u64 mUnk10;
     u64 mUnk18;
-    u8 mData[0x48];          // 0x20
-    BackRef903128* mBackRef; // 0x68
+    u8 mData[0x48];     // 0x20
+    BackRef* mBackRef;  // 0x68
 
     void Init();  // 0x7100903128
 };
@@ -407,7 +408,7 @@ void Owner903128::Init() {
     mUnk10 = 0;
     mUnk00 = {};
     FillBytes(mData, 0, sizeof(mData));
-    BackRef903128* r = (BackRef903128*)AllocGameMemory(0x34, 1, 15, nullptr);
+    BackRef* r = (BackRef*)AllocGameMemory(0x34, 1, 15, nullptr);
     r->mUnk00[0] = 0;
     r->mUnk00[1] = 0;
     r->mRefCount = 0;
@@ -493,7 +494,7 @@ void Query5B5100::Init(f32 radius, u32 a, u32 b, s32 mode) {
 
 // --- whether two tracked values moved away from their last seen values
 
-struct Source8635A4 {
+struct Source {
     u8 mUnk00[0xF0];
     f32 mValueA;  // 0xF0
     f32 mValueB;  // 0xF4
@@ -501,17 +502,17 @@ struct Source8635A4 {
 
 struct Tracker8635A4 {
     u8 mUnk00[0x1C];
-    u8 mState;                // 0x1C, bits 3..7
+    u8 mState;         // 0x1C, bits 3..7
     u8 mUnk1D[0x30 - 0x1D];
-    Source8635A4* mSource;    // 0x30
+    Source* mSource;   // 0x30
     u8 mUnk38[0x198 - 0x38];
-    u8 mForce;                // 0x198
-    f32 mLastA;               // 0x19C
-    f32 mLastB;               // 0x1A0
-    f32 mOverrideA;           // 0x1A4
-    u8 mHasOverrideA;         // 0x1A8
-    f32 mOverrideB;           // 0x1AC
-    u8 mHasOverrideB;         // 0x1B0
+    u8 mForce;         // 0x198
+    f32 mLastA;        // 0x19C
+    f32 mLastB;        // 0x1A0
+    f32 mOverrideA;    // 0x1A4
+    u8 mHasOverrideA;  // 0x1A8
+    f32 mOverrideB;    // 0x1AC
+    u8 mHasOverrideB;  // 0x1B0
 
     bool HasChanged();  // 0x71008635A4
 };
@@ -558,16 +559,16 @@ void OptPair5549AC::Reset() {  // hot 10000
 }
 
 // --- ten flags packed into a mask
-struct Flags506E40 {
+struct Flags {
     bool mFlag[10];
 };
 
-u32 PackFlags506E40(const Flags506E40* f);  // 0x7100506E40
+u32 PackFlags(const Flags* f) __asm__("_Z15PackFlags506E40PK11Flags506E40");  // 0x7100506E40
 
 // m: the original loads every flag up front (scheduling only)
 // 0x7100506E40
-u32 PackFlags506E40(const Flags506E40* f) {
-    const Flags506E40& c = *f;
+u32 PackFlags(const Flags* f) {
+    const Flags& c = *f;
     u32 mask = c.mFlag[0];
     mask = !c.mFlag[1] ? mask : mask | 0x2;
     mask = !c.mFlag[2] ? mask : mask | 0x4;
@@ -589,7 +590,7 @@ struct Request90ACB8 {
     u32 mKey;     // 0x0C
 };
 
-struct Override90ACB8 {
+struct Override {
     u32 mKey;
     u8 mUnk04[0x10];
     s32 mState;   // 0x14, ~0: use the slot state
@@ -597,11 +598,11 @@ struct Override90ACB8 {
 
 struct Gate90ACB8 {
     u32 mUnk00;
-    s32 mSlotStates[7];             // 0x04
-    u16 mMask;                      // 0x20
-    s32 mOverrideCount;             // 0x24
-    Override90ACB8 mOverrides[65];  // 0x28
-    u8 mEnabled;                    // 0x640
+    s32 mSlotStates[7];       // 0x04
+    u16 mMask;                // 0x20
+    s32 mOverrideCount;       // 0x24
+    Override mOverrides[65];  // 0x28
+    u8 mEnabled;              // 0x640
 
     bool Allows(const Request90ACB8* r) const;  // 0x710090ACB8
 };
@@ -619,7 +620,7 @@ bool Gate90ACB8::Allows(const Request90ACB8* r) const {
         state = 1;
     } else {
         state = -1;
-        for (const Override90ACB8 *it = mOverrides, *end = mOverrides + mOverrideCount; it != end; ++it) {
+        for (const Override *it = mOverrides, *end = mOverrides + mOverrideCount; it != end; ++it) {
             if (it->mKey == r->mKey) {
                 state = it->mState;
                 break;
@@ -640,19 +641,19 @@ long strtol(const char* str, char** end, int base);
 float strtof(const char* str, char** end);
 }
 
-struct CodedValues57245C {
+struct CodedValues {
     s32 mCode;
     f32 mA;
     f32 mB;
     f32 mC;
 };
 
-CodedValues57245C ParseCodedValues57245C(const char* s);  // 0x710057245C
+CodedValues ParseCodedValues(const char* s) __asm__("_Z22ParseCodedValues57245CPKc");  // 0x710057245C
 
 // m: the halving uses add+lsr instead of cmp+cinc (same result) and the table address is not
 // rematerialized
 // 0x710057245C
-CodedValues57245C ParseCodedValues57245C(const char* s) {
+CodedValues ParseCodedValues(const char* s) {
     const char* codes = "LPHPBPNTPKLSHSLCDCPE";
     if (s && s[0]) {
         char* end;
@@ -707,17 +708,17 @@ Record87BEA8& Record87BEA8::operator=(const Record87BEA8& o) {  // hot
 }
 
 // --- the same message to the first handler slot of an id
-bool SendFixedMsg40B9A0(Sender6DB15C* s, u32 id);  // 0x710040B9A0
+bool SendFixedMsg40B9A0(Sender* s, u32 id) __asm__("_Z18SendFixedMsg40B9A0P12Sender6DB15Cj");  // 0x710040B9A0
 
 // 0x710040B9A0
-bool SendFixedMsg40B9A0(Sender6DB15C* s, u32 id) {
-    Dispatch6DB15C* d = s->mContext->mDispatch;
+bool SendFixedMsg40B9A0(Sender* s, u32 id) {
+    Dispatch* d = s->mContext->mDispatch;
     if (!d)
         return false;
-    Handler6DB15C* h = d->mHandlers[d->mSlots[(s32)(id << 1)]];
+    Handler* h = d->mHandlers[d->mSlots[(s32)(id << 1)]];
     if (!h)
         return false;
-    Msg6DB15C msg = {0x4BFFFFFF, 0xFFFFFFFF};
+    Msg msg = {0x4BFFFFFF, 0xFFFFFFFF};
     h->mFunc(h->mData, s, &msg);
     return true;
 }

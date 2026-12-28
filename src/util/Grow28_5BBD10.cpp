@@ -4,34 +4,34 @@
 #include "types.h"
 #include "util/Opaque.h"
 
-void* AllocGameMemory5BBD10(u64 size, u32 flags, s32 unk, s32* outSize) __asm__("_Z15AllocGameMemoryijiPi");  // 0x71000FB750
+void* AllocGameMemory(u64 size, u32 flags, s32 unk, s32* outSize) __asm__("_Z15AllocGameMemoryijiPi");  // 0x71000FB750
 void DtorBaseFBF14(u8* self) __asm__("Fn_71000FBF14");  // 0x71000FBF14
-void CopyBytes5BBD10(void* dst, const void* src, size_t size) __asm__("memcpy");
+void CopyBytes(void* dst, const void* src, size_t size) __asm__("memcpy");
 
-struct Item28_5BBD10 {
+struct Item28 {
     u8 mBytes[0x28];
 };
 
 struct Array28_5BBD10 {
-    s32 mCount;              // 0x00
-    s32 mCapacity;           // 0x04
-    Item28_5BBD10* mData;    // 0x08
+    s32 mCount;     // 0x00
+    s32 mCapacity;  // 0x04
+    Item28* mData;  // 0x08
 
     void GrowForOne();  // 0x71005BBD10
 };
 
-static inline void Reserve28_5BBD10(Array28_5BBD10* a, u64 count) {
+static inline void Reserve28(Array28_5BBD10* a, u64 count) {
     if ((u64)(s64)a->mCapacity >= count)
         return;
-    Item28_5BBD10* data = (Item28_5BBD10*)AllocGameMemory5BBD10(count * 0x28, 1, 0x23, nullptr);
-    Item28_5BBD10* src = a->mData;
+    Item28* data = (Item28*)AllocGameMemory(count * 0x28, 1, 0x23, nullptr);
+    Item28* src = a->mData;
     if (a->mCount != 0) {
         u64 size = Opaque<u64>(0x28);
-        Item28_5BBD10* dst = data;
+        Item28* dst = data;
         s64 left = a->mCount * (s32)0x28;
 #pragma clang loop unroll(disable)
         do {
-            CopyBytes5BBD10(dst, src, size);
+            CopyBytes(dst, src, size);
             ++src;
             ++dst;
         } while ((left -= 0x28) != 0);
@@ -47,5 +47,5 @@ static inline void Reserve28_5BBD10(Array28_5BBD10* a, u64 count) {
 // 0x71005BBD10
 void Array28_5BBD10::GrowForOne() {
     if ((u32)(mCount + 1) > (u32)mCapacity)
-        Reserve28_5BBD10(this, (s64)mCapacity + 8);
+        Reserve28(this, (s64)mCapacity + 8);
 }

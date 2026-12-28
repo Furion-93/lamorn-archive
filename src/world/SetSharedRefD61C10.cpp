@@ -4,29 +4,30 @@
 // a reference. Names are guesses.
 #include "util/RefCounted.h"
 
-struct SharedRefD61C10 {
+struct SharedRef {
     void* mPtr;           // 0x00
     RefCounted* mOwner;   // 0x08
 };
 
-struct SlotD61C10 {
+struct Slot {
     u8 unk00[0x10];
-    SharedRefD61C10 mRef;  // 0x10
+    SharedRef mRef;  // 0x10
 };
 
-class SlotOwnerD61C10 {
+class SlotOwner {
 public:
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
-    virtual SlotD61C10* GetSlot(u64 key);  // 0x18
+    virtual Slot* GetSlot(u64 key);  // 0x18
 };
 
-void SetSharedRefD61C10(SlotOwnerD61C10* self, u64 key, const SharedRefD61C10* ref);  // 0x7100D61C10
+void SetSharedRef(SlotOwner* self, u64 key, const SharedRef* ref)
+    __asm__("_Z18SetSharedRefD61C10P15SlotOwnerD61C10mPK15SharedRefD61C10");  // 0x7100D61C10
 
 // 0x7100D61C10
-void SetSharedRefD61C10(SlotOwnerD61C10* self, u64 key, const SharedRefD61C10* ref) {  // hot
-    SlotD61C10* slot = self->GetSlot(key);
+void SetSharedRef(SlotOwner* self, u64 key, const SharedRef* ref) {  // hot
+    Slot* slot = self->GetSlot(key);
     if (slot->mRef.mPtr == ref->mPtr)
         return;
     if (__atomic_sub_fetch(&slot->mRef.mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)

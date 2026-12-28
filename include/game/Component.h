@@ -85,7 +85,7 @@ struct Component {
         }
     }
 
-    void* vtable;                               // 0x00
+    const void* vtable;                         // 0x00
     ComponentRef<SharedArrays> first;           // 0x08
     u32 id;                                     // 0x18
     u8 kind : 3;                                // 0x1C

@@ -2,14 +2,14 @@
 // previous current index, and a pending index equal to the new one is cleared. Names are guesses.
 #include "types.h"
 
-struct Slot27C858 {
+struct Slot {
     u8 unk000[0x200];
     u8 mPrevious;  // 0x200
     u8 unk201[7];
 };
-static_assert(sizeof(Slot27C858) == 0x208);
+static_assert(sizeof(Slot) == 0x208);
 
-struct IdList27C858 {
+struct IdList {
     s32 mCount;
     s32 mItems[65];  // 0x04
 
@@ -25,8 +25,8 @@ struct IdList27C858 {
 struct Switcher27C858 {
     s32 mCurrent;  // 0x0000
     u8 unk0004[0xC];
-    Slot27C858 mSlots[64];  // 0x0010
-    IdList27C858 mIds;  // 0x8210
+    Slot mSlots[64];  // 0x0010
+    IdList mIds;  // 0x8210
     s32 mPending;       // 0x8318
 
     s32* SwitchTo(s32* id, s32 index);  // 0x710027C858

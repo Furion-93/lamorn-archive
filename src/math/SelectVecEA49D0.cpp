@@ -2,12 +2,12 @@
 // x/y/z values kept 16 bytes apart at +0x54. Names are guesses.
 #include "types.h"
 
-struct Vec3EA49D0 {
+struct Vec3 {
     f32 x, y, z;
 };
 
 struct VecHolderEA49D0 {
-    Vec3EA49D0 Get() const;  // 0x7100EA49D0
+    Vec3 Get() const __asm__("_ZNK15VecHolderEA49D03GetEv");  // 0x7100EA49D0
 
     u8 unk00[0x18];
     f32 mVec[3];  // 0x18
@@ -23,9 +23,9 @@ struct VecHolderEA49D0 {
 // M: scheduling only: the original computes the six field addresses in address order and selects z
 // before y
 // 0x7100EA49D0
-Vec3EA49D0 VecHolderEA49D0::Get() const {
+Vec3 VecHolderEA49D0::Get() const {
     const f32* x = mUseVec ? &mVec[0] : &mX;
     const f32* y = mUseVec ? &mVec[1] : &mY;
     const f32* z = mUseVec ? &mVec[2] : &mZ;
-    return Vec3EA49D0{*x, *y, *z};
+    return Vec3{*x, *y, *z};
 }

@@ -3,7 +3,7 @@
 // guesses.
 #include "types.h"
 
-class Handler7E809C {
+class Handler {
 public:
     virtual void Unk00();
     virtual void Unk08();
@@ -15,7 +15,7 @@ struct Entry7E809C {
     u8 mKind;  // 0x1C
     u8 _1D[0x40 - 0x1D];
     u8 mRecord[8];             // 0x40
-    Handler7E809C* mHandler;   // 0x48
+    Handler* mHandler;   // 0x48
     u8 _50[0x9C - 0x50];
     s32 mHandle;  // 0x9C
     u8 _A0[0x1EC - 0xA0];
@@ -33,7 +33,7 @@ void Entry7E809C::Notify() {  // hot
         flag = true;
     else
         flag = mHandle != -1;  // warm 3
-    Handler7E809C* h = mHandler;
+    Handler* h = mHandler;
     if (!h)
         return;  // warm 1
     h->Handle(mRecord, flag);

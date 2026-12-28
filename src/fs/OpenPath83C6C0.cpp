@@ -1,49 +1,32 @@
-// Sets up a path buffer (the name copied with "%s", its own pointer and length, two empty markers) and
-// creates the file, with the missing directories, when nothing exists at the path yet. Names are
-// guesses.
+// Prepares a file to be opened by its path later; when nothing is there yet, the file and its directories are created.
+// Names are guesses.
 // Status M: equiv EQUAL (100 %); the two flags are ORed the other way round and the create call gets
 // an epilogue of its own.
-#include "types.h"
+#include "fs/File.h"
 
-void Memset83C6C0(void* dst, int value, size_t size) __asm__("memset");
-int FormatString(char* buf, u32 size, const char* fmt, ...);  // 0x7100373270
-u32 EnsureFile83C820(const char* path);                        // 0x710083C820
+void FillMemory(void* dst, int value, size_t size) __asm__("memset");
+int FormatString(char* buf, u32 size, const char* fmt, ...);                   // 0x7100373270
+u32 EnsureFile(const char* path) __asm__("_Z16EnsureFile83C820PKc");           // 0x710083C820
+u8 DoesPathExist(bool* exists, const char* path) __asm__("Fn_710083C780");     // 0x710083C780
 
-struct Path83C6C0 {
-    const char* mName;  // 0x00
-    u8 _08[0x10];
-};
-
-struct PathBuf83C6C0 {
-    char mBuf[200];   // 0x00
-    char* mStr;       // 0xC8
-    u64 mPos;         // 0xD0
-    u64 mLength;      // 0xD8
-    s64 mMark;        // 0xE0
-    s32 mIndex;       // 0xE8
-};
-
-void CopyPath83C6C0(char* out, u32 size, const Path83C6C0* path) __asm__("Fn_71003731B0");  // 0x71003731B0
-u8 PathExists83C6C0(bool* exists, const char* path) __asm__("Fn_710083C780");               // 0x710083C780
-
-void OpenPath83C6C0(PathBuf83C6C0* self, const Path83C6C0* path) __asm__("fn_710083C6C0");
+void PrepareFile(PathFile* self, const FilePath* path) __asm__("fn_710083C6C0");
 
 // 0x710083C6C0
-void OpenPath83C6C0(PathBuf83C6C0* self, const Path83C6C0* path) {
-    Memset83C6C0(self->mBuf, 0, sizeof(self->mBuf));
-    FormatString(self->mBuf, sizeof(self->mBuf), "%s", path->mName);
-    self->mStr = self->mBuf;
-    self->mPos = 0;
-    u64 n = 0;
-    while (self->mBuf[n++] != 0) {
+void PrepareFile(PathFile* self, const FilePath* path) {
+    FillMemory(self->mBuffer, 0, sizeof(self->mBuffer));
+    FormatString(self->mBuffer, sizeof(self->mBuffer), "%s", path->mName);
+    self->mPath.mName = self->mBuffer;
+    self->mPath.mPos = 0;
+    u64 length = 0;
+    while (self->mBuffer[length++] != 0) {
     }
-    self->mLength = (u32)(n - 1);
-    self->mMark = -1;
-    self->mIndex = -1;
-    char* name = (char*)__builtin_alloca(200);
-    CopyPath83C6C0(name, 200, path);
+    self->mPath.mLength = (u32)(length - 1);
+    self->mFile.mHandle = -1;
+    self->mState = PathFile::kClosed;
+    char* expanded = (char*)__builtin_alloca(200);
+    ExpandPath(expanded, 200, path);
     bool exists = false;
-    u8 failed = PathExists83C6C0(&exists, name);
+    u8 failed = DoesPathExist(&exists, expanded);
     if (!(exists | failed))
-        EnsureFile83C820(name);
+        EnsureFile(expanded);
 }

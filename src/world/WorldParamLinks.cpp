@@ -342,11 +342,12 @@ struct LinkedHolderRef {
     u32 mHolder;  // 0x120, handle
 };
 
-KindedPart* FindLinkedPart2DBCD0(ObjectTable* world, const ParamSet* params);  // 0x71002DBCD0
+KindedPart* FindLinkedPart(ObjectTable* world, const ParamSet* params)
+    __asm__("_Z20FindLinkedPart2DBCD0P11ObjectTablePK8ParamSet");  // 0x71002DBCD0
 
 // Status M: the last kind test becomes a csel and the not-found key search is laid out differently.
 // 0x71002DBCD0: the part (kind 0x1B) of the holder that the 0x2095A979 link points at
-KindedPart* FindLinkedPart2DBCD0(ObjectTable* world, const ParamSet* params) {
+KindedPart* FindLinkedPart(ObjectTable* world, const ParamSet* params) {
     WorldObject* linked = world->Find(params->Get(0x2095A979), 0x2095A979);  // inline Find
     if (!linked)
         return nullptr;  // cold

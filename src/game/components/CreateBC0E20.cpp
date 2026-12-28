@@ -1,30 +1,29 @@
-// Component factory: the component is placed in the description's arena (heap without one) and
-// built with the inlined base constructor. Names are guesses.
-#include "game/Component.h"
+// A component of type a10baa67. Names are guesses.
+#include "game/ComponentParts.h"
 
-extern u8 G_71017D48A0[] __asm__("g_71017D48A0");
-extern "C" void F_7100C2F578() __asm__("Fn_7100C2F578");
+extern const u8 kComponentA10BAA67Vtable[] __asm__("g_71017D48A0");  // 0x71017D48A0
+void OnSignal() __asm__("Fn_7100C2F578");                            // 0x7100C2F578
 
-void* CreateComponentBC0E20(ComponentCreateDesc* desc);  // 0x7100BC0E20
+struct alignas(64) ComponentA10BAA67 : Component {
+    explicit ComponentA10BAA67(ComponentCreateDesc* desc) : Component(desc), mListener(this, OnSignal) {
+        vtable = kComponentA10BAA67Vtable;
+    }
+
+    u8 _38[0x40 - 0x38];
+    ComponentListener mListener;  // 0x40
+    ComponentArray mUnk80;        // 0x80
+    bool mUnk90 = true;           // 0x90
+    bool mUnk91 = false;          // 0x91
+    bool mUnk92 = false;          // 0x92
+    u8 _93[0x98 - 0x93];
+    u64 mUnk98[2] = {};  // 0x98
+};
+SIZE_ASSERT(ComponentA10BAA67, 0xC0);
+
+ComponentA10BAA67* CreateComponentA10BAA67(ComponentCreateDesc* desc)
+    __asm__("_Z21CreateComponentBC0E20P19ComponentCreateDesc");
 
 // 0x7100BC0E20
-void* CreateComponentBC0E20(ComponentCreateDesc* desc) {
-    u64* puVar3 = (u64*)ComponentAlloc(desc->arena, 0xc0);
-    new (puVar3) Component(desc);
-    *puVar3 = (u64)(G_71017D48A0);
-    puVar3[8] = (u64)(0);
-    puVar3[9] = (u64)(0);
-    *(u8 *)((s64)puVar3 + 0x92) = 0;
-    puVar3[10] = (u64)(0);
-    puVar3[0xb] = (u64)(0);
-    *(u16 *)(puVar3 + 0x12) = 1;
-    puVar3[0xc] = (u64)(0);
-    puVar3[0xd] = (u64)(puVar3);
-    puVar3[0xe] = (u64)((u64)F_7100C2F578);
-    puVar3[0xf] = (u64)(0);
-    puVar3[0x13] = (u64)(0);
-    puVar3[0x14] = (u64)(0);
-    puVar3[0x10] = (u64)(0);
-    puVar3[0x11] = (u64)(0);
-    return puVar3;
+ComponentA10BAA67* CreateComponentA10BAA67(ComponentCreateDesc* desc) {
+    return new (ComponentAlloc(desc->arena, sizeof(ComponentA10BAA67))) ComponentA10BAA67(desc);
 }

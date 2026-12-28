@@ -3,12 +3,10 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-AllocSize Fn_7100154340(CInputStream& in) __asm__("Fn_7100154340");
-
-AllocSize Fn_7100940D24(CInputStream& in) __asm__("Fn_7100940D24");
+AllocSize MeasureProps940D24(CInputStream& in) __asm__("Fn_7100940D24");
 
 // 0x7100940D24
-AllocSize Fn_7100940D24(CInputStream& in) {  // hot 1000
+AllocSize MeasureProps940D24(CInputStream& in) {  // hot 1000
     AllocSize acc = {1, 0};
     AllocSize r;
 #pragma nounroll
@@ -16,18 +14,17 @@ AllocSize Fn_7100940D24(CInputStream& in) {  // hot 1000
         u32 id = in.ReadLong();
         u16 size = in.ReadShort();
         switch (id) {
-        case 0x2FA35EA5:
-            r = Fn_7100154340(in);
+        case 0x2FA35EA5:  // MenuItemArea.Circle
+            r = MeasureTypedObject(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;
             }
             break;
-        case 0xB839EEB4:
-            r = Fn_7100154340(in);  // cold
+        case 0xB839EEB4:  // MenuItemArea.Rectangle
+            r = MeasureTypedObject(in);  // cold
             if (r.mSize != 0) {  // cold
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // cold
+                acc.Add(r);  // cold
             }
             break;  // cold
         default:

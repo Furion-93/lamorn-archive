@@ -63,14 +63,14 @@ extern u8 gVtblE8E304[] __asm__("g_71017B8AB8");
 extern u8 gVtblF36CC4[] __asm__("g_71017C4BD8");
 
 // vtable and an id
-struct IdHandleE8E304 {
+struct IdHandle {
     void* mVtable;
     u32 mId;
 };
-void InitIdHandleE8E304(IdHandleE8E304* h, u32 id);  // 0x7100E8E304
+void InitIdHandle(IdHandle* h, u32 id) __asm__("_Z18InitIdHandleE8E304P14IdHandleE8E304j");  // 0x7100E8E304
 
 // 0x7100E8E304
-void InitIdHandleE8E304(IdHandleE8E304* h, u32 id) {
+void InitIdHandle(IdHandle* h, u32 id) {
     h->mId = id;
     h->mVtable = gVtblE8E304;
 }

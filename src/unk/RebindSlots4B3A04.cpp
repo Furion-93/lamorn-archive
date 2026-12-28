@@ -3,28 +3,28 @@
 // nodes without flag 1 are refreshed through a virtual. Names are guesses.
 #include "types.h"
 
-struct Node4B3A04;
+struct Node;
 
-struct Children4B3A04 {
+struct Children {
     u8 unk00[0x18];
-    s32 mCount;            // 0x18
+    s32 mCount;     // 0x18
     u8 unk1C[4];
-    Node4B3A04** mItems;   // 0x20
+    Node** mItems;  // 0x20
 };
 
-struct Parent4B3A04 {
+struct Parent {
     u8 unk00[0x10];
-    Children4B3A04* mChildren;  // 0x10
+    Children* mChildren;  // 0x10
 };
 
-struct Desc4B3A04 {
+struct Desc {
     u8 unk00[0x10];
-    Parent4B3A04* mParent;  // 0x10
+    Parent* mParent;  // 0x10
     u8 unk18[0x10];
-    u8 mFlags;              // 0x28
+    u8 mFlags;        // 0x28
 };
 
-struct Node4B3A04 {
+struct Node {
     virtual void v00();
     virtual void v08();
     virtual void v10();
@@ -61,7 +61,7 @@ struct Node4B3A04 {
     virtual void v108();
     virtual void v110();
     virtual void v118();
-    virtual void Attach(void* ctx, Parent4B3A04* parent);  // 0x120
+    virtual void Attach(void* ctx, Parent* parent);        // 0x120
     virtual void v128();
     virtual void v130();
     virtual void v138();
@@ -72,34 +72,34 @@ struct Node4B3A04 {
     virtual void Refresh(void* ctx, u32 a, u32 b, u32 c);  // 0x160
 
     u8 unk08[8];
-    Desc4B3A04* mDesc;  // 0x10
+    Desc* mDesc;  // 0x10
 };
 
-Node4B3A04* CopyNode365AC4(Node4B3A04* node, void* ctx, u32 a, u32 b) __asm__("Fn_7100365AC4");  // 0x7100365AC4
+Node* CopyNode(Node* node, void* ctx, u32 a, u32 b) __asm__("Fn_7100365AC4");  // 0x7100365AC4
 
-struct SlotList4B3A04 {
-    Node4B3A04*** mData;  // 0x00
-    u64 mCount;           // 0x08
+struct SlotList {
+    Node*** mData;  // 0x00
+    u64 mCount;     // 0x08
 };
 
-void RebindSlots4B3A04(void* ctx, const SlotList4B3A04* list);  // 0x71004B3A04
+void RebindSlots(void* ctx, const SlotList* list) __asm__("_Z17RebindSlots4B3A04PvPK14SlotList4B3A04");  // 0x71004B3A04
 
 // M: harness 3000 cases, every instruction ran, 0 different; the inner loop and the slot store sit
 // before the return in the original, the copy setup after it
 // 0x71004B3A04
-void RebindSlots4B3A04(void* ctx, const SlotList4B3A04* list) {  // hot
-    for (Node4B3A04*** it = list->mData, ***end = it + list->mCount; it != end; ++it) {
-        Node4B3A04** slot = *it;  // warm 10
-        Node4B3A04* node = *slot;  // warm 10
+void RebindSlots(void* ctx, const SlotList* list) {  // hot
+    for (Node*** it = list->mData, ***end = it + list->mCount; it != end; ++it) {
+        Node** slot = *it;  // warm 10
+        Node* node = *slot;  // warm 10
         if (!node)  // warm 10
             continue;
         u8 flags = node->mDesc->mFlags;  // warm 10
         if (flags & 2) {  // warm 10
-            Parent4B3A04* parent = node->mDesc->mParent;  // cold
-            Node4B3A04* copy = CopyNode365AC4(node, ctx, 0, 0xFFFF);  // cold
+            Parent* parent = node->mDesc->mParent;  // cold
+            Node* copy = CopyNode(node, ctx, 0, 0xFFFF);  // cold
             copy->Attach(ctx, parent);  // cold
             if (parent) {  // cold
-                if (Children4B3A04* children = parent->mChildren) {
+                if (Children* children = parent->mChildren) {
                     for (s64 i = 0; i < children->mCount; i++) {  // warm 100
                         if (children->mItems[i] == node)  // warm 100
                             children->mItems[i] = copy;  // warm 100

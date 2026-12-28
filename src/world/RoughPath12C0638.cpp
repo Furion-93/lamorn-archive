@@ -1,344 +1,243 @@
-// Builds a rough path along a closed list of points (first and last are the same point and the first
-// carries no link, +0x44 == -1): every leg at least twice the minimum step long gets random steps in
-// [min, max] (config +0x118 / +0x11C) along it, each pushed sideways by two random offsets (one growing
-// with the distance travelled, +0x120 .. +0x124, one up to +0x128) and pulled back by the world's
-// collision: the step stops short of a hit (by the body's margin) and slides along the surface between
-// the previous point and the new one. The point list (with an optional start point +0x110 and the
-// final point) is turned into the output's curve (Fn_7100492E90 / Fn_7100341A94, mode 3, total length
-// at +0xAC) when it got more points than the input. Names are guesses.
+// Makes a rough curve out of the path of a character, so that it does not move along straight lines (one that flies; a
+// guess). Only a closed path is taken: its first and last point lie on the same mesh and it does not begin with a link.
+// Every leg that is long enough gets points in between, at random distances from each other. Such a point is moved to
+// the side at random: along one direction that is the same for the whole leg, more and more with the way, and along
+// another one that is new for each point. Neither the move nor the way from the point before may go through something:
+// the first one ends before what it hits, the second one slides along it. Names are guesses.
 // Status M: registers and block layout differ. Hand-made states (tools/synth/RoughPath12C0638.py, equiv
-// --real --no-step-in, list and math helpers native): REAL-EQUAL 98 %/98 % in 16 states; a wrong hit
-// point and a wrong total length show up as differences.
-#include <arm_neon.h>
-
-#include "types.h"
-#include "util/FastMath.h"
+// --real --no-step-in, list and math helpers native): 0 different, 98 %/98 % in 16 states (only weak notes on the
+// stack behind a RayHit); a wrong hit point and a wrong total length show up as differences.
+#include "ai/AiEntity.h"
+#include "math/Vectors.h"
+#include "physics/Raycast.h"
+#include "world/Navigator.h"
 
 void Free(void* ptr);  // 0x7100002A38
 
-struct AudioVec3 {
-    f32 x, y, z;
-};
 f32 Vec3Length(const AudioVec3* v);            // 0x7100482E10
 AudioVec3 SafeNormalized(const AudioVec3* v);  // 0x710034ACF4
 
-struct SoundSegment {
-    AudioVec3 mA;
-    AudioVec3 mB;
-    AudioVec3 mDelta;  // b - a
-    AudioVec3 mDir;
-    f32 mLength;
-};
-void InitSoundSegment(SoundSegment* seg, const AudioVec3* a, const AudioVec3* b);  // 0x71001E1950
+// ---- rays against the physics ----
 
-struct Ids12C0638 {
-    u32 mIds[3];
-    u32 mUnk0C;
-    u32 mUnk10;
+struct World {
+    u8 _000000[0x38];
+    u8 mEntities[0x10];  // 0x38
 };
-Ids12C0638 NoIds12C0638() __asm__("Fn_71003B45D0");
-extern const AudioVec3 kUnitY12C0638 __asm__("g_71013BFA88");  // {0, 1, 0}
+phys::Body* FindBodyOf(World* world, AiEntity* entity, u32 index) __asm__("Fn_710058CB20");  // 0x710058CB20
+// the bodies along a segment, except for one
+void FindBodiesAlong(phys::World* physics, const Segment* segment, u32 ignored,
+                     BodyCandidates* found) __asm__("Fn_7100B92B40");  // 0x7100B92B40
 
-struct Hit12C0638 {
-    u32 mHit;            // 0x00
-    s32 mA;              // 0x04
-    s32 mB;              // 0x08
-    f32 mT;              // 0x0C
-    AudioVec3 mNormal;   // 0x10
-    Ids12C0638 mIds;     // 0x1C
-
-    Hit12C0638() : mIds(NoIds12C0638()) {
-        mNormal = kUnitY12C0638;
-        mHit = 0;
-        mA = -1;
-        mB = -1;
-        mT = 0.0f;
-    }
-};
+// ---- the list of points ----
 
 template <typename T>
 struct HeapArray {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    T* mData;       // 0x08
+    s32 mCount = 0;     // 0x00
+    s32 mCapacity = 0;  // 0x04
+    T* mData = nullptr;  // 0x08
 };
-struct Packed12 {
-    u32 v[3];
-};
-void ReservePacked12HeapArray(HeapArray<Packed12>* a, size_t capacity);  // 0x710069FA00
-void Push12C0638(HeapArray<Packed12>* a, const void* v) __asm__("fn_710069F8F8");
+struct Packed12;
+void ReservePacked12HeapArray(HeapArray<Packed12>* list, size_t capacity);  // 0x710069FA00
+void PushPoint(HeapArray<AudioVec3>* list, const AudioVec3* point) __asm__("fn_710069F8F8");  // 0x710069F8F8
 
-struct Random91B144 {
+[[gnu::always_inline]] static inline void Reserve(HeapArray<AudioVec3>* list, size_t capacity) {
+    ReservePacked12HeapArray((HeapArray<Packed12>*)list, capacity);
+}
+
+struct Random {
     u32 mSeed;
+    // each value from 0 to 1
     AudioVec3 NextVec3() __asm__("_ZN12Random91B1448NextVec3Ev");  // 0x710091B144
 };
 f32 RandomRangeF(u32* seed, f32 lo, f32 hi);  // 0x71005D1974
 
-struct LocalPoint2BAD3C {
-    u8 _00[8];
-    u32 mId;    // 0x08
-    u8 _0C[0x44 - 0x0C];
-    s32 mLink;  // 0x44
-    u8 _48[0x58 - 0x48];
+// ---- the character ----
 
-    AudioVec3 WorldPoint() const __asm__("_ZNK16LocalPoint2BAD3C10WorldPointEv");  // 0x71002BAD3C
-};
-struct Path12C0638 {
-    s32 mCount;                    // 0x00
-    u8 _04[4];
-    LocalPoint2BAD3C mPoints[1];   // 0x08
-};
-
-struct Filter12C0638 {
-    u32 mKey;  // 0x00
-    u8 _004[0x198 - 4];
-    void* mShape;  // 0x198
-};
-struct Collision12C0638;
 struct EntityTable;
-struct EntityBase;
-EntityBase* FindAliveEntity31DF70(EntityTable* table, u64 handle);  // 0x710031DF70
-struct Body12C0638 {
-    u8 _00[0x20];
-    void* mParams;  // 0x20
-};
-Body12C0638* CastBody12C0638(EntityBase* e) __asm__("Fn_71007C0AA8");
-struct Margin12C0638 {
-    u8 _000[0xBA8];
-    f32 mMargin;  // 0xBA8
-};
-struct Owner12C0638 {
-    u8 _00[0xA8];
-    Margin12C0638* mShape;  // 0xA8
-};
-Owner12C0638* Resolve12C0638(Body12C0638* b, void* world) __asm__("_ZN17HandleOwner172AB07ResolveEP11EntityWorld");
+EntityBase* FindAliveEntity31DF70(EntityTable* table, u64 handle);                               // 0x710031DF70
+AiComponent* CastNavigation(EntityBase* component) __asm__("Fn_71007C0AA8");                       // 0x71007C0AA8
+MovementComponent* FindMovement(AiComponent* navigation,
+                                World* world) __asm__("_ZN17HandleOwner172AB07ResolveEP11EntityWorld");  // 0x7100172AB0
 
-struct World12C0638 {
-    u8 _000000[0x38];
-    u8 mTable[0x10];  // 0x38
-    u8 _000048[0x6F02B8 - 0x48];
-    Collision12C0638* mCollision;  // 0x6F02B8
-};
-void CreateCollision12C0638(World12C0638* world) __asm__("Fn_710017316C");
-Filter12C0638* FilterOf12C0638(World12C0638* world, void* params, u32 mask) __asm__("Fn_710058CB20");
-void Query12C0638(Collision12C0638* c, const SoundSegment* seg, u32 key, u32* found) __asm__("Fn_7100B92B40");
-u32 Cast12C0638(Collision12C0638* c, const u32* found, const SoundSegment* seg, void* shape, Hit12C0638* hit)
-    __asm__("Fn_7100122E90");
-
-struct Config12C0638 {
+struct RoughPathProps {
     u8 _000[0x118];
-    f32 mMinStep;   // 0x118
-    f32 mMaxStep;   // 0x11C
-    f32 mSideMin;   // 0x120
-    f32 mSideGrow;  // 0x124
-    f32 mLift;      // 0x128
+    f32 mMinStep;        // 0x118
+    f32 mMaxStep;        // 0x11C
+    f32 mSidewaysStart;  // 0x120, how far to the side near the start of a leg
+    f32 mSidewaysEnd;    // 0x124, the same after the longest step
+    f32 mWobble;         // 0x128, how far at most in the other direction
 };
-struct Xform12C0638 {
-    u8 _00[0x3C];
-    AudioVec3 mPos;  // 0x3C
-};
-struct Placed12C0638 {
-    u8 _00[0x38];
-    Xform12C0638* mXform;  // 0x38
-};
-struct Rng12C0638 {
-    u8 _00[0x90];
-    Random91B144* mRandom;  // 0x90
-};
-struct Self12C0638 {
+struct PathMover {
     u8 _00[8];
-    Config12C0638* mConfig;  // 0x08
+    RoughPathProps* mProps;  // 0x08
     u8 _10[0x18 - 0x10];
-    u32 mBody;               // 0x18
+    u32 mNavigation;  // 0x18, handle
     u8 _1C[0x50 - 0x1C];
-    s32 mHasStart;           // 0x50
+    s32 mHasStart;  // 0x50
     u8 _54[0x110 - 0x54];
-    AudioVec3 mStart;        // 0x110
+    AudioVec3 mStart;  // 0x110, comes before the path
 };
-struct Out12C0638 {
+AiEntity* GetEntityA(PathMover* self, World* world) __asm__("Fn_71012C0FD4");  // 0x71012C0FD4
+AiEntity* GetEntityB(PathMover* self, World* world) __asm__("Fn_71007C0A80");  // 0x71007C0A80, the same code
+
+struct Curve {
+    static constexpr s32 kSpline = 3;
+
     u8 _00[8];
-    u8 mFlags;   // 0x08
+    u8 mFlags;  // 0x08, bit 0: closed
     u8 _09[0xAC - 0x09];
     f32 mLength;  // 0xAC
     s32 mMode;    // 0xB0
 };
-Rng12C0638* RngOwner12C0638(Self12C0638* self, World12C0638* world) __asm__("Fn_71012C0FD4");
-Placed12C0638* Placed12C0638Fn(Self12C0638* self, World12C0638* world) __asm__("Fn_71007C0A80");
-void MakeCurve12C0638(HeapArray<Packed12>* points, u32 closed, HeapArray<Packed12>* out) __asm__("Fn_7100492E90");
-void SetCurve12C0638(Out12C0638* out, HeapArray<Packed12>* curve) __asm__("Fn_7100341A94");
+void MakeSpline(HeapArray<AudioVec3>* points, u32 isClosed,
+                HeapArray<AudioVec3>* out) __asm__("Fn_7100492E90");             // 0x7100492E90
+void SetPoints(Curve* curve, HeapArray<AudioVec3>* points) __asm__("Fn_7100341A94");  // 0x7100341A94
 
-static inline Collision12C0638* CollisionOf12C0638(World12C0638* world) {
-    Collision12C0638* c = world->mCollision;
-    if (!c) {
-        CreateCollision12C0638(world);  // cold
-        c = world->mCollision;          // cold
-    }
-    return c;
+// what the body collides with, used as the filter of a ray
+[[gnu::always_inline]] static inline const SurfaceFilter* FilterOf(const phys::Body* body) {
+    return (const SurfaceFilter*)body->mNow.mCollidesWith;
 }
 
-bool RoughPath12C0638(Self12C0638* self, World12C0638* world, Path12C0638* path, Out12C0638* out);  // 0x71012C0638
+[[gnu::always_inline]] static inline AiComponent* GetNavigation(PathMover* self, World* world) {
+    return CastNavigation(FindAliveEntity31DF70((EntityTable*)world->mEntities, self->mNavigation));
+}
 
+// a random vector at right angles to dir
+[[gnu::always_inline]] static inline void NextSideways(Random* random, const AudioVec3& dir, AudioVec3* out) {
+    AudioVec3 r = random->NextVec3();
+    r.x = r.x + r.x + -1.0f;
+    r.y = r.y + r.y + -1.0f;
+    r.z = r.z + r.z + -1.0f;
+    f32 dot = r.x * dir.x + dir.y * r.y + r.z * dir.z;
+    AudioVec3 along = vec::Scale(dir, dot);  // separate products: no fused ops
+    *out = vec::Sub(r, along);
+}
+
+[[gnu::always_inline]] static inline AudioVec3 Add(const AudioVec3& a, const AudioVec3& b) {
+    return {a.x + b.x, a.y + b.y, a.z + b.z};
+}
+
+bool MakeRoughPath(PathMover* self, World* world, NavPath* path, Curve* out)
+    __asm__("_Z16RoughPath12C0638P11Self12C0638P12World12C0638P11Path12C0638P10Out12C0638");  // 0x71012C0638
+
+// false when the path is not closed or got no more points
 // 0x71012C0638
-bool RoughPath12C0638(Self12C0638* self, World12C0638* world, Path12C0638* path, Out12C0638* out) {
-    if (path->mPoints[0].mLink != -1)
+bool MakeRoughPath(PathMover* self, World* world, NavPath* path, Curve* out) {
+    if (path->mPoints[0].mLink != 0xFFFFFFFF)
         return false;
-    s64 n = path->mCount;
-    LocalPoint2BAD3C* points = path->mPoints;
-    if (points[0].mId != points[n - 1].mId)
+    s64 count = path->mCount;
+    NavPoint* points = path->mPoints;
+    if (points[0].mMeshId != points[count - 1].mMeshId)
         return false;
-    HeapArray<Packed12> list;
-    AudioVec3 last = points[n - 1].WorldPoint();
-    list.mCount = 0;
-    list.mCapacity = 0;
-    list.mData = nullptr;
-    ReservePacked12HeapArray(&list, 0x40);
-    f32 minStep = self->mConfig->mMinStep;
-    f32 maxStep = self->mConfig->mMaxStep;
+    AudioVec3 last = points[count - 1].GetWorldPos();
+    HeapArray<AudioVec3> list;
+    Reserve(&list, 0x40);
+    f32 minStep = self->mProps->mMinStep;
+    f32 maxStep = self->mProps->mMaxStep;
     if (self->mHasStart)
-        Push12C0638(&list, &self->mStart);
-    Random91B144* rng = RngOwner12C0638(self, world)->mRandom;
-    AudioVec3 prev = Placed12C0638Fn(self, world)->mXform->mPos;
+        PushPoint(&list, &self->mStart);
+    Random* random = (Random*)GetEntityA(self, world)->mRoom;
+    AudioVec3 previous = (const AudioVec3&)GetEntityB(self, world)->mTransform->mPos;
     f32 total = 0.0f;
-    // the pushed point, the side vectors and the query result (count, then up to 0x80 ids) share one stack slot
+    // a vector on its way to a function and the ids along a segment share one place on the stack
     union {
         AudioVec3 scratch;
-        u32 foundIds[0x81];
+        BodyCandidates found;
     };
     if (path->mCount >= 2) {
-        f32 inv = FastRecip(maxStep - minStep);
-        f32 twoMin = minStep + minStep;
+        f32 invRange = FastRecip(maxStep - minStep);
+        f32 shortest = minStep + minStep;
         for (s64 i = 0; i < path->mCount - 1; i++) {
-            LocalPoint2BAD3C* pt = &points[i];
-            scratch = pt->WorldPoint();
-            Push12C0638(&list, &scratch);
-            prev = *(AudioVec3*)&list.mData[list.mCount - 1];
-            AudioVec3 a = pt->WorldPoint();
-            AudioVec3 b = (pt + 1)->WorldPoint();
-            AudioVec3 d = {b.x - a.x, b.y - a.y, b.z - a.z};
-            f32 len = Vec3Length(&d);
-            if (!(len < twoMin)) {
-                f32 k = 1.0f / len;
-                f32 prod1 = k * d.y;
-                f32 prod2 = k * d.z;
-                AudioVec3 dir = {k * d.x, prod1, prod2};
-                AudioVec3 r = rng->NextVec3();
-                r.x = r.x + r.x + -1.0f;
-                r.y = r.y + r.y + -1.0f;
-                r.z = r.z + r.z + -1.0f;
-                f32 dot = r.x * dir.x + dir.y * r.y + r.z * dir.z;
-                AudioVec3 along = {dir.x * dot, dir.y * dot, dir.z * dot};  // separate products: no fused ops
-                scratch = {r.x - along.x, r.y - along.y, r.z - along.z};
+            NavPoint* point = &points[i];
+            scratch = point->GetWorldPos();
+            PushPoint(&list, &scratch);
+            previous = list.mData[list.mCount - 1];
+            AudioVec3 start = point->GetWorldPos();
+            AudioVec3 end = (point + 1)->GetWorldPos();
+            AudioVec3 leg = vec::Sub(end, start);
+            f32 length = Vec3Length(&leg);
+            if (!(length < shortest)) {
+                f32 inv = 1.0f / length;
+                AudioVec3 dir = {inv * leg.x, inv * leg.y, inv * leg.z};
+                NextSideways(random, dir, &scratch);
                 AudioVec3 side = SafeNormalized(&scratch);
-                f32 left = len - minStep;
-                if (!(left < minStep)) {
-                    f32 travelled = 0.0f;
-                    f32 remain = left;
-                    do {
-                        f32 limit = maxStep - remain >= 0.0f ? remain : maxStep;
-                        f32 step = minStep + RandomRangeF(&rng->mSeed, 0.0f, limit - minStep);
-                        travelled = travelled + step;
-                        AudioVec3 ahead = {dir.x * travelled, dir.y * travelled, dir.z * travelled};
-                        AudioVec3 p = {a.x + ahead.x, a.y + ahead.y, a.z + ahead.z};
-                        f32 t = inv * (travelled - minStep);
-                        t = 0.0f - t >= 0.0f ? 0.0f : t;
-                        t = t + -1.0f >= 0.0f ? 1.0f : t;
-                        f32 grow = self->mConfig->mSideGrow * t;
-                        f32 sideMin = self->mConfig->mSideMin;
-                        grow = sideMin - grow >= 0.0f ? sideMin : grow;
-                        f32 sideways = RandomRangeF(&rng->mSeed, sideMin, grow);
-                        f32 lift = RandomRangeF(&rng->mSeed, 0.0f, self->mConfig->mLift);
-                        AudioVec3 r2 = rng->NextVec3();
-                        r2.x = r2.x + r2.x + -1.0f;
-                        r2.y = r2.y + r2.y + -1.0f;
-                        r2.z = r2.z + r2.z + -1.0f;
-                        f32 dot2 = r2.x * dir.x + dir.y * r2.y + r2.z * dir.z;
-                        AudioVec3 along2 = {dir.x * dot2, dir.y * dot2, dir.z * dot2};
-                        scratch = {r2.x - along2.x, r2.y - along2.y, r2.z - along2.z};
-                        AudioVec3 up = SafeNormalized(&scratch);
-                        AudioVec3 q;
-                        AudioVec3 o1 = {side.x * sideways, side.y * sideways, side.z * sideways};
-                        AudioVec3 o2 = {lift * up.x, lift * up.y, lift * up.z};
-                        AudioVec3 o = {o1.x + o2.x, o1.y + o2.y, o1.z + o2.z};
-                        q.x = p.x + o.x;
-                        q.y = p.y + o.y;
-                        q.z = p.z + o.z;
-                        EntityTable* table = (EntityTable*)world->mTable;
-                        f32 margin =
-                            Resolve12C0638(CastBody12C0638(FindAliveEntity31DF70(table, self->mBody)), world)
-                                ->mShape->mMargin;
-                        SoundSegment seg;
-                        InitSoundSegment(&seg, &p, &q);
-                        AudioVec3 end = q;
-                        {
-                            Hit12C0638 hit;
-                            Filter12C0638* flt = FilterOf12C0638(
-                                world, CastBody12C0638(FindAliveEntity31DF70(table, self->mBody))->mParams,
-                                0xFFFFFFFF);
-                            if (flt) {
-                                u32& found = foundIds[0];
-                                found = 0;
-                                Query12C0638(CollisionOf12C0638(world), &seg, flt->mKey, &found);
-                                if (found && Cast12C0638(CollisionOf12C0638(world), &found, &seg, flt->mShape, &hit)) {
-                                    f32 s = hit.mT - margin;
-                                    s = s >= 0.0f ? s : 0.0f;
-                                    AudioVec3 back = {seg.mDir.x * s, seg.mDir.y * s, seg.mDir.z * s};
-                                    end.x = p.x + back.x;
-                                    end.y = back.y + p.y;
-                                    end.z = back.z + p.z;
-                                }
+                f32 usable = length - minStep;  // no point close to the end
+                f32 travelled = 0.0f;
+                f32 rest = usable;
+                for (bool goesOn = !(rest < minStep); goesOn; goesOn = rest >= minStep) {
+                    f32 longest = maxStep - rest >= 0.0f ? rest : maxStep;
+                    f32 step = minStep + RandomRangeF(&random->mSeed, 0.0f, longest - minStep);
+                    travelled = travelled + step;
+                    AudioVec3 onLeg = Add(start, vec::Scale(dir, travelled));
+                    f32 part = vec::Clamp(invRange * (travelled - minStep), 0.0f, 1.0f);
+                    f32 sidewaysMax = self->mProps->mSidewaysEnd * part;
+                    f32 sidewaysMin = self->mProps->mSidewaysStart;
+                    sidewaysMax = vec::Max(sidewaysMin, sidewaysMax);
+                    f32 sideways = RandomRangeF(&random->mSeed, sidewaysMin, sidewaysMax);
+                    f32 wobble = RandomRangeF(&random->mSeed, 0.0f, self->mProps->mWobble);
+                    NextSideways(random, dir, &scratch);
+                    AudioVec3 other = SafeNormalized(&scratch);
+                    AudioVec3 wanted = Add(onLeg, Add(vec::Scale(side, sideways), vec::Scale(other, wobble)));
+
+                    // to the side, but not into anything
+                    f32 radius = FindMovement(GetNavigation(self, world), world)->mNavigator->mRadius;
+                    Segment seg;
+                    seg.SetEnds(&onLeg, &wanted);
+                    AudioVec3 pos = wanted;
+                    {
+                        SegmentHit hit;
+                        phys::Body* body = FindBodyOf(world, GetNavigation(self, world)->mEntity, 0xFFFFFFFF);
+                        if (body) {
+                            found.mCount = 0;
+                            FindBodiesAlong(GetPhysics(world), &seg, body->mHandle, &found);
+                            if (found.mCount &&
+                                CastSegment(GetPhysics(world), &found, &seg, FilterOf(body), &hit)) {
+                                f32 room = hit.mDistance - radius;
+                                room = room >= 0.0f ? room : 0.0f;
+                                pos = Add(onLeg, vec::Scale(seg.mDir, room));
                             }
                         }
-                        p = end;
-                        {
-                            Hit12C0638 hit;
-                            InitSoundSegment(&seg, &prev, &p);
-                            Filter12C0638* flt = FilterOf12C0638(
-                                world, CastBody12C0638(FindAliveEntity31DF70(table, self->mBody))->mParams,
-                                0xFFFFFFFF);
-                            u32& found = foundIds[0];
-                            found = 0;
-                            if (flt)
-                                Query12C0638(CollisionOf12C0638(world), &seg, flt->mKey, &found);
-                            if (flt && found &&
-                                Cast12C0638(CollisionOf12C0638(world), &found, &seg, flt->mShape, &hit)) {
-                                f32 into = -(hit.mNormal.y * seg.mDelta.y) - seg.mDelta.x * hit.mNormal.x -
-                                           seg.mDelta.z * hit.mNormal.z;
-                                AudioVec3 part = {seg.mDelta.x * hit.mT, seg.mDelta.y * hit.mT, seg.mDelta.z * hit.mT};
-                                f32 hx = seg.mA.x + part.x;
-                                f32 hy = part.y + seg.mA.y;
-                                f32 hz = part.z + seg.mA.z;
-                                f32 half = hit.mT * 0.5f;
-                                AudioVec3 push = {hit.mNormal.x * into, hit.mNormal.y * into, hit.mNormal.z * into};
-                                p.x = hx + push.x;
-                                p.y = push.y + hy;
-                                p.z = push.z + hz;
-                                travelled = travelled - (half - step >= 0.0f ? step : half);
-                            }
+                    }
+
+                    // from the point before, sliding along what is in the way
+                    {
+                        SegmentHit hit;
+                        seg.SetEnds(&previous, &pos);
+                        phys::Body* body = FindBodyOf(world, GetNavigation(self, world)->mEntity, 0xFFFFFFFF);
+                        found.mCount = 0;
+                        if (body)
+                            FindBodiesAlong(GetPhysics(world), &seg, body->mHandle, &found);
+                        if (body && found.mCount &&
+                            CastSegment(GetPhysics(world), &found, &seg, FilterOf(body), &hit)) {
+                            f32 into = -(hit.mNormal.y * seg.mDelta.y) - seg.mDelta.x * hit.mNormal.x -
+                                       seg.mDelta.z * hit.mNormal.z;
+                            // the distance is used as a part of the segment here, as in the original
+                            AudioVec3 at = Add(seg.mStart, vec::Scale(seg.mDelta, hit.mDistance));
+                            pos = Add(at, vec::Scale(hit.mNormal, into));
+                            f32 half = hit.mDistance * 0.5f;
+                            travelled = travelled - (half - step >= 0.0f ? step : half);
                         }
-                        if (list.mCount >= list.mCapacity)
-                            ReservePacked12HeapArray(&list, list.mCapacity == 0 ? 4 : list.mCapacity * 2);
-                        *(AudioVec3*)&list.mData[list.mCount++] = p;
-                        prev = *(AudioVec3*)&list.mData[list.mCount - 1];
-                        remain = left - travelled;
-                    } while (remain >= minStep);
+                    }
+                    if (list.mCount >= list.mCapacity)
+                        Reserve(&list, list.mCapacity == 0 ? 4 : list.mCapacity * 2);
+                    list.mData[list.mCount++] = pos;
+                    previous = list.mData[list.mCount - 1];
+                    rest = usable - travelled;
                 }
             }
-            total = total + len;
+            total = total + length;
         }
     }
-    Push12C0638(&list, &last);
-    bool more = list.mCount > path->mCount;
-    if (more) {
-        HeapArray<Packed12> curve;
-        curve.mCount = 0;
-        curve.mCapacity = 0;
-        curve.mData = nullptr;
-        MakeCurve12C0638(&list, out->mFlags & 1, &curve);
-        out->mMode = 3;
-        SetCurve12C0638(out, &curve);
+    PushPoint(&list, &last);
+    bool hasMore = list.mCount > path->mCount;
+    if (hasMore) {
+        HeapArray<AudioVec3> spline;
+        MakeSpline(&list, out->mFlags & 1, &spline);
+        out->mMode = Curve::kSpline;
+        SetPoints(out, &spline);
         out->mLength = total;
-        Free(curve.mData);
+        Free(spline.mData);
     }
     Free(list.mData);
-    return more;
+    return hasMore;
 }

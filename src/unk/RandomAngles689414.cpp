@@ -2,32 +2,32 @@
 // (degrees, random sign) from it with the engine's LCG. Names are guesses.
 #include "types.h"
 
-struct AngleRange689414 {
+struct AngleRange {
     f32 mXLo, mXHi;  // 0x00
     f32 mYLo, mYHi;  // 0x08
     f32 mTLo, mTHi;  // 0x10
 };
 
-struct AngleTable689414 {
+struct AngleTable {
     u8 unk00[0x18];
-    s32 mCount;                   // 0x18
+    s32 mCount;            // 0x18
     u8 unk1C[4];
-    AngleRange689414* mEntries;   // 0x20
+    AngleRange* mEntries;  // 0x20
 };
 
-struct RandomSource689414 {
+struct RandomSource {
     u8 unk00[0x90];
     u32* mSeed;  // 0x90
 };
 
-struct RandomContext689414 {
+struct RandomContext {
     u8 unk00[0x20];
-    RandomSource689414* mRandom;  // 0x20
+    RandomSource* mRandom;  // 0x20
 };
 
-struct AnglePicker689414 {
+struct AnglePicker {
     u8 unk00[8];
-    AngleTable689414* mTable;  // 0x08
+    AngleTable* mTable;  // 0x08
     u8 unk10[8];
     f32 mAngleX;  // 0x18
     f32 mAngleY;  // 0x1C
@@ -35,41 +35,42 @@ struct AnglePicker689414 {
     f32 mTime;    // 0x24
 };
 
-static inline u32 Next689414(RandomContext689414* ctx) {
+static inline u32 Next(RandomContext* ctx) {
     u32* seed = ctx->mRandom->mSeed;
     u32 r = *seed * 0x41C64E6D + 0x3039;
     *seed = r;
     return r;
 }
 
-static inline f32 Unit689414(u32 r) {
+static inline f32 Unit(u32 r) {
     f32 f = (f32)(r & 0xFFFFFFF);
     asm("" : "+w"(f));  // keeps the separate scale multiply (no fixed-point ucvtf)
     return f * 3.7252903e-09f;
 }
 
-static inline f32 Range689414(RandomContext689414* ctx, f32 lo, f32 hi) {
-    return Unit689414(Next689414(ctx)) * (hi - lo) + lo;
+static inline f32 Range(RandomContext* ctx, f32 lo, f32 hi) {
+    return Unit(Next(ctx)) * (hi - lo) + lo;
 }
 
-void PickAngles689414(AnglePicker689414* p, RandomContext689414* ctx);  // 0x7100689414
+void PickAngles(AnglePicker* p, RandomContext* ctx)
+    __asm__("_Z16PickAngles689414P17AnglePicker689414P19RandomContext689414");  // 0x7100689414
 
 // m: instruction scheduling of the LCG steps differs
 // 0x7100689414
-[[gnu::cold]] void PickAngles689414(AnglePicker689414* p, RandomContext689414* ctx) {
-    AngleTable689414* table = p->mTable;
+[[gnu::cold]] void PickAngles(AnglePicker* p, RandomContext* ctx) {
+    AngleTable* table = p->mTable;
     s32 count = table->mCount;
     if (count == 0)
         return;
     s32 index = (p->mIndex + 1) % count;
     p->mIndex = index;
-    AngleRange689414* e = &table->mEntries[index];
-    p->mTime = Range689414(ctx, e->mTLo, e->mTHi);
-    f32 x = Range689414(ctx, e->mXLo, e->mXHi);
-    if (Next689414(ctx) & 0x10000)
+    AngleRange* e = &table->mEntries[index];
+    p->mTime = Range(ctx, e->mTLo, e->mTHi);
+    f32 x = Range(ctx, e->mXLo, e->mXHi);
+    if (Next(ctx) & 0x10000)
         x = -x;
-    f32 y = Range689414(ctx, e->mYLo, e->mYHi);
-    if (Next689414(ctx) & 0x10000)
+    f32 y = Range(ctx, e->mYLo, e->mYHi);
+    if (Next(ctx) & 0x10000)
         y = -y;
     p->mAngleX = x * 0.017453292f;
     p->mAngleY = y * 0.017453292f;

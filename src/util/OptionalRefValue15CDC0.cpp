@@ -2,8 +2,8 @@
 // word and a u32; the engaged flag is at +0x28. Names are guesses.
 #include "util/RefCounted.h"
 
-extern u8 gRefValueBaseVtbl15CDC0[] __asm__("g_7101776380");  // --- 0x7101776380
-extern u8 gRefValueVtbl15CDC0[] __asm__("g_71017763C0");      // --- 0x71017763C0
+extern u8 gRefValueBaseVtbl[] __asm__("g_7101776380");  // --- 0x7101776380
+extern u8 gRefValueVtbl[] __asm__("g_71017763C0");      // --- 0x71017763C0
 
 struct OptRefValue15CDC0 {
     void (**mVtbl)(OptRefValue15CDC0*);  // 0x00, slot 0: destructor
@@ -33,12 +33,12 @@ struct OptRefValue15CDC0 {
             mUnk18 = o.mUnk18;
             mUnk20 = o.mUnk20;
         } else {  // warm 300
-            mVtbl = (void (**)(OptRefValue15CDC0*))gRefValueBaseVtbl15CDC0;  // warm 300
+            mVtbl = (void (**)(OptRefValue15CDC0*))gRefValueBaseVtbl;  // warm 300
             mPtr = o.mPtr;  // warm 300
             mOwner = o.mOwner;  // warm 300
             mOwner->AddRef();  // warm 300
             u64 v = o.mUnk18;  // warm 300
-            mVtbl = (void (**)(OptRefValue15CDC0*))gRefValueVtbl15CDC0;  // warm 300
+            mVtbl = (void (**)(OptRefValue15CDC0*))gRefValueVtbl;  // warm 300
             mUnk18 = v;  // warm 300
             mUnk20 = o.mUnk20;  // warm 300
             mEngaged = 1;  // warm 300

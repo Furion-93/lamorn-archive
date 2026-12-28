@@ -5,17 +5,17 @@
 
 NOCAPTURE AllocSize Fn_7100991830(AllocSize* acc, CInputStream& in) __asm__("Fn_7100991830");
 
-AllocSize Fn_7100991774(CInputStream& in) __asm__("Fn_7100991774");
+AllocSize MeasureProps991774(CInputStream& in) __asm__("Fn_7100991774");
 
 // 0x7100991774
-AllocSize Fn_7100991774(CInputStream& in) {  // hot 2
+AllocSize MeasureProps991774(CInputStream& in) {  // hot 2
     AllocSize acc = {1, 0};
 #pragma nounroll
     for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
         u32 id = in.ReadLong();  // count 4
         u16 size = in.ReadShort();  // count 4
         switch (id) {  // count 4
-        case 0x5DEDC36A:
+        case 0x5DEDC36A:  // AreaCompletionCounter.Areas
             acc = Fn_7100991830(&acc, in);  // count 4
             break;  // count 4
         default:

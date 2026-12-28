@@ -3,7 +3,7 @@
 // NotifyActiveA26084.cpp. Names are guesses.
 #include "types.h"
 
-struct Listener8AA314 {
+struct Listener {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Notify(void* source, bool active);  // vtable +0x10
@@ -14,7 +14,7 @@ struct Notifier8AA314 {
     u8 mKind;  // 0x1C, bits 3..7
     u8 unk1D[0x40 - 0x1D];
     u8 mSource[8];              // 0x40
-    Listener8AA314* mListener;  // 0x48
+    Listener* mListener;  // 0x48
     u8 unk50[0x2218 - 0x50];
     bool mFlagA;  // 0x2218
     bool mFlagB;  // 0x2219

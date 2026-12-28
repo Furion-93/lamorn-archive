@@ -5,33 +5,34 @@
 
 extern u8 g_71018016B0[] __asm__("g_71018016B0");  // 0x71018016B0, vtable
 
-struct IdShared636E90;
-void ConstructIdShared636E90(IdShared636E90* p) __asm__("_ZN14IdShared57370CC1Ev");  // 0x710057370C
-struct CountedNamedValue5736C8;
-void InitCountedNamedValue5736C8(CountedNamedValue5736C8* p);  // 0x71005736C8
+struct IdShared;
+void ConstructIdShared(IdShared* p) __asm__("_ZN14IdShared57370CC1Ev");  // 0x710057370C
+struct CountedNamedValue;
+void InitCountedNamedValue(CountedNamedValue* p)
+    __asm__("_Z27InitCountedNamedValue5736C8P23CountedNamedValue5736C8");  // 0x71005736C8
 struct ValueRange;
 void ResetValueRange(ValueRange* r) __asm__("Fn_7100226710");  // 0x7100226710
 
-struct Range636E90 {
+struct Range {
     alignas(8) u8 mBytes[0x30];
-    Range636E90() { ResetValueRange((ValueRange*)this); }
+    Range() { ResetValueRange((ValueRange*)this); }
 };
-struct IdSharedSlot636E90 {
+struct IdSharedSlot {
     alignas(8) u8 mBytes[0x38];
-    IdSharedSlot636E90() { ConstructIdShared636E90((IdShared636E90*)this); }
+    IdSharedSlot() { ConstructIdShared((IdShared*)this); }
 };
-struct ValueSlot636E90 {
+struct ValueSlot {
     alignas(8) u8 mBytes[0x50];
-    ValueSlot636E90() { InitCountedNamedValue5736C8((CountedNamedValue5736C8*)this); }
+    ValueSlot() { InitCountedNamedValue((CountedNamedValue*)this); }
 };
 
 struct Ranges636E90 {
-    const void* mVtbl;            // 0x00
-    IdSharedSlot636E90 mIdShared; // 0x08
-    ValueSlot636E90 mValue;       // 0x40
-    Range636E90 mRangeA;          // 0x90
-    Range636E90 mRangeB;          // 0xC0
-    Range636E90 mRangeC;          // 0xF0
+    const void* mVtbl;       // 0x00
+    IdSharedSlot mIdShared;  // 0x08
+    ValueSlot mValue;        // 0x40
+    Range mRangeA;           // 0x90
+    Range mRangeB;           // 0xC0
+    Range mRangeC;           // 0xF0
 
     Ranges636E90();  // 0x7100636E90
 };

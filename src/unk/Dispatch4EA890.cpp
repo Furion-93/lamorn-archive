@@ -2,12 +2,12 @@
 // the flag at +0x1C4 is set) or resetting the part with 12 (when its kind is 6). Names are guesses.
 #include "types.h"
 
-struct Part4EA890;
-struct GrowArray4EA890;
+struct Part;
+struct GrowArray;
 
-void Handle4EA98C(Part4EA890* part, void* arg) __asm__("Fn_71004EA98C");
-void GrowBy4EAE90(GrowArray4EA890* a, u64 n) __asm__("Fn_71004EAE90");
-void Reset4EAF80(Part4EA890* part, u32 kind) __asm__("Fn_71004EAF80");
+void Handle4EA98C(Part* part, void* arg) __asm__("Fn_71004EA98C");
+void GrowBy4EAE90(GrowArray* a, u64 n) __asm__("Fn_71004EAE90");
+void Reset4EAF80(Part* part, u32 kind) __asm__("Fn_71004EAF80");
 
 struct Obj4EA890 {
     u8 _000[0x1C0];
@@ -25,10 +25,10 @@ struct Obj4EA890 {
 
 // 0x71004EA890
 void Obj4EA890::Dispatch(void* arg) {  // hot 10000
-    Part4EA890* part = (Part4EA890*)&mKind;
+    Part* part = (Part*)&mKind;
     if (mGrow) {
         Array* a = &mArray;  // cold
-        GrowBy4EAE90((GrowArray4EA890*)a, 1);  // cold
+        GrowBy4EAE90((GrowArray*)a, 1);  // cold
         a->mCursor = a->mData;  // cold
     } else if (mKind == 6) {
         Reset4EAF80(part, 12);  // cold

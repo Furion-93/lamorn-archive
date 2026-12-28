@@ -2,12 +2,12 @@
 // capacity from AllocTagged, "uint8") followed by a word. Names are guesses.
 #include "memory/Alloc.h"
 
-struct FloatArray9757F0 {
+struct FloatArray {
     s32 mCount;     // 0x00
     s32 mCapacity;  // 0x04
     f32* mData;     // 0x08
 
-    FloatArray9757F0(const FloatArray9757F0& o)
+    FloatArray(const FloatArray& o)
         : mCount(o.mCount), mCapacity(o.mCapacity), mData(nullptr) {
         if (o.mCount == 0)  // count 1000
             if (o.mCapacity == 0)  // count 1000
@@ -26,8 +26,8 @@ struct FloatArray9757F0 {
 };
 
 struct Curve9757F0 {
-    FloatArray9757F0 mValues;  // 0x00
-    u32 mMode;                 // 0x10
+    FloatArray mValues;  // 0x00
+    u32 mMode;           // 0x10
 
     Curve9757F0(const Curve9757F0& o);  // 0x71009757F0
 };
@@ -35,5 +35,5 @@ struct Curve9757F0 {
 // M: the original ors count with capacity in the other operand order (as in Pair16ArrayCopy78BC88)
 // 0x71009757F0
 Curve9757F0::Curve9757F0(const Curve9757F0& o)
-    : mValues(o.mValues),  // inline FloatArray9757F0
+    : mValues(o.mValues),  // inline FloatArray
       mMode(o.mMode) {}

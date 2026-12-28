@@ -24,6 +24,9 @@
 #include "nn/oe.h"
 #include "nn/settings.h"
 #include "nvn/nvn_port.h"
+#include "port/BikeLog.h"
+#include "port/Challenges.h"
+#include "port/BikeRadio.h"
 #include "port/Message.h"
 #include "port/PcMenu.h"
 #include "port/Port.h"
@@ -51,6 +54,15 @@ GAME u64 Fn_710018B4E0(u8* text, u8* world);                                    
 GAME u64 __wrap__ZN20CBoolSwitchComponent13HandleMessageEP12StateContextP7Message(u8* self, u8* world, u8* message, float f);
 GAME u64 __wrap__ZN16CSliderComponent13HandleMessageEP12StateContextP7Message(u8* self, u8* world, u8* message);
 GAME u32 MoveFocus(u8* item, u8* world, u64 handle) __asm__("_ZN9CMenuItem9MoveFocusEP12StateContext10ItemHandle");  // to the item noted in it
+// the game's options: found by an id, null: none; set; back to what the game starts with
+GAME u8* Fn_71008C83F8(u8* switches, const void* option);
+GAME float* Fn_71008C94EC(u8* options, const void* option);
+GAME u32* Fn_71008C851C(u8* choices, const void* option);
+GAME void _Z13SetBoolOptionP13OptionManagerPK8AssetRefb(u8* options, const void* option, u64 on);
+GAME void _Z14SetFloatOptionP13OptionManagerPK8AssetReff(u8* options, const void* option, float value);
+GAME void Fn_71008C84A4(u8* options, const void* option, const void* value);
+GAME void Fn_71008C834C(u8* options, const void* option);
+GAME void Fn_71008C93C4(u8* options, const void* option);
 GAME u8* PictureTable(u8* current) __asm__("_Z9Get18BB00P9Obj18BB00");
 GAME u32* PictureRedirect(u8* map, int key) __asm__("_ZN15SortedMapE28DDC4FindEi");
 }
@@ -92,17 +104,84 @@ struct PageSet {
     const char* name;
     u32 show, input, list, go;
     int first;  // the page of the list of categories; the categories follow
+    bool late = false;  // the scene shows the page and gives it input at once: the page waits by itself
     int current = 0, count = 0, want = -1, inputWait = 0, lost = 0;
     bool busy = false;
+    bool giving = false;  // it has waited
     i64 runs = 0;
     Ref shows[kPages + 1], inputs[kPages + 1], lists[kPages + 1];
 
-    int Parent() const { return current > first ? first : current == first ? first - 1 : -1; }
-    int Category() const { return current > first ? current - first - 1 : -1; }  // -1: not on one of ours
+    int Parent() const { return current > first ? first + 1 + (late ? -1 : ParentOf(Category())) : current == first ? first - 1 : -1; }
+    int Category() const { return !late && current > first ? current - first - 1 : -1; }  // -1: not on one of ours
+    const std::vector<Entry>* Entries() const;                                            // the rows of the page; null: a list of categories
 };
 PageSet gTitle{"title", kShowTitle, 0, kListTitle, kGoTitle, 1};
 PageSet gPause{"pause", kShowPause, kInputPause, kListPause, kGoPause, 0};
+PageSet gBike{"bike", kShowBike, kInputBike, kListBike, kGoBike, 0, true};
+const std::vector<Entry>* PageSet::Entries() const {
+    if (late) return current >= 0 && current < (int)BikePages().size() ? &BikePages()[(size_t)current] : nullptr;
+    const int c = Category();
+    return c >= 0 ? &Categories()[(size_t)c].entries : nullptr;
+}
 PageSet& Newest() { return gPause.runs > gTitle.runs ? gPause : gTitle; }
+
+// ============================================================================ the game's own options (settings::OfGame)
+
+struct OptionId {
+    u32 id;
+    u8 group[16];
+};
+#define OPTIONS {0xF5, 0x3F, 0x80, 0x57, 0x49, 0xF7, 0xE7, 0x4D, 0x99, 0x58, 0x73, 0xAE, 0xE9, 0x33, 0x4B, 0xB9}
+#define CHOICES {0x83, 0xB3, 0x4B, 0x56, 0xBC, 0xD0, 0x2D, 0x43, 0x87, 0x37, 0x90, 0xA8, 0x57, 0x1A, 0xA3, 0x7D}
+constexpr OptionId kControlType{0xAB97D381, {0xEC, 0x31, 0x87, 0x57, 0x75, 0x45, 0x99, 0x4A, 0x8A, 0xA1, 0xD2, 0x7A, 0x6B, 0x7B, 0xE0, 0xA0}};
+constexpr OptionId kDualStick{0xE503A8EA, CHOICES}, kPointer{0x50635B71, CHOICES};
+constexpr struct {
+    settings::Id id;
+    OptionId option;
+    float low = 0, high = 0;  // of a slider, as in the pause menu
+} kGameOptions[] = {
+    {settings::LookX, {0xC0D49EEC, OPTIONS}, 0.3f, 2}, {settings::LookY, {0xBC31F938, OPTIONS}, 0.3f, 2}, {settings::LookInvertX, {0x3759FB8E, OPTIONS}},
+    {settings::LookInvertY, {0xD2492D3F, OPTIONS}},    {settings::GyroAim, {0x9C1D2437, OPTIONS}},        {settings::LockX, {0x5C2DFC2E, OPTIONS}, 0.8f, 3},
+    {settings::LockY, {0xEDE8A57E, OPTIONS}, 0.8f, 3}, {settings::LockInvertX, {0xAD9E72FF, OPTIONS}},    {settings::LockInvertY, {0x46C85BA0, OPTIONS}},
+};
+u8* GameOptions(u8* world) {
+    u8* game = At<u8*>(world, 0x10);
+    u8* state = game ? At<u8*>(game, 8) : nullptr;
+    return state ? At<u8*>(state, 0x81C08) : nullptr;
+}
+void ReadOption(settings::Id id, u8* world) {
+    u8* options = settings::OfGame(id) ? GameOptions(world) : nullptr;
+    if (!options) return;
+    if (id == settings::ControlType) {
+        const u32* choice = Fn_71008C851C(options + 0x78, &kControlType);
+        if (choice) settings::Mirror(id, *choice == kPointer.id);
+    }
+    for (const auto& o : kGameOptions) {
+        if (o.id != id) continue;
+        if (o.high > 0) {
+            if (const float* v = Fn_71008C94EC(options, &o.option)) settings::Mirror(id, std::clamp((int)std::lround((*v - o.low) / (o.high - o.low) * 100), 0, 100));
+        } else if (const u8* v = Fn_71008C83F8(options + 0x28, &o.option)) {
+            settings::Mirror(id, *v != 0);
+        }
+    }
+}
+void WriteOption(settings::Id id, u8* world) {
+    u8* options = settings::OfGame(id) ? GameOptions(world) : nullptr;
+    if (!options) return;
+    const int value = settings::Value(id);
+    if (id == settings::ControlType) Fn_71008C84A4(options, &kControlType, value ? &kPointer : &kDualStick);
+    for (const auto& o : kGameOptions) {
+        if (o.id != id) continue;
+        if (o.high > 0) _Z14SetFloatOptionP13OptionManagerPK8AssetReff(options, &o.option, o.low + (o.high - o.low) * (float)value / 100);
+        else _Z13SetBoolOptionP13OptionManagerPK8AssetRefb(options, &o.option, value != 0);
+    }
+}
+void ResetOption(settings::Id id, u8* world) {  // the control type stays, as in the game
+    u8* options = GameOptions(world);
+    for (const auto& o : kGameOptions)
+        if (options && o.id == id) (o.high > 0 ? Fn_71008C93C4 : Fn_71008C834C)(options, &o.option);
+    ReadOption(id, world);
+}
 
 struct Control {  // the rows that show a value now: read again after a reset
     int id;
@@ -165,6 +244,10 @@ bool PageSwitch(PageSet& s, u8* self, u8* world, u8* message, float f) {
     if (s.input && id >= s.input && id < s.input + kPages + 1) {
         const int k = (int)(id - s.input);
         s.inputs[k].Set(self, world);
+        if (s.late && !s.giving) {
+            if (k == s.current) s.inputWait = 4;
+            return SwitchTo(self, world, message, f, false), true;
+        }
         SwitchTo(self, world, message, f, k == s.current);
         return true;
     }
@@ -191,44 +274,74 @@ void Go(PageSet& s, u8* world, int to) {  // also to the same page: off and on a
     settings::Touch();
 }
 
-void ResetCategory(int category) {
+void ResetCategory(int category, u8* world) {
     const auto& all = Categories();
     for (int c = 0; c < (int)all.size(); c++) {
         if (category >= 0 && c != category) continue;
         if (all[c].key == "Keys") settings::ResetKeys();
         for (const Entry& e : all[c].entries)
-            if (e.row == Row::Setting) settings::Reset((settings::Id)e.n);
+            if (e.row == Row::Setting && settings::OfGame((settings::Id)e.n)) {
+                if (category >= 0) ResetOption((settings::Id)e.n, world);  // "reset all" is for the settings of the PC version
+            } else if (e.row == Row::Setting) {
+                settings::Reset((settings::Id)e.n);
+            }
     }
 }
 
+// ---- the titles of the bike's radio: 24 at a time, and a row for the next ones
+size_t gFirstTitle = 0;
+unsigned gTitlesShown = 0;  // the version of the list the rows were shown for
+struct TitleRows {
+    std::vector<port::bikeradio::Listed> titles;  // of these rows
+    bool more;
+};
+TitleRows TitlesNow(unsigned* version = nullptr) {
+    std::vector<port::bikeradio::Listed> all = port::bikeradio::Titles(version);
+    constexpr size_t kMost = kTitleRows - 1;
+    if (gFirstTitle >= all.size()) gFirstTitle = 0;
+    const size_t end = std::min(all.size(), gFirstTitle + kMost);
+    return {{all.begin() + (std::ptrdiff_t)gFirstTitle, all.begin() + (std::ptrdiff_t)end}, all.size() > kMost};
+}
+[[gnu::noinline]] void PressTitle(int row) {
+    const TitleRows now = TitlesNow();
+    if (row < (int)now.titles.size()) port::bikeradio::Want((int)gFirstTitle + row);
+    else if (now.more) gFirstTitle += kTitleRows - 1, gBike.want = 1;
+}
+[[gnu::noinline]] bool TitleUsed(int row) {
+    const TitleRows now = TitlesNow(&gTitlesShown);
+    return row < std::max(1, (int)now.titles.size() + now.more);
+}
+
 // a message of our rows to the option component of the game: true if it was one
-bool OurOption(u8* message) {
+bool OurOption(u8* message, u8* world) {
     const u32 id = Id(message);
     u8* p = Payload(message);
     if (id >= kRow && id < kRow + settings::kIds) {
         const auto s = (settings::Id)(id - kRow);
         if (!p || gNudge) return true;
+        const int before = settings::Position(s);
         if (settings::Of(s).kind == settings::Kind::Switch) settings::SetPosition(s, At<u8>(p, 28) != 0);
         else if (const float v = At<float>(p, 28); v >= 0.9f) settings::SetPosition(s, (int)std::lround((v - 1) * 10));  // 0: before it has a value
         gTold[s] = settings::Position(s);
+        if (gTold[s] != before) WriteOption(s, world);
         return true;
     }
     if (id >= kBind && id < kBind + kBinds) {
         StartCapture((int)(id - kBind));
         return true;
     }
-    for (PageSet* s : {&gTitle, &gPause})
+    for (PageSet* s : {&gTitle, &gPause, &gBike})
         if (id >= s->go && id < s->go + kPages + 1) {
             s->want = (int)(id - s->go);
             return true;
         }
     if (id == kResetPage) {
         PageSet& s = Newest();
-        if (const int c = s.Category(); c >= 0) ResetCategory(c), s.want = s.current;
+        if (const int c = s.Category(); c >= 0) ResetCategory(c, world), s.want = s.current;
         return true;
     }
     if (id == kResetAll) {
-        ResetCategory(-1);
+        ResetCategory(-1, world);
         return true;
     }
     if (id >= kActionRow && id < kActionRow + kActions) {
@@ -239,6 +352,12 @@ bool OurOption(u8* message) {
             EditSeed();
         } else if (n == kNewSeedRow) {
             settings::NewSeed();
+        } else if (n >= kTitleRow) {
+            PressTitle(n - kTitleRow);
+        } else if (n == kTitlesRow) {
+            gFirstTitle = 0, gBike.want = 1;
+        } else if (n >= kDesignRow) {
+            return true;  // the scene opens the designs; the logbook is only there to be read
         } else if (n >= kListRow) {
             port::rando::Press(n - kListRow);
         } else if (n >= kLogRow) {
@@ -251,7 +370,7 @@ bool OurOption(u8* message) {
             gAsked[n] = Ms();
         } else if (n == kResetAllRow) {
             gAsked[n] = 0, gResetDone = Ms();
-            ResetCategory(-1);
+            ResetCategory(-1, world);
             Newest().want = Newest().current;
         } else {
             port::Quit(true);
@@ -283,6 +402,54 @@ void Button(std::u16string* o, int action, Device device) {
     else *o += u"[" + Fitted(NameOfButton(place, device, Language()), Language()) + u"]";
 }
 
+std::u16string TitleOf(const port::bikeradio::Piece& piece) {
+    std::u16string text = Fitted(piece.key ? std::string(Text(piece.key, Language())) + " " + std::to_string(piece.number) : piece.text, Language());
+    if (size_t n = 27; text.size() > 30) {  // a file's title can be long
+        if ((text[n - 1] & 0xFC00) == 0xD800) n--;  // not in the middle of a pair
+        text.resize(n), text += u"...";
+    }
+    return text;
+}
+std::string Number(double value, int digits, Lang lang) {
+    char text[32];
+    std::snprintf(text, sizeof(text), "%.*f", digits, value);
+    if (lang >= kDe && lang <= kNl)
+        for (char& c : text)
+            if (c == '.') c = ',';
+    return text;
+}
+std::u16string BikeValue(int n, Lang lang) {  // the page of the bike, except for the names that are texts of the game (LogSource)
+    if (n >= kTitleRow) {
+        const TitleRows now = TitlesNow();
+        const size_t row = (size_t)(n - kTitleRow);
+        return row < now.titles.size() && now.titles[row].now ? Fitted(Text("R_TitleNow", lang), lang) : u"";
+    }
+    const port::bikelog::Log log = port::bikelog::Now();
+    std::string s;
+    if (n == kTitlesRow) {
+        for (const auto& t : port::bikeradio::Titles(nullptr))
+            if (t.now) return TitleOf(t.piece);
+    } else if (n == kKmRow) {
+        s = log.metres < 1000 ? std::to_string(log.metres) + " m" : Number(log.metres / 1000.0, log.metres < 100000 ? 1 : 0, lang) + " km";
+    } else if (n == kTimeRow) {
+        const int minutes = (int)(log.seconds / 60);
+        s = minutes < 60 ? std::to_string(minutes) + " min" : std::to_string(minutes / 60) + " h " + std::to_string(minutes % 60) + " min";
+    } else if (n == kSpeedRow) {
+        s = Number(log.top * 3.6, 0, lang) + " km/h";
+    } else if (const int row = n - kDareRow; row >= 0 && row < kDareRows) {
+        namespace challenges = port::challenges;
+        const challenges::Records r = challenges::Now();
+        if (row < challenges::kCourses) {
+            if (r.best[row] > 0) s = challenges::Time(r.best[row]);
+            if (r.medal[row]) s += (s.empty() ? "" : " - ") + std::string(Text(challenges::kMedalNames[r.medal[row] - 1], lang));
+        } else if (const int value = row == kDareRows - 1 ? r.row : (int)(row == kDareRows - 2 ? r.drift : r.jump)) {
+            s = std::to_string(value) + (row == kDareRows - 1 ? "" : " m");
+        }
+        if (s.empty()) s = "-";
+    }
+    return Fitted(s, lang);
+}
+
 std::u16string Value(Row row, int n) {
     const Lang lang = Language();
     auto text = [&](const char* key) { return *key == '=' ? std::string(key + 1) : std::string(Text(key, lang)); };
@@ -303,6 +470,7 @@ std::u16string Value(Row row, int n) {
             return Fitted(s, lang);
         }
         if (n == kNewSeedRow) return u"";
+        if (n >= kDesignRow) return BikeValue(n, lang);
         if (n >= kLogRow) return u"";  // LogText, ListText
         if (n == kGoalsRow) return u"";
         if (n >= kProfileRow) return Fitted(port::profiles::RowText(n - kProfileRow), lang);
@@ -337,7 +505,7 @@ int ActionOfSign(u32 sign) {
     return -1;
 }
 // a picture number in a text -> the signs the game would draw (its table follows the controls the player chose)
-std::vector<u32> Signs(u8* world, int code) {
+[[gnu::noinline]] std::vector<u32> Signs(u8* world, int code) {
     static u8* good = nullptr;  // not every world has the table
     u8* t = PictureTable(world + 0x6F0480);
     if (t && At<u32>(t, 8) == 159) good = t;
@@ -447,8 +615,26 @@ LogPart LogRow(const std::string& key, int* row) {
     }
     return LogPart::None;
 }
+int TitleRowOf(const std::string& key) {  // the label of a row of the bike's titles
+    for (int n = 0; n < kTitleRows; n++)
+        if (key == LabelKey(TitleKey(n))) return n;
+    return -1;
+}
+std::string BikeSource(const std::string& key) {  // the page of the bike: names the game has a text for
+    const std::string design = "Menu_amiiboViola_Customization_0", title = "HUD_ViolaTrack0";
+    if (key == ValueKey(Row::Action, kDesignRow)) return port::bikelog::Design() < 0 ? "" : design + std::to_string(port::bikelog::Design());
+    if (key == ValueKey(Row::Action, kTitlesRow)) {
+        for (const auto& t : port::bikeradio::Titles(nullptr))
+            if (t.now && t.native >= 0) return title + std::to_string(t.native);
+    } else if (const int row = TitleRowOf(key); row >= 0) {
+        const TitleRows now = TitlesNow();
+        if (row < (int)now.titles.size() && now.titles[(size_t)row].native >= 0) return title + std::to_string(now.titles[(size_t)row].native);
+    }
+    return "";
+}
 std::string LogSource(const std::string& key) {  // the key of the game's text that belongs there
     int row;
+    if (const std::string s = BikeSource(key); !s.empty()) return s;
     const LogPart part = key.compare(0, 5, "Port_") ? LogPart::None : LogRow(key, &row);
     if (part == LogPart::None) return "";
     const port::radio::Said said = port::radio::Line(row);
@@ -501,6 +687,14 @@ bool ListText(const std::string& key, std::u16string* out) {
     return false;
 }
 
+void Upper(std::u16string* s) {
+    for (char16_t& c : *s)
+        if ((c >= 'a' && c <= 'z') || (c >= 0xE0 && c <= 0xF6) || (c >= 0xF8 && c <= 0xFC)) {
+            const char16_t up = (char16_t)(c - 32);
+            if (Fit(up, Language()) == up) c = up;
+        }
+}
+
 // changes the text the game looked up for a component; true: it depends on our state
 bool ChangeText(const std::string& key, const std::u16string& in, u8* world, std::u16string* out) {
     Row row;
@@ -510,6 +704,16 @@ bool ChangeText(const std::string& key, const std::u16string& in, u8* world, std
         return true;
     }
     if (ListText(key, out)) return true;
+    if (!BikeSource(key).empty()) return *out = in, true;
+    if (key == "HUD_ViolaSpeedLimitedArea") return *out = settings::Value(settings::BikeLimit) ? in : u"", true;
+    if (const int title = TitleRowOf(key); title >= 0) {
+        const TitleRows now = TitlesNow();
+        const bool none = now.titles.empty() && !title;
+        *out = title < (int)now.titles.size() ? TitleOf(now.titles[(size_t)title].piece)
+                                              : none ? Fitted(Text("R_TitleNone", Language()), Language())
+                                                     : title == (int)now.titles.size() && now.more ? Fitted(Text("R_TitleMore", Language()), Language()) : u"";
+        return true;
+    }
     if (ValueOf(key, &row, &n)) {
         *out = Value(row, n);
         return true;
@@ -529,12 +733,13 @@ bool ChangeText(const std::string& key, const std::u16string& in, u8* world, std
         *out = in;
         if (ours) {
             *out = Fitted(Text(Categories()[(size_t)category].key.c_str(), Language()), Language());
-            for (char16_t& c : *out)
-                if ((c >= 'a' && c <= 'z') || (c >= 0xE0 && c <= 0xF6) || (c >= 0xF8 && c <= 0xFC)) {
-                    const char16_t up = (char16_t)(c - 32);
-                    if (Fit(up, Language()) == up) c = up;
-                }
+            Upper(out);
         }
+        return true;
+    }
+    if (key == "MenuTitle_amiibo") {  // the page of the bike is there (Build.cpp)
+        *out = u"VI-O-LA";
+        if (gBike.current == 1 && Ms() - gBike.runs < 600) *out = Fitted(Text("BikeTitles", Language()), Language()), Upper(out);
         return true;
     }
     if (!key.compare(0, 20, "Menu_Options_Restore") && key.compare(20, 8, "Defaults") && category >= 0 && Ms() - Newest().runs < 3000) {
@@ -604,7 +809,7 @@ bool Place(u8* o, float* x, float* y) {
 
 // The pointer: the row under it gets the focus with the game's own function, so cursor, sound and description follow.
 // The menus are 16 x 9 units, the middle is 0, 0. Which kind of list it is shows in the distance of its rows.
-void MouseOnList(u8* list, u8* world, const std::vector<Entry>* entries) {  // entries: of the page, null: none of ours
+void MouseOnList(u8* list, u8* world, const std::vector<Entry>* entries, bool root) {  // entries: of the page, null: none of ours; root: no page before it
     if (Current() != kMouse) return;
     const Pointer p = Where();
     const int n = At<int>(list, 0xC8);
@@ -671,7 +876,7 @@ void MouseOnList(u8* list, u8* world, const std::vector<Entry>* entries) {  // e
         }
     }
     // the right half of the pause menu's options has the input: a click into the list on the left leads back to it
-    if (hit < 0 && options && view == 7 && p.x < it[0].x + left - 0.3f && p.y < 3) return SetHit(Hit::Back, p.moves);
+    if (hit < 0 && options && view == 7 && !root && p.x < it[0].x + left - 0.3f && p.y < 3) return SetHit(Hit::Back, p.moves);
     if (hit < 0 || !it[(size_t)hit].state) return;
     const Item& h = it[(size_t)hit];
     Hit what = Hit::Press;
@@ -690,16 +895,22 @@ void MouseOnList(u8* list, u8* world, const std::vector<Entry>* entries) {  // e
     MoveFocus(f, world, At<u32>(f, 0x18));
 }
 
-// Our lists are longer than the game's: a direction that is held goes on, 0.3 s after the press, a row every 0.08 s. The game's menu
-// items can do that, the flag is just off in these lists. Returns whether a row had the focus
-bool UpdateList(u8* list, u8* world, float seconds, bool ours) {
+// A long column: ours, the list of options on the left of the pause menu, the logbook
+bool LongColumn(u8* list) {
+    u8* data = At<u8*>(list, 0x30);
+    return data && At<int>(data, 8) == 0 && At<int>(list, 0xD8) >= 5;
+}
+// In long columns a direction that is held goes on, 0.3 s after the press, a row every 0.08 s. The game's menu items can do that, the flag is
+// just off in these lists. It stops at both ends, also where a new press leads on to the other end. And the game's lists that read no input for a
+// while after each step, which loses quick presses, read it at once. Returns whether a row had the focus
+bool UpdateList(u8* list, u8* world, float seconds, bool fast) {
     static struct {
         u32 row = 0;
         bool held = false;
         i64 at = 0;
     } last;
     u8* focus = nullptr;
-    if (ours)
+    if (fast)
         for (int i = 0, n = At<int>(list, 0xC8); i < n && !focus; i++)
             if (u8* o = Component(world, At<u32*>(list, 0xD0)[i]); o && At<int>(o, 0x80) == 4) focus = o;
     u8* data = focus ? At<u8*>(focus, 0x30) : nullptr;
@@ -712,10 +923,14 @@ bool UpdateList(u8* list, u8* world, float seconds, bool ours) {
     if (Ms() - last.at > 250) last.held = false;
     else if (row != before) last.held = wait > 0;  // a press moved the focus and gave the new row the delay
     else if (wait <= 0) last.held = false;
+    const u32* slots = At<u32*>(list, 0xE0);
+    if (row != before && (row == slots[0] || row == slots[At<int>(list, 0xD8) - 1])) last.held = false;
     last.row = row, last.at = Ms();
+    const float pause = At<float>(list, 0x100);
     const float delay = At<float>(data, 0x9C), repeat = At<float>(data, 0xA0);
     At<float>(data, 0x9C) = 0.30f, At<float>(data, 0xA0) = 0.08f, At<u8>(data, 0xA4) = last.held;
     __real__ZN15CListController4TickEP12StateContextf(list, world, seconds);
+    if (pause <= 0) At<float>(list, 0x100) = 0;  // the one after a step, not the one after opening
     At<float>(data, 0x9C) = delay, At<float>(data, 0xA0) = repeat, At<u8>(data, 0xA4) = 0;  // several rows share this block
     if (wait > 0 && At<float>(focus, 0xAC) == wait) last.held = false;                      // did not count down: let go
     return true;
@@ -724,15 +939,16 @@ bool UpdateList(u8* list, u8* world, float seconds, bool ours) {
 void AfterList(u8* list, u8* world, PageSet* set, bool focus) {
     UpdateTexts(world);
     if (!At<u8>(list, 0x105)) {  // takes no input (yet)
-        PageSet& s = gPause;
-        if (s.inputWait && s.current >= 0 && s.lists[s.current].Get(world) == list && !--s.inputWait)
-            SendSwitch(s.inputs[s.current].Get(world), world, s.input + (u32)s.current);
+        for (PageSet* s : {&gPause, &gBike})
+            if (s->inputWait && s->current >= 0 && s->lists[s->current].Get(world) == list && !--s->inputWait) {
+                s->giving = true;
+                SendSwitch(s->inputs[s->current].Get(world), world, s->input + (u32)s->current);
+                s->giving = false;
+            }
         return;
     }
     ListRuns();
-    const auto& all = Categories();
-    const int category = set ? set->Category() : -1;
-    MouseOnList(list, world, category >= 0 ? &all[(size_t)category].entries : nullptr);
+    MouseOnList(list, world, set ? set->Entries() : nullptr, set == &gBike && !gBike.current);
     if (!set) return;
     PageSet& s = *set;
     s.runs = Ms();
@@ -750,6 +966,11 @@ void AfterList(u8* list, u8* world, PageSet* set, bool focus) {
     // the row with the focus became unusable (the controller is gone): show the page again, its first usable row gets it
     s.lost = focus ? 0 : s.lost + 1;
     if (s.lost > 20 && s.want < 0) s.want = s.current, s.lost = 0;
+    if (&s == &gBike && s.current == 1 && s.want < 0) {  // the player's own music has been read, or a piece turned out not to play
+        unsigned version;
+        port::bikeradio::Titles(&version);
+        if (version != gTitlesShown) s.want = 1;
+    }
     const bool back = TakeBack();
     if (s.want >= 0) {
         const int to = s.want;
@@ -770,9 +991,11 @@ GAME u64 __wrap__ZN20CBoolSwitchComponent13HandleMessageEP12StateContextP7Messag
     const u32 id = Id(message);
     if (id >> 16 == 0x5043) {
         if (id == kResetAsk) return SwitchTo(self, world, message, f, gTitle.current == 0);
-        if (PageSwitch(gTitle, self, world, message, f) || PageSwitch(gPause, self, world, message, f)) return 0;
+        if (PageSwitch(gTitle, self, world, message, f) || PageSwitch(gPause, self, world, message, f) || PageSwitch(gBike, self, world, message, f)) return 0;
+        if (id >= kUse && id < kUse + kTitleRows) return SwitchTo(self, world, message, f, TitleUsed((int)(id - kUse)));
         if (id >= kGrey && id < kGrey + settings::kIds) {
             const int n = (int)(id - kGrey);
+            if (settings::OfGame((settings::Id)n)) ReadOption(settings::ControlType, world);  // decides about them
             PageSet* set = gTitle.shows[0].Get(world) ? &gTitle : &gPause;
             if (!gGrey[n].ref.Get(world) || gGrey[n].ref.object != self) gGrey[n].ref.Set(self, world);
             gGrey[n].set = set, gGrey[n].page = set->current, gGrey[n].on = settings::Enabled((settings::Id)n);
@@ -782,6 +1005,7 @@ GAME u64 __wrap__ZN20CBoolSwitchComponent13HandleMessageEP12StateContextP7Messag
         if (id >= kRow && id < kRow + settings::kIds && p) {  // the menu asks for the value: a normal answer with ours in it
             const int n = (int)(id - kRow);
             NoteControl(n, false, self, world);
+            ReadOption((settings::Id)n, world);
             gTold[n] = settings::Position((settings::Id)n);
             const u8 keep = At<u8>(p, 8);
             At<u8>(p, 8) = settings::Value((settings::Id)n) != 0;
@@ -800,6 +1024,7 @@ GAME u64 __wrap__ZN16CSliderComponent13HandleMessageEP12StateContextP7Message(u8
     if (id < kRow || id >= kRow + settings::kIds || !p) return __real__ZN16CSliderComponent13HandleMessageEP12StateContextP7Message(self, world, message);
     const auto s = (settings::Id)(id - kRow);
     NoteControl((int)s, true, self, world);
+    ReadOption(s, world);
     const float keep = At<float>(p, 8);
     const int position = settings::Position(s);
     gTold[s] = position;
@@ -830,7 +1055,7 @@ GAME u64 __wrap__ZN20CFloatValueComponent13HandleMessageEP12StateContextP7Messag
 }
 
 GAME u64 __wrap__ZN16COptionComponent13HandleMessageEP7MessageP12StateContext(u8* self, u8* world, u8* message) {
-    if (Id(message) >> 16 == 0x5043 && OurOption(message)) return 0;
+    if (Id(message) >> 16 == 0x5043 && OurOption(message, world)) return 0;
     return __real__ZN16COptionComponent13HandleMessageEP7MessageP12StateContext(self, world, message);
 }
 
@@ -842,7 +1067,7 @@ GAME u64 __wrap__ZN15CListController13HandleMessageEP12StateContextP7Message(u8*
         return 0;
     }
     if (id >= kSlotRow && id < kSlotRow + port::slots::kRows) return port::slots::RowFocused(self, world), 0;
-    for (PageSet* s : {&gTitle, &gPause})
+    for (PageSet* s : {&gTitle, &gPause, &gBike})
         if (id >= s->list && id < s->list + kPages + 1) {
             s->lists[id - s->list].Set(self, world);
             return 0;
@@ -854,10 +1079,10 @@ GAME u64 __wrap__ZN15CListController13HandleMessageEP12StateContextP7Message(u8*
 // sysv_abi function with cleanups (string, vector) that its assembler refuses.
 [[gnu::noinline]] static void Update(u8* list, u8* world, float seconds) {
     PageSet* set = nullptr;
-    for (PageSet* s : {&gTitle, &gPause})
+    for (PageSet* s : {&gTitle, &gPause, &gBike})
         if (s->current >= 0 && s->lists[s->current].Get(world) == list) set = s;
     port::slots::TickList(list, world);
-    const bool focus = UpdateList(list, world, seconds, set && At<u8>(list, 0x105));
+    const bool focus = UpdateList(list, world, seconds, At<u8>(list, 0x105) && (set || LongColumn(list)));
     AfterList(list, world, set, focus);
 }
 GAME void __wrap__ZN15CListController4TickEP12StateContextf(u8* list, u8* world, float seconds) {
@@ -883,6 +1108,24 @@ __wrap__Z10Init18B9B4P9Obj18B9B4Ph:
     jmp __real__Z10Init18B9B4P9Obj18B9B4Ph
 )");
 
+static void WriteText(u8* out, const std::u16string& text) {
+    Fn_710018F034(out, std::max<u64>(text.size(), At<u64>(out, 16)));  // copies the old text into the new storage
+    std::memcpy(At<char16_t*>(out, 0), text.c_str(), 2 * text.size() + 2);
+    At<u64>(out, 16) = text.size();
+}
+// The two places of the bike's radio without a title (port/BikeRadio.h). The display makes its text each time another title starts: a text with a
+// parameter, and the parameter is the key of the title.
+[[gnu::noinline]] static bool RadioTitle(const char* key, u8* parameter, u8* out) {
+    if (!parameter || std::strcmp(key, "GEN_SingleParam") || At<u64>(parameter, 0x38) != 16) return false;
+    const char* title = At<const char*>(parameter, 0x28);
+    if (!title || std::memcmp(title, "HUD_ViolaTrack0", 15) || (title[15] != '5' && title[15] != '6')) return false;
+    port::bikeradio::Piece piece;
+    if (!port::bikeradio::Playing(title[15] - '5', &piece)) return false;
+    const std::u16string text = TitleOf(piece);
+    WriteText(out, text);
+    return true;
+}
+
 [[gnu::noinline]] static u32 NewText(u32 r, u8* self, u8* out) {
     const char* name = At<const char*>(self, 0xD0);
     const u64 length = At<u64>(self, 0xE0), size = At<u64>(out, 16);
@@ -904,10 +1147,7 @@ __wrap__Z10Init18B9B4P9Obj18B9B4Ph:
         s->generation = g;
     }
     if (changed == in) return r;
-    Fn_710018F034(out, std::max<u64>(changed.size(), size));  // copies the old text into the new storage
-    char16_t* to = At<char16_t*>(out, 0);
-    std::memcpy(to, changed.c_str(), 2 * changed.size() + 2);
-    At<u64>(out, 16) = changed.size();
+    WriteText(out, changed);
     return r;
 }
 [[gnu::noinline]] static bool LogKeyOf(u8* self, char* key, size_t size) {  // a row of the radio log: the key of its message; one of ours (port/Message.h)
@@ -928,7 +1168,7 @@ GAME u32 __wrap_Fn_710018BDA8(u8* table, u64 key, u8* args, u64 a3, u8* out) {
     const u32 r = __real_Fn_710018BDA8(table, logged ? (u64)other : key, args, a3, out);
     if (!self || !Installed()) return r;
     tText = nullptr;  // only the text itself, not what its building looks up
-    return NewText(r, self, out);
+    return RadioTitle((const char*)key, args, out) ? r : NewText(r, self, out);
 }
 
 }  // extern "C"

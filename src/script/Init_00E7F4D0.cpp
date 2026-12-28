@@ -1,6 +1,6 @@
-// Static initializer: constant tables and ids of one translation unit.
-// Layout and order follow the original (tools/gen_init.py).
-#include "types.h"
+// Static initializer: the constants and ids of one source file.
+// Written by tools/gen_init.py, in the original's order.
+#include "InitTags.h"
 
 struct [[gnu::packed, gnu::aligned(4)]] Obj_7101876120 {
     u64 f_0;
@@ -29,11 +29,10 @@ struct [[gnu::packed, gnu::aligned(4)]] Obj_7101876140 {
     u64 f_78;
 };
 
+extern f32 g_7101876118, g_710187611C;
 extern Obj_7101876120 g_7101876120;  // 0x7101876120
 extern Obj_7101876130 g_7101876130;  // 0x7101876130
 extern Obj_7101876140 g_7101876140;  // 0x7101876140
-extern f32 g_7101876118;  // 0x7101876118
-extern f32 g_710187611C;  // 0x710187611C
 extern const u8 g_7101876050[];  // 0x7101876050
 extern const u8 g_7101876060[];  // 0x7101876060
 extern const u8 g_7101876070[];  // 0x7101876070
@@ -42,8 +41,8 @@ void Init_00E7F4D0() {  // 0x7100E7F4D0
     g_7101876130 = Obj_7101876130{0x3F800000, 0x3F8000003F800000};
     g_7101876140.f_0 = *(const u64*)(g_7101876050 + 0);
     g_7101876140.f_8 = *(const u64*)(g_7101876050 + 8);
-    g_7101876118 = 0.1745329201221466f;
-    g_710187611C = 0.0872664600610733f;
+    g_7101876118 = 0.17453292f;  // 10 degrees
+    g_710187611C = 0.0872664601f;  // 5 degrees
     g_7101876140.f_10 = *(const u64*)(g_7101876060 + 0);
     g_7101876140.f_18 = *(const u64*)(g_7101876060 + 8);
     g_7101876120 = Obj_7101876120{0x3F80000000000000, 0x3F8000003F800000};
@@ -60,4 +59,3 @@ void Init_00E7F4D0() {  // 0x7100E7F4D0
     g_7101876140.f_60 = *(const u64*)(((const u8*)&g_7101876130) + 0);
     g_7101876140.f_68 = *(const u64*)(((const u8*)&g_7101876130) + 8);
 }
-

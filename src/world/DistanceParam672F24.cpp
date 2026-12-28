@@ -27,24 +27,15 @@ f32 GetTargetDistance(NaniteArm* self, EntityWorld* world, const DistanceRange* 
         distance = self->mTargetDistance;  // cold
     } else {
         u32 handle = self->mOwnTarget;
-        EntityBase* target;
+        EntityEntry* table = world->mEntries;
         distance = 0.0f;
         if (handle == kNoHandle) {
-            EntityEntry* table = world->mEntries;
             EntityBase* targeting = table[self->mTargeting & 0x1FFFF].mEntity;
             targeting->GetTypeId();
             handle = ((Targeting*)targeting)->mTarget;
-            if (handle == kNoHandle)
-                goto done;
-            target = table[handle & 0x1FFFF].mEntity;
-            if (!target)
-                goto done;
-        } else {
-            target = world->mEntries[handle & 0x1FFFF].mEntity;  // cold
-            if (!target)                                         // cold
-                goto done;                                       // cold
         }
-        if (target->mHandle == handle && IsAlive(target)) {
+        EntityBase* target = handle != kNoHandle ? table[handle & 0x1FFFF].mEntity : nullptr;
+        if (target && target->mHandle == handle && IsAlive(target)) {
             AiEntity* entity = EntityOf(target);
             if (entity && IsActive(entity)) {
                 AiTransform* there = entity->mTransform;
@@ -54,7 +45,6 @@ f32 GetTargetDistance(NaniteArm* self, EntityWorld* world, const DistanceRange* 
                 distance = FastSqrt(dz * dz + dx * dx);
             }
         }
-    done:
         self->mTargetDistance = distance;
     }
     distance -= self->mProps->mReach;

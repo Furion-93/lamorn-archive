@@ -5,27 +5,27 @@
 
 inline void* operator new(size_t, void* where) noexcept { return where; }
 
-struct Result630CC0 {
+struct Result {
     u64 mData[32];
 };
 
-struct Vec630CC0 {
+struct Vec {
     u64 mXY;
     u32 mZ;
 };
 
-struct Entry630CC0 {
+struct Entry {
     u8 mOwned;  // 0x00
     u8 unk01[7];
     void* mData;  // 0x08
     u64 unk10;
 };
 
-struct Desc630CC0 {
-    ~Desc630CC0() {
+struct Desc {
+    ~Desc() {
         if (s32 n = mCount) {
-            Entry630CC0* e = mEntries;  // cold
-            for (s64 left = (s64)n * sizeof(Entry630CC0); left != 0; left -= sizeof(Entry630CC0), e++) {  // cold
+            Entry* e = mEntries;  // cold
+            for (s64 left = (s64)n * sizeof(Entry); left != 0; left -= sizeof(Entry), e++) {  // cold
                 if (e->mOwned)  // cold
                     HeapFreeCold(e->mData);  // inline HeapFreeCold
             }
@@ -38,7 +38,7 @@ struct Desc630CC0 {
     u32 mPad0C;
     s32 mCount;   // 0x10
     u32 mPad14;
-    Entry630CC0* mEntries;  // 0x18
+    Entry* mEntries;  // 0x18
     u64 mXY;      // 0x20
     u32 mZ;       // 0x28
     u8 mFlag;     // 0x2C
@@ -51,13 +51,13 @@ struct Desc630CC0 {
     u32 mUnk60;   // 0x60
 };
 
-Result630CC0 Build630E0C(Desc630CC0* desc, u8* status) __asm__("Fn_7100630E0C");
+Result Build(Desc* desc, u8* status) __asm__("Fn_7100630E0C");
 
-void BuildWithDesc630CC0(Result630CC0* out, u32 id, const Vec630CC0* pos) __asm__("Fn_7100630CC0");
+void BuildWithDesc(Result* out, u32 id, const Vec* pos) __asm__("Fn_7100630CC0");
 
 // 0x7100630CC0
-void BuildWithDesc630CC0(Result630CC0* out, u32 id, const Vec630CC0* pos) {  // hot 100000
-    Desc630CC0 desc;
+void BuildWithDesc(Result* out, u32 id, const Vec* pos) {  // hot 100000
+    Desc desc;
     u8 status;
     desc.mKind = 2;
     desc.mId = id;
@@ -75,5 +75,5 @@ void BuildWithDesc630CC0(Result630CC0* out, u32 id, const Vec630CC0* pos) {  // 
     desc.mUnk50 = 0x4180000000000000;
     desc.mUnk58 = 0x100000000;
     desc.mUnk60 = 0;
-    new (out) Result630CC0(Build630E0C(&desc, &status));
+    new (out) Result(Build(&desc, &status));
 }

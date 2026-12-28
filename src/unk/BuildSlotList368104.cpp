@@ -14,7 +14,8 @@ struct PodElemArray {
     PodElem<Size>* mData;
 };
 
-void ReservePodElems3682AC(PodElemArray<0x14>* a, u64 count);  // 0x71003682AC
+void ReservePodElems(PodElemArray<0x14>* a, u64 count)
+    __asm__("_Z21ReservePodElems3682ACP12PodElemArrayILm20EEm");  // 0x71003682AC
 
 struct SlotItem {
     u8 unk00[0x1C];
@@ -67,7 +68,7 @@ void SlotList::Rebuild() {  // hot
 #pragma nounroll
         for (SlotItem *it = g->mItems, *ie = it + g->mItemCount; it != ie; ++it)
             total += it->mSlotCount;
-    ReservePodElems3682AC(&mRecords, total);
+    ReservePodElems(&mRecords, total);
     mRecords.mCount = 0;
     set = mSource->mSet;
     s32 gi = 0;
@@ -78,7 +79,7 @@ void SlotList::Rebuild() {  // hot
                 f32 w = it->mWeight;
                 s32 count = mRecords.mCount;
                 if (count >= mRecords.mCapacity) {
-                    ReservePodElems3682AC(&mRecords, mRecords.mCapacity == 0 ? 4 : mRecords.mCapacity * 2);  // cold
+                    ReservePodElems(&mRecords, mRecords.mCapacity == 0 ? 4 : mRecords.mCapacity * 2);  // cold
                     count = mRecords.mCount;  // cold
                 }
                 mRecords.mCount = count + 1;

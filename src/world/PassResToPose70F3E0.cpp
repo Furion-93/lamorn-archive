@@ -51,23 +51,20 @@ struct BodyFilterOwner {
     TSharedPtr<Res56B2AC> mPending;  // 0xD0
 };
 
+[[gnu::always_inline]] inline CharacterComponent* FindCharacter(World* world, u32 handle) {
+    if (handle == 0xFFFFFFFF)
+        return nullptr;
+    CharacterComponent* character = world->mSlots[handle & 0x1FFFF].mComponent;
+    if (!character || character->mId != handle || (character->mFlags & 6) != 2)
+        return nullptr;
+    return character->TypeId() == 0x21C57D2B ? character : nullptr;
+}
+
 void GiveFilterToBody(BodyFilterOwner* self, World* world) __asm__("fn_710070F3E0");
 
 // 0x710070F3E0
 void GiveFilterToBody(BodyFilterOwner* self, World* world) {  // hot
-    u32 handle = self->mCharacter;
-    CharacterComponent* character;
-    if (handle == 0xFFFFFFFF)
-        goto none;
-    character = world->mSlots[handle & 0x1FFFF].mComponent;
-    if (!character || character->mId != handle || (character->mFlags & 6) != 2)
-        goto none;
-    if (character->TypeId() != 0x21C57D2B)
-        goto none;
-    goto found;
-none:
-    character = nullptr;  // cold
-found:
+    CharacterComponent* character = FindCharacter(world, self->mCharacter);
     Physics* physics = world->mPhysics;
     if (physics == nullptr)
         return;

@@ -14,14 +14,22 @@ EntityBase* FindEntity35F740(const ParamSet& params, EntityWorld* world);  // 0x
 EntityBase* FindEntity675928(const ParamSet& params, EntityWorld* world);  // 0x7100675928
 EntityBase* FindEntity5D6444(const ParamSet& params, EntityWorld* world);  // 0x71005D6444
 EntityBase* FindEntity5835A0(const ParamSet& params, EntityWorld* world);  // 0x71005835A0
-EntityBase* FindEntity71439C(const ParamSet* params, EntityWorld* world) __asm__("_Z16FindEntity71439CRK8ParamSetP11EntityWorld");  // 0x710071439C
-EntityBase* FindEntity6877DC(const ParamSet* params, EntityWorld* world) __asm__("_Z16FindEntity6877DCRK8ParamSetP11EntityWorld");  // 0x71006877DC
-EntityBase* FindEntity67E474(const ParamSet* params, EntityWorld* world) __asm__("_Z16FindEntity67E474RK8ParamSetP11EntityWorld");  // 0x710067E474
-EntityBase* FindEntity67E060(const ParamSet* params, EntityWorld* world) __asm__("_Z16FindEntity67E060RK8ParamSetP11EntityWorld");  // 0x710067E060
-EntityBase* FindEntity638300(const ParamSet* params, EntityWorld* world) __asm__("_Z16FindEntity638300RK8ParamSetP11EntityWorld");  // 0x7100638300
-EntityBase* FindEntity5F04C8(const ParamSet* params, EntityWorld* world) __asm__("_Z16FindEntity5F04C8RK8ParamSetP11EntityWorld");  // 0x71005F04C8
-EntityBase* FindEntity51CEC0(const ParamSet* params, EntityWorld* world) __asm__("_Z16FindEntity51CEC0RK8ParamSetP11EntityWorld");  // 0x710051CEC0
-EntityBase* FindEntity360C68(const ParamSet* params, EntityWorld* world) __asm__("_Z16FindEntity360C68RK8ParamSetP11EntityWorld");  // 0x7100360C68
+EntityBase* FindEntity71439C(const ParamSet* params, EntityWorld* world)
+    __asm__("_Z16FindEntity71439CRK8ParamSetP11EntityWorld");  // 0x710071439C
+EntityBase* FindEntity6877DC(const ParamSet* params, EntityWorld* world)
+    __asm__("_Z16FindEntity6877DCRK8ParamSetP11EntityWorld");  // 0x71006877DC
+EntityBase* FindEntity67E474(const ParamSet* params, EntityWorld* world)
+    __asm__("_Z16FindEntity67E474RK8ParamSetP11EntityWorld");  // 0x710067E474
+EntityBase* FindEntity67E060(const ParamSet* params, EntityWorld* world)
+    __asm__("_Z16FindEntity67E060RK8ParamSetP11EntityWorld");  // 0x710067E060
+EntityBase* FindEntity638300(const ParamSet* params, EntityWorld* world)
+    __asm__("_Z16FindEntity638300RK8ParamSetP11EntityWorld");  // 0x7100638300
+EntityBase* FindEntity5F04C8(const ParamSet* params, EntityWorld* world)
+    __asm__("_Z16FindEntity5F04C8RK8ParamSetP11EntityWorld");  // 0x71005F04C8
+EntityBase* FindEntity51CEC0(const ParamSet* params, EntityWorld* world)
+    __asm__("_Z16FindEntity51CEC0RK8ParamSetP11EntityWorld");  // 0x710051CEC0
+EntityBase* FindEntity360C68(const ParamSet* params, EntityWorld* world)
+    __asm__("_Z16FindEntity360C68RK8ParamSetP11EntityWorld");  // 0x7100360C68
 EntityBase* FindEntity711580(const ParamSet& params, EntityWorld* world);  // 0x7100711580
 EntityBase* FindEntity5FB7BC(const ParamSet& params, EntityWorld* world);  // 0x71005FB7BC
 EntityBase* FindEntity4758B0(const ParamSet& params, EntityWorld* world);  // 0x71004758B0
@@ -157,10 +165,11 @@ EntityBase* FindEntity4758B0(const ParamSet& params, EntityWorld* world) {  // h
 }
 
 // the type asked once
-EntityBase* FindEntityOnce8368A0(const ParamSet* params, EntityWorld* world) __asm__("_Z20FindEntityOnce8368A0RK8ParamSetP11EntityWorld");  // 0x71008368A0
+EntityBase* FindEntityOnce(const ParamSet* params, EntityWorld* world)
+    __asm__("_Z20FindEntityOnce8368A0RK8ParamSetP11EntityWorld");  // 0x71008368A0
 
 // 0x71008368A0
-EntityBase* FindEntityOnce8368A0(const ParamSet* params, EntityWorld* world) {  // hot
+EntityBase* FindEntityOnce(const ParamSet* params, EntityWorld* world) {  // hot
     return ParamTypedEntity<0x4F1C9890>(params, world);  // inline ParamTypedEntity
 }
 

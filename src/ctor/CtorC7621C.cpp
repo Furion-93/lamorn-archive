@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "unk/ParamSet.h"
 #include "game/EntityLookup.h"
 #include "util/RawMemory.h"
 
@@ -14,83 +15,21 @@ struct ObjC7621C {
     u64 mUnkA8;  // 0xA8
 };
 
-u64 GetC7621C(ObjC7621C* self, u8* a1);
+void GetC7621C(ObjC7621C* self, u8* a1) __asm__("_Z9GetC7621CP9ObjC7621CPh");
 
 // 0x7100C7621C
-u64 GetC7621C(ObjC7621C* self, u8* a1) {
-    u64 v0 = self->mUnkA8;
-    u64 r0 = ((u64 (*)(u64))(At<u64>(At<u8*>((void*)v0, 0), 0x38)))(v0);
-    if ((u32)r0 != 0) {
-        return r0;  // cold
-    } else {
-        u32 v4 = At<u32>((u8*)self->mUnk08, 0x188);
-        u32 t0 = (u32)(1 << (v4 & 31));
-        u32 t1 = (u32)(t0 & 0x2Cu);
-        if ((v4 <= 5) ? t1 == 0 : 1) {
-            return r0;  // cold
-        } else {
-            u32 v5 = self->mUnk84;
-            u64 m29;
-            u64 m31;
-            if ((u32)(v5 + 1) == 0) {
-                m29 = r0;  // cold
-                m31 = 0;  // cold
-            } else {
-                u64 t2 = (u32)v5 & 0x1FFFFu;
-                u8* t3 = (u8*)((u64)((Stride<16>*)(u64)a1 + t2));
-                u8* t4 = (u8*)((u64)(t3) + 0x570160ull);
-                u64 v6 = At<u64>(t4, 0);
-                u64 m21;
-                u64 m23;
-                if (v6 == 0) {
-                    m21 = r0;  // cold
-                    m23 = 0;  // cold
-                } else {
-                    u32 v7 = At<u32>((void*)v6, 0x18);
-                    u64 m13;
-                    u64 m15;
-                    if (v7 != v5) {
-                        m13 = r0;  // cold
-                        m15 = 0;  // cold
-                    } else {
-                        u32 t5 = (u32)(((u32)At<u8>((void*)v6, 0x1C)) & 6);
-                        u64 m5;
-                        u64 m7;
-                        if (t5 != 2) {
-                            m5 = r0;  // cold
-                            m7 = 0;  // cold
-                        } else {
-                            u64 r1 = ((u64 (*)(u64))(At<u64>(At<u8*>((void*)v6, 0), 0x10)))(v6);
-                            u64 m0;
-                            if ((u32)r1 != 0x21C57D2Bu) {
-                                m0 = 0;  // cold
-                            } else {
-                                m0 = v6;
-                            }
-                            m5 = r1;
-                            m7 = m0;
-                        }
-                        m13 = m5;
-                        m15 = m7;
-                    }
-                    m21 = m13;
-                    m23 = m15;
-                }
-                m29 = m21;
-                m31 = m23;
-            }
-            u8* t6 = (u8*)((u64)(a1) + 0x6F02B8ull);
-            u64 v11 = At<u64>(t6, 0);
-            if (v11 == 0) {
-                return m29;  // cold
-            } else {
-                u32* rec0 = FindRecord((RecordTable*)v11, At<u32>((void*)m31, 0x140));
-                if (!rec0) {
-                    return m29;  // cold
-                } else {
-                    return Fn_7100944AF8(self, (u64)rec0);
-                }
-            }
-        }
-    }
+void GetC7621C(ObjC7621C* self, u8* a1) {  // hot
+    u64 state = self->mUnkA8;
+    if ((u32)((u64 (*)(u64))VtableEntry(state, 0x38))(state) != 0)
+        return;
+    u32 kind = At<u32>((u8*)self->mUnk08, 0x188);
+    if (kind != 2 && kind != 3 && kind != 5)
+        return;
+    EntityBase* e = FindTypedEntityOnce((EntityWorld*)a1, self->mUnk84, 0x21C57D2B);
+    RecordTable* table = At<RecordTable*>(a1, 0x6F02B8);
+    if (!table)
+        return;
+    u32* record = FindRecord(table, At<u32>(e, 0x140));
+    if (record)
+        Fn_7100944AF8(self, (u64)record);
 }

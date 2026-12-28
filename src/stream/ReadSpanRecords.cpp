@@ -1,126 +1,94 @@
-// Loader for an array of 32-byte records (count, then per record 8 u32 and 4 bytes): the array is
-// grown once for all of them, every record is appended. The 8th word is stored as a 16-bit length
-// relative to the 7th; of the 4 bytes only the first is kept. Names are guesses.
+// Reads lists of fixed records and appends them to an array, which gets room for all of them first. What the
+// records are is not known. Names are guesses.
 #include "game/InputStream.h"
 #include "util/Heap.h"
 #include "memory/Alloc.h"
 
-template <u64 Size>
-struct PodElem {
-    u8 mBytes[Size];
+template <class T>
+struct RecordArray {
+    s32 mCount;     // 0x00
+    s32 mCapacity;  // 0x04
+    T* mData;       // 0x08
 };
-
-template <u64 Size>
-struct PodElemArray {
-    s32 mCount;
-    s32 mCapacity;
-    PodElem<Size>* mData;
-};
-
-void ReservePodElems70D360(PodElemArray<0x20>* a, u64 count);  // 0x710070D360
 
 struct SpanRecord {
-    u32 mWords[7];  // 0x00
-    u16 mLength;    // 0x1C, word 8 - word 7
-    u16 mFlag;      // 0x1E
+    u32 mWords[6];  // 0x00
+    u32 mStart;     // 0x18
+    u16 mLength;    // 0x1C, the file has the end instead
+    u16 mUnk1E;     // 0x1E
 };
 static_assert(sizeof(SpanRecord) == 0x20);
 
-void ReadSpanRecords(PodElemArray<0x20>* a, CInputStream& in);  // 0x710046B5AC
-
-// 0x710046B5AC
-void ReadSpanRecords(PodElemArray<0x20>* a, CInputStream& in) {
-    s32 n = in.ReadLongInline();  // inline ReadLongInline
-    u32 need = a->mCount + n;
-    if ((u32)a->mCapacity < need) {
-        PodElem<0x20>* data = (PodElem<0x20>*)operator new[]((u64)(s64)(s32)need * 0x20, "NA(0)", nullptr);
-        PodElem<0x20>* src = a->mData;
-        if (a->mCount != 0) {
-            PodElem<0x20>* dst = data;
-#pragma clang loop unroll(disable)
-            for (s64 left = (s64)a->mCount * 0x20; left != 0; left -= 0x20)
-                *dst++ = *src++;
-            src = a->mData;
-        }
-        HeapFree(src);
-        a->mData = data;
-        a->mCapacity = need;
-    }
-    for (s32 k = 0; k < n; k++) {
-        u32 w0 = in.ReadLongInline();  // inline ReadLongInline
-        u32 w1 = in.ReadLongInline();  // inline ReadLongInline
-        u32 w2 = in.ReadLongInline();  // inline ReadLongInline
-        u32 w3 = in.ReadLongInline();  // inline ReadLongInline
-        u32 w4 = in.ReadLongInline();  // inline ReadLongInline
-        u32 w5 = in.ReadLongInline();  // inline ReadLongInline
-        u32 w6 = in.ReadLongInline();  // inline ReadLongInline
-        u16 end = in.ReadLongInline();  // inline ReadLongInline
-        u16 flag = in.ReadByteInline();  // inline ReadByteInline
-        in.ReadByteInline();  // inline ReadByteInline
-        in.ReadByteInline();  // inline ReadByteInline
-        in.ReadByteInline();  // inline ReadByteInline
-        s32 i = a->mCount;
-        if (a->mCapacity <= i) {
-            ReservePodElems70D360(a, a->mCapacity != 0 ? a->mCapacity * 2 : 4);
-            i = a->mCount;
-        }
-        a->mCount = i + 1;
-        SpanRecord* r = (SpanRecord*)&a->mData[i];
-        r->mWords[0] = w0;
-        r->mWords[1] = w1;
-        r->mWords[2] = w2;
-        r->mWords[3] = w3;
-        r->mWords[4] = w4;
-        r->mWords[5] = w5;
-        r->mWords[6] = w6;
-        r->mLength = end - (u16)w6;
-        r->mFlag = flag;
-    }
-}
-
-// The same for records of five words (0x14 bytes).
-void ReservePodElems2E73B8(PodElemArray<0x14>* a, u64 count);  // 0x71002E73B8
-void ReadWordRecords5(PodElemArray<0x14>* a, CInputStream& in);  // 0x71002E6AB4
-
-struct WordRecord5 {
+struct WordRecord {
     u32 mWords[5];
 };
 
-// 0x71002E6AB4
-void ReadWordRecords5(PodElemArray<0x14>* a, CInputStream& in) {
-    s32 n = in.ReadLongInline();  // inline ReadLongInline
-    s64 total = (s64)a->mCount + (s64)n;
-    if ((u32)a->mCapacity < (u32)total) {
-        PodElem<0x14>* data = (PodElem<0x14>*)operator new[](total * 0x14, "NA(0)", nullptr);
-        PodElem<0x14>* src = a->mData;
-        if (a->mCount != 0) {
-            PodElem<0x14>* end = src + a->mCount;
-            PodElem<0x14>* dst = data;
-            for (; src != end; src++, dst++)
-                *dst = *src;
-            src = a->mData;
-        }
-        HeapFree(src);
-        a->mData = data;
-        a->mCapacity = (u32)total;
+void ReserveSpanRecords(RecordArray<SpanRecord>* array,
+                        u64 capacity) __asm__("_Z21ReservePodElems70D360P12PodElemArrayILm32EEm");  // 0x710070D360
+void ReserveWordRecords(RecordArray<WordRecord>* array,
+                        u64 capacity) __asm__("_Z21ReservePodElems2E73B8P12PodElemArrayILm20EEm");  // 0x71002E73B8
+
+void ReadSpanRecords(RecordArray<SpanRecord>* array, CInputStream& in)
+    __asm__("_Z15ReadSpanRecordsP12PodElemArrayILm32EER12CInputStream");  // 0x710046B5AC
+void ReadWordRecords(RecordArray<WordRecord>* array, CInputStream& in)
+    __asm__("_Z16ReadWordRecords5P12PodElemArrayILm20EER12CInputStream");  // 0x71002E6AB4
+
+template <class T>
+[[gnu::always_inline]] static inline void ReserveInline(RecordArray<T>* array, s32 capacity) {
+    if ((u32)array->mCapacity >= (u32)capacity)
+        return;
+    T* data = (T*)operator new[]((s64)capacity * sizeof(T), "NA(0)", nullptr);
+    T* old = array->mData;
+    if (array->mCount != 0) {
+        T* to = data;
+#pragma clang loop unroll(disable)
+        for (T *from = old, *end = old + array->mCount; from != end; from++, to++)
+            *to = *from;
+        old = array->mData;
     }
-    for (s32 k = 0; k < n; k++) {
-        u32 w0 = in.ReadLongInline();  // inline ReadLongInline
-        u32 w1 = in.ReadLongInline();  // inline ReadLongInline
-        u32 w2 = in.ReadLongInline();  // inline ReadLongInline
-        u32 w3 = in.ReadLongInline();  // inline ReadLongInline
-        u32 w4 = in.ReadLongInline();  // inline ReadLongInline
-        s32 i = a->mCount;
-        if (a->mCapacity <= i) {
-            ReservePodElems2E73B8(a, a->mCapacity != 0 ? a->mCapacity * 2 : 4);
-            i = a->mCount;
-        }
-        a->mCount = i + 1;
-        WordRecord5* r = (WordRecord5*)&a->mData[i];
-        r->mWords[0] = w0;
-        r->mWords[1] = w1;
-        r->mWords[2] = w2;
-        r->mWords[3] = w3;
-        r->mWords[4] = w4;
+    HeapFree(old);
+    array->mData = data;
+    array->mCapacity = capacity;
+}
+
+// 0x710046B5AC
+void ReadSpanRecords(RecordArray<SpanRecord>* array, CInputStream& in) {
+    s32 count = in.ReadLongInline();  // inline ReadLongInline
+    ReserveInline(array, array->mCount + count);
+    for (s32 i = 0; i < count; i++) {
+        SpanRecord record;
+        record.mWords[0] = in.ReadLongInline();  // inline ReadLongInline
+        record.mWords[1] = in.ReadLongInline();  // inline ReadLongInline
+        record.mWords[2] = in.ReadLongInline();  // inline ReadLongInline
+        record.mWords[3] = in.ReadLongInline();  // inline ReadLongInline
+        record.mWords[4] = in.ReadLongInline();  // inline ReadLongInline
+        record.mWords[5] = in.ReadLongInline();  // inline ReadLongInline
+        record.mStart = in.ReadLongInline();  // inline ReadLongInline
+        u16 end = in.ReadLongInline();  // inline ReadLongInline
+        record.mLength = end - (u16)record.mStart;
+        record.mUnk1E = in.ReadByteInline();  // inline ReadByteInline
+        in.ReadByteInline();  // inline ReadByteInline
+        in.ReadByteInline();  // inline ReadByteInline
+        in.ReadByteInline();  // inline ReadByteInline
+        if (array->mCapacity <= array->mCount)
+            ReserveSpanRecords(array, array->mCapacity != 0 ? array->mCapacity * 2 : 4);
+        array->mData[array->mCount++] = record;
+    }
+}
+
+// 0x71002E6AB4
+void ReadWordRecords(RecordArray<WordRecord>* array, CInputStream& in) {
+    s32 count = in.ReadLongInline();  // inline ReadLongInline
+    ReserveInline(array, array->mCount + count);
+    for (s32 i = 0; i < count; i++) {
+        WordRecord record;
+        record.mWords[0] = in.ReadLongInline();  // inline ReadLongInline
+        record.mWords[1] = in.ReadLongInline();  // inline ReadLongInline
+        record.mWords[2] = in.ReadLongInline();  // inline ReadLongInline
+        record.mWords[3] = in.ReadLongInline();  // inline ReadLongInline
+        record.mWords[4] = in.ReadLongInline();  // inline ReadLongInline
+        if (array->mCapacity <= array->mCount)
+            ReserveWordRecords(array, array->mCapacity != 0 ? array->mCapacity * 2 : 4);
+        array->mData[array->mCount++] = record;
     }
 }

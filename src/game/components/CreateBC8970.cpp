@@ -1,28 +1,33 @@
-// Component factory: the component is placed in the description's arena (heap without one) and
-// built with the inlined base constructor. Names are guesses.
-#include "game/Component.h"
-#include "util/RefCounted.h"
+// A component of type 10adea75. Names are guesses.
+#include "game/ComponentParts.h"
 
-extern u8 G_71017C5E60[] __asm__("g_71017C5E60");
+extern const u8 kComponent10ADEA75Vtable[] __asm__("g_71017C5E60");  // 0x71017C5E60
 
-void* CreateComponentBC8970(ComponentCreateDesc* desc);  // 0x7100BC8970
+// the original sets the vtable before the members, so a base of its own does it here
+struct Component10ADEA75Base : Component {
+    [[gnu::always_inline]] explicit Component10ADEA75Base(ComponentCreateDesc* desc) : Component(desc) {
+        vtable = kComponent10ADEA75Vtable;
+    }
+};
+
+struct alignas(64) Component10ADEA75 : Component10ADEA75Base {
+    explicit Component10ADEA75(ComponentCreateDesc* desc) : Component10ADEA75Base(desc) {}
+
+    s8 mUnk38 = -1;  // 0x38
+    u8 _39[0x40 - 0x39];
+    u32 mUnk40 = 0;       // 0x40
+    bool mUnk44 = false;  // 0x44
+    u8 _45[0x48 - 0x45];
+    ComponentInlineArray<0x60, 8> mUnk48;  // 0x48
+    TSharedPtr<void> mUnkC8;               // 0xC8
+    u64 mUnkD8[2] = {};                    // 0xD8
+};
+SIZE_ASSERT(Component10ADEA75, 0x100);
+
+Component10ADEA75* CreateComponent10ADEA75(ComponentCreateDesc* desc)
+    __asm__("_Z21CreateComponentBC8970P19ComponentCreateDesc");
 
 // 0x7100BC8970
-void* CreateComponentBC8970(ComponentCreateDesc* desc) {
-    u64* puVar4 = (u64*)ComponentAlloc(desc->arena, 0x100);
-    new (puVar4) Component(desc);
-    *puVar4 = (u64)(G_71017C5E60);
-    *(u32 *)(puVar4 + 8) = 0;
-    *(u8 *)((s64)puVar4 + 0x44) = 0;
-    *(u8 *)(puVar4 + 7) = 0xff;
-    *(u32 *)(puVar4 + 9) = 0;
-    puVar4[0x16] = (u64)(0);
-    puVar4[0x17] = (u64)(0);
-    puVar4[0x18] = (u64)(puVar4 + 10);
-    puVar4[0x19] = (u64)(0);
-    puVar4[0x1a] = (u64)((u64)&gNullResource);
-    gNullResource.AddRef();
-    puVar4[0x1b] = (u64)(0);
-    puVar4[0x1c] = (u64)(0);
-    return puVar4;
+Component10ADEA75* CreateComponent10ADEA75(ComponentCreateDesc* desc) {
+    return new (ComponentAlloc(desc->arena, sizeof(Component10ADEA75))) Component10ADEA75(desc);
 }

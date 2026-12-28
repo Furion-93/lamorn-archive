@@ -11,3 +11,6 @@ struct Guid {
 };
 
 Guid ParseGuid(const char* str, size_t len);  // 0x71005E22A4
+
+// the same for a string in the source
+[[gnu::always_inline, gnu::nodebug]] inline Guid ParseGuid(const char (&str)[37]) { return ParseGuid(str, 36); }

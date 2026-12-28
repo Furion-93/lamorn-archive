@@ -3,15 +3,15 @@
 // Names are guesses.
 #include "main/Module.h"
 
-struct Block68431C {
+struct Block {
     u8 mBytes[0x30];
 };
 
 struct Source68431C {
     u8 _00[0x18];
-    u32 mId;              // 0x18
+    u32 mId;        // 0x18
     u8 _1C[0x38 - 0x1C];
-    Block68431C* mBlock;  // 0x38
+    Block* mBlock;  // 0x38
 };
 
 struct Record68431C {
@@ -21,7 +21,7 @@ struct Record68431C {
     u64 mUnk18;             // 0x18
     u32 mUnk20;             // 0x20
     u8 _24[0x38 - 0x24];
-    Block68431C mBlock;     // 0x38
+    Block mBlock;           // 0x38
     bool mHasBlock;         // 0x68
     u32 mId;                // 0x6C
     bool mHasId;            // 0x70
@@ -33,7 +33,7 @@ struct Record68431C {
 // 0x710068431C
 Record68431C::Record68431C(Source68431C* source)
     : mSource(source), mUnk08(0), mUnk10(0), mUnk18(0), mUnk20(0), mHasBlock(false), mHasId(false) {
-    CopyBytes(&mBlock, source->mBlock, sizeof(Block68431C));
+    CopyBytes(&mBlock, source->mBlock, sizeof(Block));
     mHasBlock = true;
     mId = source->mId;
     mHasId = true;

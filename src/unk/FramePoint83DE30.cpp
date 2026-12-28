@@ -1,53 +1,19 @@
 // build-flags: -fno-delete-null-pointer-checks
-// A point in the frame of the item an id names in a BigIdObjectList (the item is not checked:
-// its frame is read at 0x235F0 from null as well).
-// Names are guesses.
-#include "types.h"
+// A position in the frame of a navigation mesh, turned into the world. That the mesh is there is not checked. Names are
+// guesses.
+#include "world/NavMesh.h"
 
-struct Mtx34 {
-    f32 m[3][4];
-};
+// a mesh by its id
+struct NavMeshRef {
+    AudioVec3 ToWorld(const AudioVec3& pos) const __asm__("_ZNK14FrameRef83DE307ToWorldERK5Vec3f");  // 0x710083DE30
 
-struct Vec3f {
-    f32 x, y, z;
-};
-
-Vec3f Mtx34MulPoint(const Mtx34& m, const Vec3f& v);  // 0x710040C238
-
-struct BigIdObject83DE30 {
-    u8 unk00000[0x235F0];
-    Mtx34 mFrame;  // 0x235F0
-    u8 unk23620[4];
-    u32 mId;       // 0x23624
-};
-
-struct BigIdList83DE30 {
-    s32 mCount;                    // 0x00
-    u8 unk04[4];
-    BigIdObject83DE30** mItems;    // 0x08
-
-    // BigIdObjectList::Find (0x71002C15D0), inlined
-    BigIdObject83DE30* Find(u32 id) const {
-        if (id == 0xFFFFFFFF)
-            return nullptr;
-        for (BigIdObject83DE30 *const *it = mItems, *const *end = it + mCount; it != end; ++it) {
-            if ((*it)->mId == id)
-                return *it;
-        }
-        return nullptr;
-    }
-};
-
-struct FrameRef83DE30 {
-    BigIdList83DE30* mList;  // 0x00
-    u32 mId;                 // 0x08
-
-    Vec3f ToWorld(const Vec3f& local) const;  // 0x710083DE30
+    NavMeshList* mMeshes;  // 0x00
+    u32 mMeshId;           // 0x08
 };
 
 // 0x710083DE30
-Vec3f FrameRef83DE30::ToWorld(const Vec3f& local) const {
-    BigIdObject83DE30* item = mList->Find(mId);
-    Vec3f v = {local.x, local.y, local.z};
-    return Mtx34MulPoint(item->mFrame, v);
+AudioVec3 NavMeshRef::ToWorld(const AudioVec3& pos) const {
+    NavMesh* mesh = mMeshId != kNoNavMesh ? mMeshes->FindInline(mMeshId) : nullptr;
+    AudioVec3 local = {pos.x, pos.y, pos.z};
+    return MulPoint(mesh->mFrame, local);
 }

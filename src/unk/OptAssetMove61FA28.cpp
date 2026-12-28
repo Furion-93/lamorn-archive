@@ -2,14 +2,14 @@
 // moves with it. Names are guesses.
 #include "game/AssetRef.h"
 
-struct AssetPair61FA28 {
+struct AssetPair {
     AssetRef mRef;  // 0x00
     void* mPtr;     // 0x10
 };
 
 struct OptAssetPair61FA28 {
     union {
-        AssetPair61FA28 mValue;  // 0x00
+        AssetPair mValue;  // 0x00
     };
     bool mHas;  // 0x18
 

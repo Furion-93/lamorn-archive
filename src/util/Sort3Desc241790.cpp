@@ -2,33 +2,34 @@
 // Names are guesses.
 #include "types.h"
 
-struct SortItemF34_241790 {
+struct SortItemF34 {
     u8 unk00[0x34];
     f32 mKey;  // 0x34
 };
 
 namespace {
 
-inline bool Greater(SortItemF34_241790* const* a, SortItemF34_241790* const* b) {
+inline bool Greater(SortItemF34* const* a, SortItemF34* const* b) {
     return (*a)->mKey > (*b)->mKey;
 }
 
-inline void Swap(SortItemF34_241790** a, SortItemF34_241790** b) {
-    SortItemF34_241790* t = *a;
+inline void Swap(SortItemF34** a, SortItemF34** b) {
+    SortItemF34* t = *a;
     *a = *b;
     *b = t;
 }
 
 }  // namespace
 
-void Sort3Desc241790(SortItemF34_241790** a, SortItemF34_241790** b, SortItemF34_241790** c);  // 0x7100241790
+void Sort3Desc(SortItemF34** a, SortItemF34** b, SortItemF34** c)
+    __asm__("_Z15Sort3Desc241790PP18SortItemF34_241790S1_S1_");  // 0x7100241790
 
 // 0x7100241790
-[[gnu::cold]] void Sort3Desc241790(SortItemF34_241790** a, SortItemF34_241790** b, SortItemF34_241790** c) {
+[[gnu::cold]] void Sort3Desc(SortItemF34** a, SortItemF34** b, SortItemF34** c) {
     if (Greater(b, a))
         Swap(a, b);
     if (Greater(c, b)) {
-        SortItemF34_241790* t = *c;
+        SortItemF34* t = *c;
         *c = *b;
         if (t->mKey > (*a)->mKey) {
             *b = *a;
@@ -40,22 +41,23 @@ void Sort3Desc241790(SortItemF34_241790** a, SortItemF34_241790** b, SortItemF34
 }
 
 // --- the same network for pointers ordered by ascending s32 at +8
-struct SortItemS8_46A8E0 {
+struct SortItemS8 {
     u8 unk00[8];
     s32 mKey;  // 0x08
 };
 
-void Sort3Asc46A8E0(SortItemS8_46A8E0** a, SortItemS8_46A8E0** b, SortItemS8_46A8E0** c);  // 0x710046A8E0
+void Sort3Asc(SortItemS8** a, SortItemS8** b, SortItemS8** c)
+    __asm__("_Z14Sort3Asc46A8E0PP17SortItemS8_46A8E0S1_S1_");  // 0x710046A8E0
 
 // 0x710046A8E0
-[[gnu::cold]] void Sort3Asc46A8E0(SortItemS8_46A8E0** a, SortItemS8_46A8E0** b, SortItemS8_46A8E0** c) {
+[[gnu::cold]] void Sort3Asc(SortItemS8** a, SortItemS8** b, SortItemS8** c) {
     if ((*b)->mKey < (*a)->mKey) {
-        SortItemS8_46A8E0* t = *a;
+        SortItemS8* t = *a;
         *a = *b;
         *b = t;
     }
     if ((*c)->mKey < (*b)->mKey) {
-        SortItemS8_46A8E0* t = *c;
+        SortItemS8* t = *c;
         *c = *b;
         if (t->mKey < (*a)->mKey) {
             *b = *a;
@@ -67,22 +69,23 @@ void Sort3Asc46A8E0(SortItemS8_46A8E0** a, SortItemS8_46A8E0** b, SortItemS8_46A
 }
 
 // --- the same network for 8-byte (id, f32 key) pairs ordered by ascending key
-struct SortPair299540 {
+struct SortPair {
     u32 mId;
     f32 mKey;  // 0x04
 };
 
-void Sort3Pairs299540(SortPair299540* a, SortPair299540* b, SortPair299540* c);  // 0x7100299540
+void Sort3Pairs(SortPair* a, SortPair* b, SortPair* c)
+    __asm__("_Z16Sort3Pairs299540P14SortPair299540S0_S0_");  // 0x7100299540
 
 // 0x7100299540
-[[gnu::cold]] void Sort3Pairs299540(SortPair299540* a, SortPair299540* b, SortPair299540* c) {
+[[gnu::cold]] void Sort3Pairs(SortPair* a, SortPair* b, SortPair* c) {
     if (b->mKey < a->mKey) {
-        SortPair299540 t = *a;
+        SortPair t = *a;
         *a = *b;
         *b = t;
     }
     if (c->mKey < b->mKey) {
-        SortPair299540 t = *c;
+        SortPair t = *c;
         *c = *b;
         if (a->mKey > t.mKey) {
             *b = *a;
@@ -217,33 +220,34 @@ void Sort3Rec12EB300(SortRec12EB300* a, SortRec12EB300* b, SortRec12EB300* c);  
 }
 
 // --- the same network for float pairs ordered by x, then y
-struct SortPairF32_323D70 {
+struct SortPairF32 {
     f32 x;
     f32 y;
 };
 
 namespace {
 
-inline bool PairLess323D70(const SortPairF32_323D70& a, const SortPairF32_323D70& b) {
+inline bool PairLess(const SortPairF32& a, const SortPairF32& b) {
     return a.x < b.x || (a.x == b.x && a.y < b.y);
 }
 
 }  // namespace
 
-void Sort3Pair323D70(SortPairF32_323D70* a, SortPairF32_323D70* b, SortPairF32_323D70* c);  // 0x7100323D70
+void Sort3Pair(SortPairF32* a, SortPairF32* b, SortPairF32* c)
+    __asm__("_Z15Sort3Pair323D70P18SortPairF32_323D70S0_S0_");  // 0x7100323D70
 
 // M: clang merges the x/y compares with fccmp; the original branches on each compare.
 // 0x7100323D70
-[[gnu::cold]] void Sort3Pair323D70(SortPairF32_323D70* a, SortPairF32_323D70* b, SortPairF32_323D70* c) {
-    if (PairLess323D70(*b, *a)) {
-        SortPairF32_323D70 t = *a;
+[[gnu::cold]] void Sort3Pair(SortPairF32* a, SortPairF32* b, SortPairF32* c) {
+    if (PairLess(*b, *a)) {
+        SortPairF32 t = *a;
         *a = *b;
         *b = t;
     }
-    if (PairLess323D70(*c, *b)) {
-        SortPairF32_323D70 t = *c;
+    if (PairLess(*c, *b)) {
+        SortPairF32 t = *c;
         *c = *b;
-        if (PairLess323D70(t, *a)) {
+        if (PairLess(t, *a)) {
             *b = *a;
             *a = t;
         } else {
@@ -253,14 +257,14 @@ void Sort3Pair323D70(SortPairF32_323D70* a, SortPairF32_323D70* b, SortPairF32_3
 }
 
 // --- the same network for {key, value} pairs ordered by value, then key
-struct SortKeyValue1CEEE0 {
+struct SortKeyValue {
     u32 key;
     f32 value;
 };
 
 namespace {
 
-inline bool KeyValueLess1CEEE0(const SortKeyValue1CEEE0& a, const SortKeyValue1CEEE0& b) {
+inline bool KeyValueLess(const SortKeyValue& a, const SortKeyValue& b) {
     f32 av = a.value;
     f32 bv = b.value;
     u32 ak = a.key;
@@ -272,20 +276,21 @@ inline bool KeyValueLess1CEEE0(const SortKeyValue1CEEE0& a, const SortKeyValue1C
 
 }  // namespace
 
-void Sort3KeyValue1CEEE0(SortKeyValue1CEEE0* a, SortKeyValue1CEEE0* b, SortKeyValue1CEEE0* c);  // 0x71001CEEE0
+void Sort3KeyValue(SortKeyValue* a, SortKeyValue* b, SortKeyValue* c)
+    __asm__("_Z19Sort3KeyValue1CEEE0P18SortKeyValue1CEEE0S0_S0_");  // 0x71001CEEE0
 
 // M: the original keeps the middle item's key/value in registers across the first swap.
 // 0x71001CEEE0
-[[gnu::cold]] void Sort3KeyValue1CEEE0(SortKeyValue1CEEE0* a, SortKeyValue1CEEE0* b, SortKeyValue1CEEE0* c) {
-    if (KeyValueLess1CEEE0(*b, *a)) {
-        SortKeyValue1CEEE0 t = *a;
+[[gnu::cold]] void Sort3KeyValue(SortKeyValue* a, SortKeyValue* b, SortKeyValue* c) {
+    if (KeyValueLess(*b, *a)) {
+        SortKeyValue t = *a;
         *a = *b;
         *b = t;
     }
-    if (KeyValueLess1CEEE0(*c, *b)) {
-        SortKeyValue1CEEE0 t = *c;
+    if (KeyValueLess(*c, *b)) {
+        SortKeyValue t = *c;
         *c = *b;
-        if (KeyValueLess1CEEE0(t, *a)) {
+        if (KeyValueLess(t, *a)) {
             *b = *a;
             *a = t;
         } else {
@@ -486,10 +491,10 @@ void Sort3Rec1262FF0(SortRec1262FF0* a, SortRec1262FF0* b, SortRec1262FF0* c) __
 // insertion sort of SortRec1262FF0 records (first + 1 .. last) with the same order
 // M: the original copies a record with ldp/ldr from the previous slot and keeps the key floats in
 // swapped registers
-void InsertionSortRec1262F30(SortRec1262FF0* first, SortRec1262FF0* last) __asm__("Fn_7101262F30");
+void InsertionSortRec(SortRec1262FF0* first, SortRec1262FF0* last) __asm__("Fn_7101262F30");
 
 // 0x7101262F30
-[[gnu::cold]] void InsertionSortRec1262F30(SortRec1262FF0* first, SortRec1262FF0* last) {
+[[gnu::cold]] void InsertionSortRec(SortRec1262FF0* first, SortRec1262FF0* last) {
     for (SortRec1262FF0* i = first + 1; i < last; ++i) {
         SortRec1262FF0 t = *i;
         SortRec1262FF0* j = i;

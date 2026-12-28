@@ -3,7 +3,7 @@
 // guesses.
 #include "util/RefCounted.h"
 
-void BaseDtor9353E0(u8* self) __asm__("Fn_710014D92C");     // 0x710014D92C
+void BaseDtor(u8* self) __asm__("Fn_710014D92C");     // 0x710014D92C
 void DestroyMember507A30(void* m) __asm__("Fn_7100507A30");  // 0x7100507A30
 void DestroyMember507A2C(void* m) __asm__("Fn_7100507A2C");  // 0x7100507A2C
 void DestroyMember48FA04(void* m) __asm__("Fn_710048FA04");  // 0x710048FA04
@@ -29,5 +29,5 @@ void Refs50798C::Destroy() {  // hot
     if (__atomic_sub_fetch(&mRefA->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
         mRefA->Destroy();  // count 2
     DestroyMember48FA04(mMember0C);
-    BaseDtor9353E0((u8*)this);
+    BaseDtor((u8*)this);
 }

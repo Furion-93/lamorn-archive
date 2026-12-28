@@ -21,10 +21,10 @@ String& String::operator=(String&& other) {
 
 extern const char kEmptyString18E6F0[] __asm__("g_71013BF992");  // another empty string
 
-String& MoveAssign18E6F0(String* self, String&& other) __asm__("Fn_710018E6F0");
+String& MoveAssign(String* self, String&& other) __asm__("Fn_710018E6F0");
 
 // 0x710018E6F0
-String& MoveAssign18E6F0(String* self, String&& other) {
+String& MoveAssign(String* self, String&& other) {
     if (self->mBuffer) {
         if (__atomic_sub_fetch(&self->mBuffer->refCount, 1, __ATOMIC_SEQ_CST) == 0)  // cold
             HeapFree(self->mBuffer);  // cold

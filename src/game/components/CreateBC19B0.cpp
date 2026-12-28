@@ -1,42 +1,35 @@
-// Component factory: the component is placed in the description's arena (heap without one) and
-// built with the inlined base constructor. Names are guesses.
-#include "game/Component.h"
+// A component of type 9aafcb03. Names are guesses.
+#include "game/ComponentParts.h"
 
-extern u8 G_71017D2890[] __asm__("g_71017D2890");
-extern "C" void F_7100FBD5C4() __asm__("Fn_7100FBD5C4");
-extern u8 D_71013C0168[] __asm__("g_71013C0168");
+extern const u8 kComponent9AAFCB03Vtable[] __asm__("g_71017D2890");  // 0x71017D2890
+void OnSignal() __asm__("Fn_7100FBD5C4");                            // 0x7100FBD5C4
 
-void* CreateComponentBC19B0(ComponentCreateDesc* desc);  // 0x7100BC19B0
+struct alignas(64) Component9AAFCB03 : Component {
+    explicit Component9AAFCB03(ComponentCreateDesc* desc) : Component(desc), mListener(this, OnSignal) {
+        vtable = kComponent9AAFCB03Vtable;
+    }
+
+    u8 _038[0x40 - 0x38];
+    ComponentListener mListener;  // 0x040
+    u32 mUnk80 = 0;               // 0x080
+    bool mUnk84 = false;          // 0x084
+    u8 _085[0x88 - 0x85];
+    ComponentInlineArray<0x10, 8> mUnk88;  // 0x088
+    bool mUnkB8 = false;                   // 0x0B8
+    u8 _0B9[0xC0 - 0xB9];
+    u64 mUnkC0[2] = {};             // 0x0C0
+    u32 mUnkD0 = 1;                 // 0x0D0
+    ComponentEnumRef mUnkD4;        // 0x0D4
+    u32 mUnkE8 = kNoHandle;         // 0x0E8
+    ComponentTransform mTransform;  // 0x0EC
+    bool mUnk11C = true;            // 0x11C
+};
+SIZE_ASSERT(Component9AAFCB03, 0x140);
+
+Component9AAFCB03* CreateComponent9AAFCB03(ComponentCreateDesc* desc)
+    __asm__("_Z21CreateComponentBC19B0P19ComponentCreateDesc");
 
 // 0x7100BC19B0
-void* CreateComponentBC19B0(ComponentCreateDesc* desc) {
-    u64* puVar4 = (u64*)ComponentAlloc(desc->arena, 0x140);
-    new (puVar4) Component(desc);
-    *puVar4 = (u64)(G_71017D2890);
-    puVar4[0xe] = (u64)((u64)F_7100FBD5C4);
-    puVar4[0xf] = (u64)(0);
-    puVar4[8] = (u64)(0);
-    puVar4[9] = (u64)(0);
-    puVar4[10] = (u64)(0);
-    puVar4[0xb] = (u64)(0);
-    *(u32 *)(puVar4 + 0x10) = 0;
-    puVar4[0xc] = (u64)(0);
-    puVar4[0xd] = (u64)(puVar4);
-    *(u8 *)((s64)puVar4 + 0x84) = 0;
-    *(u32 *)(puVar4 + 0x11) = 0;
-    puVar4[0x14] = (u64)(0);
-    *(u8 *)(puVar4 + 0x17) = 0;
-    puVar4[0x18] = (u64)(0);
-    puVar4[0x19] = (u64)(0);
-    puVar4[0x15] = (u64)(0);
-    puVar4[0x16] = (u64)(puVar4 + 0x12);
-    *(u64 *)((s64)puVar4 + 0xd4) = 0x1344b4aa;
-    *(u64 *)((s64)puVar4 + 0xdc) = 0;
-    *(u32 *)(puVar4 + 0x1a) = 1;
-    *(u32 *)((s64)puVar4 + 0xe4) = 0;
-    *(u32 *)(puVar4 + 0x1d) = 0xffffffff;
-    *(u8 *)((s64)puVar4 + 0x11c) = 1;
-    __builtin_memcpy((void*)((s64)puVar4 + 0xec),D_71013C0168,0x30);
-    return puVar4;
-    return puVar4;
+Component9AAFCB03* CreateComponent9AAFCB03(ComponentCreateDesc* desc) {
+    return new (ComponentAlloc(desc->arena, sizeof(Component9AAFCB03))) Component9AAFCB03(desc);
 }

@@ -2,23 +2,24 @@
 // storage (the sources are left empty), one item per recursion. Names are guesses.
 #include "types.h"
 
-struct Vec6C40D0 {
+struct Vec {
     s32 mCount;
     s32 mCapacity;
     void* mData;
 };
 
-struct Item6C40D0 {
-    Vec6C40D0 mFirst;   // 0x00
-    Vec6C40D0 mSecond;  // 0x10
+struct Item {
+    Vec mFirst;   // 0x00
+    Vec mSecond;  // 0x10
     u64 mUnk20;
 };
 
-void MoveItems6C40D0(Item6C40D0* first, Item6C40D0* last, Item6C40D0* dst);  // 0x71006C40D0
+void MoveItems(Item* first, Item* last, Item* dst)
+    __asm__("_Z15MoveItems6C40D0P10Item6C40D0S0_S0_");  // 0x71006C40D0
 
 // M: clang turns the tail recursion into a loop (musttail, an alias or an asm label do not keep it).
 // 0x71006C40D0
-void MoveItems6C40D0(Item6C40D0* first, Item6C40D0* last, Item6C40D0* dst) {
+void MoveItems(Item* first, Item* last, Item* dst) {
     if (first == last)  // cold
         return;
     dst->mFirst.mCount = first->mFirst.mCount;
@@ -33,5 +34,5 @@ void MoveItems6C40D0(Item6C40D0* first, Item6C40D0* last, Item6C40D0* dst) {
     first->mSecond.mCount = 0;
     first->mSecond.mCapacity = 0;
     first->mSecond.mData = nullptr;
-    MoveItems6C40D0(first + 1, last, dst + 1);
+    MoveItems(first + 1, last, dst + 1);
 }

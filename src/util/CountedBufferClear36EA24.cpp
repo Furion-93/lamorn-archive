@@ -2,22 +2,22 @@
 // notified (vtable +0x128), the buffer freed, then the owned objects destroyed. Names are guesses.
 #include "shapes/CountedBuffer.h"
 
-struct BufferItem36EA24 {
+struct BufferItem {
     virtual void Unk000();
     u8 unk[0];
-    void Notify() { ((void (**)(BufferItem36EA24*))(*(void***)this))[0x128 / 8](this); }
+    void Notify() { ((void (**)(BufferItem*))(*(void***)this))[0x128 / 8](this); }
 };
 
-struct Buffer36EA24 {
+struct Buffer {
     u8 unk00[0x18];
     s32 mCount;               // 0x18
-    BufferItem36EA24** mItems;  // 0x20
+    BufferItem** mItems;  // 0x20
 };
 
 struct CountedBuffer36EA24 {
     void* mVtbl;
     u64 unk08;
-    Buffer36EA24* mBuffer;          // 0x10
+    Buffer* mBuffer;                // 0x10
     CountedBufferOwned* mOwned[5];  // 0x18
 
     void Clear();  // 0x710036EA24
@@ -25,7 +25,7 @@ struct CountedBuffer36EA24 {
 
 // 0x710036EA24
 void CountedBuffer36EA24::Clear() {  // hot
-    if (Buffer36EA24* buf = mBuffer) {
+    if (Buffer* buf = mBuffer) {
 #pragma nounroll
         for (s64 i = 0; i < buf->mCount; ++i)  // warm 10
             buf->mItems[i]->Notify();  // warm 1

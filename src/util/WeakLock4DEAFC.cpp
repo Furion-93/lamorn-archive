@@ -5,15 +5,15 @@
 // block order still differs (the original places the back-off loop before the locked part).
 #include "util/SharedHandle.h"
 
-struct WeakPair4DEAFC {
+struct WeakPair {
     SharedControl* mControl;
     void* mObject;
 };
 
-void WeakLock4DEAFC(SharedHandle* out, WeakPair4DEAFC weak) __asm__("fn_71004DEAFC");
+void WeakLock(SharedHandle* out, WeakPair weak) __asm__("fn_71004DEAFC");
 
 // 0x71004DEAFC
-void WeakLock4DEAFC(SharedHandle* out, WeakPair4DEAFC weak) {
+void WeakLock(SharedHandle* out, WeakPair weak) {
     SharedControl* control = weak.mControl;
 #pragma clang loop unroll(disable)
     for (s32 i = 0; !control->mLock.TryLock(); i++)  // inline TryLock

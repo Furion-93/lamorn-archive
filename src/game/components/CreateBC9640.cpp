@@ -1,41 +1,38 @@
-// Component factory: the component is placed in the description's arena (heap without one) and
-// built with the inlined base constructor. Names are guesses.
-#include "game/Component.h"
-#include "util/RefCounted.h"
+// A component of type 89066ab4. Names are guesses.
+#include "game/ComponentParts.h"
 
-extern u8 G_71017C7820[] __asm__("g_71017C7820");
-extern "C" void F_7100123F50() __asm__("Fn_7100123F50");
+extern const u8 kComponent89066AB4Vtable[] __asm__("g_71017C7820");  // 0x71017C7820
+void OnSignal() __asm__("Fn_7100123F50");                            // 0x7100123F50
 
-void* CreateComponentBC9640(ComponentCreateDesc* desc);  // 0x7100BC9640
+struct alignas(64) Component89066AB4 : Component {
+    explicit Component89066AB4(ComponentCreateDesc* desc)
+        : Component(desc),
+          mListener(this, OnSignal),
+          mUnkB0(1) {
+        vtable = kComponent89066AB4Vtable;
+    }
+
+    u8 _38[0x40 - 0x38];
+    ComponentListener mListener;  // 0x40
+    TSharedPtr<void> mUnk80;      // 0x80
+    TSharedPtr<void> mUnk90;      // 0x90
+    u64 mUnkA0 = 0;               // 0xA0
+    u32 mUnkA8 = 0;               // 0xA8
+    u32 mUnkAC = kNoHandle;       // 0xAC
+    u8 mUnkB0 : 5;                // 0xB0
+    u8 _B1[0xB4 - 0xB1];
+    ComponentVec3 mUnkB4 = {kMaxFloat, kMaxFloat, kMaxFloat};  // 0xB4
+    u8 _C0[0xD0 - 0xC0];
+    bool mUnkD0 = false;  // 0xD0
+    u8 _D1[0xD4 - 0xD1];
+    ComponentVec3 mUnkD4 = {kMaxFloat, kMaxFloat, kMaxFloat};  // 0xD4
+};
+SIZE_ASSERT(Component89066AB4, 0x100);
+
+Component89066AB4* CreateComponent89066AB4(ComponentCreateDesc* desc)
+    __asm__("_Z21CreateComponentBC9640P19ComponentCreateDesc");
 
 // 0x7100BC9640
-void* CreateComponentBC9640(ComponentCreateDesc* desc) {
-    u64* puVar4 = (u64*)ComponentAlloc(desc->arena, 0x100);
-    new (puVar4) Component(desc);
-    *puVar4 = (u64)(G_71017C7820);
-    puVar4[8] = (u64)(0);
-    puVar4[9] = (u64)(0);
-    puVar4[10] = (u64)(0);
-    puVar4[0xb] = (u64)(0);
-    puVar4[0xc] = (u64)(0);
-    puVar4[0xd] = (u64)(puVar4);
-    puVar4[0x12] = (u64)(0);
-    puVar4[0x13] = (u64)(0);
-    puVar4[0xe] = (u64)((u64)F_7100123F50);
-    puVar4[0xf] = (u64)(0);
-    puVar4[0x10] = (u64)(0);
-    puVar4[0x11] = (u64)((u64)&gNullResource);
-    gNullResource.AddRef();
-    puVar4[0x12] = (u64)(0);
-    puVar4[0x13] = (u64)((u64)&gNullResource);
-    gNullResource.AddRef();
-    *(u8 *)(puVar4 + 0x1a) = 0;
-    *(u64 *)((s64)puVar4 + 0xb4) = 0x7f7fffff7f7fffff;
-    puVar4[0x14] = (u64)(0);
-    puVar4[0x15] = (u64)(0xffffffff00000000);
-    *(u32 *)((s64)puVar4 + 0xbc) = 0x7f7fffff;
-    *(u64 *)((s64)puVar4 + 0xd4) = 0x7f7fffff7f7fffff;
-    *(u32 *)((s64)puVar4 + 0xdc) = 0x7f7fffff;
-    *(u8 *)(puVar4 + 0x16) = *(u8 *)(puVar4 + 0x16) & 0xe0 | 1;
-    return puVar4;
+Component89066AB4* CreateComponent89066AB4(ComponentCreateDesc* desc) {
+    return new (ComponentAlloc(desc->arena, sizeof(Component89066AB4))) Component89066AB4(desc);
 }

@@ -2,11 +2,6 @@
 #include "types.h"
 #include "util/RawMemory.h"
 
-template <int N>
-struct Copy8 {
-    u64 mData[N / 8];
-};
-
 extern u8 kAllocTag[] __asm__("g_71013B3A56");  // "NA(0)"
 u64 AllocArrayTagged(u64, void*, u64) __asm__("_ZnamPKcPv");
 
@@ -25,7 +20,7 @@ struct Arg1_6448C4 {
 void Fn_71006448C4(Obj6448C4* self, Arg1_6448C4* a1) __asm__("Fn_71006448C4");
 
 // 0x71006448C4
-void Fn_71006448C4(Obj6448C4* self, Arg1_6448C4* a1) {
+[[gnu::cold]] void Fn_71006448C4(Obj6448C4* self, Arg1_6448C4* a1) {
     u32 v0 = a1->mUnk00;
     self->mUnk00 = v0;
     u64 v1 = (u64)(s32)a1->mUnk04;
@@ -33,6 +28,7 @@ void Fn_71006448C4(Obj6448C4* self, Arg1_6448C4* a1) {
     self->mUnk04 = (u32)v1;
     u32 v2 = a1->mUnk00;
     u32 v3 = a1->mUnk04;
+    asm("" : "+r"(v2));
     u32 t0 = (u32)(v2 | v3);
     if (t0 != 0) {
         u64 m4;
@@ -50,23 +46,25 @@ void Fn_71006448C4(Obj6448C4* self, Arg1_6448C4* a1) {
         self->mUnk08 = m4;
         if (m6 != 0) {
             u64 v5 = a1->mUnk08;
+            asm("" : "+r"(v5));
             u64 t3 = (u64)(s32)m6;
+            asm("" : "+r"(t3));
             u64 l0 = m4;
             u64 l1 = t3;
             u64 l2 = v5;
-            for (;;) {
-                u64 t4 = l1 - 1;  // cold
-                At<u32>((void*)l0, 0x10) = At<u32>((void*)l2, 0x10);  // cold
-                At<Copy8<16>>((void*)l0, 0) = At<Copy8<16>>((void*)l2, 0);  // cold
-                if (l1 == 1) {  // cold
-                    break;  // cold
-                }
-                u64 nl0 = (u64)(u8*)l0 + 0x14;  // cold
-                u64 nl1 = t4;  // cold
-                u64 nl2 = (u64)(u8*)l2 + 0x14;  // cold
-                l0 = nl0;  // cold
-                l1 = nl1;  // cold
-                l2 = nl2;  // cold
+            for (;;) {  // warm
+                u64 v6 = At<u64>((void*)l2, 0);  // warm 10
+                u64 v7 = At<u64>((void*)l2, 0x8);  // warm 10
+                u32 v8 = At<u32>((void*)l2, 0x10);  // warm 10
+                At<u32>((void*)l0, 0x10) = v8;  // warm 10
+                At<u64>((void*)l0, 0) = v6;  // warm 10
+                At<u64>((void*)l0, 0x8) = v7;  // warm 10
+                l0 = l0 + 0x14;  // warm 10
+                l1 = l1 - 0x1;  // warm 10
+                l2 = l2 + 0x14;  // warm 10
+                if (l1 == 0) {  // warm 10
+                    break;  // warm 10
+                }  // warm 10
             }
         }
     }

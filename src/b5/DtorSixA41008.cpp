@@ -8,12 +8,7 @@ struct Dtor495BA8 {
 };
 
 struct SixA41008 {
-    Dtor495BA8 mItems0;  // 0x00
-    Dtor495BA8 mItems1;  // 0x30
-    Dtor495BA8 mItems2;  // 0x60
-    Dtor495BA8 mItems3;  // 0x90
-    Dtor495BA8 mItems4;  // 0xC0
-    Dtor495BA8 mItems5;  // 0xF0
+    Dtor495BA8 mItems[6];
 
     ~SixA41008();  // 0x7100A41008
 };

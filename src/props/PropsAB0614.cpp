@@ -4,12 +4,11 @@
 #include "stream/ReadHot.h"
 
 AllocSize Fn_71007C5680(AllocSize* acc, CInputStream& in, u16 size) __asm__("Fn_71007C5680");
-AllocSize Fn_MeasureValueDescs(CInputStream& in) __asm__("_Z17MeasureValueDescsR12CInputStream");
 
-AllocSize Fn_7100AB0614(CInputStream& in) __asm__("Fn_7100AB0614");
+AllocSize MeasurePropsAB0614(CInputStream& in) __asm__("Fn_7100AB0614");
 
 // 0x7100AB0614
-[[gnu::cold]] AllocSize Fn_7100AB0614(CInputStream& in) {  // hot 1000
+[[gnu::cold]] AllocSize MeasurePropsAB0614(CInputStream& in) {  // hot 1000
     AllocSize acc = {1, 0};
     AllocSize r;
     AllocSize sum;
@@ -25,7 +24,7 @@ AllocSize Fn_7100AB0614(CInputStream& in) __asm__("Fn_7100AB0614");
             acc = Fn_71007C5680(&acc, in, size);  // count 10000
             break;  // count 10000
         case 0x782A4F62:
-            r = Fn_MeasureValueDescs(in);  // count 10000
+            r = MeasureCurve(in);  // count 10000
             sum.mAlign = acc.mAlign;  // count 10000
             if (r.mSize != 0) {  // count 10000
                 sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold  // cold
@@ -36,7 +35,7 @@ AllocSize Fn_7100AB0614(CInputStream& in) __asm__("Fn_7100AB0614");
             acc = sum;  // count 10000
             break;  // count 10000
         case 0x810F3DFB:
-            r = Fn_MeasureValueDescs(in);  // count 10000
+            r = MeasureCurve(in);  // count 10000
             sum.mAlign = acc.mAlign;  // count 10000
             if (r.mSize != 0) {  // count 10000
                 sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold  // cold
@@ -47,7 +46,7 @@ AllocSize Fn_7100AB0614(CInputStream& in) __asm__("Fn_7100AB0614");
             acc = sum;  // count 10000
             break;  // count 10000
         case 0x9C12A520:
-            r = Fn_MeasureValueDescs(in);  // count 10000
+            r = MeasureCurve(in);  // count 10000
             sum.mAlign = acc.mAlign;  // count 10000
             if (r.mSize != 0) {  // count 10000
                 sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold  // cold

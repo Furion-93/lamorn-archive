@@ -10,6 +10,7 @@
 
 #include "game/GameSession.h"
 #include "game/MorphBall.h"
+#include "physics/Physics.h"
 #include "util/FastMath.h"
 
 extern "C" NOCAPTURE void* memcpy(void* dst, const void* src, size_t size);
@@ -87,16 +88,6 @@ template <class R, class... A>
         (e->mFlags & 6) != 2 || e->GetTypeId() != type)
         e = nullptr;
     return e;
-}
-
-// a record of the world's pool (+0x50 of world+0x6F0268) by its handle
-[[gnu::always_inline]] inline PhysicsBody* FindBody(u8* pool, u32 h) {
-    if (h == 0xFFFFFFFF)
-        return nullptr;
-    PhysicsBody* r = ((PhysicsBody**)(pool + 0x10))[h & 0x7FF];
-    if (!r || r->mHandle != h)
-        return nullptr;
-    return r;
 }
 
 // the value slot of a model parameter (table +0x120: entries +0x18 of 8 bytes, slot index at +4; values +0x128)
@@ -232,10 +223,10 @@ template <class R, class... A>
 [[gnu::always_inline]] inline bool RollsStraight(MorphBall* self, EntityWorld* world, u8* w, AimVec3* velocity) {
     bool straight = false;
     if (EntityBase* e = FindTypedEntity(world, GetComponent(self->mEntity, kMoverClass2), kMoverClass2)) {
-        u8* pool = At<u8*>(w, 0x50);
-        if (PhysicsBody* body = pool ? FindBody(pool, e->mLinkHandle) : nullptr) {
-            *velocity = body->mVelocity;
-            AimVec3 n = body->mSpin;
+        phys::World* physics = At<phys::World*>(w, 0x50);
+        if (phys::Body* body = physics ? physics->Find(e->mLinkHandle) : nullptr) {
+            *velocity = (const AimVec3&)body->mNow.mVelocity;
+            AimVec3 n = (const AimVec3&)body->mNow.mSpin;
             f32* up = (f32*)self->mEntity->mPlacement;
             AimVec3 nn = SafeNormalized(n);
             if (__builtin_fabsf(up[0] * nn.x + up[4] * nn.y + up[8] * nn.z) >= kCos10) {
@@ -317,17 +308,17 @@ template <class R, class... A>
     OptAimVec3 delta;
     delta.mHas = false;
     if (EntityBase* e = FindTypedEntity(world, GetComponent(self->mEntity, kMoverClass2), kMoverClass2)) {
-        u8* pool = At<u8*>(w, 0x50);
-        if (PhysicsBody* body = pool ? FindBody(pool, e->mLinkHandle) : nullptr) {
+        phys::World* physics = At<phys::World*>(w, 0x50);
+        if (phys::Body* body = physics ? physics->Find(e->mLinkHandle) : nullptr) {
             OptAimVec3& prev = self->mGroundPos;
-            u32 ph = body->mGround;
-            PhysicsBody* ground = FindBody(pool, ph);
+            u32 ph = body->mNow.mGround;
+            phys::Body* ground = physics->Find(ph);
             if (!ground) {
                 prev.mHas = false;
                 self->mGround = 0xFFFFFFFF;
             } else {
-                AimVec3 p = {(f32)(ground->mPos[0] - ground->mOrigin[0]), (f32)(ground->mPos[1] - ground->mOrigin[1]),
-                             (f32)(ground->mPos[2] - ground->mOrigin[2])};
+                phys::Vec3 now = ground->mNow.LocalPos();
+                AimVec3 p = {now.x, now.y, now.z};
                 if (prev.mHas && self->mGround == ph) {
                     AimVec3 q = prev.mValue;
                     if (!(__builtin_fabsf(p.x - q.x) < kNotMoved && __builtin_fabsf(p.y - q.y) < kNotMoved &&
@@ -341,7 +332,7 @@ template <class R, class... A>
                     prev.mValue = p;
                     if (!prev.mHas)
                         prev.mHas = true;
-                    self->mGround = body->mGround;
+                    self->mGround = body->mNow.mGround;
                 }
             }
         }

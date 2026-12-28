@@ -119,9 +119,6 @@ u32 CrowdRenderer::GetType() {
 
 // --- Attach: makes the copies
 
-void ConstructRequest(AssetRequest* self, u32 kind, const AssetGuid* asset, const AssetGuid* sceneKey,
-                      u64 unk28) __asm__("_Z15InitEntry534318P11Entry534318jPK7Value16S3_Pv");  // 0x7100534318
-
 void ConstructInstances(CharacterInstances* self, const InstancesDesc* desc) __asm__(
     "_ZN18CharacterInstancesC2ERK13InstancesDesc");  // 0x710049C5F4
 
@@ -249,7 +246,7 @@ void CrowdRenderer::Attach(StateContext* ctx, CEntityComponent* owner, const Ima
 struct CrowdContext {
     struct Camera {
         u8 _00[0x18];
-        Frustum mFrustum;  // 0x18
+        Frustum mFrustum;   // 0x18
     };
     u8 _00[0x6F0298];
     const Camera* mCamera;  // 0x6F0298

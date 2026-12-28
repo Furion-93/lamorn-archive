@@ -20,50 +20,49 @@ struct ObjFE03FC {
     u8 mUnk58;  // 0x58
 };
 
-u64 InitFE03FC(ObjFE03FC* self, u64 a1, u8* a2);
+void InitFE03FC(ObjFE03FC* self, u64 a1, u8* a2);
 
 // 0x7100FE03FC
-u64 InitFE03FC(ObjFE03FC* self, u64 a1, u8* a2) {
+void InitFE03FC(ObjFE03FC* self, u64 a1, u8* a2) {
     u32 v0 = At<u32>(a2, 0x40);
     switch (v0) {
         case 0x41434D50:  // 'ACMP'  // cold
-            return ActivateObject3C29A0(self);  // cold
+            ActivateObject3C29A0(self);  // cold
+            return;  // cold
         case 0x4BFEC80E:  // cold
-            return Fn_7100FE057C(self, a1);  // cold
+            Fn_7100FE057C(self, a1);  // cold
+            return;  // cold
         case 0x49434D50:  // 'ICMP'  // cold
-            return Node55868C_ClearPending(self);  // cold
+            Node55868C_ClearPending(self);  // cold
+            return;  // cold
         case 0x7A3959BB: {  // cold
             u32 t0 = self->mUnk1C & 0xF8u;  // cold
-            u64 m1;  // cold
-            if (t0 != 0xD8u) {  // cold
-                m1 = (u64)self;  // cold
-            } else {  // cold
-                u64 r2 = Fn_7100FE09F0(self, a1, 0);  // cold
+            if (t0 == 0xD8u) {  // cold
+                Fn_7100FE09F0(self, a1, 0);  // cold
                 self->mUnk58 = 0;  // cold
                 self->mUnk50 = 0;  // cold
-                m1 = r2;  // cold
             }  // cold
-            return m1;  // cold
+            return;  // cold
         }  // cold
         case 0x1A03BC61:  // cold
-            return Fn_7100FE05CC(self, a1, At<u64>(a2, 0x48));  // cold
+            Fn_7100FE05CC(self, a1, At<u64>(a2, 0x48));  // cold
+            return;  // cold
         case 0x49435456:  // 'ICTV'  // cold
-            return HandleICTV(self);  // cold
+            HandleICTV(self);  // cold
+            return;  // cold
         case 0x41435456:  // 'ACTV'  // cold
-            return HandleACTV(self);  // cold
+            HandleACTV(self);  // cold
+            return;  // cold
         case 0x5844454C: {  // 'XDEL'  // cold
             u32 v1 = self->mUnk50;  // cold
-            u64 m0;  // cold
-            if (v1 == 0) {  // cold
-                m0 = (u64)self;  // cold
-            } else {  // cold
-                u64 r0 = Fn_7100FE09F0(self, a1, 0);  // cold
+            if (v1 != 0) {  // cold
+                Fn_7100FE09F0(self, a1, 0);  // cold
                 self->mUnk50 = 0;  // cold
-                m0 = r0;  // cold
             }  // cold
-            return m0;  // cold
+            return;  // cold
         }  // cold
         default:  // cold
-            return Fn_710042FD18(self);  // cold
+            Fn_710042FD18(self);  // cold
+            return;  // cold
     }
 }

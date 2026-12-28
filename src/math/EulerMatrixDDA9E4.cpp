@@ -5,21 +5,21 @@
 extern "C" f32 sinf(f32);
 extern "C" f32 cosf(f32);
 
-struct EulerDDA9E4 {
+struct Euler {
     f32 a;      // 0x00
     f32 c;      // 0x04
     f32 b;      // 0x08
     s32 mOrder; // 0x0C
 };
 
-struct Matrix33DDA9E4 {
+struct Matrix33 {
     f32 m[9];
 };
 
-Matrix33DDA9E4 EulerMatrixDDA9E4(const EulerDDA9E4* e);  // 0x7100DDA9E4
+Matrix33 EulerMatrix(const Euler* e) __asm__("_Z17EulerMatrixDDA9E4PK11EulerDDA9E4");  // 0x7100DDA9E4
 
 // 0x7100DDA9E4
-Matrix33DDA9E4 EulerMatrixDDA9E4(const EulerDDA9E4* e) {
+Matrix33 EulerMatrix(const Euler* e) {
     f32 a = e->a, b = e->b, c = e->c;
     f32 ca = cosf(a), sa = sinf(a);
     f32 cb = cosf(b), sb = sinf(b);
@@ -46,7 +46,7 @@ Matrix33DDA9E4 EulerMatrixDDA9E4(const EulerDDA9E4* e) {
         m7 = ca * sbsc + sacb;
         m8 = cacb - sa * sbsc;
     }
-    Matrix33DDA9E4 r;
+    Matrix33 r;
     r.m[0] = cb * cc;
     r.m[1] = m1;
     r.m[2] = m2;

@@ -2,7 +2,7 @@
 // fallback is returned. Names are guesses.
 #include "types.h"
 
-struct StateSourceFC139C {
+struct StateSource {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
@@ -30,14 +30,15 @@ struct StateSourceFC139C {
     virtual u32 GetState(void* arg);        // 0xC0
     virtual void UnkC8();
     virtual void UnkD0();
-    virtual StateSourceFC139C* GetSource();  // 0xD8
+    virtual StateSource* GetSource();  // 0xD8
 };
 
-u32 QueryStateFC139C(StateSourceFC139C* self, void* arg, u32 fallback);  // 0x7100FC139C
+u32 QueryState(StateSource* self, void* arg, u32 fallback)
+    __asm__("_Z16QueryStateFC139CP17StateSourceFC139CPvj");  // 0x7100FC139C
 
 // 0x7100FC139C
-u32 QueryStateFC139C(StateSourceFC139C* self, void* arg, u32 fallback) {
-    StateSourceFC139C* source = self->GetSource();
+u32 QueryState(StateSource* self, void* arg, u32 fallback) {
+    StateSource* source = self->GetSource();
     if (!source)
         return fallback;
     if (source->GetState(arg) <= 2)  // cold

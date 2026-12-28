@@ -3,13 +3,13 @@
 // object has bit 6 of +0xE4 or the flag at +0xE8. Compare Notify67322C.cpp. Names are guesses.
 #include "types.h"
 
-struct Target60CCA8 {
+struct Target {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Set(void* value, bool flag);  // +0x10
 };
 
-struct Owner60CCA8 {
+struct Owner {
     u8 _00[0x0C];
     bool mBusy;  // 0x0C
     u8 _0D[0x2D8 - 0x0D];
@@ -20,10 +20,10 @@ struct Obj60CCA8 {
     u8 _00[0x1C];
     u8 mKind;  // 0x1C
     u8 _1D[0x30 - 0x1D];
-    Owner60CCA8* mOwner;  // 0x30
+    Owner* mOwner;  // 0x30
     u8 _38[0x80 - 0x38];
     u8 mValueB[8];           // 0x80
-    Target60CCA8* mTargetB;  // 0x88
+    Target* mTargetB;  // 0x88
     u8 _90[0xE4 - 0x90];
     u8 mBits;   // 0xE4
     u8 _E5[3];
@@ -34,7 +34,7 @@ struct Obj60CCA8 {
 
 // 0x710060CCA8
 void Obj60CCA8::NotifyEngaged() {
-    Owner60CCA8* o = mOwner;
+    Owner* o = mOwner;
     bool busy = false;
     if (o->mBusy) {
         if (mBits & 0x40)  // count 10

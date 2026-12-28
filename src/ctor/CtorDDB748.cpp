@@ -1,6 +1,9 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 #include "util/RawMemory.h"
+#include "util/InlineRelease.h"
+#include "util/HeapFreeCold.h"
+#include "util/HeapFreeSel.h"
 
 extern ENGINE_API u8 G_7101784060[] __asm__("g_7101784060");
 extern ENGINE_API u8 G_7101784F08[] __asm__("g_7101784F08");
@@ -31,10 +34,7 @@ u64 InitDDB748(ObjDDB748* self) {
     u64 v0 = self->mUnk28;
     if (v0 != 0) {
         RemoveNode(v0, self);
-        if ((s32)DROP_REF_COUNT(self->mUnk30) <= 0) {
-            u64 v2 = self->mUnk30;  // cold
-            ((void (*)(u64))VtableEntry(v2, 0x8))(v2);  // cold
-        }
+        ReleaseRefAtWarm1(&self->mUnk30);
         self->mUnk28 = 0;
         At<void*>(self, 0x30) = kEmptyOwner;
         ADD_REF_COUNT(kEmptyOwner);
@@ -43,35 +43,23 @@ u64 InitDDB748(ObjDDB748* self) {
     if (v5 != 0) {
         u32 m17 = __atomic_sub_fetch((u32*)((u8*)v5), 1, __ATOMIC_ACQ_REL);
         if ((s32)m17 <= 0) {
-            DestroyPacket(v5);  // warm 1
-            FreeGameMemory(v5);  // warm 1
+            DestroyPacket(v5);  // count 3
+            FreeGameMemory(v5);  // count 3
         }
         self->mUnkA0 = 0;
     }
     self->mVtable = G_7101784F08 + 0x10;
-    if ((s32)DROP_REF_COUNT(self->mUnk58) <= 0) {
-        u64 v7 = self->mUnk58;
-        ((void (*)(u64))VtableEntry(v7, 0x8))(v7);
-    }
+    ReleaseRefAt(&self->mUnk58);
     u64 v10 = self->mUnk28;
     self->mVtable = G_7101784060 + 0x10;
     if (v10 != 0) {
         RemoveNode(v10, self);  // cold
-        if ((s32)DROP_REF_COUNT(self->mUnk30) <= 0) {  // cold
-            u64 v12 = self->mUnk30;  // cold
-            ((void (*)(u64))VtableEntry(v12, 0x8))(v12);  // cold
-        }
+        ReleaseRefAtCold(&self->mUnk30);  // cold
         self->mUnk28 = 0;  // cold
         At<void*>(self, 0x30) = kEmptyOwner;  // cold
         ADD_REF_COUNT(kEmptyOwner);  // cold
     }
-    if ((s32)DROP_REF_COUNT(self->mUnk40) <= 0) {
-        u64 v16 = self->mUnk40;  // warm 10
-        ((void (*)(u64))VtableEntry(v16, 0x8))(v16);  // warm 10
-    }
-    if ((s32)DROP_REF_COUNT(self->mUnk30) <= 0) {
-        u64 v20 = self->mUnk30;  // cold
-        ((void (*)(u64))VtableEntry(v20, 0x8))(v20);  // cold
-    }
+    ReleaseRefAtWarm100(&self->mUnk40);
+    ReleaseRefAtWarm1(&self->mUnk30);
     return FreeGameMemory((u64)self);
 }

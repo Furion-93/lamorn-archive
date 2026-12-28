@@ -3,12 +3,10 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-AllocSize Fn_MeasureValueDescs(CInputStream& in) __asm__("_Z17MeasureValueDescsR12CInputStream");
-
-AllocSize Fn_7100955B44(CInputStream& in) __asm__("Fn_7100955B44");
+AllocSize MeasureProps955B44(CInputStream& in) __asm__("Fn_7100955B44");
 
 // 0x7100955B44
-AllocSize Fn_7100955B44(CInputStream& in) {
+AllocSize MeasureProps955B44(CInputStream& in) {
     AllocSize acc = {1, 0};
     AllocSize r;
 #pragma nounroll
@@ -16,36 +14,36 @@ AllocSize Fn_7100955B44(CInputStream& in) {
         u32 id = ReadLongHot(in);
         u16 size = ReadShortHot(in);
         switch (id) {
-        case 0xC9E63353:
-            r = Fn_MeasureValueDescs(in);
+        case 0xC9E63353:  // RumbleConfig.UnusedList224
+            r = MeasureCurve(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
             }
             break;
-        case 0xC3C4F078:
-            r = Fn_MeasureValueDescs(in);
+        case 0xC3C4F078:  // RumbleConfig.PanCurveLow
+            r = MeasureCurve(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
             }
             break;
-        case 0xF8FA1D59:
-            r = Fn_MeasureValueDescs(in);
+        case 0xF8FA1D59:  // RumbleConfig.PanCurveHigh
+            r = MeasureCurve(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
             }
             break;
-        case 0x0A344180:
-            r = Fn_MeasureValueDescs(in);
+        case 0x0A344180:  // RumbleConfig.PanFloorByDistanceHigh
+            r = MeasureCurve(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
             }
             break;
-        case 0x4A1FE448:
-            r = Fn_MeasureValueDescs(in);
+        case 0x4A1FE448:  // RumbleConfig.PanFloorByDistanceLow
+            r = MeasureCurve(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold

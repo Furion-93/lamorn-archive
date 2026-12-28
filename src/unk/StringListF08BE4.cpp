@@ -16,7 +16,7 @@ struct StringF08BE4 {
     u64 mLength;            // 0x10
 };
 
-struct StringListF08BE4 {
+struct StringList {
     u64 unk00;
     u64 unk08;
     void* mPtr;              // 0x10
@@ -25,10 +25,10 @@ struct StringListF08BE4 {
     StringF08BE4* mData;     // 0x20
 };
 
-void DeleteStringListF08BE4(StringListF08BE4* self) __asm__("Fn_7100F08BE4");  // 0x7100F08BE4 (twin 0x7101012B38)
+void DeleteStringList(StringList* self) __asm__("Fn_7100F08BE4");  // 0x7100F08BE4 (twin 0x7101012B38)
 
 // 0x7100F08BE4
-void DeleteStringListF08BE4(StringListF08BE4* self) {
+void DeleteStringList(StringList* self) {
     for (StringF08BE4 *it = self->mData, *end = it + self->mCount; it != end; ++it)  // count 100
         it->~StringF08BE4();  // count 100
     void* buffer = self->mData;

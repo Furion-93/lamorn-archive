@@ -1,5 +1,7 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "unk/ParamSet.h"
+#include "game/EntityLookup.h"
 #include "util/PlacementNew.h"
 #include "util/RawMemory.h"
 
@@ -23,12 +25,12 @@ struct ObjC237E8 {
 void InitC237E8(ObjC237E8* self, u8* a1);
 
 // 0x7100C237E8
-void InitC237E8(ObjC237E8* self, u8* a1) {
+void InitC237E8(ObjC237E8* self, u8* a1) {  // hot
     alignas(8) u8 loc28[0x8];
     alignas(8) u8 loc8[0x20];
     u8* r0 = (u8*)FindEntity67D918(self->mUnk20, a1);
     if (r0 == 0) {
-        QueueUpdate((u8*)a1 + 0x38, self, 0);
+        QueueUpdate(a1 + 0x38, self, 0);  // cold
         return;
     }
     At<void*>(loc8, 0) = self;
@@ -40,13 +42,13 @@ void InitC237E8(ObjC237E8* self, u8* a1) {
     At<u64>(loc28, 0) = 0;
     u64 v2 = self->mUnk38;
     if ((u8*)v2 != (u8*)v1) {
-        self->mUnk38 = v1;
-        if (v2 != 0) {
-            ((void (*)(u64))VtableEntry(v2, 0x8))(v2);
-            u64 v5 = At<u64>(loc28, 0);
-            if (v5 != 0) {
-                At<u64>(loc28, 0) = 0;
-                ((u64 (*)(u64))VtableEntry(v5, 0x8))(v5);
+        self->mUnk38 = v1;  // warm 1
+        if (v2 != 0) {  // warm 1
+            ((void (*)(u64))VtableEntry(v2, 0x8))(v2);  // warm 1
+            u64 v5 = At<u64>(loc28, 0);  // warm 1
+            if (v5 != 0) {  // warm 1
+                At<u64>(loc28, 0) = 0;  // warm 1
+                ((u64 (*)(u64))VtableEntry(v5, 0x8))(v5);  // warm 1
             }
         }
     }

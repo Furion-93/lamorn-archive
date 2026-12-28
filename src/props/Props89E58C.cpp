@@ -1,18 +1,11 @@
-// Property block loader (u16 count, then id, size, value; unknown ids are skipped). Names are
-// guesses.
-#include "game/InputStream.h"
-
-void ReadBool(bool* out, CInputStream* in);  // 0x7100206710
-struct StreamVec3 {
-    u32 x, y, z;
-};
-void ReadVector3(StreamVec3* out, CInputStream* in);  // 0x710011F49C
+// Property block loader (u16 count, then id, size, value; unknown ids are skipped). Names are guesses.
+#include "stream/PropertyReaders.h"
 
 struct Props89E58C {
     u8 _00[0x8];
     StreamVec3 mUnk08;  // 0x08
     StreamVec3 mUnk14;  // 0x14
-    bool mUnk20;  // 0x20
+    bool mUnk20;        // 0x20
 
     void Load(CInputStream& in) __asm__("Fn_710089E58C");  // 0x710089E58C
 };
@@ -26,7 +19,7 @@ void Props89E58C::Load(CInputStream& in) {
         case 0xE1F70D5F:
             {
                 StreamVec3 value;
-                ReadVector3(&value, &in);
+                ReadVec3(&value, in);
                 mUnk14 = value;
             }
             break;
@@ -36,7 +29,7 @@ void Props89E58C::Load(CInputStream& in) {
         case 0xFF3AB72C:
             {
                 StreamVec3 value;
-                ReadVector3(&value, &in);
+                ReadVec3(&value, in);
                 mUnk08 = value;
             }
             break;

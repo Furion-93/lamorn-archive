@@ -1,6 +1,7 @@
 #pragma once
 // The positions that the enemies of a room can take, for example behind cover: every set belongs to a room, the room
-// manager (world/RoomManager.h) knows all of them. Names are guesses.
+// manager (world/RoomManager.h) knows all of them. A PositionSetOwner is the navigation mesh of the room (NavMesh in
+// world/NavMesh.h), and mKey is the id of the mesh. Names are guesses.
 #include "types.h"
 
 struct Position {

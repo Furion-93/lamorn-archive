@@ -1,49 +1,44 @@
-// Asks the root of a node chain's provider (+0x48) for the task item of a key, when the key is set
-// (one of its two unaligned ids is non-zero). Names are guesses.
-#include "res/AppResources.h"
+// Loads the asset that a request names, if it names one, with the loader of the outermost of the objects this one
+// is in. Names are guesses.
+#include "res/AssetRequest.h"
 
-struct [[gnu::packed]] TaskKey426DDC {
-    u32 _00;
-    u64 id0;  // 0x04
-    u64 id1;  // 0x0C
+struct OptionalAssetRef {
+    OptionalAssetRef() {}
+    OptionalAssetRef(const OptionalAssetRef& other);
+    ~OptionalAssetRef() {}
+
+    union {
+        AssetRef mValue;  // 0x00
+    };
+    bool mIsSet;          // 0x10
 };
 
-struct OptTaskItem {
-    AppResUnk90 item;  // 0x00
-    bool has;          // 0x10
-};
+struct LoadContext {
+    OptionalAssetRef Load(const AssetRequest& request)
+        __asm__("_ZN10Node426DDC4FindERK13TaskKey426DDC");  // 0x7100426DDC
 
-struct Provider426DDC {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual AppResUnk90 Make();  // +0x20
-};
-
-struct Node426DDC {
-    Node426DDC* parent;  // 0x00
+    LoadContext* mParent;  // 0x00
     u8 _08[0x40];
-    Provider426DDC* provider;  // 0x48
-
-    OptTaskItem Find(const TaskKey426DDC& key);  // 0x7100426DDC
+    AssetLoader* mLoader;  // 0x48, only the outermost one's is used
 };
+OFFSET_ASSERT(LoadContext, mLoader, 0x48);
 
 // 0x7100426DDC
-OptTaskItem Node426DDC::Find(const TaskKey426DDC& key) {
-    OptTaskItem r;
-    if (key.id0 || key.id1) {
-        Node426DDC* n = this;
-        while (n->parent)
-            n = n->parent;
-        AppResUnk90 tmp = n->provider->Make();
-        r.has = true;
-        r.item.mUnk00 = tmp.mUnk00;
-        r.item.mUnk08 = tmp.mUnk08;
-        tmp.mUnk00 = nullptr;
-        tmp.mUnk08 = 0;
+OptionalAssetRef LoadContext::Load(const AssetRequest& request) {
+    OptionalAssetRef result;
+    if (request.mAsset.mData[0] || request.mAsset.mData[1]) {
+        LoadContext* outermost = this;
+        while (outermost->mParent)
+            outermost = outermost->mParent;
+        AssetRef asset = outermost->mLoader->Load(request);
+        result.mIsSet = true;
+        // moved
+        result.mValue.mObj = asset.mObj;
+        result.mValue.mLocked = asset.mLocked;
+        asset.mObj = nullptr;
+        asset.mLocked = 0;
     } else {
-        r.has = false;  // warm 1
+        result.mIsSet = false;  // warm 1
     }
-    return r;
+    return result;
 }

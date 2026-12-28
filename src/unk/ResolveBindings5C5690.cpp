@@ -4,23 +4,24 @@
 #include "unk/ParamSet.h"
 
 // One entry of a binding list: the key to look up and where to store its value. 0x18 bytes.
-struct KeyBinding5C5690 {
+struct KeyBinding {
     u32 mKey;       // 0x00, 0 = keep *mOut
     u32* mOut;      // 0x08
     u8 mRequired;   // 0x10: fail when *mOut is -1
 };
 
-struct KeyBindingList5C5690 {
-    KeyBinding5C5690* mData;
+struct KeyBindingList {
+    KeyBinding* mData;
     u64 mCount;
 };
 
 
-bool ResolveBindings5C5690(const ParamSet* set, const KeyBindingList5C5690* bindings);  // 0x71005C5690
+bool ResolveBindings(const ParamSet* set, const KeyBindingList* bindings)
+    __asm__("_Z21ResolveBindings5C5690PK8ParamSetPK20KeyBindingList5C5690");  // 0x71005C5690
 
 // 0x71005C5690
-bool ResolveBindings5C5690(const ParamSet* set, const KeyBindingList5C5690* bindings) {
-    for (KeyBinding5C5690 *e = bindings->mData, *end = e + bindings->mCount; e != end; ++e) {
+bool ResolveBindings(const ParamSet* set, const KeyBindingList* bindings) {
+    for (KeyBinding *e = bindings->mData, *end = e + bindings->mCount; e != end; ++e) {
         u32* out = e->mOut;
         if (e->mKey != 0)
             *out = set->GetSel(e->mKey);

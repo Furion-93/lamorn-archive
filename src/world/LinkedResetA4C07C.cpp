@@ -8,22 +8,22 @@ struct EntityTable;
 EntityBase* FindAliveEntity31DF70(EntityTable* table, u64 handle);  // 0x710031DF70
 EntityBase* CastEntity673A64(EntityBase* e);                         // 0x7100673A64
 EntityBase* CastEntity4F06AC(EntityBase* e);                         // 0x71004F06AC
-void ResetLinkA4C07C(EntityBase* e, EntityWorld* world) __asm__("Fn_71002CF49C");
-void ClearBlockA4C07C(EntityBase* e, void* block) __asm__("Fn_710096B4C0");
-void SetModeA4C07C(EntityBase* e, s32 mode) __asm__("Fn_71004F0698");
+void ResetLink(EntityBase* e, EntityWorld* world) __asm__("Fn_71002CF49C");
+void ClearBlock(EntityBase* e, void* block) __asm__("Fn_710096B4C0");
+void SetMode(EntityBase* e, s32 mode) __asm__("Fn_71004F0698");
 
-struct ParamsA4C07C {
+struct Params {
     u8 unk00[0xB0];
     f32 mDefault;  // 0xB0
 };
 
-struct BlockA4C07C {
+struct Block {
     u64 mWords[4];
 };
 
 struct LinkedA4C07C {
     u8 unk00[0x30];
-    ParamsA4C07C* mParams;  // 0x30
+    Params* mParams;  // 0x30
     u8 unk38[0xA4 - 0x38];
     u32 mHandleB;  // 0xA4
     u8 unkA8[0xB4 - 0xA8];
@@ -35,17 +35,17 @@ struct LinkedA4C07C {
     void Reset(EntityWorld* world);  // 0x7100A4C07C
 };
 
-void ResetSelfA4C120(LinkedA4C07C* self, EntityWorld* world) __asm__("Fn_7100A4C120");
+void ResetSelf(LinkedA4C07C* self, EntityWorld* world) __asm__("Fn_7100A4C120");
 
 // 0x7100A4C07C
 void LinkedA4C07C::Reset(EntityWorld* world) {  // hot
-    EntityTable* table = (EntityTable*)((u8*)world + 0x38);
-    ResetLinkA4C07C(CastEntity673A64(FindAliveEntity31DF70(table, mHandleA)), world);
+    EntityTable* table = (EntityTable*)world->mObjectTable;
+    ResetLink(CastEntity673A64(FindAliveEntity31DF70(table, mHandleA)), world);
     EntityBase* b = CastEntity4F06AC(FindAliveEntity31DF70(table, mHandleB));
-    BlockA4C07C block = {};
-    ClearBlockA4C07C(b, &block);
-    SetModeA4C07C(b, 0);
-    ResetSelfA4C120(this, world);
+    Block block = {};
+    ClearBlock(b, &block);
+    SetMode(b, 0);
+    ResetSelf(this, world);
     if (mTimer <= 0.0f)
         mValue = mParams->mDefault;  // cold
 }

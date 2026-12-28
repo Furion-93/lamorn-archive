@@ -2,8 +2,8 @@
 // The volatile fields keep the original store order. Names are guesses.
 #include "types.h"
 
-extern u8 gVtblBlock11A9630[] __asm__("g_7101803268");  // 0x7101803268
-extern u8 gVtblObj11A9630[] __asm__("g_71018031A8");    // 0x71018031A8
+extern u8 gVtblBlock[] __asm__("g_7101803268");  // 0x7101803268
+extern u8 gVtblObj[] __asm__("g_71018031A8");    // 0x71018031A8
 
 struct RangePairs11D22E4 {
     u8 mData[0xF0];
@@ -24,8 +24,8 @@ struct RangeBlock11A9630 {
 // 0x71011A9630
 void RangeBlock11A9630::Init() {
     mRefCount = 1;
-    mVtbl = gVtblBlock11A9630;
-    mObjVtbl = gVtblObj11A9630;
+    mVtbl = gVtblBlock;
+    mObjVtbl = gVtblObj;
     mA.Init();
     mB.Init();
 }

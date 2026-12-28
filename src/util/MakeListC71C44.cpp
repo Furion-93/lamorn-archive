@@ -16,77 +16,79 @@ void* operator new[](size_t size, const char* tag, void* heap);
 extern u8 G_71017E3790[] __asm__("g_71017E3790");  // base vtable
 extern u8 G_71017F1CC0[] __asm__("g_71017F1CC0");  // list vtable
 
-struct ItemC71C44 {
+struct Item {
     virtual void Unk00();
     virtual void Delete();  // +0x08
 };
 
 // a pointer that may own its object
-struct MaybeOwnedC71C44 {
-    u8 mOwned;          // 0x00
-    ItemC71C44* mPtr;   // 0x08
-    MaybeOwnedC71C44() = default;
-    MaybeOwnedC71C44(MaybeOwnedC71C44&& o) : mOwned(o.mOwned), mPtr(o.mPtr) { o.mOwned = 0; }
-    ~MaybeOwnedC71C44() {
+struct MaybeOwned {
+    u8 mOwned;   // 0x00
+    Item* mPtr;  // 0x08
+    MaybeOwned() = default;
+    MaybeOwned(MaybeOwned&& o) : mOwned(o.mOwned), mPtr(o.mPtr) { o.mOwned = 0; }
+    ~MaybeOwned() {
         if (mOwned && mPtr)
             mPtr->Delete();
     }
 };
 
-struct MaybeOwnedArray88F0D4 {
+struct MaybeOwnedArray {
     s32 mCount;
     s32 mCapacity;
-    MaybeOwnedC71C44* mData;
+    MaybeOwned* mData;
 };
-void ReserveMaybeOwned88F0D4(MaybeOwnedArray88F0D4* a, u64 count);  // 0x710088F0D4
+void ReserveMaybeOwned(MaybeOwnedArray* a, u64 count)
+    __asm__("_Z23ReserveMaybeOwned88F0D4P21MaybeOwnedArray88F0D4m");  // 0x710088F0D4
 
-struct SourceEntryC71C44;
+struct SourceEntry;
 
-struct MakerC71C44 {
+struct Maker {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
     virtual void Unk18();
     virtual void Unk20();
-    virtual MaybeOwnedC71C44 MakeItem(const SourceEntryC71C44* entry);  // +0x28
+    virtual MaybeOwned MakeItem(const SourceEntry* entry);  // +0x28
 };
 
-struct SourceEntryC71C44 {
-    MakerC71C44* mMaker;
+struct SourceEntry {
+    Maker* mMaker;
     u64 unk08;
 };
 
-struct SourceC71C44 {
+struct Source {
     u8 unk00[0x18];
-    s32 mCount;                   // 0x18
+    s32 mCount;             // 0x18
     u8 unk1C[4];
-    SourceEntryC71C44* mEntries;  // 0x20
+    SourceEntry* mEntries;  // 0x20
 };
 
-struct SharedSourceC71C44 {
-    SourceC71C44* mPtr;
+struct SharedSource {
+    Source* mPtr;
     RefCounted* mOwner;
 };
 
-struct ListC71C44 {
+struct List {
     void* mVtbl;                  // 0x00
-    SourceC71C44* mSource;        // 0x08
+    Source* mSource;        // 0x08
     RefCounted* mSourceOwner;     // 0x10
-    MaybeOwnedArray88F0D4 mItems;  // 0x18
+    MaybeOwnedArray mItems;  // 0x18
 };
 
-struct OwnedListC71C44 {
-    u8 mOwned;           // 0x00
-    ListC71C44* mPtr;    // 0x08
-    ~OwnedListC71C44();
+struct OwnedList {
+    u8 mOwned;   // 0x00
+    List* mPtr;  // 0x08
+    ~OwnedList();
 };
 
-OwnedListC71C44 MakeListC71C44(void*, const SharedSourceC71C44* source);
+OwnedList MakeList(void*, const SharedSource* source)
+    __asm__("_Z14MakeListC71C44PvPK18SharedSourceC71C44");
 
 // 0x7100C71C44
-OwnedListC71C44 MakeListC71C44(void*, const SharedSourceC71C44* source) {  // hot 100000
-    ListC71C44* o = (ListC71C44*)operator new(sizeof(ListC71C44), "NA(0)", nullptr);
-    SourceC71C44* src = source->mPtr;
+OwnedList MakeList(void*, const SharedSource* source) {  // hot 100000
+    List* o = (List*)operator new(sizeof(List), "NA(0)", nullptr);
+    Source* src = source->mPtr;
     RefCounted* owner = source->mOwner;
     owner->AddRef();  // the parameter
     o->mVtbl = G_71017E3790;
@@ -97,24 +99,24 @@ OwnedListC71C44 MakeListC71C44(void*, const SharedSourceC71C44* source) {  // ho
     o->mItems.mCount = 0;
     o->mItems.mCapacity = 0;
     o->mItems.mData = nullptr;
-    MaybeOwnedArray88F0D4* items = &o->mItems;
+    MaybeOwnedArray* items = &o->mItems;
     s32 n = o->mSource->mCount;
     if (n != 0) {
-        MaybeOwnedC71C44* data = (MaybeOwnedC71C44*)operator new[]((s64)n * sizeof(MaybeOwnedC71C44), "NA(0)", nullptr);
-        MaybeOwnedC71C44* old = items->mData;
+        MaybeOwned* data = (MaybeOwned*)operator new[]((s64)n * sizeof(MaybeOwned), "NA(0)", nullptr);
+        MaybeOwned* old = items->mData;
         if (items->mCount != 0) {
-            MaybeOwnedC71C44* s = old;  // cold
-            MaybeOwnedC71C44* e = old + items->mCount;  // cold
-            MaybeOwnedC71C44* d = data;  // cold
+            MaybeOwned* s = old;  // cold
+            MaybeOwned* e = old + items->mCount;  // cold
+            MaybeOwned* d = data;  // cold
 #pragma nounroll
             do
-                new (d++) MaybeOwnedC71C44(static_cast<MaybeOwnedC71C44&&>(*s));  // cold
+                new (d++) MaybeOwned(static_cast<MaybeOwned&&>(*s));  // cold
             while (++s != e);  // cold
             old = items->mData;  // cold
             if (items->mCount != 0) {  // cold
 #pragma nounroll
-                for (MaybeOwnedC71C44 *it = old, *ie = old + items->mCount; it != ie; ++it)  // cold
-                    it->~MaybeOwnedC71C44();  // cold
+                for (MaybeOwned *it = old, *ie = old + items->mCount; it != ie; ++it)  // cold
+                    it->~MaybeOwned();  // cold
                 old = items->mData;  // cold
             }
         }
@@ -127,25 +129,25 @@ OwnedListC71C44 MakeListC71C44(void*, const SharedSourceC71C44* source) {  // ho
         }
         items->mData = data;
         items->mCapacity = n;
-        SourceC71C44* s2 = o->mSource;
+        Source* s2 = o->mSource;
 #pragma nounroll
-        for (SourceEntryC71C44 *it = s2->mEntries, *end = it + s2->mCount; it != end; ++it) {
+        for (SourceEntry *it = s2->mEntries, *end = it + s2->mCount; it != end; ++it) {
             if (!it->mMaker)
                 continue;
-            MaybeOwnedC71C44 item = it->mMaker->MakeItem(it);
+            MaybeOwned item = it->mMaker->MakeItem(it);
             if (!item.mPtr)
                 continue;
             s32 count = items->mCount;
             if (count >= items->mCapacity) {
-                ReserveMaybeOwned88F0D4(items, items->mCapacity == 0 ? 4 : items->mCapacity * 2);  // cold
+                ReserveMaybeOwned(items, items->mCapacity == 0 ? 4 : items->mCapacity * 2);  // cold
                 count = items->mCount;  // cold
             }
-            MaybeOwnedC71C44* slot = &items->mData[count];
+            MaybeOwned* slot = &items->mData[count];
             items->mCount = count + 1;
-            new (slot) MaybeOwnedC71C44(static_cast<MaybeOwnedC71C44&&>(item));
+            new (slot) MaybeOwned(static_cast<MaybeOwned&&>(item));
         }
     }
-    OwnedListC71C44 r;
+    OwnedList r;
     r.mPtr = o;
     r.mOwned = 1;
     if (__atomic_sub_fetch(&owner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)

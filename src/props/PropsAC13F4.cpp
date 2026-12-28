@@ -3,12 +3,10 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-AllocSize Fn_MeasureValueDescs(CInputStream& in) __asm__("_Z17MeasureValueDescsR12CInputStream");
-
-AllocSize Fn_7100AC13F4(CInputStream& in) __asm__("Fn_7100AC13F4");
+AllocSize MeasurePropsAC13F4(CInputStream& in) __asm__("Fn_7100AC13F4");
 
 // 0x7100AC13F4
-AllocSize Fn_7100AC13F4(CInputStream& in) {
+AllocSize MeasurePropsAC13F4(CInputStream& in) {
     AllocSize acc = {1, 0};
     AllocSize r;
 #pragma nounroll
@@ -16,36 +14,36 @@ AllocSize Fn_7100AC13F4(CInputStream& in) {
         u32 id = in.ReadLong();
         u16 size = in.ReadShort();
         switch (id) {
-        case 0x5B6D16CC:
-            r = Fn_MeasureValueDescs(in);
+        case 0x5B6D16CC:  // LayoutListAnalogScroller.PositionCurve
+            r = MeasureCurve(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
             }
             break;
-        case 0x171AC2E6:
-            r = Fn_MeasureValueDescs(in);
+        case 0x171AC2E6:  // LayoutListAnalogScroller.AccelerationCurve
+            r = MeasureCurve(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
             }
             break;
-        case 0x2298F6C7:
-            r = Fn_MeasureValueDescs(in);
+        case 0x2298F6C7:  // LayoutListAnalogScroller.ReleaseCurve
+            r = MeasureCurve(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
             }
             break;
-        case 0xA4C413C6:
-            r = Fn_MeasureValueDescs(in);
+        case 0xA4C413C6:  // LayoutListAnalogScroller.ImpulseCurve
+            r = MeasureCurve(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
             }
             break;
-        case 0xF82B8C91:
-            r = Fn_MeasureValueDescs(in);
+        case 0xF82B8C91:  // LayoutListAnalogScroller.BrakeCurve
+            r = MeasureCurve(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold

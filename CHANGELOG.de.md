@@ -6,17 +6,44 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
 
 ## Noch nicht veröffentlicht
 
-- **Boss-Rush**, eine neue Spielart: alle acht Bosse nacheinander mit voller Ausrüstung, Uhr und Bestzeiten. Du wählst, welche Bosse
-  kommen. Eigene Spielstände. In Testläufen erschien jeder Boss mit seiner Szene; nicht jeder Kampf wurde bis zum Sieg gespielt
+**Neue Spielarten**
+- **Boss-Rush:** zehn Bosse nacheinander mit voller Ausrüstung, Uhr und Bestzeiten. Du wählst, welche kommen. Er beginnt gleich beim ersten
+  Kampf, überspringt die Szenen dazwischen und hat einen Raum zum Ausruhen zwischen zwei Bossen. „Neu starten“ im Pausemenü wiederholt den
+  Kampf oder den ganzen Lauf. Eigene Spielstände. In Testläufen erschien jeder Boss; nicht jeder Kampf wurde bis zum Sieg gespielt
+- **Herausforderungen auf der Vi-O-La:** fünf Strecken durch Tore im Sol-Tal mit Bestzeiten, Geist und Medaillen, dazu Kristalle für Sprünge,
+  Drifts und Gegnerserien. Ab Werk aus, im Freien Spiel immer an
 - **Wüstenhorden:** bis zu 50 Gegner gleichzeitig im Sol-Tal, ab Werk aus
 - **Mods für die Gegner der Wüste:** ändern, wie oft sie kommen und wie stark sie sind, oder Gegner aus anderen Räumen einsetzen
   ([docs/gegner-mods.md](docs/gegner-mods.md))
+- **Schwer** ist von Anfang an wählbar, für ein neues und in einem laufenden Spiel
 - **Randomizer:** progressive Schüsse (ab Werk aus), Verbesserungen besser auf die Gebiete verteilt, zwei Schreine einer Sorte geben
   nicht mehr denselben Fund, der Ball springt mit jeder Bombe
-- **Behoben:** kein Absturz mehr mit Mesa-Treibern seit den Spiegelungen, kein langes Stocken an der Bossarena der Volt-Schmiede,
-  Szenen warten mit Vulkan auf ihre Grafik, statt zu springen
-- **Dekompilation:** 4.924 Funktionen mehr stimmen Byte für Byte (jetzt 70.601). Schaden, Steuerung, Ton, Animation, Effekte und
-  weitere Bereiche haben lesbare Namen
+
+**Eine Seite für die Vi-O-La im Pausemenü**
+- Alle acht Designs von Anfang an, Lack und Leuchtfarbe nach Wahl, Lichtspur, Fahrprofile, vier weitere Kameras, und das Tempolimit lässt
+  sich abschalten. Alles wie im Original, bis du es änderst
+- **Radio:** 31 weitere Stücke aus dem Spiel, eigene Musik aus dem Ordner `music` neben den Spielständen, Zufallswiedergabe und eine Liste
+  zum Auswählen
+- **Fahrtenbuch** mit Strecke, Zeit und Höchsttempo
+
+**Bild und Menüs**
+- **Tageszeit im Sol-Tal:** wechselnd oder immer Tag, Abend, Nacht oder Morgen. Ab Werk aus. Die Schatten der Felsen wandern nicht mit
+- **Wetter im Sol-Tal:** kein Rauschen mehr auf den fernen Bergen, Sand und Regen springen beim Fahren nicht mehr
+- **Vulkan** erstellt die Shader eines neuen Raums in besserer Reihenfolge, Fehlendes sollte also früher erscheinen. Auf einer echten
+  Grafikkarte noch nicht gemessen
+- Der Film vor dem Titelbild lässt sich immer überspringen. Boss-Rush und Randomizer haben eigene Einstellungsseiten, und „Steuerung“ hat eine
+  neue Seite für Kamera und Zielen
+
+**Behoben**
+- Abstürze: mit Mesa-Treibern seit den Spiegelungen, ab und zu in den Filmen am Anfang, bei elektrischen Effekten
+- Kein langes Stocken an der Bossarena der Volt-Schmiede
+- Szenen warten mit Vulkan auf ihre Grafik, statt zu springen
+- Nach einer Schnellreise von der Speicherstation im Sol-Tal läuft deren Musik nicht mehr endlos weiter
+
+**Dekompilation**
+- 5.602 Funktionen mehr stimmen Byte für Byte (jetzt 71.279)
+- Die meisten Bereiche des Codes haben jetzt lesbare Namen und Typen: Welt, Zeichnen, Physik, Laden, Skripte, Schaden, Steuerung, Ton,
+  Animation, Effekte und weitere. Die meisten Namen sind geraten
 
 ## v0.2.1 (26.12.2026)
 

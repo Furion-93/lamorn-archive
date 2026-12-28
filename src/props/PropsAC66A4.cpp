@@ -6,14 +6,13 @@
 AllocSize Fn_7100AC6814(CInputStream& in) __asm__("Fn_7100AC6814");
 AllocSize Fn_7100AC6868(CInputStream& in) __asm__("Fn_7100AC6868");
 AllocSize Fn_7100AC68BC(CInputStream& in) __asm__("Fn_7100AC68BC");
-AllocSize Fn_7100AC6914(CInputStream& in) __asm__("Fn_7100AC6914");
-AllocSize Fn_7100AC6A1C(CInputStream& in) __asm__("Fn_7100AC6A1C");
-AllocSize Fn_MeasureValueDescs(CInputStream& in) __asm__("_Z17MeasureValueDescsR12CInputStream");
+AllocSize MeasurePropsAC6914(CInputStream& in) __asm__("Fn_7100AC6914");
+AllocSize MeasurePropsAC6A1C(CInputStream& in) __asm__("Fn_7100AC6A1C");
 
-AllocSize Fn_7100AC66A4(CInputStream& in) __asm__("Fn_7100AC66A4");
+AllocSize MeasurePropsAC66A4(CInputStream& in) __asm__("Fn_7100AC66A4");
 
 // 0x7100AC66A4
-[[gnu::cold]] AllocSize Fn_7100AC66A4(CInputStream& in) {  // hot 1000
+[[gnu::cold]] AllocSize MeasurePropsAC66A4(CInputStream& in) {  // hot 1000
     AllocSize acc = {1, 0};
     AllocSize r;
 #pragma nounroll
@@ -22,17 +21,15 @@ AllocSize Fn_7100AC66A4(CInputStream& in) __asm__("Fn_7100AC66A4");
         u16 size = in.ReadShort();  // count 4000
         switch (id) {  // count 4000
         case 0xD9538D41:
-            r = Fn_7100AC6914(in);
+            r = MeasurePropsAC6914(in);
             if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+                acc.Add(r);  // fold  // cold
             }
             break;
         case 0xBE6878BB:
-            r = Fn_MeasureValueDescs(in);
+            r = MeasureCurve(in);
             if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+                acc.Add(r);  // fold  // cold
             }
             break;
         case 0x5A6F13D5:
@@ -43,24 +40,21 @@ AllocSize Fn_7100AC66A4(CInputStream& in) __asm__("Fn_7100AC66A4");
             }
             break;
         case 0xFAC3254F:
-            r = Fn_7100AC6A1C(in);
+            r = MeasurePropsAC6A1C(in);
             if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+                acc.Add(r);  // fold  // cold
             }
             break;
         case 0x6B4810C5:
             r = Fn_7100AC6814(in);
             if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+                acc.Add(r);  // fold  // cold
             }
             break;
         case 0xA2DC33CF:
             r = Fn_7100AC68BC(in);  // count 1001
             if (r.mSize != 0) {  // count 1001
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+                acc.Add(r);  // fold  // cold
             }
             break;  // count 1001
         default:

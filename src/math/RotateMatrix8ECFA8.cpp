@@ -2,12 +2,13 @@
 // result is a's. Names are guesses.
 #include "math/Transform.h"
 
-Matrix34 MulRotation8ECFA8(const Matrix34* a, const Matrix34* b);  // 0x71008ECFA8
+Matrix34 MulRotation(const Matrix34* a, const Matrix34* b)
+    __asm__("_Z17MulRotation8ECFA8PK8Matrix34S1_");  // 0x71008ECFA8
 
 // M: scheduling and registers only: the original finishes each row before the next (loads b's
 // second row first); same instructions otherwise
 // 0x71008ECFA8
-Matrix34 MulRotation8ECFA8(const Matrix34* a, const Matrix34* b) {
+Matrix34 MulRotation(const Matrix34* a, const Matrix34* b) {
     Matrix34 r;
     for (int i = 0; i < 3; i++) {
         for (int j = 0; j < 3; j++)

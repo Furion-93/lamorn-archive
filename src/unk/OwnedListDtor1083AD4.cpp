@@ -4,23 +4,23 @@
 #include "util/Heap.h"
 #include "util/RefCounted.h"
 
-class OwnedEntryObj1083AD4 {
+class OwnedEntryObj {
 public:
     virtual void Unk00();
     virtual void Delete();  // +0x08
 };
 
-struct OwnedEntry1083AD4 {
-    bool mOwned;                  // 0x00
-    OwnedEntryObj1083AD4* mObj;   // 0x08
+struct OwnedEntry {
+    bool mOwned;          // 0x00
+    OwnedEntryObj* mObj;  // 0x08
 };
 
-struct OwnedList1083AD4 {
-    void* mVtbl;                  // 0x00
+struct OwnedList {
+    void* mVtbl;           // 0x00
     u8 unk08[0x08];
-    RefCounted* mRef;             // 0x10
-    s32 mCount;                   // 0x18
-    OwnedEntry1083AD4* mEntries;  // 0x20
+    RefCounted* mRef;      // 0x10
+    s32 mCount;            // 0x18
+    OwnedEntry* mEntries;  // 0x20
 };
 
 extern u8 g_71017E3790[];  // 0x71017E3790, base vtable (+0x10)
@@ -29,11 +29,11 @@ extern u8 g_71017E7908[];  // 0x71017E7908
 extern u8 g_71017E80E8[];  // 0x71017E80E8
 
 template <u8* Vtbl>
-[[gnu::always_inline]] inline void DestroyOwnedList(OwnedList1083AD4* self) {
-    OwnedEntry1083AD4* entries = self->mEntries;
+[[gnu::always_inline]] inline void DestroyOwnedList(OwnedList* self) {
+    OwnedEntry* entries = self->mEntries;
     self->mVtbl = Vtbl;
-    OwnedEntry1083AD4* end = entries + self->mCount;
-    for (OwnedEntry1083AD4* e = entries; e != end; ++e) {  // count 10000
+    OwnedEntry* end = entries + self->mCount;
+    for (OwnedEntry* e = entries; e != end; ++e) {  // count 10000
         if (e->mOwned && e->mObj)  // count 10000
             e->mObj->Delete();  // count 1000
     }
@@ -44,21 +44,24 @@ template <u8* Vtbl>
         self->mRef->Destroy();  // cold
 }
 
-void DestroyOwnedList1083AD4(OwnedList1083AD4* self);  // 0x7101083AD4
-void DestroyOwnedList10920AC(OwnedList1083AD4* self);  // 0x71010920AC
-void DestroyOwnedList1097280(OwnedList1083AD4* self);  // 0x7101097280
+void DestroyOwnedList1083AD4(OwnedList* self)
+    __asm__("_Z23DestroyOwnedList1083AD4P16OwnedList1083AD4");  // 0x7101083AD4
+void DestroyOwnedList10920AC(OwnedList* self)
+    __asm__("_Z23DestroyOwnedList10920ACP16OwnedList1083AD4");  // 0x71010920AC
+void DestroyOwnedList1097280(OwnedList* self)
+    __asm__("_Z23DestroyOwnedList1097280P16OwnedList1083AD4");  // 0x7101097280
 
 // 0x7101083AD4
-void DestroyOwnedList1083AD4(OwnedList1083AD4* self) {  // hot
+void DestroyOwnedList1083AD4(OwnedList* self) {  // hot
     DestroyOwnedList<g_71017E6328>(self);  // inline DestroyOwnedList
 }
 
 // 0x71010920AC
-void DestroyOwnedList10920AC(OwnedList1083AD4* self) {  // hot
+void DestroyOwnedList10920AC(OwnedList* self) {  // hot
     DestroyOwnedList<g_71017E7908>(self);  // inline DestroyOwnedList
 }
 
 // 0x7101097280
-void DestroyOwnedList1097280(OwnedList1083AD4* self) {  // hot
+void DestroyOwnedList1097280(OwnedList* self) {  // hot
     DestroyOwnedList<g_71017E80E8>(self);  // inline DestroyOwnedList
 }

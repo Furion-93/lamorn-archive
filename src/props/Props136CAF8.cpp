@@ -3,12 +3,13 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-AllocSize Fn_MeasurePeekedArray6E0A00(AllocSize* acc, CInputStream& in, u16 size) __asm__("_Z24MeasurePeekedArray6E0A00P9AllocSizeR12CInputStreamt");
+AllocSize MeasurePeekedArray6E0A00(AllocSize* acc, CInputStream& in, u16 size)
+    __asm__("_Z24MeasurePeekedArray6E0A00P9AllocSizeR12CInputStreamt");
 
-AllocSize Fn_710136CAF8(CInputStream& in) __asm__("Fn_710136CAF8");
+AllocSize MeasureProps136CAF8(CInputStream& in) __asm__("Fn_710136CAF8");
 
 // 0x710136CAF8
-[[gnu::cold]] AllocSize Fn_710136CAF8(CInputStream& in) {  // hot 1000
+[[gnu::cold]] AllocSize MeasureProps136CAF8(CInputStream& in) {  // hot 1000
     AllocSize acc = {1, 0};
 #pragma nounroll
     for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
@@ -16,7 +17,7 @@ AllocSize Fn_710136CAF8(CInputStream& in) __asm__("Fn_710136CAF8");
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0xE6C594DB:
-            acc = Fn_MeasurePeekedArray6E0A00(&acc, in, size);  // count 10000
+            acc = MeasurePeekedArray6E0A00(&acc, in, size);  // count 10000
             break;  // count 10000
         default:
             in.Skip(size);  // count 10000

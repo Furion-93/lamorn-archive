@@ -9,30 +9,30 @@ inline void* operator new(size_t, void* ptr) noexcept {
     return ptr;
 }
 
-struct Range8B7CE0 {
+struct Range {
     u32 mMin;
     s32 mMax;
 };
-constexpr Range8B7CE0 kRange8B7CE0 = {0, -1};
+constexpr Range kRange = {0, -1};
 
-struct Scale8B7CE0 {
+struct Scale {
     u32 mUnk00;
     f32 mScale;
 };
-constexpr Scale8B7CE0 kScale8B7CE0 = {0, 1.0f};
+constexpr Scale kScale = {0, 1.0f};
 
-struct Vec2_8B7CE0 {
+struct Vec2 {
     f32 x, y;
 };
-constexpr Vec2_8B7CE0 kOne8B7CE0 = {1.0f, 1.0f};
+constexpr Vec2 kOne = {1.0f, 1.0f};
 
-struct Entry8B7CE0 {
+struct Entry {
     u8 mFlag = 0;
     s32 mIndex = -1;
-    Scale8B7CE0 mScale = kScale8B7CE0;
+    Scale mScale = kScale;
 };
 
-struct Slot8B7CE0 {
+struct Slot {
     s32 mId = -1;                                     // 0x000
     u8 _004[0x10];
     u8 mInline[0x1C];                                 // 0x014
@@ -54,27 +54,27 @@ struct Slot8B7CE0 {
     u64 mUnk0C0 = 0;                                  // 0x0C0
     u64 mUnk0C8 = 0;                                  // 0x0C8
     u64 mUnk0D0 = 0;                                  // 0x0D0
-    Range8B7CE0 mRange = kRange8B7CE0;                               // 0x0D8
-    Scale8B7CE0 mScale = kScale8B7CE0;                               // 0x0E0
-    Entry8B7CE0 mEntries[3];                          // 0x0E8
+    Range mRange = kRange;                               // 0x0D8
+    Scale mScale = kScale;                               // 0x0E0
+    Entry mEntries[3];                          // 0x0E8
     u8 mUnk118 = 0;                                   // 0x118
-    Vec2_8B7CE0 mScaleXY = kOne8B7CE0;
+    Vec2 mScaleXY = kOne;
     f32 mScaleZ = 1.0f;              // 0x11C
     u8 mUnk128 = 0;                                   // 0x128
     s32 mUnk12C = -1;                                 // 0x12C
     u64 mUnk130 = 0;                                  // 0x130
-    Range8B7CE0 mRange2 = kRange8B7CE0;                              // 0x138
+    Range mRange2 = kRange;                              // 0x138
     u64 mUnk140 = 0;                                  // 0x140
     u32 mUnk148 = 0;                                  // 0x148
     u8 _14C[4];
     u64 mUnk150 = 0;                                  // 0x150
     TRef<RefCounted> mRefB{&gEmptyKeyedObject};       // 0x158
 };
-static_assert(sizeof(Slot8B7CE0) == 0x160);
+static_assert(sizeof(Slot) == 0x160);
 
-void InitSlots8B7CE0(Slot8B7CE0* slots) __asm__("Fn_71008B7CE0");
+void InitSlots(Slot* slots) __asm__("Fn_71008B7CE0");
 // 0x71008B7CE0
-void InitSlots8B7CE0(Slot8B7CE0* slots) {
-    Slot8B7CE0* p = slots;
-    for (u64 i = 0; i < 0x80; i++, p++) new (p) Slot8B7CE0();
+void InitSlots(Slot* slots) {
+    Slot* p = slots;
+    for (u64 i = 0; i < 0x80; i++, p++) new (p) Slot();
 }

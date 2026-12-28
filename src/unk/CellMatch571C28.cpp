@@ -2,9 +2,9 @@
 // map origin, scaled by the level's cells per unit. Names are guesses.
 #include "types.h"
 
-extern const f32 kCellScale571C28[] __asm__("g_71013C35D8");  // 0x71013C35D8, per level
+extern const f32 kCellScale[] __asm__("g_71013C35D8");  // 0x71013C35D8, per level
 
-struct Map571C28 {
+struct Map {
     u8 _00[0x28];
     f32 mOriginX;  // 0x28
     f32 mOriginY;  // 0x2C
@@ -12,7 +12,7 @@ struct Map571C28 {
 
 struct World571C28 {
     u8 _000[0x148];
-    Map571C28* mMap;  // 0x148
+    Map* mMap;  // 0x148
 };
 
 struct Cell571C28 {
@@ -31,8 +31,8 @@ struct Cell571C28 {
 bool Cell571C28::Contains(World571C28* world, const f32* pos) { // hot
     if (!(mFlags & 1))
         return false;  // cold
-    Map571C28* map = world->mMap;
-    f32 scale = kCellScale571C28[mLevel];
+    Map* map = world->mMap;
+    f32 scale = kCellScale[mLevel];
     s32 x = (s32)(scale * (pos[0] - map->mOriginX));
     f32 prod1 = scale * (pos[1] - map->mOriginY);
     s32 y = (s32)(prod1);

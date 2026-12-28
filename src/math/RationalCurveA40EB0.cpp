@@ -2,13 +2,13 @@
 // The empty asm statements keep 1.0 in one register and stop clang folding the negation of b.
 #include "util/FastMath.h"
 
-struct CurveA40EB0 {  // the value and its three parts (s0..s3)
+struct Curve {  // the value and its three parts (s0..s3)
     f32 mValue, mA, mB, mC;
 };
-CurveA40EB0 RationalCurveA40EB0(f32 x);  // 0x7100A40EB0
+Curve RationalCurve(f32 x) __asm__("_Z19RationalCurveA40EB0f");  // 0x7100A40EB0
 
 // 0x7100A40EB0
-[[gnu::cold]] CurveA40EB0 RationalCurveA40EB0(f32 x) {
+[[gnu::cold]] Curve RationalCurve(f32 x) {
     f32 one = 1.0f;
     asm("" : "+w"(one));
     f32 t;

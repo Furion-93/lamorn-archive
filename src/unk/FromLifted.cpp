@@ -1,8 +1,5 @@
-// Lifted functions (tools/lift_equal.py) that match once edited by hand: moved out of src/lifted,
-// which is generated. The functions that work with files are plain code now (names are guesses); the other two are
-// still register by register, with placeholders as names.
+// Functions that tools/lift_equal.py had lifted (src/lifted) and that are plain code now. Names are guesses.
 #include "types.h"
-#pragma clang diagnostic ignored "-Weverything"
 #include "fs/File.h"
 #include "util/Opaque.h"
 
@@ -19,58 +16,69 @@ Result OpenDirectory(DirectoryHandle* out, const char* path, int mode);
 Result GetDirectoryEntryCount(s64* out, DirectoryHandle handle);
 }  // namespace nn::fs
 
-void C_71000AD608(...) __asm__("Fn_71000AD608");
-void C_7100F31DA4(...) __asm__("_Z11ClearF31DA4P11ArrayF31DA4");
-void C_71000CA358(...) __asm__("_Z21ReservePodElems0CA358P12PodElemArrayILm2EEm");
-void C_7100DD4270(...) __asm__("Fn_7100DD4270");
+template <typename T>
+struct Vector {
+    s32 mCount;     // 0x00
+    s32 mCapacity;  // 0x04
+    T* mData;       // 0x08
 
-// 0x7100F325AC
-void F_7100F325AC(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4, u64 x5, u64 x6, u64 x7) __asm__("Fn_7100F325AC");
-void F_7100F325AC(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4, u64 x5, u64 x6, u64 x7) {
-    u64 x19, x8, x9, x10;
-    x19 = x0;
-    x0 = ((u64 (*)(u64, u64, u64, u64, u64, u64, u64, u64))C_71000AD608)(x0, x1, x2, x3, x4, x5, x6, x7);
-    x0 = x19 + 0x60ULL;
-    *(u32*)((u8*)x19 + 80) = (u32)0;
-    x0 = ((u64 (*)(u64))C_7100F31DA4)(x0);
-    x8 = *(u64*)((u8*)x19 + 24);
-    x9 = (u32)(*(u8*)((u8*)x8 + 63));
-    if (!((u32)x9)) goto L_A8;
-    x9 = (u32)(*(u32*)((u8*)x19 + 80));
-    x10 = (u32)(*(u32*)((u8*)x8 + 96));
-    *(u32*)((u8*)x19 + 80) = (u32)(u32)x10;
-    x10 = (u32)(*(u32*)((u8*)x8 + 100));
-    *(u32*)((u8*)x8 + 96) = (u32)(u32)x9;
-    x9 = (u32)(*(u32*)((u8*)x19 + 84));
-    *(u32*)((u8*)x19 + 84) = (u32)(u32)x10;
-    x10 = *(u64*)((u8*)x8 + 104);
-    *(u32*)((u8*)x8 + 100) = (u32)(u32)x9;
-    x9 = *(u64*)((u8*)x19 + 88);
-    *(u64*)((u8*)x19 + 88) = (u64)x10;
-    x10 = (u32)(*(u32*)((u8*)x8 + 112));
-    *(u64*)((u8*)x8 + 104) = (u64)x9;
-    x9 = (u32)(*(u32*)((u8*)x19 + 96));
-    *(u32*)((u8*)x19 + 96) = (u32)(u32)x10;
-    x10 = (u32)(*(u32*)((u8*)x8 + 116));
-    *(u32*)((u8*)x8 + 112) = (u32)(u32)x9;
-    x9 = (u32)(*(u32*)((u8*)x19 + 100));
-    *(u32*)((u8*)x19 + 100) = (u32)(u32)x10;
-    x10 = *(u64*)((u8*)x8 + 120);
-    *(u32*)((u8*)x8 + 116) = (u32)(u32)x9;
-    x9 = *(u64*)((u8*)x19 + 104);
-    *(u64*)((u8*)x19 + 104) = (u64)x10;
-    *(u64*)((u8*)x8 + 120) = (u64)x9;
-    x9 = (u32)(*(u8*)((u8*)x8 + 66));
-    *(u8*)((u8*)x19 + 54) = (u8)(u32)x9;
-    x9 = *(u64*)((u8*)x8 + 68);
-    x10 = *(u64*)((u8*)x8 + 76);
-    x8 = *(u64*)((u8*)x8 + 84);
-    *(u64*)((u8*)x19 + 56) = (u64)x9;
-    *(u64*)((u8*)x19 + 72) = (u64)x8;
-    *(u64*)((u8*)x19 + 64) = (u64)x10;
-    L_A8:;
-    *(u8*)((u8*)x19 + 55) = (u8)0;
-    return;
+    void Swap(Vector& other) {
+        s32 count = mCount;
+        mCount = other.mCount;
+        other.mCount = count;
+        s32 capacity = mCapacity;
+        mCapacity = other.mCapacity;
+        other.mCapacity = capacity;
+        T* data = mData;
+        mData = other.mData;
+        other.mData = data;
+    }
+};
+
+struct [[gnu::packed, gnu::aligned(4)]] PendingSettings {
+    u64 mWords[3];
+};
+
+struct PendingLists {
+    u8 _00[0x3F];
+    bool mHasNew;  // 0x3F
+    u8 _40[2];
+    u8 mUnk42;  // 0x42
+    u8 _43;
+    PendingSettings mSettings;  // 0x44
+    u8 _5C[4];
+    Vector<void> mListA;  // 0x60
+    Vector<void> mListB;  // 0x70
+};
+
+struct ListsOwner {
+    u8 _00[0x18];
+    PendingLists* mPending;  // 0x18
+    u8 _20[0x36 - 0x20];
+    u8 mUnk36;                  // 0x36
+    bool mUnk37;                // 0x37
+    PendingSettings mSettings;  // 0x38
+    Vector<void> mListA;        // 0x50
+    Vector<void> mListB;        // 0x60
+};
+
+void Prepare(ListsOwner* self, void* arg) __asm__("Fn_71000AD608");
+void ClearList(Vector<void>* list) __asm__("_Z11ClearF31DA4P11ArrayF31DA4");
+
+// 0x7100F325AC, takes over the lists that wait at +0x18 (they get the old, cleared ones)
+void TakePending(ListsOwner* self, void* arg) __asm__("Fn_7100F325AC");
+void TakePending(ListsOwner* self, void* arg) {
+    Prepare(self, arg);
+    self->mListA.mCount = 0;
+    ClearList(&self->mListB);
+    PendingLists* pending = self->mPending;
+    if (pending->mHasNew) {
+        self->mListA.Swap(pending->mListA);
+        self->mListB.Swap(pending->mListB);
+        self->mUnk36 = pending->mUnk42;
+        self->mSettings = pending->mSettings;
+    }
+    self->mUnk37 = false;
 }
 
 // 0x7100226370
@@ -140,45 +148,45 @@ u8 WriteFile(WriterWithVtable* writer, s64 offset, const void* data, size_t size
     return writer->mFile.Write(offset, data, size);
 }
 
+struct IndexSpan {
+    u16* mData;
+    s64 mCount;
+};
+
+struct IndexSource {
+    virtual void Unk00();
+    virtual void Unk08();
+    virtual void Unk10();
+    virtual void Unk18();
+    virtual void Unk20();
+    virtual u32 Fill(const IndexSpan* out, void* state);  // 0x28
+};
+
+struct IndexUser {
+    u8 _00[0xE8];
+    u8 mState[0x200 - 0xE8];  // 0xE8
+    IndexSource* mSource;     // 0x200
+    Vector<u16> mIndices;     // 0x208
+    u32 mFilled;              // 0x218
+};
+
+u32 CountIndices(const void* from) __asm__("Fn_7100DD4270");
+void ReserveIndices(Vector<u16>* list, u64 count) __asm__("_Z21ReservePodElems0CA358P12PodElemArrayILm2EEm");
+
 // 0x7100F9C7C4
-void F_7100F9C7C4(u8* p0, u8* p1) __asm__("Fn_7100F9C7C4");
-[[gnu::cold]] void F_7100F9C7C4(u8* p0, u8* p1) {
-    u64 x8, x19, t0, t1, x20, x21, t2, t3, x2, t4;
-    alignas(8) u8 L_40[16];
-    u64 x0 = (u64)p0;
-    u64 x1 = (u64)p1;
-    x8 = *(u64*)((u8*)x0 + 512);
-    if (!(x8)) goto L_8C;
-    x19 = x0;
-    x0 = x1;
-    x0 = ((u32 (*)(u8*))C_7100DD4270)((u8*)x0);
-    x8 = (u64)(s64)*(s32*)((u8*)x19 + 520);
-    x1 = (u32)((u32)x0);
-    t0 = x8;
-    t1 = ((u64)(u32)((u32)x0));
-    if (((u64)t0 == (u64)t1)) goto L_58;
-    x20 = (u32)((u32)x0);
-    t2 = x8;
-    t3 = x1;
-    x21 = (u64)((u8*)x19 + 520);
-    if (((u64)t2 >= (u64)t3)) goto L_50;
-    x0 = Opaque(x21);
-    x0 = ((u64 (*)(u8*, u64))C_71000CA358)((u8*)x0, (u64)(u32)((u32)x1));
-    L_50:;
-    *(u32*)((u8*)x21) = (u32)(u32)x20;
-    x1 = (u64)(s64)(s32)(u32)x20;
-    L_58:;
-    x8 = *(u64*)((u8*)x19 + 528);
-    x0 = (u64)*(u8**)((u8*)x19 + 512);
-    *(u64*)(L_40) = (u64)x8;
-    *(u64*)(L_40 + 8) = (u64)x1;
-    x1 = (u64)(L_40 + 0);
-    x8 = (u64)*(u8**)((u8*)x0);
-    x8 = *(u64*)((u8*)x8 + 40);
-    x2 = (u64)((u8*)x19 + 232);
-    t4 = x8;
-    x0 = ((u32 (*)(u8*, u8*, u8*))t4)((u8*)x0, (u8*)x1, (u8*)x2);
-    *(u32*)((u8*)x19 + 536) = (u32)(u32)x0;
-    L_8C:;
-    return;
+void FillIndices(IndexUser* self, const void* from) __asm__("Fn_7100F9C7C4");
+[[gnu::cold]] void FillIndices(IndexUser* self, const void* from) {
+    if (!self->mSource)
+        return;
+    u32 needed = CountIndices(from);
+    u64 count = needed;
+    if ((u64)(s64)self->mIndices.mCount != count) {
+        Vector<u16>* list = &self->mIndices;
+        if ((u64)(s64)list->mCount < count)
+            ReserveIndices(Opaque(list), count);
+        list->mCount = needed;
+        count = (s64)(s32)needed;
+    }
+    IndexSpan span = {self->mIndices.mData, (s64)count};
+    self->mFilled = self->mSource->Fill(&span, self->mState);
 }

@@ -17,7 +17,9 @@ place to look at: `x1: 0 ... original: set` may be a pointer the generator lost 
 --few: on the Switch the missing argument is still in its register (`w0` when `Fn_71000AD010` calls `Fn_71000AD070()`),
 so the bytes and equiv.py agree; x86 hands on whatever the register of its own convention holds (the row length of the
 scan visor's depth buffer was 0, so scanning only started at some sizes). Calls that config/x86_int_args.txt (intarg.py)
-completes for x86 are left out, and variadic callees, which spill all registers.
+completes for x86 are left out, and variadic callees, which spill all registers. A register the callee declares and
+only hands on to a call through a pointer counts when the original sets it right before the call (`mov x3, xzr` for
+AcceptedBy72669C in Fn_71006B9A8C, crash at the start of a fight).
 """
 import argparse
 import glob
@@ -29,7 +31,7 @@ from multiprocessing import Pool
 import capstone
 
 from common import BASE, ROOT, load_functions, open_orig, regs_access
-from intarg import DECL, TABLE, analyse, calls_passing
+from intarg import DECL, TABLE, analyse, calls_passing, definitions as declared_by, given, to_pointers
 from lift import Arity
 
 HEAD = re.compile(r'^// (0x71[0-9A-F]{8})\b', re.M)
@@ -163,12 +165,34 @@ def completed():
     return out
 
 
-def few():
-    info, _body = analyse()
+def handed_on(info, body):
+    """{address: registers a function only hands on to a call through a pointer}: declared in src/ or in the table"""
     done = completed()
-    calls, count = calls_passing(info), 0
+    out = {a: v for a, (f, _n, _o) in info.items() if (v := done.get(f.name, {}).get('*', 0))}
+    for a, _text, n, _path in declared_by(info):
+        v = to_pointers(body, a) & ~info[a][1] & ((1 << n) - 1) if n and body.get(a) else 0
+        if v:
+            out[a] = out.get(a, 0) | v
+    return out
+
+
+def set_for(body, addr, t):
+    """registers some call of t in addr sets right before it"""
+    v = 0
+    for k, i in enumerate(body[addr]):
+        if i[2] == t:
+            v |= given(body[addr], k)
+    return v
+
+
+def few():
+    info, body = analyse()
+    done = completed()
+    calls, count, on = calls_passing(info), 0, handed_on(info, body)
     for (addr, t), (n, line, path, _names, _each) in sorted(calls.items()):
         need = info[t][1]
+        if on.get(t, 0) >> n:
+            need |= on[t] & set_for(body, addr, t)
         missing = need & ~((1 << n) - 1) & ~done.get(info[addr][0].name, {}).get(info[t][0].name or 'Fn_%X' % t, 0)
         if missing and need != 0xFF:
             count += 1

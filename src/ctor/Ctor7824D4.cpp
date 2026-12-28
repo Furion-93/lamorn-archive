@@ -27,40 +27,23 @@ u64 Init7824D4(Obj7824D4* self, u64 a1);
 
 // 0x71007824D4
 u64 Init7824D4(Obj7824D4* self, u64 a1) {
-    u32 v0 = self->mUnk1C;
-    u64 v1 = self->mUnk48;
-    u32 t0 = v0 & 0xF8u;
-    if (v1 != 0) {
-        ((void (*)(u64, void*, u32))VtableEntry(v1, 0x10))(v1, (u8*)self + 0x40, (u64)(t0 == 0xD8u));
-    }
-    u64 v4 = self->mUnk88;
-    if (v4 != 0) {
-        ((void (*)(u64, void*, u32))VtableEntry(v4, 0x10))(v4, (u8*)self + 0x80, 0);
-    }
-    if (t0 == 0xD8u) {
-        if (At<u32>(self->mUnk30, 0x6BC) == 0) {  // warm 1
-            u32 v9 = self->mUnk12C;  // warm 1
-            if (!((u32)(v9 + 1) != 0)) {  // warm 1
-                Fn_710075B0C4(self, a1);  // warm 1
-            }
-        }
+    u32 state = self->mUnk1C & 0xF8;
+    if (u64 slot = self->mUnk48)
+        ((void (*)(u64, void*, u32))VtableEntry(slot, 0x10))(slot, (u8*)self + 0x40, (u64)(state == 0xD8));
+    if (u64 slot = self->mUnk88)
+        ((void (*)(u64, void*, u32))VtableEntry(slot, 0x10))(slot, (u8*)self + 0x80, 0);
+    if (state == 0xD8) {
+        if (At<u32>(self->mUnk30, 0x6BC) == 0 && self->mUnk12C == 0xFFFFFFFF)  // warm 1
+            Fn_710075B0C4(self, a1);
         return Fn_710075AE44(self, a1);  // cold
     }
-    u32 v10 = self->mUnk12C;  // warm 10
-    u64 m30;  // warm 10
-    u64 m27;  // warm 10
-    EntityBase* ent0 = FindLiveEntityRare((EntityWorld*)a1, v10);  // warm 10
-    if (!ent0) {  // warm 10
-        m27 = 0;  // cold
-    } else {  // warm 10
-        u64 m25 = (u64)ent0;
-        m27 = m25;
-    }
-    m30 = m27;  // warm 10
-    u64 r4 = Fn_710075B250(m30);  // warm 10
+    u64 r4 = Fn_710075B250((u64)FindLiveEntityRare((EntityWorld*)a1, self->mUnk12C));  // warm 10
     if (r4 != 0) {  // warm 10
         Fn_71007650DC(r4, a1, (u64)self->mUnk18);  // cold
-        At<u64>(self, 0x12C) = 0xFFFFFFFFFFFFFFFF;  // cold
+        struct Pair {
+            u32 a, b;
+        };
+        At<Pair>(self, 0x12C) = {0xFFFFFFFF, 0xFFFFFFFF};  // cold
     }
     return Fn_71007825F8(self, a1);  // warm 10
 }

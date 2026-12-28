@@ -3,13 +3,13 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-AllocSize Fn_7100154340(CInputStream& in) __asm__("Fn_7100154340");
-void Fn_MeasureElemArrayInline(AllocSize* acc, CInputStream& in, u16 size) __asm__("_Z22MeasureElemArrayInlineP9AllocSizeR12CInputStream");
+void MeasureElemArrayInline(AllocSize* acc, CInputStream& in, u16 size)
+    __asm__("_Z22MeasureElemArrayInlineP9AllocSizeR12CInputStream");
 
-AllocSize Fn_7100758DD4(CInputStream& in) __asm__("Fn_7100758DD4");
+AllocSize MeasureProps758DD4(CInputStream& in) __asm__("Fn_7100758DD4");
 
 // 0x7100758DD4
-[[gnu::cold]] AllocSize Fn_7100758DD4(CInputStream& in) {  // hot 100
+[[gnu::cold]] AllocSize MeasureProps758DD4(CInputStream& in) {  // hot 100
     AllocSize acc = {1, 0};
     AllocSize r;
     AllocSize sum;
@@ -19,10 +19,10 @@ AllocSize Fn_7100758DD4(CInputStream& in) __asm__("Fn_7100758DD4");
         u16 size = in.ReadShort();  // count 126
         switch (id) {  // count 126
         case 0x72DFE7BB:
-            Fn_MeasureElemArrayInline(&acc, in, size);  // cold
+            MeasureElemArrayInline(&acc, in, size);  // cold
             break;  // cold
         case 0x8A4B6F6B:
-            r = Fn_7100154340(in);  // count 125
+            r = MeasureTypedObject(in);  // count 125
             sum.mAlign = acc.mAlign;  // count 125
             if (r.mSize != 0) {  // count 125
                 sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold  // cold

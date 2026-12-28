@@ -3,10 +3,10 @@
 #include "types.h"
 #include "util/InlineBufRelease.h"
 
-void DeleteTwoInlineBuffersFA7A8C(u8* self) __asm__("Fn_7100FA7A8C");  // 0x7100FA7A8C
+void DeleteTwoInlineBuffers(u8* self) __asm__("Fn_7100FA7A8C");  // 0x7100FA7A8C
 
 // 0x7100FA7A8C
-void DeleteTwoInlineBuffersFA7A8C(u8* self) {
+void DeleteTwoInlineBuffers(u8* self) {
     InlineBufRelease(self + 0x48);
     InlineBufRelease(self + 0x28);
     HeapFreeNonNull(self);

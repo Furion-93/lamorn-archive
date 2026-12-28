@@ -3,9 +3,10 @@
 #include "game/EntityWorld.h"
 #include "unk/ParamSet.h"
 
-EntityBase* FindEntity67D918(const ParamSet& params, EntityWorld* world);  // 0x710067D918
-void ApplyDefault4CB070(EntityBase* e) __asm__("Fn_71004CB070");             // 0x71004CB070
-void ApplyKind7389C4(EntityBase* e, const u32* kind) __asm__("_ZN16CDamageComponent14UseResponseSetEPKj");  // 0x71007389C4
+EntityBase* FindEntity(const ParamSet& params, EntityWorld* world)
+    __asm__("_Z16FindEntity67D918RK8ParamSetP11EntityWorld");  // 0x710067D918
+void ApplyDefault(EntityBase* e) __asm__("Fn_71004CB070");             // 0x71004CB070
+void ApplyKind(EntityBase* e, const u32* kind) __asm__("_ZN16CDamageComponent14UseResponseSetEPKj");  // 0x71007389C4
 
 struct OwnerA570BC {
     u8 mUnk00[0x20];
@@ -16,11 +17,11 @@ struct OwnerA570BC {
 
 // 0x7100A570BC
 void OwnerA570BC::Apply(EntityWorld* world, const u32* kind) {
-    EntityBase* e = FindEntity67D918(*mParams, world);  // hot
+    EntityBase* e = FindEntity(*mParams, world);  // hot
     if (!e)
         return;  // cold
     if (*kind != 0x1344B4AA)
-        ApplyKind7389C4(e, kind);
+        ApplyKind(e, kind);
     else
-        ApplyDefault4CB070(e);  // warm 10
+        ApplyDefault(e);  // warm 10
 }

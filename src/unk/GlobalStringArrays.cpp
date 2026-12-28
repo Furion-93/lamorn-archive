@@ -12,7 +12,7 @@ struct StringPair {
     String second;
     u64 unk30;
 };
-extern StringPair gStringPairs_710182F5B0[8];  // 0x710182F5B0
+extern StringPair gStringPairs[8] __asm__("gStringPairs_710182F5B0");  // 0x710182F5B0
 
 extern ENGINE_API String gStringsGot[10];  // address in the GOT at 0x71018231D0
 // an inline variable in the original (one exit-time destructor per source file that uses it): weak
@@ -23,7 +23,7 @@ void DestroyStrings_7101830E78();     // 0x7100D8EDA0
 void DestroyStrings_7101830CC0();     // 0x7100D8CDF0
 void DestroyStrings_7101830AD0();     // 0x7100D89CD0
 void DestroyStrings_71018304E0();     // 0x7100D6A7D0
-void DestroyStringPairs_710182F5B0();  // 0x7100D5E570
+void DestroyStringPairs_7101() __asm__("_Z29DestroyStringPairs_710182F5B0v");  // 0x7100D5E570
 void DestroyStringsGot();          // 0x7100D6B4D0
 void DestroyStrings_7101831378();  // 0x7100D951F0 (0x7100D96790 is the same code)
 void DestroyStrings_71018309F0();  // 0x7100D882B0 (0x7100D96CE0, 0x7100D98810 are the same code)
@@ -49,11 +49,11 @@ void DestroyStrings_71018304E0() {
 }
 
 // 0x7100D5E570
-void DestroyStringPairs_710182F5B0() {
+void DestroyStringPairs_7101() {
 #pragma clang loop unroll(full)
     for (s32 i = 7; i >= 0; i--) {
-        ReleaseStringInline(gStringPairs_710182F5B0[i].second);
-        ReleaseStringInline(gStringPairs_710182F5B0[i].first);
+        ReleaseStringInline(gStringPairs[i].second);
+        ReleaseStringInline(gStringPairs[i].first);
     }
 }
 

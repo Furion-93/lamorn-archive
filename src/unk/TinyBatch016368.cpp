@@ -33,20 +33,20 @@ f32 FloatPair0ACC20::Get(bool first) const {
 }
 
 // --- 0x71004A3CA4: element of a table of 0x14-byte records by a 16-bit index
-struct Record4A3CA4 {
+struct Record {
     u8 data[0x14];
 };
 
 struct Table4A3CA4 {
     u8 _00[0x48];
-    Record4A3CA4* mRecords;  // 0x48
+    Record* mRecords;  // 0x48
 
     // the index is a u32; the original masks it as 64 bits
-    Record4A3CA4* At(u64 handle) __asm__("_ZN11Table4A3CA42AtEj");  // 0x71004A3CA4
+    Record* At(u64 handle) __asm__("_ZN11Table4A3CA42AtEj");  // 0x71004A3CA4
 };
 
 // 0x71004A3CA4
-Record4A3CA4* Table4A3CA4::At(u64 handle) {
+Record* Table4A3CA4::At(u64 handle) {
     u64 i = handle & 0xFFFF;
     return &mRecords[i];
 }
@@ -60,13 +60,13 @@ struct Sections5788A4 {
     void AddHeader();  // 0x71005788A4
 };
 
-void MeasureSections5788B8(Sections5788A4* s) __asm__("_Z21MeasureSections5788B8P11Sections578");
+void MeasureSections(Sections5788A4* s) __asm__("_Z21MeasureSections5788B8P11Sections578");
 
 // 0x71005788A4
 void Sections5788A4::AddHeader() {
     mHeader = 0x90;
     mSize += 0x90;
-    MeasureSections5788B8(this);
+    MeasureSections(this);
 }
 
 struct Layout59AED0 {
@@ -77,24 +77,24 @@ struct Layout59AED0 {
     void AddHeader();  // 0x710059AED0
 };
 
-void UpdateLayout59AEE4(Layout59AED0* l) __asm__("_Z18UpdateLayout59AEE4P12Layout59AEE4");
+void UpdateLayout(Layout59AED0* l) __asm__("_Z18UpdateLayout59AEE4P12Layout59AEE4");
 
 // 0x710059AED0
 void Layout59AED0::AddHeader() {
     mHeader = 0x40;
     mSize += 0x40;
-    UpdateLayout59AEE4(this);
+    UpdateLayout(this);
 }
 
 // --- 0x71005F4B90: a 2D vector scaled
-struct Vec2f5F4B90 {
+struct Vec2f {
     f32 x, y;
 };
 
-Vec2f5F4B90 Scale5F4B90(const f32& s, const Vec2f5F4B90& v);  // 0x71005F4B90
+Vec2f Scale(const f32& s, const Vec2f& v) __asm__("_Z11Scale5F4B90RKfRK11Vec2f5F4B90");  // 0x71005F4B90
 
 // 0x71005F4B90
-Vec2f5F4B90 Scale5F4B90(const f32& s, const Vec2f5F4B90& v) {
+Vec2f Scale(const f32& s, const Vec2f& v) {
     return {v.x * s, s * v.y};
 }
 

@@ -2,26 +2,27 @@
 // Names are guesses.
 #include "types.h"
 
-struct ListenerF1D004;
-typedef void (ListenerF1D004::*ListenerFnF1D004)(void* a, u32 b, void* c, void* d, void* e);
+struct Listener;
+typedef void (Listener::*ListenerFn)(void* a, u32 b, void* c, void* d, void* e);
 
-struct ListenerNodeF1D004 {
+struct ListenerNode {
     u8 unk00[0x10];
-    ListenerNodeF1D004* mNext;  // 0x10
-    ListenerF1D004* mObj;       // 0x18
-    ListenerFnF1D004 mFn;       // 0x20
+    ListenerNode* mNext;  // 0x10
+    Listener* mObj;       // 0x18
+    ListenerFn mFn;       // 0x20
 };
 
-struct ListenerListF1D004 {
-    ListenerNodeF1D004* mHead;
+struct ListenerList {
+    ListenerNode* mHead;
 };
 
-void CallListenersF1D004(ListenerListF1D004* list, void* a, u32 b, void* c, void* d, void* e);  // 0x7100F1D004
+void CallListeners(ListenerList* list, void* a, u32 b, void* c, void* d, void* e)
+    __asm__("_Z19CallListenersF1D004P18ListenerListF1D004PvjS1_S1_S1_");  // 0x7100F1D004
 
 // 0x7100F1D004
-[[gnu::cold]] void CallListenersF1D004(ListenerListF1D004* list, void* a, u32 b, void* c, void* d, void* e) {
-    for (ListenerNodeF1D004* n = list->mHead; n;) {
-        ListenerNodeF1D004* next = n->mNext;
+[[gnu::cold]] void CallListeners(ListenerList* list, void* a, u32 b, void* c, void* d, void* e) {
+    for (ListenerNode* n = list->mHead; n;) {
+        ListenerNode* next = n->mNext;
         (n->mObj->*n->mFn)(a, b, c, d, e);
         n = next;
     }

@@ -2,17 +2,17 @@
 // Names are guesses.
 #include "types.h"
 
-class TargetB40EBC;
+class Target;
 
-struct NodeB40EBC {
+struct Node {
     u8 mUnk00[0x10];
-    NodeB40EBC* mNext;                         // 0x10
-    TargetB40EBC* mObj;                        // 0x18
-    void* (TargetB40EBC::*mFn)(void* arg);     // 0x20
+    Node* mNext;                      // 0x10
+    Target* mObj;                     // 0x18
+    void* (Target::*mFn)(void* arg);  // 0x20
 };
 
 struct ChainB40EBC {
-    NodeB40EBC* mHead;
+    Node* mHead;
 
     void* Invoke(void* arg);  // 0x7100B40EBC
 };
@@ -21,10 +21,10 @@ struct ChainB40EBC {
 // 0x7100B40EBC
 void* ChainB40EBC::Invoke(void* arg) {
     void* result = nullptr;
-    NodeB40EBC* n = mHead;
+    Node* n = mHead;
     if (n) {
         for (;;) {
-            NodeB40EBC* next = n->mNext;
+            Node* next = n->mNext;
             if (!next) {
                 result = (n->mObj->*n->mFn)(arg);  // hot 100000
                 break;

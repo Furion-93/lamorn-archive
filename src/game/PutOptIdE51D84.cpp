@@ -2,15 +2,16 @@
 // of the referenced object in the stream's byte order. Names are guesses.
 #include "game/OutputStream.h"
 
-struct TargetE51D84 {
+struct Target {
     u8 _00[0x24];
     u32 mId;  // 0x24
 };
 
-void PutOptIdE51D84(TargetE51D84* const* ref, COutputStream* out);  // 0x7100E51D84
+void PutOptId(Target* const* ref, COutputStream* out)
+    __asm__("_Z14PutOptIdE51D84PKP12TargetE51D84P13COutputStream");  // 0x7100E51D84
 
 // 0x7100E51D84
-void PutOptIdE51D84(TargetE51D84* const* ref, COutputStream* out) {
+void PutOptId(Target* const* ref, COutputStream* out) {
     if (!*ref) {
         out->WriteBool(false);  // cold
         return;  // cold

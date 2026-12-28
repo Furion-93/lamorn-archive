@@ -8,18 +8,18 @@
 void LinkOrQueue123EF4(u8* self, void** node) __asm__("Fn_7100123EF4");   // 0x7100123EF4
 void QueueRequest3CE70(u8* queue, void* request) __asm__("Fn_710003CE70");  // 0x710003CE70
 
-struct SignalFilter2A0C0 {
+struct SignalFilter {
     SignalListener* mObj;                                         // 0x00
     void (SignalListener::*mFn)(SignalNode* node, u8* ctx, f32 v);  // 0x08
     void* mExtra;                                                 // 0x18
 };
 
-void InvokeSignals2A0C0(SignalHolders* self, u8* ctx, SignalFilter2A0C0* filter, f32 dt)
+void InvokeSignals(SignalHolders* self, u8* ctx, SignalFilter* filter, f32 dt)
     __asm__("fn_710002A0C0");  // 0x710002A0C0
 
 // the requests made during the invocation; Link carries out a link request
 template <class Link>
-[[gnu::always_inline]] inline void Flush2A0C0(DeferredSignal* s, u32 count, Link link) {
+[[gnu::always_inline]] inline void Flush(DeferredSignal* s, u32 count, Link link) {
     if (count == 0)
         return;
     SignalDeque* q = &s->mQueue;
@@ -54,7 +54,7 @@ template <class Link>
 }
 
 // 0x710002A0C0
-void InvokeSignals2A0C0(SignalHolders* self, u8* ctx, SignalFilter2A0C0* filter, f32 dt) {
+void InvokeSignals(SignalHolders* self, u8* ctx, SignalFilter* filter, f32 dt) {
     f32 v = **(f32**)(ctx + 0x6F02E0) * dt;
     if (filter->mObj == nullptr && filter->mFn == nullptr && filter->mExtra == nullptr) {
         for (SignalHolderNode *n = self->mBegin, *end = self->mEnd; n != end; n = n->mNext) {
@@ -64,7 +64,7 @@ void InvokeSignals2A0C0(SignalHolders* self, u8* ctx, SignalFilter2A0C0* filter,
                 (l->mObj->*l->mFn)(ctx, v);
             u32 count = s->mCount;
             s->mBusy = 0;
-            Flush2A0C0(s, count, [s](SignalNode* node) { LinkOrQueue123EF4((u8*)s, (void**)node); });
+            Flush(s, count, [s](SignalNode* node) { LinkOrQueue123EF4((u8*)s, (void**)node); });
         }
     } else {
         for (SignalHolderNode *n = self->mBegin, *end = self->mEnd; n != end; n = n->mNext) {
@@ -74,7 +74,7 @@ void InvokeSignals2A0C0(SignalHolders* self, u8* ctx, SignalFilter2A0C0* filter,
                 (filter->mObj->*filter->mFn)(l, ctx, v);
             u32 count = s->mCount;
             s->mBusy = 0;
-            Flush2A0C0(s, count, [s](SignalNode* node) { LinkOrQueue<QueueRequest3CE70>((u8*)s, (void**)node); });
+            Flush(s, count, [s](SignalNode* node) { LinkOrQueue<QueueRequest3CE70>((u8*)s, (void**)node); });
         }
     }
 }

@@ -4,11 +4,12 @@
 #include "unk/ParamSet.h"
 #include "util/Opaque.h"
 
-EntityBase* ParamEntity856FB0(const ParamSet* params, EntityWorld* world);  // 0x7100856FB0
+EntityBase* ParamEntity(const ParamSet* params, EntityWorld* world)
+    __asm__("_Z17ParamEntity856FB0PK8ParamSetP11EntityWorld");  // 0x7100856FB0
 
 // M: only the schedule of the key materialization before the search loop differs
 // 0x7100856FB0
-EntityBase* ParamEntity856FB0(const ParamSet* params, EntityWorld* world) {  // hot
+EntityBase* ParamEntity(const ParamSet* params, EntityWorld* world) {  // hot
     u32 handle = params->GetCounted(0x5453C979);  // inline GetCounted
     EntityBase* e;
     if (handle == 0xFFFFFFFF || !(e = world->mEntries[handle & 0x1FFFF].mEntity) || e->mHandle != handle ||  // count 10

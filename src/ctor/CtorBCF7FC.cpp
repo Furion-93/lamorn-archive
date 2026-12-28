@@ -18,7 +18,7 @@ struct ObjBCF7FC {
 void GetBCF7FC(ObjBCF7FC* self, u8* a1, u8* a2);
 
 // 0x7100BCF7FC
-void GetBCF7FC(ObjBCF7FC* self, u8* a1, u8* a2) {
+void GetBCF7FC(ObjBCF7FC* self, u8* a1, u8* a2) {  // hot 1000000
     u32 v0 = At<u32>(a2, 0x40);
     switch (v0) {
         case 0x5844454C:  // 'XDEL'

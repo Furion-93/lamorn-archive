@@ -4,31 +4,32 @@
 
 #include "math/Transform.h"
 
-struct Vec3_03CD70 {
+struct Vec3 {
     f32 x, y, z;
 };
 
 struct ScaledMatrix03CD70 {
-    Matrix34 mMatrix;      // 0x00
-    Vec3_03CD70 mScale;    // 0x30
+    Matrix34 mMatrix;  // 0x00
+    Vec3 mScale;       // 0x30
 };
 
-struct Point03CD70 {
+struct Point {
     u64 unk00;
-    Vec3_03CD70 mPos;  // 0x08
+    Vec3 mPos;  // 0x08
 };
 
 struct PointRef03CD70 {
     u64 unk00;
-    Point03CD70* mPoint;  // 0x08
+    Point* mPoint;  // 0x08
 
-    Vec3_03CD70 WorldPos(const ScaledMatrix03CD70& m) const;  // 0x710003CD70
+    Vec3 WorldPos(const ScaledMatrix03CD70& m) const
+        __asm__("_ZNK14PointRef03CD708WorldPosERK18ScaledMatrix03CD70");  // 0x710003CD70
 };
 
 // 0x710003CD70
-Vec3_03CD70 PointRef03CD70::WorldPos(const ScaledMatrix03CD70& m) const {
-    const Vec3_03CD70& p = mPoint->mPos;
-    Vec3_03CD70 sp = {p.x * m.mScale.x, p.y * m.mScale.y, p.z * m.mScale.z};
+Vec3 PointRef03CD70::WorldPos(const ScaledMatrix03CD70& m) const {
+    const Vec3& p = mPoint->mPos;
+    Vec3 sp = {p.x * m.mScale.x, p.y * m.mScale.y, p.z * m.mScale.z};
     f32 x = sp.x, y = sp.y, z = sp.z;
     float32x4_t r0 = vld1q_f32(m.mMatrix.m[0]);
     float32x4_t r1 = vld1q_f32(m.mMatrix.m[1]);
@@ -46,7 +47,7 @@ Vec3_03CD70 PointRef03CD70::WorldPos(const ScaledMatrix03CD70& m) const {
     v = vfmaq_n_f32(v, c1, y);
     v = vfmaq_n_f32(v, c2, z);
     v = vaddq_f32(c3, v);
-    Vec3_03CD70 r;
+    Vec3 r;
     r.z = vgetq_lane_f32(v, 2);
     r.y = vgetq_lane_f32(v, 1);
     r.x = vgetq_lane_f32(v, 0);

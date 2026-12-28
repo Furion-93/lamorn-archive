@@ -16,37 +16,43 @@ struct Obj91613C {
     u8 mUnkE4;  // 0xE4
 };
 
-u64 Init91613C(Obj91613C* self, u64 a1, u8* a2);
+void Init91613C(Obj91613C* self, u64 a1, u8* a2);
 
 // 0x710091613C
-u64 Init91613C(Obj91613C* self, u64 a1, u8* a2) {
+void Init91613C(Obj91613C* self, u64 a1, u8* a2) {
     u32 v0 = At<u32>(a2, 0x40);
     switch (v0) {
         case 0x41435456:  // 'ACTV'  // cold
-            return HandleACTV(self);  // cold
+            HandleACTV(self);  // cold
+            return;  // cold
         case 0x6B2E99FF:  // cold
             self->mUnkE4 = 0;  // cold
-            return (u64)self;  // cold
+            return;  // cold
         case 0xE033580E:  // cold
             self->mUnkE4 = 1;  // cold
-            return (u64)self;  // cold
+            return;  // cold
         case 0x41434D50:  // 'ACMP'  // cold
-            return ActivateObject3C29A0(self);  // cold
+            ActivateObject3C29A0(self);  // cold
+            return;  // cold
         case 0x49434D50:  // 'ICMP'  // cold
-            return Node55868C_ClearPending(self);  // cold
+            Node55868C_ClearPending(self);  // cold
+            return;  // cold
         case 0x49435456:  // 'ICTV'  // cold
-            return HandleICTV(self);  // cold
+            HandleICTV(self);  // cold
+            return;  // cold
         case 0x5844454C: {  // 'XDEL'
             Fn_7100916268(self);
             u64 v1 = self->mUnk90;
             if (v1 != 0) {
-                self->mUnk90 = 0;
-                u64 v3 = At<u64>(At<u64>(v1, 0), 0x8);
-                return ((u64 (*)(u64, u64))v3)(v1, v3);
+                self->mUnk90 = 0;  // warm 10
+                u64 v3 = At<u64>(At<u64>(v1, 0), 0x8);  // warm 10
+                ((u64 (*)(u64, u64))v3)(v1, v3);  // warm 10
+                return;  // warm 10
             }
-            return v1;
+            return;
         }
         default:  // cold
-            return Fn_710042FD18(self);  // cold
+            Fn_710042FD18(self);  // cold
+            return;  // cold
     }
 }

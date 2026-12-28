@@ -7,16 +7,16 @@ struct SlotEntryRef {
 };
 void ReleaseSlotEntryRef(SlotEntryRef* r);  // 0x71001DD0B4
 
-struct OwnedFE3A9C {
-    virtual ~OwnedFE3A9C();
+struct Owned {
+    virtual ~Owned();
 };
 
 struct HolderFE3A9C {
     u8 mUnk00[0x90];
-    SlotEntryRef mEntry;   // 0x90
-    u8 mHasEntry;          // 0xA8
+    SlotEntryRef mEntry;  // 0x90
+    u8 mHasEntry;         // 0xA8
     u8 mUnkA9[7];
-    OwnedFE3A9C* mOwned;   // 0xB0
+    Owned* mOwned;        // 0xB0
 
     void Reset();  // 0x7100FE3A9C
 };
@@ -25,7 +25,7 @@ struct HolderFE3A9C {
 void HolderFE3A9C::Reset() {
     if (mHasEntry)  // hot
         ReleaseSlotEntryRef(&mEntry);
-    OwnedFE3A9C* owned = mOwned;
+    Owned* owned = mOwned;
     mHasEntry = 0;
     if (owned) {
         mOwned = nullptr;  // warm 500

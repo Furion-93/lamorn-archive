@@ -13,7 +13,8 @@ struct ParamSet;
 struct ObjectTable;
 struct KindedPart;
 struct ObjB53010;
-KindedPart* FindLinkedPart2DBCD0(ObjectTable* world, const ParamSet* params);  // 0x71002DBCD0
+KindedPart* FindLinkedPart(ObjectTable* world, const ParamSet* params)
+    __asm__("_Z20FindLinkedPart2DBCD0P11ObjectTablePK8ParamSet");  // 0x71002DBCD0
 
 struct Pose {
     u8 _00[0x3C];
@@ -47,7 +48,7 @@ f32 ProgressSource::GetProgress(ObjectTable* world, ObjB53010* object) const {
     if (PathPart* endPart = GetEndPart(object)) {
         OptionalMatrix34 matrix = GetMatrix(object);
         if (matrix.mValid) {
-            if (PathPart* startPart = (PathPart*)FindLinkedPart2DBCD0(world, (const ParamSet*)endPart)) {
+            if (PathPart* startPart = (PathPart*)FindLinkedPart(world, (const ParamSet*)endPart)) {
                 AudioVec3 start = startPart->mPose->mPos;
                 AudioVec3 end = endPart->mPose->mPos;
                 const f32(&m)[3][4] = matrix.mMatrix.m;

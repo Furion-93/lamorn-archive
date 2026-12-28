@@ -1,7 +1,7 @@
 // The steps of our own on the way into the window. Part of NvnGl.cpp.
 // ---- a step of our own over the window: one triangle over a rectangle, with the texture in it
 // uniform 0 (int): row 0 of the texture is at the top. The fragment shader gets `pos`, 0..1 over the rectangle
-GLuint PassProgram(const char* fragment, const char* problem) {  // 0: it does not work, the log says `problem`
+GLuint PassProgram(const char* fragment, const char* problem, const char* vertex = nullptr) {  // 0: it does not work, the log says `problem`
     static const char* const kVertex = R"(#version 450
 layout(location = 0) uniform int uFlip;
 layout(location = 0) out vec2 pos;
@@ -12,7 +12,7 @@ void main() {
 })";
     const GLuint program = glf.CreateProgram();
     GLint ok = 0;
-    for (const auto& [stage, source] : {std::pair{(GLenum)GL_VERTEX_SHADER, kVertex}, std::pair{(GLenum)GL_FRAGMENT_SHADER, fragment}}) {
+    for (const auto& [stage, source] : {std::pair{(GLenum)GL_VERTEX_SHADER, vertex ? vertex : kVertex}, std::pair{(GLenum)GL_FRAGMENT_SHADER, fragment}}) {
         const GLuint s = glf.CreateShader(stage);
         glf.ShaderSource(s, 1, &source, nullptr);
         glf.CompileShader(s);

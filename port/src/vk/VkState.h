@@ -205,6 +205,8 @@ struct Line {
 // first draw of every combination, which then waits or is left out
 struct Parts {
     std::vector<uint32_t> stages;  // VkShaderStageFlagBits by module
+    std::vector<size_t> words;     // of code by module
+    size_t Weight(bool pixel) const;  // of the shaders of a part
     std::vector<VkShaderModule> modules;
     const PipelineLayout* layout = nullptr;
     Line pixel;
@@ -215,7 +217,7 @@ struct Parts {
     ~Parts();
 };
 std::shared_ptr<Parts> MakeParts(const Linked& p);  // null: other stages than vertex and pixel, no such driver, an error
-void CompileParts(const std::shared_ptr<Parts>& parts);
+void CompileParts(const std::shared_ptr<Parts>& parts, bool hurried);  // hurried: both parts at once if a thread is free
 void HurryParts(const std::shared_ptr<Parts>& parts, uint32_t key);  // each on a thread, before every link that waits
 struct Program {
     std::vector<std::shared_ptr<Shader>> shaders;

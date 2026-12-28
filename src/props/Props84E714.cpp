@@ -3,12 +3,10 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-AllocSize Fn_MeasureValueDescs(CInputStream& in) __asm__("_Z17MeasureValueDescsR12CInputStream");
-
-AllocSize Fn_710084E714(CInputStream& in) __asm__("Fn_710084E714");
+AllocSize MeasureProps84E714(CInputStream& in) __asm__("Fn_710084E714");
 
 // 0x710084E714
-[[gnu::cold]] AllocSize Fn_710084E714(CInputStream& in) {  // hot 1000
+[[gnu::cold]] AllocSize MeasureProps84E714(CInputStream& in) {  // hot 1000
     AllocSize acc = {1, 0};
     AllocSize r;
 #pragma nounroll
@@ -16,11 +14,10 @@ AllocSize Fn_710084E714(CInputStream& in) __asm__("Fn_710084E714");
         u32 id = in.ReadLong();  // count 2000
         u16 size = in.ReadShort();  // count 2000
         switch (id) {  // count 2000
-        case 0x51F0E6A0:
-            r = Fn_MeasureValueDescs(in);
+        case 0x51F0E6A0:  // InputGraphCurve.Curve
+            r = MeasureCurve(in);
             if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+                acc.Add(r);  // fold  // cold
             }
             break;
         default:

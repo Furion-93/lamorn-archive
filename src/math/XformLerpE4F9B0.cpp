@@ -7,15 +7,16 @@ struct Quat4 {
 
 Quat4 QuatSlerp(f32 t, const Quat4* a, const Quat4* b);  // 0x710006EC7C
 
-struct XformE4F9B0 {
+struct Xform {
     Quat4 rot;
     f32 x, y, z;
 };
 
-void LerpXformE4F9B0(XformE4F9B0* out, const XformE4F9B0* a, const XformE4F9B0* b, f32 t);  // 0x7100E4F9B0
+void LerpXform(Xform* out, const Xform* a, const Xform* b, f32 t)
+    __asm__("_Z15LerpXformE4F9B0P11XformE4F9B0PKS_S2_f");  // 0x7100E4F9B0
 
 // 0x7100E4F9B0
-void LerpXformE4F9B0(XformE4F9B0* out, const XformE4F9B0* a, const XformE4F9B0* b, f32 t) {
+void LerpXform(Xform* out, const Xform* a, const Xform* b, f32 t) {
     f32 s = 1.0f - t;
     f32 ax = s * a->x, ay = s * a->y, az = s * a->z;
     f32 bx = b->x * t, by = b->y * t, bz = b->z * t;

@@ -1,7 +1,7 @@
 // Whether an item other than the last has kind 1 (low 7 bits of byte 1). Names are guesses.
 #include "types.h"
 
-struct Item1EFCEC {
+struct Item {
     u8 mUnk00;
     u8 mKind : 7;  // 0x01
     u8 mFlag : 1;
@@ -11,7 +11,7 @@ struct Item1EFCEC {
 struct List1EFCEC {
     u8 unk00[0x20];
     s32 mCount;         // 0x20
-    Item1EFCEC* mItems;  // 0x28
+    Item* mItems;  // 0x28
 
     bool Kind1BeforeLast() const;  // 0x71001EFCEC
 };

@@ -4,28 +4,28 @@
 // are guesses.
 #include "types.h"
 
-struct Part78BAB0 {
+struct Part {
     u8 _00[0x50];
     u8 mSlot50;      // 0x50
     u8 _51[0x3F];
     u8 mSlot90;      // 0x90
 };
 
-struct Inner78BAB0 {
+struct Inner {
     u8 _00[0x90];
-    Part78BAB0* mPart;  // 0x90
+    Part* mPart;  // 0x90
 };
 
 struct Arg78BAB0 {
     u8 _00[0x20];
-    Inner78BAB0* mInner;  // 0x20
+    Inner* mInner;  // 0x20
 };
 
 struct Owner78BAB0 {
     u8 _00[8];
-    s32 mMode;                 // 0x08
+    s32 mMode;       // 0x08
     u8 _0C[0x6F0280 - 0x0C];
-    Part78BAB0* mOwnPart;      // 0x6F0280
+    Part* mOwnPart;  // 0x6F0280
 
     u8* Select(Arg78BAB0* arg, s32 kind);  // 0x710078BAB0
 };

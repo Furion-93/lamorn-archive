@@ -8,28 +8,28 @@
 extern u8 G_71017E3790[] __asm__("g_71017E3790");  // base vtable
 extern u8 G_7101802500[] __asm__("g_7101802500");  // vtable
 
-struct EntryC93904 {
+struct Entry {
     u32 v[3];
 };
 
-struct RingC93904 {
+struct Ring {
     void* vtable;
     TSharedPtr<void> shared;  // 0x08
     u64 unk18;
     s32 mCount;               // 0x20
     u64 mCapacity;            // 0x28
-    EntryC93904* mBuffer;     // 0x30
-    EntryC93904* mHead;       // 0x38
-    EntryC93904* mTail;       // 0x40
+    Entry* mBuffer;           // 0x30
+    Entry* mHead;             // 0x38
+    Entry* mTail;             // 0x40
 };
 
-NewResult MakeRingC93904(void* self, const TSharedPtr<void>& shared) __asm__("fn_7100C93904");
+NewResult MakeRing(void* self, const TSharedPtr<void>& shared) __asm__("fn_7100C93904");
 
 // 0x7100C93904
-NewResult MakeRingC93904(void* self, const TSharedPtr<void>& shared) {
+NewResult MakeRing(void* self, const TSharedPtr<void>& shared) {
     void* mem = operator new(0x48, "NA(0)", nullptr);  // hot
     SharedArg arg(shared);
-    RingC93904* o = (RingC93904*)mem;
+    Ring* o = (Ring*)mem;
     o->vtable = G_71017E3790;
     o->shared.mPtr = arg.ptr;
     o->shared.mOwner = arg.owner;
@@ -43,10 +43,10 @@ NewResult MakeRingC93904(void* self, const TSharedPtr<void>& shared) {
     o->mTail = nullptr;
     u64 cap = *(s32*)((u8*)o->shared.mPtr + 8);
     if (cap != 0) {
-        EntryC93904* buf = (EntryC93904*)operator new[](cap * sizeof(EntryC93904), "NA(0)", nullptr);
+        Entry* buf = (Entry*)operator new[](cap * sizeof(Entry), "NA(0)", nullptr);
         if (o->mCount != 0 && o->mHead != nullptr) {
-            EntryC93904* dst = buf;  // cold
-            EntryC93904* src = o->mHead;  // cold
+            Entry* dst = buf;  // cold
+            Entry* src = o->mHead;  // cold
             do {  // cold
                 *dst++ = *src++;  // cold
                 if (src == o->mBuffer + o->mCapacity)  // cold

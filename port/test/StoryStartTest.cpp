@@ -51,11 +51,12 @@ void* AllocTagged(u64 size, u64, u64, u64, const char*, const void*) {
     static std::vector<std::vector<u64>> all;
     return all.emplace_back(size / 8 + 1).data();
 }
-void __real__ZN17GameVariableTable10SetMaximumERK15GameVariableRefi(u8*, const u8*, u64) {}
-void _ZN17GameVariableTable8SetValueERK15GameVariableRefi(u8*, const u8*, u64) {}
+static u8* sValue = nullptr;
+void __real__ZN17GameVariableTable10SetMaximumERK15GameVariableRefi(u8*, const u8*, u64 n) { if (sValue) At<float>(sValue, 12) = (float)n; }
+void _ZN17GameVariableTable8SetValueERK15GameVariableRefi(u8*, const u8*, u64 n) { if (sValue) At<float>(sValue, 0) = (float)n; }
 void mp4x_give_place(u8*, u32) { sGiven++; }
 void mp4x_give_prologue(u8*) {}
-void mp4x_bossrush_loaded(bool) {}
+GAME void mp4x_bossrush_loaded(bool, const u8*) {}
 u64 _ZN16CEntityComponent9SendStateEjP12StateContext(u8*, u32 state, u8*) { return sSent.push_back(state), 0; }
 
 int main() {
@@ -63,7 +64,7 @@ int main() {
     settings::StartValue(settings::Randomizer, 1), settings::StartValue(settings::RandoStory, 1);
     settings::Load();
     // ---- a world: one room, a body, an inventory with crystals only, the statue's scan
-    static u8 world[0x6F0400], game[16], shared[0x7F600], change[0x80], rooms[8], room[0x80], owner[0x18], body[0x40], inventory[0x70], key[20], value[24], statue[0x20], info[0x20];
+    static u8 world[0x6F0400], game[16], shared[0x7F600], change[0x80], rooms[8], room[0x80], owner[0x18], body[0x40], inventory[0x70], key[20], value[24], statue[0x20], info[0x40];  // info: a ComponentDef (include/ui/Component.h), no connections
     Table table;
     At<u8*>(world, 0x10) = game, At<u8*>(game, 8) = shared, At<u8*>(shared, 0x7F5E8) = table.bytes, At<u8*>(shared, 0x7F5F0) = inventory;
     At<u8*>(world, 0x6F0260) = rooms, At<u8*>(rooms, 0) = room, At<u8*>(world, 0x6F0300) = change;
@@ -166,5 +167,9 @@ int main() {
     CHECK(At<int>(entry, 0x18) == 10 && At<int>(entry, 0x1C) >= 10);
     const u8* list = At<u8*>(entry, 0x20);
     for (int i = 0; i < 10; i++) CHECK(At<int>(list + 0x24 * i, 0x14) == (i == 2 ? 77 : i));
+    // what she has, remembered and put back
+    sValue = value, At<float>(value, 12) = 40, At<float>(value, 0) = 7;
+    mp4x_story_keep(world, false), At<float>(value, 12) = At<float>(value, 0) = 0, mp4x_story_keep(world, true);
+    CHECK(At<float>(value, 12) == 40 && At<float>(value, 0) == 7);
     return Done();
 }

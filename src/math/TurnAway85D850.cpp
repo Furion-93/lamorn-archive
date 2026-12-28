@@ -18,21 +18,21 @@ struct TurnRate85D8C0 {
     AudioVec3 GetVelocity(f32 dt, const Vec3f& dir, const Pose1B7C1C& pose, s32 eitherSide) const;  // 0x710085D8C0
 };
 
-struct TurnParams85D850 {
+struct TurnParams {
     u8 unk00[0xa0];
     f32 mDegPerSecond;  // 0xA0
 };
 
-struct TurnUser85D850 {
+struct TurnUser {
     void* vtable;
-    TurnParams85D850* mParams;  // 0x08
+    TurnParams* mParams;  // 0x08
 };
 
-AudioVec3 TurnAway85D850(const TurnUser85D850* self, f32 unused, f32 dt, const Pose1B7C1C& pose,
-                         const Matrix34& m) __asm__("Fn_710085D850");
+AudioVec3 TurnAway(const TurnUser* self, f32 unused, f32 dt, const Pose1B7C1C& pose,
+                   const Matrix34& m) __asm__("Fn_710085D850");
 // 0x710085D850
-AudioVec3 TurnAway85D850(const TurnUser85D850* self, f32 unused, f32 dt, const Pose1B7C1C& pose,
-                         const Matrix34& m) {
+AudioVec3 TurnAway(const TurnUser* self, f32 unused, f32 dt, const Pose1B7C1C& pose,
+                   const Matrix34& m) {
     TurnRate85D8C0 rate = {self->mParams->mDegPerSecond * kGraphDegToRad};
     Vec3f dir = {-m.m[0][0], -m.m[1][0], -m.m[2][0]};
     return rate.GetVelocity(dt, dir, pose, 1);

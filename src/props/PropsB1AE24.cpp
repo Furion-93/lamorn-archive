@@ -4,12 +4,13 @@
 #include "stream/ReadHot.h"
 
 AllocSize Fn_7100B01980(AllocSize* acc, CInputStream& in, u16 size) __asm__("Fn_7100B01980");
-AllocSize Fn_MeasurePeekedArray612FD0(AllocSize* acc, CInputStream& in, u16 size) __asm__("_Z24MeasurePeekedArray612FD0P9AllocSizeR12CInputStreamt");
+AllocSize MeasurePeekedArray612FD0(AllocSize* acc, CInputStream& in, u16 size)
+    __asm__("_Z24MeasurePeekedArray612FD0P9AllocSizeR12CInputStreamt");
 
-AllocSize Fn_7100B1AE24(CInputStream& in) __asm__("Fn_7100B1AE24");
+AllocSize MeasurePropsB1AE24(CInputStream& in) __asm__("Fn_7100B1AE24");
 
 // 0x7100B1AE24
-[[gnu::cold]] AllocSize Fn_7100B1AE24(CInputStream& in) {  // hot 100
+[[gnu::cold]] AllocSize MeasurePropsB1AE24(CInputStream& in) {  // hot 100
     AllocSize acc = {1, 0};
 #pragma nounroll
     for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
@@ -17,7 +18,7 @@ AllocSize Fn_7100B1AE24(CInputStream& in) __asm__("Fn_7100B1AE24");
         u16 size = in.ReadShort();  // count 301
         switch (id) {  // count 301
         case 0x0ADC55E3:
-            acc = Fn_MeasurePeekedArray612FD0(&acc, in, size);
+            acc = MeasurePeekedArray612FD0(&acc, in, size);
             break;
         case 0x34862C8D:
             acc = Fn_7100B01980(&acc, in, size);

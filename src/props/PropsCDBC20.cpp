@@ -3,13 +3,13 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-AllocSize Fn_7100154340(CInputStream& in) __asm__("Fn_7100154340");
-AllocSize Fn_MeasurePeekedArray6E0A00(AllocSize* acc, CInputStream& in, u16 size) __asm__("_Z24MeasurePeekedArray6E0A00P9AllocSizeR12CInputStreamt");
+AllocSize MeasurePeekedArray6E0A00(AllocSize* acc, CInputStream& in, u16 size)
+    __asm__("_Z24MeasurePeekedArray6E0A00P9AllocSizeR12CInputStreamt");
 
-AllocSize Fn_7100CDBC20(CInputStream& in) __asm__("Fn_7100CDBC20");
+AllocSize MeasurePropsCDBC20(CInputStream& in) __asm__("Fn_7100CDBC20");
 
 // 0x7100CDBC20
-AllocSize Fn_7100CDBC20(CInputStream& in) {
+AllocSize MeasurePropsCDBC20(CInputStream& in) {
     AllocSize acc = {1, 0};
     AllocSize r;
     AllocSize sum;
@@ -19,7 +19,7 @@ AllocSize Fn_7100CDBC20(CInputStream& in) {
         u16 size = ReadShortHot(in);
         switch (id) {
         case 0x9F8FA389:
-            r = Fn_7100154340(in);
+            r = MeasureTypedObject(in);
             sum.mAlign = acc.mAlign;
             if (r.mSize != 0) {
                 sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold
@@ -30,7 +30,7 @@ AllocSize Fn_7100CDBC20(CInputStream& in) {
             acc = sum;
             break;
         case 0xAF0A5C18:
-            acc = Fn_MeasurePeekedArray6E0A00(&acc, in, size);
+            acc = MeasurePeekedArray6E0A00(&acc, in, size);
             break;
         default:
             SkipHot(in, size);

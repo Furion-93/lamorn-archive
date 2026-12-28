@@ -4,11 +4,11 @@
 
 namespace {
 
-inline f32 Max8DF180(f32 a, f32 b) {
+inline f32 Max(f32 a, f32 b) {
     return b - a >= 0.0f ? b : a;
 }
 
-inline f32 Min8DF180(f32 a, f32 b) {
+inline f32 Min(f32 a, f32 b) {
     return a - b >= 0.0f ? b : a;
 }
 
@@ -29,9 +29,9 @@ struct Obj8DF180 {
 void Obj8DF180::SetValue(f32 value) {  // hot
     if (mLimited) {
         f32 cur = mValue;
-        f32 hi = (cur + mRange) - Max8DF180(cur - mBase, 0.0f);
-        mValue = Min8DF180(Max8DF180(value, 0.0f), hi);
+        f32 hi = (cur + mRange) - Max(cur - mBase, 0.0f);
+        mValue = Min(Max(value, 0.0f), hi);
     } else {
-        mValue = Max8DF180(value, 0.0f);  // warm 10
+        mValue = Max(value, 0.0f);  // warm 10
     }
 }

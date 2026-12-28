@@ -2,33 +2,33 @@
 // (virtual +0x08), then the block goes back to its heap. Names are guesses.
 #include "util/Heap.h"
 
-struct Deletable6F5388 {
+struct Deletable {
     virtual void Unk00();
     virtual void Delete();  // +0x08
 };
 
-struct MaybeOwned6F5388 {
+struct MaybeOwned {
     u8 mOwned;
-    Deletable6F5388* mPtr;  // 0x08
+    Deletable* mPtr;  // 0x08
 };
 
 struct MaybeOwnedArray6F5388 {
     s32 mCount;
     s32 mCapacity;
-    MaybeOwned6F5388* mData;
+    MaybeOwned* mData;
 
     ~MaybeOwnedArray6F5388();  // 0x71006F5388
 };
 
 // 0x71006F5388
 [[gnu::cold]] MaybeOwnedArray6F5388::~MaybeOwnedArray6F5388() {  // hot
-    MaybeOwned6F5388* it = mData;
-    s64 left = mCount * (s32)sizeof(MaybeOwned6F5388);
+    MaybeOwned* it = mData;
+    s64 left = mCount * (s32)sizeof(MaybeOwned);
     if (left != 0) {
     do {
         if (it->mOwned && it->mPtr)  // warm 2000
             it->mPtr->Delete();  // warm 500
-        left -= sizeof(MaybeOwned6F5388);  // warm 2000
+        left -= sizeof(MaybeOwned);  // warm 2000
         ++it;  // warm 2000
     } while (left != 0);  // warm 2000
     }

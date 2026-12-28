@@ -1,39 +1,22 @@
 // Property block loader (u16 count, then id, size, value; unknown ids are skipped), written by
 // tools/gen_props.py. Names are guesses.
-#include "stream/ReadHot.h"
+#include "stream/PropertyReaders.h"
 
-struct LooseDataScope;
-void Fn_710018F598(void* out, CInputStream& in) __asm__("Fn_710018F598");
 void Fn_710061A140(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710061A140");
-void Fn_ReadIdGuid16D604(void* out, CInputStream& in) __asm__("_Z16ReadIdGuid16D604P12IdGuid16D604R12CInputStream");
-void Fn_ReadStringRefInto3E4060(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("_Z23ReadStringRefInto3E4060P15StringRef3E41D0R12CInputStreamPK23StringReadContext3E4060");
-
-struct Blob1 {
-    u8 mData[1];
-};
-struct Blob16 {
-    u8 mData[16];
-};
-struct Blob20 {
-    u8 mData[20];
-};
-struct Blob24 {
-    u8 mData[24];
-};
 
 struct Props7F0184 {
-    u8 mPadUnk00[0x8];
-    Blob16 mUnk08;  // 0x08
-    Blob24 mUnk18;  // 0x18
-    Blob20 mUnk30;  // 0x30
-    u8 mPadUnk44[0x4];
-    Blob1 mUnk48;  // 0x48
+    u8 _00[0x8];
+    StreamGuid mUnk08;    // 0x08
+    StreamString mUnk18;  // 0x18
+    IdAndGuid mUnk30;     // 0x30
+    u8 _44[0x4];
+    u8 mUnk48[0x1];       // 0x48
 };
 
-void Fn_71007F0184(Props7F0184* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007F0184");
+void ReadProps7F0184(Props7F0184* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71007F0184");
 
 // 0x71007F0184
-void Fn_71007F0184(Props7F0184* p, CInputStream& in, const LooseDataScope& scope) {
+void ReadProps7F0184(Props7F0184* p, CInputStream& in, const LooseDataScope& scope) {
 #pragma nounroll
     for (u32 count = in.ReadShort(); count != 0; count--) {
         u32 id = in.ReadLong();
@@ -41,18 +24,18 @@ void Fn_71007F0184(Props7F0184* p, CInputStream& in, const LooseDataScope& scope
         switch (id) {
         case 0x70051659:
             {
-                Blob16 tmp;
-                Fn_710018F598(&tmp, in);
+                StreamGuid tmp;
+                ReadAssetId(&tmp, in);
                 p->mUnk08 = tmp;
             }
             break;
         case 0x5F843598:
-            Fn_ReadStringRefInto3E4060(&p->mUnk18, in, scope);
+            ReadString(&p->mUnk18, in, scope);
             break;
         case 0x4510D848:
             {
-                Blob20 tmp;
-                Fn_ReadIdGuid16D604(&tmp, in);
+                IdAndGuid tmp;
+                ReadIdAndGuid(&tmp, in);
                 p->mUnk30 = tmp;
             }
             break;

@@ -8,7 +8,7 @@ struct StateE69398 {
     u8 mValues[1];   // 0x16
 };
 
-struct RangeE69398 {
+struct Range {
     s32 mIndex;  // 0x00
     u8 mLow;     // 0x04
     u8 mHigh;    // 0x05
@@ -17,9 +17,9 @@ struct RangeE69398 {
 
 struct CondSetE69398 {
     u8 _00[0x20];
-    s32 mCount;               // 0x20
-    RangeE69398 mRanges[6];   // 0x24
-    u8 mChannel;              // 0x54
+    s32 mCount;        // 0x20
+    Range mRanges[6];  // 0x24
+    u8 mChannel;       // 0x54
 
     bool Matches(const StateE69398* state) const;  // 0x7100E69398
 };
@@ -32,8 +32,8 @@ bool CondSetE69398::Matches(const StateE69398* state) const {
     if (!n)
         return true;
     bool ok;
-    const RangeE69398* r = mRanges;
-    const RangeE69398* end = r + n;
+    const Range* r = mRanges;
+    const Range* end = r + n;
     const u8* values = state->mValues;
     asm("" : "+r"(values));
     do {

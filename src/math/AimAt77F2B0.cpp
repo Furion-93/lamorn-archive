@@ -3,8 +3,9 @@
 #include "audio/AudioVec.h"
 #include "math/Transform.h"
 
-Matrix34 LookAt12CDEC(const AudioVec3* eye, const AudioVec3* target, const AudioVec3* up,
-                      f32 minLength);  // 0x710012CDEC
+Matrix34 LookAt(const AudioVec3* eye, const AudioVec3* target, const AudioVec3* up,
+                f32 minLength)
+    __asm__("_Z12LookAt12CDECPK9AudioVec3S1_S1_f");  // 0x710012CDEC
 
 // a call as in the original: under its own name the compiler would put the copy here
 void CopyBytes(void* dst, const void* src, size_t n) __asm__("memcpy");
@@ -32,6 +33,6 @@ void AimAt(const AudioVec3* target, Aimer* self, const AudioVec3* up) {  // hot
     self->mTarget = *target;
     if (!self->mHasTarget)
         self->mHasTarget = true;
-    Matrix34 m = LookAt12CDEC(&eye, target, up, 1.9073486e-06f);
+    Matrix34 m = LookAt(&eye, target, up, 1.9073486e-06f);
     CopyBytes(&self->mMatrix, &m, sizeof(m));
 }

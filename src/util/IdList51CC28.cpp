@@ -5,19 +5,19 @@
 
 extern u8 vt_71017BEA00[] __asm__("g_71017BEA00");
 
-struct Span51CC28 {
+struct Span {
     s32 mCount;
     u8 _04[4];
     const u32* mData;  // 0x08
 };
 
-struct HeapList51CC28 {
+struct HeapList {
     u64 mUnk00;
     u32* mBegin;  // 0x08
     u32* mCursor;  // 0x10
 };
 
-struct Array51CC28 {
+struct Array {
     u32 mCapacity;  // 0x00
     bool mOnHeap;   // 0x04
     u8 _05[3];
@@ -25,21 +25,21 @@ struct Array51CC28 {
     u32 mInline[1];  // 0x0C
 };
 
-struct IdList51CC28 {
-    void* mVtable;          // 0x00
-    Array51CC28 mArray;     // 0x08
-    HeapList51CC28 mHeap;   // 0x18
+struct IdList {
+    void* mVtable;   // 0x00
+    Array mArray;    // 0x08
+    HeapList mHeap;  // 0x18
 };
 
-void Reserve51CC28(Array51CC28* array, s64 count) __asm__("Fn_71002DBFFC");
-void Insert51CC28(HeapList51CC28* list, u32* pos, s64 count, const u32* src) __asm__("Fn_710051CD10");
+void Reserve(Array* array, s64 count) __asm__("Fn_71002DBFFC");
+void Insert(HeapList* list, u32* pos, s64 count, const u32* src) __asm__("Fn_710051CD10");
 
-void InitIdList51CC28(IdList51CC28* self, const Span51CC28* ids) __asm__("Fn_710051CC28");
+void InitIdList(IdList* self, const Span* ids) __asm__("Fn_710051CC28");
 
 // M: the original sign-extends the size before the shift loop and swaps two of its registers.
 // equiv INCONCLUSIVE without notes (72 % / 71 %).
 // 0x710051CC28
-void InitIdList51CC28(IdList51CC28* self, const Span51CC28* ids) {
+void InitIdList(IdList* self, const Span* ids) {
     self->mVtable = vt_71017BEA00;
     s64 n = ids->mCount;
     const u32* src = ids->mData;
@@ -49,9 +49,9 @@ void InitIdList51CC28(IdList51CC28* self, const Span51CC28* ids) {
     self->mArray.mSize = 0;
     self->mHeap.mBegin = nullptr;
     self->mHeap.mCursor = self->mArray.mInline;
-    Reserve51CC28(&self->mArray, n);
+    Reserve(&self->mArray, n);
     if (self->mArray.mOnHeap) {
-        Insert51CC28(&self->mHeap, self->mHeap.mBegin, n, src);
+        Insert(&self->mHeap, self->mHeap.mBegin, n, src);
         self->mHeap.mCursor = self->mHeap.mBegin;
         return;
     }

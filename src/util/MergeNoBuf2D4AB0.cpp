@@ -3,20 +3,21 @@
 // inline. Names are guesses.
 #include "types.h"
 
-struct KeyLess2D4AB0 {
+struct KeyLess {
     u8 mUnused;
     bool operator()(u32 a, u32 b) const { return a < b; }
 };
 
-void RotateEntries2D4AB0(u32* firstKey, u64* firstVal, u32* middleKey, u64* middleVal, u32* lastKey,
-                         u64* lastVal) __asm__("Fn_7100F89590");
+void RotateEntries(u32* firstKey, u64* firstVal, u32* middleKey, u64* middleVal, u32* lastKey,
+                   u64* lastVal) __asm__("Fn_7100F89590");
 
-void MergeNoBuf2D4AB0(u32* first, u64* firstVal, u32* middle, u64* middleVal, u32* last, u64* lastVal,
-                      s64 len1, s64 len2, KeyLess2D4AB0 comp);  // 0x71002D4AB0
+void MergeNoBuf(u32* first, u64* firstVal, u32* middle, u64* middleVal, u32* last, u64* lastVal,
+                s64 len1, s64 len2, KeyLess comp)
+    __asm__("_Z16MergeNoBuf2D4AB0PjPmS_S0_S_S0_ll13KeyLess2D4AB0");  // 0x71002D4AB0
 
 // 0x71002D4AB0
-[[gnu::cold]] void MergeNoBuf2D4AB0(u32* first, u64* firstVal, u32* middle, u64* middleVal, u32* last, u64* lastVal,
-                      s64 len1, s64 len2, KeyLess2D4AB0 comp) {  // hot
+[[gnu::cold]] void MergeNoBuf(u32* first, u64* firstVal, u32* middle, u64* middleVal, u32* last, u64* lastVal,
+                      s64 len1, s64 len2, KeyLess comp) {  // hot
     if (len1 == 0 || len2 == 0)
         return;
     while (len1 + len2 != 2) {
@@ -67,10 +68,10 @@ void MergeNoBuf2D4AB0(u32* first, u64* firstVal, u32* middle, u64* middleVal, u3
             }
             len11 = firstCut - first;
         }
-        RotateEntries2D4AB0(firstCut, firstCutVal, middle, middleVal, secondCut, secondCutVal);
+        RotateEntries(firstCut, firstCutVal, middle, middleVal, secondCut, secondCutVal);
         u32* newMiddle = firstCut + len22;
         u64* newMiddleVal = firstCutVal + len22;
-        MergeNoBuf2D4AB0(first, firstVal, firstCut, firstCutVal, newMiddle, newMiddleVal, len11, len22, comp);
+        MergeNoBuf(first, firstVal, firstCut, firstCutVal, newMiddle, newMiddleVal, len11, len22, comp);
         len2 -= len22;
         if (len2 == 0)
             return;

@@ -10,13 +10,13 @@
 
 inline void* operator new(size_t, void* where) noexcept { return where; }
 
-struct Key50BC24 {
+struct Key {
     u32 mId;     // 0x00
     u8 mKeyed;   // 0x04
 };
 
-struct Slot50BC24 {
-    Slot50BC24() : m00(0), mKind(-1), m08(0), mState(), m20(0), mRes(&gNullResource), mKey() {
+struct Slot {
+    Slot() : m00(0), mKind(-1), m08(0), mState(), m20(0), mRes(&gNullResource), mKey() {
         mState.m10 = 0;
         mState.m18 = 0;
         mState.m1C = 1;
@@ -36,15 +36,15 @@ struct Slot50BC24 {
     } mState;          // 0x10
     u64 m20;           // 0x20
     TRef<RefCounted> mRes;  // 0x28
-    Key50BC24 mKey;    // 0x30
+    Key mKey;    // 0x30
 };
 
-struct Entry50BC24 {
-    Entry50BC24(u32 handle) : mHandle(handle), mCount(0) {}
-    ~Entry50BC24() {}
+struct Entry {
+    Entry(u32 handle) : mHandle(handle), mCount(0) {}
+    ~Entry() {}
 
     // the slot for key and kind, or -1
-    s32 Find(const Key50BC24* key, s32 kind) {
+    s32 Find(const Key* key, s32 kind) {
         if (key->mKeyed) {
             for (s32 i = 0; i < mCount; i++)
                 if (mSlots[i].mKey.mKeyed && mSlots[i].mKey.mId == key->mId && mSlots[i].mKind == kind)
@@ -59,7 +59,7 @@ struct Entry50BC24 {
 
     s32 Add() {
         s32 i = mCount;
-        new (&mSlots[i]) Slot50BC24();
+        new (&mSlots[i]) Slot();
         mCount++;
         return i;
     }
@@ -69,11 +69,11 @@ struct Entry50BC24 {
     s32 mCount;             // 0x08
     u8 _0C[4];
     union {
-        Slot50BC24 mSlots[8];  // 0x10, the first mCount are constructed
+        Slot mSlots[8];  // 0x10, the first mCount are constructed
     };
 };
 
-class Tracked50BC24 {
+class Tracked {
 public:
     virtual void V00();
     virtual void V08();
@@ -86,45 +86,45 @@ public:
     s32 mF8;     // 0xF8
 };
 
-struct ObjectSlot50BC24 {
-    Tracked50BC24* mObject;
+struct ObjectSlot {
+    Tracked* mObject;
     u64 mUnk08;
 };
 
-struct World50BC24 {
+struct World {
     u8 _00[0x570160];
-    ObjectSlot50BC24 mSlots[1];  // 0x570160, indexed by handle & 0x1FFFF
+    ObjectSlot mSlots[1];  // 0x570160, indexed by handle & 0x1FFFF
 };
 
-struct Tracker50BC24 {
+struct Tracker {
     u8 _00[0x30];
     s32 mCount;                // 0x30
     u8 _34[4];
-    Entry50BC24* mEntries[32];  // 0x38
+    Entry* mEntries[32];  // 0x38
 };
 
-void Update50BC24(Tracker50BC24* self, Entry50BC24* entry, u32 slot, u32 a3, u8* a4, Key50BC24* key,
+void Update50BC24(Tracker* self, Entry* entry, u32 slot, u32 a3, u8* a4, Key* key,
                   s32 kind) __asm__("Fn_7100F25FE8");  // 0x7100F25FE8
 
-void TrackLink50BC24(Tracker50BC24* self, World50BC24* world, const u32* handle, u32 a3, u8* a4, Key50BC24* key,
-                     s32 kind, bool force) __asm__("fn_710050BC24");  // 0x710050BC24
+void TrackLink(Tracker* self, World* world, const u32* handle, u32 a3, u8* a4, Key* key,
+               s32 kind, bool force) __asm__("fn_710050BC24");  // 0x710050BC24
 
 // 0x710050BC24
-void TrackLink50BC24(Tracker50BC24* self, World50BC24* world, const u32* handle, u32 a3, u8* a4, Key50BC24* key,
-                     s32 kind, bool force) {
+void TrackLink(Tracker* self, World* world, const u32* handle, u32 a3, u8* a4, Key* key,
+               s32 kind, bool force) {
     if ((u32)self->mCount >= 32)
         return;
     u32 h = *handle;
     if (h == 0xFFFFFFFF)
         return;
-    Tracked50BC24* o = world->mSlots[h & 0x1FFFF].mObject;
+    Tracked* o = world->mSlots[h & 0x1FFFF].mObject;
     if (!o || o->mId != h || (o->mFlags & 6) != 2)
         return;
     if (o->GetType() != 0x749749F1 || o->mF8 == 0)
         return;
     s32 n = self->mCount;
     for (s32 i = 0; i < n; i++) {
-        Entry50BC24* e = self->mEntries[i];
+        Entry* e = self->mEntries[i];
         if (e && e->mHandle == *handle) {
             s32 j = e->Find(key, kind);
             if (j != -1) {
@@ -144,7 +144,7 @@ void TrackLink50BC24(Tracker50BC24* self, World50BC24* world, const u32* handle,
     s32 slot;
     if (n < 32) {
         slot = n;
-        self->mEntries[self->mCount] = new ("NA(0)", nullptr) Entry50BC24(*handle);
+        self->mEntries[self->mCount] = new ("NA(0)", nullptr) Entry(*handle);
         self->mCount++;
     } else {
         for (slot = 0; slot < 32; slot++)
@@ -153,7 +153,7 @@ void TrackLink50BC24(Tracker50BC24* self, World50BC24* world, const u32* handle,
         if (slot == 32)
             return;
     }
-    Entry50BC24* e = self->mEntries[slot];
+    Entry* e = self->mEntries[slot];
     s32 k = e->Add();
     Update50BC24(self, e, k, a3, a4, key, kind);
 }

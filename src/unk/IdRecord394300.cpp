@@ -68,7 +68,7 @@ extern u8 gIdRecordVtbl[] __asm__("g_71017ACCA0");
 extern s32 gIdRecordCount __asm__("g_7101851DAC");
 extern s32 gIdRecordObjects __asm__("g_71018520C0");
 
-struct IdRecord394300 {
+struct IdRecord {
     void* mVtbl;     // 0x00
     u32 mTypeId;     // 0x08
     void* mBuf;      // 0x10
@@ -81,8 +81,8 @@ struct IdRecord394300 {
 LazyObjectBase* LazyObject3Of(LazyObjectOwner* owner, s32 kind, const u16* index) __asm__("Fn_71004674C4");
 extern const u8 gLazyObject0Vtbl[] __asm__("g_710178EC98");
 
-void InitIdRecord394300(IdRecord394300* self, LazyObjectOwner* owner, const u64* a, const u64* b, const u64* c,
-                        const u64* d, const u64* key, s32 mode, u16 tag) __asm__("fn_7100394300");
+void InitIdRecord(IdRecord* self, LazyObjectOwner* owner, const u64* a, const u64* b, const u64* c,
+                  const u64* d, const u64* key, s32 mode, u16 tag) __asm__("fn_7100394300");
 
 // the id reservation, virtual +0x10 of the lazy objects
 [[gnu::always_inline]] inline u32 ReserveId(LazyObjectBase* o, s32 kind, s32 type, s32 id, u64 value) {
@@ -112,8 +112,8 @@ void InitIdRecord394300(IdRecord394300* self, LazyObjectOwner* owner, const u64*
 }
 
 // 0x7100394300
-void InitIdRecord394300(IdRecord394300* self, LazyObjectOwner* owner, const u64* a, const u64* b, const u64* c,
-                        const u64* d, const u64* key, s32 mode, u16 tag) {
+void InitIdRecord(IdRecord* self, LazyObjectOwner* owner, const u64* a, const u64* b, const u64* c,
+                  const u64* d, const u64* key, s32 mode, u16 tag) {
     self->mBuf = nullptr;
     self->mVtbl = gIdRecordVtbl0;
     self->mTypeId = 0x11D000D;
@@ -127,7 +127,7 @@ void InitIdRecord394300(IdRecord394300* self, LazyObjectOwner* owner, const u64*
     if (mode == 0) {
         s32 id = Object0(owner)->mParams.mValues[0]++;
         u32 r = ReserveId(Object0(owner), 0, 3, id, *a);
-        *(*(u32* (**)(IdRecord394300*))((u8*)self->mVtbl + 0x190))(self) = r;
+        *(*(u32* (**)(IdRecord*))((u8*)self->mVtbl + 0x190))(self) = r;
         id = Object0(owner)->mParams.mValues[0]++;
         self->mIds[1] = ReserveId(Object0(owner), 0, 3, id, *b);
         if (*c) {

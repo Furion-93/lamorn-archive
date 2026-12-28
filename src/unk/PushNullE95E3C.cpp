@@ -12,13 +12,14 @@ struct PodElemArray {
     PodElem<Size>* mData;
 };
 
-void ReservePodElems44CF64(PodElemArray<0x8>* a, u64 count);  // 0x710044CF64
+void ReservePodElems(PodElemArray<0x8>* a, u64 count)
+    __asm__("_Z21ReservePodElems44CF64P12PodElemArrayILm8EEm");  // 0x710044CF64
 
-void PushNullE95E3C(PodElemArray<0x8>* a);  // 0x7100E95E3C
+void PushNull(PodElemArray<0x8>* a) __asm__("_Z14PushNullE95E3CP12PodElemArrayILm8EE");  // 0x7100E95E3C
 
 // 0x7100E95E3C
-void PushNullE95E3C(PodElemArray<0x8>* a) {
+void PushNull(PodElemArray<0x8>* a) {
     if (a->mCount >= a->mCapacity)
-        ReservePodElems44CF64(a, a->mCapacity == 0 ? 4 : a->mCapacity * 2);
+        ReservePodElems(a, a->mCapacity == 0 ? 4 : a->mCapacity * 2);
     *(void**)&a->mData[a->mCount++] = nullptr;
 }

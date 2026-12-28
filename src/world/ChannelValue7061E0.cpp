@@ -45,7 +45,7 @@ static inline Key20* LowerBound20(Key20* first, Key20* last, u32 k) {
 }
 
 // an inline channel (0x20 bytes)
-struct Channel7061E0 {
+struct Channel {
     u32 mId;     // 0x00
     u32 mA;      // 0x04
     u32 mB;      // 0x08
@@ -55,50 +55,55 @@ struct Channel7061E0 {
     u32 mC;      // 0x1C
 };
 
-struct ChannelObj7061E0 {
+struct ChannelObj {
     u8 _000[0x38];
     u32 mKey;               // 0x38
     u8 _03C[0x4C - 0x3C];
     u32 mValueId;           // 0x4C
     u8 _050[0x60 - 0x50];
-    Channel7061E0 mLocal;   // 0x60
+    Channel mLocal;   // 0x60
     u8 _080[0x90 - 0x80];
     bool mUseValueId;       // 0x90
     u8 _091[0x118 - 0x91];
     bool mUseKey;           // 0x118
     u8 _119[0x120 - 0x119];
-    Channel7061E0 mOverride;  // 0x120
+    Channel mOverride;  // 0x120
     u8 _140[0x224 - 0x140];
     bool mUseOverride;      // 0x224
 };
 
-struct ChannelOwner7061E0 {
+struct ChannelOwner {
     u8 _00[0x30];
-    ChannelObj7061E0* mObj;  // 0x30
+    ChannelObj* mObj;  // 0x30
 };
 
-struct World7061E0 {
+struct World {
     u8 _000[0x6F0290];
     BindingSet* mBindings;  // 0x6F0290
 };
 
-Value20 ChannelValue7061E0(ChannelOwner7061E0* self, World7061E0* world);
+Value20 ChannelValue(ChannelOwner* self, World* world)
+    __asm__("_Z18ChannelValue7061E0P18ChannelOwner7061E0P11World7061E0");
 
 // M: block layout and register choice differ (equiv EQUAL, 100 % coverage)
 // 0x71007061E0
-Value20 ChannelValue7061E0(ChannelOwner7061E0* self, World7061E0* world) {
+Value20 ChannelValue(ChannelOwner* self, World* world) {
     Value20 r = {{kNoChannelId, kNoChannelId, kNoChannelId, 0, 0}};
-    ChannelObj7061E0* o = self->mObj;
+    ChannelObj* o = self->mObj;
     const u32 *p0, *p1, *p2, *p3, *p4;
-    if (o->mUseOverride) {
-        const Channel7061E0* c = &o->mOverride;
+    const Channel* c = nullptr;
+    if (o->mUseOverride)
+        c = &o->mOverride;
+    else if (!o->mUseKey && !o->mUseValueId)
+        c = &o->mLocal;
+    if (c) {
         p0 = &kNoChannelId, p1 = &c->mB, p2 = &c->mC, p3 = &c->mId, p4 = &c->mA;
     } else {
         BindingSet* set = world->mBindings;
         const Value20* v;
         if (o->mUseKey) {
             v = GetBoundValue7061E0(set, &o->mKey, self);
-        } else if (o->mUseValueId) {
+        } else {
             u32 id = o->mValueId;
             Key20* vkeys = set->mValueKeys;
             Key20* vend = vkeys + set->mValueCount;
@@ -107,14 +112,9 @@ Value20 ChannelValue7061E0(ChannelOwner7061E0* self, World7061E0* world) {
             if (vit != vend && !(id < vit->mKey))
                 v = &set->mValues[vit - vkeys];
             v = v ? v : &kDefaultValue20;
-        } else {
-            const Channel7061E0* c = &o->mLocal;
-            p0 = &kNoChannelId, p1 = &c->mB, p2 = &c->mC, p3 = &c->mId, p4 = &c->mA;
-            goto copy;
         }
         p0 = &v->mData[0], p1 = &v->mData[1], p2 = &v->mData[2], p3 = &v->mData[3], p4 = &v->mData[4];
     }
-copy:
     r.mData[0] = *p0;
     r.mData[1] = *p1;
     r.mData[2] = *p2;

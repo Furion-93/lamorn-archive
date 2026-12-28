@@ -4,7 +4,7 @@
 // a harness (3000 arrays, every instruction) found no difference. Names are guesses.
 #include "types.h"
 
-struct EntryF47BF0 {
+struct Entry {
     u64 m00, m08, m10;
     u32 m18;
     f32 mKey;  // 0x1C
@@ -13,20 +13,20 @@ struct EntryF47BF0 {
 
 void* Memcpy(void* dst, const void* src, size_t n) __asm__("memcpy");
 
-void InsertionSortF47BF0(EntryF47BF0* first, EntryF47BF0* last) __asm__("fn_7100F47BF0");
+void InsertionSort(Entry* first, Entry* last) __asm__("fn_7100F47BF0");
 
 // 0x7100F47BF0
-[[gnu::cold]] void InsertionSortF47BF0(EntryF47BF0* first, EntryF47BF0* last) {
+[[gnu::cold]] void InsertionSort(Entry* first, Entry* last) {
     if (first == last)
         return;
-    for (EntryF47BF0* i = first + 1; i != last; ++i) {
-        EntryF47BF0* j = i - 1;
+    for (Entry* i = first + 1; i != last; ++i) {
+        Entry* j = i - 1;
         if (i->mKey < j->mKey) {
-            EntryF47BF0 t = *i;
-            EntryF47BF0* k = j;
+            Entry t = *i;
+            Entry* k = j;
             j = i;
             do {
-                Memcpy(j, k, sizeof(EntryF47BF0));
+                Memcpy(j, k, sizeof(Entry));
                 j = k;
             } while (t.mKey < (--k)->mKey);
             *j = t;

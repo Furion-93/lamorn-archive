@@ -17,64 +17,65 @@ struct [[gnu::packed, gnu::aligned(4)]] Id5791B8 {
     u64 lo, hi;
 };
 
-struct SlotItem5791B8 {
+struct SlotItem {
     TSharedPtr<void> mRef;  // 0x00
     u8 mData[0x28];         // 0x10
 };
-static_assert(sizeof(SlotItem5791B8) == 0x38);
+static_assert(sizeof(SlotItem) == 0x38);
 
-struct Slot5791B8 {
-    u32 mId;                        // 0x00
-    bool mHeapActive;               // 0x04
-    s32 mInlineCount;               // 0x08
-    alignas(8) u8 mInline[0x38];    // 0x10, one SlotItem5791B8
-    s32 mCount;                     // 0x48
-    s32 mCapacity;                  // 0x4C
-    SlotItem5791B8* mHeap;          // 0x50
-    SlotItem5791B8* mCur;           // 0x58
+struct Slot {
+    u32 mId;                      // 0x00
+    bool mHeapActive;             // 0x04
+    s32 mInlineCount;             // 0x08
+    alignas(8) u8 mInline[0x38];  // 0x10, one SlotItem
+    s32 mCount;                   // 0x48
+    s32 mCapacity;                // 0x4C
+    SlotItem* mHeap;              // 0x50
+    SlotItem* mCur;               // 0x58
 
-    SlotItem5791B8* Inline() { return (SlotItem5791B8*)mInline; }
+    SlotItem* Inline() { return (SlotItem*)mInline; }
 
-    Slot5791B8() : mId(0), mHeapActive(false), mInlineCount(0), mCount(0), mCapacity(0), mHeap(nullptr) {
+    Slot() : mId(0), mHeapActive(false), mInlineCount(0), mCount(0), mCapacity(0), mHeap(nullptr) {
         mCur = Inline();
     }
-    ~Slot5791B8() {
+    ~Slot() {
         if (mCount != 0) {
-            for (SlotItem5791B8 *it = mHeap, *end = mHeap + mCount; it != end; ++it)
-                it->~SlotItem5791B8();
+            for (SlotItem *it = mHeap, *end = mHeap + mCount; it != end; ++it)
+                it->~SlotItem();
         }
         Free(mHeap);
         for (s32 i = 0; i < mInlineCount; ++i)
-            Inline()[i].~SlotItem5791B8();
+            Inline()[i].~SlotItem();
     }
-    Slot5791B8& MoveFrom(Slot5791B8& other) __asm__("_ZN13SharedSlotSet8MoveFromERS_");
+    Slot& MoveFrom(Slot& other) __asm__("_ZN13SharedSlotSet8MoveFromERS_");
 };
-static_assert(sizeof(Slot5791B8) == 0x60);
+static_assert(sizeof(Slot) == 0x60);
 
-struct Registry5791B8 {
+struct Registry {
     u32 _00;
-    Id5791B8 mIds[0x400];       // 0x00004
+    Id5791B8 mIds[0x400];  // 0x00004
     u8 _4004[0xC];
-    Slot5791B8 mSlots[0x400];   // 0x04010
-    u32 mCount;                 // 0x1C010, atomic
-    s32 mSpinCount;             // 0x1C014, FrameTiming
-    s32 mLock;                  // 0x1C018
+    Slot mSlots[0x400];    // 0x04010
+    u32 mCount;            // 0x1C010, atomic
+    s32 mSpinCount;        // 0x1C014, FrameTiming
+    s32 mLock;             // 0x1C018
 };
-static_assert(__builtin_offsetof(Registry5791B8, mCount) == 0x1C010);
+static_assert(__builtin_offsetof(Registry, mCount) == 0x1C010);
 
-static inline Id5791B8* Find5791B8(Id5791B8* it, Id5791B8* end, const Id5791B8* id) {
+static inline Id5791B8* Find(Id5791B8* it, Id5791B8* end, const Id5791B8* id) {
     for (; it != end; ++it)
         if (it->lo == id->lo && it->hi == id->hi)
             break;
     return it;
 }
 
-u32 FindOrAdd5791B8(Registry5791B8* r, const Id5791B8* id);
+u32 FindOrAdd(Registry* r, const Id5791B8* id)
+    __asm__("_Z15FindOrAdd5791B8P14Registry5791B8PK8Id5791B8");
 
 // 0x71005791B8
-u32 FindOrAdd5791B8(Registry5791B8* r, const Id5791B8* id) {
+u32 FindOrAdd(Registry* r, const Id5791B8* id) {
     Id5791B8* end = r->mIds + __atomic_load_n(&r->mCount, __ATOMIC_ACQUIRE);
-    Id5791B8* it = Find5791B8(r->mIds, end, id);
+    Id5791B8* it = Find(r->mIds, end, id);
     if (it != end)
         return (u32)(it - r->mIds);
     for (s32 i = 0;; i++) {
@@ -96,14 +97,14 @@ u32 FindOrAdd5791B8(Registry5791B8* r, const Id5791B8* id) {
     }
     u32 slot;
     end = r->mIds + __atomic_load_n(&r->mCount, __ATOMIC_ACQUIRE);
-    it = Find5791B8(r->mIds, end, id);
+    it = Find(r->mIds, end, id);
     if (it != end) {
         slot = (u32)(it - r->mIds);
     } else {
         u32 n = __atomic_load_n(&r->mCount, __ATOMIC_ACQUIRE);
         r->mIds[n] = *id;
         {
-            Slot5791B8 empty;
+            Slot empty;
             r->mSlots[n].MoveFrom(empty);
         }
         __atomic_add_fetch(&r->mCount, 1, __ATOMIC_ACQ_REL);

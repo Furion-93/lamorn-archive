@@ -3,13 +3,13 @@
 #include "types.h"
 #include "util/Opaque.h"
 
-struct SlotACEE5C {
+struct Slot {
     u8 unk00[0x14];
     u8 mFlags;  // 0x14, bit 6 = active
     u8 unk15[3];
 };
 
-struct ListenerACEE5C {
+struct Listener {
     virtual void V00();
     virtual void V08();
     virtual void Notify(void* data, bool changed);  // +0x10
@@ -20,23 +20,23 @@ struct ObjACEE5C {
     u8 mKind;  // 0x1C
     u8 unk1D[0x40 - 0x1D];
     u8 mData[8];                  // 0x40
-    ListenerACEE5C* mListener;    // 0x48
+    Listener* mListener;    // 0x48
     u8 unk50[0xA0 - 0x50];
-    SlotACEE5C mSlots[4];         // 0xA0
-    SlotACEE5C mDefault;          // 0x100
+    Slot mSlots[4];         // 0xA0
+    Slot mDefault;          // 0x100
 };
 
-void NotifySlotACEE5C(ObjACEE5C* o);  // 0x7100ACEE5C
+void NotifySlot(ObjACEE5C* o) __asm__("_Z16NotifySlotACEE5CP9ObjACEE5C");  // 0x7100ACEE5C
 
 // M: block layout (the original places the ret and the slot tests in a different order)
 // 0x7100ACEE5C
-void NotifySlotACEE5C(ObjACEE5C* o) {
-    ListenerACEE5C* l = o->mListener;
+void NotifySlot(ObjACEE5C* o) {
+    Listener* l = o->mListener;
     if (!l)
         return;
     u8* data = Opaque(o->mData);
-    SlotACEE5C* def = Opaque(&o->mDefault);
-    SlotACEE5C* s;
+    Slot* def = Opaque(&o->mDefault);
+    Slot* s;
     if (o->mSlots[0].mFlags & 0x40)
         s = &o->mSlots[0];
     else if (o->mSlots[1].mFlags & 0x40)  // warm 10

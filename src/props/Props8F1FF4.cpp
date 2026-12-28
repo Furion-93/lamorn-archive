@@ -4,13 +4,14 @@
 #include "stream/ReadHot.h"
 
 void Fn_710066E570(AllocSize* acc, CInputStream& in) __asm__("Fn_710066E570");
-AllocSize Fn_MeasurePeekedArray6E0A00(AllocSize* acc, CInputStream& in, u16 size) __asm__("_Z24MeasurePeekedArray6E0A00P9AllocSizeR12CInputStreamt");
-AllocSize Fn_MeasureSkipArrays3A6A28(CInputStream& in) __asm__("_Z23MeasureSkipArrays3A6A28R12CInputStream");
+AllocSize MeasurePeekedArray6E0A00(AllocSize* acc, CInputStream& in, u16 size)
+    __asm__("_Z24MeasurePeekedArray6E0A00P9AllocSizeR12CInputStreamt");
+AllocSize MeasureSkipArrays3A6A28(CInputStream& in) __asm__("_Z23MeasureSkipArrays3A6A28R12CInputStream");
 
-AllocSize Fn_71008F1FF4(CInputStream& in) __asm__("Fn_71008F1FF4");
+AllocSize MeasureProps8F1FF4(CInputStream& in) __asm__("Fn_71008F1FF4");
 
 // 0x71008F1FF4
-AllocSize Fn_71008F1FF4(CInputStream& in) {
+AllocSize MeasureProps8F1FF4(CInputStream& in) {
     AllocSize acc = {1, 0};
     AllocSize r;
     AllocSize sum;
@@ -20,7 +21,7 @@ AllocSize Fn_71008F1FF4(CInputStream& in) {
         u16 size = ReadShortHot(in);
         switch (id) {
         case 0xAEBD4F9D:
-            r = Fn_MeasureSkipArrays3A6A28(in);
+            r = MeasureSkipArrays3A6A28(in);
             sum.mAlign = acc.mAlign;
             if (r.mSize != 0) {
                 sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold
@@ -31,7 +32,7 @@ AllocSize Fn_71008F1FF4(CInputStream& in) {
             acc = sum;
             break;
         case 0x949F310D:
-            acc = Fn_MeasurePeekedArray6E0A00(&acc, in, size);
+            acc = MeasurePeekedArray6E0A00(&acc, in, size);
             break;
         case 0xCDB97A5D:
             Fn_710066E570(&acc, in);

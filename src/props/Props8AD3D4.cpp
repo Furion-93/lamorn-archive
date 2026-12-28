@@ -3,13 +3,12 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-AllocSize Fn_7100154340(CInputStream& in) __asm__("Fn_7100154340");
 void Fn_710081E5C0(AllocSize* acc, CInputStream& in, u16 size) __asm__("Fn_710081E5C0");
 
-AllocSize Fn_71008AD3D4(CInputStream& in) __asm__("Fn_71008AD3D4");
+AllocSize MeasureProps8AD3D4(CInputStream& in) __asm__("Fn_71008AD3D4");
 
 // 0x71008AD3D4
-AllocSize Fn_71008AD3D4(CInputStream& in) {
+AllocSize MeasureProps8AD3D4(CInputStream& in) {
     AllocSize acc = {1, 0};
     AllocSize r;
     AllocSize sum;
@@ -22,7 +21,7 @@ AllocSize Fn_71008AD3D4(CInputStream& in) {
             Fn_710081E5C0(&acc, in, size);
             break;
         case 0x7E3FBDDD:
-            r = Fn_7100154340(in);
+            r = MeasureTypedObject(in);
             sum.mAlign = acc.mAlign;
             if (r.mSize != 0) {
                 sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold  // cold

@@ -4,7 +4,7 @@
 #include "stream/ReadHot.h"
 
 AllocSize Fn_71005BEB58(CInputStream& in) __asm__("Fn_71005BEB58");
-AllocSize Fn_MeasureProps508238(CInputStream& in) __asm__("_Z18MeasureProps508238R12CInputStream");
+AllocSize MeasureProps508238(CInputStream& in) __asm__("_Z18MeasureProps508238R12CInputStream");
 
 AllocSize MeasureProps5BE94C(CInputStream& in);
 
@@ -25,21 +25,21 @@ AllocSize MeasureProps5BE94C(CInputStream& in) {
             }
             break;
         case 0xA5CC074F:
-            r = Fn_MeasureProps508238(in);
+            r = MeasureProps508238(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
             }
             break;
         case 0xBED681B0:
-            r = Fn_MeasureProps508238(in);
+            r = MeasureProps508238(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
             }
             break;
         case 0xD00004ED:
-            r = Fn_MeasureProps508238(in);
+            r = MeasureProps508238(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold

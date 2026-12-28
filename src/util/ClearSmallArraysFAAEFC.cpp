@@ -6,13 +6,13 @@
 struct SharedPtrSmallArray;
 void DestroySharedPtrSmallArray(SharedPtrSmallArray* a);  // 0x7100379858
 
-struct alignas(8) RecordFAAEFC {
+struct alignas(8) Record {
     u8 mData[0x38];
 };
 
 struct ListFAAEFC {
-    s32 mCount;               // 0x00
-    RecordFAAEFC mItems[1];   // 0x08
+    s32 mCount;        // 0x00
+    Record mItems[1];  // 0x08
 
     void Clear();  // 0x7100FAAEFC
 };
@@ -20,7 +20,7 @@ struct ListFAAEFC {
 // 0x7100FAAEFC
 void ListFAAEFC::Clear() {
     s32 count = mCount;
-    RecordFAAEFC* item = Opaque(mItems);
+    Record* item = Opaque(mItems);
     if (count >= 1) {
         s64 i = 0;
         do {

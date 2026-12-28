@@ -27,9 +27,12 @@ void InitFFDE34(ObjFFDE34* self, u64 a1, u8* a2);
 void InitFFDE34(ObjFFDE34* self, u64 a1, u8* a2) {
     u32 v0 = At<u32>(a2, 0x40);
     switch (v0) {
-        case 0xE9454731:
-            Fn_7100FFE064(self, a1, a2);
-            break;
+        case 0xABD53EFD:
+            if ((self->mUnk1C & 0xF8u) != 0xD8u) {
+                return;
+            }
+            self->mUnk40 = 1;
+            return;
         case 0x56A047E9: {
             if ((self->mUnk1C & 0xF8u) != 0xD8u) {
                 return;
@@ -77,12 +80,9 @@ void InitFFDE34(ObjFFDE34* self, u64 a1, u8* a2) {
                 self->mUnk41 = 1;
             }
             return;
-        case 0xABD53EFD:
-            if ((self->mUnk1C & 0xF8u) != 0xD8u) {
-                return;
-            }
-            self->mUnk40 = 1;
-            return;
+        case 0xE9454731:
+            Fn_7100FFE064(self, a1, a2);
+            break;
         case 0x41434D50:  // 'ACMP'
             ActivateObject3C29A0(self);
             return;

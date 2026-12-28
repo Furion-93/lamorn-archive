@@ -5,36 +5,36 @@
 
 f32 EvaluateCurveAt(const void* curve, f32 x, const void* unk);  // 0x7100018B48
 
-struct Block712864 {
+struct Block {
     f32 mValues[8];
 };
 
-struct CurveMax712864 {
+struct CurveMax {
     u8 unk00[4];
-    f32 mWeight;             // 0x04
-    s32 mCount;              // 0x08
-    f32 mInputs[4];          // 0x0C
-    Block712864 mBlock;      // 0x1C
+    f32 mWeight;       // 0x04
+    s32 mCount;        // 0x08
+    f32 mInputs[4];    // 0x0C
+    Block mBlock;      // 0x1C
     u8 unk3C[4];
-    u8 mCurveA[0x30];        // 0x40
-    u8 mCurveB[0x30];        // 0x70
-    f32 mScaleBX;            // 0xA0
-    f32 mScaleBY;            // 0xA4
-    u8 mUseA;                // 0xA8
-    u8 mUseB;                // 0xA9
+    u8 mCurveA[0x30];  // 0x40
+    u8 mCurveB[0x30];  // 0x70
+    f32 mScaleBX;      // 0xA0
+    f32 mScaleBY;      // 0xA4
+    u8 mUseA;          // 0xA8
+    u8 mUseB;          // 0xA9
     u8 unkAA[2];
-    Block712864 mLatched;    // 0xAC
-    f32 mOutA;               // 0xCC
-    f32 mOutBX;              // 0xD0
-    f32 mOutBY;              // 0xD4
+    Block mLatched;    // 0xAC
+    f32 mOutA;         // 0xCC
+    f32 mOutBX;        // 0xD0
+    f32 mOutBY;        // 0xD4
 };
-static_assert(__builtin_offsetof(CurveMax712864, mOutBY) == 0xD4);
+static_assert(__builtin_offsetof(CurveMax, mOutBY) == 0xD4);
 
-void UpdateCurveMax712864(CurveMax712864* c);  // 0x7100712864
+void UpdateCurveMax(CurveMax* c) __asm__("_Z20UpdateCurveMax712864P14CurveMax712864");  // 0x7100712864
 
 // m: scheduling around the loops and the operand order of one fmul
 // 0x7100712864
-void UpdateCurveMax712864(CurveMax712864* c) {  // hot
+void UpdateCurveMax(CurveMax* c) {  // hot
     f32 weight = c->mWeight;
     if (weight <= 1.1920929e-07f) {
         c->mOutA = 0.0f;  // warm 400

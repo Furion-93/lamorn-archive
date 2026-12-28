@@ -4,16 +4,19 @@
 
 extern u32 g_7101A4905C;  // 0x7101A4905C
 
-struct Target128EF8C : LinkEntityFL {
+struct Target : LinkEntityFL {
     u8 _1D[0x48 - 0x1D];
     void** mHandle;  // 0x48
 };
 
-TAILCALL void Send128EF8C(void* target, LinkWorldFL* world, u32 id, void* arg, s32 slot, f32 value)
+TAILCALL void Send(void* target, LinkWorldFL* world, u32 id, void* arg, s32 slot, f32 value)
     __asm__("Fn_7100191968");
 
+void SendFirstLinked(LinkEntityFL* self, LinkWorldFL* world, u32 id, void* arg, f32 value)
+    __asm__("_Z22SendFirstLinked128EF8CP12LinkEntityFLP11LinkWorldFLjPvf");
+
 // 0x710128EF8C
-void SendFirstLinked128EF8C(LinkEntityFL* self, LinkWorldFL* world, u32 id, void* arg, f32 value) {
+void SendFirstLinked(LinkEntityFL* self, LinkWorldFL* world, u32 id, void* arg, f32 value) {
     if (LinkEntityFL* e = FindFirstLinked(self, world, g_7101A4905C, 0x327E6E8A, 0x0C7DA72D))
-        Send128EF8C(*static_cast<Target128EF8C*>(e)->mHandle, world, id, arg, -1, value);
+        Send(*static_cast<Target*>(e)->mHandle, world, id, arg, -1, value);
 }

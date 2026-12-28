@@ -28,7 +28,7 @@ template <class T>
 }
 
 [[gnu::always_inline]] static inline DamageShield* FindShield(StateContext* ctx, const EntityInfo* entity) {
-    EntityFilter filter = {vt_AnyEntityFilter};
+    EntityFilter filter = {vt_ActiveFilter};
     const EntityComponents* list = (const EntityComponents*)entity;
     const u32* handle = &kNoComponent;
 #pragma nounroll

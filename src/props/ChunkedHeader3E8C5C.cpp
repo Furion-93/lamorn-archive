@@ -1,13 +1,16 @@
-// Chunked header reader (caller Init3E7D20): resets the object, then reads chunks (four-character id,
-// size) until "DATA": "FMT " / "FMTA" (format byte, a short and two bytes; FMT also reads an owned
-// sub-object, "LOOP" fills that one's loop range), "RAS3" (a Record003EA1A8), "LABL" (16-byte labels into
-// a vector), "CRMS" (one element per count, the first read from the stream and copied to the others,
-// kept in a one-slot inline buffer or a heap vector); others are skipped. Names are guesses.
-// equiv (tools/synth/ChunkedHeader3E8C5C.py, --real --no-step-in --native 0x71000FE854,0x71001024D4):
-// INCONCLUSIVE, 87 % covered, 0 different; one weak note (stale frame words of the element passed to the
-// stubbed Init3E915C). Uncovered: the streamed (not in-memory) paths of the inline short and byte reads
-// and the self-move check.
-#include "game/InputStream.h"
+// Reads the header of a sound file: chunks (four letters and a size, ChunkHeader) up to 'DATA', which holds the
+// samples.
+//   'FMTA'  the format, one of two kinds: a number, a byte and how many channels there are
+//   'FMT '  the other kind, with a block of its own behind it (mCodec); 'LOOP' says where that one repeats
+//   'RAS3'  how the samples are cut into blocks (Read003EA1A8.cpp)
+//   'LABL'  labels of 16 bytes each
+//   'CRMS'  the levels of a channel over time; read once and copied for the other channels
+// All others are skipped. That it is about sound is a guess from the letters and from the byte levels that become f32
+// with powf (Init3E915C). Names are guesses.
+// Status M (tools/synth/ChunkedHeader3E8C5C.py, equiv --real --no-step-in --native 0x71000FE854): no difference, 87 %
+// covered. Not reached: the short and byte reads from a stream that is not in memory, and a move of something onto
+// itself.
+#include "game/MemoryStream.h"
 #include "util/Heap.h"
 #include "util/VectorInsert.h"
 
@@ -19,190 +22,184 @@ struct PolicyVector {
 };
 struct TaggedUncheckedPolicy;
 
-// {u32, u32, heap block, u32} element (the same as OwnedBlockTriple3EA910)
+// the levels of a channel: a vector of f32 (OwnedBlockTriple3EA910 where it is only moved)
 struct Obj3E915C {
-    u32 mUnk00;
-    u32 mUnk04;
-    void* mBlock;  // 0x08
-    u32 mUnk10;
-    Obj3E915C& operator=(Obj3E915C&& o) {
-        if (this != &o) {
-            mUnk00 = 0;
-            HeapFree(mBlock);
-            mUnk00 = o.mUnk00;
-            mUnk04 = o.mUnk04;
-            mBlock = o.mBlock;
-            u32 c = o.mUnk10;
-            o.mUnk00 = 0;
-            o.mUnk04 = 0;
-            o.mBlock = nullptr;
-            mUnk10 = c;
+    u32 mCount;     // 0x00
+    u32 mCapacity;  // 0x04
+    void* mLevels;  // 0x08
+    u32 mUnk10;     // 0x10, perhaps the number of samples per level
+
+    Obj3E915C& operator=(Obj3E915C&& other) {
+        if (this != &other) {
+            mCount = 0;
+            HeapFree(mLevels);
+            mCount = other.mCount;
+            mCapacity = other.mCapacity;
+            mLevels = other.mLevels;
+            u32 last = other.mUnk10;
+            other.mCount = 0;
+            other.mCapacity = 0;
+            other.mLevels = nullptr;
+            mUnk10 = last;
         }
         return *this;
     }
-    ~Obj3E915C() { HeapFree(mBlock); }
+
+    ~Obj3E915C() { HeapFree(mLevels); }
 };
 static_assert(sizeof(Obj3E915C) == 0x18);
 
-void Init3E915C(Obj3E915C* self, u8* a1);  // 0x71003E915C
+void Init3E915C(Obj3E915C* out, u8* in);  // 0x71003E915C
 
 struct OwnedBlockTriple3EA910;
-void ReserveOwnedBlockTriples3EA910(PolicyVector<OwnedBlockTriple3EA910, TaggedUncheckedPolicy>* vec, u64 cap);  // 0x71003EA910
+void ReserveOwnedBlockTriples3EA910(PolicyVector<OwnedBlockTriple3EA910, TaggedUncheckedPolicy>* list,
+                                    u64 capacity);  // 0x71003EA910
 
-struct Record003EA1A8;
+struct Record003EA1A8;  // src/props/Read003EA1A8.cpp
+static constexpr u64 kBlocksSize = 0x30;
 void ReadRecord003EA1A8(Record003EA1A8* out, CInputStream& in);  // 0x71003EA1A8
 
-struct ChunkHeader3E8C5C {
-    u32 mId;
-    u32 _04;
-    u32 mSize;  // 0x08 (a u64; the low word is used)
-    u32 _0C;
-    u32 mUnk10;
-    u64 mUnk18;
-};
-
-// the FMT sub-object, returned as an owning pointer
-struct FormatRef3E8C5C {
+// what 'FMT ' reads behind the format, returned with its ownership
+struct CodecRef {
     void* mPtr;
-    ~FormatRef3E8C5C() { HeapFree(mPtr); }
+    ~CodecRef() { HeapFree(mPtr); }
 };
 
-void ReadChunkHeader3E8C5C(ChunkHeader3E8C5C* out, CInputStream* in) __asm__("Fn_71000FE854");  // 0x71000FE854
-FormatRef3E8C5C ReadFormat3E8C5C(CInputStream* in) __asm__("Fn_71003EAAD0");                     // 0x71003EAAD0
-void ReadLoop3E8C5C(void* format, CInputStream* in) __asm__("Fn_71003EAA84");                     // 0x71003EAA84
-void ReserveLabels3E8C5C(void* vec, u64 cap) __asm__("Fn_71003EA870");                            // 0x71003EA870
-void PushLabel3E8C5C(void* vec, CInputStream* in) __asm__("Fn_71003EA648");                       // 0x71003EA648
-void PushElement3E8C5C(void* vec, Obj3E915C* value) __asm__("Fn_71003EA9FC");                     // 0x71003EA9FC
+CodecRef ReadCodec(CInputStream* in) __asm__("Fn_71003EAAD0");  // 0x71003EAAD0
+void ReadCodecLoop(void* codec, CInputStream* in) __asm__("Fn_71003EAA84");  // 0x71003EAA84
+void ReserveLabels(void* list, u64 capacity) __asm__("Fn_71003EA870");  // 0x71003EA870
+void PushLabel(void* list, CInputStream* in) __asm__("Fn_71003EA648");  // 0x71003EA648
+void PushLevels(void* list, Obj3E915C* value) __asm__("Fn_71003EA9FC");  // 0x71003EA9FC
 
-struct ElementsE3E8C5C;
-void AddElement3E8C5C(ElementsE3E8C5C* list, Obj3E915C* value) __asm__("Fn_71003EA6FC");          // 0x71003EA6FC
+struct LevelsList;
+void AddLevels(LevelsList* list, Obj3E915C* value) __asm__("Fn_71003EA6FC");  // 0x71003EA6FC
 
-struct LabelsE3E8C5C {
+struct LabelList {
     s32 mCount;
     s32 mCapacity;
     void* mData;
 };
 
-// small vector: one inline slot, a heap vector once more are needed; mCur points at the first element
-struct ElementsE3E8C5C {
-    s32 mCount;       // 0x00 (0x28)
-    bool mUseHeap;    // 0x04
-    s32 mInlineCount; // 0x08
-    Obj3E915C mInline[1];  // 0x10
+// the levels of all channels: one fits in here, more go onto the heap
+struct LevelsList {
+    s32 mCount;                                                         // 0x00
+    bool mOnHeap;                                                       // 0x04
+    s32 mInlineCount;                                                   // 0x08
+    Obj3E915C mInline[1];                                               // 0x10
     PolicyVector<OwnedBlockTriple3EA910, TaggedUncheckedPolicy> mHeap;  // 0x28
-    Obj3E915C* mCur;  // 0x38
+    Obj3E915C* mItems;                                                  // 0x38
 
     void Reserve(u64 n) {
-        if (n >= 2 && !mUseHeap) {
-            mUseHeap = true;
+        if (n >= 2 && !mOnHeap) {
+            mOnHeap = true;
             ReserveOwnedBlockTriples3EA910(&mHeap, n);
             for (Obj3E915C *it = mInline, *end = mInline + mInlineCount; it != end; ++it)
-                PushElement3E8C5C(&mHeap, it);
-            mCur = (Obj3E915C*)mHeap.mData;
+                PushLevels(&mHeap, it);
+            mItems = (Obj3E915C*)mHeap.mData;
         }
-        if (mUseHeap) {
+        if (mOnHeap) {
             ReserveOwnedBlockTriples3EA910(&mHeap, n);
-            mCur = (Obj3E915C*)mHeap.mData;
+            mItems = (Obj3E915C*)mHeap.mData;
         }
     }
 };
 
-struct Header3E8C5C {
-    u8 mFormat;           // 0x00
+struct SoundHeader {
+    u8 mFormat;               // 0x00, 0 'FMTA', 1 'FMT ', 0xFF none
     u8 _01;
-    u16 mUnk02;           // 0x02
-    u8 mUnk04;            // 0x04
-    u8 mCount;            // 0x05
+    u16 mUnk02;               // 0x02
+    u8 mUnk04;                // 0x04
+    u8 mChannels;             // 0x05
     u8 _06[2];
-    LabelsE3E8C5C mLabels;      // 0x08
-    void* mFmt;           // 0x18
-    Record003EA1A8* mRecord;    // 0x20
-    ElementsE3E8C5C mElements;  // 0x28
+    LabelList mLabels;        // 0x08
+    void* mCodec;             // 0x18
+    Record003EA1A8* mBlocks;  // 0x20
+    LevelsList mLevels;       // 0x28
 };
-static_assert(sizeof(Header3E8C5C) == 0x68);
+static_assert(sizeof(SoundHeader) == 0x68);
 
-void ReadHeader3E8C5C(Header3E8C5C* h, CInputStream* in) __asm__("fn_71003E8C5C");
+void ReadSoundHeader(SoundHeader* header, CInputStream* in) __asm__("fn_71003E8C5C");
 
 // 0x71003E8C5C
-void ReadHeader3E8C5C(Header3E8C5C* h, CInputStream* in) {
-    h->mFormat = 0xFF;
-    h->mUnk02 = 0;
-    h->mUnk04 = 0;
-    h->mCount = 0;
-    h->mLabels.mCount = 0;
-    h->mLabels.mCapacity = 0;
-    h->mLabels.mData = nullptr;
-    h->mFmt = nullptr;
-    h->mRecord = nullptr;
-    ElementsE3E8C5C* e = &h->mElements;
-    e->mCount = 0;
-    e->mUseHeap = false;
-    e->mInlineCount = 0;
-    e->mHeap.mCount = 0;
-    e->mHeap.mCapacity = 0;
-    e->mHeap.mData = nullptr;
-    e->mCur = e->mInline;
-    new (&e->mInline[0]) Obj3E915C();
-    e->mInlineCount = 1;
-    e->mCount = 1;
+void ReadSoundHeader(SoundHeader* header, CInputStream* in) {
+    header->mFormat = 0xFF;
+    header->mUnk02 = 0;
+    header->mUnk04 = 0;
+    header->mChannels = 0;
+    header->mLabels.mCount = 0;
+    header->mLabels.mCapacity = 0;
+    header->mLabels.mData = nullptr;
+    header->mCodec = nullptr;
+    header->mBlocks = nullptr;
+    LevelsList* levels = &header->mLevels;
+    levels->mCount = 0;
+    levels->mOnHeap = false;
+    levels->mInlineCount = 0;
+    levels->mHeap.mCount = 0;
+    levels->mHeap.mCapacity = 0;
+    levels->mHeap.mData = nullptr;
+    levels->mItems = levels->mInline;
+    new (&levels->mInline[0]) Obj3E915C();
+    levels->mInlineCount = 1;
+    levels->mCount = 1;
     bool done = false;
     while (!done) {
-        ChunkHeader3E8C5C c;
-        ReadChunkHeader3E8C5C(&c, in);
-        u32 size = c.mSize;
-        switch (__builtin_bswap32(c.mId)) {
+        ChunkHeader chunk;
+        ReadChunkHeader(&chunk, in);
+        u32 size = chunk.mSize;
+        switch (__builtin_bswap32(chunk.mTag)) {
         case 'DATA':
             done = true;
             break;
         case 'CRMS': {
-            e->Reserve(h->mCount);
+            levels->Reserve(header->mChannels);
             Obj3E915C first;
             Init3E915C(&first, (u8*)in);
-            *e->mCur = static_cast<Obj3E915C&&>(first);
-            for (u32 i = 1; i < h->mCount; i++)
-                AddElement3E8C5C(e, e->mCur);
+            *levels->mItems = static_cast<Obj3E915C&&>(first);
+            for (u32 i = 1; i < header->mChannels; i++)
+                AddLevels(levels, levels->mItems);
             break;
         }
         case 'FMTA':
-            h->mFormat = 0;
-            h->mUnk02 = in->ReadShortInline();
-            h->mUnk04 = in->ReadByteInline();
-            h->mCount = in->ReadByteInline();
+            header->mFormat = 0;
+            header->mUnk02 = in->ReadShortInline();
+            header->mUnk04 = in->ReadByteInline();
+            header->mChannels = in->ReadByteInline();
             break;
         case 'FMT ': {
-            h->mFormat = 1;
-            h->mUnk02 = in->ReadShort();
-            h->mUnk04 = in->ReadByte();
-            h->mCount = in->ReadByte();
-            FormatRef3E8C5C f = ReadFormat3E8C5C(in);
-            void* p = f.mPtr;
-            f.mPtr = nullptr;
-            void* old = h->mFmt;
-            if (old != p) {
-                h->mFmt = p;
+            header->mFormat = 1;
+            header->mUnk02 = in->ReadShort();
+            header->mUnk04 = in->ReadByte();
+            header->mChannels = in->ReadByte();
+            CodecRef read = ReadCodec(in);
+            void* codec = read.mPtr;
+            read.mPtr = nullptr;
+            void* old = header->mCodec;
+            if (old != codec) {
+                header->mCodec = codec;
                 HeapFree(old);
             }
             break;
         }
         case 'RAS3': {
-            Record003EA1A8* r = (Record003EA1A8*)operator new(0x30, "NA(0)", nullptr);
-            ReadRecord003EA1A8(r, *in);
-            Record003EA1A8* old = h->mRecord;
-            if (old != r) {
-                h->mRecord = r;
+            Record003EA1A8* blocks = (Record003EA1A8*)operator new(kBlocksSize, "NA(0)", nullptr);
+            ReadRecord003EA1A8(blocks, *in);
+            Record003EA1A8* old = header->mBlocks;
+            if (old != blocks) {
+                header->mBlocks = blocks;
                 HeapFree(old);
             }
             break;
         }
         case 'LABL': {
-            u32 n = size >> 4;
-            ReserveLabels3E8C5C(&h->mLabels, n);
-            for (u32 i = 0; i < n; i++)
-                PushLabel3E8C5C(&h->mLabels, in);
+            u32 count = size / 16;
+            ReserveLabels(&header->mLabels, count);
+            for (u32 i = 0; i < count; i++)
+                PushLabel(&header->mLabels, in);
             break;
         }
         case 'LOOP':
-            ReadLoop3E8C5C(h->mFmt, in);
+            ReadCodecLoop(header->mCodec, in);
             break;
         default:
             in->Skip(size);
@@ -210,6 +207,6 @@ void ReadHeader3E8C5C(Header3E8C5C* h, CInputStream* in) {
         }
     }
 }
-static_assert(sizeof(ElementsE3E8C5C) == 0x40);
-static_assert(__builtin_offsetof(Header3E8C5C, mElements) == 0x28);
-static_assert(__builtin_offsetof(ElementsE3E8C5C, mHeap) == 0x28);
+static_assert(sizeof(LevelsList) == 0x40);
+static_assert(__builtin_offsetof(SoundHeader, mLevels) == 0x28);
+static_assert(__builtin_offsetof(LevelsList, mHeap) == 0x28);

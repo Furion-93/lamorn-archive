@@ -105,6 +105,9 @@ enum Op : uint32_t {
     OpWeather,               // WeatherCmd: also
     OpWorld,                 // WorldCmd: also
     OpShafts,                // ShaftsCmd: also
+    OpMood,                  // MoodCmd: also
+    OpTrail,                 // TrailCmd: also
+    OpSky,                   // SkyCmd: also
 };
 
 // names for MP4_GLTRACE, in the order of the enum
@@ -119,9 +122,9 @@ const char* const kOpNames[] = {
     "SetStencilMask", "SetLineWidth", "SetPointSize", "SetTexturePool", "SetSamplerPool", "SetRasterizerDiscard",
     "SetDepthClamp", "SetPolygonOffset", "BindFeedbackBuffer", "BeginFeedback", "EndFeedback",
     "BindImages", "SetAlphaRef", "SetViewportArray", "SetDepthBounds", "BindSeparateTextures", "BindSeparateSamplers",
-    "SetSampleMask", "SetConservativeRaster", "SetPatch", "SetRenderEnable", "Hud", "Weather", "World", "Shafts",
+    "SetSampleMask", "SetConservativeRaster", "SetPatch", "SetRenderEnable", "Hud", "Weather", "World", "Shafts", "Mood", "Trail", "Sky",
 };
-static_assert(std::size(kOpNames) == OpShafts + 1);
+static_assert(std::size(kOpNames) == OpSky + 1);
 
 struct PatchCmd {
     int size, which;
@@ -985,6 +988,24 @@ void Execute(GpuState& g, const uint8_t* p, int depth, uint64_t* commands, LookA
             ShaftsCmd c;
             std::memcpy(&c, payload, sizeof(c));
             if (gl::Active()) gl::Shafts(g, c);
+            break;
+        }
+        case OpMood: {
+            MoodCmd c;
+            std::memcpy(&c, payload, sizeof(c));
+            if (gl::Active()) gl::Mood(g, c);
+            break;
+        }
+        case OpSky: {
+            SkyCmd c;
+            std::memcpy(&c, payload, sizeof(c));
+            if (gl::Active()) gl::Sky(g, c);
+            break;
+        }
+        case OpTrail: {
+            TrailCmd c;
+            std::memcpy(&c, payload, sizeof(c));
+            if (gl::Active()) gl::Trail(g, c);
             break;
         }
         case OpWorld: std::memcpy(&g.world, payload, sizeof(g.world)); break;
@@ -1972,6 +1993,20 @@ void SetWorldCamera(NVNcommandBuffer* commands, const WeatherView& view) {
 void DrawWeather(NVNcommandBuffer* commands, const WeatherView& view, const weather::Shown& shown) {
     const WeatherCmd c{view, shown};
     Emit(commands, OpWeather, &c, sizeof(c));
+}
+void DrawSky(NVNcommandBuffer* commands, const WeatherView& view, const daytime::Sky& sky) {
+    const SkyCmd c{view, sky};
+    Emit(commands, OpSky, &c, sizeof(c));
+}
+void DrawMood(NVNcommandBuffer* commands, const WeatherView& view, const Mood& mood) {
+    const MoodCmd c{view, mood};
+    Emit(commands, OpMood, &c, sizeof(c));
+}
+void DrawTrail(NVNcommandBuffer* commands, const WeatherView& view, const biketune::TrailPoint* points, int count, uint32_t rgb, float wide) {
+    if (count < 2 || count > biketune::kTrail) return;
+    TrailCmd c{view, {(float)(rgb >> 16 & 255) / 255, (float)(rgb >> 8 & 255) / 255, (float)(rgb & 255) / 255}, wide, count, {}};
+    std::copy(points, points + count, c.points);
+    Emit(commands, OpTrail, &c, sizeof(c));
 }
 void DrawLightShafts(NVNcommandBuffer* commands, const WeatherView& view, const float sun[3], float strength) {
     const auto dot = [&](const float* a) { return a[0] * sun[0] + a[1] * sun[1] + a[2] * sun[2]; };

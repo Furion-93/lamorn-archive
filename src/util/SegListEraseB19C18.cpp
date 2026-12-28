@@ -3,15 +3,15 @@
 // the erased item. Names are guesses.
 #include "util/Heap.h"
 
-struct ItemB19C18 {
+struct Item {
     u64 a, b;
 };
 
 struct NodeB19C18 {
-    NodeB19C18* mPrev;     // 0x00
-    NodeB19C18* mNext;     // 0x08
-    u64 mCount;            // 0x10
-    ItemB19C18 mItems[1];  // 0x18
+    NodeB19C18* mPrev;  // 0x00
+    NodeB19C18* mNext;  // 0x08
+    u64 mCount;         // 0x10
+    Item mItems[1];     // 0x18
 };
 
 struct ListB19C18 {
@@ -20,13 +20,13 @@ struct ListB19C18 {
     s32 mSize;          // 0x28
 };
 
-struct PosB19C18 {
+struct Pos {
     NodeB19C18* mNode;
     u64 mIndex;
 };
 
 // 0x7100B19C18
-[[gnu::cold]] PosB19C18 EraseB19C18(ListB19C18* list, NodeB19C18* node, u64 index) {
+[[gnu::cold]] Pos EraseB19C18(ListB19C18* list, NodeB19C18* node, u64 index) {
     list->mSize--;
     for (u64 i = index; i < node->mCount - 1; i++)
         node->mItems[i] = node->mItems[i + 1];

@@ -8,7 +8,7 @@ struct Bits256 {
     void Or(const Bits256& other);  // 0x710071C460
 };
 
-struct MaskedRecord1534D0 {
+struct MaskedRecord {
     u32 mId;
     u8 mUnk04[0x15 - 0x04];
     u8 mFlags;  // 0x15
@@ -22,7 +22,7 @@ struct MaskedRecordTable1534D0 {
     void ClearFlag(u32 id, u32 kind, const Bits256* mask, s32 bit);  // 0x71001534D0
 
     s32 mCount;
-    MaskedRecord1534D0* mData;  // 0x08
+    MaskedRecord* mData;  // 0x08
     u8 mUnk10[0x30 - 0x10];
     Bits256 mUnion;  // 0x30
 };
@@ -32,7 +32,7 @@ struct MaskedRecordTable1534D0 {
 void MaskedRecordTable1534D0::ClearFlag(u32 id, u32 kind, const Bits256* mask, s32 bit) {  // hot 100000
     u32 flag = 1u << bit;
 #pragma nounroll
-    for (MaskedRecord1534D0 *it = mData, *end = mData + mCount; it != end; ++it) {
+    for (MaskedRecord *it = mData, *end = mData + mCount; it != end; ++it) {
         if ((it->mKind == kind) & (it->mId == id)) {
             if (it->mMask.mWords[0] != mask->mWords[0] || it->mMask.mWords[1] != mask->mWords[1] ||  // warm 500
                 it->mMask.mWords[2] != mask->mWords[2] || it->mMask.mWords[3] != mask->mWords[3] ||  // warm 500

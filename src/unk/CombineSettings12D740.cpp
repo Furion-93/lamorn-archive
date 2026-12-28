@@ -19,7 +19,7 @@ struct Modifier12D940 {
     void Combine(const Modifier12D940& o);  // 0x710012D940
 };
 
-struct Settings12D740 {
+struct Settings {
     Modifier12D940 mMod;  // 0x00
     f32 mScale20;         // 0x20
     f32 mScale24;         // 0x24
@@ -36,30 +36,30 @@ struct Settings12D740 {
     u8 mFlag3D;           // 0x3D
     u8 _3E[2];
 };
-static_assert(sizeof(Settings12D740) == 0x40);
+static_assert(sizeof(Settings) == 0x40);
 
-struct Node12D740 {
-    u8 mMask;                  // 0x00
+struct Node {
+    u8 mMask;            // 0x00
     u8 _01[3];
-    u32 mId;                   // 0x04
-    Settings12D740 mSettings;  // 0x08
+    u32 mId;             // 0x04
+    Settings mSettings;  // 0x08
     u8 _48[8];
-    Node12D740* mNext;         // 0x50
+    Node* mNext;         // 0x50
 };
 
-struct Key12D740 {
-    u32 mKind;          // 0x00
-    Node12D740* mBase;  // 0x08
-    u8 mCombine;        // 0x10
+struct Key {
+    u32 mKind;    // 0x00
+    Node* mBase;  // 0x08
+    u8 mCombine;  // 0x10
 };
 
-static inline f32 Max12D740(f32 cur, f32 v) { return v < cur ? cur : v; }
+static inline f32 Max(f32 cur, f32 v) { return v < cur ? cur : v; }
 
-void CombineSettings12D740(Settings12D740* out, Node12D740** list, const Key12D740* key) __asm__("fn_710012D740");
+void CombineSettings(Settings* out, Node** list, const Key* key) __asm__("fn_710012D740");
 
 // 0x710012D740
-void CombineSettings12D740(Settings12D740* out, Node12D740** list, const Key12D740* key) {
-    Node12D740* base = key->mBase;
+void CombineSettings(Settings* out, Node** list, const Key* key) {
+    Node* base = key->mBase;
     if (!base) {
         out->mMod.mKind = 0;
         out->mMod.mFlag = 0;
@@ -84,13 +84,13 @@ void CombineSettings12D740(Settings12D740* out, Node12D740** list, const Key12D7
     }
     u32 kind = key->mKind;
     u8 combine = key->mCombine;
-    __builtin_memcpy(out, &base->mSettings, sizeof(Settings12D740));
+    __builtin_memcpy(out, &base->mSettings, sizeof(Settings));
     if (!combine)
         return;
-    for (Node12D740* n = *list; n; n = n->mNext) {
+    for (Node* n = *list; n; n = n->mNext) {
         if (!(n->mMask & (1 << kind)) || n == base || n->mId != base->mId)
             continue;
-        const Settings12D740& s = n->mSettings;
+        const Settings& s = n->mSettings;
         switch (kind) {
         case 0:
             if (s.mMod.mKind == base->mSettings.mMod.mKind)
@@ -115,9 +115,9 @@ void CombineSettings12D740(Settings12D740* out, Node12D740** list, const Key12D7
             break;
         case 6:
             out->mFlag3C &= s.mFlag3C;
-            out->mMax30 = Max12D740(out->mMax30, s.mMax30);
-            out->mMax34 = Max12D740(out->mMax34, s.mMax34);
-            out->mMax38 = Max12D740(out->mMax38, s.mMax38);
+            out->mMax30 = Max(out->mMax30, s.mMax30);
+            out->mMax34 = Max(out->mMax34, s.mMax34);
+            out->mMax38 = Max(out->mMax38, s.mMax38);
             break;
         }
     }

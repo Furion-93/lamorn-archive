@@ -4,31 +4,31 @@
 #include "memory/Alloc.h"
 #include "util/Heap.h"
 
-struct IdList5996E8 {
+struct IdList {
     s32 mCount;     // 0x00
     s32 mCapacity;  // 0x04
     u64* mData;     // 0x08
 };
 
-struct InlineIds5996E8 {
+struct InlineIds {
     s32 mCount;    // 0x00
     u64 mIds[6];   // 0x08
 };
 
-class Provider5996E8 {
+class Provider {
 public:
     virtual void V00();
     virtual void V08();
     virtual void V10();
-    virtual void Collect(u64 key, InlineIds5996E8* out);  // 0x18
+    virtual void Collect(u64 key, InlineIds* out);  // 0x18
 };
 
-struct Target5996E8;
-void Query59983C(Target5996E8* target, u64 key, u32 arg, IdList5996E8* ids) __asm__("Fn_710059983C");
+struct Target;
+void Query(Target* target, u64 key, u32 arg, IdList* ids) __asm__("Fn_710059983C");
 
 struct Forwarder5996E8 {
-    Target5996E8* mTarget;      // 0x00
-    Provider5996E8* mProvider;  // 0x08
+    Target* mTarget;      // 0x00
+    Provider* mProvider;  // 0x08
 
     void Forward(u64 key, u32 arg, s32 mode);  // 0x71005996E8
 };
@@ -37,13 +37,13 @@ struct Forwarder5996E8 {
 void Forwarder5996E8::Forward(u64 key, u32 arg, s32 mode) {  // hot
     if (!mTarget)
         return;
-    InlineIds5996E8 found;
-    IdList5996E8 ids;
+    InlineIds found;
+    IdList ids;
     ids.mCount = 0;
     ids.mCapacity = 0;
     ids.mData = nullptr;
     if (mode != 1) {
-        Query59983C(mTarget, key, arg, &ids);
+        Query(mTarget, key, arg, &ids);
         return;
     }
     found.mCount = 0;
@@ -68,7 +68,7 @@ void Forwarder5996E8::Forward(u64 key, u32 arg, s32 mode) {  // hot
     ids.mCount = n;
     ids.mCapacity = n;
     ids.mData = data;
-    Query59983C(mTarget, key, arg, &ids);
+    Query(mTarget, key, arg, &ids);
     if (data) {
         // HeapFree, spelled out for the markers
         Allocator* owner = gHeapRegions.owners[((uintptr_t)data - gHeapRegions.base) >> 20];  // warm 100

@@ -168,7 +168,7 @@ void F_710136626C(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4, u64 x5, u64 x6, u64 x7
     x0 = *(u64*)((u8*)x20 + 8);
     x8 = (u64)(s64)*(s32*)((u8*)x20);
     if (!((u32)x8)) goto L_D4;
-    x9 = Opaque((u32)0x28ULL);
+    x9 = ((u32)0x28ULL);
     x10 = x21;
     x8 = x0 + (u64)(s64)(s32)(u32)x8 * (u64)(s64)(s32)(u32)x9;
     x9 = (u64)G_71013BF994;
@@ -303,7 +303,7 @@ void F_7101373C80(u64 x0, u64 x1) {
     s4 = s9;
     s2 = __builtin_bit_cast(f32, (u32)(u32)x8);
     s6 = s8;
-    s3 = *(f32*)(G_71013BE630);
+    s3 = 7.07f;
     x8 = (u32)(0x42B40000ULL);
     x0 = x19 + 0x438ULL;
     s10 = __builtin_bit_cast(f32, (u32)(u32)x8);

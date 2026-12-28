@@ -51,20 +51,17 @@ struct Placement {
 // 0x71001B8970
 PVec3 Placement::GetPosition(const PlacementParent* parent) const {
     PVec3 r;
-    const PQuat* q;
-    if (mMode == 2) {
-        q = &mRotation;
-    } else if (mMode == 0) {
+    const PQuat* rotation = nullptr;
+    if (mMode == 2)
+        rotation = &mRotation;
+    else if (mMode == 1)
+        rotation = &parent->mRotation;  // warm 1
+    if (rotation)
+        r = Rotate(*rotation, mLocal);
+    else if (mMode == 0)
         r = mLocal;  // cold
-        goto offset;  // cold
-    } else if (mMode == 1) {
-        q = &parent->mRotation;  // warm 1
-    } else {
+    else
         r = {0.0f, 0.0f, 0.0f};  // cold
-        goto offset;  // cold
-    }
-    r = Rotate(*q, mLocal);
-offset:
     r.x += mOffset.x;
     r.y += mOffset.y;
     r.z += mOffset.z;

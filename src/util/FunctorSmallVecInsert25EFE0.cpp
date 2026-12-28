@@ -4,7 +4,7 @@
 // count). Names are guesses.
 #include "util/FunctorSmallVec25EFE0.h"
 
-void SpillToHeap25F384(FunctorSmallVec25EFE0* v, s64 count) __asm__("Fn_710025F384");
+void SpillToHeap(FunctorSmallVec25EFE0* v, s64 count) __asm__("Fn_710025F384");
 
 // M: equiv 0 different at 89 % / 84 % with --solve 4 (240 inputs, no notes)
 // 0x710025EFE0
@@ -13,7 +13,7 @@ void FunctorSmallVec25EFE0::Insert(Functor25EFE0* pos, const Functor25EFE0* firs
     s64 n = last - first;
     s64 at = off >> 5;
     mCount = mCount + (s32)n;
-    SpillToHeap25F384(this, mCount);
+    SpillToHeap(this, mCount);
     if (!mOnHeap) {
         FunctorInline25EFE0& in = mInline;
         if (off < 0 || last == first || at > in.mCount)

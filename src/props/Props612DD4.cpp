@@ -3,12 +3,13 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-AllocSize Fn_MeasurePeekedArray612FD0(AllocSize* acc, CInputStream& in, u16 size) __asm__("_Z24MeasurePeekedArray612FD0P9AllocSizeR12CInputStreamt");
+AllocSize MeasurePeekedArray612FD0(AllocSize* acc, CInputStream& in, u16 size)
+    __asm__("_Z24MeasurePeekedArray612FD0P9AllocSizeR12CInputStreamt");
 
-AllocSize Fn_7100612DD4(CInputStream& in) __asm__("Fn_7100612DD4");
+AllocSize MeasureProps612DD4(CInputStream& in) __asm__("Fn_7100612DD4");
 
 // 0x7100612DD4
-AllocSize Fn_7100612DD4(CInputStream& in) {
+AllocSize MeasureProps612DD4(CInputStream& in) {
     AllocSize acc = {1, 0};
 #pragma nounroll
     for (s32 i = 0, n = in.ReadShortInline(); i < n; i++) {  // inline ReadShortInline
@@ -16,7 +17,7 @@ AllocSize Fn_7100612DD4(CInputStream& in) {
         u16 size = in.ReadShortInline();  // inline ReadShortInline
         switch (id) {
         case 0x84266008:
-            acc = Fn_MeasurePeekedArray612FD0(&acc, in, size);
+            acc = MeasurePeekedArray612FD0(&acc, in, size);
             break;
         default:
             SkipHot(in, size);

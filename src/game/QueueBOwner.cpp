@@ -17,15 +17,15 @@ class QueueBOwner {
 public:
     virtual ~QueueBOwner();  // 0x7100DC5CF8
 
-    u64 m08;
-    TRef<RefCounted> m10;  // 0x10
-    u64 m18;
-    TRef<RefCounted> m20;  // 0x20
+    u64 mUnk08;
+    TRef<RefCounted> mUnk10;  // 0x10
+    u64 mUnk18;
+    TRef<RefCounted> mUnk20;  // 0x20
     u8 unk28[0x10];
-    QueueBStorage m38;  // 0x38
+    QueueBStorage mUnk38;  // 0x38
 };
 
 // 0x7100DC5CF8
 QueueBOwner::~QueueBOwner() {
-    DestroyQueueB(&m38);
+    DestroyQueueB(&mUnk38);
 }  // inline ~TRef ~TRef

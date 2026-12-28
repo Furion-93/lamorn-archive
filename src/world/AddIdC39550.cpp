@@ -27,14 +27,14 @@ static_assert(sizeof(HybridIdList) == 0xA8);
 
 u64 Init470574(HybridIdList* list) __asm__("_Z10Init470574P9Obj470574");
 
-struct OwnerC39550 {
+struct Owner {
     u8 mPad0[0x5C];
     f32 mLimit;  // 0x5C
 };
 
 struct ObjC39550 {
     u8 mPad0[0x30];
-    OwnerC39550* mOwner;  // 0x30
+    Owner* mOwner;  // 0x30
     u8 mPad38[0x168];
     HybridIdList mKnown;  // 0x1A0
     HybridIdList mAdded;  // 0x248
@@ -53,8 +53,11 @@ static inline bool Contains(HybridIdList* list, u32 id) {
             break;
     return it != end;
 }
+void AddId(ObjC39550* self, u64, u32 id)
+    __asm__("_Z11AddIdC39550P9ObjC39550mj");
+
 // 0x7100C39550
-void AddIdC39550(ObjC39550* self, u64, u32 id) {  // hot 100000
+void AddId(ObjC39550* self, u64, u32 id) {  // hot 100000
     if (!self->mBusy && !(self->mTimer > 0.0f)) {
         if (!(self->mValue >= self->mOwner->mLimit))
             return;

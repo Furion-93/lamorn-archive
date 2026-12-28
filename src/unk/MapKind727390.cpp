@@ -1,11 +1,11 @@
 // Maps kinds 0, 2 and 5 to the next value; other kinds stay. Names are guesses.
 #include "types.h"
 
-s32 MapKind727390(s32 kind);  // 0x7100727390
+s32 MapKind(s32 kind) __asm__("_Z13MapKind727390i");  // 0x7100727390
 
 // M: the original materialises 1 and uses csel where LLVM 17 folds the kind 0 case into csinc.
 // 0x7100727390
-s32 MapKind727390(s32 kind) {
+s32 MapKind(s32 kind) {
     s32 r = kind;
     if (kind == 2)
         r = 3;

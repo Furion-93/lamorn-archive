@@ -3,8 +3,6 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-AllocSize Fn_710041DBE0(CInputStream& in) __asm__("Fn_710041DBE0");
-
 AllocSize MeasurePropsC89880(CInputStream& in);
 
 // 0x7100C89880
@@ -17,7 +15,7 @@ AllocSize MeasurePropsC89880(CInputStream& in) {
         u16 size = ReadShortHot(in);
         switch (id) {
         case 0xC11CA47D:
-            r = Fn_710041DBE0(in);
+            r = MeasureNothing41DBE0(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;

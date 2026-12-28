@@ -2,24 +2,25 @@
 // are left alone. Names are guesses.
 #include "types.h"
 
-struct PoolNode54C0D8 {
-    PoolNode54C0D8* mLeft;   // 0x00
-    PoolNode54C0D8* mRight;  // 0x08
+struct PoolNode {
+    PoolNode* mLeft;   // 0x00
+    PoolNode* mRight;  // 0x08
 };
 
-struct NodePool54C0D8 {
+struct NodePool {
     u8* mBase;   // 0x00, 0x2100 bytes
     u8* mFree;   // 0x08, free list; every free slot starts 8 bytes before its node
 };
 
-void PoolTreeFree54C0D8(NodePool54C0D8* pool, PoolNode54C0D8* node);  // 0x710054C0D8
+void PoolTreeFree(NodePool* pool, PoolNode* node)
+    __asm__("_Z18PoolTreeFree54C0D8P14NodePool54C0D8P14PoolNode54C0D8");  // 0x710054C0D8
 
 // 0x710054C0D8
-void PoolTreeFree54C0D8(NodePool54C0D8* pool, PoolNode54C0D8* node) {
+void PoolTreeFree(NodePool* pool, PoolNode* node) {
     if (node->mLeft)
-        PoolTreeFree54C0D8(pool, node->mLeft);
+        PoolTreeFree(pool, node->mLeft);
     if (node->mRight)
-        PoolTreeFree54C0D8(pool, node->mRight);
+        PoolTreeFree(pool, node->mRight);
     u8* p = (u8*)node;
     if (pool->mBase <= p && p < pool->mBase + 0x2100) {
         u8** slot = (u8**)(p - 8);

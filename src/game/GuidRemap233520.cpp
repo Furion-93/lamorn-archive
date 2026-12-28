@@ -3,7 +3,7 @@
 #include "game/AssetRef.h"
 #include "world/GuidHandleMap.h"
 
-struct GuidRemapEntry233520 {
+struct GuidRemapEntry {
     GuidKey mKeyA;    // 0x00
     GuidKey mValueB;  // 0x10
     GuidKey mKeyB;    // 0x20
@@ -11,21 +11,21 @@ struct GuidRemapEntry233520 {
     u8 unk40[0xC];
 } __attribute__((packed, aligned(4)));
 
-struct GuidRemapData233520 {
+struct GuidRemapData {
     u8 unk000[0x108];
     s32 mCount;                     // 0x108
-    GuidRemapEntry233520* mEntries;  // 0x110
+    GuidRemapEntry* mEntries;  // 0x110
 };
 
-struct AssetData233520 {
+struct AssetData {
     u64 mUnk00;
-    GuidRemapData233520* mData;  // 0x08
+    GuidRemapData* mData;  // 0x08
 };
 
-struct LoadedAsset233520 {
-    LoadedAsset233520(const AssetRef& ref) : mRef(ref) { mData = ((AssetData233520*)mRef.Get())->mData; }
+struct LoadedAsset {
+    LoadedAsset(const AssetRef& ref) : mRef(ref) { mData = ((AssetData*)mRef.Get())->mData; }
     AssetRef mRef;
-    GuidRemapData233520* mData;  // 0x10
+    GuidRemapData* mData;  // 0x10
 };
 
 struct GuidRemap233520 {
@@ -40,9 +40,9 @@ struct GuidRemap233520 {
 GuidKey GuidRemap233520::Remap(const GuidKey& key) const {  // hot
     if (!mSet)
         return kNullGuid;  // cold
-    LoadedAsset233520 asset(mAsset);
-    GuidRemapData233520* data = asset.mData;
-    for (GuidRemapEntry233520 *it = data->mEntries, *end = it + data->mCount; it != end; ++it) {
+    LoadedAsset asset(mAsset);
+    GuidRemapData* data = asset.mData;
+    for (GuidRemapEntry *it = data->mEntries, *end = it + data->mCount; it != end; ++it) {
         if (it->mKeyA.lo == key.lo) {
             if (it->mKeyA.hi == key.hi)  // warm 300
                 return it->mValueA;  // warm 300

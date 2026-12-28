@@ -1,7 +1,7 @@
 // Equality of two keyed records: two 64-bit ids, then a byte string (length +0xA8, data +0xE8).
 #include "types.h"
 
-struct KeyRecord881470 {
+struct KeyRecord {
     u8 mUnk00[0xA8];
     s32 mLength;  // 0xA8
     u8 mUnkAC[0xE8 - 0xAC];
@@ -11,7 +11,7 @@ struct KeyRecord881470 {
     u64 mIdB;  // 0x100
 };
 
-static inline const u8* Mismatch881470(const u8* p, const u8* end, const u8* q) {
+static inline const u8* Mismatch(const u8* p, const u8* end, const u8* q) {
     while (p != end && *p == *q) {
         ++p;
         ++q;
@@ -19,11 +19,12 @@ static inline const u8* Mismatch881470(const u8* p, const u8* end, const u8* q) 
     return p;
 }
 
-bool EqualKeyRecord881470(const KeyRecord881470* a, const KeyRecord881470* b);  // 0x7100881470
+bool EqualKeyRecord(const KeyRecord* a, const KeyRecord* b)
+    __asm__("_Z20EqualKeyRecord881470PK15KeyRecord881470S1_");  // 0x7100881470
 
 // M: the original keeps the final `p == end` compare after the loop and returns false first
 // 0x7100881470
-bool EqualKeyRecord881470(const KeyRecord881470* a, const KeyRecord881470* b) {
+bool EqualKeyRecord(const KeyRecord* a, const KeyRecord* b) {
     if (a->mIdA != b->mIdA)
         return false;
     if (a->mIdB != b->mIdB)
@@ -31,5 +32,5 @@ bool EqualKeyRecord881470(const KeyRecord881470* a, const KeyRecord881470* b) {
     if (a->mLength != b->mLength)
         return false;
     const u8* end = a->mData + a->mLength;
-    return Mismatch881470(a->mData, end, b->mData) == end;
+    return Mismatch(a->mData, end, b->mData) == end;
 }

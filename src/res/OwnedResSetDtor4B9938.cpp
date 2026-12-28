@@ -1,52 +1,49 @@
-// Destructor of a set of owned objects: three deleted through their vtable and two heap-allocated
-// AppResUnk90 handles. Names are guesses.
+// Destructor of two sets of the same kind: two objects and an asset each. The later set goes first. Names are guesses.
 #include "res/AppResources.h"
 #include "util/Heap.h"
 
-class OwnedObj4B9938 {
+class OwnedObject {
 public:
-    virtual void Unk00();
-    virtual void Delete();  // +0x08, deleting destructor
+    virtual void V00();
+    virtual void Delete();  // +0x08, destroys and frees it
 };
 
-struct OwnedResSet4B9938 {
-    OwnedObj4B9938* mObj00;  // 0x00
-    OwnedObj4B9938* mObj08;  // 0x08
-    AppResUnk90* mRes10;     // 0x10
-    u8 unk18[0x10];
-    OwnedObj4B9938* mObj28;  // 0x28
-    OwnedObj4B9938* mObj30;  // 0x30
-    AppResUnk90* mRes38;     // 0x38
+struct OwnedResources {
+    ~OwnedResources() __asm__("_ZN17OwnedResSet4B9938D2Ev");  // 0x71004B9938
 
-    ~OwnedResSet4B9938();  // 0x71004B9938
+    OwnedObject* mObjectA0;  // 0x00
+    OwnedObject* mObjectA1;  // 0x08
+    AppResUnk90* mAssetA;    // 0x10, an AssetRef
+    u8 _18[0x10];
+    OwnedObject* mObjectB0;  // 0x28
+    OwnedObject* mObjectB1;  // 0x30
+    AppResUnk90* mAssetB;    // 0x38, an AssetRef
 };
+
+[[gnu::always_inline]] static inline void DeleteAsset(AppResUnk90*& member) {
+    if (AppResUnk90* asset = member) {
+        member = nullptr;
+        asset->~AppResUnk90();
+        HeapFree(asset);
+    }
+}
+
+[[gnu::always_inline]] static inline void DeleteObject(OwnedObject*& member) {
+    if (OwnedObject* object = member) {
+        member = nullptr;
+        object->Delete();
+    }
+}
 
 // 0x71004B9938
-OwnedResSet4B9938::~OwnedResSet4B9938() {  // hot
-    if (AppResUnk90* r = mRes38) {
-        mRes38 = nullptr;
-        r->~AppResUnk90();
-        HeapFree(r);
-    }
-    if (OwnedObj4B9938* o = mObj30) {
-        mObj30 = nullptr;
-        o->Delete();
-    }
-    if (OwnedObj4B9938* o = mObj28) {
-        mObj28 = nullptr;
-        o->Delete();
-    }
-    if (AppResUnk90* r = mRes10) {
-        mRes10 = nullptr;
-        r->~AppResUnk90();
-        HeapFree(r);
-    }
-    if (OwnedObj4B9938* o = mObj08) {
-        mObj08 = nullptr;
-        o->Delete();
-    }
-    if (OwnedObj4B9938* o = mObj00) {
-        mObj00 = nullptr;  // cold
-        o->Delete();  // cold
+OwnedResources::~OwnedResources() {  // hot
+    DeleteAsset(mAssetB);
+    DeleteObject(mObjectB1);
+    DeleteObject(mObjectB0);
+    DeleteAsset(mAssetA);
+    DeleteObject(mObjectA1);
+    if (OwnedObject* object = mObjectA0) {
+        mObjectA0 = nullptr;  // cold
+        object->Delete();  // cold
     }
 }

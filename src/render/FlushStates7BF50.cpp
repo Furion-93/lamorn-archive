@@ -1,9 +1,7 @@
-// Pushes the pending render states of a draw context's state cache to NVN: every dirty group of the
-// pending RenderStateBlock is compared with the cached value and, when it changed, translated into the
-// cached NVN state objects (blend, color, depth/stencil, polygon, channel mask, multisample) or command
-// buffer values; at the end the changed state objects are bound and the changed command buffer values
-// are set. The NVN entry points come from nvnLoadCProcs (src/nvn/NvnLoadCProcs.cpp), reached here by
-// their addresses. Names are guesses.
+// Sends the pending render states (render/RenderStateBlock.h) to the GPU. The groups that are set are compared with
+// what the GPU has already; what differs is translated for NVN into its state objects or into values for the
+// command buffer, and at the end the command buffer gets those that have changed. The NVN entry points come from
+// nvnLoadCProcs (src/nvn/NvnLoadCProcs.cpp), reached here by their addresses. Names are guesses.
 #include "render/RenderStateBlock.h"
 
 typedef void (*NvnProc)();
@@ -61,26 +59,47 @@ typedef void (*FnPP)(void*, const void*);
 typedef void (*FnPF)(void*, f32);
 typedef void (*FnPFFF)(void*, f32, f32, f32);
 
-extern const u32 kBlendEquations7BF50[4] __asm__("g_71013BE360");     // 0x71013BE360
-extern const u32 kBlendFuncs7BF50[19] __asm__("g_71013C2A3C");        // 0x71013C2A3C
-extern const u32 kCompareFuncs7BF50[8] __asm__("g_71013BFB90");       // 0x71013BFB90
-extern const RenderStateViewport kDefaultViewport7BF50 __asm__("g_71013C2A2C");  // 0x71013C2A2C
-extern const f32 kSampleLocations7BF50[] __asm__("g_71013C2A0C");     // 0x71013C2A0C
-extern const f32 kPolygonOffsetEpsilon7BF50 __asm__("g_71013BEEAC");  // 0x71013BEEAC
+extern const u32 kBlendEquations[4] __asm__("g_71013BE360");     // 0x71013BE360
+extern const u32 kBlendFuncs[19] __asm__("g_71013C2A3C");        // 0x71013C2A3C
+extern const u32 kCompareFuncs[8] __asm__("g_71013BFB90");       // 0x71013BFB90
+extern const RenderStateViewport kDefaultViewport __asm__("g_71013C2A2C");  // 0x71013C2A2C
+extern const f32 kSampleLocations[] __asm__("g_71013C2A0C");     // 0x71013C2A0C
+extern const f32 kPolygonOffsetEpsilon __asm__("g_71013BEEAC");  // 0x71013BEEAC
 
 s32 LevelOf015BD0(s32 v);
 
-struct GpuCommandBuffer7BF50 {
+struct GpuCommandBuffer {
     u8 _00[0x28];
     u8 mNvn[1];  // 0x28, the NVNcommandBuffer
 };
 
-struct GpuDevice7BF50 {
+struct GpuDevice {
     u8 _000[0x978];
-    GpuCommandBuffer7BF50* mCommandBuffer;  // 0x978
+    GpuCommandBuffer* mCommandBuffer;  // 0x978
 };
 
-struct GpuStateCache7BF50 {
+// what has to be sent to the GPU: GpuStateCache::changed
+enum ChangedState : u16 {
+    kBlendState = 1 << 0,
+    kColorState = 1 << 1,
+    kDepthStencilState = 1 << 2,
+    kPolygonState = 1 << 3,
+    kChannelMaskState = 1 << 4,
+    kMultisampleState = 1 << 5,
+    kBlendColor = 1 << 6,
+    kDepthClamp = 1 << 7,
+    kDepthRanges = 1 << 8,
+    kPolygonOffset = 1 << 9,
+    kStencilValues = 1 << 10,
+    kScissors = 1 << 11,
+    kConservativeRaster = 1 << 12,
+    kLineWidth = 1 << 13,
+};
+
+struct GpuStateCache {
+    // `bits`
+    enum Bits : u8 { kHasDepthClamp = 1 << 0, kHasSampleLocations = 1 << 1, kHasPolygonOffset = 1 << 2 };
+
     u8 _000[0x114];
     RenderStateBlock pending;           // 0x114
     u8 _228[0x18];
@@ -95,8 +114,8 @@ struct GpuStateCache7BF50 {
     u32 polygonState;                   // 0x2E8
     u32 channelMaskState;               // 0x2EC
     u8 multisampleState[0x18];          // 0x2F0
-    u16 changed;                        // 0x308
-    u8 bits;                            // 0x30A: 1 depth clamp, 2 sample locations, 4 polygon offset
+    u16 changed;                        // 0x308, ChangedState
+    u8 bits;                            // 0x30A
     u8 stencilMask;                     // 0x30B
     u8 stencilValueMask;                // 0x30C
     u8 stencilRef;                      // 0x30D
@@ -117,9 +136,9 @@ struct GpuStateCache7BF50 {
     u32 conservativeRaster;             // 0x5D4
     f32 lineWidth;                      // 0x5D8
 };
-static_assert(__builtin_offsetof(GpuStateCache7BF50, changed) == 0x308);
-static_assert(__builtin_offsetof(GpuStateCache7BF50, polygonOffset) == 0x3A8);
-static_assert(__builtin_offsetof(GpuStateCache7BF50, lineWidth) == 0x5D8);
+static_assert(__builtin_offsetof(GpuStateCache, changed) == 0x308);
+static_assert(__builtin_offsetof(GpuStateCache, polygonOffset) == 0x3A8);
+static_assert(__builtin_offsetof(GpuStateCache, lineWidth) == 0x5D8);
 
 [[gnu::always_inline]] inline bool SameTarget(const RenderStateTarget& a, const RenderStateTarget& b) {
     for (int k = 0; k < 7; k++)
@@ -132,28 +151,28 @@ static_assert(__builtin_offsetof(GpuStateCache7BF50, lineWidth) == 0x5D8);
 }
 
 [[gnu::always_inline]] inline s32 BlendEquation(u32 v) {
-    return v - 1 < 4 ? kBlendEquations7BF50[(s32)(v - 1)] : 1;
+    return v - 1 < 4 ? kBlendEquations[(s32)(v - 1)] : 1;
 }
 
 [[gnu::always_inline]] inline s32 BlendFunc(s32 v) {
-    return (u32)v <= 18 ? kBlendFuncs7BF50[v] : 2;
+    return (u32)v <= 18 ? kBlendFuncs[v] : 2;
 }
 
 [[gnu::always_inline]] inline s32 StencilOp(u32 v) {
     return v - 1 < 7 ? v + 1 : 1;
 }
 
-void FlushStates7BF50(GpuStateCache7BF50* self, GpuDevice7BF50* device) __asm__("fn_710007BF50");
+void FlushStates(GpuStateCache* self, GpuDevice* device) __asm__("fn_710007BF50");
 
 // M: REAL-EQUAL with tools/synth/FlushStates7BF50.py (--real --no-step-in), 97 % covered, 29 of 32 mutations
 // caught; 0xD8C vs 0xEC4 bytes (switch lowering and block order differ).
 // 0x710007BF50
-void FlushStates7BF50(GpuStateCache7BF50* self, GpuDevice7BF50* device) {
-    GpuCommandBuffer7BF50* cb = device->mCommandBuffer;
+void FlushStates(GpuStateCache* self, GpuDevice* device) {
+    GpuCommandBuffer* cb = device->mCommandBuffer;
     RenderStateBlock& p = self->pending;
     for (u32 dirty = (u16)p.dirty; dirty != 0; dirty &= dirty - 1) {
         switch (dirty & -dirty) {
-        case 1: {
+        case RenderStateBlock::kBlend: {
             u32 mode = p.targetMode;
             if (mode == 0)
                 break;
@@ -164,7 +183,7 @@ void FlushStates7BF50(GpuStateCache7BF50* self, GpuDevice7BF50* device) {
                 const RenderStateTarget& t = p.targets[j];
                 if (SameTarget(t, self->targets[i]))
                     continue;
-                self->changed |= 1;
+                self->changed |= kBlendState;
                 self->blendBindMask |= 1u << i;
                 self->targets[i] = t;
                 s32 colorEq = BlendEquation(t.data[1]);
@@ -182,36 +201,36 @@ void FlushStates7BF50(GpuStateCache7BF50* self, GpuDevice7BF50* device) {
                     color[2] != self->blendColor[2] || color[3] != self->blendColor[3]) {
                     for (int k = 0; k < 4; k++)
                         self->blendColor[k] = color[k];
-                    self->changed |= 0x40;
+                    self->changed |= kBlendColor;
                 }
                 bool opaque = t.data[2] == 1 && t.data[5] == 1 && t.data[3] == 0 && t.data[6] == 0 &&
                               t.data[1] == 0 && t.data[4] == 0;
                 Nvn<FnPII>(pfncColorStateSetBlendEnable)(&self->colorState, i, !opaque);
                 s32 logic = (s32)t.data[11];
                 Nvn<FnPI>(pfncColorStateSetLogicOp)(&self->colorState, logic != -1 ? LevelOf015BD0(logic) : 3);
-                self->changed |= 2;
+                self->changed |= kColorState;
             }
             break;
         }
-        case 2: {
+        case RenderStateBlock::kCullMode: {
             u8 cull = p.state04;
             if (self->cullFace == cull)
                 break;
             self->cullFace = cull;
             Nvn<FnPI>(pfncPolygonStateSetCullFace)(&self->polygonState, cull == 2 ? 2 : cull == 1);
-            self->changed |= 8;
+            self->changed |= kPolygonState;
             break;
         }
-        case 4: {
+        case RenderStateBlock::kFrontFace: {
             u8 front = p.state05;
             if (self->frontFace == front)
                 break;
             self->frontFace = front;
             Nvn<FnPI>(pfncPolygonStateSetFrontFace)(&self->polygonState, front != 1);
-            self->changed |= 8;
+            self->changed |= kPolygonState;
             break;
         }
-        case 8: {
+        case RenderStateBlock::kDepth: {
             if (self->depth[0] == p.state08[0] && self->depth[1] == p.state08[1] && self->depth[2] == p.state08[2])
                 break;
             u32 test = p.state08[0], func = p.state08[1], write = p.state08[2];
@@ -222,11 +241,11 @@ void FlushStates7BF50(GpuStateCache7BF50* self, GpuDevice7BF50* device) {
             Nvn<FnPI>(pfncDepthStencilStateSetDepthTestEnable)(ds, write == 1 || test == 1);
             Nvn<FnPI>(pfncDepthStencilStateSetDepthWriteEnable)(ds, write == 1);
             u32 f = test == 1 ? func : 1;
-            Nvn<FnPI>(pfncDepthStencilStateSetDepthFunc)(ds, f <= 7 ? kCompareFuncs7BF50[(s32)f] : 4);
-            self->changed |= 4;
+            Nvn<FnPI>(pfncDepthStencilStateSetDepthFunc)(ds, f <= 7 ? kCompareFuncs[(s32)f] : 4);
+            self->changed |= kDepthStencilState;
             break;
         }
-        case 0x10: {
+        case RenderStateBlock::kStencil: {
             bool same = true;
             for (int k = 0; k < 5; k++)
                 if (self->stencil[k] != p.state20[k])
@@ -236,7 +255,7 @@ void FlushStates7BF50(GpuStateCache7BF50* self, GpuDevice7BF50* device) {
             for (int k = 0; k < 5; k++)
                 self->stencil[k] = p.state20[k];
             s32 func = (s32)p.state20[1];
-            s32 nvnFunc = (u32)func <= 7 ? kCompareFuncs7BF50[func] : 4;
+            s32 nvnFunc = (u32)func <= 7 ? kCompareFuncs[func] : 4;
             s32 fail = StencilOp(p.state20[4]);
             s32 depthFail = StencilOp(p.state20[3]);
             s32 depthPass = StencilOp(p.state20[2]);
@@ -244,30 +263,30 @@ void FlushStates7BF50(GpuStateCache7BF50* self, GpuDevice7BF50* device) {
             Nvn<FnPI>(pfncDepthStencilStateSetStencilTestEnable)(ds, p.state20[0] == 1);
             Nvn<FnPII>(pfncDepthStencilStateSetStencilFunc)(ds, 3, nvnFunc);
             Nvn<FnPIIII>(pfncDepthStencilStateSetStencilOp)(ds, 3, fail, depthFail, depthPass);
-            self->changed |= 4;
+            self->changed |= kDepthStencilState;
             break;
         }
-        case 0x20: {
+        case RenderStateBlock::kPolygonMode: {
             u32 mode = p.stateE8;
             if (self->polygonMode == mode)
                 break;
             Nvn<FnPI>(pfncPolygonStateSetPolygonMode)(&self->polygonState, mode != 0 ? 2 : 1);
-            self->changed |= 8;
+            self->changed |= kPolygonState;
             break;
         }
-        case 0x40:
+        case RenderStateBlock::kUnkEC:
             for (int k = 0; k < 4; k++)
                 self->stateEC[k] = p.stateEC[k];
             break;
-        case 0x80:
+        case RenderStateBlock::kUnkFC:
             self->stateFC = *(const f32*)&p.stateFC;
             break;
-        case 0x100:
+        case RenderStateBlock::kUnk100:
             self->state100 = p.state100;
             break;
-        case 0x200: {
+        case RenderStateBlock::kViewports: {
             s32 count = p.viewportCount;
-            const RenderStateViewport* vp = &kDefaultViewport7BF50;
+            const RenderStateViewport* vp = &kDefaultViewport;
             if (count != 0) {
                 if (count > 16)
                     break;
@@ -286,7 +305,7 @@ void FlushStates7BF50(GpuStateCache7BF50* self, GpuDevice7BF50* device) {
                 break;
             self->scissorCount = count;
             self->viewportCount = 0;
-            self->changed |= 0x800;
+            self->changed |= kScissors;
             for (s32 i = 0; i < count; i++) {
                 const RenderStateViewport& v = vp[i];
                 self->scissors[i][0] = v.data[0];
@@ -298,7 +317,7 @@ void FlushStates7BF50(GpuStateCache7BF50* self, GpuDevice7BF50* device) {
             }
             break;
         }
-        case 0x400: {
+        case RenderStateBlock::kColorMask: {
             u32 targets = p.stateA0 >> 8;
             if (targets != 0) {
                 u8 mask = (u8)p.stateA0;
@@ -312,54 +331,54 @@ void FlushStates7BF50(GpuStateCache7BF50* self, GpuDevice7BF50* device) {
                         break;
                 }
             }
-            self->changed |= 0x10;
+            self->changed |= kChannelMaskState;
             break;
         }
-        case 0x800:
+        case RenderStateBlock::kStencilMasks:
             self->stencilMask = p.state36;
             self->stencilValueMask = (u8)(p.state34 >> 8);
             self->stencilRef = (u8)p.state34;
-            self->changed |= 0x400;
+            self->changed |= kStencilValues;
             break;
-        case 0x1000: {
+        case RenderStateBlock::kDepthBias: {
             const f32* o = (const f32*)p.state14;
             f32 factor = o[0], units = o[1], clamp = o[2];
             self->polygonOffset[1] = factor;
             self->polygonOffset[0] = units;
             self->polygonOffset[2] = clamp;
-            self->changed |= 0x200;
-            f32 eps = kPolygonOffsetEpsilon7BF50;
+            self->changed |= kPolygonOffset;
+            f32 eps = kPolygonOffsetEpsilon;
             bool enable = !(__builtin_fabsf(factor) < eps) || !(__builtin_fabsf(units) < eps) ||
                           !(__builtin_fabsf(clamp) < eps);
-            if (enable == ((self->bits & 4) != 0))
+            if (enable == ((self->bits & GpuStateCache::kHasPolygonOffset) != 0))
                 break;
-            self->bits = (self->bits & ~4) | enable << 2;
+            self->bits = (self->bits & ~GpuStateCache::kHasPolygonOffset) | enable << 2;
             Nvn<FnPI>(pfncPolygonStateSetPolygonOffsetEnables)(&self->polygonState, enable ? 7 : 0);
-            self->changed |= 8;
+            self->changed |= kPolygonState;
             break;
         }
-        case 0x2000:
+        case RenderStateBlock::kAlphaToCoverage:
             Nvn<FnPI>(pfncMultisampleStateSetAlphaToCoverageEnable)(self->multisampleState, p.state37);
-            self->changed |= 0x20;
+            self->changed |= kMultisampleState;
             break;
-        case 0x4000: {
+        case RenderStateBlock::kRaster: {
             bool noClamp = p.state104[0] == 0;
-            if (noClamp != (self->bits & 1)) {
-                self->bits = (self->bits & 0xFE) | noClamp;
-                self->changed |= 0x80;
+            if (noClamp != (self->bits & GpuStateCache::kHasDepthClamp)) {
+                self->bits = (self->bits & ~GpuStateCache::kHasDepthClamp) | noClamp;
+                self->changed |= kDepthClamp;
             }
             u32 samples = p.state104[1];
             bool locations = samples != 0;
-            if (locations != ((self->bits & 2) != 0)) {
-                self->bits = (self->bits & ~2) | locations << 1;
-                self->changed |= 0x20;
+            if (locations != ((self->bits & GpuStateCache::kHasSampleLocations) != 0)) {
+                self->bits = (self->bits & ~GpuStateCache::kHasSampleLocations) | locations << 1;
+                self->changed |= kMultisampleState;
                 void* ms = self->multisampleState;
                 Nvn<FnPI>(pfncMultisampleStateSetSampleLocationsEnable)(ms, locations);
                 Nvn<FnPI>(pfncMultisampleStateSetSampleLocationsGridEnable)(ms, 0);
                 u32 s = p.state104[1];
                 if (s == 1) {
                     Nvn<FnPI>(pfncMultisampleStateSetMultisampleEnable)(ms, 1);
-                    Nvn<FnPIIP>(pfncMultisampleStateSetSampleLocations)(ms, 0, 4, kSampleLocations7BF50);
+                    Nvn<FnPIIP>(pfncMultisampleStateSetSampleLocations)(ms, 0, 4, kSampleLocations);
                     Nvn<FnPI>(pfncMultisampleStateSetSamples)(ms, 4);
                 } else if (s == 0) {
                     Nvn<FnPI>(pfncMultisampleStateSetSamples)(ms, 0);
@@ -370,12 +389,12 @@ void FlushStates7BF50(GpuStateCache7BF50* self, GpuDevice7BF50* device) {
             if (self->conservativeRaster == raster)
                 break;
             self->conservativeRaster = raster;
-            self->changed |= 0x1000;
+            self->changed |= kConservativeRaster;
             break;
         }
-        case 0x8000:
+        case RenderStateBlock::kLineWidth:
             self->lineWidth = *(const f32*)&p.state110;
-            self->changed |= 0x2000;
+            self->changed |= kLineWidth;
             break;
         }
     }
@@ -385,7 +404,7 @@ void FlushStates7BF50(GpuStateCache7BF50* self, GpuDevice7BF50* device) {
     if (changed == 0)
         return;
     void* nvn = cb->mNvn;
-    if (changed & 1) {
+    if (changed & kBlendState) {
         FnPP bind = Nvn<FnPP>(pfncCommandBufferBindBlendState);
         if (self->blendBindMask & 1)
             bind(nvn, &self->blendStates[0]);
@@ -394,58 +413,58 @@ void FlushStates7BF50(GpuStateCache7BF50* self, GpuDevice7BF50* device) {
         changed = self->changed;
         self->blendBindMask = 0;
     }
-    if (changed & 2) {
+    if (changed & kColorState) {
         Nvn<FnPP>(pfncCommandBufferBindColorState)(nvn, &self->colorState);
         changed = self->changed;
     }
-    if (changed & 4) {
+    if (changed & kDepthStencilState) {
         Nvn<FnPP>(pfncCommandBufferBindDepthStencilState)(nvn, &self->depthStencilState);
         changed = self->changed;
     }
-    if (changed & 0x400) {
+    if (changed & kStencilValues) {
         Nvn<FnPII>(pfncCommandBufferSetStencilValueMask)(nvn, 3, self->stencilValueMask);
         Nvn<FnPII>(pfncCommandBufferSetStencilMask)(nvn, 3, self->stencilMask);
         Nvn<FnPII>(pfncCommandBufferSetStencilRef)(nvn, 3, self->stencilRef);
         changed = self->changed;
     }
-    if (changed & 8) {
+    if (changed & kPolygonState) {
         Nvn<FnPP>(pfncCommandBufferBindPolygonState)(nvn, &self->polygonState);
         changed = self->changed;
     }
-    if (changed & 0x20) {
+    if (changed & kMultisampleState) {
         Nvn<FnPP>(pfncCommandBufferBindMultisampleState)(nvn, self->multisampleState);
         changed = self->changed;
     }
-    if (changed & 0x10) {
+    if (changed & kChannelMaskState) {
         Nvn<FnPP>(pfncCommandBufferBindChannelMaskState)(nvn, &self->channelMaskState);
         changed = self->changed;
     }
-    if (changed & 0x40) {
+    if (changed & kBlendColor) {
         Nvn<FnPP>(pfncCommandBufferSetBlendColor)(nvn, self->blendColor);
         changed = self->changed;
     }
-    if (changed & 0x80) {
-        Nvn<FnPI>(pfncCommandBufferSetDepthClamp)(nvn, self->bits & 1);
+    if (changed & kDepthClamp) {
+        Nvn<FnPI>(pfncCommandBufferSetDepthClamp)(nvn, self->bits & GpuStateCache::kHasDepthClamp);
         changed = self->changed;
     }
-    if (changed & 0x100) {
+    if (changed & kDepthRanges) {
         Nvn<FnPIIP>(pfncCommandBufferSetDepthRanges)(nvn, 0, self->depthRangeCount, self->depthRanges);
         changed = self->changed;
     }
-    if (changed & 0x200) {
+    if (changed & kPolygonOffset) {
         Nvn<FnPFFF>(pfncCommandBufferSetPolygonOffsetClamp)(nvn, self->polygonOffset[0], self->polygonOffset[1],
                                                             self->polygonOffset[2]);
         changed = self->changed;
     }
-    if (changed & 0x800) {
+    if (changed & kScissors) {
         Nvn<FnPIIP>(pfncCommandBufferSetScissors)(nvn, 0, self->scissorCount, self->scissors);
         changed = self->changed;
     }
-    if (changed & 0x1000) {
+    if (changed & kConservativeRaster) {
         Nvn<FnPI>(pfncCommandBufferSetConservativeRasterEnable)(nvn, self->conservativeRaster == 1);
         changed = self->changed;
     }
-    if (changed & 0x2000)
+    if (changed & kLineWidth)
         Nvn<FnPF>(pfncCommandBufferSetLineWidth)(nvn, self->lineWidth);
     self->changed = 0;
 }

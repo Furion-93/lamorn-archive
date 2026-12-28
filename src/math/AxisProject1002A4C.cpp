@@ -2,16 +2,19 @@
 // projected onto the (normalised) direction v, modes 3..5 one axis component. Names are guesses.
 #include "audio/AudioVec.h"
 
-struct AxisOwner1002A4C {
+struct AxisOwner {
     u8 pad0[0xA0C];
     AudioVec3 mAxisA;  // 0xA0C
     u8 pad18[0xA54 - 0xA18];
     AudioVec3 mAxisB;  // 0xA54
 };
 
+AudioVec3 AxisPartA(AxisOwner* self, s32 mode, AudioVec3 v)
+    __asm__("_Z16AxisPartA1002A4CP16AxisOwner1002A4Ci9AudioVec3");
+
 // m: the original spills self at the start of case 2, not right before the Normalized call
 // 0x7101002A4C
-AudioVec3 AxisPartA1002A4C(AxisOwner1002A4C* self, s32 mode, AudioVec3 v) {  // hot 1
+AudioVec3 AxisPartA(AxisOwner* self, s32 mode, AudioVec3 v) {  // hot 1
     switch (mode) {
     case 1:
         return self->mAxisA;
@@ -35,8 +38,11 @@ AudioVec3 AxisPartA1002A4C(AxisOwner1002A4C* self, s32 mode, AudioVec3 v) {  // 
     return {0.0f, 0.0f, 0.0f};
 }
 
+AudioVec3 AxisPartB(AxisOwner* self, s32 mode, AudioVec3 v)
+    __asm__("_Z16AxisPartB1002B5CP16AxisOwner1002A4Ci9AudioVec3");
+
 // 0x7101002B5C
-AudioVec3 AxisPartB1002B5C(AxisOwner1002A4C* self, s32 mode, AudioVec3 v) {  // hot 1
+AudioVec3 AxisPartB(AxisOwner* self, s32 mode, AudioVec3 v) {  // hot 1
     switch (mode) {
     case 1:
         return self->mAxisB;

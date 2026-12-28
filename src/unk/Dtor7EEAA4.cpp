@@ -4,7 +4,7 @@
 
 extern "C" const void* const vt_7101784590[];
 
-void DestroyMember7EEAA4(void* member) __asm__("Fn_71007EEB04");
+void DestroyMember(void* member) __asm__("Fn_71007EEB04");
 
 struct Dtor7EEAA4 {
     const void* mVt;  // 0x00
@@ -20,5 +20,5 @@ struct Dtor7EEAA4 {
     mVt = vt_7101784590;
     if (__atomic_sub_fetch(&mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
         mRef->Destroy();  // warm 100
-    DestroyMember7EEAA4(mMember);
+    DestroyMember(mMember);
 }

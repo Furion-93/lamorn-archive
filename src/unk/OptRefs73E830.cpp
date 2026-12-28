@@ -25,7 +25,7 @@ void OptRefs73E830::Reset() {
 }
 
 // --- the same members at +0x190, +0x1A0 and +0x1B0
-struct OptRefsF64D04 {
+struct OptRefs {
     u8 _00[0x190];
     TRef<RefCounted> mA;  // 0x190
     u8 _198[8];
@@ -34,10 +34,10 @@ struct OptRefsF64D04 {
     bool mHas;  // 0x1B0
 };
 
-void ResetF64D04(OptRefsF64D04* self) __asm__("Fn_7100F64D04");
+void ResetF64D04(OptRefs* self) __asm__("Fn_7100F64D04");
 
 // 0x7100F64D04
-void ResetF64D04(OptRefsF64D04* self) {
+void ResetF64D04(OptRefs* self) {
     if (self->mHas) {  // hot
         if (__atomic_sub_fetch(&self->mB.mPtr->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // warm 10
             self->mB.mPtr->Destroy();  // cold

@@ -10,31 +10,31 @@ inline void* operator new(size_t, void* ptr) noexcept {
     return ptr;
 }
 
-void Memset87711C(void* dst, int value, u64 size) __asm__("memset");
+void Memset(void* dst, int value, u64 size) __asm__("memset");
 
-struct TreeNode87711C;
-struct Node87711C;
-struct NodePool87711C {
-    Node87711C* mBase;  // 0x00
-    Node87711C* mFree;  // 0x08
+struct TreeNode;
+struct Node;
+struct NodePool {
+    Node* mBase;    // 0x00
+    Node* mFree;    // 0x08
     u32 _10;
-    u32 mWords[7];      // 0x14, the root at 0x28
+    u32 mWords[7];  // 0x14, the root at 0x28
 
-    TreeNode87711C* Root() { return *(TreeNode87711C**)&mWords[5]; }
-    void FreeTree(TreeNode87711C* node) __asm__("_ZN14NodePool4341E48FreeTreeEP14TreeNode4341E4");  // 0x71004341E4
+    TreeNode* Root() { return *(TreeNode**)&mWords[5]; }
+    void FreeTree(TreeNode* node) __asm__("_ZN14NodePool4341E48FreeTreeEP14TreeNode4341E4");  // 0x71004341E4
 };
 
-struct Node87711C {
-    Node87711C* mNext;
+struct Node {
+    Node* mNext;
     u8 _08[0x20];
 };
 
-struct [[gnu::packed, gnu::aligned(4)]] Default87711C {
+struct [[gnu::packed, gnu::aligned(4)]] Default {
     u64 a, b, c;
 };
-extern const Default87711C kDefault87711C __asm__("g_71013C2E70");  // 0x71013C2E70
+extern const Default kDefault __asm__("g_71013C2E70");  // 0x71013C2E70
 
-struct Sub87711C {
+struct Sub {
     u64 m00;
     u64 m08;
     u8 m10;
@@ -46,7 +46,7 @@ struct Sub87711C {
     u64 m38;
 };
 
-struct Tail87711C {
+struct Tail {
     u32 m00;
     u64 m08;
     u32 m10;
@@ -61,7 +61,7 @@ struct Tail87711C {
     u64 m58;
     u64 m60;
     u32 m68;
-    Default87711C mDefault;  // 0x6C
+    Default mDefault;  // 0x6C
     u32 m84;
     u16 m88;
     u16 _8A;
@@ -74,36 +74,36 @@ struct Tail87711C {
     u64 m138;
     u8* mBlock;       // 0x140
     s32 m148;
-    Sub87711C* mSub;  // 0x150
-    Sub87711C mSubData;  // 0x158
-    Tail87711C* mSelfA;  // 0x198
-    Tail87711C* mSelfB;  // 0x1A0
+    Sub* mSub;  // 0x150
+    Sub mSubData;  // 0x158
+    Tail* mSelfA;  // 0x198
+    Tail* mSelfB;  // 0x1A0
     u8* mBlockB;         // 0x1A8
 };
-static_assert(__builtin_offsetof(Tail87711C, mSubData) == 0x158);
-static_assert(sizeof(Tail87711C) == 0x1B0);
+static_assert(__builtin_offsetof(Tail, mSubData) == 0x158);
+static_assert(sizeof(Tail) == 0x1B0);
 
-struct Tree87711C {
+struct Tree {
     u8 mHeader[0x400];      // 0x000
-    NodePool87711C mPool;   // 0x400
-    Node87711C mNodes[0x400];  // 0x430
-    Tail87711C mTail;       // 0xA430
+    NodePool mPool;   // 0x400
+    Node mNodes[0x400];  // 0x430
+    Tail mTail;       // 0xA430
 };
-static_assert(sizeof(Tree87711C) == 0xA5E0);
+static_assert(sizeof(Tree) == 0xA5E0);
 
-void InitTree87711C(Tree87711C* self) __asm__("fn_710087711C");
+void InitTree(Tree* self) __asm__("fn_710087711C");
 // 0x710087711C
-void InitTree87711C(Tree87711C* self) {
-    Node87711C* n = self->mNodes;
+void InitTree(Tree* self) {
+    Node* n = self->mNodes;
 #pragma clang loop unroll(disable)
     for (u64 i = 0; i < 0x3FF; i++, n++) n->mNext = n + 1;
     n->mNext = nullptr;
-    NodePool87711C* pool = &self->mPool;
+    NodePool* pool = &self->mPool;
     pool->mBase = self->mNodes;
     pool->mFree = self->mNodes;
-    Memset87711C(self->mHeader, 0, sizeof(self->mHeader));
+    Memset(self->mHeader, 0, sizeof(self->mHeader));
     for (u32& w : pool->mWords) w = 0;
-    Tail87711C* t = &self->mTail;
+    Tail* t = &self->mTail;
     t->m00 = 0;
     t->m08 = 0;
     t->m10 = 0;
@@ -118,7 +118,7 @@ void InitTree87711C(Tree87711C* self) {
     t->m58 = 0;
     t->m60 = 0;
     t->m68 = 0;
-    t->mDefault = kDefault87711C;
+    t->mDefault = kDefault;
     t->m84 = 0;
     t->m88 = 0;
     t->m90 = 0;
@@ -128,7 +128,7 @@ void InitTree87711C(Tree87711C* self) {
     t->m138 = 0;
     t->mBlock = t->m9C;
     t->m148 = -1;
-    Sub87711C* sub = &t->mSubData;
+    Sub* sub = &t->mSubData;
     t->mSub = sub;
     sub->m00 = 0;
     sub->m08 = 0;
@@ -142,8 +142,8 @@ void InitTree87711C(Tree87711C* self) {
     t->mSelfA = t;
     t->mSelfB = t;
     t->mBlockB = t->m9C;
-    Memset87711C(self->mHeader, 0, sizeof(self->mHeader));
-    if (TreeNode87711C* root = pool->Root())
+    Memset(self->mHeader, 0, sizeof(self->mHeader));
+    if (TreeNode* root = pool->Root())
         pool->FreeTree(root);  // cold
     for (u32& w : pool->mWords) w = 0;
 }

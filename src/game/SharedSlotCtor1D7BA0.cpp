@@ -3,9 +3,9 @@
 #include "util/SharedPtr.h"
 
 extern u8 G_7101775B88[] __asm__("g_7101775B88");
-void InitBase1D7BA0(void* self) __asm__("Fn_71001D7C08");  // 0x71001D7C08
+void InitBase(void* self) __asm__("Fn_71001D7C08");  // 0x71001D7C08
 
-struct SharedSlot1D7BA0 {
+struct SharedSlot {
     void* mVtbl;
     u64 mUnk08;             // 0x08
     s32 mIndex;             // 0x10
@@ -18,11 +18,11 @@ struct SharedSlot1D7BA0 {
     u8 mUnk50;              // 0x50
 };
 
-void InitSharedSlot1D7BA0(SharedSlot1D7BA0* self);  // 0x71001D7BA0
+void InitSharedSlot(SharedSlot* self) __asm__("_Z20InitSharedSlot1D7BA0P16SharedSlot1D7BA0");  // 0x71001D7BA0
 
 // 0x71001D7BA0
-void InitSharedSlot1D7BA0(SharedSlot1D7BA0* self) {
-    InitBase1D7BA0(self);
+void InitSharedSlot(SharedSlot* self) {
+    InitBase(self);
     self->mVtbl = G_7101775B88;
     self->mUnk08 = 0;
     self->mIndex = -1;

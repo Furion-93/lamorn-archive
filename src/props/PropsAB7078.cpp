@@ -1,122 +1,101 @@
 // Property block loader (u16 count, then id, size, value; unknown ids are skipped), written by
 // tools/gen_props.py. Names are guesses.
-#include "stream/ReadHot.h"
+#include "stream/PropertyCurve.h"
 
-struct LooseDataScope;
-void Fn_71001E2C20(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71001E2C20");
 void Fn_710053A930(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710053A930");
-void Fn_ReadByteFlags(void* out, CInputStream& in) __asm__("_Z13ReadByteFlagsPjR12CInputStream");
-void Fn_ReadProperty(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("_Z12ReadPropertyPfR12CInputStreamRK14LooseDataScope");
-void Fn_ReadU32x4(void* out, CInputStream& in) __asm__("_Z9ReadU32x4PjR12CInputStream");
-
-struct Blob1 {
-    u8 mData[1];
-};
-struct Blob4 {
-    u8 mData[4];
-};
-struct Blob16 {
-    u8 mData[16];
-};
-struct Blob32 {
-    u8 mData[32];
-};
-struct Blob48 {
-    u8 mData[48];
-};
 
 struct PropsAB7078 {
-    u8 mPadUnk00[0x8];
-    Blob4 mUnk08;  // 0x08
-    Blob4 mUnk0C;  // 0x0C
-    Blob48 mUnk10;  // 0x10
-    Blob32 mUnk40;  // 0x40
-    Blob16 mUnk60;  // 0x60
-    Blob16 mUnk70;  // 0x70
-    Blob16 mUnk80;  // 0x80
-    Blob16 mUnk90;  // 0x90
-    Blob16 mUnkA0;  // 0xA0
-    Blob48 mUnkB0;  // 0xB0
-    Blob4 mUnkE0;  // 0xE0
-    Blob4 mUnkE4;  // 0xE4
-    Blob1 mUnkE8;  // 0xE8
+    u8 _00[0x8];
+    u32 mUnk08;                  // 0x08
+    u32 mMarkedKinds;            // 0x0C
+    StreamCurve mRangeCurve;     // 0x10
+    u8 mTextures[0x20];          // 0x40
+    StreamVec4 mUnk60;           // 0x60
+    StreamVec4 mColorRGBA;       // 0x70
+    StreamVec4 mUnk80;           // 0x80
+    StreamVec4 mUnk90;           // 0x90
+    StreamVec4 mUnkA0;           // 0xA0
+    StreamCurve mBlipSizeCurve;  // 0xB0
+    f32 mUnkE0;                  // 0xE0
+    f32 mUnkE4;                  // 0xE4
+    f32 mUnkE8;                  // 0xE8
 };
 
-void Fn_7100AB7078(PropsAB7078* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100AB7078");
+void ReadPropsAB7078(PropsAB7078* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100AB7078");
 
 // 0x7100AB7078
-void Fn_7100AB7078(PropsAB7078* p, CInputStream& in, const LooseDataScope& scope) {
+void ReadPropsAB7078(PropsAB7078* p, CInputStream& in, const LooseDataScope& scope) {
 #pragma nounroll
     for (u32 count = in.ReadShort(); count != 0; count--) {
         u32 id = in.ReadLong();
         u16 size = in.ReadShort();
         switch (id) {
-        case 0x79CD2D9F:
+        case 0x79CD2D9F:  // d77770f1.ColorRGBA
             {
-                Blob16 tmp;
-                Fn_ReadU32x4(&tmp, in);
-                p->mUnk70 = tmp;
+                StreamVec4 tmp;
+                ReadVec4(&tmp, in);
+                p->mColorRGBA = tmp;
             }
             break;
-        case 0x2D264B36:
+        case 0x2D264B36:  // HudRadar.MarkedKinds
             {
-                Blob4 tmp;
-                Fn_ReadByteFlags(&tmp, in);
-                p->mUnk0C = tmp;
+                u32 tmp;
+                ReadByteFlags(&tmp, in);
+                p->mMarkedKinds = tmp;
             }
             break;
         case 0x2E52EF9B:
             {
-                Blob4 tmp;
-                Fn_ReadByteFlags(&tmp, in);
+                u32 tmp;
+                ReadByteFlags(&tmp, in);
                 p->mUnk08 = tmp;
             }
             break;
-        case 0xEE6D8172:
-            Fn_710053A930(&p->mUnk40, in, scope);
+        case 0xEE6D8172:  // d77770f1.Textures
+            Fn_710053A930(&p->mTextures, in, scope);
             break;
-        case 0x51B3CC05:
-            Fn_71001E2C20(&p->mUnk10, in, scope);
+        case 0x51B3CC05:  // HudRadar.RangeCurve
+            ReadCurveInto(&p->mRangeCurve, in, scope);
             break;
-        case 0x52DA3796:
-            Fn_71001E2C20(&p->mUnkB0, in, scope);
+        case 0x52DA3796:  // HudRadar.BlipSizeCurve
+            ReadCurveInto(&p->mBlipSizeCurve, in, scope);
             break;
-        case 0x7787C2A3:
+        case 0x7787C2A3:  // d77770f1.ColorRGBA
             {
-                Blob16 tmp;
-                Fn_ReadU32x4(&tmp, in);
+                StreamVec4 tmp;
+                ReadVec4(&tmp, in);
                 p->mUnkA0 = tmp;
             }
             break;
-        case 0x05AF112E:
+        case 0x05AF112E:  // d77770f1.ColorRGBA
             {
-                Blob16 tmp;
-                Fn_ReadU32x4(&tmp, in);
+                StreamVec4 tmp;
+                ReadVec4(&tmp, in);
                 p->mUnk60 = tmp;
             }
             break;
-        case 0x20BDEB79:
+        case 0x20BDEB79:  // d77770f1.ColorRGBA
             {
-                Blob16 tmp;
-                Fn_ReadU32x4(&tmp, in);
+                StreamVec4 tmp;
+                ReadVec4(&tmp, in);
                 p->mUnk80 = tmp;
             }
             break;
-        case 0xA2AE898E:
+        case 0xA2AE898E:  // d77770f1.ColorRGBA
             {
-                Blob16 tmp;
-                Fn_ReadU32x4(&tmp, in);
+                StreamVec4 tmp;
+                ReadVec4(&tmp, in);
                 p->mUnk90 = tmp;
             }
             break;
         case 0x9BD1396E:
-            Fn_ReadProperty(&p->mUnkE0, in, scope);
+            ReadFloat(&p->mUnkE0, in, scope);
             break;
         case 0x45B162BB:
-            Fn_ReadProperty(&p->mUnkE8, in, scope);
+            ReadFloat(&p->mUnkE8, in, scope);
             break;
         case 0x51EA0E0D:
-            Fn_ReadProperty(&p->mUnkE4, in, scope);
+            ReadFloat(&p->mUnkE4, in, scope);
             break;
         default:
             in.Skip(size);

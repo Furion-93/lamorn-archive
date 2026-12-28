@@ -4,7 +4,7 @@
 #include "stream/ReadHot.h"
 
 AllocSize MeasureValueDescs(CInputStream& in);                     // 0x71003A5BD4
-AllocSize Fn_710044C324(CInputStream& in) __asm__("Fn_710044C324");
+AllocSize MeasureProps44C324(CInputStream& in) __asm__("Fn_710044C324");
 
 AllocSize MeasureProps44C0D4(CInputStream& in);
 
@@ -17,15 +17,15 @@ AllocSize MeasureProps44C0D4(CInputStream& in) {
         u32 id = ReadLongHot(in);
         u16 size = ReadShortHot(in);
         switch (id) {
-        case 0x95FE7AC5:
-        case 0x9C0B64A8:
-            r = Fn_710044C324(in);
+        case 0x95FE7AC5:  // cc8f9ff2.Struct
+        case 0x9C0B64A8:  // cc8f9ff2.Struct
+            r = MeasureProps44C324(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;
             }
             break;
-        case 0xCBAC71E6:
+        case 0xCBAC71E6:  // TimelinePlayer.Curve
             r = MeasureValueDescs(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;

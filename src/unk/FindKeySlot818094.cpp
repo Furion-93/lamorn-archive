@@ -7,16 +7,16 @@ struct Key818094 {
     u64 b;
 };
 
-struct SlotState818094 {
+struct SlotState {
     u8 mState;  // low three bits: 0 = in use
     u8 _1[7];
 };
 
 struct KeySlots818094 {
-    s32 mCount;                 // 0x00
-    Key818094* mKeys;           // 0x08
+    s32 mCount;          // 0x00
+    Key818094* mKeys;    // 0x08
     u8 _10[8];
-    SlotState818094* mStates;   // 0x18
+    SlotState* mStates;  // 0x18
 
     u32 Find(const Key818094* key) const;  // 0x7100818094
 };

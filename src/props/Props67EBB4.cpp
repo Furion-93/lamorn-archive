@@ -3,12 +3,10 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-AllocSize Fn_MeasureValueDescs(CInputStream& in) __asm__("_Z17MeasureValueDescsR12CInputStream");
-
-AllocSize Fn_710067EBB4(CInputStream& in) __asm__("Fn_710067EBB4");
+AllocSize MeasureProps67EBB4(CInputStream& in) __asm__("Fn_710067EBB4");
 
 // 0x710067EBB4
-AllocSize Fn_710067EBB4(CInputStream& in) {  // hot 100000
+AllocSize MeasureProps67EBB4(CInputStream& in) {  // hot 100000
     AllocSize acc = {1, 0};
     AllocSize r;
     AllocSize sum;
@@ -17,8 +15,8 @@ AllocSize Fn_710067EBB4(CInputStream& in) {  // hot 100000
         u32 id = in.ReadLong();  // count 1000
         u16 size = in.ReadShort();  // count 1000
         switch (id) {  // count 1000
-        case 0xBFA76AFC:
-            r = Fn_MeasureValueDescs(in);  // count 1000
+        case 0xBFA76AFC:  // CurveTargetDriver.Curve
+            r = MeasureCurve(in);  // count 1000
             sum.mAlign = acc.mAlign;  // count 1000
             if (r.mSize != 0) {  // count 1000
                 sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold  // cold

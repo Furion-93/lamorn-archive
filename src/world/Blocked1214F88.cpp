@@ -50,6 +50,11 @@ struct ShapeEntity {
     TSharedPtr<Shape> mShape;  // 0x38
 };
 
+struct TargetProps {
+    u8 _00[0x38];
+    u32 mId;  // 0x38
+};
+
 struct Entity {
     virtual void V00();
     virtual void V08();
@@ -68,6 +73,15 @@ struct Entity {
     virtual void V70();
     virtual void V78();
     virtual phys::Body* GetBody(EntityWorld* world);  // +0x80
+
+    u8 _08[0x30 - 0x08];
+    const TargetProps* mProps;  // 0x30, of a target
+};
+
+// the entity of parameter 0x0AB8E103
+struct Anchor {
+    u8 _00[0x60];
+    Matrix mTransform;  // 0x60
 };
 
 struct Params {
@@ -149,13 +163,15 @@ struct View {
     u8 _000[0x1A0];
     ViewFlags* mFlags;  // 0x1A0
 };
-struct ContextInner {
-    u8 _00[8];
-    u8* mTables;
+struct Tables {
+    u8 _00000[0x7F5D0];
+    View* mView;  // 0x7F5D0
+    u8 _7F5D8[0x7F5F0 - 0x7F5D8];
+    WeightTable* mWeights;  // 0x7F5F0
 };
-struct Context {
-    u8 _00[0x10];
-    ContextInner* mInner;
+struct Shared {
+    u8 _00[8];
+    Tables* mTables;
 };
 
 bool HasContacts(EntityWorld* world) __asm__("Fn_7100092E60");  // 0x7100092E60
@@ -171,9 +187,9 @@ static inline Entity* FindTyped(EntityWorld* world, u32 handle, u32 type) {
     return (Entity*)FindTypedEntity(world, handle, type);
 }
 
-static inline u8* GetTables(EntityWorld* world) { return ((Context*)world)->mInner->mTables; }
+static inline Tables* GetTables(EntityWorld* world) { return ((Shared*)world->mShared)->mTables; }
 
-static inline phys::World*& PhysicsOf(EntityWorld* world) { return *(phys::World**)((u8*)world + 0x6F02B8); }
+static inline phys::World* PhysicsOf(EntityWorld* world) { return (phys::World*)world->mRecords; }
 
 // the weight of the id in the sorted table is above zero
 [[gnu::always_inline]] static inline bool HasWeight(const WeightTable* table, u32 id) {
@@ -223,7 +239,7 @@ enum class Ground { kUnknown, kCounts, kFree };
             continue;
         bool isFloor = self->mUsesBodyTest ? phys::IsFloor(&body->mNow, contact) : IsWalkable(contact);
         EntityBase* other = contact->mEntity != phys::kNoHandle ? FindAliveEntity(world, contact->mEntity) : nullptr;
-        const Params* params = other ? *(const Params**)((u8*)other + 0x20) : nullptr;
+        const Params* params = other ? (const Params*)other->mParams : nullptr;
         if (params && params->Get(0x70156B52) != phys::kNoHandle)
             return Ground::kUnknown;
         if (!isFloor)
@@ -265,10 +281,10 @@ bool IsWayFree(Self* self, EntityWorld* world) {
     Entity* target = FindTyped(world, self->mParams->Get(0x0A6893AB), 0x0A6893AB);
     if (!target)
         return true;
-    u32 id = *(u32*)(*(u8**)((u8*)target + 0x30) + 0x38);
+    u32 id = target->mProps->mId;
     if (id == 0x1344B4AA)
         return true;
-    if (!HasWeight(*(WeightTable**)(GetTables(world) + 0x7F5F0), id))
+    if (!HasWeight(GetTables(world)->mWeights, id))
         return true;
     if (HasContacts(world)) {
         Ground ground = GetGround(self, world);
@@ -305,11 +321,11 @@ bool IsWayFree(Self* self, EntityWorld* world) {
     Matrix from;
     memcpy(&from, params->mTransform, sizeof(from));
     if (EntityBase* anchor = FindTypedEntity(world, params->Get(0x0AB8E103), 0x0AB8E103))
-        memcpy(&from, (u8*)anchor + 0x60, sizeof(from));
+        memcpy(&from, &((Anchor*)anchor)->mTransform, sizeof(from));
     if (CastShape(physics, shape.mPtr, &from, self->mCollidesWith, self->mBodyGroups, phys::kNoHandle, &phys::kDown,
                   &distance, &result) == phys::kFree)
         return false;
-    ViewFlags* flags = (*(View**)(GetTables(world) + 0x7F5D0))->mFlags;
+    ViewFlags* flags = GetTables(world)->mView->mFlags;
     bool isStrict = flags && (flags->mFlags & 0x60);
     for (ContactPair *it = result.mContacts.mData, *end = it + result.mContacts.mCount; it != end; ++it) {
         Contact* contact = it->mSides[0].mBody != phys::kNoHandle ? &it->mSides[0] : &it->mSides[1];

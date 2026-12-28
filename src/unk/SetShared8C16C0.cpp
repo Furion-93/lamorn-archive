@@ -26,15 +26,15 @@ void Holder8C16C0::SetRef(const SharedRef8C16C0& other) {
 }
 
 // --- the same with the pointer at +0x08
-struct Holder5FCD98 {
+struct Holder {
     u8 _00[8];
     SharedRef8C16C0 mRef;  // 0x08
 };
 
-void SetRef5FCD98(Holder5FCD98* self, const SharedRef8C16C0& other) __asm__("Fn_71005FCD98");
+void SetRef5FCD98(Holder* self, const SharedRef8C16C0& other) __asm__("Fn_71005FCD98");
 
 // 0x71005FCD98
-void SetRef5FCD98(Holder5FCD98* self, const SharedRef8C16C0& other) {
+void SetRef5FCD98(Holder* self, const SharedRef8C16C0& other) {
     if (self->mRef.mPtr != other.mPtr) {
         if (__atomic_sub_fetch(&self->mRef.mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
             self->mRef.mOwner->Destroy();  // cold

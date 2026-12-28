@@ -1,10 +1,9 @@
+// build-flags: -mllvm -sink-common-insts=false
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 #include "util/RawMemory.h"
 
-#define JUNK_X(n) ({ register u64 j_ __asm__("x" #n); __asm__ volatile("" : "=r"(j_)); j_; })
 #define JUNK_S(n) ({ register f32 j_ __asm__("s" #n); __asm__ volatile("" : "=w"(j_)); j_; })
-#define JUNK_D(n) ({ register f64 j_ __asm__("d" #n); __asm__ volatile("" : "=w"(j_)); j_; })
 
 struct Floats4f {
     f32 f0, f1, f2, f3;
@@ -29,27 +28,24 @@ u64 Fn_7100711904(Obj711904* self, u64 a1, u32 a2, u64 a3, f32 f0) __asm__("Fn_7
 
 // 0x7100711904
 u64 Fn_7100711904(Obj711904* self, u64 a1, u32 a2, u64 a3, f32 f0) {
-    void* m18;
-    if ((u32)a2 != 1) {
-        if ((u32)a2 == 0) {
-            Fn_71007119FC(self, a1);  // warm 300
-        }
-        m18 = self;
-    } else {
+    if (a2 == 1) {
         if (self->mUnk668 != 0) {
-            u32 v1 = self->mUnk648;
-            if ((u32)(v1 + 1) != 0) {
-                f32 t0 = self->mUnk654 - f0;
-                self->mUnk654 = ((0.0f - t0) >= 0.0f) ? 0.0f : t0;
+            if (self->mUnk648 + 1 != 0) {
+                f32 t0 = self->mUnk654 - f0;  // warm 10
+                self->mUnk654 = ((0.0f - t0) >= 0.0f) ? 0.0f : t0;  // warm 10
             } else {
                 f32 t3 = self->mUnk660 - f0;
                 self->mUnk660 = ((0.0f - t3) >= 0.0f) ? 0.0f : t3;
             }
             self->mUnk658 = self->mUnk658 + f0;
         }
-        m18 = self;
+    } else {
+        asm("");  // warm 5
+        if (a2 == 0) {  // warm 5
+            Fn_71007119FC(self, a1);  // warm 2
+        }
     }
-    u8* t8 = (u8*)((Stride<16>*)(u64)a1 + ((u64)At<u32>(m18, 0x98) & 0x1FFFFull));
+    u8* t8 = (u8*)((Stride<16>*)(u64)a1 + ((u64)At<u32>(self, 0x98) & 0x1FFFFull));
     u64 t9 = (u64)(t8) + 0x570160ull;
     u64 v6 = At<u64>(t9, 0);
     u64 v8 = At<u64>(At<u64>(v6, 0), 0x10);

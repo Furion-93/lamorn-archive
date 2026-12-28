@@ -1,92 +1,36 @@
-// Static initializer: constant tables and ids of one translation unit.
-// Layout and order follow the original (tools/gen_init.py).
-#include "types.h"
-#include "util/Guid.h"
+// Static initializer: the constants and ids of one source file and the types it registers.
+// Written by tools/gen_init.py, in the original's order.
+#include "InitTags.h"
 #include "game/TypeRegistry.h"
 
-typedef u64 u64a4 [[gnu::aligned(4)]];
-
-struct [[gnu::packed, gnu::aligned(4)]] Obj_7101A79D8C {
-    u32 f_0;
-    u64 f_4;
-    u64 f_C;
-};
-struct [[gnu::packed, gnu::aligned(4)]] Obj_7101A79DA0 {
-    u32 f_0;
-    u64 f_4;
-    u64 f_C;
-};
-struct [[gnu::packed, gnu::aligned(4)]] Obj_7101A79DB4 {
-    u32 f_0;
-    u64 f_4;
-    u64 f_C;
-};
-struct [[gnu::packed, gnu::aligned(4)]] Obj_7101A79DD8 {
-    u32 f_0;
-    u64 f_4;
-    u64 f_C;
-};
-
-extern Obj_7101A79D8C g_7101A79D8C;  // 0x7101A79D8C
-extern Obj_7101A79DA0 g_7101A79DA0;  // 0x7101A79DA0
-extern Obj_7101A79DB4 g_7101A79DB4;  // 0x7101A79DB4
-extern u64a4 g_7101A79DC8;  // 0x7101A79DC8
-extern u64a4 g_7101A79DD0;  // 0x7101A79DD0
-extern Obj_7101A79DD8 g_7101A79DD8;  // 0x7101A79DD8
-extern Guid g_7101A79DF0;  // 0x7101A79DF0
-extern u32 g_7101A79D50;  // 0x7101A79D50
-extern u32 g_7101A79D54;  // 0x7101A79D54
-extern u32 g_7101A79D58;  // 0x7101A79D58
-extern u32 g_7101A79D5C;  // 0x7101A79D5C
-extern u32 g_7101A79D60;  // 0x7101A79D60
-extern u32 g_7101A79D64;  // 0x7101A79D64
-extern u32 g_7101A79D68;  // 0x7101A79D68
-extern u32 g_7101A79D6C;  // 0x7101A79D6C
-extern u32 g_7101A79D70;  // 0x7101A79D70
-extern u32 g_7101A79D74;  // 0x7101A79D74
-extern u32 g_7101A79D78;  // 0x7101A79D78
-extern u32 g_7101A79D7C;  // 0x7101A79D7C
-extern u32 g_7101A79D80;  // 0x7101A79D80
-extern u32 g_7101A79D84;  // 0x7101A79D84
-extern u32 g_7101A79D88;  // 0x7101A79D88
-extern u32 g_7101A79E00;  // 0x7101A79E00
-extern bool g_7101A7BA24;  // 0x7101A7BA24
-void F_71009534F0(void*) __asm__("Fn_71009534F0");
-void F_710099D7D0(void*) __asm__("Fn_710099D7D0");
+extern u64a4 gInvalid __asm__("g_7101A79DC8");
+extern u32 gLinkNone __asm__("g_7101A79D50"), gLinkThka __asm__("g_7101A79D54"), gLinkComp __asm__("g_7101A79D58"),
+    gLinkTemp __asm__("g_7101A79D5C");
+extern u32 gStateNone __asm__("g_7101A79D60"), gStateActv __asm__("g_7101A79D64"), gStateIctv __asm__("g_7101A79D68");
+extern u32 gMessageNone __asm__("g_7101A79D6C"), gMessageActv __asm__("g_7101A79D70"),
+    gMessageIctv __asm__("g_7101A79D74"), gMessageXdel __asm__("g_7101A79D78"), gMessageLact __asm__("g_7101A79D7C"),
+    gMessageTact __asm__("g_7101A79D80"), gMessageAcmp __asm__("g_7101A79D84"), gMessageIcmp __asm__("g_7101A79D88");
+extern bool gRegistered __asm__("g_7101A7BA24");
+extern TypeHashAndId g_7101A79D8C, g_7101A79DA0, g_7101A79DB4, g_7101A79DD8;
+extern u64a4 g_7101A79DD0;
+extern Guid g_7101A79DF0;
+extern u32 g_7101A79E00;
+void Make_71009534F0(void*) __asm__("Fn_71009534F0");
+void Layout_710099D7D0(void*) __asm__("Fn_710099D7D0");
 
 // 0x71012D8CC0
 void Init_012D8CC0() {
-    g_7101A79D50 = 0;
-    g_7101A79D54 = 0x54484B41;
-    g_7101A79D58 = 0x434F4D50;
-    g_7101A79D5C = 0x54454D50;
-    g_7101A79D60 = 0;
-    g_7101A79D64 = 0x41435456;
-    g_7101A79D68 = 0x49435456;
-    g_7101A79D6C = 0;
-    g_7101A79D70 = 0x41435456;
-    g_7101A79D74 = 0x49435456;
-    g_7101A79D78 = 0x5844454C;
-    g_7101A79D7C = 0x4C414354;
-    g_7101A79D80 = 0x54414354;
-    g_7101A79D84 = 0x41434D50;
-    g_7101A79D88 = 0x49434D50;
-    g_7101A79D8C.f_0 = 0xF1735348;
-    g_7101A79D8C.f_4 = 0;
-    g_7101A79D8C.f_C = 0;
-    g_7101A79DA0.f_0 = 0x8E3F9FA5;
-    g_7101A79DA0.f_4 = 0;
-    g_7101A79DA0.f_C = 0;
-    g_7101A79DB4.f_0 = 0x12D934F4;
-    g_7101A79DB4.f_4 = 0;
-    g_7101A79DB4.f_C = 0;
-    g_7101A79DC8 = 0xFFFFFFFFFFFFFFFF;
+    SetLinkKinds(gLinkNone, gLinkThka, gLinkComp, gLinkTemp);
+    SetStates(gStateNone, gStateActv, gStateIctv);
+    SetMessages(gMessageNone, gMessageActv, gMessageIctv, gMessageXdel, gMessageLact, gMessageTact, gMessageAcmp,
+                gMessageIcmp);
+    g_7101A79D8C.Set(0xF1735348);
+    g_7101A79DA0.Set(0x8E3F9FA5);
+    g_7101A79DB4.Set(0x12D934F4);
+    gInvalid = 0xFFFFFFFFFFFFFFFF;
     g_7101A79DD0 = 0xFFFFFFFFFFFFFFFF;
-    g_7101A79DD8.f_0 = 0x69D08E75;
-    g_7101A79DD8.f_4 = 0;
-    g_7101A79DD8.f_C = 0;
-    g_7101A79DF0 = ParseGuid("741D0D2B-2FD9-4A45-90EB-1C96DEEC41CE", 0x24);
+    g_7101A79DD8.Set(0x69D08E75);
+    g_7101A79DF0 = ParseGuid("741D0D2B-2FD9-4A45-90EB-1C96DEEC41CE");
     g_7101A79E00 = 0;
-    g_7101A7BA24 = RegisterLocalType(0xF292F3B5, (const void*)&F_71009534F0,
-                                     (const void*)&F_710099D7D0);  // hot
+    gRegistered = RegisterLocalType(0xF292F3B5, Make_71009534F0, Layout_710099D7D0);  // hot
 }

@@ -2,15 +2,15 @@
 // source reports, 0xFF where it has none. Names are guesses.
 #include "types.h"
 
-struct GridCellDAFE48 {
+struct GridCell {
     s32 mUnk00;
     s32 mX;
     s32 mY;
     s32 mUnk0C;
 };
-GridCellDAFE48 OffsetCellDACE8C(void* cell, s32 dx, s32 dy) __asm__("Fn_7100DACE8C");
+GridCell OffsetCell(void* cell, s32 dx, s32 dy) __asm__("Fn_7100DACE8C");
 
-struct GridSourceDAFE48 {
+struct GridSource {
     virtual void V00();
     virtual void V08();
     virtual void V10();
@@ -28,11 +28,12 @@ struct GridSourceDAFE48 {
     virtual bool Get(s32 x, s32 y, u8* value);  // +0x70
 };
 
-void FillGridDAFE48(u8* grid, GridSourceDAFE48* source, void* cell);
+void FillGrid(u8* grid, GridSource* source, void* cell)
+    __asm__("_Z14FillGridDAFE48PhP16GridSourceDAFE48Pv");
 
 // 0x7100DAFE48
-void FillGridDAFE48(u8* grid, GridSourceDAFE48* source, void* cell) {
-    GridCellDAFE48 base = OffsetCellDACE8C(cell, -4, -4);
+void FillGrid(u8* grid, GridSource* source, void* cell) {
+    GridCell base = OffsetCell(cell, -4, -4);
     u8 value = 0;
     for (s32 y = 0; y < 9; ++y) {
         for (s32 x = 0; x < 9; ++x)

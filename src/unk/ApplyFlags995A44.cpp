@@ -2,16 +2,16 @@
 // are cached in the owner's state word. Names are guesses.
 #include "types.h"
 
-struct FlagEntry995A44 {
+struct FlagEntry {
     u8 mUnk00[0x78];
     u32 mFlags;  // 0x78
     s32 mId;     // 0x7C
     u8 mUnk80[0x8C - 0x80];
 };
 
-struct FlagOwner995A44 {
+struct FlagOwner {
     u8 mUnk000[0xAA0];
-    FlagEntry995A44* mEntries;  // 0xAA0
+    FlagEntry* mEntries;  // 0xAA0
     s32 mActiveCount;           // 0xAA8
     u8 mUnkAAC[4];
     s32* mActive;  // 0xAB0
@@ -21,11 +21,12 @@ struct FlagOwner995A44 {
     u32 mUnk1044Hi : 9;
 };
 
-void SetEntryFlags995A44(FlagOwner995A44* self, s32 id, const u32* mask, const u32* value);  // 0x7100995A44
+void SetEntryFlags(FlagOwner* self, s32 id, const u32* mask, const u32* value)
+    __asm__("_Z19SetEntryFlags995A44P15FlagOwner995A44iPKjS2_");  // 0x7100995A44
 
 // m: x12/x13 swapped for the entry pointer
 // 0x7100995A44
-void SetEntryFlags995A44(FlagOwner995A44* self, s32 id, const u32* mask, const u32* value) {
+void SetEntryFlags(FlagOwner* self, s32 id, const u32* mask, const u32* value) {
     u32 merged = 0;  // hot
 #pragma nounroll
     for (s32* it = self->mActive, *end = it + self->mActiveCount; it != end; ++it) {

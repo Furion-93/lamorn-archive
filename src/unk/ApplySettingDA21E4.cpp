@@ -3,7 +3,7 @@
 // (+0x988) when there is none. Names are guesses.
 #include "types.h"
 
-struct DirtyByteDA21E4 {
+struct DirtyByte {
     u32 mFlags;  // 0x00
     u8 mValue;   // 0x04
 
@@ -13,32 +13,32 @@ struct DirtyByteDA21E4 {
     }
 };
 
-typedef u64 U64Align4DA21E4 __attribute__((aligned(4)));
+typedef u64 U64Align4 __attribute__((aligned(4)));
 
-struct Words16DA21E4 {
-    U64Align4DA21E4 mWords[2];
+struct Words16 {
+    U64Align4 mWords[2];
 };
 
-struct SourceDA21E4 {
+struct Source {
     u8 unk00[0xC];
-    Words16DA21E4 mData;  // 0x0C
+    Words16 mData;  // 0x0C
 };
 
-struct TargetDA21E4 {
+struct Target {
     u8 unk000[0x828];
-    SourceDA21E4* mPrimary;   // 0x828
+    Source* mPrimary;   // 0x828
     u8 unk830[0x988 - 0x830];
-    SourceDA21E4* mFallback;  // 0x988
+    Source* mFallback;  // 0x988
     u8 unk990[0x9B0 - 0x990];
-    DirtyByteDA21E4 mSettingA;  // 0x9B0
+    DirtyByte mSettingA;  // 0x9B0
     u8 unk9B8[0xAC4 - 0x9B8];
-    DirtyByteDA21E4 mSettingB;  // 0xAC4
+    DirtyByte mSettingB;  // 0xAC4
     u8 unkACC[0xBD8 - 0xACC];
-    Words16DA21E4 mData;  // 0xBD8
+    Words16 mData;  // 0xBD8
 };
 
 struct ApplierDA21E4 {
-    TargetDA21E4* mTarget;  // 0x00
+    Target* mTarget;  // 0x00
     u8 unk08[0x12 - 0x08];
     u8 mValue;  // 0x12
 
@@ -49,12 +49,12 @@ struct ApplierDA21E4 {
 // byte store and the second flag word only after the first flag store), so registers differ
 // 0x7100DA21E4
 void ApplierDA21E4::Apply() {
-    TargetDA21E4* target = mTarget;
+    Target* target = mTarget;
     u8 value = mValue;
     target->mSettingA.Set(value);
-    SourceDA21E4* primary = target->mPrimary;
-    SourceDA21E4* fallback = target->mFallback;
+    Source* primary = target->mPrimary;
+    Source* fallback = target->mFallback;
     target->mSettingB.Set(value);
-    const Words16DA21E4* data = primary ? &primary->mData : &fallback->mData;
+    const Words16* data = primary ? &primary->mData : &fallback->mData;
     target->mData = *data;
 }

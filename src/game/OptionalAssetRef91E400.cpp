@@ -4,7 +4,7 @@
 
 inline void* operator new(size_t, void* where) { return where; }
 
-struct OptionalAssetRef91E400 {
+struct OptionalAssetRef {
     alignas(8) u8 mStorage[sizeof(AssetRef)];  // 0x00
     u64 mUnk10;                                // 0x10
     u8 mHas;                                   // 0x18
@@ -12,10 +12,11 @@ struct OptionalAssetRef91E400 {
     AssetRef* Get() { return (AssetRef*)mStorage; }
 };
 
-OptionalAssetRef91E400* EmplaceAssetRef91E400(OptionalAssetRef91E400* self, const AssetRef& r);  // 0x710091E400
+OptionalAssetRef* EmplaceAssetRef(OptionalAssetRef* self, const AssetRef& r)
+    __asm__("_Z21EmplaceAssetRef91E400P22OptionalAssetRef91E400RK8AssetRef");  // 0x710091E400
 
 // 0x710091E400
-[[gnu::cold]] OptionalAssetRef91E400* EmplaceAssetRef91E400(OptionalAssetRef91E400* self, const AssetRef& r) {  // hot
+[[gnu::cold]] OptionalAssetRef* EmplaceAssetRef(OptionalAssetRef* self, const AssetRef& r) {  // hot
     if (self->mHas)
         self->Get()->~AssetRef();  // warm 100
     self->mHas = 1;
@@ -24,11 +25,12 @@ OptionalAssetRef91E400* EmplaceAssetRef91E400(OptionalAssetRef91E400* self, cons
     return self;
 }
 
-void CopyLockedAssetRef817C64(OptionalAssetRef91E400* self, const OptionalAssetRef91E400* o);  // 0x7100817C64
+void CopyLockedAssetRef(OptionalAssetRef* self, const OptionalAssetRef* o)
+    __asm__("_Z24CopyLockedAssetRef817C64P22OptionalAssetRef91E400PKS_");  // 0x7100817C64
 
 // copy construction that also locks the copied reference
 // 0x7100817C64
-void CopyLockedAssetRef817C64(OptionalAssetRef91E400* self, const OptionalAssetRef91E400* o) {  // hot
+void CopyLockedAssetRef(OptionalAssetRef* self, const OptionalAssetRef* o) {  // hot
     self->mHas = o->mHas;
     if (!*(const volatile u8*)&o->mHas)
         return;

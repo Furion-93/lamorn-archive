@@ -11,20 +11,21 @@ extern "C" f32 cosf(f32);
 struct Vec3_650E90 {
     f32 x, y, z;
 };
-struct QuatW_1EDDCC {
+struct QuatW {
     f32 w, x, y, z;
 };
 
 extern const f32 kSegmentEpsilon;     // 0x71013BE960, 1e-28
-extern const Vec3_650E90 kUnitY1EDDCC;  // 0x71013BFA88, {0, 1, 0}
+extern const Vec3_650E90 kUnitY;  // 0x71013BFA88, {0, 1, 0}
 extern const f32 kOppositeDot1EDDCC;  // 0x71013BEB90, -0.99981
 extern const f32 kSameDot1EDDCC;      // 0x71013BEF20, 0.9999985
 
 Vec3_650E90 Cross650E90(const Vec3_650E90* a, const Vec3_650E90* b);  // 0x7100650E90
 // the shortest rotation from `from` to `to`
-QuatW_1EDDCC RotationBetween1EE140(const Vec3_650E90* from, const Vec3_650E90* to) __asm__("Fn_71001EE140");
+QuatW RotationBetween(const Vec3_650E90* from, const Vec3_650E90* to) __asm__("Fn_71001EE140");
 
-QuatW_1EDDCC RotateTowardLimited(const Vec3_650E90* from, const Vec3_650E90* to, const f32* maxAngle);  // 0x71001EDDCC
+QuatW RotateTowardLimited(const Vec3_650E90* from, const Vec3_650E90* to, const f32* maxAngle)
+    __asm__("_Z19RotateTowardLimitedPK11Vec3_650E90S1_PKf");  // 0x71001EDDCC
 
 namespace {
 
@@ -57,7 +58,7 @@ inline Vec3_650E90 Cross(const Vec3_650E90& u, const Vec3_650E90& v) {
     return {u.y * v.z - v.y * u.z, u.z * v.x - v.z * u.x, u.x * v.y - v.x * u.y};
 }
 
-inline QuatW_1EDDCC FromAxisAngle(const Vec3_650E90& axis, f32 angle) {
+inline QuatW FromAxisAngle(const Vec3_650E90& axis, f32 angle) {
     f32 half = angle * 0.5f;
     f32 c = cosf(half);
     f32 s = sinf(half);
@@ -82,10 +83,10 @@ inline Alignment AlignmentOf(f32 dot) {
 
 // M: equiv EQUAL; the block order and the spills differ
 // 0x71001EDDCC
-QuatW_1EDDCC RotateTowardLimited(const Vec3_650E90* from, const Vec3_650E90* to, const f32* maxAngle) {
+QuatW RotateTowardLimited(const Vec3_650E90* from, const Vec3_650E90* to, const f32* maxAngle) {
     switch (AlignmentOf(from->x * to->x + from->y * to->y + from->z * to->z)) {
     case kApart: {
-        QuatW_1EDDCC q = RotationBetween1EE140(from, to);
+        QuatW q = RotationBetween(from, to);
         f32 c = -1.0f - q.w >= 0.0f ? -1.0f : q.w;
         c = c - 1.0f >= 0.0f ? 1.0f : c;
         if (*maxAngle >= acosf(c) * 2.0f)
@@ -95,7 +96,7 @@ QuatW_1EDDCC RotateTowardLimited(const Vec3_650E90* from, const Vec3_650E90* to,
     case kOpposite: {
         Vec3_650E90 axis = Cross(*from, {-1.0f, 0.0f, 0.0f});
         if (!CanNormalize(axis))
-            axis = Cross650E90(from, &kUnitY1EDDCC);  // cold
+            axis = Cross650E90(from, &kUnitY);  // cold
         [[gnu::used]] static const f32 kPi = PiValue();
         f32 angle = *maxAngle > kPi ? kPi : *maxAngle;
         return FromAxisAngle(SafeNormalized(axis), angle);

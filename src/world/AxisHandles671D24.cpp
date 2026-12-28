@@ -3,24 +3,24 @@
 // list. Same node walk as Smooth129DE5C. Names are guesses.
 #include "types.h"
 
-struct OpHostE56A68;
-bool RunOpsE56A68(OpHostE56A68* self, u16 key, u32 arg);  // 0x7100E56A68
+struct OpHost;
+bool RunOpsE56A68(OpHost* self, u16 key, u32 arg) __asm__("_Z12RunOpsE56A68P12OpHostE56A68tj");  // 0x7100E56A68
 
-struct Vec2_671D24 {
+struct Vec2 {
     f32 x, y;
 };
 
-struct Page671D24 {
+struct Page {
     u32 mHeader;
     u32 mItems[1];  // 0x04
 };
 
-struct Host671D24 {
+struct Host {
     u8 _00[0x30];
-    Page671D24** mGroups[8];  // 0x30
+    Page** mGroups[8];  // 0x30
 };
 
-struct Node671D24 {
+struct Node {
     u8 _00[0x11];
     u8 mFlags[2];  // 0x11
     u8 _13[0x2C - 0x13];
@@ -28,33 +28,34 @@ struct Node671D24 {
     s32 mHandles[1];  // 0x30, mCount of them
 };
 
-struct Skel671D24 {
+struct Skel {
     u8 _00[0x3C];
     u16 mNodeCount;  // 0x3C
     u8 _3E[0x48 - 0x3E];
-    Node671D24** mNodes;  // 0x48
+    Node** mNodes;  // 0x48
 };
 
-struct Model671D24 {
+struct Model {
     u8 _00[8];
-    Skel671D24* mSkel;  // 0x08
+    Skel* mSkel;  // 0x08
     u8 _10[6];
     u16 mHostOffset;  // 0x16
 };
 
-struct Options671D24 {
+struct Options {
     u8 _00[0x60];
     bool mNormalized;  // 0x60
 };
 
-void ApplyAxes671D24(const s32* nodes, Model671D24* model, const Vec2_671D24* in, const Options671D24* opts);
+void ApplyAxes(const s32* nodes, Model* model, const Vec2* in, const Options* opts)
+    __asm__("_Z15ApplyAxes671D24PKiP11Model671D24PK11Vec2_671D24PK13Options671D24");
 
 // W: 208 differences (callee-saved registers, the normalising and RunOps blocks are not out of line);
 // equiv: 100 % covered, 3 of 65 inputs differ, all with nodes of more than 2 handles, which read past
 // the 2 values into the stack frame (different in both builds)
 // 0x7100671D24
-void ApplyAxes671D24(const s32* nodes, Model671D24* model, const Vec2_671D24* in, const Options671D24* opts) {  // hot
-    Vec2_671D24 v = *in;
+void ApplyAxes(const s32* nodes, Model* model, const Vec2* in, const Options* opts) {  // hot
+    Vec2 v = *in;
     if (!opts->mNormalized) {
         f32 x = v.x / 60.0f;  // cold
         f32 y = v.y / 45.0f;  // cold
@@ -68,25 +69,25 @@ void ApplyAxes671D24(const s32* nodes, Model671D24* model, const Vec2_671D24* in
     const u32* values = (const u32*)&v;
     for (s32 k = 0; k < 4; k++) {
         s32 index = nodes[k];
-        Skel671D24* skel = model->mSkel;
+        Skel* skel = model->mSkel;
         if (index < 0)
             continue;
         if (index >= skel->mNodeCount)
             continue;
-        Node671D24* node = skel->mNodes[index];
+        Node* node = skel->mNodes[index];
         if (!node)
             continue;
         if ((*(u16*)node->mFlags & 0x107F) != 0x1002)
             continue;
         if (node->mCount < 1)
             continue;
-        Host671D24* host = (Host671D24*)((u8*)model + model->mHostOffset);
+        Host* host = (Host*)((u8*)model + model->mHostOffset);
 #pragma nounroll
         for (s64 i = 0; i < node->mCount; i++) {
             s32 h = node->mHandles[i];
             u32 value = values[i];
             if (h < 0) {
-                RunOpsE56A68((OpHostE56A68*)host, h, value);  // cold
+                RunOpsE56A68((OpHost*)host, h, value);  // cold
                 continue;
             }
             u32 u = h;

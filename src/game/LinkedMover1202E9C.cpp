@@ -21,28 +21,28 @@ public:
     bool IsLinkReady(EntityWorld* world);  // 0x7100092F90
 };
 
-void Update641E6C(void* self, StateContext* ctx, f32 dt) __asm__("Fn_7100641E6C");
-void Wake75F4C0(EntityBase* e, StateContext* ctx, u32 a) __asm__("Fn_710075F4C0");
-void ResetRecordE05524(void* record) __asm__("_Z10InitE05524P9ObjE05524");
-void TargetTransform71BE00(void* out, StateContext* ctx, u32 handle) __asm__("Fn_710071BE00");
-AudioVec3 LinkedPosition1202E9C(EntityWorld* world, u32 handle) __asm__("_Z20LinkedPosition642210P11EntityWorldj");
-void Start6DF444(void* obj, StateContext* ctx, void* entity) __asm__("Fn_71006DF444");
-void Reset1202E9C(void* obj, StateContext* ctx) __asm__("Fn_7100AD76F8");
-void* OwnerBody1202E9C(StateContext* ctx, const ParamSet* params) __asm__("Fn_7100CAC660");
-void* FindParamLinked1202E9C(const ParamSet* params,
-                             StateContext* ctx) __asm__("_Z21FindParamLinked831A60PK8ParamSetP11ObjectTable");
-void PrepareList1202E9C(void* list) __asm__("Fn_7100B58154");
+void Update(void* self, StateContext* ctx, f32 dt) __asm__("Fn_7100641E6C");
+void Wake(EntityBase* e, StateContext* ctx, u32 a) __asm__("Fn_710075F4C0");
+void ResetRecord(void* record) __asm__("_Z10InitE05524P9ObjE05524");
+void TargetTransform(void* out, StateContext* ctx, u32 handle) __asm__("Fn_710071BE00");
+AudioVec3 LinkedPosition(EntityWorld* world, u32 handle) __asm__("_Z20LinkedPosition642210P11EntityWorldj");
+void Start(void* obj, StateContext* ctx, void* entity) __asm__("Fn_71006DF444");
+void Reset(void* obj, StateContext* ctx) __asm__("Fn_7100AD76F8");
+void* OwnerBody(StateContext* ctx, const ParamSet* params) __asm__("Fn_7100CAC660");
+void* FindParamLinked(const ParamSet* params,
+                      StateContext* ctx) __asm__("_Z21FindParamLinked831A60PK8ParamSetP11ObjectTable");
+void PrepareList(void* list) __asm__("Fn_7100B58154");
 struct Callback {
     void* mSelf;
     void (*mFn)(void*);
-    u64 m10, m18;
+    u64 mUnk10, mUnk18;
 };
-void AddCallback1202E9C(void* list, Callback* cb) __asm__("Fn_7100A907A8");
-void OnLinked1202E9C(void* self) __asm__("Fn_7101204D88");
+void AddCallback(void* list, Callback* cb) __asm__("Fn_7100A907A8");
+void OnLinked(void* self) __asm__("Fn_7101204D88");
 
-extern const f32 kReadyDelay1202E9C __asm__("g_71013BE4A8");
-extern const f32 kRangeAdd1202E9C __asm__("g_71013BED4C");
-extern u32 gStartState1202E9C __asm__("g_71019E0980");
+extern const f32 kReadyDelay __asm__("g_71013BE4A8");
+extern const f32 kRangeAdd __asm__("g_71013BED4C");
+extern u32 gStartState __asm__("g_71019E0980");
 
 constexpr u32 kTargetType = 0xB207AB0E;
 constexpr u32 kLinkType = 0x97EE0FEA;
@@ -61,9 +61,9 @@ struct Body {
 
 struct GrappleHand : CEntityComponent {
     u8 _28[0x10];
-    s32 m38;  // 0x38
+    s32 mUnk38;  // 0x38
     u8 _3C[0x44];
-    u8 m80[8];          // 0x80
+    u8 mUnk80[8];       // 0x80
     Watched* mWatched;  // 0x88
     u8 _90[0x40];
     u32 mState;   // 0xD0
@@ -73,24 +73,24 @@ struct GrappleHand : CEntityComponent {
     u8 _110[4];
     AudioVec3 mBelow;  // 0x114
     u8 _120[8];
-    u8 m128;    // 0x128
-    u8 mArmed;  // 0x129
+    u8 mUnk128;  // 0x128
+    u8 mArmed;   // 0x129
     u8 _12A[0x12];
-    f32 mDelayMax;   // 0x13C
-    f32 mDelay;      // 0x140
-    f32 m144, m148;  // 0x144
+    f32 mDelayMax;         // 0x13C
+    f32 mDelay;            // 0x140
+    f32 mUnk144, mUnk148;  // 0x144
     u8 _14C[0x10];
-    u8 m15C;        // 0x15C
+    u8 mUnk15C;     // 0x15C
     u8 mLinkReady;  // 0x15D
     u8 _15E[0x22];
     void* mMover;  // 0x180
-    u16 m188;      // 0x188
-    u8 m18A;       // 0x18A
+    u16 mUnk188;   // 0x188
+    u8 mUnk18A;    // 0x18A
     u8 _18B[0x71];
     u8 mListening;  // 0x1FC
     u8 _1FD[0x17];
-    f32 mRange;  // 0x214
-    u32 m218;    // 0x218
+    f32 mRange;   // 0x214
+    u32 mUnk218;  // 0x218
 };
 
 struct Record {
@@ -109,14 +109,14 @@ void HandleGrappleHand(GrappleHand* self, StateContext* ctx, u32 msg, f32 dt) {
     if (msg == 2) {
         if (EntityBase* e =
                 FindTypedEntityOnce(world, params->GetCounted(kFirstPersonViewClass), kFirstPersonViewClass)) {
-            Wake75F4C0(e, ctx, 1);
+            Wake(e, ctx, 1);
             *((u8*)e + 0x3A8) = 0;
         }
         return;
     }
     if (msg == 1) {
         if (self->mState != 0) {
-            Update641E6C(self, ctx, dt);
+            Update(self, ctx, dt);
             return;
         }
         f32 left = self->mDelay - dt;
@@ -131,7 +131,7 @@ void HandleGrappleHand(GrappleHand* self, StateContext* ctx, u32 msg, f32 dt) {
             if (table && h != 0xFFFFFFFF) {
                 u32* rec = table->mRecords[h & 0x7FF];
                 if (rec && *rec == h)
-                    ResetRecordE05524((u8*)rec + 0x10);
+                    ResetRecord((u8*)rec + 0x10);
             }
         }
         SenderInfo sender;
@@ -140,7 +140,7 @@ void HandleGrappleHand(GrappleHand* self, StateContext* ctx, u32 msg, f32 dt) {
         memcpy(sender.ref, Ref(self), sizeof(sender.ref));
         {
             u8 xform[0x30];
-            TargetTransform71BE00(xform, ctx, self->mTarget);
+            TargetTransform(xform, ctx, self->mTarget);
             memcpy(self->mXform, xform, sizeof(xform));
         }
         f32 x = self->mXform[0][3];
@@ -160,14 +160,14 @@ void HandleGrappleHand(GrappleHand* self, StateContext* ctx, u32 msg, f32 dt) {
         if (self->mState != 1)
             self->mState = 1;
         {
-            u32 state = gStartState1202E9C;
+            u32 state = gStartState;
             ConnectionArgs args(ConnectionArgs::Direct{});
             ComponentDef* def = self->mDef;
             for (Connection *c = def->connections, *end = c + def->numConnections; c != end; c++)
                 if (c->state == state)
                     FireConnection(self, ctx, c, &args, &sender);
         }
-        Start6DF444(self->mMover, ctx, self->mEntity);
+        Start(self->mMover, ctx, self->mEntity);
         // the transform faces away from the owner on the ground plane
         const u8* ref = Ref(self);
         f32 ox = *(const f32*)(ref + 0x3C);
@@ -184,7 +184,7 @@ void HandleGrappleHand(GrappleHand* self, StateContext* ctx, u32 msg, f32 dt) {
         self->mXform[2][0] = 0.0f * n.y - 1.0f * n.x;
         self->mXform[1][0] = 0.0f * n.x - 0.0f * n.z;
         self->mXform[0][0] = 1.0f * n.z - 0.0f * n.y;
-        if (Body* body = (Body*)OwnerBody1202E9C(ctx, params)) {
+        if (Body* body = (Body*)OwnerBody(ctx, params)) {
             AudioVec3& v = body->mVelocity;
             if (!(__builtin_fabsf(v.x) < 1.1920929e-07f && __builtin_fabsf(v.y) < 1.1920929e-07f &&
                   __builtin_fabsf(v.z) < 1.1920929e-07f)) {
@@ -194,12 +194,12 @@ void HandleGrappleHand(GrappleHand* self, StateContext* ctx, u32 msg, f32 dt) {
         }
         if (EntityBase* e =
                 FindTypedEntityOnce(world, params->GetCounted(kFirstPersonViewClass), kFirstPersonViewClass))
-            Wake75F4C0(e, ctx, 1);
-        if (void* linked = FindParamLinked1202E9C(Params(self), ctx)) {
+            Wake(e, ctx, 1);
+        if (void* linked = FindParamLinked(Params(self), ctx)) {
             void* list = (u8*)linked + 0x98;
-            Callback cb = {self, OnLinked1202E9C, 0, 0};
-            PrepareList1202E9C(list);
-            AddCallback1202E9C(list, &cb);
+            Callback cb = {self, OnLinked, 0, 0};
+            PrepareList(list);
+            AddCallback(list, &cb);
             self->mListening = 1;
         }
         return;
@@ -218,9 +218,9 @@ void HandleGrappleHand(GrappleHand* self, StateContext* ctx, u32 msg, f32 dt) {
     if (EntityBase* l = FindTypedEntityTwiceOnce(world, Params(self)->GetCounted(kLinkType), kLinkType))
         ready = ((LinkChecker*)l)->IsLinkReady(world);
     self->mLinkReady = ready;
-    f32 delay = ready ? kReadyDelay1202E9C : 0.25f;
-    self->m144 = 30.0f;
-    self->m148 = -1.0f;
+    f32 delay = ready ? kReadyDelay : 0.25f;
+    self->mUnk144 = 30.0f;
+    self->mUnk148 = -1.0f;
     self->mDelayMax = delay;
     self->mDelay = delay;
     if (EntityBase* p = FindTypedEntityTwiceOnce(world, params->GetCounted(kLockOnClass), kLockOnClass)) {
@@ -235,27 +235,27 @@ void HandleGrappleHand(GrappleHand* self, StateContext* ctx, u32 msg, f32 dt) {
         }
     }
     if (Watched* w = self->mWatched)
-        w->Notify(self->m80, 1);
+        w->Notify(self->mUnk80, 1);
     if (self->mState != 0)
         self->mState = 0;
     void* mover = self->mMover;
-    self->m15C = 0;
-    self->m128 = 0;
-    self->m38 = -1;
-    self->m188 = 0;
-    self->m18A = 0;
-    Reset1202E9C(mover, ctx);
-    AudioVec3 p = LinkedPosition1202E9C(world, self->mTarget);
+    self->mUnk15C = 0;
+    self->mUnk128 = 0;
+    self->mUnk38 = -1;
+    self->mUnk188 = 0;
+    self->mUnk18A = 0;
+    Reset(mover, ctx);
+    AudioVec3 p = LinkedPosition(world, self->mTarget);
     const u8* ref = Ref(self);
     f32 dx = p.x - *(const f32*)(ref + 0x3C);
     f32 dy = p.y - *(const f32*)(ref + 0x40);
     f32 dz = p.z - *(const f32*)(ref + 0x44);
     f32 lsq = dy * dy + dx * dx + dz * dz;
-    self->mRange = lsq > 0.0f ? Product(lsq, FastRsqrt(lsq)) + kRangeAdd1202E9C : kRangeAdd1202E9C;
-    self->m218 = 0;
+    self->mRange = lsq > 0.0f ? Product(lsq, FastRsqrt(lsq)) + kRangeAdd : kRangeAdd;
+    self->mUnk218 = 0;
 }
 static_assert(__builtin_offsetof(GrappleHand, mBelow) == 0x114);
-static_assert(__builtin_offsetof(GrappleHand, m144) == 0x144);
+static_assert(__builtin_offsetof(GrappleHand, mUnk144) == 0x144);
 static_assert(__builtin_offsetof(GrappleHand, mMover) == 0x180);
 static_assert(__builtin_offsetof(GrappleHand, mListening) == 0x1FC);
 static_assert(__builtin_offsetof(GrappleHand, mRange) == 0x214);

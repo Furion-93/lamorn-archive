@@ -4,7 +4,7 @@
 // Names are guesses.
 #include "types.h"
 
-struct Bits128D990A0 {
+struct Bits128 {
     u64 w[2];
     bool Test(size_t i) const { return (w[i / 64] & (1ull << (i % 64))) != 0; }
 };
@@ -14,7 +14,7 @@ struct KeyD990A0 {
     s32 mId;  // 0x04
 };
 
-class SlotHandlerD990A0 {
+class SlotHandler {
 public:
     virtual void Unk00();
     virtual void Unk08();
@@ -29,17 +29,17 @@ public:
 
 struct SlotTableD990A0 {
     u8 _00[8];
-    Bits128D990A0 mIds;              // 0x08
+    Bits128 mIds;             // 0x08
     u8 _18[4];
-    u16 mFrontCount;                 // 0x1C
-    u16 mBackCount;                  // 0x1E
-    Bits128D990A0 mSlotIds[20];      // 0x20
-    SlotHandlerD990A0* mSlots[20];   // 0x160
+    u16 mFrontCount;          // 0x1C
+    u16 mBackCount;           // 0x1E
+    Bits128 mSlotIds[20];     // 0x20
+    SlotHandler* mSlots[20];  // 0x160
 
     u32 Lookup(const KeyD990A0* key, const u32* mask);  // 0x7100D990A0
 };
 
-static inline u32 CheckD990A0(const u32* v, const u32* mask) {
+static inline u32 Check(const u32* v, const u32* mask) {
     if (*v <= 32 && ((*mask >> *v) & 1))
         return *v;
     return 0xFFFF;
@@ -51,20 +51,20 @@ static inline u32 CheckD990A0(const u32* v, const u32* mask) {
 // 0x7100D990A0
 u32 SlotTableD990A0::Lookup(const KeyD990A0* key, const u32* mask) {
     s32 id = key->mId;
-    Bits128D990A0 ids = mIds;
+    Bits128 ids = mIds;
     if (!ids.Test(id))
         return 0xFFFF;
     for (size_t i = 0; i < mFrontCount; i++) {
         if (mSlotIds[i].Test(id)) {
             if (const u32* v = mSlots[i]->Find(id))
-                return CheckD990A0(v, mask);
+                return Check(v, mask);
         }
     }
     for (size_t k = 0; k < mBackCount; k++) {
         u32 i = 19 - k;
         if (mSlotIds[i].Test(id)) {
             if (const u32* v = mSlots[i]->Find(id))
-                return CheckD990A0(v, mask);
+                return Check(v, mask);
         }
     }
     return 0xFFFF;

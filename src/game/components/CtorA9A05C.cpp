@@ -12,68 +12,70 @@
 struct OwnedRef {
     bool owned;  // 0x00, cleared on the source when moved
     u8 _01[7];
-    void* ptr;   // 0x08
+    void* ptr;  // 0x08
 };
 
 struct ComponentDesc {
     u8 _00[0x18];
-    u32 id;            // 0x18
+    u32 id;  // 0x18
     u8 _1C[0x3C - 0x1C];
-    bool flag;         // 0x3C
+    bool flag;  // 0x3C
     u8 _3D[3];
-    OwnedRef first;    // 0x40
-    OwnedRef second;   // 0x50
+    OwnedRef first;   // 0x40
+    OwnedRef second;  // 0x50
 };
 
 struct ComponentBase {
-    void* vtable;      // 0x00
-    OwnedRef first;    // 0x08
-    u32 id;            // 0x18
-    u8 kind : 3;       // 0x1C
+    void* vtable;    // 0x00
+    OwnedRef first;  // 0x08
+    u32 id;          // 0x18
+    u8 kind : 3;     // 0x1C
     u8 flag : 1;
     u8 active : 1;
     u8 bit5 : 1;
     u8 bits6 : 2;
     u8 _1D[3];
-    void* _20;         // 0x20
-    OwnedRef second;   // 0x28
+    void* _20;        // 0x20
+    OwnedRef second;  // 0x28
 };
 
 void ComponentBaseCtor(ComponentBase* self, ComponentDesc* desc) __asm__("Fn_7100283BC0");  // 0x7100283BC0
 
 extern "C" void* memset(void* dst, int c, size_t n);
 
-extern u8 g_710180F720[];  // vtable
-extern u8 g_710180F798[];  // queue owner vtables
-extern u8 g_710180F7E0[];
-extern u8 g_71017CDA08[];
-extern u8 g_71017DF7C8[];  // named id vtable
-extern const char g_71013A57F2[];  // ""
+extern u8 kVtable[] __asm__("g_710180F720");            // 0x710180F720
+extern u8 kQueueVtable[] __asm__("g_710180F798");       // 0x710180F798
+extern u8 kQueueVtable2[] __asm__("g_710180F7E0");      // 0x710180F7E0
+extern u8 kQueueVtable3[] __asm__("g_71017CDA08");      // 0x71017CDA08
+extern u8 kNamedIdVtable[] __asm__("g_71017DF7C8");     // 0x71017DF7C8
+extern const char kEmptyText[] __asm__("g_71013A57F2");  // 0x71013A57F2, ""
 extern "C" void Fn_7100719AE0();
 extern "C" void Fn_7100719ADC();
 void Init766F50() __asm__("_Z10Init766F50P9Obj766F50Phffffffff");
 
-struct StringVectorA9A05C;
-struct RecordsA9A05C;
+struct StringVector;
+struct Records;
 
-void ReserveStringsA9A05C(StringVectorA9A05C* vec, u64 count) __asm__(
+void ReserveStrings(StringVector* vec, u64 count) __asm__(
     "_Z19ReserveArenaStringsP11ArenaVectorI6StringEm");  // 0x71004D1B7C
-void PushStringA9A05C(StringVectorA9A05C* vec, const String* s) __asm__("Fn_7100A9A5A8");  // 0x7100A9A5A8
-void ReserveRecordsA9A05C(RecordsA9A05C* r, s64 cap) __asm__("_ZN17RecordIndexArrays7ReserveEm");  // 0x7100210928
-void AddRecordA9A05C(RecordsA9A05C* r, const u8* rec, const u8* key) __asm__("Fn_71004BA574");  // 0x71004BA574
-void InitA9A05C(void* dst, void* src) __asm__("Fn_71007EC180");  // 0x71007EC180
+void PushString(StringVector* vec, const String* s) __asm__("Fn_7100A9A5A8");  // 0x7100A9A5A8
+void ReserveRecords(Records* r, s64 cap) __asm__("_ZN17RecordIndexArrays7ReserveEm");  // 0x7100210928
+void AddRecord(Records* r, const u8* rec, const u8* key) __asm__("Fn_71004BA574");  // 0x71004BA574
+void ConstructPart(void* part, void* source) __asm__("Fn_71007EC180");  // 0x71007EC180
 
-struct ResA9A05C {
+struct Res {
     u8 _00[8];
     String mName;  // 0x08
     u8 _20[0x2B0 - 0x20];
     s32 mRecordCount;  // 0x2B0
     u8 _2B4[4];
-    u8* mRecords;      // 0x2B8, 0x18 bytes each
-    u8 mInit[8];       // 0x2C0
+    u8* mRecords;  // 0x2B8, 0x18 bytes each
+    u8 mInit[8];   // 0x2C0
 };
 
-struct MemberCbA9A05C {
+static constexpr s64 kRecordSize = 0x18;
+
+struct MemberCb {
     u64 mZero[4];
     u64 mUnk20;
     void* mOwner;  // 0x28
@@ -81,7 +83,7 @@ struct MemberCbA9A05C {
     u64 mAdj;      // 0x38
 };
 
-struct QueueA9A05C {
+struct Queue {
     const void* mVtbl;
     u8 _08[0x38];
     u8* mHead;     // 0x40
@@ -94,9 +96,9 @@ struct QueueA9A05C {
     u32 mCount;    // 0xC0
     u8 _C4[0x3C];
 };
-static_assert(sizeof(QueueA9A05C) == 0x100);
+static_assert(sizeof(Queue) == 0x100);
 
-struct NamedIdA9A05C {
+struct NamedId {
     const void* mVtbl;
     const char* mText;  // 0x08
     void* mBuffer;      // 0x10
@@ -107,24 +109,49 @@ struct NamedIdA9A05C {
     u8 mTail[0xA];      // 0x68
     u8 _72[6];
 };
-static_assert(sizeof(NamedIdA9A05C) == 0x78);
+static_assert(sizeof(NamedId) == 0x78);
 
-struct PoolHeaderA9A05C {
-    u8* mFree;
-    u8* mBase;   // 0x08
+// a fixed pool of 0x800 items; the free ones point to the next one
+template <u64 kItemSize>
+struct Pool {
+    enum { kNumItems = 0x800 };
+
+    u8* mFree;   // 0x00
+    u8* mBegin;  // 0x08
     u32 _10;
-    u32 mZero[7];  // 0x14
+    u32 mZero[7];                     // 0x14
+    u8 mItems[kNumItems][kItemSize];  // 0x30
 };
 
-struct ObjA9A05C {
-    ComponentBase mBase;      // 0x00
-    u8 _38[0x40 - sizeof(ComponentBase)];
-    MemberCbA9A05C mCbs[3];   // 0x40
-    QueueA9A05C mQueues[3];   // 0x100
-    u8 _400[0];
-};
+struct PoolComponent {
+    ComponentBase mBase;  // 0x00000
+    u8 _00038[0x40 - sizeof(ComponentBase)];
+    MemberCb mCallbacks[3];  // 0x00040
+    Queue mQueues[3];        // 0x00100
+    s64 mUnk400;             // 0x00400
+    NamedId mIds[3];         // 0x00408
+    u8 mUnk570[0x78];        // 0x00570
+    Pool<0x70> mPool;        // 0x005E8
+    Pool<0x38> mPools[3];    // 0x38618
+    u8 _8C6A8[4];
+    u8 mUnk8C6AC[0x84];     // 0x8C6AC, with the records at 0x8C6D8
+    u8 mPart[0x108];        // 0x8C730
+    u8 mUnk8C838[0x20];     // 0x8C838
+    DefaultId20 mUnk8C858;  // 0x8C858
+    u32 mUnk8C86C[2];       // 0x8C86C
+    u32 mUnk8C874;          // 0x8C874
+    u32 mUnk8C878;          // 0x8C878
+    u32 mUnk8C87C;          // 0x8C87C
+    bool mUnk8C880;         // 0x8C880
 
-static inline void InitQueue(QueueA9A05C* q, const void* vt) {
+    Records* GetRecords() { return (Records*)((u8*)this + 0x8C6D8); }
+    const Res* GetProps() const { return (const Res*)mBase.second.ptr; }
+};
+OFFSET_ASSERT(PoolComponent, mPools, 0x38618);
+OFFSET_ASSERT(PoolComponent, mPart, 0x8C730);
+OFFSET_ASSERT(PoolComponent, mUnk8C880, 0x8C880);
+
+static inline void InitQueue(Queue* q, const void* vt) {
     q->mVtbl = vt;
     for (u64& z : q->mZero)
         z = 0;
@@ -134,9 +161,9 @@ static inline void InitQueue(QueueA9A05C* q, const void* vt) {
     q->mHead = q->mA = q->mB = q->mC = (u8*)&q->mHead;
 }
 
-static inline void InitNamedId(NamedIdA9A05C* n) {
-    n->mVtbl = g_71017DF7C8;
-    n->mText = g_71013A57F2;
+static inline void InitNamedId(NamedId* n) {
+    n->mVtbl = kNamedIdVtable;
+    n->mText = kEmptyText;
     n->mBuffer = nullptr;
     n->mLength = 0;
     for (u64& z : n->mZero)
@@ -145,85 +172,73 @@ static inline void InitNamedId(NamedIdA9A05C* n) {
     __builtin_memset(&n->mKind, 0, 0xE);
 }
 
-template <u64 kSize>
-static inline void InitPool(u8* at) {
-    PoolHeaderA9A05C* h = (PoolHeaderA9A05C*)at;
-    u8* items = at + sizeof(PoolHeaderA9A05C);
-    for (s32 i = 0; i < 0x7FF; i++)
-        *(u8**)(items + i * kSize) = items + (i + 1) * kSize;
-    *(u8**)(items + 0x7FF * kSize) = nullptr;
-    h->mFree = items;
-    h->mBase = items;
-    for (u32& z : h->mZero)
-        z = 0;
+template <u64 kItemSize>
+static inline void InitPool(Pool<kItemSize>* pool) {
+    s32 last = Pool<kItemSize>::kNumItems - 1;
+    for (s32 i = 0; i < last; i++)
+        *(u8**)pool->mItems[i] = pool->mItems[i + 1];
+    *(u8**)pool->mItems[last] = nullptr;
+    pool->mFree = pool->mItems[0];
+    pool->mBegin = pool->mItems[0];
+    for (u32& zero : pool->mZero)
+        zero = 0;
 }
 
-template <typename T>
-static inline T& At(void* p, u64 off) {
-    return *(T*)((u8*)p + off);
+static inline void PushEmptyString(StringVector* names) {
+    String empty(kEmptyText, (size_t)-1);
+    PushString(names, &empty);
 }
 
-void CtorA9A05C(ObjA9A05C* self, ComponentDesc* desc) __asm__("fn_7100A9A05C");
+void ConstructPoolComponent(PoolComponent* self, ComponentDesc* desc) __asm__("fn_7100A9A05C");
 
 // 0x7100A9A05C
-void CtorA9A05C(ObjA9A05C* self, ComponentDesc* desc) {
+void ConstructPoolComponent(PoolComponent* self, ComponentDesc* desc) {
     ComponentBaseCtor(&self->mBase, desc);
-    self->mBase.vtable = g_710180F720;
-    void* fns[3] = {(void*)&Init766F50, (void*)&Fn_7100719AE0, (void*)&Fn_7100719ADC};
+    self->mBase.vtable = kVtable;
+    void* functions[3] = {(void*)&Init766F50, (void*)&Fn_7100719AE0, (void*)&Fn_7100719ADC};
     for (s32 i = 0; i < 3; i++) {
-        MemberCbA9A05C* cb = &self->mCbs[i];
-        cb->mZero[0] = cb->mZero[1] = cb->mZero[2] = cb->mZero[3] = 0;
-        cb->mUnk20 = 0;
-        cb->mOwner = self;
-        cb->mFn = fns[i];
-        cb->mAdj = 0;
+        MemberCb* callback = &self->mCallbacks[i];
+        callback->mZero[0] = callback->mZero[1] = callback->mZero[2] = callback->mZero[3] = 0;
+        callback->mUnk20 = 0;
+        callback->mOwner = self;
+        callback->mFn = functions[i];
+        callback->mAdj = 0;
     }
-    InitQueue(&self->mQueues[0], g_710180F798);
-    InitQueue(&self->mQueues[1], g_710180F7E0);
-    InitQueue(&self->mQueues[2], g_71017CDA08);
-    At<s64>(self, 0x400) = -1;
-    NamedIdA9A05C* ids = (NamedIdA9A05C*)((u8*)self + 0x408);
-    InitNamedId(&ids[0]);
-    InitNamedId(&ids[1]);
-    InitNamedId(&ids[2]);
-    memset((u8*)self + 0x570, 0, 0x78);
-    InitPool<0x70>((u8*)self + 0x5E8);
-    InitPool<0x38>((u8*)self + 0x38618);
-    InitPool<0x38>((u8*)self + 0x54648);
-    InitPool<0x38>((u8*)self + 0x70678);
-    memset((u8*)self + 0x8C6AC, 0, 0x84);
-    ResA9A05C* res = (ResA9A05C*)self->mBase.second.ptr;
-    InitA9A05C((u8*)self + 0x8C730, res->mInit);
-    __builtin_memset((u8*)self + 0x8C838, 0, 0x20);
-    At<DefaultId20>(self, 0x8C858) = kDefaultId20;
-    At<u64>(self, 0x8C86C) = 0;
-    At<u32>(self, 0x8C874) = 0;
-    At<u32>(self, 0x8C878) = 1;
-    At<u32>(self, 0x8C87C) = 0;
-    At<u8>(self, 0x8C880) = 0;
+    InitQueue(&self->mQueues[0], kQueueVtable);
+    InitQueue(&self->mQueues[1], kQueueVtable2);
+    InitQueue(&self->mQueues[2], kQueueVtable3);
+    self->mUnk400 = -1;
+    for (NamedId& id : self->mIds)
+        InitNamedId(&id);
+    memset(self->mUnk570, 0, sizeof(self->mUnk570));
+    InitPool(&self->mPool);
+    for (Pool<0x38>& pool : self->mPools)
+        InitPool(&pool);
+    memset(self->mUnk8C6AC, 0, sizeof(self->mUnk8C6AC));
+    ConstructPart(self->mPart, (void*)self->GetProps()->mInit);
+    memset(self->mUnk8C838, 0, sizeof(self->mUnk8C838));
+    self->mUnk8C858 = kDefaultId20;
+    self->mUnk8C86C[0] = 0;
+    self->mUnk8C86C[1] = 0;
+    self->mUnk8C874 = 0;
+    self->mUnk8C878 = 1;
+    self->mUnk8C87C = 0;
+    self->mUnk8C880 = false;
+
+    NamedId* ids = self->mIds;
     ids[0].mKind = 5;
     ids[1].mKind = 7;
-    *(String*)&ids[2].mText = ((ResA9A05C*)self->mBase.second.ptr)->mName;
-    StringVectorA9A05C* names = (StringVectorA9A05C*)&ids[2].mZero[0];
-    ReserveStringsA9A05C(names, 2);
-    {
-        String s(g_71013A57F2, (size_t)-1);
-        PushStringA9A05C(names, &s);
-    }
-    {
-        String s(g_71013A57F2, (size_t)-1);
-        PushStringA9A05C(names, &s);
-    }
+    *(String*)&ids[2].mText = self->GetProps()->mName;
+    StringVector* names = (StringVector*)&ids[2].mZero[0];
+    ReserveStrings(names, 2);
+    PushEmptyString(names);
+    PushEmptyString(names);
     ids[2].mKind = 3;
-    RecordsA9A05C* recs = (RecordsA9A05C*)((u8*)self + 0x8C6D8);
-    ReserveRecordsA9A05C(recs, ((ResA9A05C*)self->mBase.second.ptr)->mRecordCount);
-    ResA9A05C* r = (ResA9A05C*)self->mBase.second.ptr;
-    if (s32 n = r->mRecordCount) {
-        u8* it = r->mRecords;
-        u8* end = it + n * 0x18;
-        do {
-            AddRecordA9A05C(recs, it, it + 0x14);
-            it += 0x18;
-        } while (it != end);
-    }
+
+    Records* records = self->GetRecords();
+    ReserveRecords(records, self->GetProps()->mRecordCount);
+    const Res* props = self->GetProps();
+    const u8* end = props->mRecords + props->mRecordCount * kRecordSize;
+    for (const u8* record = props->mRecords; record != end; record += kRecordSize)
+        AddRecord(records, record, record + 0x14);
 }

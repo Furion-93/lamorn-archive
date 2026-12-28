@@ -3,9 +3,9 @@
 #include "types.h"
 
 struct MaskedChildSetD8A884;
-void* FindChildD8A884(MaskedChildSetD8A884* set, s32 id) __asm__("_ZN14MaskedChildSet4FindEi");
+void* FindChild(MaskedChildSetD8A884* set, s32 id) __asm__("_ZN14MaskedChildSet4FindEi");
 
-struct WriterD8A884 {
+struct Writer {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
@@ -30,21 +30,21 @@ struct KeyD8A884 {
     s32 mId;  // 0x04
 };
 
-struct ChildD8A884 {
+struct Child {
     u8 mUnk00[0x18];
     const void* mEntries;  // 0x18
     u32 mCount;            // 0x20
 };
 
 struct ApplierD8A884 {
-    WriterD8A884* mWriter;
+    Writer* mWriter;
 
     bool Apply(MaskedChildSetD8A884* set, const KeyD8A884* key, const u64* writeKey);  // 0x7100D8A884
 };
 
 // 0x7100D8A884
 bool ApplierD8A884::Apply(MaskedChildSetD8A884* set, const KeyD8A884* key, const u64* writeKey) {
-    ChildD8A884* child = (ChildD8A884*)FindChildD8A884(set, key->mId);
+    Child* child = (Child*)FindChild(set, key->mId);
     if (child && child->mCount) {
         const void* entries = child->mEntries;
         mWriter->Write(*writeKey, 0, entries, child->mCount * 0x60);

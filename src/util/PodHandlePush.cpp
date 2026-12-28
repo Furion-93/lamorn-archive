@@ -14,7 +14,8 @@ struct PodElemArray {
     PodElem<Size>* mData;
 };
 
-void ReservePodElems3D84C8(PodElemArray<0x4>* a, u64 count);  // 0x71003D84C8
+void ReservePodElems(PodElemArray<0x4>* a, u64 count)
+    __asm__("_Z21ReservePodElems3D84C8P12PodElemArrayILm4EEm");  // 0x71003D84C8
 
 void PushMovedHandle(PodElemArray<0x4>* a, u32* handle);  // 0x71003D8210
 
@@ -23,7 +24,7 @@ void PushMovedHandle(PodElemArray<0x4>* a, u32* handle);  // 0x71003D8210
 void PushMovedHandle(PodElemArray<0x4>* a, u32* handle) {
     s32 count = a->mCount;  // hot
     if (count >= a->mCapacity) {
-        ReservePodElems3D84C8(a, a->mCapacity == 0 ? 4 : a->mCapacity * 2);  // cold
+        ReservePodElems(a, a->mCapacity == 0 ? 4 : a->mCapacity * 2);  // cold
         count = a->mCount;  // cold
     }
     a->mCount = count + 1;

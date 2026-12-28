@@ -4,18 +4,18 @@
 #include "util/Heap.h"
 #include "util/Opaque.h"
 
-extern RefCounted gNullResource10674C0 __asm__("g_7101825338");  // 0x7101825338
+extern RefCounted gNullBlock __asm__("g_7101825338");  // 0x7101825338
 
-struct CloneObj10674C0 {
+struct CloneObj {
     void* mVtbl;  // 0x00
     u32 mCount;  // 0x08
     bool mFlag;  // 0x0C
 };
 
-struct CloneBlock10674C0 {
+struct CloneBlock {
     void* mVtbl;  // 0x00
     s32 mRefCount;  // 0x08
-    CloneObj10674C0 mObj;  // 0x10
+    CloneObj mObj;  // 0x10
 };
 
 extern u8 g_71017E30D8[];  // 0x71017E30D8, block vtable (+0x10)
@@ -24,9 +24,9 @@ extern u8 g_71017E8078[];  // 0x71017E8078
 extern u8 g_71017E7FC8[];  // 0x71017E7FC8
 
 template <u8* BlockVtbl, u8* ObjVtbl>
-[[gnu::always_inline]] inline TSharedPtr<CloneObj10674C0>
-MakeSharedClone(const CloneObj10674C0* src) {
-    CloneBlock10674C0* block = (CloneBlock10674C0*)operator new(0x20, "NA(0)", nullptr);
+[[gnu::always_inline]] inline TSharedPtr<CloneObj>
+MakeSharedClone(const CloneObj* src) {
+    CloneBlock* block = (CloneBlock*)operator new(0x20, "NA(0)", nullptr);
     block->mRefCount = 1;
     block->mVtbl = BlockVtbl;
     block->mObj.mCount = 0;
@@ -36,10 +36,10 @@ MakeSharedClone(const CloneObj10674C0* src) {
     block->mObj.mFlag = src->mFlag;
     RefCounted* owner = (RefCounted*)block;
     owner->AddRef();
-    TSharedPtr<CloneObj10674C0> r(&block->mObj, owner, TSharedPtr<CloneObj10674C0>::AdoptTag{});
+    TSharedPtr<CloneObj> r(&block->mObj, owner, TSharedPtr<CloneObj>::AdoptTag{});
     {
         asm("" ::: "memory");
-        RefCounted* null = Opaque(&gNullResource10674C0);
+        RefCounted* null = Opaque(&gNullBlock);
         null->AddRef();
         asm("" : "+r"(null));
         if (__atomic_sub_fetch(&null->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
@@ -50,15 +50,17 @@ MakeSharedClone(const CloneObj10674C0* src) {
     return r;
 }
 
-TSharedPtr<CloneObj10674C0> CloneShared10674C0(const CloneObj10674C0* src);  // 0x71010674C0
-TSharedPtr<CloneObj10674C0> CloneShared10968D0(const CloneObj10674C0* src);  // 0x71010968D0
+TSharedPtr<CloneObj> CloneShared(const CloneObj* src)
+    __asm__("_Z18CloneShared10674C0PK15CloneObj10674C0");  // 0x71010674C0
+TSharedPtr<CloneObj> CloneShared10968D0(const CloneObj* src)
+    __asm__("_Z18CloneShared10968D0PK15CloneObj10674C0");  // 0x71010968D0
 
 // 0x71010674C0
-TSharedPtr<CloneObj10674C0> CloneShared10674C0(const CloneObj10674C0* src) {  // hot
+TSharedPtr<CloneObj> CloneShared(const CloneObj* src) {  // hot
     return MakeSharedClone<g_71017E30D8, g_71017E3070>(src);  // inline MakeSharedClone
 }
 
 // 0x71010968D0
-TSharedPtr<CloneObj10674C0> CloneShared10968D0(const CloneObj10674C0* src) {  // hot
+TSharedPtr<CloneObj> CloneShared10968D0(const CloneObj* src) {  // hot
     return MakeSharedClone<g_71017E8078, g_71017E7FC8>(src);  // inline MakeSharedClone
 }

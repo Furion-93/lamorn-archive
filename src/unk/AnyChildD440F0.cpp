@@ -1,7 +1,7 @@
 // Asks each object of a linked list whether it accepts the argument. Names are guesses.
 #include "types.h"
 
-struct TesterD440F0 {
+struct Tester {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
@@ -12,23 +12,23 @@ struct TesterD440F0 {
     virtual bool Accepts(void* arg);  // 0x38
 };
 
-struct TesterNodeD440F0 {
+struct TesterNode {
     u64 unk00;
-    TesterNodeD440F0* mNext;  // 0x08
-    TesterD440F0* mTester;    // 0x10
+    TesterNode* mNext;  // 0x08
+    Tester* mTester;    // 0x10
 };
 
-struct TesterListD440F0 {
+struct TesterList {
     u8 unk00[0x50];
-    TesterNodeD440F0* mHead;  // 0x50
+    TesterNode* mHead;  // 0x50
 };
 
-bool AnyAcceptsD440F0(TesterListD440F0* self, void* arg);  // 0x7100D440F0
+bool AnyAccepts(TesterList* self, void* arg) __asm__("_Z16AnyAcceptsD440F0P16TesterListD440F0Pv");  // 0x7100D440F0
 
 // 0x7100D440F0
-[[gnu::cold]] bool AnyAcceptsD440F0(TesterListD440F0* self, void* arg) {
+[[gnu::cold]] bool AnyAccepts(TesterList* self, void* arg) {
     bool r = false;
-    for (TesterNodeD440F0* n = self->mHead; n; n = n->mNext) {
+    for (TesterNode* n = self->mHead; n; n = n->mNext) {
         r = n->mTester->Accepts(arg);
         if (r)
             break;

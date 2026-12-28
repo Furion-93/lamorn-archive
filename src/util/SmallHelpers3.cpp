@@ -6,8 +6,8 @@ inline void* operator new(size_t, void* ptr) noexcept {
     return ptr;
 }
 
-struct NamedIds5BD768;
-void InitNamedIds5BD768(NamedIds5BD768* p);  // 0x71005BD768
+struct NamedIds;
+void InitNamedIds(NamedIds* p) __asm__("_Z18InitNamedIds5BD768P14NamedIds5BD768");  // 0x71005BD768
 struct Settings76BBA4 {
     void Reset();  // 0x710076BBA4
 };
@@ -17,27 +17,27 @@ struct HashVal43BB0 {
 const HashVal43BB0* GetDefaultHashVal43BB0() __asm__("Fn_71001CFE90");  // 0x71001CFE90
 
 // 0x118 bytes
-struct NamedEntry9457D0 {
-    String mName;          // 0x000
-    u64 mUnk18;            // 0x018
-    u32 mUnk20;            // 0x020
+struct NamedEntry {
+    String mName;        // 0x000
+    u64 mUnk18;          // 0x018
+    u32 mUnk20;          // 0x020
     u8 unk24[4];
-    u8 mIds[0x80];         // 0x028, NamedIds5BD768
-    u8 mSettings[0x3C];    // 0x0A8, Settings76BBA4
-    HashVal43BB0 mHash;    // 0x0E4, 4-aligned
-    String mLabel;         // 0x0F8
-    float mScale;          // 0x110
-    bool mFlagA;           // 0x114
-    bool mFlagB;           // 0x115
-    bool mFlagC;           // 0x116
-    bool mFlagD;           // 0x117
+    u8 mIds[0x80];       // 0x028, NamedIds
+    u8 mSettings[0x3C];  // 0x0A8, Settings76BBA4
+    HashVal43BB0 mHash;  // 0x0E4, 4-aligned
+    String mLabel;       // 0x0F8
+    float mScale;        // 0x110
+    bool mFlagA;         // 0x114
+    bool mFlagB;         // 0x115
+    bool mFlagC;         // 0x116
+    bool mFlagD;         // 0x117
 
-    NamedEntry9457D0() __asm__("Fn_71009457D0");
+    NamedEntry() __asm__("Fn_71009457D0");
 };
 
 // 0x71009457D0
-NamedEntry9457D0::NamedEntry9457D0() : mName(MakeString("")), mUnk18(0), mUnk20(0) {
-    InitNamedIds5BD768((NamedIds5BD768*)mIds);
+NamedEntry::NamedEntry() : mName(MakeString("")), mUnk18(0), mUnk20(0) {
+    InitNamedIds((NamedIds*)mIds);
     ((Settings76BBA4*)mSettings)->Reset();
     mHash = *GetDefaultHashVal43BB0();
     new (&mLabel) String(MakeString(""));
@@ -48,7 +48,7 @@ NamedEntry9457D0::NamedEntry9457D0() : mName(MakeString("")), mUnk18(0), mUnk20(
     mFlagD = false;
 }
 
-struct PlanesD5B498 {
+struct Planes {
     u32 mCount;                // 0x00
     struct {
         float nx, ny, nz, d;   // 0x04 + i * 0x10
@@ -56,17 +56,17 @@ struct PlanesD5B498 {
     u8 unk_c4[4];
     u8 mMask;                  // 0xC8, planes that count
 };
-struct SphereD5B498 {
+struct Sphere {
     float x, y, z, r;
 };
 
 // is the sphere inside (or touching) every enabled plane?
 // M: equiv finds no difference (100 %); its only notes are s2/s3, which are not part of the bool result
-bool SphereInsideD5B498(const PlanesD5B498* self, const SphereD5B498* s) __asm__("fn_7100D5B498");
+bool SphereInside(const Planes* self, const Sphere* s) __asm__("fn_7100D5B498");
 // 0x7100D5B498
-bool SphereInsideD5B498(const PlanesD5B498* self, const SphereD5B498* s) {
+bool SphereInside(const Planes* self, const Sphere* s) {
     u64 n = self->mCount;
-    SphereD5B498 sphere = *s;
+    Sphere sphere = *s;
     s = &sphere;
     u64 i;
     for (i = 0; i < n; i++) {
@@ -79,20 +79,20 @@ bool SphereInsideD5B498(const PlanesD5B498* self, const SphereD5B498* s) {
     return i >= n;
 }
 
-struct BoxDACEB0 {
+struct Box {
     float min[3];
     float max[3];
 };
 
 // where the box lies against the enabled planes: 0 outside one of them, 1 crossing one, 2 inside all
 // M: equiv finds no difference (100 %); its only notes are s2/s3, which are not part of the u32 result
-u32 ClassifyBoxDACEB0(const PlanesD5B498* self, const BoxDACEB0* b) __asm__("fn_7100DACEB0");
+u32 ClassifyBox(const Planes* self, const Box* b) __asm__("fn_7100DACEB0");
 // 0x7100DACEB0
-u32 ClassifyBoxDACEB0(const PlanesD5B498* self, const BoxDACEB0* b) {
+u32 ClassifyBox(const Planes* self, const Box* b) {
     u64 n = self->mCount;
     if (n == 0)
         return 2;
-    BoxDACEB0 box = *b;
+    Box box = *b;
     u32 state = 1;  // 1 inside so far, 2 crossing
     for (u64 i = 0; i < n; i++) {
         if ((self->mMask >> i) & 1) {
@@ -114,7 +114,7 @@ u32 ClassifyBoxDACEB0(const PlanesD5B498* self, const BoxDACEB0* b) {
     return state == 1 ? 2 : state == 2 ? 1 : 0;
 }
 
-class SourceF0C0B0 {
+class Source {
 public:
     virtual void Unk00();
     virtual void Unk08();
@@ -123,20 +123,20 @@ public:
     virtual void Unk20();
     virtual const u8* Get(u32 id);  // 0x28
 };
-struct RefF0C0B0 {
-    SourceF0C0B0* mSource;
+struct Ref {
+    Source* mSource;
     u32 mId;
 };
-struct ValuesF0C0B0 {
+struct Values {
     u8 unk00[0xF4];
     float mNormal;  // 0xF4
     float mA;       // 0xF8
     float mB;       // 0xFC
 };
 
-float SelectValueF0C0B0(const RefF0C0B0* self, const ValuesF0C0B0* values) __asm__("fn_7100F0C0B0");
+float SelectValue(const Ref* self, const Values* values) __asm__("fn_7100F0C0B0");
 // 0x7100F0C0B0
-float SelectValueF0C0B0(const RefF0C0B0* self, const ValuesF0C0B0* values) {
+float SelectValue(const Ref* self, const Values* values) {
     const float* v;
     if (self->mSource->Get(self->mId)[0x42B] & 1)
         v = &values->mA;
@@ -147,28 +147,28 @@ float SelectValueF0C0B0(const RefF0C0B0* self, const ValuesF0C0B0* values) {
     return *v;
 }
 
-struct GridEF5414 {
+struct Grid {
     u32 v[3][2];
 };
-struct SrcEF5414 {
+struct Src {
     u8 unk00[0xC];
-    GridEF5414 mA;  // 0x0C
-    GridEF5414 mB;  // 0x24
+    Grid mA;     // 0x0C
+    Grid mB;     // 0x24
     u8 unk3C[0x14];
-    u32 mParam;     // 0x50
+    u32 mParam;  // 0x50
 };
-struct SelEF5414 {
+struct Sel {
     u8 unk00[0xC];
     s32 mColumn;  // 0x0C
 };
-struct Result1F00D8 {
+struct Result {
     u32 data[0x15];
-    Result1F00D8(u32 value, u32 param) __asm__("Fn_71001F00D8");
+    Result(u32 value, u32 param) __asm__("Fn_71001F00D8");
 };
 
-Result1F00D8 MakeFromGridEF5414(const SelEF5414* sel, s32 row, const SrcEF5414* src, s32 which) __asm__("fn_7100EF5414");
+Result MakeFromGrid(const Sel* sel, s32 row, const Src* src, s32 which) __asm__("fn_7100EF5414");
 // 0x7100EF5414
-Result1F00D8 MakeFromGridEF5414(const SelEF5414* sel, s32 row, const SrcEF5414* src, s32 which) {
+Result MakeFromGrid(const Sel* sel, s32 row, const Src* src, s32 which) {
     u32 a[3][2] = {
         {src->mA.v[0][0], src->mA.v[0][1]},
         {src->mA.v[1][0], src->mA.v[1][1]},
@@ -180,25 +180,25 @@ Result1F00D8 MakeFromGridEF5414(const SelEF5414* sel, s32 row, const SrcEF5414* 
         {src->mB.v[2][0], src->mB.v[2][1]},
     };
     u32(*grid)[2] = which == 0 ? a : b;
-    return Result1F00D8(grid[row][sel->mColumn], src->mParam);
+    return Result(grid[row][sel->mColumn], src->mParam);
 }
 
 // ---- the duration of an animation: from its key list, a fixed value or a child
-struct AnimKey11830DC {
+struct AnimKey {
     float mTime;  // 0x00
     u8 unk04[0x18];
 };
-struct AnimData11830DC {
+struct AnimData {
     u8 unk00[0x98];
-    s32 mKeyCount;            // 0x98
-    AnimKey11830DC* mKeys;    // 0xA0
+    s32 mKeyCount;    // 0x98
+    AnimKey* mKeys;   // 0xA0
     u8 unkA8[0x20];
-    s32 mMode;                // 0xC8
-    float mDuration;          // 0xCC
+    s32 mMode;        // 0xC8
+    float mDuration;  // 0xCC
     u8 unkD0[8];
-    bool mUseData;            // 0xD8
+    bool mUseData;    // 0xD8
 };
-class AnimChild11830DC {
+class AnimChild {
 public:
     virtual void Unk00();
     virtual void Unk08();
@@ -210,25 +210,25 @@ public:
 class AnimBaseA11830DC {
 public:
     virtual void UnkA00();
-    AnimData11830DC* mData;  // 0x08
+    AnimData* mData;  // 0x08
     u8 unk10[8];
 };
-class AnimBaseB11830DC {
+class AnimBaseB {
 public:
     virtual float GetDuration() = 0;
 };
-class Anim11830DC : public AnimBaseA11830DC, public AnimBaseB11830DC {
+class Anim11830DC : public AnimBaseA11830DC, public AnimBaseB {
 public:
     float GetDuration() override;
     u8 unk20[0x30];
-    AnimChild11830DC* mChild;  // 0x50
+    AnimChild* mChild;     // 0x50
     u8 unk58[0x18];
-    float mFixedDuration;      // 0x70
+    float mFixedDuration;  // 0x70
 };
 
 // 0x71011830DC
 float Anim11830DC::GetDuration() {
-    AnimData11830DC* data = mData;
+    AnimData* data = mData;
     if (data->mUseData) {
         switch (data->mMode) {
         case 1:
@@ -247,71 +247,74 @@ float Anim11830DC::GetDuration() {
 }
 
 // ---- set a rotation and mark it changed unless it is (nearly) the same
-struct Quat174A50 {
+struct Quat {
     float w, x, y, z;
 };
-struct Node174A50 {
+struct Node {
     u8 unk00[8];
     u64 mDirty;          // 0x08
     u8 unk10[0x48];
-    Quat174A50 mRotation;  // 0x58
+    Quat mRotation;  // 0x58
 };
 
-static inline bool NearlyEqual174A50(float a, float b) {
+static inline bool NearlyEqual(float a, float b) {
     return __builtin_fabsf(a - b) < __FLT_EPSILON__;
 }
 
-void SetRotation174A50(Node174A50* node, const Quat174A50* rot) __asm__("fn_7100174A50");
+void SetRotation(Node* node, const Quat* rot) __asm__("fn_7100174A50");
 // 0x7100174A50
-void SetRotation174A50(Node174A50* node, const Quat174A50* rot) {
-    Quat174A50& cur = node->mRotation;
-    if (NearlyEqual174A50(cur.x, rot->x) &&
-        NearlyEqual174A50(cur.y, rot->y) &&
-        NearlyEqual174A50(cur.z, rot->z) &&
-        NearlyEqual174A50(cur.w, rot->w))
+void SetRotation(Node* node, const Quat* rot) {
+    Quat& cur = node->mRotation;
+    if (NearlyEqual(cur.x, rot->x) &&
+        NearlyEqual(cur.y, rot->y) &&
+        NearlyEqual(cur.z, rot->z) &&
+        NearlyEqual(cur.w, rot->w))
         return;
     cur = *rot;  // cold
     node->mDirty |= 0x10;  // cold
 }
 
 // ---- the result of an owner's getter delegate, or a copy of the default value when it is empty
-struct Value155118 {
+struct Value {
     u8 data[0xE38];
-    Value155118(const Value155118& other) __asm__("_ZN7HitHalfC2ERKS_");
-    ~Value155118();
+    Value(const Value& other) __asm__("_ZN7HitHalfC2ERKS_");
+    ~Value();
 };
-const Value155118& GetDefaultValue155118() __asm__("Fn_71006249BC");
+const Value& GetDefaultValue() __asm__("Fn_71006249BC");
 
-class DelegateTarget155118;
-struct Delegate155118 {
-    DelegateTarget155118* mObj;                     // 0x00
-    Value155118 (DelegateTarget155118::*mFn)(u64, u64, u64);  // 0x08
+class DelegateTarget;
+struct Delegate {
+    DelegateTarget* mObj;                     // 0x00
+    Value (DelegateTarget::*mFn)(u64, u64, u64);  // 0x08
     void* mExtra;                                   // 0x18
 
-    bool operator==(const Delegate155118& o) const {
+    bool operator==(const Delegate& o) const {
         return mObj == o.mObj && mFn == o.mFn && mExtra == o.mExtra;
     }
 };
 struct Obj155118 {
     u8 unk00[0xA0];
-    Delegate155118 mGetter;  // 0xA0
+    Delegate mGetter;  // 0xA0
 };
 
+Value Get155118(Obj155118* self, u64 a, u64 b, u64 c)
+    __asm__("_Z9Get155118P9Obj155118mmm");
+
 // 0x7100155118
-Value155118 Get155118(Obj155118* self, u64 a, u64 b, u64 c) {  // hot
-    if (self->mGetter == Delegate155118())
-        return GetDefaultValue155118();
+Value Get155118(Obj155118* self, u64 a, u64 b, u64 c) {  // hot
+    if (self->mGetter == Delegate())
+        return GetDefaultValue();
     return (self->mGetter.mObj->*self->mGetter.mFn)(a, b, c);  // cold
 }
 
 // ---- the position a parameter names: the parameter's entity, a located entity or a fallback
-struct Vec3_D5B894 {
+struct Vec3 {
     f32 x, y, z;
 };
-struct OptVec3_224BF0 {
-    Vec3_D5B894 v;  // 0x00
+struct OptVec3 {
+    Vec3 v;  // 0x00
     bool valid;     // 0x0C
-    OptVec3_224BF0(const OptVec3_224BF0& other);  // not trivially copyable: returned through memory
+    OptVec3(const OptVec3& other);  // not trivially copyable: returned through memory
 };
 struct ParamSet {
     u8 unk00[0x8C];
@@ -319,30 +322,24 @@ struct ParamSet {
 };
 struct EntityWorld;
 struct EntityBase;
-Vec3_D5B894 ParamEntityPos2AD430(const ParamSet* p, EntityWorld* world);  // 0x71002AD430
-EntityBase* CastEntity4F06AC(EntityBase* e);                              // 0x71004F06AC
-EntityBase* FindEntity224BF0(const ParamSet* p, EntityWorld* world) __asm__("Fn_7100F1E5D4");
-OptVec3_224BF0 LocateEntity224BF0(EntityBase* e, EntityWorld* world) __asm__("Fn_7100F4E7D8");
-Vec3_D5B894 FallbackPos224BF0(EntityWorld* world, const ParamSet* p) __asm__("Fn_71001B9490");
+Vec3 ParamEntityPos(const ParamSet* p, EntityWorld* world)
+    __asm__("_Z20ParamEntityPos2AD430PK8ParamSetP11EntityWorld");  // 0x71002AD430
+EntityBase* CastEntity(EntityBase* e) __asm__("_Z16CastEntity4F06ACP10EntityBase");  // 0x71004F06AC
+EntityBase* FindEntity(const ParamSet* p, EntityWorld* world) __asm__("Fn_7100F1E5D4");
+OptVec3 LocateEntity(EntityBase* e, EntityWorld* world) __asm__("Fn_7100F4E7D8");
+Vec3 FallbackPos(EntityWorld* world, const ParamSet* p) __asm__("Fn_71001B9490");
 
-Vec3_D5B894 ParamPos224BF0(EntityWorld* world, const ParamSet* p) __asm__("fn_7100224BF0");
+Vec3 ParamPos(EntityWorld* world, const ParamSet* p) __asm__("fn_7100224BF0");
 // 0x7100224BF0
-[[gnu::cold]] Vec3_D5B894 ParamPos224BF0(EntityWorld* world, const ParamSet* p) {
-    Vec3_D5B894 pos;
-    if (p->mFlags & 0x80) {
-        pos = ParamEntityPos2AD430(p, world);  // hot 100000
-    } else {
-        if (EntityBase* e = CastEntity4F06AC(FindEntity224BF0(p, world))) {
-            OptVec3_224BF0 r = LocateEntity224BF0(e, world);
-            if (r.valid) {
-                pos = r.v;
-                goto done;
-            }
-        }
-        pos = FallbackPos224BF0(world, p);  // cold
+[[gnu::cold]] Vec3 ParamPos(EntityWorld* world, const ParamSet* p) {
+    if (p->mFlags & 0x80)
+        return ParamEntityPos(p, world);  // hot 100000
+    if (EntityBase* e = CastEntity(FindEntity(p, world))) {
+        OptVec3 r = LocateEntity(e, world);
+        if (r.valid)
+            return r.v;
     }
-done:
-    return pos;
+    return FallbackPos(world, p);  // cold
 }
 
 // ---- the VECF resource factory: reads the header, then wraps a new vector field object
@@ -378,21 +375,21 @@ ResultVecf CreateVecf(void*, InputVecf* in) {
 }
 
 // ---- move a range of small vectors (inline storage for 5 words) into raw memory
-struct SmallVec1C3710 {
-    u32 mId;           // 0x00
-    bool mHeap;        // 0x04, the data is mHeapData
-    s32 mCount;        // 0x08
-    u32 mInline[5];    // 0x0C
-    u32 mUnk20;        // 0x20
-    u32 mUnk24;        // 0x24
-    u32* mHeapData;    // 0x28
-    u32* mData;        // 0x30
+struct SmallVec {
+    u32 mId;         // 0x00
+    bool mHeap;      // 0x04, the data is mHeapData
+    s32 mCount;      // 0x08
+    u32 mInline[5];  // 0x0C
+    u32 mUnk20;      // 0x20
+    u32 mUnk24;      // 0x24
+    u32* mHeapData;  // 0x28
+    u32* mData;      // 0x30
 };
-void MoveSmallVecs1C3710(SmallVec1C3710* first, SmallVec1C3710* last, SmallVec1C3710* dest) __asm__("fn_71001C3710");
-void MoveSmallVecsNext1C3710(SmallVec1C3710* first, SmallVec1C3710* last, SmallVec1C3710* dest) __asm__("Fn_71001C3710");
+void MoveSmallVecs(SmallVec* first, SmallVec* last, SmallVec* dest) __asm__("fn_71001C3710");
+void MoveSmallVecsNext(SmallVec* first, SmallVec* last, SmallVec* dest) __asm__("Fn_71001C3710");
 
 // 0x71001C3710
-void MoveSmallVecs1C3710(SmallVec1C3710* first, SmallVec1C3710* last, SmallVec1C3710* dest) {
+void MoveSmallVecs(SmallVec* first, SmallVec* last, SmallVec* dest) {
     if (first == last)
         return;  // cold
     dest->mId = first->mId;
@@ -415,16 +412,16 @@ void MoveSmallVecs1C3710(SmallVec1C3710* first, SmallVec1C3710* last, SmallVec1C
         dest->mData = dest->mHeapData;  // cold
     else
         dest->mData = dest->mInline;
-    MoveSmallVecsNext1C3710(first + 1, last, dest + 1);
+    MoveSmallVecsNext(first + 1, last, dest + 1);
 }
 
 // ---- the base format of a compressed / special format (the format itself for the others)
-bool IsSpecialFormat1E7B00(u32 format) __asm__("Fn_71001E7B00");
+bool IsSpecialFormat(u32 format) __asm__("Fn_71001E7B00");
 
-u32 BaseFormat1E7A50(u32 format) __asm__("fn_71001E7A50");
+u32 BaseFormat(u32 format) __asm__("fn_71001E7A50");
 // 0x71001E7A50
-u32 BaseFormat1E7A50(u32 format) {  // hot
-    if (!IsSpecialFormat1E7B00(format))
+u32 BaseFormat(u32 format) {  // hot
+    if (!IsSpecialFormat(format))
         return format;
     u32 base;
     if (format - 0x51 < 2) {
@@ -465,34 +462,34 @@ u32 BaseFormat1E7A50(u32 format) {  // hot
 // ---- a 16-byte value in place in an in-memory stream (the stream skips past it)
 #include "game/InputStream.h"
 
-struct Vec4_5956C0 {
+struct Vec4 {
     f32 x, y, z, w;
 };
 
-Vec4_5956C0 ReadVec4InPlace5956C0(CInputStream* in) __asm__("fn_71005956C0");
+Vec4 ReadVec4InPlace(CInputStream* in) __asm__("fn_71005956C0");
 // 0x71005956C0
-Vec4_5956C0 ReadVec4InPlace5956C0(CInputStream* in) {
+Vec4 ReadVec4InPlace(CInputStream* in) {
     u64 offset = in->mTotalRead;  // hot 100000
     const u8* data = in->mData;
-    in->SkipInline(sizeof(Vec4_5956C0));
-    return *(const Vec4_5956C0*)(data + offset);
+    in->SkipInline(sizeof(Vec4));
+    return *(const Vec4*)(data + offset);
 }
 
 // ---- blend colors for a mode: the color itself, with zero / one around it
 // M: equiv EQUAL (100 %); the cases are laid out in another order
-struct Color6D8B58 {
+struct Color {
     f32 r, g, b, a;
 };
-struct Blend6D8B58 {
+struct Blend {
     u8 unk00[8];
-    Color6D8B58 mLow;    // 0x08
-    Color6D8B58 mColor;  // 0x18
-    Color6D8B58 mHigh;   // 0x28
+    Color mLow;    // 0x08
+    Color mColor;  // 0x18
+    Color mHigh;   // 0x28
 };
 
-void SetBlend6D8B58(Blend6D8B58* self, s32 mode, const Color6D8B58* color) __asm__("fn_71006D8B58");
+void SetBlend(Blend* self, s32 mode, const Color* color) __asm__("fn_71006D8B58");
 // 0x71006D8B58
-void SetBlend6D8B58(Blend6D8B58* self, s32 mode, const Color6D8B58* color) {  // hot
+void SetBlend(Blend* self, s32 mode, const Color* color) {  // hot
     switch (mode) {
     case 4:
         self->mLow = {color->r, color->g, color->b, 0.0f};  // count 600
@@ -523,8 +520,8 @@ void SetBlend6D8B58(Blend6D8B58* self, s32 mode, const Color6D8B58* color) {  //
 // ---- a view of an object's table with a shared static fallback (registered for destruction once)
 extern "C" int __cxa_guard_acquire(u64* guard);
 extern "C" void __cxa_guard_release(u64* guard);
-int RegisterAtExit8EF640(void (*dtor)(void*), void* obj, void* dso) __asm__("Fn_7100015B50");
-ENGINE_API void StaticDtor8EF640(void* obj) __asm__("Fn_7100588AC0");
+int RegisterAtExit(void (*dtor)(void*), void* obj, void* dso) __asm__("Fn_7100015B50");
+ENGINE_API void StaticDtor(void* obj) __asm__("Fn_7100588AC0");
 extern u8 G_71018D1F00[] __asm__("g_71018D1F00");  // guard
 extern u8 G_71018272C0[] __asm__("g_71018272C0");  // the static object
 extern u8 G_71017725E0[] __asm__("g_71017725E0");  // dso handle
@@ -533,7 +530,7 @@ struct Owner8EF640 {
     u8 unk00[0x10];
     u8* mTable;  // 0x10
 };
-struct View8EF640 {
+struct View {
     void* mKey;        // 0x00
     u8* mEntries;      // 0x08
     Owner8EF640* mOwner;  // 0x10
@@ -542,16 +539,16 @@ struct View8EF640 {
     u8* mFallback;     // 0x28
 };
 
-View8EF640 MakeView8EF640(Owner8EF640* owner, u8* key) __asm__("fn_71008EF640");
+View MakeView(Owner8EF640* owner, u8* key) __asm__("fn_71008EF640");
 // 0x71008EF640
-View8EF640 MakeView8EF640(Owner8EF640* owner, u8* key) {
+View MakeView(Owner8EF640* owner, u8* key) {
     if (!(__atomic_load_n(G_71018D1F00, __ATOMIC_ACQUIRE) & 1)) {
         if (__cxa_guard_acquire((u64*)G_71018D1F00)) {  // cold
-            RegisterAtExit8EF640(StaticDtor8EF640, G_71018272C0, G_71017725E0);  // cold
+            RegisterAtExit(StaticDtor, G_71018272C0, G_71017725E0);  // cold
             __cxa_guard_release((u64*)G_71018D1F00);  // cold
         }
     }
-    View8EF640 v;
+    View v;
     v.mKey = key;  // hot 100000
     v.mEntries = owner->mTable + 0x40;
     v.mOwner = owner;
@@ -562,51 +559,51 @@ View8EF640 MakeView8EF640(Owner8EF640* owner, u8* key) {
 }
 
 // ---- set up a pool of 64 free entries (ids 0xFF..0x13E, truncated to a byte) once
-struct alignas(8) Handle90418C {
+struct alignas(8) Handle {
     u8 mId;
     u8 mPad[3];
     s32 mNext;
 };
-struct Entry90418C {
+struct Entry {
     u8 mData[0x1F8];
-    bool mUsed;            // 0x1F8
-    Handle90418C mHandle;  // 0x200
+    bool mUsed;      // 0x1F8
+    Handle mHandle;  // 0x200
 };
-struct Pool90418C {
-    s32 mCount;                  // 0x0000
+struct Pool {
+    s32 mCount;          // 0x0000
     u8 unk04[4];
-    Entry90418C mEntries[64];    // 0x0008
-    void Reset();                // 0x7100904230
+    Entry mEntries[64];  // 0x0008
+    void Reset();        // 0x7100904230
 };
 struct Owner90418C {
-    s32 mFree;           // 0x0000
-    bool mReady;         // 0x0004
-    Pool90418C mPool;    // 0x0008
+    s32 mFree;        // 0x0000
+    bool mReady;      // 0x0004
+    Pool mPool;       // 0x0008
     u8 unk8210[0x104];
-    u32 mUnk8314;        // 0x8314
-    s32 mUnk8318;        // 0x8318
-    u32 mUnk831C[4];     // 0x831C
+    u32 mUnk8314;     // 0x8314
+    s32 mUnk8318;     // 0x8318
+    u32 mUnk831C[4];  // 0x831C
 };
 
-static inline Handle90418C MakeHandle90418C(u32 id) {
-    Handle90418C h;
+static inline Handle MakeHandle(u32 id) {
+    Handle h;
     h.mId = (u8)id;
     h.mNext = -1;
     return h;
 }
 
-void InitPool90418C(Owner90418C* self) __asm__("fn_710090418C");
-void ResetPool90418C(Pool90418C* pool) __asm__("Fn_7100904230");
+void InitPool(Owner90418C* self) __asm__("fn_710090418C");
+void ResetPool(Pool* pool) __asm__("Fn_7100904230");
 // Status M: equiv INCONCLUSIVE 100 / 100 % (eqbatch, big budget, weak notes only); mutations: different 10 (83.3 %), inconclusive 2 (16.7 %).
 // 0x710090418C
-void InitPool90418C(Owner90418C* self) {
+void InitPool(Owner90418C* self) {
     if (self->mReady)
         return;  // cold
-    ResetPool90418C(&self->mPool);
+    ResetPool(&self->mPool);
     self->mPool.mCount = 0;
-    Handle90418C h;
+    Handle h;
     for (u32 id = 0xFF; id != 0x13F; id++) {
-        Entry90418C& e = self->mPool.mEntries[self->mPool.mCount];
+        Entry& e = self->mPool.mEntries[self->mPool.mCount];
         h.mId = (u8)id;
         h.mNext = -1;
         e.mHandle = h;

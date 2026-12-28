@@ -12,7 +12,6 @@
 static constexpr u32 kLinkDriven = 0x15739134;
 static constexpr u32 kLinkOrigin = 0x5061ED8F;
 extern const f32 kEpsilon __asm__("g_71013BEEAC");                  // 0x71013BEEAC, 1e-5
-extern const void* const kAnyLinkVtable[] __asm__("g_71017BDB50");  // 0x71017BDB50
 
 struct DriverProps {
     u8 _00[8];
@@ -34,10 +33,7 @@ struct LinkedDriver : CEntityComponent {
     f32 mTime;  // 0x80
 };
 
-struct AnyLink {
-    const void* mVtable;
-};
-OptionalMatrix34 GetLinkedMatrix(EntityWorld* world, CEntityComponent* self, u32 kind, AnyLink* filter)
+OptionalMatrix34 GetLinkedMatrix(EntityWorld* world, CEntityComponent* self, u32 kind, ActiveFilter* filter)
     __asm__("fn_7100128170");  // 0x7100128170
 
 // a copy of a string that keeps its characters
@@ -93,7 +89,7 @@ void LinkedDriver::Update(EntityWorld* world) {
     f32 strength = vec::Clamp(props->mStrength.Evaluate(mTime), 0.0f, 1.0f);
 
     AudioVec3 origin = {0.0f, 0.0f, 0.0f};
-    AnyLink filter = {kAnyLinkVtable};
+    ActiveFilter filter;
     OptionalMatrix34 matrix = GetLinkedMatrix(world, this, kLinkOrigin, &filter);
     bool hasOrigin = matrix.mValid;
     if (hasOrigin)

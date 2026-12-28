@@ -3,6 +3,7 @@
 // guesses unless marked "script".
 #include "ai/AiEntity.h"
 #include "audio/AudioVec.h"
+#include "physics/PhysicsBody.h"
 #include "util/FastMath.h"
 
 extern "C" float acosf(float);
@@ -17,19 +18,6 @@ struct CarvexCore : AiComponent {
     u32* mVines;  // 0xB8, handles of their entities
 };
 OFFSET_ASSERT(CarvexCore, mVines, 0xB8);
-
-// collects the pushes for one step
-struct PhysicsBody : AiComponent {
-    u8 _30[0xB0 - 0x30];
-    AudioVec3 mPush;  // 0xB0
-    u8 _BC[0xC8 - 0xBC];
-    AudioVec3 mTurn;  // 0xC8, for the vines a direction to face
-    u8 _D4[0x10C - 0xD4];
-    f32 mPushCount;  // 0x10C
-    s32 mLocked;     // 0x110, 1: takes no pushes
-    bool mIsPushed;  // 0x114
-};
-OFFSET_ASSERT(PhysicsBody, mIsPushed, 0x114);
 
 struct VineFacingProps {
     u8 _00[8];

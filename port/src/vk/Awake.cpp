@@ -211,8 +211,8 @@ bool KeepAwake(bool menu, uint64_t draws) {
     if (!on && since >= 0) {
         if (now - since >= 0.5 && lines < 100) {
             lines++;
-            port::Log("vk: the graphics card was kept awake for %.1f s of a menu (MP4_VK_AWAKE=0: not)", now - since);
-            LogClocks("after the menu");
+            port::Log("vk: the graphics card was kept awake for %.1f s of a menu or a loading screen (MP4_VK_AWAKE=0: not)", now - since);
+            LogClocks("after it");
         }
         since = -1;
     }

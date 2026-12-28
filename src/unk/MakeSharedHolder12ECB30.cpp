@@ -12,19 +12,19 @@ struct DefaultBlocksHolder12ECF5C {
 };
 
 // The constructor (0x71012ECF5C) under its C2 symbol, as the original calls it.
-void ConstructHolder12ECF5C(DefaultBlocksHolder12ECF5C* self) __asm__("_ZN26DefaultBlocksHolder12ECF5CC2Ev");
+void ConstructHolder(DefaultBlocksHolder12ECF5C* self) __asm__("_ZN26DefaultBlocksHolder12ECF5CC2Ev");
 
-struct SharedHolder12ECB30 {
-    void* mObj;                            // the object at +0x10 of the holder
+struct SharedHolder {
+    void* mObj;  // the object at +0x10 of the holder
     DefaultBlocksHolder12ECF5C* mHolder;
-    ~SharedHolder12ECB30();
+    ~SharedHolder();
 };
 
-SharedHolder12ECB30 MakeSharedHolder12ECB30();  // 0x71012ECB30
+SharedHolder MakeSharedHolder() __asm__("_Z23MakeSharedHolder12ECB30v");  // 0x71012ECB30
 
 // 0x71012ECB30
-SharedHolder12ECB30 MakeSharedHolder12ECB30() {
+SharedHolder MakeSharedHolder() {
     DefaultBlocksHolder12ECF5C* holder = (DefaultBlocksHolder12ECF5C*)operator new(0x40, "NA(0)", nullptr);
-    ConstructHolder12ECF5C(holder);
+    ConstructHolder(holder);
     return {&holder->mObjVtable, holder};
 }

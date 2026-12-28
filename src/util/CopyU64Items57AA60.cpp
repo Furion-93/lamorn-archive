@@ -3,26 +3,27 @@
 #include "memory/Alloc.h"
 #include "util/Heap.h"
 
-struct U64Vector57AA60 {
+struct U64Vector {
     s32 mCount;
     s32 mCapacity;
     u64* mData;
 };
 
-void ReserveU64s57AB9C(U64Vector57AA60* a, u64 count) __asm__("Fn_710057AB9C");  // 0x710057AB9C
+void ReserveU64s(U64Vector* a, u64 count) __asm__("Fn_710057AB9C");  // 0x710057AB9C
 
-struct U64Source57AA60 {
+struct U64Source {
     u8 unk00[0x10];
     s32 mCount;   // 0x10
     u8 unk14[4];
     u64* mData;   // 0x18
 };
 
-void CopyU64Items57AA60(const U64Source57AA60* src, U64Vector57AA60* out);  // 0x710057AA60
+void CopyU64Items(const U64Source* src, U64Vector* out)
+    __asm__("_Z18CopyU64Items57AA60PK15U64Source57AA60P15U64Vector57AA60");  // 0x710057AA60
 
 // M: the byte counter of the append loop counts up and the rare blocks are ordered differently
 // 0x710057AA60
-void CopyU64Items57AA60(const U64Source57AA60* src, U64Vector57AA60* out) {  // hot
+void CopyU64Items(const U64Source* src, U64Vector* out) {  // hot
     out->mCount = 0;
     u32 n = src->mCount;
     if ((u32)out->mCapacity < n) {
@@ -54,7 +55,7 @@ void CopyU64Items57AA60(const U64Source57AA60* src, U64Vector57AA60* out) {  // 
         s32 cap = out->mCapacity;
         u64 v = *it;
         if (count >= cap) {
-            ReserveU64s57AB9C(out, cap != 0 ? cap * 2 : 4);  // cold
+            ReserveU64s(out, cap != 0 ? cap * 2 : 4);  // cold
             count = out->mCount;  // cold
         }
         out->mCount = count + 1;

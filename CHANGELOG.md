@@ -6,17 +6,43 @@ What changed for players and for people who work on the code. The newest changes
 
 ## Not released yet
 
-- **Boss rush**, a new way to play: all eight bosses one after another with full equipment, a clock and best times. You choose which
-  bosses come. It has its own saves. In test runs every boss appeared with its scene; not every fight was played to a victory
+**New ways to play**
+- **Boss rush:** ten bosses one after another with full equipment, a clock and best times. You choose which come. It starts right at the
+  first fight, skips the scenes in between and has a room to rest between two bosses. "Restart" in the pause menu repeats the fight or the
+  whole run. It has its own saves. In test runs every boss appeared; not every fight was played to a victory
+- **Challenges on the Vi-O-La:** five courses through gates in Sol Valley with best times, a ghost and medals, and crystals for jumps, drifts
+  and rows of enemies. Off by default, always on in Free Roam
 - **Desert hordes:** up to 50 enemies at once in Sol Valley, off by default
 - **Mods for the enemies of the desert:** change how often they come and how strong they are, or put in enemies from other rooms
   ([docs/gegner-mods.md](docs/gegner-mods.md), German)
+- **Hard** can be chosen from the start, for a new game and in a running one
 - **Randomizer:** progressive shots (off by default), upgrades spread better over the areas, two shrines of one kind no longer give the
   same find, the ball jumps with either bomb
-- **Fixes:** no crash with Mesa drivers since the reflections, no long stop at the boss arena of Volt Forge, scenes wait for their
-  graphics with Vulkan instead of jumping
-- **Decompilation:** 4,924 more functions match byte for byte (70,601 now). Damage, player control, sound, animation, effects and other
-  areas have readable names
+
+**A page for the Vi-O-La in the pause menu**
+- All eight designs from the start, paint and glow in colors of your choice, a trail of light, riding profiles, four more cameras, and the
+  speed limit can be switched off. As in the original until you change it
+- **Radio:** 31 more pieces of the game, your own music from the folder `music` beside the saves, random order, and a list to choose from
+- **Logbook** with distance, time and top speed
+
+**Picture and menus**
+- **Time of day in Sol Valley:** changing, or always day, evening, night or morning. Off by default. Shadows of rocks do not move with it
+- **Weather in Sol Valley:** no noise on the far mountains, and sand and rain no longer jump while you ride
+- **Vulkan** makes the shaders of a new room in a better order, so what is missing should appear sooner. Not measured on a real graphics
+  card yet
+- The film before the title can always be skipped. Boss rush and Randomizer have settings pages of their own, and "Controls" has a new page
+  for camera and aiming
+
+**Fixes**
+- Crashes: with Mesa drivers since the reflections, now and then in the opening films, with electric effects
+- No long stop at the boss arena of Volt Forge
+- Scenes wait for their graphics with Vulkan instead of jumping
+- After a fast travel from the save station in Sol Valley its music no longer goes on for good
+
+**Decompilation**
+- 5,602 more functions match byte for byte (71,279 now)
+- Most of the areas of the code have readable names and types now: world, drawing, physics, loading, scripts, damage, player control, sound,
+  animation, effects and others. Most of the names are guesses
 
 ## v0.2.1 (2026-12-26)
 

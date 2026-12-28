@@ -4,31 +4,41 @@
 #include "types.h"
 #include "unk/ParamSet.h"
 
-struct KeyHolder45DB20 {
+struct KeyHolder {
     u8 unk00[0x1C];
     u32 mKey;  // 0x1C
 };
 
-struct FlagEntry45DB20 {
+struct FlagEntry {
     u32 unk0;
     u8 mSet;  // 4
     u8 pad[3];
 };
 
-struct TargetOwner45DB20 {
+// the 0xCDF88CA0 entity: flags by sorted key
+struct FlagTable {
+    u8 _00[0xA8];
+    s32 mCount;  // 0xA8
+    u8 _AC[0xB0 - 0xAC];
+    const u32* mKeys;  // 0xB0
+    u8 _B8[0xC0 - 0xB8];
+    const FlagEntry* mEntries;  // 0xC0
+};
+
+struct TargetOwner {
     u8 unk00[0x20];
     const ParamSet* mParams;  // 0x20
     u8 unk28[8];
-    KeyHolder45DB20* mKeys;   // 0x30
+    KeyHolder* mKeys;  // 0x30
     u8 unk38[0x164 - 0x38];
-    s32 mTargetId;            // 0x164
+    s32 mTargetId;  // 0x164
     u8 unk168[0x1B0 - 0x168];
-    f32 mScale;               // 0x1B0
+    f32 mScale;  // 0x1B0
     u8 unk1B4[0x216C - 0x1B4];
-    u8 mFlags[7];             // 0x216C, pairs (enabled, active), then a flag
+    u8 mFlags[7];  // 0x216C, pairs (enabled, active), then a flag
 };
 
-[[gnu::always_inline]] inline const u32* LowerBound45DB20(const u32* first, const u32* last, u32 key) {
+[[gnu::always_inline]] inline const u32* LowerBound(const u32* first, const u32* last, u32 key) {
     s64 bytes = (const u8*)last - (const u8*)first;
     if (bytes > 0) {
         u64 len = (u64)bytes / sizeof(u32);
@@ -46,33 +56,34 @@ struct TargetOwner45DB20 {
     return first;
 }
 
-[[gnu::always_inline]] inline bool HasFlag45DB20(TargetOwner45DB20* self, EntityBase* e) {
-    u8* base = (u8*)e;
-    s32 count = *(s32*)(base + 0xA8);
-    const u32* keys = *(const u32**)(base + 0xB0);
+[[gnu::always_inline]] inline bool HasFlag(TargetOwner* self, EntityBase* e) {
+    const FlagTable* table = (const FlagTable*)e;
+    s32 count = table->mCount;
+    const u32* keys = table->mKeys;
     const u32* end = keys + count;
     u32 key = self->mKeys->mKey;
-    const u32* it = LowerBound45DB20(keys, end, key);
+    const u32* it = LowerBound(keys, end, key);
     if (it == end || *it > key)
         return false;
-    FlagEntry45DB20* entries = *(FlagEntry45DB20**)(base + 0xC0);
+    const FlagEntry* entries = table->mEntries;
     if (!entries)
         return false;
     return entries[it - keys].mSet != 0;
 }
 
-void SetTargetId45DB20(TargetOwner45DB20* self, EntityWorld* world, s32 id);  // 0x710045DB20
+void SetTargetId(TargetOwner* self, EntityWorld* world, s32 id)
+    __asm__("_Z17SetTargetId45DB20P17TargetOwner45DB20P11EntityWorldi");  // 0x710045DB20
 
 // M: block layout and register use differ (the original profile is not reproduced); lower_bound eor form
 // 0x710045DB20
-void SetTargetId45DB20(TargetOwner45DB20* self, EntityWorld* world, s32 id) {
+void SetTargetId(TargetOwner* self, EntityWorld* world, s32 id) {
     if (self->mTargetId == id)
         return;  // hot
     u8* flags = self->mFlags;
     if (id == -1) {
         EntityBase* e = FindTypedEntity(world, self->mParams->Get(0xCDF88CA0), 0xCDF88CA0);
         f32 scale;
-        if (e && HasFlag45DB20(self, e))
+        if (e && HasFlag(self, e))
             scale = 1.0f;
         else
             scale = flags[6] == 0 ? 0.8f : 1.0f;

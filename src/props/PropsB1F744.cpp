@@ -9,10 +9,10 @@ AllocSize Fn_7100B1F8F0(CInputStream& in) __asm__("Fn_7100B1F8F0");
 AllocSize Fn_7100B1F950(AllocSize* acc, CInputStream& in) __asm__("Fn_7100B1F950");
 AllocSize Fn_7100B1FA10(AllocSize* acc, CInputStream& in) __asm__("Fn_7100B1FA10");
 
-AllocSize Fn_7100B1F744(CInputStream& in) __asm__("Fn_7100B1F744");
+AllocSize MeasurePropsB1F744(CInputStream& in) __asm__("Fn_7100B1F744");
 
 // 0x7100B1F744
-AllocSize Fn_7100B1F744(CInputStream& in) {
+AllocSize MeasurePropsB1F744(CInputStream& in) {
     AllocSize acc = {1, 0};
     AllocSize r;
     AllocSize sum;

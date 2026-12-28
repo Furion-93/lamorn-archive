@@ -7,26 +7,26 @@
 // difference. Names are guesses.
 #include "types.h"
 
-struct Plane5C2AE0 {
+struct Plane {
     f32 x, y, z, d;
 };
 
-struct PlaneSet5C2AE0 {
-    u32 mCount;                  // 0x00
-    Plane5C2AE0 mPlanes[12];     // 0x04
+struct PlaneSet {
+    u32 mCount;         // 0x00
+    Plane mPlanes[12];  // 0x04
     u8 _C4[4];
-    u8 mMask;                    // 0xC8
+    u8 mMask;           // 0xC8
 };
 
-struct Box5C2AE0 {
+struct Box {
     f32 minX, minY, minZ;
     f32 maxX, maxY, maxZ;
 };
 
-u32 ClassifyBox5C2AE0(const PlaneSet5C2AE0* set, const Box5C2AE0* box) __asm__("fn_71005C2AE0");
+u32 ClassifyBox(const PlaneSet* set, const Box* box) __asm__("fn_71005C2AE0");
 
 // 0x71005C2AE0
-u32 ClassifyBox5C2AE0(const PlaneSet5C2AE0* set, const Box5C2AE0* box) {
+u32 ClassifyBox(const PlaneSet* set, const Box* box) {
     f32 minX = box->minX, minY = box->minY, minZ = box->minZ;
     f32 maxX = box->maxX, maxY = box->maxY, maxZ = box->maxZ;
     u8 mask = set->mMask;
@@ -34,7 +34,7 @@ u32 ClassifyBox5C2AE0(const PlaneSet5C2AE0* set, const Box5C2AE0* box) {
     for (u32 i = 0; i < set->mCount; i++) {
         if (!((mask >> i) & 1))
             continue;
-        const Plane5C2AE0& p = set->mPlanes[i];
+        const Plane& p = set->mPlanes[i];
         f32 nearDist = p.x * (__builtin_unpredictable(p.x >= 0.0f) ? minX : maxX) + p.y * (__builtin_unpredictable(p.y >= 0.0f) ? minY : maxY) +
                        p.z * (__builtin_unpredictable(p.z >= 0.0f) ? minZ : maxZ);
         if (nearDist >= p.d)

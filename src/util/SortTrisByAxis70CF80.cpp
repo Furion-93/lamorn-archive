@@ -4,40 +4,41 @@
 // the loop (like QuickSortRec1261A80.cpp, with the helpers inlined). Names are guesses.
 #include "types.h"
 
-struct TriIndices70CF80 {
+struct TriIndices {
     s32 a, b, c;
     s32 _0C;
 };
 
-struct Vec3_70CF80 {
+struct Vec3 {
     f32 v[3];
 };
 
 template <typename T>
-struct Array70CF80 {
+struct Array {
     s32 mCount;
     s32 mCapacity;
     T* mData;  // 0x08
 };
 
-struct TriSortKey70CF80 {
-    Array70CF80<TriIndices70CF80>* mTris;   // 0x00
-    Array70CF80<Vec3_70CF80>* mVerts;       // 0x08
-    const s32* mAxis;                       // 0x10
+struct TriSortKey {
+    Array<TriIndices>* mTris;  // 0x00
+    Array<Vec3>* mVerts;       // 0x08
+    const s32* mAxis;          // 0x10
 
     f32 Centroid(s32 tri) const {
-        const TriIndices70CF80& t = mTris->mData[tri];
-        const Vec3_70CF80* v = mVerts->mData;
+        const TriIndices& t = mTris->mData[tri];
+        const Vec3* v = mVerts->mData;
         s32 axis = *mAxis;
         return (v[t.a].v[axis] + v[t.b].v[axis] + v[t.c].v[axis]) / 3.0f;
     }
     bool Less(s32 x, s32 y) const { return Centroid(x) < Centroid(y); }
 };
 
-void SortTrisByAxis70CF80(s32* first, s32* last, TriSortKey70CF80* key);  // 0x710070CF80
+void SortTrisByAxis(s32* first, s32* last, TriSortKey* key)
+    __asm__("_Z20SortTrisByAxis70CF80PiS_P16TriSortKey70CF80");  // 0x710070CF80
 
 // 0x710070CF80
-void SortTrisByAxis70CF80(s32* first, s32* last, TriSortKey70CF80* key) {
+void SortTrisByAxis(s32* first, s32* last, TriSortKey* key) {
     if (last - first < 2)
         return;
     for (;;) {
@@ -87,7 +88,7 @@ void SortTrisByAxis70CF80(s32* first, s32* last, TriSortKey70CF80* key) {
             *j = t;
             ++i;
         }
-        SortTrisByAxis70CF80(first, i, key);
+        SortTrisByAxis(first, i, key);
         first = i;
         if (last - first < 2)
             return;

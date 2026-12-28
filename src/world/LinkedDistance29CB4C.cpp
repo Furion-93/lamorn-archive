@@ -19,7 +19,7 @@ void UpdateTargetDistance(SelfDestructDash* self, EntityWorld* world) __asm__(
 
 // 0x710129CB4C
 void UpdateTargetDistance(SelfDestructDash* self, EntityWorld* world) {
-    EntityTable* table = (EntityTable*)((u8*)world + 0x38);
+    EntityTable* table = (EntityTable*)world->mObjectTable;
     u32 handle = self->mTargeting;
     EntityBase* e = CastTargeting(FindAlive(table, handle));
     AiEntity* target = FindTarget((Targeting*)e, world);

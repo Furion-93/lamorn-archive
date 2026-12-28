@@ -3,13 +3,13 @@
 // owner's flag (+0x30 -> +0x50) is. Same object layout as Obj4358AC (Activate4358AC.cpp). Names are guesses.
 #include "types.h"
 
-struct Target67322C {
+struct Target {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Set(void* value, bool flag);  // +0x10
 };
 
-struct Owner67322C {
+struct Owner {
     u8 _00[0x50];
     bool mBusy;  // 0x50
 };
@@ -18,10 +18,10 @@ struct Obj67322C {
     u8 _00[0x1C];
     u8 mKind;  // 0x1C
     u8 _1D[0x30 - 0x1D];
-    Owner67322C* mOwner;  // 0x30
+    Owner* mOwner;  // 0x30
     u8 _38[0x40 - 0x38];
     u8 mValueA[8];           // 0x40
-    Target67322C* mTargetA;  // 0x48
+    Target* mTargetA;  // 0x48
     u8 _50[0xC0 - 0x50];
     s32 mCounterCount;  // 0xC0
     s32* mCounters;     // 0xC8

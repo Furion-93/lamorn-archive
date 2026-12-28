@@ -4,32 +4,28 @@
 // M: REAL-EQUAL with tools/synth/AssetUser5BDA0C.py (71 %, AssetRef copy / destructor and ~SharedHandle run
 // natively); the destruction of an engaged member at 0x208 cannot run (0x288 is cleared just before).
 #include "game/AssetAcquire.h"
+#include "game/AssetUserBase.h"
 #include "util/KeyedSharedPtr.h"
-#include "util/RefCounted.h"
 #include "util/VectorInsert.h"  // placement new
 
 struct Id108120;
-struct GuidSlotHandle108120;
-void InitGuidSlotHandle108120(GuidSlotHandle108120* self, const Id108120* id, u32 arg);  // 0x7100108120
+struct GuidSlotHandle;
+void InitGuidSlotHandle(GuidSlotHandle* self, const Id108120* id, u32 arg)
+    __asm__("_Z24InitGuidSlotHandle108120P20GuidSlotHandle108120PK8Id108120j");  // 0x7100108120
 extern ENGINE_API const Id108120 gInvalidIdGot131530;  // GOT entry 0x71018231E8
 
-void Copy5BDA0C(void* dst, const void* src, size_t n) __asm__("memcpy");
+void Copy(void* dst, const void* src, size_t n) __asm__("memcpy");
 struct Obj576D44;
-void Fn_7100576D44(Obj576D44* self) __asm__("Fn_7100576D44");  // 0x7100576D44
-void Register5BDEA0(void* list, void* obj) __asm__("Fn_71005BDEA0");  // 0x71005BDEA0
+void ConstructPart(Obj576D44* self) __asm__("Fn_7100576D44");  // 0x7100576D44
+void Register(void* list, void* obj) __asm__("Fn_71005BDEA0");  // 0x71005BDEA0
 
-extern u8 vt_Base5BDA0C[] __asm__("g_7101783D58");    // 0x7101783D58
-extern u8 vt_Self5BDA0C[] __asm__("g_7101785140");    // 0x7101785140
-extern u8 vt_Handle5BDA0C[] __asm__("g_7101783DD8");  // 0x7101783DD8
-extern u8 vt_Mask5BDA0C[] __asm__("g_71017779F8");    // 0x71017779F8
-extern const u8 kIdentity5BDA0C[0x30] __asm__("g_71013C0168");  // 0x71013C0168, identity Matrix34
+extern const u8 kBaseVtable[] __asm__("g_7101783D58");    // 0x7101783D58
+extern const u8 kVtable[] __asm__("g_7101785140");    // 0x7101785140
+extern const u8 kHandleVtable[] __asm__("g_7101783DD8");  // 0x7101783DD8
+extern const u8 kSlotVtable[] __asm__("g_71017779F8");    // 0x71017779F8
+extern const u8 kIdentity[0x30] __asm__("g_71013C0168");  // 0x71013C0168, identity Matrix34
 
-struct ResRef5BDA0C {
-    u64 mData;          // 0x00
-    RefCounted* mObj;   // 0x08
-};
-
-struct Desc5BDA0C {
+struct Desc {
     u8 _00[8];
     u8 mKey[0x30];   // 0x08, passed to the source
     bool mHasAsset;  // 0x38
@@ -38,13 +34,13 @@ struct Desc5BDA0C {
     u32 mUnk44;       // 0x44
 };
 
-struct Owner5BDA0C {
+struct Owner {
     u8 _00[0x178];
     void* mList;  // 0x178
 };
 
 // asset sources make assets through vtable +0x20
-class AssetMaker5BDA0C {
+class AssetMaker {
 public:
     virtual void Unk00();
     virtual void Unk08();
@@ -53,81 +49,119 @@ public:
     virtual AssetRef Make(const void* key);  // +0x20
 };
 
-template <class T>
-[[gnu::always_inline]] inline T& At5BDA0C(void* p, u32 off) {
-    return *(T*)((u8*)p + off);
-}
+struct Transform {
+    u8 mData[0x30];
+};
 
-void InitAssetUser5BDA0C(u8* self, Owner5BDA0C* owner, u32 kind, Desc5BDA0C* desc, ResRef5BDA0C* res) __asm__("fn_71005BDA0C");  // 0x71005BDA0C
+// a GuidSlotHandle (fade layers have one too) that also keeps an asset
+struct AssetHandle {
+    const void* mVtable;  // 0x00
+    u64 mMask[2];         // 0x08
+    u8 _18[8];
+    const void* mSlotVtable;  // 0x20
+    s32 mSlot;                // 0x28, its bit in the mask
+    s32 mUnk2C;               // 0x2C
+    bool mUnk30;              // 0x30
+    union {
+        AssetRef mAsset;  // 0x38
+    };
+    u64 mUnk48;  // 0x48
+    u64 mUnk50;  // 0x50
+    union {
+        TRef<RefCounted> mUnk58;  // 0x58
+    };
+    u32 mUnk60;   // 0x60
+    s32 mIds[6];  // 0x64
+    u32 mUnk7C;   // 0x7C
+};
+SIZE_ASSERT(AssetHandle, 0x80);
+
+struct AssetUser : AssetUserBase {
+    [[gnu::always_inline]] AssetUser(const ResourceRef* resource, u32 kind)
+        : AssetUserBase(resource, kind, kBaseVtable + 0x10) {}
+
+    u8 mPart[0x130];  // 0x038
+    bool mUnk168;     // 0x168
+    u8 _169[3];
+    Transform mTransform;  // 0x16C
+    u32 mUnk19C[2];        // 0x19C
+    u32 mUnk1A4;           // 0x1A4
+    s64 mUnk1A8;           // 0x1A8
+    s64 mUnk1B0;           // 0x1B0
+    u64 mUnk1B8;           // 0x1B8
+    u64 mUnk1C0;           // 0x1C0
+    union {
+        TRef<RefCounted> mUnk1C8;  // 0x1C8
+    };
+    u32 mUnk1D0;            // 0x1D0
+    Transform mTransform2;  // 0x1D4
+    union {
+        AssetHandle mHandle;  // 0x208
+    };
+    bool mHasHandle;  // 0x288
+    u8 _289[7];
+    u8 mUnk290 : 1;  // 0x290
+};
+OFFSET_ASSERT(AssetUser, mHandle, 0x208);
+OFFSET_ASSERT(AssetUser, mHasHandle, 0x288);
+
+void InitAssetUser(AssetUser* self, Owner* owner, u32 kind, Desc* desc, ResourceRef* resource)
+    __asm__("fn_71005BDA0C");  // 0x71005BDA0C
 
 // 0x71005BDA0C
-void InitAssetUser5BDA0C(u8* self, Owner5BDA0C* owner, u32 kind, Desc5BDA0C* desc, ResRef5BDA0C* res) {
-    {
-        // the base constructor takes the resource by value
-        RefCounted* obj = res->mObj;
-        u64 data = res->mData;
-        TRef<RefCounted> param(obj);
-        At5BDA0C<RefCounted*>(self, 0x20) = obj;
-        At5BDA0C<u64>(self, 0x10) = 0;
-        At5BDA0C<u64>(self, 0x18) = data;
-        At5BDA0C<u8*>(self, 0) = vt_Base5BDA0C + 0x10;
-        At5BDA0C<u64>(self, 8) = 0;
-        obj->AddRef();
-        At5BDA0C<u32>(self, 0x28) = kind;
-        At5BDA0C<u16>(self, 0x2C) = 0;
-        At5BDA0C<u16>(self, 0x2E) = 0;
-        At5BDA0C<s16>(self, 0x30) = -1;
-    }
-    At5BDA0C<u8*>(self, 0) = vt_Self5BDA0C;
-    Fn_7100576D44((Obj576D44*)(self + 0x38));
-    At5BDA0C<u8>(self, 0x168) = 0;
-    Copy5BDA0C(self + 0x16C, kIdentity5BDA0C, 0x30);
-    At5BDA0C<u64>(self, 0x19C) = 0;
-    At5BDA0C<u32>(self, 0x1A4) = 0;
-    At5BDA0C<s64>(self, 0x1A8) = -1;
-    At5BDA0C<s64>(self, 0x1B0) = -1;
-    At5BDA0C<u64>(self, 0x1B8) = 0;
-    At5BDA0C<u64>(self, 0x1C0) = 0;
-    new (self + 0x1C8) TRef<RefCounted>(&gEmptyKeyedObject);
-    At5BDA0C<u32>(self, 0x1D0) = desc->mUnk44;
-    Copy5BDA0C(self + 0x1D4, kIdentity5BDA0C, 0x30);
-    At5BDA0C<u8>(self, 0x288) = 0;
-    At5BDA0C<u8>(self, 0x290) &= ~1;
-    if (At5BDA0C<u8>(self, 0x2C))
-        Register5BDEA0(owner->mList, self);
+void InitAssetUser(AssetUser* self, Owner* owner, u32 kind, Desc* desc, ResourceRef* resource) {
+    new ((void*)self) AssetUser(resource, kind);
+    self->mVtable = kVtable;
+    ConstructPart((Obj576D44*)self->mPart);
+    self->mUnk168 = false;
+    Copy(&self->mTransform, kIdentity, sizeof(Transform));
+    self->mUnk19C[0] = 0;
+    self->mUnk19C[1] = 0;
+    self->mUnk1A4 = 0;
+    self->mUnk1A8 = -1;
+    self->mUnk1B0 = -1;
+    self->mUnk1B8 = 0;
+    self->mUnk1C0 = 0;
+    new ((void*)&self->mUnk1C8) TRef<RefCounted>(&gEmptyKeyedObject);
+    self->mUnk1D0 = desc->mUnk44;
+    Copy(&self->mTransform2, kIdentity, sizeof(Transform));
+    self->mHasHandle = false;
+    self->mUnk290 = 0;
+    if (self->mIsActive)
+        Register(owner->mList, self);
     if (!desc->mHasAsset)
         return;
-    SharedHandle handle = FindAssetSource(desc->mSourceSlot).Lock();
-    if (AssetMaker5BDA0C* source = (AssetMaker5BDA0C*)handle.mObject) {
-        AssetRef made = source->Make(desc->mKey);
-        {
-            AssetRef ref(made);
-            u8* h = self + 0x208;
-            if (At5BDA0C<u8>(self, 0x288))
-                (**(void (***)(void*))h)(h);
-            At5BDA0C<u8>(self, 0x288) = 1;
-            InitGuidSlotHandle108120((GuidSlotHandle108120*)h, &gInvalidIdGot131530, 0);
-            s64 none[3] = {-1, -1, -1};
-            At5BDA0C<u8*>(self, 0x208) = vt_Handle5BDA0C;
-            At5BDA0C<u64>(self, 0x230) = 0x100000018ull;
-            At5BDA0C<u8>(self, 0x238) = 0;
-            At5BDA0C<u8*>(self, 0x228) = vt_Mask5BDA0C + 0x10;
-            AssetRef* mine = new (self + 0x240) AssetRef(ref);
-            At5BDA0C<u64>(self, 0x258) = 0;
-            At5BDA0C<u64>(self, 0x250) = 0;
-            new (self + 0x260) TRef<RefCounted>(&gEmptyKeyedObject);
-            At5BDA0C<u32>(self, 0x268) = 0;
-            At5BDA0C<u32>(self, 0x284) = 0;
-            __builtin_memcpy(self + 0x26C, none, sizeof(none));
-            if (!mine->mLocked) {
-                AcquireAsset(mine->mObj);
-                mine->mLocked = 1;
-            }
-            u64 mask[2] = {0, 0};
-            s64 bit = At5BDA0C<s32>(self, 0x230);
-            mask[(u64)bit >> 6] |= 1ull << bit;
-            At5BDA0C<u64>(self, 0x210) |= mask[0];
-            At5BDA0C<u64>(self, 0x218) |= mask[1];
-        }
+    SharedHandle source = FindAssetSource(desc->mSourceSlot).Lock();
+    AssetMaker* maker = (AssetMaker*)source.mObject;
+    if (!maker)
+        return;
+    AssetRef made = maker->Make(desc->mKey);
+    AssetRef asset(made);
+    AssetHandle* handle = &self->mHandle;
+    if (self->mHasHandle)
+        (**(void (***)(void*))handle)(handle);  // its destructor
+    self->mHasHandle = true;
+    InitGuidSlotHandle((GuidSlotHandle*)handle, &gInvalidIdGot131530, 0);
+    handle->mVtable = kHandleVtable;
+    handle->mSlot = 24;
+    handle->mUnk2C = 1;
+    handle->mUnk30 = false;
+    handle->mSlotVtable = kSlotVtable + 0x10;
+    AssetRef* mine = new ((void*)&handle->mAsset) AssetRef(asset);
+    handle->mUnk50 = 0;
+    handle->mUnk48 = 0;
+    new ((void*)&handle->mUnk58) TRef<RefCounted>(&gEmptyKeyedObject);
+    handle->mUnk60 = 0;
+    handle->mUnk7C = 0;
+    for (s32& id : handle->mIds)
+        id = -1;
+    if (!mine->mLocked) {
+        AcquireAsset(mine->mObj);
+        mine->mLocked = 1;
     }
+    u64 mask[2] = {0, 0};
+    s64 slot = handle->mSlot;
+    mask[(u64)slot >> 6] |= 1ull << slot;
+    handle->mMask[0] |= mask[0];
+    handle->mMask[1] |= mask[1];
 }

@@ -1,50 +1,48 @@
-// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
+// 3x4 row-major matrix times point, through a NEON transpose. Names are guesses.
 #include <arm_neon.h>
 
 #include "types.h"
-#include "util/RawMemory.h"
-typedef float32x4_t v4f;
+#include "util/FastMath.h"
 
-struct Floats4f {
-    f32 f0, f1, f2, f3;
+struct Mtx34 {
+    f32 m[3][4];
 };
 
-struct Obj101B4A0 {
+struct Mtx34Owner {
     u8 mPad00[0x268];
-    u64 mUnk268;  // 0x268
-    u64 mUnk270;  // 0x270
-    u64 mUnk278;  // 0x278
-    u64 mUnk280;  // 0x280
-    u64 mUnk288;  // 0x288
-    u64 mUnk290;  // 0x290
+    Mtx34 mMatrix;  // 0x268
 };
 
-Floats4f Get101B4A0(Obj101B4A0* self, u8* a1);
+struct Vec3f {
+    f32 x, y, z;
+};
+
+Vec3f Mtx34MulPoint(const Mtx34Owner& o, const Vec3f& v) __asm__("_Z10Get101B4A0P10Obj101B4A0Ph");
 
 // 0x710101B4A0
-Floats4f Get101B4A0(Obj101B4A0* self, u8* a1) {
-    u64 v0 = self->mUnk288;
-    u64 v1 = self->mUnk290;
-    u64 v2 = self->mUnk268;
-    u64 v3 = self->mUnk270;
-    u64 v4 = self->mUnk278;
-    u64 v5 = self->mUnk280;
-    v4f t0 = vzip1q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v2), vcreate_u64(v3))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v0), vcreate_u64(v1))));
-    v4f t1 = vzip2q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v2), vcreate_u64(v3))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v0), vcreate_u64(v1))));
-    u32 v6 = At<u32>(a1, 0x8);
-    v4f t2 = vzip1q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v4), vcreate_u64(v5))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0))));
-    v4f t3 = vzip2q_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v4), vcreate_u64(v5))), vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(0), vcreate_u64(0))));
-    v4f t4 = vzip1q_f32(t0, t2);
-    v4f t5 = vzip2q_f32(t0, t2);
-    v4f t6 = vzip1q_f32(t1, t3);
-    v4f t7 = vzip2q_f32(t1, t3);
-    f64 v7 = At<f64>(a1, 0);
-    v4f t8 = vmulq_laneq_f32(t4, vreinterpretq_f32_f64(vsetq_lane_f64(v7, vdupq_n_f64(0), 0)), 0);
-    v4f t9 = vfmaq_laneq_f32(t8, t5, vreinterpretq_f32_f64(vsetq_lane_f64(v7, vdupq_n_f64(0), 0)), 1);
-    f64 t10 = __builtin_bit_cast(f64, (u64)v6);
-    v4f t11 = vfmaq_laneq_f32(t9, t6, vreinterpretq_f32_f64(vsetq_lane_f64(t10, vdupq_n_f64(0), 0)), 0);
-    v4f t12 = vaddq_f32(t7, t11);
-    f32 t13 = vgetq_lane_f32(t12, 2);
-    f32 t14 = vgetq_lane_f32(t12, 1);
-    return {vgetq_lane_f32(t12, 0), t14, t13, vgetq_lane_f32(t5, 0)};
+Vec3f Mtx34MulPoint(const Mtx34Owner& o, const Vec3f& v) {
+    const Mtx34& m = o.mMatrix;
+    float32x4_t r0 = vld1q_f32(m.m[0]);
+    float32x4_t r1 = vld1q_f32(m.m[1]);
+    float32x4_t r2 = vld1q_f32(m.m[2]);
+    float32x4_t r3 = vdupq_n_f32(0.0f);
+    float32x4_t t0 = vzip1q_f32(r0, r2);
+    float32x4_t t1 = vzip2q_f32(r0, r2);
+    float32x4_t t2 = vzip1q_f32(r1, r3);
+    float32x4_t t3 = vzip2q_f32(r1, r3);
+    float32x4_t c0 = vzip1q_f32(t0, t2);
+    float32x4_t c1 = vzip2q_f32(t0, t2);
+    float32x4_t c2 = vzip1q_f32(t1, t3);
+    float32x4_t c3 = vzip2q_f32(t1, t3);
+    float32x2_t xy = vld1_f32(&v.x);
+    float32x2_t z = vcreate_f32(*(const u32*)&v.z);
+    float32x4_t r = vmulq_lane_f32(c0, xy, 0);
+    r = vfmaq_lane_f32(r, c1, xy, 1);
+    r = vfmaq_lane_f32(r, c2, z, 0);
+    r = vaddq_f32(c3, r);
+    Vec3f out;
+    out.z = vgetq_lane_f32(r, 2);
+    out.y = vgetq_lane_f32(r, 1);
+    out.x = vgetq_lane_f32(r, 0);
+    return out;
 }

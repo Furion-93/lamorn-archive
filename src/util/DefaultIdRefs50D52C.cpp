@@ -16,7 +16,7 @@ struct IdRefs50D52C {
     alignas(8) bool mFlagC;  // 0x78
 };
 
-void InitIdRefs50D52C(IdRefs50D52C* p);  // 0x710050D52C
+void InitIdRefs50D52C(IdRefs50D52C* p) __asm__("_Z16InitIdRefs50D52CP12IdRefs50D52C");  // 0x710050D52C
 
 // 0x710050D52C
 void InitIdRefs50D52C(IdRefs50D52C* p) {
@@ -34,59 +34,59 @@ void InitIdRefs50D52C(IdRefs50D52C* p) {
     p->mFlagC = true;
 }
 
-struct IdPair5989FC {
+struct IdPair {
     DefaultId20 mA;  // 0x00
     DefaultId20 mB;  // 0x14
     bool mFlag;      // 0x28
 };
 
-void InitIdPair5989FC(IdPair5989FC* p);  // 0x71005989FC
+void InitIdPair(IdPair* p) __asm__("_Z16InitIdPair5989FCP12IdPair5989FC");  // 0x71005989FC
 
 // 0x71005989FC
-void InitIdPair5989FC(IdPair5989FC* p) {
+void InitIdPair(IdPair* p) {
     p->mA = kDefaultId20;
     p->mB = kDefaultId20;
     p->mFlag = false;
 }
 
-struct IdFlag5AD8C0 {
+struct IdFlag {
     DefaultId20 mId;  // 0x00
     bool mFlag;       // 0x14
 };
 
-void InitIdFlag5AD8C0(IdFlag5AD8C0* p);  // 0x71005AD8C0
+void InitIdFlag(IdFlag* p) __asm__("_Z16InitIdFlag5AD8C0P12IdFlag5AD8C0");  // 0x71005AD8C0
 
 // 0x71005AD8C0
-void InitIdFlag5AD8C0(IdFlag5AD8C0* p) {
+void InitIdFlag(IdFlag* p) {
     p->mId = kDefaultId20;
     p->mFlag = true;
 }
 
-struct IdFlags596B68 {
+struct IdFlags {
     DefaultId20 mId;  // 0x00
     bool mFlagA;      // 0x14
     bool mFlagB;      // 0x15
 };
 
-void InitIdFlags596B68(IdFlags596B68* p);  // 0x7100596B68
+void InitIdFlags(IdFlags* p) __asm__("_Z17InitIdFlags596B68P13IdFlags596B68");  // 0x7100596B68
 
 // 0x7100596B68
-void InitIdFlags596B68(IdFlags596B68* p) {
+void InitIdFlags(IdFlags* p) {
     p->mId = kDefaultId20;
     p->mFlagA = true;
     p->mFlagB = true;
 }
 
-struct IdValue579BC0 {
+struct IdValue {
     DefaultId20 mId;  // 0x00
     f32 mValue;       // 0x14
     bool mFlag;       // 0x18
 };
 
-void InitIdValue579BC0(IdValue579BC0* p);  // 0x7100579BC0
+void InitIdValue(IdValue* p) __asm__("_Z17InitIdValue579BC0P13IdValue579BC0");  // 0x7100579BC0
 
 // 0x7100579BC0
-void InitIdValue579BC0(IdValue579BC0* p) {
+void InitIdValue(IdValue* p) {
     p->mId = kDefaultId20;
     p->mValue = 10.0f;
     p->mFlag = true;
@@ -137,17 +137,17 @@ void InitIdRefs6E79F8(IdRefs6E79F8* p) {
     p->mFlagE = true;
 }
 
-struct IdRef55854C {
+struct IdRef {
     DefaultId20 mId;               // 0x00
     alignas(8) u64 mUnk18;         // 0x18
     RefCounted* mRef;              // 0x20
     bool mFlag;                    // 0x28
 };
 
-void InitIdRef55854C(IdRef55854C* p);  // 0x710055854C
+void InitIdRef(IdRef* p) __asm__("_Z15InitIdRef55854CP11IdRef55854C");  // 0x710055854C
 
 // 0x710055854C
-void InitIdRef55854C(IdRef55854C* p) {
+void InitIdRef(IdRef* p) {
     p->mId = kDefaultId20;
     p->mUnk18 = 0;
     p->mRef = &gNullResource;

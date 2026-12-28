@@ -1065,7 +1065,10 @@ void APIENTRY ProgramBinary(GLuint id, GLenum, const void* data, GLsizei size) {
     auto job = std::make_shared<LinkJob>();
     job->result = std::move(l);
     job->parts = MakeParts(job->result);
-    if (const auto made = job->parts) StartLater([made] { CompileParts(made); });
+    if (const auto made = job->parts) {
+        job->result.DropCode();
+        StartLater([made] { CompileParts(made, false); });
+    }
     job->Set();
     p->job = std::move(job);
     ProgramOf(id);
@@ -1081,7 +1084,7 @@ void APIENTRY GetProgramiv(GLuint id, GLenum name, GLint* v) {
     switch (name) {
     case GL_LINK_STATUS: case GL_VALIDATE_STATUS: *v = p->p.ok; break;
     case GL_INFO_LOG_LENGTH: *v = p->p.log.empty() ? 0 : (GLint)p->p.log.size() + 1; break;
-    case GL_PROGRAM_BINARY_LENGTH: *v = p->p.ok ? (GLint)Store(p->p).size() : 0; break;
+    case GL_PROGRAM_BINARY_LENGTH: *v = p->p.ok && p->p.HasCode() ? (GLint)Store(p->p).size() : 0; break;
     case 0x8918 /*GEOMETRY_OUTPUT_TYPE*/: *v = (GLint)p->p.geometryOut; break;
     default: SetError(GL_INVALID_ENUM); break;
     }
@@ -1096,7 +1099,7 @@ void APIENTRY GetProgramInfoLog(GLuint id, GLsizei size, GLsizei* length, GLchar
 }
 void APIENTRY GetProgramBinary(GLuint id, GLsizei size, GLsizei* length, GLenum* format, void* data) {
     const auto p = ProgramOf(id);
-    const std::vector<uint8_t> b = p && p->p.ok ? Store(p->p) : std::vector<uint8_t>();
+    const std::vector<uint8_t> b = p && p->p.ok && p->p.HasCode() ? Store(p->p) : std::vector<uint8_t>();
     const bool fits = !b.empty() && b.size() <= (size_t)size;
     if (fits) std::memcpy(data, b.data(), b.size());
     if (length) *length = fits ? (GLsizei)b.size() : 0;

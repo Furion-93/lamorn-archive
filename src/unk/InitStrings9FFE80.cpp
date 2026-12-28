@@ -11,11 +11,11 @@ int RegisterAtExit(void (*dtor)(void*), void* obj, void* dso) __asm__("Fn_710001
 
 extern ENGINE_API u64 gStringsGuard_7101823080;   // GOT entry 0x7101823080
 extern ENGINE_API String gStringsGot_7101823078[5];  // GOT entry 0x7101823078
-extern u8 gDso9FFE80 __asm__("g_71017725E0");     // 0x71017725E0
+extern u8 gDso __asm__("g_71017725E0");     // 0x71017725E0
 
 // 0x7100D6B290
 void DestroyStringsGot_7101823078(void*) __asm__("_Z28DestroyStringsGot_7101823078v");
-void DestroyStrings_7100D8C2F0(void*) __asm__("fn_7100D8C2F0");  // 0x7100D8C2F0
+void DestroyStrings_710(void*) __asm__("fn_7100D8C2F0");  // 0x7100D8C2F0
 
 [[gnu::always_inline]] inline void InitStrings(void (*dtor)(void*)) {
     if (__atomic_load_n((u8*)&gStringsGuard_7101823080, __ATOMIC_ACQUIRE) & 1)
@@ -25,7 +25,7 @@ void DestroyStrings_7100D8C2F0(void*) __asm__("fn_7100D8C2F0");  // 0x7100D8C2F0
     String* s = gStringsGot_7101823078;  // cold
     for (s32 i = 0; i < 5; i++)  // cold
         new (&s[i]) String("");  // cold
-    RegisterAtExit(dtor, nullptr, &gDso9FFE80);  // cold
+    RegisterAtExit(dtor, nullptr, &gDso);  // cold
     __cxa_guard_release(&gStringsGuard_7101823080);  // cold
 }
 
@@ -39,5 +39,5 @@ void InitStrings9FFE80() {
 
 // 0x7100A00090
 void InitStringsA00090() {
-    InitStrings(DestroyStrings_7100D8C2F0);  // inline InitStrings
+    InitStrings(DestroyStrings_710);  // inline InitStrings
 }

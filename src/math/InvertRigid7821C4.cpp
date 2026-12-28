@@ -2,11 +2,11 @@
 // Names are guesses.
 #include "math/Transform.h"
 
-Matrix34 InvertRigid7821C4(const Matrix34& m);  // 0x71007821C4
+Matrix34 InvertRigid(const Matrix34& m) __asm__("_Z17InvertRigid7821C4RK8Matrix34");  // 0x71007821C4
 
 // m: same arithmetic; the original schedules the copies between the loads and pairs no stores
 // 0x71007821C4
-Matrix34 InvertRigid7821C4(const Matrix34& m) {
+Matrix34 InvertRigid(const Matrix34& m) {
     Matrix34 r;
     f32 tx = m.m[0][3], ty = m.m[1][3], tz = m.m[2][3];
     r.m[0][0] = m.m[0][0];

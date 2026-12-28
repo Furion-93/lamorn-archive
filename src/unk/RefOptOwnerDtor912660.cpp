@@ -2,25 +2,25 @@
 // Names are guesses.
 #include "util/RefCounted.h"
 
-class OwnedObj912660 {
+class OwnedObj {
 public:
-    virtual ~OwnedObj912660();
+    virtual ~OwnedObj();
 };
 
-struct RefOptOwner912660 {
+struct RefOptOwner {
     u64 mUnk00;
     TRef<RefCounted> mRef;  // 0x08
     u8 mUnk10[0x20];
-    OwnedObj912660* mOwned;  // 0x30
+    OwnedObj* mOwned;  // 0x30
     u8 mHasOwned;            // 0x38
 };
 
-void DestroyRefOptOwner912660(RefOptOwner912660* self);  // 0x7100912660
+void DestroyRefOptOwner(RefOptOwner* self) __asm__("_Z24DestroyRefOptOwner912660P17RefOptOwner912660");  // 0x7100912660
 
 // 0x7100912660
-void DestroyRefOptOwner912660(RefOptOwner912660* self) {  // hot 100000
+void DestroyRefOptOwner(RefOptOwner* self) {  // hot 100000
     if (self->mHasOwned) {
-        if (OwnedObj912660* p = self->mOwned) {
+        if (OwnedObj* p = self->mOwned) {
             self->mOwned = nullptr;  // cold
             delete p;  // cold
         }

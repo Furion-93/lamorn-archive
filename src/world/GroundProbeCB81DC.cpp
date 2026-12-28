@@ -70,13 +70,8 @@ struct Params {
     [[gnu::always_inline]] const u32& Find(const u32* begin, s32 n, u32 key) const {
         const u32* it = begin;
         const u32* end = begin + n;
-        if (n != 0) {
-            for (; it != end; ++it)  // count 10000
-                if (*it == key)      // count 10000
-                    goto found;
-            return kParamDefault;
-        }
-    found:
+        while (it != end && *it != key)  // count 10000
+            ++it;                        // count 10000
         if (it == end)
             return kParamDefault;  // cold
         return mValues[it - begin];

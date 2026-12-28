@@ -1,119 +1,102 @@
-// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
-#include "types.h"
-#include "util/PlacementNew.h"
-#include "util/RawMemory.h"
+// Copies two shared pointers out of a holder's two sources (virtual getter, slot 4) into a pair of
+// pointers; a missing source gives an empty pointer. Names are guesses.
+#include "util/KeyedSharedPtr.h"
 
-// a result built where the caller says (x8); its size does not matter
-struct Result {
-    u8 mData[0x18];
+struct KeyedItem913930;
+struct KeyedItemBase913930;
+
+struct KeyedSource913930 {
+    virtual void Unk00();
+    virtual void Unk08();
+    virtual void Unk10();
+    virtual void Unk18();
+    virtual TKeyedPtr<KeyedItem913930> Get();  // 0x20
 };
 
-extern ENGINE_API u8 Got_7101822E08[];  // GOT entry 0x7101822E08
-
-struct Obj913930 {
-    u8 mPad00[0x8];
-    u64 mUnk08;  // 0x08
-    u8 mPad10[0x8];
-    u64 mUnk18;  // 0x18
+struct KeyedHolder913930 {
+    u8 unk00[8];
+    KeyedSource913930* mA;  // 0x08
+    u8 unk10[8];
+    KeyedSource913930* mB;  // 0x18
 };
 
-struct Arg1_913930 {
-    u8 mPad00[0x8];
-    u64 mUnk08;  // 0x08
-    u64 mUnk10;  // 0x10
-    u64 mUnk18;  // 0x18
-    u64 mUnk20;  // 0x20
+struct KeyedPair913930 {
+    u8 unk00[8];
+    TKeyedPtr<KeyedItemBase913930> mA;  // 0x08
+    TKeyedPtr<KeyedItemBase913930> mB;  // 0x18
 };
 
-void Fn_7100913930(Obj913930* self, Arg1_913930* a1) __asm__("Fn_7100913930");
+struct KeyedItemBase913930 {};
+struct KeyedItem913930 : KeyedItemBase913930 {};
+
+inline void* operator new(size_t, void* where) noexcept { return where; }
+
+// The two conversions are spelled out (the getter's result is a temporary that is only destroyed when
+// the getter ran) so that each release gets its own block weight.
+
+void FetchKeyedPair913930(KeyedHolder913930* self, KeyedPair913930* out) __asm__("Fn_7100913930");
 
 // 0x7100913930
-void Fn_7100913930(Obj913930* self, Arg1_913930* a1) {
-    alignas(16) u8 frame[0x20];
-    u64 v0 = self->mUnk08;
-    u64 v1 = (u64)Got_7101822E08;
-    u64 m11;
-    u64 m10;
-    if (v0 == 0) {
-        m11 = 0;  // cold
-        m10 = v1;  // cold
+void FetchKeyedPair913930(KeyedHolder913930* self, KeyedPair913930* out) {  // hot
+    alignas(8) u8 bufA[16];
+    TKeyedPtr<KeyedItem913930>* tA = (TKeyedPtr<KeyedItem913930>*)bufA;
+    KeyedSource913930* a = self->mA;
+    KeyedItemBase913930* pA;
+    RefCounted* oA;
+    if (a) {
+        new (tA) TKeyedPtr<KeyedItem913930>(a->Get());
+        pA = tA->mPtr;
+        oA = tA->mOwner;
+        tA->mPtr = nullptr;
+        tA->mOwner = &gEmptyKeyedObject;
     } else {
-        u64 v3 = (u64)VtableEntry(v0, 0x20);
-        new (frame + 0x10) Result(((Result (*)(u64))v3)(v0));
-        u64 v4 = At<u64>(frame, 0x10);
-        u64 v5 = At<u64>(frame, 0x18);
-        At<u64>(frame, 0x10) = 0;
-        At<u64>(frame, 0x18) = v1;
-        m11 = v4;
-        m10 = v5;
+        pA = nullptr;  // warm 2
+        oA = &gEmptyKeyedObject;  // warm 2
     }
-    ADD_REF_COUNT(v1);
-    u64 v6 = a1->mUnk08;
-    u64 m52;
-    if (v6 == m11) {
-        m52 = m10;
+    gEmptyKeyedObject.AddRef();
+    if (out->mA.mPtr != pA) {
+        if (__atomic_sub_fetch(&out->mA.mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+            out->mA.mOwner->Destroy();  // warm 8
+        out->mA.mPtr = pA;
+        out->mA.mOwner = oA;
+        oA = &gEmptyKeyedObject;
+        oA->AddRef();
+    }
+    if (__atomic_sub_fetch(&oA->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        oA->Destroy();  // warm 7
+    if (a) {
+        if (__atomic_sub_fetch(&tA->mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+            tA->mOwner->Destroy();  // warm 1
+    }
+
+    alignas(8) u8 bufB[16];
+    TKeyedPtr<KeyedItem913930>* tB = (TKeyedPtr<KeyedItem913930>*)bufB;
+    KeyedSource913930* b = self->mB;
+    KeyedItemBase913930* pB;
+    RefCounted* oB;
+    if (b) {
+        new (tB) TKeyedPtr<KeyedItem913930>(b->Get());
+        pB = tB->mPtr;
+        oB = tB->mOwner;
+        tB->mPtr = nullptr;
+        tB->mOwner = &gEmptyKeyedObject;
     } else {
-        u64 v7 = a1->mUnk10;
-        if ((s32)DROP_REF_COUNT(v7) <= 0) {
-            u64 v8 = a1->mUnk10;  // cold
-            ((void (*)(u64))VtableEntry(v8, 0x8))(v8);  // cold
-        }
-        a1->mUnk08 = m11;
-        a1->mUnk10 = m10;
-        ADD_REF_COUNT(v1);
-        m52 = v1;
+        pB = nullptr;  // warm 1
+        oB = &gEmptyKeyedObject;  // warm 1
     }
-    if ((s32)DROP_REF_COUNT(m52) <= 0) {
-        u8* v11 = At<u8*>(m52, 0);  // cold
-        ((void (*)(u64))At<u64>(v11, 0x8))(m52);  // cold
+    gEmptyKeyedObject.AddRef();
+    if (out->mB.mPtr != pB) {
+        if (__atomic_sub_fetch(&out->mB.mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+            out->mB.mOwner->Destroy();  // warm 6
+        out->mB.mPtr = pB;
+        out->mB.mOwner = oB;
+        oB = &gEmptyKeyedObject;
+        oB->AddRef();
     }
-    if (v0 != 0) {
-        if ((s32)DROP_REF_COUNT(At<u64>(frame, 0x18)) <= 0) {
-            u64 v14 = At<u64>(frame, 0x18);  // cold
-            u8* v15 = At<u8*>(v14, 0);  // cold
-            ((void (*)(u64))At<u64>(v15, 0x8))(v14);  // cold
-        }
-    }
-    u64 v17 = self->mUnk18;
-    u64 v18 = (u64)Got_7101822E08;
-    u64 m130;
-    u64 m129;
-    if (v17 == 0) {
-        m130 = 0;  // cold
-        m129 = v18;  // cold
-    } else {
-        u8* v19 = At<u8*>(v17, 0);
-        new (frame) Result(((Result (*)(u64))At<u64>(v19, 0x20))(v17));
-        u64 v21 = At<u64>(frame, 0);
-        u64 v22 = At<u64>(frame, 0x8);
-        At<u64>(frame, 0) = 0;
-        At<u64>(frame, 0x8) = v18;
-        m130 = v21;
-        m129 = v22;
-    }
-    ADD_REF_COUNT(v18);
-    u64 v23 = a1->mUnk18;
-    u64 m173;
-    if (v23 == m130) {
-        m173 = m129;
-    } else {
-        if ((s32)DROP_REF_COUNT(a1->mUnk20) <= 0) {
-            u64 v25 = a1->mUnk20;  // cold
-            u64 v27 = (u64)VtableEntry(v25, 0x8);  // cold
-            ((void (*)(u64))v27)(v25);  // cold
-        }
-        a1->mUnk18 = m130;
-        a1->mUnk20 = m129;
-        ADD_REF_COUNT(v18);
-        m173 = v18;
-    }
-    if ((s32)DROP_REF_COUNT(m173) <= 0) {
-        ((void (*)(u64))VtableEntry(m173, 0x8))(m173);  // cold
-    }
-    if (v17 != 0) {
-        if ((s32)DROP_REF_COUNT(At<u64>(frame, 0x8)) <= 0) {
-            u64 v31 = At<u64>(frame, 0x8);  // cold
-            ((void (*)(u64))VtableEntry(v31, 0x8))(v31);  // cold
-        }
+    if (__atomic_sub_fetch(&oB->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        oB->Destroy();  // warm 5
+    if (b) {
+        if (__atomic_sub_fetch(&tB->mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+            tB->mOwner->Destroy();  // cold
     }
 }

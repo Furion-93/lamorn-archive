@@ -5,7 +5,7 @@
 // is kept with what Fn_71007BBD5C decides about it. The TargetFinder next to the player gets a new frame: the owner's
 // matrix, or the one of the object linked to the owner (Get2211AC), flattened to its forward direction and turned about
 // y by the owner's aim angle (Get38C660) - unless the 0xD77368BB component is idle or the turn is off, which clears the
-// frame. Then either Fn_710038C370 runs, or with a tracked object its offset point (LinkedOffset38CE48) is kept and
+// frame. Then either Fn_710038C370 runs, or with a tracked object its offset point (LinkedOffset) is kept and
 // Fn_710038CD9C runs. What is not named above is a guess. Status M: equiv --real --no-step-in over
 // tools/synth/AimLinked38BB24.py: REAL-EQUAL in 64 states, 99 % / 99 % covered. Mutants: 8 different, 12 inconclusive
 // (mostly other call sequences, rated weak), 3 executed ones missed. 0x808 vs 0x84C bytes.
@@ -140,9 +140,9 @@ Matrix GetFrame(EntityBase* e, EntityWorld* world) __asm__("_Z9Get2211ACP9Obj221
 void UpdateFree(BikeBoost* self, EntityWorld* world) __asm__("Fn_710038C370");
 void UpdateTracked(BikeBoost* self, EntityWorld* world) __asm__("Fn_710038CD9C");
 EntityBase* CastTracked(EntityBase* e) __asm__("Fn_71007FCCD8");
-struct Owner38CE48;
-struct World38CE48;
-AudioVec3 LinkedOffset38CE48(Owner38CE48* self, World38CE48* world, u32 index, f32 t) __asm__("fn_710038CE48");
+struct Owner;
+struct World;
+AudioVec3 LinkedOffset(Owner* self, World* world, u32 index, f32 t) __asm__("fn_710038CE48");
 
 extern const u32 kInvalidHandle __asm__("kParamDefault");  // 0x71013CE3C0
 
@@ -173,10 +173,10 @@ extern const u32 kInvalidHandle __asm__("kParamDefault");  // 0x71013CE3C0
 // the first object of the class kTargetFinderClass linked to `self` under the aim link kind
 [[gnu::always_inline]] inline EntityBase* FindFirstLinkedFinder(EntityWorld* world, void* self, u8* entity) {
     LinkQuery q;
-    q.mObjects = (u8*)world + 0x38;
+    q.mObjects = world->mObjectTable;
     q.mList = (LinkList*)(entity + 0x40);
     q.mSelf = self;
-    q.mObjects2 = (u8*)world + 0x38;
+    q.mObjects2 = world->mObjectTable;
     q.mKind = gAimLinkKind;
     q.mUnk28 = 0;
     q.mType = kTargetFinderClass;
@@ -316,7 +316,7 @@ void UpdateBikeBoost(BikeBoost* self, EntityWorld* world, f32 dt) {
         return UpdateFree(self, world);
     EntityBase* tracked = CastTracked(FindAlive(world, self->mTracked));
     if (tracked && (tracked->mFlags & 0xF8) == 0xD8) {
-        self->mTrackPos = LinkedOffset38CE48((Owner38CE48*)tracked, (World38CE48*)world, 0xFFFFFFFF, offset);
+        self->mTrackPos = LinkedOffset((Owner*)tracked, (World*)world, 0xFFFFFFFF, offset);
         if (!self->mTracking)
             self->mTracking = true;
     } else {

@@ -19,12 +19,12 @@ void ReserveAppResUnk90s83BE68(AppResUnk90Array* a, u64 count) {  // hot 100000
         AppResUnk90* dst = data;  // cold
 #pragma nounroll
         for (AppResUnk90 *src = old, *end = old + a->mCount; src != end; ++src, ++dst) {  // cold
-            void* p = src->mUnk00;  // warm 2
-            src->mUnk00 = nullptr;  // warm 2
-            dst->mUnk00 = p;  // warm 2
-            u8 f = src->mUnk08;  // warm 2
-            src->mUnk08 = 0;  // warm 2
-            dst->mUnk08 = f;  // warm 2
+            void* object = src->mObj;  // warm 2
+            src->mObj = nullptr;  // warm 2
+            dst->mObj = object;  // warm 2
+            u8 isLocked = src->mLocked;  // warm 2
+            src->mLocked = 0;  // warm 2
+            dst->mLocked = isLocked;  // warm 2
         }
         old = a->mItems;  // cold
         if (a->mCount != 0) {  // cold

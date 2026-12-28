@@ -5,39 +5,8 @@
 // vertices is made once. Names are guesses, except for NParticleSceneNode::SSortedParticleListItem.
 #include "effect/ParticleRenderState.h"
 #include "memory/Alloc.h"
+#include "render/GpuArena.h"
 #include "util/Heap.h"
-
-// --- memory of the GPU (render/GpuArena99C8A0.cpp) ---
-
-struct GpuRegion {
-    u8* mHeap;  // 0x00
-    u8 _08[8];
-    u32 mLock;  // 0x10, 2: full
-    u8 _14[0x14];
-    u8* mBase;  // 0x28
-    u8 _30[0x10];
-    u32 mLimit;  // 0x40
-    u32 mUsed;   // 0x44
-    u8 _48[0x20];
-};
-static_assert(sizeof(GpuRegion) == 0x68);
-
-struct GpuArenas {
-    u32 mCount;
-    GpuRegion mShared[32];  // 0x08
-};
-extern ENGINE_API GpuArenas gGpuArenas __asm__("g_710182D6A0");  // 0x710182D6A0
-
-struct GpuMemory {
-    u32 mId;      // 0x00
-    u32 mOffset;  // 0x04, in the page
-    u64 mSize;    // 0x08
-    u8* mPtr;     // 0x10
-};
-
-static constexpr u32 kPageSize = 0x200000;
-
-void GrowRegion(void* owner, u8** heap, u32 size) __asm__("Fn_710099CBF0");
 
 // --- the layout of the vertices ---
 
@@ -226,35 +195,36 @@ INLINE void MakeLayout(SpriteNode* self) {
 
 // Memory in the first region that is free and has room, never across a page. False without memory.
 INLINE bool AllocVertices(SpriteNode* self, void* owner, u32 size) {
-    if (size != 0 && size <= kPageSize) {
+    if (size != 0 && size <= kGpuPageSize) {
         u32 count = gGpuArenas.mCount;
         for (u64 i = 0; i < count; i++) {
             GpuRegion* region = &gGpuArenas.mShared[i];
-            u32 expected = 0;
-            if (!__atomic_compare_exchange_n(&region->mLock, &expected, 1, false, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST))
+            u32 expected = GpuRegion::kFree;
+            if (!__atomic_compare_exchange_n(&region->mLock, &expected, GpuRegion::kLocked, false, __ATOMIC_SEQ_CST,
+                                             __ATOMIC_SEQ_CST))
                 continue;
             u32 used = region->mUsed;
             u32 at = (used + 7) & ~7u;
-            u32 next = ((used | (kPageSize - 8)) + 8) & ~(kPageSize - 1);
-            bool fits = at + size <= (used & ~(kPageSize - 1)) + kPageSize;
+            u32 next = ((used | (kGpuPageSize - 8)) + 8) & ~(kGpuPageSize - 1);
+            bool fits = at + size <= (used & ~(kGpuPageSize - 1)) + kGpuPageSize;
             u32 start = fits ? at : next;
             u32 end = fits ? at + size : next + size;
-            if (end > region->mLimit + kPageSize) {
-                __atomic_store_n(&region->mLock, size <= 0x400 ? 2 : 0, __ATOMIC_SEQ_CST);
+            if (end > region->mLimit + kGpuPageSize) {
+                __atomic_store_n(&region->mLock, size <= 0x400 ? GpuRegion::kFull : GpuRegion::kFree, __ATOMIC_SEQ_CST);
                 continue;
             }
             region = &gGpuArenas.mShared[(u32)i];
-            if (region->mHeap == nullptr)
-                GrowRegion(owner, &region->mHeap, kPageSize);
+            if (region->mMemory.mPtr == nullptr)
+                GrowRegion(owner, &region->mMemory, kGpuPageSize);
             u8* base = region->mBase;
             region->mUsed = start + size;
-            __atomic_store_n(&region->mLock, 0, __ATOMIC_SEQ_CST);
-            u32 offset = start & (kPageSize - 8);
-            self->mMemory = {(u32)i & 0x7FF, offset, size, base + offset};
+            __atomic_store_n(&region->mLock, GpuRegion::kFree, __ATOMIC_SEQ_CST);
+            u32 offset = start & (kGpuPageSize - 8);
+            self->mMemory = {(u32)i & GpuMemoryId::kRegionMask, offset, size, base + offset};
             return base != nullptr;
         }
     }
-    self->mMemory = {0xFFFFFFFF, 0, 0, nullptr};
+    self->mMemory = {GpuMemoryId::kNone, 0, 0, nullptr};
     return false;
 }
 

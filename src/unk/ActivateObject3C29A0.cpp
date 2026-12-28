@@ -3,7 +3,7 @@
 // ((flags & 0xF8) == 0xD8) flips.
 #include "types.h"
 
-struct ActivatableObject3C29A0 {
+struct ActivatableObject {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
@@ -15,15 +15,16 @@ struct ActivatableObject3C29A0 {
     u8 unk08[0x14];
     u8 mFlags;  // 0x1C
     u8 unk1D[3];
-    ActivatableObject3C29A0* mParent;  // 0x20
+    ActivatableObject* mParent;  // 0x20
 
     bool IsActive() const { return (mFlags & 0xF8) == 0xD8; }
 };
 
-void ActivateObject3C29A0(ActivatableObject3C29A0* self, void* arg, void* msg);  // 0x71003C29A0
+void ActivateObject(ActivatableObject* self, void* arg, void* msg)
+    __asm__("_Z20ActivateObject3C29A0P23ActivatableObject3C29A0PvS1_");  // 0x71003C29A0
 
 // 0x71003C29A0
-void ActivateObject3C29A0(ActivatableObject3C29A0* self, void* arg, void* msg) {
+void ActivateObject(ActivatableObject* self, void* arg, void* msg) {
     bool wasActive = self->IsActive();
     self->mFlags |= 8;
     if (self->mParent == self)

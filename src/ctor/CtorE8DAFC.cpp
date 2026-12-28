@@ -1,9 +1,8 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
 #include "util/RawMemory.h"
+#include "util/HeapOwner.h"
 
-extern u8 G_710182C348[] __asm__("g_710182C348") __attribute__((aligned(8)));
-extern u8 G_710182C368[] __asm__("g_710182C368") __attribute__((aligned(8)));
 void Fn_7100699BF4(void*, u64) __asm__("Fn_7100699BF4");
 
 struct ObjE8DAFC {
@@ -20,7 +19,7 @@ struct ObjE8DAFC {
 u64 GetE8DAFC(ObjE8DAFC* self);
 
 // 0x7100E8DAFC
-u64 GetE8DAFC(ObjE8DAFC* self) {
+u64 GetE8DAFC(ObjE8DAFC* self) {  // hot
     u32 v0 = self->mUnk700;
     if (v0 != 0) {
         u64 v1 = self->mUnk708;
@@ -31,46 +30,35 @@ u64 GetE8DAFC(ObjE8DAFC* self) {
         }
     }
     u64 v4 = self->mUnk6E0;
-    if ((s32)DROP_REF_COUNT(v4) <= 0) {
-        u64 v5 = self->mUnk6E0;  // cold
-        u64 v6 = At<u64>(v5, 0);  // cold
-        u64 v7 = At<u64>(v6, 0x8);  // cold
-        ((void (*)(u64))v7)(v5);  // cold
+    if ((s32)DROP_REF_COUNT(v4) <= 0) {  // count 100000
+        u64 v5 = self->mUnk6E0;  // count 191
+        u64 v6 = At<u64>(v5, 0);  // count 191
+        u64 v7 = At<u64>(v6, 0x8);  // count 191
+        ((void (*)(u64))v7)(v5);  // count 191
     }
-    u64 v8 = self->mUnk6C0;
-    u64 m31;
-    if (v8 != 0) {
-        u64 v9 = At<u64>(G_710182C348, 0);  // warm 1
-        u8* v10 = At<u8*>(G_710182C348, 0x10);  // warm 1
-        u64 t7 = (u64)(v10) + (((v8 - v9) >> 17) & 0x7FFFFFFFFFF8ull);  // warm 1
-        u64 v11 = At<u64>(t7, 0);  // warm 1
-        u64 v12 = At<u64>(G_710182C368, 0);  // warm 1
-        u64 t8 = (v11 == 0) ? v12 : v11;  // warm 1
-        u64 m25;  // warm 1
-        if (t8 == 0) {  // warm 1
-            m25 = v8;  // warm 1
+    u64 v8 = self->mUnk6C0;  // count 100000
+    u64 m31;  // count 100000
+    if (v8 != 0) {  // count 100000
+        u64 t8 = (u64)HeapOwner((void*)v8);  // count 197
+        u64 m25;  // count 197
+        if (t8 == 0) {  // count 197
+            m25 = v8;
         } else {
-            u64 v13 = At<u64>(t8, 0);  // warm 1
-            u64 v14 = At<u64>(v13, 0x30);  // warm 1
-            Pair2 p2 = ((Pair2 (*)(u64, u64))v14)(t8, v8);  // warm 1
-            u64 r2 = p2.x;  // warm 1
-            m25 = p2.y;  // warm 1
+            u64 v13 = At<u64>(t8, 0);  // count 194
+            u64 v14 = At<u64>(v13, 0x30);  // count 194
+            Pair2 p2 = ((Pair2 (*)(u64, u64))v14)(t8, v8);  // count 194
+            m25 = p2.y;
         }
-        m31 = m25;  // warm 1
+        m31 = m25;
     } else {
         m31 = v8;
     }
-    Fn_7100699BF4(self, m31);
-    u64 v15 = At<u64>(G_710182C348, 0);
-    u8* v16 = At<u8*>(G_710182C348, 0x10);
-    u64 t12 = (u64)(v16) + ((((u64)self - v15) >> 17) & 0x7FFFFFFFFFF8ull);
-    u64 v17 = At<u64>(t12, 0);
-    u64 v18 = At<u64>(G_710182C368, 0);
-    u64 t13 = (v17 == 0) ? v18 : v17;
-    if (t13 == 0) {
-        return t13;  // warm 1
+    Fn_7100699BF4(self, m31);  // count 100000
+    u64 t13 = (u64)HeapOwner((void*)(u64)self);  // count 100000
+    if (t13 == 0) {  // count 100000
+        return t13;
     }
-    u64 v19 = At<u64>(t13, 0);
-    u64 v20 = At<u64>(v19, 0x30);
-    return ((u64 (*)(u64, void*, u64))v20)(t13, self, v20);
+    u64 v19 = At<u64>(t13, 0);  // count 100000
+    u64 v20 = At<u64>(v19, 0x30);  // count 100000
+    return ((u64 (*)(u64, void*, u64))v20)(t13, self, v20);  // count 100000
 }

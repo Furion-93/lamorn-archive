@@ -4,7 +4,7 @@
 // 0x90. Always true. Names are guesses.
 #include "types.h"
 
-struct RefObj6EF6F8 {
+struct RefObj {
     virtual void Unk00();
     virtual void Destroy();  // 0x08
     s32 mRefCount;           // 0x08
@@ -12,17 +12,17 @@ struct RefObj6EF6F8 {
 };
 
 // a non-atomic intrusive reference
-struct Ref6EF6F8 {
-    RefObj6EF6F8* mPtr;
-    ~Ref6EF6F8() {
+struct Ref {
+    RefObj* mPtr;
+    ~Ref() {
         if (mPtr && --mPtr->mRefCount <= 0)
             mPtr->Destroy();  // cold
     }
 };
 
-Ref6EF6F8 Derive6EF6F8(RefObj6EF6F8* node) __asm__("Fn_71006EF83C");
+Ref Derive(RefObj* node) __asm__("Fn_71006EF83C");
 
-struct Item6EF6F8 {
+struct Item {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
@@ -38,26 +38,26 @@ struct Item6EF6F8 {
     virtual void Unk60();
     virtual void Unk68();
     virtual void Unk70();
-    virtual Item6EF6F8* Map(void* a1, RefObj6EF6F8* node);  // 0x78
+    virtual Item* Map(void* a1, RefObj* node);  // 0x78
 };
 
-struct Request6EF6F8;
-struct Provider6EF6F8 {
+struct Request;
+struct Provider {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
-    virtual Item6EF6F8* Find(void* a1, Request6EF6F8* request);  // 0x18
+    virtual Item* Find(void* a1, Request* request);  // 0x18
 };
 
-struct Owner6EF6F8;
-struct Request6EF6F8 {
+struct Owner;
+struct Request {
     u8 unk00[0x28];
-    Provider6EF6F8* mProvider;  // 0x28
-    Owner6EF6F8* mOwner;        // 0x30
-    RefObj6EF6F8* mNode;        // 0x38
+    Provider* mProvider;  // 0x28
+    Owner* mOwner;        // 0x30
+    RefObj* mNode;        // 0x38
 };
 
-struct Owner6EF6F8 {
+struct Owner {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
@@ -76,32 +76,35 @@ struct Owner6EF6F8 {
     virtual void Unk78();
     virtual void Unk80();
     virtual void Unk88();
-    virtual void Apply(void* a1, Item6EF6F8* item);  // 0x90
+    virtual void Apply(void* a1, Item* item);  // 0x90
 
     u8 unk08[0x18];
-    RefObj6EF6F8* mNode;  // 0x20
+    RefObj* mNode;   // 0x20
     u8 unk28[2];
-    bool mMapItems;       // 0x2A
+    bool mMapItems;  // 0x2A
 };
 
-u64 Prepare6EF6F8(Owner6EF6F8* self, void* a1, RefObj6EF6F8* value) __asm__("Fn_71002AC260");
+u64 Prepare(Owner* self, void* a1, RefObj* value) __asm__("Fn_71002AC260");
+
+bool Resolve(Owner* self, void* a1, Request* request)
+    __asm__("_Z13Resolve6EF6F8P11Owner6EF6F8PvP13Request6EF6F8");
 
 // M: block layout (the held node and the mapping are laid out in source order); harness: 81 of
 // 81 instructions, no difference; tools/synth/Resolve6EF6F8.py REAL-EQUAL 100 % / 98 %, breaks (kind test,
 // map condition, reference count) caught
 // 0x71006EF6F8
-bool Resolve6EF6F8(Owner6EF6F8* self, void* a1, Request6EF6F8* request) {  // hot
-    Ref6EF6F8 held = {nullptr};
-    RefObj6EF6F8* node = self->mNode;
+bool Resolve(Owner* self, void* a1, Request* request) {  // hot
+    Ref held = {nullptr};
+    RefObj* node = self->mNode;
     if (node && node->mBits >> 28 == 5) {
         node->mRefCount++;  // cold
         held.mPtr = node;  // cold
-        Ref6EF6F8 value = Derive6EF6F8(node);  // cold
-        Prepare6EF6F8(self, a1, value.mPtr);  // cold
+        Ref value = Derive(node);  // cold
+        Prepare(self, a1, value.mPtr);  // cold
     }
     request->mOwner = self;
     request->mNode = self->mNode;
-    Item6EF6F8* item = request->mProvider->Find(a1, request);
+    Item* item = request->mProvider->Find(a1, request);
     if (item) {
         if (self->mMapItems && (held.mPtr || !self->mNode))
             item = item->Map(a1, held.mPtr);  // warm

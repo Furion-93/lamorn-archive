@@ -4,24 +4,25 @@
 // Status M: equiv no difference; the order of the case blocks and of two products differs.
 #include "math/Transform.h"
 
-struct Vec3f0E3204 {
+struct Vec3f {
     f32 x, y, z;
 };
 
-struct CachedMatrix0E3204 {
+struct CachedMatrix {
     Matrix34 mMatrix;  // 0x00
     bool mValid;       // 0x30
 };
 
-struct Rotation0E3204 {
+struct Rotation {
     u8 mUnk00[0x50];
     f32 mRot[4];  // 0x50, w x y z
 };
 
-Vec3f0E3204 RotationAxis0E3204(const CachedMatrix0E3204* cache, const Rotation0E3204* rot, s8 axis);  // 0x71000E3204
+Vec3f RotationAxis(const CachedMatrix* cache, const Rotation* rot, s8 axis)
+    __asm__("_Z18RotationAxis0E3204PK18CachedMatrix0E3204PK14Rotation0E3204a");  // 0x71000E3204
 
 // 0x71000E3204
-Vec3f0E3204 RotationAxis0E3204(const CachedMatrix0E3204* cache, const Rotation0E3204* rot, s8 axis) {  // hot
+Vec3f RotationAxis(const CachedMatrix* cache, const Rotation* rot, s8 axis) {  // hot
     f32 m[3][3];
     if (!cache->mValid) {
         f32 w = rot->mRot[0], x = rot->mRot[1], y = rot->mRot[2], z = rot->mRot[3];

@@ -1,95 +1,78 @@
 // Property block loader (u16 count, then id, size, value; unknown ids are skipped), written by
 // tools/gen_props.py. Names are guesses.
-#include "stream/ReadHot.h"
+#include "stream/PropertyCurve.h"
 
-struct LooseDataScope;
-void Fn_71001E2C20(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71001E2C20");
 u32 Fn_7100985130(CInputStream& in) __asm__("Fn_7100985130");
-void Fn_ReadIdGuid16D604(void* out, CInputStream& in) __asm__("_Z16ReadIdGuid16D604P12IdGuid16D604R12CInputStream");
-void Fn_ReadProperty(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("_Z12ReadPropertyPfR12CInputStreamRK14LooseDataScope");
-
-struct Blob1 {
-    u8 mData[1];
-};
-struct Blob4 {
-    u8 mData[4];
-};
-struct Blob20 {
-    u8 mData[20];
-};
-struct Blob48 {
-    u8 mData[48];
-};
 
 struct Props984E2C {
-    u8 mPadUnk00[0x8];
-    Blob20 mUnk08;  // 0x08
-    u8 mPadUnk1C[0x4];
-    Blob48 mUnk20;  // 0x20
-    Blob48 mUnk50;  // 0x50
-    Blob48 mUnk80;  // 0x80
-    Blob48 mUnkB0;  // 0xB0
-    Blob48 mUnkE0;  // 0xE0
-    u32 mUnk110;  // 0x110
-    Blob4 mUnk114;  // 0x114
-    Blob4 mUnk118;  // 0x118
-    Blob4 mUnk11C;  // 0x11C
-    Blob4 mUnk120;  // 0x120
-    Blob4 mUnk124;  // 0x124
-    Blob1 mUnk128;  // 0x128
+    u8 _00[0x8];
+    IdAndGuid mEnumSlot;                  // 0x08
+    u8 _1C[0x4];
+    StreamCurve mPanCurveHigh;            // 0x20
+    StreamCurve mPanCurveLow;             // 0x50
+    StreamCurve mPanFloorByDistanceHigh;  // 0x80
+    StreamCurve mPanFloorByDistanceLow;   // 0xB0
+    StreamCurve mUnusedList224;           // 0xE0
+    u32 mUnk110;                          // 0x110
+    f32 mUnk114;                          // 0x114
+    f32 mControllerScaleA;                // 0x118
+    f32 mUnk11C;                          // 0x11C
+    f32 mUnused288;                       // 0x120
+    f32 mUnused292;                       // 0x124
+    f32 mUnk128;                          // 0x128
 };
 
-void Fn_7100984E2C(Props984E2C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100984E2C");
+void ReadProps984E2C(Props984E2C* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100984E2C");
 
 // 0x7100984E2C
-void Fn_7100984E2C(Props984E2C* p, CInputStream& in, const LooseDataScope& scope) {
+void ReadProps984E2C(Props984E2C* p, CInputStream& in, const LooseDataScope& scope) {
 #pragma nounroll
     for (u32 count = in.ReadShort(); count != 0; count--) {
         u32 id = ReadLongHot(in);
         u16 size = ReadShortHot(in);
         switch (id) {
-        case 0x4A1FE448:
-            Fn_71001E2C20(&p->mUnkB0, in, scope);
+        case 0x4A1FE448:  // RumbleConfig.PanFloorByDistanceLow
+            ReadCurveInto(&p->mPanFloorByDistanceLow, in, scope);
             break;
-        case 0xF6C32FF0:
-            Fn_ReadProperty(&p->mUnk120, in, scope);
+        case 0xF6C32FF0:  // RumbleConfig.Unused288
+            ReadFloat(&p->mUnused288, in, scope);
             break;
-        case 0x0A344180:
-            Fn_71001E2C20(&p->mUnk80, in, scope);
+        case 0x0A344180:  // RumbleConfig.PanFloorByDistanceHigh
+            ReadCurveInto(&p->mPanFloorByDistanceHigh, in, scope);
             break;
-        case 0xC3C4F078:
-            Fn_71001E2C20(&p->mUnk50, in, scope);
+        case 0xC3C4F078:  // RumbleConfig.PanCurveLow
+            ReadCurveInto(&p->mPanCurveLow, in, scope);
             break;
-        case 0xF8FA1D59:
-            Fn_71001E2C20(&p->mUnk20, in, scope);
+        case 0xF8FA1D59:  // RumbleConfig.PanCurveHigh
+            ReadCurveInto(&p->mPanCurveHigh, in, scope);
             break;
-        case 0x337932C7:
+        case 0x337932C7:  // 1f0afab0.EnumSlot
             {
-                Blob20 tmp;
-                Fn_ReadIdGuid16D604(&tmp, in);
-                p->mUnk08 = tmp;
+                IdAndGuid tmp;
+                ReadIdAndGuid(&tmp, in);
+                p->mEnumSlot = tmp;
             }
             break;
-        case 0x8D116B4A:
-            Fn_ReadProperty(&p->mUnk118, in, scope);
+        case 0x8D116B4A:  // RumbleConfig.ControllerScaleA
+            ReadFloat(&p->mControllerScaleA, in, scope);
             break;
         case 0x3936F378:
-            Fn_ReadProperty(&p->mUnk128, in, scope);
+            ReadFloat(&p->mUnk128, in, scope);
             break;
-        case 0xC9E63353:
-            Fn_71001E2C20(&p->mUnkE0, in, scope);
+        case 0xC9E63353:  // RumbleConfig.UnusedList224
+            ReadCurveInto(&p->mUnusedList224, in, scope);
             break;
-        case 0xF5D4C469:
-            Fn_ReadProperty(&p->mUnk124, in, scope);
+        case 0xF5D4C469:  // RumbleConfig.Unused292
+            ReadFloat(&p->mUnused292, in, scope);
             break;
         case 0x291D37CE:
             p->mUnk110 = Fn_7100985130(in);
             break;
         case 0xC805B515:
-            Fn_ReadProperty(&p->mUnk11C, in, scope);
+            ReadFloat(&p->mUnk11C, in, scope);
             break;
         case 0x02B86438:
-            Fn_ReadProperty(&p->mUnk114, in, scope);
+            ReadFloat(&p->mUnk114, in, scope);
             break;
         default:
             in.Skip(size);

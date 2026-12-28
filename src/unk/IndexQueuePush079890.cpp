@@ -21,7 +21,7 @@ struct IndexQueue079890 {
     void Push(u64 handle);  // 0x7100079890
 };
 
-static constexpr u32 kNone079890 = 0x18000;
+static constexpr u32 kNone = 0x18000;
 
 // 0x7100079890
 void IndexQueue079890::Push(u64 handle) {  // hot
@@ -43,12 +43,12 @@ void IndexQueue079890::Push(u64 handle) {  // hot
         }
     }
     u32* next = mNext;
-    if (next[handle & 0x1FFFF] == kNone079890) {
+    if (next[handle & 0x1FFFF] == kNone) {
       u32 id = (u32)handle & 0x1FFFF;
       if (mTail != id) {
-        if (mHead == kNone079890)
+        if (mHead == kNone)
             mHead = id;  // cold
-        if (mTail != kNone079890)
+        if (mTail != kNone)
             next[mTail] = id;
         mTail = id;
       }

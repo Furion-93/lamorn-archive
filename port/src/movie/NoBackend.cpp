@@ -1,6 +1,7 @@
 // Built without FFmpeg: every file is a video of one black picture and no sound, so the game goes on at
 // once. "Not supported" is no way out: the player (InitE6C6C0) asks for the track of the next sample and
 // uses the answer as an index unchecked, so there has to be a video track with at least one sample.
+#include "../audio/Music.h"
 #include "Backend.h"
 #include "port/Port.h"
 
@@ -90,3 +91,9 @@ std::unique_ptr<Codec> CreateCodec(DecoderType type, const MediaData&, Status* s
 }
 
 }  // namespace movie::host
+
+// the bike's radio (src/audio/Music.h): no files of the player
+namespace port {
+std::unique_ptr<Music> OpenMusicFile(const std::string&) { return nullptr; }
+bool ReadMusicTitle(const std::string&, std::string*) { return false; }
+}  // namespace port

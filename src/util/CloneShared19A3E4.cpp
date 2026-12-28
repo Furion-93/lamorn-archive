@@ -12,7 +12,7 @@ struct Arena19A3E4 {
     u64 mUsed;  // 0x18
 };
 
-[[gnu::always_inline]] inline void FreeBlock19A3E4(void* ptr) {
+[[gnu::always_inline]] inline void FreeBlock(void* ptr) {
     Allocator* owner = gHeapRegions.owners[((uintptr_t)ptr - gHeapRegions.base) >> 20];
     if (!owner)
         owner = gDefaultAllocator;
@@ -22,15 +22,15 @@ struct Arena19A3E4 {
 
 // {arena, owner, count, capacity, data}: the owner is the data block when the arena holds it
 template <class T>
-struct List19A3E4 {
+struct List {
     Arena19A3E4* mArena;  // 0x00
     void* mOwner;         // 0x08
     s32 mCount;           // 0x10
     u32 mCapacity;        // 0x14
     T* mData;             // 0x18
 
-    List19A3E4() : mArena(nullptr), mOwner(nullptr), mCount(0), mCapacity(0), mData(nullptr) {}
-    [[gnu::always_inline]] List19A3E4(Arena19A3E4* arena, const List19A3E4& other)
+    List() : mArena(nullptr), mOwner(nullptr), mCount(0), mCapacity(0), mData(nullptr) {}
+    [[gnu::always_inline]] List(Arena19A3E4* arena, const List& other)
         : mArena(arena), mOwner(nullptr) {
         s32 n = other.mCount;
         T* src = other.mData;
@@ -55,13 +55,13 @@ struct List19A3E4 {
                 new (dst) T(*src);
         }
     }
-    [[gnu::always_inline]] ~List19A3E4() {
+    [[gnu::always_inline]] ~List() {
         for (T *it = mData, *end = mData + mCount; it != end; ++it)
             it->~T();
         if (mData && mOwner != mData)
-            FreeBlock19A3E4(mData);
+            FreeBlock(mData);
     }
-    [[gnu::always_inline]] List19A3E4& operator=(List19A3E4&& src) {
+    [[gnu::always_inline]] List& operator=(List&& src) {
         if (this == &src)
             return *this;
         T* data = mData;
@@ -72,7 +72,7 @@ struct List19A3E4 {
         }
         mCount = 0;
         if (data && mOwner != data)
-            FreeBlock19A3E4(data);
+            FreeBlock(data);
         mArena = src.mArena;
         mOwner = nullptr;
         void* owner = src.mOwner;
@@ -94,32 +94,32 @@ struct List19A3E4 {
     }
 };
 
-struct Record19A3E4 {
+struct Record {
     KeyRef38A440 mKey;                   // 0x00
     Guid38A440 mId = kNullGuid38A440;    // 0x10
-    List19A3E4<ElemA38A440> mFirst;   // 0x20
-    List19A3E4<ElemB38A440> mSecond;  // 0x40
+    List<ElemA38A440> mFirst;   // 0x20
+    List<ElemB38A440> mSecond;  // 0x40
 };
-static_assert(sizeof(Record19A3E4) == 0x60);
+static_assert(sizeof(Record) == 0x60);
 
-struct Ref19A3E4 {
-    ~Ref19A3E4();  // never runs here: makes the result be returned in memory
+struct Ref {
+    ~Ref();  // never runs here: makes the result be returned in memory
     bool mOwned;             // 0x00
-    Record19A3E4* mRecord;   // 0x08
+    Record* mRecord;   // 0x08
 };
 
-Ref19A3E4 CloneShared19A3E4(const Record19A3E4* src, const KeyRef38A440* key) __asm__("fn_710019A3E4");  // 0x710019A3E4
+Ref CloneShared(const Record* src, const KeyRef38A440* key) __asm__("fn_710019A3E4");  // 0x710019A3E4
 
 // 0x710019A3E4
-Ref19A3E4 CloneShared19A3E4(const Record19A3E4* src, const KeyRef38A440* key) {
-    Ref19A3E4 ref;
+Ref CloneShared(const Record* src, const KeyRef38A440* key) {
+    Ref ref;
     __asm__("" ::"r"(&ref));
-    ref.mRecord = new ("NA(0)", nullptr) Record19A3E4;
+    ref.mRecord = new ("NA(0)", nullptr) Record;
     ref.mOwned = true;
     ref.mRecord->mKey = *key;
-    Record19A3E4* r = ref.mRecord;
+    Record* r = ref.mRecord;
     r->mId = src->mId;
-    r->mFirst = List19A3E4<ElemA38A440>((Arena19A3E4*)key->mKey, src->mFirst);
-    ref.mRecord->mSecond = List19A3E4<ElemB38A440>((Arena19A3E4*)key->mKey, src->mSecond);
+    r->mFirst = List<ElemA38A440>((Arena19A3E4*)key->mKey, src->mFirst);
+    ref.mRecord->mSecond = List<ElemB38A440>((Arena19A3E4*)key->mKey, src->mSecond);
     return ref;
 }

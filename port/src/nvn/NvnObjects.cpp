@@ -622,6 +622,7 @@ void nvnTexturePoolRegisterTexture(const NVNtexturePool* p, int id, const NVNtex
     TextureEntry e{t, v ? *TV(v) : TextureViewState{}, v != nullptr, t ? *TextureOf(t) : TextureState{}};
     (*table)[(size_t)id] = e;
     GlTextureRegistered(e.state);
+    RampSeen(e.state);
     capture::OnTexturePool(p);
 }
 void nvnTexturePoolRegisterImage(const NVNtexturePool* p, int id, const NVNtexture* t, const NVNtextureView* v) {

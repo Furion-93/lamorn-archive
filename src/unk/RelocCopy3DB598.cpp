@@ -3,21 +3,21 @@
 // 0x30-byte block. Names are guesses.
 #include "types.h"
 
-struct Block3DB598 {
+struct Block {
     u8 mBytes[0x30];
 };
 
-struct Pair3DB598 {
+struct Pair {
     u32 mA, mB;
 };
 
 struct Record3DB598 {
-    u64* mPtrs[4];         // 0x00
-    s32 mCount;            // 0x20
-    u64 mItems[2];         // 0x28
-    Block3DB598 mBlock;    // 0x38
-    bool mHasBlock;        // 0x68
-    Pair3DB598 mPair;      // 0x6C
+    u64* mPtrs[4];   // 0x00
+    s32 mCount;      // 0x20
+    u64 mItems[2];   // 0x28
+    Block mBlock;    // 0x38
+    bool mHasBlock;  // 0x68
+    Pair mPair;      // 0x6C
 
     Record3DB598(const Record3DB598& o);  // 0x71003DB598
 };
@@ -38,7 +38,7 @@ Record3DB598::Record3DB598(const Record3DB598& o) {
     mHasBlock = false;
     mPair = o.mPair;
     if (o.mHasBlock) {
-        __builtin_memmove(&mBlock, &o.mBlock, sizeof(Block3DB598));
+        __builtin_memmove(&mBlock, &o.mBlock, sizeof(Block));
         mHasBlock = true;
     }
     u32 k = 0;

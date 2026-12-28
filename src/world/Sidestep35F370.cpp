@@ -44,6 +44,12 @@ struct Params {
     }
 };
 
+// type 0x97EE0FEA
+struct MovingPart {
+    u8 _00[0x688];
+    Vec mVelocity;  // 0x688
+};
+
 bool Sidestep(EntityWorld* world, const Params* params, const Vec* origin, const Vec* dir,
               Vec* out) __asm__("_Z14Sidestep35F370P11EntityWorldPK12Params35F370PK9Vec35F370S6_PS4_");
 
@@ -51,9 +57,10 @@ bool Sidestep(EntityWorld* world, const Params* params, const Vec* origin, const
 bool Sidestep(EntityWorld* world, const Params* params, const Vec* origin, const Vec* dir, Vec* out) {
     f32 vx = 0.0f, vy = 0.0f, vz = 0.0f;
     if (EntityBase* e = FindTypedEntity(world, params->Get(0x97EE0FEA), 0x97EE0FEA)) {
-        vx = *(f32*)((u8*)e + 0x688);
-        vy = *(f32*)((u8*)e + 0x68C);
-        vz = *(f32*)((u8*)e + 0x690);
+        const Vec& velocity = ((MovingPart*)e)->mVelocity;
+        vx = velocity.x;
+        vy = velocity.y;
+        vz = velocity.z;
     }
     f32 dx = dir->x, dy = dir->y, dz = dir->z;
     f32 lenD = FastSqrt(dy * dy + dx * dx + dz * dz);

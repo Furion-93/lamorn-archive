@@ -4,7 +4,6 @@
 #include "stream/ReadHot.h"
 
 AllocSize Fn_71006FAA60(AllocSize* acc, CInputStream& in) __asm__("Fn_71006FAA60");
-AllocSize Fn_MeasureValueDescs(CInputStream& in) __asm__("_Z17MeasureValueDescsR12CInputStream");
 
 AllocSize MeasureProps6FA84C(CInputStream& in);
 
@@ -25,7 +24,7 @@ AllocSize MeasureProps6FA84C(CInputStream& in) {
             acc = Fn_71006FAA60(&acc, in);
             break;
         case 0xEF8DEFF3:
-            r = Fn_MeasureValueDescs(in);
+            r = MeasureCurve(in);
             sum.mAlign = acc.mAlign;
             if (r.mSize != 0) {
                 sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold

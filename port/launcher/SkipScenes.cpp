@@ -3,6 +3,7 @@
 // gates, shrines). Their data has the same signals in and out as that of all others, so the game ends them the same way.
 // All that look at the marks: Fn_710003A208 takes the button, Fn_7100602134 shows the prompt, Init147764 counts how long the scene
 // runs (the button works after 2 seconds) and Fn_710003D7A8 starts that count again at a cut, unless the scene is marked.
+// In a boss rush (BossRush.cpp) every scene is skipped by itself: the marks are the same, and the button is taken as pressed (Fn_71001103A4).
 // The camera has the mark "always" only while they run: nothing gets into the save.
 #include <chrono>
 #include <cstdint>
@@ -28,6 +29,9 @@ GAME u64 __real__Z10Init147764P9Obj147764Phf(u8* player, u8* world, float second
 GAME u64 __wrap__Z10Init147764P9Obj147764Phf(u8* player, u8* world, float seconds);
 GAME u64 __real_Fn_710003D7A8(u8* player, u8* world, u64 scene, u64 shot);
 GAME u64 __wrap_Fn_710003D7A8(u8* player, u8* world, u64 scene, u64 shot);
+GAME u64 __real_Fn_71001103A4(u8* input, const u8* action, u64 a2, u64 a3);  // is this action's button pressed
+GAME u64 __wrap_Fn_71001103A4(u8* input, const u8* action, u64 a2, u64 a3);
+bool mp4x_bossrush_skips();  // BossRush.cpp
 bool mp4x_scene_runs();  // for FreeGame.cpp: a cutscene is on the screen
 int mp4x_scene_steps(double* since);  // for FrameStep.cpp: steps a cutscene did since the last call, seconds since the first of them
 }
@@ -52,7 +56,9 @@ u8* Camera(u8* player) {
 std::chrono::steady_clock::time_point gScene{}, gFirstStep{};
 int gSteps = 0;
 
-bool On() { return port::settings::Value(port::settings::SkipScenes) != 0; }
+constexpr float kRunsFirst = 0.3f, kLongEnough = 1000;  // seconds a scene runs before it is skipped by itself; and what the game takes for more than its 2
+bool gPresses = false;  // the skip button, for the call that asks for it
+bool On() { return port::settings::Value(port::settings::SkipScenes) != 0 || mp4x_bossrush_skips(); }
 
 // End() instead of a destructor: cleanup code in a sysv_abi function does not assemble with MinGW's GCC 13 (.seh_handlerdata)
 class Always {
@@ -101,12 +107,18 @@ u64 __wrap_Fn_710003A208(u8* player, u8* world, u8* input) {
     u64 result;
     {
         Always always(world, camera);
+        const bool skips = !before && mp4x_bossrush_skips() && At<float>(player, kPlayerTime) >= kRunsFirst;
+        const float time = At<float>(player, kPlayerTime);
+        if (skips) gPresses = true, At<float>(player, kPlayerTime) = kLongEnough;
         result = __real_Fn_710003A208(player, world, input);
+        if (skips) gPresses = false, At<float>(player, kPlayerTime) = time;
         always.End();
     }
     if (!before && Asked(player)) port::Log("cutscene skipped (the game's own rule: %s)", Marks(camera));
     return result;
 }
+
+u64 __wrap_Fn_71001103A4(u8* input, const u8* action, u64 a2, u64 a3) { return gPresses ? 1 : __real_Fn_71001103A4(input, action, a2, a3); }
 
 void __wrap_Fn_7100602134(u8* player, u8* world, float seconds) {
     Always always(world, Camera(player));

@@ -5,16 +5,16 @@
 u32 Fn_7100C4FE20(CInputStream& in) __asm__("Fn_7100C4FE20");
 
 struct Props954FF8 {
-    u8 mPadUnk00[0x8];
-    u32 mUnk08;  // 0x08
-    u32 mUnk0C;  // 0x0C
+    u8 _00[0x8];
+    u32 mUnk08;   // 0x08
+    u32 mUnk0C;   // 0x0C
     bool mUnk10;  // 0x10
 };
 
-void Fn_7100954FF8(Props954FF8* p, CInputStream& in) __asm__("Fn_7100954FF8");
+void ReadProps954FF8(Props954FF8* p, CInputStream& in) __asm__("Fn_7100954FF8");
 
 // 0x7100954FF8
-[[gnu::cold]] void Fn_7100954FF8(Props954FF8* p, CInputStream& in) {
+[[gnu::cold]] void ReadProps954FF8(Props954FF8* p, CInputStream& in) {
 #pragma nounroll
     for (u32 count = in.ReadShortInline(); count != 0; count--) {  // inline ReadShortInline
         u32 id = ReadLongHot(in);

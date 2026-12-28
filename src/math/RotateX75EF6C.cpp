@@ -4,14 +4,14 @@
 extern "C" f32 sinf(f32);
 extern "C" f32 cosf(f32);
 
-struct Mat34_75EF6C {
+struct Mat34 {
     f32 m[3][4];
 };
 
-void RotateX75EF6C(Mat34_75EF6C* mat, const f32* angle);  // 0x710075EF6C
+void RotateX(Mat34* mat, const f32* angle) __asm__("_Z13RotateX75EF6CP12Mat34_75EF6CPKf");  // 0x710075EF6C
 
 // 0x710075EF6C
-void RotateX75EF6C(Mat34_75EF6C* mat, const f32* angle) {
+void RotateX(Mat34* mat, const f32* angle) {
     f32 s = sinf(*angle);
     f32 c = cosf(*angle);
     // the y and z columns as vectors; the products in this order give the original schedule

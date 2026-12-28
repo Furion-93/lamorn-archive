@@ -2,44 +2,44 @@
 // Names are guesses.
 #include "types.h"
 
-struct KeyObj50B01C {
+struct KeyObj {
     virtual void Unk00();
     virtual void Unk08();
     virtual u32 GetKey();  // 0x10
 };
 
-struct Entry50B01C {
-    u32 mId;               // 0x00
+struct Entry {
+    u32 mId;       // 0x00
     u8 _04[0x1C];
-    KeyObj50B01C* mObj;    // 0x20
+    KeyObj* mObj;  // 0x20
     u8 _28[0x18];
 };
 
-struct Table50B01C {
+struct Table {
     u8 _00[0x10];
-    s32 mCount;            // 0x10
-    Entry50B01C* mEntries; // 0x18
+    s32 mCount;       // 0x10
+    Entry* mEntries;  // 0x18
 };
 
-struct Query50B01C {
-    Table50B01C* mTable;   // 0x00
-    u32 mId;               // 0x08
-    u32 mKey;              // 0x0C
+struct Query {
+    Table* mTable;  // 0x00
+    u32 mId;        // 0x08
+    u32 mKey;       // 0x0C
 };
 
-struct Found50B01C {
-    Query50B01C* query;
-    Entry50B01C* entry;
+struct Found {
+    Query* query;
+    Entry* entry;
 };
 
-Found50B01C FindEntry50B01C(Query50B01C* q);  // 0x710050B01C
+Found FindEntry(Query* q) __asm__("_Z15FindEntry50B01CP11Query50B01C");  // 0x710050B01C
 
 // M: in the cold key loop the original places the found block before the loop latch
 // 0x710050B01C
-Found50B01C FindEntry50B01C(Query50B01C* q) {
-    Table50B01C* t = q->mTable;  // hot 1000000
-    Entry50B01C* it = t->mEntries;
-    Entry50B01C* end = it + t->mCount;
+Found FindEntry(Query* q) {
+    Table* t = q->mTable;  // hot 1000000
+    Entry* it = t->mEntries;
+    Entry* end = it + t->mCount;
     if (q->mId) {
         for (; it != end; ++it)
             if (q->mId == it->mId)

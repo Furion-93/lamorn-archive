@@ -9,46 +9,46 @@
 // (mSorted, binary search order, tail shrink) come out DIFFERENT.
 #include "util/SortKeyed451BA0.h"
 
-struct Less08DAC0 {
+struct Less {
     u8 mUnused;
 };
-void MergeNoBuffer451380(Key451BA0* fk, Rec451BA0* fv, Key451BA0* mk, Rec451BA0* mv, Key451BA0* lk, Rec451BA0* lv,
-                         s64 len1, s64 len2, Less08DAC0 less) __asm__("fn_710008DAC0");  // 0x710008DAC0
+void MergeNoBuffer(Key451BA0* fk, Rec451BA0* fv, Key451BA0* mk, Rec451BA0* mv, Key451BA0* lk, Rec451BA0* lv,
+                   s64 len1, s64 len2, Less less) __asm__("fn_710008DAC0");  // 0x710008DAC0
 void SortKeyed451BA0(Key451BA0* k, Rec451BA0* v, Key451BA0* ke, Rec451BA0* ve) __asm__("fn_7100451BA0");
 
-struct Entry451380 {
+struct Entry {
     u8 _00[0x10];
-    s32 mKeyCount;      // 0x10
+    s32 mKeyCount;     // 0x10
     u8 _14[4];
-    Key451BA0* mKeys;   // 0x18
-    s32 mRecCount;      // 0x20
+    Key451BA0* mKeys;  // 0x18
+    s32 mRecCount;     // 0x20
     u8 _24[4];
-    Rec451BA0* mRecs;   // 0x28
+    Rec451BA0* mRecs;  // 0x28
     u8 _30[8];
-    u64 mSorted;        // 0x38
+    u64 mSorted;       // 0x38
     u8 _40[0x168 - 0x40];
 };
-static_assert(sizeof(Entry451380) == 0x168);
+static_assert(sizeof(Entry) == 0x168);
 
-struct Self451380 {
+struct Self {
     u8 _00[0x30];
-    s32 mCount;               // 0x30
+    s32 mCount;         // 0x30
     u8 _34[4];
-    Entry451380 mEntries[1];  // 0x38
+    Entry mEntries[1];  // 0x38
 };
 
-[[gnu::always_inline]] static inline bool Equiv451380(const Key451BA0& a, const Key451BA0& b) {
+[[gnu::always_inline]] static inline bool Equiv(const Key451BA0& a, const Key451BA0& b) {
     return !KeyLess451BA0(a, b) && !KeyLess451BA0(b, a);
 }
 
 // std::unique over the zip range [first, last) (an element only moves when it has to): the new end
-[[gnu::always_inline]] static inline Zip451BA0 Unique451380(Zip451BA0 first, Zip451BA0 last) {
+[[gnu::always_inline]] static inline Zip451BA0 Unique(Zip451BA0 first, Zip451BA0 last) {
     if (first.k == last.k || first.v == last.v)
         return last;
     Zip451BA0 p = first;
     for (Zip451BA0 scan = first; scan.k + 1 != last.k && scan.v + 1 != last.v; scan = scan + 1) {
         Zip451BA0 next = scan + 1;
-        if (!Equiv451380(*p.k, *next.k)) {
+        if (!Equiv(*p.k, *next.k)) {
             bool same = p.k == scan.k || p.v == scan.v;
             p = p + 1;
             if (!same) {
@@ -61,7 +61,7 @@ struct Self451380 {
 }
 
 // cut both arrays at n (the cut records release their shared pointers)
-[[gnu::always_inline]] static inline void Cut451380(Entry451380* e, s64 n, Key451BA0* keysEnd, Rec451BA0* recsEnd) {
+[[gnu::always_inline]] static inline void Cut(Entry* e, s64 n, Key451BA0* keysEnd, Rec451BA0* recsEnd) {
     if (n != e->mKeyCount) {
         Key451BA0* to = e->mKeys + n;
         Key451BA0* end = e->mKeys + e->mKeyCount;
@@ -96,11 +96,11 @@ struct Self451380 {
     }
 }
 
-bool CommitMaps451380(Self451380* self) __asm__("_Z10Init451380P9Obj451380f");  // 0x7100451380
+bool CommitMaps(Self* self) __asm__("_Z10Init451380P9Obj451380f");  // 0x7100451380
 
 // 0x7100451380
-bool CommitMaps451380(Self451380* self) {
-    for (Entry451380 *e = self->mEntries, *last = e + self->mCount; e != last; e++) {
+bool CommitMaps(Self* self) {
+    for (Entry *e = self->mEntries, *last = e + self->mCount; e != last; e++) {
         s64 count = e->mKeyCount;
         if (count == 0 || e->mSorted == (u64)count)
             continue;
@@ -113,7 +113,7 @@ bool CommitMaps451380(Self451380* self) {
         s64 n;
         if (sorted == 0) {
             SortKeyed451BA0(keys, recs, keysEnd, recsEnd);
-            Zip451BA0 end = Unique451380(Zip451BA0{keys, recs}, Zip451BA0{keysEnd, recsEnd});
+            Zip451BA0 end = Unique(Zip451BA0{keys, recs}, Zip451BA0{keysEnd, recsEnd});
             n = end.k - keys;
         } else {
             // the tail without the keys the sorted part already has
@@ -144,11 +144,11 @@ bool CommitMaps451380(Self451380* self) {
             Zip451BA0 tail = {keys + sorted, recs + sorted};
             SortKeyed451BA0(tail.k, tail.v, end.k, end.v);
             if (tail.k != end.k)
-                end = Unique451380(tail, end);
-            MergeNoBuffer451380(keys, recs, tail.k, tail.v, end.k, end.v, sorted, end.k - tail.k, Less08DAC0{0});
+                end = Unique(tail, end);
+            MergeNoBuffer(keys, recs, tail.k, tail.v, end.k, end.v, sorted, end.k - tail.k, Less{0});
             n = end.k - keys;
         }
-        Cut451380(e, n, keysEnd, recsEnd);
+        Cut(e, n, keysEnd, recsEnd);
         e->mSorted = n;
     }
     return true;

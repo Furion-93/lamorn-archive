@@ -9,19 +9,12 @@ void Fn_7100429300(void* out, CInputStream& in, const LooseDataScope& scope) __a
 void Fn_71004295F0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71004295F0");
 void Fn_71004298E0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71004298E0");
 
-struct Blob1 {
-    u8 mData[1];
-};
-struct Blob16 {
-    u8 mData[16];
-};
-
 struct Props42896C {
-    Blob16 mUnk00;  // 0x00
-    Blob16 mUnk10;  // 0x10
-    Blob16 mUnk20;  // 0x20
-    Blob16 mUnk30;  // 0x30
-    Blob1 mUnk40;  // 0x40
+    u8 mUnk00[0x10];  // 0x00
+    u8 mUnk10[0x10];  // 0x10
+    u8 mUnk20[0x10];  // 0x20
+    u8 mUnk30[0x10];  // 0x30
+    u8 mUnk40[0x1];   // 0x40
 };
 
 void ReadProps42896C(Props42896C* p, CInputStream& in, const LooseDataScope& scope);

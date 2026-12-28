@@ -4,15 +4,12 @@
 
 struct LooseDataScope;
 u32 Fn_7100635510(CInputStream& in) __asm__("Fn_7100635510");
-void Fn_ReadProps6BD6D0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("_Z15ReadProps6BD6D0P11Props6BD6D0R12CInputStreamRK14LooseDataScope");
-
-struct Blob72 {
-    u8 mData[72];
-};
+void ReadProps6BD6D0(void* out, CInputStream& in, const LooseDataScope& scope)
+    __asm__("_Z15ReadProps6BD6D0P11Props6BD6D0R12CInputStreamRK14LooseDataScope");
 
 struct Props635300 {
-    Blob72 mUnk00;  // 0x00
-    u32 mUnk48;  // 0x48
+    u8 mUnk00[0x48];  // 0x00
+    u32 mUnk48;       // 0x48
 };
 
 void ReadProps635300(Props635300* p, CInputStream& in, const LooseDataScope& scope);
@@ -28,7 +25,7 @@ void ReadProps635300(Props635300* p, CInputStream& in, const LooseDataScope& sco
             p->mUnk48 = Fn_7100635510(in);
             break;
         case 0x5EED5D0A:
-            Fn_ReadProps6BD6D0(&p->mUnk00, in, scope);  // count 666
+            ReadProps6BD6D0(&p->mUnk00, in, scope);  // count 666
             break;  // count 666
         default:
             in.Skip(size);  // count 1

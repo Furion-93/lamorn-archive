@@ -3,14 +3,15 @@
 // are guesses.
 #include "math/Transform.h"
 
-struct Vec3E99800 {
+struct Vec3 {
     f32 x, y, z;
 };
 
-void ProjectTranslationE99800(const Vec3E99800* p, Matrix34* m);  // 0x7100E99800
+void ProjectTranslation(const Vec3* p, Matrix34* m)
+    __asm__("_Z24ProjectTranslationE99800PK10Vec3E99800P8Matrix34");  // 0x7100E99800
 
 // 0x7100E99800
-void ProjectTranslationE99800(const Vec3E99800* p, Matrix34* m) {
+void ProjectTranslation(const Vec3* p, Matrix34* m) {
     f32 ax = m->m[0][0], ay = m->m[1][0], az = m->m[2][0];
     f32 dx = m->m[0][3] - p->x;
     f32 dy = m->m[1][3] - p->y;

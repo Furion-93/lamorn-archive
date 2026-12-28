@@ -1,5 +1,8 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/Opaque.h"
+#include "unk/ParamSet.h"
+#include "game/EntityLookup.h"
 #include "util/RawMemory.h"
 
 struct ObjFA0088 {
@@ -10,61 +13,20 @@ struct ObjFA0088 {
 u32 Fn_7100FA0088(ObjFA0088* self, u64 a1) __asm__("Fn_7100FA0088");
 
 // 0x7100FA0088
-u32 Fn_7100FA0088(ObjFA0088* self, u64 a1) {
-    u32 v0 = self->mUnkF0;
-    u32 m76;
-    u32 m77;
-    if ((u32)(v0 + 1) == 0) {
-        m76 = 0;
-        m77 = 0;
+u32 Fn_7100FA0088(ObjFA0088* self, u64 a1) {  // hot
+    u32 handle = self->mUnkF0;
+    EntityBase* e;
+    u32 has;
+    u32 flag;
+    if (handle == 0xFFFFFFFF) {
+        has = Opaque(0u);  // count 20
+    } else if ((e = ((EntityWorld*)a1)->mEntries[handle & 0x1FFFF].mEntity) && e->mHandle == handle &&
+               (e->mFlags & 6) == 2 && e->GetTypeId() == 0xCEA32A41) {
+        flag = At<u8>(At<u8*>(e, 0x30), 0xFE) == 0;
+        has = 1;
     } else {
-        u64 t0 = (u32)v0 & 0x1FFFFu;
-        u64 t1 = (u64)((Stride<16>*)(u64)a1 + t0);
-        u8* t2 = (u8*)((u64)((u8*)t1) + 0x570160ull);
-        u64 v1 = At<u64>(t2, 0);
-        u32 m57;
-        u64 m58;
-        if (v1 == 0) {
-            m57 = 0;
-            m58 = t1;
-        } else {
-            u32 v2 = At<u32>(v1, 0x18);
-            u32 m38;
-            u64 m39;
-            if (v2 != v0) {
-                m38 = 0;
-                m39 = (u64)v2;
-            } else {
-                u32 t3 = (u32)(((u32)At<u8>(v1, 0x1C)) & 6);
-                u32 m19;
-                u64 m20;
-                if (t3 != 2) {
-                    m19 = 0;
-                    m20 = (u64)v2;
-                } else {
-                    u64 r0 = ((u64 (*)(u64))(At<u64>(At<u8*>(v1, 0), 0x10)))(v1);
-                    u32 m0;
-                    u64 m1;
-                    if ((u32)r0 != 0xCEA32A41u) {
-                        m0 = 0;
-                        m1 = 0;
-                    } else {
-                        u32 t4 = (u32)((((u32)At<u8>(At<u8*>(v1, 0x30), 0xFE)) == 0) ? 1 : 0);
-                        m0 = 1;
-                        m1 = (u64)t4;
-                    }
-                    m19 = m0;
-                    m20 = m1;
-                }
-                m38 = m19;
-                m39 = m20;
-            }
-            m57 = m38;
-            m58 = m39;
-        }
-        m76 = m57;
-        m77 = m58;
+        has = Opaque(0u);  // cold
     }
-    u32 t5 = (u32)(m76 & (u32)m77);
-    return t5;
+    asm("" : "+r"(has));
+    return has & flag;
 }

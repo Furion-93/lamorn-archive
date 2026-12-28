@@ -3,17 +3,18 @@
 #include "types.h"
 
 // returned through x8 in the original, so it is not a plain three-float aggregate
-struct AngleVec6D9714 {
+struct AngleVec {
     f32 x, y, z;
-    ~AngleVec6D9714() {}
+    ~AngleVec() {}
 };
 
-AngleVec6D9714 AngleSum6D9714(const AngleVec6D9714* a, const AngleVec6D9714* b);  // 0x71006D9714
+AngleVec AngleSum(const AngleVec* a, const AngleVec* b)
+    __asm__("_Z14AngleSum6D9714PK14AngleVec6D9714S1_");  // 0x71006D9714
 
 // the 1 / (2 pi) and 2 pi constants are literal pool entries (0x71013BEE04, 0x71013BE478)
 // 0x71006D9714
-[[gnu::cold]] AngleVec6D9714 AngleSum6D9714(const AngleVec6D9714* a, const AngleVec6D9714* b) {
-    AngleVec6D9714 r;
+[[gnu::cold]] AngleVec AngleSum(const AngleVec* a, const AngleVec* b) {
+    AngleVec r;
     f32 x = a->x + b->x;
     r.x = x;
     f32 y = a->y + b->y;

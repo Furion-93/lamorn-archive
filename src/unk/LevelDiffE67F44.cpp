@@ -1,17 +1,17 @@
 // Classifies the difference between a level and the own level (+0x116) into seven bands. Names are guesses.
 #include "types.h"
 
-struct LevelE67F44 {
+struct Level {
     u8 mUnk00[0x15];
     u8 mBand;  // 0x15
     u8 mUnk16[0x100];
     u8 mLevel;  // 0x116
 };
 
-void SetLevelBandE67F44(LevelE67F44* self, const u8* level);  // 0x7100E67F44
+void SetLevelBand(Level* self, const u8* level) __asm__("_Z18SetLevelBandE67F44P11LevelE67F44PKh");  // 0x7100E67F44
 
 // 0x7100E67F44
-[[gnu::cold]] void SetLevelBandE67F44(LevelE67F44* self, const u8* level) {  // hot
+[[gnu::cold]] void SetLevelBand(Level* self, const u8* level) {  // hot
     s32 d = *level - self->mLevel;
     if (d >= 12) {
         self->mBand = 3;

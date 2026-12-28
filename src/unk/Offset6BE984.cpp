@@ -3,14 +3,14 @@
 // use only their own part. Names are guesses.
 #include "types.h"
 
-struct Inner6BE984 {
+struct Inner {
     u8 _00[0x10];
     s32 mPos;  // 0x10
 };
 
-struct Target6BE984 {
+struct Target {
     u8 _00[8];
-    Inner6BE984* mInner;  // 0x08
+    Inner* mInner;  // 0x08
     u8 _10[8];
     s32 mPos;  // 0x18
     u8 _1C[0xD15 - 0x1C];
@@ -19,7 +19,7 @@ struct Target6BE984 {
 
 struct Ref6BE984 {
     u8 _00[0xA8];
-    Target6BE984* mTarget;  // 0xA8
+    Target* mTarget;  // 0xA8
 };
 
 struct View6BE984 {
@@ -34,7 +34,7 @@ struct View6BE984 {
 // m: block order (the original keeps the flagged and inner paths out of line without tail duplication)
 // 0x71006BE984
 s32 View6BE984::PosOf(const Ref6BE984* ref) const {  // hot
-    const Target6BE984* t = ref->mTarget;
+    const Target* t = ref->mTarget;
     s32 own;
     if (mMode == 0)
         own = t->mPos - mOrigin;

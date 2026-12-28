@@ -5,36 +5,37 @@
 // from turning the wrap into a select of the addend (the original adds first, then selects).
 #include "types.h"
 
-struct Vec3_129ADEC {
+struct Vec3 {
     f32 x, y, z;
 };
 
-extern const f32 kPhaseScale129AD28 __asm__("g_71013BEE9C");  // 0x71013BEE9C
-extern const f32 kNegTwoPi129AD28 __asm__("g_71013BEC34");    // 0x71013BEC34
-extern const f32 kTwoPi129AD28 __asm__("g_71013BE478");       // 0x71013BE478
-extern const f32 kRatioScale129AD28 __asm__("g_71013BE780");  // 0x71013BE780
-extern const f32 kMinDiff129AD28 __asm__("g_71013BEEAC");     // 0x71013BEEAC, 1e-5
+extern const f32 kPhaseScale __asm__("g_71013BEE9C");  // 0x71013BEE9C
+extern const f32 kNegTwoPi __asm__("g_71013BEC34");    // 0x71013BEC34
+extern const f32 kTwoPi __asm__("g_71013BE478");       // 0x71013BE478
+extern const f32 kRatioScale __asm__("g_71013BE780");  // 0x71013BE780
+extern const f32 kMinDiff __asm__("g_71013BEEAC");     // 0x71013BEEAC, 1e-5
 
-struct Wave129AD28 {
+struct Wave {
     u8 _00[0x74];
     f32 mPeriod;  // 0x74
 };
 
-Vec3_129ADEC SinBlend129ADEC(const Vec3_129ADEC* a, const Vec3_129ADEC* b, f32 angle);  // 0x710129ADEC
+Vec3 SinBlend(const Vec3* a, const Vec3* b, f32 angle)
+    __asm__("_Z15SinBlend129ADECPK12Vec3_129ADECS1_f");  // 0x710129ADEC
 
-f32 SlopeRatio129AD28(const Wave129AD28* wave, f32 t, Vec3_129ADEC a, Vec3_129ADEC b, Vec3_129ADEC c, f32 d)
+f32 SlopeRatio(const Wave* wave, f32 t, Vec3 a, Vec3 b, Vec3 c, f32 d)
     __asm__("fn_710129AD28");
 
 // 0x710129AD28
-f32 SlopeRatio129AD28(const Wave129AD28* wave, f32 t, Vec3_129ADEC a, Vec3_129ADEC b, Vec3_129ADEC c, f32 d) { // hot
-    f32 phase = kPhaseScale129AD28 / wave->mPeriod + t;
-    f32 wrapped = phase + kNegTwoPi129AD28;
+f32 SlopeRatio(const Wave* wave, f32 t, Vec3 a, Vec3 b, Vec3 c, f32 d) { // hot
+    f32 phase = kPhaseScale / wave->mPeriod + t;
+    f32 wrapped = phase + kNegTwoPi;
     asm("" : "+w"(wrapped));
-    phase = phase > kTwoPi129AD28 ? wrapped : phase;
-    Vec3_129ADEC p = SinBlend129ADEC(&a, &b, phase);
-    f32 diff = (p.y - c.y) / kRatioScale129AD28;
+    phase = phase > kTwoPi ? wrapped : phase;
+    Vec3 p = SinBlend(&a, &b, phase);
+    f32 diff = (p.y - c.y) / kRatioScale;
     f32 r = d / diff;
-    r = __builtin_unpredictable(__builtin_fabsf(diff) < kMinDiff129AD28) ? 100.0f : r;
+    r = __builtin_unpredictable(__builtin_fabsf(diff) < kMinDiff) ? 100.0f : r;
     r = -100.0f - r >= 0.0f ? -100.0f : r;
     r = r - 100.0f >= 0.0f ? 100.0f : r;
     return r;

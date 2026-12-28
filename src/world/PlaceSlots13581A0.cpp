@@ -41,11 +41,11 @@ struct HudMarks {
 struct SpritePool {
     static constexpr u32 kUnused = 0xFFFFFFFF;
 
-    s32 mCount;        // 0x00
-    u32* mSprites;     // 0x08, handles
-    s32 mNumIds;       // 0x10, same as mCount
-    u32* mIds;         // 0x18, of the mark that a sprite shows
-    s32 mNext;         // 0x20, is taken for the next new mark
+    s32 mCount;     // 0x00
+    u32* mSprites;  // 0x08, handles
+    s32 mNumIds;    // 0x10, same as mCount
+    u32* mIds;      // 0x18, of the mark that a sprite shows
+    s32 mNext;      // 0x20, is taken for the next new mark
 };
 
 // the types of marks in the order of the frames of their sprites; the frames for the edge follow in the same order
@@ -63,12 +63,12 @@ struct HudTargets {
 // at 0x7F5D0 of the game's state
 struct HudView {
     u8 _000[0xA0];
-    Matrix34 mEye;           // 0x0A0
-    Matrix34 mEyeOffset;     // 0x0D0, moves the eye for some marks
-    AudioVec3 mVisibleMin;   // 0x100
-    AudioVec3 mVisibleMax;   // 0x10C
+    Matrix34 mEye;          // 0x0A0
+    Matrix34 mEyeOffset;    // 0x0D0, moves the eye for some marks
+    AudioVec3 mVisibleMin;  // 0x100
+    AudioVec3 mVisibleMax;  // 0x10C
     u8 _118[0x1A0 - 0x118];
-    HudTargets* mTargets;    // 0x1A0
+    HudTargets* mTargets;  // 0x1A0
 };
 OFFSET_ASSERT(HudView, mTargets, 0x1A0);
 
@@ -123,8 +123,17 @@ HudPos CrossHudPlane(const AudioVec3* from, const AudioVec3* to)
     __asm__("_Z12RayGroundHitPK11Vec3_1B8168S1_");  // 0x71001B8168
 void SetFrame(HudSprite* sprite, u32 sender, s32 frame) __asm__("Fn_71008F3CF4");  // 0x71008F3CF4
 
+struct GameTables {
+    u8 _00[0x7F5D0];
+    const HudView* mHudView;  // 0x7F5D0
+};
+struct SharedTables {
+    u8 _00[0x8];
+    GameTables* mTables;  // 0x08
+};
+
 [[gnu::always_inline]] static inline const HudView* GetHudView(EntityWorld* world) {
-    return *(const HudView**)(*(u8**)(*(u8**)((u8*)world + 0x10) + 8) + 0x7F5D0);
+    return ((SharedTables*)world->mShared)->mTables->mHudView;
 }
 
 [[gnu::always_inline]] static inline HudSprite* FindSprite(EntityWorld* world, u32 handle) {

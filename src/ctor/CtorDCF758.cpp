@@ -23,9 +23,9 @@ u64 InitDCF758(ObjDCF758* self) {
     if (v0 == 0) {
         m13 = v1;
     } else {
-        u64 t2 = ((v0 - At<u64>(G_710182C348, 0)) >> 17) & 0x7FFFFFFFFFF8ull;
-        u64 t3 = (u64)(At<u8*>(G_710182C348, 0x10)) + t2;
-        u64 v4 = At<u64>(t3, 0);
+        u64 v4 = At<u64>(
+            (At<u8*>(G_710182C348, 0x10) + (((v0 - At<u64>(G_710182C348, 0)) >> 17) & 0x7FFFFFFFFFF8ull)), 0);
+        asm volatile("" : : "r"(v4));
         u64 t4 = (v4 == 0) ? v1 : v4;
         u64 m6;
         if (t4 == 0) {
@@ -37,9 +37,9 @@ u64 InitDCF758(ObjDCF758* self) {
         self->mUnk78 = 0;
         m13 = m6;
     }
-    u64 t7 = (((u64)self - At<u64>(G_710182C348, 0)) >> 17) & 0x7FFFFFFFFFF8ull;
-    u64 t8 = (u64)(At<u8*>(G_710182C348, 0x10)) + t7;
-    u64 v10 = At<u64>(t8, 0);
+    u64 v10 = At<u64>(
+        (u64)((u8*)((u64)(At<u8*>(G_710182C348, 0x10))) +
+              (u64)((((u64)self - At<u64>(G_710182C348, 0)) >> 17) & 0x7FFFFFFFFFF8ull)), 0);
     u64 t9 = (v10 == 0) ? m13 : v10;
     if (t9 == 0) {
         return t9;  // cold

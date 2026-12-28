@@ -1,61 +1,30 @@
-// Measuring pass of one array property: the element count is peeked, the running {alignment, size}
-// grows by count * Elem (Align-aligned) and the property (len bytes) is skipped. The skip loop never
-// ran in the original's profile (len was always 0). Names are guesses.
+// Measuring pass of one array property (game/PropertySize.h): the number of its elements is peeked, room for them
+// is added to what was measured so far and the property (`size` bytes) is skipped. The skip loop never ran in the
+// original's profile (the size was always 0). Names are guesses.
 #include "game/PropertySize.h"
+#include "stream/ReadHot.h"
 
-AllocSize MeasurePeekedArray6E0A00(AllocSize* acc, CInputStream& in, u16 len);  // 0x71006E0A00
-AllocSize MeasurePeekedArray612FD0(AllocSize* acc, CInputStream& in, u16 len);  // 0x7100612FD0
+// M (both): the original spills total, in and size around the peek's Read call instead of using x19-x22
+template <u64 ElementSize, u64 ElementAlign>
+[[gnu::always_inline]] static inline AllocSize MeasurePeekedArray(AllocSize* total, CInputStream& in, u16 size) {
+    u32 count = PeekLongInline(in);  // inline PeekLongInline
+    AllocSize sum = *total;
+    if (count != 0)
+        sum.AppendArray(count, ElementSize, ElementAlign);  // cold
+    *total = sum;
+    SkipHot(in, size);
+    return *total;
+}
+
+AllocSize MeasurePeekedArray6E0A00(AllocSize* total, CInputStream& in, u16 size);  // 0x71006E0A00
+AllocSize MeasurePeekedArray612FD0(AllocSize* total, CInputStream& in, u16 size);  // 0x7100612FD0
 
 // 0x71006E0A00
-// M: the original spills acc, in and len around the peek's Read call instead of using x19-x22
-AllocSize MeasurePeekedArray6E0A00(AllocSize* acc, CInputStream& in, u16 len) {
-    u32 count = PeekLongInline(in);  // inline PeekLongInline
-    AllocSize a = *acc;
-    if (count != 0) {
-        a.mAlign = a.mAlign > 4 ? a.mAlign : 4;  // cold
-        a.mSize = ((a.mSize + 3) & ~(3)) + (u64)count * 0x14;  // cold
-    }
-    *acc = a;
-    u64 pos = in.mPos;
-    for (u64 left = len; left != 0;) {
-        u64 avail = in.mSize - pos;  // cold
-        u64 step = left < avail ? left : avail;  // cold
-        if (step == 0) {  // cold
-            if (!in.SkipUnbuffered(left))  // cold
-                return *acc;  // cold
-            break;  // cold
-        }
-        pos += step;  // cold
-        left -= step;  // cold
-    }
-    in.mPos = pos;
-    in.mTotalRead += len;
-    return *acc;
+AllocSize MeasurePeekedArray6E0A00(AllocSize* total, CInputStream& in, u16 size) {  // hot
+    return MeasurePeekedArray<0x14, 4>(total, in, size);
 }
 
 // 0x7100612FD0
-// M: as MeasurePeekedArray6E0A00
-AllocSize MeasurePeekedArray612FD0(AllocSize* acc, CInputStream& in, u16 len) {
-    u32 count = PeekLongInline(in);  // inline PeekLongInline
-    AllocSize a = *acc;
-    if (count != 0) {
-        a.mAlign = a.mAlign > 4 ? a.mAlign : 4;  // cold
-        a.mSize = ((a.mSize + 3) & ~(3)) + (u64)count * 4;  // cold
-    }
-    *acc = a;
-    u64 pos = in.mPos;
-    for (u64 left = len; left != 0;) {
-        u64 avail = in.mSize - pos;  // cold
-        u64 step = left < avail ? left : avail;  // cold
-        if (step == 0) {  // cold
-            if (!in.SkipUnbuffered(left))  // cold
-                return *acc;  // cold
-            break;  // cold
-        }
-        pos += step;  // cold
-        left -= step;  // cold
-    }
-    in.mPos = pos;
-    in.mTotalRead += len;
-    return *acc;
+AllocSize MeasurePeekedArray612FD0(AllocSize* total, CInputStream& in, u16 size) {  // hot
+    return MeasurePeekedArray<4, 4>(total, in, size);
 }

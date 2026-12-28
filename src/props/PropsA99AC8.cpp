@@ -5,14 +5,14 @@
 u32 Fn_71009A3AF0(CInputStream& in) __asm__("Fn_71009A3AF0");
 
 struct PropsA99AC8 {
-    u8 mPadUnk00[0x8];
+    u8 _00[0x8];
     u32 mUnk08;  // 0x08
 };
 
-void Fn_7100A99AC8(PropsA99AC8* p, CInputStream& in) __asm__("Fn_7100A99AC8");
+void ReadPropsA99AC8(PropsA99AC8* p, CInputStream& in) __asm__("Fn_7100A99AC8");
 
 // 0x7100A99AC8
-[[gnu::cold]] void Fn_7100A99AC8(PropsA99AC8* p, CInputStream& in) {
+[[gnu::cold]] void ReadPropsA99AC8(PropsA99AC8* p, CInputStream& in) {
     u32 count = in.ReadShort();  // cold
 #pragma nounroll  // cold
     for (u32 i = 0; i < count; i++) {  // cold

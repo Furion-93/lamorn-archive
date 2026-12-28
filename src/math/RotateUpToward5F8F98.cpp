@@ -6,7 +6,7 @@
 struct Vec3_650E90 {
     f32 x, y, z;
 };
-struct QuatW_1EDDCC {
+struct QuatW {
     f32 w, x, y, z;
 };
 struct Vec3_598838 {
@@ -17,9 +17,9 @@ struct Mtx34_598838 {
     Vec3_598838 MultiplyTransposed(const Vec3_598838& v) const;  // 0x7100598838
 };
 
-QuatW_1EDDCC RotateTowardLimited(const Vec3_650E90* from, const Vec3_650E90* to, const f32* maxAngle);
+QuatW RotateTowardLimited(const Vec3_650E90* from, const Vec3_650E90* to, const f32* maxAngle);
 
-struct Self5F8F98 {
+struct Self {
     Vec3_650E90 mFirst;    // 0x00
     u8 _0C[4];
     bool mFirstSet;        // 0x10
@@ -29,21 +29,22 @@ struct Self5F8F98 {
     bool mUseSecond;       // 0x38
 };
 
-struct TargetView5F8F98 {
+struct TargetView {
     Vec3_650E90 mDir;  // 0x00
     u8 _0C[4];
     bool mSet;         // 0x10
 };
 
-QuatW_1EDDCC RotateUpToward5F8F98(const Self5F8F98* self, const Mtx34_598838* m);
+QuatW RotateUpToward(const Self* self, const Mtx34_598838* m)
+    __asm__("_Z20RotateUpToward5F8F98PK10Self5F8F98PK12Mtx34_598838");
 
 // 0x71005F8F98
-QuatW_1EDDCC RotateUpToward5F8F98(const Self5F8F98* self, const Mtx34_598838* m) {  // hot
-    const TargetView5F8F98* second = (const TargetView5F8F98*)&self->mSecond;
-    const TargetView5F8F98* t = self->mUseSecond ? second : (const TargetView5F8F98*)self;
+QuatW RotateUpToward(const Self* self, const Mtx34_598838* m) {  // hot
+    const TargetView* second = (const TargetView*)&self->mSecond;
+    const TargetView* t = self->mUseSecond ? second : (const TargetView*)self;
     if (!t->mSet)
         return {1.0f, 0.0f, 0.0f, 0.0f};  // cold
-    QuatW_1EDDCC q;
+    QuatW q;
     Vec3_650E90 up;
     f32 maxAngle;
     maxAngle = 3.14159274f;

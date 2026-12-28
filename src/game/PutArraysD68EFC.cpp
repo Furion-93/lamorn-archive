@@ -3,33 +3,37 @@
 #include "PutArraysD68EFC.h"
 
 // 0x7100D69D20, 0x7100D699C4, 0x7100B7C630, 0x7100D8A410
-void PutItemD69D20(Item16D68EFC* item, COutputStream* out)
+void PutItemD69D20(Item16* item, COutputStream* out)
     __asm__("_ZN12HolderD69D205PutToEP13COutputStream");
-void PutItemD699C4(Item16D68EFC* item, COutputStream* out) __asm__("Fn_7100D699C4");
-void PutItemB7C630(Item16D68EFC* item, COutputStream* out) __asm__("Fn_7100B7C630");
-void PutItemD8A410(Item16D68EFC* item, COutputStream* out) __asm__("Fn_7100D8A410");
+void PutItemD699C4(Item16* item, COutputStream* out) __asm__("Fn_7100D699C4");
+void PutItemB7C630(Item16* item, COutputStream* out) __asm__("Fn_7100B7C630");
+void PutItemD8A410(Item16* item, COutputStream* out) __asm__("Fn_7100D8A410");
 
-void PutArrayD68EFC(ArrayD68EFC* a, COutputStream* out);  // 0x7100D68EFC
-void PutArrayD9999C(ArrayD68EFC* a, COutputStream* out);  // 0x7100D9999C
-void PutArrayE2CFAC(ArrayD68EFC* a, COutputStream* out);  // 0x7100E2CFAC
-void PutArrayE2D994(ArrayD68EFC* a, COutputStream* out);  // 0x7100E2D994
+void PutArrayD68EFC(Array* a, COutputStream* out)
+    __asm__("_Z14PutArrayD68EFCP11ArrayD68EFCP13COutputStream");  // 0x7100D68EFC
+void PutArrayD9999C(Array* a, COutputStream* out)
+    __asm__("_Z14PutArrayD9999CP11ArrayD68EFCP13COutputStream");  // 0x7100D9999C
+void PutArrayE2CFAC(Array* a, COutputStream* out)
+    __asm__("_Z14PutArrayE2CFACP11ArrayD68EFCP13COutputStream");  // 0x7100E2CFAC
+void PutArrayE2D994(Array* a, COutputStream* out)
+    __asm__("_Z14PutArrayE2D994P11ArrayD68EFCP13COutputStream");  // 0x7100E2D994
 
 // 0x7100D68EFC
-void PutArrayD68EFC(ArrayD68EFC* a, COutputStream* out) {
+void PutArrayD68EFC(Array* a, COutputStream* out) {
     PutArray<PutItemD69D20>(a, out);
 }
 
 // 0x7100D9999C
-void PutArrayD9999C(ArrayD68EFC* a, COutputStream* out) {
+void PutArrayD9999C(Array* a, COutputStream* out) {
     PutArray<PutItemD699C4>(a, out);
 }
 
 // 0x7100E2CFAC
-void PutArrayE2CFAC(ArrayD68EFC* a, COutputStream* out) {
+void PutArrayE2CFAC(Array* a, COutputStream* out) {
     PutArray<PutItemB7C630>(a, out);
 }
 
 // 0x7100E2D994
-void PutArrayE2D994(ArrayD68EFC* a, COutputStream* out) {
+void PutArrayE2D994(Array* a, COutputStream* out) {
     PutArray<PutItemD8A410>(a, out);
 }

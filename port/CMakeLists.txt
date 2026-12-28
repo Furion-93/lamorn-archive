@@ -33,11 +33,11 @@ add_library(mp4port STATIC
     src/hid/Nfp.cpp
     src/movie/Movie.cpp
     src/mem/StandardAllocator.cpp
-    src/audio/Audio.cpp src/audio/AudioDsp.cpp src/audio/AudioOut.cpp src/audio/AudioDump.cpp
+    src/audio/Audio.cpp src/audio/AudioDsp.cpp src/audio/AudioOut.cpp src/audio/AudioDump.cpp src/audio/BikeRadio.cpp
     src/nvn/NvnObjects.cpp
     src/nvn/ShaderCacheFiles.cpp
     src/nvn/NvnCommands.cpp
-    src/nvn/NvnState.cpp
+    src/nvn/NvnState.cpp src/nvn/Ramps.cpp
     src/nvn/NvnGl.cpp src/nvn/TextureLayout.cpp src/nvn/Astc.cpp
     src/nvn/Vi.cpp
     src/nvn/NvGraphics.cpp
@@ -46,7 +46,7 @@ add_library(mp4port STATIC
     src/shader/Decoder.cpp
     src/shader/Translate.cpp
     src/pcmenu/Scene.cpp src/pcmenu/Texts.cpp src/pcmenu/Pages.cpp src/pcmenu/Build.cpp src/pcmenu/Overlay.cpp src/pcmenu/Mods.cpp src/pcmenu/Looks.cpp src/pcmenu/Crystals.cpp src/pcmenu/FreeGame.cpp
-    src/pcmenu/Settings.cpp src/pcmenu/Profiles.cpp src/pcmenu/Quick.cpp src/pcmenu/Input.cpp src/core/Screenshot.cpp src/core/Pause.cpp src/core/Photo.cpp src/core/Weather.cpp src/pcmenu/Font.cpp src/pcmenu/Symbols.cpp src/pcmenu/Messages.cpp
+    src/pcmenu/Settings.cpp src/pcmenu/Profiles.cpp src/pcmenu/Quick.cpp src/pcmenu/Input.cpp src/core/Screenshot.cpp src/core/Pause.cpp src/core/Photo.cpp src/core/Weather.cpp src/core/DayTime.cpp src/core/BikeTune.cpp src/core/Challenges.cpp src/pcmenu/Font.cpp src/pcmenu/Symbols.cpp src/pcmenu/Messages.cpp
 )
 target_include_directories(mp4port PUBLIC include PRIVATE src/nvn "${CMAKE_CURRENT_BINARY_DIR}/generated")
 # what makes the GLSL: a change of one of these files makes the translations on disk void
@@ -109,7 +109,7 @@ set(MP4PORT_FFMPEG_DIR "" CACHE PATH "Folder of a shared FFmpeg build (include, 
 set(MP4PORT_HAVE_FFMPEG OFF)
 if(MP4PORT_FFMPEG AND MP4PORT_FFMPEG_DIR)
     set(MP4PORT_HAVE_FFMPEG ON)
-    target_sources(mp4port PRIVATE src/movie/Ffmpeg.cpp)
+    target_sources(mp4port PRIVATE src/movie/Ffmpeg.cpp src/movie/MusicFile.cpp)
     target_include_directories(mp4port SYSTEM PRIVATE "${MP4PORT_FFMPEG_DIR}/include")
     foreach(name avformat avcodec swscale avutil)
         unset(FFMPEG_LIB CACHE)
@@ -124,7 +124,7 @@ elseif(MP4PORT_FFMPEG)
     endif()
     if(FFMPEG_FOUND)
         set(MP4PORT_HAVE_FFMPEG ON)
-        target_sources(mp4port PRIVATE src/movie/Ffmpeg.cpp)
+        target_sources(mp4port PRIVATE src/movie/Ffmpeg.cpp src/movie/MusicFile.cpp)
         target_link_libraries(mp4port PRIVATE PkgConfig::FFMPEG)
     else()
         message(STATUS "FFmpeg not found: movie:: builds without a video decoder")
@@ -200,7 +200,7 @@ if(MP4PORT_TESTS)
     target_include_directories(mp4port_shaderbits PRIVATE src/shader)
     target_link_libraries(mp4port_shaderbits PRIVATE mp4port)
 
-    foreach(part Audio Copies Hid Fs Mem Movie PcMenu Ui Randomizer FreeGame StoryStart BossRush SaveSlots Looks Mods)
+    foreach(part Audio Copies Hid Fs Mem Movie PcMenu Ui Randomizer FreeGame StoryStart BossRush SaveSlots Looks Mods BikeRadio)
         string(TOLOWER ${part} name)
         add_executable(mp4port_${name}_test test/${part}Test.cpp)
         target_link_libraries(mp4port_${name}_test PRIVATE mp4port)
@@ -208,11 +208,14 @@ if(MP4PORT_TESTS)
         set_tests_properties(mp4port_${name}_test PROPERTIES
                              ENVIRONMENT "SDL_VIDEODRIVER=dummy;SDL_AUDIODRIVER=dummy")
     endforeach()
-    target_sources(mp4port_freegame_test PRIVATE launcher/BikeRadio.cpp launcher/Weather.cpp launcher/Encounters.cpp)
+    target_sources(mp4port_freegame_test PRIVATE launcher/BikeRadio.cpp launcher/BikeLog.cpp launcher/BikeTune.cpp launcher/Weather.cpp launcher/Encounters.cpp)
     add_test(NAME mp4port_looks_models_test COMMAND mp4port_looks_test models)
     add_test(NAME mp4port_looks_crystals_test COMMAND mp4port_looks_test crystals)
     set_tests_properties(mp4port_audio_test PROPERTIES RUN_SERIAL TRUE)  # real time: beside other tests the mixer comes too late
     target_sources(mp4port_pcmenu_test PRIVATE setup/Session.cpp setup/Install.cpp setup/Places.cpp)  # the launchers' settings against the menu's
+    if(MP4PORT_HAVE_FFMPEG)
+        target_compile_definitions(mp4port_bikeradio_test PRIVATE MP4_TEST_MUSIC)
+    endif()
     if(ZLIB_FOUND AND NOT WIN32)  # reads the screenshots back
         target_compile_definitions(mp4port_ui_test PRIVATE MP4PORT_HAVE_ZLIB)
         target_link_libraries(mp4port_ui_test PRIVATE ZLIB::ZLIB)
@@ -250,6 +253,9 @@ if(MP4PORT_TESTS)
             set_tests_properties(mp4port_${name}_test PROPERTIES
                                  ENVIRONMENT "LIBGL_ALWAYS_SOFTWARE=1;SDL_AUDIODRIVER=dummy")
         endforeach()
+        if(MP4PORT_GLSLANG_LIBS)
+            target_compile_definitions(mp4port_gl_test PRIVATE MP4PORT_HAS_VULKAN)
+        endif()
         # frame capture and replay (src/nvn/Capture.cpp): the replay maps the capture's memory at its addresses, so
         # the capturing test is not position independent and the replay tool is
         if(gl_test_egl)

@@ -12,15 +12,15 @@ struct SlotEntryRef {
 
 void ReleaseSlotEntryRef(SlotEntryRef* r);  // 0x71001DD0B4
 
-struct SlotEntries9DCB94 {
+struct SlotEntries {
     s32 mCount;               // 0x00
     SlotEntryRef mItems[1];   // 0x08
 };
 
-void ClearSlotEntries9DCB94(SlotEntries9DCB94* self);  // 0x71009DCB94
+void ClearSlotEntries(SlotEntries* self) __asm__("_Z22ClearSlotEntries9DCB94P17SlotEntries9DCB94");  // 0x71009DCB94
 
 // 0x71009DCB94
-[[gnu::cold]] void ClearSlotEntries9DCB94(SlotEntries9DCB94* self) {  // hot
+[[gnu::cold]] void ClearSlotEntries(SlotEntries* self) {  // hot
     SlotEntryRef* it = Opaque(self->mItems);
 #pragma nounroll
     for (s64 i = 0; i < self->mCount; i++, it++)  // warm 10

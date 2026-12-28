@@ -15,7 +15,7 @@ struct SmallVecU32_1261030 {
     SmallVecU32_1261030(const SmallVecU32_1261030& other);  // 0x7101261030
 };
 
-void InsertRange12610F8(SmallVecU32_1261030* v, u32* pos, const u32* first, const u32* last)
+void InsertRange(SmallVecU32_1261030* v, u32* pos, const u32* first, const u32* last)
     __asm__("Fn_71012610F8");  // 0x71012610F8
 
 struct Groups12F9230 {
@@ -36,6 +36,6 @@ SmallVecU32_1261030 Groups12F9230::Group(s32 i) const {
     SmallVecU32_1261030 r;
     const s32* start = &mStarts[i];
     const s32* end = i < mGroupCount - 1 ? start + 1 : &mTotal;
-    InsertRange12610F8(&r, r.mBegin, mValues + *start, mValues + *end);
+    InsertRange(&r, r.mBegin, mValues + *start, mValues + *end);
     return r;
 }

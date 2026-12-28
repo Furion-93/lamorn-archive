@@ -2,10 +2,10 @@
 // return for small angles; NaN goes through the wrap). Names are guesses.
 #include "types.h"
 
-f32 WrapAngleAA2550(f32 a);  // 0x7100AA2550
+f32 WrapAngle(f32 a) __asm__("_Z15WrapAngleAA2550f");  // 0x7100AA2550
 
 // 0x7100AA2550
-f32 WrapAngleAA2550(f32 a) {  // hot 10000
+f32 WrapAngle(f32 a) {  // hot 10000
     if (__builtin_fabsf(a) <= 3.14159265f)
         return a;
     f32 r = a + (f32)(s32)(a * 0.159154937f) * -6.28318548f;  // warm 600
@@ -17,10 +17,10 @@ f32 WrapAngleAA2550(f32 a) {  // hot 10000
     return above >= 0.0f ? hi : out;  // warm 600
 }
 
-f32 FastSin6FEC20(f32 a);  // 0x71006FEC20
+f32 FastSin(f32 a) __asm__("_Z13FastSin6FEC20f");  // 0x71006FEC20
 
 // 0x71006FEC20
-f32 FastSin6FEC20(f32 a) {
+f32 FastSin(f32 a) {
     f32 x = a;
     if (!(__builtin_fabsf(a) <= 3.14159265f)) {
         f32 r = a + (f32)(s32)(a * 0.159154937f) * -6.28318548f;
@@ -41,10 +41,10 @@ f32 FastSin6FEC20(f32 a) {
     return prod1 * -0.000152977f + s;
 }
 
-f32 FastCos66BB40(f32 a);  // 0x710066BB40
+f32 FastCos(f32 a) __asm__("_Z13FastCos66BB40f");  // 0x710066BB40
 
 // 0x710066BB40
-f32 FastCos66BB40(f32 a) {
+f32 FastCos(f32 a) {
     f32 x = a;
     if (!(__builtin_fabsf(a) <= 3.14159265f)) {
         f32 r = a + (f32)(s32)(a * 0.159154937f) * -6.28318548f;
@@ -65,30 +65,31 @@ f32 FastCos66BB40(f32 a) {
     return prod1 * 2.01694347e-05f + c;
 }
 
-struct PhaseOwner22F684 {
+struct PhaseOwner {
     u8 unk00[0x394];
     f32 mPhase;  // 0x394
 };
 
-struct PhaseOffset22F684 {
+struct PhaseOffset {
     u8 unk00[0x178];
     f32 mOffset;  // 0x178
 };
 
-f32 SumPhase22F684(const PhaseOwner22F684* a, const PhaseOffset22F684* b);  // 0x710022F684
+f32 SumPhase(const PhaseOwner* a, const PhaseOffset* b)
+    __asm__("_Z14SumPhase22F684PK16PhaseOwner22F684PK17PhaseOffset22F684");  // 0x710022F684
 
 // sum of two angles wrapped to [0, 2pi)
 // 0x710022F684
-[[gnu::cold]] f32 SumPhase22F684(const PhaseOwner22F684* a, const PhaseOffset22F684* b) {
+[[gnu::cold]] f32 SumPhase(const PhaseOwner* a, const PhaseOffset* b) {
     f32 x = a->mPhase + b->mOffset;
     f32 r = x - (f32)(s32)(x * 0.159154937f) * 6.28318548f;
     return r < 0.0f ? r + 6.28318548f : r;
 }
 
-f32 WrapDegreesDF25A0(f32 a);  // 0x7100DF25A0
+f32 WrapDegrees(f32 a) __asm__("_Z17WrapDegreesDF25A0f");  // 0x7100DF25A0
 
 // 0x7100DF25A0
-f32 WrapDegreesDF25A0(f32 a) {  // hot
+f32 WrapDegrees(f32 a) {  // hot
     if (__builtin_fabsf(a) <= 180.0f)
         return a;
     f32 r = a + (f32)(s32)(a * 0.00277777778f) * -360.0f;  // cold

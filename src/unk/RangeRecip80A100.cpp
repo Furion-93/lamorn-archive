@@ -3,7 +3,7 @@
 
 #include "types.h"
 
-struct RangeRecip80A100 {
+struct RangeRecip {
     u8 mUnk000[0x9A8];
     f32 mMin;      // 0x9A8
     f32 mValue;    // 0x9AC
@@ -17,10 +17,10 @@ static inline f32 Max80A100(f32 a, f32 b) {
     return b - a >= 0.0f ? b : a;
 }
 
-void SetValue80A100(RangeRecip80A100* self, f32 v);  // 0x710080A100
+void SetValue(RangeRecip* self, f32 v) __asm__("_Z14SetValue80A100P16RangeRecip80A100f");  // 0x710080A100
 
 // 0x710080A100
-[[gnu::cold]] void SetValue80A100(RangeRecip80A100* self, f32 v) {  // hot
+[[gnu::cold]] void SetValue(RangeRecip* self, f32 v) {  // hot
     // Max(v, 0), or Min(Max(v, 0), hi) when bounded, through one shared select
     f32 x, y, diff;
     if (!self->mBounded) {

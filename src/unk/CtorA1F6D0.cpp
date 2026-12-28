@@ -5,17 +5,17 @@
 #include "main/Module.h"
 #include "util/Opaque.h"
 
-struct LockedBlockA1F6D0 {
+struct LockedBlock {
     TSharedPtr<void> mRef;  // 0x00
     u8 mData[0x90];         // 0x10
     Mutex mMutex;           // 0xA0
 };
 
-void InitLockedBlockA1F6D0(LockedBlockA1F6D0* self);  // 0x7100A1F6D0
+void InitLockedBlock(LockedBlock* self) __asm__("_Z21InitLockedBlockA1F6D0P17LockedBlockA1F6D0");  // 0x7100A1F6D0
 
 // m: the memset size is set before the pointer arguments in the original
 // 0x7100A1F6D0
-void InitLockedBlockA1F6D0(LockedBlockA1F6D0* self) {
+void InitLockedBlock(LockedBlock* self) {
     new (&self->mRef) TSharedPtr<void>();
     u8* data = Opaque(self->mData);
     Mutex* mutex = Opaque(&self->mMutex);

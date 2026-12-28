@@ -13,7 +13,7 @@ struct ComponentBECB70 : Component {
     ComponentUnique objectA;  // 0x80
     ComponentUnique objectB;  // 0x88
     u64 _90;
-    SharedPtrsBECB70 shared;  // 0x98
+    SharedPtrs shared;  // 0x98
     u64 _C0;
     OptionalSlotEntry slot;   // 0xC8
     u8 _E8[0x110 - 0xE8];
@@ -21,16 +21,16 @@ struct ComponentBECB70 : Component {
     PodArray arrayA;         // 0x128
     PodArray arrayB;         // 0x138
     u64 _148;
-    UniquesBECB70 uniquesA;  // 0x150
+    Uniques uniquesA;  // 0x150
     u64 _1B8[2];
-    UniquesBECB70 uniquesB;  // 0x1C8
+    Uniques uniquesB;  // 0x1C8
     u64 _230;
-    OwnedRefBECB70 refA;  // 0x238
-    OwnedRefBECB70 refB;  // 0x248
+    OwnedRef refA;  // 0x238
+    OwnedRef refB;  // 0x248
     u64 _258;
-    OwnedRefsBECB70 ownedA;  // 0x260
-    OwnedRefsBECB70 ownedB;  // 0x378
-    OwnedRefsBECB70 ownedC;  // 0x490
+    OwnedRefs ownedA;  // 0x260
+    OwnedRefs ownedB;  // 0x378
+    OwnedRefs ownedC;  // 0x490
 };
 OFFSET_ASSERT(ComponentBECB70, slot, 0xC8);
 OFFSET_ASSERT(ComponentBECB70, listeners, 0x110);

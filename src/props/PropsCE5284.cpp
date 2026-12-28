@@ -1,22 +1,11 @@
 // Property block loader (u16 count, then id, size, value; unknown ids are skipped), written by
 // tools/gen_props.py. Names are guesses.
-#include "stream/ReadHot.h"
-
-struct LooseDataScope;
-void Fn_ReadIdGuid16D604(void* out, CInputStream& in) __asm__("_Z16ReadIdGuid16D604P12IdGuid16D604R12CInputStream");
-void Fn_ReadProperty(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("_Z12ReadPropertyPfR12CInputStreamRK14LooseDataScope");
-
-struct Blob1 {
-    u8 mData[1];
-};
-struct Blob20 {
-    u8 mData[20];
-};
+#include "stream/PropertyReaders.h"
 
 struct PropsCE5284 {
-    Blob20 mUnk00;  // 0x00
-    Blob20 mUnk14;  // 0x14
-    Blob1 mUnk28;  // 0x28
+    IdAndGuid mUnk00;  // 0x00
+    IdAndGuid mUnk14;  // 0x14
+    f32 mUnk28;        // 0x28
 };
 
 void ReadPropsCE5284(PropsCE5284* p, CInputStream& in, const LooseDataScope& scope);
@@ -30,20 +19,20 @@ void ReadPropsCE5284(PropsCE5284* p, CInputStream& in, const LooseDataScope& sco
         switch (id) {  // count 2481
         case 0x540219F1:
             {
-                Blob20 tmp;
-                Fn_ReadIdGuid16D604(&tmp, in);
+                IdAndGuid tmp;
+                ReadIdAndGuid(&tmp, in);
                 p->mUnk00 = tmp;
             }
             break;
         case 0x4A961112:
             {
-                Blob20 tmp;  // count 1111
-                Fn_ReadIdGuid16D604(&tmp, in);  // count 1111
+                IdAndGuid tmp;  // count 1111
+                ReadIdAndGuid(&tmp, in);  // count 1111
                 p->mUnk14 = tmp;  // count 1111
             }
             break;  // count 1111
         case 0x753F4360:
-            Fn_ReadProperty(&p->mUnk28, in, scope);  // count 370
+            ReadFloat(&p->mUnk28, in, scope);  // count 370
             break;  // count 370
         default:
             in.Skip(size);  // cold

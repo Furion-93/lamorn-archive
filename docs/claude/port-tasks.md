@@ -230,6 +230,7 @@ State 2026-12-22, master with #1420 (ctest 23/23), with a save that has three sl
 | GL shaders are detached after linking, so the driver frees their source and compiled code (300 programs with Mesa: 2064 -> 1502 MB) | the PR that added this line |
 | The blue door of the Fury Green save opens on Windows with two normal shots, the second room behind it can be entered (was row 16) | #1435, test in its comment |
 | Registers that the x86 conversion turned into 0 although src/ uses them (`tools/junkuse.py`): 8 places in 7 files corrected, most of them the position on a curve that is nearest to a point (always the start of the curve before). Not yet tried in the game; all game objects of these 7 files change | the PR that added this line |
+| Rare crash at the start of a video (`MediaData::FindInt32` under 0x7100E7183C): the game's output thread reads the format without a lock while its format thread fetches it; `MediaData` has a lock now | the PR that added this line |
 | GL programs of finalized program objects are freed; setting the shaders of a program again while its first link runs no longer crashes; tests under Address-/ThreadSanitizer (`MP4PORT_SANITIZE`) | #1433 |
 | Draws with transform feedback no longer stop the CPU until the GPU has caught up, and a later draw gets such data (and copies from textures) on the GPU; not yet measured or tried in the game: row 3 | #1441 |
 | Copies from textures to memory and occlusion tests no longer stop the CPU until the GPU has caught up; not yet measured or tried in the game: row 3 | #1432 |

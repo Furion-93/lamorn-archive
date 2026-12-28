@@ -5,7 +5,10 @@
 // state's flag is set again when it was set on entry. Names are guesses.
 #include "types.h"
 
-struct PtrArray4B9F04 {
+struct PtrArray;
+void FreePtrArray(PtrArray* a) __asm__("Fn_71000F0194");
+
+struct PtrArray {
     s16 mCount;     // 0x00
     s16 mUnk02;     // 0x02
     s16 mCapacity;  // 0x04
@@ -13,100 +16,102 @@ struct PtrArray4B9F04 {
     u8 mFlags;      // 0x07, low 7 bits: owned heap buffer
     void** mItems;  // 0x08
 
-    PtrArray4B9F04(void** items, s32 cap)
+    PtrArray(void** items, s32 cap)
         : mCount(0), mUnk02(-1), mCapacity((s16)cap), mUnk06(0), mFlags(0x80), mItems(items) {}
+    // profile: _ZN8PtrArrayD2Ev
+    ~PtrArray() {
+        if (mFlags & 0x7f)
+            FreePtrArray(this);  // cold
+    }
 };
 
-void FreePtrArray4B9F04(PtrArray4B9F04* a) __asm__("Fn_71000F0194");
-
-struct Node4B9F04 {
+struct Node {
     u8 unk00[0x18];
     u32 mType;  // 0x18, low 4 bits select the handler
 };
 
-struct NodeHandler4B9F04 {
+struct NodeHandler {
     virtual void v00();
     virtual void v08();
     virtual void v10();
     virtual void v18();
     virtual void v20();
     virtual void v28();
-    virtual void Update(Node4B9F04* node);  // 0x30
+    virtual void Update(Node* node);  // 0x30
 };
 
-extern ENGINE_API NodeHandler4B9F04* gNodeHandlers4B9F04[16] __asm__("gNodeHandlers");  // GOT entry 0x7101823D28
-extern s32 gPtrArrayLastCapacity4B9F04 __asm__("g_7101826E4C");
-extern f32 gStepEpsilon4B9F04 __asm__("g_71013BEEAC");
+extern ENGINE_API NodeHandler* gNodeHandlers4B9F04[16] __asm__("gNodeHandlers");  // GOT entry 0x7101823D28
+extern s32 gPtrArrayLastCapacity __asm__("g_7101826E4C");
+extern f32 gStepEpsilon __asm__("g_71013BEEAC");
 
-struct StepState4B9F04 {
+struct StepState {
     u32 mUnk00;
     u32 mFlags;  // 0x04, bit 0: pending
 };
 
-struct Context4B9F04 {
+struct Context {
     u8 unk00[0x16];
     u16 mStateOffset;  // 0x16
 };
 
 // one step: a status (0xFF = failed) and the time it used
-struct Step4B9F04 {
+struct Step {
     u8 mStatus;
     f32 mTime;
-    Step4B9F04() = default;
-    Step4B9F04(const Step4B9F04& other);  // not trivially copyable: returned through x8
+    Step() = default;
+    Step(const Step& other);  // not trivially copyable: returned through x8
 };
 
-struct Event4B9F04 {
+struct Event {
     u8 mUnk00;
 };
 
-class Stepper4B9F04 {
+class Stepper {
 public:
     virtual void v00();
     virtual void v08();
-    virtual Step4B9F04 Advance(Context4B9F04* ctx, const Step4B9F04& step);  // 0x10
-    virtual void Apply(Context4B9F04* ctx, PtrArray4B9F04* out, f32 time);    // 0x18
+    virtual Step Advance(Context* ctx, const Step& step);  // 0x10
+    virtual void Apply(Context* ctx, PtrArray* out, f32 time);    // 0x18
     virtual void v20();
     virtual void v28();
     virtual void v30();
     virtual void v38();
     virtual void v40();
-    virtual void Notify(Context4B9F04* ctx, void* unused, Event4B9F04* ev);    // 0x48
+    virtual void Notify(Context* ctx, void* unused, Event* ev);    // 0x48
 
     u8 unk08[0x28];
-    Node4B9F04* mNode;  // 0x30
+    Node* mNode;  // 0x30
     u8 unk38[0x3C];
-    f32 mRate;          // 0x74
+    f32 mRate;    // 0x74
 };
 
-bool StepFixed4B9F04(Stepper4B9F04* self, Context4B9F04* ctx, f32 dt) __asm__("fn_71004B9F04");
+bool StepFixed(Stepper* self, Context* ctx, f32 dt) __asm__("fn_71004B9F04");
 
 // 0x71004B9F04
-bool StepFixed4B9F04(Stepper4B9F04* self, Context4B9F04* ctx, f32 dt) {  // hot
-    s32 cap = gPtrArrayLastCapacity4B9F04;
-    PtrArray4B9F04 arr((void**)__builtin_alloca((s64)cap * 8), cap);
+bool StepFixed(Stepper* self, Context* ctx, f32 dt) {  // hot
+    s32 cap = gPtrArrayLastCapacity;
+    PtrArray arr((void**)__builtin_alloca((s64)cap * 8), cap);
     f32 prod1 = self->mRate * dt;
     f32 left = prod1 * 1024.0f;
     left = __builtin_floorf(left + 0.5f) * (1.0f / 1024.0f);
-    StepState4B9F04* st = (StepState4B9F04*)((u8*)ctx + ctx->mStateOffset);
+    StepState* st = (StepState*)((u8*)ctx + ctx->mStateOffset);
     u32 flags = st->mFlags;
-    bool ok;
     if (left > 0.0f) {
-        f32 eps = gStepEpsilon4B9F04;
+        f32 eps = gStepEpsilon;
         do {
             if (st->mFlags & 1) {
                 st->mFlags &= ~1u;  // warm 10
-                Event4B9F04 ev;
+                Event ev;
                 ev.mUnk00 = 0;  // warm 10
                 self->Notify(ctx, nullptr, &ev);  // warm 10
             }
-            Step4B9F04 step;
+            Step step;
             step.mStatus = 0;
             step.mTime = left;
             step = self->Advance(ctx, step);
             if (step.mStatus == 0xFF) {
                 {
-                    Event4B9F04 ev;
+                    Event ev;
                     ev.mUnk00 = 0;  // cold
                     self->Notify(ctx, nullptr, &ev);  // cold
                 }
@@ -114,8 +119,7 @@ bool StepFixed4B9F04(Stepper4B9F04* self, Context4B9F04* ctx, f32 dt) {  // hot
                 if (step.mStatus == 0xFF) {  // cold
                     if (flags & 1)  // cold
                         st->mFlags |= 1;  // cold
-                    ok = false;  // cold
-                    goto done;  // cold
+                    return false;  // cold
                 }
             }
             self->Apply(ctx, &arr, step.mTime);
@@ -125,7 +129,7 @@ bool StepFixed4B9F04(Stepper4B9F04* self, Context4B9F04* ctx, f32 dt) {  // hot
             }
             if (st->mFlags & 1) {
                 st->mFlags &= ~1u;  // warm 10
-                Event4B9F04 ev;
+                Event ev;
                 ev.mUnk00 = 0;  // warm 10
                 self->Notify(ctx, nullptr, &ev);  // warm 10
             }
@@ -134,9 +138,5 @@ bool StepFixed4B9F04(Stepper4B9F04* self, Context4B9F04* ctx, f32 dt) {  // hot
     gNodeHandlers4B9F04[self->mNode->mType & 0xF]->Update(self->mNode);
     if (flags & 1)
         st->mFlags |= 1;  // cold
-    ok = true;
-done:
-    if (arr.mFlags & 0x7f)
-        FreePtrArray4B9F04(&arr);  // cold
-    return ok;
+    return true;
 }

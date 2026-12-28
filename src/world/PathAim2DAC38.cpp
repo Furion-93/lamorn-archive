@@ -46,7 +46,7 @@ struct Body {
     u8 _00[0x38];
     Placement* mPlace;  // 0x38
 };
-static inline Body* GetBody(EntityBase* e) { return *(Body**)((u8*)e + 0x20); }
+static inline Body* GetBody(EntityBase* e) { return (Body*)e->mParams; }
 
 struct EvadeSettings {
     u8 _000[0x141];
@@ -106,7 +106,8 @@ void PutOnGround(EntityWorld* world, EntityBase* ground, Vec3* p, f32 height) __
 Vec3 RotateVec(const Matrix34* m, const Vec3* v) __asm__("_Z12RotateVectorPK8Matrix34PK7RotVec3");
 bool NearlyEqual(const Vec3& a, const Vec3& b, f32 eps) __asm__("_Z15Vec3NearlyEqualRK5Vec3fS1_f");
 f32 Vec3Length(const AudioVec3* v);
-Matrix34 LookAt12CDEC(const AudioVec3* eye, const AudioVec3* target, const AudioVec3* up, f32 minLength);
+Matrix34 LookAt(const AudioVec3* eye, const AudioVec3* target, const AudioVec3* up, f32 minLength)
+    __asm__("_Z12LookAt12CDECPK9AudioVec3S1_S1_f");
 Matrix34 RotationY(const f32* angle) __asm__("Fn_71001EC44C");  // 0x71001EC44C
 Vec3 MulPoint(const Matrix34& m, const Vec3& v) __asm__("_Z13Mtx34MulPointRK5Mtx34RK5Vec3f");
 u8* GetTargetInfo(EntityBase* e) __asm__("Fn_7100490D3C");  // 0x7100490D3C
@@ -149,7 +150,7 @@ static inline bool GoAround(Evader* self, EntityWorld* world, EntityBase* center
     f32 radius = Vec3Length(&d);
     if (__builtin_fabsf(radius) < kAtCenter)
         return false;
-    Matrix34 look = LookAt12CDEC(&middle, &me, &kUp, 1.9073486e-06f);
+    Matrix34 look = LookAt(&middle, &me, &kUp, 1.9073486e-06f);
     f32 angle = distance / radius;
     if (side == kLeft)
         angle = -angle;

@@ -6,8 +6,8 @@
 #include "ui/ComponentLinks.h"
 #include "util/FastMath.h"
 
-// The names of the conditions, I.. (some S..) for the entity that hits and O.. for that of the handler. The members have
-// the letters that both share.
+// The names of the conditions, I.. (some S..) for the entity that hits and O.. for that of the handler. The members
+// have the letters that both share.
 struct OwnConditionNames {
     u32 mHON, mDIE, mFAL, mFLY, mFRZ, mSWM, mHSL, mIWV, mICV, mIFS;            // 0x00
     u32 mHRE, mKNB, mBDY, mBMP, mHRL, mBUR, mCBP, mJUG, mCII, mDOR;            // 0x28
@@ -162,15 +162,16 @@ struct EntityBox {
     Vec mMin;
     Vec mMax;
 };
-struct PlaneSet1B51E0;
-struct Box1B51E0;
-bool TestBox1B51E0(const PlaneSet1B51E0* planes, const Box1B51E0* box);  // 0x71001B51E0
+struct PlaneSet;
+struct Box;
+bool TestBox(const PlaneSet* planes, const Box* box)
+    __asm__("_Z13TestBox1B51E0PK14PlaneSet1B51E0PK9Box1B51E0");  // 0x71001B51E0
 
 // what the world shows, at 0x6F0298 of it
 struct WorldView {
     struct Camera {
         u8 _00[0x18];
-        u8 mFrustum[1];  // 0x18, a PlaneSet1B51E0
+        u8 mFrustum[1];  // 0x18, a PlaneSet
     };
     struct State {
         u8 _00[8];
@@ -218,8 +219,8 @@ struct WorldView {
         EntityBox box(ctx, entity);
         const Camera* camera = mCamera;
         if (mView->SeesAll())  // inline SeesAll
-            return true;   // cold
-        return TestBox1B51E0((const PlaneSet1B51E0*)camera->mFrustum, (const Box1B51E0*)&box);
+            return true;  // cold
+        return TestBox((const PlaneSet*)camera->mFrustum, (const Box*)&box);
     }
 
     const Camera* mCamera;
@@ -369,8 +370,8 @@ template <typename T>
 
 }  // namespace
 
-// M, equiv --real --no-step-in over tools/synth/OwnConditions4BF95C.py: REAL-EQUAL, 99 % covered. As many instructions as
-// the original; the order of the rare blocks and registers differ.
+// M, equiv --real --no-step-in over tools/synth/OwnConditions4BF95C.py: REAL-EQUAL, 99 % covered. As many instructions
+// as the original; the order of the rare blocks and registers differ.
 // 0x71004BF95C
 void DamageHandler::CollectOwnConditions(StateContext* ctx, const EntityInfo* entity, HitVariableSet* variables,
                                          s32 side) {  // hot

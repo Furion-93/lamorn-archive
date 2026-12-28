@@ -63,6 +63,19 @@ inline EntityBase* FindAliveTypedEntityRare(EntityWorld* world, u32 handle, u32 
     return e;
 }
 
+// The entity whose handle is at linkOffset in the owner's entity, when it is alive and of the type. The owner's is
+// taken to be there. The result of the first call is not used, in the original a check that was left out?
+[[gnu::always_inline]] inline EntityBase* FindTypedLinkOf(EntityWorld* world, u32 owner, u32 linkOffset, u32 type) {
+    EntityEntry* entries = world->mEntries;
+    EntityBase* e = entries[owner & 0x1FFFF].mEntity;
+    (void)e->GetTypeId();
+    u32 link = *(u32*)((u8*)e + linkOffset);
+    if (link == 0xFFFFFFFF || !(e = entries[link & 0x1FFFF].mEntity) || e->mHandle != link ||
+        (e->mFlags & 6) != 2 || e->GetTypeId() != type)
+        e = nullptr;  // cold
+    return e;
+}
+
 // the second-level record behind a handle, null for the empty handle or when another record is in its place
 inline u32* FindRecord(RecordTable* table, u32 handle) {
     if (handle == 0xFFFFFFFF)
@@ -93,4 +106,39 @@ inline u32* FindUsedRecordRare(RecordTable* table, u32 handle) {
     if (!r || *r != handle)
         r = nullptr;  // cold
     return r;
+}
+
+// The same lookups on the table itself, for functions that look up several handles: the address of the
+// table is then computed once.
+inline EntityBase* FindLiveEntityIn(EntityEntry* table, u32 handle) {
+    if (handle == 0xFFFFFFFF)
+        return nullptr;
+    EntityBase* e = table[handle & 0x1FFFF].mEntity;
+    if (e && e->mHandle == handle && (e->mFlags & 6) == 2)
+        return e;
+    return nullptr;
+}
+
+inline EntityBase* FindLiveEntityRareIn(EntityEntry* table, u32 handle) {
+    EntityBase* e;
+    if (handle == 0xFFFFFFFF || !(e = table[handle & 0x1FFFF].mEntity) || e->mHandle != handle || (e->mFlags & 6) != 2)
+        e = nullptr;  // cold
+    return e;
+}
+
+inline EntityBase* FindTypedEntityEvenIn(EntityEntry* table, u32 handle, u32 type) {
+    if (handle == 0xFFFFFFFF)
+        return nullptr;
+    EntityBase* e = table[handle & 0x1FFFF].mEntity;
+    if (e && e->mHandle == handle && (e->mFlags & 6) == 2 && e->GetTypeId() == type)
+        return e;
+    return nullptr;
+}
+
+inline EntityBase* FindTypedEntityTwiceOnceIn(EntityEntry* table, u32 handle, u32 type) {
+    EntityBase* e;
+    if (handle == 0xFFFFFFFF || !(e = table[handle & 0x1FFFF].mEntity) || e->mHandle != handle ||
+        (e->mFlags & 6) != 2 || e->GetTypeId() != type || e->GetTypeId() != type)
+        e = nullptr;  // cold
+    return e;
 }

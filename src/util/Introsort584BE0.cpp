@@ -6,29 +6,29 @@
 // weak notes only (that leftover x0).
 #include "types.h"
 
-struct SortRecord584BE0 {
+struct SortRecord {
     u8 unk00[0x1C];
     f32 mMinor;  // 0x1C
     u8 unk20[0x14];
     u32 mMajor;  // 0x34
 };
-static_assert(sizeof(SortRecord584BE0) == 0x38);
+static_assert(sizeof(SortRecord) == 0x38);
 
-struct PartitionResult584BE0 {
-    SortRecord584BE0* mPivot;
+struct PartitionResult {
+    SortRecord* mPivot;
     bool mSorted;
 };
 
-typedef SortRecord584BE0 R;
-void Sort3_584BE0(R* a, R* b, R* c) __asm__("fn_7100F48790");                                  // 0x7100F48790
-void Sort4_584BE0(R* a, R* b, R* c, R* d) __asm__("Fn_71005850E0");                            // 0x71005850E0
-void Sort5_584BE0(R* a, R* b, R* c, R* d, R* e) __asm__("Fn_71005853A0");                      // 0x71005853A0
-void InsertionSort584BE0(R* first, R* last) __asm__("_Z10Init585560P9Obj585560mf");            // 0x7100585560
-void InsertionSortUnguarded584BE0(R* first, R* last) __asm__("_Z10InitF48670P9ObjF48670mf");   // 0x7100F48670
-void PartialSort584BE0(R* first, R* middle, R* last) __asm__("_Z10Init9E8D00P9Obj9E8D00mm");   // 0x71009E8D00
-bool InsertionSortIncomplete584BE0(R* first, R* last) __asm__("_Z10InitB486E0P9ObjB486E0Ph");  // 0x7100B486E0
-R* PartitionLeft584BE0(R* first, R* last) __asm__("Fn_7100F48930");                            // 0x7100F48930
-PartitionResult584BE0 PartitionRight584BE0(R* first, R* last) __asm__("_Z10InitF48B30P9ObjF48B30mf");  // 0x7100F48B30
+typedef SortRecord R;
+void Sort3(R* a, R* b, R* c) __asm__("fn_7100F48790");                                  // 0x7100F48790
+void Sort4(R* a, R* b, R* c, R* d) __asm__("Fn_71005850E0");                            // 0x71005850E0
+void Sort5(R* a, R* b, R* c, R* d, R* e) __asm__("Fn_71005853A0");                      // 0x71005853A0
+void InsertionSort(R* first, R* last) __asm__("_Z10Init585560P9Obj585560mf");            // 0x7100585560
+void InsertionSortUnguarded(R* first, R* last) __asm__("_Z10InitF48670P9ObjF48670mf");   // 0x7100F48670
+void PartialSort(R* first, R* middle, R* last) __asm__("_Z10Init9E8D00P9Obj9E8D00mm");   // 0x71009E8D00
+bool InsertionSortIncomplete(R* first, R* last) __asm__("_Z10InitB486E0P9ObjB486E0Ph");  // 0x7100B486E0
+R* PartitionLeft(R* first, R* last) __asm__("Fn_7100F48930");                            // 0x7100F48930
+PartitionResult PartitionRight(R* first, R* last) __asm__("_Z10InitF48B30P9ObjF48B30mf");  // 0x7100F48B30
 
 namespace {
 
@@ -46,10 +46,10 @@ inline void Swap(R* a, R* b) {
 
 }  // namespace
 
-void Introsort584BE0(R* first, R* last, s64 depth, bool leftmost) __asm__("fn_7100584BE0");
+void Introsort(R* first, R* last, s64 depth, bool leftmost) __asm__("fn_7100584BE0");
 
 // 0x7100584BE0
-void Introsort584BE0(R* first, R* last, s64 depth, bool leftmost) {
+void Introsort(R* first, R* last, s64 depth, bool leftmost) {
     for (;;) {
         s64 len = last - first;
         switch (len) {
@@ -82,44 +82,44 @@ void Introsort584BE0(R* first, R* last, s64 depth, bool leftmost) {
             return;
         }
         case 4:
-            Sort4_584BE0(first, first + 1, first + 2, last - 1);
+            Sort4(first, first + 1, first + 2, last - 1);
             return;
         case 5:
-            Sort5_584BE0(first, first + 1, first + 2, first + 3, last - 1);
+            Sort5(first, first + 1, first + 2, first + 3, last - 1);
             return;
         }
         if (len < 24) {
             if (leftmost)
-                InsertionSort584BE0(first, last);
+                InsertionSort(first, last);
             else
-                InsertionSortUnguarded584BE0(first, last);
+                InsertionSortUnguarded(first, last);
             return;
         }
         if (depth == 0) {
             if (first != last)
-                PartialSort584BE0(first, last, last);
+                PartialSort(first, last, last);
             return;
         }
         --depth;
         s64 half = len / 2;
         if (len > 128) {
-            Sort3_584BE0(first, first + half, last - 1);
-            Sort3_584BE0(first + 1, first + (half - 1), last - 2);
-            Sort3_584BE0(first + 2, first + (half + 1), last - 3);
-            Sort3_584BE0(first + (half - 1), first + half, first + (half + 1));
+            Sort3(first, first + half, last - 1);
+            Sort3(first + 1, first + (half - 1), last - 2);
+            Sort3(first + 2, first + (half + 1), last - 3);
+            Sort3(first + (half - 1), first + half, first + (half + 1));
             Swap(first, first + half);
         } else {
-            Sort3_584BE0(first + half, first, last - 1);
+            Sort3(first + half, first, last - 1);
         }
         if (!leftmost && !Less(first - 1, first)) {
-            first = PartitionLeft584BE0(first, last);
+            first = PartitionLeft(first, last);
             continue;
         }
-        PartitionResult584BE0 ret = PartitionRight584BE0(first, last);
+        PartitionResult ret = PartitionRight(first, last);
         R* i = ret.mPivot;
         if (ret.mSorted) {
-            bool fs = InsertionSortIncomplete584BE0(first, i);
-            if (InsertionSortIncomplete584BE0(i + 1, last)) {
+            bool fs = InsertionSortIncomplete(first, i);
+            if (InsertionSortIncomplete(i + 1, last)) {
                 if (fs)
                     return;
                 last = i;
@@ -130,7 +130,7 @@ void Introsort584BE0(R* first, R* last, s64 depth, bool leftmost) {
                 continue;
             }
         }
-        Introsort584BE0(first, i, depth, leftmost);
+        Introsort(first, i, depth, leftmost);
         leftmost = false;
         first = ++i;
     }

@@ -1,33 +1,34 @@
 // build-flags: -fno-builtin-memcpy
 // Copies a fixed list of up to 8 tagged values, replaces its first entry with the slot value of
-// GetSlotValue5D27A0 (read from the list itself) and returns it with a key in front. Names are guesses.
+// GetSlotValue (read from the list itself) and returns it with a key in front. Names are guesses.
 #include "types.h"
 
 struct EntityWorld;
 
-struct TaggedValue5D27A0 {
+struct TaggedValue {
     u32 mValue;  // 0x0
     u32 mTag;    // 0x4
-    TaggedValue5D27A0() {}
-    TaggedValue5D27A0(u32 value, u32 tag) : mValue(value), mTag(tag) {}
-    ~TaggedValue5D27A0() {}
+    TaggedValue() {}
+    TaggedValue(u32 value, u32 tag) : mValue(value), mTag(tag) {}
+    ~TaggedValue() {}
 };
 
-struct HandleOwner5D27A0;
-struct Slot5D27A0;
+struct HandleOwner;
+struct Slot;
 
-TaggedValue5D27A0 GetSlotValue5D27A0(HandleOwner5D27A0* owner, EntityWorld* world, const Slot5D27A0* slots, u32 index);  // 0x71005D27A0
+TaggedValue GetSlotValue(HandleOwner* owner, EntityWorld* world, const Slot* slots, u32 index)
+    __asm__("_Z18GetSlotValue5D27A0P17HandleOwner5D27A0P11EntityWorldPK10Slot5D27A0j");  // 0x71005D27A0
 
-struct TaggedListF15314 {
-    s32 mCount;                       // 0x00
-    TaggedValue5D27A0 mItems[8];      // 0x04
+struct TaggedList {
+    s32 mCount;             // 0x00
+    TaggedValue mItems[8];  // 0x04
 
-    TaggedListF15314() {}
-    TaggedListF15314(const TaggedListF15314& o) : mCount(o.mCount) {
+    TaggedList() {}
+    TaggedList(const TaggedList& o) : mCount(o.mCount) {
         s64 n = mCount;
         if (n != 0) {
-            TaggedValue5D27A0* d = mItems;
-            const TaggedValue5D27A0* s = o.mItems;
+            TaggedValue* d = mItems;
+            const TaggedValue* s = o.mItems;
             do {
                 d->mValue = s->mValue;  // count 2
                 d->mTag = s->mTag;
@@ -38,21 +39,21 @@ struct TaggedListF15314 {
     }
 };
 
-struct KeyedTaggedListF15314 {
+struct KeyedTaggedList {
     u32 mKey;               // 0x00
-    TaggedListF15314 mList;  // 0x04
+    TaggedList mList;  // 0x04
 
-    KeyedTaggedListF15314() {}
+    KeyedTaggedList() {}
 };
 
-KeyedTaggedListF15314 WithSlotValueF15314(HandleOwner5D27A0* owner, EntityWorld* world, u32 key,
-                                          const KeyedTaggedListF15314* src) __asm__("Fn_7100F15314");
+KeyedTaggedList WithSlotValue(HandleOwner* owner, EntityWorld* world, u32 key,
+                              const KeyedTaggedList* src) __asm__("Fn_7100F15314");
 
 // M: the original reloads the count after the first copy and places the call result at sp
 // 0x7100F15314
-KeyedTaggedListF15314 WithSlotValueF15314(HandleOwner5D27A0* owner, EntityWorld* world, u32 key,
-                                          const KeyedTaggedListF15314* src) {  // hot 2
-    TaggedListF15314 list;
+KeyedTaggedList WithSlotValue(HandleOwner* owner, EntityWorld* world, u32 key,
+                              const KeyedTaggedList* src) {  // hot 2
+    TaggedList list;
     s64 n = src->mList.mCount;
     list.mCount = n;
     for (s64 i = 0; n != 0; i++, n--) {
@@ -62,12 +63,12 @@ KeyedTaggedListF15314 WithSlotValueF15314(HandleOwner5D27A0* owner, EntityWorld*
         list.mItems[i].mTag = t;
     }
     s32 count = list.mCount;
-    list.mItems[0] = GetSlotValue5D27A0(owner, world, (const Slot5D27A0*)&list, 0);
-    KeyedTaggedListF15314 out;
+    list.mItems[0] = GetSlotValue(owner, world, (const Slot*)&list, 0);
+    KeyedTaggedList out;
     out.mKey = key;
     out.mList.mCount = count;
-    TaggedValue5D27A0* d = out.mList.mItems;
-    const TaggedValue5D27A0* p = list.mItems;
+    TaggedValue* d = out.mList.mItems;
+    const TaggedValue* p = list.mItems;
     for (s64 m = count; m != 0; m--) {
         u32 v = p->mValue;  // count 2
         u32 t = p->mTag;

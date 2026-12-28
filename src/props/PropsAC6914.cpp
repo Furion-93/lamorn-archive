@@ -19,8 +19,7 @@ AllocSize MeasurePropsAC6914(CInputStream& in) {  // hot 2
         case 0x5F969FD8:
             r = Fn_7100AC69C8(in);
             if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+                acc.Add(r);  // fold  // cold
             }
             break;
         default:

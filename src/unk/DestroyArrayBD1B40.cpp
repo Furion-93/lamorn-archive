@@ -3,26 +3,26 @@
 #include "types.h"
 
 void Free(void* ptr);  // 0x7100002A38
-void DestroyMemberBD1B40(void* p) __asm__("Fn_7100019F00");
+void DestroyMember(void* p) __asm__("Fn_7100019F00");
 
-struct ElemBD1B40 {
+struct Elem {
     u64 unk00;
     u8 mMember[0x50];  // 0x08
 };
 
-struct ElemArrayBD1B40 {
-    s32 mCount;         // 0x00
-    ElemBD1B40* mData;  // 0x08
+struct ElemArray {
+    s32 mCount;   // 0x00
+    Elem* mData;  // 0x08
 };
 
-void DestroyArrayBD1B40(ElemArrayBD1B40* self);  // 0x7100BD1B40
+void DestroyArray(ElemArray* self) __asm__("_Z18DestroyArrayBD1B40P15ElemArrayBD1B40");  // 0x7100BD1B40
 
 // 0x7100BD1B40
-void DestroyArrayBD1B40(ElemArrayBD1B40* self) {
-    ElemBD1B40* data = self->mData;
-    s64 bytes = self->mCount * (s64)sizeof(ElemBD1B40);
+void DestroyArray(ElemArray* self) {
+    Elem* data = self->mData;
+    s64 bytes = self->mCount * (s64)sizeof(Elem);
 #pragma nounroll
-    for (s64 off = 0; off != bytes; off += sizeof(ElemBD1B40))
-        DestroyMemberBD1B40(((ElemBD1B40*)((u8*)data + off))->mMember);  // warm 400
+    for (s64 off = 0; off != bytes; off += sizeof(Elem))
+        DestroyMember(((Elem*)((u8*)data + off))->mMember);  // warm 400
     Free(self->mData);  // hot
 }

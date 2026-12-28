@@ -31,16 +31,11 @@ struct Quat4 {
 Quat4 QuatSlerp(f32 t, const Quat4* a, const Quat4* b);  // 0x710006EC7C
 
 // 0x710006EC7C: normalized interpolation, spherical when the quaternions are apart; takes the short way
-Quat4 QuatSlerp(f32 t, const Quat4* a, const Quat4* b) {
+Quat4 QuatSlerp(f32 t, const Quat4* a, const Quat4* b) {  // hot
     f32 dot = b->x * a->x + b->y * a->y + b->z * a->z + b->w * a->w;
     f32 t0 = 1.0f - t;
     f32 t1 = t;
-    if (__builtin_fabsf(dot) >= 0.9921875f) {  // cold
-        if (dot < 0.0f)
-            t1 = -t1;
-        goto blend;
-    }
-    {
+    if (!(__builtin_fabsf(dot) >= 0.9921875f)) {
         f64 d = __builtin_fabsf(dot);
         f64 c = -1.0 - d < 0.0 ? d : -1.0;
         f64 clamped = c - 1.0 < 0.0 ? c : 1.0;
@@ -50,10 +45,9 @@ Quat4 QuatSlerp(f32 t, const Quat4* a, const Quat4* b) {
         f32 sa = (f32)sin(omega * (f64)t0);
         t0 = (f32)((1.0 / s) * (f64)sa);
         t1 = (f32)((1.0 / s) * (f64)sb);
-        if (dot < 0.0f)
-            t1 = -t1;
     }
-blend:
+    if (dot < 0.0f)
+        t1 = -t1;
     float32x4_t qa = vld1q_f32(&a->x);
     float32x4_t qb = vld1q_f32(&b->x);
     float32x4_t v = vmulq_n_f32(qa, t0);
@@ -241,10 +235,11 @@ struct QuatWA94BB0 {
     f32 w, x, y, z;
 };
 
-QuatWA94BB0 QuatMulPositiveA94BB0(const QuatWA94BB0& a, const QuatWA94BB0& b);  // 0x7100A94BB0
+QuatWA94BB0 QuatMulPositive(const QuatWA94BB0& a, const QuatWA94BB0& b)
+    __asm__("_Z21QuatMulPositiveA94BB0RK11QuatWA94BB0S1_");  // 0x7100A94BB0
 
 // 0x7100A94BB0
-QuatWA94BB0 QuatMulPositiveA94BB0(const QuatWA94BB0& a, const QuatWA94BB0& b) {
+QuatWA94BB0 QuatMulPositive(const QuatWA94BB0& a, const QuatWA94BB0& b) {
     f32 aw = a.w, ax = a.x, ay = a.y, az = a.z;
     f32 bw = b.w, bx = b.x, by = b.y, bz = b.z;
     f32 w = aw * bw - (ax * bx + ay * by + az * bz);
@@ -255,10 +250,10 @@ QuatWA94BB0 QuatMulPositiveA94BB0(const QuatWA94BB0& a, const QuatWA94BB0& b) {
     return {w * s, x * s, y * s, z * s};
 }
 
-QVec3 QuatRotateInvDDADF4(const QuatW& q, const QVec3& v);  // 0x7100DDADF4
+QVec3 QuatRotateInv(const QuatW& q, const QVec3& v) __asm__("_Z19QuatRotateInvDDADF4RK5QuatWRK5QVec3");  // 0x7100DDADF4
 
 // 0x7100DDADF4: conj(q) * v * q
-QVec3 QuatRotateInvDDADF4(const QuatW& q, const QVec3& v) {
+QVec3 QuatRotateInv(const QuatW& q, const QVec3& v) {
     f32 vx = v.x, vy = v.y, vz = v.z;
     f32 qy = q.y, qz = q.z, qx = q.x, qw = q.w;
     f32 tw = qx * vx + vy * qy + qz * vz;
@@ -287,10 +282,10 @@ QuatW QuatFromAxisAngle(const QVec3& axis, const f32& angle) {
     return r;
 }
 
-QVec3 QuatAxisZ7AA5E4(const Quat4& q);  // 0x71007AA5E4
+QVec3 QuatAxisZ(const Quat4& q) __asm__("_Z15QuatAxisZ7AA5E4RK5Quat4");  // 0x71007AA5E4
 
 // 0x71007AA5E4: the rotated z axis of a quaternion stored x, y, z, w (products kept unfused)
-QVec3 QuatAxisZ7AA5E4(const Quat4& q) {
+QVec3 QuatAxisZ(const Quat4& q) {
     f32 x = q.x, y = q.y;
     f32 y2 = y + y;
     f32 z = q.z, w = q.w;

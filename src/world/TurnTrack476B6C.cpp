@@ -22,9 +22,35 @@ struct Curves {
     SoundCurve mCurve;  // 0x68
 };
 
+struct Placement {
+    f32 mMatrix[3][4];  // 0x00
+    u8 _30[0x3C - 0x30];
+    f32 mPos[3];  // 0x3C
+};
+struct PlacedEntity {
+    u8 _00[0x38];
+    const Placement* mPlacement;  // 0x38
+};
+struct TurnOwner {
+    u8 _00[0x550];
+    bool mIsStill;  // 0x550
+};
+struct TurnTarget {
+    u8 _00[0x110];
+    s32 mState;  // 0x110
+};
+struct AngleState {
+    u8 _00[0x24];
+    f32 mAngle;  // 0x24
+};
+struct TurningActor {
+    u8 _00[0x2E8];
+    AngleState** mAngleState;  // 0x2E8
+};
+
 struct Turn {
     u8 _00[0x20];
-    u8* mFrame;  // 0x20, transform at +0x38
+    PlacedEntity* mEntity;  // 0x20
     u8 _28[8];
     Curves* mCurves;  // 0x30
     u8 _38[0x80 - 0x38];
@@ -51,7 +77,7 @@ void TurnTrack(Turn* self, EntityWorld* world, f32 dt) __asm__("fn_7100476B6C");
 // 0x7100476B6C
 void TurnTrack(Turn* self, EntityWorld* world, f32 dt) {
     EntityBase* owner = At(world, self->mOwner);
-    if (*((u8*)owner + 0x550)) {
+    if (((TurnOwner*)owner)->mIsStill) {
         if (!self->mFrozen) {
             CopyAngle((AngleOwner*)At(world, self->mActor));
             self->mFrozen = true;
@@ -60,10 +86,10 @@ void TurnTrack(Turn* self, EntityWorld* world, f32 dt) {
     } else {
         self->mFrozen = false;
         EntityBase* target = At(world, self->mTarget);
-        if (*(s32*)((u8*)target + 0x110) == 1) {
+        if (((TurnTarget*)target)->mState == 1) {
             AudioVec3 want = Direction(target, world, 1);
-            const f32* frame = *(const f32**)(self->mFrame + 0x38);
-            AudioVec3 h = {frame[2], 0.0f, frame[10]};
+            const Placement* place = self->mEntity->mPlacement;
+            AudioVec3 h = {place->mMatrix[0][2], 0.0f, place->mMatrix[2][2]};
             AudioVec3 n = {0.0f, 0.0f, 0.0f};
             if (IsFiniteF(h.x) && IsFiniteF(h.z) && h.x * h.x + h.y * h.y + h.z * h.z >= kSegmentEpsilon) {
                 float32x4_t q = LoadVec4(&h);
@@ -77,8 +103,7 @@ void TurnTrack(Turn* self, EntityWorld* world, f32 dt) {
                 f32 y = self->mCurves->mCurve.Evaluate(self->mTurnTime, nullptr);
                 f32 angle = y * kGraphDegToRad;
                 EntityBase* actor = At(world, self->mActor);
-                f32* out = **(f32***)((u8*)actor + 0x2E8);
-                out[9] = angle * kAngleScale;
+                (*((TurningActor*)actor)->mAngleState)->mAngle = angle * kAngleScale;
             }
         }
     }

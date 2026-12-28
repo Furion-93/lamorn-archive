@@ -3,11 +3,11 @@
 #include "types.h"
 #include "util/RefCounted.h"
 
-struct IdPair5989FC;
-void InitIdPair5989FC(IdPair5989FC* p);  // --- 0x71005989FC
-void InitMember43E9AC(void* self) __asm__("Fn_710043E9AC");  // --- 0x710043E9AC
+struct IdPair;
+void InitIdPair(IdPair* p) __asm__("_Z16InitIdPair5989FCP12IdPair5989FC");  // --- 0x71005989FC
+void InitMember(void* self) __asm__("Fn_710043E9AC");  // --- 0x710043E9AC
 
-extern const void* const kVtable12CED04[];  // 0x7101815BD8
+extern const void* const kVtable[] __asm__("kVtable12CED04");  // 0x7101815BD8
 
 struct Obj12CED04 {
     const void* mVtable;
@@ -28,12 +28,12 @@ struct Obj12CED04 {
 
 // 0x71012CED04
 Obj12CED04::Obj12CED04() {
-    mVtable = kVtable12CED04;
-    InitIdPair5989FC((IdPair5989FC*)mIds);
-    InitMember43E9AC(mMemberA);
-    InitMember43E9AC(mMemberB);
-    InitMember43E9AC(mMemberC);
-    InitMember43E9AC(mMemberD);
+    mVtable = kVtable;
+    InitIdPair((IdPair*)mIds);
+    InitMember(mMemberA);
+    InitMember(mMemberB);
+    InitMember(mMemberC);
+    InitMember(mMemberD);
     mResData = nullptr;
     mResObj = &gNullResource;
     mResObj->AddRef();

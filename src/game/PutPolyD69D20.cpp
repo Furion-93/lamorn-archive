@@ -2,7 +2,7 @@
 // object itself (slot +0x10). Names are guesses.
 #include "game/OutputStream.h"
 
-struct PolyD69D20 {
+struct Poly {
     virtual void Unk00();
     virtual void Unk08();
     virtual void PutTo(COutputStream* out);  // +0x10
@@ -10,7 +10,7 @@ struct PolyD69D20 {
 };
 
 struct HolderD69D20 {
-    PolyD69D20* mObj;
+    Poly* mObj;
 
     void PutTo(COutputStream* out);  // 0x7100D69D20
 };

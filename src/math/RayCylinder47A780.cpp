@@ -3,48 +3,40 @@
 // solved as a quadratic in t. A ray parallel to the axis only tests the distance to the axis.
 // Callers: 5. Names are guesses.
 // equiv: REAL-EQUAL with tools/synth/RayCylinder47A780.py (--real --no-step-in --native 0x710047AB20).
-#include "util/FastMath.h"
-#include "util/Product.h"
+#include "physics/Raycast.h"
 
 s32 SolveQuadratic(f32* roots, f32 a, f32 b, f32 c);  // 0x710047AB20
 
-extern const f32 kEps47A780 __asm__("g_71013BEEAC");      // 1e-5
-extern const f32 kFar47A780 __asm__("g_71013BEC44");      // 1e12
+extern const f32 kParallel __asm__("g_71013BEEAC");      // 1e-5
+extern const f32 kFarAway __asm__("g_71013BEC44");      // 1e12
 
-struct Ray47A780 {
-    f32 origin[3];  // 0x00
-    u8 _0C[0x24 - 0x0C];
-    f32 dir[3];     // 0x24
-    f32 length;     // 0x30
-};
-
-struct Cylinder47A780 {
+struct Cylinder {
     f32 center[3];   // 0x00
     f32 axis[3];     // 0x0C
     f32 halfHeight;  // 0x18
     f32 radius;      // 0x1C
 };
 
-[[gnu::always_inline]] static inline f32 Max47A780(f32 a, f32 b) {
+[[gnu::always_inline]] static inline f32 Larger(f32 a, f32 b) {
     return a - b >= 0.0f ? a : b;
 }
 
-[[gnu::always_inline]] static inline f32 Min47A780(f32 a, f32 b) {
+[[gnu::always_inline]] static inline f32 Smaller(f32 a, f32 b) {
     return a - b >= 0.0f ? b : a;
 }
 
-[[gnu::always_inline]] static inline f32 Dot47A780(const f32* a, const f32* b) {
+[[gnu::always_inline]] static inline f32 Dot(const f32* a, const f32* b) {
     return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 }
 
-[[gnu::always_inline]] static inline void Cross47A780(f32* out, const f32* a, const f32* b) {
+[[gnu::always_inline]] static inline void Cross(f32* out, const f32* a, const f32* b) {
     out[0] = a[1] * b[2] - a[2] * b[1];
     out[1] = a[2] * b[0] - a[0] * b[2];
     out[2] = a[0] * b[1] - a[1] * b[0];
 }
 
 // SolveQuadratic, inlined where the original has it inline; the roots of the side, false: no root
-[[gnu::always_inline]] static inline bool SideRoots47A780(f32 a, f32 b, f32 c, f32& lo, f32& hi) {
+[[gnu::always_inline]] static inline bool FindSideRoots(f32 a, f32 b, f32 c, f32& lo, f32& hi) {
     if (__builtin_fabsf(a) < 1.1920929e-7f) {
         if (__builtin_fabsf(b) < 1.1920929e-7f)
             return false;
@@ -68,41 +60,42 @@ struct Cylinder47A780 {
     return true;
 }
 
-s32 RayCylinder47A780(const Ray47A780* ray, const Cylinder47A780* cyl, f32* t);  // 0x710047A780
+s32 CastAgainstCylinder(const Segment* ray, const Cylinder* cyl, f32* distance)
+    __asm__("_Z17RayCylinder47A780PK9Ray47A780PK14Cylinder47A780Pf");
 
 // 0x710047A780
-s32 RayCylinder47A780(const Ray47A780* ray, const Cylinder47A780* cyl, f32* t) {
+s32 CastAgainstCylinder(const Segment* ray, const Cylinder* cyl, f32* distance) {
     const f32* axis = cyl->axis;
-    const f32* dir = ray->dir;
-    const f32* p = ray->origin;
+    const f32* dir = &ray->mDir.x;
+    const f32* p = &ray->mStart.x;
     f32 h = cyl->halfHeight;
     f32 prod1 = axis[1] * h;
     f32 ah[3] = {axis[0] * h, prod1, axis[2] * h};
     f32 bottom[3] = {cyl->center[0] - ah[0], cyl->center[1] - ah[1], cyl->center[2] - ah[2]};
     f32 top[3] = {ah[0] + cyl->center[0], ah[1] + cyl->center[1], ah[2] + cyl->center[2]};
-    f32 along = Dot47A780(axis, dir);
-    f32 atBottom = Dot47A780(axis, bottom);
-    f32 atTop = Dot47A780(axis, top);
-    f32 atStart = Dot47A780(axis, p);
-    f32 eps = kEps47A780;
+    f32 along = Dot(axis, dir);
+    f32 atBottom = Dot(axis, bottom);
+    f32 atTop = Dot(axis, top);
+    f32 atStart = Dot(axis, p);
+    f32 eps = kParallel;
 
     if (__builtin_fabsf(along) < eps) {
         if (atStart - atBottom <= 0.0f || atStart - atTop >= 0.0f)
-            return 0;
+            return SegmentHit::kNone;
         f32 w[3] = {p[0] - bottom[0], p[1] - bottom[1], p[2] - bottom[2]};
         f32 r = cyl->radius;
         f32 cw[3], cd[3];
-        Cross47A780(cw, w, axis);
-        Cross47A780(cd, dir, axis);
-        f32 a = Dot47A780(cd, cd);
-        f32 c = Dot47A780(cw, cw) - Product(r, r);
+        Cross(cw, w, axis);
+        Cross(cd, dir, axis);
+        f32 a = Dot(cd, cd);
+        f32 c = Dot(cw, cw) - Product(r, r);
         f32 lo, hi;
         if (__builtin_fabsf(a) < eps) {
             if (c >= 0.0f)
-                return 0;
+                return SegmentHit::kNone;
             lo = 0.0f;
         } else {
-            f32 b = Dot47A780(cd, cw);
+            f32 b = Dot(cd, cw);
             b = b + b;
             f32 roots[2] = {0.0f, 0.0f};
             s32 n = SolveQuadratic(roots, a, b, c);
@@ -112,59 +105,59 @@ s32 RayCylinder47A780(const Ray47A780* ray, const Cylinder47A780* cyl, f32* t) {
                 lo = roots[0];
                 hi = roots[1];
             } else {
-                return 0;
+                return SegmentHit::kNone;
             }
             if (hi < 0.0f)
-                return 0;
+                return SegmentHit::kNone;
             if (lo < 0.0f) {
-                *t = 0.0f;
-                return 1;
+                *distance = 0.0f;
+                return SegmentHit::kStartsInside;
             }
         }
-        *t = lo;
-        return 2;
+        *distance = lo;
+        return SegmentHit::kHit;
     }
 
-    f32 length = ray->length;
+    f32 length = ray->mLength;
     f32 inv = FastRecip(along);
     f32 tBottom = -(atStart - atBottom) * inv;
     f32 tTop = -(atStart - atTop) * inv;
     f32 enter, leave;
     if (tBottom <= tTop) {
-        enter = Max47A780(0.0f, tBottom);
-        leave = Min47A780(length, tTop);
+        enter = Larger(0.0f, tBottom);
+        leave = Smaller(length, tTop);
     } else {
-        enter = Max47A780(0.0f, tTop);
-        leave = Min47A780(length, tBottom);
+        enter = Larger(0.0f, tTop);
+        leave = Smaller(length, tBottom);
     }
     if (leave <= 0.0f)
-        return 0;
+        return SegmentHit::kNone;
     f32 w[3] = {p[0] - bottom[0], p[1] - bottom[1], p[2] - bottom[2]};
     f32 r = cyl->radius;
     f32 cw[3], cd[3];
-    Cross47A780(cw, w, axis);
-    Cross47A780(cd, dir, axis);
-    f32 a = Dot47A780(cd, cd);
-    f32 c = Dot47A780(cw, cw) - Product(r, r);
+    Cross(cw, w, axis);
+    Cross(cd, dir, axis);
+    f32 a = Dot(cd, cd);
+    f32 c = Dot(cw, cw) - Product(r, r);
     f32 lo, hi;
     if (__builtin_fabsf(a) < eps) {
         if (c >= 0.0f)
-            return 0;
+            return SegmentHit::kNone;
         lo = 0.0f;
-        hi = kFar47A780;
+        hi = kFarAway;
     } else {
-        f32 b = Dot47A780(cd, cw);
+        f32 b = Dot(cd, cw);
         b = b + b;
-        if (!SideRoots47A780(a, b, c, lo, hi))
-            return 0;
+        if (!FindSideRoots(a, b, c, lo, hi))
+            return SegmentHit::kNone;
     }
     if (!(hi > enter && lo < leave))
-        return 0;
-    f32 hit = Min47A780(Max47A780(enter, lo), leave);
+        return SegmentHit::kNone;
+    f32 hit = Smaller(Larger(enter, lo), leave);
     if (__builtin_fabsf(hit) < eps)
-        return 1;
+        return SegmentHit::kStartsInside;
     if (!(hit < length))
-        return 0;
-    *t = hit;
-    return 2;
+        return SegmentHit::kNone;
+    *distance = hit;
+    return SegmentHit::kHit;
 }

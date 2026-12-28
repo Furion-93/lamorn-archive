@@ -40,6 +40,23 @@ private:
     Look mLook;
 };
 
+// The air as she meets it: on the bike she rides through it at 30 m/s and more (the display says 700). Rain then comes from ahead, and sand flies the way wind and ride make together.
+// Drops and grains move by phases of their own, never by her position: at that speed they would be somewhere else in each image
+class Air {
+public:
+    static constexpr float kMostLean = 1.4f;
+    void Step(const float at[3], float seconds, float wind);  // at: where she is; wind: of Look
+    float LeanX() const { return mLean[0]; }                  // the way rain comes from: (x, 1, z), as the ride leans it
+    float LeanZ() const { return mLean[1]; }
+    float SandAt() const { return mSandAt; }  // the way sand flies to, an angle from x to z
+    float Rain() const { return mRain; }      // how many drops and grains have gone by in one place
+    float Sand() const { return mSand; }
+
+private:
+    bool mKnown = false;
+    float mAt[2] = {}, mSpeed[2] = {}, mLean[2] = {}, mSandAt = 0, mRain = 0, mSand = 0;
+};
+
 // Where rain reaches: for each cell around her the height of the highest thing under the sky, an arch or the ground. Rain is above it, not below.
 // The cells stay at their places in the world (cell x lies in column x & (kSize - 1)), so moving on asks only for the new ones
 class Cover {
@@ -69,9 +86,12 @@ private:
 struct Shown {
     Look look;
     float time = 0, drift = 0, strikeAt = 0;
+    float leanX = 0, leanZ = 0, sandAt = 0, rainFlow = 0, sandFlow = 0;  // Air
+    float light[3] = {1, 1, 1};  // of the time of day, on clouds and dust
 };
 void Update(float seconds, bool outside, bool calm);
 void Hold();  // instead of it behind the pause menu: the picture stays, the sound goes
+void Move(const float at[3]);  // after Update, the same step
 void UpdateCover(const float at[3], Cover::Ray ray, void* world);  // after Update; does nothing without rain
 bool CoverNow(uint32_t* version, float heights[Cover::kSize * Cover::kSize]);  // false: still that version
 bool Current(Shown* shown);  // once per image. false: nothing to draw

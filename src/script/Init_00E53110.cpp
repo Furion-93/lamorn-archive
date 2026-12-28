@@ -1,11 +1,9 @@
-// Static initializer: constant tables and ids of one translation unit.
-// Layout and order follow the original (tools/gen_init.py).
-#include "types.h"
-#include "util/Guid.h"
+// Static initializer: the constants and ids of one source file.
+// Written by tools/gen_init.py, in the original's order.
+#include "InitTags.h"
 #include "util/Opaque.h"
 
-extern Guid g_7101875A78;  // 0x7101875A78
-extern Guid g_7101875A88;  // 0x7101875A88
+extern Guid g_7101875A78, g_7101875A88;
 
 void Init_00E53110() {  // 0x7100E53110
     // The original keeps the length in a callee-saved register across all calls.

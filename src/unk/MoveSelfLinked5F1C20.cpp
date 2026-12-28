@@ -8,22 +8,23 @@ struct [[gnu::packed]] Tail11 {
     u8 b[3];
 };
 
-struct SelfLinked5F1C20 {
-    u64 mUnk00;                  // 0x00
-    SelfLinked5F1C20* mLink;     // 0x08
-    u32 mUnk10;                  // 0x10
-    u32 mUnk14;                  // 0x14
-    u64 mUnk18;                  // 0x18
-    Tail11 mTail;                // 0x20
+struct SelfLinked {
+    u64 mUnk00;         // 0x00
+    SelfLinked* mLink;  // 0x08
+    u32 mUnk10;         // 0x10
+    u32 mUnk14;         // 0x14
+    u64 mUnk18;         // 0x18
+    Tail11 mTail;       // 0x20
 };
 
-void MoveSelfLinked5F1C20(SelfLinked5F1C20* dst, SelfLinked5F1C20* src);  // 0x71005F1C20
+void MoveSelfLinked(SelfLinked* dst, SelfLinked* src)
+    __asm__("_Z20MoveSelfLinked5F1C20P16SelfLinked5F1C20S0_");  // 0x71005F1C20
 
 // 0x71005F1C20
-void MoveSelfLinked5F1C20(SelfLinked5F1C20* dst, SelfLinked5F1C20* src) {
+void MoveSelfLinked(SelfLinked* dst, SelfLinked* src) {
     dst->mUnk00 = src->mUnk00;
     dst->mLink = nullptr;
-    if (SelfLinked5F1C20* link = src->mLink) {
+    if (SelfLinked* link = src->mLink) {
         if (link == src) {
             dst->mLink = dst;  // cold
         } else {
@@ -55,10 +56,11 @@ struct SelfLinked46FD30 {
     void* mBuffer;               // 0x18
 };
 
-SelfLinked46FD30* MoveAssignSelfLinked46FD30(SelfLinked46FD30* self, SelfLinked46FD30* other);  // 0x710046FD30
+SelfLinked46FD30* MoveAssignSelfLinked(SelfLinked46FD30* self, SelfLinked46FD30* other)
+    __asm__("_Z26MoveAssignSelfLinked46FD30P16SelfLinked46FD30S0_");  // 0x710046FD30
 
 // 0x710046FD30
-SelfLinked46FD30* MoveAssignSelfLinked46FD30(SelfLinked46FD30* self, SelfLinked46FD30* other) {  // hot
+SelfLinked46FD30* MoveAssignSelfLinked(SelfLinked46FD30* self, SelfLinked46FD30* other) {  // hot
     if (self != other) {
         void* buffer = self->mBuffer;
         self->mUnk10 = 0;

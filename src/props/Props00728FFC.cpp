@@ -1,13 +1,8 @@
 // Property block reader (tag, size, value; unknown tags are skipped). Names are guesses.
-#include "game/InputStream.h"
-
-struct StreamVec3 {
-    f32 x, y, z;
-};
-void ReadVector3(StreamVec3* out, CInputStream* in);  // 0x710011F49C
+#include "stream/PropertyReaders.h"
 
 struct Properties728FFC {
-    u8 unk00[0x8];
+    u8 _00[0x8];
     StreamVec3 mUnk08;  // 0x08
 };
 
@@ -23,10 +18,8 @@ void ReadProperties728FFC(Properties728FFC* props, CInputStream& in) {  // hot 1
         case 0x81743E8F:
             {
                 StreamVec3 tmp;
-                ReadVector3(&tmp, &in);
-                props->mUnk08.x = tmp.x;
-                props->mUnk08.y = tmp.y;
-                props->mUnk08.z = tmp.z;
+                ReadVec3(&tmp, in);
+                props->mUnk08.CopyFrom(tmp);
             }
             break;
         default:

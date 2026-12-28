@@ -4,47 +4,47 @@
 
 void Free(void* ptr);  // 0x7100002A38
 
-typedef u64 U64Align4_597880 __attribute__((aligned(4)));
-struct Elem772618 {
-    U64Align4_597880 mHead;
+typedef u64 U64Align4 __attribute__((aligned(4)));
+struct Elem {
+    U64Align4 mHead;
     u32 mTail;
 };
-void DestroyElem772618(Elem772618* e) __asm__("Fn_7100597A00");  // 0x7100597A00, empty
+void DestroyElem(Elem* e) __asm__("Fn_7100597A00");  // 0x7100597A00, empty
 
-struct ArenaArray597880 {
+struct ArenaArray {
     void* mArena;     // 0x00
     void* mArenaBuf;  // 0x08
     s32 mCount;       // 0x10
     s32 mCapacity;    // 0x14
-    Elem772618* mData;  // 0x18
+    Elem* mData;  // 0x18
 };
 
-struct SharedBlock597880 {
+struct SharedBlock {
     u8 _00[8];
     s32 mRefs;  // 0x08
 };
 
-struct Owner597880 {
-    ArenaArray597880 mFirst;     // 0x00
+struct Owner {
+    ArenaArray mFirst;     // 0x00
     u8 _20[0x18];
-    SharedBlock597880* mSharedA;  // 0x38
+    SharedBlock* mSharedA;  // 0x38
     u8 _40[8];
-    ArenaArray597880 mSecond;    // 0x48
+    ArenaArray mSecond;    // 0x48
     u8 _68[8];
-    SharedBlock597880* mSharedB;  // 0x70
+    SharedBlock* mSharedB;  // 0x70
     u8 _78[8];
-    ArenaArray597880 mThird;     // 0x80
+    ArenaArray mThird;     // 0x80
 };
 
-void DestroyOwner597880(Owner597880* self);  // 0x7100597880
+void DestroyOwner(Owner* self) __asm__("_Z18DestroyOwner597880P11Owner597880");  // 0x7100597880
 
 // 0x7100597880
-[[gnu::cold]] void DestroyOwner597880(Owner597880* self) {  // hot
-    Elem772618* d = self->mThird.mData;
+[[gnu::cold]] void DestroyOwner(Owner* self) {  // hot
+    Elem* d = self->mThird.mData;
     if (self->mThird.mCount != 0) {
 #pragma nounroll
-        for (s64 left = self->mThird.mCount * (s32)sizeof(Elem772618); left != 0; left -= sizeof(Elem772618)) {  // warm 100
-            DestroyElem772618(d);  // warm 100
+        for (s64 left = self->mThird.mCount * (s32)sizeof(Elem); left != 0; left -= sizeof(Elem)) {  // warm 100
+            DestroyElem(d);  // warm 100
             ++d;  // warm 100
         }  // warm 100
         d = self->mThird.mData;  // warm 100
@@ -60,8 +60,8 @@ void DestroyOwner597880(Owner597880* self);  // 0x7100597880
     d = self->mSecond.mData;
     if (self->mSecond.mCount != 0) {
 #pragma nounroll
-        for (s64 left = self->mSecond.mCount * (s32)sizeof(Elem772618); left != 0; left -= sizeof(Elem772618)) {  // warm 90
-            DestroyElem772618(d);  // warm 90
+        for (s64 left = self->mSecond.mCount * (s32)sizeof(Elem); left != 0; left -= sizeof(Elem)) {  // warm 90
+            DestroyElem(d);  // warm 90
             ++d;  // warm 90
         }  // warm 90
         d = self->mSecond.mData;  // warm 90

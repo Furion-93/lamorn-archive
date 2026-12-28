@@ -1,15 +1,5 @@
-// Property block loader (u16 count, then id, size, value; unknown ids are skipped). Names are
-// guesses.
-#include "game/InputStream.h"
-
-struct StreamGuid {
-    u32 data1;
-    u16 data2;
-    u16 data3;
-    u8 data4[8];
-};
-void ReadGuid(StreamGuid* out, CInputStream* in) __asm__("Fn_7100144F8C");
-void ReadAssetId(StreamGuid* out, CInputStream* in) __asm__("Fn_710018F598");
+// Property block loader (u16 count, then id, size, value; unknown ids are skipped). Names are guesses.
+#include "stream/PropertyReaders.h"
 
 struct Props9CF374 {
     StreamGuid mUnk00;  // 0x00
@@ -56,7 +46,7 @@ void Props9CF374::Load(CInputStream& in) {
         case 0x9A385B03:
             {
                 StreamGuid value;
-                ReadAssetId(&value, &in);
+                ReadAssetId(&value, in);
                 mUnk30 = value;
             }
             break;
@@ -77,28 +67,28 @@ void Props9CF374::Load(CInputStream& in) {
         case 0xC2B39146:
             {
                 StreamGuid value;
-                ReadAssetId(&value, &in);
+                ReadAssetId(&value, in);
                 mUnk10 = value;
             }
             break;
         case 0x198520F9:
             {
                 StreamGuid value;
-                ReadAssetId(&value, &in);
+                ReadAssetId(&value, in);
                 mUnk40 = value;
             }
             break;
         case 0x14022055:
             {
                 StreamGuid value;
-                ReadAssetId(&value, &in);
+                ReadAssetId(&value, in);
                 mUnk20 = value;
             }
             break;
         case 0xFA6742A3:
             {
                 StreamGuid value;
-                ReadAssetId(&value, &in);
+                ReadAssetId(&value, in);
                 mUnk00 = value;
             }
             break;

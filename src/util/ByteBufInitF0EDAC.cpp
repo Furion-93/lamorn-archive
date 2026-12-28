@@ -9,7 +9,7 @@
 extern "C" void* memset(void* dst, int value, size_t size);
 void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
 
-struct ByteBufF0EDAC {
+struct ByteBuf {
     u32 mCount;   // 0x00
     u32 mUnk04;   // 0x04
     s32 mSize;    // 0x08
@@ -17,7 +17,7 @@ struct ByteBufF0EDAC {
     u8* mData;    // 0x10
 };
 
-void InitByteBufF0EDAC(ByteBufF0EDAC* self, u32 count) __asm__("fn_7100F0EDAC");
+void InitByteBuf(ByteBuf* self, u32 count) __asm__("fn_7100F0EDAC");
 
 // clear with a memset per part: the unaligned head, the 32-byte blocks, the rest
 [[gnu::always_inline]] inline void ZeroAligned32(u8* dst, u64 size) {
@@ -38,7 +38,7 @@ void InitByteBufF0EDAC(ByteBufF0EDAC* self, u32 count) __asm__("fn_7100F0EDAC");
 }
 
 // 0x7100F0EDAC
-void InitByteBufF0EDAC(ByteBufF0EDAC* self, u32 count) {
+void InitByteBuf(ByteBuf* self, u32 count) {
     self->mCount = count;
     self->mUnk04 = 0;
     self->mSize = 0;

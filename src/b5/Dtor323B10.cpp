@@ -1,29 +1,22 @@
 // Destructor of an object that holds six LocalArrays with inline storage. Names are guesses.
-#include "util/LocalArrayRelease.h"
+#include "b5/OwnedMembers.h"
 
 namespace b5 {
 
 struct Object323B10 {
-    u8 unk00[0x10];
-    LocalArrayN<u8, 0x10> m10;  // 0x10
-    LocalArrayN<u8, 0x18> m40;  // 0x40
-    LocalArrayN<u8, 0x10> m78;  // 0x78
-    LocalArrayN<u8, 0x18> mA8;  // 0xA8
-    LocalArrayN<u8, 0x10> mE0;  // 0xE0
-    LocalArray<u8> m110;        // 0x110
+    u8 _00[0x10];
+    OwnedArrayN<0x10> mUnk10;  // 0x10
+    OwnedArrayN<0x18> mUnk40;  // 0x40
+    OwnedArrayN<0x10> mUnk78;  // 0x78
+    OwnedArrayN<0x18> mUnkA8;  // 0xA8
+    OwnedArrayN<0x10> mUnkE0;  // 0xE0
+    OwnedArray mUnk110;        // 0x110
 
     ~Object323B10();  // 0x7100323B10
 };
-static_assert(offsetof(Object323B10, m110) == 0x110);
+OFFSET_ASSERT(Object323B10, mUnk110, 0x110);
 
 // 0x7100323B10
-Object323B10::~Object323B10() {
-    ReleaseLocalArray(m110);
-    ReleaseLocalArray(mE0);
-    ReleaseLocalArray(mA8);
-    ReleaseLocalArray(m78);
-    ReleaseLocalArray(m40);
-    ReleaseLocalArray(m10);
-}
+Object323B10::~Object323B10() {}
 
 }  // namespace b5

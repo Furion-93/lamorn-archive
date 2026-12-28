@@ -15,29 +15,56 @@ struct RenderStateViewport {
 };
 
 struct RenderStateBlock {
+    // the bits of the groups, for dirty and Reset
+    enum Group : u32 {
+        kBlend = 1 << 0,
+        kCullMode = 1 << 1,
+        kFrontFace = 1 << 2,
+        kDepth = 1 << 3,
+        kStencil = 1 << 4,
+        kPolygonMode = 1 << 5,
+        kUnkEC = 1 << 6,
+        kUnkFC = 1 << 7,
+        kUnk100 = 1 << 8,
+        kViewports = 1 << 9,
+        kColorMask = 1 << 10,
+        kStencilMasks = 1 << 11,
+        kDepthBias = 1 << 12,
+        kAlphaToCoverage = 1 << 13,
+        kRaster = 1 << 14,
+        kLineWidth = 1 << 15,
+        kAll = 0xFFFF,
+    };
+
+    // every group with its default, but none of them marked as set
+    [[gnu::always_inline]] void SetDefaults() {
+        dirty = 0;
+        Reset(kAll);
+    }
+
     u32 dirty;                       // 0x000
-    u8 state04;                      // 0x004, bit 1
-    u8 state05;                      // 0x005, bit 2
+    u8 state04;                      // 0x004, bit 1, cull mode
+    u8 state05;                      // 0x005, bit 2, front face
     u8 _006[2];
-    u32 state08[3];                  // 0x008, bit 3
-    u32 state14[3];                  // 0x014, bit 12
-    u32 state20[5];                  // 0x020, bit 4
-    u16 state34;                     // 0x034, bit 11
-    u8 state36;                      // 0x036, bit 11
-    u8 state37;                      // 0x037, bit 13
+    u32 state08[3];                  // 0x008, bit 3, depth: test, compare function, write
+    u32 state14[3];                  // 0x014, bit 12, depth bias: factor, units, clamp
+    u32 state20[5];                  // 0x020, bit 4, stencil: test, function, pass, depth fail, fail
+    u16 state34;                     // 0x034, bit 11, stencil reference and compare mask
+    u8 state36;                      // 0x036, bit 11, stencil write mask
+    u8 state37;                      // 0x037, bit 13, alpha to coverage
     u32 targetMode;                  // 0x038, bit 0
     s32 targetCount;                 // 0x03C
     RenderStateTarget targets[2];    // 0x040
-    u16 stateA0;                     // 0x0A0, bit 10
+    u16 stateA0;                     // 0x0A0, bit 10, colour write: channels, targets
     u8 _0A2[2];
     s32 viewportCount;               // 0x0A4, bit 9
     RenderStateViewport viewports[4];  // 0x0A8
-    u32 stateE8;                     // 0x0E8, bit 5
+    u32 stateE8;                     // 0x0E8, bit 5, polygon mode, 0: only the lines
     u32 stateEC[4];                  // 0x0EC, bit 6
     u32 stateFC;                     // 0x0FC, bit 7
     u32 state100;                    // 0x100, bit 8
-    u32 state104[3];                 // 0x104, bit 14
-    u32 state110;                    // 0x110, bit 15
+    u32 state104[3];                 // 0x104, bit 14, depth clip, samples, conservative raster
+    u32 state110;                    // 0x110, bit 15, line width
 
     [[gnu::always_inline]] void Merge(const RenderStateBlock& s) {
         if (s.dirty & 1) {
@@ -261,11 +288,32 @@ struct RenderViewSource {
     u32 view[4];  // 0x0C
 };
 
+// the matrices of what is drawn for: where it is looked from, and the projection. The products of them are worked out
+// when they are needed
+struct ViewMatrices {
+    u8 _000[0x160];
+    f32 projection[4][4];  // 0x160
+    u8 _1A0[0x2C8 - 0x1A0];
+    bool isChanged;        // 0x2C8, the shaders do not have it yet
+    bool isUpToDate;       // 0x2C9, the products
+};
+static_assert(sizeof(ViewMatrices) == 0x2CC);
+
 struct RenderDrawContext {
+    [[gnu::always_inline]] ViewMatrices* GetMatrices() { return &matrices[matricesIndex]; }
+    // which of the matrices are in use; the shaders need them then
+    [[gnu::always_inline]] void SelectMatrices(s8 index) {
+        matricesIndex = index;
+        matrices[index].isChanged = true;
+    }
+
     void ApplyStates(const RenderStateBlock* s);  // 0x7100052684
     void SetStates(const RenderStateBlock* s);    // 0x710006DEC0
 
-    u8 _000[0x828];
+    u8 _000[0xC];
+    s8 matricesIndex;                // 0x00C
+    ViewMatrices matrices[2];        // 0x010
+    u8 _5A8[0x828 - 0x5A8];
     RenderViewSource* overrideView;  // 0x828
     u8 _830[0x988 - 0x830];
     RenderViewSource* defaultView;   // 0x988

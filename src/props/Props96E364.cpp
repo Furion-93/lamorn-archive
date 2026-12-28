@@ -3,14 +3,13 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-AllocSize Fn_7100154340(CInputStream& in) __asm__("Fn_7100154340");
 AllocSize Fn_7100568890(CInputStream& in) __asm__("Fn_7100568890");
-AllocSize Fn_MeasureProps6E08C0(CInputStream& in) __asm__("_Z18MeasureProps6E08C0R12CInputStream");
+AllocSize MeasureProps6E08C0(CInputStream& in) __asm__("_Z18MeasureProps6E08C0R12CInputStream");
 
-AllocSize Fn_710096E364(CInputStream& in) __asm__("Fn_710096E364");
+AllocSize MeasureProps96E364(CInputStream& in) __asm__("Fn_710096E364");
 
 // 0x710096E364
-[[gnu::cold]] AllocSize Fn_710096E364(CInputStream& in) {  // hot 1000
+[[gnu::cold]] AllocSize MeasureProps96E364(CInputStream& in) {  // hot 1000
     AllocSize acc = {1, 0};
     AllocSize r;
 #pragma nounroll
@@ -19,24 +18,21 @@ AllocSize Fn_710096E364(CInputStream& in) __asm__("Fn_710096E364");
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0xE7A1F7FA:
-            r = Fn_MeasureProps6E08C0(in);  // count 10000
+            r = MeasureProps6E08C0(in);  // count 10000
             if (r.mSize != 0) {  // count 10000
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+                acc.Add(r);  // fold  // cold
             }
             break;  // count 10000
         case 0xC504E4FB:
             r = Fn_7100568890(in);  // count 10000
             if (r.mSize != 0) {  // count 10000
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+                acc.Add(r);  // fold  // cold
             }
             break;  // count 10000
         case 0xEF5E499A:
-            r = Fn_7100154340(in);  // count 10000
+            r = MeasureTypedObject(in);  // count 10000
             if (r.mSize != 0) {  // count 10000
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+                acc.Add(r);  // fold  // cold
             }
             break;  // count 10000
         default:

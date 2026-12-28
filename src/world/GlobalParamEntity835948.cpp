@@ -4,11 +4,11 @@
 #include "game/EntityWorld.h"
 #include "unk/ParamSet.h"
 
-EntityBase* GlobalParamEntity835948(EntityWorld* world);  // 0x7100835948
+EntityBase* GlobalParamEntity(EntityWorld* world) __asm__("_Z23GlobalParamEntity835948P11EntityWorld");  // 0x7100835948
 
 // 0x7100835948
-EntityBase* GlobalParamEntity835948(EntityWorld* world) {  // hot
-    const ParamSet* params = *(const ParamSet**)(*(u8**)((u8*)world + 0x6F0268) + 0x20);
+EntityBase* GlobalParamEntity(EntityWorld* world) {  // hot
+    const ParamSet* params = world->mPlayer->mParams;
     if (!params)
         return nullptr;
     return FindTypedEntityTwiceOnce(world, params->GetCounted(0x7BC4824B), 0x7BC4824B);  // inline GetCounted

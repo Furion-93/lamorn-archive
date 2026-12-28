@@ -43,10 +43,10 @@ struct AudioListEntry {
         other.mTicket = nullptr;
         other.mObj.mPtr = &gNullResource;
         other.mObj.mPtr->AddRef();
-        mSource.mUnk00 = other.mSource.mUnk00;
-        other.mSource.mUnk00 = nullptr;
-        mSource.mUnk08 = other.mSource.mUnk08;
-        other.mSource.mUnk08 = 0;
+        mSource.mObj = other.mSource.mObj;
+        other.mSource.mObj = nullptr;
+        mSource.mLocked = other.mSource.mLocked;
+        other.mSource.mLocked = 0;
         mUnk20 = other.mUnk20;
         other.mUnk20 = 0;
         mParams = other.mParams;

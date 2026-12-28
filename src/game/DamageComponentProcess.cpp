@@ -240,7 +240,7 @@ DamageResult CDamageComponent::ProcessDamage(StateContext* ctx, const DamageSour
     bool isRestarted = false;
     if (outcome.mMode != DamageEffect::kBlocked) {
         if (!IsZero(outcome.mShieldLoss)) {
-            EntityFilter filter = {vt_AnyEntityFilter};
+            EntityFilter filter = {vt_ActiveFilter};
             if (DamageShield* shield = FindDamageShield(mEntity, ctx, &filter)) {
                 DamageEffect effect = mResponses.GetEffect(ctx, mEntity, damage.mInfo.mKind, mResponses.GetSource());
                 shield->OnDamage(ctx, source, damage.mInfo, outcome, places.mValue,

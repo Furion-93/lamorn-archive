@@ -18,36 +18,23 @@ struct Obj9DEAC0 {
 u64 Init9DEAC0(Obj9DEAC0* self, u8* a1);
 
 // 0x71009DEAC0
-u64 Init9DEAC0(Obj9DEAC0* self, u8* a1) {
+u64 Init9DEAC0(Obj9DEAC0* self, u8* a1) {  // hot
+    u8* world = a1 + 0x38;
     alignas(16) u8 frame[0x20];
-    u64 r0 = Fn_71009DEBE0(self, a1);
-    if ((((u32)r0 >> 0) & 1) == 0) {
-        u8* t1 = (u8*)((u64)((u64)((u64)a1 + 0x38) + (((u32)self->mUnk18 & 0x1FFFFu) << 4)));  // cold
-        u64 t2 = (u64)(t1) + 0x570128ull;  // cold
-        u64 v1 = At<u64>(t2, 0);  // cold
-        ((void (*)(u64))VtableEntry(v1, 0x10))(v1);  // cold
-        return QueueUpdate((u8*)a1 + 0x38, v1, 0);  // cold
+    if ((Fn_71009DEBE0(self, a1) & 1) != 0) {
+        EntityBase* e = FindTypedEntityOnce((EntityWorld*)a1, self->mUnk1C, 0x7240E1B9);
+        At<void*>(frame, 0) = self;
+        At<void*>(frame, 0x8) = G_7100D01D64;
+        At<u64>(frame, 0x10) = 0;
+        At<u64>(frame, 0x18) = 0;
+        Fn_7100462D6C((u8*)e + 0xC0, frame);
+        At<void*>(frame, 0) = self;
+        At<void*>(frame, 0x8) = G_7100D01D64;
+        At<u64>(frame, 0x10) = 0;
+        At<u64>(frame, 0x18) = 0;
+        return Fn_7100462E30((u8*)e + 0xC0, frame);
     }
-    u32 v4 = self->mUnk1C;
-    u64 m15;
-    u64 m11;
-    EntityBase* ent0 = FindTypedEntityOnce((EntityWorld*)a1, v4, 0x7240E1B9u);
-    if (!ent0) {
-        m11 = 0;  // cold
-    } else {
-        u64 m7 = (u64)ent0;
-        m11 = m7;
-    }
-    m15 = m11;
-    At<void*>(frame, 0) = self;
-    At<void*>(frame, 0x8) = G_7100D01D64;
-    At<u64>(frame, 0x10) = 0;
-    At<u64>(frame, 0x18) = 0;
-    Fn_7100462D6C((u8*)m15 + 0xC0, frame);
-    At<void*>(frame, 0) = self;
-    At<void*>(frame, 0x8) = G_7100D01D64;
-    At<u64>(frame, 0x10) = 0;
-    At<u64>(frame, 0x18) = 0;
-    u64 r5 = Fn_7100462E30((u8*)m15 + 0xC0, frame);
-    return r5;
+    EntityBase* e = At<EntityBase*>(&((Stride<16>*)world)[self->mUnk18 & 0x1FFFF], 0x570128);  // cold
+    e->GetTypeId();  // cold
+    return QueueUpdate(world, (u64)e, 0);  // cold
 }

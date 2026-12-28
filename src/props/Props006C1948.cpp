@@ -1,10 +1,8 @@
 // Property block reader (tag, size, value; unknown tags are skipped). Names are guesses.
-#include "game/InputStream.h"
-
-void ReadByteFlags(u32* flags, CInputStream& in);  // 0x710034A860
+#include "stream/PropertyReaders.h"
 
 struct Properties6C1948 {
-    u8 unk00[0x8];
+    u8 _00[0x8];
     u32 mUnk08;  // 0x08
 };
 

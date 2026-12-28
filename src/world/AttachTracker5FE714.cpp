@@ -1,72 +1,83 @@
-// Finds the live object linked to self's owner (filtered link iterator Fn_7100085A70, kind 0xB445928C,
-// type 0x3F069BE4; links whose flag bit 1 is clear are erased first), puts four new callback listeners
-// on four of its lists (+0x150, +0x168, +0x180, +0x198; the old ones of self at +0x48..+0x60 are deleted)
-// and initializes it from a default block and self's source. Iterator layout as in
-// src/unk/FindLinked74EB60.cpp. Names are guesses.
-#include "world/AttachTracker5FE714.h"
+// A component gets hold of the collider that it is linked to: it listens to four of its events, whose listeners replace
+// those of the last time, and puts the collider where the entity is, with the entity's scale. Before that the links
+// without the keep flag are dropped. Names are guesses.
+#include "game/EntityLookup.h"
+#include "ui/LinkIterator.h"
+#include "ui/ValueComponent.h"
+#include "world/EntityPlace.h"
 
-void CopyBytes5FE714(void* dst, const void* src, size_t size) __asm__("memcpy");
-void AttachTracker5FE714(Self5FE714* self, World5FE714* world) __asm__("fn_71005FE714");  // 0x71005FE714
+static constexpr u32 kLinkCollider = 0xB445928C;
 
-// 0x71005FE714
-void AttachTracker5FE714(Self5FE714* self, World5FE714* world) {
-    Owner5FE714* owner = self->mOwner;
-    s32 count = owner->mLinks.mCount;
-    if (count != 0) {
-        u8* data = (u8*)owner->mLinks.mData;  // cold
-        u8* it = data;  // cold
-        do {
-            if (it[0x28] & 2)  // cold
-                it += 0x30;  // cold
-            else {
-                it = (u8*)owner->mLinks.Erase((SharedEntry30*)it, (SharedEntry30*)(it + 0x30));  // cold
-                data = (u8*)owner->mLinks.mData;  // cold
-                count = owner->mLinks.mCount;  // cold
-            }
-        } while (it != data + (s64)count * 0x30);  // cold
-        owner = self->mOwner;  // cold
-        count = owner->mLinks.mCount;  // cold
-    }
-    SharedEntry30Vector* links = &owner->mLinks;
-    Tracked5FE714* o = nullptr;
-    {
-        Objects5FE714* objects = &world->mObjects;
-        Query5FE714 q;
-        q.mObjects = objects;
-        q.mList = links;
-        q.mSelf = self;
-        q.mObjects2 = objects;
-        q.mKind = 0xB445928C;
-        q.mUnk28 = 0;
-        q.mType = 0x3F069BE4;
-        q.mFilter = 0;
-        u8* data = (u8*)links->mData;
-        Iter5FE714 it;
-        it.mCur = data;
-        it.mEnd = data + (s64)count * 0x30;
-        it.mQuery = &q;
-        it.mState.mUnk18 = 0;
-        it.mState.mUnk20 = 0xFFFFFFFF;
-        it.mState.mHandle = 0xFFFFFFFF;
-        it.mState.mUnk28[0] = it.mState.mUnk28[1] = it.mState.mUnk28[2] = it.mState.mUnk28[3] = 0;
-        if (count != 0) {
-            Advance5FE714(&q, &it, data + (s64)count * 0x30, &it.mState);
-            u32 handle = it.mState.mHandle;
-            if (it.mCur != it.mEnd && handle != 0xFFFFFFFF) {
-                o = objects->mSlots[handle & 0x1FFFF].mObject;
-                if (o && (o->mId != handle || (o->mFlags & 6) != 2))
-                    o = nullptr;
-            }
+// vtables of listeners, for functions with different arguments
+extern u8 vt_ColliderListenerA[] __asm__("g_71017DCE68");  // 0x71017DCE68
+extern u8 vt_ColliderListenerB[] __asm__("g_71017DCE90");  // 0x71017DCE90
+extern u8 vt_ColliderListenerC[] __asm__("g_71017D6D50");  // 0x71017D6D50
+
+struct ColliderPlacement {
+    f32 mPlace[3][4];
+    PlaceVec3 mScale;  // 0x30
+};
+extern const f32 kIdentityPlace[3][4] __asm__("g_71013C0168");  // 0x71013C0168
+
+struct WatchedCollider : CEntityComponent {
+    enum : u32 { kClass = 0x3F069BE4 };
+
+    void SetPlacement(const ColliderPlacement* placement) __asm__("_Z10Init5FEB24P9Obj5FEB24Ph");  // 0x71005FEB24
+
+    u8 _28[0x150 - 0x28];
+    ValueListenerListBase mEvents[4];  // 0x150
+};
+OFFSET_ASSERT(WatchedCollider, mEvents, 0x150);
+
+// a listener that is deleted when another one takes its place
+class OwnedListener {
+public:
+    void Set(ValueListener* listener) {
+        ValueListener* old = mListener;
+        if (old != listener) {
+            mListener = listener;  // cold
+            if (old)
+                (*(void (**)(ValueListener*))(*(u8**)old + 8))(old);  // cold
         }
     }
-    Attach5FE714(self, 0, o, 0, gVtableA5FE714, CallbackA5FE714);
-    Attach5FE714(self, 1, o, 1, gVtableA5FE714, CallbackB5FE714);
-    Attach5FE714(self, 2, o, 2, gVtableB5FE714, CallbackC5FE714);
-    Attach5FE714(self, 3, o, 3, gVtableC5FE714, CallbackD5FE714);
-    Source5FE714* src = *(Source5FE714**)(self->m20 + 0x38);
-    Init5FE714 init;
-    CopyBytes5FE714(init.mDefaults, gDefaults5FE714, 0x30);
-    init.m30 = src->m30;
-    init.m38 = src->m38;
-    InitTracked5FEB24(o, &init);
+
+private:
+    ValueListener* mListener;
+};
+
+// it keeps a list of the entities in the collider (+0x38, a guess)
+struct ColliderUser : CEntityComponent {
+    void OnEvent0() __asm__("_Z10InitB6CCE4P9ObjB6CCE4mPh");    // 0x7100B6CCE4
+    void OnEvent1() __asm__("Fn_7100C2F28C");                   // 0x7100C2F28C
+    void OnEvent2() __asm__("_Z10Init38E1B4P9Obj38E1B4mPhS1_");  // 0x710038E1B4
+    void OnReplaced() __asm__("Fn_7100FCEF3C");  // 0x7100FCEF3C, puts another handle in the place of one in the list
+
+    void Attach(EntityWorld* world) __asm__("fn_71005FE714");  // 0x71005FE714
+
+    u8 _28[0x48 - 0x28];
+    OwnedListener mListeners[4];  // 0x48
+};
+OFFSET_ASSERT(ColliderUser, mListeners, 0x48);
+
+[[gnu::always_inline]] static inline WatchedCollider* FindLinkedCollider(CEntityComponent* self, EntityWorld* world) {
+    LinkQuery query(self, (StateContext*)world, kLinkCollider, WatchedCollider::kClass);
+    LinkCursor it = LinkCursor::First(&query);
+    return it.IsAtEnd() ? nullptr : (WatchedCollider*)FindLiveEntity(world, it.mTargets.mHandle);
+}
+
+// 0x71005FE714
+void ColliderUser::Attach(EntityWorld* world) {  // hot
+    DropUnkeptLinks(mDef);
+    WatchedCollider* collider = FindLinkedCollider(this, world);
+
+    // as in the original not tested: there has to be a collider
+    mListeners[0].Set(collider->mEvents[0].Listen(vt_ColliderListenerA, this, &ColliderUser::OnEvent0));
+    mListeners[1].Set(collider->mEvents[1].Listen(vt_ColliderListenerA, this, &ColliderUser::OnEvent1));
+    mListeners[2].Set(collider->mEvents[2].Listen(vt_ColliderListenerB, this, &ColliderUser::OnEvent2));
+    mListeners[3].Set(collider->mEvents[3].Listen(vt_ColliderListenerC, this, &ColliderUser::OnReplaced));
+
+    ColliderPlacement placement;
+    __builtin_memcpy(placement.mPlace, kIdentityPlace, sizeof(placement.mPlace));
+    placement.mScale = GetPlace(mEntity)->mScale;
+    collider->SetPlacement(&placement);
 }

@@ -27,14 +27,8 @@ void RemoveSlotEntry(EntrySlot* slots, s32 id, u64 slot) {
     EntrySlot* s = &slots[slot & 0xFFFF];
     s32* it = s->mIds;
     s32* end = s->mIds + s->mIdCount;
-    if (s->mIdCount) {
-        for (s32 n = s->mIdCount; n; n--, it++) {
-            if (*it == id)
-                goto found;
-        }
-        return;
-    }
-found:
+    while (it != end && *it != id)
+        ++it;
     if (it == end)
         return;
     s64 idx = it - s->mIds;

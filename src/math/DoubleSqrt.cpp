@@ -21,10 +21,10 @@ f64 SqrtRefined(f64 x) {
     return 0.0;  // cold
 }
 
-f64 InvSqrtRefinedB44950(f64 x);  // 0x7100B44950
+f64 InvSqrtRefined(f64 x) __asm__("_Z20InvSqrtRefinedB44950d");  // 0x7100B44950
 
 // 0x7100B44950
-f64 InvSqrtRefinedB44950(f64 x) {
+f64 InvSqrtRefined(f64 x) {
     if (x > 0.0) {
         float32x2_t v = vset_lane_f32((f32)x, vdup_n_f32(1.0f), 0);
         f64 half = x * 0.5;

@@ -2,17 +2,17 @@
 // samples (work3). Names are guesses.
 #include "types.h"
 
-struct History1243C94 {
+struct History {
     u64 unk00;
     s32 mCount;        // 0x08
     f32 mSamples[1];   // 0x0C
 };
 
-f32 HistoryPush1243C94(History1243C94* h, f32 v);  // 0x7101243C94
+f32 HistoryPush(History* h, f32 v) __asm__("_Z18HistoryPush1243C94P14History1243C94f");  // 0x7101243C94
 
 // M: block layout (the empty-history path is placed at the end) and memmove argument order
 // 0x7101243C94
-[[gnu::cold]] f32 HistoryPush1243C94(History1243C94* h, f32 v) {
+[[gnu::cold]] f32 HistoryPush(History* h, f32 v) {
     s64 n = h->mCount;
     f32* samples = h->mSamples;
     f32 sum = 0.0f;

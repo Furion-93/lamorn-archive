@@ -16,7 +16,7 @@ struct HandleFilterFunctions {
 struct HandleFilter {
     const HandleFilterFunctions* mFunctions;
 };
-extern const HandleFilterFunctions gScannableFilter __asm__("g_71017BDB50");
+extern const HandleFilterFunctions gActiveFilter __asm__("g_71017BDB50");
 
 static constexpr u32 kScannableClass = 0x157533DD;
 
@@ -32,13 +32,13 @@ EntityBase* FindScannable(EntityWorld* world, const u32* entity)
     EntityBase* e = FindAliveEntity(world, h);
     if (!e)
         return nullptr;
-    const ParamSet* params = *(const ParamSet**)((u8*)e + 0x20);
+    const ParamSet* params = e->mParams;
     if (!params)
         return nullptr;
     HandleFilter filter;  // warm 100
-    filter.mFunctions = &gScannableFilter;  // warm 100
+    filter.mFunctions = &gActiveFilter;  // warm 100
     const u32* value = &kParamDefault;  // warm 100
-    EntityTable* table = Opaque((EntityTable*)((u8*)world + 0x38));  // warm 100
+    EntityTable* table = Opaque((EntityTable*)world->mObjectTable);  // warm 100
     for (s64 i = 0; i < params->mCount; i++) {  // warm 400
         if (params->mKeys[i] == kScannableClass) {  // warm 400
             u32 v = params->mValues[i];  // warm 100

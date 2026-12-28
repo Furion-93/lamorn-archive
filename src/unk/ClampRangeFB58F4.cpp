@@ -1,7 +1,7 @@
 // Remaining span of a range object clamped to a limit (work3). Names are guesses.
 #include "types.h"
 
-struct RangeFB58F4 {
+struct Range {
     u8 unk00[0x58];
     s32 mMode;  // 0x58
     u8 unk5C[0x78 - 0x5C];
@@ -15,10 +15,10 @@ struct RangeFB58F4 {
     u8 mHasB;   // 0x95
 };
 
-s32 ClampRangeFB58F4(const RangeFB58F4* r, s32 limit);  // 0x7100FB58F4
+s32 ClampRange(const Range* r, s32 limit) __asm__("_Z16ClampRangeFB58F4PK11RangeFB58F4i");  // 0x7100FB58F4
 
 // 0x7100FB58F4
-s32 ClampRangeFB58F4(const RangeFB58F4* r, s32 limit) {
+s32 ClampRange(const Range* r, s32 limit) {
     s32 mode = r->mMode;
     s32 endA0 = r->mEndA;
     s32 end = r->mEnd;

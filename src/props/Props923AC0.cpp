@@ -1,9 +1,5 @@
-// Property block loader (u16 count, then id, size, value; unknown ids are skipped). Names are
-// guesses.
-#include "game/InputStream.h"
-
-struct LooseDataScope;
-void ReadProperty(f32* value, CInputStream& in, const LooseDataScope& scope);  // 0x7100226690
+// Property block loader (u16 count, then id, size, value; unknown ids are skipped). Names are guesses.
+#include "stream/PropertyReaders.h"
 
 struct Props923AC0 {
     f32 mUnk00;  // 0x00
@@ -24,25 +20,25 @@ struct Props923AC0 {
         u16 size = in.ReadShort();  // count 6034
         switch (id) {  // count 6034
         case 0x2C005A9D:
-            ReadProperty(&mUnk04, in, scope);  // count 2000
+            ReadFloat(&mUnk04, in, scope);  // count 2000
             break;  // count 2000
         case 0xFB470200:
-            ReadProperty(&mUnk0C, in, scope);  // count 8
+            ReadFloat(&mUnk0C, in, scope);  // count 8
             break;  // count 8
         case 0x9D6648C5:
-            ReadProperty(&mUnk10, in, scope);  // count 8
+            ReadFloat(&mUnk10, in, scope);  // count 8
             break;  // count 8
         case 0x4E00EA59:
-            ReadProperty(&mUnk08, in, scope);  // count 8
+            ReadFloat(&mUnk08, in, scope);  // count 8
             break;  // count 8
         case 0x41E2E4AB:
-            ReadProperty(&mUnk00, in, scope);  // count 2000
+            ReadFloat(&mUnk00, in, scope);  // count 2000
             break;  // count 2000
         case 0xBE38812A:
-            ReadProperty(&mUnk18, in, scope);  // count 2000
+            ReadFloat(&mUnk18, in, scope);  // count 2000
             break;  // count 2000
         case 0x9C448E9B:
-            ReadProperty(&mUnk14, in, scope);  // count 8
+            ReadFloat(&mUnk14, in, scope);  // count 8
             break;  // count 8
         default:
             in.Skip(size);  // count 2

@@ -20,9 +20,9 @@ struct OwnerD7C {
     ItemD7C* mItems;  // 0x20
 };
 
-void ResetAll1083D7C(OwnerD7C* self) __asm__("Fn_7101083D7C");
+void ResetAll(OwnerD7C* self) __asm__("Fn_7101083D7C");
 // 0x7101083D7C
-void ResetAll1083D7C(OwnerD7C* self) {  // hot
+void ResetAll(OwnerD7C* self) {  // hot
     if (self->mCount != 0) {
         ItemD7C* it = self->mItems;
         s64 left = self->mCount * (s32)sizeof(ItemD7C);
@@ -37,28 +37,28 @@ void ResetAll1083D7C(OwnerD7C* self) {  // hot
 
 // --- 0x7100069860: tells the listener about the payload, flagged when the object is enabled and
 // active, bit 6 of +0xA4 is set and +0xA8 is clear
-struct Listener069860 {
+struct Listener {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Notify(void* source, bool flag);  // 0x10
 };
-struct Source069860 {
+struct Source {
     u8 unk00[0x1C];
     u8 mKindLow : 3;  // 0x1C
     u8 mKind : 5;
     u8 unk1D[0x40 - 0x1D];
     u8 mPayload[8];              // 0x40
-    Listener069860* mListener;   // 0x48
+    Listener* mListener;   // 0x48
     u8 unk50[0xA4 - 0x50];
     u8 mFlagsA4;                 // 0xA4
     u8 unkA5[3];
     u8 mA8;                      // 0xA8
 };
 
-void Notify069860(Source069860* self) __asm__("Fn_7100069860");
+void Notify069860(Source* self) __asm__("Fn_7100069860");
 // 0x7100069860
-void Notify069860(Source069860* self) {  // hot
-    Listener069860* l = self->mListener;
+void Notify069860(Source* self) {  // hot
+    Listener* l = self->mListener;
     if (!l)
         return;  // cold
     u8* payload = Opaque(self->mPayload);  // computed before the flag tests in the original
@@ -66,7 +66,7 @@ void Notify069860(Source069860* self) {  // hot
 }
 
 // --- 0x710091E550: a copy of the default 0x14-byte block, then 0x40 zeroed bytes from +0x18
-const void* GetDefaultBlock1CFE90() __asm__("Fn_71001CFE90");  // 0x71001CFE90, 0x14 bytes
+const void* GetDefaultBlock() __asm__("Fn_71001CFE90");  // 0x71001CFE90, 0x14 bytes
 
 struct Obj91E550 {
     u8 mBlock[0x14];  // 0x00
@@ -78,7 +78,7 @@ struct Obj91E550 {
 
 // 0x710091E550
 Obj91E550::Obj91E550() {
-    __builtin_memcpy(mBlock, GetDefaultBlock1CFE90(), 0x14);
+    __builtin_memcpy(mBlock, GetDefaultBlock(), 0x14);
     for (int i = 0; i < 8; i++)
         mZero[i] = 0;
 }
@@ -92,9 +92,9 @@ struct ObjC9FAC {
     s32 mValue;  // 0xBDC
 };
 
-void SetByMode12C9FAC(ObjC9FAC* self, void* unused, s32 mode) __asm__("Fn_71012C9FAC");
+void SetByMode(ObjC9FAC* self, void* unused, s32 mode) __asm__("Fn_71012C9FAC");
 // 0x71012C9FAC
-void SetByMode12C9FAC(ObjC9FAC* self, void* unused, s32 mode) {
+void SetByMode(ObjC9FAC* self, void* unused, s32 mode) {
     switch (mode) {
     case 0:
         if (self->mState == 1)

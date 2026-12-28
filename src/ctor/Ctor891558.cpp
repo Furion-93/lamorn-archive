@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/Opaque.h"
 #include "game/EntityLookup.h"
 #include "util/RawMemory.h"
 
@@ -17,73 +18,30 @@ u32 Init891558(Obj891558* self, u8* a1, u8* a2, u64 a3, u8* a4);
 
 // 0x7100891558
 u32 Init891558(Obj891558* self, u8* a1, u8* a2, u64 a3, u8* a4) {
-    u64 r0 = ((u64 (*)(void*))VtableEntry(a2, 0x68))(a2);
-    u64 t0 = (u64)(a1) + 0x6F02B8ull;
-    u64 v2 = At<u64>(t0, 0);
-    u32 m29;
-    if (v2 == 0) {
-        m29 = 0;
-    } else {
-        u32 v3 = At<u32>(r0, 0x140);
-        u32 m24;
-        u32 m19;
-        u32* rec0 = FindRecord((RecordTable*)v2, v3);
-        if (!rec0) {
-            m19 = 0;
-        } else {
-            u32 m14;
-            u64 v4 = (u64)rec0;
-            u32 v6 = At<u32>(a4, 0);
-            u32 m10;
-            if ((u32)(v6 + 1) == 0) {
-                m10 = 0;
-            } else {
-                u32 t3 = At<u32>(a4, 0x4) - v6;
-                u32 m6;
-                if (t3 > 0x7FFFFFFEu) {
-                    m6 = 0;
-                } else {
-                    u64 r1 = Fn_7100765DB4(a4, a3, 0);
-                    u32 v8 = At<u32>(v4, 0);
-                    u32 v9 = At<u32>(r1, 0x30);
-                    u64 m0;
-                    if (v9 == v8) {
-                        m0 = (u64)((u64)r1 + 0x48);  // cold
-                    } else {
-                        m0 = r1;
-                    }
-                    u32 v10 = self->mUnk1A8;
-                    u32 v11 = At<u32>(m0, 0x28);
-                    u32 m4;
-                    if ((u32)(v11 & v10) != 0) {
-                        self->mUnk9C = 1;  // warm 1
-                        m4 = 1;  // warm 1
-                    } else {
-                        u8* r2 = (u8*)(((u64 (*)(void*, void*))VtableEntry(a2, 0xE0))(a2, a1));
-                        u32 m2;
-                        if (r2 == 0) {
-                            m2 = 0;
-                        } else {
-                            u64 r3 = Fn_7100891680(a1, m0, r2 + 0x88);
-                            u32 m1;
-                            if ((((u32)r3 >> 0) & 1) != 0) {
-                                m1 = 2;  // warm 1
-                            } else {
-                                m1 = 0;
-                            }
-                            m2 = m1;
-                        }
-                        m4 = m2;
-                    }
-                    m6 = m4;
-                }
-                m10 = m6;
-            }
-            m14 = m10;
-            m19 = m14;
-        }
-        m24 = m19;
-        m29 = m24;
+    u64 owner = ((u64 (*)(void*))VtableEntry(a2, 0x68))(a2);
+    RecordTable* table = At<RecordTable*>(a1, 0x6F02B8);
+    if (!table)
+        return 0;
+    u32* record = FindRecord(table, At<u32>(owner, 0x140));
+    if (!record)
+        return 0;
+    u32 begin = At<u32>(a4, 0);
+    if (begin == 0xFFFFFFFF || At<u32>(a4, 0x4) - begin > 0x7FFFFFFE)
+        return 0;
+    u64 pair = Fn_7100765DB4(a4, a3, 0);
+    u32 own = *record;
+    u64 side;
+    if (At<u32>(pair, 0x30) == own)
+        side = pair + 0x48;  // cold
+    else
+        side = pair;
+    u32 mask = self->mUnk1A8;
+    if ((At<u32>(side, 0x28) & mask) != 0) {
+        self->mUnk9C = 1;  // warm 1
+        return 1;
     }
-    return m29;
+    u8* filter = (u8*)((u64 (*)(void*, void*))VtableEntry(a2, 0xE0))(a2, a1);
+    if (filter != 0 && (Fn_7100891680(a1, side, filter + 0x88) & 1) != 0)
+        return 2;
+    return 0;
 }

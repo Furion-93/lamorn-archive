@@ -1,105 +1,37 @@
-// Walks the box tree of a collision mesh for triangles that touch the shape's bounds: the bounds come
-// from the shape (+0x10 of its vtable), grown by a + b; inner nodes (kind 0) push every child whose box,
-// moved by the instance transform, overlaps them; leaves (kind 1) transform their triangles, and each
-// triangle whose box overlaps gets its normal and material (surface ids and flags of the instance
-// override or add to the mesh's) passed to the filter (+0x18). Accepted triangles are tested with
-// Init3304E0; the first hit returns true. Names are guesses.
-// M: equiv 100 %/100 %, 0 different; only weak notes on stack slots next to the material and normal
+// Whether a shape touches a mesh where the two are. The boxes of the mesh's tree lead to the triangles near the shape's
+// bounds, which are grown by the two margins. A filter decides by the surface and the normal of a triangle whether it
+// counts; the first one that the shape touches ends the search. Names are guesses.
+// M: equiv 100 %/100 %, 0 different; only weak notes on stack slots next to the surface and normal
 // (the original keeps the triangle box in memory there). Layout and scheduling differ.
 #include <arm_neon.h>
 
-#include "audio/AudioVec.h"
+#include "physics/CollisionMesh.h"
 
-struct Bounds32FF30 {
-    f32 min[3];
-    f32 max[3];
+// SurfaceFilter in physics/Raycast.h, with its functions
+struct TriangleFilter {
+    virtual void Unk00();
+    virtual void Unk08();
+    virtual void Unk10();
+    virtual bool Accepts(const MeshShape* mesh, const phys::Surface* surface, const AudioVec3* normal);  // +0x18
 };
 
-struct Shape32FF30 {
-    virtual void _00();
-    virtual void _08();
-    virtual Bounds32FF30 GetBounds();  // +0x10
-};
+// whether a shape, placed by `transform`, touches the triangle
+u32 TouchesTriangle(SurfaceTriangle* triangle, u64 transform, u8* shape, f32 margin,
+                    f32 unk) __asm__("_Z10Init3304E0P9Obj3304E0mPhff");  // 0x71003304E0
 
-struct Node32FF30 {
-    f32 min[3];  // 0x00
-    f32 max[3];  // 0x0C
-    s32 first;   // 0x18, first child node or triangle
-    u16 count;   // 0x1C
-    u16 kind;    // 0x1E, 0 inner, 1 leaf
-};
+bool TouchesMesh(phys::Shape* shape, u64 transform, MeshShape* meshShape, const phys::Matrix* meshTransform,
+                 TriangleFilter* filter, f32 marginA, f32 marginB) __asm__("fn_710032FF30");
 
-struct Tri32FF30 {
-    s32 v[3];  // 0x00
-    s16 mat;   // 0x0C
-};
-
-struct Material32FF30 {
-    u32 id;        // 0x00
-    u32 surface;   // 0x04
-    u32 sub;       // 0x08
-    u32 flags0;    // 0x0C
-    u32 flags1;    // 0x10
-};
-
-struct Mesh32FF30 {
-    u8 _00[0x10];
-    AudioVec3* verts;  // 0x10
-    u8 _18[8];
-    Tri32FF30* tris;  // 0x20
-    u8 _28[8];
-    Node32FF30* nodes;  // 0x30
-    u8 _38[8];
-    Material32FF30* mats;  // 0x40
-};
-
-struct Instance32FF30 {
-    u8 _00[0x14];
-    u32 surface;  // 0x14
-    u32 sub;      // 0x18
-    u32 flags0;   // 0x1C
-    u32 flags1;   // 0x20
-    u8 _24[0x38 - 0x24];
-    Mesh32FF30* meshA;  // 0x38
-    bool useA;          // 0x40
-    u8 _41[7];
-    Mesh32FF30* meshB;  // 0x48
-};
-
-struct Filter32FF30 {
-    virtual void _00();
-    virtual void _08();
-    virtual void _10();
-    virtual bool Accept(Instance32FF30* inst, const Material32FF30* mat, const AudioVec3* normal);  // +0x18
-};
-
-struct Mtx32FF30 {
-    f32 m[3][4];
-};
-
-struct Obj3304E0 {
-    AudioVec3 p[3];      // 0x00
-    Material32FF30 mat;  // 0x24
-};
-
-u32 Init3304E0(Obj3304E0* self, u64 a1, u8* a2, f32 f0, f32 f1);  // 0x71003304E0
-
-bool OverlapTris32FF30(Shape32FF30* self, u64 ctx, Instance32FF30* inst, const Mtx32FF30* xf,
-                       Filter32FF30* filter, f32 a, f32 b) __asm__("fn_710032FF30");
-
-static constexpr u32 kNoSurface32FF30 = 0x450076D4;
-static constexpr u32 kDefaultSurface32FF30 = 0x1344B4AA;
-
-static inline float32x2_t RowSum32FF30(float32x4_t v) {
+static inline float32x2_t RowSum(float32x4_t v) {
     float32x2_t s = vadd_f32(vget_high_f32(v), vget_low_f32(v));
     return vpadd_f32(s, s);
 }
 
-static inline float32x4_t Point32FF30(const f32* p) {
+static inline float32x4_t ToPoint(const f32* p) {
     return vcombine_f32(vld1_f32(p), vcreate_f32(*(const u32*)&p[2] | 0x3F80000000000000ull));
 }
 
-static inline AudioVec3 Transform32FF30(const Mtx32FF30* m, const AudioVec3& v) {
+static inline AudioVec3 TransformPoint(const phys::Matrix* m, const AudioVec3& v) {
     float32x4_t r0 = vld1q_f32(m->m[0]);
     float32x4_t r1 = vld1q_f32(m->m[1]);
     float32x4_t r2 = vld1q_f32(m->m[2]);
@@ -125,8 +57,15 @@ static inline AudioVec3 Transform32FF30(const Mtx32FF30* m, const AudioVec3& v) 
     return out;
 }
 
-// the query box and [mn, mx] overlap on every axis
-static inline bool Overlaps32FF30(const f32* qmin, const f32* qmax, const f32* mn, const f32* mx) {
+static inline AudioVec3 Sub(const AudioVec3& a, const AudioVec3& b) {
+    return {a.x - b.x, a.y - b.y, a.z - b.z};
+}
+static inline AudioVec3 Cross(const AudioVec3& a, const AudioVec3& b) {
+    return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x};
+}
+
+// whether two boxes overlap
+static inline bool Overlaps(const f32* qmin, const f32* qmax, const f32* mn, const f32* mx) {
     for (int k = 0; k < 3; k++) {
         if (qmin[k] > mx[k] || mn[k] > qmax[k])
             return false;
@@ -135,77 +74,68 @@ static inline bool Overlaps32FF30(const f32* qmin, const f32* qmax, const f32* m
 }
 
 // 0x710032FF30
-bool OverlapTris32FF30(Shape32FF30* self, u64 ctx, Instance32FF30* inst, const Mtx32FF30* xf,
-                       Filter32FF30* filter, f32 a, f32 b) {
-    f32 margin = a + b;
-    Bounds32FF30 bounds = self->GetBounds();
-    f32 qmin[3] = {bounds.min[0] - margin, bounds.min[1] - margin, bounds.min[2] - margin};
-    f32 qmax[3] = {margin + bounds.max[0], margin + bounds.max[1], margin + bounds.max[2]};
-    Mesh32FF30* mesh = inst->useA ? inst->meshA : inst->meshB;
+bool TouchesMesh(phys::Shape* shape, u64 transform, MeshShape* meshShape, const phys::Matrix* meshTransform,
+                 TriangleFilter* filter, f32 marginA, f32 marginB) {
+    f32 margin = marginA + marginB;
+    phys::Box bounds = shape->GetBounds();
+    f32 shapeMin[3] = {bounds.mMin.x - margin, bounds.mMin.y - margin, bounds.mMin.z - margin};
+    f32 shapeMax[3] = {margin + bounds.mMax.x, margin + bounds.mMax.y, margin + bounds.mMax.z};
+    const CollisionMesh* mesh = meshShape->GetMesh();
     struct {
         s32 count;
         s32 items[256];
-    } stack;
-    stack.count = 1;
-    stack.items[0] = 0;
+    } open;  // the nodes still to look at
+    open.count = 1;
+    open.items[0] = 0;
     do {
-        s32 index = stack.items[--stack.count];
-        Node32FF30* nodes = mesh->nodes;
-        Node32FF30* node = &nodes[index];
-        if (node->kind == 0) {
-            s64 end = (s64)node->first + node->count;
-            for (s64 j = node->first; j < end; j++) {
-                Node32FF30* child = &nodes[j];
-                float32x4_t lo = Point32FF30(child->min);
-                float32x4_t hi = Point32FF30(child->max);
-                f32 mn[3], mx[3];
+        s32 index = open.items[--open.count];
+        const MeshNode* nodes = mesh->mNodes;
+        const MeshNode* node = &nodes[index];
+        if (node->mKind == MeshNode::kInner) {
+            s64 end = (s64)node->mFirst + node->mCount;
+            for (s64 j = node->mFirst; j < end; j++) {
+                const MeshNode* child = &nodes[j];
+                float32x4_t lo = ToPoint(child->mMin);
+                float32x4_t hi = ToPoint(child->mMax);
+                f32 min[3], max[3];
                 for (int r = 0; r < 3; r++) {
-                    float32x4_t row = vld1q_f32(xf->m[r]);
-                    float32x4_t pa = vmulq_f32(row, lo);
-                    float32x4_t pb = vmulq_f32(row, hi);
-                    mn[r] = vget_lane_f32(RowSum32FF30(vminq_f32(pa, pb)), 0);
-                    mx[r] = vget_lane_f32(RowSum32FF30(vmaxq_f32(pa, pb)), 0);
+                    float32x4_t row = vld1q_f32(meshTransform->m[r]);
+                    float32x4_t a = vmulq_f32(row, lo);
+                    float32x4_t b = vmulq_f32(row, hi);
+                    min[r] = vget_lane_f32(RowSum(vminq_f32(a, b)), 0);
+                    max[r] = vget_lane_f32(RowSum(vmaxq_f32(a, b)), 0);
                 }
-                if (Overlaps32FF30(qmin, qmax, mn, mx))
-                    stack.items[stack.count++] = (s32)j;
+                if (Overlaps(shapeMin, shapeMax, min, max))
+                    open.items[open.count++] = (s32)j;
             }
-        } else if (node->kind == 1) {
-            for (s64 j = node->first; j < (s64)node->first + node->count; j++) {
-                Tri32FF30* tri = &mesh->tris[j];
-                Obj3304E0 hit;
-                hit.p[0] = Transform32FF30(xf, mesh->verts[tri->v[0]]);
-                hit.p[1] = Transform32FF30(xf, mesh->verts[tri->v[1]]);
-                hit.p[2] = Transform32FF30(xf, mesh->verts[tri->v[2]]);
-                hit.mat = mesh->mats[tri->mat];
-                f32 mn[3], mx[3];
+        } else if (node->mKind == MeshNode::kLeaf) {
+            for (s64 j = node->mFirst; j < (s64)node->mFirst + node->mCount; j++) {
+                const MeshTriangle* source = &mesh->mTriangles[j];
+                SurfaceTriangle triangle;
+                AudioVec3* corners = triangle.mCorners;
+                corners[0] = TransformPoint(meshTransform, mesh->mVertices[source->mVertices[0]]);
+                corners[1] = TransformPoint(meshTransform, mesh->mVertices[source->mVertices[1]]);
+                corners[2] = TransformPoint(meshTransform, mesh->mVertices[source->mVertices[2]]);
+                triangle.mSurface = mesh->mSurfaces[source->mSurface];
+                f32 min[3], max[3];
                 for (int k = 0; k < 3; k++) {
-                    float32x2_t p0 = vdup_n_f32((&hit.p[0].x)[k]);
-                    float32x2_t p1 = vdup_n_f32((&hit.p[1].x)[k]);
-                    float32x2_t p2 = vdup_n_f32((&hit.p[2].x)[k]);
-                    mn[k] = vget_lane_f32(vmin_f32(vmin_f32(p0, p1), p2), 0);
-                    mx[k] = vget_lane_f32(vmax_f32(vmax_f32(p0, p1), p2), 0);
+                    float32x2_t a = vdup_n_f32((&corners[0].x)[k]);
+                    float32x2_t b = vdup_n_f32((&corners[1].x)[k]);
+                    float32x2_t c = vdup_n_f32((&corners[2].x)[k]);
+                    min[k] = vget_lane_f32(vmin_f32(vmin_f32(a, b), c), 0);
+                    max[k] = vget_lane_f32(vmax_f32(vmax_f32(a, b), c), 0);
                 }
-                if (!Overlaps32FF30(qmin, qmax, mn, mx))
+                if (!Overlaps(shapeMin, shapeMax, min, max))
                     continue;
-                const AudioVec3& v0 = hit.p[0];
-                const AudioVec3& v1 = hit.p[1];
-                const AudioVec3& v2 = hit.p[2];
-                AudioVec3 e1 = {v1.x - v0.x, v1.y - v0.y, v1.z - v0.z};
-                AudioVec3 e2 = {v2.x - v0.x, v2.y - v0.y, v2.z - v0.z};
-                AudioVec3 n = {e1.y * e2.z - e1.z * e2.y, e1.z * e2.x - e1.x * e2.z,
-                               e1.x * e2.y - e1.y * e2.x};
-                AudioVec3 normal = NormalizedInline(n);
-                Material32FF30 mat = hit.mat;
-                if (inst->surface != kNoSurface32FF30 && inst->surface != kDefaultSurface32FF30)
-                    mat.surface = inst->surface;
-                if (inst->sub != kDefaultSurface32FF30)
-                    mat.sub = inst->sub;
-                mat.flags0 |= inst->flags0;
-                mat.flags1 |= inst->flags1;
-                if (filter->Accept(inst, &mat, &normal) && (Init3304E0(&hit, ctx, (u8*)self, b, a) & 1))
+                AudioVec3 toB = Sub(corners[1], corners[0]);
+                AudioVec3 toC = Sub(corners[2], corners[0]);
+                AudioVec3 normal = NormalizedInline(Cross(toB, toC));
+                phys::Surface surface = meshShape->GetSurface(triangle.mSurface);
+                if (filter->Accepts(meshShape, &surface, &normal) &&
+                    (TouchesTriangle(&triangle, transform, (u8*)shape, marginB, marginA) & 1))
                     return true;
             }
         }
-    } while (stack.count != 0);
+    } while (open.count != 0);
     return false;
 }

@@ -5,12 +5,11 @@
 
 AllocSize Fn_710076D068(CInputStream& in) __asm__("Fn_710076D068");
 AllocSize Fn_710076D0BC(CInputStream& in) __asm__("Fn_710076D0BC");
-AllocSize Fn_MeasureValueDescs(CInputStream& in) __asm__("_Z17MeasureValueDescsR12CInputStream");
 
-AllocSize Fn_710076CEC4(CInputStream& in) __asm__("Fn_710076CEC4");
+AllocSize MeasureProps76CEC4(CInputStream& in) __asm__("Fn_710076CEC4");
 
 // 0x710076CEC4
-AllocSize Fn_710076CEC4(CInputStream& in) {
+AllocSize MeasureProps76CEC4(CInputStream& in) {
     AllocSize acc = {1, 0};
     AllocSize r;
 #pragma nounroll
@@ -19,7 +18,7 @@ AllocSize Fn_710076CEC4(CInputStream& in) {
         u16 size = ReadShortHot(in);
         switch (id) {
         case 0x342D67CF:
-            r = Fn_MeasureValueDescs(in);
+            r = MeasureCurve(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold

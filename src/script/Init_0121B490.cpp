@@ -1,121 +1,48 @@
-// Static initializer: constant tables and ids of one translation unit.
-// Layout and order follow the original (tools/gen_init.py).
-#include "types.h"
-#include "util/Guid.h"
+// Static initializer: the constants and ids of one source file.
+// Written by tools/gen_init.py, in the original's order.
+#include "InitTags.h"
 
-typedef u64 u64a4 [[gnu::aligned(4)]];
-
-struct [[gnu::packed, gnu::aligned(4)]] Obj_71019EF2F4 {
-    u32 f_0;
-    u64 f_4;
-    u64 f_C;
-};
-struct [[gnu::packed, gnu::aligned(4)]] Obj_71019EF308 {
-    u32 f_0;
-    u64 f_4;
-    u64 f_C;
-};
-struct [[gnu::packed, gnu::aligned(4)]] Obj_71019EF31C {
-    u32 f_0;
-    u64 f_4;
-    u64 f_C;
-};
-struct [[gnu::packed, gnu::aligned(4)]] Obj_71019F0F54 {
-    u32 f_0;
-    u64 f_4;
-    u64 f_C;
-};
-
-extern u64a4 g_71019EF2EC;  // 0x71019EF2EC
-extern Obj_71019EF2F4 g_71019EF2F4;  // 0x71019EF2F4
-extern Obj_71019EF308 g_71019EF308;  // 0x71019EF308
-extern Obj_71019EF31C g_71019EF31C;  // 0x71019EF31C
-extern Obj_71019F0F54 g_71019F0F54;  // 0x71019F0F54
-extern Guid g_71019F0F68;  // 0x71019F0F68
-extern u32 g_71019EF2A8;  // 0x71019EF2A8
-extern u32 g_71019EF2AC;  // 0x71019EF2AC
-extern u32 g_71019EF2B0;  // 0x71019EF2B0
-extern u32 g_71019EF2B4;  // 0x71019EF2B4
-extern u32 g_71019EF2B8;  // 0x71019EF2B8
-extern u32 g_71019EF2BC;  // 0x71019EF2BC
-extern u32 g_71019EF2C0;  // 0x71019EF2C0
-extern u32 g_71019EF2C4;  // 0x71019EF2C4
-extern u32 g_71019EF2C8;  // 0x71019EF2C8
-extern u32 g_71019EF2CC;  // 0x71019EF2CC
-extern u32 g_71019EF2D0;  // 0x71019EF2D0
-extern u32 g_71019EF2D4;  // 0x71019EF2D4
-extern u32 g_71019EF2D8;  // 0x71019EF2D8
-extern u32 g_71019EF2DC;  // 0x71019EF2DC
-extern u32 g_71019EF2E0;  // 0x71019EF2E0
-extern f32 g_71019EF2E4;  // 0x71019EF2E4
-extern f32 g_71019EF2E8;  // 0x71019EF2E8
-extern u32 g_71019EF330;  // 0x71019EF330
-extern u32 g_71019F0F78;  // 0x71019F0F78
-extern u32 g_71019F0F7C;  // 0x71019F0F7C
-extern u32 g_71019F0F80;  // 0x71019F0F80
-extern u32 g_71019F0F84;  // 0x71019F0F84
-extern u32 g_71019F0F88;  // 0x71019F0F88
-extern f32 g_71019F0F8C;  // 0x71019F0F8C
-extern f32 g_71019F0F90;  // 0x71019F0F90
-extern f32 g_71019F0F94;  // 0x71019F0F94
-extern u32 g_71019F0F98;  // 0x71019F0F98
-extern u32 g_71019F0F9C;  // 0x71019F0F9C
-extern u32 g_71019F0FA0;  // 0x71019F0FA0
-extern u32 g_71019F0FA4;  // 0x71019F0FA4
-extern f32 g_71019F0FA8;  // 0x71019F0FA8
-extern u32 g_71019F0FAC;  // 0x71019F0FAC
-extern u32 g_71019F0FB0;  // 0x71019F0FB0
-extern u32 g_71019F0FB4;  // 0x71019F0FB4
-extern u32 g_71019F0FB8;  // 0x71019F0FB8
-extern u32 g_71019F0FBC;  // 0x71019F0FBC
-extern u32 g_71019F0FC0;  // 0x71019F0FC0
+extern u64a4 gInvalid __asm__("g_71019EF2EC");
+extern u32 gLinkNone __asm__("g_71019EF2A8"), gLinkThka __asm__("g_71019EF2AC"), gLinkComp __asm__("g_71019EF2B0"),
+    gLinkTemp __asm__("g_71019EF2B4");
+extern u32 gStateNone __asm__("g_71019EF2B8"), gStateActv __asm__("g_71019EF2BC"), gStateIctv __asm__("g_71019EF2C0");
+extern u32 gMessageNone __asm__("g_71019EF2C4"), gMessageActv __asm__("g_71019EF2C8"),
+    gMessageIctv __asm__("g_71019EF2CC"), gMessageXdel __asm__("g_71019EF2D0"), gMessageLact __asm__("g_71019EF2D4"),
+    gMessageTact __asm__("g_71019EF2D8"), gMessageAcmp __asm__("g_71019EF2DC"), gMessageIcmp __asm__("g_71019EF2E0");
+extern TypeHashAndId g_71019EF2F4, g_71019EF308, g_71019EF31C, g_71019F0F54;
+extern Guid g_71019F0F68;
+extern f32 g_71019EF2E4, g_71019EF2E8, g_71019F0F8C, g_71019F0F90, g_71019F0F94, g_71019F0FA8;
+extern u32 g_71019EF330, g_71019F0F78, g_71019F0F7C, g_71019F0F80, g_71019F0F84, g_71019F0F88, g_71019F0F98,
+    g_71019F0F9C, g_71019F0FA0, g_71019F0FA4, g_71019F0FAC, g_71019F0FB0, g_71019F0FB4, g_71019F0FB8, g_71019F0FBC,
+    g_71019F0FC0;
 
 void Init_0121B490() {  // 0x710121B490
-    g_71019EF2A8 = 0;
-    g_71019EF2AC = 0x54484B41;
-    g_71019EF2B0 = 0x434F4D50;
-    g_71019EF2B4 = 0x54454D50;
-    g_71019EF2B8 = 0;
-    g_71019EF2BC = 0x41435456;
-    g_71019EF2C0 = 0x49435456;
-    g_71019EF2C4 = 0;
-    g_71019EF2C8 = 0x41435456;
-    g_71019EF2CC = 0x49435456;
-    g_71019EF2D0 = 0x5844454C;
-    g_71019EF2D4 = 0x4C414354;
-    g_71019EF2D8 = 0x54414354;
-    g_71019EF2DC = 0x41434D50;
-    g_71019EF2E0 = 0x49434D50;
-    g_71019EF2E4 = 0.1745329201221466f;
-    g_71019EF2E8 = 0.0872664600610733f;
-    g_71019EF2EC = 0xFFFFFFFFFFFFFFFF;
-    g_71019EF2F4.f_0 = 0xF1735348;
-    g_71019EF2F4.f_4 = 0;
-    g_71019EF2F4.f_C = 0;
-    g_71019EF308.f_0 = 0x8E3F9FA5;
-    g_71019EF308.f_4 = 0;
-    g_71019EF308.f_C = 0;
-    g_71019EF31C.f_0 = 0x12D934F4;
-    g_71019EF31C.f_4 = 0;
-    g_71019EF31C.f_C = 0;
+    SetLinkKinds(gLinkNone, gLinkThka, gLinkComp, gLinkTemp);
+    SetStates(gStateNone, gStateActv, gStateIctv);
+    SetMessages(gMessageNone, gMessageActv, gMessageIctv, gMessageXdel, gMessageLact, gMessageTact, gMessageAcmp,
+                gMessageIcmp);
+    g_71019EF2E4 = 0.17453292f;  // 10 degrees
+    g_71019EF2E8 = 0.0872664601f;  // 5 degrees
+    gInvalid = 0xFFFFFFFFFFFFFFFF;
+    g_71019EF2F4.Set(0xF1735348);
+    g_71019EF308.Set(0x8E3F9FA5);
+    g_71019EF31C.Set(0x12D934F4);
     g_71019EF330 = 0;
-    g_71019F0F54.f_0 = 0x69D08E75;
-    g_71019F0F54.f_4 = 0;
-    g_71019F0F54.f_C = 0;
-    g_71019F0F68 = ParseGuid("44405b91-f65a-43aa-9afa-be3f3f838011", 0x24);
+    g_71019F0F54.Set(0x69D08E75);
+    g_71019F0F68 = ParseGuid("44405b91-f65a-43aa-9afa-be3f3f838011");
     g_71019F0F78 = 0xE4135E99;
     g_71019F0F7C = 0x95BE7597;
     g_71019F0F80 = 0xDF8B4910;
     g_71019F0F84 = 0x7048D4FB;
     g_71019F0F88 = 0x5B08A871;
-    g_71019F0F8C = 31371.74609375f;
-    g_71019F0F90 = -32988842.0f;
-    g_71019F0F94 = -0.00014941178960725665f;
+    g_71019F0F8C = HashAsFloat(0x46F5177E);
+    g_71019F0F90 = HashAsFloat(0xCBFBAF55);
+    g_71019F0F94 = HashAsFloat(0xB91CAB6C);
     g_71019F0F98 = 0x2BF84B5A;
     g_71019F0F9C = 0x8EE4FBB2;
     g_71019F0FA0 = 0xE4CE803E;
     g_71019F0FA4 = 0xA76275CF;
-    g_71019F0FA8 = 0.0011979583650827408f;
+    g_71019F0FA8 = HashAsFloat(0x3A9D04D0);
     g_71019F0FAC = 0xA740D376;
     g_71019F0FB0 = 0x688325D3;
     g_71019F0FB4 = 0xF3B17ED4;

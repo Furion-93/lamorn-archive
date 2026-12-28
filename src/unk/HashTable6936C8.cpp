@@ -4,7 +4,7 @@
 
 extern u8 g_71017B3528[];  // 0x71017B3528, vtable
 
-struct HashEntry6936C8 {
+struct HashEntry {
     u64 mKey;
     u64 mValue;
     s32 mPrev;   // 0x10
@@ -14,15 +14,15 @@ struct HashEntry6936C8 {
 };
 
 struct HashTable6936C8 {
-    void* mVtbl;               // 0x00
-    u64 m08;                   // 0x08
-    u32 m10;                   // 0x10
-    s32 m14;                   // 0x14
-    u16 mBucketCount;          // 0x18
-    u16 m1A;                   // 0x1A
-    s32 mEntryCount;           // 0x1C
-    void** mBuckets;           // 0x20
-    HashEntry6936C8* mEntries; // 0x28
+    void* mVtbl;          // 0x00
+    u64 m08;              // 0x08
+    u32 m10;              // 0x10
+    s32 m14;              // 0x14
+    u16 mBucketCount;     // 0x18
+    u16 m1A;              // 0x1A
+    s32 mEntryCount;      // 0x1C
+    void** mBuckets;      // 0x20
+    HashEntry* mEntries;  // 0x28
 
     HashTable6936C8(void* unused, u32 a, s32 bucketOffset, s32 entryCount, s32 bucketCount);  // 0x71006936C8
 };
@@ -32,11 +32,11 @@ struct HashTable6936C8 {
 HashTable6936C8::HashTable6936C8(void* unused, u32 a, s32 bucketOffset, s32 entryCount, s32 bucketCount)
     : mVtbl(g_71017B3528), m08(0), m10(a), m14(-1), mBucketCount(bucketCount), m1A(0), mEntryCount(entryCount),
       mBuckets((void**)((u8*)this + bucketOffset)),
-      mEntries((HashEntry6936C8*)(mBuckets + bucketCount)) {
+      mEntries((HashEntry*)(mBuckets + bucketCount)) {
     for (u64 i = 0; i < mBucketCount; i++)
         mBuckets[i] = nullptr;
     for (s64 i = 0; i < mEntryCount; i++) {
-        HashEntry6936C8& e = mEntries[i];
+        HashEntry& e = mEntries[i];
         e.mKey = 0;
         e.mValue = 0;
         e.mPrev = -1;

@@ -14,7 +14,7 @@ struct KeyFlagSet1CD6D4 {
     u64 mVersion;  // 0x100
 };
 
-static inline const u32* LowerBoundU32_1CD6D4(const u32* first, const u32* last, u32 k) {
+static inline const u32* LowerBoundU32(const u32* first, const u32* last, u32 k) {
     s64 len = last - first;
     while (len > 0) {
         s64 half = (u64)len >> 1;
@@ -50,7 +50,7 @@ bool KeyFlagSet1CD6D4::Overlaps(const KeyFlagSet1CD6D4* o) const {  // hot
             continue;
         u32 k = keys[i];
         const u32* end = okeys + m;
-        const u32* it = LowerBoundU32_1CD6D4(okeys, end, k);
+        const u32* it = LowerBoundU32(okeys, end, k);
         if (it != end && oflags && !(k < *it) && oflags[it - okeys])
             return true;
     }

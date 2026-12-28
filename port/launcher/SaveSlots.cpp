@@ -56,6 +56,8 @@ GAME void __real_Fn_7100EC8D6C(u8* saves, u64 result);                         /
 GAME void __wrap_Fn_7100EC8D6C(u8* saves, u64 result);
 GAME void __real__Z10Init978E2CP9Obj978E2CPhS1_(u8* self, u8* out, const u8* what);  // loads a save, -1: the one of the last time
 GAME void __wrap__Z10Init978E2CP9Obj978E2CPhS1_(u8* self, u8* out, const u8* what);
+void mp4x_bossrush_start(u8* room);  // BossRush.cpp
+int mp4x_bossrush_slots();           // there
 }
 
 namespace port::slots {
@@ -71,7 +73,8 @@ enum : size_t {
     kStateSize = 0x7F570, kBytes = 4, kBuffer = 0x7F54F, kLength = 0x7F554, kGameOf = 0x7F560, kVersion = 0x7F568, kOptions = 0x81C08,
     // the page of the slots
     kMode = 200, kRowCount = 212, kRowHandles = 216, kChosen = 236, kSource = 244, kTarget = 248, kAnyEmpty = 256,
-    kEntry = 88, kHolds = 64,  // of a row; holds 0: nothing
+    kData = 48, kEntry = 88, kHolds = 64,  // of a row; holds 0: nothing
+    kDataRoom = 0x38,  // of its properties: the room a new game begins in
 };
 enum { kPick = 1, kPickTarget = 2 };  // modes
 
@@ -468,6 +471,7 @@ void AfterWrite(u8* saves) {
     At<u32>(saves, kCurrent) = gBeforeCurrent;
 }
 
+int Slot() { return gLast < 0 ? -1 : gLast % kSlots; }
 int SlotInRow(int row) { return gRow[(size_t)row] + 1; }
 const char* MarkInRow(int row) {
     const u32 slot = (u32)gRow[(size_t)row];
@@ -480,16 +484,22 @@ void RowFocused(u8* list, u8* world) { gList = MakeRef(list, world); }
 bool TickList(u8* list, u8* world) {
     static int before = 0, row = -1;
     static int64_t at = 0, again = 0;
+    static int leaves = -1;  // the button that does it, in a boss rush
     if (gList.object != list || !Lives(gList, world) || !At<u8>(list, 0x105) || At<int>(list, 0xC8) != kRows) return false;
     if (!gSaves || !Lives(gDriver, world) || !IsPage(gDriver.object)) return false;
     u8* const driver = gDriver.object;
     const int64_t now = Ms();
     const int dir = pcmenu::UpDown(), had = now - at < 200 ? before : dir;  // held since before the list took input: no press
+    if (now - at > 300 && At<int>(driver, kMode) == kPick) leaves = mp4x_bossrush_slots(), again = now;
     const int was = row;
     row = -1;
     for (int i = 0; i < kRows; i++)
         if (u8* o = Component(world, At<u32*>(list, 0xD0)[i]); o && At<int>(o, 0x80) == 4) row = i;
     before = dir, at = now;
+    if (leaves >= 0) {
+        if (row >= 0 && now >= again) pcmenu::PressForGame(leaves), again = now + 700;
+        return true;
+    }
     if (!dir || row < 0) return false;
     if (dir != had || row != was) {
         again = now + 350;
@@ -524,6 +534,10 @@ extern "C" {
 
 void __wrap_Fn_710092CD64(u8* driver, u8* world) {
     __real_Fn_710092CD64(driver, world);
+    if (IsPage(driver))
+        for (int r = 0; r < kRows; r++)
+            if (u8* row = Component(world, Handle(driver, r)))
+                if (u8* data = At<u8*>(row, kData)) mp4x_bossrush_start(data + kDataRoom);
     if (!gSaves || !IsPage(driver)) return;
     bool any = false;
     for (int s = 0; s < kSlots; s++) any |= Empty(s);

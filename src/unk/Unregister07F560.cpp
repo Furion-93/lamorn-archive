@@ -2,7 +2,7 @@
 // guesses.
 #include "types.h"
 
-struct OwnedObject07F560 {
+struct OwnedObject {
     virtual void Unk00();
     virtual void Destroy();  // +0x08
 };
@@ -20,11 +20,11 @@ struct ListenerOwner {
 };
 
 struct ListenedEntry {
-    void* mKey;               // 0x00
-    ListenerOwner* mOwner;    // 0x08
-    u8 mData[0x10];           // 0x10
-    void* mHasData;           // 0x20
-    OwnedObject07F560* mObj;  // 0x28
+    void* mKey;             // 0x00
+    ListenerOwner* mOwner;  // 0x08
+    u8 mData[0x10];         // 0x10
+    void* mHasData;         // 0x20
+    OwnedObject* mObj;      // 0x28
 
     void Release();  // 0x710007F560
 };
@@ -35,7 +35,7 @@ void ListenedEntry::Release() {
         if (EntryListener* l = mOwner->mListener)
             l->OnRemove(mKey, mData);
     }
-    if (OwnedObject07F560* obj = mObj) {
+    if (OwnedObject* obj = mObj) {
         mObj = nullptr;  // cold
         obj->Destroy();  // cold
     }

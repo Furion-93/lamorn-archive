@@ -4,34 +4,34 @@
 #include "util/RefCounted.h"
 #include "util/String.h"
 
-struct ArrayAB67DC {
+struct Array {
     s32 mCount;
     s32 mCapacity;
     u8* mItems;
 };
 
-void DestroyArray885980(ArrayAB67DC* self) __asm__("Fn_7100885980");
+void DestroyArray(Array* self) __asm__("Fn_7100885980");
 
 // engine String laid out without its destructor (the body below releases it)
-struct RawStringAB67DC {
+struct RawString {
     const char* mData;
     StringBuffer* mBuffer;
     size_t mLength;
 };
 
-struct SharedRefAB67DC {
+struct SharedRef {
     void* mPtr;
     RefCounted* mOwner;
 };
 
 struct ObjAB67DC {
     u64 unk00;
-    SharedRefAB67DC mRefs[3];  // 0x08
-    RawStringAB67DC mOptName;          // 0x38
+    SharedRef mRefs[3];  // 0x08
+    RawString mOptName;          // 0x38
     u8 mHasOptName;            // 0x50
-    ArrayAB67DC mArrays[4];    // 0x58
+    Array mArrays[4];    // 0x58
     u8 unk98[0x10];
-    RawStringAB67DC mName;            // 0xA8
+    RawString mName;            // 0xA8
 
     ~ObjAB67DC();  // 0x7100AB67DC
 };
@@ -42,10 +42,10 @@ ObjAB67DC::~ObjAB67DC() {
         if (__atomic_sub_fetch(&mName.mBuffer->refCount, 1, __ATOMIC_SEQ_CST) == 0)  // warm 3
             HeapFree(mName.mBuffer);  // warm 3
     }
-    DestroyArray885980(&mArrays[3]);
-    DestroyArray885980(&mArrays[2]);
-    DestroyArray885980(&mArrays[1]);
-    DestroyArray885980(&mArrays[0]);
+    DestroyArray(&mArrays[3]);
+    DestroyArray(&mArrays[2]);
+    DestroyArray(&mArrays[1]);
+    DestroyArray(&mArrays[0]);
     if (mHasOptName) {  // warm 1
         if (mOptName.mBuffer && __atomic_sub_fetch(&mOptName.mBuffer->refCount, 1, __ATOMIC_SEQ_CST) == 0)  // warm 1
             HeapFree(mOptName.mBuffer);  // warm 1

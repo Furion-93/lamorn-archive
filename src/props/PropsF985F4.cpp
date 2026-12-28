@@ -6,10 +6,10 @@
 AllocSize Fn_7100715CB8(CInputStream& in) __asm__("Fn_7100715CB8");
 NOCAPTURE AllocSize Fn_7100F992B0(AllocSize* acc, CInputStream& in) __asm__("Fn_7100F992B0");
 
-AllocSize Fn_7100F985F4(CInputStream& in) __asm__("Fn_7100F985F4");
+AllocSize MeasurePropsF985F4(CInputStream& in) __asm__("Fn_7100F985F4");
 
 // 0x7100F985F4
-[[gnu::cold]] AllocSize Fn_7100F985F4(CInputStream& in) {  // hot 1000
+[[gnu::cold]] AllocSize MeasurePropsF985F4(CInputStream& in) {  // hot 1000
     AllocSize acc = {1, 0};
     AllocSize r;
     AllocSize sum;

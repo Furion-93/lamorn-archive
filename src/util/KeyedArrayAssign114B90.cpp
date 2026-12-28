@@ -10,15 +10,15 @@ void Free(void* ptr);  // 0x7100002A38
 
 extern ENGINE_API RefCounted gEmptyKeyedObject;  // GOT entry 0x7101822E08
 
-struct KeyedItem114B90 {
+struct KeyedItem {
     u64 mKey;
     RefCounted* mObj;  // 0x08
 };
 
 struct KeyedArray114B90 {
-    s32 mCount;               // 0x00
-    u32 mCapacity;            // 0x04
-    KeyedItem114B90* mItems;  // 0x08
+    s32 mCount;         // 0x00
+    u32 mCapacity;      // 0x04
+    KeyedItem* mItems;  // 0x08
 
     KeyedArray114B90& operator=(const KeyedArray114B90& o);  // 0x7100114B90
 };
@@ -28,7 +28,7 @@ KeyedArray114B90& KeyedArray114B90::operator=(const KeyedArray114B90& o) {  // h
     if (this == &o)
         return *this;
     #pragma nounroll
-    for (KeyedItem114B90 *p = mItems, *e = mItems + mCount; p != e; ++p)
+    for (KeyedItem *p = mItems, *e = mItems + mCount; p != e; ++p)
         if (__atomic_sub_fetch(&p->mObj->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // count 20000
             p->mObj->Destroy();  // cold
     mCount = 0;
@@ -41,12 +41,12 @@ KeyedArray114B90& KeyedArray114B90::operator=(const KeyedArray114B90& o) {  // h
         return *this;  // cold
     }
     if (mCapacity < (u32)n) {
-        KeyedItem114B90* items = (KeyedItem114B90*)AllocTagged((u64)n * sizeof(KeyedItem114B90), 2, 1, 8, "NA(0)", "uint8");  // cold
-        KeyedItem114B90* old = mItems;  // cold
+        KeyedItem* items = (KeyedItem*)AllocTagged((u64)n * sizeof(KeyedItem), 2, 1, 8, "NA(0)", "uint8");  // cold
+        KeyedItem* old = mItems;  // cold
         if (mCount != 0) {  // cold
-            KeyedItem114B90* d = items;  // cold
+            KeyedItem* d = items;  // cold
             #pragma nounroll
-            for (KeyedItem114B90 *s = old, *e = old + mCount; s != e; ++s, ++d) {  // cold
+            for (KeyedItem *s = old, *e = old + mCount; s != e; ++s, ++d) {  // cold
                 d->mKey = s->mKey;  // cold
                 d->mObj = s->mObj;  // cold
                 s->mKey = 0;  // cold
@@ -55,7 +55,7 @@ KeyedArray114B90& KeyedArray114B90::operator=(const KeyedArray114B90& o) {  // h
             }
             old = mItems;  // cold
             #pragma nounroll
-            for (KeyedItem114B90 *p = old, *e = old + mCount; p != e; ++p)  // cold
+            for (KeyedItem *p = old, *e = old + mCount; p != e; ++p)  // cold
                 p->mObj->Release();  // cold
             old = mItems;  // cold
         }
@@ -63,9 +63,9 @@ KeyedArray114B90& KeyedArray114B90::operator=(const KeyedArray114B90& o) {  // h
         mItems = items;  // cold
         mCapacity = n;  // cold
     }
-    KeyedItem114B90* d = mItems;
+    KeyedItem* d = mItems;
     #pragma nounroll
-    for (const KeyedItem114B90 *s = o.mItems, *e = o.mItems + o.mCount; s != e; ++s, ++d) {
+    for (const KeyedItem *s = o.mItems, *e = o.mItems + o.mCount; s != e; ++s, ++d) {
         d->mKey = s->mKey;
         d->mObj = s->mObj;
         d->mObj->AddRef();

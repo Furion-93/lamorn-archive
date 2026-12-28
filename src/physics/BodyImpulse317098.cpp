@@ -1,35 +1,21 @@
-// Accumulates a linear and an angular step (scaled by dt) into a body when dt is above float epsilon.
-// Names are guesses.
-#include "types.h"
+// Pushes and turns a body for a time dt; both add up until the next step of the physics. Nothing happens when dt is
+// zero. Names are guesses.
+#include "physics/PhysicsBody.h"
 
-struct BodyVec317098 {
-    f32 x, y, z;
-};
-
-struct Body317098 {
-    u8 mUnk00[0xB0];
-    BodyVec317098 mLinear;   // 0xB0
-    u8 mUnkBC[0xC];
-    BodyVec317098 mAngular;  // 0xC8
-    u8 mUnkD4[0x38];
-    f32 mTime;               // 0x10C
-    u8 mUnk110[4];
-    bool mDirty;             // 0x114
-};
-
-void AddBodyStep317098(Body317098* body, f32 dt, const BodyVec317098* linear, const BodyVec317098* angular);  // 0x7100317098
+void AddPush(PhysicsBody* body, f32 dt, const AudioVec3* push, const AudioVec3* turn)
+    __asm__("_Z17AddBodyStep317098P10Body317098fPK13BodyVec317098S3_");
 
 // 0x7100317098
-void AddBodyStep317098(Body317098* body, f32 dt, const BodyVec317098* linear, const BodyVec317098* angular) {
+void AddPush(PhysicsBody* body, f32 dt, const AudioVec3* push, const AudioVec3* turn) {
     if (dt > 1.1920929e-07f) {
-        body->mTime += dt;
-        BodyVec317098 l = {linear->x * dt, linear->y * dt, linear->z * dt};
-        BodyVec317098 nl = {l.x + body->mLinear.x, l.y + body->mLinear.y, l.z + body->mLinear.z};
-        body->mLinear = nl;
-        BodyVec317098 an = *angular;
-        body->mDirty = true;
-        BodyVec317098 a = {an.x * dt, an.y * dt, an.z * dt};
-        BodyVec317098 na = {a.x + body->mAngular.x, a.y + body->mAngular.y, a.z + body->mAngular.z};
-        body->mAngular = na;
+        body->mPushWeight += dt;
+        AudioVec3 pushStep = {push->x * dt, push->y * dt, push->z * dt};
+        AudioVec3 newPush = {pushStep.x + body->mPush.x, pushStep.y + body->mPush.y, pushStep.z + body->mPush.z};
+        body->mPush = newPush;
+        AudioVec3 speed = *turn;
+        body->mIsPushed = true;
+        AudioVec3 turnStep = {speed.x * dt, speed.y * dt, speed.z * dt};
+        AudioVec3 newTurn = {turnStep.x + body->mTurn.x, turnStep.y + body->mTurn.y, turnStep.z + body->mTurn.z};
+        body->mTurn = newTurn;
     }
 }

@@ -18,9 +18,9 @@ struct KindRefSlots {
     KindRef mSlots[1];  // 0x04
 };
 
-void FillSlotA5B6E8(KindRefSlots* self, u32 index, u32 id) __asm__("Fn_7100A5B6E8");
+void FillSlot(KindRefSlots* self, u32 index, u32 id) __asm__("Fn_7100A5B6E8");
 // 0x7100A5B6E8
-void FillSlotA5B6E8(KindRefSlots* self, u32 index, u32 id) {
+void FillSlot(KindRefSlots* self, u32 index, u32 id) {
     KindRef* slot = &self->mSlots[index];
     if (!KindRefId(slot))
         *slot = MakeKind4Ref(id);  // hot

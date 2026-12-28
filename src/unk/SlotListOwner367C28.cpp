@@ -27,14 +27,14 @@ struct SlotList {
     void Rebuild();  // 0x7100368104
 };
 
-struct SlotListOwnerBase367C28 {
+struct SlotListOwnerBase {
     void* mVtbl;
     u32 m08;  // 0x08
 
-    SlotListOwnerBase367C28() : m08(1) { mVtbl = G_71017BE808; }
+    SlotListOwnerBase() : m08(1) { mVtbl = G_71017BE808; }
 };
 
-struct SlotListOwner367C28 : SlotListOwnerBase367C28 {
+struct SlotListOwner367C28 : SlotListOwnerBase {
     SlotList mList;  // 0x10
 
     SlotListOwner367C28(SlotGroupSource* source, const u32* value);  // 0x7100367C28

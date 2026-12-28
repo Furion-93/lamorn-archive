@@ -3,12 +3,10 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-AllocSize Fn_710041DBE0(CInputStream& in) __asm__("Fn_710041DBE0");
-
-AllocSize Fn_7101317290(CInputStream& in) __asm__("Fn_7101317290");
+AllocSize MeasureProps1317290(CInputStream& in) __asm__("Fn_7101317290");
 
 // 0x7101317290
-[[gnu::cold]] AllocSize Fn_7101317290(CInputStream& in) {  // hot 2
+[[gnu::cold]] AllocSize MeasureProps1317290(CInputStream& in) {  // hot 2
     AllocSize acc = {1, 0};
     AllocSize r;
     AllocSize sum;
@@ -18,7 +16,7 @@ AllocSize Fn_7101317290(CInputStream& in) __asm__("Fn_7101317290");
         u16 size = in.ReadShort();  // count 64
         switch (id) {  // count 64
         case 0x9864CD8F:
-            r = Fn_710041DBE0(in);  // count 1000
+            r = MeasureNothing41DBE0(in);  // count 1000
             sum.mAlign = acc.mAlign;  // count 1000
             if (r.mSize != 0) {  // count 1000
                 sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold  // cold
@@ -29,7 +27,7 @@ AllocSize Fn_7101317290(CInputStream& in) __asm__("Fn_7101317290");
             acc = sum;  // count 1000
             break;  // count 1000
         case 0xCAC8A54B:
-            r = Fn_710041DBE0(in);  // count 1000
+            r = MeasureNothing41DBE0(in);  // count 1000
             sum.mAlign = acc.mAlign;  // count 1000
             if (r.mSize != 0) {  // count 1000
                 sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold  // cold
@@ -40,7 +38,7 @@ AllocSize Fn_7101317290(CInputStream& in) __asm__("Fn_7101317290");
             acc = sum;  // count 1000
             break;  // count 1000
         case 0x0A7E80FE:
-            r = Fn_710041DBE0(in);  // count 1000
+            r = MeasureNothing41DBE0(in);  // count 1000
             sum.mAlign = acc.mAlign;  // count 1000
             if (r.mSize != 0) {  // count 1000
                 sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold  // cold
@@ -51,7 +49,7 @@ AllocSize Fn_7101317290(CInputStream& in) __asm__("Fn_7101317290");
             acc = sum;  // count 1000
             break;  // count 1000
         case 0x3E9F7D1E:
-            r = Fn_710041DBE0(in);  // count 1000
+            r = MeasureNothing41DBE0(in);  // count 1000
             sum.mAlign = acc.mAlign;  // count 1000
             if (r.mSize != 0) {  // count 1000
                 sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold  // cold
@@ -62,7 +60,7 @@ AllocSize Fn_7101317290(CInputStream& in) __asm__("Fn_7101317290");
             acc = sum;  // count 1000
             break;  // count 1000
         case 0x445FE70A:
-            r = Fn_710041DBE0(in);  // count 1000
+            r = MeasureNothing41DBE0(in);  // count 1000
             sum.mAlign = acc.mAlign;  // count 1000
             if (r.mSize != 0) {  // count 1000
                 sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold  // cold
@@ -73,7 +71,7 @@ AllocSize Fn_7101317290(CInputStream& in) __asm__("Fn_7101317290");
             acc = sum;  // count 1000
             break;  // count 1000
         case 0x6FAF46B7:
-            r = Fn_710041DBE0(in);  // count 1000
+            r = MeasureNothing41DBE0(in);  // count 1000
             sum.mAlign = acc.mAlign;  // count 1000
             if (r.mSize != 0) {  // count 1000
                 sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold  // cold

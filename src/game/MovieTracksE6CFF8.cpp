@@ -24,7 +24,7 @@ private:
 
 void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
 
-class ExtractorE6CFF8 {
+class Extractor {
 public:
     virtual void Unk00();
     virtual void Delete();                                            // 0x08
@@ -41,7 +41,7 @@ public:
     virtual void GetStartTime(s64* time);                             // 0x60
 };
 
-struct TrackE6CFF8 {
+struct Track {
     movie::MediaData mFormat;  // 0x00
     s32 mCodec;                // 0x08, -1 when unknown
     s64 mDurationUs;           // 0x10
@@ -54,28 +54,28 @@ struct TrackE6CFF8 {
     u32 _30;
     u8 _34[4];
 };
-static_assert(sizeof(TrackE6CFF8) == 0x38);
+static_assert(sizeof(Track) == 0x38);
 
-struct TracksE6CFF8 {
+struct Tracks {
     s32 mCount;
     u8 _04[4];
-    TrackE6CFF8* mData;  // 0x08
+    Track* mData;  // 0x08
 };
-void ResizeTracksE6CFF8(TracksE6CFF8* tracks, s64 count) __asm__("Fn_7100A07364");  // 0x7100A07364
+void ResizeTracks(Tracks* tracks, s64 count) __asm__("Fn_7100A07364");  // 0x7100A07364
 
-struct NodeE6CFF8 {
-    NodeE6CFF8* mPrev;  // 0x00
-    NodeE6CFF8* mNext;  // 0x08
+struct Node {
+    Node* mPrev;  // 0x00
+    Node* mNext;  // 0x08
 };
 
-struct QueueE6CFF8 {
-    NodeE6CFF8* mHead;  // 0x00
-    NodeE6CFF8* mTail;  // 0x08
-    s64 mCount;         // 0x10
+struct Queue {
+    Node* mHead;  // 0x00
+    Node* mTail;  // 0x08
+    s64 mCount;   // 0x10
 
     [[gnu::always_inline]] void Clear() {
-        for (NodeE6CFF8* n = mHead; n;) {
-            NodeE6CFF8* next = n->mNext;
+        for (Node* n = mHead; n;) {
+            Node* next = n->mNext;
             if (mHead == n)
                 mHead = next;
             if (mTail == n)
@@ -92,24 +92,24 @@ struct QueueE6CFF8 {
     }
 };
 
-struct QueuesE6CFF8 {
-    s32 mCount;            // 0x00
-    s32 mCapacity;         // 0x04
-    QueueE6CFF8* mData;    // 0x08
+struct Queues {
+    s32 mCount;     // 0x00
+    s32 mCapacity;  // 0x04
+    Queue* mData;   // 0x08
 
     [[gnu::always_inline]] void Resize(u32 n) {
         if ((u64)mCount == n)
             return;
         if ((u64)mCount > n) {
-            for (QueueE6CFF8* q = mData + n, *end = mData + mCount; q != end; ++q)
+            for (Queue* q = mData + n, *end = mData + mCount; q != end; ++q)
                 q->Clear();
         } else {
             if ((u64)mCapacity < n) {
-                QueueE6CFF8* data = (QueueE6CFF8*)operator new[](n * sizeof(QueueE6CFF8), "NA(0)", nullptr);
-                QueueE6CFF8* old = mData;
+                Queue* data = (Queue*)operator new[](n * sizeof(Queue), "NA(0)", nullptr);
+                Queue* old = mData;
                 if (mCount != 0) {
-                    QueueE6CFF8* d = data;
-                    for (QueueE6CFF8* q = old, *end = old + mCount; q != end; ++q, ++d) {
+                    Queue* d = data;
+                    for (Queue* q = old, *end = old + mCount; q != end; ++q, ++d) {
                         d->mHead = q->mHead;
                         q->mHead = nullptr;
                         d->mTail = q->mTail;
@@ -119,7 +119,7 @@ struct QueuesE6CFF8 {
                     }
                     old = mData;
                     if (mCount != 0) {
-                        for (QueueE6CFF8* q = old, *end = old + mCount; q != end; ++q)
+                        for (Queue* q = old, *end = old + mCount; q != end; ++q)
                             q->Clear();
                         old = mData;
                     }
@@ -130,37 +130,37 @@ struct QueuesE6CFF8 {
             }
             s64 more = (s64)n - mCount;
             if (more > 0)
-                __builtin_memset(mData + mCount, 0, more * sizeof(QueueE6CFF8));
+                __builtin_memset(mData + mCount, 0, more * sizeof(Queue));
         }
         mCount = n;
     }
 };
 
-typedef void (*ReadyFnE6CFF8)(u32 count, void* user, const char* name);
+typedef void (*ReadyFn)(u32 count, void* user, const char* name);
 
-struct ReaderE6CFF8 {
+struct Reader {
     u8 _00[8];
-    u8 mSource[0x38];               // 0x08
-    ExtractorE6CFF8* mExtractor;    // 0x40
+    u8 mSource[0x38];       // 0x08
+    Extractor* mExtractor;  // 0x40
     u8 _48[0xA0 - 0x48];
-    TracksE6CFF8 mTracks;           // 0xA0
-    QueuesE6CFF8 mQueues;           // 0xB0
-    ReadyFnE6CFF8 mOnReady;         // 0xC0
-    void* mUser;                    // 0xC8
-    s64 mDurationUs;                // 0xD0
-    s64 mLengthUs;                  // 0xD8
-    s64 mStartTime;                 // 0xE0
-    s32 mVideoTrack;                // 0xE8
+    Tracks mTracks;         // 0xA0
+    Queues mQueues;         // 0xB0
+    ReadyFn mOnReady;       // 0xC0
+    void* mUser;            // 0xC8
+    s64 mDurationUs;        // 0xD0
+    s64 mLengthUs;          // 0xD8
+    s64 mStartTime;         // 0xE0
+    s32 mVideoTrack;        // 0xE8
     u8 _EC;
-    u8 mReady;                      // 0xED
+    u8 mReady;              // 0xED
 };
 
-void OpenExtractorE6CFF8(ExtractorE6CFF8** out, void* source, u32 kind) __asm__("Fn_710096A910");  // 0x710096A910
+void OpenExtractor(Extractor** out, void* source, u32 kind) __asm__("Fn_710096A910");  // 0x710096A910
 
-static inline void SetExtractorE6CFF8(ReaderE6CFF8* r, u32 kind) {
-    ExtractorE6CFF8* e;
-    OpenExtractorE6CFF8(&e, r->mSource, kind);
-    ExtractorE6CFF8* old = r->mExtractor;
+static inline void SetExtractor(Reader* r, u32 kind) {
+    Extractor* e;
+    OpenExtractor(&e, r->mSource, kind);
+    Extractor* old = r->mExtractor;
     if (old != e) {
         r->mExtractor = e;
         if (old)
@@ -168,24 +168,24 @@ static inline void SetExtractorE6CFF8(ReaderE6CFF8* r, u32 kind) {
     }
 }
 
-void RunThreadE6CFF8(ReaderE6CFF8* r) __asm__("Fn_7100E6CFF8");
+void RunThread(Reader* r) __asm__("Fn_7100E6CFF8");
 
 // 0x7100E6CFF8
-void RunThreadE6CFF8(ReaderE6CFF8* r) {
+void RunThread(Reader* r) {
     if (!r->mExtractor) {
-        SetExtractorE6CFF8(r, 1);
+        SetExtractor(r, 1);
         if (!r->mExtractor) {
-            SetExtractorE6CFF8(r, 3);
+            SetExtractor(r, 3);
             if (!r->mExtractor)
-                SetExtractorE6CFF8(r, 2);
+                SetExtractor(r, 2);
         }
     }
     if (r->mExtractor) {
         s32 count = -1;
         r->mExtractor->GetTrackCount(&count);
-        ResizeTracksE6CFF8(&r->mTracks, count);
+        ResizeTracks(&r->mTracks, count);
         for (s64 i = 0; i < count; i++) {
-            TrackE6CFF8* t = &r->mTracks.mData[i];
+            Track* t = &r->mTracks.mData[i];
             r->mExtractor->GetTrackFormat((s32)i, &t->mFormat);
             const char* mime = nullptr;
             bool video = false;

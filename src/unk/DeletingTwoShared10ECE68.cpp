@@ -5,18 +5,29 @@
 #include "util/SharedPtr.h"
 #include "util/Heap.h"
 
+// the owners of the shared pointers at +0x08, +0x18 and +0x28
+struct TwoSharedObject {
+    const void* mVtable;  // 0x00
+    u8 _08[0x10 - 0x08];
+    RefCounted* mBaseRef;  // 0x10
+    u8 _18[0x20 - 0x18];
+    RefCounted* mRefA;  // 0x20
+    u8 _28[0x30 - 0x28];
+    RefCounted* mRefB;  // 0x30
+};
+
 extern u8 G_71017E3790[] __asm__("g_71017E3790");
 
-void DeletingTwoShared10ECE68(u8* self) __asm__("Fn_71010ECE68");
+void DeletingTwoShared(TwoSharedObject* self) __asm__("Fn_71010ECE68");
 // 0x71010ECE68
-void DeletingTwoShared10ECE68(u8* self) { // hot
-    if (__atomic_sub_fetch(&(*(RefCounted**)(self + 0x30))->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
-        (*(RefCounted**)(self + 0x30))->Destroy();  // warm 1
-    if (__atomic_sub_fetch(&(*(RefCounted**)(self + 0x20))->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
-        (*(RefCounted**)(self + 0x20))->Destroy();  // warm 1
-    *(u8**)self = G_71017E3790;
-    if (__atomic_sub_fetch(&(*(RefCounted**)(self + 0x10))->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
-        (*(RefCounted**)(self + 0x10))->Destroy();  // warm 2
+void DeletingTwoShared(TwoSharedObject* self) { // hot
+    if (__atomic_sub_fetch(&self->mRefB->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        self->mRefB->Destroy();  // warm 1
+    if (__atomic_sub_fetch(&self->mRefA->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        self->mRefA->Destroy();  // warm 1
+    self->mVtable = G_71017E3790;
+    if (__atomic_sub_fetch(&self->mBaseRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        self->mBaseRef->Destroy();  // warm 2
     Allocator* heap = gHeapRegions.owners[((uintptr_t)self - gHeapRegions.base) >> 20];
     heap = heap ? heap : gDefaultAllocator;
     if (!heap)
@@ -25,14 +36,14 @@ void DeletingTwoShared10ECE68(u8* self) { // hot
 }
 
 // --- the complete destructor of the same object (no free); 4 identical copies (D)
-void DtorTwoShared7A196C(u8* self) __asm__("Fn_71007A196C");
+void DtorTwoShared(TwoSharedObject* self) __asm__("Fn_71007A196C");
 // 0x71007A196C
-void DtorTwoShared7A196C(u8* self) { // hot 100000
-    if (__atomic_sub_fetch(&(*(RefCounted**)(self + 0x30))->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
-        (*(RefCounted**)(self + 0x30))->Destroy();  // warm 1
-    if (__atomic_sub_fetch(&(*(RefCounted**)(self + 0x20))->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
-        (*(RefCounted**)(self + 0x20))->Destroy();  // warm 1
-    *(u8**)self = G_71017E3790;
-    if (__atomic_sub_fetch(&(*(RefCounted**)(self + 0x10))->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
-        (*(RefCounted**)(self + 0x10))->Destroy();  // warm 2
+void DtorTwoShared(TwoSharedObject* self) { // hot 100000
+    if (__atomic_sub_fetch(&self->mRefB->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        self->mRefB->Destroy();  // warm 1
+    if (__atomic_sub_fetch(&self->mRefA->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        self->mRefA->Destroy();  // warm 1
+    self->mVtable = G_71017E3790;
+    if (__atomic_sub_fetch(&self->mBaseRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        self->mBaseRef->Destroy();  // warm 2
 }

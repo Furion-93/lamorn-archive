@@ -3,10 +3,11 @@
 #include "game/EntityWorld.h"
 #include "unk/ParamSet.h"
 
-EntityBase* ParamEntity9AA2A0(const ParamSet* params, EntityWorld* world);  // 0x71009AA2A0
+EntityBase* ParamEntity(const ParamSet* params, EntityWorld* world)
+    __asm__("_Z17ParamEntity9AA2A0PK8ParamSetP11EntityWorld");  // 0x71009AA2A0
 
 // 0x71009AA2A0
-EntityBase* ParamEntity9AA2A0(const ParamSet* params, EntityWorld* world) {  // hot
+EntityBase* ParamEntity(const ParamSet* params, EntityWorld* world) {  // hot
     u32 handle = params->GetCounted(0xF0240D23);  // inline GetCounted
     EntityBase* e;
     if (handle == 0xFFFFFFFF || !(e = world->mEntries[handle & 0x1FFFF].mEntity) || e->mHandle != handle ||  // count 10

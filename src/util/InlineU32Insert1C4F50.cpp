@@ -2,16 +2,16 @@
 // Three identical copies (D). Names are guesses.
 #include "types.h"
 
-struct InlineU32Array1C4F50 {
+struct InlineU32Array {
     s32 mCount;
     u32 mItems[1];  // 0x04
 };
 
-void InsertU32s1C4F50(InlineU32Array1C4F50* a, u32* pos, const u32* first, const u32* last) __asm__("Fn_71001C4F50");
+void InsertU32s(InlineU32Array* a, u32* pos, const u32* first, const u32* last) __asm__("Fn_71001C4F50");
 // M: the original puts the shift loop out of line (indexed by count) and tests first == last again
 // before the copy
 // 0x71001C4F50
-void InsertU32s1C4F50(InlineU32Array1C4F50* a, u32* pos, const u32* first, const u32* last) {
+void InsertU32s(InlineU32Array* a, u32* pos, const u32* first, const u32* last) {
     if (pos < a->mItems || first == last)
         return;
     s64 n = last - first;

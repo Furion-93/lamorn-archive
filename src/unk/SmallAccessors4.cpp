@@ -21,10 +21,10 @@ bool Reached8C254(Threshold8C254* self, u8* world) {
     return (*(Level8C254**)(world + 0x6F0268))->mLevel >= self->mThreshold;
 }
 
-f64 ElapsedEAD050(u8* self);  // 0x7100EAD050
+f64 Elapsed(u8* self) __asm__("_Z13ElapsedEAD050Ph");  // 0x7100EAD050
 
 // 0x7100EAD050
-f64 ElapsedEAD050(u8* self) {
+f64 Elapsed(u8* self) {
     f64* range = (f64*)(self + 0x7F5F8);
     f64 d = range[1] - range[0];
     return d >= 0.0 ? d : 0.0;
@@ -57,24 +57,24 @@ void Update1AAE18(Scaled1AAE18* self) {
 void Run741270(void* out, u32 id) __asm__("Fn_7100741270");                   // 0x7100741270
 void Run37BEB8(void* out, u32 id, void* extra) __asm__("Fn_710037BEB8");      // 0x710037BEB8
 
-struct Job74124C {
+struct Job {
     u8 unk00[8];
     u32 mId;      // 0x08
     u8 mExtra[8];  // 0x0C
     u32 mPlain;   // 0x14
 };
 
-void Run74124C(Job74124C* self, void* unused, void* out);  // 0x710074124C
+void Run74124C(Job* self, void* unused, void* out) __asm__("_Z9Run74124CP9Job74124CPvS1_");  // 0x710074124C
 
 // 0x710074124C
-void Run74124C(Job74124C* self, void* unused, void* out) {
+void Run74124C(Job* self, void* unused, void* out) {
     if (self->mPlain)
         Run741270(out, self->mId);
     else
         Run37BEB8(out, self->mId, self->mExtra);
 }
 
-struct Defaults9067A4 {
+struct Defaults {
     u32 unk00;     // 0x00
     u32 mCount;    // 0x04
     u16 mKind;     // 0x08
@@ -82,11 +82,11 @@ struct Defaults9067A4 {
     u16 unk1C;     // 0x1C
 };
 
-Defaults9067A4 MakeDefaults9067A4();  // 0x71009067A4
+Defaults MakeDefaults() __asm__("_Z18MakeDefaults9067A4v");  // 0x71009067A4
 
 // 0x71009067A4
-Defaults9067A4 MakeDefaults9067A4() {
-    Defaults9067A4 r;
+Defaults MakeDefaults() {
+    Defaults r;
     r.unk00 = 0;
     r.mCount = 3;
     r.unk1C = 0;
@@ -105,10 +105,10 @@ struct Triple12 {
     u32 a, b, c;
 };
 
-void SetTripleD5AA2C(u8* self, const Triple12* value);  // 0x7100D5AA2C
+void SetTriple(u8* self, const Triple12* value) __asm__("_Z15SetTripleD5AA2CPhPK8Triple12");  // 0x7100D5AA2C
 
 // 0x7100D5AA2C
-void SetTripleD5AA2C(u8* self, const Triple12* value) {
+void SetTriple(u8* self, const Triple12* value) {
     AT(u32, self, 0) |= 0x4000;
     AT(Triple12, self, 0x104) = *value;
 }
@@ -127,10 +127,10 @@ Vec4f AddD5ABDC(const Vec3f* a, const Vec3f* b, f32 w) {
     return {a->x + b->x, a->y + b->y, a->z + b->z, w};
 }
 
-s32 ModeDA10C8(u8* self);  // 0x7100DA10C8
+s32 Mode(u8* self) __asm__("_Z10ModeDA10C8Ph");  // 0x7100DA10C8
 
 // 0x7100DA10C8
-s32 ModeDA10C8(u8* self) {
+s32 Mode(u8* self) {
     bool locked = AT(s32, self, 0x3B0) == 2;
     s32 mode = AT(s32, self, 0x3B4) == 1 ? 3 : 1;
     return locked ? 4 : mode;
@@ -142,10 +142,10 @@ struct GridPos {
     u32 y;  // 0x08
 };
 
-void SetPtrDAFB80(u8* self, const GridPos* pos, void* value);  // 0x7100DAFB80
+void SetPtr(u8* self, const GridPos* pos, void* value) __asm__("_Z12SetPtrDAFB80PhPK7GridPosPv");  // 0x7100DAFB80
 
 // 0x7100DAFB80
-void SetPtrDAFB80(u8* self, const GridPos* pos, void* value) {
+void SetPtr(u8* self, const GridPos* pos, void* value) {
     if (AT(s32, self, 0) == 1)
     {
         u32 i = pos->y * AT(u32, self, 0x10) + pos->x;
@@ -153,10 +153,10 @@ void SetPtrDAFB80(u8* self, const GridPos* pos, void* value) {
     }
 }
 
-void SetByteDAFBA4(u8* self, const GridPos* pos, u8 value);  // 0x7100DAFBA4
+void SetByte(u8* self, const GridPos* pos, u8 value) __asm__("_Z13SetByteDAFBA4PhPK7GridPosh");  // 0x7100DAFBA4
 
 // 0x7100DAFBA4
-void SetByteDAFBA4(u8* self, const GridPos* pos, u8 value) {
+void SetByte(u8* self, const GridPos* pos, u8 value) {
     if (AT(s32, self, 0) == 1)
     {
         u32 i = pos->y * AT(u32, self, 0x10) + pos->x;
@@ -164,18 +164,18 @@ void SetByteDAFBA4(u8* self, const GridPos* pos, u8 value) {
     }
 }
 
-f32 RatioDD3A88(u8* self);  // 0x7100DD3A88
+f32 Ratio(u8* self) __asm__("_Z11RatioDD3A88Ph");  // 0x7100DD3A88
 
 // 0x7100DD3A88
-f32 RatioDD3A88(u8* self) {
+f32 Ratio(u8* self) {
     u8* info = AT(u8*, self, 0x18);
     return (f32)(AT(u32, info, 0x60) / AT(u16, info, 0x64)) / (f32)AT(u32, info, 0xC);
 }
 
-bool TestBitE75234(u8* self, u32 row, u32 col, u32 bit);  // 0x7100E75234
+bool TestBit(u8* self, u32 row, u32 col, u32 bit) __asm__("_Z13TestBitE75234Phjjj");  // 0x7100E75234
 
 // 0x7100E75234
-bool TestBitE75234(u8* self, u32 row, u32 col, u32 bit) {
+bool TestBit(u8* self, u32 row, u32 col, u32 bit) {
     u32 cell = col + row;
     s32 word = AT(u32*, self, 0x18)[cell] + (bit >> 5);
     return (AT(u32*, self, 0x28)[word] >> bit) & 1;
@@ -207,18 +207,18 @@ struct Record20 {
     u32 v[5];
 };
 
-void StoreFAB3DC(u8* self, void* unused, u16 index);  // 0x7100FAB3DC
+void Store(u8* self, void* unused, u16 index) __asm__("_Z11StoreFAB3DCPhPvt");  // 0x7100FAB3DC
 
 // 0x7100FAB3DC
-void StoreFAB3DC(u8* self, void* unused, u16 index) {
+void Store(u8* self, void* unused, u16 index) {
     u64 i = index;
     AT(Record20*, self, 0x48)[i] = AT(Record20, self, 0x70);
 }
 
-Vec4f RangeD8BF40(u8* self);  // 0x7100D8BF40
+Vec4f Range(u8* self) __asm__("_Z11RangeD8BF40Ph");  // 0x7100D8BF40
 
 // 0x7100D8BF40
-Vec4f RangeD8BF40(u8* self) {
+Vec4f Range(u8* self) {
     f32 lo = AT(f32, self, 0x1C);
     f32 hi = AT(f32, self, 0x20);
     f32 width = hi - lo;
@@ -238,10 +238,10 @@ bool LerpDF2FE4(u8* self, u8* table, void* unused, f32* out) {
 extern const f32 kCos40 __asm__("g_71013BE978");          // 0.76604444
 extern const f32 kMinusSqrtHalf __asm__("g_71013BE8B0");  // -0.70710677
 
-bool InRangeE8E4D0(u8* self);  // 0x7100E8E4D0
+bool InRange(u8* self) __asm__("_Z13InRangeE8E4D0Ph");  // 0x7100E8E4D0
 
 // 0x7100E8E4D0
-bool InRangeE8E4D0(u8* self) {
+bool InRange(u8* self) {
     f32 v = AT(f32, self, 4);
     return v <= kCos40 && v >= kMinusSqrtHalf;
 }
@@ -249,35 +249,35 @@ bool InRangeE8E4D0(u8* self) {
 extern "C" f32 fabsf(f32);
 extern const f32 kEpsilon71013BEEAC __asm__("g_71013BEEAC");  // 1e-5
 
-bool RisingF5D6E4(u8* self);  // 0x7100F5D6E4
+bool Rising(u8* self) __asm__("_Z12RisingF5D6E4Ph");  // 0x7100F5D6E4
 
 // 0x7100F5D6E4
-bool RisingF5D6E4(u8* self) {
+bool Rising(u8* self) {
     return (AT(f32, self, 0x124) > 0.0f) & (fabsf(AT(f32, self, 0x128)) < kEpsilon71013BEEAC);
 }
 
-bool IdleF7C994(u8* self);  // 0x7100F7C994
+bool Idle(u8* self) __asm__("_Z10IdleF7C994Ph");  // 0x7100F7C994
 
 // 0x7100F7C994
-bool IdleF7C994(u8* self) {
+bool Idle(u8* self) {
     bool paused = AT(bool, self, 0x194C);
     return fabsf(AT(f32, self, 0x1920)) < kEpsilon71013BEEAC || paused;
 }
 
-bool MovingF7CBA4(u8* self);  // 0x7100F7CBA4
+bool Moving(u8* self) __asm__("_Z12MovingF7CBA4Ph");  // 0x7100F7CBA4
 
 // 0x7100F7CBA4
-bool MovingF7CBA4(u8* self) {
+bool Moving(u8* self) {
     bool paused = AT(bool, self, 0x194C);
     return !(fabsf(AT(f32, self, 0x1920)) < kEpsilon71013BEEAC || paused);
 }
 
 // ---- batch 3
 
-void PickLimit12C4D3C(u8* self);  // 0x71012C4D3C
+void PickLimit(u8* self) __asm__("_Z16PickLimit12C4D3CPh");  // 0x71012C4D3C
 
 // 0x71012C4D3C
-void PickLimit12C4D3C(u8* self) {
+void PickLimit(u8* self) {
     s32 id = AT(s32, self, 0xC4);
     u8* owner = AT(u8*, self, 0x30);
     AT(f32, self, 0xC8) = id == AT(s32, owner, 0xF4) ? AT(f32, owner, 0xEC) : AT(f32, owner, 0xF0);
@@ -301,20 +301,20 @@ void StoreCountE39794(u8** objects, u8* self) {
     AT(f32, objects[AT(s16, self, 0x330)] + AT(s16, self, 0x332), 0xC) = value;
 }
 
-bool ExtentE15D3C(void* self, u8* shape, void* unused, f32* out);  // 0x7100E15D3C
+bool Extent(void* self, u8* shape, void* unused, f32* out) __asm__("_Z12ExtentE15D3CPvPhS_Pf");  // 0x7100E15D3C
 
 // 0x7100E15D3C
-bool ExtentE15D3C(void* self, u8* shape, void* unused, f32* out) {
+bool Extent(void* self, u8* shape, void* unused, f32* out) {
     f32* box = AT(f32*, shape, 0x40);
     Vec3f extent = {box[2] - box[5], box[3] - box[6], box[4] - box[7]};
     *(Vec3f*)out = extent;
     return true;
 }
 
-bool Ready126F314(u8* self);  // 0x710126F314
+bool Ready(u8* self) __asm__("_Z12Ready126F314Ph");  // 0x710126F314
 
 // 0x710126F314
-bool Ready126F314(u8* self) {
+bool Ready(u8* self) {
     if (AT(u8, self, 0xDC4) & 2)
         return true;
     switch (AT(u32, self, 0xD60)) {
@@ -338,10 +338,11 @@ void Add7E06A0(Vec3f* self, const Vec3f* other) {
     self->z += other->z;
 }
 
-void SetBitDAFBC8(u8* self, const GridPos* pos, u32 bit, u32 value);  // 0x7100DAFBC8
+void SetBit(u8* self, const GridPos* pos, u32 bit, u32 value)
+    __asm__("_Z12SetBitDAFBC8PhPK7GridPosjj");  // 0x7100DAFBC8
 
 // 0x7100DAFBC8
-[[gnu::cold]] void SetBitDAFBC8(u8* self, const GridPos* pos, u32 bit, u32 value) {
+[[gnu::cold]] void SetBit(u8* self, const GridPos* pos, u32 bit, u32 value) {
     u32 i = pos->y * AT(u32, self, 0x10) + pos->x;
     AT(u8*, self, 0x28)[i] = (AT(u8*, self, 0x28)[i] & ~(1 << bit)) | (value << bit);
 }
@@ -368,10 +369,10 @@ bool SetMaskE635B0(u8* self, u32 value, u32 mask) {
     return was;
 }
 
-void Clamp11239C4(u8* self);  // 0x71011239C4
+void Clamp(u8* self) __asm__("_Z12Clamp11239C4Ph");  // 0x71011239C4
 
 // 0x71011239C4
-void Clamp11239C4(u8* self) {
+void Clamp(u8* self) {
     f32 limit = AT(f32, AT(u8*, self, 8), 8);
     f32 v = AT(f32, self, 0x20);
     f32 r = v - limit >= 0.0f ? v : limit;
@@ -392,10 +393,10 @@ void RebaseE5552C(u8* self) {
     AT(u8*, self, 0x30) = third + AT(s32, self, 0x1C);
 }
 
-Vec3f Above9254E4(u8* self);  // 0x71009254E4
+Vec3f Above(u8* self) __asm__("_Z11Above9254E4Ph");  // 0x71009254E4
 
 // 0x71009254E4
-Vec3f Above9254E4(u8* self) {
+Vec3f Above(u8* self) {
     u8* body = AT(u8*, self, 0x20);
     f32 height = AT(f32, AT(u8*, self, 0x30), 0xDA8);
     const Vec3f* pos = (const Vec3f*)(AT(u8*, body, 0x38) + 0x3C);
@@ -403,7 +404,7 @@ Vec3f Above9254E4(u8* self) {
     return {up.x + pos->x, up.y + pos->y, up.z + pos->z};
 }
 
-extern u32 gIdAEE678 __asm__("g_71019D03C0");
+extern u32 gId __asm__("g_71019D03C0");
 void RunAEE6A8(void* target, u8* game, u32* id) __asm__("Fn_7100AEE6A8");  // 0x7100AEE6A8
 
 void MaybeAEE678(u8* self, u8* game);  // 0x7100AEE678
@@ -412,7 +413,7 @@ void MaybeAEE678(u8* self, u8* game);  // 0x7100AEE678
 void MaybeAEE678(u8* self, u8* game) {
     u8* item = AT(u8*, self, 0x30);
     u32* id = (u32*)(item + 8);
-    if (*id == gIdAEE678)
+    if (*id == gId)
         return;
     void* target = AT(void*, game, 0x6F02F8);
     if (target)
@@ -472,27 +473,27 @@ void Scale66DB70(f32* v, f32 s) {
         v[i] *= s;
 }
 
-bool Same7239EC(const u8* a, const u8* b);  // 0x71007239EC
+bool Same(const u8* a, const u8* b) __asm__("_Z10Same7239ECPKhS0_");  // 0x71007239EC
 
 // 0x71007239EC
-bool Same7239EC(const u8* a, const u8* b) {
+bool Same(const u8* a, const u8* b) {
     return __builtin_memcmp(a + 4, b + 4, 0x20) == 0;
 }
 
-struct Event807D58 {
+struct Event {
     u64 a, b;
     u32 c;
 };
 
-void Notify807D58(u8* self);  // 0x7100807D58
+void Notify(u8* self) __asm__("_Z12Notify807D58Ph");  // 0x7100807D58
 
 // 0x7100807D58
-void Notify807D58(u8* self) {
-    Event807D58 event;
+void Notify(u8* self) {
+    Event event;
     event.c = 0;
     event.a = 0;
     event.b = 0;
-    using Callback = void (*)(s32, Event807D58*, void*);
+    using Callback = void (*)(s32, Event*, void*);
     Callback callback = AT(Callback, self, 0x28);
     if (callback)
         callback(3, &event, AT(void*, self, 0x30));
@@ -506,36 +507,37 @@ void MaybeAC83D0(u8* self, u8* game);  // 0x7100AC83D0
 void MaybeAC83D0(u8* self, u8* game) {
     u8* item = AT(u8*, self, 0x30);
     u32* id = (u32*)(item + 8);
-    if (*id == gIdAEE678)
+    if (*id == gId)
         return;
     void* target = AT(void*, game, 0x6F02F8);
     if (target)
         RunAC868C(target, game, id, AT(u32, self, 0x18));
 }
 
-u32 CountAD217C(void* self, void* arg) __asm__("Fn_7100AD217C");  // 0x7100AD217C
+u32 Count(void* self, void* arg) __asm__("Fn_7100AD217C");  // 0x7100AD217C
 
 struct ObjectTable;
-void* FindLinkedA05A20(u64 id, ObjectTable* table);  // 0x7100A05A20
+void* FindLinked(u64 id, ObjectTable* table) __asm__("_Z16FindLinkedA05A20mP11ObjectTable");  // 0x7100A05A20
 
-s32 StateA059E4(void* a, void* b, void* c, ObjectTable* table, u64 id, s32 state);  // 0x7100A059E4
+s32 State(void* a, void* b, void* c, ObjectTable* table, u64 id, s32 state)
+    __asm__("_Z11StateA059E4PvS_S_P11ObjectTablemi");  // 0x7100A059E4
 
 // 0x7100A059E4
-s32 StateA059E4(void* a, void* b, void* c, ObjectTable* table, u64 id, s32 state) {
-    return FindLinkedA05A20(id & 0xFFFFFFFF, table) ? state : 3;
+s32 State(void* a, void* b, void* c, ObjectTable* table, u64 id, s32 state) {
+    return FindLinked(id & 0xFFFFFFFF, table) ? state : 3;
 }
 
-bool Check718AD8(u8* self, void* arg) __asm__("Fn_7100718AD8");  // 0x7100718AD8
-void Apply718B6C(u8* self) __asm__("Fn_7100718B6C");              // 0x7100718B6C
+bool Check(u8* self, void* arg) __asm__("Fn_7100718AD8");  // 0x7100718AD8
+void Apply(u8* self) __asm__("Fn_7100718B6C");              // 0x7100718B6C
 
-bool Update718AA0(u8* self, void* arg, u32 value);  // 0x7100718AA0
+bool Update(u8* self, void* arg, u32 value) __asm__("_Z12Update718AA0PhPvj");  // 0x7100718AA0
 
 // 0x7100718AA0
-bool Update718AA0(u8* self, void* arg, u32 value) {
+bool Update(u8* self, void* arg, u32 value) {
     AT(u32, self, 0x250) = value;
-    bool ok = Check718AD8(self, arg);
+    bool ok = Check(self, arg);
     if (ok)
-        Apply718B6C(self);
+        Apply(self);
     return ok;
 }
 
@@ -866,10 +868,10 @@ u64 Map12105B4(u8* a, u8* b, s32 k) {
 }
 
 // ---- batch 6b: bool computed before the store
-bool TakeFlag556FCC(void* self);  // 0x7100556FCC
+bool TakeFlag(void* self) __asm__("_Z14TakeFlag556FCCPv");  // 0x7100556FCC
 
 // 0x7100556FCC
-bool TakeFlag556FCC(void* self) {
+bool TakeFlag(void* self) {
     bool c = AT(f32, self, 0x2680) > 0.0f;
     AT(f32, self, 0x2680) = 0.0f;
     return c;
@@ -1008,20 +1010,20 @@ void SetValue1204D88(void* self, void*, const Vec3f* v) {
 struct Elem1D8 {
     u8 _000[0x1d8];
 };
-struct ElemArray8CBAFC {
+struct ElemArray {
     u8 _00[0x18];
     s32 mCount;       // 0x18
     u8 _1c[4];
     Elem1D8* mData;   // 0x20
 };
 
-Elem1D8* ElemAt8CBAFC(void* self, s32 i);  // 0x71008CBAFC
+Elem1D8* ElemAt(void* self, s32 i) __asm__("_Z12ElemAt8CBAFCPvi");  // 0x71008CBAFC
 
 // 0x71008CBAFC
-Elem1D8* ElemAt8CBAFC(void* self, s32 i) {
+Elem1D8* ElemAt(void* self, s32 i) {
     if (i < 0)
         return nullptr;
-    ElemArray8CBAFC* a = AT(ElemArray8CBAFC*, self, 0x30);
+    ElemArray* a = AT(ElemArray*, self, 0x30);
     if (i >= a->mCount)
         return nullptr;
     return &a->mData[i];
@@ -1030,17 +1032,17 @@ Elem1D8* ElemAt8CBAFC(void* self, s32 i) {
 struct Elem14 {
     u8 _00[0x14];
 };
-extern s32 gElemCountBB9944 __asm__("g_7101882B70");
-extern Elem14* gElemsBB9944 __asm__("g_7101882B78");
-const void* CurrentEntryBB9944() __asm__("_Z12CurrentEntryv");
+extern s32 gElemCount __asm__("g_7101882B70");
+extern Elem14* gElems __asm__("g_7101882B78");
+const void* CurrentEntry() __asm__("_Z12CurrentEntryv");
 
-const void* EntryAtBB9944(s32 i);  // 0x7100BB9944
+const void* EntryAt(s32 i) __asm__("_Z13EntryAtBB9944i");  // 0x7100BB9944
 
 // 0x7100BB9944
-const void* EntryAtBB9944(s32 i) {
-    if (i >= 0 && i < gElemCountBB9944)
-        return &gElemsBB9944[i];
-    return CurrentEntryBB9944();
+const void* EntryAt(s32 i) {
+    if (i >= 0 && i < gElemCount)
+        return &gElems[i];
+    return CurrentEntry();
 }
 
 // The calendar date of CurrentDateE808D8, seen as a non-POD class: assigning it copies 11 bytes.
@@ -1066,10 +1068,10 @@ void MapDirectory::StampEvent17() {
     (StampDate&)mLastEvent17 = CurrentStampDate();
 }
 
-u32 PackFlagsEF4340(const bool* f);  // 0x7100EF4340
+u32 PackFlags(const bool* f) __asm__("_Z15PackFlagsEF4340PKb");  // 0x7100EF4340
 
 // 0x7100EF4340
-u32 PackFlagsEF4340(const bool* f) {
+u32 PackFlags(const bool* f) {
     u32 r = f[0];
     if (f[1])
         r |= 2;
@@ -1081,15 +1083,15 @@ u32 PackFlagsEF4340(const bool* f) {
 }
 
 // ---- batch 9: pointer to a u32 id field
-void FinishAudioSlotBAB3DC(const u32* handle) __asm__("_Z15FinishAudioSlotPKj");
+void FinishAudioSlot(const u32* handle) __asm__("_Z15FinishAudioSlotPKj");
 
-bool FinishSlotBAB3DC(void* self);  // 0x7100BAB3DC
+bool FinishSlot(void* self) __asm__("_Z16FinishSlotBAB3DCPv");  // 0x7100BAB3DC
 
 // 0x7100BAB3DC
-bool FinishSlotBAB3DC(void* self) {
+bool FinishSlot(void* self) {
     const u32* slot = &AT(u32, self, 0x48);
     if (*slot != 0xFFFFFFFFu)
-        FinishAudioSlotBAB3DC(slot);
+        FinishAudioSlot(slot);
     return true;
 }
 
@@ -1116,155 +1118,166 @@ bool IsFlagged102734C(void* self, const FlaggedU32Table* t) {
     return IsFlaggedTable(t, id);
 }
 
-struct TypedIdA622C0 {
+struct TypedId {
     u8 _00[8];
     u32 mType;  // 0x08
     u32 mId;    // 0x0C
 };
-void NextA622F8(void* a, void* b, const u32* id) __asm__("Fn_7100A622F8");
+void Next(void* a, void* b, const u32* id) __asm__("Fn_7100A622F8");
 
-void ForwardIdA622C0(void* a, void* b, TypedIdA622C0** pp);  // 0x7100A622C0
+void ForwardId(void* a, void* b, TypedId** pp) __asm__("_Z15ForwardIdA622C0PvS_PP13TypedIdA622C0");  // 0x7100A622C0
 
 // 0x7100A622C0
-void ForwardIdA622C0(void* a, void* b, TypedIdA622C0** pp) {
-    TypedIdA622C0* p = *pp;
+void ForwardId(void* a, void* b, TypedId** pp) {
+    TypedId* p = *pp;
     if (p != nullptr && p->mType == 0x61C42463 && p->mId != 0x1344B4AA)
-        NextA622F8(a, b, &p->mId);  // hot
+        Next(a, b, &p->mId);  // hot
 }
 
 // ---- batch 10: look a key up, find the live entity with that id, cast it
-struct KeyValueLists3ADE40;
+struct KeyValueLists;
 struct EntityTable;
 struct EntityBase;
-u32 LookupKey3ADE40(const KeyValueLists3ADE40* lists, u32 key) __asm__("_Z17LookupValue3ADE40PK19KeyValueLists3ADE40j");
+u32 LookupKey(const KeyValueLists* lists, u32 key) __asm__("_Z17LookupValue3ADE40PK19KeyValueLists3ADE40j");
 EntityBase* Callee_33F0D8(EntityTable* t, u64 id) __asm__("Fn_710033F0D8");
 EntityBase* Callee_125EFCC(EntityBase* e) __asm__("Fn_710125EFCC");
-EntityBase* FindKeyed5E4B10(const KeyValueLists3ADE40* lists, u8* world);  // 0x71005E4B10
+EntityBase* FindKeyed5E4B10(const KeyValueLists* lists, u8* world)
+    __asm__("_Z15FindKeyed5E4B10PK19KeyValueLists3ADE40Ph");  // 0x71005E4B10
 
 // 0x71005E4B10
-EntityBase* FindKeyed5E4B10(const KeyValueLists3ADE40* lists, u8* world) {
+EntityBase* FindKeyed5E4B10(const KeyValueLists* lists, u8* world) {
     EntityTable* table = (EntityTable*)(world + 0x38);
-    u32 id = LookupKey3ADE40(lists, 0xB2BEEA9F);
+    u32 id = LookupKey(lists, 0xB2BEEA9F);
     if (id == 0xFFFFFFFFu)
         return nullptr;
     return Callee_125EFCC(Callee_33F0D8(table, id));
 }
 
 EntityBase* Callee_60E278(EntityBase* e) __asm__("_Z16CastEntity60E278P10EntityBase");
-EntityBase* FindKeyed60E228(const KeyValueLists3ADE40* lists, u8* world);  // 0x710060E228
+EntityBase* FindKeyed60E228(const KeyValueLists* lists, u8* world)
+    __asm__("_Z15FindKeyed60E228PK19KeyValueLists3ADE40Ph");  // 0x710060E228
 
 // 0x710060E228
-EntityBase* FindKeyed60E228(const KeyValueLists3ADE40* lists, u8* world) {
+EntityBase* FindKeyed60E228(const KeyValueLists* lists, u8* world) {
     EntityTable* table = (EntityTable*)(world + 0x38);
-    u32 id = LookupKey3ADE40(lists, 0x5112A065);
+    u32 id = LookupKey(lists, 0x5112A065);
     if (id == 0xFFFFFFFFu)
         return nullptr;
     return Callee_60E278(Callee_33F0D8(table, id));
 }
 
 EntityBase* Callee_8CBB78(EntityBase* e) __asm__("Fn_71008CBB78");
-EntityBase* FindKeyed8CBB28(const KeyValueLists3ADE40* lists, u8* world);  // 0x71008CBB28
+EntityBase* FindKeyed8CBB28(const KeyValueLists* lists, u8* world)
+    __asm__("_Z15FindKeyed8CBB28PK19KeyValueLists3ADE40Ph");  // 0x71008CBB28
 
 // 0x71008CBB28
-EntityBase* FindKeyed8CBB28(const KeyValueLists3ADE40* lists, u8* world) {
+EntityBase* FindKeyed8CBB28(const KeyValueLists* lists, u8* world) {
     EntityTable* table = (EntityTable*)(world + 0x38);
-    u32 id = LookupKey3ADE40(lists, 0x931B692F);
+    u32 id = LookupKey(lists, 0x931B692F);
     if (id == 0xFFFFFFFFu)
         return nullptr;
     return Callee_8CBB78(Callee_33F0D8(table, id));
 }
 
 EntityBase* Callee_969C78(EntityBase* e) __asm__("Fn_7100969C78");
-EntityBase* FindKeyed969C28(const KeyValueLists3ADE40* lists, u8* world);  // 0x7100969C28
+EntityBase* FindKeyed969C28(const KeyValueLists* lists, u8* world)
+    __asm__("_Z15FindKeyed969C28PK19KeyValueLists3ADE40Ph");  // 0x7100969C28
 
 // 0x7100969C28
-EntityBase* FindKeyed969C28(const KeyValueLists3ADE40* lists, u8* world) {
+EntityBase* FindKeyed969C28(const KeyValueLists* lists, u8* world) {
     EntityTable* table = (EntityTable*)(world + 0x38);
-    u32 id = LookupKey3ADE40(lists, 0x4A304F57);
+    u32 id = LookupKey(lists, 0x4A304F57);
     if (id == 0xFFFFFFFFu)
         return nullptr;
     return Callee_969C78(Callee_33F0D8(table, id));
 }
 
 EntityBase* Callee_AC9D24(EntityBase* e) __asm__("Fn_7100AC9D24");
-EntityBase* FindKeyedAC9CD4(const KeyValueLists3ADE40* lists, u8* world);  // 0x7100AC9CD4
+EntityBase* FindKeyedAC9CD4(const KeyValueLists* lists, u8* world)
+    __asm__("_Z15FindKeyedAC9CD4PK19KeyValueLists3ADE40Ph");  // 0x7100AC9CD4
 
 // 0x7100AC9CD4
-EntityBase* FindKeyedAC9CD4(const KeyValueLists3ADE40* lists, u8* world) {
+EntityBase* FindKeyedAC9CD4(const KeyValueLists* lists, u8* world) {
     EntityTable* table = (EntityTable*)(world + 0x38);
-    u32 id = LookupKey3ADE40(lists, 0x8832EA4D);
+    u32 id = LookupKey(lists, 0x8832EA4D);
     if (id == 0xFFFFFFFFu)
         return nullptr;
     return Callee_AC9D24(Callee_33F0D8(table, id));
 }
 
 EntityBase* Callee_B150D0(EntityBase* e) __asm__("Fn_7100B150D0");
-EntityBase* FindKeyedB15080(const KeyValueLists3ADE40* lists, u8* world);  // 0x7100B15080
+EntityBase* FindKeyedB15080(const KeyValueLists* lists, u8* world)
+    __asm__("_Z15FindKeyedB15080PK19KeyValueLists3ADE40Ph");  // 0x7100B15080
 
 // 0x7100B15080
-EntityBase* FindKeyedB15080(const KeyValueLists3ADE40* lists, u8* world) {
+EntityBase* FindKeyedB15080(const KeyValueLists* lists, u8* world) {
     EntityTable* table = (EntityTable*)(world + 0x38);
-    u32 id = LookupKey3ADE40(lists, 0xADE51204);
+    u32 id = LookupKey(lists, 0xADE51204);
     if (id == 0xFFFFFFFFu)
         return nullptr;
     return Callee_B150D0(Callee_33F0D8(table, id));
 }
 
 EntityBase* Callee_F1FA04(EntityBase* e) __asm__("Fn_7100F1FA04");
-EntityBase* FindKeyedB47B1C(const KeyValueLists3ADE40* lists, u8* world);  // 0x7100B47B1C
+EntityBase* FindKeyedB47B1C(const KeyValueLists* lists, u8* world)
+    __asm__("_Z15FindKeyedB47B1CPK19KeyValueLists3ADE40Ph");  // 0x7100B47B1C
 
 // 0x7100B47B1C
-EntityBase* FindKeyedB47B1C(const KeyValueLists3ADE40* lists, u8* world) {
+EntityBase* FindKeyedB47B1C(const KeyValueLists* lists, u8* world) {
     EntityTable* table = (EntityTable*)(world + 0x38);
-    u32 id = LookupKey3ADE40(lists, 0x4368E960);
+    u32 id = LookupKey(lists, 0x4368E960);
     if (id == 0xFFFFFFFFu)
         return nullptr;
     return Callee_F1FA04(Callee_33F0D8(table, id));
 }
 
 EntityBase* Callee_9599F0(EntityBase* e) __asm__("Fn_71009599F0");
-EntityBase* FindKeyedF33414(const KeyValueLists3ADE40* lists, u8* world);  // 0x7100F33414
+EntityBase* FindKeyedF33414(const KeyValueLists* lists, u8* world)
+    __asm__("_Z15FindKeyedF33414PK19KeyValueLists3ADE40Ph");  // 0x7100F33414
 
 // 0x7100F33414
-EntityBase* FindKeyedF33414(const KeyValueLists3ADE40* lists, u8* world) {
+EntityBase* FindKeyedF33414(const KeyValueLists* lists, u8* world) {
     EntityTable* table = (EntityTable*)(world + 0x38);
-    u32 id = LookupKey3ADE40(lists, 0x10EA9EC8);
+    u32 id = LookupKey(lists, 0x10EA9EC8);
     if (id == 0xFFFFFFFFu)
         return nullptr;
     return Callee_9599F0(Callee_33F0D8(table, id));
 }
 
 EntityBase* Callee_FAD678(EntityBase* e) __asm__("Fn_7100FAD678");
-EntityBase* FindKeyedF50E78(const KeyValueLists3ADE40* lists, u8* world);  // 0x7100F50E78
+EntityBase* FindKeyedF50E78(const KeyValueLists* lists, u8* world)
+    __asm__("_Z15FindKeyedF50E78PK19KeyValueLists3ADE40Ph");  // 0x7100F50E78
 
 // 0x7100F50E78
-EntityBase* FindKeyedF50E78(const KeyValueLists3ADE40* lists, u8* world) {
+EntityBase* FindKeyedF50E78(const KeyValueLists* lists, u8* world) {
     EntityTable* table = (EntityTable*)(world + 0x38);
-    u32 id = LookupKey3ADE40(lists, 0xB4361E7B);
+    u32 id = LookupKey(lists, 0xB4361E7B);
     if (id == 0xFFFFFFFFu)
         return nullptr;
     return Callee_FAD678(Callee_33F0D8(table, id));
 }
 
 EntityBase* Callee_F51F2C(EntityBase* e) __asm__("Fn_7100F51F2C");
-EntityBase* FindKeyedFA5F2C(const KeyValueLists3ADE40* lists, u8* world);  // 0x7100FA5F2C
+EntityBase* FindKeyedFA5F2C(const KeyValueLists* lists, u8* world)
+    __asm__("_Z15FindKeyedFA5F2CPK19KeyValueLists3ADE40Ph");  // 0x7100FA5F2C
 
 // 0x7100FA5F2C
-EntityBase* FindKeyedFA5F2C(const KeyValueLists3ADE40* lists, u8* world) {
+EntityBase* FindKeyedFA5F2C(const KeyValueLists* lists, u8* world) {
     EntityTable* table = (EntityTable*)(world + 0x38);
-    u32 id = LookupKey3ADE40(lists, 0x22B7D495);
+    u32 id = LookupKey(lists, 0x22B7D495);
     if (id == 0xFFFFFFFFu)
         return nullptr;
     return Callee_F51F2C(Callee_33F0D8(table, id));
 }
 
 EntityBase* Callee_1299880(EntityBase* e) __asm__("Fn_7101299880");
-EntityBase* FindKeyed12996FC(const KeyValueLists3ADE40* lists, u8* world);  // 0x71012996FC
+EntityBase* FindKeyed12996FC(const KeyValueLists* lists, u8* world)
+    __asm__("_Z16FindKeyed12996FCPK19KeyValueLists3ADE40Ph");  // 0x71012996FC
 
 // 0x71012996FC
-EntityBase* FindKeyed12996FC(const KeyValueLists3ADE40* lists, u8* world) {
+EntityBase* FindKeyed12996FC(const KeyValueLists* lists, u8* world) {
     EntityTable* table = (EntityTable*)(world + 0x38);
-    u32 id = LookupKey3ADE40(lists, 0xAFA2707B);
+    u32 id = LookupKey(lists, 0xAFA2707B);
     if (id == 0xFFFFFFFFu)
         return nullptr;
     return Callee_1299880(Callee_33F0D8(table, id));

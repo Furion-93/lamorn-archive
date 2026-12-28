@@ -3,12 +3,10 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-AllocSize Fn_710066E204(CInputStream& in) __asm__("Fn_710066E204");
-
-AllocSize Fn_7100AD7D84(CInputStream& in) __asm__("Fn_7100AD7D84");
+AllocSize MeasurePropsAD7D84(CInputStream& in) __asm__("Fn_7100AD7D84");
 
 // 0x7100AD7D84
-AllocSize Fn_7100AD7D84(CInputStream& in) {  // hot 2
+AllocSize MeasurePropsAD7D84(CInputStream& in) {  // hot 2
     AllocSize acc = {1, 0};
     AllocSize r;
 #pragma nounroll
@@ -17,10 +15,9 @@ AllocSize Fn_7100AD7D84(CInputStream& in) {  // hot 2
         u16 size = in.ReadShort();  // count 3
         switch (id) {  // count 3
         case 0x1A962D4A:
-            r = Fn_710066E204(in);
+            r = MeasureNothing66E204(in);
             if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+                acc.Add(r);  // fold  // cold
             }
             break;
         default:

@@ -16,17 +16,17 @@ struct BitMask128 {
     bool IsSubsetOf(const BitMask128& other) const { return !Without(other).Any(); }
 };
 
-struct BitMaskOwnerD87780 {
+struct BitMaskOwner {
     u64 mUnk00;
     BitMask128 mMask;  // 0x08
 };
 
-bool HasBitD87780(const BitMaskOwnerD87780* owner, s32 bit);  // 0x7100D87780
+bool HasBit(const BitMaskOwner* owner, s32 bit) __asm__("_Z12HasBitD87780PK18BitMaskOwnerD87780i");  // 0x7100D87780
 
 // m: clang folds the stack release into the ldp of the temporary mask (post-index); the original
 // keeps a separate add sp before the ret.
 // 0x7100D87780
-bool HasBitD87780(const BitMaskOwnerD87780* owner, s32 bit) {
+bool HasBit(const BitMaskOwner* owner, s32 bit) {
     BitMask128 test = {};
     test.Set(bit);
     return test.IsSubsetOf(owner->mMask);

@@ -12,7 +12,7 @@ struct FreeRecordArray {
     void Destroy();  // --- 0x71001D5180
 };
 
-struct RecordTables1D5460 {
+struct RecordTables {
     s32 mCount;                   // 0x00
     s32 mCapacity;                // 0x04
     void* mData;                  // 0x08
@@ -23,8 +23,8 @@ struct RecordTables1D5460 {
 };
 
 struct OptionalTables1D5460 {
-    u8 mValid;                    // 0x00
-    RecordTables1D5460* mTables;  // 0x08
+    u8 mValid;              // 0x00
+    RecordTables* mTables;  // 0x08
 
     void Reset();  // 0x71001D5460
 };
@@ -33,7 +33,7 @@ struct OptionalTables1D5460 {
 void OptionalTables1D5460::Reset() {
     if (!mValid)
         return;  // hot
-    RecordTables1D5460* t = mTables;  // warm 10
+    RecordTables* t = mTables;  // warm 10
     if (!t)  // warm 10
         return;
     FreeRecordArray* arrays = t->mArrays;

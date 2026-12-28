@@ -2,7 +2,7 @@
 // (its destructor frees its own buffer; written out here). Names are guesses.
 #include "util/Heap.h"
 
-struct Helper4D65E0 {
+struct Helper {
     u8 mUnk00[0x570];
     void* mBuffer;  // 0x570
 };
@@ -11,7 +11,7 @@ struct State4D65E0 {
     void Reset();  // 0x71004D65E0
 
     u64 mUnk00;
-    Helper4D65E0* mHelper;  // 0x08
+    Helper* mHelper;  // 0x08
     u8 mUnk10[0x18 - 0x10];
     u32 mUnk18;
     u8 mUnk1C[0xB20 - 0x1C];
@@ -47,7 +47,7 @@ struct State4D65E0 {
         HeapFree(mBufferBA0);  // cold
     if (mBufferB78)
         HeapFree(mBufferB78);  // cold
-    if (Helper4D65E0* helper = mHelper) {
+    if (Helper* helper = mHelper) {
         mHelper = nullptr;
         // the helper's destructor frees its buffer, then the helper goes back to its heap
         if (helper->mBuffer)

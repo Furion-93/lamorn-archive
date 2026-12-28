@@ -7,37 +7,38 @@
 #include "util/SharedPtr.h"
 
 struct SharedObject {};
-struct SharedDerived1300910 : SharedObject {};
+struct SharedDerived : SharedObject {};
 
-struct SharedSource1300910 {
+struct SharedSource {
     virtual void Slot0();
     virtual void Slot1();
     virtual void Slot2();
     virtual void Slot3();
-    virtual TSharedPtr<SharedDerived1300910> Get();
+    virtual TSharedPtr<SharedDerived> Get();
 };
 
-struct SharedPairSrc1300910 {
+struct SharedPairSrc {
     u8 pad0[8];
-    SharedSource1300910* mFirst;  // 0x08
+    SharedSource* mFirst;  // 0x08
     u8 pad10[8];
-    SharedSource1300910* mSecond;  // 0x18
+    SharedSource* mSecond;  // 0x18
 };
 
-struct SharedPairDst1300910 {
+struct SharedPairDst {
     u8 pad0[8];
     TSharedPtr<SharedObject> mFirst;  // 0x08
     TSharedPtr<SharedObject> mSecond;  // 0x18
 };
 
-void CopySharedPair1300910(SharedPairSrc1300910* self, SharedPairDst1300910* out);  // 0x7101300910
+void CopySharedPair(SharedPairSrc* self, SharedPairDst* out)
+    __asm__("_Z21CopySharedPair1300910P20SharedPairSrc1300910P20SharedPairDst1300910");  // 0x7101300910
 
 // 0x7101300910
-void CopySharedPair1300910(SharedPairSrc1300910* self, SharedPairDst1300910* out) {  // hot
-    SharedSource1300910* a = self->mFirst;
+void CopySharedPair(SharedPairSrc* self, SharedPairDst* out) {  // hot
+    SharedSource* a = self->mFirst;
     out->mFirst.MoveFromRare(a ? TSharedPtr<SharedObject>(a->Get())
                            : TSharedPtr<SharedObject>());  // warm 3
-    SharedSource1300910* b = self->mSecond;
+    SharedSource* b = self->mSecond;
     out->mSecond.MoveFromRare(b ? TSharedPtr<SharedObject>(b->Get())
                            : TSharedPtr<SharedObject>());  // warm 3
 }

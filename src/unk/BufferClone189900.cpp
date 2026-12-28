@@ -7,7 +7,7 @@ void CopyMemory(void* dst, const void* src, size_t size);          // 0x71000222
 
 extern u8 vt_7101783878[] __asm__("vt_7101783878");  // 0x7101783878
 
-struct Source189900 {
+struct Source {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
@@ -17,7 +17,7 @@ struct Source189900 {
     u32 mKind;                   // 0x08
 };
 
-struct Buffer189900 {
+struct Buffer {
     const void* mVtbl;  // 0x00
     u32 mKind;          // 0x08
     u32 mType;          // 0x0C
@@ -26,12 +26,12 @@ struct Buffer189900 {
     u8* mData;          // 0x18
 };
 
-void CloneBuffer189900(Buffer189900** out, Source189900* src) __asm__("fn_7100189900");
+void CloneBuffer(Buffer** out, Source* src) __asm__("fn_7100189900");
 
 // 0x7100189900
-[[gnu::cold]] void CloneBuffer189900(Buffer189900** out, Source189900* src) {
+[[gnu::cold]] void CloneBuffer(Buffer** out, Source* src) {
     u32 kind = src->mKind;
-    Buffer189900* buf = (Buffer189900*)operator new(0x20, "NA(0)", nullptr);
+    Buffer* buf = (Buffer*)operator new(0x20, "NA(0)", nullptr);
     buf->mKind = kind;
     buf->mType = 5;
     buf->mVtbl = vt_7101783878;

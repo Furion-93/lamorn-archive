@@ -5,41 +5,41 @@
 
 void Free(void* ptr);  // 0x7100002A38
 
-struct Entry3E8798 {
+struct Entry {
     u64 unk00;
     void* mData;  // 0x8
     u64 unk10;
 };
 
-struct Slot3E8798 {
+struct Slot {
     void* mData;
     u64 unk08[2];
 };
 
-struct Owner3E8798 {
+struct Owner {
     u8 unk00[0x10];
-    void* mBuf10;          // 0x10
-    void* mBuf18;          // 0x18
-    void* mBuf20;          // 0x20
+    void* mBuf10;     // 0x10
+    void* mBuf18;     // 0x18
+    void* mBuf20;     // 0x20
     u8 unk28[8];
-    s32 mSlotCount;        // 0x30
+    s32 mSlotCount;   // 0x30
     u8 unk34[0x50 - 0x34];
-    s32 mEntryCount;       // 0x50
-    Entry3E8798* mEntries; // 0x58
+    s32 mEntryCount;  // 0x50
+    Entry* mEntries;  // 0x58
 
     // slots start at +0x40, 0x18 bytes each
-    Slot3E8798* Slots() { return (Slot3E8798*)((u8*)this + 0x40); }
+    Slot* Slots() { return (Slot*)((u8*)this + 0x40); }
 };
 
-void ReleaseBuffers3E8798(Owner3E8798* o);  // 0x71003E8798
+void ReleaseBuffers(Owner* o) __asm__("_Z20ReleaseBuffers3E8798P11Owner3E8798");  // 0x71003E8798
 
 // M: block layout of the release blocks not reproduced (original keeps all frees out of line)
 // 0x71003E8798
-void ReleaseBuffers3E8798(Owner3E8798* o) {
+void ReleaseBuffers(Owner* o) {
     if (o->mEntryCount) {
-        Entry3E8798* e = o->mEntries;  // cold
+        Entry* e = o->mEntries;  // cold
 #pragma nounroll
-        for (Entry3E8798* end = e + o->mEntryCount; e != end; ++e)  // cold
+        for (Entry* end = e + o->mEntryCount; e != end; ++e)  // cold
             Free(e->mData);  // cold
     }
     if (void* p = o->mEntries)

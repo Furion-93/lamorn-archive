@@ -4,9 +4,9 @@
 
 extern const u32 kParamDefault;  // 0x71013CE3C0, returned for a missing name
 
-EntityBase* CastCFC535BC90E92C(EntityBase* e) __asm__("Fn_710090E92C");  // 0x710090E92C
+EntityBase* CastCFC535BC(EntityBase* e) __asm__("Fn_710090E92C");  // 0x710090E92C
 
-struct Params90E870 {
+struct Params {
     u8 _00[0xB0];
     u32* mValues;     // 0xB0
     u8 _B8[0xC8 - 0xB8];
@@ -14,28 +14,29 @@ struct Params90E870 {
     u32* mLinkKeys;   // 0xD0
 };
 
-struct Object90E870 {
+struct Object {
     u8 _00[0x18];
     u32 mId;        // 0x18
     u8 mFlags;      // 0x1C, bits 1-2 = state (2 = alive)
 };
 
-struct Slot90E870 {
-    Object90E870* mObject;
+struct Slot {
+    Object* mObject;
     u64 _08;
 };
 
-struct World90E870 {
+struct World {
     u8 _00[0x570160];
-    Slot90E870 mSlots[1];  // 0x570160, indexed by handle & 0x1FFFF
+    Slot mSlots[1];  // 0x570160, indexed by handle & 0x1FFFF
 };
 
-EntityBase* LinkedCast90E870(const Params90E870* params, World90E870* world);  // 0x710090E870
+EntityBase* LinkedCast(const Params* params, World* world)
+    __asm__("_Z16LinkedCast90E870PK12Params90E870P11World90E870");  // 0x710090E870
 
 // M: block order only: the original puts the found / empty-table block (it != end) before the null
 // paths at the end and needs no extra branch after the found test; instructions match
 // 0x710090E870
-EntityBase* LinkedCast90E870(const Params90E870* params, World90E870* world) {  // hot
+EntityBase* LinkedCast(const Params* params, World* world) {  // hot
     const u32* begin = params->mLinkKeys;
     s32 n = params->mLinkCount;
     const u32* end = begin + n;  // cold
@@ -55,8 +56,8 @@ EntityBase* LinkedCast90E870(const Params90E870* params, World90E870* world) {  
     u32 handle = *value;
     if (handle == 0xFFFFFFFF)
         return nullptr;
-    Object90E870* obj = world->mSlots[handle & 0x1FFFF].mObject;
+    Object* obj = world->mSlots[handle & 0x1FFFF].mObject;
     if (!obj || obj->mId != handle || (obj->mFlags & 6) != 2)
         obj = nullptr;  // cold
-    return CastCFC535BC90E92C((EntityBase*)obj);
+    return CastCFC535BC((EntityBase*)obj);
 }

@@ -1,17 +1,9 @@
 // Property block reader (tag, size, value; unknown tags are skipped). Names are guesses.
-#include "game/InputStream.h"
-
-void ReadBool(bool* out, CInputStream* in);  // 0x7100206710
-
-struct LooseDataScope {
-    u64 mUnk00;
-    u64 mUnk08;
-    u64 mUnk10;
-};
+#include "stream/PropertyReaders.h"
 
 struct Properties5619F4 {
-    u32 mUnk00;  // 0x00
-    u32 mUnk04;  // 0x04
+    u32 mUnk00;   // 0x00
+    u32 mUnk04;   // 0x04
     bool mUnk08;  // 0x08
     bool mUnk09;  // 0x09
 };

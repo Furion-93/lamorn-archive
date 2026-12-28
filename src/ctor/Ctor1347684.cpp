@@ -17,43 +17,44 @@ struct Obj1347684 {
     u8 mUnk80;  // 0x80
 };
 
-u64 Init1347684(Obj1347684* self, u64 a1, u8* a2);
+void Init1347684(Obj1347684* self, u64 a1, u8* a2);
 
 // 0x7101347684
-u64 Init1347684(Obj1347684* self, u64 a1, u8* a2) {
+[[gnu::cold]] void Init1347684(Obj1347684* self, u64 a1, u8* a2) {
     u32 v0 = At<u32>(a2, 0x40);
     switch (v0) {
         case 0x49435456:  // 'ICTV'
-            return HandleICTV(self);
+            HandleICTV(self);
+            return;
         case 0x41435456:  // 'ACTV'
-            return HandleACTV(self);
+            HandleACTV(self);
+            return;
         case 0x5C5677DA:
             if ((self->mUnk1C & 0xF8u) == 0xD8u) {
                 self->mUnk80 = 1;
             }
-            return (u64)self;
+            return;
         case 0x49434D50:  // 'ICMP'
-            return Node55868C_ClearPending(self);
+            Node55868C_ClearPending(self);
+            return;
         case 0xD17CF710:
             if ((self->mUnk1C & 0xF8u) == 0xD8u) {
                 self->mUnk80 = 0;
             }
-            return (u64)self;
+            return;
         case 0x41434D50:  // 'ACMP'
-            return ActivateObject3C29A0(self);
+            ActivateObject3C29A0(self);
+            return;
         case 0x5844454C: {  // 'XDEL'
             u64 v2 = self->mUnk48;
-            u64 m0;
-            if (v2 == 0) {
-                m0 = v2;
-            } else {
-                u64 r3 = ((u64 (*)(u64, void*))VtableEntry(v2, 0x8))(v2, (u8*)self + 0x40);
-                m0 = r3;
+            if (v2 != 0) {
+                ((u64 (*)(u64, void*))VtableEntry(v2, 0x8))(v2, (u8*)self + 0x40);
             }
             self->mUnk48 = 0;
-            return m0;
+            return;
         }
         default:  // cold
-            return Fn_710042FD18(self);  // cold
+            Fn_710042FD18(self);  // cold
+            return;  // cold
     }
 }

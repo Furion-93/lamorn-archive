@@ -3,7 +3,7 @@
 #include "util/GuidMap.h"
 
 // field-wise compare; the last eight bytes as std::lexicographical_compare
-[[gnu::always_inline]] static inline bool GuidLess57CBE0(const Guid& a, const Guid& b) {
+[[gnu::always_inline]] static inline bool GuidLess(const Guid& a, const Guid& b) {
     if (a.data1 != b.data1)
         return a.data1 < b.data1;
     if (a.data2 != b.data2)
@@ -23,17 +23,17 @@
     return false;
 }
 
-Guid* GuidFind57CBE0(Guid* first, Guid* last, const Guid& key);  // 0x710057CBE0
+Guid* GuidFind(Guid* first, Guid* last, const Guid& key) __asm__("_Z14GuidFind57CBE0P4GuidS0_RKS_");  // 0x710057CBE0
 
 // 0x710057CBE0
-[[gnu::cold]] Guid* GuidFind57CBE0(Guid* first, Guid* last, const Guid& key) {
+[[gnu::cold]] Guid* GuidFind(Guid* first, Guid* last, const Guid& key) {
     long bytes = (char*)last - (char*)first;
     if (bytes > 0) {
         unsigned long n = (unsigned long)bytes >> 4;
         do {
             unsigned long half = n >> 1;
             Guid* mid = first + half;
-            if (GuidLess57CBE0(*mid, key)) {
+            if (GuidLess(*mid, key)) {
                 first = mid + 1;
                 n = n + ~half;
             } else {
@@ -41,7 +41,7 @@ Guid* GuidFind57CBE0(Guid* first, Guid* last, const Guid& key);  // 0x710057CBE0
             }
         } while ((long)n > 0);
     }
-    if (first != last && !GuidLess57CBE0(key, *first))
+    if (first != last && !GuidLess(key, *first))
         return first;
     return last;
 }

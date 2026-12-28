@@ -3,13 +3,13 @@
 // 1 / pi). NaN outside [-1, 1]. Names are guesses.
 #include "types.h"
 
-extern const f64 kAcosTable739C60[65] __asm__("g_71013BFF60");  // acos on [0.925, 1]
+extern const f64 kAcosTable[65] __asm__("g_71013BFF60");  // acos on [0.925, 1]
 
-f32 Acos739C60(f32 x);  // 0x7100739C60
+f32 Acos(f32 x) __asm__("_Z10Acos739C60f");  // 0x7100739C60
 
 // m: float register choice (last polynomial term, table interpolation)
 // 0x7100739C60
-[[gnu::cold]] f32 Acos739C60(f32 x) {  // hot
+[[gnu::cold]] f32 Acos(f32 x) {  // hot
     if (x < -1.0f || x > 1.0f)
         return __builtin_nanf("");  // cold
     constexpr f32 kStart = 0.925f;
@@ -20,7 +20,7 @@ f32 Acos739C60(f32 x);  // 0x7100739C60
         f64 s = t * 63.0;  // count 10
         s32 i = (s32)__builtin_floor(s);  // count 10
         f64 frac = t * 63.0 - __builtin_floor(s);  // count 10
-        r = (f32)(kAcosTable739C60[i] + (kAcosTable739C60[i + 1] - kAcosTable739C60[i]) * frac);  // count 10
+        r = (f32)(kAcosTable[i] + (kAcosTable[i + 1] - kAcosTable[i]) * frac);  // count 10
     } else {
         f32 x2 = x * x;
         f32 s = a * -0.9982272f + 1.5707964f;

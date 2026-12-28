@@ -4,50 +4,50 @@
 // Names are guesses.
 #include "util/SharedHandle.h"
 
-struct HandleBEB0F0 {
+struct Handle {
     SharedControl* mControl;  // 0x00
     void* mObject;            // 0x08
 };
 
-void LockWeakViewBEB0F0(HandleBEB0F0* out, void* unused, HandleBEB0F0 view) __asm__(
+void LockWeakView(Handle* out, void* unused, Handle view) __asm__(
     "_Z12LockWeakViewP12SharedHandlePv8WeakView");  // 0x71001CFD70
 
-struct EntryBEB0F0 {
+struct Entry {
     u8 unk00[0x14];
     s32 mId;  // 0x14
     u8 unk18[0x10];
 };
-static_assert(sizeof(EntryBEB0F0) == 0x28);
+static_assert(sizeof(Entry) == 0x28);
 
-struct KeyBEB0F0 {
+struct Key {
     u8 unk00[0x18];
     s32 mId;  // 0x18
 };
 
-struct ListenerBEB0F0 {
+struct Listener {
     virtual void V00();
     virtual void V08();
-    virtual void Use(void* object);                         // +0x10
+    virtual void Use(void* object);                // +0x10
     virtual void V18();
-    virtual s32 IdOf(void* object, EntryBEB0F0* entry);     // +0x20
+    virtual s32 IdOf(void* object, Entry* entry);  // +0x20
 };
 
-struct SelfBEB0F0 {
+struct Self {
     u8 unk00[8];
-    ListenerBEB0F0* mListener;  // 0x08
-    HandleBEB0F0 mWeak;         // 0x10
+    Listener* mListener;  // 0x08
+    Handle mWeak;         // 0x10
     u8 unk20[0x10];
-    s32 mCount;                 // 0x30
-    EntryBEB0F0* mEntries;      // 0x38
+    s32 mCount;           // 0x30
+    Entry* mEntries;      // 0x38
 };
 
-static inline bool TryLockBEB0F0(s32* lock) {
+static inline bool TryLockSpin(s32* lock) {
     s32 expected = 0;
     return __atomic_compare_exchange_n(lock, &expected, 1, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
 }
 
-[[gnu::always_inline]] static inline void LockBEB0F0(SpinLock* lock) {
-    if (TryLockBEB0F0(&lock->mLocked))
+[[gnu::always_inline]] static inline void LockSpin(SpinLock* lock) {
+    if (TryLockSpin(&lock->mLocked))
         return;
     s32 spins = 0;  // cold
     for (;;) {  // cold
@@ -63,33 +63,33 @@ static inline bool TryLockBEB0F0(s32* lock) {
         } else {  // cold
             nn::os::SleepThread({1000000});  // cold
         }  // cold
-        if (TryLockBEB0F0(&lock->mLocked))  // cold
+        if (TryLockSpin(&lock->mLocked))  // cold
             return;  // cold
         spins++;  // cold
     }  // cold
 }
 
-void UseMatchingBEB0F0(SelfBEB0F0* self, const KeyBEB0F0* key) __asm__("fn_7100BEB0F0");
+void UseMatching(Self* self, const Key* key) __asm__("fn_7100BEB0F0");
 
 // M: the search loop and the back-off blocks are laid out differently; equiv EQUAL (92 %/95 % in 172
 // inputs, large budget)
 // 0x7100BEB0F0
-void UseMatchingBEB0F0(SelfBEB0F0* self, const KeyBEB0F0* key) {  // hot
-    EntryBEB0F0* entry = self->mEntries;
+void UseMatching(Self* self, const Key* key) {  // hot
+    Entry* entry = self->mEntries;
     s64 count = self->mCount;
     if (count == 0)
         return;
-    for (EntryBEB0F0* end = entry + count; entry->mId != key->mId;) {
+    for (Entry* end = entry + count; entry->mId != key->mId;) {
         if (++entry == end)
             return;
     }
     if (entry == self->mEntries + count)
         return;
-    HandleBEB0F0 h;
-    LockWeakViewBEB0F0(&h, nullptr, self->mWeak);
+    Handle h;
+    LockWeakView(&h, nullptr, self->mWeak);
     void* object = h.mObject;
     SharedControl* control = h.mControl;
-    LockBEB0F0(&control->mLock);
+    LockSpin(&control->mLock);
     if (--control->mStrongCount == 0) {
         h.mObject = nullptr;
         control->mLock.Unlock();
@@ -98,7 +98,7 @@ void UseMatchingBEB0F0(SelfBEB0F0* self, const KeyBEB0F0* key) {  // hot
         control->mLock.Unlock();
     }
     control = h.mControl;
-    LockBEB0F0(&control->mLock);
+    LockSpin(&control->mLock);
     if (--control->mWeakCount == 0)
         delete control;
     else

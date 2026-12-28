@@ -1,20 +1,17 @@
-// Property block loader (u16 count, then id, size, value; unknown ids are skipped). Names are
-// guesses.
-#include "game/InputStream.h"
+// Property block loader (u16 count, then id, size, value; unknown ids are skipped). Names are guesses.
+#include "stream/PropertyReaders.h"
 
-void ReadBool(bool* out, CInputStream* in);  // 0x7100206710
-struct LooseDataScope;
 // appends the entries of a counted list property (shape AppendCount)
 void AppendList8FB460(void* list, CInputStream* in, const LooseDataScope* scope) __asm__("Fn_71008FB460");
 
 struct Props8FB314 {
     u8 _00[0x8];
     u8 mUnk08[0x20];  // 0x08, list
-    bool mUnk28;  // 0x28
-    bool mUnk29;  // 0x29
-    bool mUnk2A;  // 0x2A
-    bool mUnk2B;  // 0x2B
-    bool mUnk2C;  // 0x2C
+    bool mUnk28;      // 0x28
+    bool mUnk29;      // 0x29
+    bool mUnk2A;      // 0x2A
+    bool mUnk2B;      // 0x2B
+    bool mUnk2C;      // 0x2C
 
     void Load(CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71008FB314");  // 0x71008FB314
 };

@@ -4,15 +4,15 @@
 
 void Free(void* ptr);  // 0x7100002A38
 
-struct Counted5FBDE8 {
+struct Counted {
     u64 unk00;
     s32 mCount;  // 0x08
 };
 
 struct Triple5FBDE8 {
-    u64 mA;                 // 0x00
-    Counted5FBDE8* mRef;    // 0x08
-    u64 mC;                 // 0x10
+    u64 mA;         // 0x00
+    Counted* mRef;  // 0x08
+    u64 mC;         // 0x10
 };
 
 struct Holder5FBDE8 {
@@ -24,8 +24,8 @@ struct Holder5FBDE8 {
 
 // 0x71005FBDE8
 void Holder5FBDE8::Assign(const Triple5FBDE8& o) {
-    Counted5FBDE8* old = mValue.mRef;
-    Counted5FBDE8* ref = o.mRef;
+    Counted* old = mValue.mRef;
+    Counted* ref = o.mRef;
     if (old && old == ref) {
         mValue.mA = o.mA;  // count 10
         mValue.mC = o.mC;  // count 10

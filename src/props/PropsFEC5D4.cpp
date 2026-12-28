@@ -5,10 +5,10 @@
 
 AllocSize Fn_7100FEC330(AllocSize* acc, CInputStream& in, u16 size) __asm__("Fn_7100FEC330");
 
-AllocSize Fn_7100FEC5D4(CInputStream& in) __asm__("Fn_7100FEC5D4");
+AllocSize MeasurePropsFEC5D4(CInputStream& in) __asm__("Fn_7100FEC5D4");
 
 // 0x7100FEC5D4
-[[gnu::cold]] AllocSize Fn_7100FEC5D4(CInputStream& in) {  // hot 1000
+[[gnu::cold]] AllocSize MeasurePropsFEC5D4(CInputStream& in) {  // hot 1000
     AllocSize acc = {1, 0};
 #pragma nounroll
     for (s32 i = 0, n = in.ReadShort(); i < n; i++) {

@@ -6,10 +6,10 @@
 AllocSize Fn_7100747378(CInputStream& in) __asm__("Fn_7100747378");
 NOCAPTURE AllocSize Fn_7100747910(AllocSize* acc, CInputStream& in) __asm__("Fn_7100747910");
 
-AllocSize Fn_7100747124(CInputStream& in) __asm__("Fn_7100747124");
+AllocSize MeasureProps747124(CInputStream& in) __asm__("Fn_7100747124");
 
 // 0x7100747124
-AllocSize Fn_7100747124(CInputStream& in) {
+AllocSize MeasureProps747124(CInputStream& in) {
     AllocSize acc = {1, 0};
     AllocSize r;
 #pragma nounroll
@@ -20,8 +20,7 @@ AllocSize Fn_7100747124(CInputStream& in) {
         case 0x5B26CA67:
             r = Fn_7100747378(in);
             if (r.mSize != 0) {
-                acc.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
+                acc.Add(r);  // fold
             }
             break;
         case 0x23D09B88:

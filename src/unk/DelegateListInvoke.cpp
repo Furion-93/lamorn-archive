@@ -175,14 +175,14 @@ struct Vec3675764 {
 
 struct Mover675764;
 
-struct MoveNode675764 {
+struct MoveNode {
     u64 unk00[2];
-    MoveNode675764* mNext;  // 0x10
+    MoveNode* mNext;  // 0x10
     DelegateTarget* mObj;   // 0x18
     void (DelegateTarget::*mFn)(Mover675764*);  // 0x20
 };
 
-struct TransformData675764 {
+struct TransformData {
     f32 mRows[3][4];      // 0x00, translation in column 3
     f32 mUnk30[3];
     Vec3675764 mPos;      // 0x3C
@@ -190,16 +190,16 @@ struct TransformData675764 {
 
 struct Mover675764 {
     u8 mUnk000[0x38];
-    TransformData675764* mTransform;  // 0x38
+    TransformData* mTransform;  // 0x38
     u8 mUnk040[0x178 - 0x40];
-    MoveNode675764* mOnMove;          // 0x178
+    MoveNode* mOnMove;          // 0x178
 
     void SetPosition(const Vec3675764* p);  // 0x7100675764
 };
 
 // 0x7100675764
 void Mover675764::SetPosition(const Vec3675764* p) {
-    TransformData675764* t = mTransform;
+    TransformData* t = mTransform;
     if (__builtin_fabsf(p->x - t->mPos.x) < 1.1920929e-7f &&
         __builtin_fabsf(p->y - t->mPos.y) < 1.1920929e-7f &&  // warm 300
         __builtin_fabsf(p->z - t->mPos.z) < 1.1920929e-7f)
@@ -209,7 +209,7 @@ void Mover675764::SetPosition(const Vec3675764* p) {
     t->mRows[2][3] = p->z;
     mTransform->mPos = *p;
 #pragma nounroll
-    for (MoveNode675764* n = mOnMove; n;) {  // warm 250
+    for (MoveNode* n = mOnMove; n;) {  // warm 250
         DelegateTarget* obj = n->mObj;  // warm 250
         auto fn = n->mFn;  // warm 250
         n = n->mNext;  // warm 250
@@ -293,7 +293,7 @@ void DelegateListPPP7279DC::Invoke(void* a, void* b, void* c) {
     }
 }
 
-struct Delegate931E1C {
+struct Delegate {
     DelegateTarget* mObj;                          // 0x00
     void (DelegateTarget::*mFn)(void*, void*);     // 0x08
     void* mExtra;                                  // 0x18
@@ -301,8 +301,8 @@ struct Delegate931E1C {
 
 struct DelegateArrayOwner931E1C {
     u8 unk00[0x38];
-    s32 mCount;                // 0x38
-    Delegate931E1C* mData;     // 0x40
+    s32 mCount;       // 0x38
+    Delegate* mData;  // 0x40
 
     void InvokeAll(void* a, void* b);  // 0x7100931E1C
 };
@@ -310,7 +310,7 @@ struct DelegateArrayOwner931E1C {
 // 0x7100931E1C
 void DelegateArrayOwner931E1C::InvokeAll(void* a, void* b) {
 #pragma nounroll
-    for (Delegate931E1C *it = mData, *end = it + mCount; it != end; ++it)
+    for (Delegate *it = mData, *end = it + mCount; it != end; ++it)
         (it->mObj->*it->mFn)(a, b);  // count 3000
 }
 
@@ -322,18 +322,18 @@ struct DelegateNodePPF {
     void (DelegateTarget::*mFn)(void*, void*, f32);  // 0x20
 };
 
-struct DelegateCell4CFD98 {
+struct DelegateCell {
     DelegateNodePPF* mHead;
     u64 unk08[2];
 };
 
-struct DelegateRow4CFD98 {
-    DelegateCell4CFD98 mCells[3];
+struct DelegateRow {
+    DelegateCell mCells[3];
 };
 
 struct DelegateTable4CFD98 {
     u8 unk000[0x170];
-    DelegateRow4CFD98 mRows[1];  // 0x170
+    DelegateRow mRows[1];  // 0x170
 
     void Invoke(void* a, void* b, f32 c, s32 row, u32 col);  // 0x71004CFD98
 };
@@ -367,21 +367,21 @@ void DelegateListPPP784E1C::Invoke(void* a, void* b, void* c) {
     }
 }
 
-struct OwnerAB9500 {
+struct Owner {
     u8 _00[0x30];
     struct { u8 _00[0xa8]; DelegateListPU mListeners; }* mInfo;  // 0x30
 };
 
 struct NotifierAB9500 {
     u8 _00[0x38];
-    OwnerAB9500* mOwner;  // 0x38
+    Owner* mOwner;  // 0x38
 
     [[gnu::noinline]] u32 Notify(u32 value);  // 0x7100AB9500
 };
 
 // 0x7100AB9500
 u32 NotifierAB9500::Notify(u32 value) {
-    OwnerAB9500* owner = mOwner;
+    Owner* owner = mOwner;
 #pragma nounroll
     for (DelegateNodePU* n = owner->mInfo->mListeners.mHead; n;) {
         DelegateTarget* obj = n->mObj;

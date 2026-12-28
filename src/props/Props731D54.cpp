@@ -5,10 +5,10 @@
 
 void Fn_7100731EF0(AllocSize* acc, CInputStream& in) __asm__("Fn_7100731EF0");
 
-AllocSize Fn_7100731D54(CInputStream& in) __asm__("Fn_7100731D54");
+AllocSize MeasureProps731D54(CInputStream& in) __asm__("Fn_7100731D54");
 
 // 0x7100731D54
-AllocSize Fn_7100731D54(CInputStream& in) {
+AllocSize MeasureProps731D54(CInputStream& in) {
     AllocSize acc = {1, 0};
 #pragma nounroll
     for (s32 i = 0, n = in.ReadShort(); i < n; i++) {

@@ -1,6 +1,6 @@
-// Static initializer: constant tables and ids of one translation unit.
-// Layout and order follow the original (tools/gen_init.py).
-#include "types.h"
+// Static initializer: the constants and ids of one source file.
+// Written by tools/gen_init.py, in the original's order.
+#include "InitTags.h"
 
 struct [[gnu::packed, gnu::aligned(4)]] Obj_71018BC2A0 {
     u32 f_0;
@@ -99,44 +99,22 @@ struct [[gnu::packed, gnu::aligned(4)]] Obj_71018BC490 {
     u8 f_2C;
 };
 
+extern u32 gLinkNone __asm__("g_71018BC260"), gLinkThka __asm__("g_71018BC264"), gLinkComp __asm__("g_71018BC268"),
+    gLinkTemp __asm__("g_71018BC26C");
+extern u32 gStateNone __asm__("g_71018BC270"), gStateActv __asm__("g_71018BC274"), gStateIctv __asm__("g_71018BC278");
+extern u32 gMessageNone __asm__("g_71018BC27C"), gMessageActv __asm__("g_71018BC280"),
+    gMessageIctv __asm__("g_71018BC284"), gMessageXdel __asm__("g_71018BC288"), gMessageLact __asm__("g_71018BC28C"),
+    gMessageTact __asm__("g_71018BC290"), gMessageAcmp __asm__("g_71018BC294"), gMessageIcmp __asm__("g_71018BC298");
 extern Obj_71018BC2A0 g_71018BC2A0;  // 0x71018BC2A0
 extern Obj_71018BC490 g_71018BC490;  // 0x71018BC490
-extern u32 g_71018BC260;  // 0x71018BC260
-extern u32 g_71018BC264;  // 0x71018BC264
-extern u32 g_71018BC268;  // 0x71018BC268
-extern u32 g_71018BC26C;  // 0x71018BC26C
-extern u32 g_71018BC270;  // 0x71018BC270
-extern u32 g_71018BC274;  // 0x71018BC274
-extern u32 g_71018BC278;  // 0x71018BC278
-extern u32 g_71018BC27C;  // 0x71018BC27C
-extern u32 g_71018BC280;  // 0x71018BC280
-extern u32 g_71018BC284;  // 0x71018BC284
-extern u32 g_71018BC288;  // 0x71018BC288
-extern u32 g_71018BC28C;  // 0x71018BC28C
-extern u32 g_71018BC290;  // 0x71018BC290
-extern u32 g_71018BC294;  // 0x71018BC294
-extern u32 g_71018BC298;  // 0x71018BC298
-s32 RegisterExitHandler(void (*func)(void*), void* arg, void* owner) __asm__("Fn_7100015B50");
-ENGINE_API void F_710069BD10(void*) __asm__("fn_710069BD10");
-extern u8 g_71017725E0;  // 0x71017725E0
+ENGINE_API void Destroy_710069BD10(void*) __asm__("fn_710069BD10");
 extern const u8 g_71013D5A58[];  // 0x71013D5A58
 
 void Init_00F26270() {  // 0x7100F26270
-    g_71018BC260 = 0;
-    g_71018BC264 = 0x54484B41;
-    g_71018BC268 = 0x434F4D50;
-    g_71018BC26C = 0x54454D50;
-    g_71018BC270 = 0;
-    g_71018BC274 = 0x41435456;
-    g_71018BC278 = 0x49435456;
-    g_71018BC27C = 0;
-    g_71018BC280 = 0x41435456;
-    g_71018BC284 = 0x49435456;
-    g_71018BC288 = 0x5844454C;
-    g_71018BC28C = 0x4C414354;
-    g_71018BC290 = 0x54414354;
-    g_71018BC294 = 0x41434D50;
-    g_71018BC298 = 0x49434D50;
+    SetLinkKinds(gLinkNone, gLinkThka, gLinkComp, gLinkTemp);
+    SetStates(gStateNone, gStateActv, gStateIctv);
+    SetMessages(gMessageNone, gMessageActv, gMessageIctv, gMessageXdel, gMessageLact, gMessageTact, gMessageAcmp,
+                gMessageIcmp);
     g_71018BC2A0.f_0 = 4;
     g_71018BC2A0.f_8 = 0;
     g_71018BC2A0.f_10 = 0;
@@ -209,7 +187,7 @@ void Init_00F26270() {  // 0x7100F26270
     g_71018BC2A0.f_1E0 = 0;
     g_71018BC2A0.f_1E2 = 0;
     g_71018BC2A0.f_1E8 = 0;
-    RegisterExitHandler(F_710069BD10, &g_71018BC2A0, &g_71017725E0);
+    DestroyAtExit(Destroy_710069BD10, &g_71018BC2A0);
     g_71018BC490.f_10 = 0;
     g_71018BC490.f_18 = 0x3F800000;
     g_71018BC490.f_20 = 1.0f;
@@ -218,4 +196,3 @@ void Init_00F26270() {  // 0x7100F26270
     g_71018BC490.f_8 = *(const u64*)(g_71013D5A58 + 8);
     g_71018BC490.f_2C = 2;
 }
-

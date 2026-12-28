@@ -144,27 +144,28 @@ bool StateF73E70::IsBusy() const {
 }
 
 // --- 0x7100F7CA40: apply the owner's descriptor to the state at +0x258
-struct StateF1D8D4;
-struct DescF1D8D4;
-void ApplyDescF1D8D4(StateF1D8D4* s, const DescF1D8D4* d, s32 mode);  // 0x7100F1D8D4
+struct State;
+struct Desc;
+void ApplyDesc(State* s, const Desc* d, s32 mode)
+    __asm__("_Z15ApplyDescF1D8D4P11StateF1D8D4PK10DescF1D8D4i");  // 0x7100F1D8D4
 
-struct OwnerF7CA40 {
+struct Owner {
     u64 _00;
     u8 mDesc[8];  // 0x08
 };
 
 struct ApplyF7CA40 {
     u8 _00[0x30];
-    OwnerF7CA40* mOwner;  // 0x30
+    Owner* mOwner;  // 0x30
     u8 _38[0x220];
-    u8 mState[8];         // 0x258
+    u8 mState[8];   // 0x258
 
     void Apply();  // 0x7100F7CA40
 };
 
 // 0x7100F7CA40
 void ApplyF7CA40::Apply() {
-    ApplyDescF1D8D4((StateF1D8D4*)mState, (const DescF1D8D4*)mOwner->mDesc, 1);
+    ApplyDesc((State*)mState, (const Desc*)mOwner->mDesc, 1);
 }
 
 // --- 0x7100F9FA68: whether both handles are the same, set one

@@ -20,7 +20,7 @@ case body is classified:
 Measuring passes whose block sits behind a fixed head (`mov w0, #A; mov w1, #S` for an empty sum) return
 {max(A, sum align), align_up(S, sum align) + sum size}.
 Callees are declared through their symbol (`__asm__("<name>")`) with generic parameters, so no header
-is needed. The count / id / size reads and the default skip are inline or calls, as in the original.
+is needed; tools/propstyle.py then takes the known ones from their headers and gives the fields types. The count / id / size reads and the default skip are inline or calls, as in the original.
 Anything not understood raises Unsupported. The generated source rarely matches as it is: tools/propfit.py
 then finds the profile counts of the cases (and the other loop spellings) without further work.
 --any-callee also calls functions that are not decompiled yet (Fn_<addr>, resolved by address).
@@ -36,6 +36,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import BASE, find_function, load_functions, open_orig, save_functions  # noqa: E402
 
 import capstone  # noqa: E402
+import propstyle  # noqa: E402
 
 READ = 0x71000D4AC0
 READ_SHORT = 0x710012C0C0
@@ -821,7 +822,7 @@ def generate(m, funcs, f, name=None, cold=False):
     out.append('        }')
     out.append('    }')
     out.append('}')
-    return '\n'.join(out) + '\n', fname_, sname, usescope
+    return propstyle.restyle('\n'.join(out) + '\n'), fname_, sname, usescope
 
 
 MEASURE_HEAD = 24
@@ -1076,7 +1077,7 @@ def generate_measure(m, funcs, f, name=None, cold=False):
     else:
         out.append('    return acc;')
     out.append('}')
-    return '\n'.join(out) + '\n', fname_, None, False
+    return propstyle.restyle('\n'.join(out) + '\n'), fname_, None, False
 
 
 def fname(off):

@@ -15,7 +15,7 @@ struct ObjA05A20 {
     ParamSet* mParams;    // 0x20
 };
 
-struct SlotA05A20 {
+struct Slot {
     ObjA05A20* mObject;
     u64 unk08;
 };
@@ -23,15 +23,16 @@ struct SlotA05A20 {
 struct WorldObject;
 struct ObjectTable {
     u8 unk000000[0x570160];
-    SlotA05A20 mSlots[0x18000];  // 0x570160, indexed by handle & 0x1FFFF
+    Slot mSlots[0x18000];  // 0x570160, indexed by handle & 0x1FFFF
 };
 
-WorldObject* FindParamLinked862684(const ParamSet* params, ObjectTable* world);  // 0x7100862684
+WorldObject* FindParamLinked(const ParamSet* params, ObjectTable* world)
+    __asm__("_Z21FindParamLinked862684PK8ParamSetP11ObjectTable");  // 0x7100862684
 
-WorldObject* FindLinkedA05A20(u64 handle, ObjectTable* world);  // 0x7100A05A20
+WorldObject* FindLinked(u64 handle, ObjectTable* world) __asm__("_Z16FindLinkedA05A20mP11ObjectTable");  // 0x7100A05A20
 
 // 0x7100A05A20
-WorldObject* FindLinkedA05A20(u64 handle, ObjectTable* world) {
+WorldObject* FindLinked(u64 handle, ObjectTable* world) {
     if ((u32)handle == 0xFFFFFFFF)
         return nullptr;
     ObjA05A20* obj = world->mSlots[handle & 0x1FFFF].mObject;
@@ -40,5 +41,5 @@ WorldObject* FindLinkedA05A20(u64 handle, ObjectTable* world) {
     ParamSet* params = obj->mParams;
     if (!params || !(params->mFlags & 0x100))
         return nullptr;
-    return FindParamLinked862684(params, world);
+    return FindParamLinked(params, world);
 }

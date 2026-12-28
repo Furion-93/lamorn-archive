@@ -2,15 +2,15 @@
 // pointers are left as they are. Names are guesses.
 #include "util/Heap.h"
 
-struct Buffer537650 {
+struct Buffer {
     void* mPtr;  // 0x00
     u64 unk08;
 };
 
 struct BufferArray537650 {
-    s32 mCount;                 // 0x00
+    s32 mCount;          // 0x00
     u8 unk04[0xC];
-    Buffer537650 mBuffers[1];   // 0x10
+    Buffer mBuffers[1];  // 0x10
 
     void FreeAll();  // 0x7100537650
 };

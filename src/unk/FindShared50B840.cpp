@@ -9,37 +9,37 @@ struct Key50B840 {
     u64 b;  // 0x08
 };
 
-struct Entry50B840 {
+struct Entry {
     u8 _00[0x10];
     Key50B840 mKey;  // 0x10
 };
 
-struct Node50B840 {
+struct Node {
     u8 _00[8];
-    Node50B840* mNext;     // 0x08
-    TSharedPtr<Entry50B840> mEntry;  // 0x10
+    Node* mNext;     // 0x08
+    TSharedPtr<Entry> mEntry;  // 0x10
 };
 
 struct Owner50B840 {
     u8 _00[0x30];
-    Node50B840* mFirst;  // 0x30
-    Node50B840* mEnd;    // 0x38
+    Node* mFirst;  // 0x30
+    Node* mEnd;    // 0x38
 
-    TSharedPtr<Entry50B840> Find(const Key50B840& key) const;  // 0x710050B840
+    TSharedPtr<Entry> Find(const Key50B840& key) const __asm__("_ZNK11Owner50B8404FindERK9Key50B840");  // 0x710050B840
 };
 
 // M: block order (the shared release tail follows the found block in the original) and the order of the
 // two key loads differ.
 // 0x710050B840
-TSharedPtr<Entry50B840> Owner50B840::Find(const Key50B840& key) const {  // hot
-    for (Node50B840* n = mFirst; n != mEnd; n = n->mNext) {
-        Entry50B840* c = n->mEntry.mPtr;
+TSharedPtr<Entry> Owner50B840::Find(const Key50B840& key) const {  // hot
+    for (Node* n = mFirst; n != mEnd; n = n->mNext) {
+        Entry* c = n->mEntry.mPtr;
         if (c->mKey.a == key.a) {
             if (key.b == c->mKey.b)  // warm 10
                 return n->mEntry;  // warm 10
         }
     }
-    TSharedPtr<Entry50B840> r(nullptr, &gNullResource50B840, TSharedPtr<Entry50B840>::AdoptTag());  // cold
+    TSharedPtr<Entry> r(nullptr, &gNullResource50B840, TSharedPtr<Entry>::AdoptTag());  // cold
     r.mOwner->AddRef();  // cold
     return r;  // cold
 }

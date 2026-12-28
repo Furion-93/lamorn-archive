@@ -7,34 +7,34 @@ struct Key878298 {
     u64 b;
 };
 
-struct Entry878298 {
+struct Entry {
     const Key878298* mKey;
     u8 unk08[0x20];
 };
 
-struct OptIndex878298 {
+struct OptIndex {
     u32 mIndex;
     bool mFound;
 };
 
 struct KeyTable878298 {
     u8 unk00[0xA8];
-    s32 mCount;            // 0xA8
+    s32 mCount;       // 0xA8
     u8 unkAC[4];
-    Entry878298* mEntries; // 0xB0
+    Entry* mEntries;  // 0xB0
 
-    OptIndex878298 Find(const Key878298* key) const;  // 0x7100878298
+    OptIndex Find(const Key878298* key) const __asm__("_ZNK14KeyTable8782984FindEPK9Key878298");  // 0x7100878298
 };
 
 // the index is the entry count when nothing matches (and 0 for an empty table)
 // 0x7100878298
-OptIndex878298 KeyTable878298::Find(const Key878298* key) const {  // hot 1
+OptIndex KeyTable878298::Find(const Key878298* key) const {  // hot 1
     u32 n = mCount;
     u32 index = 0;
     bool found = false;
     if ((s32)n >= 1) {
         index = n;
-        if (const Entry878298* e = mEntries) {
+        if (const Entry* e = mEntries) {
             u64 i = 0;
             do {
                 if (e->mKey->a == key->a && e->mKey->b == key->b) {

@@ -1,25 +1,29 @@
-// Builds the stream description of a vertex layout: sorts the attributes, gives each one its format (from its
-// kind, component type and component mask), byte size and offset in its stream, points the requested
-// attribute slots at (stream, offset), then fills the output: one entry per stream (mask of the attribute
-// types in it, its stride, its index and the stream again or -1 when it has no attribute), one 3-byte
-// record per attribute (stream, type, format), and copies the two fixed u64 lists. A stream without
-// attributes takes its stride from offsets[-1], outside the array, as in the original. Names are guesses.
+// Works out how the vertices of a mesh lie in memory. The attributes (position, normal and so on) come with their
+// stream, the kind of their numbers and the components used; from that follow their format, their size and their
+// place in the stream. The result lists the streams and the attributes for the GPU. Names are guesses. The size of
+// a stream without attributes is read from in front of the array, as in the original.
 // Status M: REAL-EQUAL on hand-made states (tools/synth/VertexLayoutDCDC4.py, --real --no-step-in), 98 %
 // covered; 13 of 14 broken lines DIFFERENT (the 14th, the first grow size, is unreachable after the reserve).
 #include "util/Heap.h"
 
+enum NumberKind : u32 { kFloats = 0, kInts = 1, kOtherNumbers = 2 };
+
+// types of attributes whose number of components is not always 4
+enum AttrType : u32 { kTwoComponents = 0x14, kThreeComponents = 0x15, kByMask = 0x17 };
+
 struct VertexAttr {
     s32 mStream;   // 0x00
     u32 mType;     // 0x04
-    u8 mMask;      // 0x08, the components used
+    u8 mMask;      // 0x08, the components used, a bit for each
     u8 _09[3];
-    u32 mKind;     // 0x0C, 0 float, 1 int, 2 other
+    u32 mKind;     // 0x0C, NumberKind
     s32 mFormat;   // 0x10
     u32 mOffset;   // 0x14
     u32 mSize;     // 0x18
 };
 static_assert(sizeof(VertexAttr) == 0x1C);
 
+// somebody who wants to know where the attribute of a type is
 struct AttrSlot {
     u16* mOut;     // 0x00: stream, offset
     u32 mType;     // 0x08
@@ -52,10 +56,10 @@ static_assert(__builtin_offsetof(VertexLayoutIn, mSlots) == 0x1D0);
 static_assert(__builtin_offsetof(VertexLayoutIn, mListB) == 0x318);
 
 struct StreamDesc {
-    u32 mMask;     // 0x00
+    u32 mTypes;    // 0x00, a bit for each type of attribute in it
     u32 mStride;   // 0x04
     u32 mIndex;    // 0x08
-    s32 mStream;   // 0x0C
+    s32 mStream;   // 0x0C, the same, -1: it has no attributes
 };
 
 struct AttrRecord {
@@ -73,7 +77,7 @@ struct LayoutVec {
 
 struct VertexLayoutOut {
     LayoutVec<StreamDesc> mStreams;   // 0x00
-    u32 mTypes;                       // 0x10
+    u32 mTypes;                       // 0x10, of all streams
     LayoutVec<AttrRecord> mRecords;   // 0x18
     FixedU64List mListA;              // 0x28
     FixedU64List mListB;              // 0x70
@@ -87,126 +91,122 @@ extern const u32 gFormatSizes[] __asm__("g_71013C3BB0");    // 0x29 formats
 void* AllocTagged(size_t size, int flags, int unk, size_t align, const char* tag, const void* heap);
 void SortVertexAttrs(VertexAttr* first, VertexAttr* last) __asm__("_Z9InitDD410P8ObjDD410Phf");
 s32 OtherFormat(u32 type, u8 mask) __asm__("Fn_71000DD794");
-void GrowStreams(LayoutVec<StreamDesc>* v, s64 capacity) __asm__("Fn_71000DD808");
-void GrowRecords(LayoutVec<AttrRecord>* v, s64 capacity) __asm__("Fn_71000DD89C");
+void Grow(LayoutVec<StreamDesc>* vec, s64 capacity) __asm__("Fn_71000DD808");
+void Grow(LayoutVec<AttrRecord>* vec, s64 capacity) __asm__("Fn_71000DD89C");
 
 void BuildVertexLayout(VertexLayoutIn* in, VertexLayoutOut* out) __asm__("fn_71000DCDC4");
 
 template <class T, class N>
-[[gnu::always_inline]] inline void Reserve(LayoutVec<T>* v, N n) {
-    if ((u32)v->mCapacity >= (u32)n)
+[[gnu::always_inline]] inline void Reserve(LayoutVec<T>* vec, N capacity) {
+    if ((u32)vec->mCapacity >= (u32)capacity)
         return;
-    T* data = (T*)AllocTagged(n * sizeof(T), 2, 1, 8, "NA(0)", "uint8");
-    for (s32 i = 0; i < v->mCount; i++)
-        data[i] = v->mData[i];
-    HeapFree(v->mData);
-    v->mData = data;
-    v->mCapacity = n;
+    T* data = (T*)AllocTagged(capacity * sizeof(T), 2, 1, 8, "NA(0)", "uint8");
+    for (s32 i = 0; i < vec->mCount; i++)
+        data[i] = vec->mData[i];
+    HeapFree(vec->mData);
+    vec->mData = data;
+    vec->mCapacity = capacity;
+}
+
+// a new element at the end
+template <class T>
+[[gnu::always_inline]] inline T* Append(LayoutVec<T>* vec) {
+    if (vec->mCount >= vec->mCapacity)
+        Grow(vec, vec->mCapacity ? vec->mCapacity * 2 : 4);
+    return &vec->mData[vec->mCount++];
+}
+
+// `formats`: by the number of components - 1; `one`, `two`, `three`: the same ones for the types that go by the mask
+[[gnu::always_inline]] inline s32 GetFormat(const VertexAttr* attr, const s32* formats, s32 one, s32 two, s32 three) {
+    u32 last = 3;
+    if (attr->mMask != 0xF) {
+        if (attr->mType == kTwoComponents) {
+            last = 1;
+        } else if (attr->mType == kThreeComponents) {
+            last = 2;
+        } else if (attr->mType == kByMask) {
+            s32 format = (attr->mMask & 1) ? one : -1;
+            if (attr->mMask & 2)
+                format = two;
+            if (attr->mMask & 4)
+                format = three;
+            if (!(attr->mMask & 8))
+                return format;
+        }
+    }
+    return formats[last];
+}
+
+[[gnu::always_inline]] inline void SetFormat(VertexAttr* attr) {
+    s32 format;
+    if (attr->mKind == kFloats) {
+        format = GetFormat(attr, gFloatFormats, 0xF, 0x1D, 0x25);
+    } else if (attr->mKind == kInts) {
+        format = GetFormat(attr, gIntFormats, 1, 0xA, 0x16);
+    } else if (attr->mKind == kOtherNumbers) {
+        format = OtherFormat(attr->mType, attr->mMask);
+    } else {
+        attr->mSize = 0;
+        attr->mFormat = -1;
+        return;
+    }
+    attr->mSize = (u32)format <= 0x28 ? gFormatSizes[format] : 0;
+    attr->mFormat = format;
 }
 
 // 0x71000DCDC4
 void BuildVertexLayout(VertexLayoutIn* in, VertexLayoutOut* out) {
     SortVertexAttrs(in->mAttrs, in->mAttrs + in->mCount);
-    u32 offsets[2] = {};
-    for (VertexAttr* a = in->mAttrs; a != in->mAttrs + in->mCount; a++) {
-        s32 format;
-        if (a->mKind == 0) {
-            u32 n = 3;
-            if (a->mMask != 0xF) {
-                if (a->mType == 0x14) {
-                    n = 1;
-                } else if (a->mType == 0x15) {
-                    n = 2;
-                } else if (a->mType == 0x17) {
-                    format = (a->mMask & 1) ? 0xF : -1;
-                    if (a->mMask & 2)
-                        format = 0x1D;
-                    if (a->mMask & 4)
-                        format = 0x25;
-                    if (!(a->mMask & 8))
-                        goto have_format;
-                }
-            }
-            format = gFloatFormats[n];
-        } else if (a->mKind == 1) {
-            u32 n = 3;
-            if (a->mMask != 0xF) {
-                if (a->mType == 0x14) {
-                    n = 1;
-                } else if (a->mType == 0x15) {
-                    n = 2;
-                } else if (a->mType == 0x17) {
-                    format = (a->mMask & 1) ? 1 : -1;
-                    if (a->mMask & 2)
-                        format = 0xA;
-                    if (a->mMask & 4)
-                        format = 0x16;
-                    if (!(a->mMask & 8))
-                        goto have_format;
-                }
-            }
-            format = gIntFormats[n];
-        } else if (a->mKind == 2) {
-            format = OtherFormat(a->mType, a->mMask);
-        } else {
-            format = -1;
-            a->mSize = 0;
-            goto have_size;
-        }
-    have_format:
-        a->mSize = (u32)format <= 0x28 ? gFormatSizes[format] : 0;
-    have_size:
-        a->mFormat = format;
-        a->mOffset = offsets[a->mStream];
-        offsets[a->mStream] += a->mSize;
+    u32 sizes[2] = {};  // of a vertex in the stream so far
+    for (VertexAttr* attr = in->mAttrs; attr != in->mAttrs + in->mCount; attr++) {
+        SetFormat(attr);
+        attr->mOffset = sizes[attr->mStream];
+        sizes[attr->mStream] += attr->mSize;
     }
+
     if (in->mSlotCount != 0 && in->mCount != 0) {
-        for (AttrSlot* s = in->mSlots; s != in->mSlots + in->mSlotCount; s++) {
-            for (VertexAttr* a = in->mAttrs; a != in->mAttrs + in->mCount; a++) {
-                if (a->mType == s->mType) {
-                    s->mOut[0] = a->mStream;
-                    s->mOut[1] = a->mOffset;
+        for (AttrSlot* slot = in->mSlots; slot != in->mSlots + in->mSlotCount; slot++) {
+            for (VertexAttr* attr = in->mAttrs; attr != in->mAttrs + in->mCount; attr++) {
+                if (attr->mType == slot->mType) {
+                    slot->mOut[0] = attr->mStream;
+                    slot->mOut[1] = attr->mOffset;
                     break;
                 }
             }
         }
     }
-    u32 last = 0;
-    for (VertexAttr* a = in->mAttrs; a != in->mAttrs + in->mCount; a++) {
-        if ((u32)a->mStream > last)
-            last = a->mStream;
+
+    u32 lastStream = 0;
+    for (VertexAttr* attr = in->mAttrs; attr != in->mAttrs + in->mCount; attr++) {
+        if ((u32)attr->mStream > lastStream)
+            lastStream = attr->mStream;
     }
-    u32 numStreams = last + 1;
+    u32 numStreams = lastStream + 1;
     Reserve(&out->mStreams, numStreams);
-    for (u32 s = 0; s != numStreams; s++) {
-        u32 mask = 0;
+    for (u32 i = 0; i != numStreams; i++) {
+        u32 types = 0;
         s32 stream = -1;
-        for (VertexAttr* a = in->mAttrs; a != in->mAttrs + in->mCount; a++) {
-            if ((u32)a->mStream == s) {
-                u32 bit = 1u << a->mType;
-                out->mTypes |= bit;
-                mask |= bit;
-                stream = a->mStream;
+        for (VertexAttr* attr = in->mAttrs; attr != in->mAttrs + in->mCount; attr++) {
+            if ((u32)attr->mStream == i) {
+                u32 type = 1u << attr->mType;
+                out->mTypes |= type;
+                types |= type;
+                stream = attr->mStream;
             }
         }
-        LayoutVec<StreamDesc>* v = &out->mStreams;
-        if (v->mCount >= v->mCapacity)
-            GrowStreams(v, v->mCapacity ? v->mCapacity * 2 : 4);
-        StreamDesc* d = &v->mData[v->mCount++];
-        d->mMask = mask;
-        d->mStride = offsets[stream];
-        d->mIndex = s;
-        d->mStream = stream;
+        StreamDesc* desc = Append(&out->mStreams);
+        desc->mTypes = types;
+        desc->mStride = sizes[stream];
+        desc->mIndex = i;
+        desc->mStream = stream;
     }
+
     Reserve(&out->mRecords, in->mCount);
-    for (VertexAttr* a = in->mAttrs; a != in->mAttrs + in->mCount; a++) {
-        LayoutVec<AttrRecord>* v = &out->mRecords;
-        if (v->mCount >= v->mCapacity)
-            GrowRecords(v, v->mCapacity ? v->mCapacity * 2 : 4);
-        AttrRecord* r = &v->mData[v->mCount++];
-        r->mStream = a->mStream;
-        r->mType = a->mType;
-        r->mFormat = a->mFormat;
+    for (VertexAttr* attr = in->mAttrs; attr != in->mAttrs + in->mCount; attr++) {
+        AttrRecord* record = Append(&out->mRecords);
+        record->mStream = attr->mStream;
+        record->mType = attr->mType;
+        record->mFormat = attr->mFormat;
     }
     out->mListA = in->mListA;
     out->mListB = in->mListB;

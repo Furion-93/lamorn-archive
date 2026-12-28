@@ -163,11 +163,11 @@ Aabb TransformAabb(const Aabb& box, const Mtx34& m) {
     return out;
 }
 
-Mtx34 Mtx34Mul5712F8(const Mtx34& a, const Mtx34& b);  // 0x71005712F8
+Mtx34 Mtx34Mul(const Mtx34& a, const Mtx34& b) __asm__("_Z14Mtx34Mul5712F8RK5Mtx34S1_");  // 0x71005712F8
 
 // a * b for affine 3x4 matrices (m: instruction scheduling, the zero vector is copied instead of rematerialized)
 // 0x71005712F8
-Mtx34 Mtx34Mul5712F8(const Mtx34& a, const Mtx34& b) {
+Mtx34 Mtx34Mul(const Mtx34& a, const Mtx34& b) {
     float32x4_t a0 = vld1q_f32(a.m[0]);
     float32x4_t a1 = vld1q_f32(a.m[1]);
     float32x4_t a2 = vld1q_f32(a.m[2]);

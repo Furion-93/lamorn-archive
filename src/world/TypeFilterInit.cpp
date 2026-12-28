@@ -27,11 +27,11 @@ struct TypeFilter {
 extern ENGINE_API const void* const gTypeFilterBaseVt[];  // GOT entry 0x7101822F28
 extern ENGINE_API const void* const gTypeFilterListVt[];  // GOT entry 0x7101822F48
 extern ENGINE_API const void* const gTypeFilterVt[];      // GOT entry 0x7101822F58
-extern ENGINE_API void DestroyTypeFilter(void*);          // GOT entry 0x7101822F20
+extern ENGINE_API void DestroyTypeFilter(void*) __asm__("Fn_7100D62AE8");  // GOT entry 0x7101822F20
 extern ENGINE_API u8 gRenderHookBType[];                   // GOT entry 0x71018231E8
 extern u8 g_71017725E0;  // 0x71017725E0
 
-u32 TypeIdOf131530(void* type) __asm__("fn_7100131530");
+u32 TypeIdOf(void* type) __asm__("fn_7100131530");
 void SortTypeFilterItems(TypeFilterItem** first, TypeFilterItem** last) __asm__("Fn_7100469080");
 s32 RegisterExitHandler(void (*func)(void*), void* arg, void* owner) __asm__("Fn_7100015B50");
 
@@ -42,7 +42,7 @@ s32 RegisterExitHandler(void (*func)(void*), void* arg, void* owner) __asm__("Fn
     f->mMask.mWords[0] = 0;
     f->mMask.mWords[1] = 0;
     f->mCapacity = 0x80;
-    f->mTypeId = TypeIdOf131530(gRenderHookBType);
+    f->mTypeId = TypeIdOf(gRenderHookBType);
     __builtin_memset(&f->mList, 0, sizeof(f->mList));
     f->mVtable = &gTypeFilterListVt[2];
     SortTypeFilterItems(f->mList.mItems, f->mList.mItems + f->mList.mCount);

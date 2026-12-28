@@ -7,7 +7,7 @@
 void Free(void* ptr);                                          // 0x7100002A38
 void PushBackU32(void* vec, void* value) __asm__("Fn_71001C1B50");
 
-struct InlineVec35DCAC {
+struct InlineVec {
     u32 mTotal;        // 0x00
     u8 mOnHeap;        // 0x04
     s32 mInlineCount;  // 0x08
@@ -18,10 +18,10 @@ struct InlineVec35DCAC {
     u32* mBegin;       // 0x20, mInline or mData
 };
 
-void Insert35DCAC(InlineVec35DCAC* v, u32* pos, const u32* first, const u32* last) __asm__("fn_710035DCAC");
+void Insert35DCAC(InlineVec* v, u32* pos, const u32* first, const u32* last) __asm__("fn_710035DCAC");
 
 // 0x710035DCAC
-void Insert35DCAC(InlineVec35DCAC* v, u32* pos, const u32* first, const u32* last) {
+void Insert35DCAC(InlineVec* v, u32* pos, const u32* first, const u32* last) {
     s64 n = last - first;  // hot
     s64 idx = pos - v->mBegin;
     u32 total = v->mTotal + (u32)n;

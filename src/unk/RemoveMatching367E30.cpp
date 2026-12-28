@@ -3,14 +3,14 @@
 // (3000 arrays, every instruction) found no difference. Names are guesses.
 #include "types.h"
 
-struct Tail367E30 {
+struct Tail {
     void* mPtr;  // 0x00, points at itself when mCount is set
     struct {
         u64 a, b;
     } m08;
     u64 mCount;  // 0x18
 
-    Tail367E30& operator=(const Tail367E30& o) {
+    Tail& operator=(const Tail& o) {
         if (this != &o) {
             mPtr = o.mPtr;
             m08 = o.m08;
@@ -22,20 +22,20 @@ struct Tail367E30 {
     }
 };
 
-struct Head367E30 {
+struct Head {
     u32 mKeyB;   // 0x00
     u32 _04[4];
     u32 mKeyA;   // 0x14
     u32 m18;
 };
 
-struct Entry367E30 {
-    Head367E30 mHead;  // 0x00
+struct Entry {
+    Head mHead;  // 0x00
     u8 _1C[4];
-    Tail367E30 mTail;  // 0x20
-    f32 m40;           // 0x40
+    Tail mTail;  // 0x20
+    f32 m40;     // 0x40
 
-    Entry367E30& operator=(const Entry367E30& o) {
+    Entry& operator=(const Entry& o) {
         mHead = o.mHead;
         mTail = o.mTail;
         m40 = o.m40;
@@ -43,23 +43,23 @@ struct Entry367E30 {
     }
 };
 
-Entry367E30* RemoveMatching367E30(Entry367E30* first, Entry367E30* last, const u32* keyA,
-                                  const u32* keyB) __asm__("fn_7100367E30");
+Entry* RemoveMatching(Entry* first, Entry* last, const u32* keyA,
+                      const u32* keyB) __asm__("fn_7100367E30");
 
-static inline bool Matches367E30(const Entry367E30& e, const u32* keyA, const u32* keyB) {
+static inline bool Matches(const Entry& e, const u32* keyA, const u32* keyB) {
     return e.mHead.mKeyA == *keyA && *keyB == e.mHead.mKeyB;
 }
 
 // 0x7100367E30
-Entry367E30* RemoveMatching367E30(Entry367E30* first, Entry367E30* last, const u32* keyA,
-                                  const u32* keyB) {
+Entry* RemoveMatching(Entry* first, Entry* last, const u32* keyA,
+                      const u32* keyB) {
     for (; first != last; ++first)  // hot
-        if (Matches367E30(*first, keyA, keyB))
+        if (Matches(*first, keyA, keyB))
             break;
     if (first != last) {
-        Entry367E30* i = first;
+        Entry* i = first;
         while (++i != last) {
-            if (!Matches367E30(*i, keyA, keyB)) {
+            if (!Matches(*i, keyA, keyB)) {
                 *first = *i;
                 ++first;
             }

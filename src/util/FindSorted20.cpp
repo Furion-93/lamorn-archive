@@ -60,10 +60,10 @@ bool MarkSortedRecord20(const SortedRecords20* set, const u32* key, u32* mask) {
     return true;
 }
 
-u64* FindSortedU64B52930(u64* first, u64* last, const u64* key);  // 0x7100B52930
+u64* FindSortedU64(u64* first, u64* last, const u64* key) __asm__("_Z19FindSortedU64B52930PmS_PKm");  // 0x7100B52930
 
 // 0x7100B52930
-[[gnu::cold]] u64* FindSortedU64B52930(u64* first, u64* last, const u64* key) {
+[[gnu::cold]] u64* FindSortedU64(u64* first, u64* last, const u64* key) {
     s64 bytes = (u8*)last - (u8*)first;
     if (bytes > 0) {
         s64 len = (u64)bytes / sizeof(u64);
@@ -112,22 +112,23 @@ u8* FindSortedByte17C08(const SortedByteMap17C08* map, const u32* key) {
     return map->mValues + (first - data);
 }
 
-struct Value32_40B8F4 {
+struct Value32 {
     u8 mBytes[0x20];
 };
 
-struct SortedMap40B8F4 {
-    s32 mCount;               // 0x00
-    Record20* mRecords;       // 0x08
+struct SortedMap {
+    s32 mCount;          // 0x00
+    Record20* mRecords;  // 0x08
     u8 mUnk10[8];
-    Value32_40B8F4* mValues;  // 0x18, one per record
+    Value32* mValues;    // 0x18, one per record
 };
 
-Value32_40B8F4* FindSortedValue40B8F4(const SortedMap40B8F4* map, const u32* key);  // 0x710040B8F4
+Value32* FindSortedValue(const SortedMap* map, const u32* key)
+    __asm__("_Z21FindSortedValue40B8F4PK15SortedMap40B8F4PKj");  // 0x710040B8F4
 
 // M: the lower_bound eor form (see MarkSortedRecord20)
 // 0x710040B8F4
-Value32_40B8F4* FindSortedValue40B8F4(const SortedMap40B8F4* map, const u32* key) {
+Value32* FindSortedValue(const SortedMap* map, const u32* key) {
     Record20* first = map->mRecords;
     Record20* last = first + map->mCount;
     Record20* data = first;

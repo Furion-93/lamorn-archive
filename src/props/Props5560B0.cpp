@@ -1,24 +1,15 @@
 // Property block loader (u16 count, then id, size, value; unknown ids are skipped), written by
 // tools/gen_props.py. Names are guesses.
-#include "stream/ReadHot.h"
+#include "stream/PropertyReaders.h"
 
-struct LooseDataScope;
 void Fn_7100556318(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100556318");
-void Fn_ReadBool(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("_Z8ReadBoolPbP12CInputStream");
-
-struct Blob1 {
-    u8 mData[1];
-};
-struct Blob104 {
-    u8 mData[104];
-};
 
 struct Props5560B0 {
-    Blob104 mUnk00;  // 0x00
-    Blob104 mUnk68;  // 0x68
-    Blob104 mUnkD0;  // 0xD0
-    bool mUnk138;  // 0x138
-    Blob1 mUnk139;  // 0x139
+    u8 mUnk00[0x68];  // 0x00
+    u8 mUnk68[0x68];  // 0x68
+    u8 mUnkD0[0x68];  // 0xD0
+    bool mUnk138;     // 0x138
+    bool mUnk139;     // 0x139
 };
 
 void ReadProps5560B0(Props5560B0* p, CInputStream& in, const LooseDataScope& scope);
@@ -43,7 +34,7 @@ void ReadProps5560B0(Props5560B0* p, CInputStream& in, const LooseDataScope& sco
             p->mUnk138 = ReadBoolHot(in);
             break;
         case 0xA4648691:
-            Fn_ReadBool(&p->mUnk139, in, scope);
+            ReadBool(&p->mUnk139, in, scope);
             break;
         default:
             in.Skip(size);

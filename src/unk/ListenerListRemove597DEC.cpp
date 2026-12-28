@@ -2,39 +2,40 @@
 // node (a zero tag also compares the object). Names are guesses.
 #include "util/Heap.h"
 
-class Target597DEC;
-typedef void (Target597DEC::*Handler597DEC)();
+class Target;
+typedef void (Target::*Handler)();
 
-struct Listener597DEC {
-    Target597DEC* mObject;   // 0x00
-    Handler597DEC mHandler;  // 0x08
-    u64 mTag;                // 0x18
+struct Listener {
+    Target* mObject;   // 0x00
+    Handler mHandler;  // 0x08
+    u64 mTag;          // 0x18
 };
 
-struct ListenerNode597DEC {
-    ListenerNode597DEC* mPrev;  // 0x00
-    ListenerNode597DEC* mNext;  // 0x08
-    Listener597DEC mListener;   // 0x10
+struct ListenerNode {
+    ListenerNode* mPrev;  // 0x00
+    ListenerNode* mNext;  // 0x08
+    Listener mListener;   // 0x10
 };
 
-struct ListenerOwner597DEC {
+struct ListenerOwner {
     u8 unk0000[0x3E38];
-    ListenerNode597DEC* mHead;  // 0x3E38
-    ListenerNode597DEC* mEnd;   // 0x3E40
+    ListenerNode* mHead;  // 0x3E38
+    ListenerNode* mEnd;   // 0x3E40
     u8 unk3E48[0x10];
-    s32 mCount;                 // 0x3E58
+    s32 mCount;           // 0x3E58
 };
 
-void RemoveListener597DEC(ListenerOwner597DEC* o, const Listener597DEC* l);  // 0x7100597DEC
+void RemoveListener(ListenerOwner* o, const Listener* l)
+    __asm__("_Z20RemoveListener597DECP19ListenerOwner597DECPK14Listener597DEC");  // 0x7100597DEC
 
 // M: the original compares the found node with the end again and saves x19 before the empty check
 // 0x7100597DEC
-void RemoveListener597DEC(ListenerOwner597DEC* o, const Listener597DEC* l) {  // hot
-    ListenerNode597DEC* head = o->mHead;
-    ListenerNode597DEC* end = o->mEnd;
-    ListenerNode597DEC* node = head;
+void RemoveListener(ListenerOwner* o, const Listener* l) {  // hot
+    ListenerNode* head = o->mHead;
+    ListenerNode* end = o->mEnd;
+    ListenerNode* node = head;
     for (; node != end; node = node->mNext) {
-        const Listener597DEC& n = node->mListener;
+        const Listener& n = node->mListener;
         if (n.mHandler == l->mHandler && n.mTag == l->mTag) {
             if (n.mTag != 0)
                 break;

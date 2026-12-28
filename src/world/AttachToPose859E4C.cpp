@@ -9,14 +9,16 @@ void CopyBytes(void* dst, const void* src, u64 size) __asm__("memcpy");
 static constexpr u32 kCharacterPhysics = 0x21C57D2B;
 
 struct Attachment216650;
-struct World216650;
-struct Mtx216650;
-struct OptF32_216650 {
+struct World;
+struct Mtx;
+struct OptF32 {
     f32 value;
     bool has;
 };
-void SetAttachTransform216650(Attachment216650* self, World216650* world, const Mtx216650* src, u32 mode,
-                              u32 addOffset, OptF32_216650 param);  // 0x7100216650
+void SetAttachTransform(Attachment216650* self, World* world, const Mtx* src, u32 mode,
+                        u32 addOffset, OptF32 param)
+    // 0x7100216650
+    __asm__("_Z24SetAttachTransform216650P16Attachment216650P11World216650PK9Mtx216650jj13OptF32_216650");
 
 struct AttachmentEntity {
     u8 _00[0x38];
@@ -73,6 +75,6 @@ void Attachment::FollowBody(EntityWorld* world) {
     matrix.m[0][3] = found.mMove.x + matrix.m[0][3];
     matrix.m[1][3] = found.mMove.y + matrix.m[1][3];
     matrix.m[2][3] = found.mMove.z + matrix.m[2][3];
-    SetAttachTransform216650((Attachment216650*)this, (World216650*)world, (const Mtx216650*)&matrix, 1, 0,
-                             OptF32_216650{});
+    SetAttachTransform((Attachment216650*)this, (World*)world, (const Mtx*)&matrix, 1, 0,
+                       OptF32{});
 }

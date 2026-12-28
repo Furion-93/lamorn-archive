@@ -5,14 +5,14 @@ inline void* operator new(size_t, void* ptr) noexcept {
     return ptr;
 }
 
-struct AssetValue2896D4 {
+struct AssetValue {
     AssetRef mRef;  // 0x00
     u64 mUnk10;     // 0x10
 };
 
 struct OptAssetValue2896D4 {
     union {
-        AssetValue2896D4 mValue;
+        AssetValue mValue;
     };
     u8 mEngaged;  // 0x18
 

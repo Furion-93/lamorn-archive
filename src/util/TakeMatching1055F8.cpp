@@ -16,7 +16,7 @@ struct Pending1055F8 {
     bool mDone;   // 0x140
 };
 
-struct PendingList1055F8 {
+struct PendingList {
     u8 mUnk000[0x238];
     s32 mCount;                 // 0x238
     PendingPtr1055F8* mItems;   // 0x240
@@ -32,10 +32,11 @@ struct PendingList1055F8 {
     }
 };
 
-void TakeMatching1055F8(PendingPtr1055F8* out, PendingList1055F8* list, u32 a, u32 b, u64 key, u64 align);  // 0x71001055F8
+void TakeMatching1055F8(PendingPtr1055F8* out, PendingList* list, u32 a, u32 b, u64 key, u64 align)
+    __asm__("_Z18TakeMatching1055F8P16PendingPtr1055F8P17PendingList1055F8jjmm");  // 0x71001055F8
 
 // 0x71001055F8
-void TakeMatching1055F8(PendingPtr1055F8* out, PendingList1055F8* list, u32 a, u32 b, u64 key, u64 align) {  // hot
+void TakeMatching1055F8(PendingPtr1055F8* out, PendingList* list, u32 a, u32 b, u64 key, u64 align) {  // hot
     for (s32 i = 0; i < list->mCount; i++) {
         Pending1055F8* p = list->mItems[i].mPtr;
         if (p->mDone)

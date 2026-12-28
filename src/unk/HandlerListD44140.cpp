@@ -3,7 +3,7 @@
 #include "types.h"
 #include "util/Opaque.h"
 
-class HandlerD44140 {
+class Handler {
 public:
     virtual void V00();
     virtual void V08();
@@ -16,15 +16,15 @@ public:
     virtual void* Get(void* key);     // 0x40
 };
 
-struct HandlerNodeD44140 {
+struct HandlerNode {
     u64 unk00;
-    HandlerNodeD44140* mNext;   // 0x08
-    HandlerD44140* mHandler;    // 0x10
+    HandlerNode* mNext;  // 0x08
+    Handler* mHandler;   // 0x10
 };
 
 struct HandlerSetD44140 {
     u8 _00[0x50];
-    HandlerNodeD44140* mHead;  // 0x50
+    HandlerNode* mHead;  // 0x50
 
     void* Find(void* key);  // 0x7100D44140
     s32 IndexOf(void* key);  // 0x7100D44A2C
@@ -32,7 +32,7 @@ struct HandlerSetD44140 {
 
 // 0x7100D44140
 void* HandlerSetD44140::Find(void* key) {  // cold
-    for (HandlerNodeD44140* n = mHead; n; n = n->mNext) {
+    for (HandlerNode* n = mHead; n; n = n->mNext) {
         if (n->mHandler->Accepts(key))
             return n->mHandler->Get(key);
     }
@@ -42,7 +42,7 @@ void* HandlerSetD44140::Find(void* key) {  // cold
 // 0x7100D44A2C
 [[gnu::cold]] s32 HandlerSetD44140::IndexOf(void* key) {
     s32 i = 0;
-    for (HandlerNodeD44140* n = mHead; n; n = n->mNext, i++) {
+    for (HandlerNode* n = mHead; n; n = n->mNext, i++) {
         if (n->mHandler->Accepts(key))
             return i;
     }

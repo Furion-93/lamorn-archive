@@ -1,30 +1,29 @@
-// Component factory: the component is placed in the description's arena (heap without one) and
-// built with the inlined base constructor. Names are guesses.
-#include "game/Component.h"
+// The SoundTimeline component (type e9777bb7): starts and changes sounds along a time line. Names are guesses.
+#include "game/ComponentParts.h"
 
-extern u8 G_71017CF758[] __asm__("g_71017CF758");
-extern "C" void F_7100C20FD4() __asm__("Fn_7100C20FD4");
+extern const u8 kSoundTimelineVtable[] __asm__("g_71017CF758");  // 0x71017CF758
+void OnSignal() __asm__("Fn_7100C20FD4");                        // 0x7100C20FD4
 
-void* CreateComponentBC93E0(ComponentCreateDesc* desc);  // 0x7100BC93E0
+struct alignas(64) SoundTimeline : Component {
+    explicit SoundTimeline(ComponentCreateDesc* desc) : Component(desc), mListener(this, OnSignal) {
+        vtable = kSoundTimelineVtable;
+    }
+
+    u8 _38[0x40 - 0x38];
+    ComponentListener mListener;  // 0x40
+    ComponentArray mUnk80;        // 0x80
+    u64 mUnk90 = 0;               // 0x90
+    f32 mTime = 0.0f;             // 0x98
+    bool mIsRunning = false;      // 0x9C
+    s8 mDirection = 1;            // 0x9D, of the time
+    bool mUnk9E = false;          // 0x9E
+};
+SIZE_ASSERT(SoundTimeline, 0xC0);
+
+SoundTimeline* CreateSoundTimeline(ComponentCreateDesc* desc)
+    __asm__("_Z21CreateComponentBC93E0P19ComponentCreateDesc");
 
 // 0x7100BC93E0
-void* CreateComponentBC93E0(ComponentCreateDesc* desc) {
-    u64* puVar3 = (u64*)ComponentAlloc(desc->arena, 0xc0);
-    new (puVar3) Component(desc);
-    *puVar3 = (u64)(G_71017CF758);
-    puVar3[0xe] = (u64)((u64)F_7100C20FD4);
-    puVar3[0xf] = (u64)(0);
-    puVar3[8] = (u64)(0);
-    puVar3[9] = (u64)(0);
-    puVar3[0x12] = (u64)(0);
-    puVar3[10] = (u64)(0);
-    puVar3[0xb] = (u64)(0);
-    *(u64 *)((s64)puVar3 + 0x95) = 0;
-    puVar3[0xc] = (u64)(0);
-    puVar3[0xd] = (u64)(puVar3);
-    puVar3[0x10] = (u64)(0);
-    puVar3[0x11] = (u64)(0);
-    *(u16 *)((s64)puVar3 + 0x9d) = 1;
-    return puVar3;
-    return puVar3;
+SoundTimeline* CreateSoundTimeline(ComponentCreateDesc* desc) {
+    return new (ComponentAlloc(desc->arena, sizeof(SoundTimeline))) SoundTimeline(desc);
 }

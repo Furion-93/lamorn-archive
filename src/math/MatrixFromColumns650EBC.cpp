@@ -3,10 +3,11 @@
 #include "graph/FloatNode.h"
 #include "math/Transform.h"
 
-Matrix34 MatrixFromColumns650EBC(const Vec3* x, const Vec3* y, const Vec3* z, const Vec3* t);  // 0x7100650EBC
+Matrix34 MatrixFromColumns(const Vec3* x, const Vec3* y, const Vec3* z, const Vec3* t)
+    __asm__("_Z23MatrixFromColumns650EBCPK4Vec3S1_S1_S1_");  // 0x7100650EBC
 
 // 0x7100650EBC
-Matrix34 MatrixFromColumns650EBC(const Vec3* x, const Vec3* y, const Vec3* z, const Vec3* t) {
+Matrix34 MatrixFromColumns(const Vec3* x, const Vec3* y, const Vec3* z, const Vec3* t) {
     Matrix34 m;
     m.m[0][0] = x->x;
     m.m[0][1] = y->x;

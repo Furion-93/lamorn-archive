@@ -3,14 +3,13 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-AllocSize Fn_710044C324(CInputStream& in) __asm__("Fn_710044C324");
-AllocSize Fn_71007D5EE8(CInputStream& in) __asm__("Fn_71007D5EE8");
-AllocSize Fn_MeasureValueDescs(CInputStream& in) __asm__("_Z17MeasureValueDescsR12CInputStream");
+AllocSize MeasureProps44C324(CInputStream& in) __asm__("Fn_710044C324");
+AllocSize MeasureProps7D5EE8(CInputStream& in) __asm__("Fn_71007D5EE8");
 
-AllocSize Fn_71007D5D14(CInputStream& in) __asm__("Fn_71007D5D14");
+AllocSize MeasureProps7D5D14(CInputStream& in) __asm__("Fn_71007D5D14");
 
 // 0x71007D5D14
-AllocSize Fn_71007D5D14(CInputStream& in) {
+AllocSize MeasureProps7D5D14(CInputStream& in) {
     AllocSize acc = {1, 0};
     AllocSize r;
 #pragma nounroll
@@ -19,28 +18,28 @@ AllocSize Fn_71007D5D14(CInputStream& in) {
         u16 size = ReadShortHot(in);
         switch (id) {
         case 0xD4C70EB5:
-            r = Fn_71007D5EE8(in);
+            r = MeasureProps7D5EE8(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
             }
             break;
         case 0xD2EBF1D9:
-            r = Fn_MeasureValueDescs(in);
+            r = MeasureCurve(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
             }
             break;
         case 0xF1A3DA86:
-            r = Fn_MeasureValueDescs(in);
+            r = MeasureCurve(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
             }
             break;
         case 0xA1E0D1F0:
-            r = Fn_710044C324(in);
+            r = MeasureProps44C324(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold

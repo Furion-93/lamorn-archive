@@ -5,13 +5,13 @@
 
 struct Node5F2F1C;
 
-struct Link5F2F1C {
+struct Link {
     u8 _00[0x34];
     s32 mKind;  // 0x34
 };
 
-struct Entry5F2F1C {
-    Link5F2F1C* mLink;      // 0x00
+struct Entry {
+    Link* mLink;            // 0x00
     Node5F2F1C* mNode;      // 0x08
     Node5F2F1C* mOverride;  // 0x10
     u64 _18;
@@ -19,27 +19,27 @@ struct Entry5F2F1C {
 
 struct Node5F2F1C {
     u8 _00[0xC8];
-    s32 mEntryCount;        // 0xC8
-    Entry5F2F1C* mEntries;  // 0xD0
+    s32 mEntryCount;  // 0xC8
+    Entry* mEntries;  // 0xD0
     u8 _D8[0xF8 - 0xD8];
-    Link5F2F1C* mLink;      // 0xF8
+    Link* mLink;      // 0xF8
 
     Node5F2F1C* FindLeaf();  // 0x71005F2F1C
 };
 
 // this function itself, called by its placeholder name so that the recursion stays a tail call
-Node5F2F1C* FindLeafTail5F2F1C(Node5F2F1C* node) __asm__("Fn_71005F2F1C");
+Node5F2F1C* FindLeafTail(Node5F2F1C* node) __asm__("Fn_71005F2F1C");
 
 // m: block order only (the original branches to one shared ret at the end).
 // 0x71005F2F1C
 Node5F2F1C* Node5F2F1C::FindLeaf() {
-    Link5F2F1C* l = mLink;
+    Link* l = mLink;
     if (l && l->mKind == 4) {
-        for (Entry5F2F1C *e = mEntries, *end = e + mEntryCount; e != end; ++e) {
+        for (Entry *e = mEntries, *end = e + mEntryCount; e != end; ++e) {
             if (e->mLink == l) {
                 Node5F2F1C* over = e->mOverride;
                 Node5F2F1C* node = e->mNode;
-                return FindLeafTail5F2F1C(over == nullptr ? node : over);
+                return FindLeafTail(over == nullptr ? node : over);
             }
         }
     }

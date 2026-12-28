@@ -1,13 +1,14 @@
 // Small functions that tools/lift_equal.py had only as register-by-register lifts (src/lifted, status M).
+// Names are guesses.
 #include "types.h"
 
 extern u8 g_7101874CE8 __asm__("g_7101874CE8");
 
-struct VObjE53B90 {
+struct VObj {
     void** mVtable;
 };
 
-struct ResultD39A50 {
+struct Result {
     u32 mValue;
 };
 
@@ -16,78 +17,130 @@ namespace fs {
 struct FileHandle {
     void* mHandle;
 };
-ResultD39A50 SetFileSize(FileHandle handle, s64 size);
+Result SetFileSize(FileHandle handle, s64 size);
 }
 }  // namespace nn
 
-u32 ResultCategoryD39A50(ResultD39A50 result) __asm__("_Z17GetResultCategoryj");
+u32 ResultCategory(Result result) __asm__("_Z17GetResultCategoryj");
 
-void CallE53B90(const u16* key, u8* owner, u64 a2);           // 0x7100E53B90
-void CallE53C60(const u16* key, u64 a1, u8* owner, u64 a3);   // 0x7100E53C60
-void CallE53C80(const u16* key, u8* owner, u64 a2);           // 0x7100E53C80
-bool AtMost130B2D4(u8* self);                                 // 0x710130B2D4
-void NotifyD56254(u8* self);                                  // 0x7100D56254
-u32 SetFileSizeCategoryD39A50(u64* handle, s64 size);         // 0x7100D39A50
-f32 AverageDD41A8(u8* self);                                  // 0x7100DD41A8
-u8* GetSubEntryE41230(u8* self, s32 sub, u8 index);           // 0x7100E41230
-bool AnyEA935C(u8* self);                                     // 0x7100EA935C
+struct EntryTable {
+    u8 _00[0x48];
+    VObj** mEntries;  // 0x48
+};
+struct TableOwner {
+    u8 _00[0x08];
+    EntryTable* mTable;  // 0x08
+};
+struct PlacementOfOwner {
+    u8 _00[0x40];
+    f32 mHeight;  // 0x40
+};
+struct PlacedOwner {
+    u8 _00[0x38];
+    PlacementOfOwner* mPlacement;  // 0x38
+};
+struct LimitedValue {
+    u8 _00[0x20];
+    PlacedOwner* mOwner;  // 0x20
+    u8 _28[0x194 - 0x28];
+    f32 mLimit;  // 0x194
+};
+struct ListenerRef {
+    u64 mArg;         // 0x00
+    VObj* mListener;  // 0x08
+    u64 mIsSet;       // 0x10
+};
+struct Totals {
+    u8 _00[0x0C];
+    u32 mCount;  // 0x0C
+    u8 _10[0x60 - 0x10];
+    u32 mTotal;  // 0x60
+    u16 mParts;  // 0x64
+};
+struct SubEntry {
+    u8 mData[0x28];
+};
+struct EntryWithSubs {
+    u8 _00[0xA8];
+    SubEntry mSubs[2];  // 0xA8
+};
+static_assert(sizeof(EntryWithSubs) == 0xF8);
+struct SubEntryOwner {
+    u8 _00[0x18];
+    EntryWithSubs* mEntries;  // 0x18
+};
+struct FlagUser {
+    u8 _00[0x6D];
+    u8 mFlag;  // 0x6D
+};
 
-static inline VObjE53B90* EntryE53B90(const u16* key, u8* owner) {
-    return (*(VObjE53B90***)(*(u8**)(owner + 8) + 0x48))[key[1]];
+void CallE53B90(const u16* key, TableOwner* owner, u64 a2) __asm__("_Z10CallE53B90PKtPhm");  // 0x7100E53B90
+void CallE53C60(const u16* key, u64 a1, TableOwner* owner, u64 a3) __asm__("_Z10CallE53C60PKtmPhm");  // 0x7100E53C60
+void CallE53C80(const u16* key, TableOwner* owner, u64 a2) __asm__("_Z10CallE53C80PKtPhm");  // 0x7100E53C80
+bool AtMost(LimitedValue* self) __asm__("_Z13AtMost130B2D4Ph");                                 // 0x710130B2D4
+void Notify(ListenerRef* self) __asm__("_Z12NotifyD56254Ph");                                  // 0x7100D56254
+u32 SetFileSizeCategory(u64* handle, s64 size) __asm__("_Z25SetFileSizeCategoryD39A50Pml");         // 0x7100D39A50
+f32 Average(Totals* self) __asm__("_Z13AverageDD41A8Ph");                                  // 0x7100DD41A8
+SubEntry* GetSubEntry(SubEntryOwner* self, s32 sub, u8 index)
+    __asm__("_Z17GetSubEntryE41230Phih");  // 0x7100E41230
+bool Any(FlagUser* self) __asm__("_Z9AnyEA935CPh");                                     // 0x7100EA935C
+
+static inline VObj* Entry(const u16* key, TableOwner* owner) {
+    return owner->mTable->mEntries[key[1]];
 }
 
 // 0x7100E53B90
-void CallE53B90(const u16* key, u8* owner, u64 a2) {
-    VObjE53B90* o = EntryE53B90(key, owner);
-    ((void (*)(VObjE53B90*, u8*, u64))o->mVtable[5])(o, owner, a2);
+void CallE53B90(const u16* key, TableOwner* owner, u64 a2) {
+    VObj* o = Entry(key, owner);
+    ((void (*)(VObj*, TableOwner*, u64))o->mVtable[5])(o, owner, a2);
 }
 
 // 0x7100E53C60
-void CallE53C60(const u16* key, u64 a1, u8* owner, u64 a3) {
-    VObjE53B90* o = EntryE53B90(key, owner);
-    ((void (*)(VObjE53B90*, u64, u8*, u64))o->mVtable[15])(o, a1, owner, a3);
+void CallE53C60(const u16* key, u64 a1, TableOwner* owner, u64 a3) {
+    VObj* o = Entry(key, owner);
+    ((void (*)(VObj*, u64, TableOwner*, u64))o->mVtable[15])(o, a1, owner, a3);
 }
 
 // 0x7100E53C80
-void CallE53C80(const u16* key, u8* owner, u64 a2) {
-    VObjE53B90* o = EntryE53B90(key, owner);
-    ((void (*)(VObjE53B90*, u8*, u64))o->mVtable[14])(o, owner, a2);
+void CallE53C80(const u16* key, TableOwner* owner, u64 a2) {
+    VObj* o = Entry(key, owner);
+    ((void (*)(VObj*, TableOwner*, u64))o->mVtable[14])(o, owner, a2);
 }
 
 // 0x710130B2D4
-bool AtMost130B2D4(u8* self) {
-    return *(f32*)(*(u8**)(*(u8**)(self + 0x20) + 0x38) + 0x40) <= *(f32*)(self + 0x194);
+bool AtMost(LimitedValue* self) {
+    return self->mOwner->mPlacement->mHeight <= self->mLimit;
 }
 
 // 0x7100D56254
-void NotifyD56254(u8* self) {
-    if (*(u64*)(self + 0x10)) {
-        VObjE53B90* o = *(VObjE53B90**)(self + 8);
-        ((void (*)(VObjE53B90*, u64))o->mVtable[3])(o, *(u64*)self);
+void Notify(ListenerRef* self) {
+    if (self->mIsSet) {
+        VObj* o = self->mListener;
+        ((void (*)(VObj*, u64))o->mVtable[3])(o, self->mArg);
     }
 }
 
 // 0x7100D39A50
-u32 SetFileSizeCategoryD39A50(u64* handle, s64 size) {
+u32 SetFileSizeCategory(u64* handle, s64 size) {
     nn::fs::FileHandle h = {(void*)(*handle & ~7ull)};
-    return ResultCategoryD39A50(nn::fs::SetFileSize(h, size));
+    return ResultCategory(nn::fs::SetFileSize(h, size));
 }
 
 // 0x7100DD41A8
-f32 AverageDD41A8(u8* self) {
-    u32 per = *(u32*)(self + 0x60) / *(u16*)(self + 0x64);
-    u32 count = *(u32*)(self + 0xC);
+f32 Average(Totals* self) {
+    u32 per = self->mTotal / self->mParts;
+    u32 count = self->mCount;
     return (f32)per / (f32)count;
 }
 
 // 0x7100E41230
-u8* GetSubEntryE41230(u8* self, s32 sub, u8 index) {
+SubEntry* GetSubEntry(SubEntryOwner* self, s32 sub, u8 index) {
     u64 i = index;
-    return *(u8**)(self + 0x18) + i * 0xF8 + (s64)sub * 0x28 + 0xA8;
+    return &self->mEntries[i].mSubs[(s64)sub];
 }
 
 // 0x7100EA935C
-bool AnyEA935C(u8* self) {
-    return self[0x6D] || g_7101874CE8;
+bool Any(FlagUser* self) {
+    return self->mFlag || g_7101874CE8;
 }
 

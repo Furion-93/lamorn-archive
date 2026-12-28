@@ -4,9 +4,9 @@
 // guesses.
 #include "util/SharedPtr.h"
 
-void ReleaseSharedD54070(TSharedPtr<void>* p) __asm__("Fn_7100D54070");
+void ReleaseShared(TSharedPtr<void>* p) __asm__("Fn_7100D54070");
 // 0x7100D54070
-void ReleaseSharedD54070(TSharedPtr<void>* p) {  // hot
+void ReleaseShared(TSharedPtr<void>* p) {  // hot
     if (__atomic_sub_fetch(&p->mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
         p->mOwner->Destroy();  // cold
 }

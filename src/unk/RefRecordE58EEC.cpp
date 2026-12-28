@@ -1,7 +1,7 @@
 // Constructor copying a record with an optional counted reference. Names are guesses.
 #include "util/RefCounted.h"
 
-extern const void* const kVtableE58EEC[];  // 0x71017B3BB0
+extern const void* const kVtable[] __asm__("kVtableE58EEC");  // 0x71017B3BB0
 
 struct SourceE58EEC {
     u64 mUnk00;
@@ -25,7 +25,7 @@ struct RecordE58EEC {
 
 // 0x7100E58EEC
 RecordE58EEC::RecordE58EEC(const SourceE58EEC* src) {
-    mVtable = kVtableE58EEC;
+    mVtable = kVtable;
     mUnk08 = src->mUnk00;
     mRef = src->mRef;
     mUnk18 = src->mUnk10;

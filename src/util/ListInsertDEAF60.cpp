@@ -2,24 +2,25 @@
 // Names are guesses.
 #include "memory/Alloc.h"
 
-struct NodeDEAF60 {
-    NodeDEAF60* mPrev;
-    NodeDEAF60* mNext;
+struct Node {
+    Node* mPrev;
+    Node* mNext;
     u64 mValue;
 };
 
-struct ListDEAF60 {
-    NodeDEAF60* mHead;  // 0x00
+struct List {
+    Node* mHead;  // 0x00
     u8 mUnk08[0x18];
-    s32 mCount;         // 0x20
+    s32 mCount;   // 0x20
 };
 
-NodeDEAF60* InsertBeforeDEAF60(ListDEAF60* list, NodeDEAF60* pos, u64 value);  // 0x7100DEAF60
+Node* InsertBefore(List* list, Node* pos, u64 value)
+    __asm__("_Z18InsertBeforeDEAF60P10ListDEAF60P10NodeDEAF60m");  // 0x7100DEAF60
 
 // 0x7100DEAF60
-NodeDEAF60* InsertBeforeDEAF60(ListDEAF60* list, NodeDEAF60* pos, u64 value) {
-    NodeDEAF60* prev = pos->mPrev;
-    NodeDEAF60* n = (NodeDEAF60*)operator new[](sizeof(NodeDEAF60), "NA(0)", nullptr);
+Node* InsertBefore(List* list, Node* pos, u64 value) {
+    Node* prev = pos->mPrev;
+    Node* n = (Node*)operator new[](sizeof(Node), "NA(0)", nullptr);
     n->mPrev = prev;
     n->mNext = pos;
     n->mValue = value;

@@ -2,10 +2,10 @@
 // clamped to [0, 1]. Names are guesses.
 #include "types.h"
 
-f32 LerpMultipleOf6_154B40(f32 lo, f32 hi, f32 t);  // 0x7100154B40
+f32 LerpMultipleOf6(f32 lo, f32 hi, f32 t) __asm__("_Z22LerpMultipleOf6_154B40fff");  // 0x7100154B40
 
 // 0x7100154B40
-f32 LerpMultipleOf6_154B40(f32 lo, f32 hi, f32 t) {
+f32 LerpMultipleOf6(f32 lo, f32 hi, f32 t) {
     t = 0.0f - t >= 0.0f ? 0.0f : t;
     t = t - 1.0f >= 0.0f ? 1.0f : t;
     u32 hiSteps = hi / 6.0f;

@@ -1,93 +1,49 @@
-// The 20-byte id of the face of a shape entity (handle *key into the world's entity table at +0x6F02B8)
-// whose normal has the smallest dot product with the entity's scaled offset point; the shared default
-// id (0x71013CB294 three times, then zeros) when the handle is stale or the shape has no faces. Each
-// face record holds two variants (+0x00 and +0x48), the second one when the face's variant id equals the entity's. Names are guesses.
-#include "types.h"
+// What a body runs into: the surface of the contact, among those of the last step, whose normal points against the
+// body's velocity the most. The push counts too, as the velocity it gives a body of this mass. The empty surface when
+// the body is gone or touches nothing. Names are guesses.
+#include "physics/Physics.h"
 #include "util/Product.h"
 
-struct Id294720 {
-    f32 v[3];
-    u32 a, b;
-};
+using namespace phys;
 
-struct FaceSide294720 {
-    u8 _00[8];
-    f32 mNormal[3];  // 0x08
-    u8 _14[0x1C - 0x14];
-    Id294720 mId;    // 0x1C
-    u8 _30[0x34 - 0x30];
-    u32 mVariant;    // 0x34
-    u8 _38[0x48 - 0x38];
-};
-
-struct Face294720 {
-    FaceSide294720 mSide[2];
-};
-static_assert(sizeof(Face294720) == 0x90, "face");
-
-struct Shape294720 {
-    u32 mId;           // 0x00
-    u32 mVariant;      // 0x04
-    u8 _08[0x24 - 8];
-    f32 mScale;        // 0x24
-    u8 _28[0x84 - 0x28];
-    f32 mOrigin[3];    // 0x84
-    u8 _90[0xB4 - 0x90];
-    f32 mOffset[3];    // 0xB4
-    u8 _C0[0x220 - 0xC0];
-    s32 mFaceCount;    // 0x220
-    u8 _224[0xB40 - 0x224];
-    Face294720* mFaces;  // 0xB40
-};
-
-struct Table294720 {
-    u8 _00[0x10];
-    Shape294720* mSlots[0x800];  // 0x10, indexed by handle & 0x7FF
-};
-
-struct World294720 {
+struct GameWorld {
     u8 _00[0x6F02B8];
-    Table294720* mShapes;  // 0x6F02B8
+    World* mPhysics;  // 0x6F02B8
 };
+void CreatePhysics(GameWorld* world) __asm__("Fn_710017316C");  // 0x710017316C
 
-extern const f32 kDefaultId294720 __asm__("g_71013CB294");  // 0x71013CB294
-void CreateTable294720(World294720* world) __asm__("Fn_710017316C");
-
-Id294720 NearestFace294720(World294720* world, const u32* key) __asm__("fn_7100294720");
+Surface GetSurfaceMovedInto(GameWorld* world, const u32* handle) __asm__("fn_7100294720");
 
 // 0x7100294720
-Id294720 NearestFace294720(World294720* world, const u32* key) {
-    Table294720* table = world->mShapes;
-    if (!table) {
-        CreateTable294720(world);  // cold
-        table = world->mShapes;  // cold
+Surface GetSurfaceMovedInto(GameWorld* world, const u32* handle) {
+    World* physics = world->mPhysics;
+    if (!physics) {
+        CreatePhysics(world);       // cold
+        physics = world->mPhysics;  // cold
     }
-    u32 handle = *key;
-    if (handle != 0xFFFFFFFF) {
-        Shape294720* s = table->mSlots[handle & 0x7FF];
-        if (s && s->mId == handle && s->mFaceCount != 0) {
-            f32 inv = 1.0f / s->mScale;
-            f32 x = Product(inv, s->mOffset[0]) + s->mOrigin[0];
-            f32 y = Product(inv, s->mOffset[1]) + s->mOrigin[1];
-            f32 z = Product(inv, s->mOffset[2]) + s->mOrigin[2];
-            f32 best = 3.40282347e+38f;
-            Face294720* found = nullptr;
-            Face294720* f = s->mFaces;
-            for (s32 i = 0; i < s->mFaceCount; i++, f++) {
-                FaceSide294720* side = f->mSide[0].mVariant != s->mVariant ? &f->mSide[0] : &f->mSide[1];
-                f32 d = x * side->mNormal[0] + y * side->mNormal[1] + z * side->mNormal[2];
-                if (d < best) {
-                    best = d;
-                    found = f;
-                }
-            }
-            if (found) {
-                FaceSide294720* side =
-                    found->mSide[0].mVariant != s->mVariant ? &found->mSide[0] : &found->mSide[1];
-                return side->mId;
+    Body* body = physics->Find(*handle);
+    if (body && body->mNow.mHits.mContacts.mCount != 0) {
+        const MotionState& motion = body->mNow;
+        f32 perMass = 1.0f / motion.mMass;
+        f32 x = Product(perMass, motion.mPush.x) + motion.mVelocity.x;
+        f32 y = Product(perMass, motion.mPush.y) + motion.mVelocity.y;
+        f32 z = Product(perMass, motion.mPush.z) + motion.mVelocity.z;
+        f32 lowest = 3.40282347e+38f;
+        ContactPair* found = nullptr;
+        ContactPair* pair = body->mNow.mHits.mContacts.mData;
+        for (s32 i = 0; i < motion.mHits.mContacts.mCount; i++, pair++) {
+            Contact* other = pair->mSides[0].mEntity != body->mEntity ? &pair->mSides[0] : &pair->mSides[1];
+            f32 along = x * other->mNormal.x + y * other->mNormal.y + z * other->mNormal.z;
+            if (along < lowest) {
+                lowest = along;
+                found = pair;
             }
         }
+        if (found) {
+            Contact* other = found->mSides[0].mEntity != body->mEntity ? &found->mSides[0] : &found->mSides[1];
+            return other->mSurface;
+        }
     }
-    f32 k = kDefaultId294720;
-    return {{k, k, k}, 0, 0};
+    u32 none = kNoSurface.mType;
+    return {none, none, none, 0, 0};
 }

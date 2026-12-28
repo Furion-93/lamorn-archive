@@ -99,7 +99,8 @@ struct Unk3175DF36 {
                  const DamageOutcome& outcome) __asm__("_Z10Init46BF6CP9Obj46BF6CmmPhS1_");  // 0x710046BF6C
 };
 Unk3175DF36* CastUnk3175DF36(EntityBase* component) __asm__("fn_710073F574");  // 0x710073F574, null: another type
-EntityBase* CastEntity3000AC(EntityBase* component);                           // 0x71003000AC, null: another type
+EntityBase* CastEntity(EntityBase* component)
+    __asm__("_Z16CastEntity3000ACP10EntityBase");  // 0x71003000AC, null: another type
 
 // is the hit already among these? may put it in the place of a weaker one
 bool ContainsHit(HeapItems<HitPair>* hits, const HitPair& hit) __asm__("Fn_7100400DFC");  // 0x7100400DFC
@@ -111,7 +112,7 @@ bool ContainsHit(HeapItems<HitPair>* hits, const HitPair& hit) __asm__("Fn_71004
 // has the entity a collider of type 0x97E65DDD?
 [[gnu::always_inline]] static inline bool HasCollider97E65DDD(StateContext* ctx, u32 handle) {
     const EntityInfo* entity = FindEntity(ctx, handle);
-    return entity && CastEntity3000AC(FindLiveEntity((EntityWorld*)ctx, FindSiblingOfClass(entity, Collider::kClass)));
+    return entity && CastEntity(FindLiveEntity((EntityWorld*)ctx, FindSiblingOfClass(entity, Collider::kClass)));
 }
 
 [[gnu::always_inline]] static inline bool HasHealthComponent(StateContext* ctx, u32 handle) {

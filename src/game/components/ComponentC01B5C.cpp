@@ -11,10 +11,10 @@ struct ComponentC01B5C : Component {
 };
 OFFSET_ASSERT(ComponentC01B5C, unique80, 0x80);
 
-void DestroyComponentC01B5C(ComponentC01B5C* self) __asm__("Fn_7100C01B5C");  // 0x7100C01B5C
+void DestroyComponent(ComponentC01B5C* self) __asm__("Fn_7100C01B5C");  // 0x7100C01B5C
 
 // 0x7100C01B5C
-[[gnu::cold]] void DestroyComponentC01B5C(ComponentC01B5C* self) {
+[[gnu::cold]] void DestroyComponent(ComponentC01B5C* self) {
     if (ComponentOwnedObject* obj = self->unique80.mPtr) {
         self->unique80.mPtr = nullptr;  // warm 100
         delete obj;  // warm 100

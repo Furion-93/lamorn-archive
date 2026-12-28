@@ -2,29 +2,30 @@
 // against a default-constructed one). Names are guesses.
 #include "types.h"
 
-class Target127B5A0;
+class Target;
 
-struct Delegate127B5A0 {
-    Target127B5A0* mObj;                                // 0x00
-    f32 (Target127B5A0::*mFn)(void*, void*, void*);     // 0x08
-    void* mExtra;                                       // 0x18
+struct Delegate {
+    Target* mObj;                             // 0x00
+    f32 (Target::*mFn)(void*, void*, void*);  // 0x08
+    void* mExtra;                             // 0x18
 
-    bool operator==(const Delegate127B5A0& o) const {
+    bool operator==(const Delegate& o) const {
         return mObj == o.mObj && mFn == o.mFn && mExtra == o.mExtra;
     }
 };
 
-struct Owner127B5A0 {
+struct Owner {
     u8 _00[0xC8];
-    Delegate127B5A0 mDelegate;  // 0xC8
+    Delegate mDelegate;  // 0xC8
 };
 
-f32 Evaluate127B5A0(Owner127B5A0* o, void* a, void* b, void* c);  // 0x710127B5A0
+f32 Evaluate(Owner* o, void* a, void* b, void* c)
+    __asm__("_Z15Evaluate127B5A0P12Owner127B5A0PvS1_S1_");  // 0x710127B5A0
 
 // M: like CallDelegate12702F0, the original merges the member-pointer and extra-field tests with ccmp
 // 0x710127B5A0
-f32 Evaluate127B5A0(Owner127B5A0* o, void* a, void* b, void* c) {
-    if (o->mDelegate == Delegate127B5A0())
+f32 Evaluate(Owner* o, void* a, void* b, void* c) {
+    if (o->mDelegate == Delegate())
         return 3.4028235e38f;
     return (o->mDelegate.mObj->*o->mDelegate.mFn)(a, b, c);  // cold
 }
@@ -48,7 +49,7 @@ struct Owner127BBA4 {
 
 void Invoke127BBA4(Owner127BBA4* o, void* a, void* b, bool c);  // 0x710127BBA4
 
-// M: as Evaluate127B5A0
+// M: as Evaluate
 // 0x710127BBA4
 void Invoke127BBA4(Owner127BBA4* o, void* a, void* b, bool c) {
     if (!(o->mDelegate == Delegate127BBA4()))
@@ -74,7 +75,7 @@ struct OwnerACD32C {
 
 bool InvokeACD32C(OwnerACD32C* o, void* a);  // 0x7100ACD32C
 
-// M: as Evaluate127B5A0
+// M: as Evaluate
 // 0x7100ACD32C
 bool InvokeACD32C(OwnerACD32C* o, void* a) {
     if (o->mDelegate == DelegateACD32C())

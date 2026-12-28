@@ -2,37 +2,37 @@
 // the owner's base position plus a local offset. Names are guesses.
 #include "types.h"
 
-class PosTarget41C4CC;
+class PosTarget;
 
-struct PosDelegate41C4CC {
-    PosTarget41C4CC* mObj;                              // 0x00
-    void (PosTarget41C4CC::*mFn)(void* arg, f32* out);  // 0x08
+struct PosDelegate {
+    PosTarget* mObj;                              // 0x00
+    void (PosTarget::*mFn)(void* arg, f32* out);  // 0x08
     u64 mUnk18;
 };
 
-struct PosBase41C4CC {
+struct PosBase {
     u8 unk00[0x3C];
     f32 mPos[3];  // 0x3C
 };
 
-struct PosOwner41C4CC {
+struct PosOwner {
     u8 unk00[0x38];
-    PosBase41C4CC* mBase;  // 0x38
+    PosBase* mBase;  // 0x38
 };
 
-struct PosOffset41C4CC {
+struct PosOffset {
     u8 unk00[8];
     f32 mOffset[3];  // 0x08
 };
 
 struct PosSource41C4CC {
     u8 unk00[0x20];
-    PosOwner41C4CC* mOwner;     // 0x20
+    PosOwner* mOwner;     // 0x20
     u8 unk28[8];
-    PosOffset41C4CC* mLocal;    // 0x30
+    PosOffset* mLocal;    // 0x30
     s32 mOverrideCount;         // 0x38
     u8 unk3C[0xD8 - 0x3C];
-    PosDelegate41C4CC* mOverrides;  // 0xD8
+    PosDelegate* mOverrides;  // 0xD8
 
     bool GetPosition(void* arg, f32* out);  // 0x710041C4CC
 };
@@ -40,7 +40,7 @@ struct PosSource41C4CC {
 // 0x710041C4CC
 [[gnu::cold]] bool PosSource41C4CC::GetPosition(void* arg, f32* out) {  // hot
     if (mOverrideCount != 0) {
-        PosDelegate41C4CC& d = mOverrides[mOverrideCount - 1];
+        PosDelegate& d = mOverrides[mOverrideCount - 1];
         (d.mObj->*d.mFn)(arg, out);
     } else {
         f32* base = mOwner->mBase->mPos;  // warm

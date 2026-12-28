@@ -1,45 +1,27 @@
-// Finds the first rule whose conditions all hold but whose items are not all accepted: the conditions
-// test script variables (VarCondition3026DC), every item of a matching rule goes to the tester (a
-// virtual call when one is given, else the delegate at +0x00; both see every item). The rule's index
-// is stored at +0x20, -1 when there is none. Callers: fn_7100306954 and others. Names are guesses.
+// DamageHandler::RuleSelector::Select: finds the first rule whose conditions all hold and for which not everything is
+// known to hold. The conditions test variables (VarCondition3026DC, src/script), every result of a rule that applies
+// goes to `conditions`, or to mSet when there are none; both hear about all of them. mIndex becomes the index of the
+// rule, -1 when there is none. DamageHandler::MakeHalves and others call it. Names are guesses.
 // M (equiv --real over tools/synth/SelectRule302078.py, --native 0x71002EFC10: REAL-EQUAL, 90 %/82 % covered;
 // wrong type-mismatch, bool or tester tests are caught): ~400 lines differ.
-#include "types.h"
+#include "game/ProcessedDamage.h"
 
-struct VarValue3026DC {
-    u32 mType;  // 0 bool, 1 float, 2 int, 3 reference
-    union {
-        bool mBool;
-        f32 mFloat;
-        u32 mRef;
-    };
-};
-static_assert(sizeof(VarValue3026DC) == 8);
+using Value = HitVariables::Value;
+constexpr u32 kReference = 3;  // a value type: another variable
 
-s32 GetInt3026DC(const VarValue3026DC* v) __asm__("Fn_7100EC86A0");  // 0x7100EC86A0
+s32 GetInt(const Value* value) __asm__("Fn_7100EC86A0");  // 0x7100EC86A0
 
-template <class T>
-struct Span3026DC {
-    s32 mCount;
-    T* mData;
-};
-
-struct VarMap3026DC {
-    Span3026DC<u32> mKeys;              // 0x00
-    Span3026DC<VarValue3026DC> mValues; // 0x10
-    u8 _20[8];
-    s64 mSorted;                        // 0x28, keys before this are sorted
-
-    const u32* FindKey(u32 key) const {
-        const u32* keys = mKeys.mData;
-        const u32* sortedEnd = keys + mSorted;
-        const u32* it = keys;
-        if (mSorted > 0) {
-            u64 len = (u64)mSorted & 0x3FFFFFFFFFFFFFFF;
+struct Variables : HitVariables {
+    const u32* FindName(u32 name) const {
+        const u32* names = mNames.mItems;
+        const u32* sortedEnd = names + mNumSorted;
+        const u32* it = names;
+        if (mNumSorted > 0) {
+            u64 len = (u64)mNumSorted & 0x3FFFFFFFFFFFFFFF;
             do {
                 u64 half = len >> 1;
                 const u32* mid = it + half;
-                if (*mid < key) {
+                if (*mid < name) {
                     it = mid + 1;
                     len -= half + 1;
                 } else {
@@ -47,166 +29,174 @@ struct VarMap3026DC {
                 }
             } while ((s64)len > 0);
         }
-        if (it == sortedEnd || key < *it) {
-            const u32* end = keys + mKeys.mCount;
+        if (it == sortedEnd || name < *it) {
+            const u32* end = names + mNames.mCount;
             it = sortedEnd;
             for (; it != end; ++it)
-                if (*it == key)
+                if (*it == name)
                     break;
         }
         return it;
     }
-    // the index of a key's value
-    bool Find(u32 key, s64& index) const {
-        const u32* it = FindKey(key);
-        if (it == mKeys.mData + mKeys.mCount)
+    // the index of a variable's value
+    bool Find(u32 name, s64& index) const {
+        const u32* it = FindName(name);
+        if (it == mNames.mItems + mNames.mCount)
             return false;
-        index = it - mKeys.mData;
+        index = it - mNames.mItems;
         return index != mValues.mCount;
     }
 };
 
-struct VarCondition3026DC {
-    u32 mVar;              // 0x00
-    u32 mOp;               // 0x04
-    VarValue3026DC mValue; // 0x08
+struct Condition {
+    enum Op : u32 { kLess = 0, kLessOrEqual = 1, kEqual = 2, kGreaterOrEqual = 3, kGreater = 4, kNotEqual = 5 };
 
-    bool Test(const VarMap3026DC* vars) const;
+    // the same as TestInline
+    bool Test(const Variables* variables) const
+        __asm__("_ZNK18VarCondition3026DC4TestEPK12VarMap3026DC");  // 0x71003026DC
+
+    u32 mVariable;  // 0x00
+    u32 mOp;        // 0x04
+    Value mValue;   // 0x08
 };
 
-static inline bool TestTruth(u32 op, bool b) {
-    if (op == 2)
-        return b;
-    if (op == 5)
-        return !b;
+static inline bool TestTruth(u32 op, bool value) {
+    if (op == Condition::kEqual)
+        return value;
+    if (op == Condition::kNotEqual)
+        return !value;
     return false;
 }
 
-
-// the body of VarCondition3026DC::Test (0x71003026DC), inlined in the delegate path
-[[gnu::always_inline]] static inline bool TestInline302078(const VarCondition3026DC* c, const VarMap3026DC* vars) {
+// the body of Condition::Test (0x71003026DC), which the original has inline without `conditions`
+[[gnu::always_inline]] static inline bool TestInline(const Condition* condition, const Variables* variables) {
     s64 index;
-    if (!vars->Find(c->mVar, index))
+    if (!variables->Find(condition->mVariable, index))
         return false;
-    VarValue3026DC v = vars->mValues.mData[index];
-    if (c->mValue.mType != v.mType)
-        return c->mOp == 5;
-    if (v.mType == 0)
-        return TestTruth(c->mOp, v.mBool);
-    if (v.mType == 3) {
-        bool b;
-        if (c->mValue.mRef == v.mRef) {
-            b = true;
+    Value value = variables->mValues.mItems[index];
+    if (condition->mValue.mType != value.mType)
+        return condition->mOp == Condition::kNotEqual;
+    if (value.mType == Value::kBool)
+        return TestTruth(condition->mOp, value.mBool);
+    if (value.mType == kReference) {
+        bool isTrue;
+        if (condition->mValue.mBits == value.mBits) {
+            isTrue = true;
         } else {
-            s64 refIndex;
-            b = vars->Find(c->mValue.mRef, refIndex) ? vars->mValues.mData[refIndex].mBool : false;
+            s64 otherIndex;
+            isTrue = variables->Find(condition->mValue.mBits, otherIndex)
+                         ? variables->mValues.mItems[otherIndex].mBool
+                         : false;
         }
-        return TestTruth(c->mOp, b);
+        return TestTruth(condition->mOp, isTrue);
     }
-    if (v.mType == 1) {
-        f32 a = v.mFloat;
-        f32 b = c->mValue.mFloat;
-        switch (c->mOp) {
-        case 0: return a < b;
-        case 1: return a <= b;
-        case 2: return a == b;
-        case 3: return a >= b;
-        case 4: return a > b;
-        case 5: return a != b;
+    if (value.mType == Value::kFloat) {
+        f32 a = value.mFloat;
+        f32 b = condition->mValue.mFloat;
+        switch (condition->mOp) {
+        case Condition::kLess:
+            return a < b;
+        case Condition::kLessOrEqual:
+            return a <= b;
+        case Condition::kEqual:
+            return a == b;
+        case Condition::kGreaterOrEqual:
+            return a >= b;
+        case Condition::kGreater:
+            return a > b;
+        case Condition::kNotEqual:
+            return a != b;
         }
         return false;
     }
-    if (v.mType == 2) {
-        switch (c->mOp) {
-        case 0: return GetInt3026DC(&v) < GetInt3026DC(&c->mValue);
-        case 1: return GetInt3026DC(&v) <= GetInt3026DC(&c->mValue);
-        case 2: return GetInt3026DC(&v) == GetInt3026DC(&c->mValue);
-        case 3: return GetInt3026DC(&v) >= GetInt3026DC(&c->mValue);
-        case 4: return GetInt3026DC(&v) > GetInt3026DC(&c->mValue);
-        case 5: return GetInt3026DC(&v) != GetInt3026DC(&c->mValue);
+    if (value.mType == Value::kUnk2) {
+        switch (condition->mOp) {
+        case Condition::kLess:
+            return GetInt(&value) < GetInt(&condition->mValue);
+        case Condition::kLessOrEqual:
+            return GetInt(&value) <= GetInt(&condition->mValue);
+        case Condition::kEqual:
+            return GetInt(&value) == GetInt(&condition->mValue);
+        case Condition::kGreaterOrEqual:
+            return GetInt(&value) >= GetInt(&condition->mValue);
+        case Condition::kGreater:
+            return GetInt(&value) > GetInt(&condition->mValue);
+        case Condition::kNotEqual:
+            return GetInt(&value) != GetInt(&condition->mValue);
         }
     }
     return false;
 }
 
-struct RuleItem302078 {
+struct RuleResult {
     u8 _00[0x18];
 };
 
 template <class T>
-struct Array302078 {
+struct Items {
     s32 mCount;
-    T* mData;
+    T* mItems;
 };
 
-struct Rule302078 {
-    Array302078<VarCondition3026DC> mConds;  // 0x00
-    Array302078<RuleItem302078> mItems;      // 0x10
+struct Rule {
+    Items<Condition> mConditions;  // 0x00
+    Items<RuleResult> mResults;    // 0x10
+
+    [[gnu::always_inline]] bool HasResultsIf(s64 numHolding) const {
+        return mConditions.mCount >= 1 && mConditions.mCount == numHolding && mResults.mCount >= 1;
+    }
 };
 
-struct RuleTester302078 {
-    virtual void _00();
-    virtual void _08();
-    virtual void _10();
-    virtual void _18();
-    virtual s32 Check(const RuleItem302078* item);  // 0x20
+// the virtual functions of a HitConditionSet
+struct ConditionSink {
+    virtual void Unk00();
+    virtual void Unk08();
+    virtual void Unk10();
+    virtual void Clear();
+    virtual s32 Set(const RuleResult* result);  // 0x20, 1: it held already
 };
-
-struct DelegateObj302078;
-struct Selector302078 {
-    DelegateObj302078* mSelf;                                  // 0x00
-    s32 (DelegateObj302078::*mFn)(const RuleItem302078* item);  // 0x08
-    void* mExtra;                                              // 0x18
-    s32 mIndex;                                                // 0x20
-};
-
-void SelectRule302078(Selector302078* self, void* unused, const Array302078<Rule302078>* rules,
-                      const VarMap3026DC* vars, void* unused2, RuleTester302078* tester)
-    __asm__("fn_7100302078");
 
 // 0x7100302078
-void SelectRule302078(Selector302078* self, void* unused, const Array302078<Rule302078>* rules,
-                      const VarMap3026DC* vars, void* unused2, RuleTester302078* tester) {  // hot
-    if (!tester) {
-        if (!self->mSelf && self->mFn == nullptr && !self->mExtra)
+void DamageHandler::RuleSelector::Select(void* unk, const HitRules* hitRules, const HitVariables* hitVariables,
+                                         const DamageSource* unk2, HitConditionSet* conditions) {  // hot
+    const Items<Rule>* rules = (const Items<Rule>*)hitRules;
+    const Variables* variables = (const Variables*)hitVariables;
+    if (!conditions) {
+        if (!mSet)
             return;
-        self->mIndex = -1;
+        mIndex = -1;
         for (s64 r = 0; r < rules->mCount; r++) {
-            const Rule302078& rule = rules->mData[r];
-            s64 j = 0;
-            for (; j < rule.mConds.mCount; j++)
-                if (!TestInline302078(&rule.mConds.mData[j], vars))
+            const Rule& rule = rules->mItems[r];
+            s64 numHolding = 0;
+            for (; numHolding < rule.mConditions.mCount; numHolding++)
+                if (!TestInline(&rule.mConditions.mItems[numHolding], variables))
                     break;
-            if (rule.mConds.mCount < 1 || rule.mConds.mCount != j)
+            if (!rule.HasResultsIf(numHolding))
                 continue;
-            if (rule.mItems.mCount < 1)
-                continue;
-            bool ok = true;
-            for (s64 k = 0; k < rule.mItems.mCount; k++)
-                ok &= (self->mSelf->*self->mFn)(&rule.mItems.mData[k]) == 1;
-            if (!ok) {
-                self->mIndex = r;
+            bool allHeld = true;
+            for (s64 i = 0; i < rule.mResults.mCount; i++)
+                allHeld &= mSet(&rule.mResults.mItems[i]) == 1;
+            if (!allHeld) {
+                mIndex = r;
                 return;
             }
         }
         return;
     }
-    self->mIndex = -1;
+    mIndex = -1;
     for (s64 r = 0; r < rules->mCount; r++) {
-        const Rule302078& rule = rules->mData[r];
-        s64 j = 0;
-        for (; j < rule.mConds.mCount; j++)
-            if (!rule.mConds.mData[j].Test(vars))
+        const Rule& rule = rules->mItems[r];
+        s64 numHolding = 0;
+        for (; numHolding < rule.mConditions.mCount; numHolding++)
+            if (!rule.mConditions.mItems[numHolding].Test(variables))
                 break;
-        if (rule.mConds.mCount < 1 || rule.mConds.mCount != j)
+        if (!rule.HasResultsIf(numHolding))
             continue;
-        if (rule.mItems.mCount < 1)
-            continue;
-        bool ok = true;
-        for (s64 k = 0; k < rule.mItems.mCount; k++)
-            ok &= tester->Check(&rule.mItems.mData[k]) == 1;
-        if (!ok) {
-            self->mIndex = r;
+        bool allHeld = true;
+        for (s64 i = 0; i < rule.mResults.mCount; i++)
+            allHeld &= ((ConditionSink*)conditions)->Set(&rule.mResults.mItems[i]) == 1;
+        if (!allHeld) {
+            mIndex = r;
             return;
         }
     }

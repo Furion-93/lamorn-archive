@@ -22,6 +22,8 @@ const char* MarkOf(uint32_t state);       // in Randomizer.cpp: how it was saved
 std::string RoundOf(uint32_t state);      // in Randomizer.cpp: what it knows about a save, as bytes
 void SetRoundOf(uint32_t state, const std::string& bytes);
 
+int Slot();  // the one she plays in, 0-9; -1: none yet
+
 // ---- for PcMenu.cpp: the list of the page
 void RowFocused(uint8_t* list, uint8_t* world);
 bool TickList(uint8_t* list, uint8_t* world);  // before its update

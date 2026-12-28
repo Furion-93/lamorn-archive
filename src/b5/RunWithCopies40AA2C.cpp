@@ -1,44 +1,43 @@
 // build-flags: -fno-builtin-memcpy
-// Copies the object's parameter block twice (the second from the object's alternate block when its flag
-// is set), puts two optional 0x30-byte overrides into both copies, then runs Fn_7100264B80 with a
-// scratch list and destroys everything again. Names are guesses.
-// m: only the cold block order differs; equiv covers 87 % (the inline HeapFree after Fn_7100264B80
-// is unreachable there) with no difference.
-#include "b5/RunWithCopies40AA2C.h"
+// HitDamage::Deal without the damage itself: copies of the two DamageInfos lose their amounts, get the given places and
+// are dealt. So the callbacks hear about the damage and what else it does happens, but nobody loses health (a guess).
+// Names are guesses.
+// m: only the order of the cold blocks differs; equiv covers 87 % with no difference.
+#include "util/InlineFree.h"
 
-struct Params40AA2C {
-    b5::Object301C94 mBlock;
-};
+#include "game/HitPair.h"
 
-static_assert(sizeof(b5::Object301C94) == 0x4A8);
+[[gnu::always_inline]] static inline void ClearAmounts(DamageInfo& info) {
+    __builtin_memset(&info.mAmounts, 0, sizeof(info.mAmounts));
+    info.mTotalAmount = 0.0f;
+}
 
-struct Owner40AA2C {
-    b5::Object301C94 mBlock;      // 0x000
-    b5::Object301C94 mAltBlock;   // 0x4A8
-    bool mUseAlt;                 // 0x950
-};
-
-void Run264B80(Owner40AA2C* self, void* a1, void* a2, void* a3, Scratch40AA2C* scratch, void* a4, void* a7,
-               void* a8, b5::Object301C94* first, b5::Object301C94* second) __asm__("Fn_7100264B80");
-
-void RunWithCopies40AA2C(Owner40AA2C* self, void* a1, void* a2, void* a3, void* a4, const Override40AA2C* late,
-                         const Override40AA2C* early, void* a7, void* a8) __asm__("fn_710040AA2C");
+// as in HitDamage::Deal; hitPlace: for DamageInfo::mHitPlace, place: for DamageInfo::mPlace
+void DealWithoutAmount(HitDamage* self, StateContext* ctx, const u32& own, const u32& other, const HandleSpan& ignored,
+                       const OptionalPlace* hitPlace, const OptionalPlace* place, const OnHealthResult& onHealthResult,
+                       const OnDamageOutcome& onOutcome) __asm__("fn_710040AA2C");
 
 // 0x710040AA2C
-void RunWithCopies40AA2C(Owner40AA2C* self, void* a1, void* a2, void* a3, void* a4, const Override40AA2C* late,
-                         const Override40AA2C* early, void* a7, void* a8) {
-    b5::Object301C94 first(self->mBlock);
-    ResetBlock40AA2C(&first);
-    alignas(b5::Object301C94) u8 secondBuf[sizeof(b5::Object301C94)];
-    b5::Object301C94& second = *(b5::Object301C94*)secondBuf;
-    CopySecond40AA2C(&second, self->mUseAlt, &self->mAltBlock, &first);
-    AssignOverride40AA2C((Override40AA2C*)((u8*)&first + 0x14), early);
-    AssignOverride40AA2C((Override40AA2C*)((u8*)&second + 0x14), early);
-    AssignOverride40AA2C((Override40AA2C*)((u8*)&first + 0x400), late);
-    AssignOverride40AA2C((Override40AA2C*)((u8*)&second + 0x400), late);
-    {
-        Scratch40AA2C scratch;
-        Run264B80(self, a1, a2, a3, &scratch, a4, a7, a8, &first, &second);
+void DealWithoutAmount(HitDamage* self, StateContext* ctx, const u32& own, const u32& other, const HandleSpan& ignored,
+                       const OptionalPlace* hitPlace, const OptionalPlace* place, const OnHealthResult& onHealthResult,
+                       const OnDamageOutcome& onOutcome) {
+    DamageInfo info(self->mInfo);
+    ClearAmounts(info);
+    alignas(DamageInfo) u8 areaInfoData[sizeof(DamageInfo)];
+    DamageInfo& areaInfo = *(DamageInfo*)areaInfoData;
+    if (self->mAreaInfo.mValid) {
+        new (&areaInfo) DamageInfo(self->mAreaInfo.mValue);  // cold
+        ClearAmounts(areaInfo);                              // cold
+    } else {
+        new (&areaInfo) DamageInfo(info);
     }
-    second.~Object301C94();
+    info.mPlace = *place;
+    areaInfo.mPlace = *place;
+    info.mHitPlace = *hitPlace;
+    areaInfo.mHitPlace = *hitPlace;
+    {
+        SmallArray<u32, 25> others;
+        self->DealInfos(ctx, own, other, others, ignored, onHealthResult, onOutcome, info, areaInfo);
+    }
+    areaInfo.~DamageInfo();
 }

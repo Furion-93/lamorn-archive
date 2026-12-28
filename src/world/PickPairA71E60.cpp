@@ -48,7 +48,7 @@ static inline AudioVec3 Scaled(const AudioVec3& v, f32 s) {
 // function in the original: its clamps stay fcsel.
 // 0x7100A71E60
 [[gnu::cold]] void IceBeltBoss::SetRollTarget(EntityWorld* world) {
-    AiEntity* player = (*(AiComponent**)((u8*)world + 0x6F0268))->mEntity;
+    AiEntity* player = ((AiComponent*)world->mPlayer)->mEntity;
     if (!player)
         return;
     f32 radius = mArenaRadius;

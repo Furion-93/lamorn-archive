@@ -5,21 +5,22 @@
 struct QuerySource;
 void* QueryOrDefault(QuerySource** src);  // 0x7100595FD0
 
-struct Owned804390 {
+struct Owned {
     virtual void Unk00();
     virtual void Destroy();  // 0x08
 };
 
-struct OwnedSlot804390 {
-    Owned804390* mPtr;
+struct OwnedSlot {
+    Owned* mPtr;
 };
 
-void AssignFromQuery804390(OwnedSlot804390* self, QuerySource** src);  // 0x7100804390
+void AssignFromQuery(OwnedSlot* self, QuerySource** src)
+    __asm__("_Z21AssignFromQuery804390P15OwnedSlot804390PP11QuerySource");  // 0x7100804390
 
 // 0x7100804390
-void AssignFromQuery804390(OwnedSlot804390* self, QuerySource** src) { // hot
-    Owned804390* v = (Owned804390*)QueryOrDefault(src);
-    Owned804390* old = self->mPtr;
+void AssignFromQuery(OwnedSlot* self, QuerySource** src) { // hot
+    Owned* v = (Owned*)QueryOrDefault(src);
+    Owned* old = self->mPtr;
     if (old == v)
         return;  // hot
     self->mPtr = v;  // warm 100

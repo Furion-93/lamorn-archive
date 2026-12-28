@@ -10,31 +10,31 @@ void YieldThread();
 struct FrameTiming;
 void WaitForLock(FrameTiming* timing);  // 0x7100057E44
 
-struct SpinLockB88130 {
+struct SpinLock {
     s32 mSpinCount;  // 0x00
     s32 mLock;       // 0x04
 };
 
-struct NullControlB88130 {
+struct NullControl {
     u8 unk00[8];
-    SpinLockB88130 mLock;  // 0x08
-    s32 mWeak;             // 0x10
-    s32 mStrong;           // 0x14
+    SpinLock mLock;  // 0x08
+    s32 mWeak;       // 0x10
+    s32 mStrong;     // 0x14
 };
-extern NullControlB88130 g_710182C840;
+extern NullControl g_710182C840;
 
-struct HandleB88130 {
-    ~HandleB88130();  // 0x710001A5B0 (SharedHandle's destructor)
+struct Handle {
+    ~Handle();  // 0x710001A5B0 (SharedHandle's destructor)
 
-    NullControlB88130* mControl;
+    NullControl* mControl;
     void* mObject;
 };
 
-class SourceB88130 {
+class Source {
 public:
     virtual void Unk00();
     virtual void Unk08();
-    virtual HandleB88130 Get(void* key);  // +0x10
+    virtual Handle Get(void* key);  // +0x10
     virtual void Unk18();
     virtual void Unk20();
     virtual void Unk28();
@@ -42,12 +42,12 @@ public:
     virtual bool CanGet();  // +0x38
 };
 
-HandleB88130 GetHandleB88130(void* self, SourceB88130* source, void* key) __asm__("Fn_7100B88130");
+Handle GetHandle(void* self, Source* source, void* key) __asm__("Fn_7100B88130");
 // 0x7100B88130
-HandleB88130 GetHandleB88130(void* self, SourceB88130* source, void* key) {  // hot
+Handle GetHandle(void* self, Source* source, void* key) {  // hot
     if (source->CanGet())
         return source->Get(key);  // cold
-    SpinLockB88130* lock = &g_710182C840.mLock;
+    SpinLock* lock = &g_710182C840.mLock;
     for (s32 i = 0;; i++) {
         s32 expected = 0;
         if (__atomic_compare_exchange_n(&lock->mLock, &expected, 1, true, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST))
@@ -68,7 +68,7 @@ HandleB88130 GetHandleB88130(void* self, SourceB88130* source, void* key) {  // 
     g_710182C840.mStrong++;
     g_710182C840.mWeak++;
     __atomic_store_n(&lock->mLock, 0, __ATOMIC_RELEASE);
-    HandleB88130 h;
+    Handle h;
     h.mControl = &g_710182C840;
     h.mObject = nullptr;
     return h;

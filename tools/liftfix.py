@@ -37,6 +37,11 @@ r"""Rewrite patterns of lifted code the way the original source must have had th
     whole    a loop with its test before it and at its end as one with a single test (liftloop.py)
     field    a loop's pointer at the element, the offset of the field where it is used (liftloop.py)
     inside, outside, flip, formed, known, pin, null, gives, more, around, lanes, swapped: see liftmore.py
+    placed, level, climb   a block at another place in the source, the last with other counts (liftplace.py)
+    bare     without barriers and Opaque() that an earlier step needed (liftconst.py)
+    literal, vectors, thin   constants as numbers, float parameters as F2, F3, F4 by value, 32 bit ones (liftconst.py)
+    seldom, held, given, flags, asflag, short, equals, anchored,
+             counted, asked, slots, pointed, units, outer, narrow: see liftforms.py
     aim      only the lines behind the differing instructions, with everything that may help there (liftaim.py)
     nothing  a function whose value is only what is left in x0 returns nothing; stores, behind and aside once more
 
@@ -69,10 +74,14 @@ import intarg  # noqa: E402
 import liftaim  # noqa: E402
 import liftbits  # noqa: E402
 import liftcfg  # noqa: E402
+import liftconst  # noqa: E402
 import liftloop  # noqa: E402
 import liftmem  # noqa: E402
 import liftmore  # noqa: E402
+import liftplace  # noqa: E402
+import liftforms  # noqa: E402
 import lifttype  # noqa: E402
+import lostargs  # noqa: E402
 import refit  # noqa: E402
 import rewrite  # noqa: E402
 
@@ -119,14 +128,17 @@ def calls(line):
         yield m.start(), j, m[1], commas(m[2]), m[3], commas(line[m.end():j - 1])
 
 
-def shortened(line, k, n, floats=True):
+def shortened(line, k, n, floats=True, less=0):
     """the line without the last n integer arguments in its k-th call; floats have registers of their own and
-    stay, or go as well"""
+    stay, or go as well; less: only so many of them, from the last"""
     a, b, ret, types, target, args = list(calls(line))[k]
     if len(types) != len(args):
         return None
     whole = [i for i, x in enumerate(types) if not FLOAT.match(x)]
     keep = [i for i in range(len(args)) if i not in whole[len(whole) - n:] and (floats or i in whole)]
+    if less:
+        real = [i for i in range(len(args)) if i not in whole]
+        keep = [i for i in keep if i not in real[len(real) - less:]]
     return '%s((%s (*)(%s))%s)(%s)%s' % (line[:a], ret, ', '.join(types[i] for i in keep), target,
                                          ', '.join(args[i] for i in keep), line[b:])
 
@@ -170,6 +182,12 @@ def states(md, code, addr):
             if state[k] is not None and i.mnemonic in ('bl', 'blr', 'br', 'b')]
 
 
+# general registers the imported C functions take
+C_ARGS = {'memcmp': 3, 'memcpy': 3, 'memmove': 3, 'memset': 3, 'strchr': 2, 'strcmp': 2, 'strcspn': 2, 'strlen': 1,
+          'strncmp': 3, 'strncpy': 3, 'strspn': 2, 'strstr': 2, 'strtof': 2, 'strtol': 3, 'fmodf': 0, 'pow': 0, 'powf': 0,
+          'sinf': 0, 'cosf': 0, 'sqrtf': 0, 'atan2f': 0, 'acosf': 0, 'asinf': 0, 'expf': 0, 'logf': 0, 'tanf': 0}
+
+
 def lost(old, new, orig, needs):
     """0: no argument lost or none that matters, 1: only a match proves it, 2: wrong"""
     a, b = sites(old), sites(new)
@@ -192,7 +210,8 @@ def lost(old, new, orig, needs):
             else:
                 at = [virtual[order.index(i)]] if len(order) == len(virtual) else virtual
                 seen = set().union({'set'} if not at else (), *(s[r] for s in at))
-                worst = max(worst, 0 if seen == {'gone'} else 2 if 'set' in seen else 1)
+                # still set from before the call: the code only gets equal without the argument if it was not one
+                worst = max(worst, 0 if seen == {'gone'} else 1)
             r += 1
     return worst
 
@@ -206,6 +225,10 @@ def args(t):
                     y = shortened(x, k, n, floats)
                     if y:
                         yield '\n'.join(lines[:i] + [y] + lines[i + 1:])
+            for n in range(1, sum(bool(FLOAT.match(y)) for y in c[3]) + 1):
+                y = shortened(x, k, 0, less=n)
+                if y:
+                    yield '\n'.join(lines[:i] + [y] + lines[i + 1:])
 
 
 # ---- operator new ---------------------------------------------------------------------------------------------------
@@ -871,7 +894,15 @@ KINDS = {'typed': lifttype.typed, 'turned': lifttype.turned, 'lookup': liftcfg.l
          'eager': liftmem.eager, 'pairs': liftmem.pairs, 'twins': liftmem.twins, 'field': liftloop.field,
          'whole': liftloop.whole, 'once': liftloop.once, 'order': order, 'widths': liftbits.widths, 'zeros': liftbits.zeros,
          'stays': liftbits.stays, 'sides': liftbits.sides, 'truths': liftbits.truths, 'apart': liftbits.apart,
-         'down': liftbits.down, 'nothing': nothing, 'aim': nothing, **liftmore.KINDS}
+         'down': liftbits.down, 'nothing': nothing, 'aim': nothing,
+         'placed': liftplace.placed, 'level': liftplace.level, 'climb': nothing,
+         'literal': liftconst.literal, 'bare': liftconst.bare, 'vectors': nothing, 'thin': nothing,
+         **dict.fromkeys(('seldom', 'counted', 'asked', 'flags', 'asflag', 'short'), nothing),
+         'pointed': liftforms.pointed, 'units': liftforms.units, 'outer': liftforms.outer,
+         'narrow': liftforms.narrow, 'held': liftforms.held, 'given': liftforms.given,
+         'slots': liftforms.slots, 'equals': liftforms.equals, 'anchored': liftforms.anchored, **liftmore.KINDS}
+OWN = ('aim', 'climb', 'null', 'gives', 'nothing', 'vectors', 'thin', 'seldom', 'counted', 'asked', 'flags', 'asflag',
+       'short')     # these search by themselves
 AIMED = ('around', 'lanes', 'swapped', 'known', 'formed', 'first', 'stores', 'order', 'late', 'twins', 'bits',
          'widths', 'eager', 'select')
 
@@ -927,7 +958,7 @@ def _work(path, start, addr, kinds, needs, seconds):
         for kind in kinds:
             better, start = True, '\n'.join(best)
             before = score, best
-            while better and score:
+            while better and score and kind not in OWN:
                 better, base = False, '\n'.join(best)
                 for v in KINDS[kind](base):
                     if time.time() > until:
@@ -944,7 +975,7 @@ def _work(path, start, addr, kinds, needs, seconds):
                 # several of them, one per round
                 better = better and kind in ('args', 'inline', 'tail', 'bits', 'first', 'stack', 'stores', 'late', 'eager', 'twins',
                                              'order', 'widths', 'zeros', 'stays',
-                                             'sides', 'truths', 'apart', 'down', *liftmore.KINDS)
+                                             'sides', 'truths', 'apart', 'down', 'placed', 'bare', 'pointed', 'units', 'outer', 'narrow', 'held', 'given', 'slots', 'equals', 'anchored', *liftmore.KINDS)
             if kind == 'order' and score:
                 score, best = before
             if kind == 'aim' and score:
@@ -953,11 +984,83 @@ def _work(path, start, addr, kinds, needs, seconds):
                     t, best, score, image, f.name, until, [KINDS[x] for x in AIMED],
                     lambda v, s: lost('\n'.join(best), '\n'.join(v), orig, needs) <= (s == 0))
                 n += k
+            if kind == 'climb' and score:
+                score, text, k = liftplace.climb(
+                    lambda v: t.score((tuple(v.split('\n')), ())), '\n'.join(best), score, until)
+                n, best = n + k, text.split('\n')
+            if kind in ('seldom', 'counted', 'asked') and score:
+                rate = lambda v: t.score((tuple(v.split('\n')), ()))
+                forms = []
+                for v in getattr(liftforms, kind)('\n'.join(best)):
+                    if time.time() > until - seconds / 2:
+                        break
+                    n += 1
+                    forms.append((rate(v), len(forms), v))
+                # a form with the old score kept the choice as it was: last
+                forms = [v for s, _, v in sorted(forms, key=lambda x: (x[0] == score, *x[:2]))[:4] if s < 1 << 20]
+                if forms:
+                    s = rate(forms[0])
+                    if s < score:
+                        score, best = s, forms[0].split('\n')
+                    if score:
+                        score, text, k = liftplace.climb(rate, '\n'.join(best), score, until, more=forms)
+                        n, best = n + k, text.split('\n')
             if kind == 'null' and score:
                 for v, d in liftmore.null('\n'.join(best), t.lines[t.start - 1]):
                     n += 1
                     if not t.score((tuple(v.split('\n')), ((t.start - 1, d),))):
                         return first, 0, old, v.split('\n'), n, [(t.lines[t.start - 1], d)]
+            if kind == 'vectors' and score:
+                for v, d in liftconst.vectors('\n'.join(best), t.lines[t.start - 1]):
+                    outer = ((t.start - 1, d),)
+                    for w in itertools.chain([v], liftconst.literal(v), liftmore.swapped(v), liftbits.sides(v)):
+                        if time.time() > until:
+                            break
+                        n += 1
+                        if not t.score((tuple(w.split('\n')), outer)):
+                            return first, 0, old, w.split('\n'), n, [(t.lines[t.start - 1], d)]
+            if kind == 'thin' and score:
+                for v, d in liftconst.thin('\n'.join(best), t.lines[t.start - 1]):
+                    for w in itertools.chain([v], args(v), liftconst.bare(v)):
+                        if time.time() > until:
+                            break
+                        n += 1
+                        if not t.score((tuple(w.split('\n')), ((t.start - 1, d),))) and lost(start, w, orig, needs) < 2:
+                            return first, 0, old, w.split('\n'), n, [(t.lines[t.start - 1], d)] * (d != t.lines[t.start - 1])
+            if kind in ('flags', 'asflag', 'short') and score:
+                forms, whole = [], None
+
+                def rated(w, d):
+                    return t.score((tuple(w.split('\n')), ((t.start - 1, d),)))
+                for v, d in getattr(liftforms, kind)('\n'.join(best), t.lines[t.start - 1]):
+                    for w in itertools.chain([v], liftplace.placed(v) if kind == 'flags' else ()):
+                        if time.time() > until or whole:
+                            break
+                        n += 1
+                        s = rated(w, d)
+                        forms.append((s, len(forms), w, d))
+                        if not s:
+                            whole = w, d
+                for s, _, w, d in [] if whole else [x for x in sorted(forms)[:3] if x[0] < score + 4]:
+                    better = kind != 'flags'
+                    while better and s and time.time() < until:     # statements moved for the new widths
+                        better = False
+                        for v in order(w):
+                            if time.time() > until:
+                                break
+                            n += 1
+                            if (k := rated(v, d)) < s:
+                                s, w, better = k, v, True
+                                break
+                    if s:
+                        s, w, k = liftplace.climb(lambda v: rated(v, d), w, s, until)
+                        n += k
+                    if not s:
+                        whole = w, d
+                        break
+                if whole and lost(start, whole[0], orig, needs) < 2:
+                    d = whole[1]
+                    return first, 0, old, whole[0].split('\n'), n, [(t.lines[t.start - 1], d)] * (d != t.lines[t.start - 1])
             if kind == 'gives' and score:
                 for v, d in liftmore.gives('\n'.join(best), t.lines[t.start - 1]):
                     outer = ((t.start - 1, d),)
@@ -1007,11 +1110,17 @@ def main():
     top = os.path.join(ROOT, 'src')
     todo = sorted((t for t in rewrite.sources(want) if os.path.relpath(t[0], top).split(os.sep)[0] in a.where.split(',')),
                   key=lambda t: want[t[2]].size)
-    needs = {addr: v[1] for addr, v in intarg.analyse()[0].items()}
+    info, body = intarg.analyse()
+    needs = {addr: v[1] for addr, v in info.items()}
     names = {f.addr: f.name for f in load_functions() if f.status == 'O' and f.name.startswith('_Z') and f.addr in needs}
+    for p, n in open_orig().plt_stubs().items():
+        if n in C_ARGS:
+            needs[BASE + p] = (1 << C_ARGS[n]) - 1
     imports = {BASE + p: n for p, n in open_orig().plt_stubs().items() if n.startswith('_Z')}
     for addr, regs in signatures({**names, **imports}).items():  # what a matching source or an import says it takes
         needs[addr] = needs.get(addr, 0xFF) & sum(1 << int(r[1:]) for r in regs if r[0] == 'x')
+    for addr, v in lostargs.handed_on(info, body).items():       # only read behind a virtual call: x86 passes garbage
+        needs[addr] = needs.get(addr, 0) | v
     print('%d functions' % len(todo), flush=True)
     done = closer = 0
     with ProcessPoolExecutor(a.jobs, initializer=refit._init) as pool:

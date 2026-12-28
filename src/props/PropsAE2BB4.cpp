@@ -3,14 +3,12 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-AllocSize Fn_71006597B0(CInputStream& in) __asm__("Fn_71006597B0");
-AllocSize Fn_MeasureProps88C5F0(CInputStream& in) __asm__("_Z18MeasureProps88C5F0R12CInputStream");
-AllocSize Fn_MeasureValueDescs(CInputStream& in) __asm__("_Z17MeasureValueDescsR12CInputStream");
+AllocSize MeasureProps88C5F0(CInputStream& in) __asm__("_Z18MeasureProps88C5F0R12CInputStream");
 
-AllocSize Fn_7100AE2BB4(CInputStream& in) __asm__("Fn_7100AE2BB4");
+AllocSize MeasurePropsAE2BB4(CInputStream& in) __asm__("Fn_7100AE2BB4");
 
 // 0x7100AE2BB4
-AllocSize Fn_7100AE2BB4(CInputStream& in) {
+AllocSize MeasurePropsAE2BB4(CInputStream& in) {
     AllocSize acc = {1, 0};
     AllocSize r;
 #pragma nounroll
@@ -19,21 +17,21 @@ AllocSize Fn_7100AE2BB4(CInputStream& in) {
         u16 size = in.ReadShort();
         switch (id) {
         case 0x8FDE3645:
-            r = Fn_MeasureProps88C5F0(in);
+            r = MeasureProps88C5F0(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
             }
             break;
         case 0xF1A7B089:
-            r = Fn_71006597B0(in);
+            r = MeasureNothing6597B0(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
             }
             break;
         case 0x02A62791:
-            r = Fn_MeasureValueDescs(in);
+            r = MeasureCurve(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold

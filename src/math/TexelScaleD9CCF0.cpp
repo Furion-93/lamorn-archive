@@ -2,17 +2,17 @@
 // side). Names are guesses.
 #include "util/FastMath.h"
 
-struct TexelScaleD9CCF0 {
+struct TexelScale {
     f32 mX;      // 0x00
     f32 mY;      // 0x04
     f32 mHalfX;  // 0x08
     f32 mHalfY;  // 0x0C
 };
 
-TexelScaleD9CCF0 TexelScaleD9CCF0Of(u32 width, u32 height);  // 0x7100D9CCF0
+TexelScale TexelScaleOf(u32 width, u32 height) __asm__("_Z18TexelScaleD9CCF0Ofjj");  // 0x7100D9CCF0
 
 // 0x7100D9CCF0
-TexelScaleD9CCF0 TexelScaleD9CCF0Of(u32 width, u32 height) {
+TexelScale TexelScaleOf(u32 width, u32 height) {
     f32 x = 0.0f;
     if (width)
         x = FastRecip((f32)width);

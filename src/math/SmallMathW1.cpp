@@ -64,12 +64,12 @@ Vec3f RayFramePoint(const RayFrame* f) {
     return {f->mFrame.m[0][3] + x, f->mFrame.m[1][3] + y, f->mFrame.m[2][3] + z};
 }
 
-Vec3f RejectFF8310(const Vec3f* v, const Vec3f* axis);  // 0x7100FF8310
+Vec3f Reject(const Vec3f* v, const Vec3f* axis) __asm__("_Z12RejectFF8310PK5Vec3fS1_");  // 0x7100FF8310
 
 // v minus its projection on axis (axis of unit length), arguments swapped against RejectFromAxis
 // m: float register choice only (same as RejectFromAxis)
 // 0x7100FF8310
-Vec3f RejectFF8310(const Vec3f* v, const Vec3f* axis) {
+Vec3f Reject(const Vec3f* v, const Vec3f* axis) {
     f32 x = v->x, y = v->y, z = v->z;
     f32 d = x * axis->x + y * axis->y + z * axis->z;
     Vec3f p = {axis->x * d, axis->y * d, axis->z * d};

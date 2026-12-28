@@ -4,7 +4,7 @@
 // constructors are written out as the stores they compile to. Names are guesses.
 // Cold (optsize, as the original: the 0x30-byte copies and the 0x50-byte clear are library calls).
 // Status m: the memset arguments are set up in another order and x19/x20 are swapped after the free list.
-#include "types.h"
+#include "InitTags.h"
 
 extern "C" void* memcpy(void* dst, const void* src, size_t n);
 extern "C" void* memset(void* dst, int c, size_t n);
@@ -19,28 +19,25 @@ void InitializeMutex(MutexType* mutex, bool recursive, int lockLevel);
 struct RefCounted;
 extern ENGINE_API RefCounted gNullResource;  // GOT entry 0x7101822E08
 
-s32 RegisterExitHandler(void (*func)(void*), void* arg, void* owner) __asm__("Fn_7100015B50");
-extern u8 g_71017725E0;  // 0x71017725E0, __dso_handle
-
-void F_7100DC7520(void*) __asm__("fn_7100DC7520");
-void F_71008B53B0(void*) __asm__("Fn_71008B53B0");
-void F_71008B5428(void*) __asm__("Fn_71008B5428");
-void F_7100DC7598(void*) __asm__("fn_7100DC7598");
-void F_7100DC75C0(void*) __asm__("fn_7100DC75C0");
-void F_7100DC7634(void*) __asm__("fn_7100DC7634");
-void F_7100DC76A8(void*) __asm__("fn_7100DC76A8");
-void F_71008B54A0(void*) __asm__("Fn_71008B54A0");
-void F_71008B5518(void*) __asm__("Fn_71008B5518");
-void F_7100DC7720(void*) __asm__("fn_7100DC7720");
-void F_7100DC7774(void*) __asm__("fn_7100DC7774");
-ENGINE_API void FinalizeMutex_7100173(void*) __asm__("Fn_710017363C");  // GOT entry 0x7101822DD8
-void F_7100DC7780(void*) __asm__("fn_7100DC7780");
-void F_7100DC77C4(void*) __asm__("fn_7100DC77C4");
-void F_7100DC77F8(void*) __asm__("fn_7100DC77F8");
-void F_7100DC7834(void*) __asm__("fn_7100DC7834");
-void F_7100DC783C(void*) __asm__("fn_7100DC783C");
-void NodeListCDtor(void*) __asm__("_ZN9NodeListCD1Ev");
-void StringDtor(void*) __asm__("_ZN6StringD2Ev");
+void Destroy_7100DC7520(void*) __asm__("fn_7100DC7520");
+void Destroy_71008B53B0(void*) __asm__("Fn_71008B53B0");
+void Destroy_71008B5428(void*) __asm__("Fn_71008B5428");
+void Destroy_7100DC7598(void*) __asm__("fn_7100DC7598");
+void Destroy_7100DC75C0(void*) __asm__("fn_7100DC75C0");
+void Destroy_7100DC7634(void*) __asm__("fn_7100DC7634");
+void Destroy_7100DC76A8(void*) __asm__("fn_7100DC76A8");
+void Destroy_71008B54A0(void*) __asm__("Fn_71008B54A0");
+void Destroy_71008B5518(void*) __asm__("Fn_71008B5518");
+void Destroy_7100DC7720(void*) __asm__("fn_7100DC7720");
+void Destroy_7100DC7774(void*) __asm__("fn_7100DC7774");
+ENGINE_API void FinalizeMutex(void*) __asm__("Fn_710017363C");  // GOT entry 0x7101822DD8
+void Destroy_7100DC7780(void*) __asm__("fn_7100DC7780");
+void Destroy_7100DC77C4(void*) __asm__("fn_7100DC77C4");
+void Destroy_7100DC77F8(void*) __asm__("fn_7100DC77F8");
+void Destroy_7100DC7834(void*) __asm__("fn_7100DC7834");
+void Destroy_7100DC783C(void*) __asm__("fn_7100DC783C");
+void DestroyNodeList(void*) __asm__("_ZN9NodeListCD1Ev");
+void DestroyString(void*) __asm__("_ZN6StringD2Ev");
 
 struct [[gnu::packed, gnu::aligned(4)]] Obj20 {
     u64 a;
@@ -101,10 +98,10 @@ struct String18 {
 };
 
 extern Obj20 g_7101832FD8;
-extern const Obj20 g_71013CB294;
+extern const Obj20 kDefaultTypeWords __asm__("g_71013CB294");  // kDefaultType
 extern Obj30 g_7101832FEC;
 extern Obj30 g_710183301C;
-extern const Obj30 g_71013C0168;
+extern const Obj30 kIdentityMatrix __asm__("g_71013C0168");
 extern Obj12 g_710183304C;
 extern Pair16 g_7101833058;
 extern u64 g_7101833068;
@@ -135,19 +132,19 @@ extern String18 g_7101850DA0;
 extern Pair16 g_7101850DB8;
 
 [[gnu::cold]] void Init_00DC9260() {  // 0x7100DC9260
-    g_7101832FD8 = g_71013CB294;
-    g_7101832FEC = g_71013C0168;
-    g_710183301C = g_71013C0168;
+    g_7101832FD8 = kDefaultTypeWords;
+    g_7101832FEC = kIdentityMatrix;
+    g_710183301C = kIdentityMatrix;
     g_710183304C.a = 0;
     g_710183304C.b = 0;
     g_7101833058.a = 0;
     g_7101833058.b = 0;
     g_7101833068 = 0;
-    RegisterExitHandler(F_7100DC7520, &g_7101833068, &g_71017725E0);
+    DestroyAtExit(Destroy_7100DC7520, &g_7101833068);
     g_7101833070 = 0;
-    RegisterExitHandler(F_71008B53B0, &g_7101833070, &g_71017725E0);
+    DestroyAtExit(Destroy_71008B53B0, &g_7101833070);
     g_7101833078 = 0;
-    RegisterExitHandler(F_71008B5428, &g_7101833078, &g_71017725E0);
+    DestroyAtExit(Destroy_71008B5428, &g_7101833078);
     g_7101833080.a = 0;
     g_7101833080.b = 0;
     g_7101833090.a[0] = 0;
@@ -155,27 +152,27 @@ extern Pair16 g_7101850DB8;
     g_7101833090.a[2] = 0;
     g_7101833090.a[3] = 0;
     g_7101833090.b = 0;
-    RegisterExitHandler(F_7100DC7598, &g_7101833090, &g_71017725E0);
+    DestroyAtExit(Destroy_7100DC7598, &g_7101833090);
     g_71018330C0.a[0] = 0;
     g_71018330C0.a[1] = 0;
     g_71018330C0.a[2] = 0;
     g_71018330C0.a[3] = 0;
     g_71018330C0.b = 0;
-    RegisterExitHandler(F_7100DC75C0, &g_71018330C0, &g_71017725E0);
+    DestroyAtExit(Destroy_7100DC75C0, &g_71018330C0);
     g_71018330E8.a[0] = 0;
     g_71018330E8.a[1] = 0;
     g_71018330E8.a[2] = 0;
     g_71018330E8.a[3] = 0;
     g_71018330E8.b = 0;
-    RegisterExitHandler(F_7100DC7634, &g_71018330E8, &g_71017725E0);
+    DestroyAtExit(Destroy_7100DC7634, &g_71018330E8);
     g_7101850DF8 = 0;
-    RegisterExitHandler(F_7100DC76A8, &g_7101850DF8, &g_71017725E0);
+    DestroyAtExit(Destroy_7100DC76A8, &g_7101850DF8);
     g_7101833110 = 0;
-    RegisterExitHandler(F_71008B54A0, &g_7101833110, &g_71017725E0);
+    DestroyAtExit(Destroy_71008B54A0, &g_7101833110);
     g_7101850DF0 = 0;
-    RegisterExitHandler(F_71008B5518, &g_7101850DF0, &g_71017725E0);
+    DestroyAtExit(Destroy_71008B5518, &g_7101850DF0);
     g_7101833118 = 0;
-    RegisterExitHandler(F_7100DC7720, &g_7101833118, &g_71017725E0);
+    DestroyAtExit(Destroy_7100DC7720, &g_7101833118);
 
     FreeList126* list = &g_7101850968;
     memset(list, 0, sizeof(FreeList126));
@@ -190,17 +187,17 @@ extern Pair16 g_7101850DB8;
 
     g_7101850C60.a = 0;
     g_7101850C60.b = 0;
-    RegisterExitHandler(F_7100DC7774, &g_7101850C60, &g_71017725E0);
+    DestroyAtExit(Destroy_7100DC7774, &g_7101850C60);
     g_7101850C70.a = 0;
     g_7101850C70.b = 0;
-    RegisterExitHandler(F_7100DC7774, &g_7101850C70, &g_71017725E0);
+    DestroyAtExit(Destroy_7100DC7774, &g_7101850C70);
     nn::os::MutexType* mutex = &g_7101850C80;
     ((u64*)mutex)[0] = 0;
     ((u64*)mutex)[1] = 0;
     ((u64*)mutex)[2] = 0;
     ((u64*)mutex)[3] = 0;
     nn::os::InitializeMutex(mutex, false, 0);
-    RegisterExitHandler(FinalizeMutex_7100173, mutex, &g_71017725E0);
+    DestroyAtExit(FinalizeMutex, mutex);
     g_7101850E00.a = 0;
     g_7101850E00.b = 0;
     g_7101850E00.c = 0;
@@ -210,34 +207,34 @@ extern Pair16 g_7101850DB8;
     table->a = 0;
     table->b = 0xFFFF000200000000;
     __builtin_memset(table->d, 0, sizeof(table->d));
-    RegisterExitHandler(F_7100DC7780, table, &g_71017725E0);
+    DestroyAtExit(Destroy_7100DC7780, table);
     g_7101850D20.a = 0;
     g_7101850D20.owner = &gNullResource;
     __atomic_add_fetch((s32*)((u8*)&gNullResource + 8), 1, __ATOMIC_SEQ_CST);
-    RegisterExitHandler(F_7100DC77C4, &g_7101850D20, &g_71017725E0);
+    DestroyAtExit(Destroy_7100DC77C4, &g_7101850D20);
     g_7101850D30.a[0] = 0;
     g_7101850D30.a[1] = 0;
     g_7101850D30.b = 0;
-    RegisterExitHandler(F_7100DC77F8, &g_7101850D30, &g_71017725E0);
+    DestroyAtExit(Destroy_7100DC77F8, &g_7101850D30);
     g_7101850D48.a = 0;
     g_7101850D48.b = 0;
-    RegisterExitHandler(F_7100DC7834, &g_7101850D48, &g_71017725E0);
+    DestroyAtExit(Destroy_7100DC7834, &g_7101850D48);
     g_7101850D58.a[0] = 0;
     g_7101850D58.a[1] = 0;
     g_7101850D58.b = 0;
-    RegisterExitHandler(F_7100DC783C, &g_7101850D58, &g_71017725E0);
+    DestroyAtExit(Destroy_7100DC783C, &g_7101850D58);
     g_7101850D70.a[0] = 0;
     g_7101850D70.a[1] = 0;
     g_7101850D70.b = 0;
-    RegisterExitHandler(F_7100DC783C, &g_7101850D70, &g_71017725E0);
+    DestroyAtExit(Destroy_7100DC783C, &g_7101850D70);
     g_7101850D88.a[0] = 0;
     g_7101850D88.a[1] = 0;
     g_7101850D88.b = 0;
-    RegisterExitHandler(NodeListCDtor, &g_7101850D88, &g_71017725E0);
+    DestroyAtExit(DestroyNodeList, &g_7101850D88);
     g_7101850DA0.str = "";
     g_7101850DA0.b = 0;
     g_7101850DA0.c = 0;
-    RegisterExitHandler(StringDtor, &g_7101850DA0, &g_71017725E0);
+    DestroyAtExit(DestroyString, &g_7101850DA0);
     g_7101850DB8.a = 0;
     g_7101850DB8.b = 0;
 }

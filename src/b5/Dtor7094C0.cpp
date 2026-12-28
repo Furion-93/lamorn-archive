@@ -1,19 +1,12 @@
 // Destructor of an object with five LocalArrays (one released through Free) and two heap buffers.
 // Names are guesses.
-#include "util/LocalArrayRelease.h"
-
-void Free(void* ptr);  // 0x7100002A38
+#include "b5/OwnedMembers.h"
 
 namespace b5 {
 
-struct OwnLocalArray7094C0 {
-    ~OwnLocalArray7094C0() { ReleaseLocalArray(mArray); }
-    LocalArray<u8> mArray;
-};
-
-// the same with the block going to the global Free
-struct FreeLocalArray7094C0 {
-    ~FreeLocalArray7094C0() {
+// a LocalArray whose block goes to the global Free
+struct FreedArray {
+    ~FreedArray() {
         void* data = mArray.mData;
         if (mArray.mLast == data)
             mArray.mLast = &mArray;
@@ -23,9 +16,9 @@ struct FreeLocalArray7094C0 {
     LocalArray<u8> mArray;
 };
 
-// a heap buffer freed through its owning heap
-struct HeapBuffer7094C0 {
-    ~HeapBuffer7094C0() {
+// b5::HeapPtr, but freed more often in the original's profile
+struct HeapBuffer {
+    ~HeapBuffer() {
         if (void* p = mData) {
             Allocator* owner = gHeapRegions.owners[((uintptr_t)p - gHeapRegions.base) >> 20];  // warm 100
             owner = owner ? owner : gDefaultAllocator;  // warm 100
@@ -39,26 +32,26 @@ struct HeapBuffer7094C0 {
 struct Obj7094C0 {
     ~Obj7094C0();  // 0x71007094C0
 
-    u8 unk00[0x40];
-    OwnLocalArray7094C0 m40;    // 0x40
-    u8 unk60[0x10];
-    OwnLocalArray7094C0 m70;    // 0x70
-    u8 unk90[0xC0];
-    HeapBuffer7094C0 m150;      // 0x150
-    u8 unk158[0x40];
-    HeapBuffer7094C0 m198;      // 0x198
-    u8 unk1A0[0x20];
-    FreeLocalArray7094C0 m1C0;  // 0x1C0
-    u8 unk1E0[0x58];
-    OwnLocalArray7094C0 m238;   // 0x238
+    u8 _00[0x40];
+    OwnedArray mUnk40;  // 0x40
+    u8 _60[0x10];
+    OwnedArray mUnk70;  // 0x70
+    u8 _90[0xC0];
+    HeapBuffer mUnk150;  // 0x150
+    u8 _158[0x40];
+    HeapBuffer mUnk198;  // 0x198
+    u8 _1A0[0x20];
+    FreedArray mUnk1C0;  // 0x1C0
+    u8 _1E0[0x58];
+    OwnedArray mUnk238;  // 0x238
 };
-static_assert(offsetof(Obj7094C0, m150) == 0x150);
-static_assert(offsetof(Obj7094C0, m198) == 0x198);
-static_assert(offsetof(Obj7094C0, m1C0) == 0x1C0);
-static_assert(offsetof(Obj7094C0, m238) == 0x238);
+OFFSET_ASSERT(Obj7094C0, mUnk150, 0x150);
+OFFSET_ASSERT(Obj7094C0, mUnk198, 0x198);
+OFFSET_ASSERT(Obj7094C0, mUnk1C0, 0x1C0);
+OFFSET_ASSERT(Obj7094C0, mUnk238, 0x238);
 
 // 0x71007094C0
 [[gnu::cold]] Obj7094C0::~Obj7094C0() {  // hot
-}  // inline ~OwnLocalArray7094C0 ~FreeLocalArray7094C0 ~HeapBuffer7094C0 ~HeapBuffer7094C0 ~OwnLocalArray7094C0 ~OwnLocalArray7094C0
+}  // inline ~OwnedArray ~FreedArray ~HeapBuffer ~HeapBuffer ~OwnedArray ~OwnedArray
 
 }  // namespace b5

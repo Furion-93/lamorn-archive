@@ -5,9 +5,9 @@
 // (warm 400 / 800) give the original registers.
 #include "shapes/ReserveSharedArena.h"
 
-void SharedArenaVecDtorBE52B0(u8* self) __asm__("Fn_7100BE52B0");
+void SharedArenaVecDtor(u8* self) __asm__("Fn_7100BE52B0");
 // 0x7100BE52B0
-void SharedArenaVecDtorBE52B0(u8* self) { // hot
+void SharedArenaVecDtor(u8* self) { // hot
     SharedArenaVec* v = (SharedArenaVec*)(self + 8);
     TSharedPtr<u8>* data = v->data;
     if (s32 n = v->count) {

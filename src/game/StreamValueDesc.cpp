@@ -1,17 +1,22 @@
-// Reads a small value descriptor from a stream: two longs, a type and a subtype byte, and for type /
-// subtype 5 an extra pair of longs each. Names are guesses.
+// Reads a key of a curve (CurveKey) from a stream: x, y and the modes of its two tangents; the tangents themselves are
+// only there for the mode 5, the others are computed later (CurveTangents.cpp). Names are guesses.
+#include "audio/Curve.h"
 #include "game/InputStream.h"
 
-struct StreamValueDesc {
-    u32 mId;         // 0x00
-    u32 mName;       // 0x04
-    u32 mType : 8;   // 0x08
-    u32 mSubType : 8;
-    u32 mLoaded : 1;
-    u32 mUnkBits : 15;
-    u32 mTypeArgs[2];     // 0x0C, type 5 only
-    u32 mSubTypeArgs[2];  // 0x14, subtype 5 only
+static constexpr u32 kTangentFromFile = 5;
+
+// CurveKey as the reader sees it: numbers as they are in the stream, the modes in bit fields of one word
+struct RawCurveKey {
+    u32 mX;                 // 0x00
+    u32 mY;                 // 0x04
+    u32 mInMode : 8;        // 0x08
+    u32 mOutMode : 8;
+    u32 mNeedsTangents : 1;
+    u32 mRest : 15;
+    u32 mIn[2];             // 0x0C
+    u32 mOut[2];            // 0x14
 };
+static_assert(sizeof(RawCurveKey) == sizeof(CurveKey));
 
 namespace {
 
@@ -46,31 +51,32 @@ inline u8 ReadByte(CInputStream* in) {
 
 }  // namespace
 
-void ReadStreamValueDesc(StreamValueDesc* out, CInputStream* in);  // 0x71001E3220
+void ReadCurveKey(RawCurveKey* key, CInputStream* in)
+    __asm__("_Z19ReadStreamValueDescP15StreamValueDescP12CInputStream");  // 0x71001E3220
 
 // 0x71001E3220
-void ReadStreamValueDesc(StreamValueDesc* out, CInputStream* in) {
-    out->mId = ReadLong(in);  // hot
-    out->mName = ReadLong(in);
-    out->mType = ReadByte(in);
-    u8 sub = ReadByte(in);
-    out->mTypeArgs[0] = 0;
-    out->mTypeArgs[1] = 0;
-    out->mSubTypeArgs[0] = 0;
-    out->mSubTypeArgs[1] = 0;
-    out->mSubType = sub;
-    out->mLoaded = 1;
-    if (out->mType == 5) {
-        u32 a = ReadLong(in);
-        u32 b = ReadLong(in);
-        out->mTypeArgs[0] = a;
-        out->mTypeArgs[1] = b;
+void ReadCurveKey(RawCurveKey* key, CInputStream* in) {
+    key->mX = ReadLong(in);  // hot
+    key->mY = ReadLong(in);
+    key->mInMode = ReadByte(in);
+    u8 outMode = ReadByte(in);
+    key->mIn[0] = 0;
+    key->mIn[1] = 0;
+    key->mOut[0] = 0;
+    key->mOut[1] = 0;
+    key->mOutMode = outMode;
+    key->mNeedsTangents = 1;
+    if (key->mInMode == kTangentFromFile) {
+        u32 x = ReadLong(in);
+        u32 y = ReadLong(in);
+        key->mIn[0] = x;
+        key->mIn[1] = y;
     }
-    if (out->mSubType == 5) {
-        u32 a = ReadLong(in);
-        u32 b = ReadLong(in);
-        out->mSubTypeArgs[0] = a;
-        out->mSubTypeArgs[1] = b;
+    if (key->mOutMode == kTangentFromFile) {
+        u32 x = ReadLong(in);
+        u32 y = ReadLong(in);
+        key->mOut[0] = x;
+        key->mOut[1] = y;
     }
 }
 

@@ -4,14 +4,14 @@
 
 void NotifyOwningHeap(void* ptr);  // 0x7100579E60
 
-struct PtrHandler579D80 {
+struct PtrHandler {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
     virtual void Handle(void* ptr);  // +0x18
 };
 
-struct QueryAllocator579D80 {
+struct QueryAllocator {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
@@ -24,17 +24,18 @@ struct QueryAllocator579D80 {
     virtual void Unk48();
     virtual void Unk50();
     virtual void Unk58();
-    virtual bool Query(u32 id, PtrHandler579D80** out);  // +0x60
+    virtual bool Query(u32 id, PtrHandler** out);  // +0x60
 };
 
-void NotifyAllocator579D80(void* ptr, QueryAllocator579D80* alloc);  // 0x7100579D80
+void NotifyAllocator(void* ptr, QueryAllocator* alloc)
+    __asm__("_Z21NotifyAllocator579D80PvP20QueryAllocator579D80");  // 0x7100579D80
 
 // m: the interface id goes through w8 into w1 and the vtable slot load comes first (as in NotifyOwningHeap)
 // 0x7100579D80
-void NotifyAllocator579D80(void* ptr, QueryAllocator579D80* alloc) {  // hot
+void NotifyAllocator(void* ptr, QueryAllocator* alloc) {  // hot
     if (!ptr)
         return;
-    PtrHandler579D80* handler = nullptr;
+    PtrHandler* handler = nullptr;
     if (alloc && alloc->Query(0x17, &handler)) {
         handler->Handle(ptr);
         return;

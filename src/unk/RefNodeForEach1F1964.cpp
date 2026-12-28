@@ -3,32 +3,33 @@
 // offsets. Names are guesses.
 #include "types.h"
 
-struct RefNode1F1964 {
+struct RefNode {
     virtual void _0();
     virtual void Destroy();  // vtable +0x08
     u8 _8[0x20];
     s32 mRefCount;           // 0x28
     u8 _2C[0xC];
-    RefNode1F1964* mNext;    // 0x38
+    RefNode* mNext;          // 0x38
 };
 
-typedef void (*NodeFn1F1964)(RefNode1F1964* node, void* arg);
+typedef void (*NodeFn)(RefNode* node, void* arg);
 
-struct ListOwner1F1964 {
+struct ListOwner {
     u8 _0[0x16];
     u16 mOffset;  // 0x16
 };
 
-void ForEachRefNode1F1964(ListOwner1F1964* o, NodeFn1F1964* fn, void* arg);  // 0x71001F1964
+void ForEachRefNode(ListOwner* o, NodeFn* fn, void* arg)
+    __asm__("_Z20ForEachRefNode1F1964P15ListOwner1F1964PPFvP13RefNode1F1964PvES3_");  // 0x71001F1964
 
 // 0x71001F1964
-void ForEachRefNode1F1964(ListOwner1F1964* o, NodeFn1F1964* fn, void* arg) {
+void ForEachRefNode(ListOwner* o, NodeFn* fn, void* arg) {
     u8* p = (u8*)o + o->mOffset;
     p += *(s16*)(p + 0x28);
-    RefNode1F1964* node = *(RefNode1F1964**)(p + 0x20);
+    RefNode* node = *(RefNode**)(p + 0x20);
 #pragma nounroll
     while (node) {  // hot
-        RefNode1F1964* cur = node;
+        RefNode* cur = node;
         __atomic_add_fetch(&cur->mRefCount, 1, __ATOMIC_SEQ_CST);
         if (*fn)
             (*fn)(cur, arg);

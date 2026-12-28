@@ -1,23 +1,12 @@
 // Property block loader (u16 count, then id, size, value; unknown ids are skipped), written by
 // tools/gen_props.py. Names are guesses.
-#include "stream/ReadHot.h"
-
-struct LooseDataScope;
-void Fn_ReadBool(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("_Z8ReadBoolPbP12CInputStream");
-void Fn_ReadIdGuid16D604(void* out, CInputStream& in) __asm__("_Z16ReadIdGuid16D604P12IdGuid16D604R12CInputStream");
-
-struct Blob1 {
-    u8 mData[1];
-};
-struct Blob20 {
-    u8 mData[20];
-};
+#include "stream/PropertyReaders.h"
 
 struct PropsC35570 {
-    u8 mPadUnk00[0x8];
-    Blob20 mUnk08;  // 0x08
-    Blob1 mUnk1C;  // 0x1C
-    Blob1 mUnk1D;  // 0x1D
+    u8 _00[0x8];
+    IdAndGuid mEnumSlot;   // 0x08
+    bool mSendOnInit;      // 0x1C
+    bool mSendOnActivate;  // 0x1D
 };
 
 void ReadPropsC35570(PropsC35570* p, CInputStream& in, const LooseDataScope& scope);
@@ -29,18 +18,18 @@ void ReadPropsC35570(PropsC35570* p, CInputStream& in, const LooseDataScope& sco
         u32 id = ReadLongHot(in);
         u16 size = ReadShortHot(in);
         switch (id) {
-        case 0x921813A9:
+        case 0x921813A9:  // f34edd1f.EnumSlot
             {
-                Blob20 tmp;
-                Fn_ReadIdGuid16D604(&tmp, in);
-                p->mUnk08 = tmp;
+                IdAndGuid tmp;
+                ReadIdAndGuid(&tmp, in);
+                p->mEnumSlot = tmp;
             }
             break;
-        case 0xEB6BBB0E:
-            Fn_ReadBool(&p->mUnk1C, in, scope);
+        case 0xEB6BBB0E:  // GlobalVariableReader.SendOnInit
+            ReadBool(&p->mSendOnInit, in, scope);
             break;
-        case 0x09F97CFC:
-            Fn_ReadBool(&p->mUnk1D, in, scope);
+        case 0x09F97CFC:  // GlobalVariableReader.SendOnActivate
+            ReadBool(&p->mSendOnActivate, in, scope);
             break;
         default:
             in.Skip(size);

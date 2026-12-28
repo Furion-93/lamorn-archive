@@ -7,17 +7,17 @@ struct ArrayBundle {
     u8 mRaw[0xB0];
 };
 
-struct PlainArray5D6D9C {
+struct PlainArray {
     s32 mCount;
     s32 mCapacity;
     void* mData;
 };
 
 struct ArrayBundleOwner5D6D9C {
-    ArrayBundle mBundle;          // 0x00
-    u64 mUnkB0;                   // 0xB0
-    PlainArray5D6D9C mArrayB8;    // 0xB8
-    PlainArray5D6D9C mArrayC8;    // 0xC8
+    ArrayBundle mBundle;  // 0x00
+    u64 mUnkB0;           // 0xB0
+    PlainArray mArrayB8;  // 0xB8
+    PlainArray mArrayC8;  // 0xC8
 
     ~ArrayBundleOwner5D6D9C();  // 0x71005D6D9C
 };

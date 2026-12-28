@@ -2,7 +2,7 @@
 // the array itself. Names are guesses.
 #include "util/Heap.h"
 
-struct FlaggedBuffer8E62B4 {
+struct FlaggedBuffer {
     bool mOwned;  // 0x00
     void* mData;  // 0x08
     u64 mSize;    // 0x10
@@ -10,8 +10,8 @@ struct FlaggedBuffer8E62B4 {
 
 struct FlaggedBufferArray8E62B4 {
     u8 _00[0x10];
-    s32 mCount;                     // 0x10
-    FlaggedBuffer8E62B4* mEntries;  // 0x18
+    s32 mCount;               // 0x10
+    FlaggedBuffer* mEntries;  // 0x18
 
     void Free();  // 0x71008E62B4
 };
@@ -21,10 +21,10 @@ struct FlaggedBufferArray8E62B4 {
 // entry check. Registers and spills inside the loop match.
 // 0x71008E62B4
 void FlaggedBufferArray8E62B4::Free() {
-    FlaggedBuffer8E62B4* entries = mEntries;  // hot 100000
+    FlaggedBuffer* entries = mEntries;  // hot 100000
     if (s64 n = mCount) {
 #pragma nounroll
-        for (FlaggedBuffer8E62B4 *p = entries, *end = entries + n; p != end; ++p) {  // count 10000
+        for (FlaggedBuffer *p = entries, *end = entries + n; p != end; ++p) {  // count 10000
             if (p->mOwned)  // count 10000
                 HeapFree(p->mData);  // cold
         }

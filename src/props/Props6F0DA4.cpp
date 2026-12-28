@@ -4,12 +4,12 @@
 #include "stream/ReadHot.h"
 
 AllocSize Fn_710081DE00(AllocSize* acc, CInputStream& in) __asm__("Fn_710081DE00");
-AllocSize Fn_MeasureProperties61AE10(CInputStream& in) __asm__("_Z23MeasureProperties61AE10R12CInputStream");
+AllocSize MeasureProperties61AE10(CInputStream& in) __asm__("_Z23MeasureProperties61AE10R12CInputStream");
 
-AllocSize Fn_71006F0DA4(CInputStream& in) __asm__("Fn_71006F0DA4");
+AllocSize MeasureProps6F0DA4(CInputStream& in) __asm__("Fn_71006F0DA4");
 
 // 0x71006F0DA4
-AllocSize Fn_71006F0DA4(CInputStream& in) {
+AllocSize MeasureProps6F0DA4(CInputStream& in) {
     AllocSize acc = {1, 0};
     AllocSize r;
     AllocSize sum;
@@ -19,7 +19,7 @@ AllocSize Fn_71006F0DA4(CInputStream& in) {
         u16 size = in.ReadShortInline();  // inline ReadShortInline
         switch (id) {
         case 0x1FB41B6B:
-            r = Fn_MeasureProperties61AE10(in);
+            r = MeasureProperties61AE10(in);
             sum.mAlign = acc.mAlign;
             if (r.mSize != 0) {
                 sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold

@@ -9,20 +9,20 @@ public:
 };
 }  // namespace movie
 
-struct MovieBufferBox778708 {
+struct MovieBufferBox {
     u8 unk00[0x10];
     movie::Buffer mBuffer;  // 0x10
 };
 
 struct MovieBufferHolder778708 {
-    MovieBufferBox778708* mBox;
+    MovieBufferBox* mBox;
 
     void Reset();  // 0x7100778708
 };
 
 // 0x7100778708
 void MovieBufferHolder778708::Reset() {
-    MovieBufferBox778708* box = mBox;
+    MovieBufferBox* box = mBox;
     if (!box)
         return;  // hot
     mBox = nullptr;  // warm 10

@@ -1,18 +1,18 @@
 // Copy of a record with two small float lists (count, then up to 8 values each). Names are guesses.
 #include "types.h"
 
-struct FloatList48E120 {
+struct FloatList {
     s32 mCount;
     f32 mValues[8];
 };
 
-struct FloatLists48E120 {
+struct FloatLists {
     s32 mId;
-    FloatList48E120 mA;  // 0x04
-    FloatList48E120 mB;  // 0x28
+    FloatList mA;  // 0x04
+    FloatList mB;  // 0x28
 };
 
-static inline void CopyList48E120(FloatList48E120* dst, const FloatList48E120* src) {
+static inline void CopyList(FloatList* dst, const FloatList* src) {
     dst->mCount = src->mCount;
     f32* d = dst->mValues;
     const f32* s = src->mValues;
@@ -21,11 +21,12 @@ static inline void CopyList48E120(FloatList48E120* dst, const FloatList48E120* s
         d[i] = s[i];
 }
 
-void CopyFloatLists48E120(FloatLists48E120* dst, const FloatLists48E120* src);  // 0x710048E120
+void CopyFloatLists(FloatLists* dst, const FloatLists* src)
+    __asm__("_Z20CopyFloatLists48E120P16FloatLists48E120PKS_");  // 0x710048E120
 
 // 0x710048E120
-void CopyFloatLists48E120(FloatLists48E120* dst, const FloatLists48E120* src) {
+void CopyFloatLists(FloatLists* dst, const FloatLists* src) {
     dst->mId = src->mId;
-    CopyList48E120(&dst->mA, &src->mA);
-    CopyList48E120(&dst->mB, &src->mB);
+    CopyList(&dst->mA, &src->mA);
+    CopyList(&dst->mB, &src->mB);
 }

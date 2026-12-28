@@ -11,18 +11,18 @@ struct Vec3_453080 {
 };
 typedef Vec3_453080 Vec3_650E90;
 
-struct Dir650BD0;
-f32 PitchOf(const Dir650BD0* dir);  // 0x7100650BD0
+struct Dir;
+f32 PitchOf(const Dir* dir) __asm__("_Z7PitchOfPK9Dir650BD0");  // 0x7100650BD0
 
-extern const f32 kSegmentEpsilon;                               // 0x71013BE960, 1e-28
-extern const f32 kVerticalLimit453080 __asm__("g_71013BE888");  // 0x71013BE888
-extern const f32 kRadToDeg453080 __asm__("g_71013BE4D4");       // 0x71013BE4D4, 57.2958
+extern const f32 kSegmentEpsilon;                         // 0x71013BE960, 1e-28
+extern const f32 kVerticalLimit __asm__("g_71013BE888");  // 0x71013BE888
+extern const f32 kRadToDeg __asm__("g_71013BE4D4");       // 0x71013BE4D4, 57.2958
 
-struct Mtx453080 {
+struct Mtx {
     f32 m[3][4];
 };
 
-f32 ClimbFactor453080(void* unused, const Mtx453080* mtx, const Vec3_453080* dir, const f32* limit)
+f32 ClimbFactor(void* unused, const Mtx* mtx, const Vec3_453080* dir, const f32* limit)
     __asm__("fn_7100453080");
 
 namespace {
@@ -55,20 +55,20 @@ inline Vec3_650E90 SafeNormalized(const Vec3_650E90& v) {
 
 // M: equiv EQUAL; the normalizations and the selects are scheduled differently
 // 0x7100453080
-f32 ClimbFactor453080(void* unused, const Mtx453080* mtx, const Vec3_453080* dir, const f32* limit) {
+f32 ClimbFactor(void* unused, const Mtx* mtx, const Vec3_453080* dir, const f32* limit) {
     f32 fx = mtx->m[0][2];
     f32 fy = mtx->m[1][2];
     f32 fz = mtx->m[2][2];
-    if (!(__builtin_fabsf(fy) < kVerticalLimit453080))
+    if (!(__builtin_fabsf(fy) < kVerticalLimit))
         return 0.0f;
     Vec3_453080 level = SafeNormalized({fx, 0.0f, fz});
     f32 d = dir->x * level.x + dir->y * level.y + dir->z * level.z;
     Vec3_453080 forward = SafeNormalized({fx, fy, fz});
-    f32 pitch = PitchOf((const Dir650BD0*)&forward);
+    f32 pitch = PitchOf((const Dir*)&forward);
     if ((d > 0.0f && pitch < 0.0f) || (d < 0.0f && pitch > 0.0f))
         d = 0.0f;
-    f32 a = *limit * kRadToDeg453080;
-    f32 p = pitch * kRadToDeg453080;
+    f32 a = *limit * kRadToDeg;
+    f32 p = pitch * kRadToDeg;
     a = -15.0f - a >= 0.0f ? -15.0f : a;  // the limit clamped into [-15, 0] degrees
     a = a - 0.0f >= 0.0f ? 0.0f : a;
     f32 scale = (a + 15.0f) / -15.0f + 1.0f;

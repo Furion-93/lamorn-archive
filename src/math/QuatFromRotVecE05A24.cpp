@@ -7,14 +7,14 @@ float sinf(float x);
 float cosf(float x);
 }
 
-struct QuatE05A24 {
+struct Quat {
     f32 w, x, y, z;
 };
 
-QuatE05A24 QuatFromRotVecE05A24(const AudioVec3* v);  // 0x7100E05A24
+Quat QuatFromRotVec(const AudioVec3* v) __asm__("_Z20QuatFromRotVecE05A24PK9AudioVec3");  // 0x7100E05A24
 
 // 0x7100E05A24
-QuatE05A24 QuatFromRotVecE05A24(const AudioVec3* v) {  // hot
+Quat QuatFromRotVec(const AudioVec3* v) {  // hot
     AudioVec3 a = *v;
     if (!IsFiniteF(a.x))
         return {1.0f, 0.0f, 0.0f, 0.0f};

@@ -79,16 +79,17 @@ Controller funktionieren über SDL, die Tasten liegen an den Positionen wie bei 
 
 Unter „PC-Einstellungen“, Anzeige, stehen auch das Bildformat (16:9, 21:9 oder wie das Fenster) sowie Größe und Deckkraft des HUDs.
 
-Auf der Seite „Spielmodus“ lassen sich die Gegenstände des Spiels vertauschen: einschalten, Seed würfeln oder eingeben, neu starten, neues Spiel
+Auf der Seite „Spielmodus“ lassen sich die Gegenstände des Spiels vertauschen: Randomizer einschalten, unter „Randomizer-Einstellungen“ Seed würfeln oder eingeben, neu starten, neues Spiel
 beginnen. Mit „Freie Reihenfolge“ kann auch Nötiges überall liegen, wo man schon hinkommt. Einzelheiten: [port/README.md](../port/README.md#randomizer).
 
 Auf derselben Seite schaltet **Freies Spiel** eine freiere Reihenfolge der Gebiete samt Schnellreise, Zielliste, Schuss nach Wahl und Kopfgeldern ein, nach „Jetzt neu starten“.
 **Wüstenhorden** (Aus, 10, 25, 50) lässt im Sol-Tal ohne Ende Gegner kommen, bis zu so viele gleichzeitig; das wirkt sofort und geht mit allen Spielarten.
-**Boss-Rush** bringt Samus voll ausgerüstet von Boss zu Boss, gegen die Uhr und mit Bestzeit: einschalten, neu starten, „Neues Spiel“ wählen. Darunter lässt sich jeder Boss einzeln ein- und ausschalten. Der Modus hat eigene Spielstände ([mehr](../port/README.md#boss-rush)).
+**Boss-Rush** bringt Samus voll ausgerüstet von Boss zu Boss, gegen die Uhr und mit Bestzeit: einschalten, neu starten, „Neues Spiel“ wählen. Unter „Boss-Rush-Einstellungen“ lässt sich jeder Boss einzeln ein- und ausschalten. Dort steht auch der „Zwischenraum“: ein ruhiger Raum zwischen zwei Bossen, in dem die Uhr steht und Samus sich für 20 Sekunden heilen kann. Licht, Farbe der Tür und Musik zeigen dort, wie nah das Ende ist und wer als Nächstes kommt. Neu starten geht auf der Karte im Pausenmenü mit dem rechten Stick (drücken). Der Modus hat eigene Spielstände ([mehr](../port/README.md#boss-rush)).
 Es geht nur eins der drei: Freies Spiel, Boss-Rush und Randomizer schalten einander aus. Einzelheiten: [port/README.md](../port/README.md#freies-spiel). Bei der Wahl des Spielstands steht in der Zeile, ob er mit „Freies Spiel“ oder dem Randomizer
 gespeichert wurde.
 
 **Wetter im Sol-Tal** (Seite Grafik, ab Werk aus) bringt wechselndes Wetter in die Wüste: Wolken, Staubdunst, Sandstürme und Gewitter. Im Original gibt es das nicht.
+**Tageszeit im Sol-Tal** (ebenda, ab Werk aus) bringt Abendrot, Nacht mit Sternen und Mond und Morgen; „Wechselnd“ lässt in 40 Minuten einen Tag vergehen.
 
 ## Paket mit Launcher (Windows und Linux)
 

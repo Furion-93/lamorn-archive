@@ -617,10 +617,10 @@ template <class R, class... A>
                                  offset.z * 10.0f + 2.0f);
         AimVec3 ray = Subtract(end, start);
         LinkQuery q;
-        q.mObjects = (u8*)world + 0x38;
+        q.mObjects = world->mObjectTable;
         q.mList = (LinkList*)(points->mLinkOwner + 0x40);
         q.mSelf = points;
-        q.mObjects2 = (u8*)world + 0x38;
+        q.mObjects2 = world->mObjectTable;
         q.mKind = gTargetPointLink;
         q.mUnk28 = 0;
         q.mType = kTargetableClass;

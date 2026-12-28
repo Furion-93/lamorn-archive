@@ -5,10 +5,10 @@
 
 void Fn_7100AC12D0(AllocSize* acc, CInputStream& in, u16 size) __asm__("Fn_7100AC12D0");
 
-AllocSize Fn_7100AC1228(CInputStream& in) __asm__("Fn_7100AC1228");
+AllocSize MeasurePropsAC1228(CInputStream& in) __asm__("Fn_7100AC1228");
 
 // 0x7100AC1228
-AllocSize Fn_7100AC1228(CInputStream& in) {  // hot 2
+AllocSize MeasurePropsAC1228(CInputStream& in) {  // hot 2
     AllocSize acc = {1, 0};
 #pragma nounroll
     for (s32 i = 0, n = in.ReadShort(); i < n; i++) {

@@ -3,7 +3,7 @@
 #include "game/AssetRef.h"
 #include "util/VectorInsert.h"
 
-struct EntryFBC360 {
+struct Entry {
     union {
         AssetRef mRef;  // 0x00
     };
@@ -11,10 +11,11 @@ struct EntryFBC360 {
     u8 mHas;     // 0x18
 };
 
-void MoveRangeFBC360(EntryFBC360* first, EntryFBC360* last, EntryFBC360* dst);  // 0x7100FBC360
+void MoveRange(Entry* first, Entry* last, Entry* dst)
+    __asm__("_Z15MoveRangeFBC360P11EntryFBC360S0_S0_");  // 0x7100FBC360
 
 // 0x7100FBC360
-void MoveRangeFBC360(EntryFBC360* first, EntryFBC360* last, EntryFBC360* dst) {
+void MoveRange(Entry* first, Entry* last, Entry* dst) {
 #pragma nounroll
     for (; first != last; ++first, ++dst) {
         dst->mHas = first->mHas;  // count 100000

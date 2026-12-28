@@ -3,12 +3,12 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-AllocSize Fn_MeasureSkipArrays3A6A28(CInputStream& in) __asm__("_Z23MeasureSkipArrays3A6A28R12CInputStream");
+AllocSize MeasureSkipArrays3A6A28(CInputStream& in) __asm__("_Z23MeasureSkipArrays3A6A28R12CInputStream");
 
-AllocSize Fn_71010E1754(CInputStream& in) __asm__("Fn_71010E1754");
+AllocSize MeasureProps10E1754(CInputStream& in) __asm__("Fn_71010E1754");
 
 // 0x71010E1754
-[[gnu::cold]] AllocSize Fn_71010E1754(CInputStream& in) {  // hot 1000
+[[gnu::cold]] AllocSize MeasureProps10E1754(CInputStream& in) {  // hot 1000
     AllocSize acc = {1, 0};
     AllocSize r;
 #pragma nounroll
@@ -17,10 +17,9 @@ AllocSize Fn_71010E1754(CInputStream& in) __asm__("Fn_71010E1754");
         u16 size = in.ReadShort();  // count 2000
         switch (id) {  // count 2000
         case 0x89C673B6:
-            r = Fn_MeasureSkipArrays3A6A28(in);
+            r = MeasureSkipArrays3A6A28(in);
             if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+                acc.Add(r);  // fold  // cold
             }
             break;
         default:

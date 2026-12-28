@@ -4,17 +4,17 @@
 #include "util/Heap.h"
 #include "util/Opaque.h"
 
-extern RefCounted gNullResource10C5C70 __asm__("g_7101825338");  // 0x7101825338
+extern RefCounted gNullBlock __asm__("g_7101825338");  // 0x7101825338
 
-struct InitObj10C5C70 {
+struct InitObj {
     void* mVtbl;  // 0x00
     u64 mValue;  // 0x08
 };
 
-struct InitBlock10C5C70 {
+struct InitBlock {
     void* mVtbl;  // 0x00
     s32 mRefCount;  // 0x08
-    InitObj10C5C70 mObj;  // 0x10
+    InitObj mObj;  // 0x10
 };
 
 extern u8 g_71017EC210[];  // 0x71017EC210, block vtable (+0x10)
@@ -26,8 +26,8 @@ extern u8 g_71017EC240[];  // 0x71017EC240
 void Fill11CCD80(u8* src, u64* obj) __asm__("Fn_71011CCD80");
 
 template <u8* BlockVtbl, u8* ObjVtbl, void (*Fill)(u8*, u64*)>
-[[gnu::always_inline]] inline TSharedPtr<InitObj10C5C70> MakeSharedInit(u8* src) {
-    InitBlock10C5C70* block = (InitBlock10C5C70*)operator new(0x20, "NA(0)", nullptr);
+[[gnu::always_inline]] inline TSharedPtr<InitObj> MakeSharedInit(u8* src) {
+    InitBlock* block = (InitBlock*)operator new(0x20, "NA(0)", nullptr);
     block->mRefCount = 1;
     block->mVtbl = BlockVtbl;
     block->mObj.mValue = 0;
@@ -35,10 +35,10 @@ template <u8* BlockVtbl, u8* ObjVtbl, void (*Fill)(u8*, u64*)>
     RefCounted* owner = (RefCounted*)block;
     Fill(src + 8, &block->mObj.mValue);
     owner->AddRef();
-    TSharedPtr<InitObj10C5C70> r(&block->mObj, owner, TSharedPtr<InitObj10C5C70>::AdoptTag{});
+    TSharedPtr<InitObj> r(&block->mObj, owner, TSharedPtr<InitObj>::AdoptTag{});
     {
         asm("" ::: "memory");
-        RefCounted* null = Opaque(&gNullResource10C5C70);
+        RefCounted* null = Opaque(&gNullBlock);
         null->AddRef();
         asm("" : "+r"(null));
         if (__atomic_sub_fetch(&null->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
@@ -49,15 +49,15 @@ template <u8* BlockVtbl, u8* ObjVtbl, void (*Fill)(u8*, u64*)>
     return r;
 }
 
-TSharedPtr<InitObj10C5C70> MakeSharedInit10C5C70(u8* src);  // 0x71010C5C70
-TSharedPtr<InitObj10C5C70> MakeSharedInit10C6200(u8* src);  // 0x71010C6200
+TSharedPtr<InitObj> MakeSharedInit10C5C70(u8* src) __asm__("_Z21MakeSharedInit10C5C70Ph");  // 0x71010C5C70
+TSharedPtr<InitObj> MakeSharedInit10C6200(u8* src) __asm__("_Z21MakeSharedInit10C6200Ph");  // 0x71010C6200
 
 // 0x71010C5C70
-TSharedPtr<InitObj10C5C70> MakeSharedInit10C5C70(u8* src) {  // hot
+TSharedPtr<InitObj> MakeSharedInit10C5C70(u8* src) {  // hot
     return MakeSharedInit<g_71017EC210, g_71017EC170, Fill11CCD80>(src);  // inline MakeSharedInit
 }
 
 // 0x71010C6200
-TSharedPtr<InitObj10C5C70> MakeSharedInit10C6200(u8* src) {  // hot
+TSharedPtr<InitObj> MakeSharedInit10C6200(u8* src) {  // hot
     return MakeSharedInit<g_71017EC2E0, g_71017EC240, Fill11CCD80>(src);  // inline MakeSharedInit
 }

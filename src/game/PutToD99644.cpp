@@ -6,16 +6,17 @@
 NOCAPTURE void WriteD99644(COutputStream* out, const void* src, u64 size) __asm__("_ZN13COutputStream5WriteEPKvm");
 void PutToD699C4(const void* rec, COutputStream* out) __asm__("Fn_7100D699C4");  // 0x7100D699C4
 
-struct RecD99644 {
+struct Rec {
     u32 mValue;     // 0x00
     u32 mPad04;
     u8 mRest[8];    // 0x08, written by Fn_7100D699C4
 };
 
-void PutToD99644(const RecD99644* r, COutputStream* out);  // 0x7100D99644
+void PutToD99644(const Rec* r, COutputStream* out)
+    __asm__("_Z11PutToD99644PK9RecD99644P13COutputStream");  // 0x7100D99644
 
 // 0x7100D99644
-void PutToD99644(const RecD99644* r, COutputStream* out) {
+void PutToD99644(const Rec* r, COutputStream* out) {
     u32 a = r->mValue;
     u32 va;
     if (out->mNativeOrder != 0)

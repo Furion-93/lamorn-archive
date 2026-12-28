@@ -13,94 +13,94 @@ inline void* operator new(size_t, void* where) noexcept {
     return where;
 }
 
-class Owned574734 {
+class Owned {
 public:
     virtual void V00();
     virtual void Delete();  // +0x08
 };
 
-struct OwnerRecord574734 {
+struct OwnerRecord {
     DecomposedTransform mBlocks[3];  // 0x00
     u32 mId;                         // 0x78
     u8 pad7C[4];
-    Owned574734* mOwned;             // 0x80
+    Owned* mOwned;                   // 0x80
     u8 mFlags[3];                    // 0x88
     u8 pad8B[5];
 };
-static_assert(sizeof(OwnerRecord574734) == 0x90);
+static_assert(sizeof(OwnerRecord) == 0x90);
 
 
-struct RecordVec574734 {
-    s32 mCount;                  // 0x00
-    s32 mCapacity;               // 0x04
-    OwnerRecord574734* mData;    // 0x08
+struct RecordVec {
+    s32 mCount;          // 0x00
+    s32 mCapacity;       // 0x04
+    OwnerRecord* mData;  // 0x08
 };
 
-struct Records574734 {
-    s32 mCount;                           // 0x000
-    u8 mOnHeap;                           // 0x004
+struct Records {
+    s32 mCount;              // 0x000
+    u8 mOnHeap;              // 0x004
     u8 pad005[3];
-    s32 mInlineCount;                     // 0x008
+    s32 mInlineCount;        // 0x008
     u8 pad00C[4];
-    OwnerRecord574734 mInline[5];         // 0x010
-    RecordVec574734 mHeap;                // 0x2E0
-    OwnerRecord574734* mItems;            // 0x2F0
+    OwnerRecord mInline[5];  // 0x010
+    RecordVec mHeap;         // 0x2E0
+    OwnerRecord* mItems;     // 0x2F0
 
     void Reserve(u64 count) __asm__("_ZN24HybridOwnerRecords0894907ReserveEm");  // 0x7100089490
 };
 
-void ReserveOwnerRecords574734(RecordVec574734* vec, u64 cap)
+void ReserveOwnerRecords(RecordVec* vec, u64 cap)
     __asm__("_Z19ReserveOwnerRecordsP12PolicyVectorI13OwnerRecord9025HeapUncheckedInlinePolicyEm");  // 0x7100089BB4
-void PushRecord08930C(Records574734* records, OwnerRecord574734* rec) __asm__("Fn_710008930C");  // 0x710008930C
-void MoveRecord574B10(OwnerRecord574734* dst, OwnerRecord574734* src) __asm__("Fn_7100574B10");  // 0x7100574B10
+void PushRecord(Records* records, OwnerRecord* rec) __asm__("Fn_710008930C");  // 0x710008930C
+void MoveRecord(OwnerRecord* dst, OwnerRecord* src) __asm__("Fn_7100574B10");  // 0x7100574B10
 
-struct Listener574734;
-struct Parent574734 {
+struct Listener;
+struct Parent {
     Matrix34 mMatrix;  // 0x00
     f32 mScale[3];     // 0x30
 };
 
-struct Object574734 {
+struct Object {
     u8 pad000[0x18];
-    u32 mId;                     // 0x018
+    u32 mId;             // 0x018
     u8 pad01C[0x1C];
-    Parent574734* mParent;       // 0x038
+    Parent* mParent;     // 0x038
     u8 pad040[0x138 - 0x40];
-    f32 mRows[3][4];             // 0x138 (not 16-aligned)
-    f32 mScale[3];               // 0x168
+    f32 mRows[3][4];     // 0x138 (not 16-aligned)
+    f32 mScale[3];       // 0x168
     u8 pad174[0x1C];
-    Listener574734* mHead;       // 0x190
-    Listener574734* mTail;       // 0x198
-    u64 mListenerCount;          // 0x1A0
+    Listener* mHead;     // 0x190
+    Listener* mTail;     // 0x198
+    u64 mListenerCount;  // 0x1A0
 };
 
-static_assert(__builtin_offsetof(Object574734, mHead) == 0x190, "head");
+static_assert(__builtin_offsetof(Object, mHead) == 0x190, "head");
 
-struct Listener574734 {
-    const void* mVtable;          // 0x00
-    Listener574734* mPrev;        // 0x08
-    Listener574734* mNext;        // 0x10
-    void* mOwner;                 // 0x18
-    void* mCallback;              // 0x20
-    u64 m28;                      // 0x28
-    u64 m30;                      // 0x30
-    Listener574734** mList;       // 0x38
+struct Listener {
+    const void* mVtable;  // 0x00
+    Listener* mPrev;      // 0x08
+    Listener* mNext;      // 0x10
+    void* mOwner;         // 0x18
+    void* mCallback;      // 0x20
+    u64 m28;              // 0x28
+    u64 m30;              // 0x30
+    Listener** mList;     // 0x38
 };
 
-extern const u8 gListenerVtable574734[] __asm__("g_71017C4050");  // 0x71017C4050
-void Callback574734() __asm__("Fn_7100BEA710");                    // 0x7100BEA710
-Object574734* FindObject0895C0(u32 id, u32 a1, u32 mode) __asm__("Fn_71000895C0");  // 0x71000895C0
+extern const u8 gListenerVtable[] __asm__("g_71017C4050");  // 0x71017C4050
+void Callback() __asm__("Fn_7100BEA710");                    // 0x7100BEA710
+Object* FindObject(u32 id, u32 a1, u32 mode) __asm__("Fn_71000895C0");  // 0x71000895C0
 
-struct Rows574734 {
+struct Rows {
     float32x4_t r[3];
 };
 
 // the object's matrix with its first three columns scaled
-static inline Rows574734 ScaledRows574734(const Object574734* o) {
+static inline Rows ScaledRows(const Object* o) {
     float32x4_t sx = vsetq_lane_f32(o->mScale[0], vdupq_n_f32(0), 0);
     float32x4_t sy = vsetq_lane_f32(o->mScale[1], vdupq_n_f32(0), 1);
     float32x4_t sz = vsetq_lane_f32(o->mScale[2], vdupq_n_f32(0), 2);
-    Rows574734 out;
+    Rows out;
     for (int i = 0; i < 3; i++) {
         float32x4_t m = vld1q_f32(o->mRows[i]);
         float32x4_t t = vmulq_laneq_f32(sx, m, 0);
@@ -112,7 +112,7 @@ static inline Rows574734 ScaledRows574734(const Object574734* o) {
     return out;
 }
 
-static inline Matrix34 ScaledParent574734(const Parent574734* p) {
+static inline Matrix34 ScaledParent(const Parent* p) {
     Matrix34 m;
     for (int r = 0; r < 3; r++) {
         for (int c = 0; c < 3; c++)
@@ -122,42 +122,43 @@ static inline Matrix34 ScaledParent574734(const Parent574734* p) {
     return m;
 }
 
-static inline void FillRecord574734(OwnerRecord574734* rec, const Rows574734& own, const Matrix34& parent,
-                                    Listener574734* node, u32 id) {
+static inline void FillRecord(OwnerRecord* rec, const Rows& own, const Matrix34& parent,
+                              Listener* node, u32 id) {
     new (&rec->mBlocks[0]) DecomposedTransform(DecomposeTransform((const Matrix34*)&own));
     new (&rec->mBlocks[1]) DecomposedTransform(DecomposeTransform(&parent));
     new (&rec->mBlocks[2]) DecomposedTransform(DecomposeTransform(&parent));
 }
 
-OwnerRecord574734* AddOwnerRecord574734(void* owner, u32 a1, u32 mode, const u32* id, Records574734* records,
-                                        Records574734* previous);  // 0x7100574734
+OwnerRecord* AddOwnerRecord(void* owner, u32 a1, u32 mode, const u32* id, Records* records,
+                            Records* previous)
+    __asm__("_Z20AddOwnerRecord574734PvjjPKjP13Records574734S3_");  // 0x7100574734
 
 // 0x7100574734
-OwnerRecord574734* AddOwnerRecord574734(void* owner, u32 a1, u32 mode, const u32* id, Records574734* records,
-                                        Records574734* previous) {
+OwnerRecord* AddOwnerRecord(void* owner, u32 a1, u32 mode, const u32* id, Records* records,
+                            Records* previous) {
     if (mode == 1 && previous) {
-        OwnerRecord574734* items = previous->mItems;
-        OwnerRecord574734* end = items + previous->mCount;
-        OwnerRecord574734* it = items;
+        OwnerRecord* items = previous->mItems;
+        OwnerRecord* end = items + previous->mCount;
+        OwnerRecord* it = items;
         while (it != end && it->mId != *id)
             it++;
         if (it != previous->mItems + previous->mCount) {
-            PushRecord08930C(records, it);
-            OwnerRecord574734* last = previous->mItems + previous->mCount;
+            PushRecord(records, it);
+            OwnerRecord* last = previous->mItems + previous->mCount;
             if (it != last) {
                 if (it + 1 != last)
-                    MoveRecord574B10(it, last - 1);
+                    MoveRecord(it, last - 1);
                 previous->mCount--;
                 if (!previous->mOnHeap) {
                     s32 n = previous->mInlineCount;
-                    if (Owned574734* p = previous->mInline[n - 1].mOwned) {
+                    if (Owned* p = previous->mInline[n - 1].mOwned) {
                         previous->mInline[n - 1].mOwned = nullptr;
                         p->Delete();
                     }
                     previous->mInlineCount--;
                 } else {
                     s32 n = previous->mHeap.mCount;
-                    if (Owned574734* p = previous->mHeap.mData[n - 1].mOwned) {
+                    if (Owned* p = previous->mHeap.mData[n - 1].mOwned) {
                         previous->mHeap.mData[n - 1].mOwned = nullptr;
                         p->Delete();
                     }
@@ -167,21 +168,21 @@ OwnerRecord574734* AddOwnerRecord574734(void* owner, u32 a1, u32 mode, const u32
             return &records->mItems[records->mCount - 1];
         }
     }
-    Object574734* obj = FindObject0895C0(*id, a1, mode);
+    Object* obj = FindObject(*id, a1, mode);
     if (!obj)
         return nullptr;
-    Rows574734 own = ScaledRows574734(obj);
-    Matrix34 parent = ScaledParent574734(obj->mParent);
-    Listener574734* node = (Listener574734*)operator new(sizeof(Listener574734), "NA(0)", nullptr);
-    node->mVtable = gListenerVtable574734;
+    Rows own = ScaledRows(obj);
+    Matrix34 parent = ScaledParent(obj->mParent);
+    Listener* node = (Listener*)operator new(sizeof(Listener), "NA(0)", nullptr);
+    node->mVtable = gListenerVtable;
     node->mPrev = nullptr;
     node->mNext = nullptr;
     node->mOwner = owner;
-    node->mCallback = (void*)&Callback574734;
+    node->mCallback = (void*)&Callback;
     node->m28 = 0;
     node->m30 = 0;
     node->mList = &obj->mHead;
-    Listener574734* tail = obj->mTail;
+    Listener* tail = obj->mTail;
     node->mPrev = tail;
     node->mNext = nullptr;
     if (tail)
@@ -192,27 +193,27 @@ OwnerRecord574734* AddOwnerRecord574734(void* owner, u32 a1, u32 mode, const u32
     if (obj->mTail == tail)
         obj->mTail = node;
     records->Reserve(records->mCount + 1);
-    OwnerRecord574734* rec;
+    OwnerRecord* rec;
     if (!records->mOnHeap) {
         rec = &records->mInline[records->mInlineCount];
-        FillRecord574734(rec, own, parent, node, obj->mId);
+        FillRecord(rec, own, parent, node, obj->mId);
         rec->mFlags[0] = 0;
         rec->mFlags[1] = 0;
         rec->mFlags[2] = 0;
-        rec->mOwned = (Owned574734*)node;
+        rec->mOwned = (Owned*)node;
         rec->mId = obj->mId;
         records->mInlineCount++;
     } else {
         s32 n = records->mHeap.mCount;
         if (n >= records->mHeap.mCapacity) {
             s32 cap = records->mHeap.mCapacity;
-            ReserveOwnerRecords574734(&records->mHeap, cap == 0 ? 4 : cap * 2);
+            ReserveOwnerRecords(&records->mHeap, cap == 0 ? 4 : cap * 2);
             n = records->mHeap.mCount;
         }
         records->mHeap.mCount = n + 1;
         rec = &records->mHeap.mData[n];
-        FillRecord574734(rec, own, parent, node, obj->mId);
-        rec->mOwned = (Owned574734*)node;
+        FillRecord(rec, own, parent, node, obj->mId);
+        rec->mOwned = (Owned*)node;
         rec->mFlags[0] = 0;
         rec->mFlags[1] = 0;
         rec->mFlags[2] = 0;

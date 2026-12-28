@@ -35,7 +35,7 @@ struct WorldPart7D6F8C {
     // null when it is not alive
     [[gnu::always_inline]] EntityInfo* FindEntity(u32 handle) const {
         EntityInfo* component = mHandles[handle & 0x1FFFF].mEntity;
-        if (!component || component->id != handle || (component->_1C[0] & 6) != 2)
+        if (!component || component->id != handle || (component->flags & 6) != 2)
             return nullptr;
         return component->self;
     }

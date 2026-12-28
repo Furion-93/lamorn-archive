@@ -10,7 +10,7 @@ struct VecA212B0 {
     u32* mData;     // 0x08
 };
 
-void InitZeroedA212B0(VecA212B0* v, s64 n);  // 0x7100A212B0
+void InitZeroedA212B0(VecA212B0* v, s64 n) __asm__("_Z16InitZeroedA212B0P9VecA212B0l");  // 0x7100A212B0
 
 // M: the original masks the allocation size to 34 bits (no known-positive count); x20/x21 swapped
 // 0x7100A212B0
@@ -34,7 +34,7 @@ struct Vec5F72A4 {
 
 void InitZeroed5F72A4(Vec5F72A4* v, s64 n) __asm__("Fn_71005F72A4");
 
-// M: the allocation size is masked to 34 bits here (35 in the original, see InitZeroedA212B0)
+// M: the allocation size is masked to 34 bits here (35 in the original, see InitZeroed)
 // 0x71005F72A4
 void InitZeroed5F72A4(Vec5F72A4* v, s64 n) {
     v->mData = nullptr;

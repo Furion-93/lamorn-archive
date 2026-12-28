@@ -3,10 +3,10 @@
 #include "game/AssetRef.h"
 #include "util/Heap.h"
 
-void UnlockAssetRef85CCF0(AssetRef* ref);  // 0x710085CCF0
+void UnlockAssetRef(AssetRef* ref) __asm__("_Z20UnlockAssetRef85CCF0P8AssetRef");  // 0x710085CCF0
 
 // 0x710085CCF0
-void UnlockAssetRef85CCF0(AssetRef* ref) {  // hot
+void UnlockAssetRef(AssetRef* ref) {  // hot
     if (!ref->mLocked)
         return;
     AssetObject* asset = ref->mObj;

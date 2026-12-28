@@ -6,15 +6,15 @@
 #include "util/Heap.h"
 #include "world/Spawner.h"
 
-struct World062890;
-struct Handle062890 {
+struct World;
+struct Handle {
     u32 mValue;
 };
 // the entity of a component, or the one that stands for it
 struct LinkedPlace : MatrixOwner {
     bool IsActive() const { return (*((const u8*)this + 0x1C) & 0xF8) == 0xD8; }
 };
-LinkedPlace* ResolveParamObject062890(Handle062890 handle, World062890* world)
+LinkedPlace* ResolveParamObject(Handle handle, World* world)
     __asm__("_Z24ResolveParamObject06289012Handle062890P11World062890");
 
 void PutOnGround(EntityWorld* world, AudioVec3* pos) __asm__("Fn_71002DB3D0");  // 0x71002DB3D0
@@ -62,12 +62,12 @@ void Settle(EntityWorld* world, AudioVec3* pos, void* source, f32 distance)
 // 0x71002E0CA4
 void PickPlaces(Spawner* self, EntityWorld* world, const EntityPlace* source, s32 count, PlaceList* out) {
     EntityHandles linked;  // hot
-    CollectLinkedEntities((CEntityComponent*)self, (u8*)world + 0x38, Spawner::kLinkPlaces, &linked);
+    CollectLinkedEntities((CEntityComponent*)self, world->mObjectTable, Spawner::kLinkPlaces, &linked);
     PlaceListInline places;
     places.Reserve(linked.mCount > count ? linked.mCount : count);  // inline Reserve
     if (linked.mCount != 0) {
         for (u32 *handle = linked.mData, *end = linked.mData + linked.mCount; handle != end; handle++) {
-            LinkedPlace* place = ResolveParamObject062890(Handle062890{*handle}, (World062890*)world);
+            LinkedPlace* place = ResolveParamObject(Handle{*handle}, (World*)world);
             if (place && place->IsActive())
                 places.Push(&place->mState->mMatrix);  // inline Push
         }

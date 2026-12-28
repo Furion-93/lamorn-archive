@@ -32,7 +32,7 @@ struct SlotEntry6AD6B0 {
 };
 
 struct OptionalSlotEntry6AD6B0;
-void AssignSlotEntry6AD7E0(OptionalSlotEntry6AD6B0* self, SlotEntry6AD6B0* v) __asm__("Fn_71006AD7E0");
+void AssignSlotEntry(OptionalSlotEntry6AD6B0* self, SlotEntry6AD6B0* v) __asm__("Fn_71006AD7E0");
 
 inline void* operator new(size_t, void* p) noexcept {
     return p;
@@ -50,7 +50,7 @@ struct OptionalSlotEntry6AD6B0 {
 // 0x71006AD6B0
 OptionalSlotEntry6AD6B0& OptionalSlotEntry6AD6B0::Set(SlotEntry6AD6B0* v) {  // hot 100000
     if (mHas) {
-        AssignSlotEntry6AD7E0(this, v);  // cold
+        AssignSlotEntry(this, v);  // cold
     } else {
         // the move constructor, written out so the markers apply
         mValue.mSlots = v->mSlots;

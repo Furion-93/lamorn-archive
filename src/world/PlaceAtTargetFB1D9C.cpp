@@ -19,7 +19,7 @@ extern const f32 kDegToRad __asm__("g_71013BEF24");     // 0x71013BEF24
 
 // by its type or by its slope
 bool IsFloor(const phys::Surface* surface, const AudioVec3* normal)
-    __asm__("_Z22PassesThreshold8CDD40PKjPK11Value8CDD40");  // 0x71008CDD40
+    __asm__("_Z21PassesThreshold8CDD40PKjPK11Value8CDD40");  // 0x71008CDD40
 
 struct Dir2 {
     f32 x, y;
@@ -121,7 +121,7 @@ bool IsFarFromOthers(PlaceSearch* self, EntityWorld* world, phys::Body* body, co
     __asm__("Fn_7100FB33B0");
 bool IsFree(PlaceSearch* self, EntityWorld* world, phys::Body* body, const Matrix34* at) __asm__("Fn_7100FB3454");
 
-[[gnu::always_inline]] static inline void* GetTable(EntityWorld* world) { return (u8*)world + 0x38; }
+[[gnu::always_inline]] static inline void* GetTable(EntityWorld* world) { return world->mObjectTable; }
 
 // the active entity of the next place in the list, null when it has none
 [[gnu::always_inline]] static inline EntityBase* GetNextPlace(PlaceSearch* self, EntityWorld* world) {
@@ -153,7 +153,7 @@ bool IsFree(PlaceSearch* self, EntityWorld* world, phys::Body* body, const Matri
 }
 
 [[gnu::always_inline]] static inline AudioVec3 GetPlayerPos(EntityWorld* world) {
-    CEntityComponent* player = *(CEntityComponent**)((u8*)world + 0x6F0268);
+    CEntityComponent* player = (CEntityComponent*)world->mPlayer;
     const MatrixOwner* entity = (const MatrixOwner*)player->mEntity;
     return entity ? *(const AudioVec3*)entity->mState->mTranslation : kZero;
 }

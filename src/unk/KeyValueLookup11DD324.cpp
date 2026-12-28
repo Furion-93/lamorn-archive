@@ -3,22 +3,23 @@
 #include "types.h"
 #include "util/Opaque.h"
 
-extern const u32 kDefaultValue11DD324 __asm__("g_71013CE3C0");
+extern const u32 kDefaultValue __asm__("g_71013CE3C0");
 
-struct KeyValueLists11DD324 {
+struct KeyValueLists {
     s32 mKeyCount;       // 0x00
     const u32* mKeys;    // 0x08
     u8 mUnk10[8];
     const u32* mValues;  // 0x18
 };
 
-u32 LookupValue11DD324(const KeyValueLists11DD324* lists, const u32* key);  // 0x71011DD324
+u32 LookupValue(const KeyValueLists* lists, const u32* key)
+    __asm__("_Z18LookupValue11DD324PK20KeyValueLists11DD324PKj");  // 0x71011DD324
 
 // 0x71011DD324
-u32 LookupValue11DD324(const KeyValueLists11DD324* lists, const u32* key) {
+u32 LookupValue(const KeyValueLists* lists, const u32* key) {
     s64 n = lists->mKeyCount;
     if (n == 0)
-        return kDefaultValue11DD324;
+        return kDefaultValue;
     u32 k = *key;
     const u32* found = nullptr;
     for (s64 off = 0; n != 0; off += 4, --n) {
@@ -28,5 +29,5 @@ u32 LookupValue11DD324(const KeyValueLists11DD324* lists, const u32* key) {
             break;
         }
     }
-    return *(found ? found : &kDefaultValue11DD324);
+    return *(found ? found : &kDefaultValue);
 }

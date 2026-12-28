@@ -3,7 +3,7 @@
 #include "game/EntityWorld.h"
 #include "unk/ParamSet.h"
 
-EntityBase* CastEntityB32CAC(EntityBase* e) __asm__("Fn_7100B32CAC");
+EntityBase* CastEntity(EntityBase* e) __asm__("Fn_7100B32CAC");
 
 EntityBase* ParamCastEntityB32BF0(const ParamSet* params, EntityWorld* world);  // 0x7100B32BF0
 
@@ -14,6 +14,6 @@ EntityBase* ParamCastEntityB32BF0(const ParamSet* params, EntityWorld* world) { 
         return nullptr;  // count 1000
     EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;  // count 10
     if (!e || e->mHandle != handle || (e->mFlags & 6) != 2)  // count 10
-        return CastEntityB32CAC(nullptr);  // cold
-    return CastEntityB32CAC(e);  // count 10
+        return CastEntity(nullptr);  // cold
+    return CastEntity(e);  // count 10
 }

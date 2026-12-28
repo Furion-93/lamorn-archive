@@ -2,17 +2,17 @@
 #include "util/Opaque.h"
 #include "util/String.h"
 
-struct HashedCStr6D7B60 {
+struct HashedCStr {
     String mString;  // 0x00
     u32 mHash;       // 0x18
 };
 
-HashedCStr6D7B60 MakeHashedCStr6D7B60(const char* str);  // 0x71006D7B60
+HashedCStr MakeHashedCStr(const char* str) __asm__("_Z20MakeHashedCStr6D7B60PKc");  // 0x71006D7B60
 
 // m: the loops are shaped differently (counter form) and the length is masked with and 0xffffffff
 // 0x71006D7B60
-HashedCStr6D7B60 MakeHashedCStr6D7B60(const char* str) {
-    HashedCStr6D7B60 h;
+HashedCStr MakeHashedCStr(const char* str) {
+    HashedCStr h;
     u64 i = 0;
     char c;
     do {

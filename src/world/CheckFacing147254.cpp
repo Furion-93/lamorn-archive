@@ -5,15 +5,15 @@
 // 0x6F0924 is copied to +0x130. Names are guesses.
 #include "types.h"
 
-extern const f32 kAngleLimit147254 __asm__("g_71013BE798");  // 0x71013BE798, 0.0872665 (5 degrees)
-extern const f32 kCosSqLimit147254 __asm__("g_71013BE4DC");  // 0x71013BE4DC, 0.9698474
+extern const f32 kAngleLimit __asm__("g_71013BE798");  // 0x71013BE798, 0.0872665 (5 degrees)
+extern const f32 kCosSqLimit __asm__("g_71013BE4DC");  // 0x71013BE4DC, 0.9698474
 
-struct Link147254 {
+struct Link {
     u8 _00[0x18];
     u32 mHandle;  // 0x18
 };
 
-struct World147254 {
+struct World {
     u8 _000000[0x570160];
     struct {
         u8* mObject;
@@ -21,7 +21,7 @@ struct World147254 {
     } mSlots[0x20000];  // 0x570160
 };
 
-struct Self147254 {
+struct Self {
     u8 _000[8];
     u32 mHandle;  // 0x08
     u8 _00C[0x120 - 0xC];
@@ -30,16 +30,16 @@ struct Self147254 {
     f32 mOffset[3];  // 0x124
     u32 mValue;      // 0x130
     u8 _134[0x188 - 0x134];
-    Link147254* mLinkA;  // 0x188
-    Link147254* mLinkB;  // 0x190
+    Link* mLinkA;  // 0x188
+    Link* mLinkB;  // 0x190
 };
 
 static inline f32 F147254(const void* p, u32 off) { return *(const f32*)((const u8*)p + off); }
 
-void CheckFacing147254(Self147254* self, World147254* world) __asm__("fn_7100147254");
+void CheckFacing(Self* self, World* world) __asm__("fn_7100147254");
 
 // 0x7100147254
-void CheckFacing147254(Self147254* self, World147254* world) {
+void CheckFacing(Self* self, World* world) {
     if (self->mEnabled) {
         const u32* hp;
         if (self->mLinkA)
@@ -53,9 +53,9 @@ void CheckFacing147254(Self147254* self, World147254* world) {
         self->mOffset[0] = dx;
         self->mOffset[1] = dy;
         self->mOffset[2] = dz;
-        if (!(__builtin_fabsf(F147254(o, 0x394) - F147254(self, 0x108)) >= kAngleLimit147254) &&
+        if (!(__builtin_fabsf(F147254(o, 0x394) - F147254(self, 0x108)) >= kAngleLimit) &&
             !(dx * dx + dy * dy + dz * dz >= 100.0f)) {
-            f32 k = kCosSqLimit147254;
+            f32 k = kCosSqLimit;
             f32 oy = F147254(o, 0x37C), sy = F147254(self, 0xF0);
             f32 a = F147254(o, 0x36C) * F147254(self, 0xE0) + oy * sy + F147254(o, 0x38C) * F147254(self, 0x100);
             f32 sa = a >= 0.0f ? a * a : -(a * a);

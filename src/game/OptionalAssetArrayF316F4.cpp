@@ -4,7 +4,7 @@
 
 void Free(void* ptr);  // 0x7100002A38
 
-struct OptionalAssetRecordF316F4 {
+struct OptionalAssetRecord {
     u8 _00[0xD8];
     union {
         AssetRef mRef;  // 0xD8
@@ -12,25 +12,26 @@ struct OptionalAssetRecordF316F4 {
     u8 mHasRef;  // 0xE8
     u8 _E9[7];
 
-    ~OptionalAssetRecordF316F4() {
+    ~OptionalAssetRecord() {
         if (mHasRef)
             mRef.~AssetRef();
     }
 };
-static_assert(sizeof(OptionalAssetRecordF316F4) == 0xF0);
+static_assert(sizeof(OptionalAssetRecord) == 0xF0);
 
-struct OptionalAssetArrayF316F4 {
-    s32 mCount;                        // 0x00
-    OptionalAssetRecordF316F4* mData;  // 0x08
+struct OptionalAssetArray {
+    s32 mCount;                  // 0x00
+    OptionalAssetRecord* mData;  // 0x08
 };
 
-void DestroyOptionalAssetArrayF316F4(OptionalAssetArrayF316F4* a);  // 0x7100F316F4
+void DestroyOptionalAssetArray(OptionalAssetArray* a)
+    __asm__("_Z31DestroyOptionalAssetArrayF316F4P24OptionalAssetArrayF316F4");  // 0x7100F316F4
 
 // m: the pointer increment and the byte countdown of the loop are scheduled the other way round.
 // 0x7100F316F4
-void DestroyOptionalAssetArrayF316F4(OptionalAssetArrayF316F4* a) {
+void DestroyOptionalAssetArray(OptionalAssetArray* a) {
 #pragma nounroll
-    for (OptionalAssetRecordF316F4 *it = a->mData, *end = it + a->mCount; it != end; ++it)
-        it->~OptionalAssetRecordF316F4();  // hot
+    for (OptionalAssetRecord *it = a->mData, *end = it + a->mCount; it != end; ++it)
+        it->~OptionalAssetRecord();  // hot
     Free(a->mData);
 }

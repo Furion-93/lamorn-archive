@@ -5,7 +5,7 @@
 // id and count before the common return and keeps the type apart.
 #include "types.h"
 
-struct Desc194858 {
+struct Desc {
     u8 _0[3];
     u8 mLow;          // 0x3
     u8 mCount : 4;    // 0x4
@@ -18,9 +18,9 @@ struct Bytes194858 {
     u8 b[4];
 };
 // {desc[5], desc[6], count + 1, desc[3]}
-void Fn_7100E655FC(Bytes194858* out, const Desc194858* desc) __asm__("Fn_7100E655FC");
+void Fn_7100E655FC(Bytes194858* out, const Desc* desc) __asm__("Fn_7100E655FC");
 
-struct Key194858 {
+struct Key {
     u8 mType;    // 0x0
     u8 mCount;   // 0x1
     u16 _2;
@@ -29,12 +29,12 @@ struct Key194858 {
     f32 mWeight; // 0xC
 };
 
-Key194858 MakeKey194858(u32 id, const Desc194858* desc, f32 weight) __asm__("Fn_7100194858");  // 0x7100194858
+Key MakeKey(u32 id, const Desc* desc, f32 weight) __asm__("Fn_7100194858");  // 0x7100194858
 
-static inline Key194858 Bytes(u8 type, u32 id, const Desc194858* desc, f32 weight) {
+static inline Key Bytes(u8 type, u32 id, const Desc* desc, f32 weight) {
     Bytes194858 b;
     Fn_7100E655FC(&b, desc);
-    Key194858 k;
+    Key k;
     k.mType = type;
     k.mCount = b.b[2];
     k.mId = id;
@@ -43,8 +43,8 @@ static inline Key194858 Bytes(u8 type, u32 id, const Desc194858* desc, f32 weigh
     return k;
 }
 
-static inline Key194858 Make(u8 type, u32 id, const Desc194858* desc, u32 value, f32 weight) {
-    Key194858 k;
+static inline Key Make(u8 type, u32 id, const Desc* desc, u32 value, f32 weight) {
+    Key k;
     k.mType = type;
     k.mCount = desc->mCount + 1;
     k.mId = id;
@@ -54,8 +54,8 @@ static inline Key194858 Make(u8 type, u32 id, const Desc194858* desc, u32 value,
 }
 
 // 0x7100194858
-Key194858 MakeKey194858(u32 id, const Desc194858* desc, f32 weight) {
-    Key194858 k;
+Key MakeKey(u32 id, const Desc* desc, f32 weight) {
+    Key k;
     k.mType = 0xFF;
     k.mCount = 0;
     k.mId = 0;

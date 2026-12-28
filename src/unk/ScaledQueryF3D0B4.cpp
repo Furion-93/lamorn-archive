@@ -3,35 +3,36 @@
 // 0x38-byte result is dropped. 7 callers. Names are guesses.
 #include "types.h"
 
-struct PointF3D0B4 {
+struct Point {
     f32 x, y, z;
 };
 
-struct ScaleF3D0B4 {
+struct Scale {
     u8 pad00[0xC];
     f32 mScale;  // 0x0C
     f32 mOffset;  // 0x10
 };
 
-struct QueryResultF3D0B4 {
+struct QueryResult {
     u32 mWords[14];
 };
 
-struct OwnerF3D0B4 {
+struct Owner {
     u8 pad00[0x30];
-    ScaleF3D0B4* mScale;  // 0x30
+    Scale* mScale;  // 0x30
 };
 
-void QueryF3D3D8(void* target, u64 arg, const PointF3D0B4* point, QueryResultF3D0B4* out)
+void Query(void* target, u64 arg, const Point* point, QueryResult* out)
     __asm__("Fn_7100F3D3D8");
 
-void ScaledQueryF3D0B4(OwnerF3D0B4* self, u64 arg, const PointF3D0B4* point);  // 0x7100F3D0B4
+void ScaledQuery(Owner* self, u64 arg, const Point* point)
+    __asm__("_Z17ScaledQueryF3D0B4P11OwnerF3D0B4mPK11PointF3D0B4");  // 0x7100F3D0B4
 
 // 0x7100F3D0B4
-void ScaledQueryF3D0B4(OwnerF3D0B4* self, u64 arg, const PointF3D0B4* point) {
-    const ScaleF3D0B4* s = self->mScale;
-    PointF3D0B4 scaled = {s->mScale * point->x, s->mScale * point->y, s->mScale * point->z};
-    PointF3D0B4 p = {scaled.x + s->mOffset, scaled.y + s->mOffset, scaled.z + s->mOffset};
-    QueryResultF3D0B4 result;
-    QueryF3D3D8((u8*)self + 0x170, arg, &p, &result);
+void ScaledQuery(Owner* self, u64 arg, const Point* point) {
+    const Scale* s = self->mScale;
+    Point scaled = {s->mScale * point->x, s->mScale * point->y, s->mScale * point->z};
+    Point p = {scaled.x + s->mOffset, scaled.y + s->mOffset, scaled.z + s->mOffset};
+    QueryResult result;
+    Query((u8*)self + 0x170, arg, &p, &result);
 }

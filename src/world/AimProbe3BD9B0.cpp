@@ -49,13 +49,8 @@ struct Params {
     const u32& Get(u32 key) const {
         const u32* it = mKeys;
         const u32* end = mKeys + mCount;
-        if (mCount != 0) {
-            for (; it != end; ++it)
-                if (*it == key)
-                    goto found;
-            return kParamDefault;
-        }
-    found:
+        while (it != end && *it != key)
+            ++it;
         if (it == end)
             return kParamDefault;  // cold
         return mValues[it - mKeys];

@@ -1,9 +1,5 @@
-// Property block loader (u16 count, then id, size, value; unknown ids are skipped). Names are
-// guesses.
-#include "game/InputStream.h"
-
-struct LooseDataScope;
-void ReadProperty(f32* value, CInputStream& in, const LooseDataScope& scope);  // 0x7100226690
+// Property block loader (u16 count, then id, size, value; unknown ids are skipped). Names are guesses.
+#include "stream/PropertyReaders.h"
 
 struct PropsA506A4 {
     u8 _00[0x8];
@@ -23,19 +19,19 @@ void PropsA506A4::Load(CInputStream& in, const LooseDataScope& scope) {  // hot 
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0xB9F87365:
-            ReadProperty(&mUnk08, in, scope);  // count 1
+            ReadFloat(&mUnk08, in, scope);  // count 1
             break;  // count 1
         case 0xC0EBE27E:
-            ReadProperty(&mUnk14, in, scope);  // count 1
+            ReadFloat(&mUnk14, in, scope);  // count 1
             break;  // count 1
         case 0x6710E295:
-            ReadProperty(&mUnk0C, in, scope);
+            ReadFloat(&mUnk0C, in, scope);
             break;
         case 0xC78E0AE8:
-            ReadProperty(&mUnk10, in, scope);
+            ReadFloat(&mUnk10, in, scope);
             break;
         case 0x330A1271:
-            ReadProperty(&mUnk18, in, scope);
+            ReadFloat(&mUnk18, in, scope);
             break;
         default:
             in.Skip(size);  // cold

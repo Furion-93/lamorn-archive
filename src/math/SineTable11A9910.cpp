@@ -2,20 +2,20 @@
 // Names are guesses.
 #include "types.h"
 
-f32 TableFn11A9910(f32 x) __asm__("Fn_710058B990");
+f32 TableFn(f32 x) __asm__("Fn_710058B990");
 
 extern u8 gTableReady11A9910;       // 0x71019AC3C9
 extern f32 gTable11A9910[512];      // 0x71019AC3CC
 
-void InitTable11A9910();  // 0x71011A9910
+void InitTable() __asm__("_Z16InitTable11A9910v");  // 0x71011A9910
 
 // 0x71011A9910
-[[gnu::cold]] void InitTable11A9910() {
+[[gnu::cold]] void InitTable() {
     if (gTableReady11A9910 & 1)
         return;
     for (s64 i = 0; i != 512; i++) {
         asm("" : "+r"(i));  // keeps the signed conversion (scvtf)
-        gTable11A9910[i] = TableFn11A9910((f32)(s32)i * 0x1.921fb6p-7f);
+        gTable11A9910[i] = TableFn((f32)(s32)i * 0x1.921fb6p-7f);
     }
     gTableReady11A9910 = 1;
 }

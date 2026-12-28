@@ -6,7 +6,7 @@
 // buffer frees right after the loop latch; markers tried: eq/else 400-900, free warm/10-400/cold).
 #include "game/components/ComponentBufDtor.h"
 
-struct InlineSlotBufFEBCF0 {
+struct InlineSlotBuf {
     u8 mSlot[8];     // 0x00
     void* mFree;     // 0x08, the inline slot while it is unused
     u8 _10[8];
@@ -16,27 +16,27 @@ struct InlineSlotBufFEBCF0 {
     u8 _39[7];
 };
 
-struct ElemFEBCF0 {
+struct Elem {
     u8 _00[0x28];
-    InlineSlotBufFEBCF0 mA;  // 0x28
-    InlineSlotBufFEBCF0 mB;  // 0x68
+    InlineSlotBuf mA;  // 0x28
+    InlineSlotBuf mB;  // 0x68
 };
-SIZE_ASSERT(ElemFEBCF0, 0xA8);
+SIZE_ASSERT(Elem, 0xA8);
 
-struct ElemArrayFEBCF0 {
-    s32 mCount;          // 0x38
+struct ElemArray {
+    s32 mCount;   // 0x38
     u8 _3C[4];
-    ElemFEBCF0* mData;   // 0x40
+    Elem* mData;  // 0x40
 };
 
-void DeletingComponentFEBCF0(Component* self) __asm__("Fn_7100FEBCF0");
+void DeletingComponent(Component* self) __asm__("Fn_7100FEBCF0");
 // 0x7100FEBCF0
-void DeletingComponentFEBCF0(Component* self) {  // hot
-    ElemArrayFEBCF0* a = (ElemArrayFEBCF0*)((u8*)self + 0x38);
-    ElemFEBCF0* data = a->mData;
+void DeletingComponent(Component* self) {  // hot
+    ElemArray* a = (ElemArray*)((u8*)self + 0x38);
+    Elem* data = a->mData;
     if (s32 n = a->mCount) {
 #pragma clang loop unroll(disable)
-        for (ElemFEBCF0 *e = data, *end = data + n; e != end; ++e) {
+        for (Elem *e = data, *end = data + n; e != end; ++e) {
             if (e->mB.mHas) {
                 void* p = e->mB.mData;
                 if (e->mB.mFree == p)

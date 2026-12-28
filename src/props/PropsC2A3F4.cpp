@@ -1,17 +1,14 @@
-// Property block loader (u16 count, then id, size, value; unknown ids are skipped). Names are
-// guesses.
-#include "game/InputStream.h"
-
-void ReadBool(bool* out, CInputStream* in);  // 0x7100206710
+// Property block loader (u16 count, then id, size, value; unknown ids are skipped). Names are guesses.
+#include "stream/PropertyReaders.h"
 
 struct PropsC2A3F4 {
     u8 _00[0x8];
-    bool mUnk08;  // 0x08
-    bool mUnk09;  // 0x09
-    bool mUnk0A;  // 0x0A
-    bool mUnk0B;  // 0x0B
-    bool mUnk0C;  // 0x0C
-    bool mUnk0D;  // 0x0D
+    bool mInitialValue;  // 0x08
+    bool mFireOnStart;   // 0x09
+    bool mFireOnSet;     // 0x0A
+    bool mAutoReset;     // 0x0B
+    bool mUnk0C;         // 0x0C
+    bool mUnk0D;         // 0x0D
 
     void Load(CInputStream& in);  // 0x7100C2A3F4
 };
@@ -22,8 +19,8 @@ void PropsC2A3F4::Load(CInputStream& in) {
         u32 id = in.ReadLongInline();  // inline ReadLongInline
         u16 size = in.ReadShortInline();  // inline ReadShortInline
         switch (id) {
-        case 0xAC3280D4:
-            mUnk0A = in.ReadBoolInline();  // inline ReadBoolInline
+        case 0xAC3280D4:  // BoolSwitch.FireOnSet
+            mFireOnSet = in.ReadBoolInline();  // inline ReadBoolInline
             break;
         case 0xDA611814:
             ReadBool(&mUnk0C, &in);
@@ -31,14 +28,14 @@ void PropsC2A3F4::Load(CInputStream& in) {
         case 0xA670DC6E:
             ReadBool(&mUnk0D, &in);
             break;
-        case 0x2E1DC6D4:
-            mUnk09 = in.ReadBoolInline();  // inline ReadBoolInline
+        case 0x2E1DC6D4:  // BoolSwitch.FireOnStart
+            mFireOnStart = in.ReadBoolInline();  // inline ReadBoolInline
             break;
-        case 0xFEB45495:
-            mUnk08 = in.ReadBoolInline();  // inline ReadBoolInline
+        case 0xFEB45495:  // BoolSwitch.InitialValue
+            mInitialValue = in.ReadBoolInline();  // inline ReadBoolInline
             break;
-        case 0x7E217C6F:
-            ReadBool(&mUnk0B, &in);
+        case 0x7E217C6F:  // BoolSwitch.AutoReset
+            ReadBool(&mAutoReset, &in);
             break;
         default:
             in.Skip(size);

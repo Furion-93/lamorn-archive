@@ -4,12 +4,13 @@
 #include "stream/ReadHot.h"
 
 AllocSize Fn_71006EF32C(CInputStream& in) __asm__("Fn_71006EF32C");
-AllocSize Fn_MeasurePeekedArray6E0A00(AllocSize* acc, CInputStream& in, u16 size) __asm__("_Z24MeasurePeekedArray6E0A00P9AllocSizeR12CInputStreamt");
+AllocSize MeasurePeekedArray6E0A00(AllocSize* acc, CInputStream& in, u16 size)
+    __asm__("_Z24MeasurePeekedArray6E0A00P9AllocSizeR12CInputStreamt");
 
-AllocSize Fn_71006EF0E4(CInputStream& in) __asm__("Fn_71006EF0E4");
+AllocSize MeasureProps6EF0E4(CInputStream& in) __asm__("Fn_71006EF0E4");
 
 // 0x71006EF0E4
-AllocSize Fn_71006EF0E4(CInputStream& in) {
+AllocSize MeasureProps6EF0E4(CInputStream& in) {
     AllocSize acc = {1, 0};
     AllocSize r;
     AllocSize sum;
@@ -118,7 +119,7 @@ AllocSize Fn_71006EF0E4(CInputStream& in) {
             acc = sum;
             break;
         case 0x9073A09B:
-            acc = Fn_MeasurePeekedArray6E0A00(&acc, in, size);
+            acc = MeasurePeekedArray6E0A00(&acc, in, size);
             break;
         default:
             in.Skip(size);

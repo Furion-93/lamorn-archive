@@ -5,10 +5,10 @@
 
 AllocSize Fn_7100525F24(CInputStream& in) __asm__("Fn_7100525F24");
 
-AllocSize Fn_7100525D24(CInputStream& in) __asm__("Fn_7100525D24");
+AllocSize MeasureProps525D24(CInputStream& in) __asm__("Fn_7100525D24");
 
 // 0x7100525D24
-AllocSize Fn_7100525D24(CInputStream& in) {
+AllocSize MeasureProps525D24(CInputStream& in) {
     AllocSize acc = {1, 0};
     AllocSize r;
 #pragma nounroll
@@ -16,28 +16,28 @@ AllocSize Fn_7100525D24(CInputStream& in) {
         u32 id = ReadLongHot(in);
         u16 size = ReadShortHot(in);
         switch (id) {
-        case 0xC2E39C54:
+        case 0xC2E39C54:  // Condition.Struct
             r = Fn_7100525F24(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
             }
             break;
-        case 0x052EB2FA:
+        case 0x052EB2FA:  // Condition.Term2
             r = Fn_7100525F24(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
             }
             break;
-        case 0x2292940A:
+        case 0x2292940A:  // Condition.Term3
             r = Fn_7100525F24(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
             }
             break;
-        case 0x67249679:
+        case 0x67249679:  // Condition.Term4
             r = Fn_7100525F24(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold

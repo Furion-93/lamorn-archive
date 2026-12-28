@@ -15,76 +15,77 @@ struct Obj6A1570 {
 void Fn_71006A1570(Obj6A1570* self) __asm__("Fn_71006A1570");
 
 // 0x71006A1570
-void Fn_71006A1570(Obj6A1570* self) {
+[[gnu::cold]] void Fn_71006A1570(Obj6A1570* self) {
     u32 v0 = self->mUnk00;
-    u64 t0 = (u64)(s32)self->mUnk04;
+    u64 t0 = (u64)(s32)self->mUnk04;  // cold
     u64 t1 = (u64)(s32)v0;
     u64 t2 = t1 + 1;
-    if (!(t2 <= t0)) {
-        u32 t3 = (u32)((u32)t0 << 1);
-        u32 t4 = (u32)((t3 > 1) ? t3 : 0 + 1);
-        u64 t5 = (u64)(s32)t4;
-        u64 l0 = t5;
+    if ((t2 <= t0)) {
+        return;  // count 100
+    }
+    u32 t3 = (u32)((u32)t0 << 1);
+    u32 t4 = (u32)((t3 > 1) ? t3 : 0 + 1);
+    u64 t5 = (u64)(s32)t4;
+    u64 l0 = t5;
+    for (;;) {
+        u64 t6 = l0 << 1;
+        if (l0 < t2) {
+            l0 = t6;
+            continue;
+        }
+        break;
+    }
+    u64 t7 = l0 << 5;
+    u32 m5;
+    u64 m4;
+    u64 m3;
+    if (t7 == 0) {
+        m5 = v0;
+        m4 = t1;
+        m3 = 0;
+    } else {
+        u64 r0 = AllocArrayTagged(t7, kAllocTag, 0);
+        u32 v2 = self->mUnk00;
+        u64 t8 = (u64)(s32)v2;
+        m5 = v2;
+        m4 = t8;
+        m3 = r0;
+    }
+    u64 v3 = self->mUnk08;
+    u64 m8;
+    if (m5 == 0) {
+        m8 = v3;
+    } else {
+        u64 t9 = (u64)((u64)&((Words<0x20>*)v3)[m4]);
+        u64 l1 = v3;
+        u64 l2 = m3;
         for (;;) {
-            u64 t6 = l0 << 1;
-            if (l0 < t2) {
-                l0 = t6;
+            At<u64>((void*)l2, 0x10) = 0;
+            At<u64>((void*)l2, 0x18) = 0;
+            At<u64>((void*)l2, 0) = 0;
+            At<u64>((void*)l2, 0x8) = 0;
+            At<u64>((void*)l2, 0) = At<u64>((void*)l1, 0);
+            u64 v5 = At<u64>((void*)l1, 0x8);
+            u64 v6 = At<u64>((void*)l1, 0x10);
+            At<u64>((void*)l2, 0x8) = v5;
+            At<u64>((void*)l2, 0x10) = v6;
+            u64 v7 = At<u64>((void*)l1, 0x18);
+            At<u64>((void*)l2, 0x18) = v7;
+            if (v7 != 0) {
+                At<u64>((void*)l2, 0) = l2;  // cold
+            }
+            if ((u64)((u8*)l1 + 0x20) != t9) {
+                l1 = (u64)(u8*)l1 + 0x20;
+                l2 = (u64)(u8*)l2 + 0x20;
                 continue;
             }
             break;
         }
-        u64 t7 = l0 << 5;
-        u32 m5;
-        u64 m4;
-        u64 m3;
-        if (t7 == 0) {
-            m5 = v0;
-            m4 = t1;
-            m3 = 0;
-        } else {
-            u64 r0 = AllocArrayTagged(t7, kAllocTag, 0);
-            u32 v2 = self->mUnk00;
-            u64 t8 = (u64)(s32)v2;
-            m5 = v2;
-            m4 = t8;
-            m3 = r0;
-        }
-        u64 v3 = self->mUnk08;
-        u64 m8;
-        if (m5 == 0) {
-            m8 = v3;
-        } else {
-            u64 t9 = (u64)(v3 + (m4 << 5));
-            u64 l1 = v3;
-            u64 l2 = m3;
-            for (;;) {
-                At<u64>((void*)l2, 0x10) = 0;
-                At<u64>((void*)l2, 0x18) = 0;
-                At<u64>((void*)l2, 0) = 0;
-                At<u64>((void*)l2, 0x8) = 0;
-                At<u64>((void*)l2, 0) = At<u64>((void*)l1, 0);
-                u64 v5 = At<u64>((void*)l1, 0x8);
-                u64 v6 = At<u64>((void*)l1, 0x10);
-                At<u64>((void*)l2, 0x8) = v5;
-                At<u64>((void*)l2, 0x10) = v6;
-                u64 v7 = At<u64>((void*)l1, 0x18);
-                At<u64>((void*)l2, 0x18) = v7;
-                if (v7 != 0) {
-                    At<u64>((void*)l2, 0) = l2;
-                }
-                if ((u64)((u8*)l1 + 0x20) != t9) {
-                    l1 = (u64)(u8*)l1 + 0x20;
-                    l2 = (u64)(u8*)l2 + 0x20;
-                    continue;
-                }
-                break;
-            }
-            m8 = self->mUnk08;
-        }
-        if (m8 != 0) {
-            HeapFree((void*)m8);
-        }
-        self->mUnk08 = m3;
-        self->mUnk04 = (u32)l0;
+        m8 = self->mUnk08;  // count 100000
     }
+    if (m8 != 0) {
+        HeapFree((void*)m8);
+    }
+    self->mUnk08 = m3;  // count 100000
+    self->mUnk04 = (u32)l0;
 }

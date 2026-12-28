@@ -1,136 +1,141 @@
-// Packs 10 x 15 lists of 16-byte items into one mapped buffer: sums the counts per group (stored with
-// each group, the grand total at +0) and, when there is anything, grows the buffer (when the flag at
-// +0x4E0 allows it) to stride * total, maps it through its mapper, copies the lists one after another
-// and records for each list its start index and count. Names are guesses.
+// Copies lists one behind the other into a buffer of the GPU: ten groups of 15 lists each. For every list it keeps
+// where it starts and how long it is. Names are guesses.
 #include "types.h"
 
-struct Item1BC740 {
-    u64 m00;
-    u64 m08;
+struct ListItem {
+    u64 mWords[2];
 };
 
-struct List1BC740 {
-    u32 mCount;         // 0x00
-    Item1BC740* mData;  // 0x08
+struct ItemList {
+    u32 mCount;        // 0x00
+    ListItem* mItems;  // 0x08
 };
 
-struct Lists1BC740 {
-    List1BC740 mGroups[10][15];
+static constexpr int kNumGroups = 10;
+static constexpr int kNumLists = 15;
+
+struct ItemLists {
+    ItemList mGroups[kNumGroups][kNumLists];
 };
 
-struct Owned1BC740 {
-    virtual ~Owned1BC740();
+struct MappingOwner {
+    virtual ~MappingOwner();
 };
 
-struct Span1BC740 {
+struct ByteRange {
     u32 mOffset;
     u32 mSize;
 };
 
-struct Request1BC740 {
-    u8 mKind;              // 0x00
-    Span1BC740 mSpan;      // 0x04
-    Item1BC740* mData;     // 0x10
-    Owned1BC740* mOwner;   // 0x18
-
-    Request1BC740(u8 kind, Span1BC740 span) : mKind(kind), mSpan(span), mData(nullptr), mOwner(nullptr) {}
-
-    ~Request1BC740() {
-        Owned1BC740* o = mOwner;
+// a part of a buffer that the CPU writes to
+struct MapRequest {
+    MapRequest(u8 kind, ByteRange range) : mKind(kind), mRange(range), mData(nullptr), mOwner(nullptr) {}
+    ~MapRequest() {
+        MappingOwner* owner = mOwner;
         mOwner = nullptr;
-        if (o)
-            delete o;
+        if (owner)
+            delete owner;
     }
+
+    u8 mKind;              // 0x00
+    ByteRange mRange;      // 0x04
+    ListItem* mData;       // 0x10, what Map gives
+    MappingOwner* mOwner;  // 0x18
 };
 
-struct Mapper1BC740 {
-    virtual void Vf00();
-    virtual void Vf08();
-    virtual void Map(void* ctx, Request1BC740* req);    // 0x10
-    virtual void Unmap(void* ctx, Request1BC740* req);  // 0x18
+struct BufferMemory {
+    virtual void Unk00();
+    virtual void Unk08();
+    virtual void Map(void* ctx, MapRequest* request);    // +0x10
+    virtual void Unmap(void* ctx, MapRequest* request);  // +0x18
 };
 
-struct Buffer1BC740 {
-    u64 m00;                 // 0x00
-    Mapper1BC740* mMapper;   // 0x08
-    u8 pad10[0x8];
-    u32 mOffset;             // 0x18
-    u32 mCapacity;           // 0x1C
+struct GpuBuffer {
+    u64 mUnk00;
+    BufferMemory* mMemory;  // 0x08
+    u8 _10[8];
+    u32 mOffset;            // 0x18, in the memory
+    u32 mSize;              // 0x1C
 };
 
-void Grow5296B4(Buffer1BC740* buf, u32 size, u32 a, u32 b) __asm__("Fn_71005296B4");
+void GrowBuffer(GpuBuffer* buffer, u32 size, u32 a2, u32 a3) __asm__("Fn_71005296B4");  // 0x71005296B4
 
-struct Mapping1BC740 {
-    void* mCtx;
-    Buffer1BC740* mBuf;
-    Request1BC740 mReq;
-
-    Mapping1BC740(void* ctx, Buffer1BC740* buf, u32 size) : mCtx(ctx), mBuf(buf), mReq(2, Span1BC740{0, size}) {
-        mReq.mSpan.mOffset = buf->mOffset;
-        if (Mapper1BC740* m = buf->mMapper)
-            m->Map(ctx, &mReq);
+// a buffer that the CPU writes to as long as this lives
+struct MappedBuffer {
+    MappedBuffer(void* ctx, GpuBuffer* buffer, u32 size)
+        : mContext(ctx), mBuffer(buffer), mRequest(2, ByteRange{0, size}) {
+        mRequest.mRange.mOffset = buffer->mOffset;
+        if (BufferMemory* memory = buffer->mMemory)
+            memory->Map(ctx, &mRequest);
     }
-    ~Mapping1BC740() {
-        if (mReq.mData)
-            if (Mapper1BC740* m = mBuf->mMapper)
-                m->Unmap(mCtx, &mReq);
+    ~MappedBuffer() {
+        if (mRequest.mData)
+            if (BufferMemory* memory = mBuffer->mMemory)
+                memory->Unmap(mContext, &mRequest);
     }
+
+    void* mContext;
+    GpuBuffer* mBuffer;
+    MapRequest mRequest;
 };
 
-struct Range1BC740 {
+struct PackedList {
     u32 mStart;
     u32 mCount;
 };
 
-struct Group1BC740 {
-    Range1BC740 mRanges[15];  // 0x00
-    s32 mSum;                 // 0x78
+struct PackedGroup {
+    PackedList mLists[kNumLists];  // 0x00
+    s32 mCount;                    // 0x78, of the items in all its lists
 };
 
-struct Packed1BC740 {
-    u32 mTotal;                // 0x000
-    Group1BC740 mGroups[10];   // 0x004
-    u8 pad4DC[0x4];
-    u32 mCanGrow;              // 0x4E0
-    u8 pad4E4[0x4];
-    Buffer1BC740 mBuf;         // 0x4E8
-    u8 pad508[0x40];
-    u32 mStride;               // 0x548
+struct PackedLists {
+    u32 mCount;                       // 0x000, of the items in all groups
+    PackedGroup mGroups[kNumGroups];  // 0x004
+    u8 _4DC[4];
+    u32 mCanGrow;                     // 0x4E0
+    u8 _4E4[4];
+    GpuBuffer mBuffer;                // 0x4E8
+    u8 _508[0x40];
+    u32 mItemSize;                    // 0x548
 };
+
+void PackLists(void* self, void* ctx, const ItemLists* lists, PackedLists* packed)
+    __asm__("_Z15PackLists1BC740PvS_PK11Lists1BC740P12Packed1BC740");
 
 // 0x71001BC740
-void PackLists1BC740(void* self, void* ctx, const Lists1BC740* in, Packed1BC740* out) {  // hot 2
+void PackLists(void* self, void* ctx, const ItemLists* lists, PackedLists* packed) {  // hot 2
     u32 total = 0;
-    for (int i = 0; i < 10; i++) {
-        s32 sum = 0;
-        for (int j = 0; j < 15; j++)
-            sum += in->mGroups[i][j].mCount;
-        out->mGroups[i].mSum = sum;
-        total += sum;
+    for (int i = 0; i < kNumGroups; i++) {
+        s32 count = 0;
+        for (int j = 0; j < kNumLists; j++)
+            count += lists->mGroups[i][j].mCount;
+        packed->mGroups[i].mCount = count;
+        total += count;
     }
-    out->mTotal = total;
+    packed->mCount = total;
     if (total == 0)
         return;
-    u32 size = out->mStride * total;
-    if (size > out->mBuf.mCapacity)
-        if (out->mCanGrow)  // cold
-            Grow5296B4(&out->mBuf, size, 2, 1);  // cold
-    Mapping1BC740 map(ctx, &out->mBuf, size);
-    Item1BC740* dst = map.mReq.mData;
-    u32 at = 0;
-    for (int i = 0; i < 10; i++) {
-        Group1BC740& g = out->mGroups[i];
-        if (g.mSum < 1)
+    u32 size = packed->mItemSize * total;
+    if (size > packed->mBuffer.mSize)
+        if (packed->mCanGrow)  // cold
+            GrowBuffer(&packed->mBuffer, size, 2, 1);  // cold
+    MappedBuffer mapped(ctx, &packed->mBuffer, size);
+    ListItem* out = mapped.mRequest.mData;
+    u32 next = 0;
+    for (int i = 0; i < kNumGroups; i++) {
+        PackedGroup& group = packed->mGroups[i];
+        if (group.mCount < 1)
             continue;
-        for (int j = 0; j < 15; j++) {
-            const List1BC740& l = in->mGroups[i][j];
-            u32 n = l.mCount;
-            g.mRanges[j].mStart = at;
-            g.mRanges[j].mCount = n;
-            if (n == 0)
+        for (int j = 0; j < kNumLists; j++) {
+            const ItemList& list = lists->mGroups[i][j];
+            u32 count = list.mCount;
+            group.mLists[j].mStart = next;
+            group.mLists[j].mCount = count;
+            if (count == 0)
                 continue;
-            for (u32 k = 0; k < n; k++)
-                dst[at++] = l.mData[k];  // count 10000
+            for (u32 k = 0; k < count; k++)
+                out[next++] = list.mItems[k];  // count 10000
         }
     }
 }

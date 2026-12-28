@@ -53,9 +53,10 @@ void DeleteComponentWithBufferF0550C(Component* self) {  // hot
     ComponentBufDtor<0x60>(self);
 }
 
-void DeleteComponentWithCallbackF0C75C(Component* self);  // 0x7100F0C75C
+void DeleteComponentWithCallback(Component* self)
+    __asm__("_Z33DeleteComponentWithCallbackF0C75CP9Component");  // 0x7100F0C75C
 
 // 0x7100F0C75C
-void DeleteComponentWithCallbackF0C75C(Component* self) {  // hot
+void DeleteComponentWithCallback(Component* self) {  // hot
     ComponentCallbackDtor<0x40>(self);
 }

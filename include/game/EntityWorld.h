@@ -11,7 +11,11 @@ struct EntityBase {
     u8 mUnk08[0x10];
     u32 mHandle;              // 0x18
     u8 mFlags;                // 0x1C, bits 1..2 hold the state (2 = alive)
-    u8 mUnk1D[0x140 - 0x1D];
+    u8 mUnk1D[3];
+    struct ParamSet* mParams;  // 0x20, of the entity that the component belongs to
+    u8 mUnk28[8];
+    void* mProps;             // 0x30, the properties from the game's data
+    u8 mUnk38[0x140 - 0x38];
     u32 mLinkHandle;          // 0x140, handle of the entity's record
 };
 
@@ -26,11 +30,18 @@ struct RecordTable {
 };
 
 struct EntityWorld {
-    u8 mUnk00[0x570160];
+    u8 mUnk00[0x10];
+    void* mShared;             // 0x10
+    u8 mUnk18[0x38 - 0x18];
+    u8 mObjectTable[0x570160 - 0x38];  // 0x38, what the finders by parameter take as an ObjectTable
     EntityEntry mEntries[1];  // 0x570160, the real length is not known (indexed by handle & 0x1FFFF)
-    u8 mUnk570170[0x6F0288 - 0x570170];
+    u8 mUnk570170[0x6F0268 - 0x570170];
+    EntityBase* mPlayer;       // 0x6F0268, a component of the player
+    u8 mUnk6F0270[0x6F0288 - 0x6F0270];
     void* mUnk6F0288;
-    u8 mUnk6F0290[0x6F02B8 - 0x6F0290];
+    u8 mUnk6F0290[8];
+    void* mView;              // 0x6F0298
+    u8 mUnk6F02A0[0x6F02B8 - 0x6F02A0];
     RecordTable* mRecords;    // 0x6F02B8
     u8 _6F02C0[8];
     struct CollisionSettings* mCollision;  // 0x6F02C8

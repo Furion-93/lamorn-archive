@@ -2,11 +2,12 @@
 // Names are guesses.
 #include "audio/AudioVec.h"
 
-void ShrinkVec359E28(void* self, f32 dt, AudioVec3* v, f32 rate);  // 0x7100359E28
+void ShrinkVec(void* self, f32 dt, AudioVec3* v, f32 rate)
+    __asm__("_Z15ShrinkVec359E28PvfP9AudioVec3f");  // 0x7100359E28
 
 // m: float register choice and one fmov scheduled earlier
 // 0x7100359E28
-void ShrinkVec359E28(void* self, f32 dt, AudioVec3* v, f32 rate) {  // hot
+void ShrinkVec(void* self, f32 dt, AudioVec3* v, f32 rate) {  // hot
     f32 step = rate * 60.0f * dt;
     if (!(step < FastSqrt(v->y * v->y + v->x * v->x + v->z * v->z))) {
         v->z = 0.0f;  // warm 2

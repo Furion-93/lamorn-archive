@@ -12,9 +12,9 @@ static inline int FormatV(char* buf, size_t size, const char* fmt, va_list args)
     return vsnprintf(buf, size, fmt, args);
 }
 
-String FormatStringB79574(const char* fmt, ...) __asm__("Fn_7100B79574");
+String FormatString(const char* fmt, ...) __asm__("Fn_7100B79574");
 // 0x7100B79574
-String FormatStringB79574(const char* fmt, ...) {
+String FormatString(const char* fmt, ...) {
     va_list args;
     __builtin_va_start(args, fmt);
     int n = FormatV(nullptr, 0, fmt, args);

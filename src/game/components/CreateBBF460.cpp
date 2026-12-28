@@ -1,61 +1,53 @@
-// Component factory: the component is placed in the description's arena (heap without one) and
-// built with the inlined base constructor. Names are guesses.
-#include "game/Component.h"
+// A group of models (type 451740eb), one of the components in which an entity has its models. Names are guesses.
+#include "game/ComponentParts.h"
 
-extern u8 G_71017D75C0[] __asm__("g_71017D75C0");
-extern "C" void F_7100A993B0() __asm__("Fn_7100A993B0");
-extern "C" void F_7100C37140() __asm__("Fn_7100C37140");
-extern "C" void F_7100FEAC28() __asm__("Fn_7100FEAC28");
+extern const u8 kModelGroupVtable[] __asm__("g_71017D75C0");  // 0x71017D75C0
+void OnSignal() __asm__("Fn_7100C37140");                     // 0x7100C37140
+void OnSignal2() __asm__("Fn_7100FEAC28");                    // 0x7100FEAC28
+void OnSignal3() __asm__("Fn_7100A993B0");                    // 0x7100A993B0
 
-void* CreateComponentBBF460(ComponentCreateDesc* desc);  // 0x7100BBF460
+struct alignas(64) ModelGroup : Component {
+    explicit ModelGroup(ComponentCreateDesc* desc)
+        : Component(desc),
+          mListener(this, OnSignal),
+          mListener2(this, OnSignal2),
+          mListener3(this, OnSignal3) {
+        vtable = kModelGroupVtable;
+    }
+
+    u8 _038[0x40 - 0x38];
+    ComponentListener mListener;   // 0x040
+    ComponentListener mListener2;  // 0x080
+    ComponentListener mListener3;  // 0x0C0
+    u8 _100[0x110 - 0x100];
+    bool mUnk110 = false;  // 0x110
+    u8 _111[0x118 - 0x111];
+    u64 mUnk118 = 0;       // 0x118
+    u32 mUnk120 = 0;       // 0x120
+    bool mUnk124 = false;  // 0x124
+    u8 _125[0x128 - 0x125];
+    ComponentInlineArray<0x14> mUnk128;       // 0x128
+    u32 mUnk158[2] = {kNoHandle, kNoHandle};  // 0x158
+    bool mUnk160 = false;                     // 0x160
+    u8 _161[0x168 - 0x161];
+    u64 mUnk168[2] = {};   // 0x168
+    bool mUnk178 = false;  // 0x178
+    bool mUnk179 = true;   // 0x179
+    bool mUnk17A = false;  // 0x17A
+    bool mUnk17B = true;   // 0x17B
+    bool mUnk17C = true;   // 0x17C
+    u8 _17D[0x180 - 0x17D];
+    u64 mUnk180[12] = {};     // 0x180
+    u32 mUnk1E0 = kNoHandle;  // 0x1E0
+    u8 _1E4[0x1E8 - 0x1E4];
+    u64 mUnk1E8[2] = {};  // 0x1E8
+};
+SIZE_ASSERT(ModelGroup, 0x200);
+
+ModelGroup* CreateModelGroup(ComponentCreateDesc* desc)
+    __asm__("_Z21CreateComponentBBF460P19ComponentCreateDesc");
 
 // 0x7100BBF460
-void* CreateComponentBBF460(ComponentCreateDesc* desc) {
-    u64* puVar4 = (u64*)ComponentAlloc(desc->arena, 0x200);
-    new (puVar4) Component(desc);
-    puVar4[0x16] = (u64)((u64)F_7100FEAC28);
-    puVar4[0x17] = (u64)(0);
-    *puVar4 = (u64)(G_71017D75C0);
-    *(u8 *)(puVar4 + 0x22) = 0;
-    puVar4[8] = (u64)(0);
-    puVar4[9] = (u64)(0);
-    puVar4[0x23] = (u64)(0);
-    puVar4[10] = (u64)(0);
-    puVar4[0xb] = (u64)(0);
-    *(u8 *)((s64)puVar4 + 0x124) = 0;
-    puVar4[0xc] = (u64)(0);
-    puVar4[0xd] = (u64)(puVar4);
-    *(u32 *)(puVar4 + 0x25) = 0;
-    puVar4[0x10] = (u64)(0);
-    puVar4[0x11] = (u64)(0);
-    *(u8 *)(puVar4 + 0x2c) = 0;
-    puVar4[0x12] = (u64)(0);
-    puVar4[0x13] = (u64)(0);
-    *(u8 *)(puVar4 + 0x2f) = 0;
-    puVar4[0x14] = (u64)(0);
-    puVar4[0x15] = (u64)(puVar4);
-    puVar4[0x18] = (u64)(0);
-    puVar4[0x19] = (u64)(0);
-    puVar4[0x1a] = (u64)(0);
-    puVar4[0x1b] = (u64)(0);
-    puVar4[0x1c] = (u64)(0);
-    puVar4[0x1d] = (u64)(puVar4);
-    puVar4[0x28] = (u64)(0);
-    puVar4[0x29] = (u64)(0);
-    puVar4[0x2d] = (u64)(0);
-    puVar4[0x2e] = (u64)(0);
-    puVar4[0xe] = (u64)((u64)F_7100C37140);
-    puVar4[0xf] = (u64)(0);
-    *(u32 *)(puVar4 + 0x24) = 0;
-    puVar4[0x1e] = (u64)((u64)F_7100A993B0);
-    puVar4[0x1f] = (u64)(0);
-    puVar4[0x2a] = (u64)((s64)puVar4 + 300);
-    puVar4[0x2b] = (u64)(0xffffffffffffffff);
-    *(u32 *)((s64)puVar4 + 0x179) = 0x1010001;
-    __builtin_memset((void*)(puVar4 + 0x30),0,0x60);
-    puVar4[0x3d] = (u64)(0);
-    puVar4[0x3e] = (u64)(0);
-    *(u32 *)(puVar4 + 0x3c) = 0xffffffff;
-    return puVar4;
-    return puVar4;
+ModelGroup* CreateModelGroup(ComponentCreateDesc* desc) {
+    return new (ComponentAlloc(desc->arena, sizeof(ModelGroup))) ModelGroup(desc);
 }

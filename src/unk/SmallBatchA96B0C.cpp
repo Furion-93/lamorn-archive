@@ -7,7 +7,7 @@
 
 inline void* operator new(size_t, void* p) noexcept { return p; }
 
-struct PartA96B0C {
+struct Part {
     void SetMode(s32 mode) __asm__("Fn_7100F5E320");
     void Apply(void* arg) __asm__("Fn_7100F5E354");
     u8 _00[8];
@@ -15,7 +15,7 @@ struct PartA96B0C {
 
 struct OwnerA96B0C {
     u8 _00[0x190];
-    PartA96B0C mPart;  // 0x190
+    Part mPart;  // 0x190
 
     void Apply(void* arg);  // 0x7100A96B0C
 };
@@ -23,28 +23,29 @@ struct OwnerA96B0C {
 // 0x7100A96B0C
 // m: the original computes the part address before saving the argument (scheduling)
 void OwnerA96B0C::Apply(void* arg) {
-    PartA96B0C* p = &mPart;
+    Part* p = &mPart;
     p->SetMode(1);
     p->Apply(arg);
 }
 
-struct Src884274 {
+struct Src {
     u8 _00[0x10];
     u8* mBase;  // 0x10
 };
 
-struct Ref884274 {
-    u8* mData;       // 0x00, the source's base + 0x40
-    Src884274* mSrc; // 0x08
-    void* mKey;      // 0x10
-    u32 mIndex;      // 0x18
-    void* mExtra;    // 0x20
+struct Ref {
+    u8* mData;     // 0x00, the source's base + 0x40
+    Src* mSrc;     // 0x08
+    void* mKey;    // 0x10
+    u32 mIndex;    // 0x18
+    void* mExtra;  // 0x20
 };
 
-Ref884274 MakeRef884274(Src884274* src, void* key, u32 index, void* extra);  // 0x7100884274
+Ref MakeRef(Src* src, void* key, u32 index, void* extra)
+    __asm__("_Z13MakeRef884274P9Src884274PvjS1_");  // 0x7100884274
 
 // 0x7100884274
-Ref884274 MakeRef884274(Src884274* src, void* key, u32 index, void* extra) {
+Ref MakeRef(Src* src, void* key, u32 index, void* extra) {
     return {src->mBase + 0x40, src, key, index, extra};
 }
 
@@ -75,44 +76,44 @@ TSharedPtr<void> Holder5BF390::Get() const {
     return mPtr;
 }
 
-struct OwnedObj67D684 {
+struct OwnedObj {
     virtual void Unk00();
     virtual void Destroy();  // 0x08
 };
 
-struct OptOwned67D684 {
+struct OptOwned {
     bool has;
-    OwnedObj67D684* obj;
-    OptOwned67D684() : has(false), obj(nullptr) {}
-    ~OptOwned67D684() {
+    OwnedObj* obj;
+    OptOwned() : has(false), obj(nullptr) {}
+    ~OptOwned() {
         if (has && obj)
             obj->Destroy();
     }
 };
 
-struct Source67D684;
+struct Source;
 
-struct Maker67D684 {
+struct Maker {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
     virtual void Unk18();
     virtual void Unk20();
     virtual void Unk28();
-    virtual OptOwned67D684 Make(Source67D684* src);  // 0x30
+    virtual OptOwned Make(Source* src);  // 0x30
 };
 
-struct Source67D684 {
-    Maker67D684* mMaker;
+struct Source {
+    Maker* mMaker;
 };
 
-OptOwned67D684 MakeOptional67D684(Source67D684* src);  // 0x710067D684
+OptOwned MakeOptional(Source* src) __asm__("_Z18MakeOptional67D684P12Source67D684");  // 0x710067D684
 
 // 0x710067D684 (as OptionalForward58BB90.cpp with slot 0x30)
-OptOwned67D684 MakeOptional67D684(Source67D684* src) {
-    if (Maker67D684* m = src->mMaker)
+OptOwned MakeOptional(Source* src) {
+    if (Maker* m = src->mMaker)
         return m->Make(src);
-    return OptOwned67D684();
+    return OptOwned();
 }
 
 struct Src7432D0 {
@@ -123,7 +124,7 @@ struct Src7432D0 {
     u32 mD;    // 0x1C
 };
 
-struct Key7432D0 {
+struct Key {
     u32 mDefault;  // 0x00, first word of kDefaultId20
     u32 mC;        // 0x04
     u32 mD;        // 0x08
@@ -132,13 +133,14 @@ struct Key7432D0 {
 };
 
 struct Maker7432D0 {
-    Key7432D0 MakeKey(const Src7432D0* s) const;  // m: the original pairs the stores differently (a/b at 0xC, then the default, then c/d)
+    // m: the original pairs the stores differently (a/b at 0xC, then the default, then c/d)
+    Key MakeKey(const Src7432D0* s) const;
 // 0x71007432D0
 };
 
 // 0x71007432D0
-Key7432D0 Maker7432D0::MakeKey(const Src7432D0* s) const {
-    Key7432D0 k;
+Key Maker7432D0::MakeKey(const Src7432D0* s) const {
+    Key k;
     k.mB = s->mB;
     k.mA = s->mA;
     k.mDefault = kDefaultId20.w[0];
@@ -147,14 +149,14 @@ Key7432D0 Maker7432D0::MakeKey(const Src7432D0* s) const {
     return k;
 }
 
-struct Vec3_6E5BCC {
+struct Vec3 {
     f32 x, y, z;
 };
 
-Matrix34 ScaleMatrix6E5BCC(const Vec3_6E5BCC* s);  // 0x71006E5BCC
+Matrix34 ScaleMatrix(const Vec3* s) __asm__("_Z17ScaleMatrix6E5BCCPK11Vec3_6E5BCC");  // 0x71006E5BCC
 
 // 0x71006E5BCC: a scale matrix
-Matrix34 ScaleMatrix6E5BCC(const Vec3_6E5BCC* s) {
+Matrix34 ScaleMatrix(const Vec3* s) {
     Matrix34 m;
     m.m[0][0] = s->x;
     m.m[0][1] = 0.0f;

@@ -3,16 +3,14 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-AllocSize Fn_7100154340(CInputStream& in) __asm__("Fn_7100154340");
-AllocSize Fn_710066E204(CInputStream& in) __asm__("Fn_710066E204");
 AllocSize Fn_710066E3B8(CInputStream& in) __asm__("Fn_710066E3B8");
 AllocSize Fn_710066E83C(CInputStream& in) __asm__("Fn_710066E83C");
 AllocSize Fn_71006E3CE4(CInputStream& in) __asm__("Fn_71006E3CE4");
 
-AllocSize Fn_7100AC3B04(CInputStream& in) __asm__("Fn_7100AC3B04");
+AllocSize MeasurePropsAC3B04(CInputStream& in) __asm__("Fn_7100AC3B04");
 
 // 0x7100AC3B04
-[[gnu::cold]] AllocSize Fn_7100AC3B04(CInputStream& in) {  // hot 1
+[[gnu::cold]] AllocSize MeasurePropsAC3B04(CInputStream& in) {  // hot 1
     AllocSize acc = {1, 0};
     AllocSize r;
 #pragma nounroll
@@ -21,7 +19,7 @@ AllocSize Fn_7100AC3B04(CInputStream& in) __asm__("Fn_7100AC3B04");
         u16 size = in.ReadShort();  // count 4000
         switch (id) {  // count 4000
         case 0x98A16C26:
-            r = Fn_710066E204(in);  // count 1000
+            r = MeasureNothing66E204(in);  // count 1000
             if (r.mSize != 0) {  // count 1000
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // count 1000
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // count 1000
@@ -30,29 +28,25 @@ AllocSize Fn_7100AC3B04(CInputStream& in) __asm__("Fn_7100AC3B04");
         case 0x2AF7E0D4:
             r = Fn_710066E83C(in);  // count 1000
             if (r.mSize != 0) {  // count 1000
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+                acc.Add(r);  // fold  // cold
             }
             break;  // count 1000
         case 0xA6A6399F:
             r = Fn_710066E3B8(in);  // count 1000
             if (r.mSize != 0) {  // count 1000
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+                acc.Add(r);  // fold  // cold
             }
             break;  // count 1000
         case 0xDB2267B5:
             r = Fn_71006E3CE4(in);  // count 1000
             if (r.mSize != 0) {  // count 1000
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+                acc.Add(r);  // fold  // cold
             }
             break;  // count 1000
         case 0xCCB8DE82:
-            r = Fn_7100154340(in);  // count 1000
+            r = MeasureTypedObject(in);  // count 1000
             if (r.mSize != 0) {  // count 1000
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+                acc.Add(r);  // fold  // cold
             }
             break;  // count 1000
         default:

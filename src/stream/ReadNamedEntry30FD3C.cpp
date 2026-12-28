@@ -1,65 +1,60 @@
-// Reads an entry with a GUID, two length-prefixed strings, a 16-bit value and a flag; 8 more bytes
-// are skipped. Names are guesses.
+// Reads one of the entries that are read while the game boots (Fn_710030DE4C): a GUID, two strings, a number with
+// 16 bits and a flag; 8 more bytes are not used. Names are guesses.
 #include "stream/ReadLongHot.h"
+#include "stream/StreamGuid.h"
 #include "memory/Alloc.h"
 #include "util/String.h"
 
-struct StreamGuid {
-    u32 data1;
-    u16 data2;
-    u16 data3;
-    u8 data4[8];
-};
+extern const char kEmptyString[] __asm__("g_71013BF994");  // 0x71013BF994, ""
 
-void ReadGuid(StreamGuid* out, CInputStream* in) __asm__("Fn_7100144F8C");
-
-extern const char g_71013BF994[] __asm__("g_71013BF994");  // ""
-
-struct NamedEntry30FD3C {
+struct NamedEntry {
     StreamGuid mGuid;  // 0x00
     String mName;      // 0x10
-    String mPath;      // 0x28
-    u64 mUnk40;        // 0x40
+    String mPath;      // 0x28, that it is a path is a guess
+    u64 mUnk40;        // 0x40, not from the stream; mUnk4C the same
     u32 mUnk48;        // 0x48
     u8 mUnk4C;         // 0x4C
     bool mUnk4D;       // 0x4D
 };
+static_assert(sizeof(NamedEntry) == 0x50);
 
-// a u32 length, then the characters (no terminator in the stream)
+// the length, then the characters without a 0 at the end
 // profile: _ZL16ReadStreamStringR6StringR12CInputStream
-static inline void ReadStreamString(String& s, CInputStream& in) {
-    s.mData = g_71013BF994;
-    s.mBuffer = nullptr;
-    s.mLength = 0;
-    s32 len = ReadLongHot(in);
-    if (len > 0) {
-        u64* buf = (u64*)operator new[]((u64)(u32)(len + 1) + 0x10, "NA(0)", nullptr);  // warm
-        s.mData = (const char*)(buf + 2);  // warm
-        s.mBuffer = (StringBuffer*)buf;  // warm
-        buf[0] = (u32)(len + 1);  // warm
-        s.mBuffer->refCount = 1;  // warm
-        s.mLength = (u32)len;  // warm
-        in.Read((void*)s.mData, (u32)len, 0);  // warm
-        ((char*)s.mData)[(u32)len] = 0;  // warm
+static inline void ReadStreamString(String& string, CInputStream& in) {
+    string.mData = kEmptyString;
+    string.mBuffer = nullptr;
+    string.mLength = 0;
+    s32 length = ReadLongHot(in);
+    if (length > 0) {
+        u32 size = length + 1;  // warm
+        u64* buffer = (u64*)operator new[]((u64)size + 0x10, "NA(0)", nullptr);  // warm
+        string.mData = (const char*)(buffer + 2);  // warm
+        string.mBuffer = (StringBuffer*)buffer;  // warm
+        buffer[0] = size;  // warm
+        string.mBuffer->refCount = 1;  // warm
+        string.mLength = (u32)length;  // warm
+        in.Read((void*)string.mData, (u32)length, 0);  // warm
+        ((char*)string.mData)[(u32)length] = 0;  // warm
     }
 }
 
-void ReadNamedEntry30FD3C(NamedEntry30FD3C* e, CInputStream& in);  // 0x710030FD3C
+void ReadNamedEntry(NamedEntry* entry, CInputStream& in)
+    __asm__("_Z20ReadNamedEntry30FD3CP16NamedEntry30FD3CR12CInputStream");  // 0x710030FD3C
 
 // 0x710030FD3C
-void ReadNamedEntry30FD3C(NamedEntry30FD3C* e, CInputStream& in) {
-    ReadGuid(&e->mGuid, &in);
-    ReadStreamString(e->mName, in);
-    ReadStreamString(e->mPath, in);
-    e->mUnk40 = 0;
-    e->mUnk48 = in.ReadShortInline();  // inline ReadShortInline
-    e->mUnk4C = 0;
-    e->mUnk4D = in.ReadBoolInline();  // inline ReadBoolInline
-    u64 skipped = 0;
+void ReadNamedEntry(NamedEntry* entry, CInputStream& in) {
+    ReadGuid(&entry->mGuid, &in);
+    ReadStreamString(entry->mName, in);
+    ReadStreamString(entry->mPath, in);
+    entry->mUnk40 = 0;
+    entry->mUnk48 = in.ReadShortInline();  // inline ReadShortInline
+    entry->mUnk4C = 0;
+    entry->mUnk4D = in.ReadBoolInline();  // inline ReadBoolInline
+    u64 unused = 0;
     if (in.mInMemory) {
         in.mPos += 8;
         in.mTotalRead += 8;
     } else {
-        in.Read(&skipped, 8, 0);  // cold
+        in.Read(&unused, 8, 0);  // cold
     }
 }

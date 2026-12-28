@@ -27,7 +27,7 @@ struct SharedPtrVector {
     }
 };
 
-struct List2317B0 {
+struct List {
     u32 mId;                  // 0x00
     u8 mUnk04[4];
     SharedPtrVector mList;    // 0x08
@@ -37,7 +37,7 @@ struct List2317B0 {
     u8 mMode;                 // 0x35
 };
 
-struct Target2317B0 {
+struct Target {
     u8 mUnk00[8];
     u8 mBlock[0x30];          // 0x08
     u32 mValue38;             // 0x38
@@ -55,37 +55,37 @@ struct Target2317B0 {
     u8 mMode;                 // 0x7C
 };
 
-struct State2317B0 {
+struct State {
     u8 mUnk00[0x48];
-    u8 mFlags;                // 0x48, 1: enabled, 2: pending
+    u8 mFlags;        // 0x48, 1: enabled, 2: pending
     u8 mUnk49[7];
-    Target2317B0* mTarget;    // 0x50
+    Target* mTarget;  // 0x50
     u8 mUnk58[8];
-    u8 mBlock[0x30];          // 0x60
-    u32 mValue90;             // 0x90
-    u16 mValue94;             // 0x94
-    u8 mValue96;              // 0x96
-    u8 mValue97;              // 0x97
-    u8 mValue98;              // 0x98
+    u8 mBlock[0x30];  // 0x60
+    u32 mValue90;     // 0x90
+    u16 mValue94;     // 0x94
+    u8 mValue96;      // 0x96
+    u8 mValue97;      // 0x97
+    u8 mValue98;      // 0x98
     u8 mUnk99[7];
-    List2317B0 mList;         // 0xA0
+    List mList;       // 0xA0
 };
 
-void* CopyBytes2317B0(void* dst, const void* src, size_t size) __asm__("memcpy");
+void* CopyBytes(void* dst, const void* src, size_t size) __asm__("memcpy");
 
-void SyncState2317B0(State2317B0* self);  // 0x71002317B0
+void SyncState(State* self) __asm__("_Z15SyncState2317B0P11State2317B0");  // 0x71002317B0
 
 // M: equiv.py --real --no-step-in on tools/synth/SyncState2317B0.py: REAL-EQUAL, 93 % / 89 % (the allocation stub
 // refills the count so the move loop runs); a dropped id store, a dropped mode copy and a swapped field are caught.
 // The 0x30-byte block is copied by a memcpy call like in the original (x0 is left at its destination).
 // 0x71002317B0
-__attribute__((no_builtin("memcpy"))) void SyncState2317B0(State2317B0* self) {
+__attribute__((no_builtin("memcpy"))) void SyncState(State* self) {
     if (self->mFlags & 2) {
         bool on = self->mFlags & 1;
         self->mTarget->mEnabled = on;
         if (on) {
-            Target2317B0* t = self->mTarget;
-            CopyBytes2317B0(t->mBlock, self->mBlock, sizeof(t->mBlock));
+            Target* t = self->mTarget;
+            CopyBytes(t->mBlock, self->mBlock, sizeof(t->mBlock));
             t->mValue3E = self->mValue96;
             t->mValue3C = self->mValue94;
             t->mValue40 = self->mValue97;
@@ -97,7 +97,7 @@ __attribute__((no_builtin("memcpy"))) void SyncState2317B0(State2317B0* self) {
     }
     if (!(self->mFlags & 2))
         return;
-    Target2317B0* t = self->mTarget;
+    Target* t = self->mTarget;
     if (t->mListId != self->mList.mId) {
         t->mListId = self->mList.mId;
         t->mList.Assign(self->mList.mList);

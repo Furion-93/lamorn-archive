@@ -1,23 +1,15 @@
-// Property block loader (u16 count, then id, size, value; unknown ids are skipped). Names are
-// guesses.
-#include "game/InputStream.h"
+// Property block loader (u16 count, then id, size, value; unknown ids are skipped). Names are guesses.
 #include "game/PropertyStream.h"
+#include "stream/PropertyReaders.h"
 
-struct StreamGuid {
-    u32 data1;
-    u16 data2;
-    u16 data3;
-    u8 data4[8];
-};
-void ReadGuid(StreamGuid* out, CInputStream* in) __asm__("Fn_7100144F8C");
 extern const EnumMapEntry kEnumMap13D340C[6];  // 0x71013D340C
 
 struct PropsC88FF0 {
     u8 _00[0x8];
     StreamGuid mUnk08;  // 0x08
-    u32 mUnk18;  // 0x18
-    u32 mUnk1C;  // 0x1C
-    bool mUnk20;  // 0x20
+    u32 mUnk18;         // 0x18
+    u32 mUnk1C;         // 0x1C
+    bool mUnk20;        // 0x20
 
     void Load(CInputStream& in);  // 0x7100C88FF0
 };

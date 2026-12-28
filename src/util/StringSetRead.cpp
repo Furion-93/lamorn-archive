@@ -95,6 +95,7 @@ void ReadStringSet(StringSet* set, CInputStream& in) {
             set->mTree.root = (RBNode*)root;  // warm
             continue;  // warm
         }
+        bool isAdded = false;
         for (;;) {  // warm
             if (data == node->mData && length == node->mLength)  // warm
                 break;  // warm
@@ -106,7 +107,8 @@ void ReadStringSet(StringSet* set, CInputStream& in) {
                         set->mTree.leftmost = (RBNode*)added;  // warm
                     set->mCount++;  // warm
                     RBTreeInsertFixup(&set->mTree, (RBNode*)added);  // warm
-                    goto next;  // warm
+                    isAdded = true;
+                    break;  // warm
                 }
                 node = (StringSetNode*)node->left;  // warm
             } else if (KeyLess(node->mData, node->mLength, data, length)) {  // warm
@@ -117,7 +119,8 @@ void ReadStringSet(StringSet* set, CInputStream& in) {
                         set->mTree.rightmost = (RBNode*)added;  // warm
                     set->mCount++;  // warm
                     RBTreeInsertFixup(&set->mTree, (RBNode*)added);  // warm
-                    goto next;  // warm
+                    isAdded = true;
+                    break;  // warm
                 }
                 node = (StringSetNode*)node->right;  // warm
             } else {
@@ -125,8 +128,7 @@ void ReadStringSet(StringSet* set, CInputStream& in) {
             }
         }
         // already in the set: drop the string
-        if (buffer && __atomic_sub_fetch(&buffer->mRefCount, 1, __ATOMIC_SEQ_CST) == 0)  // warm
+        if (!isAdded && buffer && __atomic_sub_fetch(&buffer->mRefCount, 1, __ATOMIC_SEQ_CST) == 0)  // warm
             HeapFree(buffer);  // warm
-    next:;
     }
 }

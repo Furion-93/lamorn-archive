@@ -1,46 +1,30 @@
-// Reads a record of two vectors and six words (two of them widened to 64 bit), the word reads
-// inline. Names are guesses.
+// Reads a node of a navigation mesh (NavNode), as the reader of the 'PATH' resource (Fn_71003D1C44) gets them; the
+// table of bits that says which of them are linked follows there. Names are guesses.
 #include "stream/ReadLongHot.h"
+#include "world/NavMesh.h"
 
-struct StreamVec3 {
-    f32 x, y, z;
-};
+void ReadVector3(AudioVec3* out,
+                 CInputStream* in) __asm__("_Z11ReadVector3P10StreamVec3P12CInputStream");  // 0x710011F49C
 
-void ReadVector3(StreamVec3* out, CInputStream* in);  // 0x710011F49C
-
-struct Record3D4DCC {
-    StreamVec3 mA;  // 0x00
-    StreamVec3 mB;  // 0x0C
-    u32 mUnk18;     // 0x18
-    u32 mUnk1C;     // 0x1C
-    u64 mUnk20;     // 0x20
-    u64 mUnk28;     // 0x28
-    u32 mUnk30;     // 0x30
-    u32 mUnk34;     // 0x34
-};
-
-void ReadRecord3D4DCC(Record3D4DCC* r, CInputStream& in);  // 0x71003D4DCC
+void ReadNavNode(NavNode* node, CInputStream& in)
+    __asm__("_Z16ReadRecord3D4DCCP12Record3D4DCCR12CInputStream");  // 0x71003D4DCC
 
 // 0x71003D4DCC
-void ReadRecord3D4DCC(Record3D4DCC* r, CInputStream& in) {
+void ReadNavNode(NavNode* node, CInputStream& in) {
     {
-        StreamVec3 v;
-        ReadVector3(&v, &in);
-        r->mA.x = v.x;
-        r->mA.y = v.y;
-        r->mA.z = v.z;
+        AudioVec3 pos;
+        ReadVector3(&pos, &in);
+        node->mPos = pos;
     }
     {
-        StreamVec3 v;
-        ReadVector3(&v, &in);
-        r->mB.x = v.x;
-        r->mB.y = v.y;
-        r->mB.z = v.z;
+        AudioVec3 normal;
+        ReadVector3(&normal, &in);
+        node->mNormal = normal;
     }
-    r->mUnk18 = ReadLongHot(in);
-    r->mUnk1C = ReadLongHot(in);
-    r->mUnk20 = ReadLongHot(in);
-    r->mUnk28 = ReadLongHot(in);
-    r->mUnk30 = ReadLongHot(in);
-    r->mUnk34 = ReadLongHot(in);
+    node->mUnk18 = ReadLongHot(in);
+    node->mUnk1C = ReadLongHot(in);
+    node->mUnk20 = ReadLongHot(in);
+    node->mUnk28 = ReadLongHot(in);
+    node->mUnk30 = ReadLongHot(in);
+    node->mType = ReadLongHot(in);
 }

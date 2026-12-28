@@ -32,17 +32,17 @@ struct Quaternion {
     f32 w, x, y, z;
 };
 
-struct Angles1F3140 {
+struct Angles {
     f32 pitch, yaw, roll;
 
-    Angles1F3140() {}
-    Angles1F3140(const Angles1F3140& o) : pitch(o.pitch), yaw(o.yaw), roll(o.roll) {}
+    Angles() {}
+    Angles(const Angles& o) : pitch(o.pitch), yaw(o.yaw), roll(o.roll) {}
 };
 
 Matrix34 LookAt(const AudioVec3* eye, const AudioVec3* target, const AudioVec3* up,
                 f32 minLength) __asm__("_Z12LookAt12CDECPK9AudioVec3S1_S1_f");
-Angles1F3140 MatrixAngles1F3140(const Matrix34* m);  // 0x71001F3140
-Matrix34 FromAngles(const Angles1F3140* a, const AudioVec3* pos) __asm__("Fn_71001F3570");
+Angles MatrixAngles(const Matrix34* m) __asm__("_Z18MatrixAngles1F3140PK8Matrix34");  // 0x71001F3140
+Matrix34 FromAngles(const Angles* a, const AudioVec3* pos) __asm__("Fn_71001F3570");
 Quaternion RotationBetween(const AudioVec3* from, const AudioVec3* to) __asm__("Fn_71001EE140");
 
 struct Progress;
@@ -54,7 +54,7 @@ struct LookTurn {
     bool mByAngles;             // 0xC8
     u8 _0C9[0x14C - 0xC9];
     f32 mStartAngle;            // 0x14C
-    Angles1F3140 mStartAngles;  // 0x150
+    Angles mStartAngles;  // 0x150
     f32 mStartRoll;             // 0x15C
     f32 mRollSpeed;             // 0x160
     u8 _164[4];
@@ -160,11 +160,11 @@ Matrix34 TurnTowards(LookTurn* self, TurnedObject* obj, const Matrix34* target, 
     }
     f32 k = 1.0f - t;
     if (self->mByAngles) {
-        Angles1F3140 cur = MatrixAngles1F3140(target);
-        Angles1F3140 base;
+        Angles cur = MatrixAngles(target);
+        Angles base;
         f32 b0, b1, b2;
         if ((mode & ~1) == 2) {
-            base = MatrixAngles1F3140(&obj->mMatrix);
+            base = MatrixAngles(&obj->mMatrix);
             b0 = base.pitch, b1 = base.yaw, b2 = base.roll;
         } else {
             b0 = self->mStartAngles.pitch, b1 = self->mStartAngles.yaw, b2 = self->mStartAngles.roll;
@@ -208,7 +208,7 @@ Matrix34 TurnTowards(LookTurn* self, TurnedObject* obj, const Matrix34* target, 
         f32 total = AngleBetween(self->mStartDirection, f);
         if (!(__builtin_fabsf(total) < kEpsilon)) {
             f32 ratio = ClampToRatio(turned / total);
-            Angles1F3140 cur = MatrixAngles1F3140(target);
+            Angles cur = MatrixAngles(target);
             f32 roll0 = self->mStartRoll;
             f32 delta = ratio * (cur.roll - roll0);
             f32 roll = roll0 + delta;
@@ -229,7 +229,7 @@ Matrix34 TurnTowards(LookTurn* self, TurnedObject* obj, const Matrix34* target, 
                 yaw = yaw + kMinusPi >= 0.0f ? kPi : yaw;
                 yaw = Wrap(yaw);
             }
-            Angles1F3140 a;
+            Angles a;
             a.pitch = pitch;
             a.yaw = yaw;
             a.roll = roll;

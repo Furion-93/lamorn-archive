@@ -2,7 +2,7 @@
 // Names are guesses.
 #include "types.h"
 
-struct FlaggedKeys121D30 {
+struct FlaggedKeys {
     u8 unk00[0x90];
     u32 mKey90;  // 0x90
     u8 unk94[0x10];
@@ -11,7 +11,7 @@ struct FlaggedKeys121D30 {
 
 struct FlaggedKeyTable {
     u8 unk00[0x30];
-    FlaggedKeys121D30* mKeys;  // 0x30
+    FlaggedKeys* mKeys;  // 0x30
 
     bool IsFlagged(const u32& key) const;  // 0x7100082D3C
     bool AnyKeyFlagged() const;            // 0x7100121D30
@@ -19,7 +19,7 @@ struct FlaggedKeyTable {
 
 // 0x7100121D30
 bool FlaggedKeyTable::AnyKeyFlagged() const {
-    FlaggedKeys121D30* keys = mKeys;
+    FlaggedKeys* keys = mKeys;
     if (IsFlagged(keys->mKeyA4))
         return true;  // cold
     return IsFlagged(keys->mKey90);

@@ -2,14 +2,14 @@
 // the base plus what the virtual 0x38 reports, or the base alone. Names are guesses.
 #include "types.h"
 
-struct ResultBA5AD4 {
+struct Result {
     u8 mData[0x18];
 };
-struct Opts1B5378 {
+struct Opts {
     u64 v[4];
 };
-ResultBA5AD4 Run1B5378(void* a0, u64 a1, u64 a2, u64 a3, u32 mode, u64 offset, u32 a6, u32 a7, Opts1B5378 opts,
-                       void* extra) __asm__("Fn_71001B5378");
+Result Run1B5378(void* a0, u64 a1, u64 a2, u64 a3, u32 mode, u64 offset, u32 a6, u32 a7, Opts opts,
+                 void* extra) __asm__("Fn_71001B5378");
 
 struct ObjBA5AD4 {
     virtual void Unk00();
@@ -24,11 +24,12 @@ struct ObjBA5AD4 {
     u64 mUnk10;
     u64 mBase;      // 0x18
 
-    ResultBA5AD4 Run(u64 a1, u64 a2, u64 a3, u32 mode, u64 offset, u32 a6, u32 a7);  // 0x7100BA5AD4
+    Result Run(u64 a1, u64 a2, u64 a3, u32 mode, u64 offset, u32 a6, u32 a7)
+        __asm__("_ZN9ObjBA5AD43RunEmmmjmjj");  // 0x7100BA5AD4
 };
 
 // 0x7100BA5AD4
-ResultBA5AD4 ObjBA5AD4::Run(u64 a1, u64 a2, u64 a3, u32 mode, u64 offset, u32 a6, u32 a7) {
+Result ObjBA5AD4::Run(u64 a1, u64 a2, u64 a3, u32 mode, u64 offset, u32 a6, u32 a7) {
     u64 base = mBase;
     if (mode != 0) {
         if (mode == 1)  // cold
@@ -36,5 +37,5 @@ ResultBA5AD4 ObjBA5AD4::Run(u64 a1, u64 a2, u64 a3, u32 mode, u64 offset, u32 a6
         else
             offset = 0;  // cold
     }
-    return Run1B5378(mTarget, a1, a2, a3, 0, offset + base, a6, a7, Opts1B5378{}, nullptr);  // hot 20000
+    return Run1B5378(mTarget, a1, a2, a3, 0, offset + base, a6, a7, Opts{}, nullptr);  // hot 20000
 }

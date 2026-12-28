@@ -3,15 +3,14 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-AllocSize Fn_7100154340(CInputStream& in) __asm__("Fn_7100154340");
-AllocSize Fn_71004B8840(CInputStream& in) __asm__("Fn_71004B8840");
-AllocSize Fn_71005C172C(CInputStream& in) __asm__("Fn_71005C172C");
+AllocSize MeasureProps4B8840(CInputStream& in) __asm__("Fn_71004B8840");
+AllocSize MeasureProps5C172C(CInputStream& in) __asm__("Fn_71005C172C");
 AllocSize Fn_71011CBE8C(CInputStream& in) __asm__("Fn_71011CBE8C");
 
-AllocSize Fn_7100F9BB40(CInputStream& in) __asm__("Fn_7100F9BB40");
+AllocSize MeasurePropsF9BB40(CInputStream& in) __asm__("Fn_7100F9BB40");
 
 // 0x7100F9BB40
-[[gnu::cold]] AllocSize Fn_7100F9BB40(CInputStream& in) {  // hot 1000
+[[gnu::cold]] AllocSize MeasurePropsF9BB40(CInputStream& in) {  // hot 1000
     AllocSize acc = {1, 0};
     AllocSize r;
 #pragma nounroll
@@ -22,29 +21,25 @@ AllocSize Fn_7100F9BB40(CInputStream& in) __asm__("Fn_7100F9BB40");
         case 0x315B5DAE:
             r = Fn_71011CBE8C(in);  // count 897
             if (r.mSize != 0) {  // count 897
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+                acc.Add(r);  // fold  // cold
             }
             break;  // count 897
         case 0xBE99480F:
-            r = Fn_71005C172C(in);
+            r = MeasureProps5C172C(in);
             if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+                acc.Add(r);  // fold  // cold
             }
             break;
         case 0x65F35AF6:
-            r = Fn_7100154340(in);  // count 897
+            r = MeasureTypedObject(in);  // count 897
             if (r.mSize != 0) {  // count 897
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+                acc.Add(r);  // fold  // cold
             }
             break;  // count 897
         case 0x83A24D83:
-            r = Fn_71004B8840(in);
+            r = MeasureProps4B8840(in);
             if (r.mSize != 0) {
-                acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold  // cold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold  // cold
+                acc.Add(r);  // fold  // cold
             }
             break;
         default:

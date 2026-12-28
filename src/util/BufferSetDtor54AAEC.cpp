@@ -3,17 +3,17 @@
 #include "util/SharedPtr.h"
 #include "util/Heap.h"
 
-struct OwnedObj54AAEC {
+struct OwnedObj {
     virtual void Unk00();
     virtual void Delete();  // +0x08
 };
 
-struct OwnedSlot54AAEC {
+struct OwnedSlot {
     u8 mOwned;
-    OwnedObj54AAEC* mObj;  // 0x08
+    OwnedObj* mObj;  // 0x08
 };
 
-struct PodBuffer54AAEC {
+struct PodBuffer {
     s32 mCount;
     s32 mCapacity;
     void* mData;
@@ -21,16 +21,16 @@ struct PodBuffer54AAEC {
 
 struct BufferSet54AAEC {
     u64 mUnk00;
-    void* mArena;                    // 0x08
-    void* mArenaData;                // 0x10
-    s32 mSharedCount;                // 0x18
-    s32 mSharedCapacity;             // 0x1C
-    TSharedPtr<void>* mShared;       // 0x20
-    s32 mSlotCount;                  // 0x28
-    s32 mSlotCapacity;               // 0x2C
-    OwnedSlot54AAEC* mSlots;         // 0x30
-    PodBuffer54AAEC mBufA;           // 0x38
-    PodBuffer54AAEC mBufB;           // 0x48
+    void* mArena;               // 0x08
+    void* mArenaData;           // 0x10
+    s32 mSharedCount;           // 0x18
+    s32 mSharedCapacity;        // 0x1C
+    TSharedPtr<void>* mShared;  // 0x20
+    s32 mSlotCount;             // 0x28
+    s32 mSlotCapacity;          // 0x2C
+    OwnedSlot* mSlots;          // 0x30
+    PodBuffer mBufA;            // 0x38
+    PodBuffer mBufB;            // 0x48
 
     ~BufferSet54AAEC();  // 0x710054AAEC
 };
@@ -52,12 +52,12 @@ BufferSet54AAEC::~BufferSet54AAEC() {  // hot
         if (owner)  // cold
             owner->Free(p);  // cold
     }
-    OwnedSlot54AAEC* slots = mSlots;
+    OwnedSlot* slots = mSlots;
     if (mSlotCount != 0) {
 #pragma nounroll
-        for (OwnedSlot54AAEC *it = slots, *end = slots + mSlotCount; it != end; ++it)
+        for (OwnedSlot *it = slots, *end = slots + mSlotCount; it != end; ++it)
             if (it->mOwned) {
-                if (OwnedObj54AAEC* o = it->mObj)  // warm 400
+                if (OwnedObj* o = it->mObj)  // warm 400
                     o->Delete();  // warm 400
             }
         slots = mSlots;
@@ -87,9 +87,9 @@ BufferSet54AAEC::~BufferSet54AAEC() {  // hot
 }
 
 // --- five 0x68-byte entries with a heap buffer each, after an array of owned objects
-struct BufEntry9363E8 {
+struct BufEntry {
     u64 mUnk00;
-    PodBuffer54AAEC mBuf;  // 0x08
+    PodBuffer mBuf;  // 0x08
     u8 mUnk18[0x68 - 0x18];
 };
 
@@ -97,9 +97,9 @@ struct BufferArray9363E8 {
     u64 mUnk00;
     s32 mSlotCount;            // 0x08
     s32 mSlotCapacity;         // 0x0C
-    OwnedSlot54AAEC* mSlots;   // 0x10
+    OwnedSlot* mSlots;   // 0x10
     u8 mUnk18[0x60 - 0x18];
-    BufEntry9363E8 mEntries[5];  // 0x60
+    BufEntry mEntries[5];  // 0x60
 
     ~BufferArray9363E8();  // 0x71009363E8
 };
@@ -115,12 +115,12 @@ BufferArray9363E8::~BufferArray9363E8() {  // hot
                 owner->Free(p);  // cold
         }
     }
-    OwnedSlot54AAEC* slots = mSlots;
+    OwnedSlot* slots = mSlots;
     if (mSlotCount != 0) {
 #pragma nounroll
-        for (OwnedSlot54AAEC *it = slots, *end = slots + mSlotCount; it != end; ++it)  // warm 300
+        for (OwnedSlot *it = slots, *end = slots + mSlotCount; it != end; ++it)  // warm 300
             if (it->mOwned) {  // warm 300
-                if (OwnedObj54AAEC* o = it->mObj)  // warm 200
+                if (OwnedObj* o = it->mObj)  // warm 200
                     o->Delete();  // warm 200
             }
         slots = mSlots;  // warm 300

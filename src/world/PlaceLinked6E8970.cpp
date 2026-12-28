@@ -39,15 +39,17 @@ AudioVec3 RotateBack(const Matrix34* m, const AudioVec3* v)
 AudioVec3 RotateVector(const Matrix34* m, const AudioVec3* v) __asm__("_Z12RotateVectorPK8Matrix34PK7RotVec3");
 Matrix34 MakeMatrix(const EulerAngles* angles, const AudioVec3* pos) __asm__("Fn_710052F448");  // 0x710052F448
 
-struct Attachment216650;
-struct World216650;
-struct Mtx216650;
-struct OptF32_216650 {
+struct Attachment;
+struct World;
+struct Mtx;
+struct OptF32 {
     f32 value;
     bool has;
 };
-void SetAttachTransform216650(Attachment216650* self, World216650* world, const Mtx216650* src, u32 mode,
-                              u32 addOffset, OptF32_216650 param);  // 0x7100216650
+void SetAttachTransform(Attachment* self, World* world, const Mtx* src, u32 mode,
+                        u32 addOffset, OptF32 param)
+    // 0x7100216650
+    __asm__("_Z24SetAttachTransform216650P16Attachment216650P11World216650PK9Mtx216650jj13OptF32_216650");
 
 struct PlacedEntity;
 PlacedEntity* FindEntity(u32 handle, EntityWorld* world) __asm__("fn_71000895C0");  // 0x71000895C0
@@ -58,7 +60,7 @@ EntityBase* FindEntity4EA1F0(const ParamSet& params, EntityWorld* world);  // 0x
 EntityBase* FindEntity4758B0(const ParamSet& params, EntityWorld* world);  // 0x71004758B0
 struct Obj6E94C8;
 u64 Init6E94C8(Obj6E94C8* self, u64 world);  // 0x71006E94C8
-void Update6E9908(EntityBase* component, EntityWorld* world) __asm__("Fn_71006E9908");
+void Update(EntityBase* component, EntityWorld* world) __asm__("Fn_71006E9908");
 void SetPartMatrix(EntityBase* part, EntityWorld* world, const Matrix34* matrix, u64 unk) __asm__("Fn_71003B45F4");
 struct PlacedNote {
     u32 mKind;
@@ -241,15 +243,15 @@ inline void GroupPlacer::PlaceOne(EntityWorld* world, const Matrix34* given, Pla
     EntityBase* attachment;
     if (handle != 0xFFFFFFFF &&
         (attachment = FindTypedEntityOnceIn(world->mEntries, handle, kAttachmentClass))) {
-        SetAttachTransform216650((Attachment216650*)attachment, (World216650*)world, (const Mtx216650*)&matrix,
-                                 !mProps->mRestartsParts, 0, {});
+        SetAttachTransform((Attachment*)attachment, (World*)world, (const Mtx*)&matrix,
+                           !mProps->mRestartsParts, 0, {});
     } else if (params->GetCounted(kPlacedPartClass) != 0xFFFFFFFF) {
         if (EntityBase* part = FindEntity65B068(*params, world)) {
             if (EntityBase* other = FindEntity4EA1F0(*params, world)) {
                 if (mProps->mRestartsParts)
                     Init6E94C8((Obj6E94C8*)other, (u64)world);
                 if (mProps->mUpdatesParts)
-                    Update6E9908(other, world);
+                    Update(other, world);
             }
             SetPartMatrix(part, world, &matrix, 0);
         }

@@ -4,13 +4,13 @@
 #include "stream/ReadHot.h"
 
 AllocSize Fn_71007E5B04(CInputStream& in) __asm__("Fn_71007E5B04");
-AllocSize Fn_71007E5B58(CInputStream& in) __asm__("Fn_71007E5B58");
+AllocSize MeasureProps7E5B58(CInputStream& in) __asm__("Fn_71007E5B58");
 NOCAPTURE AllocSize Fn_71007E5C10(AllocSize* acc, CInputStream& in) __asm__("Fn_71007E5C10");
 
-AllocSize Fn_71007E5904(CInputStream& in) __asm__("Fn_71007E5904");
+AllocSize MeasureProps7E5904(CInputStream& in) __asm__("Fn_71007E5904");
 
 // 0x71007E5904
-AllocSize Fn_71007E5904(CInputStream& in) {
+AllocSize MeasureProps7E5904(CInputStream& in) {
     AllocSize acc = {1, 0};
     AllocSize r;
 #pragma nounroll
@@ -19,38 +19,33 @@ AllocSize Fn_71007E5904(CInputStream& in) {
         u16 size = ReadShortHot(in);
         switch (id) {
         case 0xA854119E:
-            r = Fn_71007E5B58(in);
+            r = MeasureProps7E5B58(in);
             if (r.mSize != 0) {
-                acc.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
+                acc.Add(r);  // fold
             }
             break;
         case 0x408486FC:
-            r = Fn_71007E5B58(in);
+            r = MeasureProps7E5B58(in);
             if (r.mSize != 0) {
-                acc.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
+                acc.Add(r);  // fold
             }
             break;
         case 0xB45958F0:
             r = Fn_71007E5B04(in);
             if (r.mSize != 0) {
-                acc.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
+                acc.Add(r);  // fold
             }
             break;
         case 0x6D2EE98B:
             r = Fn_71007E5B04(in);
             if (r.mSize != 0) {
-                acc.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
+                acc.Add(r);  // fold
             }
             break;
         case 0x4775E0D3:
             r = Fn_71007E5B04(in);
             if (r.mSize != 0) {
-                acc.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
+                acc.Add(r);  // fold
             }
             break;
         case 0xC8EE6A16:

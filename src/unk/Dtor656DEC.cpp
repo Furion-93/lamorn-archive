@@ -8,9 +8,9 @@ struct RefSlot {
     u64 mUnk08;
 };
 
-class Holder656DEC {
+class Holder {
 public:
-    ~Holder656DEC() __asm__("Fn_7100656DEC");  // 0x7100656DEC
+    ~Holder() __asm__("Fn_7100656DEC");  // 0x7100656DEC
 
     u8 mUnk00[0x10];
     RefSlot mRefs[5];         // 0x10
@@ -37,5 +37,5 @@ public:
 };
 
 // 0x7100656DEC
-Holder656DEC::~Holder656DEC() {
+Holder::~Holder() {
 }  // inline ~TRef

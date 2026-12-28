@@ -8,24 +8,25 @@ void* operator new(size_t size, const char* tag, void* heap);  // 0x710001B840
 extern u8 gSharedRefPairCtrlVtbl[] __asm__("g_71017BE9D0");  // --- 0x71017BE9D0
 extern u8 gSharedRefPairVtbl[] __asm__("g_71017BEA40");      // --- 0x71017BEA40
 
-struct ValueRef3EF930 {
+struct ValueRef {
     u64 mValue;
     RefCounted* mRef;
 };
 
-struct SharedRefPairBlock3EF930 {
-    u8* mVtbl;          // 0x00
-    s32 mCount;         // 0x08
-    u8* mObjVtbl;       // 0x10
-    ValueRef3EF930 mA;  // 0x18
-    ValueRef3EF930 mB;  // 0x28
+struct SharedRefPairBlock {
+    u8* mVtbl;     // 0x00
+    s32 mCount;    // 0x08
+    u8* mObjVtbl;  // 0x10
+    ValueRef mA;   // 0x18
+    ValueRef mB;   // 0x28
 };
 
-TSharedPtr<u8*> MakeSharedRefPair3EF930(const ValueRef3EF930* a, const ValueRef3EF930* b);  // 0x71003EF930
+TSharedPtr<u8*> MakeSharedRefPair(const ValueRef* a, const ValueRef* b)
+    __asm__("_Z23MakeSharedRefPair3EF930PK14ValueRef3EF930S1_");  // 0x71003EF930
 
 // 0x71003EF930
-TSharedPtr<u8*> MakeSharedRefPair3EF930(const ValueRef3EF930* a, const ValueRef3EF930* b) {
-    SharedRefPairBlock3EF930* blk = (SharedRefPairBlock3EF930*)operator new(0x38, "NA(0)", nullptr);
+TSharedPtr<u8*> MakeSharedRefPair(const ValueRef* a, const ValueRef* b) {
+    SharedRefPairBlock* blk = (SharedRefPairBlock*)operator new(0x38, "NA(0)", nullptr);
     blk->mCount = 1;
     blk->mVtbl = gSharedRefPairCtrlVtbl;
     blk->mObjVtbl = gSharedRefPairVtbl;

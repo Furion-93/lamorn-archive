@@ -3,35 +3,29 @@
 #include "stream/ReadHot.h"
 
 struct LooseDataScope;
-void Fn_ReadPropsA7FAA0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("_Z15ReadPropsA7FAA0P11PropsA7FAA0R12CInputStreamRK14LooseDataScope");
-
-struct Blob1 {
-    u8 mData[1];
-};
-struct Blob8 {
-    u8 mData[8];
-};
+void ReadPropsA7FAA0(void* out, CInputStream& in, const LooseDataScope& scope)
+    __asm__("_Z15ReadPropsA7FAA0P11PropsA7FAA0R12CInputStreamRK14LooseDataScope");
 
 struct PropsA7F9E8 {
-    u8 mPadUnk00[0x8];
-    Blob8 mUnk08;  // 0x08
-    Blob1 mUnk10;  // 0x10
+    u8 _00[0x8];
+    u8 mUnk08[0x8];  // 0x08
+    u8 mUnk10[0x1];  // 0x10
 };
 
-void Fn_7100A7F9E8(PropsA7F9E8* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A7F9E8");
+void ReadPropsA7F9E8(PropsA7F9E8* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100A7F9E8");
 
 // 0x7100A7F9E8
-void Fn_7100A7F9E8(PropsA7F9E8* p, CInputStream& in, const LooseDataScope& scope) {  // hot 2
+void ReadPropsA7F9E8(PropsA7F9E8* p, CInputStream& in, const LooseDataScope& scope) {  // hot 2
 #pragma nounroll
     for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
         u32 id = in.ReadLong();  // count 1000
         u16 size = in.ReadShort();  // count 1000
         switch (id) {  // count 1000
         case 0x812631A6:
-            Fn_ReadPropsA7FAA0(&p->mUnk08, in, scope);  // count 1000
+            ReadPropsA7FAA0(&p->mUnk08, in, scope);  // count 1000
             break;  // count 1000
         case 0x84825BF8:
-            Fn_ReadPropsA7FAA0(&p->mUnk10, in, scope);  // count 1000
+            ReadPropsA7FAA0(&p->mUnk10, in, scope);  // count 1000
             break;  // count 1000
         default:
             in.Skip(size);  // cold

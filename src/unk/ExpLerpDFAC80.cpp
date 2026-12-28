@@ -4,35 +4,35 @@
 
 extern "C" float expf(float);
 
-extern f32 gExpCurveStartDFAC80 __asm__("g_7101874570");  // exp(-0.125)
-extern f32 gExpCurveRangeDFAC80 __asm__("g_7101874574");
+extern f32 gExpCurveStart __asm__("g_7101874570");  // exp(-0.125)
+extern f32 gExpCurveRange __asm__("g_7101874574");
 
-f32 ExpLerpDFAC80(const f32* from, const f32* to, f32 t);  // 0x7100DFAC80
+f32 ExpLerp(const f32* from, const f32* to, f32 t) __asm__("_Z13ExpLerpDFAC80PKfS0_f");  // 0x7100DFAC80
 
 // 0x7100DFAC80
-f32 ExpLerpDFAC80(const f32* from, const f32* to, f32 t) {
-    f32 e = expf(-(t * 5.75f + 0.125f)) - gExpCurveStartDFAC80;
-    return e * ((*to - *from) * FastRecip(gExpCurveRangeDFAC80)) + *from;
+f32 ExpLerp(const f32* from, const f32* to, f32 t) {
+    f32 e = expf(-(t * 5.75f + 0.125f)) - gExpCurveStart;
+    return e * ((*to - *from) * FastRecip(gExpCurveRange)) + *from;
 }
 
-extern f32 gSigmoidStartDFAD00 __asm__("g_7101874578");
-extern f32 gSigmoidRangeDFAD00 __asm__("g_710187457C");
+extern f32 gSigmoidStart __asm__("g_7101874578");
+extern f32 gSigmoidRange __asm__("g_710187457C");
 
-f32 SigmoidLerpDFAD00(const f32* from, const f32* to, f32 t);  // 0x7100DFAD00
+f32 SigmoidLerp(const f32* from, const f32* to, f32 t) __asm__("_Z17SigmoidLerpDFAD00PKfS0_f");  // 0x7100DFAD00
 
 // 0x7100DFAD00
-f32 SigmoidLerpDFAD00(const f32* from, const f32* to, f32 t) {
-    f32 s = FastRecip(expf(-(t * 12.0f - 6.0f)) + 1.0f) - gSigmoidStartDFAD00;
-    return s * ((*to - *from) * FastRecip(gSigmoidRangeDFAD00)) + *from;
+f32 SigmoidLerp(const f32* from, const f32* to, f32 t) {
+    f32 s = FastRecip(expf(-(t * 12.0f - 6.0f)) + 1.0f) - gSigmoidStart;
+    return s * ((*to - *from) * FastRecip(gSigmoidRange)) + *from;
 }
 
-extern f32 gExpRiseStartDFAC00 __asm__("g_7101874568");
-extern f32 gExpRiseRangeDFAC00 __asm__("g_710187456C");
+extern f32 gExpRiseStart __asm__("g_7101874568");
+extern f32 gExpRiseRange __asm__("g_710187456C");
 
-f32 ExpRiseLerpDFAC00(const f32* from, const f32* to, f32 t);  // 0x7100DFAC00
+f32 ExpRiseLerp(const f32* from, const f32* to, f32 t) __asm__("_Z17ExpRiseLerpDFAC00PKfS0_f");  // 0x7100DFAC00
 
 // 0x7100DFAC00
-f32 ExpRiseLerpDFAC00(const f32* from, const f32* to, f32 t) {
-    f32 e = expf(t * 5.75f + 0.125f) - gExpRiseStartDFAC00;
-    return e * ((*to - *from) * FastRecip(gExpRiseRangeDFAC00)) + *from;
+f32 ExpRiseLerp(const f32* from, const f32* to, f32 t) {
+    f32 e = expf(t * 5.75f + 0.125f) - gExpRiseStart;
+    return e * ((*to - *from) * FastRecip(gExpRiseRange)) + *from;
 }

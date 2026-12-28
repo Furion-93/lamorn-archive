@@ -1,44 +1,42 @@
-// Component factory: the component is placed in the description's arena (heap without one) and
-// built with the inlined base constructor. Names are guesses.
-#include "game/Component.h"
+// A component of type c5bfd655. Names are guesses.
+#include "game/ComponentParts.h"
 
-extern u8 G_71017BED40[] __asm__("g_71017BED40");
-extern "C" void F_71000C39B0() __asm__("Fn_71000C39B0");
-extern u8 D_71013C0168[] __asm__("g_71013C0168");
+extern const u8 kComponentC5BFD655Vtable[] __asm__("g_71017BED40");  // 0x71017BED40
+void OnSignal() __asm__("fn_71000C39B0");                            // 0x71000C39B0
 
-void* CreateComponentBC7A20(ComponentCreateDesc* desc);  // 0x7100BC7A20
+struct ComponentC5BFD655Props {
+    u8 _00[0x40];
+    u8 mUnk40;  // 0x40
+};
+
+struct alignas(64) ComponentC5BFD655 : Component {
+    ComponentC5BFD655(ComponentCreateDesc* desc, const ComponentC5BFD655Props* props)
+        : Component(desc),
+          mListener(this, OnSignal),
+          mUnk88(props->mUnk40) {
+        vtable = kComponentC5BFD655Vtable;
+    }
+
+    u8 _038[0x40 - 0x38];
+    ComponentListener mListener;     // 0x040
+    u64 mUnk80 = 0;                  // 0x080
+    u8 mUnk88;                       // 0x088
+    bool mUnk89[3] = {};             // 0x089
+    ComponentTransform mTransform;   // 0x08C
+    ComponentVec3 mUnkBC = {};       // 0x0BC
+    ComponentTransform mTransform2;  // 0x0C8
+    ComponentVec3 mUnkF8 = {};       // 0x0F8
+    u8 _104[0x108 - 0x104];
+    u64 mUnk108[4] = {};         // 0x108
+    ComponentVec3 mUnk128 = {};  // 0x128
+};
+SIZE_ASSERT(ComponentC5BFD655, 0x140);
+
+ComponentC5BFD655* CreateComponentC5BFD655(ComponentCreateDesc* desc)
+    __asm__("_Z21CreateComponentBC7A20P19ComponentCreateDesc");
 
 // 0x7100BC7A20
-void* CreateComponentBC7A20(ComponentCreateDesc* desc) {
-    u8 uVar3;
-    u64* puVar5 = (u64*)ComponentAlloc(desc->arena, 0x140);
-    new (puVar5) Component(desc);
-    puVar5[0x10] = (u64)(0);
-    puVar5[8] = (u64)(0);
-    puVar5[9] = (u64)(0);
-    puVar5[10] = (u64)(0);
-    puVar5[0xb] = (u64)(0);
-    puVar5[0xc] = (u64)(0);
-    puVar5[0xd] = (u64)(puVar5);
-    *puVar5 = (u64)(G_71017BED40);
-    puVar5[0xe] = (u64)((u64)F_71000C39B0);
-    puVar5[0xf] = (u64)(0);
-    uVar3 = *(u8 *)(puVar5[6] + 0x40);
-    *(u16 *)((s64)puVar5 + 0x89) = 0;
-    *(u8 *)((s64)puVar5 + 0x8b) = 0;
-    *(u8 *)(puVar5 + 0x11) = uVar3;
-    __builtin_memcpy((void*)((s64)puVar5 + 0x8c),D_71013C0168,0x30);
-    *(u64 *)((s64)puVar5 + 0xbc) = 0;
-    *(u32 *)((s64)puVar5 + 0xc4) = 0;
-    __builtin_memcpy((void*)(puVar5 + 0x19),D_71013C0168,0x30);
-    puVar5[0x1f] = (u64)(0);
-    *(u32 *)(puVar5 + 0x20) = 0;
-    puVar5[0x25] = (u64)(0);
-    *(u32 *)(puVar5 + 0x26) = 0;
-    puVar5[0x21] = (u64)(0);
-    puVar5[0x22] = (u64)(0);
-    puVar5[0x23] = (u64)(0);
-    puVar5[0x24] = (u64)(0);
-    return puVar5;
-    return puVar5;
+ComponentC5BFD655* CreateComponentC5BFD655(ComponentCreateDesc* desc) {
+    void* where = ComponentAlloc(desc->arena, sizeof(ComponentC5BFD655));
+    return new (where) ComponentC5BFD655(desc, GetProps<ComponentC5BFD655Props>(desc));
 }

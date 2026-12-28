@@ -10,15 +10,15 @@
 extern "C" int __cxa_guard_acquire(u64* guard);
 extern "C" void __cxa_guard_release(u64* guard);
 
-struct Floats4f3FDFA8 {
+struct Floats4f {
     f32 x, y, z, w;
 };
-Floats4f3FDFA8 ScaleAxis3FDFA8(const void* q, f32 s) __asm__("Fn_710051FB84");  // 0x710051FB84
+Floats4f ScaleAxis(const void* q, f32 s) __asm__("Fn_710051FB84");  // 0x710051FB84
 
-struct Record3FDFA8 {
+struct Record {
     u8 b[0xA8];
 };
-void FinishRecord3FDFA8(Record3FDFA8* r) __asm__("Fn_710012C990");  // 0x710012C990
+void FinishRecord(Record* r) __asm__("Fn_710012C990");  // 0x710012C990
 
 struct Basis3FDFA8 {
     u8 mId;
@@ -28,7 +28,7 @@ extern Basis3FDFA8 gBasis3FDFA8[4] __asm__("g_7101831320");  // 0x7101831320
 extern u64 gBasisGuard3FDFA8 __asm__("g_7101831370");        // 0x7101831370
 
 template <class T>
-[[gnu::always_inline]] static inline void Put3FDFA8(Record3FDFA8* r, u32 off, T v) {
+[[gnu::always_inline]] static inline void Put3FDFA8(Record* r, u32 off, T v) {
     __builtin_memcpy(r->b + off, &v, sizeof(T));
 }
 
@@ -48,16 +48,19 @@ static inline const Basis3FDFA8* Basis3FDFA8Table() {
     return gBasis3FDFA8;
 }
 
+Record MakeTransform3FDFA8(const u8* rot, const f32* scale, const f32* pos)
+    __asm__("_Z19MakeTransform3FDFA8PKhPKfS2_");
+
 // 0x71003FDFA8
-Record3FDFA8 MakeTransform3FDFA8(const u8* rot, const f32* scale, const f32* pos) {
-    Record3FDFA8 r;
+Record MakeTransform3FDFA8(const u8* rot, const f32* scale, const f32* pos) {
+    Record r;
     f32 px = pos[0], py = pos[1], pz = pos[2];
     const Basis3FDFA8* basis = Basis3FDFA8Table();
     f32 a = basis[0].v[0], b = basis[0].v[1], c = basis[0].v[2], d = basis[0].v[3];
     Put3FDFA8<u8>(&r, 0x00, 2);
     __builtin_memcpy(r.b + 0x04, rot, 16);
     f32 s = *scale;
-    Floats4f3FDFA8 q = ScaleAxis3FDFA8(rot, s);
+    Floats4f q = ScaleAxis(rot, s);
     Put3FDFA8(&r, 0x14, q);
     Put3FDFA8(&r, 0x24, px * -100000000.0f);
     Put3FDFA8(&r, 0x28, py * -100000000.0f);
@@ -83,6 +86,6 @@ Record3FDFA8 MakeTransform3FDFA8(const u8* rot, const f32* scale, const f32* pos
     Put3FDFA8(&r, 0xA0, 1.0f);
     bool ident = a == 0.0f && b == 0.0f && c == 0.0f && d == 1.0f;
     r.b[0xA4] = (r.b[0xA4] & 0xFC) | ident | 2;
-    FinishRecord3FDFA8(&r);
+    FinishRecord(&r);
     return r;
 }

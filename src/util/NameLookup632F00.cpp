@@ -3,48 +3,48 @@
 #include "util/Opaque.h"
 #include "util/String.h"
 
-struct NameHeader632F00 {
+struct NameHeader {
     u16 mCount;
     u8 _02[6];
     u32 mHashes[1];  // 0x08
 };
 
-struct NameTable632F00 {
+struct NameTable {
     u8 _00[8];
-    NameHeader632F00* mHeader;  // 0x08
-    u32 mValues[1];             // 0x10
+    NameHeader* mHeader;  // 0x08
+    u32 mValues[1];       // 0x10
 };
 
-struct TableHolderA632F00 {
+struct TableHolderA {
     u8 _00[0x10];
-    NameTable632F00* mTable;  // 0x10
+    NameTable* mTable;  // 0x10
 };
 
-struct TableHolderB632F00 {
+struct TableHolderB {
     u8 _00[0x18];
-    NameTable632F00* mTable;  // 0x18
+    NameTable* mTable;  // 0x18
 };
 
-struct TableHolderC632F00 {
+struct TableHolderC {
     u8 _00[8];
-    NameTable632F00* mTable;  // 0x08
+    NameTable* mTable;  // 0x08
 };
 
-struct Tables632F00 {
+struct Tables {
     u8 _00[0x10];
-    TableHolderA632F00* mA;  // 0x10
-    TableHolderB632F00* mB;  // 0x18
+    TableHolderA* mA;  // 0x10
+    TableHolderB* mB;  // 0x18
     u8 _20[8];
-    TableHolderC632F00* mC;  // 0x28
+    TableHolderC* mC;  // 0x28
 };
 
-struct Owner632F00 {
+struct Owner {
     u8 _00[8];
-    Tables632F00* mTables;  // 0x08
+    Tables* mTables;  // 0x08
 };
 
-[[gnu::always_inline]] inline s32 FindValue632F00(const NameTable632F00* t, u32 hash) {
-    const NameHeader632F00* h = t->mHeader;
+[[gnu::always_inline]] inline s32 FindValue(const NameTable* t, u32 hash) {
+    const NameHeader* h = t->mHeader;
     const u32* hp = h->mHashes;
     const u32* vp = t->mValues;
     s32 result = -1;
@@ -58,11 +58,12 @@ struct Owner632F00 {
     return result;
 }
 
-s32 LookupName632F00(Owner632F00* o, const String* name, s32 kind);  // 0x7100632F00
+s32 LookupName(Owner* o, const String* name, s32 kind)
+    __asm__("_Z16LookupName632F00P11Owner632F00PK6Stringi");  // 0x7100632F00
 
 // M: clang shares fewer not-found/found blocks between the table loops (larger, other layout)
 // 0x7100632F00
-s32 LookupName632F00(Owner632F00* o, const String* name, s32 kind) {  // hot
+s32 LookupName(Owner* o, const String* name, s32 kind) {  // hot
     u32 hash = 0x811C9DC5;
     s32 len = (s32)name->mLength;
     if (len > 0) {
@@ -76,21 +77,21 @@ s32 LookupName632F00(Owner632F00* o, const String* name, s32 kind) {  // hot
     s32 result = -1;
     switch (kind) {
     case 0:
-        result = FindValue632F00(o->mTables->mA->mTable, hash);  // warm 10
+        result = FindValue(o->mTables->mA->mTable, hash);  // warm 10
         break;  // warm 10
     case 1:
-        result = FindValue632F00(o->mTables->mA->mTable, hash);  // warm 10
+        result = FindValue(o->mTables->mA->mTable, hash);  // warm 10
         break;  // warm 10
     case 2: {
-        s32 v = FindValue632F00(o->mTables->mA->mTable, hash);  // warm 10
+        s32 v = FindValue(o->mTables->mA->mTable, hash);  // warm 10
         result = v == -1 ? -1 : (s32)((v & 0xFF1FFFFF) | 0x400000);  // warm 10
         break;  // warm 10
     }
     case 3:
-        result = FindValue632F00(o->mTables->mB->mTable, hash);
+        result = FindValue(o->mTables->mB->mTable, hash);
         break;
     case 6:
-        result = FindValue632F00(o->mTables->mC->mTable, hash);  // warm 10
+        result = FindValue(o->mTables->mC->mTable, hash);  // warm 10
         break;  // warm 10
     default:
         break;  // warm 10

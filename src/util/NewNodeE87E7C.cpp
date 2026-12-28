@@ -6,13 +6,13 @@ inline void* operator new(size_t, void* ptr) noexcept {
     return ptr;
 }
 
-struct ValueE87E7C {
+struct Value {
     u32 mA;    // 0x00
     u32 mB;    // 0x04
     u64 mC;    // 0x08
     u64 mD;    // 0x10
 
-    ValueE87E7C(ValueE87E7C&& o) : mA(o.mA), mB(o.mB), mC(o.mC) {
+    Value(Value&& o) : mA(o.mA), mB(o.mB), mC(o.mC) {
         o.mA = 0;
         o.mB = 0;
         o.mC = 0;
@@ -20,19 +20,19 @@ struct ValueE87E7C {
     }
 };
 
-struct NodeE87E7C {
-    void* mKey;          // 0x00
-    void* mLink;         // 0x08
-    ValueE87E7C mValue;  // 0x10
+struct Node {
+    void* mKey;    // 0x00
+    void* mLink;   // 0x08
+    Value mValue;  // 0x10
 };
 
-NodeE87E7C* NewNodeE87E7C(void* key, void* link, ValueE87E7C* value);  // 0x7100E87E7C
+Node* NewNode(void* key, void* link, Value* value) __asm__("_Z13NewNodeE87E7CPvS_P11ValueE87E7C");  // 0x7100E87E7C
 
 // 0x7100E87E7C
-NodeE87E7C* NewNodeE87E7C(void* key, void* link, ValueE87E7C* value) {
-    NodeE87E7C* n = (NodeE87E7C*)operator new[](0x28, "NA(0)", nullptr);
+Node* NewNode(void* key, void* link, Value* value) {
+    Node* n = (Node*)operator new[](0x28, "NA(0)", nullptr);
     n->mKey = key;
     n->mLink = link;
-    new (&n->mValue) ValueE87E7C(static_cast<ValueE87E7C&&>(*value));
+    new (&n->mValue) Value(static_cast<Value&&>(*value));
     return n;
 }

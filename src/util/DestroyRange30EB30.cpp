@@ -3,7 +3,7 @@
 #include "util/Heap.h"
 #include "util/RefCounted.h"
 
-struct Elem30EB30 {
+struct Elem {
     u8 _00[0x90];
     RefCounted* mRefA;  // 0x90
     u8 _98[8];
@@ -15,7 +15,7 @@ struct Elem30EB30 {
     u8 _C8[0xF8 - 0xC8];
     void* mBufC;        // 0xF8
 
-    [[gnu::always_inline]] ~Elem30EB30() {
+    [[gnu::always_inline]] ~Elem() {
         HeapFree(mBufC);
         HeapFree(mBufB);
         HeapFree(mBufA);
@@ -23,12 +23,12 @@ struct Elem30EB30 {
         mRefA->Release();
     }
 };
-static_assert(sizeof(Elem30EB30) == 0x100, "elem");
+static_assert(sizeof(Elem) == 0x100, "elem");
 
-void DestroyRange30EB30(Elem30EB30* first, Elem30EB30* last) __asm__("fn_710030EB30");
+void DestroyRange(Elem* first, Elem* last) __asm__("fn_710030EB30");
 
 // 0x710030EB30
-void DestroyRange30EB30(Elem30EB30* first, Elem30EB30* last) {
+void DestroyRange(Elem* first, Elem* last) {
     for (; first != last; first++)
-        first->~Elem30EB30();
+        first->~Elem();
 }

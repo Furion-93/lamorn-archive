@@ -2,18 +2,18 @@
 #include "types.h"
 #include "util/Heap.h"
 
-struct TreeNodeA16C60 {
-    TreeNodeA16C60* mLeft;   // 0x00
-    TreeNodeA16C60* mRight;  // 0x08
+struct TreeNode {
+    TreeNode* mLeft;   // 0x00
+    TreeNode* mRight;  // 0x08
 };
 
-void FreeTreeA16C60(TreeNodeA16C60* node);  // 0x7100A16C60
+void FreeTree(TreeNode* node) __asm__("_Z14FreeTreeA16C60P14TreeNodeA16C60");  // 0x7100A16C60
 
 // 0x7100A16C60
-void FreeTreeA16C60(TreeNodeA16C60* node) {
+void FreeTree(TreeNode* node) {
     if (node->mLeft)
-        FreeTreeA16C60(node->mLeft);
+        FreeTree(node->mLeft);
     if (node->mRight)
-        FreeTreeA16C60(node->mRight);
+        FreeTree(node->mRight);
     HeapFree(node);
 }

@@ -7,31 +7,31 @@
 #include "util/Heap.h"
 #include "util/VectorInsert.h"
 
-struct Elem1BC368 {
+struct Elem {
     u64 a, b;
 };
 
-struct Vec1BC368 {
-    s32 mCount;        // 0x00
-    s32 mCapacity;     // 0x04
-    Elem1BC368* mData; // 0x08
+struct Vec {
+    s32 mCount;     // 0x00
+    s32 mCapacity;  // 0x04
+    Elem* mData;    // 0x08
 
-    static Elem1BC368* Allocate(u64 cap) {
-        return (Elem1BC368*)AllocTagged(cap * sizeof(Elem1BC368), 2, 1, 8, "NA(0)", "uint8");
+    static Elem* Allocate(u64 cap) {
+        return (Elem*)AllocTagged(cap * sizeof(Elem), 2, 1, 8, "NA(0)", "uint8");
     }
-    static void Release(Elem1BC368* data) { HeapFree(data); }
+    static void Release(Elem* data) { HeapFree(data); }
 };
 
-struct Table1BC368 {
-    Vec1BC368 mRows[10][15];
+struct Table {
+    Vec mRows[10][15];
 };
-static_assert(sizeof(Table1BC368) == 10 * 0xF0, "Table1BC368");
+static_assert(sizeof(Table) == 10 * 0xF0, "Table1BC368");
 
-void Reserve1BC368(Table1BC368* self, const u32* caps) __asm__("fn_71001BC368");  // 0x71001BC368
+void Reserve(Table* self, const u32* caps) __asm__("fn_71001BC368");  // 0x71001BC368
 
 // 0x71001BC368
-[[gnu::cold]] void Reserve1BC368(Table1BC368* self, const u32* caps) {
+[[gnu::cold]] void Reserve(Table* self, const u32* caps) {
     for (s32 i = 0; i < 10; i++)
         for (s32 j = 0; j < 15; j++)
-            ReserveElements<Elem1BC368>(&self->mRows[i][j], caps[i]);
+            ReserveElements<Elem>(&self->mRows[i][j], caps[i]);
 }

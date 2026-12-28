@@ -5,26 +5,22 @@
 struct LooseDataScope;
 void Fn_71009B8700(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71009B8700");
 
-struct Blob1 {
-    u8 mData[1];
-};
-
 struct Props9B8668 {
-    u8 mPadUnk00[0x8];
-    Blob1 mUnk08;  // 0x08
+    u8 _00[0x8];
+    u8 mKeyedValues[0x1];  // 0x08
 };
 
-void Fn_71009B8668(Props9B8668* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71009B8668");
+void ReadProps9B8668(Props9B8668* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71009B8668");
 
 // 0x71009B8668
-void Fn_71009B8668(Props9B8668* p, CInputStream& in, const LooseDataScope& scope) {  // hot 1000
+void ReadProps9B8668(Props9B8668* p, CInputStream& in, const LooseDataScope& scope) {  // hot 1000
 #pragma nounroll
     for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
         u32 id = in.ReadLong();
         u16 size = in.ReadShort();
         switch (id) {
-        case 0xCFD6BA83:
-            Fn_71009B8700(&p->mUnk08, in, scope);
+        case 0xCFD6BA83:  // GameStateModeRelay.KeyedValues
+            Fn_71009B8700(&p->mKeyedValues, in, scope);
             break;
         default:
             in.Skip(size);  // cold

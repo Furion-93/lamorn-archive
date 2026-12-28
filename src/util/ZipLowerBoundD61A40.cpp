@@ -3,29 +3,30 @@
 #include "util/Opaque.h"
 #include "types.h"
 
-struct KeyD61A40 {
+struct Key {
     u16 mId;    // 0x00
     u8 mFlag : 1; // 0x02
 };
 
-struct ValD61A40 {
+struct Val {
     u8 _00[0x30];
 };
 
-struct ZipItD61A40 {
-    KeyD61A40* mKey;
-    ValD61A40* mVal;
+struct ZipIt {
+    Key* mKey;
+    Val* mVal;
 };
 
-struct LessD61A40 {
-    const KeyD61A40* mKey;
+struct Less {
+    const Key* mKey;
 };
 
-ZipItD61A40 ZipLowerBoundD61A40(KeyD61A40* kb, ValD61A40* vb, KeyD61A40* ke, ValD61A40* ve, const LessD61A40* less);  // 0x7100D61A40
+ZipIt ZipLowerBound(Key* kb, Val* vb, Key* ke, Val* ve, const Less* less)
+    __asm__("_Z19ZipLowerBoundD61A40P9KeyD61A40P9ValD61A40S0_S2_PK10LessD61A40");  // 0x7100D61A40
 
 // m: length and half swap registers
 // 0x7100D61A40
-ZipItD61A40 ZipLowerBoundD61A40(KeyD61A40* kb, ValD61A40* vb, KeyD61A40* ke, ValD61A40* ve, const LessD61A40* less) {  // hot 100000
+ZipIt ZipLowerBound(Key* kb, Val* vb, Key* ke, Val* ve, const Less* less) {  // hot 100000
     s64 bytes = (u8*)ke - (u8*)kb;
     if (bytes < 1)
         return {kb, vb};
@@ -33,8 +34,8 @@ ZipItD61A40 ZipLowerBoundD61A40(KeyD61A40* kb, ValD61A40* vb, KeyD61A40* ke, Val
 #pragma nounroll
     do {
         s64 half = (u64)len >> 1;
-        KeyD61A40* mid = kb + half;
-        const KeyD61A40* key = less->mKey;
+        Key* mid = kb + half;
+        const Key* key = less->mKey;
         if (mid->mId != key->mId ? mid->mId < key->mId : mid->mFlag < key->mFlag) {  // warm 500
             vb = vb + half + 1;
             kb = mid + 1;

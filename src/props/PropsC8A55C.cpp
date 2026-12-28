@@ -1,23 +1,13 @@
-// Property block loader (u16 count, then id, size, value; unknown ids are skipped). Names are
-// guesses.
-#include "game/InputStream.h"
-
-void ReadBool(bool* out, CInputStream* in);  // 0x7100206710
-struct StreamGuid {
-    u32 data1;
-    u16 data2;
-    u16 data3;
-    u8 data4[8];
-};
-void ReadGuid(StreamGuid* out, CInputStream* in) __asm__("Fn_7100144F8C");
+// Property block loader (u16 count, then id, size, value; unknown ids are skipped). Names are guesses.
+#include "stream/PropertyReaders.h"
 
 struct PropsC8A55C {
     u8 _00[0x8];
     StreamGuid mUnk08;  // 0x08
-    bool mUnk18;  // 0x18
-    bool mUnk19;  // 0x19
-    bool mUnk1A;  // 0x1A
-    bool mUnk1B;  // 0x1B
+    bool mUnk18;        // 0x18
+    bool mUnk19;        // 0x19
+    bool mUnk1A;        // 0x1A
+    bool mUnk1B;        // 0x1B
 
     void Load(CInputStream& in);  // 0x7100C8A55C
 };

@@ -5,33 +5,33 @@
 
 void Free(void* ptr);  // 0x7100002A38
 
-struct OwnedB5A528 {
+struct Owned {
     virtual void Unk00();
     virtual void Delete();  // +0x08
 };
 
-struct EntryB5A528 {
+struct Entry {
     u8 mUnk00[0x18];
-    u8 mHasObj;         // 0x18
+    u8 mHasObj;   // 0x18
     u8 mUnk19[7];
-    OwnedB5A528* mObj;  // 0x20
+    Owned* mObj;  // 0x20
 };
-static_assert(sizeof(EntryB5A528) == 0x28);
+static_assert(sizeof(Entry) == 0x28);
 
-struct ArrayB5A528 {
+struct Array {
     s32 mCount;
     s32 mCapacity;
-    EntryB5A528* mData;  // 0x08
+    Entry* mData;  // 0x08
 };
 
-void FreeArrayB5A528(ArrayB5A528* a);  // 0x7100B5A528
+void FreeArray(Array* a) __asm__("_Z15FreeArrayB5A528P11ArrayB5A528");  // 0x7100B5A528
 
 // 0x7100B5A528
-void FreeArrayB5A528(ArrayB5A528* a) {  // hot
-    EntryB5A528* e = Opaque(a->mData);
+void FreeArray(Array* a) {  // hot
+    Entry* e = Opaque(a->mData);
     s32 count = a->mCount;
     if (count) {
-        s64 left = count * (s32)sizeof(EntryB5A528);
+        s64 left = count * (s32)sizeof(Entry);
 #pragma nounroll
         do {
             if (e->mHasObj) {
@@ -39,7 +39,7 @@ void FreeArrayB5A528(ArrayB5A528* a) {  // hot
                     e->mObj->Delete();  // warm 400
             }
             e++;  // count 100000
-        } while ((left -= sizeof(EntryB5A528)) != 0);
+        } while ((left -= sizeof(Entry)) != 0);
     }
     Free(a->mData);
 }

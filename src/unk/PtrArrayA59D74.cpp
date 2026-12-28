@@ -3,7 +3,7 @@
 
 void* AllocGameMemoryL(s64 size, u32 flags, s32 unk, s32* outSize) __asm__("_Z15AllocGameMemoryijiPi");
 
-extern s32 gPtrArrayA59D74LastCapacity __asm__("g_7101826E4C");
+extern s32 gPtrArrayLastCapacity __asm__("g_7101826E4C");
 
 // 0x7100A59D74
 [[gnu::cold]] void GrowPtrArrayA59D74(PtrArrayA59D74* a) {
@@ -21,5 +21,5 @@ extern s32 gPtrArrayA59D74LastCapacity __asm__("g_7101826E4C");
     }
     a->mItems = items;
     a->mFlags = (a->mFlags & 0x80) | 1;
-    gPtrArrayA59D74LastCapacity = a->mCapacity;
+    gPtrArrayLastCapacity = a->mCapacity;
 }

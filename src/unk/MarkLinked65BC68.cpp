@@ -2,26 +2,26 @@
 // unless the graph is busy. Names are guesses.
 #include "types.h"
 
-struct Node65BC68 {
+struct Node {
     u8 _000[0x7B0];
     bool mMarked;  // 0x7B0
 };
 
-struct NodeList65BC68 {
+struct NodeList {
     s32 mCount;
-    Node65BC68* mItems[6];  // 0x08
+    Node* mItems[6];  // 0x08
 };
 
-struct Graph65BC68 {
+struct Graph {
     virtual void v00();
     virtual void v08();
-    virtual bool IsBusy();                                  // +0x10
-    virtual void Collect(void* key, NodeList65BC68* out);   // +0x18
+    virtual bool IsBusy();                           // +0x10
+    virtual void Collect(void* key, NodeList* out);  // +0x18
 };
 
 struct Marker65BC68 {
-    Node65BC68* mOwner;   // 0x00
-    Graph65BC68* mGraph;  // 0x08
+    Node* mOwner;   // 0x00
+    Graph* mGraph;  // 0x08
 
     void Mark(void* key);  // 0x710065BC68
 };
@@ -31,15 +31,15 @@ void Marker65BC68::Mark(void* key) {  // hot
     mOwner->mMarked = true;
     if (mGraph == nullptr || mGraph->IsBusy())
         return;
-    NodeList65BC68 list;
-    NodeList65BC68* l = &list;
+    NodeList list;
+    NodeList* l = &list;
     l->mCount = 0;
     if (mGraph == nullptr)
         return;
     mGraph->Collect(key, l);
     if (l->mCount != 0) {
 #pragma nounroll
-        for (Node65BC68 **p = l->mItems, **e = p + l->mCount; p != e; ++p)  // warm 1
+        for (Node **p = l->mItems, **e = p + l->mCount; p != e; ++p)  // warm 1
             (*p)->mMarked = true;  // cold
     }
 }

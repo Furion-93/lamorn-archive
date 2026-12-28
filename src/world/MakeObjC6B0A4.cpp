@@ -1,6 +1,6 @@
 // Builds an object (0x100 bytes, base vtable 0x71017E3790 holding a shared source, final vtable 0x71017EDBF8)
 // from a shared source: an Obj56FAA8 at +0x30 and a list of optional owned items, one made by
-// MakeOptional58BB90 from every entry of the source's list (those that are set are kept). The source is passed
+// MakeOptional from every entry of the source's list (those that are set are kept). The source is passed
 // by value (one reference for the parameter, one for the base's copy). Returns the object as an owned
 // pointer. Names are guesses.
 // Status M: 65 differences (the grow block's constant 4 is hoisted into a callee-saved register, the loop latch
@@ -19,20 +19,20 @@ struct Obj56FAA8 {
     u8 _00[0x80];
 };
 
-struct OwnedC6B0A4 {
+struct Owned {
     virtual void Unk00();
     virtual void Destroy();  // 0x08
 };
 
 // {owned, object}: moving clears the source's flag
-struct OptOwnedC6B0A4 {
+struct OptOwned {
     u8 mOwned;
-    OwnedC6B0A4* mPtr;
+    Owned* mPtr;
 
-    OptOwnedC6B0A4() : mOwned(0), mPtr(nullptr) {}
-    OptOwnedC6B0A4(OwnedC6B0A4* p) : mOwned(1), mPtr(p) {}
-    OptOwnedC6B0A4(OptOwnedC6B0A4&& o) : mOwned(o.mOwned), mPtr(o.mPtr) { o.mOwned = 0; }
-    ~OptOwnedC6B0A4() {
+    OptOwned() : mOwned(0), mPtr(nullptr) {}
+    OptOwned(Owned* p) : mOwned(1), mPtr(p) {}
+    OptOwned(OptOwned&& o) : mOwned(o.mOwned), mPtr(o.mPtr) { o.mOwned = 0; }
+    ~OptOwned() {
         if (mOwned) {
             if (mPtr)  // cold
                 mPtr->Destroy();  // cold
@@ -40,59 +40,60 @@ struct OptOwnedC6B0A4 {
     }
 };
 
-struct EntryC6B0A4 {
+struct Entry {
     void* mMaker;  // 0x00
     u64 mData;     // 0x08
 };
-OptOwnedC6B0A4 MakeOptional58BB90(EntryC6B0A4* entry) __asm__("_Z18MakeOptional58BB90P12Source58BB90");
+OptOwned MakeOptional(Entry* entry) __asm__("_Z18MakeOptional58BB90P12Source58BB90");
 
-struct SourceC6B0A4 {
+struct Source {
     u8 _00[0x108];
-    s32 mCount;             // 0x108
+    s32 mCount;       // 0x108
     u8 _10C[4];
-    EntryC6B0A4* mEntries;  // 0x110
+    Entry* mEntries;  // 0x110
 };
 
-struct SharedSourceC6B0A4 {
-    SourceC6B0A4* mPtr;
+struct SharedSource {
+    Source* mPtr;
     RefCounted* mOwner;
 };
 
-struct OptVectorC6B0A4 {
-    s32 mCount;              // 0x00
-    s32 mCapacity;           // 0x04
-    OptOwnedC6B0A4* mData;   // 0x08
+struct OptVector {
+    s32 mCount;       // 0x00
+    s32 mCapacity;    // 0x04
+    OptOwned* mData;  // 0x08
 };
-void ReserveOptC6B0A4(OptVectorC6B0A4* vec, u64 cap)
+void ReserveOpt(OptVector* vec, u64 cap)
     __asm__("_Z23ReserveMaybeOwned58BDE8P12PolicyVectorI13MaybeOwnedPtr16HeapInlinePolicyEm");
 
 extern u8 vt_BaseC6B0A4[] __asm__("g_71017E3790");
 extern u8 vt_ObjC6B0A4[] __asm__("g_71017EDBF8");
 
 struct ObjC6B0A4 {
-    u8* mVtbl;                   // 0x00
-    SharedSourceC6B0A4 mSource;  // 0x08
-    u64 m18;                     // 0x18
-    u8 m20;                      // 0x20
-    u64 m28;                     // 0x28
-    Obj56FAA8 m30;               // 0x30
+    u8* mVtbl;             // 0x00
+    SharedSource mSource;  // 0x08
+    u64 m18;               // 0x18
+    u8 m20;                // 0x20
+    u64 m28;               // 0x28
+    Obj56FAA8 m30;         // 0x30
     u8 _B0[0xC];
-    u8 mBC;                      // 0xBC
+    u8 mBC;                // 0xBC
     u8 _BD[0x17];
-    u8 mD4;                      // 0xD4
-    OptVectorC6B0A4 mItems;      // 0xD8
-    s64 mE8;                     // 0xE8
-    u64 mF0;                     // 0xF0
-    s32 mF8;                     // 0xF8
+    u8 mD4;                // 0xD4
+    OptVector mItems;      // 0xD8
+    s64 mE8;               // 0xE8
+    u64 mF0;               // 0xF0
+    s32 mF8;               // 0xF8
 };
 static_assert(sizeof(ObjC6B0A4) == 0x100);
 
-OptOwnedC6B0A4 MakeObjC6B0A4(void* self, const SharedSourceC6B0A4* src);
+OptOwned MakeObj(void* self, const SharedSource* src)
+    __asm__("_Z13MakeObjC6B0A4PvPK18SharedSourceC6B0A4");
 
 // 0x7100C6B0A4
-OptOwnedC6B0A4 MakeObjC6B0A4(void* self, const SharedSourceC6B0A4* src) {
+OptOwned MakeObj(void* self, const SharedSource* src) {
     ObjC6B0A4* o = (ObjC6B0A4*)operator new(0x100, "NA(0)", nullptr);
-    SharedSourceC6B0A4 tmp = *src;
+    SharedSource tmp = *src;
     RefCounted* owner = tmp.mOwner;
     owner->AddRef();
     o->mVtbl = vt_BaseC6B0A4;
@@ -112,18 +113,18 @@ OptOwnedC6B0A4 MakeObjC6B0A4(void* self, const SharedSourceC6B0A4* src) {
     o->mF0 = 0;
     o->mF8 = -1;
     if (s32 n = o->mSource.mPtr->mCount) {
-        OptOwnedC6B0A4* data = (OptOwnedC6B0A4*)operator new[]((s64)n * sizeof(OptOwnedC6B0A4), "NA(0)", nullptr);  // warm 100
-        OptOwnedC6B0A4* old = o->mItems.mData;  // warm 100
+        OptOwned* data = (OptOwned*)operator new[]((s64)n * sizeof(OptOwned), "NA(0)", nullptr);  // warm 100
+        OptOwned* old = o->mItems.mData;  // warm 100
         if (o->mItems.mCount != 0) {  // cold
-            OptOwnedC6B0A4* dst = data;  // cold
+            OptOwned* dst = data;  // cold
 #pragma nounroll
-            for (OptOwnedC6B0A4 *p = old, *e = old + o->mItems.mCount; p != e; ++p, ++dst) {  // cold
-                new (dst) OptOwnedC6B0A4((OptOwnedC6B0A4&&)*p);  // cold
+            for (OptOwned *p = old, *e = old + o->mItems.mCount; p != e; ++p, ++dst) {  // cold
+                new (dst) OptOwned((OptOwned&&)*p);  // cold
             }
             old = o->mItems.mData;  // cold
 #pragma nounroll
-            for (OptOwnedC6B0A4 *p = old, *e = old + o->mItems.mCount; p != e; ++p) {  // cold
-                p->~OptOwnedC6B0A4();  // cold
+            for (OptOwned *p = old, *e = old + o->mItems.mCount; p != e; ++p) {  // cold
+                p->~OptOwned();  // cold
             }
             old = o->mItems.mData;  // cold
         }
@@ -139,16 +140,16 @@ OptOwnedC6B0A4 MakeObjC6B0A4(void* self, const SharedSourceC6B0A4* src) {
         s64 i = 0;  // warm 100
 #pragma nounroll
         do {
-            OptOwnedC6B0A4 item = MakeOptional58BB90(&o->mSource.mPtr->mEntries[i]);  // warm 100
+            OptOwned item = MakeOptional(&o->mSource.mPtr->mEntries[i]);  // warm 100
             if (item.mPtr) {  // warm 100
                 if (o->mItems.mCount >= o->mItems.mCapacity)  // warm 100
-                    ReserveOptC6B0A4(&o->mItems, o->mItems.mCapacity == 0 ? 4 : o->mItems.mCapacity * 2);  // cold
-                new (&o->mItems.mData[o->mItems.mCount++]) OptOwnedC6B0A4((OptOwnedC6B0A4&&)item);  // warm 100
+                    ReserveOpt(&o->mItems, o->mItems.mCapacity == 0 ? 4 : o->mItems.mCapacity * 2);  // cold
+                new (&o->mItems.mData[o->mItems.mCount++]) OptOwned((OptOwned&&)item);  // warm 100
             }
         } while (++i < o->mItems.mCapacity);  // warm 100
         }
     }
-    OptOwnedC6B0A4 r((OwnedC6B0A4*)o);
+    OptOwned r((Owned*)o);
     if (__atomic_sub_fetch(&owner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
         owner->Destroy();  // cold
     return r;

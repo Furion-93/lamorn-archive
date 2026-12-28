@@ -10,6 +10,7 @@ The code is read from the original: every store is classified by how it is addre
   struct (packed, aligned(4)) or a Guid array.
 Values come from mov/movk/movn/fmov/movi and the zero registers. A length that the original keeps in
 x19 across the ParseGuid calls becomes `Opaque<size_t>(0x24)` (see include/util/Opaque.h).
+The result gets its readable spelling from tools/initstyle.py.
 Files whose name is Init_<offset>.cpp are mapped to their function; anything not understood is
 reported and the file is left alone.
 """
@@ -20,6 +21,7 @@ import struct
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import initstyle  # noqa: E402
 from common import BASE, find_function, load_functions, open_orig  # noqa: E402
 
 import capstone  # noqa: E402
@@ -464,7 +466,7 @@ def literal(v, fp, syms):
     return lit
 
 
-def generate(m, f, name, funcs, zeros_first=False):
+def generate(m, f, name, funcs):
     events = analyze(m, f)
     events = [('store', e[1], 4, e[3], e[4], 's', e[6]) if e[0] == 'store' and e[2] == 4 and e[5] is None
               and looks_like_float(e[4]) else e for e in events]
@@ -647,10 +649,7 @@ def generate(m, f, name, funcs, zeros_first=False):
                 items = [vals[a] for a in sorted(vals)]
                 line = '    g_%X = %s{%s};' % (b, aggregate[b], ', '.join(items))
                 if len(items) == 3 and items[1:] == ['0', '0']:  # {id, 0, 0}: LLVM 17 matches with single stores
-                    order = [(a - b, vals[a]) for a in sorted(vals)]
-                    if zeros_first:
-                        order = order[-1:] + order[:-1]
-                    line = '\n'.join('    g_%X.f_%X = %s;' % (b, o, x) for o, x in order)
+                    line = '\n'.join('    g_%X.f_%X = %s;' % (b, a - b, vals[a]) for a in sorted(vals))
         elif e[0] == 'guid':
             ln = 'len' if use_reg else '0x%X' % e[4]
             line = '    %s = ParseGuid("%s", %s);' % (access[e[1]], e[3], ln)
@@ -708,8 +707,7 @@ def main():
             if path and os.path.isfile(path):
                 with open(path, encoding='utf-8') as fh:
                     old = fh.read()
-            # some files store the last zero of the {id, 0, 0} objects first: keep what a file has
-            src = generate(m, f, name, funcs, bool(re.search(r'(g_\w+)\.f_C = 0;\n    \1\.f_0', old)))
+            src = initstyle.restyle(generate(m, f, name, funcs), initstyle.loose_of(old))
         except Unsupported as e:
             print('skip 0x%X: %s' % (f.addr, e))
             continue

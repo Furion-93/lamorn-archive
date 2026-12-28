@@ -17,25 +17,20 @@ struct DirectionOwner {
 phys::Vec3 GetBodyDirection(const DirectionOwner* self, EntityWorld* world, s32 direction) __asm__(
     "_ZNK15AxisOwner173D8C13GetLinkedAxisEP11EntityWorldi");  // 0x7100173D8C
 
-// M: order of the cold case blocks and the fail block differs; registers in the quaternion math
+// M: order of the cold case blocks differs; registers in the quaternion math
 // 0x7100173D8C
 phys::Vec3 GetBodyDirection(const DirectionOwner* self, EntityWorld* world, s32 direction) {  // hot
     EntityBase* e = FindTypedEntityOnce(world, self->mCharacter, kCharacterPhysics);
     phys::Vec3 r = {0.0f, 0.0f, 1.0f};
     RecordTable* bodies = world->mRecords;
-    const phys::Body* body;
-    u32 handle;
     if (!bodies)
-        goto fail;
-    handle = e->mLinkHandle;
+        return r;  // cold
+    u32 handle = e->mLinkHandle;
     if (handle == 0xFFFFFFFF)
-        goto fail;
-    body = (const phys::Body*)bodies->mRecords[handle & 0x7FF];
-    if (!body || body->mHandle != handle) {
-    fail:
-        r.y = 0.0f;  // cold
-        return r;    // cold
-    }
+        return r;  // cold
+    const phys::Body* body = (const phys::Body*)bodies->mRecords[handle & 0x7FF];
+    if (!body || body->mHandle != handle)
+        return r;  // cold
     switch (direction) {
     case kForward: {
         f32 w = body->mNow.mRot.w, x = body->mNow.mRot.x, y = body->mNow.mRot.y, z = body->mNow.mRot.z;

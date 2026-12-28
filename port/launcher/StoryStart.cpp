@@ -50,13 +50,16 @@ GAME u64 _ZN16CEntityComponent9SendStateEjP12StateContext(u8* component, u32 sta
 GAME void mp4x_story_loaded(u8* game);
 GAME void mp4x_story_frame(u8* world);
 bool mp4x_story_on();
-void mp4x_bossrush_loaded(bool fresh);  // BossRush.cpp: a new game begins, or one goes on from a save
+GAME void mp4x_bossrush_loaded(bool fresh, const u8* table);  // BossRush.cpp: a new game begins, or one goes on from a save
 bool mp4x_story_keys(const u8* world, u32* keys, int* goal);
 GAME const u8* mp4x_story_room(const u8* world);  // these four for BossRush.cpp
 GAME int* mp4x_story_variable(u8* world, const u8* variable);
+GAME int* mp4x_story_variable_in(const u8* table, const u8* variable);
 GAME float mp4x_story_amount(const u8* world, u32 item);  // she has now; -1: nothing is known
 GAME bool mp4x_story_equipped(const u8* world);
 GAME void mp4x_story_set(u8* world, u32 item, int most, bool add);
+GAME void mp4x_story_keep(u8* world, bool back);
+GAME bool mp4x_story_spot(const u8* world, double* at);
 }
 
 namespace {
@@ -208,7 +211,7 @@ void GAME BeforeRoom(u8* table, const u8* room) {
     namespace settings = port::settings;
     if (At<int>(table, 0) > 2 || kTitle.Is(room)) return;
     gOn = settings::StoryStarts();
-    if (gOn) gLoaded = true, FillStory(table), mp4x_bossrush_loaded(true);
+    if (gOn) gLoaded = true, FillStory(table), mp4x_bossrush_loaded(true, table);
 }
 
 // ---- equipment
@@ -544,7 +547,7 @@ void mp4x_story_loaded(u8* game) {
     if (const u8* inventory = At<u8*>(At<u8*>(game, 8), 0x7F5F0)) LookForCrystals(inventory), ReadyAltar(table, RoomIn(table, kAltar));
     const int* mark = VariableIn(table, kMark, kEverywhere);
     gOn = mark && *mark & kMode, gLoaded = true;
-    if (gOn) mp4x_bossrush_loaded(false);
+    if (gOn) mp4x_bossrush_loaded(false, table);
     if (gOn) port::Log("story start: this game plays after the story, %d of %d keys", Keys(table), Goal(table));
 }
 
@@ -564,8 +567,8 @@ const u8* mp4x_story_room(const u8* world) {
     const u8* room = Room(world);
     return room ? room + 0x10 : nullptr;
 }
-int* mp4x_story_variable(u8* world, const u8* variable) {
-    const u8* table = TableOf(Shared(world));
+int* mp4x_story_variable(u8* world, const u8* variable) { return mp4x_story_variable_in(TableOf(Shared(world)), variable); }
+int* mp4x_story_variable_in(const u8* table, const u8* variable) {
     const u8* room = table ? At<u8*>(table, 0x4800) : nullptr;
     for (int i = 0; room && i < At<int>(table, 0); i++, room += 0x28) {
         u8* v = At<u8*>(room, 0x20);
@@ -593,6 +596,41 @@ void mp4x_story_set(u8* world, u32 item, int most, bool add) {
     if (!inventory || !KeyOf(inventory, item, &capacity)) return;
     if (add) capacity = std::max(capacity, (float)most);
     Set(inventory, item, (int)capacity, (int)capacity);
+}
+
+// Where she is, in the measure of her room
+bool mp4x_story_spot(const u8* world, double* at) {
+    const u8* room = Room(world);
+    if (!room) return false;
+    const double* p = Position(world);
+    const float* m = &At<float>(room, 0x48);  // as in Places
+    for (int i = 0; i < 3; i++) {
+        at[i] = 0;
+        for (int k = 0; k < 3; k++) at[i] += (p[k] - (double)m[4 * k + 3]) * (double)m[4 * k + i];
+    }
+    return true;
+}
+// Remembers all of the inventory, or puts it back as it was then
+void mp4x_story_keep(u8* world, bool back) {
+    static struct {
+        u32 item;
+        float capacity, amount;
+    } kept[192];
+    static int count = 0;
+    u8* shared = Shared(world);
+    u8* inventory = shared ? At<u8*>(shared, 0x7F5F0) : nullptr;
+    if (!inventory) return;
+    if (!back) {
+        const u8 *key = At<u8*>(inventory, 0x50), *value = At<u8*>(inventory, 0x60);
+        const int all = key && value ? std::min(At<int>(inventory, 0x48), (int)std::size(kept)) : 0;
+        for (count = 0; count < all; count++) kept[count] = {At<u32>(key, 20 * (size_t)count), At<float>(value, 24 * (size_t)count + 12), At<float>(value, 24 * (size_t)count)};
+        return;
+    }
+    for (int i = 0; i < count; i++) {
+        float capacity = 0, amount = 0;
+        if (!KeyOf(inventory, kept[i].item, &capacity, &amount) || (capacity == kept[i].capacity && amount == kept[i].amount)) continue;
+        Set(inventory, kept[i].item, (int)kept[i].capacity, (int)kept[i].amount);
+    }
 }
 
 void mp4x_story_frame(u8* world) {

@@ -7,91 +7,91 @@
 // uncovered part is the move to the heap vector, which needs 16 or more matches.
 #include "types.h"
 
-struct OwnedObject2EB0C8 {
+struct OwnedObject {
     virtual void Unk00();
     virtual void Delete();  // 0x08
 };
 
-struct MaybeOwned2EB0C8 {
+struct MaybeOwned {
     u8 mOwns;                  // 0x00
-    OwnedObject2EB0C8* mPtr;  // 0x08
-    ~MaybeOwned2EB0C8() {
+    OwnedObject* mPtr;  // 0x08
+    ~MaybeOwned() {
         if (mOwns && mPtr)
             mPtr->Delete();
     }
 };
 
-struct Source2EB0C8;
-struct Maker2EB0C8 {
+struct Source;
+struct Maker {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
     virtual void Unk18();
     virtual void Unk20();
-    virtual MaybeOwned2EB0C8 Make(Source2EB0C8* src);  // 0x28
+    virtual MaybeOwned Make(Source* src);  // 0x28
 };
-struct Source2EB0C8 {
-    Maker2EB0C8* mMaker;
+struct Source {
+    Maker* mMaker;
 };
 
-struct Node2EB0C8 {
+struct Node {
     virtual void Unk00();
     virtual void Unk08();
     virtual u32 GetTypeId();  // 0x10
     u8 pad08[0x108];
-    Source2EB0C8 mSource;  // 0x110
+    Source mSource;  // 0x110
 };
 
-struct Entry2EB0C8 {
+struct Entry {
     u32 mKey;            // 0x00
     u8 pad04[0x1C];
-    Node2EB0C8* mNode;  // 0x20
+    Node* mNode;  // 0x20
     u8 pad28[0x18];
 };
 
-struct Table2EB0C8 {
+struct Table {
     u8 pad00[0x30];
-    s32 mCount;            // 0x30
-    Entry2EB0C8* mData;    // 0x38
+    s32 mCount;    // 0x30
+    Entry* mData;  // 0x38
 };
 
-struct Owner2EB0C8 {
+struct Owner {
     u8 pad00[0x10];
-    Table2EB0C8* mTable;  // 0x10
+    Table* mTable;  // 0x10
 };
 
-struct Self2EB0C8 {
-    Owner2EB0C8* mOwner;
+struct Self {
+    Owner* mOwner;
 };
 
-struct HeapVec2EB0C8 {
+struct HeapVec {
     s32 mCount;
     s32 mCapacity;
-    MaybeOwned2EB0C8* mData;
+    MaybeOwned* mData;
 };
 
-struct List2EB0C8 {
-    s32 mTotal;                     // 0x00
-    u8 mSpilled;                    // 0x04
-    s32 mInlineCount;               // 0x08
-    MaybeOwned2EB0C8 mInline[15];   // 0x10
-    HeapVec2EB0C8 mHeap;            // 0x100
-    MaybeOwned2EB0C8* mElems;       // 0x110
+struct List {
+    s32 mTotal;              // 0x00
+    u8 mSpilled;             // 0x04
+    s32 mInlineCount;        // 0x08
+    MaybeOwned mInline[15];  // 0x10
+    HeapVec mHeap;           // 0x100
+    MaybeOwned* mElems;      // 0x110
 };
 
-void ReserveHeap2EB0C8(HeapVec2EB0C8* vec, u64 cap) __asm__(
+void ReserveHeap(HeapVec* vec, u64 cap) __asm__(
     "_Z23ReserveMaybeOwned2EB5D8P12PolicyVectorI19MaybeOwnedPtr2EB5D819HeapUncheckedPolicyEm");
-void PushHeap2EB0C8(HeapVec2EB0C8* vec, MaybeOwned2EB0C8* v) __asm__("Fn_71002EB568");
-void Add2EB0C8(List2EB0C8* list, MaybeOwned2EB0C8* v) __asm__("Fn_71002EB464");
+void PushHeap(HeapVec* vec, MaybeOwned* v) __asm__("Fn_71002EB568");
+void Add(List* list, MaybeOwned* v) __asm__("Fn_71002EB464");
 
-static inline Entry2EB0C8* Next2EB0C8(Table2EB0C8* t, Entry2EB0C8* it, u32 key) {
-    Entry2EB0C8* end = t->mData + t->mCount;
+static inline Entry* Next(Table* t, Entry* it, u32 key) {
+    Entry* end = t->mData + t->mCount;
     if (key != 0) {
         while (it != end && it->mKey != key)
             ++it;
     } else {
         while (it != end) {
-            Node2EB0C8* node = it->mNode;
+            Node* node = it->mNode;
             if (node && node->GetTypeId() == 0xB7D817F1)
                 break;
             ++it;
@@ -100,41 +100,44 @@ static inline Entry2EB0C8* Next2EB0C8(Table2EB0C8* t, Entry2EB0C8* it, u32 key) 
     return it;
 }
 
-static inline void Reserve2EB0C8(List2EB0C8* list, u32 n) {
+static inline void Reserve(List* list, u32 n) {
     if (n >= 16 && !list->mSpilled) {
         list->mSpilled = 1;
-        ReserveHeap2EB0C8(&list->mHeap, n);
+        ReserveHeap(&list->mHeap, n);
         for (s32 i = 0; i < list->mInlineCount; i++)
-            PushHeap2EB0C8(&list->mHeap, &list->mInline[i]);
+            PushHeap(&list->mHeap, &list->mInline[i]);
         list->mElems = list->mHeap.mData;
     }
     if (list->mSpilled) {
-        ReserveHeap2EB0C8(&list->mHeap, n);
+        ReserveHeap(&list->mHeap, n);
         list->mElems = list->mHeap.mData;
     }
 }
 
+void CollectEntries(Self* self, const u32* key, List* out)
+    __asm__("_Z20CollectEntries2EB0C8P10Self2EB0C8PKjP10List2EB0C8");
+
 // 0x71002EB0C8
-void CollectEntries2EB0C8(Self2EB0C8* self, const u32* key, List2EB0C8* out) {
+void CollectEntries(Self* self, const u32* key, List* out) {
     if (!key)
         return;
-    Table2EB0C8* t = self->mOwner->mTable;
+    Table* t = self->mOwner->mTable;
     u32 k = *key;
 
     u32 n = 0;
     {
-        Entry2EB0C8* it = Next2EB0C8(t, t->mData, k);
-        Entry2EB0C8* end = t->mData + t->mCount;
-        for (; it != end; it = Next2EB0C8(t, it + 1, k))
+        Entry* it = Next(t, t->mData, k);
+        Entry* end = t->mData + t->mCount;
+        for (; it != end; it = Next(t, it + 1, k))
             n++;
     }
-    Reserve2EB0C8(out, n);
+    Reserve(out, n);
 
-    Entry2EB0C8* it = Next2EB0C8(t, t->mData, k);
-    Entry2EB0C8* end = t->mData + t->mCount;
-    for (; it != end; it = Next2EB0C8(t, it + 1, k)) {
-        Source2EB0C8* src = &it->mNode->mSource;
-        MaybeOwned2EB0C8 v = src->mMaker ? src->mMaker->Make(src) : MaybeOwned2EB0C8{0, nullptr};
-        Add2EB0C8(out, &v);
+    Entry* it = Next(t, t->mData, k);
+    Entry* end = t->mData + t->mCount;
+    for (; it != end; it = Next(t, it + 1, k)) {
+        Source* src = &it->mNode->mSource;
+        MaybeOwned v = src->mMaker ? src->mMaker->Make(src) : MaybeOwned{0, nullptr};
+        Add(out, &v);
     }
 }

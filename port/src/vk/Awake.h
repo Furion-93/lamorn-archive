@@ -1,7 +1,7 @@
 #pragma once
 // A graphics card that has little to do lowers its clocks and takes about 0.2 s to raise them again. The pause menu and the map draw no
 // world, and after they closed the first images took 35 to 50 ms (RTX 4080 SUPER, 90 images per second), which fits that. While they are
-// open the card gets a little work of its own, so it stays awake.
+// open the card gets a little work of its own, so it stays awake. The same behind a loading screen: the first images of the place took 115 to 150 ms.
 #include <cstdint>
 
 namespace port::vk {

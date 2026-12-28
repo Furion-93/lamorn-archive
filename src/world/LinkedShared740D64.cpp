@@ -1,18 +1,15 @@
-// The shared object an entity keeps at +0x38, refreshed (when +0x4C is set) from the first linked entity
-// of kind 0xBDEAA539 and link type 0x9042A665 that a stack filter object (vtable 0x71017BDB50, as in
-// FilteredParamLink29F1D0.cpp) accepts: its virtual +0x68 hands out the new object. The search is
-// FindFirstLinked (world/FirstLinked.h) with a filter and the type id asked through +0x18. Names are guesses.
-#include "util/SharedPtr.h"
-#include "world/FirstLinked.h"
+// What a component keeps from another one that it is linked to: as long as it wants to follow it, it asks the first
+// active one again every time. Names are guesses.
+#include "game/EntityLookup.h"
+#include "ui/LinkIterator.h"
 
-struct LinkFilter740D64 {
-    const void* mVtbl;
-};
-extern const u8 gLinkFilterVtbl740D64[] __asm__("g_71017BDB50");  // 0x71017BDB50
+static constexpr u32 kLinkSource = 0xBDEAA539;
+static constexpr u32 kSourceClass = 0x9042A665;
 
-struct Shared740D64;
+struct SharedContent;
 
-struct Linked740D64 {
+class ContentSource {
+public:
     virtual void V00();
     virtual void V08();
     virtual void V10();
@@ -26,67 +23,39 @@ struct Linked740D64 {
     virtual void V50();
     virtual void V58();
     virtual void V60();
-    virtual TSharedPtr<Shared740D64> MakeShared(LinkWorldFL* world);  // +0x68
-    u8 _08[0x10];
-    u32 mId;     // 0x18
-    u8 mFlags;   // 0x1C, bits 1..2: 2 = alive
+    virtual TSharedPtr<SharedContent> GetContent(EntityWorld* world);  // +0x68
 };
 
-struct Owner740D64 : LinkEntityFL {
-    u8 _1D[0x38 - 0x1D];
-    TSharedPtr<Shared740D64> mShared;  // 0x38
+struct ContentUser : CEntityComponent {
+    u8 _28[0x38 - 0x28];
+    TSharedPtr<SharedContent> mContent;  // 0x38
     u8 _48[4];
-    bool mRefresh;  // 0x4C
+    bool mFollows;  // 0x4C
 };
+OFFSET_ASSERT(ContentUser, mFollows, 0x4C);
 
-[[gnu::always_inline]] static inline Linked740D64* FindLinked740D64(Owner740D64* self, LinkWorldFL* world) {
-    LinkFilter740D64 filter;
-    filter.mVtbl = gLinkFilterVtbl740D64;
-    LinkQueryFL q;
-    q.mObjects = world->mObjects;
-    q.mList = &self->mOwner->mLinks;
-    q.mSelf = self;
-    q.mObjects2 = world->mObjects;
-    q.mKind = 0xBDEAA539;
-    q.mUnk28 = 0;
-    q.mType = 0x9042A665;
-    q.mFilter = (u64)&filter;
-    LinkIterFL it;
-    LinkListFL* l = q.mList;
-    u8* data = l->mData;
-    s32 count = l->mCount;
-    it.mCur = data;
-    it.mEnd = data + count * 0x30;
-    it.mQuery = &q;
-    it.mState.mUnk18 = 0;
-    it.mState.mUnk20 = 0xFFFFFFFF;
-    it.mState.mHandle = 0xFFFFFFFF;
-    it.mState.mUnk28[0] = it.mState.mUnk28[1] = it.mState.mUnk28[2] = it.mState.mUnk28[3] = 0;
+[[gnu::always_inline]] static inline ContentSource* FindSource(CEntityComponent* self, EntityWorld* world) {
+    ActiveFilter filter;
+    LinkQuery query(self, (StateContext*)world, kLinkSource, kSourceClass, filter);
+    LinkValue* links = (LinkValue*)query.mLinks->mData;
+    s32 count = query.mLinks->mCount;
+    LinkCursor it(&query, links, links + count);
     if (count == 0)
         return nullptr;
-    AdvanceLinkFL(&q, &it, it.mEnd, &it.mState);
-    if (it.mCur == it.mEnd)
+    it.Next();
+    if (it.IsAtEnd())
         return nullptr;
-    u32 handle = it.mState.mHandle;
-    if (handle == 0xFFFFFFFF)
-        return nullptr;
-    Linked740D64* e = (Linked740D64*)world->mSlots[handle & 0x1FFFF].mObject;
-    if (!e || e->mId != handle || (e->mFlags & 6) != 2)
-        return nullptr;
-    if (e->GetTypeId() != 0x9042A665)
-        return nullptr;
-    return e;
+    return (ContentSource*)FindTypedEntityEven18(world, it.mTargets.mHandle, kSourceClass);
 }
 
-TSharedPtr<Shared740D64> LinkedShared740D64(Owner740D64* self, LinkWorldFL* world);  // 0x7100740D64
+TSharedPtr<SharedContent> GetLinkedContent(ContentUser* self, EntityWorld* world)
+    __asm__("_Z18LinkedShared740D64P11Owner740D64P11LinkWorldFL");  // 0x7100740D64
 
 // 0x7100740D64
-TSharedPtr<Shared740D64> LinkedShared740D64(Owner740D64* self, LinkWorldFL* world) {
-    if (self->mRefresh) {
-        if (Linked740D64* e = FindLinked740D64(self, world)) {
-            TSharedPtr<Shared740D64> fresh = e->MakeShared(world);
-            self->mShared.MoveFrom(static_cast<TSharedPtr<Shared740D64>&&>(fresh));
-        }
+TSharedPtr<SharedContent> GetLinkedContent(ContentUser* self, EntityWorld* world) {
+    if (self->mFollows) {
+        if (ContentSource* source = FindSource(self, world))
+            self->mContent.MoveFrom(source->GetContent(world));
     }
-    return self->mShared;
+    return self->mContent;
 }

@@ -2,10 +2,11 @@
 // is still alive. Names are guesses.
 #include "game/EntityWorld.h"
 
-void SetHandleF38580(u32* handle, EntityWorld* world, EntityBase* e);  // 0x7100F38580
+void SetHandle(u32* handle, EntityWorld* world, EntityBase* e)
+    __asm__("_Z15SetHandleF38580PjP11EntityWorldP10EntityBase");  // 0x7100F38580
 
 // 0x7100F38580
-[[gnu::cold]] void SetHandleF38580(u32* handle, EntityWorld* world, EntityBase* e) {
+[[gnu::cold]] void SetHandle(u32* handle, EntityWorld* world, EntityBase* e) {
     u32 cur = *handle;
     u32 next = e->mHandle;
     if ((cur != 0xFFFFFFFF) & (cur != next)) {

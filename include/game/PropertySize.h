@@ -1,10 +1,34 @@
 #pragma once
-// Measuring passes over a property block: the element count of some array properties is peeked and
-// summed up as a buffer size, every property is then skipped. The result goes back in x0/x1 as
-// {alignment, size}. Names are guesses.
+// Measuring passes over a property block. Before a block is read, its reader wants to know how much memory the
+// arrays in it need, to get it all at once: a first pass adds up what each property needs and skips the rest. The
+// result goes back in x0/x1. Names are guesses.
 #include "game/InputStream.h"
 
+// how much memory something needs
 struct AllocSize {
+    // the next part has to start at a multiple of `align`
+    [[gnu::always_inline]] void AlignTo(u64 align) {
+        mAlign = mAlign > align ? mAlign : align;
+        mSize = (align + mSize - 1) & -align;
+    }
+    [[gnu::always_inline]] void Append(AllocSize part) {
+        if (part.mSize != 0) {
+            AlignTo(part.mAlign);
+            mSize += part.mSize;
+        }
+    }
+    // Append for a part that is not empty. It has no line information: in the profile its code belongs to the line of
+    // the call (src/props, where that line is a rare one).
+    [[gnu::always_inline, gnu::nodebug]] void Add(AllocSize part) {
+        mSize = ((mSize + part.mAlign - 1) & -part.mAlign) + part.mSize;
+        mAlign = mAlign > part.mAlign ? mAlign : part.mAlign;
+    }
+    // `count` elements that are not empty themselves
+    [[gnu::always_inline]] void AppendArray(u64 count, u64 elementSize, u64 align) {
+        AlignTo(align);
+        mSize += count * elementSize;
+    }
+
     u64 mAlign;
     u64 mSize;
 };
@@ -19,27 +43,53 @@ inline u32 PeekLongInline(CInputStream& in) {
         in.Read(&value, 4, 1);  // inline-cold
         ptr = &value;
     }
-    u32 v = *ptr;
-    return in.mNativeOrder != 0 ? v : __builtin_bswap32(v);
+    u32 raw = *ptr;
+    return in.mNativeOrder != 0 ? raw : __builtin_bswap32(raw);
 }
 
-// one array property with Tag, Elem bytes per element (alignment Align when there are any)
-template <u32 Tag, u64 Elem, u64 Align>
+// a property block with one array property, Id, with ElementSize bytes per element
+template <u32 Id, u64 ElementSize, u64 ElementAlign>
 [[gnu::always_inline]] inline AllocSize MeasureArrayProperty(CInputStream& in) {
     u64 size = 0;
     u64 align = 1;
-    u32 count = in.ReadShortInline();  // inline ReadShortInline
-    for (u32 i = 0; i != count; i++) {
-        u32 tag = in.ReadLongInline();  // inline ReadLongInline
-        u16 len = in.ReadShortInline();  // inline ReadShortInline
-        if (tag == Tag) {
-            u32 n = PeekLongInline(in);  // inline PeekLongInline
-            if (n != 0) {
-                size += (u64)n * Elem;
-                align = Align;
+    u32 properties = in.ReadShortInline();  // inline ReadShortInline
+    for (u32 i = 0; i != properties; i++) {
+        u32 id = in.ReadLongInline();  // inline ReadLongInline
+        u16 length = in.ReadShortInline();  // inline ReadShortInline
+        if (id == Id) {
+            u32 elements = PeekLongInline(in);  // inline PeekLongInline
+            if (elements != 0) {
+                size += (u64)elements * ElementSize;
+                align = ElementAlign;
             }
         }
-        in.SkipInline(len);  // inline SkipInline
+        in.SkipInline(length);  // inline SkipInline
     }
     return {align, size};
 }
+
+// adds a counted list: room for its elements and then what each of them needs itself. The same with the count read out
+// of line is MeasureArrayResult (src/shapes/MeasureArrayResult.h). In the original's profile the lists were empty.
+template <AllocSize (*MeasureElement)(CInputStream&), u64 ElementSize, u64 ElementAlign>
+[[gnu::always_inline]] inline AllocSize MeasureList(AllocSize* total, CInputStream& in) {
+    u32 count = in.ReadLongInline();  // inline ReadLongInline
+    if (count != 0) {
+        total->AppendArray(count, ElementSize, ElementAlign);  // cold
+        do {
+            AllocSize sum = *total;  // cold
+            sum.Append(MeasureElement(in));  // cold
+            *total = sum;  // cold
+        } while (--count != 0);  // cold
+    }
+    return *total;
+}
+
+AllocSize MeasureCurve(CInputStream& in) __asm__("_Z17MeasureValueDescsR12CInputStream");  // 0x71003A5BD4
+// a number says which type of object follows, and that type has its own measuring pass
+AllocSize MeasureTypedObject(CInputStream& in) __asm__("Fn_7100154340");
+// These know no property that needs memory: they skip a block and answer {1, 0}. Five of the game's identical copies.
+AllocSize MeasureNothing41DBE0(CInputStream& in) __asm__("Fn_710041DBE0");
+AllocSize MeasureNothing58E0DC(CInputStream& in) __asm__("Fn_710058E0DC");
+AllocSize MeasureNothing6597B0(CInputStream& in) __asm__("Fn_71006597B0");
+AllocSize MeasureNothing659964(CInputStream& in) __asm__("Fn_7100659964");
+AllocSize MeasureNothing66E204(CInputStream& in) __asm__("Fn_710066E204");

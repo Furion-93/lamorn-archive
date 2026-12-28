@@ -2,20 +2,20 @@
 // pointer, a word and a byte. Names are guesses.
 #include "util/SharedPtr.h"
 
-struct Value16_452044 {
+struct Value16 {
     u64 mA;
     u64 mB;
 };
 
-struct SharedRec452044 {
+struct SharedRec {
     TSharedPtr<void> mShared;  // 0x00
     u32 mWord;                 // 0x10
     u8 mByte;                  // 0x14
 };
 
 struct RecPair452044 {
-    Value16_452044* mValue;   // 0x00
-    SharedRec452044* mRec;    // 0x08
+    Value16* mValue;  // 0x00
+    SharedRec* mRec;  // 0x08
 
     RecPair452044& operator=(const RecPair452044& other);  // 0x7100452044
 };
@@ -24,8 +24,8 @@ struct RecPair452044 {
 // 0x7100452044
 RecPair452044& RecPair452044::operator=(const RecPair452044& other) {
     *mValue = *other.mValue;  // hot
-    SharedRec452044* src = other.mRec;
-    SharedRec452044* dst = mRec;
+    SharedRec* src = other.mRec;
+    SharedRec* dst = mRec;
     if (dst->mShared.mPtr != src->mShared.mPtr) {
         if (__atomic_sub_fetch(&dst->mShared.mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // warm 200
             dst->mShared.mOwner->Destroy();  // warm 1

@@ -1,4 +1,4 @@
-// Buffer sizes for array properties, measured before the block is read. Names are guesses.
+// Measuring passes (game/PropertySize.h) over property blocks with one array property. Names are guesses.
 #include "game/PropertySize.h"
 
 AllocSize MeasureProperties5DB3C4(CInputStream& in) __asm__("Fn_71005DB3C4");  // 0x71005DB3C4
@@ -39,28 +39,29 @@ AllocSize MeasureProperties578CC4(CInputStream& in) {
     return MeasureArrayProperty<0xC3517901, 1, 1>(in);
 }
 
+// the same with four such properties
 // 0x710056B554
 AllocSize MeasureProperties56B554(CInputStream& in) {
     u64 size = 0;
     u64 align = 1;
-    u32 count = in.ReadShortInline();  // inline ReadShortInline
-    for (u32 i = 0; i != count; i++) {
-        u32 tag = in.ReadLongInline();  // inline ReadLongInline
-        u16 len = in.ReadShortInline();  // inline ReadShortInline
-        switch (tag) {
+    u32 properties = in.ReadShortInline();  // inline ReadShortInline
+    for (u32 i = 0; i != properties; i++) {
+        u32 id = in.ReadLongInline();  // inline ReadLongInline
+        u16 length = in.ReadShortInline();  // inline ReadShortInline
+        switch (id) {
         case 0x9F324B44:
         case 0x18715D9C:
         case 0x348DCD58:
         case 0x76A9B018: {
-            u32 n = PeekLongInline(in);  // inline PeekLongInline
-            if (n != 0) {
-                size += (u64)n * 4;
+            u32 elements = PeekLongInline(in);  // inline PeekLongInline
+            if (elements != 0) {
+                size += (u64)elements * 4;
                 align = 4;
             }
             break;
         }
         }
-        in.SkipInline(len);  // inline SkipInline
+        in.SkipInline(length);  // inline SkipInline
     }
     return {align, size};
 }

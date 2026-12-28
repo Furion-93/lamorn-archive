@@ -2,13 +2,13 @@
 // entity handle it and clear the message's pending flag. Names are guesses.
 #include "game/EntityWorld.h"
 
-struct SlotB49CE8 {
+struct Slot {
     u8 _00[0xC];
     u32 handle;  // 0x0C
     u8 _10[0x18];
 };
 
-struct MsgB49CE8 {
+struct Msg {
     u32 kind;  // 0x00
     u32 _04;
     s32 slot;  // 0x08
@@ -16,17 +16,18 @@ struct MsgB49CE8 {
     bool pending;  // 0x60
 };
 
-struct OwnerB49CE8 {
+struct Owner {
     u8 _00[0xB0];
-    SlotB49CE8* slots;  // 0xB0
+    Slot* slots;  // 0xB0
 
-    void OnMsg(EntityWorld* world, MsgB49CE8* msg);  // 0x7100B49CE8
+    void OnMsg(EntityWorld* world, Msg* msg)
+        __asm__("_ZN11OwnerB49CE85OnMsgEP11EntityWorldP9MsgB49CE8");  // 0x7100B49CE8
 };
 
-void HandleB49D9C(EntityBase* e, EntityWorld* world) __asm__("Fn_7100B49D9C");
+void Handle(EntityBase* e, EntityWorld* world) __asm__("Fn_7100B49D9C");
 
 // 0x7100B49CE8
-void OwnerB49CE8::OnMsg(EntityWorld* world, MsgB49CE8* msg) {
+void Owner::OnMsg(EntityWorld* world, Msg* msg) {
     if (msg->kind != 4)  // hot
         return;
     s32 i = msg->slot;
@@ -36,6 +37,6 @@ void OwnerB49CE8::OnMsg(EntityWorld* world, MsgB49CE8* msg) {
     EntityBase* e = world->mEntries[handle & 0x1FFFF].mEntity;
     if (!e || e->mHandle != handle || (e->mFlags & 6) != 2 || e->GetTypeId() != 0x12B1B26)
         return;
-    HandleB49D9C(e, world);
+    Handle(e, world);
     msg->pending = false;
 }

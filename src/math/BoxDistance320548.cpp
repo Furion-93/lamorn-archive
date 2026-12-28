@@ -2,18 +2,18 @@
 // boxes overlap left out (0 when they overlap on all three). Names are guesses.
 #include "util/FastMath.h"
 
-struct Vec3_320548 {
+struct Vec3 {
     f32 x, y, z;
 };
-struct Box320548 {
-    Vec3_320548 mMin;  // 0x00
-    Vec3_320548 mMax;  // 0x0C
+struct Box {
+    Vec3 mMin;  // 0x00
+    Vec3 mMax;  // 0x0C
 };
 
-f32 BoxDistance320548(const Box320548* a, const Box320548* b) __asm__("fn_7100320548");
+f32 BoxDistance(const Box* a, const Box* b) __asm__("fn_7100320548");
 
 // 0x7100320548
-f32 BoxDistance320548(const Box320548* a, const Box320548* b) {
+f32 BoxDistance(const Box* a, const Box* b) {
     bool fx = !(a->mMax.x < b->mMin.x);
     bool fy = !(a->mMax.y < b->mMin.y);
     bool fz = !(a->mMax.z < b->mMin.z);

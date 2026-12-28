@@ -258,7 +258,7 @@ struct ReactionHits : VehicleHits {
     const Vec3 oldA = motion->mVelocityA;
     const Vec3 oldB = motion->mVelocityB;
     bool hasPivot = false;
-    Vec3 push;
+    bool isTooFar = false;
     if (goesForward) {
         CastResult a;
         CastResult b;
@@ -276,65 +276,63 @@ struct ReactionHits : VehicleHits {
             f32 y = wanted.mPose.mPos.y - pos.y;
             f32 z = wanted.mPose.mPos.z - pos.z;
             f32 limit = time * 5.0f;
-            if (x * x + y * y + z * z > limit * limit)
-                goto pushed;
+            isTooFar = x * x + y * y + z * z > limit * limit;
         }
     }
 
-    push = {0.0f, 0.0f, 0.0f};
-    if (blocked.mFront.mHas && !blocked.mFront.mValue.mFits) {
-        bool reacts = ReactToWheel(world, chassis, vehicle->mFront->mBody, &fits.mFront, &blocked.mFront,
-                                   &hits.mParts[kFrontWheel], &pivot, &push);
-        hasPivot = pivot.mHas;
-        if (reacts || hasPivot)
-            goto push;
-    }
-    if (blocked.mRear.mHas && !blocked.mRear.mValue.mFits) {
-        bool reacts = ReactToWheel(world, chassis, vehicle->mRear->mBody, &fits.mRear, &blocked.mRear,
-                                   &hits.mParts[kRearWheel], &pivot, &push);
-        hasPivot = pivot.mHas;
-        if (reacts || hasPivot)
-            goto push;
-    }
-    {
-        // not a wheel: the chassis itself
-        CastResult unused;
-        AddHits(&blocked.mResult, &hits.mParts[kChassis]);
-        ReactToHits(world, chassis, chassis, &blocked.mPose, &fits.mResult, &unused, &hits.mParts[kChassis],
-                    !fits.mIsChassisTouching, &push);
-        if (fits.mIsChassisTouching &&
-            (vehicle->mFront->mBody->mNow.mIsActive == 1 || vehicle->mRear->mBody->mNow.mIsActive == 1)) {
-            push = {0.0f, 0.0f, 0.0f};
-            if (blocked.mFront.mHas && blocked.mFront.mValue.mFits && blocked.mRear.mHas &&
-                blocked.mRear.mValue.mFits && blocked.mFront.mValue.mIsOnFloor != blocked.mRear.mValue.mIsOnFloor) {
-                // it lies on an edge between its wheels: it slides over it
-                const Vec3 up = UpOf(fits.mPose.mValue);
-                const Vec3 velocity = WithoutPartAlong(motion->mVelocity, up);
-                if (!IsNear(motion->mVelocity, velocity, kFloatEpsilon)) {
-                    motion->mVelocity = velocity;
-                    motion->mChanged |= MotionState::kVelocity;
+    if (!isTooFar) {
+        Vec3 push = {0.0f, 0.0f, 0.0f};
+        bool isWheel = false;
+        if (blocked.mFront.mHas && !blocked.mFront.mValue.mFits) {
+            bool reacts = ReactToWheel(world, chassis, vehicle->mFront->mBody, &fits.mFront, &blocked.mFront,
+                                       &hits.mParts[kFrontWheel], &pivot, &push);
+            hasPivot = pivot.mHas;
+            isWheel = reacts || hasPivot;
+        }
+        if (!isWheel && blocked.mRear.mHas && !blocked.mRear.mValue.mFits) {
+            bool reacts = ReactToWheel(world, chassis, vehicle->mRear->mBody, &fits.mRear, &blocked.mRear,
+                                       &hits.mParts[kRearWheel], &pivot, &push);
+            hasPivot = pivot.mHas;
+            isWheel = reacts || hasPivot;
+        }
+        if (!isWheel) {
+            // the chassis itself
+            CastResult unused;
+            AddHits(&blocked.mResult, &hits.mParts[kChassis]);
+            ReactToHits(world, chassis, chassis, &blocked.mPose, &fits.mResult, &unused, &hits.mParts[kChassis],
+                        !fits.mIsChassisTouching, &push);
+            if (fits.mIsChassisTouching &&
+                (vehicle->mFront->mBody->mNow.mIsActive == 1 || vehicle->mRear->mBody->mNow.mIsActive == 1)) {
+                push = {0.0f, 0.0f, 0.0f};
+                if (blocked.mFront.mHas && blocked.mFront.mValue.mFits && blocked.mRear.mHas &&
+                    blocked.mRear.mValue.mFits && blocked.mFront.mValue.mIsOnFloor != blocked.mRear.mValue.mIsOnFloor) {
+                    // it lies on an edge between its wheels: it slides over it
+                    const Vec3 up = UpOf(fits.mPose.mValue);
+                    const Vec3 velocity = WithoutPartAlong(motion->mVelocity, up);
+                    if (!IsNear(motion->mVelocity, velocity, kFloatEpsilon)) {
+                        motion->mVelocity = velocity;
+                        motion->mChanged |= MotionState::kVelocity;
+                    }
+                    hits.mPush = WithoutPartAlong(motion->mPush, up);
+                    SetPush(motion, &hits.mPush);
+                    Vec3 velocityA = WithoutPartAlong(motion->mVelocityA, up);
+                    SetVelocityA(motion, &velocityA);
                 }
-                hits.mPush = WithoutPartAlong(motion->mPush, up);
-                SetPush(motion, &hits.mPush);
-                Vec3 velocityA = WithoutPartAlong(motion->mVelocityA, up);
-                SetVelocityA(motion, &velocityA);
+            }
+            CastResult& own = hits.mParts[kChassis];
+            if (own.mHits.mCount) {
+                const Vec3& point = own.mPoints.mData[own.mContacts.mData->Other(self)->mFirstPoint];
+                pivot.mValue.mBody = self;
+                pivot.mValue.mPos.x = point.x;
+                pivot.mValue.mPos.y = point.y;
+                pivot.mValue.mPos.z = point.z;
+                hasPivot = true;
+            } else {
+                hasPivot = false;
             }
         }
-        CastResult& own = hits.mParts[kChassis];
-        if (own.mHits.mCount) {
-            const Vec3& point = own.mPoints.mData[own.mContacts.mData->Other(self)->mFirstPoint];
-            pivot.mValue.mBody = self;
-            pivot.mValue.mPos.x = point.x;
-            pivot.mValue.mPos.y = point.y;
-            pivot.mValue.mPos.z = point.z;
-            hasPivot = true;
-        } else {
-            hasPivot = false;
-        }
+        Push(motion, push, time);
     }
-push:
-    Push(motion, push, time);
-pushed:
     bool hasTurned = Straighten(vehicle, &fits);
     bool hasChanged;
     if (!IsNear(motion->mVelocity, oldVelocity, kNear) || !IsNear(motion->mPush, oldPush, kNear))

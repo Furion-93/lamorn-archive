@@ -272,14 +272,22 @@ struct ScoredTargetList {
     s32 mCount;    // 0x000
     bool mOnHeap;  // 0x004
     u8 _005[3];
-    u32 mUnk008;  // 0x008
-    u8 _00C[0x590 - 0x00C];
-    u32 mUnk590;        // 0x590
+    s32 mInlineCount;  // 0x008
+    ScoredTarget mInline[kInlineCapacity];  // 0x00C
+    u8 _58C[4];
+    s32 mHeapCount;     // 0x590
     s32 mHeapCapacity;  // 0x594
-    u8 _598[8];
+    void* mHeap;        // 0x598
     ScoredTarget* mData;  // 0x5A0
 
     s32 Capacity() const { return mOnHeap ? mHeapCapacity : kInlineCapacity; }
+    ScoredTarget* begin() const { return mData; }
+    ScoredTarget* end() const { return mData + mCount; }
+    void Clear() {
+        mCount = 0;
+        mInlineCount = 0;
+        mHeapCount = 0;
+    }
 };
 static_assert(sizeof(ScoredTargetList) == 0x5A8);
 

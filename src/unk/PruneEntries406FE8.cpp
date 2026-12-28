@@ -19,23 +19,23 @@ struct SharedEntry30Vector {
     SharedEntry30* Erase(SharedEntry30* first, SharedEntry30* last);  // 0x7100407060
 };
 
-struct EntryOwner406FE8 {
+struct EntryOwner {
     u8 unk00[0x40];
     SharedEntry30Vector mEntries;  // 0x40
 };
 
-struct EntryUser406FE8 {
+struct EntryUser {
     u8 unk00[0x10];
-    EntryOwner406FE8* mOwner;  // 0x10
+    EntryOwner* mOwner;  // 0x10
 };
 
-void PruneEntries406FE8(EntryUser406FE8* self);  // 0x7100406FE8
+void PruneEntries(EntryUser* self) __asm__("_Z18PruneEntries406FE8P15EntryUser406FE8");  // 0x7100406FE8
 
 // m: the original keeps &owner->mEntries and the element size in registers across the loop and
 // spills them around the Erase call (scheduling/register choice only)
 // 0x7100406FE8
-void PruneEntries406FE8(EntryUser406FE8* self) {
-    EntryOwner406FE8* owner = self->mOwner;
+void PruneEntries(EntryUser* self) {
+    EntryOwner* owner = self->mOwner;
     if (owner->mEntries.mCount == 0)
         return;  // hot 100000
     SharedEntry30* it = owner->mEntries.mData;  // warm 10
@@ -50,16 +50,16 @@ void PruneEntries406FE8(EntryUser406FE8* self) {
 
 struct EntryUserC4883C {
     u8 unk00[0x10];
-    EntryOwner406FE8* mOwner;  // 0x10
+    EntryOwner* mOwner;  // 0x10
     u8 unk18[4];
-    u8 mKind;                  // 0x1C, upper 5 bits
+    u8 mKind;            // 0x1C, upper 5 bits
 };
-void FinishC4883C(EntryUserC4883C* self, u64 a1) __asm__("Fn_710018B4E0");
+void Finish(EntryUserC4883C* self, u64 a1) __asm__("Fn_710018B4E0");
 
-void PruneAndFinishC4883C(EntryUserC4883C* self, u64 a1) __asm__("fn_7100C4883C");
+void PruneAndFinish(EntryUserC4883C* self, u64 a1) __asm__("fn_7100C4883C");
 // 0x7100C4883C
-void PruneAndFinishC4883C(EntryUserC4883C* self, u64 a1) {
-    EntryOwner406FE8* owner = self->mOwner;
+void PruneAndFinish(EntryUserC4883C* self, u64 a1) {
+    EntryOwner* owner = self->mOwner;
     if (owner->mEntries.mCount != 0) {
         SharedEntry30* it = owner->mEntries.mData;  // warm 10
 #pragma nounroll
@@ -71,5 +71,5 @@ void PruneAndFinishC4883C(EntryUserC4883C* self, u64 a1) {
         } while (it != owner->mEntries.mData + owner->mEntries.mCount);  // warm 10
     }
     if ((self->mKind & 0xF8) == 0xD8)  // hot 20000
-        FinishC4883C(self, a1);  // warm 10
+        Finish(self, a1);  // warm 10
 }

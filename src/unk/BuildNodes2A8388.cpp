@@ -13,7 +13,7 @@ struct Value186534 {
     u32 mWords[4];
 };
 
-struct ValueNode2A8388 {
+struct ValueNode {
     void* mVtable;       // 0x00
     u32 mType;           // 0x08
     u16 mWords;          // 0x0C
@@ -33,8 +33,8 @@ struct NodePool18638C : NodePool {
 [[gnu::always_inline]] static inline void AddValue(NodePool* pool, u32 type, const Value186534& value) {
     u64 end = (u64)(s64)pool->mBuffer.mSize + 7;
     u64 offset = end & ~7ULL;
-    pool->Grow(offset + sizeof(ValueNode2A8388));
-    ValueNode2A8388* node = (ValueNode2A8388*)(pool->mBuffer.mData + offset);
+    pool->Grow(offset + sizeof(ValueNode));
+    ValueNode* node = (ValueNode*)(pool->mBuffer.mData + offset);
     node->mType = type;
     node->mWords = 3;
     node->mNext = 0xFFFF;
@@ -44,28 +44,28 @@ struct NodePool18638C : NodePool {
     pool->Link(offset, end);
 }
 
-struct LocalPool2A8388 : NodePool {
+struct LocalPool : NodePool {
     u32 mTail;  // 0x438
 };
 
-struct Entry2A8388 {
+struct Entry {
     u32 _00;
     u32 mId;  // 0x04
     u32 _08;
 };
 
-struct Desc2A8388 {
+struct Desc {
     u8 _00[0x20];
-    Entry2A8388* mEntries;  // 0x20
-    s32 mIdCount;           // 0x28
-    u32* mIds;              // 0x30
-    u8 mSkip0;              // 0x38
-    u8 mSkip1;              // 0x39
-    u8 mFirstCount;         // 0x3A
-    u8 mSecondCount;        // 0x3B
+    Entry* mEntries;  // 0x20
+    s32 mIdCount;     // 0x28
+    u32* mIds;        // 0x30
+    u8 mSkip0;        // 0x38
+    u8 mSkip1;        // 0x39
+    u8 mFirstCount;   // 0x3A
+    u8 mSecondCount;  // 0x3B
 };
 
-struct Lookup2A8388 {
+struct Lookup {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
@@ -75,34 +75,34 @@ struct Lookup2A8388 {
     virtual const Value186534* Find(u32 id);  // +0x30
 };
 
-struct Owned2A8388 {
+struct Owned {
     virtual void Unk00();
     virtual void Destroy();  // +0x08
 };
 
-struct Unique2A8388 {
-    Owned2A8388* mPtr;
-    ~Unique2A8388() {
-        if (Owned2A8388* p = mPtr) {
+struct Unique {
+    Owned* mPtr;
+    ~Unique() {
+        if (Owned* p = mPtr) {
             mPtr = nullptr;
             p->Destroy();
         }
     }
 };
 
-extern const Value186534 kDefaultValue2A8388 __asm__("g_71013CE574");  // 0x71013CE574
-extern ENGINE_API u8 gType2A8388[];  // GOT entry 0x71018231E8
+extern const Value186534 kDefaultValue __asm__("g_71013CE574");  // 0x71013CE574
+extern ENGINE_API u8 gType[] __asm__("gType2A8388");  // GOT entry 0x71018231E8
 
-Unique2A8388 BuildFromPool2A8388(LocalPool2A8388* pool, const void* type, u64, u64) __asm__("fn_71001392A0");
+Unique BuildFromPool(LocalPool* pool, const void* type, u64, u64) __asm__("fn_71001392A0");
 
-Unique2A8388 BuildNodes2A8388(Desc2A8388* desc, void* unused, Lookup2A8388* lookup, u64 arg) __asm__("fn_71002A8388");
+Unique BuildNodes(Desc* desc, void* unused, Lookup* lookup, u64 arg) __asm__("fn_71002A8388");
 
 // 0x71002A8388
-Unique2A8388 BuildNodes2A8388(Desc2A8388* desc, void* unused, Lookup2A8388* lookup, u64 arg) {
+Unique BuildNodes(Desc* desc, void* unused, Lookup* lookup, u64 arg) {
     s32 n = desc->mIdCount;
     if (n + desc->mFirstCount + desc->mSecondCount == 0)
-        return Unique2A8388{nullptr};
-    LocalPool2A8388 pool;
+        return Unique{nullptr};
+    LocalPool pool;
     pool.mLast = 0;
     pool.mCount = 0;
     *((u8*)&pool + 0xC) = 0;
@@ -121,19 +121,19 @@ Unique2A8388 BuildNodes2A8388(Desc2A8388* desc, void* unused, Lookup2A8388* look
             for (; id != end; id++) {
                 u32 key = *id;
                 const Value186534* v = lookup->Find(key);
-                AddValue(&pool, key, v ? *v : kDefaultValue2A8388);
+                AddValue(&pool, key, v ? *v : kDefaultValue);
             }
         } else {
             for (; id != end; id++)
-                static_cast<NodePool186534&>(static_cast<NodePool&>(pool)).Add(*id, kDefaultValue2A8388);
+                static_cast<NodePool186534&>(static_cast<NodePool&>(pool)).Add(*id, kDefaultValue);
         }
     }
-    Entry2A8388* e = desc->mEntries + (desc->mSkip0 + desc->mSkip1);
+    Entry* e = desc->mEntries + (desc->mSkip0 + desc->mSkip1);
     for (u32 i = 0; i < desc->mFirstCount; i++, e++)
         static_cast<NodePool18638C&>(static_cast<NodePool&>(pool)).Add(e->mId, 0);
     for (u32 i = 0; i < desc->mSecondCount; i++, e++)
         AddValue(&pool, e->mId, Value186534{{0, 0, 0, 0x3F800000}});
-    Unique2A8388 r = BuildFromPool2A8388(&pool, gType2A8388, 0, arg);
+    Unique r = BuildFromPool(&pool, gType, 0, arg);
     // NodePool::Clear (0x71001861B4), inlined
     if (pool.mCount != 0 && pool.mBuffer.mData) {
         PoolNode* node = (PoolNode*)pool.mBuffer.mData;

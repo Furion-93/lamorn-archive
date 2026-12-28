@@ -1,47 +1,6 @@
-// Sort-and-sweep broadphase: boxes sorted by min x and by max x, queried with an AABB. Matching live
-// objects are chained through a per-entry next index (0x1FFFF ends the chain). Names are guesses.
-#include "world/ObjectTable.h"
-
-static constexpr u32 kSweepNone = 0x1FFFF;
-
-struct SweepEntry {
-    u32 mHandle;   // 0x00, object handle
-    f32 mMin[3];   // 0x04
-    f32 mMax[3];   // 0x10
-    u8 unk1C[0x34 - 0x1C];
-    u32 mNext;     // 0x34
-};
-static_assert(sizeof(SweepEntry) == 0x38);
-
-struct SweepAabb {
-    f32 mMin[3];
-    f32 mMax[3];
-};
-
-struct SweepResult {
-    s32 mCount;
-    u32 mHandles[0x80];
-};
-
-struct SweepQueryOwner {
-    u8 unk00[0x18];
-    u32 mHandle;  // 0x18
-};
-
-struct SweepBroadphase {
-    u32 unk00;
-    SweepEntry mEntries[0x1000];  // 0x4
-    u32 mByMin[0x1000];           // 0x38004, entry indices sorted by min x
-    s32 mByMinCount;              // 0x3C004
-    u8 unk3C008[0x44010 - 0x3C008];
-    u32 mByMax[0x1000];           // 0x44010, entry indices sorted by max x
-    u32 mByMaxCount;              // 0x48010
-    u8 unk48014[0x5001C - 0x48014];
-    u32 mOwnHandleBase;           // 0x5001C
-
-    void Query(ObjectTable* world, SweepResult* out, const SweepQueryOwner* owner, const SweepAabb* box);  // 0x710002C9C0
-    u32 QueryChain(ObjectTable* world, const SweepQueryOwner* owner, const SweepAabb* box);  // 0x71006969C8
-};
+// The queries of the sort-and-sweep broadphase (world/SweepBroadphase.h): what starts or ends within the box along x or
+// spans it is chained through mNext, then what misses in y or z is dropped.
+#include "world/SweepBroadphase.h"
 
 namespace {
 

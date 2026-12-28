@@ -5,21 +5,21 @@
 extern "C" void* memcpy(void* dst, const void* src, size_t n);
 
 // --- 0x7100DA26B4: the item when its id matches
-struct ItemDA26B4 {
+struct Item {
     u8 data[8];
 };
 
 struct SlotDA26B4 {
     u8 _00[0x20];
-    ItemDA26B4 mItem;  // 0x20
-    u32 mId;           // 0x28
+    Item mItem;  // 0x20
+    u32 mId;     // 0x28
 
-    ItemDA26B4* Find(u32 id);  // 0x7100DA26B4
+    Item* Find(u32 id) __asm__("_ZN10SlotDA26B44FindEj");  // 0x7100DA26B4
 };
 
 // 0x7100DA26B4
-ItemDA26B4* SlotDA26B4::Find(u32 id) {
-    ItemDA26B4* item = &mItem;
+Item* SlotDA26B4::Find(u32 id) {
+    Item* item = &mItem;
     return mId == id ? item : nullptr;
 }
 
@@ -98,12 +98,12 @@ void Flags12965FC::Set(void* unused, u16 index) {
 }
 
 // --- 0x710117F8F8: an optional bool, set to whether the byte at +0x18 is clear
-struct OptBool117F8F8 {
+struct OptBool {
     bool value;
     bool has;  // 0x04
 };
 
-struct Opt117F8F8 {
+struct Opt {
     bool value;
     u8 _01[3];
     bool has;
@@ -113,12 +113,12 @@ struct Flag117F8F8 {
     u8 _00[0x18];
     u8 mFlag;  // 0x18
 
-    Opt117F8F8 IsClear() const;  // 0x710117F8F8
+    Opt IsClear() const __asm__("_ZNK11Flag117F8F87IsClearEv");  // 0x710117F8F8
 };
 
 // 0x710117F8F8
-Opt117F8F8 Flag117F8F8::IsClear() const {
-    Opt117F8F8 r = {};
+Opt Flag117F8F8::IsClear() const {
+    Opt r = {};
     r.value = mFlag == 0;
     r.has = true;
     return r;

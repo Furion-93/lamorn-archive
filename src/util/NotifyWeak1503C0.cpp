@@ -3,7 +3,7 @@
 // to Fn_71001506B8 instead. Names are guesses.
 #include "util/SharedHandle.h"
 
-struct Listener1503C0 {
+struct Listener {
     virtual void V00();
     virtual void V08();
     virtual void V10();
@@ -13,7 +13,7 @@ struct Listener1503C0 {
     virtual void Notify(void* arg);  // +0x30
 };
 
-struct WeakList1503C0 {
+struct WeakList {
     u8 _00[0x18];
     s32 mCount;          // 0x18
     u8 _1C[4];
@@ -23,9 +23,9 @@ struct WeakList1503C0 {
     bool mDispatched;    // 0x38
 };
 
-void Defer1503C0(WeakList1503C0* self, void* arg) __asm__("Fn_71001506B8");
+void Defer(WeakList* self, void* arg) __asm__("Fn_71001506B8");
 
-static inline void ReleaseStrong1503C0(SharedControl* c) {
+static inline void ReleaseStrong(SharedControl* c) {
     c->mLock.Lock();
     s32 strong = --c->mStrongCount;
     c->mLock.Unlock();
@@ -38,12 +38,12 @@ static inline void ReleaseStrong1503C0(SharedControl* c) {
         c->mLock.Unlock();
 }
 
-void NotifyWeak1503C0(WeakList1503C0* self, void* arg) __asm__("fn_71001503C0");
+void NotifyWeak(WeakList* self, void* arg) __asm__("fn_71001503C0");
 
 // 0x71001503C0
-void NotifyWeak1503C0(WeakList1503C0* self, void* arg) {
+void NotifyWeak(WeakList* self, void* arg) {
     if (self->mDeferred != 0) {
-        Defer1503C0(self, arg);
+        Defer(self, arg);
         __atomic_store_n(&self->mDispatched, true, __ATOMIC_RELEASE);
         return;
     }
@@ -63,8 +63,8 @@ void NotifyWeak1503C0(WeakList1503C0* self, void* arg) {
                 obj = nullptr;
             }
             if (obj)
-                ((Listener1503C0*)obj)->Notify(arg);
-            ReleaseStrong1503C0(c);
+                ((Listener*)obj)->Notify(arg);
+            ReleaseStrong(c);
         }
     }
 }

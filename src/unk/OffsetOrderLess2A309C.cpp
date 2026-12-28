@@ -3,24 +3,24 @@
 #include "types.h"
 
 template <u32 Offset>
-struct RefHolder2A309C {
+struct RefHolder {
     u8 _0[Offset];
     u64 mRef;
 };
 
-struct OffsetItem2A309C {
+struct OffsetItem {
     bool mFlag;  // 0x00
     u64 mValue;  // 0x08
 };
 
 template <u32 Offset>
-struct OffsetLess2A309C {
-    RefHolder2A309C<Offset>* mHolder;  // 0x00
+struct OffsetLess {
+    RefHolder<Offset>* mHolder;  // 0x00
 };
 
 template <u32 Offset>
-[[gnu::always_inline]] inline bool OffsetOrderLess(OffsetLess2A309C<Offset>* cmp, OffsetItem2A309C* a, OffsetItem2A309C* b) {
-    RefHolder2A309C<Offset>* holder = cmp->mHolder;
+[[gnu::always_inline]] inline bool OffsetOrderLess(OffsetLess<Offset>* cmp, OffsetItem* a, OffsetItem* b) {
+    RefHolder<Offset>* holder = cmp->mHolder;
     u64 va = a->mValue;
     u64 ref = holder->mRef;
     u64 vb = b->mValue;
@@ -50,25 +50,28 @@ template <u32 Offset>
     return va < vb;
 }
 
-bool OffsetOrderLess2A309C(OffsetLess2A309C<0x170>* cmp, OffsetItem2A309C* a, OffsetItem2A309C* b);  // 0x71002A309C
-bool OffsetOrderLess2DD24C(OffsetLess2A309C<0x18>* cmp, OffsetItem2A309C* a, OffsetItem2A309C* b);  // 0x71002DD24C
+bool OffsetOrderLess2A309C(OffsetLess<0x170>* cmp, OffsetItem* a, OffsetItem* b)
+    __asm__("_Z21OffsetOrderLess2A309CP16OffsetLess2A309CILj368EEP16OffsetItem2A309CS3_");  // 0x71002A309C
+bool OffsetOrderLess2DD24C(OffsetLess<0x18>* cmp, OffsetItem* a, OffsetItem* b)
+    __asm__("_Z21OffsetOrderLess2DD24CP16OffsetLess2A309CILj24EEP16OffsetItem2A309CS3_");  // 0x71002DD24C
 
 // M: clang turns the tie case into csel/tst; the original keeps a shared cset block (same logic).
 // 0x71002A309C
-bool OffsetOrderLess2A309C(OffsetLess2A309C<0x170>* cmp, OffsetItem2A309C* a, OffsetItem2A309C* b) {
+bool OffsetOrderLess2A309C(OffsetLess<0x170>* cmp, OffsetItem* a, OffsetItem* b) {
     return OffsetOrderLess(cmp, a, b);
 }
 
 // M: as OffsetOrderLess2A309C.
 // 0x71002DD24C
-bool OffsetOrderLess2DD24C(OffsetLess2A309C<0x18>* cmp, OffsetItem2A309C* a, OffsetItem2A309C* b) {
+bool OffsetOrderLess2DD24C(OffsetLess<0x18>* cmp, OffsetItem* a, OffsetItem* b) {
     return OffsetOrderLess(cmp, a, b);
 }
 
-bool OffsetOrderLess4945B4(OffsetLess2A309C<0x68>* cmp, OffsetItem2A309C* a, OffsetItem2A309C* b);  // 0x71004945B4
+bool OffsetOrderLess4945B4(OffsetLess<0x68>* cmp, OffsetItem* a, OffsetItem* b)
+    __asm__("_Z21OffsetOrderLess4945B4P16OffsetLess2A309CILj104EEP16OffsetItem2A309CS3_");  // 0x71004945B4
 
 // M: as OffsetOrderLess2A309C.
 // 0x71004945B4
-bool OffsetOrderLess4945B4(OffsetLess2A309C<0x68>* cmp, OffsetItem2A309C* a, OffsetItem2A309C* b) {
+bool OffsetOrderLess4945B4(OffsetLess<0x68>* cmp, OffsetItem* a, OffsetItem* b) {
     return OffsetOrderLess(cmp, a, b);
 }

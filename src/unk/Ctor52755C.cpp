@@ -2,32 +2,32 @@
 // caches two answers of the owner's current state object (vtable +0xD8, +0xB8). Names are guesses.
 #include "types.h"
 
-extern const void* const kVtable52755C[];  // 0x71017C7638
+extern const void* const kVtable[] __asm__("kVtable52755C");  // 0x71017C7638
 
-struct State52755C;
-struct State52755CVtbl {
+struct State;
+struct StateVtbl {
     void* unk00[0xB8 / 8];
-    bool (*IsActive)(State52755C* self);  // +0xB8
+    bool (*IsActive)(State* self);  // +0xB8
     void* unkC0[3];
-    void* (*GetTarget)(State52755C* self);  // +0xD8
+    void* (*GetTarget)(State* self);  // +0xD8
 };
-struct State52755C {
-    State52755CVtbl* mVtbl;
+struct State {
+    StateVtbl* mVtbl;
 };
 
-struct Source52755C;
-struct Source52755CVtbl {
+struct Source;
+struct SourceVtbl {
     void* unk00[4];
-    State52755C* (*GetState)(Source52755C* self);  // +0x20
+    State* (*GetState)(Source* self);  // +0x20
 };
-struct Source52755C {
-    Source52755CVtbl* mVtbl;
+struct Source {
+    SourceVtbl* mVtbl;
 };
 
 struct Owner52755C {
     u8 _00[0xE0];
     u8 mMember[0x470 - 0xE0];  // 0xE0
-    Source52755C* mSource;     // 0x470
+    Source* mSource;           // 0x470
 };
 
 struct Helper52755C {
@@ -47,10 +47,10 @@ struct Helper52755C {
 Helper52755C::Helper52755C(Owner52755C* owner, void* context)
 {
     mMember = owner->mMember;
-    mVtable = kVtable52755C;
+    mVtable = kVtable;
     mContext = context;
     mOwner = owner;
-    State52755C* s = owner->mSource->mVtbl->GetState(owner->mSource);
+    State* s = owner->mSource->mVtbl->GetState(owner->mSource);
     mTarget = s->mVtbl->GetTarget(s);
     s = owner->mSource->mVtbl->GetState(owner->mSource);
     mActive = s->mVtbl->IsActive(s);

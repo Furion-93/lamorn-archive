@@ -4,9 +4,9 @@
 // (here data + the byte difference) and ends the loop with b.eq exit / b top.
 #include "shapes/ReserveLinkItems.h"
 
-LinkItem* EraseLinkItems6F7424(LinkItemVec* v, LinkItem* first, LinkItem* last) __asm__("Fn_71006F7424");
+LinkItem* EraseLinkItems(LinkItemVec* v, LinkItem* first, LinkItem* last) __asm__("Fn_71006F7424");
 // 0x71006F7424
-LinkItem* EraseLinkItems6F7424(LinkItemVec* v, LinkItem* first, LinkItem* last) {
+LinkItem* EraseLinkItems(LinkItemVec* v, LinkItem* first, LinkItem* last) {
     if (first == last)
         return first;  // hot
     s64 i = first - v->mData;

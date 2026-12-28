@@ -3,12 +3,12 @@
 #include "game/PropertySize.h"
 #include "stream/ReadHot.h"
 
-AllocSize Fn_710044C324(CInputStream& in) __asm__("Fn_710044C324");
+AllocSize MeasureProps44C324(CInputStream& in) __asm__("Fn_710044C324");
 
-AllocSize Fn_71009833D4(CInputStream& in) __asm__("Fn_71009833D4");
+AllocSize MeasureProps9833D4(CInputStream& in) __asm__("Fn_71009833D4");
 
 // 0x71009833D4
-AllocSize Fn_71009833D4(CInputStream& in) {  // hot 1000
+AllocSize MeasureProps9833D4(CInputStream& in) {  // hot 1000
     AllocSize acc = {1, 0};
     AllocSize r;
 #pragma nounroll
@@ -17,14 +17,14 @@ AllocSize Fn_71009833D4(CInputStream& in) {  // hot 1000
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0x320DA9A6:
-            r = Fn_710044C324(in);  // count 64
+            r = MeasureProps44C324(in);  // count 64
             if (r.mSize != 0) {  // count 64
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // count 64
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // count 64
             }
             break;  // count 64
         case 0x5E148D89:
-            r = Fn_710044C324(in);  // count 125
+            r = MeasureProps44C324(in);  // count 125
             if (r.mSize != 0) {  // count 125
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // count 125
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // count 125

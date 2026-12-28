@@ -1,13 +1,13 @@
 // Stores a flag and recomputes a clamped remaining amount. Names are guesses.
 #include "types.h"
 
-struct Config1261414 {
+struct Config {
     u8 _00[0x1A8];
     s32 mMax;  // 0x1A8
 };
 
-struct State1261414 {
-    Config1261414* mConfig;  // 0x00
+struct State {
+    Config* mConfig;  // 0x00
     u8 _08[0xE8 - 0x08];
     s32 mUsedB;      // 0xE8
     u8 _EC[0x150 - 0xEC];
@@ -20,10 +20,10 @@ struct State1261414 {
     bool mFlag;      // 0x248
 };
 
-void SetFlagAndUpdate1261414(State1261414* s, bool flag);  // 0x7101261414
+void SetFlagAndUpdate(State* s, bool flag) __asm__("_Z23SetFlagAndUpdate1261414P12State1261414b");  // 0x7101261414
 
 // 0x7101261414
-void SetFlagAndUpdate1261414(State1261414* s, bool flag) {
+void SetFlagAndUpdate(State* s, bool flag) {
     s->mFlag = flag;
     s32 left = s->mTotal - (s->mUsedA + s->mUsedB);
     s32 max = s->mConfig->mMax;

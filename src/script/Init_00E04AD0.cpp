@@ -1,6 +1,6 @@
-// Static initializer: constant tables and ids of one translation unit.
-// Layout and order follow the original (tools/gen_init.py).
-#include "types.h"
+// Static initializer: the constants and ids of one source file.
+// Written by tools/gen_init.py, in the original's order.
+#include "InitTags.h"
 
 struct [[gnu::packed, gnu::aligned(4)]] Obj_7101874670 {
     u64 f_0;
@@ -17,4 +17,3 @@ void Init_00E04AD0() {  // 0x7100E04AD0
     g_7101874670.f_10 = 0;
     g_7101874670.f_18 = 0;
 }
-

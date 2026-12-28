@@ -1,26 +1,18 @@
 // Property block reader (tag, size, value; unknown tags are skipped). Names are guesses.
-#include "game/InputStream.h"
-
-void ReadBool(bool* out, CInputStream* in);  // 0x7100206710
-
-struct LooseDataScope {
-    u64 mUnk00;
-    u64 mUnk08;
-    u64 mUnk10;
-};
+#include "stream/PropertyReaders.h"
 
 struct Properties70EC34 {
-    bool mUnk00;  // 0x00
-    bool mUnk01;  // 0x01
-    bool mUnk02;  // 0x02
-    bool mUnk03;  // 0x03
-    bool mUnk04;  // 0x04
-    bool mUnk05;  // 0x05
-    bool mUnk06;  // 0x06
-    bool mUnk07;  // 0x07
-    bool mUnk08;  // 0x08
-    bool mUnk09;  // 0x09
-    bool mUnk0A;  // 0x0A
+    bool mUnk00;    // 0x00
+    bool mUnk01;    // 0x01
+    bool mUnk02;    // 0x02
+    bool mUnk03;    // 0x03
+    bool mUnk04;    // 0x04
+    bool mUnk05;    // 0x05
+    bool mUnk06;    // 0x06
+    bool mUnk07;    // 0x07
+    bool mHasClip;  // 0x08
+    bool mUnk09;    // 0x09
+    bool mUnk0A;    // 0x0A
 };
 
 void ReadProperties70EC34(Properties70EC34* props, CInputStream& in, const LooseDataScope& scope);  // 0x710070EC34
@@ -41,8 +33,8 @@ void ReadProperties70EC34(Properties70EC34* props, CInputStream& in, const Loose
         case 0x9F74AA4C:
             ReadBool(&props->mUnk01, &in);
             break;
-        case 0xCC7066EE:
-            ReadBool(&props->mUnk08, &in);
+        case 0xCC7066EE:  // ImageWidget.Image.HasClip
+            ReadBool(&props->mHasClip, &in);
             break;
         case 0xD16A1FEA:
             ReadBool(&props->mUnk03, &in);

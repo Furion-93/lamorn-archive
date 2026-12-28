@@ -192,6 +192,10 @@ void* Buffer::GetNvnSync() const { return mNvnSync; }
 
 // ============================================================================================== MediaData
 
+// Locked: the game reads a MediaData without its own lock while another thread has the decoder replace it (the output
+// thread's 0x7100E7183C against GetOutputFormat in the format thread 0x7100E71760, both woken by the first picture).
+// A replacement comes into force at once, so that a reader never sees half of the entries. The locks stay in here:
+// functions with the game's calling convention must not hold any under MinGW.
 class NnMediaData {
 public:
     struct Item {
@@ -212,19 +216,82 @@ public:
     };
 
     NnMediaData() = default;
-    NnMediaData(const NnMediaData& other) { *this = other; }
+    NnMediaData(const NnMediaData& other) : mItems(other.CopyItems()) {}
     NnMediaData& operator=(const NnMediaData& other) {
         if (this == &other) return *this;
-        mItems.clear();
-        for (const auto& o : other.mItems) {
-            Item& it = Add(o->name.c_str(), o->type);
-            std::memcpy(it.rect, o->rect, sizeof(it.rect));
-            it.str = o->str;
-            if (o->type == MediaData::Type_Buffer) SetBytes(it, o->bytes.data(), o->bytes.size());
-        }
+        Items items = other.CopyItems();  // never both locks at once
+        std::lock_guard<std::mutex> lock(mMutex);
+        mItems.swap(items);
         return *this;
     }
 
+    template <class T>
+    bool Get(const char* name, MediaData::Type type, T Item::*field, T* value) const {
+        std::lock_guard<std::mutex> lock(mMutex);
+        const Item* it = Find(name, type);
+        if (it && value) *value = it->*field;
+        return it != nullptr;
+    }
+    template <class T>
+    void Put(const char* name, MediaData::Type type, T Item::*field, T value) {
+        std::lock_guard<std::mutex> lock(mMutex);
+        Set(name, type).*field = value;
+    }
+    bool GetString(const char* name, const char** value) const {
+        std::lock_guard<std::mutex> lock(mMutex);
+        const Item* it = Find(name, MediaData::Type_String);
+        if (it && value) *value = it->str.c_str();
+        return it != nullptr;
+    }
+    void PutString(const char* name, const char* value) {
+        std::lock_guard<std::mutex> lock(mMutex);
+        Set(name, MediaData::Type_String).str = value;
+    }
+    bool GetBuffer(const char* name, Buffer** value) const {
+        std::lock_guard<std::mutex> lock(mMutex);
+        const Item* it = Find(name, MediaData::Type_Buffer);
+        if (it && value) *value = it->buffer.get();
+        return it != nullptr;
+    }
+    void PutBuffer(const char* name, const void* data, size_t size) {
+        std::lock_guard<std::mutex> lock(mMutex);
+        SetBytes(Set(name, MediaData::Type_Buffer), data, size);
+    }
+    bool GetRect(const char* name, int (&rect)[4]) const {
+        std::lock_guard<std::mutex> lock(mMutex);
+        const Item* it = Find(name, MediaData::Type_Rect);
+        if (it) std::memcpy(rect, it->rect, sizeof(rect));
+        return it != nullptr;
+    }
+    void PutRect(const char* name, const int (&rect)[4]) {
+        std::lock_guard<std::mutex> lock(mMutex);
+        std::memcpy(Set(name, MediaData::Type_Rect).rect, rect, sizeof(rect));
+    }
+    bool Contains(const char* name) const {
+        std::lock_guard<std::mutex> lock(mMutex);
+        for (const auto& it : mItems)
+            if (it->name == name) return true;
+        return false;
+    }
+    void Clear() {
+        std::lock_guard<std::mutex> lock(mMutex);
+        mItems.clear();
+    }
+    size_t Count() const {
+        std::lock_guard<std::mutex> lock(mMutex);
+        return mItems.size();
+    }
+    const char* NameAt(size_t i, MediaData::Type* type) const {
+        std::lock_guard<std::mutex> lock(mMutex);
+        if (i >= mItems.size()) return nullptr;
+        if (type) *type = mItems[i]->type;
+        return mItems[i]->name.c_str();
+    }
+
+private:
+    using Items = std::vector<std::unique_ptr<Item>>;  // stable addresses for FindString / FindBuffer
+
+    // mMutex is held by the caller of these
     Item* Find(const char* name, MediaData::Type type) const {
         for (const auto& it : mItems)
             if (it->name == name) return it->type == type ? it.get() : nullptr;
@@ -239,32 +306,36 @@ public:
                 it->buffer.reset();
                 return *it;
             }
-        return Add(name, type);
+        return Add(mItems, name, type);
     }
-    void SetBytes(Item& it, const void* data, size_t size) {
+
+    static void SetBytes(Item& it, const void* data, size_t size) {
         it.bytes.assign(static_cast<const uint8_t*>(data), static_cast<const uint8_t*>(data) + size);
         it.buffer = std::make_unique<Buffer>(it.bytes.data(), it.bytes.size());
         it.buffer->SetRange(0, (int)size);
     }
-    bool Contains(const char* name) const {
-        for (const auto& it : mItems)
-            if (it->name == name) return true;
-        return false;
-    }
-    void Clear() { mItems.clear(); }
-    size_t Count() const { return mItems.size(); }
-    const Item* At(size_t i) const { return i < mItems.size() ? mItems[i].get() : nullptr; }
-
-private:
-    Item& Add(const char* name, MediaData::Type type) {
+    static Item& Add(Items& items, const char* name, MediaData::Type type) {
         auto it = std::make_unique<Item>();
         it->name = name;
         it->type = type;
         std::memset(it->rect, 0, sizeof(it->rect));
-        mItems.push_back(std::move(it));
-        return *mItems.back();
+        items.push_back(std::move(it));
+        return *items.back();
     }
-    std::vector<std::unique_ptr<Item>> mItems;  // stable addresses for FindString / FindBuffer
+    Items CopyItems() const {
+        std::lock_guard<std::mutex> lock(mMutex);
+        Items items;
+        for (const auto& o : mItems) {
+            Item& it = Add(items, o->name.c_str(), o->type);
+            std::memcpy(it.rect, o->rect, sizeof(it.rect));
+            it.str = o->str;
+            if (o->type == MediaData::Type_Buffer) SetBytes(it, o->bytes.data(), o->bytes.size());
+        }
+        return items;
+    }
+
+    mutable std::mutex mMutex;
+    Items mItems;
 };
 
 MediaData::MediaData() : mImpl(new NnMediaData) {}
@@ -279,12 +350,9 @@ void MediaData::Clear() { mImpl->Clear(); }
 bool MediaData::Contains(const char* name) const { return mImpl->Contains(name); }
 
 #define MP4_MEDIADATA_SCALAR(Name, Type, Tag, field)                       \
-    void MediaData::Set##Name(const char* name, Type value) { mImpl->Set(name, Tag).field = value; } \
+    void MediaData::Set##Name(const char* name, Type value) { mImpl->Put(name, Tag, &NnMediaData::Item::field, value); } \
     bool MediaData::Find##Name(const char* name, Type* value) const {      \
-        const NnMediaData::Item* it = mImpl->Find(name, Tag);              \
-        if (!it) return false;                                             \
-        if (value) *value = it->field;                                     \
-        return true;                                                       \
+        return mImpl->Get(name, Tag, &NnMediaData::Item::field, value);    \
     }
 MP4_MEDIADATA_SCALAR(Int32, int, Type_Int32, i32)
 MP4_MEDIADATA_SCALAR(Int64, int64_t, Type_Int64, i64)
@@ -294,47 +362,27 @@ MP4_MEDIADATA_SCALAR(Double, double, Type_Double, d)
 MP4_MEDIADATA_SCALAR(Pointer, void*, Type_Pointer, p)
 #undef MP4_MEDIADATA_SCALAR
 
-void MediaData::SetString(const char* name, const char* value) { mImpl->Set(name, Type_String).str = value ? value : ""; }
-bool MediaData::FindString(const char* name, const char** value) const {
-    const NnMediaData::Item* it = mImpl->Find(name, Type_String);
-    if (!it) return false;
-    if (value) *value = it->str.c_str();
-    return true;
-}
+void MediaData::SetString(const char* name, const char* value) { mImpl->PutString(name, value ? value : ""); }
+bool MediaData::FindString(const char* name, const char** value) const { return mImpl->GetString(name, value); }
 void MediaData::SetBuffer(const char* name, Buffer* value) {
-    NnMediaData::Item& it = mImpl->Set(name, Type_Buffer);
-    if (value && value->Base()) mImpl->SetBytes(it, value->Data(), (size_t)std::max(0, value->Size()));
-    else mImpl->SetBytes(it, nullptr, 0);
+    if (value && value->Base()) mImpl->PutBuffer(name, value->Data(), (size_t)std::max(0, value->Size()));
+    else mImpl->PutBuffer(name, nullptr, 0);
 }
-bool MediaData::FindBuffer(const char* name, Buffer** value) const {
-    const NnMediaData::Item* it = mImpl->Find(name, Type_Buffer);
-    if (!it) return false;
-    if (value) *value = it->buffer.get();
-    return true;
-}
+bool MediaData::FindBuffer(const char* name, Buffer** value) const { return mImpl->GetBuffer(name, value); }
 void MediaData::SetRect(const char* name, int left, int top, int right, int bottom) {
-    NnMediaData::Item& it = mImpl->Set(name, Type_Rect);
-    it.rect[0] = left;
-    it.rect[1] = top;
-    it.rect[2] = right;
-    it.rect[3] = bottom;
+    mImpl->PutRect(name, {left, top, right, bottom});
 }
 bool MediaData::FindRect(const char* name, int* left, int* top, int* right, int* bottom) const {
-    const NnMediaData::Item* it = mImpl->Find(name, Type_Rect);
-    if (!it) return false;
-    if (left) *left = it->rect[0];
-    if (top) *top = it->rect[1];
-    if (right) *right = it->rect[2];
-    if (bottom) *bottom = it->rect[3];
+    int rect[4];
+    if (!mImpl->GetRect(name, rect)) return false;
+    if (left) *left = rect[0];
+    if (top) *top = rect[1];
+    if (right) *right = rect[2];
+    if (bottom) *bottom = rect[3];
     return true;
 }
 size_t MediaData::CountEntries() const { return mImpl->Count(); }
-const char* MediaData::GetEntryNameAt(size_t index, Type* type) const {
-    const NnMediaData::Item* it = mImpl->At(index);
-    if (!it) return nullptr;
-    if (type) *type = it->type;
-    return it->name.c_str();
-}
+const char* MediaData::GetEntryNameAt(size_t index, Type* type) const { return mImpl->NameAt(index, type); }
 
 // ============================================================================================== Extractor
 
@@ -934,11 +982,12 @@ public:
             *format = mOutputFormat;
             return Status_Success;
         }
-        format->Clear();
-        format->SetString("mime", MimeOf(mType));
+        MediaData made;  // whole into *format: another thread of the game may be reading that
+        made.SetString("mime", MimeOf(mType));
         int v = 0;
         for (const char* key : {"width", "height", "frame-rate", "channel-count", "sample-rate"})
-            if (mConfig.FindInt32(key, &v)) format->SetInt32(key, v);
+            if (mConfig.FindInt32(key, &v)) made.SetInt32(key, v);
+        *format = made;
         return Status_Success;
     }
 
@@ -1018,29 +1067,30 @@ private:
     }
 
     void Describe(const host::Frame& f, MediaData* format) const {
-        format->Clear();
-        format->SetString("mime", MimeOf(mType));
+        MediaData made;  // whole into *format, as in OutputFormat
+        made.SetString("mime", MimeOf(mType));
         if (IsVideo(mType)) {
             int w = f.width ? f.width : mWidth, h = f.height ? f.height : mHeight;
             int rate = 0;
-            format->SetInt32("width", w);
-            format->SetInt32("height", h);
-            if (mConfig.FindInt32("frame-rate", &rate)) format->SetInt32("frame-rate", rate);
-            format->SetInt32("stride", w);
-            format->SetInt32("slice-height", h);
-            format->SetRect("crop", 0, 0, w - 1, h - 1);
+            made.SetInt32("width", w);
+            made.SetInt32("height", h);
+            if (mConfig.FindInt32("frame-rate", &rate)) made.SetInt32("frame-rate", rate);
+            made.SetInt32("stride", w);
+            made.SetInt32("slice-height", h);
+            made.SetRect("crop", 0, 0, w - 1, h - 1);
             // the layout GetOutputBuffer writes (NV12, no padding)
-            format->SetInt32("nv12-y-offset", 0);
-            format->SetInt32("nv12-uv-offset", w * h);
-            format->SetInt32("nv12-y-stride", w);
-            format->SetInt32("nv12-uv-stride", w);
+            made.SetInt32("nv12-y-offset", 0);
+            made.SetInt32("nv12-uv-offset", w * h);
+            made.SetInt32("nv12-y-stride", w);
+            made.SetInt32("nv12-uv-stride", w);
         } else {
             int channels = f.channels, rate = f.sampleRate;
             if (!channels) mConfig.FindInt32("channel-count", &channels);
             if (!rate) mConfig.FindInt32("sample-rate", &rate);
-            format->SetInt32("channel-count", channels);
-            format->SetInt32("sample-rate", rate);
+            made.SetInt32("channel-count", channels);
+            made.SetInt32("sample-rate", rate);
         }
+        *format = made;
     }
 
     Status ToTexture(const host::Frame& f, void* texture) {

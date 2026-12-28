@@ -5,7 +5,7 @@
 
 struct HeapObject;
 
-void DestroyOwned8E35B8(HeapObject** self) __asm__("Fn_71008E35B8");  // --- 0x71008E35B8
+void DestroyOwned(HeapObject** self) __asm__("Fn_71008E35B8");  // --- 0x71008E35B8
 
 struct OwnedPtrArray1CA8B8 {
     s32 mCount;           // 0x00
@@ -20,14 +20,14 @@ HeapObject** OwnedPtrArray1CA8B8::Erase(HeapObject** first, HeapObject** last) {
     if (first == last)
         return first;
     for (HeapObject** it = first; it != last; ++it)
-        DestroyOwned8E35B8(it);
+        DestroyOwned(it);
     HeapObject** data = mData;
     s64 idx = first - data;
     for (HeapObject** src = last; src != mData + mCount; ++src) {
         HeapObject* p = *src;
         *src = nullptr;
         data[idx] = p;
-        DestroyOwned8E35B8(src);
+        DestroyOwned(src);
         ++idx;
     }
     mCount = (s32)idx;

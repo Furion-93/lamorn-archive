@@ -1,13 +1,5 @@
 // Property block reader (tag, size, value; unknown tags are skipped). Names are guesses.
-#include "game/InputStream.h"
-
-struct LooseDataScope {
-    u64 mUnk00;
-    u64 mUnk08;
-    u64 mUnk10;
-};
-
-void ReadProperty(f32* value, CInputStream& in, const LooseDataScope& scope);  // 0x7100226690
+#include "stream/PropertyReaders.h"
 
 struct Properties5B9130 {
     f32 mUnk00;  // 0x00
@@ -41,64 +33,64 @@ void ReadProperties5B9130(Properties5B9130* props, CInputStream& in, const Loose
         u16 size = in.ReadShort();
         switch (tag) {
         case 0xA6520203:
-            ReadProperty(&props->mUnk08, in, scope);
+            ReadFloat(&props->mUnk08, in, scope);
             break;
         case 0x998B36B2:
-            ReadProperty(&props->mUnk40, in, scope);
+            ReadFloat(&props->mUnk40, in, scope);
             break;
         case 0xA6509AA3:
-            ReadProperty(&props->mUnk28, in, scope);
+            ReadFloat(&props->mUnk28, in, scope);
             break;
         case 0xBB28AEB2:
-            ReadProperty(&props->mUnk0C, in, scope);
+            ReadFloat(&props->mUnk0C, in, scope);
             break;
         case 0xAD6956BD:
-            ReadProperty(&props->mUnk24, in, scope);
+            ReadFloat(&props->mUnk24, in, scope);
             break;
         case 0xD2FBEADD:
-            ReadProperty(&props->mUnk38, in, scope);
+            ReadFloat(&props->mUnk38, in, scope);
             break;
         case 0xDEA83362:
-            ReadProperty(&props->mUnk2C, in, scope);
+            ReadFloat(&props->mUnk2C, in, scope);
             break;
         case 0xC93A734B:
-            ReadProperty(&props->mUnk1C, in, scope);
+            ReadFloat(&props->mUnk1C, in, scope);
             break;
         case 0xD0A5F66C:
-            ReadProperty(&props->mUnk4C, in, scope);
+            ReadFloat(&props->mUnk4C, in, scope);
             break;
         case 0xF3D6F8B7:
-            ReadProperty(&props->mUnk04, in, scope);
+            ReadFloat(&props->mUnk04, in, scope);
             break;
         case 0xF93A0BD6:
-            ReadProperty(&props->mUnk34, in, scope);
+            ReadFloat(&props->mUnk34, in, scope);
             break;
         case 0x07FBEA71:
-            ReadProperty(&props->mUnk48, in, scope);
+            ReadFloat(&props->mUnk48, in, scope);
             break;
         case 0x1454EC9F:
-            ReadProperty(&props->mUnk10, in, scope);
+            ReadFloat(&props->mUnk10, in, scope);
             break;
         case 0x10658967:
-            ReadProperty(&props->mUnk00, in, scope);
+            ReadFloat(&props->mUnk00, in, scope);
             break;
         case 0x143FDAD4:
-            ReadProperty(&props->mUnk14, in, scope);
+            ReadFloat(&props->mUnk14, in, scope);
             break;
         case 0x2AB75B53:
-            ReadProperty(&props->mUnk3C, in, scope);
+            ReadFloat(&props->mUnk3C, in, scope);
             break;
         case 0x3A5ED3AE:
-            ReadProperty(&props->mUnk30, in, scope);
+            ReadFloat(&props->mUnk30, in, scope);
             break;
         case 0x47EC8436:
-            ReadProperty(&props->mUnk44, in, scope);
+            ReadFloat(&props->mUnk44, in, scope);
             break;
         case 0x57D98CBC:
-            ReadProperty(&props->mUnk20, in, scope);
+            ReadFloat(&props->mUnk20, in, scope);
             break;
         case 0x718F240F:
-            ReadProperty(&props->mUnk18, in, scope);
+            ReadFloat(&props->mUnk18, in, scope);
             break;
         default:
             in.Skip(size);  // cold

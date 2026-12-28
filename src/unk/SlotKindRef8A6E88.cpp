@@ -29,7 +29,7 @@ struct LevelOwner8A6E88 {
     u32 mFlags;  // 0xDBC
 };
 
-static inline u32 LevelOf8A6E88(u32 v) {
+static inline u32 LevelOf(u32 v) {
     if (v == 0xFFFFFFFF)
         return 0;
     return v < 5 ? v + 1 : 0;
@@ -41,9 +41,9 @@ KindRef LevelOwner8A6E88::SlotRef(const KindRefSlots* slots, u32 index) {
     u32 id = KindRefId(&slots->mSlots[index]);
     if (id == 0) {
         if (mFlags & (1u << 28))
-            id = LevelOf8A6E88(mLevelA);  // cold
+            id = LevelOf(mLevelA);  // cold
         else if (mFlags & (1u << 29))
-            id = LevelOf8A6E88(mLevelB);  // warm 600
+            id = LevelOf(mLevelB);  // warm 600
     }
     return MakeKind4Ref(id);
 }

@@ -177,7 +177,7 @@ bool LatchBeam::IsConnected() const {
 }
 
 // --- 0x710128F614: either flag set
-struct Flags128F614 {
+struct Flags {
     u8 _00[0x12A];
     u8 mA;  // 0x12A
     u8 mB;  // 0x12B
@@ -186,6 +186,6 @@ struct Flags128F614 {
 };
 
 // 0x710128F614
-bool Flags128F614::Any() const {
+bool Flags::Any() const {
     return mA || mB;
 }

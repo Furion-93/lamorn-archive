@@ -5,19 +5,12 @@
 struct LooseDataScope;
 void Fn_71004C7AD8(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71004C7AD8");
 
-struct Blob1 {
-    u8 mData[1];
-};
-struct Blob48 {
-    u8 mData[48];
-};
-
 struct Props9C5180 {
-    Blob48 mUnk00;  // 0x00
-    Blob48 mUnk30;  // 0x30
-    Blob48 mUnk60;  // 0x60
-    Blob48 mUnk90;  // 0x90
-    Blob1 mUnkC0;  // 0xC0
+    u8 mUnk00[0x30];  // 0x00
+    u8 mUnk30[0x30];  // 0x30
+    u8 mUnk60[0x30];  // 0x60
+    u8 mUnk90[0x30];  // 0x90
+    u8 mUnkC0[0x1];   // 0xC0
 };
 
 void ReadProps9C5180(Props9C5180* p, CInputStream& in, const LooseDataScope& scope);

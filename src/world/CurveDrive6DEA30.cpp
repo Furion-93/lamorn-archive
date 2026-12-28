@@ -65,7 +65,7 @@ struct CurveDriver {
     void Update(EntityWorld* world, f32 dt) __asm__("_ZN10Self6DEA306UpdateEP11EntityWorldf");
 };
 
-[[gnu::always_inline]] inline TargetDef* DefOf(EntityBase* t) { return *(TargetDef**)((u8*)t + 0x30); }
+[[gnu::always_inline]] inline TargetDef* DefOf(EntityBase* t) { return (TargetDef*)t->mProps; }
 [[gnu::always_inline]] inline TargetList* ListAt(EntityBase* t, u32 off) { return (TargetList*)((u8*)t + off); }
 
 // 0x71006DEA30

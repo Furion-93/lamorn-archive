@@ -2,14 +2,14 @@
 // becomes zero. Names are guesses.
 #include "audio/AudioVec.h"
 
-void SafeNormalize80E530(AudioVec3* v);  // 0x710080E530
+void SafeNormalize(AudioVec3* v) __asm__("_Z19SafeNormalize80E530P9AudioVec3");  // 0x710080E530
 
 static inline bool IsFiniteBits(const f32* p) {
     return (~*(const u32*)p & 0x7F800000) != 0;
 }
 
 // 0x710080E530
-void SafeNormalize80E530(AudioVec3* v) {
+void SafeNormalize(AudioVec3* v) {
     if (IsFiniteBits(&v->x) && IsFiniteBits(&v->y) && IsFiniteBits(&v->z) &&
         v->x * v->x + v->y * v->y + v->z * v->z >= kSegmentEpsilon) {
         float32x4_t q = LoadVec4(v);

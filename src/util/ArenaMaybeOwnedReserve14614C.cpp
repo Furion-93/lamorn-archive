@@ -15,7 +15,7 @@ struct MaybeOwnedHeapObject {
 
 void DeleteMaybeOwned2(MaybeOwnedHeapObject<SharedArrays>* owner);  // 0x71001469B0
 
-struct ArenaMaybeOwnedArray14614C {
+struct ArenaMaybeOwnedArray {
     ShapeArena* mArena;                         // 0x00
     void* mArenaBuf;                            // 0x08
     s32 mCount;                                 // 0x10
@@ -23,16 +23,17 @@ struct ArenaMaybeOwnedArray14614C {
     MaybeOwnedHeapObject<SharedArrays>* mData;  // 0x18
 };
 
-void ReserveArenaMaybeOwned14614C(ArenaMaybeOwnedArray14614C* a, u64 count);  // 0x710014614C
+void ReserveArenaMaybeOwned(ArenaMaybeOwnedArray* a, u64 count)
+    __asm__("_Z28ReserveArenaMaybeOwned14614CP26ArenaMaybeOwnedArray14614Cm");  // 0x710014614C
 
 // m: the original keeps the old data in x0 (spilled around the release call) instead of x22/x23
 // 0x710014614C
-[[gnu::cold]] void ReserveArenaMaybeOwned14614C(ArenaMaybeOwnedArray14614C* a, u64 count) {  // hot
+[[gnu::cold]] void ReserveArenaMaybeOwned(ArenaMaybeOwnedArray* a, u64 count) {  // hot
     if ((u64)(s64)a->mCapacity >= count)
         return;
     typedef MaybeOwnedHeapObject<SharedArrays> E;
     u64 bytes = count * sizeof(E);
-    E* data;
+    E* data = nullptr;
     ShapeArena* arena;
     if (!a->mArenaBuf) {
         if ((arena = a->mArena)) {
@@ -41,12 +42,11 @@ void ReserveArenaMaybeOwned14614C(ArenaMaybeOwnedArray14614C* a, u64 count);  //
                 data = (E*)(((uintptr_t)cur + 7) & ~(uintptr_t)7);  // warm 2
                 arena->used = (uintptr_t)((u8*)data + bytes) + (arena->used - (uintptr_t)cur);  // warm 2
                 a->mArenaBuf = data;  // warm 2
-                goto moved;  // warm 2
             }  // warm 2
         }
     }
-    data = (E*)operator new[](bytes, "NA(0)", nullptr);
-moved:
+    if (!data)
+        data = (E*)operator new[](bytes, "NA(0)", nullptr);
     E* src = a->mData;
     if (a->mCount != 0) {
         E* dst = data;  // cold
@@ -77,7 +77,7 @@ moved:
 
 #include "util/Heap.h"
 
-struct ArenaPodArray32_205340 {
+struct ArenaPodArray32 {
     ShapeArena* mArena;  // 0x00
     void* mArenaBuf;     // 0x08
     s32 mCount;          // 0x10
@@ -85,12 +85,13 @@ struct ArenaPodArray32_205340 {
     u32* mData;          // 0x18
 };
 
-void ReserveArenaPod32_205340(ArenaPodArray32_205340* a, u64 count);  // 0x7100205340
+void ReserveArenaPod32_205340(ArenaPodArray32* a, u64 count)
+    __asm__("_Z24ReserveArenaPod32_205340P22ArenaPodArray32_205340m");  // 0x7100205340
 
 // m: mArenaBuf read through x0, add operands swapped, lsl/mov swapped before the copy loop
 // u32 items, the old buffer goes to the heap that owns it; arena use is the common path
 // 0x7100205340
-[[gnu::cold]] void ReserveArenaPod32_205340(ArenaPodArray32_205340* a, u64 count) {  // hot
+[[gnu::cold]] void ReserveArenaPod32_205340(ArenaPodArray32* a, u64 count) {  // hot
     if ((u64)(s64)a->mCapacity >= count)
         return;
     u64 bytes = count * 4;
@@ -126,11 +127,12 @@ void ReserveArenaPod32_205340(ArenaPodArray32_205340* a, u64 count);  // 0x71002
     a->mCapacity = count;
 }
 
-void ReserveArenaPod32_205214(ArenaPodArray32_205340* a, u64 count);  // 0x7100205214
+void ReserveArenaPod32_205214(ArenaPodArray32* a, u64 count)
+    __asm__("_Z24ReserveArenaPod32_205214P22ArenaPodArray32_205340m");  // 0x7100205214
 
 // the same with a zero-size check
 // 0x7100205214
-[[gnu::cold]] void ReserveArenaPod32_205214(ArenaPodArray32_205340* a, u64 count) {  // hot
+[[gnu::cold]] void ReserveArenaPod32_205214(ArenaPodArray32* a, u64 count) {  // hot
     if ((u64)(s64)a->mCapacity >= count)
         return;
     u64 bytes = count * 4;
@@ -168,42 +170,43 @@ void ReserveArenaPod32_205214(ArenaPodArray32_205340* a, u64 count);  // 0x71002
     a->mCapacity = count;
 }
 
-struct Pair16_11F5E4 {
+struct Pair16 {
     u64 a, b;
 };
 
-struct ArenaPairArray11F5E4 {
-    ShapeArena* mArena;     // 0x00
-    void* mArenaBuf;        // 0x08
-    s32 mCount;             // 0x10
-    s32 mCapacity;          // 0x14
-    Pair16_11F5E4* mData;   // 0x18
+struct ArenaPairArray {
+    ShapeArena* mArena;  // 0x00
+    void* mArenaBuf;     // 0x08
+    s32 mCount;          // 0x10
+    s32 mCapacity;       // 0x14
+    Pair16* mData;       // 0x18
 };
 
-void ReserveArenaPairs11F5E4(ArenaPairArray11F5E4* a, u64 count);  // 0x710011F5E4
+void ReserveArenaPairs(ArenaPairArray* a, u64 count)
+    __asm__("_Z23ReserveArenaPairs11F5E4P20ArenaPairArray11F5E4m");  // 0x710011F5E4
 
 // the same for 16-byte items (arena buffers aligned to 4)
 // 0x710011F5E4
-[[gnu::cold]] void ReserveArenaPairs11F5E4(ArenaPairArray11F5E4* a, u64 count) {  // hot
+[[gnu::cold]] void ReserveArenaPairs(ArenaPairArray* a, u64 count) {  // hot
     if ((u64)(s64)a->mCapacity >= count)
         return;
     u64 bytes = count * 16;
-    Pair16_11F5E4* data;
+    Pair16* data;
     ShapeArena* arena;
     if (!a->mArenaBuf && (arena = a->mArena) && arena->capacity - arena->used >= bytes) {
         u8* cur = arena->base + arena->used;
-        data = (Pair16_11F5E4*)(((uintptr_t)cur + 3) & ~(uintptr_t)3);
+        data = (Pair16*)(((uintptr_t)cur + 3) & ~(uintptr_t)3);
         arena->used = (uintptr_t)((u8*)data + bytes) + (arena->used - (uintptr_t)cur);
         a->mArenaBuf = data;
     } else if (bytes != 0) {  // warm 3
-        data = (Pair16_11F5E4*)operator new[](bytes, "NA(0)", nullptr);  // warm 3
+        data = (Pair16*)operator new[](bytes, "NA(0)", nullptr);  // warm 3
     } else {
         data = nullptr;  // cold
     }
-    Pair16_11F5E4* src = a->mData;
+    Pair16* src = a->mData;
     if (a->mCount != 0) {
         s64 left = Opaque(a->mCount * (s64)16);  // warm 2
-        Pair16_11F5E4* dst = Opaque(data);  // warm 2
+        Pair16* dst = Opaque(data);  // warm 2
 #pragma nounroll
         do {  // warm 2
             *dst++ = *src++;  // warm 2

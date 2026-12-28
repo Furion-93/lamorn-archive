@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "game/EntityLookup.h"
 #include "util/RawMemory.h"
 
 extern const f32 G_71013BED70 __asm__("g_71013BED70");
@@ -20,38 +21,29 @@ u32 Get219200(Obj219200* self, u64 a1, u64 a2, u8* a3);
 u32 Get219200(Obj219200* self, u64 a1, u64 a2, u8* a3) {
     u32 v0 = At<u32>(a3, 0xC);
     u64 m6;
-    if ((u32)(v0 + 1) == 0) {
+    if (v0 == 0xFFFFFFFF) {
         m6 = 0;
     } else {
-        u64 t0 = (u32)v0 & 0x1FFFFu;
-        u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + t0));
-        u8* t2 = (u8*)((u64)(t1) + 0x570160ull);
-        u8* v1 = At<u8*>(t2, 0);
-        u64 m4;
+        u64 t0 = v0 & 0x1FFFF;  // count 20000
+        u8* v1 = (u8*)((EntityWorld*)a1)->mEntries[t0].mEntity;
         if (v1 == 0) {
-            m4 = 0;
+            m6 = 0;
         } else {
-            u32 v2 = At<u32>(v1, 0x18);
-            u64 m1;
+            u32 v2 = At<u32>(v1, 0x18);  // count 20000
             if (v2 != v0) {
-                m1 = 0;
+                m6 = 0;
             } else {
-                u32 t3 = (u32)(((u32)At<u8>(v1, 0x1C)) & 6);
-                u64 m0;
+                u32 t3 = (u32)(((u32)At<u8>(v1, 0x1C)) & 6);  // count 20000
                 if (t3 != 2) {
-                    m0 = 0;
+                    m6 = 0;
                 } else {
-                    m0 = At<u64>(v1, 0x20);  // cold
+                    m6 = At<u64>(v1, 0x20);  // count 20000
                 }
-                m1 = m0;
             }
-            m4 = m1;
         }
-        m6 = m4;
     }
-    u64 r0 = Fn_71002192C0(self, a1, m6);
     u32 m12;
-    if ((((u32)r0 >> 0) & 1) == 0) {
+    if ((((u32)(Fn_71002192C0(self, a1, m6)) >> 0) & 1) == 0) {
         m12 = 1;
     } else {
         u8* v5 = At<u8*>(m6, 0x38);
@@ -59,15 +51,11 @@ u32 Get219200(Obj219200* self, u64 a1, u64 a2, u8* a3) {
         f32 v7 = self->mUnk84;
         f32 v8 = At<f32>(v5, 0x3C);
         f32 t4 = At<f32>(v5, 0x40) - v7;
-        f32 v10 = At<f32>(v5, 0x44);
         f32 t5 = v8 - v6;
         f32 v11 = self->mUnk94;
-        f32 t6 = t4 * t4;
-        f32 v12 = G_71013BED70;
-        f32 t7 = v10 - v11;
-        f32 t9 = __builtin_elementwise_fma(t7, t7, __builtin_elementwise_fma(t5, t5, t6));
-        u32 t10 = (u32)((t9 > v12) ? 1 : 0);
-        m12 = t10;
+        f32 t7 = At<f32>(v5, 0x44) - v11;
+        f32 t9 = __builtin_elementwise_fma(t7, t7, __builtin_elementwise_fma(t5, t5, ((f32)(t4 * t4))));
+        m12 = ((u32)((t9 > ((f32)(G_71013BED70))) ? 1 : 0));
     }
     return m12;
 }

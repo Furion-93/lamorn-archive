@@ -13,11 +13,11 @@ extern u8 g_71017F8918[] __asm__("g_71017F8918");
 struct Color4 {
     f32 r, g, b, a;
 };
-struct Unk5E3FA8Init {
+struct UnkInit {
     u64 a, b, c;
 };
 extern const Color4 g_71013D47EC __asm__("g_71013D47EC");
-extern const Unk5E3FA8Init g_710199BAD4 __asm__("g_710199BAD4");
+extern const UnkInit g_710199BAD4 __asm__("g_710199BAD4");
 
 // {key, reference} as the caller passes it
 struct KeyedOwnerRef {
@@ -25,7 +25,7 @@ struct KeyedOwnerRef {
     RefCounted* ref;
 };
 
-struct Object5E3FA8 {
+struct Object {
     void* vtable;            // 0x000
     u8* mKey;                // 0x008
     RefCounted* mRef;        // 0x010
@@ -39,7 +39,7 @@ struct Object5E3FA8 {
     u8 pad084[0xB4 - 0x84];
     u8 unk0B4;               // 0x0B4
     u8 pad0B5[3];
-    Unk5E3FA8Init mInit;     // 0x0B8
+    UnkInit mInit;     // 0x0B8
     u64 unk0D0;              // 0x0D0
     RefCounted* mRefD8;      // 0x0D8
     u64 unk0E0[4];           // 0x0E0
@@ -59,16 +59,17 @@ struct Object5E3FA8 {
     TSharedPtr<void> mShared188;  // 0x188
     TSharedPtr<void> mShared198;  // 0x198
 };
-static_assert(sizeof(Object5E3FA8) == 0x1A8);
+static_assert(sizeof(Object) == 0x1A8);
 
-struct CreateResult5E3FA8 {
+struct CreateResult {
     u8 ok;
-    Object5E3FA8* object;
-    ~CreateResult5E3FA8();
+    Object* object;
+    ~CreateResult();
 };
 
 
-CreateResult5E3FA8 CreateObject5E3FA8(void* self, const KeyedOwnerRef& ref);  // 0x71005E3FA8
+CreateResult CreateObject(void* self, const KeyedOwnerRef& ref)
+    __asm__("_Z18CreateObject5E3FA8PvRK13KeyedOwnerRef");  // 0x71005E3FA8
 
 static inline SharedControl* EmptyWeakControl() {
     SharedControl* control = &gNullSharedControl;
@@ -79,8 +80,8 @@ static inline SharedControl* EmptyWeakControl() {
 }
 
 // 0x71005E3FA8
-CreateResult5E3FA8 CreateObject5E3FA8(void* self, const KeyedOwnerRef& ref) {
-    Object5E3FA8* o = static_cast<Object5E3FA8*>(operator new(0x1A8, "NA(0)", nullptr));
+CreateResult CreateObject(void* self, const KeyedOwnerRef& ref) {
+    Object* o = static_cast<Object*>(operator new(0x1A8, "NA(0)", nullptr));
     u8* key = ref.key;
     TRef<RefCounted> arg(ref.ref);
     o->mRef = arg.mPtr;
@@ -126,7 +127,7 @@ CreateResult5E3FA8 CreateObject5E3FA8(void* self, const KeyedOwnerRef& ref) {
     o->mShared198.mOwner = &gNullResource;
     gNullResource.AddRef();
     o->mFlags = (o->mFlags & ~8) | (o->mKey[0x41] << 3);
-    CreateResult5E3FA8 result;
+    CreateResult result;
     result.ok = 1;
     result.object = o;
     return result;

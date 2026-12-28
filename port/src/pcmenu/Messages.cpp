@@ -296,6 +296,7 @@ struct Window {
     std::string title;
     std::vector<Prompt> prompts;
     std::vector<Row> rows;
+    std::vector<Fact> facts;
 };
 struct : Window {
     std::mutex lock;
@@ -354,9 +355,11 @@ std::vector<std::u16string> Wrapped(const std::u16string& text, float most) {  /
 
 Picture MakeChoice(const Window& window, int at, int width, int height) {
     constexpr float kTitle = 28, kName = 24, kAbout = 26, kButton = 27, kSign = 20;  // pixels per line of text
-    constexpr float kWide = 940, kLeft = 130, kRow = 680, kRowTall = 64, kPitch = 68.5f, kFirst = 118;
+    constexpr float kWide = 940, kLeft = 130, kRow = 680, kRowTall = 64, kPitch = 68.5f, kFact = 24, kFactPitch = 34;
+    const float kFirst = 118 + (window.facts.empty() ? 0 : kFactPitch * (float)window.facts.size() + 12);
     static const float kBack[3] = {1, 7, 12}, kPlate[3] = {6, 30, 43}, kBright[3] = {20, 238, 240}, kChosen[3] = {0, 190, 245}, kFaint[3] = {40, 108, 128},
-                       kGlow[3] = {96, 190, 235}, kText[3] = {112, 154, 163}, kIcon[3] = {205, 212, 214}, kPrompt[3] = {0, 158, 198}, kHeading[3] = {0, 246, 246};
+                       kGlow[3] = {96, 190, 235}, kText[3] = {112, 154, 163}, kIcon[3] = {205, 212, 214}, kPrompt[3] = {0, 158, 198}, kHeading[3] = {0, 246, 246},
+                       kGood[3] = {110, 226, 140}, kBad[3] = {244, 140, 90};
     const auto fitted = [](const std::string& s) { return Fitted(s, GameLanguage()); };
     const int count = (int)window.rows.size();
     std::vector<std::vector<std::u16string>> abouts;
@@ -396,6 +399,14 @@ Picture MakeChoice(const Window& window, int at, int width, int height) {
         const float level = 54 + 28 * Ramp(away, 34, 62), slope = away > 34 && away < 62 ? 0.7071f : 1.0f;
         return (1 - Ramp(std::fabs(y - level) * slope, 0.7f, 0.7f + soft)) * Ramp(away, 0, 12) * (1 - Ramp(away, 120, mid - half - 70));
     });
+    // the facts: names on the left, values on the right
+    for (size_t i = 0; i < window.facts.size(); i++) {
+        const Fact& f = window.facts[i];
+        const float y = 114 + kFactPitch * (float)i;
+        const std::u16string value = fitted(f.value);
+        write(fitted(f.name), kFact, kLeft + 29, y, kText);
+        write(value, kFact, kLeft + kRow - 29 - wide(value, kFact), y, f.tone > 0 ? kGood : f.tone < 0 ? kBad : kChosen);
+    }
     // the rows
     for (int i = 0; i < count; i++) {
         const bool chosen = i == at;
@@ -591,9 +602,9 @@ bool NextProgress(int width, int height, bool free, double now, const Picture** 
 
 }  // namespace
 
-void Choose(const std::string& title, const std::vector<Row>& rows, const std::vector<Prompt>& prompts) {
+void Choose(const std::string& title, const std::vector<Row>& rows, const std::vector<Prompt>& prompts, const std::vector<Fact>& facts) {
     std::lock_guard lock(gChoice.lock);
-    gChoice.title = title, gChoice.prompts = prompts, gChoice.rows = rows, gChoice.at = 0, gChoice.answer = kNoAnswer, gChoice.number++;
+    gChoice.title = title, gChoice.prompts = prompts, gChoice.rows = rows, gChoice.facts = facts, gChoice.at = 0, gChoice.answer = kNoAnswer, gChoice.number++;
     gChoice.ready = false, gChoice.step = 0, gChoice.since = 0;
     gDrawn = -10.0, gOpen = !rows.empty();
 }

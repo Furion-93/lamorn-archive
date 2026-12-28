@@ -3,16 +3,17 @@
 // in the original. Names are guesses.
 #include "util/FastMath.h"
 
-struct Quat88304C {
+struct Quat {
     f32 x, y, z, w;
 };
 
-Quat88304C QuatNlerp88304C(const Quat88304C& a, const Quat88304C& b, f32 t);  // 0x710088304C
+Quat QuatNlerp(const Quat& a, const Quat& b, f32 t)
+    __asm__("_Z15QuatNlerp88304CRK10Quat88304CS1_f");  // 0x710088304C
 
 // M: registers only: the original materializes the 1.0 pair of the square root before the z/w adds
 // and keeps a.z / a.w in s6 / s7
 // 0x710088304C
-Quat88304C QuatNlerp88304C(const Quat88304C& a, const Quat88304C& b, f32 t) {
+Quat QuatNlerp(const Quat& a, const Quat& b, f32 t) {
     f32 x = t * (b.x - a.x) + a.x;
     f32 dy = (b.y - a.y) * t;
     f32 dz = (b.z - a.z) * t;

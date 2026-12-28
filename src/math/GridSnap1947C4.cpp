@@ -2,27 +2,28 @@
 // 2^(level - 4), level 8 means no snapping. Names are guesses.
 #include "types.h"
 
-struct GridSection1947C4 {
+struct GridSection {
     f32 mStart;  // 0x00
     u32 mUnk04;
     f32 mStep;   // 0x08
     u32 mUnk0C;
 };
 
-struct GridTrack1947C4 {
+struct GridTrack {
     s32 mCount;  // 0x00
     u8 unk04[0x2C];
-    GridSection1947C4* mSections;  // 0x30
+    GridSection* mSections;  // 0x30
 };
 
-f32 SnapToGrid1947C4(const GridTrack1947C4* track, s32 level, f32 t);  // 0x71001947C4
+f32 SnapToGrid(const GridTrack* track, s32 level, f32 t)
+    __asm__("_Z16SnapToGrid1947C4PK15GridTrack1947C4if");  // 0x71001947C4
 
 // 0x71001947C4
-f32 SnapToGrid1947C4(const GridTrack1947C4* track, s32 level, f32 t) {  // hot
+f32 SnapToGrid(const GridTrack* track, s32 level, f32 t) {  // hot
     s64 count = track->mCount;
-    const GridSection1947C4* begin = track->mSections;
-    const GridSection1947C4* s = begin;
-    for (const GridSection1947C4* it = begin + count; it != begin;) {
+    const GridSection* begin = track->mSections;
+    const GridSection* s = begin;
+    for (const GridSection* it = begin + count; it != begin;) {
         --it;
         if (it->mStart <= t) {
             s = it;

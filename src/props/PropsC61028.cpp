@@ -7,15 +7,11 @@ struct LooseDataScope;
 void Fn_710034D318(void* out, CInputStream& in, const void* arg) __asm__("Fn_710034D318");
 extern const EnumMapEntry kEnum13D407C[4] __asm__("g_71013D407C");  // 0x71013D407C
 
-struct Blob264 {
-    u8 mData[264];
-};
-
 struct PropsC61028 {
-    u8 mPadUnk00[0x8];
-    Blob264 mUnk08;  // 0x08
-    u32 mUnk110;  // 0x110
-    bool mUnk114;  // 0x114
+    u8 _00[0x8];
+    u8 mUnk08[0x108];  // 0x08
+    u32 mUnk110;       // 0x110
+    bool mUnk114;      // 0x114
 };
 
 void ReadPropsC61028(PropsC61028* p, CInputStream& in, const LooseDataScope& scope);

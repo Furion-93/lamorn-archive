@@ -1,12 +1,12 @@
 // The 3x4 matrix of a rotation quaternion (x, y, z, w) and a translation. Names are guesses.
 #include "math/Transform.h"
 
-Matrix34 QuatPosToMatrix285734(const f32* quat, const f32* pos);  // 0x7100285734
+Matrix34 QuatPosToMatrix(const f32* quat, const f32* pos) __asm__("_Z21QuatPosToMatrix285734PKfS0_");  // 0x7100285734
 
 // M: scheduling of the products and stores differs; the original keeps every store single (volatile
 // keeps them unpaired here)
 // 0x7100285734
-Matrix34 QuatPosToMatrix285734(const f32* quat, const f32* pos) {
+Matrix34 QuatPosToMatrix(const f32* quat, const f32* pos) {
     Matrix34 out;
     volatile f32* o = &out.m[0][0];
     f32 a = quat[0], b = quat[1], c = quat[2], d = quat[3];

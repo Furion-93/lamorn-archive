@@ -1,5 +1,8 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "game/EntityWorld.h"
+#include "util/Opaque.h"
+#include "unk/ParamSet.h"
 #include "game/EntityLookup.h"
 #include "util/RawMemory.h"
 
@@ -14,36 +17,19 @@ f32 Fn_7100466268(Obj466268* self, u64 a1) __asm__("Fn_7100466268");
 
 // 0x7100466268
 f32 Fn_7100466268(Obj466268* self, u64 a1) {
-    u32 v0 = self->mUnk28;
-    u64 m31;
-    u64 m23;
-    u64 m21;
-    EntityBase* ent0 = FindTypedEntityOnce((EntityWorld*)a1, v0, 0xD5DCB013u);
-    if (!ent0) {
-        m23 = 0;  // cold
-        m21 = (u64)self;  // cold
-    } else {
-        u64 m15;
-        u64 m13;
-        u64 m7;
-        u64 m5;
-        m7 = (u64)ent0;
-        m5 = 0xD5DCB013u;
-        m15 = m7;
-        m13 = m5;
-        m23 = m15;
-        m21 = m13;
+    u32 handle = self->mUnk28;
+    EntityBase* e;
+    if (handle == 0xFFFFFFFF || !(e = ((EntityWorld*)a1)->mEntries[handle & 0x1FFFF].mEntity) ||
+        e->mHandle != handle || (e->mFlags & 6) != 2 || e->GetTypeId() != 0xD5DCB013)
+        e = Opaque((EntityBase*)nullptr);  // cold
+    u64 params = self->mUnk08;
+    if (At<u8>(params, 0xD1) == 0) {
+        u8* own = (u8*)e + 0x208;  // warm 1
+        u8* def = At<u8*>(e, 0x30) + 0x54;  // warm 1
+        u8* value = At<u8>(e, 0x20C) == 0 ? def : own;  // warm 1
+        return At<f32>(value, 0);  // warm 1
     }
-    m31 = m23;
-    u64 v6 = self->mUnk08;
-    u32 v7 = At<u8>(v6, 0xD1);
-    f32 m33;
-    if (v7 == 0) {
-        u64 v8 = At<u64>(m31, 0x30);  // cold
-        u64 t4 = (u64)((At<u8>(m31, 0x20C) == 0) ? (u64)((u64)v8 + 0x54) : (u64)((u64)m31 + 0x208));  // cold
-        m33 = At<f32>(t4, 0);  // cold
-    } else {
-        m33 = At<f32>(v6, 0xC4);
-    }
-    return m33;
+    f32 value = At<f32>(params, 0xC4);
+    asm("" : "+w"(value));
+    return value;
 }

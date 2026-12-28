@@ -16,11 +16,11 @@
 
 
 template <typename T, int N>
-struct FixedVec3AF508 {
+struct FixedVec {
     s32 mCount;
     T mItems[N];
 
-    FixedVec3AF508& operator=(const FixedVec3AF508& o) {
+    FixedVec& operator=(const FixedVec& o) {
         if (this != &o) {
             T* d = mItems;
             for (const T *s = o.mItems, *e = o.mItems + o.mCount; s != e; ++s, ++d)
@@ -31,20 +31,20 @@ struct FixedVec3AF508 {
     }
 };
 
-struct Plane3AF508 {
+struct Plane {
     f32 x, y, z, w;
 };
-struct Point3AF508 {
+struct Point {
     f32 x, y, z;
 };
 
-struct Shape3AF508 {
-    FixedVec3AF508<Plane3AF508, 6> mPlanes;  // 0x00
-    FixedVec3AF508<Point3AF508, 8> mPoints;  // 0x64
-    bool mFlag;                              // 0xC8
+struct Shape {
+    FixedVec<Plane, 6> mPlanes;  // 0x00
+    FixedVec<Point, 8> mPoints;  // 0x64
+    bool mFlag;                  // 0xC8
 
-    Shape3AF508() = default;
-    Shape3AF508(const Shape3AF508& o) {
+    Shape() = default;
+    Shape(const Shape& o) {
         mPlanes.mCount = o.mPlanes.mCount;
         for (s32 i = 0; i < o.mPlanes.mCount; i++)
             mPlanes.mItems[i] = o.mPlanes.mItems[i];
@@ -54,101 +54,101 @@ struct Shape3AF508 {
         mFlag = o.mFlag;
     }
 };
-static_assert(sizeof(Shape3AF508) == 0xCC);
+static_assert(sizeof(Shape) == 0xCC);
 
-Shape3AF508 TransformShape3AF508(const Matrix34* m, const Shape3AF508* shape) __asm__("Fn_71003C2B88");
+Shape TransformShape(const Matrix34* m, const Shape* shape) __asm__("Fn_71003C2B88");
 
-struct ShapeSet3AF508 {
+struct ShapeSet {
     u8 unk00[0xD0];
-    u8* mVariantOf;          // 0xD0, variant index per slot
+    u8* mVariantOf;      // 0xD0, variant index per slot
     u8 unkD8[8];
-    Shape3AF508* mVariants;  // 0xE0
-    void* mHasVariants;      // 0xE8
+    Shape* mVariants;    // 0xE0
+    void* mHasVariants;  // 0xE8
 };
 
-struct Source3AF508 {
+struct Source {
     struct Def {
         u8 unk00[0x28];
-        ShapeSet3AF508* mShapes;  // 0x28
+        ShapeSet* mShapes;  // 0x28
     }* mDef;
     u64 mKey;
 };
 
-struct Callback3AF508 {
+struct Callback {
     void* mContext;
     void (*mFn)();
     u64 unk10, unk18;
 };
 
-struct Listener3AF508 {
+struct Listener {
     virtual void V00();
     virtual void V08();
     virtual void Notify();  // +0x10
 };
-struct ListenerSlot3AF508 {
+struct ListenerSlot {
     u64 unk00;
-    Listener3AF508* mListener;
+    Listener* mListener;
 };
 
-struct Part3AF508 {
+struct Part {
     u8 unk00[0x50];
     u32 mDirty;  // 0x50
 };
-struct PartSlot3AF508 {
+struct PartSlot {
     u64 unk00;
-    Part3AF508* mPart;
+    Part* mPart;
 };
-struct PartList3AF508 {
+struct PartList {
     s32 mCount;
-    PartSlot3AF508* mItems;
+    PartSlot* mItems;
 };
 
-struct Manager3AF508 {
+struct Manager {
     u8 unk00[8];
 };
 
-struct Region3AF508 {
+struct Region {
     u8 unk000[0x288];
-    Shape3AF508 mShape;         // 0x288
+    Shape mShape;         // 0x288
     s32 mSide;                  // 0x354
     u8 unk358[0x10];
     s32 mMode;                  // 0x368
     u8 unk36C[8];
     u32 mSlot;                  // 0x374
     u8 unk378[0x50];
-    PartList3AF508 mParts[3];   // 0x3C8
-    Manager3AF508 mManager;     // 0x3F8
+    PartList mParts[3];   // 0x3C8
+    Manager mManager;     // 0x3F8
     SharedHandle mHandle;       // 0x400
     s32 mListenerCount;         // 0x410
-    ListenerSlot3AF508* mListeners;  // 0x418
+    ListenerSlot* mListeners;  // 0x418
     u8 unk420[8];
     u64 mKey0;                  // 0x428
     u64 mKey1;                  // 0x430
     u8 mFlag;                   // 0x438
 };
-static_assert(__builtin_offsetof(Region3AF508, mParts) == 0x3C8);
-static_assert(__builtin_offsetof(Region3AF508, mFlag) == 0x438);
+static_assert(__builtin_offsetof(Region, mParts) == 0x3C8);
+static_assert(__builtin_offsetof(Region, mFlag) == 0x438);
 
-void ReserveManager3AF508(Manager3AF508* m, u32 n) __asm__("_Z9Get86FB90P9Obj86FB90j");
+void ReserveManager(Manager* m, u32 n) __asm__("_Z9Get86FB90P9Obj86FB90j");
 // {control, object} as the callees pass it (returned through x8, its destructor written out inline)
-struct Handle3AF508 {
+struct Handle {
     SharedControl* mControl;
     void* mObject;
-    ~Handle3AF508() {}
+    ~Handle() {}
 };
-Handle3AF508 MakeShared3AF508(const u8* kind) __asm__("Fn_710099B150");
-void ReleaseHandle3AF508(Handle3AF508* h) __asm__("Fn_710010A098");
-void SetCallbackA3AF508(void* object, const Callback3AF508* cb) __asm__("Fn_71001098B8");
-void SetCallbackB3AF508(void* object, const Callback3AF508* cb) __asm__("Fn_71001098EC");
-void Register3AF508(Manager3AF508* m, const Handle3AF508* h) __asm__("Fn_7100109920");
-void MakePart3AF508(Handle3AF508* out, Region3AF508* self, Manager3AF508* m, PartList3AF508* parts, s32 index)
+Handle MakeShared(const u8* kind) __asm__("Fn_710099B150");
+void ReleaseHandle(Handle* h) __asm__("Fn_710010A098");
+void SetCallbackA(void* object, const Callback* cb) __asm__("Fn_71001098B8");
+void SetCallbackB(void* object, const Callback* cb) __asm__("Fn_71001098EC");
+void Register(Manager* m, const Handle* h) __asm__("Fn_7100109920");
+void MakePart(Handle* out, Region* self, Manager* m, PartList* parts, s32 index)
     __asm__("Fn_71007C5E78");
-void AddPart3AF508(Manager3AF508* m, const Handle3AF508* owner, const Handle3AF508* part) __asm__("Fn_7100109BF4");
-void CallbackA3AF508() __asm__("Fn_71000A52A0");
-void CallbackB3AF508() __asm__("Fn_71001BBF68");
+void AddPart(Manager* m, const Handle* owner, const Handle* part) __asm__("Fn_7100109BF4");
+void CallbackA() __asm__("Fn_71000A52A0");
+void CallbackB() __asm__("Fn_71001BBF68");
 
 // SharedHandle's destructor, inline: the strong reference, then the weak one
-[[gnu::always_inline]] inline void DropHandle3AF508(Handle3AF508* h) {
+[[gnu::always_inline]] inline void DropHandle(Handle* h) {
     SharedControl* c = h->mControl;
     c->mLock.Lock();
     c = h->mControl;
@@ -168,19 +168,19 @@ void CallbackB3AF508() __asm__("Fn_71001BBF68");
         c->mLock.Unlock();
 }
 
-SharedHandle UpdateRegion3AF508(Region3AF508* self, Source3AF508* src, u8 flag, const Matrix34* world)
+SharedHandle UpdateRegion(Region* self, Source* src, u8 flag, const Matrix34* world)
     __asm__("Fn_71003AF508");
 
 // 0x71001098B8,0x7100109BF4,0x71007C5E78), but only 31 % covered and 2/16 mutations caught.
 // Not matching: 489 differing lines (frame layout).
 // 0x71003AF508
-SharedHandle UpdateRegion3AF508(Region3AF508* self, Source3AF508* src, u8 flag, const Matrix34* world) {  // hot
-    ShapeSet3AF508* set = src->mDef->mShapes;
-    const Shape3AF508* shape =
-        set->mHasVariants ? &set->mVariants[set->mVariantOf[self->mSlot]] : (const Shape3AF508*)set;
-    Shape3AF508 local(*shape);
+SharedHandle UpdateRegion(Region* self, Source* src, u8 flag, const Matrix34* world) {  // hot
+    ShapeSet* set = src->mDef->mShapes;
+    const Shape* shape =
+        set->mHasVariants ? &set->mVariants[set->mVariantOf[self->mSlot]] : (const Shape*)set;
+    Shape local(*shape);
     Matrix34 inv = InvertMatrix34(*world);
-    Shape3AF508 t = TransformShape3AF508(&inv, &local);
+    Shape t = TransformShape(&inv, &local);
     self->mFlag = flag;
     s32 mode = 0;
     if (t.mPlanes.mCount != 0) {
@@ -193,34 +193,34 @@ SharedHandle UpdateRegion3AF508(Region3AF508* self, Source3AF508* src, u8 flag, 
     self->mShape.mFlag = t.mFlag;
     self->mSide = mode;
     if (!self->mHandle.mObject) {
-        Manager3AF508* m = &self->mManager;
-        ReserveManager3AF508(m, 10);
+        Manager* m = &self->mManager;
+        ReserveManager(m, 10);
         u8 kind = 3;
-        Handle3AF508 h = MakeShared3AF508(&kind);
+        Handle h = MakeShared(&kind);
         {
             gNullSharedControl.AddRef();
-            Handle3AF508 empty = {&gNullSharedControl, nullptr};
-            ReleaseHandle3AF508(&empty);
+            Handle empty = {&gNullSharedControl, nullptr};
+            ReleaseHandle(&empty);
         }
-        Callback3AF508 a = {self, CallbackA3AF508, 0, 0};
-        SetCallbackA3AF508(h.mObject, &a);
-        Callback3AF508 b = {self, CallbackB3AF508, 0, 0};
-        SetCallbackB3AF508(h.mObject, &b);
-        Register3AF508(m, &h);
+        Callback a = {self, CallbackA, 0, 0};
+        SetCallbackA(h.mObject, &a);
+        Callback b = {self, CallbackB, 0, 0};
+        SetCallbackB(h.mObject, &b);
+        Register(m, &h);
         for (s32 i = 0; i < 3; i++) {
-            Handle3AF508 part;
-            MakePart3AF508(&part, self, m, &self->mParts[i], i);
-            AddPart3AF508(m, &h, &part);
-            DropHandle3AF508(&part);
+            Handle part;
+            MakePart(&part, self, m, &self->mParts[i], i);
+            AddPart(m, &h, &part);
+            DropHandle(&part);
         }
-        DropHandle3AF508(&h);
+        DropHandle(&h);
     }
     self->mKey0 = ((u64*)src)[0];
     self->mKey1 = ((u64*)src)[1];
-    for (ListenerSlot3AF508 *s = self->mListeners, *end = s + self->mListenerCount; s != end; s++)
+    for (ListenerSlot *s = self->mListeners, *end = s + self->mListenerCount; s != end; s++)
         s->mListener->Notify();
     for (s32 k = 0; k < 3; k++) {
-        PartList3AF508& l = self->mParts[k];
+        PartList& l = self->mParts[k];
         for (s32 i = 0; i < l.mCount; i++)
             l.mItems[i].mPart->mDirty = 0;
     }

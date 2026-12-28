@@ -12,26 +12,26 @@ struct [[gnu::packed, gnu::aligned(4)]] Record6D0388 {
     u64 c;
 };
 
-struct OptSlot6D0388 {
-    OptSlot6D0388() : mHas(0) {}
+struct OptSlot {
+    OptSlot() : mHas(0) {}
 
     u8 mValue[8];
     u8 mHas;  // 0x08
     u8 _09[7];
 };
 
-typedef u64 U64Align4_6D0388 __attribute__((aligned(4)));
+typedef u64 U64Align4 __attribute__((aligned(4)));
 
 struct Ctor6D0388 {
     Vec3_6D0388 mPos;      // 0x00
     u8 _0C[4];
-    OptSlot6D0388 mA;      // 0x10
-    OptSlot6D0388 mB;      // 0x20
+    OptSlot mA;      // 0x10
+    OptSlot mB;      // 0x20
     u8 _30[8];
     u8 mHasC = 0;          // 0x38
     u8 _39[3];
     Record6D0388 mRecord;  // 0x3C
-    U64Align4_6D0388 mKey;  // 0x54
+    U64Align4 mKey;  // 0x54
     u32 mValueA;           // 0x5C
     u32 mValueB;           // 0x60
     s32 mHandleA;          // 0x64

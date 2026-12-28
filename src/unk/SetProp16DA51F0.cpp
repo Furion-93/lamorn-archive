@@ -27,14 +27,14 @@ struct ObjDA51F0 {
     bool Set(const PropKeyDA51F0* key, const Value16DA51F0* value);  // 0x7100DA51F0
 };
 
-bool SetBaseB835F0(ObjDA51F0* self, const PropKeyDA51F0* key, const Value16DA51F0* value)
+bool SetBase(ObjDA51F0* self, const PropKeyDA51F0* key, const Value16DA51F0* value)
     __asm__("Fn_7100B835F0");  // 0x7100B835F0
 
 // 0x7100DA51F0
 bool ObjDA51F0::Set(const PropKeyDA51F0* key, const Value16DA51F0* value) {
     u32 id = key->mId;
     if (id - 0x54 <= 0x1D)
-        return SetBaseB835F0(this, key, value);
+        return SetBase(this, key, value);
     Value16DA51F0* slot = Slot(id);
     if (!slot)
         return false;

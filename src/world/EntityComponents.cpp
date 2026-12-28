@@ -82,10 +82,11 @@ EntityVec3 Query6F631C::GetValue(EntityWorld* world) {
 
 extern const EntityVec3 kDefault13BFA7C;  // 0x71013BFA7C
 
-EntityVec3 QueryValue447820(const ParamSet& params, EntityWorld* world);  // 0x7100447820
+EntityVec3 QueryValue(const ParamSet& params, EntityWorld* world)
+    __asm__("_Z16QueryValue447820RK8ParamSetP11EntityWorld");  // 0x7100447820
 
 // 0x7100447820
-EntityVec3 QueryValue447820(const ParamSet& params, EntityWorld* world) {
+EntityVec3 QueryValue(const ParamSet& params, EntityWorld* world) {
     EntityBase* e = FindTypedEntity(world, params.Get(0x97EE0FEA), 0x97EE0FEA);
     return *(e ? (const EntityVec3*)((const u8*)e + 0x67C) : &kDefault13BFA7C);
 }

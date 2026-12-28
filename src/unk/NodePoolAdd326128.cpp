@@ -7,7 +7,7 @@ struct Value326128 {
     u32 mWords[4];
 };
 
-struct ValueNode326128 {
+struct ValueNode {
     void* mVtable;  // 0x00
     u32 mType;      // 0x08
     u16 mWords;     // 0x0C
@@ -24,8 +24,8 @@ struct NodePool326128 : NodePool {
 NodePool326128& NodePool326128::Add(u32 type, const Value326128& value) {  // hot 100000
     u64 end = (u64)(s64)mBuffer.mSize + 7;
     u64 offset = end & ~7ULL;
-    Grow(offset + sizeof(ValueNode326128));  // inline Grow
-    ValueNode326128* node = (ValueNode326128*)(mBuffer.mData + offset);
+    Grow(offset + sizeof(ValueNode));  // inline Grow
+    ValueNode* node = (ValueNode*)(mBuffer.mData + offset);
     node->mType = type;
     node->mWords = 2;
     node->mNext = 0xFFFF;

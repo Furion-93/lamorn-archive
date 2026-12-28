@@ -7,29 +7,22 @@ void Fn_71006F2860(void* out, CInputStream& in, const LooseDataScope& scope) __a
 void Fn_710098C8E0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710098C8E0");
 void Fn_710098C9E0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710098C9E0");
 
-struct Blob1 {
-    u8 mData[1];
-};
-struct Blob32 {
-    u8 mData[32];
-};
-
 struct Props98C718 {
-    u8 mPadUnk00[0x8];
-    Blob32 mUnk08;  // 0x08
-    Blob32 mUnk28;  // 0x28
-    Blob32 mUnk48;  // 0x48
-    Blob32 mUnk68;  // 0x68
-    Blob32 mUnk88;  // 0x88
-    Blob32 mUnkA8;  // 0xA8
-    Blob32 mUnkC8;  // 0xC8
-    Blob1 mUnkE8;  // 0xE8
+    u8 _00[0x8];
+    u8 mUnk08[0x20];  // 0x08
+    u8 mUnk28[0x20];  // 0x28
+    u8 mUnk48[0x20];  // 0x48
+    u8 mUnk68[0x20];  // 0x68
+    u8 mUnk88[0x20];  // 0x88
+    u8 mUnkA8[0x20];  // 0xA8
+    u8 mUnkC8[0x20];  // 0xC8
+    u8 mUnkE8[0x1];   // 0xE8
 };
 
-void Fn_710098C718(Props98C718* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710098C718");
+void ReadProps98C718(Props98C718* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_710098C718");
 
 // 0x710098C718
-[[gnu::cold]] void Fn_710098C718(Props98C718* p, CInputStream& in, const LooseDataScope& scope) {  // hot 1000
+[[gnu::cold]] void ReadProps98C718(Props98C718* p, CInputStream& in, const LooseDataScope& scope) {  // hot 1000
 #pragma nounroll
     for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
         u32 id = in.ReadLong();  // count 10000

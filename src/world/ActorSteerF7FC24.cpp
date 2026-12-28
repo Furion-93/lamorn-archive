@@ -1,5 +1,5 @@
 // The steering pushes of an actor (the class of ActorSlotF7F214.cpp) on its mover's body. With the current
-// action and all its conditions allowing it and the slot item not usable, the body is pushed along its
+// action and all its conditions allowing it and the position it goes to not usable, the body is pushed along its
 // forward and right axes (+0x564, GetC0F228). Without such a push the actor keeps away from the other group
 // members within reach (+0x566: away from their average, a random direction when that is zero, scaled by the
 // settings' curve and the body's factor). Finally (+0x563) the body's next step is kept on the navigation
@@ -10,8 +10,7 @@
 #include "physics/Physics.h"
 #include "util/FastMath.h"
 #include "util/FastTrig.h"
-
-extern const f32 kSegmentEpsilon;  // 0x71013BE960, 1e-28
+#include "world/Navigator.h"
 
 using phys::Body;
 using phys::Vec3;
@@ -85,6 +84,7 @@ static inline f32 Normalize(Vec3* v) {
     return 0.0f;
 }
 
+// where a straight way over the regions ends (WalkEnd in audio/WalkRegions22B978.cpp)
 struct NavHit {
     Vec3 mPos;  // 0x00
     u8 _0C[0x18 - 0x0C];
@@ -98,20 +98,6 @@ struct OptVec3 {
     Vec3 mValue;
     bool mHas;  // 0x0C
     u8 _0D[0x18 - 0x0D];
-};
-
-struct Nav {
-    u8 _00[0xBF0];
-    u8 mFlags;  // 0xBF0
-    u8 _BF1[3];
-    u8 mFilter[4];  // 0xBF4
-    u8 _BF8[0xD13 - 0xBF8];
-    bool mVertical;  // 0xD13
-};
-
-struct Target {
-    u8 _00[0xA8];
-    Nav* mNav;  // 0xA8
 };
 
 struct Settings {
@@ -214,7 +200,7 @@ struct Actor {
     u8 _28[0x30 - 0x28];
     Settings* mSettings;  // 0x30
     u8 _38[0xDC - 0x38];
-    u32 mTarget;  // 0xDC
+    u32 mMovement;  // 0xDC, handle
     u32 mMover;   // 0xE0
     u8 _E4[0xF8 - 0xE4];
     ActionSlot* mActions;  // 0xF8
@@ -234,11 +220,11 @@ struct Actor {
 u32 AxisPush(Actor* self, EntityWorld* world, Body* body, void** out, const Vec3* pos, const Vec3* axis,
              f32 dt) __asm__("_Z9GetC0F228P9ObjC0F228mPhS1_S1_S1_f");
 void CreatePhysics(EntityWorld* world) __asm__("Fn_710017316C");
-NavHit Cast(Nav* nav, void** out, const Vec3* from, const Vec3* dir, s32 mode, u8* flags, void* filter, f32 length,
-            f32 radius) __asm__("Fn_710022B66C");
-void* SurfaceOf(Nav* nav) __asm__("Fn_71002BFAB0");
+NavHit Cast(Navigator* nav, void** out, const Vec3* from, const Vec3* dir, s32 mode, u8* flags,
+            const u32* accessIds, f32 length, f32 radius) __asm__("Fn_710022B66C");
+void* SurfaceOf(Navigator* nav) __asm__("Fn_71002BFAB0");
 OptVec3 NormalAt(const NavHit* hit, void* surface) __asm__("Fn_710022D414");
-u32 Nearest(Nav* nav, const Vec3* from, Vec3* to, s32 mode, u8* flags, void* filter,
+u32 Nearest(Navigator* nav, const Vec3* from, Vec3* to, s32 mode, u8* flags, const u32* accessIds,
             f32 range) __asm__("Fn_71004466A0");
 
 template <typename T>
@@ -279,7 +265,7 @@ static inline bool IsTiny(const Vec3& v) {
             return false;
     }
     return !self->mSlotUser.IsItemUsable((SlotWorld11F7A8*)world,
-                                         (SlotEntity11F7A8*)Get<EntityBase>(world, self->mTarget));
+                                         (SlotEntity11F7A8*)Get<EntityBase>(world, self->mMovement));
 }
 
 // pushes along the forward axis, and along the right one when something was found there; whether it did
@@ -301,7 +287,7 @@ static inline bool IsTiny(const Vec3& v) {
 
 // the sum of the ways from the other members within reach; their number
 [[gnu::always_inline]] static inline s32 SumWaysFromOthers(const Actor* self, const Groups* groups,
-                                                           const Target* target, Vec3* sum) {
+                                                           const MovementComponent* movement, Vec3* sum) {
     const Member* own = self->mMember;
     f32 range = self->mSettings->mAwayRange;
     f32 rangeSq = range * range;
@@ -318,7 +304,7 @@ static inline bool IsTiny(const Vec3& v) {
                 continue;
             count++;
             sum->x = sum->x - d.x;
-            if (target->mNav->mVertical)
+            if (movement->mNavigator->mCanFly)
                 sum->y = sum->y - d.y;
             sum->z = sum->z - d.z;
         }
@@ -337,9 +323,10 @@ static inline bool IsTiny(const Vec3& v) {
     Body* body = FindBody(self, world);
     if (!body)
         return;
-    Target* target = (Target*)FindTypedEntityOnce(world, self->mTarget, 0xD0368513);
+    MovementComponent* movement =
+        (MovementComponent*)FindTypedEntityOnce(world, self->mMovement, 0xD0368513);
     Vec3 sum = {0.0f, 0.0f, 0.0f};
-    s32 count = SumWaysFromOthers(self, ExtOf(world)->mGroups, target, &sum);
+    s32 count = SumWaysFromOthers(self, ExtOf(world)->mGroups, movement, &sum);
     if (count < 1)
         return;
     f32 inv = 1.0f / (f32)count;
@@ -353,11 +340,11 @@ static inline bool IsTiny(const Vec3& v) {
     AddPush(body, Scale(Scale(away, strength), body->mNow.mMass));
 }
 
-static inline u8 CastFlags(const Nav* nav) { return nav->mFlags | 0x20; }
+static inline u8 CastFlags(const Navigator* nav) { return nav->mAccessFlags[0] | 0x20; }
 
 // from `at`, where the way to the goal is blocked, along the surface that was hit
-[[gnu::always_inline]] static inline Vec3 SlideAlong(Nav* nav, const NavHit* hit, const Vec3& at, const Vec3& goal,
-                                                     f32 stopDistance) {
+[[gnu::always_inline]] static inline Vec3 SlideAlong(Navigator* nav, const NavHit* hit, const Vec3& at,
+                                                     const Vec3& goal, f32 stopDistance) {
     OptVec3 normal = NormalAt(hit, SurfaceOf(nav));
     Vec3 slide = {0.0f, 0.0f, 0.0f};
     if (normal.mHas) {
@@ -370,7 +357,7 @@ static inline u8 CastFlags(const Nav* nav) { return nav->mFlags | 0x20; }
     u8 flags = CastFlags(nav);
     void* out = nullptr;
     Vec3 dir = Scale(slide, 1.0f / length);
-    NavHit next = Cast(nav, &out, &at, &dir, 1, &flags, nav->mFilter, stopDistance + length, 0.0f);
+    NavHit next = Cast(nav, &out, &at, &dir, 1, &flags, nav->mAccessIds, stopDistance + length, 0.0f);
     if (!next.mValid)
         return at;
     if (next.mBlocked) {
@@ -382,10 +369,10 @@ static inline u8 CastFlags(const Nav* nav) { return nav->mFlags | 0x20; }
 }
 
 // there is no path here: back to the nearest point of one
-[[gnu::always_inline]] static inline void ReturnToPath(Actor* self, Nav* nav, Body* body, const Vec3& pos) {
+[[gnu::always_inline]] static inline void ReturnToPath(Actor* self, Navigator* nav, Body* body, const Vec3& pos) {
     Vec3 near = pos;
     u8 flags = CastFlags(nav);
-    if (Nearest(nav, &pos, &near, 1, &flags, nav->mFilter, self->mSettings->mPathRange))
+    if (Nearest(nav, &pos, &near, 1, &flags, nav->mAccessIds, self->mSettings->mPathRange))
         return;
     Vec3 way = {near.x - pos.x, 0.0f, near.z - pos.z};
     if (!CanNormalize(way))
@@ -399,7 +386,7 @@ static inline u8 CastFlags(const Nav* nav) { return nav->mFlags | 0x20; }
     Body* body = FindBody(self, world);
     if (!body)
         return;
-    Nav* nav = Get<Target>(world, self->mTarget)->mNav;
+    Navigator* nav = Get<MovementComponent>(world, self->mMovement)->mNavigator;
     Vec3 pos = body->mNow.LocalPos();
     WorldExt* ext = ExtOf(world);
     if (!ext->mPhysics)
@@ -413,7 +400,7 @@ static inline u8 CastFlags(const Nav* nav) { return nav->mFlags | 0x20; }
     void* out = nullptr;
     u8 flags = CastFlags(nav);
     Vec3 dir = Scale(way, 1.0f / length);
-    NavHit hit = Cast(nav, &out, &pos, &dir, 1, &flags, nav->mFilter, length + stopDistance, 0.0f);
+    NavHit hit = Cast(nav, &out, &pos, &dir, 1, &flags, nav->mAccessIds, length + stopDistance, 0.0f);
     if (!out) {
         ReturnToPath(self, nav, body, pos);
         return;

@@ -2,25 +2,25 @@
 // (InlineVecDtorSized shape, 0x71006FD530). Names are guesses.
 #include "types.h"
 
-void DestroyInlineVec7B8448(void* vec) __asm__("Fn_71006FD530");  // 0x71006FD530
+void DestroyInlineVec(void* vec) __asm__("Fn_71006FD530");  // 0x71006FD530
 
-struct Counted7B8448 {
+struct Counted {
     virtual void Unk00();
     virtual void Destroy();  // +0x08
     s32 mRefCount;           // 0x08
 };
 
-struct Owner7B8448 {
+struct Owner {
     u8 mUnk00[0x28];
-    u8 mVec[0x28];          // 0x28
-    Counted7B8448* mRef;    // 0x50
+    u8 mVec[0x28];  // 0x28
+    Counted* mRef;  // 0x50
 };
 
-void DestroyOwner7B8448(Owner7B8448* o);  // 0x71007B8448
+void DestroyOwner(Owner* o) __asm__("_Z18DestroyOwner7B8448P11Owner7B8448");  // 0x71007B8448
 
 // 0x71007B8448
-[[gnu::cold]] void DestroyOwner7B8448(Owner7B8448* o) {  // hot
+[[gnu::cold]] void DestroyOwner(Owner* o) {  // hot
     if (__atomic_sub_fetch(&o->mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
         o->mRef->Destroy();  // warm 100
-    DestroyInlineVec7B8448(o->mVec);
+    DestroyInlineVec(o->mVec);
 }

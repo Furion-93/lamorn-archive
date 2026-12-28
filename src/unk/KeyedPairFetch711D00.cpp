@@ -2,48 +2,49 @@
 // pointers; a missing source gives an empty pointer. Names are guesses.
 #include "util/KeyedSharedPtr.h"
 
-struct KeyedItem711D00;
-struct KeyedItemBase711D00;
+struct KeyedItem;
+struct KeyedItemBase;
 
-struct KeyedSource711D00 {
+struct KeyedSource {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
     virtual void Unk18();
-    virtual TKeyedPtr<KeyedItem711D00> Get();  // 0x20
+    virtual TKeyedPtr<KeyedItem> Get();  // 0x20
 };
 
-struct KeyedHolder711D00 {
+struct KeyedHolder {
     u8 unk00[8];
-    KeyedSource711D00* mA;  // 0x08
+    KeyedSource* mA;  // 0x08
     u8 unk10[8];
-    KeyedSource711D00* mB;  // 0x18
+    KeyedSource* mB;  // 0x18
 };
 
-struct KeyedPair711D00 {
+struct KeyedPair {
     u8 unk00[8];
-    TKeyedPtr<KeyedItemBase711D00> mA;  // 0x08
-    TKeyedPtr<KeyedItemBase711D00> mB;  // 0x18
+    TKeyedPtr<KeyedItemBase> mA;  // 0x08
+    TKeyedPtr<KeyedItemBase> mB;  // 0x18
 };
 
-struct KeyedItemBase711D00 {};
-struct KeyedItem711D00 : KeyedItemBase711D00 {};
+struct KeyedItemBase {};
+struct KeyedItem : KeyedItemBase {};
 
 inline void* operator new(size_t, void* where) noexcept { return where; }
 
-void FetchKeyedPair711D00(KeyedHolder711D00* self, KeyedPair711D00* out);  // 0x7100711D00
+void FetchKeyedPair(KeyedHolder* self, KeyedPair* out)
+    __asm__("_Z20FetchKeyedPair711D00P17KeyedHolder711D00P15KeyedPair711D00");  // 0x7100711D00
 
 // The two conversions are spelled out (the getter's result is a temporary that is only destroyed when
 // the getter ran) so that each release gets its own block weight.
 // 0x7100711D00
-void FetchKeyedPair711D00(KeyedHolder711D00* self, KeyedPair711D00* out) {  // hot
+void FetchKeyedPair(KeyedHolder* self, KeyedPair* out) {  // hot
     alignas(8) u8 bufA[16];
-    TKeyedPtr<KeyedItem711D00>* tA = (TKeyedPtr<KeyedItem711D00>*)bufA;
-    KeyedSource711D00* a = self->mA;
-    KeyedItemBase711D00* pA;
+    TKeyedPtr<KeyedItem>* tA = (TKeyedPtr<KeyedItem>*)bufA;
+    KeyedSource* a = self->mA;
+    KeyedItemBase* pA;
     RefCounted* oA;
     if (a) {
-        new (tA) TKeyedPtr<KeyedItem711D00>(a->Get());
+        new (tA) TKeyedPtr<KeyedItem>(a->Get());
         pA = tA->mPtr;
         oA = tA->mOwner;
         tA->mPtr = nullptr;
@@ -69,12 +70,12 @@ void FetchKeyedPair711D00(KeyedHolder711D00* self, KeyedPair711D00* out) {  // h
     }
 
     alignas(8) u8 bufB[16];
-    TKeyedPtr<KeyedItem711D00>* tB = (TKeyedPtr<KeyedItem711D00>*)bufB;
-    KeyedSource711D00* b = self->mB;
-    KeyedItemBase711D00* pB;
+    TKeyedPtr<KeyedItem>* tB = (TKeyedPtr<KeyedItem>*)bufB;
+    KeyedSource* b = self->mB;
+    KeyedItemBase* pB;
     RefCounted* oB;
     if (b) {
-        new (tB) TKeyedPtr<KeyedItem711D00>(b->Get());
+        new (tB) TKeyedPtr<KeyedItem>(b->Get());
         pB = tB->mPtr;
         oB = tB->mOwner;
         tB->mPtr = nullptr;

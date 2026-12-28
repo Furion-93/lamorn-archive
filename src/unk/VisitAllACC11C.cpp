@@ -8,31 +8,31 @@ struct ContextACC11C {
     void* mTag;  // 0x30
 };
 
-struct EntryACC11C {
+struct Entry {
     virtual void V00();
     virtual void V08();
     virtual void Visit(ContextACC11C* ctx, u32 pass, void* tag);  // 0x10
     u8 _08[0x10];
 };
 
-struct ListACC11C {
+struct List {
     u8 _00[0x20];
-    EntryACC11C* mEntries;  // 0x20
+    Entry* mEntries;  // 0x20
     u8 _28[0x2];
-    s16 mCount;             // 0x2A
+    s16 mCount;       // 0x2A
 };
 
-struct SourceACC11C {
+struct Source {
     u8 _00[0x8];
-    ListACC11C* mList;  // 0x08
+    List* mList;  // 0x08
 };
 
 struct VisitorACC11C {
     u8 _00[0x8];
-    SourceACC11C* mSource;  // 0x08
-    void* mTag;             // 0x10
+    Source* mSource;  // 0x08
+    void* mTag;       // 0x10
     u8 _18[0x8];
-    u32 mPass;              // 0x20
+    u32 mPass;        // 0x20
 
     void VisitAll(ContextACC11C* ctx);  // 0x7100ACC11C
 };
@@ -40,7 +40,7 @@ struct VisitorACC11C {
 // 0x7100ACC11C
 void VisitorACC11C::VisitAll(ContextACC11C* ctx) {
     ++mPass;
-    ListACC11C* list = mSource->mList;
+    List* list = mSource->mList;
     if (!list)
         return;
     ctx->mTag = mTag;

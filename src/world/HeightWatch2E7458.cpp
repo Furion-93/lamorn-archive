@@ -11,21 +11,21 @@ template <class T>
     return *(T*)((u8*)p + off);
 }
 
-struct Vec3_2E7458 {
+struct Vec3 {
     f32 x, y, z;
 };
 
-struct Pose2E7458 {
+struct Pose {
     u8 _00[0x3C];
-    Vec3_2E7458 mPos;  // 0x3C
+    Vec3 mPos;  // 0x3C
 };
 
-struct Body2E7458 {
+struct Body {
     u8 _00[0x38];
-    Pose2E7458* mPose;  // 0x38
+    Pose* mPose;  // 0x38
 };
 
-struct Params2E7458 {
+struct Params {
     u8 _00[8];
     DamageLists mLists;  // 0x008
     u8 _110[4];
@@ -40,24 +40,24 @@ struct Params2E7458 {
     bool mSendState;  // 0x128
 };
 
-struct KeyParams2E7458 {
+struct KeyParams {
     u8 _00[0x90];
     u32 mReadyKey;  // 0x90
     u8 _94[0x10];
     u32 mDoneKey;  // 0xA4
 };
 
-struct Keyed2E7458 : EntityBase {
+struct Keyed : EntityBase {
     bool IsFlagged(const u32& key) const __asm__("_ZNK15FlaggedKeyTable9IsFlaggedERKj");
 };
 
-struct Watch2E7458 {
+struct Watch {
     u8 _00[0x18];
     u32 mId;  // 0x18
     u8 _1C[4];
-    Body2E7458* mOwner;  // 0x20
+    Body* mOwner;  // 0x20
     u8 _28[8];
-    Params2E7458* mParams;  // 0x30
+    Params* mParams;  // 0x30
     u8 _38[0x80 - 0x38];
     u32 mTrigger;  // 0x80
     u32 mTarget;   // 0x84
@@ -65,26 +65,26 @@ struct Watch2E7458 {
     u32 mState;   // 0x90
     u32 mFaller;  // 0x94
     u8 _98[0x18];
-    Vec3_2E7458 mStart;  // 0xB0
+    Vec3 mStart;  // 0xB0
     bool mWatching;      // 0xBC
 };
 
-void SendState2E7458(Watch2E7458* self, u32 state,
-                     EntityWorld* world) __asm__("_ZN16CEntityComponent9SendStateEjP12StateContext");
-const u32* UserKey2E7458(const Watch2E7458* self) __asm__("_Z14ParamUserUnk18PK9ParamUser");
-bool IsIdle2E7458(const EntityBase* e) __asm__("_Z12IsIdle2E794CPK11State2E794C");
-const EnumRef& DefaultHash2E7458() __asm__("Fn_71001CFE90");
-void Notify2E7458(EntityWorld* world, Watch2E7458* self, u32 handle, void* msg, u32 kind) __asm__("Fn_7100F16E70");
-void FallOwn2E7458(EntityBase* e, EntityWorld* world) __asm__("Fn_71002E92F8");
-void Land2E7458(EntityBase* e, EntityWorld* world, u32 a, f32 b) __asm__("Fn_7100F7A690");
-void LandDone2E7458(EntityBase* e) __asm__("Fn_7100F7A66C");
+void SendState(Watch* self, u32 state,
+               EntityWorld* world) __asm__("_ZN16CEntityComponent9SendStateEjP12StateContext");
+const u32* UserKey(const Watch* self) __asm__("_Z14ParamUserUnk18PK9ParamUser");
+bool IsIdle(const EntityBase* e) __asm__("_Z12IsIdle2E794CPK11State2E794C");
+const EnumRef& DefaultHash() __asm__("Fn_71001CFE90");
+void Notify(EntityWorld* world, Watch* self, u32 handle, void* msg, u32 kind) __asm__("Fn_7100F16E70");
+void FallOwn(EntityBase* e, EntityWorld* world) __asm__("Fn_71002E92F8");
+void Land(EntityBase* e, EntityWorld* world, u32 a, f32 b) __asm__("Fn_7100F7A690");
+void LandDone(EntityBase* e) __asm__("Fn_7100F7A66C");
 
 
-void UpdateHeightWatch2E7458(Watch2E7458* self, EntityWorld* world) __asm__("fn_71002E7458");
+void UpdateHeightWatch(Watch* self, EntityWorld* world) __asm__("fn_71002E7458");
 
 // 0x71002E7458
-void UpdateHeightWatch2E7458(Watch2E7458* self, EntityWorld* world) {
-    Params2E7458* p = self->mParams;
+void UpdateHeightWatch(Watch* self, EntityWorld* world) {
+    Params* p = self->mParams;
     if (!p->mForget && !p->mFall && !p->mSendState)
         return;
     EntityBase* faller;
@@ -97,18 +97,18 @@ void UpdateHeightWatch2E7458(Watch2E7458* self, EntityWorld* world) {
             ready = true;
             done = true;
         } else {
-            done = IsIdle2E7458(faller);
+            done = IsIdle(faller);
             noFaller = false;
             ready = false;
         }
     } else {
-        Keyed2E7458* t = (Keyed2E7458*)FindTypedEntityOnce(world, self->mTrigger, 0xC0AF4F1D);
-        if (t && t->IsFlagged(((KeyParams2E7458*)At<void*>(t, 0x30))->mDoneKey)) {
+        Keyed* t = (Keyed*)FindTypedEntityOnce(world, self->mTrigger, 0xC0AF4F1D);
+        if (t && t->IsFlagged(((KeyParams*)At<void*>(t, 0x30))->mDoneKey)) {
             done = true;
             ready = true;
         } else {
-            t = (Keyed2E7458*)FindTypedEntityOnce(world, self->mTrigger, 0xC0AF4F1D);
-            done = t && t->IsFlagged(((KeyParams2E7458*)At<void*>(t, 0x30))->mReadyKey);
+            t = (Keyed*)FindTypedEntityOnce(world, self->mTrigger, 0xC0AF4F1D);
+            done = t && t->IsFlagged(((KeyParams*)At<void*>(t, 0x30))->mReadyKey);
             ready = false;
         }
         if (self->mTarget == 0xFFFFFFFF)
@@ -130,17 +130,17 @@ void UpdateHeightWatch2E7458(Watch2E7458* self, EntityWorld* world) {
     p = self->mParams;
     if (p->mFall && !ready && drop > p->mFallDrop) {
         if (!noFaller)
-            return FallOwn2E7458(faller, world);
+            return FallOwn(faller, world);
         u32 target = self->mTarget;
         if (target == 0xFFFFFFFF)
             return;
-        DamageEntity(world, self, {target}, DamageSource({self->mId}, {*UserKey2E7458(self)}, &kNoHandle, 0),
+        DamageEntity(world, self, {target}, DamageSource({self->mId}, {*UserKey(self)}, &kNoHandle, 0),
                      DamageInfo(1.0f, DamageKind::kEnvironment, DamageKind::kInstantKillSelf, GetDefaultDamageType(),
-                                DefaultHash2E7458(), DamageLists()));
+                                DefaultHash(), DamageLists()));
         return;
     }
     if (p->mSendState && drop > p->mStateDrop)
-        SendState2E7458(self, 0x6DAFD0FD, world);
+        SendState(self, 0x6DAFD0FD, world);
     if (state - 4 > 0xFFFFFFFCu)
         return;
     p = self->mParams;
@@ -149,18 +149,18 @@ void UpdateHeightWatch2E7458(Watch2E7458* self, EntityWorld* world) {
         return;
     }
     if (!noFaller) {
-        Land2E7458(faller, world, 0, 0.0f);
-        return LandDone2E7458(faller);
+        Land(faller, world, 0, 0.0f);
+        return LandDone(faller);
     }
     u32 target = self->mTarget;
-    DamageEntity(world, self, {target}, DamageSource({self->mId}, {*UserKey2E7458(self)}, &kNoHandle, 0),
+    DamageEntity(world, self, {target}, DamageSource({self->mId}, {*UserKey(self)}, &kNoHandle, 0),
                  DamageInfo(1.0f, DamageKind::kEnvironment, DamageKind::kKillSelf, GetDefaultDamageType(),
-                            DefaultHash2E7458(), self->mParams->mLists));
+                            DefaultHash(), self->mParams->mLists));
     if (self->mParams->mNotify && self->mTrigger != 0xFFFFFFFF) {
         u32 trigger = self->mTrigger;
         DamagePlace sender;
         sender.mEntity = self->mId;
         sender.mPlace.mValid = false;
-        Notify2E7458(world, self, trigger, &sender, 4);
+        Notify(world, self, trigger, &sender, 4);
     }
 }

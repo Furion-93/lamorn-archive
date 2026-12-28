@@ -14,7 +14,7 @@ extern "C" f64 atan2(f64, f64);
 extern f64 gSqrt3 __asm__("g_710182C7D0");  // sqrt(3), set by a static initializer
 
 // The same code as SqrtRefined, inlined.
-[[gnu::always_inline]] static inline f64 SqrtInline48DD50(f64 x) {
+[[gnu::always_inline]] static inline f64 SqrtInline(f64 x) {
     if (x > 0.0) {
         float32x2_t v = vset_lane_f32((f32)x, vdup_n_f32(1.0f), 0);
         f64 half = x * 0.5;
@@ -28,15 +28,16 @@ extern f64 gSqrt3 __asm__("g_710182C7D0");  // sqrt(3), set by a static initiali
     return 0.0;
 }
 
-[[gnu::always_inline]] static inline f64 Cbrt48DD50(f64 x) {
+[[gnu::always_inline]] static inline f64 Cbrt(f64 x) {
     return x < 0.0 ? -pow(-x, 1.0 / 3.0) : pow(x, 1.0 / 3.0);
 }
 
-s32 SolveCubic48DD50(f64 a, f64 b, f64 c, f64 d, f64 eps, f64* roots);
+s32 SolveCubic(f64 a, f64 b, f64 c, f64 d, f64 eps, f64* roots)
+    __asm__("_Z16SolveCubic48DD50dddddPd");
 
 // M: cold block order and register choice; equiv EQUAL (100 % / 100 %, 117 inputs)
 // 0x710048DD50
-s32 SolveCubic48DD50(f64 a, f64 b, f64 c, f64 d, f64 eps, f64* roots) {
+s32 SolveCubic(f64 a, f64 b, f64 c, f64 d, f64 eps, f64* roots) {
     if (__builtin_fabs(d) <= eps) {
         if (__builtin_fabs(c) <= eps) {
             if (__builtin_fabs(b) >= eps) {
@@ -74,8 +75,8 @@ s32 SolveCubic48DD50(f64 a, f64 b, f64 c, f64 d, f64 eps, f64* roots) {
         disc = 0.0;  // cold
     }
     if (disc < 0.0) {  // cold
-        f64 m = SqrtInline48DD50(p * (-1.0 / 3.0));  // cold
-        f64 r = SqrtInline48DD50(-disc);  // cold
+        f64 m = SqrtInline(p * (-1.0 / 3.0));  // cold
+        f64 r = SqrtInline(-disc);  // cold
         f64 theta = atan2(r, -q) * (1.0 / 3.0);  // cold
         f64 cs = cos(theta);  // cold
         f64 sn = sin(theta);  // cold
@@ -85,14 +86,14 @@ s32 SolveCubic48DD50(f64 a, f64 b, f64 c, f64 d, f64 eps, f64* roots) {
         return 3;  // cold
     }
     if (disc > 0.0) {  // cold
-        f64 s = SqrtInline48DD50(disc);  // cold
+        f64 s = SqrtInline(disc);  // cold
         f64 nq = -q;  // cold
-        roots[0] = Cbrt48DD50(nq + s);  // cold
-        f64 v = Cbrt48DD50(nq - s);  // cold
+        roots[0] = Cbrt(nq + s);  // cold
+        f64 v = Cbrt(nq - s);  // cold
         roots[0] = roots[0] + v - shift;  // cold
         return 1;  // cold
     }
-    f64 u = Cbrt48DD50(q);  // cold
+    f64 u = Cbrt(q);  // cold
     roots[0] = -2.0 * u - shift;  // cold
     roots[1] = u - shift;  // cold
     return 2;  // cold

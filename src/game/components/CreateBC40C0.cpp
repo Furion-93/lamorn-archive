@@ -1,25 +1,26 @@
-// Component factory: the component is placed in the description's arena (heap without one) and
-// built with the inlined base constructor. Names are guesses.
-#include "game/Component.h"
+// A component of type 52bfd9ad. Names are guesses.
+#include "game/ComponentParts.h"
 
-extern u8 G_71017CBA48[] __asm__("g_71017CBA48");
+extern const u8 kComponent52BFD9ADVtable[] __asm__("g_71017CBA48");  // 0x71017CBA48
 
-void* CreateComponentBC40C0(ComponentCreateDesc* desc);  // 0x7100BC40C0
+struct alignas(64) Component52BFD9AD : Component {
+    explicit Component52BFD9AD(ComponentCreateDesc* desc) : Component(desc) {
+        vtable = kComponent52BFD9ADVtable;
+    }
+
+    u64 mUnk38[3] = {};                      // 0x38
+    u32 mUnk50[2] = {kNoHandle, kNoHandle};  // 0x50
+    u32 mUnk58 = 0;                          // 0x58
+    ComponentEnumRef mUnk5C;                 // 0x5C
+    u32 mUnk70 = 1;                          // 0x70
+    u32 mUnk74 = 0;                          // 0x74
+};
+SIZE_ASSERT(Component52BFD9AD, 0x80);
+
+Component52BFD9AD* CreateComponent52BFD9AD(ComponentCreateDesc* desc)
+    __asm__("_Z21CreateComponentBC40C0P19ComponentCreateDesc");
 
 // 0x7100BC40C0
-void* CreateComponentBC40C0(ComponentCreateDesc* desc) {
-    u64* puVar3 = (u64*)ComponentAlloc(desc->arena, 0x80);
-    new (puVar3) Component(desc);
-    *puVar3 = (u64)(G_71017CBA48);
-    puVar3[7] = (u64)(0);
-    puVar3[8] = (u64)(0);
-    *(u32 *)(puVar3 + 0xb) = 0;
-    puVar3[9] = (u64)(0);
-    puVar3[10] = (u64)(0xffffffffffffffff);
-    *(u64 *)((s64)puVar3 + 0x5c) = 0x1344b4aa;
-    *(u64 *)((s64)puVar3 + 100) = 0;
-    *(u32 *)((s64)puVar3 + 0x6c) = 0;
-    puVar3[0xe] = (u64)(1);
-    return puVar3;
-    return puVar3;
+Component52BFD9AD* CreateComponent52BFD9AD(ComponentCreateDesc* desc) {
+    return new (ComponentAlloc(desc->arena, sizeof(Component52BFD9AD))) Component52BFD9AD(desc);
 }

@@ -11,7 +11,9 @@
 #include "ai/CoverCombat.h"
 #include "audio/AudioVec.h"
 #include "graph/GraphMath.h"
+#include "physics/Raycast.h"
 #include "util/Product.h"
+#include "world/Navigator.h"
 
 extern const f32 kCos1 __asm__("g_71013BE5A4");
 extern const f32 kCos2 __asm__("g_71013BE69C");
@@ -31,44 +33,10 @@ struct Vec3f {
 };
 bool Vec3NearlyEqual(const Vec3f& a, const Vec3f& b, f32 eps);  // 0x71002570A0
 
-struct SoundSegment {
-    AudioVec3 mA;
-    AudioVec3 mB;
-    AudioVec3 mDelta;
-    AudioVec3 mDir;
-    f32 mLength;
-};
-void InitSoundSegment(SoundSegment* seg, const AudioVec3* a, const AudioVec3* b);  // 0x71001E1950
-
-struct CharacterMover {
-    u8 _00[0xBE0];
-    u32 mFlags;  // 0xBE0
-};
-u32 IsWayBlocked(CharacterMover* self, const AudioVec3* a, const AudioVec3* b, u32 flags,
-                 bool single) __asm__("Fn_71003EE1C8");
-
 void CreateRecords(EntityWorld* world) __asm__("Fn_710017316C");
 
-// the result of a probe
-struct ProbeHit {
-    u32 mIds[3];  // 0x00
-    u64 mUnk0C;   // 0x0C (4-aligned)
-} __attribute__((packed, aligned(4)));
-static_assert(sizeof(ProbeHit) == 0x14);
-ProbeHit EmptyProbeHit() __asm__("Fn_71003B45D0");
-
-struct ProbeResult {
-    u32 mUnk00;         // 0x00
-    u32 mUnk04;         // 0x04
-    u32 mUnk08;         // 0x08
-    f32 mT;             // 0x0C, where along the segment
-    AudioVec3 mNormal;  // 0x10
-    ProbeHit mHit;      // 0x1C
-};
-extern const AudioVec3 kUnitY __asm__("g_71013BFA88");
-
-s32 ProbeSegment(RecordTable* table, const SoundSegment* seg, u64 physics, u32 id,
-                 ProbeResult* out) __asm__("Fn_7100763C90");
+s32 CastSegmentFor(RecordTable* table, const Segment* seg, u64 collidesWith, u32 body,
+                   SegmentHit* hit) __asm__("Fn_7100763C90");
 
 struct Dir2 {
     f32 x, y;
@@ -133,7 +101,7 @@ void DetermineEntry(CoverCombat* self, EntityWorld* world) {
     self->mEntry = nullptr;
     EntityBase* movement = table[self->mMovement & 0x1FFFF].mEntity;
     movement->GetTypeId();
-    CharacterMover* mover = *(CharacterMover**)((u8*)movement + 0xA8);
+    Navigator* navigator = ((MovementComponent*)movement)->mNavigator;
     AiTransform* there = TransformOf(point);
     AiTransform* mine = self->mEntity->mTransform;
     EntityBase* physics = FindTypedEntityOnceIn(table, self->mPhysics, kCharacterPhysicsClass);
@@ -176,24 +144,18 @@ void DetermineEntry(CoverCombat* self, EntityWorld* world) {
             f32 dist = entry->mDistance;
             AiVec3 p = {there->mPos.x + Product(dir.x, dist), Product(dir.y, dist) + there->mPos.y,
                         Product(dir.z, dist) + there->mPos.z};
-            if (IsWayBlocked(mover, (const AudioVec3*)&mine->mPos, (const AudioVec3*)&p, mover->mFlags, false))
+            if (CheckWay(navigator, (const AudioVec3*)&mine->mPos, (const AudioVec3*)&p, navigator->mFlags, false))
                 continue;
             AudioVec3 top = {p.x + 0.0f, p.y + 1.0f, p.z + 0.0f};
             AudioVec3 bottom = {p.x + 0.0f, p.y + -1.0f, p.z + 0.0f};
-            SoundSegment seg;
-            InitSoundSegment(&seg, &top, &bottom);
-            ProbeResult probe;
-            probe.mHit = EmptyProbeHit();
-            probe.mUnk00 = 0;
-            probe.mUnk04 = 0xFFFFFFFF;
-            probe.mUnk08 = 0xFFFFFFFF;
-            probe.mT = 0.0f;
-            probe.mNormal = kUnitY;
+            Segment seg;
+            seg.SetEnds(&top, &bottom);
+            SegmentHit hit;
             if (!*records)
                 CreateRecords(world);
-            if (ProbeSegment(*records, &seg, *(u64*)((u8*)record + 0x198), *record, &probe) != 2)
+            if (CastSegmentFor(*records, &seg, *(u64*)((u8*)record + 0x198), *record, &hit) != SegmentHit::kHit)
                 continue;
-            f32 y = seg.mA.y + Product(probe.mT, seg.mDir.y);
+            f32 y = seg.mStart.y + Product(hit.mDistance, seg.mDir.y);
             if (!(__builtin_fabsf(y - TransformOf(point)->mPos.y) < 0.25f))
                 continue;
             self->mEntry = entry;

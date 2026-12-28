@@ -330,10 +330,18 @@ bool Initialize(const Config& config) {
     HidReadKeyFile();
     settings::Load();
     profiles::Start();
-    if (settings::AtStart(settings::BossRush)) {  // its games are over with the run: they get a folder of their own, empty at each start
+    if (settings::AtStart(settings::BossRush)) {  // its games are over with the run: they get a folder of their own, without a game at each start
         gConfig.savePath = SiblingFolder(gConfig.savePath, "save_bossrush");
         std::error_code ec;
-        for (const char* file : {"save.bin", "slots_4_to_10.bin"}) std::filesystem::remove(HostPath(gConfig.savePath) / file, ec);
+        const auto folder = HostPath(gConfig.savePath);
+        const auto save = folder / "save.bin", options = folder / "options.bin";
+        // the game's own options are in the same file. Without a game it is short, and stays
+        constexpr uintmax_t kGameIsIn = 0x8000;
+        const auto size = std::filesystem::file_size(save, ec);
+        const auto how = std::filesystem::copy_options::overwrite_existing;
+        if (!ec && size < kGameIsIn) std::filesystem::copy_file(save, options, how, ec);
+        else if (!std::filesystem::copy_file(options, save, how, ec)) std::filesystem::remove(save, ec);
+        std::filesystem::remove(folder / "slots_4_to_10.bin", ec);
     }
     if (settings::Stored(settings::Language)) gConfig.language = settings::LanguageCode();
     gConfig.switch2 = settings::Value(settings::Switch2) != 0;

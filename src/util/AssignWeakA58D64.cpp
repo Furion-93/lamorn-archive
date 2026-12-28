@@ -5,14 +5,14 @@
 
 void ReleaseWeakA58D64(WeakHandle* h) __asm__("fn_71000E99E0");  // 0x71000E99E0
 
-static inline bool TryLockA58D64(s32* lock) {
+static inline bool TryLock(s32* lock) {
     s32 expected = 0;
     return __atomic_compare_exchange_n(lock, &expected, 1, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
 }
 
 // SpinLock::Lock in the form the original inlines here (the first attempt before the back-off loop)
 [[gnu::always_inline]] static inline void LockA58D64(SpinLock* lock) {
-    if (TryLockA58D64(&lock->mLocked))
+    if (TryLock(&lock->mLocked))
         return;
     s32 spins = 0;  // cold
     for (;;) {  // cold
@@ -28,17 +28,17 @@ static inline bool TryLockA58D64(s32* lock) {
         } else {  // cold
             nn::os::SleepThread({1000000});  // cold
         }  // cold
-        if (TryLockA58D64(&lock->mLocked))  // cold
+        if (TryLock(&lock->mLocked))  // cold
             return;  // cold
         spins++;  // cold
     }  // cold
 }
 
-WeakHandle* AssignWeakA58D64(WeakHandle* self, const WeakHandle* other) __asm__("fn_7100A58D64");
+WeakHandle* AssignWeak(WeakHandle* self, const WeakHandle* other) __asm__("fn_7100A58D64");
 
 // M: the back-off blocks of the spin loop are laid out differently; equiv EQUAL (91 %/94 % in 34 inputs)
 // 0x7100A58D64
-WeakHandle* AssignWeakA58D64(WeakHandle* self, const WeakHandle* other) {  // hot
+WeakHandle* AssignWeak(WeakHandle* self, const WeakHandle* other) {  // hot
     if (other->mControl != self->mControl) {
         ReleaseWeakA58D64(self);
         SharedControl* control = other->mControl;

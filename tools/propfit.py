@@ -32,6 +32,7 @@ from common import BASE, BUILD, ROOT, load_functions, open_orig, save_functions 
 import build as builder  # noqa: E402
 import check  # noqa: E402
 import pgo  # noqa: E402
+import propstyle  # noqa: E402
 
 OUT = os.path.join(BUILD, 'propfit')
 NAMES = []  # every name in functions.csv
@@ -82,10 +83,10 @@ class Loader:
             self.segments.append(first[k])
             k += len(labels)
         self.segments.append(next(i for i in range(self.segments[-1], self.end) if lines[i].startswith('        }')))
-        # options: ('vec', 'Blob12'): the temporary is copied as floats; ('scope', callee): the call passes the scope
+        # options: ('vec', 'StreamVec3'): the temporary is copied as floats; ('scope', callee): the call passes the scope
         body = lines[self.start:self.end]
-        self.options = [('vec', b) for b in ('Blob12', 'Blob16')
-                        if any(b + ' tmp;' in x for x in body) and 'struct %s {' % b in lines]
+        self.options = [('vec', b) for b in ('Blob12', 'Blob16', 'StreamVec3', 'StreamVec4')
+                        if any(b + ' tmp;' in x for x in body) and (b[0] == 'S' or 'struct %s {' % b in lines)]
         mt = re.search(r'const LooseDataScope& (\w+)\)', lines[self.start])
         self.scope = mt.group(1) if mt else None
         self.callees = {}
@@ -100,10 +101,13 @@ class Loader:
 
     def _symbol(self, name):
         """the mangled name a callee without a scope parameter is called by"""
-        for x in self.lines[:self.start]:
-            mt = re.match(r'void %s\(.*__asm__\("([^"]+)"\);' % re.escape(name), x)
-            if mt:
-                return mt.group(1)
+        mt = re.search(r'^void %s\(.*\n?.*__asm__\("([^"]+)"\);' % re.escape(name),
+                       '\n'.join(self.lines[:self.start]), re.M)
+        if mt:
+            return mt.group(1)
+        for symbol, reader in propstyle.READERS.items():
+            if reader[0] == name:
+                return symbol
         hit = [n for n in NAMES if n.startswith('_Z%d%sP' % (len(name), name))]
         return hit[0] if len(hit) == 1 else None
 
@@ -164,6 +168,8 @@ class Loader:
             if kind == 'scope':
                 out[len(out):] = ['void %sScoped(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("%s");' % (
                     what, self.callees[what]), '']
+                continue
+            if what[0] == 'S':  # stream/PropertyReaders.h has its CopyFrom
                 continue
             k = out.index('struct %s {' % what)
             e = next(i for i in range(k, len(out)) if out[i] == '};')

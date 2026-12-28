@@ -3,14 +3,14 @@
 
 s32 RandomRangeI(u32* seed, s32 lo, s32 hi);  // 0x710049BE7C
 
-struct Rng1277E70 {
+struct Rng {
     u32* mSeed;
 };
 
-void ShuffleU32_1277E70(u32* first, u32* last, Rng1277E70* rng);  // 0x7101277E70
+void ShuffleU32(u32* first, u32* last, Rng* rng) __asm__("_Z18ShuffleU32_1277E70PjS_P10Rng1277E70");  // 0x7101277E70
 
 // 0x7101277E70
-void ShuffleU32_1277E70(u32* first, u32* last, Rng1277E70* rng) {
+void ShuffleU32(u32* first, u32* last, Rng* rng) {
     if (first == last)
         return;
     u64 off = 4;

@@ -1,79 +1,55 @@
-// Component factory: the component is placed in the description's arena (heap without one) and
-// built with the inlined base constructor. Names are guesses.
-#include "game/Component.h"
+// The component of something that the scan visor can scan (type 157533dd). Names are guesses.
+#include "game/ComponentParts.h"
 
-extern u8 G_710180E108[] __asm__("g_710180E108");
-extern "C" void F_7100239F98() __asm__("Fn_7100239F98");
-extern "C" void F_71002C7EF8() __asm__("Fn_71002C7EF8");
-extern "C" void F_7100CC909C() __asm__("Fn_7100CC909C");
-extern "C" void F_7100CC9140() __asm__("Fn_7100CC9140");
+extern const u8 kScannableVtable[] __asm__("g_710180E108");  // 0x710180E108
+void OnSignal() __asm__("Fn_7100239F98");                    // 0x7100239F98
+void OnSignal2() __asm__("Fn_71002C7EF8");                   // 0x71002C7EF8
+void OnSignal3() __asm__("Fn_7100CC909C");                   // 0x7100CC909C
+void OnSignal4() __asm__("Fn_7100CC9140");                   // 0x7100CC9140
 
-void* CreateComponentCE7990(ComponentCreateDesc* desc);  // 0x7100CE7990
+struct alignas(64) Scannable : Component {
+    explicit Scannable(ComponentCreateDesc* desc)
+        : Component(desc),
+          mListener(this, OnSignal),
+          mListener2(this, OnSignal2),
+          mListener3(this, OnSignal3),
+          mListener4(this, OnSignal4),
+          mUnk2D8(0x1C) {
+        vtable = kScannableVtable;
+    }
+
+    u8 _038[0x40 - 0x38];
+    ComponentListener mListener;   // 0x040
+    ComponentListener mListener2;  // 0x080
+    u64 mUnkC0[2] = {};            // 0x0C0
+    u8 _0D0[0x100 - 0xD0];
+    ComponentListener mListener3;                                   // 0x100
+    ComponentListener mListener4;                                   // 0x140
+    u32 mUnk180[4] = {kNoHandle, kNoHandle, kNoHandle, kNoHandle};  // 0x180
+    u64 mUnk190[8] = {};                                            // 0x190
+    f32 mUnk1D0 = 1.0f;                                             // 0x1D0
+    u8 _1D4[0x1D8 - 0x1D4];
+    u32 mUnk1D8 = 0;       // 0x1D8
+    bool mUnk1DC = false;  // 0x1DC
+    u8 _1DD[0x1E0 - 0x1DD];
+    ComponentInlineArray<0xB4> mUnk1E0;  // 0x1E0
+    u32 mUnk2B0 = 1;                     // 0x2B0
+    f32 mUnk2B4 = 1.0f;                  // 0x2B4
+    u32 mUnk2B8 = 0;                     // 0x2B8
+    u32 mUnk2BC = kNoHandle;             // 0x2BC
+    u32 mUnk2C0 = 0;                     // 0x2C0
+    ComponentEnumRef mUnk2C4;            // 0x2C4
+    u16 mUnk2D8 : 13;                    // 0x2D8
+    u16 mUnk2DA = 0xFFFF;                // 0x2DA
+    u8 _2DC[0x2E0 - 0x2DC];
+    u64 mUnk2E0[2] = {};  // 0x2E0
+};
+SIZE_ASSERT(Scannable, 0x300);
+
+Scannable* CreateScannable(ComponentCreateDesc* desc)
+    __asm__("_Z21CreateComponentCE7990P19ComponentCreateDesc");
 
 // 0x7100CE7990
-void* CreateComponentCE7990(ComponentCreateDesc* desc) {
-    u64* puVar3 = (u64*)ComponentAlloc(desc->arena, 0x300);
-    new (puVar3) Component(desc);
-    *puVar3 = (u64)(G_710180E108);
-    puVar3[8] = (u64)(0);
-    puVar3[9] = (u64)(0);
-    puVar3[10] = (u64)(0);
-    puVar3[0xb] = (u64)(0);
-    *(u8 *)((s64)puVar3 + 0x1dc) = 0;
-    puVar3[0xc] = (u64)(0);
-    puVar3[0xd] = (u64)(puVar3);
-    *(u32 *)(puVar3 + 0x3c) = 0;
-    puVar3[0x10] = (u64)(0);
-    puVar3[0x11] = (u64)(0);
-    puVar3[0x53] = (u64)(0);
-    puVar3[0x12] = (u64)(0);
-    puVar3[0x13] = (u64)(0);
-    puVar3[0x54] = (u64)(0);
-    puVar3[0x14] = (u64)(0);
-    puVar3[0x15] = (u64)(puVar3);
-    puVar3[0x5a] = (u64)(0);
-    puVar3[0x20] = (u64)(0);
-    puVar3[0x21] = (u64)(0);
-    puVar3[0x59] = (u64)(0);
-    puVar3[0x22] = (u64)(0);
-    puVar3[0x23] = (u64)(0);
-    puVar3[0x5d] = (u64)(0);
-    puVar3[0x18] = (u64)(0);
-    puVar3[0x19] = (u64)(0);
-    puVar3[0x5c] = (u64)(0);
-    puVar3[0x24] = (u64)(0);
-    puVar3[0x25] = (u64)(puVar3);
-    puVar3[0x28] = (u64)(0);
-    puVar3[0x29] = (u64)(0);
-    puVar3[0x2a] = (u64)(0);
-    puVar3[0x2b] = (u64)(0);
-    puVar3[0x2c] = (u64)(0);
-    puVar3[0x2d] = (u64)(puVar3);
-    puVar3[0x38] = (u64)(0);
-    puVar3[0x39] = (u64)(0);
-    puVar3[0x36] = (u64)(0);
-    puVar3[0x37] = (u64)(0);
-    puVar3[0x34] = (u64)(0);
-    puVar3[0x35] = (u64)(0);
-    puVar3[0x32] = (u64)(0);
-    puVar3[0x33] = (u64)(0);
-    puVar3[0x16] = (u64)((u64)F_71002C7EF8);
-    puVar3[0x17] = (u64)(0);
-    puVar3[0x26] = (u64)((u64)F_7100CC909C);
-    puVar3[0x27] = (u64)(0);
-    *(u32 *)(puVar3 + 0x3a) = 0x3f800000;
-    puVar3[0x2e] = (u64)((u64)F_7100CC9140);
-    puVar3[0x2f] = (u64)(0);
-    puVar3[0xe] = (u64)((u64)F_7100239F98);
-    puVar3[0xf] = (u64)(0);
-    puVar3[0x30] = (u64)(0xffffffffffffffff);
-    puVar3[0x31] = (u64)(0xffffffffffffffff);
-    *(u32 *)(puVar3 + 0x3b) = 0;
-    puVar3[0x55] = (u64)((s64)puVar3 + 0x1e4);
-    puVar3[0x56] = (u64)(0x3f80000000000001);
-    puVar3[0x57] = (u64)(0xffffffff00000000);
-    puVar3[0x58] = (u64)(0x1344b4aa00000000);
-    *(u16 *)(puVar3 + 0x5b) = *(u16 *)(puVar3 + 0x5b) & 0xe000 | 0x1c;
-    *(u16 *)((s64)puVar3 + 0x2da) = 0xffff;
-    return puVar3;
+Scannable* CreateScannable(ComponentCreateDesc* desc) {
+    return new (ComponentAlloc(desc->arena, sizeof(Scannable))) Scannable(desc);
 }

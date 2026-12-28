@@ -2,7 +2,7 @@
 // whether the value is below a limit (work3). Names are guesses.
 #include "types.h"
 
-struct Tables12F9684 {
+struct Tables {
     u8 unk00[0x268];
     s32 mLimit;          // 0x268
     u8 unk26C[0x278 - 0x26C];
@@ -16,10 +16,11 @@ struct Tables12F9684 {
     s32* mValues;        // 0x2F8
 };
 
-bool LookupLevel12F9684(Tables12F9684* t, s32 key, s32* index, s32* value);  // 0x71012F9684
+bool LookupLevel(Tables* t, s32 key, s32* index, s32* value)
+    __asm__("_Z18LookupLevel12F9684P13Tables12F9684iPiS1_");  // 0x71012F9684
 
 // 0x71012F9684
-bool LookupLevel12F9684(Tables12F9684* t, s32 key, s32* index, s32* value) {  // hot 2
+bool LookupLevel(Tables* t, s32 key, s32* index, s32* value) {  // hot 2
     for (*index = 0; *index < t->mKeyCount && t->mKeys[*index] != key; ++*index) {
     }
     s32 i = *index;

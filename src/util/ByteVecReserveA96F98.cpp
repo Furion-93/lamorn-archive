@@ -4,16 +4,16 @@
 
 void Free(void* ptr);  // --- 0x7100002A38
 
-struct ByteVecA96F98 {
+struct ByteVec {
     s32 mCount;     // 0x00
     s32 mCapacity;  // 0x04
     u8* mData;      // 0x08
 };
 
-void ReserveBytesA96F98(ByteVecA96F98* v, u64 capacity);  // 0x7100A96F98
+void ReserveBytes(ByteVec* v, u64 capacity) __asm__("_Z18ReserveBytesA96F98P13ByteVecA96F98m");  // 0x7100A96F98
 
 // 0x7100A96F98
-void ReserveBytesA96F98(ByteVecA96F98* v, u64 capacity) {  // hot
+void ReserveBytes(ByteVec* v, u64 capacity) {  // hot
     if ((u64)(s64)v->mCapacity >= capacity)
         return;
     u8* data = (u8*)operator new[](capacity, "NA(0)", nullptr);

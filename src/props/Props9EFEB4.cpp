@@ -1,35 +1,23 @@
 // Property block loader (u16 count, then id, size, value; unknown ids are skipped), written by
 // tools/gen_props.py. Names are guesses.
-#include "stream/ReadHot.h"
+#include "stream/PropertyReaders.h"
 
-struct LooseDataScope;
 void Fn_71003F4FA0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71003F4FA0");
 void Fn_71006F2860(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71006F2860");
 void Fn_71009EFFF0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71009EFFF0");
-void Fn_ReadLongSkipBlock(void* out, CInputStream& in) __asm__("_Z17ReadLongSkipBlockPjR12CInputStream");
-
-struct Blob1 {
-    u8 mData[1];
-};
-struct Blob4 {
-    u8 mData[4];
-};
-struct Blob32 {
-    u8 mData[32];
-};
 
 struct Props9EFEB4 {
-    Blob4 mUnk00;  // 0x00
-    u8 mPadUnk04[0x4];
-    Blob32 mUnk08;  // 0x08
-    Blob32 mUnk28;  // 0x28
-    Blob1 mUnk48;  // 0x48
+    u32 mUnk00;       // 0x00
+    u8 _04[0x4];
+    u8 mUnk08[0x20];  // 0x08
+    u8 mUnk28[0x20];  // 0x28
+    u8 mUnk48[0x1];   // 0x48
 };
 
-void Fn_71009EFEB4(Props9EFEB4* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71009EFEB4");
+void ReadProps9EFEB4(Props9EFEB4* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_71009EFEB4");
 
 // 0x71009EFEB4
-[[gnu::cold]] void Fn_71009EFEB4(Props9EFEB4* p, CInputStream& in, const LooseDataScope& scope) {  // hot 1000
+[[gnu::cold]] void ReadProps9EFEB4(Props9EFEB4* p, CInputStream& in, const LooseDataScope& scope) {  // hot 1000
 #pragma nounroll
     for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
         u32 id = in.ReadLong();  // count 10000
@@ -37,8 +25,8 @@ void Fn_71009EFEB4(Props9EFEB4* p, CInputStream& in, const LooseDataScope& scope
         switch (id) {  // count 10000
         case 0x15C468C9:
             {
-                Blob4 tmp;
-                Fn_ReadLongSkipBlock(&tmp, in);
+                u32 tmp;
+                ReadLongSkipBlock(&tmp, in);
                 p->mUnk00 = tmp;
             }
             break;

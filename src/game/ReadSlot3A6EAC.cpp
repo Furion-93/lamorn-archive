@@ -15,7 +15,7 @@ struct AssetSourceHandle3A7260 {
     explicit AssetSourceHandle3A7260(s32 slot);  // 0x71003A7260
 };
 
-struct Reader3A6EAC {
+struct Reader {
     virtual void Unk00();
     virtual void Destroy();  // +0x08
     virtual TKeyedPtr<void> Read(u8* dst, u32 size, u64 a3, u32 a4, u32 offset, u32 mode, bool flag);  // +0x10
@@ -24,10 +24,10 @@ struct Reader3A6EAC {
 struct Factory3A6EAC {
     virtual void Unk00();
     virtual void Unk08();
-    virtual Reader3A6EAC* Make(void* desc);  // +0x10
+    virtual Reader* Make(void* desc);  // +0x10
 };
 
-struct Source3A6EAC {
+struct Source {
     virtual void Unk00();
     virtual void Unk08();
     virtual void Unk10();
@@ -43,7 +43,7 @@ struct Source3A6EAC {
     virtual Factory3A6EAC* Factory();  // +0x60
 };
 
-struct Cell3A6EAC {
+struct Cell {
     u8 _00[8];
     u32 mBase;    // 0x08
     u8 _0C[4];
@@ -54,21 +54,21 @@ struct Cell3A6EAC {
     u32 mPitch;   // 0x24
     u8 _28[0x20];
 };
-static_assert(sizeof(Cell3A6EAC) == 0x48);
+static_assert(sizeof(Cell) == 0x48);
 
-struct Table3A6EAC {
-    s32 mFirst;              // 0x00
-    s32 mLast;               // 0x04
-    u32 mCount;              // 0x08
+struct Table {
+    s32 mFirst;       // 0x00
+    s32 mLast;        // 0x04
+    u32 mCount;       // 0x08
     u8 _0C[0x20 - 0xC];
-    u8 mDesc[0x30];          // 0x20
-    s32 mSourceSlot;         // 0x50
+    u8 mDesc[0x30];   // 0x20
+    s32 mSourceSlot;  // 0x50
     u8 _54[0x1B8 - 0x54];
-    Cell3A6EAC* mCells;      // 0x1B8
-    Reader3A6EAC* mReader;   // 0x1C0
+    Cell* mCells;     // 0x1B8
+    Reader* mReader;  // 0x1C0
 };
 
-struct Key3A6EAC {
+struct Key {
     s32 mSlot;  // 0x00
     u8 _04[8];
     s32 mX;     // 0x0C
@@ -80,7 +80,7 @@ struct Out3A6EAC {
     bool mValid;              // 0x10
 };
 
-static inline void Zero3A6EAC(u8* dst, u64 size) {
+static inline void Zero(u8* dst, u64 size) {
     if (size < 0x20) {
         memset(dst, 0, size);
         return;
@@ -109,8 +109,11 @@ static inline void Zero3A6EAC(u8* dst, u64 size) {
         memset(aligned + blocks, 0, tail);
 }
 
+u32 ReadSlot(Table* table, const Key* key, u8* dst, bool flag, Out3A6EAC* out)
+    __asm__("_Z14ReadSlot3A6EACP11Table3A6EACPK9Key3A6EACPhbP9Out3A6EAC");
+
 // 0x71003A6EAC
-u32 ReadSlot3A6EAC(Table3A6EAC* table, const Key3A6EAC* key, u8* dst, bool flag, Out3A6EAC* out) {
+u32 ReadSlot(Table* table, const Key* key, u8* dst, bool flag, Out3A6EAC* out) {
     {
         TKeyedPtr<void> none;
         out->mHandle.MoveFrom((TKeyedPtr<void>&&)none);
@@ -124,20 +127,20 @@ u32 ReadSlot3A6EAC(Table3A6EAC* table, const Key3A6EAC* key, u8* dst, bool flag,
     u32 index = 0xFFFFFFFF;
     if ((u32)first <= 11 && slot < 12)
         index = (u32)rel < table->mCount ? (u32)rel : 0xFFFFFFFF;
-    Cell3A6EAC* cell = &table->mCells[index];
+    Cell* cell = &table->mCells[index];
     u32 size = cell->mSize;
     s32 x = key->mX, y = key->mY;
     if (x < 0 || y < 0 || (u32)x >= cell->mWidth || (u32)y >= cell->mHeight) {
         if (!out->mValid)
-            Zero3A6EAC(dst, size);
+            Zero(dst, size);
         return size;
     }
     u32 n = size;
     if (!table->mReader) {
         AssetSourceHandle3A7260 h(table->mSourceSlot);
-        Source3A6EAC* src = (Source3A6EAC*)((SharedHandle*)h.mHandle)->mObject;
-        Reader3A6EAC* r = src->Factory()->Make(table->mDesc);
-        Reader3A6EAC* old = table->mReader;
+        Source* src = (Source*)((SharedHandle*)h.mHandle)->mObject;
+        Reader* r = src->Factory()->Make(table->mDesc);
+        Reader* old = table->mReader;
         if (old != r) {
             table->mReader = r;
             if (old)
@@ -156,6 +159,6 @@ u32 ReadSlot3A6EAC(Table3A6EAC* table, const Key3A6EAC* key, u8* dst, bool flag,
     }
     out->mValid = out->mHandle.mPtr != nullptr;
     if (!out->mHandle.mPtr)
-        Zero3A6EAC(dst, cell->mSize);
+        Zero(dst, cell->mSize);
     return size;
 }

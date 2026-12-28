@@ -66,6 +66,7 @@ bool TakeSticks();            // both sticks were pressed down, menu or not
 void OfferPress();            // for a moment the presses of the right stick are ours, the game does not see them
 bool TakePress();             // there was one
 void CloseMap();              // presses "-" for the game, which closes the map
+void PressForGame(int button);  // the same with another one: 0 A, 1 B
 void Lean(int upDown);        // before Filter: a stick is up (1) or down (-1), for the window of port/Message.h
 struct Pointer {
     float x, y;  // in the menu's units: 16 x 9, the middle is 0, 0

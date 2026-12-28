@@ -1,8 +1,10 @@
-// Reserve of six scratch-arena vectors at once (five of 8-byte elements, one of 4-byte elements); the
-// elements are copied, nothing is freed. Names are guesses.
+// Makes room in vectors of a scratch arena: gets a new buffer and copies the elements; the old buffer stays in the
+// arena. Every function has ScratchArena::Alloc inlined, with its own idea of which paths are rare. Names are
+// guesses.
 #include "render/ScratchArena.h"
 #include "util/Opaque.h"
 
+// vectors that always have the same length
 struct ScratchVectorSet {
     u8 _00[0x18];
     ScratchVector<u64> mVectors[5];  // 0x18
@@ -16,7 +18,6 @@ template <typename T>
         return;
     u64 size = (s64)(s32)capacity * sizeof(T);
     ScratchArena* arena = vec->mArena;
-    // ScratchArena::Alloc without the size-0 check
     void** block;
     u64 used = arena->mUsed;
     T* data;
@@ -35,18 +36,13 @@ template <typename T>
         block = arena->mHead;
     }
     {
-        u8* ptr = (u8*)(((uintptr_t)block + used + 7) & ~(uintptr_t)7);
-        arena->mUsed = size - (uintptr_t)block + (uintptr_t)ptr;
+        u8* ptr = ScratchArena::Place(block, used);
+        arena->SetUsedTo(block, ptr, size);
         data = (T*)ptr;
     }
 copy:
-    if (vec->mCount != 0) {
-        T* src = vec->mData;
-        T* dst = data;
-#pragma nounroll
-        for (s64 n = (s64)vec->mCount * sizeof(T); n != 0; n -= sizeof(T))
-            *dst++ = *src++;
-    }
+    if (vec->mCount != 0)
+        CopyElements(data, vec->mData, (s64)vec->mCount * sizeof(T));
     vec->mData = data;
     vec->mCapacity = (s32)capacity;
 }
@@ -63,6 +59,7 @@ void ReserveScratchVectorSet(ScratchVectorSet* set, u32 capacity) {
     ReserveScratchCopy(&set->mLast, capacity);
 }
 
+// a record of 12 bytes
 struct Scratch12 {
     u32 v[3];
 };
@@ -97,18 +94,13 @@ void ReserveScratch12(ScratchVector<Scratch12>* vec, u64 cap) {
         } else {
             block = arena->mHead;
         }
-        u8* ptr = (u8*)(((uintptr_t)block + used + 7) & ~(uintptr_t)7);
-        arena->mUsed = size - (uintptr_t)block + (uintptr_t)ptr;
+        u8* ptr = ScratchArena::Place(block, used);
+        arena->SetUsedTo(block, ptr, size);
         data = (Scratch12*)ptr;
     }
 copy:
-    if (vec->mCount != 0) {
-        Scratch12* src = vec->mData;
-        Scratch12* dst = data;
-#pragma nounroll
-        for (s64 n = (s64)vec->mCount * sizeof(Scratch12); n != 0; n -= sizeof(Scratch12))
-            *dst++ = *src++;
-    }
+    if (vec->mCount != 0)
+        CopyElements(data, vec->mData, (s64)vec->mCount * sizeof(Scratch12));
     vec->mData = data;
     vec->mCapacity = (s32)cap;
 }
@@ -141,18 +133,13 @@ void ReserveScratchWords0D27F4(ScratchVector<u64>* vec, u64 cap) {  // hot 10000
         block = arena->mHead;
     }
     {
-        u8* ptr = (u8*)(((uintptr_t)block + used + 7) & ~(uintptr_t)7);
-        arena->mUsed = size - (uintptr_t)block + (uintptr_t)ptr;
+        u8* ptr = ScratchArena::Place(block, used);
+        arena->SetUsedTo(block, ptr, size);
         data = (u64*)ptr;
     }
 copy:
-    if (vec->mCount != 0) {
-        u64* src = vec->mData;
-        u64* dst = data;
-#pragma nounroll
-        for (s64 n = vec->mCount * (s32)sizeof(u64); n != 0; n -= sizeof(u64))
-            *dst++ = *src++;
-    }
+    if (vec->mCount != 0)
+        CopyElements(data, vec->mData, vec->mCount * (s32)sizeof(u64));
     vec->mData = data;
     vec->mCapacity = (s32)cap;
 }
@@ -186,7 +173,7 @@ void ReserveScratchWordsDC3000(ScratchVector<u64>* vec, u64 cap);  // 0x7100DC30
             block = arena->mHead;  // count 100000
         }
         u8* ptr = (u8*)((used + (uintptr_t)block + 7) & ~(uintptr_t)7);  // count 10
-        arena->mUsed = size - (uintptr_t)block + (uintptr_t)ptr;  // count 10
+        arena->SetUsedTo(block, ptr, size);  // count 10
         data = (u64*)ptr;  // count 10
     }
     if (vec->mCount != 0) {

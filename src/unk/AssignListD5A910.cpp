@@ -2,21 +2,21 @@
 // (+0x38: header word, count, items). Names are guesses.
 #include "types.h"
 
-struct ItemD5A910 {
+struct Item {
     u64 w[6];
 };
 
 struct ListD5A910 {
-    u32 mHeader;          // 0x00
-    s32 mCount;           // 0x04
-    ItemD5A910 mItems[8]; // 0x08
+    u32 mHeader;     // 0x00
+    s32 mCount;      // 0x04
+    Item mItems[8];  // 0x08
 
     ListD5A910& operator=(const ListD5A910& o) {
         mHeader = o.mHeader;
         if (this != &o) {
             if (s64 n = o.mCount) {
-                const ItemD5A910 *src = o.mItems, *end = src + n;  // count 10
-                ItemD5A910* dst = mItems;  // count 10
+                const Item *src = o.mItems, *end = src + n;  // count 10
+                Item* dst = mItems;  // count 10
 #pragma clang loop unroll(disable)
                 do
                     *dst++ = *src++;  // count 10

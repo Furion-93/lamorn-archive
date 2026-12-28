@@ -2,16 +2,16 @@
 // the same delegate layout as QueryDelegate9F36B4.cpp. Names are guesses.
 #include "types.h"
 
-struct DelegateTargetAACAFC;
-typedef void (DelegateTargetAACAFC::*DelegateFnAACAFC)();
+struct DelegateTarget;
+typedef void (DelegateTarget::*DelegateFn)();
 
 struct DelegateOwnerAACAFC {
     bool IsBound() const;  // 0x7100AACAFC
 
     u8 unk000[0x570];
-    DelegateTargetAACAFC* mObj;  // 0x570
-    DelegateFnAACAFC mFn;        // 0x578
-    void* mExtra;                // 0x588
+    DelegateTarget* mObj;  // 0x570
+    DelegateFn mFn;        // 0x578
+    void* mExtra;          // 0x588
 };
 
 // M: the original keeps one return block (the bound-object path sets w8 = 1 and joins it); here

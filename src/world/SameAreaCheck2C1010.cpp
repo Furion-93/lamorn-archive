@@ -1,22 +1,11 @@
-// Whether an enemy's target belongs to the same set of positions as the enemy: the target's own set when it is one that
-// uses positions too, else the set of the room it is in. Who has no limits accepts any. Names are guesses.
+// Whether an enemy's target is on the same navigation mesh as the enemy: on its own one when it moves on a mesh too,
+// else on the one of the room it is in. Who has no limits accepts any. Names are guesses.
 #include "game/AssetRef.h"
 #include "game/EntityWorld.h"
 #include "util/RefCounted.h"
+#include "world/Navigator.h"
 #include "world/PositionSet.h"
 #include "world/RoomManager.h"
-
-// the component (class 0xD0368513) of those that use positions; see also unk/SlotItemCheck11F7A8.cpp
-struct PositionChoices {
-    u8 _00[0x10];
-    u32 mSetKey;  // 0x10, PositionSet::mKey
-    u8 _14[0xD11 - 0x14];
-    u8 mHasNoLimits;  // 0xD11
-};
-struct PositionUser {
-    u8 _00[0xA8];
-    PositionChoices* mChoices;  // 0xA8
-};
 
 struct TargetEntity {
     enum : u16 { kInNoRoom = 0x80 };  // it isn't part of a room, for example the player
@@ -35,16 +24,16 @@ struct PositionSetAsset {
 EntityBase* FindPositionUser(TargetEntity* entity, EntityWorld* world)
     __asm__("_Z16FindEntity5B4E08RK8ParamSetP11EntityWorld");
 
-bool IsInSameSet(EntityWorld* world, PositionUser* self, TargetEntity* target)
+bool IsOnSameMesh(EntityWorld* world, MovementComponent* self, TargetEntity* target)
     __asm__("_Z16InSameArea2C1010P11World2C1010P16AreaEntity2C1010P16AreaParams2C1010");
 
 // M: the load of the set's key is sunk into the shared compare and target/world get other registers
 // 0x71002C1010
-bool IsInSameSet(EntityWorld* world, PositionUser* self, TargetEntity* target) {
-    PositionChoices* choices = self->mChoices;
-    if (choices->mHasNoLimits)
+bool IsOnSameMesh(EntityWorld* world, MovementComponent* self, TargetEntity* target) {
+    Navigator* navigator = self->mNavigator;
+    if (navigator->mHasNoLimits)
         return true;
-    u32 key = choices->mSetKey;  // warm 500
+    u32 key = navigator->mMeshId;  // warm 500
     PositionSetOwner* set = nullptr;  // warm 500
     if (target->mFlags & TargetEntity::kInNoRoom) {  // warm 500
         RoomManager* rooms = RoomsOf(world);  // warm 3
@@ -57,8 +46,8 @@ bool IsInSameSet(EntityWorld* world, PositionUser* self, TargetEntity* target) {
             owner->Destroy();  // cold
     }  // warm 3
     if (!set) {  // warm 500
-        if (PositionUser* user = (PositionUser*)FindPositionUser(target, world))  // cold
-            return key == user->mChoices->mSetKey;  // warm 500
+        if (MovementComponent* user = (MovementComponent*)FindPositionUser(target, world))  // cold
+            return key == user->mNavigator->mMeshId;  // warm 500
         Room* room = target->mRoom;  // cold
         if (!room->mHasPositionSet)  // cold
             return true;  // warm 100

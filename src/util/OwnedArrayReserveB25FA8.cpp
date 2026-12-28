@@ -4,30 +4,31 @@
 
 void Free(void* ptr);  // 0x7100002A38
 
-struct OwnedItemB25FA8 {
+struct OwnedItem {
     s32 mCount;     // 0x00
     s32 mCapacity;  // 0x04
     void* mData;    // 0x08
     u32 mExtra;     // 0x10
 };
 
-struct OwnedItemArrayB25FA8 {
-    s32 mCount;               // 0x00
-    s32 mCapacity;            // 0x04
-    OwnedItemB25FA8* mData;   // 0x08
+struct OwnedItemArray {
+    s32 mCount;        // 0x00
+    s32 mCapacity;     // 0x04
+    OwnedItem* mData;  // 0x08
 };
 
-void ReserveOwnedItemsB25FA8(OwnedItemArrayB25FA8* a, u64 count);  // 0x7100B25FA8
+void ReserveOwnedItems(OwnedItemArray* a, u64 count)
+    __asm__("_Z23ReserveOwnedItemsB25FA8P20OwnedItemArrayB25FA8m");  // 0x7100B25FA8
 
 // 0x7100B25FA8
-void ReserveOwnedItemsB25FA8(OwnedItemArrayB25FA8* a, u64 count) {
+void ReserveOwnedItems(OwnedItemArray* a, u64 count) {
     if ((u64)a->mCapacity >= count)
         return;
-    OwnedItemB25FA8* data = (OwnedItemB25FA8*)operator new[](count * sizeof(OwnedItemB25FA8), "NA(0)", nullptr);
-    OwnedItemB25FA8* src = a->mData;
+    OwnedItem* data = (OwnedItem*)operator new[](count * sizeof(OwnedItem), "NA(0)", nullptr);
+    OwnedItem* src = a->mData;
     if (a->mCount != 0) {
-        OwnedItemB25FA8* end = src + a->mCount;
-        OwnedItemB25FA8* dst = data;
+        OwnedItem* end = src + a->mCount;
+        OwnedItem* dst = data;
         for (; src != end; ++src, ++dst) {
             dst->mCount = src->mCount;
             dst->mCapacity = src->mCapacity;

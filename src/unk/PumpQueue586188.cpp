@@ -1,7 +1,7 @@
 // Drains a small ring buffer of pending commands (8 entries) into the owner, then updates it.
 #include "types.h"
 
-struct Owner586188 {
+struct Owner {
     virtual void Vf00();
     virtual void Vf08();
     virtual void Vf10();
@@ -13,7 +13,7 @@ struct Owner586188 {
     u8 mFlagsCD;  // 0xCD
 };
 
-struct Ring586188 {
+struct Ring {
     volatile u8 mBuf[8];  // 0x00
     volatile u32 mWrite;  // 0x08
     volatile u32 mRead;   // 0x0C
@@ -27,21 +27,24 @@ struct Ring586188 {
     }
 };
 
-struct Queue586188 {
-    Owner586188* mOwner;  // 0x00
-    Ring586188 mRing;     // 0x08
+struct Queue {
+    Owner* mOwner;  // 0x00
+    Ring mRing;     // 0x08
 };
 
-using VfnC0 = void (*)(Owner586188*, bool, f64);
-using VfnC8 = void (*)(Owner586188*, f64);
+using VfnC0 = void (*)(Owner*, bool, f64);
+using VfnC8 = void (*)(Owner*, f64);
 
-void Tick586188(Owner586188* owner, bool* first, f64 dt) __asm__("Fn_710019AD30");
+void Tick(Owner* owner, bool* first, f64 dt) __asm__("Fn_710019AD30");
+
+void PumpQueue(Queue* self, f64 dt)
+    __asm__("_Z15PumpQueue586188P11Queue586188d");
 
 // M: keeps the ring pointer in x19 where the original spills it in the loop (regalloc only)
 // 0x7100586188
-void PumpQueue586188(Queue586188* self, f64 dt) {
+void PumpQueue(Queue* self, f64 dt) {
     bool first = true;  // hot 100000
-    Owner586188* owner = self->mOwner;
+    Owner* owner = self->mOwner;
     if (!(owner->mFlagsCD & 0x40)) {
         owner->Update(true);  // cold
         return;
@@ -51,12 +54,12 @@ void PumpQueue586188(Queue586188* self, f64 dt) {
         (void)self->mRing.mRead;  // cold
         self->mRing.mRead = (self->mRing.mRead + 1) & 7;  // cold
         if (cmd == 0) {  // cold
-            Owner586188* o = self->mOwner;  // cold
+            Owner* o = self->mOwner;  // cold
             (*(VfnC0**)o)[0xC0 / 8](o, false, dt);  // cold
         } else if (cmd == 1) {  // cold
-            Owner586188* o = self->mOwner;  // cold
+            Owner* o = self->mOwner;  // cold
             (*(VfnC8**)o)[0xC8 / 8](o, dt);  // cold
         }
     }
-    Tick586188(self->mOwner, &first, dt);
+    Tick(self->mOwner, &first, dt);
 }

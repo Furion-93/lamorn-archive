@@ -1,37 +1,42 @@
-// Component factory: the component is placed in the description's arena (heap without one) and
-// built with the inlined base constructor. Names are guesses.
-#include "game/Component.h"
+// A component of type f190a097. Names are guesses.
+#include "game/ComponentParts.h"
 
-extern u8 G_71017D7910[] __asm__("g_71017D7910");
-extern "C" void F_71005F90BC() __asm__("Fn_71005F90BC");
+extern const u8 kComponentF190A097Vtable[] __asm__("g_71017D7910");  // 0x71017D7910
+void OnSignal() __asm__("Fn_71005F90BC");                            // 0x71005F90BC
 
-void* CreateComponentBC0FA0(ComponentCreateDesc* desc);  // 0x7100BC0FA0
+struct ComponentF190A097Props {
+    u8 _00[0x20];
+    bool mUnk20;  // 0x20
+    bool mUnk21;  // 0x21
+};
+
+struct alignas(64) ComponentF190A097 : Component {
+    ComponentF190A097(ComponentCreateDesc* desc, const ComponentF190A097Props* props)
+        : Component(desc),
+          mListener(this, OnSignal),
+          mUnkB0(props->mUnk20 && props->mUnk21) {
+        vtable = kComponentF190A097Vtable;
+    }
+
+    u8 _38[0x40 - 0x38];
+    ComponentListener mListener;                                   // 0x40
+    u64 mUnk80 = 0;                                                // 0x80
+    u32 mUnk88[2] = {kNoHandle, kNoHandle};                        // 0x88
+    u64 mUnk90 = 0;                                                // 0x90
+    u32 mUnk98[4] = {kNoHandle, kNoHandle, kNoHandle, kNoHandle};  // 0x98
+    u8 _A8[0xAC - 0xA8];
+    bool mUnkAC = false;  // 0xAC
+    u8 _AD[0xB0 - 0xAD];
+    bool mUnkB0;          // 0xB0
+    bool mUnkB1 = false;  // 0xB1
+};
+SIZE_ASSERT(ComponentF190A097, 0xC0);
+
+ComponentF190A097* CreateComponentF190A097(ComponentCreateDesc* desc)
+    __asm__("_Z21CreateComponentBC0FA0P19ComponentCreateDesc");
 
 // 0x7100BC0FA0
-void* CreateComponentBC0FA0(ComponentCreateDesc* desc) {
-    bool bVar3;
-    u64* puVar4 = (u64*)ComponentAlloc(desc->arena, 0xc0);
-    new (puVar4) Component(desc);
-    bVar3 = false;
-    *(u8 *)((s64)puVar4 + 0xac) = 0;
-    puVar4[8] = (u64)(0);
-    puVar4[9] = (u64)(0);
-    *puVar4 = (u64)(G_71017D7910);
-    puVar4[10] = (u64)(0);
-    puVar4[0xb] = (u64)(0);
-    puVar4[0xc] = (u64)(0);
-    puVar4[0xd] = (u64)(puVar4);
-    puVar4[0xe] = (u64)((u64)F_71005F90BC);
-    puVar4[0xf] = (u64)(0);
-    puVar4[0x10] = (u64)(0);
-    puVar4[0x11] = (u64)(0xffffffffffffffff);
-    puVar4[0x14] = (u64)(0xffffffffffffffff);
-    puVar4[0x12] = (u64)(0);
-    puVar4[0x13] = (u64)(0xffffffffffffffff);
-    if (*(char *)(puVar4[6] + 0x20) != '\0') {
-    bVar3 = *(char *)(puVar4[6] + 0x21) != '\0';
-    }
-    *(bool *)(puVar4 + 0x16) = bVar3;
-    *(u8 *)((s64)puVar4 + 0xb1) = 0;
-    return puVar4;
+ComponentF190A097* CreateComponentF190A097(ComponentCreateDesc* desc) {
+    void* where = ComponentAlloc(desc->arena, sizeof(ComponentF190A097));
+    return new (where) ComponentF190A097(desc, GetProps<ComponentF190A097Props>(desc));
 }

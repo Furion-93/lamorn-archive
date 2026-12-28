@@ -4,20 +4,20 @@
 #include "util/RefCounted.h"
 
 void Free(void* ptr);  // 0x7100002A38
-void BaseDtor9353E0(u8* self) __asm__("Fn_710014D92C");  // 0x710014D92C
+void BaseDtor(u8* self) __asm__("Fn_710014D92C");  // 0x710014D92C
 
-struct SharedBuf7ED450 {
+struct SharedBuf {
     u64 unk00;
     s32 mRefCount;  // 0x08
 };
 
 struct Refs7ED450 {
     u8 unk00[0x10];
-    SharedBuf7ED450* mBuf;  // 0x10
+    SharedBuf* mBuf;    // 0x10
     u8 unk18[0x10];
-    RefCounted* mRefA;      // 0x28
+    RefCounted* mRefA;  // 0x28
     u8 unk30[8];
-    RefCounted* mRefB;      // 0x38
+    RefCounted* mRefB;  // 0x38
 
     void Destroy();  // 0x71007ED450
 };
@@ -32,5 +32,5 @@ void Refs7ED450::Destroy() {  // hot
         if (__atomic_sub_fetch(&mBuf->mRefCount, 1, __ATOMIC_SEQ_CST) == 0)  // count 10
             Free(mBuf);  // count 10
     }
-    BaseDtor9353E0((u8*)this);
+    BaseDtor((u8*)this);
 }

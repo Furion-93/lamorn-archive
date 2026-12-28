@@ -92,6 +92,12 @@ read:
     return true;
 }
 
+// skips one property: its id, its size and its data
+[[gnu::always_inline]] inline void SkipProperty(CInputStream& in) {
+    ReadLongColdSwap(in);
+    SkipInline(in, ReadShortInline(in));
+}
+
 // a sorted {key, value} table that maps property values to enums (lower_bound, 0 when not found)
 struct EnumMapEntry {
     u32 key;

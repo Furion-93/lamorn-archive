@@ -60,6 +60,22 @@ void PrepareGroup(EntityBase* component, void* arg, bool hasValues) __asm__("_Z9
 void GiveNodeValues(EntityWorld* world, ModelEntity** entities, u64 count, GivenValues* values,
                     void* arg) __asm__("fn_71002C8820");
 
+// type 0xBCA078F7
+struct ModelComponentA {
+    u8 _00[0x260];
+    void* mModel;  // 0x260
+};
+// type 0x481EA5AF
+struct ModelComponentB {
+    u8 _00[0x1C8];
+    void* mModel;  // 0x1C8
+};
+// type 0xCD098F70
+struct ModelComponentC {
+    u8 _00[0x2C0];
+    void* mModel;  // 0x2C0
+};
+
 [[gnu::always_inline]] static inline u32 FindComponent(ModelEntity* entity, u32 key) {
     u32* keys = entity->mClasses;
     u32* end = keys + entity->mClassCount;
@@ -111,17 +127,17 @@ void GiveNodeValues(EntityWorld* world, ModelEntity** entities, u64 count, Given
             continue;
         }
         if (EntityBase* component = FindTypedEntityOnceIn(table, FindComponent(entity, 0xBCA078F7), 0xBCA078F7)) {
-            if (void* model = *(void**)((u8*)component + 0x260))
+            if (void* model = ((ModelComponentA*)component)->mModel)
                 GiveToModel(values, model);
             continue;
         }
         if (EntityBase* component = FindTypedEntityOnceIn(table, FindComponent(entity, 0x481EA5AF), 0x481EA5AF)) {
-            if (void* model = *(void**)((u8*)component + 0x1C8))
+            if (void* model = ((ModelComponentB*)component)->mModel)
                 GiveToOtherModel(values, model);
             continue;
         }
         if (EntityBase* component = FindTypedEntityOnceIn(table, FindComponent(entity, 0xCD098F70), 0xCD098F70)) {
-            if (void* model = *(void**)((u8*)component + 0x2C0))
+            if (void* model = ((ModelComponentC*)component)->mModel)
                 GiveToOtherModel(values, model);
             continue;
         }

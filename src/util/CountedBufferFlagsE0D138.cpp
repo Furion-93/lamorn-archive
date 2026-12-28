@@ -5,17 +5,17 @@
 // them); markers and three ways to write the tests did not give that layout.
 #include "shapes/CountedBuffer.h"
 
-struct OwnFlagsE0D138 {
+struct OwnFlags {
     bool own18 : 1;
     bool own20 : 1;
 };
 
-void DeleteCountedBufferFlagsE0D138(HeapObject& self) __asm__("Fn_7100E0D138");  // 0x7100E0D138
+void DeleteCountedBufferFlags(HeapObject& self) __asm__("Fn_7100E0D138");  // 0x7100E0D138
 
 // 0x7100E0D138
-void DeleteCountedBufferFlagsE0D138(HeapObject& self) {
+void DeleteCountedBufferFlags(HeapObject& self) {
     void** p = (void**)&self;
-    OwnFlagsE0D138 flags = *(OwnFlagsE0D138*)&p[5];
+    OwnFlags flags = *(OwnFlags*)&p[5];
     if (!flags.own18)
         p[3] = nullptr;
     if (!flags.own20)

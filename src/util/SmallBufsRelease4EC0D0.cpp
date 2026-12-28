@@ -3,7 +3,7 @@
 // guesses.
 #include "util/Heap.h"
 
-struct SmallBuf4EC0D0 {
+struct SmallBuf {
     u64 unk00;
     void* mData;  // 0x08
     u64 unk10;
@@ -12,9 +12,9 @@ struct SmallBuf4EC0D0 {
 };
 
 struct SmallBufs4EC0D0 {
-    SmallBuf4EC0D0 mMain;      // 0x00
-    s32 mCount;                // 0x30
-    SmallBuf4EC0D0 mItems[1];  // 0x38
+    SmallBuf mMain;      // 0x00
+    s32 mCount;          // 0x30
+    SmallBuf mItems[1];  // 0x38
 
     void Release();  // 0x71004EC0D0
 };
@@ -24,7 +24,7 @@ struct SmallBufs4EC0D0 {
 void SmallBufs4EC0D0::Release() {  // hot
 #pragma nounroll
     for (s64 i = 0; i < mCount; ++i) {
-        SmallBuf4EC0D0* b = &mItems[i];
+        SmallBuf* b = &mItems[i];
         void* heap = b->mHeap;
         if (b->mData == heap) {
             b->mData = b;  // cold

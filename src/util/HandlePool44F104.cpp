@@ -3,7 +3,7 @@
 // makes a new handle for it; otherwise the result is -1. Names are guesses.
 #include "util/SharedHandle.h"
 
-struct HandlePool44F104 {
+struct HandlePool {
     SpinLock mLock;              // 0x00
     u16 mGeneration[0x18000];    // 0x08
     u32 mState[0x18000];         // 0x30008
@@ -11,11 +11,11 @@ struct HandlePool44F104 {
     u32 mReserved;               // 0x9000C
 };
 
-u32 BumpHandle44F104(HandlePool44F104* pool, u32 handle) __asm__("fn_710044F104");
+u32 BumpHandle(HandlePool* pool, u32 handle) __asm__("fn_710044F104");
 
 // M: clang peels the spin loop (as in LockWeakView)
 // 0x710044F104
-u32 BumpHandle44F104(HandlePool44F104* pool, u32 handle) {
+u32 BumpHandle(HandlePool* pool, u32 handle) {
     pool->mLock.Lock();  // inline Lock
     u32 index = handle & 0x1FFFF;
     u32 result = (u32)-1;

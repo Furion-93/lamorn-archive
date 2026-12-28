@@ -11,17 +11,17 @@ struct Bits256 {
     void Invert();                   // 0x7100197EB0
 };
 
-struct BitsEntry197D78 {
+struct BitsEntry {
     u32 mUnk00;
     Bits256 mBits;  // 0x04
     u8 unk24[0xA4 - 0x24];
 };
 
 struct BitsTable197D78 {
-    s32 mCount;                  // 0x00
-    BitsEntry197D78* mEntries;   // 0x08
-    u8 mIndex[0x100];            // 0x10, entry of each id (0xFF: none)
-    Bits256 mValid;              // 0x110
+    s32 mCount;           // 0x00
+    BitsEntry* mEntries;  // 0x08
+    u8 mIndex[0x100];     // 0x10, entry of each id (0xFF: none)
+    Bits256 mValid;       // 0x110
 
     Bits256 Resolve(const struct BitsFilter197D78* f);  // 0x7100197D78
 };
@@ -44,7 +44,7 @@ struct BitsFilter197D78 {
                 if ((bits->mWords[i >> 5] >> (i & 31)) & 1) {
                     u8 idx = mIndex[i];  // warm 300
                     if (idx != 0xFF) {  // warm 300
-                        const BitsEntry197D78* e = &mEntries[idx];  // warm 300
+                        const BitsEntry* e = &mEntries[idx];  // warm 300
                         r.mWords[0] |= e->mBits.mWords[0];  // warm 300
                         r.mWords[1] |= e->mBits.mWords[1];  // warm 300
                         r.mWords[2] |= e->mBits.mWords[2];  // warm 300

@@ -12,39 +12,39 @@ extern u8 G_71017E3790[] __asm__("g_71017E3790");  // base vtable
 extern u8 G_71017F77B8[] __asm__("g_71017F77B8");  // middle vtable
 extern u8 G_71017F7728[] __asm__("g_71017F7728");  // final vtable
 
-struct Value929A10 {
+struct Value {
     u64 a, b;
 };
 
-struct Holder929A10 {
-    void* mVtbl;               // 0x00
-    void* mUnk08;              // 0x08
-    TRef<RefCounted> mRef;     // 0x10
-    Value929A10 mValue;        // 0x18
+struct Holder {
+    void* mVtbl;            // 0x00
+    void* mUnk08;           // 0x08
+    TRef<RefCounted> mRef;  // 0x10
+    Value mValue;           // 0x18
 };
 
-struct ControlBlock929A10 {
-    void* mVtbl;               // 0x00
-    s32 mRefCount;             // 0x08
+struct ControlBlock {
+    void* mVtbl;     // 0x00
+    s32 mRefCount;   // 0x08
     u8 _0C[4];
-    Holder929A10 mObject;      // 0x10
+    Holder mObject;  // 0x10
 };
 
-struct Shared929A10 {
-    Holder929A10* ptr;
-    ControlBlock929A10* owner;
-    ~Shared929A10();
+struct Shared {
+    Holder* ptr;
+    ControlBlock* owner;
+    ~Shared();
 };
 
-Shared929A10 MakeSharedHolder929A10(const Value929A10* value);  // 0x7100929A10
+Shared MakeSharedHolder(const Value* value) __asm__("_Z22MakeSharedHolder929A10PK11Value929A10");  // 0x7100929A10
 
 // 0x7100929A10
-Shared929A10 MakeSharedHolder929A10(const Value929A10* value) {  // hot
-    ControlBlock929A10* block =
-        (ControlBlock929A10*)operator new(sizeof(ControlBlock929A10), "NA(0)", nullptr);
+Shared MakeSharedHolder(const Value* value) {  // hot
+    ControlBlock* block =
+        (ControlBlock*)operator new(sizeof(ControlBlock), "NA(0)", nullptr);
     block->mRefCount = 1;
     block->mVtbl = G_71017C7030;
-    Holder929A10* o = &block->mObject;
+    Holder* o = &block->mObject;
     RefCounted* null = &gNullResource;
     null->AddRef();
     o->mVtbl = G_71017E3790;

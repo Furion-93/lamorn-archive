@@ -14,14 +14,16 @@ struct PodElemArray {
     PodElem<Size>* mData;
 };
 
-void ReserveHeapPodElems5DA3D8(PodElemArray<0x14>* a, u64 count);  // 0x71005DA3D8
+void ReserveHeapPodElems(PodElemArray<0x14>* a, u64 count)
+    __asm__("_Z25ReserveHeapPodElems5DA3D8P12PodElemArrayILm20EEm");  // 0x71005DA3D8
 
-void PushPod14_7AC120(PodElemArray<0x14>* a, const PodElem<0x14>* value);  // 0x71007AC120
+void PushPod14_7AC120(PodElemArray<0x14>* a, const PodElem<0x14>* value)
+    __asm__("_Z16PushPod14_7AC120P12PodElemArrayILm20EEPK7PodElemILm20EE");  // 0x71007AC120
 
 // 0x71007AC120
 void PushPod14_7AC120(PodElemArray<0x14>* a, const PodElem<0x14>* value) {  // hot 100000
     if (a->mCount >= a->mCapacity)
-        ReserveHeapPodElems5DA3D8(a, a->mCapacity == 0 ? 4 : a->mCapacity * 2);  // cold
+        ReserveHeapPodElems(a, a->mCapacity == 0 ? 4 : a->mCapacity * 2);  // cold
     a->mData[a->mCount++] = *value;
 }
 
@@ -37,10 +39,11 @@ struct Elem1CArray {
 };
 void ReservePodElems15D8A8(PodElemArray<0x1C>* a, u64 count);  // 0x710015D8A8
 
-void PushPod1C_15D5E4(Elem1CArray* a, const Elem1C* value);  // 0x710015D5E4
+void PushPod1C(Elem1CArray* a, const Elem1C* value)
+    __asm__("_Z16PushPod1C_15D5E4P11Elem1CArrayPK6Elem1C");  // 0x710015D5E4
 
 // 0x710015D5E4
-void PushPod1C_15D5E4(Elem1CArray* a, const Elem1C* value) {
+void PushPod1C(Elem1CArray* a, const Elem1C* value) {
     if (a->mCount >= a->mCapacity)
         ReservePodElems15D8A8((PodElemArray<0x1C>*)a, a->mCapacity == 0 ? 4 : a->mCapacity * 2);
     Elem1C* d = &a->mData[a->mCount++];

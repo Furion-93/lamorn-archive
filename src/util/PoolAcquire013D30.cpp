@@ -6,12 +6,12 @@
 
 extern ENGINE_API RefCounted gEmptyKeyedObject;  // GOT entry 0x7101822E08
 
-struct KeyedRef013D30 {
+struct KeyedRef {
     u64 mKey;
     RefCounted* mObj;  // 0x08
 };
 
-struct Entry013D30 {
+struct Entry {
     u64 mKey;          // 0x00
     RefCounted* mObj;  // 0x08
     bool mCreated;     // 0x10
@@ -19,37 +19,37 @@ struct Entry013D30 {
     u8 _12[6];
 };
 
-struct Pool013D30 {
+struct Pool {
     u8 _00[8];
-    Entry013D30* mEntries;  // 0x08
-    u32 mCount;             // 0x10
-    u32 mFree;              // 0x14, bit i set = slot i free
+    Entry* mEntries;  // 0x08
+    u32 mCount;       // 0x10
+    u32 mFree;        // 0x14, bit i set = slot i free
 };
 
-struct Slot013D30 {
+struct Slot {
     u32 mIndex;
     u32 mPad;  // cleared only on failure
-    KeyedRef013D30 mRef;  // 0x08
+    KeyedRef mRef;  // 0x08
 };
 
 struct Obj177D4;
-bool ClaimLast013D30(u32* countAndMask, u32* index) __asm__("_Z9Init177D4P8Obj177D4Ph");
+bool ClaimLast(u32* countAndMask, u32* index) __asm__("_Z9Init177D4P8Obj177D4Ph");
 // returned through x8 like the original (a non-trivial reference type there)
-struct Created013D30 {
-    KeyedRef013D30 mRef;
+struct Created {
+    KeyedRef mRef;
     u64 _10;
 };
-Created013D30 CreateEntry013D30() __asm__("Fn_7100015F20");
-void StartEntry013D30(u64 key) __asm__("Fn_71000BB0A8");
+Created CreateEntry() __asm__("Fn_7100015F20");
+void StartEntry(u64 key) __asm__("Fn_71000BB0A8");
 
-Slot013D30 PoolAcquire013D30(Pool013D30* pool, u32 last) __asm__("fn_7100013D30");
+Slot PoolAcquire(Pool* pool, u32 last) __asm__("fn_7100013D30");
 
 static inline void Release(RefCounted* obj) {
     if (__atomic_sub_fetch(&obj->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
         obj->Destroy();
 }
 
-static inline bool ClaimFirst(Pool013D30* pool, u32* index) {
+static inline bool ClaimFirst(Pool* pool, u32* index) {
     u32 bits = __atomic_load_n(&pool->mFree, __ATOMIC_ACQUIRE);
     u32 n = pool->mCount;
     if (n == 0) return false;
@@ -68,12 +68,12 @@ static inline bool ClaimFirst(Pool013D30* pool, u32* index) {
 }
 
 // 0x7100013D30
-Slot013D30 PoolAcquire013D30(Pool013D30* pool, u32 last) {
+Slot PoolAcquire(Pool* pool, u32 last) {
     u32 index = 0;
-    KeyedRef013D30 ref{0, &gEmptyKeyedObject};
+    KeyedRef ref{0, &gEmptyKeyedObject};
     ref.mObj->AddRef();
-    bool ok = last ? ClaimLast013D30(&pool->mCount, &index) : ClaimFirst(pool, &index);
-    Slot013D30 out;
+    bool ok = last ? ClaimLast(&pool->mCount, &index) : ClaimFirst(pool, &index);
+    Slot out;
     if (!ok) {
         out.mIndex = 0;
         out.mPad = 0;
@@ -83,10 +83,10 @@ Slot013D30 PoolAcquire013D30(Pool013D30* pool, u32 last) {
         Release(ref.mObj);
         return out;
     }
-    Entry013D30* e = &pool->mEntries[index];
+    Entry* e = &pool->mEntries[index];
     if (!e->mCreated) {
         e->mCreated = true;
-        KeyedRef013D30 tmp = CreateEntry013D30().mRef;
+        KeyedRef tmp = CreateEntry().mRef;
         if (e->mKey != tmp.mKey) {
             Release(e->mObj);
             e->mKey = tmp.mKey;
@@ -105,7 +105,7 @@ Slot013D30 PoolAcquire013D30(Pool013D30* pool, u32 last) {
     }
     if (!e->mStarted && ref.mKey != 0) {
         e->mStarted = true;
-        StartEntry013D30(ref.mKey);
+        StartEntry(ref.mKey);
     }
     out.mIndex = index;
     out.mRef = ref;

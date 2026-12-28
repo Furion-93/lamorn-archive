@@ -4,61 +4,61 @@
 // chain is 8 or more deep the source's cached object (+0x50) is returned instead. Names are guesses.
 #include "types.h"
 
-struct Counted31E068 {
+struct Counted {
     void* mVtable;
     s32 mRefs;  // 0x08
 };
 
-struct Node31E068 {
+struct Node {
     u8 _00[0xC];
     u32 mIdBits;  // 0x0C, the type in the top four bits
     u8 _10[0x20 - 0x10];
-    Node31E068* mNext;  // 0x20
+    Node* mNext;  // 0x20
     u8 _28[0x40 - 0x28];
     f32 mScale;  // 0x40
 };
 
-struct Source31E068 {
+struct Source {
     u8 _00[0x20];
     s16 mIndex;  // 0x20
     u8 _22[0x38 - 0x22];
-    Node31E068* mParent;  // 0x38
+    Node* mParent;  // 0x38
     u8 _40[0x50 - 0x40];
     void* mCached;  // 0x50
 };
 
-struct Made31E068 {
-    const void* mVtable;     // 0x00
-    u32 mUnk08;              // 0x08
-    u32 mId;                 // 0x0C
-    u64 mUnk10;              // 0x10
-    u32 mKind;               // 0x18
+struct Made {
+    const void* mVtable;  // 0x00
+    u32 mUnk08;           // 0x08
+    u32 mId;              // 0x0C
+    u64 mUnk10;           // 0x10
+    u32 mKind;            // 0x18
     u8 _1C[4];
-    Node31E068* mParent;     // 0x20
-    Counted31E068* mExtra;   // 0x28
-    u64 mArg;                // 0x30
-    u64 mUnk38;              // 0x38
-    f32 mWeight;             // 0x40
-    s32 mIndex;              // 0x44
+    Node* mParent;        // 0x20
+    Counted* mExtra;      // 0x28
+    u64 mArg;             // 0x30
+    u64 mUnk38;           // 0x38
+    f32 mWeight;          // 0x40
+    s32 mIndex;           // 0x44
 };
 
-extern u8 kBaseVtable31E068[] __asm__("g_71017B28A8");
-extern u8 kVtable31E068[] __asm__("g_71017B4448");
-extern u32 gNextId31E068 __asm__("g_7101826E48");  // 0x7101826E48
+extern u8 kBaseVtable[] __asm__("g_71017B28A8");
+extern u8 kVtable[] __asm__("g_71017B4448");
+extern u32 gNextId __asm__("g_7101826E48");  // 0x7101826E48
 void* AllocGameMemory(s32 size, u32 flags, s32 unk, s32* outSize);
 
-static inline u32 NextId31E068() {
-    u32 id = __atomic_add_fetch(&gNextId31E068, 1, __ATOMIC_SEQ_CST) & 0xFFFFFFF;
+static inline u32 NextId() {
+    u32 id = __atomic_add_fetch(&gNextId, 1, __ATOMIC_SEQ_CST) & 0xFFFFFFF;
     if (id == 0xFFFFFFF)
-        id = __atomic_add_fetch(&gNextId31E068, 1, __ATOMIC_SEQ_CST) & 0xFFFFFFF;  // cold
+        id = __atomic_add_fetch(&gNextId, 1, __ATOMIC_SEQ_CST) & 0xFFFFFFF;  // cold
     return id;
 }
 
-void* MakeNode31E068(void* self, u64 arg, Source31E068* src, Counted31E068* extra) __asm__("fn_710031E068");
+void* MakeNode(void* self, u64 arg, Source* src, Counted* extra) __asm__("fn_710031E068");
 
 // 0x710031E068
-void* MakeNode31E068(void* self, u64 arg, Source31E068* src, Counted31E068* extra) {
-    Node31E068* n = src->mParent;
+void* MakeNode(void* self, u64 arg, Source* src, Counted* extra) {
+    Node* n = src->mParent;
     if ((n->mIdBits >> 28) == 3) {
         s32 depth = 0;  // cold
         s32 deepest = 0;  // cold
@@ -80,17 +80,17 @@ void* MakeNode31E068(void* self, u64 arg, Source31E068* src, Counted31E068* extr
         if ((u32)deepest >= 8)  // cold
             return src->mCached;  // cold
     }
-    Made31E068* m = (Made31E068*)AllocGameMemory(0x48, 1, 10, nullptr);
-    Node31E068* parent = src->mParent;
-    m->mVtable = kBaseVtable31E068;
+    Made* m = (Made*)AllocGameMemory(0x48, 1, 10, nullptr);
+    Node* parent = src->mParent;
+    m->mVtable = kBaseVtable;
     m->mUnk08 = 0;
-    m->mId = NextId31E068() | 0x30000000;
+    m->mId = NextId() | 0x30000000;
     m->mUnk10 = 0;
     m->mKind = 0x3F2;
-    m->mVtable = kVtable31E068;
+    m->mVtable = kVtable;
     m->mParent = parent;
     if (parent)
-        ((Counted31E068*)parent)->mRefs++;
+        ((Counted*)parent)->mRefs++;
     m->mExtra = extra;
     if (extra)
         extra->mRefs++;

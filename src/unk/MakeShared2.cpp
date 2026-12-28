@@ -377,7 +377,7 @@ Shared10763C0 MakeShared10763C0() {
 
 extern u8 gVtblBlock109A870[];  // 0x71017E8698, vtable (+0x10)
 extern u8 gVtblObj109A870[];    // 0x71017E85E8, vtable (+0x10)
-void InitMember109A870(void* self) __asm__("Fn_710043E9AC");
+void InitMember(void* self) __asm__("Fn_710043E9AC");
 
 struct Obj109A870 {
     void* mVtbl;  // 0x00
@@ -406,7 +406,7 @@ Shared109A870 MakeShared109A870() {
     block->mRefCount = 1;
     block->mVtbl = gVtblBlock109A870;
     block->mObj.mVtbl = gVtblObj109A870;
-    InitMember109A870(&block->mObj.mUnk08);
+    InitMember(&block->mObj.mUnk08);
     block->mObj.mUnk10 = 0.1f;
     return {&block->mObj, block};
 }
@@ -585,7 +585,7 @@ Shared12AD5B0 MakeShared12AD5B0() {
 
 extern u8 gVtblBlock12E3550[];  // 0x7101817840, vtable (+0x10)
 extern u8 gVtblObj12E3550[];    // 0x71018177D8, vtable (+0x10)
-const void* GetDefaultBlock1CFE90() __asm__("Fn_71001CFE90");  // 0x71001CFE90, 0x14 bytes
+const void* GetDefaultBlock() __asm__("Fn_71001CFE90");  // 0x71001CFE90, 0x14 bytes
 
 struct Obj12E3550 {
     void* mVtbl;     // 0x00
@@ -613,7 +613,7 @@ Shared12E3550 MakeShared12E3550() {
     block->mVtbl = gVtblBlock12E3550;
     block->mRefCount = 1;
     block->mObj.mVtbl = gVtblObj12E3550;
-    __builtin_memcpy(block->mObj.mBlock, GetDefaultBlock1CFE90(), 0x14);
+    __builtin_memcpy(block->mObj.mBlock, GetDefaultBlock(), 0x14);
     block->mObj.mUnk1C = 0;
     return {&block->mObj, block};
 }
@@ -647,7 +647,7 @@ Shared1313E50 MakeShared1313E50() {
     block->mVtbl = gVtblBlock1313E50;
     block->mRefCount = 1;
     block->mObj.mVtbl = gVtblObj1313E50;
-    __builtin_memcpy(block->mObj.mBlock, GetDefaultBlock1CFE90(), 0x14);
+    __builtin_memcpy(block->mObj.mBlock, GetDefaultBlock(), 0x14);
     block->mObj.mUnk1C = 1;
     return {&block->mObj, block};
 }
@@ -681,15 +681,15 @@ Shared104E060 MakeShared104E060() {
     block->mVtbl = gVtblBlock104E060;
     block->mRefCount = 1;
     block->mObj.mVtbl = gVtblObj104E060;
-    __builtin_memcpy(block->mObj.mBlock, GetDefaultBlock1CFE90(), 0x14);
+    __builtin_memcpy(block->mObj.mBlock, GetDefaultBlock(), 0x14);
     block->mObj.mScale = 1.0f;
     return {&block->mObj, block};
 }
 
 extern u8 gVtblBlock104E610[];  // 0x71017E0A08, vtable (+0x10)
 extern u8 gVtblObj104E610[];    // 0x71017E09A0, vtable (+0x10)
-extern const char kName104E610[];  // 0x71013A57F2
-void InitId5C6904(void* id, s32 value, const char* name) __asm__("Fn_71005C6904");  // --- 0x71005C6904
+extern const char kName[] __asm__("kName104E610");  // 0x71013A57F2
+void InitId(void* id, s32 value, const char* name) __asm__("Fn_71005C6904");  // --- 0x71005C6904
 
 struct Obj104E610 {
     void* mVtbl;  // 0x00
@@ -717,7 +717,7 @@ Shared104E610 MakeShared104E610() {
     block->mRefCount = 1;
     *(void* volatile*)&block->mVtbl = gVtblBlock104E610;
     block->mObj.mVtbl = gVtblObj104E610;
-    InitId5C6904(&block->mObj.mId, -1, kName104E610);
+    InitId(&block->mObj.mId, -1, kName);
     block->mObj.mFlag = 1;
     return {&block->mObj, block};
 }
@@ -752,7 +752,7 @@ Shared10786E0 MakeShared10786E0() {
     block->mVtbl = gVtblBlock10786E0;
     block->mRefCount = 1;
     block->mObj.mVtbl = gVtblObj10786E0;
-    __builtin_memcpy(block->mObj.mBlock, GetDefaultBlock1CFE90(), 0x14);
+    __builtin_memcpy(block->mObj.mBlock, GetDefaultBlock(), 0x14);
     block->mObj.mUnk1C = 0;
     block->mObj.mFlag = 1;
     return {&block->mObj, block};
@@ -788,7 +788,7 @@ Shared1089DA0 MakeShared1089DA0() {
     block->mRefCount = 1;
     *(void* volatile*)&block->mVtbl = gVtblBlock1089DA0;
     block->mObj.mVtbl = gVtblObj1089DA0;
-    InitId5C6904(&block->mObj.mId, -1, kName104E610);
+    InitId(&block->mObj.mId, -1, kName);
     block->mObj.mUnk0C = 0;
     block->mObj.mUnk10 = 0;
     return {&block->mObj, block};
@@ -824,7 +824,7 @@ Shared109A0B0 MakeShared109A0B0() {
     block->mVtbl = gVtblBlock109A0B0;
     block->mRefCount = 1;
     block->mObj.mVtbl = gVtblObj109A0B0;
-    __builtin_memcpy(block->mObj.mBlock, GetDefaultBlock1CFE90(), 0x14);
+    __builtin_memcpy(block->mObj.mBlock, GetDefaultBlock(), 0x14);
     block->mObj.mUnk1C = 1;
     block->mObj.mFlag = 0;
     return {&block->mObj, block};
@@ -859,7 +859,7 @@ Shared116FC20 MakeShared116FC20() {
     block->mVtbl = gVtblBlock116FC20;
     block->mRefCount = 1;
     block->mObj.mVtbl = gVtblObj116FC20;
-    __builtin_memcpy(block->mObj.mBlock, GetDefaultBlock1CFE90(), 0x14);
+    __builtin_memcpy(block->mObj.mBlock, GetDefaultBlock(), 0x14);
     block->mObj.mFlag = 0;
     return {&block->mObj, block};
 }
@@ -894,7 +894,7 @@ Shared1094230 MakeShared1094230() {
     block->mVtbl = gVtblBlock1094230;
     block->mRefCount = 1;
     block->mObj.mVtbl = gVtblObj1094230;
-    __builtin_memcpy(block->mObj.mBlock, GetDefaultBlock1CFE90(), 0x14);
+    __builtin_memcpy(block->mObj.mBlock, GetDefaultBlock(), 0x14);
     block->mObj.mUnk1C = 3;
     block->mObj.mUnk20 = 0;
     return {&block->mObj, block};
@@ -931,7 +931,7 @@ Shared1128710 MakeShared1128710() {
     block->mRefCount = 1;
     *(void* volatile*)&block->mVtbl = gVtblBlock1128710;
     block->mObj.mVtbl = gVtblObj1128710;
-    InitId5C6904(&block->mObj.mId, -1, kName104E610);
+    InitId(&block->mObj.mId, -1, kName);
     block->mObj.mUnk0C = 0;
     block->mObj.mUnk10 = 0;
     block->mObj.mUnk14 = 0;
@@ -967,7 +967,7 @@ Shared1173600 MakeShared1173600() {
     block->mVtbl = gVtblBlock1173600;
     block->mRefCount = 1;
     block->mObj.mVtbl = gVtblObj1173600;
-    __builtin_memcpy(block->mObj.mBlock, GetDefaultBlock1CFE90(), 0x14);
+    __builtin_memcpy(block->mObj.mBlock, GetDefaultBlock(), 0x14);
     block->mObj.mValue = 0.1f;
     return {&block->mObj, block};
 }
@@ -1043,7 +1043,7 @@ Shared131E860 MakeShared131E860() {
     block->mVtbl = gVtblBlock131E860;
     block->mRefCount = 1;
     block->mObj.mVtbl = gVtblObj131E860;
-    __builtin_memcpy(block->mObj.mBlock, GetDefaultBlock1CFE90(), 0x14);
+    __builtin_memcpy(block->mObj.mBlock, GetDefaultBlock(), 0x14);
     block->mObj.mFlagA = 1;
     block->mObj.mFlagB = 0;
     block->mObj.mFlagC = 0;
@@ -1053,13 +1053,13 @@ Shared131E860 MakeShared131E860() {
 extern u8 gVtblBlock10D8F70[];  // 0x71017EDE38, vtable (+0x10)
 extern u8 gVtblObj10D8F70[];    // 0x71017EDD10, vtable (+0x10)
 
-struct IdPair5989FC;
-void InitIdPair5989FC(IdPair5989FC* p);  // --- 0x71005989FC
+struct IdPair;
+void InitIdPair(IdPair* p) __asm__("_Z16InitIdPair5989FCP12IdPair5989FC");  // --- 0x71005989FC
 
 struct Obj10D8F70 {
-    void* mVtbl;     // 0x00
-    u8 mIds[0x2C];   // 0x08, initialized by InitIdPair5989FC
-    u8 mUnk34;       // 0x34
+    void* mVtbl;    // 0x00
+    u8 mIds[0x2C];  // 0x08, initialized by InitIdPair
+    u8 mUnk34;      // 0x34
 };
 
 struct Block10D8F70 {
@@ -1082,7 +1082,7 @@ Shared10D8F70 MakeShared10D8F70() {
     block->mRefCount = 1;
     block->mVtbl = gVtblBlock10D8F70;
     block->mObj.mVtbl = gVtblObj10D8F70;
-    InitIdPair5989FC(((IdPair5989FC*)block->mObj.mIds));
+    InitIdPair(((IdPair*)block->mObj.mIds));
     block->mObj.mUnk34 = 0;
     return {&block->mObj, block};
 }
@@ -1091,9 +1091,9 @@ extern u8 gVtblBlock10D6430[];  // 0x71017EDA30, vtable (+0x10)
 extern u8 gVtblObj10D6430[];    // 0x71017ED908, vtable (+0x10)
 
 struct Obj10D6430 {
-    void* mVtbl;     // 0x00
-    u8 mIds[0x2C];   // 0x08, initialized by InitIdPair5989FC
-    f32 mUnk34;      // 0x34
+    void* mVtbl;    // 0x00
+    u8 mIds[0x2C];  // 0x08, initialized by InitIdPair
+    f32 mUnk34;     // 0x34
 };
 
 struct Block10D6430 {
@@ -1117,7 +1117,7 @@ Shared10D6430 MakeShared10D6430() {
     block->mRefCount = 1;
     block->mObj.mVtbl = gVtblObj10D6430;
     block->mVtbl = gVtblBlock10D6430;
-    InitIdPair5989FC(Opaque((IdPair5989FC*)block->mObj.mIds));
+    InitIdPair(Opaque((IdPair*)block->mObj.mIds));
     block->mObj.mUnk34 = 5.0f;
     return {&block->mObj, block};
 }
@@ -1126,9 +1126,9 @@ extern u8 gVtblBlock12BB1C0[];  // 0x71018149B0, vtable (+0x10)
 extern u8 gVtblObj12BB1C0[];    // 0x7101814888, vtable (+0x10)
 
 struct Obj12BB1C0 {
-    void* mVtbl;     // 0x00
-    u8 mIds[0x2C];   // 0x08, initialized by InitIdPair5989FC
-    f32 mUnk34;      // 0x34
+    void* mVtbl;    // 0x00
+    u8 mIds[0x2C];  // 0x08, initialized by InitIdPair
+    f32 mUnk34;     // 0x34
 };
 
 struct Block12BB1C0 {
@@ -1152,7 +1152,7 @@ Shared12BB1C0 MakeShared12BB1C0() {
     block->mRefCount = 1;
     block->mObj.mVtbl = gVtblObj12BB1C0;
     block->mVtbl = gVtblBlock12BB1C0;
-    InitIdPair5989FC(Opaque((IdPair5989FC*)block->mObj.mIds));
+    InitIdPair(Opaque((IdPair*)block->mObj.mIds));
     block->mObj.mUnk34 = 10.0f;
     return {&block->mObj, block};
 }

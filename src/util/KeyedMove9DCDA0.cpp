@@ -2,16 +2,16 @@
 // through a temporary empty one. Names are guesses.
 #include "util/KeyedSharedPtr.h"
 
-struct Keyed9DCDA0 {
+struct Keyed {
     TKeyedPtr<void> mRef;  // 0x00
     u32 mA;                // 0x10
     u32 mB;                // 0x14
 };
 
-void MoveKeyed9DCDA0(Keyed9DCDA0* dst, Keyed9DCDA0* src) __asm__("Fn_71009DCDA0");
+void MoveKeyed(Keyed* dst, Keyed* src) __asm__("Fn_71009DCDA0");
 
 // 0x71009DCDA0
-void MoveKeyed9DCDA0(Keyed9DCDA0* dst, Keyed9DCDA0* src) {  // hot 100000
+void MoveKeyed(Keyed* dst, Keyed* src) {  // hot 100000
     dst->mRef.mPtr = src->mRef.mPtr;
     dst->mRef.mOwner = src->mRef.mOwner;
     src->mRef.mPtr = nullptr;

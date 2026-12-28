@@ -7,77 +7,81 @@
 // REAL-EQUAL 100 % / 98 %, breaks (lookup flag, kind test, found index) caught. Names are guesses.
 #include "types.h"
 
-struct Res534764;
+struct Resource;
 
-struct Resolver534764 {
+struct Resolver {
     virtual void Unk00();
-    virtual Res534764* Resolve(Res534764* src, bool flag);    // 0x08
+    virtual Resource* Resolve(Resource* src, bool flag);  // 0x08
     virtual void Unk10();
     virtual void Unk18();
-    virtual Res534764* ResolveAlt(Res534764* src, bool flag);  // 0x20
+    virtual Resource* ResolveAlt(Resource* src, bool flag);  // 0x20
 };
 
-struct ResInfo534764 {
+struct ResourceInfo {
     u8 _00[0x14];
     u16 mKey;  // 0x14
 };
 
-struct Res534764 {
+struct Resource {
     u8 _00[0xC];
-    u32 mBits;              // 0x0C, kind in the top four bits
+    u32 mBits;  // 0x0C
     u8 _10[8];
-    u32 mType;              // 0x18, resolver index in the low four bits
+    u32 mType;  // 0x18
     u8 _1C[4];
-    ResInfo534764* mInfo;   // 0x20
+    ResourceInfo* mInfo;  // 0x20
+
+    u32 GetKind() const { return mBits >> 28; }
+    u32 GetResolverIndex() const { return mType & 0xF; }
 };
 
-extern Resolver534764** g_7101823D28 __asm__("g_7101823D28");  // 0x7101823D28, by type
+extern Resolver** gResolvers __asm__("g_7101823D28");  // 0x7101823D28, by type
 
-struct Entry534764 {
+struct KnownKey {
     u16 mKey;
     u8 _02[6];
 };
 
-struct Context534764 {
+struct ResolveContext {
+    static constexpr u16 kUseAlt = 1 << 0;
+
     u8 _00[4];
-    u16 mCount;              // 0x04
-    u16 mFlags;              // 0x06
-    Entry534764* mEntries;   // 0x08
+    u16 mCount;  // 0x04
+    u16 mFlags;  // 0x06
+    KnownKey* mEntries;  // 0x08
 };
 
-struct Ref534764 {
+struct ResourceRef {
     u8 _00[0x30];
-    Res534764* mSource;    // 0x30
+    Resource* mSource;  // 0x30
     u8 _38[8];
-    Res534764* mResolved;  // 0x40
+    Resource* mResolved;  // 0x40
 };
 
-void ResolveRef534764(Context534764* ctx, Ref534764* ref) __asm__("fn_7100534764");
+void ResolveRef534764(ResolveContext* ctx, ResourceRef* ref) __asm__("fn_7100534764");
 
 // 0x7100534764
-void ResolveRef534764(Context534764* ctx, Ref534764* ref) {
-    Res534764* src = ref->mSource;  // hot
+void ResolveRef534764(ResolveContext* ctx, ResourceRef* ref) {
+    Resource* src = ref->mSource;  // hot
     if (!src)
         return;
-    Resolver534764** resolvers = g_7101823D28;
-    Resolver534764* r = resolvers[src->mType & 0xF];
-    Res534764* res;
-    if (ctx->mFlags & 1)
-        res = r->ResolveAlt(src, false);  // cold
+    Resolver** resolvers = gResolvers;
+    Resolver* resolver = resolvers[src->GetResolverIndex()];
+    Resource* resource;
+    if (ctx->mFlags & ResolveContext::kUseAlt)
+        resource = resolver->ResolveAlt(src, false);  // cold
     else
-        res = r->Resolve(src, true);
-    if (res)
-        if ((res->mBits >> 28) == 1) {
-        u32 n = ctx->mCount;  // warm 300
-        u64 last = (u64)n - 1;  // warm 300
+        resource = resolver->Resolve(src, true);
+    if (resource && resource->GetKind() == 1) {
+        u32 count = ctx->mCount;  // warm 300
+        u64 last = (u64)count - 1;  // warm 300
         u64 found = last;  // warm 300
-        for (s32 k = 0; k < (s32)n - 1; k++)  // warm 300
-            if (res->mInfo->mKey == ctx->mEntries[k].mKey) {  // warm 300
-                found = (u64)k;            // cold
+        for (s32 i = 0; i < (s32)count - 1; i++)  // warm 300
+            if (resource->mInfo->mKey == ctx->mEntries[i].mKey) {  // warm 300
+                found = (u64)i;            // cold
                 break;                     // cold
             }
         if (found == last)  // warm 300
-            res = resolvers[res->mType & 0xF]->Resolve(res, false);  // warm 300
+            resource = resolvers[resource->GetResolverIndex()]->Resolve(resource, false);  // warm 300
     }
-    ref->mResolved = res;
+    ref->mResolved = resource;
 }

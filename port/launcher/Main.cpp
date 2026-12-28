@@ -108,6 +108,7 @@ extern "C" uint64_t mp4x_missing(uint64_t addr, const char* name) {
 double mp4x_test_seconds();  // Test.cpp
 void mp4x_start_resolution();  // Resolution.cpp
 void mp4x_start_randomizer();  // Randomizer.cpp
+void mp4x_start_bossrush();    // BossRush.cpp
 
 // Crashes and MP4X_STACKS: addresses as in `llvm-nm` of the program (tools/x86link.py --where)
 #ifdef _WIN32
@@ -531,6 +532,7 @@ int main(int, char**) {
                  (unsigned long long)mp4x_init_count);
     mp4x_start_resolution();
     mp4x_start_randomizer();
+    mp4x_start_bossrush();
     std::fprintf(stderr, "[mp4x] nnMain\n");
     nnMain();
     port::Shutdown();

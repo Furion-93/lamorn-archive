@@ -13,21 +13,22 @@ struct Mtx34 {
     f32 m[3][4];
 };
 
-struct Placement8288D0 {
+struct Placement {
     u8 _00[0x3C];
     f32 mPos[3];  // 0x3C
 };
 
-struct Entity8288D0 {
+struct Entity {
     u8 _00[0x38];
-    Placement8288D0* mPlacement;  // 0x38
+    Placement* mPlacement;  // 0x38
 };
 
-void FacingSide8288D0(const Entity8288D0* e, const Mtx34* xf, f32* angle, s32* side);  // 0x71008288D0
+void FacingSide(const Entity* e, const Mtx34* xf, f32* angle, s32* side)
+    __asm__("_Z16FacingSide8288D0PK12Entity8288D0PK5Mtx34PfPi");  // 0x71008288D0
 
 // m: load scheduling and float register numbering differ
 // 0x71008288D0
-void FacingSide8288D0(const Entity8288D0* e, const Mtx34* xf, f32* angle, s32* side) {
+void FacingSide(const Entity* e, const Mtx34* xf, f32* angle, s32* side) {
     if (!e)
         return;
     const f32* p = e->mPlacement->mPos;

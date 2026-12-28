@@ -6,20 +6,16 @@
 // the mover's "stuck" timer is reset when it stands still or leaves the stretch it is moving on. Names are
 // guesses.
 #include "game/EntityWorld.h"
+#include "physics/Raycast.h"
 #include "util/FastMath.h"
 
 extern "C" f32 exp2f(f32);
 extern "C" void* memcpy(void* dst, const void* src, size_t size);
 
-extern const f32 kSegmentEpsilon;  // 0x71013BE960, 1e-28
 
-struct Vec {
-    f32 x, y, z;
-};
+using Vec = AudioVec3;
 
 extern const Vec kZero __asm__("g_71013BFA7C");
-extern const Vec kUp __asm__("g_71013BFA88");
-extern const u32 kFar __asm__("g_71013CB294");
 extern const f32 kSteep __asm__("g_71013BEA1C");      // 0.999
 extern const f32 kSmall __asm__("g_71013BEEAC");      // 1e-5
 extern const f32 kStuckTime __asm__("g_71013BEC88");  // 0.1
@@ -63,39 +59,19 @@ static inline Vec Cross(const Vec& a, const Vec& b) {
     return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x};
 }
 static inline f32 Length(const Vec& v) { return FastSqrt(v.y * v.y + v.x * v.x + v.z * v.z); }
-static inline bool CanNormalize(const Vec& v) {
-    return IsFinite(v.x) && IsFinite(v.y) && IsFinite(v.z) && !(v.x * v.x + v.y * v.y + v.z * v.z < kSegmentEpsilon);
-}
-static inline float32x4_t ToQ(const Vec& v) {
-    float32x2_t lo = vset_lane_f32(v.y, vdup_n_f32(v.x), 1);
-    float32x2_t hi = vset_lane_f32(v.z, vdup_n_f32(0.0f), 0);
-    return vcombine_f32(lo, hi);
-}
-static inline float32x2_t LengthSqQ(float32x4_t q) {
-    float32x2_t lo = vget_low_f32(q);
-    float32x2_t hi = vget_high_f32(q);
-    float32x2_t s = vadd_f32(vmul_f32(hi, hi), vmul_f32(lo, lo));
-    return vpadd_f32(s, s);
-}
-static inline float32x2_t Rsqrt2(float32x2_t s) {
-    float32x2_t e = vrsqrte_f32(s);
-    e = vmul_f32(e, vrsqrts_f32(s, vmul_f32(e, e)));
-    e = vmul_f32(e, vrsqrts_f32(s, vmul_f32(e, e)));
-    return e;
-}
 static inline Vec SafeNormalized(const Vec& v) {
     if (CanNormalize(v)) {
-        float32x4_t q = ToQ(v);
-        float32x4_t r = vmulxq_lane_f32(q, Rsqrt2(LengthSqQ(q)), 0);
+        float32x4_t q = ToVec4(v);
+        float32x4_t r = vmulxq_lane_f32(q, Rsqrt2(LengthSq2(q)), 0);
         return {vgetq_lane_f32(r, 0), vgetq_lane_f32(r, 1), vgetq_lane_f32(r, 2)};
     }
     return {0.0f, 0.0f, 0.0f};
 }
 // normalizes v, returns its old length (0 and a zero vector when it cannot be normalized)
-static inline f32 Normalize(Vec* v) {
+static inline f32 NormalizeInline(Vec* v) {
     if (CanNormalize(*v)) {
-        float32x4_t q = ToQ(*v);
-        float32x2_t s = LengthSqQ(q);
+        float32x4_t q = ToVec4(*v);
+        float32x2_t s = LengthSq2(q);
         float32x2_t e = Rsqrt2(s);
         float32x4_t r = vmulxq_lane_f32(q, e, 0);
         *v = {vgetq_lane_f32(r, 0), vgetq_lane_f32(r, 1), vgetq_lane_f32(r, 2)};
@@ -124,39 +100,6 @@ struct Box {
 struct Probes {
     Box mBox;         // 0x00
     Vec mPoints[10];  // 0x18
-};
-
-struct Ray {
-    Vec mStart;   // 0x00
-    Vec mEnd;     // 0x0C
-    Vec mDelta;   // 0x18
-    Vec mDir;     // 0x24
-    f32 mLength;  // 0x30
-};
-
-struct Hit {
-    u32 mKind;      // 0x00
-    u32 mPart;      // 0x04
-    u32 mIndex;     // 0x08
-    f32 mT;         // 0x0C
-    Vec mNormal;    // 0x10
-    u32 mFar[3];    // 0x1C
-    void* mObject;  // 0x28
-};
-
-struct Candidates {
-    u32 mCount;
-    u8 mData[0x200];
-};
-
-struct Scene {
-    u8 _00[0x1E190];
-    u8 mGrid[1];  // 0x1E190
-};
-
-struct World {
-    u8 _00[0x6F02B8];
-    Scene* mScene;  // 0x6F02B8
 };
 
 // the recorded points of the path (and the path itself for Fn_710009BEF8 / Fn_710020AA48)
@@ -219,9 +162,9 @@ struct Mtx {
 
 struct Align {
     u8 _00[0x20];
-    void* mOwner;  // 0x20
+    u64 mBodyGroups;  // 0x20
     u8 _28[0x30 - 0x28];
-    void* mFilter;  // 0x30
+    const SurfaceFilter* mFilter;  // 0x30
     u8 _38[0x40 - 0x38];
     Vec mPos;  // 0x40
     u8 _4C[4];
@@ -267,22 +210,10 @@ struct Guide {
 f32 SlowDown(const Vec* pos, const Vec* next) __asm__("_Z10Get136F040P10Obj136F040Ph");
 Vec PathPos(Path* path, f32 t) __asm__("Fn_710009BEF8");
 Vec PathDir(Path* path, f32 t) __asm__("Fn_710020AA48");
-void EnsureScene(EntityWorld* world) __asm__("Fn_710017316C");
-void Gather(void* grid, const Box* box, u32* last, void* owner, Candidates* out) __asm__("Fn_71001E1E60");
-u32 Test(Scene* scene, Candidates* cand, const Ray* ray, void* filter, u32 one, Hit* hit) __asm__("Fn_7100122EA0");
 s32 TakeOver(Align* self, EntityWorld* world, const Vec* from, const Vec* to, Out* out) __asm__("Fn_7100D2FC88");
 Mtx LookAt(const Vec* eye, const Vec* target, const Vec* up,
            f32 minLength) __asm__("_Z12LookAt12CDECPK9AudioVec3S1_S1_f");
 void Finish(const Vec* pos, Params* params) __asm__("Fn_710080C06C");
-
-static inline Scene* SceneOf(EntityWorld* world) {
-    Scene* scene = ((World*)world)->mScene;
-    if (!scene) {
-        EnsureScene(world);
-        scene = ((World*)world)->mScene;
-    }
-    return scene;
-}
 
 // 1 - e, folded to its distance from 1
 static inline f32 Smoothing(f32 cur, f32 target, f32 dt) {
@@ -352,27 +283,17 @@ static inline bool IsStanding(const Params* params) {
 }
 
 // moves the end of a probe to what it hits on the way from pos
-[[gnu::always_inline]] static inline void ShortenToHit(Align* self, EntityWorld* world, Candidates* cand,
+[[gnu::always_inline]] static inline void ShortenToHit(Align* self, EntityWorld* world, BodyCandidates* candidates,
                                                        const Vec& pos, Vec* p) {
-    Ray ray;
-    ray.mStart = pos;
-    ray.mEnd = *p;
-    ray.mDelta = Sub(ray.mEnd, ray.mStart);
-    ray.mDir = SafeNormalized(ray.mDelta);
-    ray.mLength = Length(ray.mDelta);
-    Hit hit;
-    hit.mKind = 0;
-    hit.mPart = 0xFFFFFFFF;
-    hit.mIndex = 0xFFFFFFFF;
-    hit.mT = 0.0f;
-    hit.mNormal = kUp;
-    hit.mFar[0] = kFar;
-    hit.mFar[1] = kFar;
-    hit.mFar[2] = kFar;
-    hit.mObject = nullptr;
-    Scene* scene = SceneOf(world);
-    if (Test(scene, cand, &ray, self->mFilter, 0, &hit))
-        *p = Add(pos, Scale(SafeNormalized(Sub(*p, pos)), hit.mT));
+    Segment segment;
+    segment.mStart = pos;
+    segment.mEnd = *p;
+    segment.mDelta = Sub(segment.mEnd, segment.mStart);
+    segment.mDir = SafeNormalized(segment.mDelta);
+    segment.mLength = Length(segment.mDelta);
+    SegmentHit hit{SegmentHit::Inline()};
+    if (CastSegment(GetPhysics(world), candidates, &segment, self->mFilter, 0, &hit))
+        *p = Add(pos, Scale(SafeNormalized(Sub(*p, pos)), hit.mDistance));
 }
 
 // the mover counts as stuck until its delay is over or, standing near the target, it is past the middle of the stretch
@@ -380,7 +301,7 @@ static inline bool IsStanding(const Params* params) {
                                                      const Vec& target) {
     Vec travel = Sub(path->At(path->mCount - 1), path->At(0));
     travel.y = 0.0f;
-    f32 length = Normalize(&travel);
+    f32 length = NormalizeInline(&travel);
     const Vec& first = path->At(0);
     if (__builtin_fabsf(self->mDelay) < kSmall)
         return true;
@@ -429,18 +350,18 @@ __attribute__((no_builtin("memcpy"))) void GroundAlign(Align* self, EntityWorld*
     Vec right = SafeNormalized(Cross(up, fwd));
     Probes pr;
     PlaceProbes(&pr, pos, fwd, right);
-    Candidates cand;
-    cand.mCount = 0;
+    BodyCandidates candidates;
+    candidates.mCount = 0;
     {
-        Scene* scene = SceneOf(world);
-        u32 last = 0xFFFFFFFF;
-        Gather(scene->mGrid, &pr.mBox, &last, self->mOwner, &cand);
+        phys::World* physics = GetPhysics(world);
+        u32 ignored = phys::kNoHandle;
+        FindBodiesInBox(GetBodyGrid(physics), &pr.mBox, &ignored, self->mBodyGroups, &candidates);
     }
     f32 side = 0.0f;
     f32 height = 0.0f;
     for (s32 i = 0; i < kProbeCount; i++) {
         Vec* p = &pr.mPoints[i];
-        ShortenToHit(self, world, &cand, pos, p);
+        ShortenToHit(self, world, &candidates, pos, p);
         Vec v = Sub(*p, pos);
         side += Dot(v, right);
         height += Dot(v, up);
@@ -466,7 +387,7 @@ __attribute__((no_builtin("memcpy"))) void GroundAlign(Align* self, EntityWorld*
         return;
     }
     Vec target = out->mHasTarget ? out->mTarget : next;
-    Mtx m = LookAt(&result, &target, &kUp, 1.9073486e-06f);
+    Mtx m = LookAt(&result, &target, &kUnitY, 1.9073486e-06f);
     memcpy(out->mMatrix, &m, 0x30);
     if (HasArrived(self, path, result, target)) {
         self->mStuck = 0.0f;

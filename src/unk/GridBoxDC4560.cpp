@@ -5,7 +5,7 @@
 struct GridBoxDC4560 {
     GridBoxDC4560(void* source, void* space, u32 nx, u32 ny, s32 snap);
 
-    ResultD5AAD4 mResult;
+    Result mResult;
 };
 
 // M: one register differs (s17 for the product of max y; equiv: EQUAL)

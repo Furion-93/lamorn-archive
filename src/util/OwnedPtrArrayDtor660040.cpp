@@ -2,13 +2,13 @@
 // array goes back to its heap. Names are guesses.
 #include "util/Heap.h"
 
-struct Owned660040 {
-    virtual ~Owned660040();
+struct Owned {
+    virtual ~Owned();
 };
 
 struct OwnedArray660040 {
     s32 mCount;
-    Owned660040** mData;  // 0x08
+    Owned** mData;  // 0x08
 
     ~OwnedArray660040();  // 0x7100660040
 };
@@ -17,12 +17,12 @@ struct OwnedArray660040 {
 // around the delete call
 // 0x7100660040
 OwnedArray660040::~OwnedArray660040() {  // hot
-    Owned660040** data = mData;
+    Owned** data = mData;
     if (mCount != 0) {
-        Owned660040** it = data;  // warm 450
+        Owned** it = data;  // warm 450
 #pragma nounroll
-        for (s64 left = mCount * (s32)sizeof(Owned660040*); left != 0; left -= sizeof(Owned660040*)) {  // warm 450
-            if (Owned660040* o = *it) {  // warm 450
+        for (s64 left = mCount * (s32)sizeof(Owned*); left != 0; left -= sizeof(Owned*)) {  // warm 450
+            if (Owned* o = *it) {  // warm 450
                 *it = nullptr;  // warm 10
                 delete o;  // warm 10
             }

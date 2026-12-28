@@ -1,5 +1,7 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "game/EntityWorld.h"
+#include "util/Opaque.h"
 #include "game/EntityLookup.h"
 #include "util/RawMemory.h"
 
@@ -10,63 +12,21 @@ struct ObjF78400 {
     u32 mUnkC8;  // 0xC8
 };
 
-u64 Fn_7100F78400(ObjF78400* self, u8* a1, u64 a2) __asm__("Fn_7100F78400");
+void Fn_7100F78400(ObjF78400* self, u8* a1, u64 a2) __asm__("Fn_7100F78400");
 
 // 0x7100F78400
-u64 Fn_7100F78400(ObjF78400* self, u8* a1, u64 a2) {
-    u32 v0 = self->mUnkC8;
-    u64 m29;
-    u64 m31;
-    if ((u32)(v0 + 1) == 0) {
-        m29 = (u64)self;  // warm 1
-        m31 = 0;  // warm 1
-    } else {
-        u64 t0 = (u32)v0 & 0x1FFFFu;
-        u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + t0));
-        u8* t2 = (u8*)((u64)(t1) + 0x570160ull);
-        u64 v1 = At<u64>(t2, 0);
-        u64 m21;
-        u64 m23;
-        if (v1 == 0) {
-            m21 = (u64)self;  // cold
-            m23 = 0;  // cold
-        } else {
-            u32 v2 = At<u32>((void*)v1, 0x18);
-            u64 m13;
-            u64 m15;
-            if (v2 != v0) {
-                m13 = (u64)self;  // cold
-                m15 = 0;  // cold
-            } else {
-                u32 t3 = (u32)(((u32)At<u8>((void*)v1, 0x1C)) & 6);
-                u64 m5;
-                u64 m7;
-                if (t3 != 2) {
-                    m5 = (u64)self;  // cold
-                    m7 = 0;  // cold
-                } else {
-                    u64 r0 = ((u64 (*)(u64))(At<u64>(At<u8*>((void*)v1, 0), 0x10)))(v1);
-                    u64 m0 = (u32)r0 != 0x21C57D2Bu ? 0 : v1;
-                    m5 = r0;
-                    m7 = m0;
-                }
-                m13 = m5;
-                m15 = m7;
-            }
-            m21 = m13;
-            m23 = m15;
-        }
-        m29 = m21;
-        m31 = m23;
-    }
-    u8* t4 = (u8*)((u64)(a1) + 0x6F02B8ull);
-    u64 v6 = At<u64>(t4, 0);
-    if (v6 == 0) {
-        return m29;  // cold
-    }
-    u32* rec0 = FindRecord((RecordTable*)v6, At<u32>((void*)m31, 0x140));
-    if (!rec0) {
-        return m29;  // cold
-    }
-    return DirtyVecHolder53E3D4_SetVec(((u8*)((u64)rec0)) + 0x10, a2);
+void Fn_7100F78400(ObjF78400* self, u8* a1, u64 a2) {
+    u32 handle = self->mUnkC8;
+    EntityBase* e;
+    if (handle == 0xFFFFFFFF || !(e = ((EntityWorld*)a1)->mEntries[handle & 0x1FFFF].mEntity) ||
+        e->mHandle != handle || (e->mFlags & 6) != 2 || e->GetTypeId() != 0x21C57D2B)
+        e = Opaque((EntityBase*)nullptr);  // count 20
+    RecordTable* table = At<RecordTable*>(a1, 0x6F02B8);
+    if (!table)
+        return;
+    u32 key = At<u32>(e, 0x140);
+    u32* record;
+    if (key == 0xFFFFFFFF || !(record = table->mRecords[key & 0x7FF]) || *record != key)
+        return;
+    DirtyVecHolder53E3D4_SetVec((u8*)record + 0x10, a2);
 }

@@ -334,6 +334,7 @@ int main(int argc, char** argv) {
                                                   {"TXTR", texture, "picture"}, {"GENP", oldLook, "o"}, {"GENP", oldBurst, "o"}}));
     port::looks::Set({{a, newLook, newBurst}, {b, oldBurst, newBurst}, {c, newLook, newBurst}, {d, newLook, newBurst}, {tank, newLook, newBurst}, {notTank, newLook, newBurst},
                       {e, newLook, newBurst}, {f, gone, newBurst}, {G('p', 77), newLook, newBurst}});
+    port::looks::SetSwaps({{G('R', 5), {{oldLook, newLook}, {G('G', 98), oldBurst}}}, {G('R', 88), {{oldBurst, newBurst}}}});
     const Bytes made = ReadAll();
     std::map<Bytes, Bytes> rooms;
     for (const Asset& x : Assets(made)) {
@@ -342,7 +343,11 @@ int main(int argc, char** argv) {
         else CHECK(made.substr(x.offset, x.size) == "x");
     }
     CHECK(made.size() % 32 == 0 && Get<uint64_t>(made, 4) + 32 == made.size() && rooms.size() == 5);
-    CHECK(rooms[G('R', 3)] == room3 && rooms[G('R', 4)] == room4 && rooms[G('R', 5)] == room5);
+    CHECK(rooms[G('R', 3)] == room3 && rooms[G('R', 4)] == room4);
+    Bytes swapped = room5;  // in the effect and in the list
+    int names = 0;
+    for (size_t p = 0; (p = swapped.find(oldLook, p)) != Bytes::npos; p += 16) swapped.replace(p, 16, newLook), names++;
+    CHECK(names == 2 && rooms[G('R', 5)] == swapped);
 
     const Seen before(room1), after(rooms[G('R', 1)]);
     CHECK(after.data.size() == before.data.size() && after.datas == before.datas + 3);  // two more looks, one more burst (shared)

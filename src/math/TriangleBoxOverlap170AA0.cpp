@@ -3,7 +3,7 @@
 // against the box's six planes, min x/y/z then max x/y/z; true when anything is left. Names are guesses.
 #include "types.h"
 
-struct Box170AA0 {
+struct Box {
     f32 mBounds[6];  // min x, y, z, max x, y, z
 };
 
@@ -11,26 +11,26 @@ struct V3_170AA0 {
     f32 v[3];
 };
 
-struct Poly170AA0 {
+struct Poly {
     s32 mCount;
     V3_170AA0 mPoints[10];
 };
-static_assert(sizeof(Poly170AA0) == 0x7C);
+static_assert(sizeof(Poly) == 0x7C);
 
-static inline bool Inside170AA0(const Box170AA0* b, const V3_170AA0* p) {
+static inline bool Inside(const Box* b, const V3_170AA0* p) {
     return p->v[0] >= b->mBounds[0] && p->v[0] <= b->mBounds[3] && p->v[1] >= b->mBounds[1] &&
            p->v[1] <= b->mBounds[4] && p->v[2] >= b->mBounds[2] && p->v[2] <= b->mBounds[5];
 }
 
-bool TriangleBoxOverlap170AA0(const Box170AA0* box, const V3_170AA0* a, const V3_170AA0* b,
-                              const V3_170AA0* c) __asm__("fn_7100170AA0");
+bool TriangleBoxOverlap(const Box* box, const V3_170AA0* a, const V3_170AA0* b,
+                        const V3_170AA0* c) __asm__("fn_7100170AA0");
 
 // 0x7100170AA0
-bool TriangleBoxOverlap170AA0(const Box170AA0* box, const V3_170AA0* a, const V3_170AA0* b,
-                              const V3_170AA0* c) {
-    if (Inside170AA0(box, a) || Inside170AA0(box, b) || Inside170AA0(box, c))
+bool TriangleBoxOverlap(const Box* box, const V3_170AA0* a, const V3_170AA0* b,
+                        const V3_170AA0* c) {
+    if (Inside(box, a) || Inside(box, b) || Inside(box, c))
         return true;
-    Poly170AA0 polys[2];
+    Poly polys[2];
     polys[0].mCount = 3;
     polys[0].mPoints[0] = *a;
     polys[0].mPoints[1] = *b;
@@ -38,8 +38,8 @@ bool TriangleBoxOverlap170AA0(const Box170AA0* box, const V3_170AA0* a, const V3
     polys[1].mCount = 0;
     s32 src = 0;
     for (s32 k = 0; k < 6; ++k) {
-        Poly170AA0* in = &polys[src];
-        Poly170AA0* out = &polys[src ^ 1];
+        Poly* in = &polys[src];
+        Poly* out = &polys[src ^ 1];
         out->mCount = 0;
         s32 axis = k < 3 ? k : k - 3;
         f32 plane = box->mBounds[k];

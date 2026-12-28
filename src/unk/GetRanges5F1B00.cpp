@@ -8,14 +8,14 @@ struct RangeSet5DAC34 {
     u8 _000[0x238];
 };
 
-struct Source5F1B00;
-void FillRanges5F2210(const Source5F1B00* src, RangeSet5DAC34* out) __asm__("Fn_71005F2210");  // 0x71005F2210
+struct Source;
+void FillRanges(const Source* src, RangeSet5DAC34* out) __asm__("Fn_71005F2210");  // 0x71005F2210
 
-RangeSet5DAC34 GetRanges5F1B00(const Source5F1B00* src);  // 0x71005F1B00
+RangeSet5DAC34 GetRanges(const Source* src) __asm__("_Z15GetRanges5F1B00PK12Source5F1B00");  // 0x71005F1B00
 
 // 0x71005F1B00
-RangeSet5DAC34 GetRanges5F1B00(const Source5F1B00* src) {
+RangeSet5DAC34 GetRanges(const Source* src) {
     RangeSet5DAC34 r;
-    FillRanges5F2210(src, &r);
+    FillRanges(src, &r);
     return r;
 }

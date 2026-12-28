@@ -5,7 +5,7 @@
 
 struct EntityTable;
 EntityBase* FindAliveEntity31DF70(EntityTable* table, u64 handle);  // 0x710031DF70
-EntityBase* CastEntity575D28(EntityBase* e);                         // 0x7100575D28
+EntityBase* CastEntity(EntityBase* e) __asm__("_Z16CastEntity575D28P10EntityBase");  // 0x7100575D28
 
 struct Pose {
     u8 _00[0x3C];
@@ -34,8 +34,8 @@ u32 LookupValue(const PosedEntity* entity, u32 key)
     __asm__("_Z17LookupValue3ADE40PK19KeyValueLists3ADE40j");  // 0x71003ADE40
 
 static inline LinkedEntity* GetLinked(WaitingPlace* place, EntityWorld* world) {
-    EntityTable* table = (EntityTable*)((u8*)world + 0x38);
-    return (LinkedEntity*)CastEntity575D28(FindAliveEntity31DF70(table, place->mLink));
+    EntityTable* table = (EntityTable*)world->mObjectTable;
+    return (LinkedEntity*)CastEntity(FindAliveEntity31DF70(table, place->mLink));
 }
 
 bool IsLinkedNear(WaitingPlace* place, EntityWorld* world, f32 radius)

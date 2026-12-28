@@ -9,7 +9,7 @@ struct FnEFA290 {
 
 };
 
-struct ElemEFA290 {
+struct Elem {
     u64 m00;       // 0x00
     u64 m08;       // 0x08
     u64 m10;       // 0x10
@@ -18,10 +18,11 @@ struct ElemEFA290 {
     f32 m40;       // 0x40
 };
 
-void CopyRangeEFA290(const ElemEFA290* first, const ElemEFA290* last, ElemEFA290* dst);  // 0x7100EFA290
+void CopyRange(const Elem* first, const Elem* last, Elem* dst)
+    __asm__("_Z15CopyRangeEFA290PK10ElemEFA290S1_PS_");  // 0x7100EFA290
 
 // 0x7100EFA290
-void CopyRangeEFA290(const ElemEFA290* first, const ElemEFA290* last, ElemEFA290* dst) {
+void CopyRange(const Elem* first, const Elem* last, Elem* dst) {
 #pragma nounroll
     for (; first != last; ++first, ++dst) {  // hot
         u64 a = first->m00;

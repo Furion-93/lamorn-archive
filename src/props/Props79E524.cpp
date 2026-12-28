@@ -6,12 +6,12 @@
 AllocSize Fn_710054CDB4(CInputStream& in) __asm__("Fn_710054CDB4");
 AllocSize Fn_710054C6A4(CInputStream& in) __asm__("Fn_710054C6A4");
 AllocSize Fn_7100545BF8(CInputStream& in) __asm__("Fn_7100545BF8");
-AllocSize Fn_MeasureSkipArrays3A6A28(CInputStream& in) __asm__("_Z23MeasureSkipArrays3A6A28R12CInputStream");
+AllocSize MeasureSkipArrays3A6A28(CInputStream& in) __asm__("_Z23MeasureSkipArrays3A6A28R12CInputStream");
 
-AllocSize Fn_710079E524(CInputStream& in) __asm__("Fn_710079E524");
+AllocSize MeasureProps79E524(CInputStream& in) __asm__("Fn_710079E524");
 
 // 0x710079E524
-AllocSize Fn_710079E524(CInputStream& in) {
+AllocSize MeasureProps79E524(CInputStream& in) {
     AllocSize acc = {1, 0};
     AllocSize r;
 #pragma nounroll
@@ -41,7 +41,7 @@ AllocSize Fn_710079E524(CInputStream& in) {
             }
             break;
         case 0x6992F172:
-            r = Fn_MeasureSkipArrays3A6A28(in);
+            r = MeasureSkipArrays3A6A28(in);
             if (r.mSize != 0) {
                 acc.mSize = ((acc.mSize + r.mAlign - 1) & -r.mAlign) + r.mSize;  // fold
                 acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold

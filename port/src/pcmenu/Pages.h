@@ -20,15 +20,20 @@ enum : uint32_t {
     kGoTitle = 0x50435400, kGoPause = 0x50435000,        // + page: open it
     kShowTitle = 0x50437400, kListTitle = 0x50436C00,    // + page: is it the current one; here is my list
     kShowPause = 0x50437000, kListPause = 0x50436D00, kInputPause = 0x50436900,
+    kShowBike = 0x50437800, kInputBike = 0x50437C00, kListBike = 0x50436500, kGoBike = 0x50435C00,  // the pause menu's page "Vi-O-La"
+    kUse = 0x50434800,        // + row of its list of titles: is there one
     kResetAsk = 0x50435200, kResetPage, kResetAll,  // X: whose page is it; ours; "reset all" of the game
     kActionRow = 0x50434100,  // + one of the numbers below: A was pressed on it
     kSlotRow = 0x50435500,    // + row of the page with the save slots: it got the focus, to its list
     kQuitGame = 0x50435100,   // "Quit Game" in the main menu, to its list
 };
 constexpr int kLogRows = 12;  // of the page "RadioLog": the newest lines
+constexpr int kTitleRows = 25;  // of the bike's list of titles: 24 at a time and the row for the next ones
+constexpr int kDareRows = 8;  // the records of port/Challenges.h: a time for each course, then three feats
 constexpr int kListRows = 11;  // of the page "RandoList" (launcher/RandoList.inc): keys, hint, items, areas
-enum { kResetAllRow, kRestartRow, kMeasureRow, kSeedRow, kNewSeedRow, kProfileRow, kGoalsRow = kProfileRow + profiles::kCount, kLogRow, kListRow = kLogRow + kLogRows, kActions = kListRow + kListRows };
-constexpr int kPages = 12;  // the list of categories, then the categories
+enum { kResetAllRow, kRestartRow, kMeasureRow, kSeedRow, kNewSeedRow, kProfileRow, kGoalsRow = kProfileRow + profiles::kCount, kLogRow, kListRow = kLogRow + kLogRows, kDesignRow = kListRow + kListRows, kTitlesRow, kKmRow, kTimeRow, kSpeedRow, kDareRow /* courses, jump, drift, row */, kTitleRow = kDareRow + kDareRows,
+       kActions = kTitleRow + kTitleRows };
+constexpr int kPages = 15;  // the list of categories, then the categories
 
 enum class Row { Head, Setting, Bind, Action, Go };
 struct Entry {
@@ -40,15 +45,19 @@ struct Entry {
 struct Category {
     std::string key;
     std::vector<Entry> entries;
+    std::string parent = {};  // the category with the row that leads here; empty: it is in the list
 };
 const std::vector<Category>& Categories();
+int ParentOf(int category);  // -1: the list
 std::vector<std::vector<Entry>> Pages(bool title = false);  // [0]: the list of categories; title: without "RadioLog" and "Travel" or "RandoList", which are the last ones
+const std::vector<std::vector<Entry>>& BikePages();  // of the page "Vi-O-La": [0] itself, [1] the titles of the radio
 constexpr int kBinds = settings::kKeyActions + settings::kPadActions;
 
 inline std::string LabelKey(const std::string& s) { return "Port_" + s; }
 inline std::string TipKey(const std::string& s, bool title) { return "Port_" + s + (title ? "_TipT" : "_TipP"); }
 std::string LogKey(int row);  // Entry::label and tip of a row of "RadioLog"
 std::string ListKey(int row);  // and of "RandoList"
+std::string TitleKey(int row);  // and of the titles of the radio
 std::string ValueKey(Row row, int n);  // text next to a row that shows a name instead of a bar
 bool ValueOf(const std::string& key, Row* row, int* n);
 bool Greyable(int id);
@@ -60,7 +69,7 @@ uint32_t Fit(uint32_t sign, Lang lang);        // the sign itself or one that lo
 std::string Wrap(const std::string& utf8, Lang lang);  // line ends for the pause menu's descriptions
 std::u16string Fitted(const std::string& utf8, Lang lang);
 void AddMenuTexts(Lang lang, const PutText& put);
-constexpr char kTravelKey[] = "Port_MapTravel", kTravelOffKey[] = "Port_MapTravel_Disabled", kTravelLineKey[] = "Port_MapTravelLine";  // the map's second line of buttons
+constexpr char kTravelKey[] = "Port_MapTravel", kTravelOffKey[] = "Port_MapTravel_Disabled", kTravelLineKey[] = "Port_MapTravelLine", kAgainKey[] = "Port_MapAgain";  // the map's second line of buttons
 std::vector<Variant> FoundTexts();
 
 // The game's two menus with our pages; throws SceneError if they are not the ones this was made for

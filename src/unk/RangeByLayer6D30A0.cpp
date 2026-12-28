@@ -2,38 +2,38 @@
 // layer: 0xFF selects the whole list, a missing layer gives an empty range. Names are guesses.
 #include "types.h"
 
-struct Item6D30A0 {
+struct Item {
     u8 _0000[0x1598];
     u8 mLayer;  // 0x1598
 };
 
-struct Range6D30A0 {
+struct Range {
     s64 mBegin;
     s64 mEnd;
 };
 
 struct List6D30A0 {
     u8 _00[0x10];
-    s32 mCount;            // 0x10
+    s32 mCount;     // 0x10
     u8 _14[4];
-    Item6D30A0** mItems;   // 0x18
+    Item** mItems;  // 0x18
 
-    Range6D30A0 RangeOf(u8 layer);  // 0x71006D30A0
+    Range RangeOf(u8 layer) __asm__("_ZN10List6D30A07RangeOfEh");  // 0x71006D30A0
 };
 
 // M: lower_bound eor form (len + ~half via eor with -1) and the empty-list block placement
 // 0x71006D30A0
-Range6D30A0 List6D30A0::RangeOf(u8 layer) {
+Range List6D30A0::RangeOf(u8 layer) {
     if (layer == 0xFF)
         return {0, mCount};  // cold
-    Item6D30A0** begin = mItems;
-    Item6D30A0** end = begin + mCount;
-    Item6D30A0** it = begin;
+    Item** begin = mItems;
+    Item** end = begin + mCount;
+    Item** it = begin;
     if (mCount > 0) {
-        s64 len = (u64)((u8*)end - (u8*)begin) / sizeof(Item6D30A0*);
+        s64 len = (u64)((u8*)end - (u8*)begin) / sizeof(Item*);
         do {
             s64 half = (u64)len >> 1;
-            Item6D30A0** mid = it + half;
+            Item** mid = it + half;
             bool lt = (*mid)->mLayer < layer;
             len = lt ? len + ~half : half;
             it = lt ? mid + 1 : it;

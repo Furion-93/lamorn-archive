@@ -2,7 +2,7 @@
 // Names are guesses.
 #include "types.h"
 
-struct ItemD5CEC4 {
+struct Item {
     u64 mA;
     u64 mB;
 };
@@ -10,8 +10,8 @@ struct ItemD5CEC4 {
 struct SmallArrayD5CEC4 {
     s32 mCount;
     u32 mUnk04;
-    ItemD5CEC4 mItems[2];  // 0x08
-    u32 mValue;            // 0x28
+    Item mItems[2];  // 0x08
+    u32 mValue;      // 0x28
     u32 mUnk2C;
 
 };
@@ -28,8 +28,8 @@ PairD5CEC4::PairD5CEC4(const SmallArrayD5CEC4& first, const SmallArrayD5CEC4& se
     s64 leftmFirst = first.mCount;
     mFirst.mCount = leftmFirst;
     if (leftmFirst) {
-        ItemD5CEC4* dst = mFirst.mItems;  // warm 1
-        const ItemD5CEC4* src = first.mItems;  // cold
+        Item* dst = mFirst.mItems;  // warm 1
+        const Item* src = first.mItems;  // cold
 #pragma nounroll
         do {  // cold
             *dst++ = *src++;  // cold
@@ -39,8 +39,8 @@ PairD5CEC4::PairD5CEC4(const SmallArrayD5CEC4& first, const SmallArrayD5CEC4& se
     s64 leftmSecond = second.mCount;
     mSecond.mCount = leftmSecond;
     if (leftmSecond) {
-        ItemD5CEC4* dst = mSecond.mItems;  // warm 1
-        const ItemD5CEC4* src = second.mItems;  // cold
+        Item* dst = mSecond.mItems;  // warm 1
+        const Item* src = second.mItems;  // cold
 #pragma nounroll
         do {  // cold
             *dst++ = *src++;  // cold

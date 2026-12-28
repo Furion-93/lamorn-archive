@@ -3,17 +3,17 @@
 // Names are guesses.
 #include "types.h"
 
-struct Owned27F0D0 {
+struct Owned {
     virtual void _0();
     virtual void Destroy();  // vtable +0x08
 };
 
-struct OwnedItem27F0D0 {
-    u64 mKey;             // 0x00
-    Owned27F0D0* mOwned;  // 0x08
+struct OwnedItem {
+    u64 mKey;       // 0x00
+    Owned* mOwned;  // 0x08
 
     void Reset() {
-        if (Owned27F0D0* p = mOwned) {
+        if (Owned* p = mOwned) {
             mOwned = nullptr;
             p->Destroy();
         }
@@ -22,9 +22,9 @@ struct OwnedItem27F0D0 {
 
 struct OwnedItems27F0D0 {
     u8 _0[0x58];
-    s32 mCount;               // 0x58
-    s32 mCapacity;            // 0x5C
-    OwnedItem27F0D0* mItems;  // 0x60
+    s32 mCount;         // 0x58
+    s32 mCapacity;      // 0x5C
+    OwnedItem* mItems;  // 0x60
 
     void Clear();  // 0x710027F0D0
 };
@@ -33,19 +33,19 @@ struct OwnedItems27F0D0 {
 // 0x710027F0D0
 void OwnedItems27F0D0::Clear() {
     if (mCount != 0) {  // hot
-        OwnedItem27F0D0* it = mItems;
+        OwnedItem* it = mItems;
 #pragma nounroll
-        for (s64 left = mCount * (s32)sizeof(OwnedItem27F0D0); left != 0; left -= sizeof(OwnedItem27F0D0), ++it) {
-            if (Owned27F0D0* p = it->mOwned) {
+        for (s64 left = mCount * (s32)sizeof(OwnedItem); left != 0; left -= sizeof(OwnedItem), ++it) {
+            if (Owned* p = it->mOwned) {
                 it->mOwned = nullptr;  // warm 300
                 p->Destroy();  // warm 300
             }
         }
         if (mCount != 0) {
-            OwnedItem27F0D0* it = mItems;
+            OwnedItem* it = mItems;
 #pragma nounroll
-            for (s64 left = mCount * (s32)sizeof(OwnedItem27F0D0); left != 0; left -= sizeof(OwnedItem27F0D0), ++it) {
-                if (Owned27F0D0* p = it->mOwned) {
+            for (s64 left = mCount * (s32)sizeof(OwnedItem); left != 0; left -= sizeof(OwnedItem), ++it) {
+                if (Owned* p = it->mOwned) {
                     it->mOwned = nullptr;  // warm 300
                     p->Destroy();  // warm 300
                 }

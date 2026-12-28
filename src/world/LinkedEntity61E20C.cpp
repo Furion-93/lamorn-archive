@@ -3,16 +3,17 @@
 #include "game/EntityWorld.h"
 #include "unk/ParamSet.h"
 
-struct LinkSource61E20C {
+struct LinkSource {
     u8 mUnk000[0x608];
     u32 mHandle;  // 0x608
 };
 
-EntityBase* FindLinkedEntity61E20C(const LinkSource61E20C* src, EntityWorld* world);  // 0x710061E20C
+EntityBase* FindLinkedEntity(const LinkSource* src, EntityWorld* world)
+    __asm__("_Z22FindLinkedEntity61E20CPK16LinkSource61E20CP11EntityWorld");  // 0x710061E20C
 
 // M: the key search keeps a pointer and a byte counter in the original and the found test differs
 // 0x710061E20C
-EntityBase* FindLinkedEntity61E20C(const LinkSource61E20C* src, EntityWorld* world) {
+EntityBase* FindLinkedEntity(const LinkSource* src, EntityWorld* world) {
     u32 handle = src->mHandle;
     if (handle == 0xFFFFFFFF)
         return nullptr;

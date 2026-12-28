@@ -1,5 +1,4 @@
-// Property block loader (u16 count, then id, size, value; unknown ids are skipped). Names are
-// guesses.
+// Property block loader (u16 count, then id, size, value; unknown ids are skipped). Names are guesses.
 #include "game/InputStream.h"
 
 u32 ReadMapped787840(CInputStream& in) __asm__("Fn_7100787840");

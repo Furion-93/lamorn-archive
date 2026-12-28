@@ -1,23 +1,18 @@
 // Property block loader (u16 count, then id, size, value; unknown ids are skipped), written by
 // tools/gen_props.py. Names are guesses.
 #include "game/EnumMap.h"
-#include "stream/ReadHot.h"
+#include "stream/PropertyReaders.h"
 
-void Fn_ReadIdGuid16D604(void* out, CInputStream& in) __asm__("_Z16ReadIdGuid16D604P12IdGuid16D604R12CInputStream");
 extern const EnumMapEntry kEnum13D5350[6] __asm__("g_71013D5350");  // 0x71013D5350
 
-struct Blob20 {
-    u8 mData[20];
-};
-
 struct Props14210C {
-    Blob20 mUnk00;  // 0x00
-    Blob20 mUnk14;  // 0x14
-    Blob20 mUnk28;  // 0x28
-    Blob20 mUnk3C;  // 0x3C
-    Blob20 mUnk50;  // 0x50
-    Blob20 mUnk64;  // 0x64
-    u8 mUnk78;  // 0x78
+    IdAndGuid mUnk00;  // 0x00
+    IdAndGuid mUnk14;  // 0x14
+    IdAndGuid mUnk28;  // 0x28
+    IdAndGuid mUnk3C;  // 0x3C
+    IdAndGuid mUnk50;  // 0x50
+    IdAndGuid mUnk64;  // 0x64
+    u8 mUnk78;         // 0x78
 };
 
 void ReadProps14210C(Props14210C* p, CInputStream& in);
@@ -34,43 +29,43 @@ void ReadProps14210C(Props14210C* p, CInputStream& in) {
             break;
         case 0xB9187C94:
             {
-                Blob20 tmp;
-                Fn_ReadIdGuid16D604(&tmp, in);
+                IdAndGuid tmp;
+                ReadIdAndGuid(&tmp, in);
                 p->mUnk14 = tmp;
             }
             break;
         case 0x7B68B3A0:
             {
-                Blob20 tmp;
-                Fn_ReadIdGuid16D604(&tmp, in);
+                IdAndGuid tmp;
+                ReadIdAndGuid(&tmp, in);
                 p->mUnk00 = tmp;
             }
             break;
         case 0xEC5D9069:
             {
-                Blob20 tmp;
-                Fn_ReadIdGuid16D604(&tmp, in);
+                IdAndGuid tmp;
+                ReadIdAndGuid(&tmp, in);
                 p->mUnk50 = tmp;
             }
             break;
         case 0x5CA42B9D:
             {
-                Blob20 tmp;
-                Fn_ReadIdGuid16D604(&tmp, in);
+                IdAndGuid tmp;
+                ReadIdAndGuid(&tmp, in);
                 p->mUnk28 = tmp;
             }
             break;
         case 0xB5C569ED:
             {
-                Blob20 tmp;
-                Fn_ReadIdGuid16D604(&tmp, in);
+                IdAndGuid tmp;
+                ReadIdAndGuid(&tmp, in);
                 p->mUnk64 = tmp;
             }
             break;
         case 0x8333A604:
             {
-                Blob20 tmp;
-                Fn_ReadIdGuid16D604(&tmp, in);
+                IdAndGuid tmp;
+                ReadIdAndGuid(&tmp, in);
                 p->mUnk3C = tmp;
             }
             break;

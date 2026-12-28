@@ -4,14 +4,14 @@
 
 extern const s32 kMajorAxisTable[8] __asm__("g_71013BFC50");  // 0x71013BFC50
 
-struct Vec3_4D0374 {
+struct Vec3 {
     f32 x, y, z;
 };
 
-s32 MajorAxis(const Vec3_4D0374* v);  // 0x71004D0374
+s32 MajorAxis(const Vec3* v) __asm__("_Z9MajorAxisPK11Vec3_4D0374");  // 0x71004D0374
 
 // 0x71004D0374
-s32 MajorAxis(const Vec3_4D0374* v) {
+s32 MajorAxis(const Vec3* v) {
     f32 ax = __builtin_fabsf(v->x);
     f32 ay = __builtin_fabsf(v->y);
     f32 az = __builtin_fabsf(v->z);
@@ -21,10 +21,10 @@ s32 MajorAxis(const Vec3_4D0374* v) {
 
 extern const s32 kMajorAxisTable2C4048[8] __asm__("g_71013BFB10");  // 0x71013BFB10
 
-s32 MajorAxis2C4048(const Vec3_4D0374* v) __asm__("Fn_71002C4048");  // 0x71002C4048
+s32 MajorAxis2C4048(const Vec3* v) __asm__("Fn_71002C4048");  // 0x71002C4048
 
 // 0x71002C4048
-s32 MajorAxis2C4048(const Vec3_4D0374* v) {
+s32 MajorAxis2C4048(const Vec3* v) {
     f32 ax = __builtin_fabsf(v->x);
     f32 ay = __builtin_fabsf(v->y);
     f32 az = __builtin_fabsf(v->z);

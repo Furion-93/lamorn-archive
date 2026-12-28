@@ -39,17 +39,17 @@ void SetMixMode(nn::hid::VibrationMixer* mixer, const nn::hid::VibrationMixMode&
 void Connect(nn::hid::VibrationNodeConnection* connection, void* source, void* destination)
     __asm__("_ZN2nn3hid23VibrationNodeConnection7ConnectEPNS0_13VibrationNodeES3_");
 
-extern const u32 kNpadIdsAAB6F8[9] __asm__("g_71013BEFF4");  // 0x71013BEFF4
+extern const u32 kNpadIds[9] __asm__("g_71013BEFF4");  // 0x71013BEFF4
 
-void UpdateSlotAAB89C(InputDevices* self, u32 index, u32* style) __asm__("Fn_7100AAB89C");  // 0x7100AAB89C
+void UpdateSlot(InputDevices* self, u32 index, u32* style) __asm__("Fn_7100AAB89C");  // 0x7100AAB89C
 void FinishHidInit(InputDevices* self) __asm__("Fn_7100182E28");                          // 0x7100182E28
 
-bool InitHidAAB6F8(InputDevices* self) __asm__("fn_7100AAB6F8");
+bool InitHid(InputDevices* self) __asm__("fn_7100AAB6F8");
 // M: equiv EQUAL (100 %/100 % in 5 inputs)
 // 0x7100AAB6F8
-bool InitHidAAB6F8(InputDevices* self) {
+bool InitHid(InputDevices* self) {
     nn::hid::InitializeNpad();
-    nn::hid::SetSupportedNpadIdType(kNpadIdsAAB6F8, 9);
+    nn::hid::SetSupportedNpadIdType(kNpadIds, 9);
     nn::hid::SetSupportedNpadStyleSet({7});
     nn::hid::SetNpadJoyHoldType(nn::hid::NpadJoyHoldType_Horizontal);
     u32* styles = (u32*)self->mUnk283C;
@@ -57,11 +57,11 @@ bool InitHidAAB6F8(InputDevices* self) {
     VibrationNode* nodes = (VibrationNode*)&self->mVibration.m0;
 #pragma clang loop unroll(disable)
     for (u64 i = 0; i < 9; i++) {
-        const u32& id = kNpadIdsAAB6F8[i];
+        const u32& id = kNpadIds[i];
         u32* style = &styles[i];
         *style = nn::hid::GetNpadStyleSet(id).mBits;
         if (*style != 0)
-            UpdateSlotAAB89C(self, i, style);  // cold
+            UpdateSlot(self, i, style);  // cold
         int count = nn::hid::GetVibrationDeviceHandles(&handles[i * 2], 2, id, {4});
 #pragma clang loop unroll(disable)
         for (int j = 0; j < count; j++) {

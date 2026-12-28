@@ -4,18 +4,14 @@
 
 struct LooseDataScope;
 void Fn_7100B691C0(void* out, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7100B691C0");
-u32 Fn_ReadEnumMap7B0090(CInputStream& in) __asm__("_Z17ReadEnumMap7B0090R12CInputStream");
-
-struct Blob32 {
-    u8 mData[32];
-};
+u32 ReadEnumMap7B0090(CInputStream& in) __asm__("_Z17ReadEnumMap7B0090R12CInputStream");
 
 struct PropsB68F28 {
-    u8 mPadUnk00[0x8];
-    Blob32 mUnk08;  // 0x08
-    u32 mUnk28;  // 0x28
-    bool mUnk2C;  // 0x2C
-    bool mUnk2D;  // 0x2D
+    u8 _00[0x8];
+    u8 mUnk08[0x20];        // 0x08
+    u32 mUnk28;             // 0x28
+    bool mIndexIsArgument;  // 0x2C
+    bool mUseGlobalText;    // 0x2D
 };
 
 void ReadPropsB68F28(PropsB68F28* p, CInputStream& in, const LooseDataScope& scope);
@@ -27,14 +23,14 @@ void ReadPropsB68F28(PropsB68F28* p, CInputStream& in, const LooseDataScope& sco
         u32 id = ReadLongHot(in);
         u16 size = ReadShortHot(in);
         switch (id) {
-        case 0x92A5A3A4:
-            p->mUnk2C = ReadBoolHot(in);
+        case 0x92A5A3A4:  // SubtitleStopLink.IndexIsArgument
+            p->mIndexIsArgument = ReadBoolHot(in);
             break;
-        case 0x304F8ADD:
-            p->mUnk2D = ReadBoolHot(in);
+        case 0x304F8ADD:  // SubtitleStopLink.UseGlobalText
+            p->mUseGlobalText = ReadBoolHot(in);
             break;
         case 0x8D987927:
-            p->mUnk28 = Fn_ReadEnumMap7B0090(in);
+            p->mUnk28 = ReadEnumMap7B0090(in);
             break;
         case 0x9582AB4A:
             Fn_7100B691C0(&p->mUnk08, in, scope);

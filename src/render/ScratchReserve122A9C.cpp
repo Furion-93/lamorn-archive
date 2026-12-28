@@ -1,4 +1,5 @@
-// Reserve of a scratch-arena vector of 0x28-byte records copied with memcpy. Names are guesses.
+// Makes room in a vector of a scratch arena, for records of 0x28 bytes. ScratchArena::Alloc is inlined. Names are
+// guesses.
 #include "render/ScratchArena.h"
 #include "main/Module.h"
 #include "util/Opaque.h"
@@ -36,20 +37,20 @@ void ReserveScratchRecords122A9C(ScratchVector<Record122A9C>* vec, u64 cap) {  /
             block = arena->mHead;
         }
         u8* ptr = (u8*)((Opaque(used) + (uintptr_t)block + 7) & ~(uintptr_t)7);  // warm 10
-        arena->mUsed = size - (uintptr_t)block + (uintptr_t)ptr;  // warm 10
+        arena->SetUsedTo(block, ptr, size);  // warm 10
         data = (Record122A9C*)ptr;  // warm 10
     }
     if (vec->mCount != 0) {
-        Record122A9C* src = vec->mData;
-        u64 n = Opaque<u64>(sizeof(Record122A9C));
-        Record122A9C* dst = Opaque(data);
-        s64 left = vec->mCount * (s32)sizeof(Record122A9C);
+        Record122A9C* from = vec->mData;
+        u64 recordSize = Opaque<u64>(sizeof(Record122A9C));
+        Record122A9C* to = Opaque(data);
+        s64 numBytes = vec->mCount * (s32)sizeof(Record122A9C);
 #pragma nounroll
         do {
-            CopyBytes(dst, src, n);
-            ++src;
-            ++dst;
-        } while ((left -= sizeof(Record122A9C)) != 0);
+            CopyBytes(to, from, recordSize);
+            ++from;
+            ++to;
+        } while ((numBytes -= sizeof(Record122A9C)) != 0);
     }
     vec->mData = data;
     vec->mCapacity = (s32)cap;

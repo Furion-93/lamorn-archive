@@ -2,10 +2,10 @@
 // Names are guesses.
 #include "types.h"
 
-struct IdPair5989FC;
-struct Tuning621B7C;
-void InitIdPair5989FC(IdPair5989FC* p);  // 0x71005989FC
-void InitTuning621B7C(Tuning621B7C* t);  // 0x7100621B7C
+struct IdPair;
+struct Tuning;
+void InitIdPair(IdPair* p) __asm__("_Z16InitIdPair5989FCP12IdPair5989FC");  // 0x71005989FC
+void InitTuning(Tuning* t) __asm__("_Z16InitTuning621B7CP12Tuning621B7C");  // 0x7100621B7C
 
 extern u8 g_71017EE3C8[] __asm__("g_71017EE3C8");  // 0x71017EE3C8, vtable
 
@@ -34,11 +34,11 @@ struct TuningOwner621B10 {
 // 0x7100621B10
 TuningOwner621B10::TuningOwner621B10() {
     mVtbl = g_71017EE3C8;
-    InitIdPair5989FC((IdPair5989FC*)mIds);
+    InitIdPair((IdPair*)mIds);
     m34 = 0.0f;
     m38 = 2.0f;
     m3C = 0.0f;
-    InitTuning621B7C((Tuning621B7C*)mTuning);
+    InitTuning((Tuning*)mTuning);
     m60 = 0.0f;
     m64 = 0.0f;
     m68 = 1.0f;

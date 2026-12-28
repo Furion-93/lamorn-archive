@@ -8,7 +8,7 @@ struct EmptyName {
     u64 mLength;       // 0x08
 };
 
-struct NamedIds6FE498 {
+struct NamedIds {
     EmptyName mNameA;  // 0x00
     u64 mUnk10;        // 0x10
     DefaultId20 mId;   // 0x18
@@ -18,10 +18,10 @@ struct NamedIds6FE498 {
     u32 mUnk48;        // 0x48
 };
 
-void InitNamedIds6FE498(NamedIds6FE498* p);  // 0x71006FE498
+void InitNamedIds(NamedIds* p) __asm__("_Z18InitNamedIds6FE498P14NamedIds6FE498");  // 0x71006FE498
 
 // 0x71006FE498
-void InitNamedIds6FE498(NamedIds6FE498* p) {
+void InitNamedIds(NamedIds* p) {
     p->mNameA.mStr = kEmptyName13A57F2;
     p->mNameA.mLength = 0;
     p->mUnk10 = 0;

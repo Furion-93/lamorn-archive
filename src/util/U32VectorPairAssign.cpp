@@ -7,7 +7,47 @@ struct U32HeapVector {
     u32 mCapacity;  // 0x04
     u32* mData;     // 0x08
 
+    void Assign(const U32HeapVector& other);
 };
+
+// profile: _ZN13U32HeapVector6AssignERKS_
+[[gnu::always_inline]] inline void U32HeapVector::Assign(const U32HeapVector& other) {
+    mCount = 0;
+    u32 n = other.mCount;
+    if (n == 0) {
+        if (mData)
+            HeapFree(mData);  // cold
+        mCount = 0;
+        mCapacity = 0;
+        mData = nullptr;
+        return;
+    }
+    u32* dst;
+    if (mCapacity < n) {
+        u32* data = (u32*)operator new[]((s64)(s32)n * sizeof(u32), "NA(0)", nullptr);  // cold
+        u32* old = mData;  // cold
+        if (mCount != 0) {  // cold
+            u32* d = data;  // cold
+            for (s64 i = (s64)(s32)mCount * 4; i != 0; i -= 4)  // cold
+                *d++ = *old++;  // cold
+            old = mData;  // cold
+        }
+        HeapFree(old);  // cold
+        mData = data;  // cold
+        mCapacity = n;  // cold
+        if (other.mCount == 0) {  // cold
+            mCount = 0;  // cold
+            return;  // cold
+        }
+        dst = data;  // cold
+    } else {
+        dst = mData;
+    }
+#pragma nounroll
+    for (const u32 *src = other.mData, *end = other.mData + (s32)other.mCount; src != end;)
+        *dst++ = *src++;
+    mCount = other.mCount;
+}
 
 struct U32HeapVectorPair {
     U32HeapVector mFirst;   // 0x00
@@ -17,84 +57,10 @@ struct U32HeapVectorPair {
 };
 
 // 0x71000265CC
-U32HeapVectorPair& U32HeapVectorPair::operator=(const U32HeapVectorPair& other) {
+U32HeapVectorPair& U32HeapVectorPair::operator=(const U32HeapVectorPair& other) {  // hot
     if (this == &other)
         return *this;
-    {
-        mFirst.mCount = 0;
-        u32 n = other.mFirst.mCount;
-        if (n == 0) {
-            if (mFirst.mData)
-                HeapFree(mFirst.mData);  // cold
-            mFirst.mCount = 0;
-            mFirst.mCapacity = 0;
-            mFirst.mData = nullptr;
-            goto done_mFirst;
-        }
-        u32* dst;
-        if (mFirst.mCapacity < n) {
-            u32* data = (u32*)operator new[]((s64)(s32)n * sizeof(u32), "NA(0)", nullptr);  // cold
-            u32* old = mFirst.mData;  // cold
-            if (mFirst.mCount != 0) {  // cold
-                u32* d = data;  // cold
-                for (s64 i = (s64)(s32)mFirst.mCount * 4; i != 0; i -= 4)  // cold
-                    *d++ = *old++;  // cold
-                old = mFirst.mData;  // cold
-            }
-            HeapFree(old);  // cold
-            mFirst.mData = data;  // cold
-            mFirst.mCapacity = n;  // cold
-            if (other.mFirst.mCount == 0) {  // cold
-                mFirst.mCount = 0;  // cold
-                goto done_mFirst;  // cold
-            }
-            dst = data;  // cold
-        } else {
-            dst = mFirst.mData;
-        }
-        #pragma nounroll
-        for (const u32 *src = other.mFirst.mData, *end = other.mFirst.mData + (s32)other.mFirst.mCount; src != end;)
-            *dst++ = *src++;
-        mFirst.mCount = other.mFirst.mCount;
-    }
-    done_mFirst:
-    {
-        mSecond.mCount = 0;
-        u32 n = other.mSecond.mCount;
-        if (n == 0) {
-            if (mSecond.mData)
-                HeapFree(mSecond.mData);  // cold
-            mSecond.mCount = 0;
-            mSecond.mCapacity = 0;
-            mSecond.mData = nullptr;
-            goto done_mSecond;
-        }
-        u32* dst;
-        if (mSecond.mCapacity < n) {
-            u32* data = (u32*)operator new[]((s64)(s32)n * sizeof(u32), "NA(0)", nullptr);  // cold
-            u32* old = mSecond.mData;  // cold
-            if (mSecond.mCount != 0) {  // cold
-                u32* d = data;  // cold
-                for (s64 i = (s64)(s32)mSecond.mCount * 4; i != 0; i -= 4)  // cold
-                    *d++ = *old++;  // cold
-                old = mSecond.mData;  // cold
-            }
-            HeapFree(old);  // cold
-            mSecond.mData = data;  // cold
-            mSecond.mCapacity = n;  // cold
-            if (other.mSecond.mCount == 0) {  // cold
-                mSecond.mCount = 0;  // cold
-                goto done_mSecond;  // cold
-            }
-            dst = data;  // cold
-        } else {
-            dst = mSecond.mData;
-        }
-        #pragma nounroll
-        for (const u32 *src = other.mSecond.mData, *end = other.mSecond.mData + (s32)other.mSecond.mCount; src != end;)
-            *dst++ = *src++;
-        mSecond.mCount = other.mSecond.mCount;
-    }
-    done_mSecond:
+    mFirst.Assign(other.mFirst);
+    mSecond.Assign(other.mSecond);
     return *this;
 }

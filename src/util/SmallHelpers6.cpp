@@ -8,7 +8,7 @@ struct Vec3_12B76BC {
     f32 x, y, z;
 };
 
-struct Target12B76BC {
+struct Target {
     u8 unk00[0x84];
     Vec3_12B76BC mPos;  // 0x84
 };
@@ -21,20 +21,20 @@ struct Obj12B76BC {
     s32 mSub;    // 0x1C
 };
 
-Vec3_12B76BC PosByCurve12B7758(Obj12B76BC* self, Target12B76BC* target, void* a, void* b, f32 t)
+Vec3_12B76BC PosByCurve(Obj12B76BC* self, Target* target, void* a, void* b, f32 t)
     __asm__("Fn_71012B7758");
-void* PickBase12B7874(Obj12B76BC* self) __asm__("Fn_71012B7874");
-Vec3_12B76BC PosFrom12B78C0(Obj12B76BC* self, void* b, void* base, f32 t) __asm__("Fn_71012B78C0");
+void* PickBase(Obj12B76BC* self) __asm__("Fn_71012B7874");
+Vec3_12B76BC PosFrom(Obj12B76BC* self, void* b, void* base, f32 t) __asm__("Fn_71012B78C0");
 
-Vec3_12B76BC GetPos12B76BC(Obj12B76BC* self, Target12B76BC* target, void* a, void* b, f32 t)
+Vec3_12B76BC GetPos12B76BC(Obj12B76BC* self, Target* target, void* a, void* b, f32 t)
     __asm__("Fn_71012B76BC");
 
 // 0x71012B76BC
-[[gnu::cold]] Vec3_12B76BC GetPos12B76BC(Obj12B76BC* self, Target12B76BC* target, void* a, void* b, f32 t) {  // hot 1
+[[gnu::cold]] Vec3_12B76BC GetPos12B76BC(Obj12B76BC* self, Target* target, void* a, void* b, f32 t) {  // hot 1
     void* base;
     switch (self->mMode) {
     case 1:
-        return PosByCurve12B7758(self, target, a, b, t);
+        return PosByCurve(self, target, a, b, t);
     case 3:
         if (self->mSub == 3) {
             base = self->mOwner + 0xB0;
@@ -42,12 +42,12 @@ Vec3_12B76BC GetPos12B76BC(Obj12B76BC* self, Target12B76BC* target, void* a, voi
         }
         [[fallthrough]];
     case 2:
-        base = PickBase12B7874(self);
+        base = PickBase(self);
         break;
     default:
         return target->mPos;
     }
-    return PosFrom12B78C0(self, b, base, t);
+    return PosFrom(self, b, base, t);
 }
 
 // ---- the position of the object a handle names, if it is still alive and of the right kind
@@ -57,30 +57,30 @@ struct Floats3f {
 struct Obj1291450;
 Floats3f Init1291450(Obj1291450* self, u8* a1);  // 0x7101291450
 
-struct Shape1291054 {
+struct Shape {
     u8 unk00[0x38];
     u8* mData;  // 0x38, position at +0x3C
 };
-struct Entity1291054 {
+struct Entity {
     u8 unk00[0x18];
-    u32 mHandle;           // 0x18
-    u8 mFlags;             // 0x1C
+    u32 mHandle;    // 0x18
+    u8 mFlags;      // 0x1C
     u8 unk1D[3];
-    Shape1291054* mShape;  // 0x20
+    Shape* mShape;  // 0x20
 };
-struct Slot1291054 {
-    Entity1291054* mEntity;
+struct Slot {
+    Entity* mEntity;
     u64 unk08;
 };
-struct Settings1291054 {
+struct Settings {
     u8 unk00[0x19];
     bool mTransform;  // 0x19
 };
 struct Obj1291054 {
     u8 unk00[0x30];
-    Settings1291054* mSettings;  // 0x30
+    Settings* mSettings;  // 0x30
     u8 unk38[0x48];
-    u32 mHandle;                 // 0x80
+    u32 mHandle;          // 0x80
 };
 
 Floats3f GetPos1291054(Obj1291054* self, u8* world) __asm__("Fn_7101291054");
@@ -89,10 +89,10 @@ Floats3f GetPos1291054(Obj1291054* self, u8* world) __asm__("Fn_7101291054");
 Floats3f GetPos1291054(Obj1291054* self, u8* world) {
     u32 handle = self->mHandle;
     if (handle != 0xFFFFFFFF) {
-        Slot1291054* slots = (Slot1291054*)(world + 0x570160);
-        Entity1291054* e = slots[handle & 0x1FFFF].mEntity;
+        Slot* slots = (Slot*)(world + 0x570160);
+        Entity* e = slots[handle & 0x1FFFF].mEntity;
         if (e && e->mHandle == handle && (e->mFlags & 6) == 2) {
-            Shape1291054* shape = e->mShape;
+            Shape* shape = e->mShape;
             if (!shape)
                 return Floats3f{0.0f, 0.0f, 0.0f};
             u8* data = shape->mData;
@@ -105,11 +105,11 @@ Floats3f GetPos1291054(Obj1291054* self, u8* world) {
 }
 
 // ---- a copy of the stats as they were, then capture new ones (like Fn_7100E7D840)
-struct SnapshotsE7B338;
-void CaptureE7B338(SnapshotsE7B338* s, u8 mask) __asm__("_ZN15SnapshotsE7B3DC7CaptureEh");
-void MemcpyE7B338(void* dst, void* src, u64 n) __asm__("memcpy");  // not the builtin prototype: stays a call
+struct Snapshots;
+void Capture(Snapshots* s, u8 mask) __asm__("_ZN15SnapshotsE7B3DC7CaptureEh");
+void Memcpy(void* dst, void* src, u64 n) __asm__("memcpy");  // not the builtin prototype: stays a call
 
-struct StatsE7B338 {
+struct Stats {
     u64 unk00[2];
     u64 mFree;    // 0x10
     u64 mUsed;    // 0x18
@@ -129,16 +129,16 @@ struct ObjE7B338 {
     u8 unk50[0x10];
     u64 mCountA;   // 0x60
     u64 mCountB;   // 0x68
-    StatsE7B338 mStats;  // 0x70
+    Stats mStats;  // 0x70
 };
 
-StatsE7B338 GetStatsE7B338(ObjE7B338* self, u8 mask) __asm__("Fn_7100E7B338");
+Stats GetStats(ObjE7B338* self, u8 mask) __asm__("Fn_7100E7B338");
 
 // 0x7100E7B338
-StatsE7B338 GetStatsE7B338(ObjE7B338* self, u8 mask) {
-    StatsE7B338 r;
-    MemcpyE7B338(&r, &self->mStats, sizeof(r));
-    CaptureE7B338((SnapshotsE7B338*)&self->mStats, mask);
+Stats GetStats(ObjE7B338* self, u8 mask) {
+    Stats r;
+    Memcpy(&r, &self->mStats, sizeof(r));
+    Capture((Snapshots*)&self->mStats, mask);
     if (mask & 8) {
         u64 size = self->mCapEnd - self->mCapBegin;
         r.mFree = size < 8 ? 0 : size - 8;
@@ -169,11 +169,12 @@ struct PodElemArray {
     s32 mCapacity;
     PodElem<Size>* mData;
 };
-void ReservePodElems0CA358(PodElemArray<2>* a, u64 count);  // 0x71000CA358
+void ReservePodElems(PodElemArray<2>* a, u64 count)
+    __asm__("_Z21ReservePodElems0CA358P12PodElemArrayILm2EEm");  // 0x71000CA358
 s32 RandomRangeI(u32* seed, s32 lo, s32 hi);                 // 0x710049BE7C
-void SetSeed11AA5D8(u32* seed, u32 value) __asm__("Fn_710066B314");
+void SetSeed(u32* seed, u32 value) __asm__("Fn_710066B314");
 
-struct Noise11AA5D8 {
+struct Noise {
     s32 mTotal;                   // 0x00
     s32 mAmplitude;               // 0x04, 2.14 fixed point
     bool mReady;                  // 0x08
@@ -181,19 +182,19 @@ struct Noise11AA5D8 {
     PodElemArray<2> mValues;      // 0x10
 };
 
-void InitNoise11AA5D8(Noise11AA5D8* self, f32 period, f32 amplitude) __asm__("Fn_71011AA5D8");
+void InitNoise(Noise* self, f32 period, f32 amplitude) __asm__("Fn_71011AA5D8");
 
 // 0x71011AA5D8
-void InitNoise11AA5D8(Noise11AA5D8* self, f32 period, f32 amplitude) {
+void InitNoise(Noise* self, f32 period, f32 amplitude) {
     self->mAmplitude = (s32)(amplitude * 0.5f * 16384.0f);
     s32 count = self->mTotal / (s32)period;
     if (self->mValues.mCount != count) {
         if ((u32)self->mValues.mCount < (u32)count)
-            ReservePodElems0CA358(&self->mValues, (s64)count);
+            ReservePodElems(&self->mValues, (s64)count);
         self->mValues.mCount = count;
     }
     u32 seed;
-    SetSeed11AA5D8(&seed, 0x845FED);
+    SetSeed(&seed, 0x845FED);
     s16* v = (s16*)self->mValues.mData;
     s16* end = v + self->mValues.mCount;
     for (; v != end; v++)
@@ -204,42 +205,42 @@ void InitNoise11AA5D8(Noise11AA5D8* self, f32 period, f32 amplitude) {
 // ---- erase every element of an equal range (the range is walked once first, like std::distance)
 #include "util/RBTree.h"
 
-struct Iter802884 {
+struct Iter {
     RBNode* mNode;
     RBTreeAnchor* mTree;
 
-    bool operator==(const Iter802884& o) const { return mNode == o.mNode && mTree == o.mTree; }
-    bool operator!=(const Iter802884& o) const { return !(*this == o); }
-    Iter802884& operator++() {
+    bool operator==(const Iter& o) const { return mNode == o.mNode && mTree == o.mTree; }
+    bool operator!=(const Iter& o) const { return !(*this == o); }
+    Iter& operator++() {
         mNode = RBTreeNext(mTree, mNode);
         return *this;
     }
 };
-struct Range802884 {
-    Iter802884 mFirst;
-    Iter802884 mLast;
+struct Range {
+    Iter mFirst;
+    Iter mLast;
 };
-struct Map802884;
-Range802884 EqualRange80292C(Map802884* self) __asm__("Fn_710080292C");
-void Erase802994(Map802884* self, Iter802884 it) __asm__("Fn_7100802994");
+struct Map;
+Range EqualRange(Map* self) __asm__("Fn_710080292C");
+void Erase(Map* self, Iter it) __asm__("Fn_7100802994");
 
-void EraseRange802884(Map802884* self) __asm__("Fn_7100802884");
+void EraseRange(Map* self) __asm__("Fn_7100802884");
 
 // 0x7100802884
-void EraseRange802884(Map802884* self) {
-    Range802884 r = EqualRange80292C(self);
-    Iter802884 first = r.mFirst;
-    Iter802884 last = r.mLast;
+void EraseRange(Map* self) {
+    Range r = EqualRange(self);
+    Iter first = r.mFirst;
+    Iter last = r.mLast;
     if (first == last)
         return;
     u64 n = 0;
-    for (Iter802884 it = first; it != last; ++it)
+    for (Iter it = first; it != last; ++it)
         n++;
     (void)n;
     while (first != last) {
-        Iter802884 next = first;
+        Iter next = first;
         ++next;
-        Erase802994(self, first);
+        Erase(self, first);
         first = next;
     }
 }
@@ -248,14 +249,14 @@ void EraseRange802884(Map802884* self) {
 struct Vec3_B4D8E8 {
     f32 x, y, z;
 };
-struct Mtx34_B4D8E8 {
+struct Mtx34 {
     f32 m[3][4];
 };
 
-Vec3_B4D8E8 GetAxisB4D8E8(const Mtx34_B4D8E8* mtx, s32 axis) __asm__("Fn_7100B4D8E8");
+Vec3_B4D8E8 GetAxis(const Mtx34* mtx, s32 axis) __asm__("Fn_7100B4D8E8");
 
 // 0x7100B4D8E8
-Vec3_B4D8E8 GetAxisB4D8E8(const Mtx34_B4D8E8* mtx, s32 axis) {
+Vec3_B4D8E8 GetAxis(const Mtx34* mtx, s32 axis) {
     switch (axis) {
     case 0:
         return Vec3_B4D8E8{mtx->m[0][2], mtx->m[1][2], mtx->m[2][2]};  // warm 1
@@ -280,43 +281,43 @@ void AcquireWriteLock(ReaderWriterLockType* lock);
 void ReleaseWriteLock(ReaderWriterLockType* lock);
 }  // namespace nn::os
 
-struct HandleList9491EC {
+struct HandleList {
     u8 unk00[0x68];
 };
-struct HandleSet9491EC {
+struct HandleSet {
     u8 unk00[0x18];
 };
-void* TakeIf9491EC(HandleList9491EC* list, bool (*pred)(void* item, const u64* key), const u64* key)
+void* TakeIf(HandleList* list, bool (*pred)(void* item, const u64* key), const u64* key)
     __asm__("Fn_71008EFBA8");
-bool HandleEquals9491EC(void* item, const u64* key) __asm__("Fn_7100E76A6C");
-void PushBack9491EC(HandleList9491EC* channel, void* node) __asm__("_ZN11FreeChannel8PushBackEP8FreeNode");
-void* FindPending9491EC(HandleSet9491EC* set, u64 handle) __asm__("Fn_7100E76610");
-void AddFree9491EC(HandleSet9491EC* set, void* node) __asm__("Fn_7100544BF8");
+bool HandleEquals(void* item, const u64* key) __asm__("Fn_7100E76A6C");
+void PushBack(HandleList* channel, void* node) __asm__("_ZN11FreeChannel8PushBackEP8FreeNode");
+void* FindPending(HandleSet* set, u64 handle) __asm__("Fn_7100E76610");
+void AddFree(HandleSet* set, void* node) __asm__("Fn_7100544BF8");
 
-struct HandleTable9491EC {
+struct HandleTable {
     u8 unk000[0xE0];
-    HandleList9491EC mFree[11];     // 0x0E0
-    HandleList9491EC mUsed[11];     // 0x558
-    HandleSet9491EC mFreeSets[11];  // 0x9D0
-    HandleSet9491EC mPending[11];   // 0xAD8
+    HandleList mFree[11];     // 0x0E0
+    HandleList mUsed[11];     // 0x558
+    HandleSet mFreeSets[11];  // 0x9D0
+    HandleSet mPending[11];   // 0xAD8
     u8 unkBE0[0x120];
-    u8 mLock[0x20];                 // 0xD00
+    u8 mLock[0x20];           // 0xD00
 };
 
-void ReleaseHandle9491EC(HandleTable9491EC* table, u64 handle) __asm__("Fn_71009491EC");
+void ReleaseHandle(HandleTable* table, u64 handle) __asm__("Fn_71009491EC");
 
 // Status M: equiv INCONCLUSIVE 73 / 73 % (eqbatch, big budget, weak notes only); mutations: different 4 (33.3 %), inconclusive 8 (66.7 %).
 // 0x71009491EC
-void ReleaseHandle9491EC(HandleTable9491EC* table, u64 handle) {
+void ReleaseHandle(HandleTable* table, u64 handle) {
     nn::os::ReaderWriterLockType* lock = (nn::os::ReaderWriterLockType*)table->mLock;
     nn::os::AcquireWriteLock(lock);
     u64 type = (u8)(handle >> 32);
     if ((u32)type <= 10) {
         u64 key = handle;
-        if (void* node = TakeIf9491EC(&table->mUsed[type], HandleEquals9491EC, &key)) {
-            PushBack9491EC(&table->mFree[type], node);
-        } else if (void* pending = FindPending9491EC(&table->mPending[type], handle)) {  // cold
-            AddFree9491EC(&table->mFreeSets[type], pending);  // cold
+        if (void* node = TakeIf(&table->mUsed[type], HandleEquals, &key)) {
+            PushBack(&table->mFree[type], node);
+        } else if (void* pending = FindPending(&table->mPending[type], handle)) {  // cold
+            AddFree(&table->mFreeSets[type], pending);  // cold
         }
     }
     nn::os::ReleaseWriteLock(lock);
@@ -325,10 +326,10 @@ void ReleaseHandle9491EC(HandleTable9491EC* table, u64 handle) {
 // ---- CurvePoints::Evaluate out of line
 #include "audio/Curve.h"
 
-f32 EvaluatePointsDD1CA0(const CurvePoints* curve, f32 x) __asm__("Fn_7100DD1CA0");
+f32 EvaluatePoints(const CurvePoints* curve, f32 x) __asm__("Fn_7100DD1CA0");
 
 // 0x7100DD1CA0
-f32 EvaluatePointsDD1CA0(const CurvePoints* curve, f32 x) {
+f32 EvaluatePoints(const CurvePoints* curve, f32 x) {
     s32 n = curve->mCount;
     if (n >= 2) {
         const f32(*items)[2] = curve->mItems;

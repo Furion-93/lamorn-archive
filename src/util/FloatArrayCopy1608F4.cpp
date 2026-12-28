@@ -34,14 +34,14 @@ FloatArray1608F4::FloatArray1608F4(const FloatArray1608F4& o) {
 }
 
 // --- the same for 12-byte elements
-struct Vec3_41D078 {
+struct Vec3 {
     f32 x, y, z;
 };
 
 struct Vec3Array41D078 {
     s32 mSize;          // 0x00
     s32 mCapacity;      // 0x04
-    Vec3_41D078* mData;  // 0x08
+    Vec3* mData;  // 0x08
 
     Vec3Array41D078(const Vec3Array41D078& o);  // 0x710041D078
 };
@@ -56,12 +56,12 @@ Vec3Array41D078::Vec3Array41D078(const Vec3Array41D078& o) {
     if (o.mSize == 0)  // count 1000
         if (o.mCapacity == 0)  // count 1000
             return;
-    Vec3_41D078* data =
-        cap ? static_cast<Vec3_41D078*>(operator new[](cap * sizeof(Vec3_41D078), "NA(0)", nullptr)) : nullptr;  // hot
+    Vec3* data =
+        cap ? static_cast<Vec3*>(operator new[](cap * sizeof(Vec3), "NA(0)", nullptr)) : nullptr;  // hot
     mData = data;
     s32 size = mSize;
     if (size) {
-        const Vec3_41D078* src = o.mData;
+        const Vec3* src = o.mData;
         s64 n = size;
 #pragma nounroll
         do {

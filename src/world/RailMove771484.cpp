@@ -3,13 +3,14 @@
 // starts here aims the 0xA60A6693 entity along the track's first step; the direction left when stopped
 // is the step from the old placement (or the placement's backward axis). Mode 1 moves: a running timer
 // moves the 0xA60A6693 entity on by the track's speed (unless one of the conditions at +0x578 says no)
-// and a configured check (+0x30 +0x21E) asks the 0xD0368513 system for the owner. Mode 2 stops. Every
+// and when configured (+0x30 +0x21E) it is checked whether it is still on the navigation mesh. Mode 2 stops. Every
 // mode ends with the owner's update (one of two variants). Names are guesses.
 // Status M: hand-made states (tools/synth/RailMove771484.py, equiv --real --no-step-in --native with the three
 // GetTypeId functions): REAL-EQUAL at 98 % / 96 % in 96 states; every executed one of 24 mutations is caught.
 #include "game/EntityWorld.h"
 #include "audio/AudioVec.h"
 #include "util/Product.h"
+#include "world/Navigator.h"
 
 void* CopyBytes(void* dst, const void* src, size_t n) __asm__("Fn_710138EDC0");
 extern const u8 kIdentity[0x30] __asm__("g_71013C0168");  // the identity Matrix34
@@ -45,8 +46,9 @@ struct Rail {
     s32 mState;  // 0xCF8
 };
 Rail* FindRail(void* params, EntityWorld* world) __asm__("Fn_7100771D14");
-s32 Query(void* sys, void* item, const AudioVec3* pos, u32* out, void* list, u32 a5, u32 a6,
-          f32 f) __asm__("Fn_710019FB2C");
+// 0 when a place is on the mesh
+s32 CheckPlaceOnMesh(Navigator* navigator, NavMesh* mesh, const AudioVec3* pos, u32* out,
+                     const u8* accessFlags, u32 unk0, u32 unk1, f32 range) __asm__("Fn_710019FB2C");  // 0x710019FB2C
 
 struct Placement {
     f32 m[3][4];          // 0x00, columns 0..2 and the translation in m[i][3]
@@ -89,23 +91,6 @@ struct Condition {
     u64 mUnk18;
 };
 
-// the system the 0xD0368513 entity keeps (+0xA8)
-struct Item {
-    u8 _00[0x23624];
-    u32 mId;  // 0x23624
-};
-struct ItemList {
-    s32 mCount;
-    Item** mItems;
-};
-struct System {
-    ItemList* mItems;  // 0x00
-    u8 _08[8];
-    u32 mId;  // 0x10
-    u8 _14[0xBF0 - 0x14];
-    u8 mList[1];  // 0xBF0
-};
-
 struct Mover {
     u8 _00[0x20];
     Params* mParams;  // 0x20
@@ -116,7 +101,7 @@ struct Mover {
     u8 _8C[4];
     u32 mMoved;  // 0x90, 0xA60A6693
     u8 _94[0xA0 - 0x94];
-    u32 mSystem;  // 0xA0, 0xD0368513
+    u32 mMovement;  // 0xA0, 0xD0368513
     u8 _A4[0xC0 - 0xA4];
     u8 mMotion[0x570 - 0xC0];  // 0xC0
     s32 mConditionCount;       // 0x570
@@ -189,24 +174,18 @@ struct Owner {
     }
 }
 
-// asks the system for its current item at the place of the mover; without a no, bit 0 of the owner's flags is set
+// while the mover is on the navigation mesh, bit 0 of the owner's flags stays as it is, else it is set
 [[gnu::always_inline]] inline void CheckPlace(Mover* self, EntityWorld* world, Owner* owner) {
-    EntityBase* entity = FindTypedEntityOnce(world, self->mSystem, 0xD0368513);
-    if (!entity)
+    MovementComponent* movement = (MovementComponent*)FindTypedEntityOnce(world, self->mMovement, 0xD0368513);
+    if (!movement)
         return;
     AudioVec3 pos = self->mParams->mPlacement->mPosition;
     u32 out = 0;
-    System* system = *(System**)((u8*)entity + 0xA8);
-    u32 id = system->mId;
-    if (id != 0xFFFFFFFF) {
-        ItemList* list = system->mItems;
-        for (s32 i = 0; i < list->mCount; i++) {
-            Item* item = list->mItems[i];
-            if (item->mId != id)
-                continue;
-            if (!Query(system, item, &pos, &out, system->mList, 1, 0, 0.0f))
+    Navigator* navigator = movement->mNavigator;
+    if (navigator->mMeshId != kNoNavMesh) {
+        if (NavMesh* mesh = navigator->mMeshes->FindInline(navigator->mMeshId)) {
+            if (!CheckPlaceOnMesh(navigator, mesh, &pos, &out, navigator->mAccessFlags, 1, 0, 0.0f))
                 return;
-            break;
         }
     }
     owner->mFlags = (owner->mFlags & 0xFC) | 1;
@@ -262,7 +241,7 @@ struct Owner {
 
 [[gnu::always_inline]] inline void Stop(Mover* self, EntityWorld* world, Owner* owner) {
     self->mUnk718 = 0xFF;
-    self->mUnk664 = *(f32*)(*(u8**)((u8*)world + 0x6F0268) + 0xA4);
+    self->mUnk664 = *(f32*)((u8*)world->mPlayer + 0xA4);
     u32 flags = self->mOwnerFlags;
     u8 now = owner->mFlags;
     if (flags != ((now | now >> 2) & 3))

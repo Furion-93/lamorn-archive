@@ -354,9 +354,11 @@ bool TakeSticks() { return gSticks.exchange(false); }
 static std::atomic<bool> gStickPress{false};
 static std::atomic<int64_t> gOffered{-1000};
 static std::atomic<int64_t> gCloseAt{0};
+static std::atomic<int> gCloseWith{NpadButton_Minus};
 void OfferPress() { gOffered = Ms(); }
 bool TakePress() { return gStickPress.exchange(false); }
-void CloseMap() { gCloseAt = Ms(); }
+void PressForGame(int button) { gCloseWith = button, gCloseAt = Ms(); }
+void CloseMap() { PressForGame(NpadButton_Minus); }
 
 static std::atomic<int> gUpDown{0};
 void Gave(uint64_t buttons, int32_t leftY) {
@@ -388,11 +390,11 @@ uint64_t Filter(uint64_t buttons, bool* blocked) {
         *blocked = gCapture >= 0 || gRelease;
         if (*blocked) return 0;
     }
-    // after the window's last press was let go, and until then nothing: "-" goes down once, long enough for a slow image
+    // after the window's last press was let go, and until then nothing: the button goes down once, long enough for a slow image
     if (const int64_t at = gCloseAt; at) {
         static int64_t down = 0;
         if (down < at) down = now;
-        if (now - down < 300) return Bit(NpadButton_Minus);
+        if (now - down < 300) return Bit(gCloseWith);
         gCloseAt = 0;
         return 0;
     }

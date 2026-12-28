@@ -10,7 +10,7 @@
 
 extern const Matrix34 kIdentityMatrix34;  // 0x71013C0168
 
-struct ShapeEntity1310980 : EntityBase {
+struct ShapeEntity : EntityBase {
     u8 mPad144[0x190 - 0x144];
     s32 mNumMatrices;     // 0x190
     u8 mPad194[0x1B8 - 0x194];
@@ -19,23 +19,23 @@ struct ShapeEntity1310980 : EntityBase {
     u16* mPoints;         // 0x1C8
 };
 
-struct AnchorConfig1310980 {
+struct AnchorConfig {
     u8 mPad0[0x3C];
     f32 mPos[3];  // 0x3C
 };
 
-struct AnchorPart1310980 {
+struct AnchorPart {
     u8 mPad0[0x38];
-    AnchorConfig1310980* mConfig;  // 0x38
+    AnchorConfig* mConfig;  // 0x38
 };
 
-struct Params1310980 {
+struct Params {
     u8 mPad0[0x3DC];
     f32 mMode;    // 0x3DC, passed on as an integer
     f32 mRadius;  // 0x3E0
 };
 
-struct Owner1310980 {
+struct Owner {
     u8 mPad0[0xC0];
     u32 mShape;     // 0xC0
     u32 mReceiver;  // 0xC4
@@ -43,20 +43,20 @@ struct Owner1310980 {
     u32 mMask;      // 0xD0
 };
 
-struct PointBatch1310980 {
+struct PointBatch {
     s32 mCount;
     u16 mPoints[100];
 };
 
-void SendPoints1310980(EntityBase* receiver, EntityWorld* world, u32* anchor, Params1310980* params,
-                       PointBatch1310980* batch, s32 mode) __asm__("_Z10Init7211B8P9Obj7211B8mPhmS1_mf");
+void SendPoints(EntityBase* receiver, EntityWorld* world, u32* anchor, Params* params,
+                PointBatch* batch, s32 mode) __asm__("_Z10Init7211B8P9Obj7211B8mPhmS1_mf");
 
-void CollectNearPoints1310980(Owner1310980* self, EntityWorld* world, u32* anchor, Params1310980* params)
+void CollectNearPoints(Owner* self, EntityWorld* world, u32* anchor, Params* params)
     __asm__("fn_7101310980");
 
 // 0x7101310980
-void CollectNearPoints1310980(Owner1310980* self, EntityWorld* world, u32* anchor, Params1310980* params) {
-    auto* shape = (ShapeEntity1310980*)FindTypedEntityOnce(world, self->mShape, 0x7240E1B9);
+void CollectNearPoints(Owner* self, EntityWorld* world, u32* anchor, Params* params) {
+    auto* shape = (ShapeEntity*)FindTypedEntityOnce(world, self->mShape, 0x7240E1B9);
     EntityBase* receiver = FindTypedEntityOnce(world, self->mReceiver, 0x3E653482);
     EntityBase* mask = FindTypedEntityOnce(world, self->mMask, 0xA45DBE95);
     if (!shape || !receiver)
@@ -67,11 +67,11 @@ void CollectNearPoints1310980(Owner1310980* self, EntityWorld* world, u32* ancho
     EntityBase* a = FindAliveEntity(world, handle);
     if (!a)
         return;
-    AnchorPart1310980* part = *(AnchorPart1310980**)((u8*)a + 0x20);
+    AnchorPart* part = (AnchorPart*)a->mParams;
     if (!part)
         return;
-    AnchorConfig1310980* cfg = part->mConfig;
-    PointBatch1310980 batch;
+    AnchorConfig* cfg = part->mConfig;
+    PointBatch batch;
     batch.mCount = 0;
     f32 radius = params->mRadius;
     f32 modeF = params->mMode;
@@ -93,11 +93,11 @@ void CollectNearPoints1310980(Owner1310980* self, EntityWorld* world, u32* ancho
         if (dx * dx + dy * dy + dz * dz <= r2) {
             batch.mPoints[batch.mCount] = p;
             if (++batch.mCount == 100) {
-                SendPoints1310980(receiver, world, anchor, params, &batch, mode);
+                SendPoints(receiver, world, anchor, params, &batch, mode);
                 batch.mCount = 0;
             }
         }
     }
     if (batch.mCount)
-        SendPoints1310980(receiver, world, anchor, params, &batch, mode);
+        SendPoints(receiver, world, anchor, params, &batch, mode);
 }

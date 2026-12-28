@@ -8,17 +8,17 @@
 
 inline void* operator new(size_t, void* p) noexcept { return p; }
 
-struct IdCallback5F59D8 {
+struct IdCallback {
     u32 mId;
     StoredCallback<void()> mCallback;  // 0x08
 
-    IdCallback5F59D8(const IdCallback5F59D8& o) : mId(o.mId), mCallback(o.mCallback) {}
+    IdCallback(const IdCallback& o) : mId(o.mId), mCallback(o.mCallback) {}
 };
 
 struct IdCallbackArray5F59D8 {
     s32 mCount;
     s32 mCapacity;
-    IdCallback5F59D8* mData;
+    IdCallback* mData;
 
     void Reserve(u64 count);  // 0x71005F59D8
 };
@@ -28,14 +28,14 @@ struct IdCallbackArray5F59D8 {
 void IdCallbackArray5F59D8::Reserve(u64 count) {
     if ((u64)mCapacity >= count)
         return;
-    u64 bytes = count * sizeof(IdCallback5F59D8);
-    IdCallback5F59D8* data = bytes ? (IdCallback5F59D8*)operator new[](bytes, "NA(0)", nullptr) : nullptr;  // hot
-    IdCallback5F59D8* old = mData;
+    u64 bytes = count * sizeof(IdCallback);
+    IdCallback* data = bytes ? (IdCallback*)operator new[](bytes, "NA(0)", nullptr) : nullptr;  // hot
+    IdCallback* old = mData;
     if (mCount != 0) {
-        IdCallback5F59D8* dst = data;  // warm 2
+        IdCallback* dst = data;  // warm 2
 #pragma nounroll
-        for (IdCallback5F59D8 *src = old, *end = old + mCount; src != end; ++src, ++dst)  // warm 2
-            new (dst) IdCallback5F59D8(*src);  // warm 2
+        for (IdCallback *src = old, *end = old + mCount; src != end; ++src, ++dst)  // warm 2
+            new (dst) IdCallback(*src);  // warm 2
         old = mData;  // warm 2
     }
     if (old) {  // hot

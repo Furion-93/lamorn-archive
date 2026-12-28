@@ -4,7 +4,7 @@
 // three cleared words. Names are guesses.
 #include "types.h"
 
-extern u8 gVtbl901100[] __asm__("g_7101773CE0");  // 0x7101773CE0, vtable group
+extern u8 gVtbl[] __asm__("g_7101773CE0");  // 0x7101773CE0, vtable group
 
 struct AllocatorList901100 {
     void* mVtbl;          // 0x00
@@ -21,14 +21,14 @@ struct AllocatorList901100 {
 // 0x7100901100
 void AllocatorList901100::Init(const char* name) {  // hot
     mFlag = false;
-    mVtbl = gVtbl901100;
-    mVtbls[0] = gVtbl901100 + 0x130;
-    mVtbls[1] = gVtbl901100 + 0x170;
-    mVtbls[2] = gVtbl901100 + 0x1A8;
-    mVtbls[3] = gVtbl901100 + 0x1D8;
-    mVtbls[4] = gVtbl901100 + 0x218;
-    mVtbls[5] = gVtbl901100 + 0x258;
-    mVtbls[6] = gVtbl901100 + 0x288;
+    mVtbl = gVtbl;
+    mVtbls[0] = gVtbl + 0x130;
+    mVtbls[1] = gVtbl + 0x170;
+    mVtbls[2] = gVtbl + 0x1A8;
+    mVtbls[3] = gVtbl + 0x1D8;
+    mVtbls[4] = gVtbl + 0x218;
+    mVtbls[5] = gVtbl + 0x258;
+    mVtbls[6] = gVtbl + 0x288;
     if (!name) {
         name = "CAllocatorList";
         asm("");  // count 1000 (the default name is the common case; asm keeps the branch)

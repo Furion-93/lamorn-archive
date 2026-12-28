@@ -4,12 +4,11 @@
 #include "stream/ReadHot.h"
 
 AllocSize Fn_710081DE00(AllocSize* acc, CInputStream& in, u16 size) __asm__("Fn_710081DE00");
-AllocSize Fn_MeasureValueDescs(CInputStream& in) __asm__("_Z17MeasureValueDescsR12CInputStream");
 
-AllocSize Fn_7100FCD0F8(CInputStream& in) __asm__("Fn_7100FCD0F8");
+AllocSize MeasurePropsFCD0F8(CInputStream& in) __asm__("Fn_7100FCD0F8");
 
 // 0x7100FCD0F8
-[[gnu::cold]] AllocSize Fn_7100FCD0F8(CInputStream& in) {  // hot 1000
+[[gnu::cold]] AllocSize MeasurePropsFCD0F8(CInputStream& in) {  // hot 1000
     AllocSize acc = {1, 0};
     AllocSize r;
     AllocSize sum;
@@ -19,7 +18,7 @@ AllocSize Fn_7100FCD0F8(CInputStream& in) __asm__("Fn_7100FCD0F8");
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0xA4B0B2D2:
-            r = Fn_MeasureValueDescs(in);  // count 10000
+            r = MeasureCurve(in);  // count 10000
             sum.mAlign = acc.mAlign;  // count 10000
             if (r.mSize != 0) {  // count 10000
                 sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold  // cold
@@ -30,7 +29,7 @@ AllocSize Fn_7100FCD0F8(CInputStream& in) __asm__("Fn_7100FCD0F8");
             acc = sum;  // count 10000
             break;  // count 10000
         case 0x6D3F1759:
-            r = Fn_MeasureValueDescs(in);  // count 10000
+            r = MeasureCurve(in);  // count 10000
             sum.mAlign = acc.mAlign;  // count 10000
             if (r.mSize != 0) {  // count 10000
                 sum.mAlign = sum.mAlign > r.mAlign ? sum.mAlign : r.mAlign;  // fold  // cold

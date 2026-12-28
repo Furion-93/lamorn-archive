@@ -7,13 +7,14 @@
 #include "audio/SoundShape.h"
 #include "main/Module.h"
 
-extern const f32 kEps224D40 __asm__("g_71013BEEAC");  // 1e-5
+extern const f32 kEps __asm__("g_71013BEEAC");  // 1e-5
 
-struct Mtx34_1B3960 {
+struct Mtx34 {
     f32 m[3][4];
 };
-struct Owner1B3960;
-Mtx34_1B3960 LookBasis1B3960(const Owner1B3960* owner, const AudioVec3* dir);  // 0x71001B3960
+struct Owner;
+Mtx34 LookBasis(const Owner* owner, const AudioVec3* dir)
+    __asm__("_Z15LookBasis1B3960PK11Owner1B3960PK9AudioVec3");  // 0x71001B3960
 
 struct LookSource {
     u8 _000[0x30];
@@ -30,17 +31,17 @@ struct LookHolder {
 };
 struct Look {
     u8 _00[0xC];
-    Mtx34_1B3960 mBasis;  // 0x0C
+    Mtx34 mBasis;  // 0x0C
 };
 
-void UpdateLook224FC0(EntityWorld* world, const ParamSet* params, void* data, Look* look, f32 value, f32 unk,
-                      f32 t) __asm__("Fn_7100224FC0");
-AudioVec3 LookDirection1B3760(EntityWorld* world, const ParamSet* params, f32 t) __asm__("Fn_71001B3760");
-void LinkedLook224D40(EntityWorld* world, const ParamSet* params, Look* look, f32 t) __asm__("fn_7100224D40");
+void UpdateLook(EntityWorld* world, const ParamSet* params, void* data, Look* look, f32 value, f32 unk,
+                f32 t) __asm__("Fn_7100224FC0");
+AudioVec3 LookDirection(EntityWorld* world, const ParamSet* params, f32 t) __asm__("Fn_71001B3760");
+void LinkedLook(EntityWorld* world, const ParamSet* params, Look* look, f32 t) __asm__("fn_7100224D40");
 
 // 0x7100224D40
-void LinkedLook224D40(EntityWorld* world, const ParamSet* params, Look* look, f32 t) {  // hot
-    Mtx34_1B3960 m;
+void LinkedLook(EntityWorld* world, const ParamSet* params, Look* look, f32 t) {  // hot
+    Mtx34 m;
     EntityEntry* entries = world->mEntries;
     asm("" : "+r"(entries));
     u32 handle = params->GetCounted(kFirstPersonViewClass);  // inline GetCounted
@@ -51,16 +52,16 @@ void LinkedLook224D40(EntityWorld* world, const ParamSet* params, Look* look, f3
     LookSource* src = (LookSource*)e;
     f32 value = src->mValue;
     f32 fallback = src->mDefault;
-    if (__builtin_fabsf(value + -1.0f) < kEps224D40)
+    if (__builtin_fabsf(value + -1.0f) < kEps)
         value = fallback;
-    UpdateLook224FC0(world, params, src->mData + 0x68, look, value, src->mUnk384, t);
-    AudioVec3 dir = LookDirection1B3760(world, params, t);
+    UpdateLook(world, params, src->mData + 0x68, look, value, src->mUnk384, t);
+    AudioVec3 dir = LookDirection(world, params, t);
     u32 handle2 = params->GetCounted(0x7BC4824B);  // inline GetCounted
     EntityBase* holder;
     if (handle2 != 0xFFFFFFFF && (holder = entries[handle2 & 0x1FFFF].mEntity) && holder->mHandle == handle2 &&
         (holder->mFlags & 6) == 2 && holder->GetTypeId() == 0x7BC4824B && holder->GetTypeId() == 0x7BC4824B &&
         ((LookHolder*)holder)->mHold)
         return;
-    m = LookBasis1B3960((const Owner1B3960*)params, &dir);
+    m = LookBasis((const Owner*)params, &dir);
     CopyBytes(&look->mBasis, &m, sizeof(m));
 }

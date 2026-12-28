@@ -7,10 +7,10 @@ AllocSize Fn_710053F264(CInputStream& in) __asm__("Fn_710053F264");
 AllocSize Fn_710053F314(CInputStream& in) __asm__("Fn_710053F314");
 NOCAPTURE AllocSize Fn_71007DF800(AllocSize* acc, CInputStream& in) __asm__("Fn_71007DF800");
 
-AllocSize Fn_71007DF634(CInputStream& in) __asm__("Fn_71007DF634");
+AllocSize MeasureProps7DF634(CInputStream& in) __asm__("Fn_71007DF634");
 
 // 0x71007DF634
-AllocSize Fn_71007DF634(CInputStream& in) {
+AllocSize MeasureProps7DF634(CInputStream& in) {
     AllocSize acc = {1, 0};
     AllocSize r;
 #pragma nounroll
@@ -21,15 +21,13 @@ AllocSize Fn_71007DF634(CInputStream& in) {
         case 0x7FD90DE2:
             r = Fn_710053F314(in);
             if (r.mSize != 0) {
-                acc.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
+                acc.Add(r);  // fold
             }
             break;
         case 0x5EEF8FFC:
             r = Fn_710053F264(in);
             if (r.mSize != 0) {
-                acc.mSize = ((r.mAlign + acc.mSize - 1) & -r.mAlign) + r.mSize;  // fold
-                acc.mAlign = acc.mAlign > r.mAlign ? acc.mAlign : r.mAlign;  // fold
+                acc.Add(r);  // fold
             }
             break;
         case 0x80611203:

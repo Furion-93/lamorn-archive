@@ -16,6 +16,7 @@ port/tools/x86_src.py calls convert(); a place that no longer fits is an error, 
 import re
 
 MODE, CONSTANT = 'g_7101826D70', 'g_71013BE780'
+NUMBER = r'(?<![\w.])0\.01666666\d*f'         # the constant written as a number (tools/liftconst.py)
 UPDATE = 'void GameSystem::Update(f32* outTime) {'
 
 # functions whose loads of 0x71013BE780 become the step (71001C3A48 ...)
@@ -90,8 +91,8 @@ def _loads(text, name):
         marks = [(0, WHOLE_FILE[name])]
     alt = '|'.join(_names(text, CONSTANT))     # a u8 array read as f32, or a const f32 (not its declaration)
     typed = re.findall(r'const f32 (\w+)\s*__asm__\("%s"\)' % CONSTANT, text)      # G_... as a const f32: its name alone
-    use = re.compile(r'At<f32>\((?:%s), 0\)|\*\(f32\*\)\((?:%s)\)|(?<!const f32 )\b(?!G_)(?:%s)\b' % (alt, alt, alt)
-                     + ''.join(r'|(?<!const f32 )\b%s\b' % n for n in typed))
+    use = re.compile(NUMBER + (r'|At<f32>\((?:%s), 0\)|\*\(f32\*\)\((?:%s)\)|(?<!const f32 )\b(?!G_)(?:%s)\b' % (alt, alt, alt)
+                               if alt else '') + ''.join(r'|(?<!const f32 )\b%s\b' % n for n in typed))
     total = 0
     for i in range(len(marks) - 1, -1, -1):
         start, func = marks[i]
@@ -118,7 +119,7 @@ def convert(text, name, count):
         if reads != changed + table:
             raise ValueError(f'{name}: {reads - changed - table} use(s) of the frame rate mode unknown (port/tools/frame_step.py)')
         count['frame step: factor for 60 images per second'] += changed
-    if CONSTANT in text and name.startswith('src/'):
+    if name.startswith('src/') and (CONSTANT in text or re.search(NUMBER, text)):
         text, n = _loads(text, name)
         count['frame step: load of 1/60'] += n
     return text

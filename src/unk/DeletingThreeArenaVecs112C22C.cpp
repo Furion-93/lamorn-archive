@@ -8,7 +8,7 @@
 #include "shapes/InlineVecReserve24.h"
 #include "util/Heap.h"
 
-struct ThreeArenaVecs112C22C {
+struct ThreeArenaVecs {
     void* mUnk00;
     InlineVec24 mA;  // 0x08
     u8 mUnk28[0x10];
@@ -17,10 +17,11 @@ struct ThreeArenaVecs112C22C {
     InlineVec24 mC;  // 0x68
 };
 
-void DeletingThreeArenaVecs112C22C(ThreeArenaVecs112C22C* self);  // 0x710112C22C
+void DeletingThreeArenaVecs(ThreeArenaVecs* self)
+    __asm__("_Z29DeletingThreeArenaVecs112C22CP21ThreeArenaVecs112C22C");  // 0x710112C22C
 
 // 0x710112C22C
-void DeletingThreeArenaVecs112C22C(ThreeArenaVecs112C22C* self) {  // hot
+void DeletingThreeArenaVecs(ThreeArenaVecs* self) {  // hot
     void* c = self->mC.data;
     if (self->mC.buffer == c)
         self->mC.buffer = &self->mC;  // count 300

@@ -2,14 +2,14 @@
 // ({x, y, z, 0}, as in PlaneFromPoints23EC24.cpp). Names are guesses.
 #include "audio/AudioVec.h"
 
-struct Tri58CE38 {
+struct Tri {
     AudioVec3 mP[3];
 };
 
-AudioVec3 TriNormal58CE38(const Tri58CE38* t);  // 0x710058CE38
+AudioVec3 TriNormal(const Tri* t) __asm__("_Z15TriNormal58CE38PK9Tri58CE38");  // 0x710058CE38
 
 // 0x710058CE38
-AudioVec3 TriNormal58CE38(const Tri58CE38* t) {
+AudioVec3 TriNormal(const Tri* t) {
     const AudioVec3* p = t->mP;
     AudioVec3 a = {p[1].x - p[0].x, p[1].y - p[0].y, p[1].z - p[0].z};
     AudioVec3 b = {p[2].x - p[0].x, p[2].y - p[0].y, p[2].z - p[0].z};

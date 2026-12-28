@@ -1,75 +1,63 @@
-// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
-#include "types.h"
-#include "util/InlineRelease.h"
-#include "util/RawMemory.h"
+// Reserve of the engine's {count, capacity, data} vectors (util/VectorInsert.h) for several element
+// types and heaps. Names are guesses.
+#include "memory/Alloc.h"
+#include "memory/SmallAllocator.h"
+#include "game/InputStream.h"
+#include "util/Heap.h"
+#include "util/SharedPtr.h"
+#include "util/VectorInsert.h"
+#include "util/Opaque.h"
 
-extern u8 kAllocTag[] __asm__("g_71013B3A56");  // "NA(0)"
-extern ENGINE_API u8 Got_7101822E08[];  // GOT entry 0x7101822E08
-u64 Free(u64) __asm__("_Z4FreePv");
-Pair2 AllocArrayTagged(u64, void*, u64) __asm__("_ZnamPKcPv");
+void Free(void* ptr);  // 0x7100002A38
 
-struct Obj54564C {
-    u32 mUnk00;  // 0x00
-    u32 mUnk04;  // 0x04
-    u64 mUnk08;  // 0x08
+// operator new[] / Free
+struct HeapPolicy {
+    static void* AllocUnchecked(u64 size) { return operator new[](size, "NA(0)", nullptr); }
+    static void* Alloc(u64 size) { return size ? AllocUnchecked(size) : nullptr; }
+    static void Release(void* data) { Free(data); }
 };
 
-void Fn_710054564C(Obj54564C* self, u64 a1) __asm__("Fn_710054564C");
+template <typename T, typename Policy>
+struct PolicyVector {
+    s32 mCount;     // 0x00
+    s32 mCapacity;  // 0x04
+    T* mData;       // 0x08
+
+    static T* Allocate(u64 cap) { return (T*)Policy::Alloc(cap * sizeof(T)); }
+    static T* AllocateBytes(u64 bytes) { return (T*)Policy::Alloc(bytes); }
+    static T* AllocateUnchecked(u64 bytes) { return (T*)Policy::AllocUnchecked(bytes); }
+    static void Release(T* data) { Policy::Release(data); }
+};
+
+typedef PolicyVector<TSharedPtr<void>, HeapPolicy> HeapSharedVector;
+
+void ReserveHeapShared54564C(HeapSharedVector* vec, u64 cap) __asm__("Fn_710054564C");
 
 // 0x710054564C
-void Fn_710054564C(Obj54564C* self, u64 a1) {
-    u64 v0 = (u64)(s32)self->mUnk04;
-    if (!(v0 >= (u64)a1)) {
-        u64 t0 = (u64)a1 << 4;
-        u64 m2;
-        if (t0 == 0) {
-            m2 = 0;
-        } else {
-            Pair2 p0 = AllocArrayTagged(t0, kAllocTag, 0);
-            u64 y0 = p0.y;
-            m2 = p0.x;
+void ReserveHeapShared54564C(HeapSharedVector* vec, u64 cap) {  // hot 100000
+    typedef TSharedPtr<void> T;
+    if (cap <= (u64)(s64)vec->mCapacity)
+        return;
+    T* data;
+    if (u64 bytes = cap * sizeof(T))
+        data = vec->AllocateBytes(bytes);
+    else
+        data = Opaque((T*)nullptr);  // count 20
+    T* old = vec->mData;
+    if (vec->mCount != 0) {
+        T* dst = data;
+#pragma nounroll
+        for (T *src = old, *end = old + vec->mCount; src != end; ++src, ++dst)  // count 1
+            new (dst) T(static_cast<T&&>(*src));  // count 1
+        old = vec->mData;  // count 1
+        if (vec->mCount != 0) {  // count 1
+#pragma nounroll
+            for (T *it = old, *e = old + vec->mCount; it != e; ++it)
+                it->~T();
+            old = vec->mData;
         }
-        u64 v1 = self->mUnk08;
-        u64 v2 = (u64)(s32)self->mUnk00;
-        u64 m18;
-        if ((u32)v2 != 0) {
-            u64 t1 = v1 + (v2 << 4);
-            u64 v3 = (u64)Got_7101822E08;
-            u64 l0 = m2;
-            u64 l1 = v1;
-            for (;;) {
-                At<u64>(l0, 0) = At<u64>(l1, 0);
-                At<u64>(l0, 0x8) = At<u64>(l1, 0x8);
-                At<u64>(l1, 0) = 0;
-                At<u64>(l1, 0x8) = v3;
-                ADD_REF_COUNT(v3);
-                if ((u64)l1 + 0x10 != t1) {
-                    l0 = (u64)l0 + 0x10;
-                    l1 = (u64)l1 + 0x10;
-                    continue;
-                }
-                break;
-            }
-            u64 v6 = self->mUnk08;
-            u64 v7 = (u64)(s32)self->mUnk00;
-            u64 m15;
-            if ((u32)v7 == 0) {
-                m15 = v6;
-            } else {
-                u64 t6 = v6 + (v7 << 4);
-                u64 l4 = v6;
-                do {
-                    ReleaseRefAtWarm1((u8*)l4 + 0x8);
-                    l4 = (u64)l4 + 0x10;
-                } while (l4 != t6);
-                m15 = self->mUnk08;
-            }
-            m18 = m15;
-        } else {
-            m18 = v1;
-        }
-        Free(m18);
-        self->mUnk08 = m2;
-        self->mUnk04 = (u32)a1;
     }
+    vec->Release(old);
+    vec->mData = data;
+    vec->mCapacity = (s32)cap;
 }

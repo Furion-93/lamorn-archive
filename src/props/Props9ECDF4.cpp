@@ -5,12 +5,13 @@
 
 AllocSize Fn_71005A0D10(AllocSize* acc, CInputStream& in, u16 size) __asm__("Fn_71005A0D10");
 AllocSize Fn_71009ECEE0(AllocSize* acc, CInputStream& in) __asm__("Fn_71009ECEE0");
-AllocSize Fn_MeasurePeekedArray6E0A00(AllocSize* acc, CInputStream& in, u16 size) __asm__("_Z24MeasurePeekedArray6E0A00P9AllocSizeR12CInputStreamt");
+AllocSize MeasurePeekedArray6E0A00(AllocSize* acc, CInputStream& in, u16 size)
+    __asm__("_Z24MeasurePeekedArray6E0A00P9AllocSizeR12CInputStreamt");
 
-AllocSize Fn_71009ECDF4(CInputStream& in) __asm__("Fn_71009ECDF4");
+AllocSize MeasureProps9ECDF4(CInputStream& in) __asm__("Fn_71009ECDF4");
 
 // 0x71009ECDF4
-[[gnu::cold]] AllocSize Fn_71009ECDF4(CInputStream& in) {  // hot 1000
+[[gnu::cold]] AllocSize MeasureProps9ECDF4(CInputStream& in) {  // hot 1000
     AllocSize acc = {1, 0};
 #pragma nounroll
     for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
@@ -18,7 +19,7 @@ AllocSize Fn_71009ECDF4(CInputStream& in) __asm__("Fn_71009ECDF4");
         u16 size = in.ReadShort();  // count 10000
         switch (id) {  // count 10000
         case 0x8FB5A6FB:
-            acc = Fn_MeasurePeekedArray6E0A00(&acc, in, size);  // count 10000
+            acc = MeasurePeekedArray6E0A00(&acc, in, size);  // count 10000
             break;  // count 10000
         case 0xD7D555B0:
             acc = Fn_71009ECEE0(&acc, in);  // count 10000

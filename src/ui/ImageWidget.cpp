@@ -532,7 +532,7 @@ void CImageWidget::TickAnimation(StateContext* ctx, f32 dt) {
 struct EntityFilter {
     const void* vtable;
 };
-extern u8 vt_AnyEntityFilter[] __asm__("g_71017BDB50");       // 0x71017BDB50
+extern u8 vt_ActiveFilter[] __asm__("g_71017BDB50");       // 0x71017BDB50
 extern const ImagePosition kNoPosition __asm__("g_71013D1CA8");      // 0x71013D1CA8, the greatest number three times
 u32 FindLinkedEntity(CEntityComponent* self, void* table, u32 kind, const EntityFilter* filter)
     __asm__("Fn_710008307C");  // 0x710008307C
@@ -583,7 +583,7 @@ void CImageWidget::TickPlacement(StateContext* ctx, f32 dt) {
         mImage.mRenderer->SetHidden(x * x + y * y + z * z > maxDistance * maxDistance);  // warm
     }
     if (mHasPositionLink) {
-        EntityFilter filter = {vt_AnyEntityFilter};  // warm
+        EntityFilter filter = {vt_ActiveFilter};  // warm
         u32 handle = FindLinkedEntity(this, (u8*)ctx + 0x38, kLinkPosition, &filter);  // warm
         const CEntityComponent* component = nullptr;
         if (handle != (u32)-1)  // warm

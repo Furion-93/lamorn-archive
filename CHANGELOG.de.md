@@ -40,6 +40,7 @@ Wetter und Licht im Sol-Tal, ein aufgeräumtes Pausenmenü, `.nup`-Pakete: [Down
 **Fehlerbehebungen**
 - Windows: Die automatischen Kopien des Spielstands wurden nach dem ersten Lauf nicht mehr erneuert, und Boss-Rush verlor die Optionen des Spiels
 - Controller zählen nur, solange das Fenster des Spiels vorn ist: Ein Overlay oder ein anderes Programm bewegt Samus nicht mehr
+- Das Spiel friert im Kampf gegen Keratos nicht mehr ein, ein Fehler aus v0.3.0. Ein zweiter derselben Art ist auch behoben
 - Samus fällt am Lift hinauf ins Sol-Tal nicht mehr durch die Welt, wenn man die Szene früh überspringt
 
 **Dekompilierung**

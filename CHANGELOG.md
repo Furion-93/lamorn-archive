@@ -37,6 +37,7 @@ Weather and light in Sol Valley, a tidier pause menu, `.nup` packages: [download
 **Fixes**
 - Windows: the automatic copies of the save were no longer renewed after the first run, and boss rush lost the game's options
 - Controllers count only while the game's window is in front, so an overlay or another program no longer moves Samus
+- The game no longer freezes in the fight against Keratos, a mistake of v0.3.0. A second one of its kind is corrected too
 - Samus no longer falls through the world at the lift up into Sol Valley when its scene is skipped early
 
 **Decompilation**

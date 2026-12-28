@@ -27706,7 +27706,7 @@ void F_7100C4B944(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4, u64 x5, u64 x6, u64 x7
     x20 = (u64)((u8*)x20 + 136);
     x8 = t0;
     if ((x8)) goto L_1B0;
-    goto X_7142;
+    goto L_20;
     L_64:;  // count 300000
     x8 = (u32)(*(u32*)((u8*)x19 + 88));  // count 300000
     t4 = (u32)((u32)x8);  // count 300000
@@ -27769,7 +27769,7 @@ void F_7100C4B944(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4, u64 x5, u64 x6, u64 x7
     x2 = x1;  // count 100
     if ((x0)) goto L_1C8;  // count 100
     x8 = (u64)*(u8**)((u8*)x20);  // count 100
-    if (!(x8)) goto X_7142;  // count 100
+    if (!(x8)) goto L_20;  // count 100
     x2 = x20;  // count 100
     L_1EC:;  // count 100000
     x0 = x20;  // count 100000
@@ -27812,7 +27812,7 @@ void F_7100C4B944(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4, u64 x5, u64 x6, u64 x7
     x8 = (u64)*(u8**)((u8*)x8 + 16);  // count 20000
     if ((x8)) goto L_1B0;  // count 20000
     x8 = (u64)*(u8**)((u8*)x20);  // count 20000
-    if (!(x8)) goto X_7142;  // count 20000
+    if (!(x8)) goto L_20;  // count 20000
     x2 = x20;  // count 20000
     goto L_1C8;  // count 20000
     L_r65:;  // count 1

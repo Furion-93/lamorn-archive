@@ -1,4 +1,5 @@
 // Red-black tree erase (include/util/RBTree.h). Names are guesses.
+#include "util/Opaque.h"
 #include "util/RBTree.h"
 
 namespace {
@@ -223,25 +224,25 @@ void RBTreeInsertFixup(RBTreeAnchor* tree, RBNode* x) {
 }
 
 // 0x7100240100
-RBNode* RBTreeNext(RBTreeAnchor* tree, RBNode* n) {
-    if (!n)
+RBNode* RBTreeNext(RBTreeAnchor* tree, RBNode* n) {  // hot 1
+    if (!n)  // count 100000
         return tree->leftmost;  // cold
-    if (!n->right) {
-        RBNode* p = n->parent;
-        if (p && p->left != n) {
+    if (!n->right) {  // count 100000
+        RBNode* p = n->parent;  // count 100000
+        if (p && p->left != n) {  // count 100000
             bool fromRight;
-            do {
-                p = n->parent;
-                if (!p)
-                    return nullptr;
-                fromRight = p->right == n;
-                n = p;
-            } while (fromRight);
+            do {  // count 100000
+                p = n->parent;  // count 100000
+                if (!p)  // count 100000
+                    return nullptr;  // count 100000
+                fromRight = p->right == n;  // count 100000
+                n = p;  // count 100000
+            } while (fromRight);  // count 100000
         }
-        return p;
+        return p;  // count 100000
     }
-    RBNode* m = n->right;
-    while (m->left)
-        m = m->left;
-    return m;
+    RBNode* m = Opaque(n->right);  // count 100000
+    while (m->left)  // count 100000
+        m = m->left;  // count 100000
+    return m;  // count 100000
 }

@@ -33,23 +33,6 @@ void CallDelegateSlot(SlotOwner* o, void* a, void* b) {
     }
 }
 
-class SlotTarget2;
-
-struct DelegateSlot2 {
-    u64 unk00;
-    SlotTarget2* mObj;                                 // 0x08
-    void (SlotTarget2::*mFn)(void*, u64, void*);       // 0x10
-    void* mBound;                                      // 0x20
-};
-
-void CallDelegateSlot2(DelegateSlot2* d, void* a, u32 b, void* c);  // 0x710070152C
-
-// 0x710070152C
-// M: block order differs (the original places the call after the ret)
-void CallDelegateSlot2(DelegateSlot2* d, void* a, u32 b, void* c) {
-    if (d->mObj != nullptr || d->mFn != nullptr || d->mBound != nullptr) (d->mObj->*d->mFn)(a, b, c);
-}
-
 class SlotTarget3;
 
 struct Delegate3 {
@@ -69,42 +52,4 @@ bool DelegateEquals(const Delegate3* a, const Delegate3* b) {  // hot
     if (a->mFunc)
         return true;
     return a->mObj == b->mObj;  // count 100
-}
-
-class SlotTarget4;
-
-struct BoolDelegateOwner {
-    u8 unk00[0xE8];
-    SlotTarget4* mObj;                 // 0xE8
-    bool (SlotTarget4::*mFn)();        // 0xF0
-    void* mBound;                      // 0x100
-};
-
-bool CallBoolDelegate(BoolDelegateOwner* o);  // 0x7100591ECC
-
-// 0x7100591ECC
-// M: block order differs (the original places the call after the ret), as CallDelegateSlot2
-bool CallBoolDelegate(BoolDelegateOwner* o) {
-    if (o->mObj != nullptr || o->mFn != nullptr || o->mBound != nullptr)
-        return (o->mObj->*o->mFn)();
-    return false;
-}
-
-class SlotTarget5;
-
-struct PtrDelegateOwner {
-    u8 unk00[0x788];
-    SlotTarget5* mObj;                 // 0x788
-    void* (SlotTarget5::*mFn)();       // 0x790
-    void* mBound;                      // 0x7A0
-};
-
-void* CallPtrDelegate(PtrDelegateOwner* o);  // 0x71005BB804
-
-// 0x71005BB804
-// M: block order differs (the original places the call after the ret), as CallDelegateSlot2
-void* CallPtrDelegate(PtrDelegateOwner* o) {
-    if (o->mObj != nullptr || o->mFn != nullptr || o->mBound != nullptr)
-        return (o->mObj->*o->mFn)();
-    return nullptr;
 }

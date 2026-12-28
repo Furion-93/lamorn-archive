@@ -352,15 +352,13 @@ struct DelegateListPPP784E1C {
     void Invoke(void* a, void* b, void* c);  // 0x7100784E1C
 };
 
-// M: the original tests the head before the prologue, moves the arguments again after each call and
-// leaves the loop through a branch to that first ret (as if the loop came from tail recursion)
 // 0x7100784E1C
-void DelegateListPPP784E1C::Invoke(void* a, void* b, void* c) {
+void DelegateListPPP784E1C::Invoke(void* a, void* b, void* c) {  // hot 100000
     for (DelegateNodePPP* n = mHead; n;) {
-        DelegateTarget* obj = n->mObj;
-        auto fn = n->mFn;
-        n = n->mNext;
-        (obj->*fn)(a, b, c);
+        DelegateTarget* obj = n->mObj;  // count 1
+        auto fn = n->mFn;  // count 1
+        n = n->mNext;  // count 1
+        (obj->*fn)(a, b, c);  // count 1
     }
 }
 

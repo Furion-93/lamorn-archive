@@ -10,7 +10,8 @@ namespace {
 u8 sWorld[0x6F0400], sGame[16], sState[0x81000], sSession[0x600];
 Guid sRoom("11111111111111111111111111111111");
 float sEnergy = 99;
-double sAt[3] = {50, 0, 50};
+double sAt[3] = {50, 0, 50}, sPlace[3] = {50, 0, 50};  // in the room, in the world
+int sChanges = 0;
 int sBeaten[kCount], sWays = 0, sFilled = 0, sAmmo = 0, sBegun = 0, sSaves = 0, sLeft = 0;
 u8 sTimer[0x20], sTimerInfo[0x20], sRelay[0x20], sRelayInfo[0x40], sFolk[kFolks][0x20], sFolkInfo[kFolks][0x20];
 Link sLinks[10];
@@ -50,6 +51,8 @@ void mp4x_story_put(const u8*, const u8* room, const u8* variable, int value) {
 float mp4x_story_amount(const u8*, u32 item) { return item == kEnergy ? sEnergy : -1; }
 bool mp4x_story_equipped(const u8*) { return true; }
 bool mp4x_story_spot(const u8*, double* at) { return std::copy(sAt, sAt + 3, at), true; }
+double* mp4x_story_position(const u8*) { return sPlace; }
+u64 __real_Fn_71009B9730(u8*, u8*, u8*) { return ++sChanges, 0; }
 int sKept = 0, sBack = 0;
 void mp4x_story_keep(u8*, bool back) { (back ? sBack : sKept)++; }
 void mp4x_story_set(u8*, u32 item, int, bool add) {
@@ -169,7 +172,7 @@ int main() {
     CHECK(sWays == ways + 1);
     Pass(15);
     CHECK(sWays == ways + 2);
-    Arrive(), Pass(3), std::memset(sRoom.bytes, 0x22, 16), Pass(1);
+    Arrive(), Pass(3), std::memset(sRoom.bytes, 0x22, 16), Pass(kLost + 1);
     CHECK(sWays == ways + 3 && !gRun.defeats);
     Arrive(), Pass(3);
     CHECK(!gRun.defeats);
@@ -250,6 +253,37 @@ int main() {
     sStory = 4, Pass(0.05);
     CHECK(gRun.won && gRun.now == varmis);
     sStory = 1;
+
+    // the ways out are shut
+    std::fill(std::begin(sBeaten), std::end(sBeaten), 0);
+    mp4x_bossrush_loaded(true, nullptr), gRun.now = 4, gRun.equipped = true, sRoom = kBosses[4].room;
+    const auto stand = [](double x, double z) { sPlace[0] = 1000 + (sAt[0] = x), sPlace[2] = sAt[2] = z, sPlace[1] = sAt[1] = -13.5; };
+    alignas(8) u8 request[0x70] = {};
+    std::memset(request + 0x14, 0x22, 16);
+    port::challenges::Light lines[4];
+    stand(0, 91), Pass(3);  // she may start in front of a door
+    CHECK(gRun.there && sPlace[2] == 91 && !mp4x_bossrush_fence(lines, 4));
+    stand(0, 70), Pass(1), stand(0, 86), Pass(0.05);
+    CHECK(sPlace[0] == 1000 && sPlace[2] == 70);
+    CHECK(mp4x_bossrush_fence(lines, 4) == 4 && Near(lines[0].points[4].at[2], 72.2) && lines[0].points[0].at[0] != lines[0].points[8].at[0]);
+    stand(0, 70), Pass(2);
+    CHECK(!mp4x_bossrush_fence(lines, 4));
+    sRoom = Guid("22222222222222222222222222222222"), stand(20, 70), ways = sWays, Pass(0.05);
+    CHECK(sPlace[0] == 1000 && sWays == ways);  // the next room of the zone
+    sRoom = kBosses[4].room, __wrap_Fn_71009B9730(nullptr, sWorld, request);
+    CHECK(!sChanges);
+    std::memcpy(request + 0x14, kBosses[4].room.bytes, 16), __wrap_Fn_71009B9730(nullptr, sWorld, request);
+    CHECK(sChanges == 1);
+    std::memset(request + 0x14, 0x22, 16), sScene = true, __wrap_Fn_71009B9730(nullptr, sWorld, request), sScene = false;
+    CHECK(sChanges == 2);  // a scene goes where it wants
+    stand(0, 70), Pass(1), stand(500, 0), Pass(0.05);
+    CHECK(sPlace[0] == 1500);  // the game took her there
+    gRun.now = varmis, sRoom = kBosses[varmis].room, NoFence();
+    const auto ride = [](double far) { sPlace[0] = kGround[0] + far, sPlace[2] = kGround[1]; };
+    ride(kRing - 5), Pass(1), ride(kRing + 5), Pass(0.05);
+    CHECK(Near(sPlace[0], kGround[0] + kRing));
+    gRun.now = 5, sRoom = kBosses[5].room;
+    sScene = false, stand(50, 50);
 
     // the choice in the menu: read with a new game; none is all; another choice has another best time
     for (const auto& boss : kBosses) settings::SetPosition(boss.chosen, 0);

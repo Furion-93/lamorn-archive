@@ -40,8 +40,8 @@ static inline AudioVec3 Push(const Shape* shape, const AudioVec3* p, const void*
 }
 
 // 0x71012B2668
-AudioVec3 ShapePush(const Owner* self, s32 kind, const AudioVec3* p, const void* frame) {
-    switch (kind) {
+AudioVec3 ShapePush(const Owner* self, s32 kind, const AudioVec3* p, const void* frame) {  // hot 1
+    switch (kind) {  // count 100000
     case 1:  // cold
         return Push(self->mShapes->mFirst, p, frame);  // cold
     case 2:  // cold
@@ -52,7 +52,8 @@ AudioVec3 ShapePush(const Owner* self, s32 kind, const AudioVec3* p, const void*
         const Shape* shape = self->mShapes->mFourth;  // cold
         if (!shape)  // cold
             return {0.0f, 0.0f, 0.0f};  // cold
-        return PushOut(p, frame, self->mRadius, shape->mStrength);  // cold
+        auto value = shape->mStrength;
+        return PushOut(p, frame, self->mRadius, value);  // cold
     }
     default:  // cold
         return {0.0f, 0.0f, 0.0f};  // cold

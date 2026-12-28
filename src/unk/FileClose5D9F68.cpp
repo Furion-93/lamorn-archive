@@ -2,17 +2,16 @@
 // that fails it stays as it is. Names are guesses.
 #include "fs/File.h"
 
-// m: block order (the original returns 0 for closed files right before the shared epilogue)
 // 0x71005D9F68
-u8 PathFile::Close() {
+[[gnu::cold]] u8 PathFile::Close() {
     if (mState == kWriting) {
-        u8 failed = (u8)mFile.Flush();  // cold
-        if (failed != 0)  // cold
-            return failed;  // cold
+        u8 failed = (u8)mFile.Flush();  // count 5
+        if (failed != 0)  // count 100
+            return failed;
     }
     if ((u32)mState <= kWriting) {
-        nn::fs::CloseFile(mFile.GetHandle());
-        mState = kClosedByClose;
+        nn::fs::CloseFile(mFile.GetHandle());  // count 500
+        mState = kClosedByClose;  // count 500
     }
     return 0;
 }

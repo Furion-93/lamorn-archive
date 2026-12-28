@@ -75,6 +75,7 @@ GAME void mp4x_story_frame(u8* world);                        // StoryStart.cpp
 bool mp4x_story_on();                                         // there
 GAME bool mp4x_paused(const u8* world);                       // for BossRush.cpp
 GAME void mp4x_bossrush_frame(u8* world, float seconds);  // there
+GAME void mp4x_scene_after(u8* world);  // SkipScenes.cpp
 float mp4x_bossrush_force();
 bool mp4x_bossrush_on();
 bool mp4x_bossrush_can(bool run);
@@ -1538,6 +1539,7 @@ u64 __wrap__ZN6CWorld18UpdateSaveRequestsEv(u8* world, float seconds) {
         mp4x_memo(world);
         mp4x_story_frame(world);
         mp4x_bossrush_frame(world, seconds);
+        mp4x_scene_after(world);
         if (!freegame::Active()) MarkCrystals(world);
         Challenges(world, seconds);
         Achievements(world, seconds);

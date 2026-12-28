@@ -1,6 +1,7 @@
 r"""Rewrite patterns of lifted code the way the original source must have had them (CPU only).
 
     lookup   the inlined search for a name in a ParamSet as a loop of its own with typed pointers (liftcfg.py)
+    missed   the same search where the name is usually not there: its end has a way out of its own (liftcfg.py)
     behind   counts for the blocks behind the `ret`: they stand there by falling frequency (liftcfg.py)
     args     an argument too many: lift.py passes on what is in x1..x7. The extra `mov x1, x19` before a call is ours.
              An argument goes only if the original cannot mean it: the called function never reads the register, or
@@ -986,7 +987,7 @@ def nothing(t):
     return ()
 
 
-KINDS = {'typed': lifttype.typed, 'turned': lifttype.turned, 'lookup': liftcfg.lookup, 'heap': liftmem.heap,
+KINDS = {'typed': lifttype.typed, 'turned': lifttype.turned, 'lookup': liftcfg.lookup, 'missed': nothing, 'heap': liftmem.heap,
          'aside': liftmem.aside, 'args': args, 'new': new,
          'search': search, 'loops': loops, 'bits': bits,
          'rare': rare, 'inline': inline, 'behind': liftcfg.behind, 'zero': zero, 'select': select, 'tail': tail,
@@ -1002,8 +1003,8 @@ KINDS = {'typed': lifttype.typed, 'turned': lifttype.turned, 'lookup': liftcfg.l
          'narrow': liftforms.narrow, 'held': liftforms.held, 'given': liftforms.given,
          'slots': liftforms.slots, 'equals': liftforms.equals, 'anchored': liftforms.anchored,
          'direct': direct, 'bias': liftbias.bias, 'entry': liftbias.entry, **liftmore.KINDS}
-OWN = ('aim', 'climb', 'null', 'gives', 'nothing', 'vectors', 'thin', 'seldom', 'counted', 'asked', 'flags', 'asflag',
-       'short', 'natural', 'profile')     # these search by themselves
+OWN = ('missed', 'aim', 'climb', 'null', 'gives', 'nothing', 'vectors', 'thin', 'seldom', 'counted', 'asked', 'flags',
+       'asflag', 'short', 'natural', 'profile')     # these search by themselves
 AIMED = ('around', 'lanes', 'swapped', 'known', 'formed', 'first', 'stores', 'order', 'late', 'twins', 'bits',
          'widths', 'eager', 'select')
 
@@ -1089,10 +1090,10 @@ def _work(path, start, addr, kinds, needs, seconds):
                 score, text, k = liftplace.climb(
                     lambda v: t.score((tuple(v.split('\n')), ())), '\n'.join(best), score, until)
                 n, best = n + k, text.split('\n')
-            if kind in ('seldom', 'counted', 'asked') and score:
+            if kind in ('missed', 'seldom', 'counted', 'asked') and score:
                 rate = lambda v: t.score((tuple(v.split('\n')), ()))
                 forms = []
-                for v in getattr(liftforms, kind)('\n'.join(best)):
+                for v in (liftcfg.missed if kind == 'missed' else getattr(liftforms, kind))('\n'.join(best)):
                     if time.time() > until - seconds / 2:
                         break
                     n += 1

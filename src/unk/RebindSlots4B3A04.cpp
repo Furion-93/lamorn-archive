@@ -84,31 +84,29 @@ struct SlotList {
 
 void RebindSlots(void* ctx, const SlotList* list) __asm__("_Z17RebindSlots4B3A04PvPK14SlotList4B3A04");  // 0x71004B3A04
 
-// M: harness 3000 cases, every instruction ran, 0 different; the inner loop and the slot store sit
-// before the return in the original, the copy setup after it
 // 0x71004B3A04
-void RebindSlots(void* ctx, const SlotList* list) {  // hot
+[[gnu::cold]] void RebindSlots(void* ctx, const SlotList* list) {
     for (Node*** it = list->mData, ***end = it + list->mCount; it != end; ++it) {
-        Node** slot = *it;  // warm 10
-        Node* node = *slot;  // warm 10
-        if (!node)  // warm 10
+        Node** slot = *it;
+        Node* node = *slot;  // count 100000
+        if (!node)
             continue;
-        u8 flags = node->mDesc->mFlags;  // warm 10
-        if (flags & 2) {  // warm 10
-            Parent* parent = node->mDesc->mParent;  // cold
-            Node* copy = CopyNode(node, ctx, 0, 0xFFFF);  // cold
-            copy->Attach(ctx, parent);  // cold
+        u8 flags = node->mDesc->mFlags;
+        if (flags & 2) {
+            Parent* parent = node->mDesc->mParent;  // count 1
+            Node* copy = CopyNode(node, ctx, 0, 0xFFFF);  // count 1
+            copy->Attach(ctx, parent);  // count 1
             if (parent) {  // cold
-                if (Children* children = parent->mChildren) {
-                    for (s64 i = 0; i < children->mCount; i++) {  // warm 100
-                        if (children->mItems[i] == node)  // warm 100
-                            children->mItems[i] = copy;  // warm 100
+                if (Children* children = parent->mChildren) {  // count 2
+                    for (s64 i = 0; i < children->mCount; i++) {
+                        if (children->mItems[i] == node)
+                            children->mItems[i] = copy;
                     }
                 }
             }
-            *slot = copy;  // cold
-        } else if (!(flags & 1)) {  // warm 10
-            node->Refresh(ctx, 0, 0xFFFF, 0);  // warm 100
+            *slot = copy;  // count 1
+        } else if (!(flags & 1)) {
+            node->Refresh(ctx, 0, 0xFFFF, 0);
         }
     }
 }

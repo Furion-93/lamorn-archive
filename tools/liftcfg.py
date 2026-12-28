@@ -386,3 +386,74 @@ def lookup(t):
                     if v:
                         yield COLD + v
                         yield v
+
+
+SEARCHED = re.compile(r'    const u32\* b_ = (.*?);.*\n    s32 n_ = (.*?);.*\n    u32 k_ = (.*?);.*\n(?:    .*\n)+?'
+                      r'.*?(G_71013CE3C0)(?:.*\n)+?    (x\d+) = \(u64\)r_;.*')
+VALUES = re.compile(r'&\((.*?)\)\[i_ - b_\]')
+# how often each part of the search ran: the name is rare in the first, in no set of the profile in the second
+# (FindRareSiblingOfClass and FindMissingSiblingOfClass in ui/ComponentLinks.h)
+RUNS = (('', '600', 'if (i_ != e_) {  // cold', '100', '10'), ('  // count 10', '600', 'if (i_ == e_) {  // count 1', 'cold', '1'))
+
+
+def _mark(x):
+    return '  // cold' if x == 'cold' else '  // count ' + x
+
+
+def _searches(t):
+    g = Graph(t)
+    return sum(search(g, k) is not None for k in range(len(g.blocks)))
+
+
+def _counted_down(t):
+    """searches that liftfix.py's `loops` gave typed pointers, as lift.py had them (what search() knows)"""
+    for n in dict.fromkeys(re.findall(r'\bit(\d+) = \(u8 \(\*\)\[4\]\)', t)):
+        start = re.search(r'    it%s = \(u8 \(\*\)\[4\]\)(x\d+);' % n, t)
+        if not start:
+            continue
+        x, v = start[1], []
+        for line in t.split('\n'):
+            if re.match(r'    (cn%s|it%s|en%s) = |    %s = \(u64\)it%s;' % (n, n, n, x, n), line):
+                continue
+            if re.match(r'    \+\+it%s;' % n, line):
+                line = '    %s = %s + 0x4ULL;' % (x, x)
+            v.append(re.sub(r'if \(it%s != en%s\)' % (n, n), 'if (%s)' % x, re.sub(r'\(u8\*\)it%s\b' % n, '(u8*)' + x, line)))
+        v = '\n'.join(v)
+        if not re.search(r'\b(it|en)%s\b' % n, v.split('{', 1)[1].replace(', *', ' ').split(';\n', 6)[-1]) and _searches(v) > _searches(t):
+            t = v
+    return t
+
+
+def missed(t):
+    """a search that usually ends at the end of the names, written with a way out of its own for that"""
+    def block(m, runs):
+        found, end, test, value, default = runs
+        values = VALUES.search(m[0])
+        if not values or m[0].count('u32* b_') != 1:
+            return m[0]
+        ways = ['    r_ = &(%s)[i_ - b_];%s' % (values[1], _mark(value)), '    r_ = (const u32*)G_71013CE3C0;%s' % _mark(default)]
+        if '==' in test:
+            ways.reverse()
+        return '\n'.join([
+            '    const u32* b_ = %s;' % m[1], '    s32 n_ = %s;' % m[2], '    u32 k_ = %s;' % m[3],
+            '    const u32* e_ = b_ + n_;', '    const u32* i_ = b_;', '    const u32* r_ = (const u32*)G_71013CE3C0;',
+            '    if (n_ != 0) {', '    for (; i_ != e_; ++i_)  // count 10000', '    if (*i_ == k_)  // count 10000',
+            '    goto found_%s;%s' % (m[5], found), '    goto done_%s;%s' % (m[5], _mark(end)), '    }',
+            '    found_%s:;' % m[5], '    ' + test, ways[0], '    } else {', ways[1], '    }', '    done_%s:;' % m[5],
+            '    %s = (u64)r_;' % m[5]])
+    if 'found_x' in t:
+        return
+    if not SEARCHED.search(t):
+        t = _counted_down(t)
+    first = [t] if SEARCHED.search(t) else [v for v, _ in zip(lookup(t), range(1))]
+    for u in first:
+        plainly = [plain(x) for x in u.split('\n')]
+        plainly[head_of(plainly)] += '  // hot'
+        whole = '\n'.join(plainly)
+        for v in dict.fromkeys((whole.replace(COLD, ''), whole, u)):
+            for runs in RUNS:
+                k = iter(range(99))
+                w = SEARCHED.sub(lambda m: re.sub(r'\b(found|done)_', lambda q: q[0] + '%d_' % n, block(m, runs)) if (n := next(k)) + 1 else '', v)
+                if w != v:
+                    yield w
+

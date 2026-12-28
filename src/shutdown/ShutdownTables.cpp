@@ -107,11 +107,11 @@ static inline void MoveArrayInto(TMovableArray<T>* dst, TMovableArray<T>* value)
 }
 
 // 0x7100A0F318: release the items of gTableF.mUnk10
-[[gnu::noinline]] void ClearTableFUnk10Items() {
+[[gnu::noinline]] void ClearTableFUnk10Items() {  // hot 2
     TableFUnk10& list = gTableF.mUnk10;
     for (TSharedPtr<void>*item = list.mData, *end = list.mData + list.mCount; item != end; ++item)
         item->~TSharedPtr();
-    list.mCount = 0;
+    list.mCount = 0;  // count 1
 }
 
 // 0x7100A0F2C4

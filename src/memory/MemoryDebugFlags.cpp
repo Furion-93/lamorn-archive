@@ -55,13 +55,14 @@ const MemoryDebugOption kMemoryDebugOptions[] = {
 }
 
 // 0x7100D40A90
-u16 ParseMemoryDebugFlags(const char* str) {
+[[gnu::cold]] u16 ParseMemoryDebugFlags(const char* str) {  // hot 2
     size_t length = strlen(str);
     u16 flags = 0;
-    for (size_t pos = 0; pos < length;) {
+    for (size_t pos = 0; pos < length;) {  // count 1000
         char token[64];
-        pos += ReadMemoryDebugOption(token, str, pos);
-        flags |= FindMemoryDebugOption(token);
+        pos += ReadMemoryDebugOption(token, str, pos);  // count 5
+        flags |= FindMemoryDebugOption(token);  // count 5
     }
-    return flags;
+    auto value = flags;
+    return value;
 }

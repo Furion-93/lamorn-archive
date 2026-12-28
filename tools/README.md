@@ -51,12 +51,12 @@ Run them from the root of the repository with the Python of the virtual environm
 |---|---|
 | `coldsearch.py` | Search the `// cold` / `// warm` markers that make a function's block layout match (greedy, CPU only); `--counts` searches exact counts and moves variables to the top of the function; `--loops` tries how often each loop runs, `--list <file>` works through many functions |
 | `refit.py` | Try small source changes on every hand-written function that does not match yet (CPU only) |
-| `rewrite.py` | Try small rewritings (operand order, rare `if`, integer types, `Opaque`, loop forms) on functions a few instructions away (CPU only); `--named` only values with names and rare sides, `--entry` only how often the function is called, `--profile` its whole profile from scratch |
+| `rewrite.py` | Try small rewritings (operand order, rare `if`, integer types, `Opaque`, loop forms) on functions a few instructions away (CPU only); `--named` only values with names and rare sides, `--entry` only how often the function is called, `--profile` first its whole profile from scratch |
 | `blockfit.py` | Search the block counts of functions that have the original's blocks in another order, and write a loop's two tests as one (CPU only; fast in src/lifted, `--find` lists candidates) |
 | `switchfit.py` | Turn trees of `if (id > C)` / `if (id == C)` in hand-written files into the readable `switch` they were (FourCC comments, cases in the original's order), and try which cases are rare (CPU only; `--write` keeps matches, `--closer` also improvements) |
 | `rarefit.py` | Lifted functions with a `ret` before their last block (`Reserve` and the like): marks everything behind it as rare and writes loops with real pointers; `--closer`, then `rewrite.py` |
 | `liftfix.py` | Lifted functions: surplus call arguments, `operator new`, binary searches, loops over element pointers, bitfield loads, rare `?:`, blocks behind the function, blocks that only set constants, searches in a ParamSet, counts for the blocks behind the `ret`, rare blocks in loops, the inlined HeapFree, the order of stores, functions without a value and stack buffers aligned to 4 rewritten the way the source had them; `--closer`, then `rarefit.py` / `rewrite.py` |
-| `liftcfg.py` | Module of `liftfix.py`: control flow of lifted code (`lookup`, `behind`) |
+| `liftcfg.py` | Module of `liftfix.py`: control flow of lifted code (`lookup`, `missed`, `behind`) |
 | `liftmem.py` | Module of `liftfix.py`: `aside`, `heap`, `stores`, `joined`, `late`, `eager`, `pairs`, `twins`, `nothing` |
 | `liftloop.py` | Module of `liftfix.py`: `whole` (a loop with one test instead of two), `once` (the same, counts kept), `field` (a loop's pointer at the element) |
 | `liftbits.py` | Module of `liftfix.py`: `widths`, `zeros`, `stays`, `sides`, `truths`, `apart`, `down` (signs, widths and comparisons of single values) |

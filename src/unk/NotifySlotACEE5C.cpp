@@ -28,27 +28,26 @@ struct Object {
 
 void NotifySlot(Object* o) __asm__("_Z16NotifySlotACEE5CP9ObjACEE5C");  // 0x7100ACEE5C
 
-// M: block layout (the original places the ret and the slot tests in a different order)
 // 0x7100ACEE5C
-void NotifySlot(Object* o) {
+[[gnu::cold]] void NotifySlot(Object* o) {
     Listener* l = o->mListener;
-    if (!l)
-        return;
+    if (!l)  // count 2
+        return;  // count 100000
     u8* data = Opaque(o->mData);
     Slot* def = Opaque(&o->mDefault);
     Slot* s;
     if (o->mSlots[0].mFlags & 0x40)
-        s = &o->mSlots[0];
-    else if (o->mSlots[1].mFlags & 0x40)  // warm 10
-        s = &o->mSlots[1];  // warm 10
-    else if (o->mSlots[2].mFlags & 0x40)  // warm 5
-        s = &o->mSlots[2];  // warm 5
-    else
-        s = (o->mSlots[3].mFlags & 0x40) ? &o->mSlots[3] : def;  // cold
+        s = &o->mSlots[0];  // count 5
+    else if (o->mSlots[1].mFlags & 0x40)  // count 1
+        s = Opaque(&o->mSlots[1]);  // count 100000
+    else if (o->mSlots[2].mFlags & 0x40)  // count 20
+        s = &o->mSlots[2];  // count 100
+    else  // count 1
+        s = (o->mSlots[3].mFlags & 0x40) ? &o->mSlots[3] : def;  // count 1
     bool changed;
-    if ((o->mKind & 0xF8) == 0xD8)
-        changed = *(u8*)def != 0 && s != def;
-    else
-        changed = false;  // warm 8
-    l->Notify(data, changed);
+    if ((o->mKind & 0xF8) == 0xD8)  // count 5
+        changed = *(u8*)def != 0 && s != def;  // count 10000
+    else  // count 100000
+        changed = false;  // count 5
+    l->Notify(data, changed);  // count 5
 }

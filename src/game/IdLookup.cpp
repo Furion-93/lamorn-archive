@@ -25,13 +25,13 @@ struct IdRegistry {
 };
 
 // 0x710022CBB8
-void* IdRegistry::Find(s32 id) {
+[[gnu::cold]] void* IdRegistry::Find(s32 id) {
     if (id >= 0)
         return &entries[(u32)id];
-    if ((u32)id > 0xFFFFD8F0u)
+    if ((u32)id > 0xFFFFD8F0u)  // count 1
         return nullptr;
     IdTreeNode* best = nullptr;
-    for (IdTreeNode* n = root; n;) {
+    for (IdTreeNode* n = root; n;) {  // count 1
         if (n->key < id) {
             n = n->right;
         } else {
@@ -39,7 +39,7 @@ void* IdRegistry::Find(s32 id) {
             n = n->left;
         }
     }
-    if (best && !(id < best->key))
+    if (best && !(id < best->key))  // count 5
         return best->value;
     return nullptr;
 }

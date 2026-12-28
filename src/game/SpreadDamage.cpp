@@ -11,6 +11,7 @@
 #include "math/Types.h"
 #include "ui/ComponentLinks.h"
 #include "util/TaggedAlloc.h"
+#include "util/DelegateCall.h"
 
 
 // a part of an entity that was damaged
@@ -139,17 +140,17 @@ void SpreadDamage(StateContext* ctx, const DamageSource& source, const DamageInf
 
 // The original calls these four, so they must not be put into SpreadDamage.
 
-// 0x7100265800 (M, tools/synth/SpreadDamage265800.py: REAL-EQUAL): block layout
-[[gnu::noinline]] void DamageHealthOf(StateContext* ctx, const DamageSource& source, const DamageInfo& info,
+// 0x7100265800
+[[gnu::noinline]] void DamageHealthOf(StateContext* ctx, const DamageSource& source, const DamageInfo& info,  // hot
                                       const EntityInfo* entity, const OnHealthResult& onHealthResult,
                                       HealthResult* result) {
     constexpr u32 kType = kTypeHealth;
-    auto* health = FindLiving<CHealthComponent>(ctx, FindSiblingOfClass(entity, kType), kType);
+    u32 handle = FindRareSiblingOfClass(entity, kType);  // inline FindRareSiblingOfClass
+    auto* health = FindLiving<CHealthComponent>(ctx, handle, kType);
     if (!health)
         return;
     health->TakeDamage((EntityWorld*)ctx, source, info, result);
-    if (onHealthResult)
-        onHealthResult(ctx, source, *result);
+    CallWhenSet(onHealthResult, ctx, &source, (const HealthResult*)result);  // inline CallWhenSet
 }
 
 // 0x7100265990 (M, tools/synth/SpreadDamage265990.py: REAL-EQUAL): block layout

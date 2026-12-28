@@ -24,20 +24,19 @@ struct FlagOwner {
 void SetEntryFlags(FlagOwner* self, s32 id, const u32* mask, const u32* value)
     __asm__("_Z19SetEntryFlags995A44P15FlagOwner995A44iPKjS2_");  // 0x7100995A44
 
-// m: x12/x13 swapped for the entry pointer
 // 0x7100995A44
-void SetEntryFlags(FlagOwner* self, s32 id, const u32* mask, const u32* value) {
-    u32 merged = 0;  // hot
-#pragma nounroll
-    for (s32* it = self->mActive, *end = it + self->mActiveCount; it != end; ++it) {
-        s32 index = *it;  // cold
-        u32* flags = &self->mEntries[index].mFlags;  // cold
-        u32 f = *flags;  // cold
-        if ((s32)flags[1] == id) {  // cold
-            f = (f & ~*mask) | (*value & *mask);  // cold
-            *flags = f;  // cold
+[[gnu::cold]] void SetEntryFlags(FlagOwner* self, s32 id, const u32* mask, const u32* value) {  // hot 300
+    u32 merged = 0;  // count 100
+#pragma nounroll  // count 100
+    for (s32* it = self->mActive, *end = it + self->mActiveCount; it != end; ++it) {  // count 20
+        s32 index = *it;  // count 1000
+        u32* flags = &self->mEntries[index].mFlags;  // count 1000
+        u32 f = *flags;  // count 1000
+        if ((s32)flags[1] == id) {  // count 1
+            f = (f & ~*mask) | (*value & *mask);  // count 500
+            *flags = f;  // count 500
         }
-        merged |= f;  // cold
+        merged |= f;
     }
-    self->mMergedFlags = merged;
+    self->mMergedFlags = merged;  // count 20
 }

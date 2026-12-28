@@ -17,11 +17,12 @@ struct Record {
     void CopyTo(Record* dst) const __asm__("_ZNK13Record11698746CopyToEPS_");  // 0x7101169874
 };
 
-// m: the argument registers are set up in the opposite order (scheduling only)
 // 0x7101169874
 void Record::CopyTo(Record* dst) const {
-    AssignVec11698C4((ArenaVec4*)dst->mVecA, (const ArenaVec4*)mVecA);
-    AssignVec11699D8((ArenaVec4*)dst->mVecB, (const ArenaVec4*)mVecB);
+    auto value2 = (const ArenaVec4*)mVecA;
+    AssignVec11698C4((ArenaVec4*)dst->mVecA, value2);
+    auto value = (const ArenaVec4*)mVecB;
+    AssignVec11699D8((ArenaVec4*)dst->mVecB, value);
     dst->mFlagA = mFlagA;
     dst->mFlagB = mFlagB;
     dst->mFlagC = mFlagC;

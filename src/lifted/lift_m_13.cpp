@@ -4057,7 +4057,8 @@ void F_7100CCE468(u8* p0, u8* p1, u8* p2) {
 
 // 0x7100CCEFAC equal
 void F_7100CCEFAC(u8* p0, u8* p1, u8* p2) __asm__("Fn_7100CCEFAC");
-[[gnu::cold]] void F_7100CCEFAC(u8* p0, u8* p1, u8* p2) {  // hot 100000
+void F_7100CCEFAC(u8* p0, u8* p1, u8* p2) {  // hot
+    const u8* p_;
     u8 (*it0)[4], (*en0)[4];
     u64 x8, x19, x20, x22, x9, x10, x13, x12, x11, x14, t2, x21, t7, t10, t14, t15;
     u32 t0, t1, t3, t4, t5, t6, t8, t9, t11;
@@ -4070,25 +4071,30 @@ void F_7100CCEFAC(u8* p0, u8* p1, u8* p2) __asm__("Fn_7100CCEFAC");
     x20 = x1;
     x22 = (u32)(0xDACDULL);
     x22 = (u32)(((u32)x22 & ~(0xFFFFULL << 16)) | (0xFBBULL << 16));
-    x9 = *(u64*)((u8*)x8 + 208);
-    x10 = (u64)(s64)*(s32*)((u8*)x8 + 200);
-    if (!((u32)x10)) goto L_118;
-    x13 = (u64)x10 << 2;
-    x12 = x9;
-    x11 = (u64)G_71013CE3C0;
-    it0 = (u8 (*)[4])x12;
-    en0 = (u8 (*)[4])((u8*)it0 + x13);
-    L_40:;
-    x12 = (u64)it0;
-    x14 = (u32)(*(u32*)((u8*)it0));
-    t0 = (u32)((u32)x14);
-    t1 = (u32)((u32)x22);
-    if (((u32)t0 == (u32)t1)) goto L_11C;
-    ++it0;
-    x12 = (u64)it0;
-    if (it0 != en0) goto L_40;
-    x12 = (u64)it0;
-    L_58:;
+    p_ = (const u8*)x8;
+    {
+    const u32* b_ = *(const u32* const*)(p_ + 208);
+    s32 n_ = *(const s32*)(p_ + 200);
+    u32 k_ = (u32)x22;
+    const u32* e_ = b_ + n_;
+    const u32* i_ = b_;
+    const u32* r_ = (const u32*)G_71013CE3C0;
+    if (n_ != 0) {
+    for (; i_ != e_; ++i_)  // count 10000
+    if (*i_ == k_)  // count 10000
+    goto found_0_x11;
+    goto done_0_x11;  // count 600
+    }
+    found_0_x11:;
+    if (i_ != e_) {  // cold
+    r_ = &(*(const u32* const*)(p_ + 176))[i_ - b_];  // count 100
+    } else {
+    r_ = (const u32*)G_71013CE3C0;  // count 10
+    }
+    done_0_x11:;
+    x11 = (u64)r_;
+    }
+    asm volatile("" : : "r"(x11));
     x8 = (u32)(*(u32*)((u8*)x11));
     t3 = (u32)((u32)x8);
     if (((u32)t3 == (u32)(u32)-1LL)) goto L_D8;
@@ -4140,20 +4146,6 @@ void F_7100CCEFAC(u8* p0, u8* p1, u8* p2) __asm__("Fn_7100CCEFAC");
     s0 = (t12 >= t13) ? s0 : s1;
     *(f32*)((u8*)x19 + 4) = (f32)s0;
     return;
-    L_118:;
-    x12 = Opaque((u64)x9);  // count 3
-    L_11C:;
-    x10 = (u64)((u8*)&((u8 (*)[4])x9)[(s64)((u64)(x10) << 0)]);  // count 2
-    t14 = x12;  // count 2
-    t15 = x10;  // count 2
-    if (((u64)t14 != (u64)t15)) goto L_134;  // count 2
-    x11 = (u64)G_71013CE3C0;  // count 2
-    goto L_58;  // count 2
-    L_134:;
-    x8 = *(u64*)((u8*)x8 + 176);  // count 1
-    x9 = x12 - x9;  // count 1
-    x11 = (u64)((u8*)x8 + x9);  // count 1
-    goto L_58;  // count 1
 }
 
 // 0x7100CCFAF0 equal

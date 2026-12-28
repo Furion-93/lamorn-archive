@@ -48,15 +48,15 @@ public:
 };
 
 // 0x7100858668
-template <>
-TOptional<FocusTarget>& TOptional<FocusTarget>::operator=(FocusTarget&& value) {
-    if (mEngaged) {
-        *reinterpret_cast<FocusTarget*>(mStorage) = static_cast<FocusTarget&&>(value);  // cold
-    } else {
-        new (mStorage) FocusTarget(static_cast<FocusTarget&&>(value));
-        mEngaged = 1;
+template <>  // hot
+TOptional<FocusTarget>& TOptional<FocusTarget>::operator=(FocusTarget&& value) {  // hot 1
+    if (mEngaged) {  // cold
+        *reinterpret_cast<FocusTarget*>(mStorage) = static_cast<FocusTarget&&>(value);  // count 1
+    } else {  // count 10000
+        new (mStorage) FocusTarget(static_cast<FocusTarget&&>(value));  // count 20
+        mEngaged = 1;  // count 20
     }
-    return *this;
+    return *this;  // count 100000
 }
 
 // same layout as FocusTarget (caller 0x7100EC3524); Set returns the stored value and stores the

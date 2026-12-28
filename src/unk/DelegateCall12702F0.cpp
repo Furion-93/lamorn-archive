@@ -38,34 +38,6 @@ void CallDelegate(Owner* o, void* a, void* b) {
         (o->mDelegate.mObj->*o->mDelegate.mFn)(a, o->mInfo->mId, b);  // cold
 }
 
-class PairTarget;
-
-struct PairDelegate {
-    PairTarget* mObj;                       // 0x00
-    bool (PairTarget::*mFn)(void*, void*);  // 0x08
-    void* mExtra;                           // 0x18
-
-    bool operator==(const PairDelegate& o) const {
-        return mObj == o.mObj && mFn == o.mFn && mExtra == o.mExtra;
-    }
-};
-
-struct PairDelegateOwner {
-    u8 _00[0x1A0];
-    PairDelegate mDelegate;  // 0x1A0
-
-    bool Call(void* a, void* b) __asm__("_ZN11Owner93DC404CallEPvS0_");  // 0x710093DC40
-};
-
-// M: the original reuses the emptiness test's `adj & 1` for the virtual check (and + cbz); clang 19
-// tests the bit again with tbz
-// 0x710093DC40
-bool PairDelegateOwner::Call(void* a, void* b) {
-    if (mDelegate == PairDelegate())
-        return false;  // hot
-    return (mDelegate.mObj->*mDelegate.mFn)(a, b);  // cold
-}
-
 class PointerTarget;
 
 struct PointerDelegate {
@@ -92,7 +64,7 @@ struct PointerDelegateOwner {
     const void* Get() __asm__("_ZN11Owner5C5F703GetEv");  // 0x71005C5F70
 };
 
-// M: as 0x710093DC40 (the original reuses `adj & 1` and merges the extra-field test with ccmp)
+// M: the original reuses `adj & 1` and merges the extra-field test with ccmp
 // 0x71005C5F70
 const void* PointerDelegateOwner::Get() {
     Source* s = mSource;

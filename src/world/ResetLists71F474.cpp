@@ -27,29 +27,33 @@ void ResetActorLists(ActorLists* self) __asm__("Fn_710071F474");
 // capacity, and branches back on b.ne); equiv finds no difference but covers only 62 %, since
 // after the memset the copy and free paths cannot run.
 // 0x710071F474
-void ResetActorLists(ActorLists* self) {
-    FillBytes(self, 0, sizeof(*self));
-    for (int i = 0; i < 18; i++) {
-        ActorList* list = &self->mLists[i];
-        if (list->mCapacity < 32) {
-            ActorEntry* fresh = static_cast<ActorEntry*>(operator new[](32 * sizeof(ActorEntry), "NA(0)", nullptr));
-            ActorEntry* old = list->mItems;
-            s64 count = list->mCount;
-            if (count != 0) {
-                ActorEntry* dst = fresh;  // cold
-#pragma nounroll
-                for (const ActorEntry* src = old; src != old + count;)  // cold
-                    *dst++ = *src++;  // cold
-                old = list->mItems;  // cold
+[[gnu::cold]] void ResetActorLists(ActorLists* self) {  // hot 100000
+    FillBytes(self, 0, sizeof(*self));  // count 1
+    int i = 0;
+    if (i < 18) {
+    do {
+        ActorList* list = &self->mLists[i];  // cold
+        if (list->mCapacity < 32) {  // count 100000
+            ActorEntry* fresh = static_cast<ActorEntry*>(operator new[](32 * sizeof(ActorEntry), "NA(0)", nullptr));  // cold
+            ActorEntry* old = list->mItems;  // cold
+            s64 count = list->mCount;  // cold
+            if (count != 0) {  // count 1
+                ActorEntry* dst = fresh;  // count 100000
+#pragma nounroll  // count 100000
+                for (const ActorEntry* src = old; src != old + count;)  // count 100000
+                    *dst++ = *src++;  // count 20
+                old = list->mItems;  // count 20
             }
-            if (old) {
-                Allocator* owner = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];  // warm 100
-                if (!owner) owner = gDefaultAllocator;  // warm 100
-                if (owner)  // warm 100
-                    owner->Free(old);  // warm 100
+            if (old) {  // cold
+                Allocator* owner = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];  // count 20
+                if (!owner) owner = gDefaultAllocator;  // count 10000
+                if (owner)  // count 10000
+                    owner->Free(old);  // count 100
             }
             list->mItems = fresh;
             list->mCapacity = 32;
         }
+        i++;  // count 1
+    } while (i < 18);  // count 1
     }
 }

@@ -4,10 +4,16 @@
 // All that look at the marks: Fn_710003A208 takes the button, Fn_7100602134 shows the prompt, Init147764 counts how long the scene
 // runs (the button works after 2 seconds) and Fn_710003D7A8 starts that count again at a cut, unless the scene is marked.
 // In a boss rush (BossRush.cpp) every scene is skipped by itself: the marks are the same, and the button is taken as pressed (Fn_71001103A4).
+// Left alone: what a boss does to her within a fight (kFights). One lift has to be under her after it (kRide).
 // The camera has the mark "always" only while they run: nothing gets into the save.
+#include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <cstdint>
+#include <cstdio>
 #include <cstdlib>
+#include <cstring>
+#include <iterator>
 #include <utility>
 
 #include "nvn/nvn_port.h"
@@ -31,7 +37,11 @@ GAME u64 __real_Fn_710003D7A8(u8* player, u8* world, u64 scene, u64 shot);
 GAME u64 __wrap_Fn_710003D7A8(u8* player, u8* world, u64 scene, u64 shot);
 GAME u64 __real_Fn_71001103A4(u8* input, const u8* action, u64 a2, u64 a3);  // is this action's button pressed
 GAME u64 __wrap_Fn_71001103A4(u8* input, const u8* action, u64 a2, u64 a3);
+bool GAME mp4x_story_spot(const u8* world, double* at);
+void GAME mp4x_story_move(u8* world, const double* at);
+GAME const u8* mp4x_story_room(const u8* world);  // StoryStart.cpp: the room she is in, null: it changes
 bool mp4x_bossrush_skips();  // BossRush.cpp
+GAME void mp4x_scene_after(u8* world);  // for FreeGame.cpp: each step of the world
 bool mp4x_scene_runs();  // for FreeGame.cpp: a cutscene is on the screen
 int mp4x_scene_steps(double* since);  // for FrameStep.cpp: steps a cutscene did since the last call, seconds since the first of them
 }
@@ -44,7 +54,7 @@ T& At(void* p, size_t offset) { return *reinterpret_cast<T*>(static_cast<u8*>(p)
 enum : size_t {
     kPlayerSkipTo = 112, kPlayerSkip = 116,  // of the player: skip to this one / to the end
     kPlayerTime = 132, kPlayerCamera = 400, kPlayerShot = 464,
-    kHandle = 24, kComponents = 0x570160,
+    kInfo = 16, kHandle = 24, kComponents = 0x570160,
     kCameraScene = 1712, kCameraSeen = 1740, kCameraAlways = 1772, kCameraOnceSeen = 1773,
 };
 
@@ -60,10 +70,33 @@ constexpr float kRunsFirst = 0.3f, kLongEnough = 1000;  // seconds a scene runs 
 bool gPresses = false;  // the skip button, for the call that asks for it
 bool On() { return port::settings::Value(port::settings::SkipScenes) != 0 || mp4x_bossrush_skips(); }
 
+// the scene's component of the room: its camera is made for it and has no name of its own. Its GUID is the one in the room's file
+const u8* Scene(u8* world, u8* camera) {
+    static u8 guid[16] = {};
+    static const u8* of = nullptr;  // the camera tells it at the start alone
+    const u32 handle = camera ? At<u32>(camera, kCameraScene) : ~0u;
+    u8* const scene = handle == ~0u ? nullptr : At<u8*>(world, kComponents + (size_t)(handle & 0x1FFFF) * 16);
+    const u8* const info = scene && At<u32>(scene, kHandle) == handle ? At<u8*>(scene, kInfo) : nullptr;
+    if (info) std::memcpy(guid, info + 0x10, 16), of = camera;
+    return of && of == camera ? guid : nullptr;
+}
+// What happens to her in the middle of a fight, as often as it comes, and she is back in it at once: Phenoros takes her into his mouth, chews and
+// lets go. Without it nobody sees what hit her, so these are left as the game has them, in a boss rush too
+constexpr u8 kFights[][16] = {
+    {0x81, 0x48, 0x58, 0xb5, 0x0e, 0xea, 0xce, 0x0b, 0x95, 0x09, 0xaf, 0xaa, 0xe0, 0xda, 0x32, 0x19},  // fp_4020: these two follow each other
+    {0x6c, 0x2e, 0xd9, 0x3b, 0x06, 0x1b, 0x2b, 0x0a, 0xac, 0x0e, 0x8b, 0xdf, 0x66, 0xc1, 0x5d, 0xe6},
+    {0xca, 0xa3, 0x34, 0x35, 0xf3, 0x82, 0x88, 0x04, 0xbb, 0x08, 0xb0, 0x8f, 0x8f, 0x51, 0xd6, 0x67},
+    {0xe8, 0x19, 0xeb, 0x9b, 0xb1, 0x04, 0xc6, 0x09, 0xb6, 0x00, 0xbd, 0x72, 0x6f, 0xe2, 0x7b, 0x4a},
+};
+bool Fights(u8* world, u8* camera) {
+    const u8* const scene = Scene(world, camera);
+    return scene && std::any_of(std::begin(kFights), std::end(kFights), [&](const u8* f) { return !std::memcmp(f, scene, 16); });
+}
+
 // End() instead of a destructor: cleanup code in a sysv_abi function does not assemble with MinGW's GCC 13 (.seh_handlerdata)
 class Always {
 public:
-    Always(u8* world, u8* camera) : mWorld(world), mCamera(On() ? camera : nullptr) {
+    Always(u8* world, u8* camera) : mWorld(world), mCamera(On() && !Fights(world, camera) ? camera : nullptr) {
         if (mCamera) mHandle = At<u32>(mCamera, kHandle), mOld = At<u8>(mCamera, kCameraAlways), At<u8>(mCamera, kCameraAlways) = 1;
     }
     void End() {
@@ -83,6 +116,29 @@ const char* Marks(u8* camera) {
            At<u32>(camera, kCameraSeen) == 1 ? "once seen, seen" : "once seen, new";
 }
 
+[[gnu::noinline]] void TellStart(const u8* guid, u8* camera) {
+    char text[33] = "-";
+    for (int i = 0; guid && i < 16; i++) std::snprintf(text + 2 * i, 3, "%02x", guid[i]);
+    port::Log("cutscene: %s, skip: %s", text, Marks(camera));
+}
+
+// The ride from the save station up into the desert: two scenes, one in the station and then this one of RoomTile 04_05. Skipped early, it ended
+// before the lift was under her, and she fell through the world. Then she stands on it after all: here, where the ride leaves her.
+constexpr u8 kRide[16] = {0x75, 0x1b, 0xca, 0x60, 0xae, 0x6d, 0xf8, 0x03, 0x24, 0x0e, 0xab, 0x4a, 0xea, 0xd4, 0xa7, 0xa4};
+constexpr u8 kDesert[4] = {0x6a, 0x3d, 0x8f, 0x9b};
+constexpr double kTop[3] = {267.5, -8.6, 499.0};
+int gLift = 0;  // steps of play in which it can happen
+void GAME StandOnLift(u8* world) {
+    if (!gLift || mp4x_scene_runs()) return;
+    gLift--;
+    const u8* const room = mp4x_story_room(world);
+    double at[3];
+    if (!room || std::memcmp(room, kDesert, 4) || !mp4x_story_spot(world, at)) return;
+    if (std::abs(at[0] - kTop[0]) > 8 || std::abs(at[2] - kTop[2]) > 8 || at[1] > kTop[1] - 1.5) return;
+    mp4x_story_move(world, kTop);
+    port::Log("cutscene: she stands on the lift again, she was at %.1f", at[1]);
+}
+
 bool Asked(u8* player) { return At<u32>(player, kPlayerSkipTo) != ~0u || At<u8>(player, kPlayerSkip); }
 
 }  // namespace
@@ -97,8 +153,8 @@ u64 __wrap_Fn_710003A208(u8* player, u8* world, u8* input) {
     u8* const camera = Camera(player);
     static const bool log = std::getenv("MP4X_SCENES") != nullptr;  // for tests: names the mark of each scene that starts
     static u8* last = nullptr;
-    if (log && camera != last) port::Log("cutscene: %p, skip: %s", (void*)camera, Marks(camera));
-    last = camera;
+    if (log && camera != last) TellStart(Scene(world, camera), camera);
+    const u8* const scene = Scene(world, camera);
     if (camera) {
         port::nvn::gl::SceneRuns(), gScene = std::chrono::steady_clock::now();
         if (!gSteps++) gFirstStep = gScene;
@@ -107,7 +163,7 @@ u64 __wrap_Fn_710003A208(u8* player, u8* world, u8* input) {
     u64 result;
     {
         Always always(world, camera);
-        const bool skips = !before && mp4x_bossrush_skips() && At<float>(player, kPlayerTime) >= kRunsFirst;
+        const bool skips = !before && mp4x_bossrush_skips() && !Fights(world, camera) && At<float>(player, kPlayerTime) >= kRunsFirst;
         const float time = At<float>(player, kPlayerTime);
         if (skips) gPresses = true, At<float>(player, kPlayerTime) = kLongEnough;
         result = __real_Fn_710003A208(player, world, input);
@@ -115,6 +171,8 @@ u64 __wrap_Fn_710003A208(u8* player, u8* world, u8* input) {
         always.End();
     }
     if (!before && Asked(player)) port::Log("cutscene skipped (the game's own rule: %s)", Marks(camera));
+    if (!before && Asked(player) && scene && !std::memcmp(scene, kRide, 16)) gLift = 300;
+    last = camera;
     return result;
 }
 
@@ -135,7 +193,7 @@ u64 __wrap__Z10Init147764P9Obj147764Phf(u8* player, u8* world, float seconds) {
 
 u64 __wrap_Fn_710003D7A8(u8* player, u8* world, u64 scene, u64 shot) {
     u8* const camera = At<u8*>(player, kPlayerCamera);
-    const bool keep = On() && camera && !Asked(player);
+    const bool keep = On() && camera && !Asked(player) && !Fights(world, camera);
     const u32 old = keep ? At<u32>(camera, kCameraScene) : 0;
     const float time = At<float>(player, kPlayerTime);
     const u64 result = __real_Fn_710003D7A8(player, world, scene, shot);
@@ -143,3 +201,5 @@ u64 __wrap_Fn_710003D7A8(u8* player, u8* world, u64 scene, u64 shot) {
     if (keep && next && At<u32>(next, kCameraScene) == old) At<float>(player, kPlayerTime) = time;  // a cut within the same scene
     return result;
 }
+
+GAME void mp4x_scene_after(u8* world) { StandOnLift(world); }

@@ -10,7 +10,7 @@ struct HandleOwner {
 void AddHandle(HandleOwner* owner, HandleListJobRef* job, const JobHandle* dep) __asm__("fn_7100109A9C");
 
 // 0x7100109A9C
-void AddHandle(HandleOwner* owner, HandleListJobRef* job, const JobHandle* dep) {  // hot 100000
+void AddHandle(HandleOwner* owner, HandleListJobRef* job, const JobHandle* dep) {  // hot 5000
     if (job->mJob)
         AddDependency(job, dep);
     JobHandleVector& list = owner->mHandles;
@@ -19,6 +19,6 @@ void AddHandle(HandleOwner* owner, HandleListJobRef* job, const JobHandle* dep) 
     JobHandle* slot = &list.mData[list.mCount++];
     SharedControl* control = dep->mControl;
     control->AddRef();
-    slot->mControl = control;
     slot->mJob = dep->mJob;
+    slot->mControl = control;
 }

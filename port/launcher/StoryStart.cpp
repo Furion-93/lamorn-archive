@@ -62,6 +62,8 @@ GAME bool mp4x_story_equipped(const u8* world);
 GAME void mp4x_story_set(u8* world, u32 item, int most, bool add);
 GAME void mp4x_story_keep(u8* world, bool back);
 GAME bool mp4x_story_spot(const u8* world, double* at);
+GAME double* mp4x_story_position(const u8* world);  // in the world, null: none
+GAME void mp4x_story_move(u8* world, const double* at);  // puts her there, in the room she is in
 }
 
 namespace {
@@ -565,6 +567,16 @@ bool mp4x_story_keys(const u8* world, u32* keys, int* goal) {
     return true;
 }
 
+double* mp4x_story_position(const u8* world) { return Position(world); }
+void mp4x_story_move(u8* world, const double* at) {
+    const u8* room = Room(world);
+    double* p = room ? (double*)Position(world) : nullptr;
+    const float* m = room ? &At<float>(room, 0x48) : nullptr;
+    for (int i = 0; p && i < 3; i++) {
+        p[i] = m[4 * i + 3];
+        for (int k = 0; k < 3; k++) p[i] += (double)m[4 * i + k] * at[k];
+    }
+}
 const u8* mp4x_story_room(const u8* world) {
     const u8* room = Room(world);
     return room ? room + 0x10 : nullptr;

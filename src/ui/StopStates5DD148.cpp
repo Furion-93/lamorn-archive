@@ -25,17 +25,16 @@ public:
     u8 mActive;  // 0x104
 };
 
-// m: the original keeps this in x0 on the hot path and copies it to x19 only in the first block
 // 0x71005DD148
-void HealingComponent::Stop(StateContext* ctx) {
+void HealingComponent::Stop(StateContext* ctx) {  // hot 100000
     if (mCurrent != -1) {
-        mCurrent = -1;                              // warm 300
-        if (mListener)                              // warm 300
-            mListener->Notify(mListenerSource, 0);  // warm 300
-        SendState(gStateFirstStopped, ctx);         // warm 300
+        mCurrent = -1;  // count 1
+        if (mListener)  // count 1
+            mListener->Notify(mListenerSource, 0);
+        SendState(gStateFirstStopped, ctx);  // cold
     }
     if (mActive) {
-        mActive = 0;                          // warm 250
-        SendState(gStateSecondStopped, ctx);  // warm 250
+        mActive = 0;  // count 1
+        SendState(gStateSecondStopped, ctx);  // count 1
     }
-}  // hot
+}

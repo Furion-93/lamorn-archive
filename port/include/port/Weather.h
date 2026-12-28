@@ -124,6 +124,7 @@ void Hold();  // instead of it behind the pause menu: the picture stays, the sou
 void Move(const float at[3]);  // after Update, the same step
 void UpdateCover(const float at[3], Cover::Ray ray, void* world);  // after Update; does nothing on dry ground
 bool CoverNow(uint32_t* version, float heights[Cover::kSize * Cover::kSize]);  // false: still that version
+void Wall(float strength);  // before Update: a sandstorm that stands somewhere, so thick (0..1) where she is. Also with the weather off; ends when it is not told again
 bool Rains();  // somewhere in the desert, or the ground is still wet
 bool Current(Shown* shown);  // once per image. false: nothing to draw
 // wind, rain and thunder, made here: the game has no such sounds in this place. Added to a frame of samples for the left and the right front

@@ -19,14 +19,13 @@ struct Ring {
 bool RingNearXZ(const Ring& ring, const Vec3* pos, f32 radius)
     __asm__("_Z16RingNearXZ741E38RK10Ring741E38PK9Pos741E38f");  // 0x7100741E38
 
-// m: the early "return false" ends in its own ret here; the original branches to the shared ret
 // 0x7100741E38
-bool RingNearXZ(const Ring& ring, const Vec3* pos, f32 radius) {
+[[gnu::cold]] bool RingNearXZ(const Ring& ring, const Vec3* pos, f32 radius) {
     const Ring* r = &ring;
     const Point* it = r->mHead;
     if (!r->mCount || !it)
         return false;
-    f32 r2 = radius * radius;
+    f32 r2 = radius * radius;  // count 500
     do {
         f32 dx = it->x - pos->x;
         f32 dz = it->z - pos->z;

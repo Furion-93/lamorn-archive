@@ -1,5 +1,6 @@
 // Invokes a chain of member-function delegates in order and returns the last one's result.
 // Names are guesses.
+#include "util/Opaque.h"
 #include "types.h"
 
 class Target;
@@ -17,20 +18,19 @@ struct Chain {
     void* Invoke(void* arg) __asm__("_ZN11ChainB40EBC6InvokeEPv");  // 0x7100B40EBC
 };
 
-// M: the original calls the last delegate with blr + ret instead of a tail call
 // 0x7100B40EBC
-void* Chain::Invoke(void* arg) {
-    void* result = nullptr;
-    Node* n = mHead;
-    if (n) {
-        for (;;) {
-            Node* next = n->mNext;
-            if (!next) {
-                result = (n->mObj->*n->mFn)(arg);  // hot 100000
-                break;
+[[gnu::cold]] void* Chain::Invoke(void* arg) {  // hot 100000
+    void* result = nullptr;  // count 10000
+    Node* n = mHead;  // count 10000
+    if (n) {  // cold
+        for (;;) {  // count 1
+            Node* next = n->mNext;  // count 1000
+            if (!next) {  // count 5
+                result = Opaque((n->mObj->*n->mFn)(arg));
+                break;  // count 1000
             }
-            (n->mObj->*n->mFn)(arg);  // cold
-            n = next;  // cold
+            (n->mObj->*n->mFn)(arg);  // count 1
+            n = next;  // count 1
         }
     }
     return result;

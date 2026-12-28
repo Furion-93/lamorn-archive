@@ -252,6 +252,7 @@ float gStep = 0;  // seconds of the last Update; the world's thread only
 int gImages = 0;  // since the world last told of itself. Not a time: after a hitch the weather would be gone for one image
 std::atomic<float> gWind{0}, gRain{0}, gWet{0};
 std::atomic<bool> gRains{false};  // somewhere in the desert
+float gWall = 0, gWallAge = 0;     // the storm of Wall, and the seconds since
 float gHer[2] = {};               // the world's thread only
 std::atomic<int> gThunder{0};
 std::atomic<float> gThunderAway{1000};
@@ -267,6 +268,7 @@ void Hold() {
     std::lock_guard lock(gLock);
     gImages = 0;
 }
+void Wall(float strength) { gWall = std::clamp(strength, 0.0f, 1.0f), gWallAge = 0; }
 bool Rains() { return gWet > 0 || gRains; }
 void Update(float seconds, bool outside, bool calm, float sun) {
     gAlive = Now();
@@ -283,6 +285,8 @@ void Update(float seconds, bool outside, bool calm, float sun) {
     gRains = storm.rain > 0 || l.rain > 0;
     const float strength = kStrength[std::clamp(settings::Value(settings::WeatherStrength), 0, 2)], less = std::min(strength, 1.0f);
     l.haze *= less, l.sand *= less, l.rain *= less, l.wind = std::min(l.wind * std::sqrt(strength), 1.2f), storm.sand *= less, storm.rain *= less;
+    if ((gWallAge += seconds) > 0.5f) gWall = std::max(0.0f, gWall - seconds);
+    if (gWall > 0) l.sand = std::max(l.sand, gWall), l.haze = std::max(l.haze, std::min(1.0f, 1.5f * gWall)), l.wind = std::max(l.wind, 0.1f + 0.9f * gWall);
     if (const int now = setting ? forecast.Current() : -1; now != told) {
         if (now >= 0) Log("weather: %s", kInfo[now].name);
         told = now;

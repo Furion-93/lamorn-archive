@@ -2186,6 +2186,31 @@ Erzeugende Funktionen nehmen Speicher aus einer Arena und nur ohne Arena vom Hea
 - **Felder aus einer Konstanten** (`ldp x10, x11, [x12]` aus dem Lesebereich): leere GUID (0x71013CE3B0) oder keine Drehung
   (0x71013CE3CC) als eigener Typ (`ComponentGuid`, `ComponentRotation`), nicht als einzelne Zahlen (0x7100BC0E20, 0x7100BC3430).
 
+## Seltene Treffer, leere Delegaten und gemeinsame Zeiger (28.12.2026)
+
+Runde 15 (M nach O): Vorlagen, die in vielen Dateien stehen.
+
+- *Suche, die meist nichts findet:* Der Teil „gefunden“ liegt hinter der Schleife oder am Ende der Funktion. Schreibweise:
+  Ergebnis vorbelegen, nach der ganzen Schleife `goto done`, der Fund als seltener Weg
+  (`FindRareSiblingOfClass`, `FindMissingSiblingOfClass` in `ui/ComponentLinks.h`; 0x710068F850, 0x710051C7F4).
+  `liftfix.py` versucht das mit der Art `missed` bei den übertragenen Funktionen.
+- *Test auf einen leeren Delegaten:* Das Original vergleicht mit einem leeren Delegaten, auch die Funktion
+  (`fn == none.fn`), nicht mit `nullptr`. In kleinen Aufrufern verschmelzen die Tests mit `ccmp` (`&`), in größeren stehen
+  sie einzeln (`&&`): `CallHeldDelegate` und `CallWhenSet` in `util/DelegateCall.h`. Der Aufruf ist selten, in
+  0x7100265800 aber häufiger als der Fund der Suche davor; erst die Reihenfolge der Häufigkeiten ordnet die Blöcke am
+  Ende.
+- *Delegat, der auf sich selbst zeigt:* Das Tauschen und Sortieren solcher Einträge braucht einen eigenen
+  `operator=` mit dem Test auf dasselbe Objekt (0x7100627C70, 0x7100605D20).
+- *Kennung als eigene Struktur:* `struct Id { u32 }` als Argument gibt `and x2, x2, #0xffffffff` und bei einer Auswahl
+  `csel x1` statt `csel w1` (0x71006F3D4C).
+- *`add x9, x8, #8` nach `adrp`/`add x8`:* Der Übersetzer kannte die Größe des Objekts nicht. Als
+  `extern u8 gNullBytes[]` deklariert bleibt die Adresse stehen; als `extern RefCounted` rechnet er sie ein zweites Mal
+  mit `adrp` (0x7100F0890C).
+- *Index als `const s32&`, rohe Speicher über `Data()`, Zeiger auf das Ausgabefeld vor der Schleife holen
+  (`EntityBase** entities = out->Data()`), ebenso die Tabelle der Einträge (`EntityEntry* table = world->mEntries`):*
+  bestimmt, welche Adressen in Registern bleiben (0x71007E76F0).
+- *Schleifen mit mehreren `continue`* gehören oft zu Funktionen mit `[[gnu::cold]]`.
+
 ## Entwürfe in src/ctor von M auf O (26.12.2026)
 
 Erste Runde: 175 Entwürfe matchen. Was mehreren davon fehlte:

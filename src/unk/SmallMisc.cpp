@@ -217,7 +217,7 @@ struct U32Pair {
 const U32Pair* LowerBoundPair(const U32Pair* first, const U32Pair* last, const U32Pair* key);  // 0x7100015D80
 
 // 0x7100015D80
-const U32Pair* LowerBoundPair(const U32Pair* first, const U32Pair* last, const U32Pair* key) {
+[[gnu::cold]] const U32Pair* LowerBoundPair(const U32Pair* first, const U32Pair* last, const U32Pair* key) {
     U32Pair k = *key;
     long bytes = (const char*)last - (const char*)first;
     if (bytes > 0) {
@@ -226,8 +226,8 @@ const U32Pair* LowerBoundPair(const U32Pair* first, const U32Pair* last, const U
             unsigned long half = n >> 1;
             const U32Pair* mid = first + half;
             if (mid->a < k.a || (mid->a == k.a && mid->b < k.b)) {
-                first = mid + 1;
-                n = n + ~half;
+                first = mid + 1;  // cold
+                n = n + ~half;  // cold
             } else {
                 n = half;
             }

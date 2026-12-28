@@ -556,8 +556,11 @@ class Rewriter(refit.Target):
         self._via = builder.uses_nocapture([self.path] + (builder.deps(builder.obj_for(self.path)) or []))
         cur = (tuple(self.lines[self.start:self.end + 1]), ())
         first = best = self.score(cur)
-        if self.named == 'profile':
-            return first, *(self.climbed(cur, first, max_score, t0, seconds) if best else (0, cur))
+        if self.named == 'profile' and best:
+            best, cur = self.climbed(cur, first, max_score, t0, seconds * 0.6)
+            if not best or best > 8:
+                return first, best, cur
+            self.named = False  # a few instructions left: the rewritings on top of the new profile
         while best and best <= max_score and time.time() - t0 < seconds:
             top = (best, cur)
             for v in self.steps(cur):
@@ -664,7 +667,7 @@ def main():
     ap.add_argument('--write', action='store_true')
     ap.add_argument('--named', action='store_true', help='only values with names and rare sides (quick)')
     ap.add_argument('--entry', action='store_true', help='only other counts for the function itself (quicker)')
-    ap.add_argument('--profile', action='store_true', help='only the profile, guessed from scratch (liftcount.py)')
+    ap.add_argument('--profile', action='store_true', help='the profile guessed from scratch first (liftcount.py)')
     ap.add_argument('--seconds', type=float, default=90)
     ap.add_argument('--max-score', type=int, default=12)
     ap.add_argument('--jobs', type=int, default=builder.jobs())

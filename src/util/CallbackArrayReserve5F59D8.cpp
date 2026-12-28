@@ -23,29 +23,28 @@ struct IdCallbackArray {
     void Reserve(u64 count) __asm__("_ZN21IdCallbackArray5F59D87ReserveEm");  // 0x71005F59D8
 };
 
-// m: the original moves the new buffer to x21 at once (clang keeps it in x0 until the free call)
 // 0x71005F59D8
-void IdCallbackArray::Reserve(u64 count) {
+void IdCallbackArray::Reserve(u64 count) {  // hot 2
     if ((u64)mCapacity >= count)
         return;
     u64 bytes = count * sizeof(IdCallback);
-    IdCallback* data = bytes ? (IdCallback*)operator new[](bytes, "NA(0)", nullptr) : nullptr;  // hot
+    IdCallback* data = bytes ? (IdCallback*)operator new[](bytes, "NA(0)", nullptr) : nullptr;
     IdCallback* old = mData;
     if (mCount != 0) {
-        IdCallback* dst = data;  // warm 2
+        IdCallback* dst = data;
 #pragma nounroll
-        for (IdCallback *src = old, *end = old + mCount; src != end; ++src, ++dst)  // warm 2
-            new (dst) IdCallback(*src);  // warm 2
-        old = mData;  // warm 2
+        for (IdCallback *src = old, *end = old + mCount; src != end; ++src, ++dst)  // count 1
+            new (dst) IdCallback(*src);
+        old = mData;  // count 1
     }
-    if (old) {  // hot
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];  // cold
-        owner = owner ? owner : gDefaultAllocator;  // cold
-        if (owner)  // warm 50
-            owner->Free(old);  // cold
+    if (old) {
+        Allocator* owner = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];
+        owner = owner ? owner : gDefaultAllocator;
+        if (owner)
+            owner->Free(old);  // count 1
     }
     mData = data;
-    mCapacity = count;
+    mCapacity = count;  // count 5
 }
 
 void Free(void* ptr);  // 0x7100002A38

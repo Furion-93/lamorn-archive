@@ -12,14 +12,13 @@ struct IsInteractiveArm {
     bool Matches(u32 entity) __asm__("_ZN12Query1278D207MatchesEj");  // 0x7101278D20
 };
 
-// m: block layout only (the original falls through to the false return; markers had no effect)
 // 0x7101278D20
-bool IsInteractiveArm::Matches(u32 entity) {
+[[gnu::cold]] bool IsInteractiveArm::Matches(u32 entity) {
     NaniteArm* arm = FindArmWide(mWorld, entity);
     if (!arm || arm->mOwnTarget != kNullHandle)
         return false;
-    s32 wanted = *mWantedState;
-    if (wanted == -1)
+    s32 wanted = *mWantedState;  // cold
+    if (wanted == -1)  // cold
         return true;
     return arm->mState == wanted;
 }

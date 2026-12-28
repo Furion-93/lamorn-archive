@@ -494,6 +494,7 @@ T("R_RushGoTip", "The clock goes on once you are with the boss.", "Die Uhr läuf
 T("R_RushHeal", "Heal", "Heilen", "Se soigner", "Curarse", "Curati", "Genezen", "回復する", "恢复", "恢復", "회복")
 T("R_RushHealTip", "Full energy. Adds 20 seconds.", "Volle Energie. Kostet 20 Sekunden.", "Énergie pleine. Ajoute 20 secondes.", "Energía completa. Añade 20 segundos.", "Energia al massimo. Aggiunge 20 secondi.", "Volle energie. Kost 20 seconden.", "エネルギー全回復。20秒加算されます。", "恢复全部能量。增加 20 秒。", "恢復全部能量。增加 20 秒。", "에너지를 모두 회복합니다. 20초가 추가됩니다.")
 T("R_RushHealed", "Healed: % seconds added", "Geheilt: % Sekunden dazu", "Soignée : % secondes de plus", "Curada: % segundos más", "Curata: % secondi in più", "Genezen: % seconden erbij", "回復：%秒加算", "已恢复：增加 % 秒", "已恢復：增加 % 秒", "회복: %초 추가")
+T("R_RushLocked", "The exits are locked", "Die Ausgänge sind gesperrt", "Les sorties sont verrouillées", "Las salidas están bloqueadas", "Le uscite sono bloccate", "De uitgangen zijn vergrendeld", "出口はロックされています", "出口已锁定", "出口已鎖定", "출구가 잠겨 있습니다")
 // Challenges on the bike (port/Challenges.h)
 T("Head_Dares", "Challenges", "Herausforderungen", "Défis", "Desafíos", "Sfide", "Uitdagingen", "チャレンジ", "挑战", "挑戰", "도전")
 T("Dares", "Challenges", "Herausforderungen", "Défis", "Desafíos", "Sfide", "Uitdagingen", "チャレンジ", "挑战", "挑戰", "도전")

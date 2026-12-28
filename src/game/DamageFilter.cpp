@@ -40,11 +40,10 @@ OFFSET_ASSERT(MarkTable, mUnk2D0, 0x2D0);
     return state->mMarkTable ? *state->mMarkTable : none;
 }
 
-// M: equiv EQUAL (100 %)
 // 0x710068F850
-[[gnu::noinline]] const u32* GetMarks(const EntityTable* entities, const EntityInfo* entity) {
-    auto* marks = (const EntityMarks*)FindTypedEntityOnceIn(
-        (EntityEntry*)entities->mEntries, FindSiblingOfClass(entity, EntityMarks::kType), EntityMarks::kType);
+[[gnu::noinline]] const u32* GetMarks(const EntityTable* entities, const EntityInfo* entity) {  // hot
+    u32 handle = FindRareSiblingOfClass(entity, EntityMarks::kType);  // inline FindRareSiblingOfClass
+    auto* marks = (const EntityMarks*)FindTypedEntityOnceIn((EntityEntry*)entities->mEntries, handle, EntityMarks::kType);
     return marks ? &marks->mBits : &kNoMarks;
 }
 

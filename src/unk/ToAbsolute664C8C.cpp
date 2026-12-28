@@ -26,25 +26,24 @@ struct Owner {
         __asm__("_ZNK11Owner664C8C10ToAbsoluteERK15UnitValue664C8C");  // 0x7100664C8C
 };
 
-// m: the unit 1 block is placed after the unit 2 block in the original.
 // 0x7100664C8C
-OptUnitValue Owner::ToAbsolute(const UnitValue& v) const {  // hot
+OptUnitValue Owner::ToAbsolute(const UnitValue& v) const {  // hot 2
     OptUnitValue r;
     r.mHas = false;
     f32 x = v.mValue;
     if (__builtin_fabsf(x) < kPlaybackEps) {
         *(u64*)&r.mValue = 0;
-        r.mHas = true;
+        r.mHas = true;  // count 100000
         return r;
     }
     u8 unit = v.mUnit;
     if (unit == 0) {
         r.mValue = v;
-        r.mHas = true;
+        r.mHas = true;  // count 20
         return r;
     }
     f32 s;
-    if (unit == 1) {
+    if (unit == 1) {  // count 20
         s = mScaleA;
         asm("" : "+w"(s));  // keeps the two loads apart
     } else if (unit == 2) {

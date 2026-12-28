@@ -11,27 +11,26 @@ struct SortedMap {
     u32* Find(s32 key) __asm__("_ZN15SortedMapE28DDC4FindEi");  // 0x7100E28DDC
 };
 
-// M: lower_bound eor form (not reachable with LLVM 19); the empty-range block is not split off
 // 0x7100E28DDC
-u32* SortedMap::Find(s32 key) {
-    s32* keys = mKeys;
-    s32* end = keys + mCount;
-    s32* first = keys;
-    s64 bytes = (u8*)end - (u8*)first;
+[[gnu::cold]] u32* SortedMap::Find(s32 key) {
+    s32* keys = mKeys;  // count 20
+    s32* end = keys + mCount;  // count 20
+    s32* first = keys;  // count 20
+    s64 bytes = (u8*)end - (u8*)first;  // count 20
     if (bytes > 0) {
         u64 len = (u64)bytes / sizeof(s32);
-        do {
-            u64 half = len >> 1;
-            s32* mid = first + half;
-            if (*mid < key) {
-                first = mid + 1;
-                len -= half + 1;
-            } else {
-                len = half;
+        do {  // count 1000
+            u64 half = len >> 1;  // count 1000
+            s32* mid = first + half;  // count 1000
+            if (*mid < key) {  // count 5
+                first = mid + 1;  // count 20
+                len -= half + 1;  // count 20
+            } else {  // cold
+                len = half;  // cold
             }
-        } while ((s64)len > 0);
+        } while ((s64)len > 0);  // count 10000
     }
-    if (first == end || key < *first)
-        first = end;
-    return first == end ? nullptr : (u32*)(mValues + ((u8*)first - (u8*)keys));
+    if (end == first || key < *first)  // count 5
+        first = end;  // count 5
+    return end == first ? nullptr : (u32*)(mValues + ((u8*)first - (u8*)keys));  // count 500
 }

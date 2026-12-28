@@ -23,6 +23,7 @@ using u64 = uint64_t;
 
 bool mp4x_in_displays();  // Hud.cpp
 bool mp4x_bossrush_mood(port::nvn::Mood* mood);  // BossRush.cpp
+int mp4x_bossrush_fence(port::challenges::Light* lines, int most);  // there
 
 extern "C" {
 bool mp4x_scene_runs();  // SkipScenes.cpp
@@ -105,7 +106,7 @@ struct {
     uint32_t trailColour = 0;
     port::biketune::TrailPoint points[port::biketune::kTrail];
     int lights = 0;  // gates and the ghost of the challenges
-    port::challenges::Light light[port::challenges::kLights];
+    port::challenges::Light light[port::challenges::kLights + 4];  // and the fence of the boss rush
     port::weather::Shown shown;
     port::nvn::WeatherView view;
 } gNext;
@@ -193,7 +194,9 @@ void GAME __wrap_fn_7100135F98(u8* self, u8* context, u8* params, void* a3, cons
             gNext.lamp = gNext.weather || gNext.day ? LampFor(gNext.weather ? shown.look : port::weather::Look{}, gNext.day ? gNext.sky : port::daytime::Sky{}) : port::biketune::Lamp{};
             gNext.moody = mp4x_bossrush_mood(&gNext.mood);
             gNext.trail = port::biketune::TrailNow(gNext.points, &gNext.trailColour);
-            gNext.lights = port::challenges::Lights(gNext.light);
+            port::challenges::Light (&own)[port::challenges::kLights] = reinterpret_cast<port::challenges::Light (&)[port::challenges::kLights]>(gNext.light);
+            gNext.lights = port::challenges::Lights(own);
+            gNext.lights += mp4x_bossrush_fence(gNext.light + gNext.lights, 4);
             draw = gNext.weather || gNext.day || gNext.sun > 0 || gNext.trail || gNext.lights || gNext.moody;
         }
     }

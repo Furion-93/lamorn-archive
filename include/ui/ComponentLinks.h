@@ -127,3 +127,47 @@ extern const u32 kNoComponent __asm__("g_71013CE3C0");  // 0x71013CE3C0, -1
     const EntityComponents* list = (const EntityComponents*)entity;
     return FindComponentIn(list, list->mClasses, list->mNumClasses, type);
 }
+// the same for a class that most entities asked have no component of: the search usually ends at the end of the list
+[[gnu::always_inline]] inline u32 FindRareSiblingOfClass(const EntityInfo* entity, u32 type) {
+    const EntityComponents* list = (const EntityComponents*)entity;
+    const u32* types = list->mClasses;
+    s32 count = list->mNumClasses;
+    const u32* end = types + count;
+    const u32* it = types;
+    const u32* handle = &kNoComponent;
+    if (count != 0) {
+        for (; it != end; ++it)  // count 10000
+            if (*it == type)     // count 10000
+                goto found;
+        goto done;  // count 600
+    }
+found:
+    if (it != end)                             // cold
+        handle = &list->mHandles[it - types];  // count 100
+    else
+        handle = &kNoComponent;  // count 10
+done:
+    return *handle;
+}
+// the same where the profile has no entity with such a component
+[[gnu::always_inline]] inline u32 FindMissingSiblingOfClass(const EntityInfo* entity, u32 type) {
+    const EntityComponents* list = (const EntityComponents*)entity;
+    const u32* types = list->mClasses;
+    s32 count = list->mNumClasses;
+    const u32* end = types + count;
+    const u32* it = types;
+    const u32* handle = &kNoComponent;
+    if (count != 0) {
+        for (; it != end; ++it)  // count 10000
+            if (*it == type)     // count 10000
+                goto found;  // count 10
+        goto done;  // count 600
+    }
+found:
+    if (it == end)                // count 1
+        handle = &kNoComponent;  // count 1
+    else
+        handle = &list->mHandles[it - types];  // cold
+done:
+    return *handle;
+}

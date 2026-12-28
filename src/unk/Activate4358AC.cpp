@@ -23,15 +23,14 @@ struct Trigger {
     void Fire() __asm__("_ZN9Obj4358AC8ActivateEv");  // 0x71004358AC
 };
 
-// m: the original shares the final indirect jump of both calls (tail merge).
 // 0x71004358AC
-void Trigger::Fire() {
+[[gnu::cold]] void Trigger::Fire() {
     mHasFired = true;
     if ((mFlags & 0xF8) == 0xD8) {
         if (mWhenActive)
             mWhenActive->OnFired(mActiveSlot, true);
     } else {
-        if (mWhenInactive)
+        if (mWhenInactive)  // count 1
             mWhenInactive->OnFired(mInactiveSlot, false);
     }
 }

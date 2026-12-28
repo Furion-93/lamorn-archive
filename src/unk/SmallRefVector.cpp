@@ -78,19 +78,18 @@ struct SmallRefVector10 {
 
 void ClearSmallRefVector10(SmallRefVector10* v);  // 0x7100699648
 
-// M: as ClearSmallStringVector (registers from the entry, loop layout)
 // 0x7100699648
-void ClearSmallRefVector10(SmallRefVector10* v) {  // hot
+void ClearSmallRefVector10(SmallRefVector10* v) {
     RefEntry10* data = v->mData;
     RefEntry10* end = data + v->mCount;
 #pragma nounroll
-    for (RefEntry10* it = data; it != end; ++it) {  // warm 1
-        if (__atomic_sub_fetch(&it->mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // warm 1
-            it->mRef->Destroy();  // cold
+    for (RefEntry10* it = data; it != end; ++it) {
+        if (__atomic_sub_fetch(&it->mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // count 5
+            it->mRef->Destroy();  // count 1
     }
     data = v->mData;
     if (v->mBegin == data)
-        v->mBegin = v->mInline;
+        v->mBegin = v->mInline;  // count 5
     else
-        HeapFree(data);
+        HeapFree(data);  // cold
 }

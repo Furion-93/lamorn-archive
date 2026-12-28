@@ -45,19 +45,19 @@ bool HeapImpl::Free(void* ptr) {
 }
 
 // 0x7100D3F8B4
-u8* HeapImpl::PopRegion(size_t* size, u32* chunks, s32* tag) {
+[[gnu::cold]] u8* HeapImpl::PopRegion(size_t* size, u32* chunks, s32* tag) {
     u8* memory = nullptr;
     if (mCount == 0 && mRegions) {
-        memory = mRegions->mBegin;
-        *size = mRegions->mEnd - memory;
-        u32 first = ((uintptr_t)mRegions->mBegin + kChunkSize - 1) >> 20;
-        *chunks = ((uintptr_t)mRegions->mEnd - ((uintptr_t)first << 20)) >> 20;
-        if (tag)
+        memory = mRegions->mBegin;  // cold
+        *size = mRegions->mEnd - memory;  // cold
+        u32 first = ((uintptr_t)mRegions->mBegin + kChunkSize - 1) >> 20;  // cold
+        *chunks = ((uintptr_t)mRegions->mEnd - ((uintptr_t)first << 20)) >> 20;  // cold
+        if (tag)  // cold
             *tag = mRegions->mTag;
-        HeapRegion* region = mRegions;
-        mRegions = region->mNext;
-        PageHeap* pages = &mPages;
-        pages->Free(mBegin, region);
+        HeapRegion* region = mRegions;  // cold
+        mRegions = region->mNext;  // cold
+        PageHeap* pages = &mPages;  // cold
+        pages->Free(mBegin, region);  // cold
         while (pages->ReleaseChunk(mBegin)) {
         }
     }

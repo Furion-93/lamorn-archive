@@ -162,10 +162,12 @@ bool mp4x_scene_runs() { return sScene; }
 void mp4x_memo(u8*) {}
 void mp4x_story_frame(u8*) {}
 void mp4x_bossrush_frame(u8*, float) {}
+void mp4x_scene_after(u8*) {}
 float mp4x_bossrush_force() { return 1; }
 bool mp4x_bossrush_on() { return false; }
 BossPlace mp4x_boss_place(int) { static const u8 kNo[16] = {}; return {kNo, kNo, kNo, kNo, 1, true}; }
 bool mp4x_bossrush_mood(port::nvn::Mood*) { return false; }
+int mp4x_bossrush_fence(port::challenges::Light*, int) { return 0; }
 static bool sFight = true, sRun = false;
 static int sAgain = -1;
 bool mp4x_bossrush_can(bool run) { return run ? sRun : sFight; }

@@ -35,11 +35,13 @@
 
 #include "Bosses.h"
 #include "nvn/nvn_port.h"
+#include "port/Challenges.h"
 #include "port/Looks.h"
 #include "port/Message.h"
 #include "port/Port.h"
 #include "port/Quick.h"
 #include "port/Settings.h"
+#include "port/Weather.h"
 
 #define GAME __attribute__((sysv_abi))
 
@@ -66,8 +68,11 @@ GAME float mp4x_story_amount(const u8* world, u32 item);          // there
 GAME bool mp4x_story_equipped(const u8* world);                   // there
 GAME void mp4x_story_set(u8* world, u32 item, int most, bool add);  // there
 GAME void mp4x_story_keep(u8* world, bool back);  // there: remembers what she has, or puts it back
+GAME double* mp4x_story_position(const u8* world);  // there: in the world, null: none
 GAME bool mp4x_story_spot(const u8* world, double* at);  // there: where she is in her room, three numbers
 bool mp4x_scene_runs();  // SkipScenes.cpp
+GAME u64 __real_Fn_71009B9730(u8* change, u8* world, u8* request);  // starts a change of rooms, as a door does
+GAME u64 __wrap_Fn_71009B9730(u8* change, u8* world, u8* request);
 GAME void mp4x_bossrush_frame(u8* world, float seconds);
 GAME void mp4x_bossrush_loaded(bool fresh, const u8* table);
 void mp4x_bossrush_start(u8* room);
@@ -536,6 +541,115 @@ void GAME WithBoss(u8* world, float seconds) {
     gRun.clock += seconds;
     port::message::Clock(gRun.clock);
 }
+// Nobody leaves a boss, before, in or after the fight, except the way the game goes on. A door there starts no change of rooms
+// (__wrap_Fn_71009B9730), and what lies behind it is not loaded. So the ways out have a fence (kExits), and so has whatever other room of the zone
+// she walks into: she is put back to where she was last inside, each step, which feels like a wall. It glows for a moment where she met it.
+// Varmis has the open desert: his fence is a ring around his hunting ground, and a sandstorm that gets thicker towards it.
+constexpr struct {
+    Guid room;
+    double at[3], near;  // in it; so near is too far
+} kExits[] = {
+    {"371e8cbc0e2b7342b9678d08ee437008", {-64, 0, 0}, 6},      // aberax: the research lab
+    {"53cea646bd5d0a46b857618e179a01af", {0, 0, 100.5}, 7},    // the vaults behind the bosses
+    {"8cb26a478d464b48a83b5feebbe4eac2", {34.6, 2, -0.3}, 7},   // volt
+    {"32ee417c15a87743b58904f0eaa990dd", {0, -13.5, 91}, 7},   // ice
+    {"ccc61eecb466e740b30704e2754b9f7a", {0, -13.5, 91}, 7},   // mines
+    {"2657b4de7488704ba080161a2f10255c", {170, 5, 0}, 12},       // pool: the volcano
+    {"2657b4de7488704ba080161a2f10255c", {604.5, 43.6, -2}, 7},  // his vault
+    {"b4007b3030c6bc4e9686aa73a3d13c1b", {0, 0, -11.5}, 3},      // finale: back to the pinnacle
+};
+constexpr double kGround[2] = {1645, 626}, kRing = 1150, kStormy = 350;  // x and z in the world; the ring; the storm begins so far before it
+constexpr double kSafeEvery = 0.2, kGlows = 1.5, kLost = 2;
+struct Fence {
+    double safe[2][3] = {};  // in the world: [0] older than kSafeEvery, [1] the newest
+    int known = 0;
+    double since = 0;
+    float at[3] = {}, side[2] = {1, 0}, glow = 0;  // where it shines, and the way along it (x, z)
+    double told = 1e9, lost = 0;  // seconds since the message; in a room that is not his, in one go
+} gFence;
+std::mutex gFenceLock;
+[[gnu::noinline]] void GAME Shine(const double* at, double x, double z) {  // x, z: the way she went
+    const double l = std::max(std::hypot(x, z), 1e-6);
+    gFenceLock.lock();  // by hand: an object that cleans up does not go with GAME
+    for (int i = 0; i < 3; i++) gFence.at[i] = (float)at[i];
+    gFence.at[0] += (float)(x / l * 2.2), gFence.at[2] += (float)(z / l * 2.2);
+    gFence.side[0] = (float)(-z / l), gFence.side[1] = (float)(x / l), gFence.glow = kGlows;
+    gFenceLock.unlock();
+}
+[[gnu::noinline]] void GAME Dim(double seconds) {
+    gFenceLock.lock();
+    gFence.glow = std::max(0.0f, gFence.glow - (float)seconds), gFence.told += seconds;
+    gFenceLock.unlock();
+}
+[[gnu::noinline]] void TellLocked() { port::message::ShowText(port::message::InGameLanguage("R_RushLocked")); }
+void NoFence() { gFence.known = 0; }  // she may be anywhere next
+bool GAME Allowed(const u8* room) {
+    const auto& boss = kBosses[Order()[(size_t)gRun.now]];
+    return boss.room.Is(room) || boss.roams || boss.next.Is(room) || boss.leaves.Is(room);
+}
+bool GAME Outside(const u8* world, const u8* room, const double* p) {
+    if (!Allowed(room)) return true;
+    double at[3];
+    if (!mp4x_story_spot(world, at)) return false;
+    for (const auto& e : kExits)
+        if (e.room.Is(room) && std::hypot(at[0] - e.at[0], at[1] - e.at[1], at[2] - e.at[2]) < e.near) return true;
+    return kBosses[Order()[(size_t)gRun.now]].roams && std::hypot(p[0] - kGround[0], p[2] - kGround[1]) > kRing;
+}
+// The doors have a lock of their own, for the fights of the story: shut at once, and no shot opens them. The game opens it again when a boss is
+// dead, so they are told anew each time she gets back into control. Any relay that is there lends its links
+constexpr u32 kDoorType = 0x3984067F, kRelay = 0x8FE0BFC9, kLock = 0x9B134890;
+void GAME LockDoors(u8* world) {
+    u32 doors[16];
+    int count = 0;
+    u8* relays[8];
+    int lends = 0;
+    for (size_t i = 0; i < 0x18000; i++) {
+        u8* c = Awake(world, i);
+        if (!c || !At<u8*>(c, 0) || !At<u8*>(c, 0x10)) continue;
+        const u32 type = At<u32(GAME*)(u8*)>(At<u8*>(c, 0), 16)(c);
+        if (type == kDoorType && count < (int)std::size(doors)) doors[count++] = At<u32>(c, 0x18);
+        if (type == kRelay && lends < (int)std::size(relays) && At<int>(At<u8*>(c, 0x10), 0x30) > 0) relays[lends++] = c;
+    }
+    int told = 0;
+    for (int k = 0; k < count; k++)
+        for (int r = 0; r < lends; r++)
+            if (Tell(world, relays[r], kLock, doors + k, 1)) {
+                told++;
+                break;
+            }
+    port::Log("boss rush: %d of %d doors locked", told, count);
+}
+// true: she was outside and is back
+bool GAME KeepIn(u8* world, const u8* room, double seconds) {
+    Dim(seconds);
+    double* p = mp4x_story_position(world);
+    if (!p) return false;
+    if (kBosses[Order()[(size_t)gRun.now]].roams)
+        port::weather::Wall((float)std::clamp((std::hypot(p[0] - kGround[0], p[2] - kGround[1]) - (kRing - kStormy)) / kStormy, 0.0, 1.0));
+    if (!Outside(world, room, p)) {
+        if (!gFence.known) std::copy_n(p, 3, gFence.safe[0]), std::copy_n(p, 3, gFence.safe[1]), gFence.known = 1, gFence.since = 0;
+        else if ((gFence.since += seconds) >= kSafeEvery) std::copy_n(gFence.safe[1], 3, gFence.safe[0]), std::copy_n(p, 3, gFence.safe[1]), gFence.since = 0;
+        gFence.lost = 0;
+        return false;
+    }
+    gFence.lost = Allowed(room) ? 0 : gFence.lost + seconds;
+    if (gFence.lost > kLost) return NoFence(), false;  // it does not help: OnTheWay brings her back to him
+    if (!gFence.known) return false;  // she came in through it, or the fight begins there
+    const double x = p[0] - gFence.safe[0][0], z = p[2] - gFence.safe[0][2];
+    if (std::hypot(x, z) > 60) return NoFence(), false;  // the game took her there
+    if (gFence.glow <= 0) port::Log("boss rush: no way out at %.1f %.1f %.1f", p[0], p[1], p[2]);
+    Shine(gFence.safe[0], x, z);
+    const double far = std::hypot(p[0] - kGround[0], p[2] - kGround[1]);
+    if (kBosses[Order()[(size_t)gRun.now]].roams && far > kRing) {  // along the edge: thrown back at that speed, she would jump to and fro
+        const double part = kRing / far;
+        p[0] = kGround[0] + (p[0] - kGround[0]) * part, p[2] = kGround[1] + (p[2] - kGround[1]) * part;
+        if (gFence.told > 12) gFence.told = 0, TellLocked();
+        return true;
+    }
+    std::copy_n(gFence.safe[0], 3, p), std::copy_n(gFence.safe[0], 3, gFence.safe[1]), gFence.since = 0;
+    if (gFence.told > 12) gFence.told = 0, TellLocked();
+    return true;
+}
 void GAME Next(u8* world) {
     mp4x_story_keep(world, true);  // after Aberax the story takes everything from her
     for (u32 item : kAmmo) mp4x_story_set(world, item, 0, false);
@@ -615,6 +729,11 @@ void GAME Again(u8* world) {
 
 }  // namespace
 
+u64 __wrap_Fn_71009B9730(u8* change, u8* world, u8* request) {
+    const bool here = On() && gRun.there && !gRun.rests && !gRun.passes && gRun.now < (int)Order().size() && !mp4x_scene_runs();
+    if (here && !Allowed(request + 0x14)) return port::Log("boss rush: a door stays shut"), 0;
+    return __real_Fn_71009B9730(change, world, request);
+}
 u32 __wrap_Fn_7101214F48(u8* bike) { return gRun.mounts ? 1 : __real_Fn_7101214F48(bike); }
 void __wrap_Fn_71012162C4(u8* bike) { gRun.mounts = false, __real_Fn_71012162C4(bike); }
 
@@ -674,7 +793,34 @@ bool mp4x_bossrush_mood(port::nvn::Mood* mood) {
     *mood = gMood;
     return gMoody && ++gImages < 60;
 }
+// for Weather.cpp, once per image: the fence, lines of light one above the other
+int mp4x_bossrush_fence(port::challenges::Light* lines, int most) {
+    gFenceLock.lock();
+    const int count = gFence.glow > 0 ? std::min(most, 4) : 0;
+    for (int i = 0; i < count; i++) {
+        auto& l = lines[i];
+        l.count = 9, l.rgb = 0xFF3018, l.wide = 0.8f;
+        for (int k = 0; k < l.count; k++) {
+            const float along = (float)(k - 4) * 0.6f;
+            l.points[k] = {{gFence.at[0] + gFence.side[0] * along, gFence.at[1] + 0.3f + 0.7f * (float)i, gFence.at[2] + gFence.side[1] * along},
+                           std::min(1.0f, gFence.glow * 1.5f) * (1.0f - std::fabs(along) / 3.0f)};
+        }
+    }
+    gFenceLock.unlock();
+    return count;
+}
+static void GAME LogSpot(u8* world, float seconds) {  // MP4X_SPOT=1, for tests: where she is in her room, every second
+    static const bool on = std::getenv("MP4X_SPOT") != nullptr;
+    static float since = 0;
+    if (!on || (since += seconds) < 1) return;
+    since = 0;
+    double at[3];
+    const u8* room = mp4x_story_spot(world, at) ? mp4x_story_room(world) : nullptr;
+    const double* p = mp4x_story_position(world);
+    if (room && p) port::Log("spot: %.1f %.1f %.1f in %02x%02x%02x%02x, world %.1f %.1f %.1f, energy %.0f", at[0], at[1], at[2], room[0], room[1], room[2], room[3], p[0], p[1], p[2], mp4x_story_amount(world, kEnergy));
+}
 void mp4x_bossrush_frame(u8* world, float seconds) {
+    LogSpot(world, seconds);
     gStep = seconds;
     SetMood(mp4x_story_room(world));
     if (!On() || !mp4x_story_equipped(world)) return;
@@ -707,7 +853,10 @@ void mp4x_bossrush_frame(u8* world, float seconds) {
     if (!room) gRun.begun = false;
     if (gRun.rests && room && kRest.Is(room)) SendAway(world), Play(world);
     if (gRun.won && room && gRun.now + 1 < (int)Order().size() && !mp4x_paused(world) && mp4x_scene_runs()) return gRun.settled = 0, WonInScene(world, seconds);
+    if (mp4x_scene_runs() || !gRun.there || gRun.rests) NoFence();
     if (!room || mp4x_paused(world) || mp4x_scene_runs()) return gRun.settled = 0, (void)0;
+    if (gRun.there && !gRun.rests && !boss.roams && gRun.settled >= kShows && gRun.settled - seconds < kShows) LockDoors(world);
+    if (gRun.there && !gRun.rests && KeepIn(world, room, seconds)) return;
     gRun.settled += seconds;
     if (gRun.rested && !kRest.Is(room)) Leave();  // through a door
     if (gRun.won) Won(world);

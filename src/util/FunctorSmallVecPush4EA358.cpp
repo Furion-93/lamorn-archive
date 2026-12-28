@@ -85,7 +85,7 @@ void FunctorSmallVecPush4F0778(FunctorSmallVec* v, const ShapeFunctor* value) { 
 
 // 0x71005833F0
 void FunctorSmallVecPush5833F0(FunctorSmallVec* v, const ShapeFunctor* value) {  // hot 100000
-    s64 n = (s64)v->mCount + 1;
+    s64 n = (s32)v->mCount + 1;
     bool onHeap = v->mOnHeap;
     if (((u32)n >= 11) & !onHeap) {
         v->mOnHeap = true;  // cold

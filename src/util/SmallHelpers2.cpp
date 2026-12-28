@@ -182,18 +182,18 @@ void ZeroBytes(void* dst, size_t size) __asm__("Fn_7100847E50");
 // base and size must be 1 MB aligned; pages needs a word per MB
 bool InitPageMap(PageMap* self, u8* base, u64 size, u64* pages, u64 pagesSize) __asm__("fn_710094206C");
 // 0x710094206C
-[[gnu::cold]] bool InitPageMap(PageMap* self, u8* base, u64 size, u64* pages, u64 pagesSize) {
+[[gnu::cold]] bool InitPageMap(PageMap* self, u8* base, u64 size, u64* pages, u64 pagesSize) {  // hot 2
     if (!self->mPages) {
         if (!base || !size || !pages || !pagesSize)
             return false;
-        if (!(((u64)base | size) & 0xFFFFF)) {
-            u64 count = (size + 0xFFFFF) >> 20;
+        if (!(((u64)base | size) & 0xFFFFF)) {  // count 500
+            u64 count = (size + 0xFFFFF) >> 20;  // count 100000
             if (pagesSize >= count * 8) {
                 self->mBase = base;
                 self->mSize = size;
                 self->mPages = pages;
                 self->mCount = count;
-                ZeroBytes(pages, pagesSize);
+                ZeroBytes(pages, pagesSize);  // count 100000
                 return true;
             }
         }

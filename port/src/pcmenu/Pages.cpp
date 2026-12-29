@@ -59,7 +59,7 @@ std::vector<Category> Make() {
                                  Head("Textures"), Set(Anisotropy), Set(TextureDetail), Set(ObjectDetail)}, "Graphics"});
     c.push_back({"LightPage", {Set(Glow), Set(LightShafts), Set(Occlusion), Set(Reflections), Set(Shadows), Set(ShadowEdges)}, "Graphics"});
     c.push_back({"SolPage", {Set(Weather), Set(WeatherOften), Set(WeatherStrength), Set(DayTime), Set(DayLength)}, "Graphics"});
-    c.push_back({"RushPage", {Set(RushRest), Set(RushAberax), Set(RushCarvex), Set(RushArchive), Set(RushXelios), Set(RushKeratos), Set(RushPhenoros), Set(RushCore), Set(RushGriever), Set(RushVarmis), Set(RushFinale)}, "GameMode"});
+    c.push_back({"RushPage", {Set(RushCamp), Set(RushRest), Set(RushAberax), Set(RushCarvex), Set(RushArchive), Set(RushXelios), Set(RushKeratos), Set(RushPhenoros), Set(RushCore), Set(RushGriever), Set(RushVarmis), Set(RushFinale), kRestart}, "GameMode"});
     c.push_back({"RandoPage", {{Row::Action, kSeedRow, "RandoSeed", "RandoSeed"}, {Row::Action, kNewSeedRow, "RandoNew", "RandoNew"}, Set(RandoLogic), Set(RandoFree), Set(RandoStory), Set(RandoKeys),
                                Set(RandoShots), Set(RandoSmall), Set(RandoColours), Set(RandoHints), kRestart}, "GameMode"});
     // what the pause menu has on the game's own pages, here for the title screen too

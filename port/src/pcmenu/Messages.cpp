@@ -61,7 +61,8 @@ struct {
 } gRunning;  // of Progress
 std::atomic<int> gClock{0};             // of Clock
 std::atomic<double> gClockAt{-10};
-std::atomic<int> gClockTenth{-1};       // it stands: shown too
+std::atomic<int> gClockPart{-1};        // it stands: hundredths, shown too
+std::atomic<bool> gClockPale{false};
 std::atomic<const char*> gClockKey{nullptr};
 std::atomic<const char*> gHeld{nullptr};  // of Hold
 Font gFont;
@@ -263,10 +264,10 @@ void Progress(const char* key, const std::string& value, int percent) {
     if (key) gRunning.value = value, gRunning.percent = percent;
 }
 
-void Clock(double seconds) { gClockTenth = -1, gClockKey = nullptr, gClock = (int)seconds, gClockAt = Now(); }
-void ClockStands(double seconds, const char* key) {
-    const int tenths = (int)(seconds * 10 + 0.5);
-    gClockTenth = tenths % 10, gClockKey = key, gClock = tenths / 10, gClockAt = Now();
+void Clock(double seconds) { gClockPart = -1, gClockPale = false, gClockKey = nullptr, gClock = (int)seconds, gClockAt = Now(); }
+void ClockStands(double seconds, const char* key, bool pale) {
+    const int all = (int)(seconds * 100 + 0.5);
+    gClockPart = all % 100, gClockPale = pale && !key, gClockKey = key, gClock = all / 100, gClockAt = Now();
 }
 
 void Hold(const char* key) { gHeld = key; }
@@ -589,7 +590,7 @@ bool NextProgress(int width, int height, bool free, double now, const Picture** 
         if (clock) {
             const int s = gClock;
             value = std::to_string(s / 60) + (s % 60 < 10 ? ":0" : ":") + std::to_string(s % 60);
-            if (const int tenth = gClockTenth; tenth >= 0) value += "." + std::to_string(tenth);
+            if (const int part = gClockPart; part >= 0) value += (part < 10 ? ".0" : ".") + std::to_string(part);
             if (const char* const key = gClockKey) value += "\n\1" + InGameLanguage(key) + "\2";
         }
         if (!made || Resized(width, height) || (shown != value && now - madeAt > 0.2)) {  // drawing the letters takes some ms
@@ -604,7 +605,7 @@ bool NextProgress(int width, int height, bool free, double now, const Picture** 
         }
     }
     *picture = &gShown;
-    *alpha = (float)std::clamp(std::min((now - since) / kFade, 1 - (now - last) / kFade), 0.0, 1.0);
+    *alpha = (float)std::clamp(std::min((now - since) / kFade, 1 - (now - last) / kFade), 0.0, 1.0) * (!progress && gClockPale ? 0.6f : 1.0f);
     return true;
 }
 
@@ -636,6 +637,7 @@ bool ChoiceInput(bool up, bool down, bool take, bool later) {
         gChoice.at = (gChoice.at + step + count) % count;
     }
     gChoice.step = step;
+    if (take && !later && gChoice.at < count && gChoice.rows[(size_t)gChoice.at].stays) return true;
     if (take || later) gChoice.answer = take ? gChoice.at : kLater, gOpen = false;
     return true;
 }

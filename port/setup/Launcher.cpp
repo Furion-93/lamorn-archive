@@ -15,6 +15,8 @@
 #include <uxtheme.h>
 
 #include <cstdio>
+#include <map>
+#include <mutex>
 #include <string>
 #include <thread>
 #include <vector>
@@ -31,11 +33,20 @@ using setup::sfs::path;
 
 using setup::Result;
 
-const wchar_t* T(const wchar_t* de, const wchar_t* en) { return setup::gGerman ? de : en; }
 std::wstring W(const std::string& utf8) { return path(std::u8string(utf8.begin(), utf8.end())).wstring(); }
 std::string Utf8(const std::wstring& text) {
     const std::u8string s = path(text).u8string();
     return std::string(s.begin(), s.end());
+}
+const wchar_t* T(const wchar_t* de, const wchar_t* en) {
+    if (setup::gLang == setup::Lang::De) return de;
+    if (setup::gLang == setup::Lang::En) return en;
+    static std::mutex mutex;
+    static std::map<std::wstring, std::wstring> made;   // its texts never move
+    const std::lock_guard lock(mutex);
+    std::wstring& text = made[en];
+    if (text.empty()) text = W(setup::T("", Utf8(en).c_str()));
+    return text.c_str();
 }
 const wchar_t* const kTitle = L"MP4 Launcher";
 
@@ -231,7 +242,7 @@ const update::Tools kTools = {setup::Get, RunOther, ErrorText};
 enum Control { kText = 100, kPath, kBrowse, kHint, kShortcut, kInstall, kBar, kStatus, kCancel, kBack,
                kPlay, kFullscreen, kWindowLabel, kWindow, kPictureLabel, kPicture, kRendererLabel, kRenderer, kVerify, kFolder, kLog, kChange,
                kQualityLabel, kQuality, kMore, kReport, kDone, kStandard, kSaves, kShots, kSavesText, kSavesNow, kSavesLabel, kSaved, kRestore, kSavesFolder, kSavesDone,
-               kBadge, kUpdates, kUpdateNow, kUpdateNew, kUpdateLabel, kUpdateMode, kUpdateLook, kUpdatePage, kUpdateBack, kUpdateOld, kUpdateGo, kOption = 200, kOptionLabel = 300 };   // the last two: one per setup::kOptions
+               kBadge, kUpdates, kUpdateNow, kUpdateNew, kUpdateLabel, kUpdateMode, kUpdateLook, kUpdatePage, kUpdateBack, kUpdateOld, kUpdateGo, kLanguage, kOption = 200, kOptionLabel = 300 };   // the last two: one per setup::kOptions
 enum class Page { Setup, Working, Ready, Running, Advanced, Saves, Updates } gPage;
 enum { kFinished = WM_APP, kGameOver, kLooked };     // wParam: - / exit code / asked by the player; lParam of the last: update::Found*
 
@@ -250,6 +261,7 @@ constexpr COLORREF Color(uint32_t c) { return RGB(c >> 16 & 255, c >> 8 & 255, c
 const COLORREF kDim = Color(setup::art::kQuiet), kBad = Color(setup::art::kBad), kGood = Color(setup::art::kGood);
 COLORREF gStatusColor = kDim;
 
+const wchar_t* gFace = L"Segoe UI";
 int S(int v) { return MulDiv(v, gDpi, 96); }
 HWND Item(int id) { return GetDlgItem(gWindow, id); }
 
@@ -274,22 +286,23 @@ struct Picture {
         DeleteDC(dc);
     }
 };
-// The window's background: [0] with the small panel of the start page, [1] with the wide one of the others
-Picture* gScene[2];
-HBRUSH gSceneBrush[2];
-int Back() { return gPage == Page::Ready || gPage == Page::Running || (gPage == Page::Working && gJob == Job::Verify) ? 0 : 1; }
+// The window's background: [0] with the small panel of the start page, [1] with the wide one of the others,
+// [2] with the higher one of the page Advanced
+Picture* gScene[3];
+HBRUSH gSceneBrush[3];
+int Back() { return gPage == Page::Advanced ? 2 : gPage == Page::Ready || gPage == Page::Running || (gPage == Page::Working && gJob == Job::Verify) ? 0 : 1; }
 
 void MakeBackground() {
     using namespace setup::art;
     Picture scene(S(kWidth), S(kHeight));
     Scene(scene.canvas);
-    for (int i = 0; i < 2; i++) {
+    for (int i = 0; i < 3; i++) {
         gScene[i] = new Picture(S(kWidth), S(kHeight));
         BitBlt(gScene[i]->dc, 0, 0, S(kWidth), S(kHeight), scene.dc, 0, 0, SRCCOPY);
         GdiFlush();
-        Lens(gScene[i]->canvas, i ? 28 : 396, 76, i ? 704 : 336, 260, 18, {kPanel, .82f}, {kVisor, .45f});
+        Lens(gScene[i]->canvas, i ? 28 : 396, 76, i ? 704 : 336, i == 2 ? 316 : 260, 18, {kPanel, .82f}, {kVisor, .45f});
     }
-    for (int i = 0; i < 2; i++) gSceneBrush[i] = CreatePatternBrush(gScene[i]->bitmap);
+    for (int i = 0; i < 3; i++) gSceneBrush[i] = CreatePatternBrush(gScene[i]->bitmap);
 }
 POINT Place(HWND control) {     // in the window
     POINT at = {};
@@ -319,10 +332,33 @@ void Say(const std::wstring& text, COLORREF color) {
     SetWindowTextW(Item(kStatus), text.c_str());
     InvalidateRect(Item(kStatus), nullptr, TRUE);
 }
-void Add(int id, const wchar_t* cls, const wchar_t* text, DWORD style, int x, int y, int w, int h, HFONT font = nullptr) {
+HFONT Font(int size, int weight, const wchar_t* face) {
+    return CreateFontW(-S(size), 0, 0, 0, weight, 0, 0, 0, DEFAULT_CHARSET, 0, 0, CLEARTYPE_QUALITY, 0, face);
+}
+// The font for one line of text: gFont, or a smaller one where the language needs more room
+HFONT Fitting(HDC dc, const wchar_t* text, int width) {
+    static HFONT smaller[4];    // 13 to 10
+    HFONT font = gFont;
+    for (int i = 0; i < 4; i++) {
+        SelectObject(dc, font);
+        RECT r = {};
+        DrawTextW(dc, text, -1, &r, DT_CALCRECT | DT_SINGLELINE);
+        if (r.right <= width) break;
+        if (!smaller[i]) smaller[i] = Font(13 - i, FW_NORMAL, gFace);
+        font = smaller[i];
+    }
+    return font;
+}
+void Add(int id, const wchar_t* cls, const wchar_t* text, DWORD style, int x, int y, int w, int h) {
     const HWND c = CreateWindowExW(0, cls, text, WS_CHILD | style, S(x), S(y), S(w), S(h),
                                    gWindow, (HMENU)(INT_PTR)id, GetModuleHandleW(nullptr), nullptr);
-    SendMessageW(c, WM_SETFONT, (WPARAM)(font ? font : gFont), TRUE);
+    HFONT font = gFont;
+    if (*text && h <= 24 && !lstrcmpW(cls, L"STATIC")) {     // buttons and lists look when they draw
+        const HDC dc = GetDC(c);
+        font = Fitting(dc, text, S(w));
+        ReleaseDC(c, dc);
+    }
+    SendMessageW(c, WM_SETFONT, (WPARAM)font, TRUE);
 }
 
 void ShowSettings() {
@@ -392,6 +428,7 @@ void Show(Page page) {
     for (int i = 0; i < (int)setup::kOptions.size(); i++)
         for (int id : {kOption + i, kOptionLabel + i}) ShowWindow(Item(id), more ? SW_SHOW : SW_HIDE);
     for (int id : {kBrowse, kShortcut}) EnableWindow(Item(id), !work);
+    EnableWindow(Item(kLanguage), !work && !run);
     EnableWindow(Item(kInstall), !work && GetWindowTextLengthW(Item(kPath)) > 0);
     ShowWindow(Item(kBar), bar ? SW_SHOW : SW_HIDE);
     ShowWindow(Item(kCancel), bar ? SW_SHOW : SW_HIDE);
@@ -511,6 +548,16 @@ void Command(int id, int code) {
         case kUpdatePage:
             if (gNewer) ShellExecuteW(gWindow, L"open", W(gNewer->page).c_str(), nullptr, nullptr, SW_SHOWNORMAL);
             return;
+        case kLanguage:     // all texts are new: the launcher starts again
+            if (code == CBN_SELCHANGE) {
+                const int place = (int)SendMessageW(Item(kLanguage), CB_GETCURSEL, 0, 0);
+                if (place == setup::LanguageOf(SettingsFile())) return;
+                KeepSettings({{"Language", setup::kLanguages[place].code}}, "");
+                if (place != setup::LanguageOf(SettingsFile())) return;     // KeepSettings said why
+                gAgain = true;
+                DestroyWindow(gWindow);
+            }
+            return;
         case kUpdateMode:
             if (code == CBN_SELCHANGE && !update::WriteMode(gGame, (update::Mode)SendMessageW(Item(kUpdateMode), CB_GETCURSEL, 0, 0)))
                 Say(T(L"launcher.ini kann nicht geschrieben werden.", L"launcher.ini cannot be written."), kBad);
@@ -606,7 +653,7 @@ void DrawButton(HWND button, HDC dc, Look look) {
             Lens(p.canvas, 0, top, size, size, 6, {kField, 1}, {kVisor, look.off ? .3f : look.focus || look.hot ? 1 : .6f}, look.focus ? 2 : 1);
             if (on) Lens(p.canvas, 4, top + 4, size - 8, size - 8, 4, {kVisor, look.off ? .4f : 1}, {});
             r.left = S(28);
-            SelectObject(p.dc, gFont);
+            SelectObject(p.dc, Fitting(p.dc, text, r.right - r.left));
             SetTextColor(p.dc, look.off ? Color(0x6F7C98) : Color(kLight));
             DrawTextW(p.dc, text, -1, &r, DT_VCENTER | DT_SINGLELINE | hide);
         });
@@ -619,7 +666,7 @@ void DrawButton(HWND button, HDC dc, Look look) {
     if (main) edge = {look.focus ? kLight : fill.color, 1};
     if (look.off) fill = {kVisor, .06f}, edge = {kVisor, .2f};
     PaintControl(button, dc, main ? 16 : 9, fill, edge, look.focus ? 2 : 1, [&](Picture& p, RECT r) {
-        SelectObject(p.dc, main ? gButton : gFont);
+        SelectObject(p.dc, main ? gButton : Fitting(p.dc, text, r.right - S(12)));
         SetTextColor(p.dc, look.off ? Color(0x6F7C98) : Color(main ? kSuitText : kLight));
         DrawTextW(p.dc, text, -1, &r, DT_CENTER | DT_VCENTER | DT_SINGLELINE | hide);
     });
@@ -641,7 +688,7 @@ void DrawChoice(HWND box, HDC dc) {
         SelectObject(p.dc, old);
         DeleteObject(pen);
         r.left = S(10), r.right -= S(26);
-        SelectObject(p.dc, gFont);
+        SelectObject(p.dc, Fitting(p.dc, text, r.right - r.left));
         SetTextColor(p.dc, off ? Color(0x6F7C98) : Color(kLight));
         DrawTextW(p.dc, text, -1, &r, DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS);
     });
@@ -695,6 +742,7 @@ void DrawChoiceItem(const DRAWITEMSTRUCT& d) {
     SetTextColor(d.hDC, chosen ? Color(setup::art::kPanel) : Color(setup::art::kLight));
     RECT r = d.rcItem;
     r.left += S(10);
+    SelectObject(d.hDC, Fitting(d.hDC, text, r.right - r.left));
     DrawTextW(d.hDC, text, -1, &r, DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
 }
 
@@ -745,7 +793,7 @@ void Create() {
     Add(kUpdateNew, L"STATIC", L"", SS_NOPREFIX, 52, 124, 656, 42);
     Add(kUpdateLabel, L"STATIC", T(L"Neue Versionen", L"New versions"), 0, 52, 193, 120, 20);
     AddChoice(kUpdateMode, 172, 188, 160);
-    for (const wchar_t* name : {T(L"Nachfragen", L"Ask"), T(L"Automatisch", L"Automatic"), T(L"Aus", L"Off")}) SendMessageW(Item(kUpdateMode), CB_ADDSTRING, 0, (LPARAM)name);
+    for (const char* name : update::ModeNames()) SendMessageW(Item(kUpdateMode), CB_ADDSTRING, 0, (LPARAM)W(name).c_str());
     Add(kUpdateLook, L"BUTTON", T(L"&Nach Updates suchen", L"&Look for updates"), button, 344, 186, 190, 32);
     Add(kUpdatePage, L"BUTTON", T(L"&Änderungen …", L"&Changes …"), button, 546, 186, 162, 32);
     Add(kUpdateBack, L"BUTTON", T(L"&Zurück", L"&Back"), button, 52, 276, 112, 32);
@@ -754,15 +802,16 @@ void Create() {
     const int half = ((int)setup::kOptions.size() + 1) / 2;
     for (int i = 0; i < (int)setup::kOptions.size(); i++) {
         const setup::Option& o = setup::kOptions[i];
-        const int x = i < half ? 52 : 392, y = 98 + i % half * 34;
-        Add(kOptionLabel + i, L"STATIC", W(setup::T(o.de, o.en)).c_str(), 0, x, y + 5, 140, 20);
+        const int x = i < half ? 52 : 392, y = 88 + i % half * 29;
+        Add(kOptionLabel + i, L"STATIC", W(setup::T(o.de, o.en)).c_str(), 0, x, y + 3, 140, 20);
         AddChoice(kOption + i, x + 144, y, 172);
+        SendMessageW(Item(kOption + i), CB_SETITEMHEIGHT, (WPARAM)-1, S(19));
         for (const setup::Choice& c : o.choices) SendMessageW(Item(kOption + i), CB_ADDSTRING, 0, (LPARAM)W(setup::T(c.de, c.en)).c_str());
     }
-    Add(kDone, L"BUTTON", T(L"&Zurück", L"&Back"), button, 52, 276, 112, 32);
-    Add(kStandard, L"BUTTON", T(L"&Standard wiederherstellen", L"Restore &defaults"), button, 172, 276, 200, 32);
-    Add(kVerify, L"BUTTON", T(L"Dateien &prüfen", L"&Check files"), button, 440, 276, 130, 32);
-    Add(kChange, L"BUTTON", T(L"&Neu installieren", L"&Install again"), button, 578, 276, 130, 32);
+    Add(kDone, L"BUTTON", T(L"&Zurück", L"&Back"), button, 52, 354, 112, 30);
+    Add(kStandard, L"BUTTON", T(L"&Standard wiederherstellen", L"Restore &defaults"), button, 172, 354, 200, 30);
+    Add(kVerify, L"BUTTON", T(L"Dateien &prüfen", L"&Check files"), button, 440, 354, 130, 30);
+    Add(kChange, L"BUTTON", T(L"&Neu installieren", L"&Install again"), button, 578, 354, 130, 30);
     Add(kSavesText, L"STATIC", T(L"Vor der ersten Änderung eines Spielstarts wird der Spielstand kopiert. Hier kommst du zu einem früheren Stand zurück. Der jetzige wird vorher kopiert.",
                                  L"The save is copied before a run of the game first changes it. Here you go back to an earlier one. The present save is copied first."), 0, 52, 96, 656, 40);
     Add(kSavesNow, L"STATIC", L"", 0, 52, 156, 656, 20);
@@ -771,10 +820,14 @@ void Create() {
     Add(kRestore, L"BUTTON", T(L"&Wiederherstellen", L"&Restore"), button, 512, 186, 196, 32);
     Add(kSavesDone, L"BUTTON", T(L"&Zurück", L"&Back"), button, 52, 276, 112, 32);
     Add(kSavesFolder, L"BUTTON", T(L"&Ordner öffnen", L"&Open folder"), button, 172, 276, 136, 32);
+    AddChoice(kLanguage, 570, 24, 142);
+    for (int i = 0; i < (int)std::size(setup::kLanguages); i++) SendMessageW(Item(kLanguage), CB_ADDSTRING, 0, (LPARAM)W(setup::LanguageName(i)).c_str());
+    SendMessageW(Item(kLanguage), CB_SETCURSEL, setup::LanguageOf(SettingsFile()), 0);
+    ShowWindow(Item(kLanguage), SW_SHOW);
     Add(kStatus, L"STATIC", L"", WS_VISIBLE | SS_NOPREFIX, 32, 404, 692, 44);
     SetWindowSubclass(Item(kBar), Bar, 1, 0);
     SendMessageW(Item(kBar), PBM_SETRANGE32, 0, 1000);
-    for (const char* name : setup::gGerman ? setup::kQualityDe : setup::kQualityEn) SendMessageW(Item(kQuality), CB_ADDSTRING, 0, (LPARAM)W(name).c_str());
+    for (const char* name : setup::QualityNames()) SendMessageW(Item(kQuality), CB_ADDSTRING, 0, (LPARAM)W(name).c_str());
     SendMessageW(Item(kPicture), CB_ADDSTRING, 0, (LPARAM)T(L"wie das Fenster", L"like the window"));
     for (const char* name : setup::kSizeNames)
         for (int id : {kWindow, kPicture}) SendMessageW(Item(id), CB_ADDSTRING, 0, (LPARAM)W(name).c_str());
@@ -821,9 +874,11 @@ LRESULT CALLBACK Handle(HWND w, UINT message, WPARAM wp, LPARAM lp) {
             SetBkMode(p.dc, TRANSPARENT);
             SetTextColor(p.dc, Color(kLight));
             DrawTextW(p.dc, kTitle, -1, &r, DT_VCENTER | DT_SINGLELINE);
-            SelectObject(p.dc, gFont);
+            const wchar_t* const note = T(L"Inoffizieller PC-Build, Testversion", L"Unofficial PC build, test version");
+            r.left = S(240), r.right = S(556);
+            SelectObject(p.dc, Fitting(p.dc, note, r.right - r.left));
             SetTextColor(p.dc, kDim);
-            DrawTextW(p.dc, T(L"Inoffizieller PC-Build, Testversion", L"Unofficial PC build, test version"), -1, &r, DT_RIGHT | DT_VCENTER | DT_SINGLELINE);
+            DrawTextW(p.dc, note, -1, &r, DT_RIGHT | DT_VCENTER | DT_SINGLELINE);
             BitBlt(dc, 0, 0, S(kWidth), S(kHeight), p.dc, 0, 0, SRCCOPY);
             EndPaint(w, &ps);
             return 0;
@@ -904,7 +959,9 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
         gGame = data;
         setup::sfs::create_directories(gGame, ec);
     }
-    setup::gGerman = PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_GERMAN;
+    wchar_t system[LOCALE_NAME_MAX_LENGTH] = {};
+    LCIDToLocaleName(MAKELCID(GetUserDefaultUILanguage(), SORT_DEFAULT), system, LOCALE_NAME_MAX_LENGTH, 0);
+    setup::ChooseLanguage(SettingsFile(), Utf8(system));
     int argc = 0;
     wchar_t** argv = CommandLineToArgvW(GetCommandLineW(), &argc);
     const std::wstring command = argc > 1 ? argv[1] : L"";
@@ -969,16 +1026,20 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
     // Bahnschrift comes with Windows 10: the technical face of signs and instruments, for the title and the main button
     LOGFONTW wanted = {};
     wanted.lfCharSet = DEFAULT_CHARSET;
-    wcscpy(wanted.lfFaceName, L"Bahnschrift");
-    bool technical = false;
-    const HDC any = GetDC(nullptr);
-    EnumFontFamiliesExW(any, &wanted, [](const LOGFONTW*, const TEXTMETRICW*, DWORD, LPARAM found) { *(bool*)found = true; return 0; }, (LPARAM)&technical, 0);
-    ReleaseDC(nullptr, any);
-    const auto font = [](int size, int weight, const wchar_t* face) {
-        return CreateFontW(-S(size), 0, 0, 0, weight, 0, 0, 0, DEFAULT_CHARSET, 0, 0, CLEARTYPE_QUALITY, 0, face);
+    const auto have = [&wanted](const wchar_t* face) {
+        wcscpy(wanted.lfFaceName, face);
+        bool found = false;
+        const HDC any = GetDC(nullptr);
+        EnumFontFamiliesExW(any, &wanted, [](const LOGFONTW*, const TEXTMETRICW*, DWORD, LPARAM f) { *(bool*)f = true; return 0; }, (LPARAM)&found, 0);
+        ReleaseDC(nullptr, any);
+        return found;
     };
-    const wchar_t* const display = technical ? L"Bahnschrift" : L"Segoe UI";
-    gFont = font(14, FW_NORMAL, L"Segoe UI"), gBig = font(26, FW_SEMIBOLD, display), gButton = font(22, FW_SEMIBOLD, display);
+    // Segoe UI borrows these signs from other fonts, maybe those of another country
+    const wchar_t* const own = setup::gLang == setup::Lang::Ja ? L"Yu Gothic UI" : setup::gLang == setup::Lang::ZhHans ? L"Microsoft YaHei UI"
+                             : setup::gLang == setup::Lang::ZhHant ? L"Microsoft JhengHei UI" : setup::gLang == setup::Lang::Ko ? L"Malgun Gothic" : nullptr;
+    if (own && have(own)) gFace = own;
+    const wchar_t* const display = have(L"Bahnschrift") ? L"Bahnschrift" : L"Segoe UI";
+    gFont = Font(14, FW_NORMAL, gFace), gBig = Font(26, FW_SEMIBOLD, display), gButton = Font(22, FW_SEMIBOLD, own ? gFace : display);
     gFieldBrush = CreateSolidBrush(Color(setup::art::kField));
     WNDCLASSW wc = {};
     wc.lpfnWndProc = Handle;

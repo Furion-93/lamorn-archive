@@ -4,6 +4,19 @@
 
 Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste steht oben.
 
+## Noch nicht veröffentlicht
+
+**Boss-Rush**
+- **Aus dem eigenen Spiel:** Mit „Boss-Rush im Basislager“ schwebt dort eine Wächterdrohne aus dem Chrono-Turm und startet einen Lauf ohne
+  Neustart, gegen die Bosse, die du schon besiegt hast. Danach geht dein Spiel dort weiter, wo du es verlassen hast. Standardmäßig aus
+- **Zuerst der Zwischenraum:** Ein Lauf beginnt im Zwischenraum, mit der Uhr auf null. Das Fenster dort zählt die Kämpfe und hat einen Tipp
+  zum Boss
+- **Lauf aufgeben:** zurück zum Titelbild, oder ins Basislager, wenn der Lauf von dort kam
+- **Der letzte Treffer:** Blitz und Funken gehen von der Stelle des Treffers aus, der Boss glüht rot, und das Bild verwischt, bis es schwarz ist
+
+**Launcher**
+- In allen zehn Sprachen des Spiels, bisher nur auf Deutsch und Englisch
+
 ## v0.4.0 (2026-12-28)
 
 Wetter und Licht im Sol-Tal, ein aufgeräumtes Pausenmenü, `.nup`-Pakete: [Download und Hinweise](https://github.com/Furion-93/lamorn-archive/releases/tag/v0.4.0).

@@ -27,8 +27,7 @@ std::optional<Release> Newest(const std::string& json, const std::string& system
 
 // The player's choice, in launcher.ini (pc_settings.ini belongs to the game)
 enum class Mode { Ask, Auto, Off };
-constexpr const char* kModesDe[] = {"Nachfragen", "Automatisch", "Aus"};
-constexpr const char* kModesEn[] = {"Ask", "Automatic", "Off"};
+std::vector<const char*> ModeNames();   // as Mode
 Mode ReadMode(const sfs::path& game);
 bool WriteMode(const sfs::path& game, Mode mode);
 bool Tried(const sfs::path& game, const Release& release);  // an update to it was begun before: never a second time by itself

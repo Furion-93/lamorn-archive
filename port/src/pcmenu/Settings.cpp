@@ -131,6 +131,7 @@ const Info kInfo[kIds] = {
     {"RushFinale", Kind::Named, 1, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}},
     {"RushAberax", Kind::Named, 1, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}},
     {"RushVarmis", Kind::Named, 1, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}},
+    {"RushCamp", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}, true},
     {"RushRest", Kind::Named, 1, 0, 0, 0, {0, 1}, {"V_Off", "V_On"}},
     {"ControlType", Kind::Named, 0, 0, 0, 0, {0, 1}, {"V_DualStick", "V_Pointer"}},
     {"LookX", Kind::Slider, 50, 0, 5, 20},
@@ -380,11 +381,11 @@ bool Enabled(Id id) {
     case RandoFree: return Own(RandoLogic) != 0 && !(Own(Randomizer) && Own(RandoStory));  // a kind of logic, and After the Story always has it
     case RandoStory: case RandoSmall: case RandoColours: case RandoHints: case RandoShots: return Own(Randomizer) != 0;
     case RandoKeys: return Own(Randomizer) && Own(RandoStory);
-    case RushCarvex: case RushXelios: case RushKeratos: case RushPhenoros: case RushArchive: case RushCore: case RushGriever: case RushFinale: case RushAberax: case RushVarmis: case RushRest: return Own(BossRush) != 0;
+    case RushCarvex: case RushXelios: case RushKeratos: case RushPhenoros: case RushArchive: case RushCore: case RushGriever: case RushFinale: case RushAberax: case RushVarmis: case RushRest: return Own(BossRush) || (Own(RushCamp) && Enabled(RushCamp));
     case LookX: case LookY: case LookInvertX: case LookInvertY: case GyroAim: case LockX: case LockY: case LockInvertX: case LockInvertY:
         return Own(ControlType) == 0;  // the pointer has its own ones
     case Dares: return !AtStart(FreeGame);
-    case ChipShots: return !Own(Randomizer) && !Own(FreeGame) && !Own(BossRush);
+    case RushCamp: case ChipShots: return !Own(Randomizer) && !Own(FreeGame) && !Own(BossRush);
     default: return true;
     }
 }
@@ -396,6 +397,7 @@ int QualityValue(Id id, int level) {
 }
 int AtStart(Id id) { return gStart[id]; }
 bool StoryStarts() { return AtStart(BossRush) || (AtStart(Randomizer) && AtStart(RandoStory)); }
+bool DroneInCamp() { return AtStart(RushCamp) && !AtStart(Randomizer) && !AtStart(FreeGame) && !AtStart(BossRush); }
 bool ChipsAtOnce() { return AtStart(ChipShots) && !AtStart(Randomizer) && !AtStart(FreeGame) && !AtStart(BossRush); }
 bool Pending(Id id) { return kInfo[id].restart && Value(id) != gStart[id]; }
 

@@ -5,7 +5,7 @@
 //
 // What lies over the picture (the red of a hit) is a world of its own. Its camera stands where 55 degrees just hold its surfaces,
 // but Fn_71003323E4 draws it with the main camera's projection: it gets that one without the wider angle, else the surfaces end
-// inside the picture (from 106 degrees across).
+// inside the picture (from 106 degrees across). While the last hit of a boss rush is shown, nothing lies over the picture, like the displays.
 #include <atomic>
 #include <cmath>
 #include <cstdint>
@@ -20,6 +20,8 @@ using u8 = uint8_t;
 
 extern "C" u8 mp4x_game_camera[] __asm__("g_71017B8BE8");   // the class of the cameras ...
 extern "C" u8 mp4x_blend_camera[] __asm__("g_71017B8C70");  // ... and of the one between two of them
+
+extern "C" float mp4x_bossrush_pace();  // BossRush.cpp: 1, or slower while the last hit is shown
 
 template <class T>
 static T At(const u8* p, int64_t off) {
@@ -64,6 +66,11 @@ GAME void mp4x_overlay_projection(float* projection, const float* main_view, con
     int32_t mode;
     std::memcpy(&mode, projection, sizeof(mode));
     if (mode != 0 || !std::memcmp(main_view, view, 12 * sizeof(float))) return;  // seen by the main camera itself
+    if (mp4x_bossrush_pace() < 1) {  // the last hit is shown: what lies over the picture gets smaller than a pixel
+        projection[1] = 2 * std::atan(1e5f);
+        for (int i = 3; i < 7; i++) projection[i] *= 1e5f;
+        return;
+    }
     for (const auto& slot : gPairs) {
         const uint64_t word = slot.load(std::memory_order_relaxed);
         Pair p;

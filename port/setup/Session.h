@@ -1,5 +1,5 @@
 // What the launchers of both systems (Launcher.cpp, LauncherGtk.cpp) do the same way: check a dump, install it, check the
-// installed files, and the texts about it (UTF-8, German or English).
+// installed files, and the texts about it (UTF-8, in the ten languages of the game).
 #pragma once
 #include <functional>
 #include <string>
@@ -8,13 +8,27 @@
 
 namespace setup {
 
-extern bool gGerman;
+enum class Lang { En, De, Fr, Es, It, Nl, Ja, ZhHans, ZhHant, Ko };
+extern Lang gLang;
+Lang LangOf(const std::string& code);   // "de_DE.UTF-8", "zh-Hant-TW", ...; English for any other
+// The setting Language of pc_settings.ini, for the game and the launchers alike: its codes and what the list calls them.
+// The first one is the PC's own language
+struct Language {
+    const char *code, *name;
+};
+constexpr Language kLanguages[] = {{"auto", ""}, {"en-US", "English (US)"}, {"en-GB", "English (UK)"}, {"de", "Deutsch"}, {"fr", "Français"},
+                                   {"fr-CA", "Français (CA)"}, {"it", "Italiano"}, {"es", "Español"}, {"es-MX", "Español (LA)"}, {"nl", "Nederlands"},
+                                   {"ja", "日本語"}, {"zh-CN", "简体中文"}, {"zh-TW", "繁體中文"}, {"ko", "한국어"}};
+const char* LanguageName(int place);
+int LanguageOf(const sfs::path& settings);  // place in kLanguages
+void ChooseLanguage(const sfs::path& settings, const std::string& system);  // sets gLang
 // RecompLauncher (https://recomplauncher.com) starts us and gives the folder for everything we write: logs and caches then
 // have the places it knows, logs/*.log and cache. Otherwise all is as ever
 extern bool gHosted;
 sfs::path LogFile(const sfs::path& game);
 sfs::path PreviousLog(const sfs::path& game);
 sfs::path CacheFolder(const sfs::path& game);
+// The text in gLang. Any thread; GTK's "_" for the letter with Alt works like "&"
 const char* T(const char* de, const char* en);
 std::string Replace(std::string text, const std::string& value);  // puts value in place of the first %
 std::string Gigabytes(uint64_t bytes);
@@ -83,9 +97,8 @@ typedef std::map<std::string, std::string> Values;
 int PlaceOf(const Option& option, const Values& values);    // the choice nearest to the value in the file
 
 // Levels of picture quality: each sets the same few keys
-constexpr const char* kQualityDe[] = {"Niedrig", "Original", "Hoch", "Ultra", "Eigene"};
-constexpr const char* kQualityEn[] = {"Low", "Original", "High", "Ultra", "Custom"};
 constexpr int kCustom = 4;
+std::vector<const char*> QualityNames();    // the last: kCustom
 int QualityOf(const Values& values);    // kCustom: none of them
 Values QualityValues(int level);        // level < kCustom
 const char* QualityTip(int level);

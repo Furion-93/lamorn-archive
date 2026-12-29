@@ -200,6 +200,30 @@ static void Packages(const sfs::path& base) {
     gHosted = false;
 }
 
+static void Languages(const sfs::path& base) {
+    CHECK(LangOf("de_DE.UTF-8") == Lang::De && LangOf("de") == Lang::De && LangOf("ja-JP") == Lang::Ja && LangOf("ko.UTF-8") == Lang::Ko);
+    CHECK(LangOf("zh-CN") == Lang::ZhHans && LangOf("zh") == Lang::ZhHans && LangOf("zh_TW.UTF-8") == Lang::ZhHant && LangOf("zh-Hant-HK") == Lang::ZhHant);
+    CHECK(LangOf("") == Lang::En && LangOf("C") == Lang::En && LangOf("pl-PL") == Lang::En && LangOf("fil") == Lang::En);
+    const sfs::path file = base / "languages.ini";
+    ChooseLanguage(file, "nl_NL");
+    CHECK(gLang == Lang::Nl && LanguageOf(file) == 0 && std::string(LanguageName(0)) == "Automatisch");
+    Write(file, "Volume = 80\nLanguage = zh-TW\n");
+    ChooseLanguage(file, "nl_NL");
+    CHECK(gLang == Lang::ZhHant && std::string(LanguageName(LanguageOf(file))) == "繁體中文");
+    Write(file, "Language = fr-CA\n");
+    ChooseLanguage(file, "nl_NL");
+    CHECK(gLang == Lang::Fr && std::string(T("", "Play")) == "Jouer");
+    CHECK(std::string(T("", "_Back")) == "_Retour" && std::string(T("", "&Back")) == "&Retour");     // GTK, Windows
+    CHECK(std::string(T("", "off")) == "Non" && std::string(T("", "77 %")) == "77 %" && std::string(T("", "no_such_text")) == "no_such_text");
+    CHECK(Gigabytes(3u << 29) == "1,5 GB");
+    gLang = Lang::Ko;
+    CHECK(Gigabytes(3u << 29) == "1.5 GB" && std::string(QualityNames().back()) == "사용자 설정");
+    gLang = Lang::De;
+    CHECK(std::string(T("Spielen", "Play")) == "Spielen" && Gigabytes(3u << 29) == "1,5 GB");
+    gLang = Lang::En;
+    CHECK(std::string(T("Spielen", "Play")) == "Play" && Gigabytes(3u << 29) == "1.5 GB");
+}
+
 int main() {
     const sfs::path base = sfs::temp_directory_path() / u8"mp4port_install_tést";
     sfs::remove_all(base);
@@ -315,6 +339,7 @@ int main() {
     }
 
     Packages(base);
+    Languages(base);
 
     // the error report
     const Person anna = {"C:\\Users\\Anna", "Anna"};

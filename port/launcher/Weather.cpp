@@ -129,7 +129,7 @@ void Draw(u8* context) {
     if (gNext.weather) port::nvn::DrawWeather(commands, gNext.view, gNext.shown);
     if (gNext.sun > 0) port::nvn::DrawLightShafts(commands, gNext.view, gNext.day ? gNext.sky.sun : kSun, gNext.sun);
     if (gNext.moody) port::nvn::DrawMood(commands, gNext.view, gNext.mood);
-    if (gNext.bursts) port::nvn::DrawBurst(commands, gNext.burst);
+    if (gNext.bursts) port::nvn::DrawBurst(commands, gNext.view, gNext.burst);
 }
 
 bool gOutside = false;

@@ -89,9 +89,11 @@ GAME bool mp4x_paused(const u8* world);                       // for BossRush.cp
 GAME void mp4x_bossrush_frame(u8* world, float seconds);  // there
 GAME void mp4x_scene_after(u8* world);  // SkipScenes.cpp
 float mp4x_bossrush_force();
-bool mp4x_bossrush_fallen(const u8* name);  // somebody's health is gone: the GUID of the component. true: a boss, who keeps 0.05 of it
+bool mp4x_bossrush_fallen(const u8* name, const float* hit, u32 who);  // somebody's health is gone: the GUID of the component, the place of the hit or null, whom it hit. true: a boss, who keeps 0.05 of it
 bool mp4x_bossrush_on();
 bool mp4x_bossrush_can(bool run);
+bool mp4x_bossrush_visits();
+void mp4x_bossrush_home();
 void mp4x_bossrush_again(bool run);
 GAME void mp4x_encounters_begin(u8* director, bool hunting);  // Encounters.cpp
 GAME void mp4x_encounters_end();
@@ -486,13 +488,15 @@ void GAME AmmoForShots(u8* world) {  // for a shot that came without: from a sav
 int gOffer = -2;  // -2: no offer; -1: put off, both sticks bring it back; 0: the window is open
 
 [[gnu::noinline]] void TellOffer() { Tell(With("R_ShotOffer", Sticks())); }
-[[gnu::noinline]] void OpenOffer() {
+// A row, the rows and the window each on their own: with all of it on one stack MinGW's GCC 13 stops (choose_baseaddr, docs/claude/port.md)
+[[gnu::noinline]] void AddShot(std::vector<port::message::Row>& rows, int i) {
     static const char* const kWhat[3] = {"R_ShotGot0", "R_ShotGot1", "R_ShotGot2"};
+    const std::string got = InGameLanguage(kWhat[i]);  // "Received: ..." and, in the next line, what it changes
+    rows.push_back({NameOf(kShots[i]), got.substr(got.find('\n') + 1)});
+}
+[[gnu::noinline]] void OpenOffer() {
     std::vector<port::message::Row> rows;
-    for (int i = 0; i < 3; i++) {
-        const std::string got = InGameLanguage(kWhat[i]);  // "Received: ..." and, in the next line, what it changes
-        rows.push_back({NameOf(kShots[i]), got.substr(got.find('\n') + 1)});
-    }
+    for (int i = 0; i < 3; i++) AddShot(rows, i);
     port::message::Choose(InGameLanguage("R_ShotTitle"), rows, {{ButtonName(1), InGameLanguage("R_ChoiceLater")}, {ButtonName(0), InGameLanguage("R_ChoiceTake")}});
 }
 [[gnu::noinline]] void CloseOffer() { port::message::Choose("", {}, {}); }
@@ -1016,10 +1020,11 @@ void GAME OnMap(const u8* map, u8* world) {
 }
 
 // The same button of the map in a boss rush, wherever the cursor is: the map is the first the pause menu shows, so to start again takes two presses
-[[gnu::noinline]] void AskAgain(bool fight, bool run) {
+[[gnu::noinline]] void AskAgain(bool fight, bool run, bool home) {
     std::vector<port::message::Row> rows;
     if (fight) rows.push_back({InGameLanguage("R_RushFight"), InGameLanguage("R_RushFightTip")});
     if (run) rows.push_back({InGameLanguage("R_RushRun"), InGameLanguage("R_RushRunTip")});
+    if (home) rows.push_back({InGameLanguage("R_CampHome"), InGameLanguage("R_CampHomeTip")});
     port::message::Choose(InGameLanguage("BossRush"), rows, {{ButtonName(1), InGameLanguage("R_Close")}, {ButtonName(0), InGameLanguage("R_ChoiceTake")}});
 }
 void GAME OnRushMap(u8* world) {
@@ -1034,7 +1039,8 @@ void GAME OnRushMap(u8* world) {
         if (answer == port::message::kNoAnswer) return;
         asked = false;
         if (answer < 0) return;
-        mp4x_bossrush_again(!fight || answer > 0);
+        if (answer == fight + 1) mp4x_bossrush_home();  // behind the run, which is always there
+        else mp4x_bossrush_again(!fight || answer > 0);
         return port::pcmenu::CloseMap();
     }
     u8* place = ButtonPlace(world);
@@ -1043,7 +1049,7 @@ void GAME OnRushMap(u8* world) {
     ShowButton(place, world, run ? kButtonAgain : kButtonNone);
     if (!run) return;
     port::pcmenu::OfferPress();
-    if (pressed) asked = true, fight = mp4x_bossrush_can(false), AskAgain(fight, run);
+    if (pressed) asked = true, fight = mp4x_bossrush_can(false), AskAgain(fight, run, mp4x_bossrush_visits());
 }
 
 // ============================================================================ Sol Valley
@@ -1604,8 +1610,18 @@ void __wrap__Z11Init1266C0CP10Obj1266C0CPhf(u8* director, u8* world, float secon
     mp4x_encounters_end();
 }
 
+// DamagePlaces (include/game/DamageInfo.h): 0 who is hit, 1 where, 2 who did it. Each a handle, a matrix 3x4 and whether that is there
+static bool HitPlace(const u8* places, float* at) {
+    for (const int n : {1, 0}) {
+        const u8* const place = places + 4 + n * 0x38;
+        if (n >= At<int>(places, 0) || !place[0x34]) continue;
+        for (int i = 0; i < 3; i++) at[i] = At<float>(place, 4 + 16 * i + 12);
+        if (std::isfinite(at[0] + at[1] + at[2])) return true;
+    }
+    return false;
+}
 void __wrap__ZN12HealthHolder9SetHealthEP12StateContextRK12DamagePlacesbf(u8* holder, u8* world, const u8* places, bool flag, float health) {
-    if (health < 0.1f && At<u8*>(holder, 0x10) && mp4x_bossrush_fallen(At<u8*>(holder, 0x10) + 0x10)) health = 0.05f;
+    if (float hit[3]; health < 0.1f && At<u8*>(holder, 0x10) && mp4x_bossrush_fallen(At<u8*>(holder, 0x10) + 0x10, HitPlace(places, hit) ? hit : nullptr, At<int>(places, 0) > 0 ? At<u32>(places, 4) : ~0u)) health = 0.05f;
     if (health < 0.001f && freegame::Active()) Fallen(holder, world);
     if (health < 0.001f) DareFallen(holder, world), AchFallen(holder, world);
     __real__ZN12HealthHolder9SetHealthEP12StateContextRK12DamagePlacesbf(holder, world, places, flag, health);

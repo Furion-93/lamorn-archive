@@ -24,6 +24,7 @@ enum Id {
     Dares,     // races and feats on the bike (port/Challenges.h); Free Roam always has them
     BossRush,  // launcher/BossRush.cpp: one boss after the other against the clock; it, Randomizer and FreeGame switch each other off
     RushCarvex, RushXelios, RushKeratos, RushPhenoros, RushArchive, RushCore, RushGriever, RushFinale, RushAberax, RushVarmis,  // its bosses, as in the story
+    RushCamp,  // a guardian in Base Camp offers the mode in a game of the story (launcher/RushCamp.inc); see DroneInCamp
     RushRest,  // a room to rest in between two of them
     ControlType, LookX, LookY, LookInvertX, LookInvertY, GyroAim, LockX, LockY, LockInvertX, LockInvertY,  // OfGame
     kIds
@@ -56,6 +57,7 @@ void NewSeed();                         // a random one
 int QualityValue(Id id, int level);     // the value of a setting at a level; -1000: does not belong to it
 int AtStart(Id id);                     // the value this run started with, for those that need a restart
 bool StoryStarts();                    // a new game of this run begins after the story (launcher/StoryStart.cpp)
+bool DroneInCamp();                    // RushCamp counts in this run: only in the normal game
 bool ChipsAtOnce();                    // ChipShots counts in this run: not beside Randomizer, FreeGame and BossRush, which hand out the shots themselves
 bool Pending(Id id);                    // changed, but the running game still uses the old value
 void Reset(Id id);

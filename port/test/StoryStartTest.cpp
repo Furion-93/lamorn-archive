@@ -63,6 +63,8 @@ void mp4x_give_place(u8*, u32) { sGiven++; }
 void mp4x_give_prologue(u8*) {}
 bool mp4x_bossrush_on() { return false; }
 GAME void mp4x_bossrush_loaded(bool, const u8*) {}
+static int sLeft = 0;
+void mp4x_bossrush_left() { sLeft++; }
 static bool sGuest = false;
 int mp4x_varmis_loads(const int* stage, const int*, const int*) { return !sGuest || !stage ? 0 : *stage == 6 ? 1 : *stage < 1 ? 2 : 0; }
 u64 _ZN16CEntityComponent9SendStateEjP12StateContext(u8*, u32 state, u8*) { return sSent.push_back(state), 0; }
@@ -230,5 +232,31 @@ int main() {
     sValue = value, At<float>(value, 12) = 40, At<float>(value, 0) = 7;
     mp4x_story_keep(world, false), At<float>(value, 12) = At<float>(value, 0) = 0, mp4x_story_keep(world, true);
     CHECK(At<float>(value, 12) == 40 && At<float>(value, 0) == 7);
+    // a boss rush out of the player's own game: for the save of it the table is that of a new one after the story, and then again hers
+    {
+        Table hers;
+        const Guid been("00000000000000000000000000000001"), never("00000000000000000000000000000002");
+        Put(hers.Entry(been.bytes), kKeys[1], 5);
+        At<int>(hers.bytes, 8) = 1;  // the game's second count, of the rooms in the table itself
+        At<u8*>(shared, 0x7F5E8) = hers.bytes, gOn = false;
+        const auto bytes = std::vector<u8>(hers.bytes, hers.bytes + sizeof hers.bytes), rooms = hers.rooms;
+        CHECK(mp4x_story_been(world, been.bytes) && !mp4x_story_been(world, never.bytes));
+        mp4x_story_anew(world);
+        CHECK(!At<int>(hers.bytes, 8) && mp4x_story_on() && At<int>(hers.bytes, 0) > 100 && !mp4x_story_been(world, been.bytes) && *VariableIn(hers.bytes, kMark, kEverywhere) & kMode);
+        mp4x_story_anew_over(world);
+        CHECK(mp4x_story_on() && At<int>(hers.bytes, 0) == 1 && std::equal(bytes.begin(), bytes.end(), hers.bytes) && !std::memcmp(rooms.data(), hers.rooms.data(), 0x28));
+        CHECK(mp4x_story_been(world, been.bytes) && hers.Value(kKeys[1], been) == 5);
+        mp4x_story_back(), mp4x_story_anew_over(world);  // once only
+        CHECK(!mp4x_story_on() && At<int>(hers.bytes, 0) == 1);
+        // a run ends with the title screen and with any save from the file
+        const int left = sLeft;
+        __wrap_Fn_7100658484(hers.bytes, been.bytes);
+        CHECK(sLeft == left);
+        __wrap_Fn_7100658484(hers.bytes, kTitle.bytes);
+        CHECK(sLeft == left + 1);
+        mp4x_story_loaded(game);
+        CHECK(sLeft == left + 2);
+        At<u8*>(shared, 0x7F5E8) = table.bytes;
+    }
     return Done();
 }

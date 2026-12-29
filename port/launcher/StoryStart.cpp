@@ -53,6 +53,7 @@ bool mp4x_story_on();
 GAME int mp4x_varmis_loads(const int* stage, const int* cell, const int* mine);  // FreeGame.cpp (Varmis.inc): 1 as a guest, 2 as a herald
 GAME void mp4x_bossrush_loaded(bool fresh, const u8* table);  // BossRush.cpp: a new game begins, or one goes on from a save
 bool mp4x_bossrush_on();                                      // there
+void mp4x_bossrush_left();                                    // there: the title screen, or a save is read from the file
 bool mp4x_story_keys(const u8* world, u32* keys, int* goal);
 GAME const u8* mp4x_story_room(const u8* world);  // these four for BossRush.cpp
 GAME int* mp4x_story_variable(u8* world, const u8* variable);
@@ -64,6 +65,10 @@ GAME void mp4x_story_set(u8* world, u32 item, int most, bool add);
 GAME void mp4x_story_keep(u8* world, bool back);
 GAME bool mp4x_story_spot(const u8* world, double* at);
 GAME double* mp4x_story_position(const u8* world);  // in the world, null: none
+GAME void mp4x_story_anew(u8* world);  // for RushCamp.inc: the running game becomes one after the story; she gets there by loading a save made then
+GAME void mp4x_story_anew_over(u8* world);  // once that save is made: the table of the game she is still in is as it was before mp4x_story_anew
+void mp4x_story_back();                         // and it is that game again
+GAME bool mp4x_story_been(u8* world, const u8* room);  // in this game, ever
 GAME void mp4x_story_move(u8* world, const double* at);  // puts her there, in the room she is in
 }
 
@@ -214,7 +219,8 @@ void GAME FillStory(u8* table) {
 constexpr Guid kTitle("f18946f8b257de4297d766a9af787a2a");
 void GAME BeforeRoom(u8* table, const u8* room) {
     namespace settings = port::settings;
-    if (At<int>(table, 0) > 2 || kTitle.Is(room)) return;
+    if (kTitle.Is(room)) return mp4x_bossrush_left();
+    if (At<int>(table, 0) > 2) return;
     gOn = settings::StoryStarts();
     if (gOn) gLoaded = true, FillStory(table), mp4x_bossrush_loaded(true, table);
 }
@@ -601,6 +607,7 @@ int mp4x_story_place(int i, const u8** room, const double** at, u32* item, u32* 
 // A save has been read into `game` (Randomizer.cpp)
 void mp4x_story_loaded(u8* game) {
     u8* table = TableOf(At<u8*>(game, 8));
+    mp4x_bossrush_left();
     if (!table) return;
     if (const u8* inventory = At<u8*>(At<u8*>(game, 8), 0x7F5F0)) LookForCrystals(inventory), ReadyAltar(table, RoomIn(table, kAltar));
     const int* mark = VariableIn(table, kMark, kEverywhere);
@@ -610,6 +617,39 @@ void mp4x_story_loaded(u8* game) {
 }
 
 bool mp4x_story_on() { return gOn; }
+bool mp4x_story_been(u8* world, const u8* room) {
+    const u8* table = TableOf(Shared(world));
+    const int n = table ? At<int>(table, 0) : 0;
+    const u8* e = n ? At<u8*>(table, 0x4800) : nullptr;
+    for (int i = 0; e && i < n; i++, e += 0x28)
+        if (!std::memcmp(e, room, 16)) return true;
+    return false;
+}
+// What the table held: its fields and its rooms, which are in it or where +0x4800 points. Their lists of variables stay where they are
+struct { std::vector<u8> fields, rooms; bool on; } gBefore;
+[[gnu::noinline]] void KeepTable(const u8* table) {
+    const u8* rooms = At<u8*>(table, 0x4800);
+    gBefore = {{table, table + 0x4808}, {rooms, rooms + 0x28 * (size_t)At<int>(table, 0)}, gOn};
+}
+[[gnu::noinline]] void PutTable(u8* table) {
+    if (gBefore.fields.empty()) return;
+    std::copy(gBefore.fields.begin(), gBefore.fields.end(), table);
+    std::copy(gBefore.rooms.begin(), gBefore.rooms.end(), At<u8*>(table, 0x4800));
+    gBefore.fields.clear(), gBefore.rooms.clear();
+}
+void mp4x_story_anew_over(u8* world) {
+    if (u8* table = TableOf(Shared(world))) PutTable(table);
+}
+void mp4x_story_back() { gOn = gBefore.on, gLoaded = true; }
+void mp4x_story_anew(u8* world) {
+    u8* table = TableOf(Shared(world));
+    if (!table) return;
+    KeepTable(table);
+    // Its rooms lie in the table, or outside once there are more than 460 (+4): both lists have a count of their own
+    std::memset(At<u8*>(table, 0x4800), 0, 0x28 * (size_t)At<int>(table, 0));
+    At<int>(table, 0) = At<int>(table, 8) = At<int>(table, 0x47F0) = 0;
+    gOn = gLoaded = true, FillStory(table), mp4x_bossrush_loaded(true, table);
+}
 
 // The keys of this game as bits (Fury Green, Volt Forge, Flare Pool, Ice Belt, Great Mines) and how many open the tower; false: another kind of game
 bool mp4x_story_keys(const u8* world, u32* keys, int* goal) {
@@ -743,5 +783,5 @@ void mp4x_story_frame(u8* world) {
             break;
         }
     }
-    if (!port::settings::AtStart(port::settings::BossRush)) Places(world, mark);  // there she has it all
+    if (!mp4x_bossrush_on()) Places(world, mark);  // there she has it all
 }

@@ -28,7 +28,7 @@ void Progress(const char* key, const std::string& value = "", int percent = -1);
 
 // A clock in the same corner, for as long as it is called: gone after a second without. Any thread
 void Clock(double seconds);
-void ClockStands(double seconds, const char* key = nullptr);  // with tenths, and the text of that key below it
+void ClockStands(double seconds, const char* key = nullptr, bool pale = true);  // with hundredths, and the text of that key below it; without one it is pale
 
 // The only line while the game stands still, also with settings::Messages off; null: it goes on. Any thread
 void Hold(const char* key);
@@ -38,6 +38,7 @@ bool Ready();  // the font is there
 // cross, the arrow keys or the mouse wheel move; A takes the row, B closes the window. Also with settings::Messages off
 struct Row {
     std::string name, about;  // about: shown below the list while the row is chosen
+    bool stays = false;       // there for that text only: A does nothing
 };
 struct Prompt {
     std::string button, text;  // "A", "Select": in the last line

@@ -109,7 +109,7 @@ enum Op : uint32_t {
     OpTrail,                 // TrailCmd: also
     OpSky,                   // SkyCmd: also
     OpLamp,                  // LampCmd: also
-    OpBurst,                 // Burst: also
+    OpBurst,                 // BurstCmd: also
 };
 
 // names for MP4_GLTRACE, in the order of the enum
@@ -1000,7 +1000,7 @@ void Execute(GpuState& g, const uint8_t* p, int depth, uint64_t* commands, LookA
             break;
         }
         case OpBurst: {
-            Burst c;
+            BurstCmd c;
             std::memcpy(&c, payload, sizeof(c));
             if (gl::Active()) gl::Burst(g, c);
             break;
@@ -2021,7 +2021,10 @@ void DrawMood(NVNcommandBuffer* commands, const WeatherView& view, const Mood& m
     const MoodCmd c{view, mood};
     Emit(commands, OpMood, &c, sizeof(c));
 }
-void DrawBurst(NVNcommandBuffer* commands, const Burst& burst) { Emit(commands, OpBurst, &burst, sizeof(burst)); }
+void DrawBurst(NVNcommandBuffer* commands, const WeatherView& view, const Burst& burst) {
+    const BurstCmd c{view, burst};
+    Emit(commands, OpBurst, &c, sizeof(c));
+}
 void DrawTrail(NVNcommandBuffer* commands, const WeatherView& view, const biketune::TrailPoint* points, int count, uint32_t rgb, float wide) {
     if (count < 2 || count > biketune::kTrail) return;
     TrailCmd c{view, {(float)(rgb >> 16 & 255) / 255, (float)(rgb >> 8 & 255) / 255, (float)(rgb & 255) / 255}, wide, count, {}};

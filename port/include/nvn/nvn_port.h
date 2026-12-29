@@ -75,11 +75,15 @@ struct Mood {  // the rest room of the boss rush
     float lamp[2] = {}, wide = 0;           // and a light from above in the door's colour: its place from the door, along the wall and into the room; radius, 0 none
 };
 void DrawMood(NVNcommandBuffer* commands, const WeatherView& view, const Mood& mood);
-struct Burst {  // the last blow of a fight in the boss rush: the picture runs outward from the middle, with sparks
-    float amount = 0, flash = 0;  // 0..1; flash: white in the middle
+struct Burst {  // the last blow of a fight in the boss rush: the picture runs outward from where it hit, with sparks
+    float amount = 0, flash = 0;  // 0..1; flash: white where it hit
     float seconds = 0;            // since the blow, for the sparks
+    float place[3] = {}, placed = 0;  // where it hit; placed 0: not known, the middle
+    float beam = 0;               // 0..1: a streak of light through that place
+    float red = 0, wide = 1;      // 0..1: all within `wide` meters of it glows red
+    float colour[3] = {1, 1, 1};  // of a part of the sparks, and of the beam's edges
 };
-void DrawBurst(NVNcommandBuffer* commands, const Burst& burst);
+void DrawBurst(NVNcommandBuffer* commands, const WeatherView& view, const Burst& burst);
 // "Ambient Occlusion", "Reflections": the camera of the world in this image; the next one is drawn with it
 void SetWorldCamera(NVNcommandBuffer* commands, const WeatherView& view);
 // For a pass that draws a whole texture over its target while the picture fills only the corner at 0, 0 of that texture, 1/x of its

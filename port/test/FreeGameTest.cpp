@@ -185,12 +185,15 @@ bool mp4x_bossrush_on() { return false; }
 BossPlace mp4x_boss_place(int) { static const u8 kNo[16] = {}; return {kNo, kNo, kNo, kNo, 1, true}; }
 bool mp4x_bossrush_mood(port::nvn::Mood*) { return false; }
 bool mp4x_bossrush_burst(port::nvn::Burst*) { return false; }
-bool mp4x_bossrush_fallen(const u8*) { return false; }
+bool mp4x_bossrush_fallen(const u8*, const float*, u32) { return false; }
 int mp4x_bossrush_fence(port::challenges::Light*, int) { return 0; }
 static bool sFight = true, sRun = false;
 static int sAgain = -1;
 bool mp4x_bossrush_can(bool run) { return run ? sRun : sFight; }
 void mp4x_bossrush_again(bool run) { sAgain = run; }
+bool sVisits = false, sHome = false;
+bool mp4x_bossrush_visits() { return sVisits; }
+void mp4x_bossrush_home() { sHome = true; }
 static std::vector<std::pair<int, Mark>> sCrystals;  // of the randomizer: what mp4x_crystal_mark says
 int mp4x_crystal_mark(const u8*, int i, float* at) {
     if (i >= (int)sCrystals.size()) return 0;
@@ -1563,6 +1566,11 @@ int main(int argc, char** argv) {
     CHECK(choose(port::message::kLater, 2) == -1 && port::pcmenu::sClosed == 3);
     sFight = false;
     CHECK(choose(0, 1) == 1 && port::pcmenu::sClosed == 4);  // between two bosses
+    sVisits = true;  // a run out of a game of the story: the way home is the last one
+    CHECK(choose(0, 2) == 1 && !sHome && choose(1, 2) == -1 && sHome);
+    sFight = true, sHome = false;
+    CHECK(choose(0, 3) == 0 && choose(1, 3) == 1 && !sHome && choose(2, 3) == -1 && sHome && port::pcmenu::sClosed == 9);
+    sVisits = false;
     port::pcmenu::sClosed = 1, port::message::Choose("", {}, {});
     At<u8*>(w, kComponents + 16 * 6) = nullptr;
     g.Enter(kStations[1]);

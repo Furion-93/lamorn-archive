@@ -4,6 +4,18 @@ English | [Deutsch](CHANGELOG.de.md)
 
 What changed for players and for people who work on the code. The newest changes are at the top.
 
+## Not released yet
+
+**Boss rush**
+- **From your own game:** with "Boss Rush in Base Camp" a guardian drone of the Chrono Tower hovers in Base Camp and starts a run without a
+  restart, against the bosses you have already beaten. Afterwards your game goes on where you left it. Off by default
+- **Rest room first:** a run begins in the rest room, with the clock at zero. The window there counts the fights and has a hint for the boss
+- **Give up a run:** back to the title screen, or to Base Camp if the run came from there
+- **The last hit:** flash and sparks start where it hit, the boss glows red, and the picture blurs until it is black
+
+**Launcher**
+- In all ten languages of the game; until now only English and German
+
 ## v0.4.0 (2026-12-28)
 
 Weather and light in Sol Valley, a tidier pause menu, `.nup` packages: [download and notes](https://github.com/Furion-93/lamorn-archive/releases/tag/v0.4.0).

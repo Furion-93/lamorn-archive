@@ -89,7 +89,7 @@ Auf derselben Seite schaltet **Freies Spiel** eine freiere Reihenfolge der Gebie
 **Wüstenhorden** (Aus, 10, 25, 50) lässt im Sol-Tal ohne Ende Gegner kommen, bis zu so viele gleichzeitig; das wirkt sofort und geht mit allen Spielarten.
 **Varmis-Jagd (WIP)** ist noch in Arbeit: Vor der Großen Mine zeigt sich Varmis schon als Vorbote im Sol-Tal, noch unbesiegbar. Nach der Story wird Varmis ab und zu im Sol-Tal gesichtet, mit Totenkopf auf der Karte; wer hinfährt, kann ihn für Kristalle und einen Lack jagen ([mehr](../port/README.md#varmis-jagd-in-arbeit)).
 **Schüsse direkt beim Chip** gibt Fire, Ice und Thunder Shot samt ihrer Szene schon am Fundort des Chips statt erst im Basislager; nur im gewöhnlichen Spiel, nach einem Neustart ([mehr](../port/README.md#schüsse-direkt-beim-chip)).
-**Boss-Rush** bringt Samus voll ausgerüstet von Boss zu Boss, gegen die Uhr und mit Bestzeit: einschalten, neu starten, „Neues Spiel“ wählen. Unter „Boss-Rush-Einstellungen“ lässt sich jeder Boss einzeln ein- und ausschalten. Dort steht auch der „Zwischenraum“: ein ruhiger Raum zwischen zwei Bossen, in dem die Uhr steht und Samus sich für 20 Sekunden heilen kann. Es ist dort dunkel bis auf die Tür und die Statue; ihre Farbe und die Musik zeigen, wie nah das Ende ist und wer als Nächstes kommt. Neu starten geht auf der Karte im Pausenmenü mit dem rechten Stick (drücken). Der Modus hat eigene Spielstände ([mehr](../port/README.md#boss-rush)).
+**Boss-Rush** bringt Samus voll ausgerüstet von Boss zu Boss, gegen die Uhr und mit Bestzeit: einschalten, neu starten, „Neues Spiel“ wählen. Unter „Boss-Rush-Einstellungen“ lässt sich jeder Boss einzeln ein- und ausschalten. Dort steht auch der „Zwischenraum“: ein ruhiger Raum vor jedem Boss, in dem die Uhr steht. Dort kann sich Samus für 20 Sekunden heilen, einen Tipp zum Boss lesen oder den Lauf aufgeben. Es ist dort dunkel bis auf die Tür und die Statue; ihre Farbe und die Musik zeigen, wie nah das Ende ist und wer als Nächstes kommt. Neu starten geht auf der Karte im Pausenmenü mit dem rechten Stick (drücken). Der Modus hat eigene Spielstände. Mit „Boss-Rush im Basislager“ beginnt ein Lauf auch mitten im eigenen Spiel, bei einem Wächter im Basislager, und führt danach dorthin zurück ([mehr](../port/README.md#boss-rush)).
 Es geht nur eins der drei: Freies Spiel, Boss-Rush und Randomizer schalten einander aus. Einzelheiten: [port/README.md](../port/README.md#freies-spiel). Bei der Wahl des Spielstands steht in der Zeile, ob er mit „Freies Spiel“ oder dem Randomizer
 gespeichert wurde.
 
@@ -110,6 +110,9 @@ enthält, lehnt das Skript ab.
 Der Spieler entpackt das Paket in einen eigenen Ordner, startet `Launcher.exe` und wählt seinen entpackten Dump (`exefs` und
 `romfs`, Spiel und Update zusammengeführt). Der Launcher prüft die Version, übernimmt die Dateien (feste Links auf demselben
 NTFS-Laufwerk, sonst eine Kopie, etwa 27 GB) und startet danach das Spiel.
+
+Launcher und Spiel gibt es in allen zehn Sprachen des Spiels: Die Liste oben rechts im Launcher gilt für beide, „Automatisch“ nimmt die
+Sprache des Systems.
 
 Im Launcher lässt sich die Bildqualität in Stufen wählen (Niedrig, Original, Hoch, Ultra), unter „Erweitert“ auch einzeln, dazu Bildrate
 und V-Sync. Der Renderer (OpenGL oder Vulkan) steht auf der Startseite. Es sind dieselben Einstellungen wie unter „PC Settings“ im Spiel. Unter „Erweitert“

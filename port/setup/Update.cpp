@@ -392,6 +392,7 @@ std::optional<Release> Newest(const std::string& json, const std::string& system
     return best;
 }
 
+std::vector<const char*> ModeNames() { return {setup::T("Nachfragen", "Ask"), setup::T("Automatisch", "Automatic"), setup::T("Aus", "Off")}; }
 Mode ReadMode(const sfs::path& game) {
     const std::string value = ReadSettings(Settings(game))["Updates"];
     return value == "auto" ? Mode::Auto : value == "off" ? Mode::Off : Mode::Ask;

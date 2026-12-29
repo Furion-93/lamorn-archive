@@ -5167,7 +5167,7 @@ static void Run() {
                 mood.lamp[0] = 4.5f, mood.wide = 1;
                 port::nvn::DrawMood(reinterpret_cast<NVNcommandBuffer*>(&cb), view, mood);
             } else {
-                port::nvn::DrawBurst(reinterpret_cast<NVNcommandBuffer*>(&cb), {});
+                port::nvn::DrawBurst(reinterpret_cast<NVNcommandBuffer*>(&cb), {}, {});
             }
             const auto at = [&](int x) {
                 uint32_t texel = 0;
@@ -5187,10 +5187,45 @@ static void Run() {
             nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, nullptr, nullptr);
             nvnCommandBufferSetViewport(&cb, 0, 0, 768, 432);
             nvnCommandBufferSetScissor(&cb, 0, 0, 1 << 30, 1 << 30);
-            port::nvn::DrawBurst(reinterpret_cast<NVNcommandBuffer*>(&cb), {1, 0, 1});
+            port::nvn::DrawBurst(reinterpret_cast<NVNcommandBuffer*>(&cb), {}, {1, 0, 1});
             run();
             std::printf("last blow: square %d, beside it %d; then %d, %d\n", before[0], before[1], at(490), at(520));
             CHECK(std::abs(before[0] - 127) <= 3 && before[1] <= 1 && at(520) > 25);
+        }
+        // where it hit, left of the middle: what is near that place is red, with a streak of light through it, the rest as it was
+        {
+            static const float grey[4] = {0.5f, 0.5f, 0.5f, 1};
+            nvnCommandBufferBeginRecording(&cb);
+            nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, &far, nullptr);
+            nvnCommandBufferSetViewport(&cb, 0, 0, 768, 432);
+            nvnCommandBufferSetScissor(&cb, 0, 0, 1 << 30, 1 << 30);
+            nvnCommandBufferClearColor(&cb, 0, grey, 0xF);
+            nvnCommandBufferClearDepthStencil(&cb, 0.046875f + 0.953125f * (1.0f - 0.2f / 5 + 1.0f) / 2, 1, 0, 0xFF);
+            nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, nullptr, nullptr);
+            const port::nvn::WeatherView view{{1, 0, 0}, {0, 0.56f, 0}, {0, 0, 1}, {10, 2, 10}, -1.0f, -0.2f};
+            port::nvn::Burst burst;
+            burst.place[0] = 7.5f, burst.place[1] = 2, burst.place[2] = 5, burst.placed = 1, burst.red = 1, burst.wide = 1.5f;
+            for (const bool beam : {false, true}) {
+                burst.beam = beam ? 0.3f : 0;
+                port::nvn::DrawBurst(reinterpret_cast<NVNcommandBuffer*>(&cb), view, burst);
+                cmds = nvnCommandBufferEndRecording(&cb), nvnQueueSubmitCommands(&queue, 1, &cmds);
+                int rgb[3][3] = {};
+                const int columns[3] = {192, 240, 500};  // there, 0.6 m beside it, 4 m
+                for (int i = 0; i < 3; i++) {
+                    uint32_t texel = 0;
+                    const CopyRegion where{columns[i], 216, 0, 1, 1, 1};
+                    nvnTextureReadTexels(&wide, nullptr, &where, &texel);
+                    for (int k = 0; k < 3; k++) rgb[i][k] = (int)(texel >> 8 * k & 0xFF);
+                }
+                std::printf("last blow, a place: %d %d %d, near %d %d %d, far %d %d %d\n", rgb[0][0], rgb[0][1], rgb[0][2], rgb[1][0], rgb[1][1], rgb[1][2], rgb[2][0], rgb[2][1], rgb[2][2]);
+                CHECK(rgb[1][0] > rgb[1][1] + 60 && std::abs(rgb[2][0] - 127) <= 3 && std::abs(rgb[2][1] - 127) <= 3);
+                CHECK(beam ? rgb[0][1] > 200 : rgb[0][0] > rgb[0][1] + 60);
+                nvnCommandBufferBeginRecording(&cb);
+                nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, nullptr, nullptr);
+                nvnCommandBufferSetViewport(&cb, 0, 0, 768, 432);
+                nvnCommandBufferSetScissor(&cb, 0, 0, 1 << 30, 1 << 30);
+            }
+            cmds = nvnCommandBufferEndRecording(&cb);
         }
         // few things in that room: the displays, whose own depth comes after such a pass, had more draws in the image before than the world has by now
         for (int image = 0; image < 2; image++) {

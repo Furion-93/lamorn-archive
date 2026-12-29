@@ -11,6 +11,7 @@
 #include <set>
 #include <tuple>
 
+#include "CampDrone.h"
 #include "ChipScenes.h"
 #include "Font.h"
 #include "Package.h"
@@ -244,6 +245,14 @@ std::shared_ptr<const Overlay> Make(const std::string& path, bool menus, bool ow
             Log("chips: the shots come in Base Camp as in the original: %s", e.what());
         }
     }
+    const bool chips = !rooms.empty();
+    if (settings::DroneInCamp()) {
+        try {
+            rooms.push_back(CampWithDrone(f, toc, path));
+        } catch (const std::exception& e) {
+            Log("drone: nobody offers the Boss Rush in Base Camp: %s", e.what());
+        }
+    }
     std::vector<NewAsset> tabs;  // the scene of the pause menu names them, so they come in whatever else fails
     if (menus) {
         const auto start = std::chrono::steady_clock::now();
@@ -253,7 +262,7 @@ std::shared_ptr<const Overlay> Make(const std::string& path, bool menus, bool ow
             Log("pcmenu: the bar of the pause menu stays the game's own: %s", e.what());
         }
         try {
-            AddMenus(f, toc, !rooms.empty(), !tabs.empty(), o.get(), &at);
+            AddMenus(f, toc, chips, !tabs.empty(), o.get(), &at);
             gInstalled = true;
             Log("pcmenu: \"PC Settings\" is in the game's menus (%.2f s)", std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count());
         } catch (const std::exception& e) {
@@ -265,7 +274,7 @@ std::shared_ptr<const Overlay> Make(const std::string& path, bool menus, bool ow
     auto changes = freegame::Changes("z_198_nxpatch.pak.patch", f);
     const bool changed = !changes.empty();
     o->parts.insert(o->parts.begin(), std::make_move_iterator(changes.begin()), std::make_move_iterator(changes.end()));
-    if (!changed && rooms.empty()) {  // the chips' rooms and the randomizer's looks: never both
+    if (!changed && rooms.empty()) {  // the chips' rooms, or the drone's, and the randomizer's looks: never both
         try {
             rooms = ChangedRooms(f, toc, path, &added);
         } catch (const std::exception& e) {

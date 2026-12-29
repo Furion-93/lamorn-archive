@@ -159,6 +159,20 @@ Die Switch-1-Version mit dem passenden Update, beim Entpacken zusammengeführt. 
 Switch-2-Version geht nicht.
 </details>
 
+<details><summary><b>Warum nicht die Switch-2-Version?</b></summary>
+
+Das wäre viel Arbeit für wenig Gewinn. Wir haben die beiden Programme verglichen:
+
+- **Anderer Code:** Er wurde anders übersetzt, nur etwa 58 % seiner Funktionen haben denselben Code wie auf der Switch 1. Ein großer Teil der
+  Dekompilierung müsste neu abgeglichen werden.
+- **Andere Grafikprogramme:** Die Shader sind für einen anderen Grafikchip und eine andere Schnittstelle gebaut (NVN2 statt NVN). Der
+  Shader-Übersetzer des Ports kennt sie nicht.
+- **Sie baut auf den Switch-1-Daten auf:** Die Switch-2-Version bringt nur drei kleine Zusatzpakete mit, alles andere kommt aus der
+  Switch-1-Version.
+- **Kaum Neues:** Hinweise auf neue Spielinhalte haben wir nicht gefunden, schärfere Texturen oder bessere Modelle auch nicht. Höhere
+  Bildraten, 4K und Maussteuerung hat dieser Port schon, HDR noch nicht.
+</details>
+
 <details><summary><b>Kann ich eine NSP- oder XCI-Datei nehmen?</b></summary>
 
 Nicht direkt. Der Launcher braucht die entpackten Ordner `exefs` (mit `main`) und `romfs` nebeneinander oder ein unverschlüsseltes `.nup`-Paket. Hilfe zu Dumps oder Schlüsseln gibt

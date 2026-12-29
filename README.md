@@ -157,6 +157,19 @@ The Switch 1 version with the matching update, merged when extracting. The launc
 Switch 2 version does not work.
 </details>
 
+<details><summary><b>Why not the Switch 2 version?</b></summary>
+
+It would be a lot of work for little gain. We compared the two programs:
+
+- **Different code:** it was compiled differently, and only about 58 % of its functions have the same code as on Switch 1. Much of the
+  decompilation would have to be matched again.
+- **Different graphics programs:** its shaders are built for another graphics chip and interface (NVN2 instead of NVN). The port's shader
+  translator does not know them.
+- **It builds on the Switch 1 data:** the Switch 2 version adds three small packages, everything else comes from the Switch 1 version.
+- **Little new:** we found no sign of new game content and no sharper textures or better models. Higher frame rates, 4K and mouse control
+  are in this port already; HDR is not.
+</details>
+
 <details><summary><b>Can I use an NSP or XCI file?</b></summary>
 
 Not directly. The launcher needs the extracted folders `exefs` (with `main`) and `romfs` side by side, or an unencrypted `.nup` package. Please understand that there is no

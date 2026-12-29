@@ -19,110 +19,92 @@ struct ObjEF6A20 {
 u64 InitEF6A20(ObjEF6A20* self, u8* a1, u8* a2, u8* a3, u32 a4);
 
 // 0x7100EF6A20
-u64 InitEF6A20(ObjEF6A20* self, u8* a1, u8* a2, u8* a3, u32 a4) {
+[[gnu::cold]] u64 InitEF6A20(ObjEF6A20* self, u8* a1, u8* a2, u8* a3, u32 a4) {
     alignas(16) u8 loc30[0x10];
     alignas(8) u8 loc18[0x18];
     alignas(4) u8 locC[0xC];
-    u64 r0 = Fn_7100257228(At<u64>(At<u8*>(a2, 0), 0x10));
-    void* m11;
-    void* m10;
-    u64 m9;
-    if (r0 == 0) {
-        m11 = a1;
-        m10 = self;
-        m9 = r0;
-    } else {
-        u64 r1 = FindEntityRecord556F30(r0, a1);
-        void* m7;
-        void* m6;
-        u64 m5;
-        if (r1 == 0) {
-            m7 = a1;
-            m6 = self;
-            m5 = r1;
-        } else {
-            u32 v2 = At<u32>(a3, 0x14);
-            void* m4;
-            void* m3;
-            if (v2 == 0) {
-                m4 = a1;
-                m3 = self;
-            } else {
-                u8* r2 = (u8*)FindAliveEntity31DF70((u8*)a1 + 0x38, (u64)self->mUnk2C);
-                if (r2 != 0) {
-                    u8* v4 = At<u8*>(r2, 0x20);
-                    if (v4 != 0) {
-                        f64 v5 = At<f64>(r1, 0x28);
-                        f64 v6 = At<f64>(r1, 0x30);
-                        f64 v7 = At<f64>(r1, 0x120);
-                        u8* v9 = At<u8*>(v4, 0x38);
-                        f64 t0 = v6 - At<f64>(r1, 0x128);
-                        f64 v10 = At<f64>(r1, 0x130);
-                        u64 v11 = At<u64>(v9, 0x3C);
-                        f64 t1 = v5 - v7;
-                        f64 v12 = At<f64>(r1, 0x38);
-                        At<u64>(loc30, 0) = v11;
-                        At<u32>(loc30, 0x8) = At<u32>(v9, 0x44);
-                        f32 t2 = (f32)t0;
-                        f64 t3 = v12 - v10;
-                        At<f32>(locC, 0x4) = t2;
-                        At<f32>(locC, 0) = (f32)t1;
-                        At<f32>(locC, 0x8) = (f32)t3;
-                        Fn_71001E28D4(loc18, a3, locC, loc30);
-                        DirtyVecHolder53E3D4_SetVec((u8*)r1 + 0x10, loc18);
-                        f32 v14 = At<f32>(r1, 0x24);
-                        f32 v15 = At<f32>(loc18, 0xC);
-                        f32 t6 = v14 * v15;
-                        f32 t7 = -(v14 * v15);
-                        f32 t8 = t6 * 0.0f;
-                        At<f32>(locC, 0x8) = t8;
-                        At<f32>(locC, 0x4) = t7;
-                        At<f32>(locC, 0) = t8;
-                        DirtyVec3Owner_SetVecD4((u8*)r1 + 0x10, locC);
-                    }
+    u32 value2;
+    u64 value3;
+    u64 value;
+    u64 value20;
+    u64 made = At<u64>(At<u64>(a2, 0), 0x10);
+    u64 result = Fn_7100257228(made);
+    if (result != 0) {
+        u64 same = result;
+        result = FindEntityRecord556F30(result, a1);
+        if (result != 0) {
+            u64 same2 = result;
+            if (At<u32>(a3, 0x14) != 0) {
+                u64 found = FindAliveEntity31DF70(a1 + 0x38, self->mUnk2C);
+                if (found != 0 && (value20 = At<u64>(found, 0x20)) != 0) {
+                    f64 value28 = At<f64>(same2, 0x28);
+                    f64 value30 = At<f64>(same2, 0x30);
+                    f64 value120 = At<f64>(same2, 0x120);
+                    u64 value38 = At<u64>(value20, 0x38);
+                    u64 inner = same2 + 16;
+                    f64 made2 = value30 - At<f64>(same2, 0x128);
+                    f64 value130 = At<f64>(same2, 0x130);
+                    f64 made3 = value28 - value120;
+                    f64 value382 = At<f64>(same2, 0x38);
+                    At<u64>(loc30, 0) = At<u64>(value38, 0x3C);
+                    u32 value44 = At<u32>(value38, 0x44);
+                    asm volatile("" : "+r"(value44));
+                    At<u32>(loc30, 8) = value44;
+                    f32 same3 = (f32)made2;
+                    asm volatile("" : "+w"(same3));
+                    f64 made4 = value382 - value130;
+                    asm volatile("" : : : "memory");
+                    At<f32>(locC, 0) = (f32)made3;
+                    At<f32>(locC, 4) = same3;
+                    At<f32>(locC, 8) = (f32)made4;
+                    Fn_71001E28D4(loc18, a3, locC, loc30);
+                    DirtyVecHolder53E3D4_SetVec((void*)inner, loc18);
+                    f32 value24 = At<f32>(same2, 0x24);
+                    asm volatile("" : : : "memory");
+                    f32 made5 = 0.0f;
+                    asm volatile("" : : : "memory");
+                    f32 valueC = At<f32>(loc18, 0xC);
+                    u64 same5 = inner;
+                    asm("" : "+r"(same5));
+                    f32 made6 = value24 * valueC;
+                    f32 made7 = -(value24 * valueC);
+                    f32 made8 = made5 * made6;
+                    asm volatile("" : "+w"(made8));
+                    At<f32>(locC, 0) = made8;
+                    At<f32>(locC, 4) = made7;
+                    At<f32>(locC, 8) = made8;
+                    DirtyVec3Owner_SetVecD4((void*)same5, locC);
                 }
-                m4 = a1;
-                m3 = self;
             }
-            u64 v16 = At<u64>(r1, 0x84);
-            At<u32>(m3, 0x80) = At<u32>(r1, 0x8C);
-            At<u64>(m3, 0x78) = v16;
-            u64 r6 = Fn_71004D1564(r0, m4, 1, 0);
-            m7 = m4;
-            m6 = m3;
-            m5 = r6;
+            u64 value84 = At<u64>(same2, 0x84);
+            At<u32>(self, 0x80) = At<u32>(same2, 0x8C);
+            At<u64>(self, 0x78) = value84;
+            result = Fn_71004D1564(same, a1, 0x1, 0);
         }
-        m11 = m7;
-        m10 = m6;
-        m9 = m5;
     }
-    u64 m15;
-    if ((u32)a4 == 8) {
-        At<u32>(m10, 0) = 8;
-        u64 r7 = Fn_7100EF6E1C(m11, a2, 8);
-        m15 = r7;
-    } else {
-        u64 m14;
-        if ((u32)a4 == 5) {
-            u64 r8 = Fn_7100EF6E1C(m11, a2, (u64)(u32)a4);
-            if (!((((u32)r8 >> 0) & 1) == 0)) {
-                At<u32>(m10, 0) = (u32)a4;
-            }
-            m14 = r8;
-        } else {
-            u64 m13;
-            if ((u32)a4 != 1) {
-                m13 = m9;
-            } else {
-                u64 r9 = Fn_7100EF6E1C(m11, a2, 1);
-                if (!((((u32)r9 >> 0) & 1) == 0)) {
-                    At<u32>(m10, 0) = (u32)a4;
+    if (a4 != 8) {
+        if (a4 != 5) {
+            if (a4 == 1) {
+                value = (u64)a1;
+                value2 = 1;
+                value3 = (u64)a2;
+                result = Fn_7100EF6E1C((void*)value, (void*)value3, value2);
+                if (((u32)result & 1) != 0) {
+                    At<u32>(self, 0) = a4;
                 }
-                m13 = r9;
             }
-            m14 = m13;
+        } else {
+            value = (u64)a1;
+            value3 = (u64)a2;
+            value2 = a4;
+            result = Fn_7100EF6E1C((void*)value, (void*)value3, value2);
+            if (((u32)result & 1) != 0) {
+                At<u32>(self, 0) = a4;
+            }
         }
-        m15 = m14;
+    } else {
+        At<u32>(self, 0) = 8;
+        result = Fn_7100EF6E1C(a1, a2, 8);
     }
-    return m15;
+    return result;
 }

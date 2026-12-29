@@ -1,8 +1,7 @@
 // Push (by move) of a shared pointer onto the array of ReserveHeapSharedInline
 // (util/VectorReserve.cpp), as SharedPtrPush540120.cpp. Names are guesses.
+#include "util/PlacementNew.h"
 #include "util/SharedPtr.h"
-
-inline void* operator new(size_t, void* p) noexcept { return p; }
 
 struct SharedPtrArray {
     s32 mCount;

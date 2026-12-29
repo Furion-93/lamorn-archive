@@ -2,6 +2,7 @@
 // else on the one of the room it is in. Who has no limits accepts any. Names are guesses.
 #include "game/AssetRef.h"
 #include "game/EntityWorld.h"
+#include "util/Atomic.h"
 #include "util/RefCounted.h"
 #include "world/Navigator.h"
 #include "world/PositionSet.h"
@@ -41,7 +42,7 @@ bool IsOnSameMesh(EntityWorld* world, MovementComponent* self, TargetEntity* tar
         owner->AddRef();  // warm 3
         if (current->mHasPositionSet)  // warm 3
             set = ((PositionSetAsset*)current->mPositionSet.Get())->mOwner;  // warm 1
-        if (__atomic_sub_fetch(&owner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // warm 3
+        if (DropCount(&owner->mRefCount) <= 0)  // warm 3
             owner->Destroy();  // cold
     }  // warm 3
     if (!set) {  // warm 500

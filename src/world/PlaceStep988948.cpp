@@ -14,21 +14,19 @@
 //     0x71003C6BA0,0x7100438AC4,0x71001230FC,0x71003B45D0
 #include <arm_neon.h>
 
+#include "math/CMath.h"
 #include "math/Functions.h"
+#include "math/MatrixMath.h"
+#include "math/Normalize.h"
 #include "math/Vectors.h"
+#include "util/Atomic.h"
 #include "util/Bytes.h"
+#include "util/StaticGuard.h"
 #include "world/GroundCast.h"
 #include "world/SplineSpawner.h"
 
-extern "C" f32 sinf(f32);
-extern "C" f32 cosf(f32);
-
-extern "C" int __cxa_guard_acquire(u64* guard);
-extern "C" void __cxa_guard_release(u64* guard);
-
 Matrix34 FrameFromDirection(const AudioVec3* dir) __asm__("Fn_71009893EC");
 Matrix34 Orthonormalized(const Matrix34* m) __asm__("Fn_71003C6BA0");
-void NormalizedSafe(AudioVec3* out, const AudioVec3* v);  // 0x7100438AC4
 
 extern const f32 kMinScale __asm__("g_71013BEE0C");     // 0x71013BEE0C, 1e-4
 extern const f32 kUpRow[4] __asm__("g_71013BE320");     // 0x71013BE320, {0, 1, 0, 0}
@@ -120,7 +118,7 @@ s32 FindGround(phys::World* physics, const Segment* segment, const void* filter,
 }
 
 [[gnu::always_inline]] static inline const void* GetGroundFilter(const SplineSpawner* self) {
-    if (!(__atomic_load_n(&sGroundFilterGuard, __ATOMIC_ACQUIRE) & 1)) {
+    if (!(LoadAcquire(&sGroundFilterGuard) & 1)) {
         if (__cxa_guard_acquire((u64*)&sGroundFilterGuard)) {
             u32 layers = GetGroundLayers();
             MakeGroundFilter(&sGroundFilter, &layers);
@@ -147,7 +145,7 @@ s32 FindGround(phys::World* physics, const Segment* segment, const void* filter,
     const AudioVec3 left = {-1.0f, 0.0f, 0.0f};
     AudioVec3 forward = vec::Cross(up, left);
     AudioVec3 back = vec::Cross(forward, up);
-    AudioVec3 right = {-back.x, -back.y, -back.z};
+    AudioVec3 right = -back;
     Matrix34 ground = {{{right.x, up.x, forward.x, p.x},
                         {right.y, up.y, forward.y, p.y},
                         {right.z, up.z, forward.z, p.z}}};
@@ -180,7 +178,7 @@ void PlaceNextCopy(SplineSpawner* self, EntityWorld* world) {
     f32 way = self->mProps->mJitter * jitter + ((f32)self->mNextCopy * spacing + self->mProps->mOffset);
     f32 t = self->mProps->mPlace.Evaluate(__builtin_fabsf(length) < kEpsilon ? 0.0f : way / length, nullptr);
     if (self->mProps->mRunsForward == 0)
-        t = vec::Clamp(1.0f - t, 0.0f, 1.0f);
+        t = vec::Clamp01(1.0f - t);
     AudioVec3 pos = GetPathPosition(spline->GetPath(), length * t);
     f32 scale = self->mProps->mScale.Evaluate(t, nullptr);
     if (__builtin_fabsf(scale) < kEpsilon)
@@ -194,9 +192,7 @@ void PlaceNextCopy(SplineSpawner* self, EntityWorld* world) {
     bool isOnGround = self->mProps->mPutsOnGround && PutOnGround(&m, self, world, pos);
     if (isOnGround || !self->mProps->mPutsOnGround || !self->mProps->mNeedsGround) {
         if (!isOnGround) {
-            m.m[0][3] = pos.x;
-            m.m[1][3] = pos.y;
-            m.m[2][3] = pos.z;
+            SetPositionOf(m, pos);
         }
         SpawnCopy(self, world, m);
     }

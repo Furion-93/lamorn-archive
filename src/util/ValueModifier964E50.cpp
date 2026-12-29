@@ -1,15 +1,11 @@
 // Applies a value modifier picked by its type id: scale, clamp from above, or scale by a random
 // factor in a range (from the context's random seed). Names are guesses.
+#include "math/MinMax.h"
 #include "types.h"
+#include "util/Random.h"
+#include "util/VirtualSlots.h"
 
-f32 RandomRangeF(u32* seed, f32 lo, f32 hi);  // 0x71005D1974
-
-struct ModifierContext {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
+struct ModifierContext : VirtualSlots<5> {
     virtual u32* GetSeed();  // +0x28
 };
 
@@ -31,7 +27,7 @@ f32 ApplyModifier(ModifierContext* ctx, f32 value, ValueModifier* mod) {  // hot
         return mod->mA * value;
     if (type == 0x53CA6E7D) {
         f32 limit = mod->mA;  // warm 2
-        return value - limit >= 0.0f ? limit : value;  // warm 2
+        return Min(value, limit);  // warm 2
     }
     f32 factor = 0.0f;  // warm 1
     if (type == 0xC826EB23)  // warm 1

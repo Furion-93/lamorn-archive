@@ -34,18 +34,19 @@ struct Owner {
     u8 mTableB[8];  // 0x10
 };
 // the entry's reference, built in place (a constructor: the result is its first argument)
-NOCAPTURE void FindEntry9102C8(TKeyedPtr<LoadedResource>* out, const u32* id, void* tableA, void* tableB) __asm__("Fn_7100910370");
-// the found reference lives in a union: it is built by FindEntry9102C8, not by a constructor here
+NOCAPTURE void FindEntry(TKeyedPtr<LoadedResource>* out, const u32* id, void* tableA, void* tableB)
+    __asm__("Fn_7100910370");
+// the found reference lives in a union: it is built by FindEntry, not by a constructor here
 union FoundRef {
     FoundRef() {}
     ~FoundRef() { mRef.~TKeyedPtr(); }
     TKeyedPtr<LoadedResource> mRef;
 };
 
-TKeyedPtr<Resource> Find9102C8(Owner* self, void* unused, u32 id) __asm__("fn_71009102C8");
+TKeyedPtr<Resource> Find(Owner* self, void* unused, u32 id) __asm__("fn_71009102C8");
 // 0x71009102C8
-TKeyedPtr<Resource> Find9102C8(Owner* self, void*, u32 id) {
+TKeyedPtr<Resource> Find(Owner* self, void*, u32 id) {
     FoundRef found;
-    FindEntry9102C8(&found.mRef, &id, self->mTableA, self->mTableB);
+    FindEntry(&found.mRef, &id, self->mTableA, self->mTableB);
     return static_cast<TKeyedPtr<LoadedResource>&&>(found.mRef);
 }

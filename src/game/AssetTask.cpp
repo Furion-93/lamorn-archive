@@ -1,20 +1,9 @@
 // An object that keeps an asset locked together with a 32-byte payload. The vtable is reached through
 // the GOT, so the class lives in another module. Names are guesses.
 #include "game/AssetRef.h"
+#include "game/AssetRefValue.h"
 #include "util/RefCounted.h"
 #include "util/Opaque.h"
-
-// the same object, addressed directly (lld relaxed this GOT load in the original)
-extern RefCounted gNullResourceDirect __asm__("gNullResource");
-
-struct AssetRefWithValue {
-    AssetRef mRef;  // 0x00
-    u64 mValue;     // 0x10
-};
-
-struct AssetTaskPayload {
-    u64 v[4];
-};
 
 // TSharedPtr's empty state, with the null owner addressed directly
 struct DirectSharedPtr {

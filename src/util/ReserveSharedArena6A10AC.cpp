@@ -3,11 +3,13 @@
 // otherwise (nothing for size 0). 3 identical copies (D). Names are guesses.
 // M: the original spills the loop end and pointer around the Destroy call in the release loop (no
 // x22/x23), and adds the size as `add x9, x9, x0` (ReserveArenaMoveVDtor.h).
+#include "memory/HeapAlloc.h"
 #include "shapes/ReserveSharedArena.h"
+#include "util/Atomic.h"
 
-void ReserveSharedArena6A10AC(SharedArenaVec* v, u64 capacity) __asm__("Fn_71006A10AC");
+void ReserveSharedArena(SharedArenaVec* v, u64 capacity) __asm__("Fn_71006A10AC");
 // 0x71006A10AC
-void ReserveSharedArena6A10AC(SharedArenaVec* v, u64 capacity) { // hot
+void ReserveSharedArena(SharedArenaVec* v, u64 capacity) { // hot
     if ((u64)(s64)v->capacity >= capacity)
         return;  // cold
     size_t size = capacity * sizeof(TSharedPtr<u8>);
@@ -19,7 +21,7 @@ void ReserveSharedArena6A10AC(SharedArenaVec* v, u64 capacity) { // hot
     } else {
         buf = nullptr;  // warm 450
         if (size)  // warm 450
-            buf = (TSharedPtr<u8>*)operator new[](size, "NA(0)", nullptr);  // warm 450
+            buf = (TSharedPtr<u8>*)HeapAllocArray(size);  // warm 450
     }
     TSharedPtr<u8>* old = v->data;
     if (v->count) {
@@ -34,7 +36,7 @@ void ReserveSharedArena6A10AC(SharedArenaVec* v, u64 capacity) { // hot
 #pragma clang loop unroll(disable)
             for (; old != last; ++old) {
                 RefCounted* owner = old->mOwner;
-                if (__atomic_sub_fetch(&owner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+                if (DropCount(&owner->mRefCount) <= 0)
                     old->mOwner->Destroy();
             }
             old = v->data;  // warm 300

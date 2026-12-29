@@ -9,18 +9,18 @@
 HitSource::~HitSource() {  // hot
 }
 
-extern const EnumRef kUnk13CFD4C __asm__("g_71013CFD4C");  // 0x71013CFD4C
+extern const EnumRef kDefaultDamageType __asm__("g_71013CFD4C");  // 0x71013CFD4C
 
 // 0x7100302A90 (M, equiv: no difference, 81 % covered; the rest frees memory of lists that are never on the heap):
 // the original has the constructors and the destructor of the damage inline
 HitHalf MakeHitHalf(EntityHandle entity, u64 flags, EntityHandle otherComponent) {
     return HitHalf(entity,
                    HitDamage(DamageInfo(DamageKind::kNobody, HitHalf::GetDamageFlags(flags), DamageAmounts{},
-                                        kUnk13CFD4C, kNoRef)),
+                                        kDefaultDamageType, kNoRef)),
                    flags, kNoRef, otherComponent, {kNullHandle}, OptionalPlace(), OptionalValue<HitHalf::Position>());
 }
 
-// a component of type 0x4368E960
+// the component of kTypeCharacterCollision; its name is part of the names in the build
 struct Unk4368E960 {
     struct Filter {};
 

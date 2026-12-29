@@ -1,11 +1,9 @@
-// Set-up of a large settings record: plain values from the arguments, two small vectors left empty, an
-// optional 0x18-byte block, and (with bit 7 of the flags) a 0x590-byte sub-object built as a temporary and
-// moved into a heap copy that the record owns. Names are guesses.
+// The constructor of a Navigator, which finds the way of a character (world/Navigator.h; here with the fields it sets):
+// plain values from the arguments, two small vectors left empty, an optional 0x18-byte block, and (with bit 7 of the
+// flags) the path over nodes, built as a temporary and moved into a heap copy that the navigator owns. Names are
+// guesses; what a number names is the offset of the field that the value goes to.
 #include "unk/Init4D675C.h"
-
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
+#include "util/PlacementNew.h"
 
 struct Opt {
     u64 mValue[3];  // 0x00
@@ -16,54 +14,48 @@ struct OptValue {
     u64 mValue[3];
 } __attribute__((packed, aligned(4)));
 
-void Fn_7100E72F20() __asm__("Fn_7100E72F20");
+void OnCallback() __asm__("Fn_7100E72F20");
 
-struct Object {
-    u64 mOwner;  // 0x000
-    Sub* mSub;   // 0x008
-    s32 mUnk10;  // 0x010
+struct Navigator {
+    u64 mMeshes;          // 0x000
+    Sub* mNodePath;       // 0x008
+    s32 mMeshId;          // 0x010
     u8 mPad14[4];
     u32 mUnk18;  // 0x018
     u8 mPad1C[0xB20 - 0x1C];
-    PtrVec mVec;  // 0xB20
+    PtrVec mLegs;         // 0xB20
     u32 mUnkB88;  // 0xB88
     u8 mPadB8C[4];
-    s64 mUnkB90;  // 0xB90
-    u64 mUnkB98;  // 0xB98
-    u64 mUnkBA0;  // 0xBA0
-    f32 mUnkBA8;  // 0xBA8
-    f32 mUnkBAC;  // 0xBAC
-    f32 mUnkBB0;  // 0xBB0
-    f32 mUnkBB4;  // 0xBB4
-    f32 mUnkBB8;  // 0xBB8
-    f32 mUnkBBC;  // 0xBBC
-    f32 mUnkBC0;  // 0xBC0
-    f32 mUnkBC4;  // 0xBC4
-    f32 mUnkBC8;  // 0xBC8
-    f32 mUnkBCC;  // 0xBCC
-    f32 mUnkBD0;  // 0xBD0
-    f32 mUnkBD4;  // 0xBD4
-    f32 mUnkBD8;  // 0xBD8
-    f32 mUnkBDC;  // 0xBDC
-    u32 mUnkBE0;  // 0xBE0
-    u32 mUnkBE4;  // 0xBE4
-    u32 mUnkBE8;  // 0xBE8
-    f32 mUnkBEC;  // 0xBEC
-    u8 mUnkBF0;   // 0xBF0
-    u8 mUnkBF1;   // 0xBF1
-    u8 mUnkBF2;   // 0xBF2
-    u8 _BF3[1];
-    u32 mUnkBF4;  // 0xBF4
-    s32 mUnkBF8;  // 0xBF8
-    u32 mUnkBFC;  // 0xBFC
-    f32 mUnkC00;  // 0xC00
-    f32 mUnkC04;  // 0xC04
-    u32 mUnkC08;  // 0xC08
-    f32 mUnkC0C;  // 0xC0C
-    u32 mUnkC10;  // 0xC10
-    u32 mUnkC14;  // 0xC14
+    s64 mUnkB90;          // 0xB90
+    u64 mUnkB98;          // 0xB98
+    u64 mUnkBA0;          // 0xBA0
+    f32 mHeight;          // 0xBA8
+    f32 mRadius;          // 0xBAC
+    f32 mUnkBB0;          // 0xBB0
+    f32 mCosts[2];        // 0xBB4
+    f32 mUnkBBC;          // 0xBBC
+    f32 mUnkBC0;          // 0xBC0
+    f32 mUnkBC4;          // 0xBC4
+    f32 mUnkBC8;          // 0xBC8
+    f32 mUnkBCC;          // 0xBCC
+    f32 mUnkBD0;          // 0xBD0
+    f32 mUnkBD4;          // 0xBD4
+    f32 mUnkBD8;          // 0xBD8
+    f32 mSearchRange;     // 0xBDC
+    u32 mFlags;           // 0xBE0
+    u32 mMask;            // 0xBE4
+    u32 mUnkBE8;          // 0xBE8
+    f32 mUnkBEC;          // 0xBEC
+    u8 mAccessFlags[4];   // 0xBF0
+    u32 mAccessIds[3];    // 0xBF4
+    f32 mUnkC00;          // 0xC00
+    f32 mCost;            // 0xC04
+    u32 mLayers;          // 0xC08
+    f32 mHalfHeight;      // 0xC0C
+    u32 mUnkC10;          // 0xC10
+    u32 mFailedCount;     // 0xC14
     u8 mPadC18[0xCB8 - 0xC18];
-    Object* mSelf;        // 0xCB8
+    Navigator* mSelf;     // 0xCB8
     void (*mCallback)();  // 0xCC0
     u64 mUnkCC8;          // 0xCC8
     u64 mUnkCD0;          // 0xCD0
@@ -75,63 +67,67 @@ struct Object {
     u8 mPadD05[3];
     u8 mUnkD08[14];  // 0xD08
 } __attribute__((packed, aligned(8)));
-static_assert(__builtin_offsetof(Object, mOptEngaged) == 0xD04);
+static_assert(__builtin_offsetof(Navigator, mOptEngaged) == 0xD04);
 
-void Init4D675C(Object* self, u64 owner, u32 a2, u32 flags, const u8* b0, const u8* b1, u32 a6, u32 a7,
-                f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, f32 f6, f32 f7, f32 f8, f32 f9, f32 f10,
-                f32 f11, f32 f12, const Opt* opt, u32 a8, u32 a9, f32 f13, f32 f14, u32 a10,
-                f32 f15) __asm__("fn_71004D675C");
+void ConstructNavigator(Navigator* self, u64 meshes, u32 accessId, u32 flags, const u8* accessA, const u8* accessB,
+                        u32 mask, u32 unkC10, f32 radius, f32 unkBB0, f32 height, f32 costA, f32 costB, f32 unkBBC,
+                        f32 unkBC0, f32 unkBC4, f32 unkBC8, f32 unkBCC, f32 unkBD0, f32 unkBD4, f32 searchRange,
+                        const Opt* opt, u32 unkBE8, u32 accessId2, f32 unkC00, f32 cost, u32 layers,
+                        f32 maxHalfHeight)
+    __asm__("fn_71004D675C");
 
 // M: the temporary sits in x21 instead of x22 and the item copy loop swaps two registers; the header copy
 // loads its words in the other order. equiv on 12 hand-made states (tools/synth/Init4D675C.py, all stack
 // arguments given): REAL-EQUAL, 100 % / 100 % covered; a swapped stack argument, a wrong float argument,
 // the flipped clamp and the missing release of the old sub-object are each caught.
 // 0x71004D675C
-void Init4D675C(Object* self, u64 owner, u32 a2, u32 flags, const u8* b0, const u8* b1, u32 a6, u32 a7,
-                f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, f32 f6, f32 f7, f32 f8, f32 f9, f32 f10,
-                f32 f11, f32 f12, const Opt* opt, u32 a8, u32 a9, f32 f13, f32 f14, u32 a10, f32 f15) {  // hot
-    self->mOwner = owner;
-    self->mSub = nullptr;
-    self->mUnk10 = -1;
+void ConstructNavigator(Navigator* self, u64 meshes, u32 accessId, u32 flags, const u8* accessA, const u8* accessB,
+                        u32 mask, u32 unkC10, f32 radius, f32 unkBB0, f32 height, f32 costA, f32 costB, f32 unkBBC,
+                        f32 unkBC0, f32 unkBC4, f32 unkBC8, f32 unkBCC, f32 unkBD0, f32 unkBD4, f32 searchRange,
+                        const Opt* opt, u32 unkBE8, u32 accessId2, f32 unkC00, f32 cost, u32 layers,
+                        f32 maxHalfHeight) {  // hot
+    self->mMeshes = meshes;
+    self->mNodePath = nullptr;
+    self->mMeshId = -1;
     self->mUnk18 = 0;
-    new (&self->mVec) PtrVec();
+    new (&self->mLegs) PtrVec();
     self->mUnkB88 = 0;
     self->mUnkB90 = -1;
     self->mUnkB98 = 0;
     self->mUnkBA0 = 0;
-    self->mUnkBA8 = f2;
-    self->mUnkBAC = f0;
-    self->mUnkBB0 = f1;
-    self->mUnkBB4 = f3;
-    self->mUnkBB8 = f4;
-    self->mUnkBBC = f5;
-    self->mUnkBC0 = f6;
-    self->mUnkBC4 = f7;
-    self->mUnkBC8 = f8;
-    self->mUnkBCC = f9;
-    self->mUnkBD0 = f10;
-    self->mUnkBD4 = f11;
+    self->mHeight = height;
+    self->mRadius = radius;
+    self->mUnkBB0 = unkBB0;
+    self->mCosts[0] = costA;
+    self->mCosts[1] = costB;
+    self->mUnkBBC = unkBBC;
+    self->mUnkBC0 = unkBC0;
+    self->mUnkBC4 = unkBC4;
+    self->mUnkBC8 = unkBC8;
+    self->mUnkBCC = unkBCC;
+    self->mUnkBD0 = unkBD0;
+    self->mUnkBD4 = unkBD4;
     self->mUnkBD8 = 0.8f;
-    self->mUnkBDC = f12;
-    self->mUnkBE0 = flags;
-    self->mUnkBE4 = a6;
-    self->mUnkBE8 = a8;
+    self->mSearchRange = searchRange;
+    self->mFlags = flags;
+    self->mMask = mask;
+    self->mUnkBE8 = unkBE8;
     self->mUnkBEC = 50.0f;
-    self->mUnkBF0 = *b1 | *b0;
-    self->mUnkBF1 = *b0;
-    self->mUnkBF2 = *b1;
-    self->mUnkBF4 = a2;
-    self->mUnkBF8 = -1;
-    self->mUnkBFC = a9;
-    self->mUnkC00 = f13;
-    self->mUnkC04 = f14;
-    self->mUnkC08 = a10;
-    f32 half = f2 * 0.5f;
-    self->mUnkC0C = half > f15 ? f15 : half;
-    self->mUnkC10 = a7;
-    self->mUnkC14 = 0;
+    self->mAccessFlags[0] = *accessB | *accessA;
+    self->mAccessFlags[1] = *accessA;
+    self->mAccessFlags[2] = *accessB;
+    self->mAccessIds[0] = accessId;
+    self->mAccessIds[1] = -1;
+    self->mAccessIds[2] = accessId2;
+    self->mUnkC00 = unkC00;
+    self->mCost = cost;
+    self->mLayers = layers;
+    f32 half = height * 0.5f;
+    self->mHalfHeight = half > maxHalfHeight ? maxHalfHeight : half;
+    self->mUnkC10 = unkC10;
+    self->mFailedCount = 0;
     self->mSelf = self;
-    self->mCallback = Fn_7100E72F20;
+    self->mCallback = OnCallback;
     self->mUnkCE4 = 0;
     self->mUnkCC8 = 0;
     self->mUnkCD0 = 0;
@@ -142,11 +138,11 @@ void Init4D675C(Object* self, u64 owner, u32 a2, u32 flags, const u8* b0, const 
     __builtin_memset(self->mUnkD08, 0, sizeof(self->mUnkD08));
 
     if (flags & 0x80) {
-        Sub tmp(owner);
+        Sub tmp(meshes);
         Sub* sub = new ("NA(0)", nullptr) Sub(static_cast<Sub&&>(tmp));
-        Sub* old = self->mSub;
+        Sub* old = self->mNodePath;
         if (old != sub) {
-            self->mSub = sub;
+            self->mNodePath = sub;
             if (old)
                 delete old;
         }

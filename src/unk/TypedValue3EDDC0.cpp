@@ -1,19 +1,12 @@
 // Reads slot idx of an object's 4-byte value table (+8) as a typed value: the callees build the value
 // for types 0..3 and 5, type 4 is built in place, anything else gives the empty value. Names are guesses.
 #include "types.h"
-
-// returned through x8 (it has a user-provided copy constructor)
-struct TypedValue {
-    u32 data;
-    u32 type;
-    TypedValue(u32 d, u32 t) : data(d), type(t) {}
-    TypedValue(const TypedValue& other);
-};
+#include "unk/TypedValue.h"
 
 TypedValue MakeValue4C69B0(u32 v) __asm__("Fn_71004C69B0");
 TypedValue MakeValue3EDE30(u32 v) __asm__("Fn_71003EDE30");
-TypedValue MakeValue77B4A4(f32 v) __asm__("Fn_710077B4A4");
-TypedValue MakeValue4C69A0(u8 v) __asm__("Fn_71004C69A0");
+TypedValue MakeValue(f32 v) __asm__("Fn_710077B4A4");
+TypedValue MakeValue(u8 v) __asm__("Fn_71004C69A0");
 TypedValue MakeValue5212D4(u32 v) __asm__("Fn_71005212D4");
 TypedValue MakeEmpty() __asm__("Fn_7100569364");
 
@@ -33,9 +26,9 @@ TypedValue Values::Get(u32 idx, u32 type) const {
     case 1:
         return MakeValue3EDE30(*p);  // count 50
     case 2:
-        return MakeValue77B4A4(*(const f32*)p);  // count 40
+        return MakeValue(*(const f32*)p);  // count 40
     case 3:
-        return MakeValue4C69A0(*(const u8*)p);  // count 30
+        return MakeValue(*(const u8*)p);  // count 30
     case 4:
         return TypedValue(*p, 4);  // count 100000
     case 5:

@@ -1,5 +1,7 @@
 // The MTRL factory: a shared holder (game allocator) that owns a make_shared material resource.
 // Names are guesses.
+#include "memory/Alloc.h"
+#include "memory/GameMemory.h"
 #include "memory/SmallAllocator.h"
 #include "res/FactoryResources.h"
 #include "util/Bytes.h"
@@ -15,7 +17,7 @@ extern ENGINE_API u8 kMaterialPartVtable[] __asm__("g_71017B1B80");           //
 ShapeShared CreateMtrl() __asm__("_Z10CreateMtrlv");
 // 0x7100BA2140
 ShapeShared CreateMtrl() {
-    auto* holderBlock = (SharedBlock<MaterialHolder>*)AllocGameMemory(sizeof(SharedBlock<MaterialHolder>), 1, 0x23, nullptr);
+    auto* holderBlock = AllocGameFor<SharedBlock<MaterialHolder>>(0x23);
     MaterialHolder* holder = &holderBlock->mObject;
     holderBlock->mRefCount = 1;
     holderBlock->mVtable = kMaterialHolderBlockVtable;
@@ -23,7 +25,7 @@ ShapeShared CreateMtrl() {
     RefCounted* empty = &gEmptyKeyedObject;
     holder->mUnk08.SetEmpty(empty);
 
-    auto* materialBlock = (SharedBlock<MaterialResource>*)operator new(sizeof(SharedBlock<MaterialResource>), "NA(0)", nullptr);
+    auto* materialBlock = AllocFor<SharedBlock<MaterialResource>>();
     MaterialResource* material = &materialBlock->mObject;
     materialBlock->mRefCount = 1;
     materialBlock->mVtable = kMaterialResourceBlockVtable + kVtableHeader;

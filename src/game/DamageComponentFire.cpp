@@ -1,6 +1,7 @@
 // Telling the connections of a component about a damage. Each of them has a filter (DamageFilterProps) that says which
 // damage it wants to know about, whose id and place the receivers get to see and which amount goes with it.
 #include "game/ComponentTypes.h"
+#include "util/Crc32.h"
 #include "util/EmptyText.h"
 #include "util/InlineFree.h"
 
@@ -8,17 +9,16 @@
 #include "game/ProcessedDamage.h"
 #include "ui/ComponentLinks.h"
 #include "ui/Message.h"
+#include "util/StaticGuard.h"
 
-extern "C" int __cxa_guard_acquire(u64* guard);
-extern "C" void __cxa_guard_release(u64* guard);
 u32 Crc32UpdateString(const char* text, u32 crc);        // 0x7100017BD4
 extern u32 gNoPartName __asm__("g_7101875EE4");          // 0x7101875EE4
 extern u64 gNoPartNameGuard __asm__("g_7101875EE8");     // 0x7101875EE8
 
 // the name of a part that was left empty
 [[gnu::always_inline]] static inline u32 GetNoPartName() {
-    if (!(__atomic_load_n((u8*)&gNoPartNameGuard, __ATOMIC_ACQUIRE) & 1) && __cxa_guard_acquire(&gNoPartNameGuard)) {
-        gNoPartName = Crc32UpdateString(kEmptyText, 0xFFFFFFFF);
+    if (!IsInitialized(&gNoPartNameGuard) && __cxa_guard_acquire(&gNoPartNameGuard)) {
+        gNoPartName = Crc32UpdateString(kEmptyText, kCrc32Start);
         __cxa_guard_release(&gNoPartNameGuard);
     }
     return gNoPartName;
@@ -127,7 +127,7 @@ extern u64 gNoPartNameGuard __asm__("g_7101875EE8");     // 0x7101875EE8
 [[gnu::always_inline]] static inline void FillSender(SenderInfo* sender, const DamageFilterProps& filter,
                                                      const DamagePlaces& places, const EntityInfo* player) {
     sender->valid = false;
-    sender->sender = 0xFFFFFFFF;
+    sender->sender = kNullHandle;
     if (filter.mSender < DamageFilterProps::kPlayer) {
         const DamagePlace& place = places.mPlaces[filter.mSender];
         sender->sender = place.mEntity;

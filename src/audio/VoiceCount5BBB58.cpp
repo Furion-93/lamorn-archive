@@ -1,6 +1,7 @@
 // Sets a count from a property object of its owner's holder: 1 when it is not ready or empty, at most 128, and applies
 // it when asked for (what is counted is not known, "voices" in the file name is a guess of the draft). Names are
 // guesses.
+#include "audio/VoiceSettings.h"
 #include "types.h"
 
 struct Info {
@@ -8,39 +9,8 @@ struct Info {
     u8 mFlags;  // 0x28
 };
 
-struct Settings {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
-    virtual void GetCount(s32* out);  // +0x70
-
-    u64 _08;
-    Info* mInfo;  // 0x10
-};
-
 bool IsReady(Settings* s, void* unused) __asm__("Fn_710076119C");  // 0x710076119C
 void LoadInfo(Settings* s, void* unused) __asm__("Fn_71001AE890");  // 0x71001AE890
-
-struct Holder {
-    u8 _000[0x2D8];
-    Settings* mSettings;  // 0x2D8
-};
-
-struct SettingsOwner {
-    u8 _00[0x38];
-    Holder* mHolder;  // 0x38
-};
 
 struct Count;
 void ApplyCount(SettingsOwner* owner, u16 count, Count* v) __asm__("Fn_71005BBAE0");  // 0x71005BBAE0

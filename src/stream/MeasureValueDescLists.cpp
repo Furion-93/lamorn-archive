@@ -3,8 +3,6 @@
 // The first three match only with AllocSize::Append written out, in the order they have here. Names are guesses.
 #include "game/PropertySize.h"
 
-AllocSize MeasureCurve(CInputStream& in) __asm__("_Z17MeasureValueDescsR12CInputStream");  // 0x71003A5BD4
-
 AllocSize MeasureCurveList(CInputStream& in) __asm__("_Z27MeasureValueDescLists70FB34R12CInputStream");  // 0x710070FB34
 
 // 0x710070FB34

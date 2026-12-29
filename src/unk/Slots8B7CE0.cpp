@@ -1,11 +1,8 @@
 // A table of 0x80 slots (0x160 bytes each) set to their empty state; called by Fn_71008B7A34. Names
 // are guesses.
 #include "math/Types.h"
+#include "util/PlacementNew.h"
 #include "util/RefCounted.h"
-
-inline void* operator new(size_t, void* ptr) noexcept {
-    return ptr;
-}
 
 struct Range {
     u32 mMin;

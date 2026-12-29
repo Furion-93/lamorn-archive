@@ -1,6 +1,8 @@
 // Small vector / matrix helpers. Names are guesses.
 #include "math/Functions.h"
+#include "math/MatrixMath.h"
 #include "math/Transform.h"
+#include "math/VectorMath.h"
 #include "util/FastMath.h"
 
 f32 FastRsqrtOut(f32 x);  // 0x71004DC910
@@ -34,9 +36,9 @@ Vec3 RejectFromAxis(const Vec3* axis, const Vec3* v) __asm__("_Z14RejectFromAxis
 // v minus its projection on axis (axis of unit length)
 // 0x7100347B9C
 Vec3 RejectFromAxis(const Vec3* axis, const Vec3* v) {
-    f32 d = v->x * axis->x + v->y * axis->y + v->z * axis->z;
-    Vec3 p = {axis->x * d, axis->y * d, axis->z * d};
-    return {v->x - p.x, v->y - p.y, v->z - p.z};
+    f32 d = Dot(*v, *axis);
+    Vec3 p = *axis * d;
+    return *v - p;
 }
 
 struct RayFrame {
@@ -51,7 +53,7 @@ Vec3 RayFramePoint(const RayFrame* f);  // 0x71004DA3E8
 // m: load/multiply scheduling differs
 // 0x71004DA3E8
 Vec3 RayFramePoint(const RayFrame* f) {
-    Vec3 dir = {f->mFrame.m[0][1], f->mFrame.m[1][1], f->mFrame.m[2][1]};
+    Vec3 dir = UpOf(f->mFrame);
     f32 d = f->mDistance;
     f32 x = dir.x * d;
     f32 y = dir.y * d;
@@ -65,6 +67,6 @@ Vec3 RayFramePoint(const RayFrame* f) {
 Vec3 WithoutPartAlong(const Vec3* v, const Vec3* axis) {
     f32 x = v->x, y = v->y, z = v->z;
     f32 d = x * axis->x + y * axis->y + z * axis->z;
-    Vec3 p = {axis->x * d, axis->y * d, axis->z * d};
+    Vec3 p = *axis * d;
     return {x - p.x, y - p.y, z - p.z};
 }

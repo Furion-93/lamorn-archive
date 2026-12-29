@@ -1,10 +1,11 @@
 // build-flags: -fno-jump-tables
-// The boss Varmis (component kVarmisClass; the script Varmis_FinalizeDeathCinematicState gets here): sets its state, 1
+// The boss Varmis (component kTypeVarmis; the script Varmis_FinalizeDeathCinematicState gets here): sets its state, 1
 // to 13. Each state has steps of its own: it sends a state, resets or starts the slots of a component 0xA17D5F1F, lets
 // one of two effects (components 0x8FD0BA5E) start at its place, or loads and unloads the rooms of the fight. The phase
 // counts up during the fight. Names are guesses, except that of the boss. (Jump tables are off so that the compiled
 // code has no data without an original address.)
 #include "audio/SoundShape.h"
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "math/Directions.h"
 #include "math/Functions.h"
@@ -12,7 +13,7 @@
 
 struct CVarmisComponent;
 void UnloadRooms(CVarmisComponent* self, EntityWorld* ctx) __asm__("Fn_7100B53CB4");
-void StepB31CFC(CVarmisComponent* self, EntityWorld* ctx, u32 mode) __asm__("Fn_7100B31CFC");
+void Step(CVarmisComponent* self, EntityWorld* ctx, u32 mode) __asm__("Fn_7100B31CFC");
 void ResetPlace(CVarmisComponent* self, EntityWorld* ctx) __asm__("Fn_7100A423E4");
 void LoadFirstRoom(CVarmisComponent* self, EntityWorld* ctx) __asm__("Fn_7100D29304");
 void LoadSecondRoom(CVarmisComponent* self, EntityWorld* ctx) __asm__("Fn_7100D29388");
@@ -92,6 +93,22 @@ struct Player {
 };
 
 struct CVarmisComponent : CEntityComponent {
+    // what each state does when it is entered
+    enum State : u8 {
+        kHidden = 1,
+        kStartsGates = 2,
+        kWithoutGates = 3,
+        kLoadsRooms = 4,
+        kArmed = 6,
+        kAims = 7,
+        kSecondEffectOn = 8,
+        kSecondEffectOff = 9,
+        kUnloadsThirdRoom = 10,
+        kUnloadsRooms = 11,
+        kOver = 12,
+        kUnloadsRoomsAtEnd = 13,
+    };
+
     u8 _28[8];
     VarmisProps* mProps;   // 0x030
     u8 _038[0xD4 - 0x38];
@@ -151,7 +168,7 @@ static_assert(__builtin_offsetof(CVarmisComponent, mPrevState) == 0x2A2);
 
 // the 0xA17D5F1F entity's slots back to idle
 [[gnu::always_inline]] inline void ResetGates(EntityWorld* world, u32 handle) {
-    if (Gates* e = (Gates*)FindTypedEntityOnce(world, handle, 0xA17D5F1F)) {
+    if (Gates* e = (Gates*)FindTypedEntityOnce(world, handle, kTypeGates)) {
         for (s32 i = 0; i < e->mCount; i++) {
             GateSlot& s = e->mSlots[i];
             s.mTime = -1.0f;
@@ -176,11 +193,11 @@ static_assert(__builtin_offsetof(CVarmisComponent, mPrevState) == 0x2A2);
     }
 }
 
-[[gnu::always_inline]] inline void GoToState3(CVarmisComponent* self) {
+[[gnu::always_inline]] inline void GoOnWithoutGates(CVarmisComponent* self) {
     u8 cur = self->mState;
-    if (cur != 3) {
+    if (cur != CVarmisComponent::kWithoutGates) {
         self->mPrevState = cur;
-        self->mState = 3;
+        self->mState = CVarmisComponent::kWithoutGates;
     }
 }
 
@@ -192,10 +209,10 @@ void SetState(CVarmisComponent* self, EntityWorld* ctx, u8 state) {  // hot
     self->mPrevState = cur;
     self->mState = state;
     switch (state) {
-    case 1:
+    case CVarmisComponent::kHidden:
         if (self->mArmed) {
             self->mUnk29A = false;
-            StepB31CFC(self, ctx, 1);
+            Step(self, ctx, 1);
             ResetPlace(self, ctx);
             self->mUnk280 = self->mProps->mUnk10C;
         }
@@ -203,10 +220,10 @@ void SetState(CVarmisComponent* self, EntityWorld* ctx, u8 state) {  // hot
         ResetGates(ctx, self->mGates);
         SendAsSelf(self, ctx, gStateHidden);
         return;
-    case 2: {
-        Gates* e = (Gates*)FindTypedEntityOnce(ctx, self->mGates, 0xA17D5F1F);
+    case CVarmisComponent::kStartsGates: {
+        Gates* e = (Gates*)FindTypedEntityOnce(ctx, self->mGates, kTypeGates);
         if (!e) {
-            GoToState3(self);
+            GoOnWithoutGates(self);
             return;
         }
         if (self->mPhase > self->mProps->mLastPhase) {
@@ -223,7 +240,7 @@ void SetState(CVarmisComponent* self, EntityWorld* ctx, u8 state) {  // hot
         }
         return;
     }
-    case 4: {
+    case CVarmisComponent::kLoadsRooms: {
         VarmisProps* props = self->mProps;
         if (self->mPhase <= props->mLastPhase) {
             if (self->mPhase == props->mLastPhase)
@@ -233,22 +250,22 @@ void SetState(CVarmisComponent* self, EntityWorld* ctx, u8 state) {  // hot
         LoadSecondRoom(self, ctx);
         return;
     }
-    case 6:
+    case CVarmisComponent::kArmed:
         self->mArmed = true;
         SendAsSelf(self, ctx, gStateArmed);
         if (self->mTimer > 0.0f)
             TickTimer(self, ctx);
         self->mTimer = 1.5f;
         return;
-    case 7: {
+    case CVarmisComponent::kAims: {
         self->mAimed = true;
         SendAsSelf(self, ctx, gStateAimed);
-        if (EntityBase* t = FindTypedEntityOnce(ctx, self->mFirstEffect, 0x8FD0BA5E)) {
+        if (EntityBase* t = FindTypedEntityOnce(ctx, self->mFirstEffect, kTypePlacedEffect)) {
             self->mUnk270 = self->mUnk274;
             if (self->mPhase >= 1) {
                 Player* v = (Player*)ctx->mPlayer->mParams;
                 if (v) {
-                    Matrix34 m = LookAt(&self->mPlace, &v->mPlacement->mPos, &kUnitY, 1.9073486e-06f);
+                    Matrix34 m = LookAt(&self->mPlace, &v->mPlacement->mPos, &kUnitY);
                     memcpy(self->mTransform, &m, 0x30);
                 }
             }
@@ -269,39 +286,39 @@ void SetState(CVarmisComponent* self, EntityWorld* ctx, u8 state) {  // hot
         memcpy(self->mTransform, GetArenaTransform(self, ctx), 0x30);
         return;
     }
-    case 8:
+    case CVarmisComponent::kSecondEffectOn:
         UnloadFirstRoom(self, ctx);
-        if (EntityBase* t = FindTypedEntityOnce(ctx, self->mSecondEffect, 0x8FD0BA5E)) {
+        if (EntityBase* t = FindTypedEntityOnce(ctx, self->mSecondEffect, kTypePlacedEffect)) {
             SenderInfo sender;
             sender.valid = false;
             sender.sender = ((EffectSource*)t)->mSender;
             FireState((CEntityComponent*)t, ctx, kEffectOn, &sender);
         }
         return;
-    case 9:
+    case CVarmisComponent::kSecondEffectOff:
         PutPlaceOnGround(self, ctx);
-        if (EntityBase* t = FindTypedEntityOnce(ctx, self->mSecondEffect, 0x8FD0BA5E)) {
+        if (EntityBase* t = FindTypedEntityOnce(ctx, self->mSecondEffect, kTypePlacedEffect)) {
             SenderInfo sender;
             sender.valid = false;
             sender.sender = ((EffectSource*)t)->mSender;
             FireState((CEntityComponent*)t, ctx, kEffectOff, &sender);
         }
         return;
-    case 10:
+    case CVarmisComponent::kUnloadsThirdRoom:
         if (self->mUnkD8 == 0xFFFFFFFF) {
             memcpy(self->mTransform, GetArenaTransform(self, ctx), 0x30);
             ForwardToSecondEffect(self, ctx);
         }
         UnloadThirdRoom(self, ctx);
         return;
-    case 11:
-    case 13:
+    case CVarmisComponent::kUnloadsRooms:
+    case CVarmisComponent::kUnloadsRoomsAtEnd:
         UnloadRooms(self, ctx);
         self->mUnk298 = false;
         return;
-    case 12: {
+    case CVarmisComponent::kOver: {
         ResetGates(ctx, self->mGates);
-        if (self->mPrevState != 13)
+        if (self->mPrevState != CVarmisComponent::kUnloadsRoomsAtEnd)
             SendAsSelf(self, ctx, gStateOver);
         VarmisProps* props = self->mProps;
         self->mUnkD8 = 0xFFFFFFFF;

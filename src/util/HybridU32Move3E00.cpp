@@ -2,10 +2,7 @@
 // (flag at +0x1C); the item pointer at +0x58 points at whichever is in use. Names are guesses.
 #include "types.h"
 #include "util/HeapArray.h"
-
-struct Pair {
-    u64 a, b;
-};
+#include "util/U64Pair.h"
 
 struct HybridU32List3E00 {
     u32 mUnk00;            // 0x00

@@ -1,5 +1,7 @@
 // One instance of ReserveCallbacks (util/CallbackReserve.h) per array type. Names are guesses.
+#include "memory/HeapAlloc.h"
 #include "util/CallbackReserve.h"
+
 
 void ReserveCallbacks532C18(CallbackArray* a, u64 count);  // 0x7100532C18
 void ReserveCallbacks6F8104(CallbackArray* a, u64 count);  // 0x71006F8104
@@ -44,8 +46,31 @@ void ReserveCallbacks60C5EC(CallbackArray* a, u64 count);  // 0x710060C5EC
 void ReserveCallbacks5F5AF0(CallbackArray* a, u64 count);  // 0x71005F5AF0
 
 // 0x7100532C18
-void ReserveCallbacks532C18(CallbackArray* a, u64 count) {  // hot 100000
-    ReserveCheckedCallbacks(a, count);  // inline ReserveCheckedCallbacks
+[[gnu::cold]] void ReserveCallbacks532C18(CallbackArray* a, u64 count) {  // hot 100000
+    if ((u64)a->mCapacity >= count)
+        return;
+    InlineCallback* data;  // count 90000
+    if (count * sizeof(InlineCallback) != 0)  // count 90000
+        data = (InlineCallback*)HeapAllocArray(count * sizeof(InlineCallback));  // count 89910
+    else  // count 90
+        data = nullptr;  // count 90
+    InlineCallback* src = a->mData;  // count 90000
+    if (a->mCount != 0) {  // count 90000
+        InlineCallback* end = src + a->mCount;  // count 4
+        InlineCallback* dst = data;  // count 4
+#pragma nounroll
+        do {  // count 4
+            new (dst) InlineCallback(*src, Unlinked());  // count 4
+            if (dst->mFunc)  // count 4
+                dst->mSelf = dst;  // cold
+            ++src;  // count 4
+            ++dst;  // count 4
+        } while (src != end);  // count 4
+        src = a->mData;  // count 4
+    }  // count 4
+    Free(src);  // count 90000
+    a->mData = data;  // count 90000
+    a->mCapacity = count;  // count 90000
 }
 
 // 0x71006F8104
@@ -54,8 +79,8 @@ void ReserveCallbacks6F8104(CallbackArray* a, u64 count) {  // hot 100000
 }
 
 // 0x710067E228
-void ReserveCallbacks67E228(CallbackArray* a, u64 count) {  // hot 100000
-    ReserveCheckedCallbacks(a, count);  // inline ReserveCheckedCallbacks
+[[gnu::cold]] void ReserveCallbacks67E228(CallbackArray* a, u64 count) {  // hot 1000
+    ReserveNoneFirstCallbacks(a, count);  // inline ReserveNoneFirstCallbacks
 }
 
 // 0x71006394A8
@@ -64,8 +89,8 @@ void ReserveCallbacks6394A8(CallbackArray* a, u64 count) {  // hot 100000
 }
 
 // 0x710063608C
-void ReserveCallbacks63608C(CallbackArray* a, u64 count) {  // hot 100000
-    ReserveCheckedCallbacks(a, count);  // inline ReserveCheckedCallbacks
+[[gnu::cold]] void ReserveCallbacks63608C(CallbackArray* a, u64 count) {  // hot 1000
+    ReserveNoneFirstCallbacks(a, count);  // inline ReserveNoneFirstCallbacks
 }
 
 // 0x7100619EC8
@@ -79,13 +104,13 @@ void ReserveCallbacks5C5C40(CallbackArray* a, u64 count) {  // hot 100000
 }
 
 // 0x7100532DC0
-void ReserveCallbacks532DC0(CallbackArray* a, u64 count) {  // hot 100000
-    ReserveCheckedCallbacks(a, count);  // inline ReserveCheckedCallbacks
+[[gnu::cold]] void ReserveCallbacks532DC0(CallbackArray* a, u64 count) {  // hot 1000
+    ReserveNoneFirstCallbacks(a, count);  // inline ReserveNoneFirstCallbacks
 }
 
 // 0x71005329A4
-void ReserveCallbacks5329A4(CallbackArray* a, u64 count) {  // hot 100000
-    ReserveCheckedCallbacks(a, count);  // inline ReserveCheckedCallbacks
+[[gnu::cold]] void ReserveCallbacks5329A4(CallbackArray* a, u64 count) {  // hot 1000
+    ReserveNoneFirstCallbacks(a, count);  // inline ReserveNoneFirstCallbacks
 }
 
 // 0x710049E078
@@ -94,8 +119,8 @@ void ReserveCallbacks49E078(CallbackArray* a, u64 count) {  // hot 100000
 }
 
 // 0x7100447AB0
-void ReserveCallbacks447AB0(CallbackArray* a, u64 count) {  // hot 100000
-    ReserveCheckedCallbacks(a, count);  // inline ReserveCheckedCallbacks
+[[gnu::cold]] void ReserveCallbacks447AB0(CallbackArray* a, u64 count) {  // hot 1000
+    ReserveNoneFirstCallbacks(a, count);  // inline ReserveNoneFirstCallbacks
 }
 
 // 0x71002ED508
@@ -165,7 +190,23 @@ void ReserveCallbacks476520(CallbackArray* a, u64 count) {  // hot
 
 // 0x710036A99C
 void ReserveCallbacks36A99C(CallbackArray* a, u64 count) {
-    ReserveCallbacks<false>(a, count);
+    if ((u64)a->mCapacity >= count)
+        return;
+    InlineCallback* data;  // cold
+    if (false && count * sizeof(InlineCallback) == 0)  // cold
+        data = nullptr;
+    else  // cold
+        data = (InlineCallback*)HeapAllocArray(count * sizeof(InlineCallback));  // count 2
+    InlineCallback* src = a->mData;  // cold
+    if (a->mCount != 0) {  // cold
+        InlineCallback* end = src + a->mCount;  // count 4
+        for (InlineCallback* dst = data; src != end; ++src, ++dst)  // count 4
+            new (dst) InlineCallback(*src);
+        src = a->mData;  // count 4
+    }  // cold
+    Free(src);  // cold
+    a->mData = data;  // cold
+    a->mCapacity = count;  // cold
 }
 
 // 0x71006F9760
@@ -224,8 +265,24 @@ void ReserveCallbacks3B73DC(CallbackArray* a, u64 count) {  // hot
 }
 
 // 0x710036665C
-void ReserveCallbacks36665C(CallbackArray* a, u64 count) {  // hot
-    ReserveCallbacks<false>(a, count);
+void ReserveCallbacks36665C(CallbackArray* a, u64 count) {  // hot 100
+    if ((u64)a->mCapacity >= count)
+        return;
+    InlineCallback* data;  // cold
+    if (false && count * sizeof(InlineCallback) == 0)  // cold
+        data = nullptr;
+    else  // cold
+        data = (InlineCallback*)HeapAllocArray(count * sizeof(InlineCallback));  // cold
+    InlineCallback* src = a->mData;  // cold
+    if (a->mCount != 0) {  // cold
+        InlineCallback* end = src + a->mCount;
+        for (InlineCallback* dst = data; src != end; ++src, ++dst)
+            new (dst) InlineCallback(*src);
+        src = a->mData;
+    }  // cold
+    Free(src);  // cold
+    a->mData = data;  // cold
+    a->mCapacity = count;  // cold
 }
 
 // 0x710062F718

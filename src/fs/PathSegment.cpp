@@ -1,10 +1,10 @@
 // Path splitting helper used while creating directories along a path.
 #include "types.h"
+#include "util/CString.h"
 
 extern "C" {
 size_t strcspn(const char* str, const char* reject);
 size_t strspn(const char* str, const char* accept);
-char* strncpy(char* dst, const char* src, size_t count);
 }
 
 // Copies the next path segment of src (up to and including the following separators) into dst,

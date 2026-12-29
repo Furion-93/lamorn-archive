@@ -3,7 +3,6 @@
 #include "game/EntityWorld.h"
 #include "util/Opaque.h"
 
-EntityBase* FindAliveEntity31DF70(EntityTable* table, u64 handle);  // 0x710031DF70
 EntityBase* CastEntity(EntityBase* e) __asm__("_Z16CastEntity575D28P10EntityBase");  // 0x7100575D28
 
 struct LinkedComponent {
@@ -27,6 +26,6 @@ u8* GetLinkedBlock(HandleHolder* h, u8* world)
 // 0x710081E988
 u8* GetLinkedBlock(HandleHolder* h, u8* world) {
     EntityTable* table = Opaque((EntityTable*)(world + 0x38));
-    LinkedEntity* e = (LinkedEntity*)CastEntity(FindAliveEntity31DF70(table, h->mHandle));
+    LinkedEntity* e = (LinkedEntity*)CastEntity(FindAliveEntity(table, h->mHandle));
     return e->mComponent->mData + 0x3C;
 }

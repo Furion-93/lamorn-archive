@@ -9,8 +9,7 @@
 // given there): REAL-EQUAL apart from weak notes on stale frame bytes (the clip's out buffer, planes past the
 // count) at 93 % / 89 % in 128 states, 17/24 mutations noticed (the others only behind that out-buffer note).
 #include "types.h"
-
-extern "C" void* memcpy(void* dst, const void* src, size_t n);
+#include "util/CString.h"
 
 struct Point {
     f32 v[3];
@@ -144,14 +143,15 @@ u8 TestShapeInBox(const f32* position, void* shape, void* unk, const Box* box)
     __asm__("_Z10Init233C50P9Obj233C50PhS1_S1_");  // 0x7100233C50
 u8 TestShapeInOrientedBox(const f32* position, void* shape, void* unk, const OrientedBox* box)
     __asm__("_Z10Init233760P9Obj233760PhS1_S1_");  // 0x7100233760
-void AddFrustum(VolumeGroup* self, FrustumRequest* request, u64 a4, void* shape, const f32* transform,
+// `camera` is the address of its lens (kind, angle, ratio of the sides, near and far, see Fn_71001FE90C)
+void AddFrustum(VolumeGroup* self, FrustumRequest* request, u64 camera, void* shape, const f32* transform,
                 GetFrustumFn* getter, void* getterOffset, bool flag, u8 volumeFlag, OptionalFrustum* frustum)
     __asm__("_Z10Init1FD15CP9Obj1FD15CPhmS1_mmmmmS1_");  // 0x71001FD15C
 void AddToQueue(void* queue, u8* neighbour, u8* volume, f32* distanceSquared, void* frustum, u8* a, u8* b, u8* c)
     __asm__("_Z10InitAF358CP9ObjAF358Cmmmmmmm");  // 0x7100AF358C
 u32 TestBoxInFrustum(Frustum* frustum, const OrientedBox* box) __asm__("Fn_7100233A90");  // 0x7100233A90
 u32 IsBoxInAnyFrustum(VolumeGroup* self, const Box* box) __asm__("Fn_7100EF7700");        // 0x7100EF7700
-void ClipFrustum(OptionalFrustum* out, Frustum* frustum, const Box* box, u64 a4, const f32* transform, u8 state,
+void ClipFrustum(OptionalFrustum* out, Frustum* frustum, const Box* box, u64 camera, const f32* transform, u8 state,
                  OptionalOrientedBox* oriented, u8 volumeFlag) __asm__("Fn_71001FD820");      // 0x71001FD820
 void UpdateCorners(OptionalFrustum* frustum) __asm__("_Z10Init1FD480P9Obj1FD480");             // 0x71001FD480
 
@@ -190,7 +190,7 @@ extern const Box kEmptyBox __asm__("g_71013C2E70");  // 0x71013C2E70
 
 // the frustum of the volume, clipped to its box; false: nothing is left of it
 [[gnu::always_inline]] static inline bool MakeClippedFrustum(OptionalFrustum* out, VolumeGroup* self,
-                                                             const Volume* volume, u8 state, u64 a4,
+                                                             const Volume* volume, u8 state, u64 camera,
                                                              const f32* transform) {
     Frustum* own = &self->mFrustums[self->mFrustumOf[volume->mIndex]];
     OptionalOrientedBox oriented;
@@ -202,7 +202,7 @@ extern const Box kEmptyBox __asm__("g_71013C2E70");  // 0x71013C2E70
     oriented.mValid = usesOriented;
 
     OptionalFrustum clipped;
-    ClipFrustum(&clipped, own, &volume->mBox, a4, transform, state, &oriented, volume->mFlag);
+    ClipFrustum(&clipped, own, &volume->mBox, camera, transform, state, &oriented, volume->mFlag);
     if (clipped.mValid) {
         CopyFrustum(&out->mFrustum, &clipped.mFrustum);
         out->mFrustum.mFlag = clipped.mFrustum.mFlag;
@@ -236,7 +236,7 @@ extern const Box kEmptyBox __asm__("g_71013C2E70");  // 0x71013C2E70
 
 // what the object gets from the volume itself: its state, and the frustum it is tested with
 [[gnu::always_inline]] static inline void CullInVolume(VolumeGroup* self, Volume* volume, VolumeResult* out,
-                                                       CulledObject* object, u64 a4, const Box* box,
+                                                       CulledObject* object, u64 camera, const Box* box,
                                                        const f32* transform, const f32* position) {
     u32 index = volume->mIndex;
     FrustumRequest request;
@@ -250,7 +250,7 @@ extern const Box kEmptyBox __asm__("g_71013C2E70");  // 0x71013C2E70
         request.mBox = *box;
         request.mOriented.mValid = false;
         frustum.mValid = false;
-        AddFrustum(self, &request, a4, object->mShape, transform, GetWholeFrustum, nullptr, false, volume->mFlag,
+        AddFrustum(self, &request, camera, object->mShape, transform, GetWholeFrustum, nullptr, false, volume->mFlag,
                    &frustum);
         return;
     }
@@ -263,7 +263,7 @@ extern const Box kEmptyBox __asm__("g_71013C2E70");  // 0x71013C2E70
         request.mBox = kEmptyBox;
         GetFrustumFn* getter = self->HasFrustum(volume->mIndex) ? GetVolumeFrustum : GetWholeFrustum;
         frustum.mValid = false;
-        AddFrustum(self, &request, a4, object->mShape, transform, getter, nullptr, false, volume->mFlag, &frustum);
+        AddFrustum(self, &request, camera, object->mShape, transform, getter, nullptr, false, volume->mFlag, &frustum);
         return;
     }
 
@@ -282,7 +282,7 @@ extern const Box kEmptyBox __asm__("g_71013C2E70");  // 0x71013C2E70
         request.mState = state;
         request.mOriented.mValid = true;
         frustum.mValid = false;
-        AddFrustum(self, &request, a4, object->mShape, transform, GetWholeFrustum, nullptr, false, 1, &frustum);
+        AddFrustum(self, &request, camera, object->mShape, transform, GetWholeFrustum, nullptr, false, 1, &frustum);
         return;
     }
 
@@ -314,7 +314,7 @@ extern const Box kEmptyBox __asm__("g_71013C2E70");  // 0x71013C2E70
     request.mState = state;
     request.mOriented.mValid = hasOriented;
     request.mVolume = index;
-    AddFrustum(self, &request, a4, object->mShape, transform, getter, nullptr, !waits, volume->mFlag, &frustum);
+    AddFrustum(self, &request, camera, object->mShape, transform, getter, nullptr, !waits, volume->mFlag, &frustum);
 }
 
 [[gnu::always_inline]] static inline const Neighbour* FindNeighbour(const Volume* volume, u32 index) {
@@ -325,12 +325,12 @@ extern const Box kEmptyBox __asm__("g_71013C2E70");  // 0x71013C2E70
     return nullptr;
 }
 
-void CullObjectInVolume(VolumeGroup* self, Volume* volume, VolumeResult* out, CulledObject* object, u64 a4,
+void CullObjectInVolume(VolumeGroup* self, Volume* volume, VolumeResult* out, CulledObject* object, u64 camera,
                         const Box* box, const f32* transform, u32* shown, u32* seen)
     __asm__("_Z10InitEF7D20P9ObjEF7D20PhS1_S1_mS1_S1_S1_S1_");
 
 // 0x7100EF7D20
-void CullObjectInVolume(VolumeGroup* self, Volume* volume, VolumeResult* out, CulledObject* object, u64 a4,
+void CullObjectInVolume(VolumeGroup* self, Volume* volume, VolumeResult* out, CulledObject* object, u64 camera,
                         const Box* box, const f32* transform, u32* shown, u32* seen) {
     u32 index = volume->mIndex;
     u32 bit = 1u << index;
@@ -341,7 +341,7 @@ void CullObjectInVolume(VolumeGroup* self, Volume* volume, VolumeResult* out, Cu
             return;
         out->mState = kStateOut;
     } else {
-        CullInVolume(self, volume, out, object, a4, box, transform, position);
+        CullInVolume(self, volume, out, object, camera, box, transform, position);
     }
 
     *seen |= 1u << volume->mIndex;
@@ -406,7 +406,7 @@ void CullObjectInVolume(VolumeGroup* self, Volume* volume, VolumeResult* out, Cu
             } else if (!(state & kStatePart)) {
                 ask(&self->mWholeFrustum, true, true);
             } else if (!IsInAnyFrustum(self, volume)) {
-                if (clipped.mValid || MakeClippedFrustum(&clipped, self, volume, state, a4, transform))
+                if (clipped.mValid || MakeClippedFrustum(&clipped, self, volume, state, camera, transform))
                     ask(&clipped.mFrustum, false, false);
             }
         } else if ((state & (kStatePart | kStateInFrustum)) && self->HasFrustum(index)) {

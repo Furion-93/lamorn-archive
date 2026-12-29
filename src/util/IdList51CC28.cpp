@@ -3,7 +3,7 @@
 // heap (byte at +0xC), where the heap list at +0x18 takes them. Names are guesses.
 #include "types.h"
 
-extern u8 vt_71017BEA00[] __asm__("g_71017BEA00");
+extern u8 kIdListVtable[] __asm__("g_71017BEA00");
 
 struct Span {
     s32 mCount;
@@ -40,7 +40,7 @@ void InitIdList(IdList* self, const Span* ids) __asm__("Fn_710051CC28");
 // equiv INCONCLUSIVE without notes (72 % / 71 %).
 // 0x710051CC28
 void InitIdList(IdList* self, const Span* ids) {
-    self->mVtable = vt_71017BEA00;
+    self->mVtable = kIdListVtable;
     s64 n = ids->mCount;
     const u32* src = ids->mData;
     self->mHeap.mUnk00 = 0;

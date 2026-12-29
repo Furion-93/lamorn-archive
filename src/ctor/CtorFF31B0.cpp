@@ -97,6 +97,8 @@ void Fn_7100FF31B0(ObjFF31B0* self) __asm__("Fn_7100FF31B0");
 
 // 0x7100FF31B0
 void Fn_7100FF31B0(ObjFF31B0* self) {
+    u8* tail = (u8*)self + 0x344;
+    asm volatile("" : "+r"(tail));
     self->mUnk164 = 0;
     self->mUnk184 = 0;
     self->mUnk1A4 = 0;
@@ -116,13 +118,21 @@ void Fn_7100FF31B0(ObjFF31B0* self) {
     self->mUnk2C4 = 0;
     __builtin_memset((u8*)self + 0x2B0, 0, 0x10);
     self->mUnk2E4 = 0;
-    __builtin_memset((u8*)self + 0x2D0, 0, 0x10);
+    At<u64>(self, 0x2D8) = 0;
+    asm volatile("" : : : "memory");
+    At<u64>(self, 0x2D0) = 0;
     self->mUnk304 = 0;
-    __builtin_memset((u8*)self + 0x2F0, 0, 0x10);
+    At<u64>(self, 0x2F8) = 0;
+    asm volatile("" : : : "memory");
+    At<u64>(self, 0x2F0) = 0;
     self->mUnk324 = 0;
-    __builtin_memset((u8*)self + 0x310, 0, 0x10);
-    At<u64>(self, 0x344) = 0;
-    __builtin_memset((u8*)self + 0x330, 0, 0x10);
+    At<u64>(self, 0x318) = 0;
+    asm volatile("" : : : "memory");
+    At<u64>(self, 0x310) = 0;
+    At<u64>(tail, 0) = 0;
+    At<u64>(self, 0x338) = 0;
+    asm volatile("" : : : "memory");
+    At<u64>(self, 0x330) = 0;
     self->mUnk368 = 0;
     self->mUnk3B8 = 0;
     self->mUnk378 = 0;

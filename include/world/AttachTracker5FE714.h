@@ -1,4 +1,5 @@
 #pragma once
+#include "memory/Alloc.h"
 #include "util/Heap.h"
 
 struct SharedEntry30;
@@ -39,7 +40,7 @@ struct ListenerList5FE714 {
     u64 mCount;             // 0x10
 };
 
-struct Source5FE714 {
+struct Source {
     u8 _00[0x30];
     u64 m30;  // 0x30
     u32 m38;  // 0x38
@@ -54,7 +55,7 @@ struct Self5FE714 {
     Node5FE714* mListeners[4];  // 0x48
 };
 
-struct Tracked5FE714 {
+struct Tracked {
     u8 _00[0x18];
     u32 mId;     // 0x18
     u8 mFlags;   // 0x1C, bits 1..2: 2 = alive
@@ -62,14 +63,14 @@ struct Tracked5FE714 {
     ListenerList5FE714 mLists[4];  // 0x150
 };
 
-struct ObjectSlot5FE714 {
-    Tracked5FE714* mObject;
+struct ObjectSlot {
+    Tracked* mObject;
     u64 mUnk08;
 };
 
 struct Objects5FE714 {
     u8 _00[0x570128];
-    ObjectSlot5FE714 mSlots[1];  // 0x570128, indexed by handle & 0x1FFFF
+    ObjectSlot mSlots[1];  // 0x570128, indexed by handle & 0x1FFFF
 };
 
 struct World5FE714 {
@@ -88,7 +89,7 @@ struct Query5FE714 {
     u64 mFilter;                 // 0x38
 };
 
-struct State5FE714 {
+struct State {
     u8 _00[0x18];
     u8 mUnk18;      // 0x18
     u8 _19[7];
@@ -102,31 +103,31 @@ struct Iter5FE714 {
     u8* mCur;
     u8* mEnd;
     Query5FE714* mQuery;
-    State5FE714 mState;  // 0x18
+    State mState;  // 0x18
 };
 
-void Advance5FE714(Query5FE714* q, Iter5FE714* it, u8* end, State5FE714* st) __asm__("Fn_7100085A70");
+void Advance5FE714(Query5FE714* q, Iter5FE714* it, u8* end, State* st) __asm__("Fn_7100085A70");
 
-struct Init5FE714 {
+struct Init {
     u8 mDefaults[0x30];  // 0x00
     u64 m30;             // 0x30
     u32 m38;             // 0x38
 };
-void InitTracked5FEB24(Tracked5FE714* o, Init5FE714* init) __asm__("_Z10Init5FEB24P9Obj5FEB24Ph");
-extern const u8 gDefaults5FE714[0x30] __asm__("g_71013C0168");  // 0x71013C0168
+void InitTracked(Tracked* o, Init* init) __asm__("_Z10Init5FEB24P9Obj5FEB24Ph");
+extern const u8 kIdentityTransform[0x30] __asm__("g_71013C0168");  // 0x71013C0168
 
-extern const u8 gVtableA5FE714[] __asm__("g_71017DCE68");  // 0x71017DCE68
-extern const u8 gVtableB5FE714[] __asm__("g_71017DCE90");  // 0x71017DCE90
-extern const u8 gVtableC5FE714[] __asm__("g_71017D6D50");  // 0x71017D6D50
-void CallbackA5FE714() __asm__("_Z10InitB6CCE4P9ObjB6CCE4mPh");    // 0x7100B6CCE4
-void CallbackB5FE714() __asm__("Fn_7100C2F28C");                    // 0x7100C2F28C
-void CallbackC5FE714() __asm__("_Z10Init38E1B4P9Obj38E1B4mPhS1_");  // 0x710038E1B4
-void CallbackD5FE714() __asm__("Fn_7100FCEF3C");                    // 0x7100FCEF3C
+extern const u8 vt_ColliderListenerA[] __asm__("g_71017DCE68");  // 0x71017DCE68
+extern const u8 vt_ColliderListenerB[] __asm__("g_71017DCE90");  // 0x71017DCE90
+extern const u8 vt_ColliderListenerC[] __asm__("g_71017D6D50");  // 0x71017D6D50
+void CallbackA() __asm__("_Z10InitB6CCE4P9ObjB6CCE4mPh");  // 0x7100B6CCE4
+void CallbackB() __asm__("Fn_7100C2F28C");  // 0x7100C2F28C
+void CallbackC() __asm__("_Z10Init38E1B4P9Obj38E1B4mPhS1_");  // 0x710038E1B4
+void CallbackD() __asm__("Fn_7100FCEF3C");  // 0x7100FCEF3C
 
-inline void Attach5FE714(Self5FE714* self, int slot, Tracked5FE714* o, int list, const void* vtable,
+inline void Attach(Self5FE714* self, int slot, Tracked* o, int list, const void* vtable,
                                 void (*callback)()) {
     ListenerList5FE714* l = &o->mLists[list];
-    Listener5FE714* node = (Listener5FE714*)operator new(sizeof(Listener5FE714), "NA(0)", nullptr);
+    Listener5FE714* node = AllocFor<Listener5FE714>();
     node->mVtable = vtable;
     node->mPrev = nullptr;
     node->mNext = nullptr;

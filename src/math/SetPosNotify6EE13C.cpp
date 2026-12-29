@@ -1,5 +1,6 @@
 // Sets the position of an object's state (+0x30) unless every axis is already within FLT_EPSILON and
 // tells the listeners (member function delegates), as SetMatrixNotify2857D8.cpp. Names are guesses.
+#include "math/Near.h"
 #include "math/Types.h"
 
 struct PosOwner;
@@ -32,8 +33,8 @@ struct PosOwner {
 // 0x71006EE13C
 [[gnu::cold]] void PosOwner::SetPosition(const Vec3* pos) {
     Vec3* cur = &mState->mPos;
-    if (__builtin_fabsf(pos->x - cur->x) < __FLT_EPSILON__ && __builtin_fabsf(pos->y - cur->y) < __FLT_EPSILON__ &&
-        __builtin_fabsf(pos->z - cur->z) < __FLT_EPSILON__)  // warm 1
+    if (__builtin_fabsf(pos->x - cur->x) < kFloatEpsilon && __builtin_fabsf(pos->y - cur->y) < kFloatEpsilon &&
+        __builtin_fabsf(pos->z - cur->z) < kFloatEpsilon)  // warm 1
         return;
     *cur = *pos;
     for (PosListenerNode* n = mListeners; n;) {

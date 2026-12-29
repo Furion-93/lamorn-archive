@@ -1,4 +1,4 @@
-// The component of an entity that stands for a room (type 83cc17aa, RoomRef in world/RoomManager.h). Names are
+// The component of an entity that stands for a room (kTypeRoomRef, RoomRef in world/RoomManager.h). Names are
 // guesses.
 #include "game/ComponentParts.h"
 

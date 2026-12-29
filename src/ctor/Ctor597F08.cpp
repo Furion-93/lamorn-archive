@@ -2,8 +2,11 @@
 #include "types.h"
 #include "util/RawMemory.h"
 
-struct Elem10 {
-    u8 mData[0x10];
+struct Floats3 {
+    f32 v[3];
+};
+struct Floats2 {
+    f32 v[2];
 };
 
 struct Floats2f {
@@ -39,43 +42,64 @@ void Fn_7100597F08(Obj597F08* self, u8* a1, u64 a2) __asm__("Fn_7100597F08");
 void Fn_7100597F08(Obj597F08* self, u8* a1, u64 a2) {
     alignas(4) u8 loc14[0xC];
     alignas(8) u8 loc8[0xC];
-    u64 v1 = At<u64>(self->mUnk20, 0x38);
-    f32 r0 = Fn_71006336F8(self, a1, a2);
-    Floats3f r1 = SafeNormalizedXZ2181AC((u8*)self + 0x534);
-    f32 v2 = self->mUnk84C;
-    f32 t0 = r0 * r1.f0;
-    f32 t1 = r0 * r1.f1;
-    f32 t2 = r0 * r1.f2;
-    u64 t3 = (u32)self->mUnkC0 & 0x1FFFFu;
-    f32 t4 = v2 * t0;
-    f32 t5 = v2 * t1;
-    f32 t6 = v2 * t2;
-    f32 v4 = At<f32>(v1, 0x3C);
-    f32 v5 = At<f32>(v1, 0x40);
-    f32 t8 = v4 + t4;
-    f32 v6 = At<f32>(v1, 0x44);
-    u64 t9 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[t3];
-    u64 v7 = At<u64>(t9, 0);
-    f32 t10 = v5 + t5;
-    u64 v8 = At<u64>(v7, 0);
-    f32 t11 = v6 + t6;
-    At<f32>(loc14, 0) = t8;
-    At<f32>(loc14, 0x4) = t10;
-    u64 v9 = At<u64>(v8, 0x10);
-    At<f32>(loc14, 0x8) = t11;
-    ((void (*)(u64, f32, f32, f32, f32, f32))v9)(v7, t8, t10, t11, v6, v5);
-    MoveTo(v7, a1, loc14);
-    Floats3f r4 = SafeNormalizedXZ2181AC((u8*)self + 0x534);
-    At<f32>(loc8, 0) = r4.f0;
-    At<f32>(loc8, 0x4) = r4.f1;
-    At<f32>(loc8, 0x8) = r4.f2;
-    Floats2f r5 = Fn_7100598040(self, loc8);
-    u64 t14 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)self->mUnkBC & 0x1FFFFu)];
-    u64 v11 = At<u64>(t14, 0);
-    ((void (*)(u64))VtableEntry(v11, 0x10))(v11);
-    u64 v14 = At<u64>(v11, 0x260);
-    u32 v15 = self->mUnk858;
-    u64 v16 = At<u64>(v14, 0xF8);
-    SetChannel(v16, (u64)v15, r5.f0);
-    SetChannel(v16, (u64)self->mUnk85C, r5.f1);
+    u64 made = At<u64>(self->mUnk20, 0x38);
+    f32 made2 = Fn_71006336F8(self, a1, a2);
+    Floats3 made3 = __builtin_bit_cast(Floats3, SafeNormalizedXZ2181AC((u8*)self + 0x534));
+    f32 made4 = made3.v[0];
+    f32 made5 = made3.v[1];
+    f32 made6 = made3.v[2];
+    f32 field84C = self->mUnk84C;
+    f32 held = made4;
+    f32 made7 = held * made2;
+    f32 held2 = made5;
+    f32 made8 = held2 * made2;
+    asm volatile("" : : : "memory");
+    u32 fieldC0 = self->mUnkC0;
+    f32 made9 = made6 * made2;
+    u8* inner = (a1 + 0x570000) + 0x160;
+    u64 bits = (u64)fieldC0 & 0x1FFFF;
+    asm("" : "+r"(bits));
+    f32 made10 = field84C * made7;
+    f32 made11 = field84C * made8;
+    f32 made12 = made9 * field84C;
+    u64 made13 = bits << 4;
+    asm volatile("" : "+r"(made13));
+    f32 value3C = At<f32>(made, 0x3C);
+    f32 value40 = At<f32>(made, 0x40);
+    f32 held3 = made10;
+    asm volatile("" : "+w"(held3));
+    f32 inner2 = value3C + held3;
+    f32 value44 = At<f32>(made, 0x44);
+    u64 inner3 = At<u64>((inner + made13), 0);
+    f32 held4 = made11;
+    asm volatile("" : "+w"(held4));
+    u64 table = At<u64>(inner3, 0);
+    f32 held5 = made12;
+    asm volatile("" : "+w"(held5));
+    f32 inner4 = held5 + value44;
+    At<f32>(loc14, 0) = inner2;
+    At<f32>(loc14, 4) = value40 + held4;
+    u64 method = At<u64>(table, 0x10);
+    At<f32>(loc14, 8) = inner4;
+    ((void (*)(u64))method)(inner3);
+    MoveTo(inner3, a1, loc14);
+    Floats3 made14 = __builtin_bit_cast(Floats3, SafeNormalizedXZ2181AC((u8*)self + 0x534));
+    f32 made15 = made14.v[1];
+    f32 made16 = made14.v[2];
+    f32 made17 = made14.v[0];
+    At<f32>(loc8, 0) = made17;
+    At<f32>(loc8, 4) = made15;
+    At<f32>(loc8, 8) = made16;
+    Floats2 made18 = __builtin_bit_cast(Floats2, Fn_7100598040(self, loc8));
+    f32 made19 = made18.v[0];
+    u64 bits2 = (u64)self->mUnkBC & 0x1FFFF;
+    asm("" : "+r"(bits2));
+    u64 made20 = bits2 << 4;
+    u64 inner5 = At<u64>((inner + made20), 0);
+    u64 method2 = At<u64>(At<u64>(inner5, 0), 0x10);
+    f32 made22 = made18.v[1];
+    ((void (*)(u64))method2)(inner5);
+    u64 made23 = At<u64>(At<u64>(inner5, 0x260), 0xF8);
+    SetChannel(made23, self->mUnk858, made19);
+    SetChannel(made23, self->mUnk85C, made22);
 }

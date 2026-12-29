@@ -35,20 +35,26 @@ struct Obj787594 {
 void Fn_7100787594(Obj787594* self, u64 a1) __asm__("Fn_7100787594");
 
 // 0x7100787594
-void Fn_7100787594(Obj787594* self, u64 a1) {
+void Fn_7100787594(Obj787594* self, u64 a1) {  // hot
     ComponentBaseCtor(self, a1);
     self->mUnkC0 = 0;
     self->mVtable = Vtable_7101812338;
+    u8* callback = (u8*)G_7100207044;
+    asm volatile("" : "+r"(callback));
+    u8* atC4 = (u8*)self + 0xC4;
+    asm volatile("" : "+r"(atC4));
     self->mUnk40 = 0;
     self->mUnk48 = 0;
-    self->mUnk158 = (u8*)self + 0xC4;
+    asm volatile("" : : : "memory");
+    self->mUnk158 = atC4;
+    asm volatile("" : : : "memory");
     self->mUnk50 = 0;
     self->mUnk58 = 0;
     self->mUnk60 = 0;
     self->mUnk68 = self;
     self->mUnk148 = 0;
     self->mUnk150 = 0;
-    self->mUnk70 = G_7100207044;
+    self->mUnk70 = callback;
     self->mUnk78 = 0;
     At<u32>(self, 0x7F) = 0;
     self->mUnk88 = 0;

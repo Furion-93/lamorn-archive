@@ -17,6 +17,8 @@ struct GuidRefA {
     u8 unk1F[0x21];
 };
 
+enum GuidRefFlags : u8 { kResolvesById = 1 << 0 };
+
 struct GuidRefB {
     u8 unk00[4];
     GuidKey4 mKey;  // 0x04
@@ -55,11 +57,11 @@ struct GuidRefOwner {
 // 0x710012A540
 void GuidRefOwner::ResolveHandles(GuidIdWorld* world) {
     for (GuidRefA *it = mLists->mRefsA, *end = it + mLists->mCountA; it != end; ++it) {
-        if ((it->mFlags & 1) && it->mHandle == kNullHandle)  // cold
+        if ((it->mFlags & kResolvesById) && it->mHandle == kNullHandle)  // cold
             it->mHandle = world->mIds.FindAny(it->mKey);     // cold
     }
     for (GuidRefB *it = mLists->mRefsB, *end = it + mLists->mCountB; it != end; ++it) {
-        if ((it->mFlags & 1) && it->mHandle == kNullHandle)  // cold
+        if ((it->mFlags & kResolvesById) && it->mHandle == kNullHandle)  // cold
             it->mHandle = world->mIds.FindAny(it->mKey);     // cold
     }
     mState = 3;

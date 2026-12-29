@@ -3,6 +3,37 @@
 #include "util/Heap.h"
 #include "util/Mutex.h"
 
+// the values of NVN
+enum : s32 {
+    kNvnNearestMipNearest = 2,
+    kNvnLinearMipNearest = 3,
+    kNvnNearestMipLinear = 4,
+    kNvnLinearMipLinear = 5,
+};
+enum : s32 {
+    kNvnNever = 1,
+    kNvnLess = 2,
+    kNvnEqual = 3,
+    kNvnLessOrEqual = 4,
+    kNvnGreater = 5,
+    kNvnNotEqual = 6,
+    kNvnGreaterOrEqual = 7,
+    kNvnAlways = 8,
+};
+static constexpr s32 kNvnCompareToRef = 1;
+
+// the values of the engine (SamplerDesc)
+enum Filter : s32 { kNearest = 0, kLinear = 1 };
+enum Compare : s32 {
+    kNever = 0,
+    kNotEqual = 2,
+    kLess = 3,
+    kLessOrEqual = 4,
+    kEqual = 5,
+    kGreaterOrEqual = 6,
+    kGreater = 7,
+};
+
 struct NVNdevice;
 struct NVNsamplerBuilder {
     alignas(8) u8 storage[0x40];
@@ -31,10 +62,10 @@ struct SamplerBorderColor {
 extern const SamplerBorderColor kSamplerBorderColors[];  // 0x71013C2738
 
 struct SamplerDesc {
-    s32 mFilter;       // 0x00, 0 nearest, 1 linear
-    s32 mMipFilter;    // 0x04, 1 linear
+    s32 mFilter;       // 0x00, a Filter
+    s32 mMipFilter;    // 0x04, a Filter
     s32 mWrap[3];      // 0x08
-    s32 mCompare;      // 0x14, -1 = none
+    s32 mCompare;      // 0x14, a Compare, -1 = none
     f32 mLodMin;       // 0x18
     f32 mLodMax;       // 0x1C
     f32 mLodBias;      // 0x20
@@ -71,67 +102,66 @@ void CreateSampler(EngineSampler** out, SamplerDevice* device, const SamplerDesc
     pfnc_nvnSamplerBuilderSetLodBias(&builder, desc->mLodBias);
     pfnc_nvnSamplerBuilderSetLodClamp(&builder, desc->mLodMin, desc->mLodMax);
     s32 minFilter;
-    if (desc->mFilter == 1)
-        minFilter = desc->mMipFilter == 1 ? 5 : 3;
-    else if (desc->mFilter == 0)
-        minFilter = desc->mMipFilter == 1 ? 4 : 2;
+    if (desc->mFilter == kLinear)
+        minFilter = desc->mMipFilter == kLinear ? kNvnLinearMipLinear : kNvnLinearMipNearest;
+    else if (desc->mFilter == kNearest)
+        minFilter = desc->mMipFilter == kLinear ? kNvnNearestMipLinear : kNvnNearestMipNearest;
     else
-        minFilter = 2;
-    pfnc_nvnSamplerBuilderSetMinMagFilter(&builder, minFilter, desc->mFilter == 1);
+        minFilter = kNvnNearestMipNearest;
+    pfnc_nvnSamplerBuilderSetMinMagFilter(&builder, minFilter, desc->mFilter == kLinear);
     pfnc_nvnSamplerBuilderSetWrapMode(&builder, WrapMode(desc->mWrap[0]), WrapMode(desc->mWrap[1]),
                                       WrapMode(desc->mWrap[2]));
     if (desc->mBorderColor != -1)
         pfnc_nvnSamplerBuilderSetBorderColor(&builder, kSamplerBorderColors[desc->mBorderColor].rgba);
-    f32 aniso = 1.0f;
-    switch (desc->mAnisotropy) {
-    case -1:
-        goto noAniso;
-    case 1:
-        aniso = 2.0f;
-        break;
-    case 2:
-        aniso = 4.0f;
-        break;
-    case 3:
-        aniso = 8.0f;
-        break;
-    case 4:
-        aniso = 16.0f;
-        break;
+    if (desc->mAnisotropy != -1) {
+        f32 aniso = 1.0f;
+        switch (desc->mAnisotropy) {
+        case 1:
+            aniso = 2.0f;
+            break;
+        case 2:
+            aniso = 4.0f;
+            break;
+        case 3:
+            aniso = 8.0f;
+            break;
+        case 4:
+            aniso = 16.0f;
+            break;
+        }
+        pfnc_nvnSamplerBuilderSetMaxAnisotropy(&builder, aniso);
     }
-    pfnc_nvnSamplerBuilderSetMaxAnisotropy(&builder, aniso);
-noAniso:
     if (desc->mCompare != -1) {
         s32 func;
         switch (desc->mCompare) {
-        case 0:
-            func = 1;
+        case kNever:
+            func = kNvnNever;
             break;
-        case 2:
-            func = 6;
+        case kNotEqual:
+            func = kNvnNotEqual;
             break;
-        case 3:
-            func = 2;
+        case kLess:
+            func = kNvnLess;
             break;
-        case 4:
-            func = 4;
+        case kLessOrEqual:
+            func = kNvnLessOrEqual;
             break;
-        case 5:
-            func = 3;
+        case kEqual:
+            func = kNvnEqual;
             break;
-        case 6:
-            func = 7;
+        case kGreaterOrEqual:
+            func = kNvnGreaterOrEqual;
             break;
-        case 7:
-            func = 5;
+        case kGreater:
+            func = kNvnGreater;
             break;
         default:
-            func = 8;
+            func = kNvnAlways;
             break;
         }
-        pfnc_nvnSamplerBuilderSetCompare(&builder, 1, func);
+        pfnc_nvnSamplerBuilderSetCompare(&builder, kNvnCompareToRef, func);
     }
-    EngineSampler* sampler = (EngineSampler*)AllocTagged(sizeof(EngineSampler), 0, 1, 8, "NA(0)", nullptr);
+    EngineSampler* sampler = (EngineSampler*)AllocObject(sizeof(EngineSampler));
     sampler->mValid = false;
     pfnc_nvnSamplerBuilderSetDevice(&builder, (NVNdevice*)device->mDevice);
     nn::os::LockMutex(&device->mMutex);

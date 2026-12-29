@@ -1,31 +1,21 @@
 // Tells every item of the owner's list whether it is the selected one, twice: once with a zero state
 // pair and once with {1, 1}. Names are guesses.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
 struct StatePair {
     s32 mA;
     s32 mB;
 };
 
-class ItemView {
+class ItemView : public VirtualSlots<8> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
     virtual void Highlight(void* ctx, const StatePair& state);  // 0x40
     virtual void Normal(void* ctx, const StatePair& state);     // 0x48
 };
 
-class Item {
+class Item : public VirtualSlots<3> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
     virtual ItemView* GetView();  // 0x18
 };
 
@@ -39,45 +29,13 @@ struct ItemList {
     ItemEntry* mEntries;  // 0x08
 };
 
-class ItemSource {
+class ItemSource : public VirtualSlots<11> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
     virtual ItemList* GetList();  // 0x58
 };
 
-class Menu {
+class Menu : public VirtualSlots<21> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
-    virtual void Unk70();
-    virtual void Unk78();
-    virtual void Unk80();
-    virtual void Unk88();
-    virtual void Unk90();
-    virtual void Unk98();
-    virtual void UnkA0();
     virtual bool ShowSelection();  // 0xA8
     virtual bool HighlightAll();   // 0xB0
 

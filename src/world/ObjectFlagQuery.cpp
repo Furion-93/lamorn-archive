@@ -1,14 +1,11 @@
-// Whether a flag is set in the pose of the character that the caller's entity shows (component 0xE7D5ED8B); the caller
-// has the flag as a PoseValue. Names are guesses.
+// Whether a flag is set in the pose of the character that the caller's entity shows (component kTypePlayerAnimator);
+// the caller has the flag as a PoseValue. Names are guesses.
+#include "anim/ModelControl.h"
+#include "game/ComponentTypes.h"
 #include "ui/CharacterRenderer.h"
 #include "game/EntityWorld.h"
 #include "unk/ParamSet.h"
 #include "util/Opaque.h"
-
-struct ModelControl {
-    u8 _00[8];
-    AnimatedCharacter* mCharacter;  // 0x08
-};
 
 struct ModelObject {
     u8 _000[0x208];
@@ -26,11 +23,11 @@ u32 IsObjectFlagSet(const FlagQueryOwner* owner, EntityWorld* world) __asm__("Fn
 
 // 0x7100295D18 (generated thunks call it by its placeholder name)
 u32 IsObjectFlagSet(const FlagQueryOwner* owner, EntityWorld* world) {
-    EntityBase* obj = world->Find(owner->mParams->Get(0xE7D5ED8B), 0xE7D5ED8B);
+    EntityBase* obj = world->Find(owner->mParams->Get(kTypePlayerAnimator), kTypePlayerAnimator);
     if (!obj)
         return 0;
     u32 flag = owner->mFlag;
-    if (flag == 0xFFFFFFFF)
+    if (flag == PoseValue::kNowhere)
         return 0;
     AnimatedCharacter* character = (*((ModelObject*)obj)->mModel)->mCharacter;
     return character->GetPose()->GetFlag(flag);
@@ -54,7 +51,7 @@ u32 IsObjectFlagSet1228(const KeyedFlagOwner* owner, EntityWorld* world) {  // h
     if (!obj)
         return 0;
     u32 flag = owner->mFlag;
-    if (flag == 0xFFFFFFFF)
+    if (flag == PoseValue::kNowhere)
         return 0;
     AnimatedCharacter* character = (*((ModelObject*)obj)->mModel)->mCharacter;
     u64 place = flag;

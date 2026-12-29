@@ -4,39 +4,12 @@
 // keeps. Names are guesses.
 #include "main/MainLoop.h"
 #include "main/Thread.h"
+#include "nn/os.h"
 #include "util/Mutex.h"
 #include "util/SharedPtr.h"
 #include "jobs/LockFreeQueue.h"
 
-#ifndef FLT_MAX
-#define FLT_MAX __FLT_MAX__
-#endif
-
 // --- worker threads (RenderBase, JobSystem) ---
-
-namespace nn::os {
-struct EventType {
-    u64 storage[5];
-};
-enum EventClearMode {
-    EventClearMode_ManualClear = 0,
-    EventClearMode_AutoClear = 1,
-};
-struct MultiWaitHolderType {
-    u64 storage[8];
-};
-struct MultiWaitType {
-    u64 storage[6];
-};
-void InitializeEvent(EventType* event, bool signaled, EventClearMode mode);
-void InitializeMultiWait(MultiWaitType* multiWait);
-void InitializeMultiWaitHolder(MultiWaitHolderType* holder, EventType* event);
-void SetMultiWaitHolderUserData(MultiWaitHolderType* holder, uintptr_t data);
-void LinkMultiWaitHolder(MultiWaitType* multiWait, MultiWaitHolderType* holder);
-void UnlinkAllMultiWaitHolder(MultiWaitType* multiWait);
-void FinalizeMultiWaitHolder(MultiWaitHolderType* holder);
-void FinalizeMultiWait(MultiWaitType* multiWait);
-}  // namespace nn::os
 
 // 0x28 bytes
 struct Event {
@@ -164,14 +137,16 @@ struct RenderConfigLimits {
 
     s32 mUnk00;        // 0x00
     u8 unk04[4];
-    u64 mUnk08;        // 0x08
+    u32 mUnk08;        // 0x08
+    u32 mUnk0C;        // 0x0C
     u64 mUnk10;        // 0x10
-    void* mUnk18;      // 0x18, = this + 0x0C
-    void* mUnk20;      // 0x20, = this + 0x0C
-    u64 mUnk28;        // 0x28
+    void* mUnk18;      // 0x18, = &mUnk0C
+    void* mUnk20;      // 0x20, = &mUnk0C
+    u32 mUnk28;        // 0x28
+    u32 mUnk2C;        // 0x2C
     u64 mUnk30;        // 0x30
-    void* mUnk38;      // 0x38, = this + 0x2C
-    void* mUnk40;      // 0x40, = this + 0x2C
+    void* mUnk38;      // 0x38, = &mUnk2C
+    void* mUnk40;      // 0x40, = &mUnk2C
     s32 mUnk48;        // 0x48
     u8 unk4C[0x80 - 0x4C];
     s32 mUnk80;        // 0x80

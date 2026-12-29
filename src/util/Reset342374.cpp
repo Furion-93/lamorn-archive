@@ -1,10 +1,9 @@
 // Clears three {count, capacity, data} vectors (two of 12-byte elements, one of floats), makes room for
 // `count` elements in each (operator new[] buffer, elements copied, old buffer freed through its heap) and
 // resets a selection index to -1. Names are guesses.
+#include "memory/Alloc.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
-
-void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
 
 struct Elem {
     u32 mA;
@@ -32,7 +31,7 @@ void Reset(Lists* self, u32 count) __asm__("fn_7100342374");
     self->mThird.mCount = 0;
     if (count != 0) {
     if ((u64)(s64)self->mFirst.mCapacity < count) {
-    auto* data = (Elem*)operator new[]((u64)count * sizeof(Elem), "NA(0)", nullptr);  // warm 50
+    auto* data = (Elem*)HeapAllocArray((u64)count * sizeof(Elem));  // warm 50
     Elem* old = self->mFirst.mData;  // warm 50
     if (self->mFirst.mCount != 0) {  // warm 50
         Elem* dst = data;  // warm 2
@@ -51,7 +50,7 @@ void Reset(Lists* self, u32 count) __asm__("fn_7100342374");
     self->mFirst.mCapacity = count;  // warm 50
     }
     if ((u64)(s64)self->mSecond.mCapacity < count) {
-    auto* data = (Elem*)operator new[]((u64)count * sizeof(Elem), "NA(0)", nullptr);  // warm 50
+    auto* data = (Elem*)HeapAllocArray((u64)count * sizeof(Elem));  // warm 50
     Elem* old = self->mSecond.mData;  // warm 50
     if (self->mSecond.mCount != 0) {  // warm 50
         Elem* dst = data;  // warm 2
@@ -70,7 +69,7 @@ void Reset(Lists* self, u32 count) __asm__("fn_7100342374");
     self->mSecond.mCapacity = count;  // warm 50
     }
     if ((u64)(s64)self->mThird.mCapacity < count) {
-    auto* data = (float*)operator new[]((u64)count * sizeof(float), "NA(0)", nullptr);  // warm 50
+    auto* data = (float*)HeapAllocArray((u64)count * sizeof(float));  // warm 50
     float* old = self->mThird.mData;  // warm 50
     if (self->mThird.mCount != 0) {  // warm 50
         float* dst = data;  // cold

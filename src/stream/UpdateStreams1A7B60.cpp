@@ -11,12 +11,11 @@
 // nvnDeviceGetTextureHandle and gGetImageHandle its nvnDeviceGetImageHandle (src/nvn/NvnLoadCProcs.cpp). Names are
 // guesses.
 #include "jobs/UnpackJobs.h"
+#include "util/Atomic.h"
 #include "util/KeyedSharedPtr.h"
+#include "util/VirtualSlots.h"
 
-struct FileRead {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
+struct FileRead : VirtualSlots<3> {
     virtual bool IsDone();  // 0x18
 };
 
@@ -187,7 +186,7 @@ void UpdateTextureStreaming(RenderDevice* device, f32 dt) {
         if (!r->mRead.mPtr->IsDone())
             break;
         r->mRead.MoveFrom(TKeyedPtr<FileRead>());
-        __atomic_store_n(&r->mIsTakenBack, false, __ATOMIC_RELEASE);
+        StoreRelease(&r->mIsTakenBack, false);
         StreamRequest* next = r->mNext;
         Unlink(&m->mPending, r);
         PushBack(&m->mLoading, r);
@@ -200,12 +199,12 @@ void UpdateTextureStreaming(RenderDevice* device, f32 dt) {
         r = next;
     }
     for (StreamRequest* r = m->mLoading.mHead; r;) {
-        s32 state = __atomic_load_n(&r->mState, __ATOMIC_ACQUIRE);
+        s32 state = LoadAcquire(&r->mState);
         if (state == StreamRequest::kNew) {
             if (TryLock(&m->mWorkLock)) {
-                __atomic_store_n(&r->mState, StreamRequest::kAtWorker, __ATOMIC_RELEASE);
+                StoreRelease(&r->mState, StreamRequest::kAtWorker);
                 PushBackWork(&m->mWork, r);
-                __atomic_store_n(&m->mWorkLock, 0, __ATOMIC_RELEASE);
+                StoreRelease(&m->mWorkLock, 0);
             }
         } else if (state == StreamRequest::kUnpacked) {
             r->mUnk38 = 0;
@@ -213,8 +212,8 @@ void UpdateTextureStreaming(RenderDevice* device, f32 dt) {
             r->mData.mPtr = nullptr;
             r->mData.mOwner = &gEmptyKeyedObject;
             r->mData.mOwner->AddRef();
-            __atomic_store_n(&r->mState, StreamRequest::kNew, __ATOMIC_RELEASE);
-            __atomic_store_n(&r->mIsTakenBack, false, __ATOMIC_RELEASE);
+            StoreRelease(&r->mState, StreamRequest::kNew);
+            StoreRelease(&r->mIsTakenBack, false);
             UseNewLevels(r->mTexture, device);
             SetFadeStep(r->mTexture, device->mNvnDevice, 3);
             StreamRequest* next = r->mNext;
@@ -227,18 +226,18 @@ void UpdateTextureStreaming(RenderDevice* device, f32 dt) {
         }
     }
     for (StreamRequest* r = m->mDropped.mHead; r;) {
-        if (__atomic_load_n(&r->mState, __ATOMIC_ACQUIRE) == StreamRequest::kUnpacked) {
-            __atomic_store_n(&r->mState, StreamRequest::kNew, __ATOMIC_RELEASE);
+        if (LoadAcquire(&r->mState) == StreamRequest::kUnpacked) {
+            StoreRelease(&r->mState, StreamRequest::kNew);
             StreamRequest* next = RemoveRequest(&m->mDropped, r);
             FreeRequest(m, r);
             r = next;
             continue;
         }
-        if (__atomic_load_n(&r->mIsTakenBack, __ATOMIC_ACQUIRE) && gUnpackJobs && gUnpackJobsHaveThreads &&
+        if (LoadAcquire(&r->mIsTakenBack) && gUnpackJobs && gUnpackJobsHaveThreads &&
             TryLock(&m->mWorkLock)) {
             RemoveWork(&m->mWork, r);
-            __atomic_store_n(&r->mState, StreamRequest::kUnpacked, __ATOMIC_RELEASE);
-            __atomic_store_n(&m->mWorkLock, 0, __ATOMIC_RELEASE);
+            StoreRelease(&r->mState, StreamRequest::kUnpacked);
+            StoreRelease(&m->mWorkLock, 0);
         }
         r = r->mNext;
     }
@@ -267,15 +266,15 @@ void UpdateTextureStreaming(RenderDevice* device, f32 dt) {
         return;
     if (gUnpackJobs && gUnpackJobsHaveThreads)
         return;
-    if (__atomic_load_n(&m->mIsWorking, __ATOMIC_ACQUIRE))
+    if (LoadAcquire(&m->mIsWorking))
         return;
-    if (m->mHasWorked && !__atomic_load_n(&m->mJobDone, __ATOMIC_ACQUIRE))
+    if (m->mHasWorked && !LoadAcquire(&m->mJobDone))
         return;
     m->mHasWorked = true;
-    __atomic_store_n(&m->mIsWorking, true, __ATOMIC_RELEASE);
-    __atomic_store_n(&m->mJobState, m->mJobTotal, __ATOMIC_RELEASE);
-    __atomic_store_n(&m->mJobCount, 0, __ATOMIC_RELEASE);
-    __atomic_store_n(&m->mJobDone, false, __ATOMIC_RELEASE);
-    __atomic_store_n(&m->mJobFlag, false, __ATOMIC_RELEASE);
+    StoreRelease(&m->mIsWorking, true);
+    StoreRelease(&m->mJobState, m->mJobTotal);
+    StoreRelease(&m->mJobCount, 0);
+    StoreRelease(&m->mJobDone, false);
+    StoreRelease(&m->mJobFlag, false);
     PushJob(*gStreamingJobQueue, m->mJob);
 }

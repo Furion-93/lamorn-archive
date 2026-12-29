@@ -1,14 +1,13 @@
 #pragma once
 // A job with a list of job handles, and its growing list. Names are guesses.
 #include "jobs/Job.h"
-
-void Free(void* ptr);  // 0x7100002A38
+#include "memory/Alloc.h"
 
 // heap vector of job handles
 struct JobHandleVector {
     static JobHandle* Allocate(u64 cap) {
         u64 size = cap * sizeof(JobHandle);
-        return size ? (JobHandle*)operator new[](size, "NA(0)", nullptr) : nullptr;
+        return size ? (JobHandle*)HeapAllocArray(size) : nullptr;
     }
     static void Release(JobHandle* data) { Free(data); }
 

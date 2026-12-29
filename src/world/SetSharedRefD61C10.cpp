@@ -2,19 +2,18 @@
 // Looks up a slot through the owner's virtual at 0x18 and stores a shared reference ({object, owner})
 // in it, unless the slot already holds the same object: the old owner is released, the new one gets
 // a reference. Names are guesses.
+#include "util/Atomic.h"
 #include "util/RefCounted.h"
 #include "util/RefPairs.h"
+#include "util/VirtualSlots.h"
 
 struct Slot {
     u8 unk00[0x10];
     SharedRef mRef;  // 0x10
 };
 
-class SlotOwner {
+class SlotOwner : public VirtualSlots<3> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
     virtual Slot* GetSlot(u64 key);  // 0x18
 };
 
@@ -26,7 +25,7 @@ void SetSharedRef(SlotOwner* self, u64 key, const SharedRef* ref) {  // hot
     Slot* slot = self->GetSlot(key);
     if (slot->mRef.mPtr == ref->mPtr)
         return;
-    if (__atomic_sub_fetch(&slot->mRef.mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    if (DropCount(&slot->mRef.mOwner->mRefCount) <= 0)
         slot->mRef.mOwner->Destroy();  // cold
     slot->mRef.mPtr = ref->mPtr;
     slot->mRef.mOwner = ref->mOwner;

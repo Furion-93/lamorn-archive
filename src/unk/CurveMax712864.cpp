@@ -1,9 +1,9 @@
 // Latches a block of eight values and scales the maxima of two curves over a list of inputs by the
 // current weight (all zero when the weight is ~0). Names are guesses.
+#include "math/Near.h"
 #include "types.h"
+#include "math/CurveValue.h"
 #include "util/Opaque.h"
-
-f32 EvaluateCurveAt(const void* curve, f32 x, const void* unk);  // 0x7100018B48
 
 struct Block {
     f32 mValues[8];
@@ -36,7 +36,7 @@ void UpdateCurveMax(CurveMax* c) __asm__("_Z20UpdateCurveMax712864P14CurveMax712
 // 0x7100712864
 void UpdateCurveMax(CurveMax* c) {  // hot
     f32 weight = c->mWeight;
-    if (weight <= 1.1920929e-07f) {
+    if (weight <= kFloatEpsilon) {
         c->mOutA = 0.0f;  // warm 400
         c->mOutBX = 0.0f;  // warm 400
         c->mOutBY = 0.0f;  // warm 400

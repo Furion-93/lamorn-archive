@@ -4,6 +4,7 @@
 // Returns 1 when the point lies on the simplex. The edge cases go on with the segment step
 // (Init74CC0), the one for edge 0-2 inline. Names are guesses.
 #include "audio/AudioVec.h"
+#include "math/Near.h"
 #include "math/Vectors.h"
 #include "unk/TripleEntryArrays.h"
 
@@ -19,7 +20,7 @@ struct Simplex {
 static_assert(__builtin_offsetof(Simplex, mPoint) == 0xCC);
 
 struct Obj74CC0;
-u32 SegmentStep74CC0(Simplex* self, AudioVec3* dir) __asm__("_Z9Init74CC0P8Obj74CC0Ph");  // 0x7100074CC0
+u32 SegmentStep(Simplex* self, AudioVec3* dir) __asm__("_Z9Init74CC0P8Obj74CC0Ph");  // 0x7100074CC0
 
 static inline AudioVec3 Point(const TripleEntryArrays& t, s32 i) {
     Entry16 v = t.mA.mItems[i];
@@ -39,23 +40,22 @@ u32 TriangleStep(Simplex* self, AudioVec3* dir)
 u32 TriangleStep(Simplex* self, AudioVec3* dir) {
     TripleEntryArrays& t = self->mArrays;
     AudioVec3 a = Point(t, 0), b = Point(t, 1), c = Point(t, 2);
-    AudioVec3 ab = Sub(b, a);
-    AudioVec3 ca = Sub(a, c);
+    AudioVec3 ab = b - a;
+    AudioVec3 ca = a - c;
     // the second products are rounded once, unlike in Cross
     AudioVec3 n = {-(ca.z * ab.y) + ca.y * ab.z, -(ca.x * ab.z) + ca.z * ab.x, -(ca.y * ab.x) + ca.x * ab.y};
     if (IsFinite(n.x) && IsFinite(n.y) && IsFinite(n.z) && !(Dot(n, n) < kMinLengthSq)) {
         AudioVec3 p = self->mPoint;
-        if (!(Dot(Cross(Sub(c, b), n), Sub(p, b)) > 0.0f)) {
-            if (Dot(Cross(ca, n), Sub(p, c)) > 0.0f) {
+        if (!(Dot(Cross(c - b, n), p - b) > 0.0f)) {
+            if (Dot(Cross(ca, n), p - c) > 0.0f) {
                 // edge 0-2: drop vertex 1, then the segment step on {0, 2}
                 RemoveAll(t, 1);
                 AudioVec3 b2 = Point(t, 1);
-                AudioVec3 e = Sub(a, b2);
-                AudioVec3 bp = Sub(p, b2);
+                AudioVec3 e = a - b2;
+                AudioVec3 bp = p - b2;
                 f32 d = Dot(e, bp);
                 if (__builtin_fabsf(d) < kEpsilon) {
-                    if (__builtin_fabsf(bp.x) < kTouchEpsilon && __builtin_fabsf(bp.y) < kTouchEpsilon &&
-                        __builtin_fabsf(bp.z) < kTouchEpsilon)
+                    if (IsSmall(bp, kTouchEpsilon))
                         return 1;
                     RemoveAll(t, 0);
                     *dir = bp;
@@ -66,8 +66,8 @@ u32 TriangleStep(Simplex* self, AudioVec3* dir) {
                     *dir = bp;
                     return 0;
                 }
-                AudioVec3 ap = Sub(p, a);
-                AudioVec3 be = {-e.x, -e.y, -e.z};
+                AudioVec3 ap = p - a;
+                AudioVec3 be = -e;
                 if (Dot(be, ap) < 0.0f) {
                     RemoveAll(t, 1);
                     *dir = ap;
@@ -80,29 +80,28 @@ u32 TriangleStep(Simplex* self, AudioVec3* dir) {
                 }
                 AudioVec3 ne = Normalized(&e);
                 AudioVec3 k = Cross(bp, ne);
-                if (__builtin_fabsf(k.x) < kCrossEpsilon && __builtin_fabsf(k.y) < kCrossEpsilon &&
-                    __builtin_fabsf(k.z) < kCrossEpsilon)
+                if (IsSmall(k, kCrossEpsilon))
                     return 1;
                 *dir = Cross(e, k);
                 return 0;
             }
-            if (!(Dot(Cross(ab, n), Sub(p, a)) > 0.0f)) {
+            if (!(Dot(Cross(ab, n), p - a) > 0.0f)) {
                 AudioVec3 nn = Normalized(&n);
-                f32 d = Dot(Sub(p, c), nn);
+                f32 d = Dot(p - c, nn);
                 if (__builtin_fabsf(d) < kTouchEpsilon)
                     return 1;
                 if (d > 0.0f)
                     *dir = n;
                 else
-                    *dir = {-n.x, -n.y, -n.z};
+                    *dir = -n;
                 return 0;
             }
             // edge 0-1: drop vertex 2
             RemoveAll(t, 2);
-            return SegmentStep74CC0(self, dir);
+            return SegmentStep(self, dir);
         }
     }
     // degenerate, or edge 1-2: drop vertex 0
     RemoveAll(t, 0);
-    return SegmentStep74CC0(self, dir);
+    return SegmentStep(self, dir);
 }

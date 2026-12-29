@@ -1,7 +1,7 @@
 // Destroys a 16-byte element array and frees it and a second buffer. Names are guesses.
+#include "memory/Alloc.h"
 #include "types.h"
 
-void Free(void* ptr);  // 0x7100002A38
 void DestroyElem(void* e) __asm__("Fn_7100019F00");  // 0x7100019F00
 
 struct Elem {

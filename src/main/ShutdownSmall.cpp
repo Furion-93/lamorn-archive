@@ -1,11 +1,10 @@
 // Small shutdown helpers: ShutdownStepC1, ShutdownRenderD, AllocBlocks, GetTimestamp.
+#include "main/Startup.h"
 #include "main/Thread.h"
 #include "main/MainLoop.h"
 #include "memory/Alloc.h"
-
-namespace nn::os {
-void SignalLightEvent(LightEventType* event);
-}
+#include "nn/os.h"
+#include "util/Atomic.h"
 
 extern bool gAmiiboThreadRunning;            // 0x7101825014
 extern Thread gAmiiboThread;                 // 0x710182A1F0
@@ -13,7 +12,7 @@ extern nn::os::LightEventType gAmiiboEvent;  // 0x710182A248
 
 // 0x7100D34418
 void ShutdownStepC1() {
-    __atomic_store_n(&gAmiiboThreadRunning, false, __ATOMIC_RELEASE);
+    StoreRelease(&gAmiiboThreadRunning, false);
     nn::os::SignalLightEvent(&gAmiiboEvent);
     gAmiiboThread.Join(-1);
 }
@@ -29,8 +28,6 @@ void ShutdownRenderD() {
     ShutdownRenderPartC();
     ShutdownRenderPartD();
 }
-
-void* AllocBlocks(size_t size, size_t align, int flags);  // 0x710097FDE0
 
 // 0x710097FDE0
 void* AllocBlocks(size_t size, size_t align, int flags) {

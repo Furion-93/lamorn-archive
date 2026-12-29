@@ -4,6 +4,7 @@
 // Status M: equiv EQUAL (100 %); float registers are assigned differently. The empty asm keeps clang
 // from turning the wrap into a select of the addend (the original adds first, then selects).
 #include "math/Constants.h"
+#include "math/MinMax.h"
 #include "math/Types.h"
 
 extern const f32 kPhaseScale __asm__("g_71013BEE9C");  // 0x71013BEE9C
@@ -31,7 +32,6 @@ f32 SlopeRatio(const Wave* wave, f32 t, Vec3 a, Vec3 b, Vec3 c, f32 d) { // hot
     f32 diff = (p.y - c.y) / kRatioScale;
     f32 r = d / diff;
     r = __builtin_unpredictable(__builtin_fabsf(diff) < kMinDiff) ? 100.0f : r;
-    r = -100.0f - r >= 0.0f ? -100.0f : r;
-    r = r - 100.0f >= 0.0f ? 100.0f : r;
+    r = Clamp(r, -100.0f, 100.0f);
     return r;
 }

@@ -8,8 +8,6 @@
 void ReadCurveKey(CurveKey* key, CInputStream* in)
     __asm__("_Z19ReadStreamValueDescP15StreamValueDescP12CInputStream");  // 0x71001E3220
 
-AllocSize MeasureCurve(CInputStream& in) __asm__("_Z17MeasureValueDescsR12CInputStream");  // 0x71003A5BD4
-
 // 0x71003A5BD4
 AllocSize MeasureCurve(CInputStream& in) {
     u32 count = ReadLongHot(in);

@@ -1,10 +1,10 @@
 // Asks a source object for a temporary (maybe owned) handle and a value from it; without a source a
 // default object is created. Names are guesses.
+#include "memory/Alloc.h"
 #include "types.h"
+#include "util/VirtualSlots.h"
 
-void* operator new(size_t size, const char* tag, void* heap);
-
-extern u8 gVtbl1809C88[] __asm__("g_7101809C88");
+extern u8 kDefaultResultVtable[] __asm__("g_7101809C88");
 
 struct QueryTarget {
     virtual void Unk00();
@@ -22,12 +22,7 @@ struct QueryHandle {
     }
 };
 
-struct QuerySource {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
+struct QuerySource : VirtualSlots<5> {
     virtual QueryHandle Open(QuerySource** holder);  // 0x28
 };
 
@@ -48,11 +43,11 @@ void* QueryOrDefault(QuerySource** src) {
         QueryHandle h = s->Open(src);
         result = h.mPtr->Get();
     } else {
-        DefaultQueryResult* r = (DefaultQueryResult*)operator new(0x18, "NA(0)", nullptr);
+        DefaultQueryResult* r = AllocFor<DefaultQueryResult>();
         r->mUnk08 = 0;
         r->mUnk10 = 0;
         r->mUnk14 = 3;
-        r->mVtbl = gVtbl1809C88;
+        r->mVtbl = kDefaultResultVtable;
         result = r;
     }
     return result;

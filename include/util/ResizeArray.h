@@ -4,8 +4,6 @@
 #include "memory/Alloc.h"
 #include "util/Heap.h"
 
-void Free(void* ptr);  // 0x7100002A38
-
 template <typename T>
 struct ResizeArray {
     // OutOfLineFree: the caller calls the global Free instead of inlining the heap lookup
@@ -13,7 +11,7 @@ struct ResizeArray {
     void Reserve(u64 count) {
         if ((u64)mCapacity >= count)
             return;
-        T* data = (T*)AllocTagged(count * sizeof(T), 2, 1, 8, "NA(0)", "uint8");
+        T* data = (T*)AllocArray(count * sizeof(T));
         T* src = mData;
         T* end = mData + mCount;
         for (T* dst = data; src != end; ++src, ++dst)

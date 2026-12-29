@@ -9,6 +9,7 @@
 #include "effect/ParticleSystem.h"
 #include "graph/GraphMath.h"
 #include "math/Types.h"
+#include "math/VectorMath.h"
 #include "util/FastMath.h"
 
 extern const f32 kHeightSpan __asm__("kSphereSpan37105C");   // 0x71013BE860, 2 - 1.3e-5
@@ -52,7 +53,7 @@ Matrix34 EulerToMatrix(const Vec3* degrees) __asm__("Fn_71003717A8");
     return out;
 }
 
-// GraphWrapPi with the sums kept (instcombine would select the addend) and the NaN test of the original
+// WrapHalfTurn with the sums kept (instcombine would select the addend) and the NaN test of the original
 [[gnu::always_inline]] static inline f32 WrapPi(f32 a) {
     if (!(__builtin_fabsf(a) <= kPi)) {
         f32 r = a + (f32)(s32)(a * kInvTwoPi) * kNegTwoPi;
@@ -157,9 +158,7 @@ bool SphereShape::Sample(GraphContext* ctx, s32 index, Vec3* outPos, Vec3* outVe
     }
     Matrix34 matrix = EulerToMatrix(&rotation);
     pos = TransformPoint(matrix, pos);
-    outPos->x = offset.x + pos.x;
-    outPos->y = offset.y + pos.y;
-    outPos->z = offset.z + pos.z;
+    *outPos = offset + pos;
     if (CanNormalize(pos))
         pos = Normalized(&pos);  // cold
     outVelocity->x = pos.x * speed;

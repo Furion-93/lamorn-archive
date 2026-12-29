@@ -1,5 +1,6 @@
 // Hooks a delegate node into the callback list of a live world object and keeps it in one of two
 // owned slots of the caller. Names are guesses.
+#include "memory/Alloc.h"
 #include "util/Heap.h"
 #include "game/EntityWorld.h"
 
@@ -52,7 +53,7 @@ void AttachCallback(HookOwner* self, EntityWorld* world, const u32* handle, u32 
     if (!holder)
         return;
     DelegateList* list = &holder->mList;
-    DelegateNode* node = (DelegateNode*)operator new(sizeof(DelegateNode), "NA(0)", nullptr);
+    DelegateNode* node = AllocFor<DelegateNode>();
     node->mVtable = kCallbackNodeVtable5943D0;
     node->mPrev = nullptr;
     node->mNext = nullptr;

@@ -1,4 +1,4 @@
-// The component with the parts of an enemy that take damage on their own (type 6548cfcc, DamagePartsComponent).
+// The component with the parts of an enemy that take damage on their own (kTypeDamageParts, DamagePartsComponent).
 // Names are guesses.
 #include "game/ComponentParts.h"
 

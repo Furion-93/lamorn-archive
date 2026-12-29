@@ -30,16 +30,16 @@ bool AllCallbacks(List* self, void* arg) __asm__("_Z18AllCallbacks6843C8P10List6
     return true;
 }
 
-struct ListF81DC4 {
+struct BoundListOwner {
     u8 _00[0x128];
     s32 mCount;     // 0x128
     Bound* mItems;  // 0x130
 };
 
-bool AllCallbacksF81DC4(ListF81DC4* self, void* arg) __asm__("Fn_7100F81DC4");  // 0x7100F81DC4
+bool AllCallbacks(BoundListOwner* self, void* arg) __asm__("Fn_7100F81DC4");  // 0x7100F81DC4
 
 // 0x7100F81DC4
-[[gnu::cold]] bool AllCallbacksF81DC4(ListF81DC4* self, void* arg) {  // hot
+[[gnu::cold]] bool AllCallbacks(BoundListOwner* self, void* arg) {  // hot
     s64 n = self->mCount;
     if (n) {
         for (Bound *b = self->mItems, *end = b + n; b != end; ++b) {  // cold

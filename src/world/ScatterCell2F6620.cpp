@@ -5,9 +5,12 @@
 // bounds and the highest item are written to `out`, then every used type is handed to Fn_71002F6AFC.
 // The random numbers are a 1103515245 / 12345 LCG seeded with the cell index. Names are guesses.
 // M: equiv no difference at 100 % / 100 %, only weak notes on left-over registers at Fn_71002F6AFC.
+#include "math/MinMax.h"
+#include "math/Numbers.h"
 #include "math/Types.h"
-
-extern "C" void* memset(void* dst, int c, size_t n);
+#include "util/CString.h"
+#include "util/Random.h"
+#include "util/VirtualSlots.h"
 
 struct Box {
     f32 v[6];  // min x, y, z, max x, y, z
@@ -29,18 +32,7 @@ struct Grid {
     u8* mData;  // u16 per sample: kind byte, density byte; 0x60 samples per row
 };
 
-struct CellSource {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
+struct CellSource : VirtualSlots<11> {
     virtual Vec2 Origin(u32 id, const Key* key);            // +0x58
     virtual bool Bounds(u32 id, const Key* key, Box* box);  // +0x60
 };
@@ -110,11 +102,8 @@ struct Scatter {
     CellSource* mSource;    // 0x148
     Buffer* mBuffer;        // 0x150
 
-    u32 Next() {
-        mSeed = mSeed * 1103515245 + 12345;
-        return mSeed;
-    }
-    f32 Rand(f32 lo, f32 hi) { return lo + (f32)(Next() & 0xFFFFFFF) * 3.7252903e-9f * (hi - lo); }
+    u32 Next() { return NextRandom(&mSeed); }
+    f32 Rand(f32 lo, f32 hi) { return lo + RandomUnit(Next()) * (hi - lo); }
 };
 
 struct Result {
@@ -162,8 +151,8 @@ void ScatterCell(Scatter* self, u32 id, Grid* grid, const Cell* cell, Result* ou
     if (cy < 0 || cx >= self->mWidth || cy >= self->mHeight)
         return;
     self->mSeed = self->mWidth * cy + cx;
-    f32 minX = 3.4028235e38f, maxX = -3.4028235e38f;
-    f32 minY = 3.4028235e38f, maxY = -3.4028235e38f;
+    f32 minX = kMaxFloat, maxX = -kMaxFloat;
+    f32 minY = kMaxFloat, maxY = -kMaxFloat;
     f32 top = 0.0f;
     if (self->mSamples >= 1) {
         f32 x0 = (f32)cx * self->mCellSize + origin.x;
@@ -197,7 +186,7 @@ void ScatterCell(Scatter* self, u32 id, Grid* grid, const Cell* cell, Result* ou
                                 break;
                         if (item == end)
                             item = &k2->mItems[k2->mCount - 1];
-                        f32 angle = self->Rand(0.0f, 6.2831855f);
+                        f32 angle = self->Rand(0.0f, numbers::kTwoPi);
                         s32 type = item->mType;
                         f32 px = x + off.x;
                         f32 py = y + off.y;
@@ -219,7 +208,7 @@ void ScatterCell(Scatter* self, u32 id, Grid* grid, const Cell* cell, Result* ou
                             b->mUsed++;
                         }
                         f32 h = item->mHeight;
-                        top = h - top >= 0.0f ? h : top;
+                        top = Max(h, top);
                     }
                 }
                 x += self->mStep;

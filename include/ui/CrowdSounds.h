@@ -4,6 +4,8 @@
 // is. That these are sounds: they are made from CAUD assets with StartAudioStream and move an AudioSlot. Names are
 // guesses.
 #include "ui/CrowdRenderer.h"
+#include "util/AtOffset.h"
+#include "util/Atomic.h"
 
 struct CrowdSound;
 struct CrowdSounds;
@@ -25,7 +27,7 @@ struct [[gnu::packed]] CrowdSoundOptions {
         s8 mData[1];
     };
 
-    const Variants* GetVariants() const { return (const Variants*)((const u8*)this + mVariants); }
+    const Variants* GetVariants() const { return AtOffset<const Variants>(this, mVariants); }
 
     // puts the sound where it should be now
     void Place(const CharacterInstances* instances, CrowdSound* sound) const;  // 0x710014C734
@@ -87,13 +89,13 @@ struct CrowdSoundRef {
     CrowdSoundRef() : mPtr(nullptr) {}
     [[gnu::always_inline]] explicit CrowdSoundRef(CrowdSound* sound) : mPtr(sound) {
         if (sound)
-            __atomic_add_fetch(&sound->mRefCount, 1, __ATOMIC_SEQ_CST);
+            AddCount(&sound->mRefCount);
     }
     CrowdSoundRef(const CrowdSoundRef&) = delete;
     [[gnu::always_inline]] ~CrowdSoundRef() { Release(); }
 
     [[gnu::always_inline]] void Release() {
-        if (mPtr && __atomic_sub_fetch(&mPtr->mRefCount, 1, __ATOMIC_SEQ_CST) == 0)
+        if (mPtr && DropCount(&mPtr->mRefCount) == 0)
             mPtr->Destroy();  // inline-cold
     }
     [[gnu::always_inline]] void Reset() {
@@ -108,7 +110,7 @@ struct CrowdSoundRef {
         Release();
         mPtr = sound;
         if (sound)
-            __atomic_add_fetch(&sound->mRefCount, 1, __ATOMIC_SEQ_CST);
+            AddCount(&sound->mRefCount);
     }
 
     CrowdSound* mPtr;

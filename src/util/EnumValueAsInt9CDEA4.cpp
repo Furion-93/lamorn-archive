@@ -1,11 +1,7 @@
 // Maps the value of a typed parameter through an enum table and returns the mapped float as an
 // integer (-1 when anything is missing). Names are guesses.
 #include "types.h"
-
-struct OptionalU32 {
-    u32 value;
-    u8 has;
-};
+#include "ui/ScriptEvents.h"
 
 struct EnumMapTable400;
 OptionalU32 FindEnumValue400(const EnumMapTable400* t, u32 value);  // 0x7100427070

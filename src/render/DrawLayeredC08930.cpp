@@ -6,6 +6,7 @@
 // stack argument: its constants were checked against the original's instructions.
 #include "game/AssetRef.h"
 #include "render/DrawCall.h"
+#include "util/Atomic.h"
 
 struct Texture;
 struct TextureAsset {
@@ -31,11 +32,11 @@ struct Overlay {
     bool mIsActive;              // 0x18
 };
 
-extern ENGINE_API u8 gOverlayOnC08930;          // GOT entry 0x7101823D90
-extern ENGINE_API f32 gOverlayStrengthC08930;   // GOT entry 0x7101823D80
-extern ENGINE_API Overlay gOverlayC08930;       // GOT entry 0x7101823D88
+extern ENGINE_API u8 gOverlayOn __asm__("gOverlayOnC08930");  // GOT entry 0x7101823D90
+extern ENGINE_API f32 gOverlayStrength __asm__("gOverlayStrengthC08930");  // GOT entry 0x7101823D80
+extern ENGINE_API Overlay gOverlay __asm__("gOverlayC08930");  // GOT entry 0x7101823D88
 
-struct ObjC08930 {
+struct Obj {
     u8 _00[0x50];
     u8 mModel[0x27A - 0x50];                  // 0x050
     PassMaterial mPasses[4];                  // 0x27A
@@ -57,7 +58,7 @@ void DrawModelWithSlot(void* model, RenderDrawContext* ctx, DrawSetup* setup, u6
     if (mHasTexture && !mTexture) {  // cold
         if (!mAsset.mLocked)  // cold
             return false;  // cold
-        AssetPayload* payload = __atomic_load_n(&mAsset.mObj->mPayload, __ATOMIC_ACQUIRE);  // cold
+        AssetPayload* payload = LoadAcquire(&mAsset.mObj->mPayload);  // cold
         if (!payload || !payload->mObject)  // cold
             return false;  // cold
         mTexture = ((TextureAsset*)mAsset.Get())->mTexture;  // cold
@@ -68,22 +69,22 @@ void DrawModelWithSlot(void* model, RenderDrawContext* ctx, DrawSetup* setup, u6
     return true;  // cold
 }
 
-void DrawOverlayObject(ObjC08930* self, RenderDrawContext* ctx, DrawView* view, DrawSetup* setup, u64 unk)
+void DrawOverlayObject(Obj* self, RenderDrawContext* ctx, DrawView* view, DrawSetup* setup, u64 unk)
     __asm__("_Z17DrawLayeredC08930P9ObjC08930P17RenderDrawContextP10ViewC08930P16DrawParamsC08930m");
 
 // 0x7100C08930
-void DrawOverlayObject(ObjC08930* self, RenderDrawContext* ctx, DrawView* view, DrawSetup* setup, u64 unk) {
-    if (!self->mIsOverlay || !*(volatile u8*)&gOverlayOnC08930) {  // the flag is read only for an overlay
+void DrawOverlayObject(Obj* self, RenderDrawContext* ctx, DrawView* view, DrawSetup* setup, u64 unk) {
+    if (!self->mIsOverlay || !*(volatile u8*)&gOverlayOn) {  // the flag is read only for an overlay
         DrawModel(self->mModel, ctx, setup, unk);
         return;
     }
-    if (!(gOverlayStrengthC08930 > 0.0f) || !gOverlayC08930.mIsActive)  // warm 100
+    if (!(gOverlayStrength > 0.0f) || !gOverlay.mIsActive)  // warm 100
         return;  // warm 100
-    OverlayMaterial* material = gOverlayC08930.mMaterial;  // warm 100
+    OverlayMaterial* material = gOverlay.mMaterial;  // warm 100
     if (!material->mIsLoaded) {  // warm 100
         if (!material->Load())  // cold
             return;  // cold
-        material = gOverlayC08930.mMaterial;  // cold
+        material = gOverlay.mMaterial;  // cold
     }
     ParamBlock* overlayParams = material->mParams;  // warm 100
     if (!overlayParams)  // warm 100
@@ -93,7 +94,7 @@ void DrawOverlayObject(ObjC08930* self, RenderDrawContext* ctx, DrawView* view, 
 
     RenderStateBlock states;  // warm 100
     CopyStates(&states, &ctx->current);  // warm 100
-    states.targetMode = 0xFFFFFFFF;  // warm 100
+    states.targetMode = RenderStateBlock::kAllTargets;  // warm 100
     states.targetCount = 1;  // warm 100
     states.targets[0] = {{2, 0, 6, 7, 0, 1, 7, kDefaultTargetData[0], kDefaultTargetData[1],  // warm 100
                           kDefaultTargetData[2], kDefaultTargetData[3], 0xFFFFFFFF}};  // warm 100

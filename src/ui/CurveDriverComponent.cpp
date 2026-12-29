@@ -12,14 +12,14 @@ u32 CCurveDriverComponent::GetType() const {
 // looks for the timer on the own entity
 [[gnu::always_inline]] inline bool CCurveDriverComponent::FindTimer(StateContext* ctx) {
     mTimer = FindSibling(mEntity, kTypeLoopTimer);
-    if (mTimer != 0xFFFFFFFF)
+    if (mTimer != kNullHandle)
         return true;
     ActivateLater(EntitiesOf(ctx), this, nullptr);  // cold
     return false;  // cold
 }
 
 [[gnu::always_inline]] inline CLoopTimerComponent* CCurveDriverComponent::GetTimer(StateContext* ctx) const {
-    if (mTimer == 0xFFFFFFFF)
+    if (mTimer == kNullHandle)
         return nullptr;
     return (CLoopTimerComponent*)FindTypedEntityOnce((EntityWorld*)ctx, mTimer, kTypeLoopTimer);
 }

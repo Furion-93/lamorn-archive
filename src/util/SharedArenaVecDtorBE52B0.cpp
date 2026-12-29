@@ -4,6 +4,7 @@
 // M: the original lays the Free tail call out before the release loop (here after it); the weights
 // (warm 400 / 800) give the original registers.
 #include "shapes/ReserveSharedArena.h"
+#include "util/Atomic.h"
 
 void SharedArenaVecDtor(u8* self) __asm__("Fn_7100BE52B0");
 // 0x7100BE52B0
@@ -13,7 +14,7 @@ void SharedArenaVecDtor(u8* self) { // hot
     if (s32 n = v->count) {
 #pragma clang loop unroll(disable)
         for (TSharedPtr<u8>*p = data, *end = data + n; p != end; ++p) {  // warm 400
-            if (__atomic_sub_fetch(&p->mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // warm 400
+            if (DropCount(&p->mOwner->mRefCount) <= 0)  // warm 400
                 p->mOwner->Destroy();  // warm 400
         }
         data = v->data;  // warm 400

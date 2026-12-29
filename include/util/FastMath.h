@@ -24,6 +24,8 @@ static inline f32 FastSqrt(f32 x) {
     return 0.0f;  // cold
 }
 
+f32 FastSqrtOutOfLine(f32 x);  // 0x710060AC90, FastSqrt as a call
+
 // 1 / x (frecpe + two Newton steps with frecps)
 static inline f32 FastRecip(f32 x) {
     float32x2_t v = vset_lane_f32(x, vdup_n_f32(1.0f), 0);
@@ -31,6 +33,19 @@ static inline f32 FastRecip(f32 x) {
     e = vmul_f32(e, vrecps_f32(e, v));
     e = vmul_f32(e, vrecps_f32(e, v));
     return vget_lane_f32(e, 0);
+}
+
+// the processor's estimate of 1 / x
+static inline f32 RoughRecip(f32 x) { return vget_lane_f32(vrecpe_f32(vset_lane_f32(x, vdup_n_f32(1.0f), 0)), 0); }
+
+// sqrt(x) as x / sqrt(x) with one Newton step, 0 for x <= 0
+static inline f32 RoughSqrt(f32 x) {
+    float32x2_t v = vset_lane_f32(x, vdup_n_f32(1.0f), 0);
+    float32x2_t e = vrsqrte_f32(v);
+    uint32x2_t isZero = vclez_f32(v);
+    e = vmul_f32(e, vrsqrts_f32(v, vmul_f32(e, e)));
+    e = vreinterpret_f32_u32(vbic_u32(vreinterpret_u32_f32(e), isZero));
+    return x * vget_lane_f32(e, 0);
 }
 
 // x, y, z divided by their length, and 0; without a test for length 0

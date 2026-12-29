@@ -7,6 +7,7 @@
 #include "ui/SpriteRenderer.h"
 #include "util/HeapFreeSel.h"
 #include "util/String.h"
+#include "util/VirtualSlots.h"
 
 static constexpr u32 kTypeCharacter = 0xF8771358;
 
@@ -44,31 +45,7 @@ OFFSET_ASSERT(SkinnedNode, mPosition, 0x168);
 OFFSET_ASSERT(SkinnedNode, mMaterial, 0x178);
 
 // something that an animation starts, for example particles
-struct Effect {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
-    virtual void V18();
-    virtual void V20();
-    virtual void V28();
-    virtual void V30();
-    virtual void V38();
-    virtual void V40();
-    virtual void V48();
-    virtual void V50();
-    virtual void V58();
-    virtual void V60();
-    virtual void V68();
-    virtual void V70();
-    virtual void V78();
-    virtual void V80();
-    virtual void V88();
-    virtual void V90();
-    virtual void V98();
-    virtual void VA0();
-    virtual void VA8();
-    virtual void VB0();
-    virtual void VB8();
+struct Effect : VirtualSlots<24> {
     virtual void Stop(u32 how);  // +0xC0
     virtual void VC8();
     virtual void VD0();
@@ -158,8 +135,10 @@ struct PlaceTransform {
 };
 SIZE_ASSERT(PlaceTransform, 0x28);
 
-// where the pose of a character keeps a value, given as a u32, 0xFFFFFFFF: nowhere
+// where the pose of a character keeps a value, given as a u32
 struct PoseValue {
+    static constexpr u32 kNowhere = 0xFFFFFFFF;  // it does not have it
+
     enum Kind : u32 {
         kAnimated = 0,
         kJoint = 2,   // its transform
@@ -307,13 +286,8 @@ struct CharacterAsset {
         u32 mUnk00;
         const Variant* mData[1];  // 0x04
     };
-    struct Clip {
-        virtual void V00();
-        virtual void V08();
-        virtual void V10();
-        virtual void V18();
-        virtual void V20();
-        virtual f32 GetDuration(const AnimatedCharacter* character, void* a2) const;  // +0x28, in frames
+    struct Clip : VirtualSlots<5> {
+        virtual f32 GetDuration(const AnimatedCharacter* character, void* unk) const;  // +0x28, in frames
         virtual void V30();
         virtual void V38();
         virtual void V40();
@@ -324,7 +298,7 @@ struct CharacterAsset {
         virtual void V68();
         virtual f32 GetSpeed(AnimatedCharacter* character);  // +0x70, for each frame
         // +0x78, how far all of it moves the root, returns Pose::RootFlags
-        virtual u32 GetRootMotion(ClipMotion* out, AnimatedCharacter* character, const void* a2);
+        virtual u32 GetRootMotion(ClipMotion* out, AnimatedCharacter* character, const void* unk);
 
         u8 _08[0x11 - 0x08];
         u8 mKind[2];  // 0x11, a u16
@@ -574,10 +548,7 @@ struct AnimatedCharacter {
         GameQueries* mQueries;  // 0x48, the character owns them
     };
 
-    struct PoseListener {
-        virtual void V00();
-        virtual void V08();
-        virtual void V10();
+    struct PoseListener : VirtualSlots<3> {
         virtual void OnPose(AnimatedCharacter* character);  // +0x18
         virtual void V20();
         virtual void V28();
@@ -624,12 +595,16 @@ struct AnimatedCharacter {
             kMakeJoints = 1 << 6,
             kMakeMatrices = 1 << 7,
             kTellListeners = 1 << 8,
+            kUnk9 = 1 << 9,
             kCollectIds = 1 << 10,
+
+            kAfterAnimations = 0x1F << 1,             // when the animations change
+            kAfterMatrices = kTellListeners | kUnk9,  // when the matrices have been made
         };
 
         u8 _00[4];
         u32 mFlags;      // 0x04, Flags
-        u32 mNextFlags;  // 0x08, 0x300 of them are added when the matrices are ready
+        u32 mNextFlags;  // 0x08, the ones that a step may add to mFlags
         u8 _0C[4];
         // a bit for each of the blocks from the animations
         u64 mSetBlocks;     // 0x10, has values
@@ -716,7 +691,7 @@ inline SkinnedNode* AnimatedCharacter::GetMainNode() {
 // the character as one of the things that ImageRenderer::GetUnkF8 returns, vtable 0x71017F8B58; see ModelNodes
 struct CharacterNodes : HeapObject {
     bool IsAnyDrawn();                                   // +0x10, 0x710114EDA8
-    bool HasUnk18(u32 a1);                               // +0x18, 0x710114EE14, asks the nodes
+    bool HasUnk18(u32 unk);                              // +0x18, 0x710114EE14, asks the nodes
     const void* FindParam(const u64* name, bool unk28);  // +0x20, 0x7100047BFC, see ModelNode
     // sets it on the nodes whose model knows it
     void SetParam(const MaterialParam& param);  // +0x28, 0x7100058000

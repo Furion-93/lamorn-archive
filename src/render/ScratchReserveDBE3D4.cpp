@@ -2,16 +2,17 @@
 // buffer stays in the arena. Names are guesses.
 #include "render/ScratchRefList.h"
 
-void ScratchAllocOutDBE4E0(ScratchArena* arena, void** out, u64 size);  // 0x7100DBE4E0
+void ScratchAllocOut(ScratchArena* arena, void** out, u64 size)
+    __asm__("_Z21ScratchAllocOutDBE4E0P12ScratchArenaPPvm");  // 0x7100DBE4E0
 
 // ReserveElements (util/VectorInsert.h) with the new buffer kept in the out variable of the
 // allocation, which is read again after the moves
 // 0x7100DBE3D4
-void ReserveEntriesDBE3D4(ScratchRefVector* vec, u64 capacity) {  // hot
+void ReserveEntries(ScratchRefVector* vec, u64 capacity) {  // hot
     if (capacity <= (u64)(s64)vec->mCapacity)
         return;
     ScratchRefEntry* data;
-    ScratchAllocOutDBE4E0(vec->mArena, (void**)&data, capacity * sizeof(ScratchRefEntry));
+    ScratchAllocOut(vec->mArena, (void**)&data, capacity * sizeof(ScratchRefEntry));
     if (vec->mCount != 0) {
         ScratchRefEntry* from = vec->mData;
         ScratchRefEntry* end = from + vec->mCount;

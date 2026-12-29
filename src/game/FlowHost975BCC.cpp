@@ -4,14 +4,13 @@
 // Status M: equiv no difference at 84 % / 83 % (65 inputs); 14 of 16 mutations caught. The spin lock
 // blocks and a few base registers differ.
 #include "game/GameFlowInput.h"
+#include "main/FrameRate.h"
 #include "util/Heap.h"
 #include "util/PlacementNew.h"
 #include "util/SharedHandle.h"
 #include "util/SharedPtr.h"
+#include "util/SpinWait.h"
 #include "world/RoomManager.h"
-
-struct FrameTiming;
-void WaitForLock(FrameTiming* timing);  // 0x7100057E44
 
 extern "C" NOCAPTURE void* memset(void* to, int value, size_t size);
 extern const char kNoTag[] __asm__("g_71013B3A56");  // 0x71013B3A56, "NA(0)"
@@ -264,7 +263,7 @@ void ConstructGameWorld(GameWorld* self, s32 kind, const WorldId* id, const TSha
     gAudioStreamSeed = 0;
 
     {
-        GameFlowInput input = MakeGameFlowInput(kFrameStepTimes[gFrameRateMode == 0], 0, nullptr);
+        GameFlowInput input = MakeGameFlowInput(kFrameStepTimes[gFrameRateMode == k30Fps], 0, nullptr);
         new (&self->mInputs[self->mInputCount]) GameFlowInput(input);
         self->mInputCount++;
     }

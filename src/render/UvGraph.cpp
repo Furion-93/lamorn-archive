@@ -1,16 +1,13 @@
 // The graph of functions that moves the texture coordinates of a model, see render/UvGraph.h. Names are guesses.
 // The functions with status M behave as the original: equiv EQUAL with 100 %, GraphUvs::SetAsset on the hand-made
 // states tools/synth/GraphUvsSetAsset.py (94 %, --real --no-step-in).
+#include "math/MinMax.h"
 #include "render/UvGraph.h"
 
+#include "math/CMath.h"
 #include "memory/Alloc.h"
+#include "util/Bytes.h"
 #include "util/PlacementNew.h"
-
-extern "C" {
-f32 sinf(f32);
-f32 cosf(f32);
-}
-void CopyMemory(void* dst, const void* src, size_t size);  // 0x7100022260
 
 // --- the values
 
@@ -138,7 +135,7 @@ void StepUvBlendedSample(u32 argument, UvGraph* graph, f64 unused) {
     f32 last = (f32)loop->mLength;
     f32 before = __builtin_floorf(time);
     f32 after = before + 1.0f;
-    after = after - last >= 0.0f ? last : after;
+    after = Min(after, last);
     f32 part = time - before;
     f32 rest = 1.0f - part;
     *graph->GetWords<f32>(lookup->mResult) = values[(s32)before] * rest + part * values[(s32)after];

@@ -1,11 +1,9 @@
 // Callees of the InitRenderer steps (src/main/RendererInit.cpp). Names are guesses.
+#include "memory/Alloc.h"
 #include "render/RenderDevice.h"
+#include "util/Atomic.h"
+#include "util/PlacementNew.h"
 #include "util/String.h"
-
-inline void* operator new(size_t, void* where) noexcept {
-    return where;
-}
-void* operator new(size_t size, const char* tag, void* heap);  // 0x710001B840
 
 // --- StartRenderBase ---
 struct RenderPool;
@@ -54,7 +52,7 @@ RenderDeviceSetup::RenderDeviceSetup() {
 // 0x7100911418: empty string, dropping the buffer (String::Clear, include/util/String.h)
 [[gnu::noinline]] void ResetString(String* str) {  // hot
     if (StringBuffer* buffer = str->mBuffer) {
-        if (__atomic_sub_fetch(&buffer->refCount, 1, __ATOMIC_SEQ_CST) == 0)  // cold
+        if (DropCount(&buffer->refCount) == 0)  // cold
             Free(str->mBuffer);  // cold
     }
     str->mLength = 0;

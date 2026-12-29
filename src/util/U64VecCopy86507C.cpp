@@ -16,7 +16,7 @@ void CopyU64Vec(HeapArray<u64>* self, const HeapArray<u64>& o) {  // hot
             return;
     u64* data;
     if (cap)
-        data = (u64*)operator new[]((s64)cap * sizeof(u64), "NA(0)", nullptr);
+        data = (u64*)HeapAllocArray((s64)cap * sizeof(u64));
     else
         data = nullptr;  // cold
     self->mData = data;

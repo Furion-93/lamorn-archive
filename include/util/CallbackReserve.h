@@ -4,12 +4,7 @@
 #include "memory/Alloc.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
-
-void Free(void* ptr);  // 0x7100002A38
-
-inline void* operator new(size_t, void* ptr) noexcept {
-    return ptr;
-}
+#include "util/PlacementNew.h"
 
 struct CallbackData {
     u64 mUnk08;
@@ -48,7 +43,7 @@ template <bool CheckZero>
     if (CheckZero && count * sizeof(InlineCallback) == 0)
         data = nullptr;
     else
-        data = (InlineCallback*)operator new[](count * sizeof(InlineCallback), "NA(0)", nullptr);
+        data = (InlineCallback*)HeapAllocArray(count * sizeof(InlineCallback));
     InlineCallback* src = a->mData;
     if (a->mCount != 0) {
         InlineCallback* end = src + a->mCount;
@@ -70,7 +65,7 @@ template <bool CheckZero>
     if (CheckZero && count * sizeof(InlineCallback) == 0)
         data = nullptr;
     else
-        data = (InlineCallback*)operator new[](count * sizeof(InlineCallback), "NA(0)", nullptr);
+        data = (InlineCallback*)HeapAllocArray(count * sizeof(InlineCallback));
     InlineCallback* src = a->mData;
     if (a->mCount != 0) {
         InlineCallback* end = src + a->mCount;  // cold
@@ -91,7 +86,7 @@ template <bool CheckZero>
     if (count * sizeof(InlineCallback) == 0)  // count 90000
         data = nullptr;  // cold
     else  // count 90000
-        data = (InlineCallback*)operator new[](count * sizeof(InlineCallback), "NA(0)", nullptr);  // count 90000
+        data = (InlineCallback*)HeapAllocArray(count * sizeof(InlineCallback));  // count 90000
     InlineCallback* src = a->mData;  // count 90000
     if (a->mCount != 0) {  // count 90000
         InlineCallback* end = src + a->mCount;  // count 5
@@ -104,6 +99,33 @@ template <bool CheckZero>
     Free(src);  // count 90000
     a->mData = data;  // count 90000
     a->mCapacity = count;  // count 90000
+}
+
+// The same where a request for no bytes was seen more often than elements to move. Callers are [[gnu::cold]] and carry
+// `// hot 1000`.
+[[gnu::always_inline]] inline void ReserveNoneFirstCallbacks(CallbackArray* a, u64 count) {
+    if ((u64)a->mCapacity >= count)
+        return;
+    InlineCallback* data;  // count 1000
+    data = count * sizeof(InlineCallback) == 0 ? nullptr  // count 300
+        : (InlineCallback*)HeapAllocArray(count * sizeof(InlineCallback));  // count 700
+    InlineCallback* src = a->mData;  // count 1000
+    if (a->mCount != 0) {  // count 1000
+        InlineCallback* end = src + a->mCount;  // count 10
+        InlineCallback* dst = data;  // count 10
+#pragma nounroll
+        do {  // count 30
+            new (dst) InlineCallback(*src, Unlinked());  // count 30
+            if (dst->mFunc)  // count 30
+                dst->mSelf = dst;  // cold
+            ++src;  // count 30
+            ++dst;  // count 30
+        } while (src != end);  // count 30
+        src = a->mData;  // count 10
+    }  // count 10
+    Free(src);  // count 1000
+    a->mData = data;  // count 1000
+    a->mCapacity = count;  // count 1000
 }
 
 // Appends a callback; the array nearly never holds elements when it has to grow. Reserve: the
@@ -123,7 +145,7 @@ template <void (*Reserve)(CallbackArray*, u64)>
         if (cap * sizeof(InlineCallback) == 0) {  // count 50000
             data = nullptr;  // cold
         } else {  // count 50000
-            data = (InlineCallback*)operator new[](cap * sizeof(InlineCallback), "NA(0)", nullptr);  // count 50000
+            data = (InlineCallback*)HeapAllocArray(cap * sizeof(InlineCallback));  // count 50000
             count = a->mCount;  // count 50000
             wide = count;  // count 50000
         }
@@ -174,7 +196,7 @@ template <void (*Reserve)(CallbackArray*, u64)>
         if (cap * sizeof(InlineCallback) == 0) {  // count 50000
             data = nullptr;  // cold
         } else {  // count 50000
-            data = (InlineCallback*)operator new[](cap * sizeof(InlineCallback), "NA(0)", nullptr);  // count 50000
+            data = (InlineCallback*)HeapAllocArray(cap * sizeof(InlineCallback));  // count 50000
             count = a->mCount;  // count 50000
             wide = count;  // count 50000
         }
@@ -225,7 +247,7 @@ template <void (*Reserve)(CallbackArray*, u64)>
         if (cap * sizeof(InlineCallback) == 0) {  // count 50000
             data = nullptr;  // cold
         } else {  // count 50000
-            data = (InlineCallback*)operator new[](cap * sizeof(InlineCallback), "NA(0)", nullptr);  // count 50000
+            data = (InlineCallback*)HeapAllocArray(cap * sizeof(InlineCallback));  // count 50000
             count = a->mCount;  // count 50000
             wide = count;  // count 50000
         }  // count 50000
@@ -276,7 +298,7 @@ template <void (*Reserve)(CallbackArray*, u64)>
         if (cap * sizeof(InlineCallback) == 0) {  // count 50000
             data = nullptr;  // count 60
         } else {  // count 50000
-            data = (InlineCallback*)operator new[](cap * sizeof(InlineCallback), "NA(0)", nullptr);  // count 49940
+            data = (InlineCallback*)HeapAllocArray(cap * sizeof(InlineCallback));  // count 49940
             count = a->mCount;  // count 49940
             wide = count;  // count 49940
         }  // count 49940
@@ -327,7 +349,7 @@ template <void (*Reserve)(CallbackArray*, u64)>
         if (cap * sizeof(InlineCallback) == 0) {  // count 50000
             data = nullptr;  // count 60
         } else {  // count 50000
-            data = (InlineCallback*)operator new[](cap * sizeof(InlineCallback), "NA(0)", nullptr);  // count 49940
+            data = (InlineCallback*)HeapAllocArray(cap * sizeof(InlineCallback));  // count 49940
             count = a->mCount;  // count 49940
             wide = count;  // count 49940
         }  // count 49940
@@ -378,7 +400,7 @@ template <void (*Reserve)(CallbackArray*, u64)>
         if (cap * sizeof(InlineCallback) == 0) {  // count 50000
             data = nullptr;  // count 300
         } else {  // count 50000
-            data = (InlineCallback*)operator new[](cap * sizeof(InlineCallback), "NA(0)", nullptr);  // count 49200
+            data = (InlineCallback*)HeapAllocArray(cap * sizeof(InlineCallback));  // count 49200
             count = a->mCount;  // count 49200
             wide = count;  // count 49200
         }

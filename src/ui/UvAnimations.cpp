@@ -1,4 +1,5 @@
 // The two animations of models with moving texture coordinates, see ui/UvAnimations.h. Names are guesses.
+#include "render/ModelEffect.h"
 #include "ui/UvAnimations.h"
 
 #include "ui/CharacterRenderer.h"
@@ -133,7 +134,7 @@ void UvPhase::CopyTo(ModelAnimation* copy) {
 
 // 0x710114F59C
 u32 UvPhase::GetValueKind() {
-    return 0x50565541;  // 'AUVP'
+    return kPhase;
 }
 
 // 0x7100C8420C
@@ -148,5 +149,5 @@ void UvRate::CopyTo(ModelAnimation* copy) {
 
 // 0x710114F42C
 u32 UvRate::GetValueKind() {
-    return 0x52565541;  // 'AUVR'
+    return kRate;
 }

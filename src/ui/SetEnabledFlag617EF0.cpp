@@ -1,5 +1,6 @@
 // Component 0x98694074: gives it an on/off value. Its state is the value or the opposite, depending on its mode; a
 // change is applied unless it is locked. Names are guesses.
+#include "game/ComponentState.h"
 #include "types.h"
 
 struct StateContext;
@@ -46,7 +47,7 @@ void SetValue(SwitchComponent* self, StateContext* ctx, bool value) {  // hot
         return;                                   // cold
     if (self->mLocked)                            // cold
         return;                                   // cold
-    bool active = (self->mFlags & 0xF8) == 0xD8;  // cold
+    bool active = IsActiveState(self->mFlags);  // cold
     bool on = state && active;                    // cold
     ApplyState(self, ctx, on, true);              // cold
 }

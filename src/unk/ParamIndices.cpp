@@ -23,9 +23,9 @@ bool ParamIndices::LoadB18898() {
     const ParamSet& p = *mParams;
     bool ok0 = Found(mValues[2], p, kTypeAnimatedModel);
     bool ok1 = Found(mValues[3], p, kTypeDamageParts);
-    bool ok2 = Found(mValues[3], p, 0x87CF06DF);
+    bool ok2 = Found(mValues[3], p, kTypeAim);
     bool ok3 = Found(mValues[4], p, kTypeTargeting);
-    bool ok4 = Found(mValues[5], p, 0x8BB84EB1);
+    bool ok4 = Found(mValues[5], p, kTypeTurn);
     bool ok5 = Found(mValues[6], p, kTypeMoveState);
     bool ok6 = Found(mValues[7], p, 0xDE991E1E);
     bool ok7 = Found(mValues[8], p, kTypeHealthHolder);
@@ -39,10 +39,10 @@ void ParamIndices::Load78CFC8() {  // hot
     mValues[1] = (s32)p.Lookup(kTypeCharacterPhysics);
     mValues[0] = (s32)p.Lookup(kTypeMoveState);
     mValues[2] = (s32)p.Lookup(0xD36B0797);
-    mValues[3] = (s32)p.Lookup(0x3449A5DF);
+    mValues[3] = (s32)p.Lookup(kTypeLiquidContact);
     mValues[4] = (s32)p.Lookup(kTypeMovement);
-    mValues[5] = (s32)p.Lookup(0xC8308724);
-    mValues[6] = (s32)p.Lookup(0x2D0F036C);
+    mValues[5] = (s32)p.Lookup(kTypeSurfaceAttacher);
+    mValues[6] = (s32)p.Lookup(kTypeSurfaceAttachment);
     mValues[8] = (s32)p.Lookup(kTypeLife);
     mValues[7] = (s32)p.Lookup(kTypeDamage);
     mValues[9] = (s32)p.Lookup(0x01B1EBDD);
@@ -54,14 +54,14 @@ bool ParamIndices::LoadB2D9E4() {
     const ParamSet& p = *mParams;
     bool ok0 = Found(mValues[0], p, kTypeAnimatedModel);
     bool ok1 = Found(mValues[1], p, kTypeTargeting);
-    bool ok2 = Found(mValues[2], p, 0x949E5BBE);
-    bool ok3 = Found(mValues[3], p, 0x8BB84EB1);
+    bool ok2 = Found(mValues[2], p, kTypeDeployAction);
+    bool ok3 = Found(mValues[3], p, kTypeTurn);
     bool ok4 = Found(mValues[5], p, kTypePhysics);
     bool ok5 = Found(mValues[4], p, kTypeNavigation);
     bool ok6 = Found(mValues[6], p, kTypeMoveState);
     bool ok7 = Found(mValues[7], p, kTypeMovement);
     bool ok8 = Found(mValues[8], p, kTypeCharacterPhysics);
     bool ok9 = Found(mValues[9], p, 0x71A1C997);
-    bool ok10 = Found(mValues[10], p, 0xB1A9ECED);
+    bool ok10 = Found(mValues[10], p, kTypeSight);
     return ok0 && ok1 && ok2 && ok3 && ok4 && ok5 && ok6 && ok7 && ok8 && ok9 && ok10;
 }

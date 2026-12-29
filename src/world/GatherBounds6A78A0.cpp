@@ -3,8 +3,11 @@
 // merged into an axis-aligned box, and bit 2 of its flags (+0x54) as bit 0 of *flags. Names are guesses.
 #include <arm_neon.h>
 
+#include "math/BoxSimd.h"
+#include "math/MinMax.h"
 #include "math/Types.h"
 #include "util/Bytes.h"
+#include "util/VirtualSlots.h"
 
 struct Box {
     Vec3 mMin;  // 0x0
@@ -17,20 +20,11 @@ struct Box {
         f32 dx = mMax.x - mMin.x;
         f32 dy = mMax.y - mMin.y;
         f32 dz = mMax.z - mMin.z;
-        f32 m = dx - dy >= 0.0f ? dy : dx;
-        m = m - dz >= 0.0f ? dz : m;
+        f32 m = Min(dx, dy);
+        m = Min(m, dz);
         return !(m < 0.0f);
     }
 };
-
-static inline float32x4_t Load(const Vec3* v) {
-    return vcombine_f32(vld1_f32(&v->x), vcreate_f32(*(const u32*)&v->z));
-}
-
-static inline void Store(Vec3* v, float32x4_t q) {
-    vst1_f32(&v->x, vget_low_f32(q));
-    vst1q_lane_f32(&v->z, q, 2);
-}
 
 inline void Box::Extend(const Vec3* p) {
     float32x4_t max = Load(&mMax);
@@ -46,12 +40,7 @@ inline void Box::Extend(const Box* box) {
     Extend(&box->mMax);
 }
 
-struct Provider {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
+struct Provider : VirtualSlots<5> {
     virtual const void* GetData();  // 0x28
 };
 

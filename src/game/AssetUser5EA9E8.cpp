@@ -6,18 +6,13 @@
 // M: equiv REAL-EQUAL on tools/synth/AssetUser5EA9E8.py (--real --no-step-in, helpers run natively, see
 // there), 79 % covered: the rest is the spin lock's back-off and the dead first handle.
 #include "game/AssetAcquire.h"
+#include "game/AssetRefValue.h"
 #include "game/AssetUserBase.h"
+#include "util/Atomic.h"
 #include "util/Bytes.h"
 #include "util/VectorInsert.h"  // placement new
-
-struct AssetRefWithValue {
-    AssetRef mRef;  // 0x00
-    u64 mValue;     // 0x10
-};
-
-struct AssetTaskPayload {
-    u64 v[4];
-};
+#include "util/OwnedObject.h"
+#include "util/VirtualSlots.h"
 
 void ConstructAssetTask(void* self, s32 kind, const AssetRefWithValue& asset, const AssetTaskPayload& payload)
     __asm__("_ZN9AssetTaskC2EiRK17AssetRefWithValueRK16AssetTaskPayload");  // 0x710032648C
@@ -76,12 +71,8 @@ struct Payload {
     s32 mUnk1C;
 };
 
-class AssetMaker {
+class AssetMaker : public VirtualSlots<4> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
     virtual AssetRef Make(const Key* key);  // +0x20
 };
 
@@ -223,7 +214,7 @@ void InitAssetUser(AssetUser* self, Owner* owner, u32 kind, Desc* desc, Resource
         if (!data) {
             AssetObject* asset = mine->mRef.mObj;
             AssetPayload* loaded;
-            if (mine->mRef.mLocked && (loaded = __atomic_load_n(&asset->mPayload, __ATOMIC_ACQUIRE)) &&
+            if (mine->mRef.mLocked && (loaded = LoadAcquire(&asset->mPayload)) &&
                 loaded->mObject) {
                 data = ((AssetData*)mine->mRef.Get())->mData;
                 mine->mValue = (u64)data;
@@ -259,7 +250,7 @@ void InitAssetUser(AssetUser* self, Owner* owner, u32 kind, Desc* desc, Resource
             }
             self->mIsTaskMade = true;
             if (made)
-                (**(void (***)(void*))task)(task);  // its destructor
+                ((OwnedObject*)task)->Destroy();
         }
     }
     if (self->mIsActive) {

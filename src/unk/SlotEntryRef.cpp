@@ -1,5 +1,6 @@
 // A registered slot entry: removes itself from its slot table (SlotEntryRemove.cpp), then drops the
 // owner reference. Names are guesses.
+#include "util/Atomic.h"
 #include "util/RefCounted.h"
 
 struct EntrySlot;
@@ -18,6 +19,6 @@ void ReleaseSlotEntryRef(SlotEntryRef* r);  // 0x71001DD0B4
 void ReleaseSlotEntryRef(SlotEntryRef* r) {
     if (r->mSlots)
         RemoveSlotEntry(r->mSlots, r->mId, r->mSlot);
-    if (__atomic_sub_fetch(&r->mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    if (DropCount(&r->mOwner->mRefCount) <= 0)
         r->mOwner->Destroy();  // cold
 }

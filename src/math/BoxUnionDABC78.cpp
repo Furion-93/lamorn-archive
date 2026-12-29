@@ -2,6 +2,7 @@
 // min and max corner, each like Box::Extend (BoxExtend5DA860.cpp). Names are guesses.
 #include <arm_neon.h>
 
+#include "math/BoxSimd.h"
 #include "math/Types.h"
 
 struct Box {
@@ -11,15 +12,6 @@ struct Box {
     void Extend(const Vec3* p);
     void Extend(const Box* box) __asm__("_ZN9BoxDABC786ExtendEPKS_");  // 0x7100DABC78
 };
-
-static inline float32x4_t Load(const Vec3* v) {
-    return vcombine_f32(vld1_f32(&v->x), vcreate_f32(*(const u32*)&v->z));
-}
-
-static inline void Store(Vec3* v, float32x4_t q) {
-    vst1_f32(&v->x, vget_low_f32(q));
-    vst1q_lane_f32(&v->z, q, 2);
-}
 
 inline void Box::Extend(const Vec3* p) {
     float32x4_t max = Load(&mMax);

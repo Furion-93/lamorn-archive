@@ -2,8 +2,7 @@
 // cast Fn_710090E92C). Names are guesses.
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
-
-extern const u32 kParamDefault;  // 0x71013CE3C0, returned for a missing name
+#include "game/ParamDefault.h"
 
 EntityBase* CastCFC535BC(EntityBase* e) __asm__("Fn_710090E92C");  // 0x710090E92C
 

@@ -1,17 +1,18 @@
 // How the health component takes damage: the modifiers may change it, the health takes what is left, and everybody who
 // wants to know is told.
+#include "game/ComponentState.h"
+#include "game/EntityWorld.h"
 #include "game/HealthComponent.h"
 
 // by the answer of the modifier that has changed the damage
 extern const s32 kModifierOutcomes[3] __asm__("g_71013D1F80");  // 0x71013D1F80
 
-void Fn_710026EB80(EntityWorld* world, const DamageInfo& info,
-                   HealthResult* result) __asm__("Fn_710026EB80");  // 0x710026EB80, for entities with two of the flags
+// 0x710026EB80, tells the player about a hit; does nothing for entities without two of the flags
+void ShowHit(EntityWorld* world, const DamageInfo& info, HealthResult* result) __asm__("Fn_710026EB80");
 void DamageOverTime_Restart(DamageOverTime* self,
                             const DamageInfo::OptionalOverTime& damage) __asm__("Fn_7100BD20FC");  // 0x7100BD20FC
 
 struct EntityTable;
-EntityBase* FindAliveEntity31DF70(EntityTable* table, u64 handle);    // 0x710031DF70, FindAliveEntity
 const EnumRef& GetNoRef() __asm__("Fn_71001CFE90");                   // 0x71001CFE90
 extern const DamageAmounts kNoDamageAmounts __asm__("g_71013D1F8C");  // 0x71013D1F8C
 
@@ -20,7 +21,7 @@ extern const DamageAmounts kNoDamageAmounts __asm__("g_71013D1F8C");  // 0x71013
     if (handle == kNullHandle)
         return nullptr;
     EntityBase* entity = world->mEntries[SlotOf(handle)].mEntity;
-    if (!entity || entity->mHandle != handle || (entity->mFlags & 0xFE) != 0xDA)
+    if (!entity || entity->mHandle != handle || !IsAliveAndActive(entity))
         return nullptr;
     return (DamageModifier*)entity;
 }
@@ -105,12 +106,12 @@ void CHealthComponent::TakeDamage(EntityWorld* world, const DamageSource& source
     if (isChanged || outcome == HealthResult::kHurt ||
         (outcome >= HealthResult::kEmptiesShield && outcome <= HealthResult::kUnk6)) {
         if (DamageWatcher* watcher =
-                CastToDamageWatcher(FindAliveEntity31DF70(EntitiesOf(world), mWatcher)))
+                CastToDamageWatcher(FindAliveEntity(EntitiesOf(world), mWatcher)))
             watcher->OnDamage(world, left, left.mSourceComponent);
         if (isChanged && by)
             by->OnDamage(world, source, info, result);
     }
-    Fn_710026EB80(world, info, result);
+    ShowHit(world, info, result);
     AddRecent(world, info, result, {kNullHandle});
     TellListeners(world, {source.mComponent}, info, result);
 }
@@ -152,8 +153,8 @@ void CHealthComponent::TakeDamage(EntityWorld* world, const DamageSource& source
 [[gnu::noinline]] bool CHealthComponent::TakesOverTime(EntityWorld* world, const DamageKind& kind) {
 #pragma nounroll
     for (u32 handle : mModifiers) {
-        DamageModifier* modifier = (DamageModifier*)FindAliveEntity31DF70(EntitiesOf(world), handle);
-        if (!modifier || (modifier->mFlags & 0xF8) != 0xD8)
+        DamageModifier* modifier = (DamageModifier*)FindAliveEntity(EntitiesOf(world), handle);
+        if (!modifier || !IsActiveState(modifier->mFlags))
             continue;
         if (modifier->TakesOverTime(world, kind))
             return true;  // cold

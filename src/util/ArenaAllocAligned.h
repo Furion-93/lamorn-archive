@@ -29,9 +29,9 @@ struct ArenaAllocCursor {
             c->first = *out;  // warm
             return;  // warm
         }
-        p = operator new[](size, "NA(0)", nullptr);
+        p = HeapAllocArray(size);
     } else if (size) {
-        p = operator new[](size, "NA(0)", nullptr);
+        p = HeapAllocArray(size);
     } else {
         p = nullptr;  // cold
     }

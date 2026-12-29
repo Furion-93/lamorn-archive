@@ -1,10 +1,11 @@
 // Playing a layer of an AudioSlot: looped and timed layers become timers, the others events in the
 // slot's queue. Names are guesses.
+#include "audio/OutputModeGain.h"
 #include "audio/SlotVoice.h"
+#include "memory/Alloc.h"
 #include "util/NameHash.h"
 #include "util/TaggedAlloc.h"
 
-extern f32 gSpeedOfSound;              // 0x7101826998
 extern const f32 kMaxSoundDelay;       // 0x71013BE800, 1 / 15
 
 using SlotTimerVector = SlotSmallVector<SlotEvent, 4>;
@@ -19,7 +20,7 @@ static inline void GrowEvents(SlotEventQueue& queue) {
     if (count != queue.mCapacity || count < 1)
         return;
     s64 capacity = (s64)count * 2;
-    SlotEvent* data = (SlotEvent*)AllocTagged(capacity * sizeof(SlotEvent), 2, 1, 8, "NA(0)", "uint8");
+    SlotEvent* data = (SlotEvent*)AllocArray(capacity * sizeof(SlotEvent));
     for (s64 i = 0; i != count; i++) {
         u64 at = i + queue.mHead;  // cold
         data[i] = queue.mData[at - (at >= (u64)(s64)queue.mCapacity ? queue.mCapacity : 0)];  // cold
@@ -37,7 +38,7 @@ bool PlaySlotLayer(AudioSlot* slot, s32 index, f32 value, f32 time) {
     AudioSlot::Layer* layer = &slot->mOwner->mLayers[index];
     if (layer->mWeight <= time)
         return false;
-    if (slot->mFlags58 & 0x100) {
+    if (slot->mPlayFlags & AudioSlot::kForListeners) {
         u32 id = layer->mListenerId;
         if (id != kNoNameHash) {
             SlotValueArray& ids = slot->mValues;
@@ -52,19 +53,19 @@ bool PlaySlotLayer(AudioSlot* slot, s32 index, f32 value, f32 time) {
         }
     }
     SlotEvent e = {index, value, 0.0f, 0.0f};
-    if (slot->mFlags58 & 0x1000) {
+    if (slot->mPlayFlags & AudioSlot::kDelayed) {
         f32 delay = slot->mOutDistance / gSpeedOfSound;
         if (delay > kMaxSoundDelay)
             e.mTime = kMaxSoundDelay - delay;
     }
     switch (layer->mType) {
-    case 0:
-    case 3:
+    case AudioSlot::Layer::kRandom:
+    case AudioSlot::Layer::kSequence:
         GrowEvents(slot->mEvents);
         InsertEvent(&slot->mEvents, slot->mEvents.mCount, &e, 0);
         return true;
-    case 1:
-    case 2: {
+    case AudioSlot::Layer::kTimed:
+    case AudioSlot::Layer::kLooped: {
         SlotTimerVector& timers = slot->mTimers;
         s64 need = (s64)timers.mSize + 1;
         if ((u64)timers.Capacity() < (u64)need) {

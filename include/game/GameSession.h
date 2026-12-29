@@ -1,6 +1,7 @@
 #pragma once
 // What a running game consists of besides its variables, as far as the hint system uses it: the player, the messages
 // for the player, the pause menu and the rooms. Names are guesses.
+#include "game/EntityWorld.h"
 #include "game/GameVariables.h"
 #include "ui/HudMessage.h"
 #include "util/Guid.h"
@@ -137,6 +138,7 @@ class CWorld {
 public:
     enum SaveFlags : u32 {
         kSaveKeepRoom = 1,  // the stored room stays, else it becomes the one the player is in
+        kSaveAutomatic = 2,  // into the slot's automatic save, else into the one of the save stations
         kSaveSkip = 4,      // nothing is written, GameState::mSaveSkipped is set
     };
 
@@ -150,5 +152,5 @@ struct SaveRequestState {
     bool mFailed;  // 0x652
 };
 inline const SaveRequestState* GetSaveRequestState(StateContext* ctx) {
-    return (const SaveRequestState*)((u8*)ctx + 0x6F02D0);
+    return (const SaveRequestState*)&((EntityWorld*)ctx)->mSaveRequest;
 }

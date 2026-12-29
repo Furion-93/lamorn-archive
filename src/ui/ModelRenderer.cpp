@@ -1,10 +1,16 @@
 // ModelRenderer: see include/ui/ModelRenderer.h.
 #include "game/EntityWorld.h"
+#include "memory/Alloc.h"
+#include "render/ModelEffect.h"
 #include "ui/ModelRenderer.h"
 
 #include "ui/ConstructImageRenderer.h"
+#include "ui/IdentityMatrix.h"
 #include "ui/ModelNodeDesc.h"
+#include "ui/NodeCalls.h"
 #include "ui/UvAnimations.h"
+#include "util/Atomic.h"
+#include "util/VirtualSlots.h"
 
 extern u8 vt_ModelRenderer[] __asm__("g_71017F9210");  // 0x71017F9210
 extern u8 vt_ModelNodes[] __asm__("g_71017F9430");     // 0x71017F9430
@@ -30,7 +36,7 @@ u32 ModelSource::GetType() {
 // M: equiv finds no difference, but covers only 64 % (the back-off of the two spin locks)
 // 0x7100C84914
 OwnedRenderer ModelSource::MakeRenderer(const TSharedPtr<ImageSource>* self) {
-    ModelRenderer* renderer = (ModelRenderer*)::operator new(sizeof(ModelRenderer), "NA(0)", nullptr);
+    ModelRenderer* renderer = AllocFor<ModelRenderer>();
     TSharedPtr<ImageSource> source(*self);
     Construct(renderer, source);
     *(void**)renderer = vt_ModelRenderer;
@@ -54,7 +60,7 @@ OwnedRenderer ModelSource::MakeRenderer(const TSharedPtr<ImageSource>* self) {
         self->GetNodes()->V00();  // warm 1
     DestroyWeakUvPhase(&self->mModel.mUvPhase);
     DestroyWeakUvRate(&self->mModel.mUvRate);
-    if (__atomic_sub_fetch(&self->mModel.mNode.mOwner->mRefCount, 1, __ATOMIC_ACQ_REL) <= 0)
+    if (DropCountAcqRel(&self->mModel.mNode.mOwner->mRefCount) <= 0)
         self->mModel.mNode.mOwner->Destroy();  // warm 100
     DestroyMembers((ImageRenderer*)self);      // inline DestroyMembers
 }
@@ -99,38 +105,16 @@ void ModelRenderer::Load(LoadRequest* request, CEntityComponent* owner, const Im
 struct ModelSwitches;
 u32 GetWorldId(const EntityInfo* entity) __asm__("Fn_710057828C");  // 0x710057828C
 u32 AllocateSwitch(ModelSwitches* switches, CEntityComponent* owner, const u32* world,
-                   u32 a3) __asm__("Fn_7100AE90C0");      // 0x7100AE90C0, -1: there is none
+                   u32 unk) __asm__("Fn_7100AE90C0");      // 0x7100AE90C0, -1: there is none
 bool IsSwitch(u32 modelSwitch) __asm__("Fn_7100388850");  // 0x7100388850, false for -1
 void InitSwitch(ModelSwitches* switches, u32 modelSwitch, bool on) __asm__("Fn_7100EC3574");  // 0x7100EC3574
 
 // EntityWorld::mUpdater, which also numbers names
-struct ModelNames {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
-    virtual void Unk70();
-    virtual void Unk78();
-    virtual void Unk80();
-    virtual void Unk88();
-    virtual void Unk90();
-    virtual void Unk98();
-    virtual void UnkA0();
+struct ModelNames : VirtualSlots<21> {
     virtual u16 GetUnk94(const IdGuid* name);  // +0xA8, for ImageNode::mUnk94
 };
 
 extern ENGINE_API const void* const vt_AssetRequest[] __asm__("gAssetEntryVt53DBCC");  // GOT entry 0x7101823BD8
-extern const Mtx34 kIdentity __asm__("g_71013C0168");                                  // 0x71013C0168
 
 struct InlineNodeParams : NodeParams {
     [[gnu::always_inline]] ~InlineNodeParams() { Destroy(); }
@@ -232,7 +216,7 @@ void ModelRenderer::Attach(StateContext* ctx, CEntityComponent* owner, const Ima
     }
 
     for (const TSharedPtr<ModelAssetPart>& part : model.mModel->GetParts()) {
-        if (part->IsKind(0x56554143)) {                                                 // warm 3, 'CAUV'
+        if (part->IsKind(kUvKind)) {  // warm 3
             if (mModel.mNode.mPtr) {                                                    // warm 1
                 mModel.mUvRateBit = MakeUvRate(mModel.mNode.mPtr, &mModel.mUvRate);     // warm 1
                 mModel.mUvPhaseBit = MakeUvPhase(mModel.mNode.mPtr, &mModel.mUvPhase);  // warm 1
@@ -430,6 +414,6 @@ bool ModelNodes::IsAnyDrawn() {
 }
 
 // 0x7101151BF0
-bool ModelNodes::HasUnk18(u32 a1) {
-    return (*(bool (***)(ModelNode*, u32))mNode)[3](mNode, a1);
+bool ModelNodes::HasUnk18(u32 unk) {
+    return ((NodeCalls*)mNode)->HasUnk18(unk);
 }

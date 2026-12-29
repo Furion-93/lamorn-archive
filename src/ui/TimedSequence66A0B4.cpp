@@ -1,6 +1,7 @@
 // A sequence of phases in time, e.g. for something that is shown and hidden again: intro, wait, outro. After the outro
 // it sends one state, and another one as soon as its two effects and three sounds have ended too. Names are guesses. M:
 // equiv INCONCLUSIVE at 100 % with one weak note (FireConnection reads past the arguments into the frame record).
+#include "math/MinMax.h"
 #include "ui/ComponentLinks.h"
 
 struct CurveKey {
@@ -28,13 +29,15 @@ struct SequenceProps {
 };
 struct SequenceEffect {
     u8 _00[0x54];
-    u16 mFlags;  // 0x54, bit 1: done
+    enum Flags : u16 { kDone = 1 << 1 };
+    u16 mFlags;  // 0x54
 };
 struct AudioSlot {
     u8 _00[8];
     s32 mHandle;  // 0x08
     u8 _0C[0x56];
-    u16 mFlags;  // 0x62, bit 4: done
+    enum Flags : u16 { kFinishing = 1 << 4 };
+    u16 mFlags;  // 0x62
     u8 _64[0x3B8 - 0x64];
 };
 extern AudioSlot gAudioSlots[128] __asm__("gAudioSlotCount");  // 0x7101833118
@@ -79,13 +82,13 @@ static inline bool IsSoundPlaying(s32 h) {
     if (h == -1)
         return false;
     AudioSlot* s = &gAudioSlots[h & 0x7F];
-    return s->mHandle == h && !(s->mFlags & 0x10);
+    return s->mHandle == h && !(s->mFlags & AudioSlot::kFinishing);
 }
 
 static inline bool IsEverythingDone(const TimedSequence* self) {
-    if (self->mFirstEffect && !(self->mFirstEffect->mFlags & 2))
+    if (self->mFirstEffect && !(self->mFirstEffect->mFlags & SequenceEffect::kDone))
         return false;
-    if (self->mSecondEffect && !(self->mSecondEffect->mFlags & 2))
+    if (self->mSecondEffect && !(self->mSecondEffect->mFlags & SequenceEffect::kDone))
         return false;
     if (IsSoundPlaying(self->mFirstSound))
         return false;
@@ -128,7 +131,7 @@ void UpdateSequence(TimedSequence* self, StateContext* ctx, f32 dt) {
         SequenceProps* d = self->mProps;
         f32 a = Duration(&d->mFirstIntro);
         f32 b = Duration(&d->mSecondIntro);
-        if (t < (a - b >= 0.0f ? a : b))
+        if (t < Max(a, b))
             return;
         SetPhase(self, ctx, kPhaseWait);
         return;

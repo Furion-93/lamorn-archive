@@ -13,7 +13,7 @@ void NodePool::Clear() {
             PoolNode* cur = node;
             node = (PoolNode*)(nodes + next);
             cur->Destroy();
-        } while (next != 0xFFFF && nodes);
+        } while (next != kNoNextNode && nodes);
     }
     void* storage = mBuffer.mHeap.mData;
     if (storage) {

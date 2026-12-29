@@ -3,12 +3,13 @@
 // guesses unless marked "script".
 #include "ai/AiEntity.h"
 #include "audio/AudioVec.h"
+#include "math/CMath.h"
+#include "math/MinMax.h"
+#include "math/Near.h"
 #include "physics/PhysicsBody.h"
 #include "util/FastMath.h"
 
-extern "C" float acosf(float);
-
-// the component kCarvexCoreClass, found from the vines through the core's entity
+// the component kTypeCarvexCore, found from the vines through the core's entity
 struct CarvexCore : AiComponent {
     u8 _30[0x8C - 0x30];
     u32 mHealthHolder;  // 0x8C, handle; its phase says how far the fight is (script: CarvexVine_IsInPhase)
@@ -95,10 +96,9 @@ OFFSET_ASSERT(VineFacing, mIsIdle, 0x128);
 static inline f32 GroundAngle(f32 ax, f32 az, f32 bx, f32 bz) {
     f32 la = FastSqrt(ax * ax + 0.0f * 0.0f + az * az);
     f32 lb = FastSqrt(bx * bx + 0.0f * 0.0f + bz * bz);
-    if (la > 1.1920929e-7f && lb > 1.1920929e-7f) {
+    if (la > kFloatEpsilon && lb > kFloatEpsilon) {
         f32 c = (ax * bx + az * bz) / (la * lb);
-        c = -1.0f - c >= 0.0f ? -1.0f : c;
-        c = c - 1.0f >= 0.0f ? 1.0f : c;
+        c = ClampSigned(c);
         return acosf(c);
     }
     return 0.0f;

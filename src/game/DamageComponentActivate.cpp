@@ -1,12 +1,13 @@
 // The damage component when it is switched on, and the last damages it keeps for its connections.
+#include "game/EntityFlags.h"
 #include "math/Constants.h"
+#include "math/Near.h"
+#include "memory/Alloc.h"
 #include "unk/ParamSet.h"
 #include "game/DamageComponent.h"
 #include "ui/ComponentLinks.h"
 #include "ui/FilteredConnections.h"
 #include "ui/LinkIterator.h"
-
-void* operator new(size_t size, const char* tag, void* unk);  // 0x710001B840
 
 // adds the script functions of the damage component to a table
 void AddScriptFunctions(CDamageComponent* self, void* table) __asm__("Fn_7100910BB8");        // 0x7100910BB8
@@ -74,7 +75,7 @@ ScriptListenerPtr ListenForScript(ScriptOwner* owner,
         ScriptCallback callback = {this, (void*)AddScriptFunctions};
         if (EntityBase* e = FindTypedEntityOnce((EntityWorld*)ctx, script, kTypeScript))
             AddScriptCallback(e, callback, 1);
-    } else if (mEntity->flags8C & 0x80) {
+    } else if (mEntity->flags8C & kEntityIsPlayer) {
         if (ScriptOwner* owner = FindScriptOwner(*(const ParamSet*)mEntity, (EntityWorld*)ctx)) {
             ScriptListenerPtr listener = ListenForScript(owner, {this, (void*)OnScriptAdded});
             mScriptListener.Set(listener.Release());
@@ -91,7 +92,7 @@ ScriptListenerPtr ListenForScript(ScriptOwner* owner,
         Connection* connection = it.mConnection;
         const DamageRate* rate = (const DamageRate*)connection->filter;
         f32 amount = recent->SumUntil(rate->mTime);
-        if (amount >= rate->mAmount || __builtin_fabsf(rate->mAmount - amount) < kEpsilon) {
+        if (amount >= rate->mAmount || IsNear(rate->mAmount, amount, kEpsilon)) {
             SenderInfo sender;
             FillSender(sender);
             FirePlainTo(ctx, connection, &sender);

@@ -6,20 +6,11 @@
 // original puts the delivery of a message after the return. The loop over the listeners needs
 // -rotation-max-header-size=0 to keep one header.
 #include "game/GameSession.h"
+#include "util/VirtualSlots.h"
 #include "world/WorldUpdate.h"
 
 // what is done for a world in every frame, as far as it is needed here
-struct WorldTurn {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
+struct WorldTurn : VirtualSlots<10> {
     virtual u32 Finish();  // +0x50, its result is that of the functions here
 
     u8 _08[0x30];

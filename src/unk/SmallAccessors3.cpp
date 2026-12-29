@@ -1,8 +1,9 @@
 // Small accessors and setters (work3, round 3). Names are guesses.
+#include "math/CMath.h"
 #include "math/Directions.h"
+#include "math/MinMax.h"
 #include "math/Types.h"
-
-extern "C" f32 fabsf(f32);
+#include "unk/ShapeParams.h"
 
 struct DirtyValue {
     u8 unk00[8];
@@ -66,11 +67,11 @@ struct OffsetAt37C {
     f32 mOffset[3];  // 0x37C
 };
 
-void AddOffsetB34154(OffsetAt37C* self, const f32* delta)
+void AddOffset(OffsetAt37C* self, const f32* delta)
     __asm__("_Z15AddOffsetB34154P12OffsetB34154PKf");  // 0x7100B34154
 
 // 0x7100B34154
-void AddOffsetB34154(OffsetAt37C* self, const f32* delta) {
+void AddOffset(OffsetAt37C* self, const f32* delta) {
     self->mOffset[0] = delta[0] + self->mOffset[0];
     self->mOffset[1] = delta[1] + self->mOffset[1];
     self->mOffset[2] = delta[2] + self->mOffset[2];
@@ -134,20 +135,9 @@ int ClampToLimit(LimitOwner* self, void* unused, bool second, f32* value) {
         p = &limits->mMinB;  // cold
     f32 limit = *p;
     f32 v = *value;
-    *value = v - limit >= 0.0f ? v : limit;
+    *value = Max(v, limit);
     return 0;
 }
-
-struct ShapeParams {
-    s32 mType;       // 0x00
-    f32 mPos[3];     // 0x04
-    u64 mUnk10;      // 0x10
-    f32 mScale[3];   // 0x18
-    f32 mUnk24[7];   // 0x24
-};
-
-void InitShapeParams(ShapeParams* self, s32 type, f32 scale, f32 x, f32 y, f32 z)
-    __asm__("_Z22InitShapeParams11EF4BCP18ShapeParams11EF4BCiffff");  // 0x71011EF4BC
 
 // m: the original does not pair the float stores
 // 0x71011EF4BC
@@ -188,11 +178,11 @@ struct OffsetAtBC {
     bool mMoved;     // 0x114
 };
 
-void AddOffsetB3D958(OffsetAtBC* self, const f32* delta)
+void AddOffset(OffsetAtBC* self, const f32* delta)
     __asm__("_Z15AddOffsetB3D958P12OffsetB3D958PKf");  // 0x7100B3D958
 
 // 0x7100B3D958
-void AddOffsetB3D958(OffsetAtBC* self, const f32* delta) {
+void AddOffset(OffsetAtBC* self, const f32* delta) {
     self->mOffset[0] = delta[0] + self->mOffset[0];
     self->mOffset[1] = delta[1] + self->mOffset[1];
     self->mOffset[2] = delta[2] + self->mOffset[2];
@@ -261,10 +251,10 @@ struct MatrixOwner {
     u8 mUseLocal;       // 0xCC
 };
 
-const Matrix34* GetMatrixDA8B44(MatrixOwner* self) __asm__("_Z15GetMatrixDA8B44P17MatrixOwnerDA8B44");  // 0x7100DA8B44
+const Matrix34* GetMatrix(MatrixOwner* self) __asm__("_Z15GetMatrixDA8B44P17MatrixOwnerDA8B44");  // 0x7100DA8B44
 
 // 0x7100DA8B44
-const Matrix34* GetMatrixDA8B44(MatrixOwner* self) {
+const Matrix34* GetMatrix(MatrixOwner* self) {
     if (self->mUseLocal)
         return &self->mLocal;
     MatrixLink* link = self->mLink;

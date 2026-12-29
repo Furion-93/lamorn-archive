@@ -1,10 +1,9 @@
 // Empties the 18 lists of actors of a session and gives every list room for 32 entries. An entry begins with the id of
 // an entity (see world/ActorSlotF7F214.cpp); the rest of it and what the lists are for is not known. Names are guesses.
 #include "types.h"
+#include "memory/Alloc.h"
 #include "util/Bytes.h"
 #include "util/Heap.h"
-
-void* operator new[](size_t size, const char* tag, void* heap);
 
 struct ActorEntry {
     u32 mEntity;  // 0x00
@@ -34,7 +33,7 @@ void ResetActorLists(ActorLists* self) __asm__("Fn_710071F474");
     do {
         ActorList* list = &self->mLists[i];  // cold
         if (list->mCapacity < 32) {  // count 100000
-            ActorEntry* fresh = static_cast<ActorEntry*>(operator new[](32 * sizeof(ActorEntry), "NA(0)", nullptr));  // cold
+            ActorEntry* fresh = static_cast<ActorEntry*>(HeapAllocArray(32 * sizeof(ActorEntry)));  // cold
             ActorEntry* old = list->mItems;  // cold
             s64 count = list->mCount;  // cold
             if (count != 0) {  // count 1

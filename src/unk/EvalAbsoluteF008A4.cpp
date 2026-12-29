@@ -62,6 +62,7 @@ OptF32 EvalAbsolute(Owner* self, void* a, Curve* curve, f32 t) {
             OptUnitValue r = self->ToAbsolute(uv);
             if (r.mHas)
                 return {r.mValue.mValue, true};  // cold
+                asm volatile("" : : : "memory");  // cold
         }
     }
     return {};

@@ -1,20 +1,10 @@
 // Calls every listener of a singly linked list (member function delegates) with a pointer and a value
 // zero-extended to 64 bits. Names are guesses.
+#include "game/ListenerList.h"
 #include "types.h"
 
-struct Listener;
-typedef void (Listener::*ListenerFn)(void* a, u64 b);  // b: zero-extended u32
-
-struct ListenerNode {
-    u8 unk00[0x10];
-    ListenerNode* mNext;  // 0x10
-    Listener* mObj;       // 0x18
-    ListenerFn mFn;       // 0x20
-};
-
-struct ListenerList {
-    ListenerNode* mHead;
-};
+typedef ListenerNodeOf<void*, u64> ListenerNode;  // b: zero-extended u32
+typedef ListenerListOf<void*, u64> ListenerList;
 
 void CallListeners(ListenerList* list, void* a, u32 b)
     __asm__("_Z19CallListeners7644A4P18ListenerList7644A4Pvj");  // 0x71007644A4

@@ -14,9 +14,9 @@ struct RuleValue {
     // false when the rule's type has no value
     bool Add(const MixerRule* rule, f32 value) {
         f32 v;
-        if (rule->mType == 2) {
+        if (rule->mType == MixerRule::kFixed) {
             v = value;
-        } else if (rule->mType <= 1) {
+        } else if (rule->mType < MixerRule::kFixed) {
             f32 base = rule->mFromSilence == 1 ? -96.0f : 0.0f;
             v = base + rule->mBlend * (value - base);
         } else {
@@ -24,16 +24,16 @@ struct RuleValue {
         }
         if (mFound) {
             switch (rule->mCombine) {
-            case 1:
+            case MixerRule::kMin:
                 v = mValue < v ? mValue : v;
                 break;
-            case 0:
+            case MixerRule::kMax:
                 v = v < mValue ? mValue : v;
                 break;
-            case 3:
+            case MixerRule::kAverage:
                 v = (mValue + v) * 0.5f;
                 break;
-            case 2:
+            case MixerRule::kProduct:
                 v = mValue * v;
                 break;
             default:
@@ -67,17 +67,17 @@ void ApplyMixerRules(void* listArg, u8 channel, VoiceMix* mixArg) {
             continue;
         u8 priority = rule->mPriority;
         bool alive = priority >= a.mPriority;
-        if (alive && (rule->mApplies & 0x10))
+        if (alive && (rule->mApplies & MixerRule::kVoiceSend0))
             a.Add(rule, rule->mVoiceSends[2]);
         if (b.mPriority <= priority) {
-            if (rule->mApplies & 4)
+            if (rule->mApplies & MixerRule::kVoiceSend1)
                 b.Add(rule, rule->mVoiceSends[0]);
             alive = true;
         }
         if (priority < c.mPriority) {
             if (!alive)
                 break;
-        } else if (rule->mApplies & 8) {
+        } else if (rule->mApplies & MixerRule::kVoiceSend2) {
             c.Add(rule, rule->mVoiceSends[1]);
         }
     }

@@ -35,7 +35,9 @@ cmake -G Ninja -S port -B build\port -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMP
 | `mp4port_hid_test` | Eingabe, Tastenbelegung, Vibrationsgraph, BNVIB |
 | `mp4port_fs_test` | Dateien; liest mit `MP4_ROMFS=<Ordner>` zusätzlich das ganze entpackte RomFS |
 | `mp4port_module_test`, `mp4port_install_test`, `mp4port_places_test` | Spieldaten aus der `main` des Spielers laden; was der Launcher (`setup/`) mit Dateien und `.nup`-Paketen macht; seine Ortsliste für den Randomizer |
-| `mp4port_recomplauncher_test` | `recomplauncher.json` gegen die Einstellungen des Menüs, die Launcher und die Pakete (braucht Python) |
+| `mp4port_recomplauncher_test` | Verbindung zu RecompLauncher gegen einen nachgestellten Launcher: Reihenfolge, voller Puffer, Abbruch und Wiederkehr |
+| `mp4port_launcher_texts_test` | Jeder Text der Launcher steht in allen zehn Sprachen (`setup/Texts.inc`, braucht Python) |
+| `mp4port_recomplauncher_files_test` | `recomplauncher.json` gegen die Einstellungen des Menüs, die Launcher und die Pakete, `recomplauncher/achievements.json` gegen die Erfolge (braucht Python) |
 | `mp4port_mem_test` | `nn::mem::StandardAllocator`: Ausrichtung, Reallocate, Zusammenführen freier Blöcke, mehrere Threads |
 | `mp4port_shader_test`, `mp4port_gl_test`, `mp4port_texture_test` | Shader-Übersetzer, NVN über OpenGL, Texturspeicher |
 
@@ -104,7 +106,7 @@ Systemsprache), `MP4_SWITCH2` (das Spiel hält sich für eine Switch 2), `MP4_HA
 `MP4_GLPROFILE=<n>` (CPU-Zeit pro Draw-Phase alle n Presents ins Log), `MP4_HITCHLOG=<ms>`
 (jedes Bild, das länger braucht, mit seinen Ursachen ins Log; `0`: auch die kurzen FPS-Zeilen nicht), `MP4_GLRING=subdata` (Ringpuffer mit
 `glNamedBufferSubData` statt gemappt), `MP4_GLSHADOW=0` (GL-Zustand bei jedem Draw komplett setzen),
-`MP4_GL_PREWARM=0` (Programme nicht schon im Hintergrund linken), `MP4_GL_PREWARM_MS=<ms>` (so lange pro Bild, Standard `2`), `MP4_GPUTIME=<ms>` (Bilder, für die die Grafikkarte länger braucht, mit den teuersten Draws), `MP4_GL_ASYNC` (Draws, deren
+`MP4_SHADERS_AHEAD=0` (Shader des ersten Levels nicht beim Start vorbereiten, `1`: auch mit Software-Renderer), `MP4_GL_PREWARM=0` (Programme nicht schon im Hintergrund linken), `MP4_GL_PREWARM_MS=<ms>` (so lange pro Bild, Standard `2`), `MP4_GPUTIME=<ms>` (Bilder, für die die Grafikkarte länger braucht, mit den teuersten Draws), `MP4_GL_ASYNC` (Draws, deren
 Programm noch im Hintergrund linkt: Standard `2` lässt nur Objekte im Bild aus, sie erscheinen dann einen Moment später,
 statt dass das Bild ruckelt; `0` wartet immer, `1` lässt alle aus), `MP4_GL_COMPILE_THREADS=<n>` (Threads,
 die der Treiber zum Übersetzen nimmt, Standard ein Viertel der Kerne, nach einem Bild über 0,8 s alle; `-1` immer alle), `MP4_GL_SHARE=0` (gleiche Programme nicht
@@ -141,7 +143,7 @@ die Geschichte, wie sie ist, das Ziel bleibt der Chrono-Turm. Dazwischen:
   man schon einmal war. Der Chrono-Turm ist kein Ziel: Dorthin führt die Geschichte erst zum Finale wieder. Ist das Gebiet, in dem man gerade ist, noch nicht fertig, sagt die Frage dazu, dass man den Weg vielleicht noch einmal gehen muss. Vorher legt der
   Port datierte Kopien der Spielstände in `<Save-Ordner>_backup`.
 - **Offene Ziele:** Beide Sticks drücken (oder Pausemenü, „Übersicht“) zeigt, was jetzt alles geht; die Liste kommt auch von selbst, wenn sie sich ändert.
-- **Sol-Tal:** Kristalle zählen doppelt, und die Begegnungen sind gemischt (Reiter, Grievers, Schwärme) mit wechselnden Pausen. Besiegte Gegner geben grüne Kristalle,
+- **Sol-Tal:** Kristalle zählen mindestens doppelt ([mehr](#grüne-kristalle)), und die Begegnungen sind gemischt (Reiter, Grievers, Schwärme) mit wechselnden Pausen. Besiegte Gegner geben grüne Kristalle,
   schwere mehr. Der Boost der Vi-O-La ist schneller und hält länger, und Myles wiederholt einen Hinweis nur noch, wenn man ihn ruft.
 - **Kopfgelder:** Sechs starke Gegner im Sol-Tal, die mit der Geschichte nach und nach dazukommen. Ein Totenkopf auf der Karte des Tals zeigt den Ort; dort kommt der
   Kampf, und der stärkste Gegner darin ist das Ziel. Dafür gibt es einmal 150 grüne Kristalle und eine Erweiterung für Raketen (+5) oder Schuss-Munition (+20).
@@ -156,22 +158,35 @@ wie im Original, und eine Meldung sagt es. Spielstände bleiben gewöhnliche Spi
 Schalter **Boss-Rush** auf der Seite „Spielmodus“ (`BossRush`, Anfangswert `MP4_BOSSRUSH`), gilt ab dem nächsten Start und schaltet Freies Spiel und Randomizer aus.
 Das Titelbild zeigt dann gleich das Hauptmenü mit Spielstart, Optionen und „Spiel beenden“, darüber den Hinweis, dass der Modus an ist: Dort lässt sich vor dem Lauf alles einstellen (Steuerung unter „PC-Einstellungen“, „Steuerung“, „Kamera und Zielen“)
 und der Modus auch wieder ausschalten („Spielmodus“, „Jetzt neu starten“).
-**Spielen** führt ohne die Auswahl des Spielstands zum Schwierigkeitsgrad und beginnt einen Lauf direkt beim ersten Boss: Samus hat alle Fähigkeiten und sieben Energietanks und wird von Boss zu Boss gebracht, in dieser Reihenfolge: Aberax, Carvex,
+**Spielen** führt ohne die Auswahl des Spielstands zum Schwierigkeitsgrad und beginnt einen Lauf im Zwischenraum vor dem ersten Boss (ist er aus, direkt beim Boss): Samus hat alle Fähigkeiten und sieben Energietanks und wird von Boss zu Boss gebracht, in dieser Reihenfolge: Aberax, Carvex,
 Sylux im Archiv der Volt-Schmiede, Xelios, Keratos, Phenoros, Sylux am Energiekern, Omega-Griever, Varmis, Sylux im Finale. Nach einem Sieg sind Raketen und Schuss-Munition wieder voll, der Schaden bleibt. Eine Niederlage kostet 30 Sekunden, der Kampf beginnt
 mit voller Energie von vorn. Die Uhr unten in der Mitte läuft nur, solange man Samus steuert, nicht in Pausen, Szenen und beim Laden. Am Ende stehen die Zeiten der Kämpfe und die Bestzeit.
-Zwischensequenzen überspringt der Modus von selbst, bis auf das, was nach dem letzten Boss kommt, und den Griff, mit dem Phenoros Samus ins Maul nimmt.
-Die Ausgänge sind gesperrt, solange Samus bei einem Boss ist, auch vor und nach dem Kampf: Die Türen bleiben zu, und wo keine ist, hält ein rotes Lichtgitter sie auf. Bei Varmis im offenen Sol-Tal zieht zum Rand seines Jagdgebiets hin ein Sandsturm auf, an dem es nicht weitergeht. Vor jedem Raumwechsel wird das Bild weich schwarz und kommt erst wieder, wenn Samus im neuen Raum steht.
+Zwischensequenzen überspringt der Modus von selbst, bis auf den Griff, mit dem Phenoros Samus ins Maul nimmt. Im Finale bleibt das Bild zwischen den beiden Kämpfen schwarz und still, bis der nächste Raum geladen ist.
+Die Ausgänge sind gesperrt, solange Samus bei einem Boss ist, auch vor und nach dem Kampf: Die Türen bleiben zu, und wer doch in einen Nebenraum gerät, wird von einem roten Lichtgitter zurückgehalten. Bei Varmis im offenen Sol-Tal zieht zum Rand seines Jagdgebiets hin ein Sandsturm auf, an dem es nicht weitergeht. Vor jedem Raumwechsel wird das Bild weich schwarz und kommt erst wieder, wenn Samus im neuen Raum steht.
 Was in den Bossräumen zum Einsammeln läge (Energietanks bei beiden Sylux-Kämpfen und bei Phenoros, dort auch Munition) oder nach einem Sieg auftauchte (Fähigkeiten, Superbomben, Schlüssel), fehlt in diesem Modus.
-**Neu starten:** Die Karte, mit der das Pausenmenü aufgeht, hat dafür unten einen Knopf (rechter Stick gedrückt). „Kampf neu starten“ beginnt denselben Boss mit voller Energie von vorn und kostet 30 Sekunden wie eine Niederlage, „Lauf neu starten“ führt zum ersten Boss zurück und stellt die Uhr auf null.
-**Zwischenraum:** Zwischen zwei Bossen kommt Samus in den Raum des letzten Lamorn im Chrono-Turm (`RushRest`, „Boss-Rush-Einstellungen“, anfangs an). Dort steht die Uhr, und ihre Begleiter sind nicht dabei. An der Statue und an der leuchtenden Tür öffnet sich ein
-Fenster mit dem Zwischenstand (besiegte Bosse, letzter Kampf, Zeit bisher, Abstand zur Bestzeit ab dem zweiten Lauf) und der Wahl: „Kampf beginnen“ oder, wenn Energie fehlt, „Heilen“ für 20 Sekunden. Wer durch die Tür geht, kommt ebenfalls zum nächsten Boss. Läufe mit Zwischenraum haben eigene Bestzeiten. Er kostet vor jedem Kampf ein zweites Laden.
-Der Raum zeigt, wie weit der Lauf ist: Mit jedem Sieg wird sein Licht dunkler und röter, beim ersten Mal ist es wie im Original, vor dem letzten Boss am stärksten. Die Tür leuchtet in der Farbe des nächsten Bosses, etwa Eisblau
+**Neu starten:** Die Karte, mit der das Pausenmenü aufgeht, hat dafür unten einen Knopf (rechter Stick gedrückt). „Kampf neu starten“ beginnt denselben Boss mit voller Energie von vorn und kostet 30 Sekunden wie eine Niederlage, „Lauf neu starten“ führt an den Anfang des Laufs zurück und stellt die Uhr auf null.
+**Der letzte Treffer**: Die Uhr bleibt sofort stehen und zeigt Hundertstel, die Anzeigen verschwinden, und das Spiel läuft zwei Sekunden in Zeitlupe. Der Boss glüht rot, ein Lichtstrahl und Funken gehen von
+der Stelle des Treffers aus, und das Bild verwischt von dort nach außen. Dann wird es schwarz, und es geht ohne Todesszene weiter. Beim letzten Boss des Laufs steht eine neue Bestzeit gleich unter der Uhr. Danach endet der Lauf im Zwischenraum, mit allen Zeiten und goldenem Licht; das Ende der Geschichte und der Abspann kommen nicht.
+**Zwischenraum:** Vor jedem Boss kommt Samus in den Raum des letzten Lamorn im Chrono-Turm (`RushRest`, „Boss-Rush-Einstellungen“, anfangs an). Dort steht die Uhr (blasser, mit Hundertsteln), und ihre Begleiter sind nicht dabei. An der Statue und an der leuchtenden Tür öffnet sich ein
+Fenster, etwa „Kampf 3 / 10: Keratos“, mit dem Zwischenstand (letzter Kampf, Zeit bisher, Abstand zur Bestzeit ab dem zweiten Lauf; vor dem ersten Boss die Bestzeit) und der Wahl: „Kampf beginnen“, wenn Energie fehlt „Heilen“ für 20 Sekunden, „Tipp“ mit der Schwachstelle des Bosses, und „Lauf aufgeben“ nach einer Rückfrage: Das führt zum Titelbild, bei einem Lauf aus dem Basislager dorthin zurück. Wer durch die Tür geht, kommt ebenfalls zum nächsten Boss. Läufe mit Zwischenraum haben eigene Bestzeiten, außer mit nur einem Boss. Er kostet vor jedem Kampf ein zweites Laden.
+Der Raum liegt im Dunkeln, nur auf der Tür und auf der Statue liegt Licht, beides in der Farbe des nächsten Bosses. Er zeigt, wie weit der Lauf ist: Mit jedem Sieg wird das Licht röter, vor dem letzten Boss am stärksten. Die Tür leuchtet in der Farbe des nächsten Bosses, etwa Eisblau
 vor Keratos. Dazu läuft die ruhige Musik der Speicherstationen, vor dem letzten Boss die gespannte, die das Spiel vor seinem Finale spielt.
 **Bossauswahl:** Unter „Spielmodus“, „Boss-Rush-Einstellungen“ steht jeder Boss mit „Ein“ oder „Aus“ (`RushAberax` bis `RushFinale`). Das gilt ohne Neustart ab dem nächsten „Neuen Spiel“; sind alle aus, kommen alle. Jede Auswahl hat
 ihre eigene Bestzeit. Varmis jagt Samus im Sol-Tal: Sie sitzt dort von Anfang an auf dem Motorrad, getroffen wird er am Schwanz, und mit dem dritten Treffer ist er besiegt.
 Der Modus hat einen eigenen Ordner `save_bossrush` neben den Spielständen: Er ist bei jedem Start leer bis auf die Bestzeiten (`best.txt`) und die Optionen des Spiels (`save.bin` ohne Spielstand, dazu die Kopie `options.bin`), die anderen Spielstände bleiben unberührt.
 `launcher/BossRush.cpp`, geprüft von `test/BossRushTest.cpp`. Zum Testen: `MP4X_BOSSRUSH=volt,ice` nimmt nur diese Bosse in dieser Reihenfolge, mit `MP4X_BOSSRUSH_FORCE=<n>` zählen
 Samus' Treffer n-fach (dann ohne Bestzeit).
+
+**Boss-Rush im Basislager:** Ein Wächter des Chrono-Turms schwebt im Basislager und bietet mit „Interagieren“ einen Lauf aus dem eigenen Spiel heraus an, ohne Neustart des Programms (`RushCamp`, „Boss-Rush-Einstellungen“, anfangs aus, nach einem Neustart; nur im
+gewöhnlichen Spiel, nicht mit Freiem Spiel, Randomizer oder dem Schalter Boss-Rush). Zur Wahl stehen nur Bosse, die in diesem Spielstand schon besiegt sind, davon die eingeschalteten; ohne einen besiegten sagt das nur eine Meldung. Der letzte Kampf der Geschichte
+fehlt dort, denn der letzte Spielstand, mit dem man ins Lager kommt, liegt vor ihm. Das eigene Spiel wartet so lange im Speicher: Nach dem Lauf, mit „Lauf aufgeben“ im Zwischenraum oder mit „Zum Basislager“ auf der Karte im Pausenmenü, steht Samus wieder vor der Drohne, mit allem, was sie vorher hatte. Auf die
+Platte schreibt ein solcher Lauf keinen Spielstand; nur seine Bestzeiten kommen zu den anderen in `save_bossrush/best.txt`. Wer zum Titelbild geht oder das Spiel beendet, macht beim letzten Speichern weiter. `launcher/RushCamp.inc` und `src/pcmenu/CampDrone.cpp`, geprüft von `test/BossRushTest.cpp`, `test/CampDroneTest.cpp` und `test/StoryStartTest.cpp`.
+
+## Grüne Kristalle
+
+Seite „Spielmodus“ der PC-Einstellungen, 1x, 2x, 3x, 5x oder 10x (`CrystalCount`, Anfangswert `MP4_CRYSTALS`), ab Werk 1x wie im Original. So oft zählt jeder Kristall im Sol-Tal,
+sofort und in jeder Spielart. Mit „Freies Spiel“ sind es immer mindestens 2x. Belohnungen für Gegner, Kopfgelder, Rennen und Varmis bleiben gleich, ebenso Kristalle,
+die der Randomizer an andere Orte legt. Wechselt der Wert, zählen nur die danach gesammelten anders.
 
 ## Wüstenhorden
 
@@ -180,6 +195,18 @@ Spiel, mit „Freies Spiel“, im Randomizer und nach der Story. Im Sol-Tal komm
 solange sie auf der Vi-O-La fährt, Grievers zu Fuß (als Rudel an einer Stelle, das auf dem Radar steht und angreift, sobald man näher kommt; höchstens 25). Nach zweieinhalb Minuten Nachschub wechselt die Art; Pausen dazwischen dauern ein paar Sekunden.
 Dauert ein Bild länger als 45 ms, kommt kein Nachschub, bis es wieder schneller geht; auf einem langsamen Rechner werden es also weniger. Mit gesetztem `MP4_HORDE`
 gilt diese Grenze nicht (für Tests). In Gebieten, unter einem Dach und beim Kampf um ein Kopfgeld bleibt alles wie sonst. `launcher/Horde.inc`.
+
+## Varmis-Jagd (in Arbeit)
+
+Seite „Spielmodus“ der PC-Einstellungen (`VarmisGuest`), ab Werk aus. **Noch in Arbeit**, im Menü mit „WIP“ gekennzeichnet: Ort, Stärke und Belohnung können sich noch ändern.
+Ist Varmis in der Story besiegt, kommt er als seltener Gast ins Sol-Tal zurück. Nach rund sechs bis zwölf Minuten auf der Vi-O-La, danach etwa einmal je Stunde Fahrt, wird er irgendwo
+auf offenem, ebenem Sand gesichtet: eine Meldung, ein Totenkopf auf der Karte und ein Sandsturm über der Stelle (auch bei ausgeschaltetem Wetter). Wer hinfährt, hat die Jagd wie in der Story, mit drei
+Treffern in den Schwanz. Wer wegbleibt oder davonfährt, hat Ruhe. Es zählt nur die Zeit auf der Vi-O-La, nicht die in einem Rennen, bei einem Kopfgeld oder in einer Szene.
+Ein Sieg bringt 250 grüne Kristalle, der erste 500 und einen Lack „Varmis“ für die Garage. Mit jedem Sieg (bis zum dritten) trifft er ein Viertel härter.
+**Vorboten (Versuch):** Schon vor der Großen Mine regt er sich im Sol-Tal, zuerst nur weit weg mit Sandsturm und einer Meldung ohne Namen. Sobald Samus den Schlüssel der Flammenbucht oder des Eisgürtels hat, taucht er
+näher auf und jagt sie rund 45 Sekunden unter klarem Himmel; nach einem Treffer, egal bei wem, geht er früher. Er nimmt dabei keinen Schaden, trifft nur ein Viertel so hart und hat weder Lebensbalken noch Totenkopf. Mit dem Schlüssel der Großen Mine ist das vorbei,
+sein Kampf in der Story bleibt, wie er ist.
+Die Einstellung gilt ab dem nächsten Laden der Wüste. In den Spielständen ändert sich an Varmis nichts. Im Boss-Rush kommt er nicht dazu. `launcher/Varmis.inc`, zum Testen: `MP4X_VARMIS=<s>` bringt ihn nach so vielen Sekunden Fahrt.
 
 ## Schüsse direkt beim Chip
 
@@ -328,9 +355,8 @@ offen, ohne die Sperren der Story, mit den Gegnern vom Ende. Laufende Spielstän
   `Handheld` (Handheld-Modus) und bekommt zusätzlich Tastatur und Maus. **F11** wechselt den Modus,
   **Alt+Enter** schaltet Vollbild ein und aus (`MP4_FULLSCREEN` startet im Vollbild).
   `NpadFullKeyState` usw. haben das SDK-Layout (0x28 Bytes), Stick-Bereich ±0x7FFF.
-- Tastatur: WASD linker Stick, Pfeiltasten rechter Stick, Enter A, Backspace B, X X, Y/Z Y, Q L,
-  E R, linke Umschalttaste ZL, Leertaste ZR, Escape Plus, Tab Minus, Strg links/rechts Stick-Klick,
-  I/J/K/L Steuerkreuz.
+- Tastatur: zwei Vorgaben (`KeySet` in `pc_settings.ini`: `0` PC, `1` Konsole), Tabelle in [`docs/spielen.md`](../docs/spielen.md). Eigene Tasten
+  liegen darüber. Hat eine `pc_settings.ini` eigene Tasten und kein `KeySet`, ist sie älter: Dann gilt die Vorgabe der Konsole, und die Maus bleibt aus.
 - Controller: Tasten nach ihrer Position wie auf dem Switch- / Switch-2-Controller:
 
   | Switch | A | B | X | Y | L / R | ZL / ZR | Plus | Minus | Stick-Klick |
@@ -350,12 +376,12 @@ offen, ohne die Sperren der Story, mit den Gegnern vom Ende. Laufende Spielstän
   Lichtleiste zeigt die Spielerfarbe (1 orange, 2 blau, 3 grün, 4 lila); beim DualSense geben die adaptiven
   Trigger Widerstand (ZR stärker als ZL) und werden beim Beenden zurückgesetzt. Steam Input sollte für den
   Controller aus sein, sonst sieht das Spiel einen Xbox-Controller ohne Sensoren.
-- **F1** fängt die Maus: Sie steuert dann den rechten Stick (mit `Mouse=gyro` den Bewegungssensor), die linke
-  Taste ist ZR, die rechte ZL. Ohne Fang ist die Maus der Touchscreen (1280×720).
+- Beim Spielen ist die Maus ab Werk gefangen (`MouseLook`), **F1** gibt sie frei und fängt sie wieder: Sie steuert den rechten Stick (mit
+  `Mouse=gyro` den Bewegungssensor), die linke Taste ist ZR, die rechte ZL. Ohne Fang ist die Maus der Touchscreen (1280×720).
 - Bewegungssensor: `GetSixAxisSensorState` liefert Beschleunigung, Drehrate, Winkel und Lage aus dem Sensor des
   Controllers (sofern SDL ihn kennt) oder aus der Maus.
 - Eigene Belegung: Datei in `MP4_KEYS` / `Config::keysPath`, eine Zeile pro Taste, SDL-Tastennamen, mehrere mit
-  Komma. Genannte Tasten ersetzen die Vorgabe.
+  Komma. Genannte Tasten ersetzen die Vorgabe der Konsole, die dann auch gilt.
 - `MP4_HIDLOG=1` protokolliert jeden Wechsel der gedrückten Tasten.
 
   ```
@@ -403,6 +429,7 @@ Listen und Schalter, samt Schrift, Cursor, Animationen und Tönen.
   Schatten, Staubdunst, Sandstürme und Gewitter mit Regen und Blitzen aufziehen; Bewölkt, Staubdunst, Sandsturm und Gewitter bleiben stehen. Wind, Regen
   und Donner sind zu hören. Unter einem Dach ist nichts davon zu sehen, in Szenen weniger. Nur Bild und Ton: Gegner, Fahrverhalten und Spielstand
   bleiben, wie sie sind. Unter Felsbögen und Überhängen regnet es nicht. Auf der Vi-O-La kommen Regen und Sand der Fahrt entgegen.
+  Regen fällt in Schauern, vom Wind schräg gedrückt; Tropfen spritzen am Boden auf, ziehen Ringe in Pfützen und leuchten im Scheinwerfer auf. Sand weht in Schwaden wie Rauch.
   Im Sandsturm ziehen Böen und Staubwolken vorbei, Sand kriecht in Bändern über den Boden, und der Staub leuchtet zur Sonne hin. Regen macht den Boden
   nass und dunkel, in Mulden spiegelt sich der Himmel; nach dem Regen trocknet er in etwa zweieinhalb Minuten. Bei „Wechselnd“ kommen Stürme sichtbar heran: der Sandsturm als hohe
   Staubwand, das Gewitter als dunkle Wolke mit Regenschleier. Sie ziehen mit dem Wind über Samus hinweg; man kann ihnen entgegen- oder davonfahren. Blitze schlagen an einem Ort ein, erhellen das Land von
@@ -428,7 +455,7 @@ Listen und Schalter, samt Schrift, Cursor, Animationen und Tönen.
   - **Design:** Alle acht Farben sind von Anfang an wählbar, ohne amiibo und ohne die 50 km Fahrt je Design. „Bei jeder Fahrt“ (ab Werk: Gleich) gibt der
     Vi-O-La nach jedem Absteigen ein anderes, per Zufall oder der Reihe nach. Gespeichert wird nur die Farbe, die Freigaben im Spielstand bleiben, wie sie sind.
   - **Lack, Leuchtfarbe, Lichtspur** (ab Werk aus): Zehn Farben für den Lack und neun für alles, was leuchtet (Linien, Reifen, Spur). Für den Lack trägt die
-    Vi-O-La das graue Design; „Wie das Design“ bringt das vorige zurück, ein anderes Design schaltet den Lack ab. „Bei jeder Fahrt“ ruht so lange. Die
+    Vi-O-La das graue Design; ein elfter kommt mit dem ersten Sieg bei der [Varmis-Jagd](#varmis-jagd-in-arbeit). „Wie das Design“ bringt das vorige zurück, ein anderes Design schaltet den Lack ab. „Bei jeder Fahrt“ ruht so lange. Die
     Lichtspur zieht hinter dem Hinterrad her und verblasst in gut anderthalb Sekunden. `launcher/BikeTune.cpp`, `src/nvn/Ramps.cpp` (Verläufe), `src/nvn/TrailPass.inc` (Spur).
   - **Fahren** (ab Werk wie im Original): Fahrverhalten „Wendig“, „Stabil“ oder „Drift“; das Tempolimit bei den Eingängen der Gebiete lässt sich abschalten;
     die Kamera bleibt nah, weit oder sehr weit hinter der Vi-O-La oder sitzt an Samus' Augen. Im Fotomodus und in Szenen gilt die des Spiels. `launcher/BikeTune.cpp`.
@@ -448,7 +475,7 @@ Listen und Schalter, samt Schrift, Cursor, Animationen und Tönen.
     Raketen und Munition, mit höchstens 30 Energie, in 3 Minuten; die Geschichte unbesiegt, auf Schwer, in 10 oder 7 Stunden, mit höchstens
     50 % der Items). Acht verraten etwas über die Geschichte und stehen bis dahin als „???“ da. Sie gehören dem Spieler, nicht dem
     Spielstand: `achievements.txt` neben dem Spielstand. Freies Spiel, Randomizer, Boss-Rush und „Nach der Story“ zählen nicht, bis in dem
-    Platz ein neues Spiel beginnt; mit den Wüstenhorden ruht die Zählung nur. `src/core/Achievements.cpp`, `launcher/Achievements.inc`.
+    Platz ein neues Spiel beginnt; mit den Wüstenhorden ruht die Zählung nur. RecompLauncher erfährt davon (docs/spielen.md). `src/core/Achievements.cpp`, `launcher/Achievements.inc`.
 - **Vi-O-La-Radio** (Seite Ton, ab Werk aus): das Radio des Motorrads im Sol-Tal. "Alle Titel": die fünf Titel des Spiels von Anfang an; im
   Original braucht es ein amiibo, zwei Titel den Abschluss des Spiels. "Mit Spielmusik": dazu 31 Stücke aus allen Gebieten, benannt nach dem
   Gebiet mit einer Nummer (im Spiel haben sie keine Namen). Beim Fahren öffnet Steuerkreuz oben das Radio, nochmal oben schaltet es ein und aus,
@@ -542,6 +569,11 @@ rollt: nach unten auf der dritten, nach oben auf der ersten Zeile. Jeder Platz h
 automatischen Stand. Kopieren und Löschen gehen im Spielmenü mit allen zehn Plätzen; das Spiel kopiert nur auf leere
 Plätze, deshalb rollt die Liste nach der Wahl der Quelle zum nächsten leeren.
 
+- Das Ende der Story kommt in den automatischen Stand, nicht wie im Original in den eigenen (`FinishGame`, `PORT` in `port/tools/x86_src.py`).
+  Der eigene Stand bleibt, wie er vor dem Finale war, bis man in diesem Platz wieder an einer Station speichert. Vorher wird der Platz
+  auf einen leeren kopiert, siehe „Nach dem Finale“.
+- Das Menü kannte einen abgeschlossenen automatischen Stand nicht (Name „<ERROR>“, Start ohne Wahl der Schwierigkeit); jetzt behandelt es ihn wie den eigenen
+  (`FinishedAutosave` in `src/pcmenu/Build.cpp`).
 - Oben rechts in der Zeile steht „Randomizer“ oder „Freies Spiel“, wenn der Stand zuletzt damit gespeichert wurde (beides zugleich
   gibt es nicht). Stände aus „Freies Spiel“ von vor dieser Anzeige bekommen sie beim nächsten Speichern.
 - `save.bin` enthält immer die Plätze 1–3 im Format des Spiels. Ein älterer Bau liest sie unverändert.
@@ -550,6 +582,24 @@ Plätze, deshalb rollt die Liste nach der Wahl der Quelle zum nächsten leeren.
   lesen, bleibt sie als `slots_4_to_10.bin.damaged` erhalten.
 - Das Spiel arbeitet weiter mit seiner Tabelle aus sechs Einträgen; welche Plätze gerade darin stehen, wechselt beim
   Rollen. `mp4port_saveslots_test` prüft das mit einem nachgebauten Spiel (alle 90 Kopien, Neustart, beschädigte Datei).
+
+### Nach dem Finale (`launcher/AfterFinish.cpp`)
+
+Im Original schreibt das Spiel nach dem Finale ein neues Spiel: Inventar, Logbuch, Zeit und der Abschluss bleiben, der Zustand aller Räume fällt
+weg. Weiterspielen kann man damit nicht, die Wahl führt zur Schwierigkeit und an den Anfang. Hier bleibt der Stand vollständig.
+
+- **Einstellung** „Nach dem Finale“ (`AfterFinish`, Seite „Spielmodus“), sie gilt beim Laden:
+  - „Weiterspielen“ (ab Werk): Samus steht an der Speicherstation im Sol-Tal, mit Ausrüstung, Karte und Fortschritt.
+  - „Neues Spiel“: wie im Original. Das gilt nur, bis man mit dem Stand einmal weitergespielt hat; danach ist er ein gewöhnlicher Stand.
+- Das Finale gilt danach als erledigt: Die Räume sehen es als abgeschlossen, das Basislager bietet den Weg in den Chrono-Turm nicht an. Noch einmal
+  spielen lässt es sich mit dem Stand von davor.
+- **Kopie:** Treffen in einem Platz ein Stand von vor und einer von nach dem Finale aufeinander, wird der Platz vor dem Überschreiben auf einen leeren
+  kopiert, mit einer Meldung. Ist keiner frei, sagt eine Meldung auch das, und es wird wie sonst gespeichert.
+- **Stände von früher**, die noch das Spiel selbst abgeschlossen hat, enthalten den Zustand der Räume nicht mehr. Mit „Weiterspielen“
+  bekommen sie die Welt aus „Nach der Story“ und behalten Ausrüstung, Logbuch und Zeit: Die Bosse sind besiegt, die Gebiete offen, eingesammelte
+  Gegenstände liegen aber wieder da.
+- Für das Spiel ohne diesen Bau ist es ein gewöhnlicher Stand. Der Vermerk steht in einer Variablen der Raumtabelle, die das Spiel nicht auswertet.
+- Im Boss-Rush gilt nichts davon. Geprüft mit `mp4port_afterfinish_test`.
 
 ### Ton (`nn/audio.h`)
 
@@ -769,6 +819,11 @@ Command Buffer werden damit ausgeführt.
   oder geänderter Übersetzer ergibt also neue Dateien. Beim nächsten Start lädt `glProgramBinary` das
   Programm ohne Kompilieren und Linken; lehnt der Treiber einen Blob ab, wird normal gelinkt und neu
   gespeichert. Treiber ohne Binärformate und `MP4_GLCACHE=0` schalten den Cache ab.
+- **Vorbereiten beim ersten Start:** Titel und erstes Level brauchen immer dieselben Programme. `launcher/ShadersAhead.inc` sagt, welche das
+  sind und an welcher Stelle der eigenen Spieldateien ihre Shader liegen (nur Stellen und Prüfsummen, erzeugt von `tools/shaderlist.py`).
+  `launcher/ShadersAhead.cpp` holt sie ab dem Start aus dem RomFS, der Port übersetzt sie im Hintergrund, hinter allem, was das Spiel selbst gerade
+  braucht. Das läuft, während Logos, Titel und Vorspann zu sehen sind; die Meldung „Shader werden übersetzt“ zeigt den Anteil. Je Treiber
+  geschieht es einmal (`prepared_<Schlüssel>.txt` im Ordner `MP4_SHADERCACHE`). `MP4_SHADERS_AHEAD=0` schaltet es ab.
 - **Linken im Hintergrund:** Mit `GL_KHR_parallel_shader_compile` (NVIDIA, AMD, Mesa) startet der nächste
   Draw nach `nvnProgramSetShaders` das Kompilieren und Linken, ohne darauf zu warten; die Compiler-Threads
   des Treibers arbeiten, während das Spiel weiter lädt, und der erste Draw mit dem Programm findet es meist

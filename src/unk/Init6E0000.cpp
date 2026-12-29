@@ -2,7 +2,7 @@
 // (0x71006E0040). Names are guesses.
 #include "types.h"
 
-extern u8 vt_7101805008[] __asm__("vt_7101805008");
+extern u8 kVtableEB76A74E[] __asm__("vt_7101805008");
 
 struct IdValue;
 void InitIdValue(IdValue* p) __asm__("_Z17InitIdValue579BC0P13IdValue579BC0");  // 0x7100579BC0
@@ -23,7 +23,7 @@ struct Object {
 
 // 0x71006E0000
 void Object::Init() {
-    mVtable = vt_7101805008;
+    mVtable = kVtableEB76A74E;
     InitIdValue((IdValue*)mIdValue);
     InitParams(&mParamsA);
     InitParams(&mParamsB);

@@ -50,7 +50,7 @@ std::vector<Category> Make() {
         {"Controls", {Head("Mouse"), Set(MouseLook), Set(MouseSteers), Set(MouseSpeed), Set(MouseInvert),
                       Head("Controller"), Set(ButtonSymbols), Set(QuickButton), Set(Layout), Set(Vibration), Set(DeadZone), Set(LightBar), Set(Triggers)}},
         {"Keys", {}},
-        {"GameMode", {Set(FreeGame), Set(BossRush), Set(Randomizer), Set(Horde), Set(ChipShots)}},  // and a row for each page below it
+        {"GameMode", {Set(FreeGame), Set(BossRush), Set(Randomizer), Set(CrystalCount), Set(Horde), Set(VarmisGuest), Set(ChipShots), Set(AfterFinish)}},  // and a row for each page below it
         {"Profiles", {{Row::Action, kProfileRow, "Profile1", "Profile"}, {Row::Action, kProfileRow + 1, "Profile2", "Profile"},
                       {Row::Action, kProfileRow + 2, "Profile3", "Profile"}, {Row::Action, kProfileRow + 3, "Profile4", "Profile"}}},
         {"System", {Head("General"), Set(PauseAway), Set(MenuMemory), Set(Language), Set(SkipScenes), Set(Switch2), kRestart, Head("Reset"), {Row::Action, kResetAllRow, "ResetAll", "ResetAll"}}},
@@ -59,7 +59,7 @@ std::vector<Category> Make() {
                                  Head("Textures"), Set(Anisotropy), Set(TextureDetail), Set(ObjectDetail)}, "Graphics"});
     c.push_back({"LightPage", {Set(Glow), Set(LightShafts), Set(Occlusion), Set(Reflections), Set(Shadows), Set(ShadowEdges)}, "Graphics"});
     c.push_back({"SolPage", {Set(Weather), Set(WeatherOften), Set(WeatherStrength), Set(DayTime), Set(DayLength)}, "Graphics"});
-    c.push_back({"RushPage", {Set(RushRest), Set(RushAberax), Set(RushCarvex), Set(RushArchive), Set(RushXelios), Set(RushKeratos), Set(RushPhenoros), Set(RushCore), Set(RushGriever), Set(RushVarmis), Set(RushFinale)}, "GameMode"});
+    c.push_back({"RushPage", {Set(RushCamp), Set(RushRest), Set(RushAberax), Set(RushCarvex), Set(RushArchive), Set(RushXelios), Set(RushKeratos), Set(RushPhenoros), Set(RushCore), Set(RushGriever), Set(RushVarmis), Set(RushFinale), kRestart}, "GameMode"});
     c.push_back({"RandoPage", {{Row::Action, kSeedRow, "RandoSeed", "RandoSeed"}, {Row::Action, kNewSeedRow, "RandoNew", "RandoNew"}, Set(RandoLogic), Set(RandoFree), Set(RandoStory), Set(RandoKeys),
                                Set(RandoShots), Set(RandoSmall), Set(RandoColours), Set(RandoHints), kRestart}, "GameMode"});
     // what the pause menu has on the game's own pages, here for the title screen too
@@ -73,6 +73,8 @@ std::vector<Category> Make() {
     c.push_back({"Achievements", AchRows()});
 
     std::vector<Entry>& k = c[5].entries;
+    k.push_back(Head("KeySet"));
+    k.push_back(Set(KeySet));
     k.push_back(Head("KeyButtons"));
     Binds(&k, 0, {0, 1, 2, 3, 6, 7, 8, 9, 4, 5, 10, 11});
     k.push_back(Head("KeyDpad"));

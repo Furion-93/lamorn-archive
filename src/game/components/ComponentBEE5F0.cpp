@@ -1,3 +1,4 @@
+// Component kTypeSurfaceAttacher (game/ComponentTypes.h).
 // Component destructor (members from the inlined destructors; the rest is unknown). Names are
 // guesses.
 #include "game/Component.h"
@@ -12,4 +13,4 @@ struct ComponentBEE5F0 : Component {
 OFFSET_ASSERT(ComponentBEE5F0, array40, 0x40);
 
 // 0x7100BEE5F0
-ComponentBEE5F0::~ComponentBEE5F0() {}  // hot
+ComponentBEE5F0::~ComponentBEE5F0() {}  // inline ~Component warm 10 ~ComponentUnique ~PodArray

@@ -1,8 +1,11 @@
 #pragma once
 // What a HitPair is made from: the damage that two entities do to each other. Layout from the function that fills it
 // (0x71002FE208) and the destructor (0x71002FDD1C). Names are guesses.
+#include "game/ComponentState.h"
+#include "game/ComponentTypes.h"
 #include "game/EntityLookup.h"
 #include "game/ProcessedDamage.h"
+#include "math/Types.h"
 
 struct OptionalHitDamage {
     [[gnu::always_inline]] OptionalHitDamage() : mValid(false) {}
@@ -117,7 +120,7 @@ OFFSET_ASSERT(HitSource, mOtherComponent, 0x1880);
 
 // a component that takes part in collisions
 struct Collider : CEntityComponent {
-    enum : u32 { kClass = 0x3F069BE4 };
+    enum : u32 { kClass = kColliderClass };
 
     // stand-ins for the original's virtual functions
     using Shapes = SmallArray<TSharedPtr<void>, 1>;
@@ -133,15 +136,13 @@ struct Collider : CEntityComponent {
     static bool Overlap(const Shapes& shapes, const Placement& placement, const Shapes& otherShapes,
                         const Placement& otherPlacement) __asm__("Fn_7100481480");  // 0x7100481480
 
-    [[gnu::always_inline]] bool IsActive() const { return (mFlags & 0xF8) == 0xD8; }
+    [[gnu::always_inline]] bool IsActive() const { return IsActiveState(mFlags); }
     [[gnu::always_inline]] Placement GetPlacement() {
         const Matrix34* place = GetPlace();
         const Vec* scale = GetScale();
         return {*place, {scale->x, scale->y, scale->z}, {}};
     }
-    struct Vec {
-        f32 x, y, z;
-    };
+    using Vec = AudioVec3;
     struct Bounds {
         Vec mMin, mMax;
     };

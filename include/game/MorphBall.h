@@ -2,9 +2,11 @@
 // The player's morph ball as far as it is known. The class name is not known. Members marked "script" are proven by a
 // script function of the original (table made next to 0x7101232938): it reads or writes just them. All other names are
 // guesses.
+#include "effect/ValuePlace.h"
 #include "game/GameVariables.h"
 #include "game/PlayerAim.h"
 #include "math/Types.h"
+#include "util/VirtualSlots.h"
 
 struct Listener;
 // a bound member function in a list
@@ -16,16 +18,17 @@ struct ListenerNode {
     s64 mAdj;             // 0x28
 };
 
-// the vtable is listed only as far as the ball uses it
-struct EffectModel;
-struct EffectModelVtable {
-    u8 _000[0x30];
-    void (*Update)(EffectModel* self, f64 dt, s32 unk);                  // 0x030
-    u8 _038[0x100 - 0x38];
-    void (*SetPosition)(EffectModel* self, const Vec3* pos);             // 0x100
-    u8 _108[0x120 - 0x108];
-    void (*SetMovement)(EffectModel* self, const OptAimVec3* movement);  // 0x120
-    void (*ClearMovement)(EffectModel* self);                            // 0x128
+// the functions of EffectModel that the ball uses, each group with its place in the vtable
+struct UpdatedModel : VirtualSlots<6> {
+    virtual void Update(f64 dt, s32 unk);  // +0x30
+};
+struct PlacedModel : VirtualSlots<32> {
+    virtual void SetPosition(const Vec3* pos);  // +0x100
+    virtual void Unk108();
+    virtual void Unk110();
+    virtual void Unk118();
+    virtual void SetMovement(const OptAimVec3* movement);  // +0x120
+    virtual void ClearMovement();                          // +0x128
 };
 // the values of a model's parameters lie one after the other; the layout tells where each begins
 struct EffectParamLayout {
@@ -41,17 +44,19 @@ struct EffectModel {
 
     // of the parameter with this index
     [[gnu::always_inline]] u32* GetParam(s16 index) {
-        return mParamValues + (mParamLayout->mParams[index].mPlace & 0x7FF);
+        return mParamValues + ValueIndexOf(mParamLayout->mParams[index].mPlace);
     }
     // it is carried along with what the ball stands on
     [[gnu::always_inline]] void SetMovement(const OptAimVec3* movement) {
         if (movement->mHas)
-            mVtable->SetMovement(this, movement);
+            ((PlacedModel*)this)->SetMovement(movement);
         else if (mHasMovement)
-            mVtable->ClearMovement(this);
+            ((PlacedModel*)this)->ClearMovement();
     }
+    [[gnu::always_inline]] void SetPosition(const Vec3* pos) { ((PlacedModel*)this)->SetPosition(pos); }
+    [[gnu::always_inline]] void Update(f64 dt, s32 unk) { ((UpdatedModel*)this)->Update(dt, unk); }
 
-    const EffectModelVtable* mVtable;  // 0x000
+    const void* mVtable;               // 0x000
     u8 _008[0xAC - 8];
     bool mHasMovement;                 // 0x0AC
     u8 _0AD[0x120 - 0xAD];
@@ -63,24 +68,20 @@ struct EffectModel {
 OFFSET_ASSERT(EffectModel, mJobFlags, 0x178);
 
 // several models that make up one effect, such as the trail
-struct EffectGroup;
 struct EffectAsset;
 struct NoPlacement {
     u8 _00[0x30];
     bool mHas;  // 0x30
 };
-struct EffectGroupVtable {
-    u8 _00[0x20];
-    void (*Update)(EffectGroup* self, f32 dt, const Matrix34* pose, EntityWorld* world, s32 unk);  // 0x20
-    void (*Start)(EffectGroup* self, AimEntity* entity, EntityWorld* world, s32 unk, EffectAsset** asset, s32 unk2,
-                  s32 unk3, const NoPlacement* place);  // 0x28
-    void (*Stop)(EffectGroup* self, s32 unk);           // 0x30
-};
-struct EffectGroup {
+struct EffectGroup : VirtualSlots<4> {
+    virtual void Update(f32 dt, const Matrix34* pose, EntityWorld* world, s32 unk);  // +0x20
+    virtual void Start(AimEntity* entity, EntityWorld* world, s32 unk, EffectAsset** asset, s32 unk2, s32 unk3,
+                       const NoPlacement* place);  // +0x28
+    virtual void Stop(s32 unk);                    // +0x30
+
     struct ModelHolder {
         EffectModel* mModel;
     };
-    const EffectGroupVtable* mVtable;  // 0x000
     u8 _008[0x28 - 8];
     s32 mModelCount;                   // 0x028
     ModelHolder** mModels;             // 0x030

@@ -65,6 +65,9 @@ GAME void __wrap__ZN17GameVariableTable10SetMaximumERK15GameVariableRefi(u8* inv
 GAME void _ZN17GameVariableTable8SetValueERK15GameVariableRefi(u8* inventory, const u8* key, u64 amount);
 // the save file system
 GAME u64 __real__Z10Init8F7564P9Obj8F7564Phjj(u8* saves, u8* game, u32 slot, u32 header);  // game -> slot
+GAME bool mp4x_finish_saves(u8* saves, u8* state, u32 entry);  // these three: AfterFinish.cpp
+GAME void mp4x_finish_saved(u8* state, bool finishes);
+GAME void mp4x_finish_loaded(u8* saves, u64 entry, u8* game);
 GAME u64 __wrap__Z10Init8F7564P9Obj8F7564Phjj(u8* saves, u8* game, u32 slot, u32 header);
 GAME u64 __real_Fn_7100978FEC(u8* saves, u64 slot, u8* game);  // slot -> game
 GAME u64 __wrap_Fn_7100978FEC(u8* saves, u64 slot, u8* game);
@@ -207,7 +210,7 @@ u32 InPlaceOf(u32 item) {
     return item;
 }
 
-[[gnu::noinline]] void Announce(u32 item, int kind) {
+[[gnu::noinline]] void Announce(u32 item, int kind, int times = 1) {  // times: crystals that count more often
     using Clock = std::chrono::steady_clock;
     static std::mutex lock;
     static std::string line;
@@ -216,7 +219,8 @@ u32 InPlaceOf(u32 item) {
     if (kind >= 0) std::snprintf(key, sizeof key, "R_Item_k%d", kind);
     else if (*name_of(item) == '?' && item != kCrystal) return;  // randomizer.txt can name any key of the inventory
     else std::snprintf(key, sizeof key, "R_Item_%08x", item);
-    const std::string name = port::message::InGameLanguage(key);
+    std::string name = port::message::InGameLanguage(key);
+    if (times > 1) name.replace(0, name.find_first_not_of("0123456789"), std::to_string(g_kind[kind].amt * times));  // "40 Crystals"
     std::lock_guard guard(lock);
     const Clock::time_point now = Clock::now();
     line = line.empty() || line.size() > 60 || now - last > std::chrono::seconds(2) ? name : line + ", " + name;
@@ -501,6 +505,11 @@ GAME bool TakeCrystal(const u8* component, const u8* world, const u8* message) {
             port::Log("randomizer: this crystal has given its %s already, it gives its crystals", c_name(content));
             return false;
         }
+    }
+    if (const int times = port::freegame::CrystalTimes(); times > 1 && content >= K_CRYS0 && content < NKIND) {
+        _ZN17GameVariableTable8SetValueERK15GameVariableRefi(inventory, stock.key, (u32)(stock.amount + c_amt(content) * times));
+        Announce(c_key(content), content, times);
+        return true;
     }
     Add(inventory, stock, content, Window::kOurs);
     if (content < K_CRYS0 || content >= NKIND) RememberWith(inventory, place, c_key(content));  // not before Add, which reconciles
@@ -1088,7 +1097,9 @@ void __wrap__Z13AddToVariableP17GameVariableTablePhRK15GameVariableRef10ShowChan
 }
 
 u64 __wrap__Z10Init8F7564P9Obj8F7564Phjj(u8* saves, u8* game, u32 slot, u32 header) {
+    const bool finishes = mp4x_finish_saves(saves, game, slot);
     const u64 result = __real__Z10Init8F7564P9Obj8F7564Phjj(saves, game, slot, header);
+    mp4x_finish_saved(game, finishes);
     SetRound(slot, Now());
     if (slot < port::slots::kRows) sHintWanted = true;  // the player saved, not the game by itself
     if (slot < kSlotCount) SetTaken(&sSlotTaken[StateOf(slot)], &sTaken), port::slots::Changed(slot, true);
@@ -1102,7 +1113,7 @@ u64 __wrap_Fn_7100978FEC(u8* saves, u64 slot, u8* game) {
         port::slots::Changed((u32)slot, true);
     }
     const u64 result = __real_Fn_7100978FEC(saves, slot, game);
-    if ((u32)slot < kSlotCount) mp4x_story_loaded(game);
+    if ((u32)slot < kSlotCount) mp4x_finish_loaded(saves, slot, game), mp4x_story_loaded(game);
     return result;
 }
 

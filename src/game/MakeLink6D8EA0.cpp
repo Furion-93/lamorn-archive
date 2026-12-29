@@ -1,11 +1,10 @@
 // Builds the link record of an object: its handles, and when the target is a live entity of type
 // 0xC9EEBC83 the entity's lookup result, whether its GUID is registered in the world's sorted GUID
-// table, and the parameters Init6D9154 reads from the entity's definition. Names are guesses.
+// table, and the parameters Init reads from the entity's definition. Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "util/Atomic.h"
 #include "util/RefCounted.h"
-
-// the same object as gNullResource, addressed directly (lld relaxed this GOT load in the original)
-extern RefCounted gNullResourceDirect __asm__("gNullResource");
 
 // TSharedPtr (util/SharedPtr.h) on the directly addressed empty owner
 struct Ref {
@@ -13,12 +12,12 @@ struct Ref {
     RefCounted* mOwner;
     Ref() : mPtr(nullptr), mOwner(&gNullResourceDirect) { mOwner->AddRef(); }
     ~Ref() {
-        if (__atomic_sub_fetch(&mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&mOwner->mRefCount) <= 0)
             mOwner->Destroy();  // cold
     }
     [[gnu::always_inline]] void MoveFrom(Ref& other) {
         if (mPtr != other.mPtr) {
-            if (__atomic_sub_fetch(&mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+            if (DropCount(&mOwner->mRefCount) <= 0)
                 mOwner->Destroy();  // cold
             mPtr = other.mPtr;
             mOwner = other.mOwner;
@@ -79,7 +78,7 @@ struct LinkEntity : EntityBase {
     EntityData* GetData() const { return *(EntityData* const*)&mUnk08[8]; }  // 0x10
 };
 
-// the parameters Init6D9154 fills in (0x28 bytes)
+// the parameters Init fills in (0x28 bytes)
 struct LinkParams {
     u32 mId;             // 0x00
     Ref mRef;            // 0x08
@@ -119,13 +118,13 @@ extern u64 gNullGuidHi __asm__("g_71013CE3B8");
 void FindLinksOfType(LinkEntity* e, void* list, u32 key, u32 kind, u64* out) __asm__("Fn_71001C2C70");
 Guid* LowerBoundGuid(Guid* begin, Guid* end, const Guid* key) __asm__("Fn_71006D9310");
 struct Obj6D9154;
-void Init6D9154(Obj6D9154* self, u8* a1);  // 0x71006D9154
+void Init(Obj6D9154* self, u8* definition) __asm__("_Z10Init6D9154P9Obj6D9154Ph");  // 0x71006D9154
 
 Link MakeLink(LinkSource* self, World* world)
     __asm__("_Z14MakeLink6D8EA0P9Obj6D8EA0P11World6D8EA0");
 
 // U: equiv covers 100 % without differences but notes "byte > 1" (the move of the parameters after
-// Init6D9154 is taken by the original only); not understood yet
+// Init is taken by the original only); not understood yet
 // Status M: equiv INCONCLUSIVE 100 / 100 % (eqbatch, big budget, weak notes only); mutations: different 4
 // (33.3 %), inconclusive 8 (66.7 %).
 // 0x71006D8EA0
@@ -136,7 +135,7 @@ Link MakeLink(LinkSource* self, World* world) {
     r.mSource = self->mHandle18;
     r.mKind = self->mDef->mKind;
     LinkEntity* e =
-        (LinkEntity*)FindTypedEntityOnce((EntityWorld*)world, target, 0xC9EEBC83);
+        (LinkEntity*)FindTypedEntityOnce((EntityWorld*)world, target, kTypeScene);
     if (e) {
         FindLinksOfType(e, ((EntityWorld*)world)->mObjectTable, gLinkLookupKey, 0xD298FC35, &r.mLookup);
         Guid* guid = &e->GetData()->mGuid;
@@ -150,7 +149,7 @@ Link MakeLink(LinkSource* self, World* world) {
         }
         r.mRegistered = registered;
         LinkParams p = {0};
-        Init6D9154((Obj6D9154*)((u8*)e->mProps + 0x30), (u8*)&p);
+        Init((Obj6D9154*)((u8*)e->mProps + 0x30), (u8*)&p);
         r.mParams.mId = p.mId;
         r.mParams.mRef.MoveFrom(p.mRef);
         *(LinkTail*)&r.mParams.mScale = *(LinkTail*)&p.mScale;

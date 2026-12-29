@@ -7,19 +7,6 @@ struct GuidValue {
     u64 unk08;
 };
 
-static inline bool GuidLess(const Guid& a, const Guid& b) {
-    if (a.data1 != b.data1)
-        return a.data1 < b.data1;
-    if (a.data2 != b.data2)
-        return a.data2 < b.data2;
-    if (a.data3 != b.data3)
-        return a.data3 < b.data3;
-    for (int i = 0; i < 8; i++)
-        if (a.data4[i] != b.data4[i])
-            return a.data4[i] < b.data4[i];
-    return false;
-}
-
 static inline Guid* LowerBound(Guid* first, Guid* last, const Guid& k) {
     long bytes = (char*)last - (char*)first;
     if (bytes > 0) {
@@ -27,7 +14,7 @@ static inline Guid* LowerBound(Guid* first, Guid* last, const Guid& k) {
         do {
             unsigned long half = n >> 1;
             Guid* mid = first + half;
-            if (GuidLess(*mid, k)) {
+            if (GuidLessInline(*mid, k)) {
                 first = mid + 1;
                 n = n + ~half;
             } else {
@@ -46,7 +33,7 @@ GuidValue* FindGuidValue(const GuidMap<GuidValue>* map, const Guid& key) {
     Guid* first = map->mKeys;
     Guid* last = first + map->mCount;
     Guid* it = LowerBound(first, last, key);
-    if (it != last && !GuidLess(key, *it))
+    if (it != last && !GuidLessInline(key, *it))
         return (GuidValue*)((char*)map->mValues + ((char*)it - (char*)first));
     return nullptr;
 }

@@ -1,7 +1,7 @@
 // Copy-constructs a range of 0x48-byte elements that hold a small inline callable. Names are guesses.
 #include "types.h"
 
-struct FnEFA290 {
+struct InlineCallable {
     void* mA;  // 0x00
     u64 mB;    // 0x08
     u64 mC;    // 0x10
@@ -14,7 +14,7 @@ struct Elem {
     u64 m08;       // 0x08
     u64 m10;       // 0x10
     u32 m18;       // 0x18
-    FnEFA290 mFn;  // 0x20
+    InlineCallable mFn;  // 0x20
     f32 m40;       // 0x40
 };
 

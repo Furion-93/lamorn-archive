@@ -120,27 +120,17 @@ public:
     [[gnu::always_inline]] void WriteShortBranch(u16 value) {
         u16 v = value;
         if (mNativeOrder == 0)
-            goto swap;
-    done:
+            v = (u16)((v >> 8) | (v << 8));  // cold
         mTotalWritten += 2;
         WriteRaw(&v, 2);
-        return;
-    swap:
-        v = (u16)((v >> 8) | (v << 8));  // cold
-        goto done;  // cold
     }
     // WriteShortBranch through WriteRawWarm
     [[gnu::always_inline]] void WriteShortBranchWarm(u16 value) {
         u16 v = value;
         if (mNativeOrder == 0)
-            goto swap;
-    done:
+            v = (u16)((v >> 8) | (v << 8));  // cold
         mTotalWritten += 2;
         WriteRawWarm(&v, 2);
-        return;
-    swap:
-        v = (u16)((v >> 8) | (v << 8));  // cold
-        goto done;  // cold
     }
     [[gnu::always_inline]] void WriteFloat(f32 value) {
         u32 bits;

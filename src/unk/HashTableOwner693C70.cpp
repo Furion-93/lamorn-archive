@@ -1,18 +1,9 @@
 // Constructor of an object that sets up a fixed-capacity hash table from a layout description
 // (buffers prepared by the caller) and stores u16 offsets of five sub-blocks. Names are guesses.
 #include "types.h"
+#include "unk/HashEntry.h"
 
-extern u8 g_71017B3528[];  // 0x71017B3528, vtable of the hash table base
-extern u8 g_71017B3F58[];  // 0x71017B3F58, vtable
-
-struct HashEntry {
-    u64 mKey;
-    u64 mValue;
-    s32 mPrev;   // 0x10
-    s32 mNext;   // 0x14
-    s32 mHash;   // 0x18
-    u16 mFree;   // 0x1C
-};
+extern u8 kVtable[] __asm__("g_71017B3F58");  // 0x71017B3F58, vtable
 
 struct HashLayout693C70 {
     u8 unk00[8];
@@ -44,7 +35,7 @@ struct HashTableBase {
     HashEntry* mEntries;  // 0x28
 
     HashTableBase(const HashLayout693C70* l)
-        : mVtbl(g_71017B3528), m08(0), m10(l->m08), m14(-1), mBucketCount(l->mBucketCount), m1A(l->m12),
+        : mVtbl(kHashTableBaseVtable), m08(0), m10(l->m08), m14(-1), mBucketCount(l->mBucketCount), m1A(l->m12),
           mEntryCount(l->mEntryCount), mBuckets(nullptr), mEntries(nullptr) {
         mBuckets = l->mBuckets;
         mEntries = l->mEntries;
@@ -87,7 +78,7 @@ static inline u16 BlockOffset(const void* self, const u8* p) {
 HashTableOwner693C70::HashTableOwner693C70(const HashLayout693C70* l)
     : HashTableBase(l), m30(-1), m34(l->m48), m36(0), m38(l->m54), m3A(0), m3C(l->m4C), m3E(l->m50),  // inline HashTableBase
       m40(0), mOffsets{0xFFFF, 0xFFFF, 0xFFFF, 0, 0} {  // hot
-    mVtbl = g_71017B3F58;
+    mVtbl = kVtable;
     mOffsets[2] = BlockOffset(this, l->mBlocks[0]);
     mOffsets[1] = BlockOffset(this, l->mBlocks[1]);
     mOffsets[0] = BlockOffset(this, l->mBlocks[2]);

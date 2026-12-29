@@ -6,11 +6,11 @@
 #include "ui/Message.h"
 #include "ui/ScriptEvents.h"
 #include "ui/SendStateFrom.h"
+#include "util/Atomic.h"
+#include "util/BoolValue.h"
 #include "util/RefCounted.h"
 
 void InitBoolValue(MessageValue* value) __asm__("Fn_7100B383B0");
-extern u8 vt_BoolValue[] __asm__("g_71017DE650");
-extern u8 vt_BoolValueBlock[] __asm__("g_71017C3D70");
 
 struct EventArgs {
     void* target;
@@ -47,18 +47,18 @@ void FireEventWithBoolVar(CEntityComponent* self, StateContext* ctx, ScriptEvent
                 InitBoolValue(&value);
                 value.b = (number.value & 0x7FFFFFFF) != 0;
                 MessageValueBlock* block =
-                    (MessageValueBlock*)operator new(sizeof(MessageValueBlock), "NA(0)", nullptr);
+                    AllocFor<MessageValueBlock>();
                 block->refCount = 1;
                 block->vtable = vt_BoolValueBlock;
                 block->value.vtable = vt_BoolValue;
                 block->value.b = value.b;
                 EventArgs args = {&block->value, (RefCounted*)block};
                 RefCounted* moved = &gEmptyKeyedObject;
-                __atomic_add_fetch(&moved->mRefCount, 1, __ATOMIC_SEQ_CST);
+                AddCount(&moved->mRefCount);
                 FireConnection(self, ctx, conn, (ConnectionArgs*)&args, &sender);
-                if (__atomic_sub_fetch(&args.owner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+                if (DropCount(&args.owner->mRefCount) <= 0)
                     args.owner->Destroy();  // cold
-                if (__atomic_sub_fetch(&moved->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+                if (DropCount(&moved->mRefCount) <= 0)
                     moved->Destroy();  // cold
             }
         }

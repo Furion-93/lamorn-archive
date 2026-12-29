@@ -4,10 +4,11 @@
 // keyed pointer. The set's constructor (0x71001E9F08) gets a function-local named static (0x7101831B90).
 // Caller 0x71001E6338. Names are guesses.
 #include "types.h"
+#include "util/Atomic.h"
 #include "util/KeyedSharedPtr.h"
+#include "util/StaticGuard.h"
+#include "util/VirtualSlots.h"
 
-extern "C" int __cxa_guard_acquire(u64* guard);
-extern "C" void __cxa_guard_release(u64* guard);
 void StaticNamedInit(void* obj, const char* name, s32 a, s32 b, void* extra) __asm__("Fn_710011235C");
 
 extern u8 gNamedGuard[] __asm__("g_7101831BB0");
@@ -31,12 +32,7 @@ struct Value {
 
 enum ParamType : u32 { kObject = 1, kValue = 2, kInt = 4 };
 
-struct ParamObj {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
+struct ParamObj : VirtualSlots<5> {
     virtual const TKeyedPtr<ParamObj>& Resolve();  // +0x28
 };
 typedef TKeyedPtr<ParamObj> ParamRef;
@@ -83,7 +79,7 @@ struct ObjectParam {
         if (mSource.mPtr) {
             const ParamRef& r = mSource.mPtr->Resolve();
             if (mResolved.mPtr != r.mPtr) {
-                if (__atomic_sub_fetch(&mResolved.mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+                if (DropCount(&mResolved.mOwner->mRefCount) <= 0)
                     mResolved.mOwner->Destroy();  // cold
                 mResolved.mPtr = r.mPtr;
                 mResolved.mOwner = r.mOwner;
@@ -114,7 +110,7 @@ ParamSet BuildParams(const Value* value, const f32* scalar, const ParamRef* obje
 ParamSet BuildParams(const Value* value, const f32* scalar, const ParamRef* object18,
                      const ParamRef* object19, const ParamRef* object1A, const ParamRef* object1B,
                      const ParamRef* object1C) {  // hot
-    if (!(__atomic_load_n(gNamedGuard, __ATOMIC_ACQUIRE) & 1)) {
+    if (!(LoadAcquire(gNamedGuard) & 1)) {
         if (__cxa_guard_acquire((u64*)gNamedGuard)) {  // cold
             StaticNamedInit(gNamed, (const char*)gNamedName, 1, 0, gNamedExtra);  // cold
             __cxa_guard_release((u64*)gNamedGuard);  // cold

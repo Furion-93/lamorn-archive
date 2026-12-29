@@ -11,18 +11,18 @@ struct Settings {
 };
 OFFSET_ASSERT(Settings, mPlain, 0x508);
 
-struct ObjB4E878 {
+struct UpgradableObject {
     u8 _000[0x30];
     const Settings* mSettings;  // 0x030
     u8 _038[0x238 - 0x38];
     bool mAllowUpgrade;         // 0x238
 };
-OFFSET_ASSERT(ObjB4E878, mAllowUpgrade, 0x238);
+OFFSET_ASSERT(UpgradableObject, mAllowUpgrade, 0x238);
 
-f32 GetSetting(const ObjB4E878* self, StateContext* ctx) __asm__("Fn_7100B4E878");
+f32 GetSetting(const UpgradableObject* self, StateContext* ctx) __asm__("Fn_7100B4E878");
 
 // 0x7100B4E878
-f32 GetSetting(const ObjB4E878* self, StateContext* ctx) {
+f32 GetSetting(const UpgradableObject* self, StateContext* ctx) {
     const Settings* settings = self->mSettings;
     bool active = false;
     if (!settings->mVariable.IsNone()) {

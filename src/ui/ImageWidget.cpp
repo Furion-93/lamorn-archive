@@ -1,7 +1,9 @@
 // build-flags: -fno-builtin-memcpy -fno-builtin-memset -mllvm -sink-common-insts=false
 // CImageWidget: see include/ui/ImageWidget.h.
+#include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "memory/HeapAlloc.h"
 #include "ui/ImageWidget.h"
 #include "ui/CharacterRenderer.h"
 #include "ui/CrowdRenderer.h"
@@ -12,9 +14,7 @@
 #include "ui/ComponentLinks.h"
 #include "ui/SendStateFrom.h"
 #include "game/PlayerSession.h"
-
-extern "C" void* memset(void* dst, int value, size_t n);
-void SendStateFrom(CEntityComponent* self, StateId state, StateContext* ctx, SenderInfo* sender);  // 0x710050B0E0
+#include "util/CString.h"
 
 extern u8 vt_CImageWidget[] __asm__("g_71017DA1B0");  // 0x71017DA1B0
 
@@ -218,7 +218,7 @@ CImageWidget* CreateImageWidget(ComponentCreateDesc* desc) {  // hot 100000
         where = (u8*)(((uintptr_t)next + 63) & ~(uintptr_t)63);
         arena->used = (uintptr_t)(where + (arena->used - (uintptr_t)next)) + sizeof(CImageWidget);
     } else {
-        where = (u8*)operator new(sizeof(CImageWidget), "NA(0)", nullptr);  // cold
+        where = (u8*)HeapAlloc(sizeof(CImageWidget));  // cold
     }
     return new (where) CImageWidget(desc);
 }
@@ -256,11 +256,17 @@ u32 CImageWidget::GetClassType() const {
     return &self->mEntity->calls->mScene;
 }
 
+// EntityWorld::mDrawContext as it is used here
+struct SceneContext {
+    u8 _00[0x50];
+    TSharedPtr<ImageScene> mScene;  // 0x50
+};
+
 // profile: _ZNK12CImageWidget13GetDrawTargetEP12StateContext
 [[gnu::always_inline]] inline const TSharedPtr<ImageScene>* CImageWidget::GetDrawTarget(StateContext* ctx) const {
     if (mProps->mDrawTarget == ImageWidgetProps::kTargetContext) {
         if (WorldOf(ctx)->mKind != 1)  // warm
-            return (const TSharedPtr<ImageScene>*)((u8*)WorldOf(ctx)->mDrawContext + 0x50);  // warm
+            return &((const SceneContext*)WorldOf(ctx)->mDrawContext)->mScene;  // warm
     }
     return GetScene(this);
 }
@@ -466,11 +472,11 @@ void CImageWidget::RegisterTickers() {
 }
 
 // 0x71010070A4
-void CImageWidget::TickInput(StateContext* ctx, f32 dt) {
+[[gnu::cold]] void CImageWidget::TickInput(StateContext* ctx, f32 dt) {  // hot 100
     if (!mCalls.mInputTick.IsSet())
         return;  // cold
     mCalls.mInputTick(ctx, GetTimeStep(ctx, dt));
-    UpdateInputTicker();
+    UpdateInputTicker();  // count 110
 }
 
 // 0x71010071DC
@@ -692,18 +698,18 @@ void CImageWidget::HandleMessage(StateContext* ctx, Message* msg) {
     // HandleActivateComponent and HandleDeactivateComponent, inline
     case 'ACMP': {
         bool wasActive = IsActive();
-        mFlags |= 8;
+        mFlags |= kComponentSelfOn;
         if ((void*)mEntity == this)
-            mFlags |= 0x10;
+            mFlags |= kComponentEntityOn;
         if (wasActive != IsActive())
             CallOnStateChange(ctx, msg);
         return;
     }
     case 'ICMP': {
         bool wasActive = IsActive();
-        mFlags &= ~8;
+        mFlags &= ~kComponentSelfOn;
         if ((void*)mEntity == this)
-            mFlags &= ~0x10;
+            mFlags &= ~kComponentEntityOn;
         if (wasActive)
             CallOnStateChange(ctx, msg);
         return;

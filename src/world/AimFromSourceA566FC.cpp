@@ -1,12 +1,9 @@
 // Makes a ray from the camera of the main view straight ahead. What it is for is not known. Names are guesses.
 #include "camera/View.h"
 #include "game/EntityWorld.h"
+#include "world/HandleSource.h"
 
 struct HashedObject;
-struct HandleSource {
-    HashedObject* Resolve(EntityWorld* world) const
-        __asm__("_ZNK18HandleSource1207647ResolveEP11ObjectTable");  // 0x7100120764
-};
 u64 GetDirector(const MainView* view) __asm__("Fn_71005DD790");  // 0x71005DD790
 
 struct CameraRay {

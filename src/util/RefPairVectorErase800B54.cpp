@@ -1,9 +1,8 @@
 // Erases [first, last) from a vector of (key, reference) pairs: releases the erased references, then
 // moves the tail down (a moved-from pair is left as (0, gNullResource)) and returns first. Names are
 // guesses.
+#include "util/Atomic.h"
 #include "util/RefCounted.h"
-
-extern RefCounted gNullResourceDirect __asm__("gNullResource");  // addressed directly here
 
 struct RefPair {
     u64 mKey;                // 0x00
@@ -27,7 +26,7 @@ RefPair* RefPairVector::Erase(RefPair* first, RefPair* last) {
 #pragma nounroll
     for (RefPair* p = first; p != last; ++p) {
         RefCounted* r = p->mRef.mPtr;
-        if (__atomic_sub_fetch(&r->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&r->mRefCount) <= 0)
             p->mRef.mPtr->Destroy();  // cold
     }
     RefPair* data = mData;
@@ -42,7 +41,7 @@ RefPair* RefPairVector::Erase(RefPair* first, RefPair* last) {
         src->mRef.mPtr = null;
         asm volatile("" : "+r"(null));  // keeps the address in one register, its +8 in the loop
         null->AddRef();
-        if (__atomic_sub_fetch(&src->mRef.mPtr->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&src->mRef.mPtr->mRefCount) <= 0)
             src->mRef.mPtr->Destroy();  // warm 10
         n++;
     }

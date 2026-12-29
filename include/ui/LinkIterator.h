@@ -238,5 +238,5 @@ s32 CountLinks(const LinkIterator* first, const LinkIterator* end) __asm__("Fn_7
 [[gnu::always_inline]] inline u32 FindFirstLink(CEntityComponent* self, StateContext* ctx, u32 kind, u32 type) {
     LinkQuery query(self, ctx, kind, type);
     LinkCursor cursor = LinkCursor::First(&query);
-    return cursor.IsAtEnd() ? 0xFFFFFFFF : cursor.mTargets.mHandle;
+    return cursor.IsAtEnd() ? kNullHandle : cursor.mTargets.mHandle;
 }

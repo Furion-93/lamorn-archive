@@ -26,7 +26,7 @@ void AddRestartCallback(EntityBase* restarter,
     : TPropsComponent(desc, vt_CHealthComponent),
       mTicker(this, &CHealthComponent::Tick),
       mHealth(nullptr),
-      mWatcher(0xFFFFFFFF) {}
+      mWatcher(kNullHandle) {}
 
 // 0x7100BBC670
 CHealthComponent* CreateHealthComponent(ComponentCreateDesc* desc) {  // hot 1

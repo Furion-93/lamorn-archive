@@ -7,7 +7,11 @@
 // Without a hit it stops at the lowest height. Names are guesses.
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "game/ParamDefault.h"
+#include "math/Numbers.h"
+#include "math/VectorMath.h"
 #include "physics/Physics.h"
+#include "util/VirtualSlots.h"
 
 using namespace phys;
 
@@ -17,7 +21,6 @@ extern const f32 kMinDepth __asm__("g_71013BEC14");    // 0x71013BEC14, 0.35
 extern const f32 kMargin __asm__("g_71013BECC4");      // 0x71013BECC4, 0.3
 extern const f32 kSkin __asm__("g_71013BEA00");        // 0x71013BEA00, 0.05
 extern const f32 kMaxSlopeSq __asm__("g_71013BE768");  // 0x71013BE768, the squared cosine of 60 degrees
-extern const u32 kParamDefault;                        // 0x71013CE3C0
 
 struct GroundProbe {
     Vec3 mPos;           // 0x00, where the sphere stops
@@ -30,11 +33,7 @@ struct GroundProbe {
     bool mHasGround;  // 0x3C
 };
 
-
-struct Entity {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
+struct Entity : VirtualSlots<3> {
     virtual u32 GetTypeId();  // +0x18
     virtual void Unk20();
     virtual void Unk28();
@@ -93,7 +92,6 @@ struct ProbeOwner {
     u8 _10C[4];
     bool mHasLowestHeight;  // 0x110
 };
-
 
 GroundProbe ProbeGround(ProbeOwner* self, EntityWorld* world, const Vec3* pos) __asm__("fn_7100CB81DC");
 
@@ -158,7 +156,7 @@ GroundProbe ProbeGround(ProbeOwner* self, EntityWorld* world, const Vec3* pos) {
         out.mSurface = kNoSurface;
         out.mIsOnLayers = false;
         out.mIsUnwalkable = false;
-        f32 highest = -__FLT_MAX__;
+        f32 highest = -kMaxFloat;
         for (ContactPair* it = result.mContacts.begin(); it != result.mContacts.end(); ++it) {
             Contact* contact = &it->mSides[0];                               // count 10000
             if (!(it->mSides[0].mBody != kNullHandle))                       // cold
@@ -180,7 +178,7 @@ GroundProbe ProbeGround(ProbeOwner* self, EntityWorld* world, const Vec3* pos) {
                     [[gnu::nodebug]] f32 sq = d * d;
                     if (d < 0.0f)
                         sq = -sq;
-                    if (sq > (n.x * n.x + n.y * n.y + n.z * n.z) * kMaxSlopeSq)
+                    if (sq > Dot(n, n) * kMaxSlopeSq)
                         isUnwalkable = (contact->mSurface.mLayers & gUnwalkableLayers) != 0;
                 }
                 out.mIsUnwalkable = isUnwalkable;

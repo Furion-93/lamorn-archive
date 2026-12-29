@@ -21,19 +21,18 @@ struct SharedRaw7BCA1C {
     SharedRaw7BCA1C(void* ptr);  // 0x71007BCA1C
 };
 
-// M: the original keeps the null path in the middle and shares the epilogue (block layout and the
-// count address register differ).
 // 0x71007BCA1C
-SharedRaw7BCA1C::SharedRaw7BCA1C(void* ptr) : mPtr(ptr), mOwner(nullptr) {  // hot 100000
+[[gnu::cold]] SharedRaw7BCA1C::SharedRaw7BCA1C(void* ptr) : mPtr(ptr), mOwner(nullptr) {
     if (ptr) {
-        OwnerBlock* block = (OwnerBlock*)operator new(0x18, "NA(0)", nullptr);
+        OwnerBlock* block = AllocFor<OwnerBlock>();
         block->mPtr = ptr;
         block->mRefCount = 1;
+        asm volatile("" : : "r"(block));
         block->mVtable = kOwnerVtable;
-        mOwner = (RefCounted*)block;
+        mOwner = (RefCounted*)block;  // count 30000
     } else {
-        RefCounted* null = Opaque(&gNullResource);
+        RefCounted* null = (&gNullResource);
         mOwner = null;
-        null->AddRef();
+        null->AddRef();  // count 30000
     }
 }

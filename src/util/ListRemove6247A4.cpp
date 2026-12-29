@@ -2,9 +2,9 @@
 // fix-up is not. 5 identical copies (D). Names are guesses.
 #include "shapes/ListRemove.h"
 
-void ListRemove6247A4(ListRaw16* list, ListNode16* node) __asm__("Fn_71006247A4");
+void ListRemove(ListRaw16* list, ListNode16* node) __asm__("Fn_71006247A4");
 // 0x71006247A4
-void ListRemove6247A4(ListRaw16* list, ListNode16* node) {
+void ListRemove(ListRaw16* list, ListNode16* node) {
     if (list->head == node)  // hot
         list->head = node->next;
     if (list->tail == node)

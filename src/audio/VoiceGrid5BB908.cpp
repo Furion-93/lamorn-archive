@@ -4,14 +4,15 @@
 // draft). Names are guesses.
 #include <arm_neon.h>
 
+#include "audio/VoiceSettings.h"
+#include "memory/GameMemory.h"
+#include "memory/SmallAllocator.h"
 #include "types.h"
-
-void* AllocGameMemory(s32 size, u32 flags, s32 unk, s32* outSize);  // 0x71000FB750
+#include "util/Atomic.h"
+#include "util/VirtualSlots.h"
 
 extern s32 gInfoSerial __asm__("g_71018520B8");
 extern s32 gCountedBuffers __asm__("g_71018520BC");
-
-struct Settings;
 
 struct Info {
     s32 mSerial;       // 0x00
@@ -27,37 +28,8 @@ struct Info {
 
 void InitInfo(Info* info) __asm__("Fn_71000A6308");  // 0x71000A6308
 
-struct Settings {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
-    virtual void GetCount(s32* out);  // +0x70
-
-    u64 _08;
-    Info* mInfo;  // 0x10
-};
-
-using InfoCreated = void (*)(Settings*);
-
-struct Holder {
-    u8 _000[0x2D8];
-    Settings* mSettings;  // 0x2D8
-};
-
-struct SettingsOwner {
-    u8 _00[0x38];
-    Holder* mHolder;  // 0x38
+struct SettingsWithInfo : VirtualSlots<35> {
+    virtual void OnInfoCreated();  // +0x118
 };
 
 struct CountGrid;
@@ -93,17 +65,17 @@ void CountGrid::Update(SettingsOwner* owner) {
     s32 count = 1;
     Info* info = s->mInfo;
     if (!info) {
-        Info* n = (Info*)AllocGameMemory(0x30, 1, 0x15, nullptr);  // warm 10
-        n->mSerial = __atomic_add_fetch(&gInfoSerial, 1, __ATOMIC_SEQ_CST);  // warm 10
+        Info* n = AllocGameFor<Info>(0x15);  // warm 10
+        n->mSerial = AddCount(&gInfoSerial);  // warm 10
         n->m2C = 0;  // warm 10
         n->mFlags = 0x18;  // warm 10
         n->mOwner = s;  // warm 10
         n->mUser = nullptr;  // warm 10
         n->m18 = 0;  // warm 10
         n->m20 = 0;  // warm 10
-        __atomic_add_fetch(&gCountedBuffers, 1, __ATOMIC_SEQ_CST);  // warm 10
+        AddCount(&gCountedBuffers);  // warm 10
         s->mInfo = n;  // warm 10
-        (*(InfoCreated**)s)[0x118 / 8](s);  // warm 10
+        ((SettingsWithInfo*)s)->OnInfoCreated();  // warm 10
         InitInfo(s->mInfo);  // warm 10
         info = s->mInfo;  // warm 10
     }

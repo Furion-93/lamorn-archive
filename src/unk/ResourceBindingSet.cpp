@@ -1,5 +1,6 @@
 // Destructor of an object with six shared references, three heap buffers and two heap arrays of
 // optionally owned objects. Names are guesses.
+#include "unk/OwnedArrays.h"
 #include "util/Heap.h"
 #include "util/SharedPtr.h"
 
@@ -22,22 +23,6 @@ struct MaybeOwned {
     ~MaybeOwned() {
         if (mOwned && mObject)
             mObject->Delete();
-    }
-};
-
-template <typename T>
-struct HeapArray {
-    s32 mCount;
-    s32 mCapacity;
-    T* mData;
-    ~HeapArray() {
-        T* data = mData;
-        if (mCount != 0) {
-            for (T *it = data, *end = data + mCount; it != end; ++it)
-                it->~T();
-            data = mData;
-        }
-        HeapFree(data);
     }
 };
 

@@ -1,4 +1,4 @@
-// Two questions about the player: whether the gun (kPlayerGunClass) is stopped, by either of the two flags that the
+// Two questions about the player: whether the gun (kTypePlayerGun) is stopped, by either of the two flags that the
 // script function AllowShooting reads, or the 0xFB450C40 component blocks it. Names are guesses.
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
@@ -34,10 +34,10 @@ bool IsGlobalFlagBSet(EntityWorld* world) {
     const ParamSet* globals = world->mPlayer->mParams;
     if (!globals)
         return false;
-    EntityBase* gun = world->Find(GetParam(globals, kPlayerGunClass), kPlayerGunClass);
+    EntityBase* gun = world->Find(GetParam(globals, kTypePlayerGun), kTypePlayerGun);
     if (gun && ((PlayerGunState*)gun)->mUnk3D7)
         return true;
-    EntityBase* blocker = world->Find(GetParam(globals, 0xFB450C40), 0xFB450C40);
+    EntityBase* blocker = world->Find(GetParam(globals, kTypeFireBlocker), kTypeFireBlocker);
     if (blocker && ((Blocker*)blocker)->mBlocks)
         return true;
     return false;
@@ -48,10 +48,10 @@ bool IsAnyGlobalFlagSet(EntityWorld* world) {
     const ParamSet* globals = world->mPlayer->mParams;
     if (!globals)
         return false;
-    EntityBase* gun = world->Find(GetParam(globals, kPlayerGunClass), kPlayerGunClass);
+    EntityBase* gun = world->Find(GetParam(globals, kTypePlayerGun), kTypePlayerGun);
     if (gun && (((PlayerGunState*)gun)->mUnk3D6 || ((PlayerGunState*)gun)->mUnk3D7))
         return true;
-    EntityBase* blocker = world->Find(GetParam(globals, 0xFB450C40), 0xFB450C40);
+    EntityBase* blocker = world->Find(GetParam(globals, kTypeFireBlocker), kTypeFireBlocker);
     if (blocker && ((Blocker*)blocker)->mBlocks)
         return true;
     return false;

@@ -15,13 +15,13 @@ struct SmallVecU32_1261030 {
     SmallVecU32_1261030(const SmallVecU32_1261030& other);  // 0x7101261030
 };
 
-void InsertRange12610F8(SmallVecU32_1261030* v, u32* pos, const u32* first, const u32* last)
+void InsertRange(SmallVecU32_1261030* v, u32* pos, const u32* first, const u32* last)
     __asm__("Fn_71012610F8");
 
 // 0x7101261030
 SmallVecU32_1261030::SmallVecU32_1261030(const SmallVecU32_1261030& other)
     : mCount(0), mOnHeap(false), mUnk08(0), mHeap{}, mBegin(mInline) {
-    InsertRange12610F8(this, mBegin, other.mBegin, other.mBegin + other.mCount);
+    InsertRange(this, mBegin, other.mBegin, other.mBegin + other.mCount);
 }
 
 // --- the same with 8-byte elements (heap part at +0x60, begin pointer at +0x70)
@@ -37,11 +37,11 @@ struct SmallVecU64_125E410 {
     SmallVecU64_125E410(const SmallVecU64_125E410& other);  // 0x710125E410
 };
 
-void InsertRange125E43C(SmallVecU64_125E410* v, u64* pos, const u64* first, const u64* last)
+void InsertRange(SmallVecU64_125E410* v, u64* pos, const u64* first, const u64* last)
     __asm__("Fn_710125E43C");
 
 // 0x710125E410
 SmallVecU64_125E410::SmallVecU64_125E410(const SmallVecU64_125E410& other)
     : mCount(0), mOnHeap(false), mUnk08(0), mHeap{}, mBegin((u64*)mInline) {
-    InsertRange125E43C(this, mBegin, other.mBegin, other.mBegin + other.mCount);
+    InsertRange(this, mBegin, other.mBegin, other.mBegin + other.mCount);
 }

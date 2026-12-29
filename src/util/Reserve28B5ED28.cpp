@@ -6,8 +6,6 @@
 #include "util/HeapArray.h"
 #include "util/Opaque.h"
 
-void DtorBaseFBF14(u8* self) __asm__("Fn_71000FBF14");
-
 struct Item28 {
     u8 mBytes[0x28];
 };
@@ -19,7 +17,7 @@ void Reserve28(HeapArray<Item28>* a, u64 count) __asm__("_Z15Reserve28B5ED28P13A
 void Reserve28(HeapArray<Item28>* a, u64 count) {
     if ((u64)(s64)a->mCapacity >= count)
         return;
-    Item28* data = (Item28*)AllocGameMemory(count * 0x28, 1, 0x23, nullptr);
+    Item28* data = (Item28*)AllocGameMemory(count * sizeof(Item28), kZeroed, 0x23, nullptr);
     Item28* src = a->mData;
     if (a->mCount != 0) {
         u64 size = 0x28;
@@ -33,7 +31,7 @@ void Reserve28(HeapArray<Item28>* a, u64 count) {
         } while ((left -= 0x28) != 0);
         src = a->mData;
     }
-    DtorBaseFBF14((u8*)src);
+    FreeGameMemory(src);
     a->mData = data;
     a->mCapacity = (s32)count;
 }
@@ -50,7 +48,7 @@ void ReserveArrays(HeapArray<Arrays>* a, u64 count)
 void ReserveArrays(HeapArray<Arrays>* a, u64 count) {  // hot 1000000
     if ((u64)(s64)a->mCapacity >= count)
         return;
-    Arrays* data = (Arrays*)AllocGameMemory(count * 0xCC, 1, 7, nullptr);
+    Arrays* data = (Arrays*)AllocGameMemory(count * sizeof(Arrays), kZeroed, 7, nullptr);
     Arrays* src = a->mData;
     if (a->mCount != 0) {
         Arrays* s = src;  // cold
@@ -64,7 +62,7 @@ void ReserveArrays(HeapArray<Arrays>* a, u64 count) {  // hot 1000000
         } while ((left -= 0xCC) != 0);  // cold
         src = a->mData;  // cold
     }
-    DtorBaseFBF14((u8*)src);
+    FreeGameMemory(src);
     a->mData = data;
     a->mCapacity = (s32)count;
 }

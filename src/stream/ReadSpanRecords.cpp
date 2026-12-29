@@ -37,7 +37,7 @@ template <class T>
 [[gnu::always_inline]] static inline void ReserveInline(RecordArray<T>* array, s32 capacity) {
     if ((u32)array->mCapacity >= (u32)capacity)
         return;
-    T* data = (T*)operator new[]((s64)capacity * sizeof(T), "NA(0)", nullptr);
+    T* data = (T*)HeapAllocArray((s64)capacity * sizeof(T));
     T* old = array->mData;
     if (array->mCount != 0) {
         T* to = data;

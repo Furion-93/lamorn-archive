@@ -1,6 +1,7 @@
 // Move constructor of a record holding a string (data, length, capacity), a keyed reference and a
 // word. The source is left empty. Names are guesses.
 #include "util/EmptyText.h"
+#include "util/ObjectHead.h"
 #include "util/RefCounted.h"
 
 struct RecordDC6F00 {
@@ -42,21 +43,6 @@ struct String {
         o.mData = kEmptyString;
         o.mLength = 0;
         o.mCapacity = 0;
-    }
-};
-
-struct Head {
-    u64 mA;  // 0x00
-    u64 mB;  // 0x08
-    u32 mC;  // 0x10
-
-    Head(const Head& o) {
-        u64 a = o.mA;
-        u64 b = o.mB;
-        u32 c = o.mC;
-        mC = c;
-        mA = a;
-        mB = b;
     }
 };
 

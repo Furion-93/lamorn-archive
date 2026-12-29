@@ -32,7 +32,7 @@ void CDamageComponent::StartOverTime(StateContext* ctx, const DamageOverTime& da
     }
 
     s64 numBefore = mOverTime.mCount;
-    u32 last = 0xFFFFFFFF;  // who did the last damage
+    u32 last = kNullHandle;  // who did the last damage
     for (DamageOverTime *it = mOverTime.begin(), *end = mOverTime.end(); it != end; ++it) {
         last = it->mComponent;
         if (!it->mIsActive || !it->Update((EntityWorld*)ctx, (const ParamSet*)mEntity, dt))

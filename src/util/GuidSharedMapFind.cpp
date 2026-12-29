@@ -1,21 +1,9 @@
 // Sorted Guid -> shared pointer map (parallel key and value arrays): lookup. Names are guesses.
 #include "util/Guid.h"
+#include "util/GuidMap.h"
 #include "util/SharedPtr.h"
 
 namespace {
-
-[[gnu::always_inline]] inline bool GuidLessInline(const Guid& a, const Guid& b) {
-    if (a.data1 != b.data1)
-        return a.data1 < b.data1;
-    if (a.data2 != b.data2)
-        return a.data2 < b.data2;
-    if (a.data3 != b.data3)
-        return a.data3 < b.data3;
-    for (int i = 0; i < 8; i++)
-        if (a.data4[i] != b.data4[i])
-            return a.data4[i] < b.data4[i];
-    return false;
-}
 
 }  // namespace
 

@@ -23,6 +23,9 @@ extern ENGINE_API u32 (*pfnc_nvnTextureBuilderGetStride)(const NVNtextureBuilder
 extern ENGINE_API void (*pfnc_nvnTextureBuilderGetSparseTileLayout)(const NVNtextureBuilder*, NVNtextureSparseTileLayout*);
 extern void (*pfnc_nvnTextureBuilderGetSwizzle)(const NVNtextureBuilder*, s32*, s32*, s32*, s32*);
 
+// NVNtextureFlags, by what is asked for them
+enum TextureFlags : u32 { kIsLinear = 1 << 4, kIsSparse = 1 << 5 };
+
 struct TextureQueryDevice {
     u8 unk00[8];
     u8 mDevice[0x7460 - 8];    // 0x08, the NVNdevice
@@ -42,28 +45,30 @@ struct TextureLayoutInfo {
     s32 mTileDepth;     // 0xB0
     u8 unkB4[0x14];
     u8 mSwizzle[4];     // 0xC8
-    u32 mArg4;          // 0xCC
-    u32 mArg5;          // 0xD0
+    u32 mUnkCC;          // 0xCC
+    u32 mUnkD0;          // 0xD0
     u32 mStride;        // 0xD4
 };
 
-void QueryTextureLayout(TextureLayoutInfo* info, TextureQueryDevice* device, NVNtextureBuilder* builder, u32 arg4, u32 arg5);  // 0x71001EAE50
+void QueryTextureLayout(TextureLayoutInfo* info, TextureQueryDevice* device, NVNtextureBuilder* builder,
+                        u32 unkCC, u32 unkD0);  // 0x71001EAE50
 
 // 0x71001EAE50
-void QueryTextureLayout(TextureLayoutInfo* info, TextureQueryDevice* device, NVNtextureBuilder* builder, u32 arg4, u32 arg5) {
+void QueryTextureLayout(TextureLayoutInfo* info, TextureQueryDevice* device, NVNtextureBuilder* builder,
+                        u32 unkCC, u32 unkD0) {
     pfnc_nvnTextureBuilderSetDevice(builder, (NVNdevice*)device->mDevice);
     nn::os::LockMutex(&device->mMutex);
     info->mSize = pfnc_nvnTextureBuilderGetStorageSize(builder);
     info->mAlignment = pfnc_nvnTextureBuilderGetStorageAlignment(builder);
     info->mFlags = pfnc_nvnTextureBuilderGetFlags(builder);
     nn::os::UnlockMutex(&device->mMutex);
-    info->mArg4 = arg4;
-    info->mArg5 = arg5;
+    info->mUnkCC = unkCC;
+    info->mUnkD0 = unkD0;
     info->mSizeCopy = info->mSize;
     info->mAlignCopy = info->mAlignment;
-    if (info->mFlags & 0x10)
+    if (info->mFlags & kIsLinear)
         info->mStride = pfnc_nvnTextureBuilderGetStride(builder);
-    if (info->mFlags & 0x20) {
+    if (info->mFlags & kIsSparse) {
         NVNtextureSparseTileLayout layout;
         pfnc_nvnTextureBuilderSetDevice(builder, (NVNdevice*)device->mDevice);
         nn::os::LockMutex(&device->mMutex);

@@ -3,6 +3,7 @@
 // constructor and destructor are jumps to these two functions. The object is the system of the update jobs
 // (UpdateJobSystem, main/UpdateJobs.h). Names are guesses.
 #include "types.h"
+#include "util/Atomic.h"
 #include "util/SharedHandle.h"
 
 extern SpinLock gShutdownSpinLock __asm__("gSpinLimit");  // 0x7101852308, spins before backing off, then the lock word
@@ -30,7 +31,7 @@ void ReleaseShutdownState();  // 0x7100DEB204
     } else {
         gShutdownState->mUsers++;
     }
-    __atomic_store_n(&gShutdownStateLock, 0, __ATOMIC_RELEASE);
+    StoreRelease(&gShutdownStateLock, 0);
 }
 
 // 0x7100DEB204
@@ -41,7 +42,7 @@ void ReleaseShutdownState() {  // hot
         gShutdownState = nullptr;
         DestroyShutdownState(state);
     }
-    __atomic_store_n(&gShutdownStateLock, 0, __ATOMIC_RELEASE);
+    StoreRelease(&gShutdownStateLock, 0);
 }
 
 // 0x710022FBC8

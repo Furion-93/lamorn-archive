@@ -37,6 +37,7 @@ struct NodeCurve {
 
 void ResizeCurveVec(FloatVecCurve* vec, s64 count) __asm__("Fn_710042F878");
 f32 ReadFloatCurve(void* in) __asm__("Fn_7100595648");
+static constexpr u16 kOnlyCurve = 0xFFFF;  // as index: the object is the only one of its kind
 IdSourceCurve* GetLazyCurve(OwnerCurve* owner, s32 kind, u64 index) __asm__("_ZN15LazyObjectOwner3GetEim");
 
 [[gnu::always_inline]] inline void InitCurveNode(NodeCurve* self, OwnerCurve* owner, const DescCurve* desc,
@@ -62,6 +63,6 @@ IdSourceCurve* GetLazyCurve(OwnerCurve* owner, s32 kind, u64 index) __asm__("_ZN
         }
     }
     *keys = ReadFloatCurve(in);
-    u32 id = GetLazyCurve(owner, 0, 0xFFFF)->mNextId++;
-    self->mHandle = GetLazyCurve(owner, 0, 0xFFFF)->Acquire(0, 1, id, nullptr);
+    u32 id = GetLazyCurve(owner, 0, kOnlyCurve)->mNextId++;
+    self->mHandle = GetLazyCurve(owner, 0, kOnlyCurve)->Acquire(0, 1, id, nullptr);
 }

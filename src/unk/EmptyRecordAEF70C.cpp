@@ -1,10 +1,8 @@
 // Returns an empty record: no id (-1), no index (-1), cleared flag and words, and the empty
 // resource (gNullResource) as its reference; an empty temporary reference is taken and dropped on
 // the way. Names are guesses.
+#include "util/Atomic.h"
 #include "util/RefCounted.h"
-
-// the same object, addressed directly (lld relaxed this GOT load in the original)
-extern RefCounted gNullResourceDirect __asm__("gNullResource");
 
 // returned through x8 (it has a user-provided copy constructor)
 struct Record {
@@ -37,7 +35,7 @@ Record EmptyRecord() {
     r.mUnk40 = {};
     asm("" : "+r"(empty));
     empty->AddRef();
-    if (__atomic_sub_fetch(&empty->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    if (DropCount(&empty->mRefCount) <= 0)
         empty->Destroy();  // cold
     return r;
 }

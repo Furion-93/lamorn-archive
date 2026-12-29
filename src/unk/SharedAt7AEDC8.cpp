@@ -2,9 +2,6 @@
 // Names are guesses.
 #include "util/SharedPtr.h"
 
-// gNullResource (0x7101825338) addressed directly, not through the GOT
-extern RefCounted gNullResourceDirect __asm__("g_7101825338");
-
 struct Limits {
     u8 _00[0x18];
     s32 mCount;  // 0x18

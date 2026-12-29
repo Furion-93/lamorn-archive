@@ -1,5 +1,6 @@
-// A component of type 81ef49cd. Names are guesses.
+// A component of type 0x81EF49CD. Names are guesses.
 #include "game/ComponentParts.h"
+#include "math/Numbers.h"
 
 extern const u8 kComponent81EF49CDVtable[] __asm__("g_71018218A8");  // 0x71018218A8
 void OnSignal() __asm__("Fn_71004EB450");                            // 0x71004EB450

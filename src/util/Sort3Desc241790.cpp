@@ -1,6 +1,8 @@
 // three-element insertion network (std::sort helper) for pointers ordered by descending float at +0x34.
 // Names are guesses.
+#include "math/Near.h"
 #include "types.h"
+#include "util/SortItems.h"
 
 struct SortItemF34 {
     u8 unk00[0x34];
@@ -41,13 +43,6 @@ void Sort3Desc(SortItemF34** a, SortItemF34** b, SortItemF34** c)
 }
 
 // --- the same network for pointers ordered by ascending s32 at +8
-struct SortItemS8 {
-    u8 unk00[8];
-    s32 mKey;  // 0x08
-};
-
-void Sort3Asc(SortItemS8** a, SortItemS8** b, SortItemS8** c)
-    __asm__("_Z14Sort3Asc46A8E0PP17SortItemS8_46A8E0S1_S1_");  // 0x710046A8E0
 
 // 0x710046A8E0
 [[gnu::cold]] void Sort3Asc(SortItemS8** a, SortItemS8** b, SortItemS8** c) {
@@ -224,21 +219,9 @@ void Sort3Rec(SortIdKey32* a, SortIdKey32* b, SortIdKey32* c)
 }
 
 // --- the same network for float pairs ordered by x, then y
-struct SortPairF32 {
-    f32 x;
-    f32 y;
-};
-
 namespace {
 
-inline bool PairLess(const SortPairF32& a, const SortPairF32& b) {
-    return a.x < b.x || (a.x == b.x && a.y < b.y);
-}
-
 }  // namespace
-
-void Sort3Pair(SortPairF32* a, SortPairF32* b, SortPairF32* c)
-    __asm__("_Z15Sort3Pair323D70P18SortPairF32_323D70S0_S0_");  // 0x7100323D70
 
 // M: clang merges the x/y compares with fccmp; the original branches on each compare.
 // 0x7100323D70
@@ -341,7 +324,7 @@ struct SortRec12KeyIndex {
 
 namespace {
 
-inline bool RecLess24D290(SortRec12KeyIndex a, SortRec12KeyIndex b) {
+inline bool RecLess(SortRec12KeyIndex a, SortRec12KeyIndex b) {
     return a.mKey < b.mKey || (a.mKey == b.mKey && a.mSub < b.mSub);
 }
 
@@ -353,15 +336,15 @@ void Sort3Rec(SortRec12KeyIndex* a, SortRec12KeyIndex* b, SortRec12KeyIndex* c)
 // m: the original places the early-out ret before the second swap block.
 // 0x710024D290
 [[gnu::cold]] void Sort3Rec(SortRec12KeyIndex* a, SortRec12KeyIndex* b, SortRec12KeyIndex* c) {
-    if (RecLess24D290(*b, *a)) {
+    if (RecLess(*b, *a)) {
         SortRec12KeyIndex t = *a;
         *a = *b;
         *b = t;
     }
-    if (RecLess24D290(*c, *b)) {
+    if (RecLess(*c, *b)) {
         SortRec12KeyIndex t = *c;
         *c = *b;
-        if (RecLess24D290(t, *a)) {
+        if (RecLess(t, *a)) {
             *b = *a;
             *a = t;
         } else {
@@ -468,8 +451,8 @@ struct SortRec20Point {
 
 namespace {
 
-inline bool RecLess1262FF0(const SortRec20Point& a, const SortRec20Point& b) {
-    if (__builtin_fabsf(a.x - b.x) < 1e-5f)
+inline bool RecLess(const SortRec20Point& a, const SortRec20Point& b) {
+    if (IsNear(a.x, b.x, 1e-5f))
         return a.y < b.y;
     return a.x > b.x;
 }
@@ -480,15 +463,15 @@ void Sort3Rec(SortRec20Point* a, SortRec20Point* b, SortRec20Point* c) __asm__("
 
 // 0x7101262FF0
 [[gnu::cold]] void Sort3Rec(SortRec20Point* a, SortRec20Point* b, SortRec20Point* c) {
-    if (RecLess1262FF0(*b, *a)) {
+    if (RecLess(*b, *a)) {
         SortRec20Point t = *a;
         *a = *b;
         *b = t;
     }
-    if (RecLess1262FF0(*c, *b)) {
+    if (RecLess(*c, *b)) {
         SortRec20Point t = *c;
         *c = *b;
-        if (RecLess1262FF0(t, *a)) {
+        if (RecLess(t, *a)) {
             *b = *a;
             *a = t;
         } else {
@@ -507,7 +490,7 @@ void InsertionSortRec(SortRec20Point* first, SortRec20Point* last) __asm__("Fn_7
     for (SortRec20Point* i = first + 1; i < last; ++i) {
         SortRec20Point t = *i;
         SortRec20Point* j = i;
-        while (j > first && RecLess1262FF0(t, j[-1])) {
+        while (j > first && RecLess(t, j[-1])) {
             SortRec20Point* k = j - 1;
             *j = *k;
             j = k;
@@ -525,8 +508,8 @@ struct SortRec12Point {
 
 namespace {
 
-inline bool RecLess986550(const SortRec12Point& a, const SortRec12Point& b) {
-    if (__builtin_fabsf(a.x - b.x) < 1e-5f)
+inline bool RecLess(const SortRec12Point& a, const SortRec12Point& b) {
+    if (IsNear(a.x, b.x, 1e-5f))
         return a.y < b.y;
     return a.x > b.x;
 }
@@ -538,15 +521,15 @@ void Sort3Rec(SortRec12Point* a, SortRec12Point* b, SortRec12Point* c) __asm__("
 
 // 0x7100986550
 [[gnu::cold]] void Sort3Rec(SortRec12Point* a, SortRec12Point* b, SortRec12Point* c) {
-    if (RecLess986550(*b, *a)) {
+    if (RecLess(*b, *a)) {
         SortRec12Point t = *a;
         *a = *b;
         *b = t;
     }
-    if (RecLess986550(*c, *b)) {
+    if (RecLess(*c, *b)) {
         SortRec12Point t = *c;
         *c = *b;
-        if (RecLess986550(t, *a)) {
+        if (RecLess(t, *a)) {
             *b = *a;
             *a = t;
         } else {

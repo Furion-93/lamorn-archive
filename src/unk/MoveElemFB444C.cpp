@@ -1,35 +1,10 @@
 // Move constructor of a 56-byte element: the handle at +0x08 moves over and the source gets a fresh
 // reference to the global spin-locked registry (the inlined copy of MakeRef58448C). Names are guesses.
+#include "nn/os.h"
 #include "types.h"
-
-namespace nn {
-struct TimeSpan {
-    s64 mNanoSeconds;
-};
-}  // namespace nn
-namespace nn::os {
-void YieldThread();
-void SleepThread(nn::TimeSpan time);
-}  // namespace nn::os
-
-struct SpinLock {
-    s32 mSpinCount;  // 0x00
-    s32 mLock;       // 0x04
-};
-
-struct Registry {
-    u8 unk00[8];
-    SpinLock mLock;  // 0x08
-    s32 mRefs;       // 0x10
-    s32 mUses;       // 0x14
-};
-
-extern Registry g_710182C840;
-
-struct Ref {
-    Registry* mOwner;  // 0x00
-    u64 mUnk08;        // 0x08
-};
+#include "unk/SpinRegistry.h"
+#include "util/Atomic.h"
+#include "util/SpinLock.h"
 
 struct [[gnu::packed]] Tail {
     u8 mBytes[0x1F];
@@ -49,7 +24,7 @@ void MoveElem(Elem* self, Elem* other) __asm__("_Z14MoveElemFB444CP10ElemFB444CS
 void MoveElem(Elem* self, Elem* other) {  // hot
     self->mUnk00 = other->mUnk00;
     self->mRef = other->mRef;
-    SpinLock* lock = &g_710182C840.mLock;
+    SpinLock* lock = &gNullControl.mLock;
     for (s32 i = 0;; i++) {
         s32 expected = 0;
         if (__atomic_compare_exchange_n(&lock->mLock, &expected, 1, true, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST))
@@ -67,10 +42,10 @@ void MoveElem(Elem* self, Elem* other) {  // hot
             nn::os::SleepThread({1000000});  // warm 30
         }
     }
-    g_710182C840.mUses++;
-    g_710182C840.mRefs++;
-    __atomic_store_n(&lock->mLock, 0, __ATOMIC_RELEASE);
-    other->mRef.mOwner = &g_710182C840;
+    gNullControl.mUses++;
+    gNullControl.mRefs++;
+    StoreRelease(&lock->mLock, 0);
+    other->mRef.mOwner = &gNullControl;
     other->mRef.mUnk08 = 0;
     self->mTail = other->mTail;
 }

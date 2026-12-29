@@ -1,11 +1,14 @@
-// Update of a component that drives a target component (type 0x92A21416, handle at +0x120) along a
+// Update of a component that drives a target component (type kTypeGrappleLasso, handle at +0x120) along a
 // curve: the time (+0x144) over the target's length gives a curve value (clamped or wrapped), which goes
 // with a position to Fn_71006DEF00; the two blend values (+0x134, +0x138) go to the target's two lists.
 // A target that is not of kind 3 gets a direction (0, 1, 2 or 0xFF) from the blend values; a new one
 // restarts the direction time and is passed on (Init12485D0). The state (+0x14C) goes from 2 to 3, to 4
 // when the time is over the length, to 0 when the target is gone. Names are guesses.
 #include "audio/Curve.h"
+#include "game/ComponentState.h"
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "math/MinMax.h"
 #include "math/Types.h"
 #include "ui/Component.h"
 
@@ -72,8 +75,8 @@ struct DrivenTarget {
 
 // 0x71006DEA30
 void CurveDriver::Update(EntityWorld* world, f32 dt) {  // hot
-    EntityBase* t = FindTypedEntityOnce(world, mTarget, 0x92A21416);
-    if (!t || (t->mFlags & 0xF8) != 0xD8) {
+    EntityBase* t = FindTypedEntityOnce(world, mTarget, kTypeGrappleLasso);
+    if (!t || !IsActiveState(t->mFlags)) {
         SetState(this, world, kOff);  // cold
         return;                       // cold
     }
@@ -88,7 +91,7 @@ void CurveDriver::Update(EntityWorld* world, f32 dt) {  // hot
         x = 1.0f;
     } else {
         x = mTime / __builtin_fabsf(length);
-        x = x - 1.0f >= 0.0f ? 1.0f : x;
+        x = Min(x, 1.0f);
     }
     f32 value = mConfig->mCurve.Evaluate(x, nullptr);
     Vec2 pos = GetPos(this, world, t);

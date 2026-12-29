@@ -6,6 +6,9 @@
 // touches more than what it stands on. Names are guesses.
 // M (equiv --real --no-step-in over tools/synth/Sweep3C7F78.py: REAL-EQUAL, 76 %/85 % covered, the rest
 // cannot run; 19 of 24 mutants caught): layout and registers differ.
+#include "math/MatrixMath.h"
+#include "math/Near.h"
+#include "math/VectorMath.h"
 #include "physics/TwoWheeler.h"
 
 namespace phys {
@@ -24,8 +27,8 @@ bool IsWheelCutOff(World* world, TwoWheeler* vehicle, Matrix* chassis, Wheel* wh
     if (pivot->mHas && pivot->mValue.mBody != chassis->mHandle)
         return pivot->mValue.mBody == front->mBody->mHandle;
     Vec3 now = chassis->mNext.LocalPos();
-    f32 forward = AlongForward(chassis->mNext.mRot, {wanted.x - now.x, wanted.y - now.y, wanted.z - now.z});
-    return __builtin_fabsf(0.0f - forward) < kEpsilon || forward >= 0.0f;
+    f32 forward = AlongForward(chassis->mNext.mRot, wanted - now);
+    return IsNear(0.0f, forward, kEpsilon) || forward >= 0.0f;
 }
 
 [[gnu::always_inline]] inline Plan MakePlan(TwoWheelerDriver* driver, World* world, TwoWheeler* vehicle,
@@ -80,7 +83,7 @@ bool IsWheelCutOff(World* world, TwoWheeler* vehicle, Matrix* chassis, Wheel* wh
         goto done;
     if (isOnFloor) {
         f32 lift = Max(front.mHas ? front.mValue.mLift : 0.0f, rear.mHas ? rear.mValue.mLift : 0.0f);
-        if (!IsSmall(lift)) {
+        if (!IsAboutZero(lift)) {
             f32 x = lift * pose.m[0][1];
             f32 y = lift * pose.m[1][1];
             f32 z = lift * pose.m[2][1];
@@ -95,13 +98,13 @@ bool IsWheelCutOff(World* world, TwoWheeler* vehicle, Matrix* chassis, Wheel* wh
         goto done;
     {
         cast.distance = 0.05f;
-        Vec3 down = DownOf(pose);
+        Vec3 down = -UpOf(pose);
         u32 state = CastBody(world, &chassis->mIgnored, chassis, chassis->mNext.mShape, &pose,
                              chassis->mNext.mCollidesWith, &down, kCastSettings, &result, &cast.distance);
         if (state == kOverlaps) {
             u32 self = chassis->mHandle;
             for (ContactPair *it = result.mContacts.begin(), *end = result.mContacts.end(); it != end; ++it) {
-                if (!IsSmall(it->Other(self)->mDepth))
+                if (!IsAboutZero(it->Other(self)->mDepth))
                     goto done;
             }
             state = kHits;  // it only just touches
@@ -128,9 +131,7 @@ PosedPlan TryPose(TwoWheelerDriver* driver, World* world, TwoWheeler* vehicle, O
                   bool isForced, f32 time) {
     NextPose pose = GetWantedPose(driver, world, vehicle, pivot, moves, time);
     Plan plan = MakePlan(driver, world, vehicle, pivot, isForced, pose);
-    pose.mPose.mPos.x = plan.mPose.mValue.m[0][3];
-    pose.mPose.mPos.y = plan.mPose.mValue.m[1][3];
-    pose.mPose.mPos.z = plan.mPose.mValue.m[2][3];
+    pose.mPose.mPos = PositionOf(plan.mPose.mValue);
     return PosedPlan(pose, plan);
 }
 

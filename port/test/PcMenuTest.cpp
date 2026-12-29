@@ -145,6 +145,38 @@ int main(int, char**) {
     CHECK(Value(Volume) == 100 && Value(Gamma) >= 70 && PadButton(0) == 0 && !Keys(0).empty());
     ResetKeys();
 
+    // ---- the two sets of keys: that of the PC unless the player has keys of their own from before there was a choice
+    CHECK(Value(KeySet) == 0 && Value(MouseLook) == 1 && !Differs(KeySet));
+    CHECK(Keys(NpadButton_B)[0] == SDL_SCANCODE_SPACE && Keys(NpadButton_ZR).back() == kMouse1 && Keys(NpadButton_ZL).back() == kMouse1 + 2);
+    for (int set = 0; set < kKeySets; set++) {
+        SetPosition(KeySet, set);
+        std::set<int> used;
+        for (int a = 0; a < kKeyActions; a++) {
+            CHECK(!Keys(a).empty() && Keys(a)[0] < kMouse1);  // everything works without a mouse too
+            for (int k : Keys(a)) CHECK(used.insert(k).second);
+        }
+    }
+    CHECK(Keys(NpadButton_ZR)[0] == SDL_SCANCODE_SPACE && Differs(KeySet));
+    Flush();
+    CHECK(File(path).find("KeySet = 1") != std::string::npos && File(path).find("Key0") == std::string::npos);
+    Load();
+    CHECK(Value(KeySet) == 1 && Value(MouseLook) == 1 && Keys(NpadButton_ZR)[0] == SDL_SCANCODE_SPACE);
+    Reset(KeySet);
+    CHECK(Keys(NpadButton_B)[0] == SDL_SCANCODE_SPACE && !Differs(KeySet));
+    CHECK(Bind(NpadButton_B, SDL_SCANCODE_P) && Value(KeySet) == 0 && Differs(KeySet));  // a key of the player's own
+    Flush(), Load();
+    CHECK(Value(KeySet) == 0 && Keys(NpadButton_B)[0] == SDL_SCANCODE_P && Value(MouseLook) == 1);
+    Reset(KeySet);
+    CHECK(Keys(NpadButton_B)[0] == SDL_SCANCODE_SPACE && !Differs(KeySet));
+    {
+        std::ofstream f(path);
+        f << "Key1 = #" << SDL_SCANCODE_P << "\n";
+    }
+    Load();  // written by an older version
+    CHECK(Value(KeySet) == 1 && Value(MouseLook) == 0 && Keys(NpadButton_B)[0] == SDL_SCANCODE_P && Keys(NpadButton_ZR)[0] == SDL_SCANCODE_SPACE);
+    Reset(KeySet), Reset(MouseLook);
+    CHECK(Value(MouseLook) == 1);
+
     // ---- a key for a row: it does not reach the game, neither while it is pressed nor when it comes up late
     Press(0);
     const int old = Keys(0)[0];  // A

@@ -1,8 +1,7 @@
 // The audio object at 0x7101833068 (two buffers and a switch; what it is for is not known), made on first use. The new
 // object goes into the global through a unique pointer. Names are guesses.
+#include "memory/Alloc.h"
 #include "types.h"
-
-void* operator new(size_t size, const char* tag, void* heap);  // 0x710001B840
 
 struct AudioObject68 {
     u64 mUnk00;      // 0x00
@@ -11,7 +10,7 @@ struct AudioObject68 {
     void* mBuffer18; // 0x18
     bool mEnabled = true;  // 0x20
 
-    static void* operator new(size_t size) { return ::operator new(size, "NA(0)", nullptr); }
+    static void* operator new(size_t size) { return HeapAlloc(size); }
 };
 
 extern AudioObject68* gAudioObject68 __asm__("gAudioUnkDC8298");  // 0x7101833068

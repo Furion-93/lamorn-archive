@@ -17,9 +17,9 @@ THandle<GameFlowHandler> MakeGameFlowHandler(const THandle<GameStateHolder>& gam
 
 // --- the parts of the game that hear about it ----------------------------------------------------------
 
-extern bool gFocusPending __asm__("g_71018761C0");             // 0x71018761C0
+extern bool gFocusPending __asm__("g_71018761C0");  // 0x71018761C0
 
-void SetUnk2C860(bool value) __asm__("Fn_71002CA300");   // 0x71002CA300
+void SetRenderBaseOwned(bool value) __asm__("Fn_71002CA300");  // 0x71002CA300
 void EndCpuBoost(void* boost) __asm__("Fn_71002CA540");  // 0x71002CA540
 // 0x71002CA30C, calls those who wait for the world and forgets them
 void TellWorldLoaded(void* loader, CWorld* world) __asm__("Fn_71002CA30C");
@@ -65,9 +65,9 @@ static inline THandle<GameUnloader> MakeGameUnloader(const THandle<GameStateHold
 
 // where the original has the vtables, for link.py
 extern u8 kGameUnloaderBoxVtable[] __asm__("_ZTV15GameUnloaderBox");  // 0x71017BAC58
-extern u8 kGameUnloaderVtable[] __asm__("_ZTV12GameUnloader");        // 0x71017BAF78
-extern u8 kGameLoaderVtable[] __asm__("_ZTV10GameLoader");            // 0x71017BAB40
-extern u8 kGameEventBoxVtable[] __asm__("_ZTV12GameEventBox");        // 0x71017B8480
+extern u8 kGameUnloaderVtable[] __asm__("_ZTV12GameUnloader");  // 0x71017BAF78
+extern u8 kGameLoaderVtable[] __asm__("_ZTV10GameLoader");  // 0x71017BAB40
+extern u8 kGameEventBoxVtable[] __asm__("_ZTV12GameEventBox");  // 0x71017B8480
 
 // --- GameLoader --------------------------------------------------------------------------------------------
 
@@ -171,7 +171,7 @@ int GameLoader::HandleEvent(Event* event, EventQueue* commands, void*) {
         Push(events, GameEventQueue::kGameLoaded);
         loading->mUnkF8 = false;
         loading->mUnkE0 = 0;
-        SetUnk2C860(false);
+        SetRenderBaseOwned(false);
         EndCpuBoost(loading->mCpuBoost);
     }
 

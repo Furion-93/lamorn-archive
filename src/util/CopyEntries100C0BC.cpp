@@ -1,9 +1,8 @@
 // Copies the 24-byte entries of a list into a heap array: clear, reserve the count, then push each one.
 // Names are guesses.
+#include "memory/Alloc.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
-
-void* operator new[](size_t size, const char* tag, void* heap);
 
 struct Entry {
     u64 a;
@@ -29,7 +28,7 @@ void CopyEntries(Source* src, HeapArray<Entry>* out) {
     out->mCount = 0;
     s32 n = src->mCount;
     if ((u32)out->mCapacity < (u32)n) {
-        Entry* data = (Entry*)operator new[]((s64)n * sizeof(Entry), "NA(0)", nullptr);
+        Entry* data = (Entry*)HeapAllocArray((s64)n * sizeof(Entry));
         Entry* old = out->mData;
         if (out->mCount != 0) {
             Entry* dst = data;
@@ -54,7 +53,7 @@ void CopyEntries(Source* src, HeapArray<Entry>* out) {
             if (out->mCount >= out->mCapacity) {
                 s32 cap = out->mCapacity == 0 ? 4 : out->mCapacity * 2;
                 if ((u32)out->mCapacity < (u32)cap) {
-                    Entry* data = (Entry*)operator new[]((s64)cap * sizeof(Entry), "NA(0)", nullptr);
+                    Entry* data = (Entry*)HeapAllocArray((s64)cap * sizeof(Entry));
                     Entry* old = out->mData;
                     if (out->mCount != 0) {
                         Entry* dst = data;

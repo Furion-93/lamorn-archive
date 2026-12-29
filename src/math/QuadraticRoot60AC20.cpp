@@ -1,8 +1,7 @@
 // Smallest non-negative root of a*t^2 + b*t + c (the other root when the smaller one is negative).
 // Names are guesses.
 #include "types.h"
-
-f32 FastSqrtOutOfLine(f32 x);  // 0x710060AC90
+#include "util/FastMath.h"
 
 f32 QuadraticRoot(f32 a, f32 b, f32 c) __asm__("_Z19QuadraticRoot60AC20fff");  // 0x710060AC20
 

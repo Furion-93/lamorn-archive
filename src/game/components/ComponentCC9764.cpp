@@ -1,10 +1,11 @@
+// Component kTypeScannable (game/ComponentTypes.h).
 // Component destructor (members from the inlined destructors; the rest is unknown). Names are
 // guesses.
 #include "game/Component.h"
 #include "util/InlineBuffer.h"
 
-struct ComponentCC9764 : Component {
-    ~ComponentCC9764() __asm__("Fn_7100CC9764");  // 0x7100CC9764
+struct Scannable : Component {
+    ~Scannable() __asm__("Fn_7100CC9764");  // 0x7100CC9764
 
     u8 _38[0x8];
     Callback callback40;  // 0x40
@@ -20,7 +21,7 @@ struct ComponentCC9764 : Component {
     u8 _150[0x148];
     PodArray array298;  // 0x298
 };
-OFFSET_ASSERT(ComponentCC9764, array298, 0x298);
+OFFSET_ASSERT(Scannable, array298, 0x298);
 
 // 0x7100CC9764
-ComponentCC9764::~ComponentCC9764() {}  // hot
+Scannable::~Scannable() {}  // inline ~Callback ~Component warm 10 ~ComponentUnique ~PodArray

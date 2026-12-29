@@ -4,8 +4,6 @@
 #include "util/HeapArray.h"
 #include "util/Opaque.h"
 
-void Free(void* ptr);  // 0x7100002A38
-
 struct TwoRefs {
     void Release() __asm__("_ZN13TwoRefs4480D07ReleaseEv");  // 0x71004480D0
 };
@@ -23,7 +21,7 @@ void ReserveOwnedRefs(HeapArray<OwnedRefs>* vec, u64 cap)
     if (cap <= (u64)(s64)vec->mCapacity)
         return;  // hot
     u64 bytes = cap * sizeof(T);
-    T* data = bytes ? (T*)AllocTagged(bytes, 2, 1, 8, "NA(0)", "uint8") : nullptr;  // hot
+    T* data = bytes ? (T*)AllocArray(bytes) : nullptr;  // hot
     T* old = vec->mData;
     if (vec->mCount != 0) {
         s64 left = vec->mCount * (s32)sizeof(T);

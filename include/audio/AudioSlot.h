@@ -3,6 +3,7 @@
 // voices that play through engine sounds. Names are guesses.
 #include "audio/AudioEngine.h"
 #include "audio/Curve.h"
+#include "util/Atomic.h"
 #include "util/String.h"
 
 // the result of the listener's panning: 4 floats returned in s0-s3
@@ -74,9 +75,21 @@ struct SlotVoice {
         };
         // the resource is loaded once its data pointer is set and points at something
         bool IsLoaded() {
-            void** data = __atomic_load_n(&mRes->mData, __ATOMIC_ACQUIRE);
+            void** data = LoadAcquire(&mRes->mData);
             return data && *data;
         }
+
+        // of mFlags
+        enum Flag : u16 {
+            kReplacesOldest = 1,  // at the limit of playing voices, instead of not starting
+            kHasSharedLimit = 2,  // mSharedLimit counts instead
+            kNotPanned = 4,
+            kHasDoppler = 8,
+            kHasSends = 0x10,
+            kHasStateFilters = 0x20,    // the sound states change its filters,
+            kHasStateOcclusion = 0x40,  // and make it quieter
+            kHasRangeCurve = 0x80,      // mCurves[4] is the gain over the range
+        };
 
         u8 unk00[0x20];
         Resource* mRes;  // 0x20
@@ -120,10 +133,28 @@ struct SlotVoice {
         CurvePoints mPointsB;          // 0x23C
         TSharedPtr<s32> mSharedLimit;  // 0x268, {limit, playing} shared by sounds
     }* mOwner;                         // 0x00
+
+    static constexpr u32 kNoSound = 0xFFFFFFFF;
+
+    // of mState
+    enum State : u16 {
+        kWaiting = 0,  // for its delay
+        kAttack = 1,   // gets louder by mPointsA
+        kSustain = 2,
+        kRelease = 3,  // gets quieter by mPointsB
+        kStopped = 4,
+    };
+    // of mFlags
+    enum Flag : u16 {
+        kPlaying = 1,
+        kPaused = 2,
+        kRangeFading = 4,  // the gain over the range is still on its way to a value far from the last one
+    };
+
     AudioSlot* mSlot;                  // 0x08
-    u32 mSound;                        // 0x10, sound handle or -1
+    u32 mSound;                        // 0x10, a sound handle
     u16 mFlags;                        // 0x14
-    u16 mState;                        // 0x16, 0 playing, 4 stopped
+    u16 mState;                        // 0x16
     // from the sound cache; the hardware voices come in groups of one voice per channel, and a slot can set the
     // gain of each group
     union {
@@ -143,7 +174,7 @@ struct SlotVoice {
 
     // the sound keeps a count of its playing voices
     ~SlotVoice() {
-        if (mSound != 0xFFFFFFFF) {
+        if (mSound != kNoSound) {
             s32* counter = mOwner->mCounter;
             if (counter && counter[1] > 0)
                 counter[1]--;
@@ -275,6 +306,12 @@ struct SlotSmallVector {
 
 // 0x3B8-byte entries of the table at 0x7101833120
 struct AudioSlot {
+    // the index of the slot with this id in gAudioSlotTable
+    template <class T>
+    [[gnu::always_inline, gnu::nodebug]] static constexpr T IndexOf(T id) {
+        return id & 0x7F;
+    }
+
     // the owner's layers (0x88 bytes each); the last one carries the current level
     struct Layer {
         // the layer's state across slots: the last pick and the frame it was made in
@@ -298,10 +335,18 @@ struct AudioSlot {
             u8 unk1C[4];
             TimePoint* mTimes;   // 0x20
         };
+        // of mType; the timed and looped ones play the items of mTimes
+        enum Type : s32 {
+            kRandom = 0,  // one item, not the same twice in a row
+            kTimed = 1,
+            kLooped = 2,
+            kSequence = 3,  // the next item every time
+        };
+
         SlotVoice::Owner* Items() { return (SlotVoice::Owner*)mSource; }
 
         u8 unk00[0x10];
-        s32 mType;           // 0x10: 0 random (no repeat), 2 looped, 3 sequence
+        s32 mType;           // 0x10
         u8 mUnk14;           // 0x14
         u8 unk15[3];
         f32 mWeight;         // 0x18, when picked through a Sub
@@ -328,14 +373,31 @@ struct AudioSlot {
         u8 unk74[0x14];
     };
     struct Owner {
+        // of the 32 bits from mFlags on
+        enum Flag : u32 {
+            kAnyDistance = 3,           // either one: starts however far away the listener is
+            kTracked = 4,               // -> PlayFlag, unless the request says otherwise
+            kMasterFade = 8,            // fades in with the master fade
+            kAudible = 0x10,            // -> PlayFlag, unless the request says otherwise
+            kReplacesOldest = 0x40,     // at the limit of playing slots, instead of not starting
+            kReleasesListeners = 0x80,  // as soon as the slot has to finish
+            kForListeners = 0x100,      // -> PlayFlag, when the request has it, too
+            kMeasured = 0x800,          // -> PlayFlag
+        };
+        // of mFlags19, the second byte
+        enum Flag19 : u8 {
+            kPitched = 2,          // its slots have a pitch
+            kForOneListener = 4,   // its slots belong to the present listener
+        };
+
         u8 unk00[4];
         f32 mConeAngle;       // 0x04, for slots without one
         f32 mOcclusionScale;  // 0x08
         f32 mGainScale;       // 0x0C
         f32 mPitchRange;      // 0x10
         f32 mSpread;          // 0x14, for slots without one
-        u8 mFlags;            // 0x18, bit 3: fades in with the master fade
-        u8 mFlags19;          // 0x19, bit 1: pitched
+        u8 mFlags;            // 0x18
+        u8 mFlags19;          // 0x19
         u8 unk1A[0x36];
         s32 mLayerCount;     // 0x50
         u8 unk54[4];
@@ -345,9 +407,60 @@ struct AudioSlot {
         String mName;        // 0x70
     };
 
+    static constexpr u32 kNoSlot = 0xFFFFFFFF;  // as mId
+    static constexpr u32 kNoEmitter = 0xFFFFFFFF;  // as mKey
+
+    // of mFlags; the voices are paused while the slot is paused or held
+    enum Flag : u16 {
+        kPaused = 1,
+        kHeld = 2,
+        kFinishing = 0x10,     // asked to stop: starts nothing any more and ends with its voices
+        kCounted = 0x20,       // in the count of slots that play the owner's sound
+        kVoiceStarted = 0x40,  // since the last update
+        kNew = 0x80,           // until the end of the first update
+    };
+    // of mPlayFlags, how the slot plays; most come from the request (AudioStreamParams::mFlags)
+    enum PlayFlag : u16 {
+        kPositioned = 1,         // heard from the place of mTransform
+        kOriented = 2,           // the direction of mTransform counts
+        kRanged = 4,             // quieter with the distance
+        kAudible = 8,            // the listener is asked how much of it is heard
+        kTracked = 0x10,         // the listener is asked for its occlusion
+        kSettled = 0x20,         // keeps the gain that the listener has given once
+        kFixedDistances = 0x80,  // mMinDistance and mMaxDistance instead of the sound's
+        kForListeners = 0x100,   // plays only the layers for the listener ids in mValues
+        kMeasured = 0x200,       // its loudness is added to the levels of the buses
+        kAlwaysPlays = 0x400,    // no chance that nothing is played
+        kMuted = 0x800,
+        kDelayed = 0x1000,       // starts later when far away, by the speed of sound
+    };
+    // of mFlags57
+    enum SourceFlag : u8 {
+        kSpatial = 1,    // panned for the listener; without a place of its own it is where the listener is
+        kUsesSends = 2,   // the sends of its sounds are on, if they have some
+    };
+    // the bits of mInputs in mSoundFlags and AudioSoundState::mFlags: what has to be computed
+    enum InputFlag : u32 {
+        kInputAngle = 1 << 1,
+        kInputAzimuth = 1 << 2,
+        kInputDistance = 1 << 3,
+        kInputDistanceXZ = 1 << 4,
+        kInputCone = 1 << 5,
+        kInputSpeed = 1 << 6,
+        kInputApproach = 1 << 7,
+        kInputListener = 1 << 8,
+        kInputVelocityY = 1 << 9,
+        kInputSpeedXZ = 1 << 10,
+        kInputPlayTime = 1 << 13,
+        kInputRange = 1 << 14,
+        // the ones that only a slot with a position has
+        kPositionInputs = kInputAngle | kInputAzimuth | kInputDistance | kInputDistanceXZ | kInputCone | kInputSpeed |
+                          kInputApproach | kInputListener | kInputVelocityY | kInputSpeedXZ | kInputRange,
+    };
+
     // how far the slot is heard: fixed, the last layer of the owner, or the voice heard farthest
     f32 CurrentMaxDistance() {
-        if (mFlags58 & 0x80)
+        if (mPlayFlags & kFixedDistances)
             return mMaxDistance;
         if (mVoiceCount == 0) {
             Layer& layer = mOwner->mLayers[mOwner->mLayerCount - 1];
@@ -376,8 +489,8 @@ struct AudioSlot {
     u8 mChannel;     // 0x54, bit in the channel masks
     u8 mState;       // 0x55
     u8 mOutputMode;  // 0x56, index into the output modes (gains); 1 mutes the engine sound
-    u8 mFlags57;     // 0x57, bit 0: positioned at the listener
-    u16 mFlags58;    // 0x58: 1 positioned, 8 audible, 0x10 tracked, 0x20, 0x80 fixed distances
+    u8 mFlags57;     // 0x57, SourceFlag
+    u16 mPlayFlags;  // 0x58
     u16 mFlags;      // 0x5A
     u8 mPanMode;     // 0x5C, 0 or 1, for the panning by the listener; 0xFF without one
     u8 unk5D[3];
@@ -391,7 +504,7 @@ struct AudioSlot {
     f32 mDepthInput;       // 0x84, fixed input of the front/back curve, negative: the play time
     f32 mSpreadScale;      // 0x88, times the sound's
     f32 mSpread;           // 0x8C, for sounds without one
-    f32 mMinDistance;      // 0x90, fixed distances (mFlags58 & 0x80) instead of the sound's
+    f32 mMinDistance;      // 0x90, fixed distances (kFixedDistances) instead of the sound's
     f32 mMaxDistance;      // 0x94
     f32 mVolume;           // 0x98
     f32 mStartOffset;      // 0x9C, start of the sounds (seconds), negative: the sound's
@@ -463,25 +576,25 @@ struct AudioSlot {
     u32 mSoundBits[1];                // 0x250, bit i: mSoundLevels[i] is valid
     u32 mSoundFlags;                  // 0x254
     SlotSoundLevel mSoundLevels[20];  // 0x258
-    // listener parameters (mSoundFlags says which are computed); the sound states pick them by index
+    // listener parameters (mSoundFlags says which are computed, InputFlag); the sound states pick them by index
     union {
         f32 mInputs[16];         // 0x348
         struct {
             f32 unk348;
-            f32 mOutAngle;           // 0x34C, 2: angle between the listener's forward and the slot, 0..1
-            f32 mOutAzimuth;         // 0x350, 4: the same in the horizontal plane, signed
-            f32 mOutDistance;        // 0x354, 8
-            f32 mOutDistanceXZ;      // 0x358, 0x10
-            f32 mOutCone;            // 0x35C, 0x20: angle from the slot's forward, against mConeAngle
-            f32 mOutSpeed;           // 0x360, 0x40
-            f32 mOutApproach;        // 0x364, 0x80: speed towards the listener
-            f32 mOutListener;        // 0x368, 0x100
-            f32 mOutVelocityY;       // 0x36C, 0x200
-            f32 mOutSpeedXZ;         // 0x370, 0x400
+            f32 mOutAngle;           // 0x34C, angle between the listener's forward and the slot, 0..1
+            f32 mOutAzimuth;         // 0x350, the same in the horizontal plane, signed
+            f32 mOutDistance;        // 0x354
+            f32 mOutDistanceXZ;      // 0x358
+            f32 mOutCone;            // 0x35C, angle from the slot's forward, against mConeAngle
+            f32 mOutSpeed;           // 0x360
+            f32 mOutApproach;        // 0x364, speed towards the listener
+            f32 mOutListener;        // 0x368, speed of the listener towards the slot
+            f32 mOutVelocityY;       // 0x36C
+            f32 mOutSpeedXZ;         // 0x370
             f32 mGainOut;            // 0x374
             f32 mOcclusionOut;       // 0x378
-            f32 mOutPlayTime;        // 0x37C, 0x2000: play time of the first voice
-            f32 mOutRange;           // 0x380, 0x4000
+            f32 mOutPlayTime;        // 0x37C, play time of the first voice
+            f32 mOutRange;           // 0x380
             f32 mUnk384;             // 0x384, mUnkA8
         };
     };
@@ -513,17 +626,17 @@ extern AudioSlotTable gAudioSlotTable __asm__("gAudioSlotCount");  // 0x71018331
 
 void FinishAudioSlot(const u32* handle);  // 0x71000A3E40
 
-// whether the slot of a handle still plays: not reused and not asked to stop (flag 0x10, set by AudioSlot::Stop)
+// whether the slot of a handle still plays: not reused and not asked to stop (AudioSlot::Stop)
 [[gnu::always_inline]] inline bool IsSlotPlayingInline(const u32* id) {
     u32 handle = *id;
-    if (handle == 0xFFFFFFFF)
+    if (handle == AudioSlot::kNoSlot)
         return false;
-    if ((u32)gAudioSlotTable.mSlots[handle & 0x7F].mId != handle)
+    if ((u32)gAudioSlotTable.mSlots[AudioSlot::IndexOf(handle)].mId != handle)
         return false;
-    return (gAudioSlotTable.mSlots[handle & 0x7F].mFlags & 0x10) == 0;
+    return (gAudioSlotTable.mSlots[AudioSlot::IndexOf(handle)].mFlags & AudioSlot::kFinishing) == 0;
 }
 
-OFFSET_ASSERT(AudioSlot, mFlags58, 0x58);
+OFFSET_ASSERT(AudioSlot, mPlayFlags, 0x58);
 OFFSET_ASSERT(AudioSlot, mMaxDistance, 0x94);
 OFFSET_ASSERT(AudioSlot, mPanInput, 0x74);
 OFFSET_ASSERT(AudioSlot, mFalloff, 0xBC);
@@ -544,10 +657,21 @@ OFFSET_ASSERT(AudioSlot, mGain, 0x200);
 // 0x1A8 bytes
 struct SoundShape;
 struct AudioSoundState {
+    // where it is heard, of mShapeMode
+    enum ShapeMode : u8 {
+        kInsideShapes = 0,
+        kEverywhere = 1,
+    };
+    // whose place counts, of mLevelMode
+    enum LevelMode : u8 {
+        kAtSound = 0,
+        kAtListener = 1,
+    };
+
     u32 mId;
     u8 unk04[4];
-    u8 mShapeMode;   // 0x08: 0 inside the shapes, 1 everywhere (with a position)
-    u8 mLevelMode;   // 0x09: 0 shapes, 1 from the listener
+    u8 mShapeMode;   // 0x08, ShapeMode
+    u8 mLevelMode;   // 0x09, LevelMode
     u8 unk0A[6];
     f32 mFade[3];    // 0x10, fade widths at the shape borders
     u8 mUseFade;     // 0x1C
@@ -558,7 +682,7 @@ struct AudioSoundState {
     u8 unk5C[4];
     SoundShape* mShapes;  // 0x60
     u8 unk68[0x24];
-    u32 mFlags;      // 0x8C
+    u32 mFlags;      // 0x8C, AudioSlot::InputFlag: what its curves read
     u8 unk90[0x110];
     u8 mActive;      // 0x1A0
     u8 unk1A1[7];

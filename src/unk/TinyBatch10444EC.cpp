@@ -2,7 +2,7 @@
 #include "types.h"
 
 // --- 0x71010444EC: constructor {vtable, 0, 0, 0} (as Obj9A94E8 in TinyBatch9A94E8.cpp)
-extern u8 vt_71017DFBF0[] __asm__("vt_71017DFBF0");
+extern u8 kVtable2801CDD2[] __asm__("vt_71017DFBF0");
 
 struct Obj10444EC {
     void* mVtable;  // 0x00
@@ -15,7 +15,7 @@ struct Obj10444EC {
 
 // 0x71010444EC
 Obj10444EC::Obj10444EC() {
-    mVtable = vt_71017DFBF0;
+    mVtable = kVtable2801CDD2;
     mA = 0;
     mB = 0;
     mC = 0;
@@ -38,20 +38,20 @@ u8* Pick::Current() {
 }
 
 // --- 0x710110F1E4: an empty result (built in place: the flag bit is cleared in the existing byte)
-struct Result10F1E4 {
+struct FlaggedResult {
     u64 mA;          // 0x00
     u64 mB;          // 0x08
     bool mValid : 1;  // 0x10
     u32 mC;          // 0x14
 
-    Result10F1E4() : mA(0), mB(0), mValid(false), mC(0) {}
+    FlaggedResult() : mA(0), mB(0), mValid(false), mC(0) {}
 };
 
-Result10F1E4 EmptyResult10F1E4();  // 0x710110F1E4
+FlaggedResult EmptyResult() __asm__("_Z17EmptyResult10F1E4v");  // 0x710110F1E4
 
 // 0x710110F1E4
-Result10F1E4 EmptyResult10F1E4() {
-    return Result10F1E4();
+FlaggedResult EmptyResult() {
+    return FlaggedResult();
 }
 
 // --- 0x7101144FF8, 0x7101249B20: whether the count reached the owner's limit

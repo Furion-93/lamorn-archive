@@ -39,15 +39,20 @@ struct PlayingAnimation;
 // the animations and layers of one type; `node` is one of them
 struct AnimationType {
     virtual void V00();
-    virtual PlayingAnimation* FindMain(void* node, bool a1);  // +0x08, the animation that counts most (a guess)
+    virtual PlayingAnimation* FindMain(void* node, bool unk);  // +0x08, the animation that counts most (a guess)
     virtual PlayingAnimation* FindClip(void* node, u32 clip);  // +0x10, null: it is not played
     virtual void CollectClips(void* node, s32** clips);        // +0x18, appends the clips that are played
-    virtual PlayingAnimation* FindMainAlt(void* node, bool a1);  // +0x20
+    virtual PlayingAnimation* FindMainAlt(void* node, bool unk);  // +0x20
     virtual void V28();
     virtual void Update(void* node);  // +0x30
 };
 extern ENGINE_API AnimationType* gAnimationTypes[16] __asm__("gNodeHandlers");  // GOT entry 0x7101823D28
 extern AnimationType** gAnimationTypesPtr __asm__("g_7101823D28");              // 0x7101823D28, the entry itself
+
+// `type`: PlayingAnimation::mType or AnimationLayer::mType
+[[gnu::always_inline, gnu::nodebug]] constexpr u32 AnimationTypeIndex(u32 type) {
+    return type & 0xF;
+}
 
 // a value and whether there is one
 struct OptionalSeconds {
@@ -80,7 +85,7 @@ struct PlayingAnimation {
     virtual void VA0();
     virtual void VA8();
     // +0xB0, how much of it is left, in frames of the clip
-    virtual OptionalSeconds GetTimeLeft(const AnimatedCharacter* character, u32 a1);
+    virtual OptionalSeconds GetTimeLeft(const AnimatedCharacter* character, u32 unk);
     virtual void VB8();
     virtual void VC0();
     virtual void VC8();
@@ -171,7 +176,7 @@ extern PoseStep* const kMatrixSteps[] __asm__("g_71017B3A98");  // 0x71017B3A98
     if (pose->mFlags & CharacterPose::kMakeMatrices) {
         pose->mFlags &= ~CharacterPose::kMakeMatrices;                                              // cold
         RunSteps(kMatrixSteps, pose->GetPlacementRef()->mMatrixSteps, pose->mUnk48, pose->mUnk40);  // cold
-        pose->mFlags |= pose->mNextFlags & 0x300;                                                   // cold
+        pose->mFlags |= pose->mNextFlags & CharacterPose::kAfterMatrices;                           // cold
         pose->mVersion++;                                                                           // cold
     }
     if (pose->mFlags & CharacterPose::kTellListeners) {

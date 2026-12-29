@@ -37,7 +37,7 @@ TripleVectors::TripleVectors(const TripleVectors& o) {
         if ((s.mCount | s.mCapacity) != 0) {
             Rec18* data;  // cold
             if (cap)  // cold
-                data = (Rec18*)operator new[](cap * sizeof(Rec18), "NA(0)", nullptr);  // cold
+                data = (Rec18*)HeapAllocArray(cap * sizeof(Rec18));  // cold
             else  // cold
                 data = nullptr;  // cold
             d.mData = data;  // cold
@@ -59,7 +59,7 @@ TripleVectors::TripleVectors(const TripleVectors& o) {
         if ((s.mCount | s.mCapacity) != 0) {
             Rec14* data;  // cold
             if (cap)  // cold
-                data = (Rec14*)operator new[](cap * sizeof(Rec14), "NA(0)", nullptr);  // cold
+                data = (Rec14*)HeapAllocArray(cap * sizeof(Rec14));  // cold
             else  // cold
                 data = nullptr;  // cold
             d.mData = data;  // cold
@@ -81,7 +81,7 @@ TripleVectors::TripleVectors(const TripleVectors& o) {
         if ((s.mCount | s.mCapacity) != 0) {
             TSharedPtr<void>* data;  // cold
             if (cap)  // cold
-                data = (TSharedPtr<void>*)operator new[](cap * sizeof(TSharedPtr<void>), "NA(0)", nullptr);  // cold
+                data = (TSharedPtr<void>*)HeapAllocArray(cap * sizeof(TSharedPtr<void>));  // cold
             else  // cold
                 data = nullptr;  // cold
             d.mData = data;  // cold

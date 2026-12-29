@@ -22,7 +22,7 @@ OptionalClip GetPlayedClip(AnimatedCharacter* self) __asm__("_ZNK15NodeOwner8AE6
     PlayingAnimation* node = layers->mMain[0];
     if (!node)
         return r;  // cold
-    PlayingAnimation* animation = gAnimationTypes[node->mType & 0xF]->FindMain(node, true);
+    PlayingAnimation* animation = gAnimationTypes[AnimationTypeIndex(node->mType)]->FindMain(node, true);
     if (!animation)
         return r;  // cold
     r.value = animation->mClip->mId;  // warm 600

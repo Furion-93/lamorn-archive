@@ -27,8 +27,41 @@ void DetachAllNodes2F7254(TListBase<OwnedNode>* list);  // 0x71002F7254
 }
 
 // 0x71005C8368
-void DetachAllNodes(TListBase<OwnedNode>* list) {
-    DetachAll(list);
+[[gnu::cold]] void DetachAllNodes(TListBase<OwnedNode>* list) {  // hot 1000
+    if (!list->mHead)
+        return;
+    for (OwnedNode* n = list->mHead; n; n = n->mNext)
+        n->mOwner = nullptr;
+    for (OwnedNode* n = list->mHead; n;) {  // count 300
+        OwnedNode* next = n->mNext;  // count 300
+        if (list->mHead == n)  // count 300
+            list->mHead = next;
+        if (list->mTail == n)  // count 300
+            list->mTail = n->mPrev;
+        --list->mCount;  // count 300
+        if (n->mPrev)  // count 300
+            n->mPrev->mNext = n->mNext;  // cold
+        if (n->mNext)  // count 300
+            n->mNext->mPrev = n->mPrev;  // count 1
+        n->mPrev = nullptr;  // count 300
+        n->mNext = nullptr;  // count 300
+        n = next;  // count 300
+    }
+    for (OwnedNode* n = list->mHead; n;) {  // count 100
+        OwnedNode* next = n->mNext;  // count 100
+        if (list->mHead == n)  // count 100
+            list->mHead = next;
+        if (list->mTail == n)  // count 100
+            list->mTail = n->mPrev;
+        --list->mCount;  // count 100
+        if (n->mPrev)  // count 100
+            n->mPrev->mNext = n->mNext;  // cold
+        if (n->mNext)  // count 100
+            n->mNext->mPrev = n->mPrev;  // count 1
+        n->mPrev = nullptr;  // count 100
+        n->mNext = nullptr;  // count 100
+        n = next;  // count 100
+    }
 }
 
 // 0x71002F7254

@@ -3,8 +3,7 @@
 // operator< and may have kAssignSize: then it is moved with calls of memcpy, as the original does it. A copy into a
 // new record moves all bytes, an assignment only kAssignSize (it leaves out the padding at the end). Names are guesses.
 #include "types.h"
-
-extern "C" void* memcpy(void* dst, const void* src, size_t size);
+#include "util/CString.h"
 
 // keeps the calls of memcpy in the function: clang would copy inline
 #define KEEP_MEMCPY_CALLS __attribute__((no_builtin("memcpy")))

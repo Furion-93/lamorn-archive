@@ -1,5 +1,6 @@
 // Steps to the next entry of a table of angle ranges and picks a random time and two random angles
 // (degrees, random sign) from it with the engine's LCG. Names are guesses.
+#include "math/Numbers.h"
 #include "types.h"
 #include "util/Random.h"
 
@@ -36,21 +37,10 @@ struct AnglePicker {
     f32 mTime;    // 0x24
 };
 
-static inline u32 Next(RandomContext* ctx) {
-    u32* seed = ctx->mRandom->mSeed;
-    u32 r = StepRandom(*seed);
-    *seed = r;
-    return r;
-}
-
-static inline f32 Unit(u32 r) {
-    f32 f = (f32)(r & 0xFFFFFFF);
-    asm("" : "+w"(f));  // keeps the separate scale multiply (no fixed-point ucvtf)
-    return f * 3.7252903e-09f;
-}
+static inline u32 Next(RandomContext* ctx) { return NextRandom(ctx->mRandom->mSeed); }
 
 static inline f32 Range(RandomContext* ctx, f32 lo, f32 hi) {
-    return Unit(Next(ctx)) * (hi - lo) + lo;
+    return RandomUnitMultiplied(Next(ctx)) * (hi - lo) + lo;
 }
 
 void PickAngles(AnglePicker* p, RandomContext* ctx)
@@ -73,6 +63,6 @@ void PickAngles(AnglePicker* p, RandomContext* ctx)
     f32 y = Range(ctx, e->mYLo, e->mYHi);
     if (Next(ctx) & 0x10000)
         y = -y;
-    p->mAngleX = x * 0.017453292f;
-    p->mAngleY = y * 0.017453292f;
+    p->mAngleX = x * kRadiansPerDegree;
+    p->mAngleY = y * kRadiansPerDegree;
 }

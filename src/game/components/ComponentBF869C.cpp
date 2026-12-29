@@ -1,3 +1,4 @@
+// Component kTypeAttackPath (game/ComponentTypes.h).
 // Component with an owned object, a heap array and an optional pair of references (only the
 // destructor is known). Names are guesses.
 #include "game/Component.h"
@@ -24,4 +25,4 @@ struct ComponentBF869C : Component {
 OFFSET_ASSERT(ComponentBF869C, refs, 0xA8);
 
 // 0x7100BF869C
-ComponentBF869C::~ComponentBF869C() {}
+ComponentBF869C::~ComponentBF869C() {}  // inline ~Component warm 100 ~ComponentOwnedRef hot ~ComponentOptional warm 10 ~PodArray

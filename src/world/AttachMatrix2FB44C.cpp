@@ -1,4 +1,4 @@
-// The matrix an entity is attached with: through link 0x9007569F (unless link 0x0A6893AB's entity asks
+// The matrix an entity is attached with: through link kTypeMorphBall (unless link kTypeBikeRider's entity asks
 // for the model node) either the transform's matrix or, for a facing target, a frame built around a
 // forward vector at the transform's position; else node matrices of the resolved model by name (the
 // first gives the result, the second goes to the entity's own matrix at 0x4BC), each moved by a rotated
@@ -6,13 +6,16 @@
 #include <arm_neon.h>
 
 #include "audio/AudioVec.h"
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "game/ParamDefault.h"
+#include "graph/GraphMath.h"
 #include "math/Directions.h"
+#include "math/MatrixMath.h"
 #include "math/Types.h"
 #include "util/NameHash.h"
+#include "util/NameTable.h"
 #include "util/Product.h"
-
-extern const u32 kParamDefault;  // 0x71013CE3C0, returned for a missing name
 
 struct Xform {
     Matrix34 mMatrix;  // 0x00
@@ -65,18 +68,6 @@ struct Config {
     Name mName2;  // 0x58
 };
 
-struct NameHeader {
-    u16 mCount;
-    u8 _02[6];
-    u32 mHashes[1];  // 0x08
-};
-
-struct NameTable {
-    u8 _00[8];
-    NameHeader* mHeader;  // 0x08
-    u32 mValues[1];       // 0x10
-};
-
 struct Holder {
     u8 _00[0x18];
     NameTable* mTable;  // 0x18
@@ -123,23 +114,6 @@ static inline s32 FindNode(Model* model, const Name& name) {
     return -1;
 }
 
-static inline Vec3 NormalizedFast(const Vec3& v) {
-    float32x2_t lo = vset_lane_f32(v.y, vdup_n_f32(v.x), 1);
-    float32x2_t hi = vset_lane_f32(v.z, vdup_n_f32(0.0f), 0);
-    float32x4_t q = vcombine_f32(lo, hi);
-    float32x2_t s = vadd_f32(vmul_f32(hi, hi), vmul_f32(lo, lo));
-    s = vpadd_f32(s, s);
-    float32x2_t e = vrsqrte_f32(s);
-    e = vmul_f32(e, vrsqrts_f32(s, vmul_f32(e, e)));
-    e = vmul_f32(e, vrsqrts_f32(s, vmul_f32(e, e)));
-    q = vmulxq_lane_f32(q, e, 0);
-    Vec3 r;
-    r.z = vgetq_lane_f32(q, 2);
-    r.y = vgetq_lane_f32(q, 1);
-    r.x = vgetq_lane_f32(q, 0);
-    return r;
-}
-
 // the rotation of `xf`, the translation of `node` plus its rotation applied to `o`
 static inline void MovedNode(Matrix34* out, const Matrix34& node, const Xform* xf,
                              const f32* o) {
@@ -157,12 +131,12 @@ static inline void MovedNode(Matrix34* out, const Matrix34& node, const Xform* x
     }
 }
 
-// type 0x0A6893AB
+// type kTypeBikeRider
 struct NodeUser {
     u8 _00[0x5BA];
     bool mUsesNode;  // 0x5BA
 };
-// type 0x9007569F
+// type kTypeMorphBall
 struct ForwardUser {
     u8 _00[0xF50];
     u32 mMode;  // 0xF50
@@ -178,9 +152,9 @@ Matrix34 AttachMatrix(Self* self, EntityWorld* world, bool ownForward)
 Matrix34 AttachMatrix(Self* self, EntityWorld* world, bool ownForward) {
     Matrix34 out = kIdentityMatrix;
     bool useNode = false;
-    if (EntityBase* e = FindTypedEntity(world, self->mObj->Get(0x0A6893AB), 0x0A6893AB))
+    if (EntityBase* e = FindTypedEntity(world, self->mObj->Get(kTypeBikeRider), kTypeBikeRider))
         useNode = ((NodeUser*)e)->mUsesNode;
-    EntityBase* t = FindTypedEntity(world, self->mObj->Get(0x9007569F), 0x9007569F);
+    EntityBase* t = FindTypedEntity(world, self->mObj->Get(kTypeMorphBall), kTypeMorphBall);
     if (!useNode) {
         if (t && ((ForwardUser*)t)->mIsOn && ((ForwardUser*)t)->mMode - 1 <= 1) {
             Vec3 v;
@@ -188,7 +162,7 @@ Matrix34 AttachMatrix(Self* self, EntityWorld* world, bool ownForward) {
                 v = {self->mForward[0], self->mForward[1], self->mForward[2]};
             } else {
                 const Matrix34& m = self->mObj->mXform->mMatrix;
-                v = {m.m[0][2], m.m[1][2], m.m[2][2]};
+                v = ForwardOf(m);
             }
             Vec3 n = {0.0f, 0.0f, 0.0f};
             f32 c0 = v.y * 0.0f - v.z;

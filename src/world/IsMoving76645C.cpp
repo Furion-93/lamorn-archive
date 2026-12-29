@@ -4,6 +4,7 @@
 // moving with an and and keeps the type test as a branch.
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "math/Near.h"
 #include "physics/Physics.h"
 
 struct Entity {
@@ -41,8 +42,7 @@ static inline bool HasVelocity(Owner* self, EntityWorld* world) {
     if (!body)
         return false;
     const phys::Vec3& velocity = body->mNow.mVelocityB;
-    return !(__builtin_fabsf(velocity.x) < 1e-4f && __builtin_fabsf(velocity.y) < 1e-4f &&
-             __builtin_fabsf(velocity.z) < 1e-4f);
+    return !IsSmall(velocity, 1e-4f);
 }
 
 // 0x710076645C

@@ -1,11 +1,9 @@
 #pragma once
 // The component of an object that a reference names by its id, and a call through it. Names are guesses.
+#include "util/Atomic.h"
 #include "util/NameHash.h"
+#include "util/PlacementNew.h"
 #include "util/SharedPtr.h"
-
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
 
 // only the functions used here have known places in the vtable
 struct RefComponent {
@@ -49,7 +47,7 @@ struct ComponentUser {
 
 // the owner is still held by the object, so this is hardly ever the last reference
 [[gnu::always_inline]] inline void ReleaseRefComponent(RefCounted* owner) {
-    if (__atomic_sub_fetch(&owner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    if (DropCount(&owner->mRefCount) <= 0)
         owner->Destroy();  // warm 10
 }
 

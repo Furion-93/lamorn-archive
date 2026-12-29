@@ -2,7 +2,7 @@
 // Names are guesses.
 #include "unk/NodePool.h"
 
-extern u8 g_71017779A8[] __asm__("g_71017779A8");  // vtable of the owning node
+extern u8 vt_OwningNode[] __asm__("g_71017779A8");  // vtable of the owning node
 
 struct OwnedObject {
     void* mVtable;
@@ -35,10 +35,10 @@ NodePool31F8EC& NodePool31F8EC::Add(OwnedObject** owned) {  // hot 100000
         OwningNode* node = (OwningNode*)(mBuffer.mData + offset);
         node->mType = type;
         node->mWords = 7;
-        node->mNext = 0xFFFF;
+        node->mNext = kNoNextNode;
         node->mFlags = 0;
         node->mObject = obj;
-        node->mVtable = g_71017779A8;
+        node->mVtable = vt_OwningNode;
         Link(offset, end);  // inline Link
     }
     return *this;

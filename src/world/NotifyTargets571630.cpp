@@ -1,6 +1,7 @@
 // Called after the handles are resolved (0x7100571604): looks up the two linked objects named
 // 0x4B6A9E6D and 0x4FE5C389 (type 0x2BE8BC19) and sends each live actor of that type a message 'ICMP'
 // (0x49434D50) carrying this object's value at +0x18. Names are guesses.
+#include "game/ComponentState.h"
 #include "game/EntityWorld.h"
 #include "util/SharedPtr.h"
 
@@ -44,7 +45,7 @@ void NotifyTargets(Self* self, EntityWorld* world) {
             continue;
         Object* o = (Object*)world->mEntries[SlotOf(handle)].mEntity;
         if (o && o->mId == handle && IsAlive(o) && o->GetTypeHash() == 0x2BE8BC19 &&
-            (o->mFlags & 0xF8) == 0xD8) {
+            IsActiveState(o->mFlags)) {
             Send(o, MakeMsg('ICMP', self->mValue, o->mId, TSharedPtr<void>(), 0));
         }
     }

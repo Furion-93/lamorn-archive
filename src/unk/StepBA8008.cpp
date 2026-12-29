@@ -7,29 +7,18 @@
 // original. Names are guesses.
 #include "types.h"
 #include "util/Random.h"
+#include "util/VirtualSlots.h"
 
 struct Script;
-struct Context {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual bool Accept(void* a1, f32 time, s32 limit);  // 0x28
+struct Context : VirtualSlots<5> {
+    virtual bool Accept(void* ctx, f32 time, s32 limit);  // 0x28
 };
 
-struct Timer {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
+struct Timer : VirtualSlots<3> {
     virtual f32 Time(Context* context, Script* script);  // 0x18
 };
 
-struct Sink {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
+struct Sink : VirtualSlots<4> {
     virtual void Add(u32 count, u32 count2);  // 0x20
 };
 
@@ -39,7 +28,7 @@ struct Owner {
 };
 
 typedef void (*Handler)(Script* script, s8* op);
-extern Handler g_71017B3270[] __asm__("g_71017B3270");
+extern Handler gNodeFunctions[] __asm__("g_71017B3270");
 
 struct Script {
     u8 unk00[0x20];
@@ -54,34 +43,34 @@ struct Script {
     u32 mRandom;        // 0x60
 };
 
-u64 Prepare(Script* self, void* a1, Script* a2) __asm__("_Z10Init35BEF8P9Obj35BEF8mm");
+u64 Prepare(Script* self, void* ctx, Script* owner) __asm__("_Z10Init35BEF8P9Obj35BEF8mm");
 
-Sink* Step(Script* self, void* a1)
+Sink* Step(Script* self, void* ctx)
     __asm__("_Z10StepBA8008P12ScriptBA8008Pv");
 
 // 0x7100BA8008
-Sink* Step(Script* self, void* a1) {  // hot
+Sink* Step(Script* self, void* ctx) {  // hot
     Context* context = self->mContext;
     f32 time;
     if (self->mTimer)
         time = self->mTimer->Time(context, self);
     else
         time = 0.0f;  // cold
-    if (!context->Accept(a1, time, -1))
+    if (!context->Accept(ctx, time, -1))
         return nullptr;
     s8* op = self->mCursor + 8;  // warm
     if (*op != 2) {  // warm
-        Prepare(self, a1, self);  // warm
+        Prepare(self, ctx, self);  // warm
         self->mRandom = StepRandom(self->mRandom);  // warm
         self->mCursor = op;  // warm
-        g_71017B3270[*op](self, op);  // warm
+        gNodeFunctions[*op](self, op);  // warm
         return nullptr;
     }
     bool report = self->mOwner->mReport;  // warm 50
-    Prepare(self, a1, self);  // warm 50
+    Prepare(self, ctx, self);  // warm 50
     self->mRandom = StepRandom(self->mRandom);  // warm 50
     self->mCursor = op;  // warm 50
-    g_71017B3270[*op](self, op);  // warm 50
+    gNodeFunctions[*op](self, op);  // warm 50
     if (!report)  // warm 50
         return nullptr;  // warm 50
     if (u32 n = self->mPending)  // warm 50

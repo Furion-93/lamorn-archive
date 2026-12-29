@@ -1,4 +1,5 @@
 // The phase of the vertices of a model, see render/VertexPhase.h. Names are guesses.
+#include "math/MinMax.h"
 #include "render/VertexPhase.h"
 
 #include "memory/Alloc.h"
@@ -33,7 +34,7 @@ void VertexPhase::Reset() {
 // 0x7100610CEC
 [[gnu::noinline]] void VertexPhase::WritePhase(u8* const* streams) const {
     f32 phase = mPhase.mValue;
-    phase = 0.0f - phase >= 0.0f ? 0.0f : phase;
+    phase = Max(0.0f, phase);
     phase = phase + -1.0f >= 0.0f ? kMaxPhase : phase * kMaxPhase;
     ((u16*)GetInstanceValue(streams, &mPlace))[1] = (u16)(s32)phase;
 }

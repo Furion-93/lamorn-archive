@@ -1,4 +1,5 @@
 // Small leaf functions found by next.py that the generators missed. Names are guesses.
+#include "math/CurveValue.h"
 #include "math/Types.h"
 #include "util/Bytes.h"
 
@@ -119,8 +120,6 @@ struct Init8680D8 {
 Init8680D8::Init8680D8() : mOnes{1.0f, 1.0f, 1.0f, 1.0f}, mZero{} {}
 
 // --- 0x710089E250: the curve at +0x18 at the time at +0x50
-f32 EvaluateCurveAt(const void* curve, f32 x, const void* unk);  // 0x7100018B48
-
 struct CurveAt {
     u8 _00[0x18];
     u8 mCurve[0x38];  // 0x18
@@ -135,8 +134,8 @@ f32 CurveAt::Value() const {
 }
 
 // --- 0x71006C6BF8, 0x7100AF6788: a vtable and cleared bytes
-extern u8 vt_71018123B0[] __asm__("vt_71018123B0");
-extern u8 vt_71017D1398[] __asm__("vt_71017D1398");
+extern u8 kClearedAVtable[] __asm__("vt_71018123B0");
+extern u8 kClearedBVtable[] __asm__("vt_71017D1398");
 
 struct Cleared6C6BF8 {
     void* mVtable;
@@ -147,7 +146,7 @@ struct Cleared6C6BF8 {
 
 // 0x71006C6BF8
 Cleared6C6BF8::Cleared6C6BF8() {
-    mVtable = vt_71018123B0;
+    mVtable = kClearedAVtable;
     int z = 0;
     asm("" : "+r"(z));  // the original sets up the size (w2) before the zero (w1)
     FillBytes(mData, z, sizeof(mData));
@@ -162,7 +161,7 @@ struct ClearedAF6788 {
 
 // 0x7100AF6788
 ClearedAF6788::ClearedAF6788() {
-    mVtable = vt_71017D1398;
+    mVtable = kClearedBVtable;
     int z = 0;
     asm("" : "+r"(z));  // the original sets up the size (w2) before the zero (w1)
     FillBytes(mData, z, sizeof(mData));

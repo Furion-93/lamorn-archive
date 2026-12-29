@@ -13,16 +13,21 @@ enum Id {
     Quality, Renderer, Anisotropy, TextureDetail, Scaling, Sharpening, Smoothing, Gradients, Glow, LightShafts, Occlusion, Reflections, Shadows, ShadowEdges, ObjectDetail, FieldOfView, Weather, WeatherOften, WeatherStrength, DayTime, DayLength /* minutes */,
     FrameRate, LoadRate, Overlay, Shaders, Ahead,
     Volume, Background, BikeRadio, RadioOwn, RadioShuffle, BikeDesign, BikePaint, BikeGlow, BikeTrail, BikeDrive, BikeLimit, BikeCamera, BikeBefore /* the design under BikePaint + 1 */, Radio, SubtitleSize, Speakers,
+    KeySet,  // which keys the actions have at first: see DefaultKeys
     MouseLook, MouseSteers, MouseSpeed, MouseInvert, ButtonSymbols, QuickButton, Layout, Vibration, DeadZone, LightBar, Triggers,
     PauseAway, Language, SkipScenes, Switch2,
     Randomizer, RandoSeed, RandoLogic, RandoFree, RandoStory, RandoSmall, RandoColours, RandoKeys, RandoHints, RandoShots,
     FreeGame,  // port/FreeGame.h; it and Randomizer switch each other off
     Horde,     // so many enemies at once in Sol Valley, 0: as in the game
+    CrystalCount,  // every crystal of Sol Valley, that often; see freegame::CrystalTimes
+    VarmisGuest, VarmisWon,  // launcher/Varmis.inc, work in progress: he comes back to Sol Valley; he was beaten there, which gives a paint
     MenuMemory,  // the pause menu opens where it was left
     ChipShots,  // the shot of a chip where the chip is found (src/pcmenu/ChipScenes.h); see ChipsAtOnce
+    AfterFinish,  // launcher/AfterFinish.cpp: a finished game goes on in Sol Valley, 0: a new one with its logbook, as in the original
     Dares,     // races and feats on the bike (port/Challenges.h); Free Roam always has them
     BossRush,  // launcher/BossRush.cpp: one boss after the other against the clock; it, Randomizer and FreeGame switch each other off
     RushCarvex, RushXelios, RushKeratos, RushPhenoros, RushArchive, RushCore, RushGriever, RushFinale, RushAberax, RushVarmis,  // its bosses, as in the story
+    RushCamp,  // a guardian in Base Camp offers the mode in a game of the story (launcher/RushCamp.inc); see DroneInCamp
     RushRest,  // a room to rest in between two of them
     ControlType, LookX, LookY, LookInvertX, LookInvertY, GyroAim, LockX, LockY, LockInvertX, LockInvertY,  // OfGame
     kIds
@@ -55,6 +60,7 @@ void NewSeed();                         // a random one
 int QualityValue(Id id, int level);     // the value of a setting at a level; -1000: does not belong to it
 int AtStart(Id id);                     // the value this run started with, for those that need a restart
 bool StoryStarts();                    // a new game of this run begins after the story (launcher/StoryStart.cpp)
+bool DroneInCamp();                    // RushCamp counts in this run: only in the normal game
 bool ChipsAtOnce();                    // ChipShots counts in this run: not beside Randomizer, FreeGame and BossRush, which hand out the shots themselves
 bool Pending(Id id);                    // changed, but the running game still uses the old value
 void Reset(Id id);
@@ -80,12 +86,13 @@ constexpr int kKeyActions = 24, kPadActions = 16;
 constexpr int kMouse1 = 512;  // SDL_NUM_SCANCODES: numbers from here on are mouse buttons
 std::vector<int> Keys(int action);  // SDL scancodes, kMouse1 + n; any thread
 int PadButton(int action);          // the button of the controller, by its place on a Switch controller
-void DefaultKeys(const std::vector<int> (&keys)[kKeyActions]);  // of the key file, before Load
+constexpr int kKeySets = 2;         // KeySet: 0 as usual on a PC, 1 by the buttons of the console (with the key file, if there is one)
+void DefaultKeys(int set, const std::vector<int> (&keys)[kKeyActions]);  // before Load
 // The new key trades places with the one it replaces. A key and a mouse button can serve one action together.
 // false: the key is in use and there is none to give for it
 bool Bind(int action, int key);
 void BindPad(int action, int button);
-void ResetKeys();
+void ResetKeys();  // to those of KeySet, the buttons too
 uint32_t Generation();  // counts changes of settings, keys and the device: texts that show them are made again
 void Touch();
 

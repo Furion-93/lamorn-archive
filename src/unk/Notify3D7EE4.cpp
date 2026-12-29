@@ -1,5 +1,6 @@
 // Computes an "enabled" flag from an object's state and passes it to a listener. Layout only from this
 // function; names are guesses.
+#include "game/ComponentState.h"
 #include "types.h"
 
 extern const u16 kKindFlags[] __asm__("kKindFlags3D7EE4");  // 0x71013D3764, per kind
@@ -33,7 +34,7 @@ public:
 
 struct Owner {
     u8 pad00[0x1C];
-    u8 mType;  // 0x1C
+    u8 mFlags;  // 0x1C
     u8 pad1D[0x30 - 0x1D];
     Info* mInfo;  // 0x30
     u8 pad38[0x80 - 0x38];
@@ -50,7 +51,7 @@ void NotifyEnabled(Owner* o) __asm__("_Z19NotifyEnabled3D7EE4P11Owner3D7EE4");  
 
 // M: the original keeps the unused bit 2 / 0x100 of the kind-5 flags and orders the blocks differently.
 [[gnu::always_inline]] static inline bool IsEnabled(const Owner* o) {
-    if ((o->mType & 0xF8) != 0xD8)
+    if (!IsActiveState(o->mFlags))
         return false;
     const Info* info = o->mInfo;
     if (info->mF8) {

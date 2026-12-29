@@ -1,8 +1,7 @@
 // Picks a random delay (base + random [0, range)) from an object's tuning with the random state of
 // its entity. Names are guesses.
 #include "game/EntityWorld.h"
-
-f32 RandomRangeF(u32* seed, f32 lo, f32 hi);  // 0x71005D1974
+#include "util/Random.h"
 
 struct Tuning {
     u8 _00[0x114];

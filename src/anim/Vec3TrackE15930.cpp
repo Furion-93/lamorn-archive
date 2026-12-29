@@ -2,16 +2,10 @@
 // a looping track goes back to its loop start after the last point, between two points it is linear, before and after
 // them it is the first or the last. IntTrackDFBE70.cpp is the same for whole numbers.
 // Built for size ([[gnu::cold]]). Names are guesses.
+#include "anim/TrackClock.h"
+#include "math/MinMax.h"
 #include "math/Types.h"
-
-struct Clock {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void GetTime(void* a1, void* a2, f32* time);  // 0x28
-};
+#include "math/VectorMath.h"
 
 struct Vec3Track {
     u8 unk00[0x18];
@@ -26,17 +20,13 @@ struct Vec3Track {
     Vec3* mKeys;  // 0x40
 };
 
-static inline f32 Max(f32 a, f32 b) { return a - b >= 0.0f ? a : b; }
-static inline f32 Min(f32 a, f32 b) { return a - b >= 0.0f ? b : a; }
-
-bool SampleVec3Track(Vec3Track* self, void* a1, void* a2,
+bool SampleVec3Track(Vec3Track* self, void* source, void* unk,
                      Vec3* out) __asm__("_Z12SampleE15930P15Vec3TrackE15930PvS1_P10Vec3E15930");
 
-// M: register choice and load order in the interpolation
 // 0x7100E15930
-[[gnu::cold]] bool SampleVec3Track(Vec3Track* self, void* a1, void* a2, Vec3* out) {  // hot
+[[gnu::cold]] bool SampleVec3Track(Vec3Track* self, void* source, void* unk, Vec3* out) {  // hot
     f32 time = 0.0f;
-    self->mClock->GetTime(a1, a2, &time);
+    self->mClock->GetTime(source, unk, &time);
     s32 last = self->mCount - 1;
     f32 start = self->mStart;
     f32 rate = self->mRate;
@@ -59,13 +49,13 @@ bool SampleVec3Track(Vec3Track* self, void* a1, void* a2,
         *out = self->mKeys[index];
     } else {
         f32 rest = rel - (f32)index * step;
-        f32 frac = Min(Max(0.0f, rate * rest), 1.0f);
+        f32 frac = Clamp01(rate * rest);
         const Vec3& a = self->mKeys[(u32)index];
         const Vec3& b = self->mKeys[(u32)(index + 1)];
         f32 inv = 1.0f - frac;
-        Vec3 pb = {frac * b.x, frac * b.y, frac * b.z};
-        Vec3 pa = {inv * a.x, inv * a.y, inv * a.z};
-        *out = {pa.x + pb.x, pa.y + pb.y, pa.z + pb.z};
+        Vec3 pa = a * inv;
+        Vec3 pb = frac * b;
+        *out = pa + pb;
     }
     return true;
 }

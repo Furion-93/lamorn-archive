@@ -22,6 +22,7 @@ using u8 = uint8_t;
 using u64 = uint64_t;
 
 extern "C" {
+float mp4x_bossrush_pace();  // BossRush.cpp
 GAME u64 __real__Z9InitDED10P8ObjDED10mPhS1_(u8* self, u64 a1, u8* context, u8* a3);  // a model
 GAME u64 __wrap__Z9InitDED10P8ObjDED10mPhS1_(u8* self, u64 a1, u8* context, u8* a3);
 GAME u64 __real__Z10Init1F4530P9Obj1F4530PhS1_S1_(u8* self, u8* a1, u8* context, u8* a3);  // an image
@@ -135,7 +136,7 @@ GAME u64 __wrap_Fn_71000ADDFC(u8* self, u64 a1, u8* context, u8* a3) {
     return r;
 }
 GAME u64 __wrap__Z10Init12DD10P9Obj12DD10PhS1_(u8* self, u8* context, u8* a2) {
-    if (port::photo::On()) return 0;
+    if (port::photo::On() || mp4x_bossrush_pace() < 1) return 0;
     using namespace port;
     if (settings::Value(settings::Smoothing) == 2)
         if (NVNcommandBuffer* const commands = Commands(context)) nvn::SmoothScene(commands);

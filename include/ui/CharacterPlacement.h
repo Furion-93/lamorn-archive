@@ -3,6 +3,7 @@
 #include <arm_neon.h>
 
 #include "ui/CharacterRenderer.h"
+#include "util/AtOffset.h"
 
 [[gnu::always_inline]] static inline void ToMatrix(const PlaceTransform& place, Mtx34* out) {
 #pragma clang fp contract(off)
@@ -51,7 +52,7 @@
     }
     if (pose->mHasRoot) {
         Mtx34 root;
-        ToMatrix(*(const PlaceTransform*)((const u8*)pose + ref->mRoot), &root);
+        ToMatrix(*AtOffset<const PlaceTransform>(pose, ref->mRoot), &root);
         float32x4_t rootRows[3] = {vld1q_f32(root.m[0]), vld1q_f32(root.m[1]), vld1q_f32(root.m[2])};
 #pragma unroll
         for (s32 i = 0; i < 3; i++)

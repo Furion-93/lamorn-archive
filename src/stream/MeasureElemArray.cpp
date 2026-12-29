@@ -31,8 +31,8 @@ AllocSize MeasureElemArrayResult(AllocSize* total, CInputStream& in) {
 }
 
 // 0x71005D1E00
-AllocSize MeasureElemArrayInline(AllocSize* total, CInputStream& in) {  // hot
-    return MeasureList<MeasureElementBuffer, kElementSize, 8>(total, in);
+AllocSize MeasureElemArrayInline(AllocSize* total, CInputStream& in) {  // hot 1000000
+    return MeasureRareList<MeasureElementBuffer, kElementSize, 8>(total, in);  // inline MeasureRareList
 }
 
 // 0x7100A4AC60

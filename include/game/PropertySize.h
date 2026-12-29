@@ -3,6 +3,7 @@
 // arrays in it need, to get it all at once: a first pass adds up what each property needs and skips the rest. The
 // result goes back in x0/x1. Names are guesses.
 #include "game/InputStream.h"
+#include "stream/ReadRare.h"
 
 // how much memory something needs
 struct AllocSize {
@@ -112,6 +113,63 @@ template <AllocSize (*MeasureElement)(CInputStream&), u64 ElementSize, u64 Eleme
             *total = sum;  // cold
         } while (--count != 0);  // cold
     }
+    return *total;
+}
+
+// MeasureList for lists that were empty nearly every time, in functions with `// hot 1000000`: the sum is in *total,
+// and nothing stays in a register over the calls.
+template <AllocSize (*MeasureElement)(CInputStream&), u64 ElementSize, u64 ElementAlign>
+[[gnu::always_inline]] inline AllocSize MeasureRareList(AllocSize* total, CInputStream& in) {  // hot 1000000
+    u32 count = ReadLongRare(in);
+    if (count != 0) {
+        total->AppendArray(count, ElementSize, ElementAlign);  // cold
+        do {  // count 10
+            AllocSize part = MeasureElement(in);  // count 10
+            u64 align = total->mAlign;  // count 10
+            u64 size;  // count 10
+            if (part.mSize != 0) {  // count 10
+                align = align > part.mAlign ? align : part.mAlign;  // cold
+                size = ((total->mSize + part.mAlign - 1) & -part.mAlign) + part.mSize;  // cold
+            } else {
+                size = total->mSize;  // count 10
+            }
+            total->mAlign = align;  // count 10
+            total->mSize = size;  // count 10
+        } while (--count != 0);  // count 10
+    }
+    return {total->mAlign, total->mSize};
+}
+
+// An array property of `size` bytes: the number of its elements is peeked, room for them is added to *total and the
+// property is skipped. For functions with `// hot 1000000` whose arrays were nearly always empty.
+template <u64 ElementSize, u64 ElementAlign>
+[[gnu::always_inline]] inline AllocSize MeasureRarePeekedArray(AllocSize* total, CInputStream& in, u16 size) {  // hot 1000000
+    u32 count;
+    {
+        u32 value = 0;
+        const u32* ptr;
+        if (in.mInMemory) {
+            ptr = (const u32*)(in.mData + in.mPos);
+        } else {
+            in.Read(&value, 4, 1);  // count 100
+            ptr = &value;  // count 100
+        }
+        value = *ptr;
+        if (in.mNativeOrder == 0)
+            value = __builtin_bswap32(value);
+        count = value;
+    }
+    u64 align = total->mAlign;
+    u64 sum;
+    if (count != 0) {
+        align = align > ElementAlign ? align : ElementAlign;  // cold
+        sum = ((total->mSize + ElementAlign - 1) & -ElementAlign) + (u64)count * ElementSize;  // cold
+    } else {
+        sum = total->mSize;
+    }
+    total->mAlign = align;
+    total->mSize = sum;
+    SkipRare(in, size);
     return *total;
 }
 

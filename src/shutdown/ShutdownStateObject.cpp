@@ -4,6 +4,8 @@
 #include "jobs/Job.h"
 #include "memory/Alloc.h"
 #include "res/AppResources.h"
+#include "util/Atomic.h"
+#include "util/PlacementNew.h"
 
 void AcquireRenderShaders();  // 0x71009121E0
 void ReleaseRenderShaders();  // 0x7100D53F30
@@ -65,13 +67,13 @@ struct ShutdownRing {
     };
 
     ShutdownRing() {
-        __atomic_store_n(&mWrite, 0, __ATOMIC_RELAXED);
-        __atomic_store_n(&mRead, 0, __ATOMIC_RELAXED);
+        StoreRelaxed(&mWrite, 0);
+        StoreRelaxed(&mRead, 0);
     }
     ~ShutdownRing() {
-        while (__atomic_load_n(&mRead, __ATOMIC_RELAXED) != __atomic_load_n(&mWrite, __ATOMIC_RELAXED)) {
-            (void)__atomic_load_n(&mRead, __ATOMIC_RELAXED);
-            __atomic_store_n(&mRead, (__atomic_load_n(&mRead, __ATOMIC_RELAXED) + 1) & 0x3FF, __ATOMIC_RELAXED);
+        while (LoadRelaxed(&mRead) != LoadRelaxed(&mWrite)) {
+            (void)LoadRelaxed(&mRead);
+            StoreRelaxed(&mRead, (LoadRelaxed(&mRead) + 1) & 0x3FF);
         }
     }
 
@@ -96,9 +98,9 @@ struct ShutdownState {
         : mUsers(1), mEnabled(1), mUnk2A(0), mPending(0), mPendingSecond(0), mLateReleaseCount(0),
           mLateReleaseOnHeap(0), mLateReleaseInlineCount(0), mRemovedCount(0), mRemovedOnHeap(0),
           mRemovedInlineCount(0) {
-        __atomic_store_n(&mReleaseCount, 0, __ATOMIC_RELAXED);
-        __atomic_store_n(&mReleaseOnHeap, 0, __ATOMIC_RELAXED);
-        __atomic_store_n(&mReleaseInlineCount, 0, __ATOMIC_RELAXED);
+        StoreRelaxed(&mReleaseCount, 0);
+        StoreRelaxed(&mReleaseOnHeap, 0);
+        StoreRelaxed(&mReleaseInlineCount, 0);
     }
     [[gnu::always_inline]] ~ShutdownState() {
         ClearShutdownFlag();
@@ -142,16 +144,12 @@ OFFSET_ASSERT(ShutdownState, mRemovedItems, 0x200F8);
 
 extern ShutdownState gShutdownStateStorage;  // 0x7101852318
 
-inline void* operator new(size_t, void* where) noexcept {
-    return where;
-}
-
 // 0x710091201C
 void InitShutdownState() {
     new (&gShutdownStateStorage) ShutdownState();
     AcquireRenderShaders();
     SetShutdownFlag();
-    AppResUnk90* unk = static_cast<AppResUnk90*>(operator new(sizeof(AppResUnk90), "NA(0)", nullptr));
+    AppResUnk90* unk = static_cast<AppResUnk90*>(HeapAlloc(sizeof(AppResUnk90)));
     new (unk) AppResUnk90(MakeShutdownUnk08Arg());
     SetShutdownUnk08(unk);
 }

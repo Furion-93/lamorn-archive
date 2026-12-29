@@ -17,7 +17,7 @@ CDamageComponent* CreateDamageComponent(ComponentCreateDesc* desc);  // 0x710034
       mResponses(this, &mProps->mResponses),
       mHealthHolder(kNullHandle),
       mDamageHandler(kNullHandle),
-      mDamageParts(0xFFFFFFFF),
+      mDamageParts(kNullHandle),
       mTookDeathFall(false),
       mDamageDisabled(false) {}
 

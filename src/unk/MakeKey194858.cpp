@@ -14,11 +14,11 @@ struct Desc {
     u8 mMid;          // 0x6
 };
 
-struct Bytes194858 {
+struct PackedBytes {
     u8 b[4];
 };
 // {desc[5], desc[6], count + 1, desc[3]}
-void Fn_7100E655FC(Bytes194858* out, const Desc* desc) __asm__("Fn_7100E655FC");
+void PackDesc(PackedBytes* out, const Desc* desc) __asm__("Fn_7100E655FC");
 
 struct Key {
     u8 mType;    // 0x0
@@ -32,8 +32,8 @@ struct Key {
 Key MakeKey(u32 id, const Desc* desc, f32 weight) __asm__("Fn_7100194858");  // 0x7100194858
 
 static inline Key Bytes(u8 type, u32 id, const Desc* desc, f32 weight) {
-    Bytes194858 b;
-    Fn_7100E655FC(&b, desc);
+    PackedBytes b;
+    PackDesc(&b, desc);
     Key k;
     k.mType = type;
     k.mCount = b.b[2];

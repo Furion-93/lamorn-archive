@@ -9,12 +9,12 @@
 // Status M: equiv 77 %/78 %, 0 different, no notes (uncovered: rare child-query paths).
 #include <arm_neon.h>
 
+#include "math/MinMax.h"
+#include "math/RowSum.h"
 #include "types.h"
+#include "util/VirtualSlots.h"
 
-struct Child {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
+struct Child : VirtualSlots<3> {
     virtual u8 IsSet();    // 0x18
     virtual void Unk20();
     virtual void Unk28();
@@ -75,15 +75,6 @@ void Rebuild(Self* self) __asm__("Fn_7100340854");
 void HandOver(Body* body, void* list) __asm__("Fn_7100340E20");
 void ClearList(void* list) __asm__("fn_7100A9982C");
 
-static inline float32x2_t RowSum(float32x4_t v) {
-    float32x2_t s = vadd_f32(vget_high_f32(v), vget_low_f32(v));
-    return vpadd_f32(s, s);
-}
-
-static inline float32x4_t Point(const f32* p) {
-    return vcombine_f32(vld1_f32(p), vcreate_f32(*(const u32*)&p[2] | 0x3F80000000000000ull));
-}
-
 static inline u8 AnySet(Self* self) {
     u8 any = 0;
     s32 n = self->mChildCount;
@@ -123,16 +114,16 @@ void UpdateBounds(Self* self, void* arg) {
     f32 dx = box[3] - box[0];
     f32 dy = box[4] - box[1];
     f32 dz = box[5] - box[2];
-    f32 m = dx - dy >= 0.0f ? dy : dx;
-    m = m - dz >= 0.0f ? dz : m;
+    f32 m = Min(dx, dy);
+    m = Min(m, dz);
     if (m < 0.0f) {
         __builtin_memcpy(self->mWorldMin, box, 8);
         self->mWorldMin[2] = box[2];
         __builtin_memcpy(self->mWorldMax, box + 3, 8);
         self->mWorldMax[2] = box[5];
     } else {
-        float32x4_t lo = Point(box);
-        float32x4_t hi = Point(box + 3);
+        float32x4_t lo = LoadPoint(box);
+        float32x4_t hi = LoadPoint(box + 3);
         f32 mn[3], mx[3];
         for (u32 r = 0; r < 3; r++) {
             float32x4_t row;

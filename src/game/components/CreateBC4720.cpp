@@ -1,4 +1,4 @@
-// A component of type affe9cf9, with a box that still holds nothing. Names are guesses.
+// A component of type 0xAFFE9CF9, with a box that still holds nothing. Names are guesses.
 #include "game/ComponentParts.h"
 
 extern const u8 kComponentAFFE9CF9Vtable[] __asm__("g_71017C9060");  // 0x71017C9060

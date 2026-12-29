@@ -3,6 +3,8 @@
 // guesses.
 #include "types.h"
 
+static constexpr u32 kAllTaken = 0xFFFFFFFF;  // every bit of a word
+
 struct BitAlloc {
     u32 mBase;      // 0x00
     u32 mBitCount;  // 0x04
@@ -25,13 +27,13 @@ s32 BitAlloc::Alloc() {
         i = (i + 1) % wordCount;
         if (i == mCursor) {
             w = words[mCursor];  // warm 10
-            if (w == 0xFFFFFFFF)  // warm 10
+            if (w == kAllTaken)  // warm 10
                 return -1;
             i = mCursor;  // warm 10
             break;  // warm 10
         }
         w = words[i];
-        if (w != 0xFFFFFFFF)
+        if (w != kAllTaken)
             break;
     }
     u32 v = w;

@@ -1,6 +1,7 @@
 // Whether all rooms that are named as neighbors of a room are there: running, or loaded so far that the rest doesn't
 // need them. What is a neighbor is said by the RoomRef for the room, which is in the room it is part of. Names are
 // guesses.
+#include "game/ComponentState.h"
 #include "game/EntityWorld.h"
 #include "world/RoomManager.h"
 
@@ -34,7 +35,7 @@ bool Room::AreNeighborsReady(EntityWorld* world) {
         return true;
     for (RoomRef::Neighbor *n = self->mNeighbors, *end = n + self->mNeighborCount; n != end; ++n) {
         RoomRef* ref = (RoomRef*)FindLive(world, n->mHandle, RoomRef::kClass);
-        if (!ref || (ref->mFlags & 0xF8) != RoomRef::kActive)
+        if (!ref || !IsActiveState(ref->mFlags))
             continue;
         TSharedPtr<Room> r = FindRunningOrLoading(rooms, &ref->mProps->mRoom);
         Room* room = r.mPtr;

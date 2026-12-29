@@ -1,5 +1,6 @@
 // Tells whether a box (min at +0, max at +0xC) is inverted: its smallest extent is negative.
 // Names are guesses.
+#include "math/MinMax.h"
 #include "types.h"
 
 struct Box {
@@ -14,7 +15,7 @@ bool Box::IsEmpty() const {
     f32 dx = mMax[0] - mMin[0];
     f32 dy = mMax[1] - mMin[1];
     f32 dz = mMax[2] - mMin[2];
-    f32 m = dx - dy >= 0.0f ? dy : dx;
-    m = m - dz >= 0.0f ? dz : m;
+    f32 m = Min(dx, dy);
+    m = Min(m, dz);
     return m < 0.0f;
 }

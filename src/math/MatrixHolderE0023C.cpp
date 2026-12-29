@@ -3,7 +3,9 @@
 #include "math/Transform.h"
 #include "main/Module.h"
 
-extern const void* const kVtableE0023C[];  // 0x710179F290
+static constexpr u32 kNoId = 0xFFFFFFFF;
+
+extern const void* const kVtable[] __asm__("kVtableE0023C");  // 0x710179F290
 
 struct MatrixHolderE0023C {
     const void* mVtable;
@@ -25,8 +27,8 @@ struct MatrixHolderE0023C {
 MatrixHolderE0023C::MatrixHolderE0023C() {
     CopyBytes(&mMatrix, &kIdentityMatrix, sizeof(Matrix34));
     mUnk40 = 0;
-    mId = 0xFFFFFFFF;
-    mVtable = kVtableE0023C;
+    mId = kNoId;
+    mVtable = kVtable;
     mUnk48 = 0;
     mUnk70 = 0;
     mUnk78 = 0;

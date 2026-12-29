@@ -3,7 +3,11 @@
 
 #include "game/EntityWorld.h"
 #include "game/PlayerSession.h"
+#include "math/Numbers.h"
 #include "ui/ComponentLinks.h"
+#include "ui/IdentityMatrix.h"
+#include "ui/RendererEntity.h"
+#include "util/AtOffset.h"
 #include "util/FastMath.h"
 #include "util/HeapFreeSel.h"
 #include "util/Opaque.h"
@@ -11,7 +15,6 @@
 
 extern u8 vt_CCrowdSoundComponent[] __asm__("g_71017D08C8");   // 0x71017D08C8
 extern PlaceTransform kIdentityPlace __asm__("g_71018745F0");  // 0x71018745F0, set at the start
-extern const Mtx34 kIdentity __asm__("g_71013C0168");          // 0x71013C0168
 
 template <>
 TPropsComponent<CrowdSoundProps>::~TPropsComponent() __asm__("Fn_71002ED5C4");  // 0x71002ED5C4
@@ -66,14 +69,6 @@ u32 CCrowdSoundComponent::GetClassType() const {
 }
 
 // --- the crowd
-
-// an entity with renderers, as far as it is known
-struct RendererEntity {
-    u8 _00[0xF8];
-    s32 mNumRenderers;  // 0xF8
-    u8 _FC[0x120 - 0xFC];
-    ImageRenderer** mRenderers;  // 0x120
-};
 
 // profile: _ZNK20CCrowdSoundComponent13FindInstancesEv
 [[gnu::always_inline]] inline CharacterInstances* CCrowdSoundComponent::FindInstances() const {  // hot 100
@@ -138,7 +133,7 @@ struct RendererEntity {
     f32 y = player.m[1][3];
     f32 z = player.m[2][3];
     const PlacesComponent* places = GetPlaces(ctx);
-    f32 min = __FLT_MAX__;
+    f32 min = kMaxFloat;
     u16 nearest = kNoPlace;
 #pragma nounroll
     for (const u16 *it = places->mPlacesInUse, *end = it + places->mNumPlacesInUse; it != end; it++) {
@@ -269,7 +264,7 @@ void CCrowdSoundComponent::Tick(StateContext* ctx, f32 dt) {
         if (instances.mPtr->mSounds)                                                        // warm
             if (CrowdSoundGroup* group = instances.mPtr->mSounds->FindGroup(&mCrowdSound))  // warm
                 if (group->mTransform)                                                      // warm
-                    *(PlaceTransform*)((u8*)group + group->mTransform) = middle;            // warm
+                    *AtOffset<PlaceTransform>(group, group->mTransform) = middle;            // warm
     }
     mTimeLeft -= dt;
     if (mTimeLeft <= 0.0f) {

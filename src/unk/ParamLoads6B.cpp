@@ -14,15 +14,15 @@ bool ParamBlock::Load() {
     const ParamSet& p = *mParams;
     bool ok = (mValues[0] = p.Get(kTypeAnimatedModel)) != -1;
     ok &= (mValues[1] = p.Get(kTypeTargeting)) != -1;
-    ok &= (mValues[2] = p.Get(0x949E5BBE)) != -1;
-    ok &= (mValues[3] = p.Get(0x8BB84EB1)) != -1;
+    ok &= (mValues[2] = p.Get(kTypeDeployAction)) != -1;
+    ok &= (mValues[3] = p.Get(kTypeTurn)) != -1;
     ok &= (mValues[5] = p.Get(kTypePhysics)) != -1;
     ok &= (mValues[4] = p.Get(kTypeNavigation)) != -1;
     ok &= (mValues[6] = p.Get(kTypeMoveState)) != -1;
     ok &= (mValues[7] = p.Get(kTypeMovement)) != -1;
     ok &= (mValues[8] = p.Get(kTypeCharacterPhysics)) != -1;
     ok &= (mValues[9] = p.Get(0x71A1C997)) != -1;
-    ok &= (mValues[10] = p.Get(0x97422C3F)) != -1;
-    mValues[11] = p.Get(0xB1A9ECED);
+    ok &= (mValues[10] = p.Get(kTypePosture)) != -1;
+    mValues[11] = p.Get(kTypeSight);
     return ok;
 }

@@ -1,8 +1,8 @@
 // Drops the references held by an inline array of 0x18-byte entries (plain heap blobs with a count at
 // +8, freed on the last release). Names are guesses.
+#include "memory/Alloc.h"
 #include "types.h"
-
-void Free(void* ptr);  // --- 0x7100002A38
+#include "util/Atomic.h"
 
 struct Blob {
     u64 mUnk00;
@@ -29,7 +29,7 @@ void ReleaseBlobs(List* list) __asm__("_Z18ReleaseBlobsBB3F5CP10ListBB3F5C");  /
     for (s64 i = 0; i < list->mCount; i++) {
         Entry* e = &list->mEntries[i];
         if (e->mBlob)
-            if (__atomic_sub_fetch(&e->mBlob->mRefCount, 1, __ATOMIC_SEQ_CST) == 0)  // warm 10
+            if (DropCount(&e->mBlob->mRefCount) == 0)  // warm 10
                 Free(e->mBlob);  // warm 10
     }
 }

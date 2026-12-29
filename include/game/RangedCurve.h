@@ -1,9 +1,9 @@
 #pragma once
 // A curve whose result is kept in a range. The same code is inlined wherever a property block has such a curve.
 // Names are guesses.
+#include "math/CurveValue.h"
+#include "math/Near.h"
 #include "types.h"
-
-f32 EvaluateCurveRaw(const void* curve, f32 x, const void* cache);  // 0x7100018C20
 
 struct RangedCurve {
     enum : s8 {
@@ -12,7 +12,7 @@ struct RangedCurve {
     };
 
     // the end of the range where the value may leave it by rounding
-    static constexpr f32 kEpsilon = 1.1920929e-07f;
+    static constexpr f32 kEpsilon = kFloatEpsilon;
 
     [[gnu::always_inline]] f32 Evaluate(f32 x) const {
         f32 v = EvaluateCurveRaw(this, x, nullptr);

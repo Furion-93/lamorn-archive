@@ -42,7 +42,7 @@ struct MessageValueBlock {
 static_assert(sizeof(MessageValueBlock) == 0x20);
 
 inline MessageValueBlock* NewFloatValue(f32 value) {
-    MessageValueBlock* block = (MessageValueBlock*)operator new(sizeof(MessageValueBlock), "NA(0)", nullptr);
+    MessageValueBlock* block = AllocFor<MessageValueBlock>();
     block->refCount = 1;
     block->vtable = vt_FloatValueBlock;
     block->value.vtable = vt_FloatValue;
@@ -51,7 +51,7 @@ inline MessageValueBlock* NewFloatValue(f32 value) {
 }
 
 inline MessageValueBlock* NewIntValue(s32 value) {
-    MessageValueBlock* block = (MessageValueBlock*)operator new(sizeof(MessageValueBlock), "NA(0)", nullptr);
+    MessageValueBlock* block = AllocFor<MessageValueBlock>();
     block->refCount = 1;
     block->vtable = vt_IntValueBlock;
     block->value.vtable = vt_IntValue;

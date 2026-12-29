@@ -4,26 +4,26 @@
 #include "memory/GameMemory.h"
 #include "memory/SmallAllocator.h"
 #include "game/InputStream.h"
+#include "util/Atomic.h"
 #include "util/Bytes.h"
 #include "util/EmptyText.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
+#include "util/KeyedOptBlock.h"
 #include "util/OwnedObject.h"
 #include "util/SharedPtr.h"
 #include "util/VectorInsert.h"
 #include "util/Opaque.h"
 
-void Free(void* ptr);  // 0x7100002A38
-
 // operator new[] / Free
 struct HeapPolicy {
-    static void* AllocUnchecked(u64 size) { return operator new[](size, "NA(0)", nullptr); }
+    static void* AllocUnchecked(u64 size) { return HeapAllocArray(size); }
     static void* Alloc(u64 size) { return size ? AllocUnchecked(size) : nullptr; }
     static void Release(void* data) { Free(data); }
 };
 // AllocTagged / Free
 struct TaggedPolicy {
-    static void* AllocUnchecked(u64 size) { return AllocTagged(size, 2, 1, 8, "NA(0)", "uint8"); }
+    static void* AllocUnchecked(u64 size) { return AllocArray(size); }
     static void* Alloc(u64 size) { return size ? AllocUnchecked(size) : nullptr; }
     static void Release(void* data) { Free(data); }
 };
@@ -150,7 +150,7 @@ void ReserveHeapShared0D7C98(HeapSharedVector* vec, u64 cap) {  // hot 100000
         if (vec->mCount != 0) {  // count 50000
 #pragma nounroll
             for (T *it = old, *e = old + vec->mCount; it != e; ++it)  // count 50000
-                if (__atomic_sub_fetch(&it->mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // count 50000
+                if (DropCount(&it->mOwner->mRefCount) <= 0)  // count 50000
                     it->mOwner->Destroy();  // cold
             old = vec->mData;  // count 50000
         }
@@ -178,7 +178,7 @@ void ReserveHeapShared107824(HeapSharedVector* vec, u64 cap) {  // hot 100000
         if (vec->mCount != 0) {  // count 50000
 #pragma nounroll
             for (T *it = old, *e = old + vec->mCount; it != e; ++it)  // count 50000
-                if (__atomic_sub_fetch(&it->mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // count 50000
+                if (DropCount(&it->mOwner->mRefCount) <= 0)  // count 50000
                     it->mOwner->Destroy();  // cold
             old = vec->mData;  // count 50000
         }
@@ -237,7 +237,7 @@ void ReserveHeapShared120FE0(HeapSharedVector* vec, u64 cap) {  // hot 100000
         if (vec->mCount != 0) {  // count 50000
 #pragma nounroll
             for (T *it = old, *e = old + vec->mCount; it != e; ++it)  // count 50000
-                if (__atomic_sub_fetch(&it->mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // count 50000
+                if (DropCount(&it->mOwner->mRefCount) <= 0)  // count 50000
                     it->mOwner->Destroy();  // cold
             old = vec->mData;  // count 50000
         }
@@ -250,8 +250,40 @@ void ReserveHeapShared120FE0(HeapSharedVector* vec, u64 cap) {  // hot 100000
 void ReserveHeapShared1BADCC(HeapSharedVector* vec, u64 cap);  // 0x71001BADCC
 
 // 0x71001BADCC
-void ReserveHeapShared1BADCC(HeapSharedVector* vec, u64 cap) {
-    ReserveElements<TSharedPtr<void>>(vec, cap);
+void ReserveHeapShared1BADCC(HeapSharedVector* vec, u64 cap) {  // hot 1000000000
+    using T = TSharedPtr<void>;
+    if ((u64)cap <= (u64)(s64)vec->mCapacity)
+        return;
+    u64 bytes = (u64)cap * sizeof(T);  // count 900000000
+    T* data;  // count 900000000
+    if (bytes)  // count 900000000
+        data = (T*)HeapAllocArray(bytes);
+    else  // count 900000000
+        data = nullptr;
+    T* old = vec->mData;  // count 900000000
+    if (vec->mCount != 0) {  // count 900000000
+        T* dst = data;  // cold
+        T* src = old;  // cold
+        T* end = src + vec->mCount;  // cold
+#pragma clang loop unroll(disable)
+        for (; src != end; ++src, ++dst) {  // cold
+            new (dst) TSharedPtr<void>(static_cast<TSharedPtr<void>&&>(*src));  // cold
+        }  // cold
+        old = vec->mData;  // cold
+        if (vec->mCount != 0) {  // cold
+            T* it = old;
+            T* last = it + vec->mCount;
+#pragma clang loop unroll(disable)
+            for (; it != last; ++it) {
+                if (__atomic_sub_fetch(&it->mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+                    it->mOwner->Destroy();  // cold
+            }
+            old = vec->mData;
+        }  // cold
+    }  // count 900000000
+    Free(old);  // count 900000000
+    vec->mData = data;  // count 900000000
+    vec->mCapacity = (s32)cap;  // count 900000000
 }
 
 void ReserveTaggedShared07F3AC(TaggedSharedVector* vec, u64 cap);  // 0x710007F3AC
@@ -272,7 +304,7 @@ void ReserveTaggedShared07F3AC(TaggedSharedVector* vec, u64 cap) {  // hot 10000
         if (vec->mCount != 0) {  // count 50000
 #pragma nounroll
             for (T *it = old, *e = old + vec->mCount; it != e; ++it)  // count 50000
-                if (__atomic_sub_fetch(&it->mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // count 50000
+                if (DropCount(&it->mOwner->mRefCount) <= 0)  // count 50000
                     it->mOwner->Destroy();  // cold
             old = vec->mData;  // count 50000
         }
@@ -396,38 +428,41 @@ void ReserveTaggedShared13EFE0(TaggedSharedVector* vec, u64 cap) {  // hot 10000
 
 void ReserveTaggedShared43DE5C(TaggedSharedVector* vec, u64 cap);  // 0x710043DE5C
 
-// M: the empty-buffer block sits before the copy loops instead of after them
 // 0x710043DE5C
-[[gnu::cold]] void ReserveTaggedShared43DE5C(TaggedSharedVector* vec, u64 cap) {  // hot 100000
-    if (cap <= (u64)(s64)vec->mCapacity)
+void ReserveTaggedShared43DE5C(TaggedSharedVector* vec, u64 cap) {  // hot 1000000000
+    using T = TSharedPtr<void>;
+    if ((u64)cap <= (u64)(s64)vec->mCapacity)
         return;
-    u64 bytes = cap * sizeof(TSharedPtr<void>);
-    TSharedPtr<void>* data;
-    if (bytes) {
-        data = (TSharedPtr<void>*)AllocTagged(bytes, 2, 1, 8, "NA(0)", "uint8");
-    } else {
-        data = nullptr;  // cold
-        __asm__ volatile("");  // cold
-    }
-    TSharedPtr<void>* old = vec->mData;
-    if (vec->mCount != 0) {
-        TSharedPtr<void>* dst = data;  // cold
-#pragma nounroll
-        for (TSharedPtr<void> *src = old, *end = old + vec->mCount; src != end; ++src, ++dst)  // cold
-            new (dst) TSharedPtr<void>(static_cast<TSharedPtr<void>&&>(*src));  // cold
-        old = vec->mData;  // cold
-        if (vec->mCount != 0) {  // cold
-#pragma nounroll
-            for (TSharedPtr<void> *it = old, *e = old + vec->mCount; it != e; ++it) {  // cold
-                if (__atomic_sub_fetch(&it->mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // cold
+    u64 bytes = (u64)cap * sizeof(T);  // count 500000000
+    T* data;  // count 500000000
+    if (bytes)  // count 500000000
+        data = (T*)AllocArray(bytes);
+    else  // count 500000000
+        data = nullptr;
+    T* old = vec->mData;  // count 500000000
+    if (vec->mCount != 0) {  // count 500000000
+        T* src = old;  // count 1000000
+        T* dst = data;  // count 1000000
+        T* end = src + vec->mCount;  // count 1000000
+#pragma clang loop unroll(disable)
+        for (; src != end; ++src, ++dst) {
+            new (dst) TSharedPtr<void>(static_cast<TSharedPtr<void>&&>(*src));
+        }
+        old = vec->mData;  // count 1000000
+        if (vec->mCount != 0) {  // count 1000000
+            T* it = old;
+            T* last = it + vec->mCount;
+#pragma clang loop unroll(disable)
+            for (; it != last; ++it) {
+                if (DropCount(&it->mOwner->mRefCount) <= 0)
                     it->mOwner->Destroy();  // cold
-            }  // cold
-            old = vec->mData;  // cold
-        }  // cold
-    }
-    Free(old);
-    vec->mData = data;
-    vec->mCapacity = (s32)cap;
+            }
+            old = vec->mData;
+        }  // count 1000000
+    }  // count 500000000
+    Free(old);  // count 500000000
+    vec->mData = data;  // count 500000000
+    vec->mCapacity = (s32)cap;  // count 500000000
 }
 
 struct SharedItem {
@@ -439,59 +474,93 @@ struct SharedItem {
 void ReserveSharedItems(PolicyVector<SharedItem, HeapPolicy>* vec, u64 cap)
     __asm__("_Z24ReserveSharedItems4A5F6CP12PolicyVectorI16SharedItem4A5F6C10HeapPolicyEm");  // 0x71004A5F6C
 
-// M: the release loop keeps the Destroy call inline (the original moves it behind the loop)
 // 0x71004A5F6C
-[[gnu::cold]] void ReserveSharedItems(PolicyVector<SharedItem, HeapPolicy>* vec, u64 cap) {  // hot 100000
-    if (cap <= (u64)(s64)vec->mCapacity)
+[[gnu::cold]] void ReserveSharedItems(PolicyVector<SharedItem, HeapPolicy>* vec, u64 cap) {  // hot 1000000000
+    using T = SharedItem;
+    if ((u64)cap <= (u64)(s64)vec->mCapacity)
         return;
-    u64 bytes = cap * sizeof(SharedItem);
-    SharedItem* data;
-    if (bytes) {
-        data = (SharedItem*)operator new[](bytes, "NA(0)", nullptr);
-    } else {
-        data = nullptr;  // cold
-        __asm__ volatile("");  // cold
-    }
-    SharedItem* old = vec->mData;
-    if (vec->mCount != 0) {
-        SharedItem* dst = data;  // cold
-#pragma nounroll
-        for (SharedItem *src = old, *end = old + vec->mCount; src != end; ++src, ++dst) {  // cold
-            u64 a = src->mUnk00;  // cold
-            dst->mUnk08 = src->mUnk08;  // cold
-            dst->mUnk00 = a;  // cold
-            new (&dst->mRef) TSharedPtr<void>(static_cast<TSharedPtr<void>&&>(src->mRef));  // cold
-        }  // cold
-        old = vec->mData;  // cold
-        if (vec->mCount != 0) {  // cold
-#pragma nounroll
-            for (SharedItem *it = old, *e = old + vec->mCount; it != e; ++it) {  // cold
-                if (__atomic_sub_fetch(&it->mRef.mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // cold
+    u64 bytes = (u64)cap * sizeof(T);  // count 900000000
+    T* data;  // count 900000000
+    if (bytes)  // count 900000000
+        data = (T*)HeapAllocArray(bytes);  // count 500000000
+    else  // count 900000000
+        data = nullptr;
+    T* old = vec->mData;  // count 900000000
+    if (vec->mCount != 0) {  // count 900000000
+        T* src = old;  // count 100000000
+        T* dst = data;  // count 100000000
+        T* end = src + vec->mCount;  // count 100000000
+#pragma clang loop unroll(disable)
+        for (; src != end; ++src, ++dst) {
+            u64 a = src->mUnk00;
+            dst->mUnk08 = src->mUnk08;
+            dst->mUnk00 = a;
+            new (&dst->mRef) TSharedPtr<void>(static_cast<TSharedPtr<void>&&>(src->mRef));
+        }
+        old = vec->mData;  // count 100000000
+        if (vec->mCount != 0) {  // count 100000000
+            T* it = old;
+            T* last = it + vec->mCount;
+#pragma clang loop unroll(disable)
+            for (; it != last; ++it) {
+                if (DropCount(&it->mRef.mOwner->mRefCount) <= 0)
                     it->mRef.mOwner->Destroy();  // cold
-            }  // cold
-            old = vec->mData;  // cold
-        }  // cold
+            }
+            old = vec->mData;
+        }  // count 100000000
+    }  // count 900000000
+    Free(old);  // count 900000000
+    vec->mData = data;  // count 900000000
+    vec->mCapacity = (s32)cap;  // count 900000000
+}
+
+void ReserveTaggedShared1A9604(TaggedSharedVector* vec, u64 cap);  // 0x71001A9604
+
+// 0x71001A9604
+void ReserveTaggedShared1A9604(TaggedSharedVector* vec, u64 cap) {  // hot 100
+    using T = TSharedPtr<void>;
+    if ((u64)cap <= (u64)(s64)vec->mCapacity)
+        return;
+    u64 bytes = (u64)cap * sizeof(T);
+    T* data;
+    if (bytes)
+        data = (T*)AllocArray(bytes);
+    else
+        data = nullptr;
+    T* old = vec->mData;
+    if (vec->mCount != 0) {
+        T* src = old;
+        T* dst = data;
+        T* end = src + vec->mCount;
+#pragma clang loop unroll(disable)
+        for (; src != end; ++src, ++dst) {
+            new (dst) TSharedPtr<void>(static_cast<TSharedPtr<void>&&>(*src));
+        }
+        old = vec->mData;
+        if (vec->mCount != 0) {
+            T* it = old;
+            T* last = it + vec->mCount;
+#pragma clang loop unroll(disable)
+            for (; it != last; ++it) {  // count 400
+                if (DropCount(&it->mOwner->mRefCount) <= 0)  // count 400
+                    it->mOwner->Destroy();
+            }  // count 400
+            old = vec->mData;
+        }
     }
     Free(old);
     vec->mData = data;
     vec->mCapacity = (s32)cap;
 }
 
-void ReserveTaggedShared1A9604(TaggedSharedVector* vec, u64 cap);  // 0x71001A9604
-
-// 0x71001A9604
-void ReserveTaggedShared1A9604(TaggedSharedVector* vec, u64 cap) {
-    ReserveElements<TSharedPtr<void>>(vec, cap);
-}
-
 // operator new[] / the heap free inline
 struct HeapInlinePolicy {
-    static void* Alloc(u64 size) { return size ? operator new[](size, "NA(0)", nullptr) : nullptr; }
+    static void* Alloc(u64 size) { return size ? HeapAllocArray(size) : nullptr; }
     static void Release(void* data) { HeapFree(data); }
 };
 // operator new[] without the size check / Free
 struct HeapUncheckedPolicy {
-    static void* Alloc(u64 size) { return operator new[](size, "NA(0)", nullptr); }
+    static void* Alloc(u64 size) { return HeapAllocArray(size); }
     static void Release(void* data) { Free(data); }
 };
 
@@ -510,8 +579,50 @@ struct OwnedVirtualPtr {
 void ReserveOwnedPtrs(PolicyVector<OwnedVirtualPtr, HeapInlinePolicy>* vec, u64 cap);  // 0x7100274F14
 
 // 0x7100274F14
-void ReserveOwnedPtrs(PolicyVector<OwnedVirtualPtr, HeapInlinePolicy>* vec, u64 cap) {
-    ReserveElements<OwnedVirtualPtr>(vec, cap);
+[[gnu::cold]] void ReserveOwnedPtrs(PolicyVector<OwnedVirtualPtr, HeapInlinePolicy>* vec, u64 cap) {  // hot 100
+    using T = OwnedVirtualPtr;
+    if ((u64)cap <= (u64)(s64)vec->mCapacity)
+        return;
+    u64 bytes = (u64)cap * sizeof(T);
+    T* data;
+    if (!bytes)
+        data = nullptr;
+    else
+        data = (T*)operator new[](bytes, "NA(0)", nullptr);  // count 3000
+    T* old = vec->mData;
+    if (vec->mCount != 0) {
+        T* src = old;  // cold
+        T* dst = data;  // cold
+        T* end = src + vec->mCount;  // cold
+#pragma clang loop unroll(disable)
+        for (; src != end; ++src, ++dst) {
+            OwnedObject* p = src->mPtr;
+            src->mPtr = nullptr;
+            dst->mPtr = p;
+        }
+        old = vec->mData;  // cold
+        if (vec->mCount != 0) {  // cold
+            T* it = old;  // count 10
+            T* last = it + vec->mCount;  // count 10
+#pragma clang loop unroll(disable)
+            for (; it != last; ++it) {
+                if (OwnedObject* p = it->mPtr) {
+                    it->mPtr = nullptr;  // cold
+                    p->Delete();  // cold
+                }
+            }
+            old = vec->mData;  // count 10
+        }  // cold
+    }
+    if (old) {
+        Allocator* owner = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];  // count 30
+        if (!owner)  // count 30
+            owner = gDefaultAllocator;
+        if (owner)  // count 30
+            owner->Free(old);
+    }
+    vec->mData = data;
+    vec->mCapacity = (s32)cap;
 }
 
 struct Packed5 {
@@ -527,9 +638,52 @@ struct IndexFlagArrays {
 };
 
 // 0x71000259C8
-void IndexFlagArrays::Reserve(u64 cap) {
-    ReserveElements<u32>(&mIndices, cap);
-    ReserveElements<Packed5>(&mFlags, cap);
+void IndexFlagArrays::Reserve(u64 cap) {  // hot 100000
+    if ((u64)cap > (u64)(s64)mIndices.mCapacity) {
+    u64 bytes = (u64)cap * sizeof(u32);  // cold
+    u32* data;  // cold
+    if (!bytes)  // cold
+        data = nullptr;
+    else  // cold
+        data = (u32*)HeapAllocArray(bytes);
+    u32* old = mIndices.mData;  // cold
+    if (mIndices.mCount != 0) {  // cold
+        u32* src = old;
+        u32* dst = data;
+        u32* end = src + mIndices.mCount;
+#pragma clang loop unroll(disable)
+        for (; src != end; ++src, ++dst) {
+            *dst = *src;
+        }
+        old = mIndices.mData;
+    }  // cold
+    if (old) {  // count 50000
+        Allocator* owner = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];  // cold
+            owner = owner ? owner : gDefaultAllocator;  // count 1000
+        if (owner)  // cold
+            owner->Free(old);
+    }  // count 50000
+    mIndices.mData = data;  // cold
+    mIndices.mCapacity = (s32)cap;  // cold
+    }
+    if ((u64)cap > (u64)(s64)mFlags.mCapacity) {
+    u64 bytes = (u64)cap * sizeof(Packed5);  // count 10
+    Packed5* data = (Packed5*)HeapAllocArray(bytes);  // count 10
+    Packed5* old = mFlags.mData;  // count 10
+    if (mFlags.mCount != 0) {  // count 10
+        Packed5* src = old;  // cold
+        Packed5* dst = data;  // cold
+        Packed5* end = src + mFlags.mCount;  // cold
+#pragma clang loop unroll(disable)
+        for (; src != end; ++src, ++dst) {
+            *dst = *src;
+        }
+        old = mFlags.mData;  // cold
+    }  // count 10
+    Free(old);  // count 10
+    mFlags.mData = data;  // count 10
+    mFlags.mCapacity = (s32)cap;  // count 10
+    }
 }
 
 struct Packed12 {
@@ -583,7 +737,7 @@ void ReserveOwnedBlocks(PolicyVector<OwnedHeapPtr, TaggedPolicy>* vec, u64 cap) 
 
 // operator new[] without the size check / the heap free inline
 struct HeapUncheckedInlinePolicy {
-    static void* Alloc(u64 size) { return operator new[](size, "NA(0)", nullptr); }
+    static void* Alloc(u64 size) { return HeapAllocArray(size); }
     static void Release(void* data) { HeapFree(data); }
 };
 
@@ -642,13 +796,84 @@ void ReserveMaybeOwned(PolicyVector<MaybeOwnedPtr, HeapInlinePolicy>* vec, u64 c
 void ReserveMaybeOwnedRecords(PolicyVector<MaybeOwnedRecord, HeapUncheckedPolicy>* vec, u64 cap);  // 0x710019AADC
 
 // 0x710016C6A4
-void ReserveMaybeOwned(PolicyVector<MaybeOwnedPtr, HeapInlinePolicy>* vec, u64 cap) {
-    ReserveElements<MaybeOwnedPtr>(vec, cap);
+[[gnu::noinline]] [[gnu::cold]] void ReserveMaybeOwned(
+    PolicyVector<MaybeOwnedPtr, HeapInlinePolicy>* vec, u64 cap) {  // hot 100
+    using T = MaybeOwnedPtr;
+    if ((u64)cap <= (u64)(s64)vec->mCapacity)
+        return;
+    u64 bytes = (u64)cap * sizeof(T);
+    T* data;
+    if (bytes)
+        data = (T*)operator new[](bytes, "NA(0)", nullptr);  // count 3000
+    else
+        data = nullptr;
+    T* old = vec->mData;
+    if (vec->mCount != 0) {
+        T* src = old;  // cold
+        T* dst = data;  // cold
+        T* end = src + vec->mCount;  // cold
+#pragma clang loop unroll(disable)
+        for (; src != end; ++src, ++dst) {
+            new (dst) T(static_cast<T&&>(*src));
+        }
+        old = vec->mData;  // cold
+        if (vec->mCount != 0) {  // cold
+            T* it = old;  // cold
+            T* last = it + vec->mCount;  // cold
+#pragma clang loop unroll(disable)
+            for (; it != last; ++it) {  // cold
+                if (it->mOwned) {  // cold
+                    if (it->mPtr)
+                        it->mPtr->Delete();
+                }  // cold
+            }  // cold
+            old = vec->mData;  // cold
+        }  // cold
+    }
+    if (old) {  // count 3000
+        Allocator* owner = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];
+        if (!owner)
+            owner = gDefaultAllocator;
+        if (owner)
+            owner->Free(old);
+    }  // count 3000
+    vec->mData = data;
+    vec->mCapacity = (s32)cap;
 }
 
 // 0x710019AADC
-void ReserveMaybeOwnedRecords(PolicyVector<MaybeOwnedRecord, HeapUncheckedPolicy>* vec, u64 cap) {
-    ReserveElements<MaybeOwnedRecord>(vec, cap);
+void ReserveMaybeOwnedRecords(PolicyVector<MaybeOwnedRecord, HeapUncheckedPolicy>* vec, u64 cap) {  // hot 100
+    using T = MaybeOwnedRecord;
+    if ((u64)cap <= (u64)(s64)vec->mCapacity)
+        return;
+    u64 bytes = (u64)cap * sizeof(T);
+    T* data = (T*)HeapAllocArray(bytes);
+    T* old = vec->mData;
+    if (vec->mCount != 0) {
+        T* src = old;  // cold
+        T* dst = data;  // cold
+        T* end = src + vec->mCount;  // cold
+#pragma clang loop unroll(disable)
+        for (; src != end; ++src, ++dst) {
+            new (dst) T(static_cast<T&&>(*src));
+        }
+        old = vec->mData;  // cold
+        if (vec->mCount != 0) {  // cold
+            T* it = old;
+            s64 rest = vec->mCount * (s32)sizeof(T);
+#pragma clang loop unroll(disable)
+            do {  // count 10
+                { OwnedObject* q = it->mObject.mPtr; if (it->mObject.mOwned && q)  // count 10
+
+                        it->mObject.mPtr->Delete();  // cold
+                }  // count 10
+            ++it; } while ((rest -= sizeof(T)) != 0);  // count 10
+            old = vec->mData;
+        }  // cold
+    }
+    Free(old);
+    vec->mData = data;
+    vec->mCapacity = (s32)cap;
 }
 
 struct Packed20 {
@@ -681,7 +906,7 @@ struct RecordByteArrays {
         u64 bytes = cap * sizeof(Packed20);  // warm 10
         Packed20* data;  // warm 10
         if (bytes)  // warm 10
-            data = (Packed20*)operator new[](bytes, "NA(0)", nullptr);  // warm 10
+            data = (Packed20*)HeapAllocArray(bytes);  // warm 10
         else  // warm 10
             data = nullptr;  // warm 1
         Packed20* old = mRecords.mData;  // warm 10
@@ -699,7 +924,7 @@ struct RecordByteArrays {
         mRecords.mCapacity = (s32)cap;  // warm 10
     }
     if ((u64)(s64)mBytes.mCapacity < cap) {
-        u8* data = Opaque((u8*)operator new[](cap, "NA(0)", nullptr));
+        u8* data = Opaque((u8*)HeapAllocArray(cap));
         u8* old = mBytes.mData;
         if (mBytes.mCount != 0) {
             u8* dst = data;  // warm 3
@@ -723,7 +948,7 @@ struct RecordByteArrays {
 
 // operator AllocTagged without the size check / Free
 struct TaggedUncheckedPolicy {
-    static void* Alloc(u64 size) { return AllocTagged(size, 2, 1, 8, "NA(0)", "uint8"); }
+    static void* Alloc(u64 size) { return AllocArray(size); }
     static void Release(void* data) { Free(data); }
 };
 
@@ -741,8 +966,38 @@ void ReserveSharedValues(PolicyVector<SharedValueRecord18, TaggedUncheckedPolicy
 void ReserveIdShared(PolicyVector<IdSharedRecord, HeapPolicy>* vec, u64 cap);                       // 0x710023C3E0
 
 // 0x71001D7F70
-void ReserveSharedValues(PolicyVector<SharedValueRecord18, TaggedUncheckedPolicy>* vec, u64 cap) {
-    ReserveElements<SharedValueRecord18>(vec, cap);
+[[gnu::noinline]] void ReserveSharedValues(
+    PolicyVector<SharedValueRecord18, TaggedUncheckedPolicy>* vec, u64 cap) {  // hot 1000000000
+    using T = SharedValueRecord18;
+    if ((u64)cap <= (u64)(s64)vec->mCapacity)
+        return;
+    u64 bytes = (u64)cap * sizeof(T);
+    T* data = (T*)AllocArray(bytes);
+    T* old = vec->mData;
+    if (vec->mCount != 0) {
+        T* src = old;
+        T* dst = data;
+        T* end = src + vec->mCount;
+#pragma clang loop unroll(disable)
+        for (; src != end; ++src, ++dst) {
+            new (&dst->mPtr) TSharedPtr<void>(static_cast<TSharedPtr<void>&&>(src->mPtr));
+            dst->mValue = src->mValue;
+        }
+        old = vec->mData;
+        if (vec->mCount != 0) {
+            T* it = old;
+            T* last = it + vec->mCount;
+#pragma clang loop unroll(disable)
+            for (; it != last; ++it) {
+                if (DropCount(&it->mPtr.mOwner->mRefCount) <= 0)
+                    it->mPtr.mOwner->Destroy();  // cold
+            }
+            old = vec->mData;
+        }
+    }
+    Free(old);
+    vec->mData = data;
+    vec->mCapacity = (s32)cap;
 }
 
 void PushSharedValue(PolicyVector<SharedValueRecord18, TaggedUncheckedPolicy>* vec, SharedValueRecord18&& value);  // 0x71001D7600
@@ -758,8 +1013,41 @@ void PushSharedValue(PolicyVector<SharedValueRecord18, TaggedUncheckedPolicy>* v
 }
 
 // 0x710023C3E0
-void ReserveIdShared(PolicyVector<IdSharedRecord, HeapPolicy>* vec, u64 cap) {
-    ReserveElements<IdSharedRecord>(vec, cap);
+void ReserveIdShared(PolicyVector<IdSharedRecord, HeapPolicy>* vec, u64 cap) {  // hot 100
+    using T = IdSharedRecord;
+    if ((u64)cap <= (u64)(s64)vec->mCapacity)
+        return;
+    u64 bytes = (u64)cap * sizeof(T);
+    T* data;
+    if (bytes)
+        data = (T*)HeapAllocArray(bytes);
+    else
+        data = nullptr;
+    T* old = vec->mData;
+    if (vec->mCount != 0) {
+        T* src = old;
+        T* dst = data;
+        T* end = src + vec->mCount;
+#pragma clang loop unroll(disable)
+        for (; src != end; ++src, ++dst) {
+            dst->mId = src->mId;
+            new (&dst->mPtr) TSharedPtr<void>(static_cast<TSharedPtr<void>&&>(src->mPtr));
+        }
+        old = vec->mData;
+        if (vec->mCount != 0) {
+            T* it = old;
+            T* last = it + vec->mCount;
+#pragma clang loop unroll(disable)
+            for (; it != last; ++it) {  // count 400
+                if (DropCount(&it->mPtr.mOwner->mRefCount) <= 0)  // count 400
+                    it->mPtr.mOwner->Destroy();
+            }  // count 400
+            old = vec->mData;
+        }
+    }
+    Free(old);
+    vec->mData = data;
+    vec->mCapacity = (s32)cap;
 }
 
 struct StringRefBuffer {
@@ -778,7 +1066,7 @@ struct MovableString {
         o.mLength = 0;
     }
     ~MovableString() {
-        if (mBuffer && __atomic_sub_fetch(&mBuffer->mRefCount, 1, __ATOMIC_SEQ_CST) == 0)
+        if (mBuffer && DropCount(&mBuffer->mRefCount) == 0)
             HeapFree(mBuffer);
     }
 };
@@ -806,7 +1094,7 @@ void PushString(PolicyVector<MovableString, HeapInlinePolicy>* vec, MovableStrin
 
 // AllocTagged / the heap free inline
 struct TaggedInlinePolicy {
-    static void* Alloc(u64 size) { return size ? AllocTagged(size, 2, 1, 8, "NA(0)", "uint8") : nullptr; }
+    static void* Alloc(u64 size) { return size ? AllocArray(size) : nullptr; }
     static void Release(void* data) { HeapFree(data); }
 };
 
@@ -822,8 +1110,47 @@ void ReserveHeapSharedInline(PolicyVector<TSharedPtr<void>, HeapInlinePolicy>* v
 void ReserveSharedRecords20(PolicyVector<SharedRecord20, TaggedPolicy>* vec, u64 cap);                     // 0x710010BDE0
 
 // 0x7100128898
-void ReserveTaggedSharedInline(PolicyVector<TSharedPtr<void>, TaggedInlinePolicy>* vec, u64 cap) {
-    ReserveElements<TSharedPtr<void>>(vec, cap);
+[[gnu::cold]] void ReserveTaggedSharedInline(
+    PolicyVector<TSharedPtr<void>, TaggedInlinePolicy>* vec, u64 cap) {  // hot 1000
+    using T = TSharedPtr<void>;
+    if ((u64)cap <= (u64)(s64)vec->mCapacity)
+        return;
+    u64 bytes = (u64)cap * sizeof(T);  // count 900
+    T* data;  // count 900
+    if (bytes)  // count 900
+        data = (T*)AllocArray(bytes);
+    else  // count 900
+        data = nullptr;
+    T* old = vec->mData;  // count 900
+    if (vec->mCount != 0) {  // count 900
+        T* src = old;  // count 300
+        T* dst = data;  // count 300
+        T* end = src + vec->mCount;  // count 300
+#pragma clang loop unroll(disable)
+        for (; src != end; ++src, ++dst) {
+            new (dst) TSharedPtr<void>(static_cast<TSharedPtr<void>&&>(*src));
+        }
+        old = vec->mData;  // count 300
+        if (vec->mCount != 0) {  // count 300
+            T* it = old;
+            T* last = it + vec->mCount;
+#pragma clang loop unroll(disable)
+            for (; it != last; ++it) {
+                if (DropCount(&it->mOwner->mRefCount) <= 0)
+                    it->mOwner->Destroy();  // count 10
+            }
+            old = vec->mData;
+        }  // count 300
+    }  // count 900
+    if (old) {  // cold
+        Allocator* owner = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];  // count 100
+        if (!owner)  // count 100
+            owner = gDefaultAllocator;
+        if (owner)  // count 100
+            owner->Free(old);
+    }  // cold
+    vec->mData = data;  // count 900
+    vec->mCapacity = (s32)cap;  // count 900
 }
 
 // 0x710016CB54
@@ -832,8 +1159,46 @@ void ReserveHeapSharedUnchecked(PolicyVector<TSharedPtr<void>, HeapUncheckedInli
 }
 
 // 0x710016CE78
-void ReserveHeapSharedInline(PolicyVector<TSharedPtr<void>, HeapInlinePolicy>* vec, u64 cap) {
-    ReserveElements<TSharedPtr<void>>(vec, cap);
+void ReserveHeapSharedInline(PolicyVector<TSharedPtr<void>, HeapInlinePolicy>* vec, u64 cap) {  // hot 1000
+    using T = TSharedPtr<void>;
+    if ((u64)cap <= (u64)(s64)vec->mCapacity)
+        return;
+    u64 bytes = (u64)cap * sizeof(T);  // cold
+    T* data;  // cold
+    if (bytes)  // cold
+        data = (T*)HeapAllocArray(bytes);  // count 30000
+    else  // cold
+        data = nullptr;
+    T* old = vec->mData;  // cold
+    if (vec->mCount != 0) {  // cold
+        T* src = old;
+        T* dst = data;
+        T* end = src + vec->mCount;
+#pragma clang loop unroll(disable)
+        for (; src != end; ++src, ++dst) {
+            new (dst) TSharedPtr<void>(static_cast<TSharedPtr<void>&&>(*src));
+        }
+        old = vec->mData;
+        if (vec->mCount != 0) {
+            T* it = old;
+            T* last = it + vec->mCount;
+#pragma clang loop unroll(disable)
+            do {
+                if (DropCount(&it->mOwner->mRefCount) <= 0)
+                    it->mOwner->Destroy();  // cold
+            } while (++it != last);
+            old = vec->mData;
+        }
+    }  // cold
+    if (old) {  // count 100
+        Allocator* owner = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];  // cold
+        if (!owner)  // cold
+            owner = gDefaultAllocator;
+        if (owner)  // cold
+            owner->Free(old);
+    }  // count 100
+    vec->mData = data;  // cold
+    vec->mCapacity = (s32)cap;  // cold
 }
 
 void ReserveHeapSharedInline81C730(PolicyVector<TSharedPtr<void>, HeapInlinePolicy>* vec, u64 cap);  // 0x710081C730
@@ -929,7 +1294,7 @@ void TripleArrays::Reserve(u64 cap) {
 
 // AllocGameMemory / FreeStreamBuffer
 struct GameMemoryPolicy7 {
-    static void* Alloc(u64 size) { return AllocGameMemory(size, 1, 7, nullptr); }
+    static void* Alloc(u64 size) { return AllocGameMemory(size, kZeroed, 7, nullptr); }
     static void Release(void* data) { FreeStreamBuffer((const u8*)data); }
 };
 
@@ -951,7 +1316,7 @@ void ReserveGameShared(PolicyVector<TSharedPtr<void>, GameMemoryPolicy7>* vec, u
         if (vec->mCount != 0) {  // count 50000
 #pragma nounroll
             for (T *it = old, *e = old + vec->mCount; it != e; ++it)  // count 50000
-                if (__atomic_sub_fetch(&it->mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // count 50000
+                if (DropCount(&it->mOwner->mRefCount) <= 0)  // count 50000
                     it->mOwner->Destroy();  // cold
             old = vec->mData;  // count 50000
         }
@@ -1023,10 +1388,13 @@ struct TripleArraysResult {
 };
 
 struct TripleArraysBuilder {
+    static constexpr u8 kHasValue = 1;
+    static constexpr u8 kFinished = 2;
+
     u8 unk00[0x28];
     TripleArraysOwnerSource* mSource;  // 0x28
     u8 unk30[0x18];
-    u8 mFlags;                        // 0x48: bit 1 = finished, bit 0 = has a value
+    u8 mFlags;                        // 0x48
     u8 unk49[7];
     TripleArraysResult* mResult;      // 0x50
     u8 unk58[8];
@@ -1038,19 +1406,20 @@ struct TripleArraysBuilder {
 };
 
 // 0x71001847C4
-void TripleArraysBuilder::Publish() {
+[[gnu::cold]] void TripleArraysBuilder::Publish() {
     u8 flags = mFlags;
-    if (!(flags & 2)) {
-        mResult->mHasValue = 0;
+    if (!(flags & kFinished)) {
+    asm volatile("" : : : "memory");  // count 10
+        mResult->mHasValue = 0;  // count 10
     } else {
         TripleArraysResult* r = mResult;
-        r->mHasValue = flags & 1;
-        if (flags & 1) {
+        r->mHasValue = flags & kHasValue;
+        if (flags & kHasValue) {
             r->mValue = mValue;
             r->mMode = mSource->mMode;
         }
     }
-    if (mFlags & 2) {
+    if (mFlags & kFinished) {
         TripleArraysResult* r = mResult;
         r->mArrays.Reserve(0x80);
         SwapVectors(r->mArrays.mKeys, mArrays.mKeys);
@@ -1113,30 +1482,39 @@ struct KeyedOwnedPtr {
 void ReserveKeyedOwnedPtrs(PolicyVector<KeyedOwnedPtr, TaggedUncheckedPolicy>* vec, u64 cap);  // 0x71000CA690
 
 // 0x71000CA690
-void ReserveKeyedOwnedPtrs(PolicyVector<KeyedOwnedPtr, TaggedUncheckedPolicy>* vec, u64 cap) {
-    if (cap <= (u64)(s64)vec->mCapacity)
+void ReserveKeyedOwnedPtrs(PolicyVector<KeyedOwnedPtr, TaggedUncheckedPolicy>* vec, u64 cap) {  // hot 1000
+    using T = KeyedOwnedPtr;
+    if ((u64)cap <= (u64)(s64)vec->mCapacity)
         return;
-    KeyedOwnedPtr* data = vec->Allocate(cap);
-    KeyedOwnedPtr* old = vec->mData;
+    u64 bytes = (u64)cap * sizeof(T);
+    T* data = (T*)AllocArray(bytes);
+    T* old = vec->mData;
     if (vec->mCount != 0) {
-        KeyedOwnedPtr* src = old;                                     // warm 1
-        KeyedOwnedPtr* end = old + vec->mCount;                       // warm 1
-        KeyedOwnedPtr* dst = data;                                    // warm 1
-        do                                                            // warm 1
-            new (dst++) KeyedOwnedPtr(static_cast<KeyedOwnedPtr&&>(*src));  // warm 1
-        while (++src != end);                                         // warm 1
-        old = vec->mData;                                             // warm 1
-        if (vec->mCount != 0) {                                       // warm 1
-            for (KeyedOwnedPtr *it = old, *e = old + vec->mCount; it != e; ++it) {  // warm 1
-                if (OwnedObject* p = it->mPtr) {  // warm 1
-                    it->mPtr = nullptr;            // cold
-                    p->Delete();                   // cold
+        T* src = old;  // cold
+        T* dst = data;  // cold
+        T* end = src + vec->mCount;  // cold
+#pragma clang loop unroll(disable)
+        for (; src != end; ++src, ++dst) {
+            dst->mKey = src->mKey;
+            OwnedObject* p = src->mPtr;
+            src->mPtr = nullptr;
+            dst->mPtr = p;
+        }
+        old = vec->mData;  // cold
+        if (vec->mCount != 0) {  // cold
+            T* it = old;
+            T* last = it + vec->mCount;
+#pragma clang loop unroll(disable)
+            for (; it != last; ++it) {
+                if (OwnedObject* p = it->mPtr) {
+                    it->mPtr = nullptr;  // cold
+                    p->Delete();  // cold
                 }
             }
-            old = vec->mData;                                         // warm 1
-        }
+            old = vec->mData;
+        }  // cold
     }
-    vec->Release(old);
+    Free(old);
     vec->mData = data;
     vec->mCapacity = (s32)cap;
 }
@@ -1192,7 +1570,7 @@ void ReserveRecordsWithArray(PolicyVector<RecordWithArray28, HeapUncheckedPolicy
 void PushMaybeOwned(PolicyVector<MaybeOwnedPtr, HeapInlinePolicy>* vec, MaybeOwnedPtr&& value);  // 0x7100160AA0
 
 // 0x7100160AA0
-void PushMaybeOwned(PolicyVector<MaybeOwnedPtr, HeapInlinePolicy>* vec, MaybeOwnedPtr&& value) {
+void PushMaybeOwned(PolicyVector<MaybeOwnedPtr, HeapInlinePolicy>* vec, MaybeOwnedPtr&& value) {  // hot
     if (vec->mCount >= vec->mCapacity)
         ReserveMaybeOwned(vec, vec->mCapacity ? vec->mCapacity * 2 : 4);
     new (&vec->mData[vec->mCount++]) MaybeOwnedPtr(static_cast<MaybeOwnedPtr&&>(value));
@@ -1541,51 +1919,122 @@ void ReserveHeapShared37A6D8(HeapSharedVector* vec, u64 cap);  // 0x710037A6D8
 
 // Status M like ReserveHeapShared0171A0 (same code in the original).
 // 0x710037A6D8
-void ReserveHeapShared37A6D8(HeapSharedVector* vec, u64 cap) {
-    ReserveElements<TSharedPtr<void>>(vec, cap);
-}
-
-void ReserveMaybeOwned58BDE8(PolicyVector<MaybeOwnedPtr, HeapInlinePolicy>* vec, u64 cap);  // M: like ReserveMaybeOwned (early return folded into a ccmp, block order)
-// 0x710058BDE8
-void ReserveTaggedU32(PolicyVector<u32, TaggedPolicy>* vec, u64 cap);                      // 0x71008DE520
-
-// M: like ReserveMaybeOwned (early return folded into a ccmp, block order)
-// 0x710058BDE8
-void ReserveMaybeOwned58BDE8(PolicyVector<MaybeOwnedPtr, HeapInlinePolicy>* vec, u64 cap) {
-    ReserveElements<MaybeOwnedPtr>(vec, cap);
-}
-
-// M: early return folded into a ccmp with the size test; the original spills cap
-// 0x71008DE520
-void ReserveTaggedU32(PolicyVector<u32, TaggedPolicy>* vec, u64 cap) {
-    if (cap <= (u64)(s64)vec->mCapacity)
+void ReserveHeapShared37A6D8(HeapSharedVector* vec, u64 cap) {  // hot 100
+    using T = TSharedPtr<void>;
+    if ((u64)cap <= (u64)(s64)vec->mCapacity)
         return;
-    u32* data = nullptr;
-    if (cap * sizeof(u32))
-        data = (u32*)AllocTagged(cap * sizeof(u32), 2, 1, 8, "NA(0)", "uint8");
+    u64 bytes = (u64)cap * sizeof(T);
+    T* data;
+    if (bytes)
+        data = (T*)HeapAllocArray(bytes);  // count 3000
     else
-        data = nullptr;  // warm 1
-    u32* old = vec->mData;
+        data = nullptr;
+    T* old = vec->mData;
     if (vec->mCount != 0) {
-        u32* src = old;
-        u32* end = old + vec->mCount;
-        u32* dst = data;
-#pragma nounroll
-        do
-            *dst++ = *src;
-        while (++src != end);
-        old = vec->mData;
+        T* src = old;  // count 30
+        T* dst = data;  // count 30
+        T* end = src + vec->mCount;  // count 30
+#pragma clang loop unroll(disable)
+        for (; src != end; ++src, ++dst) {
+            new (dst) TSharedPtr<void>(static_cast<TSharedPtr<void>&&>(*src));
+        }
+        old = vec->mData;  // count 30
+        if (vec->mCount != 0) {  // count 30
+            T* it = old;
+            T* last = it + vec->mCount;
+#pragma clang loop unroll(disable)
+            for (; it != last; ++it) {
+                if (DropCount(&it->mOwner->mRefCount) <= 0)
+                    it->mOwner->Destroy();  // cold
+            }
+            old = vec->mData;
+        }  // count 30
     }
-    vec->Release(old);
+    Free(old);
     vec->mData = data;
     vec->mCapacity = (s32)cap;
+}
+
+void ReserveMaybeOwned58BDE8(PolicyVector<MaybeOwnedPtr, HeapInlinePolicy>* vec, u64 cap);
+void ReserveTaggedU32(PolicyVector<u32, TaggedPolicy>* vec, u64 cap);                      // 0x71008DE520
+
+// 0x710058BDE8
+void ReserveMaybeOwned58BDE8(PolicyVector<MaybeOwnedPtr, HeapInlinePolicy>* vec, u64 cap) {
+    using T = MaybeOwnedPtr;
+    if ((u64)cap <= (u64)(s64)vec->mCapacity)
+        return;
+    u64 bytes = (u64)cap * sizeof(T);  // cold
+    T* data;  // cold
+    if (bytes)  // cold
+        data = (T*)HeapAllocArray(bytes);
+    else  // cold
+        data = nullptr;
+    T* old = vec->mData;  // cold
+    if (vec->mCount != 0) {  // cold
+        T* src = old;  // cold
+        T* dst = data;  // cold
+        T* end = src + vec->mCount;  // cold
+#pragma clang loop unroll(disable)
+        for (; src != end; ++src, ++dst) {
+            new (dst) T(static_cast<T&&>(*src));
+        }
+        old = vec->mData;  // cold
+        if (vec->mCount != 0) {  // cold
+            T* it = old;
+            T* last = it + vec->mCount;
+#pragma clang loop unroll(disable)
+            for (; it != last; ++it) {  // count 4
+                if (it->mOwned) {  // count 4
+                    if (it->mPtr)  // cold
+                        it->mPtr->Delete();  // count 2
+                }  // count 4
+            }  // count 4
+            old = vec->mData;
+        }  // cold
+    }  // cold
+    if (old) {  // count 30
+        Allocator* owner = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];  // count 2
+        if (!owner)  // count 2
+            owner = gDefaultAllocator;  // cold
+        if (owner)  // count 2
+            owner->Free(old);
+    }  // count 30
+    vec->mData = data;  // cold
+    vec->mCapacity = (s32)cap;  // cold
+}
+
+// 0x71008DE520
+void ReserveTaggedU32(PolicyVector<u32, TaggedPolicy>* vec, u64 cap) {  // hot 100000
+    using T = u32;
+    if ((u64)(s64)vec->mCapacity >= (u64)cap)
+        return;
+    u64 bytes = (u64)cap * sizeof(T);  // count 10
+    T* data;  // count 10
+    if (bytes)  // count 10
+        data = (T*)AllocArray(bytes);  // count 10
+    else  // count 10
+        data = nullptr;
+    T* old = vec->mData;  // count 10
+    if (vec->mCount != 0) {  // count 10
+        T* src = old;
+        T* dst = data;
+        T* end = src + vec->mCount;
+#pragma clang loop unroll(disable)
+        for (; src != end; ++src, ++dst)
+            *dst = *src;
+
+        old = vec->mData;
+    }  // count 10
+    vec->Release(old);  // count 10
+    vec->mData = data;  // count 10
+    vec->mCapacity = (s32)cap;  // count 10
 }
 
 // AllocGameMemory / FreeGameMemory with the given pool id (the reserves below write the body out for
 // the cold markers)
 template <s32 Pool>
 struct GameMemoryPolicy {
-    static void* Alloc(u64 size) { return AllocGameMemory(size, 1, Pool, nullptr); }
+    static void* Alloc(u64 size) { return AllocGameMemory(size, kZeroed, Pool, nullptr); }
     static void Release(void* data) { FreeGameMemory(data); }
 };
 
@@ -1598,7 +2047,7 @@ void ReserveGameU32Pool8(PolicyVector<u32, GameMemoryPolicy<8>>* vec, u64 cap); 
 void ReserveGameU64Pool21(PolicyVector<u64, GameMemoryPolicy<0x15>>* vec, u64 cap) {
     if (cap <= (u64)(s64)vec->mCapacity)
         return;
-    u64* data = (u64*)AllocGameMemory(cap * 8, 1, 0x15, nullptr);
+    u64* data = (u64*)AllocGameMemory(cap * 8, kZeroed, 0x15, nullptr);
     u64* old = vec->mData;
     if (vec->mCount != 0) {
         u64* src = old;  // cold
@@ -1619,7 +2068,7 @@ void ReserveGameU64Pool21(PolicyVector<u64, GameMemoryPolicy<0x15>>* vec, u64 ca
 void ReserveGameU32Pool8(PolicyVector<u32, GameMemoryPolicy<8>>* vec, u64 cap) {
     if (cap <= (u64)(s64)vec->mCapacity)
         return;
-    u32* data = (u32*)AllocGameMemory(cap * 4, 1, 8, nullptr);
+    u32* data = (u32*)AllocGameMemory(cap * 4, kZeroed, 8, nullptr);
     u32* old = vec->mData;
     if (vec->mCount != 0) {
         u32* src = old;  // cold
@@ -1642,7 +2091,7 @@ void ReserveGameU32Pool15(PolicyVector<u32, GameMemoryPolicy<15>>* vec, u64 cap)
 void ReserveGameU32Pool15(PolicyVector<u32, GameMemoryPolicy<15>>* vec, u64 cap) {
     if (cap <= (u64)(s64)vec->mCapacity)
         return;
-    u32* data = (u32*)AllocGameMemory(cap * 4, 1, 15, nullptr);
+    u32* data = (u32*)AllocGameMemory(cap * 4, kZeroed, 15, nullptr);
     u32* old = vec->mData;
     if (vec->mCount != 0) {
         u32* src = old;  // cold
@@ -1671,7 +2120,7 @@ void ReserveHeapPair16(PolicyVector<Pair16, HeapPolicy>* vec, u64 cap) {
     if (cap <= (u64)(s64)vec->mCapacity)
         return;
     u64 size = cap * sizeof(Pair16);
-    Pair16* data = size ? (Pair16*)operator new[](size, "NA(0)", nullptr) : nullptr;  // hot (no ccmp)
+    Pair16* data = size ? (Pair16*)HeapAllocArray(size) : nullptr;  // hot (no ccmp)
     Pair16* old = vec->mData;
     if (vec->mCount != 0) {
         Pair16* src = old;
@@ -1690,26 +2139,26 @@ void ReserveHeapPair16(PolicyVector<Pair16, HeapPolicy>* vec, u64 cap) {
 
 void ReserveTaggedFloats(PolicyVector<f32, TaggedPolicy>* vec, u64 cap);  // 0x71003EAC78
 
-// M: early return and null branch merged with ccmp (known LLVM 19 limit, see docs/compiler.md)
 // 0x71003EAC78
-void ReserveTaggedFloats(PolicyVector<f32, TaggedPolicy>* vec, u64 cap) {
-    if (cap <= (u64)(s64)vec->mCapacity)
+void ReserveTaggedFloats(PolicyVector<f32, TaggedPolicy>* vec, u64 cap) {  // hot 100
+    using T = f32;
+    if ((u64)(s64)vec->mCapacity >= (u64)cap)
         return;
-    u64 size = cap * sizeof(f32);
-    f32* data;
-    if (size)
-        data = (f32*)AllocTagged(size, 2, 1, 8, "NA(0)", "uint8");
+    u64 bytes = (u64)cap * sizeof(T);
+    T* data;
+    if (bytes)
+        data = (T*)AllocArray(bytes);  // count 400
     else
-        data = nullptr;  // cold
-    f32* old = vec->mData;
+        data = nullptr;
+    T* old = vec->mData;
     if (vec->mCount != 0) {
-        f32* src = old;  // cold
-        f32* end = old + vec->mCount;  // cold
-        f32* dst = data;  // cold
-#pragma nounroll
-        do  // cold
-            *dst++ = *src;  // cold
-        while (++src != end);  // cold
+        T* src = old;  // cold
+        T* dst = data;  // cold
+        T* end = src + vec->mCount;  // cold
+#pragma clang loop unroll(disable)
+        for (; src != end; ++src, ++dst)
+            *dst = *src;
+
         old = vec->mData;  // cold
     }
     Free(old);
@@ -1723,26 +2172,26 @@ struct Blob48 {
 
 void ReserveHeapBlobs48(PolicyVector<Blob48, HeapPolicy>* vec, u64 cap);  // 0x7100082AE0
 
-// M: early return and null branch merged with ccmp (known LLVM 19 limit, see docs/compiler.md)
 // 0x7100082AE0
-void ReserveHeapBlobs48(PolicyVector<Blob48, HeapPolicy>* vec, u64 cap) {
-    if (cap <= (u64)(s64)vec->mCapacity)
+void ReserveHeapBlobs48(PolicyVector<Blob48, HeapPolicy>* vec, u64 cap) {  // hot 100
+    using T = Blob48;
+    if ((u64)(s64)vec->mCapacity >= (u64)cap)
         return;
-    u64 size = cap * sizeof(Blob48);
-    Blob48* data;
-    if (size)
-        data = (Blob48*)operator new[](size, "NA(0)", nullptr);
+    u64 bytes = (u64)cap * sizeof(T);
+    T* data;
+    if (bytes)
+        data = (T*)HeapAllocArray(bytes);  // count 400
     else
-        data = nullptr;  // cold
-    Blob48* old = vec->mData;
+        data = nullptr;
+    T* old = vec->mData;
     if (vec->mCount != 0) {
-        Blob48* src = old;  // cold
-        Blob48* end = old + vec->mCount;  // cold
-        Blob48* dst = data;  // cold
-#pragma nounroll
-        do  // cold
-            CopyBytes(dst++, src, sizeof(Blob48));  // cold
-        while (++src != end);  // cold
+        T* src = old;  // cold
+        T* dst = data;  // cold
+        T* end = src + vec->mCount;  // cold
+#pragma clang loop unroll(disable)
+        for (; src != end; ++src, ++dst)
+            CopyBytes(dst, src, sizeof(T));
+
         old = vec->mData;  // cold
     }
     Free(old);
@@ -1761,7 +2210,7 @@ void ReserveHeapBlobs90(PolicyVector<Blob90, HeapPolicy>* vec, u64 cap) {
     if (cap <= (u64)(s64)vec->mCapacity)
         return;
     u64 size = cap * sizeof(Blob90);
-    Blob90* data = size ? (Blob90*)operator new[](size, "NA(0)", nullptr) : nullptr;  // hot (no ccmp)
+    Blob90* data = size ? (Blob90*)HeapAllocArray(size) : nullptr;  // hot (no ccmp)
     Blob90* old = vec->mData;
     if (vec->mCount != 0) {
         Blob90* src = old;
@@ -1795,26 +2244,25 @@ struct CachedRecord28 {
 
 void ReserveCachedRecords(PolicyVector<CachedRecord28, HeapPolicy>* vec, u64 cap);  // 0x71003D5930
 
-// M: early return and null branch merged with ccmp (known LLVM 19 limit, see docs/compiler.md)
 // 0x71003D5930
-void ReserveCachedRecords(PolicyVector<CachedRecord28, HeapPolicy>* vec, u64 cap) {
-    if (cap <= (u64)(s64)vec->mCapacity)
+void ReserveCachedRecords(PolicyVector<CachedRecord28, HeapPolicy>* vec, u64 cap) {  // hot 100
+    using T = CachedRecord28;
+    if ((u64)(s64)vec->mCapacity >= (u64)cap)
         return;
-    u64 size = cap * sizeof(CachedRecord28);
-    CachedRecord28* data;
-    if (size)
-        data = (CachedRecord28*)operator new[](size, "NA(0)", nullptr);
+    u64 bytes = (u64)cap * sizeof(T);
+    T* data;
+    if (!bytes)
+        data = nullptr;
     else
-        data = nullptr;  // cold
-    CachedRecord28* old = vec->mData;
+        data = (T*)HeapAllocArray(bytes);
+    T* old = vec->mData;
     if (vec->mCount != 0) {
-        CachedRecord28* src = old;  // cold
-        CachedRecord28* end = old + vec->mCount;  // cold
-        CachedRecord28* dst = data;  // cold
-#pragma nounroll
-        do  // cold
-            new (dst++) CachedRecord28(static_cast<CachedRecord28&&>(*src));  // cold
-        while (++src != end);  // cold
+        T* src = old;  // cold
+        T* dst = data;  // cold
+        T* end = src + vec->mCount;  // cold
+#pragma clang loop unroll(disable)
+        for (; src != end; ++src, ++dst)  // count 200
+            new (dst) T(static_cast<T&&>(*src));  // count 200
         old = vec->mData;  // cold
     }
     Free(old);
@@ -1826,32 +2274,40 @@ extern TaggedSharedVector gSharedPtrRegistry;  // 0x710182E488
 
 void ReserveSharedPtrRegistry(u64 cap);  // 0x71001C1E88
 
-// M: the null allocation and the Destroy calls are not kept out of line (known LLVM 19 ccmp limit
-// once they are marked cold)
 // 0x71001C1E88
-void ReserveSharedPtrRegistry(u64 cap) {
+void ReserveSharedPtrRegistry(u64 cap) {  // hot 100
+    using T = TSharedPtr<void>;
     TaggedSharedVector* vec = &gSharedPtrRegistry;
-    if (cap <= (u64)(s64)vec->mCapacity)
+    if ((u64)cap <= (u64)(s64)vec->mCapacity)
         return;
-    TSharedPtr<void>* data = vec->Allocate(cap);
-    TSharedPtr<void>* old = vec->mData;
+    u64 bytes = (u64)cap * sizeof(T);
+    T* data;
+    if (bytes)
+        data = (T*)AllocArray(bytes);
+    else
+        data = nullptr;
+    T* old = vec->mData;
     if (vec->mCount != 0) {
-        TSharedPtr<void>* src = old;
-        TSharedPtr<void>* end = old + vec->mCount;
-        TSharedPtr<void>* dst = data;
-#pragma nounroll
-        do
-            new (dst++) TSharedPtr<void>(static_cast<TSharedPtr<void>&&>(*src));
-        while (++src != end);
+        T* src = old;
+        T* dst = data;
+        T* end = src + vec->mCount;
+#pragma clang loop unroll(disable)
+        for (; src != end; ++src, ++dst) {
+            new (dst) TSharedPtr<void>(static_cast<TSharedPtr<void>&&>(*src));
+        }
         old = vec->mData;
         if (vec->mCount != 0) {
-#pragma nounroll
-            for (TSharedPtr<void>*it = old, *e = old + vec->mCount; it != e; ++it)
-                it->~TSharedPtr<void>();
+            T* it = old;
+            T* last = it + vec->mCount;
+#pragma clang loop unroll(disable)
+            for (; it != last; ++it) {
+                if (DropCount(&it->mOwner->mRefCount) <= 0)
+                    it->mOwner->Destroy();  // count 1
+            }
             old = vec->mData;
         }
     }
-    vec->Release(old);
+    Free(old);
     vec->mData = data;
     vec->mCapacity = (s32)cap;
 }
@@ -1869,7 +2325,7 @@ struct CountedPtr {
     CountedPtr(CountedPtr&& o) : mPtr(o.mPtr) { o.mPtr = nullptr; }
     ~CountedPtr() {
         if (CountedObject* p = mPtr) {
-            if (__atomic_sub_fetch(&p->mRefCount, 1, __ATOMIC_SEQ_CST) == 0)
+            if (DropCount(&p->mRefCount) == 0)
                 p->Destroy();
             mPtr = nullptr;
         }
@@ -1879,37 +2335,40 @@ struct CountedPtr {
 void ReserveCountedPtrs(PolicyVector<CountedPtr, HeapUncheckedPolicy>* vec, u64 cap)
     __asm__("_Z24ReserveCountedPtrs53FA7CP12PolicyVectorI16CountedPtr53FA7C19HeapUncheckedPolicyEm");  // 0x710053FA7C
 
-// M: the original keeps the old buffer in x22 and lays the release loop out differently
 // 0x710053FA7C
-void ReserveCountedPtrs(PolicyVector<CountedPtr, HeapUncheckedPolicy>* vec, u64 cap) {  // hot
-    if (cap <= (u64)(s64)vec->mCapacity)
+void ReserveCountedPtrs(PolicyVector<CountedPtr, HeapUncheckedPolicy>* vec, u64 cap) {  // hot 100
+    using T = CountedPtr;
+    if ((u64)cap <= (u64)(s64)vec->mCapacity)
         return;
-    CountedPtr* data = vec->Allocate(cap);
-    CountedPtr* old = vec->mData;
+    u64 bytes = (u64)cap * sizeof(T);
+    T* data = (T*)HeapAllocArray(bytes);
+    T* old = vec->mData;
     if (vec->mCount != 0) {
-        CountedPtr* src = old;  // warm 400
-        CountedPtr* dst = data;  // warm 400
-#pragma nounroll
-        for (s64 left = vec->mCount * (s32)sizeof(CountedPtr); left != 0; left -= sizeof(CountedPtr))  // warm 400
-        {
-            CountedObject* p = src->mPtr;  // warm 400
-            (src++)->mPtr = nullptr;  // warm 400
-            (dst++)->mPtr = p;  // warm 400
+        T* src = old;  // cold
+        T* dst = data;  // cold
+        T* end = src + vec->mCount;  // cold
+#pragma clang loop unroll(disable)
+        for (; src != end; ++src, ++dst) {
+            CountedObject* p = src->mPtr;
+            src->mPtr = nullptr;
+            dst->mPtr = p;
         }
-        old = vec->mData;  // warm 400
-        if (vec->mCount != 0) {  // warm 400
-#pragma nounroll
-            for (CountedPtr* e = old + vec->mCount; old != e; ++old) {  // warm 400
-                if (CountedObject* p = old->mPtr) {  // warm 400
-                    if (__atomic_sub_fetch(&p->mRefCount, 1, __ATOMIC_SEQ_CST) == 0)  // warm 400
-                        p->Destroy();  // cold
-                    old->mPtr = nullptr;  // warm 400
-                }
-            }
-            old = vec->mData;  // warm 400
-        }
+        old = vec->mData;  // cold
+        if (vec->mCount != 0) {  // cold
+            T* it = old;
+            T* last = it + vec->mCount;
+#pragma clang loop unroll(disable)
+            for (; it != last; ++it) {  // cold
+                if (CountedObject* p = it->mPtr) {  // cold
+                    if (DropCount(&p->mRefCount) == 0)  // count 400
+                        p->Destroy();
+                    it->mPtr = nullptr;  // count 400
+                }  // cold
+            }  // cold
+            old = vec->mData;
+        }  // cold
     }
-    vec->Release(old);
+    Free(old);
     vec->mData = data;
     vec->mCapacity = (s32)cap;
 }
@@ -1931,7 +2390,7 @@ void ReserveMovedRes(HeapArray<MovedRes>* a, u64 count)
     if ((u64)a->mCapacity >= count)
         return;
     u64 bytes = count * sizeof(MovedRes);
-    MovedRes* data = bytes ? (MovedRes*)operator new[](bytes, "NA(0)", nullptr) : nullptr;
+    MovedRes* data = bytes ? (MovedRes*)HeapAllocArray(bytes) : nullptr;
     MovedRes* old = a->mData;
     if (a->mCount != 0) {
         MovedRes* end = old + a->mCount;  // warm 300
@@ -1969,15 +2428,15 @@ struct MaybeOwned {
     OwnedObject* mPtr;  // 0x08
 };
 
-void ReserveMaybeOwned88F0D4(HeapArray<MaybeOwned>* a, u64 count)
+void ReserveMaybeOwned(HeapArray<MaybeOwned>* a, u64 count)
     __asm__("_Z23ReserveMaybeOwned88F0D4P21MaybeOwnedArray88F0D4m");  // 0x710088F0D4
 
 // 0x710088F0D4
-void ReserveMaybeOwned88F0D4(HeapArray<MaybeOwned>* a, u64 count) {  // hot 100000
+void ReserveMaybeOwned(HeapArray<MaybeOwned>* a, u64 count) {  // hot 100000
     if ((u64)a->mCapacity >= count)
         return;
     u64 bytes = count * sizeof(MaybeOwned);
-    MaybeOwned* data = bytes ? (MaybeOwned*)operator new[](bytes, "NA(0)", nullptr) : nullptr;
+    MaybeOwned* data = bytes ? (MaybeOwned*)HeapAllocArray(bytes) : nullptr;
     MaybeOwned* old = a->mData;
     if (a->mCount != 0) {
         MaybeOwned* end = old + a->mCount;  // warm 10
@@ -2051,42 +2510,28 @@ void ReserveOwnedBlockPairs(PolicyVector<OwnedBlockPair, HeapUncheckedPolicy>* v
     vec->mCapacity = (s32)cap;
 }
 
-// {key, optional 48-byte block} element; the block is copied with a real memcpy
-struct OptBlock {
-    u8 mBlock[0x30];
-    u8 mHasBlock;  // 0x30
-    u8 pad31[7];
-    OptBlock(OptBlock&& o) {
-        mHasBlock = o.mHasBlock;
-        if (*(volatile u8*)&o.mHasBlock)  // reloaded in the original
-            CopyBytes(mBlock, o.mBlock, sizeof(mBlock));
-    }
-};
-
-struct KeyedOptBlock {
-    u64 mKey;
-    OptBlock mOpt;  // 0x08
-    KeyedOptBlock(KeyedOptBlock&& o) : mKey(o.mKey), mOpt(static_cast<OptBlock&&>(o.mOpt)) {}
-};
-
 void ReserveKeyedOptBlocks(PolicyVector<KeyedOptBlock, HeapPolicy>* vec, u64 cap)
     __asm__("_Z27ReserveKeyedOptBlocks272520P12PolicyVectorI19KeyedOptBlock27252010HeapPolicyEm");  // 0x7100272520
 
-// m: the source and destination cursors use swapped registers (x22/x23).
 // 0x7100272520
-void ReserveKeyedOptBlocks(PolicyVector<KeyedOptBlock, HeapPolicy>* vec, u64 cap) {
-    typedef KeyedOptBlock T;
-    if (cap <= (u64)(s64)vec->mCapacity)
-        return;  // hot
-    u64 bytes = cap * sizeof(T);
-    T* data = bytes ? Opaque((T*)operator new[](bytes, "NA(0)", nullptr)) : nullptr;  // hot
+void ReserveKeyedOptBlocks(PolicyVector<KeyedOptBlock, HeapPolicy>* vec, u64 cap) {  // hot 100
+    using T = KeyedOptBlock;
+    if ((u64)(s64)vec->mCapacity >= (u64)cap)
+        return;
+    u64 bytes = (u64)cap * sizeof(T);
+    T* data;
+    if (bytes)
+        data = (T*)HeapAllocArray(bytes);
+    else
+        data = nullptr;
     T* old = vec->mData;
     if (vec->mCount != 0) {
-        T* end = old + vec->mCount;
+        T* src = old;
         T* dst = data;
-#pragma nounroll
-        for (T* src = old; src != end; ++src, ++dst)
-            new (dst) T(static_cast<T&&>(*src));
+        T* end = src + vec->mCount;
+#pragma clang loop unroll(disable)
+        for (; src != end; ++src, ++dst)  // count 1
+            new (dst) T(static_cast<T&&>(*src));  // count 1
         old = vec->mData;
     }
     Free(old);
@@ -2094,15 +2539,16 @@ void ReserveKeyedOptBlocks(PolicyVector<KeyedOptBlock, HeapPolicy>* vec, u64 cap
     vec->mCapacity = (s32)cap;
 }
 
-void ReserveOwnedPtrs4454AC(PolicyVector<OwnedVirtualPtr, HeapPolicy>* vec, u64 cap);  // 0x71004454AC
+void ReserveOwnedPtrs(PolicyVector<OwnedVirtualPtr, HeapPolicy>* vec, u64 cap)
+    __asm__("_Z22ReserveOwnedPtrs4454ACP12PolicyVectorI15OwnedVirtualPtr10HeapPolicyEm");  // 0x71004454AC
 
 // 0x71004454AC
-void ReserveOwnedPtrs4454AC(PolicyVector<OwnedVirtualPtr, HeapPolicy>* vec, u64 cap) {
+void ReserveOwnedPtrs(PolicyVector<OwnedVirtualPtr, HeapPolicy>* vec, u64 cap) {
     typedef OwnedVirtualPtr T;
     if (cap <= (u64)(s64)vec->mCapacity)
         return;  // hot
     u64 bytes = cap * sizeof(T);
-    T* data = bytes ? (T*)operator new[](bytes, "NA(0)", nullptr) : nullptr;  // hot
+    T* data = bytes ? (T*)HeapAllocArray(bytes) : nullptr;  // hot
     T* old = vec->mData;
     if (vec->mCount != 0) {
         s64 left = vec->mCount * (s32)sizeof(T);
@@ -2144,7 +2590,7 @@ void ResizeWords(PolicyVector<u32, HeapInlinePolicy>* vec, u64 count)
 void ResizeWords(PolicyVector<u32, HeapInlinePolicy>* vec, u64 count) {  // hot
     if (count > (u64)(s64)vec->mCapacity) {
         u64 bytes = count * sizeof(u32);
-        u32* data = bytes ? (u32*)operator new[](bytes, "NA(0)", nullptr) : nullptr;  // hot
+        u32* data = bytes ? (u32*)HeapAllocArray(bytes) : nullptr;  // hot
         u32* old = vec->mData;
         if (vec->mCount != 0) {
             s64 left = vec->mCount * (s32)sizeof(u32);
@@ -2175,7 +2621,7 @@ void ReserveWords(PolicyVector<u32, TaggedPolicy>* vec, u64 cap)
 void ReserveWords(PolicyVector<u32, TaggedPolicy>* vec, u64 cap) {  // hot 10000
     if (cap <= (u64)(s64)vec->mCapacity)
         return;
-    u32* data = (u32*)AllocTagged(cap * sizeof(u32), 2, 1, 8, "NA(0)", "uint8");
+    u32* data = (u32*)AllocArray(cap * sizeof(u32));
     u32* old = vec->mData;
     if (vec->mCount != 0) {
         s64 left = vec->mCount * (s32)sizeof(u32);  // warm 250
@@ -2204,10 +2650,11 @@ struct MaybeOwnedPtr2EB5D8 {
     MaybeOwnedPtr2EB5D8(MaybeOwnedPtr2EB5D8&& o) : mOwns(o.mOwns), mPtr(o.mPtr) { o.mOwns = 0; }
 };
 
-void ReserveMaybeOwned2EB5D8(PolicyVector<MaybeOwnedPtr2EB5D8, HeapUncheckedPolicy>* vec, u64 cap);  // 0x71002EB5D8
+void ReserveMaybeOwned(PolicyVector<MaybeOwnedPtr2EB5D8, HeapUncheckedPolicy>* vec, u64 cap)
+    __asm__("_Z23ReserveMaybeOwned2EB5D8P12PolicyVectorI19MaybeOwnedPtr2EB5D819HeapUncheckedPolicyEm");  // 0x71002EB5D8
 
 // 0x71002EB5D8
-void ReserveMaybeOwned2EB5D8(PolicyVector<MaybeOwnedPtr2EB5D8, HeapUncheckedPolicy>* vec, u64 cap) {
+void ReserveMaybeOwned(PolicyVector<MaybeOwnedPtr2EB5D8, HeapUncheckedPolicy>* vec, u64 cap) {
     typedef MaybeOwnedPtr2EB5D8 T;
     if (cap <= (u64)(s64)vec->mCapacity)
         return;  // hot
@@ -2283,32 +2730,36 @@ void ResizePod20(PolicyVector<Pod20, HeapUncheckedPolicy>* vec, u64 count) {
 void ReserveFloats(PolicyVector<f32, TaggedPolicy>* vec, u64 cap)
     __asm__("_Z19ReserveFloats3A30F4P12PolicyVectorIf12TaggedPolicyEm");  // 0x71003A30F4
 
-// m: the original places the null-allocation block after the heap free block.
 // 0x71003A30F4
-void ReserveFloats(PolicyVector<f32, TaggedPolicy>* vec, u64 cap) {  // hot
-    if (cap <= (u64)(s64)vec->mCapacity)
+void ReserveFloats(PolicyVector<f32, TaggedPolicy>* vec, u64 cap) {  // hot 100
+    using T = f32;
+    if ((u64)(s64)vec->mCapacity >= (u64)cap)
         return;
-    u64 bytes = cap * sizeof(f32);
-    f32* data = bytes ? (f32*)AllocTagged(bytes, 2, 1, 8, "NA(0)", "uint8") : nullptr;  // hot
-    f32* old = vec->mData;
-    if (vec->mCount != 0) {
-        s64 left = vec->mCount * (s32)sizeof(f32);  // warm 250
-        f32* src = old;  // warm 250
-        f32* dst = data;  // warm 250
-#pragma nounroll
-        do
-            *dst++ = *src++;  // warm 250
-        while ((left -= sizeof(f32)) != 0);  // warm 250
-        old = vec->mData;  // warm 250
-    }
-    if (old) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];  // warm 300
-        owner = owner ? owner : gDefaultAllocator;  // warm 300
-        if (owner)  // warm 300
-            owner->Free(old);  // warm 300
-    }
-    vec->mData = data;
-    vec->mCapacity = (s32)cap;
+    u64 bytes = (u64)cap * sizeof(T);  // count 50
+    T* data;  // count 50
+    if (!bytes)  // count 50
+        data = nullptr;
+    else  // count 50
+        data = (T*)AllocArray(bytes);  // count 50
+    T* old = vec->mData;  // count 50
+    if (vec->mCount != 0) {  // count 50
+        T* src = old;  // cold
+        T* dst = data;  // cold
+        T* end = src + vec->mCount;  // cold
+#pragma clang loop unroll(disable)
+        for (; src != end; ++src, ++dst)
+            *dst = *src;
+
+        old = vec->mData;  // cold
+    }  // count 50
+    if (old) {  // count 50
+        Allocator* owner = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];  // count 10
+            owner = owner ? owner : gDefaultAllocator;  // cold
+        if (owner)  // count 10
+            owner->Free(old);
+    }  // count 50
+    vec->mData = data;  // count 50
+    vec->mCapacity = (s32)cap;  // count 50
 }
 
 struct Pod16 {
@@ -2319,33 +2770,36 @@ struct Pod16 {
 void ReservePod16(PolicyVector<Pod16, TaggedPolicy>* vec, u64 cap)
     __asm__("_Z19ReservePod16_40FB78P12PolicyVectorI12Pod16_40FB7812TaggedPolicyEm");  // 0x710040FB78
 
-// m: the original places the null-allocation block last.
 // 0x710040FB78
-void ReservePod16(PolicyVector<Pod16, TaggedPolicy>* vec, u64 cap) {  // hot
-    typedef Pod16 T;
-    if (cap <= (u64)(s64)vec->mCapacity)
+void ReservePod16(PolicyVector<Pod16, TaggedPolicy>* vec, u64 cap) {  // hot 100
+    using T = Pod16;
+    if ((u64)(s64)vec->mCapacity >= (u64)cap)
         return;
-    u64 bytes = cap * sizeof(T);
-    T* data = bytes ? (T*)AllocTagged(bytes, 2, 1, 8, "NA(0)", "uint8") : nullptr;  // hot
-    T* old = vec->mData;
-    if (vec->mCount != 0) {
-        s64 left = vec->mCount * (s32)sizeof(T);  // warm 250
-        T* src = old;  // warm 250
-        T* dst = data;  // warm 250
-#pragma nounroll
-        do
-            *dst++ = *src++;  // warm 250
-        while ((left -= sizeof(T)) != 0);  // warm 250
-        old = vec->mData;  // warm 250
-    }
-    if (old) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];  // warm 300
-        owner = owner ? owner : gDefaultAllocator;  // warm 300
-        if (owner)  // warm 300
-            owner->Free(old);  // warm 300
-    }
-    vec->mData = data;
-    vec->mCapacity = (s32)cap;
+    u64 bytes = (u64)cap * sizeof(T);  // count 200
+    T* data;  // count 200
+    if (bytes)  // count 200
+        data = (T*)AllocArray(bytes);  // count 400
+    else  // count 200
+        data = nullptr;
+    T* old = vec->mData;  // count 200
+    if (vec->mCount != 0) {  // count 200
+        T* src = old;  // cold
+        T* dst = data;  // cold
+        T* end = src + vec->mCount;  // cold
+#pragma clang loop unroll(disable)
+        for (; src != end; ++src, ++dst)
+            *dst = *src;
+
+        old = vec->mData;  // cold
+    }  // count 200
+    if (old) {  // count 200
+        Allocator* owner = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];  // cold
+            owner = owner ? owner : gDefaultAllocator;  // count 1
+        if (owner)  // cold
+            owner->Free(old);
+    }  // count 200
+    vec->mData = data;  // count 200
+    vec->mCapacity = (s32)cap;  // count 200
 }
 
 // the same for a global vector
@@ -2360,7 +2814,7 @@ void ReserveGlobalOwnedPtrs(u64 cap) {
     if (cap <= (u64)(s64)vec->mCapacity)
         return;  // hot
     u64 bytes = cap * sizeof(T);
-    T* data = bytes ? (T*)AllocTagged(bytes, 2, 1, 8, "NA(0)", "uint8") : nullptr;  // hot
+    T* data = bytes ? (T*)AllocArray(bytes) : nullptr;  // hot
     T* old = vec->mData;
     if (vec->mCount != 0) {
         s64 left = vec->mCount * (s32)sizeof(T);
@@ -2402,33 +2856,37 @@ struct [[gnu::packed, gnu::aligned(4)]] Pod12 {
 void ReservePod12(PolicyVector<Pod12, HeapInlinePolicy>* vec, u64 cap)
     __asm__("_Z19ReservePod12_2F6DC8P12PolicyVectorI12Pod12_2F6DC816HeapInlinePolicyEm");  // 0x71002F6DC8
 
-// m: the original shrink-wraps the early ret before the prologue and orders the rare blocks differently.
 // 0x71002F6DC8
-void ReservePod12(PolicyVector<Pod12, HeapInlinePolicy>* vec, u64 cap) {  // hot
-    typedef Pod12 T;
-    if (cap <= (u64)(s64)vec->mCapacity)
+void ReservePod12(PolicyVector<Pod12, HeapInlinePolicy>* vec, u64 cap) {  // hot 100
+    using T = Pod12;
+    if ((u64)cap <= (u64)(s64)vec->mCapacity)
         return;
-    u64 bytes = cap * sizeof(T);
-    T* data = bytes ? (T*)operator new[](bytes, "NA(0)", nullptr) : nullptr;  // hot
-    T* old = vec->mData;
-    if (vec->mCount != 0) {
-        s64 left = vec->mCount * (s32)sizeof(T);  // warm 250
-        T* src = old;  // warm 250
-        T* dst = data;  // warm 250
-#pragma nounroll
-        do
-            *dst++ = *src++;  // warm 250
-        while ((left -= sizeof(T)) != 0);  // warm 250
-        old = vec->mData;  // warm 250
-    }
-    if (old) {
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];  // warm 300
-        owner = owner ? owner : gDefaultAllocator;  // warm 300
-        if (owner)  // warm 300
-            owner->Free(old);  // warm 300
-    }
-    vec->mData = data;
-    vec->mCapacity = (s32)cap;
+    u64 bytes = (u64)cap * sizeof(T);  // cold
+    T* data;  // cold
+    if (!bytes)  // cold
+        data = nullptr;
+    else  // cold
+        data = (T*)HeapAllocArray(bytes);  // count 10
+    T* old = vec->mData;  // cold
+    if (vec->mCount != 0) {  // cold
+        T* src = old;  // cold
+        T* dst = data;  // cold
+        T* end = src + vec->mCount;  // cold
+#pragma clang loop unroll(disable)
+        for (; src != end; ++src, ++dst) {
+            *dst = *src;
+        }
+        old = vec->mData;  // cold
+    }  // cold
+    if (old) {  // count 10
+        Allocator* owner = gHeapRegions.owners[((uintptr_t)old - gHeapRegions.base) >> 20];  // count 1
+        if (!owner)  // count 1
+            owner = gDefaultAllocator;
+        if (owner)  // count 1
+            owner->Free(old);
+    }  // count 10
+    vec->mData = data;  // cold
+    vec->mCapacity = (s32)cap;  // cold
 }
 
 // {u32, u32, heap block, u32} element: moving steals the first three fields, the destructor frees the
@@ -2490,7 +2948,7 @@ void ReserveHeapShared64A290(HeapSharedVector* vec, u64 cap);  // 0x710064A290
     u64 bytes = cap * sizeof(TSharedPtr<void>);
     TSharedPtr<void>* data;
     if (bytes) {
-        data = (TSharedPtr<void>*)operator new[](bytes, "NA(0)", nullptr);
+        data = (TSharedPtr<void>*)HeapAllocArray(bytes);
     } else {
         data = nullptr;  // warm 3
         __asm__ volatile("");  // warm 3
@@ -2530,7 +2988,7 @@ void ReserveHeapMaybeOwned(HeapArray<MaybeOwned>* a, u64 count)
     u64 bytes = count * sizeof(MaybeOwned);
     MaybeOwned* data;
     if (bytes) {
-        data = (MaybeOwned*)operator new[](bytes, "NA(0)", nullptr);
+        data = (MaybeOwned*)HeapAllocArray(bytes);
     } else {
         data = nullptr;  // warm 3
         __asm__ volatile("");  // warm 3
@@ -2577,7 +3035,7 @@ void ReserveTaggedShared9F9380(TaggedSharedVector* vec, u64 cap);  // 0x71009F93
     u64 bytes = cap * sizeof(TSharedPtr<void>);
     TSharedPtr<void>* data;
     if (bytes) {
-        data = (TSharedPtr<void>*)AllocTagged(bytes, 2, 1, 8, "NA(0)", "uint8");
+        data = (TSharedPtr<void>*)AllocArray(bytes);
     } else {
         data = nullptr;  // warm 3
         __asm__ volatile("");  // warm 3
@@ -2597,7 +3055,7 @@ void ReserveTaggedShared9F9380(TaggedSharedVector* vec, u64 cap);  // 0x71009F93
         if (vec->mCount != 0) {  // warm 2
 #pragma nounroll
             for (TSharedPtr<void> *it = old, *e = old + vec->mCount; it != e; ++it) {
-                if (__atomic_sub_fetch(&it->mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // warm 2
+                if (DropCount(&it->mOwner->mRefCount) <= 0)  // warm 2
                     it->mOwner->Destroy();  // cold
             }
             old = vec->mData;  // warm 2

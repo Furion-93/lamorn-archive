@@ -46,24 +46,34 @@ MP4_ROMFS=/pfad/zum/dump/romfs MP4_SAVE=~/mp4/save MP4_CACHE=~/mp4/cache build/x
 Weitere Variablen (Ton, Sprache, Handheld, Switch 2, Diagnose) stehen in [`port/README.md`](../port/README.md).
 Relative Pfade gelten vom Arbeitsordner aus.
 
-Steuerung mit Tastatur und Maus (eigene Belegung über `MP4_KEYS`, siehe `port/README.md`):
+Steuerung mit Tastatur und Maus. In den PC-Einstellungen unter „Knöpfe und Tasten“ lässt sich jede Taste ändern und zwischen zwei
+Vorgaben wählen: „PC“ (ab Werk) und „Konsole“, die frühere Belegung nach den Knöpfen des Controllers. Wer schon eigene Tasten hatte, behält sie.
+Eine Datei dafür nimmt `MP4_KEYS`, siehe `port/README.md`.
 
-| Taste | Switch |
+| PC | Konsole | Switch | Zu Fuß | Morph Ball | Vi-O-La |
+|---|---|---|---|---|---|
+| WASD | WASD | linker Stick | gehen | rollen | lenken |
+| Maus, Pfeiltasten | Pfeiltasten | rechter Stick | umsehen | umsehen | umsehen |
+| Linksklick, Strg rechts, T | Leertaste, Linksklick | ZR | schießen | Bombe | Gas |
+| Rechtsklick, linke Umschalttaste, G | linke Umschalttaste, Rechtsklick | ZL | Ziel erfassen, scannen, greifen | an Schienen halten | bremsen, scannen |
+| Leertaste, Backspace | Backspace | B | springen | | Boost |
+| F, Enter | Enter | A | interagieren, schießen | Bombe | schießen |
+| E, mittlere Maustaste | E | R | Rakete, gewählter Schuss | | Gas |
+| Q | Q | L | springen | | bremsen |
+| R | X | X | Visier wechseln | springen | Visier wechseln |
+| C | Y oder Z | Y | Morph Ball | Morph Ball | |
+| V | Escape | + | Vi-O-La rufen | Vi-O-La rufen | absteigen |
+| Tab, Escape | Tab | − | Menü | Menü | Menü |
+| 1 / 2 / 3 / 4 | L / I / K / J | Steuerkreuz rechts / oben / unten / links | Rakete, Eis, Feuer, Blitz | | |
+| X / Z | Strg links / rechts | Klick linker / rechter Stick | | | |
+
+In Menüs bestätigt Enter, Backspace geht zurück, Q und E blättern, Escape schließt.
+
+Die Maus steuert ab Werk den Blick, sobald das Spiel läuft (abschaltbar: „Mit der Maus umsehen“).
+
+| Taste | Wirkung |
 |---|---|
-| WASD | linker Stick |
-| Pfeiltasten | rechter Stick |
-| Enter | A |
-| Backspace | B |
-| X | X |
-| Y oder Z | Y |
-| Q / E | L / R |
-| linke Umschalttaste | ZL |
-| Leertaste | ZR |
-| Strg links / rechts | Klick linker / rechter Stick |
-| I / J / K / L | Steuerkreuz oben / links / unten / rechts |
-| Escape | + |
-| Tab | − |
-| F1 | Maus fangen: sie steuert den rechten Stick, linke Taste ZR, rechte Taste ZL |
+| F1 | Maus freigeben oder wieder fangen |
 | F2 | Schnellmenü (auch: − gedrückt halten) |
 | F3 | Leistungsanzeige: aus, Bilder pro Sekunde, Details |
 | F4 | Vergleich: Originalbild ↔ eigene Bildeinstellungen |
@@ -86,9 +96,11 @@ Auf der Seite „Spielmodus“ lassen sich die Gegenstände des Spiels vertausch
 beginnen. Mit „Freie Reihenfolge“ kann auch Nötiges überall liegen, wo man schon hinkommt. Einzelheiten: [port/README.md](../port/README.md#randomizer).
 
 Auf derselben Seite schaltet **Freies Spiel** eine freiere Reihenfolge der Gebiete samt Schnellreise, Zielliste, Schuss nach Wahl und Kopfgeldern ein, nach „Jetzt neu starten“.
+**Grüne Kristalle** (1x, 2x, 3x, 5x, 10x) legt fest, wie oft jeder Kristall im Sol-Tal zählt; das wirkt sofort und geht mit allen Spielarten.
 **Wüstenhorden** (Aus, 10, 25, 50) lässt im Sol-Tal ohne Ende Gegner kommen, bis zu so viele gleichzeitig; das wirkt sofort und geht mit allen Spielarten.
+**Varmis-Jagd (WIP)** ist noch in Arbeit: Vor der Großen Mine zeigt sich Varmis schon als Vorbote im Sol-Tal, noch unbesiegbar. Nach der Story wird Varmis ab und zu im Sol-Tal gesichtet, mit Totenkopf auf der Karte; wer hinfährt, kann ihn für Kristalle und einen Lack jagen ([mehr](../port/README.md#varmis-jagd-in-arbeit)).
 **Schüsse direkt beim Chip** gibt Fire, Ice und Thunder Shot samt ihrer Szene schon am Fundort des Chips statt erst im Basislager; nur im gewöhnlichen Spiel, nach einem Neustart ([mehr](../port/README.md#schüsse-direkt-beim-chip)).
-**Boss-Rush** bringt Samus voll ausgerüstet von Boss zu Boss, gegen die Uhr und mit Bestzeit: einschalten, neu starten, „Neues Spiel“ wählen. Unter „Boss-Rush-Einstellungen“ lässt sich jeder Boss einzeln ein- und ausschalten. Dort steht auch der „Zwischenraum“: ein ruhiger Raum zwischen zwei Bossen, in dem die Uhr steht und Samus sich für 20 Sekunden heilen kann. Licht, Farbe der Tür und Musik zeigen dort, wie nah das Ende ist und wer als Nächstes kommt. Neu starten geht auf der Karte im Pausenmenü mit dem rechten Stick (drücken). Der Modus hat eigene Spielstände ([mehr](../port/README.md#boss-rush)).
+**Boss-Rush** bringt Samus voll ausgerüstet von Boss zu Boss, gegen die Uhr und mit Bestzeit: einschalten, neu starten, „Neues Spiel“ wählen. Unter „Boss-Rush-Einstellungen“ lässt sich jeder Boss einzeln ein- und ausschalten. Dort steht auch der „Zwischenraum“: ein ruhiger Raum vor jedem Boss, in dem die Uhr steht. Dort kann sich Samus für 20 Sekunden heilen, einen Tipp zum Boss lesen oder den Lauf aufgeben. Es ist dort dunkel bis auf die Tür und die Statue; ihre Farbe und die Musik zeigen, wie nah das Ende ist und wer als Nächstes kommt. Neu starten geht auf der Karte im Pausenmenü mit dem rechten Stick (drücken). Der Modus hat eigene Spielstände. Mit „Boss-Rush im Basislager“ beginnt ein Lauf auch mitten im eigenen Spiel, bei einem Wächter im Basislager, und führt danach dorthin zurück ([mehr](../port/README.md#boss-rush)).
 Es geht nur eins der drei: Freies Spiel, Boss-Rush und Randomizer schalten einander aus. Einzelheiten: [port/README.md](../port/README.md#freies-spiel). Bei der Wahl des Spielstands steht in der Zeile, ob er mit „Freies Spiel“ oder dem Randomizer
 gespeichert wurde.
 
@@ -109,6 +121,9 @@ enthält, lehnt das Skript ab.
 Der Spieler entpackt das Paket in einen eigenen Ordner, startet `Launcher.exe` und wählt seinen entpackten Dump (`exefs` und
 `romfs`, Spiel und Update zusammengeführt). Der Launcher prüft die Version, übernimmt die Dateien (feste Links auf demselben
 NTFS-Laufwerk, sonst eine Kopie, etwa 27 GB) und startet danach das Spiel.
+
+Launcher und Spiel gibt es in allen zehn Sprachen des Spiels: Die Liste oben rechts im Launcher gilt für beide, „Automatisch“ nimmt die
+Sprache des Systems.
 
 Im Launcher lässt sich die Bildqualität in Stufen wählen (Niedrig, Original, Hoch, Ultra), unter „Erweitert“ auch einzeln, dazu Bildrate
 und V-Sync. Der Renderer (OpenGL oder Vulkan) steht auf der Startseite. Es sind dieselben Einstellungen wie unter „PC Settings“ im Spiel. Unter „Erweitert“
@@ -211,5 +226,12 @@ Die Dateien werden entpackt und mit ihren Prüfsummen verglichen, das braucht et
 
 Die Umgebungsvariable `RECOMPLAUNCHER_DATA` nennt dabei den Ordner für alles, was geschrieben wird: Spieldateien, `save`, `mods` und
 `pc_settings.ini` liegen darin wie sonst im Spielordner, Logs in `logs`, Shader und Zwischenspeicher in `cache`. Ohne sie bleibt alles beim Alten.
+
+**Erfolge:** Startet RecompLauncher das Spiel, nennt `RL_SESSION` eine Verbindung zu ihm, und das Spiel meldet dort jeden seiner 40 Erfolge
+([Recomp Achievements](https://github.com/elripalda/RecompAchievements), Quelle „events“, `port/src/core/RecompLauncher.cpp`). Was
+`achievements.txt` beim Start und der Spielstand beim Laden schon hat, geht als `earlier` hinaus und zählt dort nicht für die Rangliste, ebenso alles mit Mods. Freies Spiel, Randomizer,
+Boss-Rush und „Nach der Story“ melden nichts, wie im Menü. Die Liste dazu steht in `port/recomplauncher/achievements.json`; RecompLauncher
+führt sie auf seiner Seite, dort muss sie jemand eintragen. `game` darin ist die Kennung des Projekts dort. Solange er keine Liste schickt,
+zeigt das Spiel seine eigene Meldung weiter an, auch wenn er schon eine zeigt.
 
 Neue Einstellung im Menü oder andere Werte: auch in `recomplauncher.json` nachtragen, wenn sie dort steht (`port/test/recomplauncher_test.py` prüft es).

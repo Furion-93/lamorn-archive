@@ -1,5 +1,6 @@
 // Copy assignment of a record holding a shared heap block (+0x08, its count at +0x08; the last
 // release frees it) between two plain words (+0x00, +0x10) and a u32 (+0x18). Names are guesses.
+#include "util/Atomic.h"
 #include "util/Heap.h"
 
 struct Block {
@@ -20,14 +21,14 @@ struct Record {
 Record& Record::operator=(const Record& o) {  // hot
     if (!mBlock || mBlock != o.mBlock) {
         if (mBlock) {
-            if (__atomic_sub_fetch(&mBlock->mCount, 1, __ATOMIC_SEQ_CST) == 0)  // count 100
+            if (DropCount(&mBlock->mCount) == 0)  // count 100
                 HeapFree(mBlock);  // cold
         }
         mBlock = o.mBlock;
         mUnk00 = o.mUnk00;
         mUnk10 = o.mUnk10;
         if (mBlock)
-            __atomic_add_fetch(&mBlock->mCount, 1, __ATOMIC_SEQ_CST);
+            AddCount(&mBlock->mCount);
     } else {
         mUnk00 = o.mUnk00;  // count 10
         mUnk10 = o.mUnk10;  // count 10

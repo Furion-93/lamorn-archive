@@ -60,7 +60,7 @@ bool IsWayStraight(Navigator* self, s32 point, f32 range, AudioVec3 pos) {
         AudioVec3 step = FlatDirection(points[i].GetWorldPosInline(), points[i - 1].GetWorldPosInline());
         if (!IsNonZero(step))
             continue;
-        AudioVec3 way = vec::Sub(points[i].GetWorldPosInline(), pos);
+        AudioVec3 way = points[i].GetWorldPosInline() - pos;
         if (!(vec::Dot(way, way) < rangeSq))
             return false;
         f32 stepSq = vec::Dot(step, step);

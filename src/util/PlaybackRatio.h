@@ -5,29 +5,9 @@
 // statements keep LLVM from sinking it. Updates a member at +Sub, then asks an interface at +Iface (two flags, two values) for a ratio and a
 // scale and stores {ratio, 0, scale, flag} at +Out. Names are guesses.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
-struct PlaybackRatioSource {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
-    virtual void Unk70();
-    virtual void Unk78();
-    virtual void Unk80();
-    virtual void Unk88();
-    virtual void Unk90();
-    virtual void Unk98();
-    virtual void UnkA0();
+struct PlaybackRatioSource : VirtualSlots<21> {
     virtual bool IsActive();    // +0xA8
     virtual bool IsLooping();   // +0xB0
     virtual void UnkB8();
@@ -42,12 +22,12 @@ struct PlaybackRatioOut {
     u32 looping;
 };
 
-extern "C" void Fn_71008BFC64(void* sub);  // 0x71008BFC64, not decompiled yet
+void UpdateCurve(void* sub) __asm__("Fn_71008BFC64");  // 0x71008BFC64
 extern const float gPlaybackRatioEps __asm__("g_71013BEEAC");  // 1e-5
 
 template <int Sub, int Iface, int Out>
 [[gnu::always_inline]] inline void UpdatePlaybackRatio(u8* self) {
-    Fn_71008BFC64(self + Sub);
+    UpdateCurve(self + Sub);
     PlaybackRatioSource* src = (PlaybackRatioSource*)(self + Iface);
     float ratio, scale;
     u32 flag;
@@ -86,7 +66,7 @@ struct PlaybackRatioSourceWithOut : PlaybackRatioSource {
 
 template <int Sub, int Iface, int Out>
 [[gnu::always_inline]] inline void UpdatePlaybackRatioLooping(u8* self) {
-    Fn_71008BFC64(self + Sub);
+    UpdateCurve(self + Sub);
     auto* src = (PlaybackRatioSourceWithOut<Out - Iface>*)(self + Iface);
     float v = src->GetValue();
     asm("" : "+r"(src));  // the original keeps only src from here on

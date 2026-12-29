@@ -1,11 +1,12 @@
 // The value of a curve at the angle (in degrees) between a direction and the forward axis of a transform, in mode 1;
 // mode 0 returns x, any other 1. Names are guesses.
 #include "audio/Curve.h"
+#include "math/CMath.h"
 #include "math/Constants.h"
+#include "math/MinMax.h"
+#include "math/Near.h"
 #include "math/Types.h"
 #include "util/FastMath.h"
-
-extern "C" f32 acosf(f32);
 
 f32 CurveByAngle(const Vec3* dir, const Matrix34* xf, s32 mode, SoundCurve* curve, f32 x)
     __asm__("fn_7100BD23B0");
@@ -26,10 +27,9 @@ f32 CurveByAngle(const Vec3* dir, const Matrix34* xf, s32 mode, SoundCurve* curv
         f32 bz = dir->z;
         f32 sqB = by * by + bx * bx + bz * bz;
         f32 lenB = FastSqrt(sqB);
-        if (lenA > 1.1920929e-07f && lenB > 1.1920929e-07f) {
+        if (lenA > kFloatEpsilon && lenB > kFloatEpsilon) {
             f32 c = (ax * bx + ay * by + az * bz) / (lenA * lenB);
-            c = -1.0f - c >= 0.0f ? -1.0f : c;
-            c = c + -1.0f >= 0.0f ? 1.0f : c;
+            c = ClampSigned(c);
             angle = acosf(c) * kRadToDeg;
         }
         return curve->Evaluate(angle, nullptr);

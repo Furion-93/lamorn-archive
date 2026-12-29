@@ -5,7 +5,7 @@
 // inline. Names are guesses.
 #include "util/Heap.h"
 
-extern u8 G_71017BDA60[] __asm__("g_71017BDA60");  // ComponentBase vtable
+extern u8 kComponentBaseVtable[] __asm__("g_71017BDA60");  // ComponentBase vtable
 
 struct SharedArrays {
     ~SharedArrays();  // 0x7100211D40
@@ -26,7 +26,7 @@ struct ComponentArena {
 
 [[gnu::always_inline]] inline void* ComponentAlloc(ComponentArena* arena, size_t size) {
     if (!arena)
-        return operator new(size, "NA(0)", nullptr);  // cold
+        return HeapAlloc(size);  // cold
     u8* cur = arena->base + arena->used;
     u8* p = (u8*)(((uintptr_t)cur + 63) & ~(uintptr_t)63);
     arena->used = (uintptr_t)(p + size) + (arena->used - (uintptr_t)cur);
@@ -51,11 +51,13 @@ struct ComponentCreateDesc {
     ComponentRef<ComponentOwnedObject> second;  // 0x50
 };
 
+// Release blocks: `second` never ran in the training run, the others rarely. A destructor whose members differ
+// (or whose blocks end in a jump instead of the copied next check) names them: `// inline warm 10 ~ComponentUnique`.
 struct Component {
     static void* operator new(size_t, void* where) { return where; }
 
     Component(ComponentCreateDesc* desc) {
-        vtable = G_71017BDA60;
+        vtable = kComponentBaseVtable;
         first.owned = desc->first.owned;
         first.ptr = desc->first.ptr;
         desc->first.owned = false;
@@ -75,15 +77,15 @@ struct Component {
     Component(ComponentCreateDesc* desc, const u8* derived) : Component(desc) { vtable = derived; }
 
     ~Component() {
-        vtable = G_71017BDA60;
+        vtable = kComponentBaseVtable;
         if (second.owned) {
             if (ComponentOwnedObject* obj = second.ptr)  // cold
                 delete obj;  // cold
         }
         if (first.owned) {
-            if (SharedArrays* arrays = first.ptr) {  // cold
-                arrays->~SharedArrays();  // cold
-                HeapFree(arrays);  // cold
+            if (SharedArrays* arrays = first.ptr) {  // warm 10
+                arrays->~SharedArrays();  // warm 10
+                HeapFree(arrays);  // warm 10
             }
         }
     }
@@ -129,7 +131,7 @@ template <typename T>
 struct ComponentOptional {
     [[gnu::always_inline]] ~ComponentOptional() {
         if (mHas)
-            mValue.~T();
+            mValue.~T();  // inline-cold
     }
     union {
         T mValue;
@@ -154,8 +156,8 @@ struct ComponentFixedArray {
 struct ComponentOwnedRef {
     [[gnu::always_inline]] ~ComponentOwnedRef() {
         if (owned) {
-            if (ComponentOwnedObject* obj = ptr)
-                delete obj;
+            if (ComponentOwnedObject* obj = ptr)  // inline-cold
+                delete obj;  // inline-cold
         }
     }
     bool owned;  // 0x00
@@ -168,8 +170,8 @@ struct ComponentOwnedRef {
 struct ComponentUnique {
     [[gnu::always_inline]] ~ComponentUnique() {
         if (ComponentOwnedObject* obj = mPtr) {
-            mPtr = nullptr;  // cold
-            delete obj;  // cold
+            mPtr = nullptr;  // warm 10, inline-cold
+            delete obj;  // warm 10, inline-cold
         }
     }
     ComponentOwnedObject* mPtr;

@@ -1,7 +1,9 @@
 // Passes the object's value at +0x40 to its target (vtable +0x10) together with a flag: set when the
-// object's kind bits (+0x1C & 0xF8) are 0xD8 and its linked record reports it (directly when its index
+// object is active and its linked record reports it (directly when its index
 // is set, otherwise only together with a second flag). Names are guesses.
+#include "game/ComponentState.h"
 #include "types.h"
+#include "unk/NotifyTarget.h"
 
 struct Record {
     u8 _00[0x6C];
@@ -12,15 +14,9 @@ struct Record {
     u8 mActive;     // 0xB9
 };
 
-struct Target {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Set(void* value, bool flag);  // +0x10
-};
-
 struct Object {
     u8 _00[0x1C];
-    u8 mKind;         // 0x1C
+    u8 mFlags;         // 0x1C
     u8 _1D[0x40 - 0x1D];
     u8 mValue[8];     // 0x40
     Target* mTarget;  // 0x48
@@ -40,5 +36,5 @@ void Object::Notify() {
             active = (r->mUnset != 0) & (r->mActive != 0);  // warm 100
     }
     if (Target* t = mTarget)
-        t->Set(mValue, (mKind & 0xF8) == 0xD8 && active);
+        t->Set(mValue, IsActiveState(mFlags) && active);
 }

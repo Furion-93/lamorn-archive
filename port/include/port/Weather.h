@@ -40,6 +40,7 @@ public:
     // setting: as above; outside: she is under the open sky; calm: a cutscene, which shows no more than a part of a storm
     void Step(float seconds, int setting, bool outside, bool calm, const Climate& climate = {});
     void At(float x, float z) { mAt[0] = x, mAt[1] = z; }  // where she is
+    void Guest(bool on, float x, float z) { mGuest = on, mGuestAt[0] = x, mGuestAt[1] = z; }  // a sandstorm that stays over one place, also without the setting
     Look Now() const;    // what is to be seen where she is: nothing inside
     Storm Cell() const;  // the one that crosses the desert; none for a chosen kind, which is everywhere
     Kind Current() const { return mKind; }
@@ -61,6 +62,8 @@ private:
     Storm mStorm;
     float mPower = 0, mAge = 0;  // of the storm; power 0: there is none
     bool mEnds = false, mAfterStorm = false;
+    bool mGuest = false;
+    float mGuestAt[2] = {};
     int mStrikes = 0;
     float mWet = 0;
     Look mLook;
@@ -117,9 +120,11 @@ struct Shown {
     float dense = 1;       // more than 1: a strong storm lets her see less far
     float leanX = 0, leanZ = 0, sandAt = 0, rainFlow = 0, sandFlow = 0;  // Air
     float light[3] = {1, 1, 1};  // of the time of day, on clouds and dust
-    float sun[3] = {-0.906f, 0.423f, 0.016f}, sunlight = 1;  // the way to it, and how much of it the time of day has
+    float sun[3] = {-0.788f, 0.342f, 0.512f}, sunlight = 1;  // the way to it, and how much of it the time of day has
+    float lamp[3] = {}, lampWay[3] = {0, 0, -1}, lampLight = 0;  // the light of the bike (biketune::Lamp), which rain and sand fly through
 };
 void Update(float seconds, bool outside, bool calm, float sun = Climate::kNoSun);  // sun: its angle, as in Climate
+void Guest(bool on, float x, float z);  // for the next Update on: a sandstorm over that place
 void Hold();  // instead of it behind the pause menu: the picture stays, the sound goes
 void Move(const float at[3]);  // after Update, the same step
 void UpdateCover(const float at[3], Cover::Ray ray, void* world);  // after Update; does nothing on dry ground

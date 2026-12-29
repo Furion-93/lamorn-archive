@@ -4,9 +4,11 @@
 #include "audio/AudioVec.h"
 #include "game/EntityLookup.h"
 #include "game/RangedCurve.h"
+#include "math/MatrixMath.h"
 #include "math/Transform.h"
 #include "math/Vectors.h"
 #include "ui/LinkIterator.h"
+#include "util/Atomic.h"
 #include "util/String.h"
 
 static constexpr u32 kLinkDriven = 0x15739134;
@@ -39,10 +41,10 @@ OptionalMatrix34 GetLinkedMatrix(EntityWorld* world, CEntityComponent* self, u32
 struct NameRef {
     NameRef(const String& name) : mData(name.mData), mBuffer(name.mBuffer), mLength(name.mLength) {
         if (mBuffer)
-            __atomic_add_fetch(&mBuffer->refCount, 1, __ATOMIC_SEQ_CST);
+            AddCount(&mBuffer->refCount);
     }
     ~NameRef() {
-        if (mBuffer && __atomic_sub_fetch(&mBuffer->refCount, 1, __ATOMIC_SEQ_CST) == 0)
+        if (mBuffer && DropCount(&mBuffer->refCount) == 0)
             Free(mBuffer);
     }
 
@@ -85,14 +87,14 @@ void LinkedDriver::Update(EntityWorld* world) {
         return;
 
     DriverProps* props = mProps;
-    f32 strength = vec::Clamp(props->mStrength.Evaluate(mTime), 0.0f, 1.0f);
+    f32 strength = vec::Clamp01(props->mStrength.Evaluate(mTime));
 
     AudioVec3 origin = {0.0f, 0.0f, 0.0f};
     ActiveFilter filter;
     OptionalMatrix34 matrix = GetLinkedMatrix(world, this, kLinkOrigin, &filter);
     bool hasOrigin = matrix.mValid;
     if (hasOrigin)
-        origin = {matrix.mMatrix.m[0][3], matrix.mMatrix.m[1][3], matrix.mMatrix.m[2][3]};
+        origin = PositionOf(matrix.mMatrix);
 
     LinkKindQuery query(this, (StateContext*)world, kLinkDriven);
     for (LinkCursor it = LinkCursor::First(&query); !it.IsAtEnd();

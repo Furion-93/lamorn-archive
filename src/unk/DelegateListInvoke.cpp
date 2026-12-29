@@ -1,5 +1,7 @@
 // A singly linked list of member-function delegates, invoked in order (the next node is read before
 // each call, so a delegate may unlink itself). Names are guesses.
+#include "math/MatrixMath.h"
+#include "math/Near.h"
 #include "math/Types.h"
 #include "util/Opaque.h"
 
@@ -197,13 +199,11 @@ struct Mover {
 // 0x7100675764
 void Mover::SetPosition(const Vec3* p) {
     TransformData* t = mTransform;
-    if (__builtin_fabsf(p->x - t->mPos.x) < 1.1920929e-7f &&
-        __builtin_fabsf(p->y - t->mPos.y) < 1.1920929e-7f &&  // warm 300
-        __builtin_fabsf(p->z - t->mPos.z) < 1.1920929e-7f)
+    if (IsNear(p->x, t->mPos.x, kFloatEpsilon) &&
+        IsNear(p->y, t->mPos.y, kFloatEpsilon) &&  // warm 300
+        IsNear(p->z, t->mPos.z, kFloatEpsilon))
         return;  // warm 300
-    t->mRows[0][3] = p->x;
-    t->mRows[1][3] = p->y;
-    t->mRows[2][3] = p->z;
+    SetPositionOf(t->mRows, *p);
     mTransform->mPos = *p;
 #pragma nounroll
     for (MoveNode* n = mOnMove; n;) {  // warm 250

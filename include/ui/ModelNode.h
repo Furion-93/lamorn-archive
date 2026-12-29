@@ -5,6 +5,7 @@
 #include "ui/SceneCalls.h"
 #include "util/NameHash.h"
 #include "util/SharedHandle.h"
+#include "util/VirtualSlots.h"
 
 // an entry of an enumeration that the assets define
 struct [[gnu::packed]] IdGuid {
@@ -299,11 +300,7 @@ static inline const AssetGuid* GetSceneKey(const EntityInfo* entity) {
 const AssetGuid* SceneKeyOf(const EntityInfo* entity) __asm__("Fn_710049BE64");  // 0x710049BE64, the same
 
 // a part of a model asset with data for one purpose
-struct ModelAssetPart {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
-    virtual void V18();
+struct ModelAssetPart : VirtualSlots<4> {
     virtual bool IsKind(u32 kind);  // +0x20, four letters
 };
 

@@ -5,16 +5,17 @@
 #include <arm_neon.h>
 
 #include "effect/ParticleSystem.h"
+#include "math/CMath.h"
 #include "math/Constants.h"
 #include "math/Directions.h"
+#include "math/MinMax.h"
+#include "math/Near.h"
+#include "math/VectorMath.h"
 
-extern "C" f32 acosf(f32);
-extern "C" f32 sinf(f32);
-extern "C" f32 cosf(f32);
 extern "C" f64 floor(f64);
 
 static constexpr f64 kStepsPerSecond = 15360.0;  // 60 * 256
-static constexpr f32 kNoWay = 1.1920929e-07f;
+static constexpr f32 kNoWay = kFloatEpsilon;
 static constexpr f32 kMinRestOfWay = 0.01f;  // a shorter one gets no point
 static constexpr s32 kFramesAfterStop = 900;
 
@@ -45,16 +46,10 @@ using namespace particle;
 
 #define INLINE [[gnu::always_inline]] inline
 
-INLINE f32 AtLeast0(f32 x) { return 0.0f - x >= 0.0f ? 0.0f : x; }
-INLINE f32 ClampCos(f32 x) {
-    x = -1.0f - x >= 0.0f ? -1.0f : x;
-    return x + -1.0f >= 0.0f ? 1.0f : x;
-}
-INLINE f32 LengthSq(const Vec3& v) { return v.y * v.y + v.x * v.x + v.z * v.z; }
-INLINE f32 Length(const Vec3& v) { return FastSqrt(LengthSq(v)); }
+INLINE f32 Length(const Vec3& v) { return FastSqrt(LengthSquared(v)); }
 INLINE bool CanNormalize(const Vec3& v) {
     return IsFinite(v.x) && IsFinite(v.y) && IsFinite(v.z) &&
-           !(v.x * v.x + v.y * v.y + v.z * v.z < kMinLengthSq);
+           !(Dot(v, v) < kMinLengthSq);
 }
 INLINE Vec3 Normalized(const Vec3& v) {
     float32x4_t q = vcombine_f32(vset_lane_f32(v.y, vdup_n_f32(v.x), 1), vset_lane_f32(v.z, vdup_n_f32(0.0f), 0));
@@ -133,7 +128,7 @@ INLINE bool TurnHead(Swoosh* self, GraphContext* ctx, f32 strength, TurnedHead* 
     f32 lastLength = Length(lastWay);
     Vec3* target = self->GetVec3(self->mBaseDesc->mEmitTranslation);
     Vec3 way = *target - *from;
-    f32 lengthSq = LengthSq(way);
+    f32 lengthSq = LengthSquared(way);
     if (lengthSq <= 0.0f)
         return false;
     if (lastLength <= kNoWay)
@@ -141,8 +136,8 @@ INLINE bool TurnHead(Swoosh* self, GraphContext* ctx, f32 strength, TurnedHead* 
     f32 length = lengthSq * FastRsqrt(lengthSq);
     if (length <= kNoWay)
         return false;
-    f32 dot = lastWay.x * way.x + lastWay.y * way.y + lastWay.z * way.z;
-    f32 angle = acosf(ClampCos(dot / (lastLength * length)));
+    f32 dot = Dot(lastWay, way);
+    f32 angle = acosf(ClampSigned(dot / (lastLength * length)));
     if (angle <= 0.0f)
         return false;
     Vec3 lastDir = Normalized(lastWay);
@@ -219,7 +214,7 @@ INLINE DuePoints CountDuePoints(Swoosh* self, GraphContext* ctx, const TurnedHea
     f32 perUnit = 0.0f;
     self->mDesc->mPointsPerUnit->Evaluate(ctx, self->mFrame, &perUnit);
     f32 way = Length(*self->GetVec3(self->mDesc->mHeadMovement));
-    perUnit = AtLeast0(perUnit);
+    perUnit = Max(0.0f, perUnit);
     f32 distance = FastRecip(perUnit);
     f32 points = way * perUnit + self->mPointsDue;
     self->mPointDistance = distance;
@@ -573,7 +568,7 @@ void StepSwoosh(Swoosh* self, GraphContext* ctx, f64 dt) {
     if (GraphNode* timeScale = self->mDesc->mTimeScale) {
         f32 scale = 1.0f;
         timeScale->Evaluate(ctx, self->mFrame, &scale);  // cold
-        steps = (f64)AtLeast0(scale) * dt * kStepsPerSecond;
+        steps = (f64)Max(0.0f, scale) * dt * kStepsPerSecond;
     } else {
         steps = dt * kStepsPerSecond;
     }

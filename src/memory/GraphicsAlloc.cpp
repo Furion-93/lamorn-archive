@@ -7,5 +7,5 @@ void* GraphicsReallocate(void* ptr, size_t size, void* user);  // 0x71000ABA00
 // 0x71000ABA00
 void* GraphicsReallocate(void* ptr, size_t size, void* user) {
     AllocFlagsScope scope(0x100);
-    return ReallocTagged(ptr, size, 2, 1, 8, "NA(0)", nullptr);
+    return ReallocTagged(ptr, size, kAllocAligned, 1, 8, "NA(0)", nullptr);
 }

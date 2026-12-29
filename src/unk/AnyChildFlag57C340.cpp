@@ -3,19 +3,15 @@
 // Names are guesses.
 #include "types.h"
 #include "game/EntityWorld.h"
+#include "util/VirtualSlots.h"
 
 struct ChildState {
     u8 _00[0x72];
     u8 mActive;  // 0x72
 };
 
-struct Child;
-struct ChildVtbl {
-    void* unk00[0x188 / 8];
-    ChildState* (*GetState)(Child* self);  // +0x188
-};
-struct Child {
-    ChildVtbl* mVtbl;
+struct Child : VirtualSlots<49> {
+    virtual ChildState* GetState();  // +0x188
 };
 
 struct ChildEntry {
@@ -26,6 +22,12 @@ struct ChildEntry {
 struct EntityInfo {
     u8 _00[0xD13];
     u8 mAlternate;  // 0xD13
+};
+
+// what UsesFlag knows of the entity
+struct EntityWithInfo {
+    u8 _00[0xA8];
+    EntityInfo* mInfo;  // 0xA8
 };
 
 struct Owner {
@@ -48,7 +50,7 @@ struct Owner {
 bool Owner::UsesFlag(EntityWorld* world) {
     EntityBase* e = world->mEntries[SlotOf(mEntityHandle)].mEntity;
     e->GetTypeId();
-    EntityInfo* info = *(EntityInfo**)((u8*)e + 0xA8);
+    EntityInfo* info = ((const EntityWithInfo*)e)->mInfo;
     return info->mAlternate ? mFlagB : mFlagA;
 }
 
@@ -58,7 +60,7 @@ bool Owner::AnyChildActive() {
         return false;
     for (s32 i = 0; i < mChildCount; i++) {
         Child* c = mChildren[i].mChild;
-        if (c->mVtbl->GetState(c)->mActive)
+        if (c->GetState()->mActive)
             return true;
     }
     return false;

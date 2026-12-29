@@ -1,8 +1,8 @@
 // Constructor of a render layer: five pass slots and nine link heads that point back at the layer,
 // eight empty shared references and handles taken from the creator. Names are guesses.
+#include "util/CString.h"
 #include "util/SharedPtr.h"
-
-extern "C" void* memcpy(void* dst, const void* src, size_t n);
+#include "util/VirtualSlots.h"
 
 class RenderLayer;
 
@@ -34,21 +34,7 @@ struct LayerSource {
     virtual TSharedPtr<void> Get();  // +0x10
 };
 
-struct LayerHandleSource {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
+struct LayerHandleSource : VirtualSlots<14> {
     virtual TSharedPtr<void> Create();  // +0x70
 };
 
@@ -96,19 +82,21 @@ static_assert(__builtin_offsetof(LayerPassBlock, mLinks) == 0x1D0);
 
 class RenderLayer {
 public:
-    RenderLayer(RenderLayerCreator* creator, const LayerParams* params, const LayerRange* range, u64 arg5, u64 arg6, const LayerBounds* bounds, const LayerRange* range2, u32 arg9, u64 flags);  // 0x7100130200
+    RenderLayer(RenderLayerCreator* creator, const LayerParams* params, const LayerRange* range, u64 unk018,
+                u64 unk028, const LayerBounds* bounds, const LayerRange* range2, u32 unk3B0,
+                u64 flags);  // 0x7100130200
 
     u64 mUnk000;                 // 0x000
     u64 mUnk008;                 // 0x008
     u64 mUnk010;                 // 0x010
-    u64 mArg5;                   // 0x018
+    u64 mUnk018;                 // 0x018
     u64 mUnk020;                 // 0x020
-    u64 mArg6;                   // 0x028
+    u64 mUnk028;                 // 0x028
     LayerParams mParams;         // 0x030
     LayerRange mRange;           // 0x060
     LayerPassBlock mPasses;      // 0x070
     TSharedPtr<void> mShared[8]; // 0x330
-    u32 mArg9;                   // 0x3B0
+    u32 mUnk3B0;                 // 0x3B0
     s32 mUnk3B4;                 // 0x3B4
     s32 mUnk3B8;                 // 0x3B8
     LayerBounds mBounds;         // 0x3BC
@@ -172,9 +160,11 @@ LayerPassBlock::LayerPassBlock(RenderLayer* owner, const LayerParams* params, u3
 }
 
 // 0x7100130200
-RenderLayer::RenderLayer(RenderLayerCreator* creator, const LayerParams* params, const LayerRange* range, u64 arg5, u64 arg6, const LayerBounds* bounds, const LayerRange* range2, u32 arg9, u64 flags)
-    : mUnk000(0), mUnk008(0x10000), mUnk010(0x10000), mArg5(arg5), mUnk020(0), mArg6(arg6), mParams(*params),
-      mRange(*range), mPasses(this, &mParams, (u32)flags), mArg9(arg9), mUnk3B4(-1), mUnk3B8(-1), mBounds(*bounds),
+RenderLayer::RenderLayer(RenderLayerCreator* creator, const LayerParams* params, const LayerRange* range,
+                         u64 unk018, u64 unk028, const LayerBounds* bounds, const LayerRange* range2, u32 unk3B0,
+                         u64 flags)
+    : mUnk000(0), mUnk008(0x10000), mUnk010(0x10000), mUnk018(unk018), mUnk020(0), mUnk028(unk028), mParams(*params),
+      mRange(*range), mPasses(this, &mParams, (u32)flags), mUnk3B0(unk3B0), mUnk3B4(-1), mUnk3B8(-1), mBounds(*bounds),
       mRange2(*range2), mSource(SourceOf(creator)), mUnk3F8(), mUnk428(1), mUnk429(1), mUnk42C(-1), mUnk430(7),
       mUnk434(5), mUnk438(6), mHandle(creator->mHandles->Create()) {
     mPasses.mFlags |= 0x60;

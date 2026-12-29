@@ -2,13 +2,16 @@
 // kTypeTokenPool) gets the id for the token group with the enemy's key. The request is forgotten either way; then the
 // action that is prepared is dropped, unless it is locked or has no kind. Names are guesses, except that of the script
 // function.
+#include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "util/Atomic.h"
 #include "util/RefCounted.h"
+#include "util/VirtualSlots.h"
 
-extern RefCounted gNullResourceDirect __asm__("gNullResource");  // addressed directly here
+static constexpr u32 kNoToken = 0xFFFFFFFF;
+
 extern const u32 kNoKind __asm__("g_71013CB294");
-
 
 struct TokenGroup {
     u8 _00[8];
@@ -40,42 +43,8 @@ struct ActionProps {
     u32 mKind;  // 0x14
 };
 
-class Action {
+class Action : public VirtualSlots<34> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
-    virtual void Unk70();
-    virtual void Unk78();
-    virtual void Unk80();
-    virtual void Unk88();
-    virtual void Unk90();
-    virtual void Unk98();
-    virtual void UnkA0();
-    virtual void UnkA8();
-    virtual void UnkB0();
-    virtual void UnkB8();
-    virtual void UnkC0();
-    virtual void UnkC8();
-    virtual void UnkD0();
-    virtual void UnkD8();
-    virtual void UnkE0();
-    virtual void UnkE8();
-    virtual void UnkF0();
-    virtual void UnkF8();
-    virtual void Unk100();
-    virtual void Unk108();
     virtual ActionProps* GetProps();  // 0x110
 };
 
@@ -108,13 +77,13 @@ void ForceReleaseActionToken(TokenUser* self, EntityWorld* world) __asm__("fn_71
 
 // 0x710036751C
 void ForceReleaseActionToken(TokenUser* self, EntityWorld* world) {  // hot 10000
-    if (self->mTokenId == 0xFFFFFFFF)
+    if (self->mTokenId == kNoToken)
         return;
     u32 handle = self->mTokenPool;  // count 1000
     if (handle != kNullHandle) {    // count 1000
         TokenPool* pool = (TokenPool*)world->mEntries[SlotOf(handle)].mEntity;
         if (pool && pool->mId == handle && IsAlive(pool) && pool->GetTypeId() == kTypeTokenPool &&
-            (pool->mFlags & 0xF8) == 0xD8) {
+            IsActiveState(pool->mFlags)) {
             u32 id = self->mTokenId;
             SharedTokenGroup* it = pool->mGroups;
             SharedTokenGroup* end = it + pool->mGroupCount;
@@ -124,7 +93,7 @@ void ForceReleaseActionToken(TokenUser* self, EntityWorld* world) {  // hot 1000
                 RefCounted* owner = it->mOwner;
                 owner->AddRef();
                 s32 k = group->mGroupKey;
-                if (__atomic_sub_fetch(&owner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+                if (DropCount(&owner->mRefCount) <= 0)
                     owner->Destroy();  // cold
                 if (k == key)
                     break;
@@ -142,12 +111,12 @@ void ForceReleaseActionToken(TokenUser* self, EntityWorld* world) {  // hot 1000
             }
             if (group)
                 ReleaseToken(group, world, id);
-            if (__atomic_sub_fetch(&owner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+            if (DropCount(&owner->mRefCount) <= 0)
                 owner->Destroy();  // warm 1
         }
     }
     self->mUnk5B0 = 0;
-    self->mTokenId = 0xFFFFFFFF;
+    self->mTokenId = kNoToken;
     OptionalAction* action = &self->mAction;
     if (action->mHas && !action->mIsLocked && action->mAction->GetProps()->mKind != kNoKind)
         ((OptionalRefs*)action)->Reset();

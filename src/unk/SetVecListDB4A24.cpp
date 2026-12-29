@@ -1,6 +1,7 @@
 // Assigns an inline list of 16-byte vectors (count first, elements packed behind it) and one vector.
 // Names are guesses.
 #include "math/Types.h"
+#include "util/AtOffset.h"
 #include "util/Opaque.h"
 
 struct VecList {
@@ -14,7 +15,7 @@ struct VecList {
             for (s64 off = 0; off != bytes; off += sizeof(Vec4)) {
                 off = Opaque(off);
                 off = Opaque(off);
-                *(Vec4*)((u8*)mItems + off) = *(const Vec4*)((const u8*)o.mItems + off);
+                *AtOffset<Vec4>(mItems, off) = *AtOffset<const Vec4>(o.mItems, off);
             }
             mCount = o.mCount;
         }

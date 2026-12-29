@@ -2,6 +2,10 @@
 #include "types.h"
 #include "util/RawMemory.h"
 
+struct Floats4 {
+    f32 v[4];
+};
+
 struct Floats4f {
     f32 f0, f1, f2, f3;
 };
@@ -20,47 +24,60 @@ u32 InitD8D6F0(ObjD8D6F0* self, u64 a1, u64 a2, u64 a3, u8* a4, u8* a5, u8* a6);
 // 0x7100D8D6F0
 u32 InitD8D6F0(ObjD8D6F0* self, u64 a1, u64 a2, u64 a3, u8* a4, u8* a5, u8* a6) {
     alignas(16) u8 frame[0x10];
-    u64 r0 = MaskedChildSet_Find(a3, (u64)At<u32>(a4, 0x4));
-    if (r0 != 0) {
-        u64 r1 = Fn_7100D8E064(r0);
-        u8* v1 = At<u8*>(a5, 0);
-        u64 v2 = self->mUnk00;
-        u64 v4 = At<u64>(At<u64>(v2, 0), 0x70);
-        Floats4f r2 = ((Floats4f (*)(u64, void*, void*))v4)(v2, v1 + 0xC, (u8*)r1 + 0x24);
-        u8* v5 = At<u8*>(a5, 0);
-        Floats4f r3 = Fn_7100D8BF40(r1);
-        u64 v6 = self->mUnk00;
-        At<f32>(frame, 0) = r3.f0;
-        At<f32>(frame, 0x4) = r3.f1;
-        At<f32>(frame, 0x8) = r3.f2;
-        At<f32>(frame, 0xC) = r3.f3;
-        ((void (*)(u64, void*, void*))VtableEntry(v6, 0x30))(v6, v5 + 0xE, frame);
-        u8* v9 = At<u8*>(a5, 0);
-        f32 v10 = At<f32>(r1, 0x6C);
-        f32 v11 = At<f32>(r1, 0x70);
-        u64 v12 = At<u64>(r1, 0x64);
-        u64 v13 = self->mUnk00;
-        At<f32>(frame, 0x8) = v10;
-        At<f32>(frame, 0xC) = v11;
-        At<u64>(frame, 0) = v12;
-        u64 v15 = At<u64>(At<u64>(v13, 0), 0x30);
-        Floats4f r5 = ((Floats4f (*)(u64, void*, void*, f32, f32))v15)(v13, v9 + 0xA, frame, v10, v11);
-        u32 v16 = At<u8>(a6, 0);
-        if (!(((v16 >> 0) & 1) != 0)) {
-            u8* v17 = At<u8*>(a5, 0);
-            Floats4f r6 = GetSizeRecip5FD7E0(At<u64>(r1, 0x78));
-            u64 v19 = self->mUnk00;
-            At<f32>(frame, 0) = r6.f0;
-            At<f32>(frame, 0x4) = r6.f1;
-            At<f32>(frame, 0x8) = r6.f2;
-            At<f32>(frame, 0xC) = r6.f3;
-            ((void (*)(u64, void*, void*))VtableEntry(v19, 0x30))(v19, v17 + 0x1C, frame);
+    u64 made = MaskedChildSet_Find(a3, At<u32>(a4, 4));
+    if (made != 0) {
+        u64 made2 = Fn_7100D8E064(made);
+        u64 first = At<u64>(a5, 0);
+        u64 inner = made2 + 36;
+        u64 field00 = self->mUnk00;
+        u64 inner2 = first + 12;
+        u64 method = At<u64>(At<u64>(field00, 0), 0x70);
+        ((void (*)(u64, u64, u64))method)(field00, inner2, inner);
+        u64 inner3 = At<u64>(a5, 0) + 14;
+        Floats4 made4 = __builtin_bit_cast(Floats4, Fn_7100D8BF40(made2));
+        f32 made5 = made4.v[0];
+        f32 made6 = made4.v[1];
+        f32 made7 = made4.v[2];
+        f32 made8 = made4.v[3];
+        u64 field002 = self->mUnk00;
+        At<f32>(frame, 0) = made5;
+        At<f32>(frame, 4) = made6;
+        At<f32>(frame, 8) = made7;
+        At<f32>(frame, 0xC) = made8;
+        u64 method2 = At<u64>(At<u64>(field002, 0), 0x30);
+        ((void (*)(u64, u64, void*, f32, f32, f32, f32))method2)(field002, inner3, frame, made5, made6, made7, made8);
+        u64 inner4 = At<u64>(a5, 0) + 10;
+        f32 value6C = At<f32>(made2, 0x6C);
+        f32 value70 = At<f32>(made2, 0x70);
+        u64 value64 = At<u64>(made2, 0x64);
+        u64 field003 = self->mUnk00;
+        At<f32>(frame, 8) = value6C;
+        At<f32>(frame, 0xC) = value70;
+        At<u64>(frame, 0) = value64;
+        u64 method3 = At<u64>(At<u64>(field003, 0), 0x30);
+        ((void (*)(u64, u64, void*, f32, f32))method3)(field003, inner4, frame, value6C, value70);
+        if ((At<u8>(a6, 0) & 1) == 0) {
+            u64 inner5 = At<u64>(a5, 0) + 28;
+            Floats4 made11 = __builtin_bit_cast(Floats4, GetSizeRecip5FD7E0(At<u64>(made2, 0x78)));
+            f32 made12 = made11.v[0];
+            f32 made13 = made11.v[1];
+            f32 made14 = made11.v[2];
+            f32 made15 = made11.v[3];
+            u64 field004 = self->mUnk00;
+            At<f32>(frame, 0) = made12;
+            At<f32>(frame, 4) = made13;
+            At<f32>(frame, 8) = made14;
+            At<f32>(frame, 0xC) = made15;
+            u64 method4 = At<u64>(At<u64>(field004, 0), 0x30);
+            ((void (*)(u64, u64, void*, f32, f32, f32, f32))method4)(
+                field004, inner5, frame, made12, made13, made14, made15);
         }
-        u8* v22 = At<u8*>(a5, 0);
-        u64 v23 = self->mUnk00;
-        u64 v24 = At<u64>(v23, 0);
-        u64 v25 = At<u64>(r1, 0x78);
-        ((void (*)(u64, void*, u64, u64))At<u64>(v24, 0x48))(v23, v22 + 0x8, v25, At<u64>(r1, 0x88));
+        u64 inner6 = At<u64>(a5, 0) + 8;
+        asm("" : "+r"(inner6));
+        u64 field005 = self->mUnk00;
+        u64 value78 = At<u64>(made2, 0x78);
+        u64 method5 = At<u64>(At<u64>(field005, 0), 0x48);
+        ((void (*)(u64, u64, u64, u64))method5)(field005, inner6, value78, At<u64>(made2, 0x88));
     }
-    return r0 != 0;
+    return made != 0;
 }

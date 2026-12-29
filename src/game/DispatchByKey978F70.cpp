@@ -14,7 +14,7 @@ void TellModuleOfState(GameState* state) {
     u32 tag = state->mLevelTag;
     for (Module *module = modules->mData, *end = module + count; module != end; ++module) {
         if (module->mTag == tag) {
-            ((const BoundCallback<void(GameState*)>&)module->mC4)(state);
+            ((const BoundCallback<void(GameState*)>&)module->mStateMade)(state);
             return;
         }
     }

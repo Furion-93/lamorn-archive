@@ -2,118 +2,69 @@
 #include "types.h"
 #include "util/RawMemory.h"
 
-struct Elem10 {
-    u8 mData[0x10];
-};
-
 extern u8 kNoRef[] __asm__("g_71013CB294");
 
+// keeps the mask apart from the shift behind it
+[[gnu::always_inline]] inline u64 Masked(u64 index) {
+    asm volatile("" : "+r"(index));
+    return index;
+}
+
 struct Obj5212E8 {
-    u8 mPad00[0x48];
-    u32 mUnk48;  // 0x48
+    u8 mPad00[0x10];
+    u32 mUnk10;  // 0x10
 };
 
-u64 Fn_71005212E8(Obj5212E8* self, u8* a1) __asm__("Fn_71005212E8");
+struct Ret5212E8 {
+    u32 mUnk00;  // 0x00
+    u32 mUnk04;  // 0x04
+};
+
+Ret5212E8 Init5212E8(Obj5212E8* self, u8* a1) __asm__("Fn_71005212E8");
 
 // 0x71005212E8
-u64 Fn_71005212E8(Obj5212E8* self, u8* a1) {
-    u32 v0 = self->mUnk48;
-    u64 m32;
-    if ((u32)(v0 + 1) == 0) {
-        m32 = (u64)kNoRef;
-    } else {
-        u64 t0 = (u32)v0 & 0x1FFFFu;
-        u8* t2 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t0]);
-        u64 v1 = At<u64>(t2, 0);
-        u64 m29;
-        if (v1 == 0) {
-            m29 = (u64)kNoRef;
-        } else {
-            u32 v2 = At<u32>(v1, 0x18);
-            u64 m26;
-            if (v2 != v0) {
-                m26 = (u64)kNoRef;
+Ret5212E8 Init5212E8(Obj5212E8* self, u8* a1) {
+    u64 value;
+    u8* bits;
+    u8* slots;
+    u64 target;
+    u32 handle;
+    u64 other;
+    u32 slot;
+    u64 list;
+    u64 items;
+    u32 field48 = At<u32>(self, 0x48);
+    if (field48 != -1 && (bits = a1 + 0x570000, slots = bits + 0x160,
+        target = At<u64>((slots + (Masked((u64)field48 & 0x1FFFF) << 4)), 0), target != 0) &&
+        At<u32>(target, 0x18) == field48 && (At<u8>(target, 0x1C) & 6) == 2) {
+        u64 table = At<u64>(target, 0);  // cold
+        u64 copy = target;  // cold
+        u64 method = At<u64>(table, 0x10);  // cold
+        u64 made = ((u64 (*)(u64, void*))method)(copy, a1);  // cold
+        u32 constant = 0x81718106;  // cold
+        if ((u32)made == constant && (handle = At<u32>(target, 0x134)) != -1 &&  // cold
+            (other = At<u64>((slots + (Masked((u64)handle & 0x1FFFF) << 4)), 0)) != 0 &&  // cold
+            At<u32>(other, 0x18) == handle && (At<u8>(other, 0x1C) & 6) == 2) {  // cold
+            u64 table2 = At<u64>(other, 0);  // cold
+            u64 copy2 = other;  // cold
+            u64 method2 = At<u64>(table2, 0x10);  // cold
+            u64 made2 = ((u64 (*)(u64))method2)(copy2);  // cold
+            u32 constant2 = 0x931B692F;  // cold
+            if ((u32)made2 == constant2 && (slot = At<u32>(other, 0x258), (s32)slot >= 0) &&  // cold
+                (list = At<u64>(other, 0x30), (s32)At<u32>(list, 0x18) > (s32)slot) &&  // cold
+                (items = At<u64>(list, 0x20)) != 0) {  // cold
+                u32 constant3 = 0x1D8;
+                u64 inner = items + (u64)(u32)slot * (u64)(u32)constant3;
+                value = inner + 0x130;
+                asm volatile("" : "+r"(value));
             } else {
-                u32 t3 = At<u8>(v1, 0x1C) & 6;
-                u64 m23;
-                if (t3 != 2) {
-                    m23 = (u64)kNoRef;
-                } else {
-                    u8* v4 = At<u8*>(v1, 0);
-                    u64 r0 = ((u64 (*)(u64))At<u64>(v4, 0x10))(v1);
-                    u64 m20;
-                    if ((u32)r0 != 0x81718106u) {
-                        m20 = (u64)kNoRef;
-                    } else {
-                        u32 v6 = At<u32>(v1, 0x134);
-                        u64 m17;
-                        if ((u32)(v6 + 1) == 0) {
-                            m17 = (u64)kNoRef;
-                        } else {
-                            u64 t4 = (u32)v6 & 0x1FFFFu;
-                            u8* t6 = (u8*)((u64)&((Elem10*)((u8*)a1 + 0x570160))[t4]);
-                            u64 v7 = At<u64>(t6, 0);
-                            u64 m15;
-                            if (v7 == 0) {
-                                m15 = (u64)kNoRef;
-                            } else {
-                                u32 v8 = At<u32>(v7, 0x18);
-                                u64 m13;
-                                if (v8 != v6) {
-                                    m13 = (u64)kNoRef;
-                                } else {
-                                    u32 t7 = At<u8>(v7, 0x1C) & 6;
-                                    u64 m11;
-                                    if (t7 != 2) {
-                                        m11 = (u64)kNoRef;
-                                    } else {
-                                        u64 r1 = ((u64 (*)(u64))VtableEntry(v7, 0x10))(v7);
-                                        u64 m9;
-                                        if ((u32)r1 != 0x931B692Fu) {
-                                            m9 = (u64)kNoRef;
-                                        } else {
-                                            u32 v12 = At<u32>(v7, 0x258);
-                                            u64 m7;
-                                            if (((v12 >> 31) & 1) != 0) {
-                                                m7 = (u64)kNoRef;
-                                            } else {
-                                                u8* v13 = At<u8*>(v7, 0x30);
-                                                u32 v14 = At<u32>(v13, 0x18);
-                                                u64 m3;
-                                                if ((s32)v14 <= (s32)v12) {
-                                                    m3 = (u64)kNoRef;
-                                                } else {
-                                                    u64 v15 = At<u64>(v13, 0x20);
-                                                    u64 m0;
-                                                    if (v15 == 0) {
-                                                        m0 = (u64)kNoRef;
-                                                    } else {
-                                                        u64 t8 = v15 + (u64)(u32)v12 * (u64)(u32)0x1D8u;
-                                                        m0 = t8 + 0x130ull;
-                                                    }
-                                                    m3 = m0;
-                                                }
-                                                m7 = m3;
-                                            }
-                                            m9 = m7;
-                                        }
-                                        m11 = m9;
-                                    }
-                                    m13 = m11;
-                                }
-                                m15 = m13;
-                            }
-                            m17 = m15;
-                        }
-                        m20 = m17;
-                    }
-                    m23 = m20;
-                }
-                m26 = m23;
+                value = (u64)(u8*)kNoRef;
             }
-            m29 = m26;
+        } else {
+            value = (u64)(u8*)kNoRef;
         }
-        m32 = m29;
+    } else {
+        value = (u64)(u8*)kNoRef;
     }
-    return m32;
+    return __builtin_bit_cast(Ret5212E8, value);
 }

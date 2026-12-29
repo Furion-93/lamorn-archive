@@ -1,8 +1,7 @@
 // Releases the reference (+0x8) of every 0x90-byte element of an array (count +0x0, data +0x8), then
 // frees the data. Names are guesses.
+#include "memory/Alloc.h"
 #include "util/RefCounted.h"
-
-void Free(void* ptr);  // 0x7100002A38
 
 struct Elem {
     u8 unk00[8];

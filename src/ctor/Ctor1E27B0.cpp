@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "game/EntityLookup.h"
 #include "util/PlacementNew.h"
 #include "util/RawMemory.h"
 
@@ -31,19 +32,18 @@ Ret1E27B0 Fn_71001E27B0(Obj1E27B0* self, u64 a1) __asm__("Fn_71001E27B0");
 // 0x71001E27B0
 Ret1E27B0 Fn_71001E27B0(Obj1E27B0* self, u64 a1) {
     Ret1E27B0 ret;
-    if (((u32)At<u8>((u8*)self->mUnk08, 0x210)) != 0) {
-        u64 t0 = (u32)self->mUnk1C & 0x1FFFFu;  // cold
-        u8* t1 = (u8*)((u64)((Stride<16>*)(u64)a1 + t0));  // cold
-        u8* t2 = (u8*)((u64)(t1) + 0x570160ull);  // cold
-        u64 v3 = At<u64>(t2, 0);  // cold
-        ((void (*)(u64))(At<u64>(At<u8*>(v3, 0), 0x10)))(v3);  // cold
-        new (&ret) Result(Fn_710061D6C8(v3, ((u8*)self->mUnk08) + 0xF4));  // cold
+    if (At<u8>(self->mUnk08, 0x210) != 0) {
+        Obj1E27B0* owner = self;  // cold
+        asm("" : "+r"(owner));  // cold
+        EntityBase* e = ((EntityWorld*)a1)->mEntries[self->mUnk1C & 0x1FFFF].mEntity;  // cold
+        e->GetTypeId();  // cold
+        new (&ret) Result(Fn_710061D6C8((u64)e, (u8*)owner->mUnk08 + 0xF4));  // cold
         return ret;  // cold
     }
-    u64 v7 = self->mUnk118;
-    u64 v8 = self->mUnk120;
-    ret.mUnk00 = v7;
-    ret.mUnk08 = v8;
-    ADD_REF_COUNT(v8);
+    u64 object = self->mUnk118;
+    u64 shared = self->mUnk120;
+    ret.mUnk00 = object;
+    ret.mUnk08 = shared;
+    ADD_REF_COUNT(shared);
     return ret;
 }

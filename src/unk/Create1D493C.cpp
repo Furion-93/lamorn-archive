@@ -2,8 +2,7 @@
 // the values that the material wants, one part for each ValueRef that is set. Called for every new
 // CParticleDynamicRenderState (0x71001D3B60). Names are guesses.
 #include "effect/ElectricSystem.h"
-
-void* AllocGameMemory(s32 size, u32 flags, s32 unk, s32* outSize);  // 0x71000FB750
+#include "memory/SmallAllocator.h"
 
 void InitRenderData(ElectricRenderData* data, s32 numBolts, s32 numBoltPoints, s32 unk, f32* boltValues,
                     f32* pointValues, s32 boltStride, s32 pointStride, const ValueRef* refs,

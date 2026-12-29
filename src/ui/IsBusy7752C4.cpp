@@ -1,35 +1,15 @@
-// Component 0xA2BFA246: whether it is still busy. It is while its mode is not negative, while one of its sources has a
-// value above 0 left and, if it uses the state object, while that says so. Names are guesses.
+// Component kTypePsybotManager: whether it is still busy. It is while its mode is not negative, while one of its
+// sources has a value above 0 left and, if it uses the state object, while that says so. Names are guesses.
+#include "game/ComponentState.h"
 #include "types.h"
+#include "util/VirtualSlots.h"
 
 struct EffectPart {
     u8 _000[0x228];
     f32 mValue;  // 0x228
 };
 
-struct EffectSource {
-    virtual void _v00();
-    virtual void _v08();
-    virtual void _v10();
-    virtual void _v18();
-    virtual void _v20();
-    virtual void _v28();
-    virtual void _v30();
-    virtual void _v38();
-    virtual void _v40();
-    virtual void _v48();
-    virtual void _v50();
-    virtual void _v58();
-    virtual void _v60();
-    virtual void _v68();
-    virtual void _v70();
-    virtual void _v78();
-    virtual void _v80();
-    virtual void _v88();
-    virtual void _v90();
-    virtual void _v98();
-    virtual void _vA0();
-    virtual void _vA8();
+struct EffectSource : VirtualSlots<22> {
     virtual EffectPart* GetPart();  // +0xB0
 };
 
@@ -45,7 +25,7 @@ struct EffectState {
 
 struct EffectComponent {
     u8 _00[0x1C];
-    u8 mFlags;  // 0x1C, kind in bits 3..7
+    u8 mFlags;  // 0x1C
     u8 _1D[0x13];
     EffectState* mState;  // 0x30
     u8 _38[0x48];
@@ -62,7 +42,7 @@ struct EffectComponent {
 
 // 0x71007752C4
 bool EffectComponent::IsBusy() {
-    if ((mFlags & 0xF8) != 0xD8)
+    if (!IsActiveState(mFlags))
         return false;  // cold
     if (mMode >= 0)
         return true;  // cold

@@ -2,18 +2,7 @@
 // 0x58 bytes): the event at 0x20 is signalled when the thread function returns. Names are guesses.
 #include "audio/AudioEngine.h"
 #include "main/Thread.h"
-
-namespace nn {
-struct TimeSpan {
-    s64 nanoseconds;
-};
-namespace os {
-void WaitLightEvent(LightEventType* event);
-bool TimedWaitLightEvent(LightEventType* event, TimeSpan timeout);
-void WaitThread(ThreadType* thread);
-void DestroyThread(ThreadType* thread);
-}  // namespace os
-}  // namespace nn
+#include "nn/os.h"
 
 void WaitThreadEvent(nn::os::LightEventType* event) __asm__("Fn_710082902C");  // 0x710082902C
 

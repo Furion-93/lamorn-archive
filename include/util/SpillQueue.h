@@ -2,6 +2,7 @@
 // A queue whose first entries lie in the object itself; once they are used up all of them go to a list on the heap.
 // Names are guesses.
 #include "types.h"
+#include "util/AtOffset.h"
 
 template <typename Entry>
 struct SpillQueue {
@@ -28,7 +29,7 @@ struct SpillQueue {
 
     // behind the local entries, whose number differs
     template <u64 Offset>
-    Heap* GetHeap() { return (Heap*)((u8*)this + Offset); }
+    Heap* GetHeap() { return AtOffset<Heap>(this, Offset); }
 };
 
 template <auto Reserve, auto PushBack, u64 HeapOffset, typename Entry>

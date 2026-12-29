@@ -2,6 +2,7 @@
 #include "types.h"
 #include "fs/File.h"
 #include "util/Opaque.h"
+#include "util/VirtualSlots.h"
 
 namespace nn::fs {
 struct DirectoryHandle {
@@ -153,12 +154,7 @@ struct IndexSpan {
     s64 mCount;
 };
 
-struct IndexSource {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
+struct IndexSource : VirtualSlots<5> {
     virtual u32 Fill(const IndexSpan* out, void* state);  // 0x28
 };
 

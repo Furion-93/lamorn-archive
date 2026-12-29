@@ -1,9 +1,7 @@
 // Rotation matrix (3x3, row major) of three angles {a, c, b} in one of two axis orders (+0xC: 0 or
 // not). Names are guesses.
+#include "math/CMath.h"
 #include "math/Types.h"
-
-extern "C" f32 sinf(f32);
-extern "C" f32 cosf(f32);
 
 struct Euler {
     f32 a;      // 0x00

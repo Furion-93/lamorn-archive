@@ -1,5 +1,6 @@
 #pragma once
 // Playing a sound asset (CAUD) as a stream. Names are guesses.
+#include "audio/AudioStreamId.h"
 #include "game/AssetRef.h"
 #include "ui/ImageRenderer.h"
 #include "ui/ModelNode.h"
@@ -15,8 +16,8 @@ struct AudioStreamParams {
           mStartOffset(-1.0f),
           mFlags1C(3),
           mOutputMode(0),
-          mMode1E(0),
-          mMode1F(0),
+          mAudible(0),
+          mTracks(0),
           mHasSeed(0),
           mVolumeScale(1.0f),
           mPitchScale(1.0f),
@@ -47,8 +48,8 @@ struct AudioStreamParams {
     f32 mStartOffset;      // 0x18
     u8 mFlags1C;           // 0x1C
     u8 mOutputMode;        // 0x1D
-    u8 mMode1E;            // 0x1E
-    u8 mMode1F;            // 0x1F
+    u8 mAudible;           // 0x1E
+    u8 mTracks;            // 0x1F
     u32 mSeed;             // 0x20
     bool mHasSeed;         // 0x24
     f32 mVolumeScale;      // 0x28
@@ -72,11 +73,6 @@ struct AudioStreamParams {
 };
 SIZE_ASSERT(AudioStreamParams, 0xB0);
 
-struct AudioStreamId {
-    AudioStreamId() {}
-    AudioStreamId(const AudioStreamId& other);
-    u32 mId;
-};
 struct StreamSource {
     [[gnu::always_inline]] explicit StreamSource(const AssetRef& asset) : mAsset(asset) {
         mData = GetAssetData(&mAsset);

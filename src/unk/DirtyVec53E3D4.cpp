@@ -1,5 +1,6 @@
 // Setters that store a vector and raise a dirty bit unless the value is unchanged within FLT_EPSILON.
 // Names are guesses.
+#include "math/Near.h"
 #include "math/Types.h"
 
 struct DirtyVecHolder {
@@ -13,9 +14,9 @@ struct DirtyVecHolder {
 
 // 0x710053E3D4
 void DirtyVecHolder::SetVec(const Vec3& v) {
-    if (__builtin_fabsf(mVec.x - v.x) < __FLT_EPSILON__) {
-        if (__builtin_fabsf(mVec.y - v.y) < __FLT_EPSILON__) {  // cold
-            if (__builtin_fabsf(mVec.z - v.z) < __FLT_EPSILON__)  // warm 1
+    if (IsNear(mVec.x, v.x, kFloatEpsilon)) {
+        if (IsNear(mVec.y, v.y, kFloatEpsilon)) {  // cold
+            if (IsNear(mVec.z, v.z, kFloatEpsilon))  // warm 1
                 return;
         }
     }

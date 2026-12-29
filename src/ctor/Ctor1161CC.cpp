@@ -21,42 +21,46 @@ struct Arg2_1161CC {
 u32 Fn_71001161CC(Obj1161CC* self, Arg1_1161CC* a1, Arg2_1161CC* a2) __asm__("Fn_71001161CC");
 
 // 0x71001161CC
-u32 Fn_71001161CC(Obj1161CC* self, Arg1_1161CC* a1, Arg2_1161CC* a2) {
-    u64 v0 = self->mUnk00;
-    u64 v1 = a1->mUnk08;
-    u64 v2 = At<u64>(v0, 0x10);
-    u64 v3 = a2->mUnk08;
-    u64 t0 = v1 - v2;
-    u64 t1 = v3 - v2;
-    if (((t0 >> 63) & 1) != 0) {
-        if (((t1 >> 63) & 1) != 0) {
-            return v1 < v3;  // cold
+[[gnu::cold]] u32 Fn_71001161CC(Obj1161CC* self, Arg1_1161CC* a1, Arg2_1161CC* a2) {
+    u32 result;
+    u64 second = At<u64>(a1, 8);
+    u64 made = At<u64>(self->mUnk00, 0x10);
+    u64 second2 = At<u64>(a2, 8);
+    u64 made2 = second - made;
+    u64 made3 = second2 - made;
+    if ((s64)made2 < 0) {
+        if ((s64)made3 < 0) {  // cold
+            result = (u32)(second < (u64)second2);
+            return result;
         }
-        if (v3 == v2) {
-            u32 v4 = a2->mUnk00;
-            return v4 != 0;
+        if (second2 != made) {  // count 100000
+            return 0;
         }
-        return 0;
+        bool made4 = (At<u8>(a2, 0) != 0);
+        return made4;
     }
-    if (v1 != v2) {
-        if (((t1 >> 63) & 1) != 0) {
-            return 1;
+    if (second == made) {
+        if ((s64)made3 < 0) {
+            bool made5 = (At<u8>(a1, 0) == 0);  // count 100
+            return made5;  // count 100
         }
-        if (v3 == v2) {
-            u32 t4 = a2->mUnk00 != 0;
-            return t4;
+        asm volatile("" : : : "memory");
+        u32 first = At<u8>(a1, 0);
+        result = (u32)(first == 0);
+        if (second2 != second) {
+            return result;
         }
-        return v1 < v3;
+        u32 first2 = At<u8>(a2, 0);
+        bool made6 = ((first == 0) && (first2 != 0));
+        return made6;
     }
-    if (((t1 >> 63) & 1) != 0) {
-        return a1->mUnk00 == 0;
+    if ((s64)made3 >= 0) {  // cold
+        if (second2 == made) {
+            bool made7 = (At<u8>(a2, 0) != 0);  // cold
+            return made7;  // cold
+        }
+        result = (u32)(second < (u64)second2);
+        return result;
     }
-    u32 v7 = a1->mUnk00;
-    u32 t7 = v7 == 0;
-    if (v3 != v1) {
-        return t7;
-    }
-    u32 v8 = a2->mUnk00;
-    u32 t8 = v7 == 0 && v8 != 0;
-    return t8;
+    return 1;
 }

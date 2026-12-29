@@ -2,6 +2,7 @@
 // More forms of the handle lookups in EntityWorld.h. The same source is inlined into its callers with
 // other weights: "Rare" says that a miss is rare there, the plain form leaves the ways to clang. Names are guesses.
 #include "game/EntityWorld.h"
+#include "util/AtOffset.h"
 
 // the live entity behind a handle, null for the empty handle
 inline EntityBase* FindLiveEntity(EntityWorld* world, u32 handle) {
@@ -43,9 +44,19 @@ inline EntityBase* FindTypedEntityEven18(EntityWorld* world, u32 handle, u32 typ
     if (handle == kNullHandle)
         return nullptr;
     EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
-    if (e && e->mHandle == handle && IsAlive(e) && ((EntityTypeSlot18*)e)->GetTypeId18() == type)
+    if (e && e->mHandle == handle && IsAlive(e) && ((EntityWithClass*)e)->GetClassType() == type)
         return e;
     return nullptr;
+}
+
+// the entity behind a handle, taken for granted: its type is asked but the answer is not used
+[[gnu::always_inline]] inline EntityBase* GetEntityAt(EntityEntry* table, u32 handle) {
+    EntityBase* e = table[SlotOf(handle)].mEntity;
+    e->GetTypeId();
+    return e;
+}
+[[gnu::always_inline]] inline EntityBase* GetEntityAt(EntityWorld* world, u32 handle) {
+    return GetEntityAt(world->mEntries, handle);
 }
 
 // typed, without the test for the empty handle
@@ -69,7 +80,7 @@ inline EntityBase* FindAliveTypedEntityRare(EntityWorld* world, u32 handle, u32 
     EntityEntry* entries = world->mEntries;
     EntityBase* e = entries[SlotOf(owner)].mEntity;
     (void)e->GetTypeId();
-    u32 link = *(u32*)((u8*)e + linkOffset);
+    u32 link = *AtOffset<u32>(e, linkOffset);
     if (link == kNullHandle || !(e = entries[SlotOf(link)].mEntity) || e->mHandle != link ||
         !IsAlive(e) || e->GetTypeId() != type)
         e = nullptr;  // cold

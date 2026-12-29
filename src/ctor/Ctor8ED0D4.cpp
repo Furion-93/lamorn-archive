@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
 extern u8 G_7100536B24[] __asm__("g_7100536B24");
 extern u8 Vtable_71017C6AA0[] __asm__("g_71017C6AA0");  // "Lx~"
@@ -48,33 +49,38 @@ struct Obj8ED0D4 {
 void Fn_71008ED0D4(Obj8ED0D4* self, u64 a1) __asm__("Fn_71008ED0D4");
 
 // 0x71008ED0D4
-void Fn_71008ED0D4(Obj8ED0D4* self, u64 a1) {
+void Fn_71008ED0D4(Obj8ED0D4* self, u64 a1) {  // hot
     ComponentBaseCtor(self, a1);
+    self->mUnk80 = 0;
     self->mVtable = Vtable_71017C6AA0;
+    self->mUnk70 = G_7100536B24;
+    self->mUnk78 = 0;
+    self->mUnk190 = (u8*)self + 0x100;
+    self->mUnk84 = 0;
+    self->mUnk2D0 = (u8*)self + 0x240;
+    u8* at300 = (u8*)self + 0x300;
+    asm volatile("" : "+r"(at300));
+    self->mUnkC0 = 0;
+    At<u32>(at300, 0) = 0;
+    u8* at300PlusC = at300 + 0xC;
+    self->mUnk1C0 = 0;
+    self->mUnk1C4 = 0;
+    self->mUnk200 = 0;
+    self->mUnk2C8 = 0;
+    asm volatile("" : : : "memory");
+    self->mUnk2C0 = 0;
+    self->mUnk304 = 0;
+    self->mUnk308 = 0;
+    self->mUnk390 = 0;
+    self->mUnk398 = 0;
+    self->mUnk3A0 = at300PlusC;
+    self->mUnk3A8 = 0;
     self->mUnk40 = 0;
     self->mUnk48 = 0;
     self->mUnk50 = 0;
     self->mUnk58 = 0;
     self->mUnk60 = 0;
     self->mUnk68 = self;
-    self->mUnk70 = G_7100536B24;
-    self->mUnk78 = 0;
-    self->mUnk80 = 0;
-    self->mUnk84 = 0;
-    self->mUnkC0 = 0;
     self->mUnk180 = 0;
     self->mUnk188 = 0;
-    self->mUnk190 = (u8*)self + 0x100;
-    self->mUnk1C0 = 0;
-    self->mUnk1C4 = 0;
-    self->mUnk200 = 0;
-    __builtin_memset((u8*)self + 0x2C0, 0, 0x10);
-    self->mUnk2D0 = (u8*)self + 0x240;
-    self->mUnk300 = 0;
-    self->mUnk304 = 0;
-    self->mUnk308 = 0;
-    self->mUnk390 = 0;
-    self->mUnk398 = 0;
-    self->mUnk3A0 = (u8*)self + 0x30C;
-    self->mUnk3A8 = 0;
 }

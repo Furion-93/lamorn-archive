@@ -1,9 +1,8 @@
 // Destroys a {count, capacity, data} vector of 4-byte elements with an (empty) out-of-line destructor
 // and frees the buffer. Names are guesses.
 #include "types.h"
+#include "memory/Alloc.h"
 #include "util/HeapArray.h"
-
-void Free(void* ptr);  // 0x7100002A38
 
 struct Elem {
     u32 mValue;

@@ -1,5 +1,7 @@
 // Small functions with several callers from the next.py list. Names are guesses.
+#include "game/ComponentState.h"
 #include "types.h"
+#include "util/VirtualSlots.h"
 
 struct Listener {
     virtual void Unk00();
@@ -22,7 +24,7 @@ struct Comp {
 // 0x710070830C: tells the listener whether the component is on (only when it is active)
 void Comp::NotifyListener() {
     if (Listener* l = mListener) {
-        l->Notify(mKey, (mFlags & 0xF8) == 0xD8 && ((mBits >> 6) & 1));
+        l->Notify(mKey, IsActiveState(mFlags) && ((mBits >> 6) & 1));
     }
 }
 
@@ -75,11 +77,7 @@ struct PoseState {  // in memory (x8)
     f32 v[13];
 };
 
-struct Target {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
+struct Target : VirtualSlots<4> {
     virtual PoseState Handle(void* arg, void* data, s32 kind, f32 t);  // 0x20
 };
 

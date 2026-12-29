@@ -2,11 +2,13 @@
 // body, and when that is there it takes the resource, which is then no longer waiting. The place in the body is where
 // phys::MotionState (physics/Physics.h) has mCollidesWith, so it may be a filter. Names are guesses.
 #include "game/ComponentTypes.h"
+#include "game/EntityHandle.h"
 #include "game/EntityWorld.h"
+#include "util/Atomic.h"
+#include "util/RefCounted.h"
 #include "util/SharedPtr.h"
 
 struct Res56B2AC;
-extern RefCounted gNullResourceDirect __asm__("gNullResource");  // addressed directly here
 
 struct Holder {
     void SetRes(const TSharedPtr<Res56B2AC>& res)
@@ -62,13 +64,13 @@ void GiveFilterToBody(BodyFilterOwner* self, EntityWorld* world) {  // hot
     u32 bodyHandle = character->mBody;
     if (bodyHandle == kNullHandle)
         return;
-    Body* body = physics->mSlots[bodyHandle & 0x7FF];
+    Body* body = physics->mSlots[BodySlotOf(bodyHandle)];
     if (body == nullptr || body->mId != bodyHandle)
         return;
     if (self->mPending.mPtr) {
         ((Holder*)body)->SetRes(self->mPending);  // warm 10
         // TSharedPtr::Reset, spelled out for the markers
-        if (__atomic_sub_fetch(&self->mPending.mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // warm 10
+        if (DropCount(&self->mPending.mOwner->mRefCount) <= 0)  // warm 10
             self->mPending.mOwner->Destroy();                                                 // cold
         RefCounted* null = &gNullResourceDirect;                                              // warm 10
         asm("" : "+r"(null));                                                                 // warm 10

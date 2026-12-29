@@ -8,10 +8,11 @@
 // it is kept in x26/x27 as in the shape's members (ReadSharedPtrList.h). hot 1000 / 10000 / 100000
 // and a `count 1` growth did not change the register choice.
 #include "shapes/ReadSharedPtrList.h"
+#include "util/Atomic.h"
 
 struct ArenaSharedArray;
 
-u32 ReadCountShared2EE060(ResetVec* v, CInputStream& in, void** alloc, u32 current)
+u32 ReadCountShared(ResetVec* v, CInputStream& in, void** alloc, u32 current)
     __asm__("Fn_71002EE060");  // 0x71002EE060
 void ReserveArenaShared(ArenaSharedArray* a, u64 count);  // 0x71002EE270
 
@@ -20,7 +21,7 @@ void ReadSharedList(ResetVec* v, CInputStream& in, void* ctx)
 
 // 0x710061A140
 void ReadSharedList(ResetVec* v, CInputStream& in, void* ctx) {  // hot 2
-    u32 n = ReadCountShared2EE060(v, in, (void**)ctx, v->mCount);
+    u32 n = ReadCountShared(v, in, (void**)ctx, v->mCount);
     for (u32 i = 0; i != n; i++) {
         u32 id = ReadLongSwapLoaded(in);  // count 10000 // inline ReadLongSwapLoaded
         TSharedPtr<SharedObject> found = id == 0 ? TSharedPtr<SharedObject>()  // cold
@@ -35,7 +36,7 @@ void ReadSharedList(ResetVec* v, CInputStream& in, void* ctx) {  // hot 2
         slot->mOwner = owner;  // count 10000
         owner = &gNullResource;  // count 10000
         owner->AddRef();  // count 10000
-        if (__atomic_sub_fetch(&owner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // count 10000
+        if (DropCount(&owner->mRefCount) <= 0)  // count 10000
             owner->Destroy();  // count 10000
     }  // inline hot ~TSharedPtr
 }

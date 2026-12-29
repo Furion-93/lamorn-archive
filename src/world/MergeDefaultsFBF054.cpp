@@ -1,15 +1,14 @@
 // Fills unset (-1) values of a small array from an entity's children: reads the entity's own values
 // (InitBB2430), then walks the children found under a hash pair and merges each child's values into
 // the unset slots, recursively. Names are guesses.
+#include "game/EntityWorld.h"
 #include "types.h"
+#include "memory/Alloc.h"
+#include "util/CString.h"
 #include "util/HeapArray.h"
-
-extern "C" void* memcpy(void* dst, const void* src, size_t n);
-void Free(void* ptr);  // 0x7100002A38
 
 struct EntityTable;
 struct EntityBase;
-EntityBase* FindAliveEntity31DF70(EntityTable* table, u64 handle);  // 0x710031DF70
 
 extern const u8 kKey[] __asm__("g_71013D16FC");  // 0x71013D16FC
 
@@ -47,7 +46,7 @@ void MergeDefaults(EntityBase* entity, u8* world, Values* out) {
     if (list.mCount) {
 #pragma clang loop unroll(disable)
         do {
-            MergeDefaults(FindAliveEntity31DF70(table, *it), world, &child);
+            MergeDefaults(FindAliveEntity(table, *it), world, &child);
             for (s32 i = 0; i < 10; i++) {
                 if (out->mData[i] == -1)
                     out->mData[i] = child.mData[i];

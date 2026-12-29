@@ -1,8 +1,9 @@
 // Destructor: resets the vtable, releases the reference at +0x68 and destroys the member at +0x54
 // (Fn_71007EEB04). Names are guesses.
+#include "util/Atomic.h"
 #include "util/RefCounted.h"
 
-extern "C" const void* const vt_7101784590[];
+extern "C" const void* const kVtable[] __asm__("vt_7101784590");
 
 void DestroyMember(void* member) __asm__("Fn_71007EEB04");
 
@@ -17,8 +18,8 @@ struct Dtor7EEAA4 {
 
 // 0x71007EEAA4
 [[gnu::cold]] Dtor7EEAA4::~Dtor7EEAA4() {  // hot
-    mVt = vt_7101784590;
-    if (__atomic_sub_fetch(&mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    mVt = kVtable;
+    if (DropCount(&mRef->mRefCount) <= 0)
         mRef->Destroy();  // warm 100
     DestroyMember(mMember);
 }

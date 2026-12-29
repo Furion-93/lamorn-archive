@@ -1,8 +1,10 @@
 // Resets an id to the empty one and an index to -1, then tells the listener. Names are guesses.
 #include "util/ObjId.h"
+#include "util/VirtualSlots.h"
 
-struct Listener {
-    virtual void Unk00(); virtual void Unk08();
+static constexpr u32 kNoIndex = 0xFFFFFFFF;
+
+struct Listener : VirtualSlots<2> {
     virtual void Notify(void* src, s32 arg);  // +0x10
 };
 
@@ -20,7 +22,7 @@ struct Owner {
 // 0x7100F8A56C
 void Owner::Reset() {
     mId = *GetEmptyObjId();
-    mIndex = 0xFFFFFFFF;
+    mIndex = kNoIndex;
     if (mListener)
         mListener->Notify(mSource, 0);
 }

@@ -1,5 +1,6 @@
 // A resource of id lists addressed by a 16-bit slot index, searched for one id. Names are guesses.
 #include "types.h"
+#include "util/AtOffset.h"
 
 struct IdList {
     u16 mCount;
@@ -34,8 +35,8 @@ IdLookup FindIdInSlot(const IdListCursor* cursor, u32 id) {
     s32 slot = cursor->mSlot;
     if (!res || res->mListCount <= (u32)slot)
         return {0, false};
-    const s32* table = (const s32*)((const u8*)res + res->mTableOffset);
-    const IdList* list = (const IdList*)((const u8*)res + table[(u32)slot]);
+    const s32* table = AtOffset<const s32>(res, res->mTableOffset);
+    const IdList* list = AtOffset<const IdList>(res, table[(u32)slot]);
     u64 count = list->mCount;
     u64 i = 0;
     bool found = false;

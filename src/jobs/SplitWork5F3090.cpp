@@ -9,12 +9,11 @@
 // shared handles), each getting the same share rounded up: a batch's object (+0x50) receives
 // {worker, first, count} ranges, and for types 0 / 4 a range that fills a batch is rounded up to 8.
 // Names are guesses.
+#include "memory/Alloc.h"
+#include "util/Atomic.h"
 #include "util/Heap.h"
 #include "util/RefCounted.h"
 #include "util/SharedHandle.h"
-
-void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
-void Free(void* ptr);                                            // 0x7100002A38
 
 // the items first .. first + count - 1 of a worker
 struct Range {
@@ -56,7 +55,7 @@ struct KeyRef {
     RefCounted* mRef;
 
     void Reset() {
-        if (__atomic_sub_fetch(&mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&mRef->mRefCount) <= 0)
             mRef->Destroy();  // cold
         mKey = nullptr;
         mRef = &gEmptyKeyedObject;
@@ -134,7 +133,7 @@ static inline u32 Work(Worker* w, u64 type) {
         if (cap * sizeof(Range) == 0)
             data = nullptr;  // cold
         else
-            data = (Range*)operator new[](cap * sizeof(Range), "NA(0)", nullptr);
+            data = (Range*)HeapAllocArray(cap * sizeof(Range));
         Range* src = a->mData;
         if (a->mCount != 0) {
             Range* dst = data;

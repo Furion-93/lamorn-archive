@@ -1,14 +1,16 @@
 // Whether an entity is a better target for the bike's projectile than the current one. It must have a running
-// Targetable component (kTypeTargetable) and pass Fn_71001CBC40. An entity that the current target's 0xB692D28B
+// Targetable component (kTypeTargetable) and pass Fn_71001CBC40. An entity that the current target's kTypeProjectile
 // component lists never is; else the one is that lies farther from the camera in x/z than the shooter does. The names
 // in this file are guesses.
 #include "camera/View.h"
 #include "game/BikeProjectile.h"
+#include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
 #include "game/PlayerAim.h"
 #include "math/Constants.h"
+#include "math/Near.h"
 #include "unk/ParamSet.h"
 
 struct Pose {
@@ -65,13 +67,13 @@ bool IsBetterBikeTarget(BikeProjectile* self, EntityWorld* world, const ParamSet
     if (!candidate)
         return false;
     EntityBase* e = FindTypedEntity(world, candidate->GetCounted(kTypeTargetable), kTypeTargetable);
-    if (!e || (e->mFlags & 0xF8) != 0xD8)
+    if (!e || !IsActiveState(e->mFlags))
         return false;
     if (!CanBeTarget(world, candidate))
         return false;
     if (EntityBase* t = FindLiveEntity(world, self->mTarget)) {
         if (const ParamSet* params = ((CurrentTarget*)t)->mParams) {
-            EntityBase* l = FindTypedEntity(world, params->GetCounted(0xB692D28B), 0xB692D28B);
+            EntityBase* l = FindTypedEntity(world, params->GetCounted(kTypeProjectile), kTypeProjectile);
             if (l && Lists((EntityList*)l, ((const HandleHolder*)candidate)->mHandle))
                 return false;
         }
@@ -92,7 +94,7 @@ bool IsBetterBikeTarget(BikeProjectile* self, EntityWorld* world, const ParamSet
     f32 ownZ = o->mZ - camera->mZ;
     f32 ownDistance = ownX * ownX + ownZ * ownZ;
     bool farther = targetDistance > ownDistance;
-    if (__builtin_fabsf(ownDistance - targetDistance) < kEpsilon)
+    if (IsNear(ownDistance, targetDistance, kEpsilon))
         return false;
     return farther;
 }

@@ -3,17 +3,12 @@
 #include "util/PlacementNew.h"
 #include "util/RawMemory.h"
 
-template <int N>
-struct Copy8 {
-    u64 mData[N / 8];
-};
-
 // a result built where the caller says (x8); its size does not matter
 struct Result {
     u8 mData[0x18];
 };
 
-extern ENGINE_API u8 kEmptyBoundsC[] __asm__("g_71013C2E70") __attribute__((aligned(8)));
+extern u8 kEmptyBoundsC[] __asm__("g_71013C2E70") __attribute__((aligned(8)));
 extern u8 Vtable_7101781E30[] __asm__("g_7101781E30");
 void InitPair82C668(void*, u64, u64) __asm__("_Z14InitPair82C668P10Pair82C668jj");
 Result MakeDefaultCurve() __asm__("_Z16MakeDefaultCurvev");
@@ -34,11 +29,21 @@ void InitD9373C(ObjD9373C* self, u64 a1);
 // 0x7100D9373C
 void InitD9373C(ObjD9373C* self, u64 a1) {
     InitPair82C668(self, a1, 5);
-    self->mVtable = Vtable_7101781E30;
-    At<Copy8<16>>(self, 0x10) = At<Copy8<16>>(kEmptyBoundsC, 0);
-    self->mUnk20 = At<u64>(kEmptyBoundsC, 0x10);
+    u8* empty = (u8*)kEmptyBoundsC;
+    asm volatile("" : "+r"(empty));
+    u8* vtable = Vtable_7101781E30;
+    asm volatile("" : "+r"(vtable));
+    self->mVtable = vtable;
+    u64 lo = At<u64>(empty, 0);
+    u64 hi = At<u64>(empty, 0x8);
+    self->mUnk20 = At<u64>(empty, 0x10);
     self->mUnk28 = FloatBits(1.0f);
-    new ((u8*)self + 0x2C) Result(MakeDefaultCurve());
+    asm("" : : : "memory");
+    u8* curve = (u8*)self + 0x2C;
+    asm volatile("" : "+r"(curve));
+    At<u64>(self, 0x10) = lo;
+    At<u64>(self, 0x18) = hi;
+    new (curve) Result(MakeDefaultCurve());
     self->mUnk50 = 0;
     new ((u8*)self + 0x54) Result(MakeDefaultCurve());
 }

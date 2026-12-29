@@ -1,7 +1,10 @@
 // How long an object still lasts at least: the shortest of the times that its parts have left - a timer (type 0), two
 // kinds of parts with a duration and the share of it that is done (0x17, 0x28), an animation (4) and a time limit (8).
 // False when no part has a time. An object with bit 3 of its flags is over at once. Names are guesses.
+#include "math/MinMax.h"
+#include "math/Numbers.h"
 #include "ui/CharacterPose.h"
+#include "util/VirtualSlots.h"
 
 enum PartType : u32 { kTimer = 0, kAnimation = 4, kTimeLimit = 8, kProgressA = 0x17, kProgressB = 0x28 };
 
@@ -77,17 +80,12 @@ static inline Part* FindPart(const TimedObject* self, u32 type) {
 
 static inline void TakeSmaller(f32* out, f32 v) {
     f32 cur = *out;
-    *out = cur - v >= 0.0f ? v : cur;
+    *out = Min(cur, v);
 }
 
-// PlayingAnimation::GetTimeLeft, its virtual function +0xB0, called through the table
-struct AnimationView {
-    typedef OptTime GetTimeLeftFn(AnimationView* self, AnimatedCharacter* character, u32 a1);
-    void** mVtable;
-
-    OptTime GetTimeLeft(AnimatedCharacter* character, u32 a1) {
-        return ((GetTimeLeftFn*)mVtable[0xB0 / 8])(this, character, a1);
-    }
+// PlayingAnimation with its function GetTimeLeft
+struct AnimationView : VirtualSlots<22> {
+    virtual OptTime GetTimeLeft(AnimatedCharacter* character, u32 unk);  // +0xB0
 };
 
 // in seconds
@@ -98,7 +96,7 @@ static inline OptTime GetTimeLeft(AnimatedCharacter* character) {
     PlayingAnimation* node = layers->mMain[0];
     if (!node)
         return {0.0f, 0};
-    PlayingAnimation* animation = gAnimationTypesPtr[node->mType & 0xF]->FindMain(node, true);
+    PlayingAnimation* animation = gAnimationTypesPtr[AnimationTypeIndex(node->mType)]->FindMain(node, true);
     if (!animation)
         return {0.0f, 0};
     OptTime r = ((AnimationView*)animation)->GetTimeLeft(character, 1);
@@ -112,7 +110,7 @@ bool FindTimeLeft(const TimedObject* self, f32* out) __asm__("fn_7100320FA0");
 // M: equiv EQUAL; block order and registers differ
 // 0x7100320FA0
 bool FindTimeLeft(const TimedObject* self, f32* out) {
-    *out = 3.4028235e38f;  // hot
+    *out = kMaxFloat;  // hot
     if (self->mFlags & TimedObject::kIsOver) {
         *out = 0.0f;  // cold
         return true;  // cold

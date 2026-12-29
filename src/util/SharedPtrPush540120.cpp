@@ -1,8 +1,7 @@
 // Push (by move) of a shared pointer onto the array of SharedPtrReserve5401FC.cpp, doubling the
 // capacity (4 at first) when it is full. Names are guesses.
+#include "util/PlacementNew.h"
 #include "util/SharedPtr.h"
-
-inline void* operator new(size_t, void* p) noexcept { return p; }
 
 struct SharedPtrArray {
     s32 mCount;

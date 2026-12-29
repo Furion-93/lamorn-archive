@@ -1,10 +1,7 @@
 // Copies the lighting of an environment into the parameters of the shaders. The colours of its four tables are made
 // linear. Names are guesses.
+#include "math/Color.h"
 #include "types.h"
-
-struct Color {
-    f32 r, g, b, a;
-};
 
 Color ToLinear(const Color* c) __asm__("Fn_7100907488");
 

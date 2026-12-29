@@ -1,8 +1,6 @@
 // First AddStartupRef: startup level, context object, configuration (0x710097CE10)
+#include "memory/Alloc.h"
 #include "util/String.h"
-
-// allocation with heap tag, heap, flags and a category id (0x16 here)
-void* operator new(size_t size, const char* tag, void* heap, int flags, int category);  // 0x7100107C60
 
 class StartupContext {
 public:

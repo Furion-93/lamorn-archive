@@ -1,6 +1,7 @@
-// The entity named by parameter 0x7BC4824B of the world's current parameter set (world + 0x6F0268,
+// The entity named by parameter kTypeControlBeam of the world's current parameter set (world + 0x6F0268,
 // its +0x20) when it is alive and of that type (asked twice, as shapes/ParamTypedEntityTwice.h).
 // Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "unk/ParamSet.h"
 
@@ -11,5 +12,6 @@ EntityBase* GlobalParamEntity(EntityWorld* world) {  // hot
     const ParamSet* params = world->mPlayer->mParams;
     if (!params)
         return nullptr;
-    return FindTypedEntityTwiceOnce(world, params->GetCounted(0x7BC4824B), 0x7BC4824B);  // inline GetCounted
+    return FindTypedEntityTwiceOnce(world, params->GetCounted(kTypeControlBeam),  // inline GetCounted
+                                    kTypeControlBeam);
 }

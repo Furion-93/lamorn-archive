@@ -1,11 +1,8 @@
 // Three optional filters, one per argument; all present filters must accept. Names are guesses.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
-struct Filter {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
+struct Filter : VirtualSlots<4> {
     virtual bool Accept(void* value);  // 0x20
 };
 

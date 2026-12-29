@@ -2,6 +2,8 @@
 // 100, a value of its own, and up to ten thresholds from the data. Names are guesses.
 #include "ui/Component.h"
 
+static constexpr u32 kStateCustom = 0x46AD1BD8;
+
 extern const u32 kStateAtOrBelowMax __asm__("g_71013BEF50");
 extern const u32 kStateAtOrAboveMin __asm__("g_71013BEF54");
 extern const u32 kStateZero __asm__("g_71013BE708");
@@ -56,7 +58,7 @@ void ThresholdComponent::Update(StateContext* ctx, f32 value) {  // hot 100000
         SendState(kStateZero, ctx);  // cold
     } else if (!props->mNoMin) {
         if (mHasCustom && mCustom == value && prev != mCustom) {
-            SendState(0x46AD1BD8, ctx);  // cold
+            SendState(kStateCustom, ctx);  // cold
             prev = mPrev;                // cold
         }
         if (value == 100.0f && prev != 100.0f)

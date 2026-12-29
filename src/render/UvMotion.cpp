@@ -1,19 +1,17 @@
 // The texture coordinates of models with an asset of the kind 'CAUV', see render/UvMotion.h. Names are guesses.
 // The functions with status M behave as the original: equiv EQUAL with 91-100 %, both SetAsset on the hand-made states
 // tools/synth/InitBA0AC0.py and Init4194B0.py (97 / 98 %, --real --no-step-in).
+#include "math/MinMax.h"
+#include "math/Near.h"
 #include "render/UvMotion.h"
 
+#include "math/CMath.h"
+#include "memory/Alloc.h"
 #include "util/Bytes.h"
+#include "util/CString.h"
 #include "util/HeapFreeSel.h"
 #include "util/PlacementNew.h"
 #include "util/TaggedAlloc.h"
-
-extern "C" {
-f32 sinf(f32);
-f32 cosf(f32);
-void* memset(void* dst, int value, size_t n);
-}
-void Free(void* ptr);  // 0x7100002A38
 
 extern const f64 kTicksPerSecond __asm__("g_71013BF408");  // 600
 extern const f32 kLastTick __asm__("g_71013C3D10");        // 9072000, the times begin anew there
@@ -35,17 +33,16 @@ extern const f32 kLastTick __asm__("g_71013C3D10");        // 9072000, the times
     f32 v = EvaluateCurveRaw(this, time, nullptr);  // warm 200
     if (mMode == kClamp) {
         f32 lo = mMin, hi = mMax;
-        v = lo - v >= 0.0f ? lo : v;
-        v = v - hi >= 0.0f ? hi : v;
+        v = Clamp(v, lo, hi);
     } else if (mMode == kWrap) {
         f32 lo = mMin, hi = mMax;
         f32 range = hi - lo;
         if (!(range > 0.0f)) {
             v = lo;
-        } else if (v > hi + __FLT_EPSILON__) {
+        } else if (v > hi + kFloatEpsilon) {
             s32 n = (s32)((v - hi) / range) + 1;
             v = v - range * (f32)n;
-        } else if (v < lo + -__FLT_EPSILON__) {
+        } else if (v < lo + -kFloatEpsilon) {
             s32 n = (s32)((v - lo) / range);
             n = n < 0 ? -n : n;
             v = v + range * (f32)(n + 1);
@@ -192,7 +189,7 @@ SIZE_ASSERT(RawUvParams, 0x78);
 [[gnu::always_inline]] static inline void Reserve(UvHeapList<UvTimes>* list, u32 capacity) {
     if ((u32)list->mCapacity >= capacity)
         return;
-    UvTimes* data = (UvTimes*)AllocTagged((s64)(s32)capacity * sizeof(UvTimes), 2, true, 8, "NA(0)", "uint8");
+    UvTimes* data = (UvTimes*)AllocArray((s64)(s32)capacity * sizeof(UvTimes));
     for (s32 i = 0; i < list->mCount; ++i)
         data[i] = list->mData[i];
     Free(list->mData);
@@ -603,12 +600,12 @@ OwnedUvMotion MakeUvMotion(const UvAsset* asset) {
     for (s64 i = 0; i < asset->mNumClips; ++i)
         isFixed &= asset->GetClip(i)->mNumFixed != 0;
     if (isFixed) {
-        FixedUvs* motion = (FixedUvs*)AllocTagged(sizeof(FixedUvs), 0, true, 8, "NA(0)", nullptr);
+        FixedUvs* motion = (FixedUvs*)AllocObject(sizeof(FixedUvs));
         Construct(motion, vt_FixedUvs);
         motion->mHasOverrides = false;
         return OwnedUvMotion(motion);
     }
-    MovingUvs* motion = (MovingUvs*)AllocTagged(sizeof(MovingUvs), 0, true, 8, "NA(0)", nullptr);
+    MovingUvs* motion = (MovingUvs*)AllocObject(sizeof(MovingUvs));
     Construct(motion, vt_MovingUvs);
     Clear(&motion->mTimes);
     motion->mRate = 1.0f;

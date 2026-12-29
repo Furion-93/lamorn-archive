@@ -26,8 +26,6 @@ public:
     T mItems[N];
 };
 
-extern ENGINE_API RefCounted gNullResource;  // 0x7101825338
-
 // 0x10 bytes: data pointer + never-null owner reference
 struct ResHandle {
     ResHandle() : mData(nullptr), mObj(&gNullResource) {}

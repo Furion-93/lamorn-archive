@@ -36,27 +36,28 @@ THandle<MovieHandler> MakeMovieHandler(s32 tag, const SharedHandle& world, const
     typedef THandle<MovieHandler> (*MakeFn)(const SharedHandle& world, const THandle<GameStateHolder>& game);
     for (Module* module = gModules.mData; module != gModules.mData + gModules.mCount; module++) {
         if (module->mTag == (u32)tag) {
-            if (module->mF6)  // cold
-                return ((MakeFn)module->mF6)(world, game);  // cold
+            if (module->mMakeMovieHandler)  // cold
+                return ((MakeFn)module->mMakeMovieHandler)(world, game);  // cold
             break;
         }
     }
     return THandle<MovieHandler>();
 }
 
-// the same with the callback before it (+0x30)
-THandle<MovieHandler> MakeHandler(s32 tag, const SharedHandle& world, const THandle<GameStateHolder>& game)
+// the same for the handler of the pause menu
+class PauseHandler : public IEventHandler {};
+THandle<PauseHandler> MakePauseHandler(s32 tag, const SharedHandle& world, const THandle<GameStateHolder>& game)
     __asm__("_Z10InitE7F7D0P9ObjE7F7D0mm");
 
 // 0x7100E7F7D0
-THandle<MovieHandler> MakeHandler(s32 tag, const SharedHandle& world, const THandle<GameStateHolder>& game) {
-    typedef THandle<MovieHandler> (*MakeFn)(const SharedHandle& world, const THandle<GameStateHolder>& game);
+THandle<PauseHandler> MakePauseHandler(s32 tag, const SharedHandle& world, const THandle<GameStateHolder>& game) {
+    typedef THandle<PauseHandler> (*MakeFn)(const SharedHandle& world, const THandle<GameStateHolder>& game);
     for (Module* module = gModules.mData; module != gModules.mData + gModules.mCount; module++) {
         if (module->mTag == (u32)tag) {
-            if (module->mF5)  // cold
-                return ((MakeFn)module->mF5)(world, game);  // cold
+            if (module->mMakePauseHandler)  // cold
+                return ((MakeFn)module->mMakePauseHandler)(world, game);  // cold
             break;
         }
     }
-    return THandle<MovieHandler>();
+    return THandle<PauseHandler>();
 }

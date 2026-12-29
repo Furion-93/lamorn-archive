@@ -1,4 +1,5 @@
 // Destroys a range of maybe-owned pointers to maybe-owned heap buffers. Names are guesses.
+#include "memory/Alloc.h"
 #include "util/Heap.h"
 #include "util/OwnedObject.h"
 
@@ -88,8 +89,6 @@ SharedPtrArray5B3490::~SharedPtrArray5B3490() {
     }
     HeapFree(data);
 }
-
-void Free(void* ptr);  // 0x7100002A38
 
 // a buffer and an array of {key, owned block} entries
 struct BlockEntry {

@@ -5,7 +5,7 @@
 // toward it: mode 1 turns the flat forward (z) axis toward the target's, mode 2 the up (y) axis toward the target's
 // forward axis, mode 3 slerps the whole rotation, each limited to +0x3C degrees per second; the position moves toward
 // the target by at most +0x38 per second. The result goes to the attachment (+0xDC). A linked mover (+0xEC, type
-// 0x5453C979) with a target, or a slot marked at +0x1CE, hands over to Fn_71002C50CC instead. Names are guesses.
+// kTypeAttachment) with a target, or a slot marked at +0x1CE, hands over to Fn_71002C50CC instead. Names are guesses.
 // Status M (hand-made states, see below): equiv 57 %/59 %, 0 different (--solve 10 --seeds 20 --runs 800): the turn
 // modes and the move step need a pose matrix copied from lazily built memory that the inputs never make normalizable.
 // Hand-made states (tools/synth/FollowTarget2C4680.py, equiv --real --no-step-in): 0 different, 93 %/93 % in 12 states;
@@ -18,20 +18,19 @@
 #include "game/EntityWorld.h"
 #include "math/Directions.h"
 #include "math/Functions.h"
+#include "math/MatrixMath.h"
+#include "math/MinMax.h"
 #include "math/Transform.h"
+#include "math/VectorMath.h"
 #include "ui/CharacterPose.h"
+#include "util/CString.h"
 #include "util/FastMath.h"
+#include "util/OptF32.h"
 #include "world/AnimatedModel.h"
-
-extern "C" void* memcpy(void* dst, const void* src, u64 n);
 
 struct Attachment;
 struct World;
 struct Mtx;
-struct OptF32 {
-    f32 value;
-    bool has;
-};
 struct Holder;
 struct Timer;
 struct ShortTimer;
@@ -129,7 +128,7 @@ void HandOver(Follower* self, EntityWorld* world) __asm__("Fn_71002C50CC");
 
 void FollowTarget(Follower* self, EntityWorld* world, f32 dt) __asm__("fn_71002C4680");
 
-// a component of type 0x5453C979
+// a component of type kTypeAttachment
 struct Mover {
     u8 _00[0x5C];
     u32 mTarget;  // 0x5C, handle
@@ -184,15 +183,13 @@ template <class T, class List>
 }
 
 [[gnu::always_inline]] static inline bool MustHandOver(Follower* self, EntityWorld* world) {
-    const Mover* mover = (const Mover*)FindTypedEntityOnce(world, self->mMover, 0x5453C979);
+    const Mover* mover = (const Mover*)FindTypedEntityOnce(world, self->mMover, kTypeAttachment);
     if (mover && mover->mTarget != kNullHandle)
         return true;
     Holder* holder = GetHolder(self, world);
     Slot* slot = holder ? GetSlot(holder) : nullptr;
     return slot && slot->mHandOver;
 }
-
-static inline AudioVec3 Column(const Matrix34& m, s32 i) { return {m.m[0][i], m.m[1][i], m.m[2][i]}; }
 
 // cur with its rotation turned by q, q given in world axes and taken into cur's own axes first
 static inline void Turn(Matrix34* out, const Matrix34& cur, f32 w, f32 qx, f32 qy, f32 qz) {
@@ -245,8 +242,8 @@ static inline void Turn(Matrix34* out, const Matrix34& cur, f32 w, f32 qx, f32 q
             Turn(out, cur, q.w, q.x, q.y, q.z);
         }
     } else if (mode == kTurnUp) {
-        AudioVec3 from = Column(cur, 1);
-        AudioVec3 to = Column(target, 2);
+        AudioVec3 from = UpOf(cur);
+        AudioVec3 to = ForwardOf(target);
         if (CanNormalize(from) && CanNormalize(to)) {
             f32 maxAngle = maxTurn;
             Quat q = RotateTowardLimited(&from, &to, &maxAngle);
@@ -264,10 +261,10 @@ static inline void Turn(Matrix34* out, const Matrix34& cur, f32 w, f32 qx, f32 q
 [[gnu::always_inline]] static inline void MoveToward(Matrix34* out, const Matrix34& cur, const Matrix34& target,
                                                      f32 maxStep) {
     AudioVec3 way = {target.m[0][3] - cur.m[0][3], target.m[1][3] - cur.m[1][3], target.m[2][3] - cur.m[2][3]};
-    f32 length = FastSqrt(way.y * way.y + way.x * way.x + way.z * way.z);
+    f32 length = FastSqrt(LengthSquared(way));
     AudioVec3 step = {0.0f, 0.0f, 0.0f};
     if (length > 0.0f) {
-        f32 size = maxStep - length >= 0.0f ? length : maxStep;
+        f32 size = Min(maxStep, length);
         f32 inv = 1.0f / length;
         step = {inv * (way.x * size), inv * (way.y * size), inv * (way.z * size)};
     }

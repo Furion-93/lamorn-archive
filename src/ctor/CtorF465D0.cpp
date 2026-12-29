@@ -2,50 +2,52 @@
 #include "types.h"
 #include "util/RawMemory.h"
 
-struct ObjF465D0;
+struct Item {
+    u32 mKey;
+    u32 mRest[4];
+};
+struct Two {
+    Item* mKeys;
+    Item* mOther;
+};
 
-Pair2 GetF465D0(ObjF465D0* self, u64 a1, u64 a2, u64 a3, u8* a4);
+Two GetF465D0(Item* self, Item* a1, Item* a2, Item* a3, const u32** a4) __asm__("_Z9GetF465D0P9ObjF465D0mmmPh");
 
 // 0x7100F465D0
-Pair2 GetF465D0(ObjF465D0* self, u64 a1, u64 a2, u64 a3, u8* a4) {
-    u64 t0 = (u64)a2 - (u64)self;
-    u64 m8;
-    u64 m9;
-    if ((s64)t0 < (s64)1) {
-        m8 = (u64)self;
-        m9 = a1;
-    } else {
-        u64 t1 = (u64)(((unsigned __int128)(u64)t0 * (unsigned __int128)(u64)0xCCCCCCCCCCCCCCCDull) >> 64);
-        u64 t2 = t1 >> 4;
-        u32 v1 = At<u32>(At<u64>(a4, 0), 0);
-        u64 m0;
-        u64 m1;
-        u64 l0 = (u64)self;
-        u64 l1 = a1;
-        u64 l2 = t2;
-        for (;;) {
-            u64 t3 = l2 >> 1;
-            u64 t4 = 0xFFFFFFFFFFFFFFFFull ^ (l2 >> 1);
-            u64 t6 = (t3 << 2) + (l2 >> 1);
-            u64 t8 = l0 + (t6 << 2);
-            u32 v2 = At<u32>(t8, 0);
-            u64 t10 = (l1 + (t6 << 2)) + 0x14ull;
-            u64 rt0 = t8 + 0x14;
-            u64 t11 = (v1 < v2) ? t3 : (l2 + t4);
-            u64 t12 = (v1 < v2) ? l0 : rt0;
-            u64 t13 = (v1 < v2) ? l1 : t10;
-            if ((s64)t11 > (s64)0) {
-                l0 = t12;
-                l1 = t13;
-                l2 = t11;
-                continue;
-            }
-            m0 = t12;
-            m1 = t13;
-            break;
-        }
-        m8 = m0;
-        m9 = m1;
+[[gnu::cold]] Two GetF465D0(Item* self, Item* a1, Item* a2, Item* a3, const u32** a4) {
+    u64 value = (u64)a1;
+    u64 value2 = (u64)self;
+    u64 made = (u64)a2 - value2;
+    if ((s64)made >= (s64)1) {
+        u64 made2 = (u64)(((unsigned __int128)made * 0xCCCCCCCCCCCCCCCD) >> 64);
+        u64 value3 = made2 >> 4;
+        u32 made3 = At<u32>(At<u64>(a4, 0), 0);
+        do {
+            asm volatile("" : : : "memory");
+            u64 made4 = value3 >> 1;
+            u64 made5 = made4 << 2;
+            asm("" : "+r"(made5));
+            u64 inner = made5 + (value3 >> 1);
+            asm volatile("" : : : "memory");
+            u64 inner2 = value + (inner << 2);
+            u64 made6 = 0xFFFFFFFFFFFFFFFF ^ (value3 >> 1);
+            u64 inner3 = made6 + value3;
+            asm("" : "+r"(inner3));
+            u64 inner4 = value2 + (inner << 2);
+            asm("" : "+r"(inner4));
+            u32 first = At<u32>(inner4, 0);
+            asm volatile("" : : : "memory");
+            u64 inner5 = inner4 + 20;
+            asm("" : "+r"(inner5));
+            value2 = made3 < (u32)first ? value2 : inner5;
+            u64 inner6 = inner2 + 20;
+            asm("" : "+r"(inner6));
+            asm volatile("" : : : "memory");
+            value = made3 < (u32)first ? value : inner6;
+            asm("" : "+r"(value));
+            value3 = made3 < (u32)first ? made4 : inner3;
+            asm volatile("" : : : "memory");
+        } while ((s64)value3 > (s64)0);
     }
-    return Pair2{m8, m9};
+    return __builtin_bit_cast(Two, Pair2{value2, value});
 }

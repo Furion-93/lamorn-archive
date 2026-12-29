@@ -2,28 +2,10 @@
 // and out when they are released, blend between parameter sets and report every frame which of them
 // changed (the bit mask at 0x2120, read by the slot updates in UpdateAudioSystem). The audioslots
 // branch calls the entry AudioSoundState; this file keeps its own view of it. Names are guesses.
+#include "audio/SoundSmallBuffer.h"
+#include "math/MinMax.h"
+#include "util/CString.h"
 #include "util/Heap.h"
-
-extern "C" void* memcpy(void* dst, const void* src, size_t n);
-
-static inline f32 Max(f32 a, f32 b) {
-    return a - b >= 0.0f ? a : b;
-}
-
-// a buffer with room for a few elements inside; mHeap is the allocation, if any
-struct SoundSmallBuffer {
-    [[gnu::always_inline]] ~SoundSmallBuffer() {
-        if (mData == mHeap)
-            mData = mInline;
-        else if (mHeap)
-            HeapFree(mHeap);
-    }
-    u8 mInline[8];   // 0x00
-    void* mData;     // 0x08
-    u64 unk10;
-    void* mHeap;     // 0x18
-};
-void DestroySoundSmallBuffer(SoundSmallBuffer* buffer) __asm__("Fn_710029F348");  // 0x710029F348
 
 // 0x58 bytes
 struct SoundStateTrack {

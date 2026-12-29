@@ -1,5 +1,6 @@
 // Projection of a vector onto another (zero when the other has zero length). Names are guesses.
 #include "math/Functions.h"
+#include "math/VectorMath.h"
 
 // exact zero test on the bits (both signs)
 static inline bool IsZero(f32 v) {
@@ -11,9 +12,9 @@ static inline bool IsZero(f32 v) {
 // 0x71005CF5C4
 Vec3 Project(const Vec3* v, const Vec3* onto) {
     Vec3 d = *onto;
-    f32 len2 = d.x * d.x + d.y * d.y + d.z * d.z;
+    f32 len2 = Dot(d, d);
     if (IsZero(len2))
         return {0.0f, 0.0f, 0.0f};
-    f32 t = (v->x * d.x + v->y * d.y + v->z * d.z) / len2;
-    return {d.x * t, d.y * t, d.z * t};
+    f32 t = Dot(*v, d) / len2;
+    return d * t;
 }

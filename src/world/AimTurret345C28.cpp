@@ -7,15 +7,11 @@
 #include <arm_neon.h>
 
 #include "camera/BikeCamera.h"
+#include "math/CMath.h"
 #include "math/Functions.h"
+#include "math/Numbers.h"
 #include "math/Vectors.h"
 #include "util/FastTrig.h"
-
-extern "C" float sinf(float);
-extern "C" float cosf(float);
-extern "C" float asinf(float);
-extern "C" float acosf(float);
-extern "C" float exp2f(float);
 
 // The time in which the height follows, for a new one and for one the player changes: the first at a small distance,
 // the second is added at a large one
@@ -44,8 +40,8 @@ static inline f32 PitchOf(const AudioVec3& dir) {
     return vec::Min(vec::Max(-kHalfPi, asinf(vec::ClampSigned(-dir.y))), kHalfPi);
 }
 
-static inline f32 WrapTwoPi(f32 a) {
-    a = a - (f32)(s32)(a * 0.15915494f) * kTwoPi;
+static inline f32 WrapYaw(f32 a) {
+    a = a - (f32)(s32)(a * numbers::kInvTwoPi) * kTwoPi;
     if (a < 0.0f)
         a = a + kTwoPi;
     return a;
@@ -63,11 +59,11 @@ static inline bool HasMoved(const BikeCameraView* self, const AudioVec3& way) {
     f32 c = vec::Max(-1.0f, cosine);
     f32 t = c + -kSameDirection >= 0.0f ? 1.0f : (c + 1.0f) / 1.7071f;
     f32 minWay = t * -0.7f + 1.0f;
-    return FastSqrt(way.y * way.y + way.x * way.x + way.z * way.z) >= minWay;
+    return FastSqrt(LengthSquared(way)) >= minWay;
 }
 
 static inline void UpdateMoveDir(BikeCameraView* self, const AudioVec3* player, f32 dt) {
-    AudioVec3 way = vec::Sub(*player, self->mTurnedAt);
+    AudioVec3 way = *player - self->mTurnedAt;
     if (HasMoved(self, way)) {
         if (CanNormalize(way))
             self->mMoveDir = NormalizedInline(way);
@@ -114,9 +110,9 @@ static inline AudioVec3 TurnedPart(const AudioVec3& from, const AudioVec3& to, f
         return from;
     f32 turn = part * angle;
     AudioVec3 across = vec::Cross(NormalizedInline(axis), from);
-    AudioVec3 along = vec::Scale(from, cosf(turn));
-    AudioVec3 side = vec::Scale(across, sinf(turn));
-    return {along.x + side.x, along.y + side.y, along.z + side.z};
+    AudioVec3 along = from * cosf(turn);
+    AudioVec3 side = across * sinf(turn);
+    return along + side;
 }
 
 static inline void UpdateForward(BikeCameraView* self, const AudioVec3* player, f32 dt) {
@@ -129,9 +125,7 @@ static inline void UpdateForward(BikeCameraView* self, const AudioVec3* player, 
     if (__builtin_fabsf(self->mWantedForward.y) >= kSteep || __builtin_fabsf(self->mForward.y) >= kSteep) {
         f32 turn = part * acosf(vec::ClampSigned(vec::Dot(self->mWantedForward, self->mForward)));
         AudioVec3 r = RotateToward(&self->mForward, &self->mWantedForward, &turn);
-        self->mForward.x = r.x;
-        self->mForward.y = r.y;
-        self->mForward.z = r.z;
+        self->mForward = r;
         return;
     }
     // yaw and pitch on their own
@@ -183,7 +177,7 @@ static inline void TurnByStick(BikeCameraView* self, f32 stickX, f32 extraTurn, 
     [[gnu::nodebug]] f32 perUnit = dt * vget_lane_f32(e, 0) * kHalfPi;
     f32 extra = vec::Min(vec::Max(-100.0f, -extraTurn), 100.0f) * perUnit;
     f32 sum = turn + extra;
-    self->mWantedYaw = WrapTwoPi(self->mWantedYaw + sum);
+    self->mWantedYaw = WrapYaw(self->mWantedYaw + sum);
 }
 
 // the shorter way around
@@ -197,13 +191,13 @@ static inline void FollowYaw(BikeCameraView* self, f32 dt) {
         distance = kTwoPi - distance;
     }
     f32 step = part * (sign * distance);
-    self->mYaw = WrapTwoPi(self->mYaw + step);
+    self->mYaw = WrapYaw(self->mYaw + step);
 }
 
 // where x is between 0 and `end`, from 0 to 1; 1 when they are the same
 static inline f32 PartOf(f32 x, f32 end) {
-    f32 lo = 0.0f - end >= 0.0f ? end : 0.0f;
-    f32 hi = 0.0f - end >= 0.0f ? 0.0f : end;
+    f32 lo = Min(0.0f, end);
+    f32 hi = Max(0.0f, end);
     if (IsZero(hi - lo))
         return 1.0f;
     return (vec::Min(vec::Max(lo, x), hi) - lo) / (hi - lo);
@@ -270,6 +264,6 @@ void UpdateBikeView(BikeCameraView* self, const AudioVec3* player, const AudioVe
             self->mHasTimer = false;
         }
     }
-    static constexpr f32 kMinPitch = -0.34906584f, kMaxPitch = 0.2617994f;  // -20 and 15 degrees
+    static constexpr f32 kMinPitch = -20.0f * kRadiansPerDegree, kMaxPitch = 15.0f * kRadiansPerDegree;
     self->mPitch = vec::Min(vec::Max(kMinPitch, self->mHeightPitch + self->mSlopePitch), kMaxPitch);
 }

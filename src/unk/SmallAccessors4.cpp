@@ -3,6 +3,7 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "game/MapDirectory.h"
+#include "math/CMath.h"
 #include "math/Types.h"
 #include "math/Vectors.h"
 #include "util/Opaque.h"
@@ -43,7 +44,7 @@ f64 GetPlayTime(GameState* state) {
     return d >= 0.0 ? d : 0.0;
 }
 
-struct Slot1AAE18 {
+struct ScaleSlot {
     u8 unk00[0x3C];
     f32 mScale;  // 0x3C
     u32 mId;     // 0x40
@@ -51,24 +52,24 @@ struct Slot1AAE18 {
 
 struct Scaled1AAE18 {
     u8 unk00[8];
-    Slot1AAE18* mSlot;  // 0x08
+    ScaleSlot* mSlot;  // 0x08
     u8 unk10[8];
     f32 mBase;          // 0x18
     f32 mScaled;        // 0x1C
     u32 mId;            // 0x20
 };
 
-void Update1AAE18(Scaled1AAE18* self);  // 0x71011AAE18
+void Update(Scaled1AAE18* self) __asm__("_Z12Update1AAE18P12Scaled1AAE18");  // 0x71011AAE18
 
 // 0x71011AAE18
-void Update1AAE18(Scaled1AAE18* self) {
-    Slot1AAE18* slot = self->mSlot;
+void Update(Scaled1AAE18* self) {
+    ScaleSlot* slot = self->mSlot;
     self->mScaled = slot->mScale * self->mBase;
     self->mId = slot->mId;
 }
 
-void Run741270(void* out, u32 id) __asm__("Fn_7100741270");                   // 0x7100741270
-void Run37BEB8(void* out, u32 id, void* extra) __asm__("Fn_710037BEB8");      // 0x710037BEB8
+void Run741270(void* out, u32 id) __asm__("Fn_7100741270");  // 0x7100741270
+void Run(void* out, u32 id, void* extra) __asm__("Fn_710037BEB8");  // 0x710037BEB8
 
 struct Job {
     u8 unk00[8];
@@ -77,14 +78,14 @@ struct Job {
     u32 mPlain;   // 0x14
 };
 
-void Run74124C(Job* self, void* unused, void* out) __asm__("_Z9Run74124CP9Job74124CPvS1_");  // 0x710074124C
+void Run(Job* self, void* unused, void* out) __asm__("_Z9Run74124CP9Job74124CPvS1_");  // 0x710074124C
 
 // 0x710074124C
-void Run74124C(Job* self, void* unused, void* out) {
+void Run(Job* self, void* unused, void* out) {
     if (self->mPlain)
         Run741270(out, self->mId);
     else
-        Run37BEB8(out, self->mId, self->mExtra);
+        Run(out, self->mId, self->mExtra);
 }
 
 struct Defaults {
@@ -131,10 +132,10 @@ void SetTriple(TripleOwner* self, const Triple12* value) {
     self->mTriple = *value;
 }
 
-Vec4 AddD5ABDC(const Vec3* a, const Vec3* b, f32 w) __asm__("_Z9AddD5ABDCPK5Vec3fS1_f");  // 0x7100D5ABDC
+Vec4 Add(const Vec3* a, const Vec3* b, f32 w) __asm__("_Z9AddD5ABDCPK5Vec3fS1_f");  // 0x7100D5ABDC
 
 // 0x7100D5ABDC
-Vec4 AddD5ABDC(const Vec3* a, const Vec3* b, f32 w) {
+Vec4 Add(const Vec3* a, const Vec3* b, f32 w) {
     return {a->x + b->x, a->y + b->y, a->z + b->z, w};
 }
 
@@ -330,7 +331,7 @@ bool Evaluate(IndexedLerp* self, LerpTable* table, void* unused, f32* out) {
     return true;
 }
 
-extern const f32 kCos40 __asm__("g_71013BE978");          // 0.76604444
+extern const f32 kCos40 __asm__("g_71013BE978");  // 0.76604444
 extern const f32 kMinusSqrtHalf __asm__("g_71013BE8B0");  // -0.70710677
 
 struct AngleCheck {
@@ -345,8 +346,6 @@ bool IsInRange(AngleCheck* self) {
     f32 v = self->mCos;
     return v <= kCos40 && v >= kMinusSqrtHalf;
 }
-
-extern "C" f32 fabsf(f32);
 
 struct AimState {
     u8 _000[0x124];
@@ -450,7 +449,7 @@ bool GetExtent(void* self, BoxedShape* shape, void* unused, Vec3* out)
 // 0x7100E15D3C
 bool GetExtent(void* self, BoxedShape* shape, void* unused, Vec3* out) {
     Box* box = shape->mBox;
-    Vec3 extent = {box->mMax.x - box->mMin.x, box->mMax.y - box->mMin.y, box->mMax.z - box->mMin.z};
+    Vec3 extent = box->mMax - box->mMin;
     *out = extent;
     return true;
 }
@@ -459,14 +458,15 @@ struct TransformingBoss {
     u8 _000[0xD60];
     u32 mPhase;  // 0xD60
     u8 _D64[0x60];
-    u8 mFlags;   // 0xDC4, bit 1: transforms
+    enum Flags : u8 { kTransforms = 1 << 1 };
+    u8 mFlags;   // 0xDC4
 };
 
 bool SNA_IsTransforming(TransformingBoss* self) __asm__("_Z12Ready126F314Ph");  // 0x710126F314
 
 // 0x710126F314
 bool SNA_IsTransforming(TransformingBoss* self) {
-    if (self->mFlags & 2)
+    if (self->mFlags & TransformingBoss::kTransforms)
         return true;
     switch (self->mPhase) {
     case 1:
@@ -542,7 +542,7 @@ void TakeNext(LimitedValue* self) __asm__("_Z12Clamp11239C4Ph");  // 0x71011239C
 void TakeNext(LimitedValue* self) {
     f32 min = self->mProps->mMin;
     f32 v = self->mNext;
-    f32 r = v - min >= 0.0f ? v : min;
+    f32 r = Max(v, min);
     self->mValue = r;
     self->mNext = r >= 0.0f ? 0.0f : r;
 }
@@ -602,7 +602,7 @@ Vec3 GetPointAbove(HeightOwner* self) {
     f32 height = self->mProps->mHeight;
     const Vec3* pos = &entity->mPlace->mPos;
     Vec3 up = {0.0f * height, 1.0f * height, 0.0f * height};
-    return {up.x + pos->x, up.y + pos->y, up.z + pos->z};
+    return up + *pos;
 }
 
 struct EventSender {
@@ -618,7 +618,7 @@ struct EventSender {
 };
 
 extern u32 gNoEvent __asm__("g_71019D03C0");
-void RunAEE6A8(void* target, EntityWorld* world, u32* event) __asm__("Fn_7100AEE6A8");  // 0x7100AEE6A8
+void Run(void* target, EntityWorld* world, u32* event) __asm__("Fn_7100AEE6A8");  // 0x7100AEE6A8
 
 // tells the part of the world at 0x6F02F8, when there is one, about the event of the component
 void SendEvent(EventSender* self, EntityWorld* world) __asm__("_Z11MaybeAEE678PhS_");  // 0x7100AEE678
@@ -630,7 +630,7 @@ void SendEvent(EventSender* self, EntityWorld* world) {
         return;
     void* target = world->mUnk6F02F8;
     if (target)
-        RunAEE6A8(target, world, event);
+        Run(target, world, event);
 }
 
 struct BlendState {
@@ -645,7 +645,7 @@ void Blend(BlendState* out, BlendState* a, BlendState* b, f32 t) __asm__("_Z10Le
 
 // 0x7100E4FEC0
 void Blend(BlendState* out, BlendState* a, BlendState* b, f32 t) {
-    out->mPos = vec::Add(vec::Scale(b->mPos, t), a->mPos);
+    out->mPos = b->mPos * t + a->mPos;
     BlendRest(out, a, b, t);
 }
 
@@ -673,8 +673,6 @@ struct SizedOwner {
 };
 
 s32 GetCellCount(SizedOwner* self) __asm__("_Z11VolumeB1F4CPh");  // 0x71011B1F4C
-
-extern "C" f32 floorf(f32);
 
 // 0x71011B1F4C
 s32 GetCellCount(SizedOwner* self) {
@@ -733,7 +731,7 @@ void SendEmptyEvent(EventSource* self) {
         callback(3, &event, self->mUser);
 }
 
-void RunAC868C(void* target, EntityWorld* world, u32* event, u32 sender) __asm__("Fn_7100AC868C");  // 0x7100AC868C
+void Run(void* target, EntityWorld* world, u32* event, u32 sender) __asm__("Fn_7100AC868C");  // 0x7100AC868C
 
 // as SendEvent, with the component's own handle
 void SendEventFrom(EventSender* self, EntityWorld* world) __asm__("_Z11MaybeAC83D0PhS_");  // 0x7100AC83D0
@@ -745,7 +743,7 @@ void SendEventFrom(EventSender* self, EntityWorld* world) {
         return;
     void* target = world->mUnk6F02F8;
     if (target)
-        RunAC868C(target, world, event, self->mId);
+        Run(target, world, event, self->mId);
 }
 
 EntityBase* FindLinked(u64 handle, EntityWorld* world) __asm__("_Z16FindLinkedA05A20mP11ObjectTable");  // 0x7100A05A20
@@ -765,7 +763,7 @@ struct CheckedValue {
 };
 
 bool Check(CheckedValue* self, void* arg) __asm__("Fn_7100718AD8");  // 0x7100718AD8
-void Apply(CheckedValue* self) __asm__("Fn_7100718B6C");              // 0x7100718B6C
+void Apply(CheckedValue* self) __asm__("Fn_7100718B6C");  // 0x7100718B6C
 
 bool SetValue(CheckedValue* self, void* arg, u32 value) __asm__("_Z12Update718AA0PhPvj");  // 0x7100718AA0
 
@@ -1394,13 +1392,13 @@ template <EntityBase* Cast(EntityBase* e)>
     return Cast(FindAlive(table, handle));
 }
 
-EntityBase* CastB2BEEA9F(EntityBase* e) __asm__("Fn_710125EFCC");
-EntityBase* FindLinkedB2BEEA9F(const KeyValueLists* lists, EntityWorld* world)
+EntityBase* AsPsybot(EntityBase* e) __asm__("Fn_710125EFCC");
+EntityBase* FindLinkedPsybot(const KeyValueLists* lists, EntityWorld* world)
     __asm__("_Z15FindKeyed5E4B10PK19KeyValueLists3ADE40Ph");  // 0x71005E4B10
 
 // 0x71005E4B10
-EntityBase* FindLinkedB2BEEA9F(const KeyValueLists* lists, EntityWorld* world) {
-    return FindLinkedAs<CastB2BEEA9F>(lists, world, 0xB2BEEA9F);
+EntityBase* FindLinkedPsybot(const KeyValueLists* lists, EntityWorld* world) {
+    return FindLinkedAs<AsPsybot>(lists, world, kTypePsybot);
 }
 
 EntityBase* Cast5112A065(EntityBase* e) __asm__("_Z16CastEntity60E278P10EntityBase");
@@ -1427,7 +1425,7 @@ EntityBase* FindLinked4A304F57(const KeyValueLists* lists, EntityWorld* world)
 
 // 0x7100969C28
 EntityBase* FindLinked4A304F57(const KeyValueLists* lists, EntityWorld* world) {
-    return FindLinkedAs<Cast4A304F57>(lists, world, 0x4A304F57);
+    return FindLinkedAs<Cast4A304F57>(lists, world, kTypeLinkedTransform);
 }
 
 EntityBase* Cast8832EA4D(EntityBase* e) __asm__("Fn_7100AC9D24");
@@ -1448,13 +1446,13 @@ EntityBase* FindLinkedADE51204(const KeyValueLists* lists, EntityWorld* world) {
     return FindLinkedAs<CastADE51204>(lists, world, 0xADE51204);
 }
 
-EntityBase* Cast4368E960(EntityBase* e) __asm__("Fn_7100F1FA04");
-EntityBase* FindLinked4368E960(const KeyValueLists* lists, EntityWorld* world)
+EntityBase* AsCharacterCollision(EntityBase* e) __asm__("Fn_7100F1FA04");
+EntityBase* FindLinkedCharacterCollision(const KeyValueLists* lists, EntityWorld* world)
     __asm__("_Z15FindKeyedB47B1CPK19KeyValueLists3ADE40Ph");  // 0x7100B47B1C
 
 // 0x7100B47B1C
-EntityBase* FindLinked4368E960(const KeyValueLists* lists, EntityWorld* world) {
-    return FindLinkedAs<Cast4368E960>(lists, world, 0x4368E960);
+EntityBase* FindLinkedCharacterCollision(const KeyValueLists* lists, EntityWorld* world) {
+    return FindLinkedAs<AsCharacterCollision>(lists, world, kTypeCharacterCollision);
 }
 
 EntityBase* Cast10EA9EC8(EntityBase* e) __asm__("Fn_71009599F0");

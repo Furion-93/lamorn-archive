@@ -22,7 +22,7 @@ Array6A4A50::Array6A4A50(const Array6A4A50& o) : mCount(o.mCount), mCapacity(o.m
         return;
     Item* data;
     if (mCapacity)
-        data = (Item*)AllocTagged((s64)mCapacity * sizeof(Item), 2, 1, 8, "NA(0)", "uint8");
+        data = (Item*)AllocArray((s64)mCapacity * sizeof(Item));
     else
         data = nullptr;  // cold
     mData = data;

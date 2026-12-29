@@ -2,6 +2,7 @@
 // functions, with the flags from the caller and with the stream's own. What the arguments passed on mean is a
 // guess, as the names are.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
 enum SeekOrigin : s32 { kFromStart = 0, kFromHere = 1 };  // any other value: at the start
 
@@ -9,29 +10,11 @@ struct ReadTicket {
     u64 mUnk00[3];
 };
 
-struct OuterFile {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
-    virtual void V18();
-    virtual void V20();
-    virtual void V28();
-    virtual void V30();
-    virtual void V38();
-    virtual void V40();
-    virtual void V48();
-    virtual void V50();
+struct OuterFile : VirtualSlots<11> {
     virtual ReadTicket ReadAt(u64 buffer, u64 size, s32 origin, s64 offset, u32 flags);  // +0x58
 };
 
-struct FileInFile {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
-    virtual void V18();
-    virtual void V20();
-    virtual void V28();
-    virtual void V30();
+struct FileInFile : VirtualSlots<7> {
     virtual s64 Tell();  // +0x38
 
     OuterFile* mOuter;  // 0x08

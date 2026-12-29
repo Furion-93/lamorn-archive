@@ -7,17 +7,14 @@
 #include "main/Event.h"
 #include "main/MainLoop.h"
 #include "render/RenderQueue.h"
+#include "util/Atomic.h"
 #include "util/Heap.h"
-
-// placement new (no <new> in this freestanding setup)
-inline void* operator new(size_t, void* where) noexcept {
-    return where;
-}
+#include "util/PlacementNew.h"
 
 // handle assignment as ResHandle::operator= (0x7100E451B8), expanded inline at every call site here
 inline void AssignHandle(ResHandle& dst, const ResHandle& src) {
     if (dst.mData != src.mData) {
-        if (__atomic_sub_fetch(&dst.mObj.mPtr->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&dst.mObj.mPtr->mRefCount) <= 0)
             dst.mObj.mPtr->Destroy();  // inline-cold
         dst.mData = src.mData;
         dst.mObj.mPtr = src.mObj.mPtr;

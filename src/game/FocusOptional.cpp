@@ -1,10 +1,7 @@
 // TOptional<FocusTarget>::operator=(FocusTarget&&) (SetFocus, src/game/Focus.cpp): move-construct
 // into an empty optional, move-assign into an engaged one. Names are guesses.
 #include "types.h"
-
-inline void* operator new(size_t, void* ptr) noexcept {
-    return ptr;
-}
+#include "util/PlacementNew.h"
 
 // takes the value out of v and leaves empty in it
 template <typename T>
@@ -74,15 +71,15 @@ AssetTarget& TOptional<AssetTarget>::Set(AssetTarget&& value)
 template <>
 [[gnu::cold]] AssetTarget& TOptional<AssetTarget>::Set(AssetTarget&& value) {
     AssetTarget* t;
-    u64 v10;
+    u64 unk10;
     if (mEngaged) {
         t = reinterpret_cast<AssetTarget*>(&(reinterpret_cast<AssetTarget*>(mStorage)->mRef = value.mRef));
-        v10 = Exchange<u64>(value.mUnk10, 0);
+        unk10 = Exchange<u64>(value.mUnk10, 0);
     } else {
         t = reinterpret_cast<AssetTarget*>(new (mStorage) AssetRef(static_cast<AssetRef&&>(value.mRef)));
-        v10 = Exchange<u64>(value.mUnk10, 0);
+        unk10 = Exchange<u64>(value.mUnk10, 0);
         mEngaged = 1;
     }
-    t->mUnk10 = v10;
+    t->mUnk10 = unk10;
     return *t;
 }

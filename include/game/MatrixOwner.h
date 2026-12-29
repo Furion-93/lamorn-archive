@@ -1,6 +1,8 @@
 #pragma once
 // The object that keeps an entity's pose (at +0x20 of the entity) and tells its listeners when it changes. Names are
 // guesses.
+#include "game/ComponentState.h"
+#include "math/Near.h"
 #include "math/Transform.h"
 #include "types.h"
 
@@ -22,7 +24,7 @@ struct MatrixState {
 };
 
 struct MatrixOwner {
-    [[gnu::always_inline]] bool IsActive() const { return (mFlags & 0xF8) == 0xD8; }
+    [[gnu::always_inline]] bool IsActive() const { return IsActiveState(mFlags); }
 
     u8 _00[0x1C];
     u8 mFlags;  // 0x1C
@@ -37,7 +39,7 @@ struct MatrixOwner {
         const f32* a = &m->m[0][0];
         const f32* b = &mState->mMatrix.m[0][0];
         for (int i = 0; i < 12; i++) {
-            if (!(__builtin_fabsf(a[i] - b[i]) < __FLT_EPSILON__))
+            if (!IsNear(a[i], b[i], kFloatEpsilon))
                 return false;
         }
         return true;

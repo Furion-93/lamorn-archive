@@ -1,4 +1,4 @@
-// A component of type 85095fdd. Names are guesses.
+// A component of type 0x85095FDD. Names are guesses.
 #include "game/ComponentParts.h"
 
 extern const u8 kComponent85095FDDVtable[] __asm__("g_710180FC68");  // 0x710180FC68

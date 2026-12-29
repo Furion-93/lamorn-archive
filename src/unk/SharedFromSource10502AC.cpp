@@ -2,15 +2,12 @@
 // type, converted by a move) or the empty pointer when there is no source, and move-assigns it into the
 // target's shared pointer. Both temporaries die at the end of the statement. Names are guesses.
 #include "util/SharedPtr.h"
+#include "util/VirtualSlots.h"
 
 struct SharedObject {};
 struct SharedDerived : SharedObject {};
 
-struct SharedSource {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
+struct SharedSource : VirtualSlots<4> {
     virtual TSharedPtr<SharedDerived> GetShared();  // vtable +0x20
 };
 

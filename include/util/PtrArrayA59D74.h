@@ -8,9 +8,16 @@ struct PtrArray {
     s16 mUnk02;     // 0x02, -1 in a new one
     s16 mCapacity;  // 0x04
     u8 mUnk06;
+    // of mFlags
+    enum : u8 {
+        kOwned = 1,              // what GrowPtrArray sets
+        kOwnedMask = 0x7F,       // any of these: the array has to free its buffer
+        kBeganOnStack = 1 << 7,  // a guess
+    };
     u8 mFlags;      // 0x07
     void** mItems;  // 0x08
 
+    [[gnu::always_inline, gnu::nodebug]] bool OwnsBuffer() const { return (mFlags & kOwnedMask) != 0; }
     void Push(void* item);
 };
 

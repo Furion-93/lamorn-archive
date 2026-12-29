@@ -1,34 +1,11 @@
 // Looks up a child by the key's id and, when it holds entries, writes its 0x60-byte entries to the
 // writer (slot +0x80) under the given key. Names are guesses.
 #include "types.h"
+#include "unk/ByteWriter.h"
+#include "unk/KeyId.h"
 
 struct MaskedChildSetD8A884;
 void* FindChild(MaskedChildSetD8A884* set, s32 id) __asm__("_ZN14MaskedChildSet4FindEi");
-
-struct Writer {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
-    virtual void Unk70();
-    virtual void Unk78();
-    virtual void Write(u64 key, s32 offset, const void* data, u32 size);  // +0x80
-};
-
-struct Key {
-    u32 mUnk00;
-    s32 mId;  // 0x04
-};
 
 struct Child {
     u8 mUnk00[0x18];

@@ -127,5 +127,5 @@ extern const u8 gLinkFilterVtableFL[] __asm__("g_71017BDB50");  // 0x71017BDB50
     it.mState.mUnk28[0] = it.mState.mUnk28[1] = it.mState.mUnk28[2] = it.mState.mUnk28[3] = 0;
     if (count != 0)
         AdvanceLinkFL(&q, &it, it.mEnd, &it.mState);
-    return it.mCur == it.mEnd ? 0xFFFFFFFF : it.mState.mHandle;
+    return it.mCur == it.mEnd ? kNullHandle : it.mState.mHandle;
 }

@@ -7,6 +7,7 @@
 #include "game/InputStream.h"
 #include "util/Allocator.h"
 #include "util/RefCounted.h"
+#include "util/VirtualSlots.h"
 
 // AssetKey, with what is known of it: the request (res/AssetRequest.h) and how its memory is allocated
 struct AssetLoadKey {
@@ -19,10 +20,7 @@ struct AssetLoadKey {
 SIZE_ASSERT(AssetLoadKey, 0x30);
 
 // a read that is on its way
-struct AsyncRead {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
+struct AsyncRead : VirtualSlots<3> {
     virtual bool IsDone();  // +0x18
 };
 // a shared pointer to one (returned through x8: not trivially copyable)

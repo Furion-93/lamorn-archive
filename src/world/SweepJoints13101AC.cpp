@@ -15,10 +15,13 @@
 
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "game/ParamDefault.h"
 #include "math/Constants.h"
 #include "math/IsFinite.h"
+#include "math/MinMax.h"
 #include "math/Types.h"
 #include "util/Heap.h"
+#include "util/VirtualSlots.h"
 
 // fused, as the original
 #define FMA(a, b, c) __builtin_elementwise_fma(a, b, c)
@@ -27,7 +30,6 @@ struct Mtx {
     f32 m[12];
 };
 extern const Mtx kIdentity __asm__("g_71013C0168");    // 0x71013C0168
-extern const u32 kParamDefault;                        // 0x71013CE3C0
 
 // a segment (two points) with a radius
 struct SweptSegment {
@@ -135,11 +137,6 @@ struct CrowdDamage {
     u8* mUseCurveB;  // 0x110
 };
 
-struct Sender {
-    virtual void Unk00();
-    u8 _08[0x10];
-    u32 mKind;  // 0x18
-};
 struct CharacterComponent {
     u8 _000[0x140];
     u32 mHandle;  // 0x140
@@ -147,6 +144,16 @@ struct CharacterComponent {
 struct DamageInfo {
     u8 _000[0x3DC];
     f32 mTotalAmount;  // 0x3DC
+};
+struct Sender : VirtualSlots<13> {
+    virtual CharacterComponent* GetCharacter();  // +0x68
+
+    u8 _08[0x10];
+    u32 mKind;  // 0x18
+};
+// the same object, for a function further back in the vtable
+struct DamageSender : VirtualSlots<27> {
+    virtual DamageInfo* GetDamageInfo();  // +0xD8
 };
 
 struct Measured {
@@ -205,7 +212,7 @@ void DamageTouchedMembers(CrowdDamage* self, EntityWorld* world, Sender* sender,
     float32x4_t lo = vminq_f32(vminq_f32(lo0, lo1), hi1);
     float32x4_t hi = vmaxq_f32(vmaxq_f32(hi0, lo1), hi1);
     f32 d = self->mProps->mHeight - shape->mRadius;
-    f32 g = 0.0f - d >= 0.0f ? 0.0f : d;
+    f32 g = Max(0.0f, d);
     f32 g0 = g * 0.0f;
     Box box;
     box.mMin.x = g0 + vgetq_lane_f32(lo, 0);
@@ -303,7 +310,7 @@ void DamageTouchedMembers(CrowdDamage* self, EntityWorld* world, Sender* sender,
             } else if (hit.mHit) {
                 f32 old = values[member];
                 if (!(old > 0.0f)) {
-                    values[member] = old - v >= 0.0f ? old : v;
+                    values[member] = Max(old, v);
                     times = self->mTimes;
                 }
             }
@@ -320,7 +327,7 @@ void DamageTouchedMembers(CrowdDamage* self, EntityWorld* world, Sender* sender,
     DamageSource msg;
     msg.mKind = sender->mKind;
     msg.mParam = self->mParam ? self->mParam[6] : kParamDefault;
-    CharacterComponent* character = ((CharacterComponent * (*)(Sender*))(*(void***)sender)[0x68 / 8])(sender);
+    CharacterComponent* character = sender->GetCharacter();
     u32 handle = character->mHandle;
     msg.mHandles.mCount = 0;
     msg.mHandles.mOnHeap = false;
@@ -332,9 +339,9 @@ void DamageTouchedMembers(CrowdDamage* self, EntityWorld* world, Sender* sender,
     msg.mHandles.mUnk88 = 1;
     if (handle != kNullHandle)
         AddIgnored(&msg.mHandles, &handle);
-    typedef DamageInfo* (*GetDamageInfo)(Sender*);
-    s32 amount = (s32)((GetDamageInfo)(*(void***)sender)[0xD8 / 8])(sender)->mTotalAmount;
-    DamageInfo* damage = ((GetDamageInfo)(*(void***)sender)[0xD8 / 8])(sender);
+    DamageSender* damageSender = (DamageSender*)sender;
+    s32 amount = (s32)damageSender->GetDamageInfo()->mTotalAmount;
+    DamageInfo* damage = damageSender->GetDamageInfo();
     OnDamage(health, world, &msg, damage, &collected, amount);
     HeapFree(msg.mHandles.mHeap);
 }

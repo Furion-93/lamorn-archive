@@ -5,10 +5,12 @@
 // that is large enough and can be scanned is picked. The function also sets where the middle of the grid is: at the
 // player's lock-on or where they aim. Names and the meaning of the ranks are guesses.
 // Status M: equiv finds no difference with tools/synth/PickTarget11FF9B0.py (99 % / 99 %).
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "game/MapDirectory.h"
 #include "game/PlayerAim.h"
 #include "math/Directions.h"
+#include "math/Numbers.h"
 #include "math/Transform.h"
 #include "math/Types.h"
 #include "unk/ParamSet.h"
@@ -19,7 +21,7 @@ extern u32 gNodeKind __asm__("g_71019DEC7C");                   // 0x71019DEC7C
 
 // a component of an entity that can be scanned
 struct Scannable {
-    static constexpr u32 kClass = 0x157533DD;
+    static constexpr u32 kClass = kTypeScannable;
     enum : u16 {
         kNoRank = 4,       // keeps the last rank
         kNotPickable = 8,
@@ -44,7 +46,7 @@ OFFSET_ASSERT(Scannable, mFlags, 0x2D8);
 struct SeenEntity : ParamSet {
     static constexpr u16 kKnown = 0x100;  // of the flags at 0x8C
 
-    u16 GetFlags() const { return *(const u16*)((const u8*)this + 0x8C); }
+    u16 GetFlags() const { return mEntityFlags; }
 };
 
 // lets only components through that are enabled and active; an object with nothing but a vtable
@@ -119,7 +121,7 @@ struct ScanTargets {
             if (t->mEntity == entity)
                 return t;
         ScanTarget* added = &mTargets[mCount++];
-        *added = {ScanTarget::kUnranked, entity, kNullHandle, 3.4028235e38f, 0, 0, 0, 0, 0};
+        *added = {ScanTarget::kUnranked, entity, kNullHandle, kMaxFloat, 0, 0, 0, 0, 0};
         return added;
     }
 
@@ -278,7 +280,7 @@ ScanResult PickScanTarget(EntityWorld* world, ScanGridOwner* owner, const ParamS
 // moves the middle of the grid to where the player aims
 [[gnu::always_inline]] static inline void UpdateCenter(EntityWorld* world, ScanGrid* grid, const ParamSet* player) {
     f32 x, y;
-    if (EntityBase* lockOn = FindTypedEntity(world, player->GetSel(kLockOnClass), kLockOnClass)) {
+    if (EntityBase* lockOn = FindTypedEntity(world, player->GetSel(kTypeLockOn), kTypeLockOn)) {
         OptMatrix aim = GetAimMatrix(lockOn, world);
         Matrix34 matrix;
         if (aim.mHas)

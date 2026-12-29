@@ -105,7 +105,7 @@ struct HeapBuffer {
 struct PodArray {
     ~PodArray() {
         if (mData)
-            HeapFree(mData);  // cold
+            HeapFree(mData);  // warm 10, inline-cold
     }
     s32 mCount;
     s32 mCapacity;

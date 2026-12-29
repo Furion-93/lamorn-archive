@@ -11,10 +11,12 @@
 #include "game/EntityWorld.h"
 #include "math/Functions.h"
 #include "math/Vectors.h"
+#include "memory/Alloc.h"
 #include "physics/Raycast.h"
+#include "util/Random.h"
 #include "world/Navigator.h"
 
-void Free(void* ptr);  // 0x7100002A38
+static constexpr u32 kNoIndex = 0xFFFFFFFF;
 
 // ---- rays against the physics ----
 
@@ -44,11 +46,9 @@ struct Random {
     // each value from 0 to 1
     AudioVec3 NextVec3() __asm__("_ZN12Random91B1448NextVec3Ev");  // 0x710091B144
 };
-f32 RandomRangeF(u32* seed, f32 lo, f32 hi);  // 0x71005D1974
 
 // ---- the character ----
 
-EntityBase* FindAliveEntity31DF70(EntityTable* table, u64 handle);                               // 0x710031DF70
 AiComponent* CastNavigation(EntityBase* component) __asm__("Fn_71007C0AA8");                       // 0x71007C0AA8
 MovementComponent* FindMovement(AiComponent* navigation,
                                 EntityWorld* world)
@@ -94,7 +94,7 @@ void SetPoints(Curve* curve, HeapArray<AudioVec3>* points) __asm__("Fn_7100341A9
 }
 
 [[gnu::always_inline]] static inline AiComponent* GetNavigation(PathMover* self, EntityWorld* world) {
-    return CastNavigation(FindAliveEntity31DF70(world->GetTable(), self->mNavigation));
+    return CastNavigation(FindAliveEntity(world->GetTable(), self->mNavigation));
 }
 
 // a random vector at right angles to dir
@@ -103,9 +103,9 @@ void SetPoints(Curve* curve, HeapArray<AudioVec3>* points) __asm__("Fn_7100341A9
     r.x = r.x + r.x + -1.0f;
     r.y = r.y + r.y + -1.0f;
     r.z = r.z + r.z + -1.0f;
-    f32 dot = r.x * dir.x + dir.y * r.y + r.z * dir.z;
-    AudioVec3 along = vec::Scale(dir, dot);  // separate products: no fused ops
-    *out = vec::Sub(r, along);
+    f32 dot = Dot(r, dir);
+    AudioVec3 along = dir * dot;  // separate products: no fused ops
+    *out = r - along;
 }
 
 bool MakeRoughPath(PathMover* self, EntityWorld* world, NavPath* path, Curve* out)
@@ -145,22 +145,22 @@ bool MakeRoughPath(PathMover* self, EntityWorld* world, NavPath* path, Curve* ou
             previous = list.mData[list.mCount - 1];
             AudioVec3 start = point->GetWorldPos();
             AudioVec3 end = (point + 1)->GetWorldPos();
-            AudioVec3 leg = vec::Sub(end, start);
+            AudioVec3 leg = end - start;
             f32 length = Vec3Length(&leg);
             if (!(length < shortest)) {
                 f32 inv = 1.0f / length;
-                AudioVec3 dir = {inv * leg.x, inv * leg.y, inv * leg.z};
+                AudioVec3 dir = inv * leg;
                 NextSideways(random, dir, &scratch);
                 AudioVec3 side = SafeNormalized(&scratch);
                 f32 usable = length - minStep;  // no point close to the end
                 f32 travelled = 0.0f;
                 f32 rest = usable;
                 for (bool goesOn = !(rest < minStep); goesOn; goesOn = rest >= minStep) {
-                    f32 longest = maxStep - rest >= 0.0f ? rest : maxStep;
+                    f32 longest = Min(maxStep, rest);
                     f32 step = minStep + RandomRangeF(&random->mSeed, 0.0f, longest - minStep);
                     travelled = travelled + step;
-                    AudioVec3 onLeg = vec::Add(start, vec::Scale(dir, travelled));
-                    f32 part = vec::Clamp(invRange * (travelled - minStep), 0.0f, 1.0f);
+                    AudioVec3 onLeg = start + dir * travelled;
+                    f32 part = vec::Clamp01(invRange * (travelled - minStep));
                     f32 sidewaysMax = self->mProps->mSidewaysEnd * part;
                     f32 sidewaysMin = self->mProps->mSidewaysStart;
                     sidewaysMax = vec::Max(sidewaysMin, sidewaysMax);
@@ -168,24 +168,24 @@ bool MakeRoughPath(PathMover* self, EntityWorld* world, NavPath* path, Curve* ou
                     f32 wobble = RandomRangeF(&random->mSeed, 0.0f, self->mProps->mWobble);
                     NextSideways(random, dir, &scratch);
                     AudioVec3 other = SafeNormalized(&scratch);
-                    AudioVec3 wanted = vec::Add(onLeg, vec::Add(vec::Scale(side, sideways), vec::Scale(other, wobble)));
+                    AudioVec3 wanted = onLeg + (side * sideways + other * wobble);
 
                     // to the side, but not into anything
-                    f32 radius = FindMovement(GetNavigation(self, world), world)->mNavigator->mRadius;
+                    f32 margin = FindMovement(GetNavigation(self, world), world)->mNavigator->mHeight;
                     Segment seg;
                     seg.SetEnds(&onLeg, &wanted);
                     AudioVec3 pos = wanted;
                     {
                         SegmentHit hit;
-                        phys::Body* body = FindBodyOf(world, GetNavigation(self, world)->mEntity, 0xFFFFFFFF);
+                        phys::Body* body = FindBodyOf(world, GetNavigation(self, world)->mEntity, kNoIndex);
                         if (body) {
                             found.mCount = 0;
                             FindBodiesAlong(GetPhysics(world), &seg, body->mHandle, &found);
                             if (found.mCount &&
                                 CastSegment(GetPhysics(world), &found, &seg, FilterOf(body), &hit)) {
-                                f32 room = hit.mDistance - radius;
+                                f32 room = hit.mDistance - margin;
                                 room = room >= 0.0f ? room : 0.0f;
-                                pos = vec::Add(onLeg, vec::Scale(seg.mDir, room));
+                                pos = onLeg + seg.mDir * room;
                             }
                         }
                     }
@@ -194,7 +194,7 @@ bool MakeRoughPath(PathMover* self, EntityWorld* world, NavPath* path, Curve* ou
                     {
                         SegmentHit hit;
                         seg.SetEnds(&previous, &pos);
-                        phys::Body* body = FindBodyOf(world, GetNavigation(self, world)->mEntity, 0xFFFFFFFF);
+                        phys::Body* body = FindBodyOf(world, GetNavigation(self, world)->mEntity, kNoIndex);
                         found.mCount = 0;
                         if (body)
                             FindBodiesAlong(GetPhysics(world), &seg, body->mHandle, &found);
@@ -203,10 +203,10 @@ bool MakeRoughPath(PathMover* self, EntityWorld* world, NavPath* path, Curve* ou
                             f32 into = -(hit.mNormal.y * seg.mDelta.y) - seg.mDelta.x * hit.mNormal.x -
                                        seg.mDelta.z * hit.mNormal.z;
                             // the distance is used as a part of the segment here, as in the original
-                            AudioVec3 at = vec::Add(seg.mStart, vec::Scale(seg.mDelta, hit.mDistance));
-                            pos = vec::Add(at, vec::Scale(hit.mNormal, into));
+                            AudioVec3 at = seg.mStart + seg.mDelta * hit.mDistance;
+                            pos = at + hit.mNormal * into;
                             f32 half = hit.mDistance * 0.5f;
-                            travelled = travelled - (half - step >= 0.0f ? step : half);
+                            travelled = travelled - (Min(half, step));
                         }
                     }
                     if (list.mCount >= list.mCapacity)

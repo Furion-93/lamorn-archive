@@ -3,6 +3,7 @@
 // The null node gets a block of its own (asm), so that `// warm 1` on the other rare block orders the two
 // cold blocks like the original.
 #include "types.h"
+#include "unk/LoadNext.h"
 
 template <u32 Prev>
 struct BigNode {
@@ -24,12 +25,6 @@ struct BigList {
     s64 mCount;   // 0x10
 };
 
-// the original reads the next link again after every store through a node
-template <typename Node>
-[[gnu::always_inline]] inline Node* LoadNext(Node* node) {
-    return *(Node* volatile*)&node->mNext;
-}
-
 BigList<0x208>::Iterator EraseNode(BigList<0x208>* list, BigNode<0x208>* node)
     __asm__("_Z15EraseNodeB4D588P13BigListB4D588ILj520EEP13BigNodeB4D588ILj520EE");  // 0x7100B4D588
 
@@ -50,11 +45,11 @@ BigList<0x208>::Iterator EraseNode(BigList<0x208>* list, BigNode<0x208>* node) {
     return next;
 }
 
-BigList<0x3B0>::Iterator EraseNodeB4D6BC(BigList<0x3B0>* list, BigNode<0x3B0>* node)
+BigList<0x3B0>::Iterator EraseNode(BigList<0x3B0>* list, BigNode<0x3B0>* node)
     __asm__("_Z15EraseNodeB4D6BCP13BigListB4D588ILj944EEP13BigNodeB4D588ILj944EE");  // 0x7100B4D6BC
 
 // 0x7100B4D6BC
-BigList<0x3B0>::Iterator EraseNodeB4D6BC(BigList<0x3B0>* list, BigNode<0x3B0>* node) {
+BigList<0x3B0>::Iterator EraseNode(BigList<0x3B0>* list, BigNode<0x3B0>* node) {
     BigList<0x3B0>::Iterator next = {node ? node->mNext : nullptr, list};  // cold
     if (list->mHead == node)
         list->mHead = node->mNext;
@@ -97,11 +92,11 @@ BigList<0x38>::Iterator EraseNodeB4DE04(BigList<0x38>* list, BigNode<0x38>* node
     return next;
 }
 
-BigList<0x50>::Iterator EraseNodeB4DF3C(BigList<0x50>* list, BigNode<0x50>* node)
+BigList<0x50>::Iterator EraseNode(BigList<0x50>* list, BigNode<0x50>* node)
     __asm__("_Z15EraseNodeB4DF3CP13BigListB4D588ILj80EEP13BigNodeB4D588ILj80EE");  // 0x7100B4DF3C
 
 // 0x7100B4DF3C
-BigList<0x50>::Iterator EraseNodeB4DF3C(BigList<0x50>* list, BigNode<0x50>* node) {
+BigList<0x50>::Iterator EraseNode(BigList<0x50>* list, BigNode<0x50>* node) {
     BigNode<0x50>* nextNode;
     if (node) {
         nextNode = node->mNext;
@@ -124,11 +119,11 @@ BigList<0x50>::Iterator EraseNodeB4DF3C(BigList<0x50>* list, BigNode<0x50>* node
     return next;
 }
 
-BigList<0x98>::Iterator EraseNodeB4E074(BigList<0x98>* list, BigNode<0x98>* node)
+BigList<0x98>::Iterator EraseNode(BigList<0x98>* list, BigNode<0x98>* node)
     __asm__("_Z15EraseNodeB4E074P13BigListB4D588ILj152EEP13BigNodeB4D588ILj152EE");  // 0x7100B4E074
 
 // 0x7100B4E074
-BigList<0x98>::Iterator EraseNodeB4E074(BigList<0x98>* list, BigNode<0x98>* node) {
+BigList<0x98>::Iterator EraseNode(BigList<0x98>* list, BigNode<0x98>* node) {
     BigNode<0x98>* nextNode;
     if (node) {
         nextNode = node->mNext;
@@ -151,12 +146,12 @@ BigList<0x98>::Iterator EraseNodeB4E074(BigList<0x98>* list, BigNode<0x98>* node
     return next;
 }
 
-BigList<0x188>::Iterator EraseNodeB4E1AC(BigList<0x188>* list, BigNode<0x188>* node)
+BigList<0x188>::Iterator EraseNode(BigList<0x188>* list, BigNode<0x188>* node)
     __asm__("_Z15EraseNodeB4E1ACP13BigListB4D588ILj392EEP13BigNodeB4D588ILj392EE");  // 0x7100B4E1AC
 
 // m: the original keeps &node->mPrev in a register (add) for the reload and the final stp
 // 0x7100B4E1AC
-BigList<0x188>::Iterator EraseNodeB4E1AC(BigList<0x188>* list, BigNode<0x188>* node) {
+BigList<0x188>::Iterator EraseNode(BigList<0x188>* list, BigNode<0x188>* node) {
     BigNode<0x188>* nextNode;
     if (node) {
         nextNode = node->mNext;
@@ -206,11 +201,11 @@ BigList<0x38>::Iterator EraseNodeB4E2E4(BigList<0x38>* list, BigNode<0x38>* node
     return next;
 }
 
-BigList<0x9B0>::Iterator EraseNodeB4E41C(BigList<0x9B0>* list, BigNode<0x9B0>* node)
+BigList<0x9B0>::Iterator EraseNode(BigList<0x9B0>* list, BigNode<0x9B0>* node)
     __asm__("_Z15EraseNodeB4E41CP13BigListB4D588ILj2480EEP13BigNodeB4D588ILj2480EE");  // 0x7100B4E41C
 
 // 0x7100B4E41C
-BigList<0x9B0>::Iterator EraseNodeB4E41C(BigList<0x9B0>* list, BigNode<0x9B0>* node) {
+BigList<0x9B0>::Iterator EraseNode(BigList<0x9B0>* list, BigNode<0x9B0>* node) {
     BigNode<0x9B0>* nextNode;
     if (node) {
         nextNode = node->mNext;
@@ -233,11 +228,11 @@ BigList<0x9B0>::Iterator EraseNodeB4E41C(BigList<0x9B0>* list, BigNode<0x9B0>* n
     return next;
 }
 
-BigList<0x430>::Iterator EraseNodeB4E554(BigList<0x430>* list, BigNode<0x430>* node)
+BigList<0x430>::Iterator EraseNode(BigList<0x430>* list, BigNode<0x430>* node)
     __asm__("_Z15EraseNodeB4E554P13BigListB4D588ILj1072EEP13BigNodeB4D588ILj1072EE");  // 0x7100B4E554
 
 // 0x7100B4E554
-BigList<0x430>::Iterator EraseNodeB4E554(BigList<0x430>* list, BigNode<0x430>* node) {
+BigList<0x430>::Iterator EraseNode(BigList<0x430>* list, BigNode<0x430>* node) {
     BigNode<0x430>* nextNode;
     if (node) {
         nextNode = node->mNext;
@@ -260,11 +255,11 @@ BigList<0x430>::Iterator EraseNodeB4E554(BigList<0x430>* list, BigNode<0x430>* n
     return next;
 }
 
-BigList<0xD8>::Iterator EraseNodeB4E68C(BigList<0xD8>* list, BigNode<0xD8>* node)
+BigList<0xD8>::Iterator EraseNode(BigList<0xD8>* list, BigNode<0xD8>* node)
     __asm__("_Z15EraseNodeB4E68CP13BigListB4D588ILj216EEP13BigNodeB4D588ILj216EE");  // 0x7100B4E68C
 
 // 0x7100B4E68C
-BigList<0xD8>::Iterator EraseNodeB4E68C(BigList<0xD8>* list, BigNode<0xD8>* node) {
+BigList<0xD8>::Iterator EraseNode(BigList<0xD8>* list, BigNode<0xD8>* node) {
     BigNode<0xD8>* nextNode;
     if (node) {
         nextNode = node->mNext;

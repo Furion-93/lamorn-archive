@@ -2,7 +2,6 @@
 // its own pass. Names are guesses.
 #include "game/PropertySize.h"
 
-AllocSize MeasureCurve(CInputStream& in) __asm__("_Z17MeasureValueDescsR12CInputStream");  // 0x71003A5BD4
 AllocSize Measure4CDA68(CInputStream& in) __asm__("Fn_71004CDA68");                        // 0x71004CDA68
 AllocSize MeasureA0AC24(CInputStream& in) __asm__("fn_7100A0AC24");                        // 0x7100A0AC24
 

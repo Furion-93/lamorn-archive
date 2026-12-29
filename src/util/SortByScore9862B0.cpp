@@ -1,5 +1,6 @@
 // Insertion sort of 12-byte records {id, a, b}: a descending, ties (|a - a'| < 1e-5) by b ascending.
 // Three identical copies in the original. Names are guesses.
+#include "math/Near.h"
 #include "types.h"
 
 extern const f32 kSortEps __asm__("g_71013BEEAC");  // 1e-5
@@ -21,7 +22,7 @@ void SortByScore(Scored* first, Scored* last) {
         Scored* j = i;
         for (; j > first; --j) {
             const Scored& p = j[-1];
-            if (!(__builtin_fabsf(a - p.a) < kSortEps ? b < p.b : a > p.a))
+            if (!(IsNear(a, p.a, kSortEps) ? b < p.b : a > p.a))
                 break;  // cold
             *j = p;
         }

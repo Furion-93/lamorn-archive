@@ -1,11 +1,10 @@
 // Small helpers, batch 4. Names are guesses.
 #include "math/Functions.h"
+#include "math/MatrixMath.h"
+#include "math/Numbers.h"
+#include "util/AnimKeys.h"
 
 // ---- the duration of an animation (like Anim11830DC, its data keeps the flag at 0xD4)
-struct AnimKey {
-    float mTime;  // 0x00
-    u8 unk04[0x18];
-};
 struct AnimData {
     u8 unk00[0x98];
     s32 mKeyCount;    // 0x98
@@ -16,24 +15,11 @@ struct AnimData {
     u8 unkD0[4];
     bool mUseData;    // 0xD4
 };
-class AnimChild {
-public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual float GetDuration();  // 0x28
-};
 class AnimBaseA1192720 {
 public:
     virtual void UnkA00();
     AnimData* mData;  // 0x08
     u8 unk10[8];
-};
-class AnimBaseB {
-public:
-    virtual float GetDuration() = 0;
 };
 class Anim1192720 : public AnimBaseA1192720, public AnimBaseB {
 public:
@@ -66,6 +52,8 @@ float Anim1192720::GetDuration() {
 
 // ---- copy data into a slice of a renderer memory pool
 #include "audio/AudioEngine.h"
+#include "util/Atomic.h"
+#include "util/VirtualSlots.h"
 
 namespace nn {
 namespace audio {
@@ -73,7 +61,7 @@ void CopyMemoryPoolData(const MemoryPoolType* pool, void* dst, const void* src, 
 }  // namespace audio
 }  // namespace nn
 
-extern AudioEngine* gAudioUnk513A0;  // 0x71018513A0
+extern AudioEngine* gPoolEngine __asm__("gAudioUnk513A0");  // 0x71018513A0
 
 struct PoolBuffer {
     u8* mBase;                            // 0x00
@@ -98,7 +86,7 @@ void* PoolSlice::Write(size_t offset, const void* src, size_t size) {
     PoolBuffer* buffer = mBuffer;
     void* dst = buffer->mBase + (mOffset + offset);
     asm("" : "+r"(dst));
-    nn::os::MutexType* mutex = gAudioUnk513A0->mutex();
+    nn::os::MutexType* mutex = gPoolEngine->mutex();
     asm volatile("" : : "r"(mutex));
     asm volatile("" : : "r"(mutex));
     nn::os::LockMutex(mutex);
@@ -129,16 +117,16 @@ Vec3 GetAxis(const AxisSource* obj) {
     switch (obj->mAxisMode) {
     case 1:
         t = obj->mNode->mTransform;
-        return {t->m[0][2], t->m[1][2], t->m[2][2]};
+        return ForwardOf(*t);
     case 2:
         t = obj->mNode->mTransform;
-        return {-t->m[0][2], -t->m[1][2], -t->m[2][2]};
+        return -ForwardOf(*t);
     case 3:
         t = obj->mNode->mTransform;
-        return {t->m[0][0], t->m[1][0], t->m[2][0]};
+        return LeftOf(*t);
     case 4:
         t = obj->mNode->mTransform;
-        return {-t->m[0][0], -t->m[1][0], -t->m[2][0]};
+        return -LeftOf(*t);
     default:
         return {0.0f, 0.0f, 0.0f};
     }
@@ -199,13 +187,13 @@ void PackAngles(const InKey* in, OutKey* out, size_t count) __asm__("Fn_7100DBAA
 // 0x7100DBAA10
 void PackAngles(const InKey* in, OutKey* out, size_t count) {
     for (; count != 0; count--, in++, out++) {
-        float r = in->mDegrees * 0.0027777778f * 6.2831855f;
+        float r = in->mDegrees * 0.0027777778f * numbers::kTwoPi;
         out->mScaleX = 1.0f;
         out->mScaleY = 1.0f;
-        float w = r - (float)(s32)(r * 0.15915494f) * 6.2831855f;
+        float w = r - (float)(s32)(r * numbers::kInvTwoPi) * numbers::kTwoPi;
         if (w < 0.0f)
-            w += 6.2831855f;
-        float t = w / 6.2831855f;
+            w += numbers::kTwoPi;
+        float t = w / numbers::kTwoPi;
         out->mUnk08 = 0x7FFF7FFF;
         out->mAngle = (s32)(t < 1.0f ? t * 65535.0f : 65535.0f);
     }
@@ -219,13 +207,8 @@ struct Pos {
     u8 unk9C[0xC];
     f32 mY;  // 0xA8
 };
-class Child {
+class Child : public VirtualSlots<5> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
     virtual Pos* GetPos(s32 index);  // 0x28
 };
 struct ListD36C14;
@@ -286,11 +269,11 @@ Quat TurnToTarget::GetTurn(const Matrix34* frame) {
         return {1.0f, 0.0f, 0.0f, 0.0f};
     Vec3 target;
     {
-        Vec3 dir = {frame->m[0][2], frame->m[1][2], frame->m[2][2]};
+        Vec3 dir = ForwardOf(*frame);
         target = TargetDir(this, &dir);
     }
     const Matrix34* own = mNode->mTransform;
-    Vec3 axis = {own->m[0][2], own->m[1][2], own->m[2][2]};
+    Vec3 axis = ForwardOf(*own);
     return RotationBetweenAny(&axis, &target);
 }
 
@@ -372,5 +355,5 @@ void FinishJob(u8 result, Job* job) {
         (job->mTarget->*job->mCallback)(job->mArg);
     job->mResult = result;
     __atomic_thread_fence(__ATOMIC_RELEASE);
-    __atomic_store_n(&job->mDone, true, __ATOMIC_RELAXED);
+    StoreRelaxed(&job->mDone, true);
 }

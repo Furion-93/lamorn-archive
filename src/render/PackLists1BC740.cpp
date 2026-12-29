@@ -58,7 +58,7 @@ struct GpuBuffer {
     u32 mSize;              // 0x1C
 };
 
-void GrowBuffer(GpuBuffer* buffer, u32 size, u32 a2, u32 a3) __asm__("Fn_71005296B4");  // 0x71005296B4
+void GrowBuffer(GpuBuffer* buffer, u32 size, u32 usage, u32 unk) __asm__("Fn_71005296B4");  // 0x71005296B4
 
 // a buffer that the CPU writes to as long as this lives
 struct MappedBuffer {

@@ -3,6 +3,7 @@
 // Status M: equiv no difference (98 % / 98 %, 62 inputs; only weak notes on s0, which is not returned). The original
 // keeps the frame and the query in float registers and spills them around the calls in cold blocks.
 #include "math/Functions.h"
+#include "math/Near.h"
 #include "math/Vectors.h"
 #include "world/Navigator.h"
 
@@ -13,8 +14,7 @@ extern const f32 kConeTolerance __asm__("g_71013BEEAC");  // 0x71013BEEAC, 1e-5
 extern const f32 kFacingCosine __asm__("g_71013BE6A4");   // 0x71013BE6A4
 
 static inline bool IsZero(const AudioVec3& v) {
-    return __builtin_fabsf(v.x) < kNearEpsilon && __builtin_fabsf(v.y) < kNearEpsilon &&
-           __builtin_fabsf(v.z) < kNearEpsilon;
+    return IsSmall(v, kNearEpsilon);
 }
 
 // 0x71003EE768
@@ -51,7 +51,7 @@ FindNodeResult FindNearestNode(const NavNodePath* path, const AudioVec3* pos, s3
             continue;
         if (query->mLinkedTo != -1 && !mesh->AreNodesLinked(i, query->mLinkedTo))
             continue;
-        AudioVec3 way = vec::Sub(node->mPos, local);
+        AudioVec3 way = node->mPos - local;
         f32 distanceSq = vec::Dot(way, way);
         if (distanceSq >= bestSq)
             continue;

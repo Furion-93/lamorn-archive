@@ -27,10 +27,6 @@ struct SourceListenerComponent : CEntityComponent {
 };
 OFFSET_ASSERT(SourceListenerComponent, mListener, 0x80);
 
-[[gnu::always_inline]] static inline void Delete(ValueListener* listener) {
-    (*(void (**)(ValueListener*))(*(u8**)listener + 8))(listener);
-}
-
 // 0x7100C2D47C
 void SourceListenerComponent::OnLinksResolved(EntityWorld* world) {  // hot
     ResolveLinks(this, (StateContext*)world);
@@ -47,6 +43,6 @@ void SourceListenerComponent::OnLinksResolved(EntityWorld* world) {  // hot
     if (old != listener) {
         mListener = listener;
         if (old)
-            Delete(old);
+            old->Delete();
     }
 }

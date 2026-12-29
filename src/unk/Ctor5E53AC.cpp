@@ -1,7 +1,7 @@
 // Constructor of an object {vtable, owner, context, six cleared words}. Names are guesses.
 #include "types.h"
 
-extern u8 vt_71017B3890[] __asm__("vt_71017B3890");
+extern u8 kVtable[] __asm__("vt_71017B3890");
 
 struct Obj5E53AC {
     void* mVtable;   // 0x00
@@ -19,7 +19,7 @@ struct Obj5E53AC {
 
 // 0x71005E53AC
 Obj5E53AC::Obj5E53AC(void* owner, void* context) {
-    mVtable = vt_71017B3890;
+    mVtable = kVtable;
     mOwner = owner;
     mContext = context;
     m18 = 0;

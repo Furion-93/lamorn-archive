@@ -17,7 +17,7 @@ void FloatArray::Init(const f32* begin, const f32* end) {
     mCapacity = n;
     if (n < 1)
         return;
-    f32* dst = (f32*)operator new[]((u64)(u32)n * sizeof(f32), "NA(0)", nullptr);
+    f32* dst = (f32*)HeapAllocArray((u64)(u32)n * sizeof(f32));
     mData = dst;
     for (; begin != end; ++begin, ++dst)
         *dst = *begin;

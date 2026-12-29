@@ -8,23 +8,27 @@
 // MP4_EQUIV_POINTEE_AT=0x7100193EB0=12,0x71001B2110=12): REAL-EQUAL, 92 % / 91 %; 18 of 24 mutants caught.
 #include <arm_neon.h>
 
+#include "audio/Curve.h"
 #include "game/ComponentTypes.h"
 #include "game/GameSession.h"
 #include "game/PlayerAim.h"
+#include "math/CMath.h"
+#include "math/Constants.h"
+#include "math/CurveValue.h"
+#include "math/Near.h"
+#include "math/Numbers.h"
 #include "math/Types.h"
 #include "math/Vectors.h"
+#include "util/Atomic.h"
 #include "util/ExitHandler.h"
 #include "util/FastMath.h"
 #include "util/Product.h"
+#include "util/StaticGuard.h"
+#include "world/LinkCursor38BB24.h"
 
 extern "C" NOCAPTURE void* memcpy(void* dst, const void* src, size_t size);
 extern "C" NOCAPTURE void* memset(void* dst, int c, size_t size);
-extern "C" f32 powf(f32, f32);
-extern "C" f32 acosf(f32);
 
-static constexpr f32 kFltEpsilon = 1.1920929e-07f;
-
-extern const f32 kEpsilon __asm__("g_71013BEEAC");           // 1e-5
 extern const f32 kStill __asm__("g_71013BEE0C");             // 1e-4
 // kMinLengthSq under a second symbol: the original reads it again
 extern const f32 kMinLengthSquared __asm__("kSegmentEpsilon");  // 0x71013BE960, 1e-28
@@ -32,7 +36,6 @@ extern const f32 kMinLengthSquared __asm__("kSegmentEpsilon");  // 0x71013BE960,
 u32 GetAimMode(EntityWorld* world) __asm__("Fn_71000591E0");  // 0x71000591E0
 f32 ReadInputAxis(PlayerInput* input, EntityWorld* world,
                   const AimInputRef* axis) __asm__("Fn_7100252810");  // 0x7100252810
-f32 EvaluateCurveRaw(const void* curve, f32 x, const void* cache);
 Vec2 GetStickTurn(FreeAim* self, EntityWorld* world) __asm__("_Z9Get1870B0P9Obj1870B0m");  // 0x71001870B0
 
 // a curve's value inside its limits, see AimCurve::mMode
@@ -40,16 +43,15 @@ Vec2 GetStickTurn(FreeAim* self, EntityWorld* world) __asm__("_Z9Get1870B0P9Obj1
     f32 v = EvaluateCurveRaw(curve, x, nullptr);
     s8 mode = curve->mMode;
     f32 lo = curve->mMin, hi = curve->mMax;
-    if (mode == 1) {
-        v = lo - v >= 0.0f ? lo : v;
-        v = v - hi >= 0.0f ? hi : v;
-    } else if (mode == 2) {
+    if (mode == SoundCurve::kClamp) {
+        v = Clamp(v, lo, hi);
+    } else if (mode == SoundCurve::kWrap) {
         f32 range = hi - lo;
         if (!(range > 0.0f)) {
             v = lo;
-        } else if (v > hi + kFltEpsilon) {
+        } else if (v > hi + kFloatEpsilon) {
             v = v - range * (f32)((s32)((v - hi) / range) + 1);
-        } else if (v < lo - kFltEpsilon) {
+        } else if (v < lo - kFloatEpsilon) {
             s32 n = (s32)((v - lo) / range);
             v = v + range * (f32)((n < 0 ? -n : n) + 1);
         }
@@ -111,12 +113,6 @@ Vec3 ProjectPoint(AimCamera* camera, EntityWorld* world, const Vec3* p, s32 unk1
                      s32 unk2) __asm__("_Z18ProjectPoint1B2110P10View1B2110PvPK11Vec3f1B2110i");  // 0x71001B2110
 Quat RotationToQuat(const Matrix34* m) __asm__("_Z14RotationToQuatRK8Matrix34");                  // 0x7100088B58
 
-struct LinkList {
-    u8 _00[0x10];
-    s32 mCount;  // 0x10
-    u8 _14[4];
-    u8* mData;  // 0x18, 0x30 bytes per link
-};
 struct LinkQuery {
     void* mObjects;   // 0x00
     LinkList* mList;  // 0x08
@@ -127,25 +123,7 @@ struct LinkQuery {
     u32 mType;        // 0x30
     void* mFilter;    // 0x38
 };
-struct LinkState {
-    u8 _00[0x18];
-    u8 mUnk18;  // 0x18
-    u8 _19[7];
-    u32 mUnk20;  // 0x20
-    u8 _24[4];
-    u64 mUnk28[4];  // 0x28
-    u32 mHandle;    // 0x48
-};
-struct LinkIter {
-    u8* mCur;
-    u8* mEnd;
-    LinkQuery* mQuery;
-    LinkState mState;  // 0x18
-};
-void FindLink(LinkQuery* q, LinkIter* it, u8* end, LinkState* stick) __asm__("Fn_7100085A70");
 
-extern "C" int __cxa_guard_acquire(u64* guard);
-extern "C" void __cxa_guard_release(u64* guard);
 ENGINE_API void DestroyFilter(void* obj) __asm__("Fn_7100588AC0");
 extern u8 gFilterGuard[] __asm__("g_71019E7C78");
 extern u8 gFilter[] __asm__("g_7101827670");
@@ -155,7 +133,6 @@ extern const u32 kNoPoint __asm__("g_71013CE3C4");  // -1
 extern const f32 kOneFifth __asm__("g_71013BE964");          // 0.2
 extern const f32 kFrame __asm__("g_71013BE780");             // 1 / 60
 extern const f32 kOneThird __asm__("g_71013BE8E4");          // 1 / 3
-extern const f32 kRadToDeg __asm__("g_71013BE4D4");          // 57.2958
 extern const f32 kGyroFull __asm__("g_71013BE6EC");          // 0.6
 extern const f32 kRecenterKeep __asm__("g_71013BEC10");      // 0.8667
 extern const f32 kNearMiddle __asm__("g_71013BEA10");        // 0.01
@@ -214,8 +191,7 @@ template <class T>
 }
 
 [[gnu::always_inline]] inline f32 Length2(f32 x, f32 y) { return FastSqrt(y * y + x * x); }
-[[gnu::always_inline]] inline f32 Length3(Vec3 v) { return FastSqrt(v.y * v.y + v.x * v.x + v.z * v.z); }
-[[gnu::always_inline]] inline Vec3 Subtract(Vec3 a, Vec3 b) { return {a.x - b.x, a.y - b.y, a.z - b.z}; }
+[[gnu::always_inline]] inline Vec3 Subtract(Vec3 a, Vec3 b) { return a - b; }
 
 // a 2D direction scaled to unit length, zero when it is not finite or too short
 [[gnu::always_inline]] inline Vec2 Normalized2(f32 x, f32 y) {
@@ -229,24 +205,23 @@ template <class T>
 [[gnu::always_inline]] inline f32 Angle2(Vec2 a, Vec2 b) {
     f32 la = Length2(a.x, a.y);
     f32 lb = Length2(b.x, b.y);
-    if (!(la > kFltEpsilon) || !(lb > kFltEpsilon))
+    if (!(la > kFloatEpsilon) || !(lb > kFloatEpsilon))
         return 0.0f;
     return acosf(vec::ClampSigned((a.x * b.x + a.y * b.y) / (la * lb)));
 }
 [[gnu::always_inline]] inline f32 Angle3(Vec3 a, Vec3 b) {
-    f32 la = Length3(a);
-    f32 lb = Length3(b);
-    if (!(la > kFltEpsilon) || !(lb > kFltEpsilon))
+    f32 la = vec::Length(a);
+    f32 lb = vec::Length(b);
+    if (!(la > kFloatEpsilon) || !(lb > kFloatEpsilon))
         return 0.0f;
-    return acosf(vec::ClampSigned((a.x * b.x + a.y * b.y + a.z * b.z) / (la * lb)));
+    return acosf(vec::ClampSigned(Dot(a, b) / (la * lb)));
 }
 
 // how fast the shown cursor follows: from 0.5 when it is there to mCursorFollow when it is 0.2 away
 [[gnu::always_inline]] inline f32 CursorFollowRate(FreeAim* self) {
     f32 d = Length2(self->mCursor.x - self->mShownCursor.x, self->mCursor.y - self->mShownCursor.y);
     f32 a = d / kOneFifth;
-    a = 0.0f - a >= 0.0f ? 0.0f : a;
-    a = a - 1.0f >= 0.0f ? 1.0f : a;
+    a = Clamp01(a);
     return a * (self->mCursorFollow - 0.5f) + 0.5f;
 }
 [[gnu::always_inline]] inline void MoveShownCursor(FreeAim* self, f32 s) {
@@ -347,7 +322,7 @@ template <class R, class... A>
     OptAimVec2 aim;
     aim.mHas = false;
     Vec2 a = {0.0f, 0.0f};
-    if (EntityBase* e = FindTypedEntity(world, GetComponent(entity, kPointerClass), kPointerClass)) {
+    if (EntityBase* e = FindTypedEntity(world, GetComponent(entity, kTypePointer), kTypePointer)) {
         Vec2 r = GetPointerPosition(e);
         a.x = r.x;
         a.y = -r.y;
@@ -378,7 +353,7 @@ template <class R, class... A>
 
 [[gnu::always_inline]] inline void UpdateLockedTarget(FreeAim* self, EntityWorld* world) {
     self->mLockedTarget = kNone;
-    if (FindTypedEntity(world, GetComponent(self->mEntity, kLockOnClass), kLockOnClass)) {
+    if (FindTypedEntity(world, GetComponent(self->mEntity, kTypeLockOn), kTypeLockOn)) {
         LockOn* e2 = Find<LockOn>(self, world);
         self->mLockedTarget = e2 ? e2->mTarget : kNone;
     }
@@ -508,7 +483,7 @@ template <class R, class... A>
         Matrix34 camera = GetCameraMatrix(world);
         Vec3 pos = GetTargetPoint(target, world, kNone);
         Vec3 offset = {pos.x - camera.m[0][3], pos.y - camera.m[1][3], pos.z - camera.m[2][3]};
-        f32 distance = Length3(offset);
+        f32 distance = vec::Length(offset);
         if (!(__builtin_fabsf(distance) < kEpsilon)) {
             f32 radius = target->mProps->mRadius;
             f32 size = (radius + radius) / distance;
@@ -578,7 +553,7 @@ template <class R, class... A>
         lockOn ? (TargetPoints*)FindAliveOfClass(world, lockOn->mTargetPoints, kTypeTargetPoints) : nullptr;
     if (!points)
         return;
-    if (!(__atomic_load_n(gFilterGuard, __ATOMIC_ACQUIRE) & 1)) {
+    if (!(LoadAcquire(gFilterGuard) & 1)) {
         if (__cxa_guard_acquire((u64*)gFilterGuard)) {                    // cold
             RegisterExitHandler(DestroyFilter, gFilter, gProgramHandle);  // cold
             __cxa_guard_release((u64*)gFilterGuard);                      // cold
@@ -630,7 +605,7 @@ template <class R, class... A>
             u32 selected = self->mTarget;
             if (!(angle < (selected == h ? 40.0f : 30.0f)))
                 continue;
-            f32 dist = Length3(Subtract(start, nearPos));
+            f32 dist = vec::Length(Subtract(start, nearPos));
             f32 size = GetSeenSize(world, h);
             if (dist < kMinPointDistance - size || dist > size + kMaxPointDistance)
                 continue;
@@ -640,8 +615,8 @@ template <class R, class... A>
             Vec3 screenPos = ToScreen(world, &nearPos);
             Vec2 screenPoint = {screenPos.x, screenPos.y};
             Vec3 hitPos = CastFromCursor(self, world, &screenPoint, *GetMoverId(world, h));
-            f32 targetDistance = Length3(Subtract(pos, nearPos));
-            f32 hitDistance = Length3(Subtract(hitPos, nearPos));
+            f32 targetDistance = vec::Length(Subtract(pos, nearPos));
+            f32 hitDistance = vec::Length(Subtract(hitPos, nearPos));
             if (hitDistance < targetDistance - radius)
                 continue;
             if (selected == h) {
@@ -725,7 +700,7 @@ template <class R, class... A>
     self->mGyroSum.x += v.x;
     self->mGyroSum.y += v.y;
     f32 time = self->mGyroTime;
-    if (time >= kFrame || __builtin_fabsf(kFrame - time) < kEpsilon) {
+    if (time >= kFrame || IsNear(kFrame, time, kEpsilon)) {
         // a whole frame goes into the ring
         Vec2*& w = self->mGyroEnd;
         s32 n = self->mGyroCount;
@@ -815,7 +790,7 @@ template <class R, class... A>
     }
     if (reset) {
         self->mUnk348 = kNone;
-        self->mUnk34C = 3.4028235e+38f;
+        self->mUnk34C = kMaxFloat;
     }
 }
 
@@ -876,8 +851,8 @@ template <class R, class... A>
         f32 ya = ToScreen(world, &pa).y;
         Vec3 pb = {cam.m[0][3] + fb.x, cam.m[1][3] + fb.y, cam.m[2][3] + fb.z};
         f32 yb = ToScreen(world, &pb).y;
-        hi = hi - ya >= 0.0f ? ya : hi;
-        lo = lo - yb >= 0.0f ? lo : yb;
+        hi = Min(hi, ya);
+        lo = Max(lo, yb);
     }
     f32 lim = props->mMaxX;
     f32 x = self->mCursor.x;
@@ -885,14 +860,12 @@ template <class R, class... A>
         self->mCursorSpeed.x = 0.0f;
         lim = props->mMaxX;
     }
-    x = -lim - x >= 0.0f ? -lim : x;
-    x = x - lim >= 0.0f ? lim : x;
+    x = Clamp(x, -lim, lim);
     self->mCursor.x = x;
     f32 y = self->mCursor.y;
     if (y > hi || y < lo)
         self->mCursorSpeed.y = 0.0f;
-    y = lo - y >= 0.0f ? lo : y;
-    y = y - hi >= 0.0f ? hi : y;
+    y = Clamp(y, lo, hi);
     self->mCursor.y = y;
 }
 
@@ -939,7 +912,7 @@ template <class R, class... A>
     u32 blocked = UpdateBlocked(self, world, dt);
     {
         f32 t = self->mBlockedTime - dt;
-        self->mBlockedTime = 0.0f - t >= 0.0f ? 0.0f : t;
+        self->mBlockedTime = Max(0.0f, t);
     }
     self->mTurnIndex = (self->mTurnIndex + 1) % FreeAim::kHistory;
     Vec2* ring = self->mTurns;
@@ -966,7 +939,7 @@ template <class R, class... A>
     FollowSurface(self, world, lockedTarget, prev, dt);
     {
         f32 t = self->mCursorPause - dt;
-        self->mCursorPause = 0.0f - t >= 0.0f ? 0.0f : t;
+        self->mCursorPause = Max(0.0f, t);
     }
     if (ShouldRecenter(self, world, blocked)) {
         if (!self->mIsFree)
@@ -996,7 +969,7 @@ template <class R, class... A>
 // A new selection draws the cursor to itself for some time, at a fixed speed.
 [[gnu::always_inline]] inline void PullCursor(FreeAim* self, EntityWorld* world, f32 dt) {
     f32 t = self->mPullTime - dt;
-    self->mPullTime = 0.0f - t >= 0.0f ? 0.0f : t;
+    self->mPullTime = Max(0.0f, t);
     if (self->mSelectedPos.mHas) {
         Vec3 s = ToScreen(world, &self->mSelectedPos.mValue);
         f32 dx = s.x - self->mCursor.x, dy = s.y - self->mCursor.y;

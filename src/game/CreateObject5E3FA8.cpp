@@ -1,14 +1,13 @@
 // Factory for a 0x1A8-byte object (final vtable 0x71017F8918, base vtables 0x71017E3790 and
 // 0x71017F8DD0): returns {true, object}. Two identical copies (0x71005E3FA8). Names are guesses.
+#include "util/BaseVtable.h"
 #include "util/RefCounted.h"
 #include "util/SharedHandle.h"
 #include "util/SharedPtr.h"
 #include "memory/Alloc.h"
 
-extern u8 vt_ImageRendererBase[] __asm__("g_71017E3790");
 extern u8 vt_ImageRenderer[] __asm__("g_71017F8DD0");
-extern u8 g_71017F8918[] __asm__("g_71017F8918");
-
+extern u8 kVtableF8771358[] __asm__("g_71017F8918");
 
 struct Color4 {
     f32 r, g, b, a;
@@ -67,7 +66,6 @@ struct CreateResult {
     ~CreateResult();
 };
 
-
 CreateResult CreateObject(void* self, const KeyedOwnerRef& ref)
     __asm__("_Z18CreateObject5E3FA8PvRK13KeyedOwnerRef");  // 0x71005E3FA8
 
@@ -81,7 +79,7 @@ static inline SharedControl* EmptyWeakControl() {
 
 // 0x71005E3FA8
 CreateResult CreateObject(void* self, const KeyedOwnerRef& ref) {
-    Object* o = static_cast<Object*>(operator new(0x1A8, "NA(0)", nullptr));
+    Object* o = AllocFor<Object>();
     u8* key = ref.key;
     TRef<RefCounted> arg(ref.ref);
     o->mRef = arg.mPtr;
@@ -103,7 +101,7 @@ CreateResult CreateObject(void* self, const KeyedOwnerRef& ref) {
     o->unk0D0 = 0;
     gNullResource.AddRef();
     o->unk120 = 0;
-    o->vtable = g_71017F8918;
+    o->vtable = kVtableF8771358;
     o->unk0E0[0] = 0;
     o->unk0E0[1] = 0;
     o->unk0E0[2] = 0;

@@ -1,4 +1,4 @@
-// A collider component (type 91f73d69). Names are guesses.
+// A collider component (type 0x91F73D69). Names are guesses.
 #include "game/ComponentParts.h"
 #include "game/ColliderParts.h"
 

@@ -2,11 +2,12 @@
 // page of the font that the current language needs, and gives it to the function that creates the object. The Text
 // component comes here (0x710018BC04) and 0x7100EA9B14. Without text or without a font nothing happens. Names are
 // guesses.
+#include "util/Atomic.h"
 #include "util/HeapFreeCold.h"
 #include "util/RefCounted.h"
 #include "util/RefPairs.h"
 
-extern ENGINE_API const void* const gAssetEntryVt53DBCC[];  // GOT entry 0x7101823BD8
+extern ENGINE_API const void* const vt_AssetRequest[] __asm__("gAssetEntryVt53DBCC");  // GOT entry 0x7101823BD8
 extern const void* const vt_SharedArray[] __asm__("g_71017B00C0");  // 0x71017B00C0
 extern const u32 kFontPages[] __asm__("g_71013CF10C");              // 0x71013CF10C, by language
 extern s32 gLanguage __asm__("g_7101825008");                      // 0x7101825008, -1: not known yet
@@ -31,7 +32,7 @@ struct RunVector {
         SharedRef* data = mData;
         if (mCount != 0) {
             for (SharedRef *it = data, *end = data + mCount; it != end; ++it)
-                if (__atomic_sub_fetch(&it->mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+                if (DropCount(&it->mOwner->mRefCount) <= 0)
                     it->mOwner->Destroy();  // cold
             data = mData;
         }
@@ -67,7 +68,8 @@ void InitFontTextDesc(FontTextDesc* out, AssetSource* source, u64 assets, TextRu
                       f32 unkF4, const u32* fontPage, u64 style, u32 unkD4, u32 unkD8, u32 unkDC, u64 unkE0,
                       IdArray ids, u64 options, u8 unk10C) __asm__("Fn_7100EAA2D8");  // 0x7100EAA2D8
 struct TextNodeRef;
-u64 CreateText(TextNodeRef* out, u64 desc, u64 a2, u64 a3) __asm__("_Z10Init6A1698P9Obj6A1698mmj");  // 0x71006A1698
+u64 CreateText(TextNodeRef* out, u64 desc, u64 context, u64 flags)
+    __asm__("_Z10Init6A1698P9Obj6A1698mmj");  // 0x71006A1698
 
 u64 MakeText(TextRuns* runs, const FontId* font, u64 sceneKey, u64 unk2C, u64 unk38, u64 style, u32 unkD4, u32 unkD8,
              f32 unk28, f32 size, f32 unk40, f32 unkEC, f32 unkF0, f32 unkF4, u32 unkDC, u64 unkE0, u64 options,
@@ -85,7 +87,7 @@ u64 MakeText(TextRuns* runs, const FontId* font, u64 sceneKey, u64 unk2C, u64 un
     if (!font->lo && !font->hi)
         return 0;
     FontTextDesc desc;
-    AssetSource source = {&gAssetEntryVt53DBCC[2]};
+    AssetSource source = {&vt_AssetRequest[2]};
     u32 fontPage = gLanguage == -1 ? 0xFFFFFFFF : kFontPages[gLanguage];
     InitFontTextDesc(&desc, &source, assets, runs, unk2C, unk38, font, sceneKey, unk28, size, unk40, unkEC, unkF0,
                      unkF4, &fontPage, style, unkD4, unkD8, unkDC, unkE0, IdArray(), options, unk10C);

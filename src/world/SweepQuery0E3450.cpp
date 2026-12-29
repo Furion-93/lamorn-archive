@@ -1,6 +1,7 @@
 // Moves a shape along a way against a mesh: the box around the whole way finds the triangles. When that box is
 // longer than 10 to one side, the way is cut into pieces of 10, and the first piece with a hit is the last one. Returns
 // what the test of a piece gives back (0: nothing hit). Names are guesses.
+#include "math/VectorMath.h"
 #include "physics/Physics.h"
 
 using namespace phys;
@@ -26,8 +27,6 @@ static constexpr f32 kPieceLength = 10.0f;
 
 static inline f32 Min(f32 a, f32 b) { return a < b ? a : b; }
 static inline f32 Max(f32 a, f32 b) { return a > b ? a : b; }
-static inline Vec3 Scale(f32 s, const Vec3& v) { return {s * v.x, s * v.y, s * v.z}; }
-static inline Vec3 Add(const Vec3& a, const Vec3& b) { return {a.x + b.x, a.y + b.y, a.z + b.z}; }
 
 static inline void Extend(Box& box, const Vec3& p) {
     box.mMin.x = Min(box.mMin.x, p.x);
@@ -49,10 +48,10 @@ u32 CastShapeAgainstMesh(Shape* shape, void* transform, void* meshShape, void* m
     Box bounds;
     ShapeCast cast = {meshShape, meshTransform, &bounds,   unk18, dir,      shape,
                       transform, shape,         meshShape, unk48, distance, &result};
-    Vec3 way = Scale(*distance, *dir);
+    Vec3 way = *distance * *dir;
     bounds = box;
-    Extend(bounds, Add(way, box.mMin));
-    Extend(bounds, Add(way, box.mMax));
+    Extend(bounds, way + box.mMin);
+    Extend(bounds, way + box.mMax);
     if (bounds.mMax.x - bounds.mMin.x < kPieceLength && bounds.mMax.z - bounds.mMin.z < kPieceLength) {
         CastAgainstTriangles(&cast);
         return result;
@@ -61,12 +60,12 @@ u32 CastShapeAgainstMesh(Shape* shape, void* transform, void* meshShape, void* m
         f32 total = *distance;
         f32 next = start + kPieceLength;
         f32 end = total - next >= 0.0f ? next : total;
-        Vec3 from = Scale(start, *dir);
-        Vec3 to = Scale(end, *dir);
-        bounds.mMin = Add(from, box.mMin);
-        bounds.mMax = Add(from, box.mMax);
-        Extend(bounds, Add(to, box.mMin));
-        Extend(bounds, Add(to, box.mMax));
+        Vec3 from = start * *dir;
+        Vec3 to = end * *dir;
+        bounds.mMin = from + box.mMin;
+        bounds.mMax = from + box.mMax;
+        Extend(bounds, to + box.mMin);
+        Extend(bounds, to + box.mMax);
         CastAgainstTriangles(&cast);
         if (result != 0)
             return result;

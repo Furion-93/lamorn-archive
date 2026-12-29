@@ -20,24 +20,23 @@ struct Settings {
     void Reset() __asm__("_ZN14Settings8B05885ResetEv");  // 0x71008B0588
 };
 
-// m: same stores and values; the original merges them into other 8-byte groups and orders them
-// differently (store merging only)
 // 0x71008B0588
 void Settings::Reset() {
+    mOffset[2] = 0.0f;
     mOffset[0] = 0.0f;
     mOffset[1] = 0.0f;
-    mOffset[2] = 0.0f;
     mScale[0] = 1.0f;
     mScale[1] = 1.0f;
-    mScale[2] = 1.0f;
     m18 = 0.0f;
+    mScale[2] = 1.0f;
     mRange = 50.0f;
-    mFraction0 = 0.3f;
+    m2C = 0.0f;
     mFraction1 = 0.7f;
     m28 = 0.0f;
-    m2C = 0.0f;
     m30 = 1.0f;
     m34 = 2.0f;
+    mFraction0 = 0.3f;
+    m3C = 0.35f;
     m38 = 0.5f;
     m3C = 0.35f;
     m40 = 0.4f;

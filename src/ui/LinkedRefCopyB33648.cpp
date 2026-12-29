@@ -4,6 +4,8 @@
 #include "ui/BlendTargets.h"
 #include "util/Bytes.h"
 
+static constexpr u32 kLinkSource = 0x3FD0468F;
+
 // returned through x8 (it has a user-provided copy constructor)
 struct OptionalTransform {
     u8 mTransform[0x30];  // 0x00
@@ -19,7 +21,7 @@ OptionalTransform GetLinkedTransform(CEntityComponent* self,
 OptionalTransform GetLinkedTransform(CEntityComponent* self, u8* world) {
     OptionalTransform r;
     u8* table = world + 0x38;
-    s32 target = FindLinkedTarget(self, table, {0x3FD0468F});
+    s32 target = FindLinkedTarget(self, table, {kLinkSource});
     CEntityComponent* c = (CEntityComponent*)FindAliveEntity((EntityTable*)table, (u32)target);
     if (c && c->mEntity) {
         const u8* ref = c->mEntity->ref;

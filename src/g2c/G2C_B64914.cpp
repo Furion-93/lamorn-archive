@@ -1,17 +1,17 @@
 // Adds a record at the end of a vector. Names are guesses.
 #include "unk/ScratchRecords.h"
 
-struct ObjB64914 {
+struct RecordOwner {
     u8 _000[0x1D0];
     ScratchRecords mRecords;  // 0x1D0
 };
-OFFSET_ASSERT(ObjB64914, mRecords, 0x1D0);
+OFFSET_ASSERT(RecordOwner, mRecords, 0x1D0);
 
 void ReserveRecords(ScratchRecords* self, u64 capacity) __asm__("Fn_7100B64A94");
-void AddRecord(ObjB64914* self, const ScratchRecord30* record) __asm__("Fn_7100B64914");
+void AddRecord(RecordOwner* self, const ScratchRecord30* record) __asm__("Fn_7100B64914");
 
 // 0x7100B64914
-KEEP_MEMCPY_CALLS void AddRecord(ObjB64914* self, const ScratchRecord30* record) {
+KEEP_MEMCPY_CALLS void AddRecord(RecordOwner* self, const ScratchRecord30* record) {
     static constexpr u32 kStep = 4;
 
     // first a small step, then the vector's own growth, which has nothing left to do

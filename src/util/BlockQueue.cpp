@@ -1,12 +1,10 @@
 // Block queue maintenance (include/util/BlockQueue.h). Names are guesses.
 #include "util/BlockQueue.h"
 #include "memory/Alloc.h"
+#include "util/Bytes.h"
 #include "util/Heap.h"
 
-void CopyMemory(void* dst, const void* src, size_t size);  // jobs/Job.h
-
 namespace {
-
 struct LocalList {
     BlockQueueBlock* head = nullptr;
     BlockQueueBlock* tail = nullptr;
@@ -74,7 +72,7 @@ inline void PushBack(BlockQueue* q, BlockQueueBlock* b) {
 }
 
 inline BlockQueueBlock* NewBlock() {
-    return new (AllocTagged(sizeof(BlockQueueBlock), 2, 1, 8, "NA(0)", "uint8")) BlockQueueBlock;
+    return new (AllocArray(sizeof(BlockQueueBlock))) BlockQueueBlock;
 }
 
 inline BlockQueueBlock* TakeSpare(LocalList& spare) {

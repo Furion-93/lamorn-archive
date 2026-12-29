@@ -2,6 +2,9 @@
 // (tag "PooledHeapExpansion"), marks it in the owner's range map and hands it to the pool; on failure
 // the range is unmarked and the block freed again. Names are guesses.
 #include "types.h"
+#include "util/VirtualSlots.h"
+
+static constexpr u32 kPoolSize = 0x09A00000;
 
 struct AllocDesc {
     u64 mSize;          // 0x00
@@ -21,29 +24,12 @@ public:
     virtual void Unk08();
     virtual bool AddBlock(void* mem, u64 size);  // 0x10
 };
-class Service {
+class Service : public VirtualSlots<12> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
     virtual bool Query(u32 kind, Pool** out);  // 0x60
 };
-class Allocator {
+class Allocator : public VirtualSlots<5> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
     virtual void* Allocate(u64 size, u64 align, u32 a, u32 b, const AllocDesc* desc);  // 0x28
     virtual void Free(void* mem);                                                      // 0x30
 };
@@ -73,18 +59,18 @@ void ExpandPool(Owner* self) {
         pool = found;
     }
     AllocDesc desc = {};
-    desc.mSize = 0x9A00000;
+    desc.mSize = kPoolSize;
     desc.mAlign = 0x100000;
     desc.mName = "NA(0)";
     desc.mTag = "PooledHeapExpansion";
     desc.mKind = 0x14;
-    void* mem = self->mAllocator->Allocate(0x9A00000, 0x100000, 3, 1, &desc);
+    void* mem = self->mAllocator->Allocate(kPoolSize, 0x100000, 3, 1, &desc);
     if (!mem)
         return;
-    if (MarkRange(self->mRanges, mem, 0x9A00000, true)) {
-        if (pool->AddBlock(mem, 0x9A00000))
+    if (MarkRange(self->mRanges, mem, kPoolSize, true)) {
+        if (pool->AddBlock(mem, kPoolSize))
             return;
-        MarkRange(self->mRanges, mem, 0x9A00000, false);
+        MarkRange(self->mRanges, mem, kPoolSize, false);
     }
     self->mAllocator->Free(mem);
 }

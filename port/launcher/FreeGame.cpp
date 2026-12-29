@@ -4,7 +4,7 @@
 //  - Base Camp, after the Ice Belt: the Grapple Beam and the Psychic Grapple, else only given at the end of the Flare Pool.
 //  - Save stations: a chip that was found gives its shot at once (Myles' scene still comes), and fast travel to places she has been to.
 //  - Both sticks pressed, or a change of them: the list of all goals that are open now.
-//  - Sol Valley: crystals count twice, the encounters come mixed instead of the same kind in a row and give green energy, the Vi-O-La
+//  - Sol Valley: crystals count twice (or more, settings::CrystalCount, in every kind of game), the encounters come mixed instead of the same kind in a row and give green energy, the Vi-O-La
 //    is faster, and Myles gives each hint once unless he is called.
 // Nothing runs unless freegame::Active(). The addresses in the world and in the save's tables were found with mp4-recomp.
 #include <algorithm>
@@ -29,10 +29,13 @@
 #include "port/FreeGame.h"
 #include "port/Message.h"
 #include "nvn/nvn_port.h"
+#include "port/Mods.h"
 #include "port/PcMenu.h"
 #include "port/Port.h"
+#include "port/RecompLauncher.h"
 #include "port/SaveCopies.h"
 #include "port/Settings.h"
+#include "port/Weather.h"
 
 #define GAME __attribute__((sysv_abi))
 
@@ -44,6 +47,15 @@ using i64 = int64_t;
 extern "C" {
 GAME u64 __real__ZN6CWorld18UpdateSaveRequestsEv(u8* world, float seconds);  // the first thing of a world's update
 GAME u64 __wrap__ZN6CWorld18UpdateSaveRequestsEv(u8* world, float seconds);
+GAME int mp4x_varmis_loads(const int* stage, const int* cell, const int* mine);  // from StoryStart.cpp: his part of the desert is to be loaded
+GAME const u8* _ZN21LinkedComponent9D46CC9LinkedRefEP11EntityWorld(u8* varmis, u8* world);  // the transform of his arena
+GAME void __real_Fn_7100B393BC(u8* varmis, u8* world);  // it is switched on
+GAME void __wrap_Fn_7100B393BC(u8* varmis, u8* world);
+GAME u64 Fn_7100A42738(u8* varmis, u8* world, u64 state);
+GAME void __real__Z11Init135E82CP10Obj135E82CPhf(u8* varmis, u8* world, float seconds);  // a step of his director
+GAME void __wrap__Z11Init135E82CP10Obj135E82CPhf(u8* varmis, u8* world, float seconds);
+GAME void __real__Z11Init135E4DCP10Obj135E4DCmPhmmmmmff(u8* varmis, u8* world, u8* message, u64 a, u64 b, u64 c, u64 d, u64 e, float f, float g);
+GAME void __wrap__Z11Init135E4DCP10Obj135E4DCmPhmmmmmff(u8* varmis, u8* world, u8* message, u64 a, u64 b, u64 c, u64 d, u64 e, float f, float g);
 GAME void __real__Z11Init1266C0CP10Obj1266C0CPhf(u8* director, u8* world, float seconds);  // update of the desert's encounters
 GAME void __wrap__Z11Init1266C0CP10Obj1266C0CPhf(u8* director, u8* world, float seconds);
 GAME void __real__ZN17GameVariableTable10SetMaximumERK15GameVariableRefi(u8* inventory, const u8* key, u64 capacity);
@@ -77,8 +89,11 @@ GAME bool mp4x_paused(const u8* world);                       // for BossRush.cp
 GAME void mp4x_bossrush_frame(u8* world, float seconds);  // there
 GAME void mp4x_scene_after(u8* world);  // SkipScenes.cpp
 float mp4x_bossrush_force();
+bool mp4x_bossrush_fallen(const u8* name, const float* hit, u32 who);  // somebody's health is gone: the GUID of the component, the place of the hit or null, whom it hit. true: a boss, who keeps 0.05 of it
 bool mp4x_bossrush_on();
 bool mp4x_bossrush_can(bool run);
+bool mp4x_bossrush_visits();
+void mp4x_bossrush_home();
 void mp4x_bossrush_again(bool run);
 GAME void mp4x_encounters_begin(u8* director, bool hunting);  // Encounters.cpp
 GAME void mp4x_encounters_end();
@@ -95,7 +110,7 @@ GAME void Fn_710074DB30(u8* component, u8* world, const u8* message);  // a mess
 extern const u8 kNoRef[20] __asm__("g_71013CB294");
 GAME void mp4x_bike_radio(u8* world, long long ms);  // BikeRadio.cpp
 GAME void mp4x_bike_log(u8* world, const double* position, bool paused, long long ms);  // BikeLog.cpp
-GAME void mp4x_bike_tune(const double* position, bool paused, long long ms);  // BikeTune.cpp
+GAME void mp4x_bike_tune(const double* position, const float* faces, bool paused, long long ms);  // BikeTune.cpp
 GAME void mp4x_weather(const u8* room, bool valley, bool paused, long long ms);  // Weather.cpp
 GAME void mp4x_weather_cover(u8* world, const double* at);                            // also
 GAME u32 SpawnHere(u8* spawner, u8* world, const void* place, void* made, u64 from) __asm__("Fn_71002DD480");
@@ -473,13 +488,15 @@ void GAME AmmoForShots(u8* world) {  // for a shot that came without: from a sav
 int gOffer = -2;  // -2: no offer; -1: put off, both sticks bring it back; 0: the window is open
 
 [[gnu::noinline]] void TellOffer() { Tell(With("R_ShotOffer", Sticks())); }
-[[gnu::noinline]] void OpenOffer() {
+// A row, the rows and the window each on their own: with all of it on one stack MinGW's GCC 13 stops (choose_baseaddr, docs/claude/port.md)
+[[gnu::noinline]] void AddShot(std::vector<port::message::Row>& rows, int i) {
     static const char* const kWhat[3] = {"R_ShotGot0", "R_ShotGot1", "R_ShotGot2"};
+    const std::string got = InGameLanguage(kWhat[i]);  // "Received: ..." and, in the next line, what it changes
+    rows.push_back({NameOf(kShots[i]), got.substr(got.find('\n') + 1)});
+}
+[[gnu::noinline]] void OpenOffer() {
     std::vector<port::message::Row> rows;
-    for (int i = 0; i < 3; i++) {
-        const std::string got = InGameLanguage(kWhat[i]);  // "Received: ..." and, in the next line, what it changes
-        rows.push_back({NameOf(kShots[i]), got.substr(got.find('\n') + 1)});
-    }
+    for (int i = 0; i < 3; i++) AddShot(rows, i);
     port::message::Choose(InGameLanguage("R_ShotTitle"), rows, {{ButtonName(1), InGameLanguage("R_ChoiceLater")}, {ButtonName(0), InGameLanguage("R_ChoiceTake")}});
 }
 [[gnu::noinline]] void CloseOffer() { port::message::Choose("", {}, {}); }
@@ -1003,10 +1020,11 @@ void GAME OnMap(const u8* map, u8* world) {
 }
 
 // The same button of the map in a boss rush, wherever the cursor is: the map is the first the pause menu shows, so to start again takes two presses
-[[gnu::noinline]] void AskAgain(bool fight, bool run) {
+[[gnu::noinline]] void AskAgain(bool fight, bool run, bool home) {
     std::vector<port::message::Row> rows;
     if (fight) rows.push_back({InGameLanguage("R_RushFight"), InGameLanguage("R_RushFightTip")});
     if (run) rows.push_back({InGameLanguage("R_RushRun"), InGameLanguage("R_RushRunTip")});
+    if (home) rows.push_back({InGameLanguage("R_CampHome"), InGameLanguage("R_CampHomeTip")});
     port::message::Choose(InGameLanguage("BossRush"), rows, {{ButtonName(1), InGameLanguage("R_Close")}, {ButtonName(0), InGameLanguage("R_ChoiceTake")}});
 }
 void GAME OnRushMap(u8* world) {
@@ -1021,7 +1039,8 @@ void GAME OnRushMap(u8* world) {
         if (answer == port::message::kNoAnswer) return;
         asked = false;
         if (answer < 0) return;
-        mp4x_bossrush_again(!fight || answer > 0);
+        if (answer == fight + 1) mp4x_bossrush_home();  // behind the run, which is always there
+        else mp4x_bossrush_again(!fight || answer > 0);
         return port::pcmenu::CloseMap();
     }
     u8* place = ButtonPlace(world);
@@ -1030,12 +1049,10 @@ void GAME OnRushMap(u8* world) {
     ShowButton(place, world, run ? kButtonAgain : kButtonNone);
     if (!run) return;
     port::pcmenu::OfferPress();
-    if (pressed) asked = true, fight = mp4x_bossrush_can(false), AskAgain(fight, run);
+    if (pressed) asked = true, fight = mp4x_bossrush_can(false), AskAgain(fight, run, mp4x_bossrush_visits());
 }
 
 // ============================================================================ Sol Valley
-
-constexpr int kCrystalsCount = 2;  // every crystal of the valley, that often
 
 // The desert's director draws from 26 encounters; the story stage names one of each kind, so the same comes again and again. Mixed:
 // every variant can come at every stage that has riders and grievers at all (in the first ones only the riders the game has there: she
@@ -1435,6 +1452,7 @@ void GAME LeaveBehind(u8* director, u8* world) {
 
 #include "Horde.inc"
 #include "Challenges.inc"
+#include "Varmis.inc"
 #include "Achievements.inc"
 
 // ============================================================================ each frame
@@ -1527,7 +1545,10 @@ u64 __wrap__ZN6CWorld18UpdateSaveRequestsEv(u8* world, float seconds) {
         const u8* room = Room(world);
         const bool paused = PauseOpen(world);
         mp4x_bike_log(world, Position(world), paused, Ms());
-        mp4x_bike_tune(Position(world), paused, Ms());
+        const u8* const self = PlayerEntity(world);
+        const float* const matrix = self ? At<const float*>(self, 0x38) : nullptr;  // 3x4; the third column is the way she looks, on the bike that of the bike
+        const float faces[3] = {matrix ? matrix[2] : 0, matrix ? matrix[6] : 0, matrix ? matrix[10] : 0};
+        mp4x_bike_tune(Position(world), matrix ? faces : nullptr, paused, Ms());
         mp4x_weather(room ? room + kRoomGuid : nullptr, Used(world, kValley), paused, Ms());
         if (room && !paused) mp4x_weather_cover(world, Position(world));
     }
@@ -1537,6 +1558,7 @@ u64 __wrap__ZN6CWorld18UpdateSaveRequestsEv(u8* world, float seconds) {
         if (!freegame::Active() && Ms() - last >= 500) last = Ms(), ShowNews(world), mp4x_rando_frame(world);  // the randomizer's finds
         if (freegame::On()) Greet();
         mp4x_memo(world);
+        VarmisFrame(world);
         mp4x_story_frame(world);
         mp4x_bossrush_frame(world, seconds);
         mp4x_scene_after(world);
@@ -1545,6 +1567,27 @@ u64 __wrap__ZN6CWorld18UpdateSaveRequestsEv(u8* world, float seconds) {
         Achievements(world, seconds);
     }
     return __real__ZN6CWorld18UpdateSaveRequestsEv(world, seconds);
+}
+
+int mp4x_varmis_loads(const int* stage, const int* cell, const int* mine) { return VarmisOurs(stage, cell) ? 1 : VarmisHeralds(stage, mine) ? 2 : 0; }
+void __wrap__Z11Init135E82CP10Obj135E82CPhf(u8* varmis, u8* world, float seconds) {
+    if (Shared(world) && kVarmisDirector.Is(At<u8*>(varmis, 0x10) + 0x10) && VarmisHere(world)) RunVarmis(varmis, world, seconds);
+    __real__Z11Init135E82CP10Obj135E82CPhf(varmis, world, seconds);
+}
+// Where she enters and leaves his old place he is told so: not while he is ours
+void __wrap__Z11Init135E4DCP10Obj135E4DCmPhmmmmmff(u8* varmis, u8* world, u8* message, u64 a, u64 b, u64 c, u64 d, u64 e, float f, float g) {
+    const u32 kind = At<u32>(message, 0x40);
+    if (gVarmis.handle && varmis == gVarmis.director && (kind == 0x310C5931 || kind == 0x12D4F0C3 || kind == 0x92EF4FBE)) return;
+    __real__Z11Init135E4DCP10Obj135E4DCmPhmmmmmff(varmis, world, message, a, b, c, d, e, f, g);
+}
+// He is switched on, and reads the stage himself: at the end of the story he would switch himself off again
+void __wrap_Fn_7100B393BC(u8* varmis, u8* world) {
+    int* stage = Shared(world) && kVarmisDirector.Is(At<u8*>(varmis, 0x10) + 0x10) ? Variable(world, kVarmisStage, kValley) : nullptr;
+    const bool ours = stage && VarmisHere(world);
+    const int had = ours ? *stage : 0;
+    if (ours) *stage = 1;
+    __real_Fn_7100B393BC(varmis, world);
+    if (ours) *stage = had;
 }
 
 void __wrap_fn_7101328E8C(u8* map, u8* world, float seconds) {
@@ -1559,7 +1602,7 @@ void __wrap__Z11Init1266C0CP10Obj1266C0CPhf(u8* director, u8* world, float secon
     if (Shared(world)) RunHorde(director, world, seconds);
     mp4x_encounters_begin(director, freegame::Active() && gHunt >= 0);
     const float pause = At<float>(director, 0x238);
-    const bool race = Racing();
+    const bool race = Racing() || VarmisHunts();
     if (race) At<float>(director, 0x238) = kNoPauseEnds;  // nothing new comes while a race runs
     for (int k = 0; !race && k < std::min(2, At<int>(director, 0xC8)); k++)  // a wait that began in one is an ordinary one again
         if (u8* s = director + 0xCC + 0x68 * (size_t)k; At<u32>(s, 0) == 7 && At<float>(s, 0xC) > kNoPauseEnds / 2) At<float>(s, 0xC) = pause;
@@ -1568,7 +1611,18 @@ void __wrap__Z11Init1266C0CP10Obj1266C0CPhf(u8* director, u8* world, float secon
     mp4x_encounters_end();
 }
 
+// DamagePlaces (include/game/DamageInfo.h): 0 who is hit, 1 where, 2 who did it. Each a handle, a matrix 3x4 and whether that is there
+static bool HitPlace(const u8* places, float* at) {
+    for (const int n : {1, 0}) {
+        const u8* const place = places + 4 + n * 0x38;
+        if (n >= At<int>(places, 0) || !place[0x34]) continue;
+        for (int i = 0; i < 3; i++) at[i] = At<float>(place, 4 + 16 * i + 12);
+        if (std::isfinite(at[0] + at[1] + at[2])) return true;
+    }
+    return false;
+}
 void __wrap__ZN12HealthHolder9SetHealthEP12StateContextRK12DamagePlacesbf(u8* holder, u8* world, const u8* places, bool flag, float health) {
+    if (float hit[3]; health < 0.1f && At<u8*>(holder, 0x10) && mp4x_bossrush_fallen(At<u8*>(holder, 0x10) + 0x10, HitPlace(places, hit) ? hit : nullptr, At<int>(places, 0) > 0 ? At<u32>(places, 4) : ~0u)) health = 0.05f;
     if (health < 0.001f && freegame::Active()) Fallen(holder, world);
     if (health < 0.001f) DareFallen(holder, world), AchFallen(holder, world);
     __real__ZN12HealthHolder9SetHealthEP12StateContextRK12DamagePlacesbf(holder, world, places, flag, health);
@@ -1577,6 +1631,7 @@ void __wrap__ZN12HealthHolder9SetHealthEP12StateContextRK12DamagePlacesbf(u8* ho
 bool __wrap__ZN16CDamageComponent13AcceptsDamageEP12StateContextRK12DamageSourceRK10DamageInfo(u8* component, u8* world, const u8* source, const u8* info) {
     const bool accepted = __real__ZN16CDamageComponent13AcceptsDamageEP12StateContextRK12DamageSourceRK10DamageInfo(component, world, source, info);
     tHit = {};
+    if (accepted && gVarmis.early && !VarmisTakes(component, world, source)) return false;
     if (!accepted || (!gLate && !mp4x_encounters_harder())) return accepted;
     const u32 from = At<u32>(source, 0);
     const u8* by = (from & 0x1FFFF) < kComponentCount ? At<u8*>(world, kComponents + 16 * (size_t)(from & 0x1FFFF)) : nullptr;
@@ -1585,7 +1640,7 @@ bool __wrap__ZN16CDamageComponent13AcceptsDamageEP12StateContextRK12DamageSource
 }
 float __wrap__Z14GetExtraFactorP12StateContextPK10EntityInfoPK15DamageResponses(u8* world, const u8* entity, const u8* responses) {
     const float factor = __real__Z14GetExtraFactorP12StateContextPK10EntityInfoPK15DamageResponses(world, entity, responses);
-    const float mods = mp4x_encounters_harder() ? OfEncounter(world, entity) : 1;
+    const float mods = (mp4x_encounters_harder() ? OfEncounter(world, entity) : 1) * VarmisHarder(world, entity);
     if (const float force = mp4x_bossrush_force(); force > 1 && entity && entity != PlayerEntity(world)) return factor * force;  // a test
     return mods * (freegame::Active() ? factor * Grown(world, entity) : factor);
 }
@@ -1612,14 +1667,15 @@ bool mp4x_first_ammo(u8* component, u8* world, const u8* message) {
 
 // The message's value is shared by thousands of crystals and stays: the inventory gets the higher amount
 bool mp4x_more_crystals(u8* component, u8* world, u8* message) {
-    if (!freegame::Active() || At<u32>(message, 64) != 0x7DED1761 || (At<u8>(component, kState) & 0xF8) != 0xD8) return false;
+    const int times = freegame::CrystalTimes();
+    if (times < 2 || At<u32>(message, 64) != 0x7DED1761 || (At<u8>(component, kState) & 0xF8) != 0xD8) return false;
     const u8* p = At<u8*>(message, 72);
     if (!p || At<u32>(p, 8) != kGreenEnergy) return false;
     const int amount = At<int>(p, 28);
     if (amount != 1 && amount != 3 && amount != 6 && amount != 40 && amount != 120 && amount != 200 && amount != 350) return false;  // those crystals have
     u8* inventory = InventoryOf(world);
     if (!inventory) return false;
-    AddAmount(inventory, p + 8, (float)(amount * kCrystalsCount));
+    AddAmount(inventory, p + 8, (float)(amount * times));
     return true;
 }
 

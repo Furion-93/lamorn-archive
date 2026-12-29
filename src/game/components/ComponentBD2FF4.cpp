@@ -1,10 +1,11 @@
+// Component kTypeLinkedDamage (game/ComponentTypes.h).
 // Component destructor (members from the inlined destructors; the rest is unknown). Names are
 // guesses.
 #include "game/Component.h"
 #include "util/InlineBuffer.h"
 
-struct ComponentBD2FF4 : Component {
-    ~ComponentBD2FF4() __asm__("Fn_7100BD2FF4");  // 0x7100BD2FF4
+struct LinkedDamageComponent : Component {
+    ~LinkedDamageComponent() __asm__("Fn_7100BD2FF4");  // 0x7100BD2FF4
 
     u8 _38[0x8];
     Callback callback40;  // 0x40
@@ -21,7 +22,7 @@ struct ComponentBD2FF4 : Component {
     ComponentUnique object288;  // 0x288
     ComponentUnique object290;  // 0x290
 };
-OFFSET_ASSERT(ComponentBD2FF4, object290, 0x290);
+OFFSET_ASSERT(LinkedDamageComponent, object290, 0x290);
 
 // 0x7100BD2FF4
-ComponentBD2FF4::~ComponentBD2FF4() {}
+LinkedDamageComponent::~LinkedDamageComponent() {}  // inline ~Callback ~Component warm 100 ~ComponentOwnedRef warm 10 ~PodArray hot ~ComponentUnique

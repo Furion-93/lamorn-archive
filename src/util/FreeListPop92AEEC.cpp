@@ -18,17 +18,15 @@ struct FreeList {
     void* Pop(bool grow) __asm__("_ZN14FreeList92AEEC3PopEb");  // 0x710092AEEC
 };
 
-// M: the two cold null returns (growing not allowed / allocation failed) are placed in the
-// opposite order at the end
 // 0x710092AEEC
 void* FreeList::Pop(bool grow) {  // hot
     if (!mFree) {
-        if (!grow)  // warm 1
+        if (!(s32)((s64)(grow)))  // cold
             return nullptr;  // cold
         FreeBlock* block = (FreeBlock*)mAlloc(mContext, mBlockSize, "NA(0)", "uint8");  // warm 1
-        if (block) {  // warm 1
+        if ((((block)))) {  // count 1100
             block->mNext = mFree;  // count 10
-            mFree = block;  // count 10
+            mFree = (block);
         }
         if (!mFree)  // warm 1
             return nullptr;  // warm 1

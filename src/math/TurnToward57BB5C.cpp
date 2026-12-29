@@ -6,18 +6,15 @@
 // 0x7100088B58).
 #include <arm_neon.h>
 
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "math/CMath.h"
 #include "math/Functions.h"
 #include "math/Transform.h"
-
-extern "C" f64 acos(f64);
-extern "C" f64 sin(f64);
-extern "C" f32 powf(f32, f32);
 
 extern const f32 kPartLeft __asm__("g_71013BE8F8");    // 0x71013BE8F8
 extern const f32 kPartLeftTime __asm__("g_71013BE9F4");  // 0x71013BE9F4
 
-static constexpr u32 kInteractionClass = 0xCEA32A41;
 
 struct PlayerEntity {
     u8 _00[0x38];
@@ -68,7 +65,7 @@ void TurnToPlace(InteractionMove* self, EntityWorld* world, MoveResult* out, f32
     if (handle == kNullHandle)
         return;
     EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
-    if (!e || e->mHandle != handle || !IsAlive(e) || e->GetTypeId() != kInteractionClass)
+    if (!e || e->mHandle != handle || !IsAlive(e) || e->GetTypeId() != kTypePlayerInteraction)
         return;
     PlayerEntity* player = self->mPlayer;
     Matrix34 place = GetPlace(e, world, player);

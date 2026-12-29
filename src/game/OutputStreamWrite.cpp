@@ -1,8 +1,6 @@
 // Out-of-line writer of COutputStream. Names are guesses.
 #include "game/OutputStream.h"
 
-// Status M: clang tests avail == 0 instead of the clamped step (left != 0 is known) and orders the
-// mAdvance block differently.
 // 0x71002CD594
 void COutputStream::Write(const void* src, u64 size) {
     if (size == 0)
@@ -25,12 +23,12 @@ void COutputStream::Write(const void* src, u64 size) {
                     mData += mPos;  // cold
                     mCapacity = mPos <= mCapacity ? mCapacity - mPos : 0;  // cold
                 }
+            mPos = 0;
             }
-            mPos = 0;  // cold
         } else {
             __builtin_memcpy(mData + mPos, end - left, step);  // warm 10
+            left -= step;
             mPos += step;  // warm 10
-            left -= step;  // warm 10
         }
     } while (left != 0);
 }

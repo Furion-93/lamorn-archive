@@ -357,6 +357,23 @@ void AddSaveSlots(Scene& s) {
     }
 }
 
+// The page with the two saves of a slot. "Empty or finished" leads the row of the save station to the choice of difficulty. The row of the
+// automatic save asked for "empty" only: a finished game was never there. Now it is (PORT in x86_src.py: FinishGame), so it asks for both as well.
+void FinishedAutosave(Scene& s) {
+    constexpr int kStation = 8492, kAutomatic = 8493, kIsEmpty = 18674, kIsFinished = 18682, kSwitches[] = {2091, 2097}, kEntry = 4580;
+    constexpr uint32_t kCondition = 0xABBCFC6A, sFinished = 0x21B56D45;
+    const Bytes lSecond("\x4a\x32\x22\xb5", 4);  // what the second clause looks at
+    Require(s.Type(kStation) == kCondition && s.Type(kAutomatic) == kCondition, "conditions of a save type");
+    Require(s.Links(kStation).size() == 2 && s.Links(kStation)[1].kind == lSecond, "condition of the save station");
+    Require(s.Links(kAutomatic).size() == 1 && s.Links(kAutomatic)[0].target == s.Guid(kIsEmpty), "condition of the automatic save");
+    Require(s.ComponentOf(kIsEmpty, kSwitch) == kSwitches[0] && s.ComponentOf(kIsFinished, kSwitch) == kSwitches[1], "switches of the automatic save");
+    int sets = 0;
+    for (const Conn& c : s.Conns(kEntry)) sets += c.state == sFinished && c.msg == mTrue && c.target == s.Guid(kSwitches[1]);
+    Is(sets, 1, "switch of a finished automatic save");
+    s.ShareData(kAutomatic, kStation);
+    s.AddLink(kAutomatic, lSecond, s.Guid(kIsFinished));
+}
+
 // The film before the title screen: a second after its start a listener waits for a button, but only once there is a save. Now always.
 void SkipIntro(Scene& s) {
     constexpr int kFilmRuns = 6172, kHasSave = 8051, kListens = 7414;
@@ -393,6 +410,7 @@ Bytes BuildTitle(const Bytes& file, const Bytes& scrollingLayout) {
     if (settings::AtStart(settings::BossRush)) MenuWithoutSave(s), TellMode(s);
     UnlockHard(s);
     AddSaveSlots(s);
+    FinishedAutosave(s);
     constexpr int kPage = 20945, kListEntity = 18820, kList = 2199, kOptions = 7622;
     constexpr int kOpen = 6191, kClose = 6199, kReset = 6195, kResetEntity = 18821, kHidePage = 6192, kPageLayout = 3329, kPlain = 18835;
     constexpr int kInputOn = 6193, kInputOff = 6194, kHiddenItem = 19188, kTestPicture = 18830;

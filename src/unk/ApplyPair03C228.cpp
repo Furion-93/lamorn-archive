@@ -47,7 +47,7 @@ void VariablePairTargets::SetFloats(EntityWorld* world, f32 first, f32 second) {
         EntityBase* component = FindLiveEntity(world, *handle);
         if (component && component->GetTypeId() == EffectComponent::kType) {
             EffectComponent* effect = (EffectComponent*)component;
-            if (effect->GetEffect() == 0xFFFFFFFF)
+            if (effect->GetEffect() == EffectComponent::kNoEffect)
                 continue;
             SetEffectFloat(world, effect, &keys->mFirst, first);
             SetEffectFloat(world, effect, &keys->mSecond, second);

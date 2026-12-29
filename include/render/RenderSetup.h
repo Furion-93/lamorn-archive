@@ -2,6 +2,7 @@
 // The render setup InitRenderTarget creates: the display modes of the docked/handheld x two variants
 // combinations plus the display resolution change event. Names are guesses.
 #include "main/MainLoop.h"
+#include "util/CString.h"
 
 namespace nn::os {
 struct SystemEvent {
@@ -24,8 +25,6 @@ extern DisplayMode gDisplayModes[][2];  // 0x7101832940
 
 u64 GetDisplayModeWidth(s8 mode, int variant);   // 0x710099FD10
 u64 GetDisplayModeHeight(s8 mode, int variant);  // 0x710099FD30
-
-extern "C" void* memcpy(void* dst, const void* src, size_t size);
 
 struct DisplayModeTable {
     DisplayModeTable() = default;

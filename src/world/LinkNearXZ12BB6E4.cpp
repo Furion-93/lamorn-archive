@@ -4,7 +4,6 @@
 #include "game/EntityWorld.h"
 #include "audio/AudioVec.h"
 
-EntityBase* FindAliveEntity31DF70(EntityTable* table, u64 handle);  // 0x710031DF70
 EntityBase* CastEntity(EntityBase* e) __asm__("_Z16CastEntity575D28P10EntityBase");  // 0x7100575D28
 
 struct Pose {
@@ -35,7 +34,7 @@ u32 GetComponentOfType(const PosedEntity* entity, u32 key)
 
 static inline LinkedEntity* GetLinked(WaitingPlace* place, EntityWorld* world) {
     EntityTable* table = world->GetTable();
-    return (LinkedEntity*)CastEntity(FindAliveEntity31DF70(table, place->mLink));
+    return (LinkedEntity*)CastEntity(FindAliveEntity(table, place->mLink));
 }
 
 bool IsLinkedNear(WaitingPlace* place, EntityWorld* world, f32 radius)
@@ -64,7 +63,7 @@ bool FindObjects(WaitingPlace* place, EntityWorld* world)
 bool FindObjects(WaitingPlace* place, EntityWorld* world) {
     const PosedEntity* entity = GetLinked(place, world)->mEntity;
     u32 a = place->mObjects[0] = GetComponentOfType(entity, kTypeTargeting);
-    u32 b = place->mObjects[1] = GetComponentOfType(entity, 0x949E5BBE);
+    u32 b = place->mObjects[1] = GetComponentOfType(entity, kTypeDeployAction);
     u32 c = place->mObjects[2] = GetComponentOfType(entity, kTypeNavigation);
-    return c != 0xFFFFFFFF && b != 0xFFFFFFFF && a != 0xFFFFFFFF;
+    return c != kNullHandle && b != kNullHandle && a != kNullHandle;
 }

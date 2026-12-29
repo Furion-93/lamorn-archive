@@ -1,11 +1,11 @@
-// A component of type 5904644c. Names are guesses.
+// The component kTypeBurning. Names are guesses.
 #include "game/ComponentParts.h"
 
-extern const u8 kComponent5904644CVtable[] __asm__("g_71017CB4B0");  // 0x71017CB4B0
+extern const u8 kBurningComponentVtable[] __asm__("g_71017CB4B0");  // 0x71017CB4B0
 void OnSignal() __asm__("Fn_7100F65B94");                            // 0x7100F65B94
 
-struct alignas(64) Component5904644C : Component {
-    explicit Component5904644C(ComponentCreateDesc* desc) : Component(desc, kComponent5904644CVtable), mListener(this, OnSignal) {}
+struct alignas(64) BurningComponent : Component {
+    explicit BurningComponent(ComponentCreateDesc* desc) : Component(desc, kBurningComponentVtable), mListener(this, OnSignal) {}
 
     u8 _38[0x40 - 0x38];
     ComponentListener mListener;                                                                     // 0x40
@@ -17,12 +17,12 @@ struct alignas(64) Component5904644C : Component {
     bool mUnkBC = false;                                                                             // 0xBC
     bool mUnkBD = false;                                                                             // 0xBD
 };
-SIZE_ASSERT(Component5904644C, 0xC0);
+SIZE_ASSERT(BurningComponent, 0xC0);
 
-Component5904644C* CreateComponent5904644C(ComponentCreateDesc* desc)
+BurningComponent* CreateBurningComponent(ComponentCreateDesc* desc)
     __asm__("_Z21CreateComponentBC5390P19ComponentCreateDesc");
 
 // 0x7100BC5390
-Component5904644C* CreateComponent5904644C(ComponentCreateDesc* desc) {
-    return new (ComponentAlloc(desc->arena, sizeof(Component5904644C))) Component5904644C(desc);
+BurningComponent* CreateBurningComponent(ComponentCreateDesc* desc) {
+    return new (ComponentAlloc(desc->arena, sizeof(BurningComponent))) BurningComponent(desc);
 }

@@ -3,6 +3,7 @@
 // them if its asset has a part of the kind 'CAUV'. The thread that draws finds out by GetKind and GetValueKind what
 // mValue means (MovingUvs::Apply in render/UvMotion.h): the phase, 'AUVP', is multiplied by the length of the curves,
 // the rate, 'AUVR', is kept.
+#include "memory/Alloc.h"
 #include "ui/ModelNode.h"
 #include "util/PlacementNew.h"
 
@@ -50,7 +51,7 @@ u32 MakeUvPhase(ModelNode* node, WeakModelAnimation* out) __asm__("fn_7100387914
 
 [[gnu::always_inline]] static inline SharedAnimation* AllocAnimation(f32 value, const void* vtable,
                                                                      const void* animationVtable) {
-    SharedAnimation* shared = (SharedAnimation*)::operator new(sizeof(SharedAnimation), "NA(0)", nullptr);
+    SharedAnimation* shared = AllocFor<SharedAnimation>();
     shared->mLock = {0x20, 0};
     shared->mWeakCount = 1;
     shared->mStrongCount = 1;

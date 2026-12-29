@@ -1,10 +1,10 @@
 // build-flags: -fno-builtin-memcpy
 // Small accessors and helpers found together in the next.py list. Names are guesses.
 #include "math/Types.h"
+#include "math/VectorMath.h"
+#include "util/CString.h"
 #include "util/DefaultId20.h"
 #include "util/Opaque.h"
-
-extern "C" void* memcpy(void* dst, const void* src, size_t n);
 
 // an optional 0x30-byte entity reference (the bytes are only copied when it is set)
 struct OptRef {
@@ -119,7 +119,7 @@ Box GrowBox(const Box* b, const Vec3* d)
 
 // 0x7100D5B69C: the box grown by d on every side
 Box GrowBox(const Box* b, const Vec3* d) {
-    Vec3 mn = {b->min.x - d->x, b->min.y - d->y, b->min.z - d->z};
-    Vec3 mx = {d->x + b->max.x, d->y + b->max.y, d->z + b->max.z};
+    Vec3 mn = b->min - *d;
+    Vec3 mx = *d + b->max;
     return {mn, mx};
 }

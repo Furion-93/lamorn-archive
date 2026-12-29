@@ -1,5 +1,6 @@
 // The MCON (static mesh container) and CHPR (character project) factories: make_shared of an empty
 // resource. Names are guesses.
+#include "memory/Alloc.h"
 #include "res/FactoryResources.h"
 
 extern u8 kStaticMeshContainerBlockVtable[] __asm__("g_7101785DF8");
@@ -9,7 +10,7 @@ ShapeShared CreateMcon() __asm__("_Z10CreateMconv");
 // 0x7100B87F00
 ShapeShared CreateMcon() {
     typedef SharedBlock<StaticMeshContainerResource> Block;
-    Block* block = (Block*)operator new(sizeof(Block), "NA(0)", nullptr);
+    Block* block = AllocFor<Block>();
     block->mRefCount = 1;
     block->mVtable = kStaticMeshContainerBlockVtable;
     block->mObject.mVtable = kStaticMeshContainerVtable;
@@ -33,7 +34,7 @@ ShapeShared CreateChpr() __asm__("_Z10CreateChprv");
 // 0x7100BACC80
 ShapeShared CreateChpr() {
     typedef SharedBlock<CharacterProjectResource> Block;
-    Block* block = (Block*)operator new(sizeof(Block), "NA(0)", nullptr);
+    Block* block = AllocFor<Block>();
     CharacterProjectResource* project = &block->mObject;
     block->mRefCount = 1;
     block->mVtable = kCharacterProjectBlockVtable;

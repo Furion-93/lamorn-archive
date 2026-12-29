@@ -1,14 +1,14 @@
 // build-flags: -fno-builtin-memcpy
 // Audio slots of the stream requests (StartAudioStream, src/audio/AudioStreams.cpp): constructing,
 // moving and finding slots, and the per-slot values. Names are guesses.
+#include "audio/AudioDefaults.h"
 #include "audio/AudioEngine.h"
 #include "audio/AudioSlot.h"
 #include "memory/Alloc.h"
 #include "game/AssetRef.h"
+#include "util/CString.h"
 #include "util/Heap.h"
 #include "util/NameHash.h"
-
-void Free(void* ptr);  // 0x7100002A38
 
 // values with this id are not stored
 constexpr u32 kSlotValueNone = kNoNameHash;
@@ -17,19 +17,26 @@ void SetSlotValues(AudioSlot* slot, const void* values);  // 0x7100B89A6C
 AudioSlot* FindOldestSlot(void* key);                     // 0x7100DC8498
 
 // 0x7100733F48
-void SlotValueArray::Reserve(s64 capacity) {  // hot
+void SlotValueArray::Reserve(s64 capacity) {  // hot 100
+    using T = SlotValue;
     if ((u64)(s64)mCapacity >= (u64)capacity)
         return;
-    SlotValue* data = nullptr;
-    if (capacity * sizeof(SlotValue) != 0)
-        data = (SlotValue*)AllocTagged(capacity * sizeof(SlotValue), 2, 1, 8, "NA(0)", "uint8");
-    SlotValue* old = mData;
+    u64 bytes = (u64)capacity * sizeof(T);
+    T* data;
+    if (!bytes)
+        data = nullptr;
+    else
+        data = (T*)AllocArray(bytes);
+    T* old = mData;
     if (mCount != 0) {
-        SlotValue* d = data;
-        #pragma nounroll
-        for (SlotValue *it = old, *end = old + mCount; it != end; ++it, ++d)
-            *d = *it;
-        old = mData;
+        T* src = old;  // cold
+        T* dst = data;  // cold
+        T* end = src + mCount;  // cold
+#pragma clang loop unroll(disable)
+        for (; src != end; ++src, ++dst)
+            *dst = *src;
+
+        old = mData;  // cold
     }
     Free(old);
     mData = data;
@@ -50,7 +57,7 @@ void SetSlotValues(AudioSlot* slot, const void* values) {
     const SlotValueArray* src = (const SlotValueArray*)values;
     u32 n = src->mCount;
     if ((u32)dst.mCapacity < n) {
-        SlotValue* data = (SlotValue*)AllocTagged((s64)(s32)n * sizeof(SlotValue), 2, 1, 8, "NA(0)", "uint8");
+        SlotValue* data = (SlotValue*)AllocArray((s64)(s32)n * sizeof(SlotValue));
         SlotValue* old = dst.mData;
         if (dst.mCount != 0) {
             SlotValue* d = data;  // cold
@@ -83,7 +90,7 @@ static inline f32 SlotVolume(AudioSlot* s) {
 static inline f32 SlotKeepLevel(AudioSlot* s, AudioEngine* engine) {
     for (SlotVoice **v = s->mVoices, **end = v + s->mVoiceCount; v != end; v++) {
         SlotVoice* voice = *v;
-        if (!(voice->mFlags & 1) || !engine || voice->mSound == 0xFFFFFFFF)
+        if (!(voice->mFlags & SlotVoice::kPlaying) || !engine || voice->mSound == SlotVoice::kNoSound)
             continue;
         Sound* sound = engine->FindSound(voice->mSound);
         if (!sound)
@@ -95,7 +102,8 @@ static inline f32 SlotKeepLevel(AudioSlot* s, AudioEngine* engine) {
             return 0.0f;
         return (f32)(255 - priority) / 255.0f;
     }
-    if ((s->mFlags58 & 0x84) == 0x84 && s->mMaxDistance > 0.0f && s->mOutDistance > 0.0f)
+    constexpr u16 kHasReach = AudioSlot::kRanged | AudioSlot::kFixedDistances;
+    if ((s->mPlayFlags & kHasReach) == kHasReach && s->mMaxDistance > 0.0f && s->mOutDistance > 0.0f)
         return s->mMaxDistance * SlotVolume(s) / s->mOutDistance;
     return SlotVolume(s);
 }
@@ -109,7 +117,7 @@ AudioSlot* FindOldestSlot(void* key) {
     for (AudioSlot *s = gAudioSlots, *end = gAudioSlots + gAudioSlotCount; s != end; s++) {
         if (s->mId == -1 || !s->mActive)
             continue;
-        if (s->mFlags & 0x10)
+        if (s->mFlags & AudioSlot::kFinishing)
             continue;
         SlotSource* source = s->mSource.mPtr;
         if (source->mKey[0] != k[0] || source->mKey[1] != k[1])
@@ -129,20 +137,16 @@ struct AudioStreamId {
 };
 
 extern u8 gAudioSlotDefaultState;  // 0x7101826958
-extern const f32 kIdentity34[12];  // 0x71013C0168
-
-extern "C" void* memset(void* dst, int c, size_t n);
-extern "C" void* memcpy(void* dst, const void* src, size_t n);
 
 void ConstructAudioSlot(AudioSlot* slot, const AudioStreamId* id, u8 channel);  // 0x7100B897C8
 
 // 0x7100B897C8: the slot's fields before it gets its source (the members the slot constructor would set)
 void ConstructAudioSlot(AudioSlot* slot, const AudioStreamId* id, u8 channel) {
-    slot->mFlags = 0x80;
+    slot->mFlags = AudioSlot::kNew;
     slot->mActive = 0;
     slot->mHasListener = 0;
     slot->mId = id->mId;
-    slot->mKey = 0xFFFFFFFF;
+    slot->mKey = AudioSlot::kNoEmitter;
     slot->mSeed = 0;
     slot->mChannel = channel;
     slot->mState = gAudioSlotDefaultState;
@@ -150,7 +154,7 @@ void ConstructAudioSlot(AudioSlot* slot, const AudioStreamId* id, u8 channel) {
     slot->mHandle2 = 0;
     slot->mOutputMode = 0;
     slot->mFlags57 = 0;
-    slot->mFlags58 = 0;
+    slot->mPlayFlags = 0;
     slot->mPanMode = 0xFF;
     slot->mVolumeScale = -1.0f;
     slot->mPitch = 0.0f;
@@ -201,8 +205,8 @@ void ConstructAudioSlot(AudioSlot* slot, const AudioStreamId* id, u8 channel) {
     slot->mListCapacity = 0;
     slot->mList = nullptr;
     slot->mVoices = slot->mFixed;
-    slot->mFilters[0] = {0xFFFFFFFF, 0.0f, 0.0f, 0.0f};
-    slot->mFilters[1] = {0xFFFFFFFF, 0.0f, 0.0f, 0.0f};
+    slot->mFilters[0] = {MixerFilter::kNoFilter, 0.0f, 0.0f, 0.0f};
+    slot->mFilters[1] = {MixerFilter::kNoFilter, 0.0f, 0.0f, 0.0f};
     // the mixes and the listener references
     memset(&slot->mMix, 0, offsetof(AudioSlot, mNodes) - offsetof(AudioSlot, mMix));
     SlotNode* sentinel = (SlotNode*)slot->mNodes.mSentinel;
@@ -224,7 +228,7 @@ void ConstructAudioSlot(AudioSlot* slot, const AudioStreamId* id, u8 channel) {
 
     // room for four events
     SlotEventQueue& q = slot->mEvents;
-    SlotEvent* data = (SlotEvent*)AllocTagged(4 * sizeof(SlotEvent), 2, 1, 8, "NA(0)", "uint8");
+    SlotEvent* data = (SlotEvent*)AllocArray(4 * sizeof(SlotEvent));
     s64 count = q.mCount;
     for (s64 i = 0; i != count; i++) {
         u64 at = q.mHead + i;

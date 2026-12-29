@@ -1,7 +1,7 @@
 // Frees three buffers of an object and drops its counted reference. Names are guesses.
+#include "memory/Alloc.h"
 #include "types.h"
-
-void Free(void* ptr);  // 0x7100002A38
+#include "util/Atomic.h"
 
 class Counted {
 public:
@@ -29,7 +29,7 @@ void Buffers::Destroy() {
     Free(mBuffer468);
     Free(mBuffer20);
     if (Counted* r = mRef) {
-        if (__atomic_sub_fetch(&r->mRefCount, 1, __ATOMIC_SEQ_CST) == 0)
+        if (DropCount(&r->mRefCount) == 0)
             r->Destroy();
         mRef = nullptr;
     }

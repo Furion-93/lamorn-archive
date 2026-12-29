@@ -1,4 +1,5 @@
 // Small functions of other components that work with the game variables (game/GameVariables.h). Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "game/GameVariables.h"
 #include "ui/Component.h"
@@ -59,7 +60,7 @@ void AddToVariable(GameVariableTable* variables, u8* world, const GameVariableRe
     if (!variables->Add(variable, amount))
         return;
     if (show == ShowChange::kBelowMaximum) {
-        GameVariable* found = FindVariable((u8*)variables + 0x48, variable);  // cold
+        GameVariable* found = FindVariable(&variables->mCount, variable);  // cold
         if (found && found->mValue >= found->mMaximum)                        // cold
             return;                                                           // cold
     } else if (show != ShowChange::kAlways) {
@@ -69,7 +70,7 @@ void AddToVariable(GameVariableTable* variables, u8* world, const GameVariableRe
     if (!links)                                                                             // cold
         return;                                                                             // cold
     void* table = world + 0x38;                                                             // cold
-    VariableDisplay* display = CastToVariableDisplay(FindEntity(table, links->Lookup(table, 0xC338FD04)));  // cold
+    auto* display = CastToVariableDisplay(FindEntity(table, links->Lookup(table, kTypeVariableDisplay)));  // cold
     if (display)                                         // cold
         ShowVariable(display, world, variable, sender);  // cold
 }

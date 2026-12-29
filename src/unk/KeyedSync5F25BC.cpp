@@ -1,19 +1,17 @@
 // Copies a source's keyed reference (vtable +0x20, null source = empty) into another object, then
 // syncs the rest (0x71005F2714). Names are guesses.
+#include "util/Atomic.h"
 #include "util/KeyedSharedPtr.h"
+#include "util/VirtualSlots.h"
 
 struct KeyedTarget {};
 struct KeyedDerived : KeyedTarget {};
 
-struct KeyedSource {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
+struct KeyedSource : VirtualSlots<4> {
     virtual TKeyedPtr<KeyedDerived> GetRef();  // +0x20
 };
 
-void Fn_71005F2714(u8* dst, u8* src);
+void CopyRest(u8* dst, u8* src) __asm__("_Z13Fn_71005F2714PhS_");  // a string, a number and a flag
 
 struct KeyedHolder {
     KeyedSource* mSource;  // 0x00
@@ -33,7 +31,7 @@ void SyncKeyed(KeyedHolder* src, KeyedCopy* dst)
 [[gnu::always_inline]] static inline void MoveKeyed(TKeyedPtr<KeyedTarget>& to,
                                                      TKeyedPtr<KeyedTarget>&& from) {
     if (to.mPtr != from.mPtr) {
-        if (__atomic_sub_fetch(&to.mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // cold
+        if (DropCount(&to.mOwner->mRefCount) <= 0)  // cold
             to.mOwner->Destroy();  // cold
         to.mPtr = from.mPtr;  // cold
         to.mOwner = from.mOwner;  // cold
@@ -47,5 +45,5 @@ void SyncKeyed(KeyedHolder* src, KeyedCopy* dst)
 void SyncKeyed(KeyedHolder* src, KeyedCopy* dst) {
     MoveKeyed(dst->mRef, src->mSource ? TKeyedPtr<KeyedTarget>(src->mSource->GetRef())
                                       : TKeyedPtr<KeyedTarget>());
-    Fn_71005F2714(src->mRest, dst->mRest);
+    CopyRest(src->mRest, dst->mRest);
 }

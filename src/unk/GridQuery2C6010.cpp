@@ -3,8 +3,7 @@
 // whose own box overlaps are looked at; an item with a shape must also pass Fn_71002C6280 for one of
 // the shape's parts (parts without an object are skipped, an empty shape never passes). Names are guesses.
 #include "math/Types.h"
-
-extern "C" void* memcpy(void* dst, const void* src, size_t n);
+#include "util/CString.h"
 
 typedef f32 F4_2C6010 __attribute__((ext_vector_type(4), aligned(4)));
 typedef s32 I4_2C6010 __attribute__((ext_vector_type(4)));

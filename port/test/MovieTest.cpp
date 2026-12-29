@@ -242,6 +242,7 @@ Played Play(movie::Extractor& ex, int track, movie::DecoderType type, movie::Dec
 
     std::vector<uint8_t> out((size_t)outSize);
     bool inputDone = false;
+    int endIndex = -1;
     auto start = std::chrono::steady_clock::now();
     while (!p.eos && std::chrono::steady_clock::now() - start < std::chrono::seconds(30)) {
         bool progress = false;
@@ -261,6 +262,7 @@ Played Play(movie::Extractor& ex, int track, movie::DecoderType type, movie::Dec
                 CHECK(s == movie::Status_EndOfStream);
                 CHECK(dec.SendInputBufferForDecode(index, 0, 0, 0, movie::BufferFlag_EndOfStream) == movie::Status_Success);
                 inputDone = true;
+                endIndex = index;
             }
         }
         int64_t timeUs = 0;
@@ -287,6 +289,16 @@ Played Play(movie::Extractor& ex, int track, movie::DecoderType type, movie::Dec
         if (!progress) nn::os::TimedWaitEvent(&ev.output, nn::TimeSpan::FromMilliSeconds(5));
     }
     CHECK(p.eos);
+    // The buffer with the end stays with the decoder until Flush: the game reads the flags of that chunk after it has queued it
+    // (MovieDecoderMain), and its input thread clears them as soon as it gets the buffer again.
+    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    int index = -1, remaining = 0;
+    bool back = false;
+    while (dec.AcquireInputBufferIndex(&index, &remaining) == movie::Status_Success) back |= index == endIndex;
+    CHECK(!back);
+    CHECK(dec.Flush() == movie::Status_Success);
+    while (dec.AcquireInputBufferIndex(&index, &remaining) == movie::Status_Success) back |= index == endIndex;
+    CHECK(back);
     CHECK(dec.Stop() == movie::Status_Success);
     CHECK(ex.UnselectTrack(track) == movie::Status_Success);
     return p;

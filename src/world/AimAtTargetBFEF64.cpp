@@ -5,6 +5,8 @@
 #include "ai/CoverCombat.h"
 #include "game/ComponentTypes.h"
 #include "math/Functions.h"
+#include "math/Numbers.h"
+#include "util/StaticGuard.h"
 
 struct Navigation {
     u8 _000[0x558];
@@ -14,9 +16,6 @@ struct Navigation {
 bool WithinAngle2D(const Vec2& a, const Vec2& b, const f32& angle);  // 0x71006CE0D4
 
 static inline f32 Quarter(f32 x) { return x * 0.25f; }
-
-extern "C" int __cxa_guard_acquire(u64* guard);
-extern "C" void __cxa_guard_release(u64* guard);
 
 // a static variable of the function (45 degrees) and its guard, spelled out
 extern f32 sMaxAngle __asm__("g_71018F0BE8");
@@ -47,9 +46,9 @@ void CoverCombat::UpdateNavigationTarget(EntityWorld* world) {  // hot
     f32 sign = kind == kEnterFromFront ? 1.0f : -1.0f;                     // cold
     f32 prod1 = sign * t->m[2][2];                                         // cold
     Vec2 fwd = {sign * t->m[0][2], prod1};                                 // cold
-    if (!(__atomic_load_n((u8*)&sMaxAngleGuard, __ATOMIC_ACQUIRE) & 1)) {  // cold
+    if (!IsInitialized(&sMaxAngleGuard)) {  // cold
         if (__cxa_guard_acquire(&sMaxAngleGuard)) {                        // cold
-            sMaxAngle = Quarter(3.14159265f);                              // cold
+            sMaxAngle = Quarter(numbers::kPi);                              // cold
             __cxa_guard_release(&sMaxAngleGuard);                          // cold
         }
     }
@@ -71,6 +70,6 @@ void CoverCombat::UpdateNavigationTarget(EntityWorld* world) {  // hot
     } else {
         SetNavigationTarget(navigation, TransformOf(point)->mPos);  // cold
     }
-    SetNavigationValue4ED474(navigation, 0.0f);  // cold
+    SetNavigationValue(navigation, 0.0f);  // cold
     navigation->mUnk558 = true;                  // cold
 }

@@ -6,6 +6,7 @@
 // Status M: the original keeps the outer loop in source order (here the recursion block is rotated to
 // the top) and walks the partition with a copy of i and j - 1 as induction variables; a profile
 // (`// hot`, loop counts) only makes it worse.
+#include "math/Near.h"
 #include "types.h"
 
 struct QSortRec {
@@ -19,7 +20,7 @@ extern const f32 kQSortEps __asm__("g_71013BEEAC");  // 1e-5
 namespace {
 
 inline bool QSortLess(const QSortRec& a, const QSortRec& b) {
-    if (__builtin_fabsf(a.x - b.x) < kQSortEps)
+    if (IsNear(a.x, b.x, kQSortEps))
         return a.y < b.y;
     return a.x > b.x;
 }

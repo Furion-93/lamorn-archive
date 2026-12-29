@@ -3,8 +3,6 @@
 #include "memory/Alloc.h"
 #include "util/HeapArray.h"
 
-void Free(void* ptr);  // 0x7100002A38
-
 struct U16ArrayHolder;
 void CopyU16ArrayHolder(U16ArrayHolder* self, const U16ArrayHolder* o)
     __asm__("_Z24CopyU16ArrayHolderA81F70P20U16ArrayHolderA81F70PKS_");  // 0x7100A81F70
@@ -21,7 +19,7 @@ void ReserveU16Holders(HeapArray<U16Holder>* vec, u64 cap)
 [[gnu::cold]] void ReserveU16Holders(HeapArray<U16Holder>* vec, u64 cap) { // hot
     if (cap <= (u64)(s64)vec->mCapacity)
         return;
-    U16Holder* data = (U16Holder*)AllocTagged(cap * sizeof(U16Holder), 2, 1, 8, "NA(0)", "uint8");
+    U16Holder* data = (U16Holder*)AllocArray(cap * sizeof(U16Holder));
     U16Holder* old = vec->mData;
     if (vec->mCount != 0) {
         s64 left = vec->mCount * (s32)sizeof(U16Holder);  // warm 100

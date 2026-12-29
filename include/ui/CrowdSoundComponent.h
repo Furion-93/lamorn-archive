@@ -6,6 +6,7 @@
 #include "game/ComponentTypes.h"
 #include "ui/CrowdSounds.h"
 #include "ui/ValueComponent.h"
+#include "util/Atomic.h"
 
 // made by 0x71007777D0
 struct CrowdSoundProps {
@@ -35,7 +36,7 @@ struct CrowdInstancesRef {
     CrowdInstancesRef() {}
     [[gnu::always_inline]] explicit CrowdInstancesRef(CharacterInstances* instances) : mPtr(instances) {
         if (instances)
-            __atomic_add_fetch(&instances->mRefCount, 1, __ATOMIC_SEQ_CST);
+            AddCount(&instances->mRefCount);
     }
     CrowdInstancesRef(const CrowdInstancesRef&);  // not defined: the result is made in place
     [[gnu::always_inline]] ~CrowdInstancesRef() {
@@ -49,13 +50,13 @@ struct CrowdInstancesRef {
 struct CrowdInstancesRefInline {
     [[gnu::always_inline]] explicit CrowdInstancesRefInline(CharacterInstances* instances) : mPtr(instances) {
         if (instances)
-            __atomic_add_fetch(&instances->mRefCount, 1, __ATOMIC_SEQ_CST);
+            AddCount(&instances->mRefCount);
     }
     CrowdInstancesRefInline(const CrowdInstancesRefInline&) = delete;
     [[gnu::always_inline]] ~CrowdInstancesRefInline() {
         if (!mPtr)
             return;  // cold
-        if (__atomic_sub_fetch(&mPtr->mRefCount, 1, __ATOMIC_SEQ_CST) == 0) {
+        if (DropCount(&mPtr->mRefCount) == 0) {
             DestroyInstances(mPtr);  // cold
             HeapFree(mPtr);          // cold
         }
@@ -67,7 +68,7 @@ struct CrowdInstancesRefInline {
 class CCrowdSoundComponent : public TPropsComponent<CrowdSoundProps> {
 public:
     enum : u32 {
-        kClassCrowdSound = 0xA6DF0C4C,
+        kClassCrowdSound = kCrowdPartClass,
         kNobody = 0xFFFFFFFF,
     };
     static constexpr u16 kNoPlace = 0xFFFF;

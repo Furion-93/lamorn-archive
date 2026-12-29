@@ -6,7 +6,9 @@
 // (tools/synth/PointMotion19C3D0.py, --real --no-step-in --native 0x710019CB74,0x7100277CE4,0x710078F038):
 // REAL-EQUAL apart from weak notes on stack bytes past the 12-byte vectors; --mutate 24: 21 different, 3
 // inconclusive (the second axis-angle vector, which only reaches the stubbed matrix builder).
+#include "math/CMath.h"
 #include "math/Functions.h"
+#include "math/Near.h"
 #include "math/Transform.h"
 #include "physics/Physics.h"
 #include "util/FastMath.h"
@@ -23,8 +25,6 @@ Matrix34 GetMatrix(const phys::MotionState* motion) __asm__("_ZNK10Pose78F0389Ge
 bool FindContacts(phys::Shape* a, const Matrix34* atA, phys::Shape* b, const Matrix34* atB, u64 collidesWith,
                   phys::CastHits* out) __asm__("Fn_710078F0F0");  // 0x710078F0F0
 void FreeHits(phys::CastHits* hits) __asm__("_Z16FreeThreeBuffersP16ThreeBufferOwner");  // 0x710026E7E4
-
-extern "C" f64 acos(f64 x);
 
 extern const f32 kRotationEpsilon __asm__("g_71013BEF94");
 extern const f32 kAxisEpsilon __asm__("g_71013BEEAC");
@@ -89,8 +89,7 @@ phys::Vec3 GetGroundMotion(phys::World* world, phys::MotionState* carried) {
         }
         phys::Vec3 rel = {ox - px, oy - py, oz - pz};
         f32 eps = kRotationEpsilon;
-        if (!(__builtin_fabsf(cur.x - prev.x) < eps) || !(__builtin_fabsf(cur.y - prev.y) < eps) ||
-            !(__builtin_fabsf(cur.z - prev.z) < eps) || !(__builtin_fabsf(cur.w - prev.w) < eps)) {
+        if (!IsNear(cur, prev, eps) || !IsNear(cur.w, prev.w, eps)) {
             Quat inv = {prev.w, -prev.x, -prev.y, -prev.z};
             Quat q = QuatMul(inv, (const Quat&)cur);
             Vec3 r = QuatRotateCopy(q, Vec3{rel.x, rel.y, rel.z});

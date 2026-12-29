@@ -3,6 +3,7 @@
 
 #include "memory/Alloc.h"
 #include "ui/JointPose.h"
+#include "util/Atomic.h"
 #include "util/Bytes.h"
 #include "util/Heap.h"
 #include "util/PlacementNew.h"
@@ -32,7 +33,7 @@ void Reserve(AnimationStates* states,
     while (capacity < wanted)                                                             // cold
         capacity *= 2;                                                                    // cold
     u64 size = capacity * sizeof(StatePtr);                                               // cold
-    StatePtr* data = size ? (StatePtr*)operator new[](size, "NA(0)", nullptr) : nullptr;  // cold
+    StatePtr* data = size ? (StatePtr*)HeapAllocArray(size) : nullptr;  // cold
     if (states->mCount) {                                                                 // cold
         StatePtr* to = data;                                                              // cold
         StatePtr* end = states->mData + states->mCount;                                   // cold
@@ -84,7 +85,7 @@ void Reserve(AnimationStates* states,
         while (capacity < wanted)                                                                       // cold
             capacity *= 2;                                                                              // cold
         u64 size = capacity * sizeof(MaterialParam);                                                    // cold
-        MaterialParam* data = size ? (MaterialParam*)operator new[](size, "NA(0)", nullptr) : nullptr;  // cold
+        MaterialParam* data = size ? (MaterialParam*)HeapAllocArray(size) : nullptr;  // cold
         // what stood before, the new ones, what stood behind
         s64 before = at - list->mData;  // cold
         s64 to = 0;                     // cold
@@ -159,7 +160,7 @@ void SkinnedNode::WriteState() {
     WriteBase(this);  // inline WriteBase
     SkinnedNodeState* state = (SkinnedNodeState*)mState.mPtr;
     if (state->mPose != mPose) {
-        if (state->mPose && __atomic_sub_fetch(&state->mPose->mRefCount, 1, __ATOMIC_ACQ_REL) == 0)
+        if (state->mPose && DropCountAcqRel(&state->mPose->mRefCount) == 0)
             DestroyPose(state->mPose);  // cold
         JointPose* pose = mPose;
         mPose = nullptr;

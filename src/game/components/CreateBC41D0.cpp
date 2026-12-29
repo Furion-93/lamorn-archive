@@ -1,4 +1,4 @@
-// A component of type 01b1ebdd. Names are guesses.
+// A component of type 0x01B1EBDD. Names are guesses.
 #include "game/ComponentParts.h"
 
 extern const u8 kComponent01B1EBDDVtable[] __asm__("g_71017CB870");  // 0x71017CB870

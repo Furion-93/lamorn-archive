@@ -3,10 +3,10 @@
 // Status U: generated equiv 68 %/70 % (the copy and free paths only run when operator new[] changes the object);
 // synth states (tools/synth/MakeRingC93904.py, --real --no-step-in) 92 %, 0 different, broken lines caught.
 #include "shapes/NewWithSharedInline.h"
+#include "util/BaseVtable.h"
 #include "util/Heap.h"
 
-extern u8 vt_ImageRendererBase[] __asm__("g_71017E3790");  // base vtable
-extern u8 G_7101802500[] __asm__("g_7101802500");          // vtable
+extern u8 kVtable9F21AF2A[] __asm__("g_7101802500");  // vtable
 
 struct Entry {
     u32 v[3];
@@ -27,14 +27,14 @@ NewResult MakeRing(void* self, const TSharedPtr<void>& shared) __asm__("fn_7100C
 
 // 0x7100C93904
 NewResult MakeRing(void* self, const TSharedPtr<void>& shared) {
-    void* mem = operator new(0x48, "NA(0)", nullptr);  // hot
+    void* mem = HeapAlloc(0x48);  // hot
     SharedArg arg(shared);
     Ring* o = (Ring*)mem;
     o->vtable = vt_ImageRendererBase;
     o->shared.mPtr = arg.ptr;
     o->shared.mOwner = arg.owner;
     o->shared.mOwner->AddRef();
-    o->vtable = G_7101802500;
+    o->vtable = kVtable9F21AF2A;
     o->unk18 = 0;
     o->mCount = 0;
     o->mCapacity = 0;
@@ -43,7 +43,7 @@ NewResult MakeRing(void* self, const TSharedPtr<void>& shared) {
     o->mTail = nullptr;
     u64 cap = *(s32*)((u8*)o->shared.mPtr + 8);
     if (cap != 0) {
-        Entry* buf = (Entry*)operator new[](cap * sizeof(Entry), "NA(0)", nullptr);
+        Entry* buf = (Entry*)HeapAllocArray(cap * sizeof(Entry));
         if (o->mCount != 0 && o->mHead != nullptr) {
             Entry* dst = buf;  // cold
             Entry* src = o->mHead;  // cold

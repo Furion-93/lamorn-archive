@@ -6,9 +6,9 @@
 
 #include "util/Bytes.h"
 #include "util/Heap.h"
+#include "util/PlacementNew.h"
 
-extern u8 g_71017C28C8[] __asm__("g_71017C28C8");
-inline void* operator new(size_t, void* where) noexcept { return where; }
+extern u8 kBlockVtable[] __asm__("g_71017C28C8");
 
 struct Src {
     u8 pad0[0x18];
@@ -42,7 +42,7 @@ struct Ctrl {
         mRefs = 1;
         mObj.mBlock.mHas = false;
         mObj.mWord.mHas = false;
-        mVtable = g_71017C28C8;
+        mVtable = kBlockVtable;
         mObj.mA = nullptr;
         mObj.mB = nullptr;
         mObj.mC = nullptr;
@@ -67,6 +67,6 @@ Shared MakeShared(Src* src) __asm__("_Z16MakeShared7D2E50P9Src7D2E50");  // 0x71
 // m: scheduling (the original stores the vtable through the call result with a post-increment)
 // 0x71007D2E50
 Shared MakeShared(Src* src) {
-    Ctrl* c = new (operator new(sizeof(Ctrl), "NA(0)", nullptr)) Ctrl(src);
+    Ctrl* c = new (HeapAlloc(sizeof(Ctrl))) Ctrl(src);
     return {&c->mObj, c};
 }

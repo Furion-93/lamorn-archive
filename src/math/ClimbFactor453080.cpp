@@ -19,18 +19,18 @@ f32 ClimbFactor(void* unused, const Matrix34* mtx, const Vec3* dir, const f32* l
     if (!(__builtin_fabsf(fy) < kVerticalLimit))
         return 0.0f;
     Vec3 level = vec::SafeNormalized({fx, 0.0f, fz});
-    f32 d = dir->x * level.x + dir->y * level.y + dir->z * level.z;
+    f32 d = Dot(*dir, level);
     Vec3 forward = vec::SafeNormalized({fx, fy, fz});
     f32 pitch = PitchOf(&forward);
     if ((d > 0.0f && pitch < 0.0f) || (d < 0.0f && pitch > 0.0f))
         d = 0.0f;
     f32 a = *limit * kRadToDeg;
     f32 p = pitch * kRadToDeg;
-    a = -15.0f - a >= 0.0f ? -15.0f : a;  // the limit clamped into [-15, 0] degrees
-    a = a - 0.0f >= 0.0f ? 0.0f : a;
+    a = Max(-15.0f, a);  // the limit clamped into [-15, 0] degrees
+    a = Min(a, 0.0f);
     f32 scale = (a + 15.0f) / -15.0f + 1.0f;
     p = __builtin_fabsf(p);
-    p = 0.0f - p >= 0.0f ? 0.0f : p;
+    p = Max(0.0f, p);
     f32 t = p - 25.0f >= 0.0f ? 1.0f : p / 25.0f;
     return t * (__builtin_fabsf(d) * scale);
 }

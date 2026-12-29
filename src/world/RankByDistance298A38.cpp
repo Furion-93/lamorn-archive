@@ -5,15 +5,15 @@
 // the player's room is ready and is the group's own room or part of it, else they are given up. Names are guesses.
 // M (equiv --real over tools/synth/RankByDistance298A38.py, --native 0x7100F405A4,0x71002992B0: REAL-EQUAL,
 // 80 %/80 % covered; a wrong near flag or distance is caught): register and block order differ.
+#include "game/ComponentState.h"
 #include "game/EntityWorld.h"
 #include "math/Types.h"
 #include "res/TypeRegistry.h"
+#include "util/CString.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 #include "util/SharedPtr.h"
 #include "world/RoomManager.h"
-
-extern "C" void* memcpy(void* dst, const void* src, size_t size);
 
 struct Transform {
     u8 mMatrix[0x30];  // 0x00
@@ -97,7 +97,7 @@ static inline RoomPortal* FindPortal(EntityWorld* world, u32 h) {
         return nullptr;
     EntityBase* portal = world->mEntries[SlotOf(h)].mEntity;
     if (!portal || portal->mHandle != h || !IsAlive(portal) || portal->GetTypeId() != RoomPortal::kClass ||
-        (portal->mFlags & 0x98) != 0x98)
+        (portal->mFlags & kComponentSwitchedOn) != kComponentSwitchedOn)
         return nullptr;
     return (RoomPortal*)portal;
 }

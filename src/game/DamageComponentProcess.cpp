@@ -1,6 +1,7 @@
 // How the damage component processes a damage: it finds out what the damage does (EvaluateDamage), changes the health
 // and what else the damage changes, starts damage over time and tells everybody who wants to know.
 #include "game/ComponentTypes.h"
+#include "game/EntityFlags.h"
 #include "game/ProcessedDamage.h"
 #include "game/SpreadDamage.h"
 #include "ui/LinkIterator.h"
@@ -95,7 +96,7 @@ SIZE_ASSERT(SharedHitPair, 0x1CE8);
     HealthHolder* holder = FindHealthHolder(this, ctx, {source.mEntity});
     if (!holder)
         return;
-    if (mTookDeathFall && damage.mOutcome.mFate != DamageOutcome::kDies && (mEntity->flags8C & 0x80)) {
+    if (mTookDeathFall && damage.mOutcome.mFate != DamageOutcome::kDies && (mEntity->flags8C & kEntityIsPlayer)) {
         DamageWorldState* state = GetDamageState(ctx);
         state->mHealthLoss = amount;
         state->mPlaces = places;
@@ -176,7 +177,7 @@ SIZE_ASSERT(SharedHitPair, 0x1CE8);
     HitEffects* effects = GetDamageState(ctx)->mHitEffects;
     EntityFilter filter = {vt_EffectEntityFilter};
     u32 entity = FindLinkedEntity(this, EntitiesOf(ctx), kLinkEffectEntity, &filter);
-    if (entity == 0xFFFFFFFF)
+    if (entity == kNullHandle)
         entity = GetEntityId();
     HitEffects::Key key;
     key.mValid = false;
@@ -192,7 +193,7 @@ SIZE_ASSERT(SharedHitPair, 0x1CE8);
         TSharedPtr<HitPair> hit = ShareHit(damage.mHit);
         if (mRecent.mPtr) {
             mRecent->AddHit(ctx, damage.mInfo, damage.mOutcome, hit,
-                            {damage.mHit.mValid ? damage.mHit.mValue.mSecond.mOtherComponent : 0xFFFFFFFF});
+                            {damage.mHit.mValid ? damage.mHit.mValue.mSecond.mOtherComponent : kNullHandle});
             if (IsActive() && !mTicker.mNext)
                 mTicker.SetActive(true);
         }

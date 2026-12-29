@@ -45,61 +45,70 @@ void Fn_7100F9C218(ObjF9C218* self) __asm__("Fn_7100F9C218");
 
 // 0x7100F9C218
 void Fn_7100F9C218(ObjF9C218* self) {
-    alignas(8) u8 loc8[0x328];
-    u8* v0 = (u8*)self->mUnk30;
-    u64 r0 = AllocTagged(0x18, kAllocTag, 0);
-    Fn_7100F9CAEC(r0, (u64)At<u32>(v0, 0x1C), (u64)At<u32>(v0, 0x20));
-    u64 r2 = ContextOf(self->mUnk20);
-    InitEntry534318(loc8 + 0x2B8, 0x50415544, kRecord, r2, 0);
-    u64 r4 = AllocTagged(0x10, kAllocTag, 0);
-    At<void*>(r4, 0) = Vtable_71017CF128;
-    At<u64>(r4, 0x8) = r0;
-    InitAppResUnk90(loc8 + 0x2A8, r4, loc8 + 0x2B8);
-    ConstructAssetRef(loc8 + 0x290, loc8 + 0x2A8);
-    At<u64>(loc8, 0x2A0) = 0;
-    u8* r7 = (u8*)AssetRef_Get(loc8 + 0x290);
-    At<u64>(loc8, 0x2A0) = At<u64>(r7, 0x8);
-    InitDD166C(loc8 + 0x18, (u8*)self + 0x84, loc8 + 0x290);
-    f32 v5 = At<f32>(v0, 0x20);
-    v4f t0 = vcombine_f32(vget_low_f32(vdupq_n_f32(1.0f)), vdup_n_f32(0));
-    At<u32>(loc8, 0xA4) = FloatBits(1200.0f);
-    f32 t1 = (f32)__builtin_bit_cast(s32, v5);
-    v4f t2 = vsetq_lane_f32(vgetq_lane_f32(vsetq_lane_f32(t1, vdupq_n_f32(0), 0), 0), t0, 0);
-    v4f t3 = vcombine_f32(vrecpe_f32(vget_low_f32(t2)), vdup_n_f32(0));
-    v4f t4 = vcombine_f32(vrecps_f32(vget_low_f32(t3), vget_low_f32(t2)), vdup_n_f32(0));
-    v4f t5 = vcombine_f32(vmul_f32(vget_low_f32(t3), vget_low_f32(t4)), vdup_n_f32(0));
-    v4f t6 = vcombine_f32(vrecps_f32(vget_low_f32(t5), vget_low_f32(t2)), vdup_n_f32(0));
-    v4f t7 = vcombine_f32(vmul_f32(vget_low_f32(t5), vget_low_f32(t6)), vdup_n_f32(0));
-    At<f32>(loc8, 0x94) = vgetq_lane_f32(t7, 0);
-    u64 r9 = AllocTagged(0x88, kAllocTag, 0);
-    Fn_7100DD1248(r9, 8, (u8*)self + 0x98, loc8 + 0x18);
-    u8* v6 = (u8*)self->mUnk30;
-    if (At<u64>(v6, 0x8) == 0) {
-        if (At<u64>(v6, 0x10) != 0) {
-            At<u8>(r9, 0x1C) = (u8)At<u8>(v6, 0x18);
-        }
+    alignas(8) u8 loc308[0x8];
+    alignas(16) u8 loc2C0[0x30];
+    alignas(16) u8 loc2B0[0x10];
+    alignas(8) u8 loc298[0x18];
+    alignas(16) u8 loc20[0x278];
+    alignas(8) u8 loc18[0x8];
+    alignas(8) u8 loc8[0x10];
+    u64 second;
+    u64 field30 = self->mUnk30;
+    u8* same = (u8*)kAllocTag;
+    u64 made = AllocTagged(0x18, same, 0);
+    Fn_7100F9CAEC(made, At<u32>(field30, 0x1C), At<u32>(field30, 0x20));
+    u64 made2 = ContextOf(self->mUnk20);
+    InitEntry534318(loc2C0, 0x50415544, (u8*)kRecord, made2, 0);
+    u64 made3 = AllocTagged(0x10, same, 0);
+    At<u64>(made3, 0) = (u64)((u8*)Vtable_71017CF128);
+    At<u64>(made3, 8) = made;
+    InitAppResUnk90(loc2B0, made3, loc2C0);
+    ConstructAssetRef(loc298, loc2B0);
+    At<u64>(loc298, 0x10) = 0;
+    u64 made4 = AssetRef_Get(loc298);
+    At<u64>(loc298, 0x10) = At<u64>(made4, 8);
+    InitDD166C(loc20, (u8*)self + 0x84, loc298);
+    f32 value20 = At<f32>(field30, 0x20);
+    float32x2_t made5 = vdup_n_f32(1.0f);
+    At<u32>(loc20, 0x8C) = FloatBits(1200.0f);
+    f32 made6 = (f32)(s32)__builtin_bit_cast(u32, value20);
+    float32x2_t made7 = vset_lane_f32(made6, made5, 0);
+    float32x2_t made8 = vrecpe_f32(made7);
+    float32x2_t made9 = vrecps_f32(made8, made7);
+    float32x2_t made10 = vmul_f32(made9, made8);
+    float32x2_t made11 = vrecps_f32(made10, made7);
+    float32x2_t held = made11;
+    asm("" : "+w"(held));
+    float32x2_t made12 = vmul_f32(held, made10);
+    At<f32>(loc20, 0x7C) = vget_lane_f32(made12, 0);
+    u64 made13 = AllocTagged(0x88, same, 0);
+    Fn_7100DD1248(made13, 0x8, (u8*)self + 0x98, loc20);
+    u64 field302 = self->mUnk30;
+    if (At<u64>(field302, 8) != 0 || At<u64>(field302, 0x10) != 0) {
+        At<u8>(made13, 0x1C) = (u8)At<u8>(field302, 0x18);  // count 100000
     } else {
-        At<u8>(r9, 0x1C) = (u8)At<u8>(v6, 0x18);
     }
-    At<u64>(loc8, 0x300) = 0;
-    At<u64>(loc8, 0) = r9;
-    At<void*>(loc8, 0x10) = (u8*)self + 0x98;
-    Fn_7100F9C768((u8*)self + 0xC8, loc8, loc8 + 0x10);
-    new (loc8) Result(Fn_71011AA72C(((u8*)self->mUnk30) + 0x78));
+    At<u64>(loc308, 0) = 0;
+    u8* atC8 = (u8*)self + 0xC8;
+    At<u64>(loc8, 0) = made13;
+    At<u64>(loc18, 0) = (u64)((u8*)self + 0x98);
+    Fn_7100F9C768(atC8, loc8, loc18);
+    u64 inner = self->mUnk30 + 120;
+    new (loc8) Result(Fn_71011AA72C((void*)inner));
     Fn_7100F9C600((u8*)self + 0x1F8, loc8);
-    if (At<u8>(loc8, 0) != 0) {
-        u64 v13 = At<u64>(loc8, 0x8);
-        if (v13 != 0) {
-            ((void (*)(u64))VtableEntry(v13, 0x8))(v13);
-        }
+    if (At<u8>(loc8, 0) != 0 && (second = At<u64>(loc8, 8)) != 0) {
+        u64 method = At<u64>(At<u64>(second, 0), 8);
+        ((void (*)(u64))method)(second);
     }
-    u64 v16 = self->mUnk200;
-    if (v16 != 0) {
-        ((void (*)(u64, u64))VtableEntry(v16, 0x18))(v16, (u64)At<u32>(v0, 0x1C));
+    u64 field200 = self->mUnk200;
+    if (field200 != 0) {
+        u64 method2 = At<u64>(At<u64>(field200, 0), 0x18);
+        ((void (*)(u64, u32))method2)(field200, At<u32>(field30, 0x1C));
     }
-    Fn_710053527C((u8*)self + 0x1A8, self, ((u8*)self->mUnk30) + 0x58);
-    Fn_7100C1F960(loc8 + 0x300);
-    Fn_7100474060(loc8 + 0x18);
-    Fn_7100019F00(loc8 + 0x290);
-    Fn_7100019F00(loc8 + 0x2A8);
+    u64 inner2 = 88 + self->mUnk30;
+    Fn_710053527C((u8*)self + 0x1A8, self, (void*)inner2);
+    Fn_7100C1F960(loc308);
+    Fn_7100474060(loc20);
+    Fn_7100019F00(loc298);
+    Fn_7100019F00(loc2B0);
 }

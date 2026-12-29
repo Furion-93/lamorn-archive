@@ -3,6 +3,7 @@
 // without any, the spawner's or that of the one who starts it. With more than one, chance decides. Names are guesses.
 // Status M: hand-made states (tools/synth/PickPoints2E0CA4.py, equiv --real --no-step-in, the list functions native):
 // 0 differences, 77 % / 79 % covered; only weak notes on registers that hold no argument or result.
+#include "math/MatrixMath.h"
 #include "util/Heap.h"
 #include "world/Spawner.h"
 
@@ -84,9 +85,7 @@ void PickPlaces(Spawner* self, EntityWorld* world, const EntityPlace* source, s3
             const SpawnerProps* props = self->mProps;
             if (props->mSettles)
                 Settle(world, &pos, self->mGroundSource, props->mSettleDistance);
-            place->m[0][3] = pos.x;
-            place->m[1][3] = pos.y;
-            place->m[2][3] = pos.z;
+            SetPositionOf(*place, pos);
         }
     }
 

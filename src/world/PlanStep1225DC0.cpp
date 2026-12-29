@@ -10,12 +10,13 @@
 // mutants caught): layout and registers differ.
 #include <arm_neon.h>
 
+#include "math/CMath.h"
+#include "math/MatrixMath.h"
+#include "math/Near.h"
+#include "math/VectorMath.h"
 #include "physics/TwoWheeler.h"
 #include "util/FastMath.h"
 #include "util/Product.h"
-
-extern "C" f64 acos(f64);
-extern "C" f32 atan2f(f32, f32);
 
 namespace phys {
 
@@ -75,7 +76,7 @@ static constexpr f32 kFastSpeed = 20.0f;
     f64 halfAngle = acos(c);
     f32 length = FastSqrt(r.y * r.y + r.x * r.x + r.z * r.z);
     Vec3 turn = {0.0f, 0.0f, 0.0f};
-    if (!IsSmall(length)) {
+    if (!IsAboutZero(length)) {
         f32 k = (f32)(halfAngle + halfAngle) / length;
         turn.x = r.x * k;
         turn.y = r.y * k;
@@ -192,12 +193,12 @@ struct Way {
     f32 m10Sq = m10 * m10;
     f32 m00Sq = m00 * m00;
     f32 cosY = FastSqrt(m10Sq + m00Sq);
-    bool isRegular = !IsSmall(cosY);
+    bool isRegular = !IsAboutZero(cosY);
     f32 angleX = atan2f(isRegular ? m21 : -m12, isRegular ? 1.0f - (xx + yy) : 1.0f - (xx + zz));
     atan2f(-m20, cosY);  // the other two are not used
     atan2f(isRegular ? m10 : 0.0f, isRegular ? m00 : 1.0f);
 
-    if (IsSmall(angleX))
+    if (IsAboutZero(angleX))
         return false;
     Wheel* wheel = angleX > 0.0f ? vehicle->mFront : vehicle->mRear;
     OptionalWheelPlace* place = angleX > 0.0f ? &plan->mFront : &plan->mRear;
@@ -207,11 +208,8 @@ struct Way {
     Vec3 local = {1.0f * back, 0.0f * back, 0.0f * back};
     Quat rot = motion->mRot;
     Vec3 turn = MultiplyConjugate(Multiply(rot, local), rot);
-    if (!(__builtin_fabsf(turn.x) < kMinTurn && __builtin_fabsf(turn.y) < kMinTurn &&
-          __builtin_fabsf(turn.z) < kMinTurn)) {
-        motion->mTurn.x += turn.x;
-        motion->mTurn.y += turn.y;
-        motion->mTurn.z += turn.z;
+    if (!IsSmall(turn, kMinTurn)) {
+        motion->mTurn += turn;
         motion->mChanged |= MotionState::kTurn;
     }
     return true;
@@ -226,8 +224,8 @@ struct ReactionHits : VehicleHits {
 };
 
 [[gnu::always_inline]] inline void Push(MotionState* motion, const Vec3& push, f32 time) {
-    if (!IsSmall(time) && IsFinite(push.x) && IsFinite(push.y) && IsFinite(push.z) &&
-        !(push.x * push.x + push.y * push.y + push.z * push.z < kMinLengthSq)) {
+    if (!IsAboutZero(time) && IsFinite(push.x) && IsFinite(push.y) && IsFinite(push.z) &&
+        !(Dot(push, push) < kMinLengthSq)) {
         Vec3 n = Normalized(push);
         f32 s = motion->mMass * kPushSpeed * FastRecip(time);
         f32 x = s * n.x;
@@ -339,9 +337,9 @@ struct ReactionHits : VehicleHits {
     else
         hasChanged =
             hasTurned |
-            !(__builtin_fabsf((motion->mVelocityA.x + motion->mVelocityB.x) - (oldA.x + oldB.x)) < kNearEpsilon &&
-              __builtin_fabsf((motion->mVelocityA.y + motion->mVelocityB.y) - (oldA.y + oldB.y)) < kNearEpsilon &&
-              __builtin_fabsf((motion->mVelocityA.z + motion->mVelocityB.z) - (oldA.z + oldB.z)) < kNearEpsilon);
+            !(IsNear(motion->mVelocityA.x + motion->mVelocityB.x, oldA.x + oldB.x, kNearEpsilon) &&
+              IsNear(motion->mVelocityA.y + motion->mVelocityB.y, oldA.y + oldB.y, kNearEpsilon) &&
+              IsNear(motion->mVelocityA.z + motion->mVelocityB.z, oldA.z + oldB.z, kNearEpsilon));
     return Reaction(hits, pivot.mValue, hasPivot, hasChanged);
 }
 
@@ -394,9 +392,9 @@ Step PlanStep(TwoWheelerDriver* driver, World* world, TwoWheeler* vehicle, Optio
             } else {
                 const Vec3 pos = motion->LocalPos();
                 const Vec3& target = wanted.mPose.mValue.mPose.mPos;
-                f32 forward = AlongForward(motion->mRot, {target.x - pos.x, target.y - pos.y, target.z - pos.z});
+                f32 forward = AlongForward(motion->mRot, target - pos);
                 bool goesForward;
-                if (last->mHas && IsSmall(fitTime))
+                if (last->mHas && IsAboutZero(fitTime))
                     goesForward = false;
                 else if (forward > 0.0f)
                     goesForward = true;

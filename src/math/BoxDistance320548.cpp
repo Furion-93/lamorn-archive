@@ -1,12 +1,8 @@
 // Distance between two axis-aligned boxes: per axis the nearest pair of faces, the axes on which the
 // boxes overlap left out (0 when they overlap on all three). Names are guesses.
+#include "math/Box.h"
 #include "math/Types.h"
 #include "util/FastMath.h"
-
-struct Box {
-    Vec3 mMin;  // 0x00
-    Vec3 mMax;  // 0x0C
-};
 
 f32 BoxDistance(const Box* a, const Box* b) __asm__("fn_7100320548");
 

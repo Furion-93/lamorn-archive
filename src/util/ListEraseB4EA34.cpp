@@ -3,11 +3,11 @@
 #include "util/LinkedNodes.h"
 #include "util/Opaque.h"
 
-LinkedPos<0x128> EraseNodeB4EA34(LinkedNodes<0x128>* list, LinkedNode<0x128>* node)
+LinkedPos<0x128> EraseNode(LinkedNodes<0x128>* list, LinkedNode<0x128>* node)
     __asm__("_ZN10ListB4EA345EraseEP10NodeB4EA34");  // 0x7100B4EA34
 
 // 0x7100B4EA34
-LinkedPos<0x128> EraseNodeB4EA34(LinkedNodes<0x128>* list, LinkedNode<0x128>* node) {  // hot
+LinkedPos<0x128> EraseNode(LinkedNodes<0x128>* list, LinkedNode<0x128>* node) {  // hot
     LinkedNode<0x128>* next = nullptr;  // warm 200
     if (node)
         next = node->mNext;
@@ -28,11 +28,11 @@ LinkedPos<0x128> EraseNodeB4EA34(LinkedNodes<0x128>* list, LinkedNode<0x128>* no
 }
 
 // --- links at +0xA8 / +0xB0
-LinkedPos<0xA8> EraseNodeB4ECB8(LinkedNodes<0xA8>* list, LinkedNode<0xA8>* node)
+LinkedPos<0xA8> EraseNode(LinkedNodes<0xA8>* list, LinkedNode<0xA8>* node)
     __asm__("_ZN10ListB4ECB85EraseEP10NodeB4ECB8");  // 0x7100B4ECB8
 
 // 0x7100B4ECB8
-LinkedPos<0xA8> EraseNodeB4ECB8(LinkedNodes<0xA8>* list, LinkedNode<0xA8>* node) {  // hot
+LinkedPos<0xA8> EraseNode(LinkedNodes<0xA8>* list, LinkedNode<0xA8>* node) {  // hot
     LinkedNode<0xA8>* next = nullptr;  // warm 2
     if (node)
         next = node->mNext;
@@ -54,11 +54,11 @@ LinkedPos<0xA8> EraseNodeB4ECB8(LinkedNodes<0xA8>* list, LinkedNode<0xA8>* node)
 }
 
 // --- links at +0xC8 / +0xD0
-LinkedPos<0xC8> EraseNodeB4EDF4(LinkedNodes<0xC8>* list, LinkedNode<0xC8>* node)
+LinkedPos<0xC8> EraseNode(LinkedNodes<0xC8>* list, LinkedNode<0xC8>* node)
     __asm__("_ZN10ListB4EDF45EraseEP10NodeB4EDF4");  // 0x7100B4EDF4
 
 // 0x7100B4EDF4
-LinkedPos<0xC8> EraseNodeB4EDF4(LinkedNodes<0xC8>* list, LinkedNode<0xC8>* node) {  // hot
+LinkedPos<0xC8> EraseNode(LinkedNodes<0xC8>* list, LinkedNode<0xC8>* node) {  // hot
     LinkedNode<0xC8>* next = nullptr;  // warm 200
     if (node)
         next = node->mNext;
@@ -80,11 +80,11 @@ LinkedPos<0xC8> EraseNodeB4EDF4(LinkedNodes<0xC8>* list, LinkedNode<0xC8>* node)
 }
 
 // --- links at +0x1E8 / +0x1F0
-LinkedPos<0x1E8> EraseNodeB4EF30(LinkedNodes<0x1E8>* list, LinkedNode<0x1E8>* node)
+LinkedPos<0x1E8> EraseNode(LinkedNodes<0x1E8>* list, LinkedNode<0x1E8>* node)
     __asm__("_ZN10ListB4EF305EraseEP10NodeB4EF30");  // 0x7100B4EF30
 
 // 0x7100B4EF30
-LinkedPos<0x1E8> EraseNodeB4EF30(LinkedNodes<0x1E8>* list, LinkedNode<0x1E8>* node) {  // hot
+LinkedPos<0x1E8> EraseNode(LinkedNodes<0x1E8>* list, LinkedNode<0x1E8>* node) {  // hot
     LinkedNode<0x1E8>* next = nullptr;  // warm 200
     if (node)
         next = node->mNext;
@@ -105,11 +105,11 @@ LinkedPos<0x1E8> EraseNodeB4EF30(LinkedNodes<0x1E8>* list, LinkedNode<0x1E8>* no
 }
 
 // --- links at +0x38 / +0x40
-LinkedPos<0x38> EraseNodeB4F06C(LinkedNodes<0x38>* list, LinkedNode<0x38>* node)
+LinkedPos<0x38> EraseNode(LinkedNodes<0x38>* list, LinkedNode<0x38>* node)
     __asm__("_ZN10ListB4F06C5EraseEP10NodeB4F06C");  // 0x7100B4F06C
 
 // 0x7100B4F06C
-LinkedPos<0x38> EraseNodeB4F06C(LinkedNodes<0x38>* list, LinkedNode<0x38>* node) {  // hot
+LinkedPos<0x38> EraseNode(LinkedNodes<0x38>* list, LinkedNode<0x38>* node) {  // hot
     LinkedNode<0x38>* next = nullptr;  // warm 200
     if (node)
         next = node->mNext;
@@ -131,11 +131,11 @@ LinkedPos<0x38> EraseNodeB4F06C(LinkedNodes<0x38>* list, LinkedNode<0x38>* node)
 }
 
 // --- links at +0x2A8 / +0x2B0
-LinkedPos<0x2A8> EraseNodeB4F1A8(LinkedNodes<0x2A8>* list, LinkedNode<0x2A8>* node)
+LinkedPos<0x2A8> EraseNode(LinkedNodes<0x2A8>* list, LinkedNode<0x2A8>* node)
     __asm__("_ZN10ListB4F1A85EraseEP10NodeB4F1A8");  // 0x7100B4F1A8
 
 // 0x7100B4F1A8
-LinkedPos<0x2A8> EraseNodeB4F1A8(LinkedNodes<0x2A8>* list, LinkedNode<0x2A8>* node) {  // hot
+LinkedPos<0x2A8> EraseNode(LinkedNodes<0x2A8>* list, LinkedNode<0x2A8>* node) {  // hot
     LinkedNode<0x2A8>* next = nullptr;  // warm 200
     if (node)
         next = node->mNext;
@@ -156,11 +156,11 @@ LinkedPos<0x2A8> EraseNodeB4F1A8(LinkedNodes<0x2A8>* list, LinkedNode<0x2A8>* no
 }
 
 // --- links at +0x180 / +0x188
-LinkedPos<0x180> EraseNodeB4F2E4(LinkedNodes<0x180>* list, LinkedNode<0x180>* node)
+LinkedPos<0x180> EraseNode(LinkedNodes<0x180>* list, LinkedNode<0x180>* node)
     __asm__("_ZN10ListB4F2E45EraseEP10NodeB4F2E4");  // 0x7100B4F2E4
 
 // 0x7100B4F2E4
-LinkedPos<0x180> EraseNodeB4F2E4(LinkedNodes<0x180>* list, LinkedNode<0x180>* node) {  // hot
+LinkedPos<0x180> EraseNode(LinkedNodes<0x180>* list, LinkedNode<0x180>* node) {  // hot
     LinkedNode<0x180>* next = nullptr;  // warm 2
     if (node)
         next = node->mNext;
@@ -181,11 +181,11 @@ LinkedPos<0x180> EraseNodeB4F2E4(LinkedNodes<0x180>* list, LinkedNode<0x180>* no
 }
 
 // --- links at +0xD8 / +0xE0
-LinkedPos<0xD8> EraseNodeB4F420(LinkedNodes<0xD8>* list, LinkedNode<0xD8>* node)
+LinkedPos<0xD8> EraseNode(LinkedNodes<0xD8>* list, LinkedNode<0xD8>* node)
     __asm__("_ZN10ListB4F4205EraseEP10NodeB4F420");  // 0x7100B4F420
 
 // 0x7100B4F420
-LinkedPos<0xD8> EraseNodeB4F420(LinkedNodes<0xD8>* list, LinkedNode<0xD8>* node) {  // hot
+LinkedPos<0xD8> EraseNode(LinkedNodes<0xD8>* list, LinkedNode<0xD8>* node) {  // hot
     LinkedNode<0xD8>* next = nullptr;  // warm 200
     if (node)
         next = node->mNext;
@@ -207,11 +207,11 @@ LinkedPos<0xD8> EraseNodeB4F420(LinkedNodes<0xD8>* list, LinkedNode<0xD8>* node)
 }
 
 // --- links at +0x40 / +0x48
-LinkedPos<0x40> EraseNodeB4F55C(LinkedNodes<0x40>* list, LinkedNode<0x40>* node)
+LinkedPos<0x40> EraseNode(LinkedNodes<0x40>* list, LinkedNode<0x40>* node)
     __asm__("_ZN10ListB4F55C5EraseEP10NodeB4F55C");  // 0x7100B4F55C
 
 // 0x7100B4F55C
-LinkedPos<0x40> EraseNodeB4F55C(LinkedNodes<0x40>* list, LinkedNode<0x40>* node) {  // hot
+LinkedPos<0x40> EraseNode(LinkedNodes<0x40>* list, LinkedNode<0x40>* node) {  // hot
     LinkedNode<0x40>* next = nullptr;  // warm 200
     if (node)
         next = node->mNext;
@@ -233,11 +233,11 @@ LinkedPos<0x40> EraseNodeB4F55C(LinkedNodes<0x40>* list, LinkedNode<0x40>* node)
 }
 
 // --- links at +0x48 / +0x50
-LinkedPos<0x48> EraseNodeB4F698(LinkedNodes<0x48>* list, LinkedNode<0x48>* node)
+LinkedPos<0x48> EraseNode(LinkedNodes<0x48>* list, LinkedNode<0x48>* node)
     __asm__("_ZN10ListB4F6985EraseEP10NodeB4F698");  // 0x7100B4F698
 
 // 0x7100B4F698
-LinkedPos<0x48> EraseNodeB4F698(LinkedNodes<0x48>* list, LinkedNode<0x48>* node) {  // hot
+LinkedPos<0x48> EraseNode(LinkedNodes<0x48>* list, LinkedNode<0x48>* node) {  // hot
     LinkedNode<0x48>* next = nullptr;  // warm 200
     if (node)
         next = node->mNext;
@@ -259,11 +259,11 @@ LinkedPos<0x48> EraseNodeB4F698(LinkedNodes<0x48>* list, LinkedNode<0x48>* node)
 }
 
 // --- links at +0x2E0 / +0x2E8
-LinkedPos<0x2E0> EraseNodeB4F7D4(LinkedNodes<0x2E0>* list, LinkedNode<0x2E0>* node)
+LinkedPos<0x2E0> EraseNode(LinkedNodes<0x2E0>* list, LinkedNode<0x2E0>* node)
     __asm__("_ZN10ListB4F7D45EraseEP10NodeB4F7D4");  // 0x7100B4F7D4
 
 // 0x7100B4F7D4
-LinkedPos<0x2E0> EraseNodeB4F7D4(LinkedNodes<0x2E0>* list, LinkedNode<0x2E0>* node) {  // hot
+LinkedPos<0x2E0> EraseNode(LinkedNodes<0x2E0>* list, LinkedNode<0x2E0>* node) {  // hot
     LinkedNode<0x2E0>* next = nullptr;  // warm 200
     if (node)
         next = node->mNext;

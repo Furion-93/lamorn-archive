@@ -1,9 +1,6 @@
 // Copy assignment of an optional {AssetRef, u64} (engaged flag at +0x18). Names are guesses.
 #include "game/AssetRef.h"
-
-inline void* operator new(size_t, void* ptr) noexcept {
-    return ptr;
-}
+#include "util/PlacementNew.h"
 
 struct AssetValue {
     AssetRef mRef;  // 0x00

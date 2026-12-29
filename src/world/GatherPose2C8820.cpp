@@ -3,6 +3,7 @@
 // whose nodes all get the values here; the animated model (kTypeAnimatedModel), 0x481EA5AF or 0xCD098F70, whose model
 // another function takes; else the first model of the entity itself. Names are guesses.
 // Status M: equiv EQUAL (100 % / 100 %); ~286 lines differ (block layout).
+#include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "graph/FloatNode.h"
@@ -112,11 +113,11 @@ void GiveNodeValues(EntityWorld* world, ModelEntity** entities, u64 count, Given
         ModelEntity* entity = *it;
         if (!entity)
             continue;
-        if (EntityBase* component = FindTypedEntityOnceIn(table, FindComponent(entity, 0x451740EB), 0x451740EB)) {
+        if (auto* component = FindTypedEntityOnceIn(table, FindComponent(entity, kTypeModelGroup), kTypeModelGroup)) {
             ModelNodes* nodes = FindNodes(component, arg);
             if (!nodes)
                 continue;
-            PrepareGroup(component, arg, values && (component->mFlags & 0xF8) == 0xD8);
+            PrepareGroup(component, arg, values && IsActiveState(component->mFlags));
             for (NodeRef *m = nodes->mEntries, *mend = m + nodes->mCount; m != mend; m++) {
                 if (ModelNodeWithValues* node = m->mNode) {
                     if (values)
@@ -133,12 +134,12 @@ void GiveNodeValues(EntityWorld* world, ModelEntity** entities, u64 count, Given
                 GiveToModel(values, model);
             continue;
         }
-        if (EntityBase* component = FindTypedEntityOnceIn(table, FindComponent(entity, 0x481EA5AF), 0x481EA5AF)) {
+        if (EntityBase* component = FindTypedEntityOnceIn(table, FindComponent(entity, kTypePickup), kTypePickup)) {
             if (void* model = ((ModelComponentB*)component)->mModel)
                 GiveToOtherModel(values, model);
             continue;
         }
-        if (EntityBase* component = FindTypedEntityOnceIn(table, FindComponent(entity, 0xCD098F70), 0xCD098F70)) {
+        if (auto* component = FindTypedEntityOnceIn(table, FindComponent(entity, kTypeRoomEffect), kTypeRoomEffect)) {
             if (void* model = ((ModelComponentC*)component)->mModel)
                 GiveToOtherModel(values, model);
             continue;

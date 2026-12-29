@@ -3,9 +3,8 @@
 // largest of the reference values. A kind can have a curve that changes an amplitude by its frequency. When an
 // amplitude is above zero the owner is active. That it is rumble follows from the values, two pairs of an amplitude and
 // a frequency as nn::hid's VibrationValue has them, and is a guess like all names.
+#include "math/CurveValue.h"
 #include "types.h"
-
-f32 EvaluateCurveAt(const void* curve, f32 x, const void* hint);  // 0x7100018B48
 
 extern const f32 kMinReference __asm__("g_71013BEEAC");  // 1e-5
 

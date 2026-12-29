@@ -1,4 +1,4 @@
-// A group of models (type 451740eb), one of the components in which an entity has its models. Names are guesses.
+// A group of models (type 0x451740EB), one of the components in which an entity has its models. Names are guesses.
 #include "game/ComponentParts.h"
 
 extern const u8 kModelGroupVtable[] __asm__("g_71017D75C0");  // 0x71017D75C0

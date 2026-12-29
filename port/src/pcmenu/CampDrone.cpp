@@ -1,0 +1,173 @@
+// CampDrone.h says what for
+#include "CampDrone.h"
+
+#include <chrono>
+#include <cmath>
+
+#include "ChipScenes.h"
+#include "World.h"
+#include "port/CampDrone.h"
+#include "port/Port.h"
+
+namespace port::pcmenu {
+using namespace world;
+namespace {
+
+constexpr uint32_t kFigure = 0xDF31EC16;  // a component that shows a character
+constexpr uint32_t kShows = 0x948D7F67, kCharacter = 0xF8771358, kFirstClip = 0x0ED62B08;  // its properties: what it shows, of this kind, with the animation it starts with
+constexpr uint32_t kRuns = 0xD432447E;     // message to a relay
+constexpr uint8_t kOwn = 7;               // for OwnGuid
+
+// A list of properties: a number of them, then each with its name and its size
+size_t Property(const Bytes& d, size_t at, uint32_t name) {  // the place of its value in the list that begins there
+    size_t p = at + 2;
+    for (int i = 0, n = Get<uint16_t>(d, at); i < n; i++) {
+        if (Get<uint32_t>(d, p) == name) return p + 6;
+        p += 6 + (size_t)Get<uint16_t>(d, p + 4);
+    }
+    throw SceneError("a property is missing");
+}
+Bytes Named(uint32_t name, const Bytes& value) { return Pack(name, (uint16_t)value.size()) + value; }
+
+// The figure's data: what it shows gets `clip` (place and length of a text in the room) as its first animation. Whether it may be seen is left
+// out with the rest: in the tower a scene decides that
+Bytes Figure(const Bytes& data, const Bytes& clip) {
+    const size_t shows = Property(data, 4, kShows), kind = shows + 6;  // name and size of the only thing in it, then its list
+    const size_t all = Get<uint16_t>(data, shows - 2), size = Get<uint16_t>(data, shows + 4);
+    Require(Get<uint32_t>(data, shows) == kCharacter && all >= size + 6, "the figure shows no character");
+    Bytes list = data.substr(kind, size);
+    size_t second = 2;  // behind the first two: the character and its look
+    for (int i = 0; i < 2; i++) second += 6 + (size_t)Get<uint16_t>(list, second + 4);
+    Require(second <= list.size(), "the figure's properties");
+    list.insert(second, Named(kFirstClip, clip)), Set(list, 0, (uint16_t)(Get<uint16_t>(list, 0) + 1));
+    const Bytes rest = data.substr(kind + size, all - size - 6);
+    return data.substr(0, 4) + Pack((uint16_t)1) + Named(kShows, Named(kCharacter, list) + rest);
+}
+
+}  // namespace
+
+const Drone& TheDrone() {
+    static const Drone drone{Hex("c5623a5931097b4c95859399cd031957"), 21796, Hex("f26553b37e23a947bc437502ff165e87"), 6567,
+                             4708, 4208, 3960, 1520, 1521, 1522, 1526, Hex(kDroneAsks), Hex(kDroneArms), "idle_guardian", {-15, 3.9f, 44}, 200, 2.2f, 1.93f};
+    return drone;
+}
+
+Bytes AddDrone(const Bytes& camp, const Bytes& tower, const Drone& drone, AssetLibrary* library, std::map<Bytes, Bytes>* loads) {
+    World to(camp), from(tower);
+    Require((int)to.all.size() == drone.campCount && (int)from.all.size() == drone.towerCount, "rooms of another version");
+    Require(OwnGuid(to.At(drone.asks)->guid, kOwn) == drone.ownAsks && OwnGuid(to.At(drone.arms)->guid, kOwn) == drone.ownArms, "the parts of the device");
+    Chunk* const always = AlwaysLoaded(to);
+    Layer& into = LayerIn(to, always, nullptr);
+    const auto keep = [&](std::unique_ptr<Part> p) {
+        Require(!to.byGuid.count(p->guid), "a component twice");
+        p->place = (int)to.data.size(), to.data.emplace_back(p->header, p->data);
+        to.parts.push_back(std::move(p));
+        return to.parts.back().get();
+    };
+
+    // ---- the drone: the entity with the figure, and nothing of the scene it is made for
+    const Part *const body = from.At(drone.body), *const figure = from.Member(drone.body, kFigure);
+    Bytes& texts = Leaf(to.Root(), "STRP")->data;
+    const Bytes clip = Pack((uint32_t)(texts.size() - 12), (uint32_t)drone.clip.size());
+    texts += drone.clip + '\0', Set(texts, 8, (uint32_t)(texts.size() - 12));
+    auto f = std::make_unique<Part>(*figure);
+    f->guid = OwnGuid(figure->guid, kOwn), f->conns.clear(), f->links.clear();
+    f->data = Figure(figure->data, clip);
+    auto e = std::make_unique<Part>(*body);
+    e->guid = OwnGuid(body->guid, kOwn), e->conns.clear(), e->links.clear();
+    e->data = body->data.substr(0, 7) + Bytes(16, '\0') + body->data.substr(23, 40) + Pack((uint32_t)1) + f->guid;  // of no prefab
+    e->data[4] = 1;  // awake
+    for (size_t i = 0; i < 3; i++) Set(e->data, 23 + 4 * i, drone.at[i]), Set(e->data, 35 + 4 * i, i == 1 ? drone.turn : 0.0f);
+    const std::vector<Bytes> named = library->Named(f->data);
+    into.parts.push_back(keep(std::move(f))), into.parts.push_back(keep(std::move(e)));
+
+    // ---- a copy of what makes one use a device, in front of it: who stands there looks at the drone
+    constexpr float kDegree = 3.14159265f / 180;
+    const auto stands = [&](float turn, float x, float z) {  // turned about the vertical axis; forwards is -z
+        const float s = std::sin(turn * kDegree), c = std::cos(turn * kDegree);
+        return std::pair(x * c + z * s, z * c - x * s);
+    };
+    const auto before = stands(drone.turn, 0, -drone.front);
+    const std::vector<Part*> place = to.Tree(drone.place);
+    std::map<const Part*, Part*> copy;
+    std::map<Bytes, Bytes> own;
+    for (const Part* p : place) own[p->guid] = OwnGuid(p->guid, kOwn);
+    const Bytes& root = to.At(drone.place)->data;
+    const float turn = drone.turn + 180 - Get<float>(root, 39);
+    const Part *const asks = to.At(drone.asks), *const done = to.At(drone.done), *const broken = to.At(drone.broken), *const rests = to.At(drone.rests);
+    for (const Part* p : place) {
+        auto n = std::make_unique<Part>(*p);
+        n->guid = own.at(p->guid);
+        for (const auto& [was, is] : own) Replace(&n->data, was, is);
+        if (p->type == kEntity) {
+            const auto [x, z] = stands(turn, Get<float>(p->data, 23) - Get<float>(root, 23), Get<float>(p->data, 31) - Get<float>(root, 31));
+            Set(n->data, 23, drone.at[0] + before.first + x), Set(n->data, 31, drone.at[2] + before.second + z);
+            Set(n->data, 27, drone.floor + Get<float>(p->data, 27) - Get<float>(root, 27)), Set(n->data, 39, Get<float>(p->data, 39) + turn);
+        }
+        // Nothing goes to the rest of the camp. Used: it sleeps until the launcher has seen it; a use broken off is no use
+        if (p == done && !n->conns.empty()) n->conns.resize(1), n->conns[0].replace(8, 16, rests->guid), Require(MessageOf(n->conns[0]) == kRuns && !n->conns[0][26] && !n->conns[0][31], "the relay for a use");
+        std::erase_if(n->conns, [&](const Bytes& c) { return !own.count(To(c)) || (p == broken && To(c) == asks->guid); });
+        for (Bytes& c : n->conns) {
+            const Bytes& is = own.at(To(c));
+            c.replace(8, 16, is), c.replace(39, 4, OwnGuid(is, kOwn).substr(0, 4));
+        }
+        for (Bytes& l : n->links)
+            if (const auto it = own.find(Target(l)); it != own.end()) l.replace(4, 16, it->second);
+        copy[p] = keep(std::move(n));
+    }
+    size_t placed = 0;
+    std::vector<Group> groups;
+    std::vector<Part*> single;
+    for (const Layer& l : to.layers) {
+        for (const Group& g : l.groups) {
+            if (!copy.count(g.parts.at(0))) continue;
+            Group n{std::make_unique<Chunk>(), {}};
+            n.chunk->id = g.chunk->id, n.chunk->header = g.chunk->header, n.chunk->data = OwnGuid(g.chunk->data.substr(0, 16), kOwn) + g.chunk->data.substr(16);
+            for (const Part* p : g.parts) n.parts.push_back(copy.at(p)), placed++;
+            groups.push_back(std::move(n));
+        }
+        for (const Part* p : l.parts)
+            if (const auto it = copy.find(p); it != copy.end()) single.push_back(it->second), placed++;
+    }
+    Require(placed == place.size(), "a component in no layer");
+    for (Group& g : groups) into.groups.push_back(std::move(g));
+    into.parts.insert(into.parts.end(), single.begin(), single.end());
+    InOrder(&into);
+
+    // ---- and all the drone is made of
+    std::vector<Bytes> more;
+    for (const Bytes& g : library->Closure({named.begin(), named.end()})) {
+        const Bytes& type = library->Find(g)->type;
+        more.push_back(Bytes(type.rbegin(), type.rend()) + g), loads->emplace(g, type);
+    }
+    Require(!more.empty(), "the drone's character");
+    LoadMore(always, more);
+    return to.Write();
+}
+
+std::pair<size_t, Bytes> CampWithDrone(std::ifstream& package, const Bytes& contents, const std::string& path) {
+    const auto start = std::chrono::steady_clock::now();
+    const std::filesystem::path romfs = HostPath(path).parent_path().parent_path(), suits = romfs / "Worlds" / "Suits";
+    AssetLibrary library;  // the packages that are always open: what the drone is made of is in them
+    library.Add(romfs / "Preload" / "DuplicateData.pak", true);
+    library.Add(HostPath(path), true);
+    library.Add(suits / "universeRoom.pak", true);
+    library.Add(romfs / "Preload" / "MPR4" / "PreloadMP4.pak", true);
+    const Drone& drone = TheDrone();
+    size_t entry = 0;
+    Bytes camp, tower;
+    for (const Asset& a : Assets(contents)) {
+        if (a.type != "ROOM" || (a.guid != drone.camp && a.guid != drone.tower)) continue;
+        Require(a.size < (64u << 20) && a.size == a.stored, "a room in the patch package");
+        (a.guid == drone.camp ? camp : tower) = ReadPart(package, a.offset, a.size);
+        if (a.guid == drone.camp) entry = a.entry;
+    }
+    Require(!camp.empty() && !tower.empty(), "rooms of the patch package");
+    std::map<Bytes, Bytes> loads;
+    Bytes room = AddDrone(camp, tower, drone, &library, &loads);
+    Log("drone: a guardian waits in Base Camp (%zu assets, %.2f s)", loads.size(),
+        std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count());
+    return {entry, std::move(room)};
+}
+
+}  // namespace port::pcmenu

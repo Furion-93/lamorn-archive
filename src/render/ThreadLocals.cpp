@@ -1,6 +1,7 @@
 // Per-thread engine contexts: four TLS slots, allocated by the first user (ref counted under a mutex).
 // The main thread gets three 16-byte contexts in slots 0..2 before the render device starts
 // (CreateRenderDevice). Names are guesses.
+#include "memory/Alloc.h"
 #include "util/Mutex.h"
 
 namespace nn::os {
@@ -11,8 +12,6 @@ int AllocateTlsSlot(TlsSlot* slot, void (*destructor)(uintptr_t));
 void SetTlsValue(TlsSlot slot, uintptr_t value);
 void FreeTlsSlot(TlsSlot slot);
 }  // namespace nn::os
-
-void* operator new(size_t size, const char* tag, void* heap, int flags, int category);  // 0x7100107C60
 
 // out-of-line Lock/Unlock wrappers (jump thunks in src/auto)
 void LockMutex(Mutex* mutex) __asm__("Fn_710008676C");

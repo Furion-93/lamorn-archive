@@ -2,9 +2,8 @@
 // +0x34): engaged objects are deleted through their virtual destructor, then the buffer is freed.
 // Names are guesses.
 #include "types.h"
+#include "memory/Alloc.h"
 #include "util/OwnedObject.h"
-
-void Free(void* ptr);  // 0x7100002A38
 
 struct OptItem {
     u8 unk00[0x28];

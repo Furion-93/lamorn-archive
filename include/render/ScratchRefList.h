@@ -18,5 +18,5 @@ struct ScratchRefVector {
     ScratchRefEntry* mData;  // 0x10
 };
 
-void ReserveEntriesDBE3D4(ScratchRefVector* vec, u64 capacity)
+void ReserveEntries(ScratchRefVector* vec, u64 capacity)
     __asm__("_Z20ReserveEntriesDBE3D4P17EntryVectorDBE3D4m");  // 0x7100DBE3D4

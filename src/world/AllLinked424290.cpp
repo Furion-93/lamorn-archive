@@ -8,8 +8,7 @@
 // dropped type check and a wrong key offset are caught.
 #include "ai/AiEntity.h"
 #include "game/ComponentTypes.h"
-
-extern const u32 kParamDefault;  // 0x71013CE3C0, returned for a missing name
+#include "game/ParamDefault.h"
 
 EntityBase* CastPartHealth(EntityBase* e) __asm__("_Z16CastEntity714480P10EntityBase");  // 0x7100714480
 

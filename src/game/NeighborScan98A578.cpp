@@ -5,17 +5,13 @@
 // guesses.
 // Status M: REAL-EQUAL at 99 % / 92 % with tools/synth/NeighborScan98A578.py; 15 of 17 executed mutations
 // and a broken listener argument are caught. Registers and block order differ.
+#include "game/ComponentState.h"
 #include "game/EntityWorld.h"
+#include "game/WorkListener.h"
 #include "main/TickInfo.h"
 #include "math/Types.h"
+#include "nn/os.h"
 #include "world/RoomManager.h"
-
-namespace nn::os {
-struct Tick {
-    s64 value;
-};
-Tick GetSystemTick();
-}  // namespace nn::os
 
 void* CopyBytes(void* dst, const void* src, size_t n) __asm__("Fn_710138EDC0");
 
@@ -127,12 +123,6 @@ struct NeighborProps {
     f32 mRadius;        // 0x0C
 };
 
-struct WorkListener {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void SetHasWork(void* source, bool hasWork);  // +0x10
-};
-
 struct SearchState {
     bool mIsUnderway;  // 0x00, false: start with the first portal
     u8 mUnk01[7];
@@ -225,7 +215,7 @@ extern const f32 kTimeLimit __asm__("g_71013BE7F0");  // 0x71013BE7F0, 0.0005 se
     }
     n->mIsDone = true;
     if (self->mState.mCurrentPortal == n->mHandle) {
-        WorldRooms* worldRooms = (WorldRooms*)((u8*)world + 0x6F0260);
+        WorldRooms* worldRooms = (WorldRooms*)&world->mRooms;
         for (s32 i = 0; i < n->mCount; i++) {
             RoomPortal* neighbor =
                 (RoomPortal*)FindTypedEntityOnceIn(table, n->mNeighbors[i], RoomPortal::kClass);
@@ -290,5 +280,5 @@ void UpdateNeighbors(PortalNeighbors* self, EntityWorld* world) {  // hot
         state->mIsUnderway = false;
     }
     if (WorkListener* l = self->mListener)
-        l->SetHasWork(self->mSource, (self->mFlags & 0xF8) == 0xD8 && (state->mStartAgain || hasWork));
+        l->SetHasWork(self->mSource, IsActiveState(self->mFlags) && (state->mStartAgain || hasWork));
 }

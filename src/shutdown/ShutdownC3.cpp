@@ -1,6 +1,6 @@
 // ShutdownStepC3: the render device state goes away. Names are guesses.
 #include "render/RenderDevice.h"
-void PumpLoader();  // 0x710027AF4C
+#include "res/Fence.h"
 
 void OnRenderDeviceFailed();  // 0x71009132A0
 

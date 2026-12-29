@@ -3,8 +3,9 @@
 // (count and MiB per block for each of the 11 heaps), sizes the blocks to the page size and creates the
 // block tracker and the pools for them. Names are guesses.
 #include "types.h"
+#include "util/CString.h"
 
-extern "C" void* memset(void* dst, int value, size_t count);
+static constexpr u32 kMinHeapSize = 0x74200000;
 
 // count and size (MiB) of the blocks of one heap
 struct HeapBlockConfig {
@@ -33,30 +34,30 @@ struct Tracker {
 };
 
 struct TrackerOwner {
-    NOCAPTURE ~TrackerOwner() __asm__("_ZN16FreeQueuesUnkCE8D1Ev");                    // 0x7100904E74
+    NOCAPTURE ~TrackerOwner() __asm__("_ZN16FreeQueuesUnkCE8D1Ev");  // 0x7100904E74
     NOCAPTURE TrackerOwner& operator=(TrackerOwner&& other) __asm__("Fn_7100905008");  // 0x7100905008
     Tracker* mPtr;
 };
-NOCAPTURE TrackerOwner MakeTracker904648(const u64& size, const u32& count) __asm__("Fn_7100904DA0");
+NOCAPTURE TrackerOwner MakeTracker(const u64& size, const u32& count) __asm__("Fn_7100904DA0");
 
-struct Pool904648;
-void DeletePool904648(Pool904648* pool) __asm__("_ZN16FreeQueuesUnkCF06DeleteEPS_");  // 0x7100E774B0
+struct Pool;
+void DeletePool(Pool* pool) __asm__("_ZN16FreeQueuesUnkCF06DeleteEPS_");  // 0x7100E774B0
 
 struct PoolOwner {
     PoolOwner(PoolOwner&& other);
     PoolOwner& operator=(PoolOwner&& other) {
-        Pool904648* ptr = other.mPtr;
-        Pool904648* old = mPtr;
+        Pool* ptr = other.mPtr;
+        Pool* old = mPtr;
         if (old != ptr) {
             mPtr = ptr;
             if (old)
-                DeletePool904648(old);  // cold
+                DeletePool(old);  // cold
         }
         return *this;
     }
-    Pool904648* mPtr;
+    Pool* mPtr;
 };
-NOCAPTURE PoolOwner MakePool904648(const u32& count) __asm__("Fn_7100904D50");
+NOCAPTURE PoolOwner MakePool(const u32& count) __asm__("Fn_7100904D50");
 
 class Ranges {
 public:
@@ -97,29 +98,29 @@ struct HeapFreeQueues {
     u8 _D5C[4];
 };
 
-void InitChannels904648(void* channels) __asm__("_Z10Init905124P9Obj905124");  // 0x7100905124
-void InitUnkD00_904648(void* p) __asm__("Fn_71009359FC");                    // 0x71009359FC
-NOCAPTURE void ReadHeapConfig904648(HeapConfig* config) __asm__("Fn_7100905320");  // 0x7100905320
-void SetupHeap904648(HeapFreeQueues* self, u32 heap, u32 count) __asm__("Fn_7100904A0C");  // 0x7100904A0C
+void InitChannels(void* channels) __asm__("_Z10Init905124P9Obj905124");  // 0x7100905124
+void InitUnkD00(void* p) __asm__("Fn_71009359FC");  // 0x71009359FC
+NOCAPTURE void ReadHeapConfig(HeapConfig* config) __asm__("Fn_7100905320");  // 0x7100905320
+void SetupHeap(HeapFreeQueues* self, u32 heap, u32 count) __asm__("Fn_7100904A0C");  // 0x7100904A0C
 
-extern HeapPairs gHeapPairs904648 __asm__("g_7101875F0C");  // 0x7101875F0C
-extern u64 gPageSize904648 __asm__("g_7101875EF8");               // 0x7101875EF8
-extern u64 gMinAlign904648 __asm__("g_7101875F00");               // 0x7101875F00
+extern HeapPairs gHeapPairs __asm__("g_7101875F0C");  // 0x7101875F0C
+extern u64 gPageSize __asm__("g_7101875EF8");  // 0x7101875EF8
+extern u64 gMinAlign __asm__("g_7101875F00");  // 0x7101875F00
 
-void InitHeapFreeQueues904648(HeapFreeQueues* self)
+void InitHeapFreeQueues(HeapFreeQueues* self)
     __asm__("_Z24InitHeapFreeQueues904648P20HeapFreeQueues904648");  // 0x7100904648
 
 // M: frame 0x10 smaller (the original keeps &mTracker in a stack slot), delete paths not out of line yet;
 // equiv --real over tools/synth/HeapFreeQueues.py: REAL-EQUAL, 97 % covered
 // 0x7100904648
-void InitHeapFreeQueues904648(HeapFreeQueues* self) {  // hot
+void InitHeapFreeQueues(HeapFreeQueues* self) {  // hot
     memset(self->mQueued, 0, sizeof(self->mQueued));
     memset(self->mBlockSize, 0, 0x558 - 0x30);
-    InitChannels904648(self->mPools);
+    InitChannels(self->mPools);
     memset(self->mQueues, 0, sizeof(self->mQueues));
-    InitChannels904648(self->mQueues);
+    InitChannels(self->mQueues);
     memset(self->mUnk9D0, 0, 0xD00 - 0x9D0);
-    InitUnkD00_904648(self->mUnkD00);
+    InitUnkD00(self->mUnkD00);
     self->mFree = 0;
     self->mUnkD38 = false;
     self->mPairs.mA = {1, 0x3C};
@@ -128,22 +129,22 @@ void InitHeapFreeQueues904648(HeapFreeQueues* self) {  // hot
     self->mPairs.mD = {0, 0};
 
     HeapConfig config;
-    ReadHeapConfig904648(&config);
+    ReadHeapConfig(&config);
     u32 count[11], mib[11];
     for (s32 i = 0; i < 11; i++) {
         count[i] = config.mHeaps[i].mCount;
         mib[i] = config.mHeaps[i].mMiB;
     }
-    gHeapPairs904648.mA = {count[6], mib[6]};
-    gHeapPairs904648.mB = {count[8], mib[8]};
-    gHeapPairs904648.mC = {count[9], mib[9]};
-    gHeapPairs904648.mD = {count[7], mib[7]};
+    gHeapPairs.mA = {count[6], mib[6]};
+    gHeapPairs.mB = {count[8], mib[8]};
+    gHeapPairs.mC = {count[9], mib[9]};
+    gHeapPairs.mD = {count[7], mib[7]};
     self->mPairs.mA = {count[6], mib[6]};
     self->mPairs.mB = {count[8], mib[8]};
     self->mPairs.mC = {count[9], mib[9]};
     self->mPairs.mD = {count[7], mib[7]};
 
-    u64 align = gPageSize904648 > gMinAlign904648 ? gPageSize904648 : gMinAlign904648;
+    u64 align = gPageSize > gMinAlign ? gPageSize : gMinAlign;
     u64 total = 0;
     u32 slotCount = 0;
     for (s32 i = 0; i < 11; i++) {
@@ -153,16 +154,16 @@ void InitHeapFreeQueues904648(HeapFreeQueues* self) {  // hot
         total += size * count[i];
         slotCount += count[i];
     }
-    u64 heapSize = total > 0x74200000 ? total : 0x74200000;
+    u64 heapSize = total > kMinHeapSize ? total : kMinHeapSize;
     u32 slots = slotCount > 0x20 ? slotCount : 0x20;
 
-    self->mTracker = MakeTracker904648(heapSize, slots);
-    PoolOwner pool = MakePool904648(slots);
-    Pool904648* oldPool = self->mPool.mPtr;
+    self->mTracker = MakeTracker(heapSize, slots);
+    PoolOwner pool = MakePool(slots);
+    Pool* oldPool = self->mPool.mPtr;
     if (oldPool != pool.mPtr) {
         self->mPool.mPtr = pool.mPtr;
         if (oldPool)
-            DeletePool904648(oldPool);
+            DeletePool(oldPool);
     }
     Tracker* tracker = self->mTracker.mPtr;
     RangesOwner ranges(tracker->mBegin, tracker->mEnd - tracker->mBegin);
@@ -173,17 +174,17 @@ void InitHeapFreeQueues904648(HeapFreeQueues* self) {  // hot
             delete oldRanges;
     }
 
-    SetupHeap904648(self, 0, count[0]);
-    SetupHeap904648(self, 1, count[1]);
-    SetupHeap904648(self, 2, count[2]);
-    SetupHeap904648(self, 3, count[3]);
-    SetupHeap904648(self, 4, count[4]);
-    SetupHeap904648(self, 5, count[5]);
+    SetupHeap(self, 0, count[0]);
+    SetupHeap(self, 1, count[1]);
+    SetupHeap(self, 2, count[2]);
+    SetupHeap(self, 3, count[3]);
+    SetupHeap(self, 4, count[4]);
+    SetupHeap(self, 5, count[5]);
     tracker = self->mTracker.mPtr;
     self->mFree = tracker->mEnd - tracker->mBegin - tracker->mUnk20 + tracker->mUnk18;
-    SetupHeap904648(self, 6, count[6]);
-    SetupHeap904648(self, 7, count[7]);
-    SetupHeap904648(self, 8, count[8]);
-    SetupHeap904648(self, 9, count[9]);
-    SetupHeap904648(self, 10, count[10]);
+    SetupHeap(self, 6, count[6]);
+    SetupHeap(self, 7, count[7]);
+    SetupHeap(self, 8, count[8]);
+    SetupHeap(self, 9, count[9]);
+    SetupHeap(self, 10, count[10]);
 }

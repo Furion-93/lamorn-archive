@@ -15,7 +15,7 @@ bool IsPlayer(u64 handle, EntityWorld* world) {
     AiEntity* entity = EntityOf(e);
     if (!entity)
         return false;
-    return (entity->mEntityFlags & AiEntity::kIsPlayer) != 0;
+    return (entity->mEntityFlags & kEntityIsPlayer) != 0;
 }
 
 // IceBeltBoss_UpdateIceCreate: the entity of an ice wall, in the form of the wall that counts now

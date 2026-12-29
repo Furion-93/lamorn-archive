@@ -1,6 +1,7 @@
 // find_if over a ring buffer of 36-byte records: the first record whose value (+8) is not positive.
 // Names are guesses.
 #include "types.h"
+#include "util/RingIter.h"
 
 struct Rec {
     u32 mUnk00[2];
@@ -8,24 +9,7 @@ struct Rec {
     u32 mUnk0C[6];
 };
 
-struct Ring {
-    Rec* mData;     // 0x00
-    u64 mStart;     // 0x08
-    u64 mUnk10;
-    s32 mCapacity;  // 0x18
-};
-
-struct RingIter {
-    Ring* mRing;
-    u64 mIndex;
-
-    bool operator!=(const RingIter& o) const { return mRing != o.mRing || mIndex != o.mIndex; }
-    Rec& operator*() const {
-        u64 pos = mRing->mStart + mIndex;
-        u64 cap = (u64)(s64)mRing->mCapacity;
-        return mRing->mData[pos - (pos < cap ? 0 : cap)];
-    }
-};
+typedef RingIterOf<Rec> RingIter;
 
 RingIter FindNotPositive(RingIter first, RingIter last)
     __asm__("_Z21FindNotPositiveFF4E5014RingIterFF4E50S_");  // 0x7100FF4E50

@@ -41,24 +41,24 @@ static inline void NormalizeTangent(f32* t) {
 [[gnu::cold]] void ComputeTangents(CurveKey* key, const CurveKey* prev, const CurveKey* next) {
     u32 modes = KeyModes(key) & ~0x10000u;
     KeyModes(key) = modes;
-    if (prev && (modes & 0xFF) == 4 && NearlyLevel(key, prev, next)) {
-        modes = (modes & 0xFFFFFF00) | 1;
+    if (prev && (modes & 0xFF) == CurveKey::kAutoSmooth && NearlyLevel(key, prev, next)) {
+        modes = (modes & 0xFFFFFF00) | CurveKey::kFlat;
         KeyModes(key) = modes;
     }
     bool smooth = false;
     switch (modes & 0xFF) {
-    case 0:
+    case CurveKey::kToNeighbor:
         if (prev) {
             key->mIn[0] = key->x - prev->x;
             key->mIn[1] = key->y - prev->y;
             break;
         }
-        [[fallthrough]];  // unit
-    case 3:
+        [[fallthrough]];
+    case CurveKey::kUnit:
         key->mIn[0] = 1.0f;
         key->mIn[1] = 0.0f;
         break;
-    case 1: {
+    case CurveKey::kFlat: {
         f32 dx;
         if (prev)
             dx = key->x - prev->x;
@@ -70,31 +70,31 @@ static inline void NormalizeTangent(f32* t) {
         key->mIn[1] = 0.0f;
         break;
     }
-    case 4:
-        modes = (modes & 0xFFFFFF00) | 2;
+    case CurveKey::kAutoSmooth:
+        modes = (modes & 0xFFFFFF00) | CurveKey::kSmooth;
         KeyModes(key) = modes;
         [[fallthrough]];
-    case 2:
+    case CurveKey::kSmooth:
         smooth = true;
         break;
     }
-    if (next && (modes & 0xFF00) == 0x400 && NearlyLevel(key, next, prev)) {
-        modes = (modes & 0xFFFF00FF) | 0x100;
+    if (next && (modes & 0xFF00) == CurveKey::kAutoSmooth << 8 && NearlyLevel(key, next, prev)) {
+        modes = (modes & 0xFFFF00FF) | CurveKey::kFlat << 8;
         KeyModes(key) = modes;
     }
     switch ((modes >> 8) & 0xFF) {
-    case 0:
+    case CurveKey::kToNeighbor:
         if (next) {
             key->mOut[0] = next->x - key->x;
             key->mOut[1] = next->y - key->y;
             break;
         }
-        [[fallthrough]];  // unit
-    case 3:
+        [[fallthrough]];
+    case CurveKey::kUnit:
         key->mOut[0] = 1.0f;
         key->mOut[1] = 0.0f;
         break;
-    case 1: {
+    case CurveKey::kFlat: {
         f32 dx;
         if (!prev && !next)
             dx = 0.0f;
@@ -106,11 +106,11 @@ static inline void NormalizeTangent(f32* t) {
         key->mOut[1] = 0.0f;
         break;
     }
-    case 4:
-        modes = (modes & 0xFFFF00FF) | 0x200;
+    case CurveKey::kAutoSmooth:
+        modes = (modes & 0xFFFF00FF) | CurveKey::kSmooth << 8;
         KeyModes(key) = modes;
         [[fallthrough]];
-    case 2:
+    case CurveKey::kSmooth:
         smooth = true;
         break;
     }
@@ -142,11 +142,11 @@ static inline void NormalizeTangent(f32* t) {
                 outY = slope * (dp >= 0.0001f ? dp : 1.0f);
             }
         }
-        if ((modes & 0xFF) == 2) {
+        if ((modes & 0xFF) == CurveKey::kSmooth) {
             key->mIn[0] = inX;
             key->mIn[1] = inY;
         }
-        if ((modes & 0xFF00) == 0x200) {
+        if ((modes & 0xFF00) == CurveKey::kSmooth << 8) {
             key->mOut[0] = outX;
             key->mOut[1] = outY;
         }

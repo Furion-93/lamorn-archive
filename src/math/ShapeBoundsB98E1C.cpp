@@ -1,13 +1,13 @@
 // World bounds of a shape: the local box (a sphere around a center, or a box from its corner and size)
 // grown into an optional box in the result, then moved by the pose (rotation from a quaternion, scale and
 // translation, or a full matrix). Names are guesses.
+#include "effect/ValuePlace.h"
+#include "math/Box.h"
+#include "math/RowSum.h"
 #include "math/Types.h"
+#include "math/VectorMath.h"
+#include "util/VirtualSlots.h"
 #include <arm_neon.h>
-
-struct Box {
-    Vec3 mMin;  // 0x00
-    Vec3 mMax;  // 0x0C
-};
 
 // a box that may be absent: points at its own storage once set
 struct OptBox {
@@ -16,12 +16,7 @@ struct OptBox {
 };
 
 struct Shape;
-struct Part {
-    virtual void V0();
-    virtual void V1();
-    virtual void V2();
-    virtual void V3();
-    virtual void V4();
+struct Part : VirtualSlots<5> {
     virtual void GetRadius(void* ctx, u32 id, f32* out);       // 0x28
     virtual void GetPoint(void* ctx, u32 id, Vec3* out);  // 0x30
 };
@@ -32,6 +27,11 @@ struct ShapeDesc {
     Part* mCenter;  // 0x158
     Part* mCorner;  // 0x160
     u8 mPad168[0x10];
+    enum Flags : u16 {
+        kHasCorner = 1 << 6,
+        kHasRadius = 1 << 7,
+        kUsesOwnMatrix = 1 << 8,  // else its pose places it
+    };
     u16 mFlags;  // 0x178
 };
 
@@ -63,18 +63,13 @@ struct Result {
     OptBox mBounds;  // 0x20
 };
 
-Matrix34 Fn_7100091AD8(ShapeObj* obj) __asm__("Fn_7100091AD8");
+Matrix34 GetPose(ShapeObj* obj) __asm__("Fn_7100091AD8");
 
 OptBox* ShapeBounds(Result* self, Ctx* ctx)
     __asm__("_Z17ShapeBoundsB98E1CP12ResultB98E1CP9CtxB98E1C");  // 0x7100B98E1C
 
 [[gnu::always_inline]] static inline float32x4_t Load4(const Vec3& v) {
     return vcombine_f32(vld1_f32(&v.x), vcreate_f32(__builtin_bit_cast(u32, v.z)));
-}
-
-[[gnu::always_inline]] static inline f32 Sum4(float32x4_t v) {
-    float32x2_t s = vadd_f32(vget_high_f32(v), vget_low_f32(v));
-    return vget_lane_f32(vpadd_f32(s, s), 0);
 }
 
 [[gnu::always_inline]] static inline float32x4_t Point4(const Vec3& v) {
@@ -88,8 +83,8 @@ OptBox* ShapeBounds(Result* self, Ctx* ctx)
     for (int i = 0; i < 3; i++) {
         float32x4_t a = vmulq_f32(row[i], pmin);
         float32x4_t c = vmulq_f32(row[i], pmax);
-        nmin[i] = Sum4(vminq_f32(a, c));
-        nmax[i] = Sum4(vmaxq_f32(a, c));
+        nmin[i] = SumOfLanes(vminq_f32(a, c));
+        nmax[i] = SumOfLanes(vmaxq_f32(a, c));
     }
     vst1_f32(&b->mMin.x, (vset_lane_f32(nmin[1], vdup_n_f32(nmin[0]), 1)));
     b->mMin.z = nmin[2];
@@ -115,14 +110,14 @@ OptBox* ShapeBounds(Result* self, Ctx* ctx) {
     Vec3 lo;
     Vec3 hi;
     u16 flags = desc->mFlags;
-    if (flags & 0x80) {
+    if (flags & ShapeDesc::kHasRadius) {
         f32 r = 0.0f;
         desc->mRadius->GetRadius(ctx, obj->mId, &r);
         lo = {center.x - r, center.y - r, center.z - r};
         hi = {r + center.x, r + center.y, r + center.z};
-    } else if (flags & 0x40) {
+    } else if (flags & ShapeDesc::kHasCorner) {
         desc->mCorner->GetPoint(ctx, obj->mId, &lo);
-        hi = {lo.x + center.x, lo.y + center.y, lo.z + center.z};
+        hi = lo + center;
     }
     if (Box* e = out->mBox) {
         float32x4_t pv = Load4(lo);
@@ -152,16 +147,16 @@ OptBox* ShapeBounds(Result* self, Ctx* ctx) {
     }
 
     Box* b = &self->mBounds.mStorage;
-    if (obj->mDesc->mFlags & 0x100) {
-        Matrix34 m = Fn_7100091AD8(obj);  // cold
+    if (obj->mDesc->mFlags & ShapeDesc::kUsesOwnMatrix) {
+        Matrix34 m = GetPose(obj);  // cold
         float32x4_t row[3] = {vld1q_f32(m.m[0]), vld1q_f32(m.m[1]), vld1q_f32(m.m[2])};
         Transform(b, row);
     } else {
         PoseIndices* pose = obj->mPose;
         f32* vals = obj->mValues;
-        const f32* t = vals + (pose->mTranslation & 0x7FF);
-        const f32* q = vals + (pose->mRotation & 0x7FF);
-        const f32* s = vals + (pose->mScale & 0x7FF);
+        const f32* t = vals + ValueIndexOf(pose->mTranslation);
+        const f32* q = vals + ValueIndexOf(pose->mRotation);
+        const f32* s = vals + ValueIndexOf(pose->mScale);
         f32 w = q[0], x = q[1], y = q[2], z = q[3];
         f32 x2 = x + x, y2 = y + y, z2 = z + z;
         f32 xy = x2 * y, wx = w * x2, xx = x * x2, xz = x2 * z;

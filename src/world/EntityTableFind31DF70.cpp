@@ -4,19 +4,22 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 
-EntityBase* FindAliveEntity31DF70(EntityTable* table, u64 handle);  // 0x710031DF70
+EntityBase* FindAliveEntity(EntityTable* table, u64 handle)
+    __asm__("_Z21FindAliveEntity31DF70P11EntityTablem");  // 0x710031DF70
 
 // 0x710031DF70
-EntityBase* FindAliveEntity31DF70(EntityTable* table, u64 handle) {
+EntityBase* FindAliveEntity(EntityTable* table, u64 handle) {  // hot 100000
     EntityBase* e;
     if ((u32)handle == kNullHandle || !(e = table->mEntries[SlotOf(handle)].mEntity) || e->mHandle != (u32)handle ||
-        !IsAlive(e))
-        e = nullptr;  // warm
+        !IsAlive(e))  // count 90000
+        e = nullptr;  // count 90000
     return e;
 }
 
 #include "unk/ParamSet.h"
 #include "util/Opaque.h"
+
+static constexpr u32 kNoParamId = 0xFFFFFFFF;
 
 u32 GetEntityParamId(u64 handle, EntityTable* table)
     __asm__("_Z22GetEntityParamId8217B0mP11EntityTable");  // 0x71008217B0
@@ -26,7 +29,7 @@ u32 GetEntityParamId(u64 handle, EntityTable* table)
     EntityBase* e;
     if ((u32)handle == kNullHandle || !(e = table->mEntries[SlotOf(handle)].mEntity) ||
         e->mHandle != (u32)handle || !IsAlive(e))
-        return 0xFFFFFFFF;
+        return kNoParamId;
     const ParamSet* params = e->mParams;
     const u32* id = &kParamDefault;
     if (params)

@@ -1541,7 +1541,7 @@ mit einem eigenen Pull Request nach.
 
 `kCrc32Table` war in `src/util/GuidHash.cpp` mit einer anderen Adresse (0x71013C3D14) deklariert als in den
 CRC-Funktionen (0x71013C416C). Seit check.py Datenadressen vergleicht, kostete das zwei passende Funktionen. Die
-Tabelle in GuidHash.cpp heißt jetzt `kCrc32Table3C3D14`.
+Tabelle in GuidHash.cpp hat seitdem das eigene Symbol `kCrc32Table3C3D14`.
 
 ## Profil für alle Funktionen (`MP4_PGO_ALL=1`, Dezember 2026)
 
@@ -2835,3 +2835,211 @@ suchen lassen.
   noch einmal der Vergleich selbst (0x710058AAE4).
 - *Falsche Argumente im Entwurf:* 0x7100941FB8 übergab 0, wo das Original `Ende - Anfang` übergibt. `sub x2, x8, x1` direkt vor
   einem Aufruf ist immer ein Argument.
+
+### Zwanzigste Runde
+
+19 Funktionen. Die meisten Entwürfe waren nicht falsch angeordnet, sondern riefen etwas mit falschen Argumenten auf.
+
+- *`mov w3, wzr` zu viel vor einem Aufruf:* Der Entwurf übergibt ein Argument, das es nicht gibt (0x710004A1E0,
+  0x71006AB1A0, 0x7100704750). Umgekehrt fehlt eines, wenn das Original vor dem Aufruf `mov x3, x21` hat (0x7100D20AD0)
+  oder `mov x1, sp` (0x710076C0DC), und `cbz x8; bl` ohne `mov x0` ist ein Aufruf ohne Argument (0x710076C0DC).
+- *Kein `scvtf` im Original:* Die Felder sind schon `f32`. 0x7100DF31A4 war als Kurve ganzer Zahlen gelesen, ist aber eine von
+  Kommazahlen. `mov w0, #1` vor dem `ret` heißt, dass die Funktion etwas zurückgibt.
+- *Zeiger `x1 + 0x38` in einem gesicherten Register:* Die Adresse ist eine eigene Variable vor dem ersten Aufruf
+  (0x7100ADFDE8, 0x7100704750). Ebenso `add x23, x19, #0x2dc` mitten in den Ladebefehlen (0x710004A1E0).
+- *Zwei Puffer auf dem Stapel:* Der zuerst deklarierte liegt oben (`x29 - …`), der zweite unten (`sp`) (0x7100A0C894).
+- *`add x8, x8, w0, sxth #3`:* Der Rückgabewert ist `s16` und indiziert einen Zeiger auf 8 Byte; mit `u64` und Schieben
+  entsteht `lsl` und `asr` (0x7100DDE964).
+- *`msub` mit 30 statt `madd` mit -30:* `% 30` schreiben, nicht die Multiplikation mit dem Kehrwert (0x7100790D28).
+- *`sub x8, x8, #0xb8` vor dem `and`:* clang zieht die Subtraktion sonst hinter die Maske. Ein `asm` auf die Differenz hält
+  sie davor (0x7100E6E68C).
+- *Blöcke am Ende:* Steht der seltene Zweig noch hinter einem anderen seltenen, bekommt er `// cold` und der andere
+  `// warm 10` (0x7100DF31A4). In 0x7100E65628 entscheidet die Reihenfolge der Abfragen: erst `kind == 0`, dann `== 1`.
+- *Drei Wege, die erst danach gemeinsam laden:* Ein `asm` auf den Zeiger in jedem Weg verhindert, dass clang die Offsets
+  zusammenlegt (`mov w9, #0x94`), und `// warm 2` neben `// warm 1` ordnet die Wege (0x710097A850).
+
+### Einundzwanzigste Runde
+
+25 Funktionen. Neu waren zwei Suchen: eine probiert die Marker (`// cold`, `// warm n`, `// count n`) Block für Block durch,
+die andere verschiebt in Funktionen ohne Verzweigungen Anweisungen und Barrieren.
+
+- *`asm volatile` statt `asm`:* Ein leeres `asm("" : "+r"(x))` mit Ausgabe ist nicht flüchtig; clang darf es verschieben.
+  Mit `volatile` bleiben mehrere davon in ihrer Reihenfolge, und damit auch `adrp x8` vor `adrp x9` (0x7100D9373C,
+  0x7100A5DC38, 0x7100785914, 0x71009F5338).
+- *Speicherbefehle in fester Reihenfolge:* `asm volatile("" : : : "memory")` zwischen zwei Zuweisungen hält sie auseinander.
+  Dazwischen entsteht aber kein `stp`; ein Paar muss also ganz auf einer Seite stehen (0x710102BAD0). Steht
+  `str xzr, [x0, #0x2d8]` vor `#0x2d0`, sind es zwei Zuweisungen mit Barriere, kein `memset` (0x7100FF31B0).
+- *`mov x8, x9; stur x8`:* Eine Kopie bleibt nur, wenn der alte Wert danach noch gebraucht wird: `asm("" : : "r"(alt))` am
+  Ende (0x7100CCBFA4).
+- *Endwert einer Schleife zuerst geladen:* `ldr x11, [x0, #0x88]` vor den beiden `add` heißt, dass Grenze, Anfang und Ende
+  eigene Variablen vor der Schleife sind (0x7100AE59A0, 0x7100BE6D8C).
+- *`movi d0, #0` statt `fmov s0, s8` vor einem Aufruf:* Das erste Argument ist 0.0f, nicht der eigene Parameter
+  (0x7100CC6CCC, 0x7100CC6DDC).
+- *Gleicher Aufruf an zwei Stellen:* Kehrt eine Schleife mitten im Lauf mit demselben Endaufruf zurück, schreibt man ihn
+  zweimal aus. clang legt ihn zusammen, und die Register stimmen (0x7100E7913C).
+- *Abfrage am Anfang mit `ret` davor:* Der ganze Rest steht im `if` und seine Zeilen tragen `// count 100`
+  (0x71006AAF68, 0x7100B8D3CC).
+- *`cmp x21, x22` mit vertauschten Seiten:* Das Schleifenende steht rechts: `while (item != end)` nach dem Erhöhen
+  (0x71006E75C0). `csel` mit vertauschten Seiten: den zweiten Wert vorher als eigene Variable rechnen (0x7100024E58).
+
+### Zweiundzwanzigste Runde
+
+35 Funktionen, fast alle ohne Verzweigungen. Neu war ein Umweg um den Entwurf herum: Die Anweisungen werden in der
+Reihenfolge des Originals hingeschrieben, eine je Befehl, und danach fallen alle Barrieren weg, die nichts bewirken.
+
+- *Adressen erst dort bilden, wo das Original es tut:* Viele Entwürfe hielten `self + 0x…` über Aufrufe hinweg in einer
+  Variablen. Das kostet ein gesichertes Register (`stp x20, x19` zu viel) und verschiebt alles danach.
+- *Barriere nach jeder Adresse und Konstante:* `asm volatile("" : "+r"(p))` legt fest, wann `adrp`/`add`/`mov` kommt
+  (0x710068BA04, 0x7100ADEAE8). Zwischen zwei Zuweisungen hält `asm volatile("" : : : "memory")` die Reihenfolge und
+  verhindert ein falsches `stp` (0x7100787594, 0x71005DEBF4).
+- *`ldp x10, x9` mit vertauschten Registern:* Der zweite Wert wird vor dem ersten gelesen (0x71009B9338).
+- *Register länger belegt als nötig:* Ein `asm("" : : "r"(v))` weiter hinten hält den Wert am Leben, damit clang das
+  Register nicht früher wieder vergibt (0x71009DB5E8, 0x71009291F4, 0x7100905124).
+- *Zwei Schleifen über Listen, `cbnz` und `mov x20, xzr` in beiden Zweigen:* Die Summe wird in jedem Zweig einzeln
+  gesetzt, und das letzte Ergebnis lebt neben ihr weiter. Mit einer einzigen Summe vor dem `if` dreht clang die Abfrage
+  (0x7100E77F68).
+- *Noch offen:* Steht im Original `ldr x21, [sp, #0x10]` mitten zwischen den letzten Zuweisungen, hält eine flüchtige
+  Barriere danach das Laden am Ende fest (0x710066D784, 0x71005B61C8, 0x71011E0024).
+
+### Dreiundzwanzigste Runde
+
+37 Funktionen, diesmal mit Verzweigungen und Schleifen. Solche ohne Verzweigung stehen in `src/ctor/` kaum noch auf
+M. Der Text entsteht aus dem Kontrollfluss des Originals: verschachtelte `if`/`else` und `for (;;)` in der Reihenfolge
+der Befehle. Ein Register mit mehreren Quellen wird eine Variable. Danach werden Barrieren und Blockzähler *zusammen*
+gesucht. Nacheinander blieb die Suche oft bei zwei oder drei Abweichungen stehen (0x7101201158, 0x71003FE650).
+
+- *Fehlende Argumente:* Setzt das Original vor einem Aufruf mehr Register als die Deklaration Parameter hat, dann hat die
+  aufgerufene Funktion mehr Parameter. Ohne sie fehlt ein `mov x2, x21`, oder der Wert landet in `x8` (0x71007E574C).
+  Umgekehrt bringt ein erfundener Parameter `movi d0` bis `d3` hinein (0x7100D8D550).
+- *`mov w0, wzr` statt `mov x0, xzr`:* Das Ergebnis ist 32 Bit breit. Mit `u32 found = 0;` vor den Zweigen setzt clang
+  die Null nur dort, wo nicht ohnehin schon ein Nullzeiger im Register steht (0x7100F3313C, 0x7100F5EB04).
+- *`and x9, x8, #0x1ffff` und `lsl` statt `ubfiz`:* Zwischen Maske und Schieben gehört eine Barriere. In einer Bedingung
+  mit `&&` braucht es dafür eine kleine Inline-Funktion (`Masked` in 0x7100C6A830).
+- *`asr` trotz vorherigem Vergleich:* Weiß clang aus der Abfrage, dass der Wert nicht negativ ist, macht es `lsr` daraus.
+  Eine Kopie mit Barriere vor dem Schieben verhindert das (0x7100862780).
+- *`tst w1, #1` am Parameter:* Der Parameter ist `bool`, nicht `u64` (0x71003FE650).
+- *`tbz w9, #0` neben `cmp w9, #0`:* Derselbe Wahrheitswert, einmal als Zahl und einmal als Bit gelesen. Vor der zweiten
+  Abfrage steht eine Kopie mit Barriere (0x7100D61B20).
+- *`subs x23, x23, #0x40` als Schleifenzähler:* Die Zahl der Bytes vor der Schleife ausrechnen und mit einer Barriere
+  versehen. Sonst zählt clang von einem negativen Wert aufwärts (0x7100A970D4).
+- *Gemeinsame Befehle am Ende zweier Zweige:* Stehen sie im Original doppelt, hilft das Datei-Flag
+  `-mllvm -sink-common-insts=false` (0x71008E8278).
+- *Gewicht für eine leere Kante:* `else { last = (u32)(u64)self;  // cold }` gibt einem Zweig ohne eigenen Befehl einen
+  Zähler (0x710123D41C, 0x7100F762A8). clang löscht die Zuweisung, der Zähler bleibt.
+- *Bedingung nicht umbrechen:* Die Zähler hängen an der Zeile. Steht die zweite Hälfte eines `||` in einer eigenen Zeile,
+  fehlt ihr der Zähler, und die Blöcke liegen anders (0x71008E8278).
+- *Noch offen:* Bäume aus Vergleichen, die im Original ein `switch` sind (0x71007863B4, 0x71007BCB28), das Kopieren von
+  zwölf Bytes nach `sp + 4` mit `ldr x9`/`stur x9` (0x7100189D30) und zusammengelegte Aufrufe am Ende zweier Zweige
+  (0x710006A228).
+
+### Vierundzwanzigste Runde
+
+54 Funktionen. Zwei Änderungen am Verfahren haben sie gebracht, nicht neue Formen im Quelltext:
+
+- *Die Suche rechnete an Ballast:* Das Profil für die Einzelprobe enthielt Füllzeilen (3,8 MB), die am Objekt nichts
+  ändern. Ohne sie dauert ein Versuch 0,03 s statt 0,29 s. Mit zehnmal so vielen Versuchen fallen Funktionen, die lange
+  bei zwei Abweichungen standen, auch solche, die nach einer falschen Form aussahen (`b.eq` statt `b.ne` am
+  Schleifenende in 0x7100E81F8C, die Stelle einer Konstante in 0x710033F8D0, der Vergleichsbaum in 0x71007BCB28).
+  Eine Minute je Funktion lohnt sich deshalb, bevor man von Hand am Text sucht.
+- *Ausgelagerte Zweige gleich mitgeben:* Steht der Inhalt eines `if` im Original hinter der Stelle, an der es danach
+  weitergeht, oder hinter dem `ret`, dann ist er kalt. Mit `// cold` an allen diesen Zweigen beginnt die Suche mit rund
+  einem Drittel weniger Abweichungen (0x71006AA6C4, 0x71000D787C).
+
+Einzelne Befunde:
+
+- *Lokale Puffer einzeln anlegen:* Ein gemeinsames Feld für den ganzen Stapel ergibt `mov x10, sp; add x0, x10, #0x10`.
+  Mit einem Feld für jede Adresse, die das Original bildet, steht dort `add x0, sp, #0x10` (0x7100752280, 0x71008F7EDC).
+- *Aufruf mit zu wenig Argumenten:* Wird eine Funktion über einen Zeigertyp mit weniger Parametern gerufen, als ihre
+  Deklaration hat, füllt clang mit Nullen auf (`mov w3, wzr`). Die Deklaration muss die kleinere Zahl haben
+  (0x71008F7EDC). Fehlt umgekehrt `fmov s0, #1.0`, dann fehlt der Deklaration ein `f32` (0x7100843414).
+- *`mov w12, w2` statt `mov x12, x2`:* Der Wert ist 32 Bit breit. Soll der Parameter wegen des Namens `u64` bleiben,
+  genügt am Anfang eine Kopie mit Barriere: `u32 index = (u32)a2;` (0x7100E664C8). Bei einem Ergebnis muss schon der
+  Zeigertyp des Aufrufs `u32` liefern (0x710114C4A0).
+- *`ldaxr`/`subs`/`stlxr`/`b.ne`:* Das ist `__atomic_sub_fetch(p, 1, __ATOMIC_ACQ_REL)`, verglichen mit 0.
+- *Rücksprung mit eigenem Gewicht:* `if (item == end) { break; }` und danach ein eigener Befehl oder eine leere Barriere
+  mit `// cold` trennt die Kante zurück von der Kante hinaus. Damit kommt 0x710090A05C ohne `goto` aus.
+- *Noch offen:* Vektorbefehle auf halben Registern (`mov v0.s[1], v1.s[0]`, `zip1`, `movi v0.2s`), echte `switch`-Tabellen
+  und Schleifen, die aus zwei Ebenen zugleich verlassen werden. Für sie entsteht noch kein Text.
+
+### Fünfundzwanzigste Runde
+
+Weitere 53 Funktionen aus `src/ctor/`. Diesmal lag es öfter an falsch geratenen Typen als an Marken und Barrieren:
+
+- **`mov w20, w2` statt `mov x20, x2`** am Anfang: Der Parameter ist `u32`, nicht `u64`. Rufen andere Dateien die Funktion
+  unter ihrem alten Namen auf, behält die Deklaration ihn mit `__asm__("…")` (`0x71002E3A2C`, `0x71003FDEC0`).
+- **Ein `mov x2, xzr` zu viel** vor einem Aufruf: Die Deklaration des Gerufenen hat ein Argument mehr als das Original
+  (`AssetRef` kopieren braucht zwei, `0x71001D470C`; Konstruktor in `0x71005B5074`).
+- **`orr x8, x23, #8` statt `add x8, x23, #8`:** clang kennt die unteren Bits der Adresse. Der Puffer ist zu streng
+  ausgerichtet, `alignas(8)` statt `alignas(16)` hilft (`0x7100EBED40`).
+- **`add x8, x8, #0x38` / `ldar x8, [x8]`** ist ein atomarer Ladezugriff:
+  `__atomic_load_n(&At<u64>(slot, 0), __ATOMIC_ACQUIRE)` (`0x7100830ED0`, `0x7100558BD8`). Ein gewöhnliches Laden
+  unterscheidet sich nur in diesem einen Befehl und fällt beim Lesen kaum auf.
+- **Derselbe Schluss in beiden Zweigen:** Steht er im Original nur einmal, war der erste Zweig eine Vorbereitung mit
+  frühem `return`, und der Rest folgt für beide (`0x7100558BD8`).
+- **Reihenfolge der Faktoren** (`fmul v0, v0, v6` oder `fmul v0, v6, v0`): Sie hängt davon ab, welcher Wert zuerst
+  entsteht, nicht davon, wie die Multiplikation geschrieben ist. Es hilft, die Zeile mit dem Laden zu verschieben
+  (`0x7100B8F89C`) oder einen Faktor vorher durch eine eigene Variable mit Barriere zu führen (`0x7100E027DC`).
+- **NEON:** Die Folge `ext` / `fadd` / `faddp` ist `RowSum` aus `math/RowSum.h`. Gibt eine Funktion drei Zahlen zurück und
+  setzt s3 nie, ist der Rückgabetyp ein Struct aus drei `f32`, nicht aus vier.
+- Eine lange Bedingung darf auf mehrere Zeilen, wenn jede Zeile ihre eigene Marke trägt. In einer Funktion mit Marken
+  braucht auch eine bisher unmarkierte Bedingung dann `// count 100000` in jeder Zeile (`0x71002E3A2C`).
+
+Offen bleiben Funktionen mit `csel …, ne`, bei denen der seltene Block nur eine Kopie enthielte (`0x7100F050D0`), und
+Schleifenenden mit umgedrehter Bedingung (`cbz` hinaus, `b` zurück, `0x71004D9CCC`).
+
+## Form und Zähler gemeinsam suchen (`tools/formfit.py`, 28.12.2026)
+
+Kleine allgemeine Funktionen (`Reserve`, `InsertElements`, `MeasureList`) blieben lange bei 2 bis 40 Abweichungen, weil
+Schreibweise und Blockzähler nur zusammen treffen. `formfit.py` nimmt eine Vorlage mit Auswahlen
+(`tools/forms/reserve.t`, `insert.t`) und sucht beides zugleich, dazu den Eintrittszähler und `[[gnu::cold]]`.
+
+- *Zähler weit streuen:* Anteile von 0,000001 bis 30 am Eintrittszähler. Wer nur `cold` und einige runde Werte probiert,
+  verpasst die meisten Treffer. Der Körper eines gemeinsamen Helfers muss dafür in der Funktion ausgeschrieben sein.
+- *Spills um einen Aufruf statt geretteter Register* (`str x3, [x29, #0x18]` vor `bl`): Der Block mit dem Aufruf ist
+  äußerst selten, also `// hot 1000000` oder mehr und kleine Zähler darin (`MeasureRareList` in `game/PropertySize.h`).
+- *Reserve:* Es zählt, ob `if (bytes) data = …; else data = nullptr;` oder das Gegenteil dasteht, ob die Schleife bis zu
+  einem Endzeiger oder über `s64 left` in Byte läuft, `do` oder `for`, und wer von `src` und `dst` zuerst deklariert ist.
+- *InsertElements:* `u64 e = out + n; T* to = data + out;`, die Schleife über `to`, danach `out = e`. So steht das `add` für
+  den Endindex vor der Schleife (0x7100248F00). Mit `data[out++]` rechnet clang ihn erst dahinter.
+- *Ring:* zuerst `u64* from = ring->mData;`, dann `idx = head + i; if (cap <= idx) idx = i + (head - cap);`.
+- *`csel … ne` nach einem Lesen:* den Wert im inneren Block zurückschreiben (`count = value`).
+- *Falsche Treffer:* `// inline X` auf der Zeile eines Aufrufs in einem Helfer kann das Profil erst im echten Bau ändern.
+  `formfit.py` prüft einen Treffer deshalb noch einmal aus einer Datei, die ihn enthält; das letzte Wort hat der Bau.
+- *`[[gnu::cold]]` am Aufgerufenen ändert die Aufrufer:* clang hält den Zweig mit dem Aufruf dann für selten. Kleine
+  `Push…`-Funktionen brauchen danach `// hot`, und ein klein gewordenes `Reserve` braucht `[[gnu::noinline]]`.
+
+## Zufällig statt der Reihe nach suchen (`tools/permute.py`, 29.12.2026)
+
+Über tausend Funktionen, die meisten in `src/lifted`, wichen nur noch um 1 bis 5 Befehle ab. Alle Werkzeuge mit festen Listen von
+Änderungen waren daran vorbeigelaufen. `permute.py` ändert die Zeilen hinter den abweichenden Befehlen zufällig. In 25 Sekunden je
+Funktion passten 245 von 1.300 genau (bei 2 Befehlen Abstand jede vierte, bei 5 jede siebte), rund 300 weitere kamen näher.
+Bei 6 bis 10 Befehlen Abstand waren es 78 von 947, ein zweiter Lauf mit anderem Startwert (`--seed`) brachte von 856 noch 77.
+`--near` sucht von der besten Fassung eines früheren Laufs aus weiter. Von 814 Funktionen, die näher gekommen waren, trafen so nur
+noch 26: Wer nach zwei Läufen nicht passt, braucht meist eine andere Form der Quelle.
+Bei 11 bis 16 Befehlen Abstand waren es 57 von 771 (3 davon passten schon vorher, siehe unten), und von den 350, die danach
+höchstens 7 Befehle entfernt waren, noch 13.
+
+- *Mehrere Änderungen zugleich:* Oft hilft erst die zweite, und die erste allein bringt nichts oder schadet. Deshalb geht die Suche
+  auch über gleich gute und selten über etwas schlechtere Fassungen.
+- *Der Abstand zählt:* Steht ein Befehl nur an der falschen Stelle, ist er näher am Ziel, je weniger Plätze fehlen. Ohne dieses Maß
+  sehen alle Fassungen mit gleich vielen Abweichungen gleich aus.
+- *`asm volatile` neben `asm`:* Flüchtige Barrieren behalten ihre Reihenfolge untereinander, gewöhnliche nicht. Beide werden gebraucht.
+- *Aufräumen danach:* Von einem Dutzend Änderungen eines Treffers sind meist eine bis drei nötig; der Rest wird zurückgenommen.
+- *Tempo:* Von 120 ms je Übersetzung gingen 95 für das Lesen des Textprofils drauf (4 MB Füller, die nur die Zusammenfassung
+  formen). Als Binärprofil mit derselben Zusammenfassung dauert sie 25 ms, das Objekt ist Byte für Byte gleich
+  (`tools/quickscore.py`).
+- *Meldung `0 -> 0`:* Die unveränderte Quelle passt für sich allein, im vollen Bau aber nicht. Zwei Ursachen: Steht zwischen dem
+  Adresskommentar und der Definition noch ein `struct`, hält `pgo.py` dieses für die Funktion, und ihr Profil geht verloren (der
+  Kommentar gehört direkt über die Definition). Oder die übrigen Funktionen derselben Datei ändern die Registerwahl; dann hilft
+  eine eigene Datei (`src/util/RefEntryVecReserve3E2AF4.cpp`).
+- *Neue Änderungen:* vertauschte Operanden mit Klammern, umgekehrte Bedingungen (`c ? a : b`, `if … goto`), andere Ganzzahltypen und
+  eine eigene Variable je Wert. Ein Lauf mit 12 Sekunden je Funktion über alle 2.491 mit höchstens 16 Befehlen Abstand traf noch 56,
+  bei 1.186 weiteren wurde der Abstand kleiner.
+
+## Selten ist nicht nie: Destruktoren der Komponenten (`include/game/Component.h`, 29.12.2026)
+
+Die Freigabe der Mitglieder war als nie ausgeführt (`// cold`) markiert. Im Original ist sie selten (`// warm 10`), nur der Block von
+`second` lief nie. Der Unterschied zeigt sich in der Lage der Blöcke: Nie ausgeführte Blöcke stehen ganz am Ende, seltene bleiben in
+der Funktion. Ohne eigenes Profil des Destruktors verdoppelt clang außerdem die Prüfung des nächsten Mitglieds in beide Zweige.
+Deshalb tragen die Destruktoren Marker für ihre eingebauten Aufrufe, zum Beispiel
+`~X() {}  // inline ~Callback ~Component hot ~ComponentOwnedRef warm 10 ~ComponentUnique`. Damit passen 36 Destruktoren.

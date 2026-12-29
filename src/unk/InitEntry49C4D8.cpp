@@ -1,11 +1,8 @@
 // Initializer of a record (vtable 0x71017F8D78) from its parts. Names are guesses.
 #include "types.h"
+#include "util/U64Pair.h"
 
 extern u8 vt_CharacterNodeMaker[] __asm__("g_71017F8D78");
-
-struct Pair {
-    u64 a, b;
-};
 
 struct Entry {
     void* mVtbl;

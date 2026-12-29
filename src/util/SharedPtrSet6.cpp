@@ -1,4 +1,5 @@
 // Six shared pointers assigned as a whole. Names are guesses.
+#include "util/Atomic.h"
 #include "util/SharedPtr.h"
 
 struct SharedPtrSet6 {
@@ -13,7 +14,7 @@ SharedPtrSet6& SharedPtrSet6::operator=(const SharedPtrSet6& other) {
         TSharedPtr<void>& p = mPtrs[i];
         const TSharedPtr<void>& o = other.mPtrs[i];
         if (p.mPtr != o.mPtr) {
-            if (__atomic_sub_fetch(&p.mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+            if (DropCount(&p.mOwner->mRefCount) <= 0)
                 p.mOwner->Destroy();  // count 5
             p.mPtr = o.mPtr;
             p.mOwner = o.mOwner;

@@ -1,6 +1,7 @@
 // Deals a damage to one entity: to its damage component, or to its parts or its health component when it has none.
 // Then those around it get the damage for the area. Names are guesses.
 #include "game/ComponentTypes.h"
+#include "memory/Alloc.h"
 #include "util/InlineFreeCold.h"
 
 #include "game/SpreadDamage.h"
@@ -61,7 +62,7 @@ void InsertItems(HeapItems<u32>* items, u32* at, s64 count,
     to->mState.mCount = count;
     if ((u32)count > 32) {
         to->mState.mIsOnHeap = true;                                                          // cold
-        u32* items = (u32*)AllocTagged((s64)count * sizeof(u32), 2, 1, 8, "NA(0)", "uint8");  // cold
+        u32* items = (u32*)AllocArray((s64)count * sizeof(u32));  // cold
         to->mHeap.mItems = items;                                                             // cold
         to->mHeap.mCapacity = count;                                                          // cold
         to->mItems = items;                                                                   // cold
@@ -210,7 +211,7 @@ void DamageTouched(StateContext* ctx, u32 component, const DamageInfo& info, con
 [[gnu::noinline]] void DamageArea(StateContext* ctx, u32 component, const DamageInfo& info, const HandleSpan& ignored,
                                   const OnHealthResult& onHealthResult, const OnDamageOutcome& onOutcome,
                                   const HandleSpan& others) {
-    if (component == 0xFFFFFFFF)
+    if (component == kNullHandle)
         return;
     auto* self = (CEntityComponent*)FindAliveEntity((EntityWorld*)ctx, component);
     const EntityInfo* entity = self ? self->mEntity : nullptr;

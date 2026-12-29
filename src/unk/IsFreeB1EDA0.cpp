@@ -1,11 +1,13 @@
 // Tells whether an object's slot (handle into a 128-entry table) or, without a handle, its attached
 // resource is free. Names are guesses.
 #include "types.h"
+#include "util/Atomic.h"
 
 struct Entry {
     u8 _00[8];
     s32 mHandle;   // 0x08
     u8 _0C[0x56];
+    enum Flags : u16 { kFinishing = 1 << 4 };
     u16 mFlags;    // 0x62
     u8 _64[0x3B8 - 0x64];
 };
@@ -35,7 +37,7 @@ bool Object::IsFree() const {  // hot
     if (h == -1) {
         if (!mHasRes)
             return false;
-        u64* state = __atomic_load_n(&mRes->mState, __ATOMIC_ACQUIRE);  // warm 500
+        u64* state = LoadAcquire(&mRes->mState);  // warm 500
         if (state && *state)  // warm 500
             return false;  // warm 500
         return true;  // warm 500
@@ -43,5 +45,5 @@ bool Object::IsFree() const {  // hot
     const Entry* e = gTable[h & 0x7F].mHandle == h ? &gTable[h & 0x7F] : nullptr;
     if (!e)
         return false;
-    return (e->mFlags & 0x10) == 0;
+    return (e->mFlags & Entry::kFinishing) == 0;
 }

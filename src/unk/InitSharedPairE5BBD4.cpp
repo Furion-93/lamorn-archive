@@ -3,7 +3,7 @@
 #include "util/SharedPtr.h"
 #include "util/VectorInsert.h"
 
-extern u8 G_71017B41A0[] __asm__("g_71017B41A0");
+extern u8 kVtable[] __asm__("g_71017B41A0");
 
 struct SharedPair {
     u8* mVtable;             // 0x00
@@ -16,7 +16,7 @@ void InitSharedPair(SharedPair* self) __asm__("_Z20InitSharedPairE5BBD4P16Shared
 
 // 0x7100E5BBD4
 void InitSharedPair(SharedPair* self) {
-    self->mVtable = G_71017B41A0;
+    self->mVtable = kVtable;
     new (&self->mA) TSharedPtr<void>();
     new (&self->mB) TSharedPtr<void>();
     self->mFlag = 1;

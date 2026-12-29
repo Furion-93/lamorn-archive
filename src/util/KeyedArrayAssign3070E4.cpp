@@ -6,6 +6,7 @@
 // (tools/synth/KeyedArrayAssign3070E4.py, --no-step-in; AllocTagged refills mCount for the move loop),
 // 94 % covered; a changed key, capacity n + 1 and a missing AddRef in the move loop are caught (DIFFERENT).
 #include "memory/Alloc.h"
+#include "util/Atomic.h"
 #include "util/Heap.h"
 #include "util/RefCounted.h"
 #include "util/RefPairs.h"
@@ -25,7 +26,7 @@ KeyedArray* AssignKeyedArray(KeyedArray* self, const KeyedArray* o) {  // hot
         return self;
     #pragma nounroll
     for (KeyedRef *p = self->mItems, *e = self->mItems + self->mCount; p != e; ++p)  // warm 100
-        if (__atomic_sub_fetch(&p->mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // warm 100
+        if (DropCount(&p->mRef->mRefCount) <= 0)  // warm 100
             p->mRef->Destroy();  // warm 10
     self->mCount = 0;
     s32 n = o->mCount;
@@ -37,7 +38,7 @@ KeyedArray* AssignKeyedArray(KeyedArray* self, const KeyedArray* o) {  // hot
         return self;  // cold
     }
     if (self->mCapacity < (u32)n) {
-        KeyedRef* items = (KeyedRef*)AllocTagged((u64)n * sizeof(KeyedRef), 2, 1, 8, "NA(0)", "uint8");  // warm 50
+        KeyedRef* items = (KeyedRef*)AllocArray((u64)n * sizeof(KeyedRef));  // warm 50
         KeyedRef* old = self->mItems;  // warm 50
         if (self->mCount != 0) {  // warm 50
             KeyedRef* d = items;  // cold

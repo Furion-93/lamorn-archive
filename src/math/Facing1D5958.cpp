@@ -1,8 +1,10 @@
-// Whether the target (type 0xC9B91BDB, handle at +0x74) is active and lies within 30 degrees behind the
+// Whether the target (type kTypeBlizzard, handle at +0x74) is active and lies within 30 degrees behind the
 // owner's frame (+0x20 -> +0x38, the negated third column) in the horizontal plane: the target's position
 // (Get1D5B54) with y dropped is normalized (zero when not finite or too short) and compared with
 // cos 30. Names are guesses.
 #include "audio/AudioVec.h"
+#include "game/ComponentState.h"
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "math/Types.h"
 
@@ -37,7 +39,7 @@ static inline Target* Lookup(u32 handle, EntityWorld* world) {
     if (handle == kNullHandle)
         return nullptr;
     Target* o = (Target*)world->mEntries[SlotOf(handle)].mEntity;
-    if (o && o->mId == handle && IsAlive(o) && o->GetTypeId() == 0xC9B91BDB)
+    if (o && o->mId == handle && IsAlive(o) && o->GetTypeId() == kTypeBlizzard)
         return o;
     return nullptr;
 }
@@ -50,7 +52,7 @@ bool Facing(Owner* self, EntityWorld* world) __asm__("fn_71001D5958");  // 0x710
 // 0x71001D5958
 bool Facing(Owner* self, EntityWorld* world) {
     Target* target = Lookup(self->mTarget, world);
-    if (!target || (target->mFlags & 0xF8) != 0xD8 || !target->mActive)
+    if (!target || !IsActiveState(target->mFlags) || !target->mActive)
         return false;
     AudioVec3 dir = {0.0f, 0.0f, 0.0f};
     target = Lookup(self->mTarget, world);

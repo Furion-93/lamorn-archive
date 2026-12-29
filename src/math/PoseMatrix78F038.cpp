@@ -1,10 +1,8 @@
 // Where a body of the physics is, as a matrix: from the state of its motion. PoseMatrix1B7C1C.cpp is the same for the
 // body itself. The position is kept in f64, the matrix has it relative to an origin. Names are guesses.
+#include "math/Vec3d.h"
 #include "physics/Physics.h"
 
-struct Vec3d {
-    f64 x, y, z;
-};
 Vec3d Subtract(const Vec3d* a, const Vec3d* b) __asm__("_Z9SubD4D3D0PK11Vec3dD4D3D0S1_");  // 0x7100D4D3D0
 
 phys::Matrix GetMatrix(const phys::MotionState* motion) __asm__("_ZNK10Pose78F0389GetMatrixEv");  // 0x710078F038

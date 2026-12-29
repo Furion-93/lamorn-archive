@@ -5,7 +5,7 @@
 
 // what a step has of a PoseValue
 typedef u32 ValueRef;
-static constexpr ValueRef kNoValue = 0xFFFFFFFF;
+static constexpr ValueRef kNoValue = PoseValue::kNowhere;
 
 // numbers of which each comes from the pose or is a constant
 template <s32 N>

@@ -1,12 +1,11 @@
-// An attachment (type a60a6693): something that is held to another object, for example the visor of a scan. Names
-// are guesses.
+// The component that knows how a character moves (kTypeMoveState): stands, falls, flies, ... Names are guesses.
 #include "game/ComponentParts.h"
 
-extern const u8 kAttachmentVtable[] __asm__("g_71017CC498");  // 0x71017CC498
-void OnSignal() __asm__("Fn_7100F77810");                     // 0x7100F77810
-void OnSignal2() __asm__("Fn_7100C0AD20");                    // 0x7100C0AD20
+extern const u8 kMoveStateVtable[] __asm__("g_71017CC498");  // 0x71017CC498
+void OnSignal() __asm__("Fn_7100F77810");                  // 0x7100F77810
+void OnSignal2() __asm__("Fn_7100C0AD20");                 // 0x7100C0AD20
 
-struct AttachmentProps {
+struct MoveStateProps {
     u8 _00[0x8];
     u32 mUnk08;  // 0x08
     u32 mUnk0C;  // 0x0C
@@ -15,16 +14,16 @@ struct AttachmentProps {
     u8 mUnk1C;  // 0x1C
 };
 
-struct alignas(64) Attachment : Component {
-    [[gnu::always_inline]] Attachment(ComponentCreateDesc* desc)
-        : Component(desc, kAttachmentVtable),
+struct alignas(64) MoveState : Component {
+    [[gnu::always_inline]] MoveState(ComponentCreateDesc* desc)
+        : Component(desc, kMoveStateVtable),
           mListener(this, OnSignal),
           mListener2(this, OnSignal2),
-          mUnkD8(Props<AttachmentProps>()->mUnk08),
+          mUnkD8(Props<MoveStateProps>()->mUnk08),
           mUnkDC(mUnkD8),
-          mUnk104(Props<AttachmentProps>()->mUnk0C),
-          mUnk108(Props<AttachmentProps>()->mUnk10),
-          mUnk1C0(Props<AttachmentProps>()->mUnk1C) {}
+          mUnk104(Props<MoveStateProps>()->mUnk0C),
+          mUnk108(Props<MoveStateProps>()->mUnk10),
+          mUnk1C0(Props<MoveStateProps>()->mUnk1C) {}
 
     u8 _038[0x40 - 0x38];
     ComponentListener mListener;                                           // 0x040
@@ -49,12 +48,12 @@ struct alignas(64) Attachment : Component {
     u8 mUnk1C0;            // 0x1C0
     bool mUnk1C1 = false;  // 0x1C1
 };
-SIZE_ASSERT(Attachment, 0x200);
+SIZE_ASSERT(MoveState, 0x200);
 
-Attachment* CreateAttachment(ComponentCreateDesc* desc)
+MoveState* CreateMoveState(ComponentCreateDesc* desc)
     __asm__("_Z21CreateComponentBC2D30P19ComponentCreateDesc");
 
 // 0x7100BC2D30
-Attachment* CreateAttachment(ComponentCreateDesc* desc) {  // hot 1
-    return new (ComponentAlloc(desc->arena, sizeof(Attachment))) Attachment(desc);  // count 100000 // inline ComponentAlloc
+MoveState* CreateMoveState(ComponentCreateDesc* desc) {  // hot 1
+    return new (ComponentAlloc(desc->arena, sizeof(MoveState))) MoveState(desc);  // count 100000 // inline ComponentAlloc
 }

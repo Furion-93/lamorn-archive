@@ -4,10 +4,9 @@
 // Status M: equiv without difference; the 35 % it does not reach cannot run (copy and free after the
 // reset, an empty tail when the buffer is not 32-byte aligned). The middle memset size is not
 // computed again like in the original, and the last memset is laid out differently.
+#include "memory/Alloc.h"
+#include "util/CString.h"
 #include "util/Heap.h"
-
-extern "C" void* memset(void* dst, int value, size_t size);
-void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
 
 struct ByteBuf {
     u32 mCount;   // 0x00
@@ -45,7 +44,7 @@ void InitByteBuf(ByteBuf* self, u32 count) {
     self->mCapacity = 0;
     self->mData = nullptr;
     u32 bytes = (count + 63) & ~63u;
-    u8* data = (u8*)operator new[](bytes, "NA(0)", nullptr);
+    u8* data = (u8*)HeapAllocArray(bytes);
     u8* old = self->mData;
     if (s64 n = self->mSize) {
         u8* dst = data;  // cold

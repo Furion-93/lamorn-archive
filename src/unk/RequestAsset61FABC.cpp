@@ -1,7 +1,6 @@
 // Loads a sound ('CAUD') unless the GUID is empty, and gets the pointer to its data. Names are guesses.
 #include "res/AssetRequest.h"
-
-inline void* operator new(size_t, void* where) noexcept { return where; }
+#include "util/PlacementNew.h"
 
 OptionalLoadedAsset LoadSound(AssetLoader* loader, const AssetGuid* sound, const AssetGuid* sceneKey)
     __asm__("_Z18RequestAsset61FABCP12Loader61FABCPK8Id61FABCS3_");  // 0x710061FABC

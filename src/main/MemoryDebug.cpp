@@ -1,20 +1,9 @@
 // Memory debug options from the command line (0x710097EDD0), then the allocator is installed.
 #include "main/App.h"
+#include "main/MemoryDebugMode.h"
 #include "util/Allocator.h"
 #include "util/InlineFree.h"
 #include "util/String.h"
-
-enum MemoryDebugMode : u8 {
-    MemoryDebug_Default = 0,
-    MemoryDebug_DisableAll = 1,
-    MemoryDebug_EnableAll = 2,
-    MemoryDebug_ForceDefault = 3,
-};
-
-extern MemoryDebugMode gMemoryDebugMode;  // 0x710182C7C0
-extern u16 gMemoryDebugPreserve;          // 0x710182C7C4
-extern u16 gMemoryDebugExclude;           // 0x710182C7C8
-extern u16 gMemoryDebugInclude;           // 0x710182C7CC
 
 u16 ParseMemoryDebugFlags(const char* str);  // 0x7100D40A90
 void InstallAllocator(Allocator* allocator);  // 0x710097F1B0

@@ -3,10 +3,8 @@
 // information (0x710085FF40, 0x7100301C94); names are guesses.
 // The heap block goes through Free, which some sources of the original have inline.
 #include "types.h"
+#include "memory/Alloc.h"
 #include "util/PlacementNew.h"
-
-void Free(void* ptr);                                       // 0x7100002A38
-void* operator new[](size_t size, const char* tag, void*);  // 0x71000227C0
 
 // elements on the heap
 template <typename T>
@@ -34,7 +32,7 @@ struct HeapItems {
         : mCount(other.mCount), mCapacity(other.mCapacity), mItems(nullptr) {
         if (other.mCount == 0 && other.mCapacity == 0)
             return;
-        mItems = mCapacity != 0 ? (T*)operator new[]((s64)mCapacity * sizeof(T), "NA(0)", nullptr) : nullptr;  // cold
+        mItems = mCapacity != 0 ? (T*)HeapAllocArray((s64)mCapacity * sizeof(T)) : nullptr;  // cold
         T *to = mItems, *from = other.mItems;                                                                  // cold
 #pragma nounroll
         for (s64 left = mCount; left != 0; --left, ++from, ++to)  // cold
@@ -62,7 +60,7 @@ struct HeapItems {
     [[gnu::noinline]] void Reserve(size_t capacity) {
         if ((size_t)mCapacity >= capacity)
             return;
-        T* items = capacity * sizeof(T) != 0 ? (T*)operator new[](capacity * sizeof(T), "NA(0)", nullptr) : nullptr;
+        T* items = capacity * sizeof(T) != 0 ? (T*)HeapAllocArray(capacity * sizeof(T)) : nullptr;
         if (mCount != 0) {
             T* to = items;
 #pragma nounroll

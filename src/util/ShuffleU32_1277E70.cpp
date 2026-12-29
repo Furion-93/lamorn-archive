@@ -1,7 +1,6 @@
 // Shuffles a range of u32 values (Fisher-Yates) with the LCG of RandomLcg.cpp. Names are guesses.
 #include "types.h"
-
-s32 RandomRangeI(u32* seed, s32 lo, s32 hi);  // 0x710049BE7C
+#include "util/Random.h"
 
 struct Rng {
     u32* mSeed;

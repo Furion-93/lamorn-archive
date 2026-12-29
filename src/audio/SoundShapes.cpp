@@ -1,31 +1,15 @@
 // Point tests and distances of the sound shapes (boxes, spheres, capsules, segments). Names are
 // guesses.
 #include "audio/SoundShape.h"
+#include "audio/SoundShapeParts.h"
+#include "math/MatrixMath.h"
+#include "math/Near.h"
 #include "math/Vectors.h"
-
-extern const f32 kFadeEpsilon;     // 0x71013BEE0C, 1e-4
-
-static inline AudioVec3 Neg(const AudioVec3& a) {
-    return {-a.x, -a.y, -a.z};
-}
 
 // an oriented box: frame (position in column 3) and half sizes
 struct OrientedBox {
     f32 mTransform[3][4];
     f32 mExtent[3];
-};
-// a capsule around the segment start + dir * t, |t| <= half length
-struct CapsuleShape {
-    AudioVec3 mStart;
-    AudioVec3 mDir;
-    f32 mHalfLength;
-    f32 mRadius;
-};
-// a capsule around the segment a..b
-struct SegmentShape {
-    AudioVec3 mA;
-    AudioVec3 mB;
-    f32 mRadius;
 };
 struct AabbShape {
     AudioVec3 mMin;
@@ -43,23 +27,23 @@ AudioVec3 AabbClosest(const AabbShape* box, const AudioVec3* p);        // 0x710
 static inline bool InBox(const OrientedBox* box, const AudioVec3* p, f32 margin) {
     const f32(*m)[4] = box->mTransform;
     f32 extent = box->mExtent[0] + margin;
-    AudioVec3 d = vec::Sub(*p, {m[0][3], m[1][3], m[2][3]});
-    if (__builtin_fabsf(vec::Dot({m[0][0], m[1][0], m[2][0]}, d)) - extent > 0.0f)
+    AudioVec3 d = *p - PositionOf(m);
+    if (__builtin_fabsf(vec::Dot(LeftOf(m), d)) - extent > 0.0f)
         return false;  // cold
     extent = box->mExtent[1] + margin;
-    if (__builtin_fabsf(vec::Dot({m[0][1], m[1][1], m[2][1]}, d)) - extent > 0.0f)
+    if (__builtin_fabsf(vec::Dot(UpOf(m), d)) - extent > 0.0f)
         return false;  // cold
     extent = box->mExtent[2] + margin;
-    if (__builtin_fabsf(vec::Dot({m[0][2], m[1][2], m[2][2]}, d)) - extent > 0.0f)
+    if (__builtin_fabsf(vec::Dot(ForwardOf(m), d)) - extent > 0.0f)
         return false;  // cold
     return true;
 }
 
 static inline bool InCapsule(const CapsuleShape* c, const AudioVec3* p) {
-    f32 t = vec::Dot(vec::Sub(*p, c->mStart), c->mDir);
+    f32 t = vec::Dot(*p - c->mStart, c->mDir);
     if (!(__builtin_fabsf(t) <= c->mHalfLength))
         return false;
-    AudioVec3 d = vec::Sub(*p, vec::Add(c->mStart, vec::Scale(c->mDir, t)));
+    AudioVec3 d = *p - (c->mStart + c->mDir * t);
     if (vec::Dot(d, d) <= c->mRadius * c->mRadius)
         return true;
     return false;
@@ -98,8 +82,8 @@ bool BoxContainsExact(const OrientedBox* box, const AudioVec3* p) { // hot
 // 0x71001C6D88: within the radius of the segment
 [[gnu::noinline]] bool OtherShapeContains(const void* shape, const AudioVec3* p) {  // hot
     const SegmentShape* s = (const SegmentShape*)shape;
-    AudioVec3 ab = vec::Sub(s->mB, s->mA);
-    AudioVec3 ap = vec::Sub(*p, s->mA);
+    AudioVec3 ab = s->mB - s->mA;
+    AudioVec3 ap = *p - s->mA;
     f32 d2 = vec::Dot(ap, ap);
     f32 r2 = s->mRadius * s->mRadius;
     if (!(IsFinite(ab.x) && IsFinite(ab.y) && IsFinite(ab.z)))
@@ -107,18 +91,15 @@ bool BoxContainsExact(const OrientedBox* box, const AudioVec3* p) { // hot
     f32 len2 = vec::Dot(ab, ab);
     if (!(len2 >= kMinLengthSq))
         return d2 < r2;
-    AudioVec3 ba = Neg(ab);
+    AudioVec3 ba = -ab;
     if (vec::Dot(ba, ap) > 0.0f)
         return d2 < r2;
-    AudioVec3 bp = vec::Sub(*p, s->mB);
+    AudioVec3 bp = *p - s->mB;
     if (vec::Dot(ab, bp) > 0.0f)
         return vec::Dot(bp, bp) < r2;
     AudioVec3 c = {ap.y * ab.z + ap.z * ba.y, ap.z * ab.x + ap.x * ba.z, ap.x * ab.y + ap.y * ba.x};
     return len2 * r2 > vec::Dot(c, c);
 }
-
-AudioVec3 CapsuleClosest(const CapsuleShape* capsule, const AudioVec3* p);  // 0x7100365324
-AudioVec3 SegmentClosest(const SegmentShape* segment, const AudioVec3* p);  // 0x7100365470
 
 // 0x71001F99A0: inside the shape grown by margin
 bool ShapeContainsAny(const SoundShape* shape, const AudioVec3* p, f32 margin) {
@@ -152,7 +133,7 @@ bool ShapeContainsAny(const SoundShape* shape, const AudioVec3* p, f32 margin) {
     default:
         return false;  // warm
     }
-    AudioVec3 d = vec::Sub(q, *p);  // warm
+    AudioVec3 d = q - *p;  // warm
     return vec::Dot(d, d) <= margin * margin;  // warm
 }
 
@@ -179,7 +160,7 @@ bool ShapeContains(const SoundShape* shape, const AudioVec3* p) {
 [[gnu::always_inline]] static inline f32 AxisFade(f32 local, f32 extent, f32 width) {
     f32 f = 0.0f;
     if (!(local < -extent) && !(local > extent)) {
-        if (width <= __FLT_EPSILON__)
+        if (width <= kFloatEpsilon)
             f = 1.0f;  // cold
         else
             f = Min(Max(0.0f, Min(extent - local, extent + local) / width), 1.0f);
@@ -190,7 +171,7 @@ bool ShapeContains(const SoundShape* shape, const AudioVec3* p) {
 [[gnu::always_inline]] static inline f32 RangeFade(f32 p, f32 min, f32 max, f32 width) {
     f32 f = 0.0f;
     if (!(p < min) && !(p > max)) {
-        if (width <= __FLT_EPSILON__)
+        if (width <= kFloatEpsilon)
             f = 1.0f;  // cold
         else
             f = Min(Max(0.0f, Min(max - p, p - min) / width), 1.0f);
@@ -216,7 +197,7 @@ CurveInput ShapeDistance(const SoundShape* shape, const AudioVec3* p, const f32*
                 RangeFade(p->z, b.mMin[2], b.mMax[2], fade[2])};
     }
     case SoundShape::Sphere: {
-        AudioVec3 d = vec::Sub(*p, {shape->mSphere.mCenter[0], shape->mSphere.mCenter[1], shape->mSphere.mCenter[2]});
+        AudioVec3 d = *p - AudioVec3{shape->mSphere.mCenter[0], shape->mSphere.mCenter[1], shape->mSphere.mCenter[2]};
         f32 r = shape->mSphere.mRadius - Vec3Length(&d);
         f32 f = 0.0f;
         if (r > 0.0f)
@@ -234,9 +215,9 @@ CurveInput ShapeDistance(const SoundShape* shape, const AudioVec3* p, const f32*
 // 0x71002D80AC: the shape factor of a sound state (from its shape mode on) at the listener
 f32 GetListenerLevel(const u8* mode, const AudioVec3* p) {
     const AudioSoundState* sound = (const AudioSoundState*)(mode - __builtin_offsetof(AudioSoundState, mShapeMode));
-    if (*mode == 1)
+    if (*mode == AudioSoundState::kEverywhere)
         return 1.0f;
-    if (*mode != 0)
+    if (*mode != AudioSoundState::kInsideShapes)
         return 0.0f;
     const SoundShape* shapes = sound->mShapes;
     s32 count = sound->mShapeCount;

@@ -1,16 +1,19 @@
 // Small functions (work3, round 12). Names are guesses.
+#include "game/ValueRange.h"
 #include "math/Functions.h"
+#include "math/MatrixMath.h"
 #include "math/Transform.h"
+#include "memory/Alloc.h"
 #include "ui/Component.h"
+#include "util/Atomic.h"
 #include "util/Bytes.h"
 #include "util/NameHash.h"
 #include "util/ObjId.h"
 #include "util/Opaque.h"
 #include "util/Random.h"
+#include "util/VirtualSlots.h"
 
-// --- 0x7100AFD49C: two value ranges and a cleared tail
-struct ValueRange;
-void ResetValueRange(ValueRange* r) __asm__("Fn_7100226710");  // 0x7100226710
+static constexpr u32 kStateTargetSet = 0xFA007F94;
 
 struct RangePair {
     u8 mA[0x30];  // 0x00, ValueRange
@@ -45,7 +48,7 @@ void SetTarget(IdComponent* c, StateContext* ctx, const ObjId* id) {
     if (*(const u32*)id == kNoNameHash)
         return;
     c->mTarget = *id;
-    c->SendState(0xFA007F94, ctx);
+    c->SendState(kStateTargetSet, ctx);
 }
 
 // --- 0x7100F3CC00: a matrix's translation in the space of another matrix
@@ -54,7 +57,7 @@ Vec3 LocalPos(const Matrix34* m, const Matrix34* space) __asm__("_Z14LocalPosF3C
 // 0x7100F3CC00
 Vec3 LocalPos(const Matrix34* m, const Matrix34* space) {
     Matrix34 inv = InvertMatrix34(*space);
-    Vec3 p = {m->m[0][3], m->m[1][3], m->m[2][3]};
+    Vec3 p = PositionOf(*m);
     return TransformPoint(inv, p);
 }
 
@@ -98,11 +101,11 @@ void RestartSlotList(SlotList* l) {
     f32 lo = src->mDelayMin;
     f32 hi = src->mDelayMax;
     u32 v = StepRandom(*seed);
-    __atomic_store_n(seed, v, __ATOMIC_RELAXED);
+    StoreRelaxed(seed, v);
     f32 r = (f32)(v & 0xFFFFFFF);
     asm("" : "+w"(r));
     asm("" : "+w"(r));
-    l->mDelay = r * 3.7252903e-09f * (hi - lo) + lo;
+    l->mDelay = r * kRandomStep * (hi - lo) + lo;
     RebuildSlotList(l);
 }
 
@@ -132,9 +135,8 @@ f32 LastPositive(const Quad4* q) {
 }
 
 // --- 0x7100B419B8: stores a value through a virtual slot getter
-struct SlotHost {
-    virtual void Unk00();
-    f32* GetSlot() { return ((f32 * (*)(SlotHost*))(*(void***)this)[0x38 / 8])(this); }
+struct SlotHost : VirtualSlots<7> {
+    virtual f32* GetSlot();  // +0x38
 };
 
 void SetSlot(SlotHost* h, f32 v) __asm__("_Z13SetSlotB419B8P14SlotHostB419B8f");  // 0x7100B419B8
@@ -180,7 +182,6 @@ void InitSettings(Settings* s) {
 }
 
 // --- 0x7100DB535C: destructor body of two buffers around an owned-pointer array
-void Free(void* ptr);  // 0x7100002A38
 struct OwnedVirtualObject;
 struct OwnedVirtualPtrArray9E65E4 {
     s32 mCount;                  // 0x00
@@ -210,7 +211,7 @@ void DestroyBuffers(Buffers* b) {
 // --- 0x7100AC2090: an entry of the blob selected by an owner's current slot
 struct Blob;
 struct Entry;
-Entry* FindEntryAC2114(Blob* blob, u32 id) __asm__("_Z15FindEntryAC2114P10BlobAC2114j");  // 0x7100AC2114
+Entry* FindEntry(Blob* blob, u32 id) __asm__("_Z15FindEntryAC2114P10BlobAC2114j");  // 0x7100AC2114
 
 struct BlobOwner {
     u8* mBase;   // 0x00
@@ -220,11 +221,11 @@ struct BlobOwner {
     s16 mSlot;   // 0x40
 };
 
-Entry* FindEntryAC2090(const BlobOwner* o, s32 index)
+Entry* FindEntry(const BlobOwner* o, s32 index)
     __asm__("_Z15FindEntryAC2090PK15BlobOwnerAC2090i");  // 0x7100AC2090
 
 // 0x7100AC2090
-Entry* FindEntryAC2090(const BlobOwner* o, s32 index) {
+Entry* FindEntry(const BlobOwner* o, s32 index) {
     if (index < 0)
         return nullptr;
     s32 count = o->mCount;
@@ -235,5 +236,5 @@ Entry* FindEntryAC2090(const BlobOwner* o, s32 index) {
     s32 slot = o->mSlot;
     asm("" : "+r"(slot));
     const s32* offsets = (const s32*)(base + *(const s32*)(base + 8));
-    return FindEntryAC2114((Blob*)(base + offsets[(u32)slot]), index);
+    return FindEntry((Blob*)(base + offsets[(u32)slot]), index);
 }

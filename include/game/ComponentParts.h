@@ -178,6 +178,4 @@ template <typename Props>
     return (const Props*)desc->second.ptr;
 }
 
-static constexpr f32 kMaxFloat = 3.40282347e+38f;
 static constexpr f32 kFarAway = 1.0e12f;
-static constexpr f32 kRadiansPerDegree = 0.017453292f;

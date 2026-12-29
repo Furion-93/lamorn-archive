@@ -1,7 +1,7 @@
 // Initializer of a record (vtable 0x71017838D8, kind 5) with three identity blocks. Names are guesses.
 #include "types.h"
 
-extern u8 G_71017838D8[] __asm__("g_71017838D8");
+extern u8 kRecordVtable[] __asm__("g_71017838D8");
 
 struct IdentityBlock {
     f32 v[8];  // 1 0 0 0 0 1 0 0
@@ -23,7 +23,7 @@ void InitRecord(Record* self, s32 id, u16 slot) {
     self->mId = id;
     self->mKind = 5;
     self->mSlot = slot;
-    self->mVtbl = G_71017838D8;
+    self->mVtbl = kRecordVtable;
     self->mFlags = 0;
     for (int i = 0; i < 3; i++) {
         IdentityBlock& b = self->mBlocks[i];

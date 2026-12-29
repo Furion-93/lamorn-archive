@@ -54,6 +54,9 @@ Run them from the root of the repository with the Python of the virtual environm
 | `rewrite.py` | Try small rewritings (operand order, rare `if`, integer types, `Opaque`, loop forms) on functions a few instructions away (CPU only); `--named` only values with names and rare sides, `--entry` only how often the function is called, `--profile` first its whole profile from scratch |
 | `blockfit.py` | Search the block counts of functions that have the original's blocks in another order, and write a loop's two tests as one (CPU only; fast in src/lifted, `--find` lists candidates) |
 | `switchfit.py` | Turn trees of `if (id > C)` / `if (id == C)` in hand-written files into the readable `switch` they were (FourCC comments, cases in the original's order), and try which cases are rare (CPU only; `--write` keeps matches, `--closer` also improvements) |
+| `formfit.py` | Small generic functions (`Reserve`, `InsertElements`): searches source form, block counts, entry count and `[[gnu::cold]]` together from a template with choices (`tools/forms/*.t`) |
+| `permute.py` | Random walk for functions a few instructions away: barriers, statement order, operands, casts and counts near the differing lines; about 30 variants a second, then takes back every change the match does not need |
+| `quickscore.py` | The quick compile behind `permute.py` (binary sample profile, `clang -cc1`); not a tool of its own |
 | `rarefit.py` | Lifted functions with a `ret` before their last block (`Reserve` and the like): marks everything behind it as rare and writes loops with real pointers; `--closer`, then `rewrite.py` |
 | `liftfix.py` | Lifted functions: surplus call arguments, `operator new`, binary searches, loops over element pointers, bitfield loads, rare `?:`, blocks behind the function, blocks that only set constants, searches in a ParamSet, counts for the blocks behind the `ret`, rare blocks in loops, the inlined HeapFree, the order of stores, functions without a value and stack buffers aligned to 4 rewritten the way the source had them; `--closer`, then `rarefit.py` / `rewrite.py` |
 | `liftcfg.py` | Module of `liftfix.py`: control flow of lifted code (`lookup`, `missed`, `behind`) |
@@ -154,6 +157,7 @@ Run them from the root of the repository with the Python of the virtual environm
 | `ci_check.py` | The checks of a pull request on GitHub, also by hand: nothing private or binary, src/ compiles, port/launcher compiles, its wrapped functions have the names of x86link.py, no include means another file on Windows, what makes a component returns it |
 | `x86check.py` | Checks how much of src/ compiles for x86-64 (the first step towards a native build) |
 | `x86link.py` | Links the x86-64 objects of src/ (tools/x86check.py --obj) with port/ into a Windows or Linux executable |
+| `shaderlist.py` | Which programs a level needs and where their shaders lie in the RomFS (from runs with `MP4_SHADER_LIST`), for compiling them ahead: writes `port/launcher/ShadersAhead.inc` |
 | `x86_returns.py` | Writes config/x86_returns_arg.txt: the functions of the original that call something and still have their first argument in x0 at every return (they save and restore it) |
 | `junkuse.py` | Finds registers that the x86 build turns into 0 although src/ uses their value |
 | `uninit.py` | Finds locals of src/ that are read before anything was written into them, and calls that lose the address for a result |

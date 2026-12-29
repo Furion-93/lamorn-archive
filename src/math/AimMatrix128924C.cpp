@@ -5,6 +5,7 @@
 #include "audio/AudioVec.h"
 #include "math/Functions.h"
 #include "math/Transform.h"
+#include "math/VectorMath.h"
 
 extern const f32 kMinDistanceSq __asm__("g_71013BE600");
 
@@ -33,7 +34,7 @@ struct SpiderBall {
 Matrix34 SpiderBall::GetFrameOnSurface(const BallPose* pose, const AudioVec3* eye, const AudioVec3* up) const {  // hot
     Matrix34 m = pose->GetMatrix();
     Vec3 d = WithoutPartAlong(&pose->mForward, up);
-    if (d.x * d.x + d.y * d.y + d.z * d.z < kMinDistanceSq) {
+    if (Dot(d, d) < kMinDistanceSq) {
         f32 cx = m.m[0][0], cy = m.m[1][0], cz = m.m[2][0];
         f32 ux = up->x, uy = up->y, uz = up->z;
         d.x = cy * uz - uy * cz;
@@ -54,5 +55,5 @@ Matrix34 SpiderBall::GetFrameOnSurface(const BallPose* pose, const AudioVec3* ey
     }
     f32 ex = eye->x, ey = eye->y, ez = eye->z;
     AudioVec3 target = {d.x + ex, d.y + ey, d.z + ez};
-    return LookAt(eye, &target, up, 1.9073486e-06f);
+    return LookAt(eye, &target, up);
 }

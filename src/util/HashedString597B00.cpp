@@ -1,4 +1,5 @@
 // A string copy together with its FNV-1a hash (over the characters). Names are guesses.
+#include "util/Atomic.h"
 #include "util/NameHash.h"
 #include "util/String.h"
 
@@ -15,7 +16,7 @@ HashedString597B00::HashedString597B00(const String& str) {
     mString.mBuffer = str.mBuffer;
     mString.mLength = str.mLength;
     if (mString.mBuffer)
-        __atomic_add_fetch(&mString.mBuffer->refCount, 1, __ATOMIC_SEQ_CST);  // cold
+        AddCount(&mString.mBuffer->refCount);  // cold
     mHash = 0;  // cold
     u32 hash = kFnvStart;      // cold
     s32 n = (s32)str.mLength;  // cold

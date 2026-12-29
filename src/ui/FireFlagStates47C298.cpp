@@ -1,7 +1,16 @@
 // build-flags: -fno-builtin-memcpy
-// CMoviePlayer (0xBFF963D2): sends a state for each event that the movie reports in its byte of flags (bits 0 to 5 and
-// 7), movie.event_bit0 to 7 in tools/assets/known. The other names are guesses.
+// CMoviePlayer (kTypeMoviePlayer): sends a state for each event that the movie reports in its byte of flags (bits 0 to
+// 5 and 7), movie.event_bit0 to 7 in tools/assets/known. The other names are guesses.
 #include "ui/SendStateFrom.h"
+
+// one per bit of the movie's events
+static constexpr u32 kStateMovieEvent0 = 0x4D17CF8B;
+static constexpr u32 kStateMovieEvent1 = 0xCA720D25;
+static constexpr u32 kStateMovieEvent2 = 0x362ADD44;
+static constexpr u32 kStateMovieEvent3 = 0x0C803CA0;
+static constexpr u32 kStateMovieEvent4 = 0x07980013;
+static constexpr u32 kStateMovieEvent5 = 0x0A7CBA15;
+static constexpr u32 kStateMovieEvent7 = 0xFCF4B587;
 
 [[gnu::always_inline]] static inline void SendMovieState(CEntityComponent* self, StateContext* ctx, u32 state) {
     SenderInfo sender;
@@ -33,17 +42,17 @@ void SendMovieEvents(CEntityComponent* self, StateContext* ctx, const u8* flags)
 // 0x710047C298
 void SendMovieEvents(CEntityComponent* self, StateContext* ctx, const u8* flags) {  // hot
     if (*flags & 0x01)
-        SendMovieState(self, ctx, 0x4D17CF8B);  // cold
+        SendMovieState(self, ctx, kStateMovieEvent0);  // cold
     if (*flags & 0x02)
-        SendMovieState(self, ctx, 0xCA720D25);  // cold
+        SendMovieState(self, ctx, kStateMovieEvent1);  // cold
     if (*flags & 0x04)
-        SendMovieState(self, ctx, 0x362ADD44);  // cold
+        SendMovieState(self, ctx, kStateMovieEvent2);  // cold
     if (*flags & 0x08)
-        SendMovieState(self, ctx, 0x0C803CA0);  // cold
+        SendMovieState(self, ctx, kStateMovieEvent3);  // cold
     if (*flags & 0x10)
-        SendMovieState(self, ctx, 0x07980013);  // cold
+        SendMovieState(self, ctx, kStateMovieEvent4);  // cold
     if (*flags & 0x20)
-        SendMovieState(self, ctx, 0x0A7CBA15);  // cold
+        SendMovieState(self, ctx, kStateMovieEvent5);  // cold
     if (*flags & 0x80)
-        SendMovieState(self, ctx, 0xFCF4B587);  // cold
+        SendMovieState(self, ctx, kStateMovieEvent7);  // cold
 }

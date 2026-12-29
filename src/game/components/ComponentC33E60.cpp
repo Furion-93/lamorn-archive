@@ -1,3 +1,4 @@
+// Component kTypeSpawner (game/ComponentTypes.h).
 // Component destructor (members from the inlined destructors; the rest is unknown). Names are
 // guesses.
 #include "game/Component.h"
@@ -17,4 +18,4 @@ struct ComponentC33E60 : Component {
 OFFSET_ASSERT(ComponentC33E60, ref100, 0x100);
 
 // 0x7100C33E60
-ComponentC33E60::~ComponentC33E60() {}
+ComponentC33E60::~ComponentC33E60() {}  // inline ~TRef ~Component warm 10 ~PodArray

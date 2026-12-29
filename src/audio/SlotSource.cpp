@@ -1,12 +1,12 @@
 // Giving an audio slot its source: the asset reference, the owner it points at, the listener the slot
 // is heard by, then the owner's last layer starts. Names are guesses.
+#include "audio/AudioDefaults.h"
 #include "audio/AudioSlot.h"
 #include "game/AssetRef.h"
 
 extern f32 gAudioFadeIn;                       // 0x7101826960
 extern f32 gAudioMasterVolume;                 // 0x710182695C
 extern const ListenerId kDefaultListenerId;    // 0x71013CB294
-extern u8 gAudioListenerReady;                 // 0x7101850DD9
 struct AudioListenerState {
     ListenerId mId;
 };
@@ -32,17 +32,17 @@ void SetSlotSource(AudioSlot* slot, StreamSource* src) {
     new (ref) AssetRef(*(const AssetRef*)src);
     AudioSlot::Owner* owner = ((SlotAsset*)ref->Get())->mOwner;
     slot->mOwner = owner;
-    if (!(slot->mFlags & 0x20)) {
+    if (!(slot->mFlags & AudioSlot::kCounted)) {
         if (slot->mActive) {
             if (s32* counter = owner->mCounter)
                 counter[1]++;
         }
-        slot->mFlags |= 0x20;
+        slot->mFlags |= AudioSlot::kCounted;
     }
-    if (slot->mActive && (slot->mOwner->mFlags & 8))
+    if (slot->mActive && (slot->mOwner->mFlags & AudioSlot::Owner::kMasterFade))
         slot->mVolume = gAudioMasterVolume * gAudioFadeIn;
     owner = slot->mOwner;
-    bool useListener = owner->mFlags19 & 4;
+    bool useListener = owner->mFlags19 & AudioSlot::Owner::kForOneListener;
     if (useListener && gAudioListenerReady != 1) {
         slot->mHasListener = 0;
     } else {

@@ -122,6 +122,8 @@ void Init14E058(Obj14E058* self, u64 a1);
 
 // 0x710014E058
 void Init14E058(Obj14E058* self, u64 a1) {
+    u64 pair = 0x10000;
+    asm volatile("" : "+r"(pair));
     self->mUnk20 = 0;
     self->mUnk1B0 = 0;
     self->mUnk1A0 = 0;
@@ -143,13 +145,17 @@ void Init14E058(Obj14E058* self, u64 a1) {
     self->mUnk288 = 0;
     self->mUnk280 = 0;
     self->mUnk290 = self;
+    asm("");
+    asm("");
     self->mUnk2A0 = 0;
     self->mUnk298 = 0;
     self->mUnk2A8 = self;
     self->mUnk2B8 = 0;
+    asm volatile("" : : : "memory");
     self->mUnk2B0 = 0;
     self->mUnk2C0 = self;
     self->mUnk2D0 = 0;
+    asm volatile("" : : : "memory");
     self->mUnk2C8 = 0;
     self->mUnk30 = self;
     self->mUnk58 = 0;
@@ -168,6 +174,7 @@ void Init14E058(Obj14E058* self, u64 a1) {
     self->mUnkE8 = 0;
     self->mUnkF0 = self;
     self->mUnk118 = 0;
+    asm volatile("" : : : "memory");
     self->mUnk11C = 0;
     self->mUnk120 = a1;
     self->mUnk128 = 0;
@@ -177,12 +184,13 @@ void Init14E058(Obj14E058* self, u64 a1) {
     self->mUnk160 = a1;
     self->mUnk168 = 0;
     self->mUnk00 = 0;
-    self->mUnk08 = 0x10000;
-    self->mUnk10 = 0x10000;
+    self->mUnk08 = pair;
+    self->mUnk10 = pair;
     self->mUnk18 = self;
     self->mUnk6C = 0x80;
     self->mUnkAC = 0x80;
     self->mUnkEC = 0x80;
+    asm("");
     self->mUnk12C = 0x80;
     self->mUnk16C = 0x80;
     self->mUnk1D8 = 0;

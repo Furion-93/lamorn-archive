@@ -5,6 +5,8 @@
 #include "game/EntityLookup.h"
 #include "game/HitSource.h"
 #include "math/Constants.h"
+#include "math/Near.h"
+#include "math/VectorMath.h"
 #include "ui/ComponentLinks.h"
 #include "util/FastMath.h"
 
@@ -27,29 +29,28 @@ using Vec = Collider::Vec;
 extern const OwnConditionNames* const kOwnConditionNames[2] __asm__("g_71017CCCE0");  // 0x71017CCCE0, by side
 
 // what is known of the components
-struct UnkCDB24FAD {
-    enum : u32 { kType = 0xCDB24FAD };
+struct HitReactionPart {
+    enum : u32 { kType = kTypeHitReaction };
 
     u8 _000[0x718];
     u8 mUnk718;  // 0: xHRE, 1 to 3: xKNB
 };
-struct UnkA60A6693 {
+struct MoveStatePart {
     enum : u32 { kType = kTypeMoveState };
     enum State : u32 { kSTA = 0, kFAL = 1, kFLY = 2, kSWM = 3, kBUR = 4, kIWC = 5 };  // after the conditions
 
     u8 _00[0xC8];
-    u32 mBody;  // 0xC8, handle, of an Unk21C57D2B
+    u32 mBody;  // 0xC8, handle, of a CharacterPhysicsPart
     u8 _CC[0xD8 - 0xCC];
     State mState;  // 0xD8
 };
-struct Unk21C57D2B {
+struct CharacterPhysicsPart {
     enum : u32 { kType = kTypeCharacterPhysics };
 
     // the record in the world
     struct Body {
         [[gnu::always_inline]] bool IsAlmostZeroE4() const {
-            return __builtin_fabsf(mUnkE4.x) < kNearEpsilon && __builtin_fabsf(mUnkE4.y) < kNearEpsilon &&
-                   __builtin_fabsf(mUnkE4.z) < kNearEpsilon;
+            return IsSmall(mUnkE4, kNearEpsilon);
         }
 
         u32 mHandle;
@@ -66,16 +67,16 @@ struct Unk01B1EBDD {
     u8 _00[0xC8];
     bool mUnkC8;
 };
-struct Unk97422C3F {
-    enum : u32 { kType = 0x97422C3F };
+struct PosturePart {
+    enum : u32 { kType = kTypePosture };
 
     u8 _00[0x88];
     u32 mUnk88;  // 7: xDOW, 8: xICV
     u8 _8C[0x3FA - 0x8C];
     bool mUnk3FA;
 };
-struct Unk86692789 {
-    enum : u32 { kType = 0x86692789 };
+struct FreezingComponent {
+    enum : u32 { kType = kTypeFreezing };
 
     u8 _000[0xCF8];
     u32 mUnkCF8;
@@ -88,24 +89,24 @@ struct Unk51422A18 {
     u8 _000[0x195];
     bool mUnk195;
 };
-struct Unk5453C979 {
-    enum : u32 { kType = 0x5453C979 };
+struct AttachmentPart {
+    enum : u32 { kType = kTypeAttachment };
 
     u8 _00[0x40];
     u32 mUnk40;
 };
-struct Unk3449A5DF {
-    enum : u32 { kType = 0x3449A5DF };
+struct LiquidContactPart {
+    enum : u32 { kType = kTypeLiquidContact };
 
     u8 _00[0xD0];
     u32 mUnkD0;
 };
-// a component with the handle of an UnkC0366DC7, which is a cover point (kTypeCoverPoint in ai/AiEntity.h)
+// a component with the handle of a CoverPointPart
 struct CoverUser {
     u8 _00[0x38];
     u32 mCoverPoint;  // 0x38
 };
-struct UnkC0366DC7 {
+struct CoverPointPart {
     enum : u32 { kType = kTypeCoverPoint };
 };
 struct Unk9E73EB5D {
@@ -113,7 +114,7 @@ struct Unk9E73EB5D {
 
     u8 _00[0xB4];
     u32 mUnkB4;  // handle, of a CoverUser
-    u32 mUnkB8;  // handle, of an Unk97422C3F
+    u32 mUnkB8;  // handle, of a PosturePart
     u8 _BC[0x3FA - 0xBC];
     bool mUnk3FA;
 };
@@ -123,13 +124,13 @@ struct Unk6B3CDB28 {
     u8 _00[0x43];
     bool mUnk43;
 };
-struct UnkC1C02476 {
-    enum : u32 { kType = 0xC1C02476 };
+struct SpawnComponent {
+    enum : u32 { kType = kTypeSpawn };
 
     u8 _000[0x190];
     bool mUnk190;
 };
-struct Unk931B692F {
+struct InteractionPart {
     enum : u32 { kType = kTypeInteraction };
 
     struct Item {
@@ -154,11 +155,11 @@ struct Unk931B692F {
     u8 _038[0x258 - 0x38];
     s32 mCurrent;  // 0x258, index
 };
-struct Unk81718106 {
-    enum : u32 { kType = 0x81718106 };
+struct InteractionUserPart {
+    enum : u32 { kType = kTypeInteractionUser };
 
     u8 _000[0x134];
-    u32 mUnk134;  // handle, of an Unk931B692F
+    u32 mUnk134;  // handle, of an InteractionPart
 };
 
 // the box around an entity
@@ -219,7 +220,7 @@ struct WorldView {
     };
 
     [[gnu::always_inline]] static const WorldView* Of(StateContext* ctx) {
-        return (const WorldView*)((const u8*)ctx + 0x6F0298);
+        return (const WorldView*)&((const EntityWorld*)ctx)->mView;
     }
     [[gnu::always_inline]] bool Sees(StateContext* ctx, const EntityInfo* entity) const {
         EntityBox box(ctx, entity);
@@ -246,7 +247,7 @@ template <typename T>
     return e && e->GetTypeId() == T::kType ? e : nullptr;
 }
 EntityBase* CastTo51422A18(EntityBase* e) __asm__("_Z16CastEntity5EA650P10EntityBase");  // 0x71005EA650
-EntityBase* CastTo5453C979(EntityBase* e) __asm__("Fn_71009AD118");                      // 0x71009AD118
+EntityBase* CastToAttachment(EntityBase* e) __asm__("Fn_71009AD118");                      // 0x71009AD118
 EntityBase* CastTo6B3CDB28(EntityBase* e) __asm__("_Z16CastEntity4C142CP10EntityBase");  // 0x71004C142C
 
 namespace {
@@ -296,13 +297,13 @@ template <typename T>
 }
 
 [[gnu::always_inline]] inline bool IsInHRE(StateContext* ctx, u32 handle) {
-    const auto* unk = FindRare<UnkCDB24FAD>(ctx, handle);
+    const auto* unk = FindRare<HitReactionPart>(ctx, handle);
     if (!unk)
         return false;  // cold
     return unk->mUnk718 == 0;
 }
 [[gnu::always_inline]] inline bool IsInKNB(StateContext* ctx, u32 handle) {
-    const auto* unk = FindRare<UnkCDB24FAD>(ctx, handle);
+    const auto* unk = FindRare<HitReactionPart>(ctx, handle);
     if (!unk)
         return false;  // cold
     return unk->mUnk718 >= 1 && unk->mUnk718 <= 3;
@@ -320,17 +321,14 @@ template <typename T>
     return says;
 }
 
-[[gnu::always_inline]] inline bool IsNear(f32 a, f32 b) {
-    return __builtin_fabsf(a - b) < kAsGoodAsZero;
-}
-
-[[gnu::always_inline]] inline bool IsFlying(StateContext* ctx, const UnkA60A6693* unk) {
-    if (unk->mState != UnkA60A6693::kFLY)
+[[gnu::always_inline]] inline bool IsFlying(StateContext* ctx, const MoveStatePart* unk) {
+    if (unk->mState != MoveStatePart::kFLY)
         return false;
     // the original uses the component without a test
-    const Unk21C57D2B* owner = Find<Unk21C57D2B>(ctx, unk->mBody);  // cold
+    const CharacterPhysicsPart* owner = Find<CharacterPhysicsPart>(ctx, unk->mBody);  // cold
     RecordTable* records = WorldView::Of(ctx)->mRecords;            // cold
-    const auto* body = records ? (const Unk21C57D2B::Body*)FindRecord(records, owner->mBody) : nullptr;  // cold
+    using Body = CharacterPhysicsPart::Body;
+    const auto* body = records ? (const Body*)FindRecord(records, owner->mBody) : nullptr;  // cold
     return !body || body->IsAlmostZeroE4();                                                              // cold
 }
 
@@ -344,19 +342,19 @@ template <typename T>
     EntityEntry* entries = ((EntityWorld*)ctx)->mEntries;
     const auto* target = (const CoverUser*)GetEntity(entries, unk->mUnkB4);
     u32 handle = target->mCoverPoint;
-    if (!FindTypedEntityOnceIn(entries, handle, UnkC0366DC7::kType))  // inline FindTypedEntityOnceIn
+    if (!FindTypedEntityOnceIn(entries, handle, CoverPointPart::kType))  // inline FindTypedEntityOnceIn
         return false;  // cold
-    const auto* other = (const Unk97422C3F*)GetEntity(entries, unk->mUnkB8);
+    const auto* other = (const PosturePart*)GetEntity(entries, unk->mUnkB8);
     if (other->mUnk88 == 8)
         return true;
     return unk->mUnk3FA;  // cold
 }
 
-[[gnu::always_inline]] inline bool HasUnk158(StateContext* ctx, const Unk81718106* unk) {
-    const auto* items = FindRare<Unk931B692F>(ctx, unk->mUnk134);
+[[gnu::always_inline]] inline bool HasUnk158(StateContext* ctx, const InteractionUserPart* unk) {
+    const auto* items = FindRare<InteractionPart>(ctx, unk->mUnk134);
     if (!items)
         return false;  // cold
-    const Unk931B692F::Item* item = items->GetCurrent();  // inline GetCurrent
+    const InteractionPart::Item* item = items->GetCurrent();  // inline GetCurrent
     if (!item)
         return false;  // cold
     return item->mUnk158 != nullptr;
@@ -397,16 +395,16 @@ void DamageHandler::CollectOwnConditions(StateContext* ctx, const EntityInfo* en
     };
 
     // always the one of the handler
-    set(names.mHRE, IsInHRE(ctx, mUnkCDB24FAD));  // inline IsInHRE
-    set(names.mKNB, IsInKNB(ctx, mUnkCDB24FAD));  // inline IsInKNB
+    set(names.mHRE, IsInHRE(ctx, mHitReaction));  // inline IsInHRE
+    set(names.mKNB, IsInKNB(ctx, mHitReaction));  // inline IsInKNB
     variables->Set(names.mJUG, Value{Value::kUnk2, {0}});
     set(names.mBMP, false);
     set(names.mHRL, false);
     set(names.mSTN, false);
 
     if (auto* holder = FindOf<HealthHolder>(ctx, side, entity, mHealthHolder)) {  // inline FindOf
-        set(names.mDIE, IsNear(holder->mHealth->Get(ctx), 0.0f));
-        set(names.mHON, IsNear(holder->mHealth->Get(ctx), 1.0f));
+        set(names.mDIE, IsNear(holder->mHealth->Get(ctx), 0.0f, kAsGoodAsZero));
+        set(names.mHON, IsNear(holder->mHealth->Get(ctx), 1.0f, kAsGoodAsZero));
     } else if (const auto* health = FindUnkHealth(ctx, side, entity, mUnkHealth); !health) {  // cold
         set(names.mDIE, false);                                                               // cold
         set(names.mHON, false);                                                               // cold
@@ -416,23 +414,23 @@ void DamageHandler::CollectOwnConditions(StateContext* ctx, const EntityInfo* en
         set(names.mISH, health->mUnk1955);         // cold
     }
 
-    if (const auto* moves = FindOf<UnkA60A6693>(ctx, side, entity, mUnkA60A6693)) {  // inline FindOf
-        set(names.mSTA, moves->mState == UnkA60A6693::kSTA);
-        set(names.mFAL, moves->mState == UnkA60A6693::kFAL);
+    if (const auto* moves = FindOf<MoveStatePart>(ctx, side, entity, mMoveState)) {  // inline FindOf
+        set(names.mSTA, moves->mState == MoveStatePart::kSTA);
+        set(names.mFAL, moves->mState == MoveStatePart::kFAL);
         set(names.mFLY, IsFlying(ctx, moves));  // inline IsFlying
-        set(names.mSWM, moves->mState == UnkA60A6693::kSWM);
-        set(names.mBUR, moves->mState == UnkA60A6693::kBUR);
-        set(names.mIWC, moves->mState == UnkA60A6693::kIWC);
+        set(names.mSWM, moves->mState == MoveStatePart::kSWM);
+        set(names.mBUR, moves->mState == MoveStatePart::kBUR);
+        set(names.mIWC, moves->mState == MoveStatePart::kIWC);
     }
     if (const auto* unk = FindOf<Unk01B1EBDD>(ctx, side, entity, mUnk01B1EBDD))  // inline FindOf
         set(names.mIFS, unk->mUnkC8);
-    if (const auto* unk = FindOf<Unk97422C3F>(ctx, side, entity, mUnk97422C3F))  // inline FindOf
+    if (const auto* unk = FindOf<PosturePart>(ctx, side, entity, mPosture))  // inline FindOf
         set(names.mDOW, unk->mUnk88 == 7);
-    if (const auto* unk = FindOf<Unk86692789>(ctx, side, entity, mUnk86692789))  // inline FindOf
+    if (const auto* unk = FindOf<FreezingComponent>(ctx, side, entity, mFreezing))  // inline FindOf
         set(names.mFRZ, (unk->mUnkCF8 | unk->mUnkD1C) != 0);
 
     Vec velocity = GetVelocity(ctx, entity);
-    f32 speed2 = velocity.y * velocity.y + velocity.x * velocity.x + velocity.z * velocity.z;
+    f32 speed2 = LengthSquared(velocity);
     setNumber(names.mSPD, FastSqrt(speed2));  // inline FastSqrt
 
     if (const auto* unk = FindOf<Unk51422A18>(ctx, side, entity, mUnk51422A18, CastTo51422A18))  // inline FindOf
@@ -440,19 +438,19 @@ void DamageHandler::CollectOwnConditions(StateContext* ctx, const EntityInfo* en
 
     set(names.mCBP, SaysOneYes(ctx, mUnk1E20));  // inline SaysOneYes
 
-    if (const auto* unk = FindOf<Unk5453C979>(ctx, side, entity, mUnk5453C979, CastTo5453C979))  // inline FindOf
+    if (const auto* unk = FindOf<AttachmentPart>(ctx, side, entity, mAttachment, CastToAttachment))  // inline FindOf
         set(names.mHSL, unk->mUnk40 != 0);
-    if (const auto* unk = FindOf<Unk3449A5DF>(ctx, side, entity, mUnk3449A5DF))  // inline FindOf
+    if (const auto* unk = FindOf<LiquidContactPart>(ctx, side, entity, mLiquidContact))  // inline FindOf
         set(names.mIWV, unk->mUnkD0 != 0);
     if (const auto* unk = FindOf<Unk9E73EB5D>(ctx, side, entity, mUnk9E73EB5D))  // inline FindOf
         set(names.mICV, IsInICV(ctx, unk));  // inline IsInICV
     if (const auto* unk = FindOf<Unk6B3CDB28>(ctx, side, entity, mUnk6B3CDB28, CastTo6B3CDB28))  // inline FindOf
         set(names.mDOR, unk->mUnk43);
-    if (const auto* unk = FindOf<UnkC1C02476>(ctx, side, entity, mUnkC1C02476))  // inline FindOf
+    if (const auto* unk = FindOf<SpawnComponent>(ctx, side, entity, mSpawn))  // inline FindOf
         set(names.mPSA, unk->mUnk190);
     if (const auto* shield = FindOf<DamageShield>(ctx, side, entity, mShield))  // inline FindOf
         set(names.mARM, (shield->mValue > 0.0f) & shield->IsActive());
-    if (const auto* unk = FindOf<Unk81718106>(ctx, side, entity, mUnk81718106))  // inline FindOf
+    if (const auto* unk = FindOf<InteractionUserPart>(ctx, side, entity, mInteractionUser))  // inline FindOf
         set(names.mCII, HasUnk158(ctx, unk));  // inline HasUnk158
 
     set(names.mIOV, WorldView::Of(ctx)->Sees(ctx, entity));  // inline Sees

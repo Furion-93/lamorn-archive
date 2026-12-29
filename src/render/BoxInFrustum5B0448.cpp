@@ -17,7 +17,7 @@ struct PartOwner {
     u8 mPart[1];  // 0x68
 };
 
-struct Component5B0448 {
+struct PartComponent {
     u8 _00[0x20];
     PartOwner* mOwner;  // 0x20
     u8 _28[0xB0 - 0x28];
@@ -35,13 +35,13 @@ struct Component5B0448 {
 
 enum { kOutside, kInside, kCrossing };
 
-bool IsBoxFullyInView(Component5B0448* self, const void* world,
+bool IsBoxFullyInView(PartComponent* self, const void* world,
                       const ViewBox* box) __asm__("_Z18BoxInFrustum5B0448P10View5B0448P11World5B0448PK9Box5B0448");
 
 // M: register choice in the loop and the order of the rare blocks differ. The selects need
 // -aarch64-select-opt=false: with it the loop becomes branches (the original was built without that pass?)
 // 0x71005B0448
-bool IsBoxFullyInView(Component5B0448* self, const void* world, const ViewBox* box) {
+bool IsBoxFullyInView(PartComponent* self, const void* world, const ViewBox* box) {
     const ViewFrustum* frustum = &MainViewOf(world)->mFrustum;  // hot 100000
     if ((self->mFlags & 0xA) == 0xA) {
         if (self->mUnkC4 == 0) {         // cold
@@ -86,5 +86,5 @@ active:
         GetPartState(self->mOwner->mPart);  // cold
     return true;                            // cold
 }
-static_assert(__builtin_offsetof(Component5B0448, mUnkC4) == 0xC4);
-static_assert(__builtin_offsetof(Component5B0448, mFlags) == 0xF8);
+static_assert(__builtin_offsetof(PartComponent, mUnkC4) == 0xC4);
+static_assert(__builtin_offsetof(PartComponent, mFlags) == 0xF8);

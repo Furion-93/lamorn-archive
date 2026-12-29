@@ -1,3 +1,4 @@
+// Component of type 0x46033F8D, DistanceThresholdTrigger in tools/assets/known/types_s3.tsv.
 // Component with a callback, four owned objects and two owned heap objects that hold buffers (only
 // the destructor is known). Names are guesses.
 #include "game/Component.h"
@@ -16,8 +17,8 @@ struct BufferOwnerC8 : HeapObject {
     void* mData;  // 0xC8
 };
 
-struct ComponentBDBD24 : Component {
-    ~ComponentBDBD24() __asm__("Fn_7100BDBD24");  // 0x7100BDBD24
+struct DistanceThresholdTrigger : Component {
+    ~DistanceThresholdTrigger() __asm__("Fn_7100BDBD24");  // 0x7100BDBD24
 
     u64 _38;
     Callback callback;                   // 0x40
@@ -27,7 +28,7 @@ struct ComponentBDBD24 : Component {
     InlineUnique<BufferOwnerC8> ownerA;  // 0xF0
     InlineUnique<BufferOwner8> ownerB;   // 0xF8
 };
-OFFSET_ASSERT(ComponentBDBD24, ownerB, 0xF8);
+OFFSET_ASSERT(DistanceThresholdTrigger, ownerB, 0xF8);
 
 // 0x7100BDBD24
-ComponentBDBD24::~ComponentBDBD24() {}
+DistanceThresholdTrigger::~DistanceThresholdTrigger() {}  // inline ~Callback ~Component ~InlineUnique warm 10 ~ComponentUnique

@@ -44,7 +44,7 @@ void SortTargets(ScoredTarget* begin, ScoredTarget* end, u64 depth, u32 unk) __a
 extern u8 vt_AcceptListener[] __asm__("g_710180F6D0");  // 0x710180F6D0
 extern u8 vt_ScoreListener[] __asm__("g_710180CAE8");   // 0x710180CAE8
 struct ScopedListener {
-    ~ScopedListener() { (*(void (**)(ValueListener*))(*(u8**)mListener + 8))(mListener); }
+    ~ScopedListener() { mListener->Delete(); }
 
     ValueListener* mListener;
 };

@@ -3,6 +3,7 @@
 // and left with a weak reference to the empty control block), then the weak handle is pushed and the
 // moved-from temporary released. Nothing happens for an empty handle. Names are guesses.
 #include "jobs/HandleListJob.h"
+#include "memory/HeapAlloc.h"
 
 void GrowWaiters(TJobArray<JobWeakHandle>* arr, s64 cap) __asm__("Fn_71000915E8");
 
@@ -26,7 +27,7 @@ void AddWaiter(JobBase* self, const JobHandle* job) {
         if ((u64)cap < (u64)need)
             cap = need;
         JobWeakHandle* fresh = cap * sizeof(JobWeakHandle)
-                                   ? (JobWeakHandle*)operator new[](cap * sizeof(JobWeakHandle), "NA(0)", nullptr)
+                                   ? (JobWeakHandle*)HeapAllocArray(cap * sizeof(JobWeakHandle))
                                    : nullptr;
         JobWeakHandle* old = arr.mItems;
         if (arr.mCount != 0) {

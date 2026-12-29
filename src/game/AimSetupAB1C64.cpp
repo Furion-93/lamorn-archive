@@ -8,34 +8,23 @@
 
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "math/CMath.h"
+#include "math/MatrixMath.h"
 #include "math/Vectors.h"
+#include "math/WrapTurn.h"
 #include "physics/Physics.h"
 #include "unk/ParamSet.h"
-
-extern "C" f32 asinf(f32);
-extern "C" f32 acosf(f32);
+#include "util/VirtualSlots.h"
 
 struct Matrix {
     f32 m[3][4];
 
-    AudioVec3 Up() const { return {m[0][1], m[1][1], m[2][1]}; }
-    AudioVec3 Forward() const { return {m[0][2], m[1][2], m[2][2]}; }
+    AudioVec3 Up() const { return UpOf(m); }
+    AudioVec3 Forward() const { return ForwardOf(m); }
 };
 
 // one of the values of a camera
-struct CameraValue {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
+struct CameraValue : VirtualSlots<12> {
     virtual void Set(f32 value);  // +0x60
 };
 
@@ -93,10 +82,7 @@ struct TurnedCamera {
 } __attribute__((packed));
 OFFSET_ASSERT(TurnedCamera, mUnk258, 0x258);
 
-struct Mover {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
+struct Mover : VirtualSlots<3> {
     virtual u32 GetTypeId();  // +0x18
     virtual void Unk20();
     virtual void Unk28();
@@ -115,10 +101,7 @@ struct Mover {
     u32 mHandle;  // 0x18
     u8 mFlags;    // 0x1C, bits 1..2 hold the state (2 = alive)
 };
-struct Listener {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
+struct Listener : VirtualSlots<3> {
     virtual void OnCameraStart();  // +0x18
     u8 _08[0x10];
     u32 mHandle;  // 0x18
@@ -187,7 +170,7 @@ template <class T>
 
 // of a direction with length 1
 [[gnu::always_inline]] inline f32 PitchOf(const AudioVec3& dir) {
-    return vec::Clamp(asinf(vec::Clamp(-dir.y, -1.0f, 1.0f)), kNegHalfPi, kHalfPi);
+    return vec::Clamp(asinf(vec::ClampSigned(-dir.y)), kNegHalfPi, kHalfPi);
 }
 
 // from +z around +y, from 0 to 2 pi; 0 for a direction straight up or down
@@ -198,12 +181,10 @@ template <class T>
     AudioVec3 flat = vec::SafeNormalized({dir.x, 0.0f, dir.z});
     const AudioVec3 forward = {0.0f, 0.0f, 1.0f};
     f32 side = forward.z * flat.x - forward.x * flat.z;
-    f32 yaw = acosf(vec::Clamp(vec::Dot(flat, forward), -1.0f, 1.0f));
+    f32 yaw = acosf(vec::ClampSigned(vec::Dot(flat, forward)));
     if (side < 0.0f)
         yaw = -yaw;
-    yaw = vec::Clamp(yaw, kNegPi, kPi);
-    yaw = yaw - (f32)(s32)(yaw * kInvTwoPi) * kTwoPi;
-    return yaw < 0.0f ? yaw + kTwoPi : yaw;
+    return WrapTurn(vec::Clamp(yaw, kNegPi, kPi));
 }
 
 // 0x7100AB1C64
@@ -221,10 +202,8 @@ void StartTurnedCamera(TurnedCamera* self, EntityWorld* world, const Matrix* sta
     AudioVec3 forward = start->Forward();
     self->mStartForward = forward;
     self->mStartUp = start->Up();
-    AudioVec3 ahead = vec::Scale(forward, settings->mAheadDistance);
-    self->mAhead.x = pos.x + ahead.x;
-    self->mAhead.y = pos.y + ahead.y;
-    self->mAhead.z = pos.z + ahead.z;
+    AudioVec3 ahead = forward * settings->mAheadDistance;
+    self->mAhead = pos + ahead;
     self->mStartPitch = PitchOf(vec::SafeNormalized(start->Forward()));
     self->mStartYaw = YawOf(vec::SafeNormalized(start->Forward()));
 
@@ -232,10 +211,7 @@ void StartTurnedCamera(TurnedCamera* self, EntityWorld* world, const Matrix* sta
     self->mUnk12C = 0;
     self->mUnk144 = 0;
     self->mUnk134 = 0;
-    AudioVec3 forwardUp;
-    forwardUp.x = self->mStartForward.x + self->mStartUp.x;
-    forwardUp.y = self->mStartForward.y + self->mStartUp.y;
-    forwardUp.z = self->mStartForward.z + self->mStartUp.z;
+    AudioVec3 forwardUp = self->mStartForward + self->mStartUp;
     self->mStartForwardUp = NormalizedInline(forwardUp);
     self->mLooksDown = startPitch * kRadToDeg > *openingAngle * kRadToDeg * 0.25f;
     self->mUnk138 = 0;
@@ -243,10 +219,7 @@ void StartTurnedCamera(TurnedCamera* self, EntityWorld* world, const Matrix* sta
     self->mUnk140 = 1.0f;
     if (PlayerEntity* entity = (*player)->mEntity) {
         const Matrix* m = entity->mMatrix;
-        AudioVec3 d;
-        d.x = self->mAhead.x - m->m[0][3];
-        d.y = self->mAhead.y - m->m[1][3];
-        d.z = self->mAhead.z - m->m[2][3];
+        AudioVec3 d = self->mAhead - PositionOf(*m);
         AudioVec3 local;
         local.x = m->m[2][0] * d.z + (m->m[0][0] * d.x + d.y * m->m[1][0]);
         local.y = m->m[2][1] * d.z + (m->m[0][1] * d.x + d.y * m->m[1][1]);

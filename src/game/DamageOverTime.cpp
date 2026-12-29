@@ -1,26 +1,27 @@
 // Damage that goes on for a while: see include/game/DamageOverTime.h.
 #include "game/HealthComponent.h"
 #include "math/Constants.h"
+#include "math/CurveValue.h"
+#include "memory/Alloc.h"
 #include "util/Heap.h"
-
-void* operator new(size_t size, const char* tag, void* unk);    // 0x710001B840
-void* operator new[](size_t size, const char* tag, void* unk);  // 0x71000227C0
 
 // an entity that can stop the time of a DamageOverTime, see mCheckEntity
 struct Gate {
     u8 _00[0xD0];
     u32 mBlocking;  // 0xD0
 };
-EntityBase* FindEntity6877DC(const ParamSet& target, EntityWorld* world);  // 0x71006877DC, the health component
-EntityBase* FindEntity67D918(const ParamSet& target, EntityWorld* world);  // 0x710067D918, the damage component
-f32 EvaluateCurveAt(const void* curve, f32 x, const void* unk);            // 0x7100018B48
+EntityBase* FindHealth2(const ParamSet& target, EntityWorld* world)
+    __asm__("_Z16FindEntity6877DCRK8ParamSetP11EntityWorld");  // 0x71006877DC, the health component
+EntityBase* FindDamage(const ParamSet& target, EntityWorld* world)
+    __asm__("_Z16FindEntity67D918RK8ParamSetP11EntityWorld");  // 0x710067D918, the damage component
 
 // the handle of the entity
 [[gnu::always_inline]] inline u32 GetId(const ParamSet* target) {
     return ((const EntityInfo*)target)->id;
 }
 
-EntityBase* FindEntity1B7B20(const ParamSet& target, EntityWorld* world);  // 0x71001B7B20
+EntityBase* FindCharacterPhysics(const ParamSet& target, EntityWorld* world)
+    __asm__("_Z16FindEntity1B7B20RK8ParamSetP11EntityWorld");  // 0x71001B7B20
 Gate* FindGate(const ParamSet* target, EntityWorld* world) __asm__("Fn_71008600E0");
 bool GateOpen(Gate* gate, EntityWorld* world) __asm__("_Z10Get1019C0CP10Obj1019C0CPhmmmmmmffffffff");
 bool EntityBusy(EntityBase* e, EntityWorld* world) __asm__("Fn_71003B675C");
@@ -35,7 +36,7 @@ extern const void* const vt_ConditionOwner[] __asm__("g_71017BFA88");  // 0x7101
 [[gnu::always_inline]] static inline TSharedPtr<DamageCondition> Share(DamageCondition* condition) {
     if (!condition)
         return TSharedPtr<DamageCondition>();
-    ConditionOwner* owner = (ConditionOwner*)operator new(sizeof(ConditionOwner), "NA(0)", nullptr);
+    ConditionOwner* owner = AllocFor<ConditionOwner>();
     owner->mRefCount = 1;
     owner->vtable = vt_ConditionOwner;
     owner->mCondition = condition;
@@ -116,7 +117,7 @@ void DamageOverTimeList::Reserve(u64 capacity) {
     if ((u64)(s64)mCapacity >= capacity)
         return;
     u64 size = capacity * sizeof(DamageOverTime);
-    DamageOverTime* items = size ? (DamageOverTime*)operator new[](size, "NA(0)", nullptr) : nullptr;
+    DamageOverTime* items = size ? (DamageOverTime*)HeapAllocArray(size) : nullptr;
     DamageOverTime* to = items;
     for (DamageOverTime *it = begin(), *last = end(); it != last; ++it, ++to)  // cold
         new (to) DamageOverTime(static_cast<DamageOverTime&&>(*it));           // cold
@@ -151,21 +152,22 @@ DamageOverTime* DamageOverTimeList::Erase(DamageOverTime* first, DamageOverTime*
 bool DamageOverTime::Update(EntityWorld* world, const ParamSet* target, f32 dt) {  // hot 100000
     mElapsed += dt;
     if (mCheckEntity) {
-        EntityBase* e = FindEntity1B7B20(*target, world);  // cold
+        EntityBase* e = FindCharacterPhysics(*target, world);  // cold
         if (e) {                                           // cold
             Gate* gate = FindGate(target, world);          // cold
             bool blocking = false;                         // cold
+            bool isOpen = false;                           // cold
             if (gate) {                                    // cold
                 blocking = gate->mBlocking != 0;           // cold
-                if (GateOpen(gate, world))               // cold
-                    goto checked;                              // cold
+                isOpen = GateOpen(gate, world);            // cold
             }
-            bool busy = EntityBusy(e, world);  // cold
-            if (blocking || busy)                    // cold
-                return false;                        // cold
+            if (!isOpen) {                         // cold
+                bool busy = EntityBusy(e, world);  // cold
+                if (blocking || busy)              // cold
+                    return false;                  // cold
+            }
         }
     }
-checked:
     for (TSharedPtr<DamageCondition>*c = mConditions.mItems, *e = c + mConditions.mCount; c != e; ++c) {
         if (!c->mPtr->Check(this, world, target))  // cold
             return false;                          // cold
@@ -204,7 +206,7 @@ checked:
 // 0x710085FC80
 bool DamageOverTime::Apply(EntityWorld* world, const ParamSet* target) {
     DamageInfo info;
-    if (FindEntity6877DC(*target, world)) {
+    if (FindHealth2(*target, world)) {
         DamageAmounts amounts = mAmounts;                                // cold
         if (mHasCurve)                                                   // cold
             amounts.Scale(EvaluateCurveAt(&mCurve, mElapsed, nullptr));  // cold
@@ -236,13 +238,13 @@ bool DamageOverTime::Apply(EntityWorld* world, const ParamSet* target) {
     info.mUnk434 = mUnk168;     // cold
     info.mCancelsMotion = mCancelsMotion;  // cold
 
-    if (EntityBase* entity = FindEntity6877DC(*target, world)) {  // cold
+    if (EntityBase* entity = FindHealth2(*target, world)) {  // cold
         HealthResult result;                                      // cold
         ((CHealthComponent*)entity)
             ->TakeDamage(world, DamageSource({mComponent}, {GetId(target)}, &kNoHandle, 0), info, &result);  // cold
         return result.mOutcome < HealthResult::kEmptiesShield || result.mOutcome > HealthResult::kUnk6;      // cold
     }
-    if (EntityBase* damage = FindEntity67D918(*target, world)) {
+    if (EntityBase* damage = FindDamage(*target, world)) {
         DamageResult result =
             ((CDamageComponent*)damage)
                 ->ProcessDamage((StateContext*)world, DamageSource({mComponent}, {GetId(target)}, &kNoHandle, 0), info,

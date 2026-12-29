@@ -12,7 +12,7 @@ GameBlock* AllocGameBlock(s32 wanted, s32 minData) {
     s32 need = minData + 0x10;
     size = need > size ? need : size;
     size = (size + 0x3F) & ~0x3F;
-    GameBlock* b = (GameBlock*)AllocGameMemory(size, 1, 10, nullptr);
+    GameBlock* b = (GameBlock*)AllocGameMemory(size, kZeroed, 10, nullptr);
     b->mNext = nullptr;
     b->mUsed = 0;
     b->mCapacity = size - 0x10;

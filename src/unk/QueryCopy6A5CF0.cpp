@@ -14,9 +14,10 @@ void DealWithoutAmounts(const DamageInfo* damage, StateContext* ctx, const u32* 
     info.mTotalAmount = 0.0f;
     info.mPlace = *place;
     info.mHitPlace = *hitPlace;
-    if ((info.mKind.mAmountMask != 0 || info.mOverTime.mValid || (info.mKind.mFlags & 1)) && *entity != 0xFFFFFFFF) {
+    if ((info.mKind.mAmountMask != 0 || info.mOverTime.mValid || (info.mKind.mFlags & DamageKind::kInstantKill)) &&
+        *entity != kNullHandle) {
         DamageInfo applied(info);
-        applied.mKind.mFlags |= 8;
+        applied.mKind.mFlags |= DamageKind::kUnk8;
         SpreadDamage(ctx, DamageSource(*component, *entity), applied, applied, {}, {}, {});
     }
 }

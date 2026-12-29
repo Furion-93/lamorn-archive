@@ -1,6 +1,7 @@
 // build-flags: -falign-loops=16
 // Locking one of a set of sharded free lists (counts and spin locks side by side). Names are guesses.
 #include "memory/SmallAllocator.h"
+#include "util/Atomic.h"
 
 s32 LockFullestShard(s32 count, s32* order, s32* counts, s32* locks, s32 tries);  // 0x71000FC980
 
@@ -24,7 +25,7 @@ s32 LockFullestShard(s32 count, s32* order, s32* counts, s32* locks, s32 tries) 
             return -1;
         s32 index = -1;
         for (s32 k = 0; k < n; k++) {
-            if (__atomic_exchange_n(&locks[order[k]], 1, __ATOMIC_SEQ_CST) == 0) {
+            if (ExchangeValue(&locks[order[k]], 1) == 0) {
                 index = order[k];
                 break;
             }
@@ -32,7 +33,7 @@ s32 LockFullestShard(s32 count, s32* order, s32* counts, s32* locks, s32 tries) 
         if (index >= 0) {
             if (counts[index] > 0)
                 return index;
-            __atomic_exchange_n(&locks[index], 0, __ATOMIC_SEQ_CST);
+            ExchangeValue(&locks[index], 0);
         }
     } while (--tries > 0);
     return -1;

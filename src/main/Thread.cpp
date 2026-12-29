@@ -53,8 +53,8 @@ bool Thread::Start(const String& name, int (*fn)(void*), void* arg, u32 coreMask
     mName = name;  // count 3000
     mCore = core;  // count 3000
     mStack = nullptr;  // count 3000
-    nn::os::ThreadType* thread = static_cast<nn::os::ThreadType*>(operator new(0x1C0, "NA(0)", nullptr));  // count 3000
-    void* stack = AllocTagged(0x100000, 2, 1, 0x1000, "NA(0)", "uint8");  // count 3000
+    nn::os::ThreadType* thread = static_cast<nn::os::ThreadType*>(HeapAlloc(0x1C0));  // count 3000
+    void* stack = AllocTagged(0x100000, kAllocAligned, 1, 0x1000, "NA(0)", "uint8");  // count 3000
     mPending = thread;  // count 3000
     ClearEvent(&mEvent);  // count 3000
     int priority = nn::os::GetThreadCurrentPriority(nn::os::GetCurrentThread());  // count 3000

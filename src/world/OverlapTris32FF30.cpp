@@ -5,14 +5,13 @@
 // (the original keeps the triangle box in memory there). Layout and scheduling differ.
 #include <arm_neon.h>
 
+#include "math/RowSum.h"
 #include "math/Vectors.h"
 #include "physics/CollisionMesh.h"
+#include "util/VirtualSlots.h"
 
 // SurfaceFilter in physics/Raycast.h, with its functions
-struct TriangleFilter {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
+struct TriangleFilter : VirtualSlots<3> {
     virtual bool Accepts(const MeshShape* mesh, const phys::Surface* surface, const AudioVec3* normal);  // +0x18
 };
 
@@ -22,15 +21,6 @@ u32 TouchesTriangle(SurfaceTriangle* triangle, u64 transform, u8* shape, f32 mar
 
 bool TouchesMesh(phys::Shape* shape, u64 transform, MeshShape* meshShape, const phys::Matrix* meshTransform,
                  TriangleFilter* filter, f32 marginA, f32 marginB) __asm__("fn_710032FF30");
-
-static inline float32x2_t RowSum(float32x4_t v) {
-    float32x2_t s = vadd_f32(vget_high_f32(v), vget_low_f32(v));
-    return vpadd_f32(s, s);
-}
-
-static inline float32x4_t ToPoint(const f32* p) {
-    return vcombine_f32(vld1_f32(p), vcreate_f32(*(const u32*)&p[2] | 0x3F80000000000000ull));
-}
 
 static inline AudioVec3 TransformPoint(const phys::Matrix* m, const AudioVec3& v) {
     float32x4_t r0 = vld1q_f32(m->m[0]);
@@ -89,8 +79,8 @@ bool TouchesMesh(phys::Shape* shape, u64 transform, MeshShape* meshShape, const 
             s64 end = (s64)node->mFirst + node->mCount;
             for (s64 j = node->mFirst; j < end; j++) {
                 const MeshNode* child = &nodes[j];
-                float32x4_t lo = ToPoint(child->mMin);
-                float32x4_t hi = ToPoint(child->mMax);
+                float32x4_t lo = LoadPoint(child->mMin);
+                float32x4_t hi = LoadPoint(child->mMax);
                 f32 min[3], max[3];
                 for (int r = 0; r < 3; r++) {
                     float32x4_t row = vld1q_f32(meshTransform->m[r]);
@@ -121,8 +111,8 @@ bool TouchesMesh(phys::Shape* shape, u64 transform, MeshShape* meshShape, const 
                 }
                 if (!Overlaps(shapeMin, shapeMax, min, max))
                     continue;
-                AudioVec3 toB = vec::Sub(corners[1], corners[0]);
-                AudioVec3 toC = vec::Sub(corners[2], corners[0]);
+                AudioVec3 toB = corners[1] - corners[0];
+                AudioVec3 toC = corners[2] - corners[0];
                 AudioVec3 normal = NormalizedInline(vec::Cross(toB, toC));
                 phys::Surface surface = meshShape->GetSurface(triangle.mSurface);
                 if (filter->Accepts(meshShape, &surface, &normal) &&

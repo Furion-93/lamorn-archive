@@ -1,8 +1,9 @@
 // Destructor of the record that RecordE58EEC builds (vtable 0x71017B3BB0): drops the counted object
 // at +0x38 and the plain counted block at +0x10 (freed straight to its heap). Names are guesses.
+#include "util/Atomic.h"
 #include "util/Heap.h"
 
-extern u8 g_71017B3BB0[] __asm__("g_71017B3BB0");  // 0x71017B3BB0
+extern u8 kVtable[] __asm__("g_71017B3BB0");  // 0x71017B3BB0
 
 struct Counted {
     virtual void Unk00();
@@ -28,14 +29,14 @@ struct RecordE58F48 {
 
 // 0x7100E58F48
 RecordE58F48::~RecordE58F48() {
-    mVtable = g_71017B3BB0;
+    mVtable = kVtable;
     if (Counted* o = mObject) {
-        if (__atomic_sub_fetch(&o->mRefCount, 1, __ATOMIC_SEQ_CST) == 0)
+        if (DropCount(&o->mRefCount) == 0)
             o->Destroy();  // cold
         mObject = nullptr;
     }
     if (Block* b = mBlock) {
-        if (__atomic_sub_fetch(&b->mRefCount, 1, __ATOMIC_SEQ_CST) == 0)  // count 10
+        if (DropCount(&b->mRefCount) == 0)  // count 10
             HeapFree(mBlock);  // count 10
     }
 }

@@ -1,6 +1,7 @@
 // JobQueue::RunOneJob (render/RenderDevice.h).
 #include "jobs/Job.h"
 #include "jobs/RunOneJob.h"
+#include "util/Atomic.h"
 
 // 0x71000C155C
 void JobQueue::RunOneJob(u64 laneMask) {
@@ -11,7 +12,7 @@ void JobQueue::RunOneJob(u64 laneMask) {
 void JobQueue::Run(JobBase* job) {
     switch (job->GetState()) {
     case 0:
-        __atomic_store_n(&job->mStarted, 1, __ATOMIC_RELEASE);
+        StoreRelease(&job->mStarted, 1);
         [[fallthrough]];
     case 1:
         job->Execute(this);

@@ -2,6 +2,7 @@
 // and offset on every axis) and queries the member at +0x170 with it (0x7100F3D3D8); the query's
 // 0x38-byte result is dropped. 7 callers. Names are guesses.
 #include "math/Types.h"
+#include "math/VectorMath.h"
 
 struct Scale {
     u8 pad00[0xC];
@@ -16,6 +17,8 @@ struct QueryResult {
 struct Owner {
     u8 pad00[0x30];
     Scale* mScale;  // 0x30
+    u8 pad38[0x170 - 0x38];
+    u8 mTarget[1];  // 0x170, what is asked; the real size is not known
 };
 
 void Query(void* target, u64 arg, const Vec3* point, QueryResult* out)
@@ -27,8 +30,8 @@ void ScaledQuery(Owner* self, u64 arg, const Vec3* point)
 // 0x7100F3D0B4
 void ScaledQuery(Owner* self, u64 arg, const Vec3* point) {
     const Scale* s = self->mScale;
-    Vec3 scaled = {s->mScale * point->x, s->mScale * point->y, s->mScale * point->z};
+    Vec3 scaled = s->mScale * *point;
     Vec3 p = {scaled.x + s->mOffset, scaled.y + s->mOffset, scaled.z + s->mOffset};
     QueryResult result;
-    Query((u8*)self + 0x170, arg, &p, &result);
+    Query(self->mTarget, arg, &p, &result);
 }

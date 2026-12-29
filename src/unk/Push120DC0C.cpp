@@ -4,11 +4,12 @@
 // 0.001 away (and, unless it is closer than 0.025, within 90 degrees of the wanted direction), the
 // direction to the target scaled by its distance (less a damping term, not below 0), faded in by
 // 1 - 0.8667^(dt * 60). Otherwise zero. Names are guesses.
+#include "math/CMath.h"
 #include "math/Functions.h"
+#include "math/MinMax.h"
+#include "math/Numbers.h"
 #include "util/FastMath.h"
 #include "util/Product.h"
-
-extern "C" f32 powf(f32, f32);
 
 struct OptPos {
     Vec3 mPos;
@@ -28,8 +29,8 @@ struct Slider {
     OptPos mTo;  // 0x14C
     u8 _15C[0x244 - 0x15C];
     s32 mNormalCount;          // 0x244
-    Vec2 mNormals[1];  // 0x248
-    // the damping record at 0x3E8
+    Vec2 mNormals[(0x3E8 - 0x248) / sizeof(Vec2)];  // 0x248, the real length is not known
+    u8 mDamping[1];  // 0x3E8, the record of the damping
 };
 
 Vec2 Velocity(Slider* self, World* world) __asm__("_Z9Get1870B0P9Obj1870B0m");
@@ -79,13 +80,13 @@ Vec2 Push(Slider* self, World* world, f32 dt) __asm__("_Z11Push120DC0CP13Slider1
     if (!(dist < 0.025f)) {
         Vec2 c = SafeNormalized2D(&wanted);
         Vec2 e = SafeNormalized2D(&d);
-        f32 angle = 1.5707964f;
+        f32 angle = numbers::kHalfPi;
         if (!WithinAngle2D(c, e, angle))
             return zero;
     }
-    f32 damp = Damping(world, (u8*)self + 0x3E8);
+    f32 damp = Damping(world, self->mDamping);
     f32 t = dist + Product(damp * 0.0f, -0.01f);
-    f32 len = 0.0f - t >= 0.0f ? 0.0f : t;
+    f32 len = Max(0.0f, t);
     Vec2 dir = SafeNormalized2D(&d);
     f32 x = dir.x * len;
     f32 y = dir.y * len;

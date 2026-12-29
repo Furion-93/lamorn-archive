@@ -1,0 +1,134 @@
+// src/pcmenu/CampDrone.cpp: a figure of a "tower" in a "camp" with a copy of what makes one use a device, all made here (no game data).
+// With arguments: CampDroneTest <romfs> <out>: the camp of the real game to <out>/camp.room; needs <out>/codes.bin as LooksTest does
+#include "../src/pcmenu/CampDrone.h"
+
+#include <cmath>
+
+#include "../src/pcmenu/World.h"
+#include "PlaceMaker.h"
+
+namespace {
+
+using port::pcmenu::world::OwnGuid;
+constexpr uint32_t kFigure = 0xDF31EC16, kShows = 0x948D7F67, kCharacter = 0xF8771358, kClip = 0x0ED62B08, kRelay = 0x8FE0BFC9, kRun = 0xD432447E;
+
+Props Read(const Bytes& d, size_t at = 0) {
+    Props out;
+    size_t p = at + 2;
+    for (int i = 0, n = Get<uint16_t>(d, at); i < n; i++) {
+        const size_t size = Get<uint16_t>(d, p + 4);
+        out.emplace_back(Get<uint32_t>(d, p), d.substr(p + 6, size)), p += 6 + size;
+    }
+    CHECK(p == d.size());
+    return out;
+}
+
+void Rooms() {
+    const std::filesystem::path dir = std::filesystem::temp_directory_path() / "mp4port_campdrone_test";
+    std::filesystem::remove_all(dir);
+    const Bytes character = G('A', 1), skin = G('A', 2), known = G('A', 3), other = G('A', 4), look = G('A', 5);
+    Put(dir / "scene.pak", Pack_({{"CHPR", character, "of " + skin + known}, {"CMDL", skin, "skin"}, {"CMDL", other, "nobody asks for it"}}));
+    Put(dir / "always.pak", Pack_({{"TXTR", known, "known"}}));
+    AssetLibrary library;
+    library.Add(dir / "always.pak", true), library.Add(dir / "scene.pak", false);
+
+    Place tower, camp;
+    tower.NewFloor('F');
+    const Bytes inner = List({{1, character}, {2, look}, {3, Pack(2u)}});
+    const int figure = tower.Add(kFigure, G('f', 1), List({{kShows, List({{kCharacter, inner}}).substr(2) + Bytes(2, '\0')}, {0xBF414356, Bytes(1, '\0')}}));
+    const int scene = tower.Add(kPlain, G('f', 2)), root = tower.Entity(G('b', 1), {}), body = tower.Entity(G('b', 2), {figure, scene}, root);
+    tower.parts[(size_t)body].data[4] = 0;  // asleep until the scene
+    tower.Send(figure, 0x77, tower.parts[(size_t)scene].guid);
+
+    camp.NewFloor('H');
+    camp.strings = Bytes("camp\0", 5);
+    const int hint = camp.Add(kPlain, G('x', 1)), arms = camp.Add(kRelay, G('x', 2)), user = camp.Add(kPlain, G('x', 3)), rests = camp.Add(kRelay, G('x', 4)), done = camp.Add(kRelay, G('x', 5)),
+              broken = camp.Add(kRelay, G('x', 6));
+    const int place = camp.Entity(G('y', 1), {arms, rests, done, broken}), asks = camp.Entity(G('y', 2), {hint, user}, place), away = camp.Add(kPlain, G('z', 1));
+    camp.Send(arms, 0x11, camp.parts[(size_t)asks].guid), camp.Link(user, "HINT", hint);
+    const auto put = [&](int e, float x, float y, float z, float turn) { Set(camp.parts[(size_t)e].data, 23, x), Set(camp.parts[(size_t)e].data, 27, y), Set(camp.parts[(size_t)e].data, 31, z), Set(camp.parts[(size_t)e].data, 39, turn); };
+    put(place, 1, 2, 3, -90), put(asks, 3, 3.5f, 3, 90);  // two in front of the root, who looks along +x
+    camp.Send(rests, 0x22, camp.parts[(size_t)asks].guid), camp.Send(rests, kRun, camp.parts[(size_t)away].guid);
+    camp.Send(done, kRun, camp.parts[(size_t)away].guid), camp.Send(done, 0x33, camp.parts[(size_t)away].guid);
+    camp.Send(broken, 0x22, camp.parts[(size_t)asks].guid), camp.Send(broken, 0x44, camp.parts[(size_t)hint].guid);
+    const int grouped = camp.Add(kPlain, G('q', 1), "in a group");
+    camp.parts[(size_t)place].data += camp.parts[(size_t)grouped].guid, Set(camp.parts[(size_t)place].data, 63, 5u);
+    camp.floors.back().parts.pop_back();
+    camp.floors.back().groups.push_back({G('Q', 1), {grouped}});
+    camp.loads = {"RTXT" + known};
+
+    const auto own = [&](int i) { return OwnGuid(camp.parts[(size_t)i].guid, 7); };
+    const Drone what{G('R', 1), (int)camp.parts.size(), G('R', 2), (int)tower.parts.size(), tower.Number(body), camp.Number(place), camp.Number(asks), camp.Number(arms), camp.Number(rests), camp.Number(done), camp.Number(broken), own(asks), own(arms),
+                     "hover", {10, 20, 30}, 90, 4, 18};
+    std::map<Bytes, Bytes> loads;
+    const Seen now(AddDrone(camp.Make(), tower.Make(), what, &library, &loads));
+    CHECK(now.parts.size() == camp.parts.size() + 9 + 2 && now.layer.size() == now.parts.size() - 2);  // the place and the drone; two in groups
+
+    // the drone, without the scene, awake, and it begins with the animation
+    const auto& e = now.parts.at(OwnGuid(tower.parts[(size_t)body].guid, 7));
+    const Bytes shown = OwnGuid(tower.parts[(size_t)figure].guid, 7);
+    CHECK(e.type == kEntity && e.data[4] == 1 && e.links.empty() && e.data.size() == 67 + 16 && e.data.substr(67) == shown && e.data.substr(7, 16) == Bytes(16, '\0'));
+    CHECK(Get<float>(e.data, 23) == 10 && Get<float>(e.data, 27) == 20 && Get<float>(e.data, 31) == 30 && Get<float>(e.data, 39) == 90 && Get<float>(e.data, 35) == 0);
+    const auto& f = now.parts.at(shown);
+    CHECK(f.conns.empty() && f.links.empty());
+    const Props all = Read(f.data, 4);
+    CHECK(all.size() == 1 && all[0].first == kShows && all[0].second.substr(all[0].second.size() - 2) == Bytes(2, '\0'));
+    if (all.size() == 1) {
+        const Bytes& v = all[0].second;
+        CHECK(Get<uint32_t>(v, 0) == kCharacter && Get<uint16_t>(v, 4) + 8u == v.size());
+        const Props in = Read(v.substr(6, v.size() - 8));
+        CHECK(in.size() == 4 && in[0].second == character && in[1].second == look && in[2].first == kClip && in[2].second.size() == 8 && in[3].second == Pack(2u));
+        CHECK(now.strings.substr(Get<uint32_t>(in[2].second, 0), Get<uint32_t>(in[2].second, 4) + 1) == Bytes("hover\0", 6));
+    }
+    CHECK(!now.strings.compare(0, 5, Bytes("camp\0", 5)));
+
+    // the copy of the device, with its own ends: she stands four in front of the drone, that is at -x, and looks at it
+    const auto &a = now.parts.at(own(asks)), &p = now.parts.at(own(place)), &r = now.parts.at(own(arms)), &u = now.parts.at(own(user));
+    const auto near = [](const Bytes& d, float x, float y, float z, float turn) {
+        return std::abs(Get<float>(d, 23) - x) + std::abs(Get<float>(d, 27) - y) + std::abs(Get<float>(d, 31) - z) + std::abs(std::remainder(Get<float>(d, 39) - turn, 360.0f)) < 0.001f;
+    };
+    CHECK(near(p.data, 6, 18, 30, -90) && near(a.data, 8, 19.5f, 30, 90));
+    const auto sent = [&](int i) -> const std::vector<Bytes>& { return now.parts.at(own(i)).conns; };
+    CHECK(sent(rests).size() == 1 && Get<uint32_t>(sent(rests)[0], 4) == 0x22 && sent(rests)[0].substr(8, 16) == own(asks));  // nothing to the rest of the camp
+    CHECK(sent(done).size() == 1 && Get<uint32_t>(sent(done)[0], 4) == kRun && sent(done)[0].substr(8, 16) == own(rests));
+    CHECK(sent(broken).size() == 1 && Get<uint32_t>(sent(broken)[0], 4) == 0x44 && sent(broken)[0].substr(8, 16) == own(hint));
+    CHECK(a.data.substr(67) == own(hint) + own(user) && p.data.substr(67) == own(arms) + own(rests) + own(done) + own(broken) + own(grouped) && a.links.at(0).substr(4, 16) == own(place) && u.links.at(0).substr(4, 16) == own(hint));
+    CHECK(r.conns.size() == 1 && r.conns[0].substr(8, 16) == own(asks) && now.parts.count(own(grouped)) && !now.parts.count(own(away)));
+    // the camp's own ones as they were
+    for (const auto& c : camp.parts) CHECK(now.parts.at(c.guid).data == c.data && now.parts.at(c.guid).conns == c.conns && now.parts.at(c.guid).links == c.links);
+    CHECK(loads.size() == 3 && loads.at(character) == "CHPR" && loads.at(skin) == "CMDL" && !library.Always(skin));
+    CHECK(now.loads.size() == 3 && now.loads.count("RPHC" + character) && now.loads.count("LDMC" + skin));
+
+    // another version of the game: as it is
+    for (int i = 0; i < 3; i++) {
+        Drone wrong = what;
+        i == 0 ? wrong.campCount++ : i == 1 ? wrong.towerCount++ : wrong.asks++;
+        bool stopped = false;
+        try {
+            AddDrone(camp.Make(), tower.Make(), wrong, &library, &loads);
+        } catch (const SceneError&) {
+            stopped = true;
+        }
+        CHECK(stopped);
+    }
+    std::filesystem::remove_all(dir);
+}
+
+int Real(const std::string& romfs, const std::filesystem::path& out) {
+    static Bytes codes(6144, '\0');
+    if (std::ifstream f(out / "codes.bin", std::ios::binary); f.read(codes.data(), (std::streamsize)codes.size())) GiveCodes((const uint8_t*)codes.data());
+    const std::string path = romfs + "/Patch/Z_198_NXPatch.pak.patch";
+    std::ifstream f(path, std::ios::binary);
+    const auto room = CampWithDrone(f, ReadContents(f), path);
+    CHECK(!room.second.empty());
+    std::ofstream(out / "camp.room", std::ios::binary) << room.second;
+    return Done();
+}
+
+}  // namespace
+
+int main(int argc, char** argv) {
+    if (argc == 3) return Real(argv[1], argv[2]);
+    Rooms();
+    return Done();
+}

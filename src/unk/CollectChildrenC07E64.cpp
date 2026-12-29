@@ -37,8 +37,8 @@ struct ChildOwner {
 // 0x7100C07E64
 void ChildOwner::Collect(MaskedChildSet* set, s32 mode) {  // hot
     if (mUseOwn && mode == 1) {
-        if (g_71018AB9E8.mHas) {
-            ReadyChildC07E64* ready = g_71018AB9E8.mPtr;
+        if (gReadyChildA.mHas) {
+            ReadyChild* ready = gReadyChildA.mPtr;
             if (ready->IsReady()) {
                 if (MaskedChild* shared = ready->mOwner) {
                     set->Add(&mOwnChild);
@@ -49,8 +49,8 @@ void ChildOwner::Collect(MaskedChildSet* set, s32 mode) {  // hot
             }
         }
     } else if (mUseList) {
-        if (g_71018F96C0.mHas) {
-            ReadyChildC07E64* ready = g_71018F96C0.mPtr;
+        if (gReadyChildB.mHas) {
+            ReadyChild* ready = gReadyChildB.mPtr;
             if (ready->IsReady()) {
                 if (MaskedChild* shared = ready->mOwner) {
                     if (mItemCount != 0) {

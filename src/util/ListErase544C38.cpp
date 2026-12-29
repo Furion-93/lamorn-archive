@@ -2,11 +2,11 @@
 // iterator {next node, list}. Names are guesses.
 #include "util/LinkedNodes.h"
 
-LinkedPos<0> EraseNode544C38(LinkedNodes<0>* list, LinkedNode<0>* node)
+LinkedPos<0> EraseNode(LinkedNodes<0>* list, LinkedNode<0>* node)
     __asm__("_ZN10List544C385EraseEP10Node544C38");  // 0x7100544C38
 
 // 0x7100544C38
-LinkedPos<0> EraseNode544C38(LinkedNodes<0>* list, LinkedNode<0>* node) {
+LinkedPos<0> EraseNode(LinkedNodes<0>* list, LinkedNode<0>* node) {
     LinkedNode<0>* next;  // count 100000
     if (node)  // count 100000
         next = node->mNext;  // count 100000

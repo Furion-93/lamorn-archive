@@ -1,8 +1,7 @@
 // build-flags: -fno-builtin-memcpy
 // More small leaf functions found by next.py. Names are guesses.
 #include "types.h"
-
-extern "C" void* memcpy(void* dst, const void* src, size_t n);
+#include "util/CString.h"
 
 // --- 0x7100DA26B4: the item when its id matches
 struct Item {
@@ -24,7 +23,7 @@ Item* Slot::Find(u32 id) {
 }
 
 // --- 0x7100DA4D80: constructor {vtable, a, b}
-extern u8 vt_71017837A0[] __asm__("vt_71017837A0");
+extern u8 vt_PointerPair[] __asm__("vt_71017837A0");
 
 struct PairDA4D80 {
     void* mVtable;  // 0x00
@@ -36,7 +35,7 @@ struct PairDA4D80 {
 
 // 0x7100DA4D80
 PairDA4D80::PairDA4D80(void* a, void* b) {
-    mVtable = vt_71017837A0;
+    mVtable = vt_PointerPair;
     mA = a;
     mB = b;
 }

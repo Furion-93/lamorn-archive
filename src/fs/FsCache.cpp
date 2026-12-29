@@ -1,13 +1,7 @@
 // FsCache (include/fs/FsCache.h). Names are guesses.
 #include "fs/FsCache.h"
 #include "main/TickInfo.h"
-
-namespace nn::os {
-struct Tick {
-    s64 value;
-};
-Tick GetSystemTick();
-}  // namespace nn::os
+#include "nn/os.h"
 
 extern const f32 kFlushSeconds;  // 0x71013BED2C, 100000.0
 

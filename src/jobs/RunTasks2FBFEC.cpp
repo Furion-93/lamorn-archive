@@ -10,14 +10,11 @@
 // unseen). Mutants: of 22 executed, 2 DIFFERENT and 19 only inconclusive (crashes, hangs and call differences
 // that equiv rates weak), 1 missed (the heap array's address, used only on the unseen heap path).
 #include "main/TickInfo.h"
+#include "nn/os.h"
 #include "shapes/PushBackFunctor.h"
 #include "util/BlockDeque.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
-
-namespace nn::os {
-u64 GetSystemTick();
-}  // namespace nn::os
 
 class TaskTarget;
 typedef bool (TaskTarget::*TaskFn)(void* arg, f32 timeLeft);
@@ -144,11 +141,11 @@ bool RunTasks(TaskOwner* self, void* arg, f32 budget) {
     if (deque->mCount == 0)
         return true;
     {
-        u64 start = nn::os::GetSystemTick();
+        u64 start = nn::os::GetSystemTick().value;
         TaskArray pending;
 #pragma nounroll
         while (deque->mCount != 0) {
-            u64 now = nn::os::GetSystemTick();
+            u64 now = nn::os::GetSystemTick().value;
             if (!(gTickToSeconds * (f32)(s64)(now - start) < budget))
                 break;
             Task task(*(Task*)&deque->mFront->mItems[deque->mFrontIndex]);
@@ -159,7 +156,7 @@ bool RunTasks(TaskOwner* self, void* arg, f32 budget) {
                 deque->mFront = deque->mFront->mNext;
                 deque->mFrontIndex = 0;
             }
-            u64 t = nn::os::GetSystemTick();
+            u64 t = nn::os::GetSystemTick().value;
             f32 spent = gTickToSeconds * (f32)(s64)(t - start);
             if (!task.Run(arg, budget - spent)) {
                 pending.Add(task);

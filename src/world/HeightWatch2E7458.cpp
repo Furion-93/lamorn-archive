@@ -8,6 +8,8 @@
 #include "game/EntityWorld.h"
 #include "math/Types.h"
 
+static constexpr u32 kStateDropped = 0x6DAFD0FD;
+
 struct Pose {
     u8 _00[0x3C];
     Vec3 mPos;  // 0x3C
@@ -144,7 +146,7 @@ void UpdateHeightWatch(Watch* self, EntityWorld* world) {
         return;
     }
     if (p->mSendState && drop > p->mStateDrop)
-        SendState(self, 0x6DAFD0FD, world);
+        SendState(self, kStateDropped, world);
     if (state - 4 > 0xFFFFFFFCu)
         return;
     p = self->mParams;
@@ -160,7 +162,7 @@ void UpdateHeightWatch(Watch* self, EntityWorld* world) {
     DamageEntity(world, self, {target}, DamageSource({self->mId}, {*UserKey(self)}, &kNoHandle, 0),
                  DamageInfo(1.0f, DamageKind::kEnvironment, DamageKind::kKillSelf, GetDefaultDamageType(),
                             DefaultHash(), self->mParams->mLists));
-    if (self->mParams->mNotify && self->mTrigger != 0xFFFFFFFF) {
+    if (self->mParams->mNotify && self->mTrigger != kNullHandle) {
         u32 trigger = self->mTrigger;
         DamagePlace sender;
         sender.mEntity = self->mId;

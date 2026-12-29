@@ -1,24 +1,14 @@
 // Where a component puts its object, as a matrix: six value sources give a position and three angles in degrees. The
 // angles are turned into the frame of the entity unless they are local, and with a pivot the object turns around that.
 // Fn_710040C2D0 makes the rotation (z, y, x in radians, then the position). Names are guesses.
+#include "math/CMath.h"
 #include "math/Constants.h"
 #include "math/Functions.h"
 #include "math/Transform.h"
+#include "math/VectorMath.h"
+#include "util/VirtualSlots.h"
 
-extern "C" f32 sinf(f32);
-extern "C" f32 cosf(f32);
-
-struct ValueSource {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
+struct ValueSource : VirtualSlots<10> {
     virtual f32 Get();  // +0x50
 };
 struct PlacementProps {
@@ -93,7 +83,7 @@ Matrix34 GetMatrix(PlacementComponent* self) {  // hot
         !(__builtin_fabsf(props->mPivot.z) < kNoPivot)) {
         Vec3 pos = {self->mPos[0]->Get(), self->mPos[1]->Get(), self->mPos[2]->Get()};  // count 5000
         const Vec3& pivot = self->mProps->mPivot;                                       // count 5000
-        Vec3 rel = {pos.x - pivot.x, pos.y - pivot.y, pos.z - pivot.z};                 // count 5000
+        Vec3 rel = pos - pivot;                 // count 5000
         f32 z = angle.z * kDegToRad;                                                    // count 5000
         f32 y = angle.y * kDegToRad;                                                    // count 5000
         f32 x = angle.x * kDegToRad;                                                    // count 5000

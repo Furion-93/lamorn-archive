@@ -7,8 +7,14 @@
 // turn curve's value by at most 2 * dt. Names are guesses.
 #include "audio/AudioVec.h"
 #include "audio/Curve.h"
+#include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
+#include "game/SteerGroups.h"
+#include "math/CMath.h"
+#include "math/Near.h"
+#include "math/Numbers.h"
 #include "math/Types.h"
 #include "math/Vectors.h"
 #include "unk/ParamSet.h"
@@ -16,18 +22,15 @@
 
 using namespace vec;
 
-extern "C" f32 sinf(f32);
-extern "C" f32 cosf(f32);
-extern "C" f32 acosf(f32);
+static constexpr u32 kAeronaut = kTypePsydroidAeronaut;
 
 // the angle between two vectors, 0 when one of them is (almost) zero
 static inline f32 AngleBetween(const Vec3& a, const Vec3& b) {
     f32 la = Length(a);
     f32 lb = Length(b);
-    if (la > 1.1920929e-07f && lb > 1.1920929e-07f) {
-        f32 c = (a.x * b.x + a.y * b.y + a.z * b.z) / (la * lb);
-        c = -1.0f - c >= 0.0f ? -1.0f : c;
-        c = c - 1.0f >= 0.0f ? 1.0f : c;
+    if (la > kFloatEpsilon && lb > kFloatEpsilon) {
+        f32 c = Dot(a, b) / (la * lb);
+        c = ClampSigned(c);
         return acosf(c);
     }
     return 0.0f;
@@ -174,22 +177,6 @@ struct GroupNode {
     GroupNode* mNext;  // 0x40
 };
 
-struct GroupBucket {
-    u8 _00[0x10];
-    GroupNode* mFirst;  // 0x10
-};
-
-struct GroupSlot {
-    GroupBucket* mBucket;
-    u64 mUnk08;
-};
-
-struct Groups {
-    u8 _00[0x60];
-    s32 mCount;         // 0x60
-    GroupSlot* mSlots;  // 0x68
-};
-
 struct Steer {
     u8 _00[8];
     Settings* mSettings;  // 0x08
@@ -210,39 +197,16 @@ u32 SameSide(EntityWorld* world, const Body* body, const OptVec3* at) __asm__("F
 OptVec2 Correct(EntityBase* corrector, EntityWorld* world, const f32* xz, f32 speed)
     __asm__("Fn_7100359FEC");
 
-// the entity behind a handle, asked for its type (the answer is not used)
-template <typename T>
-[[gnu::always_inline]] static inline T* Get(EntityWorld* world, u32 handle) {
-    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
-    e->GetTypeId();
-    return (T*)e;
-}
-
-static inline EntityBase* FindTyped(EntityWorld* world, u32 handle, u32 type) {
-    if (handle == kNullHandle)
-        return nullptr;
-    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
-    if (e && e->mHandle == handle && IsAlive(e) && e->GetTypeId() == type)
-        return e;
-    return nullptr;
-}
-
-static inline EntityBase* FindAlive(EntityWorld* world, u32 handle) {
-    if (handle == kNullHandle)
-        return nullptr;
-    return FindAliveEntity(world, handle);
-}
-
-// the body of the entity linked to the kTypeTargeting entity of a parameter set when it is active (0xD8)
+// the body of the entity linked to the kTypeTargeting entity of a parameter set when it is active
 static inline Body* LinkedBody(EntityWorld* world, const ParamSet* params) {
     EntityBase* e = FindTypedEntity(world, params->GetCounted(kTypeTargeting), kTypeTargeting);
     if (!e)
         return nullptr;
-    EntityBase* l = FindAlive(world, ((Linked*)e)->mLink);
+    EntityBase* l = FindLiveEntity(world, ((Linked*)e)->mLink);
     if (!l)
         return nullptr;
     Body* b = ((Mover*)l)->mBody;
-    if (!b || (b->mFlags & 0xF8) != 0xD8)
+    if (!b || !IsActiveState(b->mFlags))
         return nullptr;
     return b;
 }
@@ -251,8 +215,8 @@ static inline Body* LinkedBody(EntityWorld* world, const ParamSet* params) {
 static inline f32 Approach(f32 value, f32 target, f32 step) {
     f32 hi = value + step;
     f32 lo = value - step;
-    f32 up = target - hi >= 0.0f ? hi : target;
-    f32 down = target - lo >= 0.0f ? target : lo;
+    f32 up = Min(target, hi);
+    f32 down = Max(target, lo);
     return target >= value ? up : down;
 }
 
@@ -263,12 +227,12 @@ bool SteerMover(Steer* self, EntityWorld* world, f32 dt)
 // on a left-over s7 at the Fn_7100359FEC call); 22 of 24 mutants caught. Registers and scheduling differ.
 // 0x71012D709C
 bool SteerMover(Steer* self, EntityWorld* world, f32 dt) {
-    Output* out = (Output*)FindTyped(world, self->mMover, kTypeNavigation);
+    Output* out = (Output*)FindTypedEntityEven(world, self->mMover, kTypeNavigation);
     self->mPrevVel = self->mVel;
     s32 state = Get<State>(world, self->mStateEntity)->mState;
     if (state == 2) {
         Mover* m = Get<Mover>(world, self->mMover);
-        Driver* d = (Driver*)FindTyped(world, m->mDriver, kTypeCharacterPhysics);
+        Driver* d = (Driver*)FindTypedEntityEven(world, m->mDriver, kTypeCharacterPhysics);
         if (world->mFrame == 0 && d->mUnk1C0 == 0) {
             self->mVel = {0.0f, 0.0f, 0.0f};
             self->mSpeed = 0.0f;
@@ -316,18 +280,18 @@ bool SteerMover(Steer* self, EntityWorld* world, f32 dt) {
                     if (groups->mCount != 0) {
                         Vec3 to = {body->mTransform->mPos.x - at.mValue.x, 0.0f,
                                            body->mTransform->mPos.z - at.mValue.z};
-                        f32 best = 6.2831855f;
+                        f32 best = numbers::kTwoPi;
                         f32 count = 1.0f;
                         for (GroupSlot *s = groups->mSlots, *sEnd = s + groups->mCount; s != sEnd; ++s) {
                             if (!s->mBucket)
                                 continue;
                             for (GroupNode* n = s->mBucket->mFirst; n; n = n->mNext) {
-                                if ((n->mFlags & 0xF8) != 0xD8)
+                                if (!IsActiveState(n->mFlags))
                                     continue;
                                 Body* nb = n->mBody;
                                 if (nb->mId == body->mId)
                                     continue;
-                                EntityBase* ne = FindTypedEntity(world, nb->Params()->GetSel(0x1F4352A4), 0x1F4352A4);
+                                EntityBase* ne = FindTypedEntity(world, nb->Params()->GetSel(kAeronaut), kAeronaut);
                                 if (!ne)
                                     continue;
                                 if ((SameSide(world, ((Mover*)ne)->mBody, &at) ^ side) & 1)
@@ -344,7 +308,7 @@ bool SteerMover(Steer* self, EntityWorld* world, f32 dt) {
                             }
                         }
                         if (count > 1.0f) {
-                            f32 limit = 6.2831855f / count * 0.5f;
+                            f32 limit = numbers::kTwoPi / count * 0.5f;
                             if (best < limit)
                                 target = (best / limit * 0.25f + 0.75f) * set->mSpeed;
                         }
@@ -352,7 +316,7 @@ bool SteerMover(Steer* self, EntityWorld* world, f32 dt) {
                 }
             }
         }
-        if (__builtin_fabsf(target - speed) < 1e-05f) {
+        if (IsNear(target, speed, 1e-05f)) {
             self->mSpeed = target;
             self->mAccelTime = 0.0f;
             self->mDecelTime = 0.0f;
@@ -373,22 +337,22 @@ bool SteerMover(Steer* self, EntityWorld* world, f32 dt) {
                 f32 y = set->mDecelCurve.Evaluate(t / set->mDecelTime, nullptr);
                 v = -(y * set->mDecel) * dt + speed;
             }
-            self->mSpeed = target - v >= 0.0f ? v : target;
+            self->mSpeed = Min(target, v);
         }
-        State* st = (State*)FindTyped(world, self->mStateEntity, 0x1F4352A4);
-        self->mVel = Scale(fwd, self->mSpeed);
+        State* st = (State*)FindTypedEntityEven(world, self->mStateEntity, kAeronaut);
+        self->mVel = fwd * self->mSpeed;
         Transform* tr = mover->mBody->mTransform;
         Vec3 pos = tr->mPos;
         Vec3 goal = mover->mHasTarget ? mover->mTarget : pos;
-        Vec3 d = {goal.x - pos.x, goal.y - pos.y, goal.z - pos.z};
+        Vec3 d = goal - pos;
         if (CanNormalize(d)) {
             s32 s = st->mState;
             if ((u32)s <= 5 && (1 << s) & 0x32) {
-                self->mVel = Scale(NormalizedInline(d), self->mSpeed);
+                self->mVel = NormalizedInline(d) * self->mSpeed;
             } else {
                 Mover* m2 = Get<Mover>(world, self->mMover);
                 TurnSource* ts = Get<TurnSource>(world, m2->mTurnSource);
-                f32 maxTurn = (*ts->mRate)->mRate * dt * 0.017453292f;
+                f32 maxTurn = (*ts->mRate)->mRate * dt * kRadiansPerDegree;
                 f32 angle = AngleBetween(fwd, d);
                 Vec3 n = NormalizedInline(d);
                 if (angle > maxTurn) {
@@ -396,25 +360,25 @@ bool SteerMover(Steer* self, EntityWorld* world, f32 dt) {
                     if (CanNormalize(c)) {
                         Vec3 axis = NormalizedInline(c);
                         Vec3 u = Cross(axis, fwd);
-                        fwd = Add(Scale(fwd, cosf(maxTurn)), Scale(u, sinf(maxTurn)));
+                        fwd = fwd * cosf(maxTurn) + u * sinf(maxTurn);
                     }
-                    self->mVel = Scale(fwd, self->mSpeed);
+                    self->mVel = fwd * self->mSpeed;
                 } else {
-                    self->mVel = Scale(n, self->mSpeed);
+                    self->mVel = n * self->mSpeed;
                 }
             }
         }
         if (st->mFixed) {
             f32 k = d.y / dt;
-            Vec3 up = Scale(Vec3{0.0f, 1.0f, 0.0f}, k);
+            Vec3 up = Vec3{0.0f, 1.0f, 0.0f} * k;
             Vec3 v = {self->mVel.x, 0.0f, self->mVel.z};
-            self->mVel = Add(up, v);
+            self->mVel = up + v;
         }
     }
-    if (EntityBase* c = FindTyped(world, self->mCorrector, kTypeAvoider)) {
+    if (EntityBase* c = FindTypedEntityEven(world, self->mCorrector, kTypeAvoider)) {
         f32 xz[2] = {self->mVel.x, self->mVel.z};
         OptVec2 r = Correct(c, world, xz, self->mSettings->mSpeed);
-        if (r.mHas && (!(__builtin_fabsf(xz[0] - r.x) < 1e-04f) || !(__builtin_fabsf(xz[1] - r.y) < 1e-04f))) {
+        if (r.mHas && (!IsNear(xz[0], r.x, 1e-04f) || !IsNear(xz[1], r.y, 1e-04f))) {
             f32 vy = self->mVel.y;
             if (!(__builtin_fabsf(r.x) < 1e-04f) || !(__builtin_fabsf(vy) < 1e-04f) ||
                 !(__builtin_fabsf(r.y) < 1e-04f)) {
@@ -459,8 +423,8 @@ bool SteerMover(Steer* self, EntityWorld* world, f32 dt) {
         Accumulator* acc = Get<Accumulator>(world, m->mAccumulator);
         acc->mCount = acc->mCount + 1.0f;
         acc->mUsed = true;
-        acc->mVel = Add(out->mVel, acc->mVel);
-        acc->mDir = Add(out->mDir, acc->mDir);
+        acc->mVel = out->mVel + acc->mVel;
+        acc->mDir = out->mDir + acc->mDir;
     }
     s32 s2 = Get<State>(world, self->mStateEntity)->mState;
     f32 turn = 0.0f;

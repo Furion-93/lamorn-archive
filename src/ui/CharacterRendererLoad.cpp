@@ -1,13 +1,20 @@
 // CharacterRenderer::Load: makes the character with everything that belongs to it. See include/ui/CharacterRenderer.h.
+#include "game/ComponentState.h"
 #include "game/EntityWorld.h"
+#include "memory/Alloc.h"
 #include "memory/GameMemory.h"
+#include "render/ModelEffect.h"
 #include "ui/CharacterDesc.h"
 #include "ui/CharacterRenderer.h"
 #include "ui/UvAnimations.h"
 #include "ui/ComponentLinks.h"
 #include "ui/SceneCalls.h"
+#include "util/AtOffset.h"
+#include "util/Atomic.h"
 #include "util/EmptyText.h"
 #include "util/ExitHandler.h"
+#include "util/Random.h"
+#include "util/StaticGuard.h"
 
 u16 GetUnk94(LoadRequest* request, const IdGuid* name) __asm__("Fn_71004C5B8C");  // 0x71004C5B8C
 // the component has loaded without a character
@@ -24,20 +31,20 @@ s32 AllocateSlot(void* table, CharacterRenderer* renderer) __asm__("_Z10Init3877
 // the entity and the character share their placement: it moves to the heap if it is still the entity's own
 [[gnu::always_inline]] static inline void SharePlacement(CharacterDesc* desc, PlacedEntity* entity) {
     if (entity->mPlacement == &entity->mOwnPlacement) {
-        SharedPlacement* copy = (SharedPlacement*)::operator new(sizeof(SharedPlacement), "NA(0)", nullptr);
+        SharedPlacement* copy = AllocFor<SharedPlacement>();
         __builtin_memcpy(copy, entity->mPlacement, sizeof(SharedPlacement));
-        __atomic_add_fetch(&copy->mRefCount, 1, __ATOMIC_ACQ_REL);
+        AddCountAcqRel(&copy->mRefCount);
         entity->mPlacement = copy;
     }
     SharedPlacement* placement = entity->mPlacement;
     if (placement)
-        __atomic_add_fetch(&placement->mRefCount, 1, __ATOMIC_ACQ_REL);
+        AddCountAcqRel(&placement->mRefCount);
     if (desc->mPlacement != placement) {
         if (desc->mPlacement)
             ReleasePlacement(desc->mPlacement);
         desc->mPlacement = placement;
         if (placement)
-            __atomic_add_fetch(&placement->mRefCount, 1, __ATOMIC_ACQ_REL);
+            AddCountAcqRel(&placement->mRefCount);
     }
     if (placement)
         ReleasePlacement(placement);
@@ -51,7 +58,7 @@ s32 AllocateSlot(void* table, CharacterRenderer* renderer) __asm__("_Z10Init3877
 [[gnu::always_inline]] static inline u32 NextSeed(EntityInfo* entity) {
     u32& seed = entity->calls->mRandomSeed;
     u32 value = seed;
-    seed = seed * 1103515245 + 12345;
+    seed = StepRandom(seed);
     return value;
 }
 
@@ -66,7 +73,7 @@ struct Counted {
 
 template <typename T>
 [[gnu::always_inline]] static inline TSharedPtr<T> MakeCounted(const void* vtable) {
-    Counted<T>* block = (Counted<T>*)::operator new(sizeof(Counted<T>), "NA(0)", nullptr);
+    Counted<T>* block = AllocFor<Counted<T>>();
     block->mRefCount = 1;
     block->mVtable = vtable;
     return TSharedPtr<T>(&block->mObject, (RefCounted*)block, typename TSharedPtr<T>::AdoptTag());
@@ -135,7 +142,7 @@ typedef AnimatedCharacter::Effects::Listener Listener;
     if (!effects)
         return;
     if (effects->mAnimations && effects->mAnimations->Has(kind)) {
-        Listener* listener = (Listener*)::operator new(sizeof(Listener), "NA(0)", nullptr);
+        Listener* listener = AllocFor<Listener>();
         listener->mFunction = function;
         listener->mRenderer = self;
         listener->mNext = effects->*list;
@@ -143,7 +150,7 @@ typedef AnimatedCharacter::Effects::Listener Listener;
     }
     if (!effects->mSender) {
         typedef AnimatedCharacter::Effects::Sender Sender;
-        Sender* sender = (Sender*)::operator new(sizeof(Sender), "NA(0)", nullptr);
+        Sender* sender = AllocFor<Sender>();
         sender->mUnk00 = nullptr;
         sender->mUnk10 = 0;
         effects->mSender = sender;
@@ -151,18 +158,18 @@ typedef AnimatedCharacter::Effects::Listener Listener;
     effects->mSender->mContext = ctx;
 }
 
-typedef bool GameQuery(void* context, void* a1, void* a2, void* a3);
-ENGINE_API GameQuery Query7100EFFB60 __asm__("Fn_7100EFFB60");
-ENGINE_API GameQuery Query7100EFFEBC __asm__("Fn_7100EFFEBC");
-ENGINE_API GameQuery Query7100EFFF4C __asm__("Fn_7100EFFF4C");
+typedef bool GameQuery(void* context, void*, void*, void*);
+ENGINE_API GameQuery Query0 __asm__("Fn_7100EFFB60");
+ENGINE_API GameQuery Query1 __asm__("Fn_7100EFFEBC");
+ENGINE_API GameQuery Query2 __asm__("Fn_7100EFFF4C");
 ENGINE_API GameQuery Raycast __asm__("_Z13RaycastBD1638P11WorldBD1638PK10Vec3BD1638S3_PS1_Pbf");
-ENGINE_API GameQuery Query7100EFFFE4 __asm__("Fn_7100EFFFE4");
-ENGINE_API GameQuery Query71011F0530 __asm__("_Z11Init11F0530P10Obj11F0530PhS1_S1_");
-ENGINE_API GameQuery Query7100F00064 __asm__("Fn_7100F00064");
-ENGINE_API GameQuery Query7100AD2144 __asm__("Fn_7100AD2144");
-ENGINE_API GameQuery Query710097B42C __asm__("Fn_710097B42C");
-ENGINE_API GameQuery Query7100F000BC __asm__("Fn_7100F000BC");
-ENGINE_API GameQuery Query7100F000EC __asm__("Fn_7100F000EC");
+ENGINE_API GameQuery Query4 __asm__("Fn_7100EFFFE4");
+ENGINE_API GameQuery Query5 __asm__("_Z11Init11F0530P10Obj11F0530PhS1_S1_");
+ENGINE_API GameQuery Query6 __asm__("Fn_7100F00064");
+ENGINE_API GameQuery Query7 __asm__("Fn_7100AD2144");
+ENGINE_API GameQuery Query8 __asm__("Fn_710097B42C");
+ENGINE_API GameQuery Query9 __asm__("Fn_7100F000BC");
+ENGINE_API GameQuery Query10 __asm__("Fn_7100F000EC");
 
 struct GameQueries {
     void* mContext;             // 0x00
@@ -172,21 +179,21 @@ struct GameQueries {
 SIZE_ASSERT(GameQueries, 0x68);
 
 [[gnu::always_inline]] static inline void SetQueries(AnimatedCharacter* character, StateContext* ctx) {
-    GameQueries* queries = (GameQueries*)AllocGameMemory(sizeof(GameQueries), 1, 8, nullptr);
+    GameQueries* queries = AllocGameFor<GameQueries>(8);
     __builtin_memset(queries, 0, sizeof(GameQueries));
     queries->mContext = ((EntityWorld*)ctx)->mUnk6F0308;
-    queries->mFunctions[0] = Query7100EFFB60;
-    queries->mFunctions[1] = Query7100EFFEBC;
-    queries->mFunctions[2] = Query7100EFFF4C;
+    queries->mFunctions[0] = Query0;
+    queries->mFunctions[1] = Query1;
+    queries->mFunctions[2] = Query2;
     queries->mFunctions[3] = Raycast;
-    queries->mFunctions[4] = Query7100EFFFE4;
-    queries->mFunctions[5] = Query71011F0530;
-    queries->mFunctions[6] = Query7100F00064;
-    queries->mFunctions[7] = Query7100AD2144;
-    queries->mFunctions[8] = Query710097B42C;
-    queries->mFunctions[9] = Query7100F000BC;
-    queries->mFunctions[10] = Query7100F000EC;
-    AnimatedCharacter::Unk1C* unk1C = (AnimatedCharacter::Unk1C*)((u8*)character + character->mUnk1C);
+    queries->mFunctions[4] = Query4;
+    queries->mFunctions[5] = Query5;
+    queries->mFunctions[6] = Query6;
+    queries->mFunctions[7] = Query7;
+    queries->mFunctions[8] = Query8;
+    queries->mFunctions[9] = Query9;
+    queries->mFunctions[10] = Query10;
+    AnimatedCharacter::Unk1C* unk1C = AtOffset<AnimatedCharacter::Unk1C>(character, character->mUnk1C);
     GameQueries* old = unk1C->mQueries;
     if (old == queries)
         return;
@@ -270,7 +277,7 @@ SIZE_ASSERT(GameQueries, 0x68);
                                                            const EntityInfo* entity) {
     LoadedModel loaded(gAssetLoader->Load(MakeRequest('SMDL', &model->mModel, GetSceneKey(entity))));
     for (const TSharedPtr<ModelAssetPart>& part : loaded.mModel->GetParts()) {
-        if (!part->IsKind(0x56554143))  // 'CAUV'
+        if (!part->IsKind(kUvKind))
             continue;
         SkinnedNode* node = self->mCharacter ? self->mCharacter->GetMainNode() : nullptr;
         if (node) {
@@ -311,14 +318,12 @@ struct StaticName {
     void* mBuffer;
     s64 mLength;
 };
-extern "C" int __cxa_guard_acquire(u64* guard);
-extern "C" void __cxa_guard_release(u64* guard);
 void DestroyString(void* string) __asm__("g_710097F080");  // ~String
 extern StaticName gNoScaleName __asm__("g_710199BA70");  // 0x710199BA70
 extern u64 gNoScaleNameGuard __asm__("g_710199BA88");    // 0x710199BA88
 
 [[gnu::always_inline]] static inline const StaticName& GetNoScaleName() {
-    if (!(__atomic_load_n((u8*)&gNoScaleNameGuard, __ATOMIC_ACQUIRE) & 1) && __cxa_guard_acquire(&gNoScaleNameGuard)) {
+    if (!IsInitialized(&gNoScaleNameGuard) && __cxa_guard_acquire(&gNoScaleNameGuard)) {
         gNoScaleName = {"UserState.DisableScalingAnimationTranslationDeltas", nullptr, 50};  // cold
         RegisterExitHandler(DestroyString, &gNoScaleName, gProgramHandle);                   // cold
         __cxa_guard_release(&gNoScaleNameGuard);                                             // cold
@@ -405,7 +410,7 @@ void CharacterRenderer::Load(LoadRequest* request, CEntityComponent* owner, cons
     SharePlacement(&desc, (PlacedEntity*)owner->mEntity);
     desc.mAssetSource = gAssetLoader->GetUnk80();
     desc.mScene = mScene;
-    desc.mIsActive = (mFlags & kActive) && (owner->mFlags & 0xF8) == 0xD8;
+    desc.mIsActive = (mFlags & kActive) && IsActiveState(owner->mFlags);
     desc.mSeed = NextSeed(owner->mEntity);
     mNodeMaker = MakeNodeMaker(this, owner, style);
     desc.mNodeMaker = TSharedPtr<CharacterNodeMaker>(mNodeMaker);
@@ -418,7 +423,7 @@ void CharacterRenderer::Load(LoadRequest* request, CEntityComponent* owner, cons
         Release(mCharacter);
         mCharacter = character.mPtr;
         if (mCharacter)
-            __atomic_add_fetch(&mCharacter->mRefCount, 1, __ATOMIC_ACQ_REL);
+            AddCountAcqRel(&mCharacter->mRefCount);
     }
     Release(character.mPtr);
 

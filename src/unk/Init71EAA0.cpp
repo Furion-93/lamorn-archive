@@ -1,6 +1,7 @@
 // Makes the state of a game from save data: everything starts empty and is filled by reading the data. When that
 // worked, the game starts in the level that was saved. Called by 0x710071E9A4. Names are guesses.
 #include "game/GameStateParts.h"
+#include "util/Atomic.h"
 
 struct BitReader;  // of the save data
 
@@ -67,7 +68,7 @@ void LoadGameState(GameState* state, BitReader* data, const RoomsHandle* rooms, 
         TKeyedPtr<GameState>& to = start.mCheckpoint;
         TKeyedPtr<GameState>& from = saved.mCheckpoint;
         if (to.mPtr != from.mPtr) {
-            if (__atomic_sub_fetch(&to.mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // warm 100
+            if (DropCount(&to.mOwner->mRefCount) <= 0)  // warm 100
                 to.mOwner->Destroy();         // cold
             to.mPtr = from.mPtr;              // cold
             to.mOwner = from.mOwner;          // cold

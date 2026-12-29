@@ -1,6 +1,7 @@
 // Reads a list of objects of several kinds: in front of each one is the id of its kind, which picks its reader; for an
 // id that is not known a null pointer is kept. What the kinds are is not known. Names are guesses.
 #include "game/InputStream.h"
+#include "memory/Alloc.h"
 #include "util/Heap.h"
 
 struct ObjectList {
@@ -25,7 +26,7 @@ ObjectList* ReadObjectList(CInputStream& in) __asm__("fn_71006930C8");  // 0x710
 // 0x71006930C8
 ObjectList* ReadObjectList(CInputStream& in) {
     s32 left = ReadCount(in);
-    ObjectList* list = (ObjectList*)operator new(sizeof(ObjectList), "NA(0)", nullptr);
+    ObjectList* list = AllocFor<ObjectList>();
     list->mCount = 0;
     list->mCapacity = 0;
     list->mObjects = nullptr;

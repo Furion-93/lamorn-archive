@@ -17,7 +17,7 @@ s32 FilterPlayed(AnimationLayers* layers, AnimatedCharacter* character, s32 n, c
         if (layers->mClips)
             layers->mClips[-2] = 0;
         for (AnimationLayer* layer = layers->mFirst; layer; layer = layer->mNext)
-            gTypes[layer->mType & 0xF]->CollectClips(layer, &layers->mClips);
+            gTypes[AnimationTypeIndex(layer->mType)]->CollectClips(layer, &layers->mClips);
     }
     s32* played = layers->mClips;
     if (!played || n < 1) return 0;

@@ -1,6 +1,7 @@
 // Stops the animations of a character that play a clip: in each layer they are kept (options), replaced or removed;
 // layers left without animations go. Returns whether there was one. Names are guesses.
 #include "ui/CharacterPose.h"
+#include "util/AtOffset.h"
 
 struct StopOptions {
     u8 _00[4];
@@ -51,12 +52,12 @@ bool StopClip(AnimationLayer** first, AnimatedCharacter* character, const StopOp
                 }
             }
             layer->mUnk29 = 0;
-            CharacterPose* pose = (CharacterPose*)((u8*)character + character->mPose);
-            pose->mFlags |= pose->mNextFlags & 0x3E;
+            CharacterPose* pose = AtOffset<CharacterPose>(character, character->mPose);
+            pose->mFlags |= pose->mNextFlags & CharacterPose::kAfterAnimations;
         } else {
             for (PlayingAnimation *animation = layer->mAnimations, *after; animation; animation = after) {
                 after = animation->mNext;
-                PlayingAnimation* playing = types[animation->mType & 0xF]->FindMain(animation, true);
+                PlayingAnimation* playing = types[AnimationTypeIndex(animation->mType)]->FindMain(animation, true);
                 if (!playing || playing->mClip->mId != clip)
                     continue;
                 if (opts->mKeep) {
@@ -78,8 +79,8 @@ bool StopClip(AnimationLayer** first, AnimatedCharacter* character, const StopOp
                 if (after)
                     after->mRefCount++;
                 RemoveChild(layer, character, after);
-                CharacterPose* pose = (CharacterPose*)((u8*)character + character->mPose);
-                pose->mFlags |= pose->mNextFlags & 0x3E;
+                CharacterPose* pose = AtOffset<CharacterPose>(character, character->mPose);
+                pose->mFlags |= pose->mNextFlags & CharacterPose::kAfterAnimations;
                 if (after && --after->mRefCount <= 0)
                     after->Destroy();  // cold
             }

@@ -25,35 +25,29 @@ u64 InitCC6DDC(ObjCC6DDC* self, u64 a1, f32 f0, u64 a2);
 
 // 0x7100CC6DDC
 u64 InitCC6DDC(ObjCC6DDC* self, u64 a1, f32 f0, u64 a2) {
-    alignas(8) u8 loc8[0x18];
-    u64 r0 = FindEntity557010(self->mUnk20, a1);
-    u64 m1;
-    if (r0 == 0) {
-        m1 = r0;
-    } else {
-        u64 r1 = FindLinkedRecord666548(r0, a1);
-        u64 m0;
-        if (r1 == 0) {
-            m0 = r1;
-        } else {
-            u8* v1 = At<u8*>(r0, 0x30);
-            u64 r2 = Fn_71007360CC(r0, a1);
-            f32 r3 = Fn_71002F89A4(r0, a1);
-            f32 r4 = Fn_71003581A0(r0, a1);
-            Floats3f r5 = Fn_710035834C(r0, a1, r2, r1, 2, f0, r3, r4);
-            u8* pa23 = v1 + 0x1A8;
-            At<f32>(loc8, 0xC) = r5.f0;
-            At<f32>(loc8, 0x10) = r5.f1;
-            At<f32>(loc8, 0x14) = r5.f2;
-            Floats3f r6 = Fn_7100736330(pa23, r1, f0);
-            At<f32>(loc8, 0) = r6.f0;
-            At<f32>(loc8, 0x4) = r6.f1;
-            At<f32>(loc8, 0x8) = r6.f2;
-            Fn_710035873C(r0, a1, a2, loc8 + 0xC, loc8, r1, 2, f0, r3);
-            u64 r8 = Turner736138_TurnToward(r0, 0.0f, f0);
-            m0 = r8;
-        }
-        m1 = m0;
-    }
-    return m1;
+    alignas(4) u8 from[0xC];
+    alignas(4) u8 to[0xC];
+    asm("");
+    asm("");
+    u64 e = FindEntity557010(self->mUnk20, a1);
+    if (e == 0)
+        return 0;
+    u64 record = FindLinkedRecord666548(e, a1);
+    if (record == 0)
+        return 0;
+    u8* body = At<u8*>(e, 0x30);
+    u64 user = Fn_71007360CC(e, a1);
+    f32 speed = Fn_71002F89A4(e, a1);
+    f32 limit = Fn_71003581A0(e, a1);
+    Floats3f start = Fn_710035834C(e, a1, user, record, 2, f0, speed, limit);
+    u8* placed = body + 0x1A8;
+    At<f32>(from, 0x0) = start.f0;
+    At<f32>(from, 0x4) = start.f1;
+    At<f32>(from, 0x8) = start.f2;
+    Floats3f target = Fn_7100736330(placed, record, f0);
+    At<f32>(to, 0x0) = target.f0;
+    At<f32>(to, 0x4) = target.f1;
+    At<f32>(to, 0x8) = target.f2;
+    Fn_710035873C(e, a1, a2, from, to, record, 2, f0, speed);
+    return Turner736138_TurnToward(e, 0.0f, f0);
 }

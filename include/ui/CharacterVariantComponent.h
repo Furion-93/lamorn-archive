@@ -7,6 +7,7 @@
 #include "game/ComponentTypes.h"
 #include "game/EngineServices.h"
 #include "game/MapDirectory.h"
+#include "memory/Alloc.h"
 #include "ui/CharacterRenderer.h"
 #include "ui/OwnedMembers.h"
 #include "ui/Ticker.h"
@@ -46,8 +47,6 @@ struct CharacterVariantProps {
 OFFSET_ASSERT(CharacterVariantProps, mModels, 0x80);
 OFFSET_ASSERT(CharacterVariantProps, mNumModels, 0xB8);
 
-void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
-
 // a list in the game memory
 template <typename T>
 struct GameList {
@@ -74,7 +73,7 @@ struct AssetRequests {
     void Reserve(u64 capacity) __asm__("Fn_71007DDE40");  // 0x71007DDE40
     [[gnu::always_inline]] void SetCapacity(u64 capacity) {
         u64 size = capacity * sizeof(AssetRequest);
-        AssetRequest* data = size ? (AssetRequest*)operator new[](size, "NA(0)", nullptr) : nullptr;
+        AssetRequest* data = size ? (AssetRequest*)HeapAllocArray(size) : nullptr;
         AssetRequest* old = mData;
         if (s64 count = mCount) {
             AssetRequest* to = data;                                                // cold

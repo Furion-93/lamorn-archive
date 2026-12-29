@@ -1,4 +1,5 @@
-// A component is activated. It drops the links that are not kept; when it is not ready yet (Init13622F4) it posts an
+// The component for the behaviour of a Varmis is activated (kTypeVarmisBehavior: its script functions are
+// Varmis_CanAttack and so on). It drops the links that are not kept; when it is not ready yet (Init13622F4) it posts an
 // event to try again. Otherwise it has itself called by the other components of its entity: damage (a node in its
 // list at +0x8F8 that this component owns), script, physics, three events of the damage parts (0x56FD3594,
 // 0x84655B73 and 0x4245DCF8) and navigation (two callbacks, then Fn_710074F368). It looks up the two names of its
@@ -11,19 +12,30 @@
 #include "unk/ParamSet.h"
 #include "util/NameHash.h"
 #include "util/RefCounted.h"
+#include "util/VirtualSlots.h"
+
+// the CRC32 (without the final inversion) of the part's name, "Body"
+static constexpr u32 kPartBody = 0x84655B73;
 
 extern const u32 kNoParam __asm__("g_71013CE3C0");  // 0xFFFFFFFF
 extern const u32 gMessageXdel __asm__("g_71019C7180");  // 'XDEL', removes the component
 extern const u32 gStateNone __asm__("g_71019C7168");  // no state fired it
-extern u8 vt_71017C1850[] __asm__("vt_71017C1850");  // 0x71017C1850, the callback node
+extern u8 kCallbackNodeVtable[] __asm__("vt_71017C1850");  // 0x71017C1850, the callback node
 
-extern "C" void Fn_71013627FC();
-extern "C" void Fn_7100D296DC();
-extern "C" void Fn_7101362810();
-extern "C" void Fn_7101362820();
-extern "C" void Fn_7101362CD0();
-extern "C" void Fn_7100828844();
-extern "C" void Fn_7101362CD8();
+// what the component has called; the parameters are not written down here
+void OnDamage() __asm__("Fn_71013627FC");
+void RegisterScriptFunctions() __asm__("Fn_7100D296DC");  // Varmis_...
+void MayUsePhysics() __asm__("Fn_7101362810");  // asked by the physics; not while the flag +0x1F9 is set
+void OnDamagePart() __asm__("Fn_7101362820");
+void GetUnk21C() __asm__("Fn_7101362CD0");  // asked by the navigation
+void GetFacingSide() __asm__("Fn_7100828844");  // asked by the navigation
+void GetHealthRatio() __asm__("Fn_7101362CD8");
+
+// the damage component as it is used here
+struct DamageCallbacks {
+    u8 _000[0x8F8];
+    CallbackList mCallbacks;  // 0x8F8
+};
 
 struct Config {
     u8 _00[0xD0];
@@ -39,26 +51,8 @@ struct Handle {
     u64 mHandle;
     u64 _08[2];
 };
-class AnimTarget {
+class AnimTarget : public VirtualSlots<18> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
-    virtual void Unk70();
-    virtual void Unk78();
-    virtual void Unk80();
-    virtual void Unk88();
     virtual Handle Listen(const BoundCallback& cb);  // 0x90
 };
 
@@ -149,7 +143,7 @@ void AddCallback(EntityBase* owner, const BoundCallback& cb) __asm__(
 void BindBody(Body* body, EntityWorld* world, u32 on) __asm__("Fn_710074F368");
 Holder* Holder1361968Fn(const ParamSet* entity, EntityWorld* world) __asm__("Fn_7100B47FC0");
 
-class Comp {
+class VarmisComponent {
 public:
     virtual void Unk00();
     virtual void Unk08();
@@ -168,7 +162,6 @@ public:
     s32 mHandleCount;         // 0x98
     u8 _9C[4];
     u64 mHandles[7];          // 0xA0
-    u8 _D8_pad[0xD8 - 0xD8];
     u32 mModel;               // 0xD8
     u8 _DC[0xE8 - 0xDC];
     u32 mNavigation;          // 0xE8
@@ -176,9 +169,9 @@ public:
     s32 mNameA;               // 0x1E8
     s32 mNameB;               // 0x1EC
 };
-static_assert(__builtin_offsetof(Comp, mModel) == 0xD8);
+static_assert(__builtin_offsetof(VarmisComponent, mModel) == 0xD8);
 
-bool Ready(Comp* self) __asm__("_Z11Init13622F4P10Obj13622F4");
+bool Ready(VarmisComponent* self) __asm__("_Z11Init13622F4P10Obj13622F4");
 
 static inline u32 Fnv(const u8* s, u64 len) {
     u32 h = kFnvStart;
@@ -198,11 +191,11 @@ static inline s32 FindName(NameTable* t, u32 hash) {
     return -1;
 }
 
-void Activate(Comp* self, EntityWorld* world)
+void Activate(VarmisComponent* self, EntityWorld* world)
     __asm__("_Z11Init1361968P11Comp1361968P11EntityWorld");  // 0x7101361968
 
-static inline void ListenAnim(Comp* self, Anim* a, u32 event) {
-    BoundCallback cb = {self, (void*)Fn_7101362820, 0, 0};
+static inline void ListenAnim(VarmisComponent* self, Anim* a, u32 event) {
+    BoundCallback cb = {self, (void*)OnDamagePart, 0, 0};
     AnimSet* set = a->mSet;
     u32 index = 0xFE;
     for (AnimDef **it = set->mDefs, **end = it + set->mCount; it != end; ++it) {
@@ -221,7 +214,7 @@ static inline void ListenAnim(Comp* self, Anim* a, u32 event) {
 }
 
 // 0x7101361968
-void Activate(Comp* self, EntityWorld* world) {
+void Activate(VarmisComponent* self, EntityWorld* world) {
     DropUnkeptLinks(self->mDef);
     if (!Ready(self)) {
         u32 id = self->GetTypeId() == kTypeEntity ? self->mId : self->mEntity ? self->mEntity->mUnk18 : kNoParam;
@@ -231,27 +224,27 @@ void Activate(Comp* self, EntityWorld* world) {
         return;
     }
     if (EntityBase* e = FindTypedEntityOnce(world, self->mEntity->GetSel(kTypeDamage), kTypeDamage)) {
-        BoundCallback cb = {self, (void*)Fn_71013627FC, 0, 0};
-        SetNode(&self->mNode, AddNode((CallbackList*)((u8*)e + 0x8F8), cb, vt_71017C1850));
+        BoundCallback cb = {self, (void*)OnDamage, 0, 0};
+        SetNode(&self->mNode, AddNode(&((DamageCallbacks*)e)->mCallbacks, cb, kCallbackNodeVtable));
     }
     if (EntityBase* e = FindTypedEntityOnce(world, self->mEntity->GetSel(kTypeScript), kTypeScript)) {
-        BoundCallback cb = {self, (void*)Fn_7100D296DC, 0, 0};
+        BoundCallback cb = {self, (void*)RegisterScriptFunctions, 0, 0};
         AddScriptCallback(e, cb, 1);
     }
     if (EntityBase* e = FindTypedEntityOnce(world, self->mEntity->GetSel(kTypePhysics), kTypePhysics)) {
-        BoundCallback cb = {self, (void*)Fn_7101362810, 0, 0};
+        BoundCallback cb = {self, (void*)MayUsePhysics, 0, 0};
         AddCallback(e, cb);
     }
     if (EntityBase* e = FindTypedEntityOnce(world, self->mEntity->GetSel(kTypeDamageParts), kTypeDamageParts)) {
         Anim* a = (Anim*)e;
         ListenAnim(self, a, 0x56FD3594);
-        ListenAnim(self, a, 0x84655B73);
+        ListenAnim(self, a, kPartBody);
         ListenAnim(self, a, 0x4245DCF8);
     }
     Body* body = (Body*)FindTypedEntityOnce(world, self->mNavigation, kTypeNavigation);
-    body->mOnA = {self, (void*)Fn_7101362CD0, 0, 0};
+    body->mOnA = {self, (void*)GetUnk21C, 0, 0};
     BindBody(body, world, 1);
-    body->mOnB = {self, (void*)Fn_7100828844, 0, 0};
+    body->mOnB = {self, (void*)GetFacingSide, 0, 0};
     Skel* skel = (Skel*)world->mEntries[SlotOf(self->mModel)].mEntity;
     skel->GetTypeId();
     ModelRef* models = skel->mAnim->mRef;
@@ -261,5 +254,5 @@ void Activate(Comp* self, EntityWorld* world) {
     if (cfg->mNameBLen)
         self->mNameB = FindName(models->mHolder->mModel->mNames, Fnv(cfg->mNameB, cfg->mNameBLen));
     if (Holder* h = Holder1361968Fn(self->mEntity, world))
-        h->mCallback = {self, (void*)Fn_7101362CD8, 0, 0};
+        h->mCallback = {self, (void*)GetHealthRatio, 0, 0};
 }

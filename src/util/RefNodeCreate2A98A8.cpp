@@ -26,7 +26,7 @@ struct RefNodeFactory {
 
 // 0x71002A98A8
 RefNode* RefNodeFactory::Create(void* a, void* b, void* c, u32 d, const RefValue& value) {  // hot
-    RefNode* node = static_cast<RefNode*>(operator new[](sizeof(RefNode), "NA(0)", nullptr));
+    RefNode* node = static_cast<RefNode*>(HeapAllocArray(sizeof(RefNode)));
     node->mA = a;
     node->mB = b;
     node->mC = c;

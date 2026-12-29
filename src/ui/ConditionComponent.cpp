@@ -5,8 +5,6 @@
 #include "ui/SendStateFrom.h"
 #include "world/FirstLinked.h"
 
-void SendStateFrom(CEntityComponent* self, StateId state, StateContext* ctx, SenderInfo* sender);  // 0x710050B0E0
-
 // the two results, constants of the original: 0x5C895041 and 0x8F34387F
 extern const u32 kStateTrue __asm__("g_71013BE868");   // 0x71013BE868
 extern const u32 kStateFalse __asm__("g_71013BE818");  // 0x71013BE818
@@ -100,8 +98,8 @@ static inline s64 ToFixed(f64 value) {
     clause.mCounterA = term.mCounterA;
     clause.mCounterB = term.mCounterB;
     clause.mFlag = term.mFlag;
-    clause.mLinkedA = 0xFFFFFFFF;
-    clause.mLinkedB = 0xFFFFFFFF;
+    clause.mLinkedA = kNullHandle;
+    clause.mLinkedB = kNullHandle;
     mNumClauses++;
 }
 
@@ -113,7 +111,7 @@ static inline s64 ToFixed(f64 value) {
         if (handle != kNullHandle)
             return handle;
     }
-    return 0xFFFFFFFF;
+    return kNullHandle;
 }
 
 // 0x71009D789C
@@ -140,7 +138,7 @@ void CConditionComponent::Activate(StateContext* ctx) {
 
     if (mEvaluateOnActivate) {
         SenderInfo nobody;
-        nobody.sender = 0xFFFFFFFF;
+        nobody.sender = kNullHandle;
         nobody.valid = false;
         Evaluate(ctx, &nobody);
     }

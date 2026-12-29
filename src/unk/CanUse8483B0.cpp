@@ -12,6 +12,7 @@ union Mode {
 
 struct Info {
     s8 mLevel;  // 0x00
+    enum Flags : u8 { kIsBlocked = 1 << 2 };
     u8 mFlags;  // 0x01
     u8 _02;
     u8 mAny;    // 0x03
@@ -35,5 +36,5 @@ bool CanUse(s8 slot, const Info* info, s8 level, Mode mode) {
         return false;
     if (!info->mFlags)
         return false;
-    return !(info->mFlags & 4);
+    return !(info->mFlags & Info::kIsBlocked);
 }

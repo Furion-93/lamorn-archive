@@ -1,46 +1,25 @@
 // Finishing an audio slot from any thread: on the audio thread right away, otherwise as a command
-// (kind 0x10) for the next audio update. Names are guesses.
+// (kFinish) for the next audio update. Names are guesses.
+#include "audio/AudioCommandArray.h"
 #include "audio/AudioEngine.h"
 #include "audio/AudioSlot.h"
+#include "audio/SlotCommands.h"
+#include "nn/os.h"
 
-namespace nn {
-namespace os {
-struct ThreadType;
-ThreadType* GetCurrentThread();
-}  // namespace os
-}  // namespace nn
-
-void FinishSlot(AudioSlot* slot);  // 0x710005F27C
-
-struct AudioCommand {
-    u32 kind;
-    u32 arg;
-    u8 unk08[0x30];
-};
-struct AudioCommandArray {
-    void Reserve(s64 capacity);  // 0x71008B51EC
-    s32 mCount;
-    s32 mCapacity;
-    AudioCommand* mData;
-};
-extern AudioCommandArray gAudioCommands;     // 0x7101850C60, filled under the mutex
-extern u8 gAudioCommandMutex[];              // 0x7101850C80, nn::os::MutexType
 extern nn::os::ThreadType* gAudioThread;     // 0x7101850DD0
-
-void FinishAudioSlot(const u32* handle);  // 0x71000A3E40
 
 // 0x71000A3E40
 void FinishAudioSlot(const u32* handle) {
     u32 id = *handle;
     if (nn::os::GetCurrentThread() == gAudioThread) {
-        if (id == 0xFFFFFFFF)
+        if (id == AudioSlot::kNoSlot)
             return;
-        AudioSlot* slot = &gAudioSlots[id & 0x7F];
+        AudioSlot* slot = &gAudioSlots[AudioSlot::IndexOf(id)];
         if ((u32)slot->mId == id)
             FinishSlot(slot);
         return;
     }
-    if (id == 0xFFFFFFFF)
+    if (id == AudioSlot::kNoSlot)
         return;
     nn::os::LockMutex((nn::os::MutexType*)gAudioCommandMutex);
     AudioCommandArray& cmds = gAudioCommands;
@@ -57,7 +36,7 @@ void FinishAudioSlot(const u32* handle) {
         cmds.Reserve(cmds.mCapacity ? cmds.mCapacity * 2 : 4);
     AudioCommand* cmd = &cmds.mData[cmds.mCount];
     cmds.mCount++;
-    cmd->kind = 0x10;
-    cmd->arg = id;
+    cmd->mType = AudioCommand::kFinish;
+    cmd->mSlot = id;
     nn::os::UnlockMutex((nn::os::MutexType*)gAudioCommandMutex);
 }

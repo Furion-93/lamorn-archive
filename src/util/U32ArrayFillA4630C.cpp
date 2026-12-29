@@ -1,8 +1,7 @@
 // Constructs a {count, capacity, data} u32 array of n copies of a value. Names are guesses.
 #include "types.h"
+#include "memory/Alloc.h"
 #include "util/HeapArray.h"
-
-void* AllocTagged(size_t size, int flags, int unk, size_t align, const char* tag, const void* heap);  // 0x71000223E4
 
 void FillU32Array(HeapArray<u32>* a, s64 n, const u32* value)
     __asm__("_Z18FillU32ArrayA4630CP14U32ArrayA4630ClPKj");  // 0x7100A4630C
@@ -15,7 +14,7 @@ void FillU32Array(HeapArray<u32>* a, s64 n, const u32* value) {
     a->mCapacity = (s32)n;
     if ((s32)n < 1)
         return;
-    u32* data = (u32*)AllocTagged((u64)(u32)n * 4, 2, 1, 8, "NA(0)", "uint8");
+    u32* data = (u32*)AllocArray((u64)(u32)n * 4);
     a->mData = data;
 #pragma nounroll
     for (s64 i = 0; i < n; ++i)

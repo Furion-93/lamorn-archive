@@ -1,9 +1,8 @@
 // Frees the buffers of an object: an entry array (each entry owns a block), a run of inline slots and
 // three plain buffers. Names are guesses.
 #include "types.h"
+#include "memory/Alloc.h"
 #include "util/Heap.h"
-
-void Free(void* ptr);  // 0x7100002A38
 
 struct Entry {
     u64 unk00;

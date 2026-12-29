@@ -2,9 +2,8 @@
 // Move-construct the elements of a ring buffer range [first, last) into raw memory at dest: a 60-byte
 // plain part copied with memcpy, a keyed reference that the source gives up (it keeps the shared empty
 // object) and a trailing value and flag. Names are guesses.
+#include "util/CString.h"
 #include "util/RefCounted.h"
-
-extern "C" void* memcpy(void* dst, const void* src, size_t n);
 
 struct Plain {
     u32 w[15];

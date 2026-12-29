@@ -4,10 +4,11 @@
 #include "audio/Fade.h"
 #include "audio/VoiceList.h"
 #include "shutdown/Shutdown.h"
+#include "util/Atomic.h"
 
-extern VoiceList* gVoiceList;  // 0x7101833070 (UpdateUnk33070)
+extern VoiceList* gVoiceList;  // 0x7101833070 (UpdateVoiceList)
 extern AudioPlayerList* gAudioPlayers;  // 0x7101833078
-extern void* gUnk33110;      // 0x7101833110
+extern void* gAudioChannels __asm__("gUnk33110");  // 0x7101833110
 extern s32 gAudioUsers;      // 0x7101850DE8
 
 void StopAudioSlots();                     // 0x7100238234
@@ -17,7 +18,7 @@ void ResetAudioSlots();                    // 0x7100DC7EC8
 void DestroyVoiceList();                   // 0x7100DC7F5C
 void DestroyAudioEngine();                 // 0x7100DC7FD8
 void ClearAudioUnk513A8();                 // 0x7100DCEC20
-void SetAudioUnk513A0(void* p);            // 0x71008B4D48
+void SetPoolEngine(void* p) __asm__("_Z16SetAudioUnk513A0Pv");  // 0x71008B4D48
 
 void DestroyAudioPlayers();                // 0x7100DC8054
 void DestroyAudioChannels();               // 0x7100DC80D0
@@ -53,10 +54,10 @@ static inline void ResetArray(TPodArray<T>* array) {
 
 // 0x7100DC7A84
 void ShutdownStepB() {
-    if (__atomic_sub_fetch(&gAudioUsers, 1, __ATOMIC_SEQ_CST) != 0)
+    if (DropCount(&gAudioUsers) != 0)
         return;
     StopAudioSlots();
-    AudioUnkDDA5B0(gUnk33110);
+    AudioUnkDDA5B0(gAudioChannels);
     gAudioEngine->RecycleSounds();
     gVoiceList->Update(10.0f);
     gAudioEngine->GetFrameTime(10.0f);
@@ -98,7 +99,7 @@ void ShutdownStepB() {
     gAudioEngine->StopThreads();
     DestroyAudioEngine();
     ClearAudioUnk513A8();
-    SetAudioUnk513A0(nullptr);
+    SetPoolEngine(nullptr);
     if (gAudioPlayers) {
         gAudioPlayers->Release();
         DestroyAudioPlayers();

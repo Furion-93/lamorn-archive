@@ -3,9 +3,6 @@
 #include "memory/Alloc.h"
 #include "util/HeapArray.h"
 
-void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
-void Free(void* ptr);                                            // 0x7100002A38
-
 struct Elem20 {
     u32 v[5];
 };
@@ -26,7 +23,7 @@ template <bool Tagged>
     u64 size = (u64)capacity * sizeof(Elem20);
     Elem20* data;
     if (Tagged)
-        data = (Elem20*)AllocTagged(size, 2, 1, 8, "NA(0)", "uint8");
+        data = (Elem20*)AllocArray(size);
     else
         data = (Elem20*)new ("NA(0)", nullptr) u8[size];
     Elem20* dst = data;

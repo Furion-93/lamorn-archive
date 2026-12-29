@@ -2,18 +2,8 @@
 // of up to 20 pairs get an insertion sort, longer ones are split around the median of first, middle and
 // last (Hoare partition); the left part is sorted recursively, the right part in the loop. Names are guesses.
 #include "types.h"
+#include "util/SortItems.h"
 
-struct SortPairF32 {
-    f32 x;
-    f32 y;
-};
-
-static inline bool PairLess(const SortPairF32& a, const SortPairF32& b) {
-    return a.x < b.x || (a.x == b.x && a.y < b.y);
-}
-
-void Sort3Pair(SortPairF32* a, SortPairF32* b, SortPairF32* c)
-    __asm__("_Z15Sort3Pair323D70P18SortPairF32_323D70S0_S0_");  // 0x7100323D70
 void QuickSortPair(SortPairF32* first, SortPairF32* last) __asm__("fn_7100323990");
 
 // 0x7100323990

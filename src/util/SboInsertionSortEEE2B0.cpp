@@ -1,11 +1,11 @@
-// Insertion sort of {s32 key, SboEE9D10 value} entries by key (libc++'s __insertion_sort: the entry is
+// Insertion sort of {s32 key, Sbo value} entries by key (libc++'s __insertion_sort: the entry is
 // copied out, the bigger ones move up, then it is assigned back unless it stayed in place). 3 copies.
 // Names are guesses.
 #include "util/SboEE9D10.h"
 
 struct KeyedSbo {
     s32 mKey;
-    SboEE9D10 mValue;  // 0x08
+    Sbo mValue;  // 0x08
 };
 
 // Status m: the original loads the copy's key after the first value pair and computes the address of

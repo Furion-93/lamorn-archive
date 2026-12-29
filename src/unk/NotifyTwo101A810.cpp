@@ -1,8 +1,8 @@
 // Tells the listeners of two slots about a flag change. Names are guesses.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
-struct Listener {
-    virtual void Unk00(); virtual void Unk08();
+struct Listener : VirtualSlots<2> {
     virtual void Notify(void* src, bool on);  // +0x10
 };
 

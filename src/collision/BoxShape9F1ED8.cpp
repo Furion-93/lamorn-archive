@@ -3,21 +3,13 @@
 // reference, the box (0x71017F72A8) stores the centre (+0x18) and the size (+0x24).
 // Names are guesses.
 #include "math/Types.h"
+#include "math/VectorMath.h"
+#include "util/Atomic.h"
 #include "util/RefCounted.h"
 
 extern u8 kShapeVtable[] __asm__("g_71017E3790");  // base vtable
 extern u8 kMiddleVtable[] __asm__("g_71017F77B8");  // middle vtable
 extern u8 kBoxVtable[] __asm__("g_71017F72A8");  // box vtable
-
-static inline Vec3 operator+(const Vec3& a, const Vec3& b) {
-    return {a.x + b.x, a.y + b.y, a.z + b.z};
-}
-static inline Vec3 operator-(const Vec3& a, const Vec3& b) {
-    return {a.x - b.x, a.y - b.y, a.z - b.z};
-}
-static inline Vec3 operator*(const Vec3& a, f32 k) {
-    return {a.x * k, a.y * k, a.z * k};
-}
 
 struct Aabb {
     Vec3 min;  // 0x00
@@ -44,7 +36,7 @@ void ConstructBoxShape(BoxShape* o, const Aabb* box) {  // hot
     *(RefCounted**)&o->mRef = null;
     null->AddRef();  // the middle constructor's temporary empty reference
     o->mVtbl = kMiddleVtable;
-    if (__atomic_sub_fetch(&null->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    if (DropCount(&null->mRefCount) <= 0)
         null->Destroy();  // cold
     o->mVtbl = kBoxVtable;
     o->mCenter = (box->min + box->max) * 0.5f;

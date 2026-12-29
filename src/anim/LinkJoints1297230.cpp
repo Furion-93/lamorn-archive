@@ -8,10 +8,8 @@
 // update and a broken erase are caught (DIFFERENT).
 #include "game/EntityWorld.h"
 
-void Free(void* ptr);                                            // 0x7100002A38
-void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
-
 #include "math/Types.h"
+#include "memory/Alloc.h"
 #include "util/VectorInsert.h"
 
 struct Box {
@@ -59,7 +57,7 @@ struct Vector {
 
     static T* Allocate(u64 cap) {
         size_t size = cap * sizeof(T);
-        return size ? (T*)operator new[](size, "NA(0)", nullptr) : nullptr;
+        return size ? (T*)HeapAllocArray(size) : nullptr;
     }
     static void Release(T* data) { Free(data); }
 };

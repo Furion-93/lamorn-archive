@@ -1,14 +1,14 @@
 // Posts the event built from a member (Fn_7100E7EF84) to the owner's input system. Names are guesses.
 #include "main/Event.h"
 
-struct SourceE7E1DC {
+struct EventSource {
     u8 _00[4];
     Event MakeEvent() const __asm__("Fn_7100E7EF84");
 };
 
 struct PosterE7E1DC {
     u8 _00[0xC];
-    SourceE7E1DC mSource;  // 0x0C
+    EventSource mSource;  // 0x0C
     InputSystem* mSys;     // 0x10
 
     void PostEvent();  // 0x7100E7E1DC

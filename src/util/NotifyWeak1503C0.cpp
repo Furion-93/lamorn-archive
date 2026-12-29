@@ -1,17 +1,10 @@
 // Sets the dispatched flag (+0x38) and calls vtable +0x30 (with arg) on every listener of a weak
 // handle list that is still alive, like NotifyWeak0C1744.cpp; while deferred (+0x28 != 0) the call goes
 // to Fn_71001506B8 instead. Names are guesses.
+#include "jobs/ReleaseStrong.h"
+#include "util/Atomic.h"
 #include "util/SharedHandle.h"
-
-struct Listener {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Notify(void* arg);  // +0x30
-};
+#include "util/WeakListener.h"
 
 struct WeakList {
     u8 _00[0x18];
@@ -25,29 +18,16 @@ struct WeakList {
 
 void Defer(WeakList* self, void* arg) __asm__("Fn_71001506B8");
 
-static inline void ReleaseStrong(SharedControl* c) {
-    c->mLock.Lock();
-    s32 strong = --c->mStrongCount;
-    c->mLock.Unlock();
-    if (strong == 0)
-        c->DestroyObject();
-    c->mLock.Lock();
-    if (--c->mWeakCount == 0)
-        delete c;
-    else
-        c->mLock.Unlock();
-}
-
 void NotifyWeak(WeakList* self, void* arg) __asm__("fn_71001503C0");
 
 // 0x71001503C0
 void NotifyWeak(WeakList* self, void* arg) {
     if (self->mDeferred != 0) {
         Defer(self, arg);
-        __atomic_store_n(&self->mDispatched, true, __ATOMIC_RELEASE);
+        StoreRelease(&self->mDispatched, true);
         return;
     }
-    __atomic_store_n(&self->mDispatched, true, __ATOMIC_RELEASE);
+    StoreRelease(&self->mDispatched, true);
     if (s64 n = self->mCount) {
         for (WeakHandle *it = self->mItems, *end = it + n; it != end; ++it) {
             SharedControl* c = it->mControl;

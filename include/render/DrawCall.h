@@ -3,8 +3,7 @@
 // the scope in which the parts of a model are drawn (PartScope). Names are guesses.
 #include "render/DrawParams.h"
 #include "render/RenderStateBlock.h"
-
-extern "C" void* memcpy(void* dst, const void* src, size_t size);
+#include "util/CString.h"
 
 struct AabbCorners {
     f32 mMin[3];
@@ -105,7 +104,7 @@ struct DrawView {
     u8 _0E0[0x190 - 0xE0];
     ViewDrawerList mLastDrawers;   // 0x190
     u8 _1A0[0x1C8 - 0x1A0];
-    u8 mUploads[0x10];             // 0x1C8, an Obj090100: what is to be brought to the GPU first (a guess)
+    u8 mUploads[0x10];             // 0x1C8, an Obj: what is to be brought to the GPU first (a guess)
     u32 mNumUploads;               // 0x1D8
     u8 _1DC[0x1F8 - 0x1DC];
     u8 (*mUploadEntries)[0x40];    // 0x1F8

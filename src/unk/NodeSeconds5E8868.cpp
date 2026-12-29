@@ -1,14 +1,10 @@
 // OmegaGriever_SetupWallJuke: how long a clip is, in seconds; -1 when there is no such clip. Names are guesses, except
 // that of the script function.
 #include "ui/CharacterRenderer.h"
+#include "util/VirtualSlots.h"
 
 // CharacterAsset::Clip, here without the second argument of GetDuration
-struct ClipLength {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
+struct ClipLength : VirtualSlots<5> {
     virtual f32 GetDuration(const AnimatedCharacter* character) const;  // +0x28, in frames
 };
 

@@ -1,10 +1,7 @@
 // Allocates a 0x28-byte node {key, link, value} and moves the value in (its first 16 bytes are
 // cleared in the source). Names are guesses.
 #include "memory/Alloc.h"
-
-inline void* operator new(size_t, void* ptr) noexcept {
-    return ptr;
-}
+#include "util/PlacementNew.h"
 
 struct Value {
     u32 mA;    // 0x00
@@ -30,7 +27,7 @@ Node* NewNode(void* key, void* link, Value* value) __asm__("_Z13NewNodeE87E7CPvS
 
 // 0x7100E87E7C
 Node* NewNode(void* key, void* link, Value* value) {
-    Node* n = (Node*)operator new[](0x28, "NA(0)", nullptr);
+    Node* n = (Node*)HeapAllocArray(sizeof(Node));
     n->mKey = key;
     n->mLink = link;
     new (&n->mValue) Value(static_cast<Value&&>(*value));

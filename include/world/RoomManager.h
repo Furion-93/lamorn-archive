@@ -149,7 +149,6 @@ struct RoomRefProps {
 };
 struct RoomRef {
     static constexpr u32 kClass = kTypeRoomRef;
-    static constexpr u8 kActive = 0xD8;  // of the upper five bits of mFlags
 
     // the handle of another RoomRef, whose room should be there before this one
     struct Neighbor {

@@ -1,5 +1,6 @@
 // Allocating an engine sound for a slot voice. Names are guesses.
 #include "audio/SlotVoice.h"
+#include "util/VirtualSlots.h"
 
 Sound::Sound(const TSharedPtr<SoundSource>& source, u32 handle)
     : mHandle(handle), mVoiceCount(0), mVoiceInlineCount(0), mSource(source), mFlags(5) {
@@ -7,22 +8,7 @@ Sound::Sound(const TSharedPtr<SoundSource>& source, u32 handle)
 }
 
 // SoundSource slot +0x78: start playing into the sound
-struct SoundSourceStart {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
-    virtual void Unk70();
+struct SoundSourceStart : VirtualSlots<15> {
     virtual void Start(f32 offset, Sound* sound, bool flag);  // +0x78
 };
 
@@ -33,13 +19,13 @@ u32 StartEngineSound(AudioEngine* engine, const TSharedPtr<SoundSource>& source,
     Sound* s;
     for (;; i++) {
         if ((s32)i >= count)
-            return 0xFFFFFFFF;
+            return Sound::kNoSound;
         s = &engine->mSounds[i];
         if (!(s->mFlags & Sound::kActive))
             break;
     }
     if (i == 0xFFFFFFFF)
-        return 0xFFFFFFFF;  // cold
+        return Sound::kNoSound;  // cold
     u32 handle = (i & 0xFFFF) | (u32)++engine->mSoundGeneration << 16;
     s->~Sound();
     new (s) Sound(source, handle);

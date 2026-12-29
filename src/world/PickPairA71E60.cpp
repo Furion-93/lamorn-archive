@@ -6,6 +6,9 @@
 
 #include "ai/IceBeltBoss.h"
 #include "math/Functions.h"
+#include "math/MinMax.h"
+#include "math/VectorMath.h"
+#include "util/AtOffset.h"
 
 struct Floats3f {
     f32 f0, f1, f2;
@@ -28,14 +31,8 @@ static inline f32 LengthFromSquare(f32 sq) {
     return len;
 }
 
-static inline f32 Clamp01(f32 t) {
-    t = 0.0f - t >= 0.0f ? 0.0f : t;
-    t = t - 1.0f >= 0.0f ? 1.0f : t;
-    return t;
-}
-
 static inline Vec3 Scaled(const Vec3& v, f32 s) {
-    Vec3 r = {v.x * s, v.y * s, v.z * s};
+    Vec3 r = v * s;
     return r;
 }
 
@@ -68,7 +65,7 @@ static inline Vec3 Scaled(const Vec3& v, f32 s) {
     f32 bestX = 0.0f, bestY = 0.0f, bestZ = 0.0f;
     for (s64 i = 0; i != n; i++) {
         s32 index = (s32)list.mItems[i];
-        Floats3f p = GetWallPosition(this, world, (IceWall*)((u8*)mWalls + index * (s32)sizeof(IceWall)));
+        Floats3f p = GetWallPosition(this, world, AtOffset<IceWall>(mWalls, index * (s32)sizeof(IceWall)));
         d.x = centerX - p.f0;
         d.y = 0.0f;
         d.z = centerZ - p.f2;

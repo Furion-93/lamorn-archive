@@ -3,10 +3,8 @@
 // path divides the byte offset (smulh) instead of taking the pointer difference. Names are guesses.
 // Status M: the original puts the in-place path first and copies the arguments to callee-saved
 // registers at the entry (tried: reversed condition, profile weights on the grow path).
+#include "memory/Alloc.h"
 #include "types.h"
-
-void Free(void* ptr);  // 0x7100002A38
-void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
 
 struct [[gnu::packed, gnu::aligned(4)]] Record743944 {
     u64 mUnk00;
@@ -22,7 +20,7 @@ struct RecordVector {
 
     static Record743944* Allocate(u64 cap) {
         size_t size = cap * sizeof(Record743944);
-        return size ? (Record743944*)operator new[](size, "NA(0)", nullptr) : nullptr;
+        return size ? (Record743944*)HeapAllocArray(size) : nullptr;
     }
     static void Release(Record743944* data) { Free(data); }
 

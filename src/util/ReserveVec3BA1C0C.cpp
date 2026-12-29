@@ -1,8 +1,7 @@
 // Grows an array of 12-byte elements (operator new[], freed through the heap inline) to hold at
 // least cap elements. Names are guesses.
+#include "memory/Alloc.h"
 #include "util/Heap.h"
-
-void* operator new[](size_t size, const char* tag, void* heap);
 
 struct Elem12 {
     u32 v[3];
@@ -15,7 +14,7 @@ struct Vec3Array {
 
     static Elem12* Allocate(u64 cap) {
         u64 size = cap * sizeof(Elem12);
-        return (Elem12*)(size ? operator new[](size, "NA(0)", nullptr) : nullptr);
+        return (Elem12*)(size ? HeapAllocArray(size) : nullptr);
     }
 };
 

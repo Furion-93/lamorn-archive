@@ -3,8 +3,6 @@
 // matrices are looked up as well. Names are guesses.
 #include "ui/CharacterRenderer.h"
 
-static constexpr u32 kNowhere = 0xFFFFFFFF;
-
 static inline const u32* FindPtr(const NameTable* t, u32 key) {
     const u16* p = &t->mNames->mCount;
     u64 n = *p;
@@ -33,7 +31,7 @@ s32 FindPoseValue(const AnimatedCharacter* self, const HashedName* name, s32 kin
 s32 FindPoseValue(const AnimatedCharacter* self, const HashedName* name, s32 kind) {  // hot
     if (kind == 3) {
         const u32* p = FindPtr(self->mAsset->mUnk18->mNames, name->mHash);  // count 10000
-        if (p && *p != kNowhere)  // count 10000
+        if (p && *p != PoseValue::kNowhere)  // count 10000
             return *p;  // count 10000
         const CharacterAsset::MoreNames* more = self->mAsset->mMoreNames;  // count 10
         if (!more)  // count 10

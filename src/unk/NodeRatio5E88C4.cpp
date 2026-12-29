@@ -23,7 +23,7 @@ OptionalSeconds GetSecondsLeft(const PosedModel* self) {
     PlayingAnimation* node = layers->mMain[0];
     if (!node)
         return r;  // cold
-    PlayingAnimation* animation = gAnimationTypes[node->mType & 0xF]->FindMain(node, true);
+    PlayingAnimation* animation = gAnimationTypes[AnimationTypeIndex(node->mType)]->FindMain(node, true);
     if (!animation)
         return r;  // cold
     r = animation->GetTimeLeft(character, 0);

@@ -1,8 +1,7 @@
 // Notes how far the direction from an enemy to another object points down (0 up .. 1 down, times a scale) in the next
 // of its two samples; the script node VFBCore_TelegraphAndCacheStunNetTime uses it. Not sound. Names are guesses.
 #include "audio/SoundShape.h"
-
-void NormalizedSafe(AudioVec3* out, const AudioVec3* v);  // 0x7100438AC4
+#include "math/Normalize.h"
 
 struct Placement {
     u8 _00[0x3C];

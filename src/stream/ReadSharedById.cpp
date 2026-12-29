@@ -8,6 +8,7 @@
 // Status M: only the byte swap's csel has its operands the other way round (`csel w1, w11, w8, eq`
 // instead of `csel w1, w8, w11, ne`); no spelling found that keeps the ne form.
 #include "game/InputStream.h"
+#include "util/Atomic.h"
 #include "util/SharedPtr.h"
 
 struct SharedObject;
@@ -24,7 +25,7 @@ void ReadSharedById(TSharedPtr<SharedObject>* out, CInputStream& in, void* ctx);
     {
         TSharedPtr<SharedObject> copy(found);
         if (out->mPtr != copy.mPtr) {
-            if (__atomic_sub_fetch(&out->mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+            if (DropCount(&out->mOwner->mRefCount) <= 0)
                 out->mOwner->Destroy();
             out->mPtr = copy.mPtr;
             out->mOwner = copy.mOwner;

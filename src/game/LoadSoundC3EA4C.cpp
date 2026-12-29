@@ -2,10 +2,7 @@
 // if its properties name one. Names are guesses.
 #include "res/AssetRequest.h"
 #include "ui/ComponentLinks.h"
-
-inline void* operator new(size_t, void* where) noexcept {
-    return where;
-}
+#include "util/PlacementNew.h"
 
 // AssetRef's copy constructor, Get and copy assignment, declared so that the temporary does not escape
 // (the original sees them like in one translation unit)

@@ -2,7 +2,7 @@
 #include "types.h"
 
 extern u8 G_7100421944[] __asm__("g_7100421944");
-extern ENGINE_API u8 Vtable_71017DC9E0[] __asm__("g_71017DC9E0");
+extern u8 Vtable_71017DC9E0[] __asm__("g_71017DC9E0");
 void ComponentBaseCtor(void*, void*) __asm__("Fn_7100283BC0");
 
 struct Obj785914 {
@@ -35,17 +35,22 @@ void Fn_7100785914(Obj785914* self, Arg1_785914* a1) __asm__("Fn_7100785914");
 // 0x7100785914
 void Fn_7100785914(Obj785914* self, Arg1_785914* a1) {
     ComponentBaseCtor(self, a1);
+    u8* vtable = Vtable_71017DC9E0;
+    asm volatile("" : "+r"(vtable));
     self->mUnk80 = 0;
-    self->mVtable = Vtable_71017DC9E0;
+    u8* call = (u8*)G_7100421944;
+    asm volatile("" : "+r"(call));
+    self->mVtable = vtable;
     self->mUnk40 = 0;
     self->mUnk48 = 0;
     self->mUnk50 = 0;
     self->mUnk58 = 0;
     self->mUnk60 = 0;
     self->mUnk68 = self;
-    self->mUnk70 = G_7100421944;
+    self->mUnk70 = call;
     self->mUnk78 = 0;
     self->mUnk84 = a1->mUnk18;
+    asm volatile("" : : : "memory");
     self->mUnkB8 = 0;
     self->mUnkC0 = 0;
     self->mUnkC8 = 0;

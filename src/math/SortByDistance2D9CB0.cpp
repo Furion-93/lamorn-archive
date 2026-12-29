@@ -1,6 +1,7 @@
 // Quicksort of object pointers by their distance to a point (insertion sort for up to 20 elements,
 // median of three by Fn_71002D9EB0, recursion into the left part). Names are guesses.
 #include "math/Types.h"
+#include "math/VectorMath.h"
 
 struct Positioned {
     u8 unk00[0x3C];
@@ -24,16 +25,9 @@ struct CloserPred {
 void Median3(Elem** a, Elem** b, Elem** c, CloserPred* pred) __asm__("Fn_71002D9EB0");
 void SortByDistance(Elem** first, Elem** last, CloserPred* pred) __asm__("fn_71002D9CB0");
 
-[[gnu::always_inline]] inline f32 DistSq(const Vec3& a, const Vec3& b) {
-    f32 dx = b.x - a.x;
-    f32 dy = b.y - a.y;
-    f32 dz = b.z - a.z;
-    return dx * dx + dy * dy + dz * dz;
-}
-
 [[gnu::always_inline]] inline bool Closer(const CloserPred* pred, const Elem* a, const Elem* b) {
     const Vec3& c = *pred->center;
-    return DistSq(c, a->mBody->mPlaced->pos) < DistSq(c, b->mBody->mPlaced->pos);
+    return DistanceSquared(c, a->mBody->mPlaced->pos) < DistanceSquared(c, b->mBody->mPlaced->pos);
 }
 
 [[gnu::always_inline]] inline s64 Count(Elem** first, Elem** last) {

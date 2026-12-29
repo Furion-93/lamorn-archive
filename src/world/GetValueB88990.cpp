@@ -16,7 +16,7 @@ struct ClockOwner {
     u8 _00[8];
     Clock mClock;  // 0x08
 };
-extern ClockOwner* gClockOwnerB88990;  // 0x710182E4F0 (a pointer in .bss, set at run time)
+extern ClockOwner* gClockOwner __asm__("gClockOwnerB88990");  // 0x710182E4F0 (a pointer in .bss, set at run time)
 extern ENGINE_API u64 (*gClockTimeB88990)(Clock* clock, const Record* record);  // GOT entry 0x7101823290
 
 u32 MapKind(u32 kind) __asm__("Fn_7100885970");
@@ -29,18 +29,18 @@ struct RecordTable {
     Record* mRecords;  // 0x30
 };
 
-u32 GetB88990(RecordTable* self, u64 kind, u8* out);
+u32 Get(RecordTable* self, u64 kind, u8* out) __asm__("_Z9GetB88990P9ObjB88990mPh");
 
-u32 GetB88990(RecordTable* self, u64 kind, u8* out) __asm__("_Z9GetB88990P9ObjB88990mPh");
+u32 Get(RecordTable* self, u64 kind, u8* out) __asm__("_Z9GetB88990P9ObjB88990mPh");
 
 // 0x7100B88990
-u32 GetB88990(RecordTable* self, u64 kind, u8* out) {
+u32 Get(RecordTable* self, u64 kind, u8* out) {
     u64 present = self->mPresent & (1ull << kind);
     if (present) {
         if ((u32)kind == 0) {
             const Record* first = &self->mRecords[self->mIndex[0]];
             const Record* last = &self->mRecords[self->mIndex[16]];
-            Clock* clock = &gClockOwnerB88990->mClock;
+            Clock* clock = &gClockOwner->mClock;
             u64 start = gClockTimeB88990(clock, first);
             u64 end = gClockTimeB88990(clock, last);
             *(u64*)out = (end - start) / 1000;

@@ -3,7 +3,7 @@
 // guesses.
 #include "types.h"
 
-extern u8 g_71017B3528[] __asm__("g_71017B3528");  // 0x71017B3528
+extern u8 kHashTableBaseVtable[] __asm__("g_71017B3528");  // 0x71017B3528
 
 struct Slot {
     u64 mA;       // 0x00
@@ -43,7 +43,7 @@ struct Pool693840 {
 // the order of the zero stores
 // 0x7100693840
 Pool693840::Pool693840(const Desc* d) {
-    mVtable = g_71017B3528;
+    mVtable = kHashTableBaseVtable;
     mUnk08 = 0;
     mId = d->mId;
     mFree = -1;

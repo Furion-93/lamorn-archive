@@ -4,8 +4,8 @@
 // an epilogue of its own.
 #include "fs/File.h"
 #include "util/Bytes.h"
+#include "util/FormatString.h"
 
-int FormatString(char* buf, u32 size, const char* fmt, ...);                   // 0x7100373270
 u32 EnsureFile(const char* path) __asm__("_Z16EnsureFile83C820PKc");           // 0x710083C820
 u8 DoesPathExist(bool* exists, const char* path) __asm__("Fn_710083C780");     // 0x710083C780
 

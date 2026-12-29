@@ -2,6 +2,7 @@
 // CTimerComponent: see include/ui/TimerComponent.h.
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "math/MinMax.h"
 #include "ui/TimerComponent.h"
 #include "ui/BlendTargets.h"
 #include "ui/ComponentLinks.h"
@@ -14,7 +15,7 @@ CEntityComponent* ResolveActivator(StateContext* ctx, ActivatorHandle* activator
     __asm__("_Z18ResolveAlive7F4634PK14WorldRef7F4634PK17HandleOwner7F4634");  // 0x71007F4634
 
 inline f32 AtLeastZero(f32 value) {
-    return 0.0f - value >= 0.0f ? 0.0f : value;
+    return Max(0.0f, value);
 }
 
 // 0x7100C49B18
@@ -103,7 +104,7 @@ void CTimerComponent::Activate(StateContext* ctx) {
 
 // 0x71003CC514
 [[gnu::noinline]] void CTimerComponent::ResolveTargets(StateContext* ctx) {
-    if (FindLinkedTarget(this, EntitiesOf(ctx), LinkKind{kLinkTargets}) == 0xFFFFFFFF) {
+    if (FindLinkedTarget(this, EntitiesOf(ctx), LinkKind{kLinkTargets}) == kNullHandle) {
         if (mTargets)
             ActivateTargets(mTargets, ctx, this, false);  // cold
         return;

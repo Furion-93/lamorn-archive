@@ -1,10 +1,11 @@
+// Component of type 0x670C42C9; what it does is not known.
 // Component destructor (members from the inlined destructors; the rest is unknown). Names are
 // guesses.
 #include "game/Component.h"
 #include "util/InlineBuffer.h"
 
-struct ComponentCEDD84 : Component {
-    ~ComponentCEDD84() __asm__("Fn_7100CEDD84");  // 0x7100CEDD84
+struct Component670C42C9 : Component {
+    ~Component670C42C9() __asm__("Fn_7100CEDD84");  // 0x7100CEDD84
 
     u8 _38[0x8];
     Callback callback40;  // 0x40
@@ -21,7 +22,7 @@ struct ComponentCEDD84 : Component {
     ComponentUnique object128;  // 0x128
     ComponentUnique object130;  // 0x130
 };
-OFFSET_ASSERT(ComponentCEDD84, object130, 0x130);
+OFFSET_ASSERT(Component670C42C9, object130, 0x130);
 
 // 0x7100CEDD84
-ComponentCEDD84::~ComponentCEDD84() {}  // hot
+Component670C42C9::~Component670C42C9() {}  // inline ~Callback ~Component warm 10 ~ComponentUnique

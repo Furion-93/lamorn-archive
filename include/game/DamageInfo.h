@@ -512,7 +512,7 @@ struct DamageOutcome {
     // nothing happened
     [[gnu::always_inline]] DamageOutcome()
         : mShieldIsGone(0),
-          mEntity(0xFFFFFFFF),
+          mEntity(kNullHandle),
           mAmount(0.0f),
           mAmountUsed(0.0f),
           mTotalLoss(0.0f),

@@ -1,11 +1,8 @@
 // The module list (include/main/Module.h). Names are guesses.
 #include "main/Module.h"
 #include "memory/Alloc.h"
+#include "util/PlacementNew.h"
 #include "util/String.h"
-
-inline void* operator new(size_t, void* where) noexcept {
-    return where;
-}
 
 // the original keeps an unsigned max here (cmp #1 + csinc hi); a plain `a < b ? b : a` folds to `a != 0`
 static inline u32 Max(u32 a, u32 b) {
@@ -74,7 +71,7 @@ void AddModule(const Module& module) {
     if ((size_t)(s64)heap.mCapacity >= count)
         return;
     size_t bytes = count * sizeof(Module);
-    Module* data = bytes ? static_cast<Module*>(operator new[](bytes, "NA(0)", nullptr)) : nullptr;
+    Module* data = bytes ? static_cast<Module*>(HeapAllocArray(bytes)) : nullptr;
     Module* to = data;
     for (Module& module : heap)
         new (to++) Module(module);

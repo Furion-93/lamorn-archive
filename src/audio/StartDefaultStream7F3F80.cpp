@@ -1,15 +1,11 @@
 // Plays a sound asset without a place: default parameters, the identity as transform and the asset file of the owner's
 // entity as key. Names are guesses.
+#include "audio/AudioSlot.h"
+#include "audio/AudioStreamId.h"
 #include "math/Directions.h"
 #include "math/Transform.h"
 #include "main/Module.h"
 #include "util/Heap.h"
-
-struct AudioStreamId {
-    AudioStreamId() {}
-    AudioStreamId(const AudioStreamId& other);
-    u32 mId;
-};
 
 // the parameter block of StartAudioStream (src/audio/AudioStreams.cpp) as built here
 struct AudioStreamParams {
@@ -77,14 +73,14 @@ AudioStreamId StartDefaultStream(StreamStarter* s, StreamSource* source)
 AudioStreamId StartDefaultStream(StreamStarter* s, StreamSource* source) {
     if (!source->mActive) {
         AudioStreamId id;
-        id.mId = 0xFFFFFFFF;
+        id.mId = AudioSlot::kNoSlot;
         return id;
     }
     AudioStreamParams p;
     p.mHasSeed = 0;
     p.mFlags = 0xFF000100;
     p.mStartOffset = -1.0f;
-    p.mFlags1C = 2;
+    p.mFlags1C = AudioSlot::kUsesSends;
     p.mDepth = 0.0f;
     p.unk3C = 1.0f;
     p.mRange = -1.0f;

@@ -2,19 +2,7 @@
 // otherwise +0x60; the first word stays kNoChannelId, then the words at +8, +0x1C, +0, +4), the value bound to the key at +0x38 (+0x118 set) or the value named by the id at
 // +0x4C (+0x90 set) in the world's binding set (+0x6F0290). Names are guesses.
 #include "game/EntityWorld.h"
-
-extern const u32 kNoChannelId;  // 0x71013CB294
-
-struct Value20 {
-    u32 mData[5];
-};
-
-extern const Value20 kDefaultValue20;  // 0x71013CF508
-
-struct Key20 {
-    u32 mKey;
-    u32 mData[4];
-};
+#include "world/BindingValues.h"
 
 struct BindingSet {
     u8 unk00[8];
@@ -26,23 +14,8 @@ struct BindingSet {
 };
 
 // GetBoundValue (0x710036366C, src/world/BindingValueLookup.cpp); the caller passes itself on in x2
-const Value20* GetBoundValue7061E0(const BindingSet* self, const u32* key, const void* caller)
+const Value20* GetBoundValue(const BindingSet* self, const u32* key, const void* caller)
     __asm__("_Z13GetBoundValuePK10BindingSetPKj");
-
-static inline Key20* LowerBound20(Key20* first, Key20* last, u32 k) {
-    s64 bytes = (u8*)last - (u8*)first;
-    if (bytes > 0) {
-        s64 len = (u64)bytes / sizeof(Key20);
-        do {
-            s64 half = (u64)len >> 1;
-            Key20* mid = first + half;
-            bool lt = mid->mKey < k;
-            first = lt ? mid + 1 : first;
-            len = lt ? len - (half + 1) : half;
-        } while (len > 0);
-    }
-    return first;
-}
 
 // an inline channel (0x20 bytes)
 struct Channel {
@@ -97,7 +70,7 @@ Value20 ChannelValue(ChannelOwner* self, EntityWorld* world) {
         BindingSet* set = (BindingSet*)world->mUnk6F0290;
         const Value20* v;
         if (o->mUseKey) {
-            v = GetBoundValue7061E0(set, &o->mKey, self);
+            v = GetBoundValue(set, &o->mKey, self);
         } else {
             u32 id = o->mValueId;
             Key20* vkeys = set->mValueKeys;

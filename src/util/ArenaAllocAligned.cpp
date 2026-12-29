@@ -1,4 +1,5 @@
 // Bump-arena allocation with a heap fallback (util/ArenaAllocAligned.h). Sixteen exact copies are D.
+#include "memory/HeapAlloc.h"
 #include "shapes/ArenaBufferHeap.h"
 #include "util/ArenaAllocAligned.h"
 
@@ -25,9 +26,9 @@ void ArenaAllocAligned46FC9C(ArenaAllocCursor* c, void** out, size_t size) {  //
             c->first = *out;  // warm 10
             return;  // warm 10
         }
-        p = operator new[](size, "NA(0)", nullptr);  // warm 10
+        p = HeapAllocArray(size);  // warm 10
     } else if (size) {
-        p = operator new[](size, "NA(0)", nullptr);
+        p = HeapAllocArray(size);
     } else {
         p = nullptr;  // cold
     }

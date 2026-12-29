@@ -3,10 +3,9 @@
 // each group is for is known from FlushStates7BF50.cpp, which hands them to NVN. Names are guesses.
 #include "math/Types.h"
 #include "stream/ReadLongHot.h"
+#include "util/PlacementNew.h"
 
 struct TypeTag {};  // which type to read, for the readers of single numbers
-
-inline void* operator new(size_t, void* p) noexcept { return p; }
 
 u8 ReadByteAs(CInputStream& in, const TypeTag& type) __asm__("Fn_710058B33C");               // 0x710058B33C
 bool ReadBoolAs(CInputStream& in, const TypeTag& type) __asm__("fn_710058B39C");             // 0x710058B39C

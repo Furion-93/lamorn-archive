@@ -1,13 +1,7 @@
 // The file system worker threads (include/main/Startup.h, include/fs/FsRequest.h). Names are guesses.
 #include "main/Startup.h"
 #include "main/TickInfo.h"
-
-namespace nn::os {
-struct Tick {
-    s64 value;
-};
-Tick GetSystemTick();
-}  // namespace nn::os
+#include "nn/os.h"
 
 extern const f32 kFlushSeconds;  // 0x71013BED2C, 100000.0
 

@@ -8,6 +8,8 @@
 // --mutate 20: 15 different, 2 inconclusive (lock state at a stub), 3 not caught (a store the next path
 // repeats, the 10000-spin threshold, an unexecuted call).
 #include "main/UpdateJobs.h"
+#include "util/Atomic.h"
+#include "util/VirtualSlots.h"
 
 void ReserveHeap(PointerArray* vec, s64 n) __asm__("fn_7100042EC4");    // 0x7100042EC4
 void PushHeap(PointerArray* vec, const u64* value) __asm__("Fn_7100042C90");  // 0x7100042C90
@@ -31,11 +33,12 @@ void PushHeap(PointerArray* vec, const u64* value) __asm__("Fn_7100042C90");  //
 }
 
 // an object registered with the world (only the three notifications are known)
-class Member {
+class Member : public VirtualSlots<57> {
 public:
-    void Notify0() { (*(void (***)(Member*))this)[0x1C8 / 8](this); }
-    void Notify1() { (*(void (***)(Member*))this)[0x1E0 / 8](this); }
-    void Notify2() { (*(void (***)(Member*))this)[0x1D0 / 8](this); }
+    virtual void Notify0();  // +0x1C8
+    virtual void Notify2();  // +0x1D0
+    virtual void Unk1D8();
+    virtual void Notify1();  // +0x1E0
 };
 
 MemberSet* Insert(MemberSet* set, const u64* member) __asm__("Fn_7100042A80");  // 0x7100042A80
@@ -77,11 +80,11 @@ void RunWorldJobs(u32 queues) {
     UnlockUpdateJobs();
 
     if (queues & 1) {
-        while (__atomic_load_n(&gUpdateJobs->mPending, __ATOMIC_ACQUIRE))
+        while (LoadAcquire(&gUpdateJobs->mPending))
             nn::os::YieldThread();
     }
     if (queues & 2) {
-        while (__atomic_load_n(&gUpdateJobs->mPendingSecond, __ATOMIC_ACQUIRE))
+        while (LoadAcquire(&gUpdateJobs->mPendingSecond))
             nn::os::YieldThread();
     }
 

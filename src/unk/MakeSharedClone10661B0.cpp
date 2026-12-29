@@ -18,10 +18,10 @@ struct CloneObj {
 };
 SIZE_ASSERT(SharedBlock<CloneObj>, 0x20);
 
-extern u8 g_71017E2E78[];  // 0x71017E2E78, block vtable (+0x10)
-extern u8 g_71017E2E10[];  // 0x71017E2E10, object vtable (+0x10)
-extern u8 g_71017FB108[];  // 0x71017FB108
-extern u8 g_71017FB060[];  // 0x71017FB060
+extern u8 kBlockVtable96686E6C[] __asm__("g_71017E2E78");  // 0x71017E2E78, block vtable (+0x10)
+extern u8 kVtable96686E6C[] __asm__("g_71017E2E10");  // 0x71017E2E10, object vtable (+0x10)
+extern u8 kBlockVtable1A921EAC[] __asm__("g_71017FB108");  // 0x71017FB108
+extern u8 kVtable1A921EAC[] __asm__("g_71017FB060");  // 0x71017FB060
 
 TSharedPtr<CloneObj> CloneShared(const CloneObj* src)
     __asm__("_Z18CloneShared10661B0PK15CloneObj10661B0");  // 0x71010661B0
@@ -30,10 +30,10 @@ TSharedPtr<CloneObj> CloneShared115D410(const CloneObj* src)
 
 // 0x71010661B0
 TSharedPtr<CloneObj> CloneShared(const CloneObj* src) {  // hot
-    return MakeSharedClone<g_71017E2E78, g_71017E2E10>(src);  // inline MakeSharedClone
+    return MakeSharedClone<kBlockVtable96686E6C, kVtable96686E6C>(src);  // inline MakeSharedClone
 }
 
 // 0x710115D410
 TSharedPtr<CloneObj> CloneShared115D410(const CloneObj* src) {  // hot
-    return MakeSharedClone<g_71017FB108, g_71017FB060>(src);  // inline MakeSharedClone
+    return MakeSharedClone<kBlockVtable1A921EAC, kVtable1A921EAC>(src);  // inline MakeSharedClone
 }

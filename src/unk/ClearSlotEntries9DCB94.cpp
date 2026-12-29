@@ -32,21 +32,21 @@ struct SmallSlotItem {
     u64 mUnk00[0x38 / 8];
 };
 
-void ReleaseItem3512D4(SmallSlotItem* item) __asm__("Fn_710029F348");  // 0x710029F348
+void ReleaseItem(SmallSlotItem* item) __asm__("Fn_710029F348");  // 0x710029F348
 
 struct SmallSlotEntries {
     s32 mCount;               // 0x00
     SmallSlotItem mItems[1];  // 0x08
 };
 
-void ClearSlotEntries3512D4(SmallSlotEntries* self) __asm__("Fn_71003512D4");  // 0x71003512D4
+void ClearSlotEntries(SmallSlotEntries* self) __asm__("Fn_71003512D4");  // 0x71003512D4
 
 // 0x71003512D4
-[[gnu::cold]] void ClearSlotEntries3512D4(SmallSlotEntries* self) {  // hot
+[[gnu::cold]] void ClearSlotEntries(SmallSlotEntries* self) {  // hot
     SmallSlotItem* it = Opaque(self->mItems);
 #pragma nounroll
     for (s64 i = 0; i < self->mCount; i++, it++)  // warm 10
-        ReleaseItem3512D4(it);  // warm 10
+        ReleaseItem(it);  // warm 10
     self->mCount = 0;
 }
 
@@ -54,20 +54,20 @@ struct LargeSlotItem {
     u64 mUnk00[0x108 / 8];
 };
 
-void ReleaseItem5E6074(LargeSlotItem* item) __asm__("Fn_7100881670");  // 0x7100881670
+void ReleaseItem(LargeSlotItem* item) __asm__("Fn_7100881670");  // 0x7100881670
 
 struct LargeSlotEntries {
     s32 mCount;               // 0x00
     LargeSlotItem mItems[1];  // 0x08
 };
 
-void ClearSlotEntries5E6074(LargeSlotEntries* self) __asm__("Fn_71005E6074");  // 0x71005E6074
+void ClearSlotEntries(LargeSlotEntries* self) __asm__("Fn_71005E6074");  // 0x71005E6074
 
 // 0x71005E6074
-[[gnu::cold]] void ClearSlotEntries5E6074(LargeSlotEntries* self) {  // hot
+[[gnu::cold]] void ClearSlotEntries(LargeSlotEntries* self) {  // hot
     LargeSlotItem* it = Opaque(self->mItems);
 #pragma nounroll
     for (s64 i = 0; i < self->mCount; i++, it++)  // warm 10
-        ReleaseItem5E6074(it);  // warm 10
+        ReleaseItem(it);  // warm 10
     self->mCount = 0;
 }

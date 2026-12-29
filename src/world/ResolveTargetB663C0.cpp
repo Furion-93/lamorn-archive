@@ -3,6 +3,7 @@
 // running. Returns the context, none when it does not move. Names are guesses, except that of the script function.
 #include "ai/AiEntity.h"
 #include "game/ComponentTypes.h"
+#include "util/VirtualSlots.h"
 
 struct OptionalContext {
     u32 mValue;
@@ -26,41 +27,7 @@ struct ActionProps {
     bool mHasContext;  // 0xC6
 };
 
-struct Action {
-    virtual void Unk000();
-    virtual void Unk008();
-    virtual void Unk010();
-    virtual void Unk018();
-    virtual void Unk020();
-    virtual void Unk028();
-    virtual void Unk030();
-    virtual void Unk038();
-    virtual void Unk040();
-    virtual void Unk048();
-    virtual void Unk050();
-    virtual void Unk058();
-    virtual void Unk060();
-    virtual void Unk068();
-    virtual void Unk070();
-    virtual void Unk078();
-    virtual void Unk080();
-    virtual void Unk088();
-    virtual void Unk090();
-    virtual void Unk098();
-    virtual void Unk0A0();
-    virtual void Unk0A8();
-    virtual void Unk0B0();
-    virtual void Unk0B8();
-    virtual void Unk0C0();
-    virtual void Unk0C8();
-    virtual void Unk0D0();
-    virtual void Unk0D8();
-    virtual void Unk0E0();
-    virtual void Unk0E8();
-    virtual void Unk0F0();
-    virtual void Unk0F8();
-    virtual void Unk100();
-    virtual void Unk108();
+struct Action : VirtualSlots<34> {
     virtual ActionProps* GetProps();  // +0x110
 };
 
@@ -95,7 +62,6 @@ static inline MovementProps* PropsOf(EntityBase* movement) { return (MovementPro
 OptionalContext UpdateNavigationTarget(ActionUser* self, EntityWorld* world, void* arg, Vec3* pos) __asm__(
     "_Z19ResolveTargetB663C0P11OwnerB663C0P11EntityWorldPvP9PosB663C0");  // 0x7100B663C0
 
-// M: two cold blocks swapped (equiv EQUAL, 97 % coverage)
 // 0x7100B663C0
 OptionalContext UpdateNavigationTarget(ActionUser* self, EntityWorld* world, void* arg, Vec3* pos) {
     EntityBase* movement = FindTypedEntityOnce(world, self->mMovement, kTypeMovement);
@@ -105,6 +71,7 @@ OptionalContext UpdateNavigationTarget(ActionUser* self, EntityWorld* world, voi
     if (!ControllerOf(movement)->mIsActive) {  // cold
         OptionalContext none;                  // cold
         none.mHas = false;                     // cold
+    asm volatile("" : "+r"(movement));  // count 10
         return none;                           // cold
     }
     u32 context = PropsOf(movement)->mContext;

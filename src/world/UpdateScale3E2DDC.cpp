@@ -6,7 +6,9 @@
 // They found the listener count read 4 bytes too far (padding after mScale); the old layout, the mode-2
 // settings for kind 1, an extra factor + 2 and a missing fabs are caught (DIFFERENT).
 #include "game/ComponentTypes.h"
+#include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
+#include "util/VirtualSlots.h"
 
 struct Factor {
     u8 _00[0x64];
@@ -14,10 +16,8 @@ struct Factor {
     u8 _68[0x75 - 0x68];
     bool mHasExtra;  // 0x75
 };
-struct EntryObj {
-    void** mVtable;
-    // vtable +0x188
-    Factor* GetFactor() { return ((Factor * (*)(EntryObj*)) mVtable[0x188 / 8])(this); }
+struct EntryObj : VirtualSlots<49> {
+    virtual Factor* GetFactor();  // +0x188
 };
 struct EntrySlot {
     EntryObj* mObj;
@@ -111,28 +111,21 @@ struct Comp {
 };
 
 void UpdateController(Controller* c, EntityWorld* world, u32 mode, f32 f) __asm__("Fn_71003E3104");
-void Finish(Controller* c, EntityWorld* world, u32 mode, void* a3, f32 f) __asm__("Fn_71001EC92C");
+void Finish(Controller* c, EntityWorld* world, u32 mode, void* context, f32 f) __asm__("Fn_71001EC92C");
 
-// the entity behind a handle, taken for granted (the type is only asked)
-[[gnu::always_inline]] inline EntityBase* GetEntity(EntityEntry* table, u32 handle) {
-    EntityBase* e = table[SlotOf(handle)].mEntity;
-    e->GetTypeId();
-    return e;
-}
-
-void UpdateScale(Comp* self, EntityWorld* world, u32 mode, void* a3, f32 f) __asm__("fn_71003E2DDC");
+void UpdateScale(Comp* self, EntityWorld* world, u32 mode, void* context, f32 f) __asm__("fn_71003E2DDC");
 
 // 0x71003E2DDC
-void UpdateScale(Comp* self, EntityWorld* world, u32 mode, void* a3, f32 f) {
+void UpdateScale(Comp* self, EntityWorld* world, u32 mode, void* context, f32 f) {
     Main* main = (Main*)FindTypedEntityOnce(world, self->mHandle, kTypeNavigation);
     EntityEntry* table = world->mEntries;
-    EntityBase* owner = GetEntity(table, self->mHandle);
-    EntityBase* parent = GetEntity(table, ((Owner*)owner)->mParent);
+    EntityBase* owner = GetEntityAt(table, self->mHandle);
+    EntityBase* parent = GetEntityAt(table, ((Owner*)owner)->mParent);
     Controller* ctrl = ((Parent*)parent)->mController;
     if (mode == 1) {
-        EntityBase* o = GetEntity(table, self->mHandle);
+        EntityBase* o = GetEntityAt(table, self->mHandle);
         Scaled* scaled = (Scaled*)FindTypedEntityOnceIn(table, ((Owner*)o)->mScaled, kTypePhysics);
-        EntityBase* m = GetEntity(table, self->mModeHandle);
+        EntityBase* m = GetEntityAt(table, self->mModeHandle);
         u32 kind = ((Mode*)m)->mKind;
         Settings* settings;
         if (kind == 1)
@@ -141,7 +134,7 @@ void UpdateScale(Comp* self, EntityWorld* world, u32 mode, void* a3, f32 f) {
             settings = &self->mConfig->mMode2;  // cold
         else
             settings = &self->mConfig->mDefault;
-        Owner* o2 = (Owner*)GetEntity(table, self->mHandle);
+        Owner* o2 = (Owner*)GetEntityAt(table, self->mHandle);
         bool over = o2->mHasScale;
         f32 value = 0.0f;
         if (over)
@@ -164,9 +157,9 @@ void UpdateScale(Comp* self, EntityWorld* world, u32 mode, void* a3, f32 f) {
         f32 v = main->mValue444;  // cold
         ctrl->mState->mValue = __builtin_fabsf(v);  // cold
     } else if (mode == 2) {
-        Finish(ctrl, world, mode, a3, f);  // cold
+        Finish(ctrl, world, mode, context, f);  // cold
         return;  // cold
     }
     UpdateController(ctrl, world, mode, f);
-    Finish(ctrl, world, mode, a3, f);
+    Finish(ctrl, world, mode, context, f);
 }

@@ -9,7 +9,7 @@ struct NodePair {
     OptionalNodeTransform mTransform;  // 0x7C
     u8 mUpdated;                       // 0xE0
 
-    void Update(void* source) __asm__("_ZN14NodePair745D006UpdateEPv");                   // 0x7100745D00
+    void Update(void* source) __asm__("_ZN14NodePair745D006UpdateEPv");  // 0x7100745D00
     void UpdateIfNeeded(void* source) __asm__("_ZN14NodePair745D0014UpdateIfNeededEPv");  // 0x7100745CF0
 };
 
@@ -17,7 +17,7 @@ struct NodePair {
 [[gnu::noinline]] void NodePair::Update(void* source) {
     mUpdated = 1;
     BuildNodeMatrix(&mMatrix, (TransformSource*)source, (const TransformNode*)(mNodes + 0x40));
-    BuildNodeTransform745D48(&mTransform, (NodeSource*)source, (const TransformNode*)(mNodes + 0x90));
+    BuildNodeTransform(&mTransform, (NodeSource*)source, (const TransformNode*)(mNodes + 0x90));
 }
 
 // 0x7100745CF0

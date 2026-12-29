@@ -2,12 +2,11 @@
 // (vtable 0x71017DF7C8). Names are guesses.
 #include "main/Module.h"
 #include "types.h"
+#include "ui/HudMessage.h"
 #include "util/EmptyText.h"
 
 struct SlotCallable;
 void MoveSlotCallable(SlotCallable* self, SlotCallable* other) __asm__("Fn_7100242980");  // 0x7100242980
-
-extern u8 vt_HudMessageText[] __asm__("g_71017DF7C8");
 
 struct NameString {
     const char* mData;

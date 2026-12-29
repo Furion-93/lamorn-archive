@@ -3,11 +3,8 @@
 // The profile run had mount C (and a work directory, but no config name). Names are guesses; the
 // subdirectories come from the strings.
 #include "main/Mount.h"
-
-int FormatString(char* buf, u32 size, const char* fmt, ...);  // 0x7100373270
-
-extern char gStartupConfigName[200];  // 0x710182B390
-extern char gStartupWorkDir[200];     // 0x710182B498
+#include "main/Startup.h"
+#include "util/FormatString.h"
 
 extern FsPath gPathNx;        // 0x710182A838
 extern FsPath gPathSave;      // 0x710182A9E8

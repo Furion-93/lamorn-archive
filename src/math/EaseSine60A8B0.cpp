@@ -1,38 +1,25 @@
 // Ease curves over the position of `mid` between a and b (clamped, 1 when the bounds are nearly
-// equal) with the polynomial sine of util/FastTrig.h: 1 - sin(pi/2 - t pi/2) (ease in) and
+// equal) with the polynomial sine of math/AngleMath.h: 1 - sin(pi/2 - t pi/2) (ease in) and
 // 0.5 + 0.5 sin(t pi - pi/2) (ease in and out). Siblings of SineRatio (0x710060AA10). Built for size
 // like it ([[gnu::cold]]: the constants are loaded from memory). Names are guesses.
 // Status M: equiv no difference (70 %; the angle wrap cannot run for t in [0, 1]). The original keeps
 // the equal-bounds path out of line and schedules the polynomial differently.
+#include "math/AngleMath.h"
+#include "math/MinMax.h"
+#include "math/Near.h"
+#include "math/Numbers.h"
 #include "types.h"
-
-static inline f32 Min(f32 a, f32 b) { return a - b >= 0.0f ? b : a; }
-static inline f32 Max(f32 a, f32 b) { return a - b >= 0.0f ? a : b; }
 
 static inline f32 Ratio(f32 a, f32 mid, f32 b) {
     f32 lo = Min(a, b);
     f32 hi = Max(a, b);
-    if (__builtin_fabsf(hi - lo) < 1e-5f)
+    if (IsNear(hi, lo, 1e-5f))
         return 1.0f;
-    f32 c = Min(Max(lo, mid), hi);
+    f32 c = Clamp(mid, lo, hi);
     return (c - lo) / (hi - lo);
 }
 
-static inline f32 Sin(f32 x) {
-    if (!(__builtin_fabsf(x) <= 3.1415927f)) {
-        f32 r = x + (f32)(s32)(x * 0.15915494f) * -6.2831855f;
-        f32 down = r + -6.2831855f;
-        f32 up = r + 6.2831855f;
-        f32 over = r + -3.1415927f;
-        f32 lo = (-3.1415927f - r >= 0.0f) ? up : r;
-        x = (over >= 0.0f) ? down : lo;
-    }
-    f32 x2 = x * x;
-    f32 x3 = x * x2;
-    f32 x5 = x2 * x3;
-    f32 x7 = x2 * x5;
-    return x3 * -0.16621658f + x * 0.99980587f + x5 * 0.008087108f + x7 * -0.000152977f;
-}
+static inline f32 Sin(f32 x) { return SinPolynomial(WrapPiOrNan(x)); }
 
 f32 EaseInSine(f32 a, f32 mid, f32 b) __asm__("_Z16EaseInSine60A8B0fff");        // 0x710060A8B0
 f32 EaseInOutSine(f32 a, f32 mid, f32 b) __asm__("_Z19EaseInOutSine60ADB0fff");  // 0x710060ADB0
@@ -40,11 +27,11 @@ f32 EaseInOutSine(f32 a, f32 mid, f32 b) __asm__("_Z19EaseInOutSine60ADB0fff"); 
 // 0x710060A8B0
 [[gnu::cold]] f32 EaseInSine(f32 a, f32 mid, f32 b) {
     f32 t = Ratio(a, mid, b);
-    return 1.0f - Sin(1.5707964f - t * 1.5707964f);
+    return 1.0f - Sin(numbers::kHalfPi - t * numbers::kHalfPi);
 }
 
 // 0x710060ADB0
 [[gnu::cold]] f32 EaseInOutSine(f32 a, f32 mid, f32 b) {
     f32 t = Ratio(a, mid, b);
-    return Sin(t * 3.1415927f + -1.5707964f) * 0.5f + 0.5f;
+    return Sin(t * numbers::kPi + -numbers::kHalfPi) * 0.5f + 0.5f;
 }

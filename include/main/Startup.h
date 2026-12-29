@@ -5,19 +5,11 @@
 #include "main/Thread.h"
 #include "memory/Alloc.h"
 #include "memory/PageHeap.h"
+#include "nn/os.h"
 #include "util/Heap.h"
 #include "util/Mutex.h"
 #include "util/NodeList.h"
 #include "util/String.h"
-
-namespace nn::os {
-enum EventClearMode {
-    EventClearMode_ManualClear = 0,
-    EventClearMode_AutoClear = 1,
-};
-void InitializeLightEvent(LightEventType* event, bool signaled, EventClearMode mode);
-}  // namespace nn::os
-
 
 // 0x58 bytes: block heap over the address range [mBegin, mEnd) behind a StartupHeap (memory/PageHeap.h)
 class HeapImpl {

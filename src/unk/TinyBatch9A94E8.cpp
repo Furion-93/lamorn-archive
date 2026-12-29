@@ -2,7 +2,7 @@
 #include "types.h"
 
 // --- 0x71009A94E8: constructor {vtable, 0, 0, 0}
-extern u8 vt_71017D8568[] __asm__("vt_71017D8568");
+extern u8 kVtable[] __asm__("vt_71017D8568");
 
 struct Obj9A94E8 {
     void* mVtable;  // 0x00
@@ -15,7 +15,7 @@ struct Obj9A94E8 {
 
 // 0x71009A94E8
 Obj9A94E8::Obj9A94E8() {
-    mVtable = vt_71017D8568;
+    mVtable = kVtable;
     mA = 0;
     mB = 0;
     mC = 0;

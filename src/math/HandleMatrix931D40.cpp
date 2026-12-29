@@ -4,8 +4,10 @@
 #include "math/Directions.h"
 #include "math/Transform.h"
 #include "ui/CharacterRenderer.h"
+#include "util/AtOffset.h"
+#include "util/CString.h"
 
-extern "C" void* memcpy(void* dst, const void* src, size_t n);
+static constexpr u32 kNoJoint = 0xFFFFFFFF;
 
 // a block of the pose with matrices
 struct [[gnu::packed]] MatrixBlock {
@@ -20,8 +22,8 @@ Matrix34 GetJointMatrix(const AnimatedCharacter* self, u32 joint)
 Matrix34 GetJointMatrix(const AnimatedCharacter* self, u32 joint) {
     Matrix34 result;
     const void* src = &kIdentityMatrix;
-    if (joint != 0xFFFFFFFF && (joint & 0xE00000) == PoseValue::kMatrix << 21) {
-        const auto* pose = (const AnimatedCharacter::Pose*)((const u8*)self + self->mPose);
+    if (joint != kNoJoint && (joint & 0xE00000) == PoseValue::kMatrix << 21) {
+        const auto* pose = AtOffset<const AnimatedCharacter::Pose>(self, self->mPose);
         src = &((const MatrixBlock* const*)pose->mUnk48)[joint & 0x3F]->mSlots[(joint >> 6) & 0x3FF];
     }
     memcpy(&result, src, sizeof(Matrix34));

@@ -4,12 +4,9 @@
 #include "game/AssetRef.h"
 #include "main/TickInfo.h"
 #include "memory/Alloc.h"
+#include "nn/os.h"
 #include "util/HeapArray.h"
 #include "util/HeapFreeCold.h"
-
-namespace nn::os {
-u64 GetSystemTick();
-}
 
 struct Key {
     u64 lo, hi;
@@ -68,7 +65,7 @@ const Key* CollectMatches(Owner* self, const Key* key, void* unused, void* user,
         const Key* e = last;
         u64 bytes = (u64)((const u8*)e - (const u8*)b);
         if (bytes != 0) {
-            Key* data = (Key*)AllocTagged(bytes, 2, 1, 8, "NA(0)", "uint8");
+            Key* data = (Key*)AllocArray(bytes);
             Key* old = out->mData;
             Key* oldEnd = old + out->mCount;
             for (Key* dst = data; old != oldEnd; ++old, ++dst)
@@ -81,7 +78,7 @@ const Key* CollectMatches(Owner* self, const Key* key, void* unused, void* user,
     LockedAsset locked(self->mAsset);
     locked.mContext = ((AssetData*)locked.mRef.Get())->mContext;
     Context* ctx = locked.mContext;
-    u64 start = nn::os::GetSystemTick();
+    u64 start = nn::os::GetSystemTick().value;
     const Key* it = first;
     for (; it != last; ++it) {
         Key k = *it;
@@ -98,7 +95,7 @@ const Key* CollectMatches(Owner* self, const Key* key, void* unused, void* user,
                 if (out->mCount >= out->mCapacity) {
                     s32 cap = out->mCapacity == 0 ? 4 : out->mCapacity * 2;  // cold
                     if ((u32)out->mCapacity < (u32)cap) {  // cold
-                        Key* data = (Key*)AllocTagged((s64)cap * 16, 2, 1, 8, "NA(0)", "uint8");  // cold
+                        Key* data = (Key*)AllocArray((s64)cap * 16);  // cold
                         Key* old = out->mData;  // cold
                         Key* oldEnd = old + out->mCount;  // cold
                         for (Key* dst = data; old != oldEnd; ++old, ++dst)
@@ -111,7 +108,7 @@ const Key* CollectMatches(Owner* self, const Key* key, void* unused, void* user,
                 out->mData[out->mCount++] = *it;
             }
         }
-        if (budget > 0.0f && gTickToSeconds * (f32)(s64)(nn::os::GetSystemTick() - start) >= budget) {
+        if (budget > 0.0f && gTickToSeconds * (f32)(s64)(nn::os::GetSystemTick().value - start) >= budget) {
             ++it;
             break;
         }

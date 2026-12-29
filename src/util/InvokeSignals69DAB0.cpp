@@ -3,8 +3,8 @@
 // (fn_710069E200) stay calls. Names are guesses.
 #include "util/DeferredSignal.h"
 
-void LinkOrQueue99A78C(DeferredSignal* s, SignalNode* node) __asm__("Fn_710099A78C");  // 0x710099A78C
-void PopSignalRequest(SignalDeque* q) __asm__("fn_710069E200");                   // 0x710069E200
+void LinkOrQueue(DeferredSignal* s, SignalNode* node) __asm__("Fn_710099A78C");  // 0x710099A78C
+void PopSignalRequest(SignalDeque* q) __asm__("fn_710069E200");  // 0x710069E200
 
 void InvokeSignals(SignalHolders* self, u64 a, u64 b) __asm__("fn_710069DAB0");  // 0x710069DAB0
 
@@ -29,12 +29,12 @@ void InvokeSignals(SignalHolders* self, u64 a, u64 b) {
         }
         for (SignalPos p = q->mBegin; p.mChunk != end.mChunk || p.mIndex != end.mIndex;) {
             SignalRequest& r = p.mChunk->mItems[p.mIndex];
-            if (r.mKind == 0)
+            if (r.mKind == SignalRequest::kReleaseTrue)
                 s->Owner()->Release(r.mNode, true);
-            else if (r.mKind == 1)
+            else if (r.mKind == SignalRequest::kReleaseFalse)
                 s->Owner()->Release(r.mNode, false);
-            else if (r.mKind == 2)
-                LinkOrQueue99A78C(s, r.mNode);
+            else if (r.mKind == SignalRequest::kLink)
+                LinkOrQueue(s, r.mNode);
             if (++p.mIndex == 32) {
                 p.mChunk = p.mChunk->mNext;
                 p.mIndex = 0;

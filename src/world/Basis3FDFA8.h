@@ -1,20 +1,18 @@
 #pragma once
-// The function-local basis table of fn_71003FD780 (MakeTransform3FDFA8 has its own copy): four {id, x, y, z, w}
+// The function-local basis table of fn_71003FD780 (MakeTransform has its own copy): four {id, x, y, z, w}
 // entries, built on first use. Names are guesses.
 #include "types.h"
-
-extern "C" int __cxa_guard_acquire(u64* guard);
-extern "C" void __cxa_guard_release(u64* guard);
+#include "util/StaticGuard.h"
 
 struct BasisEntry {
     u8 mId;
     f32 v[4];
 };
 extern BasisEntry gBasis[4] __asm__("g_7101831320");  // 0x7101831320
-extern u64 gBasisGuard __asm__("g_7101831370");        // 0x7101831370
+extern u64 gBasisGuard __asm__("g_7101831370");  // 0x7101831370
 
 inline const BasisEntry* BasisTable() {
-    if (!(__atomic_load_n((u8*)&gBasisGuard, __ATOMIC_ACQUIRE) & 1)) {
+    if (!IsInitialized(&gBasisGuard)) {
         if (__cxa_guard_acquire(&gBasisGuard)) {  // inline-cold
             gBasis[0] = {0, {0.0f, 0.0f, 0.0f, 1.0f}};  // inline-cold
             gBasis[1] = {1, {0.0f, 0.0f, -1.0f, 1.0f}};  // inline-cold

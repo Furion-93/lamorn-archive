@@ -1,3 +1,4 @@
+// Component of type 0x62913993, AudioMixController in tools/assets/known/types_s3.tsv.
 // Component destructor (members from the inlined destructors; the rest is unknown). Names are
 // guesses.
 #include "game/Component.h"

@@ -1,5 +1,6 @@
-// A component of type 89066ab4. Names are guesses.
+// A component of type 0x89066AB4. Names are guesses.
 #include "game/ComponentParts.h"
+#include "math/Numbers.h"
 
 extern const u8 kComponent89066AB4Vtable[] __asm__("g_71017C7820");  // 0x71017C7820
 void OnSignal() __asm__("Fn_7100123F50");                            // 0x7100123F50

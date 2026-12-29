@@ -1,11 +1,11 @@
 // Clears a CountedBuffer.h object with five owned objects (+0x18 .. +0x38): the buffer's items are
 // notified (vtable +0x128), the buffer freed, then the owned objects destroyed. Names are guesses.
 #include "shapes/CountedBuffer.h"
+#include "util/Atomic.h"
+#include "util/VirtualSlots.h"
 
-struct BufferItem {
-    virtual void Unk000();
-    u8 unk[0];
-    void Notify() { ((void (**)(BufferItem*))(*(void***)this))[0x128 / 8](this); }
+struct BufferItem : VirtualSlots<37> {
+    virtual void Notify();  // +0x128
 };
 
 struct Buffer {
@@ -31,7 +31,7 @@ void CountedBuffer36EA24::Clear() {  // hot
             buf->mItems[i]->Notify();  // warm 1
         buf = mBuffer;  // warm 10
         if (buf) {  // warm 10
-            __atomic_sub_fetch(&gCountedBuffers, 1, __ATOMIC_SEQ_CST);
+            DropCount(&gCountedBuffers);
             FreeStreamBuffer((const u8*)buf->mItems);  // warm 10
             FreeStreamBuffer((const u8*)buf);  // warm 10
         }

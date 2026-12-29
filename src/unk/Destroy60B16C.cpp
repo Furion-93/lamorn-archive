@@ -2,8 +2,11 @@
 // base (vtable 0x7101774B60) that owns an optional object when its mode is 1. Names are guesses.
 #include "types.h"
 
-extern u8 g_71017B6D08[] __asm__("g_71017B6D08");  // 0x71017B6D08, secondary tables at +0xD0, +0x110, +0x140
-extern u8 g_7101774B60[] __asm__("g_7101774B60");  // 0x7101774B60
+// whether mOwned belongs to the object
+enum : u32 { kOwnsNothing = 0, kOwns = 1 };
+
+extern u8 kVtable[] __asm__("g_71017B6D08");  // 0x71017B6D08, secondary tables at +0xD0, +0x110, +0x140
+extern u8 kBaseVtable[] __asm__("g_7101774B60");  // 0x7101774B60
 
 struct Owned {
     virtual void Unused0();
@@ -19,7 +22,7 @@ void DestroyMember(void* member) __asm__("Fn_710060B224");  // 0x710060B224
 struct Object {
     void* mVtable;         // 0x00
     Owned* mOwned;   // 0x08
-    u32 mMode;             // 0x10, 1: mOwned belongs to this object
+    u32 mMode;             // 0x10
     u8 _14[4];
     void* mVtable18;       // 0x18
     void* mVtable20;       // 0x20
@@ -33,20 +36,20 @@ void Destroy(Object* o) __asm__("_Z13Destroy60B16CP9Obj60B16C");  // 0x710060B16
 
 // 0x710060B16C
 void Destroy(Object* o) {
-    o->mVtable = g_71017B6D08;
-    o->mVtable18 = g_71017B6D08 + 0xD0;
-    o->mVtable20 = g_71017B6D08 + 0x110;
-    o->mVtable28 = g_71017B6D08 + 0x140;
+    o->mVtable = kVtable;
+    o->mVtable18 = kVtable + 0xD0;
+    o->mVtable20 = kVtable + 0x110;
+    o->mVtable28 = kVtable + 0x140;
     Owned* owned = o->mOwned;
-    if (o->mMode == 1 && owned != nullptr)
+    if (o->mMode == kOwns && owned != nullptr)
         owned->Delete();  // cold
     o->mOwned = nullptr;
-    o->mMode = 0;
+    o->mMode = kOwnsNothing;
     void* member = o->mMember;
     o->mService->Release();
     DestroyMember(member);
-    o->mVtable = g_7101774B60;
-    if (o->mMode == 1) {  // warm 10
+    o->mVtable = kBaseVtable;
+    if (o->mMode == kOwns) {  // warm 10
         if (o->mOwned != nullptr)  // warm 10
             o->mOwned->Delete();  // warm 10
     }

@@ -13,17 +13,18 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "game/MatrixOwner.h"
+#include "math/CMath.h"
 #include "math/Directions.h"
 #include "math/Functions.h"
+#include "math/MatrixMath.h"
 #include "math/Transform.h"
+#include "math/VectorMath.h"
 #include "ui/LinkIterator.h"
 #include "unk/ParamSet.h"
 #include "util/Bytes.h"
+#include "util/OptF32.h"
 #include "util/RefCounted.h"
 #include "util/RefPairs.h"
-
-extern "C" f32 sinf(f32);
-extern "C" f32 cosf(f32);
 
 static constexpr u32 kLinkPlaced = 0xF0B8A4E8;
 static constexpr u32 kEventActivate = 'ACTV';
@@ -35,16 +36,12 @@ struct EulerAngles {
 };
 
 AudioVec3 MultiplyTransposed(const Matrix34* m, const AudioVec3* v)
-    __asm__("_ZNK12Mtx34_59883818MultiplyTransposedERK11Vec3_598838");                             // 0x7100598838
+    __asm__("_ZNK12Mtx34_59883818MultiplyTransposedERK11Vec3_598838");  // 0x7100598838
 Matrix34 MakeTransform(const EulerAngles* angles, const AudioVec3* pos) __asm__("Fn_710052F448");  // 0x710052F448
 
 struct Attachment;
 struct World;
 struct Mtx;
-struct OptF32 {
-    f32 value;
-    bool has;
-};
 void SetAttachTransform(Attachment* self, World* world, const Mtx* src, u32 mode,
                         u32 addOffset, OptF32 param)
     // 0x7100216650
@@ -54,11 +51,14 @@ struct PlacedEntity;
 PlacedEntity* FindEntity(u32 handle, EntityWorld* world) __asm__("fn_71000895C0");  // 0x71000895C0
 void* FindBody(EntityWorld* world, PlacedEntity* entity, s32 index) __asm__("Fn_71000F4770");
 void ApplyTransform(void* body, const Matrix34* matrix, u32 mode) __asm__("Fn_7100092874");
-EntityBase* FindEntity65B068(const ParamSet& params, EntityWorld* world);  // 0x710065B068
-EntityBase* FindEntity4EA1F0(const ParamSet& params, EntityWorld* world);  // 0x71004EA1F0
-EntityBase* FindEntity4758B0(const ParamSet& params, EntityWorld* world);  // 0x71004758B0
+EntityBase* FindType664F43DF(const ParamSet& params, EntityWorld* world)
+    __asm__("_Z16FindEntity65B068RK8ParamSetP11EntityWorld");  // 0x710065B068
+EntityBase* FindPlayerLocomotion(const ParamSet& params, EntityWorld* world)
+    __asm__("_Z16FindEntity4EA1F0RK8ParamSetP11EntityWorld");  // 0x71004EA1F0
+EntityBase* FindRestarter(const ParamSet& params, EntityWorld* world)
+    __asm__("_Z16FindEntity4758B0RK8ParamSetP11EntityWorld");  // 0x71004758B0
 struct Obj6E94C8;
-u64 Init6E94C8(Obj6E94C8* self, u64 world);  // 0x71006E94C8
+u64 Init(Obj6E94C8* self, u64 world) __asm__("_Z10Init6E94C8P9Obj6E94C8m");  // 0x71006E94C8
 void Update(EntityBase* component, EntityWorld* world) __asm__("Fn_71006E9908");
 void SetPartMatrix(EntityBase* part, EntityWorld* world, const Matrix34* matrix, u64 unk) __asm__("Fn_71003B45F4");
 struct PlacedNote {
@@ -226,9 +226,7 @@ inline void GroupPlacer::PlaceOne(EntityWorld* world, const Matrix34* given, Pla
     CopyBytes(&matrix, given, sizeof(matrix));
     Turn(&matrix, given, entity);
     AudioVec3 move = GetMove(matrix, given, entity);
-    matrix.m[0][3] = move.x + matrix.m[0][3];
-    matrix.m[1][3] = move.y + matrix.m[1][3];
-    matrix.m[2][3] = move.z + matrix.m[2][3];
+    SetPositionOf(matrix, move + PositionOf(matrix));
 
     // an attachment or a part places the entity itself
     const ParamSet* params = (const ParamSet*)entity;
@@ -239,10 +237,10 @@ inline void GroupPlacer::PlaceOne(EntityWorld* world, const Matrix34* given, Pla
         SetAttachTransform((Attachment*)attachment, (World*)world, (const Mtx*)&matrix,
                            !mProps->mRestartsParts, 0, {});
     } else if (params->GetCounted(kPlacedPartClass) != kNullHandle) {
-        if (EntityBase* part = FindEntity65B068(*params, world)) {
-            if (EntityBase* other = FindEntity4EA1F0(*params, world)) {
+        if (EntityBase* part = FindType664F43DF(*params, world)) {
+            if (EntityBase* other = FindPlayerLocomotion(*params, world)) {
                 if (mProps->mRestartsParts)
-                    Init6E94C8((Obj6E94C8*)other, (u64)world);
+                    Init((Obj6E94C8*)other, (u64)world);
                 if (mProps->mUpdatesParts)
                     Update(other, world);
             }
@@ -254,7 +252,7 @@ inline void GroupPlacer::PlaceOne(EntityWorld* world, const Matrix34* given, Pla
         entity->ChangeMatrix(&matrix);
     }
     if (mProps->mSendsNote) {
-        if (EntityBase* receiver = FindEntity4758B0(*params, world)) {
+        if (EntityBase* receiver = FindRestarter(*params, world)) {
             PlacedNote note;
             note.mKind = 2;
             note.mUnk08 = 0;

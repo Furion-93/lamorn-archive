@@ -2,23 +2,20 @@
 // gives the cell size, grid and offsets; a reader made on first use from the asset source of pool slot
 // 0x50 reads it and gives a handle that out keeps (out->mValid: one was given). An invalid cell or no
 // handle leaves dst zeroed. Returns the cell size. Names are guesses.
+#include "game/AssetSourceHandle.h"
+#include "util/CString.h"
 #include "util/KeyedSharedPtr.h"
 #include "util/SharedHandle.h"
+#include "util/VirtualSlots.h"
+
+static constexpr u32 kNoIndex = 0xFFFFFFFF;
 
 // Status M: equiv EQUAL (98 %/98 %, 148 inputs); instructions differ (block layout).
-
-extern "C" void* memset(void* dst, int value, size_t size);
-
-struct AssetSourceHandle3A7260 {
-    alignas(8) u8 mHandle[sizeof(SharedHandle)];
-
-    explicit AssetSourceHandle3A7260(s32 slot);  // 0x71003A7260
-};
 
 struct Reader {
     virtual void Unk00();
     virtual void Destroy();  // +0x08
-    virtual TKeyedPtr<void> Read(u8* dst, u32 size, u64 a3, u32 a4, u32 offset, u32 mode, bool flag);  // +0x10
+    virtual TKeyedPtr<void> Read(u8* dst, u32 size, u64, u32, u32 offset, u32 mode, bool flag);  // +0x10
 };
 
 struct SlotFactory {
@@ -27,19 +24,7 @@ struct SlotFactory {
     virtual Reader* Make(void* desc);  // +0x10
 };
 
-struct Source {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
+struct Source : VirtualSlots<12> {
     virtual SlotFactory* Factory();  // +0x60
 };
 
@@ -124,9 +109,9 @@ u32 ReadSlot(Table* table, const Key* key, u8* dst, bool flag, Out* out) {
     s32 rel = slot - first;
     if (slot < first || slot > table->mLast)
         return 0;
-    u32 index = 0xFFFFFFFF;
+    u32 index = kNoIndex;
     if ((u32)first <= 11 && slot < 12)
-        index = (u32)rel < table->mCount ? (u32)rel : 0xFFFFFFFF;
+        index = (u32)rel < table->mCount ? (u32)rel : kNoIndex;
     Cell* cell = &table->mCells[index];
     u32 size = cell->mSize;
     s32 x = key->mX, y = key->mY;

@@ -1,6 +1,7 @@
-// Points the controller of the entity linked under 0xE7D5ED8B at the value 0x6D4 of the entity linked
-// under 0x97EE0FEA (0 when there is none), flags it and lets it update (Fn_71001ECDC4). Mode 2 does
+// Points the controller of the entity linked under kTypePlayerAnimator at the value 0x6D4 of the entity linked
+// under kTypePlayerLocomotion (0 when there is none), flags it and lets it update (Fn_71001ECDC4). Mode 2 does
 // nothing. Lookups as ParamTypedEntity (src/shapes/ParamTypedEntity.h). Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "unk/ParamSet.h"
 
@@ -31,11 +32,14 @@ void LinkTarget(EntityWorld* world, const ParamSet* params, u32 mode, f32 t) __a
 
 // 0x71001ECBA0
 void LinkTarget(EntityWorld* world, const ParamSet* params, u32 mode, f32 t) {  // hot
-    EntityBase* e = FindTypedEntityOnce(world, params->GetCounted(0xE7D5ED8B), 0xE7D5ED8B);  // inline GetCounted
+    EntityBase* e = FindTypedEntityOnce(world, params->GetCounted(kTypePlayerAnimator),  // inline GetCounted
+                                        kTypePlayerAnimator);
     if (!e || mode == 2)
         return;
     Controller* c = ((Owner*)e)->mController;
-    EntityBase* target = FindTypedEntityTwiceOnce(world, params->GetCounted(0x97EE0FEA), 0x97EE0FEA);  // inline GetCounted
+    EntityBase* target = FindTypedEntityTwiceOnce(
+        world, params->GetCounted(kTypePlayerLocomotion),  // inline GetCounted
+        kTypePlayerLocomotion);
     s32 value = target ? ((Target*)target)->mValue : 0;
     State* s = c->mState;
     s->mTargetValue = value;

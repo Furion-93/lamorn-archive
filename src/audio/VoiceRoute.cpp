@@ -1,10 +1,10 @@
 // Routing of a slot voice to the send buses: every route follows a sound state of the mixer and can
 // be limited to an area. Names are guesses.
+#include "audio/GainDb.h"
 #include "audio/SlotVoice.h"
 #include "audio/SoundShape.h"
+#include "math/CMath.h"
 #include "util/Product.h"
-
-extern "C" float logf(float);
 
 // where a voice is heard from, for the bus routing
 struct VoicePosition {
@@ -33,7 +33,7 @@ struct BusRoute {
     u8 unk02[2];
     u32 mId;           // 0x04, the sound state id it follows
     u8 unk08[0x10];
-    u8 mShapeMode;     // 0x18, != 0: everywhere (GetListenerLevel reads from here)
+    u8 mShapeMode;     // 0x18, AudioSoundState::ShapeMode (GetListenerLevel reads from here)
     u8 unk19[0x4F];
     s32 mShapeCount;   // 0x68
     u8 unk6C[4];
@@ -59,16 +59,6 @@ struct VoiceRouter {
 
 f32 ShapeLevel(const SoundShape* shape, const AudioVec3* p);  // 0x71002D8844
 f32 GainToDb(f32 gain);                                       // 0x710019F210
-
-// -96 dB as gain and 20 / ln 10, initialized on first use (shared with the voice update)
-static inline f32 SilenceGain() {
-    static f32 sGain = __builtin_powf(10.0f, -96.0f * 0.05f);
-    return sGain;
-}
-static inline f32 GainToDbScale() {
-    static f32 sScale = 20.0f / __builtin_logf(10.0f);
-    return sScale;
-}
 
 // p inside the shape (without margin)
 [[gnu::always_inline]] static inline bool ShapeHas(const SoundShape* shape, const AudioVec3* p) {
@@ -161,7 +151,7 @@ void RouteVoice(void* routerPtr, u8 channel, const VoicePosition* position, Voic
             continue;
         f32 dbA = send + mix->mSendVolumes[kind != 0 ? 2 : 1];
         f32 dbB = level + mix->mSendVolumes[0];
-        if (position->mValid && r->mShapeMode == 0) {
+        if (position->mValid && r->mShapeMode == AudioSoundState::kInsideShapes) {
             f32 f;
             if (ShapeHas(&r->mArea, &position->mValue)) {
                 f = ShapeLevel(&r->mArea, &position->mValue);

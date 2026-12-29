@@ -1,8 +1,8 @@
 // Destroys a range of 0x28-byte items holding an optional counted pointer at +0x08 (count at +8 of the
 // pointee, freed with Free when it drops to zero). Names are guesses.
+#include "memory/Alloc.h"
 #include "types.h"
-
-void Free(void* ptr);  // 0x7100002A38
+#include "util/Atomic.h"
 
 struct Counted {
     u64 mUnk00;
@@ -24,7 +24,7 @@ void DestroyRefItems(RefItem* first, RefItem* last) {
 #pragma nounroll
     for (; first != last; ++first) {
         if (Counted* r = first->mRef) {
-            if (__atomic_sub_fetch(&r->mRefCount, 1, __ATOMIC_SEQ_CST) == 0)  // warm 300
+            if (DropCount(&r->mRefCount) == 0)  // warm 300
                 Free(first->mRef);  // warm 300
         }
     }

@@ -2,7 +2,7 @@
 #include "types.h"
 #include "util/RawMemory.h"
 
-extern ENGINE_API u8 kIdentityQuat[] __asm__("g_71013CE3CC");
+extern u8 kIdentityQuat[] __asm__("g_71013CE3CC");
 extern u8 Vtable_71017CD270[] __asm__("g_71017CD270");
 void ComponentBaseCtor(void*, u64) __asm__("Fn_7100283BC0");
 
@@ -15,13 +15,21 @@ struct ObjAE66C4 {
 void Fn_7100AE66C4(ObjAE66C4* self, u64 a1) __asm__("Fn_7100AE66C4");
 
 // 0x7100AE66C4
-void Fn_7100AE66C4(ObjAE66C4* self, u64 a1) {
+void Fn_7100AE66C4(ObjAE66C4* self, u64 a1) {  // hot
     ComponentBaseCtor(self, a1);
-    self->mVtable = Vtable_71017CD270;
-    u64 v0 = At<u64>(kIdentityQuat, 0);
-    u64 v1 = At<u64>(kIdentityQuat, 0x8);
-    self->mUnk38 = 0xFFFFFFFF;
-    At<u64>(self, 0x44) = v1;
-    At<u64>(self, 0x3C) = v0;
+    u8* quat = kIdentityQuat;
+    asm("" : "+r"(quat));
+    u8* vtable = Vtable_71017CD270;
+    asm("" : "+r"(vtable));
+    self->mVtable = vtable;
+    asm("");
+    u32 none = 0xFFFFFFFF;
+    asm("" : "+r"(none));
+    u64 first = At<u64>(quat, 0);
+    u64 second = At<u64>(quat, 0x8);
+    self->mUnk38 = none;
+    KEEP_STORE_ORDER();
+    At<u64>(self, 0x44) = second;
+    At<u64>(self, 0x3C) = first;
     At<u64>(self, 0x4C) = FloatPair(0.0f, 1.0f);
 }

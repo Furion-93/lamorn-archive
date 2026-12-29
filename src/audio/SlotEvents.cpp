@@ -1,11 +1,10 @@
 // The event containers of the audio slots: the pending events of a slot update (inline storage for
 // 64 events, moved to the heap past that) and the timed event queue. Names are guesses.
 #include "audio/SlotVoice.h"
+#include "memory/Alloc.h"
 #include "util/HeapArray.h"
 #include "util/TaggedAlloc.h"
 #include "util/Heap.h"
-
-void Free(void* ptr);  // 0x7100002A38
 
 // the heap storage of PendingEvents
 struct PendingHeap : HeapArray<SlotEvent> {};
@@ -99,7 +98,7 @@ static inline u64 DecrementIndex(const SlotEventQueue* q, u64 at) {
     if ((u64)(s64)queue->mCapacity >= (u64)capacity)
         return;
     u64 bytes = capacity * sizeof(SlotEvent);
-    SlotEvent* data = bytes ? (SlotEvent*)AllocTagged(bytes, 2, 1, 8, "NA(0)", "uint8") : nullptr;
+    SlotEvent* data = bytes ? (SlotEvent*)AllocArray(bytes) : nullptr;
 #pragma nounroll
     for (s64 i = 0, n = queue->mCount; i != n; i++)
         data[i] = queue->mData[WrapIndex(queue, i + queue->mHead)];  // warm

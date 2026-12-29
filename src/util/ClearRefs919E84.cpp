@@ -1,5 +1,6 @@
 // Clears an array of {key, counted reference} entries: every reference is released, then the count
 // is set to 0 (the storage is kept). Names are guesses.
+#include "util/Atomic.h"
 #include "util/RefCounted.h"
 #include "util/RefPairs.h"
 
@@ -16,7 +17,7 @@ void RefArray::Clear() {
 #pragma clang loop unroll(disable)
         for (KeyedRef *e = mData, *end = e + n; e != end; ++e) {  // count 50
             RefCounted* r = e->mRef;  // count 10
-            if (__atomic_sub_fetch(&r->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // count 10
+            if (DropCount(&r->mRefCount) <= 0)  // count 10
                 e->mRef->Destroy();  // cold
         }
     }

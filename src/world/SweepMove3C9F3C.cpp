@@ -11,6 +11,9 @@
 // 87 %/90 % covered; with the rule on, words of the cast result's unused contacts that no instruction stores
 // show up as weak notes. A wrong pad, cast result, normal test, handle mask or snapped position is caught):
 // layout and registers differ.
+#include "math/MatrixMath.h"
+#include "math/Near.h"
+#include "math/VectorMath.h"
 #include "physics/TwoWheeler.h"
 #include "util/Product.h"
 
@@ -50,7 +53,7 @@ WheelPlace PlaceWheel(TwoWheelerDriver* driver, World* world, TwoWheeler* vehicl
         const f32 restHeight = wheel->mHeight, minHeight = wheel->mMinHeight;
         const f32 maxHeight = wheel->mMaxHeight, raise = wheel->mRaise;
         const f32 above = (canLift ? raise : 0.0f) + (fromMaxHeight ? maxHeight - height : 0.0f);
-        const Vec3 offset = {up.x * above, up.y * above, up.z * above};
+        const Vec3 offset = up * above;
         const f32 travel = Max(Max(height - restHeight, 0.0f), maxTravel);
         const f32 room = Max(height - minHeight, 0.0f);
         const f32 total = above + (Min(travel, room) + kCastMargin);
@@ -60,7 +63,7 @@ WheelPlace PlaceWheel(TwoWheelerDriver* driver, World* world, TwoWheeler* vehicl
         from.m[0][3] += offset.x;
         from.m[1][3] += offset.y;
         from.m[2][3] += offset.z;
-        if (!(total > 0.0f) || __builtin_fabsf(0.0f - total) < kEpsilon) {
+        if (!(total > 0.0f) || IsNear(0.0f, total, kEpsilon)) {
             Body* body = wheel->mBody;
             if (TouchesAnything(world, &body->mIgnored, body, body->mNext.mShape, &pose))
                 goto done;
@@ -126,7 +129,7 @@ WheelPlace PlaceWheel(TwoWheelerDriver* driver, World* world, TwoWheeler* vehicl
             Vec3 now = chassisBody->mNext.LocalPos();
             Body* wheelBody = wheel->mBody;
             if (!IsNear(chassis->mPos, now, kNearEpsilon)) {
-                Vec3 move = {chassis->mPos.x - now.x, chassis->mPos.y - now.y, chassis->mPos.z - now.z};
+                Vec3 move = chassis->mPos - now;
                 u32 self = wheelBody->mHandle;
                 for (ContactPair *it = result.mContacts.begin(), *end = result.mContacts.end(); it != end; ++it) {
                     Contact* contact = it->Other(self);

@@ -1,4 +1,4 @@
-// The SoundTimeline component (type e9777bb7): starts and changes sounds along a time line. Names are guesses.
+// The SoundTimeline component (type 0xE9777BB7): starts and changes sounds along a time line. Names are guesses.
 #include "game/ComponentParts.h"
 
 extern const u8 kSoundTimelineVtable[] __asm__("g_71017CF758");  // 0x71017CF758

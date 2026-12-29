@@ -20,7 +20,7 @@ Node* InsertBefore(List* list, Node* pos, u64 value)
 // 0x7100DEAF60
 Node* InsertBefore(List* list, Node* pos, u64 value) {
     Node* prev = pos->mPrev;
-    Node* n = (Node*)operator new[](sizeof(Node), "NA(0)", nullptr);
+    Node* n = (Node*)HeapAllocArray(sizeof(Node));
     n->mPrev = prev;
     n->mNext = pos;
     n->mValue = value;

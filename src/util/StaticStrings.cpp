@@ -1,5 +1,6 @@
 // Atexit destructor of a static String[10] at the start of an engine object (0x7101830620, reached
 // through the GOT). Two translation units emit the same destructor (0x7100E2BA00, 0x7100D6B4D0).
+#include "util/Atomic.h"
 #include "util/Heap.h"
 #include "util/String.h"
 
@@ -18,7 +19,7 @@ void DestroyStaticStrings() {
         StringBuffer* buf = s.mBuffer;
         if (!buf)
             continue;
-        if (__atomic_sub_fetch(&buf->refCount, 1, __ATOMIC_SEQ_CST) == 0)  // cold
+        if (DropCount(&buf->refCount) == 0)  // cold
             HeapFree(s.mBuffer);  // cold
     }
 }

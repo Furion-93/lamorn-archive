@@ -1,7 +1,15 @@
 // Small constructors and helpers found bottom-up (work2, round 12). Names are guesses.
+#include "effect/ValuePlace.h"
+#include "game/ComponentState.h"
+#include "game/ValueRange.h"
 #include "main/Module.h"
+#include "math/Box.h"
+#include "math/CMath.h"
 #include "math/Types.h"
+#include "memory/Alloc.h"
+#include "util/AtOffset.h"
 #include "util/ObjId.h"
+#include "util/PlacementNew.h"
 #include "util/Random.h"
 #include "util/SharedPtr.h"
 #include "util/String.h"
@@ -65,7 +73,7 @@ void CacheSelected(SelectionCache* o) {
 }
 
 // --- 0x7100871660: object with vtable, a kind, four invalid ids and zeroed tail
-extern const void* const kVtable871660[];  // 0x7101786558
+extern const void* const vt_FourIds[] __asm__("kVtable871660");  // 0x7101786558
 
 struct FourIds {
     const void* const* mVtable;  // 0x00
@@ -76,11 +84,11 @@ struct FourIds {
     u64 mData[4];                // 0x28
 };
 
-void InitObj871660(FourIds* o) __asm__("_Z13InitObj871660P9Obj871660");  // 0x7100871660
+void InitObj(FourIds* o) __asm__("_Z13InitObj871660P9Obj871660");  // 0x7100871660
 
 // 0x7100871660
-void InitObj871660(FourIds* o) {
-    o->mVtable = kVtable871660;
+void InitObj(FourIds* o) {
+    o->mVtable = vt_FourIds;
     o->mOwner = 0;
     o->mKind = 0x11;
     o->mIds[0] = -1;
@@ -131,7 +139,7 @@ f32 RandRange(u32* seed, f32 lo, f32 range) {
     u32 s = StepRandom(*seed);
     u32 bits = s & 0xFFFFFFF;
     *seed = s;
-    f32 scale = 0x1p-28f;
+    f32 scale = kRandomStep;
     f32 r = (f32)bits;
     asm("" : "+w"(r));
     f32 prod1 = r * scale;
@@ -162,13 +170,13 @@ void SetSlotValue(SlotValues* s, const s16* key, u32 value) {
     s64 k = *key;
     if (k == -1)
         return;
-    u32 i = s->mTable->mEntries[k].mSlot & 0x7FF;  // cold
+    u32 i = ValueIndexOf(s->mTable->mEntries[k].mSlot);  // cold
     u32* v = s->mValues;  // cold
     v[i] = value;  // cold
 }
 
 // --- 0x71008636AC: object with vtable, a capacity, two unit scales and flags
-extern const void* const kVtable8636AC[];  // 0x71018222C8
+extern const void* const vt_ScaledCounter[] __asm__("kVtable8636AC");  // 0x71018222C8
 
 struct ScaledCounter {
     const void* const* mVtable;  // 0x00
@@ -186,11 +194,11 @@ struct ScaledCounter {
     u8 mEnabled;                 // 0x30
 };
 
-void InitObj8636AC(ScaledCounter* o) __asm__("_Z13InitObj8636ACP9Obj8636AC");  // 0x71008636AC
+void InitObj(ScaledCounter* o) __asm__("_Z13InitObj8636ACP9Obj8636AC");  // 0x71008636AC
 
 // 0x71008636AC
-void InitObj8636AC(ScaledCounter* o) {
-    o->mVtable = kVtable8636AC;
+void InitObj(ScaledCounter* o) {
+    o->mVtable = vt_ScaledCounter;
     o->mUnk08 = 0;
     o->mUnk10 = 0;
     o->mCount = 0;
@@ -261,9 +269,6 @@ void InitIdValue9C664C(IdValue* o) {
 }
 
 // --- 0x710091ABA8: a pointer, a count, a value range and a limit
-struct ValueRange;
-void ResetValueRange(ValueRange* r) __asm__("Fn_7100226710");  // 0x7100226710
-
 struct RangeLimit {
     void* mPtr;          // 0x00
     u32 mCount;          // 0x08
@@ -498,7 +503,7 @@ bool StageCheck::IsStageDone() {
     Data* d = mData;
     s32 g = mGroup;
     u32 st = mStage;
-    Stage* s = &((Group*)((u8*)d->mGroups + (s64)g * 0x20))->mStages[st];
+    Stage* s = &AtOffset<Group>(d->mGroups, (s64)g * 0x20)->mStages[st];
     s32 locked = s->mLocked;
     s32 threshold = s->mThreshold;
     return (locked != 0) | (mProgress >= threshold);
@@ -516,8 +521,6 @@ struct BufferAndObject {
 
     void Release() __asm__("_ZN11Owner7B5FF47ReleaseEv");  // 0x71007B5FF4
 };
-
-void Free(void* ptr);  // 0x7100002A38
 
 // 0x71007B5FF4
 void BufferAndObject::Release() {
@@ -579,11 +582,11 @@ struct PendingNode {
 // 0x710055868C
 void PendingNode::ClearPending(void* a, void* b) {
     u8 f = mFlags;
-    u8 state = f & 0xF8;
-    mFlags = f & ~0x08;
+    u8 state = f & kComponentStateMask;
+    mFlags = f & ~kComponentSelfOn;
     if (mOwner == this)
-        mFlags = f & ~0x18;
-    if (state == 0xD8)
+        mFlags = f & ~(kComponentSelfOn | kComponentEntityOn);
+    if (state == kComponentActive)
         OnReady(a, b);  // cold
 }
 
@@ -605,11 +608,6 @@ struct Slots57D77C {
 Slots57D77C::Slots57D77C() {}
 
 // --- 0x71005B040C: a box moved by an offset
-struct Box {
-    Vec3 mMin;  // 0x00
-    Vec3 mMax;  // 0x0C
-};
-
 Box OffsetBox(const Box* box, const Vec3* d)
     __asm__("_Z15OffsetBox5B040CPK9Box5B040CPK11Vec3_5B040C");  // 0x71005B040C
 
@@ -649,7 +647,7 @@ void ListenedNode::NotifyListener() {
     Listener* l = mListener;
     if (!l)
         return;
-    bool ready = (mFlags & 0xF8) == 0xD8;
+    bool ready = IsActiveState(mFlags);
     u32 mode = mMode;
     auto lhs = ready;
     auto rhs = ((mode & ~2u) == 1);
@@ -723,8 +721,6 @@ void List::PushBackB(ListNode* node) {  // hot
 }
 
 // --- 0x7100658CD0: decibels to a linear gain (1 at or above 0 dB, silent at -95 dB and below)
-extern "C" f32 powf(f32 x, f32 y);
-
 f32 DbToGain(f32 db) __asm__("_Z14DbToGain658CD0f");  // 0x7100658CD0
 
 // 0x7100658CD0
@@ -758,14 +754,14 @@ u32 ReadEnum(CInputStream& in) {
 }
 
 // --- 0x7100888660: object with vtable, two id-reference blocks and a "Convergence" parameter
-struct IdRefs50D52C;
-void InitIdRefs50D52C(IdRefs50D52C* p);  // 0x710050D52C
-extern const void* const kVtable888660[];  // 0x7101814C50
+struct IdRefs;
+void InitIdRefs(IdRefs* p) __asm__("_Z16InitIdRefs50D52CP12IdRefs50D52C");  // 0x710050D52C
+extern const void* const kVtableD1AF783A[] __asm__("kVtable888660");  // 0x7101814C50
 
 struct Obj888660 {
     const void* const* mVtable;  // 0x000
-    u8 mIdsA[0x80];              // 0x008, IdRefs50D52C
-    u8 mIdsB[0x80];              // 0x088, IdRefs50D52C
+    u8 mIdsA[0x80];              // 0x008, IdRefs
+    u8 mIdsB[0x80];              // 0x088, IdRefs
     u8 mParam[0x30];             // 0x108, NamedFloatParam
 
     void Init();  // 0x7100888660
@@ -773,9 +769,9 @@ struct Obj888660 {
 
 // 0x7100888660
 void Obj888660::Init() {
-    mVtable = kVtable888660;
-    InitIdRefs50D52C((IdRefs50D52C*)mIdsA);
-    InitIdRefs50D52C((IdRefs50D52C*)mIdsB);
+    mVtable = kVtableD1AF783A;
+    InitIdRefs((IdRefs*)mIdsA);
+    InitIdRefs((IdRefs*)mIdsB);
     InitConvergenceParam((NamedFloatParam*)mParam);
 }
 
@@ -821,7 +817,7 @@ void SetSlotValue12(SlotValues* s, const s16* key, const Value12* value) {
         return;
     KeyEntry* e = &s->mTable->mEntries[k];  // cold
     u32* values = s->mValues;  // cold
-    Value12* dst = (Value12*)&values[e->mSlot & 0x7FF];  // cold
+    Value12* dst = (Value12*)&values[ValueIndexOf(e->mSlot)];  // cold
     dst->b = value->b;  // cold
     dst->a = value->a;  // cold
 }
@@ -873,7 +869,7 @@ struct ValueSelector {
 
 // 0x71005FB520
 f32 ValueSelector::SelectedValue() {
-    if ((mFlags & 0xF8) != 0xD8)
+    if (!IsActiveState(mFlags))
         return 0.0f;
     s32 i = mSelected;
     if (i < 0)
@@ -995,7 +991,7 @@ void InitRangeIdDefaults(RangeIdDefaults* o) {
 
 // --- 0x71007D7A1C: a shared pointer, a value range, id references and cleared flags
 struct IdRefs6E79F8;
-void InitIdRefs6E79F8(IdRefs6E79F8* p);  // 0x71006E79F8
+void InitIdRefs(IdRefs6E79F8* p) __asm__("_Z16InitIdRefs6E79F8P12IdRefs6E79F8");  // 0x71006E79F8
 
 struct SharedRangeIds7D7A1C {
     TSharedPtr<void> mShared;  // 0x00
@@ -1010,16 +1006,14 @@ struct SharedRangeIds7D7A1C {
 // 0x71007D7A1C
 SharedRangeIds7D7A1C::SharedRangeIds7D7A1C() {
     ResetValueRange((ValueRange*)mRange);
-    InitIdRefs6E79F8((IdRefs6E79F8*)mIds);
+    InitIdRefs((IdRefs6E79F8*)mIds);
     mFlags = 0;
     mFlag = 0;
 }
 
 // --- 0x7100871900: a derived object around a shared pointer (base ctor Fn_7100871954)
 void ConstructBase(void* self) __asm__("Fn_7100871954");  // 0x7100871954, sets the base vtable
-extern u8 G_7101786478[] __asm__("g_7101786478");
-
-inline void* operator new(size_t, void* where) { return where; }
+extern u8 vt_SharedHolder[] __asm__("g_7101786478");
 
 struct SharedHolder {
     void* mVtbl;               // 0x00
@@ -1036,7 +1030,7 @@ void ConstructSharedHolder(SharedHolder* o)
 // 0x7100871900
 void ConstructSharedHolder(SharedHolder* o) {
     ConstructBase(o);
-    o->mVtbl = G_7101786478;
+    o->mVtbl = vt_SharedHolder;
     o->mUnk08 = 0;
     o->mUnk10 = 0;
     new (&o->mShared) TSharedPtr<void>();

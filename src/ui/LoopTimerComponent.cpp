@@ -2,9 +2,8 @@
 // CLoopTimerComponent: see include/ui/LoopTimerComponent.h.
 #include "game/ComponentTypes.h"
 #include "game/EntityHandle.h"
+#include "math/CMath.h"
 #include "ui/LoopTimerComponent.h"
-
-extern "C" f32 fmodf(f32 x, f32 y);
 
 // MessageRecord's assignment out of line (src/unk/SmallHelpersW2c.cpp)
 void AssignMessage(MessageRecord* to, const MessageRecord* from) __asm__("_ZN12Record87BEA8aSERKS_");  // 0x710087BEA8
@@ -24,7 +23,7 @@ void AssignMessage(MessageRecord* to, const MessageRecord* from) __asm__("_ZN12R
 }
 
 // 0x7100C49ED0
-CLoopTimerComponent::~CLoopTimerComponent() {}  // hot
+CLoopTimerComponent::~CLoopTimerComponent() {}
 
 u32 CLoopTimerComponent::GetType() const {
     return kTypeLoopTimer;
@@ -65,9 +64,9 @@ void CLoopTimerComponent::OnStateChange(StateContext* ctx, Message* msg) {
 bool CLoopTimerComponent::InitState(StateContext* ctx) {  // hot
     {
         MessageRecord none{ConnectionArgs(ConnectionArgs::Direct{})};
-        none.mFrom = 0xFFFFFFFF;
+        none.mFrom = kNullHandle;
         none.mTarget = kNullHandle;
-        none.mSender.sender = 0xFFFFFFFF;
+        none.mSender.sender = kNullHandle;
         none.mSender.valid = false;
         none.mId = 0;
         none.mState = 0;

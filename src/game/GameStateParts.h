@@ -3,10 +3,9 @@
 // (unk/Init71EAA0.cpp). Names are guesses.
 #include "game/GameSession.h"
 #include "game/MapDirectory.h"
+#include "util/CString.h"
 #include "util/KeyedSharedPtr.h"
 #include "util/PlacementNew.h"
-
-extern "C" void* memset(void* dst, int value, size_t size);
 
 // the id of a level as one value; the two words of GameStart::mLevel and the like
 struct LevelId {

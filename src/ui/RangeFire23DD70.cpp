@@ -8,7 +8,9 @@
 // state is looked up through a switch on addresses (a relative lookup table in both), and the limit
 // state's SendState is shared through a pointer to the constant.
 // Status M: block layout (the original puts the direction change and the threshold loop out of line).
+#include "math/Near.h"
 #include "ui/Component.h"
+#include "ui/FireConnection.h"
 
 enum ComparisonKind { kEqual, kNotEqual, kGreater, kGreaterEqual, kLess, kLessEqual };
 
@@ -43,29 +45,6 @@ static const u32 kStateUp = 0x60BEE329;        // 0x71013BEC94
 static const u32 kStateAtLow = 0x43671708;     // 0x71013BEE70
 static const u32 kStateAtHigh = 0x6B082751;    // 0x71013BE8C8
 
-static inline Connection* FindConnection(Connection* it, Connection* end, u32 state) {
-    for (; it != end; ++it)
-        if (it->state == state)
-            return it;
-    return end;
-}
-
-// CEntityComponent::SendState, inlined
-[[gnu::always_inline]] static inline void SendStateInline(CEntityComponent* self, const u32& state, StateContext* ctx) {
-    SenderInfo sender;
-    sender.sender = self->mId;
-    sender.valid = true;
-    memcpy(sender.ref, self->mEntity->ref, sizeof(sender.ref));
-    ConnectionArgs args;
-    ComponentDef* def = self->mDef;
-    if (s64 n = def->numConnections) {
-        for (Connection *conn = def->connections, *end = conn + n; conn != end; conn++) {
-            if (conn->state == state)
-                FireConnection(self, ctx, conn, &args, &sender);
-        }
-    }
-}
-
 static inline const u32& GetDirectionState(u32 direction) {
     switch (direction) {
     case kAtTarget:
@@ -86,7 +65,7 @@ void UpdateValue(RangeComponent* self, StateContext* ctx,
     f32 cur = self->mCurrent;
     f32 target = self->mTarget;
     u32 direction = !(target < cur) ? kGoingUp : kGoingDown;
-    bool atTarget = __builtin_fabsf(target - cur) < 0.01f;
+    bool atTarget = IsNear(target, cur, 0.01f);
     if (atTarget)
         direction = kAtTarget;
     if (force || direction != self->mDirection) {
@@ -146,9 +125,9 @@ void UpdateValue(RangeComponent* self, StateContext* ctx,
     RangeProps* props = self->mProps;
     f32 a = self->mCurrent;
     const u32* state;
-    if (__builtin_fabsf(a - props->low) < 1e-5f)
+    if (IsNear(a, props->low, 1e-5f))
         state = &kStateAtLow;
-    else if (__builtin_fabsf(a - props->high) < 1e-5f)
+    else if (IsNear(a, props->high, 1e-5f))
         state = &kStateAtHigh;
     else
         return;

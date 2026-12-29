@@ -3,9 +3,8 @@
 // constructor and the destructor of the mesh are known to use it. Names are guesses.
 #include "game/InputStream.h"
 #include "game/PropertyStream.h"
+#include "memory/Alloc.h"
 #include "util/Heap.h"
-
-void* operator new[](u64 size, const char* name, void* heap);
 
 template <class T>
 struct StreamArray {
@@ -55,7 +54,7 @@ void ReadNavIndexTable(NavIndexTable* table, CInputStream* in) {
     s64 total = (s64)entries->mCount + left;
     if ((u32)entries->mCapacity < (u32)total) {
         NavIndexTable::Entry* data =
-            (NavIndexTable::Entry*)operator new[](total * sizeof(NavIndexTable::Entry), "NA(0)", nullptr);
+            (NavIndexTable::Entry*)HeapAllocArray(total * sizeof(NavIndexTable::Entry));
         NavIndexTable::Entry* old = entries->mData;
         if (entries->mCount != 0) {
 #pragma clang loop unroll(disable)

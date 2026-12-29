@@ -1,11 +1,8 @@
 // Default settings of a locomotion block (part of the object CtorB31FF8 builds at +0xA0): contact and
 // ball names, eight default hash values, slide names and tuning values. Names are guesses.
 #include "types.h"
+#include "util/PlacementNew.h"
 #include "util/String.h"
-
-inline void* operator new(size_t, void* where) noexcept {
-    return where;
-}
 
 struct HashVal {
     u32 w[5];
@@ -34,10 +31,10 @@ struct Object {
     bool mFlagB;              // 0x139
 };
 
-void InitB320EC(Object* self) __asm__("_Z10InitB320ECP9ObjB320EC");  // 0x7100B320EC
+void Init(Object* self) __asm__("_Z10InitB320ECP9ObjB320EC");  // 0x7100B320EC
 
 // 0x7100B320EC
-void InitB320EC(Object* self) {
+void Init(Object* self) {
     new (&self->mContact) String(MakeString("Contact_LegForm"));
     new (&self->mBall) String(MakeString("SpikeBall"));
     for (int i = 0; i < 8; i++)

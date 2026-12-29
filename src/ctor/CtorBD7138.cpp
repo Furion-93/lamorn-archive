@@ -23,42 +23,67 @@ void InitBD7138(ObjBD7138* self, u64 a1, u8* a2);
 
 // 0x7100BD7138
 void InitBD7138(ObjBD7138* self, u64 a1, u8* a2) {
-    u32 v0 = At<u32>(a2, 0x40);
-    switch (v0) {
-        case 0x41435456:  // 'ACTV'  // count 100
-            HandleACTV(self);  // count 100
-            return;  // count 100
-        case 0xE703B5EC:  // count 100
-            if ((self->mUnk1C & 0xF8u) == 0xD8u) {  // count 100
-                self->mUnk9AC = 1;  // count 100
-            }  // count 100
-            return;  // count 100
-        case 0x49435456:  // 'ICTV'  // count 100
-            HandleICTV(self);  // count 100
-            return;  // count 100
-        case 0xDBE433F7:  // count 100
-            if ((self->mUnk1C & 0xF8u) == 0xD8u) {  // count 100
-                self->mUnk9AC = 0;  // count 100
-            }  // count 100
-            return;  // count 100
-        case 0x41434D50:  // 'ACMP'  // count 100
-            ActivateObject3C29A0(self);  // count 100
-            return;  // count 100
-        case 0x49434D50:  // 'ICMP'  // count 100
-            Node55868C_ClearPending(self);  // count 100
-            return;  // count 100
-        case 0x5844454C:  // 'XDEL'
-            break;
-        default:  // count 100
-            Fn_710042FD18(self);  // count 100
-            return;  // count 100
+    u32 value40 = At<u32>(a2, 0x40);
+    if (value40 == 0x5844454C) {
+        u64 field38 = self->mUnk38;
+        if (field38 != 0) {
+            self->mUnk38 = 0;
+            u64 method = At<u64>(At<u64>(field38, 0), 8);
+            ((void (*)(u64, u64, void*))method)(field38, a1, a2);
+        }
+        u64 made2 = At<u64>(self->mUnk20, 0x90);  // count 5000
+        u64 made3 = At<u64>(At<u64>(made2, 0x88), 0x38);  // count 5000
+        u64 value260 = At<u64>(made3, 0x260);  // count 5000
+        u64 method2 = At<u64>(At<u64>(value260, 0), 0x38);  // count 5000
+        ((void (*)(u64, void*))method2)(value260, self);  // count 5000
+        return;  // count 5000
     }
-        u64 v3 = self->mUnk38;
-    if (v3 != 0) {
-        self->mUnk38 = 0;
-        ((void (*)(u64))VtableEntry(v3, 0x8))(v3);
+    u32 constant = FloatBits(12.206374f);  // count 400
+    asm("" : "+r"(constant));  // count 400
+    if ((s32)value40 > (s32)constant) {  // count 400
+        if ((s32)value40 <= 0x49434D4F) {
+            u32 constant2 = FloatBits(12.206375f);  // cold
+            asm volatile("" : "+r"(constant2));  // cold
+            if (value40 == constant2) {  // cold
+                ((u64 (*)(void*, u64))ActivateObject3C29A0)(self, a1);  // cold
+                return;  // cold
+            }
+            if (value40 == 0x41435456) {  // warm 1
+                ((u64 (*)(void*, u64))HandleACTV)(self, a1);
+                return;
+            }
+            asm volatile("" : : : "memory");  // cold
+            ((u64 (*)(void*, u64))Fn_710042FD18)(self, a1);  // cold
+            return;  // cold
+        }
+        u32 constant3 = FloatBits(799957.0f);  // cold
+        asm volatile("" : "+r"(constant3));  // cold
+        if (value40 == constant3) {  // cold
+            ((u64 (*)(void*, u64))Node55868C_ClearPending)(self, a1);  // warm 10
+            return;  // warm 10
+        }
+        u32 constant4 = FloatBits(800069.375f);
+        asm("" : "+r"(constant4));
+        if (value40 == constant4) {
+            ((u64 (*)(void*, u64))HandleICTV)(self, a1);
+            return;
+        }
+        ((u64 (*)(void*, u64))Fn_710042FD18)(self, a1);
+        return;
     }
-    u64 v10 = At<u64>(At<u64>(At<u64>(At<u64>(self->mUnk20, 0x90), 0x88), 0x38), 0x260);
-    u64 v12 = At<u64>(At<u64>(v10, 0), 0x38);
-    ((u64 (*)(u64, void*, u64))v12)(v10, self, v12);
+    if (value40 == 0xE703B5EC) {
+        u32 bits = self->mUnk1C & 248;
+        if (bits == 216) {
+            self->mUnk9AC = 1;
+        }
+        return;
+    }
+    if (value40 != 0xDBE433F7) {
+        ((u64 (*)(void*, u64))Fn_710042FD18)(self, a1);
+        return;
+    }
+    u32 bits2 = self->mUnk1C & 248;
+    if (bits2 == 216) {
+        self->mUnk9AC = 0;
+    }
 }

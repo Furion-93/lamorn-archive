@@ -1,20 +1,21 @@
 // The ground alignment of a mover on its path: the predicted next point (extrapolated from the last two
-// recorded points, or asked from the linked 0x7AA90231 entity) sets how far along the path the mover is; at
+// recorded points, or asked from the linked kPlayerBaseClass entity) sets how far along the path the mover is; at
 // that point ten probes left and right of it (and ahead of it) are cast from the path point, the hits give the
 // average sideways and upward offset, which the mover follows smoothly (faster when it shrinks or flips). The
 // result is looked at the target (or the prediction) into the output matrix, unless Fn_7100D takes over;
 // the mover's "stuck" timer is reset when it stands still or leaves the stretch it is moving on. Names are
 // guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "math/CMath.h"
 #include "math/Functions.h"
 #include "math/Vectors.h"
 #include "physics/Raycast.h"
+#include "util/CString.h"
 #include "util/FastMath.h"
+#include "util/VirtualSlots.h"
 
 using namespace vec;
-
-extern "C" f32 exp2f(f32);
-extern "C" void* memcpy(void* dst, const void* src, size_t size);
 
 using Vec = AudioVec3;
 
@@ -147,10 +148,7 @@ struct Align {
     f32 mUp;      // 0x220
 };
 
-struct Guide {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
+struct Guide : VirtualSlots<3> {
     virtual u32 GetKindId();  // +0x18
     virtual void Unk20();
     virtual void Unk28();
@@ -201,11 +199,11 @@ static inline bool IsStanding(const Params* params) {
 // where the mover will be next: told by the guide, else the last step of the path once more
 [[gnu::always_inline]] static inline Vec PredictNext(const Path* path, EntityWorld* world, Params* params,
                                                      const Out* out) {
-    Vec next = Sub(Add(path->At(path->mCount - 1), path->At(path->mCount - 1)), path->At(path->mCount - 2));
+    Vec next = path->At(path->mCount - 1) + path->At(path->mCount - 1) - path->At(path->mCount - 2);
     u32 handle = out->mGuide;
     if (handle != kNullHandle) {
         Guide* guide = (Guide*)world->mEntries[SlotOf(handle)].mEntity;
-        if (guide && guide->mHandle == handle && IsAlive(guide) && guide->GetKindId() == 0x7AA90231)
+        if (guide && guide->mHandle == handle && IsAlive(guide) && guide->GetKindId() == kPlayerBaseClass)
             next = guide->Predict(world, params);
     }
     return next;
@@ -220,26 +218,26 @@ static inline bool IsStanding(const Params* params) {
     if (__builtin_fabsf(total) < kEpsilon)
         return 1.0f;
     f32 left = delay / total;
-    left = 0.0f - left >= 0.0f ? 0.0f : left;
+    left = Max(0.0f, left);
     return left + -1.0f >= 0.0f ? 0.0f : 1.0f - left;
 }
 
-// the end points of the probes to the right and left of pos, and of those a bit ahead
-[[gnu::always_inline]] static inline void PlaceProbes(Probes* pr, const Vec& pos, const Vec& fwd, const Vec& right) {
+// the end points of the probes to the left and right of pos, and of those a bit ahead
+[[gnu::always_inline]] static inline void PlaceProbes(Probes* pr, const Vec& pos, const Vec& fwd, const Vec& left) {
     Vec zero = {0.0f, 0.0f, 0.0f};
     pr->mBox.mMin = pos;
     pr->mBox.mMax = pos;
-    pr->mPoints[0] = Add(Add(pos, Scale(right, 3.0f)), zero);
-    pr->mPoints[1] = Add(Add(pos, Scale(right, kSideA)), Vec{0.0f, kUpA, 0.0f});
-    pr->mPoints[2] = Add(Add(pos, Scale(right, kSideB)), Vec{0.0f, kUpB, 0.0f});
-    pr->mPoints[3] = Sub(Sub(pos, Scale(right, 3.0f)), zero);
-    pr->mPoints[4] = Sub(Sub(pos, Scale(right, kSideA)), Vec{0.0f, -kDownA, 0.0f});
-    pr->mPoints[5] = Sub(Sub(pos, Scale(right, kSideB)), Vec{0.0f, -kDownB, 0.0f});
-    Vec ahead = Add(pos, Scale(fwd, kAhead));
-    pr->mPoints[6] = Add(Add(ahead, Scale(right, kAheadSideA)), Vec{0.0f, kAheadUpA, 0.0f});
-    pr->mPoints[7] = Add(Add(ahead, Scale(right, kAheadSideB)), Vec{0.0f, kAheadUpB, 0.0f});
-    pr->mPoints[8] = Sub(Sub(ahead, Scale(right, kAheadSideA)), Vec{0.0f, -kAheadDownA, 0.0f});
-    pr->mPoints[9] = Sub(Sub(ahead, Scale(right, kAheadSideB)), Vec{0.0f, -kAheadDownB, 0.0f});
+    pr->mPoints[0] = pos + left * 3.0f + zero;
+    pr->mPoints[1] = pos + left * kSideA + Vec{0.0f, kUpA, 0.0f};
+    pr->mPoints[2] = pos + left * kSideB + Vec{0.0f, kUpB, 0.0f};
+    pr->mPoints[3] = pos - left * 3.0f - zero;
+    pr->mPoints[4] = pos - left * kSideA - Vec{0.0f, -kDownA, 0.0f};
+    pr->mPoints[5] = pos - left * kSideB - Vec{0.0f, -kDownB, 0.0f};
+    Vec ahead = pos + fwd * kAhead;
+    pr->mPoints[6] = ahead + left * kAheadSideA + Vec{0.0f, kAheadUpA, 0.0f};
+    pr->mPoints[7] = ahead + left * kAheadSideB + Vec{0.0f, kAheadUpB, 0.0f};
+    pr->mPoints[8] = ahead - left * kAheadSideA - Vec{0.0f, -kAheadDownA, 0.0f};
+    pr->mPoints[9] = ahead - left * kAheadSideB - Vec{0.0f, -kAheadDownB, 0.0f};
     for (s32 i = 0; i < kProbeCount; i++)
         pr->mBox.Extend(&pr->mPoints[i]);
 }
@@ -250,18 +248,18 @@ static inline bool IsStanding(const Params* params) {
     Segment segment;
     segment.mStart = pos;
     segment.mEnd = *p;
-    segment.mDelta = Sub(segment.mEnd, segment.mStart);
+    segment.mDelta = segment.mEnd - segment.mStart;
     segment.mDir = SafeNormalized(segment.mDelta);
     segment.mLength = Length(segment.mDelta);
     SegmentHit hit{SegmentHit::Inline()};
     if (CastSegment(GetPhysics(world), candidates, &segment, self->mFilter, 0, &hit))
-        *p = Add(pos, Scale(SafeNormalized(Sub(*p, pos)), hit.mDistance));
+        *p = pos + SafeNormalized(*p - pos) * hit.mDistance;
 }
 
 // the mover counts as stuck until its delay is over or, standing near the target, it is past the middle of the stretch
 [[gnu::always_inline]] static inline bool HasArrived(const Align* self, const Path* path, const Vec& result,
                                                      const Vec& target) {
-    Vec travel = Sub(path->At(path->mCount - 1), path->At(0));
+    Vec travel = path->At(path->mCount - 1) - path->At(0);
     travel.y = 0.0f;
     f32 length = NormalizeInline(&travel);
     const Vec& first = path->At(0);
@@ -269,11 +267,11 @@ static inline bool IsStanding(const Params* params) {
         return true;
     if (self->mMoving < kStuckTime)
         return false;
-    Vec d = Sub(target, result);
-    if (d.y * d.y + d.x * d.x + d.z * d.z > 0.0f && !(Length(d) <= 5.0f))
+    Vec d = target - result;
+    if (LengthSquared(d) > 0.0f && !(Length(d) <= 5.0f))
         return false;
-    f32 end = Dot(Sub(self->mStretchEnd, first), travel);
-    f32 now = Dot(Sub(result, first), travel);
+    f32 end = Dot(self->mStretchEnd - first, travel);
+    f32 now = Dot(result - first, travel);
     return now > (length + end) * 0.5f;
 }
 
@@ -309,9 +307,9 @@ __attribute__((no_builtin("memcpy"))) void GroundAlign(Align* self, EntityWorld*
     }
     Vec fwd = SafeNormalized(flat);
     Vec up = {0.0f, 1.0f, 0.0f};
-    Vec right = SafeNormalized(Cross(up, fwd));
+    Vec left = SafeNormalized(Cross(up, fwd));
     Probes pr;
-    PlaceProbes(&pr, pos, fwd, right);
+    PlaceProbes(&pr, pos, fwd, left);
     BodyCandidates candidates;
     candidates.mCount = 0;
     {
@@ -324,8 +322,8 @@ __attribute__((no_builtin("memcpy"))) void GroundAlign(Align* self, EntityWorld*
     for (s32 i = 0; i < kProbeCount; i++) {
         Vec* p = &pr.mPoints[i];
         ShortenToHit(self, world, &candidates, pos, p);
-        Vec v = Sub(*p, pos);
-        side += Dot(v, right);
+        Vec v = *p - pos;
+        side += Dot(v, left);
         height += Dot(v, up);
     }
     side = side / 5.0f;
@@ -340,7 +338,7 @@ __attribute__((no_builtin("memcpy"))) void GroundAlign(Align* self, EntityWorld*
         f32 du = upRate * (height - self->mUp);
         f32 u = self->mUp + du;
         self->mUp = u;
-        result = Add(Add(pos, Scale(right, s)), Scale(up, u));
+        result = pos + left * s + up * u;
     }
     Vec old = self->mPos;
     if (TakeOver(self, world, &old, &result, out)) {
@@ -349,7 +347,7 @@ __attribute__((no_builtin("memcpy"))) void GroundAlign(Align* self, EntityWorld*
         return;
     }
     Vec target = out->mHasTarget ? out->mTarget : next;
-    Matrix34 m = LookAt(&result, &target, &kUnitY, 1.9073486e-06f);
+    Matrix34 m = LookAt(&result, &target, &kUnitY);
     memcpy(out->mMatrix, &m, 0x30);
     if (HasArrived(self, path, result, target)) {
         self->mStuck = 0.0f;

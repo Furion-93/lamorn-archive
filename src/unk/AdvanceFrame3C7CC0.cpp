@@ -1,5 +1,5 @@
-// Advances a frame cursor: a wrapping tick counter, then the frame either clamps at the end or, in
-// mode bit 0, runs to a limit and restarts with bit 2 set. Names are guesses.
+// Advances a frame cursor: a wrapping tick counter, then the frame either clamps at the end or,
+// with kRestarts, runs to a limit and restarts with kHasRestarted set. Names are guesses.
 #include "types.h"
 
 struct FrameCursor {
@@ -10,6 +10,7 @@ struct FrameCursor {
     u8 unk58[4];
     s32 mLimit;      // 0x5C
     u8 unk60[0x14];
+    enum Flags : u32 { kRestarts = 1 << 0, kHasRestarted = 1 << 2 };
     u32 mFlags;      // 0x74
     s32 mFrame;      // 0x78
     s32 mTick;       // 0x7C
@@ -26,10 +27,10 @@ void AdvanceFrame(FrameCursor* c) __asm__("_Z18AdvanceFrame3C7CC0P17FrameCursor3
     c->mTick = tick >= c->mPeriod ? 0 : tick;
     s32 frame = c->mFrame;
     s32 next = frame + 1;
-    if (c->mFlags & 1) {
+    if (c->mFlags & FrameCursor::kRestarts) {
         if (c->mLimit <= frame) {
             c->mFrame = c->mRestart;
-            c->mFlags |= 4;
+            c->mFlags |= FrameCursor::kHasRestarted;
             return;
         }
     } else if (c->mLast <= frame) {

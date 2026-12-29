@@ -1,9 +1,9 @@
 // Starts the audio system: the audio engine at 48 kHz and what plays through it (channel table, sound states, players,
 // voices), each made by a function of its own and moved into its global. Then the volumes of the output modes, the
 // master fade, the speed of sound, 127 of the 128 audio slots and the two command arrays. Names are guesses.
+#include "audio/OutputModeGain.h"
+#include "memory/Alloc.h"
 #include "types.h"
-
-void* operator new(size_t size, const char* tag, void* heap);  // 0x710001B840
 
 // a new object on its way into its global, returned through x8 and destroyed (empty) after the move
 #define HOLDER(Name, dtor)                                        \
@@ -61,16 +61,7 @@ struct AudioCommandArray {
 extern AudioCommandArray gAudioCommands;      // 0x7101850C60
 extern AudioCommandArray gAudioCommandsBack;  // 0x7101850C70
 
-struct OutputModeGain {
-    f32 mGain;
-    f32 unk04;
-    f32 mScale;
-};
 extern OutputModeGain gOutputModeGains[4] __asm__("gOutputModeGains");  // 0x7101826964
-extern f32 gDopplerScale;     // 0x7101826994
-extern f32 gSpeedOfSound;     // 0x7101826998
-extern f32 gMaxDopplerSpeed;  // 0x710182699C
-extern u8 gAudioListenerEnabled;  // 0x7101850DD8
 extern s32 gAudioPaused;          // 0x7101850D14
 extern u8 gAudioFadeState[];      // 0x7101850CA8
 
@@ -88,7 +79,7 @@ void InitAudio(u32 altRenderer) __asm__("fn_71008B49B0");  // 0x71008B49B0
 void InitAudio(u32 altRenderer) {
     SetAudioChannels(MakeAudioChannels());
     SetSoundStates(MakeSoundStates());
-    void* engine = operator new(0x398, "NA(0)", nullptr);
+    void* engine = HeapAlloc(0x398);
     ConstructAudioEngine(engine, GetAudioSampleRate());
     SetAudioEngine(engine);
     SetEngineOfPools(gAudioEngine);

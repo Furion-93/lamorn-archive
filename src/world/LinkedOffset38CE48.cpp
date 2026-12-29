@@ -2,8 +2,12 @@
 // the entity itself, or that of the body of another entity, now or for t > 0 where its mover will have it. Then the way
 // from the entity to the point that a target component (type kTypeTargetPoints) gives is added. Names are guesses.
 #include "game/ComponentTypes.h"
+#include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
 #include "math/Types.h"
+#include "math/VectorMath.h"
+
+static constexpr u32 kNoIndex = 0xFFFFFFFF;
 
 // a phys::Body (physics/Physics.h)
 struct Body {
@@ -51,18 +55,12 @@ Vec3 GetTargetPoint(TargetComponent* target, EntityWorld* world, u32 index) __as
 
 Vec3 GetFollowedPoint(FollowComponent* self, EntityWorld* world, u32 index, f32 t) __asm__("fn_710038CE48");
 
-[[gnu::always_inline]] static inline EntityBase* FindAlive(EntityWorld* world, u32 handle) {
-    if (handle == kNullHandle)
-        return nullptr;
-    return FindAliveEntity(world, handle);
-}
-
 // 0x710038CE48
 Vec3 GetFollowedPoint(FollowComponent* self, EntityWorld* world, u32 index, f32 t) {
     Vec3 pos = self->mEntity->mTransform->mPos;
-    if (EntityBase* e = FindAlive(world, self->mBodyEntity)) {
+    if (EntityBase* e = FindLiveEntity(world, self->mBodyEntity)) {
         if (e->mParams) {
-            if (Body* body = FindBodyOf(world, e->mParams, 0xFFFFFFFF)) {  // cold
+            if (Body* body = FindBodyOf(world, e->mParams, kNoIndex)) {  // cold
                 if (!(t > 0.0f)) {                                         // cold
                     f64 dx = body->mPos[0] - body->mOrigin[0];
                     f64 dy = body->mPos[1] - body->mOrigin[1];
@@ -79,13 +77,13 @@ Vec3 GetFollowedPoint(FollowComponent* self, EntityWorld* world, u32 index, f32 
             }
         }
     }
-    if (EntityBase* e = FindAlive(world, self->mTarget)) {
+    if (EntityBase* e = FindLiveEntity(world, self->mTarget)) {
         auto* target = (TargetComponent*)e;
         if (target->TypeId() == kTypeTargetPoints) {
             Vec3 r = GetTargetPoint(target, world, index);
             const Vec3& base = self->mEntity->mTransform->mPos;
-            Vec3 d = {r.x - base.x, r.y - base.y, r.z - base.z};
-            pos = {pos.x + d.x, pos.y + d.y, pos.z + d.z};
+            Vec3 d = r - base;
+            pos = pos + d;
         }
     }
     return pos;

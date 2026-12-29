@@ -1,18 +1,22 @@
 // CrowdSounds: see include/ui/CrowdSounds.h.
+#include "memory/Alloc.h"
+#include "memory/GameMemory.h"
 #include "ui/CrowdSounds.h"
 
 #include "audio/AudioSlot.h"
 #include "audio/AudioStream.h"
 #include "math/IsFinite.h"
+#include "memory/SmallAllocator.h"
+#include "ui/IdentityMatrix.h"
 #include "ui/ModelNode.h"
+#include "util/AtOffset.h"
+#include "util/Atomic.h"
 #include "util/HeapFreeSel.h"
 #include "util/Random.h"
 
-void* AllocGameMemory(s32 size, u32 flags, s32 heap, s32* outHeap);  // 0x71000FB750
 void FreeGameMemory(void* ptr) __asm__("Fn_71000FBF14");             // 0x71000FBF14
 
 extern const PlaceTransform kIdentityPlace __asm__("g_71018745F0");  // 0x71018745F0
-extern const Mtx34 kIdentity __asm__("g_71013C0168");                // 0x71013C0168
 
 // room for more, as the lists of the game grow
 [[gnu::always_inline]] static inline s32 Doubled(s32 capacity) {
@@ -73,7 +77,7 @@ PlaceTransform Combine(const PlaceTransform* first,
     const CrowdSoundGroup* group = instances->mSounds->mGroups.mData[index];
     if (!group || group->mTransform == 0)
         return nullptr;
-    return (const PlaceTransform*)((const u8*)group + group->mTransform);
+    return AtOffset<const PlaceTransform>(group, group->mTransform);
 }
 
 [[gnu::always_inline]] inline const PlaceTransform* CrowdSound::GetPlaceTransform(
@@ -99,7 +103,7 @@ PlaceTransform Combine(const PlaceTransform* first,
             const PlaceTransform* place = &instances->mTransforms.mData[sound->mPlace];
             const Mtx34* matrix = &kIdentity;
             if ((joint & PoseValues::kKindMask) == PoseValues::kMatrix) {
-                PoseValues* values = (PoseValues*)((u8*)character + character->mPose);
+                PoseValues* values = AtOffset<PoseValues>(character, character->mPose);
                 matrix = (const Mtx34*)&values->mMatrices[joint & 0x3F]->mData[(joint >> 6) & 0x3FF];
             }
             Mtx34 copy = *matrix;
@@ -159,8 +163,8 @@ bool MoveCrowdSound(CrowdSound* self, CharacterInstances*, const CrowdSoundStep*
     u32 id = self->mSlot;
     if (id == (u32)-1)
         return false;
-    AudioSlot* slot = &gAudioSlots[id & 0x7F];
-    if ((u32)slot->mId != id || (slot->mFlags & 0x10)) {
+    AudioSlot* slot = &gAudioSlots[AudioSlot::IndexOf(id)];
+    if ((u32)slot->mId != id || (slot->mFlags & AudioSlot::kFinishing)) {
         self->mSlot = (u32)-1;
         return false;
     }
@@ -199,7 +203,7 @@ bool MoveCrowdSound(CrowdSound* self, CharacterInstances*, const CrowdSoundStep*
         goesOn = GetPoseFlag(GetUsedCharacterAt(instances, sound->mPlace), mFlag, &value);
     } else if (sound->mIds) {
         goesOn = sound->mPlace &&
-                 HasAnyId((CrowdSoundIds*)((u8*)sound + sound->mIds), GetUsedCharacterAt(instances, sound->mPlace));
+                 HasAnyId(AtOffset<CrowdSoundIds>(sound, sound->mIds), GetUsedCharacterAt(instances, sound->mPlace));
     }
     if (!goesOn)
         sound->Stop();
@@ -219,7 +223,6 @@ bool MoveCrowdSound(CrowdSound* self, CharacterInstances*, const CrowdSoundStep*
 
 // --- a sound begins
 
-
 extern u8 vt_CrowdSoundBase[] __asm__("g_71017B47B8");  // 0x71017B47B8, without functions
 extern u8 vt_CrowdSound[] __asm__("g_71017B47E8");      // 0x71017B47E8
 
@@ -230,7 +233,7 @@ extern u8 vt_CrowdSound[] __asm__("g_71017B47E8");      // 0x71017B47E8
                                               const AssetRef* asset, s16 group, s32 place) {
 #pragma clang fp contract(off)
     StreamSource source(*asset);
-    CrowdSound* sound = (CrowdSound*)operator new(sizeof(CrowdSound), "NA(0)", nullptr);
+    CrowdSound* sound = AllocFor<CrowdSound>();
     *(void* volatile*)sound = vt_CrowdSoundBase;
     sound->mRefCount = 0;
     sound->mPlace = place;
@@ -253,7 +256,7 @@ extern u8 vt_CrowdSound[] __asm__("g_71017B47E8");      // 0x71017B47E8
 }
 
 [[gnu::always_inline]] static inline bool IsSound(const AssetRef* asset) {
-    AssetPayload* payload = __atomic_load_n(&asset->mObj->mPayload, __ATOMIC_ACQUIRE);
+    AssetPayload* payload = LoadAcquire(&asset->mObj->mPayload);
     return payload && payload->mObject && *(const u32*)&asset->mObj->mKey == 'CAUD';
 }
 
@@ -294,10 +297,10 @@ extern u8 vt_CrowdSound[] __asm__("g_71017B47E8");      // 0x71017B47E8
 }
 
 [[gnu::always_inline]] static inline void Retain(CrowdSoundGroup* group) {
-    __atomic_add_fetch(&group->mRefCount, 1, __ATOMIC_SEQ_CST);
+    AddCount(&group->mRefCount);
 }
 [[gnu::always_inline]] static inline void Release(CrowdSoundGroup* group) {
-    if (__atomic_sub_fetch(&group->mRefCount, 1, __ATOMIC_SEQ_CST) == 0) {
+    if (DropCount(&group->mRefCount) == 0) {
         group->ReleaseItems();  // cold
         FreeGameMemory(group);  // cold
     }
@@ -337,7 +340,7 @@ void ReserveEnding(CrowdList<CrowdSoundRef>* list, u64 capacity) __asm__(
 [[gnu::always_inline]] static inline void AppendEnding(CrowdList<CrowdSoundRef>* list, CrowdSound* sound) {
     if ((u32)(list->mCount + 1) > (u32)list->mCapacity)
         ReserveEnding(list, list->mCapacity + Quarter(list->mCount));  // cold
-    __atomic_add_fetch(&sound->mRefCount, 1, __ATOMIC_SEQ_CST);
+    AddCount(&sound->mRefCount);
     if (list->mCount >= list->mCapacity)
         ReserveEnding(list, Doubled(list->mCapacity));  // cold
     s32 index = list->mCount++;
@@ -449,9 +452,9 @@ SIZE_ASSERT(SingleSoundGroup, 0x60);
     } group = {nullptr};
     CrowdSoundGroup* made;
     if (const CrowdSoundOptions* options = GetSoundOptions(definition)) {
-        made = (CrowdSoundGroup*)AllocGameMemory(
-            __builtin_offsetof(CrowdSoundGroup, mItems) + options->mMaxPlaying * (s32)sizeof(CrowdSoundRef), 1, 8,
-            nullptr);
+        made = (CrowdSoundGroup*)AllocGameMemory32(
+            __builtin_offsetof(CrowdSoundGroup, mItems) + options->mMaxPlaying * (s32)sizeof(CrowdSoundRef),
+            kZeroed, 8, nullptr);
         s16 capacity = options->mMaxPlaying;
         InitGroup(made, capacity);
         made->mTransform = 0;
@@ -459,7 +462,7 @@ SIZE_ASSERT(SingleSoundGroup, 0x60);
             __builtin_memset(made->mItems, 0, (u64)(u16)capacity * sizeof(CrowdSoundRef));
         SetGroup(&group.mPtr, made);
     } else {
-        SingleSoundGroup* single = (SingleSoundGroup*)AllocGameMemory(sizeof(SingleSoundGroup), 1, 8, nullptr);
+        SingleSoundGroup* single = AllocGameFor<SingleSoundGroup>(8);
         made = single;
         InitGroup(single, 1);
         single->mTransform = __builtin_offsetof(SingleSoundGroup, mOwnTransform);
@@ -618,7 +621,7 @@ void CrowdSounds::Tick(CharacterInstances* instances) {
         CrowdSoundRef sound = MakeCrowdSound(options, instances, group, place);
         if (!sound.mPtr)
             continue;
-        if (sound.mPtr->mIds && !AddId((CrowdSoundIds*)((u8*)sound.mPtr + sound.mPtr->mIds), fired.mAnimation))
+        if (sound.mPtr->mIds && !AddId(AtOffset<CrowdSoundIds>(sound.mPtr, sound.mPtr->mIds), fired.mAnimation))
             continue;
         group->Add(instances, sound.mPtr);
     }

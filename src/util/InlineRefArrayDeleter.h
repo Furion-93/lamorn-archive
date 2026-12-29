@@ -1,5 +1,6 @@
 #pragma once
 // Helpers for InlineRefArrayDeleters.cpp.
+#include "util/Atomic.h"
 #include "util/RefCounted.h"
 #include "util/Heap.h"
 
@@ -32,7 +33,7 @@ template <int Base>
     if (a->mCount != 0) {
         #pragma nounroll
         for (DeleterRefItem *it = data, *end = data + a->mCount; it != end; ++it)
-            if (__atomic_sub_fetch(&it->mRef.mPtr->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+            if (DropCount(&it->mRef.mPtr->mRefCount) <= 0)
                 it->mRef.mPtr->Destroy();
         data = a->mData;
     }

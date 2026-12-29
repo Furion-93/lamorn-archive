@@ -1,28 +1,14 @@
 // Pass an object to the service 0x17 of the audio-unk owner unless it is the default object. Names are guesses.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
-class Service {
+class Service : public VirtualSlots<3> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
     virtual void Accept(void* obj);  // 0x18
 };
 
-class Provider {
+class Provider : public VirtualSlots<12> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
     virtual bool GetService(u32 id, Service*& out);  // 0x60
 };
 
@@ -46,7 +32,7 @@ void NotifyService(void* obj) {
 }
 
 // --- wraps an object through service 0x17 (the default object for null)
-class ServiceA06880 {
+class WrapService {
 public:
     virtual void Unk00();
     virtual void Unk08();
@@ -66,5 +52,5 @@ void* WrapObject(void* obj) {
     Service* service = nullptr;
     if (!provider->GetService(0x17, service))
         return nullptr;  // cold
-    return ((ServiceA06880*)service)->Wrap(obj, 0x40, 0x2002, 0x15, nullptr);
+    return ((WrapService*)service)->Wrap(obj, 0x40, 0x2002, 0x15, nullptr);
 }

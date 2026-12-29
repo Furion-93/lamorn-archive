@@ -5,7 +5,13 @@
 // rotation counts. That it is a particle is a guess (it is called next to the particle code), like all names.
 // Status M: equiv covers 89 % / 91 % with 0 differences and no notes; ~250 lines differ (layout, scheduling).
 #include "audio/AudioVec.h"
+#include "effect/ValuePlace.h"
+#include "graph/FloatNode.h"
+#include "math/Constants.h"
 #include "math/Functions.h"
+#include "math/Near.h"
+#include "math/Numbers.h"
+#include "math/VectorMath.h"
 
 struct OptVec3 {
     f32 x, y, z;
@@ -35,7 +41,6 @@ struct PointRow {
     Vec3* mPoints;  // 0x520
 };
 
-extern const f32 kSamePlace __asm__("g_71013BEE0C");     // 0x71013BEE0C
 extern const u8 kSegmentBase[] __asm__("g_71013BFD50");  // 0x71013BFD50
 
 Quat RotationTo(const u8* base, const Vec3* direction, const f32* angle) __asm__("Fn_7100152420");
@@ -43,19 +48,6 @@ void NormalizedSafe(AudioVec3* out, const AudioVec3* v) __asm__("_Z14NormalizedS
 
 Quat GetRotation(PointRow* self, s8 mode, bool forward, OptVec3* start, OptVec3* end,
                      OptVec3* direction) __asm__("fn_710031C78C");
-
-// q * v * conj(q), written out (graph/FloatNode.h)
-static inline Vec3 Rotate(const Quat& q, const Vec3& v) {
-    f32 d = q.x * v.x + q.y * v.y + q.z * v.z;
-    f32 tx = q.w * v.x + q.y * v.z - q.z * v.y;
-    f32 ty = q.w * v.y + q.z * v.x - q.x * v.z;
-    f32 tz = q.w * v.z + q.x * v.y - q.y * v.x;
-    Vec3 r;
-    r.x = q.w * tx + q.x * d - q.z * ty + q.y * tz;
-    r.y = q.w * ty + q.y * d - q.x * tz + q.z * tx;
-    r.z = q.w * tz + q.z * d - q.y * tx + q.x * ty;
-    return r;
-}
 
 [[gnu::always_inline]] static inline void PosePoint(OptVec3* out, const Vec3* p, const Quat* rotation,
                                                     const Vec3* position, const Vec3* scale) {
@@ -74,18 +66,17 @@ Quat GetRotation(PointRow* self, s8 mode, bool forward, OptVec3* start, OptVec3*
         if (!direction->mHas) {
             ValueSlots* slots = self->mSlots;
             f32* values = self->mValues;
-            const Vec3* position = (const Vec3*)&values[slots->mPosition & 0x7FF];
-            const Quat* rotation = (const Quat*)&values[slots->mRotation & 0x7FF];
-            const Vec3* scale = (const Vec3*)&values[slots->mScale & 0x7FF];
+            const Vec3* position = (const Vec3*)&values[ValueIndexOf(slots->mPosition)];
+            const Quat* rotation = (const Quat*)&values[ValueIndexOf(slots->mRotation)];
+            const Vec3* scale = (const Vec3*)&values[ValueIndexOf(slots->mScale)];
             if (!start->mHas)
                 PosePoint(start, &self->mPoints[0], rotation, position, scale);
             if (!end->mHas)
                 PosePoint(end, &self->mPoints[self->mPointCount - 1], rotation, position, scale);
-            f32 eps = kSamePlace;
-            if (__builtin_fabsf(end->x - start->x) < eps && __builtin_fabsf(end->y - start->y) < eps &&
-                __builtin_fabsf(end->z - start->z) < eps) {
+            f32 eps = kNearEpsilon;
+            if (IsNear(*end, *start, eps)) {
                 Vec3 axis = QuatAxisZ(*rotation);
-                AudioVec3 a = {axis.x, axis.y, axis.z};
+                AudioVec3 a = axis;
                 AudioVec3 n;
                 NormalizedSafe(&n, &a);
                 direction->x = n.x;
@@ -115,13 +106,13 @@ Quat GetRotation(PointRow* self, s8 mode, bool forward, OptVec3* start, OptVec3*
             v.y = -direction->y;
             v.z = -direction->z;
         }
-        f32 angle = 6.2831855f;
+        f32 angle = numbers::kTwoPi;
         return RotationTo(kSegmentBase, &v, &angle);
     }
     case 0:
-        return *(const Quat*)&self->mValues[self->mSlots->mRotation & 0x7FF];
+        return *(const Quat*)&self->mValues[ValueIndexOf(self->mSlots->mRotation)];
     case 2:
-        return *(const Quat*)&self->mValues[self->mSecondSlots->mSecondRotation & 0x7FF];
+        return *(const Quat*)&self->mValues[ValueIndexOf(self->mSecondSlots->mSecondRotation)];
     default:
         return {1.0f, 0.0f, 0.0f, 0.0f};
     }

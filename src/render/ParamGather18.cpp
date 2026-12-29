@@ -1,10 +1,10 @@
 // Gathers records of 0x18 bytes for the material of an effect (render/MaterialParams.h), one for each value of the
 // program and every particle. Names are guesses.
 #include "game/InputStream.h"
+#include "memory/GameMemory.h"
 #include "memory/SmallAllocator.h"
 #include "render/MaterialParams.h"
-
-void CopyMemory(void* dst, const void* src, size_t size);  // 0x7100022260
+#include "util/Bytes.h"
 
 namespace {
 
@@ -14,7 +14,7 @@ inline ParamRecord* Resize(ParamRecords* records, s32 count) {
         data = records->mData;
     } else {
         s32 size = 0;
-        data = (ParamRecord*)AllocGameMemory(count * (s32)sizeof(ParamRecord), 1, 0xF, &size);
+        data = (ParamRecord*)AllocGameMemory(count * (s32)sizeof(ParamRecord), kZeroed, 0xF, &size);
         ParamRecord* old = records->mData;
         records->mCapacity = (u64)(s64)size / sizeof(ParamRecord);
         if (old) {

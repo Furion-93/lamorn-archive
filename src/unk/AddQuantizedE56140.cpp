@@ -1,8 +1,7 @@
 // Adds to a number of an animation, rounded to 1/1024, and has the listeners of the character's pose told if they want
 // to be. Three identical copies (D). Names are guesses.
+#include "math/CMath.h"
 #include "ui/CharacterRenderer.h"
-
-extern "C" f32 floorf(f32);
 
 struct AnimationNumber {
     u8 _00[0x2C];

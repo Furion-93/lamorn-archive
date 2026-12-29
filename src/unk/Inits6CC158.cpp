@@ -1,7 +1,9 @@
 // OmegaGriever and others: an empty record with factors, and adding a push to the speeds of a moving object.
 // Names are guesses.
 #include "math/Constants.h"
+#include "math/Near.h"
 #include "math/Types.h"
+#include "math/VectorMath.h"
 
 struct Record6CC158 {
     s32 mId;  // 0x00, -1
@@ -31,16 +33,13 @@ struct MovingObject {
 
 // 0x71007273B8
 void MovingObject::AddPush(const Vec3* d) {
-    if (__builtin_fabsf(d->x) < kNearEpsilon && __builtin_fabsf(d->y) < kNearEpsilon &&
-        __builtin_fabsf(d->z) < kNearEpsilon)
+    if (IsSmall(*d, kNearEpsilon))
         return;
-    mSpeed.x += d->x;
-    mSpeed.y += d->y;
-    mSpeed.z += d->z;
+    mSpeed += *d;
     mChanged |= 0x100;
 }
 
-extern const f32 kNearEpsilonA29898 __asm__("g_71013BEF94");
+extern const f32 kMinSpeedChange __asm__("g_71013BEF94");
 
 struct MovingObjectB0 {
     u8 _00[8];
@@ -53,11 +52,8 @@ void AddVelocity(MovingObjectB0* self, const Vec3* d) __asm__("_Z10InitA29898P9O
 
 // 0x7100A29898
 void AddVelocity(MovingObjectB0* self, const Vec3* d) {
-    if (__builtin_fabsf(d->x) < kNearEpsilonA29898 && __builtin_fabsf(d->y) < kNearEpsilonA29898 &&
-        __builtin_fabsf(d->z) < kNearEpsilonA29898)
+    if (IsSmall(*d, kMinSpeedChange))
         return;
-    self->mSpeed.x += d->x;
-    self->mSpeed.y += d->y;
-    self->mSpeed.z += d->z;
+    self->mSpeed += *d;
     self->mChanged |= 0x800;
 }

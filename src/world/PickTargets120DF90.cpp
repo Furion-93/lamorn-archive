@@ -5,17 +5,20 @@
 // aim point and the depth; the target's own bonus and scale change it. The smallest score of a target's shapes counts.
 #include "game/ComponentTypes.h"
 #include "game/PlayerAim.h"
+#include "math/AngleMath.h"
 #include "math/Constants.h"
+#include "math/MatrixMath.h"
+#include "math/Numbers.h"
+#include "memory/Alloc.h"
 #include "util/FastMath.h"
 #include "util/Heap.h"
 #include "util/KeyedSharedPtr.h"
 #include "util/RefCounted.h"
 #include "util/VectorInsert.h"
+#include "util/VirtualSlots.h"
 #include "world/FirstLinked.h"
 
-void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
-
-extern u32 g_71019E7C6C;                                  // link kind
+extern u32 gTargetLinkKind __asm__("g_71019E7C6C");  // link kind
 extern const f64 kAcosTable[65] __asm__("g_71013BFF60");  // acos on [0.925, 1]
 
 extern const Vec3 kFrameUnk __asm__("g_71013CB16C");
@@ -112,10 +115,7 @@ struct TargetFinder {
     RangeCallback* mRanges;  // 0xE8
 };
 
-struct Mover {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
+struct Mover : VirtualSlots<3> {
     virtual u32 GetKindId();  // +0x18
     virtual void Unk20();
     virtual void Unk28();
@@ -136,7 +136,7 @@ struct Mover {
 };
 
 struct HeapVecPolicy {
-    static void* Alloc(u64 size) { return size ? operator new[](size, "NA(0)", nullptr) : nullptr; }
+    static void* Alloc(u64 size) { return size ? HeapAllocArray(size) : nullptr; }
     static void Release(void* data) { HeapFree(data); }
 };
 
@@ -205,16 +205,9 @@ static inline f32 AcosFast(f32 x) {
         f64 frac = t * 63.0 - __builtin_floor(s);
         r = (f32)(kAcosTable[i] + (kAcosTable[i + 1] - kAcosTable[i]) * frac);
     } else {
-        f32 x2 = x * x;
-        f32 s = a * -0.9982272f + 1.5707964f;
-        f32 p = x2 * a;
-        s = p * -0.20586604f + s;
-        p = x2 * p;
-        s = p * 0.114254236f + s;
-        p = x2 * p;
-        r = p * -0.29697824f + s;
+        r = AcosPolynomial(x, a);
     }
-    return x < 0.0f ? 3.1415927f - r : r;
+    return x < 0.0f ? numbers::kPi - r : r;
 }
 
 // the kinds of a target: its callback's when that gives a non-zero one, else its own, else its settings'
@@ -236,14 +229,14 @@ static inline const u32* MaskOf(AimTarget* c, EntityWorld* world) {
 void ScoreTargets(FreeAim* self, EntityWorld* world, const Vec2* wanted, const OptAimVec2* screenPos,
                   const u32* mask, ScoredTargetList* targets, TargetDirectionList* dirs) {
     Vec2 dir = SafeNormalized2D(*wanted);
-    TargetFinder* finder = (TargetFinder*)FindFirstLinked((LinkEntityFL*)self, world, g_71019E7C6C,
+    TargetFinder* finder = (TargetFinder*)FindFirstLinked((LinkEntityFL*)self, world, gTargetLinkKind,
                                                           kTypeTargetFinder, kTypeTargetFinder);
     if (!finder)
         return;
     TRef<RefCounted> keepC8(finder->mUnkC8);
     TRef<RefCounted> keepD8(finder->mUnkD8);
     Matrix34 m = GetFinderMatrix(finder, world);
-    Vec3 eye = {m.m[0][3], m.m[1][3], m.m[2][3]};
+    Vec3 eye = PositionOf(m);
     HandleList handles;
     FreeAimProps* weights = self->mProps;
     ListTargets(finder, world, &handles, eye.x, eye.y, eye.z);
@@ -265,7 +258,7 @@ void ScoreTargets(FreeAim* self, EntityWorld* world, const Vec2* wanted, const O
     ReserveTargets(targets, handles.mCount);
     u32 count = handles.mCount;
     if ((u32)dirs->mCapacity < count) {
-        Vec2* data = (Vec2*)operator new[]((s64)(s32)count * 8, "NA(0)", nullptr);
+        Vec2* data = (Vec2*)HeapAllocArray((s64)(s32)count * 8);
         Vec2* old = dirs->mData;
         if (dirs->mCount != 0) {
             Vec2* src = old;
@@ -305,7 +298,7 @@ void ScoreTargets(FreeAim* self, EntityWorld* world, const Vec2* wanted, const O
         frame.mUnk3C = {0.0f, 0.0f, 0.0f};
         Vec3 bestPos = {0.0f, 0.0f, 0.0f};
         TKeyedPtr<ShapeList> shapes = c->mShapes;
-        f32 bestScore = 3.4028235e38f;
+        f32 bestScore = kMaxFloat;
         f32 bestX = 0.0f;
         f32 bestY = 0.0f;
         if (!shapes.mPtr || shapes.mPtr->mCount == 0)
@@ -364,7 +357,7 @@ void ScoreTargets(FreeAim* self, EntityWorld* world, const Vec2* wanted, const O
                 bestPos = at;
             }
         }
-        if (bestScore == 3.4028235e38f)
+        if (bestScore == kMaxFloat)
             continue;
         s32 cap = targets->Capacity();
         if (cap == targets->mCount) {

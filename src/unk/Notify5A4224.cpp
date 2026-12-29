@@ -1,17 +1,13 @@
 // Passes the object's two values (+0x40, +0x80) to their targets (vtable +0x10) together with a flag:
-// set when the object's kind bits (+0x1C & 0xF8) are 0xD8 and one of two flags is set (compare
+// set when the object is active and one of two flags is set (compare
 // Notify752784.cpp). Names are guesses.
+#include "game/ComponentState.h"
 #include "types.h"
-
-struct Target {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Set(void* value, bool flag);  // +0x10
-};
+#include "unk/NotifyTarget.h"
 
 struct Object {
     u8 _00[0x1C];
-    u8 mKind;          // 0x1C
+    u8 mFlags;          // 0x1C
     u8 _1D[0x40 - 0x1D];
     u8 mValueA[8];     // 0x40
     Target* mTargetA;  // 0x48
@@ -27,7 +23,7 @@ struct Object {
 
 // 0x71005A4224
 void Object::Notify() {
-    bool on = ((mKind & 0xF8) == 0xD8) & ((mFlagB | mFlagA) != 0);
+    bool on = IsActiveState(mFlags) & ((mFlagB | mFlagA) != 0);
     if (mTargetA)
         mTargetA->Set(mValueA, on);
     if (mTargetB)

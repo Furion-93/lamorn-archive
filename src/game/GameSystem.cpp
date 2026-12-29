@@ -1,50 +1,19 @@
 // GameSystem: construction, destruction, the fixed-step update and the event queue / dispatcher it
 // drives. All names are guesses.
+#include "main/FrameRate.h"
 #include "main/GameSystem.h"
+#include "math/MinMax.h"
+#include "nn/os.h"
+#include "main/TickInfo.h"
+#include "util/PlacementNew.h"
 
-inline void* operator new(size_t, void* ptr) noexcept {
-    return ptr;
-}
-
-namespace nn::os {
-struct Tick {
-    s64 value;
-};
-Tick GetSystemTick();
-s64 GetSystemTickFrequency();
-}  // namespace nn::os
-
-// system tick frequency, filled on first use (0x710182A040)
-struct TickInfo {
-    s64 frequency;        // 0x00
-    s64 ticksPerUsec;     // 0x08
-    f32 secondsPerTick;   // 0x10
-
-    void Init() {
-        s64 freq = nn::os::GetSystemTickFrequency();
-        secondsPerTick = 1.0f / (f32)freq;
-        frequency = freq;
-        ticksPerUsec = freq / 1000000;
-    }
-    u64 Now() {
-        if (frequency == 0)
-            Init();
-        return nn::os::GetSystemTick().value;
-    }
-    f32 ToSeconds(s64 ticks) const { return (f32)ticks * secondsPerTick; }
-};
-extern TickInfo gTickInfo;  // 0x710182A040
+static constexpr s32 kCommandKind = 0;  // Event::mKind of a command for the event system itself
+// Event::mSub of the commands
+enum : s32 { kRemoveHandler = 0, kAddHandler = 1, kMoveHandler = 3, kReplaceEvent = 4 };
 
 extern s32 gFrameRateMode;            // 0x7101826D70, 0 = 30 fps
 extern const f32 gFrameStepTimes[2];  // 0x71013BF400, {1/60, 1/30}
 extern const f32 kTimerBudgetScale;    // 0x71013BE794, 0.85
-
-static f32 Min(f32 a, f32 b) {
-    return a - b >= 0.0f ? b : a;
-}
-static f32 Max(f32 a, f32 b) {
-    return a - b >= 0.0f ? a : b;
-}
 
 // 0xE0-byte box created by CreateGameHandler: the default event handler of the game
 class GameHandler : public IEventHandler {};
@@ -89,7 +58,7 @@ void GameSystem::Update(f32* outTime) {
     if (gTickInfo.frequency == 0)
         gTickInfo.Init();  // cold
     mLastTick = nn::os::GetSystemTick().value;
-    mTimeBank += Min(gFrameStepTimes[gFrameRateMode == 0], elapsed);
+    mTimeBank += Min(gFrameStepTimes[gFrameRateMode == k30Fps], elapsed);
 
     mFrameStart.mData->mFrame = mFrameCount;
     {
@@ -97,7 +66,7 @@ void GameSystem::Update(f32* outTime) {
         mEvents.PushBack(event);
     }  // inline ~TRef
 
-    f32 step = gFrameStepTimes[gFrameRateMode == 0];
+    f32 step = gFrameStepTimes[gFrameRateMode == k30Fps];
     f32 budget = step * kTimerBudgetScale;
     f32 stepped = 0.0f;
     bool last;
@@ -242,22 +211,22 @@ void EventDispatcher::Process(EventQueue& queue) {
             while (mCommands.mCount != 0) {
                 Event command = mCommands.Front();  // cold
                 mCommands.PopFront();  // cold
-                if (command.mKind != 0) {  // cold
+                if (command.mKind != kCommandKind) {  // cold
                     queue.PushBack(command);  // cold
                 } else {
                     switch (command.mSub) {  // cold
-                    case 0: {  // cold
+                    case kRemoveHandler: {  // cold
                         THandle<IEventHandler> found = Find(GetRemoveCommand(&command)->mKey);  // cold
                         if (found.mData)  // cold
                             Remove(found);  // cold
                         break;
                     }
-                    case 1: {  // cold
+                    case kAddHandler: {  // cold
                         AddHandlerCommand* add = GetAddCommand(&command);  // cold
                         Add(add->mHandler, add->mOrder, add->mFrameOrder);  // cold
                         break;
                     }
-                    case 3: {  // cold
+                    case kMoveHandler: {  // cold
                         MoveHandlerCommand* move = GetMoveCommand(&command);  // cold
                         s32 order = move->mOrder;  // cold
                         s32 frameOrder = move->mFrameOrder;  // cold
@@ -268,7 +237,7 @@ void EventDispatcher::Process(EventQueue& queue) {
                         }
                         break;
                     }
-                    case 4:  // cold
+                    case kReplaceEvent:  // cold
                         AssignEvent(current, ((ReplaceEventCommand*)command.mData)->mEvent);  // cold
                         break;
                     }

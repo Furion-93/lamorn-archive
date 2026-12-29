@@ -2,15 +2,13 @@
 // Registry of up to 20 provider slots, each with a 128-bit mask of the ids it serves: the front slots
 // are searched from the first upwards, then the back slots from the last downwards. Names are guesses.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
 struct SlotMask128 {
     u64 mWords[2];
 };
 
-struct SlotProvider {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
+struct SlotProvider : VirtualSlots<3> {
     virtual void* Find(s32 id);  // +0x18
 };
 

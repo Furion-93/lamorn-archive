@@ -12,6 +12,6 @@ void* AllocTagged(size_t size, int flags, int unk, size_t align, const char* tag
     }
     if (!allocator)
         return nullptr;
-    return reinterpret_cast<AllocatorAllocView*>(allocator)->Alloc(size, (allFlags & 2) ? align : 8, allFlags, unk,
-                                                                   nullptr);
+    return reinterpret_cast<AllocatorAllocView*>(allocator)->Alloc(
+        size, (allFlags & kAllocAligned) ? align : 8, allFlags, unk, nullptr);
 }

@@ -11,3 +11,6 @@ struct StateId {
 // FireConnection keeps no pointer to the arguments: a last release after the loop can be a tail call
 NOCAPTURE void FireConnection(CEntityComponent* self, StateContext* ctx, Connection* conn, ConnectionArgs* args,
                               SenderInfo* sender);
+
+void SendStateFrom(CEntityComponent* self, StateId state, StateContext* ctx, SenderInfo* sender);    // 0x710050B0E0
+void SendStateArgs(CEntityComponent* self, StateId state, StateContext* ctx, ConnectionArgs* args);  // 0x7100370C30

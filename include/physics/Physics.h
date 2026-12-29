@@ -2,6 +2,7 @@
 // The bodies of the physics, what they are swept with and what a sweep gives back. The same records were found by
 // several functions, each of which sees only some of the fields; this puts them together. All names are guesses.
 #include "game/EntityHandle.h"
+#include "math/Types.h"
 #include "types.h"
 #include "util/Heap.h"
 #include "util/PlacementNew.h"
@@ -12,12 +13,8 @@ namespace phys {
 
 static constexpr u32 kSlotMask = 0x7FF;  // the bits of a body's handle that are its place in the world
 
-struct Vec3 {
-    f32 x, y, z;
-};
-struct Quat {
-    f32 w, x, y, z;
-};
+using ::Quat;
+using Vec3 = AudioVec3;
 struct Matrix {
     f32 m[3][4];  // rows; column 1 is up, column 2 forward, column 3 the position
 };
@@ -325,7 +322,7 @@ static_assert(sizeof(BodyMover::Result) == 0x34);
 struct ContactFilter {
     virtual void Unk00();
     virtual void Unk08();
-    virtual bool Check(World* world, u32 a2, Pose* pose, u32* body, CastResult* result, CastResult* out);  // +0x10
+    virtual bool Check(World* world, u32 unk, Pose* pose, u32* body, CastResult* result, CastResult* out);  // +0x10
 };
 
 // handles of the bodies a body goes through

@@ -1,5 +1,7 @@
 // build-flags: -fno-builtin-memcpy
 // How the shapes that follow a character's pose are made and moved (ui/PosedShapes.h). Names are guesses.
+#include "memory/Alloc.h"
+#include "memory/GameMemory.h"
 #include "ui/PosedShapes.h"
 
 #include "shapes/HeapFreeCold.h"
@@ -7,6 +9,7 @@
 #include "ui/CharacterPlacement.h"
 #include "ui/ModelNodeDesc.h"
 #include "ui/NodeState.h"
+#include "util/Atomic.h"
 #include "util/Bytes.h"
 #include "util/FastMath.h"
 #include "util/PlacementNew.h"
@@ -25,7 +28,6 @@ extern const float32x4_t kIdentityRow2 __asm__("g_71013BE250");  // 0x71013BE250
 extern const float32x2_t kDefaultAxis __asm__("g_71013BF300");   // 0x71013BF300, x and y: 0, 1
 
 u32 HashId(const u8* id) __asm__("_Z12Crc32Block16PKh");  // 0x710052F2FC
-void CopyMemory(void* to, const void* from, u64 size);    // 0x7100022260
 
 struct EulerAngles {
     Point mAngles;
@@ -40,7 +42,7 @@ AlignedBoxShape* ConstructAlignedBox(AlignedBoxShape* shape, const Point* center
 
 template <typename T>
 [[gnu::always_inline]] static inline T* NewShape() {
-    return (T*)operator new(sizeof(T), "NA(0)", nullptr);
+    return AllocFor<T>();
 }
 
 // --- making them
@@ -106,7 +108,7 @@ void ReserveShapes(PosedShapes* shapes, s64 capacity) __asm__("Fn_7100533190");
 // 0x710052F088
 PosedShapeRef MakePosedShape(const PosedShapeDesc* desc) {
     Shape* made = MakeShape(desc->mKind);
-    auto* shape = (PosedShape*)AllocGameMemory(desc->mDataSize + sizeof(PosedShape), 1, 8, nullptr);
+    auto* shape = (PosedShape*)AllocGameMemory32(desc->mDataSize + sizeof(PosedShape), kZeroed, 8, nullptr);
     shape->mRefCount = 0;
     shape->mKind = desc->mKind;
     shape->mName = HashId(desc->mId);
@@ -114,7 +116,7 @@ PosedShapeRef MakePosedShape(const PosedShapeDesc* desc) {
     shape->mStep = desc->mStep;
     CopyMemory(shape->mData, desc->mData, desc->mDataSize);
     PosedShapeRef result = {shape};
-    __atomic_add_fetch(&shape->mRefCount, 1, __ATOMIC_ACQ_REL);
+    AddCountAcqRel(&shape->mRefCount);
     return result;
 }
 
@@ -140,7 +142,7 @@ PosedShapeRef MakePosedShape(const PosedShapeDesc* desc) {
     if ((u64)(s64)shapes->mCapacity >= (u64)capacity)
         return;
     u64 size = capacity * sizeof(PosedShape*);
-    PosedShape** data = size ? (PosedShape**)operator new[](size, "NA(0)", nullptr) : nullptr;
+    PosedShape** data = size ? (PosedShape**)HeapAllocArray(size) : nullptr;
     if (shapes->mCount)
         MoveShapes(shapes, data);  // warm 100 // inline MoveShapes
     Free(shapes->mData);
@@ -153,7 +155,7 @@ PosedShapeRef MakePosedShape(const PosedShapeDesc* desc) {
 bool MakePosedShapes(const CharacterAsset::ShapesDesc* desc, PosedShapes* out) {
     u64 wanted = (s64)out->mCount + desc->mNumShapes;
     if (wanted > (u64)(s64)out->mCapacity) {
-        auto** data = (PosedShape**)operator new[](wanted * sizeof(PosedShape*), "NA(0)", nullptr);
+        auto** data = (PosedShape**)HeapAllocArray(wanted * sizeof(PosedShape*));
         if (out->mCount)
             MoveShapes(out, data);  // warm 100 // inline MoveShapes
         if (out->mData)
@@ -239,7 +241,7 @@ struct PoseMatrix {
     Mtx34 toWorld;
     GetToWorld(character, &toWorld);
     float32x4_t local[3];
-    if (Bits(joint) == 0xFFFFFFFF) {
+    if (Bits(joint) == PoseValue::kNowhere) {
         local[0] = kIdentityRow0;  // cold
         local[1] = kIdentityRow1;  // cold
         local[2] = kIdentityRow2;  // cold
@@ -474,7 +476,7 @@ struct ShapeAsset {
 }
 
 [[gnu::always_inline]] static inline bool IsLoaded(const AssetRef& asset) {
-    AssetPayload* payload = __atomic_load_n(&asset.mObj->mPayload, __ATOMIC_ACQUIRE);
+    AssetPayload* payload = LoadAcquire(&asset.mObj->mPayload);
     return payload && payload->mObject;
 }
 
@@ -494,7 +496,7 @@ void UnlockAsset(AssetObject* asset) __asm__("_Z15ReleaseTaskItemPv");  // 0x710
     to->mObj = from.mObj;
     if (!to->mObj)
         return;
-    __atomic_add_fetch(&to->mObj->mRefCount, 1, __ATOMIC_ACQ_REL);
+    AddCountAcqRel(&to->mObj->mRefCount);
     if (from.mLocked && !to->mLocked) {
         AcquireAsset(to->mObj);
         to->mLocked = true;

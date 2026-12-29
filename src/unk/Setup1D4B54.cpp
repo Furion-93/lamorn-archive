@@ -8,7 +8,6 @@
 #include "memory/Alloc.h"
 #include "util/Heap.h"
 
-void Free(void* ptr);  // 0x7100002A38
 void ReserveBolts(DrawnBoltVector* vec, s64 capacity) __asm__("Fn_71001D5254");       // 0x71001D5254
 void PushBolt(DrawnBoltVector* vec, DrawnBoltSlot* bolt) __asm__("Fn_71001D53E8");  // 0x71001D53E8
 
@@ -18,7 +17,7 @@ namespace {
 struct NewBolt : HeapObject, DrawnBolt {
     NewBolt(s32 numPoints) : DrawnBolt{{numPoints, numPoints, nullptr}} {
         if (numPoints > 0) {
-            mPoints.mData = (BoltPoint*)operator new[](numPoints * sizeof(BoltPoint), "NA(0)", nullptr);
+            mPoints.mData = (BoltPoint*)HeapAllocArray(numPoints * sizeof(BoltPoint));
             BoltPoint::Place place;
             place.mRotation = Quat{1.0f, 0.0f, 0.0f, 0.0f};
             for (BoltPoint *p = mPoints.mData, *end = mPoints.mData + numPoints; p != end; ++p) {

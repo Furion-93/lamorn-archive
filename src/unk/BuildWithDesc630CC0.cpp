@@ -2,8 +2,7 @@
 // fixed defaults), lets Fn_7100630E0C build the result from it, then frees the block's entry array.
 // Names are guesses.
 #include "util/HeapFreeCold.h"
-
-inline void* operator new(size_t, void* where) noexcept { return where; }
+#include "util/PlacementNew.h"
 
 struct Result {
     u64 mData[32];

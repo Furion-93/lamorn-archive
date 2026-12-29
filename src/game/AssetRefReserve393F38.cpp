@@ -1,12 +1,11 @@
 // Reserve of a tagged {count, capacity, data} vector of AssetRefs: moved over, the old ones destroyed,
 // the old buffer freed to its heap. Names are guesses.
 #include "game/AssetRef.h"
+#include "memory/Alloc.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 #include "util/Opaque.h"
 #include "util/VectorInsert.h"
-
-void* AllocTagged(size_t size, int flags, int unk, size_t align, const char* tag, const void* heap);  // 0x71000223E4
 
 void ReserveAssetRefs(HeapArray<AssetRef>* v, u64 count)
     __asm__("_Z22ReserveAssetRefs393F38P17AssetRefVec393F38m");  // 0x7100393F38
@@ -19,7 +18,7 @@ void ReserveAssetRefs(HeapArray<AssetRef>* v, u64 count)
     u64 bytes = count * sizeof(AssetRef);
     AssetRef* data;
     if (bytes) {
-        data = (AssetRef*)AllocTagged(bytes, 2, 1, 8, "NA(0)", "uint8");
+        data = (AssetRef*)AllocArray(bytes);
     } else {
         data = nullptr;  // cold
         __asm__ volatile("");  // cold

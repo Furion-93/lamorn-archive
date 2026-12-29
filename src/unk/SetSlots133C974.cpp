@@ -1,13 +1,9 @@
 // GrappleReaction_Into, _Pull, _Interrupt, _Complete: gives the pose of the model two values for the animation that
 // reacts to the grapple beam. Nothing happens while the inputs of the animations are locked. Names are guesses, except
 // those of the script functions.
+#include "anim/ModelControl.h"
 #include "game/EntityWorld.h"
 #include "ui/CharacterPose.h"
-
-struct ModelControl {
-    u8 _00[8];
-    AnimatedCharacter* mCharacter;  // 0x08
-};
 
 struct AnimatedEntity {
     virtual void Unk00();

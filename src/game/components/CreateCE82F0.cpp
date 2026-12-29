@@ -1,4 +1,4 @@
-// A component of type 48b9723d: the one with five lists (game/ListsComponent.h) that also listens to something. Names
+// A component of type 0x48B9723D: the one with five lists (game/ListsComponent.h) that also listens to something. Names
 // are guesses.
 #include "game/ListsComponent.h"
 

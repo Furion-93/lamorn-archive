@@ -4,8 +4,6 @@
 #include "memory/Alloc.h"
 #include "util/HeapArray.h"
 
-void Free(void* ptr);  // 0x7100002A38
-
 struct OwnedBuf {
     u32 mUnk00;
     u32 mUnk04;
@@ -17,7 +15,7 @@ void ReserveOwnedBufs(HeapArray<OwnedBuf>* v, u64 count) __asm__("Fn_71009ED778"
 void ReserveOwnedBufs(HeapArray<OwnedBuf>* v, u64 count) {  // hot
     if ((u64)v->mCapacity >= count)
         return;
-    OwnedBuf* data = (OwnedBuf*)operator new[](count * sizeof(OwnedBuf), "NA(0)", nullptr);
+    OwnedBuf* data = (OwnedBuf*)HeapAllocArray(count * sizeof(OwnedBuf));
     OwnedBuf* old = v->mData;
     if (v->mCount != 0) {
         OwnedBuf* d = data;

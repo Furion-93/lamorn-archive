@@ -1,4 +1,4 @@
-// Component kVarmisClass, the boss Varmis (its scripts Varmis_IsWithinBorderBuffer and Varmis_IsFacingArena ask for
+// Component kTypeVarmis, the boss Varmis (its scripts Varmis_IsWithinBorderBuffer and Varmis_IsFacingArena ask for
 // this): the transform of its arena, i.e. of the entity that a link leads to, else of a fallback, else its own. Names
 // are guesses.
 #include "game/EntityWorld.h"
@@ -16,18 +16,11 @@ struct CVarmisArena : CEntityComponent {
         "_ZN21LinkedComponent9D46CC9LinkedRefEP11EntityWorld");  // 0x71009D46CC
 };
 
-static inline EntityBase* FindAlive(EntityWorld* world, u32 handle) {
-    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
-    if (e && e->mHandle == handle && IsAlive(e))
-        return e;
-    return nullptr;
-}
-
 // 0x71009D46CC
 const u8* CVarmisArena::GetArenaTransform(EntityWorld* world) {  // hot
     s32 target = FindLinkedTarget(this, EntitiesOf(world), {gArenaLinkKind});
     if (target != -1) {
-        if (CEntityComponent* c = (CEntityComponent*)FindAlive(world, target)) {
+        if (CEntityComponent* c = (CEntityComponent*)FindAliveEntity(world, target)) {
             if (EntityInfo* info = c->mEntity)
                 return info->ref;
         }

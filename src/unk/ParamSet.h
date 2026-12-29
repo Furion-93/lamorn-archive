@@ -1,9 +1,9 @@
 #pragma once
-// A set of named values: name hashes in mKeys, the values (s32 or f32) in mValues at the same index.
+// An entity as the holder of a set of named values: name hashes in mKeys, the values (s32 or f32) in mValues at the
+// same index.
 // Layout from the lookups in TunedValues::Load (0x71007F5C84); names are guesses.
+#include "game/ParamDefault.h"
 #include "types.h"
-
-extern const u32 kParamDefault;  // 0x71013CE3C0, returned for a missing name
 
 // std::find
 [[gnu::always_inline]] inline const u32* FindKey(const u32* first, const u32* last, u32 key) {
@@ -16,7 +16,13 @@ extern const u32 kParamDefault;  // 0x71013CE3C0, returned for a missing name
 struct ParamSet {
     u8 unk00[0x18];
     u32 mUnk18;
-    u8 unk1C[0xB0 - 0x1C];
+    u8 unk1C[4];
+    ParamSet* mEntity;  // 0x20, itself, where a component has its entity
+    u8 unk28[0x38 - 0x28];
+    const void* mPlace;  // 0x38, see world/EntityPlace.h
+    u8 unk40[0x8C - 0x40];
+    u16 mEntityFlags;  // 0x8C, EntityFlag
+    u8 unk8E[0xB0 - 0x8E];
     u32* mValues;  // 0xB0, parallel to mKeys
     u8 unkB8[0xE8 - 0xB8];
     s32 mCount;    // 0xE8

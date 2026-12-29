@@ -14,7 +14,7 @@ ScopedTaggedBuffer::ScopedTaggedBuffer(u64 size) {
     AllocFlagsScope scope(0x100);
     void* data;
     if (size)
-        data = AllocTagged(size, 2, 1, 8, "NA(0)", "uint8");
+        data = AllocArray(size);
     else
         data = nullptr;  // cold
     mData = data;
@@ -29,5 +29,5 @@ struct ScopedTaggedBufferUnchecked {
 // 0x71001868D4
 ScopedTaggedBufferUnchecked::ScopedTaggedBufferUnchecked(u64 size) {
     AllocFlagsScope scope(0x100);
-    mData = AllocTagged(size, 2, 1, 8, "NA(0)", "uint8");
+    mData = AllocArray(size);
 }

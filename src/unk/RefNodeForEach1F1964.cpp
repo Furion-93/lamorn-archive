@@ -1,6 +1,7 @@
 // Calls a function for everything that waits for the pose of a character (each is held while the function runs; the
 // next one is read before the release). Names are guesses.
 #include "ui/CharacterRenderer.h"
+#include "util/Atomic.h"
 
 // a PoseListener that is held by a count
 struct RefNode {
@@ -23,11 +24,11 @@ void ForEachPoseListener(AnimatedCharacter* character, NodeFn* fn, void* arg) {
 #pragma nounroll
     while (node) {  // hot
         RefNode* cur = node;
-        __atomic_add_fetch(&cur->mRefCount, 1, __ATOMIC_SEQ_CST);
+        AddCount(&cur->mRefCount);
         if (*fn)
             (*fn)(cur, arg);
         node = cur->mNext;
-        if (__atomic_sub_fetch(&cur->mRefCount, 1, __ATOMIC_SEQ_CST) == 0)
+        if (DropCount(&cur->mRefCount) == 0)
             cur->Destroy();  // cold
     }
 }

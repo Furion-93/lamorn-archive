@@ -4,34 +4,13 @@
 // sounds. Layout from its update and shutdown functions; names are guesses (there are no strings).
 #include "audio/SharedArray.h"
 #include "main/TickInfo.h"
+#include "math/MinMax.h"
+#include "memory/Alloc.h"
+#include "nn/os.h"
 #include "util/Heap.h"
 #include "util/UniquePtr.h"
 #include "shutdown/Shutdown.h"
-
-// allocation of an array with a heap tag (0x71000227C0, same body as operator new)
-void* operator new[](size_t size, const char* tag, void* heap);
-
-namespace nn::os {
-struct LightEventType;
-struct MutexType;
-struct ReaderWriterLockType;
-struct Tick {
-    s64 value;
-};
-Tick GetSystemTick();
-s64 GetSystemTickFrequency();
-void LockMutex(MutexType* mutex);
-void UnlockMutex(MutexType* mutex);
-void AcquireReadLock(ReaderWriterLockType* lock);
-void ReleaseReadLock(ReaderWriterLockType* lock);
-void AcquireWriteLock(ReaderWriterLockType* lock);
-void ReleaseWriteLock(ReaderWriterLockType* lock);
-void SignalLightEvent(LightEventType* event);
-void FinalizeLightEvent(LightEventType* event);
-struct SystemEventType;
-void DestroySystemEvent(SystemEventType* event);
-
-}  // namespace nn::os
+#include "util/VirtualSlots.h"
 
 namespace nn::audio {
 struct AudioRendererConfig;
@@ -67,7 +46,8 @@ bool RequestAttachMemoryPool(MemoryPoolType* pool);
 bool RequestDetachMemoryPool(MemoryPoolType* pool);
 struct MemoryPoolType {
     void* _pMemoryPoolInfo;
-    enum State : s32 {};  // 1: attach done, 3: detach done (as the engine reads it)
+    // as the engine reads it; the other values are not known
+    enum State : s32 { kAttached = 1, kDetached = 3 };
 };
 MemoryPoolType::State GetMemoryPoolState(const MemoryPoolType* pool);
 struct FinalMixType {
@@ -115,20 +95,13 @@ public:
 };
 void* GetAudioGroupDefault() __asm__("Fn_71008B5F40");  // 0x71008B5F40, returns the object at 0x71013CE0F8
 
-class AudioRegistry {
+class AudioRegistry : public VirtualSlots<3> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
     virtual bool Remove(u64 handle);  // +0x18
     virtual bool Contains(u64 handle);  // +0x20
 };
-class AudioRegistryOwner {
+class AudioRegistryOwner : public VirtualSlots<4> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
     virtual void Shutdown();  // +0x20
     virtual void Unk28();
     virtual void Unk30();
@@ -187,13 +160,6 @@ struct AudioDevice : HeapObject {
 };
 void Unk33078_InnerC(void* device);  // 0x7100DCE194
 
-static inline f32 Min(f32 a, f32 b) {
-    return a - b >= 0.0f ? b : a;
-}
-static inline f32 Max(f32 a, f32 b) {
-    return a - b >= 0.0f ? a : b;
-}
-
 // the source a sound plays from (stream or sample player)
 class SoundSource {
 public:
@@ -229,8 +195,25 @@ struct SoundHeapPtr {
     void* mPtr;
 };
 
-// a biquad filter (type < 11; 5, 6, 7 and 10 do nothing without gain)
+// a biquad filter
 struct MixerFilter {
+    enum Type : u32 {
+        kLowPass = 1,
+        kHighPass = 2,
+        kBandPass = 3,
+        kNotch = 4,
+        kPeak = 5,
+        kLowShelf = 6,
+        kHighShelf = 7,
+        kOnePoleLowPass = 8,
+        kDcBlocker = 9,
+        kPeakingEq = 10,
+        kNumTypes = 11,
+        kNoFilter = 0xFFFFFFFF,
+    };
+    // the types that do nothing without gain, a bit for each
+    static constexpr u32 kGainTypes = 1 << kPeak | 1 << kLowShelf | 1 << kHighShelf | 1 << kPeakingEq;
+
     u32 mType;
     f32 mFrequency;
     f32 mQ;
@@ -240,7 +223,7 @@ struct MixerFilter {
 // a filter of a sound as its voices were set to, none at first
 struct SoundFilter : MixerFilter {
     SoundFilter() {
-        mType = 0xFFFFFFFF;
+        mType = kNoFilter;
         mFrequency = 0.0f;
         mQ = 0.0f;
         mGain = 0.0f;
@@ -257,12 +240,24 @@ struct SoundSend {
 // a playing sound, 0x160 bytes; handle = generation << 16 | index in AudioEngine::mSounds.
 // RecycleSounds resets a finished one with ~Sound + value-initialized Sound() (memset + the defaults).
 struct Sound {
+    static constexpr u32 kNoSound = 0xFFFFFFFF;  // as mHandle
+    // the index of the sound with this handle in AudioEngine::mSounds
+    [[gnu::always_inline, gnu::nodebug]] static constexpr u32 IndexOf(u32 handle) { return handle & 0xFFFF; }
+
     static constexpr u32 kActive = 0x1;
+    static constexpr u32 kFirstUpdate = 0x2;   // its voices have not got their volume and pitch yet
+    static constexpr u32 kRewind = 0x4;        // the position starts at 0 again
+    static constexpr u32 kSpatial = 0x8;       // AudioSlot::kSpatial
     static constexpr u32 kKeep = 0x10;
+    static constexpr u32 kUsesSends = 0x40;    // its voices go to the buses of mSends
+    static constexpr u32 kHasGainMix = 0x80;   // its voices go to a second mix, by the gain that the listener gives
     static constexpr u32 kMuted = 0x100;
     static constexpr u32 kSilent = 0x200;
+    static constexpr u32 kGrouped = 0x400;     // more than one voice for each channel
+    static constexpr u32 kPaused = 0x800;      // the voices are paused while the sound is paused or held
+    static constexpr u32 kHeld = 0x1000;
     static constexpr u32 kStopping = 0x2000;
-    static constexpr u32 kNoLimit = 0x3800;
+    static constexpr u32 kNoLimit = kPaused | kHeld | kStopping;
 
     struct VoiceRange {
         s32* b;
@@ -282,7 +277,7 @@ struct Sound {
     void Update(f32 dt, AudioEngine* engine);      // 0x7100DCD014
     void SetPaused(AudioEngine* engine, bool paused, bool held);  // 0x710005F9CC
 
-    u32 mHandle = 0xFFFFFFFF;  // 0x00
+    u32 mHandle = kNoSound;  // 0x00
     u32 unk04;
     s32 mVoiceCount;       // 0x08
     s32 unk0C;
@@ -348,9 +343,13 @@ struct VoiceSlot {
         Paused,     // 5
         Stopping,   // 6: stop -> Stopped
         Stopped,    // 7: flush the wave buffers, then release the voice
+        Reserved,   // 8: taken for a sound that is not set up yet
     };
     static constexpr u8 kPauseWhenStarved = 0x1;
     static constexpr u8 kHasSplitter = 0x2;
+    static constexpr u8 kLfe = 0x4;      // plays the channel of the subwoofer
+    static constexpr u8 kGrouped = 0x8;  // Sound::kGrouped: goes to no mix while it is silent
+    static constexpr u8 kSilent = 0x10;  // the volume is 0
 
     void Reset() {
         mState = Free;
@@ -359,7 +358,7 @@ struct VoiceSlot {
         mQueued = 0;
         mFlushes = 10;
         unk18 = 0;
-        mSound = 0xFFFFFFFF;
+        mSound = Sound::kNoSound;
         mVolume = kNoValue;
         unk10 = 0;
         for (ChannelMix& mix : mMix) {
@@ -554,7 +553,7 @@ struct AudioEngine : HeapObject {
     }
     // the sound that owns a voice slot, if it still exists
     Sound* SoundOf(VoiceSlot* slot) {
-        if (slot->mState == VoiceSlot::Free || slot->mSound == 0xFFFFFFFF)
+        if (slot->mState == VoiceSlot::Free || slot->mSound == Sound::kNoSound)
             return nullptr;
         return FindSound(slot->mSound);
     }
@@ -577,7 +576,7 @@ struct AudioEngine : HeapObject {
     void SetGroups(TSharedArray<AudioGroup>* groups);  // 0x71008B535C
 
     Sound* FindSound(u32 handle) {
-        Sound* sound = &mSounds[handle & 0xFFFF];
+        Sound* sound = &mSounds[Sound::IndexOf(handle)];
         return sound->mHandle == handle ? sound : nullptr;
     }
     // 0x7100DCAF20
@@ -611,7 +610,8 @@ struct AudioEngine : HeapObject {
     u16 mSoundGeneration;                     // 0x004, high half of the next sound handle
     u8 unk006[2];
     u32 mOutputRate;                          // 0x008, Hz
-    u32 mFlags;                               // 0x00C, bit 0 = active
+    enum Flags : u32 { kCaptures = 1 << 1 };
+    u32 mFlags;                               // 0x00C
     f32 mRange;                               // 0x010, for all voices, negative: unset
     f32 mOcclusionGain;                       // 0x014, of a fully occluded voice
     MixerFilter mOcclusionFilter;             // 0x018
@@ -655,14 +655,17 @@ struct AudioEngine : HeapObject {
     nn::os::MutexType* mutex() { return mMutex.get(); }
     // memory pools waiting for the renderer (0x2E8, 0x328)
     struct MemoryPool {
+        // which step the renderer has done for the pool; the names are guesses
+        enum State : u8 { kReleased, kDetached, kAttaching, kAttached, kDetaching };
+
         nn::audio::MemoryPoolType mPool;  // 0x00
-        u8 mState;                        // 0x08, atomic
+        u8 mState;                        // 0x08, a State, atomic
     };
     struct MemoryPoolList {
         void Reserve(s32 capacity) {
             if ((u32)mCapacity >= (u32)capacity)
                 return;
-            MemoryPool** data = (MemoryPool**)::operator new[]((s64)capacity * sizeof(MemoryPool*), "NA(0)", nullptr);
+            MemoryPool** data = (MemoryPool**)HeapAllocArray((s64)capacity * sizeof(MemoryPool*));
             MemoryPool** old = mData;
             if (s32 count = mCount) {
                 MemoryPool** dst = data;
@@ -780,17 +783,8 @@ inline void Sound::Stop(AudioEngine* engine) {
 extern AudioEngine* gAudioEngine;  // 0x7101850DF8
 
 // list of shared audio players at 0x7101833078 (formerly Unk33078), updated every frame
-class AudioPlayer {
+class AudioPlayer : public VirtualSlots<9> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
     virtual void Update(f32 dt);  // +0x48
     virtual void Unk50();
     virtual void Unk58();

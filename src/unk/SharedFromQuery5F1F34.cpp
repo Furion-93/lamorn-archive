@@ -1,15 +1,13 @@
 // When the source is enabled (0xA2), replaces the shared object at 0x870 with the one its query
 // (0x60) yields and hands the previous object to the new one. Names are guesses.
 #include "util/SharedPtr.h"
+#include "util/VirtualSlots.h"
 
 struct QuerySource;
 void* QueryOrDefault(QuerySource** src);  // 0x7100595FD0
 void SharedResetRaw(TSharedPtr<void>* p, void* obj) __asm__("Fn_71005F2154");  // 0x71005F2154
 
-struct Target {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
+struct Target : VirtualSlots<3> {
     virtual void TakeOver(void* previous);  // +0x18
 };
 

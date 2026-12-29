@@ -11,7 +11,7 @@ extern const Key kNoKey __asm__("g_71013C2E70");
 s32 FirstIndex(const void* source) __asm__("Fn_71006296E4");
 s32 LastIndex(const void* source) __asm__("Fn_71006296EC");
 bool KeyOf(const void* entry, const void* table, Key* out) __asm__("Fn_710101D2A4");
-bool KeyEquals5B7BC(const Key* a, const void* b) __asm__("Fn_7100D5B7BC");
+bool KeyEquals(const Key* a, const void* b) __asm__("Fn_7100D5B7BC");
 
 struct Entry {
     u8 mData[0x58];
@@ -49,7 +49,7 @@ s32 FindEntry(Owner* self, const void* key) {
         s32 last = LastIndex(source.mPtr);
         Key k = kNoKey;
         for (s32 i = first; i != last + 1; i++) {
-            if (KeyOf(&self->mEntries[i], self->mContext->mTables + 0x18, &k) && KeyEquals5B7BC(&k, key)) {
+            if (KeyOf(&self->mEntries[i], self->mContext->mTables + 0x18, &k) && KeyEquals(&k, key)) {
                 found = i;
                 break;
             }

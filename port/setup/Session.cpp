@@ -1,11 +1,13 @@
 #include "Session.h"
 
+#include <algorithm>
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
 #include <iterator>
+#include <mutex>
 #include <thread>
 
 #include "../include/port/SaveCopies.h"
@@ -14,13 +16,79 @@
 
 namespace setup {
 
-bool gGerman = false;
+Lang gLang = Lang::En;
 bool gHosted = false;
 sfs::path LogFile(const sfs::path& game) { return gHosted ? game / "logs" / "mp4.log" : game / "log.txt"; }
 sfs::path PreviousLog(const sfs::path& game) { return gHosted ? game / "logs" / "mp4-previous.log" : game / "log-previous.txt"; }
 sfs::path CacheFolder(const sfs::path& game) { return gHosted ? game / "cache" / "game" : game / "cache"; }
 
-const char* T(const char* de, const char* en) { return gGerman ? de : en; }
+Lang LangOf(const std::string& code) {
+    if (code.rfind("zh", 0) == 0) {
+        for (const char* place : {"TW", "HK", "MO", "Hant"})
+            if (code.find(place) != std::string::npos) return Lang::ZhHant;
+        return Lang::ZhHans;
+    }
+    constexpr std::pair<const char*, Lang> known[] = {{"de", Lang::De}, {"fr", Lang::Fr}, {"es", Lang::Es}, {"it", Lang::It},
+                                                      {"nl", Lang::Nl}, {"ja", Lang::Ja}, {"ko", Lang::Ko}};
+    for (const auto& [name, lang] : known)
+        if (code.compare(0, 2, name) == 0 && (code.size() == 2 || code[2] == '-' || code[2] == '_' || code[2] == '.')) return lang;
+    return Lang::En;
+}
+const char* LanguageName(int place) { return place ? kLanguages[place].name : T("Automatisch", "Automatic"); }
+int LanguageOf(const sfs::path& settings) {
+    const std::string code = ReadSettings(settings)["Language"];
+    for (int i = 0; i < (int)std::size(kLanguages); i++)
+        if (code == kLanguages[i].code) return i;
+    return 0;
+}
+void ChooseLanguage(const sfs::path& settings, const std::string& system) {
+    const int place = LanguageOf(settings);
+    gLang = LangOf(place ? kLanguages[place].code : system);
+}
+
+// English, then as Lang without German
+static const char* const kTexts[][9] = {
+#define L(...) {__VA_ARGS__},
+#include "Texts.inc"
+#undef L
+};
+static const char* const kMenuTexts[][9] = {
+#define T(key, en, de, ...) {en, __VA_ARGS__},
+#include "../src/pcmenu/Strings.inc"
+#undef T
+};
+static bool SameText(const char* a, const char* b) {     // "off" is the menu's "Off"
+    const auto low = [](char c) { return c >= 'A' && c <= 'Z' ? c + 32 : c; };
+    for (; low(*a) == low(*b); a++, b++)
+        if (!*a) return true;
+    return false;
+}
+static const char* Find(const char* en) {   // null: there is none, as for numbers
+    const int column = (int)gLang - 1;
+    for (const auto& line : kTexts)
+        if (!std::strcmp(line[0], en)) return line[column];
+    for (const auto& line : kMenuTexts)
+        if (SameText(line[0], en)) return line[column];
+    return nullptr;
+}
+const char* T(const char* de, const char* en) {
+    if (gLang == Lang::De) return de;
+    if (gLang == Lang::En) return en;
+    if (const char* found = Find(en)) return found;
+    if (!std::strchr(en, '_')) return en;
+    static std::mutex mutex;
+    static std::map<std::pair<Lang, std::string>, std::string> made;    // its texts never move
+    const std::lock_guard lock(mutex);
+    std::string& text = made[{gLang, en}];
+    if (text.empty()) {
+        std::string key = en;
+        key[key.find('_')] = '&';
+        const char* found = Find(key.c_str());
+        text = found ? found : en;
+        if (found) std::replace(text.begin(), text.end(), '&', '_');
+    }
+    return text.c_str();
+}
 
 std::string Replace(std::string text, const std::string& value) {
     const size_t at = text.find('%');
@@ -29,7 +97,17 @@ std::string Replace(std::string text, const std::string& value) {
 
 std::string Gigabytes(uint64_t bytes) {     // by hand: the decimal point of printf follows the program's locale
     const uint64_t tenths = (bytes * 10 + (1 << 29)) >> 30;
-    return std::to_string(tenths / 10) + (gGerman ? "," : ".") + std::to_string(tenths % 10) + " GB";
+    return std::to_string(tenths / 10) + (gLang <= Lang::En || gLang >= Lang::Ja ? "." : ",") + std::to_string(tenths % 10) + " GB";
+}
+
+static const char* DateFormat() {
+    switch (gLang) {
+        case Lang::De: return "%d.%m.%Y, %H:%M";
+        case Lang::Fr: case Lang::Es: case Lang::It: return "%d/%m/%Y, %H:%M";
+        case Lang::Nl: return "%d-%m-%Y, %H:%M";
+        case Lang::Ja: case Lang::ZhHans: case Lang::ZhHant: return "%Y/%m/%d %H:%M";
+        default: return "%Y-%m-%d, %H:%M";
+    }
 }
 
 std::string Text(const sfs::path& path) {
@@ -237,7 +315,7 @@ static std::string TextOf(const sfs::path& file, const std::string& bytes) {
     for (uint32_t i = 0; i < slots; i++) used += bytes[24 + i] != 0;
     const std::tm t = port::saves::Local(port::saves::Seconds(written));
     char date[40];
-    std::strftime(date, sizeof(date), gGerman ? "%d.%m.%Y, %H:%M" : "%Y-%m-%d, %H:%M", &t);
+    std::strftime(date, sizeof(date), DateFormat(), &t);
     return std::string(date) + (used == 0 ? T(", leer", ", empty") : used == 1 ? T(", 1 Speicherplatz belegt", ", 1 slot used")
                                                    : Replace(T(", % Speicherplätze belegt", ", % slots used"), std::to_string(used)));
 }
@@ -384,6 +462,9 @@ Values QualityValues(int level) {
     Values out;
     for (const auto& l : kLevels) out[l.key] = std::to_string(l.level[level]);
     return out;
+}
+std::vector<const char*> QualityNames() {
+    return {T("Niedrig", "Low"), T("Original", "Original"), T("Hoch", "High"), T("Ultra", "Ultra"), T("Eigene", "Custom")};
 }
 const char* QualityTip(int level) {
     switch (level) {

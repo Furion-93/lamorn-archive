@@ -1,8 +1,8 @@
 // Frees the buffer of each element of an array, then the array. The loop runs over a byte offset (the
 // pointer form swaps x20/x21). Names are guesses.
+#include "memory/Alloc.h"
 #include "types.h"
-
-void Free(void* ptr);  // 0x7100002A38
+#include "util/AtOffset.h"
 
 struct BufferElem {
     u8 unk00[0x10];
@@ -22,7 +22,7 @@ void FreeArray(BufferArray* self) {
     BufferElem* data = self->mData;
     s64 bytes = self->mCount * (s64)sizeof(BufferElem);
     for (s64 off = 0; off != bytes; off += sizeof(BufferElem))
-        Free(((BufferElem*)((u8*)data + off))->mBuffer);
+        Free(AtOffset<BufferElem>(data, off)->mBuffer);
     Free(self->mData);
 }
 
@@ -36,14 +36,14 @@ struct BuffersAt10 {
     BufferAt10* mData;  // 0x08
 };
 
-void FreeArrayE406DC(BuffersAt10* self) __asm__("_Z15FreeArrayE406DCP17BufferArrayE406DC");  // 0x7100E406DC
+void FreeArray(BuffersAt10* self) __asm__("_Z15FreeArrayE406DCP17BufferArrayE406DC");  // 0x7100E406DC
 
 // 0x7100E406DC
-void FreeArrayE406DC(BuffersAt10* self) {
+void FreeArray(BuffersAt10* self) {
     BufferAt10* data = self->mData;
     s64 bytes = self->mCount * (s64)sizeof(BufferAt10);
     for (s64 off = 0; off != bytes; off += sizeof(BufferAt10))
-        Free(((BufferAt10*)((u8*)data + off))->mBuffer);
+        Free(AtOffset<BufferAt10>(data, off)->mBuffer);
     Free(self->mData);
 }
 
@@ -58,13 +58,13 @@ struct BuffersAt08 {
     BufferAt08* mData;  // 0x08
 };
 
-void FreeArrayE9F624(BuffersAt08* self) __asm__("_Z15FreeArrayE9F624P17BufferArrayE9F624");  // 0x7100E9F624
+void FreeArray(BuffersAt08* self) __asm__("_Z15FreeArrayE9F624P17BufferArrayE9F624");  // 0x7100E9F624
 
 // 0x7100E9F624
-void FreeArrayE9F624(BuffersAt08* self) {
+void FreeArray(BuffersAt08* self) {
     BufferAt08* data = self->mData;
     s64 bytes = self->mCount * (s64)sizeof(BufferAt08);
     for (s64 off = 0; off != bytes; off += sizeof(BufferAt08))
-        Free(((BufferAt08*)((u8*)data + off))->mBuffer);
+        Free(AtOffset<BufferAt08>(data, off)->mBuffer);
     Free(self->mData);
 }

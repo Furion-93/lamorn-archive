@@ -3,26 +3,19 @@
 // the up vector the yaw and pitch give. Returned in x8. Names are guesses.
 #include <arm_neon.h>
 
+#include "math/AngleTriple.h"
+#include "math/CMath.h"
+#include "math/MatrixMath.h"
+#include "math/Near.h"
 #include "math/Transform.h"
 #include "math/Vectors.h"
+#include "math/WrapTurn.h"
 
 extern const f32 kParallelEps __asm__("g_71013BEEAC");  // 1e-5
 extern const float32x4_t kUnitY __asm__("g_71013BE320");  // {0, 1, 0, 0}
 
-extern "C" f32 sinf(f32);
-extern "C" f32 cosf(f32);
-extern "C" f32 asinf(f32);
-extern "C" f32 acosf(f32);
-
-struct Angles {
-    f32 pitch, yaw, roll;
-
-    Angles() {}
-    Angles(const Angles& o) : pitch(o.pitch), yaw(o.yaw), roll(o.roll) {}
-};
-
 static inline AudioVec3 Forward(const Matrix34* m) {
-    AudioVec3 f = {m->m[0][2], m->m[1][2], m->m[2][2]};
+    AudioVec3 f = ForwardOf(*m);
     return vec::SafeNormalized(f);
 }
 
@@ -30,7 +23,7 @@ static inline f32 Yaw(const Matrix34* m) {
     AudioVec3 f = Forward(m);
     AudioVec3 up = {0.0f, 1.0f, 0.0f};
     f32 a = 0.0f;
-    if (!(__builtin_fabsf(__builtin_fabsf(vec::Dot(f, up)) - 1.0f) < kParallelEps)) {
+    if (!IsNear(__builtin_fabsf(vec::Dot(f, up)), 1.0f, kParallelEps)) {
         AudioVec3 flat = {f.x, 0.0f, f.z};
         AudioVec3 h = vec::SafeNormalized(flat);
         AudioVec3 fwd = {0.0f, 0.0f, 1.0f};
@@ -38,11 +31,7 @@ static inline f32 Yaw(const Matrix34* m) {
         a = acosf(vec::Min(vec::Max(-1.0f, vec::Dot(h, fwd)), 1.0f));
         if (side < 0.0f)
             a = -a;
-        a = vec::Min(vec::Max(kNegPi, a), kPi);
-        f32 q = (f32)(s32)(a * kInvTwoPi);
-        a = a - q * kTwoPi;
-        if (a < 0.0f)
-            a = a + kTwoPi;
+        a = WrapTurn(vec::Min(vec::Max(kNegPi, a), kPi));
     }
     return a;
 }
@@ -52,9 +41,6 @@ static inline f32 Pitch(const Matrix34* m) {
     f32 a = asinf(vec::Min(vec::Max(-1.0f, -f.y), 1.0f));
     return vec::Min(vec::Max(kNegHalfPi, a), kHalfPi);
 }
-
-Angles MatrixAngles(const Matrix34* m)
-    __asm__("_Z18MatrixAngles1F3140PK8Matrix34");
 
 // 0x71001F3140
 Angles MatrixAngles(const Matrix34* m) {

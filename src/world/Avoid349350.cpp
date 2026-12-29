@@ -1,18 +1,20 @@
-// The push away from another entity (kind 0xD8, not the owner's own target): none when it is excluded by
+// The push away from another active entity (not the owner's own target): none when it is excluded by
 // the navigator of the movement component (its access ids), farther than its size plus both radii or not accepted by
 // Fn_71001CBC40; else the flat direction from it scaled by how deep it is inside the band between the two
 // radii (a delegate may change them first), or the own forward when the direction can't be normalized.
 // Names are guesses.
+#include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "game/ParamDefault.h"
+#include "math/MatrixMath.h"
 #include "math/Types.h"
+#include "math/VectorMath.h"
 #include "util/FastMath.h"
 #include "world/Navigator.h"
 
 // Status M: equiv 97 %/98 % (--force 7100349628:0), 0 different; the s2 note at ParamSize2A1930 is a
 // leftover (it takes no floats; the original only keeps the zero result there).
-
-extern const u32 kParamDefault;    // 0x71013CE3C0
 
 struct Params;
 f32 GetTargetSize(EntityWorld* world, const Params* params,
@@ -38,10 +40,11 @@ struct Self {
     u32 mMovement;  // 0x94, handle
 };
 
-// a bound member function: object, function (or vtable offset when mAdj bit 0 is set), adjustment * 2
+// a bound member function: object, function (or vtable offset with kIsVirtual), adjustment * 2
 struct Delegate {
     u8* mObj;
     u64 mFn;
+    static constexpr s64 kIsVirtual = 1;  // of mAdj
     s64 mAdj;
     void* mExtra;
 };
@@ -57,12 +60,14 @@ Vec3 Avoid(Self* self, EntityWorld* world, EntityBase* other, const Matrix34* mt
                const Delegate* radii, f32 inner, f32 outer, f32 extra)
     __asm__("_Z11Avoid349350P10Self349350P11EntityWorldP10EntityBasePK15Matrix34_349350PK14Delegate349350fff");
 
-static inline bool IsSet(const Delegate* d) { return d->mObj || d->mFn || (d->mAdj & 1) || d->mExtra; }
+static inline bool IsSet(const Delegate* d) {
+    return d->mObj || d->mFn || (d->mAdj & Delegate::kIsVirtual) || d->mExtra;
+}
 
 static inline void ChangeRadii(const Delegate* d, EntityWorld* world, EntityBase* other, f32* inner, f32* outer) {
     u8* obj = d->mObj + (d->mAdj >> 1);
     u64 fn = d->mFn;
-    if (d->mAdj & 1)
+    if (d->mAdj & Delegate::kIsVirtual)
         fn = *(u64*)(*(u8**)obj + fn);
     ((RadiiFn)fn)(obj, world, other, inner, outer);
 }
@@ -86,13 +91,13 @@ static inline f32 Saturate(f32 t) {
 Vec3 Avoid(Self* self, EntityWorld* world, EntityBase* other, const Matrix34* mtx, const Delegate* radii,
                f32 inner, f32 outer, f32 extra) {
     const Vec3 none = {0.0f, 0.0f, 0.0f};
-    if ((other->mFlags & 0xF8) != 0xD8)
+    if (!IsActiveState(other->mFlags))
         return none;
     if (other->mHandle == *(self->mOwner ? &self->mOwner->mHandle : &kParamDefault))
         return none;
     const Matrix34& place = ((PlacedEntity*)other)->mPlace->mMatrix;
-    Vec3 pos = {mtx->m[0][3], mtx->m[1][3], mtx->m[2][3]};
-    Vec3 d = {place.m[0][3] - pos.x, place.m[1][3] - pos.y, place.m[2][3] - pos.z};
+    Vec3 pos = PositionOf(*mtx);
+    Vec3 d = PositionOf(place) - pos;
     f32 size = GetTargetSize(world, (const Params*)other, 0);
     f32 near = inner, far = outer;
     if (IsSet(radii))
@@ -100,21 +105,21 @@ Vec3 Avoid(Self* self, EntityWorld* world, EntityBase* other, const Matrix34* mt
     else if (IsExcluded(self, world, other))
         return none;
     f32 reach = size + (far + extra);
-    if (d.x * d.x + d.y * d.y + d.z * d.z > reach * reach)
+    if (Dot(d, d) > reach * reach)
         return none;
     if (!CanBeTarget(world, (const ParamSet*)other))
         return none;
 
     const f32* from = ((PlacedEntity*)other)->mPlace->mPos;
     Vec3 way = {mtx->m[0][3] - from[0], mtx->m[1][3] - from[1], mtx->m[2][3] - from[2]};
-    f32 length = FastSqrt(way.x * way.x + way.y * way.y + way.z * way.z);
+    f32 length = FastSqrt(Dot(way, way));
     f32 gap = length - extra - size;
     if (0.0f - gap >= 0.0f)
         gap = 0.0f;
     if (!(gap < far))
         return none;
     if (!IsFinite(way.x) || !IsFinite(way.y) || !IsFinite(way.z) ||
-        !(way.y * way.y + way.x * way.x + way.z * way.z >= kMinLengthSq))
+        !(LengthSquared(way) >= kMinLengthSq))
         return {mtx->m[0][2], 0.0f, mtx->m[2][2]};
     f32 weight = 1.0f - Saturate((gap - near) / (far - near));
     f32 inv = 1.0f / length;

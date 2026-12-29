@@ -1,6 +1,7 @@
 #pragma once
 // What a character is made from, and how it plays a clip. Names are guesses.
 #include "ui/CharacterRenderer.h"
+#include "util/Atomic.h"
 #include "util/NameHash.h"
 #include "util/String.h"
 
@@ -83,7 +84,7 @@ OptionalIndex FindClipByHash(const CharacterAsset* asset,
 [[gnu::always_inline]] static inline OptionalIndex FindClip(const AnimatedCharacter* character, const String& clip) {
     StringBuffer* buffer = clip.mBuffer;
     if (buffer)
-        __atomic_add_fetch(&buffer->refCount, 1, __ATOMIC_ACQ_REL);  // cold
+        AddCountAcqRel(&buffer->refCount);  // cold
     u32 hash = kFnvStart;
     const char* text = clip.mData;
 #pragma nounroll

@@ -1,12 +1,7 @@
 // Axis-aligned box around an upright cylinder (center, radius, height). Names are guesses.
+#include "graph/FloatNode.h"
 #include "math/Types.h"
-
-static inline Vec3 operator-(const Vec3& a, const Vec3& b) {
-    return {a.x - b.x, a.y - b.y, a.z - b.z};
-}
-static inline Vec3 operator+(const Vec3& a, const Vec3& b) {
-    return {a.x + b.x, a.y + b.y, a.z + b.z};
-}
+#include "math/VectorMath.h"
 
 struct Cylinder {
     u8 _00[0x08];

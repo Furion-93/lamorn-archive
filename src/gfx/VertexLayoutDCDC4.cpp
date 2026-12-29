@@ -4,6 +4,7 @@
 // a stream without attributes is read from in front of the array, as in the original.
 // Status M: REAL-EQUAL on hand-made states (tools/synth/VertexLayoutDCDC4.py, --real --no-step-in), 98 %
 // covered; 13 of 14 broken lines DIFFERENT (the 14th, the first grow size, is unreachable after the reserve).
+#include "memory/Alloc.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 
@@ -15,7 +16,8 @@ enum AttrType : u32 { kTwoComponents = 0x14, kThreeComponents = 0x15, kByMask = 
 struct VertexAttr {
     s32 mStream;   // 0x00
     u32 mType;     // 0x04
-    u8 mMask;      // 0x08, the components used, a bit for each
+    enum Components : u8 { kX = 1 << 0, kY = 1 << 1, kZ = 1 << 2, kW = 1 << 3, kXyzw = kX | kY | kZ | kW };
+    u8 mMask;      // 0x08, the components used
     u8 _09[3];
     u32 mKind;     // 0x0C, NumberKind
     s32 mFormat;   // 0x10
@@ -82,7 +84,6 @@ extern const s32 gFloatFormats[] __asm__("g_71013BE230");   // by component coun
 extern const s32 gIntFormats[] __asm__("g_71013BE2F0");     // by component count - 1
 extern const u32 gFormatSizes[] __asm__("g_71013C3BB0");    // 0x29 formats
 
-void* AllocTagged(size_t size, int flags, int unk, size_t align, const char* tag, const void* heap);
 void SortVertexAttrs(VertexAttr* first, VertexAttr* last) __asm__("_Z9InitDD410P8ObjDD410Phf");
 s32 OtherFormat(u32 type, u8 mask) __asm__("Fn_71000DD794");
 void Grow(HeapArray<StreamDesc>* vec, s64 capacity) __asm__("Fn_71000DD808");
@@ -94,7 +95,7 @@ template <class T, class N>
 [[gnu::always_inline]] inline void Reserve(HeapArray<T>* vec, N capacity) {
     if ((u32)vec->mCapacity >= (u32)capacity)
         return;
-    T* data = (T*)AllocTagged(capacity * sizeof(T), 2, 1, 8, "NA(0)", "uint8");
+    T* data = (T*)AllocArray(capacity * sizeof(T));
     for (s32 i = 0; i < vec->mCount; i++)
         data[i] = vec->mData[i];
     HeapFree(vec->mData);
@@ -113,18 +114,18 @@ template <class T>
 // `formats`: by the number of components - 1; `one`, `two`, `three`: the same ones for the types that go by the mask
 [[gnu::always_inline]] inline s32 GetFormat(const VertexAttr* attr, const s32* formats, s32 one, s32 two, s32 three) {
     u32 last = 3;
-    if (attr->mMask != 0xF) {
+    if (attr->mMask != VertexAttr::kXyzw) {
         if (attr->mType == kTwoComponents) {
             last = 1;
         } else if (attr->mType == kThreeComponents) {
             last = 2;
         } else if (attr->mType == kByMask) {
-            s32 format = (attr->mMask & 1) ? one : -1;
-            if (attr->mMask & 2)
+            s32 format = (attr->mMask & VertexAttr::kX) ? one : -1;
+            if (attr->mMask & VertexAttr::kY)
                 format = two;
-            if (attr->mMask & 4)
+            if (attr->mMask & VertexAttr::kZ)
                 format = three;
-            if (!(attr->mMask & 8))
+            if (!(attr->mMask & VertexAttr::kW))
                 return format;
         }
     }

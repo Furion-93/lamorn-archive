@@ -18,8 +18,8 @@ OptU32 FindValue(s32 key) __asm__("_Z15FindValueD5C310i");
 
 // 0x7100D5C310
 OptU32 FindValue(s32 key) {  // hot
-    const KeyValueTable82F558& table = GetKeyValueTable82F558();
-    for (const KeyValue82F558* p = table.mData, *end = p + table.mCount; p != end; ++p) {
+    const KeyValueTable& table = GetKeyValueTable();
+    for (const KeyValue* p = table.mData, *end = p + table.mCount; p != end; ++p) {
         if (p->mKey == key)
             return OptU32(p->mValue);  // warm 100
     }

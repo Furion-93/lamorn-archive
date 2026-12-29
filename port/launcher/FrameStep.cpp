@@ -13,6 +13,7 @@
 
 void mp4x_follow_resolution();     // Resolution.cpp
 extern "C" int mp4x_scene_steps(double* since);  // SkipScenes.cpp
+extern "C" float mp4x_bossrush_pace();            // BossRush.cpp: 1, or slower for a moment
 
 #define GAME __attribute__((sysv_abi))
 
@@ -38,7 +39,7 @@ static void TakeStep(float step) {
 }
 
 // seconds for the time bank. noinline: its cleanup code must stay out of the sysv_abi function (GCC 13, docs/claude/port.md)
-[[gnu::noinline]] static float MakeUp(float step) {
+[[gnu::noinline]] static float MakeUp(float step, bool slowly) {
     using Clock = std::chrono::steady_clock;
     static const int mode = [] { const char* s = std::getenv("MP4X_SCENESYNC"); return s ? std::atoi(s) : 1; }();
     static SceneClock scene;
@@ -49,7 +50,7 @@ static void TakeStep(float step) {
     last = now, paused += pause;
     double since;
     const int steps = mp4x_scene_steps(&since);
-    const float more = scene.Next(steps, took, since, step);
+    const float more = scene.Next(slowly ? 0 : steps, took, since, step);  // slow motion is not made up
     if (mode == 2 && steps && took > 0.05) port::Log("scene: an image took %.0f ms, the scene is %.0f ms behind", took * 1000, scene.Behind() * 1000);
     return mode ? more : 0;
 }
@@ -57,7 +58,7 @@ static void TakeStep(float step) {
 // at the start of GameSystem::Update, so that the length stays the same within one image
 extern "C" GAME float mp4x_take_frame_step() {
     mp4x_follow_resolution();
-    const float step = port::GameStep();
+    const float pace = mp4x_bossrush_pace(), step = port::GameStep() * pace;
     TakeStep(step);
-    return MakeUp(step);
+    return MakeUp(step, pace < 1);
 }

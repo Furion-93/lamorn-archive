@@ -1,6 +1,7 @@
 // The last factor of a damage: some entities take more or less of it, depending on an id of the running game (its
 // difficulty, a guess). Names are guesses.
 #include "game/ComponentTypes.h"
+#include "game/EntityFlags.h"
 #include "game/ProcessedDamage.h"
 #include "ui/ComponentLinks.h"
 
@@ -34,7 +35,7 @@ f32 GetExtraFactor(StateContext* ctx, const EntityInfo* entity, const DamageResp
 f32 GetExtraFactor(StateContext* ctx, const EntityInfo* entity, const DamageResponses* responses) {
     EntityWorld* world = (EntityWorld*)ctx;
     u32 handle = *GetDamageState(ctx)->mCharacters.GetCurrent();
-    bool isSpecial = entity->flags8C & 0x180;
+    bool isSpecial = entity->flags8C & (kEntityIsPlayer | kEntityUnk100);
     auto* character = (const MarkedCharacter*)FindTypedEntityOnce(world, handle, MarkedCharacter::kType);
     const u32* wanted = character ? &character->mProps->mMarks : &kNoCharacterMarks;
     auto* marks = (const EntityMarks*)FindTypedEntityOnce(world, FindSiblingOfClass(entity, EntityMarks::kType),
@@ -43,7 +44,7 @@ f32 GetExtraFactor(StateContext* ctx, const EntityInfo* entity, const DamageResp
     const DamageResponseProps* props = responses->mProps;
     if (!(*wanted & bits) && !isSpecial && !props->mAlwaysUseFactors)
         return 1.0f;
-    u32 id = (*(const GameSettingsOwner**)((u8*)ctx + 0x10))->mSettings->mCurrentId.mId;
+    u32 id = ((const GameSettingsOwner*)world->mShared)->mSettings->mCurrentId.mId;
 #pragma nounroll
     for (s64 i = 0; i != props->mNumFactors; i++) {
         if (props->mFactors[i].mId.mId == id)

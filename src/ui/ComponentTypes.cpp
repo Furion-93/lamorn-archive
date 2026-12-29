@@ -24,10 +24,10 @@ public:
     u32 GetClassType() const;  // 0x710133CCD4
 };
 u32 CAreaCompletionCounterComponent::GetType() const {
-    return 0x95BE0480;
+    return kTypeAreaCompletionCounter;
 }
 u32 CAreaCompletionCounterComponent::GetClassType() const {
-    return 0x95BE0480;
+    return kTypeAreaCompletionCounter;
 }
 
 class CAudioEqEffectComponent {
@@ -36,10 +36,10 @@ public:
     u32 GetClassType() const;  // 0x7100FB87DC
 };
 u32 CAudioEqEffectComponent::GetType() const {
-    return 0x655C5175;
+    return kTypeAudioEqEffect;
 }
 u32 CAudioEqEffectComponent::GetClassType() const {
-    return 0x655C5175;
+    return kTypeAudioEqEffect;
 }
 
 class CBoolToFloatComponent {
@@ -48,10 +48,10 @@ public:
     u32 GetClassType() const;  // 0x7100F19338
 };
 u32 CBoolToFloatComponent::GetType() const {
-    return 0xDE3024E9;
+    return kTypeBoolToFloat;
 }
 u32 CBoolToFloatComponent::GetClassType() const {
-    return 0xDE3024E9;
+    return kTypeBoolToFloat;
 }
 
 class CControlParamRefComponent {
@@ -59,7 +59,7 @@ public:
     u32 GetType() const;       // 0x7100F5A358
 };
 u32 CControlParamRefComponent::GetType() const {
-    return 0x0E33F78B;
+    return kTypeControlParamRef;
 }
 
 class CControlParamSetterComponent {
@@ -68,10 +68,10 @@ public:
     u32 GetClassType() const;  // 0x7100F2AB28
 };
 u32 CControlParamSetterComponent::GetType() const {
-    return 0x40F9629D;
+    return kTypeControlParamSetter;
 }
 u32 CControlParamSetterComponent::GetClassType() const {
-    return 0x40F9629D;
+    return kTypeControlParamSetter;
 }
 
 class CEmptyGroupComponent {
@@ -104,10 +104,10 @@ public:
     u32 GetClassType() const;  // 0x7100F2B144
 };
 u32 CEnumToFloatComponent::GetType() const {
-    return 0x69504ACB;
+    return kTypeEnumToFloat;
 }
 u32 CEnumToFloatComponent::GetClassType() const {
-    return 0x69504ACB;
+    return kTypeEnumToFloat;
 }
 
 class CFloatCurveRemapComponent {
@@ -116,10 +116,10 @@ public:
     u32 GetClassType() const;  // 0x7100F441A8
 };
 u32 CFloatCurveRemapComponent::GetType() const {
-    return 0xECFFB88F;
+    return kTypeFloatCurveRemap;
 }
 u32 CFloatCurveRemapComponent::GetClassType() const {
-    return 0xECFFB88F;
+    return kTypeFloatCurveRemap;
 }
 
 class CGraphicsSettingsComponent {
@@ -128,10 +128,10 @@ public:
     u32 GetClassType() const;  // 0x7100F05C40
 };
 u32 CGraphicsSettingsComponent::GetType() const {
-    return 0x3C79664B;
+    return kTypeGraphicsSettings;
 }
 u32 CGraphicsSettingsComponent::GetClassType() const {
-    return 0x3C79664B;
+    return kTypeGraphicsSettings;
 }
 
 class CInputActionListenerComponent {
@@ -140,10 +140,10 @@ public:
     u32 GetClassType() const;  // 0x7100FC967C
 };
 u32 CInputActionListenerComponent::GetType() const {
-    return 0xD616EE8B;
+    return kTypeInputActionListener;
 }
 u32 CInputActionListenerComponent::GetClassType() const {
-    return 0xD616EE8B;
+    return kTypeInputActionListener;
 }
 
 class CInputBindingComponent {
@@ -151,7 +151,7 @@ public:
     u32 GetType() const;       // 0x7100F59658
 };
 u32 CInputBindingComponent::GetType() const {
-    return 0xECDCE2E3;
+    return kTypeInputBinding;
 }
 
 class CInputBindingSetComponent {
@@ -171,7 +171,7 @@ public:
     u32 GetType() const;       // 0x7100F5A668
 };
 u32 CInputGraphCurveComponent::GetType() const {
-    return 0x94147BD8;
+    return kTypeInputGraphCurve;
 }
 
 class CInputGraphNode1AComponent {
@@ -179,7 +179,7 @@ public:
     u32 GetType() const;       // 0x7100F58E0C
 };
 u32 CInputGraphNode1AComponent::GetType() const {
-    return 0x571F8FD2;
+    return kTypeInputGraphNode1A;
 }
 
 class CInputGraphNode1BComponent {
@@ -187,7 +187,7 @@ public:
     u32 GetType() const;       // 0x7100F59948
 };
 u32 CInputGraphNode1BComponent::GetType() const {
-    return 0xDB4AB61D;
+    return kTypeInputGraphNode1B;
 }
 
 class CInputGraphNode2AComponent {
@@ -195,7 +195,7 @@ public:
     u32 GetType() const;       // 0x7100F58AA4
 };
 u32 CInputGraphNode2AComponent::GetType() const {
-    return 0xEE0426D8;
+    return kTypeInputGraphNode2A;
 }
 
 class CInputGraphNode2BComponent {
@@ -203,7 +203,7 @@ public:
     u32 GetType() const;       // 0x7100F59D8C
 };
 u32 CInputGraphNode2BComponent::GetType() const {
-    return 0x81EC3BB6;
+    return kTypeInputGraphNode2B;
 }
 
 class CInputGraphNode2CComponent {
@@ -211,7 +211,7 @@ public:
     u32 GetType() const;       // 0x7100F57AA4
 };
 u32 CInputGraphNode2CComponent::GetType() const {
-    return 0x66AD5099;
+    return kTypeInputGraphNode2C;
 }
 
 class CInputGraphNode2DComponent {
@@ -219,7 +219,7 @@ public:
     u32 GetType() const;       // 0x7100F57D0C
 };
 u32 CInputGraphNode2DComponent::GetType() const {
-    return 0xAC392770;
+    return kTypeInputGraphNode2D;
 }
 
 class CInputGraphParamCurveComponent {
@@ -228,10 +228,10 @@ public:
     u32 GetClassType() const;  // 0x7100F12298
 };
 u32 CInputGraphParamCurveComponent::GetType() const {
-    return 0x4CF60332;
+    return kTypeInputGraphParamCurve;
 }
 u32 CInputGraphParamCurveComponent::GetClassType() const {
-    return 0x9042A665;
+    return kInputGraphNodeClass;
 }
 
 class CInputGraphSourceComponent {
@@ -239,7 +239,7 @@ public:
     u32 GetType() const;       // 0x7100F5A0F4
 };
 u32 CInputGraphSourceComponent::GetType() const {
-    return 0x65823457;
+    return kTypeInputGraphSource;
 }
 
 class CInputGraphTweakBoolComponent {
@@ -247,7 +247,7 @@ public:
     u32 GetType() const;       // 0x7100F57F08
 };
 u32 CInputGraphTweakBoolComponent::GetType() const {
-    return 0xDAEE1AAD;
+    return kTypeInputGraphTweakBool;
 }
 
 class CInputGraphTweakDebugComponent {
@@ -255,7 +255,7 @@ public:
     u32 GetType() const;       // 0x7100F587CC
 };
 u32 CInputGraphTweakDebugComponent::GetType() const {
-    return 0x8B123910;
+    return kTypeInputGraphTweakDebug;
 }
 
 class CInputGraphTweakGrappleComponent {
@@ -263,7 +263,7 @@ public:
     u32 GetType() const;       // 0x7100F584D4
 };
 u32 CInputGraphTweakGrappleComponent::GetType() const {
-    return 0xAB505EAB;
+    return kTypeInputGraphTweakGrapple;
 }
 
 class CInputGraphTweakIntComponent {
@@ -271,7 +271,7 @@ public:
     u32 GetType() const;       // 0x7100F581A8
 };
 u32 CInputGraphTweakIntComponent::GetType() const {
-    return 0xCC5AE725;
+    return kTypeInputGraphTweakInt;
 }
 
 class CIntCounterLinkComponent {
@@ -279,7 +279,7 @@ public:
     u32 GetType() const;       // 0x7100F9D0A4
 };
 u32 CIntCounterLinkComponent::GetType() const {
-    return 0x47E7EE64;
+    return kTypeIntCounterLink;
 }
 
 class CLayoutListComponent {
@@ -300,10 +300,10 @@ public:
     u32 GetClassType() const;  // 0x71010057A8
 };
 u32 CMenuItemVariantComponent::GetType() const {
-    return 0x455285E2;
+    return kTypeMenuItemVariant;
 }
 u32 CMenuItemVariantComponent::GetClassType() const {
-    return 0x455285E2;
+    return kTypeMenuItemVariant;
 }
 
 class CMoviePlayerComponent {
@@ -324,10 +324,10 @@ public:
     u32 GetClassType() const;  // 0x7100F2D1F0
 };
 u32 COptionComponent::GetType() const {
-    return 0xA190EAA2;
+    return kTypeOption;
 }
 u32 COptionComponent::GetClassType() const {
-    return 0xA190EAA2;
+    return kTypeOption;
 }
 
 class CRandomTriggerComponent {
@@ -336,10 +336,10 @@ public:
     u32 GetClassType() const;  // 0x7101005F78
 };
 u32 CRandomTriggerComponent::GetType() const {
-    return 0x65E2349B;
+    return kTypeRandomTrigger;
 }
 u32 CRandomTriggerComponent::GetClassType() const {
-    return 0x65E2349B;
+    return kTypeRandomTrigger;
 }
 
 class CRowLogicComponent {
@@ -356,10 +356,10 @@ public:
     u32 GetClassType() const;  // 0x7100F45C60
 };
 u32 CRumbleFilePlayerComponent::GetType() const {
-    return 0x12D9053F;
+    return kTypeRumbleFilePlayer;
 }
 u32 CRumbleFilePlayerComponent::GetClassType() const {
-    return 0x12D9053F;
+    return kTypeRumbleFilePlayer;
 }
 
 class CRumblePlayerComponent {
@@ -380,10 +380,10 @@ public:
     u32 GetClassType() const;  // 0x710102A2E0
 };
 u32 CSceneReadyTriggerComponent::GetType() const {
-    return 0x00C80DDC;
+    return kTypeSceneReadyTrigger;
 }
 u32 CSceneReadyTriggerComponent::GetClassType() const {
-    return 0x00C80DDC;
+    return kTypeSceneReadyTrigger;
 }
 
 class CSliderBarComponent {
@@ -403,7 +403,7 @@ public:
     u32 GetType() const;       // 0x7100F99834
 };
 u32 CSliderBarLinkComponent::GetType() const {
-    return 0xE493532F;
+    return kTypeSliderBarLink;
 }
 
 class CSoundEmitterComponent {
@@ -424,10 +424,10 @@ public:
     u32 GetClassType() const;  // 0x7100EFB064
 };
 u32 CSoundEmitterConfigComponent::GetType() const {
-    return 0xEEA718B9;
+    return kTypeSoundEmitterConfig;
 }
 u32 CSoundEmitterConfigComponent::GetClassType() const {
-    return 0xEEA718B9;
+    return kTypeSoundEmitterConfig;
 }
 
 class CSpriteComponent {
@@ -460,10 +460,10 @@ public:
     u32 GetClassType() const;  // 0x7100FDAFDC
 };
 u32 CSystemStateWatcher::GetType() const {
-    return 0xEA6D58E8;
+    return kTypeSystemStateWatcher;
 }
 u32 CSystemStateWatcher::GetClassType() const {
-    return 0xEA6D58E8;
+    return kTypeSystemStateWatcher;
 }
 
 class CTabSwitchActionsComponent {
@@ -487,7 +487,7 @@ u32 CTextComponent::GetType() const {
     return kTypeText;
 }
 u32 CTextComponent::GetClassType() const {
-    return 0x47F1169B;
+    return kTextClass;
 }
 
 class CTimelinePlayerComponent {
@@ -495,7 +495,7 @@ public:
     u32 GetType() const;       // 0x7100F9D7DC
 };
 u32 CTimelinePlayerComponent::GetType() const {
-    return 0xCC8F9FF2;
+    return kTypeTimelinePlayer;
 }
 
 class CTimerCompanionComponent {
@@ -503,7 +503,7 @@ public:
     u32 GetType() const;       // 0x7100F9EF90
 };
 u32 CTimerCompanionComponent::GetType() const {
-    return 0x2582C855;
+    return kTypeTimerCompanion;
 }
 
 class CUserAccountSelectorComponent {
@@ -512,8 +512,8 @@ public:
     u32 GetClassType() const;  // 0x7100F53F2C
 };
 u32 CUserAccountSelectorComponent::GetType() const {
-    return 0x2376DE64;
+    return kTypeUserAccountSelector;
 }
 u32 CUserAccountSelectorComponent::GetClassType() const {
-    return 0x2376DE64;
+    return kTypeUserAccountSelector;
 }

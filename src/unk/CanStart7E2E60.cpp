@@ -1,6 +1,7 @@
 // Whether an object may start: not while the flag at 0x2E5 is set; with no target (handle 0x140 and the
 // id at 0x2D0 both empty) also not while another handle (0x134) is set or the timer (0x144) is below
 // its limit (0x148); then every registered condition delegate must agree. Names are guesses.
+#include "game/EntityHandle.h"
 #include "util/DefaultId20.h"
 
 class Cond;
@@ -34,7 +35,7 @@ bool CanStart(Object* self, void* a, void* b) __asm__("fn_71007E2E60");
 [[gnu::cold]] bool CanStart(Object* self, void* a, void* b) {  // hot 1000000
     if (self->mBlocked)
         return false;
-    if (self->mTarget == 0xFFFFFFFF && self->mTargetId == kDefaultId20.w[0]) {
+    if (self->mTarget == kNullHandle && self->mTargetId == kDefaultId20.w[0]) {
         if (self->mOther != 0xFFFFFFFF)
             return false;
         if (!(self->mTime >= self->mMinTime))

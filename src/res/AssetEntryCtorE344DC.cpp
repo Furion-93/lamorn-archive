@@ -4,7 +4,7 @@
 // Status M: equiv EQUAL (100 %); the item copy loop and the float stores are laid out differently.
 #include "game/AssetRef.h"
 
-extern ENGINE_API const void* const gAssetEntryVt53DBCC[];  // GOT entry 0x7101823BD8
+extern ENGINE_API const void* const vt_AssetRequest[] __asm__("gAssetEntryVt53DBCC");  // GOT entry 0x7101823BD8
 
 struct Item {
     u32 v[4];
@@ -30,7 +30,7 @@ struct AssetEntryE344DC {
 // 0x7100E344DC
 AssetEntryE344DC::AssetEntryE344DC(void* unused, const AssetRef& ref, const ItemList* items, f32 a,
                                    f32 b, f32 c, f32 d, f32 e, f32 f, f32 g, f32 h, f32 i, f32 j, f32 k)
-    : mVtbl(&gAssetEntryVt53DBCC[2]), mRef(ref), mValues{a, b, c, d, e, f, g, h, i, j, k} {
+    : mVtbl(&vt_AssetRequest[2]), mRef(ref), mValues{a, b, c, d, e, f, g, h, i, j, k} {
     mCount = items->mCount;
     for (s32 n = 0; n < mCount; n++)
         mItems[n] = items->mItems[n];

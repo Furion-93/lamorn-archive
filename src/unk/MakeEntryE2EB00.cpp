@@ -1,12 +1,10 @@
 // Builds a shared entry in place at `out`: reads a shared object from `source` through a property
 // reader set up for 4-byte values (Fn_710052983C), wraps it in an Entry07EE30 and turns that into the
 // result (Fn_710017FBD0). Names are guesses.
+#include "unk/Entry07EE30.h"
 #include "util/Heap.h"
+#include "util/PlacementNew.h"
 #include "util/SharedPtr.h"
-
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
 
 // a buffer that frees its pointer when it owns it
 struct Buf {
@@ -28,15 +26,6 @@ struct Reader {
     u32 mSize;   // 0x20
     u8 mMode;    // 0x24
     u32 mCount;  // 0x28
-};
-
-struct Entry07EE30 {
-    TSharedPtr<void> mPtr;  // 0x00
-    s32 mIndex;             // 0x10, -1
-    u32 mA;                 // 0x14
-    u32 mB;                 // 0x18
-
-    Entry07EE30(const TSharedPtr<void>& p, u32 a, u32 b);  // 0x710007EE30
 };
 
 void InitReader(Reader* self, u32 a, u64 b, u64 c, u32 size, Buf* buf)

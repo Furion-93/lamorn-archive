@@ -4,28 +4,12 @@
 // 256-bit mask. Names are guesses.
 #include <arm_neon.h>
 
+#include "audio/AudioSlot.h"
 #include "math/Constants.h"
 #include "types.h"
-
-extern "C" void* memcpy(void* dst, const void* src, size_t n);
-
-struct AudioUnk50DF0;
-using SoundStates = AudioUnk50DF0;  // audio/AudioSlot.h
-
-// 1 / x through the NEON estimate (frecpe + two Newton steps)
-static inline f32 FastRecip(f32 x) {
-    float32x2_t v = vset_lane_f32(x, vdup_n_f32(1.0f), 0);
-    float32x2_t e = vrecpe_f32(v);
-    e = vmul_f32(e, vrecps_f32(e, v));
-    e = vmul_f32(e, vrecps_f32(e, v));
-    return vget_lane_f32(e, 0);
-}
-static inline f32 Min(f32 a, f32 b) {
-    return a - b >= 0.0f ? b : a;
-}
-static inline f32 Max(f32 a, f32 b) {
-    return a - b >= 0.0f ? a : b;
-}
+#include "math/MinMax.h"
+#include "util/CString.h"
+#include "util/FastMath.h"
 
 struct ChannelMask {
     u32 mBits[8];

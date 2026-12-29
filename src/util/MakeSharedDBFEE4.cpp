@@ -1,4 +1,5 @@
 // make_shared of a small tagged object (vtable, a tag, one byte copied from self). Names are guesses.
+#include "memory/Alloc.h"
 #include "shapes/MakeSharedValue.h"
 
 // the object with its control block in front
@@ -15,7 +16,7 @@ extern u8 kNullResource[] __asm__("g_7101825338");
 
 template <u32 Tag, u8* Vtable, u8* ObjectVtable>
 [[gnu::always_inline]] inline ShapeShared MakeSharedTagged(const u8* value) {
-    TaggedBlock* block = (TaggedBlock*)operator new(sizeof(TaggedBlock), "NA(0)", nullptr);
+    TaggedBlock* block = AllocFor<TaggedBlock>();
     block->mRefCount = 1;
     block->mTag = Tag;
     block->mVtable = Vtable;
@@ -39,32 +40,32 @@ ShapeShared MakeSharedTaggedDBFEE4(const u8* self) {  // hot
     return MakeSharedTagged<'DOLM', kVtable, kObjectVtable>(self);
 }
 
-extern u8 kVtable7C5A44[] __asm__("g_7101822550");        // 0x7101822550
-extern u8 kObjectVtable7C5A44[] __asm__("g_7101822580");  // 0x7101822580
+extern u8 kChcfBlockVtable[] __asm__("g_7101822550");  // 0x7101822550
+extern u8 kChcfVtable[] __asm__("g_7101822580");  // 0x7101822580
 
 ShapeShared MakeSharedTagged7C5A44(const u8* self) __asm__("Fn_71007C5A44");  // 0x71007C5A44
 
 // 0x71007C5A44
 ShapeShared MakeSharedTagged7C5A44(const u8* self) {  // hot
-    return MakeSharedTagged<'FCHC', kVtable7C5A44, kObjectVtable7C5A44>(self);
+    return MakeSharedTagged<'FCHC', kChcfBlockVtable, kChcfVtable>(self);
 }
 
-extern u8 kVtable9ED470[] __asm__("g_7101785CF8");        // 0x7101785CF8
-extern u8 kObjectVtable9ED470[] __asm__("g_7101785D28");  // 0x7101785D28
+extern u8 kSlodBlockVtable[] __asm__("g_7101785CF8");  // 0x7101785CF8
+extern u8 kSlodVtable[] __asm__("g_7101785D28");  // 0x7101785D28
 
 ShapeShared MakeSharedTagged9ED470(const u8* self) __asm__("Fn_71009ED470");  // 0x71009ED470
 
 // 0x71009ED470
 ShapeShared MakeSharedTagged9ED470(const u8* self) {  // hot
-    return MakeSharedTagged<'DOLS', kVtable9ED470, kObjectVtable9ED470>(self);
+    return MakeSharedTagged<'DOLS', kSlodBlockVtable, kSlodVtable>(self);
 }
 
-extern u8 kVtableE7F310[] __asm__("g_71017B7400");        // 0x71017B7400
-extern u8 kObjectVtableE7F310[] __asm__("g_71017B7430");  // 0x71017B7430
+extern u8 kTopjBlockVtable[] __asm__("g_71017B7400");  // 0x71017B7400
+extern u8 kTopjVtable[] __asm__("g_71017B7430");  // 0x71017B7430
 
 ShapeShared MakeSharedTaggedE7F310(const u8* self) __asm__("Fn_7100E7F310");  // 0x7100E7F310
 
 // 0x7100E7F310
 ShapeShared MakeSharedTaggedE7F310(const u8* self) {  // hot
-    return MakeSharedTagged<'JPOT', kVtableE7F310, kObjectVtableE7F310>(self);
+    return MakeSharedTagged<'JPOT', kTopjBlockVtable, kTopjVtable>(self);
 }

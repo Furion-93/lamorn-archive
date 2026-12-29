@@ -7,11 +7,11 @@
 #include "util/HeapArray.h"
 
 template <typename T>
-struct PodArray547A6C : HeapArray<T> {};
+struct RareReserveArray : HeapArray<T> {};
 
 template <typename T>
-[[gnu::always_inline]] inline void GrowPodArray547A6C(PodArray547A6C<T>* a, u64 count) {
-    T* data = (T*)operator new[](count * sizeof(T), "NA(0)", nullptr);  // cold
+[[gnu::always_inline]] inline void GrowRareReserveArray(RareReserveArray<T>* a, u64 count) {
+    T* data = (T*)HeapAllocArray(count * sizeof(T));  // cold
     T* src = a->mData;  // cold
     if (a->mCount != 0) {  // cold
         T* dst = data;  // cold

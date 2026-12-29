@@ -1,14 +1,11 @@
 // The script function GunChargeLoop: while the player holds a charged shot the arm shakes. With the control beam the
 // gun tells the others when the charging starts and when it ends. Only that name is the original's.
+#include "game/ParamDefault.h"
 #include "ui/SendStateFrom.h"
 #include "world/GunArm.h"
 
-extern const u32 kParamDefault;  // 0x71013CE3C0, no handle
-
 extern StateId gStateControlBeamCharging __asm__("g_71019E99B8");  // 0x71019E99B8
 extern StateId gStateControlBeamReleased __asm__("g_71019E99BC");  // 0x71019E99BC
-
-void SendStateFrom(CEntityComponent* self, StateId state, StateContext* ctx, SenderInfo* sender);  // 0x710050B0E0
 
 // AnimateLoop, but called and not jumped to
 void AnimateLoopAndReturn(void* animator, EntityWorld* world, u32 message, void* arg, s32 slot, f32 value)

@@ -2,6 +2,7 @@
 // More small leaf functions found by next.py. Names are guesses.
 #include "math/Types.h"
 #include "ui/Component.h"
+#include "util/CString.h"
 
 // --- 0x71008B0480: whether either of two handles is set
 struct Handles {
@@ -57,19 +58,19 @@ struct Init8FEDC8 {
 Init8FEDC8::Init8FEDC8(u32 value) : mZero{}, mValue(value) {}
 
 // --- 0x7100A1D22C: a cell of a grid of 2 x 16-byte cells per row (after 8 bytes)
-struct Cell1D22C {
+struct GridCell {
     u8 data[0x10];
 };
 
 struct Grid1D22C {
     u64 _00;
-    Cell1D22C mCells[1][2];  // 0x08
+    GridCell mCells[1][2];  // 0x08
 
-    Cell1D22C* At(s8 col, s32 row);  // 0x7100A1D22C
+    GridCell* At(s8 col, s32 row);  // 0x7100A1D22C
 };
 
 // 0x7100A1D22C
-Cell1D22C* Grid1D22C::At(s8 col, s32 row) {
+GridCell* Grid1D22C::At(s8 col, s32 row) {
     return &mCells[row][col];
 }
 
@@ -151,8 +152,6 @@ u32 TableValue(s8 index) {
 }
 
 // --- 0x7100DA23B4: copy the 0x28-byte body (after 8 bytes) into another object
-extern "C" void* memcpy(void* dst, const void* src, size_t n);
-
 struct Body {
     u64 _00;
     u8 mBody[0x28];  // 0x08

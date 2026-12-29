@@ -1,21 +1,15 @@
 // Sets a 2-bit mode on an object behind a handle, unless the controller's current
 // item reports a busy state. Names are guesses.
 #include "game/EntityWorld.h"
+#include "util/VirtualSlots.h"
 
 struct State {
     u8 _00[0x70];
     bool mBusy;  // 0x70
 };
 
-struct Item {
-    struct VTable {
-        u8 _000[0x188];
-        State* (*mGetState)(Item* self);  // 0x188
-    };
-
-    State* GetState() { return mVtable->mGetState(this); }
-
-    const VTable* mVtable;  // 0x00
+struct Item : VirtualSlots<49> {
+    virtual State* GetState();  // +0x188
 };
 
 struct ItemSlot {

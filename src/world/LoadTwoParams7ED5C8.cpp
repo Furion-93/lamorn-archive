@@ -21,9 +21,9 @@ bool LoadTwoParams(TwoParams* p, EntityWorld* world) {
     (void)owner->GetTypeId();
     const ParamSet* params = owner->mParams;
     p->mFirst = params->GetSel(kTypeNavigation);
-    bool ok = p->mFirst != 0xFFFFFFFF;
+    bool ok = p->mFirst != kNullHandle;
     p->mSecond = params->GetSel(0x46085B39);
-    if (p->mSecond == 0xFFFFFFFF)
+    if (p->mSecond == kNullHandle)
         ok = false;
     return ok;
 }

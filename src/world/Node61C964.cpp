@@ -4,25 +4,9 @@
 // Names are guesses.
 #include "types.h"
 #include "util/SharedHandle.h"
+#include "world/NodeDesc.h"
 
-extern u8 vt_71017BDA60[] __asm__("g_71017BDA60");
-extern u8 vt_71017C9970[] __asm__("g_71017C9970");
-
-struct Owned {
-    bool mOwned;  // 0x00
-    u8 _01[7];
-    void* mPtr;   // 0x08
-};
-
-struct Desc {
-    u8 _00[0x18];
-    u32 mId;            // 0x18
-    u8 _1C[0x3C - 0x1C];
-    bool mFlag;         // 0x3C
-    u8 _3D[3];
-    Owned mOwnerA;  // 0x40
-    Owned mOwnerB;  // 0x50
-};
+extern u8 kVtable62FC6E51[] __asm__("g_71017C9970");
 
 struct Info {
     u8 _00[0x38];
@@ -60,7 +44,7 @@ void InitNode(Node* self, Desc* desc) __asm__("Fn_710061C964");
 
 // 0x710061C964
 void InitNode(Node* self, Desc* desc) {  // hot
-    self->mVtable = vt_71017BDA60;
+    self->mVtable = kComponentBaseVtable;
     self->mOwnerA.mOwned = desc->mOwnerA.mOwned;
     self->mOwnerA.mPtr = desc->mOwnerA.mPtr;
     desc->mOwnerA.mOwned = false;
@@ -75,7 +59,7 @@ void InitNode(Node* self, Desc* desc) {  // hot
     self->mUnk38 = 0;
     self->mUnk3C = 0;
     self->mUnk40 = 0;
-    self->mVtable = vt_71017C9970;
+    self->mVtable = kVtable62FC6E51;
     self->mUnk58 = 0;
     self->mUnk60 = 0;
     self->mChildTail = self->mChildHead;

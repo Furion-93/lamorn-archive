@@ -1,6 +1,7 @@
 // Length of a vector divided by a scale: the full 3D length when asked to, when the owner's flag at
 // +0xA0 is set or for kinds 0, 2 and 5, otherwise the length in the XZ plane. Names are guesses.
 #include "math/Types.h"
+#include "math/VectorMath.h"
 #include "util/FastMath.h"
 
 struct Owner {
@@ -19,7 +20,7 @@ f32 Owner::ScaledLength(s32 kind, const Vec3* v, bool full, f32 scale) const {  
     if (full || mFull || kind == 5 ||
         kind == 0 ||  // cold
         kind == 2)  // cold
-        sq = v->y * v->y + v->x * v->x + v->z * v->z;
+        sq = LengthSquared(*v);
     else
         sq = v->z * v->z + v->x * v->x;  // cold
     return FastSqrt(sq) / scale;

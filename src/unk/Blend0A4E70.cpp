@@ -9,7 +9,6 @@ struct Pairs {
 
 void Merge(Pairs* a, const Pairs* b, s32 mode) __asm__("_Z11Merge0A4E70P11Pairs0A4E70PKS_i");  // 0x71000A4E70
 
-// m: the original branches to the ret of the accumulate path instead of a ret after the copy.
 // 0x71000A4E70
 void Merge(Pairs* a, const Pairs* b, s32 mode) {  // hot
     if (mode == 3) {
@@ -38,6 +37,7 @@ void Merge(Pairs* a, const Pairs* b, s32 mode) {  // hot
             a->mValue1 = b->mValue1;  // cold
         }
     } else if (mode == 0) {  // cold
+        asm volatile("" : : : "memory");  // cold
         a->mWeight0 = b->mWeight0;  // cold
         a->mValue0 = b->mValue0;  // cold
         a->mWeight1 = b->mWeight1;  // cold

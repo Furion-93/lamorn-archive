@@ -10,7 +10,7 @@
 #include "game/Component.h"
 
 [[gnu::always_inline]] inline void ComponentDtorBody(Component* self) {
-    self->vtable = G_71017BDA60;
+    self->vtable = kComponentBaseVtable;
     if (self->second.owned) {
         if (ComponentOwnedObject* obj = self->second.ptr)  // warm 50
             delete obj;  // warm 50

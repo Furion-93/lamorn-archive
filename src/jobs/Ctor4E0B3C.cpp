@@ -4,11 +4,9 @@
 #include "game/AssetRef.h"
 #include "SpinLockWarm.h"
 #include "jobs/Job.h"
+#include "memory/Alloc.h"
+#include "util/PlacementNew.h"
 #include "util/SharedPtr.h"
-
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
 
 struct Key {
     u64 mLo;
@@ -54,8 +52,8 @@ extern u8 kJobVtable[] __asm__("g_71017B8540");  // the job's vtable
 // the base-object constructor, as the derived job's constructor calls it
 void ConstructJobBase(JobBase* job, int queue, int unk1, int unk2) __asm__("_ZN7JobBaseC2Eiii");
 
-void Ctor4E0B3C(JobRecord* self, const u32* id, const Key* key, const OptAssetRef* asset, u64 a4,
-                u64 owner, u64 a6, u64 a7, u64 a8, u64 a9, u64 a10, const TSharedPtr<void>* refA,
+void Ctor(JobRecord* self, const u32* id, const Key* key, const OptAssetRef* asset, u64 unk30,
+                u64 owner, u64 unk40, u64 unk48, u64 unk50, u64 unk58, u64 unk60, const TSharedPtr<void>* refA,
                 const TSharedPtr<void>* refB) __asm__("fn_71004E0B3C");
 
 // M: from the shared-null handle's spin locks on, the blocks and the registers differ (the original keeps
@@ -63,8 +61,8 @@ void Ctor4E0B3C(JobRecord* self, const u32* id, const Key* key, const OptAssetRe
 // (tools/synth/Ctor4E0B3C.py, stack arguments included): REAL-EQUAL, 83 % / 84 % covered; a broken owner store,
 // stack argument store, weak increment and weak release test are each caught.
 // 0x71004E0B3C
-void Ctor4E0B3C(JobRecord* self, const u32* id, const Key* key, const OptAssetRef* asset, u64 a4,
-                u64 owner, u64 a6, u64 a7, u64 a8, u64 a9, u64 a10, const TSharedPtr<void>* refA,
+void Ctor(JobRecord* self, const u32* id, const Key* key, const OptAssetRef* asset, u64 unk30,
+                u64 owner, u64 unk40, u64 unk48, u64 unk50, u64 unk58, u64 unk60, const TSharedPtr<void>* refA,
                 const TSharedPtr<void>* refB) {  // hot
     self->mUnk00 = 0;
     self->mId = *id;
@@ -72,13 +70,13 @@ void Ctor4E0B3C(JobRecord* self, const u32* id, const Key* key, const OptAssetRe
     self->mAsset.mEngaged = asset->mEngaged;
     if (asset->mEngaged)
         new (&self->mAsset.mRef) AssetRef(asset->mRef);
-    self->mArgs[0] = a4;
+    self->mArgs[0] = unk30;
     self->mArgs[1] = owner;
-    self->mArgs[2] = a6;
-    self->mArgs[3] = a7;
-    self->mArgs[4] = a8;
-    self->mArgs[5] = a9;
-    self->mArgs[6] = a10;
+    self->mArgs[2] = unk40;
+    self->mArgs[3] = unk48;
+    self->mArgs[4] = unk50;
+    self->mArgs[5] = unk58;
+    self->mArgs[6] = unk60;
     new (&self->mRefA) TSharedPtr<void>(*refA);
     new (&self->mRefB) TSharedPtr<void>(*refB);
     self->mUnk88 = 0;
@@ -86,7 +84,7 @@ void Ctor4E0B3C(JobRecord* self, const u32* id, const Key* key, const OptAssetRe
     self->mUnk98 = 0;
 
     // the job and its control block in one allocation
-    JobBlock* block = (JobBlock*)operator new(sizeof(JobBlock), "NA(0)", nullptr);
+    JobBlock* block = AllocFor<JobBlock>();
     block->mHasJob = false;
     block->mVtable = kControlVtable;
     block->mLock.mSpinCount = 0x20;

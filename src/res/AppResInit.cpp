@@ -1,31 +1,28 @@
 // Constructors of the objects AppResources::AppResources creates (see res/AppResources.h).
 #include "memory/Alloc.h"
 #include "res/AppResources.h"
-
-extern "C" void* memset(void* dst, int value, size_t count);
-
-inline void* operator new(size_t, void* where) noexcept {
-    return where;
-}
+#include "util/CString.h"
+#include "util/PlacementNew.h"
 
 // --- AppResUnk00 ---
 
 extern u8 gAppResUnk00VTable[];  // 0x71017B22A8
 [[gnu::noinline]] AppResUnk00Unk08 MakeAppResUnk00Unk08() __asm__("Fn_7100935728");
-void InitAppResUnk00Unk18(void* member) __asm__("Fn_71009356F0");           // 0x71009356F0
+void InitAppResUnk00Unk18(void* member) __asm__("Fn_71009356F0");  // 0x71009356F0
 void AttachAppResUnk00Unk08(void* object, void* handle) __asm__("Fn_71009356B8");  // 0x71009356B8
 struct Obj935818;
-void Init935818(Obj935818* self, u64 a1);                                    // 0x7100935818, the handle of a new object
+void Init(Obj935818* self, u64 handle)
+    __asm__("_Z10Init935818P9Obj935818m");  // 0x7100935818, the handle of a new object
 void ConstructAppResUnk00Obj(void* obj) __asm__("Fn_7100935924");
 void SetupAppResUnk00Obj(void* obj) __asm__("Fn_710093588C");
 
 // 0x7100935728
 AppResUnk00Unk08 MakeAppResUnk00Unk08() {
-    void* obj = operator new(0x200, "NA(0)", nullptr);
+    void* obj = HeapAlloc(0x200);
     ConstructAppResUnk00Obj(obj);
     SetupAppResUnk00Obj(obj);
     AppResUnk00Unk08 handle;
-    Init935818((Obj935818*)&handle, (u64)obj);
+    Init((Obj935818*)&handle, (u64)obj);
     return handle;
 }
 
@@ -51,9 +48,9 @@ AppResUnk00UnkB0& AppResUnk00UnkB0::Assign(const SharedHandle& handle) {
 
 // --- AppResUnk18 ---
 
-void InitAppResUnk18A(void* self, int n) __asm__("Fn_71009A53EC");   // 0x71009A53EC
-void InitAppResUnk18B(void* self, int n) __asm__("Fn_71009A5640");   // 0x71009A5640
-void InitAppResUnk18C(void* self, int n) __asm__("Fn_71009A55A0");   // 0x71009A55A0
+void InitAppResUnk18A(void* self, int n) __asm__("Fn_71009A53EC");  // 0x71009A53EC
+void InitAppResUnk18B(void* self, int n) __asm__("Fn_71009A5640");  // 0x71009A5640
+void InitAppResUnk18C(void* self, int n) __asm__("Fn_71009A55A0");  // 0x71009A55A0
 
 // 0x71009A5360
 __attribute__((no_builtin("memset"))) AppResUnk18::AppResUnk18() {

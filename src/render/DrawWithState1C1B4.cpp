@@ -14,28 +14,28 @@ struct ModelDrawable {
 };
 
 void DrawUnk608(ModelDrawable* self, RenderDrawContext* ctx, DrawSetup* setup, DrawView* view,
-                void* a4) __asm__("Fn_7100023324");  // 0x7100023324
-void DrawModelInMode(void* model, RenderDrawContext* ctx, DrawSetup* setup, void* a4,
+                void* options) __asm__("Fn_7100023324");  // 0x7100023324
+void DrawModelInMode(void* model, RenderDrawContext* ctx, DrawSetup* setup, void* options,
                      u32 mode) __asm__("Fn_710005B810");  // 0x710005B810
-void DrawModel(void* model, RenderDrawContext* ctx, DrawSetup* setup, void* a4)
+void DrawModel(void* model, RenderDrawContext* ctx, DrawSetup* setup, void* options)
     __asm__("Fn_710001C460");  // 0x710001C460
-void DrawModelWithSlot(void* model, RenderDrawContext* ctx, DrawSetup* setup, u32 a3, u8 slot,
-                       void* a5) __asm__("Fn_7100201830");  // 0x7100201830
+void DrawModelWithSlot(void* model, RenderDrawContext* ctx, DrawSetup* setup, u32 unk, u8 slot,
+                       DrawParams* params) __asm__("Fn_7100201830");  // 0x7100201830
 
-void DrawModelDrawable(ModelDrawable* self, RenderDrawContext* ctx, DrawSetup* setup, DrawView* view, void* a4)
+void DrawModelDrawable(ModelDrawable* self, RenderDrawContext* ctx, DrawSetup* setup, DrawView* view, void* options)
     __asm__("_Z18DrawWithState1C1B4P9Self1C1B4P17RenderDrawContextPvP9View1C1B4S3_");
 
 // M: equiv EQUAL (100 % in 75 inputs); 158 differences: the original keeps a2 in x20 and spills the
 // address of ctx->current instead
 // 0x710001C1B4
 [[gnu::cold]] void DrawModelDrawable(ModelDrawable* self, RenderDrawContext* ctx, DrawSetup* setup, DrawView* view,
-                                     void* a4) {
+                                     void* options) {
     if (self->mUnk608) {
-        DrawUnk608(self, ctx, setup, view, a4);  // cold
+        DrawUnk608(self, ctx, setup, view, options);  // cold
         return;  // cold
     }
     if (self->mUsesMode5) {
-        DrawModelInMode(self->mModel, ctx, setup, a4, 5);  // cold
+        DrawModelInMode(self->mModel, ctx, setup, options, 5);  // cold
         return;  // cold
     }
     if (self->mIsAddition && view->mPass != 2) {
@@ -53,5 +53,5 @@ void DrawModelDrawable(ModelDrawable* self, RenderDrawContext* ctx, DrawSetup* s
         saved.Restore();
         return;
     }
-    DrawModel(self->mModel, ctx, setup, a4);
+    DrawModel(self->mModel, ctx, setup, options);
 }

@@ -112,10 +112,10 @@ struct IdRefs6E79F8 {
     alignas(8) bool mFlagE;         // 0xE0
 };
 
-void InitIdRefs6E79F8(IdRefs6E79F8* p);  // 0x71006E79F8
+void InitIdRefs(IdRefs6E79F8* p) __asm__("_Z16InitIdRefs6E79F8P12IdRefs6E79F8");  // 0x71006E79F8
 
 // 0x71006E79F8
-void InitIdRefs6E79F8(IdRefs6E79F8* p) {
+void InitIdRefs(IdRefs6E79F8* p) {
     p->mIdA = kDefaultId20;
     p->mIdB = kDefaultId20;
     p->mUnk28 = 0;

@@ -3,11 +3,12 @@
 // guesses.
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "math/Near.h"
 #include "math/Types.h"
 
 void ResetMotionVectors(void* state) __asm__("_ZN11MotionState12ResetVectorsEv");  // 0x7100269DB0
 
-static const f32 kEps = 1.1920929e-7f;  // FLT_EPSILON
+static const f32 kEps = kFloatEpsilon;  // FLT_EPSILON
 
 struct MotionRecord {
     u32 mHandle;   // 0x00
@@ -45,8 +46,7 @@ void MotionOwner::ResetTargetMotion(EntityWorld* world) {
         __builtin_memset(&rec->mVecA, 0, sizeof(Vec3));                                   // warm 955
         rec->mChanged |= 0x40;                                                                 // warm 955
     }
-    if (!(__builtin_fabsf(rec->mVecB.x) < kEps) || !(__builtin_fabsf(rec->mVecB.y) < kEps) ||
-        !(__builtin_fabsf(rec->mVecB.z) < kEps)) {
+    if (!IsSmall(rec->mVecB, kEps)) {
         __builtin_memset(&rec->mVecB, 0, sizeof(Vec3));  // warm 5
         rec->mChanged |= 0x80;                                // warm 5
     }

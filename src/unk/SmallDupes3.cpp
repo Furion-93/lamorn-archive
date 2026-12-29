@@ -2,13 +2,10 @@
 #include "types.h"
 #include "util/DefaultId20.h"
 #include "util/Opaque.h"
+#include "util/VirtualSlots.h"
 
 // --- 0x7101083D7C: calls virtual +0x20 on every set object of a {key, object} array
-struct ResettableD7C {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
+struct ResettableD7C : VirtualSlots<4> {
     virtual void Reset();  // 0x20
 };
 struct ItemD7C {
@@ -56,9 +53,9 @@ struct Source {
     u8 mA8;                      // 0xA8
 };
 
-void Notify069860(Source* self) __asm__("Fn_7100069860");
+void Notify(Source* self) __asm__("Fn_7100069860");
 // 0x7100069860
-void Notify069860(Source* self) {  // hot
+void Notify(Source* self) {  // hot
     Listener* l = self->mListener;
     if (!l)
         return;  // cold
@@ -85,16 +82,16 @@ Object::Object() {
 
 // --- 0x71012C9FAC: sets the value at +0xBDC by mode: 2 -> -1, 0 -> 1 when the state at +0xBCC is 1,
 // else 0; other modes leave it
-struct ObjC9FAC {
+struct StateValueOwner {
     u8 unk00[0xBCC];
     s32 mState;  // 0xBCC
     u8 unkBD0[0xC];
     s32 mValue;  // 0xBDC
 };
 
-void SetByMode(ObjC9FAC* self, void* unused, s32 mode) __asm__("Fn_71012C9FAC");
+void SetByMode(StateValueOwner* self, void* unused, s32 mode) __asm__("Fn_71012C9FAC");
 // 0x71012C9FAC
-void SetByMode(ObjC9FAC* self, void* unused, s32 mode) {
+void SetByMode(StateValueOwner* self, void* unused, s32 mode) {
     switch (mode) {
     case 0:
         if (self->mState == 1)

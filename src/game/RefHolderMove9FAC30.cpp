@@ -3,8 +3,8 @@
 // keeps an empty keyed reference. Names are guesses.
 #include "util/RefCounted.h"
 
-extern u8 G_7101782CA8[] __asm__("g_7101782CA8");
-extern ENGINE_API const void* const gRefHolderBaseVt9FAC30[];  // GOT entry 0x7101822F10
+extern u8 kRefHolderVtable[] __asm__("g_7101782CA8");
+extern ENGINE_API const void* const kRefHolderBaseVtable[] __asm__("gRefHolderBaseVt9FAC30");  // GOT entry 0x7101822F10
 
 struct RefHolder {
     const void* mVtbl;
@@ -18,9 +18,9 @@ void MoveRefHolder(RefHolder* self, RefHolder* o)
 
 // 0x71009FAC30
 void MoveRefHolder(RefHolder* self, RefHolder* o) {
-    self->mVtbl = &gRefHolderBaseVt9FAC30[2];
+    self->mVtbl = &kRefHolderBaseVtable[2];
     u64 id = o->mId;
-    self->mVtbl = G_7101782CA8;
+    self->mVtbl = kRefHolderVtable;
     self->mId = id;
     self->mKey = o->mKey;
     self->mObj = o->mObj;

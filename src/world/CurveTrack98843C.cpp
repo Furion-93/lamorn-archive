@@ -5,10 +5,10 @@
 // 0x7100FF0B78): REAL-EQUAL, 92 % / 92 % in 48 states; a broken time update, step loop and blend flag are caught.
 #include <arm_neon.h>
 
+#include "game/ComponentState.h"
+#include "math/CurveValue.h"
 #include "util/Bytes.h"
 #include "world/SplineSpawner.h"
-
-f32 EvaluateCurveAt(const void* curve, f32 x, const void* unk);  // 0x7100018B48
 
 void ActivateTargets(BlendTargetList* list, EntityWorld* world, void* sender, bool isActive)
     __asm__("_ZN16ActiveList43F5189SetActiveEP17ActiveWorld43F518Pvb");  // 0x710043F518
@@ -54,7 +54,7 @@ void UpdateSplineSpawner(SplineSpawner* self, EntityWorld* world, f32 dt) __asm_
 
 // 0x710098843C
 void UpdateSplineSpawner(SplineSpawner* self, EntityWorld* world, f32 dt) {
-    if ((self->mFlags & 0xF8) != 0xD8)
+    if (!IsActiveState(self->mFlags))
         return;
     const SplineSpawnerProps* props = self->mProps;
     if (!props->mUsesCallersTime)

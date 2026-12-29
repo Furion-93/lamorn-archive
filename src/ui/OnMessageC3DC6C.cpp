@@ -6,8 +6,7 @@
 // 96 %; synth states (tools/synth/HandleValueMessage.py, --real) REAL-EQUAL 91 %; breaks caught (wrong state,
 // wrong case, flag set on another value).
 #include "ui/Component.h"
-
-inline void* operator new(size_t, void* where) noexcept { return where; }
+#include "util/PlacementNew.h"
 
 struct ValueMessage {
     u8 _00[8];

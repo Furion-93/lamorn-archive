@@ -1,9 +1,9 @@
 // Arrays and pairs of {u64 key, RefCounted* ref}: free an array, assign a pair. Names are guesses.
+#include "memory/Alloc.h"
+#include "util/Atomic.h"
 #include "util/RefCounted.h"
 #include "util/Heap.h"
 #include "util/RefPairs.h"
-
-void Free(void* ptr);  // 0x7100002A38
 
 struct KeyRef : KeyedRef {};
 
@@ -20,7 +20,7 @@ void FreeKeyRefArray(KeyRefArray* a) {  // hot
     if (a->mCount != 0) {
 #pragma nounroll
         for (KeyRef *it = data, *end = data + a->mCount; it != end; ++it) {
-            if (__atomic_sub_fetch(&it->mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+            if (DropCount(&it->mRef->mRefCount) <= 0)
                 it->mRef->Destroy();
         }
         data = a->mData;
@@ -33,7 +33,7 @@ KeyRef* AssignKeyRef(KeyRef* self, const KeyRef* other);  // 0x7100801664 (8 exa
 // 0x7100801664
 KeyRef* AssignKeyRef(KeyRef* self, const KeyRef* other) {  // hot
     if (self->mKey != other->mKey) {
-        if (__atomic_sub_fetch(&self->mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&self->mRef->mRefCount) <= 0)
             self->mRef->Destroy();
         self->mKey = other->mKey;
         self->mRef = other->mRef;
@@ -49,7 +49,7 @@ KeyRef* MoveAssignKeyRef(KeyRef* self, KeyRef* other);  // 0x7100361874 (7 exact
 // 0x7100361874
 [[gnu::cold]] KeyRef* MoveAssignKeyRef(KeyRef* self, KeyRef* other) {  // hot 10000
     if (self->mKey != other->mKey) {
-        if (__atomic_sub_fetch(&self->mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&self->mRef->mRefCount) <= 0)
             self->mRef->Destroy();  // warm 300
         self->mKey = other->mKey;
         self->mRef = other->mRef;
@@ -66,7 +66,7 @@ KeyRef* MoveAssignKeyRef44BAE4(KeyRef* self, KeyRef* other);  // 0x710044BAE4 (3
 // 0x710044BAE4
 KeyRef* MoveAssignKeyRef44BAE4(KeyRef* self, KeyRef* other) {  // hot
     if (self->mKey != other->mKey) {
-        if (__atomic_sub_fetch(&self->mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&self->mRef->mRefCount) <= 0)
             self->mRef->Destroy();
         self->mKey = other->mKey;
         self->mRef = other->mRef;
@@ -92,7 +92,7 @@ void ReleaseInlineKeyRefs(InlineKeyRefs* a) {  // hot
 #pragma nounroll
     for (s64 i = 0; i < a->mCount; i++) {
         RefCounted** slot = &items[i].mRef;
-        if (__atomic_sub_fetch(&(*slot)->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&(*slot)->mRefCount) <= 0)
             (*slot)->Destroy();  // cold
     }
 }
@@ -130,7 +130,7 @@ struct KeyRefRecord {
 // 0x710028AC3C
 [[gnu::cold]] KeyRefRecord& KeyRefRecord::operator=(const KeyRefRecord& o) {  // hot 10000
     if (mRef.mKey != o.mRef.mKey) {
-        if (__atomic_sub_fetch(&mRef.mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&mRef.mRef->mRefCount) <= 0)
             mRef.mRef->Destroy();  // warm 300
         mRef.mKey = o.mRef.mKey;
         mRef.mRef = o.mRef.mRef;
@@ -150,7 +150,7 @@ void FreeKeyRefArrayHeap(KeyRefArray* a) {  // hot
     if (a->mCount != 0) {
 #pragma nounroll
         for (KeyRef *it = data, *end = data + a->mCount; it != end; ++it) {
-            if (__atomic_sub_fetch(&it->mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+            if (DropCount(&it->mRef->mRefCount) <= 0)
                 it->mRef->Destroy();
         }
         data = a->mData;
@@ -182,14 +182,14 @@ struct KeyRefSet {
 #pragma nounroll
     for (s64 i = 0; i < mInlineCount; i++) {  // warm 300
         RefCounted** slot = &items[i].mRef;  // warm 300
-        if (__atomic_sub_fetch(&(*slot)->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // warm 300
+        if (DropCount(&(*slot)->mRefCount) <= 0)  // warm 300
             (*slot)->Destroy();  // cold
     }
     mInlineCount = 0;
     if (mHeapCount != 0) {
 #pragma nounroll
         for (KeyRef *it = mHeap, *end = mHeap + mHeapCount; it != end; ++it) {
-            if (__atomic_sub_fetch(&it->mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+            if (DropCount(&it->mRef->mRefCount) <= 0)
                 it->mRef->Destroy();  // cold
         }
     }

@@ -2,9 +2,6 @@
 // guesses.
 #include "util/RefCounted.h"
 
-// the same object, addressed directly (lld relaxed the GOT load in the original)
-extern RefCounted gNullResourceDirect __asm__("gNullResource");
-
 struct HandleTarget {
     virtual void V00();
     virtual void V08();

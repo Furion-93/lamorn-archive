@@ -1,4 +1,5 @@
 // A line between two points (physics/Raycast.h).
+#include "math/VectorMath.h"
 #include "physics/Raycast.h"
 
 // 0x71001E1950
@@ -11,5 +12,5 @@ void Segment::SetEnds(const AudioVec3* start, const AudioVec3* end) {
     if (CanNormalize(delta))
         dir = NormalizedInline(delta);
     mDir = dir;
-    mLength = FastSqrt(mDelta.y * mDelta.y + mDelta.x * mDelta.x + mDelta.z * mDelta.z);
+    mLength = FastSqrt(LengthSquared(mDelta));
 }

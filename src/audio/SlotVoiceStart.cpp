@@ -13,13 +13,13 @@ u32 StartEngineSound(AudioEngine* engine, const TSharedPtr<SoundSource>& source,
 u32 StartSoundOf(SlotVoice::Owner* item, bool flag, f32 unk) {
     AudioEngine* engine = gAudioEngine;
     if (!engine)
-        return 0xFFFFFFFF;  // cold
+        return Sound::kNoSound;  // cold
     bool shared = flag & (item->mSharedLimit.mPtr != nullptr);
     if (!shared) {
         s32* counter = item->mCounter;
         if (counter && counter[0] != 0 && counter[1] >= counter[0]) {
-            if (!(item->mFlags & 1))
-                return 0xFFFFFFFF;
+            if (!(item->mFlags & SlotVoice::Owner::kReplacesOldest))
+                return Sound::kNoSound;
             // steal the voice of this sound that has played the longest
             s32 count = gAudioSlotTable.mCount;
             if (count != 0) {
@@ -30,7 +30,7 @@ u32 StartSoundOf(SlotVoice::Owner* item, bool flag, f32 unk) {
 #pragma nounroll
                         for (SlotVoice* v : slot->mVoiceVec) {
                             SlotVoiceData* voice = static_cast<SlotVoiceData*>(v);
-                            if (voice->mOwner == item && voice->mState != 3 && voice->mTime > best) {
+                            if (voice->mOwner == item && voice->mState != SlotVoice::kRelease && voice->mTime > best) {
                                 best = voice->mTime;
                                 oldest = voice;
                             }
@@ -44,15 +44,15 @@ u32 StartSoundOf(SlotVoice::Owner* item, bool flag, f32 unk) {
     }
     AudioPlayerList* players = gAudioPlayers;
     if (!players)
-        return 0xFFFFFFFF;  // cold
+        return Sound::kNoSound;  // cold
     u32 sound;
     {
         TSharedPtr<SoundSource> source = GetPlayerSource(players, &item->mRes);
-        sound = source.mPtr ? StartEngineSound(engine, source, flag, unk) : 0xFFFFFFFF;
+        sound = source.mPtr ? StartEngineSound(engine, source, flag, unk) : Sound::kNoSound;
     }
-    if (sound == 0xFFFFFFFF)
+    if (sound == Sound::kNoSound)
         return sound;
-    Sound* s = &engine->mSounds[sound & 0xFFFF];
+    Sound* s = &engine->mSounds[Sound::IndexOf(sound)];
     if (s->mHandle != sound || !shared)
         return sound;
     s->mLimit = item->mSharedLimit;  // warm

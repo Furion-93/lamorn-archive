@@ -2,15 +2,19 @@
 // Starting an audio slot for a queued request (UpdateAudioStreams, src/audio/AudioListArray.cpp): range
 // and chance checks, a free slot id from the slot free list, then the slot's parameters from the
 // request. Names are guesses.
+#include "audio/AudioDefaults.h"
 #include "audio/AudioSlot.h"
+#include "audio/AudioStreamId.h"
 #include "audio/AudioVec.h"
+#include "math/IsFinite.h"
 #include "res/AppResources.h"
+#include "util/Atomic.h"
+#include "util/CString.h"
 #include "util/Heap.h"
 #include "util/Random.h"
 
-extern "C" void* memcpy(void* dst, const void* src, size_t n);
-
-extern const f32 kIdentity34[12];   // 0x71013C0168
+// whether a stream gets a flag
+enum : u8 { kAsOwner = 0, kOn = 1, kOff = 2 };
 
 // the listener (0x7101832FD8)
 struct AudioListenerState {
@@ -18,7 +22,6 @@ struct AudioListenerState {
     f32 mTransform[12];      // 0x14, 3x4, position in column 3
 };
 extern AudioListenerState gAudioListener;  // 0x7101832FD8
-extern u8 gAudioListenerReady;             // 0x7101850DD9
 extern u32 gAudioStreamSeed;               // 0x7101850CA0
 
 // the ids of the audio slots: a generation per slot and a free list (0x7E ends it)
@@ -37,13 +40,6 @@ struct AudioStreamName {
 };
 extern AudioStreamName gAudioStreamName;  // 0x7101850DA0
 
-// a sound id, returned in memory
-struct AudioStreamId {
-    AudioStreamId() {}
-    AudioStreamId(const AudioStreamId& other);
-    u32 mId;
-};
-
 // what a request asks for (0xA0 bytes, then the parameter array)
 struct AudioStreamParams {
     u64 mKey[2];        // 0x00, zero: the owner's
@@ -54,8 +50,8 @@ struct AudioStreamParams {
     f32 mStartOffset;   // 0x18, seconds, negative: the sound's
     u8 mFlags1C;        // 0x1C
     u8 mOutputMode;     // 0x1D
-    u8 mMode1E;         // 0x1E
-    u8 mMode1F;         // 0x1F
+    u8 mAudible;        // 0x1E
+    u8 mTracks;         // 0x1F
     u32 mSeed;          // 0x20
     u8 mHasSeed;        // 0x24
     u8 unk25[3];
@@ -116,14 +112,6 @@ void SetSlotSource(AudioSlot* slot, StreamSource* source);                      
 
 AudioStreamId StartAudioStream(StreamSource* source, AudioStreamParams* params);  // 0x710005D700
 
-[[gnu::always_inline]] static inline bool IsFinite34(const f32* m) {
-    for (s32 i = 0; i < 12; i++) {
-        if (!IsFinite(m[i]))
-            return false;
-    }
-    return true;
-}
-
 // one step of the random numbers that choose the items
 static inline u32 NextRandom(u32 seed) {
     return StepRandom(seed);
@@ -133,10 +121,11 @@ static inline u32 NextRandom(u32 seed) {
 // for no such check
 [[gnu::always_inline]] static inline bool IsOutOfRange(const StreamOwner* owner, const AudioStreamParams* p,
                                                        s32 layers) {
-    if (!(p->mFlags & 4) || p->mOutputMode || owner->mOutputMode || owner->mName.mLength != 0 || (owner->mFlags & 3))
+    if (!(p->mFlags & AudioSlot::kRanged) || p->mOutputMode || owner->mOutputMode || owner->mName.mLength != 0 ||
+        (owner->mFlags & AudioSlot::Owner::kAnyDistance))
         return false;
     const f32* m = kIdentity34;
-    if (gAudioListenerReady == 1 && IsFinite34(gAudioListener.mTransform))
+    if (gAudioListenerReady == 1 && IsFiniteMatrix(gAudioListener.mTransform))
         m = gAudioListener.mTransform;
     f32 dx = p->mTransform[3] - m[3];
     f32 dy = p->mTransform[7] - m[7];
@@ -152,15 +141,14 @@ static inline u32 NextRandom(u32 seed) {
     return range * range < dx * dx + dy * dy + dz * dz;
 }
 
-static constexpr u32 kNoSlot = 0xFFFFFFFF;
-
 // 0x710005D700: the id of the started slot, -1 when none was started
 AudioStreamId StartAudioStream(StreamSource* source, AudioStreamParams* p) {
+    using Owner = AudioSlot::Owner;
     AudioStreamId result;
     StreamOwner* owner = source->mOwner;
     s32 layers = owner->mLayerCount;
     if (layers == 0) {
-        result.mId = kNoSlot;
+        result.mId = AudioSlot::kNoSlot;
         return result;
     }
     u32 seed = p->mSeed;
@@ -169,31 +157,32 @@ AudioStreamId StartAudioStream(StreamSource* source, AudioStreamParams* p) {
         gAudioStreamSeed = NextRandom(seed);
     }
     if (IsOutOfRange(owner, p, layers)) {
-        result.mId = kNoSlot;
+        result.mId = AudioSlot::kNoSlot;
         return result;
     }
     f32 chance = 1.0f;
-    if (!(p->mFlags & 0x400)) {
+    if (!(p->mFlags & AudioSlot::kAlwaysPlays)) {
         seed = NextRandom(seed);
         chance = RandomUnit(seed);
     }
     if (!(chance <= owner->mLayers[layers - 1].mWeight)) {
-        result.mId = kNoSlot;
+        result.mId = AudioSlot::kNoSlot;
         return result;
     }
     // the owner's limit of playing slots: take the oldest one over, if allowed
     s32* counter = owner->mCounter;
     if (counter && counter[0] != 0 && counter[0] <= counter[1]) {
-        AudioSlot* oldest = owner->mFlags & 0x40 ? FindOldestSlot(owner->mSourceKey) : nullptr;  // cold
+        bool replaces = owner->mFlags & Owner::kReplacesOldest;                          // cold
+        AudioSlot* oldest = replaces ? FindOldestSlot(owner->mSourceKey) : nullptr;  // cold
         if (!oldest) {  // cold
-            result.mId = kNoSlot;  // cold
+            result.mId = AudioSlot::kNoSlot;  // cold
             return result;  // cold
         }
         FinishSlot(oldest);  // cold
     }
     u16 index = gAudioSlotIds.mFree;
     if (index == 0x7E) {
-        result.mId = kNoSlot;
+        result.mId = AudioSlot::kNoSlot;
         return result;
     }
     u8 channel = owner->mChannel;
@@ -204,16 +193,16 @@ AudioStreamId StartAudioStream(StreamSource* source, AudioStreamParams* p) {
     u32 generation = gAudioSlotIds.mGeneration[index] + 1;
     gAudioSlotIds.mGeneration[index] = generation & 0x1FFFFFF;
     result.mId = index | generation << 7;
-    if (result.mId == kNoSlot)
+    if (result.mId == AudioSlot::kNoSlot)
         return result;
     {
         alignas(8) u8 storage[sizeof(AudioSlot)];
         AudioSlot* tmp = (AudioSlot*)storage;
         ConstructAudioSlot(tmp, &result, channel);
-        MoveAudioSlot(&gAudioSlots[result.mId & 0x7F], tmp);
+        MoveAudioSlot(&gAudioSlots[AudioSlot::IndexOf(result.mId)], tmp);
         tmp->Reset();
     }
-    if (result.mId == kNoSlot)
+    if (result.mId == AudioSlot::kNoSlot)
         return result;
     // remember the owner's name
     if (owner->mName.mLength != 0) {
@@ -221,7 +210,7 @@ AudioStreamId StartAudioStream(StreamSource* source, AudioStreamParams* p) {
         StringBuffer* buffer = owner->mName.mBuffer;
         if (!gAudioStreamName.mName.mBuffer || gAudioStreamName.mName.mBuffer != buffer) {
             if (StringBuffer* old = gAudioStreamName.mName.mBuffer) {
-                if (__atomic_sub_fetch(&old->refCount, 1, __ATOMIC_SEQ_CST) == 0)
+                if (DropCount(&old->refCount) == 0)
                     HeapFree(gAudioStreamName.mName.mBuffer);
                 buffer = owner->mName.mBuffer;
             }
@@ -229,17 +218,17 @@ AudioStreamId StartAudioStream(StreamSource* source, AudioStreamParams* p) {
             gAudioStreamName.mName.mBuffer = buffer;
             gAudioStreamName.mName.mLength = owner->mName.mLength;
             if (buffer)
-                __atomic_add_fetch(&buffer->refCount, 1, __ATOMIC_SEQ_CST);
+                AddCount(&buffer->refCount);
         } else {
             gAudioStreamName.mName.mData = owner->mName.mData;
             gAudioStreamName.mName.mLength = owner->mName.mLength;
         }
         gAudioStreamName.mSourceKey[0] = o->mSourceKey[0];
         gAudioStreamName.mSourceKey[1] = o->mSourceKey[1];
-        if (result.mId == kNoSlot)
+        if (result.mId == AudioSlot::kNoSlot)
             return result;
     }
-    u32 i = result.mId & 0x7F;
+    u32 i = AudioSlot::IndexOf(result.mId);
     AudioSlot* slot = &gAudioSlots[i];
     if (slot->mId != (s32)result.mId)
         return result;
@@ -265,41 +254,41 @@ AudioStreamId StartAudioStream(StreamSource* source, AudioStreamParams* p) {
     u32 ownerFlags;
     u32 low;
     u16 high;
-    if (!(p->mFlags1C & 1)) {
-        low = p->mMode1F == 2 ? 0 : p->mMode1F == 1 ? 0x10 : (owner->mFlags & 4) << 2;
+    if (!(p->mFlags1C & AudioSlot::kSpatial)) {
+        low = p->mTracks == kOff ? 0 : p->mTracks == kOn ? AudioSlot::kTracked : (owner->mFlags & Owner::kTracked) << 2;
         high = 0;
-        low |= flags & ~0x10u;
+        low |= flags & ~(u32)AudioSlot::kTracked;
         ownerFlags = owner->mFlags;
     } else {
         ownerFlags = owner->mFlags;
-        low = p->mMode1F == 2 ? 0 : p->mMode1F == 1 ? 0x10 : (ownerFlags & 4) << 2;
-        low |= flags & ~0x10u;
-        if (!(flags & 1) || p->mMode1E == 2)
+        low = p->mTracks == kOff ? 0 : p->mTracks == kOn ? AudioSlot::kTracked : (ownerFlags & Owner::kTracked) << 2;
+        low |= flags & ~(u32)AudioSlot::kTracked;
+        if (!(flags & AudioSlot::kPositioned) || p->mAudible == kOff)
             high = 0;
-        else if (p->mMode1E == 1)
-            high = 8;
+        else if (p->mAudible == kOn)
+            high = AudioSlot::kAudible;
         else
-            high = (ownerFlags >> 1) & 8;
+            high = (ownerFlags >> 1) & AudioSlot::kAudible;  // Owner::kAudible
     }
-    high |= (ownerFlags >> 2) & 0x200;
-    u32 bits = low & ~0x308u;
-    if (ownerFlags & 0x100)
-        bits = low & ~0x208u;
-    slot->mFlags58 = high | bits;
+    high |= (ownerFlags >> 2) & AudioSlot::kMeasured;  // Owner::kMeasured
+    u32 bits = low & ~(u32)(AudioSlot::kAudible | AudioSlot::kForListeners | AudioSlot::kMeasured);
+    if (ownerFlags & Owner::kForListeners)
+        bits = low & ~(u32)(AudioSlot::kAudible | AudioSlot::kMeasured);
+    slot->mPlayFlags = high | bits;
     f32 level = p->mMaxDistance;
-    if (!(p->mMinDistance < 0.0f && level < 0.0f) && (bits & 4)) {
+    if (!(p->mMinDistance < 0.0f && level < 0.0f) && (bits & AudioSlot::kRanged)) {
         slot->mMinDistance = p->mMinDistance;
         slot->mMaxDistance = level;
-        slot->mFlags58 = high | (bits & ~0x80) | (kEpsilon < level) << 7;
+        slot->mPlayFlags = high | (bits & ~AudioSlot::kFixedDistances) | (kEpsilon < level) << 7;
     }
     f32 cone;
     if (p->mConeAngle >= 0.0f)
-        cone = Min(Max(0.0f, p->mConeAngle / 360.0f), 1.0f);
+        cone = Clamp01(p->mConeAngle / 360.0f);
     else
         cone = owner->mConeAngle;
     slot->mConeAngle = cone;
     __builtin_memcpy(slot->mSpeakerGains, p->mSpeakerGains, sizeof(slot->mSpeakerGains));
-    if (IsFinite34(p->mTransform)) {
+    if (IsFiniteMatrix(p->mTransform)) {
         memcpy(slot->mTransform, p->mTransform, sizeof(slot->mTransform));
         slot->mVelocity[0] = 0.0f;
         slot->mVelocity[1] = 0.0f;
@@ -315,10 +304,10 @@ AudioStreamId StartAudioStream(StreamSource* source, AudioStreamParams* p) {
         spread = owner->mSpread;
     slot->mSpread = spread;
     SetSlotValues(slot, &p->mValues);
-    u16 f = slot->mFlags58;
-    u32 soundFlags = (f & 4) ? 0x4008 : 0;
-    if (f & 1)
-        soundFlags |= 0x180;
+    u16 f = slot->mPlayFlags;
+    u32 soundFlags = (f & AudioSlot::kRanged) ? AudioSlot::kInputRange | AudioSlot::kInputDistance : 0;
+    if (f & AudioSlot::kPositioned)
+        soundFlags |= AudioSlot::kInputApproach | AudioSlot::kInputListener;
     slot->mSoundFlags = soundFlags;
     SetSlotSource(slot, source);
     return result;

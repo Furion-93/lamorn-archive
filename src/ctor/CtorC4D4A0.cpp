@@ -18,45 +18,54 @@ struct ObjC4D4A0 {
     u32 mUnk170;  // 0x170
 };
 
-u64 InitC4D4A0(ObjC4D4A0* self, u64 a1, u8* a2, f32 f0, f32 f1, f32 f2);
+void InitC4D4A0(ObjC4D4A0* self, u64 a1, u8* a2, f32 f0, f32 f1, f32 f2);
 
 // 0x7100C4D4A0
-u64 InitC4D4A0(ObjC4D4A0* self, u64 a1, u8* a2, f32 f0, f32 f1, f32 f2) {
-    u32 v0 = At<u32>(a2, 0x40);
-    switch (v0) {
-        case 0x41435456:  // 'ACTV'  // cold
-            return HandleACTV(self);  // cold
-        case 0x41434D50:  // 'ACMP'  // cold
-            return ActivateObject3C29A0(self);  // cold
-        case 0x49435456:  // 'ICTV'  // cold
-            return HandleICTV(self);  // cold
-        case 0x49434D50:  // 'ICMP'  // cold
-            return Node55868C_ClearPending(self);  // cold
-        case 0x9710B9DB: {  // cold
-            u32 t0 = self->mUnk1C & 0xF8u;  // cold
-            u64 m0;  // cold
-            if (t0 != 0xD8u) {  // cold
-                m0 = (u64)self;  // cold
-            } else {  // cold
-                u64 r0 = Fn_7100150F60(self, a1, 0, At<f32>(At<u64>(a2, 0x48), 0x1C), f1, f2);  // cold
-                self->mUnk170 = 0xFFFFFFFF;  // cold
-                m0 = r0;  // cold
-            }  // cold
-            return m0;  // cold
-        }  // cold
-        case 0x5844454C: {  // 'XDEL'
-            u64 v4 = self->mUnk48;
-            u64 m3;
-            if (v4 == 0) {
-                m3 = v4;
-            } else {
-                u64 r7 = ((u64 (*)(u64, void*))VtableEntry(v4, 0x8))(v4, (u8*)self + 0x40);
-                m3 = r7;
-            }
-            self->mUnk48 = 0;
-            return m3;
+void InitC4D4A0(ObjC4D4A0* self, u64 a1, u8* a2, f32 f0, f32 f1, f32 f2) {
+    u32 value40 = At<u32>(a2, 0x40);
+    if (value40 == 0x5844454C) {
+        u64 field48 = self->mUnk48;
+        if (field48 != 0) {
+            u64 method = At<u64>(At<u64>(field48, 0), 8);
+            ((void (*)(u64, void*, void*, f32))method)(field48, (u8*)self + 0x40, a2, f0);
         }
-        default:  // cold
-            return Fn_710042FD18(self);  // cold
+        self->mUnk48 = 0;
+        return;
+    }
+    u32 constant = FloatBits(12.208089f);
+    asm("" : "+r"(constant));
+    if ((s32)value40 > (s32)constant) {
+        if (value40 == 0x49435456) {
+            ((u64 (*)(void*, u64))HandleICTV)(self, a1);  // cold
+            return;  // cold
+        }
+        if (value40 == 0x49434D50) {  // warm 10
+            ((u64 (*)(void*, u64))Node55868C_ClearPending)(self, a1);  // count 400
+            return;  // count 400
+        }
+        asm volatile("" : : : "memory");  // count 5000
+        if (value40 == 0x41435456) {  // count 5000
+            ((u64 (*)(void*, u64))HandleACTV)(self, a1);
+            return;
+        }
+        ((u64 (*)(void*, u64))Fn_710042FD18)(self, a1);
+        return;
+    }
+    if (value40 != 0x9710B9DB) {
+        u32 constant2 = FloatBits(12.206375f);  // count 100000
+        asm("" : "+r"(constant2));  // count 100000
+        if (value40 == constant2) {  // count 100000
+            ((u64 (*)(void*, u64))ActivateObject3C29A0)(self, a1);
+            return;
+        }
+        asm volatile("" : : : "memory");  // cold
+        ((u64 (*)(void*, u64))Fn_710042FD18)(self, a1);  // cold
+        return;  // cold
+    }
+    u32 bits = self->mUnk1C & 248;  // warm 1
+    if (bits == 216) {  // warm 1
+        f32 made2 = At<f32>(At<u64>(a2, 0x48), 0x1C);
+        Fn_7100150F60(self, a1, 0, made2, f1, f2);
+        self->mUnk170 = 0xFFFFFFFF;
     }
 }

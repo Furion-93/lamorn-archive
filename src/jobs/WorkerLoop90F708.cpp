@@ -7,42 +7,9 @@
 // the compare-and-swap retries of the lock-free pops (only reached under contention).
 #include "jobs/Job.h"
 #include "jobs/RunOneJob.h"
-
-namespace nn {
-namespace os {
-struct SystemTick {
-    s64 value;
-};
-SystemTick GetSystemTick();
-s64 GetSystemTickFrequency();
-void YieldThread();
-void SignalEvent(EventType* event);
-bool TryWaitEvent(EventType* event);
-MultiWaitHolderType* TimedWaitAny(MultiWaitType* multiWait, TimeSpan timeout);
-uintptr_t GetMultiWaitHolderUserData(const MultiWaitHolderType* holder);
-}  // namespace os
-}  // namespace nn
-
-// system tick frequency, filled on first use (src/game/GameSystem.cpp)
-struct TickInfo {
-    s64 frequency;        // 0x00
-    s64 ticksPerUsec;     // 0x08
-    f32 secondsPerTick;   // 0x10
-
-    void Init() {
-        s64 freq = nn::os::GetSystemTickFrequency();
-        secondsPerTick = 1.0f / (f32)freq;
-        frequency = freq;
-        ticksPerUsec = freq / 1000000;
-    }
-    s64 Now() {
-        if (frequency == 0)
-            Init();
-        return nn::os::GetSystemTick().value;
-    }
-    f32 ToSeconds(s64 ticks) const { return (f32)ticks * secondsPerTick; }
-};
-extern TickInfo gTickInfo;  // 0x710182A040
+#include "main/TickInfo.h"
+#include "nn/os.h"
+#include "util/Atomic.h"
 
 extern const f32 kOverflowPeriod __asm__("g_71013BEF88");  // 0.04 s
 
@@ -63,7 +30,7 @@ void WorkerLoop(JobQueue* queue, u64 laneMask, MultiWait* wait, const u8* runnin
     s64 lastOverflow = nn::os::GetSystemTick().value;
     s64 lastYield = nn::os::GetSystemTick().value;
     s32 idle = 10;
-    while (__atomic_load_n(running, __ATOMIC_ACQUIRE) & 1) {
+    while (LoadAcquire(running) & 1) {
         for (JobLaneRef* lane : lanes) {
             JobBase* job;
             if (lane->mLane->Pop(job) && job) {

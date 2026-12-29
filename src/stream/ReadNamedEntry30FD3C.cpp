@@ -26,7 +26,7 @@ static inline void ReadStreamString(String& string, CInputStream& in) {
     s32 length = ReadLongHot(in);
     if (length > 0) {
         u32 size = length + 1;  // warm
-        u64* buffer = (u64*)operator new[]((u64)size + 0x10, "NA(0)", nullptr);  // warm
+        u64* buffer = (u64*)HeapAllocArray((u64)size + 0x10);  // warm
         string.mData = (const char*)(buffer + 2);  // warm
         string.mBuffer = (StringBuffer*)buffer;  // warm
         buffer[0] = size;  // warm

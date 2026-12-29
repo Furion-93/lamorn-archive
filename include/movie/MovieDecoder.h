@@ -3,26 +3,10 @@
 // and three more for its input buffers (MovieDecodeThreadE7103C.cpp), its output and its output format. Names are
 // guesses except those of the SDK.
 #include "movie/MovieChunk.h"
+#include "nn/os.h"
+#include "util/Atomic.h"
 #include "util/Heap.h"
 #include "util/String.h"
-
-namespace nn::os {
-struct MutexType {
-    u8 storage[0x20];
-};
-struct EventType {
-    u8 storage[0x28];
-};
-struct ConditionVariableType {
-    u8 storage[8];
-};
-void LockMutex(MutexType* mutex);
-void UnlockMutex(MutexType* mutex);
-void WaitConditionVariable(ConditionVariableType* cond, MutexType* mutex);
-void BroadcastConditionVariable(ConditionVariableType* cond);
-void WaitEvent(EventType* event);
-void SignalEvent(EventType* event);
-}  // namespace nn::os
 
 namespace movie {
 enum DecoderType : s32 {};
@@ -65,7 +49,7 @@ struct ThreadName {
     // profile: _ZN10ThreadNameD2Ev
     ~ThreadName() {
         if (mBuffer &&
-            __atomic_sub_fetch(&mBuffer->refCount, 1, __ATOMIC_SEQ_CST) == 0)  // cold
+            DropCount(&mBuffer->refCount) == 0)  // cold
             HeapFree(mBuffer);  // cold
     }
 };

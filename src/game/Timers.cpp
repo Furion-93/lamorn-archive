@@ -4,13 +4,7 @@
 #include "game/EngineServices.h"
 #include "main/GameSystem.h"
 #include "main/TickInfo.h"
-
-namespace nn::os {
-struct Tick {
-    s64 value;
-};
-Tick GetSystemTick();
-}  // namespace nn::os
+#include "nn/os.h"
 
 // 0x710018FBF0: let the timers run while the step has time left, then report the rest
 void UpdateTimers(u64 start, EventQueue& queue, EventDispatcher& dispatcher, THandle<TimerData>& timers,

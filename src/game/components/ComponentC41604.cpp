@@ -1,3 +1,4 @@
+// Component kTypeMenuItemVariant (game/ComponentTypes.h).
 // Component with a callback whose destructor clears a buffer it owns (only the destructor is
 // known). Names are guesses.
 #include "game/Component.h"
@@ -22,8 +23,8 @@ ComponentC41604::~ComponentC41604() {
     mUnk88 = 0;
     mUnk90 = 0;
     if (mData) {
-        HeapFree(mData);  // cold
-        mData = nullptr;  // cold
+        HeapFree(mData);  // warm 10
+        mData = nullptr;  // warm 10
     }
     mUnk98 = 0;
 }

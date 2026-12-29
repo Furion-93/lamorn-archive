@@ -1,4 +1,5 @@
-// A component is activated. It drops the links that are not kept and looks up six other components of its entity
+// The component that turns a character is activated (kTypeTurn: its script functions are Turn_ShouldTurn and so on).
+// It drops the links that are not kept and looks up six other components of its entity
 // (without animated model and move state it is activated later). It notes the handle of the animated model and the
 // place of "UserState.AllowAbortTurn" (by the hash of the name) in the state table of its animation. Then it has
 // itself called by 0x986AD9EA, the restarter, the script and at an event in the animations, and takes the mode from
@@ -10,18 +11,25 @@
 #include "util/NameHash.h"
 #include "world/AnimatedModel.h"
 
+static constexpr u32 kNoSlot = 0xFFFFFFFF;
+
 struct Config {
     u8 _00[0x65];
     u8 mMode;  // 0x65
 };
 
 void AddNamed(void* list, u32 id, const BoundCallback* cb) __asm__("Fn_7100618B50");
+struct LinkedCallbacks {
+    u8 _000[0x280];
+    u8 mNamed[1];  // 0x280, a list of named callbacks; the real size is not known
+};
 void* Linked(EntityBase* e) __asm__("fn_71008EE284");
 
-extern "C" void Fn_710077B334();
-extern "C" void Fn_7100790190();
-extern "C" void Fn_7100C1ADA8();
-extern "C" void Fn_7100F907C0();
+// what the component has called; the parameters are not written down here
+void OnUnk2F582746() __asm__("Fn_710077B334");
+void OnRestart() __asm__("Fn_7100790190");
+void RegisterScriptFunctions() __asm__("Fn_7100C1ADA8");  // Turn_...
+void OnEvent4EF9() __asm__("Fn_7100F907C0");  // a flag (+0x514) while the event lasts
 
 // a name and its length
 struct Name {
@@ -42,30 +50,30 @@ struct StateTable {
     const Keys* mKeys;  // 0x08
     u32 mSlots[1];      // 0x10
 };
-struct L3_8EDB44 {
+struct AnimationLink3 {
     u8 _00[0x18];
     StateTable* mTable;  // 0x18
 };
-struct L2_8EDB44 {
+struct AnimationLink2 {
     u8 _00[0x18];
-    L3_8EDB44* mNext;  // 0x18
+    AnimationLink3* mNext;  // 0x18
 };
-struct L1_8EDB44 {
+struct AnimationLink1 {
     u8 _00[8];
-    L2_8EDB44* mNext;  // 0x08
+    AnimationLink2* mNext;  // 0x08
 };
-struct L0_8EDB44 {
+struct AnimationLink0 {
     u8 _00[0xF8];
-    L1_8EDB44* mNext;  // 0xF8
+    AnimationLink1* mNext;  // 0xF8
 };
 
 // the component behind mModel, an AnimatedModelComponent
 struct ModelOwner {
     u8 _000[0x260];
-    L0_8EDB44* mAnimation;  // 0x260
+    AnimationLink0* mAnimation;  // 0x260
 };
 
-struct Component8EDB44 {
+struct TurnComponent {
     u8 _00[0x10];
     ComponentDef* mDef;       // 0x10
     u8 _18[0x20 - 0x18];
@@ -86,10 +94,10 @@ struct Component8EDB44 {
     u8 mMode;                 // 0x511
 };
 
-void Activate(Component8EDB44* self, EntityWorld* world) __asm__("fn_71008EDB44");
+void Activate(TurnComponent* self, EntityWorld* world) __asm__("fn_71008EDB44");
 
 // 0x71008EDB44
-void Activate(Component8EDB44* self, EntityWorld* world) {
+void Activate(TurnComponent* self, EntityWorld* world) {
     DropUnkeptLinks(self->mDef);
     const ParamSet* entity = self->mEntity;
     u32 a = self->mModel = entity->GetCounted(kTypeAnimatedModel);
@@ -112,7 +120,7 @@ void Activate(Component8EDB44* self, EntityWorld* world) {
             hash = FnvStep(hash, *s++);
     }
     StateTable* table = ((ModelOwner*)e)->mAnimation->mNext->mNext->mNext->mTable;
-    u32 slot = 0xFFFFFFFF;
+    u32 slot = kNoSlot;
     {
         const Keys* keys = table->mKeys;
         const u32* k = keys->mKeys;
@@ -129,20 +137,20 @@ void Activate(Component8EDB44* self, EntityWorld* world) {
     u32 h = entity->GetCounted(0x986AD9EA);
     if (h != kNullHandle) {
         if (void* linked = Linked(FindAliveEntity(world, h))) {
-            BoundCallback cb = {self, (void*)&Fn_710077B334, 0, 0};
-            AddNamed((u8*)linked + 0x280, 0x2F582746, &cb);
+            BoundCallback cb = {self, (void*)&OnUnk2F582746, 0, 0};
+            AddNamed(((LinkedCallbacks*)linked)->mNamed, 0x2F582746, &cb);
         }
     }
     if (EntityBase* t = FindTypedEntityOnce(world, entity->GetCounted(kTypeRestarter), kTypeRestarter)) {
-        BoundCallback cb = {self, (void*)&Fn_7100790190, 0, 0};
+        BoundCallback cb = {self, (void*)&OnRestart, 0, 0};
         AddRestartCallback(t, cb);
     }
     if (EntityBase* t = FindTypedEntityOnce(world, entity->GetCounted(kTypeScript), kTypeScript)) {
-        BoundCallback cb = {self, (void*)&Fn_7100C1ADA8, 0, 0};
+        BoundCallback cb = {self, (void*)&RegisterScriptFunctions, 0, 0};
         AddScriptCallback(t, cb, 1);
     }
     EntityBase* t = FindTypedEntityOnce(world, self->mModel, kTypeAnimatedModel);
-    BoundCallback cb = {self, (void*)&Fn_7100F907C0, 0, 0};
+    BoundCallback cb = {self, (void*)&OnEvent4EF9, 0, 0};
     ListenToAnimation(AnimatedModelComponent::Of(t)->mAnimationEvents, 0x4EF9, &cb);
     u8 mode = self->mConfig->mMode;
     if (self->mMode != mode)

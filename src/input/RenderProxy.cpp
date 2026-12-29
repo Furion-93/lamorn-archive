@@ -1,6 +1,7 @@
 // InputSystem: a handle to an object on the command thread, driven through ProxyCommands.
 // Names are guesses (see include/input/RenderCommand.h).
 #include "input/RenderCommand.h"
+#include "math/Color.h"
 
 // 0x71008747C8
 [[gnu::noinline]] ProxyCommand* NewCreateCommand(const ResHandle& target, const ResHandle& config) {  // hot 100000
@@ -47,10 +48,6 @@ ResHandle LoadInputConfig() {
 ResHandle LoadInputConfig2() {
     return NewHandle<InputConfig2>();
 }
-
-struct Color {
-    f32 r, g, b, a;
-};
 
 // 'BBLC': sets a color (MainLoop::Run passes opaque black)
 class ColorMessage : public Message {

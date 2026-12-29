@@ -17,7 +17,7 @@ struct Vec {
     Elem* mData;    // 0x08
 
     static Elem* Allocate(u64 cap) {
-        return (Elem*)AllocTagged(cap * sizeof(Elem), 2, 1, 8, "NA(0)", "uint8");
+        return (Elem*)AllocArray(cap * sizeof(Elem));
     }
     static void Release(Elem* data) { HeapFree(data); }
 };

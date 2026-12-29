@@ -1,15 +1,8 @@
 // Ask the heap that owns an address about it (allocator slot +0x40). Names are guesses.
 #include "util/Heap.h"
+#include "util/VirtualSlots.h"
 
-struct SizeAllocator {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
+struct SizeAllocator : VirtualSlots<8> {
     virtual u64 Query(void* ptr);  // +0x40
 };
 

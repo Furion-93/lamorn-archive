@@ -1,12 +1,9 @@
 // Writes an object's kind (vtable +0x20) and its value (+0x08) as two u32s in the stream's byte
 // order. Names are guesses.
 #include "game/OutputStream.h"
+#include "util/VirtualSlots.h"
 
-struct KindValues {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
+struct KindValues : VirtualSlots<4> {
     virtual u32 Kind();  // +0x20
     u32 mValue;          // 0x08
 

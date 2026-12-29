@@ -4,6 +4,7 @@
 // what is left. Names are guesses.
 #include <arm_neon.h>
 
+#include "math/Numbers.h"
 #include "math/Types.h"
 #include "math/Vectors.h"
 #include "util/FastMath.h"
@@ -57,15 +58,14 @@ struct Hull {
 
 struct Obj2007F0;
 
-extern const f32 kMinWidth __asm__("g_71013BE9C8");     // 0x71013BE9C8
-extern const f32 kMinHeight __asm__("g_71013BEAE0");    // 0x71013BEAE0
+extern const f32 kMinWidth __asm__("g_71013BE9C8");  // 0x71013BE9C8
+extern const f32 kMinHeight __asm__("g_71013BEAE0");  // 0x71013BEAE0
 extern const f32 kSameDistance __asm__("g_71013BEE0C");  // 0x71013BEE0C, 1e-4
 
-static constexpr f32 kMaxFloat = 3.4028235e38f;
 
 // adds the next edge along the border of the screen on the way from the end of the outline to `target`; false: it is
 // there
-bool Init2007F0(Obj2007F0* target, u8* outline);  // 0x71002007F0
+bool Init(Obj2007F0* target, u8* outline) __asm__("_Z10Init2007F0P9Obj2007F0Ph");  // 0x71002007F0
 void PullOntoOutline(Vec2* point, Outline* outline) __asm__("Fn_71002006A0");  // 0x71002006A0
 
 bool GetScreenRect(const Points* points, const Mtx44* projection, const Matrix34* toView, ScreenRect* rect,
@@ -101,12 +101,6 @@ namespace {
 
 [[gnu::always_inline]] inline f32 Row(const Mtx44* m, int i, const Vec3& v) {
     return m->m[i][0] * v.x + m->m[i][1] * v.y + m->m[i][2] * v.z + m->m[i][3];
-}
-
-[[gnu::always_inline]] inline f32 ClampToScreen(f32 v) {
-    v = -1.0f - v >= 0.0f ? -1.0f : v;
-    v = v + -1.0f >= 0.0f ? 1.0f : v;
-    return v;
 }
 
 [[gnu::always_inline]] inline bool IsSame(const Vec2& a, const Vec2& b, f32 distance) {
@@ -349,7 +343,7 @@ enum Turn { kStraight = 0, kClockwise = 1, kCounterClockwise = 2 };
 
 // goes along the border of the screen to where the edge starts
 [[gnu::always_inline]] inline void CloseGap(Outline* outline, Edge* edge) {
-    while (Init2007F0((Obj2007F0*)edge, (u8*)outline)) {
+    while (Init((Obj2007F0*)edge, (u8*)outline)) {
     }
 }
 
@@ -426,7 +420,7 @@ enum Turn { kStraight = 0, kClockwise = 1, kCounterClockwise = 2 };
 }  // namespace
 
 // Returns whether the thing is large enough to be seen. Without kTight the rectangle must hold a start value.
-// M: equiv REAL-EQUAL with Init2007F0 / Fn_71002006A0 executed (tools/synth/FnFFAC0.py, 160 states, 97 %
+// M: equiv REAL-EQUAL with Init / Fn_71002006A0 executed (tools/synth/FnFFAC0.py, 160 states, 97 %
 // covered; uncovered: the clip iteration limit, an edge list emptied by the closing, zero-length edges);
 // 21 of 24 mutations caught, 3 inconclusive (extra call). Prologue saves d14 in the original.
 // 0x71001FFAC0
@@ -453,12 +447,12 @@ bool GetScreenRect(const Points* points, const Mtx44* projection, const Matrix34
             return false;
         GetRectOfOutline(&outline, &minX, &minY, &maxX, &maxY);
     }
-    minX = ClampToScreen(minX);
-    minY = ClampToScreen(minY);
+    minX = ClampSigned(minX);
+    minY = ClampSigned(minY);
     rect->mMinX = minX;
     rect->mMinY = minY;
-    maxX = ClampToScreen(maxX);
-    maxY = ClampToScreen(maxY);
+    maxX = ClampSigned(maxX);
+    maxY = ClampSigned(maxY);
     rect->mMaxX = maxX;
     rect->mMaxY = maxY;
     return maxX - minX > kMinWidth && maxY - minY > kMinHeight;

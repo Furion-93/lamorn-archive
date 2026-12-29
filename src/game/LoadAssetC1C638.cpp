@@ -1,23 +1,14 @@
 // Loads the asset the object's descriptor names (or drops the loaded one when the id is empty),
 // copies a flag from the setup and stores the engine objects and one of the world the object
 // uses. Names are guesses.
+#include "audio/PositionalStream.h"
 #include "game/EntityWorld.h"
 #include "res/AssetRequest.h"
-
-inline void* operator new(size_t, void* where) noexcept {
-    return where;
-}
+#include "util/PlacementNew.h"
+#include "util/VirtualSlots.h"
 
 // knows of every asset what it is
-struct AssetKinds {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
+struct AssetKinds : VirtualSlots<8> {
     virtual u32 KindOf(const AssetGuid* id);  // +0x40
 };
 extern AssetKinds* gAssetKinds __asm__("g_7101874D48");
@@ -37,11 +28,6 @@ extern ENGINE_API u8 gEngineObject_EA8[];  // GOT entry 0x7101823EA8
 struct AssetDesc {
     u8 _00[8];
     AssetGuid mAsset;  // 0x08
-};
-
-struct SceneFile {
-    u8 _00[0x10];
-    AssetGuid mKey;  // 0x10
 };
 
 struct SceneEntity {

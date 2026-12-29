@@ -10,8 +10,7 @@
 #include "main/Module.h"
 #include "memory/Alloc.h"
 #include "util/Heap.h"
-
-inline void* operator new(size_t, void* p) noexcept { return p; }
+#include "util/PlacementNew.h"
 
 struct IdCallback {
     u32 mId;
@@ -49,7 +48,7 @@ struct IdCallbackOwner {
         while ((u64)cap < need)  // cold
             cap *= 2;  // cold
         u64 bytes = (u64)cap * sizeof(IdCallback);  // cold
-        IdCallback* data = bytes ? (IdCallback*)operator new[](bytes, "NA(0)", nullptr) : nullptr;  // cold
+        IdCallback* data = bytes ? (IdCallback*)HeapAllocArray(bytes) : nullptr;  // cold
         IdCallback* old = mCallbacks.mData;  // cold
         if (s32 n = a->mCount) {  // cold
             IdCallback* dst = data;  // cold

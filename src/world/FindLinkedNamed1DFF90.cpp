@@ -3,6 +3,7 @@
 // stands in for another one counts as that one. Callers: 4. Names are guesses.
 // Status M: equiv with hand-made states (tools/synth/FindLinkedNamed1DFF90.py, --real --no-step-in): 0 different
 // (what is not covered: copies of the loop body the original keeps for the first link).
+#include "game/ComponentState.h"
 #include "ui/LinkIterator.h"
 #include "util/PlacementNew.h"
 #include "world/StandIn.h"
@@ -57,7 +58,7 @@ EntityInfo* FindLinkedNamed(EntityWorld* world, CEntityComponent* self, const u3
         if (!entity)
             continue;
         entity = ResolveStandIn(world, entity);
-        if ((entity->flags & 0xF8) != 0xD8)
+        if (!IsActiveState(entity->flags))
             continue;
         if (payload.Get()->mName == *name)
             return entity;

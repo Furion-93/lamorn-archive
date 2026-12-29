@@ -9,24 +9,21 @@
 // covered; wrong push, turn, side and cone tests are caught): ~540 lines differ.
 #include "ai/Carvex.h"
 #include "game/ComponentTypes.h"
+#include "math/CMath.h"
+#include "math/Numbers.h"
+#include "ui/ComponentLinks.h"
+#include "util/StaticGuard.h"
 
-extern "C" float sinf(float);
-extern "C" float cosf(float);
-
-extern const u32 kNoComponent __asm__("g_71013CE3C0");  // 0xFFFFFFFF
-
-static inline f32 DegToRad(f32 deg) { return deg * 0.017453292f; }
+static inline f32 DegToRad(f32 deg) { return deg * kRadiansPerDegree; }
 
 // function statics of the original, written out so that they keep their addresses
 extern f32 sMaxSide __asm__("g_7101AA94F0");  // 100 degrees
 extern u64 sMaxSideGuard __asm__("g_7101AA94F8");
 extern f32 sMaxCone __asm__("g_7101AA9500");  // 60 degrees
 extern u64 sMaxConeGuard __asm__("g_7101AA9508");
-extern "C" int __cxa_guard_acquire(u64* guard);
-extern "C" void __cxa_guard_release(u64* guard);
 
 [[gnu::always_inline]] static inline f32 StaticAngle(f32* value, u64* guard, f32 deg) {
-    if (!(__atomic_load_n((u8*)guard, __ATOMIC_ACQUIRE) & 1)) {
+    if (!IsInitialized(guard)) {
         if (__cxa_guard_acquire(guard)) {  // cold
             *value = DegToRad(deg);        // cold
             __cxa_guard_release(guard);    // cold
@@ -66,9 +63,9 @@ void UpdateFacingForIdle(VineFacing* self, EntityWorld* world) {
     AiEntity* coreInfo = EntityOf(coreEntity);
     if (!coreInfo)
         return;
-    u32 coreHandle = GetComponent(coreInfo, kCarvexCoreClass);
+    u32 coreHandle = GetComponent(coreInfo, kTypeCarvexCore);
     EntityBase* core = FindLiveIn(table, coreHandle);
-    if (!core || core->GetTypeId() != kCarvexCoreClass || core->GetTypeId() != kCarvexCoreClass)
+    if (!core || core->GetTypeId() != kTypeCarvexCore || core->GetTypeId() != kTypeCarvexCore)
         return;
     EntityBase* targeting = table[SlotOf(self->mTargeting)].mEntity;
     targeting->GetTypeId();

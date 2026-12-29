@@ -1,9 +1,12 @@
 // Small list helpers and accessors (work3, round 4). Names are guesses.
 #include "game/EntityWorld.h"
+#include "math/CMath.h"
 #include "math/Types.h"
+#include "math/VectorMath.h"
 #include "ui/CharacterPose.h"
 #include "util/DefaultId20.h"
 #include "util/Opaque.h"
+#include "util/VirtualSlots.h"
 
 struct Node {
     u64 unk00;
@@ -47,17 +50,17 @@ struct OffsetList {
     u64 mCount;        // 0x10
 };
 
-void PushFrontB53180(OffsetList<0x50>* self, Link<0x50>* node)
+void PushFront(OffsetList<0x50>* self, Link<0x50>* node)
     __asm__("_Z15PushFrontB53180P10ListB53180ILi80EEP10LinkB53180ILi80EE");  // 0x7100B53180
-void PushFrontB532DC(OffsetList<0x98>* self, Link<0x98>* node)
+void PushFront(OffsetList<0x98>* self, Link<0x98>* node)
     __asm__("_Z15PushFrontB532DCP10ListB53180ILi152EEP10LinkB53180ILi152EE");  // 0x7100B532DC
-void PushFrontB53438(OffsetList<0x188>* self, Link<0x188>* node)
+void PushFront(OffsetList<0x188>* self, Link<0x188>* node)
     __asm__("_Z15PushFrontB53438P10ListB53180ILi392EEP10LinkB53180ILi392EE");  // 0x7100B53438
 void PushFrontB53594(OffsetList<0x38>* self, Link<0x38>* node)
     __asm__("_Z15PushFrontB53594P10ListB53180ILi56EEP10LinkB53180ILi56EE");  // 0x7100B53594
 
 // 0x7100B53180
-void PushFrontB53180(OffsetList<0x50>* self, Link<0x50>* node) {  // hot
+void PushFront(OffsetList<0x50>* self, Link<0x50>* node) {  // hot
     Link<0x50>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
@@ -71,7 +74,7 @@ void PushFrontB53180(OffsetList<0x50>* self, Link<0x50>* node) {  // hot
 }
 
 // 0x7100B532DC
-void PushFrontB532DC(OffsetList<0x98>* self, Link<0x98>* node) {  // hot
+void PushFront(OffsetList<0x98>* self, Link<0x98>* node) {  // hot
     Link<0x98>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
@@ -85,7 +88,7 @@ void PushFrontB532DC(OffsetList<0x98>* self, Link<0x98>* node) {  // hot
 }
 
 // 0x7100B53438
-void PushFrontB53438(OffsetList<0x188>* self, Link<0x188>* node) {  // hot
+void PushFront(OffsetList<0x188>* self, Link<0x188>* node) {  // hot
     Link<0x188>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
@@ -116,7 +119,7 @@ struct IdPair;
 void InitIdPair(IdPair* p) __asm__("_Z16InitIdPair5989FCP12IdPair5989FC");  // 0x71005989FC
 void InitMember(void* self) __asm__("Fn_710043E9AC");
 
-extern const void* const kVtable12E39F4[];  // 0x7101817870
+extern const void* const kVtable34F0D280[] __asm__("kVtable12E39F4");  // 0x7101817870
 
 struct Obj12E39F4 {
     const void* mVtable;
@@ -130,17 +133,14 @@ struct Obj12E39F4 {
 
 // 0x71012E39F4
 Obj12E39F4::Obj12E39F4() {
-    mVtable = kVtable12E39F4;
+    mVtable = kVtable34F0D280;
     InitIdPair((IdPair*)mIds);
     InitMember(mMember);
     mA = 10.0f;
     mB = 3.0f;
 }
 
-struct Handler {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
+struct Handler : VirtualSlots<3> {
     virtual void Handle(void* owner, u32 arg);  // 0x18
 };
 
@@ -154,35 +154,35 @@ void Dispatch(EntityWorld* world, u32 arg) {
     GetHandler(GetInner(world->mView))->Handle(world, arg);
 }
 
-void PushFrontB5435C(OffsetList<0x128>* self, Link<0x128>* node)
+void PushFront(OffsetList<0x128>* self, Link<0x128>* node)
     __asm__("_Z15PushFrontB5435CP10ListB53180ILi296EEP10LinkB53180ILi296EE");  // 0x7100B5435C
 void PushFrontB544C0(OffsetList<0x38>* self, Link<0x38>* node)
     __asm__("_Z15PushFrontB544C0P10ListB53180ILi56EEP10LinkB53180ILi56EE");  // 0x7100B544C0
 void PushFrontB54624(OffsetList<0xd8>* self, Link<0xd8>* node)
     __asm__("_Z15PushFrontB54624P10ListB53180ILi216EEP10LinkB53180ILi216EE");  // 0x7100B54624
-void PushFrontB54788(OffsetList<0xa8>* self, Link<0xa8>* node)
+void PushFront(OffsetList<0xa8>* self, Link<0xa8>* node)
     __asm__("_Z15PushFrontB54788P10ListB53180ILi168EEP10LinkB53180ILi168EE");  // 0x7100B54788
-void PushFrontB548EC(OffsetList<0xc8>* self, Link<0xc8>* node)
+void PushFront(OffsetList<0xc8>* self, Link<0xc8>* node)
     __asm__("_Z15PushFrontB548ECP10ListB53180ILi200EEP10LinkB53180ILi200EE");  // 0x7100B548EC
 void PushFrontB54A50(OffsetList<0x38>* self, Link<0x38>* node)
     __asm__("_Z15PushFrontB54A50P10ListB53180ILi56EEP10LinkB53180ILi56EE");  // 0x7100B54A50
-void PushFrontB54BB4(OffsetList<0x1e8>* self, Link<0x1e8>* node)
+void PushFront(OffsetList<0x1e8>* self, Link<0x1e8>* node)
     __asm__("_Z15PushFrontB54BB4P10ListB53180ILi488EEP10LinkB53180ILi488EE");  // 0x7100B54BB4
 void PushFrontB54D18(OffsetList<0x38>* self, Link<0x38>* node)
     __asm__("_Z15PushFrontB54D18P10ListB53180ILi56EEP10LinkB53180ILi56EE");  // 0x7100B54D18
-void PushFrontB54E7C(OffsetList<0x180>* self, Link<0x180>* node)
+void PushFront(OffsetList<0x180>* self, Link<0x180>* node)
     __asm__("_Z15PushFrontB54E7CP10ListB53180ILi384EEP10LinkB53180ILi384EE");  // 0x7100B54E7C
 void PushFrontB54FE0(OffsetList<0xd8>* self, Link<0xd8>* node)
     __asm__("_Z15PushFrontB54FE0P10ListB53180ILi216EEP10LinkB53180ILi216EE");  // 0x7100B54FE0
-void PushFrontB55144(OffsetList<0x40>* self, Link<0x40>* node)
+void PushFront(OffsetList<0x40>* self, Link<0x40>* node)
     __asm__("_Z15PushFrontB55144P10ListB53180ILi64EEP10LinkB53180ILi64EE");  // 0x7100B55144
-void PushFrontB5540C(OffsetList<0x48>* self, Link<0x48>* node)
+void PushFront(OffsetList<0x48>* self, Link<0x48>* node)
     __asm__("_Z15PushFrontB5540CP10ListB53180ILi72EEP10LinkB53180ILi72EE");  // 0x7100B5540C
-void PushFrontB552A8(OffsetList<0x430>* self, Link<0x430>* node)
+void PushFront(OffsetList<0x430>* self, Link<0x430>* node)
     __asm__("_Z15PushFrontB552A8P10ListB53180ILi1072EEP10LinkB53180ILi1072EE");  // 0x7100B552A8
 
 // 0x7100B5435C
-void PushFrontB5435C(OffsetList<0x128>* self, Link<0x128>* node) {  // hot
+void PushFront(OffsetList<0x128>* self, Link<0x128>* node) {  // hot
     Link<0x128>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
@@ -224,7 +224,7 @@ void PushFrontB54624(OffsetList<0xd8>* self, Link<0xd8>* node) {  // hot
 }
 
 // 0x7100B54788
-void PushFrontB54788(OffsetList<0xa8>* self, Link<0xa8>* node) {  // hot
+void PushFront(OffsetList<0xa8>* self, Link<0xa8>* node) {  // hot
     Link<0xa8>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
@@ -238,7 +238,7 @@ void PushFrontB54788(OffsetList<0xa8>* self, Link<0xa8>* node) {  // hot
 }
 
 // 0x7100B548EC
-void PushFrontB548EC(OffsetList<0xc8>* self, Link<0xc8>* node) {  // hot
+void PushFront(OffsetList<0xc8>* self, Link<0xc8>* node) {  // hot
     Link<0xc8>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
@@ -266,7 +266,7 @@ void PushFrontB54A50(OffsetList<0x38>* self, Link<0x38>* node) {  // hot
 }
 
 // 0x7100B54BB4
-void PushFrontB54BB4(OffsetList<0x1e8>* self, Link<0x1e8>* node) {  // hot
+void PushFront(OffsetList<0x1e8>* self, Link<0x1e8>* node) {  // hot
     Link<0x1e8>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
@@ -294,7 +294,7 @@ void PushFrontB54D18(OffsetList<0x38>* self, Link<0x38>* node) {  // hot
 }
 
 // 0x7100B54E7C
-void PushFrontB54E7C(OffsetList<0x180>* self, Link<0x180>* node) {  // hot
+void PushFront(OffsetList<0x180>* self, Link<0x180>* node) {  // hot
     Link<0x180>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
@@ -322,7 +322,7 @@ void PushFrontB54FE0(OffsetList<0xd8>* self, Link<0xd8>* node) {  // hot
 }
 
 // 0x7100B55144
-void PushFrontB55144(OffsetList<0x40>* self, Link<0x40>* node) {  // hot
+void PushFront(OffsetList<0x40>* self, Link<0x40>* node) {  // hot
     Link<0x40>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
@@ -336,7 +336,7 @@ void PushFrontB55144(OffsetList<0x40>* self, Link<0x40>* node) {  // hot
 }
 
 // 0x7100B5540C
-void PushFrontB5540C(OffsetList<0x48>* self, Link<0x48>* node) {  // hot
+void PushFront(OffsetList<0x48>* self, Link<0x48>* node) {  // hot
     Link<0x48>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
@@ -350,7 +350,7 @@ void PushFrontB5540C(OffsetList<0x48>* self, Link<0x48>* node) {  // hot
 }
 
 // 0x7100B552A8
-void PushFrontB552A8(OffsetList<0x430>* self, Link<0x430>* node) {  // hot
+void PushFront(OffsetList<0x430>* self, Link<0x430>* node) {  // hot
     Link<0x430>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
@@ -416,7 +416,7 @@ void DestroyRange(Elem* begin, Elem* end) {
     }
 }
 
-extern const void* const kVtableA1A600[];  // 0x710181AB88
+extern const void* const kVtable86428169[] __asm__("kVtableA1A600");  // 0x710181AB88
 
 struct ObjA1A600 {
     const void* mVtable;
@@ -432,7 +432,7 @@ struct ObjA1A600 {
 // m: instruction scheduling of the zero stores (the original post-increments x0 on the first stp)
 // 0x7100A1A600
 ObjA1A600::ObjA1A600() {
-    mVtable = kVtableA1A600;
+    mVtable = kVtable86428169;
     mUnk08 = 0;
     mUnk10 = {};
     InitMember(mMember);
@@ -474,7 +474,7 @@ Vec3 Reflect(const Vec3* v, const Vec3* n) {
     f32 nx = n->x + n->x;
     f32 ny = n->y + n->y;
     f32 nz = n->z + n->z;
-    f32 d = n->x * v->x + n->y * v->y + n->z * v->z;
+    f32 d = Dot(*n, *v);
     f32 x = nx * d;
     f32 y = ny * d;
     f32 z = nz * d;
@@ -514,19 +514,19 @@ void Refresh(Cursor* self) {  // hot
     self->mValid = 1;  // warm 1
 }
 
-void PushFrontB56388(OffsetList<0x208>* self, Link<0x208>* node)
+void PushFront(OffsetList<0x208>* self, Link<0x208>* node)
     __asm__("_Z15PushFrontB56388P10ListB53180ILi520EEP10LinkB53180ILi520EE");  // 0x7100B56388
-void PushFrontB564F4(OffsetList<0x3b0>* self, Link<0x3b0>* node)
+void PushFront(OffsetList<0x3b0>* self, Link<0x3b0>* node)
     __asm__("_Z15PushFrontB564F4P10ListB53180ILi944EEP10LinkB53180ILi944EE");  // 0x7100B564F4
-void PushFrontB56660(OffsetList<0x2a8>* self, Link<0x2a8>* node)
+void PushFront(OffsetList<0x2a8>* self, Link<0x2a8>* node)
     __asm__("_Z15PushFrontB56660P10ListB53180ILi680EEP10LinkB53180ILi680EE");  // 0x7100B56660
-void PushFrontB567CC(OffsetList<0x9b0>* self, Link<0x9b0>* node)
+void PushFront(OffsetList<0x9b0>* self, Link<0x9b0>* node)
     __asm__("_Z15PushFrontB567CCP10ListB53180ILi2480EEP10LinkB53180ILi2480EE");  // 0x7100B567CC
-void PushFrontB56938(OffsetList<0x2e0>* self, Link<0x2e0>* node)
+void PushFront(OffsetList<0x2e0>* self, Link<0x2e0>* node)
     __asm__("_Z15PushFrontB56938P10ListB53180ILi736EEP10LinkB53180ILi736EE");  // 0x7100B56938
 
 // 0x7100B56388
-void PushFrontB56388(OffsetList<0x208>* self, Link<0x208>* node) {  // hot
+void PushFront(OffsetList<0x208>* self, Link<0x208>* node) {  // hot
     Link<0x208>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
@@ -540,7 +540,7 @@ void PushFrontB56388(OffsetList<0x208>* self, Link<0x208>* node) {  // hot
 }
 
 // 0x7100B564F4
-void PushFrontB564F4(OffsetList<0x3b0>* self, Link<0x3b0>* node) {  // hot
+void PushFront(OffsetList<0x3b0>* self, Link<0x3b0>* node) {  // hot
     Link<0x3b0>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
@@ -554,7 +554,7 @@ void PushFrontB564F4(OffsetList<0x3b0>* self, Link<0x3b0>* node) {  // hot
 }
 
 // 0x7100B56660
-void PushFrontB56660(OffsetList<0x2a8>* self, Link<0x2a8>* node) {  // hot
+void PushFront(OffsetList<0x2a8>* self, Link<0x2a8>* node) {  // hot
     Link<0x2a8>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
@@ -568,7 +568,7 @@ void PushFrontB56660(OffsetList<0x2a8>* self, Link<0x2a8>* node) {  // hot
 }
 
 // 0x7100B567CC
-void PushFrontB567CC(OffsetList<0x9b0>* self, Link<0x9b0>* node) {  // hot
+void PushFront(OffsetList<0x9b0>* self, Link<0x9b0>* node) {  // hot
     Link<0x9b0>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
@@ -582,7 +582,7 @@ void PushFrontB567CC(OffsetList<0x9b0>* self, Link<0x9b0>* node) {  // hot
 }
 
 // 0x7100B56938
-void PushFrontB56938(OffsetList<0x2e0>* self, Link<0x2e0>* node) {  // hot
+void PushFront(OffsetList<0x2e0>* self, Link<0x2e0>* node) {  // hot
     Link<0x2e0>* head = self->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
@@ -655,7 +655,7 @@ f32* FindPoseNumber(CharacterPose* self, u32 value)
 // m: clang drops the redundant value == -1 test (the original keeps it as a separate early return)
 // 0x7100ABAE08
 f32* FindPoseNumber(CharacterPose* self, u32 value) {
-    if (value == 0xFFFFFFFF)
+    if (value == PoseValue::kNowhere)
         return nullptr;
     if ((value & 0x1F0000) != PoseValue::kNumber << 16)
         return nullptr;
@@ -702,18 +702,7 @@ OptU32 FindValue(Table* self, const u32* key) __asm__("_Z15FindValueB652E0P11Tab
     return {value, has};
 }
 
-struct ReadyCheck {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
+struct ReadyCheck : VirtualSlots<11> {
     virtual bool IsReady();  // +0x58
 };
 
@@ -742,8 +731,6 @@ bool AllReady(ReadyList* self) __asm__("_Z14AllReadyD442A4P15ReadyListD442A4"); 
 void SetAnimationRate(AnimatedCharacter* self, f32 value)
     __asm__("_Z18SetQuantizedE4D21CP15QuantizedE4D21Cf");  // 0x7100E4D21C
 
-extern "C" f32 floorf(f32);
-
 // m: register choice (s0/s1 swapped)
 // 0x7100E4D21C
 void SetAnimationRate(AnimatedCharacter* self, f32 value) {  // hot
@@ -765,7 +752,7 @@ f32* FindPoseRotation(CharacterPose* self, u32 value)
 // m: clang drops the redundant value == -1 test (the original keeps it as a separate early return)
 // 0x7100E56BBC
 f32* FindPoseRotation(CharacterPose* self, u32 value) {
-    if (value == 0xFFFFFFFF)
+    if (value == PoseValue::kNowhere)
         return nullptr;
     if ((value & 0x1F0000) != PoseValue::kRotation << 16)
         return nullptr;
@@ -775,32 +762,7 @@ f32* FindPoseRotation(CharacterPose* self, u32 value) {
     return &blocks[value & 0x3F]->mNumbers[(value >> 6) & 0x3FF];
 }
 
-struct Query {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
-    virtual void Unk70();
-    virtual void Unk78();
-    virtual void Unk80();
-    virtual void Unk88();
-    virtual void Unk90();
-    virtual void Unk98();
-    virtual void UnkA0();
-    virtual void UnkA8();
-    virtual void UnkB0();
-    virtual void UnkB8();
-    virtual void UnkC0();
+struct Query : VirtualSlots<25> {
     virtual bool Check();  // +0xC8
 };
 

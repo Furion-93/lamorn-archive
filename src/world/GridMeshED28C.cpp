@@ -6,9 +6,11 @@
 // Returns the number of triangles. Names are guesses.
 // Status M: equiv.py no difference (95 % covered) apart from a stack word past the key handed to a callee (another
 // local); with the pointee compare cut to 16 bytes EQUAL, mutants 12/20 strongly and 7 weakly different.
+#include "math/MinMax.h"
 #include "math/Types.h"
 #include "memory/Alloc.h"
 #include "util/Heap.h"
+#include "util/VirtualSlots.h"
 
 struct Tri {
     u32 a, b, c;
@@ -23,7 +25,7 @@ struct Array {
     [[gnu::always_inline]] void ReserveFor(s64 need) {
         if ((u32)mCapacity >= (u32)need)
             return;
-        T* fresh = (T*)operator new[](need * 12, "NA(0)", nullptr);
+        T* fresh = (T*)HeapAllocArray(need * 12);
         if (mCount) {
             T* src = mData;
             T* dst = fresh;
@@ -51,22 +53,7 @@ struct ShapeInfo {
     u8* mGrid;       // 0x148, +0x28: origin
 };
 
-struct Shape {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
-    virtual void Unk70();
+struct Shape : VirtualSlots<15> {
     virtual Vec3 Adjust(const Vec3* p);  // 0x78
     virtual void Unk80();
     virtual void Unk88();
@@ -87,8 +74,8 @@ struct Owner {
     Shape* mShape;  // 0x08
 };
 
-extern const f32 g_71013BE78C __asm__("g_71013BE78C");
-extern const f32 g_71013C3578[] __asm__("g_71013C3578");  // grid scale per level
+extern const f32 kMinExtentFactor __asm__("g_71013BE78C");
+extern const f32 kLevelScale[] __asm__("g_71013C3578");  // grid scale per level
 extern const f32 kCellOffset[] __asm__("g_71013C3548");   // cell size per level
 
 Vec3 SamplePoint(void* sampler, u64 level, const GridKey* key) __asm__("_Z9InitED960P8ObjED960mm");
@@ -96,7 +83,7 @@ void ReserveVertices(Array<Vec3>* a, s64 cap) __asm__("_Z24ReservePacked12HeapAr
 void GrowTris(Array<Tri>* a, s64 cap) __asm__("_Z17ReserveVec3BA1C0CP15Vec3ArrayBA1C0Cm");
 void PushTri(Array<Tri>* a, const Tri* t) __asm__("Fn_710101F954");
 
-s32 Fn_71000ED28C(Owner* self, void* unused, Array<Vec3>* verts, Array<Tri>* tris)
+s32 BuildGridMesh(Owner* self, void* unused, Array<Vec3>* verts, Array<Tri>* tris)
     __asm__("Fn_71000ED28C");
 
 [[gnu::always_inline]] static inline void PushVert(Array<Vec3>* a, Vec3 v) {
@@ -129,7 +116,7 @@ s32 Fn_71000ED28C(Owner* self, void* unused, Array<Vec3>* verts, Array<Tri>* tri
 }
 
 // 0x71000ED28C
-s32 Fn_71000ED28C(Owner* self, void* unused, Array<Vec3>* verts, Array<Tri>* tris) {
+s32 BuildGridMesh(Owner* self, void* unused, Array<Vec3>* verts, Array<Tri>* tris) {
     (void)unused;
     Box box = self->mShape->GetBounds();
     f32 x0 = box.mMin[0], y0 = box.mMin[1], x1 = box.mMax[0], y1 = box.mMax[1];
@@ -141,11 +128,11 @@ s32 Fn_71000ED28C(Owner* self, void* unused, Array<Vec3>* verts, Array<Tri>* tri
     f32 cy = (y0 + y1) * 0.5f;
     f32 cx = (x0 + x1) * 0.5f;
     ShapeInfo* info = self->mShape->GetInfo();
-    f32 minExt = info->mMinExtent * g_71013BE78C;
-    f32 scale = g_71013C3578[level];
+    f32 minExt = info->mMinExtent * kMinExtentFactor;
+    f32 scale = kLevelScale[level];
     f32 cell = kCellOffset[level];
-    f32 ex = hx - minExt >= 0.0f ? hx : minExt;
-    f32 ey = hy - minExt >= 0.0f ? hy : minExt;
+    f32 ex = Max(hx, minExt);
+    f32 ey = Max(hy, minExt);
     f32 xmin = cx - ex, xmax = cx + ex;
     f32 ymin = cy - ey, ymax = cy + ey;
     const f32* origin = (const f32*)(info->mGrid + 0x28);

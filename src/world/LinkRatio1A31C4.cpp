@@ -1,11 +1,10 @@
 // A value from 0 to 1 for how far an object has come on the way between two linked parts, shaped by a curve. It is 0
 // when a part is missing or both are at the same place. Names are guesses.
 #include "audio/AudioVec.h"
+#include "math/CurveValue.h"
 #include "math/Functions.h"
 #include "math/Transform.h"
 #include "math/Vectors.h"
-
-f32 EvaluateCurveAt(const void* curve, f32 x, const void* cache);  // 0x7100018B48
 
 struct ParamSet;
 struct EntityWorld;
@@ -52,12 +51,12 @@ f32 ProgressSource::GetProgress(EntityWorld* world, ObjB53010* object) const {
                 const f32(&m)[3][4] = matrix.mMatrix.m;
                 AudioVec3 way = {start.x - m[0][3], start.y - m[1][3], start.z - m[2][3]};
                 f32 done = Vec3Length(&way);
-                way = vec::Sub(start, end);
+                way = start - end;
                 f32 total = Vec3Length(&way);
                 if (!(__builtin_fabsf(total) < kEpsilon))
                     value = EvaluateCurveAt(mProps->mCurve, done / total, nullptr);
             }
         }
     }
-    return vec::Min(vec::Max(0.0f, value), 1.0f);
+    return vec::Clamp01(value);
 }

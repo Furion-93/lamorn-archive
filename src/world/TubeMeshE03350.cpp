@@ -10,11 +10,11 @@
 // 20/24 mutations noticed. Fn_710070C780 counts s0-s7 as read, so the bounds' max z is left in s2 as in the original.
 #include "audio/AudioVec.h"
 #include "math/Functions.h"
+#include "math/Near.h"
 #include "math/Vectors.h"
 #include "math/WrapAngle.h"
+#include "memory/Alloc.h"
 #include "util/Heap.h"
-
-void Free(void* ptr);  // 0x7100002A38
 
 struct Mover {
     u8 _00[0xA8];
@@ -34,7 +34,6 @@ struct Quad {
 void PushQuad(void* array, const Quad* q) __asm__("Fn_710070C40C");
 void BuildParts(void* verts, void* quads, void* out, void* parts) __asm__("Fn_710070C780");
 void CtorMesh(void* self, void* verts, void* out, void* parts, void* materials) __asm__("Fn_710070C6F0");
-void* operator new(size_t size, const char* tag, void* heap);
 
 extern const f32 kSweepEps __asm__("g_71013BEEAC");  // 1e-5
 
@@ -107,7 +106,7 @@ void* BuildTube(Mover* mover, const AudioVec3* upIn, void* material, f32 step, f
     s32 vertCount;
     s32 quadCount = sides * n;
     s32 layers;
-    if (thickness > 1.1920929e-07f) {
+    if (thickness > kFloatEpsilon) {
         quadCount += sides;
         vertCount = layerVerts * 2;
         if (closed) {
@@ -145,7 +144,7 @@ void* BuildTube(Mover* mover, const AudioVec3* upIn, void* material, f32 step, f
             }
             NormalizeInPlace(&side);
             up = vec::Cross(side, d);
-            AudioVec3 negSide = {-side.x, -side.y, -side.z};
+            AudioVec3 negSide = -side;
             Matrix34 m = MatrixFromColumns(&negSide, &up, &d, &p);
             f32 a = start;
             for (s32 k = 0; k < ring; k++) {
@@ -154,7 +153,7 @@ void* BuildTube(Mover* mover, const AudioVec3* upIn, void* material, f32 step, f
                 a = angleStep + a;
             }
             f32 next = seg + t;
-            t = next - length >= 0.0f ? length : next;
+            t = Min(next, length);
         }
     }
 
@@ -178,7 +177,7 @@ void* BuildTube(Mover* mover, const AudioVec3* upIn, void* material, f32 step, f
         }
     }
     // with a thickness: the two ends, and the open arc's edges
-    if (thickness > 1.1920929e-07f) {
+    if (thickness > kFloatEpsilon) {
         Quad q;
         for (s32 j = 0; j < sides; j++) {
             u32 j1 = (j + 1) % ring;
@@ -238,7 +237,7 @@ void* BuildTube(Mover* mover, const AudioVec3* upIn, void* material, f32 step, f
     out.mArray.mCapacity = 0;
     out.mArray.mData = nullptr;
     BuildParts(&verts, &quads, &out, &parts);
-    void* mesh = operator new(0x50, "NA(0)", nullptr);
+    void* mesh = HeapAlloc(0x50);
     CtorMesh(mesh, &verts, &out, &parts, &materials);
     return mesh;
 }

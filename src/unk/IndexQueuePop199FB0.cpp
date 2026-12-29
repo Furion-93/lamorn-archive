@@ -2,14 +2,10 @@
 // end / "not linked") and returns it as a handle: index in the low 17 bits, the slot's bumped 15-bit
 // generation above. The lock is the frame-timing style spin lock whose last back-off step is
 // WaitForLock. Names are guesses.
+#include "nn/os.h"
 #include "types.h"
-
-namespace nn::os {
-void YieldThread();
-}
-
-struct FrameTiming;
-void WaitForLock(FrameTiming* timing);  // 0x7100057E44
+#include "util/Atomic.h"
+#include "util/SpinWait.h"
 
 struct IndexPool {
     s32 mSpinCount;           // 0x00
@@ -53,6 +49,6 @@ u32 IndexPool::Take() {  // hot
     u16 gen = *g + 1;
     *g = gen & 0x7FFF;
     u32 h = id | (u32)gen << 17;
-    __atomic_store_n(&mLock, 0, __ATOMIC_RELEASE);
+    StoreRelease(&mLock, 0);
     return h;
 }

@@ -1,5 +1,6 @@
 // Copies an angle (degrees, converted to radians and back) into a child object. Literal-pool float
 // constants: a function the profile never saw ([[gnu::cold]]). Names are guesses.
+#include "math/Numbers.h"
 #include "types.h"
 
 struct AngleSource {
@@ -24,5 +25,5 @@ void CopyAngle(AngleOwner* self) __asm__("_Z15CopyAngle6F6DF0P16AngleOwner6F6DF0
 // m: load scheduling (the original loads the target pointer first)
 // 0x71006F6DF0
 [[gnu::cold]] void CopyAngle(AngleOwner* self) {
-    (*self->mTarget)->mAngleDeg = self->mSource->mAngleDeg * 0.017453292f * 57.295776f;
+    (*self->mTarget)->mAngleDeg = self->mSource->mAngleDeg * kRadiansPerDegree * kDegreesPerRadian;
 }

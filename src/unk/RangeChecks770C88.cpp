@@ -1,18 +1,15 @@
 // A check that passes when an optional lower limit lies above the owner's value (+0xBC) and an
 // optional upper limit above that, or when one of the listed sub-checks passes. Names are guesses.
+#include "math/Numbers.h"
 #include "types.h"
+#include "util/VirtualSlots.h"
 
 struct CheckContext {
     u8 mUnk00[0x48];
     u8 mActive;  // 0x48
 };
 
-struct SubCheck {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
+struct SubCheck : VirtualSlots<5> {
     virtual bool Test(void* a, void* b, CheckContext* ctx);  // +0x28
 };
 
@@ -45,11 +42,11 @@ bool TestRangeCheck(RangeCheck* c, void* a, void* unused, void* b, CheckContext*
 bool TestRangeCheck(RangeCheck* c, void* a, void* unused, void* b, CheckContext* ctx) {  // hot 10000
     u8 hasLow = c->mHasLow;
     f32 lowValue = c->mLow;
-    f32 low = hasLow ? lowValue : 3.40282347e+38f;
+    f32 low = hasLow ? lowValue : kMaxFloat;
     if (low > c->mOwner->mValue) {
         u8 hasHigh = c->mHasHigh;  // cold
         f32 highValue = c->mHigh;  // cold
-        f32 high = hasHigh ? highValue : 3.40282347e+38f;  // cold
+        f32 high = hasHigh ? highValue : kMaxFloat;  // cold
         if (high > low)  // cold
             return true;  // cold
     }

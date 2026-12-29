@@ -30,45 +30,45 @@ struct Obj6AB1A0 {
     f32 mUnk55C;  // 0x55C
 };
 
-void Init6AB1A0(Obj6AB1A0* self, u64 a1, u64 a2, u64 a3, f32 f0);
+void Init6AB1A0(Obj6AB1A0* self, u64 a1, u64 a2, u64 a3, f32 f0) __asm__("_Z10Init6AB1A0P9Obj6AB1A0mmmf");
 
+// State 1 runs up to the end of the track, state 3 back to its start, four times as fast.
 // 0x71006AB1A0
 void Init6AB1A0(Obj6AB1A0* self, u64 a1, u64 a2, u64 a3, f32 f0) {
-    alignas(16) u8 loc50[0x30];
-    alignas(4) u8 loc3C[0x14];
-    alignas(4) u8 locC[0x30];
-    u8* v0 = (u8*)self->mUnk30;
-    u32 v1 = self->mUnk558;
-    if (v1 == 1) {
-        f32 r0 = Track6915E0_Duration(v0 + 0x178);  // cold
-        f32 v2 = self->mUnk55C;  // cold
-        if (!(v2 < r0)) {  // cold
-            self->mUnk558 = 2;  // cold
-        } else {
-            f32 t0 = v2 + f0;  // cold
-            self->mUnk55C = ((t0 - r0) >= 0.0f) ? r0 : t0;  // cold
+    alignas(16) u8 product[0x30];
+    alignas(4) u8 angle[0x4];
+    alignas(4) u8 turn[0x10];
+    alignas(4) u8 matrix[0x30];
+    u8* track = (u8*)self->mUnk30 + 0x178;
+    u32 state = self->mUnk558;
+    asm("" : "+r"(state));
+    if (state == 1) {
+        f32 end = Track6915E0_Duration(track);  // warm 1
+        f32 now = self->mUnk55C;  // warm 1
+        if (!(now < end)) {  // warm 1
+            self->mUnk558 = 2;  // warm 1
+        } else {  // warm 1
+            f32 next = now + f0;  // warm 1
+            self->mUnk55C = next - end >= 0.0f ? end : next;  // warm 1
         }
-    } else {
-        if (v1 == 3) {
-            f32 v3 = self->mUnk55C;  // cold
-            if (!(v3 > 0.0f)) {  // cold
-                Fn_7100A4C968(self, a1, 0);  // cold
-                self->mUnk558 = 0;  // cold
-            } else {
-                f32 t3 = __builtin_elementwise_fma(f0, -4.0f, v3);  // cold
-                self->mUnk55C = (t3 >= 0.0f) ? t3 : 0.0f;  // cold
-            }
+    } else if (state == 3) {
+        f32 now = self->mUnk55C;  // cold
+        if (!(now > 0.0f)) {  // cold
+            Fn_7100A4C968(self, a1, 0);  // cold
+            self->mUnk558 = 0;  // cold
+        } else {
+            f32 next = __builtin_elementwise_fma(f0, -4.0f, now);  // cold
+            self->mUnk55C = next >= 0.0f ? next : 0.0f;  // cold
         }
     }
-    f32 r2 = EvaluateCurveAt(v0 + 0x178, 0, self->mUnk55C);
-    At<f32>(loc3C, 0x10) = r2 * At<f32>(kDegToRadCF, 0);
-    Floats4f r3 = RotationX6AB2E8(loc3C + 0x10);
-    At<f32>(loc3C, 0) = r3.f0;
-    At<f32>(loc3C, 0x4) = r3.f1;
-    At<f32>(loc3C, 0x8) = r3.f2;
-    At<f32>(loc3C, 0xC) = r3.f3;
-    Fn_71006AB334(self, a1, a3, loc3C);
-    new (locC) Result(QuatToMatrix(loc3C));
-    new (loc50) Result(Mtx34Mul5712F8(a2, locC));
-    RawMemcpy(a2, loc50, 0x30);
+    At<f32>(angle, 0) = EvaluateCurveAt(track, 0, self->mUnk55C) * At<f32>(kDegToRadCF, 0);
+    Floats4f r = RotationX6AB2E8(angle);
+    At<f32>(turn, 0x0) = r.f0;
+    At<f32>(turn, 0x4) = r.f1;
+    At<f32>(turn, 0x8) = r.f2;
+    At<f32>(turn, 0xC) = r.f3;
+    Fn_71006AB334(self, a1, a3, turn);
+    new (matrix) Result(QuatToMatrix(turn));
+    new (product) Result(Mtx34Mul5712F8(a2, matrix));
+    RawMemcpy(a2, product, 0x30);
 }

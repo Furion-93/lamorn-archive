@@ -1,14 +1,10 @@
 // Positioning_ForceUpdatePositionLogic: updates the position logic that an enemy uses now, if it has one. Names are
 // guesses, except that of the script function.
+#include "util/Atomic.h"
 #include "util/KeyedSharedPtr.h"
+#include "util/VirtualSlots.h"
 
-struct PositionLogic {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
+struct PositionLogic : VirtualSlots<6> {
     virtual void Update(void* world, f32 time);  // +0x30
 };
 
@@ -43,7 +39,7 @@ void ForceUpdatePositionLogic(Positioning* self, void* world, f32 time) {  // ho
         none = cur == nullptr;                                    // cold
         curOwner->AddRef();                                       // cold
     }
-    if (__atomic_sub_fetch(&curOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    if (DropCount(&curOwner->mRefCount) <= 0)
         curOwner->Destroy();  // warm 1
     if (none)
         return;
@@ -53,7 +49,7 @@ void ForceUpdatePositionLogic(Positioning* self, void* world, f32 time) {  // ho
     RefCounted* owner = e->mOwner;
     owner->AddRef();
     p->Update(world, time);
-    if (__atomic_sub_fetch(&owner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    if (DropCount(&owner->mRefCount) <= 0)
         owner->Destroy();  // warm 1
     self->mIsUpdating = false;
 }

@@ -4,31 +4,8 @@
 // pointer that is assigned, and dropped at the end of the statement. Like CopySharedPair10C5400, but the missing source is more common than the assignment. 2 copies. Names are guesses.
 // Status m: the owner left in the temporary after the rare assignment is a phi that LLVM 19 coalesces
 // differently (one more register copy on the hot path per pointer).
+#include "unk/SharedPairCopy.h"
 #include "util/SharedPtr.h"
-
-struct SharedObject {};
-struct SharedDerived : SharedObject {};
-
-struct SharedSource {
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual TSharedPtr<SharedDerived> Get();
-};
-
-struct SharedPairSrc {
-    u8 pad0[8];
-    SharedSource* mFirst;  // 0x08
-    u8 pad10[8];
-    SharedSource* mSecond;  // 0x18
-};
-
-struct SharedPairDst {
-    u8 pad0[8];
-    TSharedPtr<SharedObject> mFirst;  // 0x08
-    TSharedPtr<SharedObject> mSecond;  // 0x18
-};
 
 void CopySharedPair(SharedPairSrc* self, SharedPairDst* out)
     __asm__("_Z21CopySharedPair1300910P20SharedPairSrc1300910P20SharedPairDst1300910");  // 0x7101300910

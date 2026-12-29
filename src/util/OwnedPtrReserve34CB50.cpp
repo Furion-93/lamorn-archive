@@ -4,8 +4,6 @@
 #include "memory/Alloc.h"
 #include "util/OwnedObject.h"
 
-void Free(void* ptr);  // 0x7100002A38
-
 struct OwnedPtr {
     u8 mOwned;             // 0x00
     OwnedObject* mObject;  // 0x08
@@ -20,37 +18,39 @@ struct OwnedPtrArray {
     void Reserve(u64 count) __asm__("_ZN19OwnedPtrArray34CB507ReserveEm");  // 0x710034CB50
 };
 
-// M: the destroy loop latch is inverted (b.eq exit + b loop in the original)
 // 0x710034CB50
 void OwnedPtrArray::Reserve(u64 count) {  // hot 100000
-    if ((u64)mCapacity >= count)
+    using T = OwnedPtr;
+    if ((u64)count <= (u64)(s64)mCapacity)
         return;
-    OwnedPtr* data = (OwnedPtr*)operator new[](count * sizeof(OwnedPtr), "NA(0)", nullptr);
-    OwnedPtr* old = mData;
+    u64 bytes = (u64)count * sizeof(T);
+    T* data = (T*)HeapAllocArray(bytes);
+    T* old = mData;
     if (mCount != 0) {
-        OwnedPtr* dst = data;  // warm 2
-#pragma nounroll
-        for (OwnedPtr *src = old, *end = old + mCount; src != end; ++src, ++dst) {  // warm 2
-            dst->mOwned = src->mOwned;  // warm 2
-            dst->mObject = src->mObject;  // warm 2
-            f32 value = src->mValue;  // warm 2
-            src->mOwned = 0;  // warm 2
-            dst->mValue = value;  // warm 2
+        T* src = old;  // count 10
+        T* dst = data;  // count 10
+        T* end = src + mCount;  // count 10
+#pragma clang loop unroll(disable)
+        for (; src != end; ++src, ++dst) {
+            dst->mOwned = src->mOwned;
+            dst->mObject = src->mObject;
+            f32 value = src->mValue;
+            src->mOwned = 0;
+            dst->mValue = value;
         }
-        old = mData;  // warm 2
-        if (mCount != 0) {  // warm 2
-            s64 left = mCount * (s32)sizeof(OwnedPtr);  // warm 2
-            OwnedPtr* it = old;  // warm 2
-#pragma nounroll
-            do {  // warm 2000
-                if (it->mOwned) {  // warm 2000
-                    if (it->mObject)  // cold
-                        it->mObject->Delete();  // cold
+        old = mData;  // count 10
+        if (mCount != 0) {  // count 10
+            T* it = old;  // count 400000
+            s64 rest = mCount * (s32)sizeof(T);  // count 400000
+#pragma clang loop unroll(disable)
+            do {
+                if (it->mOwned) {
+                    if (it->mObject)
+                        it->mObject->Delete();  // count 400000
                 }
-                ++it;  // warm 2000
-            } while ((left -= sizeof(OwnedPtr)) != 0);  // warm 2000
-            old = mData;  // warm 2
-        }
+            ++it; } while ((rest -= sizeof(T)) != 0);
+            old = mData;  // count 400000
+        }  // count 10
     }
     Free(old);
     mData = data;

@@ -1,15 +1,14 @@
 // Trims the block pool of a block deque (as DrainQueue79510's): every block of the deque lives on the pool
-// list at 0x20. An empty deque keeps max(2 * min, max) spare blocks (g_71019C8E20 {min, max}; none: all
+// list at 0x20. An empty deque keeps max(2 * min, max) spare blocks (gPoolLimits {min, max}; none: all
 // are freed), freeing blocks from the back or allocating new ones (0xFE0 bytes). A non-empty deque in
-// compact mode (g_71019C8E30 == 1) that does not start at a block's first slot moves its items to the
+// compact mode (gPoolCompact == 1) that does not start at a block's first slot moves its items to the
 // pool's first blocks; then the blocks in front of the first and behind the last used block go to a
 // local list, `min` blocks are put back in front of the used ones and `min` behind (taken from the local
 // list or newly allocated), up to `max` blocks in all half in front and half behind, and the rest of the
 // local list is freed. Names are guesses.
 #include "util/BlockDeque.h"
+#include "util/Bytes.h"
 #include "util/Heap.h"
-
-void CopyMemory(void* dst, const void* src, size_t size);  // 0x7100022260
 
 typedef TBlockDeque<u64, kPointersPerBlock> PoolDeque;
 typedef PoolDeque::Block PoolBlock;

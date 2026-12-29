@@ -7,7 +7,7 @@ struct Tuning;
 void InitIdPair(IdPair* p) __asm__("_Z16InitIdPair5989FCP12IdPair5989FC");  // 0x71005989FC
 void InitTuning(Tuning* t) __asm__("_Z16InitTuning621B7CP12Tuning621B7C");  // 0x7100621B7C
 
-extern u8 g_71017EE3C8[] __asm__("g_71017EE3C8");  // 0x71017EE3C8, vtable
+extern u8 kVtable9A5F8C2D[] __asm__("g_71017EE3C8");  // 0x71017EE3C8, vtable
 
 struct TuningOwner621B10 {
     void* mVtbl;          // 0x00
@@ -33,7 +33,7 @@ struct TuningOwner621B10 {
 
 // 0x7100621B10
 TuningOwner621B10::TuningOwner621B10() {
-    mVtbl = g_71017EE3C8;
+    mVtbl = kVtable9A5F8C2D;
     InitIdPair((IdPair*)mIds);
     m34 = 0.0f;
     m38 = 2.0f;

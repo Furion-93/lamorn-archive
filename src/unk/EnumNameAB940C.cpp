@@ -1,4 +1,5 @@
 // Name of an 11-value enum from a static String table, "Invalid" outside it. Names are guesses.
+#include "util/Atomic.h"
 #include "util/String.h"
 
 extern String gNames[11] __asm__("g_7101875F30");
@@ -16,6 +17,6 @@ String EnumName(u8 value) {
     s.mBuffer = src.mBuffer;
     s.mLength = src.mLength;
     if (s.mBuffer)
-        __atomic_add_fetch(&s.mBuffer->refCount, 1, __ATOMIC_SEQ_CST);
+        AddCount(&s.mBuffer->refCount);
     return s;
 }

@@ -59,8 +59,8 @@ OwnedPtrDCBAB4::~OwnedPtrDCBAB4() {
     }
 }
 
-extern u8 gVtblE8E304[] __asm__("g_71017B8AB8");
-extern u8 gVtblF36CC4[] __asm__("g_71017C4BD8");
+extern u8 kIdHandleVtable[] __asm__("g_71017B8AB8");
+extern u8 kEmptyPairVtable[] __asm__("g_71017C4BD8");
 
 // vtable and an id
 struct IdHandle {
@@ -72,7 +72,7 @@ void InitIdHandle(IdHandle* h, u32 id) __asm__("_Z18InitIdHandleE8E304P14IdHandl
 // 0x7100E8E304
 void InitIdHandle(IdHandle* h, u32 id) {
     h->mId = id;
-    h->mVtable = gVtblE8E304;
+    h->mVtable = kIdHandleVtable;
 }
 
 struct ObjF36CC4 {
@@ -84,7 +84,7 @@ struct ObjF36CC4 {
 
 // 0x7100F36CC4
 ObjF36CC4::ObjF36CC4() {
-    mVtable = gVtblF36CC4;
+    mVtable = kEmptyPairVtable;
     mUnk08 = 0;
     mUnk10 = 0;
 }

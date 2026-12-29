@@ -6,10 +6,9 @@
 #include <arm_neon.h>
 
 #include "game/ComponentTypes.h"
+#include "memory/Alloc.h"
+#include "util/CString.h"
 #include "world/Spawner.h"
-
-extern "C" void* memcpy(void* dst, const void* src, size_t n);
-void Free(void* ptr);
 
 // a handle list that lives inline up to 32 entries and moves to the heap past that
 struct HandleSet {
@@ -118,7 +117,7 @@ void MoveChildren(Spawner* self, EntityWorld* world, GrowingHandles* spawned) __
         if (parent == kNullHandle)
             return;
         EntityBase* component = world->mEntries[SlotOf(parent)].mEntity;
-        if (!component || component->mHandle != parent || (component->mFlags & 7) == 4)
+        if (!component || component->mHandle != parent || IsGone(component))
             return;
         entity = EntityOf(component);
     }

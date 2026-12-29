@@ -5,30 +5,12 @@
 // heap, the other two through Free). Names are guesses.
 #include "types.h"
 #include "memory/Alloc.h"
+#include "util/CString.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
+#include "world/NodeDesc.h"
 
-extern "C" void* memset(void* dst, int c, size_t n);
-void Free(void* ptr);  // 0x7100002A38
-
-extern u8 vt_71017BDA60[] __asm__("g_71017BDA60");
-extern u8 vt_71017C3CF8[] __asm__("g_71017C3CF8");
-
-struct Owned {
-    bool mOwned;  // 0x00
-    u8 _01[7];
-    void* mPtr;   // 0x08
-};
-
-struct Desc {
-    u8 _00[0x18];
-    u32 mId;        // 0x18
-    u8 _1C[0x3C - 0x1C];
-    bool mFlag;     // 0x3C
-    u8 _3D[3];
-    Owned mOwnerA;  // 0x40
-    Owned mOwnerB;  // 0x50
-};
+extern u8 kVtable7C9B685C[] __asm__("g_71017C3CF8");
 
 struct Record {
     u32 mData[5];
@@ -70,7 +52,7 @@ void InitComponent(BodyComponent* self, Desc* desc) __asm__("Fn_71005F08DC");
 
 // 0x71005F08DC
 void InitComponent(BodyComponent* self, Desc* desc) {
-    self->mVtable = vt_71017BDA60;  // hot
+    self->mVtable = kComponentBaseVtable;  // hot
     self->mOwnerA.mOwned = desc->mOwnerA.mOwned;
     self->mOwnerA.mPtr = desc->mOwnerA.mPtr;
     desc->mOwnerA.mOwned = false;
@@ -82,7 +64,7 @@ void InitComponent(BodyComponent* self, Desc* desc) {
     self->mOwnedB = desc->mOwnerB.mOwned;
     self->mInfo = desc->mOwnerB.mPtr;
     desc->mOwnerB.mOwned = false;
-    self->mVtable = vt_71017C3CF8;
+    self->mVtable = kVtable7C9B685C;
     memset(&self->mBody, 0, sizeof(Body));
     __builtin_memset(self->mUnkB8, 0xFF, sizeof(self->mUnkB8));
     self->mUnkD0 = 0;
@@ -94,7 +76,7 @@ void InitComponent(BodyComponent* self, Desc* desc) {
 
     HeapArray<Record>* a = &self->mBody.mA;
     {
-        Record* data = (Record*)operator new[](8 * sizeof(Record), "NA(0)", nullptr);
+        Record* data = (Record*)HeapAllocArray(8 * sizeof(Record));
         Record* src = a->mData;
         if (a->mCount != 0) {
             Record* dst = data;  // warm 10
@@ -114,7 +96,7 @@ void InitComponent(BodyComponent* self, Desc* desc) {
     }
     a = &self->mBody.mB;
     if ((u32)a->mCapacity < 8) {
-        Record* data = (Record*)operator new[](8 * sizeof(Record), "NA(0)", nullptr);  // cold
+        Record* data = (Record*)HeapAllocArray(8 * sizeof(Record));  // cold
         Record* src = a->mData;  // warm 10
         if (a->mCount != 0) {  // warm 10
             Record* dst = data;  // cold
@@ -129,7 +111,7 @@ void InitComponent(BodyComponent* self, Desc* desc) {
     }
     a = &self->mBody.mC;
     if ((u32)a->mCapacity < 8) {
-        Record* data = (Record*)operator new[](8 * sizeof(Record), "NA(0)", nullptr);  // cold
+        Record* data = (Record*)HeapAllocArray(8 * sizeof(Record));  // cold
         Record* src = a->mData;  // warm 10
         if (a->mCount != 0) {  // warm 10
             Record* dst = data;  // cold

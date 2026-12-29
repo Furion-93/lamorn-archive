@@ -85,18 +85,18 @@ struct PartDef {
     PartConnection* mConnections;  // 0x58
 };
 
-struct Component7D6F8C {
+struct ConnectedComponent {
     u8 _00[0x10];
     const PartDef* mDef;  // 0x10
     u8 _18[8];
     EntityInfo* mEntity;  // 0x20
 };
 
-s32 CountVisibleReceivers(const Component7D6F8C* self, const WorldPart* world, s32 state)
+s32 CountVisibleReceivers(const ConnectedComponent* self, const WorldPart* world, s32 state)
     __asm__("Fn_71007D6F8C");
 
 // 0x71007D6F8C
-s32 CountVisibleReceivers(const Component7D6F8C* self, const WorldPart* world, s32 state) {
+s32 CountVisibleReceivers(const ConnectedComponent* self, const WorldPart* world, s32 state) {
     using KeyNode = WorldPart::KeyNode;
 
     s32 count = 0;

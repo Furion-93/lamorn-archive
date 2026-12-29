@@ -2,6 +2,7 @@
 // whether the first one is active. A component that carries such links itself passes the note on. What the letters
 // 'LACT' and 'TACT' stand for is not known. Names are guesses.
 // Status M: tools/synth/LinkedActivate488000.py (--real --no-step-in) REAL-EQUAL at 93 % / 95 % and 100 % / 100 %.
+#include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "ui/LinkIterator.h"
@@ -75,7 +76,7 @@ void NoteInLinked(CEntityComponent* self, EntityWorld* world)
 // 0x710048823C
 [[gnu::cold]] [[gnu::noinline]] void NoteInLinked(CEntityComponent* self, EntityWorld* world) {
     LinkQuery query(self, (StateContext*)world, kLinkKind, kTypeEntity);
-    u8 note = (self->mFlags & 0xF8) == 0xD8 ? LinkedEntity::kLinkIsActive : 0;
+    u8 note = IsActiveState(self->mFlags) ? LinkedEntity::kLinkIsActive : 0;
     for (LinkCursor it = LinkCursor::First(&query); !it.IsAtEnd();
          FindLink((const LinkQuery*)it.mQuery, &it, it.mEnd, &it.mTargets)) {
         LinkedEntity* entity = GetEntity(world, it.mTargets.mHandle);

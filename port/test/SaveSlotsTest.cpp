@@ -162,6 +162,7 @@ void Fn_710071E88C(u8* s, void* stream, u8*, u32 version, void* options) {
 void mp4x_bossrush_start(u8*) {}
 int sLeaves = -1;
 int mp4x_bossrush_slots() { return sLeaves; }
+bool mp4x_finish_is(const u8*) { return false; }
 void Fn_710071EA40(u8*, void*) {}
 void Fn_710071E820() {}
 void SlotsStream(void* s, const u8* data, u64 size) { *(Stream*)s = {data, size}; }
@@ -363,6 +364,20 @@ int main() {
     CHECK(Holds(10) == "/first" && Holds(3) == third);
     Restart();
     CHECK(Holds(10) == "/first" && Holds(3) == third && SlotInRow(2) == 10);
+    OpenPage();
+
+    // before a save of another kind the slot is copied to the first empty one, wherever that is
+    CHECK(Keep(sSaves->get(), (u32)RowOf(9)) == 0);
+    Erase(5);
+    const std::string tenth = Holds(10);
+    for (bool shown : {false, true}) {
+        CHECK(GoTo(shown ? 5 : 10) && (RowOf(4) >= 0) == shown);
+        CHECK(shown ? Keep(sSaves->get(), (u32)Focus()) == 0 : Keep(sSaves->get(), (u32)RowOf(9) + 3) == 5 && Holds(5) == tenth && Holds(10) == tenth);
+    }
+    Erase(4);
+    CHECK(GoTo(5) && RowOf(3) >= 0 && Keep(sSaves->get(), (u32)Focus()) == 4 && Holds(4) == tenth && sRounds[13] == sRounds[19]);
+    Write(), Restart();
+    CHECK(Holds(4) == tenth && Holds(5) == tenth && Holds(10) == tenth);
     OpenPage();
 
     // a damaged file is kept beside the new one

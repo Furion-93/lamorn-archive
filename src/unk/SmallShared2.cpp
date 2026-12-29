@@ -1,21 +1,18 @@
 // More small helpers with many exact copies (dupes.py). Names are guesses.
 #include "game/AssetRef.h"
+#include "memory/Alloc.h"
+#include "util/Atomic.h"
+#include "util/PlacementNew.h"
 #include "util/RefCounted.h"
+#include "util/VirtualSlots.h"
 
-void Free(void* ptr);  // 0x7100002A38
-inline void* operator new(size_t, void* where) noexcept {
-    return where;
-}
 struct Component;
 void DestroyComponent(Component* self) __asm__("Fn_71002ED5C4");  // 0x71002ED5C4
-void BaseDtor(void* self) __asm__("Fn_710011E2D8");               // 0x710011E2D8
+void BaseDtor(void* self) __asm__("Fn_710011E2D8");  // 0x710011E2D8
 
 // --- 0x7100E8DC78 (27 exact copies): forward to vtable slot +0x18, dropping the third argument
-class Forward18 {
+class Forward18 : public VirtualSlots<3> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
     virtual void* Call(void* a, void* c, void* d);  // +0x18
 };
 
@@ -57,7 +54,7 @@ void ReleaseString(BufHolder* h) __asm__("_Z16ReleaseBuf5B5E00P15BufHolder5B5E00
 // 0x71005B5E00
 void ReleaseString(BufHolder* h) {
     if (h->mBuf) {
-        if (__atomic_sub_fetch(&h->mBuf->mRefCount, 1, __ATOMIC_SEQ_CST) == 0)  // warm
+        if (DropCount(&h->mBuf->mRefCount) == 0)  // warm
             Free(h->mBuf);  // warm
     }
 }
@@ -122,13 +119,8 @@ struct Result {
     Result(const Result& other);
     ~Result();
 };
-class Source {
+class Source : public VirtualSlots<5> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
     virtual Result Get(void* holder);  // +0x28
 };
 struct Holder {
@@ -176,14 +168,14 @@ struct RefAt10C {
     u8 mUnk00[0x10];
     RefCounted* mRef;  // 0x10
 };
-void DestroyBase14D92CC(RefAt10C* h) __asm__("Fn_710014D92C");
+void DestroyBase(RefAt10C* h) __asm__("Fn_710014D92C");
 void DestroyRefAt10C(RefAt10C* h);  // 0x71007C57B8
 
 // 0x71007C57B8
 void DestroyRefAt10C(RefAt10C* h) {  // hot
-    if (__atomic_sub_fetch(&h->mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    if (DropCount(&h->mRef->mRefCount) <= 0)
         h->mRef->Destroy();
-    DestroyBase14D92CC(h);
+    DestroyBase(h);
 }
 
 // --- 0x7100D46E58 (6 exact copies): ask the object at +0x10 (vtable slot +0x10) under the mutex at +8
@@ -302,7 +294,6 @@ void MoveAssignOptAsset(OptAsset* self, OptAsset* other) {
 }
 
 // --- 0x71005B5180 (6 exact copies): create a 0x78-byte object from two arguments, returned as an owner
-void* operator new(size_t size, const char* tag, void* heap);  // 0x710001B840
 struct Made;
 void ConstructMade(Made* obj, void* a, void* b) __asm__("Fn_71006AFCC4");
 struct Owner {
@@ -310,11 +301,11 @@ struct Owner {
     ~Owner();
 };
 
-Owner MakeOwned5B5180(void* a, void* b) __asm__("_Z15MakeOwned5B5180PvS_");  // 0x71005B5180
+Owner MakeOwned(void* a, void* b) __asm__("_Z15MakeOwned5B5180PvS_");  // 0x71005B5180
 
 // 0x71005B5180
-Owner MakeOwned5B5180(void* a, void* b) {
-    Made* obj = (Made*)operator new(0x78, "NA(0)", nullptr);
+Owner MakeOwned(void* a, void* b) {
+    Made* obj = (Made*)HeapAlloc(0x78);
     ConstructMade(obj, a, b);
     return Owner{obj};
 }

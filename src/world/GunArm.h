@@ -2,6 +2,7 @@
 // The entity linked to the player's gun that shows its movements: the script functions of the gun (GunShooting,
 // GunChargeLoop, MissileShooting ...) hand every message they get on to it. That it is the arm is a guess, like all
 // names here.
+#include "game/ComponentTypes.h"
 #include "game/PlayerGun.h"
 #include "world/FirstLinked.h"
 
@@ -19,7 +20,7 @@ struct GunArm : LinkEntityFL {
 };
 
 [[gnu::always_inline]] inline GunArm* FindGunArm(PlayerGun* gun, EntityWorld* world) {
-    return static_cast<GunArm*>(FindFirstLinked((LinkEntityFL*)gun, world, gGunArmLink, 0x327E6E8A, 0x0C7DA72D));
+    return static_cast<GunArm*>(FindFirstLinked((LinkEntityFL*)gun, world, gGunArmLink, kPlayerPartClass, kTypeGunArm));
 }
 
 // The first is used for the movements that go on until the state is left (GunChargeLoop, MissileOpenLoop), the second

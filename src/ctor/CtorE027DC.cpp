@@ -1,8 +1,10 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include <arm_neon.h>
 
+#include "math/RowSum.h"
 #include "types.h"
 #include "util/RawMemory.h"
+
 typedef float32x4_t v4f;
 
 struct ObjE027DC {
@@ -22,52 +24,52 @@ RetE027DC InitE027DC(ObjE027DC* self, u8* a1);
 // 0x7100E027DC
 RetE027DC InitE027DC(ObjE027DC* self, u8* a1) {
     RetE027DC ret;
-    u32 v0 = self->mUnk40;
-    u64 v1 = At<u64>(a1, 0x20);
-    u64 v2 = At<u64>(a1, 0x28);
-    u64 t0 = (u64)((v0 == 0) ? (u64)((u8*)self + 0x48) : (u64)((u8*)self + 0x38));
-    u64 v3 = At<u64>(t0, 0);
-    u32 v4 = At<u32>(v3, 0x10);
-    u32 v5 = At<u32>(v3, 0x1C);
-    f64 v6 = At<f64>(v3, 0x8);
-    f64 v7 = At<f64>(v3, 0x14);
-    f64 t3 = __builtin_bit_cast(f64, (u64)v4 | 0x3F80000000000000ull);
-    f64 t4 = __builtin_bit_cast(f64, (u64)v5 | 0x3F80000000000000ull);
-    v4f t5 = vreinterpretq_f32_u64(vsetq_lane_u64(vgetq_lane_u64(vreinterpretq_u64_f32(vreinterpretq_f32_f64(vsetq_lane_f64(t3, vdupq_n_f64(0), 0))), 0), vreinterpretq_u64_f32(vreinterpretq_f32_f64(vsetq_lane_f64(v6, vdupq_n_f64(0), 0))), 1));
-    v4f t6 = vreinterpretq_f32_u64(vsetq_lane_u64(vgetq_lane_u64(vreinterpretq_u64_f32(vreinterpretq_f32_f64(vsetq_lane_f64(t4, vdupq_n_f64(0), 0))), 0), vreinterpretq_u64_f32(vreinterpretq_f32_f64(vsetq_lane_f64(v7, vdupq_n_f64(0), 0))), 1));
-    u64 v8 = At<u64>(a1, 0);
-    u64 v9 = At<u64>(a1, 0x8);
-    u64 v10 = At<u64>(a1, 0x10);
-    u64 v11 = At<u64>(a1, 0x18);
-    v4f t7 = vmulq_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v8), vcreate_u64(v9))), t5);
-    v4f t8 = vmulq_f32(vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v8), vcreate_u64(v9))), t6);
-    v4f t9 = vmulq_f32(t5, vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v10), vcreate_u64(v11))));
-    v4f t10 = vmulq_f32(t6, vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v10), vcreate_u64(v11))));
-    v4f t11 = vmulq_f32(t5, vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v1), vcreate_u64(v2))));
-    v4f t12 = vmulq_f32(t6, vreinterpretq_f32_u64(vcombine_u64(vcreate_u64(v1), vcreate_u64(v2))));
-    v4f t13 = vminq_f32(t7, t8);
-    v4f t14 = vmaxq_f32(t7, t8);
-    v4f t15 = vminq_f32(t9, t10);
-    v4f t16 = vmaxq_f32(t9, t10);
-    v4f t17 = vminq_f32(t11, t12);
-    v4f t18 = vmaxq_f32(t11, t12);
-    v4f t20 = vcombine_f32(vget_low_f32(vaddq_f32(vextq_f32(t13, t13, 2), t13)), vdup_n_f32(0));
-    v4f t22 = vcombine_f32(vget_low_f32(vaddq_f32(vextq_f32(t14, t14, 2), t14)), vdup_n_f32(0));
-    v4f t24 = vcombine_f32(vpadd_f32(vget_low_f32(t20), vget_low_f32(t20)), vdup_n_f32(0));
-    v4f t25 = vcombine_f32(vget_low_f32(vaddq_f32(vextq_f32(t15, t15, 2), t15)), vdup_n_f32(0));
-    v4f t27 = vcombine_f32(vpadd_f32(vget_low_f32(t22), vget_low_f32(t22)), vdup_n_f32(0));
-    v4f t28 = vcombine_f32(vget_low_f32(vaddq_f32(vextq_f32(t16, t16, 2), t16)), vdup_n_f32(0));
-    v4f t30 = vcombine_f32(vpadd_f32(vget_low_f32(t25), vget_low_f32(t25)), vdup_n_f32(0));
-    v4f t31 = vcombine_f32(vget_low_f32(vaddq_f32(vextq_f32(t17, t17, 2), t17)), vdup_n_f32(0));
-    v4f t33 = vcombine_f32(vpadd_f32(vget_low_f32(t28), vget_low_f32(t28)), vdup_n_f32(0));
-    v4f t34 = vcombine_f32(vget_low_f32(vaddq_f32(vextq_f32(t18, t18, 2), t18)), vdup_n_f32(0));
-    v4f t35 = vcombine_f32(vzip1_f32(vget_low_f32(t24), vget_low_f32(t30)), vdup_n_f32(0));
-    v4f t36 = vcombine_f32(vpadd_f32(vget_low_f32(t31), vget_low_f32(t31)), vdup_n_f32(0));
-    v4f t37 = vcombine_f32(vzip1_f32(vget_low_f32(t27), vget_low_f32(t33)), vdup_n_f32(0));
-    ret.mUnk00 = vgetq_lane_f64(vreinterpretq_f64_f32(t35), 0);
-    v4f t38 = vcombine_f32(vpadd_f32(vget_low_f32(t34), vget_low_f32(t34)), vdup_n_f32(0));
-    ret.mUnk08 = vgetq_lane_f32(t36, 0);
-    At<f64>(&ret, 0xC) = vgetq_lane_f64(vreinterpretq_f64_f32(t37), 0);
-    ret.mUnk14 = vgetq_lane_f32(t38, 0);
+    u32 field40 = self->mUnk40;
+    u8* at38 = (u8*)self + 0x38;
+    asm volatile("" : "+r"(at38));
+    u8* at48 = (u8*)self + 0x48;
+    asm volatile("" : "+r"(at48));
+    float32x4_t value20 = At<float32x4_t>(a1, 0x20);
+    u64 picked = field40 == 0 ? (u64)at48 : (u64)at38;
+    u64 table = At<u64>(picked, 0);
+    u32 third = At<u32>(table, 0x10);
+    u32 value1C = At<u32>(table, 0x1C);
+    float32x2_t second = At<float32x2_t>(table, 8);
+    u64 made = (u64)third | 0x3F80000000000000;
+    u64 made2 = (u64)value1C | 0x3F80000000000000;
+    float32x2_t made3 = vcreate_f32(made);
+    float32x2_t made4 = vcreate_f32(made2);
+    float32x4_t made5 = vcombine_f32(second, made3);
+    float32x4_t made6 = vcombine_f32(At<float32x2_t>(table, 0x14), made4);
+    float32x4_t first = At<float32x4_t>(a1, 0);
+    float32x4_t third2 = At<float32x4_t>(a1, 0x10);
+    float32x4_t made7 = vmulq_f32(first, made5);
+    float32x4_t made8 = vmulq_f32(first, made6);
+    float32x4_t made9 = vmulq_f32(made5, third2);
+    float32x4_t made10 = vmulq_f32(made6, third2);
+    float32x4_t held = value20;
+    asm("" : "+w"(held));
+    float32x4_t made11 = vmulq_f32(made5, held);
+    float32x4_t held2 = value20;
+    asm("" : "+w"(held2));
+    float32x4_t made12 = vmulq_f32(made6, held2);
+    float32x4_t made13 = vminq_f32(made7, made8);
+    float32x4_t made14 = vmaxq_f32(made7, made8);
+    float32x4_t made15 = vminq_f32(made9, made10);
+    float32x4_t made16 = vmaxq_f32(made9, made10);
+    float32x4_t made17 = vminq_f32(made11, made12);
+    float32x4_t made18 = vmaxq_f32(made11, made12);
+    float32x2_t made24 = RowSum(made13);
+    float32x2_t made27 = RowSum(made14);
+    float32x2_t made30 = RowSum(made15);
+    float32x2_t made33 = RowSum(made16);
+    float32x2_t made35 = vzip1_f32(made24, made30);
+    float32x2_t made36 = RowSum(made17);
+    float32x2_t made37 = vzip1_f32(made27, made33);
+    At<float32x2_t>((u8*)&ret, 0) = made35;
+    float32x2_t made38 = RowSum(made18);
+    At<f32>((u8*)&ret, 8) = vget_lane_f32(made36, 0);
+    At<float32x2_t>((u8*)&ret, 0xC) = made37;
+    At<f32>((u8*)&ret, 0x14) = vget_lane_f32(made38, 0);
     return ret;
 }

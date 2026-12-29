@@ -29,7 +29,7 @@ struct AssetSlotVector {
 
     static AssetSlot* Allocate(u64 cap) {
         u64 size = cap * sizeof(AssetSlot);
-        return (AssetSlot*)(size ? AllocTagged(size, 2, 1, 8, "NA(0)", "uint8") : nullptr);
+        return (AssetSlot*)(size ? AllocArray(size) : nullptr);
     }
     static void Release(AssetSlot* data) { HeapFree(data); }
 };

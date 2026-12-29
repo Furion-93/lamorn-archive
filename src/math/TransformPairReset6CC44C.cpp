@@ -3,32 +3,29 @@
 #include "main/Module.h"
 #include "math/Directions.h"
 #include "math/Transform.h"
-
-inline void* operator new(size_t, void* where) noexcept {
-    return where;
-}
+#include "util/PlacementNew.h"
 
 // DecomposeTransform as the original calls it: result in x8
 typedef f32 F32x2 __attribute__((ext_vector_type(2)));
 
 // a DecomposedTransform as five float pairs
-struct Transform6CC44C {
+struct PairwiseTransform {
     F32x2 v[5];
 };
-static_assert(sizeof(Transform6CC44C) == sizeof(DecomposedTransform));
+static_assert(sizeof(PairwiseTransform) == sizeof(DecomposedTransform));
 
-Transform6CC44C DecomposeTransformRet(const Matrix34* m) __asm__("_Z18DecomposeTransformPK8Matrix34");
+PairwiseTransform DecomposeTransformRet(const Matrix34* m) __asm__("_Z18DecomposeTransformPK8Matrix34");
 
 struct TransformPair {
-    Transform6CC44C mFrom;  // 0x00
-    Transform6CC44C mTo;    // 0x28
+    PairwiseTransform mFrom;  // 0x00
+    PairwiseTransform mTo;    // 0x28
     u64 a;                  // 0x50
     u64 b;                  // 0x58
 
     TransformPair() {
         FillBytes(this, 0, sizeof(*this));
-        new (&mFrom) Transform6CC44C(DecomposeTransformRet(&kIdentityMatrix));
-        new (&mTo) Transform6CC44C(DecomposeTransformRet(&kIdentityMatrix));
+        new (&mFrom) PairwiseTransform(DecomposeTransformRet(&kIdentityMatrix));
+        new (&mTo) PairwiseTransform(DecomposeTransformRet(&kIdentityMatrix));
         a = 0;
         b = 0xFFFFFFFF00000000;
     }
@@ -44,12 +41,12 @@ struct TransformPair {
     }
 };
 
-void ResetTransformPair6CC44C(TransformPair* p)
+void ResetTransformPair(TransformPair* p)
     __asm__("_Z24ResetTransformPair6CC44CP19TransformPair6CC44C");  // 0x71006CC44C
 
 // m: the original keeps the temporary's last stores and does not pair the copy's stores
 // 0x71006CC44C
-void ResetTransformPair6CC44C(TransformPair* p) {
+void ResetTransformPair(TransformPair* p) {
     *p = TransformPair();
 }
 
@@ -60,11 +57,11 @@ struct OnePairOwner {
     bool mFlag;           // 0x88
 };
 
-void ResetTransformPair1177394(OnePairOwner* self) __asm__("Fn_7101177394");
+void ResetTransformPair(OnePairOwner* self) __asm__("Fn_7101177394");
 
 // m: like ResetTransformPair (unpaired copy stores, the temporary's last store is kept)
 // 0x7101177394
-void ResetTransformPair1177394(OnePairOwner* self) {
+void ResetTransformPair(OnePairOwner* self) {
     self->mPair = TransformPair();
     self->mFlag = false;
 }

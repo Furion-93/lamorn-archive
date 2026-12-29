@@ -5,7 +5,6 @@
 #include "unk/ParamSet.h"
 EntityBase* LinkedEntity(EntityWorld* world, u64 handle)
     __asm__("_Z18LinkedEntity9B0710P11EntityWorldm");  // 0x71009B0710
-// M: the early null returns get their own mov x0, xzr block instead of sharing the last one
 // 0x71009B0710
 EntityBase* LinkedEntity(EntityWorld* world, u64 handle) {  // hot
     EntityEntry* entries = world->mEntries;
@@ -22,7 +21,7 @@ EntityBase* LinkedEntity(EntityWorld* world, u64 handle) {  // hot
         return nullptr;
     EntityBase* l = entries[SlotOf(h)].mEntity;
     if (!l || l->mHandle != (u32)h || !IsAlive(l)) {
-        asm("");
+        asm volatile("" : "+r"(l));  // count 300
         l = nullptr;
     }
     return l;

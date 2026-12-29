@@ -1,8 +1,7 @@
 // Destructors of {count, capacity, items} arrays whose item destruction is out of line (the same code
 // as the AppResUnk18Unk68/Unk10 destructors in res/). Names are guesses.
+#include "memory/Alloc.h"
 #include "types.h"
-
-void Free(void* ptr);  // 0x7100002A38
 
 struct ArrayItem {
     ~ArrayItem() __asm__("Fn_7100FC4888");  // 0x7100FC4888

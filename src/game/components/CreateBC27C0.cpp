@@ -1,4 +1,4 @@
-// A component of type 986ad9ea, with two queues of calls. Names are guesses.
+// A component of type 0x986AD9EA, with two queues of calls. Names are guesses.
 #include "game/ComponentParts.h"
 
 extern const u8 kComponent986AD9EAVtable[] __asm__("g_71017CD990");  // 0x71017CD990

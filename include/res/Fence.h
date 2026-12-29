@@ -1,16 +1,9 @@
 #pragma once
 // A fence for the command queue: a flag plus a light event, kept alive by a ref-counted holder.
 // Layout from PumpLoader (0x710027AF4C) and its callees; names are guesses.
+#include "nn/os.h"
 #include "util/RefCounted.h"
 #include "util/SharedPtr.h"
-
-extern ENGINE_API RefCounted gNullResource;  // 0x7101825338
-
-namespace nn::os {
-struct LightEventType {
-    u8 storage[0xC];
-};
-}  // namespace nn::os
 
 struct Fence {
     void Reset();  // 0x710027B010, flag = 0 (release store)

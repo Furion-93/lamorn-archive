@@ -1,26 +1,31 @@
 // Small helpers found bottom-up (work2, round 13). Names are guesses.
+#include "audio/SoundSmallBuffer.h"
+#include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "game/GameVariables.h"
 #include "game/InputStream.h"
+#include "game/ValueRange.h"
 #include "main/Module.h"
+#include "math/Box.h"
+#include "math/CMath.h"
+#include "math/MinMax.h"
 #include "math/Types.h"
+#include "math/VectorMath.h"
+#include "memory/Alloc.h"
+#include "unk/InlineVec.h"
 #include "util/DefaultId20.h"
 #include "util/EmptyText.h"
 #include "util/FastMath.h"
 #include "util/ObjId.h"
 #include "util/Opaque.h"
 #include "util/String.h"
-
-extern "C" f32 sinf(f32);
-extern "C" f32 cosf(f32);
-
-void* operator new(size_t size, const char* tag, void* heap, int flags, int category);
+#include "util/VirtualSlots.h"
 
 bool MapEnumValue(u32* out, u32 value, const void* table, s32 count) __asm__("_Z12MapEnumValuePjjPK12EnumMapEntryi");
 
 // --- 0x710077A6C0: enum read from the stream, default 4
-extern u8 g_71013D5570[];  // --- 0x71013D5570
+extern u8 kEnumMap3D5570[] __asm__("g_71013D5570");  // --- 0x71013D5570
 
 u32 ReadMappedEnum77A6C0(CInputStream& in);  // 0x710077A6C0
 
@@ -28,11 +33,11 @@ u32 ReadMappedEnum77A6C0(CInputStream& in);  // 0x710077A6C0
 u32 ReadMappedEnum77A6C0(CInputStream& in) {
     u32 value = in.ReadLong();
     u32 mapped;
-    return MapEnumValue(&mapped, value, g_71013D5570, 4) ? mapped : 4;
+    return MapEnumValue(&mapped, value, kEnumMap3D5570, 4) ? mapped : 4;
 }
 
 // --- 0x71007E3270: enum read from the stream, default 4
-extern u8 g_71013D2364[];  // --- 0x71013D2364
+extern u8 kEnumMap3D2364[] __asm__("g_71013D2364");  // --- 0x71013D2364
 
 u32 ReadMappedEnum7E3270(CInputStream& in);  // 0x71007E3270
 
@@ -40,15 +45,10 @@ u32 ReadMappedEnum7E3270(CInputStream& in);  // 0x71007E3270
 u32 ReadMappedEnum7E3270(CInputStream& in) {
     u32 value = in.ReadLong();
     u32 mapped;
-    return MapEnumValue(&mapped, value, g_71013D2364, 6) ? mapped : 4;
+    return MapEnumValue(&mapped, value, kEnumMap3D2364, 6) ? mapped : 4;
 }
 
 // --- 0x71007B31AC: corner of a box in a direction (support point)
-struct Box {
-    Vec3 mMin;  // 0x00
-    Vec3 mMax;  // 0x0C
-};
-
 Vec3 SupportPoint(const Box* box, const Vec3* dir)
     __asm__("_Z18SupportPoint7B31ACPK9Box7B31ACPK7Vec3_13");  // 0x71007B31AC
 
@@ -64,10 +64,10 @@ Vec3 SupportPoint(const Box* box, const Vec3* dir) {
 }
 
 // --- 0x710082A9F8: checked entity cast
-EntityBase* CastEntity82A9F8(EntityBase* e);  // 0x710082A9F8
+EntityBase* AsType00F4579F(EntityBase* e) __asm__("_Z16CastEntity82A9F8P10EntityBase");  // 0x710082A9F8
 
 // 0x710082A9F8
-EntityBase* CastEntity82A9F8(EntityBase* e) {
+EntityBase* AsType00F4579F(EntityBase* e) {
     if (e) {  // hot
         if (e->GetTypeId() == 0xF4579F)
             return e;
@@ -76,23 +76,22 @@ EntityBase* CastEntity82A9F8(EntityBase* e) {
 }
 
 // --- 0x710089736C: clamps a value to [0, limit] when in state 2
-struct Clamp {
+struct LimitedValue {
     u8 _pad0[0x2C];
     f32 mValue;  // 0x2C
     f32 mLimit;  // 0x30
     s32 mState;  // 0x34
 };
 
-bool Update(Clamp* o) __asm__("_Z12Update89736CP11Clamp89736C");  // 0x710089736C
+bool Update(LimitedValue* o) __asm__("_Z12Update89736CP11Clamp89736C");  // 0x710089736C
 
 // 0x710089736C
-bool Update(Clamp* o) {
+bool Update(LimitedValue* o) {
     if (o->mState == 2) {
         f32 limit = o->mLimit;
         o->mState = 1;
         f32 v = limit - o->mValue;
-        v = 0.0f - v >= 0.0f ? 0.0f : v;
-        v = v - limit >= 0.0f ? limit : v;
+        v = Clamp(v, 0.0f, limit);
         o->mValue = v;
     }
     return true;
@@ -106,10 +105,10 @@ struct Params928300 {
     u8 mParam[6][0x30];
 };
 
-void InitParams928300(Params928300* o);  // 0x7100928300
+void InitParams(Params928300* o) __asm__("_Z16InitParams928300P12Params928300");  // 0x7100928300
 
 // 0x7100928300
-void InitParams928300(Params928300* o) {
+void InitParams(Params928300* o) {
     InitConvergenceParam((NamedFloatParam*)o->mParam[0]);
     InitConvergenceParam((NamedFloatParam*)o->mParam[1]);
     InitConvergenceParam((NamedFloatParam*)o->mParam[2]);
@@ -131,12 +130,8 @@ Segment Translate(const Segment* s, const Vec3* d)
 // 0x710094734C
 Segment Translate(const Segment* s, const Vec3* d) {
     Segment r;
-    r.mA.x = s->mA.x + d->x;
-    r.mA.y = s->mA.y + d->y;
-    r.mA.z = s->mA.z + d->z;
-    r.mB.x = d->x + s->mB.x;
-    r.mB.y = d->y + s->mB.y;
-    r.mB.z = d->z + s->mB.z;
+    r.mA = s->mA + *d;
+    r.mB = *d + s->mB;
     r.mExtra = s->mExtra;
     return r;
 }
@@ -173,22 +168,22 @@ bool TargetFlag(Holder* h) {
 }
 
 // --- 0x710086D8E4: checked entity cast
-EntityBase* CastEntity86D8E4(EntityBase* e);  // 0x710086D8E4
+EntityBase* AsDespawn(EntityBase* e) __asm__("_Z16CastEntity86D8E4P10EntityBase");  // 0x710086D8E4
 
 // 0x710086D8E4
-[[gnu::cold]] EntityBase* CastEntity86D8E4(EntityBase* e) {
+[[gnu::cold]] EntityBase* AsDespawn(EntityBase* e) {
     if (e) {  // hot
-        if (e->GetTypeId() == 0x52BFD9AD)  // warm 10
+        if (e->GetTypeId() == kTypeDespawn)  // warm 10
             return e;  // warm 10
     }
     return nullptr;
 }
 
 // --- 0x71008AFD04: checked entity cast
-EntityBase* CastEntity8AFD04(EntityBase* e);  // 0x71008AFD04
+EntityBase* AsDamageShield(EntityBase* e) __asm__("_Z16CastEntity8AFD04P10EntityBase");  // 0x71008AFD04
 
 // 0x71008AFD04
-[[gnu::cold]] EntityBase* CastEntity8AFD04(EntityBase* e) {
+[[gnu::cold]] EntityBase* AsDamageShield(EntityBase* e) {
     if (e) {  // hot
         if (e->GetTypeId() == kTypeDamageShield)  // warm 10
             return e;  // warm 10
@@ -197,12 +192,12 @@ EntityBase* CastEntity8AFD04(EntityBase* e);  // 0x71008AFD04
 }
 
 // --- 0x71008E022C: checked entity cast
-EntityBase* CastEntity8E022C(EntityBase* e);  // 0x71008E022C
+EntityBase* AsTeleport(EntityBase* e) __asm__("_Z16CastEntity8E022CP10EntityBase");  // 0x71008E022C
 
 // 0x71008E022C
-[[gnu::cold]] EntityBase* CastEntity8E022C(EntityBase* e) {
+[[gnu::cold]] EntityBase* AsTeleport(EntityBase* e) {
     if (e) {  // hot
-        if (e->GetTypeId() == 0x378AD04B)  // warm 10
+        if (e->GetTypeId() == kTypeTeleport)  // warm 10
             return e;  // warm 10
     }
     return nullptr;
@@ -266,13 +261,7 @@ f32 FindValue(const KeyTreeOwner* o, u32 key) {
 }
 
 // --- 0x71008C4788: whether the map directory of a game knows by itself how much of the game is done
-struct MapDirectoryCalls {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
+struct MapDirectoryCalls : VirtualSlots<6> {
     // +0x30, then the percentage is at 0x0C, else it is worked out from what is known of the places (0x71008C47D0)
     virtual bool HasStoredPercentage();
 };
@@ -390,10 +379,10 @@ struct IterU {
     void* mTree;
 };
 
-IterU Find555CB0(TreeU* t, u32 key) __asm__("_Z10Find555CB0P11TreeU555CB0j");  // 0x7100555CB0
+IterU Find(TreeU* t, u32 key) __asm__("_Z10Find555CB0P11TreeU555CB0j");  // 0x7100555CB0
 
 // 0x7100555CB0
-[[gnu::cold]] IterU Find555CB0(TreeU* t, u32 key) {
+[[gnu::cold]] IterU Find(TreeU* t, u32 key) {
     NodeU* node = t->mRoot;
     NodeU* found = nullptr;
     if (!node)
@@ -433,10 +422,10 @@ struct IterS {
     void* mTree;
 };
 
-IterS Find71896C(TreeS* t, s32 key) __asm__("_Z10Find71896CP11TreeS71896Ci");  // 0x710071896C
+IterS Find(TreeS* t, s32 key) __asm__("_Z10Find71896CP11TreeS71896Ci");  // 0x710071896C
 
 // 0x710071896C
-[[gnu::cold]] IterS Find71896C(TreeS* t, s32 key) {
+[[gnu::cold]] IterS Find(TreeS* t, s32 key) {
     NodeS* node = t->mRoot;
     NodeS* found = nullptr;
     if (node) {
@@ -457,9 +446,6 @@ IterS Find71896C(TreeS* t, s32 key) __asm__("_Z10Find71896CP11TreeS71896Ci");  /
 }
 
 // --- 0x71005DABE8: two value ranges, a convergence parameter and defaults
-struct ValueRange;
-void ResetValueRange(ValueRange* r) __asm__("Fn_7100226710");
-
 struct Params5DABE8 {
     u8 mRangeA[0x30];   // 0x00
     u8 mRangeB[0x30];   // 0x30
@@ -472,10 +458,10 @@ struct Params5DABE8 {
     u8 mUnkA2;          // 0xA2
 };
 
-void InitParams5DABE8(Params5DABE8* o);  // 0x71005DABE8
+void InitParams(Params5DABE8* o) __asm__("_Z16InitParams5DABE8P12Params5DABE8");  // 0x71005DABE8
 
 // 0x71005DABE8
-void InitParams5DABE8(Params5DABE8* o) {
+void InitParams(Params5DABE8* o) {
     ResetValueRange((ValueRange*)o->mRangeA);
     ResetValueRange((ValueRange*)o->mRangeB);
     InitConvergenceParam((NamedFloatParam*)o->mParam);
@@ -543,7 +529,7 @@ struct Listener {
 
 struct ModeOwner {
     u8 _pad0[0x1C];
-    u8 mKind;             // 0x1C
+    u8 mFlags;             // 0x1C
     u8 _pad1D[0x80 - 0x1D];
     u8 mSource[8];        // 0x80
     Listener* mListener;  // 0x88
@@ -561,7 +547,7 @@ void SetMode(ModeOwner* o, s32 mode) {
     Listener* l = o->mListener;
     if (!l)
         return;
-    l->OnMode(Opaque((void*)o->mSource), (mode != -1) & ((o->mKind & 0xF8) == 0xD8));
+    l->OnMode(Opaque((void*)o->mSource), (mode != -1) & IsActiveState(o->mFlags));
 }
 
 // --- 0x71008ADC54: calls every member-function delegate in a list
@@ -648,8 +634,6 @@ void Fill(Values* o, f32 v) {
 }
 
 // --- 0x71008F002C: byte buffer of 5n+1 bytes, the first byte holds n
-void* AllocTagged(size_t size, int flags, int unk, size_t align, const char* tag, const void* heap);  // 0x71000223E4
-
 u8* AllocCounted(s32 n) __asm__("_Z18AllocCounted8F002Ci");  // 0x71008F002C
 
 // 0x71008F002C
@@ -662,7 +646,7 @@ u8* AllocCounted(s32 n) {
 // --- 0x71009EB350: constructor with two value ranges, an empty id and id references
 struct IdRefs;
 void InitIdRefs(IdRefs* p) __asm__("_Z16InitIdRefs50D52CP12IdRefs50D52C");  // 0x710050D52C
-extern void* g_7101814AA8[];  // --- 0x7101814AA8
+extern void* kVtable492513F9[] __asm__("g_7101814AA8");  // --- 0x7101814AA8
 
 typedef ObjId Id9EB350;
 
@@ -679,7 +663,7 @@ void InitObj(IdHolder* o) __asm__("_Z13InitObj9EB350P9Obj9EB350");  // 0x71009EB
 
 // 0x71009EB350
 void InitObj(IdHolder* o) {
-    o->mVtable = g_7101814AA8;
+    o->mVtable = kVtable492513F9;
     ResetValueRange((ValueRange*)o->mRangeA);
     ResetValueRange((ValueRange*)o->mRangeB);
     o->mId = *(const Id9EB350*)GetDefaultBlock();
@@ -730,7 +714,7 @@ struct IndexList {
     s32 mData[1];
 };
 
-struct Layout629C4C {
+struct Layout {
     s32 mA;        // 0x00
     u8 mB;         // 0x04
     s32 mC;        // 0x08
@@ -745,12 +729,12 @@ struct Layout629C4C {
     s32 mData[1];  // 0x2C
 };
 
-void InitLayout(Layout629C4C* o, s32 a, u8 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h, s32 i,
+void InitLayout(Layout* o, s32 a, u8 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h, s32 i,
                 const IndexList* list)
     __asm__("_Z16InitLayout629C4CP12Layout629C4CihiiiiiiiPK15IndexList629C4C");  // 0x7100629C4C
 
 // 0x7100629C4C
-void InitLayout(Layout629C4C* o, s32 a, u8 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h, s32 i,
+void InitLayout(Layout* o, s32 a, u8 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h, s32 i,
                 const IndexList* list) {
     o->mA = a;
     o->mB = b;
@@ -824,9 +808,6 @@ void Add(IdListOwner* o, s32 id, bool flag) {
 }
 
 // --- 0x71007B9B60: destroys seven sound buffers
-struct SoundSmallBuffer;
-void DestroySoundSmallBuffer(SoundSmallBuffer* buffer) __asm__("Fn_710029F348");
-
 struct Buffers {
     u8 _pad0[0x28];
     u8 mBuffers[7][0x30];  // 0x28
@@ -846,10 +827,8 @@ void Destroy(Buffers* o) {
 }
 
 // --- 0x71007C6C34: derived object with an id and a 16-byte key
-extern void* g_710179F3D8[];                       // --- 0x710179F3D8
+extern void* kRecordBaseVtable[] __asm__("g_710179F3D8");  // --- 0x710179F3D8
 extern void* vt_Sphere[] __asm__("g_710179FBD0");  // --- 0x710179FBD0
-
-typedef u64 U64Align4 __attribute__((aligned(4)));
 
 struct Key {
     U64Align4 a, b;
@@ -862,7 +841,7 @@ struct Base {
 
     Base(const u32& v) {
         mUnk08 = -1;
-        mVtable = g_710179F3D8;
+        mVtable = kRecordBaseVtable;
         mUnk0C = v;
     }
 };

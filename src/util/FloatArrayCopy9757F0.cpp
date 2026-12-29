@@ -14,7 +14,7 @@ struct FloatArray {
                 return;
         f32* data;
         if (mCapacity)
-            data = (f32*)AllocTagged((u64)(s64)mCapacity * sizeof(f32), 2, 1, 8, "NA(0)", "uint8");
+            data = (f32*)AllocArray((u64)(s64)mCapacity * sizeof(f32));
         else
             data = nullptr;  // cold
         mData = data;

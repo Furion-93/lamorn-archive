@@ -1,8 +1,9 @@
 // Arena copy of a SharedArrays record (the layout of CopyShared38A440.h): a new record gets the key (whose
 // key pointer is the arena), the source's id and copies of both element lists, whose blocks come from
 // the arena when it has room (bump allocation, 8-byte aligned; the list's owner then points at the block)
-// and from new[] otherwise. The old (empty) lists are released and moved over as in CopyShared38A440.
+// and from new[] otherwise. The old (empty) lists are released and moved over as in CopyShared (0x710038A440).
 // Returns {owned, record}. Names are guesses.
+#include "memory/HeapAlloc.h"
 #include "util/CopyShared38A440.h"
 
 struct Arena {
@@ -48,7 +49,7 @@ struct List {
                 mData = dst;
                 mOwner = dst;
             } else {
-                dst = (T*)operator new[](size, "NA(0)", nullptr);
+                dst = (T*)HeapAllocArray(size);
                 mData = dst;
             }
             for (T* end = src + n; src != end; ++src, ++dst)
@@ -95,10 +96,10 @@ struct List {
 };
 
 struct Record {
-    KeyRef38A440 mKey;                   // 0x00
-    Guid38A440 mId = kNullGuid38A440;    // 0x10
-    List<ElemA38A440> mFirst;   // 0x20
-    List<ElemB38A440> mSecond;  // 0x40
+    SharedKeyRef mKey;                   // 0x00
+    RecordGuid mId = kNullRecordGuid;    // 0x10
+    List<TwoRefElem> mFirst;   // 0x20
+    List<OneRefElem> mSecond;  // 0x40
 };
 static_assert(sizeof(Record) == 0x60);
 
@@ -108,10 +109,10 @@ struct Ref {
     Record* mRecord;   // 0x08
 };
 
-Ref CloneShared(const Record* src, const KeyRef38A440* key) __asm__("fn_710019A3E4");  // 0x710019A3E4
+Ref CloneShared(const Record* src, const SharedKeyRef* key) __asm__("fn_710019A3E4");  // 0x710019A3E4
 
 // 0x710019A3E4
-Ref CloneShared(const Record* src, const KeyRef38A440* key) {
+Ref CloneShared(const Record* src, const SharedKeyRef* key) {
     Ref ref;
         __asm__("" ::"r"(&ref));
     ref.mRecord = new ("NA(0)", nullptr) Record;
@@ -119,7 +120,7 @@ Ref CloneShared(const Record* src, const KeyRef38A440* key) {
     ref.mRecord->mKey = *key;
     Record* r = ref.mRecord;
     r->mId = src->mId;
-    r->mFirst = List<ElemA38A440>((Arena*)key->mKey, src->mFirst);
-    ref.mRecord->mSecond = List<ElemB38A440>((Arena*)key->mKey, src->mSecond);
+    r->mFirst = List<TwoRefElem>((Arena*)key->mKey, src->mFirst);
+    ref.mRecord->mSecond = List<OneRefElem>((Arena*)key->mKey, src->mSecond);
     return ref;
 }

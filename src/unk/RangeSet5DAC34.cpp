@@ -1,10 +1,11 @@
 // Initialization of a block of value ranges (each starts at [-FLT_MAX, FLT_MAX]) followed by tuning
 // constants. Names are guesses.
+#include "math/Numbers.h"
 #include "util/DefaultId20.h"
 
 struct alignas(8) ValueRange {
-    f32 mMin = -3.40282347e+38f;
-    f32 mMax = 3.40282347e+38f;
+    f32 mMin = -kMaxFloat;
+    f32 mMax = kMaxFloat;
     u16 mFlags = 0;
     u8 mMode = 0;
 };

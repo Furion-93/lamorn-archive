@@ -9,11 +9,12 @@
 #include <arm_neon.h>
 
 #include "math/Constants.h"
+#include "math/CurveValue.h"
 #include "math/Functions.h"
+#include "math/MinMax.h"
+#include "math/VectorMath.h"
 #include "util/FastMath.h"
 #include "util/Product.h"
-
-f32 EvaluateCurveAt(const void* curve, f32 x, const void* unk);  // 0x7100018B48
 
 struct Config {
     u8 _00[8];
@@ -57,7 +58,7 @@ static inline f32 Weight(Self* self, const Vec3* target, const Vec3* heading, f3
     f32 dist = Vec3Length(&d);
     Vec3 n = SafeNormalized(&d);
     Vec3 h = SafeNormalized(heading);
-    f32 facing = n.x * h.x + n.y * h.y + n.z * h.z;
+    f32 facing = Dot(n, h);
     f32 height = heading->y + Vec3Length(heading);
     f32 a = EvaluateCurveAt(self->mConfig->mDistance, dist, nullptr);
     f32 b = EvaluateCurveAt(self->mConfig->mFacing, facing, nullptr);
@@ -136,8 +137,7 @@ void SlopeGrid(Self* self, const Vec3* target, const Vec3* heading) {
             sum += __builtin_fabsf(cornerL) >= kEpsilon ? cell - cornerL : 0.0f;
             sum += __builtin_fabsf(cornerR) >= kEpsilon ? cell - cornerR : 0.0f;
             f32 v = sum / (f32)count;
-            v = -1.0f - v >= 0.0f ? -1.0f : v;
-            v = v - 3.0f >= 0.0f ? 3.0f : v;
+            v = Clamp(v, -1.0f, 3.0f);
             self->mCells[i][j] = v;
             s32 level = (s32)v;
             level = level < 3 ? level : 3;

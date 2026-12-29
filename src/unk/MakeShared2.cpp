@@ -1,6 +1,7 @@
 // The default values of some property classes: each function makes a shared object of one class (the names are the
 // type ids of the classes, slot 2 of their vtables returns them). The types of the fields are those that the loaders
 // in src/props read. Names of fields are guesses.
+#include "memory/HeapAlloc.h"
 #include "stream/PropertyReaders.h"
 #include "util/EmptyText.h"
 #include "util/ValueBlock.h"
@@ -82,7 +83,7 @@ ValueRef<Unk174FCBB6> MakeDefault174FCBB6() __asm__("_Z17MakeShared1173C60v");  
 // not with MakeValue: the original stores mUnk08 and mUnk0C as one, mUnk10 on its own, which takes this order
 // 0x7101173C60
 ValueRef<Unk174FCBB6> MakeDefault174FCBB6() {
-    ValueBlock<Unk174FCBB6>* block = (ValueBlock<Unk174FCBB6>*)operator new(sizeof(*block), "NA(0)", nullptr);
+    ValueBlock<Unk174FCBB6>* block = (ValueBlock<Unk174FCBB6>*)HeapAlloc(sizeof(*block));
     block->mRefCount = 1;
     block->mObj.mVtable = kVtable174FCBB6;
     block->mObj.mUnk08 = 0;

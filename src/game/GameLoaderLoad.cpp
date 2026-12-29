@@ -1,5 +1,6 @@
 // GameLoader::Load: one step of loading a game. mStep says which; a step that has to wait returns and is tried again
 // with the next call, the others go on by themselves or with the next call as in the original. Names are guesses.
+#include "util/Atomic.h"
 #include "util/InlineFreeCold.h"
 
 #include "game/GameLoaderParts.h"
@@ -7,21 +8,15 @@
 #include "audio/AudioSlot.h"
 #include "audio/AudioStream.h"
 #include "game/GameSession.h"
+#include "memory/Alloc.h"
+#include "nn/os.h"
 #include "res/AppResources.h"
+#include "ui/IdentityMatrix.h"
 #include "util/Bytes.h"
 #include "util/PlacementNew.h"
+#include "util/VirtualSlots.h"
 
 #define INLINE [[gnu::always_inline]] static inline
-
-void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
-
-namespace nn {
-namespace os {
-struct ReaderWriterLockType;
-void AcquireReadLock(ReaderWriterLockType* lock);
-void ReleaseReadLock(ReaderWriterLockType* lock);
-}  // namespace os
-}  // namespace nn
 
 // --- counted handles ---------------------------------------------------------------------------------------
 
@@ -44,7 +39,6 @@ void AssignCheckpoint(Checkpoint* to, const Checkpoint* from) __asm__("_ZN14Keye
 
 // --- music -------------------------------------------------------------------------------------------------
 
-extern const Mtx34 kIdentity __asm__("g_71013C0168");  // 0x71013C0168
 void StopAllSounds() __asm__("Fn_710023842C");         // 0x710023842C
 
 INLINE void StartMusic(const AssetRef& music) {
@@ -62,8 +56,8 @@ INLINE void StartMusic(const AssetRef& music) {
 // the asset may be unloaded again
 INLINE void Unlock(AssetRef& asset) {
     AssetObject* object = asset.mObj;
-    if (__atomic_sub_fetch(&object->mLockCount, 1, __ATOMIC_SEQ_CST) == 0 &&
-        __atomic_load_n(&object->mPayload, __ATOMIC_ACQUIRE)) {
+    if (DropCount(&object->mLockCount) == 0 &&
+        LoadAcquire(&object->mPayload)) {
         if (AssetPayload* payload = __atomic_exchange_n(&object->mPayload, nullptr, __ATOMIC_ACQUIRE))
             FreePayload(object, payload);
     }
@@ -74,8 +68,8 @@ INLINE void StopMusic(GameLoader& loader) {
     u32 voice = loader.mMusicVoice;
     if (voice == (u32)-1)
         return;
-    const AudioSlot& slot = gAudioSlotTable.mSlots[voice & 0x7F];
-    if ((u32)slot.mId != voice || slot.mFlags & 0x10)
+    const AudioSlot& slot = gAudioSlotTable.mSlots[AudioSlot::IndexOf(voice)];
+    if ((u32)slot.mId != voice || slot.mFlags & AudioSlot::kFinishing)
         return;
     FinishAudioSlot(&loader.mMusicVoice);
     loader.mMusic.mData = nullptr;
@@ -312,7 +306,7 @@ INLINE void Append(String& text, const String& tail) {
         for (u64 i = 0; i != text.mLength; i++)
             buffer->Text()[i] = text.mData[i];
         buffer->Text()[text.mLength] = 0;
-        if (old && __atomic_sub_fetch(&old->mRefCount, 1, __ATOMIC_SEQ_CST) == 0)
+        if (old && DropCount(&old->mRefCount) == 0)
             Free(old);
         text.mData = buffer->Text();
         text.mBuffer = (StringBuffer*)buffer;
@@ -327,7 +321,7 @@ INLINE void Append(String& text, const String& tail) {
 INLINE String Join(const String& first, const String& second) {
     String text = first;
     if (text.mBuffer)
-        __atomic_add_fetch(&text.mBuffer->refCount, 1, __ATOMIC_SEQ_CST);
+        AddCount(&text.mBuffer->refCount);
     Append(text, second);
     return text;
 }
@@ -359,32 +353,8 @@ struct NewWorld {
 void MoveWorld(SharedHandle* to, NewWorld* from) __asm__("Fn_710027AE30");  // 0x710027AE30
 
 // what the module gives to the world of a level
-class LevelServices {
+class LevelServices : public VirtualSlots<24> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
-    virtual void Unk70();
-    virtual void Unk78();
-    virtual void Unk80();
-    virtual void Unk88();
-    virtual void Unk90();
-    virtual void Unk98();
-    virtual void UnkA0();
-    virtual void UnkA8();
-    virtual void UnkB0();
-    virtual void UnkB8();
     virtual void* GetUnkMaker();  // +0xC0, a function
 };
 typedef THandle<GameStateHolder> GameHandle;
@@ -480,7 +450,7 @@ INLINE bool HaveWorldsSettled(GameLoader& loader, f32 time) {
     bool busy = false;
     for (const SharedHandle& world : loader.mWorlds.mHandles) {
         if (world.mObject)
-            busy |= RunWaitingCall((u8*)world.mObject + 0x38, (CWorld*)world.mObject, time);
+            busy |= RunWaitingCall(((EntityWorld*)world.mObject)->mObjectTable, (CWorld*)world.mObject, time);
     }
     if (LevelIntro* intro = loader.mIntro.mData)
         busy |= !intro->IsDone(loader.GetWorld(kWorldGame));

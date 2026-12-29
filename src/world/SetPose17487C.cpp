@@ -1,11 +1,10 @@
 // Sylux_RotateToFaceTarget: sets the position and the rotation of a node. The position is relative to an origin and
 // kept in doubles; what really changed is marked, and unless only the node itself is meant, both go to its object too.
 // Names are guesses, except that of the script function.
+#include "math/Near.h"
 #include "math/Types.h"
+#include "math/Vec3d.h"
 
-struct Vec3d {
-    f64 x, y, z;
-};
 struct NodeObject;
 
 u64 SetNodePosition(NodeObject* node,
@@ -32,7 +31,7 @@ void SetPose(PoseNode* self, const Vec3* pos, const Quat* rot,
 namespace {
 
 inline bool NearlyEqual(f64 a, f64 b) { return __builtin_fabs(a - b) < __DBL_EPSILON__; }
-inline bool NearlyEqual(f32 a, f32 b) { return __builtin_fabsf(a - b) < __FLT_EPSILON__; }
+inline bool NearlyEqual(f32 a, f32 b) { return IsNear(a, b, kFloatEpsilon); }
 
 }  // namespace
 

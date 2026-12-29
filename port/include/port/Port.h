@@ -111,6 +111,8 @@ void InjectPad(int player, const PadState* state);    // player 0..3; nullptr = 
 void PadRumble(int player, float* low, float* high);  // the last strengths sent, 0..1
 
 // One-time log line per key (unimplemented calls, unsupported formats ...).
+void QuietSound(int ms);  // the sound fades out, stays away that long from now and fades in again; any thread (audio/Audio.cpp)
+
 void LogOnce(const char* key, const char* fmt, ...);
 void Log(const char* fmt, ...);
 

@@ -1,10 +1,13 @@
-// A component is activated. It drops the links that are not kept and looks up the other components of its entity:
+// The component for the path of an attack is activated (kTypeAttackPath: its script functions are AttackPath_...).
+// It drops the links that are not kept and looks up the other components of its entity:
 // navigation, targeting and move state (when one is missing it is activated later) and four that may be missing.
 // Then it has itself called by the script, the restarter and the avoider, sets up its part at +0x58 and starts with
 // a scaled value from the properties of the navigation. Names are guesses.
 // Status M (tools/synth/InitBF8824.py: REAL-EQUAL 93 %, 13/13 breaks caught): the original keeps each
 // lookup key in a register and lays the loop over the links out after the first lookup.
 #include "game/ComponentCallbacks.h"
+#include "game/ComponentTypes.h"
+#include "math/Numbers.h"
 #include "unk/ParamSet.h"
 
 struct Config {
@@ -20,12 +23,13 @@ struct Data {
 void Setup(void* obj, EntityWorld* world, u32 id, s32 index, u8 mode, f32 a, f32 b) __asm__(
     "Fn_71006A22B8");  // 0x71006A22B8
 
-extern "C" void Fn_7100BF8FB8();
-extern "C" void Fn_7100F5E8D8();
-extern "C" void Fn_7100F5E918();
-extern const f32 g_71013BE790;
+// what the component has called; the parameters are not written down here
+void RegisterScriptFunctions() __asm__("Fn_7100BF8FB8");  // AttackPath_...
+void OnRestart() __asm__("Fn_7100F5E8D8");
+void MayAvoid() __asm__("Fn_7100F5E918");  // not while the flag +0x1A8 is set
+extern const f32 kValueFactor __asm__("g_71013BE790");
 
-struct ComponentBF8824 {
+struct AttackPathComponent {
     u8 _00[0x10];
     ComponentDef* mDef;    // 0x10
     u8 _18[0x20 - 0x18];
@@ -37,12 +41,12 @@ struct ComponentBF8824 {
     f32 mValueA;            // 0x148
     u8 _14C[0x188 - 0x14C];
     u32 mNavigation;           // 0x188
-    u32 mHandleD;           // 0x18C
-    u32 mHandleE;           // 0x190
+    u32 mPosture;           // 0x18C
+    u32 mUnk51422A18;           // 0x190
     u32 mTargeting;           // 0x194
-    u32 mHandleF;           // 0x198
+    u32 mPathFollower;           // 0x198
     u32 mMoveState;           // 0x19C
-    u32 mHandleG;           // 0x1A0
+    u32 mSurfaceAttacher;           // 0x1A0
     f32 mValueB;            // 0x1A4
 };
 
@@ -52,10 +56,10 @@ struct ParamSlot {
     bool mRequired;
 };
 
-void Activate(ComponentBF8824* self, EntityWorld* world) __asm__("fn_7100BF8824");
+void Activate(AttackPathComponent* self, EntityWorld* world) __asm__("fn_7100BF8824");
 
 // 0x7100BF8824
-void Activate(ComponentBF8824* self, EntityWorld* world) {  // hot
+void Activate(AttackPathComponent* self, EntityWorld* world) {  // hot
     DropUnkeptLinks(self->mDef);
     const ParamSet* entity = self->mEntity;
     if ((self->mNavigation = entity->Lookup(kTypeNavigation)) == kNullHandle ||
@@ -66,38 +70,38 @@ void Activate(ComponentBF8824* self, EntityWorld* world) {  // hot
     }
     {
         ParamSlot slots[4] = {
-            {0x97422C3F, &self->mHandleD, false},
-            {0x51422A18, &self->mHandleE, false},
-            {0x49ECFCA2, &self->mHandleF, false},
-            {0xC8308724, &self->mHandleG, false},
+            {kTypePosture, &self->mPosture, false},
+            {0x51422A18, &self->mUnk51422A18, false},
+            {kTypePathFollower, &self->mPathFollower, false},
+            {kTypeSurfaceAttacher, &self->mSurfaceAttacher, false},
         };
         for (s32 i = 0; i < 4; i++) {
             if (slots[i].mKey != 0)
                 *slots[i].mDst = entity->Lookup(slots[i].mKey);
-            if (slots[i].mRequired && *slots[i].mDst == 0xFFFFFFFF)
+            if (slots[i].mRequired && *slots[i].mDst == kNullHandle)
                 break;
         }
     }
     entity = self->mEntity;
     if (EntityBase* e = FindTypedEntityOnce(world, entity->Lookup(kTypeScript), kTypeScript)) {
-        BoundCallback cb = {self, (void*)&Fn_7100BF8FB8, 0, 0};
+        BoundCallback cb = {self, (void*)&RegisterScriptFunctions, 0, 0};
         AddScriptCallback(e, cb, 1);
     }
     if (EntityBase* e = FindTypedEntityOnce(world, entity->Lookup(kTypeRestarter), kTypeRestarter)) {
-        BoundCallback cb = {self, (void*)&Fn_7100F5E8D8, 0, 0};
+        BoundCallback cb = {self, (void*)&OnRestart, 0, 0};
         AddRestartCallback(e, cb);
     }
     if (EntityBase* e = FindTypedEntityOnce(world, entity->Lookup(kTypeAvoider), kTypeAvoider)) {
-        BoundCallback cb = {self, (void*)&Fn_7100F5E918, 0, 0};
+        BoundCallback cb = {self, (void*)&MayAvoid, 0, 0};
         AddAvoiderCallback(e, cb);
     }
     u8 mode = self->mConfig->mMode;
     const ParamSet* p = self->mEntity;
     const u32* id = p ? &p->mUnk18 : &kParamDefault;
-    Setup(self->mSetup, world, *id, -1, mode, 0.0f, 3.40282347e+38f);
+    Setup(self->mSetup, world, *id, -1, mode, 0.0f, kMaxFloat);
     EntityBase* e = world->mEntries[SlotOf(self->mNavigation)].mEntity;
     e->GetTypeId();
-    f32 v = ((Data*)e->mProps)->mValue * g_71013BE790;
+    f32 v = ((Data*)e->mProps)->mValue * kValueFactor;
     self->mValueB = v;
     self->mValueA = v;
 }

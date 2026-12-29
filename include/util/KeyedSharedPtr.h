@@ -1,6 +1,7 @@
 #pragma once
 // Shared pointer {object, owner} whose empty value points at gEmptyKeyedObject (GOT entry 0x7101822E08)
 // instead of gNullResource. Same release pattern as TSharedPtr (util/SharedPtr.h). Names are guesses.
+#include "util/Atomic.h"
 #include "util/RefCounted.h"
 
 template <typename T>
@@ -24,14 +25,14 @@ public:
         other.mOwner->AddRef();
     }
     ~TKeyedPtr() {
-        if (__atomic_sub_fetch(&mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&mOwner->mRefCount) <= 0)
             mOwner->Destroy();  // cold
     }
 
     // move assignment, spelled out: nothing happens when it is already the same object
     [[gnu::always_inline]] void MoveFrom(TKeyedPtr&& other) {
         if (mPtr != other.mPtr) {
-            if (__atomic_sub_fetch(&mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+            if (DropCount(&mOwner->mRefCount) <= 0)
                 mOwner->Destroy();  // cold
             mPtr = other.mPtr;
             mOwner = other.mOwner;

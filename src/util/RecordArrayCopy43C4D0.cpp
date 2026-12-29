@@ -2,9 +2,8 @@
 // items (the copy gets the source's capacity; items copied with memcpy). Names are guesses.
 #include "types.h"
 #include "main/Module.h"
+#include "memory/Alloc.h"
 #include "util/Opaque.h"
-
-void* AllocTagged(size_t size, int flags, int unk, size_t align, const char* tag, const void* heap);  // 0x71000223E4
 
 struct Item {
     u8 mBytes[0x24];
@@ -42,7 +41,7 @@ void CopyRecords(const Record* first, const Record* last, Record* dst) {  // hot
         if ((first->mCount | first->mCapacity) != 0) {
             Item* items;
             if (cap)
-                items = (Item*)AllocTagged(cap * sizeof(Item), 2, 1, 8, "NA(0)", "uint8");
+                items = (Item*)AllocArray(cap * sizeof(Item));
             else
                 items = nullptr;  // warm 1
             dst->mItems = items;

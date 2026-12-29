@@ -4,6 +4,7 @@
 #include "audio/Curve.h"
 #include "game/InputStream.h"
 #include "shapes/ArenaNew.h"
+#include "util/AtOffset.h"
 #include "util/Heap.h"
 
 // a CurveKey that is copied in words, as the original does
@@ -12,7 +13,7 @@ struct CurveKeyWords {
 
     f32 GetX() const { return *(const f32*)this; }
     void MakeStep() {
-        u32* modes = (u32*)((u8*)this + offsetof(CurveKey, mInMode));
+        u32* modes = AtOffset<u32>(this, offsetof(CurveKey, mInMode));
         *modes = (*modes & ~0x1FF00u) | kStepMode << 8 | kNeedsTangents << 16;
     }
 
@@ -58,7 +59,7 @@ extern const f32 kSameX __asm__("g_71013BE530");  // 0x71013BE530, 0.002
         arena->used = (uintptr_t)((u8*)keys + bytes) + (arena->used - (uintptr_t)top);
         curve->mArenaBuffer = keys;
     } else {
-        keys = (CurveKeyWords*)operator new[](bytes, "NA(0)", nullptr);
+        keys = (CurveKeyWords*)HeapAllocArray(bytes);
     }
     CurveKeyWords* old = curve->mKeys;
     if (curve->mCount != 0) {

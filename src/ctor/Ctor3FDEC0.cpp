@@ -9,45 +9,48 @@ struct Obj3FDEC0 {
     f32 mUnk00;  // 0x00
 };
 
-u32 Get3FDEC0(Obj3FDEC0* self, u32 a1, u64 a2, f32 f0, f32 f1);
+u32 Get3FDEC0(Obj3FDEC0* self, u32 a1, u32 a2, f32 f0, f32 f1) __asm__("_Z9Get3FDEC0P9Obj3FDEC0jmff");
 
 // 0x71003FDEC0
-u32 Get3FDEC0(Obj3FDEC0* self, u32 a1, u64 a2, f32 f0, f32 f1) {
-    u32 m14;
-    if (f0 <= 0.0f) {
-        m14 = (u32)a2;  // cold
-    } else {
-        f32 v0 = self->mUnk00;
-        f32 t0 = f1 + f1;
-        f32 r0 = FastSin6FEC20(v0);
-        u32 v1 = At<u8>(gPoseSwitch, 0);
-        f32 t2 = (t0 * r0) / f0;
-        u32 t3 = (v1 == 0) ? 0x80u : 0x100u;
-        u32 t4 = t2 != t2 ? 0 : t2 <= 0.0 ? (u32)0 : t2 >= 0x1p32 ? (u32)0xFFFFFFFF : (u32)t2;
-        u32 m8;
-        if (t3 <= t4) {
-            u32 m4;  // warm 1
-            if (((v1 == 0) ? 0x100u : 0x200u) <= t4) {  // warm 1
-                u32 m0;  // cold
-                if (((v1 == 0) ? 0x200u : 0x400u) <= t4) {  // cold
-                    m0 = (((v1 == 0) ? 0x400u : 0x800u) <= t4) ? 3 + 1 : 3;  // cold
-                } else {
-                    m0 = 2;  // cold
-                }
-                m4 = m0;  // cold
-            } else {  // warm 1
-                m4 = 1;  // cold
-            }
-            m8 = m4;  // warm 1
+[[gnu::cold]] u32 Get3FDEC0(Obj3FDEC0* self, u32 a1, u32 a2, f32 f0, f32 f1) {
+    u32 result;
+    u32 value;
+    if (!(f0 <= 0.0)) {
+        f32 inner = f1 + f1;
+        f32 made = FastSin6FEC20(self->mUnk00);
+        f32 held = made;
+        f32 made2 = inner * held;
+        f32 made3 = made2 / f0;
+        u32 same = (u32)made3;
+        u32 first = At<u8>(gPoseSwitch, 0);
+        u32 picked = first == 0 ? 0x80 : 0x100;
+        if (picked > (u32)same) {
+            value = 0;
+            asm volatile("" : : : "memory");
         } else {
-            m8 = 0;
+            u32 picked2 = first == 0 ? 0x100 : 0x200;
+            if (picked2 > (u32)same) {
+                asm volatile("" : : : "memory");
+                value = 1;
+            } else {
+                u32 picked3 = first == 0 ? 0x200 : 0x400;
+                if (picked3 > (u32)same) {
+                    value = 2;
+                    asm("" : "+r"(value));
+                } else {
+                    u32 picked4 = first == 0 ? 0x400 : 0x800;
+                    value = picked4 <= (u32)same ? 0x3 + 1 : 3;
+                }
+            }
         }
-        u32 t9 = (u32)(s8)m8;
-        u32 t10 = (u32)(s8)(u32)a2;
-        u32 t11 = (u32)(((s32)t9 < (s32)(u32)(s8)(u32)a2) ? t9 : t10);
-        u32 t12 = (u32)(s8)(u32)a1;
-        u32 t13 = (u32)(((s32)t11 > (s32)(u32)(s8)(u32)a1) ? t11 : t12);
-        m14 = t13;
+        u32 made4 = (s32)(s8)value;
+        u32 made5 = (s32)(s8)(u32)a2;
+        u32 picked5 = (s32)made4 < (s32)(s64)(s8)(u32)a2 ? made4 : made5;
+        u32 made6 = (s32)(s8)a1;
+        result = (s32)picked5 > (s32)(s64)(s8)a1 ? picked5 : made6;
+    } else {
+        result = (u32)a2;  // warm 1
+        asm volatile("" : : : "memory");  // warm 1
     }
-    return m14;
+    return result;
 }

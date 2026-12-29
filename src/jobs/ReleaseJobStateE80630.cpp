@@ -3,17 +3,15 @@
 // left or 1 ms has passed. State 2 asks to run again, 1 is done. Names are guesses.
 #include "SpinLockWarm.h"
 #include "main/TickInfo.h"
+#include "nn/os.h"
 #include "res/TaskGroup.h"
+#include "util/Atomic.h"
 #include "util/OwnedObject.h"
-
-namespace nn::os {
-u64 GetSystemTick();
-}
 
 extern const f32 kTimeBudget __asm__("g_71013BEF18");  // 0x71013BEF18, 1e-3
 
 static inline f32 SecondsSince(u64 start) {
-    f32 ticks = (f32)(s64)(nn::os::GetSystemTick() - start);
+    f32 ticks = (f32)(s64)(nn::os::GetSystemTick().value - start);
     return gTickToSeconds * ticks;
 }
 
@@ -22,7 +20,7 @@ int GetScheduledJobState(ScheduledJob* self) __asm__("fn_7100E80630");
 // them here); equiv INCONCLUSIVE (74 %/72 % in 92 inputs, no notes), no difference
 // 0x7100E80630
 int GetScheduledJobState(ScheduledJob* self) {  // hot
-    u64 start = nn::os::GetSystemTick();
+    u64 start = nn::os::GetSystemTick().value;
     LockCold(&self->mLock);
     JobPtrSet& items = self->mHeaps;
     for (;;) {
@@ -41,7 +39,7 @@ int GetScheduledJobState(ScheduledJob* self) {  // hot
         LockCold(&self->mLock);
     }
     bool more = items.mCount != 0;
-    __atomic_store_n(&self->mSubmitted, more, __ATOMIC_RELEASE);
+    StoreRelease(&self->mSubmitted, more);
     self->mLock.Unlock();
     return more ? 2 : 1;
 }

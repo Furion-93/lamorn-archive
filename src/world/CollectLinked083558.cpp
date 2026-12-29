@@ -8,7 +8,7 @@
 struct HandleVector {
     void Reserve(u64 capacity) {
         if ((u64)(s64)mCapacity < capacity) {
-            u32* data = (u32*)AllocTagged(capacity * 4, 2, 1, 8, "NA(0)", "uint8");
+            u32* data = (u32*)AllocArray(capacity * 4);
             u32* from = mData;
             if (mCount != 0) {
                 u32* to = data;

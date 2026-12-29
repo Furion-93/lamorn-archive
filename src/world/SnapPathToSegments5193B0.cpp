@@ -3,6 +3,8 @@
 // above. When that is beside the portal it goes to the nearer end. When both lines are parallel it goes to the middle,
 // for a portal without a length to its start. Names are guesses.
 // Status M: equiv REAL-EQUAL (tools/synth/SnapPathToSegments5193B0.py); other schedule.
+#include "math/MinMax.h"
+#include "util/FastMath.h"
 #include "util/Product.h"
 #include "world/Navigator.h"
 
@@ -19,8 +21,6 @@ struct NavPortals {
 
 void PutPointsOnPortals(NavPortals* portals, NavPath* path)
     __asm__("_Z24SnapPathToSegments5193B0P16SegmentSet5193B0P10Path5193B0");  // 0x71005193B0
-
-extern const float32x2_t kRsqrtMin;  // 0x71013BF2E0, {1e-35, 0}
 
 [[gnu::always_inline]] static inline f32 Sqrt(f32 x) {
     if (x > 0.0f) {
@@ -59,8 +59,7 @@ extern const float32x2_t kRsqrtMin;  // 0x71013BF2E0, {1e-35, 0}
     if ((x - end.x) * portalX + (z - end.z) * portalZ >= 0.0f)
         return portal.mEnd.GetWorldPosInline();
     f32 part = Sqrt(fromStartZ * fromStartZ + fromStartX * fromStartX) / Sqrt(portalZ * portalZ + portalX * portalX);
-    part = 0.0f - part >= 0.0f ? 0.0f : part;
-    part = part + -1.0f >= 0.0f ? 1.0f : part;
+    part = Clamp01(part);
     f32 startY = portal.mStart.GetWorldPosInline().y;
     f32 endY = portal.mEnd.GetWorldPosInline().y;
     return {x, startY + (endY - startY) * part, z};

@@ -1,15 +1,12 @@
 // Constructor: an id with two flags, two value ranges and tuning defaults. Names are guesses.
+#include "game/ValueRange.h"
 #include "types.h"
 
 struct IdFlags {
     u8 _00[0x18];
 };
-struct ValueRange {
-    u8 _00[0x30];
-};
 
 void InitIdFlags(IdFlags* p) __asm__("_Z17InitIdFlags596B68P13IdFlags596B68");  // 0x7100596B68
-void ResetValueRange(ValueRange* r) __asm__("Fn_7100226710");
 
 extern u8 gVtbl[] __asm__("gVtblAC79B0");  // 0x710181AC80, vtable (+0x10)
 

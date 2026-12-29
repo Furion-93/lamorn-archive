@@ -11,7 +11,7 @@ struct Slot {
     void* mObj;
     u64 unk08;
 };
-struct Obj3576A4 {
+struct ModeSlotOwner {
     u8 unk000[0xF8];
     Slot* mSlots;  // 0x0F8
     s32 mCurrent;  // 0x100
@@ -24,13 +24,13 @@ struct Params {
     float mB;  // 0x58
 };
 
-static inline const Params* CurrentParams(Obj3576A4* self) {
+static inline const Params* CurrentParams(ModeSlotOwner* self) {
     return VCall<const Params*>(self->mSlots[self->mCurrent].mObj, 0x188);
 }
 
-float GetModeValue(Obj3576A4* self) __asm__("fn_71003576A4");
+float GetModeValue(ModeSlotOwner* self) __asm__("fn_71003576A4");
 // 0x71003576A4
-[[gnu::cold]] float GetModeValue(Obj3576A4* self) {
+[[gnu::cold]] float GetModeValue(ModeSlotOwner* self) {
     if (self->mMode == 0)  // hot
         return CurrentParams(self)->mA;
     if (self->mMode == 1)  // warm 2

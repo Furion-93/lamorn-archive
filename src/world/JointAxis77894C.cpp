@@ -5,20 +5,12 @@
 // M: the cold blocks are ordered differently (EQUAL).
 #include "math/Functions.h"
 #include "math/Transform.h"
+#include "math/VectorMath.h"
+#include "util/VirtualSlots.h"
 
 f32 GetFrameTime() __asm__("Fn_7100686CB0");                                                         // 0x7100686CB0
 
-struct SpeedValue {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
+struct SpeedValue : VirtualSlots<10> {
     virtual f32 GetValue();  // 0x50
 };
 
@@ -68,5 +60,5 @@ Vec3 GetMemberVelocity(const Crowd* self, u16 index) {
         return {0.0f, 0.0f, 0.0f};                          // cold
     Vec3 v = RotateVector(&mats[index], &motion->mMovement);  // count 1
     f32 inv = 1.0f / GetFrameTime();                        // count 1
-    return {v.x * inv, v.y * inv, v.z * inv};               // count 1
+    return v * inv;               // count 1
 }

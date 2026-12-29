@@ -5,12 +5,13 @@
 // owner of its model. The meaning of ACMP etc. is a guess from the letters; so are the other names. Status M: compare
 // tree and block order differ. equiv (generated inputs) EQUAL 96 %/96 %; a swapped state constant and a wrong counter
 // show up as differences (INCONCLUSIVE).
+#include "game/ComponentState.h"
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "ui/Component.h"
-
-inline void* operator new(size_t, void* where) noexcept { return where; }
-
-extern const u32 kNoComponent __asm__("g_71013CE3C0");  // 0xFFFFFFFF
+#include "ui/ComponentLinks.h"
+#include "util/PlacementNew.h"
+#include "util/VirtualSlots.h"
 
 enum : s32 {
     kMsgActivateComponent = 'ACMP',
@@ -23,7 +24,6 @@ enum : s32 {
 };
 static constexpr u32 kStateOff = 0x22A8B66A;
 static constexpr u32 kStateOn = 0x3E4FFDBA;
-static constexpr u32 kCountHolderType = 0x3FFFCCB4;
 
 struct EntityMessage {
     u8 _00[0x40];
@@ -60,14 +60,7 @@ struct PlayerEntity {
 };
 static inline PlayerEntity* GetPlayer(EntityWorld* world) { return (PlayerEntity*)world->mPlayer; }
 
-struct ModelOwner {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
+struct ModelOwner : VirtualSlots<7> {
     virtual void Notify(void* comp);  // 0x38
 };
 struct ModelInstance {
@@ -96,15 +89,8 @@ struct SceneEntity {
     SceneData* mScene;  // 0x90
 };
 
-class ClaimingComponent {
+class ClaimingComponent : public VirtualSlots<7> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
     virtual void OnActiveChanged(StateContext* ctx);  // 0x38
 
     u8 _08[0x10 - 0x08];
@@ -121,7 +107,7 @@ public:
     bool mClaimed;  // 0x45
     bool mOn;       // 0x46
 
-    bool IsActive() const { return (mFlags & 0xF8) == 0xD8; }
+    bool IsActive() const { return IsActiveState(mFlags); }
 
     void SetEnabled(StateContext* ctx, bool on) {
         bool was = IsActive();
@@ -230,13 +216,13 @@ void HandleMessage(ClaimingComponent* self, StateContext* ctx, const EntityMessa
             u32* end = keys + p->mCount;
             u32* k = keys;
             for (; k != end; k++)
-                if (*k == kCountHolderType)
+                if (*k == kTypePlayer)
                     break;
             const u32* v = k != end ? &p->mHandles[k - keys] : &kNoComponent;
             u32 h = *v;
             if (h != kNullHandle) {
                 EntityBase* e = world->mEntries[SlotOf(h)].mEntity;
-                if (e && e->mHandle == h && IsAlive(e) && e->GetTypeId() == kCountHolderType) {
+                if (e && e->mHandle == h && IsAlive(e) && e->GetTypeId() == kTypePlayer) {
                     CountHolder* holder = (CountHolder*)e;
                     if (self->mHolding) {
                         self->mHolding = false;

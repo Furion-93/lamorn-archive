@@ -1,8 +1,7 @@
 // Finishes the sound of every entry of a map (keys and values in two arrays) and clears the handles; a component of
 // type 0x93B1743D calls it. Names are guesses.
+#include "audio/AudioSlot.h"
 #include "types.h"
-
-void FinishAudioSlot(const u32* handle);  // 0x71000A3E40
 
 struct SoundHandle {
     u32 mId;     // 0x00, audio slot handle
@@ -36,6 +35,6 @@ void SoundMap::FinishAll() {
     Key* kend = k + mKeyCount;
     for (; k != kend && v != vend; ++k, ++v) {
         FinishAudioSlot(&v->mSound.mId);
-        v->mSound = {0xFFFFFFFF, 0};
+        v->mSound = {AudioSlot::kNoSlot, 0};
     }
 }

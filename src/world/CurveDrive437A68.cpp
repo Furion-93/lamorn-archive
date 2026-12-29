@@ -1,11 +1,11 @@
-// Stores a new input for an object's curve and, when the object is active (flags 0xD8) and its
+// Stores a new input for an object's curve and, when the object is active and its
 // parameters link an alive entity of type kTypeLinkedValueDriver (under the same key), passes the curve's value at
 // that input on to the entity (Fn_7100437C40). Names are guesses.
 #include "audio/Curve.h"
+#include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
-
-extern const u32 kParamDefault;  // 0x71013CE3C0, returned for a missing name
+#include "game/ParamDefault.h"
 
 struct Params {
     u8 _00[0xB0];
@@ -51,7 +51,7 @@ void SetInput(CurveDriver* self, EntityWorld* world, f32 input) __asm__("fn_7100
 // 0x7100437A68
 void SetInput(CurveDriver* self, EntityWorld* world, f32 input) {
     self->mInput = input;
-    if ((self->mFlags & 0xF8) != 0xD8)
+    if (!IsActiveState(self->mFlags))
         return;
     EntityBase* e = FindTypedEntityOnce(world, self->mParams->Get(kTypeLinkedValueDriver), kTypeLinkedValueDriver);
     if (!e)

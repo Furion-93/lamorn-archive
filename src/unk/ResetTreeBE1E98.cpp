@@ -5,9 +5,9 @@
 struct TreeNode;
 struct TreePool;
 // TreePool6C7D98::FreeTree
-void FreeTreeBE1E98(TreePool* pool, TreeNode* node) __asm__("_ZN14TreePool6C7D988FreeTreeEP14TreeNode7E194C");
+void FreeTree(TreePool* pool, TreeNode* node) __asm__("_ZN14TreePool6C7D988FreeTreeEP14TreeNode7E194C");
 // RemoveIdRecord(IdRecordBucket*, const IdBucketKey*)
-void RemoveIdRecordBE1E98(void* buckets, const void* key) __asm__("_Z14RemoveIdRecordP14IdRecordBucketPK11IdBucketKey");
+void RemoveIdRecord(void* buckets, const void* key) __asm__("_Z14RemoveIdRecordP14IdRecordBucketPK11IdBucketKey");
 
 struct World {
     u8 mUnk00[8];
@@ -38,7 +38,7 @@ struct Object {
 // 0x7100BE1E98
 void Object::Reset(Ctx* ctx) {  // hot
     if (mRoot)
-        FreeTreeBE1E98((TreePool*)mPool, mRoot);
+        FreeTree((TreePool*)mPool, mRoot);
     mUnkBC = 0;
     mUnkC0 = 0;
     mUnkC4 = 0;
@@ -46,6 +46,6 @@ void Object::Reset(Ctx* ctx) {  // hot
     mUnkCC = 0;
     mRoot = nullptr;
     if (mRegistered)
-        RemoveIdRecordBE1E98(*(u8**)(ctx->mWorld->mTables + 0x7F5D0) + 0x338, mKey);  // cold
+        RemoveIdRecord(*(u8**)(ctx->mWorld->mTables + 0x7F5D0) + 0x338, mKey);  // cold
     mRegistered = 0;
 }

@@ -4,6 +4,7 @@
 // slots 1, 13, 14 and 15). Events away from the time only update the state while `quiet`. Message 16
 // ends a step that passed over any event. Names are guesses.
 #include "math/Constants.h"
+#include "math/Near.h"
 #include "types.h"
 
 extern u32 gFrame __asm__("g_7101850DC8");  // 0x7101850DC8
@@ -124,7 +125,7 @@ void TrackPlayer::Play(const Track* track, f32 time, u32 quiet) {
         const TrackEvent& e = track->mEvents[next];
         if (e.mTime > time)
             break;
-        bool notify = __builtin_fabsf(e.mTime - time) < kEpsilon || !quiet;
+        bool notify = IsNear(e.mTime, time, kEpsilon) || !quiet;
         switch (e.mKind) {
         case 0:
             if (notify)

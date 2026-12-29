@@ -4,7 +4,7 @@
 // mWasPressed and mNoTurn. The two timers run down to zero. While the step is on, the first press of the boost button
 // is kept with what Fn_71007BBD5C decides about it. The TargetFinder next to the player gets a new frame: the owner's
 // matrix, or the one of the object linked to the owner (Get2211AC), flattened to its forward direction and turned about
-// y by the owner's aim angle (Get38C660) - unless the 0xD77368BB component is idle or the turn is off, which clears the
+// y by the owner's aim angle (Get38C660) - unless the kTypeBike component is idle or the turn is off, which clears the
 // frame. Then either Fn_710038C370 runs, or with a tracked object its offset point (LinkedOffset) is kept and
 // Fn_710038CD9C runs. What is not named above is a guess. Status M: equiv --real --no-step-in over
 // tools/synth/AimLinked38BB24.py: REAL-EQUAL in 64 states, 99 % / 99 % covered. Mutants: 8 different, 12 inconclusive
@@ -12,24 +12,20 @@
 #include <arm_neon.h>
 
 #include "audio/AudioVec.h"
+#include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "game/PlayerAim.h"
+#include "math/CMath.h"
 #include "math/Types.h"
 #include "math/Vectors.h"
+#include "util/CString.h"
+#include "world/GuidHandleMap.h"
+#include "world/LinkCursor38BB24.h"
 
-extern "C" void* memcpy(void* dst, const void* src, u64 n);
-extern "C" f32 sinf(f32);
-extern "C" f32 cosf(f32);
+static constexpr u32 kNoIndex = 0xFFFFFFFF;
 
 extern u32 gAimLinkKind __asm__("g_71019F840C");  // 0x71019F840C, the link kind
-
-struct LinkList {
-    u8 _00[0x10];
-    s32 mCount;  // 0x10
-    u8 _14[4];
-    u8* mData;  // 0x18
-};
 
 struct Linked {
     u8 _00[0x10];
@@ -46,25 +42,6 @@ struct LinkQuery {
     u32 mType;        // 0x30
     u64 mFilter;      // 0x38
 };
-
-struct LinkState {
-    u8 _00[0x18];
-    u8 mUnk18;  // 0x18
-    u8 _19[7];
-    u32 mUnk20;  // 0x20
-    u8 _24[4];
-    u64 mUnk28[4];  // 0x28
-    u32 mHandle;    // 0x48
-};
-
-struct LinkIter {
-    u8* mCur;
-    u8* mEnd;
-    LinkQuery* mQuery;
-    LinkState mState;  // 0x18
-};
-
-void FindLink(LinkQuery* q, LinkIter* it, u8* end, LinkState* st) __asm__("Fn_7100085A70");
 
 // an entity's child objects by type: ids and handles side by side
 struct BoostEntity {
@@ -127,7 +104,7 @@ struct BikeBoost {
 static_assert(__builtin_offsetof(BikeBoost, mOn) == 0x1235);
 static_assert(__builtin_offsetof(BikeBoost, mUnk11F0) == 0x11F0);
 
-struct BikePart {  // component 0xD77368BB
+struct BikePart {  // component kTypeBike
     u8 _000[0x6E8];
     u32 mActive;  // 0x6E8
 };
@@ -141,8 +118,6 @@ EntityBase* CastTracked(EntityBase* e) __asm__("Fn_71007FCCD8");
 struct Owner;
 struct World;
 AudioVec3 LinkedOffset(Owner* self, World* world, u32 index, f32 t) __asm__("fn_710038CE48");
-
-extern const u32 kInvalidHandle __asm__("kParamDefault");  // 0x71013CE3C0
 
 [[gnu::always_inline]] inline const u32* FindComponent(BoostEntity* c, u32 type) {
     for (u32 *it = c->mTypes, *end = c->mTypes + c->mCount; it != end; ++it) {
@@ -206,9 +181,9 @@ void UpdateBikeBoost(BikeBoost* self, EntityWorld* world, f32 dt) __asm__("fn_71
 // 0x710038BB24
 void UpdateBikeBoost(BikeBoost* self, EntityWorld* world, f32 dt) {
     f32 t = self->mBoostTime - dt;
-    self->mBoostTime = 0.0f - t >= 0.0f ? 0.0f : t;
+    self->mBoostTime = Max(0.0f, t);
     t = self->mUnk11F0 - dt;
-    self->mUnk11F0 = 0.0f - t >= 0.0f ? 0.0f : t;
+    self->mUnk11F0 = Max(0.0f, t);
     if (!self->mOn)
         return;
 
@@ -242,7 +217,7 @@ void UpdateBikeBoost(BikeBoost* self, EntityWorld* world, f32 dt) {
 
     f32 offset = 0.0f;
     if (FinderFrame* frame = (FinderFrame*)FindFirstLinkedFinder(world, self, self->mEntity)) {
-        BikePart* idle = (BikePart*)FindTyped(world, *FindComponent(self->mOwner, 0xD77368BB), 0xD77368BB);
+        BikePart* idle = (BikePart*)FindTyped(world, *FindComponent(self->mOwner, kTypeBike), kTypeBike);
         if ((idle && idle->mActive == 0) || self->mNoTurn) {
             frame->mValid = false;
         } else {
@@ -309,8 +284,8 @@ void UpdateBikeBoost(BikeBoost* self, EntityWorld* world, f32 dt) {
     if (!self->mTracking)
         return UpdateFree(self, world);
     EntityBase* tracked = CastTracked(FindAlive(world, self->mTracked));
-    if (tracked && (tracked->mFlags & 0xF8) == 0xD8) {
-        self->mTrackPos = LinkedOffset((Owner*)tracked, (World*)world, 0xFFFFFFFF, offset);
+    if (tracked && IsActiveState(tracked->mFlags)) {
+        self->mTrackPos = LinkedOffset((Owner*)tracked, (World*)world, kNoIndex, offset);
         if (!self->mTracking)
             self->mTracking = true;
     } else {

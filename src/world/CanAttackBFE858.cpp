@@ -7,8 +7,7 @@
 // before the rest and the pre-checks last.
 #include "ai/CoverCombat.h"
 #include "game/ComponentTypes.h"
-
-void Free(void* ptr);  // 0x7100002A38
+#include "memory/Alloc.h"
 
 // has a state at +0x88, which is 8 when the enemy may hurry
 struct StateHolder : AiComponent {
@@ -41,8 +40,8 @@ struct CheckData {
     }
 };
 CheckData MakeCheckData(EntityBase* obj, EntityWorld* world) __asm__("_Z10Init600E90P9Obj600E90m");
-bool Check5B05A8(CoverCombat* self, EntityWorld* world, EntityBase* point, CheckData* state) __asm__("Fn_71005B05A8");
-bool Check5B0334(EntityWorld* world, EntityBase* point) __asm__("Fn_71005B0334");
+bool Check(CoverCombat* self, EntityWorld* world, EntityBase* point, CheckData* state) __asm__("Fn_71005B05A8");
+bool Check(EntityWorld* world, EntityBase* point) __asm__("Fn_71005B0334");
 const u32* GetSightFilter(EntityWorld* world) __asm__("Fn_71005EBEE0");
 
 struct SightQuery {
@@ -122,11 +121,11 @@ bool ShouldAbandonCoverPoint(CoverCombat* self, EntityWorld* world) {  // hot
     bool navigating = Get<NavigationState>(table, self->mNavigation)->mIsActive;
     if ((navigating || !hurried) && self->mProps->mCheck9D) {
         CheckData state = MakeCheckData(Get<EntityBase>(table, self->mUnk94), world);  // cold
-        if (!Check5B05A8(self, world, point, &state))                                  // cold
+        if (!Check(self, world, point, &state))                                  // cold
             return true;                                                               // cold
     }
     if (self->mProps->mCheck9E)
-        if (!Check5B0334(world, point))  // cold
+        if (!Check(world, point))  // cold
             return true;                 // cold
     if (!navigating)
         return false;

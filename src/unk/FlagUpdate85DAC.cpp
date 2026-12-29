@@ -1,20 +1,9 @@
 // Sets flag 0x4000 unless one of the checks says otherwise (skipped when flag 0x80 is set).
 // Names are guesses.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
-struct Query {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
+struct Query : VirtualSlots<12> {
     virtual bool CheckA();  // 0x60
     virtual bool CheckB();  // 0x68
     virtual void Unk70();

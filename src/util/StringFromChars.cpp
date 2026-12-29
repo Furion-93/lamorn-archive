@@ -22,7 +22,7 @@ String::String(const char* str, size_t n) {
         while (len != n && str[len])
             len++;
     }
-    u64* buf = (u64*)operator new[](len + 1 + 0x10, "NA(0)", nullptr);
+    u64* buf = (u64*)HeapAllocArray(len + 1 + 0x10);
     mData = (const char*)(buf + 2);
     mBuffer = (StringBuffer*)buf;
     buf[0] = len + 1;

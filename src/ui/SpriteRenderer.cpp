@@ -1,5 +1,8 @@
 // SpriteRenderer: see include/ui/SpriteRenderer.h.
+#include "memory/Alloc.h"
+#include "ui/OwnedNodeParams.h"
 #include "ui/SpriteRenderer.h"
+#include "util/Random.h"
 
 #include "ui/ModelNodeDesc.h"
 
@@ -14,14 +17,6 @@ void LockClipAnimation(LockedAnimation* out, WeakModelAnimation animation) __asm
 
 // --- Attach: makes the node
 
-// with their destructors out of line
-struct OwnedNodeParams : NodeParams {
-    ~OwnedNodeParams() __asm__("_ZN2b510Dtor361CECD1Ev");  // 0x7100361CEC
-};
-struct OwnedNodeDesc : ModelNodeDesc {
-    ~OwnedNodeDesc() __asm__("Fn_7100361B84");  // 0x7100361B84
-};
-
 // not set for 0
 void GetNonZero(CEntityComponent* owner, OptionalF32* out, const f32* value) __asm__("Fn_7100328F30");  // 0x7100328F30
 
@@ -31,7 +26,7 @@ struct StateName {
     void* mVtable;
 };
 void ConstructStateName(StateName* self, const char* name) __asm__("Fn_71001C0480");            // 0x71001C0480
-const StateName* GetStateName(const StateName* name, u32 a1, u32 a2) __asm__("Fn_7100361784");  // 0x7100361784
+const StateName* GetStateName(const StateName* name, u32, u32) __asm__("Fn_7100361784");  // 0x7100361784
 u32 GetUnkZero(const EntityInfo* entity) __asm__("Fn_710049BE74");                              // 0x710049BE74, 0
 
 void ConstructModelNodeDesc(ModelNodeDesc* self, const StateName* state, AssetLoader* loader, const AssetGuid* sceneKey,
@@ -99,8 +94,6 @@ void SpriteRenderer::Attach(StateContext* ctx, CEntityComponent* owner, const Im
     PlayDefault(ctx);
 }
 
-f32 RandomRangeF(u32* seed, f32 min, f32 max);  // 0x71005D1974
-
 // 0x71003295FC
 [[gnu::noinline]] void SpriteRenderer::PlayDefault(StateContext* ctx) {
     const SpriteSource* source = GetSource();
@@ -123,7 +116,7 @@ u32 SpriteSource::GetType() {
 
 // 0x71008D04AC
 OwnedRenderer SpriteSource::MakeRenderer(const TSharedPtr<ImageSource>* self) {  // hot
-    SpriteRenderer* renderer = (SpriteRenderer*)::operator new(sizeof(SpriteRenderer), "NA(0)", nullptr);
+    SpriteRenderer* renderer = AllocFor<SpriteRenderer>();
     TSharedPtr<ImageSource> source(*self);
     ConstructSpriteRenderer(renderer, &source);
     return OwnedRenderer(true, renderer);

@@ -1,10 +1,14 @@
 // build-flags: -fno-builtin-memcpy
 // CHintSystem::HandleMessage: see include/ui/HintSystemComponent.h.
+#include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
+#include "memory/Alloc.h"
 #include "ui/HintSystemComponent.h"
 #include "game/EntityWorld.h"
 #include "ui/FilteredConnections.h"
 #include "ui/ListControllerComponent.h"
+#include "util/Atomic.h"
+#include "util/BoolValue.h"
 #include "util/Heap.h"
 
 // fires the connections of `state` that are filtered by an index or by a bool
@@ -12,9 +16,6 @@ void SendStateForIndex(CEntityComponent* self, StateContext* ctx, u32 state, u32
                        SenderInfo* sender) __asm__("Fn_7100D1E4CC");  // 0x7100D1E4CC
 void SendStateForBool(CEntityComponent* self, StateContext* ctx, u32 state, const bool* value, ConnectionArgs* args,
                       SenderInfo* sender) __asm__("_Z9GetBDFD08P9ObjBDFD08mmPhmmmmffffffff");  // 0x7100BDFD08
-
-extern u8 vt_BoolValue[] __asm__("g_71017DE650");
-extern u8 vt_BoolValueBlock[] __asm__("g_71017C3D70");
 
 extern const u32 kNoState __asm__("g_7101AA7684");  // 0x7101AA7684, 0
 extern const u32 kNoPlace __asm__("g_71013CB294");  // 0x71013CB294, EnumRef::kNone
@@ -33,7 +34,7 @@ struct TextArguments {
     [[gnu::always_inline]] ~TextArguments() {
         for (s64 i = 0; i < mCount; i++) {
             TextArgument& arg = mItems[i];
-            if (arg.mIsText && arg.mBuffer && __atomic_sub_fetch(&arg.mBuffer->refCount, 1, __ATOMIC_SEQ_CST) == 0)
+            if (arg.mIsText && arg.mBuffer && DropCount(&arg.mBuffer->refCount) == 0)
                 HeapFree(arg.mBuffer);
         }
     }
@@ -51,10 +52,12 @@ struct TextLayout {
     u32 mNumPages;  // 0x164
 };
 struct TextComponent : CEntityComponent {
+    static constexpr u8 kLetterByLetter = 8;  // of mRevealFlags: how the text appears
+
     u8 _028[0xC0 - 0x28];
     TextLayout** mLayout;  // 0x0C0
     u8 _0C8[0x2FB - 0xC8];
-    u8 mRevealFlags;       // 0x2FB, 8: the text appears letter by letter
+    u8 mRevealFlags;       // 0x2FB
     u8 _2FC[0x338 - 0x2FC];
     u64 mRevealed;         // 0x338
     bool mRevealDone;      // 0x340
@@ -74,13 +77,12 @@ inline void TextComponent::SetPage(u32 page) {
         layout->mDirty |= 0x100;
         layout->mPage = page;
     }
-    if (mRevealFlags & 8) {
+    if (mRevealFlags & kLetterByLetter) {
         mRevealDone = false;
         mRevealed = 0;
-        UpdateReveal(this, (mFlags & 0xF8) == 0xD8);
+        UpdateReveal(this, IsActiveState(mFlags));
     }
 }
-
 
 // PostHudMessage, inline
 [[gnu::always_inline]] static inline void PostHudMessageInline(StateContext* ctx, HudMessage* message) {
@@ -147,7 +149,7 @@ inline void TextComponent::SetPage(u32 page) {
     for (s32 tab = 0; tab != MapDirectory::kNumTabs; tab++) {
         bool known = directory->IsTabKnown(tab);
         u32 state = gHintIds.mStateTabKnown;
-        MessageValueBlock* block = (MessageValueBlock*)operator new(sizeof(MessageValueBlock), "NA(0)", nullptr);
+        MessageValueBlock* block = AllocFor<MessageValueBlock>();
         block->value.b = known;
         block->refCount = 1;
         block->vtable = vt_BoolValueBlock;

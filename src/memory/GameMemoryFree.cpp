@@ -2,6 +2,7 @@
 // node carries the block), everything else to its heap. Names are guesses.
 #include "memory/GameMemory.h"
 #include "memory/SmallAllocator.h"
+#include "util/Atomic.h"
 #include "util/Heap.h"
 
 // lock one of count sharded lists (order: scratch for count indices); -1 when none could be locked.
@@ -35,7 +36,7 @@ void FreeGameMemory(void* ptr) {
             node->mNext = nullptr;
         }
         nodes.mCount[index]--;
-        __atomic_exchange_n(&nodes.mLock[index], 0, __ATOMIC_SEQ_CST);
+        ExchangeValue(&nodes.mLock[index], 0);
     }
     if (!node)
         return;
@@ -47,5 +48,5 @@ void FreeGameMemory(void* ptr) {
     node->mNext = lists.mHead[j];
     lists.mHead[j] = node;
     lists.mCount[j]++;
-    __atomic_exchange_n(&lists.mLock[j], 0, __ATOMIC_SEQ_CST);
+    ExchangeValue(&lists.mLock[j], 0);
 }

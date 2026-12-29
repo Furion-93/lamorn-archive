@@ -1,9 +1,8 @@
 #pragma once
 // A parameter set with the keys at +0xD0 and the count at +0xC8 (values at +0xB0 as in ParamSet), with
 // ParamSet::GetCounted's search (src/unk/ParamSet.h). Names are guesses.
+#include "game/ParamDefault.h"
 #include "types.h"
-
-extern const u32 kParamDefault;  // 0x71013CE3C0, returned for a missing name
 
 struct Params58C930 {
     u8 _00[0xB0];

@@ -1,4 +1,4 @@
-// The TransformFollower component (type f0240d23, CTransformFollower): an entity that goes where another one goes.
+// The TransformFollower component (kTypeSplinePath, CTransformFollower): an entity that goes where another one goes.
 // Names are guesses.
 #include "game/ComponentParts.h"
 

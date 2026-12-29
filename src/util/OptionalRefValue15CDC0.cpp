@@ -1,21 +1,8 @@
 // Copy assignment of an optional polymorphic value holding a shared reference ({object, owner}), a
 // word and a u32; the engaged flag is at +0x28. Names are guesses.
+#include "util/Atomic.h"
+#include "util/OptRefValue.h"
 #include "util/RefCounted.h"
-
-extern u8 gRefValueBaseVtbl[] __asm__("g_7101776380");  // --- 0x7101776380
-extern u8 gRefValueVtbl[] __asm__("g_71017763C0");      // --- 0x71017763C0
-
-struct OptRefValue {
-    void (**mVtbl)(OptRefValue*);  // 0x00, slot 0: destructor
-    void* mPtr;                    // 0x08
-    RefCounted* mOwner;            // 0x10
-    u64 mUnk18;                    // 0x18
-    u32 mUnk20;                    // 0x20
-    u8 unk24[4];
-    u8 mEngaged;                         // 0x28
-
-    OptRefValue& operator=(const OptRefValue& o) __asm__("_ZN17OptRefValue15CDC0aSERKS_");  // 0x710015CDC0
-};
 
 // 0x710015CDC0
 [[gnu::cold]] OptRefValue& OptRefValue::operator=(const OptRefValue& o) {  // hot
@@ -24,7 +11,7 @@ struct OptRefValue {
     if (o.mEngaged) {
         if (mEngaged) {
             if (mPtr != o.mPtr) {
-                if (__atomic_sub_fetch(&mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+                if (DropCount(&mOwner->mRefCount) <= 0)
                     mOwner->Destroy();  // warm 2
                 mPtr = o.mPtr;
                 mOwner = o.mOwner;

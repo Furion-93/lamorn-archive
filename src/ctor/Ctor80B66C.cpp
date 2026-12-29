@@ -21,61 +21,49 @@ void Init80B66C(Obj80B66C* self, u64 a1, u8* a2);
 
 // 0x710080B66C
 void Init80B66C(Obj80B66C* self, u64 a1, u8* a2) {
-    u64 r0 = Fn_710080B41C((u8*)self + 0x80, (u64)((u64)a2 + 0x8));
-    if (r0 != 0) {
-        Fn_710080B5B0(a1, (u64)At<u32>(r0, 0), 3);
+    u64 item;
+    u64 used;
+    u8* inner = a2 + 8;
+    u64 made = Fn_710080B41C((u8*)self + 0x80, (u64)inner);
+    if (made != 0) {
+        Fn_710080B5B0(a1, At<u32>(made, 0), 3);
     }
-    u64 r2 = Fn_710080B370((u8*)self + 0xF8, (u8*)a2 + 0x8);
-    if (r2 != 0) {
-        At<u8>(r2, 0) = 0;
+    u64 made2 = Fn_710080B370((u8*)self + 0xF8, inner);
+    if (made2 != 0) {
+        At<u8>(made2, 0) = 0;
     }
-    u64 v1 = (u64)(s32)self->mUnkD0;
-    if ((u32)v1 != 0) {
-        u64 v2 = (u64)(s32)self->mUnkE0;
-        if ((u32)v2 != 0) {
-            u64 v3 = self->mUnkD8;
-            u64 t0 = v3 + (u64)(s64)(s32)(u32)v1 * (u64)(s64)(s32)0xA0u;
-            u64 v4 = self->mUnkE8;
-            u64 t1 = v4 + (u64)(s64)(s32)(u32)v2 * (u64)(s64)(s32)0x14u;
-            u64 l0 = v4;
-            u64 l1 = v3;
-            for (;;) {
-                u64 v5 = At<u64>(l1, 0x28);
-                if (v5 != 0) {
-                    u32 v6 = At<u32>(a2, 0x8);
-                    u64 m4;
-                    u64 l2 = v5;
-                    u64 l3 = 0;
-                    for (;;) {
-                        u32 v7 = At<u32>(l2, 0x1C);
-                        u64 t2 = (v7 < v6) ? l3 : l2;
-                        u64 t3 = (u64)((v7 < v6) ? (u64)((u64)l2 + 0x8) : l2);
-                        u64 v8 = At<u64>(t3, 0);
-                        if (v8 != 0) {
-                            l2 = v8;
-                            l3 = t2;
-                            continue;
-                        }
-                        m4 = t2;
+    u64 fieldD0 = (s64)(s32)self->mUnkD0;
+    asm("" : "+r"(fieldD0));
+    if ((u32)fieldD0 != 0 && (used = (s64)(s32)self->mUnkE0, (u32)used != 0)) {
+        u64 at = self->mUnkD8;
+        u64 inner2 = at + (s64)(s32)(u32)fieldD0 * (s64)(s32)0xA0;
+        asm("" : "+r"(inner2));
+        u64 index = self->mUnkE8;
+        u64 inner3 = index + (s64)(s32)(u32)used * (s64)(s32)0x14;
+        for (;;) {
+            item = At<u64>(at, 0x28);
+            if (item != 0) {
+                u32 first = At<u32>(inner, 0);
+                u64 item2 = 0;
+                for (;;) {
+                    u32 value1C = At<u32>(item, 0x1C);
+                    u64 inner4 = item + 8;
+                    item2 = value1C < (u32)first ? item2 : item;
+                    u64 picked = value1C < (u32)first ? inner4 : item;
+                    item = At<u64>(picked, 0);
+                    if (item == 0) {
                         break;
                     }
-                    if (m4 != 0) {
-                        if (!(v6 < At<u32>(m4, 0x1C))) {
-                            u64 r3 = Fn_710080B41C((u8*)self + 0xA8, l0);
-                            if (r3 != 0) {
-                                Fn_710080B4F0(a1, (u64)At<u32>(r3, 0), 4);
-                            }
-                        }
+                }
+                if (item2 != 0 && first >= (u32)At<u32>(item2, 0x1C)) {
+                    u64 made3 = Fn_710080B41C((u8*)self + 0xA8, index);
+                    if (made3 != 0) {
+                        Fn_710080B4F0(a1, At<u32>(made3, 0), 4);
                     }
                 }
-                if ((u64)((u64)l1 + 0xA0) == t0) {
-                    break;
-                }
-                if ((u64)l0 + 0x14 != t1) {
-                    l0 = (u64)l0 + 0x14;
-                    l1 = (u64)l1 + 0xA0;
-                    continue;
-                }
+            }
+            at = at + 160;
+            if (at == inner2 || (index = index + 20) == inner3) {
                 break;
             }
         }

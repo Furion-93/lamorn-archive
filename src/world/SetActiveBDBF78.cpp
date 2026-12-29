@@ -3,6 +3,7 @@
 // distance. Names are guesses.
 #include <arm_neon.h>
 
+#include "game/ComponentState.h"
 #include "world/TargetList.h"
 
 struct SwitchedArea;
@@ -53,10 +54,10 @@ void OnSwitched(SwitchedArea* self, EntityWorld* world, SwitchEvent* event)
 
 // 0x7100BDBF78
 void OnSwitched(SwitchedArea* self, EntityWorld* world, SwitchEvent* event) {  // hot
-    u32 state = self->mFlags & 0xF8;
+    u32 state = self->mFlags & kComponentStateMask;
     if (self->mHandler)
-        self->mHandler->OnSwitched(self->mHandlerSlot, state == 0xD8);
-    if (state != 0xD8) {
+        self->mHandler->OnSwitched(self->mHandlerSlot, state == kComponentActive);
+    if (state != kComponentActive) {
         if (self->mTargets)
             ActivateTargets(self->mTargets, world, self, false);  // warm 4
         if (self->mHandles)

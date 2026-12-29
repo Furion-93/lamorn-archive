@@ -1,5 +1,6 @@
-// Whether the selected 0x1D8-byte entry of an object's table has its flag set (only in object state
-// 0xD8..0xDF). Names are guesses.
+// Whether the selected 0x1D8-byte entry of an object's table has its flag set (only while the
+// object is active). Names are guesses.
+#include "game/ComponentState.h"
 #include "types.h"
 
 struct Entry {
@@ -17,7 +18,7 @@ struct Table {
 
 struct Object {
     u8 _000[0x1C];
-    u8 mState;      // 0x1C
+    u8 mFlags;      // 0x1C
     u8 _01D[0x30 - 0x1D];
     Table* mTable;  // 0x30
     u8 _038[0x258 - 0x38];
@@ -28,7 +29,7 @@ bool SelectedEntryFlag(const Object* o) __asm__("_Z23SelectedEntryFlag8DD138PK12
 
 // 0x71008DD138
 bool SelectedEntryFlag(const Object* o) {
-    if ((o->mState & 0xF8) != 0xD8)
+    if (!IsActiveState(o->mFlags))
         return false;
     s32 i = o->mSelected;
     if (i < 0)

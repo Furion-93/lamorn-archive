@@ -7,11 +7,11 @@
 // M (equiv --real --no-step-in --max-calls 2000 over tools/synth/WalkRegions22B978.py, stack buffers
 // compared up to the 12-byte vectors (POINTEE / MP4_EQUIV_POINTEE_SAME = 12): REAL-EQUAL, 80 % / 71 %
 // covered; the map lookup and the vector growth stay unexecuted; 12 of 14 executed mutants caught).
+#include "math/Numbers.h"
 #include "math/Vectors.h"
+#include "memory/Alloc.h"
 #include "util/SharedPtr.h"
 #include "world/NavMesh.h"
-
-void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
 
 extern const f32 kMinDistance __asm__("g_71013BEA8C");  // 0x71013BEA8C
 
@@ -26,7 +26,7 @@ struct SharedRegions {
     TSharedPtr<NavRegion>* mData;
 
     static TSharedPtr<NavRegion>* Allocate(u64 cap) {
-        return cap * 16 ? (TSharedPtr<NavRegion>*)operator new[](cap * 16, "NA(0)", nullptr) : nullptr;
+        return cap * 16 ? (TSharedPtr<NavRegion>*)HeapAllocArray(cap * 16) : nullptr;
     }
     static void Release(TSharedPtr<NavRegion>* data) { HeapFree(data); }
 
@@ -114,7 +114,7 @@ bool FindEntry(NavRegion* part, const AudioVec3* pos, const f32* dir, u32 unk, A
 [[gnu::always_inline]] static inline TSharedPtr<NavRegion> FindPartAhead(const SharedRegions& parts,
                                                                          const AudioVec3& pos, const f32* dir) {
     TSharedPtr<NavRegion> best;
-    f32 bestSq = 3.4028235e38f;
+    f32 bestSq = kMaxFloat;
     for (TSharedPtr<NavRegion>*it = parts.mData, *end = parts.mData + parts.mCount; it != end; ++it) {
         AudioVec3 hit = pos;
         AudioVec3 exit;
@@ -166,7 +166,7 @@ bool FindEntry(NavRegion* part, const AudioVec3* pos, const f32* dir, u32 unk, A
         f32 t = -(distance - sideDistance) / cross;
         if (t < kMinDistance)
             continue;
-        AudioVec3 hit = vec::Add(*pos, AudioVec3{dirX * t, 0.0f, dirZ * t});
+        AudioVec3 hit = *pos + AudioVec3{dirX * t, 0.0f, dirZ * t};
         f32 ax = hit.x - a->x, az = hit.z - a->z;
         f32 bx = hit.x - b->x, bz = hit.z - b->z;
         if (!(ax * bx + az * bz <= kEpsilon))

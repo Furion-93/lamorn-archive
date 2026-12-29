@@ -4,10 +4,10 @@
 // 0x71013D20EC. Names are guesses.
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "game/ParamDefault.h"
 
-extern const u32 kParamDefault;  // 0x71013CE3C0, returned for a missing name
 extern const u8 kNoLayers[] __asm__("g_71013D20EC");     // 0x71013D20EC
-extern const u8 g_71013D20F8[] __asm__("g_71013D20F8");  // 0x71013D20F8
+extern const u8 kNoTag[] __asm__("g_71013D20F8");  // 0x71013D20F8
 
 struct History {
     u8 unk00[0x78];
@@ -74,5 +74,5 @@ const void* CurrentEntryA86D50(EntityWorld* world) {  // hot
         if (obj && obj->mHandle == handle && IsAlive(obj) && obj->GetTypeId() == kTypePlayerCharacter)
             return ((Info*)obj->mProps)->mBlock + 0xC;
     }
-    return g_71013D20F8;  // cold
+    return kNoTag;  // cold
 }

@@ -14,8 +14,11 @@
 #include <arm_neon.h>
 
 #include "game/ComponentTypes.h"
+#include "game/EntityFlags.h"
 #include "game/EntityWorld.h"
 #include "game/HitSource.h"
+#include "math/Constants.h"
+#include "math/VectorMath.h"
 #include "physics/Physics.h"
 #include "unk/ParamSet.h"
 
@@ -37,7 +40,6 @@ struct SurfaceIds {
 static_assert(sizeof(SurfaceIds) == 0x14);
 extern const SurfaceIds kNoIds __asm__("g_71013CB294");
 extern const BoxWithoutMaxZ kEmptyBox __asm__("g_71013C2E70");
-extern const f32 kMinWallUp __asm__("g_71013BE8B0");
 extern const f32 kFarBelow __asm__("g_71013BE848");  // -1e12
 
 class FlaggedKeyTable {
@@ -79,11 +81,6 @@ struct ModelComponent {
     u8 _000[0x2E8];
     Unk2E8** mUnk2E8;  // 0x2E8
 };
-// EntityInfo::flags8C
-enum : u16 {
-    kUnk100 = 0x100,
-    kNotAWall = 0x800,  // running into it does nothing (a guess)
-};
 struct ContactReaction {
     u8 _00[0x20];
     const ParamSet* mParams;  // 0x20
@@ -107,7 +104,6 @@ static inline EntityBase* FindAlive(EntityWorld* world, u32 h) {
     return h == kNullHandle ? nullptr : FindAliveEntity(world, h);
 }
 static inline const EntityInfo* InfoOf(EntityBase* component) { return (const EntityInfo*)component->mParams; }
-static inline f32 Dot(const Vec3& a, const Vec3& b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
 static inline phys::World* PhysicsOf(EntityWorld* world) { return world->GetPhysics(); }
 static inline bool IsGrounded(EntityWorld* world, Mover* mover) {
     phys::World* physics = PhysicsOf(world);
@@ -212,7 +208,7 @@ void ReactToContacts(ContactReaction* self, EntityWorld* world, Mover* mover, Ca
             f32 along = Dot(contact->mNormal, direction);
             if (along < self->mMaxAgainst) {
                 if (Counts(world, mover, hits, contact, *frame || mover->mUnk1C0)) {
-                    if (self->mAlways || !(InfoOf(FindAlive(world, contact->mEntity))->flags8C & kUnk100))
+                    if (self->mAlways || !(InfoOf(FindAlive(world, contact->mEntity))->flags8C & kEntityUnk100))
                         self->mBelow = true;
                 }
             }
@@ -241,7 +237,7 @@ void ReactToContacts(ContactReaction* self, EntityWorld* world, Mover* mover, Ca
                 continue;
             EntityBase* other = FindAlive(world, contact->mEntity);
             const EntityInfo* info = other ? InfoOf(other) : nullptr;
-            if (!info || !(info->flags8C & kNotAWall)) {
+            if (!info || !(info->flags8C & kEntityNotAWall)) {
                 self->mHitWall = true;
                 wall = pair;
                 break;
@@ -274,7 +270,7 @@ void ReactToContacts(ContactReaction* self, EntityWorld* world, Mover* mover, Ca
     if (EntityBase* other = FindAlive(world, hits->mContacts.mData->Other(me)->mEntity)) {
         const EntityInfo* info = InfoOf(other);
         if (info && ((EntityBase*)info)->GetTypeId() == kTypeEntity) {
-            if (info->flags8C & kNotAWall)
+            if (info->flags8C & kEntityNotAWall)
                 return;
             via = info;
         }

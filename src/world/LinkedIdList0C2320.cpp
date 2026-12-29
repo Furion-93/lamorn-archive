@@ -3,12 +3,12 @@
 // Status M: the key searches (values walked in parallel, see ResolveDF31EC16.cpp) and the loop rotation.
 #include "game/ComponentTypes.h"
 #include "game/PlayerAim.h"
+#include "memory/Alloc.h"
+#include "util/Atomic.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 #include "util/SharedPtr.h"
 #include "world/ComponentTable.h"
-
-void* AllocTagged(size_t size, int flags, int unk, size_t align, const char* tag, const void* heap);  // 0x71000223E4
 
 void ReserveU32HeapArray(HeapArray<u32>* a, size_t capacity);  // 0x71005659DC
 
@@ -49,7 +49,7 @@ struct MoverList {
 [[gnu::always_inline]] static inline void Reserve(HeapArray<u32>* array, s32 capacity) {
     if ((u32)array->mCapacity >= (u32)capacity)
         return;
-    u32* data = (u32*)AllocTagged((s64)capacity * sizeof(u32), 2, 1, 8, "NA(0)", "uint8");
+    u32* data = (u32*)AllocArray((s64)capacity * sizeof(u32));
     u32* old = array->mData;
     if (s64 count = array->mCount) {
         u32* to = data;
@@ -82,19 +82,19 @@ void MoverList::Build(EntityWorld* world) {
         }
     }
     if (movers.mCount == 0) {
-        auto* empty = (EmptyMoverSet*)operator new(sizeof(EmptyMoverSet), "NA(0)", nullptr);
+        auto* empty = AllocFor<EmptyMoverSet>();
         empty->mVtable = vt_EmptyMoverSet;
         ResetTo(&mResult, empty);
     } else {
-        auto* set = (MoverSet*)operator new(sizeof(MoverSet), "NA(0)", nullptr);
+        auto* set = AllocFor<MoverSet>();
         set->mVtable = vt_MoverSet;
         set->mMovers = movers;
         movers = {0, 0, nullptr};
         if (mResult.mPtr != set) {
-            if (__atomic_sub_fetch(&mResult.mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+            if (DropCount(&mResult.mOwner->mRefCount) <= 0)
                 mResult.mOwner->Destroy();
             mResult.mPtr = set;
-            auto* owner = (MoverSetOwner*)operator new(sizeof(MoverSetOwner), "NA(0)", nullptr);
+            auto* owner = AllocFor<MoverSetOwner>();
             owner->mObject = set;
             owner->mRefCount = 1;
             owner->mVtable = vt_MoverSetOwner;

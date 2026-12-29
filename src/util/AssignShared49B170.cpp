@@ -3,7 +3,7 @@
 // code as CopyAssign08F240. Names are guesses.
 #include "util/SharedHandle.h"
 
-void DropShared(SharedHandle* h) __asm__("fn_710049B288");  // 0x710049B288 (= DropSharedHandle8700CC)
+void DropShared(SharedHandle* h) __asm__("fn_710049B288");  // 0x710049B288 (= DropSharedHandle (0x71008700CC))
 
 // 0x710049B170
 SharedHandle* AssignShared(SharedHandle* self, const SharedHandle* other) { // hot

@@ -1,5 +1,6 @@
-// The live entity that a live entity's parameter set (+0x20) names under 0xFB5F652A, null when
+// The live entity that a live entity's parameter set (+0x20) names under kTypePlayerBlizzard, null when
 // either is missing or dead. Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "unk/ParamSet.h"
 
@@ -22,7 +23,7 @@ EntityBase* LinkedEntity(EntityWorld* world, u32 handle) {  // hot
     const ParamSet* params = e->mParams;
     if (!params)
         return nullptr;
-    u32 linked = params->GetCounted(0xFB5F652A);  // inline GetCounted
+    u32 linked = params->GetCounted(kTypePlayerBlizzard);  // inline GetCounted
     if (linked == kNullHandle)
         return nullptr;
     EntityBase* l = entries[SlotOf(linked)].mEntity;

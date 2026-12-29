@@ -2,7 +2,9 @@
 // What the sources of the enemies share: entities with their placement, their components, and how a component finds
 // its target. The game's class names are not known, only their ids. What a class is for comes from the script functions
 // that read it, which have the original's names (see the list below). All names are guesses unless marked "script".
+#include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityFlags.h"
 #include "game/EntityWorld.h"
 #include "math/Types.h"
 
@@ -27,15 +29,13 @@ struct AiRoom {
 
 // an entity with the handles of its components
 struct AiEntity {
-    enum EntityFlags : u16 { kIsPlayer = 1 << 7 };  // script: ..._TargetIsPlayer
-
     u8 _00[0x18];
     u32 mHandle;              // 0x18
     u8 mFlags;                // 0x1C
     u8 _1D[0x38 - 0x1D];
     AiTransform* mTransform;  // 0x38
     u8 _40[0x8C - 0x40];
-    u16 mEntityFlags;         // 0x8C, see EntityFlags
+    u16 mEntityFlags;         // 0x8C, EntityFlag
     u8 _8E[2];
     AiRoom* mRoom;            // 0x90
     u8 _98[0xB0 - 0x98];
@@ -61,7 +61,7 @@ static_assert(sizeof(AiComponent) == 0x30);
 // Enabled and running, of an entity or a component. Not a member function: the compiler may read ahead through `this`.
 template <class T>
 [[gnu::always_inline]] inline bool IsActive(const T* e) {
-    return (e->mFlags & 0xF8) == 0xD8;
+    return IsActiveState(e->mFlags);
 }
 
 [[gnu::always_inline]] inline AiEntity* EntityOf(EntityBase* component) { return ((AiComponent*)component)->mEntity; }
@@ -110,11 +110,11 @@ struct AiHealthHolder : AiComponent {
 OFFSET_ASSERT(AiHealthHolder, mHealth, 0x88);
 // the phase of a health, 0 for one without phases
 u32 GetHealthPhase(AiHealthHolder* holder) __asm__("_Z17TypedHandle71B978P17TypedHolder71B978");  // 0x710071B978
-EntityBase* CastHealthHolder(EntityBase* e) __asm__("_Z16CastEntity56B8F8P10EntityBase");         // 0x710056B8F8
+EntityBase* CastHealthHolder(EntityBase* e) __asm__("_Z16CastEntity56B8F8P10EntityBase");  // 0x710056B8F8
 
 // ---- the component that moves an entity along a path to a point ----
 
 struct Navigation;
 void SetNavigationTarget(Navigation* navigation,
                          const Vec3& target) __asm__("_ZN16TargetPointOwner9SetTargetERK6Point3");  // 0x71003C5D5C
-void SetNavigationValue4ED474(Navigation* navigation, f32 value) __asm__("Fn_71004ED474");
+void SetNavigationValue(Navigation* navigation, f32 value) __asm__("Fn_71004ED474");

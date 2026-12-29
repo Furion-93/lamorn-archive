@@ -1,3 +1,4 @@
+// Component of type 0x09E806C4; what it does is not known.
 // Component destructor (members from the inlined destructors; the rest is unknown). Names are
 // guesses.
 #include "game/Component.h"
@@ -14,4 +15,4 @@ struct ComponentC2BE00 : Component {
 OFFSET_ASSERT(ComponentC2BE00, array300, 0x300);
 
 // 0x7100C2BE00
-ComponentC2BE00::~ComponentC2BE00() {}  // hot
+ComponentC2BE00::~ComponentC2BE00() {}  // inline ~Component hot ~ComponentUnique warm 10 ~PodArray

@@ -13,10 +13,10 @@ Pair2 MakeQuery(u64, u64, u64) __asm__("Fn_71005C4944");
 Pair2 QueryEnd(void*) __asm__("Fn_71005C4954");
 u64 IterNotEqual(void*, void*) __asm__("Fn_71005C4970");
 void Fn_71007D2EF0(void*, u32) __asm__("Fn_71007D2EF0");
-u64 Fn_71008900CC(void*, void*) __asm__("Fn_71008900CC");
+u32 Fn_71008900CC(void*, void*) __asm__("Fn_71008900CC");
 u64 Fn_71008CBAFC(u64, u32) __asm__("Fn_71008CBAFC");
 u64 Fn_71008CBB28(u64, void*) __asm__("Fn_71008CBB28");
-u64 Fn_71008CBBC0() __asm__("Fn_71008CBBC0");
+u32 Fn_71008CBBC0() __asm__("Fn_71008CBBC0");
 u64 Fn_71008CBBCC(u64, void*, u64, u32) __asm__("Fn_71008CBBCC");
 u64 CastEntity66DDDC(u64) __asm__("_Z16CastEntity66DDDCP10EntityBase");
 void FilteredIterator_Next(void*) __asm__("_ZN16FilteredIterator4NextEv");
@@ -29,96 +29,64 @@ struct Obj8CB974;
 u32 Init8CB974(Obj8CB974* self, u8* a1, u64 a2, u64 a3, u64 a4, u8* a5);
 
 // 0x71008CB974
-u32 Init8CB974(Obj8CB974* self, u8* a1, u64 a2, u64 a3, u64 a4, u8* a5) {
+[[gnu::cold]] u32 Init8CB974(Obj8CB974* self, u8* a1, u64 a2, u64 a3, u64 a4, u8* a5) {
     alignas(16) u8 loc30[0x10];
     alignas(16) u8 loc20[0x10];
     alignas(16) u8 loc10[0x10];
     alignas(16) u8 loc0[0x10];
-    u64 r0 = Fn_71008CBBC0();
-    Pair2 p1 = MakeQuery(a3, (u64)(u32)r0, 0);
-    At<u64>(loc30, 0) = p1.x;
-    At<u64>(loc30, 0x8) = p1.y;
-    Pair2 p2 = FindEntry50B01C(loc30);
-    At<u64>(loc20, 0) = p2.x;
-    At<u64>(loc20, 0x8) = p2.y;
-    Pair2 p3 = QueryEnd(loc30);
-    At<u64>(loc10, 0) = p3.x;
-    At<u64>(loc10, 0x8) = p3.y;
-    u64 r4 = IterNotEqual(loc20, loc10);
-    if (!((((u32)r4 >> 0) & 1) == 0)) {
-        for (;;) {
-            u64 r5 = Fn_71008900CC((u8*)a1 + 0x38, At<u8*>(loc20, 0x8) + 0x8);
-            u8* r6 = (u8*)FindAliveEntity31DF70((u8*)a1 + 0x38, (u64)(u32)r5);
-            if (r6 != 0) {
-                u64 v1 = At<u64>(r6, 0x20);
-                if (v1 != 0) {
-                    u64 r7 = Fn_71008CBB28(v1, a1);
-                    u64 r8 = CastEntity66DDDC(r7);
-                    if (r8 != 0) {
-                        if ((At<u8>(r8, 0x1C) & 0xF8u) == 0xD8u) {
-                            if (At<u32>(r8, 0x254) == 0) {
-                                u8* r9 = (u8*)Fn_71008CBAFC(r8, 0);
-                                if (r9 == 0) {
-                                    u64 r10 = Fn_71008CBBCC(r8, a1, v1, 0);
-                                    if (!((((u32)r10 >> 0) & 1) == 0)) {
-                                        new (loc0) Result(MakeShared7D2E50(v1));
-                                        Fn_71007D2EF0(a5, 1);
-                                        Fn_71003B7A94(a5, loc0);
-                                        u8* v4 = At<u8*>(loc0, 0x8);
-                                        u32 m1;
-                                        for (;;) {
-                                            u32 t1 = __atomic_load_n(&At<u32>(v4, 0x8), __ATOMIC_ACQUIRE);
-                                            u32 t2 = t1 - 1;
-                                            u32 t3 = t1;
-                                            u32 t4 = (u32)!__atomic_compare_exchange_n(&At<u32>(v4, 0x8), &t3, t2, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                            if (t4 == 0) {
-                                                m1 = t2;
-                                                break;
-                                            }
-                                        }
-                                        if ((s32)m1 <= 0) {
-                                            u64 v5 = At<u64>(loc0, 0x8);
-                                            ((void (*)(u64))VtableEntry(v5, 0x8))(v5);
-                                        }
-                                    }
-                                } else {
-                                    if (At<u8>(r9, 0x1C2) != 0) {
-                                        u64 r15 = Fn_71008CBBCC(r8, a1, v1, 0);
-                                        if (!((((u32)r15 >> 0) & 1) == 0)) {
-                                            new (loc0) Result(MakeShared7D2E50(v1));
-                                            Fn_71007D2EF0(a5, 1);
-                                            Fn_71003B7A94(a5, loc0);
-                                            u8* v9 = At<u8*>(loc0, 0x8);
-                                            u32 m7;
-                                            for (;;) {
-                                                u32 t5 = __atomic_load_n(&At<u32>(v9, 0x8), __ATOMIC_ACQUIRE);
-                                                u32 t6 = t5 - 1;
-                                                u32 t7 = t5;
-                                                u32 t8 = (u32)!__atomic_compare_exchange_n(&At<u32>(v9, 0x8), &t7, t6, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-                                                if (t8 == 0) {
-                                                    m7 = t6;
-                                                    break;
-                                                }
-                                            }
-                                            if ((s32)m7 <= 0) {
-                                                u64 v10 = At<u64>(loc0, 0x8);
-                                                ((void (*)(u64))VtableEntry(v10, 0x8))(v10);
-                                            }
-                                        }
-                                    }
-                                }
+    u64 value20;
+    u32 made = Fn_71008CBBC0();
+    Pair2 made2 = MakeQuery(a3, made, 0);
+    u64 made3 = made2.y;
+    u64 made4 = made2.x;
+    At<u64>(loc30, 0) = made4;
+    At<u64>(loc30, 8) = made3;
+    Pair2 found = FindEntry50B01C(loc30);
+    u64 made5 = found.x;
+    u64 made6 = found.y;
+    At<u64>(loc20, 0) = made5;
+    At<u64>(loc20, 8) = made6;
+    Pair2 made7 = QueryEnd(loc30);
+    u64 made8 = made7.x;
+    u64 made9 = made7.y;
+    At<u64>(loc10, 0) = made8;
+    At<u64>(loc10, 8) = made9;
+    u64 made10 = IterNotEqual(loc20, loc10);
+    if (((u32)made10 & 1) != 0) {
+        u8* inner = a1 + 0x38;  // count 700
+        for (;;) {  // count 700
+            u64 inner2 = 8 + At<u64>(loc20, 8);
+            u32 made11 = Fn_71008900CC(inner, (void*)inner2);
+            u64 found2 = FindAliveEntity31DF70(inner, made11);
+            if (found2 != 0 && (value20 = At<u64>(found2, 0x20)) != 0) {
+                u64 made12 = Fn_71008CBB28(value20, a1);
+                u64 found3 = CastEntity66DDDC(made12);
+                if ((found3 != 0 && (At<u8>(found3, 0x1C) & 248) == 216) && At<u32>(found3, 0x254) == 0) {
+                    u64 made13 = Fn_71008CBAFC(found3, 0);
+                    if (made13 == 0 || At<u8>(made13, 0x1C2) != 0) {
+                        u64 made14 = Fn_71008CBBCC(found3, a1, value20, 0);
+                        if (((u32)made14 & 1) != 0) {
+                            new (loc0) Result(MakeShared7D2E50(value20));
+                            Fn_71007D2EF0(a5, 1);
+                            Fn_71003B7A94(a5, loc0);
+                            u64 inner3 = 8 + At<u64>(loc0, 8);
+                            u32 made15 = __atomic_sub_fetch((u32*)(inner3), 1, __ATOMIC_ACQ_REL);
+                            if ((s32)made15 <= 0) {
+                                u64 second = At<u64>(loc0, 8);  // warm 1
+                                u64 method = At<u64>(At<u64>(second, 0), 8);  // warm 1
+                                ((void (*)(u64))method)(second);  // warm 1
                             }
                         }
                     }
                 }
             }
             FilteredIterator_Next(loc20);
-            u64 r21 = IterNotEqual(loc20, loc10);
-            if ((((u32)r21 >> 0) & 1) != 0) {
-                continue;
+            u64 made17 = IterNotEqual(loc20, loc10);
+            if (((u32)made17 & 1) == 0) {
+                break;
             }
-            break;
         }
     }
-    return At<u32>(a5, 0) != 0;
+    bool made18 = (At<u32>(a5, 0) != 0);  // warm 10
+    return made18;  // warm 10
 }

@@ -1,13 +1,11 @@
 // Any of the objects in a list that says yes. Names are guesses.
 #include "types.h"
+#include "util/AtOffset.h"
 #include "util/Delegate.h"
+#include "util/VirtualSlots.h"
 
-struct AskedObject {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual bool Unk20(void* a, void* b);
+struct AskedObject : VirtualSlots<4> {
+    virtual bool Unk20(void* a, void* b);  // +0x20
     virtual void Unk28();
     virtual void Unk30();
     virtual void Unk38();
@@ -52,9 +50,9 @@ bool AnyDEA580(AskedList* self) __asm__("Fn_7100DEA580");
     return false;
 }
 
-bool Any1105F9C(AskedRefList* self, void* a, void* b) __asm__("Fn_7101105F9C");
+bool Any(AskedRefList* self, void* a, void* b) __asm__("Fn_7101105F9C");
 // 0x7101105F9C
-[[gnu::cold]] bool Any1105F9C(AskedRefList* self, void* a, void* b) {  // hot
+[[gnu::cold]] bool Any(AskedRefList* self, void* a, void* b) {  // hot
     for (AskedRef *it = self->mRefs, *end = it + self->mCount; it != end; ++it) {
         if (it->mObject->Unk20(a, b))  // count 100000
             return true;
@@ -64,11 +62,20 @@ bool Any1105F9C(AskedRefList* self, void* a, void* b) __asm__("Fn_7101105F9C");
 
 typedef Delegate<bool(void*)> AskedCall;
 
+// where an object holds its number of delegates and the first of them
+template <u64 CountOffset, u64 CallsOffset>
+struct AskedCalls {
+    static s32 CountOf(const void* self) { return *AtOffset<const s32>(self, CountOffset); }
+    static const AskedCall* FirstOf(const void* self) {
+        return *(const AskedCall* const*)((const u8*)self + CallsOffset);
+    }
+};
+
 bool AnyCallEEE94C(void* self, void* arg) __asm__("Fn_7100EEE94C");
 // 0x7100EEE94C
 [[gnu::cold]] bool AnyCallEEE94C(void* self, void* arg) {
-    const AskedCall* it = *(const AskedCall**)((u8*)self + 0x20);
-    for (const AskedCall* end = it + *(s32*)((u8*)self + 0x18); it != end; ++it) {
+    const AskedCall* it = AskedCalls<0x18, 0x20>::FirstOf(self);
+    for (const AskedCall* end = it + AskedCalls<0x18, 0x20>::CountOf(self); it != end; ++it) {
         if ((*it)(arg))
             return true;
     }
@@ -78,8 +85,8 @@ bool AnyCallEEE94C(void* self, void* arg) __asm__("Fn_7100EEE94C");
 bool AnyCallF88730(void* self, void* arg) __asm__("Fn_7100F88730");
 // 0x7100F88730
 bool AnyCallF88730(void* self, void* arg) {  // hot 1
-    const AskedCall* it = *(const AskedCall**)((u8*)self + 0x1E38);  // count 1
-    for (const AskedCall* end = it + *(s32*)((u8*)self + 0x1E30); it != end; ++it) {
+    const AskedCall* it = AskedCalls<0x1E30, 0x1E38>::FirstOf(self);  // count 1
+    for (const AskedCall* end = it + AskedCalls<0x1E30, 0x1E38>::CountOf(self); it != end; ++it) {
         if ((*it)(arg))
             return true;
     }
@@ -89,8 +96,8 @@ bool AnyCallF88730(void* self, void* arg) {  // hot 1
 bool AnyCallF90880(void* self, void* arg) __asm__("Fn_7100F90880");
 // 0x7100F90880
 [[gnu::cold]] bool AnyCallF90880(void* self, void* arg) {  // hot 1
-    const AskedCall* it = *(const AskedCall**)((u8*)self + 0x490);
-    for (const AskedCall* end = it + *(s32*)((u8*)self + 0x3F0); it != end; ++it) {
+    const AskedCall* it = AskedCalls<0x3F0, 0x490>::FirstOf(self);
+    for (const AskedCall* end = it + AskedCalls<0x3F0, 0x490>::CountOf(self); it != end; ++it) {
         if ((*it)(arg))
             return true;
     }

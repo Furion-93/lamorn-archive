@@ -1,11 +1,11 @@
 // Starting the render device (CreateRenderDevice): the render thread object with its command FIFO,
 // wake-up event and device, then the "Graphics Thread" itself. Names are guesses.
+#include "memory/Alloc.h"
+#include "nn/os.h"
 #include "render/RenderDevice.h"
+#include "util/Atomic.h"
+#include "util/PlacementNew.h"
 
-namespace nn::os {
-ThreadType* GetCurrentThread();
-}
-void* AllocTagged(size_t size, int flags, int unk, size_t align, const char* tag, const void* heap);  // 0x71000223E4
 nn::os::ThreadType* GetCurrentThreadThunk() __asm__("Fn_710093B25C");  // jump to nn::os::GetCurrentThread
 
 extern GraphicsThread* gGraphicsThread __asm__("gRenderThread");  // 0x710182CAF8
@@ -36,7 +36,7 @@ enum {
 struct CommandRing {
     explicit CommandRing(u32 size)
         : mBegin(new ("NA(0)", nullptr, 0, 6) u8[size]), mEnd(nullptr), mRead(nullptr) {
-        __atomic_store_n(&mRead, mBegin, __ATOMIC_RELEASE);
+        StoreRelease(&mRead, mBegin);
         mEnd = mBegin + size;
         mWrite = mBegin;
     }
@@ -72,7 +72,7 @@ ENGINE_API int GraphicsThreadMain(void* device);  // 0x710091BC0C
 // profile: _ZL10CopyHandleR9ResHandleRKS_
 static inline void CopyHandle(ResHandle& dst, const ResHandle& src) {
     if (dst.mData != src.mData) {
-        if (__atomic_sub_fetch(&dst.mObj.mPtr->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&dst.mObj.mPtr->mRefCount) <= 0)
             dst.mObj.mPtr->Destroy();  // cold
         dst.mData = src.mData;
         dst.mObj.mPtr = src.mObj.mPtr;
@@ -82,7 +82,7 @@ static inline void CopyHandle(ResHandle& dst, const ResHandle& src) {
 // profile: _ZL10MoveHandleR9ResHandleOS_
 static inline void MoveHandle(ResHandle& dst, ResHandle&& src) {
     if (dst.mData != src.mData) {
-        if (__atomic_sub_fetch(&dst.mObj.mPtr->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&dst.mObj.mPtr->mRefCount) <= 0)
             dst.mObj.mPtr->Destroy();  // cold
         dst.mData = src.mData;
         dst.mObj.mPtr = src.mObj.mPtr;
@@ -90,10 +90,6 @@ static inline void MoveHandle(ResHandle& dst, ResHandle&& src) {
         src.mObj.mPtr = &gNullResource;
         src.mObj.mPtr->AddRef();
     }
-}
-
-inline void* operator new(size_t, void* where) noexcept {
-    return where;
 }
 
 // the TSharedPtr version (SharedPtr.h has no move assignment)

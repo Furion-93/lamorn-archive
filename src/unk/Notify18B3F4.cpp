@@ -28,6 +28,8 @@ struct TextTicker {
 };
 
 struct TextComponent {
+    static constexpr u8 kLetterByLetter = 8;  // of mRevealFlags: how the text appears
+
     u8 _000[0x30];
     TextProps* mProps;    // 0x030
     u8 _038[8];
@@ -37,7 +39,7 @@ struct TextComponent {
     u8 _0C8[0xE0 - 0xC8];
     u64 mKeyLength;       // 0x0E0, of the text's key
     u8 _0E8[0x2FB - 0xE8];
-    u8 mRevealFlags;      // 0x2FB, 8: the text appears letter by letter
+    u8 mRevealFlags;      // 0x2FB
     u8 _2FC[0x31C - 0x2FC];
     s32 mHandles[6];      // 0x31C, -1 for none
     bool mMayAnimate;     // 0x334
@@ -62,7 +64,7 @@ void UpdateTicker(TextComponent* text, bool active) {  // hot
             (handles[0] != -1 || handles[1] != -1 || handles[2] != -1 || handles[3] != -1 || handles[4] != -1 ||
              handles[5] != -1)) {
             tick = true;
-        } else if ((text->mRevealFlags & 8) && !text->mRevealDone && text->mKeyLength) {
+        } else if ((text->mRevealFlags & TextComponent::kLetterByLetter) && !text->mRevealDone && text->mKeyLength) {
             tick = true;
         } else if (text->mTimeLeft[0] > 0.0f || text->mTimeLeft[1] > 0.0f) {
             tick = true;

@@ -3,14 +3,15 @@
 // copies every text of the right table whose key is not known yet. 0x710057EE30 reads a file and adds it. Names are
 // guesses.
 // M: equiv (generated inputs) INCONCLUSIVE without notes, 85 % / 82 % covered; breaks are caught.
+#include "memory/Alloc.h"
+#include "util/AtOffset.h"
+#include "util/Atomic.h"
+#include "util/Bytes.h"
+#include "util/Crc32.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 #include "util/Mutex.h"
 #include "util/VectorInsert.h"  // placement new
-
-void Free(void* ptr);  // 0x7100002A38
-void CopyMemory(void* dst, const void* src, size_t size);  // 0x7100022260
-void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
 
 extern const u32 gRegion __asm__("g_7101825004");    // 0x7101825004, see GetLanguageRegion
 extern const u32 gLanguage __asm__("g_7101825008");  // 0x7101825008, see GetLanguage
@@ -33,7 +34,7 @@ struct Text16 {
     s64 mLength;         // 0x10
 
     static Text16Buffer* Alloc(u64 capacity) {
-        Text16Buffer* buf = (Text16Buffer*)operator new[](capacity * 2 + 0x10, "NA(0)", nullptr);
+        Text16Buffer* buf = (Text16Buffer*)HeapAllocArray(capacity * 2 + 0x10);
         buf->mCapacity = capacity;
         buf->mRefs = 1;
         return buf;
@@ -59,10 +60,10 @@ struct Text16 {
     }
     Text16(const u16* data, Text16Buffer* buf, s64 length) : mData(data), mBuf(buf), mLength(length) {}
     Text16(const Text16& other) : mData(other.mData), mBuf(other.mBuf), mLength(other.mLength) {
-        __atomic_add_fetch(&mBuf->mRefs, 1, __ATOMIC_SEQ_CST);
+        AddCount(&mBuf->mRefs);
     }
     ~Text16() {
-        if (mBuf && __atomic_sub_fetch(&mBuf->mRefs, 1, __ATOMIC_SEQ_CST) == 0)
+        if (mBuf && DropCount(&mBuf->mRefs) == 0)
             HeapFree(mBuf);
     }
     // a buffer of its own with room for `need` characters
@@ -90,7 +91,7 @@ struct Text16 {
         }
         data[mLength] = 0;
         if (Text16Buffer* old = mBuf) {
-            if (__atomic_sub_fetch(&old->mRefs, 1, __ATOMIC_SEQ_CST) == 0)
+            if (DropCount(&old->mRefs) == 0)
                 Free(old);
         }
         mData = data;
@@ -157,7 +158,7 @@ struct TextTable {
         const s32* data = mBlocks[mTextBlock].mData;
         if (i >= data[0])
             return nullptr;
-        return (const u16*)((const u8*)data + (u32)data[i + 1]);
+        return AtOffset<const u16>(data, (u32)data[i + 1]);
     }
     // in characters, without the end
     s32 GetLength(s64 i) const {
@@ -184,7 +185,7 @@ struct Name {
     u64 mLength;       // 0x10
 
     ~Name() {
-        if (mBuf && __atomic_sub_fetch(&mBuf->refCount, 1, __ATOMIC_SEQ_CST) == 0)
+        if (mBuf && DropCount(&mBuf->refCount) == 0)
             HeapFree(mBuf);
     }
 };
@@ -345,7 +346,7 @@ void TextRegistry::Add(TextFile* file) {
 #pragma nounroll
             for (s64 i = 0; i < count; i++) {
                 Name name = GetTextKey(file, region, language, i);
-                u32 hash = 0xFFFFFFFF;
+                u32 hash = kCrc32Start;
 #pragma nounroll
                 for (const char* p = name.mData; *p; p++)
                     hash = kCrcTable[(hash ^ (u8)*p) & 0xFF] ^ (hash >> 8);

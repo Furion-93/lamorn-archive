@@ -2,15 +2,16 @@
 // guesses.
 #include "audio/AudioEngine.h"
 #include "audio/SlotVoice.h"
+#include "audio/VoiceDestination.h"
+#include "audio/VoiceFilter.h"
 #include "math/Constants.h"
+#include "math/EqualPower.h"
+#include "math/Near.h"
+#include "util/VirtualSlots.h"
 
 namespace nn::audio {
 void SetVoiceMixVolume(VoiceType* voice, SubMixType* mix, float volume, int src, int dst);
 void SetSplitterMixVolume(SplitterType* splitter, int destination, SubMixType* mix, float volume, int src, int dst);
-void SetVoiceDestination(AudioRendererConfig* config, VoiceType* voice, SubMixType* mix);
-void ClearVoiceDestination(AudioRendererConfig* config, VoiceType* voice);
-void SetSplitterDestination(AudioRendererConfig* config, SplitterType* splitter, s32 index, SubMixType* mix);
-void ClearSplitterDestination(AudioRendererConfig* config, SplitterType* splitter, s32 index);
 }  // namespace nn::audio
 
 // clamp in the original's form (lo - x < 0 ? x : lo, then against hi)
@@ -19,21 +20,11 @@ static inline f32 ClampMix(f32 x) {
     return v - 128.0f < 0.0f ? v : 128.0f;
 }
 
-// the volumes of a ChannelMix before the first mix update ("not set"); two copies in the original
-// (also in SoundVoices.cpp)
-struct MixVolumes {
-    f32 v[6];
-};
-static const MixVolumes kClearedVolumes = {{VoiceSlot::kNoValue, VoiceSlot::kNoValue, VoiceSlot::kNoValue,
-                                            VoiceSlot::kNoValue, VoiceSlot::kNoValue, VoiceSlot::kNoValue}};
-static const MixVolumes kRoutedVolumes = {{VoiceSlot::kNoValue, VoiceSlot::kNoValue, VoiceSlot::kNoValue,
-                                           VoiceSlot::kNoValue, VoiceSlot::kNoValue, VoiceSlot::kNoValue}};
-
 // SetVoiceMix (0x710029B498, src/audio/SoundVoices.cpp), inline in SetSoundSends
 [[gnu::always_inline]] static inline bool SetVoiceMixInline(VoiceSlot* slot, nn::audio::AudioRendererConfig* config, nn::audio::VoiceType* voice,
                                      u32 bus, nn::audio::SubMixType* mix) {
     ChannelMix* out = &slot->mMix[bus];
-    if (!mix || (~slot->mFlags & 0x18) == 0) {
+    if (!mix || (~slot->mFlags & (VoiceSlot::kGrouped | VoiceSlot::kSilent)) == 0) {
         if (!out->unk00)
             return false;
         if (slot->mFlags & VoiceSlot::kHasSplitter)
@@ -57,7 +48,7 @@ static const MixVolumes kRoutedVolumes = {{VoiceSlot::kNoValue, VoiceSlot::kNoVa
 
 // the volumes of one output (bus) of a voice to the 6 speakers; true when one changed
 [[gnu::always_inline]] static inline bool SpeakerGainsInline(VoiceSlot* slot, nn::audio::VoiceType* voice, u32 bus, const f32* gains) {
-    if (slot->mState == 0 || slot->mState > 5)
+    if (slot->mState == VoiceSlot::Free || slot->mState > VoiceSlot::Paused)
         return false;
     ChannelMix& m = slot->mMix[bus];
     nn::audio::SubMixType* mix = (nn::audio::SubMixType*)m.unk00;
@@ -67,7 +58,7 @@ static const MixVolumes kRoutedVolumes = {{VoiceSlot::kNoValue, VoiceSlot::kNoVa
     if (slot->mFlags & VoiceSlot::kHasSplitter) {
         for (s32 k = 0; k < 6; k++) {
             f32 g = gains[k];
-            if (!(__builtin_fabsf(m.volumes[k] - g) < 3.0517578e-05f)) {
+            if (!IsNear(m.volumes[k], g, 3.0517578e-05f)) {
                 nn::audio::SetSplitterMixVolume(&slot->mSplitter, bus, mix, ClampMix(g), 0, k);
                 m.volumes[k] = g;
                 changed = true;
@@ -76,7 +67,7 @@ static const MixVolumes kRoutedVolumes = {{VoiceSlot::kNoValue, VoiceSlot::kNoVa
     } else {
         for (s32 k = 0; k < 6; k++) {
             f32 g = gains[k];
-            if (!(__builtin_fabsf(m.volumes[k] - g) < 3.0517578e-05f)) {
+            if (!IsNear(m.volumes[k], g, 3.0517578e-05f)) {
                 nn::audio::SetVoiceMixVolume(voice, mix, ClampMix(g), 0, k);
                 m.volumes[k] = g;
                 changed = true;
@@ -124,13 +115,13 @@ static inline f32 RowGain(const SubMixSlot* bus, u32 row) {
 // 0x7100DCC380: route the sound's voices to its 4 send buses (buses 2..5 of each voice) with the rows of
 // `sends`
 void SetSoundSends(Sound* sound, AudioEngine* engine, const VoiceOutputs* sends, f32 range) {
-    if (sends->mCount == 0 || sound->mVoiceCount == 0 || (sound->mFlags & 0x2000))
+    if (sends->mCount == 0 || sound->mVoiceCount == 0 || (sound->mFlags & Sound::kStopping))
         return;
     for (s64 s = 0; s < 4; s++) {
         u32 bus = s + 2;
         SoundSend* send = &sound->mSends[s];
         nn::audio::SubMixType* mix = nullptr;
-        if ((sound->mFlags & 0x40) && send->mBus != -1)
+        if ((sound->mFlags & Sound::kUsesSends) && send->mBus != -1)
             mix = FindBusMix(engine, send->mBus);
         if (!mix) {
             for (s32 i = 0; i < sound->mVoiceCount; i++) {
@@ -154,7 +145,7 @@ void SetSoundSends(Sound* sound, AudioEngine* engine, const VoiceOutputs* sends,
             nn::audio::VoiceType* voice = &engine->mVoiceTypes.mPtr[(u32)index];
             SetVoiceMixInline(vs, engine->config(), voice, bus, mix);
             f32 g[6] = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
-            if (!(vs->mFlags & 4)) {
+            if (!(vs->mFlags & VoiceSlot::kLfe)) {
                 s32 q = rows != 0 ? (s32)i / rows : 0;
                 u32 row = (u32)((s32)i - q * rows);
                 f32 k = gain * RowGain(slot, row);
@@ -183,11 +174,6 @@ u32 CountChannels(u32 mask);     // 0x710012B6A0
 // biquad coefficients {b0, b1, b2, a1, a2} of a filter at a sample rate; false when it does nothing
 bool ComputeBiquad(const MixerFilter* filter, f32* coeffs, u32 rate);
 
-// the filters, volume and pitch of a voice mix (SlotVoiceData::Update's VoiceMix from +0x28)
-struct VoiceFilter {
-    MixerFilter mFilter;
-    s32 mSource;
-};
 struct VoiceLevels {
     f32 mVolume;  // 0x00
     f32 mPitch;   // 0x04
@@ -199,14 +185,8 @@ struct VoiceLevels {
 static_assert(__builtin_offsetof(VoiceLevels, mChannelGains) == 0x178);
 
 // the virtual functions of SoundSource that set the volume and pitch itself (streams)
-class SoundSourceLevels {
+class SoundSourceLevels : public VirtualSlots<6> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
     virtual u32 GetFormat();          // +0x30: channel mask | channel count << 16 | kind << 24
     virtual void Unk38();
     virtual void Unk40();
@@ -219,18 +199,18 @@ static inline bool FilterChanged(const MixerFilter& f, const MixerFilter* old) {
     if (f.mType != old->mType)
         return true;
     switch (f.mType) {
-    case 1:
-    case 2:
-    case 3:
-    case 4:
+    case MixerFilter::kLowPass:
+    case MixerFilter::kHighPass:
+    case MixerFilter::kBandPass:
+    case MixerFilter::kNotch:
         return f.mFrequency != old->mFrequency || f.mQ != old->mQ;
-    case 5:
-    case 10:
+    case MixerFilter::kPeak:
+    case MixerFilter::kPeakingEq:
         return f.mGain != old->mGain || f.mFrequency != old->mFrequency || f.mQ != old->mQ;
-    case 6:
-    case 7:
+    case MixerFilter::kLowShelf:
+    case MixerFilter::kHighShelf:
         return f.mGain != old->mGain || f.mFrequency != old->mFrequency;
-    case 8:
+    case MixerFilter::kOnePoleLowPass:
         return f.mFrequency != old->mFrequency;
     default:
         return false;
@@ -241,7 +221,7 @@ static inline bool FilterChanged(const MixerFilter& f, const MixerFilter* old) {
 [[gnu::always_inline]] static inline void SetSoundFilter(Sound* sound, AudioEngine* engine, const VoiceLevels* levels, s32 i) {
     MixerFilter f;
     if (levels->mFilters.mSize <= i) {
-        f.mType = 0xFFFFFFFF;
+        f.mType = MixerFilter::kNoFilter;
         f.mFrequency = 0.0f;
         f.mQ = 0.0f;
         f.mGain = 0.0f;
@@ -252,11 +232,11 @@ static inline bool FilterChanged(const MixerFilter& f, const MixerFilter* old) {
     if (!FilterChanged(f, old))
         return;
     *old = f;
-    if (sound->mVoiceCount == 0 || (sound->mFlags & 0x2000))
+    if (sound->mVoiceCount == 0 || (sound->mFlags & Sound::kStopping))
         return;
     nn::audio::TBiquadFilterParameter<float> p;
     p.enable = false;
-    if (!(f.mType > 10 || (f32)(sound->mSampleRate >> 1) <= f.mFrequency)) {
+    if (!(f.mType >= MixerFilter::kNumTypes || (f32)(sound->mSampleRate >> 1) <= f.mFrequency)) {
         f32 c[5] = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
         if (ComputeBiquad(old, c, sound->mSampleRate)) {
             p.enable = true;
@@ -281,7 +261,7 @@ static inline void SetSlotVolume(AudioEngine* engine, s32 index, f32 volume) {
         return;
     vs->mVolume = volume;
     s8 state = vs->mState;
-    vs->mFlags = (vs->mFlags & ~0x10) | ((volume < 1.5259022e-05f) << 4);
+    vs->mFlags = (vs->mFlags & ~VoiceSlot::kSilent) | ((volume < kFadeStart) << 4);
     nn::audio::SetVoiceVolume(&engine->mVoiceTypes.mPtr[(u32)index],
                               state == VoiceSlot::Free || state > VoiceSlot::Paused ? 0.0f : volume);
 }
@@ -294,8 +274,8 @@ void SetSoundVolumePitch(Sound* sound, AudioEngine* engine, const f32* volumePit
 
     f32 pitch = 0.0625f - levels->mPitch < 0.0f ? levels->mPitch : 0.0625f;
     pitch = pitch - 16.0f < 0.0f ? pitch : 16.0f;
-    if (sound->mVoiceCount != 0 && !(sound->mFlags & 0x2000) &&
-        ((sound->mFlags & 2) || !(__builtin_fabsf(sound->mAppliedPitch - pitch) < kEpsilon))) {
+    if (sound->mVoiceCount != 0 && !(sound->mFlags & Sound::kStopping) &&
+        ((sound->mFlags & Sound::kFirstUpdate) || !IsNear(sound->mAppliedPitch, pitch, kEpsilon))) {
         SoundSourceLevels* src = (SoundSourceLevels*)sound->mSource.mPtr;
         if (!src || !src->SetPitch(pitch)) {
             for (s32 index : sound->voices()) {
@@ -308,23 +288,25 @@ void SetSoundVolumePitch(Sound* sound, AudioEngine* engine, const f32* volumePit
 
     f32 volume = levels->mVolume;
     u8 muted = levels->mMuted;
-    if (sound->mVoiceCount != 0 && !(sound->mFlags & 0x2000)) {
+    if (sound->mVoiceCount != 0 && !(sound->mFlags & Sound::kStopping)) {
         const f32* gains = levels->mChannelGains.mBegin;
         u64 n = levels->mChannelGains.mSize;
-        if ((sound->mFlags & 2) || sound->mAppliedVolume != volume || n != 0 || sound->mAppliedMuted != muted) {
+        if ((sound->mFlags & Sound::kFirstUpdate) || sound->mAppliedVolume != volume || n != 0 ||
+            sound->mAppliedMuted != muted) {
             f32 v = muted ? 0.0f : volume;
             u32 channels = 1;
             SoundSourceLevels* src = (SoundSourceLevels*)sound->mSource.mPtr;
-            if (src) {
-                if (src->SetVolume(v))
-                    goto done;
+            bool isSet = src && src->SetVolume(v);
+            if (src && !isSet) {
                 u32 format = src->GetFormat();
                 if ((format & 0xFFFF) == 0 || (format & 0xFF000000) == 0x1000000)
                     channels = (format >> 16) & 0xFF;
                 else
                     channels = CountChannels(format & 0xFFFF);
             }
-            if (n == 0) {
+            if (isSet) {
+                // the source has the volume
+            } else if (n == 0) {
                 for (s64 i = 0; i < sound->mVoiceCount; i++)
                     SetSlotVolume(engine, sound->mVoices[i], v);
             } else {
@@ -342,7 +324,6 @@ void SetSoundVolumePitch(Sound* sound, AudioEngine* engine, const f32* volumePit
             }
         }
     }
-done:
     sound->mAppliedVolume = volume;
     sound->mAppliedMuted = muted;
     sound->mVolume = levels->mGain;

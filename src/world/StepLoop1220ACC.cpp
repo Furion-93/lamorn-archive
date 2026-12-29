@@ -17,13 +17,15 @@
 // them, +0xB84 moves the clearing of inline slots past the count. The command is in the spec.
 #include <arm_neon.h>
 
+#include "main/FrameRate.h"
+#include "math/CMath.h"
+#include "math/MatrixMath.h"
+#include "math/Near.h"
+#include "math/VectorMath.h"
 #include "physics/TwoWheeler.h"
 #include "util/FastMath.h"
 
-extern "C" f32 powf(f32, f32);
-
 namespace phys {
-
 struct OptionalTime {
     f32 mValue;
     bool mHas;
@@ -76,14 +78,13 @@ void CheckRetry(RetryCheck* check, Body* a, Body* b, Body* c) __asm__("_Z10Init9
 
 extern const u32 gGoneLayers __asm__("g_710182761C");    // 0x710182761C, bits of Surface::mUnk10
 extern const f32 kStuckDamping __asm__("g_71013BE564");  // 0x71013BE564
-extern const u32 gFrictionMode __asm__("g_7101826D70");  // 0x7101826D70
+extern const u32 gFrameRateMode __asm__("g_7101826D70");  // 0x7101826D70
 static constexpr f64 kDoubleEpsilon = 2.220446049250313e-16;
 static constexpr s32 kMaxTries = 4;      // of steps that got nowhere, in a row
 static constexpr s32 kMaxMoreSteps = 4;  // after the first one
 
-[[gnu::always_inline]] inline bool IsNear(const Quat& a, const Quat& b, f32 epsilon) {
-    return __builtin_fabsf(a.x - b.x) < epsilon && __builtin_fabsf(a.y - b.y) < epsilon &&
-           __builtin_fabsf(a.z - b.z) < epsilon && __builtin_fabsf(a.w - b.w) < epsilon;
+[[gnu::always_inline]] inline bool IsSameRotation(const Quat& a, const Quat& b, f32 epsilon) {
+    return IsNear(a, b, epsilon) && IsNear(a.w, b.w, epsilon);
 }
 
 [[gnu::always_inline]] inline void ResetHits(Body* body) {
@@ -147,7 +148,7 @@ static constexpr s32 kMaxMoreSteps = 4;  // after the first one
 
 [[gnu::always_inline]] inline void ScaleVelocity(Body* body, f32 scale) {
     MotionState& motion = body->mNext;
-    Vec3 velocity = {scale * motion.mVelocity.x, scale * motion.mVelocity.y, scale * motion.mVelocity.z};
+    Vec3 velocity = scale * motion.mVelocity;
     if (!IsNear(motion.mVelocity, velocity, kFloatEpsilon)) {
         motion.mVelocity = velocity;
         motion.mChanged |= MotionState::kVelocity;
@@ -179,7 +180,7 @@ struct FrameStart {
             last[2] = z + origin[2];
             motion.mChanged |= MotionState::kLastPosition;
         }
-        if (!IsNear(motion.mLastRot, mRot, kFloatEpsilon)) {
+        if (!IsSameRotation(motion.mLastRot, mRot, kFloatEpsilon)) {
             motion.mLastRot = mRot;
             motion.mChanged |= MotionState::kLastRotation;
         }
@@ -206,7 +207,7 @@ struct FrameStart {
     f32 distance = 0.05f;
     Vec3 pos = chassis->mNext.LocalPos();
     Matrix from = ToMatrix(chassis->mNext.mRot, pos);
-    Vec3 v = DownOf(from);
+    Vec3 v = -UpOf(from);
     CastState state = CastBody(world, &chassis->mIgnored, chassis, chassis->mNext.mShape, &from,
                                chassis->mNext.mCollidesWith, &v, kCastSettings, &result, &distance);
     bool touches = state == kHits;
@@ -214,7 +215,7 @@ struct FrameStart {
     if (state == kOverlaps) {
         touches = true;
         for (ContactPair *it = result.mContacts.mData, *end = it + result.mContacts.mCount; it != end; ++it) {
-            if (!IsSmall(it->Other(self)->mDepth)) {
+            if (!IsAboutZero(it->Other(self)->mDepth)) {
                 touches = false;
                 break;
             }
@@ -390,9 +391,7 @@ struct FrameStart {
         Matrix otherPose = ToMatrix(pose.mPose.mRot, pose.mPose.mPos);
         {
             Vec3 way = ToWheel(otherPose, other);
-            otherPose.m[0][3] = pose.mPose.mPos.x + way.x;
-            otherPose.m[1][3] = pose.mPose.mPos.y + way.y;
-            otherPose.m[2][3] = pose.mPose.mPos.z + way.z;
+            SetPositionOf(otherPose, pose.mPose.mPos + way);
         }
         otherPlace.mPose.mValue = otherPose;
         bool isBlocked = IsBlocked(world, other->mBody, &otherPlace.mPose.mValue);
@@ -580,7 +579,7 @@ void MoveTwoWheeler(TwoWheelerDriver* driver, World* world, Body* body) {
     f32 speed = 0.0f;
     {
         NextPose next = mover->GetNextPose(world, motion, 1, time);
-        if (!IsSmall(time)) {
+        if (!IsAboutZero(time)) {
             f32 z = next.mPose.mPos.z - (f32)(motion->mPos[2] - motion->mOrigin[2]);
             f32 y = next.mPose.mPos.y - (f32)(motion->mPos[1] - motion->mOrigin[1]);
             f32 x = next.mPose.mPos.x - (f32)(motion->mPos[0] - motion->mOrigin[0]);
@@ -619,7 +618,7 @@ void MoveTwoWheeler(TwoWheelerDriver* driver, World* world, Body* body) {
     last.mHas = false;
     f32 timeLeft = time;
     OptionalPivot pivot;
-    if (!IsSmall(timeLeft)) {
+    if (!IsAboutZero(timeLeft)) {
         s32 tries = 0;
         s32 moreSteps = 0;
         for (;;) {
@@ -654,14 +653,14 @@ void MoveTwoWheeler(TwoWheelerDriver* driver, World* world, Body* body) {
                 if (!reaction->mHasChanged && !hasHandled)
                     isDone = IsSameAsLast(&last, reaction, body->mHandle);
                 if (!isDone)
-                    tries = IsSmall(step.mTime) ? tries + 1 : 0;
+                    tries = IsAboutZero(step.mTime) ? tries + 1 : 0;
             }
             if (!isDone)
                 KeepStep(&last, &step);
             DestroyStep(&step);
             if (isDone)
                 break;
-            if (IsSmall(timeLeft))
+            if (IsAboutZero(timeLeft))
                 break;
             if (moreSteps >= kMaxMoreSteps)
                 break;
@@ -670,10 +669,10 @@ void MoveTwoWheeler(TwoWheelerDriver* driver, World* world, Body* body) {
                 break;
         }
     }
-    if (!IsSmall(timeLeft))
+    if (!IsAboutZero(timeLeft))
         ScaleVelocity(body, kStuckDamping);
     if (motion->mIsGrounded == 1)
-        ScaleVelocity(body, powf(motion->mFriction, gFrictionMode == 0 ? 2.0f : 1.0f));
+        ScaleVelocity(body, powf(motion->mFriction, gFrameRateMode == k30Fps ? 2.0f : 1.0f));
     FindGround(world, body);
     MarkHits(body);
     MarkHits(front);

@@ -1,17 +1,16 @@
 // The position a target reference stands for: its stored position when it has one, otherwise the
-// translation of the object its handle names (type 0x7AA90231) raised by 0.3; zero when the handle
+// translation of the object its handle names (type kPlayerBaseClass) raised by 0.3; zero when the handle
 // names no such object. M: the last adds are scheduled and allocated differently (EQUAL). Names
 // are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "math/Transform.h"
 #include "math/Types.h"
+#include "util/VirtualSlots.h"
 
-extern const f32 g_71013BECC4 __asm__("g_71013BECC4");  // 0x71013BECC4, 0.3
+extern const f32 kHeightOffset __asm__("g_71013BECC4");  // 0x71013BECC4, 0.3
 
-struct Object {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
+struct Object : VirtualSlots<3> {
     virtual u32 GetTypeHash();  // 0x18
     virtual void Unk20();
     virtual void Unk28();
@@ -55,8 +54,8 @@ Vec3 TargetPos(EntityWorld* world, const TargetRef* ref) {
     Object* obj = (Object*)world->mEntries[SlotOf(handle)].mEntity;
     if (!obj || obj->mId != handle || !IsAlive(obj))
         return {0.0f, 0.0f, 0.0f};  // cold
-    if (obj->GetTypeHash() != 0x7AA90231)
+    if (obj->GetTypeHash() != kPlayerBaseClass)
         return {0.0f, 0.0f, 0.0f};
     const Matrix34* m = obj->GetTransform(world);
-    return {m->m[0][3] + 0.0f, m->m[1][3] + g_71013BECC4, m->m[2][3] + 0.0f};
+    return {m->m[0][3] + 0.0f, m->m[1][3] + kHeightOffset, m->m[2][3] + 0.0f};
 }

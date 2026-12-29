@@ -8,13 +8,12 @@
 #include "util/ExitHandler.h"
 #include "util/Guid.h"
 #include "util/PlacementNew.h"
+#include "util/StaticGuard.h"
 #include "util/String.h"
 
 void WriteGuid(const Guid* guid, COutputStream* out)
     __asm__("_Z15PutRecord2CDAFCPK12Record2CDAFCP13COutputStream");  // 0x71002CDAFC
 
-extern "C" int __cxa_guard_acquire(u64* guard);
-extern "C" void __cxa_guard_release(u64* guard);
 void DestroyString(void* s) __asm__("_ZN6StringD2Ev");  // 0x710097F080
 
 extern u64 gNoNameGuard __asm__("g_7101832E80");         // 0x7101832E80
@@ -42,7 +41,7 @@ void WriteEnumEntryRef(const EnumEntryRef* ref, COutputStream* out) {
     WriteGuid(&ref->mAsset, out);
 
     // `static String gNoName = MakeString("")`, written out
-    if (!(__atomic_load_n((u8*)&gNoNameGuard, __ATOMIC_ACQUIRE) & 1)) {
+    if (!IsInitialized(&gNoNameGuard)) {
         if (__cxa_guard_acquire(&gNoNameGuard)) {  // cold
             new (&gNoName) String(MakeString(kEmptyText));  // cold
             RegisterExitHandler(DestroyString, &gNoName, gProgramHandle);  // cold
@@ -52,10 +51,8 @@ void WriteEnumEntryRef(const EnumEntryRef* ref, COutputStream* out) {
     {
         s32 count = (s32)gNoName.mLength;
         u32 length = (u32)count;
-        // the swap is a goto so that it can be the last block, as in the original
         if (out->mNativeOrder == 0)
-            goto swap;
-    write:
+            length = (length >> 24) | ((length >> 8) & 0xFF00) | ((length << 8) & 0xFF0000) | (length << 24);  // cold
         lengthOut = length;
         out->mTotalWritten += 4;
         out->WriteRawEnd(&lengthOut, 4);  // inline WriteRawEnd
@@ -72,9 +69,5 @@ void WriteEnumEntryRef(const EnumEntryRef* ref, COutputStream* out) {
             out->mData[pos] = c;
         }
         WriteGuid(&kNoGuid, out);
-        return;
-    swap:
-        length = (length >> 24) | ((length >> 8) & 0xFF00) | ((length << 8) & 0xFF0000) | (length << 24);  // cold
-        goto write;  // cold
     }
 }

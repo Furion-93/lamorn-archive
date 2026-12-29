@@ -14,7 +14,7 @@ struct TypedValue {
 TypedValue MakeValue(u32 v) __asm__("Fn_71005212D4");  // 0x71005212D4
 u32 ReadWord(const u32* p) __asm__("Fn_71005212E0");          // 0x71005212E0
 
-extern const u32 g_7101A35E70 __asm__("g_7101A35E70");  // 0x7101A35E70, the placeholder id
+extern const u32 gPlaceholderId __asm__("g_7101A35E70");  // 0x7101A35E70, the placeholder id
 
 struct Entry {
     u32 mUnk00;
@@ -39,7 +39,7 @@ struct Object {
 // 0x7100819DE4
 TypedValue Object::Resolve(const Entry* entries, u32 idx) {
     u32 id = ReadWord(&entries[idx].mId);
-    if (id == g_7101A35E70)
+    if (id == gPlaceholderId)
         id = *(mId == kNoNameHash ? &mDesc->mId : &mId);
     return MakeValue(id);
 }

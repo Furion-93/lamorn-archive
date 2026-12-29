@@ -12,7 +12,7 @@ DamageSource::DamageSource(EntityHandle component, EntityHandle entity, const u3
     : mComponent(component.mValue), mEntity(entity.mValue) {
     mIsApplied = 1;
     mIgnoresStep = ignoresStep;
-    if (*other != 0xFFFFFFFF)
+    if (*other != kNullHandle)
         AddHandle(&mOthers, other);  // cold
 }
 
@@ -93,7 +93,7 @@ DamageInfo::DamageInfo(f32 amount, s32 dealer, s32 flags, const EnumRef& type, c
 // built from properties and moved on, with the destructor inline
 struct TemporaryOverTime {
     [[gnu::always_inline]] TemporaryOverTime(const DamageInfoProps& props)
-        : mValue(props.mOverTime, props.mType, 0xFFFFFFFF, props.GetFlags(DamageKind::kStartsOverTime)) {}
+        : mValue(props.mOverTime, props.mType, kNullHandle, props.GetFlags(DamageKind::kStartsOverTime)) {}
     [[gnu::always_inline]] ~TemporaryOverTime() { mValue.Destroy(); }
 
     union {

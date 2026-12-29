@@ -9,8 +9,6 @@
 #include "util/Heap.h"
 #include "util/VectorInsert.h"
 
-void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
-
 struct LoadedObject {
     u8 _00[0xD0];
     u64 mGuid[2];  // 0xD0
@@ -39,7 +37,7 @@ struct LoadedObjects {
     OwnedObject* mData;
 
     static OwnedObject* Allocate(u64 cap) {
-        return cap * 8 ? (OwnedObject*)operator new[](cap * 8, "NA(0)", nullptr) : nullptr;
+        return cap * 8 ? (OwnedObject*)HeapAllocArray(cap * 8) : nullptr;
     }
     static void Release(OwnedObject* data) { HeapFree(data); }
 };
@@ -49,7 +47,7 @@ struct ObjectGuids {
     s32 mCapacity;
     ObjectGuid* mData;
 
-    static ObjectGuid* Allocate(u64 cap) { return (ObjectGuid*)AllocTagged(cap * 16, 2, 1, 8, "NA(0)", "uint8"); }
+    static ObjectGuid* Allocate(u64 cap) { return (ObjectGuid*)AllocArray(cap * 16); }
     static void Release(ObjectGuid* data) { HeapFree(data); }
 };
 

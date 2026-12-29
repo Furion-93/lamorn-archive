@@ -7,6 +7,8 @@
 // equiv (tools/synth/MovieTracksE6CFF8.py, --real --no-step-in): INCONCLUSIVE, 88 % covered, 0 different;
 // only weak notes (frame words past the stubbed getters' out values). Uncovered: the old extractor's
 // Delete and the clear of the moved-out queues, both unreachable.
+#include "memory/Alloc.h"
+#include "util/Atomic.h"
 #include "util/Heap.h"
 #include "util/VectorInsert.h"
 
@@ -21,8 +23,6 @@ private:
     void* mImpl;
 };
 }  // namespace movie
-
-void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
 
 class Extractor {
 public:
@@ -42,8 +42,10 @@ public:
 };
 
 struct Track {
+    enum Codec : s32 { kUnknownCodec = -1, kAac = 0, kVorbis = 1, kH264 = 2, kVp8 = 3, kVp9 = 4 };
+
     movie::MediaData mFormat;  // 0x00
-    s32 mCodec;                // 0x08, -1 when unknown
+    s32 mCodec;                // 0x08, a Codec
     s64 mDurationUs;           // 0x10
     s32 mBitrate;              // 0x18
     s32 mWidth;                // 0x1C
@@ -105,7 +107,7 @@ struct Queues {
                 q->Clear();
         } else {
             if ((u64)mCapacity < n) {
-                Queue* data = (Queue*)operator new[](n * sizeof(Queue), "NA(0)", nullptr);
+                Queue* data = (Queue*)HeapAllocArray(n * sizeof(Queue));
                 Queue* old = mData;
                 if (mCount != 0) {
                     Queue* d = data;
@@ -192,17 +194,17 @@ void RunThread(Reader* r) {
             if (t->mFormat.FindString("mime", &mime)) {
                 if (!__builtin_strcmp(mime, "video/avc")) {
                     video = true;
-                    t->mCodec = 2;
+                    t->mCodec = Track::kH264;
                 } else if (!__builtin_strcmp(mime, "video/x-vnd.on2.vp8")) {
                     video = true;
-                    t->mCodec = 3;
+                    t->mCodec = Track::kVp8;
                 } else if (!__builtin_strcmp(mime, "video/x-vnd.on2.vp9")) {
                     video = true;
-                    t->mCodec = 4;
+                    t->mCodec = Track::kVp9;
                 } else if (!__builtin_strcmp(mime, "audio/mp4a-latm")) {
-                    t->mCodec = 0;
+                    t->mCodec = Track::kAac;
                 } else if (!__builtin_strcmp(mime, "audio/vorbis")) {
-                    t->mCodec = 1;
+                    t->mCodec = Track::kVorbis;
                 }
             }
             t->mFormat.FindInt64("durationUs", (long*)&t->mDurationUs);
@@ -214,7 +216,7 @@ void RunThread(Reader* r) {
             t->mFormat.FindInt32("sample-rate", &t->mSampleRate);
             if (video || !r->mDurationUs)
                 r->mDurationUs = r->mLengthUs = t->mDurationUs;
-            if (t->mCodec != -1)
+            if (t->mCodec != Track::kUnknownCodec)
                 r->mExtractor->SelectTrack((s32)i);
         }
         s64 video = -1;
@@ -228,5 +230,5 @@ void RunThread(Reader* r) {
     r->mQueues.Resize(n);
     if (r->mOnReady)
         r->mOnReady(n, r->mUser, "<unknown>");
-    __atomic_store_n(&r->mReady, 1, __ATOMIC_RELEASE);
+    StoreRelease(&r->mReady, 1);
 }

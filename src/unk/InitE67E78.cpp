@@ -11,11 +11,11 @@ struct Block {
     u16 mEnd;         // 0x118
 };
 
-void InitE67E78(Block* self) __asm__("_Z10InitE67E78P11BlockE67E78");  // 0x7100E67E78
+void Init(Block* self) __asm__("_Z10InitE67E78P11BlockE67E78");  // 0x7100E67E78
 
 // m: the memset arguments are set in another order (scheduling only)
 // 0x7100E67E78
-void InitE67E78(Block* self) {
+void Init(Block* self) {
     self->mScale = 1.0f;
     self->mValues[0] = 0.0f;
     self->mValues[1] = 0.0f;

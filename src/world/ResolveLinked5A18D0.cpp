@@ -3,22 +3,18 @@
 // for. Names are guesses.
 // Status M: the key searches walk the values in parallel and the handle stays in x1 (the original keeps
 // it in x19 from the start and indexes the values after the search; see ResolveDF31EC16.cpp).
+#include "game/ComponentTypes.h"
+#include "util/VirtualSlots.h"
 #include "world/ComponentTable.h"
 
-static constexpr u32 kClassAnswers = 0x49AD3E69;
 static constexpr u32 kTypeA = 0xF5F41A63;
-static constexpr u32 kTypeLine = 0x392DCDF1;    // see NearestLinked282AEC.cpp
-static constexpr u32 kTypePoints = 0xCD85A847;  // the same
 
 EntityBase* CastToA(EntityBase* e) __asm__("_Z16CastEntity5A1CFCP10EntityBase");     // 0x71005A1CFC
 EntityBase* CastToLine(EntityBase* e) __asm__("_Z16CastEntity5A1CB4P10EntityBase");  // 0x71005A1CB4
 
 // an object that answers for itself, by its class
-class AnsweringComponent {
+class AnsweringComponent : public VirtualSlots<3> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
     virtual u32 GetClassId();  // +0x18
     virtual void Unk20();
     virtual void Unk28();
@@ -70,9 +66,9 @@ u32 GetTarget(EntityWorld* world, ComponentHandle component) {
     if (!entity)
         return handle;
     u32 result = entity->id;
-    if (EntityBase* e = FindLiveEntity(world, FindSiblingOfClass(entity, kClassAnswers))) {
+    if (EntityBase* e = FindLiveEntity(world, FindSiblingOfClass(entity, kProjectileClass))) {
         auto* answers = (AnsweringComponent*)e;
-        if (answers->GetClassId() == kClassAnswers && answers->GetClassId() == kClassAnswers)
+        if (answers->GetClassId() == kProjectileClass && answers->GetClassId() == kProjectileClass)
             return answers->GetTarget();
     }
     if (EntityBase* e = FindLiveEntity(world, FindSibling(entity, kTypeA))) {

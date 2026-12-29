@@ -3,6 +3,7 @@
 // CParticleDynamicRenderState that nothing uses at the moment, or a new one (GetUnusedRenderState). Names are
 // guesses.
 #include "effect/ElectricSystem.h"
+#include "math/Color.h"
 
 extern const NodeOffset kNoOffset __asm__("g_71013C2E88");  // 0x71013C2E88, zeros
 
@@ -10,9 +11,6 @@ ParticleRenderState* GetUnusedRenderState(ElectricSystem* self) __asm__("_Z9Get1
 void SetBolt(ElectricRenderData* data, u32 index, const BoltPoints* points, const BoltBranches* branches) __asm__(
     "_Z14SetCurve1D40ACP12Curves1D40ACjPK16PointArray1D40ACPK12Groups1D40AC");  // 0x71001D40AC
 
-struct Color {
-    f32 r, g, b, a;
-};
 Color MultiplyColors(const Color* a, const Color* b) __asm__("_Z13Vec4Mul06C7B8PK11Vec4_06C7B8S1_");  // 0x710006C7B8
 
 void UpdateElectricRenderState(ElectricSystem* self, GraphContext* ctx) __asm__("fn_71001D33F0");

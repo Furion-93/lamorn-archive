@@ -29,18 +29,18 @@ struct PointGroup {
 SIZE_ASSERT(PointGroup, 0x48);
 OFFSET_ASSERT(PointGroup, mUnk34, 0x34);
 
-struct Obj7D1A0C {
+struct PointGroupOwner {
     u8 _000[0x58];
     PointGroup mGroups[3];  // 0x058
     u8 _130[0x150 - 0x130];
     Vec3 mPosition;         // 0x150
 };
-OFFSET_ASSERT(Obj7D1A0C, mPosition, 0x150);
+OFFSET_ASSERT(PointGroupOwner, mPosition, 0x150);
 
-void ResetPoints(Obj7D1A0C* self, const Vec3* position) __asm__("Fn_71007D1A0C");
+void ResetPoints(PointGroupOwner* self, const Vec3* position) __asm__("Fn_71007D1A0C");
 
 // 0x71007D1A0C
-void ResetPoints(Obj7D1A0C* self, const Vec3* position) {
+void ResetPoints(PointGroupOwner* self, const Vec3* position) {
     self->mPosition = *position;
     self->mGroups[0].Reset(position);
     self->mGroups[1].Reset(position);

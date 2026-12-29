@@ -1,7 +1,11 @@
 // Small helpers, batch 6. Names are guesses.
 #include "game/EntityWorld.h"
+#include "math/MatrixMath.h"
 #include "math/Types.h"
+#include "nn/os.h"
+#include "util/HandleListParts.h"
 #include "util/PodElemReserve.h"
+#include "util/Random.h"
 
 #pragma clang diagnostic ignored "-Wuninitialized"  // Fn_7100F0BEB8 gets an unset x3 like in the original
 
@@ -25,11 +29,11 @@ Vec3 PosByCurve(PositionByMode* self, Target* target, void* a, void* b, f32 t)
 void* PickBase(PositionByMode* self) __asm__("Fn_71012B7874");
 Vec3 PosFrom(PositionByMode* self, void* b, void* base, f32 t) __asm__("Fn_71012B78C0");
 
-Vec3 GetPos12B76BC(PositionByMode* self, Target* target, void* a, void* b, f32 t)
+Vec3 GetPos(PositionByMode* self, Target* target, void* a, void* b, f32 t)
     __asm__("Fn_71012B76BC");
 
 // 0x71012B76BC
-[[gnu::cold]] Vec3 GetPos12B76BC(PositionByMode* self, Target* target, void* a, void* b, f32 t) {  // hot 1
+[[gnu::cold]] Vec3 GetPos(PositionByMode* self, Target* target, void* a, void* b, f32 t) {  // hot 1
     void* base;
     switch (self->mMode) {
     case 1:
@@ -54,7 +58,7 @@ struct Floats3f {
     f32 f0, f1, f2;
 };
 struct Obj1291450;
-Floats3f Init1291450(Obj1291450* self, u8* a1);  // 0x7101291450
+Floats3f Init(Obj1291450* self, u8* point) __asm__("_Z11Init1291450P10Obj1291450Ph");  // 0x7101291450
 
 struct Shape {
     u8 unk00[0x38];
@@ -71,10 +75,10 @@ struct HandlePosition {
     u32 mHandle;          // 0x80
 };
 
-Floats3f GetPos1291054(HandlePosition* self, EntityWorld* world) __asm__("Fn_7101291054");
+Floats3f GetPos(HandlePosition* self, EntityWorld* world) __asm__("Fn_7101291054");
 
 // 0x7101291054
-Floats3f GetPos1291054(HandlePosition* self, EntityWorld* world) {
+Floats3f GetPos(HandlePosition* self, EntityWorld* world) {
     u32 handle = self->mHandle;
     if (handle != kNullHandle) {
         EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
@@ -85,7 +89,7 @@ Floats3f GetPos1291054(HandlePosition* self, EntityWorld* world) {
             u8* data = shape->mData;
             if (!self->mSettings->mTransform)
                 return *(Floats3f*)(data + 0x3C);  // warm 100
-            return Init1291450((Obj1291450*)world, data + 0x3C);
+            return Init((Obj1291450*)world, data + 0x3C);
         }
     }
     return Floats3f{0.0f, 0.0f, 0.0f};
@@ -148,8 +152,6 @@ Stats GetStats(StatsOwner* self, u8 mask) {
 // ---- fill a table of random s16 values in [-0x4000, 0x4000) (fixed seed), sized by a period
 void ReservePodElems(PodElemArray<2>* a, u64 count)
     __asm__("_Z21ReservePodElems0CA358P12PodElemArrayILm2EEm");  // 0x71000CA358
-s32 RandomRangeI(u32* seed, s32 lo, s32 hi);                 // 0x710049BE7C
-void SeedRandom(u32* seed, u32 value) __asm__("Fn_710066B314");
 
 struct Noise {
     s32 mTotal;                   // 0x00
@@ -230,15 +232,15 @@ Vec3 GetAxis(const Matrix34* mtx, s32 axis) __asm__("Fn_7100B4D8E8");
 Vec3 GetAxis(const Matrix34* mtx, s32 axis) {
     switch (axis) {
     case 0:
-        return Vec3{mtx->m[0][2], mtx->m[1][2], mtx->m[2][2]};  // warm 1
+        return ForwardOf(*mtx);  // warm 1
     case 1:
-        return Vec3{-mtx->m[0][2], -mtx->m[1][2], -mtx->m[2][2]};  // cold
+        return -ForwardOf(*mtx);  // cold
     case 2:
-        return Vec3{mtx->m[0][0], mtx->m[1][0], mtx->m[2][0]};  // cold
+        return LeftOf(*mtx);  // cold
     case 3:
         return Vec3{-mtx->m[0][0], -mtx->m[1][0], -mtx->m[2][0]};  // cold
     case 4:
-        return Vec3{mtx->m[0][1], mtx->m[1][1], mtx->m[2][1]};
+        return UpOf(*mtx);
     case 5:
         return Vec3{-mtx->m[0][1], -mtx->m[1][1], -mtx->m[2][1]};  // cold
     }
@@ -246,21 +248,9 @@ Vec3 GetAxis(const Matrix34* mtx, s32 axis) {
 }
 
 // ---- give a handle back: from the type's used list to its free channel, or else from its pending set
-namespace nn::os {
-struct ReaderWriterLockType;
-void AcquireWriteLock(ReaderWriterLockType* lock);
-void ReleaseWriteLock(ReaderWriterLockType* lock);
-}  // namespace nn::os
-
-struct HandleList {
-    u8 unk00[0x68];
-};
 struct HandleSet {
     u8 unk00[0x18];
 };
-void* TakeIf(HandleList* list, bool (*pred)(void* item, const u64* key), const u64* key)
-    __asm__("Fn_71008EFBA8");
-bool HandleEquals(void* item, const u64* key) __asm__("Fn_7100E76A6C");
 void PushBack(HandleList* channel, void* node) __asm__("_ZN11FreeChannel8PushBackEP8FreeNode");
 void* FindPending(HandleSet* set, u64 handle) __asm__("Fn_7100E76610");
 void AddFree(HandleSet* set, void* node) __asm__("Fn_7100544BF8");

@@ -1,8 +1,9 @@
 #pragma once
 // Helper types of fn_71004D675C (src/unk/Init4D675C.cpp). Names are guesses.
+#include "math/Numbers.h"
 #include "util/Heap.h"
 
-// a vector of pointers with room for 8 in place (Fn_71005E9C30 inserts a range)
+// a vector of pointers with room for 8 in place (InsertRange inserts a range)
 struct PtrVec {
     s32 mCount;       // 0x00
     u8 mHeapUsed;     // 0x04
@@ -20,7 +21,7 @@ struct PtrVec {
 };
 static_assert(sizeof(PtrVec) == 0x68);
 
-u64 Fn_71005E9C30(PtrVec* self, u64 pos, u64 first, u64 last) __asm__("Fn_71005E9C30");
+u64 InsertRange(PtrVec* self, u64 pos, u64 first, u64 last) __asm__("Fn_71005E9C30");
 
 struct Item {
     u64 mWords[5];
@@ -52,10 +53,10 @@ struct Sub {
     PtrVec mVec;   // 0x518
     Range mRange;  // 0x580
 
-    explicit Sub(u64 owner) : mOwner(owner), mUnk08(-1), mRange{0.0f, __FLT_MAX__, 1.0f} {}
+    explicit Sub(u64 owner) : mOwner(owner), mUnk08(-1), mRange{0.0f, kMaxFloat, 1.0f} {}
     Sub(Sub&& other) : mOwner(other.mOwner), mUnk08(other.mUnk08), mItems(other.mItems) {
-        Fn_71005E9C30(&mVec, (u64)(mVec.mBegin + mVec.mCount), (u64)other.mVec.mBegin,
-                      (u64)(other.mVec.mBegin + other.mVec.mCount));
+        InsertRange(&mVec, (u64)(mVec.mBegin + mVec.mCount), (u64)other.mVec.mBegin,
+                    (u64)(other.mVec.mBegin + other.mVec.mCount));
         mRange = other.mRange;
     }
     [[gnu::always_inline]] ~Sub() {}

@@ -3,11 +3,12 @@
 // build-flags: -fno-builtin-memcpy
 #include <arm_neon.h>
 
+#include "math/MinMax.h"
+#include "math/Near.h"
 #include "types.h"
-
-extern "C" void* memcpy(void* dst, const void* src, size_t n);
-extern "C" float powf(float x, float y);
-extern "C" float logf(float x);
+#include "math/CMath.h"
+#include "util/CString.h"
+#include "util/FastMath.h"
 
 extern const f32 kDbScale;  // 0x71013BEA00, 0.05 (dB to a power of 10)
 
@@ -74,20 +75,6 @@ struct SoundState {
 
 bool RefreshSoundState(SoundState* state);  // 0x710054E9F0
 
-// 1 / x through the NEON estimate (frecpe + two Newton steps)
-static inline f32 FastRecip(f32 x) {
-    float32x2_t v = vset_lane_f32(x, vdup_n_f32(1.0f), 0);
-    float32x2_t e = vrecpe_f32(v);
-    e = vmul_f32(e, vrecps_f32(e, v));
-    e = vmul_f32(e, vrecps_f32(e, v));
-    return vget_lane_f32(e, 0);
-}
-
-static inline f32 Clamp01(f32 x) {
-    x = 0.0f - x >= 0.0f ? 0.0f : x;
-    return x - 1.0f >= 0.0f ? 1.0f : x;
-}
-
 // a level in dB faded in with t: the gain is blended linearly, then turned back into dB
 static inline f32 FadeDb(f32 t, f32 db) {
     if (t >= 1.0f)
@@ -108,7 +95,7 @@ bool RefreshSoundState(SoundState* s) {
     SoundStateParams p;
     p.mUnk18 = -1;
     f32 t = s->mLevel;
-    if (t < __FLT_EPSILON__) {
+    if (t < kFloatEpsilon) {
         p.mGain = 1.0f;  // cold
         p.mDb[0] = 0.0f;  // cold
         p.mDb[1] = 0.0f;  // cold

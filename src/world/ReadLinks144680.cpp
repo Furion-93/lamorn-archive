@@ -4,18 +4,12 @@
 // Init145620). Both tables grow by doubling (at least 4). Names are guesses.
 #include "game/EntityHandle.h"
 #include "game/InputStream.h"
+#include "stream/StreamGuid.h"
+#include "util/Atomic.h"
 #include "util/KeyedSharedPtr.h"
-
-struct StreamGuid {
-    u32 data1;
-    u16 data2;
-    u16 data3;
-    u8 data4[8];
-};
 
 extern const StreamGuid kNullGuid __asm__("g_71013CE3B0");  // 0x71013CE3B0
 
-void ReadGuid(StreamGuid* out, CInputStream* in) __asm__("Fn_7100144F8C");
 void ReadChunkHeader(u8* out, CInputStream* in) __asm__("Fn_71000FE854");
 
 // a keyed reference made from the readers' results by a converting copy
@@ -25,7 +19,7 @@ struct KeyedRef {
         mOwner->AddRef();
     }
     ~KeyedRef() {
-        if (__atomic_sub_fetch(&mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&mOwner->mRefCount) <= 0)
             mOwner->Destroy();  // cold
     }
     // move into place: the source is left empty on the shared empty owner
@@ -95,11 +89,11 @@ struct Links {
 struct ReadA;
 struct ReadB;
 struct ReadC;
-TKeyedPtr<ReadA> ReadLinkRef145620(CInputStream* in, void* ctx, Alloc* alloc) __asm__(
+TKeyedPtr<ReadA> ReadLinkRef(CInputStream* in, void* ctx, Alloc* alloc) __asm__(
     "_Z10Init145620P9Obj145620mm");
-TKeyedPtr<ReadB> ReadTargetRefA145CC0(CInputStream* in, void* ctx, Alloc* alloc) __asm__(
+TKeyedPtr<ReadB> ReadTargetRefA(CInputStream* in, void* ctx, Alloc* alloc) __asm__(
     "_Z10Init145CC0P9Obj145CC0mPh");
-TKeyedPtr<ReadC> ReadTargetRefB145830(CInputStream* in, void* ctx, Alloc* alloc) __asm__(
+TKeyedPtr<ReadC> ReadTargetRefB(CInputStream* in, void* ctx, Alloc* alloc) __asm__(
     "_Z10Init145830P9Obj145830mPh");
 void ReserveLinks(Vector<Link>* v, s64 count) __asm__("Fn_71001451E4");
 void ReserveTargets(Vector<Target>* v, s64 count) __asm__("Fn_71001453D0");
@@ -144,8 +138,8 @@ void ReadLinks(Links* self, CInputStream* in, void* ctx, Alloc* alloc) {
         StreamGuid g;
         ReadGuid(&g, in);
         u16 unk = in->ReadShortInline();
-        KeyedRef refA(ReadTargetRefA145CC0(in, ctx, alloc));
-        KeyedRef refB(ReadTargetRefB145830(in, ctx, alloc));
+        KeyedRef refA(ReadTargetRefA(in, ctx, alloc));
+        KeyedRef refB(ReadTargetRefB(in, ctx, alloc));
         tflags.mA = in->ReadBoolInline();
         tflags.mB = in->ReadBoolInline();
         in->ReadByteInline();
@@ -171,7 +165,7 @@ void ReadLinks(Links* self, CInputStream* in, void* ctx, Alloc* alloc) {
         u32 kind = in->ReadLongInline();
         StreamGuid g;
         ReadGuid(&g, in);
-        KeyedRef ref(ReadLinkRef145620(in, ctx, alloc));
+        KeyedRef ref(ReadLinkRef(in, ctx, alloc));
         lflags.mA = in->ReadBoolInline();
         lflags.mB = in->ReadBoolInline();
         in->ReadLongInline();

@@ -45,10 +45,10 @@ void ReadSource(BundleSource* out, CInputStream* in) __asm__("Fn_71003AA2F0");
 void ReadElems(CInputStream* in, u8* ctx, MoveArray<BundleElem60>* out, u64 a) __asm__("Fn_71003A91D0");
 void ReadItems(CInputStream* in, u8* ctx, MoveArray<BundleItem28>* out) __asm__("Fn_71003A866C");
 
-bool ReadBundle3A79BC(Self* self, CInputStream* in) __asm__("fn_71003A79BC");
+bool ReadBundle(Self* self, CInputStream* in) __asm__("fn_71003A79BC");
 
 // 0x71003A79BC
-bool ReadBundle3A79BC(Self* self, CInputStream* in) {
+bool ReadBundle(Self* self, CInputStream* in) {
     SharedHandle source = AssetSourceOf(self);
     if (in->mNativeOrder == 0) {
         PeekLong(in);

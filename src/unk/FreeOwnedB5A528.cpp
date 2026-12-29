@@ -1,11 +1,10 @@
 // Destroys a {count, -, data} array of 0x28-byte entries whose optional owned object (flag +0x18,
 // pointer +0x20) is deleted through vtable +0x08, then frees the buffer. Names are guesses.
+#include "memory/Alloc.h"
 #include "util/HeapArray.h"
 #include "util/Opaque.h"
 #include "types.h"
 #include "util/OwnedObject.h"
-
-void Free(void* ptr);  // 0x7100002A38
 
 struct Entry {
     u8 mUnk00[0x18];

@@ -28,7 +28,11 @@ struct BitsTable {
 };
 
 struct BitsFilter {
-    u16 mFlags;     // 0x00: bit 0 = the bits are ids, bit 1 = invert
+    enum Flags : u16 {
+        kBitsAreIds = 1 << 0,
+        kIsInverted = 1 << 1,
+    };
+    u16 mFlags;     // 0x00
     u8 unk02[0xA];
     Bits256 mBits;  // 0x0C
 };
@@ -39,7 +43,7 @@ struct BitsFilter {
     u16 flags = f->mFlags;
     const Bits256* bits = Opaque(&f->mBits);
     Bits256 r = {};
-    if (flags & 1) {
+    if (flags & BitsFilter::kBitsAreIds) {
         if (mCount != 0 && mEntries) {
             for (u64 i = 1; i != 0xFF; i++) {
                 if ((bits->mWords[i >> 5] >> (i & 31)) & 1) {
@@ -61,7 +65,7 @@ struct BitsFilter {
     } else {
         __builtin_memcpy(&r, bits, sizeof(r));  // warm 100
     }
-    if (flags & 2) {
+    if (flags & BitsFilter::kIsInverted) {
         r.Invert();  // warm 50
         r.And(mValid);  // warm 50
     }

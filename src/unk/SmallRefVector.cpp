@@ -1,8 +1,8 @@
 // Small vector of reference-holding entries. Names are guesses.
+#include "memory/Alloc.h"
+#include "util/Atomic.h"
 #include "util/Heap.h"
 #include "util/RefCounted.h"
-
-void Free(void* ptr);  // 0x7100002A38
 
 struct RefAt8 {
     void* mUnk00;
@@ -62,7 +62,7 @@ void FreeRefArray10(RefArray10* a) {  // hot
     RefEntry10* end = data + a->mCount;
 #pragma nounroll
     for (RefEntry10* it = data; it != end; ++it) {
-        if (__atomic_sub_fetch(&it->mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // count 5
+        if (DropCount(&it->mRef->mRefCount) <= 0)  // count 5
             it->mRef->Destroy();  // count 1
     }
     Free(a->mData);
@@ -84,7 +84,7 @@ void ClearSmallRefVector10(SmallRefVector10* v) {
     RefEntry10* end = data + v->mCount;
 #pragma nounroll
     for (RefEntry10* it = data; it != end; ++it) {
-        if (__atomic_sub_fetch(&it->mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // count 5
+        if (DropCount(&it->mRef->mRefCount) <= 0)  // count 5
             it->mRef->Destroy();  // count 1
     }
     data = v->mData;

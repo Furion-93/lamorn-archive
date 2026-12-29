@@ -1,12 +1,8 @@
 // In-place merge without a buffer (libstdc++'s __merge_without_buffer) of two sorted runs of parallel
-// arrays: u32 keys and u64 values, ordered by key; same as MergeNoBufEE9D10 with 8-byte values swapped
+// arrays: u32 keys and u64 values, ordered by key; same as MergeNoBuf (0x7100EE9D10) with 8-byte values swapped
 // inline. Names are guesses.
 #include "types.h"
-
-struct KeyLess {
-    u8 mUnused;
-    bool operator()(u32 a, u32 b) const { return a < b; }
-};
+#include "util/KeyLess.h"
 
 void RotateEntries(u32* firstKey, u64* firstVal, u32* middleKey, u64* middleVal, u32* lastKey,
                    u64* lastVal) __asm__("Fn_7100F89590");

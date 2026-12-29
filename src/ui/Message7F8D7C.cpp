@@ -11,15 +11,18 @@
 // Status M: hand-made states (tools/synth/Message7F8D7C.py, equiv --real --no-step-in --native
 // 0x7100FC6628,0x7100843F6C; the event handler copies the events into a sink) cover 86 % / 85 % without
 // differences (only weak notes on stack bytes past the connection arguments); all executed mutants differ.
+#include "game/ComponentState.h"
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "game/GameVariables.h"
 #include "game/PostStateEvent5EE138.h"
+#include "memory/Alloc.h"
 #include "ui/Component.h"
+#include "util/Atomic.h"
 #include "util/Heap.h"
 #include "util/String.h"
 
-void* operator new(size_t size, const char* tag, void* heap);    // 0x710001B840
-void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
+static constexpr u32 kStateIdle = 0x8A1BEC43;
 
 struct UsableComponent;
 void StartTarget(EntityBase* target, EntityWorld* world, u32 id) __asm__("Fn_71007FA198");
@@ -166,7 +169,7 @@ static_assert(sizeof(NameBlock) == 0x38);
 }
 
 [[gnu::always_inline]] inline void ReleaseBuffer(StringBuffer* b) {
-    if (__atomic_sub_fetch(&b->refCount, 1, __ATOMIC_SEQ_CST) == 0)
+    if (DropCount(&b->refCount) == 0)
         HeapFree(b);
 }
 
@@ -183,7 +186,7 @@ static_assert(sizeof(NameBlock) == 0x38);
 
 // the source's name up to its last '_' as a shared string event to every entity it lists
 [[gnu::always_inline]] inline void SendSourceName(UsableComponent* self, EntityWorld* world, u32 source) {
-    if (source == 0xFFFFFFFF)
+    if (source == kNullHandle)
         return;
     SourceEntity* src = (SourceEntity*)FindAliveEntity(world, source);
     if (!src || src->Kind() != 1)
@@ -202,7 +205,7 @@ static_assert(sizeof(NameBlock) == 0x38);
     StringBuffer* buf = name.mBuffer;
     size_t len = name.mLength;
     if (buf)
-        __atomic_add_fetch(&buf->refCount, 1, __ATOMIC_SEQ_CST);
+        AddCount(&buf->refCount);
     // rfind('_')
     size_t pos = len;
     while (pos != 0) {
@@ -210,7 +213,7 @@ static_assert(sizeof(NameBlock) == 0x38);
             size_t cut = pos + 1;
             if (cut > len)
                 cut = len;
-            StringBuffer* nb = (StringBuffer*)operator new[](cut + 0x11, "NA(0)", nullptr);
+            StringBuffer* nb = (StringBuffer*)HeapAllocArray(cut + 0x11);
             *(u64*)nb = cut + 1;
             nb->refCount = 1;
             char* nd = (char*)nb + 0x10;
@@ -221,7 +224,7 @@ static_assert(sizeof(NameBlock) == 0x38);
             if (buf != nb) {
                 if (buf)
                     ReleaseBuffer(buf);
-                __atomic_add_fetch(&nb->refCount, 1, __ATOMIC_SEQ_CST);
+                AddCount(&nb->refCount);
             }
             buf = nb;
             ReleaseBuffer(nb);
@@ -231,8 +234,8 @@ static_assert(sizeof(NameBlock) == 0x38);
         }
     }
     if (buf)
-        __atomic_add_fetch(&buf->refCount, 1, __ATOMIC_SEQ_CST);
-    NameBlock* block = (NameBlock*)operator new(sizeof(NameBlock), "NA(0)", nullptr);
+        AddCount(&buf->refCount);
+    NameBlock* block = AllocFor<NameBlock>();
     block->mLength = len;
     block->mVtable = gStringBlockVtbl;
     block->mData = data;
@@ -259,20 +262,20 @@ void HandleUse(UsableComponent* self, EntityWorld* world, u32 msg, u32 source) _
 
 // 0x71007F8D7C
 void HandleUse(UsableComponent* self, EntityWorld* world, u32 msg, u32 source) {
-    if ((self->mFlags & 0xF8) != 0xD8)
+    if (!IsActiveState(self->mFlags))
         return;
     switch (msg) {
     case kEnd: {
         if (!self->mIsIdle) {
-            SendOneState(self, world, 0x8A1BEC43);
-            if (EntityBase* target = FindTypedEntityOnce(world, self->mTarget, 0xC9EEBC83))
+            SendOneState(self, world, kStateIdle);
+            if (EntityBase* target = FindTypedEntityOnce(world, self->mTarget, kTypeScene))
                 StartTarget(target, world, self->mId);
             self->mIsIdle = true;
         }
-        if (EntityBase* target = FindTypedEntityOnce(world, self->mTarget, 0xC9EEBC83)) {
+        if (EntityBase* target = FindTypedEntityOnce(world, self->mTarget, kTypeScene)) {
             UseTarget* used = (UseTarget*)target;
             if (used->mUser == self->mId)
-                used->mUser = 0xFFFFFFFF;
+                used->mUser = kNullHandle;
         }
         self->mTarget = kNullHandle;
         self->mUnk8C = 0xFFFFFFFF;
@@ -281,7 +284,7 @@ void HandleUse(UsableComponent* self, EntityWorld* world, u32 msg, u32 source) {
         return;
     }
     case kBegin: {
-        if (EntityBase* target = FindTypedEntityOnce(world, self->mTarget, 0xC9EEBC83))
+        if (EntityBase* target = FindTypedEntityOnce(world, self->mTarget, kTypeScene))
             RestartTarget(target, world, self->mId);
         SendOneState(self, world, 0xA9D82964);
         if (self->mProps->mSendName) {

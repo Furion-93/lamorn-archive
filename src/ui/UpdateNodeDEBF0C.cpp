@@ -4,7 +4,9 @@
 // not busy any more. Names are guesses, also that the measure is a distance. M: block layout and fma order differ;
 // equiv.py: 100 % / 100 % covered in 52 inputs, 0 different (only stack addresses and the unset s1..s3 of the
 // InitDEB694 calls, which the original leaves unset too).
+#include "effect/ValuePlace.h"
 #include "ui/NodeScope.h"
+#include "util/VirtualSlots.h"
 
 extern const f64 kSecondsPerTick __asm__("g_71013BF338");  // 0x71013BF338
 
@@ -34,6 +36,7 @@ struct NodeDesc {
     u8 _00[0x10];
     TrackList* mTracks;  // 0x10
     u8 _18[0x6D - 0x18];
+    enum Flags6D : u8 { kMovesAttachment = 1 << 4 };
     u8 mFlags6D;  // 0x6D
     u8 _6E[0x140 - 0x6E];
     void (Node::*mOnStep)(NodeScope<Node>* scope);  // 0x140
@@ -72,11 +75,7 @@ enum NodeFlags : u32 {
     kStateStarting = 0x1000,
 };
 
-struct Node {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
-    virtual void V18();
+struct Node : VirtualSlots<4> {
     virtual NodeSource* GetSource();  // +0x20
     u8 _08[0x10];
     NodeChannels* mChannels;  // 0x18
@@ -101,14 +100,21 @@ struct Node {
     u8 _234[0x260 - 0x234];
     u8 mAttachArg[8];         // 0x260
     NodeTotals* mTotals;      // 0x268
+    enum Modes : u16 {
+        kGoesOn = 1 << 2,         // until its end test says that it is over (a guess)
+        kAsksDistance = 1 << 3,   // SetIsNear
+        kStepsAnyway = 1 << 4,    // also with kAsksDistance
+    };
     u16 mMode;                // 0x270
 };
 
-// virtual functions past +0x28 of the node, called through the vtable by offset
-template <typename F>
-[[gnu::always_inline]] static inline F GetVirtual(Node* n, u32 off) {
-    return *(F*)(*(u8**)n + off);
-}
+// the node with functions that lie further behind in its vtable
+struct BusyNode : VirtualSlots<27> {
+    virtual bool IsBusy();  // +0xD8
+};
+struct NearNode : VirtualSlots<56> {
+    virtual void SetIsNear(bool isNear);  // +0x1C0
+};
 
 f32 GetDistance(Node* self, NodeScope<Node>* scope) __asm__("Fn_7100DEAB18");  // 0x7100DEAB18
 void StepNode(Node* self, u64 flag, NodeScope<Node>* scope,
@@ -145,7 +151,7 @@ u32 UpdateNode(Node* self, u8 flag, f64 dt) {
             StepNode(self, flag, &scope, (f64)desc->mStartTicks * kSecondsPerTick);
             desc = self->mDesc;
         }
-        if (desc->mFlags6D & 0x10) {
+        if (desc->mFlags6D & NodeDesc::kMovesAttachment) {
             u8* owner = scope.mUnk20;
             u8* attach;
             if (owner && (attach = *(u8**)(owner + 0x20))) {
@@ -155,10 +161,10 @@ u32 UpdateNode(Node* self, u8 flag, f64 dt) {
                     UpdatePlace(self->mDesc, &scope);
                     NodeChannels* ch = self->mChannels;
                     f32* values = self->mValues;
-                    const f32* s = values + (ch->mScale & 0x7FF);
-                    const f32* v = values + (ch->mPoint & 0x7FF);
-                    const f32* q = values + (ch->mRotation & 0x7FF);
-                    const f32* t = values + (ch->mTranslation & 0x7FF);
+                    const f32* s = values + ValueIndexOf(ch->mScale);
+                    const f32* v = values + ValueIndexOf(ch->mPoint);
+                    const f32* q = values + ValueIndexOf(ch->mRotation);
+                    const f32* t = values + ValueIndexOf(ch->mTranslation);
                     f32 vx = v[0] * s[0], vy = v[1] * s[1], vz = v[2] * s[2];
                     f32 qw = q[0], qx = q[1], qy = q[2], qz = q[3];
                     f32 tw = qx * vx + vy * qy + qz * vz;
@@ -174,10 +180,10 @@ u32 UpdateNode(Node* self, u8 flag, f64 dt) {
             }
         }
         self->mState &= ~kStateStarting;
-    } else if (self->mMode & 8) {
+    } else if (self->mMode & Node::kAsksDistance) {
         f32 distance = GetDistance(self, &scope);
-        GetVirtual<void (*)(Node*, bool)>(self, 0x1C0)(self, distance < self->mLimit);
-        if (!(self->mMode & 0x10))
+        ((NearNode*)self)->SetIsNear(distance < self->mLimit);
+        if (!(self->mMode & Node::kStepsAnyway))
             goto done;
     }
     StepNode(self, flag, &scope, dt);
@@ -190,14 +196,14 @@ u32 UpdateNode(Node* self, u8 flag, f64 dt) {
         test->IsOver(&scope, self->mStep, &isOver);
         if (isOver) {
             self->mState |= kStateEnding;
-            self->mMode &= ~4;
+            self->mMode &= ~Node::kGoesOn;
         }
     }
     {
-        bool busy = GetVirtual<bool (*)(Node*)>(self, 0xD8)(self);
+        bool busy = ((BusyNode*)self)->IsBusy();
         u32 state = (self->mState & ~kStateBusy) | (busy ? kStateBusy : 0);
         self->mState = state;
-        if (busy && !(self->mMode & 4))
+        if (busy && !(self->mMode & Node::kGoesOn))
             self->mState = state | kStateOver;
     }
     (self->*self->mDesc->mOnStep)(&scope);

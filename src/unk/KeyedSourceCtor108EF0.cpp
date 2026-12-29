@@ -1,16 +1,13 @@
 // build-flags: -falign-loops=16
 // Constructor of an object that keeps a counted reference to a source and a copy of the source's
 // current keyed reference (vtable 0x7101777A48). Names are guesses.
+#include "util/Atomic.h"
 #include "util/RefCounted.h"
 #include "util/RefPairs.h"
+#include "util/VirtualSlots.h"
 
-class Source {
+class Source : public VirtualSlots<5> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
     virtual const KeyedRef* GetKey();  // +0x28
 };
 
@@ -48,7 +45,7 @@ KeyedSource108EF0::KeyedSource108EF0(s32 id, const SourceRef& source) : Counter(
     if (Source* s = mSource.mSource) {
         const KeyedRef* key = s->GetKey();
         if (mKey.mKey != key->mKey) {
-            if (__atomic_sub_fetch(&mKey.mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+            if (DropCount(&mKey.mRef->mRefCount) <= 0)
                 mKey.mRef->Destroy();  // cold
             mKey.mKey = key->mKey;
             mKey.mRef = key->mRef;

@@ -3,6 +3,7 @@
 // do when they are activated. Names are guesses.
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "memory/Alloc.h"
 #include "ui/ComponentLinks.h"
 
 // a member function with the object it is called on, as Delegate in util/Delegate.h
@@ -42,7 +43,7 @@ struct CallbackNodeData {
 
 // appends a new node (AddCallbackNodeCopy in src/util/CallbackLists.cpp)
 [[gnu::always_inline]] inline CallbackNode* AddNode(CallbackList* list, const BoundCallback& cb, const void* vtable) {
-    CallbackNodeData* node = (CallbackNodeData*)operator new(sizeof(CallbackNodeData), "NA(0)", nullptr);
+    CallbackNodeData* node = AllocFor<CallbackNodeData>();
     node->mVtable = vtable;
     node->mNext = nullptr;
     node->mPrev = nullptr;
@@ -80,7 +81,8 @@ inline void SetNode(CallbackNode** slot, CallbackNode* node) {
     }
 }
 
-// called by the script component under that number
+// called by the script component under that number, once: the function registers the script functions of the component,
+// void RegisterScriptFunctions(void* self, void* registry), see src/script/BindingsGen_00.cpp
 void AddScriptCallback(EntityBase* script, const BoundCallback& cb,
                        u32 id) __asm__("_ZN21IdCallbackOwner40DB383AddERK8CallbackIFvvEEj");  // 0x710040DB38
 // called when the components have to start again

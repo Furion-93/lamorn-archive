@@ -2,16 +2,15 @@
 // Names are guesses.
 #include "audio/AudioEngine.h"
 #include "audio/SlotVoice.h"
+#include "math/CMath.h"
+#include "math/Numbers.h"
 #include "util/FastMath.h"
-
-extern "C" float tanf(float);
-extern "C" float expf(float);
 
 // coefficients {b0, b1, b2, -a1, -a2}, normalized by a0
 bool DcBlocker(f32* coeffs);  // 0x710012B680
 bool ComputeBiquad(const MixerFilter* filter, f32* coeffs, u32 rate);  // 0x710012AD74
 
-// 0x710012B680: a DC blocker (the type 9 filter)
+// 0x710012B680: a DC blocker
 bool DcBlocker(f32* coeffs) {
     coeffs[4] = 0.0f;
     coeffs[0] = 1.0f;
@@ -29,7 +28,7 @@ static inline f32 Cutoff(const MixerFilter* filter, f32 rate) {
 }
 // tan of the prewarped cutoff
 static inline f32 Warp(f32 cutoff, f32 rate) {
-    return tanf(cutoff * 3.1415927f / rate);
+    return tanf(cutoff * numbers::kPi / rate);
 }
 static inline f32 ShelfGain(f32 db) {
     f32 g = __builtin_fabsf(db);
@@ -50,8 +49,7 @@ static inline f32 ShelfGain(f32 db) {
     }
     f32 rate = (f32)rateU;
     switch (filter->mType) {
-    case 1: {
-        // low pass
+    case MixerFilter::kLowPass: {
         f32 k = Warp(Cutoff(filter, rate), rate);
         f32 k2 = k * k;
         f32 a = k * FastRecip(filter->mQ);
@@ -63,8 +61,7 @@ static inline f32 ShelfGain(f32 db) {
         coeffs[4] = -(k2 + 1.0f - a) * n;
         break;
     }
-    case 2: {
-        // high pass
+    case MixerFilter::kHighPass: {
         f32 k = Warp(Cutoff(filter, rate), rate);
         f32 k2 = k * k;
         f32 a = k * FastRecip(filter->mQ);
@@ -76,8 +73,7 @@ static inline f32 ShelfGain(f32 db) {
         coeffs[3] = -(2.0f * k2 - 2.0f) * n;
         break;
     }
-    case 3: {
-        // band pass
+    case MixerFilter::kBandPass: {
         f32 k = Warp(Cutoff(filter, rate), rate);
         f32 k2 = k * k;
         f32 iq = FastRecip(filter->mQ);
@@ -91,8 +87,7 @@ static inline f32 ShelfGain(f32 db) {
         coeffs[4] = -(p - a) * n;
         break;
     }
-    case 4: {
-        // notch
+    case MixerFilter::kNotch: {
         f32 k = Warp(Cutoff(filter, rate), rate);
         f32 k2 = k * k;
         f32 a = k * FastRecip(filter->mQ);
@@ -105,7 +100,7 @@ static inline f32 ShelfGain(f32 db) {
         coeffs[4] = -(p - a) * n;
         break;
     }
-    case 5: {
+    case MixerFilter::kPeak: {
         // peak (boost or cut)
         f32 q = filter->mQ;
         f32 db = filter->mGain;
@@ -135,14 +130,13 @@ static inline f32 ShelfGain(f32 db) {
         coeffs[4] = -a2 * n;
         break;
     }
-    case 6: {
-        // low shelf
+    case MixerFilter::kLowShelf: {
         f32 db = filter->mGain;
         f32 k = Warp(Cutoff(filter, rate), rate);
         f32 g = ShelfGain(db);
         f32 s = k * FastSqrt(g + g);
         f32 k2 = k * k;
-        f32 r = k * 1.4142135f;
+        f32 r = k * numbers::kSqrt2;
         f32 gk2 = k2 * g;
         f32 b0, b1, b2, a0, a1, a2;
         if (db >= 0.0f) {
@@ -168,14 +162,13 @@ static inline f32 ShelfGain(f32 db) {
         coeffs[4] = -a2 * n;
         break;
     }
-    case 7: {
-        // high shelf
+    case MixerFilter::kHighShelf: {
         f32 db = filter->mGain;
         f32 k = Warp(Cutoff(filter, rate), rate);
         f32 g = ShelfGain(db);
         f32 s = k * FastSqrt(g + g);
         f32 k2 = k * k;
-        f32 r = k * 1.4142135f;
+        f32 r = k * numbers::kSqrt2;
         f32 b1, b2, a1, a2;
         [[gnu::nodebug]] f32 b0, a0;
         if (db >= 0.0f) {
@@ -201,9 +194,8 @@ static inline f32 ShelfGain(f32 db) {
         coeffs[4] = -a2 * n;
         break;
     }
-    case 8: {
-        // one pole low pass
-        f32 e = expf(Cutoff(filter, rate) * -6.2831855f / rate);
+    case MixerFilter::kOnePoleLowPass: {
+        f32 e = expf(Cutoff(filter, rate) * -numbers::kTwoPi / rate);
         coeffs[1] = 0.0f;
         coeffs[2] = 0.0f;
         coeffs[3] = e;
@@ -211,10 +203,9 @@ static inline f32 ShelfGain(f32 db) {
         coeffs[0] = 1.0f - e;
         return true;
     }
-    case 9:
+    case MixerFilter::kDcBlocker:
         [[clang::noinline]] return DcBlocker(coeffs);
-    case 10: {
-        // peaking equalizer
+    case MixerFilter::kPeakingEq: {
         f32 cutoff = Cutoff(filter, rate);
         f32 q = filter->mQ;
         f32 db = filter->mGain;

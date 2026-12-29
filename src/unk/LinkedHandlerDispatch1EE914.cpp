@@ -1,6 +1,7 @@
 // FlarePoolBoss_UpdateLocomotionState: gives two inputs to the animation that plays a clip; clips that are linked to
 // it, up to two, get them as well. Names are guesses, except that of the script function.
 #include "ui/CharacterPose.h"
+#include "util/AtOffset.h"
 
 bool SetClipInputs(AnimatedCharacter* self, s32 clip, u32 a,
                    u32 b) __asm__("_Z17DispatchSlotChainP10ChainOwnerijj");  // 0x71001EE914
@@ -32,13 +33,13 @@ bool SetClipInputs(AnimatedCharacter* self, s32 clip, u32 a, u32 b) {
                 count = 1;  // cold
             }
         }
-        AnimationLayer* layer = ((AnimationLayers*)((u8*)self + off))->mFirst;
+        AnimationLayer* layer = AtOffset<AnimationLayers>(self, off)->mFirst;
         if (!layer)
             return false;
 #pragma nounroll
         for (s64 i = 0;; ++i) {
             for (; layer; layer = layer->mNext) {
-                PlayingAnimation* animation = gAnimationTypes[layer->mType & 0xF]->FindClip(layer, (u32)clip);
+                PlayingAnimation* animation = gAnimationTypes[AnimationTypeIndex(layer->mType)]->FindClip(layer, clip);
                 if (animation) {
                     result |= animation->SetInputs(a, b);
                     break;
@@ -49,7 +50,7 @@ bool SetClipInputs(AnimatedCharacter* self, s32 clip, u32 a, u32 b) {
             s16 next = links.v[i];
             if (next < 0)
                 break;
-            layer = ((AnimationLayers*)((u8*)self + off))->mFirst;
+            layer = AtOffset<AnimationLayers>(self, off)->mFirst;
             clip = (u16)next;
         }
     }

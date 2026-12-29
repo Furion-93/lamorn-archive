@@ -36,7 +36,7 @@ void ReserveArenaStrings(ArenaVector<String>* vec, u64 count) {  // hot
         }
     }
     if (size)
-        data = (String*)operator new[](size, "NA(0)", nullptr);
+        data = (String*)HeapAllocArray(size);
     else
         data = nullptr;  // cold
 allocated:

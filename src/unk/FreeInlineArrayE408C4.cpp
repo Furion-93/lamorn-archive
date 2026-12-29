@@ -1,7 +1,6 @@
 // Frees the buffer of each 16-byte entry of an inline array. Names are guesses.
+#include "memory/Alloc.h"
 #include "types.h"
-
-void Free(void* ptr);  // 0x7100002A38
 
 struct InlineEntry {
     u8 unk00[8];

@@ -1,27 +1,20 @@
 // Constructor of a helper bound to an owner: keeps the owner, its member at +0xE0 and a context, and
 // caches two answers of the owner's current state object (vtable +0xD8, +0xB8). Names are guesses.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
 extern const void* const kVtable[] __asm__("kVtable52755C");  // 0x71017C7638
 
-struct State;
-struct StateVtbl {
-    void* unk00[0xB8 / 8];
-    bool (*IsActive)(State* self);  // +0xB8
-    void* unkC0[3];
-    void* (*GetTarget)(State* self);  // +0xD8
-};
-struct State {
-    StateVtbl* mVtbl;
+struct State : VirtualSlots<23> {
+    virtual bool IsActive();  // +0xB8
+    virtual void UnkC0();
+    virtual void UnkC8();
+    virtual void UnkD0();
+    virtual void* GetTarget();  // +0xD8
 };
 
-struct Source;
-struct SourceVtbl {
-    void* unk00[4];
-    State* (*GetState)(Source* self);  // +0x20
-};
-struct Source {
-    SourceVtbl* mVtbl;
+struct Source : VirtualSlots<4> {
+    virtual State* GetState();  // +0x20
 };
 
 struct Owner {
@@ -50,9 +43,9 @@ Helper52755C::Helper52755C(Owner* owner, void* context)
     mVtable = kVtable;
     mContext = context;
     mOwner = owner;
-    State* s = owner->mSource->mVtbl->GetState(owner->mSource);
-    mTarget = s->mVtbl->GetTarget(s);
-    s = owner->mSource->mVtbl->GetState(owner->mSource);
-    mActive = s->mVtbl->IsActive(s);
+    State* s = owner->mSource->GetState();
+    mTarget = s->GetTarget();
+    s = owner->mSource->GetState();
+    mActive = s->IsActive();
     mUnk29 = false;
 }

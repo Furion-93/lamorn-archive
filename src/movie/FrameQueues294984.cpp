@@ -6,6 +6,8 @@
 // guesses.
 // M: equiv EQUAL (99 % / 95 %).
 #include "types.h"
+#include "util/Atomic.h"
+#include "util/VirtualSlots.h"
 
 namespace movie {
 class Buffer {
@@ -30,10 +32,7 @@ struct LinkList {
 void PushBackNode0(LinkList<LinkNode0>* list, LinkNode0* node);    // 0x710029500C
 void PushFrontNode0B(LinkList<LinkNode0>* list, LinkNode0* node);  // 0x71002950BC
 
-struct Fence {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
+struct Fence : VirtualSlots<3> {
     virtual bool Passed();  // +0x18
 };
 
@@ -53,10 +52,7 @@ struct Frame : LinkNode0 {
     bool mBusy;             // 0xB1
 };
 
-struct Sink {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
+struct Sink : VirtualSlots<3> {
     virtual void Release(Frame* frame, bool now);  // +0x18
 };
 
@@ -191,7 +187,7 @@ bool StepFrameQueues(FrameQueues* self, s64 now, s64 ahead, s64 hold, s32 flush)
     }
     bool retired = false;
     if (Frame* f = PopFront(&self->mRetired)) {
-        if (__atomic_load_n(&f->mBusy, __ATOMIC_ACQUIRE) || (f->mFence && f->mFence->Passed())) {
+        if (LoadAcquire(&f->mBusy) || (f->mFence && f->mFence->Passed())) {
             PushFrontLinked(&self->mRetired, f);
             retired = flush == 1;
         } else if (flush == 1) {

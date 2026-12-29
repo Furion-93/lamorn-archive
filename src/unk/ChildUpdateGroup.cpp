@@ -1,12 +1,10 @@
 // A group of child objects: forwards an update to each child and, when one of them reports a change,
 // recomputes its own flag as the OR of the children's states. Names are guesses.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
-class GroupChild {
+class GroupChild : public VirtualSlots<3> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
     virtual u8 IsActive();  // +0x18
     virtual void Unk20();
     virtual void Unk28();

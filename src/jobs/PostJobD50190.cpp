@@ -5,10 +5,8 @@
 // and signals the queue's event. Returns the handle. Names are guesses.
 #include "jobs/Job.h"
 #include "jobs/RunOneJob.h"
-
-namespace nn::os {
-void SignalEvent(EventType* event);
-}
+#include "nn/os.h"
+#include "util/Atomic.h"
 
 // what is posted: an ops object copied by value into Job::mOps
 struct PostOps {
@@ -37,22 +35,22 @@ s32 PostJob(s32 queue, PostOps* ops, void* arg, u32 flags) {
     JobSystem* system = gJobSystem;
     u32 handle;
     do
-        handle = __atomic_add_fetch(&system->mNextHandle, 1, __ATOMIC_SEQ_CST);
+        handle = AddCount(&system->mNextHandle);
     while (handle == 0);
     Job* job = &system->mPool.mJobs[handle & 0x3FF];
-    u32 busy = __atomic_load_n(&job->mHandle, __ATOMIC_ACQUIRE);
+    u32 busy = LoadAcquire(&job->mHandle);
     if (busy != 0) {
         ops->Rejected(arg);
         return busy == 0x400 ? -0x400 : (s32)(busy - 0x400);  // the error
     }
-    __atomic_store_n(&job->mHandle, handle, __ATOMIC_RELEASE);
+    StoreRelease(&job->mHandle, handle);
     job->mQueue = queue;
     CopyMemory(&job->mOps, ops, sizeof(void*));
     ops->Construct(job->mStorage, arg);
-    __atomic_store_n(&job->mWaitersLeft, job->mWaiters.mCount, __ATOMIC_RELEASE);
-    __atomic_store_n(&job->mDepsDone, 0, __ATOMIC_RELEASE);
-    __atomic_store_n(&job->mDone, 0, __ATOMIC_RELEASE);
-    __atomic_store_n(&job->mStarted, 0, __ATOMIC_RELEASE);
+    StoreRelease(&job->mWaitersLeft, job->mWaiters.mCount);
+    StoreRelease(&job->mDepsDone, 0);
+    StoreRelease(&job->mDone, 0);
+    StoreRelease(&job->mStarted, 0);
     __atomic_thread_fence(__ATOMIC_SEQ_CST);
     JobQueue* jobs = gJobSystem->mQueue;
     if (flags & 1) {  // directly onto its lane

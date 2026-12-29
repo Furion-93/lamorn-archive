@@ -1,21 +1,13 @@
 // ReallocTagged: AllocTagged's counterpart for resizing (memory/Alloc.h).
 #include "memory/Alloc.h"
 #include "memory/ThreadAlloc.h"
+#include "util/Bytes.h"
 #include "util/Heap.h"
-
-void CopyMemory(void* dst, const void* src, size_t size);  // jobs/Job.h
+#include "util/VirtualSlots.h"
 
 // Allocator vtable slot +0x40 (Unk40 in util/Allocator.h): size of a block
-class AllocatorSizeView {
+class AllocatorSizeView : public VirtualSlots<8> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
     virtual size_t GetSize(void* ptr);  // +0x40
 };
 
@@ -43,8 +35,8 @@ void* ReallocTagged(void* ptr, size_t size, int flags, int unk, size_t align, co
     void* result = nullptr;
     if (allocator) {
         u32 allFlags = threadFlags | (flags & 0xFFFF);
-        result = reinterpret_cast<AllocatorAllocView*>(allocator)->Alloc(size, (allFlags & 2) ? align : 8, allFlags,
-                                                                         unk, nullptr);
+        result = reinterpret_cast<AllocatorAllocView*>(allocator)->Alloc(
+            size, (allFlags & kAllocAligned) ? align : 8, allFlags, unk, nullptr);
         if (result) {
             if (Allocator* owner = FindOwner(ptr)) {
                 size_t old = reinterpret_cast<AllocatorSizeView*>(owner)->GetSize(ptr);

@@ -18,10 +18,10 @@ struct MsgSource {
 void SendState(Sender* s, const MsgSource* src, bool skipState1)
     __asm__("_Z15SendState91E1E0P12Sender6DB15CPK15MsgSource91E1E0b");  // 0x710091E1E0
 
-// m: only the operand order of one `and` differs
 // 0x710091E1E0
 void SendState(Sender* s, const MsgSource* src, bool skipState1) {
-    bool skip = skipState1 & (src->mState == 1);
+    asm volatile("" : "+r"(skipState1));
+    bool skip = (src->mState == 1) & skipState1;
     __asm__("" : "+r"(skip));
     if (skip)
         return;

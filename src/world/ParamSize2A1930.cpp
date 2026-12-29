@@ -2,9 +2,13 @@
 // names (a callback, a stored value, half the larger horizontal extent of a bounding box), else 0 or 0.5
 // depending on which other names are present. Names are guesses.
 #include "game/ComponentTypes.h"
+#include "game/EntityFlags.h"
 #include "game/EntityWorld.h"
+#include "game/ParamDefault.h"
+#include "math/MinMax.h"
+#include "util/Atomic.h"
+#include "util/VirtualSlots.h"
 
-extern const u32 kParamDefault;  // 0x71013CE3C0, returned for a missing name
 extern const f32 kSizeEpsilon __asm__("g_71013BEEAC");  // 0x71013BEEAC
 
 struct Box {
@@ -13,10 +17,7 @@ struct Box {
 };
 
 // entities asked through other virtual functions than EntityBase::GetTypeId
-struct Shape {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
+struct Shape : VirtualSlots<3> {
     virtual Box GetBox();  // +0x18
 };
 
@@ -32,10 +33,7 @@ struct ShapeOwner {
     SharedCount* mCount;  // 0x170
 };
 
-struct Volume {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
+struct Volume : VirtualSlots<3> {
     virtual u32 GetKindId();  // +0x18
     virtual void Unk20();
     virtual void Unk28();
@@ -130,7 +128,7 @@ static inline Volume* FindVolume(EntityWorld* world, u32 handle, u32 type) {
 static inline f32 HalfExtent(const Box& b) {
     f32 dz = b.max[2] - b.min[2];
     f32 dx = b.max[0] - b.min[0];
-    f32 d = dx - dz >= 0.0f ? dx : dz;
+    f32 d = Max(dx, dz);
     d = d * 0.5f;
     return __builtin_fabsf(d) < kSizeEpsilon ? 0.5f : d;
 }
@@ -142,8 +140,8 @@ f32 GetTargetSize(EntityWorld* world, const Params* params, s32 mode)
 // address in its own blocks
 // 0x71002A1930
 f32 GetTargetSize(EntityWorld* world, const Params* params, s32 mode) {
-    if (params->mFlags & 0x80) {
-        if (SizeEntity* e = FindSized(world, params->Get(0x97EE0FEA), 0x97EE0FEA)) {
+    if (params->mFlags & kEntityIsPlayer) {
+        if (SizeEntity* e = FindSized(world, params->Get(kTypePlayerLocomotion), kTypePlayerLocomotion)) {
             s32 n = e->mCallbackCount - 1;
             if (n < 0)
                 return 0.0f;
@@ -151,14 +149,14 @@ f32 GetTargetSize(EntityWorld* world, const Params* params, s32 mode) {
             return (cb.mObj->*cb.mFn)(world);
         }
     }
-    if (params->mFlags & 0x100) {
-        if (SizeEntity* e = FindSized(world, params->Get(0xD5DCB013), 0xD5DCB013)) {
+    if (params->mFlags & kEntityUnk100) {
+        if (SizeEntity* e = FindSized(world, params->Get(kTypePositioning), kTypePositioning)) {
             if (mode == 1)
                 return e->m230;
             return e->mUse208 ? e->m208 : e->GetData()->m54;
         }
         if (mode == 1) {
-            if (SizeEntity* e = FindSized(world, params->Get(0x9E20D0AF), 0x9E20D0AF)) {
+            if (SizeEntity* e = FindSized(world, params->Get(kTypeEntitySize), kTypeEntitySize)) {
                 const SizeData* d = e->GetData();
                 if (d->mHas12C)
                     return d->m12C;
@@ -167,7 +165,7 @@ f32 GetTargetSize(EntityWorld* world, const Params* params, s32 mode) {
     }
     if (SizeEntity* e = FindSized(world, params->Get(kTypeTargetable), kTypeTargetable))
         return e->GetData()->m4C;
-    if (Volume* v = FindVolume(world, params->Get2(0x3F069BE4), 0x3F069BE4))
+    if (Volume* v = FindVolume(world, params->Get2(kColliderClass), kColliderClass))
         return HalfExtent(v->GetBox(world));
     u32 handle = params->Get(kTypeCharacterPhysics);
     if (handle == kNullHandle)
@@ -182,7 +180,7 @@ f32 GetTargetSize(EntityWorld* world, const Params* params, s32 mode) {
                 f32 size;
                 if (shape)
                     size = HalfExtent(shape->GetBox());
-                if (__atomic_sub_fetch(&count->mUses, 1, __ATOMIC_SEQ_CST) <= 0)
+                if (DropCount(&count->mUses) <= 0)
                     count->Dispose();
                 if (shape)
                     return size;
@@ -193,7 +191,7 @@ f32 GetTargetSize(EntityWorld* world, const Params* params, s32 mode) {
         return 0.0f;
     if (params->Get(kTypeCoverPoint) != kNullHandle)
         return 0.0f;
-    if (params->Get(0x9E20D0AF) != kNullHandle)
+    if (params->Get(kTypeEntitySize) != kNullHandle)
         return 0.0f;
     return params->Get(kTypeFollowerValueForwarder) == kNullHandle ? 0.5f : 0.0f;
 }

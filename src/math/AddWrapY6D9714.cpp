@@ -1,5 +1,6 @@
 // Sum of two (x, angle, z) triples with the angle sum wrapped into [0, 2 pi).
 // Names are guesses.
+#include "math/AngleMath.h"
 #include "types.h"
 
 // returned through x8 in the original, so it is not a plain three-float aggregate
@@ -17,10 +18,7 @@ AngleVec AngleSum(const AngleVec* a, const AngleVec* b)
     AngleVec r;
     f32 x = a->x + b->x;
     r.x = x;
-    f32 y = a->y + b->y;
-    y = y - (f32)(s32)(y * 0.159154937f) * 6.28318548f;
-    y = y < 0.0f ? y + 6.28318548f : y;
-    r.y = y;
+    r.y = WrapTwoPi(a->y + b->y);
     r.z = a->z + b->z;
     return r;
 }

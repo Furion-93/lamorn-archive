@@ -8,7 +8,7 @@ struct Copy8 {
 };
 
 extern u8 Vtable_710180CA48[] __asm__("g_710180CA48");
-u64 GetNoRef() __asm__("Fn_71001CFE90");
+u64 GetNoRef(u32) __asm__("Fn_71001CFE90");
 void RawMemset(void*, int, u64) __asm__("memset");
 
 struct Obj9B9338 {
@@ -40,27 +40,46 @@ void Fn_71009B9338(Obj9B9338* self) __asm__("Fn_71009B9338");
 
 // 0x71009B9338
 void Fn_71009B9338(Obj9B9338* self) {
-    self->mVtable = Vtable_710180CA48;
-    self->mUnk08 = 0;
+    u8* vtable = (u8*)Vtable_710180CA48;
+    asm volatile("" : "+r"(vtable));
     self->mUnk10 = 0;
+    asm volatile("" : : : "memory");
+    self->mVtable = vtable;
+    self->mUnk08 = 0;
     self->mUnk18 = 0;
-    u64 r0 = GetNoRef();
-    u32 v0 = At<u32>(r0, 0x10);
-    At<Copy8<16>>(self, 0x1C) = At<Copy8<16>>(r0, 0);
-    self->mUnk2C = v0;
+    u64 noRef = GetNoRef((u64)self);
+    u32 third = At<u32>(noRef, 0x10);
+    u64 second = At<u64>(noRef, 0x8);
+    u8* at44 = (u8*)self + 0x44;
+    At<u64>(self, 0x1C) = At<u64>(noRef, 0);
+    At<u64>(self, 0x24) = second;
+    self->mUnk2C = third;
     self->mUnk30 = 0;
-    u8* early1 = (u8*)self + 0x44;
-    u8* early4 = (u8*)self + 0x14C;
     RawMemset((u8*)self + 0x38, 0, 0xF8);
-    self->mUnkD8 = early1;
+    asm volatile("" : : : "memory");
+    self->mUnkD8 = at44;
+    u8* atEC = (u8*)self + 0xEC;
+    asm volatile("" : "+r"(atEC));
+    asm volatile("" : : : "memory");
+    u8* at130 = (u8*)self + 0x130;
+    asm volatile("" : "+r"(at130));
+    u8* at140 = (u8*)self + 0x140;
+    asm volatile("" : "+r"(at140));
+    u64 constant = 0x108;
+    asm volatile("" : "+r"(constant));
+    self->mUnk120 = atEC;
+    asm("" : : "r"(constant));
+    asm volatile("" : : : "memory");
     self->mUnk110 = 0;
     self->mUnk118 = 0;
-    self->mUnk120 = (u8*)self + 0xEC;
-    RawMemset((u8*)self + 0x130, 0, 0x108);
-    self->mUnk1E0 = early4;
+    u8* at140PlusC = at140 + 0xC;
+    asm volatile("" : : : "memory");
+    RawMemset(at130, 0, constant);
+    u8* at140PlusB4 = at140 + 0xB4;
+    self->mUnk1E0 = at140PlusC;
     self->mUnk218 = 0;
     self->mUnk220 = 0;
-    self->mUnk228 = (u8*)self + 0x1F4;
+    self->mUnk228 = at140PlusB4;
     self->mUnk238 = 0;
     self->mUnk240 = 0;
 }

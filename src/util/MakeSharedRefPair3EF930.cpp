@@ -1,9 +1,8 @@
 // Creates a shared object (control block and object in one 0x38-byte allocation) holding copies of two
 // {value, TRef} pairs. Names are guesses.
+#include "memory/Alloc.h"
 #include "util/SharedPtr.h"
 #include "util/VectorInsert.h"
-
-void* operator new(size_t size, const char* tag, void* heap);  // 0x710001B840
 
 extern u8 gSharedRefPairCtrlVtbl[] __asm__("g_71017BE9D0");  // --- 0x71017BE9D0
 extern u8 gSharedRefPairVtbl[] __asm__("g_71017BEA40");      // --- 0x71017BEA40
@@ -26,7 +25,7 @@ TSharedPtr<u8*> MakeSharedRefPair(const ValueRef* a, const ValueRef* b)
 
 // 0x71003EF930
 TSharedPtr<u8*> MakeSharedRefPair(const ValueRef* a, const ValueRef* b) {
-    SharedRefPairBlock* blk = (SharedRefPairBlock*)operator new(0x38, "NA(0)", nullptr);
+    SharedRefPairBlock* blk = AllocFor<SharedRefPairBlock>();
     blk->mCount = 1;
     blk->mVtbl = gSharedRefPairCtrlVtbl;
     blk->mObjVtbl = gSharedRefPairVtbl;

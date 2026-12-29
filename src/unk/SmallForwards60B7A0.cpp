@@ -19,7 +19,7 @@ void ApplyInt(Keyed* key, void* self, s32 value) {
 struct Startable {
     virtual void _v0();
     virtual void _v1();
-    virtual void Start(void* slot, u32 a2);  // vtable +0x10
+    virtual void Start(void* slot, u32 unk);  // vtable +0x10
 };
 
 struct Slot {

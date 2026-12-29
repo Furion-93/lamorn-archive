@@ -2,21 +2,9 @@
 // to a level (1..5, 0 = none) taken from one of two counters of the owner, chosen by its flags bits 28
 // and 29. Names are guesses.
 #include "types.h"
+#include "unk/KindRef.h"
 
-// {id, kind}: returned through memory (not trivially destructible), as in SlotRefSetA5B6E8.cpp
-struct KindRef {
-    u32 mId;
-    u32 mKind;
-    ~KindRef() {}
-};
-
-u32 KindRefId(const KindRef* ref) __asm__("Fn_710054FF1C");  // 0 = empty
-KindRef MakeKind4Ref(u32 id) __asm__("Fn_71006B9CA4");
-
-struct KindRefSlots {
-    u32 unk00;
-    KindRef mSlots[1];  // 0x04
-};
+static constexpr u32 kNoLevel = 0xFFFFFFFF;
 
 struct LevelOwner {
     KindRef SlotRef(const KindRefSlots* slots, u32 index)
@@ -31,7 +19,7 @@ struct LevelOwner {
 };
 
 static inline u32 LevelOf(u32 v) {
-    if (v == 0xFFFFFFFF)
+    if (v == kNoLevel)
         return 0;
     return v < 5 ? v + 1 : 0;
 }

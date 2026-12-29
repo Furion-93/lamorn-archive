@@ -34,7 +34,8 @@ void PushNode(NodeQueue* queue, TSharedPtr<void>* node) __asm__("Fn_71001C0B60")
 [[gnu::always_inline]] static inline void ChangeNodeDrawn(ImageNode* node, u8 old, bool drawn) {
     u32 flags = (old & ~ImageNode::kDrawn) | (drawn ? ImageNode::kDrawn : 0);
     node->mFlags = flags;
-    if (!(old & ImageNode::kAdded) && (flags & 3) == 3)
+    constexpr u32 kBothDrawn = ImageNode::kSceneDrawn | ImageNode::kDrawn;
+    if (!(old & ImageNode::kAdded) && (flags & kBothDrawn) == kBothDrawn)
         node->AddToScene(node->mScene.mPtr);
 }
 

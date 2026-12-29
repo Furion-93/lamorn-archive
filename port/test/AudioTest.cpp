@@ -820,6 +820,17 @@ int main(int, char**) {
     frames(20);
     CHECK(Peak(Out(0)) > 0.1f);
     CHECK_NEAR(Peak(Out(2)), Peak(Out(0)), 1e-4);
+    const float loud = Peak(Out(0));
+    port::QuietSound(60000);
+    frames(150);
+    Record();
+    frames(10);
+    CHECK(Peak(Out(0)) == 0);
+    port::QuietSound(0);
+    frames(150);
+    Record();
+    frames(10);
+    CHECK_NEAR(Peak(Out(0)), loud, 1e-3);
     CHECK(IsBiquadFilterRemovable(&filter));
     RemoveBiquadFilter(&config, &filter, &master);
 

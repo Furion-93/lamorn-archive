@@ -5,6 +5,7 @@
 // Status M: equiv EQUAL (100 % covered); register choice and the order of the basis arithmetic differ.
 #include "audio/AudioVec.h"
 #include "math/Functions.h"
+#include "math/VectorMath.h"
 
 struct Owner {
     u8 _00[0x38];
@@ -16,9 +17,6 @@ Matrix34 LookBasis(const Owner* owner, const AudioVec3* dir)
 
 namespace {
 
-inline AudioVec3 Neg(const AudioVec3& a) {
-    return {-a.x, -a.y, -a.z};
-}
 // a x b; the products of vec::Cross in this order
 inline AudioVec3 Cross(const AudioVec3& a, const AudioVec3& b) {
     return {a.y * b.z - b.y * a.z, a.z * b.x - b.z * a.x, a.x * b.y - b.x * a.y};
@@ -29,21 +27,21 @@ inline AudioVec3 Cross(const AudioVec3& a, const AudioVec3& b) {
 Matrix34 LookBasis(const Owner* owner, const AudioVec3* dir) {  // hot 100000
     AudioVec3 h = {dir->x, 0.0f, dir->z};
     AudioVec3 facing;
-    if (IsFinite(h.x) && IsFinite(h.z) && h.x * h.x + h.y * h.y + h.z * h.z >= kMinLengthSq) {
+    if (IsFinite(h.x) && IsFinite(h.z) && Dot(h, h) >= kMinLengthSq) {
         float32x4_t q = LoadVec4(&h);
         facing = FromVec4(vmulxq_lane_f32(q, Rsqrt2(LengthSq2(q)), 0));
     } else {
         facing = {0.0f, 0.0f, 0.0f};  // cold
     }
     if (!(IsFinite(facing.x) && IsFinite(facing.y) && IsFinite(facing.z) &&
-          facing.x * facing.x + facing.y * facing.y + facing.z * facing.z >= kMinLengthSq)) {
+          Dot(facing, facing) >= kMinLengthSq)) {
         const Matrix34* t = owner->mTransform;  // cold
         AudioVec3 forward = {t->m[0][2], 0.0f, t->m[2][2]};  // cold
         facing = SafeNormalized(&forward);  // cold
     }
-    AudioVec3 side = NormalizedInline(Neg(Cross(AudioVec3{0.0f, 1.0f, 0.0f}, facing)));
-    AudioVec3 x = Neg(side);
-    AudioVec3 up = NormalizedInline(Cross(x, Neg(facing)));
+    AudioVec3 side = NormalizedInline(-Cross(AudioVec3{0.0f, 1.0f, 0.0f}, facing));
+    AudioVec3 x = -side;
+    AudioVec3 up = NormalizedInline(Cross(x, -facing));
     AudioVec3 z = Cross(up, side);
     Matrix34 r;
     r.m[0][0] = x.x;

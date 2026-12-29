@@ -1,3 +1,4 @@
+// Component of type 0xC457047A; what it does is not known.
 // Component destructor (members from the inlined destructors; the rest is unknown). Names are
 // guesses.
 #include "game/Component.h"
@@ -16,4 +17,4 @@ struct ComponentCEAB3C : Component {
 OFFSET_ASSERT(ComponentCEAB3C, object60, 0x60);
 
 // 0x7100CEAB3C
-ComponentCEAB3C::~ComponentCEAB3C() {}  // hot
+ComponentCEAB3C::~ComponentCEAB3C() {}  // inline ~Component warm 10 ~ComponentUnique

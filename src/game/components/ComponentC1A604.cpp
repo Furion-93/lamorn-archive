@@ -1,3 +1,4 @@
+// Component kTypeShock (game/ComponentTypes.h).
 // Component destructor (members from the inlined destructors; the rest is unknown). Names are
 // guesses.
 #include "game/Component.h"
@@ -16,4 +17,4 @@ struct ComponentC1A604 : Component {
 OFFSET_ASSERT(ComponentC1A604, owned90, 0x90);
 
 // 0x7100C1A604
-ComponentC1A604::~ComponentC1A604() {}  // hot
+ComponentC1A604::~ComponentC1A604() {}  // inline ~Callback ~Component warm 10 ~ComponentOwnedRef ~ComponentUnique

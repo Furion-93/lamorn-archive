@@ -66,7 +66,8 @@ void VariableComponent::ResolveVariable(EntityWorld* world) {
         (void)LinkCursor::First(&effects);  // as in the original, without an effect
     for (LinkCursor it = LinkCursor::First(&effects); !it.IsAtEnd(); it.Next()) {
         EffectComponent* component = (EffectComponent*)FindLiveEntity(world, it.mTargets.mHandle);
-        if (!component || component->GetTypeId() != EffectComponent::kType || component->GetEffect() == 0xFFFFFFFF)
+        if (!component || component->GetTypeId() != EffectComponent::kType ||
+            component->GetEffect() == EffectComponent::kNoEffect)
             continue;
         EffectTable* table = EffectTable::Of(world);
         if (!table) {

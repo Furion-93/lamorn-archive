@@ -1,8 +1,9 @@
 // Component 0x0CE6F658: sends a state with four bytes, in the order 2, 3, 0, 1, as its value. The sender has no
 // reference. Whether they are a colour is a guess, as are the names.
+#include "memory/Alloc.h"
 #include "ui/SendStateFrom.h"
+#include "util/Atomic.h"
 
-void* operator new(size_t size, const char* tag, void* heap);  // 0x710001B840
 void SendStateWithArgs(CEntityComponent* self, StateId state, StateContext* ctx, SenderInfo* sender,
                        ConnectionArgs* args);  // 0x71004066E8
 
@@ -51,7 +52,7 @@ void SendStateWithBytes(StateContext* ctx, CEntityComponent* self, StateId state
     value.mFields.mC = bytes[0];
     value.mFields.mD = bytes[1];
     value.mFields.mE = 0;
-    ColorBlock* block = (ColorBlock*)operator new(sizeof(ColorBlock), "NA(0)", nullptr);
+    ColorBlock* block = AllocFor<ColorBlock>();
     block->mRefCount = 1;
     block->mValue.mVtable = gColorValueVtbl;
     block->mVtable = gColorBlockVtbl;
@@ -62,10 +63,10 @@ void SendStateWithBytes(StateContext* ctx, CEntityComponent* self, StateId state
     RefCounted* empty = &gNullResourceDirect;
     asm("" : "+r"(empty));
     empty->AddRef();
-    if (__atomic_sub_fetch(&empty->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    if (DropCount(&empty->mRefCount) <= 0)
         empty->Destroy();
     SendStateWithArgs(self, state, ctx, &sender, (ConnectionArgs*)&args);
-    if (__atomic_sub_fetch(&args.owner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    if (DropCount(&args.owner->mRefCount) <= 0)
         args.owner->Destroy();  // cold
     DestroyValue(&value);
 }

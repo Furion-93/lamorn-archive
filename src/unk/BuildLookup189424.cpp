@@ -7,6 +7,7 @@
 // An empty list gives no object. Names are guesses.
 #include "unk/NodePool.h"
 #include "util/OwnedObject.h"
+#include "util/VirtualSlots.h"
 
 struct Value {
     u32 mWords[4];
@@ -28,11 +29,7 @@ struct Pool : NodePool {
 struct Source;
 struct Buffer;
 
-struct Provider {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
+struct Provider : VirtualSlots<4> {
     virtual Source* GetSource(u32 id);  // +0x20
     virtual void Unk28();
     virtual const Value* FindValue(u32 id);  // +0x30
@@ -97,7 +94,7 @@ namespace {
     ValueNode* node = (ValueNode*)(pool->mBuffer.mData + offset);
     node->mType = type;
     node->mWords = words;
-    node->mNext = 0xFFFF;
+    node->mNext = kNoNextNode;
     node->mFlags = 0;
     node->mVtable = vtable;
     node->mValue = value;
@@ -137,7 +134,7 @@ Result BuildLookup(Items* items) {
     added[1] = 0;
     pool.mLast = 0;
     pool.mCount = 0;
-    *((u8*)&pool + 0xC) = 0;
+    pool.mIsTaken = 0;
     pool.mBuffer.mSize = 0;
     pool.mBuffer.mOnHeap = 0;
     pool.mBuffer.mInlineSize = 0;
@@ -208,7 +205,7 @@ Result BuildLookup(Items* items) {
             PoolNode* cur = node;
             node = (PoolNode*)(nodes + next);
             cur->Destroy();
-        } while (next != 0xFFFF && nodes);
+        } while (next != kNoNextNode && nodes);
     }
     HeapFree(pool.mBuffer.mHeap.mData);
     return result;

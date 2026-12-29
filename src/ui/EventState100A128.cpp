@@ -4,6 +4,7 @@
 // ([[gnu::cold]]). M: the early return sits at the end; a harness (3000 events, every instruction)
 // found no difference; equiv --real with tools/synth/SendStateOfEvent.py: REAL-EQUAL, 100 % / 100 %
 // (a swapped state is caught). Names are guesses.
+#include "game/ComponentState.h"
 #include "ui/Component.h"
 
 extern const u32 kStatesOfEvent0[] __asm__("g_71013D1CD0");  // by index
@@ -29,7 +30,7 @@ void SendStateOfEvent(EventComponent* self, u32 event, u32 index) __asm__("fn_71
 
 // 0x710100A128
 [[gnu::cold]] void SendStateOfEvent(EventComponent* self, u32 event, u32 index) {
-    if ((self->mFlags & 0xF8) != 0xD8)  // cold
+    if (!IsActiveState(self->mFlags))  // cold
         return;  // cold
     const u32* state;  // cold
     switch (event) {  // cold

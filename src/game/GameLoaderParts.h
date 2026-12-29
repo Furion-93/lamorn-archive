@@ -3,6 +3,7 @@
 #include "game/GameLoader.h"
 #include "res/TypeRegistry.h"
 #include "save/SaveFileTask.h"
+#include "util/VirtualSlots.h"
 
 static inline Event MakeMessage(GameMessage id) {
     return Event(kMessageKind, id, ResHandle());
@@ -70,16 +71,8 @@ static inline bool IsMovie(const u64* asset) {
 }
 
 // where assets come from
-class AssetSource {
+class AssetSource : public VirtualSlots<8> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
     virtual bool Update();  // +0x40, true when nothing is left to load
 };
 struct AssetSourceEntry {

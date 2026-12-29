@@ -5,12 +5,13 @@
 // / 100 %. The words of the query are read only by the stubbed iterators, check.py shows the same kinds and filter.
 #include "game/ComponentTypes.h"
 #include "game/EntityLookup.h"
+#include "math/MinMax.h"
+#include "math/Numbers.h"
 #include "ui/FloatValueComponent.h"
 #include "ui/LinkIterator.h"
 
 static constexpr u32 kLinkResult = 0x3308E76E;
 static constexpr u32 kLinkOperand = 0xF2833AA4;
-static constexpr f32 kMaxFloat = 3.4028235e38f;
 
 struct NumberProps {
     enum Source : s32 { kLinked, kTwoComponents };
@@ -45,13 +46,6 @@ struct NumberComponent : CEntityComponent {
     u32 mSecond;  // 0x4C
 };
 OFFSET_ASSERT(NumberComponent, mFirst, 0x48);
-
-static inline f32 Min(f32 a, f32 b) {
-    return a - b >= 0.0f ? b : a;
-}
-static inline f32 Max(f32 a, f32 b) {
-    return a - b >= 0.0f ? a : b;
-}
 
 static inline f32 GetNumberOrZero(EntityWorld* world, u32 handle) {
     if (handle == kNullHandle)

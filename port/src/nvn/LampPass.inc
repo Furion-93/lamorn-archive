@@ -48,7 +48,9 @@ void main() {
             vec3 along = Nearer(Place(pos + vec2(0.0, texel.y)) - here, here - Place(pos - vec2(0.0, texel.y))), n = cross(across, along);
             n /= max(length(n), 1e-9);
             n *= dot(n, dir) > 0.0 ? -1.0 : 1.0;
-            float falls = pow(max(dot(n, -v / max(away, 0.01)), 0.0), 0.35);  // the ground is lit at a low angle: rough sand throws much of it back
+            // the ground is lit at a low angle: rough sand throws much of it back. It ends softly behind the angle where none would come: n is that of a whole
+            // triangle of the land, and those a little turned away were black among lit ones
+            float faces = dot(n, -v / max(away, 0.01)), falls = pow(0.5 * (faces + sqrt(faces * faces + 0.02)), 0.35) * smoothstep(-0.6, -0.1, faces);
             vec3 day = 1.0 / max(vec3(lightR, lightG, lightB), vec3(0.07));
             c *= 1.0 + strength * cone * falls * 1.5 / (1.0 + away * away / 3600.0) * day * vec3(1.0, 0.88, 0.70);
         }

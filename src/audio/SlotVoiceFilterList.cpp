@@ -1,14 +1,10 @@
 // The filter list of a voice's mix (16 inline filters, then the heap). Names are guesses.
 #include "audio/SlotVoice.h"
+#include "audio/VoiceFilter.h"
+#include "memory/Alloc.h"
 #include "util/HeapArray.h"
 #include "util/String.h"
 
-void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
-
-struct VoiceFilter {
-    MixerFilter mFilter;
-    s32 mSource;
-};
 using VoiceFilters = SlotSmallVector<VoiceFilter, 16>;
 
 [[gnu::noinline]] void ReserveVoiceFilterHeap(void* heap, s64 capacity);               // 0x7100DD5374
@@ -23,17 +19,29 @@ static inline VoiceFilter* Grow(HeapArray<VoiceFilter>* heap) {
 }
 
 // 0x7100DD5374
-void ReserveVoiceFilterHeap(void* heapArg, s64 capacity) {
+void ReserveVoiceFilterHeap(void* heapArg, s64 capacity) {  // hot 100
+    using T = VoiceFilter;
     HeapArray<VoiceFilter>* heap = (HeapArray<VoiceFilter>*)heapArg;
-    if ((u64)(s64)heap->mCapacity >= (u64)capacity)
+    if ((u64)capacity <= (u64)(s64)heap->mCapacity)
         return;
-    u64 size = (u64)capacity * sizeof(VoiceFilter);
-    VoiceFilter* data = size ? (VoiceFilter*)new ("NA(0)", nullptr) u8[size] : nullptr;
-    VoiceFilter* dst = data;
-#pragma nounroll
-    for (VoiceFilter *it = heap->mData, *end = it + heap->mCount; it != end; it++, dst++)
-        *dst = *it;
-    Free(heap->mData);
+    u64 bytes = (u64)capacity * sizeof(T);
+    T* data;
+    if (!bytes)
+        data = nullptr;
+    else
+        data = (T*)HeapAllocArray(bytes);
+    T* old = heap->mData;
+    if (heap->mCount != 0) {
+        T* src = old;
+        T* dst = data;
+        T* end = src + heap->mCount;
+#pragma clang loop unroll(disable)
+        for (; src != end; ++src, ++dst) {  // count 10
+            *dst = *src;  // count 10
+        }  // count 10
+        old = heap->mData;
+    }
+    Free(old);
     heap->mData = data;
     heap->mCapacity = capacity;
 }
@@ -46,7 +54,7 @@ void PushVoiceFilterHeap(void* heap, const VoiceFilter* filter) {
 // 0x7100DD5418
 void PushEmptyVoiceFilterHeap(void* heap) {
     VoiceFilter* f = Grow((HeapArray<VoiceFilter>*)heap);
-    f->mFilter.mType = 0xFFFFFFFF;
+    f->mFilter.mType = MixerFilter::kNoFilter;
     f->mFilter.mFrequency = 0.0f;
     f->mFilter.mQ = 0.0f;
     f->mFilter.mGain = 0.0f;

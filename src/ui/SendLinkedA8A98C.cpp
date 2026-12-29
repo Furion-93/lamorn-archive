@@ -1,15 +1,12 @@
 // build-flags: -fno-builtin-memcpy
-// Sends a state in the name of the component's entity and passes it on to its partner, a component of type 0xC5CE49CA.
+// Sends a state in the name of the component's entity and passes it on to its partner, a component of type kTypeEye.
 // Names are guesses.
 #include "ui/SendStateFrom.h"
 
 struct EntityWorld;
 struct WorldObject;
 WorldObject* FindPartner(EntityWorld* world, u32 handle) __asm__(
-    "_Z18FindEntityC5CE49CAP11ObjectTablej");  // 0x71001B3C10, a component 0xC5CE49CA
-
-void SendStateFrom(CEntityComponent* self, StateId state, StateContext* ctx,
-                   SenderInfo* sender);  // 0x710050B0E0
+    "_Z18FindEntityC5CE49CAP11ObjectTablej");  // 0x71001B3C10, a component kTypeEye
 
 // 0x7100A8AA18
 void TellPartnerFirst(WorldObject* partner, StateContext* ctx) __asm__("Fn_7100A8AA18");

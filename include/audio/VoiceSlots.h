@@ -28,7 +28,7 @@ template <bool kInline>
         case VoiceSlot::Playing:
             if (nn::audio::IsVoiceDroppedFlagOn(voice))
                 OnVoiceDropped(i);
-            else if (slot->mSound == 0xFFFFFFFF)
+            else if (slot->mSound == Sound::kNoSound)
                 STOP_VOICE_SLOT(i);
             else
                 slot->mState = VoiceSlot::Running;
@@ -38,14 +38,14 @@ template <bool kInline>
                 OnVoiceDropped(i);
                 break;
             }
-            if (slot->mSound == 0xFFFFFFFF) {
+            if (slot->mSound == Sound::kNoSound) {
                 STOP_VOICE_SLOT(i);
                 break;
             }
             if (nn::audio::GetVoicePlayState(voice) == nn::audio::VoiceType::PlayState_Stopped) {
                 if (Sound* sound = SoundOf(slot)) {
                     STOP_SOUND(sound);
-                    slot->mSound = 0xFFFFFFFF;
+                    slot->mSound = Sound::kNoSound;
                 }
                 break;
             }
@@ -73,14 +73,14 @@ template <bool kInline>
                         STOP_SOUND(sound);
                     }
                 }
-                slot->mSound = 0xFFFFFFFF;
+                slot->mSound = Sound::kNoSound;
             }
             break;
         }
         case VoiceSlot::Paused:
             if (nn::audio::IsVoiceDroppedFlagOn(voice)) {
                 OnVoiceDropped(i);
-            } else if (slot->mSound == 0xFFFFFFFF) {
+            } else if (slot->mSound == Sound::kNoSound) {
                 STOP_VOICE_SLOT(i);
             } else if (!(slot->mFlags & VoiceSlot::kPauseWhenStarved)) {
                 nn::audio::SetVoicePlayState(voice, nn::audio::VoiceType::PlayState_Started);

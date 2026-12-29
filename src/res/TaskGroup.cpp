@@ -1,5 +1,7 @@
 // TaskGroup: waiting for the tracked tasks and submitting the group's job (see res/TaskGroup.h).
 #include "res/TaskGroup.h"
+#include "util/Atomic.h"
+#include "util/PlacementNew.h"
 
 // 0x71007C8C2C
 bool TaskGroup::Wait(u32 mask) {
@@ -25,7 +27,7 @@ bool TaskGroup::Wait(u32 mask) {
     }
     ScheduledJob* job = Job();
     job->mLock.Lock();
-    if (job->mHeaps.mCount != 0 && !(__atomic_load_n(&job->mSubmitted, __ATOMIC_ACQUIRE) & 1))
+    if (job->mHeaps.mCount != 0 && !(LoadAcquire(&job->mSubmitted) & 1))
         job->Submit();
     job->mLock.Unlock();
     return done;
@@ -35,7 +37,6 @@ bool TaskGroup::Wait(u32 mask) {
 TaskGroup::~TaskGroup() {
     Job()->WaitDone();  // inline WaitDone
 }
-
 
 // 0x7100375F58: the task and every task that waits for it drop their jobs
 void TaskGroup::UpdateWaitingTask(TrackedTask* task) {
@@ -47,10 +48,6 @@ void TaskGroup::UpdateWaitingTask(TrackedTask* task) {
         task->mJob.mValue = TrackedTaskJob();
         task->mActive = true;
     }
-}
-
-inline void* operator new(size_t, void* ptr) noexcept {
-    return ptr;
 }
 
 // 0x71007C8F98

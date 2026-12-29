@@ -1,8 +1,8 @@
 // Destroys an array of 32-byte entries holding shared buffers (count at +0x8 of each buffer; the
 // last release frees it), then frees the storage unless it is the inline one. Names are guesses.
+#include "memory/Alloc.h"
 #include "types.h"
-
-void Free(void* ptr);  // 0x7100002A38
+#include "util/Atomic.h"
 
 struct Buf {
     u64 _00;
@@ -31,7 +31,7 @@ void Array::Destroy() {
 #pragma clang loop unroll(disable)
         for (Entry* end = e + n; e != end; ++e) {
             if (Buf* b = e->mBuf) {
-                if (__atomic_sub_fetch(&b->mRefs, 1, __ATOMIC_SEQ_CST) == 0)  // count 100
+                if (DropCount(&b->mRefs) == 0)  // count 100
                     Free(e->mBuf);  // count 100
             }
         }

@@ -3,9 +3,9 @@
 
 AllocSize MeasureElement(CInputStream& in) __asm__("Fn_7100C9F488");  // 0x7100C9F488
 
-AllocSize MeasureList6C5A40(AllocSize* total, CInputStream& in);
+AllocSize MeasureList(AllocSize* total, CInputStream& in) __asm__("_Z17MeasureList6C5A40P9AllocSizeR12CInputStream");
 
 // 0x71006C5A40
-AllocSize MeasureList6C5A40(AllocSize* total, CInputStream& in) {  // hot
-    return MeasureList<MeasureElement, 0x8, 4>(total, in);
+AllocSize MeasureList(AllocSize* total, CInputStream& in) {  // hot 1000000
+    return MeasureRareList<MeasureElement, 0x8, 4>(total, in);  // inline MeasureRareList
 }

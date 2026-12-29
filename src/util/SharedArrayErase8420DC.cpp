@@ -3,6 +3,7 @@
 // and released again), the count becomes the new end. Returns first. Names are guesses.
 // Status M: equiv EQUAL (100 %); clang keeps the null object's count address (+8) in a register of its
 // own, the original adds 8 in the loop.
+#include "util/Atomic.h"
 #include "util/RefCounted.h"
 #include "util/RefPairs.h"
 
@@ -23,7 +24,7 @@ SharedRef* EraseShared(SharedArray* a, SharedRef* first, SharedRef* last) {
         return first;
 #pragma nounroll
     for (SharedRef* it = first; it != last; ++it) {
-        if (__atomic_sub_fetch(&it->mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&it->mOwner->mRefCount) <= 0)
             it->mOwner->Destroy();  // cold
     }
     SharedRef* items = a->mItems;
@@ -36,7 +37,7 @@ SharedRef* EraseShared(SharedArray* a, SharedRef* first, SharedRef* last) {
         src->mPtr = nullptr;
         src->mOwner = &gNullResource;
         src->mOwner->AddRef();
-        if (__atomic_sub_fetch(&src->mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&src->mOwner->mRefCount) <= 0)
             src->mOwner->Destroy();  // cold
     }
     a->mCount = index;

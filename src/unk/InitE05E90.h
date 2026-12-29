@@ -1,5 +1,5 @@
 #pragma once
-// Shared by InitE05E90.cpp and InitE05C54.cpp. Names are guesses.
+// How a body of the physics is made; shared by InitE05E90.cpp and InitE05C54.cpp. Names are guesses.
 #include "types.h"
 #include "util/RefCounted.h"
 
@@ -44,29 +44,28 @@ struct Handle {
     TRef<RefCounted> mControl;  // 0x08
 };
 
-struct ObjE051D0;
+struct MotionState;  // see physics/Physics.h
 extern const Vec3 kZero __asm__("g_71013BFA7C");  // 0x71013BFA7C
-extern const f32 kBlend __asm__("g_71013BE734");         // 0x71013BE734, 0.8
+extern const f32 kFriction __asm__("g_71013BE734");  // 0x71013BE734, 0.8
 
-void InitE051D0(ObjE051D0* self, const Vec3* startPos, const Quat* startRot,
-                const Vec3* endPos, const Quat* endRot, const Vec3* a5,
-                const Vec3* a6, const Vec3* a7, const Vec3* a8, const Vec3* a9,
-                const Vec3* a10, const Vec3* a11, const Vec3* a12,
-                const Vec3* a13, const Vec3* a14, const Vec3* a15, void* a16,
-                void* a17, const Vec3* a18, u32 a19, u32 a20, u32 a21, void* a22,
-                Handle handle, void* a24, void* a25, void* a26, void* a27, void* a28, f32 f0,
-                f32 f1, f32 f2, f32 f3)
+// The numbers are offsets in the state; the eleven vectors from lastVelocity on lie one behind the other from +0x068.
+void InitMotionState(MotionState* self, const Vec3* pos, const Quat* rot, const Vec3* lastPos, const Quat* lastRot,
+                     const Vec3* lastVelocity, const Vec3* velocity, const Vec3* spin, const Vec3* unk08C,
+                     const Vec3* unk098, const Vec3* push, const Vec3* turn, const Vec3* velocityA, const Vec3* unk0C8,
+                     const Vec3* velocityB, const Vec3* unk0E0, void* unk0EC, void* unk0F8, const Vec3* unk12C,
+                     u32 isGround, u32 isGrounded, u32 isActive, void* surface, Handle shape, void* mover, void* unk178,
+                     void* collidesWith, void* bodyGroups, void* filter, f32 mass, f32 unk104, f32 unk108, f32 friction)
     __asm__("_Z10InitE051D0P9ObjE051D0PhS1_S1_S1_S1_S1_S1_S1_S1_S1_S1_S1_S1_S1_S1_S1_S1_S1_"
             "jjjS1_S1_S1_S1_S1_S1_S1_ffff");
 
-struct ObjE05E90 {
-    s32 mId;      // 0x00
-    u32 mUnk04;   // 0x04
+struct BodyStart {
+    s32 mHandle;  // 0x00
+    u32 mEntity;  // 0x04, handle
     u32 mUnk08;   // 0x08
     u32 mUnk0C;   // 0x0C
-    u8 mBody[1];  // 0x10, ObjE051D0
+    u8 mNow[1];   // 0x10, MotionState
 };
 
-void InitE05E90(ObjE05E90* self, const Handle& handle, void* a2, u32 a3, void* a4, void* a5,
-                void* a6, void* a7, void* a8, void* a9, void* a10, const Matrix34& mtx,
-                const u32* a12, const u32* a13, u32 a14, f32 f0) __asm__("fn_7100E05E90");
+void InitBodyState(BodyStart* self, const Handle& shape, void* surface, u32 unk00C, void* mover, void* unk178,
+                   void* collidesWith, void* bodyGroups, void* filter, void* unk0F8, void* unk0EC, const Matrix34& mtx,
+                   const u32* entity, const u32* unk008, u32 isActive, f32 mass) __asm__("fn_7100E05E90");

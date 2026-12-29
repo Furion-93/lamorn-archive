@@ -2,7 +2,7 @@
 #include "types.h"
 #include "util/RawMemory.h"
 
-u64 Fn_7100F020E0(void*) __asm__("Fn_7100F020E0");
+u32 Fn_7100F020E0(void*) __asm__("Fn_7100F020E0");
 u32 Fn_7100FE5DD8(void*, u64) __asm__("Fn_7100FE5DD8");
 void Fn_7101030710(void*, u64, u64, void*) __asm__("Fn_7101030710");
 u64 SendColor1030BD0(u64, void*, u64,
@@ -20,41 +20,48 @@ struct ObjFE5968 {
 void InitFE5968(ObjFE5968* self, u64 a1, u8* a2);
 
 // 0x7100FE5968
-void InitFE5968(ObjFE5968* self, u64 a1, u8* a2) {
+[[gnu::cold]] void InitFE5968(ObjFE5968* self, u64 a1, u8* a2) {
     alignas(16) u8 loc10[0x10];
-    alignas(4) u8 locC[4];
-    u64 r0 = Fn_7100F020E0(a2);
-    At<u32>(self, 0x51) = (u32)r0;
-    u32 v0 = At<u32>(a2, 0x4);
-    u64 v1 = self->mUnk30;
-    self->mUnk58 = v0;
-    u64 v2 = (u64)(s32)At<u32>(v1, 0x38);
-    if ((u32)v2 == 0) {
-        u32 v3 = self->mUnk18;
-        u64 t2 = (u64)((u64)(((u32)r0 >> 8) & 0xFF00u) | ((u64)v0 << 32));
-        At<u64>(loc10, 0) = t2;
-        At<u64>(loc10, 0x8) = (u64)((u32)__builtin_bswap32((u32)r0));
-        Fn_7101030710((u8*)self + 0x38, a1, (u64)v3, loc10);
-        SendColor1030BD0(a1, self, 0x6440C6B8, (u8*)self + 0x51);
-    } else {
-        u64 l0 = At<u64>(v1, 0x40);
-        u64 l1 = v2 << 3;
+    alignas(4) u8 locC[0x4];
+    u32 constant = 0x6440C6B8;
+    u32 made = Fn_7100F020E0(a2);
+    u8* inner = (u8*)self + 81;
+    At<u32>(inner, 0) = made;
+    u32 value4 = At<u32>(a2, 4);
+    u64 value21 = At<u64>(inner, -0x21);
+    At<u32>(inner, 7) = value4;
+    u64 value38 = (s64)(s32)At<u32>(value21, 0x38);
+    if ((u32)value38 != 0) {
+        u64 index = At<u64>(value21, 0x40);
+        u8* at38 = (u8*)self + 0x38;
+        u64 left = value38 << 3;
+        asm volatile("" : "+r"(left));
         for (;;) {
-            u32 r3 = Fn_7100FE5DD8(self, l0);
-            u32 v5 = self->mUnk58;
-            At<u32>(locC, 0) = r3;
-            u32 v6 = self->mUnk18;
-            u64 t7 = (u64)((u64)((r3 >> 8) & 0xFF00u) | ((u64)v5 << 32));
-            At<u64>(loc10, 0) = t7;
-            At<u64>(loc10, 0x8) = (u64)((u32)__builtin_bswap32(r3));
-            Fn_7101030710((u8*)self + 0x38, a1, (u64)v6, loc10);
-            SendColor1030BD0(a1, self, 0x6440C6B8, locC);
-            u64 t9 = l1 - 8;
-            if (l1 == 8) {
+            u32 made2 = Fn_7100FE5DD8(self, index);
+            u32 made3 = made2 >> 8;
+            At<u32>(locC, 0) = made2;
+            u64 bits = (u64)(made3 & 0xFF00) | ((u64)self->mUnk58 << 32);
+            u32 made4 = __builtin_bswap32(made2);
+            At<u64>(loc10, 0) = bits;
+            At<u64>(loc10, 8) = made4;
+            Fn_7101030710(at38, a1, self->mUnk18, loc10);
+            SendColor1030BD0(a1, self, constant, locC);
+            index = index + 8;
+            u64 copy = left;
+            left = left - 8;
+            if (copy == 8) {
                 break;
             }
-            l0 = (u64)l0 + 0x8;
-            l1 = t9;
         }
+    } else {
+        u32 field18 = self->mUnk18;
+        u32 made5 = made >> 8;
+        u8* at382 = (u8*)self + 0x38;
+        u64 bits2 = (u64)(made5 & 0xFF00) | ((u64)value4 << 32);
+        u32 made6 = __builtin_bswap32(made);
+        At<u64>(loc10, 0) = bits2;
+        At<u64>(loc10, 8) = made6;
+        Fn_7101030710(at382, a1, field18, loc10);
+        SendColor1030BD0(a1, self, constant, inner);
     }
 }

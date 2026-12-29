@@ -1,9 +1,8 @@
 // Reserve of an arena-backed array of maybe-owned SharedArrays pointers ({owned flag, object}): the
 // elements are moved over (the old ones lose ownership) and the old ones released. Names are guesses.
+#include "memory/Alloc.h"
 #include "shapes/ArenaNew.h"
 #include "util/Opaque.h"
-
-void Free(void* ptr);  // 0x7100002A38
 
 struct SharedArrays;
 
@@ -46,7 +45,7 @@ void ReserveArenaMaybeOwned(ArenaMaybeOwnedArray* a, u64 count)
         }
     }
     if (!data)
-        data = (E*)operator new[](bytes, "NA(0)", nullptr);
+        data = (E*)HeapAllocArray(bytes);
     E* src = a->mData;
     if (a->mCount != 0) {
         E* dst = data;  // cold
@@ -88,8 +87,6 @@ struct ArenaPodArray32 {
 void ReserveArenaPod32_205340(ArenaPodArray32* a, u64 count)
     __asm__("_Z24ReserveArenaPod32_205340P22ArenaPodArray32_205340m");  // 0x7100205340
 
-// m: mArenaBuf read through x0, add operands swapped, lsl/mov swapped before the copy loop
-// u32 items, the old buffer goes to the heap that owns it; arena use is the common path
 // 0x7100205340
 [[gnu::cold]] void ReserveArenaPod32_205340(ArenaPodArray32* a, u64 count) {  // hot
     if ((u64)(s64)a->mCapacity >= count)
@@ -103,11 +100,11 @@ void ReserveArenaPod32_205340(ArenaPodArray32* a, u64 count)
         arena->used = (uintptr_t)((u8*)data + bytes) + (arena->used - (uintptr_t)cur);
         a->mArenaBuf = data;
     } else {
-        data = (u32*)operator new[](bytes, "NA(0)", nullptr);  // cold
+        data = (u32*)HeapAllocArray(bytes);  // cold
     }
     u32* src = a->mData;
     if (a->mCount != 0) {
-        s64 left = Opaque(a->mCount * (s64)4);  // warm 2
+        s64 left = (a->mCount * 4);  // count 10
         u32* dst = data;  // warm 2
 #pragma nounroll
         do {  // warm 2
@@ -115,13 +112,13 @@ void ReserveArenaPod32_205340(ArenaPodArray32* a, u64 count)
         } while ((left -= 4) != 0);  // warm 2
         src = a->mData;  // warm 2
     }
+        Allocator* owner = gHeapRegions.owners[((uintptr_t)src - gHeapRegions.base) >> 20];
     if (a->mArenaBuf == src) {
-        a->mArenaBuf = a;
+        a->mArenaBuf = a;  // count 30000
     } else if (src) {  // warm 3
-        Allocator* owner = gHeapRegions.owners[((uintptr_t)src - gHeapRegions.base) >> 20];  // warm 3
         owner = owner ? owner : gDefaultAllocator;  // warm 3
-        if (owner)  // warm 3
-            owner->Free(src);  // warm 3
+        if (owner)
+            owner->Free(src);
     }
     a->mData = data;
     a->mCapacity = count;
@@ -144,7 +141,7 @@ void ReserveArenaPod32_205214(ArenaPodArray32* a, u64 count)
         arena->used = (uintptr_t)((u8*)data + bytes) + (arena->used - (uintptr_t)cur);
         a->mArenaBuf = data;
     } else if (bytes != 0) {  // cold
-        data = (u32*)operator new[](bytes, "NA(0)", nullptr);  // cold
+        data = (u32*)HeapAllocArray(bytes);  // cold
     } else {
         data = nullptr;  // cold
     }
@@ -199,7 +196,7 @@ void ReserveArenaPairs(ArenaPairArray* a, u64 count)
         arena->used = (uintptr_t)((u8*)data + bytes) + (arena->used - (uintptr_t)cur);
         a->mArenaBuf = data;
     } else if (bytes != 0) {  // warm 3
-        data = (Pair16*)operator new[](bytes, "NA(0)", nullptr);  // warm 3
+        data = (Pair16*)HeapAllocArray(bytes);  // warm 3
     } else {
         data = nullptr;  // cold
     }

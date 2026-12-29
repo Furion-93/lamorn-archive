@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
 u64 GetWhole(u64) __asm__("Fn_71004C1420");
 f32 Fn_710056B8E8(u64, void*) __asm__("Fn_710056B8E8");
@@ -21,85 +22,54 @@ struct ObjF3313C {
     u32 mUnk8C;  // 0x8C
 };
 
-u64 Fn_7100F3313C(ObjF3313C* self, u8* a1) __asm__("Fn_7100F3313C");
+void Fn_7100F3313C(ObjF3313C* self, u8* a1) __asm__("Fn_7100F3313C");
 
 // 0x7100F3313C
-u64 Fn_7100F3313C(ObjF3313C* self, u8* a1) {
-    u32 v0 = self->mUnk8C;
-    if ((u32)(v0 + 1) == 0) {
-        return (u64)self;
+[[gnu::cold]] void Fn_7100F3313C(ObjF3313C* self, u8* a1) {
+    u64 value;
+    u32 whole = 0;
+    u32 field8C = self->mUnk8C;
+    if (field8C == -1) {
+        return;
     }
-    u32 v1 = self->mUnk80;
-    u32 v2 = self->mUnk84;
-    u64 m7;
-    void* m8;
-    if (v0 == 2) {
-        u64 r0 = FindAliveEntity31DF70((u8*)a1 + 0x38, (u64)self->mUnk88);
-        u64 r1 = Fn_7100A1B804(r0);
-        u64 m0;
-        if (r1 == 0) {
-            m0 = r1;
-        } else {
-            u64 r2 = Fn_710076D780(r1);
-            self->mUnk80 = (u32)r2;
-            u64 r3 = GetWhole(r1);
-            m0 = r3;
-        }
-        m7 = m0;
-        m8 = a1;
-    } else {
-        u64 m5;
-        void* m6;
-        if (v0 == 1) {
-            u64 r4 = FindAliveEntity31DF70((u8*)a1 + 0x38, (u64)self->mUnk88);
-            u64 r5 = CastEntity678DB8(r4);
-            u64 m1;
-            if (r5 == 0) {
-                m1 = r5;
-            } else {
-                u64 r6 = Fn_7100FDB054(r5);
-                self->mUnk80 = (u32)r6;
-                u64 r7 = Fn_7100FDB17C(r5, a1);
-                m1 = r7;
-            }
-            m5 = m1;
-            m6 = a1;
-        } else {
-            u64 m3;
-            void* m4;
-            if (v0 != 0) {
-                m3 = 0;
-                m4 = a1;
-            } else {
-                u64 r8 = FindAliveEntity31DF70((u8*)a1 + 0x38, (u64)self->mUnk88);
-                u64 r9 = CastEntity56B8F8(r8);
-                u64 m2;
-                if (r9 == 0) {
-                    m2 = r9;
-                } else {
-                    f32 r10 = Fn_710065A43C(r9, a1);
-                    u32 t0 = r10 != r10 ? 0 : r10 <= -0x1p31 ? (s32)(-0x7FFFFFFF - 1) : r10 >= 0x1p31 ? (s32)0x7FFFFFFF : (s32)r10;
-                    self->mUnk80 = t0;
-                    f32 r11 = Fn_710056B8E8(r9, a1);
-                    u32 t1 = r11 != r11 ? 0 : r11 <= -0x1p31 ? (s32)(-0x7FFFFFFF - 1) : r11 >= 0x1p31 ? (s32)0x7FFFFFFF : (s32)r11;
-                    m2 = (u64)t1;
+    u32 field80 = self->mUnk80;
+    u32 field84 = self->mUnk84;
+    if (field8C != 2) {
+        if (field8C != 1) {
+            if (field8C == 0) {
+                u64 found = FindAliveEntity31DF70(a1 + 0x38, self->mUnk88);
+                value = CastEntity56B8F8(found);
+                if (value != 0) {
+                    f32 made = Fn_710065A43C(value, a1);
+                    u32 made2 = (u32)(s32)made;
+                    self->mUnk80 = made2;
+                    f32 made3 = Fn_710056B8E8(value, a1);
+                    whole = (u32)(s32)made3;
                 }
-                m3 = m2;
-                m4 = a1;
+            } else {
+                whole = 0;
             }
-            m5 = m3;
-            m6 = m4;
+        } else {
+            u64 found2 = FindAliveEntity31DF70(a1 + 0x38, self->mUnk88);
+            value = CastEntity678DB8(found2);
+            if (value != 0) {
+                u64 made4 = Fn_7100FDB054(value);
+                self->mUnk80 = (u32)made4;
+                whole = (u32)Fn_7100FDB17C(value, a1);
+            }
         }
-        m7 = m5;
-        m8 = m6;
+    } else {
+        u64 found3 = FindAliveEntity31DF70(a1 + 0x38, self->mUnk88);
+        value = Fn_7100A1B804(found3);
+        if (value != 0) {
+            u64 made5 = Fn_710076D780(value);
+            self->mUnk80 = (u32)made5;
+            whole = (u32)GetWhole(value);
+        }
     }
-    u32 v6 = self->mUnk80;
-    self->mUnk84 = (u32)m7;
-    if (v1 != v6) {
-        return CEntityComponent_SendState(self, 0x67C518E, m8);
+    self->mUnk84 = whole;
+    if (field80 == self->mUnk80 && field84 == whole) {
+        return;
     }
-    if (v2 != (u32)m7) {
-        return CEntityComponent_SendState(self, 0x67C518E, m8);
-    }
-    return m7;
+    CEntityComponent_SendState(self, 0x67C518E, a1);
 }

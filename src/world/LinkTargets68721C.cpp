@@ -2,26 +2,24 @@
 // live one of type kTypeHealth, else the one its parameters name) gets a new shared callback object
 // (+0x680, the entity's +0x80 points at it); without one the missing link is reported (Fn_71006878C0).
 // Then the target list (+0x690) follows the linked target of state 0x8F04C951: created on demand and
-// switched on (kind 0xD8 entities also apply it once more), or switched off when there is none; the
+// switched on (active entities also apply it once more), or switched off when there is none; the
 // list gets the current blend. Names are guesses.
 // Status M: equiv no difference at 74 % / 73 % (201 inputs); a broken spin count and a negated blend are
 // caught (--no-step-in). Block layout of the spin locks differs.
+#include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
+#include "memory/Alloc.h"
+#include "util/Atomic.h"
 #include "util/Bytes.h"
+#include "util/SpinLock.h"
+#include "util/SpinWait.h"
 #include "world/FirstLinked.h"
 
-struct FrameTiming;
-void WaitForLock(FrameTiming* timing);                         // 0x7100057E44
-void SpinPause(FrameTiming* timing) __asm__("fn_7100614DD4");  // 0x7100614DD4
-void YieldSpin(FrameTiming* timing) __asm__("Fn_7100614DDC");  // 0x7100614DDC
+// names of links
+static constexpr u32 kLinkHealth = 0x2D514AD0;
+static constexpr u32 kLinkTarget = 0x8F04C951;
 
-void* operator new(size_t size, const char* tag, void* heap);
 extern const char kHeapTag[] __asm__("g_71013B3A56");  // "NA(0)"
-
-struct SpinLock {
-    s32 mSpinCount;  // 0x00
-    s32 mLock;       // 0x04
-};
 
 inline void Lock(SpinLock* lock) {
     for (s32 i = 0;; i++) {
@@ -44,7 +42,7 @@ inline void Lock(SpinLock* lock) {
 }
 
 [[gnu::always_inline]] inline void Unlock(SpinLock* lock) {
-    __atomic_store_n(&lock->mLock, 0, __ATOMIC_RELEASE);
+    StoreRelease(&lock->mLock, 0);
 }
 
 // the control block of a shared object
@@ -143,12 +141,18 @@ struct Self : LinkEntityFL {
     Targets* mTargets;  // 0x690
 };
 
+// the linked health component as it is used here
+struct CallbackUser {
+    u8 _00[0x80];
+    void* mCallback;  // 0x80
+};
+
 void LinkTargets(Self* self, EntityWorld* world) __asm__("fn_710068721C");
 
 // 0x710068721C
 void LinkTargets(Self* self, EntityWorld* world) {
     ((GuidRefOwner*)self)->ResolveHandles((GuidIdWorld*)world);
-    LinkEntityFL* linked = FindFirstLinked(self, world, 0x2D514AD0, kTypeHealth, kTypeHealth);
+    LinkEntityFL* linked = FindFirstLinked(self, world, kLinkHealth, kTypeHealth, kTypeHealth);
     if (!linked)
         linked = FindEntity(*self->mParams, world);
     if (!linked) {
@@ -187,9 +191,9 @@ void LinkTargets(Self* self, EntityWorld* world) {
             Unlock(&c->mLock);
         else
             delete c;
-        *(void**)((u8*)linked + 0x80) = self->mCallback.mObject;
+        ((CallbackUser*)linked)->mCallback = self->mCallback.mObject;
     }
-    s32 target = FindLinkedTarget((CEntityComponent*)self, (World0A6F8C*)world->mObjectTable, 0x8F04C951);
+    s32 target = FindLinkedTarget((CEntityComponent*)self, (World0A6F8C*)world->mObjectTable, kLinkTarget);
     if (target == -1) {
         if (!self->mTargets)
             return;
@@ -209,8 +213,8 @@ void LinkTargets(Self* self, EntityWorld* world) {
             ResetBufferOwnerC8(&fresh);
         }
         PrepareTargets(self->mTargets);
-        FillTargets(self->mTargets, world, self, 0x8F04C951);
-        if ((self->mFlags & 0xF8) == 0xD8) {
+        FillTargets(self->mTargets, world, self, kLinkTarget);
+        if (IsActiveState(self->mFlags)) {
             ((ActiveList*)self->mTargets)->SetActive((ActiveWorld43F518*)world, self, true);
             StartTargets(self->mTargets, world, self);
             Targets* t = self->mTargets;

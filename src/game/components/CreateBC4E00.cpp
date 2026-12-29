@@ -1,4 +1,4 @@
-// The OptionSetting component (type a190eaa2): reads and writes a setting of the game for a menu. Names are
+// The OptionSetting component (kTypeOption): reads and writes a setting of the game for a menu. Names are
 // guesses.
 #include "game/ComponentParts.h"
 

@@ -6,6 +6,7 @@
 #include "game/EntityWorld.h"
 #include "math/Transform.h"
 #include "ui/Component.h"
+#include "util/VirtualSlots.h"
 
 namespace map {
 
@@ -94,11 +95,7 @@ struct Asset {
     bool mIsWanted;  // 0x18
 };
 
-struct Mesh {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
-    virtual void V18();
+struct Mesh : VirtualSlots<4> {
     virtual s32 GetTriangleCount();  // +0x20
     u8 _08[0x28];
     const f32* mBox;  // 0x30

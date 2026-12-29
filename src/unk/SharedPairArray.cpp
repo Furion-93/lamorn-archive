@@ -1,9 +1,9 @@
 // Destructor of an array of {object, shared control} pairs: drop one reference per element (the
 // control's slot 1 runs when the count reaches zero), then free the buffer. 10 identical copies.
 // Names are guesses.
+#include "memory/Alloc.h"
 #include "types.h"
-
-void Free(void* ptr);  // 0x7100002A38
+#include "util/Atomic.h"
 
 struct SharedPairControl {
     virtual void Unk00();
@@ -29,7 +29,7 @@ void DestroySharedPairArray(SharedPairArray* array) {  // hot 100000
     if (array->count != 0) {
 #pragma nounroll
         for (SharedPair *p = data, *e = data + array->count; p != e; ++p) {
-            if (__atomic_sub_fetch(&p->control->refs, 1, __ATOMIC_ACQ_REL) <= 0)
+            if (DropCountAcqRel(&p->control->refs) <= 0)
                 p->control->Dispose();  // cold
         }
         data = array->data;

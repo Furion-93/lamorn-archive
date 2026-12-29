@@ -1,19 +1,12 @@
 // Small helpers of the game system (include/main/GameSystem.h): the timer and handler boxes the
 // GameSystem constructor creates, the shared state it acquires and the quit event. Names are guesses.
 #include "main/IOWin.h"
+#include "memory/GameMemory.h"
+#include "memory/SmallAllocator.h"
+#include "nn/os.h"
+#include "util/PlacementNew.h"
 #include "util/String.h"
 #include "game/EngineServices.h"
-
-namespace nn::os {
-struct Tick {
-    s64 value;
-};
-Tick GetSystemTick();
-}  // namespace nn::os
-
-inline void* operator new(size_t, void* where) noexcept {
-    return where;
-}
 
 // --- MakeTimer ---
 
@@ -123,14 +116,11 @@ CpuBoost::CpuBoost(bool active) : mActive(active) {  // hot
 
 // --- AcquireSharedState ---
 
-// the shared state is EngineServices (game/EngineServices.h), counted by the GameSystems that use it
-void* AllocGameMemory(s32 size, u32 flags, s32 unk, s32* outSize);  // 0x71000FB750
-
 // 0x710096E91C
 void AcquireSharedState() {  // hot
     EngineServices* state = gEngineServices;
     if (!state) {
-        state = new (AllocGameMemory(sizeof(EngineServices), 1, 6, nullptr)) EngineServices();
+        state = new (AllocGameMemory(sizeof(EngineServices), kZeroed, 6, nullptr)) EngineServices();
         gEngineServices = state;
     }
     state->mUsers++;

@@ -3,15 +3,11 @@
 // Names are guesses.
 #include "types.h"
 #include "memory/Alloc.h"
-
-inline void* operator new(size_t, void* ptr) noexcept {
-    return ptr;
-}
-
-extern "C" void* memset(void* dst, int c, size_t n);
+#include "util/CString.h"
+#include "util/PlacementNew.h"
 
 extern ENGINE_API const void* const gModelHookObjVt[];  // GOT entry 0x71018239D8
-extern u8 G_71017B5200[] __asm__("g_71017B5200");       // vtable (+0x10) of the MCON hook object
+extern u8 vt_MconHookB[] __asm__("g_71017B5200");  // vtable (+0x10) of the MCON hook object
 
 // 0x198 bytes
 struct ModelHookObj {
@@ -25,7 +21,7 @@ static_assert(sizeof(ModelHookObj) == 0x198);
 
 // 0x7100B87FD0
 void* ModelHookA() {
-    ModelHookObj* obj = (ModelHookObj*)operator new(0x198, "NA(0)", nullptr);
+    ModelHookObj* obj = AllocFor<ModelHookObj>();
     obj->mVt = gModelHookObjVt + 2;
     memset(obj->mData, 0, sizeof(obj->mData));
     for (void*& p : obj->mUnk168)
@@ -39,7 +35,7 @@ struct Shared {
     void* mCtrl;
     ~Shared();
 };
-Shared MakeSharedE6ADD0(void* owner, const u64* key) __asm__("Fn_7100E6ADD0");
+Shared MakeShared(void* owner, const u64* key) __asm__("Fn_7100E6ADD0");
 
 // 0x18 bytes
 struct MconHookObj {
@@ -49,15 +45,15 @@ struct MconHookObj {
 
 // 0x7100E6AF30
 void* MconHookB(void* owner, u32 id) {
-    MconHookObj* obj = (MconHookObj*)operator new(0x18, "NA(0)", nullptr);
+    MconHookObj* obj = AllocFor<MconHookObj>();
     u64 key = id;
-    obj->mVt = G_71017B5200;
-    new (&obj->mRef) Shared(MakeSharedE6ADD0(owner, &key));
+    obj->mVt = vt_MconHookB;
+    new (&obj->mRef) Shared(MakeShared(owner, &key));
     return obj;
 }
 
-extern u8 G_71017B51E0[] __asm__("g_71017B51E0");  // vtable (+0x10) of the first MCON hook object
-extern u8 G_71017B5220[] __asm__("g_71017B5220");  // vtable (+0x10) of its shared block
+extern u8 vt_MconHookA[] __asm__("g_71017B51E0");  // vtable (+0x10) of the first MCON hook object
+extern u8 vt_MconSharedBlock[] __asm__("g_71017B5220");  // vtable (+0x10) of its shared block
 
 // 0x60 bytes: a shared block with the object inline
 struct MconSharedBlock {
@@ -74,9 +70,9 @@ struct MconHookObjA {
 };
 
 [[gnu::always_inline]] inline MconSharedBlock* MakeMconBlock(void* owner, u64 id) {
-    MconSharedBlock* block = (MconSharedBlock*)operator new(0x60, "NA(0)", nullptr);
+    MconSharedBlock* block = AllocFor<MconSharedBlock>();
     block->mRefCount = 1;
-    block->mVt = G_71017B5220;
+    block->mVt = vt_MconSharedBlock;
     ConstructMconObject(block->mObject, owner, id);
     return block;
 }
@@ -84,8 +80,8 @@ struct MconHookObjA {
 void* MconHookA(void* owner, u32 id) __asm__("_Z9MconHookAv");
 // 0x710046A944
 void* MconHookA(void* owner, u32 id) {
-    MconHookObjA* obj = (MconHookObjA*)operator new(0x18, "NA(0)", nullptr);
-    obj->mVt = G_71017B51E0;
+    MconHookObjA* obj = AllocFor<MconHookObjA>();
+    obj->mVt = vt_MconHookA;
     MconSharedBlock* block = MakeMconBlock(owner, id);
     obj->mObject = block->mObject;
     obj->mBlock = block;

@@ -1,10 +1,8 @@
 // insert(pos, first, last) on a small vector of 3-byte elements: four elements inline, moved to a heap
 // vector once the total exceeds that. Names are guesses.
+#include "memory/Alloc.h"
 #include "util/HeapArray.h"
 #include "util/HeapFreeCold.h"
-
-void Free(void* ptr);                                            // 0x7100002A38
-void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
 
 struct Elem3 {
     u8 b[3];
@@ -36,7 +34,7 @@ void Insert(SmallVec3* v, Elem3* pos, const Elem3* first, const Elem3* last) {
         // no longer enough room inside
         v->mOnHeap = true;  // cold
         if ((u32)v->mHeap.mCapacity < (u32)total) {  // cold
-            Elem3* data = (Elem3*)operator new[](total * 3, "NA(0)", nullptr);  // cold
+            Elem3* data = (Elem3*)HeapAllocArray(total * 3);  // cold
             if (v->mHeap.mCount != 0) {  // cold
                 Elem3* dst = data;  // cold
 #pragma nounroll
@@ -77,7 +75,7 @@ void Insert(SmallVec3* v, Elem3* pos, const Elem3* first, const Elem3* last) {
         u64 cap = (s64)(v->mHeap.mCapacity == 0 ? 4 : v->mHeap.mCapacity * 2);  // cold
         while (cap < (u64)(n + count))  // cold
             cap *= 2;  // cold
-        Elem3* grown = cap != 0 ? (Elem3*)operator new[](cap * 3, "NA(0)", nullptr) : nullptr;  // cold
+        Elem3* grown = cap != 0 ? (Elem3*)HeapAllocArray(cap * 3) : nullptr;  // cold
         s64 pre = at - v->mHeap.mData;  // cold
         s64 i = 0;  // cold
         for (; i < pre; ++i)  // cold

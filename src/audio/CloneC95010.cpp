@@ -5,15 +5,14 @@
 // leaves an old name buffer and heap keys in the fresh object to reach the paths a fresh object cannot);
 // breaks of the buffer header, an id source, the release test and the first count are DIFFERENT. The
 // original keeps the field addresses from construction in registers and on the stack (frame 0xa0).
+#include "math/Numbers.h"
+#include "memory/Alloc.h"
 #include "util/DefaultId20.h"
 #include "util/EmptyText.h"
 #include "util/Heap.h"
+#include "util/PlacementNew.h"
 #include "util/SharedPtr.h"
 #include "util/String.h"
-
-inline void* operator new(size_t, void* where) noexcept { return where; }
-
-void* operator new[](size_t size, const char* tag, void* heap);
 
 extern u8 vt_Block[] __asm__("g_7101802EE8");
 extern u8 vt_CurveParams[] __asm__("g_7101802E48");
@@ -34,8 +33,8 @@ struct Curve {
     u8 mMode;       // 0x2A
 
     Curve()
-        : m00(0), mInline(nullptr), mCount(0), mCapacity(0), mKeys(nullptr), mMin(-__FLT_MAX__),
-          mMax(__FLT_MAX__), mFlags(0), mMode(0) {}
+        : m00(0), mInline(nullptr), mCount(0), mCapacity(0), mKeys(nullptr), mMin(-kMaxFloat),
+          mMax(kMaxFloat), mFlags(0), mMode(0) {}
     Curve& operator=(const Curve& other) {
         if (mInline != mKeys)
             HeapFree(mKeys);  // cold
@@ -73,7 +72,7 @@ TSharedPtr<void> Clone(const CurveParams* src) __asm__("_Z11CloneC95010PK9ObjC95
 
 // 0x7100C95010
 TSharedPtr<void> Clone(const CurveParams* src) {
-    Block* b = (Block*)operator new(0x150, "NA(0)", nullptr);  // hot
+    Block* b = AllocFor<Block>();  // hot
     b->mRefCount = 1;
     b->mVtbl = vt_Block;
     CurveParams* o = &b->mObject;
@@ -94,7 +93,7 @@ TSharedPtr<void> Clone(const CurveParams* src) {
         for (const char* p = name; *p; ++p)
             ++len;
     }
-    u64* buf = (u64*)operator new[](len + 1 + 0x10, "NA(0)", nullptr);
+    u64* buf = (u64*)HeapAllocArray(len + 1 + 0x10);
     buf[0] = len + 1;
     ((StringBuffer*)buf)->refCount = 1;
     char* dst = (char*)(buf + 2);

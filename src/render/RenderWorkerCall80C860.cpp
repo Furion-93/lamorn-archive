@@ -6,10 +6,11 @@ enum WorkerFlags : u32 { kMode0 = 1 << 4, kMode1 = 1 << 5, kMode2 = 1 << 6 };
 
 extern void (*gRenderWorkerCall)(void* self, u32 command, void* a, void* b, s32 mode) __asm__("g_7101874BA0");
 
-void* RenderWorkerCall80C860(void* self, void* a, void* b, u32 flags);  // 0x710080C860
+void* RenderWorkerCall(void* self, void* a, void* b, u32 flags)
+    __asm__("_Z22RenderWorkerCall80C860PvS_S_j");  // 0x710080C860
 
 // 0x710080C860
-void* RenderWorkerCall80C860(void* self, void* a, void* b, u32 flags) {
+void* RenderWorkerCall(void* self, void* a, void* b, u32 flags) {
     s32 mode;
     if (flags & kMode0)
         mode = 0;

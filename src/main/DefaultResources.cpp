@@ -2,12 +2,10 @@
 // a handle. The handle adopts the fresh reference; MainLoop.h declares the function as returning a
 // ResHandle (same layout), which has no adopting constructor, so it is not included here. Names are
 // guesses.
+#include "memory/Alloc.h"
+#include "render/AdoptedHandle.h"
+#include "util/PlacementNew.h"
 #include "util/RefCounted.h"
-
-inline void* operator new(size_t, void* where) noexcept {
-    return where;
-}
-void* AllocTagged(size_t size, int flags, int unk, size_t align, const char* tag, const void* heap);  // 0x71000223E4
 
 struct alignas(8) ResourceListA {
     s32 mUnk00;
@@ -31,20 +29,12 @@ public:
     u32 mUnk20;            // 0x20
 };
 
-// ResHandle that takes over the first reference
-struct AdoptedHandle {
-    ~AdoptedHandle();
-
-    void* mData;
-    RefCounted* mObj;
-};
-
 AdoptedHandle LoadDefaultResources();  // 0x71009394D0
 
 // 0x71009394D0
 AdoptedHandle LoadDefaultResources() {
     DefaultResources* res =
-        new (AllocTagged(sizeof(DefaultResources), 2, 1, 8, "NA(0)", "uint8")) DefaultResources();
+        new (AllocArray(sizeof(DefaultResources))) DefaultResources();
     return AdoptedHandle{&res->mListA, res};
 }
 

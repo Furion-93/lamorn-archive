@@ -1,6 +1,7 @@
 // Resets a ring of 28-byte entries: when it was in use, walks it from the head to the tail first (the
 // per-entry work is empty), then head and tail go back to the start. Names are guesses.
 #include "types.h"
+#include "util/Atomic.h"
 
 struct RingEntry {
     u8 data[0x1C];
@@ -28,10 +29,10 @@ void Ring::Reset() {
                 RingEntry* n = p + 1;
                 // relaxed loads: the original reloads the fields every step (a plain loop has no
                 // side effects and is deleted)
-                RingEntry* base = __atomic_load_n(&mBase, __ATOMIC_RELAXED);
-                if (n == base + __atomic_load_n(&mCount, __ATOMIC_RELAXED))
+                RingEntry* base = LoadRelaxed(&mBase);
+                if (n == base + LoadRelaxed(&mCount))
                     n = base;
-                if (n == __atomic_load_n(&mTail, __ATOMIC_RELAXED) || !n)
+                if (n == LoadRelaxed(&mTail) || !n)
                     break;
                 p = n;
             }

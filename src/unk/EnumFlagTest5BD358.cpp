@@ -2,11 +2,7 @@
 // the model to one of two gesture layers (1 or 2); that one is done when it says so or is in one of the modes 1, 3,
 // 5 and 9. Names are guesses, except that of the script function.
 #include "types.h"
-
-struct OptionalU32 {
-    u32 value;
-    u8 has;
-};
+#include "ui/ScriptEvents.h"
 
 struct NameEntry {
     u32 mName;

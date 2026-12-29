@@ -3,6 +3,9 @@
 // use only their own part. Names are guesses.
 #include "types.h"
 
+// which part of the target is taken relative to the origin
+enum : s32 { kFromOrigin = 0, kInnerFromOrigin = 1 };
+
 struct Inner {
     u8 _00[0x10];
     s32 mPos;  // 0x10
@@ -36,14 +39,14 @@ struct View {
 s32 View::PosOf(const Ref* ref) const {  // hot
     const Target* t = ref->mTarget;
     s32 own;
-    if (mMode == 0)
+    if (mMode == kFromOrigin)
         own = t->mPos - mOrigin;
     else if (t->mOwn)  // cold
         own = t->mPos;  // cold
     else  // cold
         own = 0;  // cold
     s32 inner;
-    if (mMode == 1) {
+    if (mMode == kInnerFromOrigin) {
         inner = (t->mInner ? t->mInner->mPos : 0) - mOrigin;  // cold
     } else if (t->mOwn) {
         inner = 0;  // cold

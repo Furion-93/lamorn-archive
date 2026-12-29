@@ -1,15 +1,12 @@
 // Drops an optional slot entry (+0x90, engaged flag +0xA8) and deletes an owned object (+0xB0).
 // Names are guesses.
 #include "types.h"
+#include "unk/OwnedObjectBase.h"
 
 struct SlotEntryRef {
     u8 mData[0x18];
 };
 void ReleaseSlotEntryRef(SlotEntryRef* r);  // 0x71001DD0B4
-
-struct Owned {
-    virtual ~Owned();
-};
 
 struct Holder {
     u8 mUnk00[0x90];

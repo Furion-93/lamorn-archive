@@ -20,10 +20,10 @@ template <auto Callback>
 
 // 0x710071EF10
 MaybePart MakePlayerState(u64 module) {
-    return AskModule<&Module::mC9>(module);
+    return AskModule<&Module::mMakePlayerState>(module);
 }
 
 // 0x710071EF80
 MaybePart MakeUnk1A8(u64 module) {
-    return AskModule<&Module::mC10>(module);
+    return AskModule<&Module::mMakeUnk1A8>(module);
 }

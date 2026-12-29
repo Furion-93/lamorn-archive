@@ -42,10 +42,15 @@ u64 __real_Fn_71001028E0(const u8*, u8* world, const u8* variable) {
 }
 u8* __real_Fn_7100658484(u8* table, const u8* room) { return reinterpret_cast<Table*>(table)->Entry(room); }
 u8* __real_Fn_7100EC92B8(u8* table, const u8* room) { return reinterpret_cast<Table*>(table)->Entry(room); }
-u32 __real__Z10Init3918D0P9Obj3918D0mPhS1_S1_m(u8*, u64, u8* tables, u8*, u8*, u64) {
+static int sStage = 0, sMineSeen = 0, sUnits = 0;
+static u32 sLoads = 1;
+u32 __real__Z10Init3918D0P9Obj3918D0mPhS1_S1_m(u8* stream, u64, u8* tables, u8*, u8*, u64) {
+    sUnits++;
+    if (stream) At<u64>(stream, 8) += 0x30;  // what a condition of the test is long
     sAsked = At<u8*>(tables, 0x10);
     sFruit = ValueIn(sAsked, kFruit, kEverywhere), sIceKey = ValueIn(sAsked, kKeys[3], kEverywhere), sOwnKey = ValueIn(sAsked, kKeys[0], kEverywhere);
-    return 1;
+    sStage = ValueIn(sAsked, kVarmisStage, kDesert), sMineSeen = ValueIn(sAsked, kMineKey, kEverywhere);
+    return sLoads;
 }
 void* AllocTagged(u64 size, u64, u64, u64, const char*, const void*) {
     static std::vector<std::vector<u64>> all;
@@ -58,6 +63,11 @@ void mp4x_give_place(u8*, u32) { sGiven++; }
 void mp4x_give_prologue(u8*) {}
 bool mp4x_bossrush_on() { return false; }
 GAME void mp4x_bossrush_loaded(bool, const u8*) {}
+GAME void mp4x_bossrush_beaten(u8*) {}
+static int sLeft = 0;
+void mp4x_bossrush_left() { sLeft++; }
+static bool sGuest = false;
+int mp4x_varmis_loads(const int* stage, const int*, const int*) { return !sGuest || !stage ? 0 : *stage == 6 ? 1 : *stage < 1 ? 2 : 0; }
 u64 _ZN16CEntityComponent9SendStateEjP12StateContext(u8*, u32 state, u8*) { return sSent.push_back(state), 0; }
 
 int main() {
@@ -109,6 +119,57 @@ int main() {
     for (const Guid& k : kKeys) *VariableIn(table.bytes, k, kEverywhere) = 1;
     unit(kCamp);
     CHECK(sFruit == 1 && sIceKey == 1);
+
+    // ---- Varmis as a guest: only the desert's units are asked as if he were still hunted, on top of the end of the story; the save keeps its stage
+    {
+        table.Entry(kDesert.bytes);
+        int* stage = VariableIn(table.bytes, kVarmisStage, kDesert);
+        std::vector<u8> own(0x24);
+        if (!stage) {
+            u8* e = table.Entry(kDesert.bytes);
+            CHECK(!At<int>(e, 0x18));
+            std::memcpy(own.data(), kVarmisStage.bytes, 16), At<u8*>(e, 0x20) = own.data(), At<int>(e, 0x18) = 1;
+            stage = VariableIn(table.bytes, kVarmisStage, kDesert);
+        }
+        const int had = *stage;
+        *stage = 6;
+        unit(kDesert);
+        CHECK(sStage == 6);
+        sGuest = true;
+        unit(kDesert);
+        CHECK(sStage == 5 && *stage == 6 && sFruit == 1);
+        unit(kAltar);
+        CHECK(sStage == 6 && sFruit == 0);
+        *stage = 3, unit(kDesert);
+        CHECK(sStage == 3);
+        const bool on = gOn;
+        gOn = false, *stage = 6, unit(kDesert);  // also in the normal game
+        CHECK(sStage == 5 && *stage == 6);
+        // as a herald: only the condition that names his stage and the key of the mines is read again, as if both were as after the mines
+        u8 data[0x100] = {}, stream[0x40] = {};
+        const auto condition = [&](bool his) {
+            std::memset(data, 0, sizeof data), std::memcpy(data + 0x18, kMineKey.bytes, 16);
+            if (his) std::memcpy(data + 0x2C, kVarmisStage.bytes, 16);
+            At<u64>(stream, 8) = 0x10, At<u8*>(stream, 0x20) = data, stream[0x29] = 1, sUnits = 0;
+            u8 tables[0x18] = {};
+            At<u8*>(tables, 0x10) = table.bytes;
+            Guid g = kDesert;
+            return __wrap__Z10Init3918D0P9Obj3918D0mPhS1_S1_m(stream, 0, tables, nullptr, g.bytes, 0);
+        };
+        int* mine = VariableIn(table.bytes, kMineKey, kEverywhere);
+        CHECK(mine);
+        const int mineHad = *mine;
+        *stage = -1, *mine = 0, sLoads = 0;
+        condition(false);
+        CHECK(sUnits == 1 && sStage == -1 && sMineSeen == 0 && At<u64>(stream, 8) == 0x40);
+        condition(true);
+        CHECK(sUnits == 2 && sStage == 5 && sMineSeen == 1 && At<u64>(stream, 8) == 0x40 && *stage == -1 && *mine == 0);
+        sLoads = 1, condition(true);
+        CHECK(sUnits == 1);  // it loads as it is
+        *mine = mineHad;
+        gOn = on, sGuest = false, *stage = had;
+        if (At<u8*>(table.Entry(kDesert.bytes), 0x20) == own.data()) At<int>(table.Entry(kDesert.bytes), 0x18) = 0, At<u8*>(table.Entry(kDesert.bytes), 0x20) = nullptr;
+    }
 
     // ---- games from before: open once, the core only while its item is there
     int* mark = VariableIn(table.bytes, kMark, kEverywhere);
@@ -168,9 +229,60 @@ int main() {
     CHECK(At<int>(entry, 0x18) == 10 && At<int>(entry, 0x1C) >= 10);
     const u8* list = At<u8*>(entry, 0x20);
     for (int i = 0; i < 10; i++) CHECK(At<int>(list + 0x24 * i, 0x14) == (i == 2 ? 77 : i));
+    {  // the finale is over: Base Camp is as before the way into the tower, every other room as after it
+        int* const stage = VariableIn(table.bytes, kStageVariable, kJungle);
+        *stage = kStageBefore;
+        CHECK(!mp4x_story_finish(table.bytes) && mp4x_story_finished(table.bytes) == 0);
+        *stage = kStageEnd;
+        CHECK(told(kCamp, kStageVariable) == kStageEnd);
+        const int was = *VariableIn(table.bytes, kMark, kEverywhere);
+        CHECK(mp4x_story_finish(table.bytes) && *stage == kStageBefore && mp4x_story_finished(table.bytes) == 2);
+        mp4x_story_goes_on(table.bytes);
+        CHECK(mp4x_story_finished(table.bytes) == 1 && *VariableIn(table.bytes, kMark, kEverywhere) == (was | kFinished));
+        gFinished = true;
+        CHECK(told(kCamp, kStageVariable) == kStageBefore && told(kGarden, kStageVariable) == kStageEnd);
+        for (const Guid& key : kKeys) *VariableIn(table.bytes, key, kEverywhere) = 1;
+        stand(kGarden, 5), frame();
+        CHECK(*stage == kStageBefore);  // and Duke does not ask again
+        gFinished = false;
+        Table empty;
+        mp4x_story_rescue(empty.bytes);
+        CHECK(mp4x_story_finished(empty.bytes) == 1 && Keys(empty.bytes) == 5 && empty.Value(kFruit, kEverywhere) == 1 && At<int>(empty.bytes, 0) > 300);
+        const int mark = *VariableIn(empty.bytes, kMark, kEverywhere);
+        CHECK(Goal(empty.bytes) == 5 && mark & kMode && mark & kEquipped && (mark & 0xFFF) == (1 << std::size(kPlaces)) - 1);
+        const int rooms = At<int>(empty.bytes, 0);
+        mp4x_story_enter(empty.bytes, kIce.bytes, kKeys[0].bytes, 3), mp4x_story_enter(empty.bytes, kIce.bytes, kKeys[0].bytes, 4);
+        CHECK(empty.Value(kKeys[0], kIce) == 4 && At<int>(empty.bytes, 0) <= rooms + 1);
+    }
     // what she has, remembered and put back
     sValue = value, At<float>(value, 12) = 40, At<float>(value, 0) = 7;
     mp4x_story_keep(world, false), At<float>(value, 12) = At<float>(value, 0) = 0, mp4x_story_keep(world, true);
     CHECK(At<float>(value, 12) == 40 && At<float>(value, 0) == 7);
+    // a boss rush out of the player's own game: for the save of it the table is that of a new one after the story, and then again hers
+    {
+        Table hers;
+        const Guid been("00000000000000000000000000000001"), never("00000000000000000000000000000002");
+        Put(hers.Entry(been.bytes), kKeys[1], 5);
+        At<int>(hers.bytes, 8) = 1;  // the game's second count, of the rooms in the table itself
+        At<u8*>(shared, 0x7F5E8) = hers.bytes, gOn = false;
+        const auto bytes = std::vector<u8>(hers.bytes, hers.bytes + sizeof hers.bytes), rooms = hers.rooms;
+        CHECK(mp4x_story_been(world, been.bytes) && !mp4x_story_been(world, never.bytes));
+        mp4x_story_anew(world);
+        CHECK(!At<int>(hers.bytes, 8) && mp4x_story_on() && At<int>(hers.bytes, 0) > 100 && !mp4x_story_been(world, been.bytes) && *VariableIn(hers.bytes, kMark, kEverywhere) & kMode);
+        mp4x_story_anew_over(world);
+        CHECK(mp4x_story_on() && At<int>(hers.bytes, 0) == 1 && std::equal(bytes.begin(), bytes.end(), hers.bytes) && !std::memcmp(rooms.data(), hers.rooms.data(), 0x28));
+        CHECK(mp4x_story_been(world, been.bytes) && hers.Value(kKeys[1], been) == 5);
+        mp4x_story_back(), mp4x_story_anew_over(world);  // once only
+        CHECK(!mp4x_story_on() && At<int>(hers.bytes, 0) == 1);
+        // a run ends with the title screen and with any save from the file
+        const int left = sLeft;
+        __wrap_Fn_7100658484(hers.bytes, been.bytes);
+        CHECK(sLeft == left);
+        __wrap_Fn_7100658484(hers.bytes, kTitle.bytes);
+        CHECK(sLeft == left + 1);
+        mp4x_story_loaded(game);
+        CHECK(sLeft == left + 2);
+        At<u8*>(shared, 0x7F5E8) = table.bytes;
+    }
     return Done();
 }

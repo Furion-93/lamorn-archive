@@ -1,5 +1,6 @@
 // Copy-assignment of a pair of pointed-to records: a 16-byte value and a record holding a shared
 // pointer, a word and a byte. Names are guesses.
+#include "util/Atomic.h"
 #include "util/SharedPtr.h"
 
 struct Value16 {
@@ -27,7 +28,7 @@ RecPair& RecPair::operator=(const RecPair& other) {
     SharedRec* src = other.mRec;
     SharedRec* dst = mRec;
     if (dst->mShared.mPtr != src->mShared.mPtr) {
-        if (__atomic_sub_fetch(&dst->mShared.mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // warm 200
+        if (DropCount(&dst->mShared.mOwner->mRefCount) <= 0)  // warm 200
             dst->mShared.mOwner->Destroy();  // warm 1
         dst->mShared.mPtr = src->mShared.mPtr;  // warm 200
         dst->mShared.mOwner = src->mShared.mOwner;  // warm 200

@@ -3,9 +3,8 @@
 // corners of the frustum are built anew. Names are guesses. The port changes two lines of this file (PORT in
 // port/tools/x86_src.py).
 #include "camera/View.h"
+#include "math/CMath.h"
 #include "math/Constants.h"
-
-extern "C" f32 tanf(f32 x);
 
 Matrix34 GetLocalMatrix(MainView* view) __asm__("Fn_71000A7D0C");  // 0x71000A7D0C
 // bounds: left, bottom, right, top at the near plane

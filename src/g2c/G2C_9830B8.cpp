@@ -1,5 +1,6 @@
 // Keeps a direction near its rest direction: more than 30 degrees away from it the rest direction is taken.
 // Names are guesses.
+#include "math/CurveValue.h"
 #include "math/Types.h"
 #include "util/Product.h"
 
@@ -11,7 +12,7 @@ struct Settings {
 };
 OFFSET_ASSERT(Settings, mCurve, 0x1A8);
 
-struct Obj9830B8 {
+struct DirectionKeeper {
     u8 _00[8];
     const Settings* mSettings;  // 0x08
     u8 _10[0x2C - 0x10];
@@ -28,14 +29,13 @@ struct Obj9830B8 {
     u8 _74[0x9E - 0x74];
     bool mHasDirection;         // 0x9E
 };
-OFFSET_ASSERT(Obj9830B8, mRest, 0x60);
-OFFSET_ASSERT(Obj9830B8, mHasDirection, 0x9E);
+OFFSET_ASSERT(DirectionKeeper, mRest, 0x60);
+OFFSET_ASSERT(DirectionKeeper, mHasDirection, 0x9E);
 
-f32 EvaluateCurveAt(const void* curve, f32 x, const void* cache);
-void UpdateDirection(Obj9830B8* self) __asm__("Fn_71009830B8");
+void UpdateDirection(DirectionKeeper* self) __asm__("Fn_71009830B8");
 
 // 0x71009830B8
-void UpdateDirection(Obj9830B8* self) {
+void UpdateDirection(DirectionKeeper* self) {
     static constexpr f32 kCos30 = 0.8660254f;
     static constexpr f32 kFullTurns = 6283.1852f;  // 1000 turns in radians
 

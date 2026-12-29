@@ -3,21 +3,17 @@
 // Status M: hand-made states (tools/synth/CollectIdsEEE710.py, equiv --real --no-step-in): REAL-EQUAL,
 // 100 % covered, with Collect filling 0..6 ids; a wrong copied id or capacity is caught. The size is
 // computed as zext(n) * 8 instead of (sext(n) << 3) & 0x7FFFFFFF8, equal for n >= 1.
+#include "memory/Alloc.h"
 #include "types.h"
-
-void Free(void* ptr);                                            // 0x7100002A38
-void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
+#include "util/VirtualSlots.h"
 
 struct IdList6 {
     s32 mCount;    // 0x00
     u64 mIds[6];   // 0x08
 };
 
-class Source {
+class Source : public VirtualSlots<3> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
     virtual void Collect(void* context, IdList6* out);  // +0x18
 };
 
@@ -39,7 +35,7 @@ void CollectIds(void* context, Source* source, IdArray* out) {
         source->Collect(context, &list);
         count = list.mCount;
         if (count >= 1) {
-            ids = (u64*)operator new[]((u64)(u32)count * 8, "NA(0)", nullptr);  // cold
+            ids = (u64*)HeapAllocArray((u64)(u32)count * 8);  // cold
 #pragma nounroll
             for (s64 i = 0; i < count; i++)  // cold
                 ids[i] = list.mIds[i];  // cold

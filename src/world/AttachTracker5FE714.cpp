@@ -1,6 +1,7 @@
 // A component gets hold of the collider that it is linked to: it listens to four of its events, whose listeners replace
 // those of the last time, and puts the collider where the entity is, with the entity's scale. Before that the links
 // without the keep flag are dropped. Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityLookup.h"
 #include "ui/LinkIterator.h"
 #include "ui/ValueComponent.h"
@@ -20,7 +21,7 @@ struct ColliderPlacement {
 extern const f32 kIdentityPlace[3][4] __asm__("g_71013C0168");  // 0x71013C0168
 
 struct WatchedCollider : CEntityComponent {
-    enum : u32 { kClass = 0x3F069BE4 };
+    enum : u32 { kClass = kColliderClass };
 
     void SetPlacement(const ColliderPlacement* placement) __asm__("_Z10Init5FEB24P9Obj5FEB24Ph");  // 0x71005FEB24
 
@@ -37,7 +38,7 @@ public:
         if (old != listener) {
             mListener = listener;  // cold
             if (old)
-                (*(void (**)(ValueListener*))(*(u8**)old + 8))(old);  // cold
+                old->Delete();  // cold
         }
     }
 

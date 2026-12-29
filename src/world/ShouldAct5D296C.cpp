@@ -7,7 +7,7 @@ struct ParamSet;
 
 EntityBase* FindEntity(const ParamSet* params, EntityWorld* world)
     __asm__("_Z16FindEntity5D2A20RK8ParamSetP11EntityWorld");  // 0x71005D2A20
-bool OwnerIsKindD8(EntityWorld* world, u32 handle) __asm__("_Z20OwnerIsKindD8_5D2B20P11EntityWorldj");  // 0x71005D2B20
+bool OwnerIsActive(EntityWorld* world, u32 handle) __asm__("_Z20OwnerIsKindD8_5D2B20P11EntityWorldj");  // 0x71005D2B20
 
 struct KeyFlagTable {
     // KeyFlagTable::IsFlagged
@@ -56,7 +56,7 @@ bool Controller::MayAct(EntityWorld* world) const {
                 check = mMode == 1 ? check : true;  // warm 600
         }
         if (check)
-            result = !OwnerIsKindD8(world, mHandle);
+            result = !OwnerIsActive(world, mHandle);
         else
             result = true;
     } else {

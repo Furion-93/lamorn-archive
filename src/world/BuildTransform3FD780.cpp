@@ -1,5 +1,5 @@
 // Builds a transform record by kind: the default record (Fn_71003FDBA8), replaced for kind 0 by
-// Fn_71003FE1E0 of the rotation, for kind 1 by MakeTransform3FDFA8 (rotation, scale, a fixed position)
+// Fn_71003FE1E0 of the rotation, for kind 1 by MakeTransform (rotation, scale, a fixed position)
 // and for kinds 2 and 3 by Fn_71002D2D94 with a range {basis id, lo, hi, basis entry, 1 / (hi - lo),
 // -lo / (hi - lo)}: lo and hi are the descriptor's two values scaled by the (non-negative) limits, hi at
 // least lo + 0.001. Kind 3 also passes the rotation of two half angles (degrees, wrapped to [0, 2 pi),
@@ -7,6 +7,8 @@
 // Callers: Init3E53A4, Init3FD2A4. Names are guesses.
 // Status M: equiv no difference (100 % / 100 % covered; only weak padding notes from the basis table
 // init). ~260 lines differ (stack frame, callee-saved float registers, case block order).
+#include "math/AngleMath.h"
+#include "math/Numbers.h"
 #include "math/Types.h"
 #include "world/Basis3FDFA8.h"
 
@@ -35,7 +37,7 @@ struct Range {
 
 Record DefaultTransform() __asm__("Fn_71003FDBA8");
 Record TransformFrom(const Vec4* rot, const f32* scale) __asm__("Fn_71003FE1E0");
-Record MakeTransform3FDFA8(const u8* rot, const f32* scale, const f32* pos)
+Record MakeTransform(const u8* rot, const f32* scale, const f32* pos)
     __asm__("_Z19MakeTransform3FDFA8PKhPKfS2_");
 Vec4 HalfAngleRotation(const f32* a, const f32* b) __asm__("Fn_710021461C");
 void InitTransform(Record* out, s32 kind, const Vec4* rot, const f32* axis,
@@ -43,8 +45,8 @@ void InitTransform(Record* out, s32 kind, const Vec4* rot, const f32* axis,
     __asm__("Fn_71002D2D94");
 
 extern const f32 kAxis[3] __asm__("g_71013BFA7C");  // 0x71013BFA7C
-extern const f32 kPos[3] __asm__("g_71013BFD50");   // 0x71013BFD50
-extern const f32 gPos[3] __asm__("g_7101831314");   // 0x7101831314
+extern const f32 kPos[3] __asm__("g_71013BFD50");  // 0x71013BFD50
+extern const f32 gPos[3] __asm__("g_7101831314");  // 0x7101831314
 
 [[gnu::always_inline]] inline void MakeRange(Range* r, f32 lo, f32 hi, s32 basis,
                                              const BasisEntry* table) {
@@ -61,20 +63,16 @@ extern const f32 gPos[3] __asm__("g_7101831314");   // 0x7101831314
 }
 
 [[gnu::always_inline]] inline f32 WrapHalfAngle(f32 degrees) {
-    f32 a = degrees * 0.5f * 0.0174532924f;
-    a = a - (f32)(s32)(a * 0.159154937f) * 6.28318548f;
-    if (a < 0.0f)
-        a = a + 6.28318548f;
-    return a;
+    return WrapTwoPi(degrees * 0.5f * kRadiansPerDegree);
 }
 
 Record BuildTransform(void* unused, u32 kind, const f32* limits, const Vec4* rot,
-                      const Desc* desc, const f32* angles, f32 scale, f32 v74, f32 v78)
+                      const Desc* desc, const f32* angles, f32 scale, f32 unk74, f32 unk78)
     __asm__("fn_71003FD780");
 
 // 0x71003FD780
 Record BuildTransform(void* unused, u32 kind, const f32* limits, const Vec4* rot,
-                      const Desc* desc, const f32* angles, f32 scale, f32 v74, f32 v78) {  // hot
+                      const Desc* desc, const f32* angles, f32 scale, f32 unk74, f32 unk78) {  // hot
     Record r = DefaultTransform();
     switch (kind) {
     case 3: {
@@ -115,7 +113,7 @@ Record BuildTransform(void* unused, u32 kind, const f32* limits, const Vec4* rot
     case 1: {
         Vec4 q = *rot;
         f32 s = scale;
-        Record t = MakeTransform3FDFA8((const u8*)&q, &s, kPos);
+        Record t = MakeTransform((const u8*)&q, &s, kPos);
         __builtin_memcpy(&r, &t, 0xA5);
         break;
     }
@@ -126,7 +124,7 @@ Record BuildTransform(void* unused, u32 kind, const f32* limits, const Vec4* rot
         break;
     }
     }
-    r.mUnk74 = v74;
-    r.mUnk78 = v78;
+    r.mUnk74 = unk74;
+    r.mUnk78 = unk78;
     return r;
 }

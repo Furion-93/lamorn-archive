@@ -2,8 +2,8 @@
 // SmallAllocator::Alloc and the shard lock helper (include/memory/SmallAllocator.h). Names are guesses.
 #include "memory/SmallAllocator.h"
 #include "memory/Alloc.h"
-
-extern "C" void* memset(void* dst, int value, size_t count);
+#include "util/Atomic.h"
+#include "util/CString.h"
 
 // an empty function (a debug hook compiled out)
 void SmallAllocHook() __asm__("Fn_71000FC970");
@@ -28,7 +28,7 @@ s32 TryLockShards(s32 count, s32* order, s32* free, s32* locks, s32 tries) {
             return -1;
         s32 index = -1;
         for (s32 k = 0; k < n; ++k) {
-            if (__atomic_exchange_n(&locks[order[k]], 1, __ATOMIC_SEQ_CST) == 0) {
+            if (ExchangeValue(&locks[order[k]], 1) == 0) {
                 index = order[k];
                 break;
             }
@@ -36,7 +36,7 @@ s32 TryLockShards(s32 count, s32* order, s32* free, s32* locks, s32 tries) {
         if (index >= 0) {
             if (free[index] > 0)
                 return index;
-            __atomic_exchange_n(&locks[index], 0, __ATOMIC_SEQ_CST);
+            ExchangeValue(&locks[index], 0);
         }
     } while (--tries > 0);
     return -1;
@@ -77,7 +77,7 @@ void* AllocGameMemory(s32 size, u32 flags, s32 unk, s32* outSize) {
                 node->mNext = nullptr;
             }
             --b.mCount[index];
-            __atomic_exchange_n(&b.mLock[index], 0, __ATOMIC_SEQ_CST);
+            ExchangeValue(&b.mLock[index], 0);
             block = (void*)node->mUnk00;
             gSmallAllocator.mFreeNodes.Push(node, &node->mNext, 1);
         } else {
@@ -89,7 +89,7 @@ done:
         *outSize = blockSize;
         size = blockSize;
     }
-    if (flags & 1)
+    if (flags & 1)  // kZeroed (memory/GameMemory.h)
         memset(block, 0, size);
     return block;
 }
@@ -105,12 +105,12 @@ void* SmallAllocator::Alloc(s32 size, u8 tag) {
         if (slice.mSize < end) {
             mSliceSize[index] = 0;  // cold
             SmallAllocHook();  // cold
-            __atomic_exchange_n(&mSliceLock[index], 0, __ATOMIC_SEQ_CST);  // cold
+            ExchangeValue(&mSliceLock[index], 0);  // cold
         } else {
             u8* base = slice.mBase;
             slice.mUsed = end;
             mSliceSize[index] = slice.mSize - end;
-            __atomic_exchange_n(&mSliceLock[index], 0, __ATOMIC_SEQ_CST);
+            ExchangeValue(&mSliceLock[index], 0);
             if (base) {
                 u8* block = base + used;
                 mBitmap[(block - mArena) >> 5] = tag;

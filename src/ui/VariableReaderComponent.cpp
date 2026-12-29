@@ -6,8 +6,6 @@
 #include "ui/SendStateFrom.h"
 #include "util/DeferredSignal.h"
 
-void SendStateArgs(CEntityComponent* self, StateId state, StateContext* ctx, ConnectionArgs* args);  // 0x7100370C30
-
 // CEntityComponent::SendState with the state as a struct, as some callers see it
 void SendStateId(CEntityComponent* self, StateId state, StateContext* ctx)
     __asm__("_ZN16CEntityComponent9SendStateEjP12StateContext");  // 0x71000C3DB0
@@ -34,10 +32,10 @@ struct VariableSignals {
 CVariableReaderComponent::~CVariableReaderComponent() {}
 
 u32 CVariableReaderComponent::GetType() const {
-    return 0xF34EDD1F;
+    return kTypeVariableReader;
 }
 u32 CVariableReaderComponent::GetClassType() const {
-    return 0xF34EDD1F;
+    return kTypeVariableReader;
 }
 
 // 0x7100636AB4
@@ -219,7 +217,7 @@ void CVariableReaderComponent::SetOwnMaximum(StateContext* ctx, s32 value) {
     if (signal->mBusy) {
         SignalRequest request;
         request.mNode = node;
-        request.mKind = 2;  // link
+        request.mKind = SignalRequest::kLink;
         QueueSignalRequest(&signal->mQueue, &request);
     } else {
         node->mNext = (SignalNode*)&signal->mList;

@@ -3,7 +3,7 @@
 #include "util/RefCounted.h"
 
 // the shared empty resource, reached through the GOT (relaxed to adrp + add by the linker)
-extern ENGINE_API RefCounted gNullResource8AC2D0 __asm__("g_7101825338");  // 0x7101825338
+extern ENGINE_API RefCounted gNullResourceRelaxed __asm__("g_7101825338");  // 0x7101825338
 
 // vtable address point 0x7101807368
 class Job8AC2D0 : public JobBase {
@@ -17,4 +17,4 @@ public:
 };
 
 // 0x71008AC2D0
-Job8AC2D0::Job8AC2D0() : JobBase(2, 0, 0), mValue((mRunning = 0, 0)), mResource(&gNullResource8AC2D0), mState(0) {}
+Job8AC2D0::Job8AC2D0() : JobBase(2, 0, 0), mValue((mRunning = 0, 0)), mResource(&gNullResourceRelaxed), mState(0) {}

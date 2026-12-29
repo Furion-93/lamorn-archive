@@ -12,37 +12,38 @@ u64 Fn_710084AEB0(Obj84AEB0* self, u64 a1, u64 a2) __asm__("Fn_710084AEB0");
 
 // 0x710084AEB0
 u64 Fn_710084AEB0(Obj84AEB0* self, u64 a1, u64 a2) {
-    u32 t0 = (u32)a1 - 2;
-    if (t0 > 5) {
+    u32 value;
+    u32 made = (u32)a1 - 2;
+    if (made > 5 || ((0x3B >> made) & 1) == 0) {
         return (u64)self;
     }
-    if ((((0x3Bu >> (t0 & 31)) >> 0) & 1) != 0) {
-        u64 t2 = (u64)(((u64)t0 & 0xFFFFFFFF) << 3);
-        u64 t3 = 0x40605000200ull >> (t2 & 63);
-        u64 t4 = t3 & 7;
-        u64 t5 = (u64)a2 + (u64)(u32)t4 * (u64)(u32)0x50u;
-        u64 v0 = At<u64>(t5, 0);
-        u32 v1 = At<u8>(t5, 0x28);
-        if (v0 == 0 && v1 == 0) {
-            return (u64)self;
-        }
-        u32 t6 = (u32)t3 & 7;
-        u32 m0;
-        if (t6 != 7) {
-            u64 t7 = (u64)&((f32*)(G_71013C3954))[(u64)(u32)t6];
-            m0 = At<u32>(t7, 0);
-        } else {
-            m0 = 0xFFFFFFFF;
-        }
-        if (v0 == 0) {
-            if (v1 == 0) {
-                return (u64)self;
-            }
-            u64 t9 = (u64)a2 + (u64)(u32)t4 * (u64)(u32)0x50u;
-            return AddAsset(self, (u64)m0, t5 + 0x10ull, t9 + 0x30ull);
-        }
-        u64 t11 = (u64)a2 + (u64)(u32)t4 * (u64)(u32)0x50u;
-        return Fn_710084AFCC(self, (u64)m0, t5, t11 + 0x30ull);
+    u64 bits = ((u64)made & 0xFFFFFFFF) << 3;  // cold
+    u64 made2 = 0x40605000200 >> bits;  // cold
+    u32 constant = 0x50;  // cold
+    asm volatile("" : "+r"(constant));  // cold
+    u64 bits2 = made2 & 7;  // cold
+    u64 inner = a2 + bits2 * (u64)(u32)constant;  // cold
+    u64 first = At<u64>(inner, 0);  // cold
+    u32 value28 = At<u8>(inner, 0x28);  // cold
+    if (first == 0 && value28 == 0) {  // cold
+        return (u64)self;  // count 200
+    }
+    u32 bits3 = (u32)made2 & 7;
+    asm volatile("" : "+r"(bits3));
+    if (bits3 == 7) {
+        value = 0xFFFFFFFF;
+        asm volatile("" : : : "memory");
+    } else {
+        value = At<u32>(((u8*)G_71013C3954 + (((u64)(u32)bits3) << 2)), 0);
+    }
+    if (first != 0) {
+        u64 inner2 = a2 + bits2 * (u64)(u32)0x50;
+        return Fn_710084AFCC(self, value, inner, inner2 + 48);
+    }
+    if (value28 != 0) {  // cold
+        u64 inner3 = a2 + bits2 * (u64)(u32)0x50;
+        u64 inner4 = inner + 16;
+        return AddAsset(self, value, inner4, inner3 + 48);
     }
     return (u64)self;
 }

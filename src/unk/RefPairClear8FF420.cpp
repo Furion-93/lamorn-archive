@@ -1,11 +1,8 @@
 // Clear of an inline array of 16-byte items that each hold a reference at +0x08. Names are guesses.
+#include "util/Atomic.h"
 #include "util/RefCounted.h"
 #include "util/Opaque.h"
-
-struct RefItem {
-    u64 mKey;
-    TRef<RefCounted> mRef;  // 0x08
-};
+#include "util/RefItem.h"
 
 struct RefItems {
     s32 mCount;         // 0x00
@@ -20,7 +17,7 @@ void ClearRefItems(RefItems* self) {  // hot 10000
 #pragma nounroll
     for (s64 i = 0; i < self->mCount; i++) {
         TRef<RefCounted>& ref = items[i].mRef;
-        if (__atomic_sub_fetch(&ref.mPtr->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&ref.mPtr->mRefCount) <= 0)
             ref.mPtr->Destroy();  // warm 500
     }
     self->mCount = 0;

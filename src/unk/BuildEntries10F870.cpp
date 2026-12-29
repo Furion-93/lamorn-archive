@@ -16,7 +16,7 @@ struct SrcEntry {
 };
 SIZE_ASSERT(SrcEntry, 0x1C);
 
-// the record handed on to Fn_710010F924 (28 bytes)
+// the record handed on to UseEntries (28 bytes)
 struct Entry {
     u32 mBit;      // 0x00
     u8 mFlag;      // 0x04
@@ -27,7 +27,7 @@ struct Entry {
 };
 SIZE_ASSERT(Entry, 0x1C);
 
-u32 Fn_710010F924(void* self, u64 mask, Entry* entries, u32 count) __asm__("Fn_710010F924");
+u32 UseEntries(void* self, u64 mask, Entry* entries, u32 count) __asm__("Fn_710010F924");
 
 // kind -> format code; the compiler turns this into the table at 0x71013C2588
 static inline u32 MapKind(s32 kind) {
@@ -97,5 +97,5 @@ u32 BuildEntries(void* self, const SrcEntry* src, u32 count)
         bits = mask | (1ull << s.mBit);
         mask = bits;
     }
-    return Fn_710010F924(self, bits, entries, count);
+    return UseEntries(self, bits, entries, count);
 }

@@ -1,12 +1,9 @@
 // True when enabled, not waiting and every child agrees. Names are guesses.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
-class Child {
+class Child : public VirtualSlots<4> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
     virtual bool Check(void* a, void* b);  // +0x20
 };
 

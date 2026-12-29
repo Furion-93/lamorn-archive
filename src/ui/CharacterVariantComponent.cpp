@@ -1,21 +1,22 @@
 // build-flags: -fno-builtin-memcpy
 // CCharacterVariantComponent: see include/ui/CharacterVariantComponent.h.
 #include "game/ComponentTypes.h"
+#include "memory/Alloc.h"
+#include "memory/GameMemory.h"
 #include "ui/CharacterVariantComponent.h"
 #include "game/DamageComponent.h"
 #include "game/AssetAcquire.h"
 #include "game/EntityWorld.h"
+#include "ui/HudMessage.h"
 #include "ui/LinkIterator.h"
+#include "ui/RendererEntity.h"
+#include "util/Atomic.h"
 #include "util/Bytes.h"
 #include "util/Heap.h"
-
-extern "C" int __cxa_guard_acquire(u64* guard);
-extern "C" void __cxa_guard_release(u64* guard);
-void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
+#include "util/StaticGuard.h"
 
 extern u8 vt_CCharacterVariantComponent[] __asm__("g_71017D0108");     // 0x71017D0108
 extern u8 vt_VariantVariableListener[] __asm__("g_71017D0180");        // 0x71017D0180
-extern const EnumRef kNoRef __asm__("g_71013CB294");                   // 0x71013CB294
 extern const CharacterAsset::Name kEmptyName __asm__("g_7101875238");  // 0x7101875238
 // a name in the character's pose values: the one that holds the index of the variant; filled at the start of the game
 extern const u32 kVariantValueName __asm__("g_7101875CA8");  // 0x7101875CA8
@@ -31,13 +32,6 @@ extern u64 gModelsSceneKeyGuard __asm__("g_7101916A40");             // 0x710191
     __cxa_guard_release(guard);
 }
 
-// an entity with renderers, as far as it is known
-struct RendererEntity {
-    u8 _00[0xF8];
-    s32 mNumRenderers;  // 0xF8
-    u8 _FC[0x120 - 0xFC];
-    ImageRenderer** mRenderers;  // 0x120
-};
 OFFSET_ASSERT(RendererEntity, mRenderers, 0x120);
 
 // other components wait for it as well
@@ -169,7 +163,7 @@ void ReserveIndices(ModelIndices* indices, u64 capacity) __asm__(
     "_Z19ReserveGameU32Pool8P12PolicyVectorIj16GameMemoryPolicyILi8EEEm");  // 0x71002190D4
 // ReserveIndices without the check
 [[gnu::always_inline]] static inline void SetIndexCapacity(ModelIndices* indices, u64 capacity) {
-    s32* data = (s32*)AllocGameMemoryWide(capacity * sizeof(s32), 1, 8, nullptr);
+    s32* data = (s32*)AllocGameMemoryWide(capacity * sizeof(s32), kZeroed, 8, nullptr);
     s32* old = indices->mData;
     if (indices->mCount != 0) {
         const s32* it = old;                    // cold
@@ -230,7 +224,7 @@ bool CharacterAsset::Variant::CollectModels(const CharacterAsset* asset, ModelIn
 void NeededModels::Reserve(u64 capacity) {  // hot 1000000
     if (capacity <= (u64)(s64)mCapacity)
         return;
-    NeededModel* data = (NeededModel*)AllocGameMemoryWide(capacity * sizeof(NeededModel), 1, 8, nullptr);
+    NeededModel* data = (NeededModel*)AllocGameMemoryWide(capacity * sizeof(NeededModel), kZeroed, 8, nullptr);
     NeededModel* old = mData;
     if (s64 count = mCount) {
         NeededModel* to = data;                                                // cold
@@ -330,7 +324,7 @@ bool CharacterRenderer::GetModelRequests(const OptionalAssetGuid& sceneKey, Asse
     character = renderer->mCharacter;
     if (!character)
         return;
-    if (!(__atomic_load_n((u8*)&gModelsSceneKeyGuard, __ATOMIC_ACQUIRE) & 1) &&
+    if (!IsInitialized(&gModelsSceneKeyGuard) &&
         __cxa_guard_acquire(&gModelsSceneKeyGuard))
         MakeEmpty(&gModelsSceneKey, &gModelsSceneKeyGuard);
     const CharacterAsset* asset = character->mAsset;
@@ -389,8 +383,8 @@ bool CharacterRenderer::GetModelRequests(const OptionalAssetGuid& sceneKey, Asse
     if (!asset->mLocked)
         return;
     AssetObject* object = asset->mObj;
-    if (__atomic_sub_fetch(&object->mLockCount, 1, __ATOMIC_SEQ_CST) == 0) {
-        if (__atomic_load_n(&object->mPayload, __ATOMIC_ACQUIRE))
+    if (DropCount(&object->mLockCount) == 0) {
+        if (LoadAcquire(&object->mPayload))
             if (AssetPayload* payload = __atomic_exchange_n(&object->mPayload, nullptr, __ATOMIC_SEQ_CST))
                 FreePayload(object, payload);
     }
@@ -450,7 +444,7 @@ bool CharacterRenderer::GetModelRequests(const OptionalAssetGuid& sceneKey, Asse
     for (AssetRef *it = mAssets.mData, *end = it + mAssets.mCount; it != end; it++) {
         if (!it->mLocked)
             continue;
-        AssetPayload* payload = __atomic_load_n(&it->mObj->mPayload, __ATOMIC_ACQUIRE);
+        AssetPayload* payload = LoadAcquire(&it->mObj->mPayload);
         if (!payload || !payload->mObject)
             return false;
     }
@@ -481,11 +475,11 @@ bool CharacterRenderer::GetModelRequests(const OptionalAssetGuid& sceneKey, Asse
     for (u64 i = 0; i != count; i++)
         if (names->mNames->mHashes[i] == kVariantValueName)
             return names->mValues[i];
-    return 0xFFFFFFFF;
+    return PoseValue::kNowhere;
 }
 [[gnu::always_inline]] static inline u32 FindVariantValue(const CharacterAsset* asset) {
     u32 value = FindVariantValueIn(asset->mUnk18->mNames);
-    if (value == 0xFFFFFFFF && asset->mMoreNames)
+    if (value == PoseValue::kNowhere && asset->mMoreNames)
         value = FindVariantValueIn(asset->mMoreNames->mNames);
     return value;
 }
@@ -542,7 +536,7 @@ bool CCharacterVariantComponent::ApplyAtStart(StateContext* ctx) {
 // --- events
 
 [[gnu::always_inline]] static inline void SetCapacity(CCharacterVariantComponent::Assets* assets, s32 capacity) {
-    AssetRef* data = (AssetRef*)operator new[]((s64)capacity * sizeof(AssetRef), "NA(0)", nullptr);
+    AssetRef* data = (AssetRef*)HeapAllocArray((s64)capacity * sizeof(AssetRef));
     if (assets->mCount != 0) {
         AssetRef* to = data;
 #pragma nounroll
@@ -560,7 +554,7 @@ bool CCharacterVariantComponent::ApplyAtStart(StateContext* ctx) {
 void CCharacterVariantComponent::OnLinksResolved(StateContext* ctx) {
     ResolveLinks(this, ctx);
     if (const CharacterRenderer* renderer = FindCharacter(ctx)) {
-        if (!(__atomic_load_n((u8*)&gRequestsSceneKeyGuard, __ATOMIC_ACQUIRE) & 1) &&
+        if (!IsInitialized(&gRequestsSceneKeyGuard) &&
             __cxa_guard_acquire(&gRequestsSceneKeyGuard))
             MakeEmpty(&gRequestsSceneKey, &gRequestsSceneKeyGuard);
         AssetRequests requests = {0, 0, nullptr};

@@ -1,14 +1,11 @@
 #pragma once
 // The camera that follows the player on a bike. That it is the bike's is a guess: the component it takes a value from
-// (kBikeClass) is the one that the script functions BikeBoostSubflow, BikePowerSlideSubflow and FinishedBoostCombo ask.
+// (kTypeBike) is the one that the script functions BikeBoostSubflow, BikePowerSlideSubflow and FinishedBoostCombo ask.
 // All other names are guesses, too; angles are in radians unless the name says degrees.
 #include "audio/SoundShape.h"
+#include "game/ComponentTypes.h"
 #include "math/Transform.h"
 #include "unk/ParamSet.h"
-
-static constexpr u32 kBikeClass = 0xD77368BB;
-static constexpr u32 kPlayerClass = 0x3FFFCCB4;      // IsInMorphBall, SummonBike, EnsureFirstPersonCameraOn
-static constexpr u32 kPlayerBaseClass = 0x7AA90231;  // what it is derived from
 
 struct FollowedPlayer {
     virtual void V00();
@@ -48,7 +45,7 @@ struct BikeCameraSettings {
     f32 mCurveMin;         // 0x250
     f32 mCurveMax;         // 0x254
     u8 _258[2];
-    s8 mCurveMode;  // 0x25A, 1: limited to mCurveMin..mCurveMax, 2: wrapped into it
+    s8 mCurveMode;  // 0x25A, SoundCurve::RangeMode for mCurveMin..mCurveMax
     u8 _25B[5];
     u8 mPitchCurve260[0x60];  // 0x260
     f32 mBlendNear;           // 0x2C0, the value of a slow bike

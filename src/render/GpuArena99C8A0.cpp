@@ -1,9 +1,8 @@
 // Gives out memory of the GPU arenas (render/GpuArena.h): from the first shared region that is free and has room, or,
 // with kAligned, from the current one of the two regions for pieces at multiples of 16 bytes. A piece never crosses a
 // page. A region that is full stays locked. Names are guesses.
+#include "memory/SmallAllocator.h"
 #include "render/GpuArena.h"
-
-void ThreadYield();  // 0x710099CBE8
 
 extern s32 gAlignedRegion __asm__("g_710182E480");  // 0x710182E480, which of mAligned is in use, negative: none
 

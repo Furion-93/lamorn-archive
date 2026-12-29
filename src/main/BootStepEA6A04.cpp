@@ -5,21 +5,15 @@
 #include "game/AssetRef.h"
 #include "main/GameSystem.h"
 #include "memory/Alloc.h"
+#include "nn/os.h"
+#include "util/Atomic.h"
+#include "util/CString.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
+#include "util/StaticGuard.h"
 #include "util/String.h"
 #include "util/UniquePtr.h"
-
-extern "C" void* memset(void* dst, int c, size_t n);
-extern "C" char* strncpy(char* dst, const char* src, size_t n);
-extern "C" int __cxa_guard_acquire(u64* guard);
-extern "C" void __cxa_guard_release(u64* guard);
-namespace nn::os {
-struct ReaderWriterLockType;
-u64 GetSystemTick();
-void AcquireReadLock(ReaderWriterLockType* lock);
-void ReleaseReadLock(ReaderWriterLockType* lock);
-}  // namespace nn::os
+#include "util/VirtualSlots.h"
 
 extern RefCounted gNullDirect __asm__("gNullResource");
 extern const s64 gTickFrequency __asm__("g_710182A048");
@@ -38,7 +32,7 @@ struct BootHandle {
         o.mObj->AddRef();
     }
     ~BootHandle() {
-        if (__atomic_sub_fetch(&mObj->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&mObj->mRefCount) <= 0)
             mObj->Destroy();
     }
 };
@@ -56,15 +50,7 @@ struct Handler7;
 struct Handler12;
 struct Handler1B;
 
-struct Item {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
-    virtual void V18();
-    virtual void V20();
-    virtual void V28();
-    virtual void V30();
-    virtual void V38();
+struct Item : VirtualSlots<8> {
     virtual bool IsReady();  // +0x40
 };
 struct ItemSlot {
@@ -81,22 +67,15 @@ struct ResourceSys {
     u8 _1C[4];
     Bucket mBuckets[4];  // 0x20
     u8 _60[0x80 - 0x60];
-    nn::os::ReaderWriterLockType* LockAt() { return (nn::os::ReaderWriterLockType*)((u8*)this + 0x80); }
+    u8 mLockData[1];  // 0x80, the real size is not known here
+
+    nn::os::ReaderWriterLockType* GetLock() { return (nn::os::ReaderWriterLockType*)mLockData; }
 };
 
-struct AssetNames {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
-    virtual void V18();
-    virtual void V20();
+struct AssetNames : VirtualSlots<5> {
     virtual void* Find(const char* name);  // +0x28
 };
-struct BootAssetLoader {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
-    virtual void V18();
+struct BootAssetLoader : VirtualSlots<4> {
     virtual AssetRef Get(void* group);          // +0x20
     virtual AssetRef GetByName(const char* name);  // +0x28
     virtual void V30();
@@ -286,7 +265,7 @@ struct BootString {
     u64 mLength;
 
     BootString(const char* str, u64 n) {
-        u8* block = (u8*)operator new[](n + 0x11, "NA(0)", nullptr);
+        u8* block = (u8*)HeapAllocArray(n + 0x11);
         mData = (char*)block + 0x10;
         mBuffer = (StringBuffer*)block;
         *(u64*)block = n + 1;
@@ -296,7 +275,7 @@ struct BootString {
         mData[n] = 0;
     }
     ~BootString() {
-        if (mBuffer && __atomic_sub_fetch(&mBuffer->refCount, 1, __ATOMIC_SEQ_CST) == 0)
+        if (mBuffer && DropCount(&mBuffer->refCount) == 0)
             HeapFree(mBuffer);
     }
 };
@@ -312,7 +291,7 @@ struct IniLoader {
 };
 
 [[gnu::always_inline]] static inline s64 Elapsed(u64 start) {
-    return (s64)(nn::os::GetSystemTick() - start) / gTickFrequency;
+    return (s64)(nn::os::GetSystemTick().value - start) / gTickFrequency;
 }
 
 [[gnu::always_inline]] static inline void Push(EventQueue* q, const Event& e) {
@@ -327,7 +306,7 @@ struct IniLoader {
 [[gnu::always_inline]] static inline void LoadIni(Boot* self, const void* path) {
     u8 found = 0;
     if (!(FindFile(&found, path, 5, 0) & 0xFF) && found) {
-        IniLoader* o = (IniLoader*)operator new(0x58, "NA(0)", nullptr);
+        IniLoader* o = AllocFor<IniLoader>();
         ConstructIniLoader(o, path);
         o->mData = nullptr;
         o->mOwner = &gNullDirect;
@@ -342,13 +321,13 @@ struct IniLoader {
 // all resource items ready (under the read lock)
 [[gnu::always_inline]] static inline bool ResourcesReady() {
     ResourceSys* sys = gResources;
-    nn::os::AcquireReadLock(sys->LockAt());
+    nn::os::AcquireReadLock(sys->GetLock());
     bool ok = true;
     for (Bucket *b = sys->mBuckets, *end = b + sys->mBucketCount; b != end; ++b)
         for (ItemSlot *i = b->mItems, *iend = i + b->mCount; i != iend; ++i)
             if (!i->mItem->IsReady())
                 ok = false;
-    nn::os::ReleaseReadLock(sys->LockAt());
+    nn::os::ReleaseReadLock(sys->GetLock());
     return ok;
 }
 
@@ -365,7 +344,7 @@ struct IniLoader {
 
 // the progress display gets the time left of this slice
 [[gnu::always_inline]] static inline bool LoadAssetGroup(AssetGroup* p, u64 start) {
-    u64 now = nn::os::GetSystemTick();
+    u64 now = nn::os::GetSystemTick().value;
     if (!p)
         return true;
     f32 left = (f32)(10000 - (s64)(now - start) / gTickFrequency) / kTicksPerSecond;
@@ -381,7 +360,7 @@ void BootStep(Boot* self, EventQueue* queue) __asm__("_Z14BootStepEA6A04P10BootE
 // scheduling differ.
 // 0x7100EA6A04
 void BootStep(Boot* self, EventQueue* queue) {
-    u64 start = nn::os::GetSystemTick();
+    u64 start = nn::os::GetSystemTick().value;
     if (Elapsed(start) > 9999)
         return;
     do {
@@ -405,7 +384,7 @@ void BootStep(Boot* self, EventQueue* queue) {
             }
             {
                 void* param = self->mParam;
-                RefCounted* p = (RefCounted*)operator new(0x38, "NA(0)", nullptr);
+                RefCounted* p = (RefCounted*)HeapAlloc(0x38);
                 p->mRefCount = 1;
                 *(const void**)p = kHandler12BoxVtable;
                 ConstructHandler12((u8*)p + 0x10, param);
@@ -445,7 +424,7 @@ void BootStep(Boot* self, EventQueue* queue) {
                     u64 len = 0;
                     while (buf[len])
                         len++;
-                    if (!(__atomic_load_n((u8*)&gBuildStampSizeGuard, __ATOMIC_ACQUIRE) & 1) &&
+                    if (!IsInitialized(&gBuildStampSizeGuard) &&
                         __cxa_guard_acquire(&gBuildStampSizeGuard)) {
                         gBuildStampSize = kStampEnd - gStampStart + 0x73;
                         __cxa_guard_release(&gBuildStampSizeGuard);
@@ -527,7 +506,7 @@ void BootStep(Boot* self, EventQueue* queue) {
             NextState(self);
             if (name.mStatic) {
                 if (StringBuffer* buf = (StringBuffer*)name.s.mUnk08) {
-                    if (__atomic_sub_fetch(&buf->refCount, 1, __ATOMIC_SEQ_CST) == 0)
+                    if (DropCount(&buf->refCount) == 0)
                         HeapFree(buf);
                 }
             }
@@ -641,7 +620,7 @@ void BootStep(Boot* self, EventQueue* queue) {
                     self->mHints.mLocked = 1;
                 }
             }
-            void** o = __atomic_load_n((void***)((u8*)self->mHints.mObj + 0x38), __ATOMIC_ACQUIRE);
+            void** o = LoadAcquire((void***)((u8*)self->mHints.mObj + 0x38));
             if (!o || !*o)
                 break;
             AssignOptionalAsset(self->mContext->mShaderHints, &self->mHints);

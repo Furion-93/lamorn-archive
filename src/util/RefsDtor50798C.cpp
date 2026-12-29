@@ -1,6 +1,7 @@
 // Destructor: the members at +0x6C and +0x48, the references at +0x40 and +0x30, the member at +0xC,
 // then the base (Fn_710014D92C, tail call), as Refs::Destroy (RefsDtor9353E0.cpp). Names are
 // guesses.
+#include "util/Atomic.h"
 #include "util/RefCounted.h"
 
 void BaseDtor(u8* self) __asm__("Fn_710014D92C");     // 0x710014D92C
@@ -24,9 +25,9 @@ struct Refs {
 void Refs::Destroy() {  // hot
     DestroyMember507A30(mMember6C);
     DestroyMember507A2C(mMember48);
-    if (__atomic_sub_fetch(&mRefB->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    if (DropCount(&mRefB->mRefCount) <= 0)
         mRefB->Destroy();  // cold
-    if (__atomic_sub_fetch(&mRefA->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    if (DropCount(&mRefA->mRefCount) <= 0)
         mRefA->Destroy();  // count 2
     DestroyMember48FA04(mMember0C);
     BaseDtor((u8*)this);

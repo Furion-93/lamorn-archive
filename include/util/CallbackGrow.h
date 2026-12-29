@@ -4,10 +4,7 @@
 #include "memory/Alloc.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
-
-inline void* operator new(size_t, void* ptr) noexcept {
-    return ptr;
-}
+#include "util/PlacementNew.h"
 
 struct InlineCallback463130 {
     InlineCallback463130(const InlineCallback463130& other) : mSelf(nullptr), mUnk08(0), mUnk10(0), mFunc(0) {
@@ -39,7 +36,7 @@ struct CallbackArray463130 : HeapArray<InlineCallback463130> {};
         next *= 2;
     } while (c < need);
     InlineCallback463130* data =
-        c * sizeof(InlineCallback463130) ? (InlineCallback463130*)operator new[](c * sizeof(InlineCallback463130), "NA(0)", nullptr) : nullptr;
+        c * sizeof(*data) ? (InlineCallback463130*)HeapAllocArray(c * sizeof(*data)) : nullptr;
     InlineCallback463130* src = a->mData;
     if (a->mCount != 0) {
         InlineCallback463130* end = src + a->mCount;  // cold

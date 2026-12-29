@@ -8,12 +8,14 @@
 #include "util/Bytes.h"
 #include "util/KeyedSharedPtr.h"
 #include "util/VectorInsert.h"  // placement new
+#include "util/OwnedObject.h"
+#include "util/VirtualSlots.h"
 
 struct Id108120;
 struct GuidSlotHandle;
 void InitGuidSlotHandle(GuidSlotHandle* self, const Id108120* id, u32 arg)
     __asm__("_Z24InitGuidSlotHandle108120P20GuidSlotHandle108120PK8Id108120j");  // 0x7100108120
-extern ENGINE_API const Id108120 gInvalidIdGot131530;  // GOT entry 0x71018231E8
+extern ENGINE_API const Id108120 gInvalidIdGot __asm__("gInvalidIdGot131530");  // GOT entry 0x71018231E8
 
 struct Obj576D44;
 void ConstructPart(Obj576D44* self) __asm__("Fn_7100576D44");  // 0x7100576D44
@@ -40,12 +42,8 @@ struct Owner {
 };
 
 // asset sources make assets through vtable +0x20
-class AssetMaker {
+class AssetMaker : public VirtualSlots<4> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
     virtual AssetRef Make(const void* key);  // +0x20
 };
 
@@ -139,9 +137,9 @@ void InitAssetUser(AssetUser* self, Owner* owner, u32 kind, Desc* desc, Resource
     AssetRef asset(made);
     AssetHandle* handle = &self->mHandle;
     if (self->mHasHandle)
-        (**(void (***)(void*))handle)(handle);  // its destructor
+        ((OwnedObject*)handle)->Destroy();
     self->mHasHandle = true;
-    InitGuidSlotHandle((GuidSlotHandle*)handle, &gInvalidIdGot131530, 0);
+    InitGuidSlotHandle((GuidSlotHandle*)handle, &gInvalidIdGot, 0);
     handle->mVtable = kHandleVtable;
     handle->mSlot = 24;
     handle->mUnk2C = 1;

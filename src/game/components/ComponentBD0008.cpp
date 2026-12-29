@@ -1,3 +1,4 @@
+// Component of type 0xC5BFD655; what it does is not known.
 // Component with a callback, an owned object, two heap arrays and an owned heap object that has a
 // buffer (only the destructor is known). Names are guesses.
 #include "game/Component.h"
@@ -10,8 +11,8 @@ struct BufferOwnerC8 : HeapObject {
     void* mData;  // 0xC8
 };
 
-struct ComponentBD0008 : Component {
-    ~ComponentBD0008() __asm__("Fn_7100BD0008");  // 0x7100BD0008
+struct ComponentC5BFD655 : Component {
+    ~ComponentC5BFD655() __asm__("Fn_7100BD0008");  // 0x7100BD0008
 
     u64 _38;
     Callback callback;                  // 0x40
@@ -22,7 +23,7 @@ struct ComponentBD0008 : Component {
     PodArray arrayB;                    // 0x118
     InlineUnique<BufferOwnerC8> owner;  // 0x128
 };
-OFFSET_ASSERT(ComponentBD0008, owner, 0x128);
+OFFSET_ASSERT(ComponentC5BFD655, owner, 0x128);
 
 // 0x7100BD0008
-ComponentBD0008::~ComponentBD0008() {}
+ComponentC5BFD655::~ComponentC5BFD655() {}  // inline ~Callback ~Component warm 10 ~InlineUnique ~PodArray warm 100 ~ComponentUnique

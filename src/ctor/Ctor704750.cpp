@@ -19,72 +19,43 @@ struct Obj704750 {
 u32 Init704750(Obj704750* self, u8* a1);
 
 // 0x7100704750
-u32 Init704750(Obj704750* self, u8* a1) {
-    alignas(16) u8 frame[0x30];
-    u32 v0 = self->mUnk134;
-    At<u64>(frame, 0x20) = 0;
-    At<u64>(frame, 0x28) = 0;
-    u64 m22;
-    u64 m20;
-    u64 m19;
-    u64 m16;
-    EntityBase* ent0 = FindTypedEntityOnce((EntityWorld*)a1, v0, 0x931B692Fu);
-    if (!ent0) {
-        m19 = (u64)kNoParam;
-        m16 = 0;
+u32 Init704750(Obj704750* self, u8* a1) {  // hot
+    alignas(4) u8 list[0x10];
+    alignas(4) u8 visitor[0x20];
+    u32 handle = self->mUnk134;
+    At<u64>(list, 0x0) = 0;
+    At<u64>(list, 0x8) = 0;
+    u32* chosen;
+    u64 items;
+    EntityBase* e = FindTypedEntityOnce((EntityWorld*)a1, handle, 0x931B692F);
+    if (!e) {
+        chosen = (u32*)kNoParam;
+        items = 0;
     } else {
-        u64 m15;
-        u64 m12;
-        u64 m11;
-        u64 m8;
-        u64 m7;
-        u64 m4;
-        u32 r1 = Fn_7100704894();
-        At<void*>(frame, 0) = Vtable_71017CB228;
-        At<void*>(frame, 0x8) = a1;
-        At<u64>(frame, 0x10) = self->mUnk20;
-        At<u32>(frame, 0x18) = 4;
-        Fn_7100083558((u64)ent0, (u8*)a1 + 0x38, (u64)r1, frame, frame + 0x20);
-        u32 v7 = At<u32>(frame, 0x20);
-        u64 m3;
-        u64 m2;
-        if (v7 != 0) {
-            u64 m1;  // cold
-            u64 m0;  // cold
-            if (v7 != 1) {  // cold
-                u64 v9 = At<u64>(self->mUnk20, 0x90);
-                u32 t4 = 0x3039u + At<u32>(v9, 0) * 0x41C64E6Du;
-                At<u32>(v9, 0) = t4;
-                u32 t5 = t4 >> 16;
-                u32 t6 = (u32)(v7 == 0 ? 0 : ((s32)t5 == (u32)1 << 31 && (s32)v7 == -1) ? (s32)t5 : (s32)t5 / (s32)v7);
-                u64 v11 = At<u64>(frame, 0x28);
-                u64 t8 = (u64)&((f32*)(v11))[(u64)(u32)(t5 - t6 * v7)];
-                m1 = t8;
-                m0 = v11;
-            } else {  // cold
-                u64 v12 = At<u64>(frame, 0x28);
-                m1 = v12;
-                m0 = v12;
-            }
-            m3 = m1;  // cold
-            m2 = m0;  // cold
+        u8* world = a1 + 0x38;
+        u32 key = Fn_7100704894();
+        At<void*>(visitor, 0x0) = Vtable_71017CB228;
+        At<void*>(visitor, 0x8) = a1;
+        At<u64>(visitor, 0x10) = self->mUnk20;
+        At<u32>(visitor, 0x18) = 4;
+        Fn_7100083558((u64)e, world, key, visitor, list);
+        u32 count = At<u32>(list, 0x0);
+        if (count == 0) {
+            items = At<u64>(list, 0x8);
+            chosen = (u32*)kNoParam;
+        } else if (count == 1) {
+            items = At<u64>(list, 0x8);  // warm 1
+            chosen = (u32*)items;  // warm 1
         } else {
-            u64 v13 = At<u64>(frame, 0x28);
-            m3 = (u64)kNoParam;
-            m2 = v13;
+            u32* seed = At<u32*>(self->mUnk20, 0x90);  // warm 1
+            u32 next = *seed * 0x41C64E6D + 0x3039;  // warm 1
+            *seed = next;  // warm 1
+            u32 random = next >> 16;  // warm 1
+            items = At<u64>(list, 0x8);  // warm 1
+            chosen = (u32*)items + (u32)((s32)random % (s32)count);  // warm 1
         }
-        m7 = m3;
-        m4 = m2;
-        m11 = m7;
-        m8 = m4;
-        m15 = m11;
-        m12 = m8;
-        m19 = m15;
-        m16 = m12;
     }
-    m22 = m19;
-    m20 = m16;
-    u32 v14 = At<u32>(m22, 0);
-    Free(m20);
-    return v14;
+    u32 value = *chosen;
+    Free(items);
+    return value;
 }

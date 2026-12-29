@@ -5,8 +5,8 @@
 // 0x7100D4E698
 AssetObject::~AssetObject() {
     if (AssetPayload* payload = __atomic_exchange_n(&mPayload, nullptr, __ATOMIC_ACQ_REL)) {
-        payload->mState = 7;  // cold
-        payload->mResult = 0;  // cold
+        payload->mState = AssetPayload::kReleased;  // cold
+        payload->mResult = AssetPayload::kNoResult;  // cold
         FreePayload(this, payload);  // cold
     }
 }

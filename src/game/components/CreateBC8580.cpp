@@ -1,4 +1,4 @@
-// A component of type 400bc147. Names are guesses.
+// A component of type 0x400BC147. Names are guesses.
 #include "game/ComponentParts.h"
 
 extern const u8 kComponent400BC147Vtable[] __asm__("g_71017C3700");  // 0x71017C3700

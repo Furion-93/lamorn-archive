@@ -2,6 +2,7 @@
 // Stays U: the original keeps the frame inside the double-precision block (shrink wrapping) and does
 // not speculate (d + 1) * 2 above the opposite check.
 #include "math/Functions.h"
+#include "math/VectorMath.h"
 #include "util/FastMath.h"
 
 extern const Quat kIdentity __asm__("g_71013CE3CC");  // 0x71013CE3CC, {1, 0, 0, 0}
@@ -17,7 +18,7 @@ bool QuatFromTo(Quat* out, const Vec3* from, const Vec3* to)
 // are opposite; renormalized in double precision when they are almost opposite.
 // 0x7100B447E0
 bool QuatFromTo(Quat* out, const Vec3* from, const Vec3* to) {  // hot 100000
-    f32 d = from->x * to->x + from->y * to->y + from->z * to->z;
+    f32 d = Dot(*from, *to);
     if (d >= kSame) {
         *out = kIdentity;  // cold
         return true;

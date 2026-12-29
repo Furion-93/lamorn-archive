@@ -1,8 +1,6 @@
 // Reserve of a {count, capacity, data} array of 16-byte PODs in tagged memory. Names are guesses.
 #include "memory/Alloc.h"
 
-void Free(void* ptr);  // 0x7100002A38
-
 struct Pod16 {
     u64 a, b;
 };
@@ -22,7 +20,7 @@ struct Pod16Array {
     u64 bytes = count * sizeof(Pod16);  // warm 10
     Pod16* data;  // warm 10
     if (bytes) {  // warm 10
-        data = (Pod16*)AllocTagged(bytes, 2, 1, 8, "NA(0)", "uint8");  // warm 10
+        data = (Pod16*)AllocArray(bytes);  // warm 10
     } else {
         data = nullptr;  // warm 3
         __asm__ volatile("");  // warm 3

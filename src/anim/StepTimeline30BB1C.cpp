@@ -7,10 +7,10 @@
 // M: equiv EQUAL (99 %); the first step is written out like the original's peeled iteration, the partial step and the
 // loop constants are placed differently (0x8BC vs 0x854 bytes).
 #include "math/Constants.h"
+#include "math/MinMax.h"
 #include "types.h"
+#include "util/CString.h"
 #include "util/FastMath.h"
-
-extern "C" void* memset(void* dst, int c, size_t n);
 
 typedef f32 Row __attribute__((ext_vector_type(4), aligned(4)));
 
@@ -137,8 +137,7 @@ struct Effect {
         p = 0.0f;
     } else {
         p = (c->mT + (f32)frame) * FastRecip(end != 0 ? (f32)end : 1.0f);
-        p = 0.0f - p >= 0.0f ? 0.0f : p;
-        p = p - 1.0f >= 0.0f ? 1.0f : p;
+        p = Clamp01(p);
     }
     c->mInfo.mProgress = p;
     f32 percent = p * 100.0f;
@@ -236,7 +235,7 @@ void StepEffect(Effect* self, f64 dt) {  // hot
     if (Track* speed = self->mDef->mSpeed) {
         f32 s = 1.0f;                         // cold
         speed->Eval(&ctx, self->mFrame, &s);  // cold
-        s = 0.0f - s >= 0.0f ? 0.0f : s;      // cold
+        s = Max(0.0f, s);      // cold
         frames = (f64)s * dt * 15360.0;       // cold
     } else {
         frames = dt * 15360.0;

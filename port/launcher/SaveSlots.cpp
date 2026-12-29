@@ -58,6 +58,7 @@ GAME void __real__Z10Init978E2CP9Obj978E2CPhS1_(u8* self, u8* out, const u8* wha
 GAME void __wrap__Z10Init978E2CP9Obj978E2CPhS1_(u8* self, u8* out, const u8* what);
 void mp4x_bossrush_start(u8* room);  // BossRush.cpp
 int mp4x_bossrush_slots();           // there
+bool mp4x_finish_is(const u8* state);  // AfterFinish.cpp
 }
 
 namespace port::slots {
@@ -458,6 +459,30 @@ void JustStarted() {
     gRow = {0, 1, 2}, gLast = -1, gLoaded = false;
 }
 
+ALONE int Keep(u8* saves, u32 entry) {
+    const int from = (int)StateOf(entry) % kSlots;
+    int to = 0;
+    NeedLoaded(saves);
+    while (to < kSlots && !Empty(to)) to++;
+    if (to == kSlots) return 0;
+    Options options;
+    void* const shared = options.Get(saves);
+    for (int k : {0, kSlots}) {
+        u8* const state = State(from + k);
+        if (!state) continue;
+        BringUpToDate(state);
+        Loaded copy;
+        copy.head.version = At<u32>(state, kVersion);
+        copy.bytes.assign((const char*)state + kBytes, std::min<size_t>(At<u32>(state, kLength), kBuffer));
+        const Entry made{1, MakeState(saves, copy, shared)};
+        if (const int r = RowOf(to); r >= 0) Table(saves)[r + (k ? kRows : 0)] = made;
+        else gStore[to + k] = made;
+        SetRoundOf((u32)(to + k), RoundOf((u32)(from + k)));
+        gKnown[to + k] = false;
+    }
+    return to + 1;
+}
+
 static std::array<int, kRows> gBefore;
 static u32 gBeforeCurrent;
 void BeforeWrite(u8* saves) {
@@ -480,6 +505,8 @@ const char* MarkInRow(int row) {
     const u32 slot = (u32)gRow[(size_t)row];
     for (u32 state : {slot, slot + kSlots})
         if (const char* mark = State((int)state) ? MarkOf(state) : nullptr) return mark;
+    for (int state : {(int)slot, (int)slot + kSlots})
+        if (const u8* save = State(state); save && mp4x_finish_is(At<u8*>(save, kGameOf))) return "FinishedSave";
     return nullptr;
 }
 void RowFocused(u8* list, u8* world) { gList = MakeRef(list, world); }

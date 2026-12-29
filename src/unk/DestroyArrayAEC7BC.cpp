@@ -1,8 +1,8 @@
 // Destroys each 0x238-byte element of an array (b5::LocalArrays6B6938 at its start), then frees the
 // array. Names are guesses.
+#include "memory/Alloc.h"
 #include "types.h"
 
-void Free(void* ptr);  // 0x7100002A38
 void DestroyLocalArrays(void* p) __asm__("_ZN2b517LocalArrays6B6938D1Ev");
 
 struct Elem {

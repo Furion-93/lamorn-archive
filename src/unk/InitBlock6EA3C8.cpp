@@ -12,9 +12,11 @@ struct Pair16 {
 struct Object {
     u8 mBlock[0x14];   // 0x00
     u8 unk14[4];
-    u8 unk18[0xB8 - 0x18];
+    u8 unk18[0x24 - 0x18];
+    u8 mInner24[0xB8 - 0x24];  // 0x24
     u8* mPtrB8;        // 0xB8
-    u8 unkC0[0xF0 - 0xC0];
+    u8 unkC0[0xCC - 0xC0];
+    u8 mInnerCC[0xF0 - 0xCC];  // 0xCC
     Pair16 mPairF0;    // 0xF0
     u8* mPtr100;       // 0x100
     u8 unk108[8];
@@ -26,10 +28,10 @@ struct Object {
 // 0x71006EA3C8
 Object::Object() {
     __builtin_memcpy(mBlock, GetDefaultBlock(), 0x14);
-    u8* inner = (u8*)this + 0x24;  // kept in x20 across the memset
+    u8* inner = mInner24;  // kept in x20 across the memset
     FillBytes(unk18, 0, 0xF8);
     mPtrB8 = inner;
     mPairF0 = {};
-    mPtr100 = (u8*)this + 0xCC;
+    mPtr100 = mInnerCC;
     mPair110 = {};
 }

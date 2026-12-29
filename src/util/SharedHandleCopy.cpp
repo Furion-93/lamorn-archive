@@ -1,7 +1,6 @@
 // An out-of-line copy constructor of a SharedHandle wrapper. Names are guesses.
+#include "util/PlacementNew.h"
 #include "util/SharedHandle.h"
-
-inline void* operator new(size_t, void* where) noexcept { return where; }
 
 struct SharedHandleRef {
     union {

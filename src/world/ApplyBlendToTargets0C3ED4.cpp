@@ -3,8 +3,10 @@
 // list is left at the first object that has the value already. Called from 76 places. Names are guesses, those of the
 // setters are the types'.
 #include "audio/Curve.h"
+#include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
 #include "game/EntityLookup.h"
+#include "math/Near.h"
 #include "math/Vectors.h"
 #include "world/TargetList.h"
 
@@ -29,10 +31,10 @@ struct Target {
     virtual void Unk88();
     virtual void Apply(EntityWorld* world, f32 value);  // +0x90
 
-    bool IsActive() const { return (mFlags & 0xF8) == 0xD8; }
+    bool IsActive() const { return IsActiveState(mFlags); }
 
     u8 _08[0x1C - 0x08];
-    u8 mFlags;  // 0x1C, as EntityBase::mFlags; bits 3..7: 0x1B = active
+    u8 mFlags;  // 0x1C, as EntityBase::mFlags
 };
 
 // type kTypeRowLogic
@@ -93,10 +95,10 @@ void SetCurved(CurvedTarget* t, EntityWorld* world, f32 v) __asm__("Fn_710006773
 
 // 0x71000C3ED4
 void ApplyBlend(BlendTargetList* list, EntityWorld* world, void* sender, const EntityPlace* source, f32 value) {
-    f32 v = vec::Min(vec::Max(0.0f, value), 1.0f);
+    f32 v = vec::Clamp01(value);
     for (s64 i = 0; i < list->mCount; ++i) {
         BlendTarget* entry = &list->mEntries[i];
-        if (entry->mSkipsSame && entry->mHasLast && __builtin_fabsf(entry->mLast - v) < kEpsilon)
+        if (entry->mSkipsSame && entry->mHasLast && IsNear(entry->mLast, v, kEpsilon))
             return;
         Target* t = (Target*)FindLiveEntity(world, entry->mHandle);
         if (!t)
@@ -151,7 +153,7 @@ void ApplyBlend(BlendTargetList* list, EntityWorld* world, void* sender, const E
             f32 old = l->mValue;
             SetLevel(l, world, 1, v * l->mScale);
             f32 now = l->mValue;
-            if (!(__builtin_fabsf(old - now) < kEpsilon))
+            if (!IsNear(old, now, kEpsilon))
                 l->mIsRising = old < now;
             break;
         }

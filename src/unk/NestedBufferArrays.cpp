@@ -1,5 +1,6 @@
 // Destructor of an object with two loose heap buffers and fixed arrays of heap buffers (one of them
 // nested). Names are guesses.
+#include "unk/OwnedArrays.h"
 #include "util/Heap.h"
 
 namespace {
@@ -12,19 +13,6 @@ struct HeapPtr {
 struct SizedBuffer {
     u64 mSize;
     HeapPtr mData;  // 0x08
-};
-
-template <typename T, int N>
-struct FixedArray {
-    s32 mCount;
-    u8 unk04[4];
-    union {
-        T mItems[N];
-    };
-    ~FixedArray() {
-        for (s64 i = 0; i < mCount; i++)
-            mItems[i].~T();
-    }
 };
 
 }  // namespace

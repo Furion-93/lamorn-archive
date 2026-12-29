@@ -2,6 +2,7 @@
 // slot (Init177D4). The slot's entry is created on first use (Fn_7100015F20) and started once
 // (Fn_71000BB0A8); the result holds the slot index and a reference to the entry, {0, empty} when no
 // slot is free. Names are guesses.
+#include "util/Atomic.h"
 #include "util/RefCounted.h"
 #include "util/RefPairs.h"
 
@@ -39,12 +40,12 @@ void StartEntry(u64 key) __asm__("Fn_71000BB0A8");
 Slot PoolAcquire(Pool* pool, u32 last) __asm__("fn_7100013D30");
 
 static inline void Release(RefCounted* obj) {
-    if (__atomic_sub_fetch(&obj->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    if (DropCount(&obj->mRefCount) <= 0)
         obj->Destroy();
 }
 
 static inline bool ClaimFirst(Pool* pool, u32* index) {
-    u32 bits = __atomic_load_n(&pool->mFree, __ATOMIC_ACQUIRE);
+    u32 bits = LoadAcquire(&pool->mFree);
     u32 n = pool->mCount;
     if (n == 0) return false;
     for (;;) {

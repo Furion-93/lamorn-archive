@@ -2,11 +2,20 @@
 // Functional decompilation: same behaviour and call order as the original, not matching. All names
 // except the nn:: ones are guesses.
 #include "main/Event.h"
+#include "main/FrameRate.h"
 #include "main/GameSystem.h"
 #include "main/MainLoop.h"
+#include "nn/os.h"
+#include "res/Fence.h"
 #include "util/Allocator.h"
+#include "util/Atomic.h"
 #include "util/Heap.h"
+#include "util/SpinWait.h"
 #include "util/String.h"
+#include "util/VirtualSlots.h"
+
+// a performance configuration of nn::oe for the boost mode
+static constexpr u32 kBoostConfig = 0x92220008;
 
 namespace nn::oe {
 enum PerformanceMode {
@@ -16,10 +25,6 @@ enum PerformanceMode {
 bool TryPopNotificationMessage(u32* message);
 void SetPerformanceConfiguration(PerformanceMode, int);
 }  // namespace nn::oe
-
-namespace nn::os {
-void YieldThread();
-}
 
 // --- engine pieces only seen from here ------------------------------------------------------------
 
@@ -54,7 +59,6 @@ struct FrameTiming {
     TimingPair mTimes;  // 0x08
     f32 mDelta;         // 0x10
 };
-void WaitForLock(FrameTiming* timing);  // 0x7100057E44
 
 static void LockTiming(FrameTiming* t) {
     s32 expected = 0;
@@ -85,7 +89,7 @@ static void LockTiming(FrameTiming* t) {
 }
 
 static void UnlockTiming(FrameTiming* t) {
-    __atomic_store_n(&t->mLock, 0, __ATOMIC_RELEASE);
+    StoreRelease(&t->mLock, 0);
 }
 
 struct TimingState {
@@ -133,7 +137,7 @@ struct ClockRates {
 
 // nn::oe performance configurations for each quality level
 static const int kBoostConfigs[] = {0x10001, 0x20003, 0x20004, 0x10001};            // 0x71013BE390
-static const int kNormalConfigs[] = {(int)0x92220008, 0x20003, 0x20004, (int)0x92220008};  // 0x71013BE310
+static const int kNormalConfigs[] = {(int)kBoostConfig, 0x20003, 0x20004, (int)kBoostConfig};  // 0x71013BE310
 static const f32 kFrameTimes[] = {1.0f / 60.0f, 1.0f / 30.0f};                        // 0x71013BF400
 
 extern s32 gPerformanceConfigBoost;   // 0x710182500C
@@ -148,8 +152,8 @@ extern s32 gDebugLevel;         // 0x7101874CD8
 extern bool gFocusPending;      // 0x71018761C0
 extern s32 gPendingFocus;       // 0x71018761C4
 extern s32 gCurrentFocus;       // 0x7101826EC0
-extern bool gUnk822B8;          // 0x71018822B8
-extern bool gUnk2C860;          // 0x710182C860
+extern bool gBootMode __asm__("gUnk822B8");  // 0x71018822B8
+extern bool gRenderBaseOwned __asm__("gUnk2C860");  // 0x710182C860
 
 using FrameCallback = void (*)(int active, MainLoop* loop);
 extern FrameCallback gFrameCallback;  // 0x7101876038
@@ -164,26 +168,8 @@ struct DebugStatsPoster {
     bool mShown;  // 0x0C
 };
 
-class Loader {
+class Loader : public VirtualSlots<18> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
-    virtual void Unk70();
-    virtual void Unk78();
-    virtual void Unk80();
-    virtual void Unk88();
     virtual bool IsIdle();  // +0x90
 };
 extern Loader* gLoader;  // 0x7101874E00
@@ -226,18 +212,17 @@ void SendFrameEnd();                                     // 0x7100E282C8
 void SubmitDebugStats(DebugStats* stats);                // 0x7100BADDF4
 void ReleaseAppResources(void* res);                     // 0x7100E44BB4
 void FinishAppResources(void* res);                      // 0x7100E44DA0
-void PumpLoader();                                       // 0x710027AF4C
 void UpdateAudio(void* audio, f32 dt);                   // 0x7100945238
 void ShutdownStepA();                                    // 0x7100DDAF48
 void ShutdownStepB();                                    // 0x7100DC7A84
 void ShutdownStepC();                                    // 0x7100D52200
 extern u8 gAudio[];                                      // 0x7101850CA8
-extern void* gAudioPlayers __asm__("gUnk33078");          // 0x7101833078
-extern void* gAudioEngine __asm__("gUnk50DF8");           // 0x7101850DF8
-extern void* gUnk33070;                                  // 0x7101833070
+extern void* gAudioPlayers __asm__("gUnk33078");  // 0x7101833078
+extern void* gAudioEngine __asm__("gUnk50DF8");  // 0x7101850DF8
+extern void* gVoiceList __asm__("gUnk33070");  // 0x7101833070
 void UpdateAudioPlayers(void* players) __asm__("_Z14UpdateUnk33078Pv");  // 0x7100DD1E88
-void UpdateAudioEngine(void* engine) __asm__("_Z14UpdateUnk50DF8Pv");    // 0x7100DC9BB8
-void UpdateUnk33070(void* p);                            // 0x7100DD5EB4
+void UpdateAudioEngine(void* engine) __asm__("_Z14UpdateUnk50DF8Pv");  // 0x7100DC9BB8
+void UpdateVoiceList(void* p) __asm__("_Z14UpdateUnk33070Pv");  // 0x7100DD5EB4
 extern const u8 kInputFallback[];                        // 0x71013C1A50
 
 // --- helpers ---------------------------------------------------------------------------------------
@@ -248,7 +233,7 @@ static void PollAppletMessages(App* app) {
         if (message - 30 < 2)  // operation mode / performance mode changed
             UpdatePerformanceState(app);
         else if (message == 0x10)
-            __atomic_store_n(&gResumeRequested, true, __ATOMIC_RELEASE);
+            StoreRelease(&gResumeRequested, true);
     }
 }
 
@@ -272,7 +257,7 @@ static ClockRates GetClockRates() {
             return {1020, 307, 1331};
         case 0x20004:
             return {1020, 384, 1331};
-        case (int)0x92220008:
+        case (int)kBoostConfig:
             return {1020, 460, 1331};
         }
     }
@@ -286,7 +271,7 @@ static void UpdateRenderSize(App* app) {
     f32 scale = app->mUnk0C;
     int width = (int)__builtin_ceilf(scale * (f32)res.width);
     int height = (int)__builtin_ceilf(scale * (f32)res.height);
-    u64 max = __atomic_load_n(&gMaxRenderSize, __ATOMIC_ACQUIRE);
+    u64 max = LoadAcquire(&gMaxRenderSize);
     int maxWidth = (int)(u32)max;
     int maxHeight = (int)(u32)(max >> 32);
     cfg->mViewport.unk00 = 0;
@@ -353,7 +338,7 @@ void MainLoop::Run() {
 
         BeginFrame();
         mClock.mRunning = true;
-        gFrameRateMode = 1;
+        gFrameRateMode = k60Fps;
         UpdateRenderSize(mApp);
 
         if (mApp->mExitRequested || mSystem.mSys->ShouldQuit()) {
@@ -448,7 +433,7 @@ void MainLoop::Run() {
                         DrawDebugStats(mDebugStats.mPtr);
                     }
 
-                    if (gUnk822B8 == 1) {
+                    if (gBootMode == 1) {
                         UnkB0Target* target = mUnkB0.mPtr->target;
                         if (target->mActive) {
                             target->SetData(ResHandle());
@@ -485,14 +470,14 @@ void MainLoop::Run() {
             mSystem.Set(&gGameSystem);
         }
 
-        gDefaultAllocator->Update(kFrameTimes[gFrameRateMode == 0]);
+        gDefaultAllocator->Update(kFrameTimes[gFrameRateMode == k30Fps]);
         PollAppletMessages(mApp);
     }
 
     // shutdown
     if (gFocusPending == 1)
         ClearFocus();
-    gUnk2C860 = false;
+    gRenderBaseOwned = false;
     ((AppAssetGroups*)mAppRes.mData)->mMiscData = ResHandle();
     ((AppAssetGroups*)mAppRes.mData)->mUnk38 = ResHandle();
     if (InputSystem* input = mInput.mPtr) {
@@ -516,7 +501,7 @@ void MainLoop::Run() {
             UpdateAudioPlayers(gAudioPlayers);
         if (gAudioEngine) {
             UpdateAudioEngine(gAudioEngine);
-            UpdateUnk33070(gUnk33070);
+            UpdateVoiceList(gVoiceList);
         }
     }
     FinishAppResources(mAppRes.mData);

@@ -29,16 +29,18 @@ struct VectorFormat {
 static_assert(sizeof(VectorFormat) == sizeof(KeyPair));
 
 // number of present components and, per present component in order, its index in 2-bit slots
+enum Components : u32 { kHasX = 1 << 0, kHasY = 1 << 1, kHasZ = 1 << 2 };
+
 static inline void ComponentSlots(u32 mask, u32* count, u32* slots) {
     u32 n = 0;
     u32 s = 0;
-    if (mask & 1)
+    if (mask & kHasX)
         n++;
-    if (mask & 2) {
+    if (mask & kHasY) {
         s |= 1 << (n * 2);
         n++;
     }
-    if (mask & 4) {
+    if (mask & kHasZ) {
         s |= 2 << (n * 2);
         n++;
     }

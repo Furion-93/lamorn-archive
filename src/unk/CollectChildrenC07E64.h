@@ -1,6 +1,7 @@
 #pragma once
 // Types of CollectChildrenC07E64.cpp (MaskedChildFind.cpp, AssetReady75D580.cpp). Names are guesses.
 #include "game/AssetRef.h"
+#include "util/Atomic.h"
 #include "util/Opaque.h"
 
 struct IdMask128 {
@@ -42,13 +43,13 @@ struct MaskedChildSet {
     }
 };
 
-struct AssetDataC07E64 {
+struct ChildAssetData {
     u64 mUnk00;
     void* mData;  // 0x08
 };
 
 // AssetReady75D580 with its owner as the child
-struct ReadyChildC07E64 {
+struct ReadyChild {
     MaskedChild* mOwner;  // 0x00
     AssetRef mAsset;      // 0x08
     void* mData;          // 0x18
@@ -65,10 +66,10 @@ struct ReadyChildC07E64 {
             if (!mAsset.mLocked)  // cold
                 return false;  // cold
             AssetRef* ref = Opaque(&mAsset);  // cold
-            AssetPayload* payload = __atomic_load_n(&ref->mObj->mPayload, __ATOMIC_ACQUIRE);  // cold
+            AssetPayload* payload = LoadAcquire(&ref->mObj->mPayload);  // cold
             if (!payload || !payload->mObject)  // cold
                 return false;  // cold
-            mData = ((AssetDataC07E64*)ref->Get())->mData;  // cold
+            mData = ((ChildAssetData*)ref->Get())->mData;  // cold
             if (!mData)  // cold
                 return false;  // cold
         }
@@ -78,12 +79,12 @@ struct ReadyChildC07E64 {
 };
 
 // a global slot for one of them
-struct ReadyChildSlotC07E64 {
+struct ReadyChildSlot {
     u8 _00[0x10];
-    ReadyChildC07E64* mPtr;  // 0x10
+    ReadyChild* mPtr;  // 0x10
     u8 mHas;                 // 0x18 (bool)
 };
 
-extern ReadyChildSlotC07E64 g_71018AB9E8;  // 0x71018AB9E8
-extern ReadyChildSlotC07E64 g_71018F96C0;  // 0x71018F96C0
+extern ReadyChildSlot gReadyChildA __asm__("g_71018AB9E8");  // 0x71018AB9E8
+extern ReadyChildSlot gReadyChildB __asm__("g_71018F96C0");  // 0x71018F96C0
 

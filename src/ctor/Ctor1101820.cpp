@@ -21,10 +21,23 @@ void Fn_7101101820(Obj1101820* self, u64 a1) __asm__("Fn_7101101820");
 void Fn_7101101820(Obj1101820* self, u64 a1) {
     alignas(16) u8 frame[0x10];
     Fn_71008683AC(self, a1);
-    self->mVtable = Vtable_71017F1768;
-    u32 v1 = At<u32>(G_71013BFA88, 0x8);
-    At<u64>(frame, 0) = At<u64>(G_71013BFA88, 0);
-    At<u32>(frame, 0x8) = v1;
+    asm volatile("" : : : "memory");
+    u8* copy = (u8*)G_71013BFA88;
+    asm volatile("" : "+r"(copy));
+    f32 made = 1.0f;
+    asm volatile("" : "+w"(made));
+    u8* copy2 = (u8*)Vtable_71017F1768;
+    asm volatile("" : "+r"(copy2));
+    asm volatile("" : : : "memory");
+    f32 made2 = 0.0f;
+    asm volatile("" : "+w"(made2));
+    At<u64>(self, 0) = (u64)copy2;
+    u8* inner = (u8*)self + 24;
+    u64 first = At<u64>(copy, 0);
+    f32 made3 = 0.0f;
+    asm volatile("" : : : "memory");
+    At<u64>(frame, 0) = first;
+    At<u32>(frame, 8) = At<u32>(copy, 8);
     At<u32>(frame, 0xC) = 0;
-    ConstructObj1101F38((u8*)self + 0x18, frame, G_71013BFAAC, kSegmentBase, G_71013BFA7C, 0.0f, 0.0f, 1.0f);
+    ConstructObj1101F38(inner, frame, (u8*)G_71013BFAAC, (u8*)kSegmentBase, (u8*)G_71013BFA7C, made2, made3, made);
 }

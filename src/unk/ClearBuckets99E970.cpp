@@ -2,14 +2,11 @@
 // owner list destroyed and goes back to its heap; the bucket's counters are reset (its node range is
 // left as it is). M: block layout of the two loops differs; a harness (3000 tables, every
 // instruction) found no difference. Names are guesses.
+#include "unk/OwnedObjectBase.h"
 #include "util/Heap.h"
 
 struct OwnerListRaw;
 void DestroyOwnerList(OwnerListRaw* list) __asm__("Fn_7100ACFF38");  // 0x7100ACFF38
-
-struct Owned {
-    virtual ~Owned();
-};
 
 struct Node {
     u8 _00[8];

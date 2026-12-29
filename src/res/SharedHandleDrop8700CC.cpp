@@ -2,11 +2,11 @@
 // guesses.
 #include "util/SharedHandle.h"
 
-void DropSharedHandle8700CC(SharedHandle* h);  // 0x71008700CC
+void DropSharedHandle(SharedHandle* h) __asm__("_Z22DropSharedHandle8700CCP12SharedHandle");  // 0x71008700CC
 
 // M: the spin-lock back-off loops are laid out differently (the original keeps the 1 ms in w20)
 // 0x71008700CC
-void DropSharedHandle8700CC(SharedHandle* h) {
+void DropSharedHandle(SharedHandle* h) {
     h->mControl->mLock.Lock();
     if (--h->mControl->mStrongCount == 0) {
         h->mObject = nullptr;

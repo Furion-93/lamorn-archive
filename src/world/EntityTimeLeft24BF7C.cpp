@@ -12,7 +12,8 @@ struct TimerComponent {
     u8 _000[0x30];
     TimerProps* mProps;  // 0x030
     u8 _038[0xC8 - 0x38];
-    u8 mFlags;           // 0x0C8, bit 0: absolute, too
+    enum Flags : u8 { kIsAbsolute = 1 << 0 };
+    u8 mFlags;           // 0x0C8
     u8 _0C9[0x168 - 0xC9];
     f32 mValue;          // 0x168
 };
@@ -34,7 +35,7 @@ struct Watcher {
         EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
         if (e && e->mHandle == handle && IsAlive(e) && e->GetTypeId() == kTypeSplinePath) {
             TimerComponent* timer = (TimerComponent*)e;
-            if (!timer->mProps->mAbsolute && !(timer->mFlags & 1))
+            if (!timer->mProps->mAbsolute && !(timer->mFlags & TimerComponent::kIsAbsolute))
                 r = timer->mValue - mBase;
             else
                 r = timer->mValue;

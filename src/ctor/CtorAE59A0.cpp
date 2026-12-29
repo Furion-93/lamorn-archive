@@ -17,15 +17,18 @@ void Fn_7100AE59A0(ObjAE59A0* self) __asm__("Fn_7100AE59A0");
 // 0x7100AE59A0
 void Fn_7100AE59A0(ObjAE59A0* self) {
     if ((self->mUnk1C & 0xF8u) == 0xD8u) {
-        if (self->mUnk38 != 0) {
-            u64 v2 = self->mUnk80;
-            if (v2 != 0) {
-                u64 v3 = self->mUnk88;
-                u64 l0 = v2;
-                do {
-                    u64 t1 = (u64)(((u64)((u8*)l0 + 0x4) == (u64)((u8*)self + 0x7C)) ? (u64)((u8*)self + 0x3C) : (u64)((u8*)l0 + 0x4));
-                    l0 = t1;
-                } while (l0 != v3);
+        if (self->mUnk38 != 0 && self->mUnk80 != 0) {
+            u32* it = (u32*)self->mUnk80;
+            u32* limit = (u32*)((u8*)self + 0x7C);
+            u32* begin = (u32*)((u8*)self + 0x3C);
+            u32* last = (u32*)self->mUnk88;
+            for (;;) {
+                asm("" : "+r"(it));
+                ++it;
+                if (it == limit)
+                    it = begin;
+                if (it == last)
+                    break;
             }
         }
         self->mUnk38 = 0;

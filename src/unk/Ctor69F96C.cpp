@@ -3,8 +3,8 @@
 #include "main/Module.h"
 #include "util/Opaque.h"
 
-extern "C" const void* const vt_710179F8A0[];
-extern "C" const u8 g_71013CE9E0[0x38];
+extern "C" const void* const kVtable[] __asm__("vt_710179F8A0");
+extern "C" const u8 kDefaultCurve[0x38] __asm__("g_71013CE9E0");
 
 struct Obj69F96C {
     const void* mVt;      // 0x00
@@ -25,10 +25,10 @@ struct Obj69F96C {
 // 0x710069F96C
 Obj69F96C::Obj69F96C(f32 value, bool flag, s32 id) {
     u64* defaults = Opaque(mDefaults);
-    mVt = vt_710179F8A0;
+    mVt = kVtable;
     mFlag = flag;
     FillBytes(mZero10, 0, sizeof(mZero10));
-    CopyBytes(defaults, g_71013CE9E0, sizeof(mDefaults));
+    CopyBytes(defaults, kDefaultCurve, sizeof(mDefaults));
     mUnkA8 = 0;
     mValue = value;
     mId = id;

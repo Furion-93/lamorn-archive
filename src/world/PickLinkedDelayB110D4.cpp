@@ -1,6 +1,7 @@
 // Varmis_RetreatDespawn: how long the Varmis stays away after it went back into the ground. Names are guesses, except
 // that of the script function. Separate from RandomDelayB11178.cpp so the callee is not inlined.
 #include "ai/Varmis.h"
+#include "game/ComponentTypes.h"
 
 void StartRetreat(VarmisMotion* self,
                   EntityWorld* world) __asm__("_Z21PickLinkedDelayB110D4P15DelayLinkB110D4P11ObjectTable");
@@ -14,7 +15,7 @@ void StartRetreat(VarmisMotion* self, EntityWorld* world) {
     EntityBase* e = world->mEntries[SlotOf(h)].mEntity;
     if (!e || e->mHandle != h || !IsAlive(e))
         return;
-    if (e->GetTypeId() != kVarmisClass)
+    if (e->GetTypeId() != kTypeVarmis)
         return;
     PickRetreatDelay((Varmis*)e, world, &self->mDelay);
 }

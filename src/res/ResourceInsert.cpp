@@ -1,9 +1,7 @@
 // Inserting into the resource type and factory arrays (see res/ResourceRegistry.h).
+#include "memory/Alloc.h"
 #include "res/ResourceRegistry.h"
-
-inline void* operator new(size_t, void* where) noexcept {
-    return where;
-}
+#include "util/PlacementNew.h"
 
 // 0x7100855220: n copies of value at pos
 void ResourceTypeArray::Insert(ResourceType* pos, s64 n, const ResourceType& value, void* unk) {
@@ -13,7 +11,7 @@ void ResourceTypeArray::Insert(ResourceType* pos, s64 n, const ResourceType& val
         while (capacity < (u64)(count + n))
             capacity <<= 1;
         size_t size = capacity * sizeof(ResourceType);
-        ResourceType* data = size ? (ResourceType*)AllocTagged(size, 2, 1, 8, "NA(0)", "uint8") : nullptr;
+        ResourceType* data = size ? (ResourceType*)AllocArray(size) : nullptr;
         s64 index = pos - mData;
         ResourceType* dst = data;
         for (ResourceType* src = mData; src < pos; ++src)

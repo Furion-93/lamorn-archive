@@ -1,10 +1,10 @@
 // Small helpers with many exact copies (found with dupes.py: one decompilation covers the group).
 // Names are guesses.
+#include "memory/Alloc.h"
 #include "memory/GameMemory.h"
+#include "util/Atomic.h"
 #include "util/Opaque.h"
 #include "types.h"
-
-void Free(void* ptr);  // 0x7100002A38
 
 // --- 0x7100B794E4 (32 exact copies): destroy through vtable slot +0x10, then free the memory
 struct Destroyed {
@@ -93,7 +93,7 @@ void ReleaseRefAt8(RefAt8* h);  // 0x710054B63C
 
 // 0x710054B63C
 void ReleaseRefAt8(RefAt8* h) {
-    if (__atomic_sub_fetch(&h->mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    if (DropCount(&h->mRef->mRefCount) <= 0)
         h->mRef->Destroy();  // cold
 }
 
@@ -109,7 +109,7 @@ void DestroyRefAt10(RefAt10* h);  // 0x71005D54AC
 
 // 0x71005D54AC
 void DestroyRefAt10(RefAt10* h) {  // hot
-    if (__atomic_sub_fetch(&h->mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    if (DropCount(&h->mRef->mRefCount) <= 0)
         h->mRef->Destroy();  // warm
     DestroyBase14D92C(h);
 }
@@ -125,11 +125,11 @@ struct FrontList {
     u64 mCount;        // 0x10
 };
 
-void PushFrontE83964(FrontList* list, FrontNode* node)
+void PushFront(FrontList* list, FrontNode* node)
     __asm__("_Z15PushFrontE83964P15FrontListE83964P15FrontNodeE83964");  // 0x7100E83964
 
 // 0x7100E83964
-void PushFrontE83964(FrontList* list, FrontNode* node) {
+void PushFront(FrontList* list, FrontNode* node) {
     FrontNode* head = list->mHead;
     node->mNext = head;
     if (head)
@@ -274,11 +274,11 @@ struct List2 {
     u64 mCount;    // 0x10
 };
 
-void PushFrontE83914(List2* list, Node2* node)
+void PushFront(List2* list, Node2* node)
     __asm__("_Z15PushFrontE83914P11List2E83914P11Node2E83914");  // 0x7100E83914
 
 // 0x7100E83914
-void PushFrontE83914(List2* list, Node2* node) {
+void PushFront(List2* list, Node2* node) {
     Node2* head = list->mHead;
     node->mPrev = nullptr;
     node->mNext = head;
@@ -324,7 +324,7 @@ void DestroyRefAt10B(RefAt10* h);  // 0x7100BE4D50
 
 // 0x7100BE4D50
 void DestroyRefAt10B(RefAt10* h) {  // hot
-    if (__atomic_sub_fetch(&h->mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    if (DropCount(&h->mRef->mRefCount) <= 0)
         h->mRef->Destroy();
     DestroyBase11E2D8(h);
 }
@@ -396,7 +396,7 @@ void Unlink65CF6CB(ListNode* node) {
         if (node->mLink.mNext)
             node->mLink.mNext->mLink.mPrev = node->mLink.mPrev;
         node->mLink = {};
-        __atomic_store_n(&node->mList, nullptr, __ATOMIC_RELAXED);
+        StoreRelaxed(&node->mList, nullptr);
     }
 }
 
@@ -405,7 +405,7 @@ void ReleaseRefAt8Plain(RefAt8* h);  // 0x71012E08F0
 
 // 0x71012E08F0
 void ReleaseRefAt8Plain(RefAt8* h) {
-    if (__atomic_sub_fetch(&h->mRef->mRefCount, 1, __ATOMIC_SEQ_CST) > 0)
+    if (DropCount(&h->mRef->mRefCount) > 0)
         return;  // cold
     h->mRef->Destroy();
 }

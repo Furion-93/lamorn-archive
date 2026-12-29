@@ -6,7 +6,9 @@
 // uncovered (a lock is never held in one thread). The original is bigger (its back-off loops are copied).
 #include "jobs/HandleListJob.h"
 #include "render/DrawCall.h"
+#include "util/Atomic.h"
 #include "util/SharedHandle.h"
+#include "util/VirtualSlots.h"
 
 struct JobQueueSystem;
 extern JobQueueSystem** gJobSystem __asm__("g_710182C830");  // 0x710182C830
@@ -25,19 +27,8 @@ void Attach(void* object, void* handle) __asm__("Fn_710008EE10");               
 void DestroyJobHandle(void* handle) __asm__("_ZN9JobHandleD1Ev");                                    // 0x710008EC10
 
 // somebody who draws in views
-class ViewDrawer {
+class ViewDrawer : public VirtualSlots<11> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
     virtual void Draw(u64 owner, RenderDrawContext* ctx, DrawView* view, ViewDrawerEntry* entry);       // +0x58
     virtual void DrawFirst(u64 owner, RenderDrawContext* ctx, DrawView* view, ViewDrawerEntry* entry);  // +0x60
     virtual void DrawLast(u64 owner, RenderDrawContext* ctx, DrawView* view, ViewDrawerEntry* entry);   // +0x68
@@ -163,8 +154,8 @@ struct UploadDependency {
 [[gnu::always_inline]] static inline void ResetJob(PassJob* self) {
     for (PassListenerEntry *entry = self->mListeners, *end = entry + self->mNumListeners; entry != end; ++entry)
         entry->mListener->Notify();
-    __atomic_store_n(&self->mIsDone[0], 0, __ATOMIC_RELEASE);
-    __atomic_store_n(&self->mIsDone[1], 0, __ATOMIC_RELEASE);
+    StoreRelease(&self->mIsDone[0], 0);
+    StoreRelease(&self->mIsDone[1], 0);
 }
 
 [[gnu::always_inline]] static inline JobHandle StartUploads(PassJob* self, ViewPass* pass) {

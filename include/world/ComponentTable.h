@@ -1,8 +1,9 @@
 #pragma once
-// The world's table of components (0x38 bytes into the world): by handle, and by key, under which several components
+// The world's table of components (EntityWorld::mObjectTable): by handle, and by key, under which several components
 // can be registered. A component only sees others within its reach: where an entity was placed several times with its
 // children, the links stay inside one of the copies. Same rules as in src/ui/FireConnection.cpp. Names are guesses.
 #include "game/EntityLookup.h"
+#include "game/EntityWorld.h"
 #include "ui/ComponentLinks.h"
 #include "world/GuidHandleMap.h"
 
@@ -19,7 +20,7 @@ struct ComponentTable : GuidHandleMap {
         GuidHandleNode* mEnd;
     };
 
-    static ComponentTable* Of(void* world) { return (ComponentTable*)((u8*)world + 0x38); }
+    static ComponentTable* Of(void* world) { return (ComponentTable*)((EntityWorld*)world)->mObjectTable; }
 
     // the component when it still exists
     CEntityComponent* Find(u32 handle) const {

@@ -1,7 +1,6 @@
 // Gain to decibels. Names are guesses.
+#include "math/CMath.h"
 #include "types.h"
-
-extern "C" float logf(float);
 
 // -96 dB as gain and 20 / ln 10, initialized on first use (shared with the voice update)
 static inline f32 SilenceGain() {

@@ -9,7 +9,7 @@ struct Result {
 };
 
 extern u8 G_7100BCF9F8[] __asm__("g_7100BCF9F8");
-Result Fn_710040DFB0(u64, void*) __asm__("Fn_710040DFB0") NOCAPTURE;
+Result Fn_710040DFB0(u64, void*) __asm__("Fn_710040DFB0");
 u64 Fn_71008A17E0(u64) __asm__("Fn_71008A17E0");
 
 struct ObjA6EF70 {
@@ -19,67 +19,48 @@ struct ObjA6EF70 {
     u64 mUnk58;  // 0x58
 };
 
-u64 Fn_7100A6EF70(ObjA6EF70* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("Fn_7100A6EF70");
+void Fn_7100A6EF70(ObjA6EF70* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) __asm__("Fn_7100A6EF70");
 
 // 0x7100A6EF70
-u64 Fn_7100A6EF70(ObjA6EF70* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) {
-    alignas(16) u8 loc0[0x38];
-    alignas(8) u8 loc38[0x8];
-    if ((((u32)a1 >> 0) & 1) == 0) {
-        u64 v0 = self->mUnk58;  // cold
-        if (v0 == 0) {  // cold
-            return v0;  // cold
-        } else {
-            self->mUnk58 = 0;  // warm 1
-            u64 v2 = At<u64>(At<u64>(v0, 0), 0x8);  // warm 1
-            return ((u64 (*)(u64, u64, u64, u64, u64, u64, u64, u64))v2)(v0, v2, a2, a3, a4, a5, a6, a7);  // warm 1
+void Fn_7100A6EF70(ObjA6EF70* self, u64 a1, u64 a2, u64 a3, u64 a4, u64 a5, u64 a6, u64 a7) {
+    alignas(16) u8 frame[0x20];
+    alignas(8) u8 slot38[0x8];
+    if (((u32)a1 & 1) == 0) {
+        u64 field58 = self->mUnk58;  // warm 1
+        if (field58 != 0) {  // warm 1
+            self->mUnk58 = 0;
+            u64 method = At<u64>(At<u64>(field58, 0), 8);
+            ((void (*)(u64))method)(field58);
+            return;
         }
-    } else {
-        u64 r1 = Fn_71008A17E0(self->mUnk20);
-        u64 m9;
-        if (r1 == 0) {
-            m9 = r1;
-        } else {
-            u64 r2 = ((u64 (*)(u64))VtableEntry(r1, 0x110))(r1);
-            u64 m8;
-            if (r2 == 0) {
-                m8 = r2;
-            } else {
-                At<void*>(loc0, 0) = self;
-                At<void*>(loc0, 0x8) = G_7100BCF9F8;
-                At<u64>(loc0, 0x10) = 0;
-                At<u64>(loc0, 0x18) = 0;
-                new (loc38) Result(Fn_710040DFB0(r2, loc0));
-                u64 v6 = At<u64>(loc38, 0);
-                At<u64>(loc38, 0) = 0;
-                u64 v7 = self->mUnk58;
-                u64 m7;
-                if ((u8*)v7 != (u8*)v6) {
-                    self->mUnk58 = v6;  // warm 1
-                    u64 m6;  // warm 1
-                    if (v7 == 0) {  // warm 1
-                        m6 = v7;  // warm 1
-                    } else {
-                        ((void (*)(u64))VtableEntry(v7, 0x8))(v7);  // warm 1
-                        u64 v10 = At<u64>(loc38, 0);  // warm 1
-                        u64 m4;  // warm 1
-                        if (v10 == 0) {  // warm 1
-                            m4 = v10;  // warm 1
-                        } else {
-                            At<u64>(loc38, 0) = 0;  // warm 1
-                            u64 r5 = ((u64 (*)(u64))VtableEntry(v10, 0x8))(v10);  // warm 1
-                            m4 = r5;  // warm 1
-                        }
-                        m6 = m4;  // warm 1
+        return;
+    }
+    u64 made2 = Fn_71008A17E0(self->mUnk20);
+    if (made2 != 0) {
+        u64 method2 = At<u64>(At<u64>(made2, 0), 0x110);
+        u64 made4 = ((u64 (*)(u64))method2)(made2);
+        if (made4 != 0) {
+            At<u64>(frame, 0) = (u64)self;  // count 5000
+            At<u64>(frame, 8) = (u64)((u8*)G_7100BCF9F8);  // count 5000
+            At<u64>(frame, 0x10) = 0;  // count 5000
+            At<u64>(frame, 0x18) = 0;  // count 5000
+            new (slot38) Result(Fn_710040DFB0(made4, frame));  // count 5000
+            u64 first = At<u64>(slot38, 0);  // count 5000
+            At<u64>(slot38, 0) = 0;  // count 5000
+            u64 field582 = self->mUnk58;  // count 5000
+            if (field582 != first) {  // count 5000
+                self->mUnk58 = first;
+                if (field582 != 0) {
+                    u64 method3 = At<u64>(At<u64>(field582, 0), 8);
+                    ((void (*)(u64))method3)(field582);
+                    u64 table = At<u64>(slot38, 0);
+                    if (table != 0) {
+                        At<u64>(slot38, 0) = 0;
+                        u64 method4 = At<u64>(At<u64>(table, 0), 8);
+                        ((void (*)(u64))method4)(table);
                     }
-                    m7 = m6;  // warm 1
-                } else {
-                    m7 = v7;
                 }
-                m8 = m7;
             }
-            m9 = m8;
         }
-        return m9;
     }
 }

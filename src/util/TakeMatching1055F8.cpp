@@ -5,7 +5,7 @@
 // when none matches. Names are guesses.
 #include "util/PendingPtr1055F8.h"
 
-struct Pending1055F8 {
+struct PendingEntry {
     u8 mUnk000[0x108];
     u64 mOffset;  // 0x108
     u32 mA;       // 0x110
@@ -19,12 +19,12 @@ struct Pending1055F8 {
 struct PendingList {
     u8 mUnk000[0x238];
     s32 mCount;                 // 0x238
-    PendingPtr1055F8* mItems;   // 0x240
+    PendingPtr* mItems;   // 0x240
 
     void EraseSwap(s32 index) {
         if (index == mCount)
             return;
-        PendingPtr1055F8* last = &mItems[mCount - 1];
+        PendingPtr* last = &mItems[mCount - 1];
         if (&mItems[index] != last)
             mItems[index].MoveFrom(*last);  // inline MoveFrom
         mItems[mCount - 1].Release();  // inline Release
@@ -32,13 +32,13 @@ struct PendingList {
     }
 };
 
-void TakeMatching1055F8(PendingPtr1055F8* out, PendingList* list, u32 a, u32 b, u64 key, u64 align)
+void TakeMatching(PendingPtr* out, PendingList* list, u32 a, u32 b, u64 key, u64 align)
     __asm__("_Z18TakeMatching1055F8P16PendingPtr1055F8P17PendingList1055F8jjmm");  // 0x71001055F8
 
 // 0x71001055F8
-void TakeMatching1055F8(PendingPtr1055F8* out, PendingList* list, u32 a, u32 b, u64 key, u64 align) {  // hot
+void TakeMatching(PendingPtr* out, PendingList* list, u32 a, u32 b, u64 key, u64 align) {  // hot
     for (s32 i = 0; i < list->mCount; i++) {
-        Pending1055F8* p = list->mItems[i].mPtr;
+        PendingEntry* p = list->mItems[i].mPtr;
         if (p->mDone)
             continue;
         if (!((p->mKey == key) & (p->mA == a) & (p->mB == b)))

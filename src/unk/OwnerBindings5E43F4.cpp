@@ -1,20 +1,8 @@
 // Resolves three optional outputs of an object from its ParamSet (+0x20) (ResolveBindings in
 // unk/ResolveBindings5C5690.cpp). Names are guesses.
+#include "game/ComponentTypes.h"
+#include "unk/KeyBinding.h"
 #include "unk/ParamSet.h"
-
-struct KeyBinding {
-    u32 mKey;       // 0x00
-    u32* mOut;      // 0x08
-    u8 mRequired;   // 0x10
-};
-
-struct KeyBindingList {
-    KeyBinding* mData;
-    u64 mCount;
-};
-
-bool ResolveBindings(const ParamSet* set, const KeyBindingList* bindings)
-    __asm__("_Z21ResolveBindings5C5690PK8ParamSetPK20KeyBindingList5C5690");  // 0x71005C5690
 
 struct Owner {
     u8 _00[0x20];
@@ -33,9 +21,9 @@ void ResolveOwnerBindings(Owner* owner) __asm__("_Z26ResolveOwnerBindings5E43F4P
 void ResolveOwnerBindings(Owner* owner) {
     KeyBindingList list;
     KeyBinding b[3] = {
-        {0x49ECFCA2, &owner->mA, 0},
-        {0xC8308724, &owner->mB, 0},
-        {0x2D0F036C, &owner->mC, 0},
+        {kTypePathFollower, &owner->mA, 0},
+        {kTypeSurfaceAttacher, &owner->mB, 0},
+        {kTypeSurfaceAttachment, &owner->mC, 0},
     };
     list.mData = b;
     list.mCount = 3;

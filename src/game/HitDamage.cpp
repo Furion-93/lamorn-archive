@@ -167,7 +167,7 @@ void AddTime(SmallArray<HitEntities::Value, 32>* times, const u32* handle,
             tellHealthResult = OnHealthResult(this, &HitDamage::TellHealthResultOnce);  // cold
             tellOutcome = OnDamageOutcome(this, &HitDamage::TellOutcomeOnce);           // cold
         }
-        if (other != 0xFFFFFFFF) {
+        if (other != kNullHandle) {
             DamageSource source(own, other, others);
             SpreadDamage(ctx, source, info, areaInfo, tellHealthResult, ignored, tellOutcome);
         } else if (info.mKind.mDealer != DamageKind::kNobody && info.mRadius > 0.0f) {         // cold

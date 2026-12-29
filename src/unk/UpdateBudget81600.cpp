@@ -3,36 +3,20 @@
 // what is left goes to those that are being loaded. 0x71000815D8 calls it with at least 0.75 ms and mode 1,
 // 0x7100BB4A2C with what is left and mode 0. Names are guesses.
 #include "math/Vectors.h"
+#include "memory/Alloc.h"
 #include "res/AppResources.h"
 #include "util/Heap.h"
 #include "util/RefCounted.h"
+#include "util/VirtualSlots.h"
 #include "world/RoomManager.h"
+#include "nn/os.h"
 
 extern AppResources* gAppResources;  // 0x7101874DD8
 extern const f32 kTickToSeconds __asm__("g_710182A050");
 
-s64 GetSystemTick() __asm__("_ZN2nn2os13GetSystemTickEv");
-
 // something of the world whose class is not known
-class WorldPart {
+class WorldPart : public VirtualSlots<17> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
-    virtual void Unk70();
-    virtual void Unk78();
-    virtual void Unk80();
     virtual bool CanReportRooms(EntityWorld* world);  // +0x88
 };
 
@@ -58,7 +42,6 @@ struct FrameTime {
     s64 mStart;       // 0x10, ticks
 };
 
-void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
 // 0x71004E0EEC, tells the game with event 27 and takes the room off the list
 void ReportAwaitedRoom(LoadingWorld* world, RoomId* id) __asm__("Fn_71004E0EEC");
 void UnloadStep(Room* room, LoadingWorld* world, f32 time) __asm__("Fn_71004DEC1C");  // 0x71004DEC1C
@@ -70,9 +53,9 @@ void UpdateRooms(LoadingWorld* world, FrameTime* frame, u32 mode, f32 minTime)
 
 // 0x7100081600
 void UpdateRooms(LoadingWorld* world, FrameTime* frame, u32 mode, f32 minTime) {  // hot
-    s64 begin = GetSystemTick();
+    s64 begin = nn::os::GetSystemTick().value;
     f32 limit = frame->mLimit;
-    f32 sinceStart = kTickToSeconds * (f32)(GetSystemTick() - frame->mStart);
+    f32 sinceStart = kTickToSeconds * (f32)(nn::os::GetSystemTick().value - frame->mStart);
     f32 used = sinceStart - frame->mNotCounted;
     f32 time = vec::Max(minTime, vec::Max(0.0f, limit - used));
     if (time <= 0.0f)
@@ -85,7 +68,7 @@ void UpdateRooms(LoadingWorld* world, FrameTime* frame, u32 mode, f32 minTime) {
             // a copy, reporting a room changes the list
             s32 capacity = loading->mAwaitedCapacity;
             RoomId* awaited =
-                capacity != 0 ? (RoomId*)operator new[]((s64)capacity * sizeof(RoomId), "NA(0)", nullptr) : nullptr;
+                capacity != 0 ? (RoomId*)HeapAllocArray((s64)capacity * sizeof(RoomId)) : nullptr;
             const RoomId* src = loading->mAwaited;
             for (s64 i = 0; i != n; i++)
                 awaited[i] = src[i];
@@ -110,14 +93,14 @@ void UpdateRooms(LoadingWorld* world, FrameTime* frame, u32 mode, f32 minTime) {
     }
     if (time > 0.0f) {
         RoomManager* rooms = loading->mRooms;
-        s64 start = GetSystemTick();
+        s64 start = nn::os::GetSystemTick().value;
         const RoomList& unloading = rooms->mLists[RoomManager::kUnloading];
         RoomNode* node = unloading.mBegin;
         if (node != unloading.mEnd) {
             f32 left = time;
             for (;;) {
                 UnloadStep(node->mRoom.mPtr, world, left);
-                s64 now = GetSystemTick();
+                s64 now = nn::os::GetSystemTick().value;
                 node = node->mNext;
                 if (node == unloading.mEnd)
                     break;
@@ -129,7 +112,7 @@ void UpdateRooms(LoadingWorld* world, FrameTime* frame, u32 mode, f32 minTime) {
         }
         UpdateTasks(gAppResources->mTasks.mPtr);
     }
-    f32 spent = kTickToSeconds * (f32)(GetSystemTick() - begin);
+    f32 spent = kTickToSeconds * (f32)(nn::os::GetSystemTick().value - begin);
     f32 left = vec::Max(0.0f, time - spent);
     if (left <= 0.0f)
         return;

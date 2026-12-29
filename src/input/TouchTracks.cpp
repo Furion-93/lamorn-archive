@@ -1,8 +1,7 @@
 // UpdateTouches: record the touch screen states of a step as the tracker's next track.
 #include "game/GameFlowInput.h"
+#include "util/CString.h"
 #include "util/FastMath.h"
-
-extern "C" void* memcpy(void* dst, const void* src, size_t size);
 
 // screen coordinate -> -1 .. 1
 [[gnu::noinline]] f32 NormalizeTouch(s32 value, s32 size);  // 0x7100D37890

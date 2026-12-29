@@ -6,9 +6,6 @@
 extern u8 gVtblBase[] __asm__("g_71017E3790");
 extern u8 gVtblMid[] __asm__("g_71017F8DD0");
 
-// addressed directly here (adrp+add), not through the GOT
-extern RefCounted gNullResource655B20 __asm__("gNullResource");
-
 struct Color4 {
     f32 r, g, b, a;
 };
@@ -53,7 +50,7 @@ ObjectBase::ObjectBase(const KeyedRef& ref) {
     mVtbl = gVtblMid;
     mUnk018 = 0;
     mUnk020 = 0;
-    RefCounted* null = Opaque(&gNullResource655B20);
+    RefCounted* null = Opaque(&gNullResourceDirect);
     mRef28 = null;
     null->AddRef();
     mUnk031 = 0;

@@ -47,10 +47,10 @@ struct NamedIds5BD768 {
     u8 mUnk7C;         // 0x7C
 };
 
-void InitNamedIds5BD768(NamedIds5BD768* p);  // 0x71005BD768
+void InitNamedIds(NamedIds5BD768* p) __asm__("_Z18InitNamedIds5BD768P14NamedIds5BD768");  // 0x71005BD768
 
 // 0x71005BD768
-void InitNamedIds5BD768(NamedIds5BD768* p) {
+void InitNamedIds(NamedIds5BD768* p) {
     p->mUnk00 = 0;
     p->mUnk08 = 0;
     p->mUnk10 = 0;

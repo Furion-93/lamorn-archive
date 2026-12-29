@@ -2,19 +2,18 @@
 // then the ids the provider at 0x08 reports (vfunc 0x18 fills an inline list of up to 6), copied to a
 // heap array for the call and freed afterwards. Names are guesses.
 #include "memory/Alloc.h"
+#include "util/AtOffset.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
+#include "util/VirtualSlots.h"
 
 struct InlineIds {
     s32 mCount;    // 0x00
     u64 mIds[6];   // 0x08
 };
 
-class Provider {
+class Provider : public VirtualSlots<3> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
     virtual void Collect(u64 key, InlineIds* out);  // 0x18
 };
 
@@ -48,11 +47,11 @@ void Forwarder::Forward(u64 key, u32 arg, s32 mode) {  // hot
         mProvider->Collect(key, &found);
         n = found.mCount;
         if (n >= 1) {
-            data = (u64*)operator new[]((u64)(u32)n * 8, "NA(0)", nullptr);  // warm 100
+            data = (u64*)HeapAllocArray((u64)(u32)n * 8);  // warm 100
             u64* src = found.mIds;  // warm 100
             u64 bytes = (u64)(s64)n * 8;  // warm 100
             for (u64 off = 0; off != bytes; off += 8)  // count 3000
-                *(u64*)((u8*)data + off) = *(u64*)((u8*)src + off);  // count 3000
+                *AtOffset<u64>(data, off) = *AtOffset<u64>(src, off);  // count 3000
         } else {
             data = nullptr;
         }

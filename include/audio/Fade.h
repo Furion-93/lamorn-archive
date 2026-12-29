@@ -6,36 +6,42 @@
 class AudioGroup;
 
 struct Fade {
+    enum State : u8 {
+        kIdle = 0,
+        kFadingOut = 1,
+        kFadingIn = 2,
+    };
+
     void SetLevel(f32 level);  // 0x71009452E8
     void ClearGroups();        // 0x7100DCF670
 
     // fade over to the group set `target` (the output mode); a fade already running turns around
     void SwitchTo(s8 target) {
-        if (mState == 2) {
+        if (mState == kFadingIn) {
             if (mNext == target)
                 return;
             mNext = target;
             mTime = 1.0f - mTime;
-            mState = 1;
-        } else if (mState == 1) {
+            mState = kFadingOut;
+        } else if (mState == kFadingOut) {
             if (mNext == target)
                 return;
             mNext = target;
             if (mCurrent != target)
                 return;
             mTime = 1.0f - mTime;
-            mState = 2;
-        } else if (mState == 0) {
+            mState = kFadingIn;
+        } else if (mState == kIdle) {
             if (mCurrent == target)
                 return;
             mNext = target;
             mTime = 1.0f;
-            mState = 1;
+            mState = kFadingOut;
         }
     }
 
     u8 unk00[0xD];
-    u8 mState;    // 0x0D: 0 idle, 1 fading out, 2 fading in
+    u8 mState;    // 0x0D
     s8 mCurrent;  // 0x0E, group set in use
     s8 mNext;     // 0x0F, group set to switch to
     f32 mTime;    // 0x10, remaining part of the current fade (1 -> 0)

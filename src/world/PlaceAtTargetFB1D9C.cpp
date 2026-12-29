@@ -7,9 +7,11 @@
 // equiv --real --no-step-in, math helpers and the push native): REAL-EQUAL 95 %/97 % in 24 states; a wrong
 // lift (DIFFERENT), a wrong probe height and swapped look-at points (differences) are caught. MP4_EQUIV_POINTEE_AT, see
 // there, gives the sizes of the arguments on the stack.
+#include "game/ComponentState.h"
 #include "game/EntityLookup.h"
 #include "game/MatrixOwner.h"
 #include "math/Functions.h"
+#include "math/MatrixMath.h"
 #include "ui/Component.h"
 #include "world/GroundCast.h"
 #include "world/PointVec2E0CA4.h"
@@ -129,7 +131,7 @@ bool IsFree(PlaceSearch* self, EntityWorld* world, phys::Body* body, const Matri
         if (!entity)
             return nullptr;
     }
-    return (entity->mFlags & 0xF8) == 0xD8 ? entity : nullptr;
+    return IsActiveState(entity->mFlags) ? entity : nullptr;
 }
 
 // false when what is below is no floor; without anything below the position stays where the line starts
@@ -170,7 +172,7 @@ bool IsFree(PlaceSearch* self, EntityWorld* world, phys::Body* body, const Matri
             return false;
     }
     if (turns) {
-        Matrix34 look = LookAt(&eye, &player, &kUnitY, 1.9073486e-06f);
+        Matrix34 look = LookAt(&eye, &player, &kUnitY);
         memcpy(at, &look, sizeof(*at));
     }
     return true;
@@ -187,15 +189,13 @@ bool IsFree(PlaceSearch* self, EntityWorld* world, phys::Body* body, const Matri
         return false;
     Matrix34 at;
     memcpy(&at, &((MatrixOwner*)((CEntityComponent*)place)->mEntity)->mState->mMatrix, sizeof(at));
-    AudioVec3 pos = {at.m[0][3], at.m[1][3], at.m[2][3]};
+    AudioVec3 pos = PositionOf(at);
     const PlaceSearchProps* props = self->mProps;
     if (props->mPutsOnGround && !PutOnGround(&pos, props->mGroundReach, world, body))
         return false;
     const PlaceSourceProps* sourceProps = self->mSource->mProps;
     pos.y = pos.y + sourceProps->mHeight + kAboveGround;
-    at.m[0][3] = pos.x;
-    at.m[1][3] = pos.y;
-    at.m[2][3] = pos.z;
+    SetPositionOf(at, pos);
     if (!TurnToPlayer(&at, pos, sourceProps, world))
         return false;
     if (self->mProps->mMustBeInView && !IsInView(world, body->mNow.mShape, &at))

@@ -1,10 +1,9 @@
 // Releases the references of a heap array of 0x18-byte items that hold a TRef at +0x08, then frees the
 // buffer ({count, capacity, data}). Names are guesses.
+#include "memory/Alloc.h"
 #include "util/HeapArray.h"
 #include "util/Opaque.h"
 #include "util/RefCounted.h"
-
-void Free(void* ptr);  // 0x7100002A38
 
 struct RefItem {
     u64 mKey;               // 0x00

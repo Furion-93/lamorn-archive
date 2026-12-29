@@ -20,28 +20,27 @@ struct Array {
 Entry* FindVariant(const u32* id, s32 variant, const Array* arr)
     __asm__("_Z17FindVariant664BE0PKjiPK11Array664BE0");  // 0x7100664BE0
 
-// m: block order (the original puts the wildcard block last) and the key read through a copy of x0
 // 0x7100664BE0
-Entry* FindVariant(const u32* id, s32 variant, const Array* arr) {
+Entry* FindVariant(const u32* id, s32 variant, const Array* arr) {  // hot 1000
     Entry* own = nullptr;
     Entry* anyMatch = nullptr;
     Entry* anyDefault = nullptr;
     Entry* end = arr->mItems + arr->mCount;
     u32 key = *id;
     for (Entry* e = arr->mItems; e != end; e++) {
-        if (e->mId == key) {
-            if (e->mVariant == variant)  // warm 300
-                return e;  // cold
-            if (e->mVariant == 0)  // warm 300
-                own = e;  // warm 300
-        } else if (e->mId == kNoNameHash) {
-            if (e->mVariant == variant)  // cold
-                anyMatch = e;  // cold
-            else if (e->mVariant == 0)  // cold
-                anyDefault = e;  // cold
-        }
+        if (e->mId == key) {  // count 2000
+            if (e->mVariant == variant)  // count 500
+                return e;
+            if (e->mVariant == 0)  // count 300
+                own = e;
+        } else if (e->mId == kNoNameHash) {  // count 2000
+            if (e->mVariant == variant)  // count 10
+                anyMatch = e;
+            else if (e->mVariant == 0)  // count 10
+                anyDefault = e;
+        }  // count 2000
     }
     if (own != nullptr)
         return own;
-    return anyMatch != nullptr ? anyMatch : anyDefault;
+    return anyMatch != nullptr ? anyMatch : anyDefault;  // count 100
 }

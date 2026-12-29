@@ -2,80 +2,76 @@
 #include "types.h"
 #include "util/RawMemory.h"
 
-struct Elem10 {
-    u8 mData[0x10];
-};
+void Fn_71002C1F9C(u64, u64) __asm__("Fn_71002C1F9C");
+void Fn_71002C1EE0(u64, u64) __asm__("Fn_71002C1EE0");
+u64 Fn_71004F0778(u64, void*) __asm__("_Z25FunctorSmallVecPush4F0778P15FunctorSmallVecPK12ShapeFunctor");
 
 extern u8 G_71010D2D44[] __asm__("g_71010D2D44");
-void Fn_71002C1EE0(void*, u64) __asm__("Fn_71002C1EE0");
-void Fn_71002C1F9C(void*, u64) __asm__("Fn_71002C1F9C");
-u64 FunctorSmallVecPush4F0778(void*, void*) __asm__("_Z25FunctorSmallVecPush4F0778P15FunctorSmallVecPK12ShapeFunctor");
 
 struct ObjC6A830 {
     u8 mPad00[0x18];
     u32 mUnk18;  // 0x18
+    u8 mPad1C[0x24];
+    u64 mUnk40;  // 0x40
 };
 
-u64 InitC6A830(ObjC6A830* self, u8* a1);
+u32 Fn_7100C6A830(ObjC6A830* self, u8* a1) __asm__("_Z10InitC6A830P9ObjC6A830Ph");
+
+[[gnu::always_inline]] inline u64 Masked(u64 index) {
+    asm volatile("" : "+r"(index));
+    return index;
+}
 
 // 0x7100C6A830
-u64 InitC6A830(ObjC6A830* self, u8* a1) {
+u32 Fn_7100C6A830(ObjC6A830* self, u8* a1) {
     alignas(16) u8 frame[0x20];
-    u32 v0 = self->mUnk18;
-    u64 t2 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v0 & 0x1FFFFu)];
-    u64 v1 = At<u64>(t2, 0);
-    u64 r0 = ((u64 (*)(u64))VtableEntry(v1, 0x10))(v1);
-    u32 v4 = At<u32>(v1, 0xE4);
-    u64 m16;
-    if ((u32)(v4 + 1) == 0) {
-        m16 = r0;
-    } else {
-        u64 t5 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v4 & 0x1FFFFu)];
-        u64 v5 = At<u64>(t5, 0);
-        u64 m13;
-        if (v5 == 0) {
-            m13 = r0;
-        } else {
-            u32 v6 = At<u32>(v5, 0x18);
-            u64 m10;
-            if (v6 != v4) {
-                m10 = r0;
-            } else {
-                u32 v7 = At<u8>(v5, 0x1C);
-                u64 m7;
-                if ((v7 & 6) != 2) {
-                    m7 = r0;
-                } else {
-                    u64 v8 = At<u64>(v5, 0);
-                    u64 r1 = ((u64 (*)(u64))At<u64>(v8, 0x10))(v5);
-                    u64 m4;
-                    if ((u32)r1 != 0x8BB84EB1u) {
-                        m4 = r1;
-                    } else {
-                        At<void*>(frame, 0) = self;
-                        At<void*>(frame, 0x8) = G_71010D2D44;
-                        u32 v10 = At<u8>(v5, 0x27C);
-                        At<u64>(frame, 0x10) = 0;
-                        At<u64>(frame, 0x18) = 0;
-                        if (v10 != 0) {
-                            Fn_71002C1EE0((u8*)v5 + 0x3C8, 1);
-                            At<u64>(v5, 0x3D8) = At<u64>(v5, 0x3D0);
-                        } else {
-                            u32 v12 = At<u32>(v5, 0x278);
-                            if (v12 == 0xAu) {
-                                Fn_71002C1F9C((u8*)v5 + 0x278, 0x14);
-                            }
-                        }
-                        u64 r4 = FunctorSmallVecPush4F0778((u8*)v5 + 0x278, frame);
-                        m4 = r4;
-                    }
-                    m7 = m4;
+    u64 other;
+    u32 field18 = self->mUnk18;
+    u8* inner = a1 + 0x570000;
+    u8* inner2 = inner + 0x160;
+    u64 bits = (u64)field18 & 0x1FFFF;
+    asm volatile("" : "+r"(bits));
+    u64 made = bits << 4;
+    u64 inner3 = At<u64>((inner2 + made), 0);
+    u64 table = At<u64>(inner3, 0);
+    u64 copy = inner3;
+    u64 method = At<u64>(table, 0x10);
+    u64 result = ((u64 (*)(u64, void*))method)(copy, a1);
+    u32 valueE4 = At<u32>(inner3, 0xE4);
+    if (valueE4 != -1 && (other = At<u64>(inner2 + (Masked(valueE4 & 0x1FFFF) << 4), 0)) != 0 &&
+        At<u32>(other, 0x18) == valueE4 && (At<u8>(other, 0x1C) & 6) == 2) {
+        u64 table2 = At<u64>(other, 0);
+        u64 copy2 = other;
+        u64 method2 = At<u64>(table2, 0x10);
+        result = ((u64 (*)(u64))method2)(copy2);
+        u32 constant = 0x8BB84EB1;
+        if ((u32)result == constant) {
+            u8* callback = (u8*)G_71010D2D44;
+            asm volatile("" : "+r"(callback));
+            At<u64>(frame, 0) = (u64)self;
+            At<u64>(frame, 8) = (u64)callback;
+            u32 value27C = At<u8>(other, 0x27C);
+            u64 inner4 = other + 0x278;
+            At<u64>(frame, 0x10) = 0;
+            At<u64>(frame, 0x18) = 0;
+            if (value27C == 0) {
+                u32 first = At<u32>(inner4, 0);
+                if (first == 10) {
+                    u32 constant2 = 0x14;  // cold
+                    u64 copy3 = inner4;  // cold
+                    Fn_71002C1F9C(copy3, constant2);  // cold
                 }
-                m10 = m7;
+            } else {
+                u64 inner5 = other + 0x3C8;  // cold
+                u32 constant3 = 1;  // cold
+                Fn_71002C1EE0(inner5, constant3);  // cold
+                u64 value3D0 = At<u64>(other, 0x3D0);  // cold
+                At<u64>(other, 0x3D8) = value3D0;  // cold
             }
-            m13 = m10;
+            u8* inner6 = frame;
+            u64 copy4 = inner4;
+            result = Fn_71004F0778(copy4, inner6);
         }
-        m16 = m13;
     }
-    return m16;
+    return result;
 }

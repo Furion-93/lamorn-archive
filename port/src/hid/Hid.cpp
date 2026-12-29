@@ -50,6 +50,7 @@ constexpr int kMouse1 = SDL_NUM_SCANCODES;
 
 struct Bindings {
     std::vector<int> keys[kActions];
+    bool named = false;  // the key file has some of them
     float mouseSpeed = 1.0f;
     bool mouseGyro = false;  // the mouse turns the motion sensor instead of the right stick
     // controllers: face buttons by position as on a Switch controller (east A, south B, north X, west Y), or by
@@ -70,9 +71,22 @@ std::string Trim(const std::string& s) {
     return a == std::string::npos ? std::string() : s.substr(a, b - a + 1);
 }
 
+// As usual on a PC. What the buttons do (the game's page "Controls"; on foot, Morph Ball, Vi-O-La):
+//   ZR fires, bomb, accelerates   R second weapon, -, accelerates   ZL locks on, -, brakes   L jumps, -, brakes
+//   A interacts, bomb, fires   B jumps, -, boost   X visor, jumps, visor   Y Morph Ball   Plus calls and leaves Vi-O-La
+//   Minus the menu   D-pad right missiles, up ice, down fire, left thunder
+// Of two keys the first is named while playing, the last one in menus (launcher/PcMenu.cpp: SignText)
+const std::vector<int> kPcKeys[kActions] = {
+    {SDL_SCANCODE_F, SDL_SCANCODE_RETURN}, {SDL_SCANCODE_SPACE, SDL_SCANCODE_BACKSPACE}, {SDL_SCANCODE_R}, {SDL_SCANCODE_C},
+    {SDL_SCANCODE_X}, {SDL_SCANCODE_Z}, {SDL_SCANCODE_Q}, {SDL_SCANCODE_E, kMouse1 + 1},
+    {SDL_SCANCODE_LSHIFT, SDL_SCANCODE_G, kMouse1 + 2}, {SDL_SCANCODE_RCTRL, SDL_SCANCODE_T, kMouse1}, {SDL_SCANCODE_V}, {SDL_SCANCODE_TAB, SDL_SCANCODE_ESCAPE},
+    {SDL_SCANCODE_4}, {SDL_SCANCODE_2}, {SDL_SCANCODE_1}, {SDL_SCANCODE_3},
+    {SDL_SCANCODE_A}, {SDL_SCANCODE_W}, {SDL_SCANCODE_D}, {SDL_SCANCODE_S},
+    {SDL_SCANCODE_LEFT}, {SDL_SCANCODE_UP}, {SDL_SCANCODE_RIGHT}, {SDL_SCANCODE_DOWN}};
+
 Bindings LoadBindings() {
     Bindings b;
-    const std::vector<int> defaults[kActions] = {
+    const std::vector<int> defaults[kActions] = {  // by the buttons of the console
         {SDL_SCANCODE_RETURN}, {SDL_SCANCODE_BACKSPACE}, {SDL_SCANCODE_X}, {SDL_SCANCODE_Y, SDL_SCANCODE_Z},
         {SDL_SCANCODE_LCTRL}, {SDL_SCANCODE_RCTRL}, {SDL_SCANCODE_Q}, {SDL_SCANCODE_E},
         {SDL_SCANCODE_LSHIFT, kMouse1 + 2}, {SDL_SCANCODE_SPACE, kMouse1}, {SDL_SCANCODE_ESCAPE}, {SDL_SCANCODE_TAB},
@@ -121,7 +135,7 @@ Bindings LoadBindings() {
             keys.push_back(key);
             at = end + 1;
         }
-        if (ok) b.keys[action] = keys;
+        if (ok) b.keys[action] = keys, b.named = true;
         else Log("hid: binding '%s' not understood", line.c_str());
     }
     return b;
@@ -563,7 +577,9 @@ void HidInitializeDevices() {
 void HidReadKeyFile() {
     const Bindings b = LoadBindings();
     static_assert(kActions == settings::kKeyActions && kMouse1 == settings::kMouse1);
-    settings::DefaultKeys(b.keys);
+    settings::DefaultKeys(0, kPcKeys);
+    settings::DefaultKeys(1, b.keys);
+    if (b.named) settings::StartValue(settings::KeySet, 1), settings::StartValue(settings::MouseLook, 0);  // such a file changes the keys of the console
     settings::StartValue(settings::MouseSpeed, (int)std::lround(b.mouseSpeed * 100));
     settings::StartValue(settings::MouseSteers, b.mouseGyro);
     settings::StartValue(settings::Layout, b.labelLayout);
@@ -594,7 +610,7 @@ void HidUpdate() {
             if (p.controller && p.dualSense) SetTriggerEffects(p, v != 0);
     }
     if (const int v = settings::Value(settings::MouseLook); v != look) look = v, gWantCaptured = -1;
-    const bool want = (gWantCaptured < 0 ? look != 0 && !(pcmenu::Installed() && !pcmenu::MenuSeen()) : gWantCaptured == 1) && !pcmenu::MenuOpen() && WindowInFront();
+    const bool want = (gWantCaptured < 0 ? look != 0 && !(pcmenu::Installed() && !pcmenu::MenuSeen()) : gWantCaptured == 1) && !pcmenu::MenuOpen() && !quick::Open() && WindowInFront();
     if (want != gCaptured && GetWindow()) {
         Capture(want);
         if (gTellCapture && want == gCaptured) message::Show(gCaptured ? "R_MsgMouse" : "R_MsgMouseFree");

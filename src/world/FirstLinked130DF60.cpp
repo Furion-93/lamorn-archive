@@ -1,4 +1,4 @@
-// Hands the first linked object of kind gShieldState, link type 0x47DD70D9 and type kTypeDamageShield to
+// Hands the first linked object of kind gShieldState, link type kBehaviorClass and type kTypeDamageShield to
 // Fn_71006964CC with weight 0. Names are guesses.
 #include "game/ComponentTypes.h"
 #include "world/FirstLinked.h"
@@ -13,6 +13,6 @@ void ApplyFirstLinked(LinkEntityFL* self, EntityWorld* world)
 
 // 0x710130DF60
 void ApplyFirstLinked(LinkEntityFL* self, EntityWorld* world) {
-    if (LinkEntityFL* e = FindFirstLinked(self, world, gShieldState, 0x47DD70D9, kTypeDamageShield))
+    if (LinkEntityFL* e = FindFirstLinked(self, world, gShieldState, kBehaviorClass, kTypeDamageShield))
         Apply(self, world, e, 0.0f);
 }

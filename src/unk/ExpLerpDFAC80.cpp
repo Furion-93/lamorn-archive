@@ -1,8 +1,7 @@
 // Interpolates between two values along an exponential curve that the static parameter block of this
 // translation unit normalizes (InitRecipParams 0x7100DFADA0). Names are guesses.
+#include "math/CMath.h"
 #include "util/FastMath.h"
-
-extern "C" float expf(float);
 
 extern f32 gExpCurveStart __asm__("g_7101874570");  // exp(-0.125)
 extern f32 gExpCurveRange __asm__("g_7101874574");

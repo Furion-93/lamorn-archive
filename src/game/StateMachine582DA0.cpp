@@ -2,15 +2,11 @@
 // current one: that one is stopped and left, the new one entered and, while the behaviour is on, started. Names are
 // guesses, except that of the script function.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
 struct EntityWorld;
 
-struct BehaviorState {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
+struct BehaviorState : VirtualSlots<5> {
     virtual void Enter(EntityWorld* world);  // +0x28
     virtual void Leave(EntityWorld* world);  // +0x30
     virtual void Start(EntityWorld* world);  // +0x38
@@ -26,11 +22,11 @@ struct StateId {
     u32 mValue;
 };
 
-// the id getter sits at +0x188 of the state's vtable
-inline const StateId* GetStateId(BehaviorState* s) {
-    typedef const StateId* (*Fn)(BehaviorState*);
-    return (*(Fn**)s)[0x188 / 8](s);
-}
+// the same class; its function for the id lies far behind the others
+struct StateWithId : VirtualSlots<49> {
+    virtual const StateId* GetId();  // +0x188
+};
+inline const StateId* GetStateId(BehaviorState* s) { return ((StateWithId*)s)->GetId(); }
 
 struct BehaviorStates {
     u8 mUnk00[0xF0];

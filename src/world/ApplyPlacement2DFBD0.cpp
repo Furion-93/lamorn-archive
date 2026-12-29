@@ -5,19 +5,14 @@
 // native): 0 differences, 89 % / 88 % covered; the only note is on x1 at the end, which is no result.
 #include <arm_neon.h>
 
+#include "math/CMath.h"
+#include "math/Constants.h"
 #include "math/Directions.h"
 #include "math/Functions.h"
+#include "math/MatrixMath.h"
+#include "math/Near.h"
 #include "util/FastMath.h"
 #include "world/Spawner.h"
-
-extern "C" f32 sinf(f32 x);
-extern "C" f32 cosf(f32 x);
-
-extern const f32 kSamePlace __asm__("g_71013BEE0C");    // 0x71013BEE0C, 1e-4
-
-[[gnu::always_inline]] static inline bool IsAlmost(f32 a, f32 b) {
-    return __builtin_fabsf(a - b) < __FLT_EPSILON__;
-}
 
 [[gnu::always_inline]] static inline void Assign(Matrix34* to, const Matrix34& from) {
     memcpy(to, &from, sizeof(Matrix34));
@@ -123,16 +118,15 @@ struct Rotation {
 [[gnu::always_inline]] static inline void LookAtTarget(Matrix34* m, const SpawnParams* params) {
     if (!params->mHasTarget && !params->mStaysUpright)
         return;
-    AudioVec3 pos = {m->m[0][3], m->m[1][3], m->m[2][3]};
+    AudioVec3 pos = PositionOf(*m);
     AudioVec3 target = params->mHasTarget ? params->mTarget
                                           : AudioVec3{m->m[0][3] + m->m[0][2], m->m[1][3] + m->m[1][2],
                                                       m->m[2][3] + m->m[2][2]};
-    if (__builtin_fabsf(target.x - pos.x) < kSamePlace && __builtin_fabsf(target.y - pos.y) < kSamePlace &&
-        __builtin_fabsf(target.z - pos.z) < kSamePlace)
+    if (IsNear(target, pos, kNearEpsilon))
         return;
     if (params->mStaysUpright)
         target.y = pos.y;
-    Assign(m, LookAt(&pos, &target, &kUnitY, 1.9073486e-06f));
+    Assign(m, LookAt(&pos, &target, &kUnitY));
 }
 
 // the length of a column
@@ -148,7 +142,9 @@ struct Rotation {
 
 [[gnu::always_inline]] static inline void ChangeScale(MatrixOwner* entity, f32 x, f32 y, f32 z) {
     MatrixState* state = entity->mState;
-    if (IsAlmost(x, state->mScale[0]) && IsAlmost(y, state->mScale[1]) && IsAlmost(z, state->mScale[2]))
+    if (IsNear(x, state->mScale[0], kFloatEpsilon) &&
+        IsNear(y, state->mScale[1], kFloatEpsilon) &&
+        IsNear(z, state->mScale[2], kFloatEpsilon))
         return;
     state->mScale[0] = x;
     state->mScale[1] = y;

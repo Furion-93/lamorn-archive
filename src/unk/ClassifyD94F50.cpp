@@ -2,6 +2,7 @@
 // holds the id is asked for it, and the kind of what it finds picks the result (kind + 2) when the
 // caller's flags allow that; otherwise 1 (flag bit 1), 0 (flag bit 0) or -1. Names are guesses.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
 struct BitSet128 {
     u64 mWords[2];
@@ -14,17 +15,11 @@ struct Info {
     s32 mKind;  // 0x08
 };
 
-struct Found {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
+struct Found : VirtualSlots<3> {
     virtual Info* GetInfo();  // +0x18
 };
 
-struct Item {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
+struct Item : VirtualSlots<3> {
     virtual Found* Find(s32 id);  // +0x18
 };
 
@@ -43,6 +38,13 @@ struct Query {
     s32 mId;  // 0x04
 };
 
+// the results that the caller allows, a bit for each
+enum Allowed : u32 {
+    kAllowsNone = 1 << 0,  // 0 instead of -1
+    kAllowsAny = 1 << 1,
+    kAllowsKinds = 0x7FC,
+};
+
 s32 Classify(void* self, Object* obj, const Query* query, const u32* flags)
     __asm__("fn_7100D94F50");
 // M: equiv EQUAL (91 %/100 %); the original branches straight out of the loops into a jump table
@@ -54,11 +56,11 @@ s32 Classify(void* self, Object* obj, const Query* query, const u32* flags) {
         bit.mWords[id >> 6] |= 1ull << (id & 63);
         for (int w = 0; w < 2; w++)
             if ((bit.mWords[w] & obj->mMask.mWords[w]) != bit.mWords[w])
-                return (*flags & 1) - 1;
+                return (*flags & kAllowsNone) - 1;
     }
     if ((u32)(id - 1) >= 32)
-        return (*flags & 1) - 1;
-    if (*flags & 0x7FC) {
+        return (*flags & kAllowsNone) - 1;
+    if (*flags & kAllowsKinds) {
         BitSet128 mask = obj->mMask;
         if (mask.Test(id)) {
             Info* info = nullptr;
@@ -90,7 +92,7 @@ s32 Classify(void* self, Object* obj, const Query* query, const u32* flags) {
             }
         }
     }
-    if (*flags & 2)
+    if (*flags & kAllowsAny)
         return 1;
-    return (*flags & 1) - 1;
+    return (*flags & kAllowsNone) - 1;
 }

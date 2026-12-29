@@ -1,4 +1,4 @@
-// The DistanceThresholdTrigger component (type 46033f8d): fires when the distance of two entities passes a limit.
+// The DistanceThresholdTrigger component (type 0x46033F8D): fires when the distance of two entities passes a limit.
 // Names are guesses.
 #include "game/ComponentParts.h"
 

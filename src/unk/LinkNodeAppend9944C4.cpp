@@ -1,8 +1,8 @@
 // Appends a node for an item to the node list an object keeps at +0x10C8 (vtable 0x71017B7610,
 // shapes/NewLinkNodePushBack.h) and returns it. Names are guesses.
 #include "shapes/NewLinkNodePushBack.h"
+#include "unk/HeapTag.h"
 
-extern u8 kHeapTag[] __asm__("g_71013B3A56");
 extern u8 vt_ValueListener[] __asm__("g_71017B7610");
 
 struct LinkOwner {

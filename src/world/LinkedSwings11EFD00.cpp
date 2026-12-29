@@ -41,8 +41,6 @@ void BuildSwings(EntityTable* objects, HandleList* handles, SwingCurve* curve,
                  ArenaArray* out, s32 mode)
     __asm__("_Z18BuildSwings11EFD00P19SwingObjects11EFD00P17HandleList11EFD00P17SwingCurve11EFD00P16ArenaArray7632CCi");
 
-// M: the loop pointer and the slot table base swap registers (x25 / x26); equiv --real with
-// tools/synth/BuildSwings11EFD00.py: REAL-EQUAL, 100 % / 100 % (dropping the kept scale is caught)
 // 0x71011EFD00
 void BuildSwings(EntityTable* objects, HandleList* handles, SwingCurve* curve,
                  ArenaArray* out, s32 mode) {
@@ -60,6 +58,7 @@ void BuildSwings(EntityTable* objects, HandleList* handles, SwingCurve* curve,
         u32 h = *it;  // count 10000
         if (h == kNullHandle)
             continue;
+        asm volatile("" : "+r"(slots));
         EntityBase* e = slots[SlotOf(h)].mEntity;  // count 10000
         if (!e || e->mHandle != h || !IsAlive(e) || e->GetTypeId() != kTypeFollowerValueForwarder)
             continue;

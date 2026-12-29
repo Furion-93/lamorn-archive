@@ -1,25 +1,30 @@
 // build-flags: -fno-builtin-memcpy
-// One step of an object that follows entity 0x7AA90231 (self's handle, else the state's): toward the
+// One step of an object that follows entity kPlayerBaseClass (self's handle, else the state's): toward the
 // entity's point (Fn_71003AC85C) by the speed its driver gives for the curve value (clamped or wrapped to
 // the curve's range) at the entity's distance, plus the entity's offset point; the state's pose then looks
 // from its position (plus the entity's base point in mode 0) at that target. Once the state has a
 // target, only the pose is rebuilt. Names are guesses.
 #include "audio/AudioVec.h"
+#include "audio/Curve.h"
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "math/CurveValue.h"
 #include "math/Directions.h"
 #include "math/Functions.h"
+#include "math/MatrixMath.h"
+#include "math/Near.h"
 #include "math/Transform.h"
+#include "math/VectorMath.h"
+#include "util/CString.h"
+#include "util/VirtualSlots.h"
 
 // Status M: equiv EQUAL (98 %/98 %, 133 inputs; uncovered: the translation-only pose right after the
 // target was set).
 
-extern "C" void* memcpy(void* dst, const void* src, size_t n);
-
 struct Obj;
-Vec4 Point(Obj* self, u8* a1, u64 a2) __asm__("Fn_71003AC85C");
+Vec4 Point(Obj* self, u8* entity, u64 mode) __asm__("Fn_71003AC85C");
 AudioVec3 EntityPoint(EntityWorld* world, void* context, u32 handle,
                       u32 mode) __asm__("_Z11EntityPointP11EntityWorldPvjj");
-f32 EvaluateCurveRaw(const void* curve, f32 x, const void* cache);  // 0x7100018C20
 
 struct Base {
     u8 _00[0x30];
@@ -29,10 +34,7 @@ struct Base {
     f32 mValue0;  // 0x100
 };
 
-struct Entity {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
+struct Entity : VirtualSlots<3> {
     virtual u32 GetTypeId();  // +0x18
     virtual void Unk20();
     virtual void Unk28();
@@ -58,11 +60,7 @@ struct Entity {
     virtual Base* Base();  // +0xC8
 };
 
-struct Driver {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
+struct Driver : VirtualSlots<4> {
     virtual f32 Speed(f32 x);  // +0x20
     virtual void Unk28();
     virtual void Unk30();
@@ -75,7 +73,7 @@ struct Curve {
     f32 mMin;         // 0x118
     f32 mMax;         // 0x11C
     u8 _120[2];
-    s8 mRangeMode;  // 0x122, 1 clamp, 2 wrap
+    s8 mRangeMode;  // 0x122, SoundCurve::RangeMode
     u8 _123[5];
     u32 mPointMode;  // 0x128
 };
@@ -105,17 +103,15 @@ struct State {
 };
 
 static inline AudioVec3 Translation(const State* st) {
-    return {st->mPose.m[0][3], st->mPose.m[1][3], st->mPose.m[2][3]};
+    return PositionOf(st->mPose);
 }
 
 static inline void SetPose(State* st, const AudioVec3& eye) {
     if (st->mHasTarget) {
-        Matrix34 m = LookAt(&eye, &st->mTarget, &kUnitY, 1.9073486e-06f);
+        Matrix34 m = LookAt(&eye, &st->mTarget, &kUnitY);
         memcpy(&st->mPose, &m, sizeof(Matrix34));
     } else {
-        st->mPose.m[0][3] = eye.x;
-        st->mPose.m[1][3] = eye.y;
-        st->mPose.m[2][3] = eye.z;
+        SetPositionOf(st->mPose, eye);
     }
 }
 
@@ -133,7 +129,8 @@ void FollowCurve(Self* self, EntityWorld* world, Context* ctx, State* st, f32 dt
     if (h == kNullHandle)
         return;
     Entity* e = (Entity*)world->mEntries[SlotOf(h)].mEntity;
-    if (!e || ((EntityBase*)e)->mHandle != h || (((EntityBase*)e)->mFlags & 6) != 2 || e->GetTypeId() != 0x7AA90231)
+    if (!e || ((EntityBase*)e)->mHandle != h ||
+        !IsAlive((EntityBase*)e) || e->GetTypeId() != kPlayerBaseClass)
         return;
     u8 mode = ctx->mMode;
     Vec4 p = Point((Obj*)self, (u8*)e, mode);
@@ -145,21 +142,21 @@ void FollowCurve(Self* self, EntityWorld* world, Context* ctx, State* st, f32 dt
     Base* b = e->Base();
     Curve* c = self->mCurve;
     f32 v = EvaluateCurveRaw(c->mCurve, mode == 0 ? b->mValue0 : b->mValue1, nullptr);
-    if (c->mRangeMode == 1) {
+    if (c->mRangeMode == SoundCurve::kClamp) {
         f32 lo = c->mMin, hi = c->mMax;
         if (lo - v >= 0.0f)
             v = lo;
         if (v - hi >= 0.0f)
             v = hi;
-    } else if (c->mRangeMode == 2) {
+    } else if (c->mRangeMode == SoundCurve::kWrap) {
         f32 lo = c->mMin, hi = c->mMax;
         f32 range = hi - lo;
         if (!(range > 0.0f)) {
             v = lo;
-        } else if (v > hi + 1.1920929e-07f) {
+        } else if (v > hi + kFloatEpsilon) {
             s32 k = (s32)((v - hi) / range) + 1;
             v = v - range * (f32)k;
-        } else if (v < lo + -1.1920929e-07f) {
+        } else if (v < lo + -kFloatEpsilon) {
             s32 k = (s32)((v - lo) / range);
             if (k < 0)
                 k = -k;
@@ -182,7 +179,7 @@ void FollowCurve(Self* self, EntityWorld* world, Context* ctx, State* st, f32 dt
     AudioVec3 eye = Translation(st);
     if (mode == 0) {
         const AudioVec3& base = e->Base()->mBase;
-        eye = {eye.x + base.x, eye.y + base.y, eye.z + base.z};
+        eye = eye + base;
     }
     SetPose(st, eye);
 }

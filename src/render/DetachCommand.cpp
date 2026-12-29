@@ -1,6 +1,7 @@
 // The command InputSystem::~InputSystem sends to detach its object from the render thread (op 1 of the
 // proxy commands, include/input/RenderCommand.h). Names are guesses.
 #include "render/RenderQueue.h"
+#include "util/Atomic.h"
 
 // a ProxyCommand with its own vtable (0x71017754D8) and an out-of-line constructor
 class DetachCommand : public RenderCommand {
@@ -39,7 +40,7 @@ DetachCommand::DetachCommand() : RenderCommand(kRenderCmd_Proxy), mOp(-1), mKind
 // 0x710067BEE8
 void SetHandle(ResHandle& dst, const ResHandle& src) {  // hot 10000
     if (dst.mData != src.mData) {
-        if (__atomic_sub_fetch(&dst.mObj.mPtr->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&dst.mObj.mPtr->mRefCount) <= 0)
             dst.mObj.mPtr->Destroy();  // cold
         dst.mData = src.mData;
         dst.mObj.mPtr = src.mObj.mPtr;

@@ -5,10 +5,6 @@
 #include "util/RawMemory.h"
 
 // a result built where the caller says (x8); its size does not matter
-struct Elem10 {
-    u8 mData[0x10];
-};
-
 struct Result {
     u8 mData[0x18];
 };
@@ -31,53 +27,40 @@ void Fn_7100A0C894(ObjA0C894* self, u8* a1) __asm__("Fn_7100A0C894");
 
 // 0x7100A0C894
 void Fn_7100A0C894(ObjA0C894* self, u8* a1) {
-    alignas(16) u8 frame[0x90];
-    u32 v0 = self->mUnk88;
-    u64 m6;
-    u64 m3;
-    EntityBase* ent0 = FindLiveEntityRare((EntityWorld*)a1, v0);
-    if (!ent0) {
-        m3 = 0;  // cold
+    alignas(8) u8 query[0x28];
+    alignas(8) u8 it[0x68];
+    u8* world = a1 + 0x38;
+    u32 handle = self->mUnk88;
+    u64 ownerNow;
+    EntityBase* owner = FindLiveEntityRare((EntityWorld*)a1, handle);
+    if (!owner) {
+        ownerNow = 0;  // cold
     } else {
-        m3 = (u64)ent0;
+        ownerNow = (u64)owner;
     }
-    m6 = m3;
-    u64 r0 = Fn_7100856F5C(m6);
-    u8* v4 = (u8*)self->mUnk10;
-    At<void*>(frame, 0x70) = self;
-    At<void*>(frame, 0x78) = (u8*)a1 + 0x38;
-    At<u64>(frame, 0x88) = 0;
-    At<void*>(frame, 0x68) = v4 + 0x40;
-    At<u32>(frame, 0x80) = 0xD04D6737;
-    new (frame) Result(Fn_7100734984(frame + 0x68));
-    if (At<u64>(frame, 0) != At<u64>(frame, 0x8)) {
-        for (;;) {
-            u32 v7 = At<u32>(frame, 0x60);
-            if (!((u32)(v7 + 1) == 0)) {
-                u64 t6 = (u64)&((Elem10*)((u8*)a1 + 0x570160))[((u32)v7 & 0x1FFFFu)];
-                u64 v8 = At<u64>(t6, 0);
-                if (v8 != 0) {
-                    if (At<u32>(v8, 0x18) == v7) {
-                        if ((At<u8>(v8, 0x1C) & 6) == 2) {
-                            u64 v11 = At<u64>(v8, 0x20);
-                            if (v11 != 0) {
-                                u64 r2 = ParamEntity856FB0(v11, a1);
-                                if (r2 != 0) {
-                                    u64 r3 = Values856F20_Contains(r0, (u64)At<u32>(r2, 0x18));
-                                    if (!((((u32)r3 >> 0) & 1) != 0)) {
-                                        Fn_7100A0C9F4(r0, a1, r2);
-                                    }
-                                }
-                            }
-                        }
+    u64 values = Fn_7100856F5C(ownerNow);
+    u8* list = (u8*)self->mUnk10;
+    At<void*>(query, 0x8) = self;
+    At<void*>(query, 0x10) = world;
+    At<u64>(query, 0x20) = 0;
+    At<void*>(query, 0x0) = list + 0x40;
+    At<u32>(query, 0x18) = 0xD04D6737;
+    new (it) Result(Fn_7100734984(query));
+    if (At<u64>(it, 0) != At<u64>(it, 0x8)) {
+        do {
+            u32 id = At<u32>(it, 0x60);
+            if (id != 0xFFFFFFFF) {
+                u64 e = At<u64>(&((EntityEntry*)(a1 + 0x570160))[id & 0x1FFFF], 0);
+                if (e != 0 && At<u32>(e, 0x18) == id && (At<u8>(e, 0x1C) & 6) == 2) {
+                    u64 params = At<u64>(e, 0x20);
+                    if (params != 0) {
+                        u64 target = ParamEntity856FB0(params, a1);
+                        if (target != 0 && (Values856F20_Contains(values, At<u32>(target, 0x18)) & 1) == 0)
+                            Fn_7100A0C9F4(values, a1, target);
                     }
                 }
             }
-            Advance(At<u64>(frame, 0x10), frame, At<u64>(frame, 0x8), frame + 0x18);
-            if (At<u64>(frame, 0) != At<u64>(frame, 0x8)) {
-                continue;
-            }
-            break;
-        }
+            Advance(At<u64>(it, 0x10), it, At<u64>(it, 0x8), it + 0x18);
+        } while (At<u64>(it, 0) != At<u64>(it, 0x8));
     }
 }

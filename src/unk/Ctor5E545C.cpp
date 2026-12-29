@@ -3,8 +3,8 @@
 // guesses.
 #include "util/RefCounted.h"
 
-extern u8 g_71017B3BB0[] __asm__("g_71017B3BB0");  // 0x71017B3BB0
-extern u8 g_71017B38F0[] __asm__("g_71017B38F0");  // 0x71017B38F0
+extern u8 kBaseVtable[] __asm__("g_71017B3BB0");  // 0x71017B3BB0
+extern u8 kVtable[] __asm__("g_71017B38F0");  // 0x71017B38F0
 
 struct Settings {
     u64 mA;              // 0x00
@@ -12,7 +12,7 @@ struct Settings {
     u64 mC;              // 0x10
     u32 mD;              // 0x18
 };
-extern Settings g_7101875238 __asm__("g_7101875238");  // 0x7101875238, the default settings
+extern Settings gDefaultSettings __asm__("g_7101875238");  // 0x7101875238, the default settings
 
 struct Desc {
     u8 _00[8];
@@ -49,8 +49,8 @@ struct Obj5E545C {
 Obj5E545C::Obj5E545C(const Source* src) {
     Settings* s = src->mDesc->mSettings;
     if (s == nullptr)
-        s = &g_7101875238;
-    mVtable = g_71017B3BB0;
+        s = &gDefaultSettings;
+    mVtable = kBaseVtable;
     mA = s->mA;
     mShared = s->mShared;
     mC = s->mC;
@@ -60,7 +60,7 @@ Obj5E545C::Obj5E545C(const Source* src) {
     mUnk28 = 0;
     mUnk38 = 0;
     mUnk30 = 0x10000;
-    mVtable = g_71017B38F0;
+    mVtable = kVtable;
     mUnk40 = src->mUnk08;
     mDesc = src->mDesc;
     mUnk50 = 0;

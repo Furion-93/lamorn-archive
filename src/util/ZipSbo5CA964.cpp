@@ -1,10 +1,10 @@
-// Algorithms over parallel arrays (u32 keys and SboEE9D10 values) iterated together as one zip iterator,
+// Algorithms over parallel arrays (u32 keys and Sbo values) iterated together as one zip iterator,
 // the helpers of the sorted key/value set update at 0x71005CA964: erase on the value vector, unique
 // by key and an unstable remove_if (the removed entries are replaced by the last ones). Two zip
 // iterators are equal when either of their pointers is. Names are guesses.
 #include "util/ZipSbo.h"
 
-SboEE9D10* EraseSbo(SboVec5CA964* v, SboEE9D10* first, SboEE9D10* last)
+Sbo* EraseSbo(SboVec5CA964* v, Sbo* first, Sbo* last)
     __asm__("_Z14EraseSbo5CBD40P12SboVec5CA964P9SboEE9D10S2_");  // 0x71005CBD40
 ZipSbo UniqueZip(ZipSbo first, ZipSbo last) __asm__("_Z15UniqueZip5CBEE06ZipSboS_");  // 0x71005CBEE0
 
@@ -23,11 +23,11 @@ ZipSbo RemoveIfZip5CC120(const ZipSbo* first, const ZipSbo* last, const ZipConta
 
 // m: same code, early return placed after the loop instead of before it
 // 0x71005CBD40
-SboEE9D10* EraseSbo(SboVec5CA964* v, SboEE9D10* first, SboEE9D10* last) {
+Sbo* EraseSbo(SboVec5CA964* v, Sbo* first, Sbo* last) {
     if (first == last)
         return first;
     s64 i = first - v->mData;
-    SboEE9D10* d = v->mData + i;
+    Sbo* d = v->mData + i;
     for (; last != v->mData + v->mCount; ++last, ++d, ++i)
         SboConstruct(d, last);
     v->mCount = i;
@@ -80,26 +80,26 @@ ZipSbo UniqueZip(ZipSbo first, ZipSbo last) {  // hot
 // --- quicksort by key (median of three, Hoare partition), insertion sort for up to 20 entries
 struct KeyedSbo {
     u32 key;
-    SboEE9D10 value;  // 0x08
+    Sbo value;  // 0x08
 
-    KeyedSbo(u32 k, const SboEE9D10& v) : key(k), value(v) {}
+    KeyedSbo(u32 k, const Sbo& v) : key(k), value(v) {}
 };
 
-void SortZip(u32* first, SboEE9D10* firstV, u32* last, SboEE9D10* lastV)
+void SortZip(u32* first, Sbo* firstV, u32* last, Sbo* lastV)
     __asm__("_Z13SortZip5CACA0PjP9SboEE9D10S_S1_");  // 0x71005CACA0
 
 // M (equiv EQUAL, 99 % / 100 %, breaks caught): 0x3C8 vs 0x3DC bytes; insertion-sort move and median-of-three rotate are shaped differently, block order differs
 // 0x71005CACA0
-[[gnu::cold]] void SortZip(u32* first, SboEE9D10* firstV, u32* last, SboEE9D10* lastV) {
+[[gnu::cold]] void SortZip(u32* first, Sbo* firstV, u32* last, Sbo* lastV) {
     s64 n = last - first;
     if (n < 2)
         return;
     if (n <= 20) {
-        SboEE9D10* iv = firstV + 1;
+        Sbo* iv = firstV + 1;
         for (u32* i = first + 1; i < last; ++i, ++iv) {
             KeyedSbo t(*i, *iv);
             u32* j = i;
-            SboEE9D10* jv = iv;
+            Sbo* jv = iv;
             for (; j > first && t.key < j[-1]; --j, --jv) {
                 *j = j[-1];
                 SboAssign(jv, jv - 1);
@@ -111,12 +111,12 @@ void SortZip(u32* first, SboEE9D10* firstV, u32* last, SboEE9D10* lastV)
     }
     s64 half = (u64)n >> 1;
     u32* mid = first + half;
-    SboEE9D10* midV = firstV + half;
+    Sbo* midV = firstV + half;
     if (*mid < *first) {
         u32 k = *first;
         *first = *mid;
         *mid = k;
-        SboEE9D10 t(*firstV);
+        Sbo t(*firstV);
         *firstV = *midV;
         *midV = t;
     }
@@ -136,9 +136,9 @@ void SortZip(u32* first, SboEE9D10* firstV, u32* last, SboEE9D10* lastV)
     }
     KeyedSbo pivot(*mid, *midV);
     u32* i = first;
-    SboEE9D10* iv = firstV;
+    Sbo* iv = firstV;
     u32* j = last - 1;
-    SboEE9D10* jv = lastV - 1;
+    Sbo* jv = lastV - 1;
     for (;;) {
         do {
             ++i;
@@ -153,7 +153,7 @@ void SortZip(u32* first, SboEE9D10* firstV, u32* last, SboEE9D10* lastV)
         u32 k = *i;
         *i = *j;
         *j = k;
-        SboEE9D10 t(*iv);
+        Sbo t(*iv);
         *iv = *jv;
         *jv = t;
     }
@@ -161,13 +161,13 @@ void SortZip(u32* first, SboEE9D10* firstV, u32* last, SboEE9D10* lastV)
     SortZip(i, iv, last, lastV);
 }
 
-void MergeNoBufEE9D10(u32* first, SboEE9D10* firstVal, u32* middle, SboEE9D10* middleVal, u32* last,
-                      SboEE9D10* lastVal, s64 len1, s64 len2, KeyLess comp)
+void MergeNoBuf(u32* first, Sbo* firstVal, u32* middle, Sbo* middleVal, u32* last,
+                      Sbo* lastVal, s64 len1, s64 len2, KeyLess comp)
     __asm__("_Z16MergeNoBufEE9D10PjP9SboEE9D10S_S1_S_S1_ll13KeyLessEE9D10");  // 0x71005CC390
 
 // keys and values appended unsorted after a sorted prefix of mSorted entries
 struct SortedZipSet {
-    KeyVec5CA964 mKeys;    // 0x00
+    KeyVec mKeys;    // 0x00
     SboVec5CA964 mValues;  // 0x10
     u64 m20;               // 0x20
     s64 mSorted;           // 0x28
@@ -202,7 +202,7 @@ void SortZipSet(SortedZipSet* set) {  // hot
         [[clang::noinline]] newEnd = RemoveIfZip5CC120(&mid, &end, &pred);  // cold
         SortZip(mid.key, mid.value, newEnd.key, newEnd.value);  // cold
         [[clang::noinline]] newEnd = UniqueZip(mid, newEnd);  // cold
-        MergeNoBufEE9D10(begin.key, begin.value, mid.key, mid.value, newEnd.key, newEnd.value, mid.key - begin.key,  // cold
+        MergeNoBuf(begin.key, begin.value, mid.key, mid.value, newEnd.key, newEnd.value, mid.key - begin.key,  // cold
                          newEnd.key - mid.key, comp);  // cold
         s64 count = newEnd.key - begin.key;  // cold
         EraseKeysTail(&set->mKeys, begin.key + count, end.key);  // cold

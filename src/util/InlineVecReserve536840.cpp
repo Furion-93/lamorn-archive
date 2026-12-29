@@ -1,9 +1,8 @@
 // Reserve of a vector of 4-byte elements whose first buffer comes from an arena (Fn_71005368D0): copy
 // the elements into the new buffer and free the old one unless it was the arena one (as
 // InlineVecReserve24, src/shapes/InlineVecReserve24.h). Names are guesses.
+#include "memory/Alloc.h"
 #include "types.h"
-
-void Free(void* ptr);  // 0x7100002A38
 
 struct InlineVec4 {
     void* arena;    // 0x00

@@ -8,10 +8,13 @@
 // Fn_71003B45D0): REAL-EQUAL, 100 %/100 % in 10 states; broken lines (hit test, tilt sign, valid flag,
 // done flag, end point) show up as differences.
 #include "game/EntityWorld.h"
+#include "math/Directions.h"
+#include "math/MatrixMath.h"
+#include "math/MinMax.h"
 #include "math/Transform.h"
 #include "physics/Raycast.h"
-
-extern "C" void* memcpy(void* dst, const void* src, u64 n);
+#include "util/CString.h"
+#include "util/VirtualSlots.h"
 
 struct Euler {
     f32 x, y, z;
@@ -41,13 +44,8 @@ struct FanSettings {
     f32 mExtraReach;  // 0x14
 };
 
-struct Target;
-struct TargetVtable {
-    void* _00[0x90 / 8];
-    AudioVec3 (*GetPosition)(Target* self, EntityWorld* world, u32 mode);  // 0x90
-};
-struct Target {
-    const TargetVtable* mVtbl;
+struct Target : VirtualSlots<18> {
+    virtual AudioVec3 GetPosition(EntityWorld* world, u32 mode);  // +0x90
 };
 
 struct FanSource {
@@ -72,8 +70,6 @@ struct ProbeFan {
     u8 mFilter[1];           // 0x50
 };
 
-extern const AudioVec3 kZero __asm__("g_71013BFA7C");       // 0x71013BFA7C
-
 Target* FindTarget(EntityWorld* world, u64 handle) __asm__("_Z16FindKind7AA90231P11ObjectTablem");
 f32 ClampedAsin(f32 x) __asm__("Fn_710092DBB0");
 Euler MakeEuler(s32 order, f32 x, f32 y, f32 z) __asm__("Fn_71007E0684");
@@ -88,7 +84,7 @@ void UpdateFan(ProbeFan* self, EntityWorld* world, u64 unused, const FanSource* 
     Target* target = FindTarget(world, src->mHandle);
     if (!target)
         return;
-    AudioVec3 pos = target->mVtbl->GetPosition(target, world, 2);
+    AudioVec3 pos = target->GetPosition(world, 2);
     FanSettings* p = self->mParams;
     f32 minReach = p->mMinReach + p->mExtraReach;
     f32 count = (f32)self->mCount;
@@ -100,7 +96,7 @@ void UpdateFan(ProbeFan* self, EntityWorld* world, u64 unused, const FanSource* 
     f32 tilt = ClampedAsin(__builtin_fabsf(d[1]) / len);
     tilt = d[1] >= 0.0f ? tilt : -tilt;
     f32 reach = len + self->mParams->mExtraReach;
-    reach = reach - minReach >= 0.0f ? reach : minReach;
+    reach = Max(reach, minReach);
     Euler euler = MakeEuler(0, tilt, 0.0f, 0.0f);
     f32 unit = 360.0f / count * kDegToRad;
     f32 stepAngle = unit * __builtin_ceilf(ratio);
@@ -110,7 +106,7 @@ void UpdateFan(ProbeFan* self, EntityWorld* world, u64 unused, const FanSource* 
         Segment seg;  // count 10000
         {
             Matrix34 r = MakeTransform(&euler, &kZero);         // count 10000
-            AudioVec3 dir = {r.m[0][2], r.m[1][2], r.m[2][2]};  // count 10000
+            AudioVec3 dir = ForwardOf(r);  // count 10000
             seg.Set(pos, dir, reach);  // count 10000
         }
         SegmentHit hit;  // count 10000

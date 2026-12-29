@@ -1,4 +1,4 @@
-// Picks a 0x7AA90231 object: the one linked from the caller's kTypeSceneCamera object if there is one,
+// Picks a kPlayerBaseClass object: the one linked from the caller's kTypeSceneCamera object if there is one,
 // otherwise the first in the world's list whose state (vtable +0xC0) is below 2. Names are guesses.
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
@@ -71,13 +71,13 @@ TargetObject* FindPreferredTarget(const TargetSeeker* seeker, EntityWorld* world
     TargetObject* source = FindAlive(world, seeker->mSource);
     if (source && source->GetTypeHash() == kTypeSceneCamera) {
         TargetObject* linked = FindAlive(world, source->mLink);
-        if (linked && linked->GetKindHash() == 0x7AA90231)
+        if (linked && linked->GetKindHash() == kPlayerBaseClass)
             return linked;
     }
     if (list->mCount != 0) {
         for (u32* it = list->mHandles; it != list->mHandles + list->mCount; ++it) {
             TargetObject* obj = FindAlive(world, *it);
-            if (obj && obj->GetKindHash() == 0x7AA90231 && obj->GetState(world) < 2)
+            if (obj && obj->GetKindHash() == kPlayerBaseClass && obj->GetState(world) < 2)
                 return obj;
         }
     }

@@ -2,7 +2,7 @@
 // Names are guesses.
 #include "types.h"
 
-extern u8 G_7101804598[] __asm__("g_7101804598");
+extern u8 kFlagViewVtable[] __asm__("g_7101804598");
 
 struct FlagSource {
     u8 mUnk00[0x18];
@@ -15,12 +15,12 @@ struct FlagView {
     u8 mFlag;             // 0x10
 };
 
-void InitFlagView50E874(FlagView* v, FlagSource* src)
+void InitFlagView(FlagView* v, FlagSource* src)
     __asm__("_Z18InitFlagView50E874P14FlagView50E874P16FlagSource50E874");  // 0x710050E874
 
 // 0x710050E874
-void InitFlagView50E874(FlagView* v, FlagSource* src) {
-    v->mVtable = G_7101804598;
+void InitFlagView(FlagView* v, FlagSource* src) {
+    v->mVtable = kFlagViewVtable;
     v->mSource = src;
     v->mFlag = src->mFlag;
 }

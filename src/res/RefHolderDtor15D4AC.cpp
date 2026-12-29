@@ -1,5 +1,6 @@
 // Destructor of an object holding two shared references, an optional polymorphic object, an optional
 // small array of polymorphic 0x28-byte items and a heap buffer. Names are guesses.
+#include "util/Atomic.h"
 #include "util/Heap.h"
 #include "util/RefCounted.h"
 
@@ -42,7 +43,7 @@ RefHolder15D4AC::~RefHolder15D4AC() {  // hot
         if (owner)  // warm 3
             owner->Free(b);  // warm 3
     }
-    if (__atomic_sub_fetch(&mRefF0->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    if (DropCount(&mRefF0->mRefCount) <= 0)
         mRefF0->Destroy();  // warm 2
     if (mHasObj)
         mObj.mVtbl[0](&mObj);
@@ -50,6 +51,6 @@ RefHolder15D4AC::~RefHolder15D4AC() {  // hot
         for (s64 i = 0; i < mItemCount; i++)
             mItems[i].mObj.mVtbl[0](&mItems[i].mObj);
     }
-    if (__atomic_sub_fetch(&mRef08->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    if (DropCount(&mRef08->mRefCount) <= 0)
         mRef08->Destroy();  // warm 1
 }

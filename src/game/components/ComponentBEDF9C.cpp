@@ -1,10 +1,11 @@
+// Component kTypePhysics (game/ComponentTypes.h).
 // Component with a callback, an owned object and five heap arrays (only the destructor is known).
 // Names are guesses.
 #include "game/Component.h"
 #include "util/InlineBuffer.h"
 
-struct ComponentBEDF9C : Component {
-    ~ComponentBEDF9C() __asm__("Fn_7100BEDF9C");  // 0x7100BEDF9C
+struct PhysicsComponent : Component {
+    ~PhysicsComponent() __asm__("Fn_7100BEDF9C");  // 0x7100BEDF9C
 
     u64 _38;
     Callback callback;                          // 0x40
@@ -13,7 +14,7 @@ struct ComponentBEDF9C : Component {
     u8 _88[0x160 - 0x88];
     PodArray arrays[5];                         // 0x160
 };
-OFFSET_ASSERT(ComponentBEDF9C, arrays, 0x160);
+OFFSET_ASSERT(PhysicsComponent, arrays, 0x160);
 
 // 0x7100BEDF9C
-ComponentBEDF9C::~ComponentBEDF9C() {}  // hot
+PhysicsComponent::~PhysicsComponent() {}  // inline ~Callback ~Component warm 10 ~ComponentUnique ~PodArray

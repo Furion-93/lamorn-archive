@@ -18,20 +18,20 @@ static inline void RotateXZ(const f32* m, const f32* d, f32& x, f32& z) {
         f32 z = 0.0f;
         const f32* dir = kSpeakerFrontLeft;
         switch (kinds[k]) {
-        case 1:
+        case kLeft:
             x = transform[0];
             z = transform[8];
             break;
-        case 4:
+        case kRight:
             x = -transform[0];
             z = -transform[8];
             break;
-        case 6:
-        case 8:
+        case kCenter:
+        case kMono:
             x = transform[2];
             z = transform[10];
             break;
-        case 7:
+        case kLfe:
             g[0] = 0.0f;
             g[1] = 0.0f;
             g[2] = 0.0f;
@@ -39,16 +39,16 @@ static inline void RotateXZ(const f32* m, const f32* d, f32& x, f32& z) {
             g[4] = 0.0f;
             g[5] = 1.0f;
             continue;
-        case 2:
+        case kRearLeft:
             dir = kSpeakerRearLeft;
             goto rotate;
-        case 3:
+        case kFrontRight:
             dir = kSpeakerFrontRight;
             goto rotate;
-        case 5:
+        case kRearRight:
             dir = kSpeakerRearRight;
             goto rotate;
-        case 0:
+        case kFrontLeft:
         rotate:
             RotateXZ(transform, dir, x, z);
             break;

@@ -226,8 +226,8 @@ OFFSET_ASSERT(AppResources, mHasHeldAsset, 0xA0);
 struct ResourceFactory;
 // the first two are AppResources::mAssets, the last two its loader (also declared as gAssetLoader, res/AssetRequest.h)
 extern ResourceFactory* gResourceFactory;  // 0x7101874DF0
-extern void* gUnk74D48;                    // 0x7101874D48
-extern void* gUnk747F0;                    // 0x71018747F0
+extern void* gAssets __asm__("gUnk74D48");  // 0x7101874D48
+extern void* gLoaderObject __asm__("gUnk747F0");  // 0x71018747F0
 struct Loader;
 extern Loader* gLoader;                    // 0x7101874E00
 

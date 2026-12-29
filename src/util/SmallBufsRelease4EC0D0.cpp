@@ -19,14 +19,14 @@ struct SmallBufs {
     void Release() __asm__("_ZN15SmallBufs4EC0D07ReleaseEv");  // 0x71004EC0D0
 };
 
-// M: the original keeps the heap globals and this in other registers and lays the loop out differently
 // 0x71004EC0D0
 void SmallBufs::Release() {  // hot
 #pragma nounroll
     for (s64 i = 0; i < mCount; ++i) {
-        SmallBuf* b = &mItems[i];
+        SmallBuf* b = &mItems[i];  // count 10000
         void* heap = b->mHeap;
         if (b->mData == heap) {
+        asm("" : "+r"(heap));  // count 10000
             b->mData = b;  // cold
         } else if (heap) {
             Allocator* owner = gHeapRegions.owners[((uintptr_t)heap - gHeapRegions.base) >> 20];  // warm 500

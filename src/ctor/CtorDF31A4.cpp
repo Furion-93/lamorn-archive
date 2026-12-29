@@ -1,92 +1,67 @@
-// Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
+// The value of a particle effect that follows a row of numbers at equal distances in time, at the time its clock gives:
+// a looping track goes back to its loop start after the last key, between two keys it is linear, before and after them
+// it is the first or the last key.
+// Built for size ([[gnu::cold]]). Names are guesses.
 #include "types.h"
-#include "util/RawMemory.h"
 
-struct ObjDF31A4 {
-    u8 mPad00[0x20];
-    u64 mUnk20;  // 0x20
-    u8 mUnk28;  // 0x28
-    u8 mPad29[0x3];
-    u32 mUnk2C;  // 0x2C
-    f32 mUnk30;  // 0x30
-    f32 mUnk34;  // 0x34
-    f32 mUnk38;  // 0x38
-    f32 mUnk3C;  // 0x3C
-    u64 mUnk40;  // 0x40
+struct Clock {
+    virtual void Unk00();
+    virtual void Unk08();
+    virtual void Unk10();
+    virtual void Unk18();
+    virtual void Unk20();
+    virtual void GetTime(void* a1, void* a2, f32* time);  // 0x28
 };
 
-u32 InitDF31A4(ObjDF31A4* self, u64 a1, u64 a2, u8* a3);
+struct FloatTrack {
+    u8 unk00[0x20];
+    f32* mKeys;      // 0x20
+    bool mLoops;     // 0x28
+    s32 mCount;      // 0x2C
+    f32 mLoopStart;  // 0x30
+    f32 mStart;      // 0x34
+    f32 mRate;       // 0x38, keys per time unit
+    f32 mStep;       // 0x3C, time between keys
+    Clock* mClock;   // 0x40
+};
+
+static inline f32 Max(f32 a, f32 b) { return a - b >= 0.0f ? a : b; }
+static inline f32 Min(f32 a, f32 b) { return a - b >= 0.0f ? b : a; }
+
+u32 SampleFloatTrack(FloatTrack* self, void* a1, void* a2, f32* out) __asm__("_Z10InitDF31A4P9ObjDF31A4mmPh");
 
 // 0x7100DF31A4
-u32 InitDF31A4(ObjDF31A4* self, u64 a1, u64 a2, u8* a3) {
-    alignas(4) u8 locC[0x4];
-    u64 v0 = self->mUnk40;
-    At<u32>(locC, 0) = 0;
-    ((void (*)(u64, u64, u64, void*))VtableEntry(v0, 0x28))(v0, a1, a2, locC);
-    u32 v3 = self->mUnk2C;
-    u32 t0 = v3 - 1;
-    f32 v4 = self->mUnk3C;
-    f32 v5 = self->mUnk34;
-    f32 v6 = self->mUnk38;
-    f32 v7 = At<f32>(locC, 0);
-    u32 v8 = self->mUnk28;
-    f32 m3;
-    if (v8 != 0) {
-        f32 t1 = (f32)(s32)t0;
-        f32 t2 = __builtin_elementwise_fma(t1, v4, v5);
-        f32 m1;
-        if (!(v7 >= t2)) {
-            m1 = v7;
-        } else {
-            f32 v9 = self->mUnk30;
-            f32 t3 = v7 - t2;
-            f32 t4 = t2 - v9;
-            f32 l0 = t3;
-            for (;;) {
-                if (!(l0 >= t4)) {
-                    break;
-                }
-                l0 = l0 - t4;
-            }
-            f32 t6 = v9 + l0;
-            At<f32>(locC, 0) = t6;
-            m1 = t6;
+[[gnu::cold]] u32 SampleFloatTrack(FloatTrack* self, void* a1, void* a2, f32* out) {
+    f32 time = 0.0f;
+    self->mClock->GetTime(a1, a2, &time);
+    s32 last = self->mCount - 1;
+    f32 start = self->mStart;
+    f32 rate = self->mRate;
+    f32 step = self->mStep;
+    if (self->mLoops) {
+        f32 end = (f32)last * step + start;  // warm 10
+        if (time >= end) {  // warm 10
+            f32 loopStart = self->mLoopStart;  // warm 10
+            f32 t = time - end;  // warm 10
+            f32 length = end - loopStart;  // warm 10
+            while (t >= length)  // warm 10
+                t -= length;  // warm 10
+            time = loopStart + t;  // warm 10
         }
-        m3 = m1;
-    } else {
-        m3 = v7;
     }
-    f32 t7 = m3 - v5;
-    f32 t8 = v6 * t7;
-    u32 t9 = t8 != t8 ? 0 : t8 <= -0x1p31 ? (s32)(-0x7FFFFFFF - 1) : t8 >= 0x1p31 ? (s32)0x7FFFFFFF : (s32)t8;
-    u32 t10 = (u32)(((s32)t0 < (s32)t9) ? t0 : t9);
-    u32 t11 = (u32)(((s32)t9 < 0) ? 0 : t10);
-    f32 m10;
-    if (((t11 >> 31) & 1) != 0) {
-        u8* t12 = (u8*)((u64)((u8*)self->mUnk20) + ((u64)(s32)t11 << 2));
-        m10 = At<f32>(t12, 0);
+    f32 rel = time - start;
+    s32 index = (s32)(rate * rel);
+    index = index < 0 ? 0 : (last < index ? last : index);
+    f32 value;
+    if (index < 0 || last <= index) {
+        value = self->mKeys[index];  // cold
     } else {
-        f32 m4;
-        if ((s32)t0 <= (s32)t11) {
-            u8* t13 = (u8*)((u64)((u8*)self->mUnk20) + ((u64)(s32)t11 << 2));
-            m4 = At<f32>(t13, 0);
-        } else {
-            f32 t14 = (f32)(s32)t11;
-            f32 t15 = __builtin_elementwise_fma(-t14, v4, t7);
-            u8* v14 = (u8*)self->mUnk20;
-            f32 t16 = v6 * t15;
-            f32 t17 = 0.0f - t16;
-            u8* t18 = (u8*)((u64)(v14) + ((u64)(u32)t11 << 2));
-            f32 v15 = At<f32>(t18, 0);
-            u8* t20 = (u8*)((u64)(v14) + ((u64)(u32)(t11 + 1) << 2));
-            f32 v16 = At<f32>(t20, 0);
-            f32 t21 = (t17 >= 0.0f) ? 0.0f : t16;
-            f32 t23 = ((t21 + -1.0f) >= 0.0f) ? 1.0f : t21;
-            f32 t24 = 1.0f - t23;
-            m4 = __builtin_elementwise_fma(v15, t24, t23 * v16);
-        }
-        m10 = m4;
+        f32 rest = rel - (f32)index * step;
+        f32 frac = Min(Max(0.0f, rate * rest), 1.0f);
+        f32 a = self->mKeys[index];
+        f32 b = self->mKeys[index + 1];
+        value = a * (1.0f - frac) + frac * b;
     }
-    At<f32>(a3, 0) = m10;
+    *out = value;
     return 1;
 }

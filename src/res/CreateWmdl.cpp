@@ -1,5 +1,6 @@
 // The WMDL factory: builds the resource through two helpers and returns the second one's shared pointer.
 // Built for size in the original ([[gnu::cold]]). Names are guesses.
+#include "util/Atomic.h"
 #include "util/KeyedSharedPtr.h"
 
 // the first step's pointer; its release is not marked (the TKeyedPtr destructor's cold marker moves the
@@ -8,7 +9,7 @@ struct WmdlBase {
     void* mPtr;
     RefCounted* mOwner;
     ~WmdlBase() {
-        if (__atomic_sub_fetch(&mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&mOwner->mRefCount) <= 0)
             mOwner->Destroy();
     }
 };

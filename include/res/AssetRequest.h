@@ -2,6 +2,7 @@
 // Asking for an asset: a request names its kind, its GUID and the scene it is for, the loader answers with a
 // reference (game/AssetRef.h). The data comes later, see res/AssetLoading.h. Names are guesses.
 #include "game/AssetRef.h"
+#include "util/VirtualSlots.h"
 
 struct [[gnu::packed, gnu::aligned(4)]] AssetGuid {
     u64 mData[2];
@@ -15,11 +16,7 @@ struct [[gnu::packed]] AssetRequest {
     u32 mUnk24;           // 0x24
     u64 mUnk28;           // 0x28, an Allocator* where the data is loaded; here always 0
 };
-struct AssetLoader {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
-    virtual void V18();
+struct AssetLoader : VirtualSlots<4> {
     virtual AssetRef Load(const AssetRequest& request);  // +0x20
     virtual void V28();
     virtual void V30();

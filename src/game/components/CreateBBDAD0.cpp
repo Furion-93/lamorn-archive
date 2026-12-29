@@ -1,10 +1,10 @@
-// A component of type 3449a5df, with a sorted map whose first nodes are kept inside. Names are guesses.
+// The component kTypeLiquidContact, with a sorted map whose first nodes are kept inside. Names are guesses.
 #include "game/ComponentParts.h"
 
-extern const u8 kComponent3449A5DFVtable[] __asm__("g_71017DBA00");  // 0x71017DBA00
+extern const u8 kLiquidContactComponentVtable[] __asm__("g_71017DBA00");  // 0x71017DBA00
 void OnSignal() __asm__("Fn_7100C46B94");                            // 0x7100C46B94
 
-struct Component3449A5DFProps {
+struct LiquidContactComponentProps {
     u8 _00[0x64];
     bool mUnk64;  // 0x64
 };
@@ -51,11 +51,11 @@ struct NodeMap {
     s32 mUnk220;     // 0x220
 };
 
-struct alignas(64) Component3449A5DF : Component {
-    Component3449A5DF(ComponentCreateDesc* desc)
-        : Component(desc, kComponent3449A5DFVtable),
+struct alignas(64) LiquidContactComponent : Component {
+    LiquidContactComponent(ComponentCreateDesc* desc)
+        : Component(desc, kLiquidContactComponentVtable),
           mListener(this, OnSignal),
-          mUnk2B0(Props<Component3449A5DFProps>()->mUnk64) {}
+          mUnk2B0(Props<LiquidContactComponentProps>()->mUnk64) {}
 
     u8 _038[0x40 - 0x38];
     ComponentListener mListener;  // 0x040
@@ -63,13 +63,13 @@ struct alignas(64) Component3449A5DF : Component {
     NodeMap* mUsedMap = &mMap;    // 0x2A8
     bool mUnk2B0;                 // 0x2B0
 };
-SIZE_ASSERT(Component3449A5DF, 0x2C0);
+SIZE_ASSERT(LiquidContactComponent, 0x2C0);
 
-Component3449A5DF* CreateComponent3449A5DF(ComponentCreateDesc* desc)
+LiquidContactComponent* CreateLiquidContactComponent(ComponentCreateDesc* desc)
     __asm__("_Z21CreateComponentBBDAD0P19ComponentCreateDesc");
 
 // 0x7100BBDAD0
-Component3449A5DF* CreateComponent3449A5DF(ComponentCreateDesc* desc) {
-    void* where = ComponentAlloc(desc->arena, sizeof(Component3449A5DF));  // count 100000 // inline ComponentAlloc
-    return new (where) Component3449A5DF(desc);  // count 100000
+LiquidContactComponent* CreateLiquidContactComponent(ComponentCreateDesc* desc) {
+    void* where = ComponentAlloc(desc->arena, sizeof(LiquidContactComponent));  // count 100000 // inline ComponentAlloc
+    return new (where) LiquidContactComponent(desc);  // count 100000
 }

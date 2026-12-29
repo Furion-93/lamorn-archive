@@ -3,10 +3,10 @@
 #include "PairTable82F558.h"
 
 // Only the value is used: it stays unset when the key is missing.
-[[gnu::always_inline]] inline u32 FindValue324EE0(s32 key) {  // hot
-    const KeyValueTable82F558& table = GetKeyValueTable82F558();
+[[gnu::always_inline]] inline u32 FindValue(s32 key) {  // hot
+    const KeyValueTable& table = GetKeyValueTable();
     u32 value;
-    for (const KeyValue82F558* p = table.mData, *end = p + table.mCount; p != end; ++p) {
+    for (const KeyValue* p = table.mData, *end = p + table.mCount; p != end; ++p) {
         if (p->mKey == key) {  // count 10000
             value = p->mValue;  // count 5000
             break;

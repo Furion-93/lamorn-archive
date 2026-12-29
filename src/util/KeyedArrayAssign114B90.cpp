@@ -4,10 +4,9 @@
 // small, and every item of the source is copied with a new reference. An empty source frees the
 // storage. Names are guesses.
 #include "memory/Alloc.h"
+#include "util/Atomic.h"
 #include "util/RefCounted.h"
 #include "util/RefPairs.h"
-
-void Free(void* ptr);  // 0x7100002A38
 
 struct KeyedArray {
     s32 mCount;        // 0x00
@@ -23,7 +22,7 @@ KeyedArray& KeyedArray::operator=(const KeyedArray& o) {  // hot 10000
         return *this;
     #pragma nounroll
     for (KeyedRef *p = mItems, *e = mItems + mCount; p != e; ++p)
-        if (__atomic_sub_fetch(&p->mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // count 20000
+        if (DropCount(&p->mRef->mRefCount) <= 0)  // count 20000
             p->mRef->Destroy();  // cold
     mCount = 0;
     s32 n = o.mCount;
@@ -35,7 +34,7 @@ KeyedArray& KeyedArray::operator=(const KeyedArray& o) {  // hot 10000
         return *this;  // cold
     }
     if (mCapacity < (u32)n) {
-        KeyedRef* items = (KeyedRef*)AllocTagged((u64)n * sizeof(KeyedRef), 2, 1, 8, "NA(0)", "uint8");  // cold
+        KeyedRef* items = (KeyedRef*)AllocArray((u64)n * sizeof(KeyedRef));  // cold
         KeyedRef* old = mItems;  // cold
         if (mCount != 0) {  // cold
             KeyedRef* d = items;  // cold

@@ -34,7 +34,7 @@ void ArenaFirstVector::Reserve(u64 capacity) {
         data = (u64*)ptr;
         mArenaData = data;
     } else {
-        data = bytes ? (u64*)operator new[](bytes, "NA(0)", nullptr) : nullptr;  // cold
+        data = bytes ? (u64*)HeapAllocArray(bytes) : nullptr;  // cold
     }
     u64* old = mData;
     if (mCount != 0) {

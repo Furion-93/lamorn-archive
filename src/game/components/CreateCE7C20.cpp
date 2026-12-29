@@ -1,4 +1,4 @@
-// A component of type 670c42c9. Names are guesses.
+// A component of type 0x670C42C9. Names are guesses.
 #include "game/ComponentParts.h"
 
 extern const u8 kComponent670C42C9Vtable[] __asm__("g_7101811830");  // 0x7101811830

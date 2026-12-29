@@ -9,6 +9,9 @@
 // polynomial, the zero test, the final comparison, the pi bound) are caught.
 #include "audio/AudioVec.h"
 #include "graph/GraphMath.h"
+#include "math/Near.h"
+#include "math/VectorMath.h"
+#include "util/VirtualSlots.h"
 
 extern const f32 kCos1 __asm__("g_71013BE5A4");     // 0x71013BE5A4
 extern const f32 kCos2 __asm__("g_71013BE69C");     // 0x71013BE69C
@@ -36,13 +39,8 @@ struct Target {
     Node* mNode;  // 0x08
 };
 
-struct Viewer;
-struct ViewerVtbl {
-    void* _00[2];
-    Node* (*GetNode)(Viewer* self);  // 0x10
-};
-struct Viewer {
-    const ViewerVtbl* mVtbl;
+struct Viewer : VirtualSlots<2> {
+    virtual Node* GetNode();  // +0x10
 };
 
 struct Self {
@@ -62,12 +60,11 @@ bool InCone(Self* self, Ctx* ctx, Viewer* viewer, Target* target)
 // finite and long enough to normalize
 static inline bool Normalizable(const AudioVec3& v) {
     return IsFinite(v.x) && IsFinite(v.y) && IsFinite(v.z) &&
-           v.x * v.x + v.y * v.y + v.z * v.z >= kMinLengthSq;
+           Dot(v, v) >= kMinLengthSq;
 }
 
 static inline bool NearZero(const AudioVec3& v) {
-    return __builtin_fabsf(v.x) < kNearEpsilon && __builtin_fabsf(v.y) < kNearEpsilon &&
-           __builtin_fabsf(v.z) < kNearEpsilon;
+    return IsSmall(v, kNearEpsilon);
 }
 
 // 0x7100B72018
@@ -81,8 +78,8 @@ bool InCone(Self* self, Ctx* ctx, Viewer* viewer, Target* target) {
     if (!target)
         return false;
     Xform* to = target->mNode->mXform;
-    Xform* from = viewer->mVtbl->GetNode(viewer)->mXform;
-    AudioVec3 v = {to->mPos.x - from->mPos.x, to->mPos.y - from->mPos.y, to->mPos.z - from->mPos.z};
+    Xform* from = viewer->GetNode()->mXform;
+    AudioVec3 v = to->mPos - from->mPos;
     AudioVec3 dir = GetVelocity(ctx, target->mNode);
     AudioVec3 nv = {0.0f, 0.0f, 0.0f};
     if (Normalizable(v))
@@ -95,8 +92,8 @@ bool InCone(Self* self, Ctx* ctx, Viewer* viewer, Target* target) {
     f32 angle = self->mCone->mAngle * kDegToRad;
     if (angle > kPi)
         return true;
-    f32 dot = v.x * dir.x + v.y * dir.y + v.z * dir.z;
-    f32 a = GraphWrapPi(angle);
+    f32 dot = Dot(v, dir);
+    f32 a = WrapHalfTurn(angle);
     f32 x = a * a;
     f32 x2 = x * x;
     f32 x3 = x * x2;
@@ -104,7 +101,7 @@ bool InCone(Self* self, Ctx* ctx, Viewer* viewer, Target* target) {
     f32 c = 1.0f + x * kCos1 + x2 * kCos2 + x3 * kCos3 + x4 * kCos4;
     f32 sd = dot >= 0.0f ? dot * dot : -(dot * dot);
     [[gnu::nodebug]] f32 sc = c >= 0.0f ? c * c : -(c * c);
-    f32 lv = v.x * v.x + v.y * v.y + v.z * v.z;
-    f32 ld = dir.x * dir.x + dir.y * dir.y + dir.z * dir.z;
+    f32 lv = Dot(v, v);
+    f32 ld = Dot(dir, dir);
     return sd > ld * (lv * sc);
 }

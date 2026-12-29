@@ -1,7 +1,6 @@
 // A texture ('TXTR') that is asked for by its GUID. Names are guesses.
 #include "res/AssetRequest.h"
-
-inline void* operator new(size_t, void* p) noexcept { return p; }
+#include "util/PlacementNew.h"
 
 struct TextureRef {
     TextureRef(AssetLoader* loader, const AssetGuid* texture, const AssetGuid* sceneKey) __asm__("Fn_710029A700");

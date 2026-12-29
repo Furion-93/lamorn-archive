@@ -5,7 +5,7 @@
 #include "game/EntityWorld.h"
 #include "util/CallbackGrow.h"
 
-extern u8 G_71017C1878[] __asm__("g_71017C1878");
+extern u8 kCallbackNodeVtable[] __asm__("g_71017C1878");
 
 struct ListenerList;
 
@@ -16,7 +16,7 @@ struct Handle {
 
 struct ListenerNode {
     ListenerNode(const InlineCallback463130& cb)
-        : mVtable(G_71017C1878), mPrev(nullptr), mNext(nullptr), mCallback(cb) {}
+        : mVtable(kCallbackNodeVtable), mPrev(nullptr), mNext(nullptr), mCallback(cb) {}
     void* mVtable;                   // 0x00
     ListenerNode* mPrev;             // 0x08
     ListenerNode* mNext;             // 0x10

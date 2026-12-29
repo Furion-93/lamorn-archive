@@ -1,5 +1,6 @@
 // Tells the port's listener whether the owner is on: enabled and active, and either forced
 // (+0x1C8) or its condition set (+0x88, Fn_7100936E18) holds. Names are guesses.
+#include "game/ComponentState.h"
 #include "types.h"
 
 struct Port;
@@ -27,7 +28,7 @@ bool AllHold(Conditions* c) __asm__("Fn_7100936E18");
 
 struct Owner {
     u8 _00[0x1C];
-    u8 mFlags;                // 0x1C, 0xD8 in the top five bits: enabled and active
+    u8 mFlags;                // 0x1C
     u8 _1D[0x40 - 0x1D];
     Port mPort;               // 0x40
     u8 _50[0x88 - 0x50];
@@ -43,7 +44,7 @@ void Owner::UpdateListener() {
     Port* port = &mPort;
     if (!port->mListener)
         return;
-    if ((mFlags & 0xF8) == 0xD8 &&
+    if (IsActiveState(mFlags) &&
         (mForced ||
          (mConditions && AllHold(mConditions))))
         port->Notify(true);  // cold

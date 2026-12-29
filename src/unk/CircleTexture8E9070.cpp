@@ -1,14 +1,10 @@
 // Builds a 64 x 64 RGBA texture of a white disc (radius 32, alpha 0xFF everywhere) on a heap buffer,
 // hands the buffer to a texture description and creates the texture from it (0x7100630E0C). Names are
 // guesses.
+#include "memory/Alloc.h"
 #include "util/FlaggedBuffer.h"
 #include "util/HeapArray.h"
-
-void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
-
-inline void* operator new(size_t, void* p) noexcept {
-    return p;
-}
+#include "util/PlacementNew.h"
 
 void ReserveBuffers(HeapArray<FlaggedBuffer>* self, s64 capacity) __asm__("Fn_71008E63BC");   // 0x71008E63BC
 void PushBuffer(HeapArray<FlaggedBuffer>* self, FlaggedBuffer* buf) __asm__("Fn_71008E6234");  // 0x71008E6234
@@ -77,7 +73,7 @@ void CircleTexture(Texture* out) {
     desc.mUnk60 = 0;
     ReserveBuffers(&desc.mBuffers, 1);
     HeldBuffer pixels;
-    pixels.mData = (u8*)operator new[](0x4000, "NA(0)", nullptr);
+    pixels.mData = (u8*)HeapAllocArray(0x4000);
     pixels.mOwned = pixels.mData != nullptr;
     u32 i = 0;
     for (s32 y = 0; y < 64; y++) {

@@ -4,7 +4,8 @@
 
 struct SlotObj {
     u8 _0[0x54];
-    u16 mFlags;  // 0x54, bit 1: inactive
+    enum Flags : u16 { kDone = 1 << 1 };
+    u16 mFlags;  // 0x54
 };
 
 struct Listener {
@@ -30,7 +31,7 @@ void NotifySlotState(Owner* o, bool force) {
         active = false;  // warm 10
         for (s32 i = 0; i < 7; i++) {
             SlotObj* s = o->mSlots[i];  // warm 10
-            if (s && !(s->mFlags & 2)) {  // warm 10
+            if (s && !(s->mFlags & SlotObj::kDone)) {  // warm 10
                 active = true;
                 break;
             }

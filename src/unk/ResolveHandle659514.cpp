@@ -1,5 +1,5 @@
 // A cached handle resolver: a fixed value, else the newest delegate that answers (not -1), else the
-// field 0x120 of the entity behind the own handle. Names are guesses.
+// field mResolved of the entity behind the own handle. Names are guesses.
 #include "game/EntityWorld.h"
 
 class ResolveTarget;
@@ -8,6 +8,12 @@ struct ResolveDelegate {
     ResolveTarget* mObj;                          // 0x00
     s32 (ResolveTarget::*mFn)(EntityWorld* world);  // 0x08
     u64 mUnk18;
+};
+
+// what Resolve knows of the entity
+struct ResolvedEntity {
+    u8 unk00[0x120];
+    s32 mResolved;  // 0x120
 };
 
 struct HandleResolver {
@@ -38,5 +44,5 @@ s32 HandleResolver::Resolve(EntityWorld* world) {  // hot 10000
     }
     EntityBase* e = world->mEntries[SlotOf(mHandle)].mEntity;
     (void)e->GetTypeId();
-    return *(s32*)((u8*)e + 0x120);
+    return ((const ResolvedEntity*)e)->mResolved;
 }

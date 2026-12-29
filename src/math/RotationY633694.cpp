@@ -1,8 +1,6 @@
 // 3x3 rotation matrix about the y axis. Names are guesses.
+#include "math/CMath.h"
 #include "math/Functions.h"
-
-extern "C" f32 sinf(f32);
-extern "C" f32 cosf(f32);
 
 // 0x7100633694
 Matrix33 RotationY(const f32& angle) {

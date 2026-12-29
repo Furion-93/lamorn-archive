@@ -9,10 +9,6 @@ struct ShotPlaces {
     void Push(s32 v) { mItems[mCount++] = v; }
 };
 
-static inline bool IsUsable(Aberax* self, EntityWorld* world, const AberaxProps::Reference& point) {
-    return HasHealth(FindWeakPoint(self, world, &point.mId), world);
-}
-
 s32 PickShotPlace(Aberax* self, EntityWorld* world) __asm__("fn_71004CB330");
 
 // 0x71004CB330

@@ -1,5 +1,7 @@
 // The key of a curve that comes last before time t. Of several keys at (almost) the same time it is the last one. After
-// the end it is the last key, or the one before it for a looping curve (mode 3) without the flag. Names are guesses.
+// the end it is the last key, or the one before it for a looping curve (mode 3) without kEndsWithLastKey. Names are
+// guesses.
+#include "math/Near.h"
 #include "types.h"
 
 extern const f32 kSameTime __asm__("g_71013BEEAC");  // 1e-5
@@ -8,6 +10,7 @@ struct Curve {
     static constexpr s32 kLoops = 3;
 
     u8 _00[0x8];
+    enum Flags : u8 { kEndsWithLastKey = 1 << 0 };  // also when it loops
     u8 mFlags;  // 0x08
     u8 _09[0x50 - 0x09];
     s32 mCount;  // 0x50
@@ -22,7 +25,7 @@ struct Curve {
 static inline s32 SkipSameTime(const Curve* c, s32 i) {
     s32 last = c->mCount - 1;
     for (; i < last; i++) {
-        if (!(__builtin_fabsf(c->mTimes[i] - c->mTimes[i + 1]) < kSameTime))
+        if (!IsNear(c->mTimes[i], c->mTimes[i + 1], kSameTime))
             return i;
     }
     return i;
@@ -37,7 +40,7 @@ s32 FindKey(const Curve* c, f32 t) __asm__("_Z14KeyIndex492D58PK11Curve492D58f")
         return SkipSameTime(c, 0);
     if (c->mEnd <= t) {
         if (c->mMode == Curve::kLoops) {
-            s32 i = c->mCount + ((c->mFlags & 1) ? -1 : -2);  // warm 1
+            s32 i = c->mCount + ((c->mFlags & Curve::kEndsWithLastKey) ? -1 : -2);  // warm 1
             return i < 0 ? 0 : i;                             // warm 1
         }
         return c->mCount - 1;

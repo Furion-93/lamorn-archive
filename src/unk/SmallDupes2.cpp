@@ -36,10 +36,10 @@ struct ListenedSource {
     Listener* mListener;  // 0x88
 };
 
-void NotifyF092AC(ListenedSource* self) __asm__("Fn_7100F092AC");
+void Notify(ListenedSource* self) __asm__("Fn_7100F092AC");
 // m: the original takes the payload address before it loads the kind byte
 // 0x7100F092AC
-void NotifyF092AC(ListenedSource* self) {
+void Notify(ListenedSource* self) {
     if (Listener* l = self->mListener)
         l->Notify(self->mPayload, self->mKind == 0x1B);
 }
@@ -76,7 +76,7 @@ void Update(Self* self) {
         self->mKeys.Clear();
 }
 
-void Register1C2404(void* registry, void* entry) __asm__("Fn_71001C2404");
+void Register(void* registry, void* entry) __asm__("Fn_71001C2404");
 
 struct World3 {
     u8 unk00[0x90];
@@ -94,12 +94,12 @@ struct WorldSource {
     Listener* mListener;  // 0x48
 };
 
-// registers the payload with the world's system (+0x6C0), then tells the listener like NotifyF092AC
+// registers the payload with the world's system (+0x6C0), then tells the listener like Notify
 void RegisterCCBE70(WorldSource* self) __asm__("Fn_7100CCBE70");
 // 0x7100CCBE70
 void RegisterCCBE70(WorldSource* self) {
     u8* payload = self->mPayload;
-    Register1C2404(self->mWorld->mSystem + 0x6C0, payload);
+    Register(self->mWorld->mSystem + 0x6C0, payload);
     if (Listener* l = self->mListener)
         l->Notify(payload, self->mKind == 0x1B);
 }
@@ -109,7 +109,7 @@ void RegisterC03CE4(WorldSource* self) __asm__("Fn_7100C03CE4");
 // 0x7100C03CE4
 void RegisterC03CE4(WorldSource* self) {
     u8* payload = self->mPayload;
-    Register1C2404(self->mWorld->mSystem + 0x1C0, payload);
+    Register(self->mWorld->mSystem + 0x1C0, payload);
     if (Listener* l = self->mListener)
         l->Notify(payload, self->mKind == 0x1B);
 }
@@ -119,7 +119,7 @@ void RegisterBD8268(WorldSource* self) __asm__("Fn_7100BD8268");
 // 0x7100BD8268
 void RegisterBD8268(WorldSource* self) {
     u8* payload = self->mPayload;
-    Register1C2404(self->mWorld->mSystem + 0x3C0, payload);
+    Register(self->mWorld->mSystem + 0x3C0, payload);
     if (Listener* l = self->mListener)
         l->Notify(payload, self->mKind == 0x1B);
 }

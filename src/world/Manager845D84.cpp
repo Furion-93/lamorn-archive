@@ -2,14 +2,12 @@
 // table value (Fn_710084B570), two pools of 25 shared slots (Fn_7100846098), a table of 0xD27 entries, a free
 // list over them (Fn_71007AB214), and the first pool filled with 25 fresh items (blocks of 0x720 bytes,
 // vtable 0x71017847F8) that know the owner, the back pointer and their index. Names are guesses.
+#include "memory/Alloc.h"
+#include "util/Atomic.h"
+#include "util/CString.h"
 #include "util/KeyedSharedPtr.h"
 #include "util/Heap.h"
-
-extern "C" void* memset(void* dst, int c, size_t n);
-
-inline void* operator new(size_t, void* where) noexcept {
-    return where;
-}
+#include "util/PlacementNew.h"
 
 f32 BaseLength(u32 kind) __asm__("Fn_710084B570");  // 0x710084B570
 extern const f32 kLengthScale __asm__("g_71013BEE5C");  // 0x71013BEE5C
@@ -53,7 +51,7 @@ struct ItemBlock {
     s32 mRefCount;     // 0x08
     Item mItem;  // 0x10
 };
-extern u8 vt_ItemBlock845D84[] __asm__("g_71017847F8");  // 0x71017847F8
+extern u8 vt_ItemBlock[] __asm__("g_71017847F8");  // 0x71017847F8
 
 // a TKeyedPtr<Item> that Fn_7100846098 constructs
 struct SlotPtr {
@@ -128,22 +126,22 @@ Manager845D84::Manager845D84(u64 owner, u32 id, u32 kind, u8 flag)
     InitFreeList(&mFree, 0xD27, 0);
     m1DD40 = 0;
     for (s64 i = 0; i < 25; i++) {
-        ItemBlock* block = (ItemBlock*)operator new(sizeof(ItemBlock), "NA(0)", nullptr);
+        ItemBlock* block = AllocFor<ItemBlock>();
         block->mRefCount = 1;
-        block->mVtbl = vt_ItemBlock845D84;
+        block->mVtbl = vt_ItemBlock;
         new (&block->mItem) Item(mOwner, &mSelf, (u32)i);
         Item* nv = &block->mItem;
         RefCounted* nb = (RefCounted*)block;
         SlotPtr* slot = &mPoolA.mSlots[i];
         if (slot->mPtr != nv) {
-            if (__atomic_sub_fetch(&slot->mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+            if (DropCount(&slot->mOwner->mRefCount) <= 0)
                 slot->mOwner->Destroy();  // cold
             slot->mPtr = nv;
             slot->mOwner = nb;
             nb = &gEmptyKeyedObject;
             nb->AddRef();
         }
-        if (__atomic_sub_fetch(&nb->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&nb->mRefCount) <= 0)
             nb->Destroy();  // cold
     }
 }

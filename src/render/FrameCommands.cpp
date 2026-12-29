@@ -1,5 +1,6 @@
 // Frame commands for the render thread, sent by MainLoop::Run. Names are guesses.
 #include "render/FrameRender.h"
+#include "util/Atomic.h"
 
 // fence the render thread sets to 1 when it is done with a frame buffer
 struct BufferFence {
@@ -42,9 +43,9 @@ void SendFrameEnd() {  // hot
 void AcquireFrameBuffer() {  // hot
     ResHandle& buffer = gFrameBuffers->mBuffers[gFrameBuffers->mIndex];
     BufferFence* fence = (BufferFence*)buffer.mData;
-    while (__atomic_load_n(&fence->mState, __ATOMIC_ACQUIRE) != 1)
+    while (LoadAcquire(&fence->mState) != 1)
         nn::os::WaitLightEvent((nn::os::LightEventType*)fence->mEvent);  // warm 100
-    __atomic_store_n(&((BufferFence*)buffer.mData)->mState, 0, __ATOMIC_RELEASE);
+    StoreRelease(&((BufferFence*)buffer.mData)->mState, 0);
     SendRenderCommand<AcquireBufferCommand>(buffer);
     gFrameBuffers->mIndex = (gFrameBuffers->mIndex + 1) % 2;
 }

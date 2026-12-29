@@ -57,9 +57,9 @@ struct AppResources {
 
 extern u8 gVtable[] __asm__("g_71017B6008");
 extern u8 gFreeChannelVtable[] __asm__("g_7101773CE0");
-extern AppResources* gAppResources5E1B88 __asm__("gAppResources");  // 0x7101874DD8
-QueuedItem* TakeQueued5E1E70(FreeChannel* channel, Delegate* d) __asm__("Fn_71005E1E70");
-u64 ReleaseItem5E1F24(void* pool, QueuedItem* item) __asm__("Fn_71005E1F24");
+extern AppResources* gAppResources __asm__("gAppResources");  // 0x7101874DD8
+QueuedItem* TakeQueued(FreeChannel* channel, Delegate* d) __asm__("Fn_71005E1E70");
+u64 ReleaseItem(void* pool, QueuedItem* item) __asm__("Fn_71005E1F24");
 void DestroyChannelOwner(ChannelOwner* self) __asm__("fn_71005E1B88");
 
 // 0x71005E1B88
@@ -113,11 +113,11 @@ void DestroyChannelOwner(ChannelOwner* self) {  // hot 100000
         e.mUnk18 = self->mDelegate.mUnk18;
         if (e.mUnk18)
             e.mObj = (DelegateTarget*)&e;  // cold
-        QueuedItem* item = TakeQueued5E1E70(&self->mPending, &e);
+        QueuedItem* item = TakeQueued(&self->mPending, &e);
         if (!item)
             break;
         item->Unk20();
-        ReleaseItem5E1F24(gAppResources5E1B88->mUnk68, item);
+        ReleaseItem(gAppResources->mUnk68, item);
     }
     // ~FreeChannel of both members, written out
     {

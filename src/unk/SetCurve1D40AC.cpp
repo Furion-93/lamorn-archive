@@ -3,10 +3,9 @@
 #include <float.h>
 
 #include "effect/ElectricSystem.h"
+#include "math/Near.h"
+#include "memory/Alloc.h"
 #include "util/Heap.h"
-
-void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
-void Free(void* ptr);                                           // 0x7100002A38
 
 // adds a branch with the items from *begin to *end
 void AddBranch(BoltBranches* branches, u8 (**begin)[0x10], u8 (**end)[0x10]) __asm__("Fn_71001D5378");  // 0x71001D5378
@@ -22,7 +21,7 @@ void SetBolt(ElectricRenderData* data, u32 index, const BoltPoints* points, cons
     s32 capacity = points->mCapacity;
     BoltPoint* copy = nullptr;
     if (capacity != 0)
-        copy = (BoltPoint*)operator new[](capacity * sizeof(BoltPoint), "NA(0)", nullptr);
+        copy = (BoltPoint*)HeapAllocArray(capacity * sizeof(BoltPoint));
     for (s32 i = 0; i < count; i++)
         copy[i] = points->mData[i];
     f32 length = 0.0f;
@@ -34,7 +33,7 @@ void SetBolt(ElectricRenderData* data, u32 index, const BoltPoints* points, cons
         f32 dz = to.z - from.z;
         length += FastSqrt(dy * dy + dx * dx + dz * dz);
     }
-    if (length > FLT_EPSILON)
+    if (length > kFloatEpsilon)
         length = 1.0f / length;
 
     bolt->mPoints.mCount = 0;
@@ -50,7 +49,7 @@ void SetBolt(ElectricRenderData* data, u32 index, const BoltPoints* points, cons
     own.mCount = 0;
     u32 wanted = branches->mCount;
     if ((u32)own.mCapacity < wanted) {
-        BoltBranch* fresh = (BoltBranch*)operator new[](wanted * sizeof(BoltBranch), "NA(0)", nullptr);
+        BoltBranch* fresh = (BoltBranch*)HeapAllocArray(wanted * sizeof(BoltBranch));
         BoltBranch* old = own.mData;
         for (s32 i = 0; i < own.mCount; i++) {
             fresh[i] = old[i];

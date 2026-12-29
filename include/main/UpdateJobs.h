@@ -1,17 +1,13 @@
 #pragma once
 // The jobs that update objects of the world: two ring queues of up to 1023 jobs (each target picks one of them) under
 // one lock, run by the world update and by whoever waits for a target. Names are guesses.
+#include "util/Atomic.h"
 #include "util/SharedHandle.h"
+#include "util/VirtualSlots.h"
 
 // an object that can be updated as a job
-class JobTarget {
+class JobTarget : public VirtualSlots<6> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
     virtual void Run(u64 flag, f64 time);  // +0x30
     virtual void Unk38();
     virtual void Unk40();
@@ -151,6 +147,8 @@ struct UpdateJobSystem {
     s32* PendingOf(JobTarget* target) { return target->mSecond ? &mPendingSecond : &mPending; }
     UpdateJobQueue* QueueOf(bool second) { return second ? &mSecondQueue : &mQueue; }
 
+    static constexpr s32 kWorkerSleeps = 2;  // as mWorkerState: it has to be woken with mWakeJob
+
     u8 _00[0x28];
     bool mEnabled;                // 0x28
     s32 mPending;                 // 0x2C, atomic: jobs of first-queue targets
@@ -158,7 +156,7 @@ struct UpdateJobSystem {
     SpinLock mReleaseLock;        // 0x34
     u8 _3C[0x40 - 0x3C];
     u8 mWakeJob[0x7C - 0x40];     // 0x40, a JobBase
-    s32 mWorkerState;             // 0x7C, atomic: 2 = sleeping
+    s32 mWorkerState;             // 0x7C, atomic
     UpdateJobQueue mQueue;        // 0x80
     UpdateJobQueue mSecondQueue;  // 0xE088
     MemberSet mReleases;          // 0x1C090, what FlushReleases (src/util/FlushReleases27BA80.cpp) releases first
@@ -203,7 +201,7 @@ static inline bool TryLock(s32* lock) {
 }
 
 static inline void UnlockUpdateJobs() {
-    __atomic_store_n(&gUpdateJobLock, 0, __ATOMIC_RELEASE);
+    StoreRelease(&gUpdateJobLock, 0);
 }
 
 // runs a job that was taken out of its queue
@@ -211,5 +209,5 @@ static inline void UnlockUpdateJobs() {
     job->mTarget->Run(job->mFlag, job->mTime);
     __atomic_fetch_sub(gUpdateJobs->PendingOf(job->mTarget), 1, __ATOMIC_ACQ_REL);
     job->mDone.Call(job);
-    __atomic_store_n(&job->mTarget->mBusy, 0, __ATOMIC_RELEASE);
+    StoreRelease(&job->mTarget->mBusy, 0);
 }

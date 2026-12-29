@@ -34,7 +34,7 @@ bool ReadValues(Reader* self, EntityWorld* world) {
     Entity* e = (Entity*)world->mEntries[SlotOf(self->mHandle)].mEntity;
     (void)e->GetTypeId();
     const KeyValueLists* lists = e->mLists;
-    bool ok = (self->mValueA = GetComponentOfType(lists, 0xB1A9ECED)) != kNullHandle;
+    bool ok = (self->mValueA = GetComponentOfType(lists, kTypeSight)) != kNullHandle;
     if ((self->mValueB = GetComponentOfType(lists, kTypeMovement)) == kNullHandle)
         return false;
     return ok;
@@ -49,16 +49,16 @@ struct SwappedReader {
     u32 mValueC;  // 0xD8
 };
 
-bool ReadValues7A73C4(SwappedReader* self, EntityWorld* world)
+bool ReadValues(SwappedReader* self, EntityWorld* world)
     __asm__("_Z16ReadValues7A73C4P12Reader7A73C4P11World613B90");  // 0x71007A73C4
 
 // four values; false when any is missing (m: x20/x21 swapped; the empty asm keeps the branches)
 // 0x71007A73C4
-bool ReadValues7A73C4(SwappedReader* self, EntityWorld* world) {  // hot
+bool ReadValues(SwappedReader* self, EntityWorld* world) {  // hot
     Entity* e = (Entity*)world->mEntries[SlotOf(self->mHandle)].mEntity;
     (void)e->GetTypeId();
     const KeyValueLists* lists = e->mLists;
-    bool ok = (self->mValueA = GetComponentOfType(lists, 0xB1A9ECED)) != kNullHandle;
+    bool ok = (self->mValueA = GetComponentOfType(lists, kTypeSight)) != kNullHandle;
     if ((self->mValueB = GetComponentOfType(lists, kTypeMovement)) == kNullHandle)
     {
         ok = false;  // cold

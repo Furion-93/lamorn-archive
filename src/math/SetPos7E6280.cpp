@@ -1,5 +1,6 @@
 // Stores a position (+0x8C) unless it is within 0.0001 of the current one on every axis, and marks it
 // changed (bit 8 of the flags at +0x08). Names are guesses.
+#include "math/Near.h"
 #include "math/Types.h"
 
 struct Object {
@@ -14,9 +15,9 @@ struct Object {
 // 0x71007E6280
 [[gnu::cold]] void Object::SetPos(const Vec3& p) {
     const f32 eps = 0.0001f;
-    if (__builtin_fabsf(mPos.x - p.x) < eps)
-        if (__builtin_fabsf(mPos.y - p.y) < eps)  // cold
-            if (__builtin_fabsf(mPos.z - p.z) < eps)  // cold
+    if (IsNear(mPos.x, p.x, eps))
+        if (IsNear(mPos.y, p.y, eps))  // cold
+            if (IsNear(mPos.z, p.z, eps))  // cold
                 return;  // cold
     mPos = p;
     mFlags |= 0x100;

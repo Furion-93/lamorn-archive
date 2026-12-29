@@ -3,20 +3,9 @@
 // reference. The header declares them as returning ResHandle (same layout), which has no adopting
 // constructor, so it is not included here. Names are guesses.
 #include "main/MainLoop.h"
-
-inline void* operator new(size_t, void* where) noexcept {
-    return where;
-}
-void* operator new(size_t size, const char* tag, void* heap);  // 0x710001B840
-void* AllocTagged(size_t size, int flags, int unk, size_t align, const char* tag, const void* heap);  // 0x71000223E4
-
-// ResHandle that takes over the first reference
-struct AdoptedHandle {
-    ~AdoptedHandle();
-
-    void* mData;
-    RefCounted* mObj;
-};
+#include "memory/Alloc.h"
+#include "render/AdoptedHandle.h"
+#include "util/PlacementNew.h"
 
 // the block: reference count, then the object
 template <typename T>
@@ -44,7 +33,7 @@ public:
 
 template <typename T, typename... Args>
 [[gnu::always_inline]] inline AdoptedHandle NewTagged(Args&&... args) {
-    TTaggedBox<T>* box = new (AllocTagged(sizeof(TTaggedBox<T>), 2, 1, 8, "NA(0)", "uint8"))
+    TTaggedBox<T>* box = new (AllocArray(sizeof(TTaggedBox<T>)))
         TTaggedBox<T>(static_cast<Args&&>(args)...);
     return AdoptedHandle{&box->mValue, box};
 }
@@ -122,9 +111,6 @@ struct JobQueue {
 
     u64 unk[10];
 };
-
-// the three containers of RenderConfigShared, sized for the same count
-void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
 
 struct ConfigEntry {
     ConfigEntry() {
@@ -220,7 +206,6 @@ AdoptedHandle MakeRenderConfigShared() {
     return NewOnHeap<RenderConfigShared>(2);
 }
 
-
 // 0x7100911254
 RenderConfigShared::RenderConfigShared(u32 count) : mTableA(count), mSlots(count) {
     mArray.Reserve(count);
@@ -237,7 +222,7 @@ RenderDeviceObj::RenderDeviceObj(RenderDeviceSetupPtr& setup, ResHandle& event, 
 // 0x7100911474
 [[gnu::cold]] ConfigTableA::ConfigTableA(s64 count) : mCount(count), mCapacity(count), mEntries(nullptr) {
     if (mCount > 0) {
-        ConfigEntry* entry = static_cast<ConfigEntry*>(operator new[](mCapacity * sizeof(ConfigEntry), "NA(0)", nullptr));
+        ConfigEntry* entry = static_cast<ConfigEntry*>(HeapAllocArray(mCapacity * sizeof(ConfigEntry)));
         mEntries = entry;
 #pragma nounroll
         for (s64 i = 0; i < count; i++, entry++)
@@ -250,7 +235,7 @@ __attribute__((no_builtin("memcpy"))) void ConfigArray::Reserve(size_t capacity)
     if ((size_t)mCapacity >= capacity)
         return;
     size_t bytes = capacity * sizeof(u32);
-    u32* data = bytes ? static_cast<u32*>(operator new[](bytes, "NA(0)", nullptr)) : nullptr;
+    u32* data = bytes ? static_cast<u32*>(HeapAllocArray(bytes)) : nullptr;
     u32* old = mData;
     if (mCount != 0) {
         u32* dst = data;

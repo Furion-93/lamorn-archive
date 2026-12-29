@@ -2,7 +2,9 @@
 // an array on the stack, a child without rotation or position gets the identity or zero, then the poses are folded into
 // a running mean with the weight 1 / (k + 1). Returns the flags of all children. Names are guesses.
 #include "math/Functions.h"
+#include "util/AtOffset.h"
 #include "util/FastMath.h"
+#include "util/VirtualSlots.h"
 
 extern const Quat kNoRotation __asm__("g_71013CE3CC");  // 0x71013CE3CC, {1, 0, 0, 0}
 
@@ -19,22 +21,7 @@ struct Pose {
 
 struct BlendContext;
 
-struct BlendNode {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
-    virtual void V18();
-    virtual void V20();
-    virtual void V28();
-    virtual void V30();
-    virtual void V38();
-    virtual void V40();
-    virtual void V48();
-    virtual void V50();
-    virtual void V58();
-    virtual void V60();
-    virtual void V68();
-    virtual void V70();
+struct BlendNode : VirtualSlots<15> {
     virtual u8 Evaluate(Pose* pose, BlendContext* ctx, void* arg);  // +0x78
 };
 
@@ -64,7 +51,7 @@ u8 EvaluateAverage(AverageNode* self, Pose* out, BlendContext* ctx, void* arg) _
 // loop for children without rotation and position, which leaves 1.0 in s0 (the result is a u8)
 // 0x7100BA7B40
 u8 EvaluateAverage(AverageNode* self, Pose* out, BlendContext* ctx, void* arg) {
-    Children* children = (Children*)((u8*)self + self->mDataOffset);
+    Children* children = AtOffset<Children>(self, self->mDataOffset);
     s64 count = children->mCount;
     Pose* poses = (Pose*)__builtin_alloca(count * sizeof(Pose));
     asm("" : "+r"(poses));  // the original copies poses[0] out even when there is no child

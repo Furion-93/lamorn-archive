@@ -1,16 +1,9 @@
 // Forwards an update (time step and context) to every element of a pointer array. Names are guesses.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
-class Elem {
+class Elem : public VirtualSlots<8> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
     virtual void Update(f32 dt, void* ctx);  // 0x40
 };
 

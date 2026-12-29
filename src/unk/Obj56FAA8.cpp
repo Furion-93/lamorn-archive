@@ -42,6 +42,7 @@ struct Obj56FAA8 {
     Block* m60;  // 0x60
     Block* m68;  // 0x68
     Block* m70;  // 0x70
+    enum Flags : u8 { kHas68 = 1 << 3, kHas60 = 1 << 5, kHas70 = 1 << 6 };
     u8 mFlags;   // 0x78
     f32 m7C;     // 0x7C
 };
@@ -51,10 +52,10 @@ static_assert(offsetof(Obj56FAA8, m7C) == 0x7C);
 // m: only the order of the memset argument moves differs
 // 0x710056FAA8
 [[gnu::cold]] Obj56FAA8::Obj56FAA8(u8 flags) : m00(-1), m38(0), m48(0), m58(0), m5C(1), m60(nullptr), m68(nullptr), m70(nullptr), mFlags(flags), m7C(-1.0f) {  // hot
-    if (mFlags & 8)
+    if (mFlags & kHas68)
         ResetBlock(&m68, new ("NA(0)", nullptr) Block);  // cold
-    if (mFlags & 0x20)
+    if (mFlags & kHas60)
         ResetBlock(&m60, new ("NA(0)", nullptr) Block);  // warm 300
-    if (mFlags & 0x40)
+    if (mFlags & kHas70)
         ResetBlock(&m70, new ("NA(0)", nullptr) Block);  // warm 200
 }

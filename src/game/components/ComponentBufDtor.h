@@ -1,6 +1,7 @@
 #pragma once
 // Helpers for ComponentBufDtors.cpp.
 #include "game/Component.h"
+#include "util/AtOffset.h"
 
 [[gnu::always_inline]] inline void ComponentBufDtorFree(void* buf) {
     if (buf)
@@ -39,7 +40,7 @@ struct ComponentBufDtorLayout {
     ComponentBufDtorFirst first;   // 0x08
     u8 _18[0x10];
     ComponentBufDtorSecond second; // 0x28
-    [[gnu::always_inline]] ~ComponentBufDtorLayout() { vtable = G_71017BDA60; }
+    [[gnu::always_inline]] ~ComponentBufDtorLayout() { vtable = kComponentBaseVtable; }
 };
 
 // ComponentBufDtorSecond with the delete laid out ahead of the shared return (ComponentOwnedArrayDtor.cpp)
@@ -60,7 +61,7 @@ struct ComponentBufDtorLayoutW {
     ComponentBufDtorFirst first;   // 0x08
     u8 _18[0x10];
     ComponentBufDtorSecondW second;      // 0x28
-    [[gnu::always_inline]] ~ComponentBufDtorLayoutW() { vtable = G_71017BDA60; }
+    [[gnu::always_inline]] ~ComponentBufDtorLayoutW() { vtable = kComponentBaseVtable; }
 };
 
 [[gnu::always_inline]] inline void ComponentBufDtorSelf(void* ptr) {
@@ -82,7 +83,7 @@ template <int Off>
 // +Off: the callable, the base destructor, then the object frees itself through its heap.
 template <int Off>
 [[gnu::always_inline]] inline void ComponentCallbackDtor(Component* self) {
-    ((Callback*)((u8*)self + Off))->~Callback();
+    AtOffset<Callback>(self, Off)->~Callback();
     ((ComponentBufDtorLayout*)self)->~ComponentBufDtorLayout();
     ComponentBufDtorSelf(self);
 }

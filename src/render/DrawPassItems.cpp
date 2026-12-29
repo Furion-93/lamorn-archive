@@ -2,9 +2,9 @@
 // list references to its two draw callbacks (vtable +0x88 / +0x90) with a small argument object.
 // Names are guesses.
 #include "render/RenderStateBlock.h"
+#include "util/CString.h"
 #include "util/SharedPtr.h"
-
-extern "C" void* memcpy(void* dst, const void* src, size_t n);
+#include "util/VirtualSlots.h"
 
 extern const u8 kDrawPassTransform[0x40];  // 0x7101403714
 
@@ -30,25 +30,8 @@ struct DrawPassLists {
 class DrawPassScene;
 class ENGINE_API DrawPassArgs;
 
-class Drawable {
+class Drawable : public VirtualSlots<17> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
-    virtual void Unk70();
-    virtual void Unk78();
-    virtual void Unk80();
     virtual void Draw(DrawPassScene* scene, RenderDrawContext* ctx, void* target, DrawPassArgs* args);      // +0x88
     virtual void DrawPost(DrawPassScene* scene, RenderDrawContext* ctx, void* target, DrawPassArgs* args);  // +0x90
 

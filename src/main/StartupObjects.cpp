@@ -2,10 +2,7 @@
 // constructors they call live in other files (src/main/StartupHeap.cpp, src/main/FsQueue.cpp): the
 // original calls them as complete-object constructors and never expands them. Names are guesses.
 #include "main/Startup.h"
-
-inline void* operator new(size_t, void* where) noexcept {
-    return where;
-}
+#include "util/PlacementNew.h"
 
 int FsThreadMain(void* arg);  // 0x7100D3DE2C
 

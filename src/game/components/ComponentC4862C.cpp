@@ -1,3 +1,4 @@
+// Component kTypeText (game/ComponentTypes.h).
 // Component with two callbacks, a reference, a name, a fixed list of optional names and a heap
 // array (only the destructor is known). Names are guesses.
 #include "game/Component.h"
@@ -12,8 +13,8 @@ struct OptionalNameEntry {
 };
 SIZE_ASSERT(OptionalNameEntry, 0x40);
 
-struct ComponentC4862C : Component {
-    ~ComponentC4862C() __asm__("Fn_7100C4862C");  // 0x7100C4862C
+struct TextComponent : Component {
+    ~TextComponent() __asm__("Fn_7100C4862C");  // 0x7100C4862C
 
     u64 _38;
     Callback callbackA;                                 // 0x40
@@ -26,7 +27,7 @@ struct ComponentC4862C : Component {
     u8 _330[0x348 - 0x330];
     PodArray array;                                     // 0x348
 };
-OFFSET_ASSERT(ComponentC4862C, array, 0x348);
+OFFSET_ASSERT(TextComponent, array, 0x348);
 
 // 0x7100C4862C
-ComponentC4862C::~ComponentC4862C() {}
+TextComponent::~TextComponent() {}  // inline ~Callback ~Component hot ~TRef warm 100 ~String warm 1 ~ComponentFixedArray warm 10 ~PodArray

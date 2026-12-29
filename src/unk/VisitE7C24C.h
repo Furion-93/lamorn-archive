@@ -1,5 +1,6 @@
 #pragma once
 #include "types.h"
+#include "util/VirtualSlots.h"
 
 // Hands a node to a sink by its kind: kind 8 marks it done and flushes the pending chain (each node's
 // flags hold the offset back to the next one, bit 1 ends the chain), kind 2 hands over its payload,
@@ -14,23 +15,19 @@ struct Node {
     virtual void* Payload();           // 0x30
     virtual bool IsKind(u32 kind);     // 0x38
     u8 _08[0x18 - 0x08];
-    u32 mFlags;  // 0x18: bit 0 done, bit 1 last, the rest the offset back to the next node
+    enum Flags : u32 {
+        kIsDone = 1 << 0,
+        kIsLast = 1 << 1,
+        kFlagMask = kIsDone | kIsLast,  // the rest is the distance back to the next node, in bytes
+    };
+    u32 mFlags;  // 0x18
 };
 
-struct Handler {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
+struct Handler : VirtualSlots<3> {
     virtual bool Handle(Node* node);  // 0x18
 };
 
-struct SinkE7C24C {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
+struct NodeSink : VirtualSlots<6> {
     virtual bool Add(void* item);  // 0x30
     virtual void Unk38();
     virtual void Unk40();
@@ -40,13 +37,7 @@ struct SinkE7C24C {
     virtual bool Query(u32 what, Handler** out);  // 0x60
 };
 
-struct FilterE7C24C {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
+struct NodeFilter : VirtualSlots<6> {
     virtual bool Accepts(void* payload);  // 0x30
 };
 
@@ -54,8 +45,8 @@ struct FilterE7C24C {
 // classes (one sees its object through a base at +0x18, so the sink sits at -0x10).
 template <s64 SinkOff, s64 FilterOff, s64 PendingOff>
 struct Visitor {
-    SinkE7C24C*& Sink() { return *(SinkE7C24C**)((u8*)this + SinkOff); }
-    FilterE7C24C*& Filter() { return *(FilterE7C24C**)((u8*)this + FilterOff); }
+    NodeSink*& Sink() { return *(NodeSink**)((u8*)this + SinkOff); }
+    NodeFilter*& Filter() { return *(NodeFilter**)((u8*)this + FilterOff); }
     Node*& Pending() { return *(Node**)((u8*)this + PendingOff); }
     bool Visit(Node* node);
 };
@@ -76,14 +67,14 @@ template <s64 SinkOff, s64 FilterOff, s64 PendingOff>
         }
         return (payload != nullptr) & added;
     }
-    node->mFlags |= 1;  // cold
-    for (Node* cur = Pending(); cur && (cur->mFlags & 1); cur = Pending()) {
+    node->mFlags |= Node::kIsDone;  // cold
+    for (Node* cur = Pending(); cur && (cur->mFlags & Node::kIsDone); cur = Pending()) {
         u32 flags = cur->mFlags;
         if (Filter()->Accepts(cur->Payload())) {
             cur->Retain();
             Sink()->Add(cur);
         }
-        Pending() = (flags & 2) ? nullptr : (Node*)((u64)cur - (flags & ~3u));
+        Pending() = (flags & Node::kIsLast) ? nullptr : (Node*)((u64)cur - (flags & ~Node::kFlagMask));
     }
     return true;
 }

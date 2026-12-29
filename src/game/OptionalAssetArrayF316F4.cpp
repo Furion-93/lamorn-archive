@@ -1,8 +1,7 @@
 // Destroys an array of 0xF0-byte records that each end in an optional asset reference, then frees the
 // buffer. Names are guesses.
 #include "game/AssetRef.h"
-
-void Free(void* ptr);  // 0x7100002A38
+#include "memory/Alloc.h"
 
 struct OptionalAssetRecord {
     u8 _00[0xD8];

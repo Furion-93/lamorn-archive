@@ -1,6 +1,10 @@
 // Scores 3 when the owner's position lies within 30 degrees of the target's facing direction in the
 // XZ plane (WithinAngle2D inline, src/math/ConeTest.cpp), otherwise 0. Names are guesses.
+#include "math/AngleMath.h"
+#include "math/Numbers.h"
 #include "types.h"
+#include "util/Atomic.h"
+#include "util/StaticGuard.h"
 
 struct Xform {
     f32 mRightX;  // 0x00
@@ -24,9 +28,6 @@ struct Self {
     Body* mBody;  // 0x20
 };
 
-extern "C" int __cxa_guard_acquire(u64* guard);
-extern "C" void __cxa_guard_release(u64* guard);
-
 // the function-local static (30 degrees in radians) and its guard
 extern f32 gHalfAngle __asm__("g_71018EAFF8");
 extern u8 gHalfAngleGuard __asm__("g_71018EB000");
@@ -35,14 +36,14 @@ f32 ConeScore(Self* self, Body* target) __asm__("Fn_71005AFFF0");
 
 // 0x71005AFFF0
 [[gnu::cold]] f32 ConeScore(Self* self, Body* target) {  // hot 100000
-    if (!(__atomic_load_n(&gHalfAngleGuard, __ATOMIC_ACQUIRE) & 1)) {
+    if (!(LoadAcquire(&gHalfAngleGuard) & 1)) {
         if (__cxa_guard_acquire((u64*)&gHalfAngleGuard)) {  // cold
-            gHalfAngle = 0.523598790f;  // cold
+            gHalfAngle = 30.0f * kRadiansPerDegree;  // cold
             __cxa_guard_release((u64*)&gHalfAngleGuard);  // cold
         }
     }
     const f32& angle = gHalfAngle;
-    if (!(angle > 3.14159265f)) {
+    if (!(angle > numbers::kPi)) {
         Xform* mine = self->mBody->mXform;
         Xform* theirs = target->mXform;
         f32 ax = mine->mPosX - theirs->mPosX;
@@ -50,16 +51,7 @@ f32 ConeScore(Self* self, Body* target) __asm__("Fn_71005AFFF0");
         f32 bx = theirs->mFwdX;
         f32 by = theirs->mFwdZ;
         f32 d = ax * bx + ay * by;
-        f32 x = angle;
-        if (!(__builtin_fabsf(x) <= 3.14159265f)) {
-            f32 r = x + (f32)(s32)(x * 0.159154937f) * -6.28318548f;
-            f32 hi = r + -6.28318548f;
-            f32 lo = r + 6.28318548f;
-            f32 above = r + -3.14159265f;
-            f32 below = -3.14159265f - r;
-            f32 out = below >= 0.0f ? lo : r;
-            x = above >= 0.0f ? hi : out;
-        }
+        f32 x = WrapPiOrNan(angle);
         f32 x2 = x * x;
         f32 s = x2 * -0.49998003f + 1.0f;
         f32 p = x2 * x2;

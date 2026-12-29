@@ -1,7 +1,8 @@
 // CInputStream::Read.
 #include "game/InputStream.h"
-
-void CopyMemory(void* dst, const void* src, size_t size);  // jobs/Job.h
+#include "stream/StreamGuid.h"
+#include "util/Bytes.h"
+#include "util/CString.h"
 
 // 0x71000D4AC0
 void CInputStream::Read(void* dst, u64 size, s32 mode) {
@@ -84,7 +85,6 @@ void CInputStream::Read(void* dst, u64 size, s32 mode) {
 // ---------------------------------------------------------------------------------------------------
 // Bit-LZ with fixed canonical Huffman codes (PACK compression types 12/13/14, docs/ui-system.md).
 // Same translation unit as Read: the decompressors around it inline it.
-
 
 // State of one decompression, kept between calls (the output can be produced in pieces).
 struct HuffLZState {
@@ -298,8 +298,6 @@ template void DecompressHuffmanLZ<u16, 2>(CInputStream*, HuffLZState*, u32);  //
 // ---------------------------------------------------------------------------------------------------
 // One step of unpacking a PACK asset: runs the decompressor of its type over the remaining input.
 
-extern "C" void* memmove(void* dst, const void* src, size_t size);
-
 // jump stubs in src/auto (types 1, 2, 4, 5 and 6)
 void DecompressType1(CInputStream* in, HuffLZState* s, u32 maxBytes) __asm__("Fn_71000D4D14");
 void DecompressType2(CInputStream* in, HuffLZState* s, u32 maxBytes) __asm__("Fn_71000D4D18");
@@ -365,16 +363,6 @@ void UnpackStep(PackUnpacker* p, u32 maxBytes) {
 
 // ---------------------------------------------------------------------------------------------------
 
-struct StreamGuid {
-    u32 data1;
-    u16 data2;
-    u16 data3;
-    u8 data4[8];
-};
-
-// callers (and a jump stub in src/auto) use the placeholder name
-void ReadGuid(StreamGuid* out, CInputStream* in) __asm__("Fn_7100144F8C");
-
 // 0x7100144F8C
 void ReadGuid(StreamGuid* out, CInputStream* in) {
     *out = StreamGuid{};
@@ -418,7 +406,6 @@ void ReadGuid(StreamGuid* out, CInputStream* in) {
     out->data3 = half;
     in->Read(out->data4, 8, 0);
 }
-
 
 // 0x7100AEDB68
 u32 PeekLong(CInputStream* s) {  // hot 100000

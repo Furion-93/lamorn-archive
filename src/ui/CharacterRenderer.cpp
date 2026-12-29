@@ -1,10 +1,13 @@
 // CharacterRenderer: see include/ui/CharacterRenderer.h. MakeRenderer is a copy (D), Load is in
 // src/ui/CharacterRendererLoad.cpp, Tick in src/anim/ApplyRootMotion114D460.cpp.
+#include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
 #include "ui/CharacterRenderer.h"
 
 #include "ui/ComponentLinks.h"
 #include "ui/ModelNodeDesc.h"
+#include "ui/NodeCalls.h"
+#include "util/Atomic.h"
 #include "util/Opaque.h"
 #include "world/RoomManager.h"
 
@@ -85,7 +88,7 @@ void DestroyCharacterRenderer(CharacterRenderer* self) {
         HeapFreeSel(events);  // inline HeapFreeSel
     }
     if (AnimatedCharacter* character = self->mCharacter) {
-        if (__atomic_sub_fetch(&character->mRefCount, 1, __ATOMIC_ACQ_REL) == 0)
+        if (DropCountAcqRel(&character->mRefCount) == 0)
             character->Destroy();  // cold
         self->mCharacter = nullptr;
     }
@@ -219,7 +222,7 @@ void RemoveFollower(Follower* follower, StateContext* ctx,
 // 0x710079ACB0
 [[gnu::cold]] void CharacterRenderer::Unload(StateContext* ctx, CEntityComponent* owner) {
     if (ImageNode* node = GetMainNodeShared(mCharacter).mPtr)
-        (*(void (***)(ImageNode*))node)[5](node);  // its V28
+        ((NodeCalls*)node)->V28();
     ImageRenderer::Unload(ctx, owner);
     if (mIsUnloaded)
         return;  // cold
@@ -294,7 +297,8 @@ void RemoveFollower(Follower* follower, StateContext* ctx,
 [[gnu::always_inline]] static inline bool IsCharacterDrawn(CharacterRenderer* self) {
     bool drawn = false;
     if ((self->mFlags & ImageRenderer::kActive) && (self->mFlags & ImageRenderer::kVisible))
-        drawn = (self->mOwner->mFlags & 0xF8) == 0xD8 ? !(self->mFlags & ImageRenderer::kHidden) : false;
+        drawn = (self->mOwner->mFlags & kComponentStateMask) == kComponentActive
+                    ? !(self->mFlags & ImageRenderer::kHidden) : false;
     drawn = Opaque(drawn);  // the original keeps the result instead of threading the branch
     const AnimatedCharacter* character = self->GetCharacterConst();
     if (character && drawn)
@@ -373,7 +377,6 @@ void CharacterRenderer::SetParam(u32 param, const ImageColor* value) {
     }
 }
 
-// M: the original reads the count again each time; equiv EQUAL (100 %)
 // 0x710114DE3C
 void CharacterRenderer::SetUnkFlag(u8 flag) {
     mUnkFlag = flag;
@@ -386,6 +389,7 @@ void CharacterRenderer::SetUnkFlag(u8 flag) {
         TSharedPtr<ImageNode>* data = nodes->GetData();
 #pragma nounroll
         for (u64 i = 0; i < nodes->mCount; i++) {                             // count 10000
+            asm volatile("" : : "r"(i));
             if (ImageNode* node = data[i].mPtr) {                             // count 10000
                 node->mFlags96 = (node->mFlags96 & ~0x20) | (flag & 1) << 5;  // count 400
             }

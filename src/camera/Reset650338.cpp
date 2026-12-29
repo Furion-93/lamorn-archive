@@ -3,8 +3,9 @@
 // Names are guesses.
 #include "camera/BikeCamera.h"
 #include "math/Functions.h"
-
-extern "C" void* memcpy(void* dst, const void* src, size_t n);
+#include "math/MatrixMath.h"
+#include "math/Normalize.h"
+#include "util/CString.h"
 
 extern const f32 kPitchFactorBase __asm__("g_71013BE964");   // 0x71013BE964, 0.2
 extern const f32 kPitchFactorScale __asm__("g_71013BEDF0");  // 0x71013BEDF0
@@ -14,14 +15,14 @@ void SetPitch(BikeCameraView* view, const f32* angle) __asm__("_ZN9Cam6507E88Set
 void UpdateView(BikeCameraView* view) __asm__("Fn_7100650920");                                         // 0x7100650920
 void SetPitchLimits(u8* pitch, u32 a, u32 b, const f32* min, const f32* max) __asm__("Fn_7100650778");  // 0x7100650778
 void SetCurrentPitch(u8* pitch, const f32* value) __asm__("_ZN10Init6507944InitERKj");                  // 0x7100650794
-void SetPlacement(u8* placement, f32 a0, f32 a1, f32 a2, f32 a3, f32 a4, f32 b0, f32 b1, f32 b2, const f32* angle,
-                  f32 b3, f32 c) __asm__("_ZN12Params6507AC3SetEffffffffPKjff");  // 0x71006507AC
+void SetPlacement(u8* placement, f32 unk04, f32 unk08, f32 unk0C, f32 unk10, f32 unk14, f32 unkEC, f32 unkF0, f32 unkF4,
+                  const f32* angle, f32 unkF8,
+                  f32 unk10C) __asm__("_ZN12Params6507AC3SetEffffffffPKjff");  // 0x71006507AC
 void StartBlend(u8* blend, f32 near, f32 far, f32 target,
                 f32 speed) __asm__("_ZN11Blend6508344InitEffff");         // 0x7100650834
 void ResetSmoothed(u8* smoothed) __asm__("Fn_7100650768");                // 0x7100650768
 f32 GetPitchFactor(const f32* pitch) __asm__("_Z9Get650980P9Obj650980");  // 0x7100650980
 f32 GetYaw(const AudioVec3* direction) __asm__("Fn_710069F440");          // 0x710069F440
-void NormalizedSafe(AudioVec3* out, const AudioVec3* v);                  // 0x7100438AC4
 
 // sets all entries that are in use to 0
 [[gnu::always_inline]] static inline void Clear(CameraHistory* history) {
@@ -58,7 +59,7 @@ void ResetBikeCamera(BikeCamera* self, void* world, const u32* playerHandle, con
         AudioVec3 forward = {place.m[0][2], place.m[1][2], place.m[2][2]};
         Matrix34 view = PlaceCamera(&pos, &forward, self->mPlacement, settings->mCurve200, settings->mCurve1C0,
                                     settings->mPitchCurve, settings->mPitchCurve260, &used);
-        AudioVec3 viewForward = {view.m[0][2], view.m[1][2], view.m[2][2]};
+        AudioVec3 viewForward = ForwardOf(view);
         SetPitch(&self->mView, &pitch);
         AudioVec3 flat = {place.m[0][2], 0, place.m[2][2]};
         AudioVec3 n = SafeNormalized(&flat);

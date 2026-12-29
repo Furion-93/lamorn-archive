@@ -1,4 +1,4 @@
-// A component of type c457047a. Names are guesses.
+// A component of type 0xC457047A. Names are guesses.
 #include "game/ComponentParts.h"
 
 extern const u8 kComponentC457047AVtable[] __asm__("g_7101811168");  // 0x7101811168

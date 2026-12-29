@@ -1,10 +1,6 @@
 // Mount entry lookup by path prefix (include/main/Mount.h). Names are guesses.
 #include "main/Mount.h"
-
-extern "C" {
-size_t strlen(const char* str);
-int strncmp(const char* a, const char* b, size_t count);
-}
+#include "util/CString.h"
 
 // 0x71004838E0
 MountEntry* FindMountEntry(MountPoint* mount) {

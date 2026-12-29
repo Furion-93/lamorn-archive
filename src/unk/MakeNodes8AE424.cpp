@@ -1,17 +1,16 @@
 // Factories of four node classes that share the base Fn_71008AE4F0 (built from a shared pointer
 // that is passed by value): each allocates 0x48 bytes, sets its own vtable, clears its fields and
 // returns {true, node}. Names are guesses.
+#include "memory/Alloc.h"
 #include "util/SharedPtr.h"
-
-void* operator new(size_t size, const char* tag, void* heap);  // 0x710001B840
 
 // 0x71008AE4F0
 void NodeBase(void* self, TSharedPtr<void>* source) __asm__("Fn_71008AE4F0");
 
 extern u8 gNodeVtbl[] __asm__("g_71018189A0");        // 0x71018189A0
-extern u8 gNodeVtblD06A70[] __asm__("g_7101818AC0");  // 0x7101818AC0
-extern u8 gNodeVtblD06F44[] __asm__("g_7101818BA0");  // 0x7101818BA0
-extern u8 gNodeVtblD0A938[] __asm__("g_7101819DB0");  // 0x7101819DB0
+extern u8 kVtableAFBA430D[] __asm__("g_7101818AC0");  // 0x7101818AC0
+extern u8 kVtableFBBC7198[] __asm__("g_7101818BA0");  // 0x7101818BA0
+extern u8 kVtable52A599E6[] __asm__("g_7101819DB0");  // 0x7101819DB0
 
 struct Node {
     void* mVtbl;  // 0x00
@@ -32,7 +31,7 @@ struct MadeNode {
 
 template <u8* Vtbl>
 [[gnu::always_inline]] inline MadeNode MakeNode(const TSharedPtr<void>& source) {
-    Node* n = (Node*)operator new(0x48, "NA(0)", nullptr);
+    Node* n = AllocFor<Node>();
     TSharedPtr<void> copy(source);
     NodeBase(n, &copy);
     n->mVtbl = Vtbl;
@@ -61,15 +60,15 @@ MadeNode MakeNode8AE424(void* factory, const TSharedPtr<void>& source) {  // hot
 
 // 0x7100D06A70
 MadeNode MakeNodeD06A70(void* factory, const TSharedPtr<void>& source) {  // hot
-    return MakeNode<gNodeVtblD06A70>(source);
+    return MakeNode<kVtableAFBA430D>(source);
 }
 
 // 0x7100D06F44
 MadeNode MakeNodeD06F44(void* factory, const TSharedPtr<void>& source) {  // hot
-    return MakeNode<gNodeVtblD06F44>(source);
+    return MakeNode<kVtableFBBC7198>(source);
 }
 
 // 0x7100D0A938
 MadeNode MakeNodeD0A938(void* factory, const TSharedPtr<void>& source) {  // hot
-    return MakeNode<gNodeVtblD0A938>(source);
+    return MakeNode<kVtable52A599E6>(source);
 }

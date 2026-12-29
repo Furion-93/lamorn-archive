@@ -2,11 +2,16 @@
 #include "main/Module.h"
 
 // 0x710097DED0
-void RegisterModule(u64 tag, ModuleFn f0, ModuleFn f1, ModuleFn f2, ModuleFn f3, ModuleFn f4, ModuleFn f5,
-                    ModuleFn f6, ModuleCb0 c0, ModuleCb0 c1, ModuleCb1 c2, ModuleCb0 c3, ModuleCb2 c4,
-                    ModuleCb3 c5, ModuleCb4 c6, ModuleCb5 c7, ModuleCb6 c8, ModuleCb7 c9, ModuleCb8 c10,
-                    ModuleCb0 c11, ModuleCb9 c12) {
+void RegisterModule(u64 tag, ModuleFn makeWorldPart, ModuleFn makeLevelServices, ModuleFn makeLevelIntro,
+                    ModuleFn makeLevelHandler, ModuleFn makeHudHandler, ModuleFn makePauseHandler,
+                    ModuleFn makeMovieHandler, ModuleCb0 enterA, ModuleCb0 leaveA, ModuleCb1 enterB, ModuleCb0 leaveB,
+                    ModuleCb2 stateMade, ModuleCb3 isReady, ModuleCb4 readMapDirectory,
+                    ModuleCb5 readMapDirectoryInto, ModuleCb6 makeMapDirectory, ModuleCb7 makePlayerState,
+                    ModuleCb8 makeUnk1A8, ModuleCb0 unk1A0, ModuleCb9 getFlags) {
     ReserveModules(gModuleCount + 1);
-    Module module((u32)tag, f0, f1, f2, f3, f4, f5, f6, c0, c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12);
+    Module module((u32)tag, makeWorldPart, makeLevelServices, makeLevelIntro, makeLevelHandler, makeHudHandler,
+                  makePauseHandler, makeMovieHandler, enterA, leaveA, enterB, leaveB, stateMade, isReady,
+                  readMapDirectory, readMapDirectoryInto, makeMapDirectory, makePlayerState, makeUnk1A8, unk1A0,
+                  getFlags);
     AddModule(module);
 }

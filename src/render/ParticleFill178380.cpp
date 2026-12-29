@@ -4,9 +4,13 @@
 // description says in which order: as they are, sorted along the view, or by a list of the effect. The layout of the
 // vertices is made once. Names are guesses, except for NParticleSceneNode::SSortedParticleListItem.
 #include "effect/ParticleRenderState.h"
+#include "math/MinMax.h"
 #include "memory/Alloc.h"
 #include "render/GpuArena.h"
 #include "util/Heap.h"
+#include "util/VirtualSlots.h"
+
+static constexpr u32 kNoLayout = 0xFFFFFFFF;
 
 // --- the layout of the vertices ---
 
@@ -56,8 +60,13 @@ extern Renderer* gRenderer __asm__("g_710182E4F0");  // 0x710182E4F0
 
 enum SortMode : s32 { kUnsorted = 0, kAlongView = 1, kSorted2 = 2, kByOrderList = 3 };
 
+// the same class with the function that SystemDesc does not name
+struct SortedDesc : VirtualSlots<10> {
+    virtual s32 GetSortMode();  // +0x50, SortMode
+};
+
 struct SpriteDesc : SystemDesc {
-    [[gnu::always_inline]] s32 GetSortMode() { return ((s32(*)(SpriteDesc*))(*(void***)this)[0x50 / 8])(this); }
+    [[gnu::always_inline]] s32 GetSortMode() { return ((SortedDesc*)this)->GetSortMode(); }
 
     u8 _C0[0xF0 - 0xC0];
     ParticleMaterial* mMaterial;  // 0xF0
@@ -141,7 +150,7 @@ INLINE u16 ToHalf(f32 value) {
 }
 
 INLINE f32 Clamp01(f32 v) {
-    v = 0.0f - v >= 0.0f ? 0.0f : v;
+    v = Max(0.0f, v);
     return v + kMinusOne >= 0.0f ? kOne : v;
 }
 
@@ -189,7 +198,7 @@ INLINE void MakeLayout(SpriteNode* self) {
     u32 size = layout.mSizes[0];
     self->mVertexSize = size;
     self->mMaxSize = size * maxParticles;
-    self->mLayout = gRenderer ? RegisterLayout(gRenderer->mLayouts, layout.mData, layout.mCount) : 0xFFFFFFFF;
+    self->mLayout = gRenderer ? RegisterLayout(gRenderer->mLayouts, layout.mData, layout.mCount) : kNoLayout;
     HeapFree(layout.mHeapData);
 }
 

@@ -7,6 +7,10 @@
 #include "math/Constants.h"
 #include "math/Directions.h"
 #include "math/Functions.h"
+#include "math/MatrixMath.h"
+#include "math/VectorMath.h"
+
+static constexpr u32 kLinkPath = 0x156CA670;
 
 static inline Vec3 Cross(const Vec3& a, const Vec3& b) {
     return Vec3{a.y * b.z - b.y * a.z, a.z * b.x - b.z * a.x, a.x * b.y - b.x * a.y};
@@ -130,7 +134,7 @@ void UpdateAttach(Object* self, EntityWorld* world)
 // the columns: -(dir x up), (dir x up) x dir, dir
 static inline Matrix34 Orient(const Vec3& dir, const Vec3& up) {
     Vec3 side = Cross(dir, up);
-    Vec3 x = {-side.x, -side.y, -side.z};
+    Vec3 x = -side;
     Vec3 y = Cross(side, dir);
     return MatrixFromColumns(&x, &y, &dir, &kZero);
 }
@@ -141,7 +145,7 @@ void UpdateAttach(Object* self, EntityWorld* world) {
         Table* table = (Table*)world->mObjectTable;  // cold
         ActiveFilter filter;  // cold
         filter.mVtable = kActiveFilterVtable;  // cold
-        u32 id = FindLinked(self, table, 0x156CA670, kTypeSplinePath, &filter);  // cold
+        u32 id = FindLinked(self, table, kLinkPath, kTypeSplinePath, &filter);  // cold
         DestroyFilter(&filter);  // cold
         if (Target* t = Lookup(table, id)) {  // cold
             Config* cfg = self->mConfig;  // cold
@@ -187,9 +191,7 @@ void UpdateAttach(Object* self, EntityWorld* world) {
         dir = GetPathDirection(mover, self->mA);  // cold
     Matrix34 rot = Orient(dir, self->mConfig->mUp);
     Matrix34 m = Multiply(rot, ScaleMatrix(&self->mActor->mXform->mScale));
-    m.m[0][3] = pos.x;
-    m.m[1][3] = pos.y;
-    m.m[2][3] = pos.z;
+    SetPositionOf(m, pos);
     SetMatrix(self->mActor, &m);
 }
 

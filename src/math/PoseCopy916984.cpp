@@ -1,7 +1,8 @@
 // Hands the damage of a message on with the places where the sender and the entity are (MakeDamagePlaces,
-// game/DamageInfo.h), for components whose flags are in the range 0xD8..0xDF. The places that were not filled in are
+// game/DamageInfo.h), for components that are active. The places that were not filled in are
 // not copied. Names are guesses.
 // DamagePlaces has the same layout in game/DamageInfo.h; its copy is written out here for the markers.
+#include "game/ComponentState.h"
 #include "math/Transform.h"
 #include "util/Bytes.h"
 
@@ -39,7 +40,7 @@ void HandleDamage(DamageComponent* self, void* context, u8* message) __asm__("Fn
 // M (equiv --real over tools/synth/ApplyPose916984.py with MP4_EQUIV_POINTEE=0xE8: REAL-EQUAL, 100 %)
 // 0x7100916984
 void HandleDamage(DamageComponent* self, void* context, u8* message) {  // hot 2
-    if ((self->mFlags & 0xF8) != 0xD8)
+    if (!IsActiveState(self->mFlags))
         return;
     OptionalDamagePlaces places;
     DamagePlaces made = MakeDamagePlaces(message + 8, self->mEntity);

@@ -4,8 +4,6 @@
 #include "memory/Alloc.h"
 #include "util/OwnedObject.h"
 
-void Free(void* ptr);  // 0x7100002A38
-
 struct OwnedPtr {
     u64 mKey;              // 0x00
     u8 mOwned;             // 0x08
@@ -24,7 +22,7 @@ struct OwnedPtrArray {
 void OwnedPtrArray::Reserve(u64 count) {
     if ((u64)mCapacity >= count)
         return;
-    OwnedPtr* data = (OwnedPtr*)operator new[](count * sizeof(OwnedPtr), "NA(0)", nullptr);  // count 10
+    OwnedPtr* data = (OwnedPtr*)HeapAllocArray(count * sizeof(OwnedPtr));  // count 10
     OwnedPtr* old = mData;  // count 10
     if (mCount != 0) {  // count 10
         OwnedPtr* dst = data;  // cold

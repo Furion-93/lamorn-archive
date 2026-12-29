@@ -1,10 +1,8 @@
 // Grows a {count, capacity, data} u32 vector (operator new[] / Free) so that n more elements fit.
 // Names are guesses.
 #include "types.h"
+#include "memory/Alloc.h"
 #include "util/HeapArray.h"
-
-void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
-void Free(void* ptr);                                              // 0x7100002A38
 
 void ReserveExtraU32(HeapArray<u32>* vec, u64 n)
     __asm__("_Z22ReserveExtraU32_298544P15U32Vector298544m");  // 0x7100298544
@@ -17,7 +15,7 @@ void ReserveExtraU32(HeapArray<u32>* vec, u64 n) {
     if (cap <= (u64)(s64)vec->mCapacity)
         return;
     u64 bytes = cap * sizeof(u32);
-    u32* data = bytes ? (u32*)operator new[](bytes, "NA(0)", nullptr) : nullptr;  // hot
+    u32* data = bytes ? (u32*)HeapAllocArray(bytes) : nullptr;  // hot
     s64 count = vec->mCount;
     u32* old = vec->mData;
     if ((s32)count != 0) {

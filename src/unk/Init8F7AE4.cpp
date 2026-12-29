@@ -1,8 +1,8 @@
 // Makes the state of a new game in a level: the module that knows the level adds the player and the map directory, and
 // the map directory says which difficulty is the usual one. Called by 0x71008F79FC. Names are guesses.
 #include "game/GameStateParts.h"
-
-void* operator new(size_t size, const char* tag, void* heap);  // 0x710001B840
+#include "memory/Alloc.h"
+#include "util/VirtualSlots.h"
 
 // The functions that make something return it in memory, so these types need a destructor.
 struct MadeSession {
@@ -18,15 +18,7 @@ struct MadeItemCounts {
 };
 MadeItemCounts MakeItemCounts() __asm__("Fn_710071E820");  // 0x710071E820
 
-struct MapDirectoryCalls {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
+struct MapDirectoryCalls : VirtualSlots<8> {
     virtual const EnumRef* GetUsualDifficulty();  // +0x40
 };
 struct MadeMapDirectory {
@@ -69,7 +61,7 @@ void StartGameState(GameState* state, const RoomsHandle* rooms, GameStart* start
     auto* module = (ModuleTag*)(u64)(u32)state->mLevelTag;
     auto* made = new (&state->mHasMapDirectory) MadeMapDirectory(MakeMapDirectory(module));
     *(u32*)&state->mUnk81C28 = 0;
-    auto* variables = (GameVariableTable*)operator new(0xE0, "NA(0)", nullptr);
+    auto* variables = (GameVariableTable*)HeapAlloc(0xE0);
     InitVariables(variables);
     SetVariables(&state->mVariables, variables);
     if (MapDirectoryCalls* directory = made->mDirectory) {

@@ -11,8 +11,6 @@ public:
 };
 }  // namespace nn::mem
 
-void Free(void* ptr);  // 0x7100002A38
-
 namespace nv {
 using AllocateFunction = void* (*)(size_t size, size_t alignment, void* user);
 using FreeFunction = void (*)(void* ptr, void* user);

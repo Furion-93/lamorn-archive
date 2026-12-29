@@ -5,15 +5,14 @@
 // exit right after the entry and the drive-letter block last).
 #include "fs/File.h"
 #include "main/Mount.h"
+#include "util/CString.h"
 #include "util/EmptyText.h"
-
-extern "C" char* strchr(const char* s, int c);
+#include "util/FormatString.h"
 
 namespace nn::fs {
 Result OpenFile(FileHandle* out, const char* path, int mode);
 }  // namespace nn::fs
 
-int FormatString(char* buf, u32 size, const char* fmt, ...);  // 0x7100373270
 // 0x710030D4A0, the kind of the mount and what comes after its name
 u32 SplitMountPrefix(const char** rest, const char** path) __asm__("Fn_710030D4A0");
 

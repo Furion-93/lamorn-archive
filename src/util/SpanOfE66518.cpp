@@ -2,7 +2,7 @@
 // end offset of every group (count +0xA0), indices clamped to the last group. Names are guesses.
 #include "types.h"
 
-struct SpanE66518 {
+struct ItemSpan {
     u64* mData;
     u32 mCount;
 };
@@ -15,11 +15,11 @@ struct Groups {
     u8 unkA4[0xC0 - 0xA4];
     u32* mEnds;     // 0xC0
 
-    SpanE66518 Span(u32 first, u32 last) const __asm__("_ZNK12GroupsE665184SpanEjj");  // 0x7100E66518
+    ItemSpan Span(u32 first, u32 last) const __asm__("_ZNK12GroupsE665184SpanEjj");  // 0x7100E66518
 };
 
 // 0x7100E66518
-SpanE66518 Groups::Span(u32 first, u32 last) const {  // hot
+ItemSpan Groups::Span(u32 first, u32 last) const {  // hot
     s32 count = mCount;
     const u32* ends = mEnds;
     u32 begin;

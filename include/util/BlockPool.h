@@ -5,9 +5,7 @@
 #include "types.h"
 #include "util/Heap.h"
 #include "util/SharedHandle.h"
-
-struct FrameTiming;
-void WaitForLock(FrameTiming* lock);  // 0x7100057E44, sleeps 1 ms, the argument is not used
+#include "util/SpinWait.h"
 
 // HeapFreeSel, rarely anything to free
 [[gnu::always_inline]] inline void FreeOldList(void* list) {
@@ -27,7 +25,7 @@ struct BlockList {
             return;
         void** data;
         if (capacity * 8)
-            data = (void**)operator new[](capacity * 8, "NA(0)", nullptr);
+            data = (void**)HeapAllocArray(capacity * 8);
         else
             data = nullptr;
         void** from = mData;
@@ -47,7 +45,7 @@ struct BlockList {
 void Reserve(BlockList* list, u64 capacity) __asm__("Fn_7100057F68");  // 0x7100057F68
 
 struct BlockPool {
-    void* operator new(size_t size) { return ::operator new(size, "NA(0)", nullptr); }
+    void* operator new(size_t size) { return HeapAlloc(size); }
     void operator delete(void* ptr) { HeapFree(ptr); }
 
     BlockPool(u64 blockSize) : mFree{}, mBlockSize(blockSize), mLock{32, 0}, mNumUsers(1) {}

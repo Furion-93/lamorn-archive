@@ -3,6 +3,8 @@
 // kind 3: a table entry; other ids: the identity matrix). Names are guesses.
 #include "math/Types.h"
 
+static constexpr u32 kNoNode = 0xFFFFFFFF;
+
 typedef f32 F4A7714 __attribute__((ext_vector_type(4), aligned(4)));
 
 struct Rows {
@@ -76,7 +78,7 @@ Matrix34 GetJointToWorld(const u8* node, u32 id) {
             b.r[i] = Combine(m, b.r[i]);
     }
     Rows n;
-    if (id == 0xFFFFFFFF) {
+    if (id == kNoNode) {
         n.r[0] = kIdentityRow0;
         n.r[1] = kIdentityRow1;
         n.r[2] = kIdentityRow2;

@@ -5,40 +5,40 @@
 // Status M: the original is 0xAC bytes larger (scheduling of the 15 inlined copies). Hand-made states
 // (tools/synth/MakeHandlersCA7B0C.py, equiv --real --no-step-in): REAL-EQUAL 90 %/91 % in 8 states; a wrong
 // slot and a wrong ref count are caught (DIFFERENT).
+#include "memory/Alloc.h"
 #include "util/RefCounted.h"
 
-void* operator new(size_t size, const char* tag, void* heap);  // 0x710001B840
-
-extern u8 vt_710180B008[] __asm__("vt_710180B008");  // 0x710180B008, block 0
-extern u8 vt_710180B2D8[] __asm__("vt_710180B2D8");  // 0x710180B2D8, its object
-extern u8 vt_710180B038[] __asm__("vt_710180B038");  // 0x710180B038, block 1
-extern u8 vt_710180B350[] __asm__("vt_710180B350");  // 0x710180B350, its object
-extern u8 vt_710180B068[] __asm__("vt_710180B068");  // 0x710180B068, block 2
-extern u8 vt_710180B3C8[] __asm__("vt_710180B3C8");  // 0x710180B3C8, its object
-extern u8 vt_710180B098[] __asm__("vt_710180B098");  // 0x710180B098, block 3
-extern u8 vt_710180B440[] __asm__("vt_710180B440");  // 0x710180B440, its object
-extern u8 vt_710180B0C8[] __asm__("vt_710180B0C8");  // 0x710180B0C8, block 4
-extern u8 vt_710180B4B8[] __asm__("vt_710180B4B8");  // 0x710180B4B8, its object
-extern u8 vt_710180B0F8[] __asm__("vt_710180B0F8");  // 0x710180B0F8, block 5
-extern u8 vt_710180B530[] __asm__("vt_710180B530");  // 0x710180B530, its object
-extern u8 vt_710180B128[] __asm__("vt_710180B128");  // 0x710180B128, block 6
-extern u8 vt_710180B5A8[] __asm__("vt_710180B5A8");  // 0x710180B5A8, its object
-extern u8 vt_710180B158[] __asm__("vt_710180B158");  // 0x710180B158, block 7
-extern u8 vt_710180B620[] __asm__("vt_710180B620");  // 0x710180B620, its object
-extern u8 vt_710180B188[] __asm__("vt_710180B188");  // 0x710180B188, block 8
-extern u8 vt_710180B698[] __asm__("vt_710180B698");  // 0x710180B698, its object
-extern u8 vt_710180B1B8[] __asm__("vt_710180B1B8");  // 0x710180B1B8, block 9
-extern u8 vt_710180B710[] __asm__("vt_710180B710");  // 0x710180B710, its object
-extern u8 vt_710180B1E8[] __asm__("vt_710180B1E8");  // 0x710180B1E8, block 10
-extern u8 vt_710180B788[] __asm__("vt_710180B788");  // 0x710180B788, its object
-extern u8 vt_710180B218[] __asm__("vt_710180B218");  // 0x710180B218, block 11
-extern u8 vt_710180B800[] __asm__("vt_710180B800");  // 0x710180B800, its object
-extern u8 vt_710180B248[] __asm__("vt_710180B248");  // 0x710180B248, block 12
-extern u8 vt_710180B878[] __asm__("vt_710180B878");  // 0x710180B878, its object
-extern u8 vt_710180B278[] __asm__("vt_710180B278");  // 0x710180B278, block 13
-extern u8 vt_710180B8F0[] __asm__("vt_710180B8F0");  // 0x710180B8F0, its object
-extern u8 vt_710180B2A8[] __asm__("vt_710180B2A8");  // 0x710180B2A8, block 14
-extern u8 vt_710180B968[] __asm__("vt_710180B968");  // 0x710180B968, its object
+// the vtables of each handler and of the block around it, numbered by the slot the handler goes to
+extern u8 vt_HandlerBlock1[] __asm__("vt_710180B008");  // 0x710180B008
+extern u8 vt_Handler1[] __asm__("vt_710180B2D8");  // 0x710180B2D8
+extern u8 vt_HandlerBlock2[] __asm__("vt_710180B038");  // 0x710180B038
+extern u8 vt_Handler2[] __asm__("vt_710180B350");  // 0x710180B350
+extern u8 vt_HandlerBlock3[] __asm__("vt_710180B068");  // 0x710180B068
+extern u8 vt_Handler3[] __asm__("vt_710180B3C8");  // 0x710180B3C8
+extern u8 vt_HandlerBlock5[] __asm__("vt_710180B098");  // 0x710180B098
+extern u8 vt_Handler5[] __asm__("vt_710180B440");  // 0x710180B440
+extern u8 vt_HandlerBlock0[] __asm__("vt_710180B0C8");  // 0x710180B0C8
+extern u8 vt_Handler0[] __asm__("vt_710180B4B8");  // 0x710180B4B8
+extern u8 vt_HandlerBlock8[] __asm__("vt_710180B0F8");  // 0x710180B0F8
+extern u8 vt_Handler8[] __asm__("vt_710180B530");  // 0x710180B530
+extern u8 vt_HandlerBlock6[] __asm__("vt_710180B128");  // 0x710180B128
+extern u8 vt_Handler6[] __asm__("vt_710180B5A8");  // 0x710180B5A8
+extern u8 vt_HandlerBlock7[] __asm__("vt_710180B158");  // 0x710180B158
+extern u8 vt_Handler7[] __asm__("vt_710180B620");  // 0x710180B620
+extern u8 vt_HandlerBlock4[] __asm__("vt_710180B188");  // 0x710180B188
+extern u8 vt_Handler4[] __asm__("vt_710180B698");  // 0x710180B698
+extern u8 vt_HandlerBlock9[] __asm__("vt_710180B1B8");  // 0x710180B1B8
+extern u8 vt_Handler9[] __asm__("vt_710180B710");  // 0x710180B710
+extern u8 vt_HandlerBlock10[] __asm__("vt_710180B1E8");  // 0x710180B1E8
+extern u8 vt_Handler10[] __asm__("vt_710180B788");  // 0x710180B788
+extern u8 vt_HandlerBlock11[] __asm__("vt_710180B218");  // 0x710180B218
+extern u8 vt_Handler11[] __asm__("vt_710180B800");  // 0x710180B800
+extern u8 vt_HandlerBlock12[] __asm__("vt_710180B248");  // 0x710180B248
+extern u8 vt_Handler12[] __asm__("vt_710180B878");  // 0x710180B878
+extern u8 vt_HandlerBlock13[] __asm__("vt_710180B278");  // 0x710180B278
+extern u8 vt_Handler13[] __asm__("vt_710180B8F0");  // 0x710180B8F0
+extern u8 vt_HandlerBlock14[] __asm__("vt_710180B2A8");  // 0x710180B2A8
+extern u8 vt_Handler14[] __asm__("vt_710180B968");  // 0x710180B968
 
 // the handler object with the object that owns it
 struct SlotRef {
@@ -77,8 +77,8 @@ struct Block {
 };
 static_assert(sizeof(Block) == 0x50);
 
-static inline void PutCA7B0C(SlotVec& v, u32 slot, u8* vtBlock, u8* vtObject) {
-    Block* b = (Block*)operator new(sizeof(Block), "NA(0)", nullptr);
+static inline void Put(SlotVec& v, u32 slot, u8* vtBlock, u8* vtObject) {
+    Block* b = AllocFor<Block>();
     b->mFlag = 0;
     b->mRefCount = 1;
     b->mVtable = vtBlock;
@@ -98,20 +98,20 @@ SlotVec MakeHandlers() {
     v.mCapacity = 0;
     v.mData = nullptr;
     Resize(&v, 15);
-    PutCA7B0C(v, 1, vt_710180B008, vt_710180B2D8);
-    PutCA7B0C(v, 2, vt_710180B038, vt_710180B350);
-    PutCA7B0C(v, 3, vt_710180B068, vt_710180B3C8);
-    PutCA7B0C(v, 5, vt_710180B098, vt_710180B440);
-    PutCA7B0C(v, 0, vt_710180B0C8, vt_710180B4B8);
-    PutCA7B0C(v, 8, vt_710180B0F8, vt_710180B530);
-    PutCA7B0C(v, 6, vt_710180B128, vt_710180B5A8);
-    PutCA7B0C(v, 7, vt_710180B158, vt_710180B620);
-    PutCA7B0C(v, 4, vt_710180B188, vt_710180B698);
-    PutCA7B0C(v, 9, vt_710180B1B8, vt_710180B710);
-    PutCA7B0C(v, 10, vt_710180B1E8, vt_710180B788);
-    PutCA7B0C(v, 11, vt_710180B218, vt_710180B800);
-    PutCA7B0C(v, 12, vt_710180B248, vt_710180B878);
-    PutCA7B0C(v, 13, vt_710180B278, vt_710180B8F0);
-    PutCA7B0C(v, 14, vt_710180B2A8, vt_710180B968);
+    Put(v, 1, vt_HandlerBlock1, vt_Handler1);
+    Put(v, 2, vt_HandlerBlock2, vt_Handler2);
+    Put(v, 3, vt_HandlerBlock3, vt_Handler3);
+    Put(v, 5, vt_HandlerBlock5, vt_Handler5);
+    Put(v, 0, vt_HandlerBlock0, vt_Handler0);
+    Put(v, 8, vt_HandlerBlock8, vt_Handler8);
+    Put(v, 6, vt_HandlerBlock6, vt_Handler6);
+    Put(v, 7, vt_HandlerBlock7, vt_Handler7);
+    Put(v, 4, vt_HandlerBlock4, vt_Handler4);
+    Put(v, 9, vt_HandlerBlock9, vt_Handler9);
+    Put(v, 10, vt_HandlerBlock10, vt_Handler10);
+    Put(v, 11, vt_HandlerBlock11, vt_Handler11);
+    Put(v, 12, vt_HandlerBlock12, vt_Handler12);
+    Put(v, 13, vt_HandlerBlock13, vt_Handler13);
+    Put(v, 14, vt_HandlerBlock14, vt_Handler14);
     return v;
 }

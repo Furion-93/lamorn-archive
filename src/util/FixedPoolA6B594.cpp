@@ -10,10 +10,10 @@ struct FixedPool58 {
     FixedPoolNode58* head;  // 0x00
     FixedPoolNode58* first;  // 0x08
     u32 unk10;
-    u32 unk14;
-    u64 unk18;
-    u64 unk20;
-    u32 unk28;
+    struct {
+        u32 lo;
+        u32 hi;
+    } unk14[3];
     u32 unk2C;
     FixedPoolNode58 nodes[96];  // 0x30
 };
@@ -27,9 +27,9 @@ void InitFixedPool58(FixedPool58* pool) {
 #pragma clang loop unroll(full)
     for (s32 i = 0; i < 95; i++)
         pool->nodes[i].next = &pool->nodes[i + 1];
-    *(u64*)((u8*)pool + 0x14) = 0;
-    *(u64*)((u8*)pool + 0x1C) = 0;
-    *(u64*)((u8*)pool + 0x24) = 0;
+    pool->unk14[0] = {};
+    pool->unk14[1] = {};
+    pool->unk14[2] = {};
     pool->unk2C = 0;
     pool->head = pool->nodes;
     pool->first = pool->nodes;

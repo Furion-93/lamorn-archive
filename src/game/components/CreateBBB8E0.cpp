@@ -1,14 +1,14 @@
-// A collider component (type 97e65ddd). Names are guesses.
+// A collider component (kTypeCollider). Names are guesses.
 #include "game/ComponentParts.h"
 #include "game/ColliderParts.h"
 
-extern const u8 kCollider97E65DDDVtable[] __asm__("g_71017DCD40");  // 0x71017DCD40
+extern const u8 kColliderComponentVtable[] __asm__("g_71017DCD40");  // 0x71017DCD40
 void OnSignal() __asm__("Fn_710011FA54");                           // 0x710011FA54
 void OnSignal2() __asm__("Fn_7101026198");                          // 0x7101026198
 
-struct alignas(64) Collider97E65DDD : Collider {
-    [[gnu::always_inline]] Collider97E65DDD(ComponentCreateDesc* desc, const ColliderProps* props)
-        : Collider(desc, props, kCollider97E65DDDVtable),
+struct alignas(64) ColliderComponent : Collider {
+    [[gnu::always_inline]] ColliderComponent(ComponentCreateDesc* desc, const ColliderProps* props)
+        : Collider(desc, props, kColliderComponentVtable),
           mListener(this, OnSignal),
           mListener2(this, OnSignal2) {}
 
@@ -23,15 +23,15 @@ struct alignas(64) Collider97E65DDD : Collider {
     u8 mUnk140[0xBE] = {};                  // 0x140
     bool mUnk1FE = true;                    // 0x1FE
 };
-SIZE_ASSERT(Collider97E65DDD, 0x200);
+SIZE_ASSERT(ColliderComponent, 0x200);
 
-Collider97E65DDD* CreateCollider97E65DDD(ComponentCreateDesc* desc)
+ColliderComponent* CreateColliderComponent(ComponentCreateDesc* desc)
     __asm__("_Z21CreateComponentBBB8E0P19ComponentCreateDesc");
 
 // 0x7100BBB8E0
-Collider97E65DDD* CreateCollider97E65DDD(ComponentCreateDesc* desc) {  // hot 1
-    void* where = ComponentAlloc(desc->arena, sizeof(Collider97E65DDD));  // count 100000 // inline ComponentAlloc
+ColliderComponent* CreateColliderComponent(ComponentCreateDesc* desc) {  // hot 1
+    void* where = ComponentAlloc(desc->arena, sizeof(ColliderComponent));  // count 100000 // inline ComponentAlloc
     const ColliderProps* props = GetProps<ColliderProps>(desc);  // count 100000
     desc->flag &= props->mIsEnabled;  // count 100000
-    return new (where) Collider97E65DDD(desc, props);  // count 100000
+    return new (where) ColliderComponent(desc, props);  // count 100000
 }

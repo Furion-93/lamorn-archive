@@ -19,10 +19,12 @@
 #define GAME __attribute__((sysv_abi))
 
 using u8 = uint8_t;
+using u32 = uint32_t;
 using u64 = uint64_t;
 
 bool mp4x_in_displays();  // Hud.cpp
-bool mp4x_bossrush_mood(port::nvn::Mood* mood);  // BossRush.cpp
+bool mp4x_bossrush_mood(port::nvn::Mood* mood);     // BossRush.cpp
+bool mp4x_bossrush_burst(port::nvn::Burst* burst);  // there
 int mp4x_bossrush_fence(port::challenges::Light* lines, int most);  // there
 
 extern "C" {
@@ -35,9 +37,10 @@ GAME void mp4x_weather(const u8* room, bool valley, bool paused, long long ms);
 GAME void mp4x_weather_cover(u8* world, const double* at);
 bool mp4x_outside();
 GAME bool mp4x_ground(u8* world, const float from[3], float length, float* height);
-// the first hit from `start` along `direction` in the level's collision; *found: there is one
-GAME bool GameRaycast(u8** world, const float* start, const float* direction, float* hit, bool* found, float length)
-    __asm__("_Z13RaycastBD1638P11WorldBD1638PK10Vec3BD1638S3_PS1_Pbf");
+// include/physics/Raycast.h: the bodies along a line, and the first of them that it hits
+GAME void Fn_71002E26FC(u8* grid, const void* segment, const u32* ignored, void* candidates);
+GAME u32 Fn_7100122EA0(u8* physics, const void* candidates, const void* segment, const void* filter, u32 bothSides, void* hit);
+extern const u8 g_710179FB90[];  // any surface
 }
 
 namespace {
@@ -71,9 +74,8 @@ bool Roofed(const u8* room) {
     return false;
 }
 
-// the sun of Sol Valley, y is up: the side of the brightest place in the sky, whose dome is turned by 54 degrees, and 25 degrees high,
-// where its glow shows over the rocks (at the horizon, where the panorama has it, they would always hide it)
-constexpr float kSun[3] = {-0.906f, 0.423f, 0.016f};
+// the sun of Sol Valley, y is up: where the shadows painted on its land have it (kPainted in SkyPass.inc), behind the clouds that glow in its sky
+constexpr float kSun[3] = {-0.788f, 0.342f, 0.512f};
 std::atomic<bool> gValley{false};
 
 // how much of the sun the weather lets through; a little dust in the air shows its light best
@@ -101,6 +103,8 @@ struct {
     float sun = 0;  // strength of the light shafts
     bool moody = false;  // the light of the boss rush's rest room
     port::nvn::Mood mood;
+    bool bursts = false;  // the last blow in the boss rush
+    port::nvn::Burst burst;
     port::biketune::Lamp lamp;  // the light at its front; strength 0: off
     int trail = 0;  // points of the light behind the bike
     uint32_t trailColour = 0;
@@ -126,6 +130,7 @@ void Draw(u8* context) {
     if (gNext.weather) port::nvn::DrawWeather(commands, gNext.view, gNext.shown);
     if (gNext.sun > 0) port::nvn::DrawLightShafts(commands, gNext.view, gNext.day ? gNext.sky.sun : kSun, gNext.sun);
     if (gNext.moody) port::nvn::DrawMood(commands, gNext.view, gNext.mood);
+    if (gNext.bursts) port::nvn::DrawBurst(commands, gNext.view, gNext.burst);
 }
 
 bool gOutside = false;
@@ -146,14 +151,28 @@ void GAME mp4x_weather(const u8* room, bool valley, bool paused, long long ms) {
     last = ms;
 }
 
-// the same step: where rain reaches the ground around her
+// the same step: where rain reaches the ground around her. Only what stands still counts: the bike has a hull of its own, a shell of 43 m around it that nobody
+// sees, and where the land falls away it was taken for a ring of rocks, with shadows
 static bool RayDown(void* world, const float from[3], float length, float* height) {
-    static const float down[3] = {0, -1, 0};
-    float hit[3];
-    bool found = false;
-    u8* w = static_cast<u8*>(world);
-    if (!GameRaycast(&w, from, down, hit, &found, length) || !found) return false;
-    *height = hit[1];
+    constexpr int kPhysics = 0x6F02B8, kGrid = 0x1E190, kBodies = 0x10, kKind = 0xC;
+    constexpr u32 kStill = 2, kHit = 2, kSlots = 0x7FF;
+    struct { float start[3], end[3], delta[3], way[3], length; } line = {{from[0], from[1], from[2]}, {from[0], from[1] - length, from[2]}, {0, -length, 0}, {0, -1, 0}, length};
+    struct { int count; u32 body[0x80]; } near;
+    struct { u32 state, entity, body; float away; u32 rest[8]; } hit = {0, ~0u, ~0u, 0, {}};
+    u8* const physics = At<u8*>(world, kPhysics);
+    if (!physics) return false;
+    const u32 none = ~0u;
+    near.count = 0;
+    Fn_71002E26FC(physics + kGrid, &line, &none, &near);
+    int still = 0;
+    for (int i = 0; i < near.count; i++) {
+        u8* const body = At<u8*>(physics, kBodies + 8 * (int64_t)(near.body[i] & kSlots));
+        if (body && At<u32>(body, kKind) == kStill) near.body[still++] = near.body[i];
+    }
+    near.count = still;
+    const void* const any = g_710179FB90;
+    if (!still || Fn_7100122EA0(physics, &near, &line, &any, 1, &hit) != kHit) return false;
+    *height = from[1] - hit.away;
     return true;
 }
 bool GAME mp4x_ground(u8* world, const float from[3], float length, float* height) { return RayDown(world, from, length, height); }  // Horde.inc
@@ -192,12 +211,14 @@ void GAME __wrap_fn_7100135F98(u8* self, u8* context, u8* params, void* a3, cons
             for (int i = 0; i < 3; i++) shown.sun[i] = gNext.day ? gNext.sky.sun[i] : kSun[i];
             if (gNext.day) shown.sunlight = 1 + (std::clamp(gNext.sky.sun[1] / 0.12f, 0.0f, 1.0f) - 1) * gNext.sky.amount;
             gNext.lamp = gNext.weather || gNext.day ? LampFor(gNext.weather ? shown.look : port::weather::Look{}, gNext.day ? gNext.sky : port::daytime::Sky{}) : port::biketune::Lamp{};
-            gNext.moody = mp4x_bossrush_mood(&gNext.mood);
+            shown.lampLight = gNext.lamp.strength;
+            for (int i = 0; i < 3; i++) shown.lamp[i] = gNext.lamp.at[i], shown.lampWay[i] = gNext.lamp.way[i];
+            gNext.moody = mp4x_bossrush_mood(&gNext.mood), gNext.bursts = mp4x_bossrush_burst(&gNext.burst);
             gNext.trail = port::biketune::TrailNow(gNext.points, &gNext.trailColour);
             port::challenges::Light (&own)[port::challenges::kLights] = reinterpret_cast<port::challenges::Light (&)[port::challenges::kLights]>(gNext.light);
             gNext.lights = port::challenges::Lights(own);
             gNext.lights += mp4x_bossrush_fence(gNext.light + gNext.lights, 4);
-            draw = gNext.weather || gNext.day || gNext.sun > 0 || gNext.trail || gNext.lights || gNext.moody;
+            draw = gNext.weather || gNext.day || gNext.sun > 0 || gNext.trail || gNext.lights || gNext.moody || gNext.bursts;
         }
     }
     gNext.context = draw ? context : nullptr;

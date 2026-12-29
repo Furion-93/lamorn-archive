@@ -1,8 +1,8 @@
 // Creates the directories of a path that are not there yet, and for EnsureFile the empty file at its end. Names are
 // guesses.
+#include "fs/File.h"
 #include "nn/Result.h"
-
-extern "C" size_t strlen(const char* str);
+#include "util/CString.h"
 
 namespace nn::fs {
 enum DirectoryEntryType {};
@@ -13,7 +13,6 @@ Result CreateFile(const char* path, long size);
 
 size_t CopyPathSegment(char* dst, const char* src, size_t maxLen)
     __asm__("_Z21CopyPathSegment83C930PcPKcm");                                   // 0x710083C930
-u32 ResultCategoryOf(nn::Result result) __asm__("_Z17GetResultCategoryj");        // 0x71002263C0
 u32 EnsureFile(const char* path) __asm__("_Z16EnsureFile83C820PKc");              // 0x710083C820
 u32 EnsureDirectories(const char* path) __asm__("_Z23EnsureDirectories83C9B0PKc");  // 0x710083C9B0
 

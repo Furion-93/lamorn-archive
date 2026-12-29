@@ -6,6 +6,9 @@
 #include "unk/NodePool.h"
 #include "util/Heap.h"
 #include "util/PlacementNew.h"
+#include "util/VirtualSlots.h"
+
+static constexpr u32 kNoLayout = 0xFFFFFFFF;
 
 NOCAPTURE void CopyBytes(void* dst, const void* src, size_t size) __asm__("memcpy");
 NOCAPTURE void FillBytes(void* dst, int c, size_t size) __asm__("memset");
@@ -102,18 +105,7 @@ OFFSET_ASSERT(DrawSetup, mUnk30, 0x30);
 OFFSET_ASSERT(DrawSetup, mUnk15C, 0x15C);
 
 // a program of the GPU with its parameters, chosen by the ids and options of a DrawParams
-struct ShaderProgram {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
-    virtual void V18();
-    virtual void V20();
-    virtual void V28();
-    virtual void V30();
-    virtual void V38();
-    virtual void V40();
-    virtual void V48();
-    virtual void V50();
+struct ShaderProgram : VirtualSlots<11> {
     virtual void Unbind(RenderDrawContext* context, void* state);  // +0x58
 };
 struct BoundProgram {
@@ -304,7 +296,7 @@ struct OwnedVertexValues {
 
 // 0x7100BA1354
 OwnedVertexValues MakeVertexValues() {
-    VertexValues* effect = (VertexValues*)operator new(sizeof(VertexValues), "NA(0)", nullptr);
+    VertexValues* effect = AllocFor<VertexValues>();
     Construct(effect, ModelEffect::kVertexValues);
     *(const void**)effect = vt_VertexValues;
     new (&effect->mAsset) TSharedPtr<VertexValuesAsset>();
@@ -501,7 +493,7 @@ void VertexValues::Compute(RenderDrawContext* context, const ModelInstance* mode
                 buffers.mVertices.mStreamCount++;
             }
             buffers.mInstances.mStreamCount = 0;
-            buffers.mInstances.mLayout = 0xFFFFFFFF;
+            buffers.mInstances.mLayout = kNoLayout;
             BindDrawBuffers(context, &buffers, nullptr);
 
             CommandBuffer* commands = context->mQueue->GetCommands();

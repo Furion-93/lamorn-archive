@@ -1,15 +1,9 @@
 // AudioEngine (0x7101850DF8): voice pool, sub mixes and sounds on top of nn::audio. Names are guesses.
 #include "audio/VoiceSlots.h"
 #include "math/Constants.h"
-
-namespace nn {
-struct TimeSpan {
-    s64 nanoseconds;
-};
-namespace os {
-bool TimedWaitSystemEvent(SystemEventType* event, TimeSpan timeout);
-}  // namespace os
-}  // namespace nn
+#include "math/Near.h"
+#include "nn/os.h"
+#include "util/Atomic.h"
 
 class MutexLock {
 public:
@@ -54,10 +48,10 @@ void AudioEngine::StopAllVoiceSlots() {
 void AudioEngine::StopThreads() {
     [[clang::noinline]] StopAllVoiceSlots();
     if (mWorker.mPtr) {
-        __atomic_sub_fetch(&mWorkerActive, 1, __ATOMIC_SEQ_CST);
+        DropCount(&mWorkerActive);
         nn::os::SignalLightEvent(mWorkerEvent.mPtr->event());
     }
-    if (__atomic_sub_fetch(&gAudioStreamUsers, 1, __ATOMIC_SEQ_CST) == 0)
+    if (DropCount(&gAudioStreamUsers) == 0)
         gAudioStreamThread.Join(5000);
     CloseRenderer();
     if (mWorker.mPtr) {
@@ -82,7 +76,7 @@ struct SoundRanking {
 
     // ties: playing sounds (with voices) before silent ones, then by voices used
     static bool Less(const Entry& a, f32 audibility, Sound* sound) {
-        if (__builtin_fabsf(a.mAudibility - audibility) < 0.0001f) {
+        if (IsNear(a.mAudibility, audibility, 0.0001f)) {
             bool aIdle = a.mSound->mVoiceCount == 0;
             if (aIdle == (sound->mVoiceCount == 0))
                 return a.mSound->mVoicesUsed < sound->mVoicesUsed;
@@ -213,7 +207,7 @@ void AudioEngine::UpdateSounds(f32 dt) {
             if (excess > 0) {
                 excess -= s->mVoicesUsed;
                 s->Kill(this);
-            } else if (e.mAudibility > 1.1920929e-07f) {
+            } else if (e.mAudibility > kFloatEpsilon) {
                 if (s->mVoiceCount == 0)
                     s->Play(this, 0);
             } else {
@@ -249,7 +243,7 @@ void AudioEngine::UpdateStep1() {
 // 0x71008B4FB4
 [[gnu::cold]] nn::audio::Result AudioEngine::UpdateStep3() {
     [[clang::noinline]] UpdateStep1();
-    __atomic_store_n(&mUpdating, 1, __ATOMIC_RELEASE);
+    StoreRelease(&mUpdating, 1);
     nn::audio::Result result;
     {
         MutexLock lock(mutex());
@@ -257,7 +251,7 @@ void AudioEngine::UpdateStep1() {
         UpdateAttachingPools();
         UpdateDetachingPools();
     }
-    __atomic_store_n(&mUpdating, 0, __ATOMIC_RELEASE);
+    StoreRelease(&mUpdating, 0);
     return result;
 }
 
@@ -332,7 +326,7 @@ void Sound::Kill(AudioEngine* engine) {
 // 0x71009602A8
 [[gnu::noinline]] AudioThread::~AudioThread() {
     if (mShared) {
-        if (__atomic_sub_fetch(&mShared->mRefCount, 1, __ATOMIC_SEQ_CST) == 0 && mShared)  // cold
+        if (DropCount(&mShared->mRefCount) == 0 && mShared)  // cold
             HeapFree(mShared);  // cold
     }
     nn::os::FinalizeLightEvent((nn::os::LightEventType*)mEvent);
@@ -389,9 +383,9 @@ bool AudioDevice::Remove(u64 handle) {  // hot
 
 // 0x7100DCAB40
 void AudioEngine::StopCapture() {  // hot 1
-    if (!(mFlags & 2))
+    if (!(mFlags & kCaptures))
         return;
-    mFlags &= ~2u;
+    mFlags &= ~kCaptures;
     nn::audio::RemoveCircularBufferSink(config(), (nn::audio::CircularBufferSinkType*)mCaptureSink, &mFinalMix);
     if (mCaptureHandleA) {
         mCapture.mPtr->Remove(mCaptureHandleA);
@@ -445,8 +439,8 @@ void AudioEngine::CloseRenderer() {
 // 0x71008B5070: pools whose attach went through
 void AudioEngine::UpdateAttachingPools() {
     for (MemoryPool** it = mAttaching.mData; it != mAttaching.mData + mAttaching.mCount;) {
-        if (nn::audio::GetMemoryPoolState(&(*it)->mPool) == 1) {
-            __atomic_store_n(&(*it)->mState, 3, __ATOMIC_RELEASE);
+        if (nn::audio::GetMemoryPoolState(&(*it)->mPool) == nn::audio::MemoryPoolType::kAttached) {
+            StoreRelease(&(*it)->mState, MemoryPool::kAttached);
             it = mAttaching.erase(it);
         } else {
             ++it;
@@ -457,8 +451,8 @@ void AudioEngine::UpdateAttachingPools() {
 // 0x71008B5D7C: pools whose detach went through
 void AudioEngine::UpdateDetachingPools() {
     for (MemoryPool** it = mDetaching.mData; it != mDetaching.mData + mDetaching.mCount;) {
-        if (nn::audio::GetMemoryPoolState(&(*it)->mPool) == 3) {
-            __atomic_store_n(&(*it)->mState, 1, __ATOMIC_RELEASE);
+        if (nn::audio::GetMemoryPoolState(&(*it)->mPool) == nn::audio::MemoryPoolType::kDetached) {
+            StoreRelease(&(*it)->mState, MemoryPool::kDetached);
             it = mDetaching.erase(it);
         } else {
             ++it;
@@ -538,7 +532,7 @@ s32 AudioEngine::AttachPools(s32 max) {
     for (MemoryPool **it = batch.mPools, **end = it + batch.mCount; it != end; it++) {
         if (MemoryPool* pool = *it) {
             nn::audio::RequestAttachMemoryPool(&pool->mPool);
-            __atomic_store_n(&pool->mState, 2, __ATOMIC_RELEASE);
+            StoreRelease(&pool->mState, MemoryPool::kAttaching);
             mAttaching.PushBack(pool);
         }
     }
@@ -558,7 +552,7 @@ void AudioEngine::DetachPools(s32 max) {
     for (MemoryPool **it = batch.mPools, **end = it + batch.mCount; it != end; it++) {
         MemoryPool* pool = *it;
         nn::audio::RequestDetachMemoryPool(&pool->mPool);
-        __atomic_store_n(&pool->mState, 4, __ATOMIC_RELEASE);
+        StoreRelease(&pool->mState, MemoryPool::kDetaching);
         mDetaching.PushBack(pool);
     }
 }

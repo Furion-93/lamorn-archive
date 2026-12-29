@@ -1,11 +1,13 @@
 // Tells a listener about an object, with whether its first active slot differs from the default one
 // (work3). Names are guesses.
+#include "game/ComponentState.h"
 #include "types.h"
 #include "util/Opaque.h"
 
 struct Slot {
     u8 unk00[0x14];
-    u8 mFlags;  // 0x14, bit 6 = active
+    enum Flags : u8 { kActive = 1 << 6 };
+    u8 mFlags;  // 0x14
     u8 unk15[3];
 };
 
@@ -17,7 +19,7 @@ struct Listener {
 
 struct Object {
     u8 unk00[0x1C];
-    u8 mKind;  // 0x1C
+    u8 mFlags;  // 0x1C
     u8 unk1D[0x40 - 0x1D];
     u8 mData[8];                  // 0x40
     Listener* mListener;    // 0x48
@@ -36,16 +38,16 @@ void NotifySlot(Object* o) __asm__("_Z16NotifySlotACEE5CP9ObjACEE5C");  // 0x710
     u8* data = Opaque(o->mData);
     Slot* def = Opaque(&o->mDefault);
     Slot* s;
-    if (o->mSlots[0].mFlags & 0x40)
+    if (o->mSlots[0].mFlags & Slot::kActive)
         s = &o->mSlots[0];  // count 5
-    else if (o->mSlots[1].mFlags & 0x40)  // count 1
+    else if (o->mSlots[1].mFlags & Slot::kActive)  // count 1
         s = Opaque(&o->mSlots[1]);  // count 100000
-    else if (o->mSlots[2].mFlags & 0x40)  // count 20
+    else if (o->mSlots[2].mFlags & Slot::kActive)  // count 20
         s = &o->mSlots[2];  // count 100
     else  // count 1
-        s = (o->mSlots[3].mFlags & 0x40) ? &o->mSlots[3] : def;  // count 1
+        s = (o->mSlots[3].mFlags & Slot::kActive) ? &o->mSlots[3] : def;  // count 1
     bool changed;
-    if ((o->mKind & 0xF8) == 0xD8)  // count 5
+    if (IsActiveState(o->mFlags))  // count 5
         changed = *(u8*)def != 0 && s != def;  // count 10000
     else  // count 100000
         changed = false;  // count 5

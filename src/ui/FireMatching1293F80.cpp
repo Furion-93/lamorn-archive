@@ -1,15 +1,10 @@
 // While the component is active: fires its connections of two states that are meant for one of the two references in
 // the message, without a reference to an entity in the sender. FireMatchingCEE484.cpp has the same code.
 // Names are guesses.
+#include "game/ComponentState.h"
 #include "ui/FilteredConnections.h"
+#include "ui/TwoReferences.h"
 #include "util/KeyedSharedPtr.h"
-
-struct TwoReferences {
-    u8 _00[0x84];
-    u32 mSecondReference;  // 0x84
-    u8 _88[4];
-    u32 mFirstReference;  // 0x8C
-};
 
 void FireForReferences(
     CEntityComponent* self, StateContext* ctx, void* unused, void* unused2,
@@ -20,7 +15,7 @@ void FireForReferences(
 // 0x7101293F80
 void FireForReferences(CEntityComponent* self, StateContext* ctx, void* unused, void* unused2,
                        TwoReferences* msg) {  // hot
-    if ((self->mFlags & 0xF8) != 0xD8)
+    if (!IsActiveState(self->mFlags))
         return;
     {
         FilteredConnectionQuery query;

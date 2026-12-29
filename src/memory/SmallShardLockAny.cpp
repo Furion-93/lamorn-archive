@@ -1,5 +1,6 @@
 // LockEmptiestShard: lock the list with the fewest entries, yielding after every `tries` rounds.
 #include "memory/SmallAllocator.h"
+#include "util/Atomic.h"
 
 s32 LockEmptiestShard(s32 count, s32* order, s32* counts, s32* locks, s32 tries);  // 0x7100B7A240
 
@@ -17,7 +18,7 @@ s32 LockEmptiestShard(s32 count, s32* order, s32* counts, s32* locks, s32 tries)
                 order[j] = i;
             }
             for (s32 k = 0; k < count; k++) {
-                if (__atomic_exchange_n(&locks[order[k]], 1, __ATOMIC_SEQ_CST) == 0)
+                if (ExchangeValue(&locks[order[k]], 1) == 0)
                     return order[k];
             }
         } while (--left > 0);

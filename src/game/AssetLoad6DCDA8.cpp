@@ -1,9 +1,6 @@
 // Loads an asset unless the request names none, and gets the pointer to its data. Names are guesses.
 #include "res/AssetRequest.h"
-
-inline void* operator new(size_t, void* where) noexcept {
-    return where;
-}
+#include "util/PlacementNew.h"
 
 OptionalLoadedAsset LoadIfNamed(AssetLoader* loader, const AssetRequest& request)
     __asm__("_Z15LoadAsset6DCDA8P17AssetLoader6DCDA8PK16AssetEntry6DCDA8");  // 0x71006DCDA8

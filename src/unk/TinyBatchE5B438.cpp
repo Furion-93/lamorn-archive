@@ -2,8 +2,8 @@
 #include "types.h"
 
 // --- 0x7100E5B438, 0x7100FB9460: constructors {vtable, 0, 0, 0} (as Obj9A94E8 in TinyBatch9A94E8.cpp)
-extern u8 vt_71017B4108[] __asm__("vt_71017B4108");
-extern u8 vt_71017D2468[] __asm__("vt_71017D2468");
+extern u8 kVtableA[] __asm__("vt_71017B4108");
+extern u8 kVtableB[] __asm__("vt_71017D2468");
 
 struct ObjE5B438 {
     void* mVtable;  // 0x00
@@ -16,7 +16,7 @@ struct ObjE5B438 {
 
 // 0x7100E5B438
 ObjE5B438::ObjE5B438() {
-    mVtable = vt_71017B4108;
+    mVtable = kVtableA;
     mA = 0;
     mB = 0;
     mC = 0;
@@ -33,14 +33,14 @@ struct ObjFB9460 {
 
 // 0x7100FB9460
 ObjFB9460::ObjFB9460() {
-    mVtable = vt_71017D2468;
+    mVtable = kVtableB;
     mA = 0;
     mB = 0;
     mC = 0;
 }
 
 // --- 0x7100F3C398: constructor {vtable, 0.0, 1.0, 0}
-extern u8 vt_71017C5528[] __asm__("vt_71017C5528");
+extern u8 kUnitScaleVtable[] __asm__("vt_71017C5528");
 
 struct ObjF3C398 {
     void* mVtable;  // 0x00
@@ -53,7 +53,7 @@ struct ObjF3C398 {
 
 // 0x7100F3C398
 ObjF3C398::ObjF3C398() {
-    mVtable = vt_71017C5528;
+    mVtable = kUnitScaleVtable;
     mA = 0.0f;
     mB = 1.0f;
     mC = 0;

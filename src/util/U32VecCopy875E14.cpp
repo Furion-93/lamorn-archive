@@ -21,7 +21,7 @@ U32Vec875E14::U32Vec875E14(const U32Vec875E14& o) {  // hot
             return;
     u32* data;
     if (cap)
-        data = (u32*)operator new[](cap * sizeof(u32), "NA(0)", nullptr);
+        data = (u32*)HeapAllocArray(cap * sizeof(u32));
     else
         data = nullptr;  // cold
     mData = data;

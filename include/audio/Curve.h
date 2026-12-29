@@ -3,16 +3,13 @@
 // curves of a voice. Names are guesses.
 #include <arm_neon.h>
 
+#include "math/CurveValue.h"
+#include "math/MinMax.h"
+#include "math/Near.h"
 #include "types.h"
+#include "util/FastMath.h"
 
-// 1 / x through the NEON estimate (frecpe + two Newton steps)
-static inline f32 CurveRecip(f32 x) {
-    float32x2_t v = vset_lane_f32(x, vdup_n_f32(1.0f), 0);
-    float32x2_t e = vrecpe_f32(v);
-    e = vmul_f32(e, vrecps_f32(e, v));
-    e = vmul_f32(e, vrecps_f32(e, v));
-    return vget_lane_f32(e, 0);
-}
+static inline f32 CurveRecip(f32 x) { return FastRecip(x); }
 
 // the evaluation state of a curve: the last segment found (0x1C bytes)
 struct CurveCache {
@@ -28,15 +25,29 @@ static_assert(sizeof(CurveCache) == 0x1C);
 
 // a keyed curve (0x30 bytes); the value is clamped or wrapped into [mMin, mMax] by mOutMode
 struct SoundCurve {
+    // what a value outside of a range does, of mOutMode
+    enum RangeMode : s8 {
+        kClamp = 1,
+        kWrap = 2,
+    };
+    // the values in front of the first key and behind the last one
+    enum OutsideMode : u8 {
+        kConstant = 0,
+        kLinear = 1,  // on along the tangent
+        kRepeat = 2,
+        kRepeatWithOffset = 3,  // each time on from where the last one has ended
+        kOscillate = 4,         // every other time backwards
+    };
+
     u8 unk00[0x10];
     u32 mCount;     // 0x10, number of keys
     u8 unk14[4];
     void* mKeys;    // 0x18, 0x1C bytes each
     f32 mMin;       // 0x20
     f32 mMax;       // 0x24
-    u8 mPreMode;    // 0x28
-    u8 mPostMode;   // 0x29
-    s8 mOutMode;    // 0x2A: 1 clamp to [mMin, mMax], 2 wrap into it
+    u8 mPreMode;    // 0x28, OutsideMode
+    u8 mPostMode;   // 0x29, OutsideMode
+    s8 mOutMode;    // 0x2A, RangeMode
     u8 unk2B[5];
 
     // the value at x, clamped or wrapped by mOutMode
@@ -46,11 +57,22 @@ static_assert(sizeof(SoundCurve) == 0x30);
 
 // a key of a SoundCurve (0x1C bytes)
 struct CurveKey {
+    static constexpr u8 kTangentsOutdated = 1;  // of mFlags: they have to be computed
+
+    // how a tangent is found
+    enum TangentMode : u8 {
+        kToNeighbor = 0,  // straight to the key next to it
+        kFlat = 1,
+        kSmooth = 2,
+        kUnit = 3,        // (1, 0); of mType: holds the value up to the next key
+        kAutoSmooth = 4,  // kFlat when a neighbor is about level, else kSmooth
+    };
+
     f32 x;           // 0x00
     f32 y;           // 0x04
-    u8 mInMode;      // 0x08: 0 linear, 1 flat, 2 smooth, 3 unit, 4 smooth unless a neighbor is level
-    u8 mType;        // 0x09, the out mode (same values); 3 = step (hold the value up to the next key)
-    u8 mFlags;       // 0x0A: 1 = the tangents need an update
+    u8 mInMode;      // 0x08, TangentMode
+    u8 mType;        // 0x09, TangentMode of mOut
+    u8 mFlags;       // 0x0A
     u8 unk0B;
     f32 mIn[2];      // 0x0C, tangent towards the previous key (dx, dy)
     f32 mOut[2];     // 0x14, tangent towards the next key
@@ -58,31 +80,28 @@ struct CurveKey {
 static_assert(sizeof(CurveKey) == 0x1C);
 void ComputeTangents(CurveKey* key, const CurveKey* prev, const CurveKey* next);  // 0x71000195CC
 
-f32 EvaluateCurveRaw(const void* curve, f32 x, const void* cache);  // 0x7100018C20
-
-// a switch on the s8 mode (ldrsb), case 2 first (compares 1 first)
+// a switch on the s8 mode (ldrsb), kWrap first (compares 1 first)
 inline f32 SoundCurve::Evaluate(f32 x, CurveCache* cache) const {
     f32 y = EvaluateCurveRaw(this, x, cache);
     switch (mOutMode) {
-    case 2: {
+    case kWrap: {
         f32 lo = mMin;  // warm
         f32 hi = mMax;  // warm
         f32 length = hi - lo;  // warm
         if (!(length > 0.0f)) {  // warm
             y = lo;  // cold
-        } else if (y > hi + 1.1920929e-07f) {  // warm
+        } else if (y > hi + kFloatEpsilon) {  // warm
             y = y - length * (f32)((s32)((y - hi) / length) + 1);  // cold
-        } else if (y < lo + -1.1920929e-07f) {  // warm
+        } else if (y < lo + -kFloatEpsilon) {  // warm
             s32 n = (s32)((y - lo) / length);  // warm
             y = y + length * (f32)(s32)((n < 0 ? 0u - n : (u32)n) + 1);  // warm
         }
         break;
     }
-    case 1: {
+    case kClamp: {
         f32 lo = mMin;  // warm
         f32 hi = mMax;  // warm
-        y = lo - y >= 0.0f ? lo : y;  // warm
-        y = y - hi >= 0.0f ? hi : y;  // warm
+        y = Clamp(y, lo, hi);  // warm
         break;
     }
     }

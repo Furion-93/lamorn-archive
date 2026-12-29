@@ -1,10 +1,7 @@
 // 32 slots of 0x220 bytes, each starting with a shared pointer. Member at +0x3040 of the object that
 // 0x7100A20354 constructs and 0x7100D57900 destroys. Names are guesses.
+#include "util/PlacementNew.h"
 #include "util/SharedPtr.h"
-
-inline void* operator new(size_t, void* ptr) noexcept {
-    return ptr;
-}
 
 struct SharedPtrSlot {
     SharedPtrSlot() : unk1C(0) {}

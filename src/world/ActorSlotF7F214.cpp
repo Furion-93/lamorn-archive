@@ -8,9 +8,16 @@
 // attachment (+0xD0). Names are guesses.
 #include "audio/AudioVec.h"
 #include "game/ComponentTypes.h"
+#include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
+#include "math/VectorMath.h"
 #include "physics/Physics.h"
+#include "util/OptF32.h"
 #include "util/Product.h"
+#include "util/VirtualSlots.h"
+#include "world/ActorSlot.h"
+
+static constexpr u32 kNone = 0xFFFFFFFF;  // no key, no record
 
 extern const f32 kRemoveDelay __asm__("g_71013BE780");
 extern const f32 kCooldownCap __asm__("g_71013BEC88");
@@ -22,13 +29,7 @@ extern const f32 kAnchorRange2 __asm__("g_71013BEBF0");
 extern const u32 kSkipMaskA __asm__("g_7101827618");
 extern const u32 kSkipMaskB __asm__("g_7101827610");
 
-struct Action {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
+struct Action : VirtualSlots<6> {
     virtual void Reset(EntityWorld* world);  // +0x30
     virtual void Unk38();
     virtual void Unk40();
@@ -47,10 +48,6 @@ struct Action {
     virtual void UnkA8();
     virtual bool IsBusy();  // +0xB0
 };
-struct ActionSlot {
-    Action* mAction;
-    u64 mUnk08;
-};
 
 using phys::Vec3;
 
@@ -67,12 +64,6 @@ struct Config {
     u8 mPushOut;  // 0x12E
 };
 
-struct SlotWorld11F7A8;
-struct SlotEntity11F7A8;
-struct SlotUser {
-    bool IsItemUsable(SlotWorld11F7A8* world, SlotEntity11F7A8* entity)
-        __asm__("_ZN14SlotUser11F7A812IsItemUsableEP15SlotWorld11F7A8P16SlotEntity11F7A8");
-};
 struct Actor11F8E0;
 bool AtLimit(Actor11F8E0* actor, EntityWorld* world)
     __asm__("_Z13AtLimit11F8E0P11Actor11F8E0P11EntityWorld");
@@ -220,24 +211,14 @@ struct CooldownSrc {
 struct Attachment;
 struct World216650;
 struct Mtx;
-struct OptF32 {
-    f32 value;
-    bool has;
-};
 void SetAttachTransform(Attachment* self, World216650* world, const Mtx* src, u32 mode, u32 addOffset,
                         OptF32 param)
     // 0x7100216650
     __asm__("_Z24SetAttachTransform216650P16Attachment216650P11World216650PK9Mtx216650jj13OptF32_216650");
 void Restart(Actor* self, EntityWorld* world, u64 mode) __asm__("Fn_71002BF228");
-u64 Leave(Actor* self, EntityWorld* world, u64 mode, u64 a3, u32* id, f32 dt) __asm__("Fn_710050EB38");
+u64 Leave(Actor* self, EntityWorld* world, u64 mode, u64 index, u32* id, f32 dt) __asm__("Fn_710050EB38");
 f32 ListenerRange(SlotUser* self, EntityWorld* world, EntityBase* user, const Vec3* pos,
                   f32 dt) __asm__("fn_71002BA11C");
-
-static inline EntityBase* EntityAt(EntityWorld* world, u32 handle) {
-    EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
-    e->GetTypeId();
-    return e;
-}
 
 struct EntriesTarget {
     u8 _00[0xA8];
@@ -251,7 +232,6 @@ struct SharedTables {
     u8 _00[0x8];
     GameTables* mTables;  // 0x08
 };
-
 
 static inline f32 DistanceSq(const Vec3& a, const Vec3& b) {
     f32 dx = a.x - b.x;
@@ -267,7 +247,7 @@ static inline bool IsAtLimit(Actor* self, EntityWorld* world) { return AtLimit((
         return false;
     if (self->mHeld || (self->mLocked && self->mLock == 1))
         return false;
-    EntityBase* target = EntityAt(world, self->mTargetHandle);
+    EntityBase* target = GetEntityAt(world, self->mTargetHandle);
     return !self->mSlotUser.IsItemUsable((SlotWorld11F7A8*)world, (SlotEntity11F7A8*)target) && !self->mPaused &&
            !self->Cur()->IsBusy();
 }
@@ -298,10 +278,10 @@ static inline Record* FindRecord(RecordSet* set, u32 id) {
         if (required->IsMissing(list->mFlags, list->mIds))
             return false;
     }
-    if (entry->mKey == 0xFFFFFFFF)
+    if (entry->mKey == kNone)
         return true;
     u32 id = entry->mRecord;
-    if (id == 0xFFFFFFFF)
+    if (id == kNone)
         return false;
     RecordSet* set = FindRecordSet((Registry*)world->mRooms, id);
     Record* record = set ? FindRecord(set, id) : nullptr;
@@ -399,9 +379,7 @@ static inline bool IsSteep(const phys::Contact* contact) {
             continue;
         if (!IsSteep(contact))
             continue;
-        sum->x += contact->mNormal.x;
-        sum->y += contact->mNormal.y;
-        sum->z += contact->mNormal.z;
+        *sum += contact->mNormal;
         found = true;
     }
     return found;
@@ -414,7 +392,7 @@ static inline bool IsSteep(const phys::Contact* contact) {
     phys::Vec3 to = {Product(normal.x, kPushStep) + pos.x, Product(normal.y, kPushStep) + pos.y,
                      Product(normal.z, kPushStep) + pos.z};
     phys::Matrix pose = phys::ToMatrix(motion.mRot, to);
-    Attachment* attachment = (Attachment*)EntityAt(world, self->mAttachHandle);
+    Attachment* attachment = (Attachment*)GetEntityAt(world, self->mAttachHandle);
     SetAttachTransform(attachment, (World216650*)world, (const Mtx*)&pose, 1, 1, OptF32{});
 }
 
@@ -456,7 +434,7 @@ void UpdateSlot(Actor* self, EntityWorld* world, f32 dt) {
         UpdateRemoval(self, world);
 
     if (!(self->mHoldCooldown && self->mState == 1) && self->mActionTime < kCooldownCap) {
-        CooldownSrc* source = (CooldownSrc*)EntityAt(world, self->mCooldownHandle);
+        CooldownSrc* source = (CooldownSrc*)GetEntityAt(world, self->mCooldownHandle);
         self->mCooldown += (*source->mRate)->mRate * dt;
     }
     self->mActionTime += dt;

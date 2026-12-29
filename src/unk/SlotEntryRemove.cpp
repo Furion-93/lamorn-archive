@@ -1,8 +1,9 @@
 // Removing an entry from a slot's three parallel arrays (swap with the last). The slot table is an
 // array of 0x50-byte records. Names are guesses.
 #include "types.h"
+#include "util/CString.h"
 
-extern "C" void* memcpy(void* dst, const void* src, size_t n);
+static constexpr u32 kSlotMask = 0xFFFF;
 
 struct EntryA {
     u64 w[3];
@@ -24,7 +25,7 @@ static_assert(sizeof(EntrySlot) == 0x50);
 void RemoveSlotEntry(EntrySlot* slots, s32 id, u64 slot);  // 0x71001DD118
 
 void RemoveSlotEntry(EntrySlot* slots, s32 id, u64 slot) {
-    EntrySlot* s = &slots[slot & 0xFFFF];
+    EntrySlot* s = &slots[slot & kSlotMask];
     s32* it = s->mIds;
     s32* end = s->mIds + s->mIdCount;
     while (it != end && *it != id)
@@ -35,14 +36,14 @@ void RemoveSlotEntry(EntrySlot* slots, s32 id, u64 slot) {
     if (it + 1 != end)
         *it = s->mIds[s->mIdCount - 1];
     s->mIdCount--;
-    s = &slots[slot & 0xFFFF];
+    s = &slots[slot & kSlotMask];
     if (idx != s->mACount) {
         EntryA* a = &s->mA[idx];
         if (a + 1 != s->mA + s->mACount)
             *a = s->mA[s->mACount - 1];
         s->mACount--;
     }
-    s = &slots[slot & 0xFFFF];
+    s = &slots[slot & kSlotMask];
     if (idx != s->mBCount) {
         EntryB* b = &s->mB[idx];
         if (b + 1 != s->mB + s->mBCount)

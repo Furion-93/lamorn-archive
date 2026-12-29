@@ -1,19 +1,18 @@
 // Reserve of a {count, capacity, data} vector of {key, object} references: moved into the new buffer
 // (the old items keep an empty reference to gEmptyKeyedObject), the old ones released and their
 // buffer freed. Three identical copies (D). Names are guesses.
+#include "util/Atomic.h"
 #include "util/HeapArray.h"
 #include "util/RefCounted.h"
 #include "memory/Alloc.h"
 #include "util/RefPairs.h"
-
-void Free(void* ptr);  // 0x7100002A38
 
 void ReserveKeyedRefs(HeapArray<KeyedRef>* v, u64 count) __asm__("Fn_710044BB78");
 // 0x710044BB78
 void ReserveKeyedRefs(HeapArray<KeyedRef>* v, u64 count) {  // hot
     if ((u64)v->mCapacity >= count)
         return;
-    KeyedRef* data = (KeyedRef*)operator new[](count * sizeof(KeyedRef), "NA(0)", nullptr);
+    KeyedRef* data = (KeyedRef*)HeapAllocArray(count * sizeof(KeyedRef));
     KeyedRef* old = v->mData;
     if (v->mCount != 0) {
         KeyedRef* d = data;  // warm 300
@@ -29,7 +28,7 @@ void ReserveKeyedRefs(HeapArray<KeyedRef>* v, u64 count) {  // hot
         if (v->mCount != 0) {  // warm 300
 #pragma nounroll
             for (KeyedRef *it = old, *end = old + v->mCount; it != end; ++it)  // warm 300
-                if (__atomic_sub_fetch(&it->mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // count 3000
+                if (DropCount(&it->mRef->mRefCount) <= 0)  // count 3000
                     it->mRef->Destroy();  // count 3000
             old = v->mData;  // warm 300
         }
@@ -46,7 +45,7 @@ void ReserveKeyedRefs70664C(HeapArray<KeyedRef>* v, u64 count) __asm__("Fn_71007
 void ReserveKeyedRefs70664C(HeapArray<KeyedRef>* v, u64 count) {  // hot
     if ((u64)v->mCapacity >= count)
         return;
-    KeyedRef* data = (KeyedRef*)operator new[](count * sizeof(KeyedRef), "NA(0)", nullptr);
+    KeyedRef* data = (KeyedRef*)HeapAllocArray(count * sizeof(KeyedRef));
     KeyedRef* old = v->mData;
     if (v->mCount != 0) {
         KeyedRef* d = data;  // warm 300
@@ -62,7 +61,7 @@ void ReserveKeyedRefs70664C(HeapArray<KeyedRef>* v, u64 count) {  // hot
         if (v->mCount != 0) {  // warm 300
 #pragma nounroll
             for (KeyedRef *it = old, *end = old + v->mCount; it != end; ++it)  // warm 300
-                if (__atomic_sub_fetch(&it->mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // count 3000
+                if (DropCount(&it->mRef->mRefCount) <= 0)  // count 3000
                     it->mRef->Destroy();  // cold
             old = v->mData;  // warm 300
         }
@@ -78,7 +77,7 @@ void ReserveKeyedRefsDAE364(HeapArray<KeyedRef>* v, u64 count) __asm__("Fn_7100D
 void ReserveKeyedRefsDAE364(HeapArray<KeyedRef>* v, u64 count) {  // hot
     if ((u64)v->mCapacity >= count)
         return;
-    KeyedRef* data = (KeyedRef*)operator new[](count * sizeof(KeyedRef), "NA(0)", nullptr);
+    KeyedRef* data = (KeyedRef*)HeapAllocArray(count * sizeof(KeyedRef));
     KeyedRef* old = v->mData;
     if (v->mCount != 0) {
         KeyedRef* d = data;
@@ -94,7 +93,7 @@ void ReserveKeyedRefsDAE364(HeapArray<KeyedRef>* v, u64 count) {  // hot
         if (v->mCount != 0) {
 #pragma nounroll
             for (KeyedRef *it = old, *end = old + v->mCount; it != end; ++it)
-                if (__atomic_sub_fetch(&it->mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+                if (DropCount(&it->mRef->mRefCount) <= 0)
                     it->mRef->Destroy();
             old = v->mData;
         }

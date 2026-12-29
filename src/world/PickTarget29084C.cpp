@@ -5,10 +5,11 @@
 // accept the enemy, else the choice is given up. Names are guesses, except those of the script functions.
 #include "ai/AiEntity.h"
 #include "game/ComponentTypes.h"
+#include "math/Numbers.h"
 #include "math/Types.h"
+#include "util/CString.h"
 #include "util/DefaultId20.h"
-
-extern "C" void* memcpy(void* dst, const void* src, size_t n);
+#include "util/Random.h"
 
 struct Interaction;
 bool ResolveTarget(Interaction* self, EntityWorld* world, s32 index, Matrix34* out) __asm__(
@@ -79,7 +80,7 @@ static inline Matrix34* MatrixOf(EntityBase* e) { return (Matrix34*)EntityOf(e)-
 // 0x710029084C
 void ContextInteraction::SearchForInteraction(EntityWorld* world, u32 arg) {  // hot
     ContextInteraction* self = this;
-    self->mInteraction = 0xFFFFFFFF;
+    self->mInteraction = kNullHandle;
     if (!self->mIsOn || self->mIsLinkedOnly)
         return;
     s32 index = self->mCandidate;
@@ -113,7 +114,7 @@ void ContextInteraction::SearchForInteraction(EntityWorld* world, u32 arg) {  //
         if (self->mProps->mPicksNearest) {
             const f32* pos = &self->mEntity->mTransform->mPos.x;           // cold
             f32 x = pos[0], y = pos[1], z = pos[2];                        // cold
-            f32 nearest = 3.40282347e+38f;                                 // cold
+            f32 nearest = kMaxFloat;                                 // cold
             for (s64 i = 0; i < self->mCount; ++i) {                       // cold
                 Candidate* c = &self->mCandidates[i];                      // cold
                 EntityBase* e = FindInteraction(world, c->mHandle);        // cold
@@ -134,7 +135,7 @@ void ContextInteraction::SearchForInteraction(EntityWorld* world, u32 arg) {  //
             count = self->mCount;  // cold
         }
         if (index == -1) {
-            *seed = *seed * 1103515245 + 12345;
+            *seed = StepRandom(*seed);
             index = (s32)(*seed >> 16) % count;
         }
     }

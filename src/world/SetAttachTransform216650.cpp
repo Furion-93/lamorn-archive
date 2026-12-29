@@ -4,15 +4,16 @@
 // member-function delegates) when it changed at all, and keeps a copy at +0x188. Callers: 79.
 // Names are guesses.
 #include "game/ComponentTypes.h"
+#include "game/EntityHandle.h"
 #include "game/EntityWorld.h"
+#include "math/Near.h"
 #include "ui/CharacterRenderer.h"
 #include "util/Bytes.h"
-
+#include "util/OptF32.h"
 
 struct Mtx {
     f32 m[12];  // rows of 4, the translation in m[3], m[7], m[11]
 };
-
 
 struct AttachProps {
     u8 _00[0xC];
@@ -39,14 +40,15 @@ struct Slot {
     u64 _08;
 };
 
+// a phys::Body (physics/Physics.h); the fields are those of its first MotionState
 struct Entity {
     u32 mId;         // 0x000
     u8 _004[0x168 - 0x004];
-    void* mOffsetSource;  // 0x168
+    void* mShape;  // 0x168
     u8 _170[0x198 - 0x170];
-    u64 mOffsetArg2;  // 0x198
+    u64 mCollidesWith;  // 0x198
     u8 _1A0[0x1A8 - 0x1A0];
-    u64 mOffsetArg1;  // 0x1A8
+    u64 mBodyGroups;  // 0x1A8
 };
 
 struct EntitySlot {
@@ -65,7 +67,7 @@ struct Offset {
 };
 
 void ApplyTransform(Entity* e, Mtx* m, u32 mode) __asm__("Fn_7100092874");
-Offset QueryOffset(RecordSlots* table, u32* id, void* source, Mtx* m, u64 a1, u64 a2,
+Offset QueryOffset(RecordSlots* table, u32* id, void* shape, Mtx* m, u64 bodyGroups, u64 collidesWith,
                    f32 param) __asm__("Fn_7100463970");
 
 struct Placed {
@@ -105,11 +107,6 @@ struct Attachment {
     Mtx mLast;      // 0x188
 };
 
-struct OptF32 {
-    f32 value;
-    bool has;
-};
-
 static inline Attached* Live(EntityWorld* world, u32 handle) {
     if (handle == kNullHandle)
         return nullptr;
@@ -117,10 +114,6 @@ static inline Attached* Live(EntityWorld* world, u32 handle) {
     if (!o || o->mId != handle || !IsAlive(o))
         return nullptr;
     return o;
-}
-
-[[gnu::always_inline]] static inline bool Near(f32 a, f32 b, f32 eps) {
-    return __builtin_fabsf(a - b) < eps;
 }
 
 void SetAttachTransform(Attachment* self, EntityWorld* world, const Mtx* src, u32 mode,
@@ -140,7 +133,7 @@ void SetAttachTransform(Attachment* self, EntityWorld* world, const Mtx* src, u3
     u32 h = a->mEntity;
     if (h == kNullHandle)
         return;
-    Entity* e = table->mSlots[h & 0x7FF].mEntity;
+    Entity* e = table->mSlots[BodySlotOf(h)].mEntity;
     if (!e || e->mId != h)
         return;
 
@@ -160,10 +153,10 @@ void SetAttachTransform(Attachment* self, EntityWorld* world, const Mtx* src, u3
                 table = (RecordSlots*)world->GetPhysics();
             }
         }
-        if (e->mOffsetSource) {
+        if (e->mShape) {
             u32 id = e->mId;
-            Offset o = QueryOffset(table, &id, e->mOffsetSource, (Mtx*)src, e->mOffsetArg1,
-                                   e->mOffsetArg2, p);
+            Offset o = QueryOffset(table, &id, e->mShape, (Mtx*)src, e->mBodyGroups,
+                                   e->mCollidesWith, p);
             if (o.valid) {
                 m.m[3] = o.x + m.m[3];
                 m.m[7] = o.y + m.m[7];
@@ -180,8 +173,8 @@ void SetAttachTransform(Attachment* self, EntityWorld* world, const Mtx* src, u3
                 if (AnimatedCharacter* character = instance->mCharacter) {
                     auto* place = (AnimatedCharacter::PlacementRef*)character->GetPose()->GetPlacementRef();
                     if (const f32* pos = (const f32*)place->mPlacement) {
-                        if (!(Near(m.m[3], pos[0xF], 1.0f / 256) && Near(m.m[7], pos[0x10], 1.0f / 256) &&
-                              Near(m.m[11], pos[0x11], 1.0f / 256))) {
+                        if (!(IsNear(m.m[3], pos[0xF], 1.0f / 256) && IsNear(m.m[7], pos[0x10], 1.0f / 256) &&
+                              IsNear(m.m[11], pos[0x11], 1.0f / 256))) {
                             for (AnimatedCharacter::PoseListener* l = place->mListeners; l; l = l->mNext)
                                 l->OnPlaced(&m);
                         }
@@ -195,7 +188,7 @@ void SetAttachTransform(Attachment* self, EntityWorld* world, const Mtx* src, u3
     Placed* placed = owner->mPlaced;
     bool same = true;
     for (int i = 0; i < 12; ++i) {
-        if (!Near(m.m[i], placed->mMatrix.m[i], __FLT_EPSILON__)) {
+        if (!IsNear(m.m[i], placed->mMatrix.m[i], kFloatEpsilon)) {
             same = false;
             break;
         }

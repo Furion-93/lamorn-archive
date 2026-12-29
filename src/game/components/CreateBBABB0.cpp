@@ -1,4 +1,4 @@
-// A component of type 9ee5541d: something that runs for a time from its properties. Names are guesses.
+// A component of type 0x9EE5541D: something that runs for a time from its properties. Names are guesses.
 #include "game/ComponentParts.h"
 
 extern const u8 kComponent9EE5541DVtable[] __asm__("g_71017D67F8");  // 0x71017D67F8

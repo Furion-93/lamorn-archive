@@ -2,6 +2,7 @@
 // (+8), or an empty one (null object, gNullResource). Every entry is copied while it is tested, as
 // a by-value loop variable would. Names are guesses.
 // Status M (equiv EQUAL): the original keeps the id in x19 across the cold Destroy call.
+#include "util/Atomic.h"
 #include "util/RefCounted.h"
 
 extern ENGINE_API RefCounted gNullBlock __asm__("g_7101825338");  // gNullResource, addressed directly
@@ -18,7 +19,7 @@ struct Handle {
     Handle() : mObj(nullptr), mRef(&gNullBlock) { mRef->AddRef(); }  // inline-cold
     Handle(const Handle& o) : mObj(o.mObj), mRef(o.mRef) { mRef->AddRef(); }
     ~Handle() {
-        if (__atomic_sub_fetch(&mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&mRef->mRefCount) <= 0)
             mRef->Destroy();  // inline-cold
     }
 };

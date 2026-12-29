@@ -13,7 +13,7 @@ struct ObjectInfo {
 };
 struct ObjB194B0;
 
-u64 InitB194B0(ObjB194B0* self, u64 a1);  // 0x7100B194B0
+u64 Init(ObjB194B0* self, u64 unk) __asm__("_Z10InitB194B0P9ObjB194B0m");  // 0x7100B194B0
 void PushVec3(ObjB194B0* array, const Vec3* v) __asm__("Fn_710069F8F8");
 
 void CollectPositions(EntityWorld* world, s32 count, const u32* handles, ObjB194B0* out)
@@ -26,7 +26,7 @@ void CollectPositions(EntityWorld* world, s32 count, const u32* handles, ObjB194
             EntityBase* obj = world->mEntries[SlotOf(handle)].mEntity;
             if (obj && obj->mHandle == handle && IsAlive(obj)) {
                 if (ObjectInfo* info = (ObjectInfo*)obj->mParams) {
-                    InitB194B0(out, 1);
+                    Init(out, 1);
                     PushVec3(out, &info->mTransform->mPosition);
                 }
             }

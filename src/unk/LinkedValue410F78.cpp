@@ -1,6 +1,8 @@
 // Pushes a scaled value from the owner's current component into a linked entity's observable value
 // (an optional float whose change is reported to member-function delegates). Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "util/VirtualSlots.h"
 
 class ValueListener;
 
@@ -37,20 +39,8 @@ struct ScaleParams {
     u8 mHasExtra;    // 0x75
 };
 
-class ValueComponent {
+class ValueComponent : public VirtualSlots<12> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
     virtual f32 GetValue(EntityWorld* world);  // 0x60
     virtual void Unk68();
     virtual void Unk70();
@@ -119,7 +109,7 @@ void LinkedValueOwner::UpdateLinkedValue(EntityWorld* world) {
     mUnk458 = false;
     if (!mLinked)
         return;  // hot
-    LinkedValueEntity* target = (LinkedValueEntity*)FindTypedEntityOnce(world, mTargetHandle, 0x2C9D30B);  // warm 10
+    LinkedValueEntity* target = (LinkedValueEntity*)FindTypedEntityOnce(world, mTargetHandle, kTypePhysics);  // warm 10
     f32 v = mComponents[mCurrent].mComponent->GetValue(world);  // warm 10
     ScaleParams* p = mComponents[mCurrent].mComponent->GetScaleParams();  // warm 10
     f32 extra = p->mExtra + 1.0f;  // warm 10

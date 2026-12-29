@@ -1,11 +1,10 @@
 // Reserve of an array of {shared pointer, u32} items: moved into the new buffer (the old pointers are
 // left on the shared null object and released), the old buffer goes to Free. Names are guesses.
+#include "util/Atomic.h"
 #include "util/HeapArray.h"
 #include "util/SharedPtr.h"
 #include "memory/Alloc.h"
 #include "util/Opaque.h"
-
-void Free(void* ptr);  // 0x7100002A38
 
 // the shared null object, addressed directly here
 
@@ -18,39 +17,40 @@ struct SharedItem {
 void ReserveSharedItems(HeapArray<SharedItem>* a, u64 count)
     __asm__("_Z24ReserveSharedItems624128P21SharedItemArray624128m");  // 0x7100624128
 
-// M: register allocation around the loops and the cold release differ
 // 0x7100624128
-void ReserveSharedItems(HeapArray<SharedItem>* a, u64 count) {  // hot 100000
-    if ((u64)a->mCapacity >= count)
+void ReserveSharedItems(HeapArray<SharedItem>* a, u64 count) {  // hot 1000
+    using T = SharedItem;
+    if ((u64)count <= (u64)(s64)a->mCapacity)
         return;
-    SharedItem* data = (SharedItem*)operator new[](count * sizeof(SharedItem), "NA(0)", nullptr);
-    SharedItem* old = a->mData;
-    if (a->mCount != 0) {
-        SharedItem* src = old;  // warm 10
-        SharedItem* end = old + a->mCount;  // warm 10
-        SharedItem* dst = data;  // warm 10
-#pragma nounroll
-        do {  // warm 10
-            dst->mPtr = src->mPtr;  // cold
-            dst->mOwner = src->mOwner;  // cold
-            src->mPtr = nullptr;  // cold
-            src->mOwner = &gNullResource;  // cold
-            src->mOwner->AddRef();  // cold
-            dst->mValue = src->mValue;  // cold
-            ++src;  // cold
-            ++dst;  // cold
-        } while (src != end);  // warm 10
-        old = a->mData;  // warm 10
-        if (a->mCount != 0) {  // warm 10
-#pragma nounroll
-            for (SharedItem *it = old, *e = old + a->mCount; it != e; ++it) {  // cold
-                if (__atomic_sub_fetch(&it->mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // cold
+    u64 bytes = (u64)count * sizeof(T);  // count 4000
+    T* data = (T*)HeapAllocArray(bytes);  // count 4000
+    T* old = a->mData;  // count 4000
+    if (a->mCount != 0) {  // count 4000
+        T* src = old;  // cold
+        T* dst = data;  // cold
+        T* end = src + a->mCount;  // cold
+#pragma clang loop unroll(disable)
+        for (; src != end; ++src, ++dst) {
+            dst->mPtr = src->mPtr;
+            dst->mOwner = src->mOwner;
+            src->mPtr = nullptr;
+            src->mOwner = &gNullResource;
+            src->mOwner->AddRef();
+            dst->mValue = src->mValue;
+        }
+        old = a->mData;  // cold
+        if (a->mCount != 0) {  // cold
+            T* it = old;
+            T* last = it + a->mCount;
+#pragma clang loop unroll(disable)
+            for (; it != last; ++it) {
+                if (DropCount(&it->mOwner->mRefCount) <= 0)
                     it->mOwner->Destroy();  // cold
             }
-            old = a->mData;  // cold
-        }
-    }
-    Free(old);
-    a->mData = data;
-    a->mCapacity = count;
+            old = a->mData;
+        }  // cold
+    }  // count 4000
+    Free(old);  // count 4000
+    a->mData = data;  // count 4000
+    a->mCapacity = count;  // count 4000
 }

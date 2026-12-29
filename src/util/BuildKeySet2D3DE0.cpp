@@ -10,17 +10,11 @@
 //     --max-insns 100000 --max-calls 1000
 //     --native 0x710029F3B0,0x71002D4A00,0x71002D4950,0x71002D4AB0,0x7100F894F0,0x7100F89590
 #include "types.h"
+#include "memory/Alloc.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
+#include "util/KeyLess.h"
 #include "util/NameFourCC.h"
-
-void Free(void* ptr);
-void* operator new[](size_t size, const char* tag, void* heap);
-
-struct KeyLess {
-    u8 mUnused;
-    bool operator()(u32 a, u32 b) const { return a < b; }
-};
 
 struct Zip {
     u32* key;
@@ -101,19 +95,19 @@ struct Source {
 
 extern const u32 kFixedKeys[165] __asm__("g_71013D0FB8");  // 0x71013D0FB8
 
-void BuildKeySet2D3DE0(KeySet* set, const Source* src) __asm__("fn_71002D3DE0");
+void BuildKeySet(KeySet* set, const Source* src) __asm__("fn_71002D3DE0");
 
 // Not matching: 0xADC vs 0x9C4 bytes (the short-name FourCC paths and the unique loop are laid out differently).
 // equiv INCONCLUSIVE, 90 % covered: only weak stack leftovers next to the zip iterators (the frame differs);
 // 15 of 24 mutations caught, the rest inconclusive for the same reason.
 // 0x71002D3DE0
-void BuildKeySet2D3DE0(KeySet* set, const Source* src) {
+void BuildKeySet(KeySet* set, const Source* src) {
     s64 total = (s64)src->mGroups[0].mCount + src->mGroups[1].mCount + src->mGroups[2].mCount +
                 src->mGroups[3].mCount + src->mGroups[4].mCount + src->mGroups[5].mCount +
                 2 * (s64)src->mGroups[6].mCount + 165;
     s64 nkeys = set->mKeys.mCount + total;
     if ((u64)nkeys > (u64)(s64)set->mKeys.mCapacity) {
-        u32* data = (u32*)operator new[](nkeys * 4, "NA(0)", nullptr);  // cold
+        u32* data = (u32*)HeapAllocArray(nkeys * 4);  // cold
         s64 count = set->mKeys.mCount;  // cold
         const u32* old = set->mKeys.mData;  // cold
         for (s64 i = 0; i < count; i++)  // cold
@@ -124,7 +118,7 @@ void BuildKeySet2D3DE0(KeySet* set, const Source* src) {
     }
     s64 nvalues = set->mValues.mCount + total;
     if ((u64)nvalues > (u64)(s64)set->mValues.mCapacity) {
-        u64* data = (u64*)operator new[](nvalues * 8, "NA(0)", nullptr);  // cold
+        u64* data = (u64*)HeapAllocArray(nvalues * 8);  // cold
         s64 count = set->mValues.mCount;  // cold
         u64* old = set->mValues.mData;  // cold
         for (s64 i = 0; i < count; i++)  // cold

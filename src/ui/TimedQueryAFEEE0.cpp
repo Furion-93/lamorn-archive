@@ -5,6 +5,7 @@
 #include "game/EntityWorld.h"
 #include "game/GameSession.h"
 #include "ui/Component.h"
+#include "util/VirtualSlots.h"
 
 extern const u32 kNoEntity __asm__("g_71013CE3C0");     // 0x71013CE3C0
 extern const f32 kSearchRange __asm__("g_71013BE780");  // 0x71013BE780
@@ -25,18 +26,11 @@ struct SharedObject {
     ~SharedObject() { mOwner->Release(); }
 };
 
-struct ObjectSource {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
-    virtual SharedObject Get(StateContext* ctx, void* self, void* a3, void* a4);  // +0x18
+struct ObjectSource : VirtualSlots<3> {
+    virtual SharedObject Get(StateContext* ctx, void* self, void*, void*);  // +0x18
 };
 
-struct ObjectFilter {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
-    virtual void V18();
+struct ObjectFilter : VirtualSlots<4> {
     virtual bool Accepts(StateContext* ctx, void* obj);  // +0x20
 };
 

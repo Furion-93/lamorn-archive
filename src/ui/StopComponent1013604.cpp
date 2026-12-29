@@ -4,6 +4,8 @@
 #include "util/EmptyText.h"
 #include "util/String.h"
 
+static constexpr u32 kStateStopped = 0x2EC3E092;
+
 class ValueListener {
 public:
     virtual void Unk00();
@@ -31,7 +33,7 @@ public:
 // 0x7101013604
 void NamedPlayer::Stop(StateContext* ctx) {  // hot
     if (mRunning && !mStopping)
-        SendState(0x2EC3E092, ctx);
+        SendState(kStateStopped, ctx);
     SetItem(this, ctx, nullptr, nullptr);
     {
         String name;

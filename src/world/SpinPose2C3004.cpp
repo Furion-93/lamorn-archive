@@ -13,24 +13,22 @@
 #include <arm_neon.h>
 
 #include "audio/AudioVec.h"
+#include "game/EntityHandle.h"
 #include "game/EntityWorld.h"
 #include "game/MatrixOwner.h"
+#include "math/CMath.h"
 #include "math/Directions.h"
+#include "math/Numbers.h"
+#include "math/QuatMath.h"
 #include "math/Transform.h"
 #include "math/Types.h"
+#include "math/Vec3d.h"
 #include "math/Vectors.h"
-
-extern "C" f32 sinf(f32);
-extern "C" f32 cosf(f32);
 
 extern const f32 kMinRate __asm__("g_71013BEE0C");      // 0x71013BEE0C, 1e-4
 extern const f32 kFlat __asm__("g_71013BEAA0");         // 0x71013BEAA0, 0.00011
 extern const f32 kFlatX[2] __asm__("g_71013BF358");     // 0x71013BF358, -0.010488 / 0.010488
 extern const AudioVec3 kAxisX __asm__("g_71013BFAA0");  // 0x71013BFAA0
-
-struct Vec3d {
-    f64 x, y, z;
-};
 
 // the body (SetPose17487C's PoseOwner)
 struct Body {
@@ -90,22 +88,6 @@ void SpinPose(Self* self, EntityWorld* world, bool force) __asm__("fn_71002C3004
 
 namespace {
 
-inline Quat AxisAngle(f32 angle, f32 ax, f32 ay, f32 az) {
-    f32 half = angle * 0.5f;
-    f32 c = cosf(half);
-    f32 s = sinf(half);
-    return {c, s * ax, s * ay, s * az};
-}
-
-inline Quat Mul(const Quat& a, const Quat& b) {
-    Quat r;
-    r.w = a.w * b.w - (a.x * b.x + a.y * b.y + a.z * b.z);
-    r.x = a.w * b.x + a.x * b.w + a.y * b.z - b.y * a.z;
-    r.y = a.w * b.y + a.y * b.w + a.z * b.x - b.z * a.x;
-    r.z = a.w * b.z + a.z * b.w + a.x * b.y - b.x * a.y;
-    return r;
-}
-
 // row major rotation matrix of a {w, x, y, z} quaternion
 inline Matrix33 RotationOf(const Quat& q) {
     f32 w = q.w, x = q.x, y = q.y, z = q.z;
@@ -146,7 +128,7 @@ inline Body* FindBody(EntityWorld* world, const Self* self) {
     u32 h = self->mBodyRef->mBody;
     if (h == kNullHandle)
         return nullptr;
-    Body* b = table->mBodies[h & 0x7FF];
+    Body* b = table->mBodies[BodySlotOf(h)];
     if (!b || b->mHandle != h)
         return nullptr;
     return b;
@@ -177,7 +159,7 @@ void SpinPose(Self* self, EntityWorld* world, bool force) {
             look.z = (t[2] - self->mTargetOffset.z) + look.z;
         }
         AudioVec3 rel = Relative(body->mPosition, body->mOrigin);
-        AudioVec3 d = {rel.x - look.x, rel.y - look.y, rel.z - look.z};
+        AudioVec3 d = rel - look;
         AudioVec3 n = vec::SafeNormalized(d);
         if (n.x != 0.0f || n.y != 0.0f || n.z != 0.0f) {
             AudioVec3 to = n;
@@ -186,7 +168,7 @@ void SpinPose(Self* self, EntityWorld* world, bool force) {
             s32 mode = self->mParams->mAxis;
             AudioVec3 axis = mode == 0 ? kAxisX : mode == 1 ? kUnitY : kUnitZ;
             AudioVec3 dir = vec::SafeNormalized(to);
-            f32 maxAngle = 6.2831855f;
+            f32 maxAngle = numbers::kTwoPi;
             q = TurnFlat(&axis, &dir, &maxAngle);
         }
     }
@@ -195,13 +177,13 @@ void SpinPose(Self* self, EntityWorld* world, bool force) {
     f32 xAngle = dt * self->mRate[0] * kDegToRad;
     f32 yAngle = dt * self->mRate[1] * kDegToRad;
     f32 zAngle = self->mRate[2] * dt * kDegToRad;
-    Quat qz = AxisAngle(zAngle, 0.0f, 0.0f, 1.0f);
-    Quat qy = AxisAngle(yAngle, 0.0f, 1.0f, 0.0f);
-    Quat p = Mul(qz, qy);
-    Quat qx = AxisAngle(xAngle, 1.0f, 0.0f, 0.0f);
-    Quat turn = Mul(p, qx);
+    Quat qz = FromAxisAngle(zAngle, 0.0f, 0.0f, 1.0f);
+    Quat qy = FromAxisAngle(yAngle, 0.0f, 1.0f, 0.0f);
+    Quat p = Multiply(qz, qy);
+    Quat qx = FromAxisAngle(xAngle, 1.0f, 0.0f, 0.0f);
+    Quat turn = Multiply(p, qx);
     Params* params = self->mParams;
-    Quat rot = params->mBefore ? Mul(q, turn) : Mul(turn, q);
+    Quat rot = params->mBefore ? Multiply(q, turn) : Multiply(turn, q);
 
     AudioVec3 pivot = params->mPivot;
     if (pivot.x == 0.0f && pivot.y == 0.0f && pivot.z == 0.0f) {

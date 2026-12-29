@@ -1,4 +1,4 @@
-// The ObjectSpawner component (type de522669): makes copies of the entities it is linked to. Names are guesses.
+// The ObjectSpawner component (kTypeSpawner): makes copies of the entities it is linked to. Names are guesses.
 #include "game/ComponentParts.h"
 
 extern const u8 kObjectSpawnerVtable[] __asm__("g_71017D5B30");  // 0x71017D5B30

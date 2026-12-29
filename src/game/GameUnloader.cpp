@@ -4,10 +4,7 @@
 
 #include "game/GameSession.h"
 #include "main/TickInfo.h"
-
-namespace nn::os {
-u64 GetSystemTick();
-}  // namespace nn::os
+#include "nn/os.h"
 
 StepDoneData* GetStepDone(const Event* event) __asm__("Fn_7100279970");  // 0x7100279970, the data of the event
 TimerData* GetTimer(const Event* event) __asm__("Fn_7100279960");        // 0x7100279960, the same
@@ -19,7 +16,7 @@ Event MakeUnloadedMessage() __asm__("_Z19MakeEmptyKindRecordv");      // 0x71002
 Event MakeMessage11(s32 value) __asm__("_Z10Init27C2D0P9Obj27C2D0");  // 0x710027C2D0, kMessageUnk11
 
 static inline f32 SecondsSince(u64 start) {
-    return gTickToSeconds * (f32)(s64)(nn::os::GetSystemTick() - start);
+    return gTickToSeconds * (f32)(s64)(nn::os::GetSystemTick().value - start);
 }
 
 // 0x7100A81C84
@@ -40,7 +37,7 @@ int GameUnloader::HandleEvent(Event* event, EventQueue* commands, void*) {
         if (mStep != kWorlds)
             return kPassOn;
         f32 budget = GetTimeLeft(GetTimer(event)) * 0.75f;
-        u64 start = nn::os::GetSystemTick();
+        u64 start = nn::os::GetSystemTick().value;
         while (SecondsSince(start) < budget)
             mTeardown.Update(0.0f);
         return kPassOn;

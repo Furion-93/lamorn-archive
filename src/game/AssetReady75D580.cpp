@@ -1,6 +1,7 @@
 // Becomes ready once its owner is and the asset's data is loaded (cached in a flag). Names are
 // guesses.
 #include "game/AssetRef.h"
+#include "util/Atomic.h"
 #include "util/Opaque.h"
 
 class Owner {
@@ -37,7 +38,7 @@ bool AssetReady::IsReady() {  // hot
         if (!mAsset.mLocked)  // warm 4
             return false;  // warm 1
         AssetRef* ref = Opaque(&mAsset);  // warm 4
-        AssetPayload* payload = __atomic_load_n(&ref->mObj->mPayload, __ATOMIC_ACQUIRE);  // warm 4
+        AssetPayload* payload = LoadAcquire(&ref->mObj->mPayload);  // warm 4
         if (!payload || !payload->mObject)  // warm 4
             return false;  // warm 1
         mData = ((AssetData*)ref->Get())->mData;  // warm 4

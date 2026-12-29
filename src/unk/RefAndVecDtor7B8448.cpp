@@ -1,6 +1,7 @@
 // Destructor body: drops a counted reference (+0x50) and then destroys the inline vector at +0x28
 // (InlineVecDtorSized shape, 0x71006FD530). Names are guesses.
 #include "types.h"
+#include "util/Atomic.h"
 
 void DestroyInlineVec(void* vec) __asm__("Fn_71006FD530");  // 0x71006FD530
 
@@ -20,7 +21,7 @@ void DestroyOwner(Owner* o) __asm__("_Z18DestroyOwner7B8448P11Owner7B8448");  //
 
 // 0x71007B8448
 [[gnu::cold]] void DestroyOwner(Owner* o) {  // hot
-    if (__atomic_sub_fetch(&o->mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+    if (DropCount(&o->mRef->mRefCount) <= 0)
         o->mRef->Destroy();  // warm 100
     DestroyInlineVec(o->mVec);
 }

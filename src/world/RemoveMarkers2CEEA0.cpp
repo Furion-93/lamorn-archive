@@ -3,9 +3,9 @@
 // remove_if finds one, the element it leaves at the new end is erased (one element per round, as the
 // original does). Names are guesses.
 #include "math/Constants.h"
+#include "math/Near.h"
 #include "math/Types.h"
-
-extern "C" void* memcpy(void* dst, const void* src, size_t size);
+#include "util/CString.h"
 
 struct Marker {
     u32 mId;
@@ -37,8 +37,7 @@ void RemoveMarkers(MarkerOwner* self, void* unused, const Vec3* pos, u32 id)
 namespace {
 
 inline bool Matches(const Marker& m, u32 id, const Vec3& p) {
-    return m.mId == id && __builtin_fabsf(m.mPos.x - p.x) < kNearEpsilon &&
-           __builtin_fabsf(m.mPos.y - p.y) < kNearEpsilon && __builtin_fabsf(m.mPos.z - p.z) < kNearEpsilon;
+    return m.mId == id && IsNear(m.mPos, p, kNearEpsilon);
 }
 
 inline Marker* RemoveIf(Marker* data, s32 count, u32 id, Vec3 p) {

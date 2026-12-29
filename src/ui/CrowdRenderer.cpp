@@ -5,15 +5,21 @@
 // differs in. INCONCLUSIVE is left for UpdatePlacement, Subscribe and Unsubscribe: frame words past what the calls get.
 // equiv does not notice faults in the copy of the frustum (OnPlaceUsed, OnKeyChanged); its instructions are those of
 // the original.
+#include "memory/Alloc.h"
 #include "ui/CharacterPose.h"
 #include "ui/CrowdRenderer.h"
 #include "ui/CrowdSounds.h"
 
 #include "ui/ComponentLinks.h"
+#include "ui/IdentityMatrix.h"
 #include "ui/ModelNodeDesc.h"
+#include "util/Atomic.h"
 #include "util/EmptyText.h"
 #include "util/ExitHandler.h"
 #include "util/FastMath.h"
+#include "util/Random.h"
+#include "util/StaticGuard.h"
+#include "util/VirtualSlots.h"
 
 extern u8 vt_CrowdSource[] __asm__("g_71017F9700");    // 0x71017F9700
 extern u8 vt_CrowdRenderer[] __asm__("g_71017F9740");  // 0x71017F9740
@@ -24,11 +30,11 @@ const IdGuid* GetNoId() __asm__("Fn_71001CFE90");  // 0x71001CFE90, IdGuid::kNon
 
 // The labels of the constructors are those that generated files call.
 void ConstructKind(CrowdSource::Kind* self) __asm__("_ZN16NamedBlock62CE7CC2Ev");
-// M: 100 % (generated inputs); two instructions change places
 // 0x710062CE7C
 void ConstructKind(CrowdSource::Kind* self) {
     self->mVariant.mData[0] = 0;
     self->mVariant.mData[1] = 0;
+    asm volatile("" : : "r"(self));
     new (&self->mClip) String(MakeString(""));
     self->mKey = *GetNoId();
     self->mNumPhases = 4;
@@ -75,7 +81,7 @@ void ConstructCrowdRenderer(CrowdRenderer* self, const TSharedPtr<ImageSource>* 
 
 // 0x7100655A1C
 OwnedRenderer CrowdSource::MakeRenderer(const TSharedPtr<ImageSource>* self) {  // hot
-    CrowdRenderer* renderer = (CrowdRenderer*)::operator new(sizeof(CrowdRenderer), "NA(0)", nullptr);
+    CrowdRenderer* renderer = AllocFor<CrowdRenderer>();
     TSharedPtr<ImageSource> source(*self);
     ConstructCrowdRenderer(renderer, &source);
     return OwnedRenderer(true, renderer);
@@ -203,13 +209,13 @@ void CrowdRenderer::Attach(StateContext* ctx, CEntityComponent* owner, const Ima
         desc.mNodeMaker = MakeNodeMaker(&light, &unk170, &flags, &source->mOptions2.mUnk04, &name, &unk30, &unk32,
                                         &unk34, &unk35, &unkFlag);
         CharacterInstances* instances =
-            (CharacterInstances*)::operator new(sizeof(CharacterInstances), "NA(0)", nullptr);
+            AllocFor<CharacterInstances>();
         ConstructInstances(instances, &desc);
         if (mInstances != instances) {
             if (mInstances)
                 ReleaseInstances(mInstances);
             mInstances = instances;
-            __atomic_add_fetch(&instances->mRefCount, 1, __ATOMIC_ACQ_REL);
+            AddCountAcqRel(&instances->mRefCount);
         }
 
         s32 numPhases = 0;
@@ -269,10 +275,19 @@ const u32* GetKey(const PlaceKeysComponent* keys, u16 place) __asm__("_ZN11Table
     return number % self->mInstances->mPhases.mCount;
 }
 
-// M: 100 %; the block that returns the kind's phase is in another place
 // 0x7101152FE0
-[[gnu::noinline]] s32 CrowdRenderer::GetPhaseFor(StateContext* ctx, u16 place) {
-    return FindPhase(this, ctx, place);
+[[gnu::noinline]] s32 CrowdRenderer::GetPhaseFor(StateContext* ctx, u16 place) {  // hot 1000
+    s32 number = this->mRandom + place;
+    if (PlaceKeysComponent* keys = GetKeys(ctx, this->mKeys)) {
+        const u32* key = GetKey(keys, place);  // count 10
+        s32 first = 0;  // count 10
+        for (const CrowdSource::Kind& kind : this->GetSource()->mKinds) {  // count 10
+            if (kind.mKey.mId == *key)
+                return number % kind.mNumPhases + first;
+            first += kind.mNumPhases;  // count 10
+        }  // count 10
+    }
+    return number % this->mInstances->mPhases.mCount;
 }
 
 // M: 98 %; registers and the same block
@@ -311,7 +326,7 @@ void CrowdRenderer::OnUnkA8(StateContext* ctx, const PlaceEvent* event) {
 
 // 0x71011531C0
 void CrowdRenderer::OnUnkB8(StateContext* ctx, const PlaceEvent* event) {
-    if (event->mKind == 1)
+    if (event->mKind == PlaceEvent::kUsed)
         OnPlaceUsed(ctx, event->mPlace);
 }
 
@@ -404,16 +419,8 @@ template <typename Call, typename Function>
 
 // --- Unload
 
-extern "C" int __cxa_guard_acquire(u64* guard);
-extern "C" void __cxa_guard_release(u64* guard);
-
 // a node, by what is known of its virtual functions
-struct NodeFunctions {
-    virtual void V00();
-    virtual void V08();
-    virtual void V10();
-    virtual void V18();
-    virtual void V20();
+struct NodeFunctions : VirtualSlots<5> {
     virtual void OnUnload();  // +0x28
 };
 
@@ -423,7 +430,7 @@ extern u64 gNoNodesGuard __asm__("g_710199D888");            // 0x710199D888
 void DestroyNodeList(void* nodes) __asm__("Fn_710049D414");  // 0x710049D414
 
 [[gnu::always_inline]] static inline NodeList* GetNoNodes() {
-    if (!(__atomic_load_n((const u8*)&gNoNodesGuard, __ATOMIC_ACQUIRE) & 1))
+    if (!IsInitialized(&gNoNodesGuard))
         if (__cxa_guard_acquire(&gNoNodesGuard)) {  // cold
             gNoNodes = {0, 0, nullptr};
             RegisterExitHandler(DestroyNodeList, &gNoNodes, gProgramHandle);
@@ -454,7 +461,6 @@ void CrowdRenderer::SetActive(bool active) {
 
 void AssignIndices(CrowdList<u16>* self, const u16* begin,
                    const u16* end) __asm__("_Z10Init191DC0P9Obj191DC0mm");  // 0x7100191DC0
-extern const Mtx34 kIdentity __asm__("g_71013C0168");                       // 0x71013C0168
 
 // M: 98 %; the original copies the matrices with memcpy
 // 0x7100191B9C
@@ -508,7 +514,7 @@ void CrowdRenderer::Tick(StateContext* ctx, f32 dt) {
     u32* seed = (u32*)mOwner->mEntity->calls;
     if (!seed)
         seed = &instances->mSeed;  // cold
-    *seed = *seed * 1103515245 + 12345;
+    *seed = StepRandom(*seed);
     instances->mSeed = *seed;
     for (const CharacterInstances::Phase& phase : instances->mPhases) {
         s32 index = phase.mCharacter;  // count 100000
@@ -521,7 +527,8 @@ void CrowdRenderer::Tick(StateContext* ctx, f32 dt) {
         sounds->mTime += __builtin_floorf(dt * (60.0f * 1024.0f) + 0.5f) * (1.0f / 1024.0f);
     for (RootMotion* motion = mMotions.begin(); motion != mMotions.end(); motion++) {
         s32 index = motion - mMotions.begin();  // count 100000
-        const AnimatedCharacter* character = mInstances->mCharacters.mData[mInstances->mPhases.mData[index].mCharacter];  // count 100000
+        const AnimatedCharacter* character =  // count 100000
+            mInstances->mCharacters.mData[mInstances->mPhases.mData[index].mCharacter];  // count 100000
         UpdateRootMotion(motion, ctx, character, false, dt);  // count 100000
     }
 }

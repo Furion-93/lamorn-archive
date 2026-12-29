@@ -1,12 +1,11 @@
 // Grows an array of 0x38-byte records that hold a counted reference (+0x08) and 0x24 plain bytes
 // (+0x10): moves them into a new block (the moved-from references point at gNullResource), releases
 // the old references and frees the old block. Names are guesses.
+#include "memory/Alloc.h"
+#include "util/Atomic.h"
 #include "util/Bytes.h"
 #include "util/RefCounted.h"
 #include "util/Opaque.h"
-
-void Free(void* ptr);                                       // 0x7100002A38
-void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
 
 struct Record {
     u64 mKey;              // 0x00
@@ -52,7 +51,7 @@ void RecordVec::Reserve(u64 capacity) {
             Record* last = src + m;
 #pragma clang loop unroll(disable)
             for (; src != last; src++)
-                if (__atomic_sub_fetch(&src->mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+                if (DropCount(&src->mRef->mRefCount) <= 0)
                     src->mRef->Destroy();  // cold
             src = mData;
         }

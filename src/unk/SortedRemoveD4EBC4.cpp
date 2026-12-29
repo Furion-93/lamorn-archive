@@ -1,13 +1,8 @@
 // Removes an item from a sorted array (16-byte items keyed by the u32 at +0xC) under a write lock.
 // Names are guesses.
 #include "types.h"
+#include "res/ResourceRegistry.h"
 #include "util/Opaque.h"
-
-namespace nn::os {
-struct ReaderWriterLockType;
-}
-void LockWrite(nn::os::ReaderWriterLockType* lock) __asm__("Fn_7100579D34");    // 0x7100579D34
-void UnlockWrite(nn::os::ReaderWriterLockType* lock) __asm__("Fn_7100579D38");  // 0x7100579D38
 
 struct SortedItem {
     u64 mUnk00;

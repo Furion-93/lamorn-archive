@@ -1,12 +1,14 @@
 // A component starts: it looks up the object that it is linked to, passes the default value to it when it is there, and
 // tells its own handler whether it is ready: active and linked. When it is active, a listener of its entity's scene
 // hears of it. Names are guesses.
+#include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
+#include "util/VirtualSlots.h"
 #include "world/FirstLinked.h"
 
 static constexpr u32 kLinkType = 0x25D40AC3;
-extern u32 g_7101967864;  // 0x7101967864, 0xD264B925, the kind of the link
-extern u8 g_71013CB294;   // 0x71013CB294, the default value
+extern u32 gLinkKind __asm__("g_7101967864");  // 0x7101967864, 0xD264B925, the kind of the link
+extern u8 kDefaultValue __asm__("g_71013CB294");  // 0x71013CB294, the default value
 
 struct ReadyHandler {
     virtual void Unk00();
@@ -14,13 +16,7 @@ struct ReadyHandler {
     virtual void OnReady(void* slot, bool isReady);  // +0x10
 };
 
-struct StartListener {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
+struct StartListener : VirtualSlots<6> {
     virtual void OnStarted(void* objects, void* component, s32 arg);  // +0x30
 };
 
@@ -44,7 +40,7 @@ struct EntityScene {
 struct LinkedStarter : LinkEntityFL {
     void Start(EntityWorld* world) __asm__("_Z20ActivateLinkedC4F304P11OwnerC4F304P11LinkWorldFL");  // 0x7100C4F304
 
-    bool IsActive() const { return (mFlags & 0xF8) == 0xD8; }
+    bool IsActive() const { return IsActiveState(mFlags); }
 
     u8 _1D[0x20 - 0x1D];
     EntityScene* mEntity;  // 0x20
@@ -62,13 +58,13 @@ void PassValue(LinkEntityFL* target, EntityWorld* world, s32 mode, const void* v
 // 0x7100C4F304
 void LinkedStarter::Start(EntityWorld* world) {
     ResolveHandles(this, world);
-    u32 handle = FindFirstLinkedHandle(this, world, g_7101967864, kLinkType);
+    u32 handle = FindFirstLinkedHandle(this, world, gLinkKind, kLinkType);
     mLinked = handle;
     if (handle != kNullHandle) {
         LinkEntityFL* linked = (LinkEntityFL*)world->mEntries[SlotOf(handle)].mEntity;
         if (linked && linked->mId == handle && IsAlive(linked) &&
             linked->GetTypeId() == kTypeCurveTargetDriver) {
-            PassValue(linked, world, 1, &g_71013CB294);
+            PassValue(linked, world, 1, &kDefaultValue);
             if (mHandler)
                 mHandler->OnReady(mHandlerSlot, IsActive() & (mLinked != kNullHandle));
         }

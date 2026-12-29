@@ -1,13 +1,14 @@
 // Picks a model's level of detail from the distance of the camera to the centre of its bounds,
 // relative to the biggest scale of its transform: the squared distance divided by the squared scale is
 // compared against the thresholds of the model's LOD table, then the settings' bias, minimum and the
-// last level apply. Forced levels (settings flag 1) and direct switching (flag 2, or no fading in the
+// last level apply. Forced levels (kForcesLevel) and direct switching (kNeverFades, or no fading in the
 // state) store the level at once; otherwise a change starts a fade of gLodFadeFrames - 1 frames
 // (none when there was no level yet), and nothing changes while a fade runs. 2 callers. Names are
 // guesses.
 // Status M: the original's threshold loop is not rotated (the first threshold is tested before it, then
 // the end test comes first in the loop, out of line); LLVM 19 rotates every spelling tried. The squared
 // lengths are also scheduled differently around the first square root.
+#include "math/Near.h"
 #include "render/ModelLod.h"
 #include "util/FastMath.h"
 
@@ -32,7 +33,7 @@ void SelectModelLod(LodInstance* self, LodState* state, const LodSettings* setti
         LodTable* table = model->mLodTable;
         if (table) {
             u32 count = model->mLevelCount;
-            if (settings->mFlags & 1) {
+            if (settings->mFlags & LodSettings::kForcesLevel) {
                 u32 last = count - 1;  // warm 2
                 u32 forced = settings->mForcedLevel;  // warm 2
                 u8 level = forced < last ? forced : last;  // warm 2
@@ -42,11 +43,11 @@ void SelectModelLod(LodInstance* self, LodState* state, const LodSettings* setti
                 return;  // warm 2
             }
             if (table->mType == 1) {
-                f32 inv = FastRecip(__builtin_fmaxf(scale * scale, 1.1920929e-7f));
+                f32 inv = FastRecip(__builtin_fmaxf(scale * scale, kFloatEpsilon));
                 f32 cx = (bounds->mMin.x + bounds->mMax.x) * 0.5f;
                 f32 cy = (bounds->mMin.y + bounds->mMax.y) * 0.5f;
                 f32 cz = (bounds->mMin.z + bounds->mMax.z) * 0.5f;
-                if (!(settings->mFlags & 2) && (state->mFlags & 1)) {
+                if (!(settings->mFlags & LodSettings::kNeverFades) && (state->mFlags & LodState::kFades)) {
                     if (state->mFade != 0)
                         return;
                     u32 level = PickLodLevel(table, count, inv, settings, camera, cx, cy, cz);

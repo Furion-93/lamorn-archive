@@ -5,13 +5,13 @@
 // the AssetRef copies stay stubs); the rest is spin lock back-off and the last weak reference of the source.
 #include "game/AssetAcquire.h"
 #include "res/AssetRequest.h"
+#include "util/Atomic.h"
 #include "util/Bytes.h"
+#include "util/OwnedObject.h"
 #include "util/RefCounted.h"
 #include "util/VectorInsert.h"  // placement new
 
 extern u8 kTextureValueVtable[] __asm__("g_71017779F8");  // 0x71017779F8 (read through GOT entry 0x7101822F98)
-// the same object as gNullResource, addressed directly
-extern RefCounted gNullResourceDirect __asm__("gNullResource");
 
 struct TextureSettings {
     u8 mUnk00[0x48];
@@ -39,7 +39,7 @@ struct TextureValue {
     u32 mUnk5C;          // 0x5C
 
     AssetRef& Asset() { return *(AssetRef*)mAssetRef; }
-    [[gnu::always_inline]] void Destroy() { (**(void (***)(void*))this)(this); }
+    [[gnu::always_inline]] void Destroy() { ((OwnedObject*)this)->Destroy(); }
 };
 SIZE_ASSERT(TextureValue, 0x60);
 
@@ -93,7 +93,7 @@ void UpdateTextureView(TextureView* self) {
         AssetRef& asset = self->DescAsset();
         if (!asset.mLocked)
             return;
-        AssetPayload* payload = __atomic_load_n(&asset.mObj->mPayload, __ATOMIC_ACQUIRE);
+        AssetPayload* payload = LoadAcquire(&asset.mObj->mPayload);
         if (!payload || !*(void**)payload)
             return;
         desc = (TextureDesc*)GetAssetData(&asset);
@@ -142,7 +142,7 @@ void UpdateTextureView(TextureView* self) {
     self->mShownUnk228 = self->mUnk280;
     for (s64 i = 0; i < self->mParamCount; i++) {
         RefCounted* owner = self->mParams[i].mOwner;
-        if (__atomic_sub_fetch(&owner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&owner->mRefCount) <= 0)
             owner->Destroy();
     }
     self->mParamCount = 0;

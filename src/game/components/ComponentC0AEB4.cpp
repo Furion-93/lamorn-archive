@@ -1,10 +1,11 @@
+// Component kTypeMoveState (game/ComponentTypes.h).
 // Component destructor (members from the inlined destructors; the rest is unknown). Names are
 // guesses.
 #include "game/Component.h"
 #include "util/InlineBuffer.h"
 
-struct ComponentC0AEB4 : Component {
-    ~ComponentC0AEB4() __asm__("Fn_7100C0AEB4");  // 0x7100C0AEB4
+struct MoveState : Component {
+    ~MoveState() __asm__("Fn_7100C0AEB4");  // 0x7100C0AEB4
 
     u8 _38[0x8];
     Callback callback40;  // 0x40
@@ -18,7 +19,7 @@ struct ComponentC0AEB4 : Component {
     PodArray array138;  // 0x138
     PodArray array148;  // 0x148
 };
-OFFSET_ASSERT(ComponentC0AEB4, array148, 0x148);
+OFFSET_ASSERT(MoveState, array148, 0x148);
 
 // 0x7100C0AEB4
-ComponentC0AEB4::~ComponentC0AEB4() {}  // hot
+MoveState::~MoveState() {}  // inline ~Callback ~Component warm 10 ~ComponentUnique ~PodArray

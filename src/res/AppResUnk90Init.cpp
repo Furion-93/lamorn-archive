@@ -4,6 +4,7 @@
 #include "main/Module.h"
 #include "memory/Alloc.h"
 #include "res/AppResources.h"
+#include "util/Atomic.h"
 #include "util/Opaque.h"
 
 struct AppResUnk90Source;
@@ -24,7 +25,7 @@ void InitAppResUnk90(AppResUnk90* self, AppResUnk90Source* source, const AssetKe
 // M: the original zeroes the key tail with an overlapping 16-byte store at the end (stp xzr at +0x28).
 // 0x71009127B4
 void InitAppResUnk90(AppResUnk90* self, AppResUnk90Source* source, const AssetKey* key) {  // hot
-    AssetObject* obj = (AssetObject*)operator new(0x48, "NA(0)", nullptr);
+    AssetObject* obj = AllocFor<AssetObject>();
     s32 none = Opaque(-1);
     obj->mRefCount = 0;
     obj->mLockCount = 0;
@@ -36,10 +37,10 @@ void InitAppResUnk90(AppResUnk90* self, AppResUnk90Source* source, const AssetKe
     }
     AssetPayload* payload;
     if (source) {
-        Payload* p = new (operator new(0x10, "NA(0)", nullptr)) Payload((IObject*)source);
-        p->mResult = 1;
-        p->mError = 0;
-        p->mState = 8;
+        Payload* p = new (HeapAlloc(0x10)) Payload((IObject*)source);
+        p->mResult = AssetPayload::kLoaded;
+        p->mError = AssetPayload::kNoError;
+        p->mState = AssetPayload::kFinished;
         payload = (AssetPayload*)p;
     } else {
         payload = nullptr;  // warm 1
@@ -49,7 +50,7 @@ void InitAppResUnk90(AppResUnk90* self, AppResUnk90Source* source, const AssetKe
     AssetRef* ref = (AssetRef*)self;
     ref->mObj = obj;
     ref->mLocked = 0;
-    __atomic_add_fetch(&obj->mRefCount, 1, __ATOMIC_ACQ_REL);
+    AddCountAcqRel(&obj->mRefCount);
     if (!ref->mLocked) {
         AcquireAsset(ref->mObj);
         ref->mLocked = 1;

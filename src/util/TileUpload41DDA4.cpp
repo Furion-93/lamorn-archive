@@ -2,9 +2,8 @@
 // the tile's rows go to the level's buffer, then the tile bit and the level bit are set (and counted)
 // unless the tile was loaded already. Levels outside the image's range (or above 11) are ignored.
 // Names are guesses.
+#include "util/Bytes.h"
 #include "util/SharedHandle.h"
-
-void CopyMemory(void* dst, const void* src, size_t size);  // 0x7100022260
 
 struct Level {
     u8* mData;

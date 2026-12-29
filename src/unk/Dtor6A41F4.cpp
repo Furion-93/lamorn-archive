@@ -2,7 +2,7 @@
 // at +0x58. Names are guesses.
 #include "util/String.h"
 
-extern "C" const void* const vt_710180AF70[];
+extern "C" const void* const kVtable[] __asm__("vt_710180AF70");
 
 void DestroyList(void* list) __asm__("Fn_71006A4250");
 
@@ -29,5 +29,5 @@ struct Dtor6A41F4 {
 
 // 0x71006A41F4
 Dtor6A41F4::~Dtor6A41F4() {  // hot
-    mVt = vt_710180AF70;
+    mVt = kVtable;
 }  // inline ~String

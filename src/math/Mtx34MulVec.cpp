@@ -1,11 +1,14 @@
 // 3x4 row-major matrix times point, through a NEON transpose. Names are guesses.
 #include <arm_neon.h>
 
+#include "math/CMath.h"
 #include "math/Constants.h"
 #include "math/Functions.h"
+#include "math/MinMax.h"
+#include "math/Near.h"
+#include "math/RowSum.h"
+#include "math/VectorMath.h"
 #include "util/FastMath.h"
-
-extern "C" f32 acosf(f32);
 
 // 0x710040C238
 Vec3 TransformPoint(const Matrix34& m, const Vec3& v) {
@@ -64,12 +67,11 @@ void DirtyVec3Owner::SetVecD4(const Vec3& v) {
 // Status M: same operations, other float registers, and the two zero blocks are in the other order.
 // 0x71002570E8: the angle between two vectors, 0 when one is (almost) zero
 f32 AngleBetween(const Vec3& a, const Vec3& b) {
-    f32 la = FastSqrt(a.y * a.y + a.x * a.x + a.z * a.z);
-    f32 lb = FastSqrt(b.y * b.y + b.x * b.x + b.z * b.z);
-    if (la > 1.1920929e-07f && lb > 1.1920929e-07f) {
-        f32 c = (a.x * b.x + a.y * b.y + a.z * b.z) / (la * lb);
-        c = -1.0f - c >= 0.0f ? -1.0f : c;
-        c = c + -1.0f >= 0.0f ? 1.0f : c;
+    f32 la = FastSqrt(LengthSquared(a));
+    f32 lb = FastSqrt(LengthSquared(b));
+    if (la > kFloatEpsilon && lb > kFloatEpsilon) {
+        f32 c = Dot(a, b) / (la * lb);
+        c = ClampSigned(c);
         return acosf(c);
     }
     return 0.0f;
@@ -80,10 +82,9 @@ f32 AngleBetween(const Vec3& a, const Vec3& b) {
 f32 AngleBetween2D(const Vec2& a, const Vec2& b) {
     f32 la = FastSqrt(a.y * a.y + a.x * a.x);  // cold
     f32 lb = FastSqrt(b.y * b.y + b.x * b.x);
-    if (la > 1.1920929e-07f && lb > 1.1920929e-07f) {
+    if (la > kFloatEpsilon && lb > kFloatEpsilon) {
         f32 c = (a.x * b.x + a.y * b.y) / (la * lb);
-        c = -1.0f - c >= 0.0f ? -1.0f : c;
-        c = c + -1.0f >= 0.0f ? 1.0f : c;
+        c = ClampSigned(c);
         return acosf(c);
     }
     return 0.0f;
@@ -108,12 +109,6 @@ static inline float32x4_t LoadPoint4(const Vec3& v) {
     return vcombine_f32(vld1_f32(&v.x), vcreate_f32(z));
 }
 
-// sum of the four lanes as (hi + lo) pairwise
-static inline float32x2_t Sum4(float32x4_t v) {
-    float32x2_t s = vadd_f32(vget_high_f32(v), vget_low_f32(v));
-    return vpadd_f32(s, s);
-}
-
 // Status M: operands of commutative multiplies swapped and the sums scheduled differently.
 // 0x7100049018: the box around the transformed box (per row: sum of the smaller / larger products)
 Aabb TransformAabb(const Aabb& box, const Matrix34& m) {
@@ -128,12 +123,12 @@ Aabb TransformAabb(const Aabb& box, const Matrix34& m) {
     float32x4_t b1 = vmulq_f32(r1, hi);
     float32x4_t a2 = vmulq_f32(r2, lo);
     float32x4_t b2 = vmulq_f32(r2, hi);
-    float32x2_t min0 = Sum4(vminq_f32(a0, b0));
-    float32x2_t max0 = Sum4(vmaxq_f32(a0, b0));
-    float32x2_t min1 = Sum4(vminq_f32(a1, b1));
-    float32x2_t max1 = Sum4(vmaxq_f32(a1, b1));
-    float32x2_t min2 = Sum4(vminq_f32(a2, b2));
-    float32x2_t max2 = Sum4(vmaxq_f32(a2, b2));
+    float32x2_t min0 = RowSum(vminq_f32(a0, b0));
+    float32x2_t max0 = RowSum(vmaxq_f32(a0, b0));
+    float32x2_t min1 = RowSum(vminq_f32(a1, b1));
+    float32x2_t max1 = RowSum(vmaxq_f32(a1, b1));
+    float32x2_t min2 = RowSum(vminq_f32(a2, b2));
+    float32x2_t max2 = RowSum(vmaxq_f32(a2, b2));
     Aabb out;
     vst1_f32(&out.mMin.x, vzip1_f32(min0, min1));
     out.mMin.z = vget_lane_f32(min2, 0);

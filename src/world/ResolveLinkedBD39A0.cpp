@@ -2,6 +2,7 @@
 // joint of the name in its properties. Whoever wants to know is told whether both are there. Names are guesses.
 // M (equiv --real --no-step-in over tools/synth/ResolveLinkedBD39A0.py: no difference): the search for the joint keeps
 // the "not equal" edge in line in the original.
+#include "game/ComponentState.h"
 #include "ui/LinkIterator.h"
 #include "ui/ValueComponent.h"
 #include "world/EntityModel.h"
@@ -30,7 +31,7 @@ struct JointFollower : CEntityComponent {
     void OnLinksResolved(EntityWorld* world)
         __asm__("_ZN12EntityBD39A013ResolveLinkedEP11ObjectTable");  // 0x7100BD39A0
 
-    bool IsActive() const { return (mFlags & 0xF8) == 0xD8; }
+    bool IsActive() const { return IsActiveState(mFlags); }
 
     u8 _28[8];
     const JointProps* mProps;  // 0x30
@@ -48,13 +49,13 @@ void JointFollower::OnLinksResolved(EntityWorld* world) {  // hot
     ResolveLinks(this, (StateContext*)world);
     LinkKindQuery query(this, (StateContext*)world, kLinkModel);
     LinkCursor it = LinkCursor::First(&query);
-    mModel = it.IsAtEnd() ? 0xFFFFFFFF : it.mTargets.mHandle;
+    mModel = it.IsAtEnd() ? kNullHandle : it.mTargets.mHandle;
     mJoint = kNoJoint;
-    if (mModel != 0xFFFFFFFF) {
+    if (mModel != kNullHandle) {
         if (const AnimatedCharacter* character = FindCharacter(world, mModel))
             mJoint = FindJoint(character, HashJointName(mProps->mName, mProps->mNameLength));
     }
-    bool isFound = IsActive() && mNeedsJoint && mModel != 0xFFFFFFFF && mJoint != kNoJoint;
+    bool isFound = IsActive() && mNeedsJoint && mModel != kNullHandle && mJoint != kNoJoint;
     if (Found::Listener* listener = mFound.mListener) {
         TAIL_NEXT();
         listener->OnResolved(&mFound, isFound);

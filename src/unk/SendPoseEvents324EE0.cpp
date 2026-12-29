@@ -80,7 +80,7 @@ void SendTextureParams(EntityWorld* ctx, ParamSink* sink, const TextureDesc* des
         param.mFlags = paramFlags;                                                  // cold
         param.mExtra = extra;                                                       // cold
         sink->Send(param);                                                          // cold
-        param.mKey = MakeKey(__builtin_bswap32(FindValue324EE0(kColorKey)), part);  // cold
+        param.mKey = MakeKey(__builtin_bswap32(FindValue(kColorKey)), part);  // cold
         param.mValues[0] = 0.f;                                                     // cold
         param.mValues[1] = 0.f;                                                     // cold
         param.mValues[2] = 0.f;                                                     // cold
@@ -121,7 +121,7 @@ void SendTextureParams(EntityWorld* ctx, ParamSink* sink, const TextureDesc* des
     param.mFlags = paramFlags;
     param.mExtra = extra;
     sink->Send(param);
-    param.mKey = MakeKey(__builtin_bswap32(FindValue324EE0(kColorKey)), part);
+    param.mKey = MakeKey(__builtin_bswap32(FindValue(kColorKey)), part);
     param.mValues[0] = color.x;
     param.mValues[1] = color.y;
     param.mValues[2] = color.z;

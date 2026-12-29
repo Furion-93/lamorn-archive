@@ -2,10 +2,9 @@
 // (the moved-from reference points at the shared empty object), then the old references are released.
 // Names are guesses.
 #include "memory/Alloc.h"
+#include "util/Atomic.h"
 #include "util/HeapArray.h"
 #include "util/RefCounted.h"
-
-void Free(void* ptr);  // 0x7100002A38
 
 struct RefPair {
     u64 mValue;        // 0x00
@@ -20,7 +19,7 @@ void ReserveRefPairsAEE4E0(HeapArray<RefPair>* a, u64 count) {
     if ((u64)a->mCapacity >= count)
         return;
     size_t bytes = count * sizeof(RefPair);
-    RefPair* data = bytes ? (RefPair*)operator new[](bytes, "NA(0)", nullptr) : nullptr;  // hot
+    RefPair* data = bytes ? (RefPair*)HeapAllocArray(bytes) : nullptr;  // hot
     RefPair* src = a->mData;
     if (a->mCount != 0) {
         RefPair* dst = data;
@@ -38,7 +37,7 @@ void ReserveRefPairsAEE4E0(HeapArray<RefPair>* a, u64 count) {
             RefPair* end = src + a->mCount;
 #pragma nounroll
             do {  // hot
-                if (__atomic_sub_fetch(&it->mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // count 100000
+                if (DropCount(&it->mRef->mRefCount) <= 0)  // count 100000
                     it->mRef->Destroy();  // warm 400
             } while (++it != end);
             src = a->mData;
@@ -58,7 +57,7 @@ void ReserveRefPairsE7444C(HeapArray<RefPair>* a, u64 count) {
     if ((u64)a->mCapacity >= count)
         return;
     size_t bytes = count * sizeof(RefPair);
-    RefPair* data = bytes ? (RefPair*)operator new[](bytes, "NA(0)", nullptr) : nullptr;  // hot
+    RefPair* data = bytes ? (RefPair*)HeapAllocArray(bytes) : nullptr;  // hot
     RefPair* src = a->mData;
     if (a->mCount != 0) {
         RefPair* dst = data;
@@ -76,7 +75,7 @@ void ReserveRefPairsE7444C(HeapArray<RefPair>* a, u64 count) {
             RefPair* end = src + a->mCount;
 #pragma nounroll
             do {  // hot
-                if (__atomic_sub_fetch(&it->mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+                if (DropCount(&it->mRef->mRefCount) <= 0)
                     it->mRef->Destroy();  // warm 400
             } while (++it != end);
             src = a->mData;
@@ -96,7 +95,7 @@ void ReserveRefPairsAF2C50(HeapArray<RefPair>* a, u64 count) {  // hot 100000
     if ((u64)a->mCapacity >= count)
         return;
     size_t bytes = count * sizeof(RefPair);
-    RefPair* data = bytes ? (RefPair*)operator new[](bytes, "NA(0)", nullptr) : nullptr;
+    RefPair* data = bytes ? (RefPair*)HeapAllocArray(bytes) : nullptr;
     RefPair* src = a->mData;
     if (a->mCount != 0) {
         RefPair* dst = data;  // cold
@@ -114,7 +113,7 @@ void ReserveRefPairsAF2C50(HeapArray<RefPair>* a, u64 count) {  // hot 100000
             RefPair* end = src + a->mCount;  // warm 10
 #pragma nounroll
             do {  // warm 10
-                if (__atomic_sub_fetch(&it->mRef->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // warm 10
+                if (DropCount(&it->mRef->mRefCount) <= 0)  // warm 10
                     it->mRef->Destroy();  // cold
             } while (++it != end);  // warm 10
             src = a->mData;  // cold

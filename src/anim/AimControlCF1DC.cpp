@@ -1,25 +1,30 @@
 // How far the arm of the player is drawn back so that it does not reach into a wall: a shape is swept from one joint of
 // the arm to another (Init1D0AA0, which uses phys::CastShape), and what it finds is limited, weakened when the player
 // looks up or down, smoothed and applied to the skeleton. That it is the arm cannon is a guess from the cast, the
-// first-person view that is asked (class kFirstPersonViewClass) and the exclusion of the player's own body; all names
+// first-person view that is asked (class kTypeFirstPersonView) and the exclusion of the player's own body; all names
 // are guesses. While the arm hardly moves, the places of the last cast are cast again too, so that the result does not
 // tremble.
 // M: tools/synth/FnCF1DC.py, equiv.py --real --no-step-in --native 0x710001A5B0,0x71001CFD70: REAL-EQUAL (84 % / 86 %)
 // with the stack buffer window at 8 bytes (other locals past the 8-byte result) and without the x1 return note
 // (a callee's leftover; the only caller is virtual and tests w0). Then 18 of 19 executed mutations differ.
 #include "audio/Curve.h"
+#include "game/ComponentState.h"
 #include "game/ComponentTypes.h"
+#include "main/FrameRate.h"
+#include "math/CMath.h"
+#include "math/MinMax.h"
+#include "math/Near.h"
 #include "ui/CharacterRenderer.h"
 #include "util/FastMath.h"
 #include "util/SharedHandle.h"
 #include "game/EntityWorld.h"
+#include "util/VirtualSlots.h"
 
-extern "C" f32 acosf(f32);
-extern "C" f32 powf(f32, f32);
+static constexpr u32 kNameOwner = 0x640E91F1;
 
 extern const u32 kNoHandle __asm__("g_71013CE3C0");
 extern const f32 kShareToTurn __asm__("g_71013BED94");  // times kTwoPi: the angle in the properties to radians
-extern const s32 gRunsAt60 __asm__("g_7101826D70");  // 0: 30 frames per second, see GetFrameTime in game/GameLoader.cpp
+extern const s32 gFrameRateMode __asm__("g_7101826D70");
 
 static constexpr u32 kKindOwner = 0x528C1159;  // the type of the component that has what the properties exclude
 
@@ -39,12 +44,8 @@ struct WeakView {
 };
 
 // goes smoothly to a target
-class Smoother {
+class Smoother : public VirtualSlots<4> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
     virtual void Advance(f32 dt);  // 0x20
     virtual void Unk28();
     virtual void SetTarget(f32 target);  // 0x30
@@ -56,18 +57,8 @@ public:
     virtual void Reset(f32 value);  // 0x60
 };
 
-class ViewPitch {
+class ViewPitch : public VirtualSlots<10> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
     virtual f32 GetValue();  // 0x50, -1..1
 };
 
@@ -223,11 +214,6 @@ bool UpdateArmPullBack(ArmPullBack* self, ArmSkeleton* skeleton) __asm__("Fn_710
     skeleton->ClearChanged();
 }
 
-[[gnu::always_inline]] static inline f32 ClampToOne(f32 x) {
-    x = -1.0f - x >= 0.0f ? -1.0f : x;
-    return x + -1.0f >= 0.0f ? 1.0f : x;
-}
-
 // whether the properties say that nothing is done for this kind
 [[gnu::always_inline]] static inline bool IsExcluded(ArmProps* props, const u32* kind) {
     u32* kinds = props->mKinds;
@@ -261,11 +247,11 @@ bool UpdateArmPullBack(ArmPullBack* self, ArmSkeleton* skeleton) __asm__("Fn_710
     f32 angle = 0.0f;
     f32 lengthA = FastSqrt(length2A);
     f32 length2B = by * by + bx * bx + bz * bz;
-    if (length2B > 0.0f && lengthA > 1.1920929e-7f) {
+    if (length2B > 0.0f && lengthA > kFloatEpsilon) {
         f32 lengthB = length2B * FastRsqrt(length2B);
-        if (lengthB > 1.1920929e-7f) {
+        if (lengthB > kFloatEpsilon) {
             f32 dot = ax * bx + ay * by + az * bz;
-            angle = acosf(ClampToOne(dot / (lengthA * lengthB)));
+            angle = acosf(ClampSigned(dot / (lengthA * lengthB)));
         }
     }
     return angle;
@@ -334,14 +320,14 @@ bool UpdateArmPullBack(ArmPullBack* self, ArmSkeleton* skeleton) {
         skeleton->ClearChanged();
         return true;
     }
-    if ((self->mFlags & 0xF8) != 0xD8 || self->mActive < 1 || self->mSuspended > 0) {
+    if (!IsActiveState(self->mFlags) || self->mActive < 1 || self->mSuspended > 0) {
         LeaveArm(self, world, skeleton);
         return true;
     }
     ArmProps* props = self->mProps;
     EntityWorld* objects = world->GetObjects();
     const u32* kind = nullptr;
-    s32 owner = FindByName(self, world->mNames, 0x640E91F1, kKindOwner);
+    s32 owner = FindByName(self, world->mNames, kNameOwner, kKindOwner);
     if (owner != -1) {
         EntityBase* object = objects->mEntries[SlotOf(owner)].mEntity;
         if (object && object->mHandle == (u32)owner && IsAlive(object) && object->GetTypeId() == kKindOwner)
@@ -377,16 +363,16 @@ bool UpdateArmPullBack(ArmPullBack* self, ArmSkeleton* skeleton) {
             f32 limit = self->mProps->mMaxDistance;
             if (limit > 0.0f) {
                 distance.mHas = true;
-                value = value - limit >= 0.0f ? limit : value;
+                value = Min(value, limit);
                 distance.mValue = value;
             }
             // less when the player looks up or down
             f32 pitch = 0.0f;
-            u32 handle = *FindComponent(self->mEntity, kFirstPersonViewClass);
-            if (EntityBase* view = objects->Find(handle, kFirstPersonViewClass))
-                pitch = ClampToOne(__builtin_fabsf(((FirstPersonView*)view)->mPitch->GetValue()));
+            u32 handle = *FindComponent(self->mEntity, kTypeFirstPersonView);
+            if (EntityBase* view = objects->Find(handle, kTypeFirstPersonView))
+                pitch = ClampSigned(__builtin_fabsf(((FirstPersonView*)view)->mPitch->GetValue()));
             f32 y = self->mProps->mPitchCurve.Evaluate(pitch, nullptr);
-            f32 rest = powf(1.0f - y, gRunsAt60 == 0 ? 2.0f : 1.0f);
+            f32 rest = powf(1.0f - y, gFrameRateMode == k30Fps ? 2.0f : 1.0f);
             distance.mHas = true;
             distance.mValue = value * (1.0f - rest) + 0.0f;
             hasHit = true;

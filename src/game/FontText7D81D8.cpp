@@ -6,20 +6,16 @@
 #include "game/AssetRef.h"
 #include "game/ArrayBundle.h"
 #include "math/Constants.h"
+#include "memory/Alloc.h"
 #include "render/RenderStateBlock.h"
 #include "res/ResourceRegistry.h"
 #include "util/HeapArray.h"
+#include "util/PlacementNew.h"
 #include "util/SharedPtr.h"
+#include "util/StaticGuard.h"
+#include "util/VirtualSlots.h"
 
-inline void* operator new(size_t, void* where) noexcept {
-    return where;
-}
-
-void* operator new[](size_t size, const char* tag, void* heap);  // 0x71000227C0
 void* CopyBytes(void* dst, const void* src, size_t n) __asm__("Fn_710138EDC0");
-
-extern "C" int __cxa_guard_acquire(u64* guard);
-extern "C" void __cxa_guard_release(u64* guard);
 
 // function-local statics of 0.01 shared with other functions
 extern u64 gGuardScaleX __asm__("g_710182FB00");
@@ -28,7 +24,7 @@ extern u64 gGuardScaleY __asm__("g_710182FB10");
 extern f32 gScaleY __asm__("g_710182FB08");
 
 [[gnu::always_inline]] inline f32 GetScaleX() {
-    if (!(__atomic_load_n((u8*)&gGuardScaleX, __ATOMIC_ACQUIRE) & 1)) {
+    if (!IsInitialized(&gGuardScaleX)) {
         if (__cxa_guard_acquire(&gGuardScaleX)) {  // cold
             gScaleX = 0.01f;                        // cold
             __cxa_guard_release(&gGuardScaleX);    // cold
@@ -38,7 +34,7 @@ extern f32 gScaleY __asm__("g_710182FB08");
 }
 
 [[gnu::always_inline]] inline f32 GetScaleY() {
-    if (!(__atomic_load_n((u8*)&gGuardScaleY, __ATOMIC_ACQUIRE) & 1)) {
+    if (!IsInitialized(&gGuardScaleY)) {
         if (__cxa_guard_acquire(&gGuardScaleY)) {  // cold
             gScaleY = 0.01f;                        // cold
             __cxa_guard_release(&gGuardScaleY);    // cold
@@ -74,7 +70,7 @@ extern u8 vt_SharedArray[] __asm__("g_71017B00C0");
     b->state34 = 0xFF00;
     b->state36 = 0xFF;
     b->state37 = 0;
-    b->targetMode = 0xFFFFFFFF;
+    b->targetMode = RenderStateBlock::kAllTargets;
     b->targetCount = 1;
     RenderStateTarget& t = b->targets[0];
     t.data[0] = 0;
@@ -140,12 +136,8 @@ struct SharedArray {
     TSharedPtr<void>* mData;  // 0x10
 };
 
-class AssetSource {
+class AssetSource : public VirtualSlots<4> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
     virtual AssetRef Resolve(const AssetKey* key);  // +0x20
 };
 
@@ -362,7 +354,7 @@ void ConstructFontText(FontText* self, s32 id, FontTextDesc* desc, const TShared
     if (desc->mIds.mCount || desc->mIds.mCapacity) {
         u64* data = nullptr;
         if (desc->mIds.mCapacity)
-            data = (u64*)operator new[]((s64)desc->mIds.mCapacity * sizeof(u64), "NA(0)", nullptr);
+            data = (u64*)HeapAllocArray((s64)desc->mIds.mCapacity * sizeof(u64));
         self->mIds.mData = data;
         for (s32 i = 0; i < self->mIds.mCount; i++)
             data[i] = desc->mIds.mData[i];

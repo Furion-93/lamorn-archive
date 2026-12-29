@@ -2,16 +2,9 @@
 // gives: a looping track goes back to its loop start after the last key, between two keys it is linear and cut to a
 // whole number, before and after them it is the first or the last key.
 // Built for size ([[gnu::cold]]). Names are guesses.
+#include "anim/TrackClock.h"
+#include "math/MinMax.h"
 #include "types.h"
-
-struct Clock {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void GetTime(void* a1, void* a2, f32* time);  // 0x28
-};
 
 struct IntTrack {
     u8 unk00[0x20];
@@ -25,15 +18,13 @@ struct IntTrack {
     Clock* mClock;   // 0x40
 };
 
-static inline f32 Max(f32 a, f32 b) { return a - b >= 0.0f ? a : b; }
-static inline f32 Min(f32 a, f32 b) { return a - b >= 0.0f ? b : a; }
-
-bool SampleIntTrack(IntTrack* self, void* a1, void* a2, s32* out) __asm__("_Z12SampleDFBE70P14IntTrackDFBE70PvS1_Pi");
+bool SampleIntTrack(IntTrack* self, void* source, void* unk, s32* out)
+    __asm__("_Z12SampleDFBE70P14IntTrackDFBE70PvS1_Pi");
 
 // 0x7100DFBE70
-[[gnu::cold]] bool SampleIntTrack(IntTrack* self, void* a1, void* a2, s32* out) {  // hot
+[[gnu::cold]] bool SampleIntTrack(IntTrack* self, void* source, void* unk, s32* out) {  // hot
     f32 time = 0.0f;
-    self->mClock->GetTime(a1, a2, &time);
+    self->mClock->GetTime(source, unk, &time);
     s32 last = self->mCount - 1;
     f32 start = self->mStart;
     f32 rate = self->mRate;
@@ -57,7 +48,7 @@ bool SampleIntTrack(IntTrack* self, void* a1, void* a2, s32* out) __asm__("_Z12S
         value = self->mKeys[index];
     } else {
         f32 rest = rel - (f32)index * step;
-        f32 frac = Min(Max(0.0f, rate * rest), 1.0f);
+        f32 frac = Clamp01(rate * rest);
         f32 a = (f32)self->mKeys[index];
         f32 b = (f32)self->mKeys[index + 1];
         value = (s32)(a * (1.0f - frac) + frac * b);

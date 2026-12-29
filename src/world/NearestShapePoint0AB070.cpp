@@ -1,11 +1,13 @@
 // The point closest to p on the shapes of a list of objects: for every alive object with a node, the
-// shape set of its link 0x3F069BE4 (an object of that type, vtable +0x80) is tested shape by shape
+// shape set of its link kColliderClass (an object of that type, vtable +0x80) is tested shape by shape
 // (Fn_71000931D0 with the node's transform); the nearest hit wins. Returns the squared distance
 // (FLT_MAX for none) and stores the point when asked. Names are guesses.
+#include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "game/ParamDefault.h"
+#include "math/Numbers.h"
 #include "math/Types.h"
-
-extern const u32 kParamDefault;  // 0x71013CE3C0, returned for a missing key
+#include "util/VirtualSlots.h"
 
 struct Xform {
     Matrix34 mMatrix;  // 0x00
@@ -53,19 +55,17 @@ struct ShapeSet {
     ShapeEntry* mEntries;  // 0x30
 };
 
-struct Object {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
+struct Object : VirtualSlots<3> {
     virtual u32 GetTypeId();  // +0x18
     u8 _08[0x10];
     u32 mId;                  // 0x18
     u8 mFlags;                // 0x1C
     u8 _1D[3];
     Node* mNode;              // 0x20
-
-    // vtable +0x80
-    ShapeSet* Shapes() { return (*(ShapeSet* (**)(Object*))(*(u8**)this + 0x80))(this); }
+};
+// the same object, for a function further back in the vtable
+struct ShapedObject : VirtualSlots<16> {
+    virtual ShapeSet* Shapes();  // +0x80
 };
 
 inline Object* FindAlive(EntityTable* table, u32 handle) {
@@ -91,7 +91,7 @@ f32 NearestShapePoint(EntityTable* table, const Vec3* p, const HandleList* list,
 // 0x71000AB070
 f32 NearestShapePoint(EntityTable* table, const Vec3* p, const HandleList* list, Vec3* out) {
     Vec3 best = {0.0f, 0.0f, 0.0f};
-    f32 bestDist = 3.40282347e+38f;
+    f32 bestDist = kMaxFloat;
     for (u32 *it = list->mHandles, *end = it + list->mCount; it != end; ++it) {
         Object* o = FindAlive(table, *it);
         if (!o)
@@ -99,17 +99,17 @@ f32 NearestShapePoint(EntityTable* table, const Vec3* p, const HandleList* list,
         Node* node = o->mNode;
         if (!node)
             continue;
-        Object* e = FindAlive(table, node->Get(0x3F069BE4));
-        if (!e || e->GetTypeId() != 0x3F069BE4)
+        Object* e = FindAlive(table, node->Get(kColliderClass));
+        if (!e || e->GetTypeId() != kColliderClass)
             continue;
-        ShapeSet* set = e->Shapes();
+        ShapeSet* set = ((ShapedObject*)e)->Shapes();
         Xform* xf = node->mXform;
         Placement at;
         __builtin_memcpy(&at.mMatrix, &xf->mMatrix, sizeof(Matrix34));
         at.mUnk3C = {0.0f, 0.0f, 0.0f};
         at.mPos = xf->mPos;
         Vec3 local = {0.0f, 0.0f, 0.0f};
-        f32 localDist = 3.40282347e+38f;
+        f32 localDist = kMaxFloat;
         for (s64 i = 0, n = set->mCount; i < n; ++i) {
             void* shape = set->mEntries[i].mShape;
             if (!shape)

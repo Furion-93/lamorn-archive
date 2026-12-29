@@ -1,4 +1,5 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
+// build-flags: -fno-finite-loops
 #include "types.h"
 #include "util/RawMemory.h"
 
@@ -38,25 +39,32 @@ u64 Fn_7100B38958(ObjB38958* self) __asm__("Fn_7100B38958");
 
 // 0x7100B38958
 u64 Fn_7100B38958(ObjB38958* self) {
+    u64 value;
+    u32 last;
     Free(self->mUnk480);
     if (self->mUnk3F8 != 0) {
-        u64 v2 = self->mUnk460;
-        if (v2 != 0) {
-            u64 v3 = self->mUnk468;  // cold
-            u64 l0 = v2;  // cold
+        value = self->mUnk460;  // count 200
+        if (value != 0) {  // count 200
+            u8* at45C = (u8*)self + 0x45C;  // cold
+            u8* at3FC = (u8*)self + 0x3FC;  // cold
             for (;;) {  // cold
-                u64 t0 = (u64)(((u64)((u64)l0 + 0xC) == (u64)((u64)self + 0x45C)) ? (u64)((u64)self + 0x3FC) : (u64)((u64)l0 + 0xC));  // cold
-                if (t0 == v3) {  // cold
+                u64 inner = value + 12;  // count 200
+                value = inner == (u64)at45C ? (u64)at3FC : inner;  // count 200
+                if (value == self->mUnk468) {  // count 200
                     break;
                 }
-                l0 = t0;  // cold
             }
         }
+    } else {
+        last = (u32)(u64)self;  // count 400
     }
     Free(self->mUnk3A8);
-    if ((s32)DROP_REF_COUNT(self->mUnk318) <= 0) {
-        u64 v6 = self->mUnk318;  // cold
-        ((void (*)(u64))VtableEntry(v6, 0x8))(v6);  // cold
+    u64 inner2 = self->mUnk318 + 8;
+    u32 made = __atomic_sub_fetch((u32*)(inner2), 1, __ATOMIC_ACQ_REL);
+    if ((s32)made <= 0) {
+        u64 field318 = self->mUnk318;  // cold
+        u64 method = At<u64>(At<u64>(field318, 0), 8);  // cold
+        ((void (*)(u64))method)(field318);  // cold
     }
     Free(self->mUnk300);
     Fn_7100B38A54((u8*)self + 0x2E0);
@@ -67,9 +75,10 @@ u64 Fn_7100B38958(ObjB38958* self) {
     DestroyDtor3E51B0((u8*)self + 0x188);
     DestroyDtor3E51B0((u8*)self + 0xA8);
     DestroyOwnedArray660040((u8*)self + 0x80);
-    u64 v14 = self->mUnk48;
-    if (v14 != 0) {
-        ((void (*)(u64, void*))VtableEntry(v14, 0x8))(v14, (u8*)self + 0x40);
+    u64 field48 = self->mUnk48;
+    if (field48 != 0) {
+        u64 method2 = At<u64>(At<u64>(field48, 0), 8);
+        ((void (*)(u64, void*))method2)(field48, (u8*)self + 0x40);
     }
     self->mUnk48 = 0;
     return Fn_71002ED5C4(self);

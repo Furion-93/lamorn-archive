@@ -1,9 +1,8 @@
 // build-flags: -fno-finite-loops
 // Destructor of a ring of 12-byte trivially destructible items: walks the live items, then frees the
 // buffer. Names are guesses.
+#include "memory/Alloc.h"
 #include "types.h"
-
-void Free(void* ptr);  // 0x7100002A38
 
 struct Item {
     u8 mData[0xC];

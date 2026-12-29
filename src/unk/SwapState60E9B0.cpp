@@ -5,10 +5,8 @@
 // counts) and two plain blocks. Names are guesses.
 #include "types.h"
 #include "util/Bytes.h"
-
-extern "C" void* memcpy(void* dst, const void* src, size_t n);
-// memcpy as a plain call (the original never expands these copies inline)
-extern "C" void* memset(void* dst, int c, size_t n);
+#include "util/CString.h"
+#include "util/PlacementNew.h"
 
 struct Pair {
     u64 a;
@@ -50,8 +48,6 @@ struct TwoEnded {
 struct Quad {
     u32 w[4];
 };
-
-inline void* operator new(size_t, void* where) noexcept { return where; }
 
 struct Entry30 {
     u8 mData[0x30];

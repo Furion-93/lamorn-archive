@@ -4,8 +4,10 @@
 // (0x7100E43910); all names are guesses.
 #include "main/Event.h"
 #include "main/MainLoop.h"
+#include "util/Atomic.h"
 #include "util/String.h"
 #include "game/GameFlowInput.h"
+#include "util/VirtualSlots.h"
 
 struct FrameInfo;
 class EventDispatcher;
@@ -29,7 +31,7 @@ public:
         gNullResource.AddRef();
     }
     ~THandle() {
-        if (__atomic_sub_fetch(&mObj->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)
+        if (DropCount(&mObj->mRefCount) <= 0)
             mObj->Destroy();  // inline-cold
     }
 
@@ -158,11 +160,8 @@ public:
 };
 
 // frame handlers registered with the game system
-class IFrameHandler {
+class IFrameHandler : public VirtualSlots<3> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
     virtual bool HandleFrame(FrameInfo* info);                  // +0x18, the frame starts here
     virtual bool WantsFrame(FrameInfo* info);                   // +0x20
     virtual bool PassesFrame();                                 // +0x28, lower handlers still see it

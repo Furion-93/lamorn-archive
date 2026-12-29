@@ -1,6 +1,11 @@
 // More small helpers the generators could not express. Names are guesses.
+#include "game/EntityFlags.h"
 #include "types.h"
+#include "memory/Alloc.h"
 #include "nn/Result.h"
+#include "nn/os.h"
+#include "util/Atomic.h"
+#include "util/HandleListParts.h"
 #include "util/RefCounted.h"
 #include "util/RefPairs.h"
 
@@ -122,13 +127,12 @@ struct AppResUnk18Item {
     u8* mCtrl;
     u64 mExtra;
 };
-void Free(void* ptr);  // 0x7100002A38
 
 void DestroyAppResUnk18Items(u8* begin, u8* end) __asm__("Fn_710030DB10");
 // 0x710030DB10
 void DestroyAppResUnk18Items(u8* begin, u8* end) {
     for (AppResUnk18Item* it = (AppResUnk18Item*)begin; it != (AppResUnk18Item*)end; it++) {
-        if (it->mCtrl && __atomic_sub_fetch((s32*)(it->mCtrl + 8), 1, __ATOMIC_SEQ_CST) == 0)
+        if (it->mCtrl && DropCount((s32*)(it->mCtrl + 8)) == 0)
             Free(it->mCtrl);
     }
 }
@@ -165,7 +169,7 @@ Vec3 Predict35ED90(void* self, MovingFrame* obj, float t) __asm__("Fn_710035ED90
 Vec3 Predict35ED20(void* self, MovingFrame* obj, float t) __asm__("fn_710035ED20");
 // 0x710035ED20
 Vec3 Predict35ED20(void* self, MovingFrame* obj, float t) {
-    if (obj->mFlags & 0x80)
+    if (obj->mFlags & kEntityIsPlayer)
         return Predict35ED90(self, obj, t);
     Vec3 v = GetVelocity(self, obj);
     return obj->mFrame->mPos + v * t;
@@ -202,20 +206,6 @@ bool InitPageMap(PageMap* self, u8* base, u64 size, u64* pages, u64 pagesSize) _
 }
 
 // ---- take the entry with a handle out of its type's list (under the write lock)
-namespace nn::os {
-struct ReaderWriterLockType;
-void AcquireWriteLock(ReaderWriterLockType* lock);
-void ReleaseWriteLock(ReaderWriterLockType* lock);
-}  // namespace nn::os
-
-struct HandleList {
-    u8 unk00[0x68];
-};
-// removes the first node the predicate accepts and returns it (0 if none)
-void* TakeIf(HandleList* list, bool (*pred)(void* item, const u64* key),
-             const u64* key) __asm__("Fn_71008EFBA8");
-bool HandleEquals(void* item, const u64* key) __asm__("Fn_7100E76A6C");
-
 struct HandleTable {
     u8 unk000[0x558];
     HandleList mLists[11];  // 0x558, one per handle type
@@ -260,22 +250,22 @@ struct JobSystem {
     u8 unk008[0x2F8];
     JobSlot mSlots[1024];  // 0x300
 };
-extern JobSystem* gJobSystem3FA20;  // 0x710182C830
-void CancelSlot3FA20(void* queue, JobSlot* slot, u64 flag) __asm__("Fn_710008F360");
+extern JobSystem* gJobSystem __asm__("gJobSystem3FA20");  // 0x710182C830
+void CancelSlot(void* queue, JobSlot* slot, u64 flag) __asm__("Fn_710008F360");
 
-void CancelJob3FA20(u32 handle, u8 flag) __asm__("fn_710003FA20");
+void CancelJob(u32 handle, u8 flag) __asm__("fn_710003FA20");
 // 0x710003FA20
-void CancelJob3FA20(u32 handle, u8 flag) {
+void CancelJob(u32 handle, u8 flag) {
     if (!handle)
         return;
-    JobSystem* first = gJobSystem3FA20;
+    JobSystem* first = gJobSystem;
     u32 index = handle & 0x3FF;
-    if (__atomic_load_n(&first->mSlots[index].mHandle, __ATOMIC_ACQUIRE) != handle)
+    if (LoadAcquire(&first->mSlots[index].mHandle) != handle)
         return;
-    JobSystem* sys = gJobSystem3FA20;  // cold
+    JobSystem* sys = gJobSystem;  // cold
     JobSlot* slot = &sys->mSlots[index];  // cold
-    CancelSlot3FA20(sys->mQueue, slot, flag);  // cold
-    while (__atomic_load_n(&gJobSystem3FA20->mSlots[index].mHandle, __ATOMIC_ACQUIRE) == handle)  // cold
+    CancelSlot(sys->mQueue, slot, flag);  // cold
+    while (LoadAcquire(&gJobSystem->mSlots[index].mHandle) == handle)  // cold
         __builtin_arm_yield();  // cold
 }
 
@@ -340,7 +330,7 @@ struct SharedSlotRing {
     s32 mCapacity;      // 0x18
 };
 
-void DestroyRange7822C0(SharedSlotRing* ring, u64 index, SharedSlotRing* endRing, u64 endIndex)
+void DestroyRange(SharedSlotRing* ring, u64 index, SharedSlotRing* endRing, u64 endIndex)
     __asm__("fn_71007822C0");
 // 0x71007822C0
 struct SharedSlotIter {
@@ -350,7 +340,7 @@ struct SharedSlotIter {
     bool operator!=(const SharedSlotIter& o) const { return !(*this == o); }
 };
 
-void DestroyRange7822C0(SharedSlotRing* ring, u64 index, SharedSlotRing* endRing, u64 endIndex) {
+void DestroyRange(SharedSlotRing* ring, u64 index, SharedSlotRing* endRing, u64 endIndex) {
     SharedSlotIter it = {ring, index};
     SharedSlotIter end = {endRing, endIndex};
     for (; it != end; ++it.mIndex) {
@@ -384,9 +374,9 @@ struct EntryIter {
     bool operator!=(const EntryIter& o) const { return !(*this == o); }
 };
 
-void DestroyRange919130(EntryRing* ring, u64 index, EntryRing* endRing, u64 endIndex) __asm__("fn_7100919130");
+void DestroyRange(EntryRing* ring, u64 index, EntryRing* endRing, u64 endIndex) __asm__("fn_7100919130");
 // 0x7100919130
-void DestroyRange919130(EntryRing* ring, u64 index, EntryRing* endRing, u64 endIndex) {
+void DestroyRange(EntryRing* ring, u64 index, EntryRing* endRing, u64 endIndex) {
     EntryIter it = {ring, index};
     EntryIter end = {endRing, endIndex};
     for (; it != end; ++it.mIndex) {
@@ -394,7 +384,7 @@ void DestroyRange919130(EntryRing* ring, u64 index, EntryRing* endRing, u64 endI
         u64 cap = (s64)it.mRing->mCapacity;
         u64 wrapped;
         Entry& e = it.mRing->mEntries[__builtin_sub_overflow(pos, cap, &wrapped) ? pos : wrapped];
-        if (e.mBlock != nullptr && __atomic_sub_fetch(&e.mBlock->mRefs, 1, __ATOMIC_ACQ_REL) == 0)
+        if (e.mBlock != nullptr && DropCountAcqRel(&e.mBlock->mRefs) == 0)
             Free(e.mBlock);
     }
 }

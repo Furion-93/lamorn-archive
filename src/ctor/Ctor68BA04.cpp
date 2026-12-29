@@ -1,5 +1,6 @@
 // Drafted by tools/gen_ctor.py, then simplified. Names are guesses.
 #include "types.h"
+#include "util/RawMemory.h"
 
 extern u8 G_71006EBC78[] __asm__("g_71006EBC78");
 extern u8 kIdentity[] __asm__("g_71013C0168");
@@ -52,34 +53,51 @@ void Fn_710068BA04(Obj68BA04* self, u64 a1) __asm__("Fn_710068BA04");
 // 0x710068BA04
 void Fn_710068BA04(Obj68BA04* self, u64 a1) {
     ComponentBaseCtor(self, a1);
-    self->mVtable = Vtable_710180E6B0;
+    u8* vtable = (u8*)Vtable_710180E6B0;
+    asm volatile("" : "+r"(vtable));
+    asm volatile("" : : : "memory");
+    self->mUnk80 = 0;
+    self->mVtable = vtable;
+    u8* callback = (u8*)G_71006EBC78;
+    asm volatile("" : "+r"(callback));
+    self->mUnk70 = callback;
+    self->mUnk78 = 0;
+    u8* at188 = (u8*)self + 0x188;
+    asm volatile("" : "+r"(at188));
+    u8* data = (u8*)kIdentity;
+    asm volatile("" : "+r"(data));
+    self->mUnkB0 = (u8*)self + 0x90;
+    u8* atC4 = (u8*)self + 0xC4;
+    asm volatile("" : "+r"(atC4));
+    u64 constant = 0x30;
+    asm volatile("" : "+r"(constant));
+    self->mUnk118 = atC4;
+    u8* at120 = (u8*)self + 0x120;
+    asm volatile("" : "+r"(at120));
+    self->mUnk84 = 0;
+    At<u32>(at120, 0) = 0;
+    u8* at120PlusC = at120 + 0xC;
+    self->mUnk88 = 0;
+    self->mUnkB8 = 0;
+    self->mUnkBC = 0;
+    self->mUnkC0 = 0;
+    self->mUnk124 = 0;
+    self->mUnk128 = 0;
+    self->mUnk170 = 0;
     self->mUnk40 = 0;
     self->mUnk48 = 0;
     self->mUnk50 = 0;
     self->mUnk58 = 0;
+    asm volatile("" : : : "memory");
     self->mUnk60 = 0;
     self->mUnk68 = self;
-    self->mUnk70 = G_71006EBC78;
-    self->mUnk78 = 0;
-    self->mUnk80 = 0;
-    self->mUnk84 = 0;
-    self->mUnk88 = 0;
     self->mUnkA0 = 0;
     self->mUnkA8 = 0;
-    self->mUnkB0 = (u8*)self + 0x90;
-    self->mUnkB8 = 0;
-    self->mUnkBC = 0;
-    self->mUnkC0 = 0;
     self->mUnk108 = 0;
     self->mUnk110 = 0;
-    self->mUnk118 = (u8*)self + 0xC4;
-    self->mUnk120 = 0;
-    self->mUnk124 = 0;
-    self->mUnk128 = 0;
-    self->mUnk170 = 0;
     self->mUnk178 = 0;
-    self->mUnk180 = (u8*)self + 0x12C;
-    RawMemcpy((u8*)self + 0x188, kIdentity, 0x30);
-    self->mUnk1B8 = 0xFFFFFFFF;
+    self->mUnk180 = at120PlusC;
+    RawMemcpy(at188, data, constant);
     self->mUnk1BC = 0;
+    self->mUnk1B8 = 0xFFFFFFFF;
 }

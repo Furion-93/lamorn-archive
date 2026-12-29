@@ -3,6 +3,7 @@
 // +0x1E), each through a virtual lookup, and returns the first answer. Names are guesses. Status M: the
 // original places the found-return inside the front loop and addresses the part sets from mParts.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
 struct TypeBits128 {
     u64 w[2];
@@ -16,15 +17,7 @@ static inline bool HasTypeBit(const TypeBits128& bits, s32 type) {
     return (bits.w[(u64)(s64)type >> 6] & (1ull << (s64)type)) != 0;
 }
 
-struct PartLookup {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
+struct PartLookup : VirtualSlots<8> {
     virtual void* FindA(s32 type);  // +0x40
     virtual void* FindB(s32 type);  // +0x48
 };

@@ -7,13 +7,14 @@
 #include "audio/AudioVec.h"
 #include "audio/Curve.h"
 #include "game/EntityWorld.h"
+#include "math/VectorMath.h"
 
 extern const f32 kTiny __asm__("g_71013BEF18");  // 1e-3
 extern const f32 kAngleScale __asm__("g_71013BE4D4");
 
 struct AngleOwner;
 void CopyAngle(AngleOwner* self) __asm__("_Z15CopyAngle6F6DF0P16AngleOwner6F6DF0");  // 0x71006F6DF0
-AudioVec3 Direction(EntityBase* target, EntityWorld* world, u64 a2) __asm__("_Z9Get47717CP9Obj47717Cmm");
+AudioVec3 Direction(EntityBase* target, EntityWorld* world, u64 unk) __asm__("_Z9Get47717CP9Obj47717Cmm");
 void Step(void* self, EntityWorld* world, f32 dt) __asm__("Fn_7100476E58");
 
 struct Curves {
@@ -90,7 +91,7 @@ void TurnTrack(Turn* self, EntityWorld* world, f32 dt) {
             const Placement* place = self->mEntity->mPlacement;
             AudioVec3 h = {place->mMatrix[0][2], 0.0f, place->mMatrix[2][2]};
             AudioVec3 n = {0.0f, 0.0f, 0.0f};
-            if (IsFinite(h.x) && IsFinite(h.z) && h.x * h.x + h.y * h.y + h.z * h.z >= kMinLengthSq) {
+            if (IsFinite(h.x) && IsFinite(h.z) && Dot(h, h) >= kMinLengthSq) {
                 float32x4_t q = LoadVec4(&h);
                 n = FromVec4(vmulxq_lane_f32(q, Rsqrt2(LengthSq2(q)), 0));
             }

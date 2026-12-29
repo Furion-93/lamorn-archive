@@ -2,13 +2,7 @@
 // of the entity behind the handle at +0x40 (cast with CastEntity), 0 without one. Names are
 // guesses.
 #include "game/EntityWorld.h"
-
-struct TypedValue {
-    u32 data;
-    u32 type;
-    TypedValue(u32 d, u32 t) : data(d), type(t) {}
-    TypedValue(const TypedValue& other);
-};
+#include "unk/TypedValue.h"
 
 struct IdComponent {
     u8 _000[0x160];

@@ -1,9 +1,7 @@
 // A heap array of 0xA8-byte entries holding two optional small buffers (engaged flags behind them);
 // destroying it releases the engaged buffers, last member first, then the array. Names are guesses.
+#include "audio/SoundSmallBuffer.h"
 #include "util/Heap.h"
-
-struct SoundSmallBuffer;
-void DestroySoundSmallBuffer(SoundSmallBuffer* buffer) __asm__("Fn_710029F348");  // 0x710029F348
 
 struct OptionalSoundBuffer {
     u8 mBuffer[0x38];  // 0x00, a SoundSmallBuffer first

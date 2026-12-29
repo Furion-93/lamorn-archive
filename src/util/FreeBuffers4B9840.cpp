@@ -1,4 +1,5 @@
 // Frees the three heap buffers of an object (the one at +0x20 is cleared first). Names are guesses.
+#include "util/Atomic.h"
 #include "util/Heap.h"
 
 struct Buffers {
@@ -14,7 +15,7 @@ struct Buffers {
 // 0x71004B9840
 void Buffers::FreeBuffers() {  // hot
     if (void* c = mBufferC) {
-        __atomic_store_n(&mBufferC, nullptr, __ATOMIC_RELAXED);
+        StoreRelaxed(&mBufferC, nullptr);
         Allocator* owner = gHeapRegions.owners[((uintptr_t)c - gHeapRegions.base) >> 20];
         owner = owner ? owner : gDefaultAllocator;
         if (owner)

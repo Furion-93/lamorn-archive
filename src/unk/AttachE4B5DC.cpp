@@ -1,4 +1,5 @@
 #include "math/Functions.h"
+#include "math/MatrixMath.h"
 #include "math/Transform.h"
 
 // A joint that pins a point of one body to another body (the family of InitE4B43C in
@@ -68,9 +69,7 @@ bool Attach(Joint* self, void* ctx, World* world, const Matrix34* inv) {
         Vec3* local = (Vec3*)body->mLocal.pos;
         *local = p;
         Vec3 w = TransformPoint(ob[owner].mWorld, *local);
-        body->mWorld.m[0][3] = w.x;
-        body->mWorld.m[1][3] = w.y;
-        body->mWorld.m[2][3] = w.z;
+        SetPositionOf(body->mWorld, w);
     }
     if (self->mNext && !self->mNext->Apply(ctx, world, nullptr)) return false;  // cold
     return true;

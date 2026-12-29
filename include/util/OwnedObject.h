@@ -4,6 +4,6 @@
 #include "types.h"
 
 struct OwnedObject {
-    virtual void Unk00();
+    virtual void Destroy();
     virtual void Delete();  // +0x08
 };

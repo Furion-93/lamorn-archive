@@ -7,16 +7,12 @@
 // covered (the copy and free of a list that grows stay unexecuted). Mutants: 15 of 18 executed caught, 2 inconclusive
 // (the local points, weak stack notes), 1 missed (a constant stack argument of a stub). Same size as the original;
 // the frame order and some scheduling differ.
+#include "math/RowSum.h"
 #include "memory/Alloc.h"
 #include "world/Navigator.h"
 
 void ReserveInline(NavRegionList* list, s64 count) __asm__("Fn_71001A2F64");             // 0x71001A2F64
 void PushRegion(NavRegionList* list, NavRegion* const* region) __asm__("Fn_71001BAB54");  // 0x71001BAB54
-
-[[gnu::always_inline]] static inline f32 Sum(float32x4_t v) {
-    float32x2_t s = vadd_f32(vget_high_f32(v), vget_low_f32(v));
-    return vget_lane_f32(vpadd_f32(s, s), 0);
-}
 
 // {x, y, z, 1}
 [[gnu::always_inline]] static inline float32x4_t LoadPoint(const AudioVec3* v) {
@@ -42,8 +38,8 @@ void PushRegion(NavRegionList* list, NavRegion* const* region) __asm__("Fn_71001
     for (int i = 0; i < 3; i++) {
         float32x4_t a = vmulq_f32(inverse[i], boxMin);
         float32x4_t b = vmulq_f32(inverse[i], boxMax);
-        min[i] = Sum(vminq_f32(a, b));
-        max[i] = Sum(vmaxq_f32(a, b));
+        min[i] = SumOfLanes(vminq_f32(a, b));
+        max[i] = SumOfLanes(vmaxq_f32(a, b));
     }
     NavBox local;
     StorePoint(&local.mMin, min);
@@ -55,7 +51,7 @@ void PushRegion(NavRegionList* list, NavRegion* const* region) __asm__("Fn_71001
     ReserveInline(list, count);
     if (list->mIsOnHeap) {
         if (list->mHeapCapacity < (u32)count) {
-            NavRegion** items = (NavRegion**)operator new[]((s64)count * sizeof(NavRegion*), "NA(0)", nullptr);
+            NavRegion** items = (NavRegion**)HeapAllocArray((s64)count * sizeof(NavRegion*));
             for (s64 i = 0; i < list->mHeapCount; i++)
                 items[i] = list->mHeap[i];
             HeapFree(list->mHeap);

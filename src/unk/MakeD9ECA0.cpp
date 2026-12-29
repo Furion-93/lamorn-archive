@@ -1,12 +1,10 @@
 // build-flags: -fno-builtin-memcpy
-// Creates a 0xE8-byte node of kind 0x57 and fills it from a source (a1) and a context (a2): a small
+// Creates a 0xE8-byte node of kind 0x57 and fills it from a source (src) and a context (ctx): a small
 // array of up to four 16-byte entries, a 64-byte block, a pointer and an optional 64-byte block.
 // Returns {true, node}. Names are guesses.
+#include "memory/Alloc.h"
 #include "types.h"
-
-void* operator new(size_t size, const char* tag, void* heap);
-
-extern "C" void* memcpy(void* dst, const void* src, size_t n);
+#include "util/CString.h"
 
 struct Entry {
     u32 w[4];
@@ -70,7 +68,7 @@ struct Node;
 void InitNode(Node* self, u32 kind) __asm__("Fn_7100D8DB98");
 Array* ArrayOf(Node* self) __asm__("Fn_7100D8DC54");
 Data* DataOf(Node* self) __asm__("Fn_7100D8DC64");
-Array ReadArray(void* self, u8* a1, u8* a2, u8* a3) __asm__("Fn_7100D8BF70");
+Array ReadArray(void* self, u8* projection, u8* transform, u8* unk) __asm__("Fn_7100D8BF70");
 Block ReadBlock(u8* src, u8* ctx) __asm__("Fn_7100D9E9C0");
 void* PtrOf(u8* ctx) __asm__("Fn_7100B8256C");
 OptBlock ReadOpt(u8* ctx) __asm__("Fn_7100DA009C");
@@ -88,7 +86,7 @@ Result Make(void* self, u8* src, u8* ctx) __asm__("fn_7100D9ECA0");
 // differ only in temporary stack words that the stubbed ReadBlock leaves unwritten.
 // 0x7100D9ECA0
 Result Make(void* self, u8* src, u8* ctx) {  // hot
-    Node* node = (Node*)operator new(0xE8, "NA(0)", nullptr);
+    Node* node = (Node*)HeapAlloc(0xE8);
     InitNode(node, 0x57);
     *ArrayOf(node) = ReadArray(self, src + 0x48, src + 0x18, ctx + 0xB4);  // inline operator=
     Data* data = DataOf(node);

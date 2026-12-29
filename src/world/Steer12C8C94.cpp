@@ -10,15 +10,16 @@
 // notes on stale frame words in executed callees; a swapped min-speed select is caught (DIFFERENT).
 #include <arm_neon.h>
 
+#include "audio/AudioVec.h"
 #include "game/EntityWorld.h"
+#include "math/CurveValue.h"
 #include "math/Directions.h"
 #include "math/Functions.h"
+#include "math/Near.h"
+#include "math/Normalize.h"
+#include "math/Numbers.h"
 #include "math/Vectors.h"
 #include "util/FastMath.h"
-
-bool CanNormalizeVec(const Vec3* v);                                                      // 0x7100490D48
-Vec3 Normalized(const Vec3* v);                                                      // 0x7100490DAC
-f32 EvaluateCurveAt(const void* curve, f32 x, const void* unk);                                // 0x7100018B48
 
 extern const f32 kStillEps __asm__("g_71013BEE0C");  // 1e-4
 extern const f32 kSpeedEps __asm__("g_71013BEEAC");  // 1e-5
@@ -51,10 +52,10 @@ struct Body {
     u8 _42C[0x444 - 0x42C];
     f32 mSpeed;                // 0x444
 };
-Body* CastBody(EntityBase* e) __asm__("Fn_71007C0AA8");  // kind 0x228A335D
+Body* CastBody(EntityBase* e) __asm__("Fn_71007C0AA8");  // kind kTypeNavigation
 
 struct Avoider;
-Avoider* CastAvoider(EntityBase* e) __asm__("Fn_7100F60484");  // kind 0x444959AD
+Avoider* CastAvoider(EntityBase* e) __asm__("Fn_7100F60484");  // kind kTypeAvoider
 struct Avoid {
     Vec3 mVelocity;  // 0x00
     bool mHas;       // 0x0C
@@ -110,20 +111,10 @@ Limits* GetLimits(Self* self, EntityWorld* world) __asm__("fn_71012C84B4");
 Target* GetTarget(Self* self, EntityWorld* world) __asm__("Fn_71012C6B38");
 MinSpeed* GetMinSpeed(Self* self, EntityWorld* world) __asm__("fn_71012C6B60");
 
-// sqrt through one Newton step of the estimate, 0 for x <= 0
-static inline f32 Sqrt1Step(f32 x) {
-    float32x2_t v = vset_lane_f32(x, vdup_n_f32(1.0f), 0);
-    float32x2_t e = vrsqrte_f32(v);
-    uint32x2_t neg = vclez_f32(v);
-    e = vmul_f32(e, vrsqrts_f32(v, vmul_f32(e, e)));
-    e = vreinterpret_f32_u32(vbic_u32(vreinterpret_u32_f32(e), neg));
-    return x * vget_lane_f32(e, 0);
-}
-
 // degrees per second the direction turns at the given speed
 static inline f32 TurnRate(f32 speed, f32 dt) {
     f32 a = (1.0f - (speed - 12.0f) * gTurnFalloff) * 180.0f;
-    a = a - 45.0f >= 0.0f ? a : 45.0f;
+    a = Max(a, 45.0f);
     return a * dt * kDegToRad;
 }
 
@@ -138,7 +129,7 @@ struct Wish {
 
 [[gnu::always_inline]] static inline void AvoidOthers(Self* self, EntityWorld* world, const Body* body, f32 maxSpeed,
                                                       Wish* wish) {
-    Vec3 wanted = vec::Scale(wish->mDir, wish->mSpeed);
+    Vec3 wanted = wish->mDir * wish->mSpeed;
     Avoider* avoider = CastAvoider(FindAliveEntity(world->GetTable(), self->mAvoider));
     if (!avoider)
         return;
@@ -151,7 +142,7 @@ struct Wish {
         return;
     }
     wish->mSpeed = Vec3Length(&other.mVelocity);
-    wish->mDir = vec::Scale(other.mVelocity, FastRecip(wish->mSpeed));
+    wish->mDir = other.mVelocity * FastRecip(wish->mSpeed);
     if (body->mMode == kEase)
         wish->mFacing = wish->mDir;
 }
@@ -170,7 +161,7 @@ struct Wish {
     f32 next = self->mConfig->mAccel1 * dt + speed;
     next = next > maxSpeed ? maxSpeed : next;
     *outSpeed = next;
-    *outVel = vec::Scale(dir, next);
+    *outVel = dir * next;
 }
 
 [[gnu::always_inline]] static inline void SteerEasing(const Self* self, const Vec3& velocity, f32 speed,
@@ -178,7 +169,7 @@ struct Wish {
     f32 accel = self->mConfig->mAccel * dt;
     f32 left = wish.mSpeed - speed;
     f32 sign = left >= 0.0f ? 1.0f : -1.0f;
-    *outSpeed = accel < __builtin_fabsf(left) - 1.1920929e-07f ? accel * sign + speed : wish.mSpeed;
+    *outSpeed = accel < __builtin_fabsf(left) - kFloatEpsilon ? accel * sign + speed : wish.mSpeed;
     Vec3 dir;
     if (CanNormalizeVec(&velocity) && CanNormalizeVec(&wish.mDir)) {
         Vec3 now = Normalized(&velocity);
@@ -188,7 +179,7 @@ struct Wish {
         f32 a = __builtin_fabsf(wish.mSpeed);
         dir = a < kSpeedEps ? Vec3{a, a, a} : wish.mDir;
     }
-    *outVel = vec::Scale(dir, *outSpeed);
+    *outVel = dir * *outSpeed;
 }
 
 // shortens the step to the way left, but not below the minimum speed
@@ -196,7 +187,7 @@ struct Wish {
                                                        bool hasAnchor, const Vec3& anchor, Vec3* outVel,
                                                        f32* outSpeed, f32 dt) {
     f32 range = RangeLeft((Obj*)body->mRange, limits, &GetTarget(self, world)->mXform->mPos);
-    f32 leftSq = 3.4028235e+38f;
+    f32 leftSq = kMaxFloat;
     if (hasAnchor) {
         const Vec3& pos = GetTarget(self, world)->mXform->mPos;
         f32 dx = pos.x - anchor.x;
@@ -204,16 +195,16 @@ struct Wish {
         f32 dz = pos.z - anchor.z;
         leftSq = dx * dx + dy * dy + dz * dz;
     }
-    leftSq = range - leftSq >= 0.0f ? leftSq : range;
+    leftSq = Min(range, leftSq);
     f32 step = *outSpeed * dt;
     if (!(leftSq < step * step))
         return;
-    f32 speed = Sqrt1Step(leftSq) / dt;
+    f32 speed = RoughSqrt(leftSq) / dt;
     *outSpeed = speed;
     f32 min = GetMinSpeed(self, world)->mData->mMinSpeed;
-    *outSpeed = speed - min >= 0.0f ? speed : min;
+    *outSpeed = Max(speed, min);
     Vec3 dir = SafeNormalized(outVel);
-    *outVel = vec::Scale(dir, *outSpeed);
+    *outVel = dir * *outSpeed;
 }
 
 void Steer(Self* self, EntityWorld* world, Vec3* outVel, f32* outSpeed, Vec3* outFacing,

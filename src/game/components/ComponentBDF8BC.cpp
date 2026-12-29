@@ -1,3 +1,4 @@
+// Component kTypeOption (game/ComponentTypes.h).
 // Component with a callback, four owned objects and four pairs of heap arrays (only the destructor
 // is known). Names are guesses.
 #include "game/Component.h"
@@ -10,8 +11,8 @@ struct PodArrayPair {
     u64 unk20;
 };
 
-struct ComponentBDF8BC : Component {
-    ~ComponentBDF8BC() __asm__("Fn_7100BDF8BC");  // 0x7100BDF8BC
+struct OptionSetting : Component {
+    ~OptionSetting() __asm__("Fn_7100BDF8BC");  // 0x7100BDF8BC
 
     u64 _38;
     Callback callback;                              // 0x40
@@ -19,7 +20,7 @@ struct ComponentBDF8BC : Component {
     ComponentUnique objects[4];  // 0x88
     PodArrayPair arrays[4];                         // 0xA8
 };
-OFFSET_ASSERT(ComponentBDF8BC, arrays, 0xA8);
+OFFSET_ASSERT(OptionSetting, arrays, 0xA8);
 
 // 0x7100BDF8BC
-ComponentBDF8BC::~ComponentBDF8BC() {}  // hot
+OptionSetting::~OptionSetting() {}  // inline ~Callback ~PodArrayPair ~Component warm 10 ~ComponentUnique

@@ -10,92 +10,94 @@ struct Obj466D64 {
     u64 mUnk6F0260;  // 0x6F0260
 };
 
-u64 Fn_7100466D64(Obj466D64* self, u64 a1, u64 a2, u64 a3, f32 f0) __asm__("Fn_7100466D64");
+u32 Fn_7100466D64(Obj466D64* self, u64 a1, u64 a2, u64 a3, f32 f0) __asm__("Fn_7100466D64");
 
 // 0x7100466D64
-u64 Fn_7100466D64(Obj466D64* self, u64 a1, u64 a2, u64 a3, f32 f0) {
-    u64 v0 = (u64)Got_7101822E08;
-    u64 m16;
-    u64 l2 = a3;
+u32 Fn_7100466D64(Obj466D64* self, u64 a1, u64 a2, u64 a3, f32 f0) {
+    u64 shared = (u64)Got_7101822E08;
+    asm volatile("" : : : "memory");
+    u32 result;
+    u64 current = a3;
     for (;;) {
-        u64 r0 = Fn_7100466E8C(self, a1, a2, l2);
-        if ((u32)((u32)r0 + 1) != 0) {
-            m16 = r0;
+        u32 found = Fn_7100466E8C(self, a1, a2, current);
+        if (found + 1 != 0) {
+            result = found;
             break;
         } else {
-            u64 v1 = At<u64>(l2, 0x78);
-            u64 m0;
-            if (v1 == 0) {
-                m0 = l2 + 0x3CD0ull;  // cold
+            u64 owner = At<u64>(current, 0x78);
+            u64 key;
+            if (owner == 0) {
+                key = current + 0x3CD0;  // cold
             } else {
-                m0 = (u64)((u64)v1 + 0xC8);
+                key = owner + 0xC8;
             }
-            u64 v2 = self->mUnk6F0260;
-            u64 v3 = At<u64>(v2, 0x30);
-            u64 v4 = At<u64>(v2, 0x38);
-            void* m8;
-            u64 m6;
-            u64 m7;
-            if (v3 == v4) {
-                m8 = (u8*)v0 + 0x8;
-                m6 = v0;
-                m7 = 0;
+            u64 registry = self->mUnk6F0260;  // count 5000
+            u64 end = At<u64>(registry, 0x38);  // count 5000
+            u64 begin = At<u64>(registry, 0x30);  // count 5000
+            void* refs;  // count 5000
+            u64 holder;  // count 5000
+            u64 next;  // count 5000
+            if (begin == end) {  // count 5000
+                refs = (u8*)shared + 8;  // count 700
+                asm volatile("" : : : "memory");  // count 700
+                holder = shared;  // count 700
+                next = 0;  // count 700
             } else {
-                u64 v5 = At<u64>(m0, 0);
-                void* m4;
-                u64 m1;
-                u64 m3;
-                u64 l3 = v3;
+                u64 first = At<u64>(key, 0);
+                void* innerCount;
+                u64 innerHolder;
+                u64 innerNext;
+                u64 node = begin;
                 for (;;) {
-                    u64 v6 = At<u64>(l3, 0x10);
-                    if (At<u64>(v6, 0x10) == v5) {
-                        if (At<u64>(v6, 0x18) != At<u64>(m0, 0x8)) {  // warm 10
-                            u64 v10 = At<u64>(l3, 0x8);  // cold
-                            if (v10 != v4) {  // cold
-                                l3 = v10;
+                    u64 third = At<u64>(node, 0x10);
+                    if (At<u64>(third, 0x10) == first) {
+                        if (At<u64>(third, 0x18) != At<u64>(key, 8)) {  // warm 10
+                            u64 second = At<u64>(node, 8);
+                            if (second != end) {
+                                node = second;
                                 continue;
-                            } else {  // cold
-                                m4 = (u8*)v0 + 0x8;
-                                m1 = v0;
-                                m3 = 0;
+                            } else {
+                                innerCount = (u8*)shared + 8;
+                                innerHolder = shared;
+                                innerNext = 0;
                                 break;
                             }
-                        } else {  // warm 10
-                            u64 v11 = At<u64>(l3, 0x18);
-                            m4 = (u8*)v11 + 0x8;
-                            m1 = v11;
-                            m3 = v6;
+                        } else {
+                            u64 value18 = At<u64>(node, 0x18);
+                            innerCount = (u8*)value18 + 8;
+                            innerHolder = value18;
+                            innerNext = third;
                             break;
                         }
                     } else {
-                        u64 v12 = At<u64>(l3, 0x8);
-                        if (v12 != v4) {
-                            l3 = v12;
+                        u64 second2 = At<u64>(node, 8);
+                        if (second2 != end) {
+                            node = second2;
                             continue;
                         } else {
-                            m4 = (u8*)v0 + 0x8;
-                            m1 = v0;
-                            m3 = 0;
+                            innerCount = (u8*)shared + 8;
+                            innerHolder = shared;
+                            innerNext = 0;
                             break;
                         }
                     }
                 }
-                m8 = m4;
-                m6 = m1;
-                m7 = m3;
+                refs = innerCount;
+                holder = innerHolder;
+                next = innerNext;
             }
-            __atomic_add_fetch((u32*)((u8*)m8), 1, __ATOMIC_ACQ_REL);
-            if ((s32)DROP_REF_COUNT(m6) <= 0) {
-                ((u64 (*)(u64))VtableEntry(m6, 0x8))(m6);  // warm 1
+            __atomic_add_fetch((u32*)(refs), 1, __ATOMIC_ACQ_REL);
+            if ((s32)DROP_REF_COUNT(holder) <= 0) {
+                ((u64 (*)(u64))VtableEntry(holder, 8))(holder);  // warm 1
             }
-            if (m7 != 0) {
-                l2 = m7;
+            if (next != 0) {
+                current = next;
                 continue;
             } else {
-                m16 = 0xFFFFFFFF;
+                result = 0xFFFFFFFF;
                 break;
             }
         }
     }
-    return m16;
+    return result;
 }

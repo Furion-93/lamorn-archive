@@ -88,6 +88,8 @@ struct EffectTable {
 struct EffectComponent : EntityBase {
     enum : u32 { kType = kTypeEffect };
 
+    static constexpr u32 kNoEffect = 0xFFFFFFFF;  // as GetEffect
+
     // the effect's handle; it lies inside of EntityBase, which goes on to 0x144
     u32 GetEffect() const { return *(const u32*)mUnk38; }  // 0x38
 };
@@ -95,7 +97,7 @@ struct EffectComponent : EntityBase {
 // something else with variables, e.g. a beam
 class VariableTarget {
 public:
-    enum : u32 { kClass = 0x56ADBAB3 };
+    enum : u32 { kClass = kVariableTargetClass };
 
     virtual void Unk00();
     virtual void Unk08();

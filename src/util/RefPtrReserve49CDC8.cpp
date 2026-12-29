@@ -1,9 +1,8 @@
 // Reserve of an array of nullable intrusive pointers (count at +0x10, the last release calls vtable
 // slot 1): moved into the new buffer, the old slots released and cleared. Names are guesses.
 #include "memory/Alloc.h"
+#include "util/Atomic.h"
 #include "util/Opaque.h"
-
-void Free(void* ptr);  // 0x7100002A38
 
 struct Counted {
     virtual void Unk00();
@@ -28,7 +27,7 @@ void ReserveRefPtrs(RefPtrArray* a, u64 count)
     u64 bytes = count * sizeof(Counted*);
     Counted** data;
     if (bytes) {
-        data = (Counted**)operator new[](bytes, "NA(0)", nullptr);
+        data = (Counted**)HeapAllocArray(bytes);
     } else {
         data = nullptr;  // warm 1
         __asm__ volatile("");  // warm 1
@@ -47,7 +46,7 @@ void ReserveRefPtrs(RefPtrArray* a, u64 count)
         if (a->mCount != 0) {  // warm 2
             for (Counted **it = old, **end = old + a->mCount; it != end; ++it) {  // hot 100000
                 if (Counted* p = *it) {  // warm 2000
-                    if (__atomic_sub_fetch(&p->mRefCount, 1, __ATOMIC_SEQ_CST) == 0)  // warm 2000
+                    if (DropCount(&p->mRefCount) == 0)  // warm 2000
                         p->Destroy();  // warm 400
                     *it = nullptr;  // warm 2000
                 }

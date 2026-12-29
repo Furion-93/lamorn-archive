@@ -1,9 +1,8 @@
 // Destructor of an object with four owned objects (destroyed through vtable +0x08, the pointer
 // cleared first) and an array of 0x48-byte records that own one object each. Names are guesses.
 #include "types.h"
+#include "memory/Alloc.h"
 #include "util/OwnedObject.h"
-
-void Free(void* ptr);  // 0x7100002A38
 
 struct OwnedPtr {
     OwnedObject* mPtr;

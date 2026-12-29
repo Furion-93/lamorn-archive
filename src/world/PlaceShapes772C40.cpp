@@ -1,14 +1,21 @@
 // Copies a list of shapes (shared pointers, +0x30 with +0x00 entries) and places each copy at a transform:
 // by type id, the shape is asked for its placed form (with the 3x4 matrix and the offset) and a new shared
-// shape of the matching kind replaces the entry (sphere-like 0xCEF3FCF1, two kinds built with the
-// identity matrix 0x32FA4C2D / 0x06C7E0AE, 0x6EDE23E6 from four floats, 0x80DA4F71). Names are guesses.
+// shape of the matching kind replaces the entry (the hull and the capsule are built with the
+// identity matrix, the sphere from four floats). Names are guesses.
 // Status M: hand-made states (tools/synth/PlaceShapes772C40.py, equiv --real --no-step-in --native with the copy
 // and the five GetTypeId functions): no difference at 90 % / 90 %; weak notes only where the stubbed placing
 // functions leave their result unwritten; 7 of 16 mutations differ.
+#include "memory/Alloc.h"
 #include "util/Bytes.h"
 #include "util/KeyedSharedPtr.h"
 
-void* operator new(size_t size, const char* tag, void* heap);
+// the kinds of shapes
+static constexpr u32 kShapeBox = 0xCEF3FCF1;
+static constexpr u32 kShapeHull = 0x32FA4C2D;
+static constexpr u32 kShapeCapsule = 0x06C7E0AE;
+static constexpr u32 kShapeSphere = 0x6EDE23E6;
+static constexpr u32 kShapeBounds = 0x80DA4F71;
+
 extern const char kHeapTag[] __asm__("g_71013B3A56");  // "NA(0)"
 extern const u8 kIdentity[0x30] __asm__("g_71013C0168");
 
@@ -74,14 +81,14 @@ Shape NewShape7737D0(const void* arg) __asm__("Fn_71007737D0");
 void AssignShapes(Shapes* dst, void* inl, Shape* begin, Shape* end)
     __asm__("_ZN10SmallArrayI10TSharedPtrIvELi1EE6InsertEPKS1_S4_S4_");
 
-// the 0x32FA4C2D shape's data: the placed head, the identity matrix and the rest of the original
+// the hull's data: the placed head, the identity matrix and the rest of the original
 struct Box {
     PlacedData1C mHead;  // 0x00
     u8 mMatrix[0x30];    // 0x1C
     u8 mFlag;            // 0x4C
 };
 
-// the 0x06C7E0AE shape: a copy of the original with the placed head and the identity matrix
+// the capsule: a copy of the original with the placed head and the identity matrix
 struct Capsule {
     const void* mVtbl;   // 0x00
     PlacedData20 mHead;  // 0x08
@@ -132,7 +139,7 @@ Shapes PlaceShapes(const Shapes* src, const u8* matrix, const Offset* offset) {
         if (!shape)
             continue;
         switch (shape->GetTypeId()) {
-        case 0xCEF3FCF1: {
+        case kShapeBox: {
             Place place;
             SetPlace(&place, matrix, offset);
             PlacedData50 placed = Placed31880(shape, &place);
@@ -140,7 +147,7 @@ Shapes PlaceShapes(const Shapes* src, const u8* matrix, const Offset* offset) {
             p->MoveFrom((Shape&&)s);
             break;
         }
-        case 0x32FA4C2D: {
+        case kShapeHull: {
             Box box;
             CopyBytes(&box, shape->mData, 0x4D);
             Place place;
@@ -166,7 +173,7 @@ Shapes PlaceShapes(const Shapes* src, const u8* matrix, const Offset* offset) {
             p->MoveFrom((Shape&&)s);
             break;
         }
-        case 0x06C7E0AE: {
+        case kShapeCapsule: {
             Capsule cap;
             cap.mVtbl = gCapsuleVtbl;
             CopyBytes(&cap.mHead, shape->mData, 0x51);
@@ -178,7 +185,7 @@ Shapes PlaceShapes(const Shapes* src, const u8* matrix, const Offset* offset) {
             p->MoveFrom((Shape&&)s);
             break;
         }
-        case 0x6EDE23E6: {
+        case kShapeSphere: {
             Place place;
             SetPlace(&place, matrix, offset);
             FourFloats v = Placed(shape, &place);
@@ -186,7 +193,7 @@ Shapes PlaceShapes(const Shapes* src, const u8* matrix, const Offset* offset) {
             p->MoveFrom((Shape&&)s);
             break;
         }
-        case 0x80DA4F71: {
+        case kShapeBounds: {
             Place place;
             SetPlace(&place, matrix, offset);
             PlacedData40 placed = Placed30DE0(shape, &place);

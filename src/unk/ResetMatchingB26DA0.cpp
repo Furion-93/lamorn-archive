@@ -1,27 +1,12 @@
 // Calls a reset on every listed object whose descriptor id matches. Names are guesses.
 #include "types.h"
+#include "util/VirtualSlots.h"
 
 struct Desc {
     u32 mId;
 };
 
-struct Object {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual void Unk28();
-    virtual void Unk30();
-    virtual void Unk38();
-    virtual void Unk40();
-    virtual void Unk48();
-    virtual void Unk50();
-    virtual void Unk58();
-    virtual void Unk60();
-    virtual void Unk68();
-    virtual void Unk70();
-    virtual void Unk78();
+struct Object : VirtualSlots<16> {
     virtual void Reset(u32 arg);  // +0x80
     virtual void Unk88();
     virtual void Unk90();

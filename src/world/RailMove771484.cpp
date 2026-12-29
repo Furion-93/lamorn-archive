@@ -12,8 +12,14 @@
 #include "game/EntityWorld.h"
 #include "math/Directions.h"
 #include "math/Functions.h"
+#include "math/MatrixMath.h"
+#include "math/MinMax.h"
+#include "math/Near.h"
+#include "math/VectorMath.h"
 #include "util/Bytes.h"
+#include "util/OptF32.h"
 #include "util/Product.h"
+#include "util/VirtualSlots.h"
 #include "world/Navigator.h"
 
 extern const u8 kIdentity[0x30] __asm__("g_71013C0168");  // the identity Matrix34
@@ -21,10 +27,6 @@ extern const u8 kIdentity[0x30] __asm__("g_71013C0168");  // the identity Matrix
 struct Attachment;
 struct World;
 struct Mtx;
-struct OptF32 {
-    f32 value;
-    bool has;
-};
 void SetAttachTransform(Attachment* self, World* world, const Mtx* src, u32 mode, u32 addOffset,
                         OptF32 param)
     __asm__(
@@ -61,11 +63,8 @@ struct Config {
     bool mCheck;  // 0x21E
 };
 
-class Track {
+class Track : public VirtualSlots<3> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
     virtual bool StartsAt(u32 id);  // +0x18
     virtual void Unk20();
     virtual AudioVec3 FirstStep(EntityWorld* world, u32 id, void* a, void* b, Placement* placement, void* c,
@@ -138,7 +137,7 @@ struct Owner {
     return slot->mTrack;
 }
 
-[[gnu::always_inline]] inline AudioVec3 Translation(const Placement* p) { return {p->m[0][3], p->m[1][3], p->m[2][3]}; }
+[[gnu::always_inline]] inline AudioVec3 Translation(const Placement* p) { return PositionOf(*p); }
 
 // a running timer goes on while the track runs and none of the conditions says no
 [[gnu::always_inline]] inline bool MayMove(Mover* self) {
@@ -158,7 +157,7 @@ struct Owner {
     f32 left = self->mTimer;
     f32 step = CurrentTrack(self)->Speed(self->mMotion) * dt;
     step = step / CurrentTrack(self)->Length();
-    f32 move = left - step >= 0.0f ? step : left;
+    f32 move = Min(left, step);
     self->mTimer = self->mTimer - move;
     if (EntityBase* moved = FindTypedEntityOnce(world, self->mMoved, kTypeMoveState)) {
         AudioVec3 to = {pos.x + Product(move, self->mDir.x), pos.y + Product(move, self->mDir.y),
@@ -195,7 +194,7 @@ struct Owner {
     if (!moved)
         return;
     AudioVec3 target = {pos.x + step.x, pos.y + step.y, pos.z + step.z};
-    Matrix34 pose = LookAt(&pos, &target, &kUnitY, 1.9073486e-06f);
+    Matrix34 pose = LookAt(&pos, &target, &kUnitY);
     SetAttachTransform((Attachment*)moved, (World*)world, (const Mtx*)&pose, 1, 0, {});
 }
 
@@ -222,10 +221,10 @@ struct Owner {
         const Matrix34* last = (const Matrix34*)self->mLast;
         AudioVec3 d = {pos.x - last->m[0][3], pos.y - last->m[1][3], pos.z - last->m[2][3]};
         AudioVec3 dir;
-        if (IsFinite(d.x) && IsFinite(d.y) && IsFinite(d.z) && d.x * d.x + d.y * d.y + d.z * d.z >= kMinLengthSq)
+        if (IsFinite(d.x) && IsFinite(d.y) && IsFinite(d.z) && Dot(d, d) >= kMinLengthSq)
             dir = Normalized(&d);
         else
-            dir = {-placement->m[0][2], -placement->m[1][2], -placement->m[2][2]};
+            dir = -ForwardOf(*placement);
         self->mDir = dir;
         self->mTimer = CurrentTrack(self)->Speed(self->mMotion);
     }
@@ -253,7 +252,7 @@ void UpdateMover(Mover* self, EntityWorld* world, u32 mode, void* arg, f32 dt) _
 void UpdateMover(Mover* self, EntityWorld* world, u32 mode, void* arg, f32 dt) {  // hot
     Owner* owner = (Owner*)FindTypedEntityOnce(world, self->mOwner, kTypeAnimatedModel);
     if (mode == kMove) {
-        if (!(__builtin_fabsf(self->mConfig->mScale - 1.0f) < kEpsilon))
+        if (!IsNear(self->mConfig->mScale, 1.0f, kEpsilon))
             ResetOwner(*owner->mUpdater);
         if (self->mTimer > 0.0f && MayMove(self))
             MoveOn(self, world, dt);

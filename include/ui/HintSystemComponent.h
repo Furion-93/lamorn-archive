@@ -1,5 +1,5 @@
 #pragma once
-// CHintSystem (component type 0x91666769, vtable 0x710181ECD8): the component behind the map and hint menu and, in
+// CHintSystem (component type kTypeHintSystem, vtable 0x710181ECD8): the component behind the map and hint menu and, in
 // other rooms, behind much of what the menus want from the running game. It
 //  - shows the places of a map tab as a list and selects one,
 //  - announces what is new on the map, as often as a game variable allows,
@@ -13,6 +13,7 @@
 #include "ui/HudMessage.h"
 #include "ui/OwnedMembers.h"
 #include "ui/Ticker.h"
+#include "util/Atomic.h"
 #include "util/Guid.h"
 
 struct EntityWorld;
@@ -111,7 +112,7 @@ struct QueuedText {
         to.mBuffer = from.mBuffer;
         to.mLength = from.mLength;
         if (to.mBuffer)
-            __atomic_add_fetch(&to.mBuffer->refCount, 1, __ATOMIC_SEQ_CST);
+            AddCount(&to.mBuffer->refCount);
     }
 
     u32 mChannel;     // 0x00, HudMessage::Channel

@@ -1,12 +1,9 @@
 // Initializer of a record holder (vtable 0x71017F8B28, a 1 at +8, the record at +0x10) from
 // references to the record's parts. Names are guesses.
 #include "types.h"
+#include "util/U64Pair.h"
 
 extern u8 vt_CountedNodeMaker[] __asm__("g_71017F8B28");
-
-struct Pair {
-    u64 a, b;
-};
 
 struct Entry {
     u64 unk00[7];

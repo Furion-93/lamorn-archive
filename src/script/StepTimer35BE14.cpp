@@ -1,6 +1,7 @@
 // A behaviour step: waits until the owner's timer reports done for the elapsed time, then restarts it,
 // advances the random seed and jumps to the next node. Names are guesses.
 #include "types.h"
+#include "util/Random.h"
 
 struct TimerStep;
 typedef void (*NodeFunction)(TimerStep* self, const u8* node);
@@ -59,7 +60,7 @@ u64 StepTimer(TimerStep* self, void* ctx) {
         self->unk8C = 0;
         RestartTimer(self, ctx, self);
         self->mSteps++;
-        self->mSeed = self->mSeed * 1103515245 + 12345;
+        self->mSeed = StepRandom(self->mSeed);
         const u8* node = self->mNode;
         node = node - *(const s16*)(node + 2) + 8;
         self->mNode = node;

@@ -4,13 +4,13 @@
 // descriptor's id, a nested reference; the owner's delegate may rewrite them. Names are guesses.
 // M: the delegate call is laid out before
 // the empty-delegate copy (the original has it the other way round); -fno-builtin keeps the entry copies as loops.
+#include "game/PathQuery.h"
 #include "ui/CharacterRenderer.h"
 #include "util/FastMath.h"
 
-struct QueryEntry {
-    u32 mValue;  // 0x00
-    u32 mType;   // 0x04
-};
+static constexpr u32 kUnused = 0xFFFFFFFF;  // a column of a query that is not asked for
+
+static constexpr u32 kAnimationTable = 0x9B5B6527;
 
 struct Query {
     u32 mId;                 // 0x00
@@ -26,16 +26,6 @@ struct QueryList {
     u32 mUnk4C;              // 0x4C
 };
 
-struct QueryTarget;
-struct Owner {
-    u8 _00[8];
-    AnimatedCharacter* mCharacter;                                   // 0x08
-    u8 _10[0x748 - 0x10];
-    QueryTarget* mTarget;                                            // 0x748
-    Query (QueryTarget::*mRewrite)(void* self, const Query* query);  // 0x750
-    void* mExtra;                                                    // 0x760
-};
-
 extern const u32 kKindValues[] __asm__("g_71013CFB18");  // 0x71013CFB18
 
 u64 FindQuery(Owner* owner, void* self, QueryList* list, Query* query) __asm__("Fn_71002F7704");  // 0x71002F7704
@@ -47,16 +37,16 @@ f32 QueryDistance(void* self, Owner* owner, const u32* desc, s32 index, s32 kind
     AnimatedCharacter* character = owner->mCharacter;
     Query out;
     Query query;
-    query.mId = 0x9B5B6527;
+    query.mId = kAnimationTable;
     query.mCount = 8;
     query.mEntries[0] = {0, 4};
     query.mEntries[1] = {0, 4};
     query.mEntries[2] = {kKindValues[kind], 4};
     query.mEntries[3] = {(u32)(index + 1), 4};
     query.mEntries[4] = {*desc, 5};
-    query.mEntries[5] = {4, 0x9B5B6527};
+    query.mEntries[5] = {4, kAnimationTable};
     query.mEntries[6] = {8, 4};
-    query.mEntries[7] = {0xFFFFFFFF, 0xFFFFFFFF};
+    query.mEntries[7] = {kUnused, kUnused};
     QueryList list;
     if (owner->mTarget == nullptr && owner->mRewrite == nullptr && owner->mExtra == nullptr) {
 #pragma nounroll

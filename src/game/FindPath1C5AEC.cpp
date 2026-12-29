@@ -3,12 +3,8 @@
 // delegate rewrite it (when one is set, as in QueryDistance438340), then finds the table `id` among the sorted ones of
 // the character (64-byte entries) and asks it with the rewritten values. Returns 0xFFFFFFFF00000000 (clip -1) when the
 // id is -1 or there is no such table. Names are guesses.
+#include "game/PathQuery.h"
 #include "ui/CharacterPose.h"
-
-struct QueryEntry {
-    u32 mValue;  // 0x00
-    u32 mType;   // 0x04
-};
 
 struct QueryPath {
     s32 mCount;              // 0x00
@@ -42,17 +38,7 @@ struct SortedTables {
     ClipTable* mData;  // 0x08
 };
 
-struct QueryTarget;
-struct Owner {
-    u8 _00[8];
-    AnimatedCharacter* mCharacter;                                   // 0x08
-    u8 _10[0x748 - 0x10];
-    QueryTarget* mTarget;                                            // 0x748
-    Query (QueryTarget::*mRewrite)(void* self, const Query* query);  // 0x750
-    void* mExtra;                                                    // 0x760
-};
-
-u64 Fn_7100216E2C(ClipTable* self, QueryPath* path, u64 a2, f32 f0) __asm__("Fn_7100216E2C");  // 0x7100216E2C
+u64 FindInTable(ClipTable* self, QueryPath* path, u64 unk, f32 weight) __asm__("Fn_7100216E2C");  // 0x7100216E2C
 
 u64 FindPath(Owner** owner, void* self, u32 id, const QueryPath* path, f32 weight)
     __asm__("Fn_71001C5AEC");  // 0x71001C5AEC
@@ -130,5 +116,5 @@ u64 FindPath(Owner** ownerRef, void* self, u32 id, const QueryPath* path, f32 we
         }
     }
     if (first == end || (s32)id < first->mId) return 0xFFFFFFFF00000000;
-    return Fn_7100216E2C(first, &out.mPath, 0xFFFFFFFF, weight);
+    return FindInTable(first, &out.mPath, 0xFFFFFFFF, weight);
 }

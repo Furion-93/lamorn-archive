@@ -247,7 +247,8 @@ int StartAgain(const char* argument) {
     for (int fd = 3; fd < 1024; fd++)       // among them the pipe that keeps the old AppImage's files there
         if (const int flags = fcntl(fd, F_GETFD); flags >= 0) fcntl(fd, F_SETFD, flags | FD_CLOEXEC);
     for (const char* name : {"APPIMAGE", "APPDIR", "ARGV0", "OWD"}) g_unsetenv(name);
-    const std::string program = gAppImage.string();
+    std::error_code ec;
+    const std::string program = (gAppImage.empty() ? setup::sfs::read_symlink("/proc/self/exe", ec) : gAppImage).string();
     if (chdir(gGame.c_str()) == 0) execl(program.c_str(), program.c_str(), argument, nullptr);
     return 1;
 }
@@ -294,7 +295,7 @@ path Report() {
 
 enum class Page { Setup, Working, Ready, Running, Advanced, Saves, Updates } gPage;
 GtkWidget *gWindow, *gPages, *gFolder, *gBrowse, *gEntry, *gInstall, *gBar, *gCancel, *gBack;
-GtkWidget *gPlay, *gFullscreen, *gSize, *gPicture, *gRenderer, *gVerify, *gOpen, *gLog, *gAgain, *gStatus;
+GtkWidget *gLanguage, *gPlay, *gFullscreen, *gSize, *gPicture, *gRenderer, *gVerify, *gOpen, *gLog, *gAgain, *gStatus;
 GtkWidget *gQuality, *gMore, *gReport, *gSaves, *gShots, *gSavesNow, *gSaved, *gRestore, *gSavesBack, *gSteam, *gAddSteam;
 GtkWidget *gBadge, *gUpdates, *gUpdateNow, *gUpdateNew, *gUpdateMode, *gUpdateLook, *gUpdatePage, *gUpdateBack, *gUpdateOld, *gUpdateGo, *gUpdateBar, *gUpdateCancel;
 std::vector<setup::SavedState> gStates;   // in the list of the page Saves
@@ -373,6 +374,7 @@ void Show(Page page) {
     for (GtkWidget* w : {gBrowse, gEntry}) gtk_widget_set_sensitive(w, !work);
     gtk_widget_set_sensitive(gInstall, !work && !gDump.empty());
     for (GtkWidget* w : {gPlay, gFullscreen, gSize, gPicture, gRenderer, gQuality, gMore, gReport, gSaves, gUpdates, gBadge}) gtk_widget_set_sensitive(w, !work && !run);
+    gtk_widget_set_sensitive(gLanguage, !work && !run);
     gtk_widget_set_visible(gBadge, gNewer.has_value());
     if (gNewer) gtk_button_set_label(GTK_BUTTON(gBadge), setup::Replace(T("_Update auf % …", "_Update to % …"), "v" + gNewer->version).c_str());
     if (renew) ShowUpdates();
@@ -674,6 +676,21 @@ menu menuitem:hover, menu menuitem:hover cellview { color: #0c1129; }
 
     GtkWidget* band = gtk_box_new(across, 12);
     gtk_box_pack_start(GTK_BOX(band), Label(kTitle, "name"), FALSE, FALSE, 0);
+    gLanguage = Choices();
+    for (int i = 0; i < (int)std::size(setup::kLanguages); i++) gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(gLanguage), setup::LanguageName(i));
+    gtk_combo_box_set_active(GTK_COMBO_BOX(gLanguage), setup::LanguageOf(gGame / "pc_settings.ini"));
+    gtk_widget_set_valign(gLanguage, GTK_ALIGN_CENTER);
+    gtk_widget_set_tooltip_text(gLanguage, T("Sprache", "Language"));
+    g_signal_connect(gLanguage, "changed", G_CALLBACK(+[](GtkComboBox* c, gpointer) {   // all texts are new: the launcher starts again
+        Keep({{"Language", setup::kLanguages[gtk_combo_box_get_active(c)].code}}, "");
+        if (setup::LanguageOf(gGame / "pc_settings.ini") != gtk_combo_box_get_active(c)) return;    // Keep said why
+        gRestart = true;
+        g_idle_add(+[](gpointer) -> gboolean {      // not while the list is still in use
+            gtk_widget_destroy(gWindow);
+            return G_SOURCE_REMOVE;
+        }, nullptr);
+    }), nullptr);
+    gtk_box_pack_end(GTK_BOX(band), gLanguage, FALSE, FALSE, 0);
     gtk_box_pack_end(GTK_BOX(band), Label(T("Inoffizieller PC-Build, Testversion", "Unofficial PC build, test version"), "note"), FALSE, FALSE, 0);
 
     gFolder = gtk_entry_new();
@@ -736,7 +753,7 @@ menu menuitem:hover, menu menuitem:hover cellview { color: #0c1129; }
     gtk_grid_attach(GTK_GRID(grid), gRenderer, 1, 3, 1, 1);
     gtk_grid_attach(GTK_GRID(grid), Label(T("Qualität", "Quality")), 0, 4, 1, 1);
     gQuality = Choices();
-    for (const char* name : setup::gGerman ? setup::kQualityDe : setup::kQualityEn) gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(gQuality), name);
+    for (const char* name : setup::QualityNames()) gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(gQuality), name);
     g_signal_connect(gQuality, "changed", G_CALLBACK(+[](GtkComboBox* c, gpointer) {
         const int level = gtk_combo_box_get_active(c);
         if (gFilling) return;
@@ -797,7 +814,7 @@ menu menuitem:hover, menu menuitem:hover cellview { color: #0c1129; }
     gUpdateNow = Label("");
     gUpdateNew = Label("");
     gUpdateMode = Choices();
-    for (const char* name : setup::gGerman ? update::kModesDe : update::kModesEn) gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(gUpdateMode), name);
+    for (const char* name : update::ModeNames()) gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(gUpdateMode), name);
     g_signal_connect(gUpdateMode, "changed", G_CALLBACK(+[](GtkComboBox* c, gpointer) {
         if (!gFilling && !update::WriteMode(gGame, (update::Mode)gtk_combo_box_get_active(c))) Say(T("launcher.ini kann nicht geschrieben werden.", "launcher.ini cannot be written."), Tone::Bad);
     }), nullptr);
@@ -986,7 +1003,8 @@ int PlayOnly() {
 int main(int argc, char** argv) {
     std::error_code ec;
     const GameFolder folder;
-    if (const gchar* const* names = g_get_language_names()) setup::gGerman = names[0] && std::strncmp(names[0], "de", 2) == 0;
+    const gchar* const* const names = g_get_language_names();
+    setup::ChooseLanguage(gGame / "pc_settings.ini", names && names[0] ? names[0] : "");
     const std::string command = argc > 1 ? argv[1] : "";
     if (command == "--install" && argc > 2) return Print(setup::Install(kHost, setup::sfs::absolute(argv[2], ec), gGame, &gProgress));
     if (command == "--prepare") {

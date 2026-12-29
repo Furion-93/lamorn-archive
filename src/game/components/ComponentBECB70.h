@@ -1,6 +1,7 @@
 #pragma once
 // Containers of ComponentBECB70 (src/game/components/ComponentBECB70.cpp). Names are guesses.
 #include "game/Component.h"
+#include "util/Atomic.h"
 #include "util/InlineBuffer.h"
 #include "util/RefCounted.h"
 
@@ -31,13 +32,13 @@ struct SharedRef {
 struct SharedPtrs {
     [[gnu::always_inline]] ~SharedPtrs() {
         for (SharedRef *it = mHeap, *end = mHeap + mHeapCount; it != end; ++it) {  // count 20000
-            if (__atomic_sub_fetch(&it->mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // count 20000
+            if (DropCount(&it->mOwner->mRefCount) <= 0)  // count 20000
                 it->mOwner->Destroy();  // cold
         }
         if (mHeap)
             HeapFree(mHeap);  // cold
         for (s64 i = 0; i < mCount; i++) {  // cold
-            if (__atomic_sub_fetch(&mItems[i].mOwner->mRefCount, 1, __ATOMIC_SEQ_CST) <= 0)  // cold
+            if (DropCount(&mItems[i].mOwner->mRefCount) <= 0)  // cold
                 mItems[i].mOwner->Destroy();  // cold
         }
     }

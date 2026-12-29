@@ -1,11 +1,15 @@
 // More small helpers (constructors, plane tests, grid lookups). Names are guesses.
+#include "game/EntityFlags.h"
+#include "math/Color.h"
+#include "math/Near.h"
 #include "math/Types.h"
+#include "util/AnimKeys.h"
+#include "util/Atomic.h"
 #include "util/ExitHandler.h"
+#include "util/PlacementNew.h"
+#include "util/StaticGuard.h"
 #include "util/String.h"
-
-inline void* operator new(size_t, void* ptr) noexcept {
-    return ptr;
-}
+#include "util/VirtualSlots.h"
 
 struct NamedIds;
 void InitNamedIds(NamedIds* p) __asm__("_Z18InitNamedIds5BD768P14NamedIds5BD768");  // 0x71005BD768
@@ -15,7 +19,7 @@ struct Settings76BBA4 {
 struct HashVal {
     u32 w[5];
 };
-const HashVal* GetDefaultHashVal43BB0() __asm__("Fn_71001CFE90");  // 0x71001CFE90
+const HashVal* GetDefaultHashVal() __asm__("Fn_71001CFE90");  // 0x71001CFE90
 
 // 0x118 bytes
 struct NamedEntry {
@@ -40,7 +44,7 @@ struct NamedEntry {
 NamedEntry::NamedEntry() : mName(MakeString("")), mUnk18(0), mUnk20(0) {
     InitNamedIds((NamedIds*)mIds);
     ((Settings76BBA4*)mSettings)->Reset();
-    mHash = *GetDefaultHashVal43BB0();
+    mHash = *GetDefaultHashVal();
     new (&mLabel) String(MakeString(""));
     mScale = 0.5f;
     mFlagA = true;
@@ -115,13 +119,8 @@ u32 ClassifyBox(const Planes* self, const Box* b) {
     return state == 1 ? 2 : state == 2 ? 1 : 0;
 }
 
-class Source {
+class Source : public VirtualSlots<5> {
 public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
     virtual const u8* Get(u32 id);  // 0x28
 };
 struct Ref {
@@ -185,10 +184,6 @@ Result MakeFromGrid(const Sel* sel, s32 row, const Src* src, s32 which) {
 }
 
 // ---- the duration of an animation: from its key list, a fixed value or a child
-struct AnimKey {
-    float mTime;  // 0x00
-    u8 unk04[0x18];
-};
 struct AnimData {
     u8 unk00[0x98];
     s32 mKeyCount;    // 0x98
@@ -199,24 +194,11 @@ struct AnimData {
     u8 unkD0[8];
     bool mUseData;    // 0xD8
 };
-class AnimChild {
-public:
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual void Unk20();
-    virtual float GetDuration();  // 0x28
-};
 class AnimBaseA11830DC {
 public:
     virtual void UnkA00();
     AnimData* mData;  // 0x08
     u8 unk10[8];
-};
-class AnimBaseB {
-public:
-    virtual float GetDuration() = 0;
 };
 class Anim11830DC : public AnimBaseA11830DC, public AnimBaseB {
 public:
@@ -256,7 +238,7 @@ struct Node {
 };
 
 static inline bool NearlyEqual(float a, float b) {
-    return __builtin_fabsf(a - b) < __FLT_EPSILON__;
+    return __builtin_fabsf(a - b) < kFloatEpsilon;
 }
 
 void SetRotation(Node* node, const Quat* rot) __asm__("fn_7100174A50");
@@ -290,16 +272,16 @@ struct Delegate {
         return mObj == o.mObj && mFn == o.mFn && mExtra == o.mExtra;
     }
 };
-struct Obj155118 {
+struct Obj {
     u8 unk00[0xA0];
     Delegate mGetter;  // 0xA0
 };
 
-Value Get155118(Obj155118* self, u64 a, u64 b, u64 c)
+Value Get(Obj* self, u64 a, u64 b, u64 c)
     __asm__("_Z9Get155118P9Obj155118mmm");
 
 // 0x7100155118
-Value Get155118(Obj155118* self, u64 a, u64 b, u64 c) {  // hot
+Value Get(Obj* self, u64 a, u64 b, u64 c) {  // hot
     if (self->mGetter == Delegate())
         return GetDefaultValue();
     return (self->mGetter.mObj->*self->mGetter.mFn)(a, b, c);  // cold
@@ -327,7 +309,7 @@ Vec3 GetVelocity(EntityWorld* world, const ParamSet* p) __asm__("Fn_71001B9490")
 Vec3 ParamPos(EntityWorld* world, const ParamSet* p) __asm__("fn_7100224BF0");
 // 0x7100224BF0
 [[gnu::cold]] Vec3 ParamPos(EntityWorld* world, const ParamSet* p) {
-    if (p->mFlags & 0x80)
+    if (p->mFlags & kEntityIsPlayer)
         return ParamEntityPos(p, world);  // hot 100000
     if (EntityBase* e = CastEntity(FindEntity(p, world))) {
         OptVec3 r = LocateEntity(e, world);
@@ -362,7 +344,7 @@ ResultVecf CreateVecf(void*, InputVecf* in) {
     AllocFlagsScope scope(GetThreadAllocFlagsOutline() | kAllocUseScope);
     HeaderVecf header;
     ReadHeader(&header, in);
-    void* obj = operator new(0x48, "NA(0)", nullptr);
+    void* obj = HeapAlloc(0x48);
     ConstructVecf(obj, in);
     ResultVecf result;
     WrapVecf(&result, obj);
@@ -468,9 +450,6 @@ Vec4 ReadVec4InPlace(CInputStream* in) {
 
 // ---- blend colors for a mode: the color itself, with zero / one around it
 // M: equiv EQUAL (100 %); the cases are laid out in another order
-struct Color {
-    f32 r, g, b, a;
-};
 struct Blend {
     u8 unk00[8];
     Color mLow;    // 0x08
@@ -508,33 +487,30 @@ void SetBlend(Blend* self, s32 mode, const Color* color) {  // hot
     }
 }
 
-// ---- a view of an object's table with a shared static fallback (registered for destruction once)
-extern "C" int __cxa_guard_acquire(u64* guard);
-extern "C" void __cxa_guard_release(u64* guard);
 ENGINE_API void StaticDtor(void* obj) __asm__("Fn_7100588AC0");
-extern u8 G_71018D1F00[] __asm__("g_71018D1F00");  // guard
-extern u8 G_71018272C0[] __asm__("g_71018272C0");  // the static object
+extern u8 gFallbackTableGuard[] __asm__("g_71018D1F00");  // guard
+extern u8 gFallbackTable[] __asm__("g_71018272C0");  // the static object
 
-struct Owner8EF640 {
+struct TableOwner {
     u8 unk00[0x10];
     u8* mTable;  // 0x10
 };
 struct View {
     void* mKey;        // 0x00
     u8* mEntries;      // 0x08
-    Owner8EF640* mOwner;  // 0x10
+    TableOwner* mOwner;  // 0x10
     u8* mData;         // 0x18
     u32 mHash;         // 0x20
     u8* mFallback;     // 0x28
 };
 
-View MakeView(Owner8EF640* owner, u8* key) __asm__("fn_71008EF640");
+View MakeView(TableOwner* owner, u8* key) __asm__("fn_71008EF640");
 // 0x71008EF640
-View MakeView(Owner8EF640* owner, u8* key) {
-    if (!(__atomic_load_n(G_71018D1F00, __ATOMIC_ACQUIRE) & 1)) {
-        if (__cxa_guard_acquire((u64*)G_71018D1F00)) {  // cold
-            RegisterExitHandler(StaticDtor, G_71018272C0, gProgramHandle);  // cold
-            __cxa_guard_release((u64*)G_71018D1F00);  // cold
+View MakeView(TableOwner* owner, u8* key) {
+    if (!(LoadAcquire(gFallbackTableGuard) & 1)) {
+        if (__cxa_guard_acquire((u64*)gFallbackTableGuard)) {  // cold
+            RegisterExitHandler(StaticDtor, gFallbackTable, gProgramHandle);  // cold
+            __cxa_guard_release((u64*)gFallbackTableGuard);  // cold
         }
     }
     View v;
@@ -543,7 +519,7 @@ View MakeView(Owner8EF640* owner, u8* key) {
     v.mOwner = owner;
     v.mData = key + 0x38;
     v.mHash = 0x0E7F8934;
-    v.mFallback = G_71018272C0;
+    v.mFallback = gFallbackTable;
     return v;
 }
 
@@ -564,7 +540,7 @@ struct Pool {
     Entry mEntries[64];  // 0x0008
     void Reset();        // 0x7100904230
 };
-struct Owner90418C {
+struct HandlePoolOwner {
     s32 mFree;        // 0x0000
     bool mReady;      // 0x0004
     Pool mPool;       // 0x0008
@@ -581,11 +557,11 @@ static inline Handle MakeHandle(u32 id) {
     return h;
 }
 
-void InitPool(Owner90418C* self) __asm__("fn_710090418C");
+void InitPool(HandlePoolOwner* self) __asm__("fn_710090418C");
 void ResetPool(Pool* pool) __asm__("Fn_7100904230");
 // Status M: equiv INCONCLUSIVE 100 / 100 % (eqbatch, big budget, weak notes only); mutations: different 10 (83.3 %), inconclusive 2 (16.7 %).
 // 0x710090418C
-void InitPool(Owner90418C* self) {
+void InitPool(HandlePoolOwner* self) {
     if (self->mReady)
         return;  // cold
     ResetPool(&self->mPool);

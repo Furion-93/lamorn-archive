@@ -7,7 +7,7 @@ bool IsClipPlayed(AnimatedCharacter* self, u32 clip) __asm__("_ZNK15NodeOwner752
 bool IsClipPlayed(AnimatedCharacter* self, u32 clip) {
     for (AnimationLayer* layer = self->GetAnimations()->mFirst; layer; layer = layer->mNext) {  // cold
         for (PlayingAnimation* it = layer->mAnimations; it; it = it->mNext) {
-            if (gAnimationTypes[layer->mType & 0xF]->FindClip(layer, clip))
+            if (gAnimationTypes[AnimationTypeIndex(layer->mType)]->FindClip(layer, clip))
                 return true;
         }
     }

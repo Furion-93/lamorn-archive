@@ -5,6 +5,7 @@
 // M (equiv --real over tools/synth/SelectRule302078.py, --native 0x71002EFC10: REAL-EQUAL, 90 %/82 % covered;
 // wrong type-mismatch, bool or tester tests are caught): ~400 lines differ.
 #include "game/ProcessedDamage.h"
+#include "util/VirtualSlots.h"
 
 using Value = HitVariables::Value;
 constexpr u32 kReference = 3;  // a value type: another variable
@@ -148,11 +149,8 @@ struct Rule {
 };
 
 // the virtual functions of a HitConditionSet
-struct ConditionSink {
-    virtual void Unk00();
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Clear();
+struct ConditionSink : VirtualSlots<3> {
+    virtual void Clear();  // +0x18
     virtual s32 Set(const RuleResult* result);  // 0x20, 1: it held already
 };
 

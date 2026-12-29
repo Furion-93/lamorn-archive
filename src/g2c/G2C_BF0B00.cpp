@@ -28,7 +28,7 @@ struct Entry {
 };
 SIZE_ASSERT(Entry, 0xA0);
 
-struct ObjBF0B00 {
+struct LateAssetOwner {
     u8 _000[0x1A8];
     LateAsset mFirst;   // 0x1A8
     LateAsset mSecond;  // 0x1C8
@@ -36,12 +36,12 @@ struct ObjBF0B00 {
     s32 mNumEntries;    // 0x220
     Entry* mEntries;    // 0x228
 };
-OFFSET_ASSERT(ObjBF0B00, mNumEntries, 0x220);
+OFFSET_ASSERT(LateAssetOwner, mNumEntries, 0x220);
 
-void UpdateLateAssets(ObjBF0B00* self) __asm__("Fn_7100BF0B00");
+void UpdateLateAssets(LateAssetOwner* self) __asm__("Fn_7100BF0B00");
 
 // 0x7100BF0B00
-void UpdateLateAssets(ObjBF0B00* self) {
+void UpdateLateAssets(LateAssetOwner* self) {
     self->mFirst.Update();
     self->mSecond.Update();
     for (Entry *entry = self->mEntries, *end = entry + self->mNumEntries; entry != end; ++entry)

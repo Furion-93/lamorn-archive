@@ -27,12 +27,12 @@ struct RingQueueU32 {
 // 0x7100DB91D8
 void RingQueueU32::Erase(RingQueueU32Iter it) {
     u64 index = it.mIndex;
-    if (index < (u64)(s64)mCount - (index + 1)) {
+    if (index < (u64)mCount - (index + 1)) {
         for (u64 i = index; i != 0; --i)
             mData[WrapSigned(mHead + i)] = mData[WrapSigned(mHead + i - 1)];
         mHead = Wrap(mHead + 1);
     } else {
-        for (u64 i = index; i + 1 != (u64)(s64)mCount; ++i)
+        for (u64 i = index; i + 1 != (u64)mCount; ++i)
             mData[Wrap(mHead + i)] = mData[Wrap(mHead + i + 1)];
         mTail = Wrap(mTail + mCapacity - 1);
     }

@@ -92,11 +92,17 @@ struct ConnectionFilter {
     return BeginConnections(query);
 }
 
-// the same with the state and the property written in one go, as the original does for a state that is not fixed
+// writes the state and the property in one go, as the original does for a state that is not fixed
+[[gnu::always_inline, gnu::nodebug]] inline void SetFilter(FilteredConnectionQuery* query, u32 state,
+                                                           u32 filterProperty) {
+    *(u64*)&query->mState = (u64)filterProperty << 32 | state;
+}
+
+// the same with SetFilter
 [[gnu::always_inline]] inline FilteredConnectionIter BeginConnectionsOfAny(CEntityComponent* self, u32 state,
                                                                            u32 filterProperty,
                                                                            FilteredConnectionQuery* query) {
     query->mList = self->mDef->GetConnections();
-    *(u64*)&query->mState = (u64)filterProperty << 32 | state;
+    SetFilter(query, state, filterProperty);
     return BeginConnections(query);
 }

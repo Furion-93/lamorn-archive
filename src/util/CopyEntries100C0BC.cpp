@@ -1,6 +1,7 @@
 // Copies the 24-byte entries of a list into a heap array: clear, reserve the count, then push each one.
 // Names are guesses.
 #include "memory/Alloc.h"
+#include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 
@@ -51,7 +52,7 @@ void CopyEntries(Source* src, HeapArray<Entry>* out) {
         Entry* end = it + count;
         do {
             if (out->mCount >= out->mCapacity) {
-                s32 cap = out->mCapacity == 0 ? 4 : out->mCapacity * 2;
+                s32 cap = DoubledCapacity(out->mCapacity);
                 if ((u32)out->mCapacity < (u32)cap) {
                     Entry* data = (Entry*)HeapAllocArray((s64)cap * sizeof(Entry));
                     Entry* old = out->mData;

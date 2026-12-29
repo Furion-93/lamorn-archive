@@ -16,7 +16,6 @@ namespace {
 constexpr uint32_t kFigure = 0xDF31EC16;  // a component that shows a character
 constexpr uint32_t kShows = 0x948D7F67, kCharacter = 0xF8771358, kFirstClip = 0x0ED62B08;  // its properties: what it shows, of this kind, with the animation it starts with
 constexpr uint32_t kRuns = 0xD432447E;     // message to a relay
-constexpr uint8_t kOwn = 7;               // for OwnGuid
 
 // A list of properties: a number of them, then each with its name and its size
 size_t Property(const Bytes& d, size_t at, uint32_t name) {  // the place of its value in the list that begins there
@@ -51,9 +50,18 @@ const Drone& TheDrone() {
                              4708, 4208, 3960, 1520, 1521, 1522, 1526, Hex(kDroneAsks), Hex(kDroneArms), "idle_guardian", {-15, 3.9f, 44}, 200, 2.2f, 1.93f};
     return drone;
 }
+const Drone& TheOtherDrone() {  // for Sylux EX
+    static const Drone drone = [] {
+        Drone d = TheDrone();
+        d.own = 8, d.ownAsks = Hex(kDroneExAsks), d.ownArms = Hex(kDroneExArms), d.ownFigure = Hex(kDroneExFigure);
+        std::copy_n(kDroneExAt, 3, d.at);
+        return d;
+    }();
+    return drone;
+}
 
-Bytes AddDrone(const Bytes& camp, const Bytes& tower, const Drone& drone, AssetLibrary* library, std::map<Bytes, Bytes>* loads) {
-    World to(camp), from(tower);
+static void AddOne(World& to, World& from, const Drone& drone, AssetLibrary* library, std::map<Bytes, Bytes>* loads) {
+    const uint8_t kOwn = drone.own;
     Require((int)to.all.size() == drone.campCount && (int)from.all.size() == drone.towerCount, "rooms of another version");
     Require(OwnGuid(to.At(drone.asks)->guid, kOwn) == drone.ownAsks && OwnGuid(to.At(drone.arms)->guid, kOwn) == drone.ownArms, "the parts of the device");
     Chunk* const always = AlwaysLoaded(to);
@@ -73,6 +81,7 @@ Bytes AddDrone(const Bytes& camp, const Bytes& tower, const Drone& drone, AssetL
     auto f = std::make_unique<Part>(*figure);
     f->guid = OwnGuid(figure->guid, kOwn), f->conns.clear(), f->links.clear();
     f->data = Figure(figure->data, clip);
+    Require(drone.ownFigure.empty() || f->guid == drone.ownFigure, "the figure of the other drone");
     auto e = std::make_unique<Part>(*body);
     e->guid = OwnGuid(body->guid, kOwn), e->conns.clear(), e->links.clear();
     e->data = body->data.substr(0, 7) + Bytes(16, '\0') + body->data.substr(23, 40) + Pack((uint32_t)1) + f->guid;  // of no prefab
@@ -142,6 +151,10 @@ Bytes AddDrone(const Bytes& camp, const Bytes& tower, const Drone& drone, AssetL
     }
     Require(!more.empty(), "the drone's character");
     LoadMore(always, more);
+}
+Bytes AddDrone(const Bytes& camp, const Bytes& tower, const std::vector<Drone>& drones, AssetLibrary* library, std::map<Bytes, Bytes>* loads) {
+    World to(camp), from(tower);
+    for (const Drone& d : drones) AddOne(to, from, d, library, loads);  // in one go: written, the parts have other numbers
     return to.Write();
 }
 
@@ -164,8 +177,8 @@ std::pair<size_t, Bytes> CampWithDrone(std::ifstream& package, const Bytes& cont
     }
     Require(!camp.empty() && !tower.empty(), "rooms of the patch package");
     std::map<Bytes, Bytes> loads;
-    Bytes room = AddDrone(camp, tower, drone, &library, &loads);
-    Log("drone: a guardian waits in Base Camp (%zu assets, %.2f s)", loads.size(),
+    Bytes room = AddDrone(camp, tower, {drone, TheOtherDrone()}, &library, &loads);
+    Log("drone: two guardians wait in Base Camp (%zu assets, %.2f s)", loads.size(),
         std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count());
     return {entry, std::move(room)};
 }

@@ -32,7 +32,7 @@ const void* CurrentEntry(EntityWorld* world) {  // hot
     if (history->mCount != 0) {
         u32* handles = history->mHandles;
         u64 pos = history->mPosition;
-        u64 back = (u64)(s64)history->mOffset;
+        u64 back = (u64)history->mOffset;
         u64 index = pos - back;
         asm("" : "+r"(index));  // keeps subs + csel
         if (pos < back)
@@ -59,7 +59,7 @@ const void* CurrentEntryA86D50(EntityWorld* world) {  // hot
     if (history->mCount != 0) {
         u32* handles = history->mHandles;
         u64 pos = history->mPosition;
-        u64 back = (u64)(s64)history->mOffset;
+        u64 back = (u64)history->mOffset;
         u64 index = pos - back;
         asm("" : "+r"(index));  // keeps subs + csel
         if (pos < back)

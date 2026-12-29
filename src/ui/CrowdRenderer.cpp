@@ -14,6 +14,7 @@
 #include "ui/IdentityMatrix.h"
 #include "ui/ModelNodeDesc.h"
 #include "util/Atomic.h"
+#include "util/DoubledCapacity.h"
 #include "util/EmptyText.h"
 #include "util/ExitHandler.h"
 #include "util/FastMath.h"
@@ -233,7 +234,7 @@ void CrowdRenderer::Attach(StateContext* ctx, CEntityComponent* owner, const Ima
             for (s32 i = 0; i < kind.mNumPhases; i++) {
                 mInstances->AddPhase(variant, &kind.mClip, (f32)i * FastRecip(kind.mNumPhases));
                 if (mMotions.mCount >= mMotions.mCapacity)
-                    ReserveMotions(&mMotions, mMotions.mCapacity ? mMotions.mCapacity * 2 : 4);  // cold
+                    ReserveMotions(&mMotions, DoubledCapacity(mMotions.mCapacity));  // cold
                 new (&mMotions.mData[mMotions.mCount++]) RootMotion();
             }
         }

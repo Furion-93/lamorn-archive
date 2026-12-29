@@ -29,5 +29,5 @@ s32 MapEnumAsInt(const EnumMapTable400* t, TypedValue* const* ref) {
     OptionalU32 r = FindEnumValue400(t, v->mValue);
     if (!r.has)
         return -1;  // cold
-    return (s32)__builtin_bit_cast(f32, r.value);
+    return (s32)r.AsFloat();
 }

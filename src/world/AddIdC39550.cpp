@@ -5,6 +5,7 @@
 // INCONCLUSIVE 68 %, 0 different; synth states (tools/synth/AddIdC39550.py, --real --no-step-in) REAL-EQUAL 100 %,
 // breaks caught (limit 33, count += 2, wrong begin).
 #include "types.h"
+#include "util/DoubledCapacity.h"
 
 struct IdArray {
     s32 mCount;
@@ -75,7 +76,7 @@ void AddId(IdCollector* self, u64, u32 id) {  // hot 100000
         for (s64 n = (s64)list->mInlineCount << 2; n != 0; n -= 4, ++it) {
             IdArray* heap = &list->mHeap;
             if (heap->mCount >= heap->mCapacity)
-                heap->Reserve(heap->mCapacity == 0 ? 4 : heap->mCapacity * 2);  // cold
+                heap->Reserve(DoubledCapacity(heap->mCapacity));  // cold
             heap->mData[heap->mCount++] = *it;
         }
         list->mBegin = list->mHeap.mData;

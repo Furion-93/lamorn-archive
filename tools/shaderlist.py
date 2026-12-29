@@ -1,7 +1,9 @@
 """Which programs a level needs, for compiling them before the first play (port/launcher/ShadersAhead.cpp).
 
-  shaderlist.py <romfs> <run> [<run> ...]   writes port/launcher/ShadersAhead.inc
-  --levels 'Gal Fed,Volt Forge'             folders of Worlds/Suits the runs were in (default: the first level)
+  shaderlist.py <romfs> 'Gal Fed' <run> [<run> ...] ['Volt Forge' <run> ...]   writes port/launcher/ShadersAhead.inc
+
+One list per level (folder of Worlds/Suits) with the runs that were in it. The first list is prepared with every start; another one, which
+leaves out what the first one has, when she comes into the level or one that leads there (BEFORE).
 
 A run is a folder with list.txt and dump/, written by a run of the PC build:
   MP4_GPU=vulkan MP4_SHADER_LIST=<run>/list.txt MP4_SHADER_DUMP=<run>/dump
@@ -24,6 +26,8 @@ sys.path.insert(0, os.path.join(ROOT, 'tools', 'assets'))
 import pak  # noqa: E402
 
 FRAME, CODE, CONTROL = b'\x28\xb5\x2f\xfd', b'\x78\x56\x34\x12', b'\x34\x12\x76\x98\x01\0\0\0'
+BEFORE = {'Chrono Tower': ['Gal Fed', 'Sol Valley'], 'Fury Green': ['Chrono Tower', 'Sol Valley'], 'Sol Valley': ['Fury Green', 'Volt Forge', 'Flare Pool', 'Ice Belt', 'Great Mine']}
+BEFORE.update({level: ['Sol Valley'] for level in ('Volt Forge', 'Flare Pool', 'Ice Belt', 'Great Mine')})
 OUT = os.path.join(ROOT, 'port', 'launcher', 'ShadersAhead.inc')
 SIG = slice(0x80, 0xC0)  # code behind the header: tells most shaders apart
 MARGIN = 0x50  # a dumped shader holds so much of what stood behind it in memory (NvnObjects.cpp DumpedBytes)
@@ -99,9 +103,10 @@ def scan(job):
     return out
 
 
-def read_runs(runs):
-    """programs {(hashes): [(variant, integer textures, raster)]} in the order needed, drawn before set; {signature: [(hash, code)]}"""
-    drawn, only_set, inputs, wanted, own = {}, [], {}, {}, {}  # own: name in the dump -> hash of the shader alone
+def read_runs(runs, inputs):
+    """programs {(hashes): [(variant, integer textures, raster)]} in the order needed, drawn before set; {signature: [(hash, code)]}; those only set.
+    inputs: the last state a draw used with a vertex shader, also of the runs before"""
+    drawn, only_set, wanted, own = {}, [], {}, {}  # own: name in the dump -> hash of the shader alone
     for run in runs:
         for file in glob.glob(os.path.join(run, 'dump', '*.bin')):
             name, code = os.path.basename(file)[:16], open(file, 'rb').read()[:-MARGIN]
@@ -120,77 +125,100 @@ def read_runs(runs):
                 drawn[stages].append(state)
             inputs[stages[0]] = (state[0] & 0xFFFFFFFF, 0, state[2])
     usual = collections.Counter(s[2] for l in drawn.values() for s in l).most_common(1)[0][0] if drawn else 0
+    guessed = set(only_set) - set(drawn)
     for stages in only_set:
         if stages not in drawn:
             drawn[stages] = [inputs.get(stages[0], (0, 0, usual))]
-    return drawn, wanted
+    return drawn, wanted, guessed
+
+
+def rooms_of(romfs, level):
+    """GUIDs of a level's rooms"""
+    for path in glob.glob(os.path.join(glob.escape(os.path.join(romfs, 'Worlds', 'Suits', level)), '*.pak')):
+        yield from (e[1] for e in pak.read_toc(pak.read_head(path))[1] if e[0] == 'ROOM')
+
+
+def find_places(romfs, levels, wanted):
+    """assets [(file, offset, size, plain size, frames)], {hash: {asset: frame}}"""
+    names = [os.path.relpath(p, romfs).replace(os.sep, '/') for p in glob.glob(os.path.join(glob.escape(romfs), '**', '*'), recursive=True)
+             if p.endswith(('.pak', '.arc', '.pak.patch'))]
+    names = [n for n in names if not n.startswith('Worlds/Suits/') or n.split('/')[2] in levels or n.count('/') == 2]
+    names.sort(key=lambda n: (not n.endswith('.arc'), '/Suits/' in n and n.count('/') > 2, n))
+    assets, places = [], {}
+    with ProcessPoolExecutor(3) as pool:
+        for found in pool.map(scan, [(romfs, n, wanted) for n in names]):
+            for asset in found:
+                assets.append(asset)
+                for frame, (_, shaders) in asset[4].items():
+                    for h in shaders:
+                        places.setdefault(h, {}).setdefault(len(assets) - 1, frame)
+    return assets, places
 
 
 def main():
-    if len(sys.argv) < 3:
+    if len(sys.argv) < 4:
         sys.exit(__doc__)
-    args = sys.argv[1:]
-    used = {'Gal Fed'}
-    if '--levels' in args:
-        i = args.index('--levels')
-        used = set(args[i + 1].split(','))
-        del args[i:i + 2]
-    romfs, runs = args[0], args[1:]
-    programs, wanted = read_runs(runs)
-    length = {h: len(code) for l in wanted.values() for h, code in l}
-    names = [os.path.relpath(p, romfs).replace(os.sep, '/') for p in glob.glob(os.path.join(glob.escape(romfs), '**', '*'), recursive=True)
-             if p.endswith(('.pak', '.arc', '.pak.patch'))]
-    levels = [n for n in names if n.startswith('Worlds/Suits/')]
-    names = [n for n in names if n not in levels or n.split('/')[2] in used or n.count('/') == 2]
-    names.sort(key=lambda n: (not n.endswith('.arc'), '/Suits/' in n and n.count('/') > 2, n))
-    places = {}  # hash -> {asset: frame}
-    assets = []
-    with ProcessPoolExecutor(3) as pool:
-        for found in pool.map(scan, [(romfs, n, wanted) for n in names]):
-            for name, at, size, plain, frames in found:
-                assets.append((name, at, size, plain, frames))
-                for frame, (_, shaders) in frames.items():
-                    for h in shaders:
-                        places.setdefault(h, {}).setdefault(len(assets) - 1, frame)
-    order, taken, lost, states = [], {}, [], 0  # assets in the order needed; asset -> its programs
-    for stages, how in programs.items():
-        both = set.intersection(*(set(places.get(h, ())) for h in stages))
-        if not both or len(stages) > 3:
-            lost.append(stages)
-            continue
-        asset = min(both, key=lambda a: (a not in taken, a))
-        if asset not in taken:
-            taken[asset] = []
-            order.append(asset)
-        for state in how:
-            taken[asset].append((stages, state))
-            states += 1
-    files = sorted({assets[a][0] for a in order})
-    shaders, asset_lines, program_lines = {}, [], []
-    for a in order:
-        name, at, size, plain, frames = assets[a]
-        asset_lines.append('{%d,%d,%d,%d,%d},' % (at, size, plain, files.index(name), len(taken[a])))
-        for stages, (variant, textures, raster) in taken[a]:
-            ids = []
-            for h in stages:
-                frame = places[h][a]
-                packed, found = frames[frame]
-                entry = '{%d,%d,%d,%d,%d,0x%s},' % (frame, packed, *found[h], length[h], h)
-                ids.append(shaders.setdefault((a, entry), len(shaders)) + 1)
-            program_lines.append('{{%s},%d,0x%x,0x%x},' % (','.join(map(str, ids)), raster, variant, textures))
+    romfs, jobs = sys.argv[1], []  # [(level, runs)]
+    for a in sys.argv[2:]:
+        if os.path.isfile(os.path.join(a, 'list.txt')):
+            jobs[-1][1].append(a)
+        else:
+            jobs.append((a, []))
+    files, shaders, asset_lines, program_lines, list_lines, rooms, first_list, inputs = {}, {}, [], [], [], {}, {}, {}
+    for number, (level, runs) in enumerate(jobs):
+        programs, wanted, guessed = read_runs(runs, inputs)
+        length = {h: len(code) for l in wanted.values() for h, code in l}
+        assets, places = find_places(romfs, {level}, wanted)
+        order, taken, lost, states, known = [], {}, [], 0, 0  # assets in the order needed; asset -> its programs
+        for stages, how in programs.items():
+            had = first_list.setdefault(stages, set()) if not number else first_list.get(stages, ())
+            new = [] if had and stages in guessed else [s for s in how if s not in had]
+            if not number:
+                had.update(how)
+            if not new:
+                known += 1
+                continue
+            both = set.intersection(*(set(places.get(h, ())) for h in stages))
+            if not both or len(stages) > 3:
+                lost.append(stages)
+                continue
+            asset = min(both, key=lambda a: (a not in taken, a))
+            if asset not in taken:
+                taken[asset] = []
+                order.append(asset)
+            for state in new:
+                taken[asset].append((stages, state))
+                states += 1
+        first, body = len(asset_lines), len(program_lines)
+        for a in order:
+            name, at, size, plain, frames = assets[a]
+            asset_lines.append('{%d,%d,%d,%d,%d},' % (at, size, plain, files.setdefault(name, len(files)), len(taken[a])))
+            for stages, (variant, textures, raster) in taken[a]:
+                ids = []
+                for h in stages:
+                    frame = places[h][a]
+                    packed, found = frames[frame]
+                    entry = '{%d,%d,%d,%d,%d,0x%s},' % (frame, packed, *found[h], length[h], h)
+                    ids.append(shaders.setdefault((number, a, entry), len(shaders)) + 1)
+                program_lines.append('{{%s},%d,0x%x,0x%x},' % (','.join(map(str, ids)), raster, variant, textures))
+        content = '\n'.join(asset_lines[first:] + program_lines[body:]) + ''.join(e for k, _, e in shaders if k == number)
+        list_lines.append('{0x%sull,"%s",%d,%d,%d},' % (hashlib.sha256(content.encode()).hexdigest()[:16], level, first, len(order), states))
+        for l in dict.fromkeys([level] + (BEFORE.get(level, []) if number else [])):
+            for guid in rooms_of(romfs, l):
+                room = rooms.setdefault(struct.unpack_from('<Q', guid)[0], [0, 0])
+                room[0] |= 1 << number if number else 0
+                room[1] = number if l == level else room[1]
+        print('%s: %d programs in %d states in %d materials; %d are in the first list, %d not found' % (level, len(programs) - len(lost) - known, states, len(order), known, len(lost)))
+        missing = {h for s in lost for h in s if h not in places}
+        print('  shaders in no file: %d of %d' % (len(missing), len({h for s in programs for h in s})))
     if len(shaders) > 0xFFFE:
         sys.exit('too many shaders for 16 bit numbers')
-    body = ('constexpr const char* kFiles[] = {\n%s\n};\nconstexpr Asset kAssets[] = {\n%s\n};\nconstexpr Shader kShaders[] = {\n%s\n};\n'
-            'constexpr Program kPrograms[] = {\n%s\n};\n') % ('\n'.join('"%s",' % f for f in files), '\n'.join(asset_lines),
-                                                             '\n'.join(e for _, e in shaders), '\n'.join(program_lines))
     with open(OUT, 'w', newline='\n') as f:
         f.write('// Generated by tools/shaderlist.py: which programs the levels need and where their shaders lie in the RomFS. Places and hashes only.\n')
-        f.write('constexpr uint64_t kList = 0x%sull;\n' % hashlib.sha256(body.encode()).hexdigest()[:16])
-        f.write(body)
-    print('%d programs in %d states, %d shaders in %d materials of %d files; %d programs not found' %
-          (len(programs) - len(lost), states, len(shaders), len(order), len(files), len(lost)))
-    missing = {h for s in lost for h in s if h not in places}
-    print('shaders in no file: %d of %d' % (len(missing), len({h for s in programs for h in s})))
+        for kind, name, lines in (('const char*', 'kFiles', ['"%s",' % n for n in files]), ('List', 'kLists', list_lines),
+                                  ('Room', 'kRooms', ['{0x%016xull,%d,%d},' % (r, *rooms[r]) for r in sorted(rooms)]), ('Asset', 'kAssets', asset_lines),
+                                  ('Shader', 'kShaders', [e for _, _, e in shaders]), ('Program', 'kPrograms', program_lines)):
+            f.write('constexpr %s %s[] = {\n%s\n};\n' % (kind, name, '\n'.join(lines)))
 
 
 if __name__ == '__main__':

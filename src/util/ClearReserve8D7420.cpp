@@ -8,7 +8,7 @@ void ClearReserve(HeapArray<f32>* v, u64 n) __asm__("_Z18ClearReserve8D7420P14Fl
 // 0x71008D7420
 [[gnu::cold]] void ClearReserve(HeapArray<f32>* v, u64 n) {  // hot 1
     v->mCount = 0;
-    if ((u64)(s64)v->mCapacity >= n)
+    if ((u64)v->mCapacity >= n)
         return;
     f32* data = (f32*)HeapAllocArray(n * sizeof(f32));
     s64 count = v->mCount;

@@ -16,12 +16,14 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "game/ParamDefault.h"
+#include "math/Box.h"
 #include "math/Constants.h"
 #include "math/IsFinite.h"
 #include "math/MinMax.h"
 #include "math/Types.h"
 #include "util/Heap.h"
 #include "util/VirtualSlots.h"
+#include "world/MemberList.h"
 
 // fused, as the original
 #define FMA(a, b, c) __builtin_elementwise_fma(a, b, c)
@@ -44,15 +46,6 @@ struct Capsule {
     Vec3 mAxis;       // 0x0C
     f32 mHalfLength;  // 0x18
     f32 mRadius;      // 0x1C
-};
-
-struct Box {
-    Vec3 mMin, mMax;
-};
-
-struct MemberList {
-    s32 mCount;
-    u16 mMembers[100];
 };
 
 struct HitMembers {

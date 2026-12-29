@@ -2,13 +2,9 @@
 // nested). Names are guesses.
 #include "unk/OwnedArrays.h"
 #include "util/Heap.h"
+#include "util/HeapPtr.h"
 
 namespace {
-
-struct HeapPtr {
-    void* mPtr;
-    ~HeapPtr() { HeapFree(mPtr); }
-};
 
 struct SizedBuffer {
     u64 mSize;

@@ -1,14 +1,7 @@
 // Inserts a u32 before a position of a growable u32 array and returns the new element's address.
 // Names are guesses.
 #include "types.h"
-
-struct U32GrowVector {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    u32* mData;     // 0x08
-
-    void Grow(u64 n);  // 0x7100004820
-};
+#include "util/U32GrowVector.h"
 
 u32* InsertU32(U32GrowVector* v, u32* pos, const u32* value)
     __asm__("_Z15InsertU32851E10P13U32GrowVectorPjPKj");  // 0x7100851E10

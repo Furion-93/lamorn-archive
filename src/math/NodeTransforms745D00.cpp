@@ -1,9 +1,17 @@
 // Fills the cached matrix and transform of a node pair (math/NodeTransform.h). Names are guesses.
 #include "math/NodeTransform745D48.h"
 
+struct NodeList {
+    u8 _00[0x40];
+    TransformNode mMatrixNode;     // 0x40
+    u8 _8C[4];
+    TransformNode mTransformNode;  // 0x90
+};
+OFFSET_ASSERT(NodeList, mTransformNode, 0x90);
+
 struct NodePair {
     u8 mUnk00[8];
-    u8* mNodes;                            // 0x08, transform nodes at +0x40 and +0x90
+    NodeList* mNodes;                  // 0x08
     u8 mUnk10[0x38];
     OptionalMatrix34 mMatrix;          // 0x48
     OptionalNodeTransform mTransform;  // 0x7C
@@ -16,8 +24,8 @@ struct NodePair {
 // 0x7100745D00
 [[gnu::noinline]] void NodePair::Update(void* source) {
     mUpdated = 1;
-    BuildNodeMatrix(&mMatrix, (TransformSource*)source, (const TransformNode*)(mNodes + 0x40));
-    BuildNodeTransform(&mTransform, (NodeSource*)source, (const TransformNode*)(mNodes + 0x90));
+    BuildNodeMatrix(&mMatrix, (TransformSource*)source, &mNodes->mMatrixNode);
+    BuildNodeTransform(&mTransform, (NodeSource*)source, &mNodes->mTransformNode);
 }
 
 // 0x7100745CF0

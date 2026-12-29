@@ -62,7 +62,6 @@ INLINE void MoveTowards(Vec3* p, const Vec3& q, f32 t) {
     p->z = p->z + dz;
 }
 
-INLINE bool EmitsByDistance(const Swoosh* self) { return self->mDesc->GetFlags() & SwooshDesc::kEmitsByDistance; }
 INLINE bool TextureStaysAtPoints(const Swoosh* self) {
     return self->mDesc->GetFlags() & SwooshDesc::kTextureStaysAtPoints;
 }
@@ -420,7 +419,7 @@ INLINE void Fill(Swoosh* self, GraphContext* ctx, ParticleRenderState* state) {
     if (data->mPoints.mCapacity < (u32)size)
         ReservePoints(&data->mPoints, size);
     data->mPoints.mCount = size;
-    CopyPoints(data->mPoints.mData, self->mPoints, (u64)(s64)size * sizeof(SwooshPoint));
+    CopyPoints(data->mPoints.mData, self->mPoints, (u64)size * sizeof(SwooshPoint));
     data->mHeadStretch = 0.0f;
     data->mTailStretch = 0.0f;
     s32 removed = 0;

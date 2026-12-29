@@ -1,5 +1,6 @@
 // Small functions with several callers from the next.py list. Names are guesses.
 #include "game/ComponentState.h"
+#include "math/FloatBits.h"
 #include "types.h"
 #include "util/VirtualSlots.h"
 
@@ -101,7 +102,7 @@ u16 FloatToHalf(f32 v) __asm__("_Z17FloatToHalf8E6CA0f");  // 0x71008E6CA0
 // m: the original shifts the exponent up and adds 0x4000; clang folds it to an eor
 // 0x71008E6CA0: f32 to f16 (truncating; too small gives 0, Inf and NaN give Inf)
 u16 FloatToHalf(f32 v) {
-    u32 bits = __builtin_bit_cast(u32, v);
+    u32 bits = FloatBits(v);
     u32 exp = (bits >> 23) & 0xFF;
     u32 half = ((bits >> 16) & 0x8000) | ((((bits >> 23) - 112) << 10) & 0x7C00) | ((bits >> 13) & 0x3FF);
     if (exp < 0x71)

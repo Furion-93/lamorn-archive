@@ -6,6 +6,7 @@
 #include "game/EntityWorld.h"
 #include "ui/FloatValueComponent.h"
 #include "ui/LinkIterator.h"
+#include "util/DoubledCapacity.h"
 
 
 // the component deletes its listeners when it goes
@@ -17,7 +18,7 @@ struct OwnedListenerList {
         s32 count = mCount;
         if (count >= mCapacity) {
             s32 capacity = mCapacity;  // cold
-            Reserve(capacity == 0 ? 4 : capacity * 2);  // cold
+            Reserve(DoubledCapacity(capacity));  // cold
             count = mCount;  // cold
         }
         mCount = count + 1;

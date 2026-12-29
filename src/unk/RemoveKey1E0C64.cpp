@@ -40,7 +40,7 @@ void RemoveKey(KeyTable* t, const KeyPair* key) {
         if ((ka == keys[i].a) & (kb == keys[i].b)) {
             KeyPair* k = &keys[i];  // cold
             if (k + 1 != keys + n)  // cold
-                *(u64*)k = *(u64*)&keys[(s32)((u32)n - 1)];
+                *k = keys[(s32)((u32)n - 1)];
             t->mKeyCount--;  // cold
             f32* values = t->mValues;  // cold
             s32 vn = t->mValueCount;  // cold

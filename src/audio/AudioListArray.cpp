@@ -134,7 +134,7 @@ AudioList::~AudioList() {  // hot 300
 
 // 0x71000C87D8
 void AudioList::Reserve(s64 capacity) {
-    if ((u64)(s64)mCapacity >= (u64)capacity)
+    if ((u64)mCapacity >= (u64)capacity)
         return;
     u64 bytes = capacity * sizeof(AudioListEntry);
     AudioListEntry* data = bytes ? (AudioListEntry*)AllocArray(bytes) : nullptr;

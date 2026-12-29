@@ -3,6 +3,7 @@
 #include "audio/AudioEngine.h"
 #include "memory/HeapAlloc.h"
 #include "util/CString.h"
+#include "util/DoubledCapacity.h"
 #include "util/VirtualSlots.h"
 
 namespace nn::audio {
@@ -20,7 +21,7 @@ struct SoundVoiceHeap {
     void Resize(s64 count, s32 fill);        // 0x71008D7884
 
     [[gnu::always_inline]] void ReserveInline(s64 capacity) {
-        if ((u64)(s64)mCapacity >= (u64)capacity)
+        if ((u64)mCapacity >= (u64)capacity)
             return;
         s32* data = (s32*)HeapAllocArray(capacity * sizeof(s32));
         s32* out = data;
@@ -34,7 +35,7 @@ struct SoundVoiceHeap {
     [[gnu::always_inline]] void PushBack(const s32& value) {
         s32 count = mCount;
         if (count >= mCapacity) {
-            s32 capacity = mCapacity == 0 ? 4 : mCapacity * 2;
+            s32 capacity = DoubledCapacity(mCapacity);
             if ((u32)mCapacity < (u32)capacity) {
                 s32* data = (s32*)HeapAllocArray((s64)capacity * sizeof(s32));
                 s32* out = data;
@@ -105,8 +106,8 @@ struct SoundSourceVoices : VirtualSlots<7> {
 
 bool AllocSoundVoices(AudioEngine* engine, Sound* sound, s32 count);  // 0x710029B588
 
-// 0x710029B588: false when not every voice could be acquired (the acquired ones are stopped again)
-bool AllocSoundVoices(AudioEngine* engine, Sound* sound, s32 count) {
+// false as soon as one voice could not be acquired
+[[gnu::always_inline]] inline bool AcquireVoices(AudioEngine* engine, Sound* sound, s32 count) {
     SoundSourceVoices* source = (SoundSourceVoices*)sound->mSource.mPtr;
     u8 format = source->Format();
     s32 sampleFormat = format == 0 ? 6 : (format == 1) << 1;
@@ -118,7 +119,7 @@ bool AllocSoundVoices(AudioEngine* engine, Sound* sound, s32 count) {
         for (s64 v = 0;; v++) {
             s32 slots = engine->mVoiceSlots.mCount;
             if (slots < 1)
-                goto fail;
+                return false;
             s32 index = 0;
             s32 offset = 0;
             VoiceSlot* slot;
@@ -127,7 +128,7 @@ bool AllocSoundVoices(AudioEngine* engine, Sound* sound, s32 count) {
                 if (slot->mState == VoiceSlot::Free)
                     break;
                 if (index + 1 == slots)
-                    goto fail;
+                    return false;
             }
             slot->mState = VoiceSlot::Reserved;
             nn::audio::VoiceType* voice = &engine->mVoiceTypes.mPtr[index];
@@ -144,7 +145,7 @@ bool AllocSoundVoices(AudioEngine* engine, Sound* sound, s32 count) {
             if (!nn::audio::AcquireVoiceSlot(engine->config(), voice, sound->mSampleRate, 1,
                                              (nn::audio::SampleFormat)sampleFormat, sound->mVoicePriority,
                                              buffer, size))
-                goto fail;
+                return false;
             sound->mVoices[v] = index;
             VoiceSlot* slots2 = engine->mVoiceSlots.mData;
             slots2[index].mSound = sound->mHandle;
@@ -158,9 +159,13 @@ bool AllocSoundVoices(AudioEngine* engine, Sound* sound, s32 count) {
                 break;
         }
     }
-    if (i == count)
+    return i == count;
+}
+
+// 0x710029B588: false when not every voice could be acquired (the acquired ones are stopped again)
+bool AllocSoundVoices(AudioEngine* engine, Sound* sound, s32 count) {
+    if (AcquireVoices(engine, sound, count))
         return true;
-fail:
     for (s32 *it = sound->mVoices, *end = it + sound->mVoiceCount; it != end; it++) {
         s32 index = *it;
         if (index < 0 || index >= engine->mVoiceSlots.mCount || !engine->mVoiceSlots.mData)

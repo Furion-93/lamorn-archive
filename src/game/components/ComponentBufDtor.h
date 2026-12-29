@@ -74,7 +74,7 @@ struct ComponentBufDtorLayoutW {
 
 template <int Off>
 [[gnu::always_inline]] inline void ComponentBufDtor(Component* self) {
-    ComponentBufDtorFree(*(void**)((u8*)self + Off));
+    ComponentBufDtorFree(*AtOffset<void*>(self, Off));
     ((ComponentBufDtorLayoutW*)self)->~ComponentBufDtorLayoutW();
     ComponentBufDtorSelf(self);
 }

@@ -7,6 +7,7 @@
 #include "math/Constants.h"
 #include "math/MatrixMath.h"
 #include "math/Near.h"
+#include "util/Bits.h"
 #include "util/FastMath.h"
 #include "util/Product.h"
 
@@ -256,7 +257,7 @@ static inline f32 MixLevelOf(AudioMixTable* table, u8 channel, u32 id) {
     f32 level = 0.0f;
     if (channel != 0) {
         for (AudioMixChannel *c = table->mItems, *end = c + table->mCount; c != end; c++) {
-            if (c->mActive && c->mSoundId == id && (c->mMask[channel >> 5] & (1u << (channel & 31)))) {
+            if (c->mActive && c->mSoundId == id && TestBit(c->mMask, channel)) {
                 level = Max(level, c->mLevel);
                 if (IsNear(level, 1.0f, kEpsilon))
                     return 1.0f;

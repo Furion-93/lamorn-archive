@@ -1,5 +1,6 @@
 // Push (by move) of a shared pointer onto the array of SharedPtrReserve5401FC.cpp, doubling the
 // capacity (4 at first) when it is full. Names are guesses.
+#include "util/DoubledCapacity.h"
 #include "util/PlacementNew.h"
 #include "util/SharedPtr.h"
 
@@ -16,7 +17,7 @@ struct SharedPtrArray {
 // 0x7100540120
 void SharedPtrArray::PushMove(TSharedPtr<void>* value) {  // hot 100000
     if (mCount >= mCapacity)
-        Reserve(mCapacity == 0 ? 4 : mCapacity * 2);  // cold
+        Reserve(DoubledCapacity(mCapacity));  // cold
     new (&mData[mCount++]) TSharedPtr<void>(static_cast<TSharedPtr<void>&&>(*value));
 }
 
@@ -30,7 +31,7 @@ void ReserveHeapShared(SharedPtrArray* vec, u64 cap)
 // 0x7100847CE0
 void PushMove847F70(SharedPtrArray* self, TSharedPtr<void>* value) {
     if (self->mCount >= self->mCapacity)
-        ReserveHeapShared(self, self->mCapacity == 0 ? 4 : self->mCapacity * 2);  // cold
+        ReserveHeapShared(self, DoubledCapacity(self->mCapacity));  // cold
     new (&self->mData[self->mCount++]) TSharedPtr<void>(static_cast<TSharedPtr<void>&&>(*value));
 }
 
@@ -41,7 +42,7 @@ void ReserveShared68E3D0(SharedPtrArray* vec, u64 cap) __asm__("Fn_710068E3D0");
 // 0x710018E660
 void PushMove18E660(SharedPtrArray* self, TSharedPtr<void>* value) {  // hot 100000
     if (self->mCount >= self->mCapacity)
-        ReserveShared68E3D0(self, self->mCapacity == 0 ? 4 : self->mCapacity * 2);  // cold
+        ReserveShared68E3D0(self, DoubledCapacity(self->mCapacity));  // cold
     new (&self->mData[self->mCount++]) TSharedPtr<void>(static_cast<TSharedPtr<void>&&>(*value));
 }
 
@@ -52,7 +53,7 @@ void ReserveShared85F174(SharedPtrArray* vec, u64 cap) __asm__("Fn_710085F174");
 // 0x710085F068
 void PushMove85F068(SharedPtrArray* self, TSharedPtr<void>* value) {  // hot 100000
     if (self->mCount >= self->mCapacity)
-        ReserveShared85F174(self, self->mCapacity == 0 ? 4 : self->mCapacity * 2);  // cold
+        ReserveShared85F174(self, DoubledCapacity(self->mCapacity));  // cold
     new (&self->mData[self->mCount++]) TSharedPtr<void>(static_cast<TSharedPtr<void>&&>(*value));
 }
 
@@ -63,7 +64,7 @@ void ReserveShared54564C(SharedPtrArray* vec, u64 cap) __asm__("Fn_710054564C");
 // 0x710094D254
 void PushMove94D254(SharedPtrArray* self, TSharedPtr<void>* value) {  // hot 100000
     if (self->mCount >= self->mCapacity)
-        ReserveShared54564C(self, self->mCapacity == 0 ? 4 : self->mCapacity * 2);  // cold
+        ReserveShared54564C(self, DoubledCapacity(self->mCapacity));  // cold
     new (&self->mData[self->mCount++]) TSharedPtr<void>(static_cast<TSharedPtr<void>&&>(*value));
 }
 
@@ -74,6 +75,6 @@ void ReserveShared5059F0(SharedPtrArray* vec, u64 cap) __asm__("Fn_71005059F0");
 // 0x7100AD7098
 void PushMoveAD7098(SharedPtrArray* self, TSharedPtr<void>* value) {  // hot 100000
     if (self->mCount >= self->mCapacity)
-        ReserveShared5059F0(self, self->mCapacity == 0 ? 4 : self->mCapacity * 2);  // cold
+        ReserveShared5059F0(self, DoubledCapacity(self->mCapacity));  // cold
     new (&self->mData[self->mCount++]) TSharedPtr<void>(static_cast<TSharedPtr<void>&&>(*value));
 }

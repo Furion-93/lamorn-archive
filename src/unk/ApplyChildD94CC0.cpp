@@ -6,6 +6,10 @@
 #include "util/VirtualSlots.h"
 
 struct MaskedChildSetD94CC0;
+struct ChildD94CC0 {
+    u8 _00[0x14];
+    u8 mData[1];  // 0x14
+};
 void* FindChild(MaskedChildSetD94CC0* set, s32 id) __asm__("_ZN14MaskedChildSet4FindEi");
 f32 F_7100D94D2C(const u8* p) __asm__("Fn_7100D94D2C");
 
@@ -22,10 +26,10 @@ struct Applier {
 
 // 0x7100D94CC0
 bool Applier::Apply(MaskedChildSetD94CC0* set, const Key* key, const char* const* name) {
-    u8* child = (u8*)FindChild(set, key->mId);
+    auto* child = (ChildD94CC0*)FindChild(set, key->mId);
     if (child) {
         const char* n = Opaque(*name + 2);
-        f32 v = F_7100D94D2C(child + 0x14);
+        f32 v = F_7100D94D2C(child->mData);
         mTarget->Set(n, v);
     }
     return child != nullptr;

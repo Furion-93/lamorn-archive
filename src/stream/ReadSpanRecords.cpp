@@ -1,6 +1,7 @@
 // Reads lists of fixed records and appends them to an array, which gets room for all of them first. What the
 // records are is not known. Names are guesses.
 #include "game/InputStream.h"
+#include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 #include "memory/Alloc.h"
 
@@ -71,7 +72,7 @@ void ReadSpanRecords(RecordArray<SpanRecord>* array, CInputStream& in) {
         in.ReadByteInline();  // inline ReadByteInline
         in.ReadByteInline();  // inline ReadByteInline
         if (array->mCapacity <= array->mCount)
-            ReserveSpanRecords(array, array->mCapacity != 0 ? array->mCapacity * 2 : 4);
+            ReserveSpanRecords(array, DoubledCapacity(array->mCapacity));
         array->mData[array->mCount++] = record;
     }
 }
@@ -88,7 +89,7 @@ void ReadWordRecords(RecordArray<WordRecord>* array, CInputStream& in) {
         record.mWords[3] = in.ReadLongInline();  // inline ReadLongInline
         record.mWords[4] = in.ReadLongInline();  // inline ReadLongInline
         if (array->mCapacity <= array->mCount)
-            ReserveWordRecords(array, array->mCapacity != 0 ? array->mCapacity * 2 : 4);
+            ReserveWordRecords(array, DoubledCapacity(array->mCapacity));
         array->mData[array->mCount++] = record;
     }
 }

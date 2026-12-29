@@ -30,17 +30,17 @@ void ScaleAngles(AngleVec* v, f32 t) __asm__("_Z11ScaleAnglesP14AngleVec6D9768f"
 
 // the 180 / pi, pi / 180, 1 / (2 pi) and 2 pi constants are literal pool entries (0x71013BE4D4,
 // 0x71013BEF24, 0x71013BEE04, 0x71013BE478)
-// m: register choice
 // 0x71006D97D8
 [[gnu::cold]] void ScaleAngles(AngleVec* v, f32 t) {
-    f32 x = v->x * t;
-    f32 deg = v->y * kDegreesPerRadian;
+    f32 x = t * v->x;
+    v->x = x;
+    f32 deg = kDegreesPerRadian * v->y;
     if (deg > 180.0f)
         deg = -(360.0f - deg);
     f32 prod1 = deg * t;
     f32 a = WrapTwoPi(prod1 * kRadiansPerDegree);
-    f32 z = v->z;
-    v->x = x;
     v->y = a;
+    f32 z = v->z;
+    asm volatile("" : : "w"(t));
     v->z = z * t;
 }

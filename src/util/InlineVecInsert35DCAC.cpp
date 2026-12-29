@@ -2,6 +2,7 @@
 // it holds two (the inline items are pushed over). Names are guesses. Equivalence: harness, every
 // instruction but the null result of a zero-sized grow, which the doubling loop never lets happen.
 #include "memory/Alloc.h"
+#include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 
 void PushBackU32(void* vec, void* value) __asm__("Fn_71001C1B50");
@@ -53,7 +54,7 @@ void Insert(InlineVec* v, u32* pos, const u32* first, const u32* last) {
         u32* at = data + idx;
         if ((u64)(n + count) > (u64)cap) {
             s32 cap32 = v->mCapacity;
-            s64 newCap = cap32 ? cap32 * 2 : 4;
+            s64 newCap = DoubledCapacity(cap32);
             while ((u64)newCap < (u64)(n + count))
                 newCap *= 2;
             u32* nd = newCap * 4 ? (u32*)AllocArray(newCap * 4) : nullptr;
@@ -66,7 +67,7 @@ void Insert(InlineVec* v, u32* pos, const u32* first, const u32* last) {
             for (const u32* it = first; it != last; ++it)
                 nd[j++] = *it;
             #pragma nounroll
-            for (u64 i = k; i < (u64)(s64)v->mCount; i++)
+            for (u64 i = k; i < (u64)v->mCount; i++)
                 nd[j++] = v->mData[i];
             Free(v->mData);
             v->mData = nd;

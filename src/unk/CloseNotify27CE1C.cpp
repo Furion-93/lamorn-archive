@@ -2,12 +2,7 @@
 // the listeners did not already. Names are guesses.
 #include "types.h"
 #include "res/AppResources.h"
-
-struct DelegateListPP {
-    void* mHead;
-
-    void Invoke(void* a, void* b);  // 0x71001C9320
-};
+#include "unk/DelegateListPP.h"
 
 struct Message {
     u64 mKindAndId;  // kind in the low half, id in the high half

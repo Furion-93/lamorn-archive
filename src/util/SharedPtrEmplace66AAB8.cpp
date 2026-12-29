@@ -1,6 +1,7 @@
 // Push (by move) of a shared pointer onto the array of ReserveHeapSharedInline81C730
 // (util/VectorReserve.cpp) that returns the new last element, as SharedPtrPush7BCA98.cpp. Names are
 // guesses.
+#include "util/DoubledCapacity.h"
 #include "util/PlacementNew.h"
 #include "util/SharedPtr.h"
 
@@ -19,7 +20,7 @@ void ReserveHeapSharedInline(SharedPtrArray* vec, u64 cap)
 // 0x710066AAB8
 TSharedPtr<void>& SharedPtrArray::EmplaceBack(TSharedPtr<void>* value) {
     if (mCount >= mCapacity)
-        ReserveHeapSharedInline(this, mCapacity == 0 ? 4 : mCapacity * 2);  // cold
+        ReserveHeapSharedInline(this, DoubledCapacity(mCapacity));  // cold
     new (&mData[mCount++]) TSharedPtr<void>(static_cast<TSharedPtr<void>&&>(*value));
     return mData[mCount - 1];
 }

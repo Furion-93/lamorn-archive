@@ -10,6 +10,7 @@
 #include "ui/ListControllerComponent.h"
 #include "ui/MessageRecord.h"
 #include "util/Atomic.h"
+#include "util/DoubledCapacity.h"
 #include "util/ExitHandler.h"
 #include "util/Heap.h"
 #include "util/PlacementNew.h"
@@ -109,7 +110,7 @@ extern u64 gEmptyMapItemGuard __asm__("g_7101AA94E8");                // 0x7101A
         down.mSavedTarget = down.mTarget;
         down.mTarget = mEntryItems.mData[numItems - 1];
         if (redirected->mCount >= redirected->mCapacity)
-            redirected->Reserve((u32)(redirected->mCapacity == 0 ? 4 : redirected->mCapacity * 2));
+            redirected->Reserve((u32)DoubledCapacity(redirected->mCapacity));
         redirected->mData[redirected->mCount++] = mEntryItems.mData[i];
     }
 }

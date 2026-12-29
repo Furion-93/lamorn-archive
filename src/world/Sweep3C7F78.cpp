@@ -31,15 +31,70 @@ bool IsWheelCutOff(World* world, TwoWheeler* vehicle, Matrix* chassis, Wheel* wh
     return IsNear(0.0f, forward, kEpsilon) || forward >= 0.0f;
 }
 
+// the cast's result, the pose it starts from and its length, kept together
+struct ChassisCast {
+    CastResult result;
+    u8 _BE0[4];
+    Matrix pose;
+    f32 distance;
+};
+
+// Whether the vehicle fits at cast.pose with its wheels where `front` and `rear` have them. Lifts the pose by what the
+// wheels need. `isOnFloor` is only written where the chassis stands on the floor.
+[[gnu::always_inline, gnu::nodebug]] inline bool ChassisFits(
+    TwoWheelerDriver* driver, World* world, TwoWheeler* vehicle, ChassisCast& cast, OptionalWheelPlace& front,
+    OptionalWheelPlace& rear, bool* isOnFloor, bool* isChassisTouching) {
+    CastResult& result = cast.result;
+    Matrix& pose = cast.pose;
+    Body* chassis = vehicle->mBody;
+    if (front.mHas && !front.mValue.mFits)
+        return false;
+    if (rear.mHas && !rear.mValue.mFits)
+        return false;
+    if (*isOnFloor) {
+        f32 lift = Max(front.mHas ? front.mValue.mLift : 0.0f, rear.mHas ? rear.mValue.mLift : 0.0f);
+        if (!IsAboutZero(lift)) {
+            f32 x = lift * pose.m[0][1];
+            f32 y = lift * pose.m[1][1];
+            f32 z = lift * pose.m[2][1];
+            pose.m[0][3] = x + pose.m[0][3];
+            pose.m[1][3] = y + pose.m[1][3];
+            pose.m[2][3] = z + pose.m[2][3];
+        }
+    }
+    if (front.mHas && IsWheelCutOff(world, vehicle, &pose, vehicle->mFront, &front))
+        return false;
+    if (rear.mHas && IsWheelCutOff(world, vehicle, &pose, vehicle->mRear, &rear))
+        return false;
+    cast.distance = 0.05f;
+    Vec3 down = -UpOf(pose);
+    u32 state = CastBody(world, &chassis->mIgnored, chassis, chassis->mNext.mShape, &pose,
+                         chassis->mNext.mCollidesWith, &down, kCastSettings, &result, &cast.distance);
+    if (state == kOverlaps) {
+        u32 self = chassis->mHandle;
+        for (ContactPair *it = result.mContacts.begin(), *end = result.mContacts.end(); it != end; ++it) {
+            if (!IsAboutZero(it->Other(self)->mDepth))
+                return false;
+        }
+        state = kHits;  // it only just touches
+    }
+    *isChassisTouching = state == kHits;
+    if (state == kHits && !*isOnFloor && chassis->mNow.mIsActive == 1) {
+        u32 self = chassis->mHandle;
+        for (ContactPair *it = result.mContacts.begin(), *end = result.mContacts.end(); it != end; ++it) {
+            Contact* contact = it->Other(self);
+            if (IsFloor(&chassis->mNext, contact) && !IsPassable(driver, world, contact)) {
+                *isOnFloor = true;
+                break;
+            }
+        }
+    }
+    return true;
+}
+
 [[gnu::always_inline]] inline Plan MakePlan(TwoWheelerDriver* driver, World* world, TwoWheeler* vehicle,
                                             OptionalPivot* pivot, bool isForced, const NextPose& wanted) {
-    // the cast's result, the pose it starts from and its length, kept together
-    struct {
-        CastResult result;
-        u8 _BE0[4];
-        Matrix pose;
-        f32 distance;
-    } cast;
+    ChassisCast cast;
     CastResult& result = cast.result;
     Matrix& pose = cast.pose;
     pose = ToMatrix(wanted.mPose.mRot, wanted.mPose.mPos);
@@ -76,53 +131,7 @@ bool IsWheelCutOff(World* world, TwoWheeler* vehicle, Matrix* chassis, Wheel* wh
     else
         isOnFloor = false;
     bool isChassisTouching = false;
-    bool fits = false;
-    if (front.mHas && !front.mValue.mFits)
-        goto done;
-    if (rear.mHas && !rear.mValue.mFits)
-        goto done;
-    if (isOnFloor) {
-        f32 lift = Max(front.mHas ? front.mValue.mLift : 0.0f, rear.mHas ? rear.mValue.mLift : 0.0f);
-        if (!IsAboutZero(lift)) {
-            f32 x = lift * pose.m[0][1];
-            f32 y = lift * pose.m[1][1];
-            f32 z = lift * pose.m[2][1];
-            pose.m[0][3] = x + pose.m[0][3];
-            pose.m[1][3] = y + pose.m[1][3];
-            pose.m[2][3] = z + pose.m[2][3];
-        }
-    }
-    if (front.mHas && IsWheelCutOff(world, vehicle, &pose, vehicle->mFront, &front))
-        goto done;
-    if (rear.mHas && IsWheelCutOff(world, vehicle, &pose, vehicle->mRear, &rear))
-        goto done;
-    {
-        cast.distance = 0.05f;
-        Vec3 down = -UpOf(pose);
-        u32 state = CastBody(world, &chassis->mIgnored, chassis, chassis->mNext.mShape, &pose,
-                             chassis->mNext.mCollidesWith, &down, kCastSettings, &result, &cast.distance);
-        if (state == kOverlaps) {
-            u32 self = chassis->mHandle;
-            for (ContactPair *it = result.mContacts.begin(), *end = result.mContacts.end(); it != end; ++it) {
-                if (!IsAboutZero(it->Other(self)->mDepth))
-                    goto done;
-            }
-            state = kHits;  // it only just touches
-        }
-        isChassisTouching = state == kHits;
-        fits = true;
-        if (state == kHits && !isOnFloor && chassis->mNow.mIsActive == 1) {
-            u32 self = chassis->mHandle;
-            for (ContactPair *it = result.mContacts.begin(), *end = result.mContacts.end(); it != end; ++it) {
-                Contact* contact = it->Other(self);
-                if (IsFloor(&chassis->mNext, contact) && !IsPassable(driver, world, contact)) {
-                    isOnFloor = true;
-                    break;
-                }
-            }
-        }
-    }
-done:
+    bool fits = ChassisFits(driver, world, vehicle, cast, front, rear, &isOnFloor, &isChassisTouching);
     return Plan(pose, result, front, rear, isOnFloor, isChassisTouching, fits);
 }
 

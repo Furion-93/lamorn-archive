@@ -14,6 +14,7 @@
 #include "math/Near.h"
 #include "math/Numbers.h"
 #include "memory/Alloc.h"
+#include "util/DoubledCapacity.h"
 #include "util/FastMath.h"
 #include "util/Heap.h"
 #include "util/NameHash.h"
@@ -196,7 +197,7 @@ static inline void GrowFilters(VoiceFilters& filters) {
             return;
         capacity = 32;
     } else {
-        if (need <= (u64)(s64)filters.mHeap.mCapacity)
+        if (need <= (u64)filters.mHeap.mCapacity)
             return;
         capacity = (s64)filters.mHeap.mCapacity * 2;
     }
@@ -314,7 +315,7 @@ static inline void AddFilter(VoiceFilters& filters, const MixerFilter* f, const 
     } else {
         auto& heap = filters.mHeap;
         if (heap.mCount >= heap.mCapacity)
-            ReserveVoiceFilterHeap(&heap, heap.mCapacity == 0 ? 4 : heap.mCapacity * 2);
+            ReserveVoiceFilterHeap(&heap, DoubledCapacity(heap.mCapacity));
         VoiceFilter& n = heap.mData[heap.mCount++];
         n.mFilter = f;
         n.mSource = 0;
@@ -357,7 +358,7 @@ static inline void SetChannelGains(VoiceGains& gains, AudioSlot* slot, u32 n) {
     if (n > 8 && !gains.mOnHeap) {
         gains.mOnHeap = 1;
         auto& heap = gains.mHeap;
-        if ((u64)(s64)heap.mCapacity < n) {
+        if ((u64)heap.mCapacity < n) {
             f32* data = new ("NA(0)", nullptr) f32[n];
             for (s32 i = 0; i < heap.mCount; i++)
                 data[i] = heap.mData[i];
@@ -368,7 +369,7 @@ static inline void SetChannelGains(VoiceGains& gains, AudioSlot* slot, u32 n) {
         for (f32 *it = gains.mInline.mItems, *end = it + gains.mInline.mCount; it != end; it++) {
             s32 count = heap.mCount;
             if (heap.mCount >= heap.mCapacity) {
-                u32 capacity = heap.mCapacity == 0 ? 4 : heap.mCapacity * 2;
+                u32 capacity = DoubledCapacity(heap.mCapacity);
                 if ((u32)heap.mCapacity < capacity) {
                     f32* data = new ("NA(0)", nullptr) f32[(s32)capacity];
                     for (s32 i = 0; i < heap.mCount; i++)
@@ -390,7 +391,7 @@ static inline void SetChannelGains(VoiceGains& gains, AudioSlot* slot, u32 n) {
     } else {
         s64 add = (s64)n - gains.mInline.mCount;
         if (add != 0) {
-            if ((u64)(s64)gains.mInline.mCount <= n && add > 0) {
+            if ((u64)gains.mInline.mCount <= n && add > 0) {
                 for (f32 *it = gains.mInline.mItems + gains.mInline.mCount; add != 0; add--)
                     *it++ = 1.0f;
             }
@@ -683,7 +684,7 @@ static inline void PanPositioned(SlotVoiceData* voice, AudioSlot* slot, VoiceMix
     VoiceOutputs& out = voice->mOutputs;
     s64 grow = (s64)n - out.mCount;
     if (grow != 0) {
-        if ((u64)(s64)out.mCount <= n && grow > 0)
+        if ((u64)out.mCount <= n && grow > 0)
             __builtin_memset(out.mGains[out.mCount], 0, grow * sizeof(out.mGains[0]));
         out.mCount = n;
     }
@@ -921,9 +922,7 @@ void SlotVoiceData::Update(f32 dt, AudioMixerChannels* channels) {
     }
     if (!sound) {
         valid = false;
-        goto end;
-    }
-    {
+    } else {
         mFlags &= ~kRangeFading;
         AudioSlot* slot = mSlot;
         u32 listenerId = 0;
@@ -1096,7 +1095,6 @@ void SlotVoiceData::Update(f32 dt, AudioMixerChannels* channels) {
         valid = true;
     }
 
-end:
     if (mState == kWaiting) {
         mDelay = mDelay - dt;
         if (!valid || mDelay > 0.0f)

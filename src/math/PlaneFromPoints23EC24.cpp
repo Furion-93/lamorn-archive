@@ -1,6 +1,8 @@
 // The plane through three points: the normalized cross product of the two edges from the first point
 // (zero when it cannot be normalized) and its distance term. Names are guesses.
 #include "audio/AudioVec.h"
+#include "math/FloatBits.h"
+#include "math/IsFinite.h"
 #include "math/VectorMath.h"
 
 struct Plane {
@@ -18,8 +20,8 @@ void Plane::SetFromPoints(const AudioVec3* a, const AudioVec3* b, const AudioVec
     AudioVec3 e2 = *c - *a;
     AudioVec3 n = {e1.y * e2.z - e2.y * e1.z, e1.z * e2.x - e2.z * e1.x, e1.x * e2.y - e2.x * e1.y};
     AudioVec3 u;
-    u32 zbits = __builtin_bit_cast(u32, n.z);
-    if (IsFinite(n.x) && IsFinite(n.y) && (~zbits & 0x7F800000) != 0 &&
+    u32 zbits = FloatBits(n.z);
+    if (IsFinite(n.x) && IsFinite(n.y) && IsFiniteBits(zbits) &&
         Dot(n, n) >= kMinLengthSq) {
         float32x2_t lo = vset_lane_f32(n.y, vdup_n_f32(n.x), 1);
         float32x2_t hi = vcreate_f32((u64)zbits);

@@ -272,7 +272,7 @@ struct FontText {
     f32 mScale1110[2];     // 0x1110
     f32 mScale1118[2];     // 0x1118
     u8 mUnk1120[0x18];
-    u8 mTextToWorld[0x30];  // 0x1138, scaled by 0.01
+    f32 mTextToWorld[12];   // 0x1138, scaled by 0.01
     u64 mUnk1168;           // 0x1168
     u64 mUnk1170;           // 0x1170
     u32 mUnk1178;           // 0x1178
@@ -408,7 +408,7 @@ void ConstructFontText(FontText* self, s32 id, FontTextDesc* desc, const TShared
     self->mLoadStep = 0;
     self->mUnk1194 = 6;
     LoadFont(self);
-    *(f32*)&self->mTextToWorld[0x00] = GetScaleX();
-    *(f32*)&self->mTextToWorld[0x14] = GetScaleY();
-    *(f32*)&self->mTextToWorld[0x28] = GetScaleX();
+    self->mTextToWorld[0] = GetScaleX();
+    self->mTextToWorld[5] = GetScaleY();
+    self->mTextToWorld[10] = GetScaleX();
 }

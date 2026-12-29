@@ -129,7 +129,7 @@ void DetermineEntry(CoverCombat* self, EntityWorld* world) {
             if (dx * dx + dz * dz < reach * reach)
                 continue;
             AudioVec3 dir = FlatDirection((const AudioVec3&)mine->mPos, (const AudioVec3&)there->mPos);
-            if (!(LoadAcquire(&sMaxAngleGuard) & 1)) {
+            if (!IsInitialized(&sMaxAngleGuard)) {
                 if (__cxa_guard_acquire((u64*)&sMaxAngleGuard)) {
                     sMaxAngle = numbers::kQuarterPi;
                     __cxa_guard_release((u64*)&sMaxAngleGuard);

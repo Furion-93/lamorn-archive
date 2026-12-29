@@ -1,6 +1,7 @@
 // Passes parameters to one effect of an effect rack (slots counted from 1). The parameters say what kind of effect they
 // are for (0..10), and each effect takes them only when that fits. Known kinds: 3 biquad filter, 6 a plain value, 9
 // limiter. Names are guesses.
+#include "audio/EffectSlot.h"
 #include "types.h"
 
 struct EffectParams {
@@ -10,11 +11,6 @@ struct EffectParams {
     u32 mValue;            // 0x08 (kind 6)
 };
 
-struct EffectSlot {
-    u8* mEffect;
-    u64 mUnk08;
-};
-
 struct EffectRack {
     u8 _00[0x10];
     u32 mRate;           // 0x10
@@ -22,6 +18,11 @@ struct EffectRack {
     u32 mCount;          // 0x48
     u8 _4C[4];
     EffectSlot* mSlots;  // 0x50
+};
+
+struct ValueEffect {
+    u8 _00[0x18];
+    u32 mValue;  // 0x18
 };
 
 struct ChannelMap {
@@ -70,8 +71,8 @@ void ApplyEffect(EffectRack* self, void* context, u32 slot, EffectParams* params
         SetEffect4(entry->mEffect, AsKind(params, 4));
         break;
     case 6: {
-        u8* effect = entry->mEffect;
-        *(u32*)(effect + 0x18) = AsKind(params, 6)->mValue;
+        auto* effect = (ValueEffect*)entry->mEffect;
+        effect->mValue = AsKind(params, 6)->mValue;
         break;
     }
     case 7:

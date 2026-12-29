@@ -69,20 +69,15 @@ inline void Insert(BinHeap* heap, BinHeapBlock* b) {
     *list = b;
 }
 
-}  // namespace
-
-// 0x710010C180
-BinHeapBlock* BinHeap::AllocBlock(u64 size, u64 align) {
-    if (align <= 0x20)
-        align = 0x20;
-    u64 need = align - 1 + size;
-    u64 bin = SizeClass(need);
-    BinHeapBlock* block = mFreeLists[bin];
+// a free block of at least `need` bytes, null when there is none -> and the size class it is in
+[[gnu::always_inline, gnu::nodebug]] inline BinHeapBlock* FindFreeBlock(BinHeap* heap, u64 need, u64& bin) {
+    bin = SizeClass(need);
+    BinHeapBlock* block = heap->mFreeLists[bin];
     if (block) {
         // best fit in the size class, good enough when less than 0x20 bytes are left over
         BinHeapBlock* best = nullptr;
         u64 bestBin = 0;
-        u64 bestSlack = mEnd - mBegin;
+        u64 bestSlack = heap->mEnd - heap->mBegin;
         do {
             u64 have = block->Size();
             if (have >= need) {
@@ -92,24 +87,36 @@ BinHeapBlock* BinHeap::AllocBlock(u64 size, u64 align) {
                     bestSlack = slack;
                     bestBin = bin;
                     if (slack < 0x20)
-                        goto found;
+                        break;
                 }
             }
             block = block->mFreeNext;
         } while (block);
         if (best) {
-            block = best;
             bin = bestBin;
-            goto found;
+            return best;
         }
     }
     // any block of a larger class fits
     do {
         if (bin > 18)
             return nullptr;
-        block = mFreeLists[++bin];
+        block = heap->mFreeLists[++bin];
     } while (!block);
-found:
+    return block;
+}
+
+}  // namespace
+
+// 0x710010C180
+BinHeapBlock* BinHeap::AllocBlock(u64 size, u64 align) {
+    if (align <= 0x20)
+        align = 0x20;
+    u64 need = align - 1 + size;
+    u64 bin;
+    BinHeapBlock* block = FindFreeBlock(this, need, bin);
+    if (!block)
+        return nullptr;
     {
         BinHeapBlock** link = &mFreeLists[bin];
         if (block->mFreePrev)

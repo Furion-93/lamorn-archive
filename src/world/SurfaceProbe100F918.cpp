@@ -11,6 +11,8 @@
 #include <arm_neon.h>
 
 #include "game/EntityWorld.h"
+#include "math/Box.h"
+#include "math/LoadVec.h"
 #include "math/MatrixMath.h"
 #include "math/Types.h"
 #include "math/VectorMath.h"
@@ -20,9 +22,6 @@
 #include "util/RefCounted.h"
 
 using Vec3 = AudioVec3;
-struct Box {
-    Vec3 mMin, mMax;
-};
 struct Plane {
     Vec3 n;
     f32 d;
@@ -123,11 +122,11 @@ extern const BoxWithoutMaxZ kEmptyBoxWithoutMaxZ __asm__("g_71013C2E70");
 static inline void Extend(Box* b, const Vec3* v) {
     float32x2_t mxy = vld1_f32(&b->mMax.x);
     float32x2_t xy = vld1_f32(&v->x);
-    float32x4_t p = vcombine_f32(xy, vcreate_f32((u64) __builtin_bit_cast(u32, v->z)));
+    float32x4_t p = vcombine_f32(xy, LoadOne(v->z));
     float32x4_t mn = vminq_f32(vld1q_f32(&b->mMin.x), p);
     vst1_f32(&b->mMax.x, vmax_f32(mxy, xy));
     vst1_f32(&b->mMin.x, vget_low_f32(mn));
-    float32x4_t mx = vmaxq_f32(vcombine_f32(mxy, vcreate_f32((u64) __builtin_bit_cast(u32, b->mMax.z))), p);
+    float32x4_t mx = vmaxq_f32(vcombine_f32(mxy, LoadOne(b->mMax.z)), p);
     b->mMin.z = vgetq_lane_f32(mn, 2);
     b->mMax.z = vgetq_lane_f32(mx, 2);
 }
@@ -258,7 +257,7 @@ INLINE void AddOnePatch(GroundDecals* self, const CastHits& hits, const Vec3& po
             if (__builtin_fabsf(Dot(up, *point) - d) <= thickness) {
                 float32x2_t xy = vld1_f32(&point->x);
                 maxXY = vmax_f32(maxXY, xy);
-                float32x4_t p = vcombine_f32(xy, vcreate_f32((u64) __builtin_bit_cast(u32, point->z)));
+                float32x4_t p = vcombine_f32(xy, LoadOne(point->z));
                 float32x4_t min4 = vld1q_f32(&box.mMin.x);
                 vst1_f32(box.mMax, maxXY);
                 max4 = vmaxq_f32(max4, p);

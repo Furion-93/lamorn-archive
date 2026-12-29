@@ -2,11 +2,7 @@
 // of its two samples; the script node VFBCore_TelegraphAndCacheStunNetTime uses it. Not sound. Names are guesses.
 #include "audio/SoundShape.h"
 #include "math/Normalize.h"
-
-struct Placement {
-    u8 _00[0x3C];
-    AudioVec3 mPos;  // 0x3C
-};
+#include "math/Placement.h"
 
 struct Body {
     u8 _00[0x38];

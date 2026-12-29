@@ -114,7 +114,7 @@ extern const void* const vt_ConditionOwner[] __asm__("g_71017BFA88");  // 0x7101
 
 // 0x710073DF34
 void DamageOverTimeList::Reserve(u64 capacity) {
-    if ((u64)(s64)mCapacity >= capacity)
+    if ((u64)mCapacity >= capacity)
         return;
     u64 size = capacity * sizeof(DamageOverTime);
     DamageOverTime* items = size ? (DamageOverTime*)HeapAllocArray(size) : nullptr;

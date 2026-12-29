@@ -49,7 +49,7 @@ void FireReached(TransformFollower* self, StateContext* ctx) {
         return;
     FilteredConnectionQuery query;
     query.mList = self->mDef->GetConnections();
-    *(u64*)&query.mState = (u64)0x72268F18 << 32 | 0x5286030F;
+    SetFilter(&query, 0x5286030F, 0x72268F18);
     ConnectionList* connections = query.mList;
     Connection* first = connections->mData;
     Connection* last = first + connections->mCount;

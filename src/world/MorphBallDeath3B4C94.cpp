@@ -58,7 +58,7 @@ struct PlayerComponent {
     [[gnu::always_inline]] const u32* GetCharacter() const {
         if (mCharacterCount == 0)
             return &kParamDefault;
-        u64 capacity = (u64)(s64)mCharacterCapacity;
+        u64 capacity = (u64)mCharacterCapacity;
         return mCharacters + (mCharacterIndex >= capacity ? mCharacterIndex - capacity : mCharacterIndex);
     }
 
@@ -80,7 +80,7 @@ struct ResetContext {
 struct ApplyContext {
     void* mSelf;          // 0x00
     Vec3* mVelocity;      // 0x08
-    OptAimVec3* mDelta;   // 0x10
+    OptionalOf<Vec3>* mDelta;   // 0x10
     f32* mStep;           // 0x18
     Matrix34* mPose;      // 0x20
     EntityWorld* mWorld;  // 0x28
@@ -172,7 +172,7 @@ void UpdateMorphBallEffects(MorphBall* self, EntityWorld* world, f32 dt) __asm__
             RunJobsOf(model);
     }
 }
-[[gnu::always_inline]] inline void MoveModels(EffectGroup* effect, OptAimVec3* movement) {
+[[gnu::always_inline]] inline void MoveModels(EffectGroup* effect, OptionalOf<Vec3>* movement) {
     WaitForModels(effect);
     for (s32 i = 0, n = effect->mModelCount; i < n; i++)
         effect->mModels[i]->mModel->SetMovement(movement);
@@ -258,14 +258,14 @@ void UpdateMorphBallEffects(MorphBall* self, EntityWorld* world, f32 dt) __asm__
 }
 
 // How far the body below the ball has moved since the last step.
-[[gnu::always_inline]] inline OptAimVec3 GetGroundMovement(MorphBall* self, EntityWorld* world) {
-    OptAimVec3 delta;
+[[gnu::always_inline]] inline OptionalOf<Vec3> GetGroundMovement(MorphBall* self, EntityWorld* world) {
+    OptionalOf<Vec3> delta;
     delta.mHas = false;
     if (EntityBase* e = FindTypedEntity(world, GetComponent(self->mEntity, kTypeCharacterPhysics),
                                             kTypeCharacterPhysics)) {
         phys::World* physics = world->GetPhysics();
         if (phys::Body* body = physics ? physics->Find(e->mLinkHandle) : nullptr) {
-            OptAimVec3& prev = self->mGroundPos;
+            OptionalOf<Vec3>& prev = self->mGroundPos;
             u32 ph = body->mNow.mGround;
             phys::Body* ground = physics->Find(ph);
             if (!ground) {
@@ -432,7 +432,7 @@ void UpdateMorphBallEffects(MorphBall* self, EntityWorld* world, f32 dt) {
     f32 trailWeight = vec::Clamp01(straightTime + straightTime);
     f32 fastWeight = vec::Clamp01(fastTime + fastTime);
     TurnToStraight(self, &pose, showsTrail, trailWeight);
-    OptAimVec3 movement = GetGroundMovement(self, world);
+    OptionalOf<Vec3> movement = GetGroundMovement(self, world);
     // the model and its parameters
     if (EffectModel* effect = self->mEffect) {
         if (effect->mParamLayout)

@@ -2,6 +2,8 @@
 // rotation / scale / translation, then a second matrix chosen by an id (none: the identity rows; ids of
 // kind 3: a table entry; other ids: the identity matrix). Names are guesses.
 #include "math/Types.h"
+#include "ui/PoseValue.h"
+#include "util/AtOffset.h"
 
 static constexpr u32 kNoNode = 0xFFFFFFFF;
 
@@ -25,6 +27,26 @@ struct Local {
     f32 pos[3];    // 0x1C
 };
 
+// a node and what it leads to by distances (as AnimatedCharacter)
+struct PartInfo {
+    u8 _00[0x10];
+    const ScaledRows* mBase;  // 0x10
+    u8 _18[0x14];
+    s16 mLocal;               // 0x2C, from the start of the part
+};
+struct NodePart {
+    u8 _00[0x25];
+    bool mHasLocal;                  // 0x25
+    u8 _26[2];
+    s16 mInfo;                       // 0x28
+    u8 _2A[0x1E];
+    const u8* const* mMatrixBlocks;  // 0x48
+};
+struct Node {
+    u8 _00[0x16];
+    u16 mPart;  // 0x16
+};
+
 extern const F4A7714 kIdentityRow0 __asm__("g_71013BE1F0");  // 0x71013BE1F0
 extern const F4A7714 kIdentityRow1 __asm__("g_71013BE320");  // 0x71013BE320
 extern const F4A7714 kIdentityRow2 __asm__("g_71013BE250");  // 0x71013BE250
@@ -35,14 +57,14 @@ static inline F4A7714 Combine(const Rows& m, F4A7714 row) {
     return t + ((m.r[1] * row.y + m.r[0] * row.x) + m.r[2] * row.z);
 }
 
-Matrix34 GetJointToWorld(const u8* node, u32 id) __asm__("_Z15NodeMatrixA7714PKhj");  // 0x71000A7714
+Matrix34 GetJointToWorld(const Node* node, u32 id) __asm__("_Z15NodeMatrixA7714PKhj");  // 0x71000A7714
 
 // M: 0x27C vs 0x284 bytes; same arithmetic in another schedule and register choice
 // 0x71000A7714
-Matrix34 GetJointToWorld(const u8* node, u32 id) {
-    const u8* part = node + *(const u16*)(node + 0x16);
-    const u8* info = part + *(const s16*)(part + 0x28);
-    const ScaledRows* base = *(const ScaledRows* const*)(info + 0x10);
+Matrix34 GetJointToWorld(const Node* node, u32 id) {
+    const NodePart* part = AtOffset<const NodePart>(node, node->mPart);
+    const PartInfo* info = AtOffset<const PartInfo>(part, part->mInfo);
+    const ScaledRows* base = info->mBase;
     f32 sx = base->scale[0], sy = base->scale[1], sz = base->scale[2];
     Rows b;
     for (s32 i = 0; i < 3; i++) {
@@ -52,8 +74,8 @@ Matrix34 GetJointToWorld(const u8* node, u32 id) {
         r.z = sz * r.z;
         b.r[i] = r;
     }
-    if (part[0x25]) {
-        const Local* l = (const Local*)(part + *(const s16*)(info + 0x2C));
+    if (part->mHasLocal) {
+        const Local* l = AtOffset<const Local>(part, info->mLocal);
         f32 a = l->rotW, x = l->rot[0], y = l->rot[1], z = l->rot[2];
         f32 x2 = x + x;
         f32 z2 = z + z;
@@ -84,9 +106,9 @@ Matrix34 GetJointToWorld(const u8* node, u32 id) {
         n.r[2] = kIdentityRow2;
     } else {
         const Rows* src;
-        if ((id & 0xE00000) == 0x600000) {
-            const u8* table = (*(const u8* const* const*)(part + 0x48))[id & 0x3F];
-            src = (const Rows*)(table + ((id >> 6) & 0x3FF) * 8 + 4);
+        if (PoseValue::IsOfKind(id, PoseValue::kMatrix)) {
+            const u8* table = part->mMatrixBlocks[PoseValue::BlockOf(id)];
+            src = (const Rows*)(table + PoseValue::IndexOf(id) * 8 + 4);
         } else {
             src = &kIdentityMatrix34;
         }

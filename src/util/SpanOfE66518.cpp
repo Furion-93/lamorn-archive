@@ -25,10 +25,10 @@ ItemSpan Groups::Span(u32 first, u32 last) const {  // hot
     u32 begin;
     if (first != 0) {
         u32 i = first - 1;
-        begin = ends[i < (u32)count ? (u64)i : (u64)(s64)count - 1];
+        begin = ends[i < (u32)count ? (u64)i : (u64)count - 1];
     } else {
         begin = 0;  // cold
     }
-    u32 end = ends[(u32)count > last ? (u64)last : (u64)(s64)count - 1];
+    u32 end = ends[(u32)count > last ? (u64)last : (u64)count - 1];
     return {mItems + begin, end - begin};
 }

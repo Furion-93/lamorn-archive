@@ -7,7 +7,7 @@
 
 // 0x71000A43D4
 void ReserveListenerRefs(s64 capacity) {
-    if ((u64)(s64)gListenerRefs.mCapacity >= (u64)capacity)
+    if ((u64)gListenerRefs.mCapacity >= (u64)capacity)
         return;
     u64 bytes = capacity * sizeof(ListenerRef);
     ListenerRef* data = bytes ? (ListenerRef*)AllocArray(bytes) : nullptr;

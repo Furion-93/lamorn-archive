@@ -5,6 +5,7 @@
 #include "main/MainLoop.h"
 #include "memory/Alloc.h"
 #include "render/AdoptedHandle.h"
+#include "render/LightEvent.h"
 #include "util/PlacementNew.h"
 
 // the block: reference count, then the object
@@ -68,13 +69,6 @@ struct SmallFifoObj {
     u64 mItems[0x400];
     u32 mHead;
     u32 mTail;
-};
-
-// nn::os light event wrapper (src/render/LightEvent.cpp)
-struct LightEvent {
-    LightEvent(int cleared, int autoClear);  // 0x7100911AB8
-
-    u32 mEvent[3];
 };
 
 // owning pointer to the setup (include/render/RenderDevice.h)

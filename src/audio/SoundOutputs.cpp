@@ -317,7 +317,7 @@ void SetSoundVolumePitch(Sound* sound, AudioEngine* engine, const f32* volumePit
                     if ((u64)i == next) {
                         group++;
                         next = (u32)(next + channels);
-                        g = (u64)(s64)group < n ? v * gains[group] : v;
+                        g = (u64)group < n ? v * gains[group] : v;
                     }
                     SetSlotVolume(engine, sound->mVoices[i], g);
                 }

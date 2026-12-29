@@ -18,7 +18,7 @@ struct JobHolder {
     JobQueue* mQueue;
 };
 
-static inline bool IsBusy(JobQueue* queue) { return LoadAcquire(&queue->mFlags) & 1; }
+static inline bool IsBusy(JobQueue* queue) { return LoadFlag(&queue->mFlags); }
 
 struct Playback : VirtualSlots<6> {
     virtual void Stop(s32 arg);  // +0x30

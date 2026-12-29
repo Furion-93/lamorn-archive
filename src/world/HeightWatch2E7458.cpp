@@ -6,18 +6,14 @@
 #include "game/ComponentTypes.h"
 #include "game/DamageComponent.h"
 #include "game/EntityWorld.h"
+#include "math/Placement.h"
 #include "math/Types.h"
 
 static constexpr u32 kStateDropped = 0x6DAFD0FD;
 
-struct Pose {
-    u8 _00[0x3C];
-    Vec3 mPos;  // 0x3C
-};
-
 struct Body {
     u8 _00[0x38];
-    Pose* mPose;  // 0x38
+    Placement* mPose;  // 0x38
 };
 
 struct Params {

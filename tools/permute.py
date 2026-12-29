@@ -8,11 +8,13 @@ the same distance:
     statements moved, operands swapped, `x = a + b` in two statements
     casts between the integer types, Opaque()
     counts of a block, the function's entry count, [[gnu::cold]]
+    blocks of lifted code in another place of the source, which decides between `cmp x, #2; b.le` and `cmp x, #3; b.lt`
     a condition turned round (`c ? a : b`, `if (c) goto A; goto B;`), operands of a nested expression swapped
+    the integer types a call through a cast passes and returns, arguments the callee never reads
     another integer type for a variable, a variable of its own for one value of a reused one
 
-About 30 variants a second (quickscore.py). A match then loses every change it does not need, and is checked once more
-the way the other tools do it.
+About 30 variants a second (quickscore.py). A variant that reads a value before it is set is no match, even when the
+bytes are equal. A match then loses every change it does not need, and is checked once more the way the other tools do it.
 
     .venv\Scripts\python tools\permute.py <name|0x71...>... [--write] [--seconds 30] [--jobs 3] [--seed 1]
     .venv\Scripts\python tools\permute.py --list <file> --keep <results.jsonl>     addresses from a file; a stopped run
@@ -23,6 +25,7 @@ the way the other tools do it.
 import argparse
 import contextlib
 import difflib
+import functools
 import io
 import json
 import multiprocessing
@@ -33,14 +36,17 @@ import sys
 import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
 
+import capstone
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import check  # noqa: E402
 import formfit  # noqa: E402
+import intarg  # noqa: E402
 import liftaim  # noqa: E402
 import propfit  # noqa: E402
 import quickscore  # noqa: E402
 import refit  # noqa: E402
-from common import ROOT, load_functions  # noqa: E402
+from common import BASE, ROOT, load_functions, open_orig  # noqa: E402
 
 BARRIER = re.compile(r'^\s*asm(?: volatile)?\(')
 JUMP = re.compile(r'\bgoto\b|^\s*L_\w+:|\breturn\b|[{}]\s*$')
@@ -50,6 +56,11 @@ OPERANDS = re.compile(r'(\([^()]*\)\w*|\b\w+\b|\([us]\d+\)\w+) (\+|\*|&|\||\^|==
 MIRROR = {'<': '>', '>': '<', '<=': '>=', '>=': '<='}
 INVERSE = {'==': '!=', '!=': '==', '<': '>=', '>': '<=', '<=': '>', '>=': '<'}
 SHARES = (0, 1e-4, 1e-3, .01, .1, .3, .5, .9, 1, 1.1, 2, 10, 30)
+CALL = re.compile(r'\(\((\w+\*?) \(\*\)\(([^()]*)\)\)(?:C_(71\w{8})|\w+)\)\(')  # of lifted code
+OTHER = {'u64': ('u32', 's32'), 'u8*': ('u32', 'u64'), 'u32': ('u64', 's32', 'u8', 'bool'), 's32': ('u32', 'u64')}
+WHOLE = ('u64', 's64', 'u32', 's32', 'u8', 'bool')
+FUNCTIONS, IMAGE = {}, []
+READS = {}  # function -> the argument registers it reads, as bits (intarg.py)
 LOST = 25  # a differing instruction that is nowhere in the other code
 
 
@@ -99,8 +110,174 @@ def inverse(cond):
     return cond[1:] if re.match(r'!\w+$', cond) else '!%s' % cond if re.match(r'\w+$', cond) else '!(%s)' % cond
 
 
+def closing(code, a):
+    """the position of the bracket that closes the one at a"""
+    depth = 0
+    for e in range(a, len(code)):
+        depth += (code[e] == '(') - (code[e] == ')')
+        if depth == 0:
+            return e
+    return len(code) - 1
+
+
+def orders(body, head):
+    """variants of lifted code with one block somewhere else
+
+    A compare against a constant is `cmp x, #2; b.le` or `cmp x, #3; b.lt` depending on which of the two next blocks
+    follows it in the source, whatever the order in the object: clang turns the condition once for the block behind it
+    and once more when it lays out the blocks."""
+    body = list(body)
+    for k, x in enumerate(body):
+        m = re.match(r'(\s*)if \((.*)\) {} else (goto \w+;)$', split(x)[0])
+        if m:
+            body[k] = '%sif (%s) %s%s' % (m[1], inverse(m[2]), m[3], split(x)[1])
+    code = [split(x)[0].strip() for x in body]
+    mark = [split(x)[1] for x in body]
+    depth, d = [], 0
+    for x in code:
+        depth.append(d - x.startswith('}'))
+        d += x.count('{') - x.count('}')
+    last = len(body) - 1
+    labels = {m[1]: k for k, x in enumerate(code) for m in [re.match(r'([LX]_\w+):;?$', x)] if m}
+    leaves = re.compile(r'(?:goto|return)\b.*;$')
+
+    def block(k):
+        """end of the block that begins at line k, or None; the line behind it must be reached otherwise"""
+        e = k
+        while e < last and depth[e] >= depth[k]:
+            if e > k and depth[e] == depth[k] and code[e] in ('', '}') or e > k and re.match(r'[LX]_\w+:', code[e]):
+                break
+            e += 1
+            if depth[e - 1] == depth[k] and leaves.match(code[e - 1]):
+                break
+        return e if e > k and all(depth[i] >= depth[k] for i in range(k, e)) else None
+
+    def onward(k, e):
+        """the jump that leaves the block [k, e) for where it fell through, None when that has no label"""
+        if leaves.match(code[e - 1]) and depth[e - 1] == depth[k]:
+            return []
+        m = re.match(r'([LX]_\w+):', code[e])
+        return ['    goto %s;%s' % (m[1], mark[e - 1])] if m else ['    return;%s' % mark[e - 1]] if e == last else None
+
+    def late(new, moved):
+        """moved blocks behind the last line of the function"""
+        end = split(new[-2])[0].strip()
+        return tuple(new[:-1] + ([] if leaves.match(end) else ['    return;']) + moved + new[-1:])
+
+    fresh = next('L_N%d' % n for n in range(1, 999) if not any('L_N%d' % n in x for x in code))
+    for k in range(head + 1, last - 1):
+        m = re.match(r'if \((.*)\) goto ([LX]_\w+);$', code[k])
+        if m and closing(code[k], 3) != len(m[1]) + 4:
+            m = None
+        pad = body[k][:len(body[k]) - len(body[k].lstrip())]
+        if m:
+            t = labels.get(m[2])
+            there = mark[min(t + 1, last)] if t is not None else ''
+            e = block(k + 1)
+            if e and code[k + 1] != 'goto %s;' % m[2]:
+                on = onward(k + 1, e)
+                own = re.match(r'([LX]_\w+):', code[k + 1])
+                name = own[1] if own else fresh
+                if on is not None:
+                    new = list(body[:k]) + ['%sif (%s) goto %s;%s' % (pad, inverse(m[1]), name, mark[k]),
+                                            '%sgoto %s;%s' % (pad, m[2], there)] + list(body[e:])
+                    yield late(new, ([] if own else ['    %s:;%s' % (fresh, mark[k + 1])]) + list(body[k + 1:e]) + on)
+            if t is not None and t > head and depth[t] == depth[k] and not k <= t <= k + 1:
+                e, before = block(t), next((x for x in reversed(code[head + 1:t]) if x), '')
+                on = onward(t, e) if e else None
+                if on is not None and leaves.match(before) and not before.startswith('if'):
+                    moved = list(body[t:e]) + on
+                    rest = (lambda a, b: list(body[a:t]) + list(body[e:b])) if t > k else (lambda a, b: list(body[a:b]))
+                    front = list(body[:k]) if t > k else list(body[:t]) + list(body[e:k])
+                    tail = rest(k + 1, None) if t > k else list(body[k + 1:])
+                    yield tuple(front + ['%sif (%s) {%s' % (pad, m[1], mark[k])] + moved + [pad + '}' + there] + tail)
+                    yield tuple(front + ['%sif (%s) goto %s;%s' % (pad, inverse(m[1]), fresh, mark[k])] + moved +
+                                ['%s%s:;' % (pad, fresh)] + tail)
+        m = re.match(r'if \((.*)\) \{$', code[k])
+        if m:
+            e = next((i for i in range(k + 1, last) if depth[i] == depth[k] and code[i] == '}'), None)
+            if e and e + 1 < last:
+                after = re.match(r'([LX]_\w+):', code[e + 1])
+                leave = leaves.match(code[e - 1]) and depth[e - 1] == depth[k + 1]
+                moved = list(body[k + 1:e])
+                if not leave:
+                    moved.append('    goto %s;%s' % (after[1] if after else fresh + 'B', mark[e - 1]))
+                new = list(body[:k]) + ['%sif (%s) goto %s;%s' % (pad, m[1], fresh, mark[k])]
+                new += ([] if leave or after else ['%s%sB:;' % (pad, fresh)]) + list(body[e + 1:])
+                yield late(new, ['    %s:;%s' % (fresh, mark[k + 1])] + moved)
+        if k > head + 1 and code[k].startswith(('L_', 'X_')) and leaves.match(code[k - 1]) \
+                and depth[k] == depth[head + 1]:
+            e = block(k)
+            on = onward(k, e) if e else None
+            if on is not None and e < last:
+                yield late(list(body[:k]) + list(body[e:]), list(body[k:e]) + on)
+
+
 def code_of(lines):
     return [split(x)[0] for x in lines]
+
+
+def arguments(code, a):
+    """([argument], place of the closing bracket) of the call whose '(' is code[a]"""
+    e, out, now, depth = closing(code, a), [], '', 0
+    for c in code[a + 1:e]:
+        depth += (c == '(') - (c == ')')
+        if c == ',' and not depth:
+            out.append(now.strip())
+            now = ''
+        else:
+            now += c
+    return out + [now.strip()] if now.strip() else out, e
+
+
+@functools.lru_cache(None)
+def wide(addr, r):
+    """does the function read all 64 bits of argument register r? (its first use, straight through the code)"""
+    if addr not in FUNCTIONS:
+        return False
+    a, size = addr, FUNCTIONS[addr]
+    md = capstone.Cs(capstone.CS_ARCH_ARM64, capstone.CS_MODE_ARM)
+    for i in md.disasm(bytes(IMAGE[0][a - BASE:a - BASE + size]), a):
+        names = re.findall(r'\b([wx])%d\b' % r, i.op_str)
+        if names:
+            store = i.mnemonic[:2] in ('st', 'cb', 'tb') or i.mnemonic in ('cmp', 'cmn', 'tst')
+            if len(names) == 1 and not store and re.match(r'[wx]%d\b' % r, i.op_str):
+                return False  # only written
+            return 'x' in (names if store else names[-1:] if re.match(r'[wx]%d\b' % r, i.op_str) else names)
+        if i.mnemonic == 'bl' or i.mnemonic == 'blr':
+            return False
+    return False
+
+
+def signatures(code):
+    """the line with one other type in the cast of its call, or without an argument the callee never reads"""
+    m = CALL.search(code)
+    if not m:
+        return
+    kinds = [x.strip() for x in m[2].split(',') if x.strip()]
+    args, e = arguments(code, m.end() - 1)
+    if len(args) != len(kinds):
+        return
+
+    def line(ret, kinds, args):
+        head = m[0][:m.start(2) - m.start()] + ', '.join(kinds) + m[0][m.end(2) - m.start():]
+        head = '((' + ret + head[2 + len(m[1]):]
+        return code[:m.start()] + head + ', '.join(args) + code[e:]
+    for i, x in enumerate(kinds):
+        r = sum(y in WHOLE or y.endswith('*') for y in kinds[:i])
+        for new in OTHER.get(x, ()):
+            if x in ('u64', 's64', 'u8*') and new in ('u32', 's32') and m[3] and wide(int(m[3], 16), r):
+                continue
+            plain = re.sub(r'^(?:\((?:u8\*|u32|s32|u64|s64)\))+(?=\(*\w+\)*$)', '', args[i])
+            yield line(m[1], kinds[:i] + [new] + kinds[i + 1:], args[:i] + [plain] + args[i + 1:])
+    if m[1] in WHOLE:
+        for new in WHOLE:
+            if new != m[1]:
+                yield line(new, kinds, args)
+    whole = [i for i, x in enumerate(kinds) if x in WHOLE or x.endswith('*')]
+    if whole and m[3] and not READS.get(int(m[3], 16), 0xFF) >> (len(whole) - 1):
+        i = whole[-1]
+        yield line(m[1], kinds[:i] + kinds[i + 1:], args[:i] + args[i + 1:])
 
 
 def far(want, have):
@@ -132,6 +309,8 @@ class Walk:
         """(score, far()); (WORST, 0) when it does not compile"""
         if body not in self.seen:
             s, d = self.quick.score(body), 0
+            if s == 0 and body != self.start and self.quick.unset(body) - self.quick.unset(self.start):
+                s = 1  # equal by chance: it reads a value that is not set
             if s and s < refit.WORST:
                 self.words[body] = propfit.words(self.quick.obj.code, {})
                 d = far(self.b.want, self.words[body])
@@ -157,8 +336,9 @@ class Walk:
         k = self.rng.choices(range(len(body)), w)[0]
         k = min(max(k, self.head + 1), len(body) - 2)
         kind = self.rng.choices((self.barrier, self.unbarrier, self.move, self.swap, self.cast, self.halve, self.count,
-                                 self.entry, self.commute, self.flip, self.branch, self.retype, self.fresh),
-                                (24, 10, 24, 5, 8, 4, 6, 2, 8, 6, 6, 5, 8))[0]
+                                 self.entry, self.commute, self.flip, self.branch, self.retype, self.fresh,
+                                 self.turn, self.widen, self.place, self.sign),
+                                (24, 10, 24, 5, 8, 4, 6, 2, 8, 6, 6, 5, 8, 6, 4, 6, 8))[0]
         t = list(body)
         return tuple(t) if kind(t, k) and tuple(t) != body else None
 
@@ -267,6 +447,57 @@ class Walk:
         t[k] = '%sif (%s) goto %s;%s' % (m[1], inverse(m[2]), (g or label)[1], mark)
         return True
 
+    def place(self, t, _k):
+        """a block somewhere else"""
+        found = list(orders(tuple(t), self.head))
+        if not found:
+            return False
+        t[:] = self.rng.choice(found)
+        return True
+
+    def turn(self, t, k):
+        """`if (c) goto A;` <-> `if (!c) {} else goto A;`, the same for `if (c) {`"""
+        near = [i for i in range(max(self.head + 1, k - 4), min(len(t) - 1, k + 5))
+                if re.match(r'\s*if \(.*\) (?:goto \w+;|{|return\b.*;)$', split(t[i])[0])]
+        if not near:
+            return False
+        k = self.rng.choice(near)
+        code, mark = split(t[k])
+        a = code.index('(')
+        e = closing(code, a)
+        cond, rest = code[a + 1:e], code[e + 1:]
+        rest = rest[8:] if rest.startswith(' {} else') else ' {} else' + rest
+        t[k] = '%s(%s)%s%s' % (code[:a], inverse(cond), rest, mark)
+        return True
+
+    def sign(self, t, k):
+        """signatures() of a call near the line"""
+        near = [i for i in range(self.head + 1, len(t) - 1) if CALL.search(t[i])]
+        if not near:
+            return False
+        i = min(near, key=lambda i: abs(i - k)) if self.rng.random() < .8 else self.rng.choice(near)
+        code, mark = split(t[i])
+        found = list(signatures(code))
+        if not found:
+            return False
+        t[i] = self.rng.choice(found) + mark
+        return True
+
+    def widen(self, t, k):
+        """`(s64)(s32)Opaque(x)` -> `Opaque((s64)(s32)x)`: the sign extension itself instead of a copy before it"""
+        near = [i for i in range(max(self.head + 1, k - 4), min(len(t) - 1, k + 5)) if ')Opaque(' in t[i]]
+        if not near:
+            return False
+        k = self.rng.choice(near)
+        found = list(re.finditer(r'((?:\((?:u64|s64|u32|s32)\))+)Opaque\(', t[k]))
+        if not found:
+            return False
+        m = self.rng.choice(found)
+        x = '%sOpaque(%s(%s' % (t[k][:m.start()], m[1], t[k][m.end():])
+        e = closing(x, m.start() + 7 + len(m[1]))
+        t[k] = x[:e] + ')' + x[e:]
+        return True
+
     def retype(self, t, k):
         """another integer type for a variable of the line"""
         names = self.used(split(t[k])[0])
@@ -361,8 +592,39 @@ class Walk:
         t[self.head] = head + self.rng.choice(('', '  // hot', '  // hot 100', '  // hot 100000'))
         return True
 
-    def run(self, seconds, near=None):
-        """near: a body to start from -> (score of the source, best score, best body)"""
+    def ordered(self, now, c, end):
+        """the best order of the blocks, one move after the other"""
+        more = True
+        while more and c[0] and time.time() < end:
+            found = []
+            for t in orders(now, self.head):
+                found.append((self.cost(t), len(found), t))
+                if time.time() > end or found[-1][0][0] == 0:
+                    break
+            x = min(found, default=None)
+            more = x is not None and x[0] < c
+            if more:
+                c, _n, now = x
+        return now, c
+
+    def signed(self, now, c, end):
+        """the best types of the calls, one after the other"""
+        more = True
+        while more and c[0] and time.time() < end:
+            more = False
+            for k in range(self.head + 1, len(now) - 1):
+                code, mark = split(now[k])
+                found = [(self.cost(t), n, t) for n, x in enumerate(signatures(code))
+                         for t in [now[:k] + (x + mark,) + now[k + 1:]] if time.time() < end]
+                x = min(found, default=None)
+                if x and x[0] < c:
+                    c, _n, now = x
+                    more = True
+        return now, c
+
+    def run(self, seconds, near=None, order=False):
+        """near: a body to start from; order: try the types of the calls and the order of the blocks first
+        -> (score of the source, best score, best body)"""
         first = self.cost(self.start)
         if first[0] == 0 or first[0] >= refit.WORST:
             return first[0], first[0], self.start
@@ -370,6 +632,9 @@ class Walk:
         now, c = self.start, first
         if near and self.cost(near) < c:
             now, c = near, self.cost(near)
+        if order:
+            now, c = self.signed(now, c, time.time() + seconds / 3)
+            now, c = self.ordered(now, c, end)
         best, w = (c, now), self.weights(now)
         while time.time() < end and best[0][0]:
             t = self.change(now, w)
@@ -446,6 +711,15 @@ class Walk:
                 yield now[:k] + [old[code]] + rest
             if mark:
                 yield now[:k] + [code] + rest
+            if m := CALL.search(code):  # one type of its call as before
+                for m2 in filter(None, (CALL.search(y) for y in old)):
+                    x, y = m[2].split(', '), m2[2].split(', ')
+                    if m[0].split('))')[-1] == m2[0].split('))')[-1] and len(x) == len(y):
+                        for n in (n for n in range(len(x)) if x[n] != y[n]):
+                            kinds = ', '.join(x[:n] + [y[n]] + x[n + 1:])
+                            yield now[:k] + [code[:m.start(2)] + kinds + code[m.end(2):] + mark] + rest
+                        if m[1] != m2[1]:
+                            yield now[:k] + [code[:m.start(1)] + m2[1] + code[m.end(1):] + mark] + rest
             for m in re.finditer(r'\((?:u32|s32|s64|u64)\)(?=\(?\w)', code):
                 yield now[:k] + [code[:m.start()] + code[m.end():] + mark] + rest
 
@@ -463,11 +737,11 @@ def sources(addrs):
     return out
 
 
-def work(path, addr, seconds, seed, near):
+def work(path, addr, seconds, seed, near, order=False):
     walk = None
     try:
         walk = Walk(path, addr, seed)
-        first, best, body = walk.run(seconds, near and tuple(near.split('\n')))
+        first, best, body = walk.run(seconds, near and tuple(near.split('\n')), order)
         return [addr, first, best, '\n'.join(body)]
     except Exception as e:  # noqa: BLE001 - one odd source must not end the run
         return [addr, -1, -1, repr(e)[:300]]
@@ -498,6 +772,7 @@ def main():
     ap.add_argument('--list')
     ap.add_argument('--keep', help='add every result to this file and skip the functions in it')
     ap.add_argument('--near', metavar='FILE', nargs='+', help='start from the best variants of earlier runs')
+    ap.add_argument('--order', action='store_true', help='first try the types of the calls and each block of lifted code somewhere else')
     ap.add_argument('--apply', metavar='FILE')
     ap.add_argument('--write', action='store_true')
     ap.add_argument('--seconds', type=float, default=30)
@@ -530,11 +805,15 @@ def main():
     # read once, before the workers are made
     quickscore.summary(refit.pgo._filler())
     check.Addresses.of(refit._W['m'])
+    IMAGE.append(open_orig().image)
+    FUNCTIONS.update({f.addr: f.size for f in load_functions()})
+    if a.list or a.order:  # half a minute
+        READS.update({x: v[1] for x, v in intarg.analyse()[0].items()})
     kind = 'fork' if 'fork' in multiprocessing.get_all_start_methods() else 'spawn'
     hits = []
     with ProcessPoolExecutor(a.jobs, mp_context=multiprocessing.get_context(kind),
                              initializer=None if kind == 'fork' else refit._init) as ex:
-        jobs = [ex.submit(work, where[x], x, a.seconds, a.seed, near.get(x)) for x in addrs if x in where]
+        jobs = [ex.submit(work, where[x], x, a.seconds, a.seed, near.get(x), a.order) for x in addrs if x in where]
         for n, job in enumerate(as_completed(jobs), 1):
             r = job.result()
             print('%d/%d 0x%X %s' % (n, len(jobs), r[0], r[3] if r[1] < 0 else '%d -> %d' % (r[1], r[2])), flush=True)

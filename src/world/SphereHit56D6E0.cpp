@@ -2,19 +2,16 @@
 // swept down by `distance` and touches something that one can stand on by its surface type or by its slope. Names are
 // guesses.
 #include "game/EntityWorld.h"
+#include "math/Placement.h"
 #include "physics/Physics.h"
 
 using namespace phys;
 
 extern const f32 kRadiusPart __asm__("g_71013BE988");  // 0x71013BE988
 
-struct Transform {
-    u8 _00[0x3C];
-    Vec3 mPos;  // 0x3C
-};
 struct Params {
     u8 _00[0x38];
-    Transform* mTransform;  // 0x38
+    Placement* mTransform;  // 0x38
 };
 struct Tuning {
     u8 _000[0xDA8];

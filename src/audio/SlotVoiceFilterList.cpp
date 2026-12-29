@@ -2,6 +2,7 @@
 #include "audio/SlotVoice.h"
 #include "audio/VoiceFilter.h"
 #include "memory/Alloc.h"
+#include "util/DoubledCapacity.h"
 #include "util/HeapArray.h"
 #include "util/String.h"
 
@@ -14,7 +15,7 @@ using VoiceFilters = SlotSmallVector<VoiceFilter, 16>;
 
 static inline VoiceFilter* Grow(HeapArray<VoiceFilter>* heap) {
     if (heap->mCount >= heap->mCapacity)
-        ReserveVoiceFilterHeap(heap, heap->mCapacity == 0 ? 4 : heap->mCapacity * 2);
+        ReserveVoiceFilterHeap(heap, DoubledCapacity(heap->mCapacity));
     return &heap->mData[heap->mCount++];
 }
 
@@ -22,7 +23,7 @@ static inline VoiceFilter* Grow(HeapArray<VoiceFilter>* heap) {
 void ReserveVoiceFilterHeap(void* heapArg, s64 capacity) {  // hot 100
     using T = VoiceFilter;
     HeapArray<VoiceFilter>* heap = (HeapArray<VoiceFilter>*)heapArg;
-    if ((u64)capacity <= (u64)(s64)heap->mCapacity)
+    if ((u64)capacity <= (u64)heap->mCapacity)
         return;
     u64 bytes = (u64)capacity * sizeof(T);
     T* data;

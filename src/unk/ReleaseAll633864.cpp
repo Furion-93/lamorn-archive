@@ -28,11 +28,11 @@ struct Object {
 
 void ReleaseAll(Object* o) __asm__("_Z16ReleaseAll633864P9Obj633864");  // 0x7100633864
 
-// M: the item loop is placed before the pool release (the original puts it after)
 // 0x7100633864
 [[gnu::cold]] void ReleaseAll(Object* o) {  // hot
     if (Pool* pool = o->mPool) {
-        if (pool->mCount > 0) {  // warm 3
+        if (pool->mCount <= 0) {} else {  // cold
+            asm volatile("" : "+r"(pool));  // cold
             s64 i = 0;  // warm 1
             do {
                 pool->mItems[i]->Release();  // warm 1
@@ -40,7 +40,7 @@ void ReleaseAll(Object* o) __asm__("_Z16ReleaseAll633864P9Obj633864");  // 0x710
         }
         if (Pool* p = o->mPool) {  // warm 3
             DropCount(&gPoolCount);  // warm 3
-            FreeGameMemory(p->mItems);                             // warm 3
+            FreeGameMemory(p->mItems);
             FreeGameMemory(p);     // warm 3
         }
         o->mPool = nullptr;  // warm 3

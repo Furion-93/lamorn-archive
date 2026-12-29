@@ -15,7 +15,7 @@ void RingU32Reserve(RingU32* ring, u64 capacity);  // 0x710096CD9C
 
 // 0x710096CD9C
 [[gnu::cold]] void RingU32Reserve(RingU32* ring, u64 capacity) {  // hot 1000
-    if ((u64)(s64)ring->mCapacity >= capacity)
+    if ((u64)ring->mCapacity >= capacity)
         return;
     u64 bytes = capacity * sizeof(u32);  // count 900
     u32* data;  // count 900
@@ -26,7 +26,7 @@ void RingU32Reserve(RingU32* ring, u64 capacity);  // 0x710096CD9C
     s32 count = ring->mCount;  // count 900
     for (s64 i = 0; i != count; i++) {  // count 500
         u32* from = ring->mData; u64 idx = ring->mHead + i;  // count 500
-        if ((u64)(s64)ring->mCapacity <= idx)  // count 500
+        if ((u64)ring->mCapacity <= idx)  // count 500
             idx = i + (ring->mHead - (s64)ring->mCapacity);  // cold
         data[i] = from[idx];  // count 500
     }  // count 900
@@ -38,11 +38,11 @@ void RingU32Reserve(RingU32* ring, u64 capacity);  // 0x710096CD9C
         if (owner)  // cold
             owner->Free(old);  // cold
     }  // cold
-    u64 n = (u64)(s64)ring->mCount;  // cold
+    u64 n = (u64)ring->mCount;  // cold
     ring->mCapacity = (s32)capacity;  // cold
     ring->mData = data;  // cold
     ring->mHead = 0;  // cold
-    if ((u64)(s64)(s32)capacity <= n)  // cold
+    if ((u64)(s32)capacity <= n)  // cold
         n -= (s64)(s32)capacity;  // cold
     ring->mTail = n;  // cold
 }
@@ -52,7 +52,7 @@ void RingU32ReserveB(RingU32* ring, u64 capacity);  // 0x71006B5308
 
 // 0x71006B5308
 [[gnu::cold]] void RingU32ReserveB(RingU32* ring, u64 capacity) {  // hot 100
-    if ((u64)(s64)ring->mCapacity >= capacity)
+    if ((u64)ring->mCapacity >= capacity)
         return;
     u64 bytes = capacity * sizeof(u32);
     u32* data;
@@ -65,7 +65,7 @@ void RingU32ReserveB(RingU32* ring, u64 capacity);  // 0x71006B5308
         u32* from = ring->mData; u64 idx = ring->mHead + i;
 
 
-        data[i] = from[idx < (u64)(s64)ring->mCapacity ? idx : idx - (s64)ring->mCapacity];
+        data[i] = from[idx < (u64)ring->mCapacity ? idx : idx - (s64)ring->mCapacity];
     }
     u32* old = ring->mData;
     if (old) {
@@ -75,11 +75,11 @@ void RingU32ReserveB(RingU32* ring, u64 capacity);  // 0x71006B5308
         if (owner)
             owner->Free(old);
     }
-    u64 n = (u64)(s64)ring->mCount;  // count 400
+    u64 n = (u64)ring->mCount;  // count 400
     ring->mCapacity = (s32)capacity;  // count 400
     ring->mData = data;  // count 400
     ring->mHead = 0;  // count 400
-    if ((u64)(s64)(s32)capacity <= n)  // count 400
+    if ((u64)(s32)capacity <= n)  // count 400
         n -= (s64)(s32)capacity;  // count 400
     ring->mTail = n;  // count 400
 }
@@ -89,7 +89,7 @@ void RingU32ReserveC(RingU32* ring, u64 capacity);  // 0x7100642F1C
 
 // 0x7100642F1C
 void RingU32ReserveC(RingU32* ring, u64 capacity) {  // hot 100
-    if ((u64)(s64)ring->mCapacity >= capacity)
+    if ((u64)ring->mCapacity >= capacity)
         return;
     u64 bytes = capacity * sizeof(u32);
     u32* data;
@@ -101,7 +101,7 @@ void RingU32ReserveC(RingU32* ring, u64 capacity) {  // hot 100
     for (s64 i = 0; i != count; i++) {  // cold
         u32* from = ring->mData; u64 idx = ring->mHead + i;  // cold
 
-        data[i] = from[idx < (u64)(s64)ring->mCapacity ? idx : idx - (s64)ring->mCapacity];  // cold
+        data[i] = from[idx < (u64)ring->mCapacity ? idx : idx - (s64)ring->mCapacity];  // cold
     }
     u32* old = ring->mData;
     if (old) {
@@ -111,11 +111,11 @@ void RingU32ReserveC(RingU32* ring, u64 capacity) {  // hot 100
         if (owner)  // cold
             owner->Free(old);
     }
-    u64 n = (u64)(s64)ring->mCount;  // count 400
+    u64 n = (u64)ring->mCount;  // count 400
     ring->mCapacity = (s32)capacity;  // count 400
     ring->mData = data;  // count 400
     ring->mHead = 0;  // count 400
-    if ((u64)(s64)(s32)capacity <= n)  // count 400
+    if ((u64)(s32)capacity <= n)  // count 400
         n -= (s64)(s32)capacity;  // count 400
     ring->mTail = n;  // count 400
 }
@@ -125,7 +125,7 @@ void RingU32ReserveD(RingU32* ring, u64 capacity);  // 0x710007D4A0
 
 // 0x710007D4A0
 void RingU32ReserveD(RingU32* ring, u64 capacity) {  // hot 100
-    if ((u64)(s64)ring->mCapacity >= capacity)
+    if ((u64)ring->mCapacity >= capacity)
         return;
     u64 bytes = capacity * sizeof(u32);
     u32* data;
@@ -137,7 +137,7 @@ void RingU32ReserveD(RingU32* ring, u64 capacity) {  // hot 100
     for (s64 i = 0; i != count; i++) {  // cold
         u32* from = ring->mData; u64 idx = ring->mHead + i;  // cold
 
-        data[i] = from[idx < (u64)(s64)ring->mCapacity ? idx : idx - (s64)ring->mCapacity];  // cold
+        data[i] = from[idx < (u64)ring->mCapacity ? idx : idx - (s64)ring->mCapacity];  // cold
     }
     u32* old = ring->mData;
     if (old) {
@@ -147,11 +147,11 @@ void RingU32ReserveD(RingU32* ring, u64 capacity) {  // hot 100
         if (owner)  // cold
             owner->Free(old);
     }
-    u64 n = (u64)(s64)ring->mCount;
+    u64 n = (u64)ring->mCount;
     ring->mCapacity = (s32)capacity;
     ring->mData = data;
     ring->mHead = 0;
-    if ((u64)(s64)(s32)capacity <= n)
+    if ((u64)(s32)capacity <= n)
         n -= (s64)(s32)capacity;
     ring->mTail = n;
 }
@@ -169,7 +169,7 @@ void RingU64Reserve(RingU64* ring, u64 capacity);  // 0x71003F7BA8
 
 // 0x71003F7BA8
 [[gnu::cold]] void RingU64Reserve(RingU64* ring, u64 capacity) {  // hot 1000
-    if ((u64)(s64)ring->mCapacity >= capacity)
+    if ((u64)ring->mCapacity >= capacity)
         return;
     u64 bytes = capacity * sizeof(u64);  // count 500
     u64* data;  // count 500
@@ -180,7 +180,7 @@ void RingU64Reserve(RingU64* ring, u64 capacity);  // 0x71003F7BA8
     s32 count = ring->mCount;  // count 500
     for (s64 i = 0; i != count; i++) {  // count 100
         u64* from = ring->mData; u64 idx = ring->mHead + i;  // count 100
-        if ((u64)(s64)ring->mCapacity <= idx)  // count 100
+        if ((u64)ring->mCapacity <= idx)  // count 100
             idx = i + (ring->mHead - (s64)ring->mCapacity);  // cold
         data[i] = from[idx];  // count 100
     }  // count 500
@@ -192,11 +192,11 @@ void RingU64Reserve(RingU64* ring, u64 capacity);  // 0x71003F7BA8
         if (owner)
             owner->Free(old);
     }  // cold
-    u64 n = (u64)(s64)ring->mCount;  // cold
+    u64 n = (u64)ring->mCount;  // cold
     ring->mCapacity = (s32)capacity;  // cold
     ring->mData = data;  // cold
     ring->mHead = 0;  // cold
-    if ((u64)(s64)(s32)capacity <= n)  // cold
+    if ((u64)(s32)capacity <= n)  // cold
         n -= (s64)(s32)capacity;  // cold
     ring->mTail = n;  // cold
 }

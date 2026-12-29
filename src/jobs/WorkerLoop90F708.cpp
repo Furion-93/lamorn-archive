@@ -30,7 +30,7 @@ void WorkerLoop(JobQueue* queue, u64 laneMask, MultiWait* wait, const u8* runnin
     s64 lastOverflow = nn::os::GetSystemTick().value;
     s64 lastYield = nn::os::GetSystemTick().value;
     s32 idle = 10;
-    while (LoadAcquire(running) & 1) {
+    while (LoadFlag(running)) {
         for (JobLaneRef* lane : lanes) {
             JobBase* job;
             if (lane->mLane->Pop(job) && job) {

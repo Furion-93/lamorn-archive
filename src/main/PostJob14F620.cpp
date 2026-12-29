@@ -12,7 +12,7 @@ void PushJob(void* queue, void* job) __asm__("Fn_71000C1350");  // 0x71000C1350
 
 // queues the update unless the queue is full; true when there is nothing left to do (it is queued now or was already)
 [[gnu::always_inline]] static inline bool Queue(JobTarget* target, const u8& flag, f64 time) {
-    if (LoadAcquire(&target->mBusy) & 1)
+    if (LoadFlag(&target->mBusy))
         return true;
     bool second = target->mSecond;
     LockUpdateJobs();

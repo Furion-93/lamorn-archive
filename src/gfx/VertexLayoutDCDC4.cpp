@@ -5,6 +5,7 @@
 // Status M: REAL-EQUAL on hand-made states (tools/synth/VertexLayoutDCDC4.py, --real --no-step-in), 98 %
 // covered; 13 of 14 broken lines DIFFERENT (the 14th, the first grow size, is unreachable after the reserve).
 #include "memory/Alloc.h"
+#include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 
@@ -107,7 +108,7 @@ template <class T, class N>
 template <class T>
 [[gnu::always_inline]] inline T* Append(HeapArray<T>* vec) {
     if (vec->mCount >= vec->mCapacity)
-        Grow(vec, vec->mCapacity ? vec->mCapacity * 2 : 4);
+        Grow(vec, DoubledCapacity(vec->mCapacity));
     return &vec->mData[vec->mCount++];
 }
 

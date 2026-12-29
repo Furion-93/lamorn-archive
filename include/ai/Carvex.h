@@ -3,6 +3,7 @@
 // guesses unless marked "script".
 #include "ai/AiEntity.h"
 #include "audio/AudioVec.h"
+#include "game/EntityLookup.h"
 #include "math/CMath.h"
 #include "math/MinMax.h"
 #include "math/Near.h"
@@ -82,15 +83,6 @@ struct VineFacing : AiComponent {
 };
 OFFSET_ASSERT(VineFacing, mVelocities, 0x100);
 OFFSET_ASSERT(VineFacing, mIsIdle, 0x128);
-
-[[gnu::always_inline]] inline EntityBase* FindLiveIn(EntityEntry* table, u32 handle) {
-    if (handle == kNullHandle)
-        return nullptr;
-    EntityBase* e = table[SlotOf(handle)].mEntity;
-    if (e && e->mHandle == handle && IsAlive(e))
-        return e;
-    return nullptr;
-}
 
 // the angle between two directions on the ground, 0 when one is too short
 static inline f32 GroundAngle(f32 ax, f32 az, f32 bx, f32 bz) {

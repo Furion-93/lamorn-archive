@@ -18,6 +18,7 @@
 #include "game/EntityWorld.h"
 #include "memory/Alloc.h"
 #include "ui/SendStateFrom.h"
+#include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 #include "world/NodeAlive.h"
 
@@ -61,7 +62,7 @@ struct KeyVec {
     [[gnu::always_inline]] void HeapPush(u32 v) {
         if (mHeap.mCount >= (s32)mHeap.mCapacity) {
             u32 c = mHeap.mCapacity;
-            u32 nc = c == 0 ? 4 : c * 2;
+            u32 nc = DoubledCapacity(c);
             if (c < nc) {
                 u32* data = (u32*)HeapAllocArray((s64)(s32)nc * 4);
                 for (s64 i = 0, k = mHeap.mCount; i < k; i++)

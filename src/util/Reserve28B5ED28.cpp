@@ -15,7 +15,7 @@ void Reserve28(HeapArray<Item28>* a, u64 count) __asm__("_Z15Reserve28B5ED28P13A
 // m: two movs before the call and before the copy loop are scheduled in the other order
 // 0x7100B5ED28
 void Reserve28(HeapArray<Item28>* a, u64 count) {
-    if ((u64)(s64)a->mCapacity >= count)
+    if ((u64)a->mCapacity >= count)
         return;
     Item28* data = (Item28*)AllocGameMemory(count * sizeof(Item28), kZeroed, 0x23, nullptr);
     Item28* src = a->mData;
@@ -46,7 +46,7 @@ void ReserveArrays(HeapArray<Arrays>* a, u64 count)
 
 // 0x7100B5B790
 void ReserveArrays(HeapArray<Arrays>* a, u64 count) {  // hot 1000000
-    if ((u64)(s64)a->mCapacity >= count)
+    if ((u64)a->mCapacity >= count)
         return;
     Arrays* data = (Arrays*)AllocGameMemory(count * sizeof(Arrays), kZeroed, 7, nullptr);
     Arrays* src = a->mData;

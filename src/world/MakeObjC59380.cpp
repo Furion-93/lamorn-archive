@@ -14,6 +14,7 @@
 #include "game/SharedSource.h"
 #include "memory/Alloc.h"
 #include "util/Atomic.h"
+#include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 #include "util/OwnedObject.h"
@@ -183,7 +184,7 @@ MaybeOwned MakeObj(void* self, const SharedSource* src) {  // hot
             MaybeOwned item = MakeItem(e);
             Shared sp = ToShared(item);
             if (o->mList.mCount >= o->mList.mCapacity)
-                ReserveShared(&o->mList, o->mList.mCapacity == 0 ? 4 : o->mList.mCapacity * 2);  // cold
+                ReserveShared(&o->mList, DoubledCapacity(o->mList.mCapacity));  // cold
             new (&o->mList.mData[o->mList.mCount++]) Shared((Shared&&)sp);
         }
     }

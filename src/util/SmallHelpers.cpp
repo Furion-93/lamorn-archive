@@ -531,7 +531,7 @@ GridResult MakeFromGrid(const Sel* sel, s32 row, const Src* src) {
 struct PlaneVec {
     float x, y;
 };
-union FloatBits {
+union FloatParts {
     float f;
     struct {
         u32 mantissa : 23;
@@ -540,7 +540,7 @@ union FloatBits {
     } b;
 };
 static inline bool IsZeroBits(float f) {
-    FloatBits u;
+    FloatParts u;
     u.f = f;
     return u.b.exponent == 0 && u.b.mantissa == 0;
 }
@@ -646,7 +646,7 @@ RootNode::RootNode()
 
 struct Bits128 {
     u64 mWords[2];
-    bool Test(s32 i) const { return (mWords[(u64)(s64)i / 64] >> i) & 1; }
+    bool Test(s32 i) const { return (mWords[(u64)i / 64] >> i) & 1; }
 };
 struct OptionalSlots {
     u8 unk00[8];

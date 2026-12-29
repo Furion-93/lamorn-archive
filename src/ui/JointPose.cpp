@@ -7,6 +7,7 @@
 #include "ui/CharacterPose.h"
 #include "ui/CharacterRenderer.h"
 #include "util/Atomic.h"
+#include "util/DoubledCapacity.h"
 
 template <void (*FreeList)(void*) = FreeOldList>
 [[gnu::always_inline]] static inline void Release(JointData* data) {
@@ -80,7 +81,7 @@ struct JointDataRef {
     BlockList* list = (BlockList*)pools;
     list->ReserveInline<FreeOldList>((s64)list->mCount + 1);
     if (list->mCount >= list->mCapacity)
-        ReserveDataPools(pools, list->mCapacity ? list->mCapacity * 2 : 4);  // cold
+        ReserveDataPools(pools, DoubledCapacity(list->mCapacity));  // cold
     list->mData[list->mCount++] = pool;
     return pool;
 }

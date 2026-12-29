@@ -13,7 +13,7 @@ template <typename T, typename Owner, int Step = 1>
 [[gnu::always_inline]] inline void InsertElements(Owner* vec, T* pos, s64 n, const T* values) {
     T* old = vec->mData;
     u64 need = vec->mCount + n;
-    if ((u64)(s64)vec->mCapacity < need) {
+    if ((u64)vec->mCapacity < need) {
         u64 cap = vec->mCapacity != 0 ? (s64)(vec->mCapacity << 1) : 4;
         while (cap < need)
             cap <<= 1;
@@ -26,7 +26,7 @@ template <typename T, typename Owner, int Step = 1>
         }
         for (s64 i = 0; i < n; i++)
             new (&data[out++]) T(values[i * Step]);
-        for (u64 i = at; i < (u64)(s64)vec->mCount; i++)
+        for (u64 i = at; i < (u64)vec->mCount; i++)
             new (&data[out++]) T(vec->mData[i]);
         for (T *it = old, *end = old + vec->mCount; it != end; ++it)
             it->~T();
@@ -55,7 +55,7 @@ template <typename T, typename Owner>
 // Reserve: moves the elements into a buffer for cap elements when the capacity is smaller
 template <typename T, typename Owner>
 [[gnu::always_inline]] inline void ReserveElements(Owner* vec, u64 cap) {
-    if (cap <= (u64)(s64)vec->mCapacity)
+    if (cap <= (u64)vec->mCapacity)
         return;
     T* data = vec->Allocate(cap);
     T* old = vec->mData;

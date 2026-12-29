@@ -12,8 +12,8 @@ void Lookup(void* self, void*, void*, SlotRegistry* reg, const SlotKey* key, voi
 // 0x7100D95F64
 void Lookup(void* self, void*, void*, SlotRegistry* reg, const SlotKey* key, void** value) {
     s32 id = key->mId;
-    u64 word = (u64)(s64)id >> 6;
-    u64 bit = 1ull << (u64)(s64)id;
+    u64 word = (u64)id >> 6;
+    u64 bit = 1ull << (u64)id;
     SlotMask128 all = reg->mAll;
     void* found = (all.mWords[word] & bit) ? FindSlotProvider(reg, id, word, bit) : nullptr;
     Forward(self, *value, found);

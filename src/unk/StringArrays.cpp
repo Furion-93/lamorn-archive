@@ -4,6 +4,7 @@
 #include "unk/OwnedArrays.h"
 #include "util/Atomic.h"
 #include "util/EmptyText.h"
+#include "util/HeapPtr.h"
 
 namespace {
 
@@ -62,11 +63,6 @@ void DestroyTextWithStrings(TextWithStrings* text) {
 }
 
 namespace {
-
-struct HeapPtr {
-    void* mPtr;
-    ~HeapPtr() { HeapFree(mPtr); }
-};
 
 }  // namespace
 

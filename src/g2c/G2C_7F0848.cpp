@@ -4,7 +4,7 @@
 struct RingQueue {
     // the place in mData for a position up to one round too far
     [[gnu::always_inline]] u64 Wrap(u64 position) const {
-        return position - (position >= (u64)(s64)mCapacity ? (s64)mCapacity : 0);
+        return position - (position >= (u64)mCapacity ? (s64)mCapacity : 0);
     }
     // the same for a position that may also be one round too low
     [[gnu::always_inline]] s64 WrapBoth(s64 position) const {

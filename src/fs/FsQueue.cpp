@@ -14,26 +14,29 @@ bool FsQueue::Push(FsRequest* request) {
     return PushInline(request);
 }
 
+[[gnu::always_inline, gnu::nodebug]] static inline bool HasRequest(FsItemArray& lists) {
+    for (FsRequestList& list : lists) {
+        if (list.mHead)
+            return true;
+    }
+    return false;
+}
+
+// from the first list that has one
+[[gnu::always_inline]] static inline FsRequest* PopFirst(FsItemArray& lists) {
+    for (FsRequestList& list : lists) {
+        if (list.mHead)
+            return list.PopFront();
+    }
+    [[clang::noinline]] return lists.begin()->PopFront();  // inline-cold
+}
+
 // 0x71001BA3E8
 FsRequest* FsQueue::Pop() {
     nn::os::LockMutex(&mMutex.mMutex);
-    FsRequest* request;
-    for (;;) {
-        for (FsRequestList& list : mItems) {
-            if (list.mHead)
-                goto found;
-        }
+    while (!HasRequest(mItems))
         nn::os::WaitConditionVariable(&mCond.mCond, &mMutex.mMutex);
-    }
-found:
-    for (FsRequestList& list : mItems) {
-        if (list.mHead) {
-            request = list.PopFront();
-            goto done;
-        }
-    }
-    [[clang::noinline]] request = mItems.begin()->PopFront();  // cold
-done:
+    FsRequest* request = PopFirst(mItems);  // inline PopFirst
     nn::os::UnlockMutex(&mMutex.mMutex);
     return request;
 }

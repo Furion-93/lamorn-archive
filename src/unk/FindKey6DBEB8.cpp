@@ -1,6 +1,7 @@
 // Index of a key (+0x18 of the argument) in the key table of the owner's resource (+0x08 -> +0xA0:
 // count s16 at +0x28, keys at +0x30), as an optional index. Names are guesses.
 #include "types.h"
+#include "util/OptionalOf.h"
 
 struct KeyTable {
     u8 _00[0x28];
@@ -19,16 +20,11 @@ struct Query {
     u32 mKey;  // 0x18
 };
 
-struct OptIndex {
-    u32 mValue;
-    bool mHas;
-};
-
 struct Object {
     u8 _00[8];
     Res* mRes;  // 0x08
 
-    OptIndex FindKey(const Query* q) const __asm__("_ZNK9Obj6DBEB87FindKeyEPK11Query6DBEB8");  // 0x71006DBEB8
+    OptionalOf<u32> FindKey(const Query* q) const __asm__("_ZNK9Obj6DBEB87FindKeyEPK11Query6DBEB8");  // 0x71006DBEB8
 };
 
 static inline s32 IndexOf(const KeyTable* t, u32 key) {
@@ -41,10 +37,10 @@ static inline s32 IndexOf(const KeyTable* t, u32 key) {
 
 // m: block order (the null and empty cases are placed last)
 // 0x71006DBEB8
-OptIndex Object::FindKey(const Query* q) const {
+OptionalOf<u32> Object::FindKey(const Query* q) const {
     const KeyTable* t = mRes->mTable;
     if (!t)
-        return OptIndex{};  // cold
+        return OptionalOf<u32>{};  // cold
     s32 i = IndexOf(t, q->mKey);
-    return OptIndex{(u32)i, i != -1};
+    return OptionalOf<u32>{(u32)i, i != -1};
 }

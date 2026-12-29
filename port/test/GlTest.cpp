@@ -4481,6 +4481,26 @@ static void Run() {
                     const port::ahead::Progress list = port::ahead::Now();
                     std::printf("programs ahead of the game: %d of %d done, %d compiled, %d did not fit\n", list.done, list.programs, list.compiled, list.wrong);
                     CHECK(began && !list.active && list.done == 2 && list.compiled == 1 && list.wrong == 1);
+                    // two more, one right behind the other, while somebody plays: one program per picture, all of them known by now
+                    std::atomic<int> lists{0};
+                    added = false;
+                    std::thread more([&] {
+                        for (uint64_t id : {0x54657375, 0x54657376}) {
+                            if (!port::ahead::Begin(id, 5, true)) break;
+                            for (int i = 0; i < 4; i++) port::ahead::Add(good, 2, 0, 0, 2 << 2);
+                            port::ahead::Add(bad, 2, 0, 0, 2 << 2), port::ahead::End();
+                            lists++;
+                        }
+                        added = true;
+                    });
+                    int pictures = 0;
+                    for (; pictures < 2000 && (!added || port::ahead::Now().active); pictures++) {
+                        frame();
+                        std::this_thread::sleep_for(std::chrono::milliseconds(2));
+                    }
+                    more.join();
+                    const port::ahead::Progress last = port::ahead::Now();
+                    CHECK(lists == 2 && pictures >= 8 && !last.active && last.done == 5 && last.compiled == 0 && last.wrong == 1);
                     const uint64_t left = DrawsLeftOut(), hits = SharedPrograms();
                     ShaderData both[2] = {{base + 0x1000, nullptr}, {base + 0x3F100 + 5 * 0x100, nullptr}};
                     HoldLinks(true), SetAsyncDraws(0);  // Vulkan without parts of pipelines makes the rest now
@@ -5346,6 +5366,39 @@ static void Run() {
                 nvnCommandBufferSetScissor(&cb, 0, 0, 1 << 30, 1 << 30);
             }
             cmds = nvnCommandBufferEndRecording(&cb);
+        }
+        // an aura: flames in its colour around who stands there, on him a little of it, nothing further off and nothing behind him
+        for (const bool stands : {true, false}) {
+            static const float grey[4] = {0.5f, 0.5f, 0.5f, 1};
+            const auto depth = [](float meters) { return 0.046875f + 0.953125f * (1.0f - 0.2f / meters + 1.0f) / 2; };
+            nvnCommandBufferBeginRecording(&cb);
+            nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, &far, nullptr);
+            nvnCommandBufferSetViewport(&cb, 0, 0, 768, 432);
+            nvnCommandBufferSetScissor(&cb, 0, 0, 1 << 30, 1 << 30);
+            nvnCommandBufferClearColor(&cb, 0, grey, 0xF);
+            nvnCommandBufferClearDepthStencil(&cb, depth(stands ? 50.0f : 2.0f), 1, 0, 0xFF);  // else a wall before him
+            if (stands) {
+                nvnCommandBufferSetScissor(&cb, 354, 120, 60, 200);
+                nvnCommandBufferClearDepthStencil(&cb, depth(5), 1, 0, 0xFF);
+                nvnCommandBufferSetScissor(&cb, 0, 0, 1 << 30, 1 << 30);
+            }
+            nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, nullptr, nullptr);
+            const port::nvn::WeatherView view{{1, 0, 0}, {0, 0.56f, 0}, {0, 0, 1}, {10, 2, 10}, -1.0f, -0.2f};
+            port::nvn::Aura aura;
+            aura.place[0] = 10, aura.place[1] = 0.55f, aura.place[2] = 5, aura.colour[0] = 1, aura.colour[1] = 0.05f, aura.colour[2] = 0.1f, aura.amount = 1;
+            port::nvn::DrawAura(reinterpret_cast<NVNcommandBuffer*>(&cb), view, aura);
+            cmds = nvnCommandBufferEndRecording(&cb), nvnQueueSubmitCommands(&queue, 1, &cmds);
+            int more[3] = {};  // red over green: on him, close beside him, far off
+            const int columns[3] = {384, 420, 740};
+            for (int i = 0; i < 3; i++) {
+                uint32_t texel = 0;
+                const CopyRegion where{columns[i], 216, 0, 1, 1, 1};
+                nvnTextureReadTexels(&wide, nullptr, &where, &texel);
+                more[i] = (int)(texel & 0xFF) - (int)(texel >> 8 & 0xFF);
+            }
+            std::printf("aura%s: on him %d, beside %d, far %d\n", stands ? "" : " behind a wall", more[0], more[1], more[2]);
+            if (stands) CHECK(more[0] > 15 && more[1] > 40 && more[2] == 0);
+            else CHECK(!more[0] && !more[1] && !more[2]);
         }
         // few things in that room: the displays, whose own depth comes after such a pass, had more draws in the image before than the world has by now
         for (int image = 0; image < 2; image++) {

@@ -7,6 +7,7 @@
 // rest is the erase's tail move (none after remove_if) and a push into a list the reserve already grew.
 #include "memory/Alloc.h"
 #include "util/Bytes.h"
+#include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 #include "util/KeyedSharedPtr.h"
 #include "util/PodElemReserve.h"
@@ -93,7 +94,7 @@ struct CellList {
     }
     void Push(const Cell& cell) {
         u64 need = (s64)mCount + 1;
-        if (need > (u64)(s64)mCapacity) {
+        if (need > (u64)mCapacity) {
             u64 capacity;
             u64 next = (u32)(mCapacity * 2) > 1 ? (s64)(mCapacity * 2) : 1;
 #pragma nounroll
@@ -104,7 +105,7 @@ struct CellList {
             Reserve(capacity);
         }
         if (mCount >= mCapacity)
-            ReservePodElems((PodElemArray<0x28>*)this, mCapacity ? mCapacity * 2 : 4);
+            ReservePodElems((PodElemArray<0x28>*)this, DoubledCapacity(mCapacity));
         mData[mCount++] = cell;
     }
 };

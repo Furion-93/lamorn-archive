@@ -110,6 +110,7 @@ enum Op : uint32_t {
     OpSky,                   // SkyCmd: also
     OpLamp,                  // LampCmd: also
     OpBurst,                 // BurstCmd: also
+    OpAura,                  // AuraCmd: also
 };
 
 // names for MP4_GLTRACE, in the order of the enum
@@ -125,9 +126,9 @@ const char* const kOpNames[] = {
     "SetDepthClamp", "SetPolygonOffset", "BindFeedbackBuffer", "BeginFeedback", "EndFeedback",
     "BindImages", "SetAlphaRef", "SetViewportArray", "SetDepthBounds", "BindSeparateTextures", "BindSeparateSamplers",
     "SetSampleMask", "SetConservativeRaster", "SetPatch", "SetRenderEnable", "Hud", "Weather", "World", "Shafts", "Mood", "Trail", "Sky", "Lamp",
-    "Burst",
+    "Burst", "Aura",
 };
-static_assert(std::size(kOpNames) == OpBurst + 1);
+static_assert(std::size(kOpNames) == OpAura + 1);
 
 struct PatchCmd {
     int size, which;
@@ -1003,6 +1004,12 @@ void Execute(GpuState& g, const uint8_t* p, int depth, uint64_t* commands, LookA
             BurstCmd c;
             std::memcpy(&c, payload, sizeof(c));
             if (gl::Active()) gl::Burst(g, c);
+            break;
+        }
+        case OpAura: {
+            AuraCmd c;
+            std::memcpy(&c, payload, sizeof(c));
+            if (gl::Active()) gl::Aura(g, c);
             break;
         }
         case OpSky: {
@@ -2024,6 +2031,10 @@ void DrawMood(NVNcommandBuffer* commands, const WeatherView& view, const Mood& m
 void DrawBurst(NVNcommandBuffer* commands, const WeatherView& view, const Burst& burst) {
     const BurstCmd c{view, burst};
     Emit(commands, OpBurst, &c, sizeof(c));
+}
+void DrawAura(NVNcommandBuffer* commands, const WeatherView& view, const Aura& aura) {
+    const AuraCmd c{view, aura};
+    Emit(commands, OpAura, &c, sizeof(c));
 }
 void DrawTrail(NVNcommandBuffer* commands, const WeatherView& view, const biketune::TrailPoint* points, int count, uint32_t rgb, float wide) {
     if (count < 2 || count > biketune::kTrail) return;

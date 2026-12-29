@@ -7,5 +7,5 @@ void InitShaderEntries2(void* entries) __asm__("Fn_71009126E0");  // 0x71009126E
 // 0x710091233C
 void ShaderCache::Init() {
     InitShaderEntries32();
-    InitShaderEntries2(mData + 0xD08);
+    InitShaderEntries2(GetEntries2());
 }

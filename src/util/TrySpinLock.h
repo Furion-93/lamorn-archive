@@ -2,14 +2,10 @@
 // A spin lock whose waits grow with the count of tries. Names are guesses.
 #include "types.h"
 #include "util/SharedHandle.h"
-
-static inline bool TryLockSpin(s32* lock) {
-    s32 expected = 0;
-    return __atomic_compare_exchange_n(lock, &expected, 1, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-}
+#include "util/TryLock.h"
 
 [[gnu::always_inline]] static inline void LockSpin(SpinLock* lock) {
-    if (TryLockSpin(&lock->mLocked))
+    if (TryLock(&lock->mLocked))
         return;
     s32 spins = 0;  // cold
     for (;;) {  // cold
@@ -25,7 +21,7 @@ static inline bool TryLockSpin(s32* lock) {
         } else {  // cold
             nn::os::SleepThread({1000000});  // cold
         }  // cold
-        if (TryLockSpin(&lock->mLocked))  // cold
+        if (TryLock(&lock->mLocked))  // cold
             return;  // cold
         spins++;  // cold
     }  // cold

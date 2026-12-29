@@ -1,7 +1,13 @@
 // Two copies of one helper on different axis fields: mode 1 returns the axis, mode 2 the axis
 // projected onto the (normalised) direction v, modes 3..5 one axis component. Names are guesses.
 #include "audio/AudioVec.h"
+#include "math/FloatBits.h"
 #include "math/VectorMath.h"
+
+// IsFinite (math/IsFinite.h) written the other way round, as the original has it here
+[[gnu::always_inline, gnu::nodebug]] static inline bool IsInfiniteOrNan(const f32& v) {
+    return (FloatBits(v) & 0x7F800000) == 0x7F800000;
+}
 
 struct AxisOwner {
     u8 pad0[0xA0C];
@@ -20,9 +26,9 @@ AudioVec3 AxisPartA(AxisOwner* self, s32 mode, AudioVec3 v) {  // hot 1
     case 1:
         return self->mAxisA;
     case 2: {
-        if ((__builtin_bit_cast(u32, v.x) & 0x7F800000) == 0x7F800000 ||
-            (__builtin_bit_cast(u32, v.y) & 0x7F800000) == 0x7F800000 ||  // warm 100
-            (__builtin_bit_cast(u32, v.z) & 0x7F800000) == 0x7F800000 ||
+        if (IsInfiniteOrNan(v.x) ||
+            IsInfiniteOrNan(v.y) ||  // warm 100
+            IsInfiniteOrNan(v.z) ||
             !(Dot(v, v) >= kMinLengthSq))
             return {0.0f, 0.0f, 0.0f};
         AudioVec3 n = Normalized(&v);
@@ -48,9 +54,9 @@ AudioVec3 AxisPartB(AxisOwner* self, s32 mode, AudioVec3 v) {  // hot 1
     case 1:
         return self->mAxisB;
     case 2: {
-        if ((__builtin_bit_cast(u32, v.x) & 0x7F800000) == 0x7F800000 ||
-            (__builtin_bit_cast(u32, v.y) & 0x7F800000) == 0x7F800000 ||  // warm 100
-            (__builtin_bit_cast(u32, v.z) & 0x7F800000) == 0x7F800000 ||
+        if (IsInfiniteOrNan(v.x) ||
+            IsInfiniteOrNan(v.y) ||  // warm 100
+            IsInfiniteOrNan(v.z) ||
             !(Dot(v, v) >= kMinLengthSq))
             return {0.0f, 0.0f, 0.0f};
         AudioVec3 n = Normalized(&v);

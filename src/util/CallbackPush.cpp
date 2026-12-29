@@ -205,7 +205,7 @@ void GrowCallbacks(CallbackArray* a) __asm__("_Z19GrowCallbacks67DE30P13Callback
 // 0x710067DE30
 void GrowCallbacks(CallbackArray* a) {  // hot
     u64 need = (s64)a->mCount + 1;
-    if (need <= (u64)(s64)a->mCapacity)
+    if (need <= (u64)a->mCapacity)
         return;
     u32 doubled = Opaque((u32)(a->mCapacity * 2));
     u64 next = (s64)(s32)(doubled > 1 ? doubled : 1);

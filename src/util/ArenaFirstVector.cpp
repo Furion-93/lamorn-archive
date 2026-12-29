@@ -23,7 +23,7 @@ struct ArenaFirstVector {
 // M: this and the capacity only move to callee-saved registers on the heap path
 // 0x710045D3CC
 void ArenaFirstVector::Reserve(u64 capacity) {
-    if ((u64)(s64)mCapacity >= capacity)
+    if ((u64)mCapacity >= capacity)
         return;
     u64 bytes = capacity * sizeof(u64);
     u64* data;

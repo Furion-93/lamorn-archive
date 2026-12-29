@@ -104,7 +104,7 @@ Record BuildTransform(void* unused, u32 kind, const f32* limits, const Vec4* rot
         Range range;
         MakeRange(&range, lo, hi, basis, table);
         f32 s = scale;
-        Vec4 fixed = {0.0f, 1.0f, __builtin_bit_cast(f32, 0x404880E0u), __builtin_bit_cast(f32, 0x40490F91u)};
+        Vec4 fixed = {0.0f, 1.0f, 3.1328659f, 3.1415751f};
         Record t;
         InitTransform(&t, 1, &q, kAxis, gPos, &s, &range, &fixed);
         __builtin_memcpy(&r, &t, 0xA5);

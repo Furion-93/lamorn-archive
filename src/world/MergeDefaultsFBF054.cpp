@@ -7,9 +7,6 @@
 #include "util/CString.h"
 #include "util/HeapArray.h"
 
-struct EntityTable;
-struct EntityBase;
-
 extern const u8 kKey[] __asm__("g_71013D16FC");  // 0x71013D16FC
 
 struct Values {
@@ -27,18 +24,18 @@ struct Values {
 };
 
 // the floats are passed through unchanged
-Values ReadValues(u8* world, EntityBase* entity, const u8* key)
+Values ReadValues(EntityWorld* world, EntityBase* entity, const u8* key)
     __asm__("_Z10InitBB2430P9ObjBB2430PhS1_ffffffff");  // 0x7100BB2430
 void FindLinksOfType(EntityBase* entity, EntityTable* table, u32 hashA, u32 hashB, HeapArray<u32>* out)
     __asm__("fn_71001C2C70");  // 0x71001C2C70
 
-void MergeDefaults(EntityBase* entity, u8* world, Values* out) __asm__("fn_7100FBF054");
+void MergeDefaults(EntityBase* entity, EntityWorld* world, Values* out) __asm__("fn_7100FBF054");
 
 // 0x7100FBF054
-void MergeDefaults(EntityBase* entity, u8* world, Values* out) {
+void MergeDefaults(EntityBase* entity, EntityWorld* world, Values* out) {
     Values child;
     *out = ReadValues(world, entity, kKey);  // inline operator=
-    EntityTable* table = (EntityTable*)(world + 0x38);
+    EntityTable* table = world->GetTable();
     HeapArray<u32> list = {};
     FindLinksOfType(entity, table, 0x5B16C086, 0xBC9A60AE, &list);
     u32* it = list.mData;

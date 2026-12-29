@@ -1,6 +1,7 @@
 // Whether a component that moves to a point has arrived (within 0.0001 on each axis) or has taken too long. It then
 // sends the state for that and ends the move; on arrival its listeners are called too. Names are guesses. M: the shared
 // reset tail is merged into the other path than in the original (EQUAL).
+#include "math/Abs.h"
 #include "math/Constants.h"
 #include "ui/Component.h"
 
@@ -52,8 +53,6 @@ struct Mover : CEntityComponent {
 };
 
 void CheckMove(Mover* self, StateContext* ctx) __asm__("fn_71005A42A0");
-
-static inline f32 Abs(f32 v) { return __builtin_fabsf(v); }
 
 // 0x71005A42A0
 void CheckMove(Mover* self, StateContext* ctx) {

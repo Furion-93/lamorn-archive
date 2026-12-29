@@ -1,5 +1,6 @@
 // build-flags: -fno-builtin-memcpy
 // How the shapes that follow a character's pose are made and moved (ui/PosedShapes.h). Names are guesses.
+#include "math/LoadVec.h"
 #include "memory/Alloc.h"
 #include "memory/GameMemory.h"
 #include "ui/PosedShapes.h"
@@ -11,6 +12,7 @@
 #include "ui/NodeState.h"
 #include "util/Atomic.h"
 #include "util/Bytes.h"
+#include "util/DoubledCapacity.h"
 #include "util/FastMath.h"
 #include "util/PlacementNew.h"
 
@@ -139,7 +141,7 @@ PosedShapeRef MakePosedShape(const PosedShapeDesc* desc) {
 // M: the original keeps mData in a register, blocks in another order
 // 0x7100533190
 [[gnu::noinline]] void ReserveShapes(PosedShapes* shapes, s64 capacity) {
-    if ((u64)(s64)shapes->mCapacity >= (u64)capacity)
+    if ((u64)shapes->mCapacity >= (u64)capacity)
         return;
     u64 size = capacity * sizeof(PosedShape*);
     PosedShape** data = size ? (PosedShape**)HeapAllocArray(size) : nullptr;
@@ -154,7 +156,7 @@ PosedShapeRef MakePosedShape(const PosedShapeDesc* desc) {
 // 0x710052EEF4
 bool MakePosedShapes(const CharacterAsset::ShapesDesc* desc, PosedShapes* out) {
     u64 wanted = (s64)out->mCount + desc->mNumShapes;
-    if (wanted > (u64)(s64)out->mCapacity) {
+    if (wanted > (u64)out->mCapacity) {
         auto** data = (PosedShape**)HeapAllocArray(wanted * sizeof(PosedShape*));
         if (out->mCount)
             MoveShapes(out, data);  // warm 100 // inline MoveShapes
@@ -170,7 +172,7 @@ bool MakePosedShapes(const CharacterAsset::ShapesDesc* desc, PosedShapes* out) {
         s32 count = out->mCount;
         s32 capacity = out->mCapacity;
         if (count >= capacity) {
-            ReserveShapes(out, capacity == 0 ? 4 : capacity * 2);  // cold
+            ReserveShapes(out, DoubledCapacity(capacity));  // cold
             count = out->mCount;                                   // cold
         }
         out->mCount = count + 1;
@@ -232,7 +234,7 @@ struct PoseMatrix {
 };
 
 [[gnu::always_inline]] static inline u32 Bits(PoseValue value) {
-    return __builtin_bit_cast(u32, value);
+    return value.ToNumber();
 }
 
 // GetJointToWorld in line
@@ -265,7 +267,7 @@ struct PoseMatrix {
     float32x4_t even = vzip1q_f32(rows[0], rows[2]), evenHigh = vzip2q_f32(rows[0], rows[2]);
     float32x4_t odd = vzip1q_f32(rows[1], zero), oddHigh = vzip2q_f32(rows[1], zero);
     float32x2_t xy = vld1_f32(&point.x);
-    float32x2_t z = vcreate_f32(*(const u32*)&point.z);
+    float32x2_t z = LoadOne(point.z);
     float32x4_t sum = vmulq_lane_f32(vzip1q_f32(even, odd), xy, 0);
     sum = vfmaq_lane_f32(sum, vzip2q_f32(even, odd), xy, 1);
     sum = vfmaq_lane_f32(sum, vzip1q_f32(evenHigh, oddHigh), z, 0);
@@ -467,7 +469,7 @@ struct ShapeAsset {
 [[gnu::always_inline]] static inline const Shapes::Node* FindAsset(const Shapes* shapes, const Shapes::Key& key) {
     s32 hash;
     __builtin_memcpy(&hash, key.mId, sizeof(hash));
-    Shapes::Node* const* bucket = &shapes->mBuckets[(u64)(s64)hash % (u64)(s64)(shapes->mNumBuckets - 1)];
+    Shapes::Node* const* bucket = &shapes->mBuckets[(u64)hash % (u64)(shapes->mNumBuckets - 1)];
 #pragma nounroll
     for (const Shapes::Node* node = bucket[0]; node != bucket[1]; node = node->mNext)
         if (key == node->mKey)

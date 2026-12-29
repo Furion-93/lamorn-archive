@@ -12,7 +12,7 @@ Guid sRoom("11111111111111111111111111111111");
 float sEnergy = 99;
 double sAt[3] = {50, 0, 50}, sPlace[3] = {50, 0, 50};  // in the room, in the world
 int sChanges = 0;
-int sBeaten[kCount], sWays = 0, sFilled = 0, sAmmo = 0, sBegun = 0, sSaves = 0, sLeft = 0;
+int sBeaten[kEx], sWays = 0, sFilled = 0, sAmmo = 0, sBegun = 0, sSaves = 0, sLeft = 0;
 u8 sTimer[0x20], sTimerInfo[0x20], sRelay[0x20], sRelayInfo[0x40], sFolk[kFolks][0x20], sFolkInfo[kFolks][0x20];
 Link sLinks[10];
 u8 sHolder[0x40], sHolderInfo[0x20], sMusic[0x40], sMusicInfo[0x20], sMusicData[0x20];
@@ -37,6 +37,8 @@ int sAnew = 0, sOver = 0, sMoved = 0;
 void mp4x_story_anew(u8*) { sAnew++, std::fill(std::begin(sBeaten), std::end(sBeaten), 0), mp4x_bossrush_loaded(true, nullptr); }
 void mp4x_story_anew_over(u8*) { CHECK(sAnew == ++sOver && sSaves > 41); }
 int sBacks = 0, sBeen = 0;
+bool sEnded = false;
+bool mp4x_story_ended() { return sEnded; }
 void mp4x_story_back() { sBacks++; }
 bool mp4x_story_been(u8*, const u8*) { return sBeen; }
 void mp4x_story_move(u8*, const double* at) { sMoved++, std::copy(at, at + 3, sAt); }
@@ -47,7 +49,7 @@ constexpr int kVarmis = [] { int i = 0; while (!kBosses[i].roams) i++; return i;
 int& sStory = sBeaten[kVarmis];  // his stage of the story: 4 or more, he is dead
 int* mp4x_story_variable(u8*, const u8* variable) {
     CHECK(!kNone.Is(variable));
-    for (int i = 0; i < kCount; i++)
+    for (int i = 0; i < kEx; i++)
         if (kBosses[i].beaten.Is(variable)) return &sBeaten[i];
     return nullptr;
 }
@@ -66,6 +68,7 @@ Health sHealth;
 u8* _Z16FindHealthHolderP16CDamageComponentP12StateContext12EntityHandle(u8*, u8*, u32) { return sHolder; }
 Health __real__ZN16CDamageComponent14EvaluateHealthEP12StateContextRK10DamageInfo12EntityHandlebRK12DamageEffectPif(u8*, u8*, const u8*, u32, bool, const u8*, int*, float) { return sHealth; }
 u64 __real_Fn_71009B9730(u8*, u8*, u8*) { return ++sChanges, 0; }
+void mp4x_story_changes(u8*, const u8*) {}
 int sKept = 0, sBack = 0;
 void mp4x_story_keep(u8*, bool back) { (back ? sBack : sKept)++; }
 void mp4x_story_set(u8*, u32 item, int, bool add) {
@@ -74,6 +77,10 @@ void mp4x_story_set(u8*, u32 item, int, bool add) {
 }
 
 u32 __real_Fn_7101214F48(u8*) { return 0; }
+float sHealthNow = 600;
+float Fn_7100701694(u8*, u8*) { return sHealthNow; }
+int sTold = -1;  // the phase a script got
+void __real_Fn_710060B754(u8* self, u8*, void*, u64) { sTold = At<int>(self, 0x84) == 77 ? At<int>(self, 0x18) : -1; }
 void __real_Fn_71012162C4(u8*) {}
 u8* sArmsHere = nullptr;  // the relay that lets the drone be used
 int sArmed = 0;
@@ -93,13 +100,13 @@ u64 _ZN16CEntityComponent9SendStateEjP12StateContext(u8* component, u32 state, u
         }
         return sLeft += sLinks[0].message != kPlays, 0;
     }
-    CHECK(component == sTimer && state == 0x8B072938);
+    CHECK(component == sTimer && (state == 0x8B072938 || (state == kFires && IsEx())));
     return sBegun++, 0;
 }
 
 int main() {
     namespace settings = port::settings;
-    CHECK(Bosses("ice,volt,ice,nobody") == (std::vector<int>{4, 3}) && Bosses(nullptr).size() == kCount && Bosses("nobody").size() == kCount);
+    CHECK(Bosses("ice,volt,ice,nobody") == (std::vector<int>{4, 3}) && Bosses(nullptr).size() == kEx && Bosses("nobody").size() == kEx && Bosses("ex") == std::vector<int>{kEx});
     CHECK(Time(0) == "0:00.00" && Time(59.96) == "0:59.96" && Time(125.34) == "2:05.34");
 
     const std::filesystem::path folder = std::filesystem::temp_directory_path() / "mp4_bossrush_test";
@@ -134,11 +141,11 @@ int main() {
     At<u8*>(sWorld, 0x570160 + 16 * 0x500) = sMusic, At<u32>(sMusic, 0x18) = 0x500, sMusic[0x1C] = 0xDB, At<u8*>(sMusic, 0x10) = sMusicInfo, At<u8*>(sMusic, 0x30) = sMusicData;
     std::memcpy(sMusicInfo + 0x10, kMusic.bytes, 16);
     for (const auto& boss : kBosses)
-        if (boss.state) std::memcpy(sTimerInfo + 0x10, boss.begins.bytes, 16);
+        if (boss.state && &boss != &kBosses[kEx]) std::memcpy(sTimerInfo + 0x10, boss.begins.bytes, 16);
     const auto run = [&](double each, bool defeat) {
         std::fill(std::begin(sBeaten), std::end(sBeaten), 0);
         mp4x_bossrush_loaded(true, nullptr);
-        for (int i = 0; i < kCount; i++) {
+        for (int i = 0; i < kEx; i++) {
             const int ways = sWays, ammo = sAmmo;
             Pass(i ? kGoes + 2 : 3);
             CHECK(sWays == ways + 1 && !std::memcmp(sTo, kBosses[i].room.bytes, 16) && At<int>(sSession, kAgain) == 3);
@@ -165,20 +172,20 @@ int main() {
             CHECK(gRun.won && gRun.now == i);
         }
         Pass(kTells + 0.2);
-        CHECK(gRun.now == kCount && gRun.rests);
+        CHECK(gRun.now == kEx && gRun.rests);
         const int ways = sWays;
         Pass(2);
         CHECK(sWays == ways + 1 && kRest.Is(sTo));  // where the run ends
         Arrive(), Pass(30);
-        CHECK(gRun.told && sWays == ways + 1 && Near(gRun.clock, each * kCount + (defeat ? kPenalty : 0)));
+        CHECK(gRun.told && sWays == ways + 1 && Near(gRun.clock, each * kEx + (defeat ? kPenalty : 0)));
         return gRun.clock;
     };
     CHECK(Best() == 0);
     const double slow = run(20, true);
-    CHECK(sBack == kCount && sKept);
+    CHECK(sBack == kEx && sKept);
     CHECK(Near(Best(), slow));
     ReadBests();
-    CHECK(gBests.size() == kCount && Near(gBests[0], gRun.split[0]) && Near(gBests[kCount - 1], slow) && sLeft > 0);  // her companions where it ends
+    CHECK(gBests.size() == kEx && Near(gBests[0], gRun.split[0]) && Near(gBests[kEx - 1], slow) && sLeft > 0);  // her companions where it ends
     const double fast = run(10, false);
     CHECK(Near(Best(), fast));
     run(15, false);
@@ -309,9 +316,9 @@ int main() {
 
     // the choice in the menu: read with a new game; none is all; another choice has another best time
     for (const auto& boss : kBosses) settings::SetPosition(boss.chosen, 0);
-    CHECK(Order().size() == kCount && settings::Enabled(settings::RushFinale));  // not in the middle of a run
+    CHECK(Order().size() == kEx && settings::Enabled(settings::RushFinale));  // not in the middle of a run
     mp4x_bossrush_loaded(true, nullptr);
-    CHECK(Order().size() == kCount);
+    CHECK(Order().size() == kEx);
     settings::SetPosition(settings::RushFinale, 1), settings::SetPosition(settings::RushPhenoros, 1);
     mp4x_bossrush_loaded(true, nullptr);
     CHECK(Order().size() == 2 && Name() == "pool,finale" && Best() == 0);
@@ -389,7 +396,8 @@ int main() {
     const auto take = [](int down) {  // the window is up; the row that many below the first is taken, -1: closed
         const port::message::Picture* picture;
         float alpha;
-        for (int i = 0; i < 50; i++) port::message::Next(1280, 720, &picture, &alpha), std::this_thread::sleep_for(std::chrono::milliseconds(20));
+        // a thread draws the window, slowly on a busy computer; it takes input 0.6 s after it is first shown
+        for (int i = 0, shown = 0; i < 1500 && shown < 45; i++) shown += port::message::Next(1280, 720, &picture, &alpha), std::this_thread::sleep_for(std::chrono::milliseconds(20));
         ChoiceInput(false, false, false, false);
         for (int i = 0; i < down; i++) ChoiceInput(false, true, false, false), ChoiceInput(false, false, false, false);
         CHECK(ChoiceInput(false, false, down >= 0, down < 0));
@@ -595,12 +603,12 @@ int main() {
     const auto part = [&](size_t i, u8* c, u8* info, const Guid& name) {
         At<u8*>(sWorld, 0x570160 + 16 * i) = c, At<u32>(c, 0x18) = (u32)i, c[0x1C] = 0xDB, At<u8*>(c, 0x10) = info, std::memcpy(info + 0x10, name.bytes, 16);
     };
-    part(0x601, sDrone, sDroneInfo, kAsks), part(0x602, sArms, sArmsInfo, kArms), sArmed = 0, sArmsHere = sArms;
+    part(0x601, sDrone, sDroneInfo, kAsks[0]), part(0x602, sArms, sArmsInfo, kArms[0]), sArmed = 0, sArmsHere = sArms;
     const auto ask = [&] { Pass(3), sDrone[0x1C] = 0xC3, Pass(0.1); };
     for (const auto& b : kBosses) settings::SetPosition(b.chosen, b.chosen != settings::RushKeratos);
     settings::SetPosition(settings::RushRest, 0), std::fill(std::begin(sBeaten), std::end(sBeaten), 0);
     const auto story = [&] {  // she is in the camp, and has beaten these two
-        for (int i = 0; i < kCount; i++)
+        for (int i = 0; i < kEx; i++)
             if (const auto c = kBosses[i].chosen; c == settings::RushCarvex || c == settings::RushKeratos) sBeaten[i] = kBosses[i].value;
         sDrone[0x1C] = 0xDB;
     };
@@ -644,6 +652,22 @@ int main() {
     mp4x_bossrush_left(), At<int>(sSession, kAgain) = -1, sBeen = 0;
     sRoom = kCamp, sDrone[0x1C] = 0xDB, std::fill(std::begin(sBeaten), std::end(sBeaten), 0), ask();
     CHECK(gKnown.empty() && !port::message::Choosing());
+    // after the finale: its variable is 0 again, the finished game itself tells, for Aberax too (he has none, and she may not have been in the room behind
+    // him). Chosen alone, the finale is the run; off, it stays out
+    sEnded = true, sDrone[0x1C] = 0xDB, ask();
+    CHECK(gKnown.size() == 2 && kBosses[gKnown[0]].chosen == settings::RushAberax && kBosses[gKnown[1]].chosen == settings::RushFinale && Order() == gKnown && port::message::Choosing());
+    take(1), Pass(3), settings::SetPosition(settings::RushAberax, 0), story(), ask();
+    CHECK(gKnown.size() == 4 && Order().size() == 2 && kBosses[Order()[1]].chosen == settings::RushFinale);
+    take(1), Pass(3), settings::SetPosition(settings::RushFinale, 0), story(), ask();
+    CHECK(gKnown.size() == 4 && Order().size() == 1 && kBosses[Order()[0]].chosen == settings::RushCarvex);
+    take(1), Pass(3), settings::SetPosition(settings::RushFinale, 1);
+    for (const auto& b : kBosses) settings::SetPosition(b.chosen, b.chosen == settings::RushFinale);
+    story(), ask(), take(0), Pass(2);
+    CHECK(On() && mp4x_bossrush_visits() && Order().size() == 1 && kBosses[Order()[0]].room.Is(sTo));
+    Arrive(), Pass(3), mp4x_bossrush_home(), Pass(2);
+    CHECK(!On() && kCamp.Is(sTo));
+    Arrive(), Pass(2), sEnded = false;
+    for (const auto& b : kBosses) settings::SetPosition(b.chosen, b.chosen != settings::RushKeratos);
     // with the rests it begins there, and to give up leads home
     settings::SetPosition(settings::RushRest, 1), story(), sRoom = kCamp, sAt[0] = 7, At<int>(sSession, kAgain) = -1, ask(), take(0), Pass(2);
     CHECK(On() && gRests && kRest.Is(sTo));
@@ -653,6 +677,53 @@ int main() {
     CHECK(gRun.sure);
     take(1), Pass(2);
     CHECK(!On() && kCamp.Is(sTo));
+    Arrive(), Pass(2);
+    // ---- Sylux EX: the other drone. Not before the finale; a run without rests, whatever the menu says, and at once back home
+    static u8 sOther[0x20], sOtherInfo[0x20], sFigure[0x300], sFigureInfo[0x20], sBody[0x40], sHeart[0x90], sHeartInfo[0x20], sPhases[0x28], sModel[0x7C0], sScript[0x90];
+    static u8* sModels = sModel;
+    static float sPose[12] = {1, 0, 0, 11, 0, 1, 0, 12, 0, 0, 1, 13};
+    port::nvn::Aura aura;
+    std::memcpy(sTimerInfo + 0x10, kBosses[kEx].begins.bytes, 16);
+    part(0x603, sOther, sOtherInfo, kAsks[1]);
+    const auto other = [&] { story(), sOther[0x1C] = 0xDB, sRoom = kCamp, sAt[0] = 7, At<int>(sSession, kAgain) = -1, sEnergy = 99, Pass(3), sOther[0x1C] = 0xC3, Pass(0.1); };
+    other();
+    CHECK(!On() && !port::message::Choosing() && gCamp.which == 1);
+    sEnded = true, other();
+    CHECK(port::message::Choosing() && Order() == std::vector<int>{kEx} && !gVisitsEx);
+    take(1), Pass(3);
+    CHECK(!On());
+    other(), ways = sWays, take(0), Pass(2);
+    CHECK(On() && gVisitsEx && IsEx() && !gRests && Name() == "ex" && kBosses[kEx].room.Is(sTo) && sWays == ways + 2);
+    const int started = sBegun;
+    Arrive(), Pass(4);
+    CHECK(sBegun == started + 1 && Fights() && !mp4x_bossrush_aura(&aura));  // he is not found yet
+    part(0x710, sFigure, sFigureInfo, kFigure), part(0x711, sHeart, sHeartInfo, kBosses[kEx].heart);
+    At<u8*>(sFigure, 0x20) = sBody, At<float*>(sBody, 0x38) = sPose, At<u8**>(sFigure, kModel) = &sModels, At<float>(sModel, kPace) = 1, At<u8*>(sHeart, kPhases) = sPhases, At<float>(sPhases, kMost) = 3500, At<float>(sPhases, kLeft) = 1900;
+    Pass(2);
+    CHECK(Near(At<float>(sModel, kPace) * 10, kPaces[0] * 10) && mp4x_bossrush_aura(&aura) && aura.place[0] == 11 && aura.place[2] == 13 && aura.colour[2] > 0.9f && At<float>(sPhases, kMost) == 1900);  // the pace: once until the game sets it back
+    At<float>(sModel, kPace) = 0.5f, Pass(0.05);
+    CHECK(Near(At<float>(sModel, kPace) * 10, 5 * kPaces[0]));
+    CHECK(mp4x_bossrush_harder(true) == kHurts && mp4x_bossrush_harder(false) == kTough);
+    const auto phase = [&](int is) {  // what a script gets when it is this one
+        At<int>(sScript, 0x18) = is, At<u32>(sScript, 0x84) = 77, __wrap_Fn_710060B754(sScript, sWorld, nullptr, 0);
+        CHECK(At<int>(sScript, 0x18) == is);
+        return sTold;
+    };
+    CHECK(phase(0) == 1 && phase(1) == 1 && phase(1) == 2 && phase(2) == 2 && phase(2) == 2);
+    At<int>(sPhases, kPhase) = 2, At<float>(sModel, kPace) = 1, Pass(3);
+    CHECK(gEx.phase == 2 && !gEx.fury && aura.amount < 1);
+    sHealthNow = 100, At<float>(sModel, kPace) = 1, Pass(0.05);
+    CHECK(gEx.fury && Near(At<float>(sModel, kPace) * 10, kFurious * 10) && mp4x_bossrush_aura(&aura) && aura.amount == 1);
+    // a defeat, and on from the "last checkpoint": the room begins with the tunnel again
+    sEnergy = 0, Pass(1), sEnergy = 99, Pass(3);
+    CHECK(sBegun == started + 2 && Fights() && !gEx.fury);
+    mp4x_bossrush_fallen(kBosses[kEx].heart.bytes, nullptr, ~0u), slowly(kBlow + kFades + 1);
+    CHECK(!On() && !gVisitsEx);
+    CHECK(kCamp.Is(sTo) && !gNews.empty());
+    CHECK(!mp4x_bossrush_aura(&aura));
+    CHECK(mp4x_bossrush_harder(true) == 1 && phase(0) == 0);
+    Arrive(), Pass(2);
+    CHECK(gNews.empty() && gCamp.visit == Visit::None && sAt[0] == 7);
     std::filesystem::remove_all(folder);
     return Done();
 }

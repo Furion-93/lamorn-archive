@@ -174,7 +174,7 @@ void InsertU64Copies(HeapRecordVector<u64>* vec, u64* pos, s64 n, const u64* val
 [[gnu::cold]] void InsertHeapU32s(HeapRecordVector<u32>* vec, u32* pos, s64 n, const u32* values) {
     using T = u32;
     T* old2 = vec->mData; u64 need = (s64)vec->mCount + n;
-    if (need > (u64)(s64)vec->mCapacity) {
+    if (need > (u64)vec->mCapacity) {
         u64 cap = vec->mCapacity != 0 ? (s64)(vec->mCapacity << 1) : 4;  // cold
 #pragma nounroll
         while (cap < need)
@@ -201,7 +201,7 @@ void InsertU64Copies(HeapRecordVector<u64>* vec, u64* pos, s64 n, const u64* val
         }  // cold
         T* to2 = data + out;  // cold
 #pragma nounroll
-        for (u64 i = at; i < (u64)(s64)vec->mCount; i++)
+        for (u64 i = at; i < (u64)vec->mCount; i++)
             *to2++ = vec->mData[i];
 
         Free(vec->mData);  // cold
@@ -223,7 +223,7 @@ void InsertU64Copies(HeapRecordVector<u64>* vec, u64* pos, s64 n, const u64* val
 [[gnu::cold]] void InsertU64Copies(HeapRecordVector<u64>* vec, u64* pos, s64 n, const u64* value) {  // hot 1000000000
     using T = u64;
     T* old2 = vec->mData; u64 need = (s64)vec->mCount + n;
-    if (need > (u64)(s64)vec->mCapacity) {
+    if (need > (u64)vec->mCapacity) {
         u64 cap = vec->mCapacity != 0 ? (s64)(vec->mCapacity << 1) : 4;  // count 1000000
 #pragma nounroll
         while (cap < need)
@@ -250,7 +250,7 @@ void InsertU64Copies(HeapRecordVector<u64>* vec, u64* pos, s64 n, const u64* val
         }  // count 1000000
         T* to2 = data + out;  // count 1000000
 #pragma nounroll
-        for (u64 i = at; i < (u64)(s64)vec->mCount; i++)  // cold
+        for (u64 i = at; i < (u64)vec->mCount; i++)  // cold
             *to2++ = vec->mData[i];  // cold
         Free(vec->mData);  // count 1000000
         vec->mData = data;  // count 1000000
@@ -298,7 +298,7 @@ void InsertTaggedU32s(TaggedFreeVector<u32>* vec, u32* pos, s64 n, const u32* va
 [[gnu::cold]] void InsertHeapU32sB(HeapRecordVector<u32>* vec, u32* pos, s64 n, const u32* values) {  // hot 100
     using T = u32;
     T* old2 = vec->mData; u64 need = (s64)vec->mCount + n;
-    if (need > (u64)(s64)vec->mCapacity) {
+    if (need > (u64)vec->mCapacity) {
         u64 cap = vec->mCapacity != 0 ? (s64)(vec->mCapacity << 1) : 4;  // cold
 #pragma nounroll
         while (cap < need)
@@ -325,7 +325,7 @@ void InsertTaggedU32s(TaggedFreeVector<u32>* vec, u32* pos, s64 n, const u32* va
         }  // cold
         T* to2 = data + out;  // cold
 #pragma nounroll
-        for (u64 i = at; i < (u64)(s64)vec->mCount; i++)
+        for (u64 i = at; i < (u64)vec->mCount; i++)
             *to2++ = vec->mData[i];
 
         Free(vec->mData);  // cold
@@ -347,7 +347,7 @@ void InsertTaggedU32s(TaggedFreeVector<u32>* vec, u32* pos, s64 n, const u32* va
 [[gnu::cold]] void InsertHeapU32sC(HeapRecordVector<u32>* vec, u32* pos, s64 n, const u32* values) {  // hot 100
     using T = u32;
     T* old2 = vec->mData; u64 need = (s64)vec->mCount + n;
-    if (need > (u64)(s64)vec->mCapacity) {
+    if (need > (u64)vec->mCapacity) {
         u64 cap = vec->mCapacity != 0 ? (s64)(vec->mCapacity << 1) : 4;  // cold
 #pragma nounroll
         while (cap < need)
@@ -374,7 +374,7 @@ void InsertTaggedU32s(TaggedFreeVector<u32>* vec, u32* pos, s64 n, const u32* va
         }  // cold
         T* to2 = data + out;  // cold
 #pragma nounroll
-        for (u64 i = at; i < (u64)(s64)vec->mCount; i++)
+        for (u64 i = at; i < (u64)vec->mCount; i++)
             *to2++ = vec->mData[i];
 
         Free(vec->mData);  // cold
@@ -401,7 +401,7 @@ void InsertU32Copies(HeapRecordVector<u32>* vec, u32* pos, s64 n, const u32* val
 [[gnu::cold]] void InsertU32CopiesB(HeapRecordVector<u32>* vec, u32* pos, s64 n, const u32* value) {  // hot 1000000000
     using T = u32;
     T* old2 = vec->mData; u64 need = (s64)vec->mCount + n;
-    if (need > (u64)(s64)vec->mCapacity) {
+    if (need > (u64)vec->mCapacity) {
         u64 cap = vec->mCapacity != 0 ? (s64)(vec->mCapacity << 1) : 4;  // count 1000000
 #pragma nounroll
         while (cap < need)
@@ -428,7 +428,7 @@ void InsertU32Copies(HeapRecordVector<u32>* vec, u32* pos, s64 n, const u32* val
         }  // count 1000000
         T* to2 = data + out;  // count 1000000
 #pragma nounroll
-        for (u64 i = at; i < (u64)(s64)vec->mCount; i++)
+        for (u64 i = at; i < (u64)vec->mCount; i++)
             *to2++ = vec->mData[i];
         Free(vec->mData);  // count 1000000
         vec->mData = data;  // count 1000000
@@ -449,7 +449,7 @@ void InsertU32Copies(HeapRecordVector<u32>* vec, u32* pos, s64 n, const u32* val
 [[gnu::cold]] void InsertU64CopiesB(HeapRecordVector<u64>* vec, u64* pos, s64 n, const u64* value) {  // hot 1000
     using T = u64;
     T* old2 = vec->mData; u64 need = (s64)vec->mCount + n;
-    if (need > (u64)(s64)vec->mCapacity) {
+    if (need > (u64)vec->mCapacity) {
         u64 cap = vec->mCapacity != 0 ? (s64)(vec->mCapacity << 1) : 4;  // cold
 #pragma nounroll
         while (cap < need)
@@ -475,7 +475,7 @@ void InsertU32Copies(HeapRecordVector<u32>* vec, u32* pos, s64 n, const u32* val
         }  // cold
         T* to2 = data + out;  // cold
 #pragma nounroll
-        for (u64 i = at; i < (u64)(s64)vec->mCount; i++)
+        for (u64 i = at; i < (u64)vec->mCount; i++)
             *to2++ = vec->mData[i];
 
         Free(vec->mData);  // cold
@@ -507,7 +507,7 @@ void InsertHeapU64s(HeapRecordVector<u64>* vec, u64* pos, s64 n, const u64* valu
 void InsertHeapBytes(HeapRecordVector<u8>* vec, u8* pos, s64 n, const u8* values) {  // hot 100
     using T = u8;
     T* old2 = vec->mData; u64 need = (s64)vec->mCount + n;
-    if (need > (u64)(s64)vec->mCapacity) {
+    if (need > (u64)vec->mCapacity) {
         u64 cap = vec->mCapacity != 0 ? (s64)(vec->mCapacity << 1) : 4;  // cold
 #pragma nounroll
         while (cap < need)
@@ -534,7 +534,7 @@ void InsertHeapBytes(HeapRecordVector<u8>* vec, u8* pos, s64 n, const u8* values
         }  // cold
         T* to2 = data + out;  // cold
 #pragma nounroll
-        for (u64 i = at; i < (u64)(s64)vec->mCount; i++)
+        for (u64 i = at; i < (u64)vec->mCount; i++)
             *to2++ = vec->mData[i];
 
         Free(vec->mData);  // cold
@@ -556,7 +556,7 @@ void InsertHeapBytes(HeapRecordVector<u8>* vec, u8* pos, s64 n, const u8* values
 [[gnu::cold]] void InsertTaggedU32s(TaggedFreeVector<u32>* vec, u32* pos, s64 n, const u32* values) {  // hot 1000000
     using T = u32;
     T* old2 = vec->mData; u64 need = (s64)vec->mCount + n;
-    if (need > (u64)(s64)vec->mCapacity) {
+    if (need > (u64)vec->mCapacity) {
         u64 cap = vec->mCapacity != 0 ? (s64)(vec->mCapacity << 1) : 4;  // cold
 #pragma nounroll
         while (cap < need)  // cold
@@ -583,7 +583,7 @@ void InsertHeapBytes(HeapRecordVector<u8>* vec, u8* pos, s64 n, const u8* values
         }  // cold
         T* to2 = data + out;  // cold
 #pragma nounroll
-        for (u64 i = at; i < (u64)(s64)vec->mCount; i++)  // cold
+        for (u64 i = at; i < (u64)vec->mCount; i++)  // cold
             *to2++ = vec->mData[i];  // cold
         Free(vec->mData);  // cold
         vec->mData = data;  // cold
@@ -607,7 +607,7 @@ void InsertTaggedU32Copies(TaggedFreeVector<u32>* vec, u32* pos, s64 n, const u3
 [[gnu::cold]] void InsertTaggedU32Copies(TaggedFreeVector<u32>* vec, u32* pos, s64 n, const u32* value) {
     using T = u32;
     T* old2 = vec->mData; u64 need = (s64)vec->mCount + n;
-    if (need > (u64)(s64)vec->mCapacity) {
+    if (need > (u64)vec->mCapacity) {
         u64 cap = vec->mCapacity != 0 ? (s64)(vec->mCapacity << 1) : 4;  // cold
 #pragma nounroll
         while (cap < need)
@@ -634,7 +634,7 @@ void InsertTaggedU32Copies(TaggedFreeVector<u32>* vec, u32* pos, s64 n, const u3
         }  // cold
         T* to2 = data + out;  // cold
 #pragma nounroll
-        for (u64 i = at; i < (u64)(s64)vec->mCount; i++)
+        for (u64 i = at; i < (u64)vec->mCount; i++)
             *to2++ = vec->mData[i];
 
         Free(vec->mData);  // cold

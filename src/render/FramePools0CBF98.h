@@ -1,15 +1,10 @@
 #pragma once
 // Frame pools of FramePoolsReset0CBF98.cpp. Names are guesses.
 #include "memory/Alloc.h"
+#include "render/RenderScratch.h"
 #include "types.h"
 #include "util/Atomic.h"
 
-struct RenderScratchSlots {
-    u8* mBuffer;  // 0x00, 2 MB
-    u32 mCount;   // 0x08, 64 KB slots
-    u32 mFree;    // 0x0C, bit per free slot
-};
-extern RenderScratchSlots gRenderScratch;  // 0x7101832A28
 
 struct PoolNode {
     u8 _00[0x28];

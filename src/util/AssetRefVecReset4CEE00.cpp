@@ -46,7 +46,7 @@ void ResetAssetSlots(AssetSlotVector* vec, u64 cap) {
             it->~AssetSlot();  // cold
     }
     vec->mCount = 0;
-    if (cap <= (u64)(s64)vec->mCapacity)
+    if (cap <= (u64)vec->mCapacity)
         return;
     AssetSlot* data = vec->Allocate(cap);
     AssetSlot* old = vec->mData;

@@ -20,7 +20,7 @@ void InlineVecReserve(InlineVec4* vec, u64 count)
 // 0x7100536840
 void InlineVecReserve(InlineVec4* vec, u64 count) {  // hot 100000
     u64 n = count;
-    if (n <= (u64)(s64)vec->capacity)
+    if (n <= (u64)vec->capacity)
         return;
     void* buf;
     ArenaAlloc(vec, &buf, n * sizeof(u32));
@@ -47,7 +47,7 @@ void InlineVecReserve9D3BC0(InlineVec4* vec, u64 count) __asm__("Fn_71009D3BC0")
 // 0x71009D3BC0
 void InlineVecReserve9D3BC0(InlineVec4* vec, u64 count) {  // hot 100000
     u64 n = count;
-    if (n <= (u64)(s64)vec->capacity)
+    if (n <= (u64)vec->capacity)
         return;
     void* buf;
     ArenaAlloc9D3BC0(vec, &buf, n * sizeof(u32));
@@ -74,7 +74,7 @@ void InlineVecReserveB14100(InlineVec4* vec, u64 count) __asm__("Fn_7100B14100")
 // 0x7100B14100
 void InlineVecReserveB14100(InlineVec4* vec, u64 count) {  // hot 100000
     u64 n = count;
-    if (n <= (u64)(s64)vec->capacity)
+    if (n <= (u64)vec->capacity)
         return;
     void* buf;
     ArenaAllocB14100(vec, &buf, n * sizeof(u32));

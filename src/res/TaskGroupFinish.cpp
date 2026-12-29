@@ -9,7 +9,7 @@ void TaskGroup::FinishTask(TrackedTask* task) {
     if (ManagedHeap* heap = task->mHeap) {
         job->mLock.Lock();
         job->mHeaps.Insert(heap);
-        if (!(LoadAcquire(&job->mSubmitted) & 1))
+        if (!LoadFlag(&job->mSubmitted))
             job->Submit();
         job->mLock.Unlock();
     }

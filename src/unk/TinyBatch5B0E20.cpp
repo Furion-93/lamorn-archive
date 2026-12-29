@@ -3,6 +3,7 @@
 #include "game/EntityHandle.h"
 #include "types.h"
 #include "unk/NotifyTarget.h"
+#include "util/OptionalOf.h"
 #include "util/U64Pair.h"
 
 // --- 0x71005B0E20: eight bools packed into the low bits of a word
@@ -65,21 +66,16 @@ struct Value {
     u32 a, b, c;
 };
 
-struct Opt {
-    Value mValue;  // 0x00
-    bool mHas;     // 0x0C
-};
-
 struct Holder {
     u8 _00[0x5C];
-    Opt mOpt;  // 0x5C
+    OptionalOf<Value> mOpt;  // 0x5C
 
-    void SetOpt(const Opt& o) __asm__("_ZN12Holder65A8B86SetOptERK9Opt65A8B8");  // 0x710065A8B8
+    void SetOpt(const OptionalOf<Value>& o) __asm__("_ZN12Holder65A8B86SetOptERK9Opt65A8B8");  // 0x710065A8B8
 };
 
 // m: block order (the engaged case out of line, one shared flag store)
 // 0x710065A8B8
-void Holder::SetOpt(const Opt& o) {
+void Holder::SetOpt(const OptionalOf<Value>& o) {
     if (&mOpt == &o)
         return;
     if (o.mHas) {

@@ -17,7 +17,7 @@ struct SharedPtrArray {
 // 0x71005401FC
 void SharedPtrArray::Reserve(u64 count) {  // hot 100
     using T = TSharedPtr<void>;
-    if ((u64)count <= (u64)(s64)mCapacity)
+    if ((u64)count <= (u64)mCapacity)
         return;
     u64 bytes = (u64)count * sizeof(T);
     T* data;

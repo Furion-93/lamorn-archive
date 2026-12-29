@@ -10,6 +10,7 @@
 #include "util/CString.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
+#include "util/OptionalOf.h"
 #include "util/StaticGuard.h"
 #include "util/String.h"
 #include "util/UniquePtr.h"
@@ -120,15 +121,6 @@ struct AssetGroup {
     u8 mFlags;  // 0x28
 };
 
-struct OptU32 {
-    u32 mValue;
-    bool mHas;
-};
-struct OptF32 {
-    f32 mValue;
-    bool mHas;
-};
-
 struct Sender {
     u8 _00[0x20];
     InputSystem* mInput;  // 0x20
@@ -216,7 +208,8 @@ void DestroySlices(HeapArray<Slice>* list) __asm__("Fn_7100885980");  // 0x71008
 void StepGroupLoad(GroupLoad* s) __asm__("Fn_7100D3A850");  // 0x7100D3A850
 void TakeGroupLoad(Context* ctx, void* world) __asm__("Fn_7100AB6710");  // 0x7100AB6710
 // 0x71004751C4
-bool StepAssetGroup(AssetGroup* p, BootAssetLoader* db, u32 a, OptU32 b, OptF32 c) __asm__("Fn_71004751C4");
+bool StepAssetGroup(AssetGroup* p, BootAssetLoader* db, u32 a, OptionalOf<u32> b, OptionalOf<f32> c)
+    __asm__("Fn_71004751C4");
 BootHandle<Handler7> MakeHandler7() __asm__("Fn_7100A6E130");  // 0x7100A6E130
 Event MakeSenderEvent(void* source) __asm__("Fn_710099F480");  // 0x710099F480
 BootHandle<Handler2> MakeHandler2(void* param) __asm__("Fn_71008B3FC0");  // 0x71008B3FC0
@@ -349,7 +342,7 @@ struct IniLoader {
         return true;
     f32 left = (f32)(10000 - (s64)(now - start) / gTickFrequency) / kTicksPerSecond;
     p->mFlags |= 1;
-    return StepAssetGroup(p, gAssetLoader, 0, OptU32{0x14, true}, OptF32{left, true});
+    return StepAssetGroup(p, gAssetLoader, 0, OptionalOf<u32>{0x14, true}, OptionalOf<f32>{left, true});
 }
 
 void BootStep(Boot* self, EventQueue* queue) __asm__("_Z14BootStepEA6A04P10BootEA6A04P10EventQueue");  // 0x7100EA6A04

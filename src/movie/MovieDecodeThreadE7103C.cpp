@@ -6,6 +6,7 @@
 // readers, src/props/Props01348CD8.cpp). The vector growth is written out twice as in the original.
 #include "memory/Alloc.h"
 #include "movie/MovieDecoder.h"
+#include "util/DoubledCapacity.h"
 #include "util/PlacementNew.h"
 
 // 0x7100E7103C
@@ -48,7 +49,7 @@ s32 MovieDecoder::Run() {  // hot 2
             for (s32 i = mChunkCount; i < index + 1; i++) {  // count 10000
                 MovieChunk* chunk = new (HeapAlloc(sizeof(MovieChunk))) MovieChunk();  // count 100
                 if (mChunkCount >= mChunkCapacity) {  // count 100
-                    s32 capacity = mChunkCapacity == 0 ? 4 : mChunkCapacity * 2;  // count 1
+                    s32 capacity = DoubledCapacity(mChunkCapacity);  // count 1
                     if ((u32)mChunkCapacity < (u32)capacity) {  // count 1
                         auto* data = (MovieChunkPtr*)HeapAllocArray(capacity * sizeof(MovieChunkPtr));  // count 1
                         MovieChunkPtr* old = mChunks;  // count 1

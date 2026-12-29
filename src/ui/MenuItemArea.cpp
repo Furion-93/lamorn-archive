@@ -10,6 +10,7 @@
 #include "game/EntityWorld.h"
 #include "ui/ComponentLinks.h"
 #include "ui/ImageWidget.h"
+#include "util/DoubledCapacity.h"
 #include "util/TaggedAlloc.h"
 
 extern u8 vt_CMenuItemArea[] __asm__("g_71017DD778");  // 0x71017DD778
@@ -107,7 +108,7 @@ u32 CMenuItemArea::GetClassType() const {
 
 [[gnu::always_inline]] static inline void Append(AreaContent& handles, u32 handle) {
     if (handles.mCount >= handles.mCapacity)
-        ReserveHandles(&handles, (s64)(handles.mCapacity == 0 ? 4 : handles.mCapacity * 2));  // cold
+        ReserveHandles(&handles, (s64)DoubledCapacity(handles.mCapacity));  // cold
     handles.mData[handles.mCount++] = handle;
 }
 

@@ -102,16 +102,18 @@ void PlayRumble(RumbleMixer* self, f32 amount, void* unk1, void* unk2, const s32
     RumbleKind* kind = nullptr;
     bool noKind = true;
     u64 n = (s64)self->mBucketCount - 1;
-    u64 bucket = (u64)(s64)*key % n;
+    u64 bucket = (u64)*key % n;
     KindNode* node = self->mBuckets[bucket];
     KindNode* last = self->mBuckets[bucket + 1];
     if (node != last) {
         while (*key != node->mKey) {
             node = node->mNext;  // cold
-            if (node == last)    // cold
-                goto done;       // cold
+            if (node == last) {  // cold
+                node = nullptr;  // cold
+                break;           // cold
+            }
         }
-        if (node != self->mEnd && node->mUsed != 0) {
+        if (node && node != self->mEnd && node->mUsed != 0) {
             kind = node->mKinds[node->mKindCount - 1].mKind;
             if (kind) {
                 const f32* p;
@@ -126,7 +128,6 @@ void PlayRumble(RumbleMixer* self, f32 amount, void* unk1, void* unk2, const s32
             }
         }
     }
-done:
     s32 count = self->mReferenceCount;
     f32 max;
     if (count != 0) {

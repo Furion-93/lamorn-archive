@@ -7,6 +7,7 @@
 #include "game/AssetRef.h"
 #include "math/Numbers.h"
 #include "memory/Alloc.h"
+#include "util/DoubledCapacity.h"
 #include "util/Random.h"
 #include "util/TaggedAlloc.h"
 
@@ -24,7 +25,7 @@ static inline u32 NextSeed(u32* seed) {
 // make room for one more listener reference (the array grows to a power of two, then as a vector)
 static inline void PushListenerRef(AudioSlot* slot, const ListenerId& id) {
     s32 count = slot->mRefCount;
-    if ((u64)(s64)slot->mRefCapacity < (u64)((s64)count + 1)) {
+    if ((u64)slot->mRefCapacity < (u64)((s64)count + 1)) {
         u32 c = slot->mRefCapacity * 2;
         u64 capacity = c < 2 ? 1 : (s32)c;
         while (capacity < (u64)((s64)count + 1))
@@ -47,7 +48,7 @@ static inline void PushListenerRef(AudioSlot* slot, const ListenerId& id) {
     }
     s32 capacity = slot->mRefCapacity;
     if (count >= capacity) {
-        s32 grown = capacity != 0 ? capacity * 2 : 4;
+        s32 grown = DoubledCapacity(capacity);
         if (capacity < grown) {
             ListenerId* data = (ListenerId*)AllocArray((s64)grown * sizeof(ListenerId));
             ListenerId* old = slot->mRefs;

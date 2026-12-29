@@ -62,7 +62,7 @@ void EnsureCapacity(PendingEvents* events, s64 capacity) {
     u32 onHeap = events->mOnHeap;
     s32 heap = *(volatile s32*)&events->mHeap.mCapacity;  // read in both cases
     s32 cap = onHeap ? heap : 64;
-    if ((u64)(s64)cap >= (u64)capacity)
+    if ((u64)cap >= (u64)capacity)
         return;
     u32 n = Opaque(cap * 2);
     s64 next = (s32)(n > 1 ? n : 1);

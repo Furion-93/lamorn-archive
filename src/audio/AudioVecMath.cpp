@@ -1,6 +1,8 @@
 // Vector normalization (see include/audio/AudioVec.h). Names are guesses.
 #include "audio/AudioVec.h"
+#include "math/FloatBits.h"
 #include "math/Functions.h"
+#include "math/IsFinite.h"
 #include "math/Normalize.h"
 #include "math/VectorMath.h"
 
@@ -26,8 +28,8 @@ f32 Normalize(AudioVec3* v) {
 // 0x710034ACF4
 AudioVec3 SafeNormalized(const AudioVec3* v) {
     const u32* bits = (const u32*)v;
-    if ((~bits[0] & 0x7F800000) != 0 && (~bits[1] & 0x7F800000) != 0 && (~bits[2] & 0x7F800000) != 0 &&
-        Dot(*v, *v) >= __builtin_bit_cast(f32, 0x10FD87B5u)) {
+    if (IsFiniteBits(bits[0]) && IsFiniteBits(bits[1]) && IsFiniteBits(bits[2]) &&
+        Dot(*v, *v) >= kMinLengthSqValue) {
         float32x4_t q = LoadVec4(v);
         return FromVec4(vmulxq_lane_f32(q, Rsqrt2(LengthSq2(q)), 0));
     }
@@ -39,15 +41,15 @@ AudioVec3 SafeNormalized(const AudioVec3* v) {
 void NormalizedSafe(AudioVec3* out, const AudioVec3* v) {
     const u32* bits = (const u32*)v;
     u32 xi = bits[0];
-    if ((~xi & 0x7F800000) != 0) {
+    if (IsFiniteBits(xi)) {
         u32 yi = bits[1];
-        if ((~yi & 0x7F800000) != 0) {
+        if (IsFiniteBits(yi)) {
             u32 zi = bits[2];
-            if ((~zi & 0x7F800000) != 0) {
-                f32 x = __builtin_bit_cast(f32, xi);
-                f32 y = __builtin_bit_cast(f32, yi);
-                f32 z = __builtin_bit_cast(f32, zi);
-                if (x * x + y * y + z * z >= __builtin_bit_cast(f32, 0x10FD87B5u)) {
+            if (IsFiniteBits(zi)) {
+                f32 x = FloatFromBits(xi);
+                f32 y = FloatFromBits(yi);
+                f32 z = FloatFromBits(zi);
+                if (x * x + y * y + z * z >= kMinLengthSqValue) {
                     float32x4_t q = LoadVec4(v);
                     *out = FromVec4(vmulxq_lane_f32(q, Rsqrt2(LengthSq2(q)), 0));
                     return;
@@ -62,15 +64,15 @@ void NormalizedSafe(AudioVec3* out, const AudioVec3* v) {
 bool CanNormalizeVec(const AudioVec3* v) {
     const u32* bits = (const u32*)v;
     u32 xi = bits[0];
-    if ((~xi & 0x7F800000) != 0) {
+    if (IsFiniteBits(xi)) {
         u32 yi = bits[1];
-        if ((~yi & 0x7F800000) != 0) {
+        if (IsFiniteBits(yi)) {
             u32 zi = bits[2];
-            if ((~zi & 0x7F800000) != 0) {
-                f32 x = __builtin_bit_cast(f32, xi);
-                f32 y = __builtin_bit_cast(f32, yi);
-                f32 z = __builtin_bit_cast(f32, zi);
-                return x * x + y * y + z * z >= __builtin_bit_cast(f32, 0x10FD87B5u);
+            if (IsFiniteBits(zi)) {
+                f32 x = FloatFromBits(xi);
+                f32 y = FloatFromBits(yi);
+                f32 z = FloatFromBits(zi);
+                return x * x + y * y + z * z >= kMinLengthSqValue;
             }
         }
     }
@@ -94,10 +96,10 @@ f32 SafeNormalize(AudioVec3* v) __asm__("_Z19SafeNormalize73A394P9AudioVec3");  
 // 0x710073A394
 f32 SafeNormalize(AudioVec3* v) {
     const u32* bits = (const u32*)v;
-    if ((~bits[0] & 0x7F800000) != 0 && (~bits[1] & 0x7F800000) != 0 && (~bits[2] & 0x7F800000) != 0 &&
-        __builtin_bit_cast(f32, bits[0]) * __builtin_bit_cast(f32, bits[0]) +
-                __builtin_bit_cast(f32, bits[1]) * __builtin_bit_cast(f32, bits[1]) +
-                __builtin_bit_cast(f32, bits[2]) * __builtin_bit_cast(f32, bits[2]) >=
+    if (IsFiniteBits(bits[0]) && IsFiniteBits(bits[1]) && IsFiniteBits(bits[2]) &&
+        FloatFromBits(bits[0]) * FloatFromBits(bits[0]) +
+                FloatFromBits(bits[1]) * FloatFromBits(bits[1]) +
+                FloatFromBits(bits[2]) * FloatFromBits(bits[2]) >=
             kMinLengthSq) {
         float32x4_t q = LoadVec4(v);
         float32x2_t s = LengthSq2(q);

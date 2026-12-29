@@ -25,7 +25,7 @@ struct TagHashSet {
     s32 mBucketCount;         // 0xA40
     TagNode* mBuckets[1];     // 0xA48
 
-    u64 BucketOf(s32 key) const { return (u64)(s64)key % (u64)((s64)mBucketCount - 1); }
+    u64 BucketOf(s32 key) const { return (u64)key % (u64)((s64)mBucketCount - 1); }
 
     TagNode* Find(s32 key) const {
         u64 i = BucketOf(key);

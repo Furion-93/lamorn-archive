@@ -176,7 +176,7 @@ extern bool gHandlersSorted861 __asm__("g_71018AE9C0");
 }
 
 [[gnu::always_inline]] inline Entry861* Handlers861() {
-    if (!(LoadAcquire(&gHandlersGuard861) & 1)) {
+    if (!IsInitialized(&gHandlersGuard861)) {
         if (__cxa_guard_acquire((u64*)&gHandlersGuard861)) {
         Set861(&gHandlers861[0], (s32)0xF56646E4, &Owner861::HA90C5C, 0);
         Set861(&gHandlers861[1], (s32)0x52AA67B6, &Owner861::H915624, 0);
@@ -275,6 +275,11 @@ extern bool gHandlersSorted861 __asm__("g_71018AE9C0");
     return first;
 }
 
+struct ParamLinked861 {
+    u8 _000[0x280];
+    Owner861 mOwner;  // 0x280
+};
+
 // the object the linked entities' parameters lead to, or null
 [[gnu::always_inline]] inline Owner861* Next861(Owner861* cur, EntityWorld* world) {
     u32 h = cur->mLinked;
@@ -291,10 +296,10 @@ extern bool gHandlersSorted861 __asm__("g_71018AE9C0");
         return nullptr;
     if (!e2->mParams)
         return nullptr;
-    u8* r = (u8*)FindParamLinked(e2->mParams, (EntityWorld*)world);
+    auto* r = (ParamLinked861*)FindParamLinked(e2->mParams, (EntityWorld*)world);
     if (!r)
         return nullptr;
-    return (Owner861*)(r + 0x280);
+    return &r->mOwner;
 }
 
 KeyedTaggedList861 Answer861(Owner861* self, EntityWorld* world, const KeyedTaggedList861* src)

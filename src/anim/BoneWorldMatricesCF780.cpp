@@ -63,10 +63,10 @@ static inline f32 ColumnLength(const Row* m, s32 column) {
 // the values of a pose that are kept like `value` (a PoseValue), and where it is among them. Most kinds count in 8
 // bytes.
 static inline u8* GetBlock(const AnimatedCharacter::Pose* pose, u32 value) {
-    return pose->GetBlocks((value >> 21) & 7)[value & 0x3F];
+    return pose->GetBlocks(PoseValue::KindOf(value))[PoseValue::BlockOf(value)];
 }
 static inline u8* FindValue8(const AnimatedCharacter::Pose* pose, u32 value) {
-    return GetBlock(pose, value) + ((value >> 6) & 0x3FF) * 8 + 4;
+    return GetBlock(pose, value) + PoseValue::IndexOf(value) * 8 + 4;
 }
 
 enum TransformKind : u32 {
@@ -75,25 +75,32 @@ enum TransformKind : u32 {
 };
 
 static inline u8* FindRigidTransform(const AnimatedCharacter::Pose* pose, u32 value) {
-    u8* const* blocks = pose->GetBlocks((value >> 21) & 7);
-    if ((value & 0x1F0000) == kRigidTransform << 16 && blocks)
-        return blocks[value & 0x3F] + ((value >> 6) & 0x3FF) * 4 + 4;
+    u8* const* blocks = pose->GetBlocks(PoseValue::KindOf(value));
+    if (PoseValue::IsOfType(value, kRigidTransform) && blocks)
+        return blocks[PoseValue::BlockOf(value)] + PoseValue::IndexOf(value) * 4 + 4;
     return nullptr;
 }
 
+// in the order of the words of Joint
+struct RigidTransform {
+    Unaligned64 mRotation[2];  // 0x00
+    Unaligned64 mPositionXy;   // 0x10
+    Unaligned32 mPositionZ;    // 0x18
+};
+
 static inline void WriteTransform(const AnimatedCharacter::Pose* pose, u32 value, const Joint* joint) {
-    u32 kind = (value >> 16) & 0x1F;
+    u32 kind = PoseValue::TypeOf(value);
     if (kind == kScaledTransform) {
         Unaligned64* dst = (Unaligned64*)FindValue8(pose, value);
         const Unaligned64* src = (const Unaligned64*)joint->mRotation;
         for (s32 k = 0; k < 5; k++)
             dst[k] = src[k];
     } else if (kind == kRigidTransform) {
-        u8* dst = FindRigidTransform(pose, value);
-        *(Unaligned32*)(dst + 0x18) = *(const Unaligned32*)&joint->mPosition[2];
-        *(Unaligned64*)(dst + 0x10) = *(const Unaligned64*)&joint->mPosition[0];
-        *(Unaligned64*)(dst + 0x00) = *(const Unaligned64*)&joint->mRotation[0];
-        *(Unaligned64*)(dst + 0x08) = *(const Unaligned64*)&joint->mRotation[2];
+        auto* dst = (RigidTransform*)FindRigidTransform(pose, value);
+        dst->mPositionZ = *(const Unaligned32*)&joint->mPosition[2];
+        dst->mPositionXy = *(const Unaligned64*)&joint->mPosition[0];
+        dst->mRotation[0] = *(const Unaligned64*)&joint->mRotation[0];
+        dst->mRotation[1] = *(const Unaligned64*)&joint->mRotation[2];
     }
 }
 

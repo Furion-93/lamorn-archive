@@ -34,7 +34,7 @@ static inline s32 Refresh(Stream* self) {
     s64 index = -1;
     self->mSource->GetIndex(&index);
     s64 pos = -1;
-    self->mIndex = (u64)index < (u64)(s64)self->mIndexCount ? (s32)index : -1;
+    self->mIndex = (u64)index < (u64)self->mIndexCount ? (s32)index : -1;
     s32 status = self->mSource->GetPosition(&pos);
     self->mPosition = pos;
     return status;

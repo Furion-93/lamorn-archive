@@ -5,6 +5,7 @@
 
 // FindTypedEntity (game/EntityWorld.h) on the looked up handle. The parameter is usually missing: the
 // checks behind the first test run less often, but mostly succeed.
+// (The goto stays: without it the code is not the original's.)
 [[gnu::always_inline]] inline EntityBase* FindParamEntity(const ParamSet& params, EntityWorld* world, u32 type) {
     u32 handle = params.Lookup(type);
     EntityBase* e;

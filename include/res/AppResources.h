@@ -68,8 +68,18 @@ struct AppResUnk18Unk10 {
 };
 struct AppResUnk18Unk48Item {
     ~AppResUnk18Unk48Item();  // 0x7100BB3BF0
-    u8 unk00[0x100];
+    u8 unk00[0x90];
+    TRef<RefCounted> mUnk90;
+    u8 unk98[8];
+    TRef<RefCounted> mUnkA0;
+    u8 unkA8[8];
+    AppResBuffer mUnkB0;
+    u8 unkB8[8];
+    AppResBuffer mUnkC0;
+    u8 unkC8[0x30];
+    AppResBuffer mUnkF8;
 };
+SIZE_ASSERT(AppResUnk18Unk48Item, 0x100);
 // count, capacity, items (Free is a call)
 struct AppResUnk18Unk48 {
     ~AppResUnk18Unk48();  // 0x7100EA5BFC

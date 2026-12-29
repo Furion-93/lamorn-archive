@@ -11,10 +11,10 @@ struct TypeBits128 {
 
 // the container's own set is tested on a copy, the parts' sets in place
 static inline bool TestTypeBit(TypeBits128 bits, s32 type) {
-    return (bits.w[(u64)(s64)type >> 6] & (1ull << (s64)type)) != 0;
+    return (bits.w[(u64)type >> 6] & (1ull << (s64)type)) != 0;
 }
 static inline bool HasTypeBit(const TypeBits128& bits, s32 type) {
-    return (bits.w[(u64)(s64)type >> 6] & (1ull << (s64)type)) != 0;
+    return (bits.w[(u64)type >> 6] & (1ull << (s64)type)) != 0;
 }
 
 struct PartLookup : VirtualSlots<8> {

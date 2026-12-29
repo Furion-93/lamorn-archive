@@ -1,16 +1,12 @@
 // Point tests and distances of the sound shapes (boxes, spheres, capsules, segments). Names are
 // guesses.
+#include "audio/OrientedBox.h"
 #include "audio/SoundShape.h"
 #include "audio/SoundShapeParts.h"
 #include "math/MatrixMath.h"
 #include "math/Near.h"
 #include "math/Vectors.h"
 
-// an oriented box: frame (position in column 3) and half sizes
-struct OrientedBox {
-    f32 mTransform[3][4];
-    f32 mExtent[3];
-};
 struct AabbShape {
     AudioVec3 mMin;
     AudioVec3 mMax;

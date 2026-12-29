@@ -6,6 +6,7 @@
 #include "game/InputStream.h"
 #include "util/Atomic.h"
 #include "util/Bytes.h"
+#include "util/DoubledCapacity.h"
 #include "util/EmptyText.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
@@ -48,7 +49,7 @@ void ReserveHeapShared0171A0(HeapSharedVector* vec, u64 cap);  // 0x71000171A0
 // 0x71000171A0
 void ReserveHeapShared0171A0(HeapSharedVector* vec, u64 cap) {  // hot 100000
     typedef TSharedPtr<void> T;
-    if (cap <= (u64)(s64)vec->mCapacity)
+    if (cap <= (u64)vec->mCapacity)
         return;
     T* data;  // count 50000
     if (u64 bytes = cap * sizeof(T))  // count 50000
@@ -79,7 +80,7 @@ void ReserveHeapShared064124(HeapSharedVector* vec, u64 cap);  // 0x7100064124
 // 0x7100064124
 void ReserveHeapShared064124(HeapSharedVector* vec, u64 cap) {  // hot 100000
     typedef TSharedPtr<void> T;
-    if (cap <= (u64)(s64)vec->mCapacity)
+    if (cap <= (u64)vec->mCapacity)
         return;
     T* data;  // count 50000
     if (u64 bytes = cap * sizeof(T))  // count 50000
@@ -110,7 +111,7 @@ void ReserveHeapShared080134(HeapSharedVector* vec, u64 cap);  // 0x7100080134
 // 0x7100080134
 void ReserveHeapShared080134(HeapSharedVector* vec, u64 cap) {  // hot 100000
     typedef TSharedPtr<void> T;
-    if (cap <= (u64)(s64)vec->mCapacity)
+    if (cap <= (u64)vec->mCapacity)
         return;
     T* data = vec->AllocateUnchecked(cap * sizeof(T));  // count 50000
     T* old = vec->mData;  // count 50000
@@ -137,7 +138,7 @@ void ReserveHeapShared0D7C98(HeapSharedVector* vec, u64 cap);  // 0x71000D7C98
 // 0x71000D7C98
 void ReserveHeapShared0D7C98(HeapSharedVector* vec, u64 cap) {  // hot 100000
     typedef TSharedPtr<void> T;
-    if (cap <= (u64)(s64)vec->mCapacity)
+    if (cap <= (u64)vec->mCapacity)
         return;
     T* data = vec->Allocate(cap);  // count 50000
     T* old = vec->mData;  // count 50000
@@ -165,7 +166,7 @@ void ReserveHeapShared107824(HeapSharedVector* vec, u64 cap);  // 0x7100107824
 // 0x7100107824
 void ReserveHeapShared107824(HeapSharedVector* vec, u64 cap) {  // hot 100000
     typedef TSharedPtr<void> T;
-    if (cap <= (u64)(s64)vec->mCapacity)
+    if (cap <= (u64)vec->mCapacity)
         return;
     T* data = vec->AllocateUnchecked(cap * sizeof(T));  // count 50000
     T* old = vec->mData;  // count 50000
@@ -193,7 +194,7 @@ void ReserveHeapShared112244(HeapSharedVector* vec, u64 cap);  // 0x7100112244
 // 0x7100112244
 void ReserveHeapShared112244(HeapSharedVector* vec, u64 cap) {  // hot 100000
     typedef TSharedPtr<void> T;
-    if (cap <= (u64)(s64)vec->mCapacity)
+    if (cap <= (u64)vec->mCapacity)
         return;
     T* data;  // count 50000
     if (u64 bytes = cap * sizeof(T))  // count 50000
@@ -224,7 +225,7 @@ void ReserveHeapShared120FE0(HeapSharedVector* vec, u64 cap);  // 0x7100120FE0
 // 0x7100120FE0
 void ReserveHeapShared120FE0(HeapSharedVector* vec, u64 cap) {  // hot 100000
     typedef TSharedPtr<void> T;
-    if (cap <= (u64)(s64)vec->mCapacity)
+    if (cap <= (u64)vec->mCapacity)
         return;
     T* data = vec->Allocate(cap);  // count 50000
     T* old = vec->mData;  // count 50000
@@ -252,7 +253,7 @@ void ReserveHeapShared1BADCC(HeapSharedVector* vec, u64 cap);  // 0x71001BADCC
 // 0x71001BADCC
 void ReserveHeapShared1BADCC(HeapSharedVector* vec, u64 cap) {  // hot 1000000000
     using T = TSharedPtr<void>;
-    if ((u64)cap <= (u64)(s64)vec->mCapacity)
+    if ((u64)cap <= (u64)vec->mCapacity)
         return;
     u64 bytes = (u64)cap * sizeof(T);  // count 900000000
     T* data;  // count 900000000
@@ -291,7 +292,7 @@ void ReserveTaggedShared07F3AC(TaggedSharedVector* vec, u64 cap);  // 0x710007F3
 // 0x710007F3AC
 void ReserveTaggedShared07F3AC(TaggedSharedVector* vec, u64 cap) {  // hot 100000
     typedef TSharedPtr<void> T;
-    if (cap <= (u64)(s64)vec->mCapacity)
+    if (cap <= (u64)vec->mCapacity)
         return;
     T* data = vec->Allocate(cap);  // count 50000
     T* old = vec->mData;  // count 50000
@@ -319,7 +320,7 @@ void ReserveTaggedShared0C3644(TaggedSharedVector* vec, u64 cap);  // 0x71000C36
 // 0x71000C3644
 void ReserveTaggedShared0C3644(TaggedSharedVector* vec, u64 cap) {  // hot 100000
     typedef TSharedPtr<void> T;
-    if (cap <= (u64)(s64)vec->mCapacity)
+    if (cap <= (u64)vec->mCapacity)
         return;
     T* data = vec->Allocate(cap);  // count 50000
     T* old = vec->mData;  // count 50000
@@ -346,7 +347,7 @@ void ReserveTaggedShared1053A8(TaggedSharedVector* vec, u64 cap);  // 0x71001053
 // 0x71001053A8
 void ReserveTaggedShared1053A8(TaggedSharedVector* vec, u64 cap) {  // hot 100000
     typedef TSharedPtr<void> T;
-    if (cap <= (u64)(s64)vec->mCapacity)
+    if (cap <= (u64)vec->mCapacity)
         return;
     T* data = vec->Allocate(cap);  // count 50000
     T* old = vec->mData;  // count 50000
@@ -373,7 +374,7 @@ void ReserveTaggedShared1054D0(TaggedSharedVector* vec, u64 cap);  // 0x71001054
 // 0x71001054D0
 void ReserveTaggedShared1054D0(TaggedSharedVector* vec, u64 cap) {  // hot 100000
     typedef TSharedPtr<void> T;
-    if (cap <= (u64)(s64)vec->mCapacity)
+    if (cap <= (u64)vec->mCapacity)
         return;
     T* data;  // count 50000
     if (u64 bytes = cap * sizeof(T))  // count 50000
@@ -404,7 +405,7 @@ void ReserveTaggedShared13EFE0(TaggedSharedVector* vec, u64 cap);  // 0x710013EF
 // 0x710013EFE0
 void ReserveTaggedShared13EFE0(TaggedSharedVector* vec, u64 cap) {  // hot 100000
     typedef TSharedPtr<void> T;
-    if (cap <= (u64)(s64)vec->mCapacity)
+    if (cap <= (u64)vec->mCapacity)
         return;
     T* data = vec->AllocateUnchecked(cap * sizeof(T));  // count 50000
     T* old = vec->mData;  // count 50000
@@ -431,7 +432,7 @@ void ReserveTaggedShared43DE5C(TaggedSharedVector* vec, u64 cap);  // 0x710043DE
 // 0x710043DE5C
 void ReserveTaggedShared43DE5C(TaggedSharedVector* vec, u64 cap) {  // hot 1000000000
     using T = TSharedPtr<void>;
-    if ((u64)cap <= (u64)(s64)vec->mCapacity)
+    if ((u64)cap <= (u64)vec->mCapacity)
         return;
     u64 bytes = (u64)cap * sizeof(T);  // count 500000000
     T* data;  // count 500000000
@@ -477,7 +478,7 @@ void ReserveSharedItems(PolicyVector<SharedItem, HeapPolicy>* vec, u64 cap)
 // 0x71004A5F6C
 [[gnu::cold]] void ReserveSharedItems(PolicyVector<SharedItem, HeapPolicy>* vec, u64 cap) {  // hot 1000000000
     using T = SharedItem;
-    if ((u64)cap <= (u64)(s64)vec->mCapacity)
+    if ((u64)cap <= (u64)vec->mCapacity)
         return;
     u64 bytes = (u64)cap * sizeof(T);  // count 900000000
     T* data;  // count 900000000
@@ -519,7 +520,7 @@ void ReserveTaggedShared1A9604(TaggedSharedVector* vec, u64 cap);  // 0x71001A96
 // 0x71001A9604
 void ReserveTaggedShared1A9604(TaggedSharedVector* vec, u64 cap) {  // hot 100
     using T = TSharedPtr<void>;
-    if ((u64)cap <= (u64)(s64)vec->mCapacity)
+    if ((u64)cap <= (u64)vec->mCapacity)
         return;
     u64 bytes = (u64)cap * sizeof(T);
     T* data;
@@ -581,7 +582,7 @@ void ReserveOwnedPtrs(PolicyVector<OwnedVirtualPtr, HeapInlinePolicy>* vec, u64 
 // 0x7100274F14
 [[gnu::cold]] void ReserveOwnedPtrs(PolicyVector<OwnedVirtualPtr, HeapInlinePolicy>* vec, u64 cap) {  // hot 100
     using T = OwnedVirtualPtr;
-    if ((u64)cap <= (u64)(s64)vec->mCapacity)
+    if ((u64)cap <= (u64)vec->mCapacity)
         return;
     u64 bytes = (u64)cap * sizeof(T);
     T* data;
@@ -639,7 +640,7 @@ struct IndexFlagArrays {
 
 // 0x71000259C8
 void IndexFlagArrays::Reserve(u64 cap) {  // hot 100000
-    if ((u64)cap > (u64)(s64)mIndices.mCapacity) {
+    if ((u64)cap > (u64)mIndices.mCapacity) {
     u64 bytes = (u64)cap * sizeof(u32);  // cold
     u32* data;  // cold
     if (!bytes)  // cold
@@ -666,7 +667,7 @@ void IndexFlagArrays::Reserve(u64 cap) {  // hot 100000
     mIndices.mData = data;  // cold
     mIndices.mCapacity = (s32)cap;  // cold
     }
-    if ((u64)cap > (u64)(s64)mFlags.mCapacity) {
+    if ((u64)cap > (u64)mFlags.mCapacity) {
     u64 bytes = (u64)cap * sizeof(Packed5);  // count 10
     Packed5* data = (Packed5*)HeapAllocArray(bytes);  // count 10
     Packed5* old = mFlags.mData;  // count 10
@@ -799,7 +800,7 @@ void ReserveMaybeOwnedRecords(PolicyVector<MaybeOwnedRecord, HeapUncheckedPolicy
 [[gnu::noinline]] [[gnu::cold]] void ReserveMaybeOwned(
     PolicyVector<MaybeOwnedPtr, HeapInlinePolicy>* vec, u64 cap) {  // hot 100
     using T = MaybeOwnedPtr;
-    if ((u64)cap <= (u64)(s64)vec->mCapacity)
+    if ((u64)cap <= (u64)vec->mCapacity)
         return;
     u64 bytes = (u64)cap * sizeof(T);
     T* data;
@@ -844,7 +845,7 @@ void ReserveMaybeOwnedRecords(PolicyVector<MaybeOwnedRecord, HeapUncheckedPolicy
 // 0x710019AADC
 void ReserveMaybeOwnedRecords(PolicyVector<MaybeOwnedRecord, HeapUncheckedPolicy>* vec, u64 cap) {  // hot 100
     using T = MaybeOwnedRecord;
-    if ((u64)cap <= (u64)(s64)vec->mCapacity)
+    if ((u64)cap <= (u64)vec->mCapacity)
         return;
     u64 bytes = (u64)cap * sizeof(T);
     T* data = (T*)HeapAllocArray(bytes);
@@ -902,7 +903,7 @@ struct RecordByteArrays {
 
 // 0x71004619F8
 [[gnu::cold]] void RecordByteArrays::Reserve(u64 cap) {  // hot
-    if ((u64)(s64)mRecords.mCapacity < cap) {
+    if ((u64)mRecords.mCapacity < cap) {
         u64 bytes = cap * sizeof(Packed20);  // warm 10
         Packed20* data;  // warm 10
         if (bytes)  // warm 10
@@ -923,7 +924,7 @@ struct RecordByteArrays {
         mRecords.mData = data;  // warm 10
         mRecords.mCapacity = (s32)cap;  // warm 10
     }
-    if ((u64)(s64)mBytes.mCapacity < cap) {
+    if ((u64)mBytes.mCapacity < cap) {
         u8* data = Opaque((u8*)HeapAllocArray(cap));
         u8* old = mBytes.mData;
         if (mBytes.mCount != 0) {
@@ -969,7 +970,7 @@ void ReserveIdShared(PolicyVector<IdSharedRecord, HeapPolicy>* vec, u64 cap);   
 [[gnu::noinline]] void ReserveSharedValues(
     PolicyVector<SharedValueRecord18, TaggedUncheckedPolicy>* vec, u64 cap) {  // hot 1000000000
     using T = SharedValueRecord18;
-    if ((u64)cap <= (u64)(s64)vec->mCapacity)
+    if ((u64)cap <= (u64)vec->mCapacity)
         return;
     u64 bytes = (u64)cap * sizeof(T);
     T* data = (T*)AllocArray(bytes);
@@ -1008,14 +1009,14 @@ void PushSharedValue(PolicyVector<SharedValueRecord18, TaggedUncheckedPolicy>* v
 void PushSharedValue(PolicyVector<SharedValueRecord18, TaggedUncheckedPolicy>* vec, SharedValueRecord18&& value) {
     s32 cap = vec->mCapacity;
     if (vec->mCount >= cap)
-        ReserveSharedValues(vec, cap ? cap * 2 : 4);
+        ReserveSharedValues(vec, DoubledCapacity(cap));
     new (&vec->mData[vec->mCount++]) SharedValueRecord18(static_cast<SharedValueRecord18&&>(value));
 }
 
 // 0x710023C3E0
 void ReserveIdShared(PolicyVector<IdSharedRecord, HeapPolicy>* vec, u64 cap) {  // hot 100
     using T = IdSharedRecord;
-    if ((u64)cap <= (u64)(s64)vec->mCapacity)
+    if ((u64)cap <= (u64)vec->mCapacity)
         return;
     u64 bytes = (u64)cap * sizeof(T);
     T* data;
@@ -1113,7 +1114,7 @@ void ReserveSharedRecords20(PolicyVector<SharedRecord20, TaggedPolicy>* vec, u64
 [[gnu::cold]] void ReserveTaggedSharedInline(
     PolicyVector<TSharedPtr<void>, TaggedInlinePolicy>* vec, u64 cap) {  // hot 1000
     using T = TSharedPtr<void>;
-    if ((u64)cap <= (u64)(s64)vec->mCapacity)
+    if ((u64)cap <= (u64)vec->mCapacity)
         return;
     u64 bytes = (u64)cap * sizeof(T);  // count 900
     T* data;  // count 900
@@ -1161,7 +1162,7 @@ void ReserveHeapSharedUnchecked(PolicyVector<TSharedPtr<void>, HeapUncheckedInli
 // 0x710016CE78
 void ReserveHeapSharedInline(PolicyVector<TSharedPtr<void>, HeapInlinePolicy>* vec, u64 cap) {  // hot 1000
     using T = TSharedPtr<void>;
-    if ((u64)cap <= (u64)(s64)vec->mCapacity)
+    if ((u64)cap <= (u64)vec->mCapacity)
         return;
     u64 bytes = (u64)cap * sizeof(T);  // cold
     T* data;  // cold
@@ -1303,7 +1304,7 @@ void ReserveGameShared(PolicyVector<TSharedPtr<void>, GameMemoryPolicy7>* vec, u
 // 0x71001E48B0
 void ReserveGameShared(PolicyVector<TSharedPtr<void>, GameMemoryPolicy7>* vec, u64 cap) {  // hot 100000
     typedef TSharedPtr<void> T;
-    if (cap <= (u64)(s64)vec->mCapacity)
+    if (cap <= (u64)vec->mCapacity)
         return;
     T* data = vec->Allocate(cap);  // count 50000
     T* old = vec->mData;  // count 50000
@@ -1484,7 +1485,7 @@ void ReserveKeyedOwnedPtrs(PolicyVector<KeyedOwnedPtr, TaggedUncheckedPolicy>* v
 // 0x71000CA690
 void ReserveKeyedOwnedPtrs(PolicyVector<KeyedOwnedPtr, TaggedUncheckedPolicy>* vec, u64 cap) {  // hot 1000
     using T = KeyedOwnedPtr;
-    if ((u64)cap <= (u64)(s64)vec->mCapacity)
+    if ((u64)cap <= (u64)vec->mCapacity)
         return;
     u64 bytes = (u64)cap * sizeof(T);
     T* data = (T*)AllocArray(bytes);
@@ -1544,7 +1545,7 @@ void ReserveRecordsWithArray(PolicyVector<RecordWithArray28, HeapUncheckedPolicy
 
 // 0x7100146D68
 void ReserveRecordsWithArray(PolicyVector<RecordWithArray28, HeapUncheckedPolicy>* vec, u64 cap) {
-    if (cap <= (u64)(s64)vec->mCapacity)
+    if (cap <= (u64)vec->mCapacity)
         return;
     RecordWithArray28* data = vec->Allocate(cap);
     RecordWithArray28* old = vec->mData;
@@ -1572,7 +1573,7 @@ void PushMaybeOwned(PolicyVector<MaybeOwnedPtr, HeapInlinePolicy>* vec, MaybeOwn
 // 0x7100160AA0
 void PushMaybeOwned(PolicyVector<MaybeOwnedPtr, HeapInlinePolicy>* vec, MaybeOwnedPtr&& value) {  // hot
     if (vec->mCount >= vec->mCapacity)
-        ReserveMaybeOwned(vec, vec->mCapacity ? vec->mCapacity * 2 : 4);
+        ReserveMaybeOwned(vec, DoubledCapacity(vec->mCapacity));
     new (&vec->mData[vec->mCount++]) MaybeOwnedPtr(static_cast<MaybeOwnedPtr&&>(value));
 }
 
@@ -1581,7 +1582,7 @@ void PushMaybeOwnedRecord(PolicyVector<MaybeOwnedRecord, HeapUncheckedPolicy>* v
 // 0x710019AA50
 void PushMaybeOwnedRecord(PolicyVector<MaybeOwnedRecord, HeapUncheckedPolicy>* vec, MaybeOwnedRecord&& value) {
     if (vec->mCount >= vec->mCapacity)
-        ReserveMaybeOwnedRecords(vec, vec->mCapacity ? vec->mCapacity * 2 : 4);
+        ReserveMaybeOwnedRecords(vec, DoubledCapacity(vec->mCapacity));
     new (&vec->mData[vec->mCount++]) MaybeOwnedRecord(static_cast<MaybeOwnedRecord&&>(value));
 }
 
@@ -1590,7 +1591,7 @@ void PushSharedRecord20(PolicyVector<SharedRecord20, TaggedPolicy>* vec, SharedR
 // 0x710010BBC0
 void PushSharedRecord20(PolicyVector<SharedRecord20, TaggedPolicy>* vec, SharedRecord20&& value) {
     if (vec->mCount >= vec->mCapacity)
-        ReserveSharedRecords20(vec, vec->mCapacity ? vec->mCapacity * 2 : 4);
+        ReserveSharedRecords20(vec, DoubledCapacity(vec->mCapacity));
     new (&vec->mData[vec->mCount++]) SharedRecord20(static_cast<SharedRecord20&&>(value));
 }
 
@@ -1604,7 +1605,7 @@ void ReserveTaggedWords(PolicyVector<u32, TaggedInlinePolicy>* vec, u64 cap);   
 // 0x71001BCA0C
 void ReserveTaggedPairs(PolicyVector<PlainPair16, TaggedInlinePolicy>* vec, u64 cap) {  // hot 1000
     typedef PlainPair16 T;
-    if (cap <= (u64)(s64)vec->mCapacity)
+    if (cap <= (u64)vec->mCapacity)
         return;
     T* data;  // count 300
     if (u64 bytes = cap * sizeof(T))  // count 300
@@ -1634,7 +1635,7 @@ void ReserveTaggedPairs(PolicyVector<PlainPair16, TaggedInlinePolicy>* vec, u64 
 // 0x71001C1DA4
 void ReserveTaggedWords(PolicyVector<u32, TaggedInlinePolicy>* vec, u64 cap) {  // hot 100000
     typedef u32 T;
-    if (cap <= (u64)(s64)vec->mCapacity)
+    if (cap <= (u64)vec->mCapacity)
         return;
     T* data;  // count 50000
     if (u64 bytes = cap * sizeof(T))  // count 50000
@@ -1666,7 +1667,7 @@ void PushOwnedBlock(PolicyVector<OwnedHeapPtr, TaggedPolicy>* vec, OwnedHeapPtr&
 // 0x71000BC144
 void PushOwnedBlock(PolicyVector<OwnedHeapPtr, TaggedPolicy>* vec, OwnedHeapPtr&& value) {  // hot 10000
     if (vec->mCount >= vec->mCapacity)
-        ReserveOwnedBlocks(vec, vec->mCapacity ? vec->mCapacity * 2 : 4);  // cold
+        ReserveOwnedBlocks(vec, DoubledCapacity(vec->mCapacity));  // cold
     OwnedHeapPtr* slot = &vec->mData[vec->mCount++];
     void* p = value.mPtr;
     value.mPtr = nullptr;
@@ -1693,7 +1694,7 @@ void ReserveHeapU64(PolicyVector<u64, HeapInlinePolicy>* vec, u64 cap);       //
 // 0x71001D963C
 void ReserveTaggedBytes(PolicyVector<u8, TaggedInlinePolicy>* vec, u64 cap) {  // hot 1000
     typedef u8 T;
-    if (cap <= (u64)(s64)vec->mCapacity)
+    if (cap <= (u64)vec->mCapacity)
         return;
     T* data = vec->Allocate(cap);  // count 300
     T* old = vec->mData;  // count 300
@@ -1719,7 +1720,7 @@ void ReserveTaggedBytes(PolicyVector<u8, TaggedInlinePolicy>* vec, u64 cap) {  /
 // 0x71000A068C
 void ReserveHeapU16(PolicyVector<u16, HeapInlinePolicy>* vec, u64 cap) {  // hot 1000
     typedef u16 T;
-    if (cap <= (u64)(s64)vec->mCapacity)
+    if (cap <= (u64)vec->mCapacity)
         return;
     T* data;  // count 300
     if (u64 bytes = cap * sizeof(T))  // count 300
@@ -1749,7 +1750,7 @@ void ReserveHeapU16(PolicyVector<u16, HeapInlinePolicy>* vec, u64 cap) {  // hot
 // 0x71002983EC
 void ReserveHeapU32(PolicyVector<u32, HeapInlinePolicy>* vec, u64 cap) {  // hot 100000
     typedef u32 T;
-    if (cap <= (u64)(s64)vec->mCapacity)
+    if (cap <= (u64)vec->mCapacity)
         return;
     T* data;  // count 50000
     if (u64 bytes = cap * sizeof(T))  // count 50000
@@ -1779,7 +1780,7 @@ void ReserveHeapU32(PolicyVector<u32, HeapInlinePolicy>* vec, u64 cap) {  // hot
 // 0x710028A12C
 void ReserveHeapU64(PolicyVector<u64, HeapInlinePolicy>* vec, u64 cap) {  // hot 100000
     typedef u64 T;
-    if (cap <= (u64)(s64)vec->mCapacity)
+    if (cap <= (u64)vec->mCapacity)
         return;
     T* data;  // count 50000
     if (u64 bytes = cap * sizeof(T))  // count 50000
@@ -1812,7 +1813,7 @@ void ReserveHeapU64_3DD598(PolicyVector<u64, HeapInlinePolicy>* vec, u64 cap);  
 // 0x710016CDA4
 void ReserveHeapU64_16CDA4(PolicyVector<u64, HeapInlinePolicy>* vec, u64 cap) {  // hot 100000
     typedef u64 T;
-    if (cap <= (u64)(s64)vec->mCapacity)
+    if (cap <= (u64)vec->mCapacity)
         return;
     T* data;  // count 50000
     if (u64 bytes = cap * sizeof(T))  // count 50000
@@ -1842,7 +1843,7 @@ void ReserveHeapU64_16CDA4(PolicyVector<u64, HeapInlinePolicy>* vec, u64 cap) { 
 // 0x71003DD598
 void ReserveHeapU64_3DD598(PolicyVector<u64, HeapInlinePolicy>* vec, u64 cap) {  // hot 100000
     typedef u64 T;
-    if (cap <= (u64)(s64)vec->mCapacity)
+    if (cap <= (u64)vec->mCapacity)
         return;
     T* data;  // count 50000
     if (u64 bytes = cap * sizeof(T))  // count 50000
@@ -1873,7 +1874,7 @@ void ReserveTaggedUncheckedBytes(PolicyVector<u8, TaggedUncheckedPolicy>* vec, u
 
 // 0x7100E41F8C
 void ReserveTaggedUncheckedBytes(PolicyVector<u8, TaggedUncheckedPolicy>* vec, u64 cap) {
-    if (cap <= (u64)(s64)vec->mCapacity)
+    if (cap <= (u64)vec->mCapacity)
         return;
     u8* data = vec->Allocate(cap);
     u8* old = vec->mData;
@@ -1921,7 +1922,7 @@ void ReserveHeapShared37A6D8(HeapSharedVector* vec, u64 cap);  // 0x710037A6D8
 // 0x710037A6D8
 void ReserveHeapShared37A6D8(HeapSharedVector* vec, u64 cap) {  // hot 100
     using T = TSharedPtr<void>;
-    if ((u64)cap <= (u64)(s64)vec->mCapacity)
+    if ((u64)cap <= (u64)vec->mCapacity)
         return;
     u64 bytes = (u64)cap * sizeof(T);
     T* data;
@@ -1961,7 +1962,7 @@ void ReserveTaggedU32(PolicyVector<u32, TaggedPolicy>* vec, u64 cap);           
 // 0x710058BDE8
 void ReserveMaybeOwned58BDE8(PolicyVector<MaybeOwnedPtr, HeapInlinePolicy>* vec, u64 cap) {
     using T = MaybeOwnedPtr;
-    if ((u64)cap <= (u64)(s64)vec->mCapacity)
+    if ((u64)cap <= (u64)vec->mCapacity)
         return;
     u64 bytes = (u64)cap * sizeof(T);  // cold
     T* data;  // cold
@@ -2006,7 +2007,7 @@ void ReserveMaybeOwned58BDE8(PolicyVector<MaybeOwnedPtr, HeapInlinePolicy>* vec,
 // 0x71008DE520
 void ReserveTaggedU32(PolicyVector<u32, TaggedPolicy>* vec, u64 cap) {  // hot 100000
     using T = u32;
-    if ((u64)(s64)vec->mCapacity >= (u64)cap)
+    if ((u64)vec->mCapacity >= (u64)cap)
         return;
     u64 bytes = (u64)cap * sizeof(T);  // count 10
     T* data;  // count 10
@@ -2045,7 +2046,7 @@ void ReserveGameU32Pool8(PolicyVector<u32, GameMemoryPolicy<8>>* vec, u64 cap); 
 // m: the two argument immediates are set in the other order
 // 0x7100110EE8
 void ReserveGameU64Pool21(PolicyVector<u64, GameMemoryPolicy<0x15>>* vec, u64 cap) {
-    if (cap <= (u64)(s64)vec->mCapacity)
+    if (cap <= (u64)vec->mCapacity)
         return;
     u64* data = (u64*)AllocGameMemory(cap * 8, kZeroed, 0x15, nullptr);
     u64* old = vec->mData;
@@ -2066,7 +2067,7 @@ void ReserveGameU64Pool21(PolicyVector<u64, GameMemoryPolicy<0x15>>* vec, u64 ca
 
 // 0x71002190D4
 void ReserveGameU32Pool8(PolicyVector<u32, GameMemoryPolicy<8>>* vec, u64 cap) {
-    if (cap <= (u64)(s64)vec->mCapacity)
+    if (cap <= (u64)vec->mCapacity)
         return;
     u32* data = (u32*)AllocGameMemory(cap * 4, kZeroed, 8, nullptr);
     u32* old = vec->mData;
@@ -2089,7 +2090,7 @@ void ReserveGameU32Pool15(PolicyVector<u32, GameMemoryPolicy<15>>* vec, u64 cap)
 
 // 0x71001D51D0
 void ReserveGameU32Pool15(PolicyVector<u32, GameMemoryPolicy<15>>* vec, u64 cap) {
-    if (cap <= (u64)(s64)vec->mCapacity)
+    if (cap <= (u64)vec->mCapacity)
         return;
     u32* data = (u32*)AllocGameMemory(cap * 4, kZeroed, 15, nullptr);
     u32* old = vec->mData;
@@ -2117,7 +2118,7 @@ void ReserveHeapPair16(PolicyVector<Pair16, HeapPolicy>* vec, u64 cap);  // 0x71
 
 // 0x710016C374
 void ReserveHeapPair16(PolicyVector<Pair16, HeapPolicy>* vec, u64 cap) {
-    if (cap <= (u64)(s64)vec->mCapacity)
+    if (cap <= (u64)vec->mCapacity)
         return;
     u64 size = cap * sizeof(Pair16);
     Pair16* data = size ? (Pair16*)HeapAllocArray(size) : nullptr;  // hot (no ccmp)
@@ -2142,7 +2143,7 @@ void ReserveTaggedFloats(PolicyVector<f32, TaggedPolicy>* vec, u64 cap);  // 0x7
 // 0x71003EAC78
 void ReserveTaggedFloats(PolicyVector<f32, TaggedPolicy>* vec, u64 cap) {  // hot 100
     using T = f32;
-    if ((u64)(s64)vec->mCapacity >= (u64)cap)
+    if ((u64)vec->mCapacity >= (u64)cap)
         return;
     u64 bytes = (u64)cap * sizeof(T);
     T* data;
@@ -2175,7 +2176,7 @@ void ReserveHeapBlobs48(PolicyVector<Blob48, HeapPolicy>* vec, u64 cap);  // 0x7
 // 0x7100082AE0
 void ReserveHeapBlobs48(PolicyVector<Blob48, HeapPolicy>* vec, u64 cap) {  // hot 100
     using T = Blob48;
-    if ((u64)(s64)vec->mCapacity >= (u64)cap)
+    if ((u64)vec->mCapacity >= (u64)cap)
         return;
     u64 bytes = (u64)cap * sizeof(T);
     T* data;
@@ -2207,7 +2208,7 @@ void ReserveHeapBlobs90(PolicyVector<Blob90, HeapPolicy>* vec, u64 cap);  // 0x7
 
 // 0x710009A07C
 void ReserveHeapBlobs90(PolicyVector<Blob90, HeapPolicy>* vec, u64 cap) {
-    if (cap <= (u64)(s64)vec->mCapacity)
+    if (cap <= (u64)vec->mCapacity)
         return;
     u64 size = cap * sizeof(Blob90);
     Blob90* data = size ? (Blob90*)HeapAllocArray(size) : nullptr;  // hot (no ccmp)
@@ -2247,7 +2248,7 @@ void ReserveCachedRecords(PolicyVector<CachedRecord28, HeapPolicy>* vec, u64 cap
 // 0x71003D5930
 void ReserveCachedRecords(PolicyVector<CachedRecord28, HeapPolicy>* vec, u64 cap) {  // hot 100
     using T = CachedRecord28;
-    if ((u64)(s64)vec->mCapacity >= (u64)cap)
+    if ((u64)vec->mCapacity >= (u64)cap)
         return;
     u64 bytes = (u64)cap * sizeof(T);
     T* data;
@@ -2278,7 +2279,7 @@ void ReserveSharedPtrRegistry(u64 cap);  // 0x71001C1E88
 void ReserveSharedPtrRegistry(u64 cap) {  // hot 100
     using T = TSharedPtr<void>;
     TaggedSharedVector* vec = &gSharedPtrRegistry;
-    if ((u64)cap <= (u64)(s64)vec->mCapacity)
+    if ((u64)cap <= (u64)vec->mCapacity)
         return;
     u64 bytes = (u64)cap * sizeof(T);
     T* data;
@@ -2338,7 +2339,7 @@ void ReserveCountedPtrs(PolicyVector<CountedPtr, HeapUncheckedPolicy>* vec, u64 
 // 0x710053FA7C
 void ReserveCountedPtrs(PolicyVector<CountedPtr, HeapUncheckedPolicy>* vec, u64 cap) {  // hot 100
     using T = CountedPtr;
-    if ((u64)cap <= (u64)(s64)vec->mCapacity)
+    if ((u64)cap <= (u64)vec->mCapacity)
         return;
     u64 bytes = (u64)cap * sizeof(T);
     T* data = (T*)HeapAllocArray(bytes);
@@ -2485,7 +2486,7 @@ void ReserveOwnedBlockPairs(PolicyVector<OwnedBlockPair, HeapUncheckedPolicy>* v
 // 0x710044D80C
 void ReserveOwnedBlockPairs(PolicyVector<OwnedBlockPair, HeapUncheckedPolicy>* vec, u64 cap) {
     typedef OwnedBlockPair T;
-    if (cap <= (u64)(s64)vec->mCapacity)
+    if (cap <= (u64)vec->mCapacity)
         return;  // hot
     T* data = vec->Allocate(cap);
     T* old = vec->mData;
@@ -2516,7 +2517,7 @@ void ReserveKeyedOptBlocks(PolicyVector<KeyedOptBlock, HeapPolicy>* vec, u64 cap
 // 0x7100272520
 void ReserveKeyedOptBlocks(PolicyVector<KeyedOptBlock, HeapPolicy>* vec, u64 cap) {  // hot 100
     using T = KeyedOptBlock;
-    if ((u64)(s64)vec->mCapacity >= (u64)cap)
+    if ((u64)vec->mCapacity >= (u64)cap)
         return;
     u64 bytes = (u64)cap * sizeof(T);
     T* data;
@@ -2545,7 +2546,7 @@ void ReserveOwnedPtrs(PolicyVector<OwnedVirtualPtr, HeapPolicy>* vec, u64 cap)
 // 0x71004454AC
 void ReserveOwnedPtrs(PolicyVector<OwnedVirtualPtr, HeapPolicy>* vec, u64 cap) {
     typedef OwnedVirtualPtr T;
-    if (cap <= (u64)(s64)vec->mCapacity)
+    if (cap <= (u64)vec->mCapacity)
         return;  // hot
     u64 bytes = cap * sizeof(T);
     T* data = bytes ? (T*)HeapAllocArray(bytes) : nullptr;  // hot
@@ -2588,7 +2589,7 @@ void ResizeWords(PolicyVector<u32, HeapInlinePolicy>* vec, u64 count)
 // m: the original places the null-allocation block after the heap free block.
 // 0x710021A848
 void ResizeWords(PolicyVector<u32, HeapInlinePolicy>* vec, u64 count) {  // hot
-    if (count > (u64)(s64)vec->mCapacity) {
+    if (count > (u64)vec->mCapacity) {
         u64 bytes = count * sizeof(u32);
         u32* data = bytes ? (u32*)HeapAllocArray(bytes) : nullptr;  // hot
         u32* old = vec->mData;
@@ -2619,7 +2620,7 @@ void ReserveWords(PolicyVector<u32, TaggedPolicy>* vec, u64 cap)
 
 // 0x7100473BFC
 void ReserveWords(PolicyVector<u32, TaggedPolicy>* vec, u64 cap) {  // hot 10000
-    if (cap <= (u64)(s64)vec->mCapacity)
+    if (cap <= (u64)vec->mCapacity)
         return;
     u32* data = (u32*)AllocArray(cap * sizeof(u32));
     u32* old = vec->mData;
@@ -2656,7 +2657,7 @@ void ReserveMaybeOwned(PolicyVector<MaybeOwnedPtr2EB5D8, HeapUncheckedPolicy>* v
 // 0x71002EB5D8
 void ReserveMaybeOwned(PolicyVector<MaybeOwnedPtr2EB5D8, HeapUncheckedPolicy>* vec, u64 cap) {
     typedef MaybeOwnedPtr2EB5D8 T;
-    if (cap <= (u64)(s64)vec->mCapacity)
+    if (cap <= (u64)vec->mCapacity)
         return;  // hot
     T* data = vec->Allocate(cap);
     T* old = vec->mData;
@@ -2702,11 +2703,11 @@ void ResizePod20(PolicyVector<Pod20, HeapUncheckedPolicy>* vec, u64 count)
 // 0x710028996C
 void ResizePod20(PolicyVector<Pod20, HeapUncheckedPolicy>* vec, u64 count) {
     typedef Pod20 T;
-    u64 cur = (u64)(s64)vec->mCount;
+    u64 cur = (u64)vec->mCount;
     if (count == cur)
         return;  // warm 10
     if (count > cur) {
-        if (count > (u64)(s64)vec->mCapacity) {
+        if (count > (u64)vec->mCapacity) {
             T* data = vec->Allocate(count);  // cold
             T* old = vec->mData;  // cold
             if (vec->mCount != 0) {  // cold
@@ -2718,7 +2719,7 @@ void ResizePod20(PolicyVector<Pod20, HeapUncheckedPolicy>* vec, u64 count) {
             Free(old);  // cold
             vec->mData = data;  // cold
             vec->mCapacity = (s32)count;  // cold
-            cur = (u64)(s64)vec->mCount;  // cold
+            cur = (u64)vec->mCount;  // cold
         }
         s64 extra = count - cur;
         if (!(extra < 1))
@@ -2733,7 +2734,7 @@ void ReserveFloats(PolicyVector<f32, TaggedPolicy>* vec, u64 cap)
 // 0x71003A30F4
 void ReserveFloats(PolicyVector<f32, TaggedPolicy>* vec, u64 cap) {  // hot 100
     using T = f32;
-    if ((u64)(s64)vec->mCapacity >= (u64)cap)
+    if ((u64)vec->mCapacity >= (u64)cap)
         return;
     u64 bytes = (u64)cap * sizeof(T);  // count 50
     T* data;  // count 50
@@ -2773,7 +2774,7 @@ void ReservePod16(PolicyVector<Pod16, TaggedPolicy>* vec, u64 cap)
 // 0x710040FB78
 void ReservePod16(PolicyVector<Pod16, TaggedPolicy>* vec, u64 cap) {  // hot 100
     using T = Pod16;
-    if ((u64)(s64)vec->mCapacity >= (u64)cap)
+    if ((u64)vec->mCapacity >= (u64)cap)
         return;
     u64 bytes = (u64)cap * sizeof(T);  // count 200
     T* data;  // count 200
@@ -2811,7 +2812,7 @@ void ReserveGlobalOwnedPtrs(u64 cap) __asm__("_Z28ReserveGlobalOwnedPtrs1A9A98m"
 void ReserveGlobalOwnedPtrs(u64 cap) {
     PolicyVector<OwnedVirtualPtr, TaggedPolicy>* vec = &gOwnedPtrs;
     typedef OwnedVirtualPtr T;
-    if (cap <= (u64)(s64)vec->mCapacity)
+    if (cap <= (u64)vec->mCapacity)
         return;  // hot
     u64 bytes = cap * sizeof(T);
     T* data = bytes ? (T*)AllocArray(bytes) : nullptr;  // hot
@@ -2859,7 +2860,7 @@ void ReservePod12(PolicyVector<Pod12, HeapInlinePolicy>* vec, u64 cap)
 // 0x71002F6DC8
 void ReservePod12(PolicyVector<Pod12, HeapInlinePolicy>* vec, u64 cap) {  // hot 100
     using T = Pod12;
-    if ((u64)cap <= (u64)(s64)vec->mCapacity)
+    if ((u64)cap <= (u64)vec->mCapacity)
         return;
     u64 bytes = (u64)cap * sizeof(T);  // cold
     T* data;  // cold
@@ -2914,7 +2915,7 @@ void ReserveOwnedBlockTriples(PolicyVector<OwnedBlockTriple, TaggedUncheckedPoli
 // 0x71003EA910
 void ReserveOwnedBlockTriples(PolicyVector<OwnedBlockTriple, TaggedUncheckedPolicy>* vec, u64 cap) {
     typedef OwnedBlockTriple T;
-    if (cap <= (u64)(s64)vec->mCapacity)
+    if (cap <= (u64)vec->mCapacity)
         return;  // hot
     T* data = vec->Allocate(cap);
     T* old = vec->mData;
@@ -2943,7 +2944,7 @@ void ReserveHeapShared64A290(HeapSharedVector* vec, u64 cap);  // 0x710064A290
 
 // 0x710064A290
 [[gnu::cold]] void ReserveHeapShared64A290(HeapSharedVector* vec, u64 cap) {  // hot
-    if (cap <= (u64)(s64)vec->mCapacity)
+    if (cap <= (u64)vec->mCapacity)
         return;
     u64 bytes = cap * sizeof(TSharedPtr<void>);
     TSharedPtr<void>* data;
@@ -3030,7 +3031,7 @@ void ReserveTaggedShared9F9380(TaggedSharedVector* vec, u64 cap);  // 0x71009F93
 
 // 0x71009F9380
 [[gnu::cold]] void ReserveTaggedShared9F9380(TaggedSharedVector* vec, u64 cap) {  // hot
-    if (cap <= (u64)(s64)vec->mCapacity)
+    if (cap <= (u64)vec->mCapacity)
         return;
     u64 bytes = cap * sizeof(TSharedPtr<void>);
     TSharedPtr<void>* data;
@@ -3071,7 +3072,7 @@ void ReserveTaggedUncheckedU64(PolicyVector<u64, TaggedUncheckedPolicy>* vec, u6
 
 // 0x7100E341B0
 void ReserveTaggedUncheckedU64(PolicyVector<u64, TaggedUncheckedPolicy>* vec, u64 cap) {
-    if (cap <= (u64)(s64)vec->mCapacity)
+    if (cap <= (u64)vec->mCapacity)
         return;
     u64* data = vec->Allocate(cap);
     u64* old = vec->mData;
@@ -3094,7 +3095,7 @@ void ReserveHeapShared847F70(HeapSharedVector* vec, u64 cap);  // 0x7100847F70
 // 0x7100847F70
 void ReserveHeapShared847F70(HeapSharedVector* vec, u64 cap) {  // hot 100000
     typedef TSharedPtr<void> T;
-    if (cap <= (u64)(s64)vec->mCapacity)
+    if (cap <= (u64)vec->mCapacity)
         return;
     T* data = vec->Allocate(cap);  // count 50000
     T* old = vec->mData;  // count 50000

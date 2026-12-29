@@ -17,7 +17,7 @@ void Reserve(Vec3B* vec, u64 cap) __asm__("_Z13Reserve6FD2C0P12Vec3B_6FD2C0m"); 
 
 // 0x71006FD2C0
 void Reserve(Vec3B* vec, u64 cap) {
-    if (cap <= (u64)(s64)vec->mCapacity)
+    if (cap <= (u64)vec->mCapacity)
         return;
     Elem3* data = (Elem3*)HeapAllocArray(cap * sizeof(Elem3));
     Elem3* old = vec->mData;

@@ -3,11 +3,12 @@
 // filter, 41 without. Names are guesses.
 #include "memory/Alloc.h"
 #include "ui/LinkIterator.h"
+#include "util/DoubledCapacity.h"
 #include "world/ComponentTable.h"
 
 struct HandleVector {
     void Reserve(u64 capacity) {
-        if ((u64)(s64)mCapacity < capacity) {
+        if ((u64)mCapacity < capacity) {
             u32* data = (u32*)AllocArray(capacity * 4);
             u32* from = mData;
             if (mCount != 0) {
@@ -33,7 +34,7 @@ void ReserveHandles(HandleVector* list, size_t capacity)
 inline void HandleVector::Push(u32 handle) {
     s32 count = mCount;
     if (count >= mCapacity) {
-        ReserveHandles(this, (s64)(mCapacity == 0 ? 4 : mCapacity * 2));
+        ReserveHandles(this, (s64)DoubledCapacity(mCapacity));
         count = mCount;
     }
     mCount = count + 1;
@@ -70,7 +71,7 @@ static inline u32 CountWithinReach(CEntityComponent* self, ComponentTable* table
     out->mCount = 0;
     out->Reserve(CountWithinReach(self, table, kind));
     PlainLinkQuery query(self, table, kind, filter);
-    out->Reserve((u64)(s64)query.mLinks->mCount);
+    out->Reserve((u64)query.mLinks->mCount);
     for (PlainLinkCursor it(&query); !it.IsAtEnd(); it.Next())
         out->Push(it.mTargets.mHandle);
 }

@@ -147,7 +147,7 @@ void UpdatePortalGroup(PortalGroup* self, EntityWorld* world) {
         }
         u64 need = (s64)distances.mCount + 1;
         s32 capacity = distances.mOnHeap ? distances.mHeap.mCapacity : 16;
-        if (need > (u64)(s64)capacity) {
+        if (need > (u64)capacity) {
             u64 newCapacity = (s64)(s32)(1u > (u32)(capacity * 2) ? 1u : (u32)(capacity * 2));  // cold
 #pragma nounroll
             while (newCapacity < need)         // cold

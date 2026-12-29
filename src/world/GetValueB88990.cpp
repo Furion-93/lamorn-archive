@@ -5,8 +5,9 @@
 // 0x7100885970 maps the kind to. Returns whether the kind is present. Names are guesses.
 #include "types.h"
 
-struct Record {
+union Record {
     u32 mWords[4];
+    u64 mValue;
 };
 
 struct Clock {
@@ -31,8 +32,6 @@ struct RecordTable {
 
 u32 Get(RecordTable* self, u64 kind, u8* out) __asm__("_Z9GetB88990P9ObjB88990mPh");
 
-u32 Get(RecordTable* self, u64 kind, u8* out) __asm__("_Z9GetB88990P9ObjB88990mPh");
-
 // 0x7100B88990
 u32 Get(RecordTable* self, u64 kind, u8* out) {
     u64 present = self->mPresent & (1ull << kind);
@@ -47,7 +46,7 @@ u32 Get(RecordTable* self, u64 kind, u8* out) {
         } else {
             u32 k = (u32)kind - 15;  // cold
             if (k >= 4) {  // cold
-                *(u64*)out = *(u64*)&self->mRecords[self->mIndex[MapKind((u32)kind)]];  // cold
+                *(u64*)out = self->mRecords[self->mIndex[MapKind((u32)kind)]].mValue;  // cold
             } else {
                 const Record* r = &self->mRecords[self->mIndex[15]];  // cold
                 switch (k) {

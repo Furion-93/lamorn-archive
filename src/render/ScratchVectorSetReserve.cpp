@@ -17,30 +17,7 @@ template <typename T>
     if (capacity <= (u32)vec->mCapacity)
         return;
     u64 size = (s64)(s32)capacity * sizeof(T);
-    ScratchArena* arena = vec->mArena;
-    void** block;
-    u64 used = arena->mUsed;
-    T* data;
-    if (arena->mBlockSize < size + 7 + used) {
-        if (arena->mBlockSize < size + 0xF)
-            arena->mBlockSize = size + 0xF;
-        block = (void**)AllocScratch(arena->mBlockSize);
-        if (!block) {
-            data = nullptr;
-            goto copy;
-        }
-        *block = arena->mHead;
-        used = 8;
-        arena->mHead = block;
-    } else {
-        block = arena->mHead;
-    }
-    {
-        u8* ptr = ScratchArena::Place(block, used);
-        arena->SetUsedTo(block, ptr, size);
-        data = (T*)ptr;
-    }
-copy:
+    T* data = (T*)vec->mArena->AllocUnchecked(size);
     if (vec->mCount != 0)
         CopyElements(data, vec->mData, (s64)vec->mCount * sizeof(T));
     vec->mData = data;
@@ -69,36 +46,10 @@ void ReserveScratch12(ScratchVector<Scratch12>* vec, u64 cap);  // 0x7100180600
 // M: early return and the size-0 branch merged with ccmp (known LLVM 19 limit), loop indexed
 // 0x7100180600
 void ReserveScratch12(ScratchVector<Scratch12>* vec, u64 cap) {
-    if (cap <= (u64)(s64)vec->mCapacity)
+    if (cap <= (u64)vec->mCapacity)
         return;
     u64 size = cap * sizeof(Scratch12);
-    Scratch12* data;
-    if (size == 0) {
-        data = nullptr;  // cold
-    } else {
-        // ScratchArena::Alloc with the new-block path cold
-        ScratchArena* arena = vec->mArena;
-        void** block;
-        u64 used = arena->mUsed;
-        if (arena->mBlockSize < size + 7 + used) {
-            if (arena->mBlockSize < size + 0xF)  // cold
-                arena->mBlockSize = size + 0xF;  // cold
-            block = (void**)AllocScratch(arena->mBlockSize);  // cold
-            if (!block) {  // cold
-                data = nullptr;  // cold
-                goto copy;  // cold
-            }
-            *block = arena->mHead;  // cold
-            used = 8;  // cold
-            arena->mHead = block;  // cold
-        } else {
-            block = arena->mHead;
-        }
-        u8* ptr = ScratchArena::Place(block, used);
-        arena->SetUsedTo(block, ptr, size);
-        data = (Scratch12*)ptr;
-    }
-copy:
+    Scratch12* data = size == 0 ? nullptr : (Scratch12*)vec->mArena->AllocUnchecked(size);
     if (vec->mCount != 0)
         CopyElements(data, vec->mData, (s64)vec->mCount * sizeof(Scratch12));
     vec->mData = data;
@@ -110,34 +61,10 @@ void ReserveScratchWords0D27F4(ScratchVector<u64>* vec, u64 cap);  // 0x71000D27
 // m: spill slots differ and the block-size update block comes before the null block.
 // 0x71000D27F4
 void ReserveScratchWords0D27F4(ScratchVector<u64>* vec, u64 cap) {  // hot 100000
-    if (cap <= (u64)(s64)vec->mCapacity)
+    if (cap <= (u64)vec->mCapacity)
         return;
     u64 size = cap * sizeof(u64);
-    u64* data;
-    // ScratchArena::Alloc without the size-0 check, the new-block path cold
-    ScratchArena* arena = vec->mArena;
-    void** block;
-    u64 used = arena->mUsed;
-    if (used + size + 7 > arena->mBlockSize) {
-        if (size + 0xF > arena->mBlockSize)  // warm 10
-            arena->mBlockSize = size + 0xF;  // warm 1
-        block = (void**)AllocScratch(arena->mBlockSize);  // warm 10
-        if (!block) {  // warm 10
-            data = nullptr;  // warm 2
-            goto copy;  // warm 2
-        }
-        *block = arena->mHead;  // warm 10
-        used = 8;  // warm 10
-        arena->mHead = block;  // warm 10
-    } else {
-        block = arena->mHead;
-    }
-    {
-        u8* ptr = ScratchArena::Place(block, used);
-        arena->SetUsedTo(block, ptr, size);
-        data = (u64*)ptr;
-    }
-copy:
+    u64* data = (u64*)vec->mArena->AllocUnchecked(size);
     if (vec->mCount != 0)
         CopyElements(data, vec->mData, vec->mCount * (s32)sizeof(u64));
     vec->mData = data;
@@ -148,7 +75,7 @@ void ReserveScratchWordsDC3000(ScratchVector<u64>* vec, u64 cap);  // 0x7100DC30
 
 // 0x7100DC3000
 [[gnu::cold]] void ReserveScratchWordsDC3000(ScratchVector<u64>* vec, u64 cap) {
-    if (cap <= (u64)(s64)vec->mCapacity)
+    if (cap <= (u64)vec->mCapacity)
         return;
     u64 size = cap * sizeof(u64);
     u64* data;

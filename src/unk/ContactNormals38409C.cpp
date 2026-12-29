@@ -60,12 +60,12 @@ struct WallNormals {
     }
     [[gnu::always_inline]] void Push(const Pod12& v) {
         if (!mSpilled) {
-            if ((u64)(s64)mCount + 1 < 21) {
+            if ((u64)mCount + 1 < 21) {
                 mInline[mInlineCount++] = v;
                 mCount++;
                 return;
             }
-            Spill((u64)(s64)mCount + 1);
+            Spill((u64)mCount + 1);
         }
         if (mSpilled) {
             PushPod12<GrowNormals>(&mHeap, &v);
@@ -94,7 +94,7 @@ bool FindSteepestContact(void* unused, const EntityBody* body, const phys::CastH
 bool FindSteepestContact(void* unused, const EntityBody* body, const phys::CastHits* hits, phys::Vec3* normal,
                          phys::Vec3* point, u32* entity, bool* isCorner) {
     WallNormals walls;
-    walls.Reserve((u64)(s64)hits->mContacts.mCount);
+    walls.Reserve((u64)hits->mContacts.mCount);
     s32 count = hits->mContacts.mCount;
     f32 lowest = -1.0f;
     bool any = false;

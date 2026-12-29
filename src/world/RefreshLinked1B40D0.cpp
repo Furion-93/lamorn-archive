@@ -11,6 +11,7 @@
 #include "game/EntityWorld.h"
 #include "memory/Alloc.h"
 #include "util/CString.h"
+#include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 #include "util/NameHash.h"
 
@@ -66,7 +67,7 @@ struct HandleSet {
             ToHeap(mCount + 1);
         if (mOnHeap) {
             if (mHeap.mSize >= mHeap.mCap)
-                Grow(&mHeap, mHeap.mCap == 0 ? 4 : mHeap.mCap * 2);
+                Grow(&mHeap, DoubledCapacity(mHeap.mCap));
             mHeap.mData[mHeap.mSize++] = h;
             mItems = mHeap.mData;
         } else {

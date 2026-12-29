@@ -2,6 +2,7 @@
 // The electric effect (effect/ParticleSystem.h): bolts along curves, with child effects at their ends and points.
 // Names are guesses.
 #include "effect/ParticleRenderState.h"
+#include "util/DoubledCapacity.h"
 
 struct BoltPoint {
     struct Place {
@@ -154,7 +155,7 @@ struct BoltIndices {
             s32 at = mHeap.mCount;
             if (at >= mHeap.mCapacity) {
                 s32 capacity = mHeap.mCapacity;
-                ReserveBoltIndices(&mHeap, capacity == 0 ? 4 : capacity * 2);
+                ReserveBoltIndices(&mHeap, DoubledCapacity(capacity));
                 at = mHeap.mCount;
             }
             mHeap.mCount = at + 1;

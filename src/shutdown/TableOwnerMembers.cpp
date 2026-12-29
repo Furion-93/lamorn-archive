@@ -17,11 +17,18 @@ struct TableUnkF0Item {
 void DestroyTableOwnerUnk00Member(void* member) __asm__("Fn_710064C364");          // 0x710064C364
 void DestroyTableOwnerUnkA8Items(u8* begin, u8* end) __asm__("Fn_710088C000");     // 0x710088C000, 0x50 byte items
 
+struct TableOwnerUnk00View {
+    u8 _00[0x18];
+    TableGItem mItem;  // 0x18
+    u8 mUnk38[0x28];   // 0x38
+};
+SIZE_ASSERT(TableOwnerUnk00View, 0x60);
+
 // 0x710064C31C
 TableOwnerUnk00::~TableOwnerUnk00() {  // hot 1
-    u8* self = reinterpret_cast<u8*>(this);
-    DestroyTableOwnerUnk00Member(self + 0x38);
-    TableGItem* item = reinterpret_cast<TableGItem*>(self + 0x18);
+    auto* self = reinterpret_cast<TableOwnerUnk00View*>(this);
+    DestroyTableOwnerUnk00Member(self->mUnk38);
+    TableGItem* item = &self->mItem;
     void* buffer = item->mBuffer;
     if (item->mPtr == buffer)
         item->mPtr = item;

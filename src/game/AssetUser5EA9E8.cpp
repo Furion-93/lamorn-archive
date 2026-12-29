@@ -36,7 +36,8 @@ struct Desc {
     Id16 mId;         // 0x0C
     Id16 mAssetId;    // 0x1C
     u8 mUnk2C[12];    // 0x2C
-    u8 mBlock[0x3C];  // 0x38
+    u8 mTransform[0x30];  // 0x38
+    f32 mCorner[3];   // 0x68
     f32 mOffset;      // 0x74
     u32 mUnk78;       // 0x78
     f32 mUnk7C;       // 0x7C
@@ -159,9 +160,9 @@ void InitAssetUser(AssetUser* self, Owner* owner, u32 kind, Desc* desc, Resource
     __builtin_memcpy(self->mUnk150, desc->mUnk2C, 12);
     self->mUnk15C = desc->mUnk78;
     self->mUnk160 = desc->mUnk7C;
-    CopyBytes(self->mBlock, desc->mBlock, 0x3C);
-    CopyBytes(&self->mTransform, desc->mBlock, 0x30);
-    const f32* corner = (const f32*)(desc->mBlock + 0x30);
+    CopyBytes(self->mBlock, desc->mTransform, 0x3C);
+    CopyBytes(&self->mTransform, desc->mTransform, 0x30);
+    const f32* corner = desc->mCorner;
     self->mCorner.v[0] = desc->mOffset + corner[0];
     self->mCorner.v[1] = desc->mOffset + corner[1];
     self->mCorner.v[2] = desc->mOffset + corner[2];

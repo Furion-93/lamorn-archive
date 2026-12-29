@@ -2,6 +2,7 @@
 // Events that a script fires with a value: DoEventDE_PayloadRealVar (0x71007C6524), DoEventDE_PayloadBoolVar
 // (0x7100F2C7B4) and DoEventDE_PayloadIntVar (0x7100F2C7A8). The event names the connections it is for and the variable
 // whose value goes along; the script's variables are floats. Names are guesses.
+#include "math/FloatBits.h"
 #include "ui/FilteredConnections.h"
 
 struct ScriptEvent {
@@ -17,6 +18,9 @@ struct ScriptEvent {
 struct OptionalU32 {
     u32 value;
     u8 has;
+
+    // the value when it is that of a number
+    [[gnu::always_inline, gnu::nodebug]] f32 AsFloat() const { return FloatFromBits(value); }
 };
 struct EnumMapTable;
 OptionalU32 FindEnumValue(const EnumMapTable* t, u32 value);  // 0x71002788CC

@@ -11,6 +11,7 @@
 #include "memory/Alloc.h"
 #include "util/Atomic.h"
 #include "util/BaseVtable.h"
+#include "util/DoubledCapacity.h"
 #include "util/HeapArray.h"
 #include "util/OwnedObject.h"
 #include "util/RefCounted.h"
@@ -123,7 +124,7 @@ OwnedList MakeList(void*, const SharedSource* source) {  // hot 100000
                 continue;
             s32 count = items->mCount;
             if (count >= items->mCapacity) {
-                ReserveMaybeOwned(items, items->mCapacity == 0 ? 4 : items->mCapacity * 2);  // cold
+                ReserveMaybeOwned(items, DoubledCapacity(items->mCapacity));  // cold
                 count = items->mCount;  // cold
             }
             MaybeOwned* slot = &items->mData[count];

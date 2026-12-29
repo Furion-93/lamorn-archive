@@ -23,6 +23,7 @@ std::string RoundOf(uint32_t state);      // in Randomizer.cpp: what it knows ab
 void SetRoundOf(uint32_t state, const std::string& bytes);
 
 int Keep(uint8_t* saves, uint32_t entry);  // copies the slot of this entry, both saves, to the first empty one: its number, 1-10, 0: there is none
+bool HasRoom();  // there is an empty slot for a copy; false also while no save has been read yet
 int Slot();  // the one she plays in, 0-9; -1: none yet. A new game has none before its first save: until then the one before it
 int Seen();  // goes up with each save and each load: Slot() is then the one of the running game
 

@@ -290,6 +290,12 @@ def main():
         age_wrapped(obj_root)
     jobs = [(clang, flags, a.target, mode, p, rel, os.path.join(obj_root, rel[len('src/'):] + '.o')) for p, rel in srcs]
 
+    if a.obj and not (a.only or a.failed or a.files):
+        os.makedirs(obj_root, exist_ok=True)
+        with open(os.path.join(obj_root, 'checked.txt.new'), 'w') as f:     # from when on a change is not in the objects (x86link.py)
+            f.write('')
+        os.utime(f.name, (t0, t0))
+
     failed = {}
     kinds = collections.Counter()
     kind_files = collections.defaultdict(set)
@@ -309,6 +315,8 @@ def main():
             if n % 1000 == 0:
                 print(f'  {n}/{len(srcs)} files, {len(failed)} failing ({time.time() - t1:.0f} s)', flush=True)
 
+    if a.obj and not (a.only or a.failed or a.files):
+        os.replace(os.path.join(obj_root, 'checked.txt.new'), os.path.join(obj_root, 'checked.txt'))
     ok = len(srcs) - len(failed)
     lines = [f'x86check {a.target} ({triple}), {"objects -O2" if a.obj else "compile -O1" if a.compile else "syntax only"}',
              f'{ok} of {len(srcs)} files compile ({100.0 * ok / max(1, len(srcs)):.1f}%), {len(failed)} fail', '',

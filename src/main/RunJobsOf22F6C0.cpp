@@ -34,7 +34,7 @@ u32 RunJobsOf(JobTarget* target) {
         return 1;
     }
     u32 ran = 0;
-    while (LoadAcquire(&target->mBusy) & 1) {
+    while (LoadFlag(&target->mBusy)) {
         UpdateJob job;
         LockUpdateJobs();
         UpdateJobSystem* system = gUpdateJobs;

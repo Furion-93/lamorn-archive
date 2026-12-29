@@ -9,17 +9,13 @@
 #include "game/EntityWorld.h"
 #include "math/Types.h"
 #include "util/FastMath.h"
+#include "util/OptionalOf.h"
 #include "util/SharedPtr.h"
 #include "util/VirtualSlots.h"
 
 // the CRC32 (without the final inversion) of the game's own names
 static constexpr u32 kForwardLocomotion = 0xFFE6A739;      // NavigateToTarget_ForwardLocomotion
 static constexpr u32 kDirectionalLocomotion = 0x73E60A23;  // NavigateToTarget_DirectionalLocomotion
-
-struct OptF32 {
-    f32 mValue;
-    bool mHas;
-};
 
 struct Self;
 
@@ -94,7 +90,7 @@ u8* FindEntry(u8* table, u32 key, u32 searchChildren) __asm__("Fn_71001D85AC");
 void StartSteps(u8* steps, EntityWorld* world, OwnerData* data, u8* entry) __asm__("Fn_7100019A44");
 u32 StepOf(u8* steps, EntityWorld* world, f32 speed) __asm__("Fn_71001ED3FC");
 
-OptF32 PathSpeed(Self* self, EntityWorld* world, const Vec3* from, const Vec3* to,
+OptionalOf<f32> PathSpeed(Self* self, EntityWorld* world, const Vec3* from, const Vec3* to,
                         u32 mode) __asm__("fn_71002C01C0");
 
 static inline Accel* AccelOf(Helper* h) {
@@ -103,9 +99,9 @@ static inline Accel* AccelOf(Helper* h) {
 }
 
 // 0x71002C01C0
-OptF32 PathSpeed(Self* self, EntityWorld* world, const Vec3* from, const Vec3* to, u32 mode) {
+OptionalOf<f32> PathSpeed(Self* self, EntityWorld* world, const Vec3* from, const Vec3* to, u32 mode) {
     TSharedPtr<Behavior> b = PickBehavior(self, world, 0, mode, from->x, from->y, from->z, to->x, to->y, to->z);
-    OptF32 ret;
+    OptionalOf<f32> ret;
     Behavior* beh = b.mPtr;
     if (!beh) {
         ret.mValue = 0.0f;

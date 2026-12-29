@@ -29,7 +29,7 @@ struct U32Vector {
     }
 
     [[gnu::always_inline]] void Reserve(u32 capacity) {
-        if ((u64)(s64)mCapacity >= (u64)capacity)
+        if ((u64)mCapacity >= (u64)capacity)
             return;
         u64 bytes = (u64)capacity * sizeof(u32);
         u32* data;

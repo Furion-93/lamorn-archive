@@ -32,7 +32,7 @@ void MoveRingItems(RefItemRing* ring, u64 index, RefItemRing* endRing, u64 endIn
     KeyedRef* data = ring->mData;
     u64 i = ring->mStart + index;
     u64 wrapped;
-    bool below = __builtin_sub_overflow(i, (u64)(s64)ring->mCapacity, &wrapped);
+    bool below = __builtin_sub_overflow(i, (u64)ring->mCapacity, &wrapped);
     KeyedRef* src = &data[below ? i : wrapped];
     out->mKey = src->mKey;
     out->mRef = src->mRef;

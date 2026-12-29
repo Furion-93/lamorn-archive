@@ -3,6 +3,7 @@
 #include "audio/AudioVec.h"
 #include "math/CurveValue.h"
 #include "math/Functions.h"
+#include "math/Placement.h"
 #include "math/Transform.h"
 #include "math/Vectors.h"
 
@@ -13,13 +14,9 @@ struct ObjB53010;
 KindedPart* FindLinkedPart(EntityWorld* world, const ParamSet* params)
     __asm__("_Z20FindLinkedPart2DBCD0P11ObjectTablePK8ParamSet");  // 0x71002DBCD0
 
-struct Pose {
-    u8 _00[0x3C];
-    AudioVec3 mPos;  // 0x3C
-};
 struct PathPart {
     u8 _00[0x38];
-    Pose* mPose;  // 0x38
+    Placement* mPose;  // 0x38
 };
 
 struct ProgressProps {

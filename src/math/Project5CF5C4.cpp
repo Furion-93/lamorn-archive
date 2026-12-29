@@ -1,10 +1,11 @@
 // Projection of a vector onto another (zero when the other has zero length). Names are guesses.
+#include "math/FloatBits.h"
 #include "math/Functions.h"
 #include "math/VectorMath.h"
 
 // exact zero test on the bits (both signs)
 static inline bool IsZero(f32 v) {
-    u32 bits = __builtin_bit_cast(u32, v);
+    u32 bits = FloatBits(v);
     return (bits & 0x7F800000) == 0 && (bits & 0x7FFFFF) == 0;
 }
 

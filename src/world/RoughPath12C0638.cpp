@@ -13,6 +13,7 @@
 #include "math/Vectors.h"
 #include "memory/Alloc.h"
 #include "physics/Raycast.h"
+#include "util/DoubledCapacity.h"
 #include "util/Random.h"
 #include "world/Navigator.h"
 
@@ -210,7 +211,7 @@ bool MakeRoughPath(PathMover* self, EntityWorld* world, NavPath* path, Curve* ou
                         }
                     }
                     if (list.mCount >= list.mCapacity)
-                        Reserve(&list, list.mCapacity == 0 ? 4 : list.mCapacity * 2);
+                        Reserve(&list, DoubledCapacity(list.mCapacity));
                     list.mData[list.mCount++] = pos;
                     previous = list.mData[list.mCount - 1];
                     rest = usable - travelled;

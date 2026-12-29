@@ -58,7 +58,7 @@ struct ComponentTable : GuidHandleMap {
         Range range = {mEnd, mEnd};
         if (link.mTarget == kNoTarget && !link.mKey.IsEmpty()) {
             u64 lo = link.mKey.lo, hi = link.mKey.hi;
-            u64 bucket = (u64)(s64)(s32)lo % (u64)((s64)mBucketCount - 1);
+            u64 bucket = (u64)(s32)lo % (u64)((s64)mBucketCount - 1);
             GuidHandleNode* node = mBuckets[bucket];
             GuidHandleNode* bucketEnd = mBuckets[bucket + 1];
             for (; node != bucketEnd; node = node->mNext) {

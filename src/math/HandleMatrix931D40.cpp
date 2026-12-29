@@ -22,9 +22,9 @@ Matrix34 GetJointMatrix(const AnimatedCharacter* self, u32 joint)
 Matrix34 GetJointMatrix(const AnimatedCharacter* self, u32 joint) {
     Matrix34 result;
     const void* src = &kIdentityMatrix;
-    if (joint != kNoJoint && (joint & 0xE00000) == PoseValue::kMatrix << 21) {
+    if (joint != kNoJoint && PoseValue::IsOfKind(joint, PoseValue::kMatrix)) {
         const auto* pose = AtOffset<const AnimatedCharacter::Pose>(self, self->mPose);
-        src = &((const MatrixBlock* const*)pose->mUnk48)[joint & 0x3F]->mSlots[(joint >> 6) & 0x3FF];
+        src = &((const MatrixBlock* const*)pose->mUnk48)[PoseValue::BlockOf(joint)]->mSlots[PoseValue::IndexOf(joint)];
     }
     memcpy(&result, src, sizeof(Matrix34));
     return result;

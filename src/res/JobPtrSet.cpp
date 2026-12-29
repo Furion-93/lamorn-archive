@@ -1,6 +1,7 @@
 // JobPtrSet::Reserve (see res/TaskGroup.h).
 #include "memory/Alloc.h"
 #include "res/TaskGroup.h"
+#include "util/DoubledCapacity.h"
 
 // 0x7100AC59D8
 void JobPtrSet::Reserve(size_t n) {
@@ -43,7 +44,7 @@ void JobPtrSet::ReserveInline(size_t n) {
 // 0x7100BAE2DC
 [[gnu::cold]] void JobPtrSet::HashSet::Insert(void* const& value) {  // hot
     if (mCount >= mCapacity)  // cold
-        Reserve(mCapacity == 0 ? 4 : mCapacity * 2);  // cold
+        Reserve(DoubledCapacity(mCapacity));  // cold
     void** slot = &static_cast<void**>(mBegin)[mCount++];
     *slot = value;
 }
@@ -51,7 +52,7 @@ void JobPtrSet::ReserveInline(size_t n) {
 // 0x7100BAE278
 [[gnu::cold]] void JobPtrSet::HashSet::InsertFrom(void* const& value) {  // hot
     if (mCount >= mCapacity)  // cold
-        Reserve(mCapacity == 0 ? 4 : mCapacity * 2);  // cold
+        Reserve(DoubledCapacity(mCapacity));  // cold
     void** slot = &static_cast<void**>(mBegin)[mCount++];
     *slot = value;
 }

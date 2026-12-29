@@ -45,6 +45,7 @@ struct NodePool {
     }
 
     // grows the buffer to size bytes
+    // (The goto stays: without it the code is not the original's.)
     void Grow(u64 size) {
         u64 base;
         if (!mBuffer.mOnHeap) {
@@ -54,7 +55,7 @@ struct NodePool {
             }
             goto resize;
         } else {
-            u64 cap = (u64)(s64)mBuffer.mHeap.mCapacity;  // cold
+            u64 cap = (u64)mBuffer.mHeap.mCapacity;  // cold
             if (size <= cap)  // cold
                 goto resize;  // cold
             base = cap * 2;  // cold

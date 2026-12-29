@@ -255,7 +255,7 @@ void SpawnComponent::Init(EntityWorld* world) {
         HeapArray<BoundCallback>* v = &mCallbacks;
         u64 need = (s64)v->mCount + 1;
         s32 cap = v->mCapacity;
-        if (need > (u64)(s64)cap) {
+        if (need > (u64)cap) {
             u32 grown = (u32)cap << 1;
             grown = grown > 1 ? grown : 1;
             s64 n = (s32)grown;

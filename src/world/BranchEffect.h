@@ -8,6 +8,7 @@
 // All names are guesses.
 #include "effect/ValuePlace.h"
 #include "math/Vectors.h"
+#include "util/OptionalOf.h"
 #include "util/Random.h"
 #include "util/VirtualSlots.h"
 
@@ -145,31 +146,23 @@ OFFSET_ASSERT(BranchEffect, mParams, 0x1A0);
 OFFSET_ASSERT(BranchEffect, mWeights, 0x530);
 OFFSET_ASSERT(BranchEffect, mLevels, 0x548);
 
-struct OptionalQuat {
-    vec::Quat mValue;
-    bool mHas;  // 0x10
-};
-// the angle that SpreadBranch has chosen, so that several paths can share it
-struct OptionalAngle {
-    f32 mDegrees;
-    bool mHas;  // 0x04
-};
-
 static inline f32 RandomRange(u32* seed, f32 lo, f32 hi) {
     return RandomUnit(NextRandom(seed)) * (hi - lo) + lo;
 }
 
 // `bend0` and `bend1` are the tangents at the ends, 0 for a straight line
 void FillPath(BranchEffect* self, EffectContext* ctx, const AudioVec3* from, const AudioVec3* to,
-              const AudioVec3* bend0, const AudioVec3* bend1, FloatSpan* jitter, PointArray* out, OptionalQuat* rot)
+              const AudioVec3* bend0, const AudioVec3* bend1, FloatSpan* jitter, PointArray* out,
+              OptionalOf<vec::Quat>* rot)
     __asm__("_Z14FillPath319B90P10Self319B90P11Props319B90PK9AudioVec3S5_S5_S5_P12Jitter319B90P12Points319B90"
             "P13OptQuat319B90");  // 0x7100319B90
 // With `width` the points are up to that far away, else as the modifiers say. The two arrays for random numbers may be
 // null.
 void FillBranch(BranchEffect* self, EffectContext* ctx, const AudioVec3* from, const AudioVec3* to,
                 const AudioVec3* bend0, const AudioVec3* bend1, PointArray* out, f32* alongJitter, f32* sideJitter,
-                f32* modifierValues, OptionalAngle* angle, f32 width) __asm__("fn_71003191CC");  // 0x71003191CC
+                f32* modifierValues, OptionalOf<f32>* angle, f32 width) __asm__("fn_71003191CC");  // 0x71003191CC
+// `angle` is the one that SpreadBranch has chosen, in degrees, so that several paths can share it.
 void SpreadBranch(BranchEffect* self, EffectContext* ctx, PointArray* out, FloatSpan* weights, FloatSpan* jitter,
-                  OptionalAngle* angle) __asm__("fn_710031AF2C");  // 0x710031AF2C
+                  OptionalOf<f32>* angle) __asm__("fn_710031AF2C");  // 0x710031AF2C
 void GrowBranches(BranchEffect* self, EffectContext* ctx, f32 width, f32 widthFactor, s32 maxDepth, s32 depth,
                   PointArray* path, f32 scale) __asm__("fn_710031D24C");  // 0x710031D24C

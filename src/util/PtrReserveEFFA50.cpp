@@ -13,7 +13,7 @@ struct PtrArray {
 
 // 0x7100EFFA50
 [[gnu::cold]] void PtrArray::Reserve(u64 count) {  // hot
-    if ((u64)(s64)mCapacity >= count)
+    if ((u64)mCapacity >= count)
         return;  // hot
     u64* data = (u64*)AllocGameMemory(count * 8, kZeroed, 0xF, nullptr);  // warm 10
     u64* src = mData;  // warm 10

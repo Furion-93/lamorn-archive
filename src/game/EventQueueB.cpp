@@ -70,7 +70,7 @@ void DestroyQueueBItems(QueueBIter first, QueueBIter last) {
 
 // 0x7100DC697C
 [[gnu::noinline]] QueueB::~QueueB() {
-    DestroyQueueBItems(QueueBIter{this, 0}, QueueBIter{this, (u64)(s64)mCount});
+    DestroyQueueBItems(QueueBIter{this, 0}, QueueBIter{this, (u64)mCount});
     mCount = 0;
     mHead = 0;
     mTail = 0;

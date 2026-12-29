@@ -4,6 +4,7 @@
 #include "math/CMath.h"
 #include "math/Constants.h"
 #include "math/Functions.h"
+#include "math/LoadVec.h"
 #include "math/MinMax.h"
 #include "math/Near.h"
 #include "math/RowSum.h"
@@ -25,7 +26,7 @@ Vec3 TransformPoint(const Matrix34& m, const Vec3& v) {
     float32x4_t c2 = vzip1q_f32(t1, t3);
     float32x4_t c3 = vzip2q_f32(t1, t3);
     float32x2_t xy = vld1_f32(&v.x);
-    float32x2_t z = vcreate_f32(*(const u32*)&v.z);
+    float32x2_t z = LoadOne(v.z);
     float32x4_t r = vmulq_lane_f32(c0, xy, 0);
     r = vfmaq_lane_f32(r, c1, xy, 1);
     r = vfmaq_lane_f32(r, c2, z, 0);
@@ -105,8 +106,7 @@ struct Aabb {
 Aabb TransformAabb(const Aabb& box, const Matrix34& m) __asm__("_Z13TransformAabbRK4AabbRK5Mtx34");  // 0x7100049018
 
 static inline float32x4_t LoadPoint4(const Vec3& v) {
-    u64 z = (u64)__builtin_bit_cast(u32, v.z) | 0x3F80000000000000ull;
-    return vcombine_f32(vld1_f32(&v.x), vcreate_f32(z));
+    return LoadXyz1(&v.x);
 }
 
 // Status M: operands of commutative multiplies swapped and the sums scheduled differently.

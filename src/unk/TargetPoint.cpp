@@ -1,11 +1,6 @@
 // An object that tracks a target point against a reference position. Names are guesses.
+#include "math/Abs.h"
 #include "math/Types.h"
-
-namespace {
-
-inline f32 Abs(f32 v) { return __builtin_fabsf(v); }
-
-}  // namespace
 
 struct TargetPointOwner {
     u8 unk000[0x218];

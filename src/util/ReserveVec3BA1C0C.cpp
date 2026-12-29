@@ -24,7 +24,7 @@ void ReserveVec3(Vec3Array* vec, u64 cap) __asm__("_Z17ReserveVec3BA1C0CP15Vec3A
 // cold part (no marker moved it)
 // 0x7100BA1C0C
 void ReserveVec3(Vec3Array* vec, u64 cap) {  // hot
-    if (cap <= (u64)(s64)vec->mCapacity)
+    if (cap <= (u64)vec->mCapacity)
         return;
     Elem12* data = vec->Allocate(cap);
     Elem12* old = vec->mData;

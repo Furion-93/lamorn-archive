@@ -12,12 +12,22 @@ extern "C" void* AllocTagged(size_t size, int flags, int unk, size_t align, cons
     __asm__("_Z11AllocTaggedmiimPKcPKv");
 
 // what a stream can be asked for by a key of 128 bits
+struct SharedTracks {
+    struct List {
+        u8 _00[8];
+        u8** mTracks;  // 0x08
+    };
+
+    u8 _00[0xB0];
+    List* mList;  // 0xB0
+};
+
 struct StreamContext {
     u8 _00[8];
     u64 mKey[2];           // 0x08
     u8 _18[8];
     StreamContext* mNext;  // 0x20
-    u8* mData;             // 0x28
+    SharedTracks* mData;   // 0x28
 };
 
 // a stream over a part of a file that is shared: CInputStream with an owner of the memory and what comes with it
@@ -182,8 +192,8 @@ template <class T>
 [[gnu::always_inline]] inline u8* FindShared(const SharedStream* stream, u32 index) {
     for (StreamContext* context = stream->mContext; context; context = context->mNext) {
         if (context->mKey[0] == kSharedKey0 && context->mKey[1] == kSharedKey1) {
-            u8* list = *(u8**)(context->mData + 0xB0);
-            return list ? (*(u8***)(list + 8))[index] + 4 : nullptr;
+            SharedTracks::List* list = context->mData->mList;
+            return list ? list->mTracks[index] + 4 : nullptr;
         }
     }
     return nullptr;

@@ -4,6 +4,7 @@
 // description says in which order: as they are, sorted along the view, or by a list of the effect. The layout of the
 // vertices is made once. Names are guesses, except for NParticleSceneNode::SSortedParticleListItem.
 #include "effect/ParticleRenderState.h"
+#include "math/FloatBits.h"
 #include "math/MinMax.h"
 #include "memory/Alloc.h"
 #include "render/GpuArena.h"
@@ -140,7 +141,7 @@ namespace {
 #define INLINE [[gnu::always_inline]] inline
 
 INLINE u16 ToHalf(f32 value) {
-    u32 bits = __builtin_bit_cast(u32, value);
+    u32 bits = FloatBits(value);
     u32 exponent = (bits >> 23) & 0xFF;
     if (exponent == 0xFF)
         return 0x7C00;

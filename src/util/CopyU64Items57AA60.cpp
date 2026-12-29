@@ -1,6 +1,7 @@
 // Copies the u64 items of an array into a vector (cleared first; reserved to the source count, grown
 // by doubling while appending). Names are guesses.
 #include "memory/Alloc.h"
+#include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 
@@ -50,7 +51,7 @@ void CopyU64Items(const U64Source* src, HeapArray<u64>* out) {  // hot
         s32 cap = out->mCapacity;
         u64 v = *it;
         if (count >= cap) {
-            ReserveU64s(out, cap != 0 ? cap * 2 : 4);  // cold
+            ReserveU64s(out, DoubledCapacity(cap));  // cold
             count = out->mCount;  // cold
         }
         out->mCount = count + 1;

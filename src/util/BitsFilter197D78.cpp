@@ -2,6 +2,7 @@
 // the table entries the filter's ids map to; optionally inverted and limited to the table's valid
 // bits. Names are guesses.
 #include "types.h"
+#include "util/Bits.h"
 #include "util/Opaque.h"
 
 struct Bits256 {
@@ -46,7 +47,7 @@ struct BitsFilter {
     if (flags & BitsFilter::kBitsAreIds) {
         if (mCount != 0 && mEntries) {
             for (u64 i = 1; i != 0xFF; i++) {
-                if ((bits->mWords[i >> 5] >> (i & 31)) & 1) {
+                if (TestBit(bits->mWords, i)) {
                     u8 idx = mIndex[i];  // warm 300
                     if (idx != 0xFF) {  // warm 300
                         const BitsEntry* e = &mEntries[idx];  // warm 300

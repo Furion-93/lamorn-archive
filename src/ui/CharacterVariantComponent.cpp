@@ -12,6 +12,7 @@
 #include "ui/RendererEntity.h"
 #include "util/Atomic.h"
 #include "util/Bytes.h"
+#include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 #include "util/StaticGuard.h"
 
@@ -185,14 +186,14 @@ void ReserveIndices(ModelIndices* indices, u64 capacity) __asm__(
     if ((u32)capacity < (u32)count + 1) {
         u32 more = (u32)(count >> 2) > 4 ? count >> 2 : 4;
         u64 wanted = (s64)capacity + (s32)more;
-        if (wanted > (u64)(s64)capacity) {
+        if (wanted > (u64)capacity) {
             SetIndexCapacity(indices, wanted);
             count = indices->mCount;
             capacity = indices->mCapacity;
         }
     }
     if (count >= capacity) {
-        ReserveIndices(indices, capacity == 0 ? 4 : capacity * 2);  // cold
+        ReserveIndices(indices, DoubledCapacity(capacity));  // cold
         count = indices->mCount;                                    // cold
     }
     indices->mCount = count + 1;
@@ -222,7 +223,7 @@ bool CharacterAsset::Variant::CollectModels(const CharacterAsset* asset, ModelIn
 
 // 0x7100219158
 void NeededModels::Reserve(u64 capacity) {  // hot 1000000
-    if (capacity <= (u64)(s64)mCapacity)
+    if (capacity <= (u64)mCapacity)
         return;
     NeededModel* data = (NeededModel*)AllocGameMemoryWide(capacity * sizeof(NeededModel), kZeroed, 8, nullptr);
     NeededModel* old = mData;
@@ -242,7 +243,7 @@ void NeededModels::Reserve(u64 capacity) {  // hot 1000000
     u32 kind = model.mKind;
     AssetGuid guid = model.mModel;
     if (models->mCount >= models->mCapacity)
-        models->Reserve(models->mCapacity == 0 ? 4 : models->mCapacity * 2);
+        models->Reserve(DoubledCapacity(models->mCapacity));
     NeededModel* added = &models->mData[models->mCount++];
     added->mRequest.mKind = kind;
     added->mRequest.mAsset = guid;
@@ -254,7 +255,7 @@ void NeededModels::Reserve(u64 capacity) {  // hot 1000000
 
 // 0x71007DDE40
 [[gnu::noinline]] void AssetRequests::Reserve(u64 capacity) {
-    if (capacity > (u64)(s64)mCapacity)
+    if (capacity > (u64)mCapacity)
         SetCapacity(capacity);
 }
 
@@ -266,7 +267,7 @@ bool CharacterRenderer::GetModelRequests(const OptionalAssetGuid& sceneKey, Asse
         u32 count = asset->mNumModels;
         const CharacterAsset::Model* model = asset->mModels;
         AssetGuid key = sceneKey.mHasValue ? sceneKey.mGuid : asset->mSceneKey;
-        if ((u64)(s64)requests->mCapacity < count)
+        if ((u64)requests->mCapacity < count)
             requests->SetCapacity(count);
 #pragma nounroll
         for (const CharacterAsset::Model* end = model + count; model != end; model++) {
@@ -275,7 +276,7 @@ bool CharacterRenderer::GetModelRequests(const OptionalAssetGuid& sceneKey, Asse
             u32 kind = model->mKind;
             AssetGuid guid = model->mModel;
             if (requests->mCount >= requests->mCapacity)
-                requests->Reserve(requests->mCapacity == 0 ? 4 : requests->mCapacity * 2);
+                requests->Reserve(DoubledCapacity(requests->mCapacity));
             AssetRequest* added = &requests->mData[requests->mCount++];
             added->mKind = kind;
             added->mUnk28 = 0;
@@ -501,7 +502,7 @@ bool CharacterRenderer::GetModelRequests(const OptionalAssetGuid& sceneKey, Asse
                 if (handle != kNullHandle) {
                     s32 index = FindVariantIndex(asset, FindVariantInline(ctx));
                     if (index != -1) {
-                        PoseValue value = __builtin_bit_cast(PoseValue, handle);
+                        PoseValue value = PoseValue::FromNumber(handle);
                         u8* block = character->GetPose()->GetBlocks(value.mKind)[value.mBlock];
                         *(s32*)(block + value.mIndex * 4 + 4) = index;
                         if (index >= 0 && index < renderer->mCharacter->mAsset->mNumVariants)
@@ -571,7 +572,7 @@ void CCharacterVariantComponent::OnLinksResolved(StateContext* ctx) {
                     continue;
                 AssetRef asset = gAssetLoader->Load(*it);
                 if (mAssets.mCount >= mAssets.mCapacity) {
-                    s32 capacity = mAssets.mCapacity == 0 ? 4 : mAssets.mCapacity * 2;
+                    s32 capacity = DoubledCapacity(mAssets.mCapacity);
                     if ((u32)mAssets.mCapacity < (u32)capacity)
                         SetCapacity(&mAssets, capacity);
                 }

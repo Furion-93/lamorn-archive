@@ -64,6 +64,8 @@ void mp4x_give_prologue(u8*) {}
 bool mp4x_bossrush_on() { return false; }
 GAME void mp4x_bossrush_loaded(bool, const u8*) {}
 GAME void mp4x_bossrush_beaten(u8*) {}
+static bool sRoom = false;
+namespace port::slots { bool HasRoom() { return sRoom; } }
 static int sLeft = 0;
 void mp4x_bossrush_left() { sLeft++; }
 static bool sGuest = false;
@@ -240,11 +242,33 @@ int main() {
         mp4x_story_goes_on(table.bytes);
         CHECK(mp4x_story_finished(table.bytes) == 1 && *VariableIn(table.bytes, kMark, kEverywhere) == (was | kFinished));
         gFinished = true;
-        CHECK(told(kCamp, kStageVariable) == kStageBefore && told(kGarden, kStageVariable) == kStageEnd);
         for (const Guid& key : kKeys) *VariableIn(table.bytes, key, kEverywhere) = 1;
-        stand(kGarden, 5), frame();
-        CHECK(*stage == kStageBefore);  // and Duke does not ask again
-        gFinished = false;
+        sRoom = false, stand(kGarden, 5), frame();
+        CHECK(*stage == kStageBefore && told(kCamp, kStageVariable) == kStageBefore && told(kGarden, kStageVariable) == kStageEnd);  // no empty slot: Duke does not ask again
+        mp4x_story_changes(world, kPassage.bytes);
+        CHECK(gFinished && mp4x_story_ended() && mp4x_story_finished(table.bytes) == 1);
+        sRoom = true, frame();
+        CHECK(*stage == kStageEnd && told(kCamp, kStageVariable) == kStageEnd && told(kGarden, kStageVariable) == kStageEnd);  // else he does
+        CHECK(gToldAgain == -1);  // that is said in the camp
+        stand(kCamp, 5), frame();
+        CHECK(gToldAgain == 1);
+        sRoom = false, frame();
+        CHECK(gToldAgain == 0);
+        sRoom = true, frame();
+        // the tower is as before the finale, and nothing else changes
+        int* const step = VariableIn(table.bytes, kFinaleSteps[2], kTower);
+        const Guid none = "00112233445566778899aabbccddeeff";
+        mp4x_story_enter(table.bytes, kFinale[8].bytes, none.bytes, 7), mp4x_story_enter(table.bytes, kGarden.bytes, none.bytes, 7);
+        *step = 4;
+        FreshTower(table.bytes);
+        CHECK(!*VariableIn(table.bytes, kFinaleSteps[2], kTower) && !VariableIn(table.bytes, none, kFinale[8]) && *VariableIn(table.bytes, none, kGarden) == 7);
+        // once she goes in it is a game from before the end, which can come again
+        mp4x_story_changes(world, kGarden.bytes);
+        CHECK(gFinished);
+        mp4x_story_changes(world, kPassage.bytes);
+        CHECK(!gFinished && !mp4x_story_ended() && mp4x_story_finished(table.bytes) == 0 && *VariableIn(table.bytes, kMark, kEverywhere) == was);
+        CHECK(told(kCamp, kStageVariable) == kStageEnd && mp4x_story_finish(table.bytes));
+        *VariableIn(table.bytes, kMark, kEverywhere) = was | kFinished;
         Table empty;
         mp4x_story_rescue(empty.bytes);
         CHECK(mp4x_story_finished(empty.bytes) == 1 && Keys(empty.bytes) == 5 && empty.Value(kFruit, kEverywhere) == 1 && At<int>(empty.bytes, 0) > 300);

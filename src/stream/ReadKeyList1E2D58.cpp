@@ -5,6 +5,7 @@
 #include "game/InputStream.h"
 #include "shapes/ArenaNew.h"
 #include "util/AtOffset.h"
+#include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 
 // a CurveKey that is copied in words, as the original does
@@ -97,7 +98,7 @@ void ReadCurve(CurveInArena* curve, CInputStream* in, ShapeArena* arena) {
         CurveKeyWords key;
         ReadCurveKey(&key, in);
         if (curve->mCount >= curve->mCapacity)
-            ReserveKeys(curve, curve->mCapacity == 0 ? 4 : curve->mCapacity * 2);
+            ReserveKeys(curve, DoubledCapacity(curve->mCapacity));
         curve->mKeys[curve->mCount++] = key;
     }
     curve->mMin = in->ReadLongInline();

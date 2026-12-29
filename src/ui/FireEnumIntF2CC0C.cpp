@@ -45,7 +45,7 @@ void FireEventWithIntVar(CEntityComponent* self, StateContext* ctx, ScriptEvent*
                 memcpy(sender.ref, src, sizeof(sender.ref));
                 MessageValue value;
                 InitIntValue(&value);
-                value.i = (s32)(__builtin_bit_cast(f32, number.value) + kFloatEpsilon);
+                value.i = (s32)(number.AsFloat() + kFloatEpsilon);
                 MessageValueBlock* block =
                     AllocFor<MessageValueBlock>();
                 block->refCount = 1;

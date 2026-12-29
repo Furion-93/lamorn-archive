@@ -109,7 +109,7 @@ struct SmallVec {
         s32 inlineCount = o.mInlineCount;
         mInlineCount = inlineCount;
         if (inlineCount >= 1)
-            memcpy(mInline, o.mInline, (u64)(s64)inlineCount * sizeof(T));
+            memcpy(mInline, o.mInline, (u64)inlineCount * sizeof(T));
         u32 heapCount = o.mHeapCount;
         T* heap = o.mHeap;
         o.mInlineCount = 0;

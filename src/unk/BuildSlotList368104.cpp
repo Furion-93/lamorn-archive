@@ -1,5 +1,6 @@
 // Rebuilds a flat list with one 20-byte record per slot of every item of every group (group index,
 // item index, the item's weight). Names are guesses.
+#include "util/DoubledCapacity.h"
 #include "util/PodElemReserve.h"
 
 void ReservePodElems(PodElemArray<0x14>* a, u64 count)
@@ -67,7 +68,7 @@ void SlotList::Rebuild() {  // hot
                 f32 w = it->mWeight;
                 s32 count = mRecords.mCount;
                 if (count >= mRecords.mCapacity) {
-                    ReservePodElems(&mRecords, mRecords.mCapacity == 0 ? 4 : mRecords.mCapacity * 2);  // cold
+                    ReservePodElems(&mRecords, DoubledCapacity(mRecords.mCapacity));  // cold
                     count = mRecords.mCount;  // cold
                 }
                 mRecords.mCount = count + 1;

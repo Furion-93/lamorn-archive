@@ -26,11 +26,4 @@ AppResUnk18Base::~AppResUnk18Base() {
 }
 
 // 0x7100BB3BF0: three heap buffers and two references
-AppResUnk18Unk48Item::~AppResUnk18Unk48Item() {
-    u8* self = reinterpret_cast<u8*>(this);
-    Free(*reinterpret_cast<void**>(self + 0xF8));
-    Free(*reinterpret_cast<void**>(self + 0xC0));
-    Free(*reinterpret_cast<void**>(self + 0xB0));
-    reinterpret_cast<TRef<RefCounted>*>(self + 0xA0)->~TRef();  // inline ~TRef
-    reinterpret_cast<TRef<RefCounted>*>(self + 0x90)->~TRef();  // inline ~TRef
-}
+AppResUnk18Unk48Item::~AppResUnk18Unk48Item() {}  // inline ~TRef

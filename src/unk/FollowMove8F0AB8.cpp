@@ -1,15 +1,11 @@
 // Takes over a new anchor position; in mode 3 the attached mover is first shifted by the anchor's
 // movement. Names are guesses.
+#include "math/Placement.h"
 #include "math/Types.h"
-
-struct Transform {
-    u8 _00[0x3C];
-    Vec3 mPos;  // 0x3C
-};
 
 struct Mover {
     u8 _000[0x38];
-    Transform* mTransform;  // 0x38
+    Placement* mTransform;  // 0x38
 
     void SetPosition(const Vec3* p) __asm__("_ZN11Mover67576411SetPositionEPK10Vec3675764");  // 0x7100675764
 };

@@ -12,17 +12,9 @@
 #include "game/EntityWorld.h"
 #include "math/Types.h"
 #include "unk/ParamSet.h"
+#include "util/OptionalOf.h"
 #include "util/VirtualSlots.h"
 
-
-struct OptAimVec2 {
-    Vec2 mValue;
-    bool mHas;  // 0x08
-};
-struct OptAimVec3 {
-    Vec3 mValue;
-    bool mHas;  // 0x0C
-};
 
 // a curve of the settings with its limits
 struct AimCurve {
@@ -318,7 +310,7 @@ struct AimOverrideTarget;
 // a bound member function that may give the aim point and its target
 struct AimOverride {
     AimOverrideTarget* mObj;                                                             // 0x00
-    void (AimOverrideTarget::*mFn)(EntityWorld* world, OptAimVec3* point, u32* target);  // 0x08
+    void (AimOverrideTarget::*mFn)(EntityWorld* world, OptionalOf<Vec3>* point, u32* target);  // 0x08
     void* mExtra;                                                                        // 0x18
 
     bool IsSet() const { return mObj || mFn || mExtra; }
@@ -339,13 +331,13 @@ struct FreeAim : AimComponent {
     Matrix34 mCameraToScreen;    // 0x0E8
     Vec3 mAimPoint;              // 0x118, what the shot goes to
     Vec2 mPush;                  // 0x124, what the target's surface moves the cursor by
-    OptAimVec3 mTargetPointPos;  // 0x12C, of mTargetPoint
-    OptAimVec3 mLastHit;         // 0x13C
-    OptAimVec3 mHit;             // 0x14C, where the target was hit
-    OptAimVec3 mSelectedPos;     // 0x15C
+    OptionalOf<Vec3> mTargetPointPos;  // 0x12C, of mTargetPoint
+    OptionalOf<Vec3> mLastHit;         // 0x13C
+    OptionalOf<Vec3> mHit;             // 0x14C, where the target was hit
+    OptionalOf<Vec3> mSelectedPos;     // 0x15C
     u8 _16C[0x17C - 0x16C];
-    OptAimVec3 mLastTargetPos;   // 0x17C
-    OptAimVec3 mTargetPos;       // 0x18C
+    OptionalOf<Vec3> mLastTargetPos;   // 0x17C
+    OptionalOf<Vec3> mTargetPos;       // 0x18C
     // the target's speed in the last steps
     s32 mTargetSpeedCount;         // 0x19C
     Vec3 mTargetSpeeds[kHistory];  // 0x1A0
@@ -429,7 +421,7 @@ OFFSET_ASSERT(FreeAim, mIsFree, 0xC64);
 
 // 0x710120DF90, lists what can be aimed at: `screenPos` is where the aim is (without one the cursor), `wanted` the
 // direction on the screen to look in, `mask` the kinds of targets
-void ScoreTargets(FreeAim* self, EntityWorld* world, const Vec2* wanted, const OptAimVec2* screenPos, const u32* mask,
-                  ScoredTargetList* targets, TargetDirectionList* directions) __asm__(
+void ScoreTargets(FreeAim* self, EntityWorld* world, const Vec2* wanted, const OptionalOf<Vec2>* screenPos,
+                  const u32* mask, ScoredTargetList* targets, TargetDirectionList* directions) __asm__(
     "_Z18PickTargets120DF90P13Picker120DF90P11EntityWorldPK12Vec2_120DF90PK15OptVec2_120DF90PKjP17TargetList120DF"
     "90P14DirList120DF90");

@@ -16,7 +16,7 @@ struct Flags {
 // 0x710010AD44
 void Flags::Set(int bit) {
     BitSet128 one = {};
-    u64 i = (u64)(s64)bit;
+    u64 i = (u64)bit;
     one.mWords[i / 64] |= 1ULL << (i % 64);
     mBits.mWords[0] |= one.mWords[0];
     mBits.mWords[1] |= one.mWords[1];

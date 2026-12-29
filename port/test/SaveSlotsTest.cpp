@@ -367,7 +367,7 @@ int main() {
     OpenPage();
 
     // before a save of another kind the slot is copied to the first empty one, wherever that is
-    CHECK(Keep(sSaves->get(), (u32)RowOf(9)) == 0);
+    CHECK(Keep(sSaves->get(), (u32)RowOf(9)) == 0 && !HasRoom());
     Erase(5);
     const std::string tenth = Holds(10);
     for (bool shown : {false, true}) {
@@ -375,6 +375,7 @@ int main() {
         CHECK(shown ? Keep(sSaves->get(), (u32)Focus()) == 0 : Keep(sSaves->get(), (u32)RowOf(9) + 3) == 5 && Holds(5) == tenth && Holds(10) == tenth);
     }
     Erase(4);
+    CHECK(HasRoom());
     CHECK(GoTo(5) && RowOf(3) >= 0 && Keep(sSaves->get(), (u32)Focus()) == 4 && Holds(4) == tenth && sRounds[13] == sRounds[19]);
     Write(), Restart();
     CHECK(Holds(4) == tenth && Holds(5) == tenth && Holds(10) == tenth);

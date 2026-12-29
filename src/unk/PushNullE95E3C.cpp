@@ -1,4 +1,5 @@
 // Appends a null pointer to a growable pointer array. Names are guesses.
+#include "util/DoubledCapacity.h"
 #include "util/PodElemReserve.h"
 
 void ReservePodElems(PodElemArray<0x8>* a, u64 count)
@@ -9,6 +10,6 @@ void PushNull(PodElemArray<0x8>* a) __asm__("_Z14PushNullE95E3CP12PodElemArrayIL
 // 0x7100E95E3C
 void PushNull(PodElemArray<0x8>* a) {
     if (a->mCount >= a->mCapacity)
-        ReservePodElems(a, a->mCapacity == 0 ? 4 : a->mCapacity * 2);
+        ReservePodElems(a, DoubledCapacity(a->mCapacity));
     *(void**)&a->mData[a->mCount++] = nullptr;
 }

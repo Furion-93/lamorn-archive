@@ -12,6 +12,7 @@
 #include "math/MatrixMath.h"
 #include "math/Near.h"
 #include "math/Numbers.h"
+#include "math/Placement.h"
 #include "math/Types.h"
 #include "math/VectorMath.h"
 #include "util/FastMath.h"
@@ -23,16 +24,11 @@ struct LookPoint {
     u8 _0D[0xB];
 };
 
-struct Transform {
-    u8 _00[0x3C];
-    Vec3 mPos;  // 0x3C
-};
-
 struct PlayerEntity {
     u8 _00[0x18];
     u32 mId;  // 0x18
     u8 _1C[0x1C];
-    Transform* mTransform;  // 0x38
+    Placement* mTransform;  // 0x38
 };
 
 struct SearchProps {

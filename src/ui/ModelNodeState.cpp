@@ -79,7 +79,7 @@ void Reserve(AnimationStates* states,
     s64 count = other->mCount;
     const MaterialParam* from = other->mData;
     u64 wanted = count + list->mCount;
-    if (wanted > (u64)(s64)list->mCapacity) {
+    if (wanted > (u64)list->mCapacity) {
         u64 capacity = (s64)(s32)(list->mCapacity ? (u32)list->mCapacity * 2 : 4);  // cold
 #pragma nounroll
         while (capacity < wanted)                                                                       // cold
@@ -96,7 +96,7 @@ void Reserve(AnimationStates* states,
         for (s64 left = count; left; left--)                        // cold
             CopyBytes(&data[to++], from++, sizeof(MaterialParam));  // cold
 #pragma nounroll
-        for (u64 i = before; i < (u64)(s64)list->mCount; i++)                // cold
+        for (u64 i = before; i < (u64)list->mCount; i++)                // cold
             CopyBytes(&data[to++], &list->mData[i], sizeof(MaterialParam));  // cold
         HeapFree(list->mData);                                               // cold
         list->mData = data;                                                  // cold

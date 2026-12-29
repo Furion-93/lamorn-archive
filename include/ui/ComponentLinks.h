@@ -130,6 +130,7 @@ extern const u32 kNoComponent __asm__("g_71013CE3C0");  // 0x71013CE3C0, -1
     return FindComponentIn(list, list->mClasses, list->mNumClasses, type);
 }
 // the same for a class that most entities asked have no component of: the search usually ends at the end of the list
+// (The goto stays: without it the code is not the original's.)
 [[gnu::always_inline]] inline u32 FindRareSiblingOfClass(const EntityInfo* entity, u32 type) {
     const EntityComponents* list = (const EntityComponents*)entity;
     const u32* types = list->mClasses;
@@ -152,6 +153,7 @@ done:
     return *handle;
 }
 // the same where the profile has no entity with such a component
+// (The goto stays: without it the code is not the original's.)
 [[gnu::always_inline]] inline u32 FindMissingSiblingOfClass(const EntityInfo* entity, u32 type) {
     const EntityComponents* list = (const EntityComponents*)entity;
     const u32* types = list->mClasses;

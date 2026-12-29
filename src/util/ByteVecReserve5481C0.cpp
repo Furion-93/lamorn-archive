@@ -9,7 +9,7 @@ void ReserveBytes(HeapArray<u8>* v, u64 capacity) __asm__("_Z18ReserveBytes5481C
 
 // 0x71005481C0
 void ReserveBytes(HeapArray<u8>* v, u64 capacity) {  // hot
-    if ((u64)(s64)v->mCapacity >= capacity)
+    if ((u64)v->mCapacity >= capacity)
         return;
     u8* data = (u8*)AllocGameMemory(capacity, kZeroed, 0xF, nullptr);
     u8* src = v->mData;

@@ -8,6 +8,7 @@
 #include "math/MinMax.h"
 #include "math/Numbers.h"
 #include "math/Types.h"
+#include "util/Bits.h"
 #include "util/CString.h"
 #include "util/Random.h"
 #include "util/VirtualSlots.h"
@@ -202,7 +203,7 @@ void ScatterCell(Scatter* self, u32 id, Grid* grid, const Cell* cell, Result* ou
                         dst->scale = item->mScale;
                         b->mCounts[type]++;
                         u32 bit = 1u << type;
-                        u32* word = &b->mWords[(u64)(s64)type >> 5];
+                        u32* word = &b->mWords[(u64)type >> 5];
                         if (!(*word & bit)) {
                             *word |= bit;
                             b->mUsed++;
@@ -226,6 +227,6 @@ void ScatterCell(Scatter* self, u32 id, Grid* grid, const Cell* cell, Result* ou
     out->mBox.v[4] = maxY + 0.2f;
     out->mBox.v[5] = box.v[5] + 0.2f;
     for (u64 i = 0; (s64)i < b->mTypeCount; i++)
-        if ((b->mWords[i >> 5] >> (i & 31)) & 1)
+        if (TestBit(b->mWords, i))
             AddType(out, (u32)i, b->mCounts[i], b->mLists[i].mData);
 }

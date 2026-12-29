@@ -3035,6 +3035,20 @@ höchstens 7 Befehle entfernt waren, noch 13.
 - *Neue Änderungen:* vertauschte Operanden mit Klammern, umgekehrte Bedingungen (`c ? a : b`, `if … goto`), andere Ganzzahltypen und
   eine eigene Variable je Wert. Ein Lauf mit 12 Sekunden je Funktion über alle 2.491 mit höchstens 16 Befehlen Abstand traf noch 56,
   bei 1.186 weiteren wurde der Abstand kleiner.
+- *Lage der Blöcke (`--order`):* Ob clang `cmp x, #2; b.le` oder `cmp x, #3; b.lt` schreibt, entscheidet der Block, der in der
+  Quelle auf den Vergleich folgt: Die Befehlsauswahl dreht die Bedingung um, wenn der Zielblock der nächste ist, und die spätere
+  Blockanordnung dreht sie zurück, aber mit dem anderen Vergleichswert. Der Zielblock gehört dann ans Ende der Funktion
+  (`if (n > 2) goto L_14; goto L_28;`, `L_14` zuletzt). Ein Lauf mit 8 Sekunden je Funktion über 4.041 mit höchstens 40 Befehlen
+  Abstand traf 49.
+- *Gleich, aber falsch:* Eine Fassung kann Byte für Byte passen und trotzdem einen Wert lesen, der noch nicht gesetzt ist: Clang darf
+  dann nehmen, was gerade im Register steht, und das ist zufällig das Richtige. Auf x86 ist es das nicht. Die gehobenen Dateien
+  schalten alle Warnungen ab, deshalb fiel es erst spät auf (6 von 49 Treffern, dazu 34 Funktionen aus den Läufen davor).
+  `permute.py` übersetzt jeden Treffer nun noch einmal mit `-Wuninitialized` und verwirft ihn, wenn eine neue Warnung kommt.
+- *Typen der Aufrufe:* Gehobener Code übergibt fast überall 64 Bit, auch wo die gerufene Funktion nur 32 nimmt. Dann steht
+  `mov x1, xzr` statt `mov w1, wzr`, und die Reihenfolge der Kopien verschiebt sich. Dasselbe gilt für Rückgabewerte (`u32`, `bool`)
+  und für überzählige Argumente, die beim Heben als Rest im Register standen. `permute.py` ändert diese Typen nun mit und lässt
+  Argumente weg, die die gerufene Funktion nie liest (`intarg.py`). Auf 32 Bit verkürzt es nur, wenn sie nicht das ganze Register
+  liest; sonst ginge auf x86 ein halber Zeiger verloren. Von den 494 nächsten Funktionen trafen so 20, von 3.378 weiteren 21.
 
 ## Selten ist nicht nie: Destruktoren der Komponenten (`include/game/Component.h`, 29.12.2026)
 

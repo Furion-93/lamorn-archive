@@ -510,13 +510,13 @@ bool Check7015D0Fn(const Check* o) {
     f32 thr = *(volatile const f32*)&o->mThreshold;
     f32 sum = 0.0f;
     s32 i = w->mCount;
-    while (--i >= 0) {  // hot
+    do {
+        if (--i < 0) {  // hot
+            i = 0;  // cold
+            break;  // cold
+        }
         sum += w->mData[(u32)i];
-        if (sum >= thr)
-            goto done;
-    }
-    i = 0;  // cold
-done:
+    } while (!(sum >= thr));
     return i > o->mMinIndex;
 }
 
@@ -705,6 +705,7 @@ void SetFlag(Handle* h, u8 on) {
     HandleEntry* e = &m->mEntries[handle & 0xFFFF];
     if (e->mHandle != (u32)handle)
         return;
+    asm volatile("" : "+r"(e));
     e->mFlag = on == 1;
 }
 

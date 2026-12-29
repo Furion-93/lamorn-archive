@@ -17,7 +17,7 @@ struct Ring {
 
     OptItem* At(u64 i) {
         u64 phys = mStart + i;
-        if (phys >= (u64)(s64)mCapacity)
+        if (phys >= (u64)mCapacity)
             phys = i + (mStart - (s64)mCapacity);
         return &mData[phys];
     }

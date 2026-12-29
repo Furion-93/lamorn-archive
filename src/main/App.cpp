@@ -1,11 +1,8 @@
 // The application: tells the console what it wants to know about, sets the clock, the region and the language.
 #include "main/App.h"
+#include "nn/PerformanceMode.h"
 
 namespace nn::oe {
-enum PerformanceMode {
-    PerformanceMode_Normal = 0,
-    PerformanceMode_Boost = 1,
-};
 void Initialize();
 void SetPerformanceModeChangedNotificationEnabled(bool);
 void SetOperationModeChangedNotificationEnabled(bool);

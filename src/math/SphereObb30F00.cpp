@@ -1,5 +1,6 @@
 // Sphere against oriented box: the squared distance from the sphere center to the box (center moved
 // into the box frame by the transposed rotation) compared with the squared radius. Names are guesses.
+#include "math/Abs.h"
 #include "math/Transform.h"
 
 struct Sphere {
@@ -11,10 +12,6 @@ struct OrientedBox {
     Matrix34 mFrame;  // 0x00, rotation rows plus the center in column 3
     f32 mHalf[3];     // 0x30
 };
-
-static inline f32 Abs(f32 v) {
-    return __builtin_fabsf(v);
-}
 
 bool SphereTouchesBox(const Sphere* s, const OrientedBox* b)
     __asm__("_Z21SphereTouchesObb30F00PK11Sphere30F00PK8Obb30F00");  // 0x7100030F00

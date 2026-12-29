@@ -11,7 +11,7 @@ struct NodePool186534 : NodePool {
 
 // 0x7100186534
 NodePool186534& NodePool186534::Add(u32 type, const Value& value) {  // hot 100000
-    u64 end = (u64)(s64)mBuffer.mSize + 7;
+    u64 end = (u64)mBuffer.mSize + 7;
     u64 offset = end & ~7ULL;
     Grow(offset + sizeof(ValueNode));  // inline Grow
     ValueNode* node = (ValueNode*)(mBuffer.mData + offset);

@@ -13,13 +13,13 @@ extern const f32 kUnevennessScale __asm__("g_71013BEE24");  // 0x71013BEE24
 // weights for a branch that gets thinner; which part of it is not known
 void SetWeights(BranchEffect* self, u32 first, u32 last, f32 width) __asm__("Fn_710031D13C");  // 0x710031D13C
 void SpreadBranchByWidth(BranchEffect* self, EffectContext* ctx, PointArray* out, FloatSpan* weights,
-                         FloatSpan* jitter, OptionalAngle* angle, f32 width)
+                         FloatSpan* jitter, OptionalOf<f32>* angle, f32 width)
     __asm__("_Z10Init31D6FCP9Obj31D6FCPhS1_S1_S1_S1_f");  // 0x710031D6FC
 
 // 0x71003191CC
 void FillBranch(BranchEffect* self, EffectContext* ctx, const AudioVec3* from, const AudioVec3* to,
                 const AudioVec3* bend0, const AudioVec3* bend1, PointArray* out, f32* alongJitter, f32* sideJitter,
-                f32* modifierValues, OptionalAngle* angle, f32 width) {  // hot
+                f32* modifierValues, OptionalOf<f32>* angle, f32 width) {  // hot
     f32 unevenness = 0.0f;
     f32 range = 0.0f;
     if (EffectProperty* p = self->mParams->mUnevenness) {
@@ -35,7 +35,7 @@ void FillBranch(BranchEffect* self, EffectContext* ctx, const AudioVec3* from, c
     for (s32 i = 0; i < innerCount; ++i)
         *alongJitter++ = RandomRange(&self->mSeed, -range, range);
     {
-        OptionalQuat rot;
+        OptionalOf<Quat> rot;
         rot.mHas = false;
         FillPath(self, ctx, from, to, bend0, bend1, &along, out, &rot);
     }

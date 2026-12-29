@@ -1,5 +1,6 @@
 // Push (by move) of a shared pointer onto the array of ReserveHeapSharedInline
 // (util/VectorReserve.cpp), as SharedPtrPush540120.cpp. Names are guesses.
+#include "util/DoubledCapacity.h"
 #include "util/PlacementNew.h"
 #include "util/SharedPtr.h"
 
@@ -18,6 +19,6 @@ void ReserveHeapSharedInline(SharedPtrArray* vec, u64 cap)
 // 0x71007BCA98
 void SharedPtrArray::PushMove(TSharedPtr<void>* value) {  // hot 100000
     if (mCount >= mCapacity)
-        ReserveHeapSharedInline(this, mCapacity == 0 ? 4 : mCapacity * 2);  // cold
+        ReserveHeapSharedInline(this, DoubledCapacity(mCapacity));  // cold
     new (&mData[mCount++]) TSharedPtr<void>(static_cast<TSharedPtr<void>&&>(*value));
 }

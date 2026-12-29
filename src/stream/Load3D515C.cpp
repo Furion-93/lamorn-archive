@@ -4,6 +4,7 @@
 #include "game/InputStream.h"
 #include "game/PropertyStream.h"
 #include "memory/Alloc.h"
+#include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 
 template <class T>
@@ -73,7 +74,7 @@ void ReadNavIndexTable(NavIndexTable* table, CInputStream* in) {
         u32 b = ReadLongSwapLoaded(*in);  // inline ReadLongSwapLoaded
         u32 c = ReadLongSwapLoaded(*in);  // inline ReadLongSwapLoaded
         if (entries->mCount >= entries->mCapacity)
-            ReserveEntries(entries, entries->mCapacity ? entries->mCapacity * 2 : 4);  // cold
+            ReserveEntries(entries, DoubledCapacity(entries->mCapacity));  // cold
         entries->mData[entries->mCount++] = {{a, b, c}};
     }
     table->mHasByteIndices = in->ReadBoolInline();

@@ -33,6 +33,13 @@ struct PartComponent {
     return __builtin_unpredictable(n >= 0.0f) ? a : b;
 }
 
+// the component's own part when mUnkC4 is 0 and both flags are set, else its owner's
+[[gnu::always_inline, gnu::nodebug]] static inline bool IsPartActive(const PartComponent* self) {
+    if ((self->mFlags & 0xA) == 0xA && self->mUnkC4 == 0)
+        return self->mState.mIsActive;
+    return self->mOwner && GetPartState(self->mOwner->mPart)->mIsActive;
+}
+
 enum { kOutside, kInside, kCrossing };
 
 bool IsBoxFullyInView(PartComponent* self, const void* world,
@@ -43,18 +50,11 @@ bool IsBoxFullyInView(PartComponent* self, const void* world,
 // 0x71005B0448
 bool IsBoxFullyInView(PartComponent* self, const void* world, const ViewBox* box) {
     const ViewFrustum* frustum = &MainViewOf(world)->mFrustum;  // hot 100000
-    if ((self->mFlags & 0xA) == 0xA) {
-        if (self->mUnkC4 == 0) {         // cold
-            if (self->mState.mIsActive)  // cold
-                goto active;             // cold
-            goto test;                   // cold
-        }  // cold
+    if (IsPartActive(self)) {
+        if (!(self->mFlags & 2))                // cold
+            GetPartState(self->mOwner->mPart);  // cold
+        return true;                            // cold
     }
-    if (self->mOwner) {
-        if (GetPartState(self->mOwner->mPart)->mIsActive)  // cold
-            goto active;                                   // cold
-    }
-test: {
     s32 result = kInside;
     f32 maxX = box->mMax.x, minX = box->mMin.x, minY = box->mMin.y, minZ = box->mMin.z;
     f32 maxY = box->mMax.y, maxZ = box->mMax.z;
@@ -80,11 +80,6 @@ test: {
         }
     }
     return result == kInside;
-}
-active:
-    if (!(self->mFlags & 2))                // cold
-        GetPartState(self->mOwner->mPart);  // cold
-    return true;                            // cold
 }
 static_assert(__builtin_offsetof(PartComponent, mUnkC4) == 0xC4);
 static_assert(__builtin_offsetof(PartComponent, mFlags) == 0xF8);

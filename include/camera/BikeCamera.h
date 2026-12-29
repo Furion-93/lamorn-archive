@@ -6,6 +6,7 @@
 #include "game/ComponentTypes.h"
 #include "math/Transform.h"
 #include "unk/ParamSet.h"
+#include "util/OptionalOf.h"
 
 struct FollowedPlayer {
     virtual void V00();
@@ -217,21 +218,16 @@ OFFSET_ASSERT(BikeCamera, mListA98, 0xA98);
 OFFSET_ASSERT(BikeCamera, mViewPos, 0xDB0);
 OFFSET_ASSERT(BikeCamera, mIsReady, 0xDF4);
 
-struct OptionalPitch {
-    f32 mValue;  // 0x00
-    bool mHas;   // 0x04
-};
-
 // Puts the camera behind the player at `pos` that looks along `forward`; `pitch` (or a default one) tilts it, and the
 // curves give the distances for that pitch
 Matrix34 PlaceCamera(const AudioVec3* pos, const AudioVec3* forward, u8* placement, const u8* curve200,
                      const u8* curve1C0, const u8* pitchCurve, const u8* pitchCurve260,
-                     const OptionalPitch* pitch) __asm__("Fn_7100650C40");  // 0x7100650C40
+                     const OptionalOf<f32>* pitch) __asm__("Fn_7100650C40");  // 0x7100650C40
 // turns the view along `forward`, around the player
 void SetViewDirection(BikeCameraView* view, const AudioVec3* forward,
                       const Matrix34* player) __asm__("Fn_7100650A3C");  // 0x7100650A3C
 
 // Puts the camera behind the player and forgets the movements so far. Without `full` it keeps its view and pitch;
 // without `pitch` it starts with the one of the settings.
-void ResetBikeCamera(BikeCamera* self, void* world, const u32* playerHandle, const OptionalPitch* pitch, bool full,
+void ResetBikeCamera(BikeCamera* self, void* world, const u32* playerHandle, const OptionalOf<f32>* pitch, bool full,
                      u8 usesOtherSpeed) __asm__("_Z11Reset650338PhPvPKjPK14PitchOpt650338bh");  // 0x7100650338

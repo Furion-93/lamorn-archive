@@ -16,7 +16,7 @@ inline ParamRecord* Resize(ParamRecords* records, s32 count) {
         s32 size = 0;
         data = (ParamRecord*)AllocGameMemory(count * (s32)sizeof(ParamRecord), kZeroed, 0xF, &size);
         ParamRecord* old = records->mData;
-        records->mCapacity = (u64)(s64)size / sizeof(ParamRecord);
+        records->mCapacity = (u64)size / sizeof(ParamRecord);
         if (old) {
             CopyMemory(data, old, (u32)(records->mCount * (s32)sizeof(ParamRecord)));
             FreeStreamBuffer((const u8*)old);

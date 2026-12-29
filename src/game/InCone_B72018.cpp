@@ -10,6 +10,7 @@
 #include "audio/AudioVec.h"
 #include "graph/GraphMath.h"
 #include "math/Near.h"
+#include "math/Placement.h"
 #include "math/VectorMath.h"
 #include "util/VirtualSlots.h"
 
@@ -24,14 +25,9 @@ struct Cone {
     f32 mAngle;   // 0x0C, degrees
 };
 
-struct Xform {
-    u8 _00[0x3C];
-    AudioVec3 mPos;  // 0x3C
-};
-
 struct Node {
     u8 _00[0x38];
-    Xform* mXform;  // 0x38
+    Placement* mXform;  // 0x38
 };
 
 struct Target {
@@ -77,8 +73,8 @@ bool InCone(Self* self, Ctx* ctx, Viewer* viewer, Target* target) {
     }
     if (!target)
         return false;
-    Xform* to = target->mNode->mXform;
-    Xform* from = viewer->GetNode()->mXform;
+    Placement* to = target->mNode->mXform;
+    Placement* from = viewer->GetNode()->mXform;
     AudioVec3 v = to->mPos - from->mPos;
     AudioVec3 dir = GetVelocity(ctx, target->mNode);
     AudioVec3 nv = {0.0f, 0.0f, 0.0f};

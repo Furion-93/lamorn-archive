@@ -4,6 +4,7 @@
 // equiv (tools/synth/Introsort780E90.py, --real --no-step-in): INCONCLUSIVE, 100 % covered, 0 different;
 // weak notes only (that leftover x0).
 #include "types.h"
+#include "util/SortPartition.h"
 
 struct SortRecord {
     u8 unk00[0x1C];
@@ -11,11 +12,6 @@ struct SortRecord {
     u8 unk20[0x18];
 };
 static_assert(sizeof(SortRecord) == 0x38);
-
-struct PartitionResult {
-    SortRecord* mPivot;
-    bool mSorted;
-};
 
 typedef SortRecord R;
 void Sort3(R* a, R* b, R* c) __asm__("fn_7100F47CE0");  // 0x7100F47CE0

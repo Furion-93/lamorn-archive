@@ -2,14 +2,7 @@
 // inserting the pair when the key is missing. Names are guesses.
 #include "types.h"
 #include "util/HeapArray.h"
-
-struct U32GrowVector {
-    s32 mCount;     // 0x00
-    s32 mCapacity;  // 0x04
-    u32* mData;     // 0x08
-
-    void Grow(u64 n);  // 0x7100004820
-};
+#include "util/U32GrowVector.h"
 
 void GrowU64Array(HeapArray<u64>* self) __asm__("Fn_71001CEDB0");  // grows by one (src/shapes ArrayGrow)
 

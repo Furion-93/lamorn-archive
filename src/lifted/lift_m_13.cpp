@@ -1855,7 +1855,7 @@ Big F_7100C58E70(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4, u64 x5, u64 x6, u64 x7)
     *(u64*)((u8*)x21 + 28) = (u64)x9;  // count 50000
     *(u64*)((u8*)x21 + 36) = (u64)x10;  // count 50000
     *(u32*)((u8*)x21 + 44) = (u32)(u32)x8;  // count 50000
-    x0 = ((u64 (*)(u64, u64, u64))C_710138EDB0)(x0, x1, x2);  // count 50000
+    x0 = ((u64 (*)(u64, u32, u64))C_710138EDB0)(x0, x1, x2);
     x8 = 0x7FFFFFFFULL;  // count 50000
     *(u64*)((u8*)x21 + 188) = (u64)0;  // count 50000
     x8 = (x8 & ~(0xFFFFULL << 48)) | (0x3FC0ULL << 48);  // count 50000
@@ -8438,8 +8438,9 @@ void F_7100CDED50(u8* p0, u8* p1, u8* p2, u8* p3) {  // hot 100000
     ((void (*)(u8*, u8*, u32, u8*))C_71007BD928)((u8*)x0, (u8*)x1, (u32)x2, (u8*)x3); return;  // count 1
     }
     t5 = (u32)((u32)x8);  // count 2
-    if (((u32)t5 != (u32)(u32)4LL)) goto L_14;  // count 2
+    if (Opaque(t5) != 4LL) goto L_14;
     x8 = (u32)(*(u32*)((u8*)x0 + 3516));  // count 2
+    asm volatile("" : : : "memory");
     x8 = (u32)((u32)((u32)x8) | 0x10ULL);  // count 2
     goto L_2C;  // count 2
     }
@@ -9021,12 +9022,12 @@ void F_7100CE3C2C(u8* p0, u8* p1, u8* p2) __asm__("Fn_7100CE3C2C");
     u64 x2 = (u64)p2;
     x9 = (u64)(L_48 + 0);
     x8 = (u64)*(u8**)((u8*)x2);
+    x19 = x1;
     x21 = Opaque((u64)((u8*)x9 + 4));
     asm volatile("" : : "r"(x9));
     asm volatile("" : : : "memory");
     x20 = x0;
     if (!(x8)) goto L_D0;
-    x19 = x1;
     x20 = x0;
     x21 = Opaque((u64)((u8*)x9 + 4));
     if (!(x8)) goto L_D0;
@@ -14151,11 +14152,11 @@ Big F_7100CFFEB0(u8* p0, u8* p1) __asm__("Fn_7100CFFEB0");
     x21 = x1;
     x1 = (u64)G_71013B3A56;
     x0 = (u32)(0x88ULL);
+    x2 = 0;
     x0 = (u64)operator new((size_t)x0, (const char*)x1, (void*)x2);
     x19 = x8;
     t0 = *(u64*)((u8*)x21);
     t1 = (u64)*(u8**)((u8*)x21 + 8);
-    x2 = 0;
     x8 = t0;
     x9 = t1;
     x20 = x0;
@@ -34751,24 +34752,23 @@ void F_7100D66A60(u8* p0) {  // hot 1000000
     *(u8**)(L_28) = (u8*)x8;  // cold
     *(u64*)(L_8) = (u64)x0;  // cold
     x0 = x8;  // cold
-    x0 = ((u64 (*)(u8*))C_710032F64C)((u8*)x0);  // cold
-    x0 = (u64)*(u8**)(L_8);  // cold
-    asm volatile("" : : "r"(x19));  // cold
-    x19 = (u64)((u8*)x19 + 1);  // cold
-    asm volatile("" : : "r"(x19));  // cold
+    x0 = ((u64 (*)(u64))C_710032F64C)(x0);  // cold
+    x0 = (s64)*(u8**)(L_8);  // cold
+    x19 = (u64)(1 + (u8*)x19);  // cold
     x8 = (u64)*(u8**)(L_28);  // cold
-    asm volatile("" : "+r"(x8));  // cold
+    x9 = (s64)*(s32*)((u8*)x0 + 48);  // cold
     x8 = (u64)((u8*)x8 + 360);  // cold
-    asm volatile("" : : "r"(x8));  // cold
     asm volatile("" : "+r"(x0));  // cold
-    x9 = (u64)(s64)*(s32*)((u8*)x0 + 48);  // cold
     t1 = x19;  // cold
     t2 = x9;  // cold
     if (((s64)t1 < (s64)t2)) goto L_34;  // cold
     goto L_18;  // cold
     }
     L_18:;
-    ((void (*)(u8*))C_7100D9ABB4)((u8*)x0); return;
+    ((void (*)(u64))C_7100D9ABB4)(x0); return;
+    return;
+    L_N1:;
+    goto L_18;
 }
 
 // 0x7100D6777C equal

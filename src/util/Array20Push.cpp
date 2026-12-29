@@ -1,6 +1,7 @@
 // Count/capacity/data arrays of 20-byte elements (the layout of VoiceFilterHeap in
 // audio/SlotVoiceFilterList.cpp) for other element types: Reserve and Push. Names are guesses.
 #include "memory/Alloc.h"
+#include "util/DoubledCapacity.h"
 #include "util/HeapArray.h"
 
 struct Elem20 {
@@ -18,7 +19,7 @@ struct Elem20Array : HeapArray<Elem20> {};
 
 template <bool Tagged>
 [[gnu::always_inline]] inline void ReserveElem20(Elem20Array* a, s64 capacity) {
-    if ((u64)(s64)a->mCapacity >= (u64)capacity)
+    if ((u64)a->mCapacity >= (u64)capacity)
         return;
     u64 size = (u64)capacity * sizeof(Elem20);
     Elem20* data;
@@ -38,7 +39,7 @@ template <bool Tagged>
 template <void (*Reserve)(Elem20Array*, s64)>
 [[gnu::always_inline]] inline void PushElem20(Elem20Array* a, const Elem20* e) {
     if (a->mCount >= a->mCapacity)
-        Reserve(a, a->mCapacity == 0 ? 4 : a->mCapacity * 2);
+        Reserve(a, DoubledCapacity(a->mCapacity));
     a->mData[a->mCount++] = *e;
 }
 

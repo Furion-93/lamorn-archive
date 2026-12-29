@@ -3,6 +3,7 @@
 // block that is out) and deletes itself after the last one. Names are guesses.
 #include "memory/Alloc.h"
 #include "types.h"
+#include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 #include "util/SharedHandle.h"
 #include "util/SpinWait.h"
@@ -21,7 +22,7 @@
 struct BlockList {
     template <void (*FreeList)(void*)>
     [[gnu::always_inline]] void ReserveInline(u64 capacity) {
-        if (capacity <= (u64)(s64)mCapacity)
+        if (capacity <= (u64)mCapacity)
             return;
         void** data;
         if (capacity * 8)
@@ -87,7 +88,7 @@ struct BlockPool {
         if ((u32)(mFree.mCount + 1) > (u32)mFree.mCapacity)
             mFree.ReserveInline<FreeList>((s64)mFree.mCapacity + 8);  // warm 5
         if (mFree.mCount >= mFree.mCapacity)
-            Reserve(&mFree, mFree.mCapacity ? mFree.mCapacity * 2 : 4);  // cold
+            Reserve(&mFree, DoubledCapacity(mFree.mCapacity));  // cold
         mFree.mData[mFree.mCount++] = block;
         bool isUnused = --mNumUsers == 0;
         mLock.Unlock();

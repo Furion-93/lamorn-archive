@@ -3,15 +3,23 @@
 //  - What she has done so far is kept as the save in memory that the game makes anyway (Depart), and put back when the run is over or given up
 //    (Return). In between the game is one "After the Story" (mp4x_story_anew), as the mode is. No file is written meanwhile: every save the game
 //    asks for stays in memory (wrap of RequestSave), so whatever happens, the player's file is as it was.
-//  - Only bosses she has already beaten are in it, and of these the ones chosen in the menu.
+//  - Only bosses she has already beaten are in it, and of these the ones chosen in the menu. The finale's variable is 0 again in a finished game, so that
+//    it can be played once more (FreshTower in StoryStart.cpp); there the mark of the finished game tells. So it does for Aberax, who has no variable:
+//    a game that began after the story does not know the room behind him.
 //  - Quit to the title: the run is over (mp4x_bossrush_left; there is no player then, and no frame of ours), and "continue" reads the player's file.
 constexpr Guid kCamp("c5623a5931097b4c95859399cd031957");
-constexpr Guid kAsks(port::kDroneAsks), kArms(port::kDroneArms);  // awake while the drone can be talked to
+//  - A second one beside it offers Sylux EX (SyluxEx.inc) once the story is finished. That run has no rests, and leads back here at once.
+constexpr Guid kAsks[] = {port::kDroneAsks, port::kDroneExAsks}, kArms[] = {port::kDroneArms, port::kDroneExArms};  // awake while a drone can be talked to
+constexpr Guid kFigureEx(port::kDroneExFigure);
+constexpr int kDrones = (int)std::size(kAsks);
 enum class Visit { None, Leaves, Runs, Returns, Arrives };
 struct Camp {
     Visit visit = Visit::None;
-    u32 drone = 0;          // handle of kAsks, 0: not found
-    bool ready = false;     // it was awake
+    u32 drone[kDrones] = {};     // handles of kAsks, 0: not found
+    bool ready[kDrones] = {};    // it was awake
+    int which = 0;          // that was asked
+    u32 figure = 0;         // handle of what shows the second one
+    bool glows = false;     // its aura shows
     bool asks = false;      // the window shows
     bool asked = false;     // the one at the end of a run did, and she has not walked away since
     bool once = false;      // it did in this run
@@ -21,6 +29,7 @@ struct Camp {
     double at[3] = {};      // where she stood, in the room
 } gCamp;
 std::vector<u8> gHome;  // the save in memory, as she left the camp
+std::string gNews;      // to be told there when she is back
 
 bool Beaten(int i, const int* variable, bool been) {
     const auto& b = kBosses[i];
@@ -33,14 +42,16 @@ std::vector<int> gKnown;  // of the bosses, those she has beaten in this game
 }
 void GAME LookForBeaten(u8* world) {
     Known(-1, true);
-    for (int i = 0; i < kCount; i++) {
+    for (int i = 0; i < kEx; i++) {  // EX stands for himself
         const auto& b = kBosses[i];
         const bool variable = !b.beaten.Is(kNone.bytes);
-        if (Beaten(i, variable ? mp4x_story_variable(world, b.beaten.bytes) : nullptr, !variable && mp4x_story_been(world, b.leaves.bytes))) Known(i, false);
+        const bool ended = (!variable || b.chosen == port::settings::RushFinale) && mp4x_story_ended();
+        if (ended || Beaten(i, variable ? mp4x_story_variable(world, b.beaten.bytes) : nullptr, !variable && mp4x_story_been(world, b.leaves.bytes))) Known(i, false);
     }
 }
 // of the chosen ones those she knows; none of them: all she knows
 [[gnu::noinline]] void KeepKnown() {
+    if (gVisitsEx) return;
     std::vector<int> all;
     for (int i : Order())
         if (std::find(gKnown.begin(), gKnown.end(), i) != gKnown.end()) all.push_back(i);
@@ -56,6 +67,20 @@ void GAME LookForBeaten(u8* world) {
                           {{port::quick::ButtonName(1), InGameLanguage("R_Close")}, {port::quick::ButtonName(0), InGameLanguage("R_ChoiceTake")}}, facts);
     gCamp.asks = true;
 }
+[[gnu::noinline]] void AskEx() {
+    using port::message::InGameLanguage;
+    if (!mp4x_story_ended()) return port::message::ShowText(InGameLanguage("R_ExNone"));
+    gVisitsEx = true, ChooseBosses(), gVisitsEx = false;
+    std::vector<port::message::Fact> facts;
+    if (const double best = Best(); best > 0) facts.push_back({InGameLanguage("R_CampBest"), Time(best)});
+    port::message::Choose(InGameLanguage("R_Ex"), {{InGameLanguage("R_CampYes"), InGameLanguage("R_ExYesTip")}, {InGameLanguage("R_CampNo"), InGameLanguage("R_CampNoTip")}},
+                          {{port::quick::ButtonName(1), InGameLanguage("R_Close")}, {port::quick::ButtonName(0), InGameLanguage("R_ChoiceTake")}}, facts);
+    gCamp.asks = true;
+}
+[[gnu::noinline]] void TellNews() {
+    if (!gNews.empty()) port::message::ShowText(gNews);
+    gNews.clear();
+}
 [[gnu::noinline]] void AskHome() {
     using port::message::InGameLanguage;
     port::message::Choose(InGameLanguage("BossRush"), {{InGameLanguage("R_CampHome"), InGameLanguage("R_CampHomeTip")}, {InGameLanguage("R_RushRun"), InGameLanguage("R_RushRunTip")}},
@@ -69,7 +94,7 @@ void GAME LookForBeaten(u8* world) {
 }
 [[gnu::noinline]] void Forget() {
     if (gVisits) mp4x_story_back();
-    gHome.clear(), gRunSave.clear(), gFightSave.clear(), gRun = {}, gCamp = {}, gVisits = false;
+    gHome.clear(), gRunSave.clear(), gFightSave.clear(), gRun = {}, gCamp = {}, gVisits = gVisitsEx = false, EndEx();
 }
 
 void GAME Depart(u8* world) {
@@ -80,7 +105,8 @@ void GAME Depart(u8* world) {
     Fn_710082AF84(state, kCamp.bytes);
     _ZN6CWorld11RequestSaveEjPK12SaveLocation(world, 1 | 4, kNowhere);
     KeepHome(state);
-    gCamp.visit = Visit::Runs, gCamp.drone = 0, gCamp.ready = false, gVisits = true;
+    gCamp.visit = Visit::Runs, gVisits = true, gVisitsEx = gCamp.which == 1, EndEx();
+    for (int k = 0; k < kDrones; k++) gCamp.drone[k] = 0, gCamp.ready[k] = false;
     mp4x_story_anew(world);
     const bool goes = GoTo(world, StartRoom().bytes);
     mp4x_story_anew_over(world);  // the camp is still there for a few frames
@@ -134,12 +160,21 @@ bool GAME CampFrame(u8* world, float seconds) {
         if ((gCamp.hidden += seconds) < 60 && gCamp.waits < kShows) port::nvn::gl::HidePicture(300);
         if (!room || !kCamp.Is(room) || mp4x_paused(world)) return true;
         if (!gCamp.waits) mp4x_story_move(world, gCamp.at);
-        if ((gCamp.waits += seconds) >= kShows) gCamp = {};
+        if ((gCamp.waits += seconds) >= kShows) gCamp = {}, TellNews();
         return true;
     case Visit::Runs: return false;
     case Visit::None: break;
     }
-    if (On() || !room || !kCamp.Is(room) || !port::settings::DroneInCamp()) return gCamp.drone = 0, gCamp.ready = false, gCamp.rests = 1, false;
+    if (On() || !room || !kCamp.Is(room) || !port::settings::DroneInCamp()) {
+        if (gCamp.glows) NoAura();
+        return gCamp = {}, false;
+    }
+    {
+        const u8* const figure = Kept(world, &gCamp.figure, kFigureEx, gCamp.frames % 16 == 8);
+        const u8* const entity = figure ? At<u8*>(figure, 0x20) : nullptr;
+        gCamp.glows = entity != nullptr, gCamp.frames++;
+        DroneAura(entity ? At<float*>(entity, 0x38) : nullptr, seconds);
+    }
     if (gCamp.asks) {
         const int answer = port::message::Answer();
         if (answer == port::message::kNoAnswer) return true;
@@ -149,16 +184,23 @@ bool GAME CampFrame(u8* world, float seconds) {
     }
     if (gCamp.rests > 0) {
         if (!mp4x_paused(world) && (gCamp.rests -= seconds) <= 0) {
-            if (u8* relay = Awake(world, kArms)) _ZN16CEntityComponent9SendStateEjP12StateContext(relay, kFires, world), port::Log("boss rush: the drone waits");
+            int wait = 0;
+            for (const Guid& arms : kArms)
+                if (u8* relay = Awake(world, arms)) _ZN16CEntityComponent9SendStateEjP12StateContext(relay, kFires, world), wait++;
+            if (wait) port::Log("boss rush: %d drones wait", wait);
             else gCamp.rests = 1;
         }
         return false;
     }
-    u8* c = gCamp.drone ? Awake(world, gCamp.drone & 0x1FFFF) : ++gCamp.frames % 16 == 0 ? Awake(world, kAsks) : nullptr;
-    if (c && gCamp.drone && At<u32>(c, 0x18) != gCamp.drone) c = nullptr;
-    if (c) gCamp.drone = At<u32>(c, 0x18);
-    if (gCamp.ready && !c && gCamp.drone) port::Log("boss rush: the drone was asked"), LookForBeaten(world), AskCamp(), gCamp.rests = 2;
-    gCamp.ready = c != nullptr;
-    if (!c) gCamp.drone = 0;
+    const bool looks = gCamp.frames % 16 == 0;
+    for (int k = 0; k < kDrones; k++) {
+        const bool was = gCamp.ready[k];
+        gCamp.ready[k] = Kept(world, &gCamp.drone[k], kAsks[k], looks) != nullptr;
+        if (!was || gCamp.ready[k]) continue;
+        port::Log("boss rush: drone %d was asked", k + 1);
+        gCamp.which = k, gCamp.rests = 2;
+        if (k) AskEx();
+        else LookForBeaten(world), AskCamp();
+    }
     return false;
 }

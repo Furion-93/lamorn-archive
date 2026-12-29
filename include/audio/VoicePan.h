@@ -1,6 +1,8 @@
 #pragma once
 // The voice panners (src/audio/VoicePan*.cpp). Names are guesses.
 #include "audio/SlotVoice.h"
+#include "math/FloatBits.h"
+#include "math/IsFinite.h"
 #include "math/Numbers.h"
 #include "math/Types.h"
 #include "util/FastMath.h"
@@ -22,14 +24,14 @@ Vec2 Normalize2(const Vec2* v);  // 0x710025C408
 template <bool kInline> static inline void PanSurroundT(const f32* direction, f32* out) {
     u32 xi = ((const u32*)direction)[0];
     u32 yi = ((const u32*)direction)[1];
-    f32 x = __builtin_bit_cast(f32, xi);
-    f32 y = __builtin_bit_cast(f32, yi);
+    f32 x = FloatFromBits(xi);
+    f32 y = FloatFromBits(yi);
     f32 g0 = 0.5f;
     f32 g1 = 0.5f;
     f32 g2 = 0.5f;
     f32 g3 = 0.5f;
     f32 g4 = 0.0f;
-    if ((~xi & 0x7F800000) != 0 && (yi & 0x7F800000) != 0x7F800000 && x * x + y * y >= 1e-28f) {
+    if (IsFiniteBits(xi) && (yi & 0x7F800000) != 0x7F800000 && x * x + y * y >= 1e-28f) {
         Vec2 n = kInline ? Normalize2Inline((const Vec2*)direction) : Normalize2((const Vec2*)direction);
         f32 s1 = n.x;
         f32 c1 = n.y;
@@ -116,7 +118,7 @@ static inline u32 GetOutputKinds(u16 format, u8* kinds) {
 static inline void ResizeOutputs(VoiceOutputs* out, u32 n) {
     s64 grow = (s64)n - out->mCount;
     if (grow != 0) {
-        if ((u64)(s64)out->mCount <= n && grow > 0)
+        if ((u64)out->mCount <= n && grow > 0)
             __builtin_memset(out->mGains[out->mCount], 0, grow * sizeof(out->mGains[0]));
         out->mCount = n;
     }

@@ -27,7 +27,7 @@ void ResetRecord(KeyedRecords* list, const u32* key) {
     const u32* last = first + list->mCount;
     u32 k = *key;
     if (list->mCount > 0) {
-        u64 len = (u64)(s64)list->mCount & 0x3FFFFFFFFFFFFFFF;
+        u64 len = (u64)list->mCount & 0x3FFFFFFFFFFFFFFF;
         do {
             u64 half = len >> 1;
             const u32* mid = first + half;

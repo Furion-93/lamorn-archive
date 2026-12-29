@@ -8,7 +8,7 @@ void ReserveBytes(HeapArray<u8>* v, u64 capacity) __asm__("_Z18ReserveBytesEF8D4
 
 // 0x7100EF8D40
 void ReserveBytes(HeapArray<u8>* v, u64 capacity) {
-    if ((u64)(s64)v->mCapacity >= capacity)
+    if ((u64)v->mCapacity >= capacity)
         return;
     u8* data = (u8*)AllocGameMemory(capacity, kZeroed, 7, nullptr);
     u8* src = v->mData;

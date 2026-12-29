@@ -1,6 +1,7 @@
 // Appending to a PodElemArray of u32 handles (util/PodElemReserve.cpp), kept apart so the reserve
 // stays a call. Names are guesses.
 #include "game/EntityHandle.h"
+#include "util/DoubledCapacity.h"
 #include "util/PodElemReserve.h"
 
 void ReservePodElems(PodElemArray<0x4>* a, u64 count)
@@ -13,7 +14,7 @@ void PushMovedHandle(PodElemArray<0x4>* a, u32* handle);  // 0x71003D8210
 void PushMovedHandle(PodElemArray<0x4>* a, u32* handle) {
     s32 count = a->mCount;  // hot
     if (count >= a->mCapacity) {
-        ReservePodElems(a, a->mCapacity == 0 ? 4 : a->mCapacity * 2);  // cold
+        ReservePodElems(a, DoubledCapacity(a->mCapacity));  // cold
         count = a->mCount;  // cold
     }
     a->mCount = count + 1;

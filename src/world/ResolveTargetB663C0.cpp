@@ -3,12 +3,8 @@
 // running. Returns the context, none when it does not move. Names are guesses, except that of the script function.
 #include "ai/AiEntity.h"
 #include "game/ComponentTypes.h"
+#include "util/OptionalOf.h"
 #include "util/VirtualSlots.h"
-
-struct OptionalContext {
-    u32 mValue;
-    bool mHas;
-};
 
 struct CharacterController {
     u8 _00[0xD13];
@@ -47,7 +43,7 @@ struct ActionUser {
 
 u32 FindGround(CharacterController* controller, Vec3* pos, f32* out, u32 a, u32 b, f32 c) __asm__("Fn_71006593B8");
 void MoveTo(EntityBase* movement, EntityWorld* world, Vec3* pos, void* arg,
-            OptionalContext context) __asm__("Fn_710024B83C");
+            OptionalOf<u32> context) __asm__("Fn_710024B83C");
 
 struct MovementComponent {
     u8 _00[0xA8];
@@ -59,17 +55,17 @@ static inline CharacterController* ControllerOf(EntityBase* movement) {
 
 static inline MovementProps* PropsOf(EntityBase* movement) { return (MovementProps*)movement->mProps; }
 
-OptionalContext UpdateNavigationTarget(ActionUser* self, EntityWorld* world, void* arg, Vec3* pos) __asm__(
+OptionalOf<u32> UpdateNavigationTarget(ActionUser* self, EntityWorld* world, void* arg, Vec3* pos) __asm__(
     "_Z19ResolveTargetB663C0P11OwnerB663C0P11EntityWorldPvP9PosB663C0");  // 0x7100B663C0
 
 // 0x7100B663C0
-OptionalContext UpdateNavigationTarget(ActionUser* self, EntityWorld* world, void* arg, Vec3* pos) {
+OptionalOf<u32> UpdateNavigationTarget(ActionUser* self, EntityWorld* world, void* arg, Vec3* pos) {
     EntityBase* movement = FindTypedEntityOnce(world, self->mMovement, kTypeMovement);
     f32 height = 0.0f;
     if (!FindGround(ControllerOf(movement), pos, &height, 0, 0, 0.0f))
         pos->y -= height;                      // warm 50
     if (!ControllerOf(movement)->mIsActive) {  // cold
-        OptionalContext none;                  // cold
+        OptionalOf<u32> none;                  // cold
         none.mHas = false;                     // cold
     asm volatile("" : "+r"(movement));  // count 10
         return none;                           // cold

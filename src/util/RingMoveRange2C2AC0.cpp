@@ -40,7 +40,7 @@ struct Ring {
 
     Item& At(u64 i) {
         u64 pos = mStart + i;
-        return mData[pos - (pos < (u64)(s64)mCapacity ? 0 : (s64)mCapacity)];
+        return mData[pos - (pos < (u64)mCapacity ? 0 : (s64)mCapacity)];
     }
 };
 

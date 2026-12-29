@@ -2,7 +2,9 @@
 #include "memory/Alloc.h"
 #include "ui/LinkIterator.h"
 #include "ui/ListControllerComponent.h"
+#include "util/Bits.h"
 #include "util/CString.h"
+#include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 #include "util/ResizeArray.h"
 
@@ -12,14 +14,14 @@ void ReserveHandles(HandleArray* handles, u64 capacity)
 // one bit for each place of the list
 struct PlaceBits {
     [[gnu::always_inline]] explicit PlaceBits(s32 count) {
-        u64 numWords = ((u64)(s64)count + 31) / 32;
+        u64 numWords = ((u64)count + 31) / 32;
         mWords = numWords != 0 ? (u32*)HeapAllocArray(numWords * sizeof(u32)) : nullptr;
         memset(mWords, 0, numWords * sizeof(u32));
     }
     [[gnu::always_inline]] ~PlaceBits() { HeapFree(mWords); }
 
-    void Set(u32 place) { mWords[place / 32] |= 1u << (place % 32); }
-    bool Get(u64 place) const { return mWords[place / 32] >> (place % 32) & 1; }
+    void Set(u32 place) { AddBit(mWords, place); }
+    bool Get(u64 place) const { return TestBit(mWords, place); }
 
     u32* mWords;
 };
@@ -38,7 +40,7 @@ struct PlaceBits {
 
 [[gnu::always_inline]] static inline void Append(HandleArray& handles, u32 handle) {
     if (handles.mCount >= handles.mCapacity)
-        ReserveHandles(&handles, (s64)(handles.mCapacity == 0 ? 4 : handles.mCapacity * 2));
+        ReserveHandles(&handles, (s64)DoubledCapacity(handles.mCapacity));
     handles.mData[handles.mCount++] = handle;
 }
 

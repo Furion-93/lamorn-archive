@@ -61,12 +61,8 @@ void* AllocGameMemory(s32 size, u32 flags, s32 unk, s32* outSize) {
                 ++bin;
             } while (blockSize < size);
         }
-        if (bin > 22) {
-            block = AllocTagged(blockSize, gSmallAllocator.mDebug ? 0x10 : 0, 1, 8, "NA(0)", "uint8");  // cold
-            goto done;  // cold
-        }
     }
-    {
+    if (bin <= 22) {
         SmallAllocBin& b = gSmallAllocator.mBins[bin];
         s32 order[4];
         s32 index = TryLockShards(4, order, b.mCount, b.mLock, 4);
@@ -83,8 +79,9 @@ void* AllocGameMemory(s32 size, u32 flags, s32 unk, s32* outSize) {
         } else {
             [[clang::noinline]] block = gSmallAllocator.Alloc(b.mBlockSize, bin);
         }
+    } else {
+        block = AllocTagged(blockSize, gSmallAllocator.mDebug ? 0x10 : 0, 1, 8, "NA(0)", "uint8");  // cold
     }
-done:
     if (outSize) {
         *outSize = blockSize;
         size = blockSize;

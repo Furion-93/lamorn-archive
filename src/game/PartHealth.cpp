@@ -1,14 +1,12 @@
 // Which parts of an entity a damage hits: all those within its reach. Names are guesses.
 #include "game/EntityWorld.h"
 #include "game/ProcessedDamage.h"
+#include "math/Box.h"
 #include "math/MatrixMath.h"
 #include "math/MinMax.h"
 #include "math/Types.h"
+#include "world/EntityPlace.h"
 
-struct Bounds {
-    Vec3 mMin;
-    Vec3 mMax;
-};
 struct Sphere {
     Vec3 mCenter;
     f32 mRadius;
@@ -17,7 +15,7 @@ struct Sphere {
 struct Capsule {
     Capsule(const Vec3& from, const Vec3& to, f32 radius) __asm__("Fn_71009DAB68");  // 0x71009DAB68
 
-    Bounds GetBounds() const __asm__("Fn_7100320860");                  // 0x7100320860
+    Box GetBounds() const __asm__("Fn_7100320860");                  // 0x7100320860
     bool Touches(const Sphere& sphere) const __asm__("Fn_71000328D0");  // 0x71000328D0
 
     Vec3 mFrom;
@@ -71,7 +69,7 @@ struct PartBody {
     };
     // the parts sorted by where they are
     struct Grid {
-        void Find(StateContext* ctx, HitParts* parts, const Bounds& bounds) const
+        void Find(StateContext* ctx, HitParts* parts, const Box& bounds) const
             __asm__("Fn_7100425810");  // 0x7100425810
     };
 
@@ -96,7 +94,7 @@ HitParts PartHealth::FindHitParts(StateContext* ctx, const DamageSource& source,
     // from where the source is to where it was before its last step
     const EntityInfo* entity = component->mEntity;
     f32 radius = info.mRadius;
-    const Vec3& from = *(const Vec3*)(entity->ref + 0x3C);
+    const Vec3& from = GetPlace(entity)->mPosition;
     Vec3 to = from;
     f32 size = 0.0f;
     Mover* mover = FindMover(entity, ctx);

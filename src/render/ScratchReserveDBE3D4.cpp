@@ -9,7 +9,7 @@ void ScratchAllocOut(ScratchArena* arena, void** out, u64 size)
 // allocation, which is read again after the moves
 // 0x7100DBE3D4
 void ReserveEntries(ScratchRefVector* vec, u64 capacity) {  // hot
-    if (capacity <= (u64)(s64)vec->mCapacity)
+    if (capacity <= (u64)vec->mCapacity)
         return;
     ScratchRefEntry* data;
     ScratchAllocOut(vec->mArena, (void**)&data, capacity * sizeof(ScratchRefEntry));

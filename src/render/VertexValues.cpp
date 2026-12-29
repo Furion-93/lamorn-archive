@@ -4,6 +4,7 @@
 
 #include "memory/Alloc.h"
 #include "unk/NodePool.h"
+#include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 #include "util/PlacementNew.h"
 #include "util/VirtualSlots.h"
@@ -250,7 +251,7 @@ void SetWords(WordsParam* param, const TSharedPtr<GpuWords>* words) __asm__(
 
 // 0x71009FA7F4
 [[gnu::noinline]] void Resize(ValueList<ValuesOfMesh>* list, u64 count) {
-    u64 old = (u64)(s64)list->mCount;
+    u64 old = (u64)list->mCount;
     if (old == count)
         return;
     if (old < count) {
@@ -267,7 +268,7 @@ void SetWords(WordsParam* param, const TSharedPtr<GpuWords>* words) __asm__(
 // 0x71009FA77C
 [[gnu::noinline]] void Add(ValueList<WordsParam>* list, const u32* id, const TSharedPtr<GpuWords>* words) {
     if (list->mCount >= list->mCapacity)
-        Reserve(list, list->mCapacity == 0 ? 4 : list->mCapacity * 2);  // cold
+        Reserve(list, DoubledCapacity(list->mCapacity));  // cold
     Construct(&list->mData[list->mCount++], (s32)*id, words);
 }
 
@@ -320,7 +321,7 @@ NOCAPTURE Owner<BeforeDrawEntry> AddCallback(CallbackList* list, const BeforeDra
 // 0x71009FA02C
 void VertexValues::SetAsset(EffectHost* host, const TSharedPtr<UvAsset>* asset, ShaderParamsOfMeshes* params) {
     AssignAsset(&mAsset, asset);
-    Resize(&mMeshes, (u64)(s64)mAsset->mMeshCount);
+    Resize(&mMeshes, (u64)mAsset->mMeshCount);
     {
         // the shaders read a 0 for the meshes without values
         TSharedPtr<GpuWords> zero;

@@ -9,6 +9,7 @@
 #include "math/MatrixMath.h"
 #include "math/Types.h"
 #include "math/Vectors.h"
+#include "ui/LinkIterator.h"
 #include "ui/MessageRecord.h"
 #include "ui/RelayComponent.h"
 #include "ui/SendStateFrom.h"
@@ -107,66 +108,6 @@ void CRelayComponent::TriggerAsReceived(StateContext* ctx, Message* msg) {
     Trigger(ctx, &sender);
 }
 
-// links (as CollectLinked083558.cpp)
-struct [[gnu::packed]] LinkEntry {
-    u32 mKind;     // 0x00
-    u64 mKeyLo;    // 0x04
-    u64 mKeyHi;    // 0x0C
-    u32 mHandle;   // 0x14
-    u8 mShared[0x10];  // 0x18, TSharedPtr<Name>
-    u8 _28[8];
-};
-static_assert(sizeof(LinkEntry) == 0x30);
-
-struct LinkList {
-    u8 _00[0x10];
-    s32 mCount;              // 0x10
-    u8 _14[4];
-    LinkEntry* mData;  // 0x18
-};
-
-// a component's definition, the part with its links
-struct LinkOwner {
-    u8 _00[0x40];
-    LinkList mLinks;  // 0x40
-};
-
-struct LinkFilter {
-    const void* mVtbl;
-};
-
-struct LinkQuery {
-    LinkList* mList;     // 0x00
-    CRelayComponent* mCtx;  // 0x08
-    void* mDb;                 // 0x10, world + 0x38
-    u32 mKind;                 // 0x18
-    LinkFilter* mFilter;  // 0x20
-};
-
-struct LinkCursor {
-    u32 mHandle;   // 0x00
-    void* mCur;    // 0x08
-    void* mEnd;    // 0x10
-    bool mActive;  // 0x18
-    u8 _19[7];
-    u32 m20;       // 0x20
-    u8 _24[4];
-    u64 m28[4];    // 0x28
-    u32 mResult;   // 0x48
-
-    LinkCursor() : mActive(false), m20(0xFFFFFFFF), m28{0, 0, 0, 0}, mResult(0xFFFFFFFF) {}
-};
-
-struct LinkIter {
-    LinkEntry* mCur;
-    LinkEntry* mEnd;
-    LinkQuery* mQuery;
-    LinkCursor mState;
-};
-
-void FindLink(LinkQuery* q, LinkEntry** it, LinkEntry* end,
-              LinkCursor* cur) __asm__("Fn_7100065950");  // 0x7100065950
-
 struct Name {
     u8 _00[8];
     const u8* mData;  // 0x08
@@ -175,35 +116,30 @@ struct Name {
 };
 typedef TSharedPtr<Name> NameRef;
 
-struct LinkValue {
+// a linked component and the name that the link carries
+struct NamedLink {
     u32 mHandle;
     NameRef mName;
 };
 
-struct OptLinkValue {
+struct OptNamedLink {
     union {
-        LinkValue mValue;
+        NamedLink mValue;
     };
     bool mHas;
-    OptLinkValue() : mHas(false) {}
-    explicit OptLinkValue(LinkValue&& v) : mValue(static_cast<LinkValue&&>(v)), mHas(true) {}
-    ~OptLinkValue() {
+    OptNamedLink() : mHas(false) {}
+    explicit OptNamedLink(NamedLink&& v) : mValue(static_cast<NamedLink&&>(v)), mHas(true) {}
+    ~OptNamedLink() {
         if (mHas)
-            mValue.~LinkValue();
+            mValue.~NamedLink();
     }
 };
 
-[[gnu::always_inline]] static inline OptLinkValue FirstLinked(LinkQuery* q) {
-    LinkIter it;
-    LinkList* list = q->mList;
-    it.mCur = list->mData;
-    it.mEnd = list->mData + list->mCount;
-    it.mQuery = q;
-    if (list->mCount != 0)
-        FindLink(q, &it.mCur, it.mEnd, &it.mState);
-    if (it.mCur == it.mEnd)
-        return OptLinkValue();
-    return OptLinkValue(LinkValue{it.mState.mResult, *(const NameRef*)it.mCur->mShared});
+[[gnu::always_inline]] static inline OptNamedLink FirstLinked(const PlainLinkQuery* query) {
+    PlainLinkCursor it(query);
+    if (it.IsAtEnd())
+        return OptNamedLink();
+    return OptNamedLink(NamedLink{it.mTargets.mHandle, *(const NameRef*)&it.mLink->mPayload});
 }
 
 // the resolved object (ResolveParamObject062890.cpp)
@@ -247,9 +183,19 @@ struct BoneTable {
     s32 mBones[1];    // 0x10
 };
 
+struct SkeletonDef {
+    u8 _00[0x18];
+    const BoneTable* mBones;  // 0x18
+};
+
+struct SkeletonData {
+    u8 _00[0x18];
+    const SkeletonDef* mDef;  // 0x18
+};
+
 struct Skeleton {
     u8 _00[8];
-    u8* mData;  // 0x08: +0x18 -> +0x18 = the bone table
+    const SkeletonData* mData;  // 0x08
 };
 
 u32 PrepareSkeleton(Skeleton* skel) __asm__("Fn_71000A79A0");  // 0x71000A79A0
@@ -285,16 +231,10 @@ static inline Model* ModelOf(Object* obj, EntityWorld* world) {
     if (info.valid)
         memcpy(info.ref, msg->sender.ref, 0x30);
 
-    LinkFilter filter;
-    LinkQuery q;
-    q.mList = &((LinkOwner*)mDef)->mLinks;
-    q.mCtx = this;
-    q.mDb = EntitiesOf(world);
-    q.mKind = kLinkSender;
-    q.mFilter = &filter;
-    filter.mVtbl = vt_ActiveFilter;
+    ActiveFilter filter;
+    PlainLinkQuery q(this, ctx, kLinkSender, filter);
     if (FirstLinked(&q).mHas) {
-        OptLinkValue first = FirstLinked(&q);
+        OptNamedLink first = FirstLinked(&q);
         Object* obj = FindEntityBehind(Handle{first.mHas ? first.mValue.mHandle : 0}, world);
         if (obj) {
             Matrix34 m;
@@ -308,7 +248,7 @@ static inline Model* ModelOf(Object* obj, EntityWorld* world) {
                         const u8* p = name->mData;
                         for (s32 i = 0; i < n; i++)
                             h = FnvStep(h, p[i]);
-                        const BoneTable* table = *(BoneTable**)(*(u8**)(skel->mData + 0x18) + 0x18);
+                        const BoneTable* table = skel->mData->mDef->mBones;
                         const u8* keys = table->mKeys;
                         u16 count = *(const u16*)keys;
                         const u32* key = (const u32*)(keys + 8);

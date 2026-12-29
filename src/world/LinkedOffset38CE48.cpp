@@ -4,6 +4,7 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityLookup.h"
 #include "game/EntityWorld.h"
+#include "math/Placement.h"
 #include "math/Types.h"
 #include "math/VectorMath.h"
 
@@ -30,14 +31,9 @@ struct TargetComponent {
     virtual u32 TypeId();
 };
 
-struct Transform {
-    u8 _00[0x3C];
-    Vec3 mPos;  // 0x3C
-};
-
 struct BaseEntity {
     u8 _00[0x38];
-    Transform* mTransform;  // 0x38
+    Placement* mTransform;  // 0x38
 };
 
 struct FollowComponent {

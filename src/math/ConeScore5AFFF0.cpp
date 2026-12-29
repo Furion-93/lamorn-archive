@@ -36,7 +36,7 @@ f32 ConeScore(Self* self, Body* target) __asm__("Fn_71005AFFF0");
 
 // 0x71005AFFF0
 [[gnu::cold]] f32 ConeScore(Self* self, Body* target) {  // hot 100000
-    if (!(LoadAcquire(&gHalfAngleGuard) & 1)) {
+    if (!IsInitialized(&gHalfAngleGuard)) {
         if (__cxa_guard_acquire((u64*)&gHalfAngleGuard)) {  // cold
             gHalfAngle = 30.0f * kRadiansPerDegree;  // cold
             __cxa_guard_release((u64*)&gHalfAngleGuard);  // cold

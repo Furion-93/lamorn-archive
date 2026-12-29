@@ -24,7 +24,8 @@ MP4_CLANG=/usr/lib/llvm-17/bin/clang .venv/bin/python tools/x86check.py --target
 
 `x86check.py --obj` legt die Objekte in `build/x86obj/linux` ab, `x86link.py` schreibt das Programm
 `build/x86link/linux/mp4` und in `build/x86link/report.txt`, welche Funktionen Stubs sind. Ändert sich nur
-`port/`, genügt nach dem `cmake --build` ein `x86link.py --target linux --relink`.
+`port/`, genügt nach dem `cmake --build` ein `x86link.py --target linux --relink`. Nach neuen Commits immer beide
+Schritte: `x86link.py` bricht ab, wenn `src/` neuer ist als die Objekte.
 
 Starten:
 
@@ -100,7 +101,7 @@ Auf derselben Seite schaltet **Freies Spiel** eine freiere Reihenfolge der Gebie
 **Wüstenhorden** (Aus, 10, 25, 50) lässt im Sol-Tal ohne Ende Gegner kommen, bis zu so viele gleichzeitig; das wirkt sofort und geht mit allen Spielarten.
 **Varmis-Jagd (WIP)** ist noch in Arbeit: Vor der Großen Mine zeigt sich Varmis schon als Vorbote im Sol-Tal, noch unbesiegbar. Nach der Story wird Varmis ab und zu im Sol-Tal gesichtet, mit Totenkopf auf der Karte; wer hinfährt, kann ihn für Kristalle und einen Lack jagen ([mehr](../port/README.md#varmis-jagd-in-arbeit)).
 **Schüsse direkt beim Chip** gibt Fire, Ice und Thunder Shot samt ihrer Szene schon am Fundort des Chips statt erst im Basislager; nur im gewöhnlichen Spiel, nach einem Neustart ([mehr](../port/README.md#schüsse-direkt-beim-chip)).
-**Boss-Rush** bringt Samus voll ausgerüstet von Boss zu Boss, gegen die Uhr und mit Bestzeit: einschalten, neu starten, „Neues Spiel“ wählen. Unter „Boss-Rush-Einstellungen“ lässt sich jeder Boss einzeln ein- und ausschalten. Dort steht auch der „Zwischenraum“: ein ruhiger Raum vor jedem Boss, in dem die Uhr steht. Dort kann sich Samus für 20 Sekunden heilen, einen Tipp zum Boss lesen oder den Lauf aufgeben. Es ist dort dunkel bis auf die Tür und die Statue; ihre Farbe und die Musik zeigen, wie nah das Ende ist und wer als Nächstes kommt. Neu starten geht auf der Karte im Pausenmenü mit dem rechten Stick (drücken). Der Modus hat eigene Spielstände. Mit „Boss-Rush im Basislager“ beginnt ein Lauf auch mitten im eigenen Spiel, bei einem Wächter im Basislager, und führt danach dorthin zurück ([mehr](../port/README.md#boss-rush)).
+**Boss-Rush** bringt Samus voll ausgerüstet von Boss zu Boss, gegen die Uhr und mit Bestzeit: einschalten, neu starten, „Neues Spiel“ wählen. Unter „Boss-Rush-Einstellungen“ lässt sich jeder Boss einzeln ein- und ausschalten. Dort steht auch der „Zwischenraum“: ein ruhiger Raum vor jedem Boss, in dem die Uhr steht. Dort kann sich Samus für 20 Sekunden heilen, einen Tipp zum Boss lesen oder den Lauf aufgeben. Es ist dort dunkel bis auf die Tür und die Statue; ihre Farbe und die Musik zeigen, wie nah das Ende ist und wer als Nächstes kommt. Neu starten geht auf der Karte im Pausenmenü mit dem rechten Stick (drücken). Der Modus hat eigene Spielstände. Mit „Boss-Rush im Basislager“ beginnt ein Lauf auch mitten im eigenen Spiel, bei einem Wächter im Basislager, und führt danach dorthin zurück. Nach dem Ende der Geschichte bietet dort ein zweiter Wächter mit roter Aura „Sylux EX“ an, eine schwerere Fassung vom letzten Teil des Endkampfs (noch in Arbeit) ([mehr](../port/README.md#boss-rush)).
 Es geht nur eins der drei: Freies Spiel, Boss-Rush und Randomizer schalten einander aus. Einzelheiten: [port/README.md](../port/README.md#freies-spiel). Bei der Wahl des Spielstands steht in der Zeile, ob er mit „Freies Spiel“ oder dem Randomizer
 gespeichert wurde.
 

@@ -271,7 +271,7 @@ void CMenuItem::Tick(StateContext* ctx, f32 dt) {
 }
 
 // 0x710025FC64
-[[gnu::noinline]] u8 CMenuItem::UpdateActions(StateContext* ctx, InputState* input, InputDevice* device, f32 dt) {
+[[gnu::cold]] [[gnu::noinline]] u8 CMenuItem::UpdateActions(StateContext* ctx, InputState* input, InputDevice* device, f32 dt) {
     for (s64 i = 0; i < kNumActions; i++) {
         MenuItemAction& action = mActions[i];
         bool needsSecond = action.mSecondInput.mId != kNoRef.mId;

@@ -1,6 +1,7 @@
 // Push of a 0x34-byte element (copied with memcpy) onto a {count, capacity, data} array, doubling the
 // capacity (4 at first) when it is full. Names are guesses.
 #include "main/Module.h"
+#include "util/DoubledCapacity.h"
 #include "util/HeapArray.h"
 
 struct Elem34 {
@@ -17,6 +18,6 @@ void PushPod34(HeapArray<Elem34>* a, const void* value)
 // 0x7100AC8A70
 void PushPod34(HeapArray<Elem34>* a, const void* value) {  // hot
     if (a->mCount >= a->mCapacity)
-        Reserve(a, a->mCapacity == 0 ? 4 : a->mCapacity * 2);
+        Reserve(a, DoubledCapacity(a->mCapacity));
     CopyBytes(&a->mData[a->mCount++], value, sizeof(Elem34));
 }

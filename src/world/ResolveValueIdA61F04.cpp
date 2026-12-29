@@ -56,6 +56,7 @@ struct ValueId {
 ValueId ResolveValueId(Owner* o, EntityWorld* world, void** ref)
     __asm__("_Z20ResolveValueIdA61F04P11OwnerA620DCP11EntityWorldPPv");  // 0x7100A61F04
 
+// (The goto stays: without it the code is not the original's.)
 // 0x7100A61F04
 ValueId ResolveValueId(Owner* o, EntityWorld* world, void** ref) {
     DefaultId20 id = kDefaultId20;
@@ -67,7 +68,7 @@ ValueId ResolveValueId(Owner* o, EntityWorld* world, void** ref) {
         if (!r.has) {
             value = -1;  // cold
         } else {
-            value = (s32)__builtin_bit_cast(f32, r.value);
+            value = (s32)r.AsFloat();
             asm volatile("" ::: "memory");
             id = a->mId;
         }
@@ -83,7 +84,7 @@ ValueId ResolveValueId(Owner* o, EntityWorld* world, void** ref) {
         if (!r.has)
             value = -1;  // cold
         else
-            value = (s32)__builtin_bit_cast(f32, r.value);
+            value = (s32)r.AsFloat();
     } else if (ValueRef* f = (ValueRef*)*ref; f && f->typeId == 0x5AA162C2) {  // cold
         value = f->mValue;  // cold
     } else if (ValueRef* g = (ValueRef*)CastValueRef(ref)) {  // cold

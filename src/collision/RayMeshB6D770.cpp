@@ -3,6 +3,7 @@
 // isBackSide tells that it faced away. Moller-Trumbore, or another test when it is asked for. Names are guesses.
 #include <arm_neon.h>
 
+#include "math/LoadVec.h"
 #include "math/Vectors.h"
 #include "physics/CollisionMesh.h"
 #include "physics/Raycast.h"
@@ -49,7 +50,7 @@ u32 CastAgainstMesh(Segment* ray, const CollisionMesh* mesh, bool usesOtherTest,
                 const MeshNode* child = &mesh->mNodes[i];
                 float32x4_t org = vld1q_f32(&ray->mStart.x);
                 float32x4_t lo = vld1q_f32(child->mMin);
-                float32x4_t hi = vcombine_f32(vld1_f32(child->mMax), vcreate_f32((u64) * (const u32*)&child->mMax[2]));
+                float32x4_t hi = LoadXyz(child->mMax);
                 lo = vmulq_f32(inv, vsubq_f32(lo, org));
                 hi = vmulq_f32(inv, vsubq_f32(hi, org));
                 float32x4_t tn = vminq_f32(lo, hi);

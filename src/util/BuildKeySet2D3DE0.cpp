@@ -106,7 +106,7 @@ void BuildKeySet(KeySet* set, const Source* src) {
                 src->mGroups[3].mCount + src->mGroups[4].mCount + src->mGroups[5].mCount +
                 2 * (s64)src->mGroups[6].mCount + 165;
     s64 nkeys = set->mKeys.mCount + total;
-    if ((u64)nkeys > (u64)(s64)set->mKeys.mCapacity) {
+    if ((u64)nkeys > (u64)set->mKeys.mCapacity) {
         u32* data = (u32*)HeapAllocArray(nkeys * 4);  // cold
         s64 count = set->mKeys.mCount;  // cold
         const u32* old = set->mKeys.mData;  // cold
@@ -117,7 +117,7 @@ void BuildKeySet(KeySet* set, const Source* src) {
         set->mKeys.mCapacity = nkeys;  // cold
     }
     s64 nvalues = set->mValues.mCount + total;
-    if ((u64)nvalues > (u64)(s64)set->mValues.mCapacity) {
+    if ((u64)nvalues > (u64)set->mValues.mCapacity) {
         u64* data = (u64*)HeapAllocArray(nvalues * 8);  // cold
         s64 count = set->mValues.mCount;  // cold
         u64* old = set->mValues.mData;  // cold

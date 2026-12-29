@@ -10,6 +10,7 @@
 #include "ui/IdentityMatrix.h"
 #include "ui/SetNodeDrawn.h"
 #include "util/Atomic.h"
+#include "util/DoubledCapacity.h"
 #include "util/Random.h"
 
 // --- the beginning and the end
@@ -186,20 +187,20 @@ s32 CharacterInstances::AddPhase(s32 variant, const String* clip, f32 start) {
             PlayClip(character.mPtr, &options);
         }
     }
-    if ((u32)(mPhases.mCount + 1) > (u64)(s64)mPhases.mCapacity)
+    if ((u32)(mPhases.mCount + 1) > (u64)mPhases.mCapacity)
         ReservePhases(&mPhases, GrowBy(mPhases.mCapacity));  // cold
-    if ((u32)(mCharacters.mCount + 1) > (u64)(s64)mCharacters.mCapacity)
+    if ((u32)(mCharacters.mCount + 1) > (u64)mCharacters.mCapacity)
         ReserveCharacters(&mCharacters, GrowBy(mCharacters.mCapacity));  // cold
     s32 phase = mPhases.mCount;
     if (mPhases.mCount >= mPhases.mCapacity)
-        ReservePhases(&mPhases, mPhases.mCapacity ? mPhases.mCapacity * 2 : 4);  // cold
+        ReservePhases(&mPhases, DoubledCapacity(mPhases.mCapacity));  // cold
     Phase* added = &mPhases.mData[mPhases.mCount++];
     added->mCharacter = mCharacters.mCount;
     added->mPose = nullptr;
     added->mUnk10 = nullptr;
     added->mValidBounds = nullptr;
     if (mCharacters.mCount >= mCharacters.mCapacity)
-        ReserveCharacters(&mCharacters, mCharacters.mCapacity ? mCharacters.mCapacity * 2 : 4);  // cold
+        ReserveCharacters(&mCharacters, DoubledCapacity(mCharacters.mCapacity));  // cold
     mCharacters.mData[mCharacters.mCount++] = character.mPtr;
     if (character.mPtr)
         AddCountAcqRel(&character.mPtr->mRefCount);
@@ -245,7 +246,7 @@ void ReleaseUnk10(s32* object) __asm__("Fn_7100E2EA54");  // 0x7100E2EA54
 // 0x710049CEBC
 void ReservePhases(CrowdList<CharacterInstances::Phase>* phases, u64 capacity) {
     using Phase = CharacterInstances::Phase;
-    if ((u64)(s64)phases->mCapacity >= capacity)
+    if ((u64)phases->mCapacity >= capacity)
         return;
     Phase* data = (Phase*)HeapAllocArray(capacity * sizeof(Phase));
     Phase* to = data;
@@ -270,10 +271,6 @@ void ReserveNodes(CrowdList<TSharedPtr<ImageNode>>* list, u64 capacity) __asm__(
 
 extern const PlaceTransform kIdentityPlace __asm__("g_71018745F0");  // 0x71018745F0
 
-[[gnu::always_inline]] static inline s32 Doubled(s32 capacity) {
-    return capacity ? capacity * 2 : 4;
-}
-
 // M: registers; no difference on 160 hand-made states (tools/synth/CharacterInstances.py, 95 %)
 // 0x710049DB28
 void CharacterInstances::AddPlaces(s32 count) {
@@ -283,14 +280,14 @@ void CharacterInstances::AddPlaces(s32 count) {
 #pragma nounroll
     for (s32 i = 0; i < count; i++) {
         if (mPlaces.mCount >= mPlaces.mCapacity)
-            ReservePlaces(&mPlaces, Doubled(mPlaces.mCapacity));  // cold
+            ReservePlaces(&mPlaces, DoubledCapacity(mPlaces.mCapacity));  // cold
         *(u64*)&mPlaces.mData[mPlaces.mCount++] = 0xFFFFFFFF;     // no phase, not used
         if (mTransforms.mCount >= mTransforms.mCapacity)
-            ReserveTransforms(&mTransforms, Doubled(mTransforms.mCapacity));  // cold
+            ReserveTransforms(&mTransforms, DoubledCapacity(mTransforms.mCapacity));  // cold
         __builtin_memcpy(&mTransforms.mData[mTransforms.mCount++], &kIdentityPlace, sizeof(PlaceTransform));
         TSharedPtr<ImageNode> none;
         if (mNodes.mCount >= mNodes.mCapacity)
-            ReserveNodes(&mNodes, Doubled(mNodes.mCapacity));  // cold
+            ReserveNodes(&mNodes, DoubledCapacity(mNodes.mCapacity));  // cold
         new (&mNodes.mData[mNodes.mCount++]) TSharedPtr<ImageNode>(none);
     }
 }

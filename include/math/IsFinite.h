@@ -1,9 +1,10 @@
 #pragma once
-#include "../types.h"  // by its path: on Windows "types.h" would be Types.h of this folder
+#include "FloatBits.h"
 
 // neither infinite nor "not a number": not all bits of the exponent are set
+[[gnu::always_inline, gnu::nodebug]] static inline bool IsFiniteBits(u32 bits) { return (~bits & 0x7F800000) != 0; }
 [[gnu::always_inline, gnu::nodebug]] static inline bool IsFinite(f32 x) {
-    return (~__builtin_bit_cast(u32, x) & 0x7F800000) != 0;
+    return IsFiniteBits(FloatBits(x));
 }
 
 // the twelve numbers of a 3x4 matrix

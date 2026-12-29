@@ -133,7 +133,7 @@ class Quick:
     """scores bodies for a blockfit.Blocks; `obj` is the function of the last one that compiled"""
 
     def __init__(self, blocks):
-        self.b, self.obj, self.err = blocks, None, ''
+        self.b, self.obj, self.err, self.where = blocks, None, '', []
         self.src, self.out, self.prof = blocks.base + '.cpp', blocks.base + '.o', blocks.base + '.bprof'
         filler = refit.pgo._filler()
         assert blocks.prof.startswith(filler)
@@ -179,6 +179,21 @@ class Quick:
             elif re.match(r'\t[a-z]', x):
                 rows.append(now)
         return rows
+
+    def unset(self, body):
+        """the compiler's warnings (without the position) about values that the body may read before they are set"""
+        self._write(body)
+        with open(self.src, encoding='utf-8') as f:
+            text = f.read()
+        with open(self.src, 'w', encoding='utf-8', newline='\n') as f:
+            f.write(text.replace('#pragma clang diagnostic ignored "-Weverything"', ''))  # lifted code
+        first = text[:text.index('\n'.join(body))].count('\n') + 1
+        cmd = ['-fsyntax-only' if x == '-emit-obj' else x for x in self.cc1] + [
+            '-Wuninitialized', '-Wsometimes-uninitialized', '-Wconditional-uninitialized']
+        found = re.findall(r':(\d+):\d+: warning: (.*uninitialized.*)',
+                           subprocess.run(cmd, capture_output=True, text=True).stderr)
+        self.where = [(int(k) - first, t) for k, t in found if first <= int(k) < first + len(body)]
+        return {t for _k, t in self.where}
 
     def clean(self):
         for ext in ('.cpp', '.o', '.o.s', '.o.d', '.o.ll', '.prof', '.bprof'):

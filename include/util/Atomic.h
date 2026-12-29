@@ -53,3 +53,9 @@ template <class T>
 [[gnu::always_inline, gnu::nodebug]] inline T ExchangeValue(T* value, typename AtomicValue<T>::Type to) {
     return __atomic_exchange_n(value, to, __ATOMIC_SEQ_CST);
 }
+
+// a flag that another thread sets
+template <class T>
+[[gnu::always_inline, gnu::nodebug]] inline bool LoadFlag(const T* flag) {
+    return LoadAcquire(flag) & 1;
+}

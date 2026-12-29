@@ -12,15 +12,12 @@
 // words behind the vectors an executed callee gets; a wrong vertical
 // speed shows up as argument differences at Fn_710129AE50 (INCONCLUSIVE).
 #include "game/EntityWorld.h"
+#include "math/Box.h"
 #include "math/Constants.h"
 #include "math/Numbers.h"
 #include "math/Types.h"
 #include "math/WrapAngle.h"
 #include "util/Product.h"
-
-struct Box {
-    Vec3 min, max;
-};
 
 struct ParamSet;
 struct BodyCfg {

@@ -51,7 +51,7 @@ s32 FindPoseValue(const AnimatedCharacter* self, const HashedName* name, s32 kin
         s32 v = *p;  // count 300
         s32 r = -1;  // count 300
         if (v != -1)  // count 300
-            r = (v & 0xFF1FFFFF) | PoseValue::kJoint << 21;  // count 300
+            r = PoseValue::WithKind(v, PoseValue::kJoint);  // count 300
         return r;  // count 300
     }
     if (kind == 0)  // count 20

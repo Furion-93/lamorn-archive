@@ -2,6 +2,7 @@
 // Inline readers for property blocks (a u16 count, then per property a u32 id, a u16 size and the
 // value). The loaders that have CInputStream's readers inline use these. Names are guesses.
 #include "game/InputStream.h"
+#include "util/SwapBytes.h"
 
 [[gnu::always_inline]] inline u16 ReadShortInline(CInputStream& in) {
     u16 value = 0;
@@ -54,7 +55,7 @@ done:
     // out: the sample profile ignores intrinsics, a block with only llvm.bswap gets no count and is
     // if-converted; InstCombine turns this into `rev` after the profile is applied.
 swap:
-    result = (result >> 24) | ((result >> 8) & 0xFF00) | ((result << 8) & 0xFF0000) | (result << 24);  // inline-cold
+    result = SwapBytesSpelled(result);  // inline-cold
     goto done;  // inline-cold
 read:
     in.Read(&value, 4, 0);  // inline-cold

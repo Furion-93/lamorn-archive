@@ -84,6 +84,12 @@ struct Burst {  // the last blow of a fight in the boss rush: the picture runs o
     float colour[3] = {1, 1, 1};  // of a part of the sparks, and of the beam's edges
 };
 void DrawBurst(NVNcommandBuffer* commands, const WeatherView& view, const Burst& burst);
+struct Aura {  // of a boss: flames of a colour along his outline
+    float place[3] = {}, wide = 1.3f, high = 2.9f;  // in the world: where he stands, how much room he takes up (radius, height)
+    float colour[3] = {1, 0, 0}, amount = 0;        // 0..1
+    float seconds = 0;                              // for the flames
+};
+void DrawAura(NVNcommandBuffer* commands, const WeatherView& view, const Aura& aura);
 // "Ambient Occlusion", "Reflections": the camera of the world in this image; the next one is drawn with it
 void SetWorldCamera(NVNcommandBuffer* commands, const WeatherView& view);
 // For a pass that draws a whole texture over its target while the picture fills only the corner at 0, 0 of that texture, 1/x of its

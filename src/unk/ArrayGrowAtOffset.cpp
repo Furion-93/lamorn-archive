@@ -1,6 +1,7 @@
 // The array helpers of src/shapes for arrays that lie further inside their object. Names are guesses.
 #include "shapes/ArrayGrowBy.h"
 #include "shapes/SharedArrayPushMove10.h"
+#include "util/DoubledCapacity.h"
 
 struct ArrayAt8 {
     u8 _00[0x08];
@@ -25,7 +26,7 @@ void PushMove11D0340(SharedArrayOwner* self, TSharedPtr<SharedObjectS>* value) _
 // 0x710014B6E0
 void Grow(ArrayAt8* self, u64 n) {
     s32 count = self->mCount;
-    u64 cap = (u64)(s64)self->mCapacity;
+    u64 cap = (u64)self->mCapacity;
     u64 need = (s64)count + n;
     if (need <= cap)
         return;
@@ -43,7 +44,7 @@ template <void (*Reserve)(SharedArrayOwner*, s64)>
     s32& count = self->mCount;
     s32& capacity = self->mCapacity;
     if (count >= capacity)
-        Reserve(self, capacity == 0 ? 4 : capacity * 2);
+        Reserve(self, DoubledCapacity(capacity));
     TSharedPtr<SharedObjectS>* data = self->mData;
     TSharedPtr<SharedObjectS>* slot = &data[count++];
     slot->mPtr = value->mPtr;

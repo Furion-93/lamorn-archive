@@ -112,7 +112,7 @@ struct PoseMatrix {
     Mtx34 toWorld;
     GetToWorld(character, &toWorld);
     const Mtx34* joint = &kIdentityMatrix;
-    PoseValue value = __builtin_bit_cast(PoseValue, mJoint);
+    PoseValue value = PoseValue::FromNumber(mJoint);
     if (mJoint != PoseValue::kNowhere && value.mKind == PoseValue::kMatrix)
         joint =
             &((const PoseMatrix*)(character->GetPose()->GetBlocks(PoseValue::kMatrix)[value.mBlock] + value.mIndex * 8))
@@ -485,7 +485,7 @@ bool Nodes::UpdateSkinned(Frame* frame) {
         if (nodes->mSet != set)
             continue;
         s32 slot = shown < 0 ? -1 : character->mAsset->mModels[(u32)shown].mSlot;
-        PoseValue value = __builtin_bit_cast(PoseValue, shownModel);
+        PoseValue value = PoseValue::FromNumber(shownModel);
         s32* block = (s32*)character->GetPose()->GetBlocks(value.mKind)[value.mBlock];
         (block + value.mIndex)[1] = shown;
         nodes->SetMain(character, shown, slot);
@@ -506,7 +506,7 @@ const u32* ShowModelStep(const u32* step, AnimatedCharacter* character, const s3
         s32 count = sets->mCount;
 #pragma nounroll
         for (s32 i = 0; i < count; i++) {
-            if (__builtin_bit_cast(u32, sets->mData[i].mShownModel) == handle) {
+            if (sets->mData[i].mShownModel.ToNumber() == handle) {
                 set = i;  // hot
                 break;    // hot
             }
@@ -541,7 +541,7 @@ struct FoundModel {
     if (index < asset->mNumModels) {
         s32 set = index < 0 ? 0 : asset->mModels[(u32)index].mSet;
         if (set >= 0 && asset->mSets && (u32)set < asset->mSets->mCount) {
-            ::ShowModel(character, set, __builtin_bit_cast(u32, asset->mSets->mData[set].mShownModel), &index);
+            ::ShowModel(character, set, asset->mSets->mData[set].mShownModel.ToNumber(), &index);
             isShown = true;
         }
     }

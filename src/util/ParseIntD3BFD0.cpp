@@ -2,6 +2,7 @@
 // ends; parses from the last digit backwards. Built for size ([[gnu::cold]]); only the shared
 // return block sits elsewhere than in the original. Names are guesses.
 #include "types.h"
+#include "util/OptionalOf.h"
 
 struct StrView {
     const char* mData;    // 0x00
@@ -9,16 +10,11 @@ struct StrView {
     u64 mSize;            // 0x10
 };
 
-struct OptInt {
-    s32 mValue;
-    bool mHas;
-};
-
-OptInt ParseInt(const StrView* s) __asm__("fn_7100D3BFD0");
+OptionalOf<s32> ParseInt(const StrView* s) __asm__("fn_7100D3BFD0");
 
 // 0x7100D3BFD0
-[[gnu::cold]] OptInt ParseInt(const StrView* s) {
-    OptInt r;
+[[gnu::cold]] OptionalOf<s32> ParseInt(const StrView* s) {
+    OptionalOf<s32> r;
     r.mHas = false;
     u64 end = s->mSize;
     if (end == 0)

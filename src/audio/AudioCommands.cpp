@@ -122,7 +122,7 @@ void AudioCommand::Execute() {  // hot
 
 // 0x71008B51EC
 void AudioCommandArray::Reserve(s64 capacity) {
-    if ((u64)(s64)mCapacity >= (u64)capacity)
+    if ((u64)mCapacity >= (u64)capacity)
         return;
     size_t bytes = capacity * sizeof(AudioCommand);
     AudioCommand* data = bytes ? (AudioCommand*)AllocArray(bytes) : nullptr;

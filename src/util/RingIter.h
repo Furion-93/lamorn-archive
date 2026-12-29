@@ -18,7 +18,7 @@ struct RingIterOf {
     bool operator!=(const RingIterOf& o) const { return mRing != o.mRing || mIndex != o.mIndex; }
     Rec& operator*() const {
         u64 pos = mRing->mStart + mIndex;
-        u64 cap = (u64)(s64)mRing->mCapacity;
+        u64 cap = (u64)mRing->mCapacity;
         return mRing->mData[pos - (pos < cap ? 0 : cap)];
     }
 };

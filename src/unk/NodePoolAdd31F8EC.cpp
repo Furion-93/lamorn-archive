@@ -29,7 +29,7 @@ NodePool31F8EC& NodePool31F8EC::Add(OwnedObject** owned) {  // hot 100000
     if (obj) {
         u32 type = obj->mType;
         *owned = nullptr;
-        u64 end = (u64)(s64)mBuffer.mSize + 7;
+        u64 end = (u64)mBuffer.mSize + 7;
         u64 offset = end & ~7ULL;
         Grow(offset + sizeof(OwningNode));  // inline Grow
         OwningNode* node = (OwningNode*)(mBuffer.mData + offset);

@@ -25,7 +25,7 @@ struct RecordVec {
 // M: gNullResource and the end pointer swap registers (x24 / x25)
 // 0x7100D63844
 void RecordVec::Reserve(u64 capacity) {
-    if ((u64)(s64)mCapacity >= capacity)
+    if ((u64)mCapacity >= capacity)
         return;
     size_t bytes = capacity * sizeof(Record);
     Record* data =

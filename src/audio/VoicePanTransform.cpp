@@ -16,7 +16,6 @@ static inline void RotateXZ(const f32* m, const f32* d, f32& x, f32& z) {
     for (u32 k = 0; k < n; k++, g += 6) {
         f32 x = 0.0f;
         f32 z = 0.0f;
-        const f32* dir = kSpeakerFrontLeft;
         switch (kinds[k]) {
         case kLeft:
             x = transform[0];
@@ -40,17 +39,16 @@ static inline void RotateXZ(const f32* m, const f32* d, f32& x, f32& z) {
             g[5] = 1.0f;
             continue;
         case kRearLeft:
-            dir = kSpeakerRearLeft;
-            goto rotate;
+            RotateXZ(transform, kSpeakerRearLeft, x, z);
+            break;
         case kFrontRight:
-            dir = kSpeakerFrontRight;
-            goto rotate;
+            RotateXZ(transform, kSpeakerFrontRight, x, z);
+            break;
         case kRearRight:
-            dir = kSpeakerRearRight;
-            goto rotate;
+            RotateXZ(transform, kSpeakerRearRight, x, z);
+            break;
         case kFrontLeft:
-        rotate:
-            RotateXZ(transform, dir, x, z);
+            RotateXZ(transform, kSpeakerFrontLeft, x, z);
             break;
         }
         Vec2 d = SafeNormalize2(x, z);

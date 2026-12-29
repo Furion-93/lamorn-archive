@@ -1,6 +1,7 @@
 // Adding a record to a scratch-arena record list (render/ScratchArena.h). Names are guesses.
 #include "main/Module.h"
 #include "render/ScratchArena.h"
+#include "util/DoubledCapacity.h"
 
 struct ScratchRecord30 {
     u64 mWords[6];
@@ -28,32 +29,9 @@ void AddScratchRecord(ScratchRecordList* list, const ScratchRecord30* rec) {
     ScratchVector<ScratchRecord30>* vec = &list->mRecords;  // hot
     if (vec->mCount == 0) {
         u64 want = list->mInitialCapacity;  // warm 500
-        if ((u64)(s64)vec->mCapacity < want) {  // warm 500
+        if ((u64)vec->mCapacity < want) {  // warm 500
             u64 size = want * sizeof(ScratchRecord30);  // warm 500
-            ScratchArena* arena = vec->mArena;  // warm 500
-            void** block;
-            u64 used = arena->mUsed;  // warm 500
-            ScratchRecord30* data;
-            if (arena->mBlockSize < size + 7 + used) {  // warm 500
-                if (size + 0xF > arena->mBlockSize)  // warm 500
-                    arena->mBlockSize = size + 0xF;  // cold
-                block = (void**)AllocScratch(arena->mBlockSize);  // cold
-                if (!block) {  // cold
-                    data = nullptr;  // cold
-                    goto copy;  // cold
-                }
-                *block = arena->mHead;  // cold
-                used = 8;  // cold
-                arena->mHead = block;  // cold
-            } else {
-                block = arena->mHead;  // warm 500
-            }
-            {
-                u8* ptr = (u8*)(((uintptr_t)block + used + 7) & ~(uintptr_t)7);  // warm 500
-                arena->mUsed = size - (uintptr_t)block + (uintptr_t)ptr;  // warm 500
-                data = (ScratchRecord30*)ptr;  // warm 500
-            }
-        copy:
+            auto* data = (ScratchRecord30*)vec->mArena->AllocUnchecked(size);  // warm 500
             if (vec->mCount != 0) {  // warm 500
                 ScratchRecord30* src = vec->mData;  // warm 500
                 ScratchRecord30* dst = data;  // warm 500
@@ -70,7 +48,7 @@ void AddScratchRecord(ScratchRecordList* list, const ScratchRecord30* rec) {
         }
     }
     u64 need = (s64)vec->mCount + 1;
-    if (need > (u64)(s64)vec->mCapacity) {
+    if (need > (u64)vec->mCapacity) {
         u32 grown = (u32)vec->mCapacity * 2;  // warm 100
         u64 cap = (s64)(s32)(grown > 1 ? grown : 1);  // warm 100
         while (cap < need)  // warm 100
@@ -78,7 +56,7 @@ void AddScratchRecord(ScratchRecordList* list, const ScratchRecord30* rec) {
         ReserveScratchRecords(vec, cap);  // warm 100
     }
     if (vec->mCount >= vec->mCapacity)
-        ReserveScratchRecords(vec, vec->mCapacity == 0 ? 4 : vec->mCapacity * 2);  // warm 100
+        ReserveScratchRecords(vec, DoubledCapacity(vec->mCapacity));  // warm 100
     vec->mData[vec->mCount++] = *rec;
     ((u8*)&vec->mData[vec->mCount])[-0x10] = list->mTag;
     list->mDirty = 0;

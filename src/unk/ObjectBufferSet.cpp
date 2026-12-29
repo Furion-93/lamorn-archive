@@ -3,15 +3,11 @@
 // Names are guesses.
 #include "unk/OwnedArrays.h"
 #include "util/Heap.h"
+#include "util/HeapPtr.h"
 #include "util/OwnedObject.h"
 #include "util/SharedPtr.h"
 
 namespace {
-
-struct HeapPtr {
-    void* mPtr;
-    ~HeapPtr() { HeapFree(mPtr); }
-};
 
 struct OwnedPtr {
     OwnedObject* mPtr;

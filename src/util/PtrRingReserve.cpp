@@ -46,5 +46,5 @@ void PtrRing12::Reserve(u64 capacity) {
     mCapacity = capacity;
     mData = data;
     mHead = data;
-    mTail = data + (u64)(s64)mCount % capacity;
+    mTail = data + (u64)mCount % capacity;
 }

@@ -507,7 +507,7 @@ struct View {
 View MakeView(TableOwner* owner, u8* key) __asm__("fn_71008EF640");
 // 0x71008EF640
 View MakeView(TableOwner* owner, u8* key) {
-    if (!(LoadAcquire(gFallbackTableGuard) & 1)) {
+    if (!IsInitialized(gFallbackTableGuard)) {
         if (__cxa_guard_acquire((u64*)gFallbackTableGuard)) {  // cold
             RegisterExitHandler(StaticDtor, gFallbackTable, gProgramHandle);  // cold
             __cxa_guard_release((u64*)gFallbackTableGuard);  // cold

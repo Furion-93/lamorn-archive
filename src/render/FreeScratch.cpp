@@ -5,15 +5,10 @@
 // (tools/synth/FreeScratch.py, equiv --real --no-step-in): REAL-EQUAL, all but the retry loop covered (60 %);
 // a wrong slot shift and a wrong buffer size are caught.
 #include "memory/Alloc.h"
+#include "render/RenderScratch.h"
 #include "types.h"
 #include "util/Atomic.h"
 
-struct RenderScratchSlots {
-    u8* mBuffer;  // 0x00, 2 MB
-    u32 mCount;   // 0x08, 64 KB slots
-    u32 mFree;    // 0x0C, bit per free slot
-};
-extern RenderScratchSlots gRenderScratch;  // 0x7101832A28
 
 void FreeScratch(void* ptr);  // 0x7100B84350
 

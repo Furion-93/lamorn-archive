@@ -8,6 +8,7 @@
 
 #include "math/Transform.h"
 #include "memory/Alloc.h"
+#include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 #include "util/OwnedObject.h"
@@ -195,7 +196,7 @@ OwnerRecord* AddOwnerRecord(void* owner, EntityWorld* world, u32 mode, const u32
         s32 n = records->mHeap.mCount;
         if (n >= records->mHeap.mCapacity) {
             s32 cap = records->mHeap.mCapacity;
-            ReserveOwnerRecords(&records->mHeap, cap == 0 ? 4 : cap * 2);
+            ReserveOwnerRecords(&records->mHeap, DoubledCapacity(cap));
             n = records->mHeap.mCount;
         }
         records->mHeap.mCount = n + 1;

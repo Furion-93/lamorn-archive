@@ -8,6 +8,7 @@
 #include "game/AssetRef.h"
 #include "util/Atomic.h"
 #include "util/CString.h"
+#include "util/DoubledCapacity.h"
 #include "util/SharedHandle.h"
 #include "memory/Alloc.h"
 #include "util/VirtualSlots.h"
@@ -287,7 +288,7 @@ u64 GetDeviceBufferBytes(void* buffers) {
 // 0x71008B673C
 template <> void TSharedArray<AudioPlayer>::Reserve(s64 capacity) {  // hot 100
     using T = TSharedPtr<AudioPlayer>;
-    if ((u64)capacity <= (u64)(s64)mCapacity)
+    if ((u64)capacity <= (u64)mCapacity)
         return;
     u64 bytes = (u64)capacity * sizeof(T);  // count 55
     T* data;  // count 55
@@ -368,7 +369,7 @@ TSharedPtr<SoundSource> GetPlayerSource(AudioPlayerList* players, SlotVoice::Own
     if (result.mPtr) {
         TSharedArray<AudioPlayer>& list = players->mPlayers;
         s64 need = (s64)list.mCount + 1;
-        if ((u64)need > (u64)(s64)list.mCapacity) {
+        if ((u64)need > (u64)list.mCapacity) {
             u32 c = list.mCapacity * 2;
             s64 capacity = c > 1 ? (s32)c : 1;
             while (capacity < need)
@@ -377,7 +378,7 @@ TSharedPtr<SoundSource> GetPlayerSource(AudioPlayerList* players, SlotVoice::Own
         }
         s32 count = list.mCount;
         if (count >= list.mCapacity) {
-            list.Reserve(list.mCapacity != 0 ? list.mCapacity * 2 : 4);  // cold
+            list.Reserve(DoubledCapacity(list.mCapacity));  // cold
             count = list.mCount;  // cold
         }
         list.mCount = count + 1;

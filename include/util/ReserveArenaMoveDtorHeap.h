@@ -6,7 +6,7 @@
 template <void (*Move)(void*, void*), void (*Dtor)(void*), int Size>
 [[gnu::always_inline]] inline void ReserveArenaMoveDtorHeap(void* vp, u64 capacity) {  // hot 1000000
     ArenaBlobVec<Size>* v = (ArenaBlobVec<Size>*)vp;
-    if ((u64)(s64)v->capacity >= capacity)
+    if ((u64)v->capacity >= capacity)
         return;
     size_t bytes = capacity * Size;
     void* buf;

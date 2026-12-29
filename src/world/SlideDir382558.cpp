@@ -14,6 +14,7 @@
 #include "game/ParamDefault.h"
 #include "math/Constants.h"
 #include "math/MatrixMath.h"
+#include "math/Types.h"
 #include "math/Vectors.h"
 #include "physics/Physics.h"
 
@@ -119,9 +120,6 @@ struct Self {
 struct Floats2f {
     f32 f0, f1;
 };
-struct Floats3f {
-    f32 f0, f1, f2;
-};
 
 extern const f32 kTouchRadius __asm__("g_71013BE78C");   // 0x71013BE78C, 1.1
 extern const f32 kInsideRadius __asm__("g_71013BEFA8");  // 0x71013BEFA8, 1.05
@@ -139,9 +137,9 @@ u32 KeepsVerticalSpeed(Self* self, EntityWorld* world) __asm__("_Z10Init384614P9
 bool FindFlattestWall(Actor* actor, const Body* body, const CastHits* result, AudioVec3* normal, AudioVec3* point,
                       u32* entity, bool* isUnusable) __asm__("fn_710038409C");              // 0x710038409C
 Floats2f GetInput(Actor* actor, EntityWorld* world) __asm__("Fn_71003832C8");                 // 0x71003832C8
-Floats3f GetInputPush(Actor* actor, EntityWorld* world, f32 input) __asm__("Fn_7100357E20");  // 0x7100357E20
+Vec3 GetInputPush(Actor* actor, EntityWorld* world, f32 input) __asm__("Fn_7100357E20");  // 0x7100357E20
 // a direction for an owner that does not move
-Floats3f GetRestingDir(AudioVec3* forward, bool alongGround, AudioVec3* ground, u32 alongWall,
+Vec3 GetRestingDir(AudioVec3* forward, bool alongGround, AudioVec3* ground, u32 alongWall,
                        AudioVec3* wall) __asm__("Fn_7100385A30");  // 0x7100385A30
 
 template <typename T>
@@ -303,11 +301,11 @@ void UpdateSlideDir(Self* self, EntityWorld* world) {
     if (actor) {
         Floats2f input = GetInput(actor, world);
         if (input.f0 != 0.0f || input.f1 != 0.0f) {
-            Floats3f push = GetInputPush(actor, world, input.f0);
-            if (!(push.f0 * push.f0 + push.f1 * push.f1 + push.f2 * push.f2 < kMinMoveSq)) {
-                self->mPush.x = push.f0;
-                self->mPush.y = push.f1;
-                self->mPush.z = push.f2;
+            Vec3 push = GetInputPush(actor, world, input.f0);
+            if (!(push.x * push.x + push.y * push.y + push.z * push.z < kMinMoveSq)) {
+                self->mPush.x = push.x;
+                self->mPush.y = push.y;
+                self->mPush.z = push.z;
             }
         }
     }
@@ -331,9 +329,9 @@ void UpdateSlideDir(Self* self, EntityWorld* world) {
     const Matrix& m = params->mTransform->mMtx;
     AudioVec3& forward = frame.forward;
     forward = ForwardOf(m);
-    Floats3f resting = GetRestingDir(&forward, alongGround, &ground, alongWall, &wall);
+    Vec3 resting = GetRestingDir(&forward, alongGround, &ground, alongWall, &wall);
     AudioVec3& v = frame.dir;
-    v = {resting.f0, resting.f1, resting.f2};
+    v = {resting.x, resting.y, resting.z};
     AudioVec3 dir = forward;
     if (!(Dot(v, v) < kMinMoveSq) && CanNormalize(v))
         dir = Normalized(&v);

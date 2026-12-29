@@ -110,7 +110,7 @@ ParamSet BuildParams(const Value* value, const f32* scalar, const ParamRef* obje
 ParamSet BuildParams(const Value* value, const f32* scalar, const ParamRef* object18,
                      const ParamRef* object19, const ParamRef* object1A, const ParamRef* object1B,
                      const ParamRef* object1C) {  // hot
-    if (!(LoadAcquire(gNamedGuard) & 1)) {
+    if (!IsInitialized(gNamedGuard)) {
         if (__cxa_guard_acquire((u64*)gNamedGuard)) {  // cold
             StaticNamedInit(gNamed, (const char*)gNamedName, 1, 0, gNamedExtra);  // cold
             __cxa_guard_release((u64*)gNamedGuard);  // cold

@@ -60,6 +60,11 @@ struct NodeChannels {
     u32 mPoint;  // 0xB8
 };
 
+struct AttachmentOwner {
+    u8 _00[0x20];
+    u8* mAttachment;  // 0x20
+};
+
 struct NodeTotals {
     struct {
         u32 mCount;
@@ -125,6 +130,32 @@ void MoveAttachment(u8* attach, const f32* pos, u8* arg) __asm__("Fn_7100DFAE94"
 
 u32 UpdateNode(Node* self, u8 flag, f64 dt) __asm__("fn_7100DEBF0C");
 
+// a step, then whether that was the end
+[[gnu::always_inline, gnu::nodebug]] static inline void StepAndTest(Node* self, u8 flag, NodeScope<Node>* scope,
+                                                                   f64 dt) {
+    StepNode(self, flag, scope, dt);
+    {
+        StepHandler* h = self->mHandler;
+        (h->*h->mFn)(scope);
+    }
+    if (EndTest* test = self->mDesc->mEndTest) {
+        bool isOver = false;
+        test->IsOver(scope, self->mStep, &isOver);
+        if (isOver) {
+            self->mState |= kStateEnding;
+            self->mMode &= ~Node::kGoesOn;
+        }
+    }
+    {
+        bool busy = ((BusyNode*)self)->IsBusy();
+        u32 state = (self->mState & ~kStateBusy) | (busy ? kStateBusy : 0);
+        self->mState = state;
+        if (busy && !(self->mMode & Node::kGoesOn))
+            self->mState = state | kStateOver;
+    }
+    (self->*self->mDesc->mOnStep)(scope);
+}
+
 // 0x7100DEBF0C
 u32 UpdateNode(Node* self, u8 flag, f64 dt) {
     if (self->mState & kStateOver)
@@ -137,6 +168,7 @@ u32 UpdateNode(Node* self, u8 flag, f64 dt) {
     }
     NodeScope<Node> scope;
     OpenScope(scope, self);
+    bool isStepping = true;
     if (self->mState & kStateStarting) {
         s32 steps = self->mSteps;
         f32 offset = scope.mStepOffset;
@@ -152,9 +184,9 @@ u32 UpdateNode(Node* self, u8 flag, f64 dt) {
             desc = self->mDesc;
         }
         if (desc->mFlags6D & NodeDesc::kMovesAttachment) {
-            u8* owner = scope.mUnk20;
+            auto* owner = (AttachmentOwner*)scope.mUnk20;
             u8* attach;
-            if (owner && (attach = *(u8**)(owner + 0x20))) {
+            if (owner && (attach = owner->mAttachment)) {
                 bool ready = false;
                 IsAttachmentReady(attach, &ready);
                 if (ready) {
@@ -183,31 +215,10 @@ u32 UpdateNode(Node* self, u8 flag, f64 dt) {
     } else if (self->mMode & Node::kAsksDistance) {
         f32 distance = GetDistance(self, &scope);
         ((NearNode*)self)->SetIsNear(distance < self->mLimit);
-        if (!(self->mMode & Node::kStepsAnyway))
-            goto done;
+        isStepping = self->mMode & Node::kStepsAnyway;
     }
-    StepNode(self, flag, &scope, dt);
-    {
-        StepHandler* h = self->mHandler;
-        (h->*h->mFn)(&scope);
-    }
-    if (EndTest* test = self->mDesc->mEndTest) {
-        bool isOver = false;
-        test->IsOver(&scope, self->mStep, &isOver);
-        if (isOver) {
-            self->mState |= kStateEnding;
-            self->mMode &= ~Node::kGoesOn;
-        }
-    }
-    {
-        bool busy = ((BusyNode*)self)->IsBusy();
-        u32 state = (self->mState & ~kStateBusy) | (busy ? kStateBusy : 0);
-        self->mState = state;
-        if (busy && !(self->mMode & Node::kGoesOn))
-            self->mState = state | kStateOver;
-    }
-    (self->*self->mDesc->mOnStep)(&scope);
-done:
+    if (isStepping)
+        StepAndTest(self, flag, &scope, dt);
     CloseScope(scope);
     return 0;
 }

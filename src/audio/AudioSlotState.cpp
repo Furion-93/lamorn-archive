@@ -6,6 +6,8 @@
 #include "math/MatrixMath.h"
 #include "math/Near.h"
 #include "util/Atomic.h"
+#include "util/Bits.h"
+#include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 
@@ -247,7 +249,7 @@ void UpdateSlotSoundsFixed(AudioSlot* slot, SoundStates* states, void* channels,
             f32 level = 0.0f;
             if (channel != 0) {
                 for (AudioMixChannel *c = table->mItems, *end = c + table->mCount; c != end; c++) {
-                    if (c->mActive && c->mSoundId == sound->mId && (c->mMask[channel >> 5] & (1u << (channel & 31)))) {
+                    if (c->mActive && c->mSoundId == sound->mId && TestBit(c->mMask, channel)) {
                         level = Max(level, c->mLevel);
                         if (IsNear(level, 1.0f, kEpsilon)) {
                             level = 1.0f;
@@ -314,7 +316,7 @@ void UpdateListenerRef(ListenerId* id, s32 op, AudioSlot* owner) {
         if (ref == end) {
             s32 count = gListenerRefs.mCount;
             s64 need = (s64)count + 1;
-            if ((u64)need > (u64)(s64)gListenerRefs.mCapacity) {
+            if ((u64)need > (u64)gListenerRefs.mCapacity) {
                 u32 n = gListenerRefs.mCapacity * 2;
                 s64 capacity = (s32)(n > 1 ? n : 1);
                 while ((u64)capacity < (u64)need)
@@ -323,7 +325,7 @@ void UpdateListenerRef(ListenerId* id, s32 op, AudioSlot* owner) {
                 count = gListenerRefs.mCount;
             }
             if (count >= gListenerRefs.mCapacity) {
-                ReserveListenerRefs(gListenerRefs.mCapacity == 0 ? 4 : gListenerRefs.mCapacity * 2);  // cold
+                ReserveListenerRefs(DoubledCapacity(gListenerRefs.mCapacity));  // cold
                 count = gListenerRefs.mCount;  // cold
             }
             gListenerRefs.mCount = count + 1;

@@ -24,6 +24,33 @@ struct ParamNode {
     u8 mValue[4];  // 0x14
 };
 
+// the nodes of the kinds that hold more than plain numbers; names are guesses
+struct ReferenceNode : ParamNode {
+    struct ParamSource* mSource;  // 0x18
+    RefCounted* mOwner;           // 0x20
+    u8 mExtraA[0x20];             // 0x28
+    bool mHasExtraA;              // 0x48
+    u8 _49[7];
+    u8 mExtraB[0x10];             // 0x50
+    u32 mExtraBArg;               // 0x60
+    u8 _64[4];
+    bool mHasExtraB;              // 0x68
+};
+OFFSET_ASSERT(ReferenceNode, mSource, 0x18);
+OFFSET_ASSERT(ReferenceNode, mHasExtraB, 0x68);
+
+struct TextureNode : ParamNode {
+    u8 mRef[0x10];   // 0x18, AssetRef
+    u64 mUnk28;      // 0x28
+    u8 mDesc[0x20];  // 0x30
+};
+OFFSET_ASSERT(TextureNode, mDesc, 0x30);
+
+struct OwnedNode : ParamNode {
+    u64 mObject;  // 0x18, a pointer
+};
+OFFSET_ASSERT(OwnedNode, mObject, 0x18);
+
 struct ParamEntry {
     u32 mKey;
     u16 mNode;  // offset of the node in the pool's buffer
@@ -202,7 +229,7 @@ ParamBlockPtr BuildParamBlock(NodePool* pool, const ParamType* type, u32 arg, Pa
 
     // the entries go behind the nodes
     count = pool->mCount;
-    u64 aligned = ((u64)(s64)pool->mBuffer.mSize + 3) & ~3ull;
+    u64 aligned = ((u64)pool->mBuffer.mSize + 3) & ~3ull;
     pool->Grow(aligned + (u64)count * 8);
     u8* data = pool->mBuffer.mData;
     ParamEntry* entries = (ParamEntry*)(data + aligned);
@@ -263,18 +290,18 @@ ParamBlockPtr BuildParamBlock(NodePool* pool, const ParamType* type, u32 arg, Pa
                 CopyBytes(dst, node->mValue, 0x40);
                 break;
             case PoolNode::kReference: {
-                u8* nb = (u8*)node;
-                if (nb[0x48]) {
-                    InitParamRefA(dst, node->mKey, nb + 0x18, nb + 0x28);
-                } else if (nb[0x68]) {
-                    InitParamRefB(dst, node->mKey, nb + 0x18, nb + 0x50, *(u32*)(nb + 0x60));
+                auto* from = (ReferenceNode*)node;
+                if (from->mHasExtraA) {
+                    InitParamRefA(dst, node->mKey, &from->mSource, from->mExtraA);
+                } else if (from->mHasExtraB) {
+                    InitParamRefB(dst, node->mKey, &from->mSource, from->mExtraB, from->mExtraBArg);
                 } else {
                     ParamRef* r = (ParamRef*)dst;
                     r->mKey = node->mKey;
                     r->mKind = 1;
                     r->mVtable = kReferenceValueVtable + 0x10;
-                    r->mSource = *(ParamSource**)(nb + 0x18);
-                    r->mOwner = *(RefCounted**)(nb + 0x20);
+                    r->mSource = from->mSource;
+                    r->mOwner = from->mOwner;
                     r->mOwner->AddRef();
                     r->mHandle.mData = nullptr;
                     r->mHandle.mObj.mPtr = &gEmptyKeyedObject;
@@ -293,18 +320,18 @@ ParamBlockPtr BuildParamBlock(NodePool* pool, const ParamType* type, u32 arg, Pa
                 break;
             }
             case PoolNode::kTexture: {
-                u8* nb = (u8*)node;
+                auto* from = (TextureNode*)node;
                 ParamAsset* a = (ParamAsset*)dst;
                 a->mKey = node->mKey;
                 a->mKind = 1;
                 a->mVtable = kTextureValueVtable + 0x10;
                 a->mFlag = 0;
-                AssetRef* ref = new (a->mRef) AssetRef(*(const AssetRef*)(nb + 0x18));
-                a->mUnk28 = *(u64*)(nb + 0x28);
+                AssetRef* ref = new (a->mRef) AssetRef(*(const AssetRef*)from->mRef);
+                a->mUnk28 = from->mUnk28;
                 a->mUnk30 = 0;
                 a->mEmpty = &gEmptyKeyedObject;
                 gEmptyKeyedObject.AddRef();
-                __builtin_memcpy(a->mDesc, nb + 0x30, 0x20);
+                __builtin_memcpy(a->mDesc, from->mDesc, 0x20);
                 if (!ref->mLocked) {
                     AcquireAsset(ref->mObj);
                     ref->mLocked = 1;
@@ -312,9 +339,9 @@ ParamBlockPtr BuildParamBlock(NodePool* pool, const ParamType* type, u32 arg, Pa
                 break;
             }
             case PoolNode::kOwned: {
-                u8* nb = (u8*)node;
-                *(u64*)dst = *(u64*)(nb + 0x18);
-                *(u64*)(nb + 0x18) = 0;
+                auto* from = (OwnedNode*)node;
+                *(u64*)dst = from->mObject;
+                from->mObject = 0;
                 break;
             }
             }

@@ -118,7 +118,7 @@ s32 FindGround(phys::World* physics, const Segment* segment, const void* filter,
 }
 
 [[gnu::always_inline]] static inline const void* GetGroundFilter(const SplineSpawner* self) {
-    if (!(LoadAcquire(&sGroundFilterGuard) & 1)) {
+    if (!IsInitialized(&sGroundFilterGuard)) {
         if (__cxa_guard_acquire((u64*)&sGroundFilterGuard)) {
             u32 layers = GetGroundLayers();
             MakeGroundFilter(&sGroundFilter, &layers);

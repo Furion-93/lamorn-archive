@@ -332,19 +332,13 @@ template <typename T>
     return !body || body->IsAlmostZeroE4();                                                              // cold
 }
 
-[[gnu::always_inline]] inline EntityBase* GetEntity(EntityEntry* entries, u32 handle) {
-    EntityBase* e = entries[SlotOf(handle)].mEntity;
-    e->GetTypeId();  // of a check that is gone
-    return e;
-}
-
 [[gnu::always_inline]] inline bool IsInICV(StateContext* ctx, const Unk9E73EB5D* unk) {
     EntityEntry* entries = ((EntityWorld*)ctx)->mEntries;
-    const auto* target = (const CoverUser*)GetEntity(entries, unk->mUnkB4);
+    const auto* target = (const CoverUser*)GetEntityAt(entries, unk->mUnkB4);
     u32 handle = target->mCoverPoint;
     if (!FindTypedEntityOnceIn(entries, handle, CoverPointPart::kType))  // inline FindTypedEntityOnceIn
         return false;  // cold
-    const auto* other = (const PosturePart*)GetEntity(entries, unk->mUnkB8);
+    const auto* other = (const PosturePart*)GetEntityAt(entries, unk->mUnkB8);
     if (other->mUnk88 == 8)
         return true;
     return unk->mUnk3FA;  // cold

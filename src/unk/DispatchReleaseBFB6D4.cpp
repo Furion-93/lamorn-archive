@@ -1,14 +1,19 @@
-// Message dispatch on the tag at desc+0x40 (DispatchByTag, src/unk/ComponentDispatch.cpp) where 'XDEL'
-// releases two members inline: a handle at +0x40 through its owner at +0x48, then an object at +0x80.
+// Message dispatch on the tag (DispatchByTag, src/unk/ComponentDispatch.cpp) where 'XDEL' releases two members
+// inline: a handle through its owner, then an object.
 // Names are guesses.
 #include "types.h"
 #include "util/OwnedObject.h"
 
-void HandleActivateComponent(void* a, void* b, u8* desc) __asm__("Fn_71003C29A0");
-void HandleActivate(void* a, void* b, u8* desc) __asm__("Fn_7100507A34");
-void HandleDeactivateComponent(void* a, void* b, u8* desc) __asm__("Fn_710055868C");
-void HandleDeactivate(void* a, void* b, u8* desc) __asm__("Fn_71005072C4");
-void BaseHandleMessage(void* a, void* b, u8* desc) __asm__("Fn_710042FD18");
+struct HandlerMessage {
+    u8 _00[0x40];
+    u32 mId;  // 0x40
+};
+
+void HandleActivateComponent(void* a, void* b, HandlerMessage* desc) __asm__("Fn_71003C29A0");
+void HandleActivate(void* a, void* b, HandlerMessage* desc) __asm__("Fn_7100507A34");
+void HandleDeactivateComponent(void* a, void* b, HandlerMessage* desc) __asm__("Fn_710055868C");
+void HandleDeactivate(void* a, void* b, HandlerMessage* desc) __asm__("Fn_71005072C4");
+void BaseHandleMessage(void* a, void* b, HandlerMessage* desc) __asm__("Fn_710042FD18");
 
 struct HandleOwner {
     virtual void Unk00();
@@ -23,11 +28,11 @@ struct Object {
     OwnedObject* mObj;      // 0x80
 };
 
-void Dispatch(Object* self, void* b, u8* desc) __asm__("Fn_7100BFB6D4");
+void Dispatch(Object* self, void* b, HandlerMessage* desc) __asm__("Fn_7100BFB6D4");
 
 // 0x7100BFB6D4
-void Dispatch(Object* self, void* b, u8* desc) {
-    switch (*(u32*)(desc + 0x40)) {
+void Dispatch(Object* self, void* b, HandlerMessage* desc) {
+    switch (desc->mId) {
     case 'XDEL': {
         if (self->mOwner)
             self->mOwner->Release(self->mHandle);

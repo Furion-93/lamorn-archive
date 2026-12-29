@@ -3,6 +3,7 @@
 // one lock, run by the world update and by whoever waits for a target. Names are guesses.
 #include "util/Atomic.h"
 #include "util/SharedHandle.h"
+#include "util/TryLock.h"
 #include "util/VirtualSlots.h"
 
 // an object that can be updated as a job
@@ -171,11 +172,6 @@ extern UpdateJobSystem* gUpdateJobs __asm__("g_7101852310");  // 0x7101852310
 // the lock of the queues, a SpinLock whose halves are addressed one by one (LockShutdownState, 0x710022FBC8)
 extern s32 gUpdateJobLock __asm__("g_710185230C");       // 0x710185230C
 extern s32 gUpdateJobSpinCount __asm__("g_7101852308");  // 0x7101852308
-
-static inline bool TryLock(s32* lock) {
-    s32 expected = 0;
-    return __atomic_compare_exchange_n(lock, &expected, 1, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-}
 
 [[gnu::always_inline]] static inline void LockUpdateJobs() {
     if (TryLock(&gUpdateJobLock))

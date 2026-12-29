@@ -1,5 +1,6 @@
 #pragma once
 // Access to objects whose classes are not known yet: by offset, and through their vtables.
+#include "math/FloatBits.h"
 #include "types.h"
 
 // the T at p + off
@@ -23,10 +24,7 @@ template <class T>
     return VtableEntry((void*)object, off);
 }
 
-// the bits of one float, and of two floats that are stored together (`first` has the lower address)
-constexpr u32 FloatBits(f32 value) {
-    return __builtin_bit_cast(u32, value);
-}
+// the bits of two floats that are stored together (`first` has the lower address)
 constexpr u64 FloatPair(f32 first, f32 second) {
     return FloatBits(first) | (u64)FloatBits(second) << 32;
 }

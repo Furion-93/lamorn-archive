@@ -31,10 +31,10 @@ namespace b5 {
 template <void (*Reserve)(RingU32*, u64)>
 inline void RingInsert(RingU32* ring, s64 pos, u64 n, const u32* value) {
     u64 need = (s64)ring->mCount + n;
-    if (need >= (u64)(s64)ring->mCapacity) {
+    if (need >= (u64)ring->mCapacity) {
         if (need <= 4)  // warm
             need = 4;  // warm
-        if (need > (u64)(s64)ring->mCapacity) {  // warm
+        if (need > (u64)ring->mCapacity) {  // warm
             s32 doubled = ring->mCapacity * 2;  // warm
             u64 cap = (u32)(doubled > 4 ? doubled : 4);  // warm
             while (cap < need)  // warm

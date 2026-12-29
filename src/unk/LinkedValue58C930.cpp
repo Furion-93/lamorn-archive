@@ -3,15 +3,11 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "unk/Params58C930.h"
+#include "util/OptionalOf.h"
 #include "util/VirtualSlots.h"
 
 struct Value {
     u64 mWords[3];
-};
-
-struct Optional {
-    Value mValue;  // 0x00
-    bool mHas;     // 0x18
 };
 
 struct Source : VirtualSlots<3> {
@@ -32,13 +28,13 @@ struct Source : VirtualSlots<3> {
     u8 mFlags;    // 0x1C, bits 1..2 hold the state (2 = alive)
 };
 
-Optional LinkedValue(const Params58C930* params, EntityWorld* world)
+OptionalOf<Value> LinkedValue(const Params58C930* params, EntityWorld* world)
     __asm__("_Z17LinkedValue58C930PK12Params58C930P11EntityWorld");  // 0x710058C930
 
 // 0x710058C930
-Optional LinkedValue(const Params58C930* params, EntityWorld* world) {  // hot 2
+OptionalOf<Value> LinkedValue(const Params58C930* params, EntityWorld* world) {  // hot 2
     u32 handle = params->GetCounted(kColliderClass);  // inline GetCounted
-    Optional r;
+    OptionalOf<Value> r;
     Source* e;
     if (handle == kNullHandle ||
         !(e = (Source*)world->mEntries[SlotOf(handle)].mEntity) || e->mHandle != handle ||

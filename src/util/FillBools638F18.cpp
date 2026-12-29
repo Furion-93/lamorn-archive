@@ -1,5 +1,6 @@
 // Resets a byte array and fills it with count copies of a bool. Names are guesses.
 #include "types.h"
+#include "util/DoubledCapacity.h"
 #include "util/HeapArray.h"
 
 void ReserveU8HeapArray(HeapArray<u8>* a, size_t capacity)
@@ -15,7 +16,7 @@ void FillBools(HeapArray<u8>* a, size_t count, bool value) {  // hot 1000
     ReserveU8HeapArray(a, count);
     for (; count != 0; count--) {
         if (a->mCount >= a->mCapacity)
-            ReserveU8HeapArray(a, a->mCapacity == 0 ? 4 : a->mCapacity * 2);  // warm 100
+            ReserveU8HeapArray(a, DoubledCapacity(a->mCapacity));  // warm 100
         a->mData[a->mCount++] = value;  // count 10000
     }
 }

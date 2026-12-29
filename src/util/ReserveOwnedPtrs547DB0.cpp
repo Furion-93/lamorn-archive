@@ -15,7 +15,7 @@ struct OwnedPtr {
 void ReserveOwnedPtrs(HeapArray<OwnedPtr>* v, u64 n) __asm__("Fn_7100547DB0");
 // 0x7100547DB0
 void ReserveOwnedPtrs(HeapArray<OwnedPtr>* v, u64 n) {
-    if (n <= (u64)(s64)v->mCapacity)
+    if (n <= (u64)v->mCapacity)
         return;
     OwnedPtr* buf = (OwnedPtr*)HeapAllocArray(n * sizeof(OwnedPtr));
     OwnedPtr* data = v->mData;

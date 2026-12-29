@@ -1,14 +1,11 @@
 // What the application knows about the console: whether it is docked, how fast it runs, its id as text.
 #include "main/App.h"
+#include "nn/PerformanceMode.h"
 
 namespace nn::oe {
 enum OperationMode {
     OperationMode_Handheld = 0,
     OperationMode_Console = 1,
-};
-enum PerformanceMode {
-    PerformanceMode_Normal = 0,
-    PerformanceMode_Boost = 1,
 };
 OperationMode GetOperationMode();
 PerformanceMode GetPerformanceMode();

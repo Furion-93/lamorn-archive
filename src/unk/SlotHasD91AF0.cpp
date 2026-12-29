@@ -16,8 +16,8 @@ u32 SlotHas(void* self, SlotRegistry* reg, const SlotKey* key, const u8* flags)
 // 0x7100D91AF0
 u32 SlotHas(void* self, SlotRegistry* reg, const SlotKey* key, const u8* flags) {
     s32 id = key->mId;
-    u64 word = (u64)(s64)id >> 6;
-    u64 bit = 1ull << (u64)(s64)id;
+    u64 word = (u64)id >> 6;
+    u64 bit = 1ull << (u64)id;
     SlotMask128 m{};
     m.mWords[word] |= bit;
     if ((u32)(id - 1) < 32) {

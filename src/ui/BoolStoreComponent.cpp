@@ -4,6 +4,7 @@
 #include "game/ProcessedDamage.h"
 #include "memory/Alloc.h"
 #include "ui/BoolStoreComponent.h"
+#include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 #include "world/FirstLinked.h"
 
@@ -188,7 +189,7 @@ void CBoolStoreComponent::OnStateChange(StateContext* ctx, Message*) {
 
 [[gnu::always_inline]] inline void OwnedListeners::Push(ValueListener* listener) {
     if (mCount >= mCapacity)
-        ReserveOwnedPtrs(this, mCapacity == 0 ? 4 : mCapacity * 2);  // cold
+        ReserveOwnedPtrs(this, DoubledCapacity(mCapacity));  // cold
     mData[mCount++].mPtr = (ComponentOwnedObject*)listener;
 }
 

@@ -147,7 +147,7 @@ AudioVec3 LinkedOffset(Owner* self, World* world, u32 index, f32 t) __asm__("fn_
 [[gnu::always_inline]] inline EntityBase* FindFirstLinkedFinder(EntityWorld* world, void* self, u8* entity) {
     LinkQuery q;
     q.mObjects = world->mObjectTable;
-    q.mList = (LinkList*)(entity + 0x40);
+    q.mList = LinksOf(entity);
     q.mSelf = self;
     q.mObjects2 = world->mObjectTable;
     q.mKind = gAimLinkKind;

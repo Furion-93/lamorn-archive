@@ -2,6 +2,7 @@
 // Names are guesses.
 #include "unk/OptionalRecord.h"
 #include "memory/ThreadAlloc.h"
+#include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 #include "memory/Alloc.h"
 
@@ -47,7 +48,7 @@ struct OptionalRecordBuilder {
 void OptionalRecordBuilder::Begin(const optrec::Vec3f& value) {
     if (mFlags & 1) {
         u64 count = (s64)mRecords.mCount + 1;
-        if (count > (u64)(s64)mRecords.mCapacity) {
+        if (count > (u64)mRecords.mCapacity) {
             u32 doubled = (u32)mRecords.mCapacity * 2;              // cold
             u64 capacity = (s64)(s32)(doubled > 1 ? doubled : 1);  // cold
             while (capacity < count)                                // cold
@@ -55,7 +56,7 @@ void OptionalRecordBuilder::Begin(const optrec::Vec3f& value) {
             ReserveInline(&mRecords, capacity);                     // cold
         }
         if (mRecords.mCount >= mRecords.mCapacity)
-            mRecords.Reserve(mRecords.mCapacity ? mRecords.mCapacity * 2 : 4);  // cold
+            mRecords.Reserve(DoubledCapacity(mRecords.mCapacity));  // cold
         CopyRecord(&mRecords.mData[mRecords.mCount++], &mCurrent);
         mCurrent.Reset();
         unk104 = unk108;
@@ -93,7 +94,7 @@ namespace {
 // 0x710015B6D4
 void OptionalRecordBuilder::End() {
     u64 count = (s64)mRecords.mCount + 1;
-    if (count > (u64)(s64)mRecords.mCapacity) {
+    if (count > (u64)mRecords.mCapacity) {
         u32 doubled = (u32)mRecords.mCapacity * 2;              // cold
         u64 capacity = (s64)(s32)(doubled > 1 ? doubled : 1);  // cold
         while (capacity < count)                                // cold
@@ -101,7 +102,7 @@ void OptionalRecordBuilder::End() {
         ReserveInlineFree(&mRecords, capacity);                 // cold
     }
     if (mRecords.mCount >= mRecords.mCapacity)
-        mRecords.Reserve(mRecords.mCapacity ? mRecords.mCapacity * 2 : 4);  // cold
+        mRecords.Reserve(DoubledCapacity(mRecords.mCapacity));  // cold
     CopyRecord(&mRecords.mData[mRecords.mCount++], &mCurrent);
     mCurrent.Reset();
     unk104 = unk108;

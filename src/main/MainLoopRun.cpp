@@ -5,6 +5,7 @@
 #include "main/FrameRate.h"
 #include "main/GameSystem.h"
 #include "main/MainLoop.h"
+#include "nn/PerformanceMode.h"
 #include "nn/os.h"
 #include "res/Fence.h"
 #include "util/Allocator.h"
@@ -18,10 +19,6 @@
 static constexpr u32 kBoostConfig = 0x92220008;
 
 namespace nn::oe {
-enum PerformanceMode {
-    PerformanceMode_Normal = 0,
-    PerformanceMode_Boost = 1,
-};
 bool TryPopNotificationMessage(u32* message);
 void SetPerformanceConfiguration(PerformanceMode, int);
 }  // namespace nn::oe

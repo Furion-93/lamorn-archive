@@ -19,9 +19,9 @@ struct IdCallbackArray {
 // 0x71003EC880
 void IdCallbackArray::Grow(u64 n) {
     u64 need = (s64)mCount + n;
-    if (need <= (u64)(s64)mCapacity)
+    if (need <= (u64)mCapacity)
         return;  // cold
-    u64 c = (u64)(s64)mCapacity;
+    u64 c = (u64)mCapacity;
     u64 doubled = c * 2;
     asm("" : "+r"(c));
     u64 cap = n > c * 2 ? n : doubled;

@@ -84,7 +84,7 @@ public:
 
     // waits until a running job has finished (mDone is set by the worker)
     void WaitDone() {
-        if (!mRunning || (LoadAcquire(&mDone) & 1))
+        if (!mRunning || LoadFlag(&mDone))
             return;
         u32 n = 0;
         do {
@@ -94,7 +94,7 @@ public:
                 nn::os::SleepThread({1000000});
                 n = 0;
             }
-        } while (!(LoadAcquire(&mDone) & 1));
+        } while (!LoadFlag(&mDone));
     }
 
     s32 mQueue;                         // 0x08, the lane of the JobQueue it runs on

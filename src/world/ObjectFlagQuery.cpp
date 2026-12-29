@@ -55,9 +55,9 @@ u32 IsObjectFlagSet1228(const KeyedFlagOwner* owner, EntityWorld* world) {  // h
         return 0;
     AnimatedCharacter* character = (*((ModelObject*)obj)->mModel)->mCharacter;
     u64 place = flag;
-    u8* const* blocks = character->GetPose()->GetBlocks((place >> 21) & 7);
+    u8* const* blocks = character->GetPose()->GetBlocks(PoseValue::KindOf(place));
     if (!blocks)
         return 0;
-    const u32* words = (const u32*)blocks[place & 0x3F] + 1;
-    return (words[(flag >> 11) & 0x1F] >> (place >> 6)) & 1;
+    const u32* words = (const u32*)blocks[PoseValue::BlockOf(place)] + 1;
+    return (words[PoseValue::FlagWordOf(flag)] >> (place >> 6)) & 1;
 }

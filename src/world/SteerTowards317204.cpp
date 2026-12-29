@@ -57,19 +57,19 @@ void UpdateFacingForIdle(VineFacing* self, EntityWorld* world) __asm__("fn_71003
 // 0x7100317204
 void UpdateFacingForIdle(VineFacing* self, EntityWorld* world) {
     EntityEntry* table = world->mEntries;
-    EntityBase* coreEntity = FindLiveIn(table, self->mCoreEntity);
+    EntityBase* coreEntity = FindLiveEntityIn(table, self->mCoreEntity);
     if (!coreEntity)
         return;
     AiEntity* coreInfo = EntityOf(coreEntity);
     if (!coreInfo)
         return;
     u32 coreHandle = GetComponent(coreInfo, kTypeCarvexCore);
-    EntityBase* core = FindLiveIn(table, coreHandle);
+    EntityBase* core = FindLiveEntityIn(table, coreHandle);
     if (!core || core->GetTypeId() != kTypeCarvexCore || core->GetTypeId() != kTypeCarvexCore)
         return;
     EntityBase* targeting = table[SlotOf(self->mTargeting)].mEntity;
     targeting->GetTypeId();
-    EntityBase* target = FindLiveIn(table, ((Targeting*)targeting)->mTarget);
+    EntityBase* target = FindLiveEntityIn(table, ((Targeting*)targeting)->mTarget);
     if (!target)
         return;
     AiEntity* targetInfo = EntityOf(target);
@@ -94,7 +94,7 @@ void UpdateFacingForIdle(VineFacing* self, EntityWorld* world) {
     const AiTransform* coreTransform = EntityOf(core)->mTransform;
     f32 coreRightX = coreTransform->m[0][0], coreRightY = coreTransform->m[1][0], coreRightZ = coreTransform->m[2][0];
 
-    EntityBase* holder = FindLiveIn(table, ((CarvexCore*)core)->mHealthHolder);
+    EntityBase* holder = FindLiveEntityIn(table, ((CarvexCore*)core)->mHealthHolder);
     if (holder && holder->GetTypeId() != kTypeHealthHolder)
         holder = nullptr;
     AiHealth* health = ((AiHealthHolder*)holder)->mHealth;
@@ -117,7 +117,7 @@ void UpdateFacingForIdle(VineFacing* self, EntityWorld* world) {
         const u32* vines = ((CarvexCore*)core)->mVines;
         for (s64 i = 0; i < count; i++) {
             u32 h = vines[i];
-            EntityBase* vine = FindLiveIn(table, h);
+            EntityBase* vine = FindLiveEntityIn(table, h);
             if (!vine)
                 continue;
             AiEntity* vineInfo = EntityOf(vine);
@@ -165,7 +165,7 @@ void UpdateFacingForIdle(VineFacing* self, EntityWorld* world) {
         }
     }
 
-    PhysicsBody* body = (PhysicsBody*)FindLiveIn(table, self->mPhysics);
+    PhysicsBody* body = (PhysicsBody*)FindLiveEntityIn(table, self->mPhysics);
     if (body && ((EntityBase*)body)->GetTypeId() != kTypePhysics)
         body = nullptr;
     if (!staysPut && body->mLocked != 1) {

@@ -59,7 +59,7 @@ void InvokeSignals(SignalHolders* self, u8* ctx, SignalFilter* filter, f32 dt) {
     f32 v = ((EntityWorld*)ctx)->mClock->mScale * dt;
     if (filter->mObj == nullptr && filter->mFn == nullptr && filter->mExtra == nullptr) {
         for (SignalHolderNode *n = self->mBegin, *end = self->mEnd; n != end; n = n->mNext) {
-            DeferredSignal* s = (DeferredSignal*)(n->mHolder + 0xFC0);
+            DeferredSignal* s = n->GetSignal<0xFC0>();
             s->mBusy = 1;
             for (SignalNode* l = s->mList.mFirst; l != (SignalNode*)&s->mList; l = l->mNext)
                 (l->mObj->*l->mFn)(ctx, v);
@@ -69,7 +69,7 @@ void InvokeSignals(SignalHolders* self, u8* ctx, SignalFilter* filter, f32 dt) {
         }
     } else {
         for (SignalHolderNode *n = self->mBegin, *end = self->mEnd; n != end; n = n->mNext) {
-            DeferredSignal* s = (DeferredSignal*)(n->mHolder + 0xFC0);
+            DeferredSignal* s = n->GetSignal<0xFC0>();
             s->mBusy = 1;
             for (SignalNode* l = s->mList.mFirst; l != (SignalNode*)&s->mList; l = l->mNext)
                 (filter->mObj->*filter->mFn)(l, ctx, v);

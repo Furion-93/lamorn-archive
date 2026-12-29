@@ -61,7 +61,7 @@ bool RegisterObject(LiveTable* w, EntityBase* o) {
             NodeList* list = &w->mNodes;
             GuidHandleNode** buckets = w->mBuckets;
             u64 n = (s64)w->mBucketCount - 1;
-            u64 b = (u64)(s64)(s32)lo % n;
+            u64 b = (u64)(s32)lo % n;
             GuidHandleNode* it = buckets[b];
             GuidHandleNode* end = buckets[++b];
             while (it != end && !(it->mKey.lo == lo && it->mKey.hi == hi))

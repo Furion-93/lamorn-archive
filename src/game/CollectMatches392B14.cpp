@@ -5,6 +5,7 @@
 #include "main/TickInfo.h"
 #include "memory/Alloc.h"
 #include "nn/os.h"
+#include "util/DoubledCapacity.h"
 #include "util/HeapArray.h"
 #include "util/HeapFreeCold.h"
 
@@ -93,7 +94,7 @@ const Key* CollectMatches(Owner* self, const Key* key, void* unused, void* user,
             Apply(*pos, ctx->mApplyState, key, key, special, ctx->mApplyArg, user, flag, extra);
             if ((*pos)->mReport) {
                 if (out->mCount >= out->mCapacity) {
-                    s32 cap = out->mCapacity == 0 ? 4 : out->mCapacity * 2;  // cold
+                    s32 cap = DoubledCapacity(out->mCapacity);  // cold
                     if ((u32)out->mCapacity < (u32)cap) {  // cold
                         Key* data = (Key*)AllocArray((s64)cap * 16);  // cold
                         Key* old = out->mData;  // cold

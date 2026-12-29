@@ -2,14 +2,7 @@
 // a missing node. Names are guesses.
 #include "game/EntityHandle.h"
 #include "types.h"
-
-struct Node {
-    u8 _00[0x10];
-    u8 mComponent[1];  // 0x10, the real size is not known
-};
-struct NodeLists {
-    Node* Find(u32 id) __asm__("_ZN15NodeLists9386604FindEj");  // 0x7100938660
-};
+#include "unk/NodeLists.h"
 
 bool ComponentCall(void* component, void* arg) __asm__("Fn_7100A9E638");  // 0x7100A9E638
 

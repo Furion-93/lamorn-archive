@@ -185,6 +185,10 @@ struct BurstCmd {
     WeatherView view;
     nvn::Burst burst;
 };
+struct AuraCmd {
+    WeatherView view;
+    nvn::Aura aura;
+};
 namespace gl {
 bool Active();
 void BeginSubmit();
@@ -211,6 +215,7 @@ void Sky(GpuState& g, const SkyCmd& c);
 void Shafts(GpuState& g, const ShaftsCmd& c);
 void Mood(GpuState& g, const MoodCmd& c);
 void Burst(GpuState& g, const BurstCmd& c);
+void Aura(GpuState& g, const AuraCmd& c);
 void Trail(GpuState& g, const TrailCmd& c);
 void Lamp(GpuState& g, const LampCmd& c);
 bool CopyTexture(const ViewRef& src, const CopyRegion& srcRegion, const ViewRef& dst, const CopyRegion& dstRegion);

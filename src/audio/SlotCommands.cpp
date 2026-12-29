@@ -61,7 +61,7 @@ void FinishSlot(AudioSlot* slot) {
 
 // 0x710005F5FC
 [[gnu::noinline]] void SlotParams::Reserve(s64 capacity) {
-    if ((u64)(s64)mCapacity >= (u64)capacity)
+    if ((u64)mCapacity >= (u64)capacity)
         return;
     u64 bytes = capacity * sizeof(f32);
     f32* data = bytes ? (f32*)HeapAllocArray(bytes)
@@ -80,7 +80,7 @@ void FinishSlot(AudioSlot* slot) {
 void ResizeSlotParams(f32 value, SlotParams* params, s64 count) {
     if (params->mCount == count)
         return;
-    if ((u64)(s64)params->mCount < (u64)count) {
+    if ((u64)params->mCount < (u64)count) {
         params->Reserve(count);
         f32* p = params->mData + params->mCount;
 #pragma nounroll

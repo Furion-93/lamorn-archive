@@ -12,7 +12,7 @@ EngineServices::~EngineServices() {
         ReleaseDeferred(gEngineServices->mReleases.mPtr, left);
     // wait for the step's job batch
     const u8* busy = &mJobs->mRunning;
-    while (LoadAcquire(busy) & 1)
+    while (LoadFlag(busy))
         nn::os::YieldThread();
     mReleases.Reset();
 }

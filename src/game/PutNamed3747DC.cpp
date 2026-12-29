@@ -10,6 +10,7 @@
 #include "util/PlacementNew.h"
 #include "util/StaticGuard.h"
 #include "util/String.h"
+#include "util/SwapBytes.h"
 
 void WriteGuid(const Guid* guid, COutputStream* out)
     __asm__("_Z15PutRecord2CDAFCPK12Record2CDAFCP13COutputStream");  // 0x71002CDAFC
@@ -52,7 +53,7 @@ void WriteEnumEntryRef(const EnumEntryRef* ref, COutputStream* out) {
         s32 count = (s32)gNoName.mLength;
         u32 length = (u32)count;
         if (out->mNativeOrder == 0)
-            length = (length >> 24) | ((length >> 8) & 0xFF00) | ((length << 8) & 0xFF0000) | (length << 24);  // cold
+            length = SwapBytesSpelled(length);  // cold
         lengthOut = length;
         out->mTotalWritten += 4;
         out->WriteRawEnd(&lengthOut, 4);  // inline WriteRawEnd

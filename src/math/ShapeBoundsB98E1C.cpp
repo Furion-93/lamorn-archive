@@ -3,6 +3,7 @@
 // translation, or a full matrix). Names are guesses.
 #include "effect/ValuePlace.h"
 #include "math/Box.h"
+#include "math/LoadVec.h"
 #include "math/RowSum.h"
 #include "math/Types.h"
 #include "math/VectorMath.h"
@@ -69,11 +70,11 @@ OptBox* ShapeBounds(Result* self, Ctx* ctx)
     __asm__("_Z17ShapeBoundsB98E1CP12ResultB98E1CP9CtxB98E1C");  // 0x7100B98E1C
 
 [[gnu::always_inline]] static inline float32x4_t Load4(const Vec3& v) {
-    return vcombine_f32(vld1_f32(&v.x), vcreate_f32(__builtin_bit_cast(u32, v.z)));
+    return LoadXyz(&v.x);
 }
 
 [[gnu::always_inline]] static inline float32x4_t Point4(const Vec3& v) {
-    return vcombine_f32(vld1_f32(&v.x), vcreate_f32(__builtin_bit_cast(u32, v.z) | 0x3F80000000000000ull));
+    return LoadXyz1(&v.x);
 }
 
 [[gnu::always_inline]] static inline void Transform(Box* b, const float32x4_t* row) {

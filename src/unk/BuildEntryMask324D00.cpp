@@ -25,7 +25,7 @@ struct MaskOwner {
 
     KeyHashNode* Find(s32 key) {
         s64 k = key;
-        KeyHashNode** b = &mBuckets[(u64)k % (u64)(s64)(mBucketCount - 1)];
+        KeyHashNode** b = &mBuckets[(u64)k % (u64)(mBucketCount - 1)];
         for (KeyHashNode* n = b[0]; n != b[1]; n = n->mNext)
             if (n->mKey == key)
                 return n;

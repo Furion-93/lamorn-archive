@@ -41,7 +41,7 @@ struct IdCallbackOwner {
 [[gnu::cold]] void IdCallbackOwner::Add(const Callback<void()>& cb, u32 id) {  // hot 1
     IdCallbackArray* a = &mCallbacks;
     u64 need = (s64)a->mCount + 1;
-    if (need > (u64)(s64)a->mCapacity) {
+    if (need > (u64)a->mCapacity) {
         u32 twice = (u32)a->mCapacity * 2u;  // cold
         s64 cap = (s32)(twice > 1 ? twice : 1);  // cold
 #pragma nounroll

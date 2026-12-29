@@ -10,6 +10,7 @@
 #include "util/AtOffset.h"
 #include "util/Atomic.h"
 #include "util/Bytes.h"
+#include "util/DoubledCapacity.h"
 
 typedef MaterialParams::List ParamList;
 typedef AnimatedCharacter::Nodes Nodes;
@@ -57,7 +58,7 @@ static constexpr u32 kTex2 = 0x32584554;
 // profile: _ZL4GrowPN14MaterialParams4ListE
 [[gnu::always_inline]] static inline void Grow(ParamList* list) {
     u64 wanted = (s64)list->mCount + 1;
-    if (wanted <= (u64)(s64)list->mCapacity)
+    if (wanted <= (u64)list->mCapacity)
         return;
     u32 twice = (u32)list->mCapacity * 2;  // cold
     u64 capacity = (s64)(s32)(twice > 1 ? twice : 1);
@@ -88,7 +89,7 @@ static constexpr u32 kTex2 = 0x32584554;
     Remove(list, param);
     Grow(list);
     if (list->mCount >= list->mCapacity)
-        Reserve(list, (s64)(list->mCapacity ? list->mCapacity * 2 : 4));  // cold
+        Reserve(list, (s64)DoubledCapacity(list->mCapacity));  // cold
     CopyBytes(&list->mData[list->mCount++], &param, sizeof(MaterialParam));
 }
 

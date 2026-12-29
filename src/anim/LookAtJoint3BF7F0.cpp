@@ -150,12 +150,12 @@ static inline Matrix34 ModelToWorld(AnimatedCharacter* character) {
 
 // the place in the world that a PoseValue stands for (null when it is of another type)
 static inline const f32* FindPoint(AnimatedCharacter* character, u32 value) {
-    if (value == JointDesc::kNoValue || (value & 0x1F0000) != 0x70000)
+    if (value == JointDesc::kNoValue || !PoseValue::IsOfType(value, PoseValue::kNumber))
         return nullptr;
-    u8* const* blocks = character->GetPose()->GetBlocks((value >> 21) & 7);
+    u8* const* blocks = character->GetPose()->GetBlocks(PoseValue::KindOf(value));
     if (!blocks)
         return nullptr;
-    return (const f32*)(blocks[value & 0x3F] + ((value >> 6) & 0x3FF) * 4 + 4);
+    return (const f32*)(blocks[PoseValue::BlockOf(value)] + PoseValue::IndexOf(value) * 4 + 4);
 }
 
 static inline Quat Normalized(const Quat& q) {

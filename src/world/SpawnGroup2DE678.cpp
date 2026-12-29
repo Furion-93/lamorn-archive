@@ -35,7 +35,7 @@ struct PtrList {
     [[gnu::always_inline]] void Reserve(u64 n) {
         GrowInline(this, n);
         if (mOnHeap) {
-            if (n > (u64)(s64)mHeap.mCapacity) {
+            if (n > (u64)mHeap.mCapacity) {
                 void** p = n * 8 ? (void**)HeapAllocArray(n * 8) : nullptr;
                 void** src = mHeap.mData;
                 for (s64 k = 0, c = mHeap.mCount; k < c; k++)
@@ -50,7 +50,7 @@ struct PtrList {
     [[gnu::always_inline]] void Append(void* const* src, s64 n) {
         u64 need = (s64)mCount + n;
         s32 cap = mOnHeap ? mHeap.mCapacity : 16;
-        if (need > (u64)(s64)cap) {
+        if (need > (u64)cap) {
             u64 c = (s64)(s32)((u32)n > (u32)(cap * 2) ? (u32)n : (u32)(cap * 2));
             while (c < need)
                 c *= 2;

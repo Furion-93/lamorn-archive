@@ -1,6 +1,8 @@
 // CInputStream: destructor and the small read helpers. All names are guesses.
 #include "game/InputStream.h"
+#include "math/FloatBits.h"
 #include "util/Heap.h"
+#include "util/SwapBytes.h"
 
 // 0x710057B454
 CInputStream::~CInputStream() {  // hot 1
@@ -94,6 +96,6 @@ f32 CInputStream::ReadFloat() {  // hot 100000
     u32 v = value;
     s32 order = mNativeOrder;
     if (order == 0)
-        v = v >> 24 | (v >> 8 & 0xFF00) | (v << 8 & 0xFF0000) | v << 24;  // cold
-    return __builtin_bit_cast(f32, v);
+        v = SwapBytesSpelled(v);  // cold
+    return FloatFromBits(v);
 }

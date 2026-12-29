@@ -12,7 +12,7 @@ void ReserveExtraU32(HeapArray<u32>* vec, u64 n)
 // 0x7100298544
 void ReserveExtraU32(HeapArray<u32>* vec, u64 n) {
     u64 cap = n + vec->mCount;
-    if (cap <= (u64)(s64)vec->mCapacity)
+    if (cap <= (u64)vec->mCapacity)
         return;
     u64 bytes = cap * sizeof(u32);
     u32* data = bytes ? (u32*)HeapAllocArray(bytes) : nullptr;  // hot

@@ -32,7 +32,7 @@ void BeginCamera(BikeCamera* self, EntityWorld* world) __asm__("Fn_7100D30184");
 void FollowBike(void* link, const Matrix34* m, f32 value) __asm__("Fn_7101256B68");
 Vec3 GetPosition(FollowedPlayer* player, EntityWorld* world, u64 mode) __asm__("Fn_71001BFD34");
 void ApplyPitchCurve(void* rig, void* a, void* b, void* curve, void* c, const f32* currentPitch, FollowedPlayer* player,
-                     const OptionalPitch* value, f32 x) __asm__("Fn_71006ADACC");
+                     const OptionalOf<f32>* value, f32 x) __asm__("Fn_71006ADACC");
 Matrix34 AnglesToMatrix(const PitchYawRoll* angles, const AudioVec3* up) __asm__("Fn_71001F3570");
 static inline FollowedPlayer* FindPlayer(EntityWorld* world, u32 h) {
     if (h == kNullHandle)
@@ -92,7 +92,7 @@ static inline f32 ShapeCurveValue(const BikeCameraSettings* settings, f32 v) {
 
 // the locals' slots as the original shares them
 struct Locals {
-    OptionalPitch startPitch;  // 0x0
+    OptionalOf<f32> startPitch;  // 0x0
     union {
         AudioVec3 pos;  // 0x8
         f32 currentPitch;
@@ -103,8 +103,8 @@ struct Locals {
     };
     union {
         Matrix34 m;  // 0x20
-        OptionalPitch noPitch;
-        OptionalPitch value;
+        OptionalOf<f32> noPitch;
+        OptionalOf<f32> value;
         Matrix34 r;
         AudioVec3 forward;
     };
@@ -155,7 +155,7 @@ void StartBikeCamera(BikeCamera* self, u8* worldBytes, u64 unused, u8* playerHan
         pos.y = m.m[1][3];
         pos.z = m.m[2][3];
         BikeCameraSettings* settings = self->mSettings;
-        OptionalPitch& pitch = locals.startPitch;
+        OptionalOf<f32>& pitch = locals.startPitch;
         pitch.mValue = settings->mPitchDegrees * kDegToRad;
         pitch.mHas = true;
         new (&view) Matrix34(PlaceCamera(&pos, &direction, self->mPlacement, settings->mCurve200, settings->mCurve1C0,
@@ -193,7 +193,7 @@ void StartBikeCamera(BikeCamera* self, u8* worldBytes, u64 unused, u8* playerHan
         f32 v = ShapeCurveValue(settings, EvaluateCurveRaw(settings->mPitchCurve, settings->mPitchDegrees, nullptr));
         f32& currentPitch = locals.currentPitch;
         currentPitch = self->mCurrentPitch;
-        OptionalPitch& value = locals.value;
+        OptionalOf<f32>& value = locals.value;
         value.mValue = v;
         value.mHas = true;
         ApplyPitchCurve(self->mPlacement, settings->mCurve200, settings->mCurve1C0, settings->mPitchCurve,

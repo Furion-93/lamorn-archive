@@ -8,6 +8,7 @@
 #include "audio/AudioVec.h"
 #include "effect/ParticleSystem.h"
 #include "graph/GraphMath.h"
+#include "math/LoadVec.h"
 #include "math/Types.h"
 #include "math/VectorMath.h"
 #include "util/FastMath.h"
@@ -41,7 +42,7 @@ Matrix34 EulerToMatrix(const Vec3* degrees) __asm__("Fn_71003717A8");
     float32x4_t c2 = vzip1q_f32(t1, t3);
     float32x4_t c3 = vzip2q_f32(t1, t3);
     float32x2_t xy = vld1_f32(&v.x);
-    float32x2_t z = vcreate_f32(*(const u32*)&v.z);
+    float32x2_t z = LoadOne(v.z);
     float32x4_t r = vmulq_lane_f32(c0, xy, 0);
     r = vfmaq_lane_f32(r, c1, xy, 1);
     r = vfmaq_lane_f32(r, c2, z, 0);

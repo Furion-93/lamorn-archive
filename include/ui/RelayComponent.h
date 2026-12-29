@@ -28,7 +28,7 @@ struct SenderQueue {
         }
         mCapacity = 0;
     }
-    SenderInfo& Front() { return mData[mHead >= (u64)(s64)mCapacity ? mHead - mCapacity : mHead]; }
+    SenderInfo& Front() { return mData[mHead >= (u64)mCapacity ? mHead - mCapacity : mHead]; }
 };
 SIZE_ASSERT(SenderQueue, 0x20);
 

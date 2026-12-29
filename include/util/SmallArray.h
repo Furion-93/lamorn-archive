@@ -4,6 +4,7 @@
 // The heap block goes through Free, which some sources of the original have inline.
 #include "types.h"
 #include "memory/Alloc.h"
+#include "util/DoubledCapacity.h"
 #include "util/PlacementNew.h"
 
 // elements on the heap
@@ -74,7 +75,7 @@ struct HeapItems {
     }
     void Add(T&& item) {
         if (mCount >= mCapacity)
-            Reserve(mCapacity == 0 ? 4 : mCapacity * 2);
+            Reserve(DoubledCapacity(mCapacity));
         new (mItems + mCount++) T(static_cast<T&&>(item));
     }
 

@@ -2,6 +2,7 @@
 #include "game/DeferredRelease.h"
 #include "nn/os.h"
 #include "util/Atomic.h"
+#include "util/DoubledCapacity.h"
 
 // 0x71001F3C2C
 void DeferredReleaseList::Add(IReleasable* item) {
@@ -30,7 +31,7 @@ void DeferredReleaseList::Add(IReleasable* item) {
                 shard.Reserve((s64)shard.mCapacity + (s32)(grow > 16 ? grow : 16));  // cold
             }
             if (shard.mCount >= shard.mCapacity)
-                shard.Reserve(shard.mCapacity ? shard.mCapacity * 2 : 4);  // cold
+                shard.Reserve(DoubledCapacity(shard.mCapacity));  // cold
             shard.mItems[shard.mCount++] = item;
             mCount[index]++;
             Unlock(index);

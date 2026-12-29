@@ -19,7 +19,7 @@ struct Array28 {
 };
 
 static inline void Reserve28(Array28* a, u64 count) {
-    if ((u64)(s64)a->mCapacity >= count)
+    if ((u64)a->mCapacity >= count)
         return;
     Item28* data = (Item28*)AllocGameMemory(count * sizeof(Item28), kZeroed, 0x23, nullptr);
     Item28* src = a->mData;

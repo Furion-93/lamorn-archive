@@ -2966,13 +2966,25 @@ GlProgram* VariantsOf(ProgramImpl* impl) {
     return impl->gl = all;
 }
 
-// The integer vertex inputs last drawn with a vertex shader, by its hash. The mesh format decides them, not the
+// The integer vertex inputs last drawn with a program and with a vertex shader, by their hashes. The mesh format decides them, not the
 // program, so a new program with a known vertex shader most likely needs the same: Prewarm links that variant.
 std::unordered_map<uint64_t, uint32_t> gInputsOf;
 uint64_t gAnnounced = 0, gAnnounceMissed = 0;  // tests
-uint64_t VertexShaderHash(const ProgramImpl* impl) {
-    for (size_t i = 0; i < impl->stages.size() && i < impl->hashes.size(); i++)
-        if (impl->stages[i].stage == port::shader::Stage::Vertex) return impl->hashes[i];
+uint64_t Fnv(uint64_t h, const void* data, size_t n);
+uint64_t VertexShaderHash(const ProgramImpl* impl) {  // of its GLSL: the same from a list (AheadPrograms.inc) and from the game's memory
+    for (const auto& t : impl->stages)
+        if (t.stage == port::shader::Stage::Vertex) return Fnv(0xCBF29CE484222325ull, t.glsl.data(), t.glsl.size());
+    return 0;
+}
+uint64_t StagesHash(const ProgramImpl* impl) {
+    uint64_t h = 0x84222325CBF29CE4ull;
+    for (const auto& t : impl->stages) h = Fnv(h, t.glsl.data(), t.glsl.size());
+    return h;
+}
+void DrawnWith(const ProgramImpl* impl, uint64_t variant) { gInputsOf[VertexShaderHash(impl)] = gInputsOf[StagesHash(impl)] = (uint32_t)variant; }
+uint64_t LikelyVariant(const ProgramImpl* impl) {
+    for (const uint64_t h : {StagesHash(impl), VertexShaderHash(impl)})
+        if (const auto known = gInputsOf.find(h); known != gInputsOf.end()) return known->second;
     return 0;
 }
 
@@ -3018,7 +3030,7 @@ GlProgram* ProgramFor(ProgramImpl* impl, uint64_t variant = 0, uint64_t intTextu
     double early = -1;
     if (!p) {
         if (impl->announced == impl->generation + 1) gAnnounceMissed++;
-        gInputsOf[VertexShaderHash(impl)] = (uint32_t)variant;
+        DrawnWith(impl, variant);
         p = Link(impl, variant, intTextures, !wait);
     } else {
         early = std::chrono::duration<double, std::milli>(now - p->started).count();
@@ -3103,8 +3115,7 @@ void Prewarm() {
         if (impl->gl && impl->gl->generation == impl->generation) continue;
         gPrewarming = impl;
         lock.unlock();
-        const auto known = gInputsOf.find(VertexShaderHash(impl));
-        const uint64_t variant = known == gInputsOf.end() ? 0 : known->second;
+        const uint64_t variant = LikelyVariant(impl);
         VariantsOf(impl)->variants[{variant, 0}] = Link(impl, variant, 0, true);
         gPrewarmed++;
         const double took = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
@@ -3137,7 +3148,7 @@ void TellShaders() {
     progress.Next(now, (int)(queued + gLinking.size() + LinksOpen()), gLinksDone, gLinksMade, LoadingScreen());
     const ahead::Progress list = ahead::Now();
     const bool title = gLinksDone < (uint64_t)ShaderProgress::kTitle * 11 / 10;
-    if (list.active && list.compiled >= ShaderProgress::kFew && (title || !progress.visible)) {  // before a level: how much of all; in one only that it goes on
+    if (list.active && !list.inPlay && list.compiled >= ShaderProgress::kFew && (title || !progress.visible)) {  // before a level: how much of all; in one only that it goes on
         const int percent = std::min(100 * list.done / std::max(list.programs, 1), 99);
         port::message::Progress("R_MsgShaders", std::to_string(percent) + " %", title ? percent : -1);
     } else if (!progress.visible) port::message::Progress(nullptr);
@@ -6232,7 +6243,7 @@ void Announce(std::vector<ComingProgram> programs) {
                 std::lock_guard<std::mutex> queue(gPrewarmMutex);
                 gPrewarm.erase(std::remove(gPrewarm.begin(), gPrewarm.end(), impl), gPrewarm.end());
             }
-            gInputsOf[VertexShaderHash(impl)] = (uint32_t)c.variant;
+            DrawnWith(impl, c.variant);
             p = Link(impl, c.variant, c.intTextures, true);
             gPrewarmed++;
             fresh++;
@@ -7115,6 +7126,7 @@ void Downsample(const ViewRef& src, const ViewRef& dst) {
 #include "ShaftPass.inc"
 #include "MoodPass.inc"
 #include "BurstPass.inc"
+#include "AuraPass.inc"
 #include "MirrorPass.inc"
 #include "AmbientPass.inc"
 
@@ -7568,6 +7580,7 @@ void FinishStores(double seconds) {
     StopAhead();
     {
         std::lock_guard<std::recursive_mutex> lock(gMutex);
+        StoreInputs();
         StopLinks();
     }
     StoreWorker& w = gStore;
@@ -7599,10 +7612,10 @@ uint64_t TextureCopies() { return gTextureCopies; }
 
 namespace port::ahead {
 using nvn::gAheadList;
-bool Begin(uint64_t list, int programs) {
+bool Begin(uint64_t list, int programs, bool inPlay) {
     std::unique_lock<std::mutex> lock(gAheadList.mutex);
     gAheadList.asked = true;
-    gAheadList.changed.wait(lock, [] { return gAheadList.state != 0; });
+    gAheadList.changed.wait(lock, [] { return gAheadList.state < 0 || (gAheadList.state > 0 && !gAheadList.now.active); });
     if (gAheadList.state < 0) return false;
     const std::string& build = port::shader::TranslatorBuildId();
     uint64_t h = nvn::Fnv(list ^ 0xCBF29CE484222325ull, gAheadList.driver.data(), gAheadList.driver.size());
@@ -7612,7 +7625,7 @@ bool Begin(uint64_t list, int programs) {
     gAheadList.mark = port::Utf8Path(port::HostPath(port::GetConfig().shaderCachePath) / name);
     std::error_code ec;
     if (std::filesystem::exists(port::HostPath(gAheadList.mark), ec)) return false;
-    gAheadList.now = {}, gAheadList.now.programs = programs, gAheadList.now.active = true;
+    gAheadList.now = {}, gAheadList.now.programs = programs, gAheadList.now.active = true, gAheadList.now.inPlay = inPlay;
     gAheadList.ended = false, gAheadList.since = std::chrono::steady_clock::now();
     return true;
 }
@@ -7636,5 +7649,9 @@ void End() {
 Progress Now() {
     std::lock_guard<std::mutex> lock(gAheadList.mutex);
     return gAheadList.now;
+}
+bool Runs() {
+    std::lock_guard<std::mutex> lock(gAheadList.mutex);
+    return gAheadList.state > 0;
 }
 }  // namespace port::ahead

@@ -18,6 +18,7 @@
 #include "game/EntityWorld.h"
 #include "game/HitSource.h"
 #include "math/Constants.h"
+#include "math/LoadVec.h"
 #include "math/VectorMath.h"
 #include "physics/Physics.h"
 #include "unk/ParamSet.h"
@@ -128,7 +129,7 @@ static inline bool IsAboveBottom(CastHits* hits, Contact* contact, Mover* mover,
                         *e = v + (contact->mLastPoint - contact->mFirstPoint + 1);
              v != e; v++) {
             float32x2_t xy = vld1_f32(&v->x);
-            float32x4_t p = vcombine_f32(xy, vcreate_f32((u64)__builtin_bit_cast(u32, v->z)));
+            float32x4_t p = vcombine_f32(xy, LoadOne(v->z));
             float32x4_t min4 = vld1q_f32(&b.mMin.x);
             max4 = vmaxq_f32(vcombine_f32(maxXY, vget_high_f32(max4)), p);
             maxXY = vmax_f32(maxXY, xy);

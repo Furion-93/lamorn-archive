@@ -11,6 +11,7 @@
 // Names are guesses.
 #include "memory/Alloc.h"
 #include "util/Atomic.h"
+#include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 #include "util/RefCounted.h"
 #include "util/SharedHandle.h"
@@ -124,7 +125,7 @@ static inline u32 Work(Worker* w, u64 type) {
 
 [[gnu::always_inline]] inline void Push(RangeArray* a, u32 worker, u32 first, u32 count) {
     u64 need = (s64)a->mCount + 1;
-    if (need > (u64)(s64)a->mCapacity) {
+    if (need > (u64)a->mCapacity) {
         u32 c = a->mCapacity * 2;
         s64 cap = (s64)(s32)(c > 1 ? c : 1);
         while ((u64)cap < need)
@@ -147,7 +148,7 @@ static inline u32 Work(Worker* w, u64 type) {
         a->mCapacity = cap;
     }
     if (a->mCount >= a->mCapacity)
-        ReserveRanges(a, a->mCapacity == 0 ? 4 : a->mCapacity * 2);  // cold
+        ReserveRanges(a, DoubledCapacity(a->mCapacity));  // cold
     s32 n = a->mCount;
     a->mCount = n + 1;
     Range* r = &a->mData[n];

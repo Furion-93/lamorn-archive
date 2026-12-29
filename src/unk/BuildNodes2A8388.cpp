@@ -22,7 +22,7 @@ struct WordNodePool : NodePool {
 
 // ValueNodePool::Add, inlined
 [[gnu::always_inline]] static inline void AddValue(NodePool* pool, u32 type, const Value& value) {
-    u64 end = (u64)(s64)pool->mBuffer.mSize + 7;
+    u64 end = (u64)pool->mBuffer.mSize + 7;
     u64 offset = end & ~7ULL;
     pool->Grow(offset + sizeof(ValueNode));
     ValueNode* node = (ValueNode*)(pool->mBuffer.mData + offset);

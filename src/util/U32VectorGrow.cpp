@@ -16,7 +16,7 @@ struct U32GrowVector {
 // 0x7100004820
 void U32GrowVector::Grow(u64 n) {
     u64 need = (s64)mCount + n;
-    u64 cap = (u64)(s64)mCapacity;
+    u64 cap = (u64)mCapacity;
     if (need <= cap)
         return;
     u64 next = n > cap * 2 ? n : cap * 2;  // warm
@@ -42,7 +42,7 @@ void U32GrowVector::Grow(u64 n) {
 // 0x7100059E90
 void U32GrowVector::Grow2(u64 n) {
     u64 need = (s64)mCount + n;
-    u64 cap = (u64)(s64)mCapacity;
+    u64 cap = (u64)mCapacity;
     if (need <= cap)
         return;
     u64 next = n > cap * 2 ? n : cap * 2;  // warm
@@ -70,7 +70,7 @@ void U32GrowVector::Grow2(u64 n) {
 [[gnu::cold]] void U32GrowVector::GrowTagged(u64 n) {  // hot 100000
     s32 count = mCount;
     u64 need = n + count;
-    u64 cap = (u64)(s64)mCapacity;
+    u64 cap = (u64)mCapacity;
     if (need <= cap)
         return;  // hot
     cap = n > cap * 2 ? n : cap * 2;  // warm 999

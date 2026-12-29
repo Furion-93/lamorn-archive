@@ -1,5 +1,6 @@
 // Push-back (move) of a KeyedOptBlock into its vector. Types as in src/util/VectorReserve.cpp.
 // Names are guesses.
+#include "util/DoubledCapacity.h"
 #include "util/KeyedOptBlock.h"
 #include "util/VectorInsert.h"
 
@@ -22,7 +23,7 @@ void PushKeyedOptBlock(PolicyVector<KeyedOptBlock, HeapPolicy>* vec, KeyedOptBlo
 // 0x7100271DC4
 void PushKeyedOptBlock(PolicyVector<KeyedOptBlock, HeapPolicy>* vec, KeyedOptBlock* item) {
     if (vec->mCount >= vec->mCapacity)
-        ReserveKeyedOptBlocks(vec, vec->mCapacity == 0 ? 4 : vec->mCapacity * 2);
+        ReserveKeyedOptBlocks(vec, DoubledCapacity(vec->mCapacity));
     s32 index = vec->mCount;
     KeyedOptBlock* data = vec->mData;
     vec->mCount = index + 1;

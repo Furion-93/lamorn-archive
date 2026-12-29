@@ -20,6 +20,7 @@
 #include "memory/Alloc.h"
 #include "ui/MapModelViewer.h"
 #include "util/Atomic.h"
+#include "util/Bits.h"
 #include "util/EmptyText.h"
 #include "util/FastMath.h"
 #include "util/Heap.h"
@@ -170,7 +171,7 @@ namespace {
 [[gnu::always_inline]] inline u32* CopyWords(const Bits* bits) {
     s32 count = bits->mWordCount;
     s32 capacity = bits->mCapacity;
-    u32* copy = capacity ? (u32*)HeapAllocArray((u64)(s64)capacity * 4) : nullptr;
+    u32* copy = capacity ? (u32*)HeapAllocArray((u64)capacity * 4) : nullptr;
     const u32* words = bits->mWords;
     for (s64 i = 0; i < count; ++i)
         copy[i] = words[i];
@@ -555,7 +556,7 @@ namespace {
 [[gnu::always_inline]] inline SortedKey* LowerBound(SortedKey* first, s32 count, u32 key) {
     SortedKey* p = first;
     if (count >= 1) {
-        u64 length = (u64)(s64)count;
+        u64 length = (u64)count;
         while ((s64)length > 0) {
             u64 half = length >> 1;
             SortedKey* middle = p + half;
@@ -971,7 +972,7 @@ static_assert(__builtin_offsetof(TitleMessage, mVtE) == 0x100);
         if (wordCount) {
             u32* words;
             if (covered.mCapacity < (u32)wordCount) {
-                words = (u32*)HeapAllocArray((u64)(s64)wordCount * 4);
+                words = (u32*)HeapAllocArray((u64)wordCount * 4);
                 u32* prev = covered.mWords;
                 for (s64 i = 0, k = covered.mWordCount; i < k; ++i)
                     words[i] = prev[i];
@@ -1016,8 +1017,8 @@ static_assert(__builtin_offsetof(TitleMessage, mVtE) == 0x100);
     u32* pickable = CopyWords(&parts->mShown);
     for (s64 i = 0; i < pickableCount; ++i) {
         ShownParts* now = self->mParts;
-        if ((u64)i < (u64)(s64)now->mCount430 && (now->mNotPickable[i >> 5] & (1u << (i & 31))))
-            pickable[i >> 5] &= ~(1u << (i & 31));
+        if ((u64)i < (u64)now->mCount430 && TestBit(now->mNotPickable, i))
+            RemoveBit(pickable, i);
     }
     bool anyPickable = false;
     for (s64 i = 0; i < pickableWords; ++i) {

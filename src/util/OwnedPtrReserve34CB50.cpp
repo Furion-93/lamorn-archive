@@ -21,7 +21,7 @@ struct OwnedPtrArray {
 // 0x710034CB50
 void OwnedPtrArray::Reserve(u64 count) {  // hot 100000
     using T = OwnedPtr;
-    if ((u64)count <= (u64)(s64)mCapacity)
+    if ((u64)count <= (u64)mCapacity)
         return;
     u64 bytes = (u64)count * sizeof(T);
     T* data = (T*)HeapAllocArray(bytes);

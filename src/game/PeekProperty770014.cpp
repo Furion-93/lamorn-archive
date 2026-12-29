@@ -1,6 +1,7 @@
 // Adds up the values of one property (0x79AE3474) in a property block of a stream; every property is skipped by its
 // size. Names are guesses.
 #include "game/PropertyStream.h"
+#include "util/SwapBytes.h"
 
 static constexpr u32 kSummedProperty = 0x79AE3474;
 
@@ -23,7 +24,7 @@ loaded:
 done:
     return result;
 swap:
-    result = (result >> 24) | ((result >> 8) & 0xFF00) | ((result << 8) & 0xFF0000) | (result << 24);  // inline-cold
+    result = SwapBytesSpelled(result);  // inline-cold
     goto done;  // inline-cold
 read:
     in.Read(&value, 4, 1);  // inline-cold

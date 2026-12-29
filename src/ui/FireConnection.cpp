@@ -103,7 +103,7 @@ struct ConnectionRange {
     u64 k0 = key[0], k1 = key[1];  // warm 20
     if (__builtin_memcmp(key, kZero, 16) == 0)  // warm 20
         return {nullptr, nullptr};  // warm 20
-    u64 b = (u64)(s64)(s32)k0 % (u64)((s64)*numBuckets - 1);  // warm 20
+    u64 b = (u64)(s32)k0 % (u64)((s64)*numBuckets - 1);  // warm 20
     ReceiverNode* n = w->map.buckets[b];  // warm 20
     ReceiverNode* end = w->map.buckets[b + 1];  // warm 20
     if (end == n)  // warm 20

@@ -14,7 +14,7 @@ extern u64 gLoadingPayloadGuard __asm__("g_710182C7E8");      // 0x710182C7E8
 // 0x71000AC830
 void AcquireAsset(AssetObject* asset) {
     __atomic_add_fetch(&asset->mLockCount, 1, __ATOMIC_SEQ_CST);
-    if (!(__atomic_load_n((u8*)&gLoadingPayloadGuard, __ATOMIC_ACQUIRE) & 1) &&
+    if (!IsInitialized(&gLoadingPayloadGuard) &&
         __cxa_guard_acquire(&gLoadingPayloadGuard)) {
         new (&gLoadingPayload) AssetPayload();
         __cxa_guard_release(&gLoadingPayloadGuard);

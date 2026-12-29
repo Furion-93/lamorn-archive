@@ -12,6 +12,11 @@ struct Entry {
     u32 v[3];
 };
 
+struct RingSource {
+    u8 _00[8];
+    s32 mCount;  // 0x08
+};
+
 struct Ring {
     void* vtable;
     TSharedPtr<void> shared;  // 0x08
@@ -41,7 +46,7 @@ NewResult MakeRing(void* self, const TSharedPtr<void>& shared) {
     o->mBuffer = nullptr;
     o->mHead = nullptr;
     o->mTail = nullptr;
-    u64 cap = *(s32*)((u8*)o->shared.mPtr + 8);
+    u64 cap = ((RingSource*)o->shared.mPtr)->mCount;
     if (cap != 0) {
         Entry* buf = (Entry*)HeapAllocArray(cap * sizeof(Entry));
         if (o->mCount != 0 && o->mHead != nullptr) {
@@ -57,7 +62,7 @@ NewResult MakeRing(void* self, const TSharedPtr<void>& shared) {
         o->mCapacity = cap;
         o->mBuffer = buf;
         o->mHead = buf;
-        o->mTail = buf + (u64)(s64)o->mCount % cap;
+        o->mTail = buf + (u64)o->mCount % cap;
     }
     u8 one = Opaque<u8>(1);
     NewResult r(mem);

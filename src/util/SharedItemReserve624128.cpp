@@ -20,7 +20,7 @@ void ReserveSharedItems(HeapArray<SharedItem>* a, u64 count)
 // 0x7100624128
 void ReserveSharedItems(HeapArray<SharedItem>* a, u64 count) {  // hot 1000
     using T = SharedItem;
-    if ((u64)count <= (u64)(s64)a->mCapacity)
+    if ((u64)count <= (u64)a->mCapacity)
         return;
     u64 bytes = (u64)count * sizeof(T);  // count 4000
     T* data = (T*)HeapAllocArray(bytes);  // count 4000

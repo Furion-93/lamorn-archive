@@ -52,6 +52,7 @@ struct ParamSet {
     // GetSel with the search guarded by the count (not by begin != end): only the exhausted search
     // is known to end at `end` and goes straight to the default; an empty set still compares. The
     // Get with one test for "found" shared by the empty set and the loop
+    // (The goto stays: without it the code is not the original's.)
     const s32& Lookup(u32 key) const {
         const u32* begin = mKeys;
         s32 n = mCount;

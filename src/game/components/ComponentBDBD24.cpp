@@ -2,6 +2,7 @@
 // Component with a callback, four owned objects and two owned heap objects that hold buffers (only
 // the destructor is known). Names are guesses.
 #include "game/Component.h"
+#include "game/components/BufferOwnerC8.h"
 #include "util/InlineBuffer.h"
 #include "util/String.h"
 
@@ -9,12 +10,6 @@ struct BufferOwner8 : HeapObject {
     ~BufferOwner8() { Free(mData); }
     u64 unk00;
     void* mData;  // 0x08
-};
-
-struct BufferOwnerC8 : HeapObject {
-    ~BufferOwnerC8() { Free(mData); }
-    u8 _00[0xC8];
-    void* mData;  // 0xC8
 };
 
 struct DistanceThresholdTrigger : Component {

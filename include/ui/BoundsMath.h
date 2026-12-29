@@ -2,6 +2,7 @@
 // The range that a box covers after a transform. Names are guesses.
 #include <arm_neon.h>
 
+#include "math/LoadVec.h"
 #include "math/RowSum.h"
 #include "ui/ImageRenderer.h"
 
@@ -25,5 +26,5 @@
     vst1q_lane_f32(&box->mMax[2], max, 2);
 }
 [[gnu::always_inline]] static inline float32x4_t LoadCorner(const f32* corner) {
-    return vcombine_f32(vld1_f32(corner), vcreate_f32(*(const u32*)&corner[2]));
+    return LoadXyz(corner);
 }

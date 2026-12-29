@@ -13,7 +13,7 @@ typedef void (SignalListener::*ListenerFn)(u64 a, u64 b);
 // 0x710069DAB0
 void InvokeSignals(SignalHolders* self, u64 a, u64 b) {
     for (SignalHolderNode* n = self->mBegin; n != self->mEnd; n = n->mNext) {
-        DeferredSignal* s = (DeferredSignal*)(n->mHolder + 0x19C0);
+        DeferredSignal* s = n->GetSignal<0x19C0>();
         s->mBusy = 1;
         for (SignalNode* l = s->mList.mFirst; l != (SignalNode*)&s->mList; l = l->mNext)
             (l->mObj->*(ListenerFn)l->mFn)(a, b);

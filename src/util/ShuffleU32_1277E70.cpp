@@ -9,11 +9,12 @@ struct Rng {
 void ShuffleU32(u32* first, u32* last, Rng* rng) __asm__("_Z18ShuffleU32_1277E70PjS_P10Rng1277E70");  // 0x7101277E70
 
 // 0x7101277E70
-void ShuffleU32(u32* first, u32* last, Rng* rng) {
+[[gnu::cold]] void ShuffleU32(u32* first, u32* last, Rng* rng) {
+    u64 off = 4;
     if (first == last)
         return;
-    u64 off = 4;
     for (u32* it = first + 1; it != last; ++it, off += 4) {
+        asm volatile("" : "+r"(off));
         s32 j = RandomRangeI(rng->mSeed, 0, (s32)(off >> 2));
         u32 t = *it;
         *it = first[j];

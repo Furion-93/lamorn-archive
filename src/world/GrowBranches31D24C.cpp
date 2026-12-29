@@ -104,7 +104,7 @@ void GrowBranches(BranchEffect* self, EffectContext* ctx, f32 width, f32 widthFa
             Push(level, &points);  // count 4000
             Free(points.mData);  // count 4000
         }
-        OptionalAngle side;  // count 4000
+        OptionalOf<f32> side;  // count 4000
         side.mHas = false;  // count 4000
         FillBranch(self, ctx, base, &tip, &kZero, &kZero,  // count 4000
                    &level->mData[level->mCount - 1], nullptr, nullptr, nullptr, &side, width);  // count 4000

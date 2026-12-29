@@ -7,11 +7,11 @@ GameFlowState::~GameFlowState() {}
 
 
 // 0x7100D35498
-bool GameFlowState::Init() {
+[[gnu::cold]] bool GameFlowState::Init() {
     bool ok = true;
     for (TMaybeOwned& child : mChildren) {
-        if (ok)
-            ok = child.mPtr->Init();
+        if (ok)  // count 30000
+            ok = child.mPtr->Init();  // count 30000
         else
             ok = false;  // cold
     }

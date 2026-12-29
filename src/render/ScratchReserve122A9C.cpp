@@ -13,7 +13,7 @@ void ReserveScratchRecords(ScratchVector<Record>* vec, u64 cap)
 
 // 0x7100122A9C
 void ReserveScratchRecords(ScratchVector<Record>* vec, u64 cap) {  // hot 100000
-    if (cap <= (u64)(s64)vec->mCapacity)
+    if (cap <= (u64)vec->mCapacity)
         return;
     u64 size = cap * sizeof(Record);
     Record* data;

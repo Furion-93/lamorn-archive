@@ -2,6 +2,7 @@
 // inline items onto the heap. Names are guesses.
 #include "audio/SlotVoice.h"
 #include "memory/Alloc.h"
+#include "util/DoubledCapacity.h"
 #include "util/HeapArray.h"
 #include "util/String.h"
 #include "util/TaggedAlloc.h"
@@ -15,14 +16,14 @@ using SlotTimerVector = SlotSmallVector<SlotEvent, 4>;
 
 static inline void Push(HeapArray<SlotEvent>* heap, const SlotEvent* event) {
     if (heap->mCount >= heap->mCapacity)
-        ReserveTimerHeap(heap, heap->mCapacity == 0 ? 4 : heap->mCapacity * 2);
+        ReserveTimerHeap(heap, DoubledCapacity(heap->mCapacity));
     heap->mData[heap->mCount++] = *event;
 }
 
 // 0x71000BA8AC
 void ReserveTimerHeap(void* heapArg, s64 capacity) {
     HeapArray<SlotEvent>* heap = (HeapArray<SlotEvent>*)heapArg;
-    if ((u64)(s64)heap->mCapacity >= (u64)capacity)
+    if ((u64)heap->mCapacity >= (u64)capacity)
         return;
     u64 size = (u64)capacity * sizeof(SlotEvent);
     SlotEvent* data = size ? (SlotEvent*)AllocArray(size)

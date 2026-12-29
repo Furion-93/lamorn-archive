@@ -8,6 +8,7 @@
 #include "util/Atomic.h"
 #include "util/Bytes.h"
 #include "util/Crc32.h"
+#include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 #include "util/Mutex.h"
@@ -256,7 +257,7 @@ struct TextRegistry {
         return nullptr;
     }
     void Reserve(u64 need) {
-        u64 capacity = (u64)(s64)mHashes.mCapacity;
+        u64 capacity = (u64)mHashes.mCapacity;
         if (need <= capacity)
             return;
         u64 doubled = capacity * 2;
@@ -323,7 +324,7 @@ void TextRegistry::Add(TextFile* file) {
     if (it == end) {
         {
             u64 need = (s64)mFiles.mCount + 1;
-            u64 capacity = (u64)(s64)mFiles.mCapacity;
+            u64 capacity = (u64)mFiles.mCapacity;
             if (need > capacity) {
                 u64 doubled = capacity * 2;
                 u64 next = doubled > 1 ? doubled : 1;
@@ -335,7 +336,7 @@ void TextRegistry::Add(TextFile* file) {
                 ReserveFiles(&mFiles, capacity);
             }
             if (mFiles.mCount >= mFiles.mCapacity)
-                ReserveFiles(&mFiles, mFiles.mCapacity ? mFiles.mCapacity * 2 : 4);
+                ReserveFiles(&mFiles, DoubledCapacity(mFiles.mCapacity));
             mFiles.mData[mFiles.mCount++] = id;
         }
         u32 region = gRegion;

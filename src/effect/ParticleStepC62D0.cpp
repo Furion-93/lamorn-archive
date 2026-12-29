@@ -5,6 +5,7 @@
 // Status M: tools/synth/FnC62D0.py, equiv.py --real --no-step-in REAL-EQUAL (91 % / 90 %).
 #include "effect/ParticleSystem.h"
 #include "memory/Alloc.h"
+#include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 
 // {count, capacity, data}, given by the owner of the effect
@@ -19,11 +20,11 @@ struct PositionArray {
     }
     [[gnu::always_inline]] void Add(const Vec3& pos) {
         s64 needed = (s64)mCount + 1;
-        if ((u64)needed > (u64)(s64)mCapacity)
+        if ((u64)needed > (u64)mCapacity)
             Reallocate(needed);
         s32 capacity = mCapacity;
         if (mCount >= capacity) {
-            s32 grown = capacity == 0 ? 4 : capacity * 2;
+            s32 grown = DoubledCapacity(capacity);
             if ((u32)capacity < (u32)grown)
                 Reallocate(grown);
         }

@@ -9,7 +9,7 @@ void ReserveFloats(HeapArray<f32>* v, u64 capacity)
 
 // 0x71011FD218
 void ReserveFloats(HeapArray<f32>* v, u64 capacity) {
-    if ((u64)(s64)v->mCapacity >= capacity)
+    if ((u64)v->mCapacity >= capacity)
         return;
     f32* data = (f32*)AllocGameMemory(capacity * sizeof(f32), kZeroed, 7, nullptr);
     f32* src = v->mData;
@@ -33,7 +33,7 @@ void ReserveU16s(HeapArray<u16>* v, u64 capacity)
 
 // 0x71011FD314
 void ReserveU16s(HeapArray<u16>* v, u64 capacity) {
-    if ((u64)(s64)v->mCapacity >= capacity)
+    if ((u64)v->mCapacity >= capacity)
         return;
     u16* data = (u16*)AllocGameMemory(capacity * sizeof(u16), kZeroed, 7, nullptr);
     u16* src = v->mData;

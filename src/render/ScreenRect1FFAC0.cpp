@@ -4,6 +4,9 @@
 // what is left. Names are guesses.
 #include <arm_neon.h>
 
+#include "math/FloatBits.h"
+#include "math/IsFinite.h"
+#include "math/LoadVec.h"
 #include "math/Numbers.h"
 #include "math/Types.h"
 #include "math/Vectors.h"
@@ -87,7 +90,7 @@ namespace {
     float32x4_t c2 = vzip1q_f32(t1, t3);
     float32x4_t c3 = vzip2q_f32(t1, t3);
     float32x2_t xy = vld1_f32(&v->x);
-    float32x2_t z = vcreate_f32(*(const u32*)&v->z);
+    float32x2_t z = LoadOne(v->z);
     float32x4_t r = vmulq_lane_f32(c0, xy, 0);
     r = vfmaq_lane_f32(r, c1, xy, 1);
     r = vfmaq_lane_f32(r, c2, z, 0);
@@ -169,9 +172,9 @@ enum Side : u32 { kInside = 0, kAbove = 1 << 0, kLeft = 1 << 1, kRight = 1 << 2,
 [[gnu::always_inline]] inline f32 SafeNormalize(Vec2* v) {
     u32 bx = ((u32*)v)[0];
     u32 by = ((u32*)v)[1];
-    f32 y = __builtin_bit_cast(f32, by);
-    f32 x = __builtin_bit_cast(f32, bx);
-    if ((~bx & 0x7F800000) != 0 && (by & 0x7F800000) != 0x7F800000 && x * x + y * y >= kMinLengthSq) {
+    f32 y = FloatFromBits(by);
+    f32 x = FloatFromBits(bx);
+    if (IsFiniteBits(bx) && IsFiniteBits(by) && x * x + y * y >= kMinLengthSq) {
         f32 sq = y * y + x * x;
         f32 len;
         if (sq > 0.0f)

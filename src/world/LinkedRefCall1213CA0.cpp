@@ -48,7 +48,7 @@ s32 LinkedRefCall(EntityWorld* world) {
         r->mHandle == handle) {
         ref = &r->mRef;
     } else {
-        if (!(LoadAcquire(&gNullRefGuard) & 1)) {  // warm 50
+        if (!IsInitialized(&gNullRefGuard)) {  // warm 50
             if (__cxa_guard_acquire((u64*)&gNullRefGuard)) {               // cold
                 gNullRef.mPtr = nullptr;                                        // cold
                 gNullRef.mCtrl = gNullCtrl;                              // cold

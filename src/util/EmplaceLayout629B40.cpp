@@ -1,6 +1,7 @@
 // Appends a layout (0x48 bytes) to a growable array {count, capacity, data}, constructed from the
 // values behind the pointers (InitLayoutFrom). Grows to max(4, 2 * capacity). Names are guesses.
 #include "types.h"
+#include "util/DoubledCapacity.h"
 #include "util/HeapArray.h"
 
 struct IndexList;
@@ -23,7 +24,7 @@ void EmplaceLayout(HeapArray<Layout>* self, const s32* a, const u8* b, const s32
                    const IndexList* list) {
     if (self->mCount >= self->mCapacity) {
         s32 cap = self->mCapacity;
-        Reserve(self, cap == 0 ? 4 : cap * 2);  // cold
+        Reserve(self, DoubledCapacity(cap));  // cold
     }
     s32 n = self->mCount;
     self->mCount = n + 1;

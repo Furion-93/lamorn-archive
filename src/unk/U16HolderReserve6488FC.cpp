@@ -17,7 +17,7 @@ void ReserveU16Holders(HeapArray<U16Holder>* vec, u64 cap)
 
 // 0x71006488FC
 [[gnu::cold]] void ReserveU16Holders(HeapArray<U16Holder>* vec, u64 cap) { // hot
-    if (cap <= (u64)(s64)vec->mCapacity)
+    if (cap <= (u64)vec->mCapacity)
         return;
     U16Holder* data = (U16Holder*)AllocArray(cap * sizeof(U16Holder));
     U16Holder* old = vec->mData;

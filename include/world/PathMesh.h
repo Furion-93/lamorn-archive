@@ -2,7 +2,9 @@
 // For meshes that are built along the path of a mover (world/RibbonMesh70BB50.cpp, BoxRibbonE03CD0.cpp). Names are
 // guesses.
 #include "audio/AudioVec.h"
+#include "math/LoadVec.h"
 #include "memory/Alloc.h"
+#include "util/DoubledCapacity.h"
 #include "util/FastMath.h"
 #include "util/Heap.h"
 
@@ -37,7 +39,7 @@ struct MeshArray {
     ~MeshArray() { Free(mData); }
     [[gnu::always_inline]] void Push(const T& v) {
         if (mCount >= mCapacity)
-            Reserve(this, mCapacity == 0 ? 4 : mCapacity * 2);  // cold
+            Reserve(this, DoubledCapacity(mCapacity));  // cold
         mData[mCount++] = v;
     }
 
@@ -88,7 +90,7 @@ struct BoundsBuilder {
     [[gnu::always_inline]] void Add(MeshBounds* bounds, const AudioVec3& v) {
         float32x2_t xy = vld1_f32(&v.x);
         mMaxXY = vmax_f32(mMaxXY, xy);
-        float32x4_t point = vcombine_f32(xy, vcreate_f32((u64) __builtin_bit_cast(u32, v.z)));
+        float32x4_t point = vcombine_f32(xy, LoadOne(v.z));
         float32x4_t min = vld1q_f32(&bounds->mMin.x);
         vst1_f32(bounds->mMax, mMaxXY);
         mMax = vmaxq_f32(mMax, point);

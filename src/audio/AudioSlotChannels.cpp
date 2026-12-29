@@ -7,6 +7,7 @@
 #include "game/AssetRef.h"
 #include "math/Constants.h"
 #include "memory/Alloc.h"
+#include "util/Bits.h"
 #include "util/FastMath.h"
 #include "util/NameHash.h"
 #include "util/Random.h"
@@ -263,7 +264,7 @@ static inline void ProcessEvents(AudioSlot* slot, f32 dt) {
         SlotEvent* data = (SlotEvent*)AllocArray((s64)(s32)count * sizeof(SlotEvent));
         for (s64 i = 0; i != queue.mCount; i++) {
             u64 at = i + queue.mHead;
-            data[i] = queue.mData[at - (at >= (u64)(s64)queue.mCapacity ? queue.mCapacity : 0)];
+            data[i] = queue.mData[at - (at >= (u64)queue.mCapacity ? queue.mCapacity : 0)];
         }
         HeapFree(queue.mData);
         queue.mCapacity = count;
@@ -414,7 +415,7 @@ void UpdateSlotChannels(AudioSlot* slot, void* channelsArg, f32 dt) {
                 u8 channel = slot->mChannel;
                 if (channel != 0) {
                     for (s64 i = 0; i < gAudioBusMasks.mCount; i++) {
-                        if (gAudioBusMasks.mMasks[i][channel >> 5] & (1u << (channel & 31)))
+                        if (TestBit(gAudioBusMasks.mMasks[i], channel))
                             gAudioBusLevels[i] += sum;
                     }
                 }

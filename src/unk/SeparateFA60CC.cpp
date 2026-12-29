@@ -11,22 +11,14 @@
 #include "math/IsFinite.h"
 #include "math/Types.h"
 #include "math/VectorMath.h"
+#include "util/FastMath.h"
 #include "util/Product.h"
 
 struct Matrix34F {
     f32 m[12];
 };
 extern const Matrix34F kIdentity __asm__("g_71013C0168");    // 0x71013C0168
-extern const float32x2_t kRsqrtMin __asm__("g_71013BF2E0");  // 0x71013BF2E0
 
-static inline f32 RecipEstimate(f32 x) { return vget_lane_f32(vrecpe_f32(vset_lane_f32(x, vdup_n_f32(1.0f), 0)), 0); }
-static inline f32 Recip(f32 x) {
-    float32x2_t v = vset_lane_f32(x, vdup_n_f32(1.0f), 0);
-    float32x2_t e = vrecpe_f32(v);
-    e = vmul_f32(e, vrecps_f32(e, v));
-    e = vmul_f32(e, vrecps_f32(e, v));
-    return vget_lane_f32(e, 0);
-}
 static inline f32 Rsqrt(f32 x) {
     float32x2_t v = vset_lane_f32(x, vdup_n_f32(1.0f), 0);
     v = vmax_f32(v, kRsqrtMin);
@@ -101,7 +93,7 @@ void Separate(Self* self, EntityWorld* table, Forces* out, Group* group, const u
     for (Accum* z = acc; z != acc + n; z++)
         *z = Accum{};
     f32 radius2 = radius * radius;
-    f32 invRadius = Recip(radius);
+    f32 invRadius = FastRecip(radius);
     for (const u16* p = begin; p != *end;) {
         s64 i = p - begin;
         u16 mi = *p++;
@@ -128,7 +120,7 @@ void Separate(Self* self, EntityWorld* table, Forces* out, Group* group, const u
             continue;
         Vec3 v = acc[i].mSum;
         if (c != 1) {
-            f32 inv = RecipEstimate((f32)c);
+            f32 inv = RoughRecip((f32)c);
             v = Vec3{v.x * inv, v.y * inv, v.z * inv};
         }
         if (!IsFinite(v.x) || !IsFinite(v.y) || !IsFinite(v.z) || Dot(v, v) < kMinLengthSq)
@@ -136,7 +128,7 @@ void Separate(Self* self, EntityWorld* table, Forces* out, Group* group, const u
         f32 len2 = LengthSquared(v);
         f32 len = len2 > 0.0f ? len2 * Rsqrt(len2) : 0.0f;
         f32 scale = len * invRadius;
-        f32 il = RecipEstimate(len);
+        f32 il = RoughRecip(len);
         v = Vec3{v.x * il * scale, v.y * il * scale, v.z * il * scale};
         f32 s = self->mConfig->mStrength;
         Vec3& f = out->mForces[mi];

@@ -8,22 +8,15 @@
 // update and a broken erase are caught (DIFFERENT).
 #include "game/EntityWorld.h"
 
+#include "math/Box.h"
 #include "math/Types.h"
 #include "memory/Alloc.h"
 #include "util/VectorInsert.h"
+#include "world/MemberList.h"
 
-struct Box {
-    Vec3 min, max;
-};
 Box GrowBox(const Box* b, const Vec3* d) __asm__("_Z13GrowBoxD5B69CPK9BoxD5B69CPK10Vec3D5B69C");  // 0x7100D5B69C
 
 EntityBase* CastToPlaces(EntityBase* e) __asm__("_Z16CastEntity6F9160P10EntityBase");         // 0x71006F9160
-
-// indices of up to 100 places
-struct MemberList {
-    s32 mCount;
-    u16 mMembers[100];
-};
 
 struct CrowdPart {
     u8 _00[8];

@@ -2,6 +2,7 @@
 // the heap. Names are guesses.
 #include "audio/SlotVoice.h"
 #include "memory/Alloc.h"
+#include "util/DoubledCapacity.h"
 #include "util/String.h"
 #include "util/TaggedAlloc.h"
 
@@ -23,7 +24,7 @@ struct VoiceHeap {
 [[gnu::always_inline]] inline void VoiceHeap::Push(SlotVoice** voice) {
     s32 count = mCount;
     if (count >= mCapacity) {
-        ReserveVoiceHeap(this, mCapacity == 0 ? 4 : mCapacity * 2);  // cold
+        ReserveVoiceHeap(this, DoubledCapacity(mCapacity));  // cold
         count = mCount;  // cold
     }
     SlotVoice** data = mData;
@@ -51,7 +52,7 @@ void PushVoiceHeap(VoiceHeap* heap, SlotVoice** voice) {  // hot
 // 0x71000B9AE4
 void ReserveVoiceHeap(void* heapArg, s64 capacity) {
     VoiceHeap* heap = (VoiceHeap*)heapArg;
-    if ((u64)(s64)heap->mCapacity >= (u64)capacity)
+    if ((u64)heap->mCapacity >= (u64)capacity)
         return;
     u64 size = (u64)capacity * sizeof(SlotVoice*);
     SlotVoice** data = size ? (SlotVoice**)AllocArray(size)

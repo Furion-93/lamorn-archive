@@ -3,6 +3,7 @@
 // scale) read them; ChannelDecode.cpp unpacks the first words of the pairs from a stream of bits. A channel of a joint
 // is either constant - a place in the pool of floats - or has keys: then its reference names a group and a key in it,
 // that is a pair of values in fixed point, at a time and with one over the time until the second. Names are guesses.
+#include "math/FloatBits.h"
 #include "types.h"
 #include "util/AtOffset.h"
 
@@ -94,7 +95,7 @@ struct KeyRef {
 // w of a rotation of length 1, with the sign from a bit
 [[gnu::always_inline]] static inline f32 GetW(f32 x, f32 y, f32 z, u32 sign) {
     f32 w = sqrtf(1.0f - (x * x + y * y + z * z));
-    return __builtin_bit_cast(f32, __builtin_bit_cast(u32, w) | sign << 31);
+    return FloatFromBits(FloatBits(w) | sign << 31);
 }
 
 // w first

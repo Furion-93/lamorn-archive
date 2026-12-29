@@ -8,6 +8,8 @@
 //  - The altar takes her crystals and the two fights against Sylux in the Volt Forge are still to come.
 //  - Base Camp: the way into the Chrono Tower, for the finale, is there once she has all five keys.
 //  - The boss rush (BossRush.cpp) begins like this too, and takes her on from there.
+// The finale once more, in any game that goes on after it (AfterFinish.cpp): Duke offers the way again, and the tower is as before she went in. From in
+// there nothing leads back, and the game saves by itself in it: so he only does while there is an empty slot for the copy that AfterFinish.cpp makes.
 // A game knows by a bit in its story table that it is one of these; the setting only counts for new ones.
 #include <algorithm>
 #include <atomic>
@@ -18,6 +20,7 @@
 #include <string>
 #include <vector>
 
+#include "SaveSlots.h"
 #include "port/Looks.h"
 #include "port/Message.h"
 #include "port/Port.h"
@@ -70,11 +73,13 @@ GAME double* mp4x_story_position(const u8* world);  // in the world, null: none
 GAME void mp4x_story_anew(u8* world);  // for RushCamp.inc: the running game becomes one after the story; she gets there by loading a save made then
 GAME void mp4x_story_anew_over(u8* world);  // once that save is made: the table of the game she is still in is as it was before mp4x_story_anew
 void mp4x_story_back();                         // and it is that game again
+bool mp4x_story_ended();                        // for RushCamp.inc: the running game goes on after the finale
 GAME bool mp4x_story_been(u8* world, const u8* room);  // in this game, ever
 GAME void mp4x_story_move(u8* world, const double* at);  // puts her there, in the room she is in
 GAME bool mp4x_story_finish(u8* table);            // these four for AfterFinish.cpp: the finale is over. false: this is not the table of a whole game
 GAME int mp4x_story_finished(const u8* table);     // 0 no, 1 yes, 2 and she has not gone on since
 GAME void mp4x_story_goes_on(u8* table);           // now she does
+GAME void mp4x_story_changes(u8* world, const u8* room);  // for BossRush.cpp: a change to this room begins
 GAME void mp4x_story_rescue(u8* table);            // an empty table: as when everything is done
 }
 
@@ -150,6 +155,11 @@ constexpr struct {
 };
 constexpr int kMineEnd = 12, kStage = 13, kFruitShown = 14;  // in kShown
 constexpr int kStageBefore = 10;           // of Base Camp: from 11 on it has the way into the tower
+// The finale's rooms, from the passage behind Base Camp on. No items of hers lie there. What they share is in the tower's zone, 0 until she goes in
+constexpr Guid kPassage("5fa24f62ad6b0445a1c7b2e3e2b7ce31"), kTower("73319e4730a368418c01c468d4440797");
+constexpr Guid kFinale[] = {kPassage, "47687b94cda52042a014779a2c3f699c", "f8749db1e19d9b40bd9de80ba5d963d7", "05a170ffcb70624d8268260e150a2c75", "33e768024804704b8268d5472f5894bf", "44ea647dad8e404b9475073de810055b",
+                            "739664b8676162469448bcf84ed15ed1", "c27203ce9201fb45bf7ced567553d52a", "b4007b3030c6bc4e9686aa73a3d13c1b", "7adc29ccd002b243841b206c316e78a1"};
+constexpr Guid kFinaleSteps[] = {"d04fa4cdcb32e34595b2cc1dfaa0412f", "7f69d28c9868504bb230754479145580", "b93fc29ada939b489b2eb5a98a4bb18a"};
 constexpr Guid kMineBeaten("9c21f79e0f89c94aaa3c6a52064f9c17"), kMineZone("b3e90919e0e7e748a326bdfe04a41bcd");
 
 constexpr Guid kToGive("ab2b58e88c9210409b975910b32b5dd4");  // 1 from a crystal she takes to the next visit of the altar
@@ -157,6 +167,7 @@ std::atomic<bool> gHasCrystals = false;  // as she is now
 
 std::atomic<bool> gOn = false;  // the running game is one of these
 std::atomic<bool> gFinished = false;  // it goes on after the finale
+std::atomic<bool> gAgain = false;     // and Duke offers the finale once more
 std::atomic<bool> gLoaded = false;  // it just began or was loaded
 
 // the entry of a room in the table, and the variable of a room
@@ -397,8 +408,8 @@ void GAME Places(u8* world, int* mark) {
 }  // namespace
 
 u64 __wrap_Fn_71001028E0(const u8* room, u8* world, const u8* variable) {
-    // after the finale Base Camp is as before the way into the tower was open: from in there nothing leads back
-    if (gFinished && kStageVariable.Is(variable)) return 1ull << 32 | (u32)(kCamp.Is(room + 0x10) ? kStageBefore : kStageEnd);
+    // after the finale Base Camp is as before the way into the tower was open, unless she can go there again
+    if (gFinished && kStageVariable.Is(variable)) return 1ull << 32 | (u32)(kCamp.Is(room + 0x10) && !gAgain ? kStageBefore : kStageEnd);
     if (!gOn) return __real_Fn_71001028E0(room, world, variable);
     for (const auto& s : kShown) {
         if (At<u32>(variable, 0) != At<u32>(s.variable.bytes, 0) || !s.variable.Is(variable)) continue;
@@ -614,6 +625,26 @@ int mp4x_story_place(int i, const u8** room, const double** at, u32* item, u32* 
     return 1;
 }
 
+namespace {
+// The tower as before the finale. A variable that is not there counts as fresh
+void FreshTower(u8* table) {
+    for (const Guid& room : kFinale)
+        if (u8* e = RoomIn(table, room)) At<int>(e, 0x18) = 0;
+    for (const Guid& step : kFinaleSteps)
+        if (int* v = VariableIn(table, step, kTower)) *v = 0;
+}
+// Which people are in Base Camp hangs on the stage in the table itself
+void OfferAgain(u8* table) {
+    int* const stage = VariableIn(table, kStageVariable, kJungle);
+    gAgain = stage && port::slots::HasRoom();
+    if (stage) *stage = gAgain ? kStageEnd : kStageBefore;
+}
+std::atomic<int> gToldAgain = -1;  // what she was told since the game was loaded: gAgain, -1 nothing yet
+[[gnu::noinline]] void TellAgain(const u8* room) {
+    if (kCamp.Is(room + 0x10) && gToldAgain.exchange(gAgain) != gAgain) port::message::Show(gAgain ? "R_FinaleAgain" : "R_FinaleFull");
+}
+}  // namespace
+
 // A save has been read into `game` (Randomizer.cpp)
 void mp4x_story_loaded(u8* game) {
     u8* table = TableOf(At<u8*>(game, 8));
@@ -622,6 +653,7 @@ void mp4x_story_loaded(u8* game) {
     if (const u8* inventory = At<u8*>(At<u8*>(game, 8), 0x7F5F0)) LookForCrystals(inventory), ReadyAltar(table, RoomIn(table, kAltar));
     const int* mark = VariableIn(table, kMark, kEverywhere);
     gOn = mark && *mark & kMode, gFinished = mark && *mark & kFinished, gLoaded = true;
+    if (gFinished) FreshTower(table), OfferAgain(table), gToldAgain = -1;
     if (gOn) mp4x_bossrush_loaded(false, table);
     if (gOn) port::Log("story start: this game plays after the story, %d of %d keys", Keys(table), Goal(table));
 }
@@ -667,13 +699,22 @@ bool mp4x_story_finish(u8* table) {
     if (!stage || *stage <= kStageBefore || !everywhere) return false;  // nobody gets into the tower like that
     const int* mark = VariableIn(table, kMark, kEverywhere);
     Put(everywhere, kMark, (mark ? *mark : 0) | kFinished | kJustFinished);
-    *stage = kStageBefore;  // see __wrap_Fn_71001028E0
+    *stage = kStageBefore;  // see OfferAgain
     return true;
+}
+void mp4x_story_changes(u8* world, const u8* room) {
+    if (!gFinished || !gAgain || !kPassage.Is(room)) return;
+    int* const mark = VariableIn(TableOf(Shared(world)), kMark, kEverywhere);
+    if (!mark) return;
+    *mark &= ~(kFinished | kJustFinished);  // until the end comes again it is a game from before the finale
+    gFinished = gAgain = false;
+    port::Log("after the finish: the finale once more");
 }
 int mp4x_story_finished(const u8* table) {
     const int* mark = VariableIn(table, kMark, kEverywhere);
     return !mark || !(*mark & kFinished) ? 0 : *mark & kJustFinished ? 2 : 1;
 }
+bool mp4x_story_ended() { return gFinished; }
 void mp4x_story_goes_on(u8* table) {
     if (int* mark = VariableIn(table, kMark, kEverywhere)) *mark &= ~kJustFinished;
 }
@@ -804,6 +845,7 @@ void mp4x_story_frame(u8* world) {
     u8* shared = Shared(world);
     u8* inventory = shared ? At<u8*>(shared, 0x7F5F0) : nullptr;
     if (inventory && Position(world) && InRound()) AltarFrame(world, inventory);
+    if (gFinished && inventory && Room(world)) OfferAgain(TableOf(shared)), TellAgain(Room(world));
     if (!gOn) return;
     int* mark = VariableIn(TableOf(shared), kMark, kEverywhere);
     if (!inventory || !mark || !Room(world)) return;

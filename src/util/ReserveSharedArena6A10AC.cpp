@@ -10,7 +10,7 @@
 void ReserveSharedArena(SharedArenaVec* v, u64 capacity) __asm__("Fn_71006A10AC");
 // 0x71006A10AC
 void ReserveSharedArena(SharedArenaVec* v, u64 capacity) { // hot
-    if ((u64)(s64)v->capacity >= capacity)
+    if ((u64)v->capacity >= capacity)
         return;  // cold
     size_t size = capacity * sizeof(TSharedPtr<u8>);
     TSharedPtr<u8>* buf;

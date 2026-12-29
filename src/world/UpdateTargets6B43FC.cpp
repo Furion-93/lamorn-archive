@@ -8,6 +8,7 @@
 #include "game/EntityWorld.h"
 #include "math/Types.h"
 #include "memory/Alloc.h"
+#include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 #include "util/VirtualSlots.h"
 
@@ -118,7 +119,7 @@ struct HeapIds {
     void Push(u32 v) {
         s32 count = mCount;
         if (count >= mCap) {
-            s32 cap = mCap == 0 ? 4 : mCap * 2;
+            s32 cap = DoubledCapacity(mCap);
             Reserve(cap);
             count = mCount;
         }

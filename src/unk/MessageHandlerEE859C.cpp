@@ -1,6 +1,5 @@
-// Message handler of an object with an attached part at +0x40/+0x48: the four-character ids at
-// +0x40 of the message select a handler, 'XDEL' detaches the part, anything else goes to the base
-// handler. 14 identical copies. Names are guesses.
+// Message handler of an object with an attached part: the four-character ids of the messages select a handler, 'XDEL'
+// detaches the part, anything else goes to the base handler. 14 identical copies. Names are guesses.
 #include "types.h"
 
 struct HandlerMessage {
@@ -31,6 +30,16 @@ struct Attachment {
     }
 };
 
+// the components with the part, which has another place in each
+struct PartComponentA {
+    u8 _00[0x40];
+    Attachment mAttachment;  // 0x40
+};
+struct PartComponentB {
+    u8 _00[0x80];
+    Attachment mAttachment;  // 0x80
+};
+
 [[gnu::always_inline]] static inline void HandleMessage(u8* self, void* arg, HandlerMessage* msg,
                                                         Attachment* attachment) {
     switch (msg->id) {
@@ -53,19 +62,19 @@ void HandleMessageEE859C(u8* self, void* arg, HandlerMessage* msg);  // 0x7100EE
 
 // 0x7100EE859C
 [[gnu::cold]] void HandleMessageEE859C(u8* self, void* arg, HandlerMessage* msg) {
-    HandleMessage(self, arg, msg, (Attachment*)(self + 0x40));
+    HandleMessage(self, arg, msg, &((PartComponentA*)self)->mAttachment);
 }
 
 void HandleMessageF08ACC(u8* self, void* arg, HandlerMessage* msg) __asm__("Fn_7100F08ACC");  // 0x7100F08ACC
 
 // 0x7100F08ACC
 [[gnu::cold]] void HandleMessageF08ACC(u8* self, void* arg, HandlerMessage* msg) {
-    HandleMessage(self, arg, msg, (Attachment*)(self + 0x80));
+    HandleMessage(self, arg, msg, &((PartComponentB*)self)->mAttachment);
 }
 
 void HandleMessageFF7C28(u8* self, void* arg, HandlerMessage* msg) __asm__("Fn_7100FF7C28");  // 0x7100FF7C28
 
 // 0x7100FF7C28
 [[gnu::cold]] void HandleMessageFF7C28(u8* self, void* arg, HandlerMessage* msg) {
-    HandleMessage(self, arg, msg, (Attachment*)(self + 0x80));
+    HandleMessage(self, arg, msg, &((PartComponentB*)self)->mAttachment);
 }

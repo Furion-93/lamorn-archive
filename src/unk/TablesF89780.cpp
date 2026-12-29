@@ -86,7 +86,7 @@ void InitTables() __asm__("fn_7100F89780");
 }
 
 [[gnu::always_inline]] static inline void AddId(IdSet* set, s32 key) {
-    u64 b = (u64)(s64)key % (u64)((s64)set->mBucketCount - 1);
+    u64 b = (u64)key % (u64)((s64)set->mBucketCount - 1);
     SetNode* end = set->mBuckets[b + 1];
     for (SetNode* it = set->mBuckets[b]; it != end; it = it->mNext)
         if (it->mKey == key)

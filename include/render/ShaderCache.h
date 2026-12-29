@@ -48,6 +48,13 @@ struct ShaderCache {
     ~ShaderCache();  // 0x71009134B0
     void Init();     // 0x710091233C
 
+    [[gnu::always_inline, gnu::nodebug]] ShaderEntryArray<32>* GetEntries32() {
+        return reinterpret_cast<ShaderEntryArray<32>*>(mData);
+    }
+    [[gnu::always_inline, gnu::nodebug]] ShaderEntryArray<2>* GetEntries2() {
+        return reinterpret_cast<ShaderEntryArray<2>*>(mData + 0xD08);
+    }
+
     u8 mData[0xDE0];  // 0x000, ShaderEntryArray<32> at 0x000, ShaderEntryArray<2> at 0xD08
     s32 mUnkDE0;      // 0xDE0
     u64 mUnkDE8;      // 0xDE8, ResHandleArray (count, capacity, data)

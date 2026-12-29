@@ -222,7 +222,7 @@ void RunThread(Reader* r) {
         s64 video = -1;
         r->mExtractor->GetVideoTrack(&video);
         s64 start = -1;
-        r->mVideoTrack = (u64)video < (u64)(s64)r->mTracks.mCount ? (s32)video : -1;
+        r->mVideoTrack = (u64)video < (u64)r->mTracks.mCount ? (s32)video : -1;
         r->mExtractor->GetStartTime(&start);
         r->mStartTime = start;
     }

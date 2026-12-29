@@ -3,17 +3,14 @@
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
 #include "audio/AudioVec.h"
+#include "math/Placement.h"
 
 EntityBase* CastEntity(EntityBase* e) __asm__("_Z16CastEntity575D28P10EntityBase");  // 0x7100575D28
 
-struct Pose {
-    u8 _00[0x3C];
-    AudioVec3 mPos;  // 0x3C
-};
 // also what LookupValue looks in
 struct PosedEntity {
     u8 _00[0x38];
-    Pose* mPose;  // 0x38
+    Placement* mPose;  // 0x38
 };
 struct LinkedEntity {
     u8 _00[0x20];

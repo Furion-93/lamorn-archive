@@ -457,6 +457,11 @@ namespace particle {
     SetPercent(&age, percent);
 }
 
+// whether the points come at equal distances instead of one per frame
+[[gnu::always_inline]] inline bool EmitsByDistance(const Swoosh* self) {
+    return self->mDesc->GetFlags() & SwooshDesc::kEmitsByDistance;
+}
+
 // the movement of the effect in its own scale
 [[gnu::always_inline]] inline Vec3 GetScaledMovement(ParticleSystem* self) {
     Vec3 v = self->mMovement;

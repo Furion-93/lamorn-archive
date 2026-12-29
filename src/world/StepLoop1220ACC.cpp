@@ -24,13 +24,9 @@
 #include "math/VectorMath.h"
 #include "physics/TwoWheeler.h"
 #include "util/FastMath.h"
+#include "util/OptionalOf.h"
 
 namespace phys {
-struct OptionalTime {
-    f32 mValue;
-    bool mHas;
-};
-
 void DestroyStep(Step* step) __asm__("Fn_71012255C8");                                                 // 0x71012255C8
 void MoveStep(Step* to, Step* from) __asm__("Fn_7101229EAC");                                          // 0x7101229EAC
 void AssignVehicleHits(void* to, const void* from) __asm__("_Z11Init122A410P10Obj122A410Ph");          // 0x710122A410
@@ -42,7 +38,7 @@ Wheel MakeWheel(World* world, Body* chassis, Body* wheel, WheelSettings* setting
                 f32 frames) __asm__("_Z11Init12251E4P10Obj12251E4PhS1_S1_ff");  // 0x71012251E4
 // moves a wheel in the air to where it is at the wanted pose; `stopped` gets the time when it hits something before
 WheelPlace RollWheel(TwoWheelerDriver* driver, World* world, Wheel* wheel, NextPose* wanted, CastResult* hits,
-                     OptionalTime* stopped,
+                     OptionalOf<f32>* stopped,
                      f32 time) __asm__("_Z10Init9466F0P9Obj9466F0PhS1_S1_S1_S1_f");  // 0x71009466F0
 // whether the body overlaps something at `at`
 bool IsBlocked(World* world, Body* body, Matrix* at) __asm__("Fn_7100946F30");  // 0x7100946F30
@@ -55,7 +51,7 @@ void FindPassableBodies(World* world, u32 body, CastResult* hits, VehicleRules* 
     s32 count = from->mCount;
     to->mCount = count;
     if (count)
-        memcpy(to->mBodies, from->mBodies, (u64)(s64)count * 4);
+        memcpy(to->mBodies, from->mBodies, (u64)count * 4);
 }
 
 // HandledBodies that are there
@@ -282,7 +278,7 @@ struct FrameStart {
             if (toHandled->mHas) {
                 s32 count = handled->mList.mCount;
                 if (count)
-                    memcpy(toHandled->mList.mBodies, handled->mList.mBodies, (u64)(s64)count * 4);
+                    memcpy(toHandled->mList.mBodies, handled->mList.mBodies, (u64)count * 4);
                 toHandled->mList.mCount = count;
                 AssignVehicleHits(toHandled->mHits, handled->mHits);
             } else {
@@ -333,6 +329,47 @@ struct FrameStart {
     return {forwardX + upX, forwardY + upY, forwardZ + upZ};
 }
 
+// Moves the pose to where the wheel that hit something was stopped, and the other wheel with it -> whether that one
+// fits there
+[[gnu::always_inline, gnu::nodebug]] inline bool PlaceByStoppedWheel(
+    TwoWheelerDriver* driver, World* world, TwoWheeler* vehicle, bool moves, Wheel* stopped, f32 stopTime,
+    WheelPlace& frontPlace, WheelPlace& rearPlace, NextPose* pose) {
+    Wheel* front = vehicle->mFront;
+    Wheel* rear = vehicle->mRear;
+    OptionalPivot none;
+    none.mHas = false;
+    NextPose stoppedPose = GetWantedPose(driver, world, vehicle, &none, moves, stopTime);
+    memcpy(pose, &stoppedPose, sizeof(NextPose));
+    WheelPlace& place = stopped == front ? frontPlace : rearPlace;
+    WheelPlace& otherPlace = stopped == front ? rearPlace : frontPlace;
+    Wheel* other = stopped == front ? rear : front;
+    // the wheel stays where it was stopped: the chassis moves to it
+    Matrix turned;
+    memcpy(&turned, &kIdentity, sizeof(Matrix));
+    turned = ToMatrix(pose->mPose.mRot, pose->mPose.mPos);
+    {
+        Vec3 way = ToWheel(turned, stopped);
+        const Matrix& at = place.mPose.mValue;
+        f32 x = pose->mPose.mPos.x, y = pose->mPose.mPos.y, z = pose->mPose.mPos.z;
+        pose->mPose.mPos.x = x + (at.m[0][3] - (x + way.x));
+        pose->mPose.mPos.y = y + (at.m[1][3] - (y + way.y));
+        pose->mPose.mPos.z = z + (at.m[2][3] - (z + way.z));
+    }
+    CopyRotation(&place.mPose, &turned);
+    // the other wheel goes with the chassis; what it hit on its own way does not count
+    otherPlace.mResult.Clear();
+    otherPlace.mIsOnFloor = false;
+    Matrix otherPose = ToMatrix(pose->mPose.mRot, pose->mPose.mPos);
+    {
+        Vec3 way = ToWheel(otherPose, other);
+        SetPositionOf(otherPose, pose->mPose.mPos + way);
+    }
+    otherPlace.mPose.mValue = otherPose;
+    bool isBlocked = IsBlocked(world, other->mBody, &otherPlace.mPose.mValue);
+    otherPlace.mFits = !isBlocked;
+    return !isBlocked;
+}
+
 // A step of a vehicle in the air: both wheels are swept to where they belong at the wanted pose. The one that hits
 // something first stays there; the chassis and the other wheel are placed by it. If that does not fit: PlanStep.
 [[gnu::always_inline]] inline void RollStep(Step* out, TwoWheelerDriver* driver, World* world, TwoWheeler* vehicle,
@@ -344,7 +381,7 @@ struct FrameStart {
     VehicleHits hits;
     NextPose pose = GetWantedPose(driver, world, vehicle, pivot, moves, time);
     Matrix wanted = ToMatrix(pose.mPose.mRot, pose.mPose.mPos);
-    OptionalTime frontTime, rearTime;
+    OptionalOf<f32> frontTime, rearTime;
     frontTime.mHas = false;
     rearTime.mHas = false;
     Wheel* front = vehicle->mFront;
@@ -362,121 +399,87 @@ struct FrameStart {
     }
     bool isFree = !stopped;
     f32 usedTime = stopped ? stopTime : time;
-    if (!frontPlace.mFits || !rearPlace.mFits)
-        goto fallback;
-    if (stopped) {
-        OptionalPivot none;
-        none.mHas = false;
-        NextPose stoppedPose = GetWantedPose(driver, world, vehicle, &none, moves, stopTime);
-        memcpy(&pose, &stoppedPose, sizeof(NextPose));
-        WheelPlace& place = stopped == front ? frontPlace : rearPlace;
-        WheelPlace& otherPlace = stopped == front ? rearPlace : frontPlace;
-        Wheel* other = stopped == front ? rear : front;
-        // the wheel stays where it was stopped: the chassis moves to it
-        Matrix turned;
-        memcpy(&turned, &kIdentity, sizeof(Matrix));
-        turned = ToMatrix(pose.mPose.mRot, pose.mPose.mPos);
-        {
-            Vec3 way = ToWheel(turned, stopped);
-            const Matrix& at = place.mPose.mValue;
-            f32 x = pose.mPose.mPos.x, y = pose.mPose.mPos.y, z = pose.mPose.mPos.z;
-            pose.mPose.mPos.x = x + (at.m[0][3] - (x + way.x));
-            pose.mPose.mPos.y = y + (at.m[1][3] - (y + way.y));
-            pose.mPose.mPos.z = z + (at.m[2][3] - (z + way.z));
-        }
-        CopyRotation(&place.mPose, &turned);
-        // the other wheel goes with the chassis; what it hit on its own way does not count
-        otherPlace.mResult.Clear();
-        otherPlace.mIsOnFloor = false;
-        Matrix otherPose = ToMatrix(pose.mPose.mRot, pose.mPose.mPos);
-        {
-            Vec3 way = ToWheel(otherPose, other);
-            SetPositionOf(otherPose, pose.mPose.mPos + way);
-        }
-        otherPlace.mPose.mValue = otherPose;
-        bool isBlocked = IsBlocked(world, other->mBody, &otherPlace.mPose.mValue);
-        otherPlace.mFits = !isBlocked;
-        if (isBlocked)
-            goto fallback;
+    bool fits = frontPlace.mFits && rearPlace.mFits;
+    if (fits && stopped)
+        fits = PlaceByStoppedWheel(driver, world, vehicle, moves, stopped, stopTime, frontPlace, rearPlace, &pose);
+    Matrix chassisPose;
+    if (fits) {
+        chassisPose = ToMatrix(pose.mPose.mRot, pose.mPose.mPos);
+        fits = !IsBlocked(world, chassis, &chassisPose);
     }
-    {
-        Matrix chassisPose = ToMatrix(pose.mPose.mRot, pose.mPose.mPos);
-        if (IsBlocked(world, chassis, &chassisPose))
-            goto fallback;
-        bool isOnFloor = (front->mBody->mNow.mIsActive == 1 && frontPlace.mIsOnFloor) ||
-                         (rear->mBody->mNow.mIsActive == 1 && rearPlace.mIsOnFloor);
-        OptionalWheelPlace frontCopy;
-        frontCopy.mHas = true;
-        new (&frontCopy.mValue) WheelPlace(frontPlace);
-        OptionalWheelPlace rearCopy;
-        rearCopy.mHas = true;
-        new (&rearCopy.mValue) WheelPlace(rearPlace);
-        Plan plan(chassisPose, hits.mParts[kChassis], frontCopy, rearCopy, isOnFloor, false, true);
-        HandledBodies handled;
-        VehicleRules* rules = driver->mRules;
-        if (rules && !isFree) {
-            Body* wheel = stopped->mBody;
-            Vec3 pos = wheel->mNext.LocalPos();
-            Matrix from = ToMatrix(wheel->mNext.mRot, pos);
-            BodyList bodies;
-            bodies.mCount = 0;
-            FindPassableBodies(world, wheel->mHandle, &hits.mParts[stopped == front ? kFrontWheel : kRearWheel], rules,
-                               &from, stopped == front ? &frontPlace : &rearPlace, &bodies);
-            BodiesAndHits found(bodies, hits);
-            {
-                alignas(8) u8 memory[sizeof(HandledBodies)];
-                HandledBodies* made = (HandledBodies*)memory;
-                MakeHandledBodies(made, &found);
-                MoveHandledBodies(&handled, made);
-                FreeHandledBodies(made);
-            }
-        }
-        ApplyPlan(vehicle, &pose, &plan);
-        if (!isFree) {
-            if (handled.HasBodies()) {
-                StopIgnoring(vehicle, &handled);
-            } else {
-                CastResult* wheelHits = &hits.mParts[stopped == front ? kFrontWheel : kRearWheel];
-                if (wheelHits->mHits.mCount) {
-                    CastResult a;
-                    CastResult b;
-                    Vec3 push;
-                    ReactToHits(world, chassis, stopped->mBody, (MatrixCopy*)&wanted, &a, &b, wheelHits, false, &push);
-                }
-            }
-        }
-        Pivot nextPivot;
-        if (isFree) {
-            nextPivot.mBody = chassis->mHandle;
-            nextPivot.mPos = chassis->mNext.LocalPos();
-        } else {
-            u32 body = stopped->mBody->mHandle;
-            CastResult* wheelHits = &hits.mParts[stopped == front ? kFrontWheel : kRearWheel];
-            nextPivot.mBody = body;
-            nextPivot.mPos = wheelHits->mPoints.mData[wheelHits->mContacts.mData->Other(body)->mFirstPoint];
-        }
-        bool hasChanged =
-            !IsNear(chassis->mNext.mVelocity, oldVelocity, kNearEpsilon) ||
-            !IsNear(chassis->mNext.mPush, oldPush, kNearEpsilon);
-        Reaction reaction(hits, nextPivot, true, hasChanged);
-        {
-            alignas(8) u8 memory[sizeof(Step)];
-            Step* step = (Step*)memory;
-            BuildStep(step, &hits, &pose, &plan, &handled, &reaction, true, usedTime);
-            MoveStep(out, step);
-            DestroyStep(step);
-        }
+    if (!fits) {
+        OptionalStep none;
+        none.mHas = false;
+        Step step = PlanStep(driver, world, vehicle, pivot, moves, &none, usedTime);
+        MoveStep(out, &step);
+        DestroyStep(&step);
+        if (none.mHas)
+            DestroyStep(&none.mValue);
         return;
     }
-fallback: {
-    OptionalStep none;
-    none.mHas = false;
-    Step step = PlanStep(driver, world, vehicle, pivot, moves, &none, usedTime);
-    MoveStep(out, &step);
-    DestroyStep(&step);
-    if (none.mHas)
-        DestroyStep(&none.mValue);
-}
+    bool isOnFloor = (front->mBody->mNow.mIsActive == 1 && frontPlace.mIsOnFloor) ||
+                     (rear->mBody->mNow.mIsActive == 1 && rearPlace.mIsOnFloor);
+    OptionalWheelPlace frontCopy;
+    frontCopy.mHas = true;
+    new (&frontCopy.mValue) WheelPlace(frontPlace);
+    OptionalWheelPlace rearCopy;
+    rearCopy.mHas = true;
+    new (&rearCopy.mValue) WheelPlace(rearPlace);
+    Plan plan(chassisPose, hits.mParts[kChassis], frontCopy, rearCopy, isOnFloor, false, true);
+    HandledBodies handled;
+    VehicleRules* rules = driver->mRules;
+    if (rules && !isFree) {
+        Body* wheel = stopped->mBody;
+        Vec3 pos = wheel->mNext.LocalPos();
+        Matrix from = ToMatrix(wheel->mNext.mRot, pos);
+        BodyList bodies;
+        bodies.mCount = 0;
+        FindPassableBodies(world, wheel->mHandle, &hits.mParts[stopped == front ? kFrontWheel : kRearWheel], rules,
+                           &from, stopped == front ? &frontPlace : &rearPlace, &bodies);
+        BodiesAndHits found(bodies, hits);
+        {
+            alignas(8) u8 memory[sizeof(HandledBodies)];
+            HandledBodies* made = (HandledBodies*)memory;
+            MakeHandledBodies(made, &found);
+            MoveHandledBodies(&handled, made);
+            FreeHandledBodies(made);
+        }
+    }
+    ApplyPlan(vehicle, &pose, &plan);
+    if (!isFree) {
+        if (handled.HasBodies()) {
+            StopIgnoring(vehicle, &handled);
+        } else {
+            CastResult* wheelHits = &hits.mParts[stopped == front ? kFrontWheel : kRearWheel];
+            if (wheelHits->mHits.mCount) {
+                CastResult a;
+                CastResult b;
+                Vec3 push;
+                ReactToHits(world, chassis, stopped->mBody, (MatrixCopy*)&wanted, &a, &b, wheelHits, false, &push);
+            }
+        }
+    }
+    Pivot nextPivot;
+    if (isFree) {
+        nextPivot.mBody = chassis->mHandle;
+        nextPivot.mPos = chassis->mNext.LocalPos();
+    } else {
+        u32 body = stopped->mBody->mHandle;
+        CastResult* wheelHits = &hits.mParts[stopped == front ? kFrontWheel : kRearWheel];
+        nextPivot.mBody = body;
+        nextPivot.mPos = wheelHits->mPoints.mData[wheelHits->mContacts.mData->Other(body)->mFirstPoint];
+    }
+    bool hasChanged =
+        !IsNear(chassis->mNext.mVelocity, oldVelocity, kNearEpsilon) ||
+        !IsNear(chassis->mNext.mPush, oldPush, kNearEpsilon);
+    Reaction reaction(hits, nextPivot, true, hasChanged);
+    {
+        alignas(8) u8 memory[sizeof(Step)];
+        Step* step = (Step*)memory;
+        BuildStep(step, &hits, &pose, &plan, &handled, &reaction, true, usedTime);
+        MoveStep(out, step);
+        DestroyStep(step);
+    }
 }
 
 // how far the edges of the shape are rounded

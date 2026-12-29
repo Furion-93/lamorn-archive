@@ -210,7 +210,7 @@ ParamBlock BuildParamBlock(ParamPool* pool, const ParamGuid* type, u64 arg, void
 
 template <typename Node>
 [[gnu::always_inline]] inline Node* AddNode(ParamPool* pool) {
-    u64 end = (u64)(s64)pool->mBuffer.mSize + 7;
+    u64 end = (u64)pool->mBuffer.mSize + 7;
     u64 offset = end & ~7ULL;
     pool->Grow(offset + sizeof(Node));
     return (Node*)(pool->mBuffer.mData + offset);
@@ -219,26 +219,9 @@ template <typename Node>
 void ReadParamBlock(ParamBlock* out, CInputStream* in, AssetFactory* factory, const ParamWords4* ctx,
                     const ParamGuid* type, u64 arg, u32 magic) __asm__("fn_71003256E0");
 
-// 0x71003256E0
-void ReadParamBlock(ParamBlock* out, CInputStream* in, AssetFactory* factory, const ParamWords4* ctx,
-                    const ParamGuid* type, u64 arg, u32 magic) {  // hot
-    if (magic != 'AGEL') {
-        out->mPtr = nullptr;  // count 2000
-        return;  // count 2000
-    }
-    u32 count = in->ReadLongInline();  // inline ReadLongInline
-    ParamPool pool;
-    pool.mLast = 0;
-    pool.mCount = 0;
-    pool.mIsTaken = 0;
-    pool.mBuffer.mSize = 0;
-    pool.mBuffer.mOnHeap = 0;
-    pool.mBuffer.mInlineSize = 0;
-    pool.mBuffer.mHeap.mSize = 0;
-    pool.mBuffer.mHeap.mCapacity = 0;
-    pool.mBuffer.mHeap.mData = nullptr;
-    pool.mBuffer.mData = pool.mBuffer.mInline;
-    pool.mTail = 0;
+// reads `count` parameters into the pool; false when it meets an object it does not know
+[[gnu::always_inline]] inline bool ReadParams(ParamPool& pool, CInputStream* in, AssetFactory* factory,
+                                              const ParamWords4* ctx, u32 count) {
     for (u32 i = 0; i < count; i++) {
         u32 key;
         {
@@ -279,7 +262,7 @@ void ReadParamBlock(ParamBlock* out, CInputStream* in, AssetFactory* factory, co
         case kParamWords4: {
             ParamWords4 value;
             ReadU32x4(&value, *in);
-            u64 end = (u64)(s64)pool.mBuffer.mSize + 7;
+            u64 end = (u64)pool.mBuffer.mSize + 7;
             Words4Node* node = AddNode<Words4Node>(&pool);
             node->mKey = key;
             node->mType = PoolNode::kWords4;
@@ -292,7 +275,7 @@ void ReadParamBlock(ParamBlock* out, CInputStream* in, AssetFactory* factory, co
         }
         case kParamLong: {
             u32 value = in->ReadLongInline();  // inline ReadLongInline
-            u64 end = (u64)(s64)pool.mBuffer.mSize + 7;
+            u64 end = (u64)pool.mBuffer.mSize + 7;
             LongNode* node = AddNode<LongNode>(&pool);
             node->mKey = key;
             node->mType = PoolNode::kF32;
@@ -332,7 +315,7 @@ void ReadParamBlock(ParamBlock* out, CInputStream* in, AssetFactory* factory, co
                 SharedObjectRef shared(p);
                 AddShared(&pool, key, &shared);
             } else {
-                goto empty;
+                return false;
             }
             break;
         }
@@ -350,9 +333,32 @@ void ReadParamBlock(ParamBlock* out, CInputStream* in, AssetFactory* factory, co
         }
         }
     }
-    if (type->mWords[0] == gNullType.mWords[0] && count == 0 &&
-        type->mWords[1] == gNullType.mWords[1] && (u32)arg == 0) {
-    empty:
+    return true;
+}
+
+// 0x71003256E0
+void ReadParamBlock(ParamBlock* out, CInputStream* in, AssetFactory* factory, const ParamWords4* ctx,
+                    const ParamGuid* type, u64 arg, u32 magic) {  // hot
+    if (magic != 'AGEL') {
+        out->mPtr = nullptr;  // count 2000
+        return;  // count 2000
+    }
+    u32 count = in->ReadLongInline();  // inline ReadLongInline
+    ParamPool pool;
+    pool.mLast = 0;
+    pool.mCount = 0;
+    pool.mIsTaken = 0;
+    pool.mBuffer.mSize = 0;
+    pool.mBuffer.mOnHeap = 0;
+    pool.mBuffer.mInlineSize = 0;
+    pool.mBuffer.mHeap.mSize = 0;
+    pool.mBuffer.mHeap.mCapacity = 0;
+    pool.mBuffer.mHeap.mData = nullptr;
+    pool.mBuffer.mData = pool.mBuffer.mInline;
+    pool.mTail = 0;
+    bool isKnown = ReadParams(pool, in, factory, ctx, count);  // inline ReadParams
+    if (!isKnown || (type->mWords[0] == gNullType.mWords[0] && count == 0 &&
+                     type->mWords[1] == gNullType.mWords[1] && (u32)arg == 0)) {
         out->mPtr = nullptr;
     } else {
         new (out) ParamBlock(BuildParamBlock(&pool, type, (u32)arg, nullptr));

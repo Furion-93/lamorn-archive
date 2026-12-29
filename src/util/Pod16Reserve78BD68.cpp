@@ -15,7 +15,7 @@ struct Pod16Array {
 
 // 0x710078BD68
 [[gnu::cold]] void Pod16Array::Reserve(u64 count) {  // hot
-    if ((u64)(s64)mCapacity >= count)
+    if ((u64)mCapacity >= count)
         return;  // hot
     u64 bytes = count * sizeof(Pod16);  // warm 10
     Pod16* data;  // warm 10

@@ -1,5 +1,6 @@
 // build-flags: -fno-builtin-memcpy
 // Small accessors and helpers found together in the next.py list. Names are guesses.
+#include "math/Box.h"
 #include "math/Types.h"
 #include "math/VectorMath.h"
 #include "util/CString.h"
@@ -88,9 +89,14 @@ struct Inner {
     Flags98* mObj;  // 0x1A0
 };
 
+struct GameTables {
+    u8 _00[0x7F5D0];
+    Inner* mInner;  // 0x7F5D0
+};
+
 struct Table {
     u8 _00[8];
-    u8* mBase;  // 0x08
+    GameTables* mBase;  // 0x08
 };
 
 struct Owner {
@@ -103,23 +109,19 @@ struct Owner {
 // m: the original keeps `return true` after the test and puts `return false` last
 // 0x7100AC59A0: no object, or one without the 0x78 flags
 bool Owner::IsFree() const {
-    Inner* inner = *(Inner**)(mTable->mBase + 0x7F5D0);
+    Inner* inner = mTable->mBase->mInner;
     Flags98* o = inner->mObj;
     if (o && (o->mFlags & 0x78))
         return false;
     return true;
 }
 
-struct Box {
-    Vec3 min, max;
-};
-
 Box GrowBox(const Box* b, const Vec3* d)
     __asm__("_Z13GrowBoxD5B69CPK9BoxD5B69CPK10Vec3D5B69C");  // 0x7100D5B69C
 
 // 0x7100D5B69C: the box grown by d on every side
 Box GrowBox(const Box* b, const Vec3* d) {
-    Vec3 mn = b->min - *d;
-    Vec3 mx = *d + b->max;
+    Vec3 mn = b->mMin - *d;
+    Vec3 mx = *d + b->mMax;
     return {mn, mx};
 }

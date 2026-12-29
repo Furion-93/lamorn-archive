@@ -176,9 +176,9 @@ void FillIndices(IndexUser* self, const void* from) __asm__("Fn_7100F9C7C4");
         return;
     u32 needed = CountIndices(from);
     u64 count = needed;
-    if ((u64)(s64)self->mIndices.mCount != count) {
+    if ((u64)self->mIndices.mCount != count) {
         Vector<u16>* list = &self->mIndices;
-        if ((u64)(s64)list->mCount < count)
+        if ((u64)list->mCount < count)
             ReserveIndices(Opaque(list), count);
         list->mCount = needed;
         count = (s64)(s32)needed;

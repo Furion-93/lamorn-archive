@@ -7,6 +7,7 @@
 #include "math/MinMax.h"
 #include "memory/Alloc.h"
 #include "nn/os.h"
+#include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 #include "util/UniquePtr.h"
 #include "shutdown/Shutdown.h"
@@ -681,7 +682,7 @@ struct AudioEngine : HeapObject {
         void PushBack(MemoryPool* pool) {
             s32 count = mCount;
             if (count >= mCapacity) {
-                Reserve(mCapacity != 0 ? mCapacity * 2 : 4);
+                Reserve(DoubledCapacity(mCapacity));
                 count = mCount;
             }
             mCount = count + 1;

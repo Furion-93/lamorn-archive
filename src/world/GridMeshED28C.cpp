@@ -9,6 +9,7 @@
 #include "math/MinMax.h"
 #include "math/Types.h"
 #include "memory/Alloc.h"
+#include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 #include "util/VirtualSlots.h"
 
@@ -46,11 +47,16 @@ struct GridKey {
     s32 x, y;
 };
 
+struct Grid {
+    u8 _00[0x28];
+    f32 mOrigin[2];  // 0x28
+};
+
 struct ShapeInfo {
     u8 _000[4];
     f32 mMinExtent;  // 0x004
     u8 _008[0x140];
-    u8* mGrid;       // 0x148, +0x28: origin
+    Grid* mGrid;     // 0x148
 };
 
 struct Shape : VirtualSlots<15> {
@@ -89,7 +95,7 @@ s32 BuildGridMesh(Owner* self, void* unused, Array<Vec3>* verts, Array<Tri>* tri
 [[gnu::always_inline]] static inline void PushVert(Array<Vec3>* a, Vec3 v) {
     s32 n = a->mCount;
     if (n >= a->mCapacity) {
-        ReserveVertices(a, a->mCapacity == 0 ? 4 : a->mCapacity * 2);
+        ReserveVertices(a, DoubledCapacity(a->mCapacity));
         n = a->mCount;
     }
     a->mCount = n + 1;
@@ -99,7 +105,7 @@ s32 BuildGridMesh(Owner* self, void* unused, Array<Vec3>* verts, Array<Tri>* tri
 [[gnu::always_inline]] static inline void AddTri(Array<Tri>* a, u32 x, u32 y, u32 z) {
     s32 n = a->mCount;
     if (n >= a->mCapacity) {
-        GrowTris(a, a->mCapacity == 0 ? 4 : a->mCapacity * 2);
+        GrowTris(a, DoubledCapacity(a->mCapacity));
         n = a->mCount;
     }
     a->mCount = n + 1;
@@ -135,7 +141,7 @@ s32 BuildGridMesh(Owner* self, void* unused, Array<Vec3>* verts, Array<Tri>* tri
     f32 ey = Max(hy, minExt);
     f32 xmin = cx - ex, xmax = cx + ex;
     f32 ymin = cy - ey, ymax = cy + ey;
-    const f32* origin = (const f32*)(info->mGrid + 0x28);
+    const f32* origin = info->mGrid->mOrigin;
     s32 i0 = (s32)(scale * (xmin + RowShift(scale * ymin, cell) - origin[0]));
     s32 j0 = (s32)(scale * (ymin - origin[1]));
     [[gnu::nodebug]] f32 shift1 = RowShift(scale * ymax, cell);

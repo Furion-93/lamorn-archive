@@ -1,6 +1,7 @@
 // Deals a damage to one entity: to its damage component, or to its parts or its health component when it has none.
 // Then those around it get the damage for the area. Names are guesses.
 #include "game/ComponentTypes.h"
+#include "math/Box.h"
 #include "memory/Alloc.h"
 #include "util/InlineFreeCold.h"
 
@@ -184,10 +185,6 @@ void SpreadDamage(StateContext* ctx, const DamageSource& source, const DamageInf
     return true;
 }
 
-struct AreaBox {
-    Vec3 mMin;
-    Vec3 mMax;
-};
 // what EntityInfo::ref points to, as far as it is needed here
 struct EntityPlace {
     u8 _00[0x3C];
@@ -199,7 +196,7 @@ using ColliderHandles = FixedArray<u32, 128>;
 // finds what is in the box and damages the entities whose place alone counts (a guess); touched: the colliders that
 // DamageTouched has to look at, passed: those that don't stop the damage on its way (a guess)
 void FindTouched(StateContext* ctx, const EntityInfo* entity, const DamageInfo& info, const HandleSpan& ignored,
-                 const AreaBox& box, ColliderHandles* touched, ColliderHandles* passed, const HandleSpan& others,
+                 const Box& box, ColliderHandles* touched, ColliderHandles* passed, const HandleSpan& others,
                  Vec3 center) __asm__("Fn_710026A370");  // 0x710026A370
 // damages the entities of `touched`, each of them once; damaged: gets their handles
 void DamageTouched(StateContext* ctx, u32 component, const DamageInfo& info, const HandleSpan& ignored,
@@ -220,7 +217,7 @@ void DamageTouched(StateContext* ctx, u32 component, const DamageInfo& info, con
 
     f32 radius = vec::Max(info.mRadius, info.mAreaRadius);
     Vec3 center = ((const EntityPlace*)entity->ref)->mPosition;
-    AreaBox box = {{center.x - radius, center.y - radius, center.z - radius},
+    Box box = {{center.x - radius, center.y - radius, center.z - radius},
                    {center.x + radius, center.y + radius, center.z + radius}};
     ColliderHandles touched;
     ColliderHandles passed;

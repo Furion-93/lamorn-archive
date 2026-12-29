@@ -17,7 +17,7 @@ struct [[gnu::packed]] NumbersStep {
 // Frame: what the steps work with, it has an mCharacter
 template <typename Frame>
 [[gnu::always_inline]] static inline const void* FindValue(const Frame* frame, ValueRef ref) {
-    PoseValue value = __builtin_bit_cast(PoseValue, ref);
+    PoseValue value = PoseValue::FromNumber(ref);
     const u32* block = (const u32*)frame->mCharacter->GetPose()->GetBlocks(value.mKind)[value.mBlock];
     return &(block + value.mIndex)[1];
 }

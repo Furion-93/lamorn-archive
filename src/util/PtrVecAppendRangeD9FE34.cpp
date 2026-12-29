@@ -1,6 +1,7 @@
 // PtrVec::InsertRange (src/util/PtrVecInsertRange5E9F38.cpp) with the position fixed at null: the
 // index is 0 - data. Names are guesses.
 #include "memory/Alloc.h"
+#include "util/DoubledCapacity.h"
 #include "util/String.h"
 
 struct PtrVec {
@@ -16,8 +17,8 @@ struct PtrVec {
     void** pos = nullptr;
     void** data = mData;
     u64 need = (s64)mCount + n;
-    if (need > (u64)(s64)mCapacity) {
-        s64 cap = mCapacity == 0 ? 4 : (s32)(mCapacity * 2);
+    if (need > (u64)mCapacity) {
+        s64 cap = DoubledCapacity(mCapacity);
         while ((u64)cap < need)
             cap *= 2;
         u64 bytes = (u64)cap * 8;
@@ -36,7 +37,7 @@ struct PtrVec {
         }
         void** d = buf + j;
 #pragma nounroll
-        for (u64 i = idx; i < (u64)(s64)mCount; i++)
+        for (u64 i = idx; i < (u64)mCount; i++)
             *d++ = mData[i];
         Free(mData);
         mData = buf;

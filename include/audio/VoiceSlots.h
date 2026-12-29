@@ -21,7 +21,6 @@ template <bool kInline>
             slot->mState = VoiceSlot::Playing;
             break;
         case VoiceSlot::Pausing:
-        pause:
             nn::audio::SetVoicePlayState(voice, nn::audio::VoiceType::PlayState_Paused);
             slot->mState = VoiceSlot::Paused;
             break;
@@ -51,8 +50,10 @@ template <bool kInline>
             }
             const nn::audio::WaveBuffer* buffer = nn::audio::GetReleasedWaveBuffer(voice);
             if (!buffer) {
-                if (slot->mFlags & VoiceSlot::kPauseWhenStarved)
-                    goto pause;
+                if (slot->mFlags & VoiceSlot::kPauseWhenStarved) {
+                    nn::audio::SetVoicePlayState(voice, nn::audio::VoiceType::PlayState_Paused);
+                    slot->mState = VoiceSlot::Paused;
+                }
                 break;
             }
             slot->mQueued--;

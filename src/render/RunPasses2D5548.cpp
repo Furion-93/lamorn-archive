@@ -11,6 +11,7 @@
 // Block layout differs.
 #include "audio/AudioEngine.h"
 #include "memory/Alloc.h"
+#include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 #include "util/SharedPtr.h"
@@ -79,7 +80,7 @@ static_assert(sizeof(QueuedPass) == 0x158);
 // a ring of indices
 struct IndexQueue {
     // the place in the ring; `at` is less than twice the capacity
-    [[gnu::always_inline]] u64 Wrap(u64 at) const { return at >= (u64)(s64)mCapacity ? at - mCapacity : at; }
+    [[gnu::always_inline]] u64 Wrap(u64 at) const { return at >= (u64)mCapacity ? at - mCapacity : at; }
 
     u32* mData;     // 0x00
     u64 mHead;      // 0x08
@@ -128,6 +129,14 @@ struct CommandTarget : VirtualSlots<4> {
 struct PassData {
     u64 mWords[0x12];
 };
+
+// what each pass leaves in the command list
+struct PassRecord {
+    u8 _00[0x10];
+    PassData mData;  // 0x10
+    u32 mTypeId;     // 0xA0, a guess
+};
+static_assert(__builtin_offsetof(PassRecord, mTypeId) == 0xA0);
 
 struct Pass {
     u8 _000[8];
@@ -346,7 +355,7 @@ Buffer* MakeBuffer(s32* shallRun) __asm__("Fn_71008CC468");                     
 
 [[gnu::always_inline]] static inline void CollectPassIds(PassStage* self) {
     HeapArray<u32>* ids = &self->mPassIds;
-    if (self->mNumPasses > (u64)(s64)ids->mCapacity) {
+    if (self->mNumPasses > (u64)ids->mCapacity) {
         s32 capacity = (s32)self->mNumPasses;
         u32* data = (u32*)AllocArray(self->mNumPasses * sizeof(u32));
         if (ids->mCount != 0) {
@@ -367,7 +376,7 @@ Buffer* MakeBuffer(s32* shallRun) __asm__("Fn_71008CC468");                     
     for (Pass **it = self->mPasses, **end = it + self->mNumPasses; it != end; ++it) {
         u32 id = (*it)->mId;
         if (ids->mCount >= ids->mCapacity)
-            ReserveIds(ids, ids->mCapacity ? ids->mCapacity * 2 : 4);
+            ReserveIds(ids, DoubledCapacity(ids->mCapacity));
         ids->mData[ids->mCount++] = id;
     }
 }
@@ -450,10 +459,10 @@ Buffer* MakeBuffer(s32* shallRun) __asm__("Fn_71008CC468");                     
     BindBuffer(self, ctx);
     for (Pass **it = self->mPasses, **end = it + self->mNumPasses; it != end; ++it) {
         Pass* pass = *it;
-        u8* out = pass->mTarget.mPtr->Alloc(0x6C);
+        auto* out = (PassRecord*)pass->mTarget.mPtr->Alloc(0x6C);
         if (out) {
-            *(PassData*)(out + 0x10) = pass->mData;
-            *(u32*)(out + 0xA0) = 0xBD565980;
+            out->mData = pass->mData;
+            out->mTypeId = 0xBD565980;
         }
         DrawAll(args.mDrawables, scene, ctx, user, pass);
     }

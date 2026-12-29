@@ -69,8 +69,8 @@ void EventQueue::Grow(u64 capacity) {
         data = (Event*)HeapAllocArray(size);  // warm 600
     else
         data = nullptr;
-    MoveEvents(EventIter{this, 0}, EventIter{this, (u64)(s64)mCount}, data);
-    DestroyEvents(EventIter{this, 0}, EventIter{this, (u64)(s64)mCount});
+    MoveEvents(EventIter{this, 0}, EventIter{this, (u64)mCount}, data);
+    DestroyEvents(EventIter{this, 0}, EventIter{this, (u64)mCount});
     HeapFree(mData);
     mCapacity = capacity;
     mData = data;
@@ -80,7 +80,7 @@ void EventQueue::Grow(u64 capacity) {
 
 // 0x7100A78CF4
 [[gnu::noinline]] EventQueue::~EventQueue() {
-    DestroyEvents(EventIter{this, 0}, EventIter{this, (u64)(s64)mCount});
+    DestroyEvents(EventIter{this, 0}, EventIter{this, (u64)mCount});
     mCount = 0;
     mHead = 0;
     mTail = 0;

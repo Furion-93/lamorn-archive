@@ -1,6 +1,7 @@
 // insert(pos, first, last) on a small vector of 3-byte elements: four elements inline, moved to a heap
 // vector once the total exceeds that. Names are guesses.
 #include "memory/Alloc.h"
+#include "util/DoubledCapacity.h"
 #include "util/HeapArray.h"
 #include "util/HeapFreeCold.h"
 
@@ -71,8 +72,8 @@ void Insert(SmallVec3* v, Elem3* pos, const Elem3* first, const Elem3* last) {
     Elem3* data = v->mHeap.mData;  // cold
     s64 count = v->mHeap.mCount;  // cold
     Elem3* at = data + idx;  // cold
-    if ((u64)(n + count) > (u64)(s64)v->mHeap.mCapacity) {  // cold
-        u64 cap = (s64)(v->mHeap.mCapacity == 0 ? 4 : v->mHeap.mCapacity * 2);  // cold
+    if ((u64)(n + count) > (u64)v->mHeap.mCapacity) {  // cold
+        u64 cap = (s64)DoubledCapacity(v->mHeap.mCapacity);  // cold
         while (cap < (u64)(n + count))  // cold
             cap *= 2;  // cold
         Elem3* grown = cap != 0 ? (Elem3*)HeapAllocArray(cap * 3) : nullptr;  // cold
@@ -83,7 +84,7 @@ void Insert(SmallVec3* v, Elem3* pos, const Elem3* first, const Elem3* last) {
         for (s64 k = 0; k != n; ++k)  // cold
             grown[i + k] = first[k];  // cold
         i += n;  // cold
-        for (u64 j = pre; j < (u64)(s64)v->mHeap.mCount; ++j)  // cold
+        for (u64 j = pre; j < (u64)v->mHeap.mCount; ++j)  // cold
             grown[i++] = v->mHeap.mData[j];  // cold
         Free(v->mHeap.mData);  // cold
         v->mHeap.mData = grown;  // cold

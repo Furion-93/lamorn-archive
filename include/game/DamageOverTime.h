@@ -6,6 +6,7 @@
 #include "game/MadeObject.h"
 #include "game/MapDirectory.h"
 #include "util/Bytes.h"
+#include "util/DoubledCapacity.h"
 #include "util/PlacementNew.h"
 #include "util/SharedPtr.h"
 #include "util/SmallArray.h"
@@ -245,7 +246,7 @@ struct DamageOverTimeList : HeapItems<DamageOverTime> {
     void AddCopy(const DamageOverTime& damage) __asm__("Fn_710073DECC");  // 0x710073DECC
     [[gnu::always_inline]] void Add(DamageOverTime&& damage) {
         if (mCount >= mCapacity)
-            Reserve(mCapacity == 0 ? 4 : mCapacity * 2);
+            Reserve(DoubledCapacity(mCapacity));
         new (&mItems[mCount++]) DamageOverTime(static_cast<DamageOverTime&&>(damage));
     }
     [[gnu::always_inline]] void Clear() {

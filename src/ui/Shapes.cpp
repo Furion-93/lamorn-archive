@@ -1,6 +1,8 @@
 // The shapes that follow a character's pose (ui/PosedShapes.h): how they are written, their bounds, and what the scale
 // of a matrix does to them. Names are guesses.
 #include "game/OutputStream.h"
+#include "math/FloatBits.h"
+#include "math/LoadVec.h"
 #include "ui/BoundsMath.h"
 #include "ui/CharacterPlacement.h"
 #include "ui/PosedShapes.h"
@@ -27,7 +29,7 @@ void WriteCylinder(const CylinderShape::Data* data, COutputStream* out) __asm__(
 
 // 0x7100E61704
 void SphereShape::PutTo(COutputStream& out) const {
-    u32 value = __builtin_bit_cast(u32, mRadius);
+    u32 value = FloatBits(mRadius);
     u32 radius;
     if (out.mNativeOrder != 0)
         radius = value;
@@ -104,7 +106,7 @@ void CapsuleShape::PutTo(COutputStream& out) const {
 
 [[gnu::always_inline]] static inline float32x4_t MovePoint(const float32x4_t* columns, const Point& point) {
     float32x2_t xy = vld1_f32(&point.x);
-    float32x2_t z = vcreate_f32(*(const u32*)&point.z);
+    float32x2_t z = LoadOne(point.z);
     float32x4_t sum = vmulq_lane_f32(columns[0], xy, 0);
     sum = vfmaq_lane_f32(sum, columns[1], xy, 1);
     sum = vfmaq_lane_f32(sum, columns[2], z, 0);

@@ -1,11 +1,7 @@
 // Returns the given position as an optional, empty while the actor is in a state that has no target.
 // Names are guesses.
 #include "math/Types.h"
-
-struct OptionalVec3 {
-    Vec3 mValue;  // 0x00
-    bool mHas;    // 0x0C
-};
+#include "util/OptionalOf.h"
 
 struct Actor {
     u8 unk000[0x96C];
@@ -18,11 +14,11 @@ struct Actor {
     u16 mFlags;     // 0xDBE
 };
 
-void GetTarget(OptionalVec3* out, const Vec3* target, const Actor* actor)
+void GetTarget(OptionalOf<Vec3>* out, const Vec3* target, const Actor* actor)
     __asm__("_Z16GetTarget1278B74P20OptionalVec3_1278B74PK12Vec3_1278B74PK12Actor1278B74");  // 0x7101278B74
 
 // 0x7101278B74
-void GetTarget(OptionalVec3* out, const Vec3* target, const Actor* actor) {
+void GetTarget(OptionalOf<Vec3>* out, const Vec3* target, const Actor* actor) {
     if (!(actor->mFlags & 0x140) && !actor->mBlocked && actor->mActive && actor->mMode != 0) {
         if (actor->mMode != 3) {  // cold
             out->mHas = true;  // cold

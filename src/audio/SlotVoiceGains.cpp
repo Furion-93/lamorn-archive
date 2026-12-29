@@ -12,7 +12,7 @@ void ResizeGainHeap(f32 fill, void* heap, s64 count);                 // 0x71000
 
 // 0x710005F5FC
 void ReserveGainHeap(GainHeap* heap, s64 capacity) {
-    if ((u64)(s64)heap->mCapacity >= (u64)capacity)
+    if ((u64)heap->mCapacity >= (u64)capacity)
         return;
     u64 size = (u64)capacity * sizeof(f32);
     f32* data = size ? (f32*)new ("NA(0)", nullptr) u8[size] : nullptr;
@@ -30,7 +30,7 @@ void ResizeGainHeap(f32 fill, void* heapArg, s64 count) {
     GainHeap* heap = (GainHeap*)heapArg;
     if ((s64)heap->mCount == count)
         return;
-    if ((u64)(s64)heap->mCount < (u64)count) {
+    if ((u64)heap->mCount < (u64)count) {
         ReserveGainHeap(heap, count);
         s64 n = count - heap->mCount;
         if (n >= 1) {

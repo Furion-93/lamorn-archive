@@ -39,7 +39,7 @@ void FireEventWithRealVar(CEntityComponent* self, StateContext* ctx, ScriptEvent
                 memcpy(sender.ref, src, sizeof(sender.ref));
                 MessageValue value;
                 InitFloatValue(&value);
-                value.f = __builtin_bit_cast(f32, number.value);
+                value.f = number.AsFloat();
                 MessageValueBlock* block =
                     AllocFor<MessageValueBlock>();
                 block->refCount = 1;

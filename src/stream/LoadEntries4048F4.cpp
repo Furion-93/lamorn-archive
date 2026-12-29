@@ -2,6 +2,7 @@
 // table, and a part that Fn_7100404B64 reads. Names are guesses.
 #include "stream/ReadLongHot.h"
 #include "stream/StreamGuid.h"
+#include "util/DoubledCapacity.h"
 #include "util/HeapArray.h"
 
 struct EntryPart {
@@ -72,7 +73,7 @@ void ReadEntryList(EntryList* list, void* context, CInputStream& in, const Objec
     for (s32 i = 0; i < count; i++) {  // count 10000
         s32 last = entries->mCount;  // count 10000
         if (last >= entries->mCapacity) {
-            ReserveEntries(entries, entries->mCapacity == 0 ? 4 : entries->mCapacity * 2);  // cold
+            ReserveEntries(entries, DoubledCapacity(entries->mCapacity));  // cold
             last = entries->mCount;  // cold
         }
         entries->mCount = last + 1;  // count 10000

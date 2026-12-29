@@ -6,6 +6,7 @@
 #include "game/InputStream.h"
 #include "stream/StreamGuid.h"
 #include "util/Atomic.h"
+#include "util/DoubledCapacity.h"
 #include "util/KeyedSharedPtr.h"
 
 extern const StreamGuid kNullGuid __asm__("g_71013CE3B0");  // 0x71013CE3B0
@@ -146,7 +147,7 @@ void ReadLinks(Links* self, CInputStream* in, void* ctx, Alloc* alloc) {
         in->ReadLongInline();
         Vector<Target>* v = &self->mTargets;
         if (v->mCount >= v->mCapacity)
-            ReserveTargets(v, v->mCapacity == 0 ? 4 : v->mCapacity * 2);
+            ReserveTargets(v, DoubledCapacity(v->mCapacity));
         Target* t = &v->mData[v->mCount++];
         t->mIdA = idA;
         t->mIdB = idB;
@@ -171,7 +172,7 @@ void ReadLinks(Links* self, CInputStream* in, void* ctx, Alloc* alloc) {
         in->ReadLongInline();
         Vector<Link>* v = &self->mLinks;
         if (v->mCount >= v->mCapacity)
-            ReserveLinks(v, v->mCapacity == 0 ? 4 : v->mCapacity * 2);
+            ReserveLinks(v, DoubledCapacity(v->mCapacity));
         Link* l = &v->mData[v->mCount++];
         l->mHead.mKind = kind;
         l->mHead.mGuid = g;

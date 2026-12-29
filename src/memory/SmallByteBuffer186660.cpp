@@ -26,7 +26,7 @@ void SmallByteBuffer186660::Resize(u64 size) {
         onHeap = mOnHeap;  // warm 30
     }
     if (onHeap) {
-        if ((u64)(s64)mHeap.mCapacity < size)  // warm 40
+        if ((u64)mHeap.mCapacity < size)  // warm 40
             mHeap.Reserve(size);  // warm 2
         mHeap.mSize = (s32)size;  // warm 40
         mData = mHeap.mData;  // warm 40

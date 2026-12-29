@@ -5,6 +5,7 @@
 #include "ui/SceneCalls.h"
 #include "util/NameHash.h"
 #include "util/SharedHandle.h"
+#include "util/TryLock.h"
 #include "util/VirtualSlots.h"
 
 // an entry of an enumeration that the assets define
@@ -233,15 +234,10 @@ SIZE_ASSERT(AnimatedModel, 0x38);
     return rate;
 }
 
-[[gnu::always_inline]] static inline bool TryLockOnce(s32* lock) {
-    s32 expected = 0;
-    return __atomic_compare_exchange_n(lock, &expected, 1, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
-}
-
 // SpinLock::Lock in one piece
 // profile: _ZL15SpinUntilLockedP8SpinLock
 [[gnu::always_inline]] static inline void SpinUntilLocked(SpinLock* lock) {
-    if (TryLockOnce(&lock->mLocked))
+    if (TryLock(&lock->mLocked))
         return;
     s32 spins = 0;                           // cold
     for (;;) {                               // cold
@@ -257,7 +253,7 @@ SIZE_ASSERT(AnimatedModel, 0x38);
         } else {                             // cold
             nn::os::SleepThread({1000000});  // cold
         }  // cold
-        if (TryLockOnce(&lock->mLocked))  // cold
+        if (TryLock(&lock->mLocked))  // cold
             return;                       // cold
         spins++;                          // cold
     }  // cold

@@ -27,7 +27,7 @@ const void* CurrentBlock(EntityWorld* world) {  // hot
     if (history->mCount != 0) {
         u32* handles = history->mHandles;
         u64 pos = history->mPosition;
-        u64 back = (u64)(s64)history->mOffset;
+        u64 back = (u64)history->mOffset;
         u64 index = pos - back;
         asm("" : "+r"(index));  // keeps subs + csel (instcombine would select the subtrahend)
         if (pos < back)

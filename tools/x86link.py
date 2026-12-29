@@ -154,6 +154,25 @@ def objects():
     return sorted(out)
 
 
+def old_objects():
+    """Sources and headers that changed after x86check.py --obj last went over them. Their old objects still link, and a table or
+    variable that src/ has renamed since is empty in the program: it crashes where the game first uses it."""
+    stamp = os.path.join(OBJ, 'checked.txt')
+    checked = os.path.getmtime(stamp) if os.path.exists(stamp) else 0
+    old = []
+    for folder in ('src', 'include'):
+        for dp, _dn, fn in os.walk(os.path.join(ROOT, folder)):
+            for f in fn:
+                p = os.path.join(dp, f)
+                t = os.path.getmtime(p)
+                if t <= checked or not f.endswith(('.cpp', '.h', '.inc')):
+                    continue
+                obj = os.path.join(OBJ, os.path.relpath(p, os.path.join(ROOT, 'src')) + '.o')
+                if not f.endswith('.cpp') or not os.path.exists(obj) or os.path.getmtime(obj) < t:   # else done with --only
+                    old.append(os.path.relpath(p, ROOT).replace('\\', '/'))
+    return sorted(old)
+
+
 # library functions src/ lacks that port/launcher/Fixes.cpp defines: no stubs, and their address is theirs
 LAUNCHER_FUNCTIONS = {'mp4g__Znwm': 0x71003A0340, 'mp4g__ZdlPv': 0x710040E150}
 ALLOC_OP = re.compile(r'^_Z(?:nw|na|dl|da)')
@@ -756,6 +775,9 @@ def main():
     def addr_of(name):
         return orig.lookup(name[5:] if name.startswith('mp4g_') else name)
 
+    if old := old_objects():
+        raise SystemExit(f'{len(old)} files of src/ and include/ are newer than the objects ({", ".join(old[:3])}{", ..." if old[3:] else ""}): '
+                         f'run x86check.py --target {TARGET} --obj{" --guard" if a.guard else ""} first')
     objs = objects()
     print(f'{len(objs)} objects')
     alloc_files = set()
@@ -1073,8 +1095,8 @@ PCMENU_WRAPS = ('_ZN20CBoolSwitchComponent13HandleMessageEP12StateContextP7Messa
                 '_ZN16COptionComponent13HandleMessageEP7MessageP12StateContext', '_ZN15CListController13HandleMessageEP12StateContextP7Message', '_ZN15CListController4TickEP12StateContextf',
                 '_Z10Init18B9B4P9Obj18B9B4Ph', 'Fn_710018BDA8',
                 'Fn_710003A208', 'Fn_7100602134', '_Z10Init147764P9Obj147764Phf', 'Fn_710003D7A8', 'Fn_71001103A4',   # these five: SkipScenes.cpp
-                'Fn_7101214F48', 'Fn_71012162C4', 'Fn_71009B9730', '_ZN6CWorld11RequestSaveEjPK12SaveLocation',
-                '_ZN16CDamageComponent14EvaluateHealthEP12StateContextRK10DamageInfo12EntityHandlebRK12DamageEffectPif',   # these five: BossRush.cpp
+                'Fn_7101214F48', 'Fn_71012162C4', 'Fn_710060B754', 'Fn_71009B9730', '_ZN6CWorld11RequestSaveEjPK12SaveLocation',
+                '_ZN16CDamageComponent14EvaluateHealthEP12StateContextRK10DamageInfo12EntityHandlebRK12DamageEffectPif',   # these six: BossRush.cpp
                 'Fn_7100769BDC', '_Z10Init5E4B60P9Obj5E4B60Phmm', '_Z10Init525498P9Obj525498mmmmmmmffffffff', 'Fn_710074DB30', 'Fn_7100241B50',   # these five: Radio.cpp
                 '_Z9InitDED10P8ObjDED10mPhS1_', '_Z10Init1F4530P9Obj1F4530PhS1_S1_', 'Fn_710011848C', '_Z10Init12DD10P9Obj12DD10PhS1_',
                 'Fn_71000ADDFC', 'Fn_7100AB5B3C',   # these six: Hud.cpp
@@ -1133,6 +1155,8 @@ def link_exe(objs, data_s, port_lib, extra=()):
                  'libstdc++ (port/cmake/mingw-w64.cmake; start again with an empty build/port-win)')
     if wraps := [n for n in undef if n.startswith('__wrap_')]:  # a stub would switch the function off without a word
         sys.exit('port/launcher does not define ' + ', '.join(wraps))
+    if ours := [n for n in undef if 'mp4x_' in n]:  # often one side has extern "C" and the other one does not
+        sys.exit('port/launcher calls functions it does not define: ' + ', '.join(ours))
     if gone := [n for n in undef if n in PCMENU_WRAPS]:  # renamed in src/: nobody calls the old name, so nothing is wrapped
         sys.exit('PCMENU_WRAPS names functions that src/ does not have (any more): ' + ', '.join(gone))
     if r.returncode and undef:

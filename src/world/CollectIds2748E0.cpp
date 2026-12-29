@@ -4,6 +4,7 @@
 // M: equiv EQUAL (95 %); the visited search keeps a separate it != end check, the frame has a spill.
 #include "memory/Alloc.h"
 #include "res/AppResources.h"
+#include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 #include "util/PodElemReserve.h"
@@ -74,7 +75,7 @@ void CollectIds(Node* node, IdVec* out, HeapArray<Packed16>* visited) {
     {
         s64 add = node->mIdCount;
         u64 need = (u64)((s64)out->mCount + add);
-        u64 cap = out->mOnHeap ? (u64)(s64)out->mHeap.mCapacity : 32;
+        u64 cap = out->mOnHeap ? (u64)out->mHeap.mCapacity : 32;
         if (need > cap) {
             u64 twice = cap * 2;  // cold
             u64 c = (u64)add > twice ? (u64)add : twice;  // cold
@@ -83,7 +84,7 @@ void CollectIds(Node* node, IdVec* out, HeapArray<Packed16>* visited) {
             ReserveIds(out, c);  // cold
         }
     }
-    for (u64 i = 0; i < (u64)(s64)node->mIdCount; i++) {
+    for (u64 i = 0; i < (u64)node->mIdCount; i++) {
         IdEntry e = {node->mIds[i], {0, 0, 0, 0}};
         u32 need = out->mCount + 1;
         if (!out->mOnHeap && need >= 33) {
@@ -116,7 +117,7 @@ void CollectIds(Node* node, IdVec* out, HeapArray<Packed16>* visited) {
         if (out->mOnHeap) {
             if (out->mHeap.mCount >= out->mHeap.mCapacity)  // cold
                 ReserveHeapPodElems((PodElemArray<0x14>*)&out->mHeap,  // cold
-                                    out->mHeap.mCapacity == 0 ? 4 : out->mHeap.mCapacity * 2);  // cold
+                                    DoubledCapacity(out->mHeap.mCapacity));  // cold
             out->mHeap.mData[out->mHeap.mCount++] = e;  // cold
             out->mData = out->mHeap.mData;  // cold
         } else {
@@ -128,7 +129,7 @@ void CollectIds(Node* node, IdVec* out, HeapArray<Packed16>* visited) {
 
     {
         u64 need = (u64)((s64)visited->mCount + node->mRefCount);
-        if (need > (u64)(s64)visited->mCapacity) {
+        if (need > (u64)visited->mCapacity) {
             u32 twice = (u32)visited->mCapacity * 2;  // cold
             s64 c = (s32)((u32)(node->mRefCount) > twice ? (u32)(node->mRefCount) : twice);  // cold
             while ((u64)c < need)  // cold
@@ -168,7 +169,7 @@ void CollectIds(Node* node, IdVec* out, HeapArray<Packed16>* visited) {
             continue;
         {
             u64 need = (u64)((s64)visited->mCount + 1);
-            if (need > (u64)(s64)visited->mCapacity) {
+            if (need > (u64)visited->mCapacity) {
                 u32 twice = (u32)visited->mCapacity * 2;  // cold
                 s64 c = (s32)((u32)(1) > twice ? (u32)(1) : twice);  // cold
                 while ((u64)c < need)  // cold
@@ -199,7 +200,7 @@ void CollectIds(Node* node, IdVec* out, HeapArray<Packed16>* visited) {
             }
         }
         if (visited->mCount >= visited->mCapacity)
-            ReservePacked16HeapArrayNew(visited, visited->mCapacity == 0 ? 4 : visited->mCapacity * 2);  // cold
+            ReservePacked16HeapArrayNew(visited, DoubledCapacity(visited->mCapacity));  // cold
         visited->mData[visited->mCount++] = *ref;
 
         Resolved r = Resolve(ref, node->mResolver);

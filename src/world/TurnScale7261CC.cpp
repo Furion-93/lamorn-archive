@@ -11,6 +11,7 @@
 #include "game/EntityWorld.h"
 #include "math/Directions.h"
 #include "math/Functions.h"
+#include "math/LoadVec.h"
 #include "math/MatrixMath.h"
 #include "math/Numbers.h"
 #include "math/Vectors.h"
@@ -65,7 +66,7 @@ static inline Vec3 Flatten(const Vec3& a, const Vec3& n) { return a - n * vec::D
 static inline f32 Normalize(Vec3& v) {
     if (IsFinite(v.x) && IsFinite(v.y) && IsFinite(v.z) && Dot(v, v) >= kMinLengthSq) {
         float32x2_t lo = vld1_f32(&v.x);
-        float32x2_t hi = vcreate_f32(__builtin_bit_cast(u32, v.z));
+        float32x2_t hi = LoadOne(v.z);
         float32x4_t q = vcombine_f32(lo, hi);
         float32x2_t s = vadd_f32(vmul_f32(hi, hi), vmul_f32(lo, lo));
         s = vpadd_f32(s, s);

@@ -1,5 +1,6 @@
 // Calls a virtual setter with true on every element of a pointer array. Names are guesses.
 #include "types.h"
+#include "util/AtOffset.h"
 #include "util/VirtualSlots.h"
 
 struct Elem : VirtualSlots<40> {
@@ -21,5 +22,5 @@ void SetAll(Owner* o) {
         return;
     s64 bytes = (s64)count * 8;
     for (s64 off = 0; off != bytes; off += 8)
-        (*(Elem**)((u8*)o->mItems + off))->Set(true);
+        (*AtOffset<Elem*>(o->mItems, off))->Set(true);
 }

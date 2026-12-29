@@ -2,6 +2,7 @@
 // position, 2 the stop sound, 1 ends the current one, 3 and 4 end all three. Nothing happens when the state stays the
 // same and its sound still plays. Names are guesses.
 #include "audio/AudioSlot.h"
+#include "audio/BeamState.h"
 #include "math/MatrixMath.h"
 #include "math/Types.h"
 #include "util/CString.h"
@@ -15,8 +16,6 @@ struct Entity {
     u8 unk00[0x38];
     const Matrix34* mTransform;  // 0x38
 };
-// as in src/audio/UpdateSound3777E4.cpp
-enum BeamState { kBeamStarting, kBeamRunning, kBeamStopping, kBeamOff };
 
 struct Beam {
     u8 unk00[0x20];

@@ -4,6 +4,7 @@
 #include "audio/SlotVoice.h"
 #include "math/Constants.h"
 #include "math/Numbers.h"
+#include "util/Bits.h"
 
 // the filter blended from flat by t (the rule's mBlend)
 MixerFilter BlendFilter(f32 t, const MixerFilter* filter, s32 sampleRate);  // 0x71001811A8
@@ -217,7 +218,7 @@ void UpdateMixerChannel(AudioMixerChannels* m, u8 channel) {
 // 0x71000B1AA0
 [[gnu::noinline]] void MixerStates::GetFilters(u8 channel, MixerFilters* out) {
     for (MixerState *s = mItems, *end = s + mCount; s != end; s++) {
-        if (!s->mActive || !(s->mChannels[channel >> 5] & (1u << (channel & 31))) || !(s->mLevel > 0.0f))
+        if (!s->mActive || !TestBit(s->mChannels, channel) || !(s->mLevel > 0.0f))
             continue;
         if (IsActive(s->mFilters[0]))
             AddFilter(*out, s->mFilters[0]);

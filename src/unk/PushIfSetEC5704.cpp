@@ -1,6 +1,7 @@
 // Appends a kind byte to a list when the table has entries and the kind's slot is in use. Names are
 // guesses.
 #include "types.h"
+#include "util/AtOffset.h"
 
 void PushBackByte(void* vec, void* value) __asm__("Fn_7100EC574C");  // 0x7100EC574C
 
@@ -23,6 +24,6 @@ void Table::PushIfSet(u8 kind) {
     if (mCount < 1)
         return;
     u64 offset = (u64)kind * sizeof(Slot);
-    if (*(void**)((u8*)mSlots + offset))
+    if (AtOffset<Slot>(mSlots, offset)->mPtr)
         PushBackByte(mList, &kind);
 }

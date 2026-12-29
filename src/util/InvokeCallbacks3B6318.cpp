@@ -2,6 +2,7 @@
 // callbacks), so callbacks may change the list. Names are guesses. M: harness with every instruction
 // covered; the copies point into the frame, which is 0x10 bytes bigger here (two more saved registers).
 #include "memory/Alloc.h"
+#include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 #include "util/PlacementNew.h"
@@ -84,7 +85,7 @@ void InvokeCallbacks(Owner* self, void* first, void* second) {
         if (copy.mOnHeap) {
             HeapArray<InlineCallback>* a = &copy.mHeap;
             if (a->mCount >= a->mCapacity)
-                ReserveCallbacks(a, a->mCapacity ? a->mCapacity * 2 : 4);  // cold
+                ReserveCallbacks(a, DoubledCapacity(a->mCapacity));  // cold
             new (&a->mData[a->mCount++]) InlineCallback(*it);
             copy.mBegin = a->mData;
         } else {

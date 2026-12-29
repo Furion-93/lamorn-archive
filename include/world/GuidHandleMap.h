@@ -33,7 +33,7 @@ struct GuidHandleMap {
     const u32& Find(const GuidKey& key) const {
         if (key != kNullGuid) {
             u64 n = (s64)mBucketCount - 1;
-            u64 q = n != 0 ? (u64)(s64)(s32)key.lo / n : 0;
+            u64 q = n != 0 ? (u64)(s32)key.lo / n : 0;
             u64 b = (s64)(s32)key.lo - q * n;
             for (GuidHandleNode* node = mBuckets[b]; node != mBuckets[b + 1]; node = node->mNext) {
                 if (node->mKey == key) {
@@ -50,7 +50,7 @@ struct GuidHandleMap {
     template <class Key>
     [[gnu::always_inline]] GuidHandleNode* FindNode(const Key& key) const {
         u64 n = (s64)mBucketCount - 1;
-        u64 b = (u64)(s64)(s32)key.lo % n;
+        u64 b = (u64)(s32)key.lo % n;
         for (GuidHandleNode* node = mBuckets[b]; node != mBuckets[b + 1]; node = node->mNext) {
             if (node->mKey.lo == key.lo && node->mKey.hi == key.hi)
                 return node;

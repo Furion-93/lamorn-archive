@@ -2,6 +2,7 @@
 // Reserve of arrays of 0x20-byte callbacks with inline storage: the copy points mSelf back at
 // itself when the callback is set. Names are guesses.
 #include "memory/Alloc.h"
+#include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 #include "util/PlacementNew.h"
@@ -170,7 +171,7 @@ template <void (*Reserve)(CallbackArray*, u64)>
         a->mCapacity = cap;  // count 50000
     }
     if (count >= (s32)cap) {
-        Reserve(a, (s32)cap != 0 ? (s32)cap * 2 : 4);  // cold
+        Reserve(a, DoubledCapacity((s32)cap));  // cold
         count = a->mCount;  // cold
     }
     InlineCallback* data = a->mData;
@@ -221,7 +222,7 @@ template <void (*Reserve)(CallbackArray*, u64)>
         a->mCapacity = cap;  // count 50000
     }
     if (count >= (s32)cap) {
-        Reserve(a, (s32)cap != 0 ? (s32)cap * 2 : 4);  // cold
+        Reserve(a, DoubledCapacity((s32)cap));  // cold
         count = a->mCount;  // cold
     }
     InlineCallback* data = a->mData;
@@ -272,7 +273,7 @@ template <void (*Reserve)(CallbackArray*, u64)>
         a->mCapacity = cap;  // count 50000
     }  // count 50000
     if (count >= (s32)cap) {  // count 100000
-        Reserve(a, (s32)cap != 0 ? (s32)cap * 2 : 4);  // count 10
+        Reserve(a, DoubledCapacity((s32)cap));  // count 10
         count = a->mCount;  // count 10
     }  // count 10
     InlineCallback* data = a->mData;  // count 100000
@@ -323,7 +324,7 @@ template <void (*Reserve)(CallbackArray*, u64)>
         a->mCapacity = cap;  // count 50000
     }  // count 50000
     if (count >= (s32)cap) {  // count 100000
-        Reserve(a, (s32)cap != 0 ? (s32)cap * 2 : 4);  // count 80
+        Reserve(a, DoubledCapacity((s32)cap));  // count 80
         count = a->mCount;  // count 80
     }  // count 80
     InlineCallback* data = a->mData;  // count 100000
@@ -374,7 +375,7 @@ template <void (*Reserve)(CallbackArray*, u64)>
         a->mCapacity = cap;  // count 50000
     }  // count 50000
     if (count >= (s32)cap) {  // count 100000
-        Reserve(a, (s32)cap != 0 ? (s32)cap * 2 : 4);  // count 80
+        Reserve(a, DoubledCapacity((s32)cap));  // count 80
         count = a->mCount;  // count 80
     }  // count 80
     InlineCallback* data = a->mData;  // count 100000
@@ -425,7 +426,7 @@ template <void (*Reserve)(CallbackArray*, u64)>
         a->mCapacity = cap;  // count 50000
     }
     if (count >= (s32)cap) {
-        Reserve(a, (s32)cap != 0 ? (s32)cap * 2 : 4);  // count 100
+        Reserve(a, DoubledCapacity((s32)cap));  // count 100
         count = a->mCount;  // count 100
     }
     InlineCallback* data = a->mData;

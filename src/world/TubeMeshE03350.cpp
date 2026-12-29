@@ -10,10 +10,12 @@
 // 20/24 mutations noticed. Fn_710070C780 counts s0-s7 as read, so the bounds' max z is left in s2 as in the original.
 #include "audio/AudioVec.h"
 #include "math/Functions.h"
+#include "math/LoadVec.h"
 #include "math/Near.h"
 #include "math/Vectors.h"
 #include "math/WrapAngle.h"
 #include "memory/Alloc.h"
+#include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 
 struct Mover {
@@ -49,7 +51,7 @@ struct Array {
     ~Array() { Free(mData); }
     [[gnu::always_inline]] void Push(const T& v) {
         if (mCount >= mCapacity)
-            Grow(this, mCapacity == 0 ? 4 : mCapacity * 2);  // cold
+            Grow(this, DoubledCapacity(mCapacity));  // cold
         mData[mCount++] = v;
     }
     s32 mCount = 0;
@@ -220,7 +222,7 @@ void* BuildTube(Mover* mover, const AudioVec3* upIn, void* material, f32 step, f
         for (AudioVec3 *v = verts.mData, *end = verts.mData + verts.mCount; v != end; v++) {
             float32x2_t xy = vld1_f32(&v->x);
             maxXY = vmax_f32(maxXY, xy);
-            float32x4_t p = vcombine_f32(xy, vcreate_f32((u64)__builtin_bit_cast(u32, v->z)));
+            float32x4_t p = vcombine_f32(xy, LoadOne(v->z));
             float32x4_t min4 = vld1q_f32(&out.mBounds.mMin.x);
             vst1_f32(out.mBounds.mMax, maxXY);
             max4 = vmaxq_f32(max4, p);

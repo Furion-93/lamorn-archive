@@ -13,18 +13,24 @@ void Fade::SetLevel(f32 level) {
     nn::audio::SetSubMixVolume(&engine->mMasterMix, volume * level);
 }
 
-// state of an audio device (AudioDevice::mUnk18 + 0x38, atomic)
-bool IsDeviceStateStopped(u8* device);  // 0x7100DCE594
-bool IsDeviceStateRunning(u8* device);  // 0x7100DCE5A8
+// behind AudioDevice::mUnk18
+struct DeviceState {
+    enum State : u8 { kRunning = 1, kStopped = 4 };
+
+    u8 _00[0x38];
+    u8 mState;  // 0x38, State, atomic
+};
+bool IsDeviceStateStopped(DeviceState* device) __asm__("_Z20IsDeviceStateStoppedPh");  // 0x7100DCE594
+bool IsDeviceStateRunning(DeviceState* device) __asm__("_Z20IsDeviceStateRunningPh");  // 0x7100DCE5A8
 
 // 0x7100DCE594
-bool IsDeviceStateStopped(u8* device) {  // hot
-    return LoadAcquire(device + 0x38) == 4;
+bool IsDeviceStateStopped(DeviceState* device) {  // hot
+    return LoadAcquire(&device->mState) == DeviceState::kStopped;
 }
 
 // 0x7100DCE5A8
-bool IsDeviceStateRunning(u8* device) {  // hot
-    return LoadAcquire(device + 0x38) == 1;
+bool IsDeviceStateRunning(DeviceState* device) {  // hot
+    return LoadAcquire(&device->mState) == DeviceState::kRunning;
 }
 
 extern AudioBankSet gAudioBanks;  // 0x7101833090

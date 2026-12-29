@@ -11,7 +11,7 @@ void ReadIdAndGuid(IdAndGuid* out, CInputStream& in) {
     out->mId = ReadLongHot(in);  // hot 10000
     ReadGuid(&out->mGuid, &in);
     s32 size = ReadLongHot(in);
-    SkipHot(in, (u64)(s64)size);
+    SkipHot(in, (u64)size);
     StreamGuid unused;
     ReadGuid(&unused, &in);
 }

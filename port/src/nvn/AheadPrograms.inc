@@ -8,7 +8,6 @@ struct AheadProgram {
     uint64_t variant, intTextures;
     uint32_t raster;
 };
-uint64_t Fnv(uint64_t h, const void* data, size_t n);
 struct AheadList {
     std::mutex mutex;
     std::condition_variable changed;
@@ -22,10 +21,28 @@ struct AheadList {
 };
 AheadList& gAheadList = *new AheadList;  // never destroyed: the thread that adds may outlive main
 constexpr size_t kAheadQueue = 64;
+constexpr int kAheadInPlay = 2;  // open jobs then: the driver's work must not take the game's cores
 
 void AheadFinished(bool compiled) {  // GL thread
     std::lock_guard<std::mutex> lock(gAheadList.mutex);
     gAheadList.now.done++, gAheadList.now.compiled += compiled;
+}
+
+// gInputsOf from one start to the next: without it Prewarm links a program that a list has made before with other inputs, which no draw uses
+std::filesystem::path InputsFile() { return port::HostPath(port::GetConfig().shaderCachePath) / "inputs.txt"; }
+size_t gInputsStored = 0;
+void LoadInputs() {
+    std::ifstream in(InputsFile());
+    uint64_t shader;
+    uint32_t variant;
+    while (in >> std::hex >> shader >> variant) gInputsOf.try_emplace(shader, variant);
+    gInputsStored = gInputsOf.size();
+}
+void StoreInputs() {
+    if (gInputsOf.size() == gInputsStored || ProgramCacheDir().empty()) return;
+    std::ofstream out(InputsFile());
+    for (const auto& [shader, variant] : gInputsOf) out << std::hex << shader << " " << variant << "\n";
+    gInputsStored = gInputsOf.size();
 }
 
 void TakeAhead() {  // GL thread, once per present
@@ -40,22 +57,29 @@ void TakeAhead() {  // GL thread, once per present
         std::string driver;
         for (GLenum e : {GL_VENDOR, GL_RENDERER, GL_VERSION})
             if (const char* s = (const char*)glf.GetString(e)) driver += std::string(s) + "\n";
+        if (on) LoadInputs();
         std::lock_guard<std::mutex> lock(a.mutex);
         a.driver = driver, a.state = on ? 1 : -1;
         a.changed.notify_all();
     }
     if (a.state < 0) return;
     const auto start = std::chrono::steady_clock::now();
-    const bool limit = PrewarmMs() > 0 && !LoadingScreen();
+    const bool loading = LoadingScreen(), limit = PrewarmMs() > 0 && !loading;
+    bool little;
+    {
+        std::lock_guard<std::mutex> lock(a.mutex);
+        little = a.now.inPlay && !loading;
+    }
     for (;;) {
         AheadProgram p;
         {
             std::lock_guard<std::mutex> lock(a.mutex);
-            if (a.queue.empty() || gAheadOpen >= (int)kLinksAtOnce * 2) break;
+            if (a.queue.empty() || gAheadOpen >= (little ? kAheadInPlay : (int)kLinksAtOnce * 2)) break;
             p = std::move(a.queue.front());
             a.queue.pop_front();
             a.changed.notify_all();
         }
+        for (const uint64_t h : {StagesHash(p.impl.get()), VertexShaderHash(p.impl.get())}) gInputsOf.try_emplace(h, (uint32_t)p.variant);
         gLinkingAhead = true;
         GlProgram* made = Link(p.impl.get(), p.variant, p.intTextures, true);
         gLinkingAhead = false;
@@ -65,13 +89,16 @@ void TakeAhead() {  // GL thread, once per present
         } else {
             AheadFinished(false);  // the game was first, or it was in the cache
         }
+        if (little) break;
         if (limit && std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count() >= PrewarmMs()) break;
     }
     std::lock_guard<std::mutex> lock(a.mutex);
     if (!a.now.active || !a.ended || !a.queue.empty() || gAheadOpen) return;
     a.now.active = false;
+    a.changed.notify_all();
     port::Log("gl: %d programs of the list prepared in %.1f s, %d of them compiled, %d did not fit", a.now.done,
               std::chrono::duration<double>(std::chrono::steady_clock::now() - a.since).count(), a.now.compiled, a.now.wrong);
+    StoreInputs();
     if (!a.now.wrong) std::ofstream(port::HostPath(a.mark)) << a.now.done << "\n";
 }
 

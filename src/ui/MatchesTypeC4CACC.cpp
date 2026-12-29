@@ -23,7 +23,7 @@ struct ReferenceComponent : CEntityComponent {
     ComponentDef* def = self->mDef;
     FilteredConnectionQuery query;
     query.mList = def->GetConnections();
-    *(u64*)&query.mState = (u64)kFilterReference << 32 | state;
+    SetFilter(&query, state, kFilterReference);
     Connection* c = def->connections;
     Connection* e = c + def->numConnections;
     for (; c != e; ++c) {

@@ -81,7 +81,7 @@
 
 // a control point: a place between the ends, and how far it is moved to the side
 [[gnu::always_inline]] static inline void PlaceControlPoint(BranchEffect* self, const f32* value, const AudioVec3* from,
-                                                            const AudioVec3* to, OptionalQuat* rot, AudioVec3* out) {
+                                                         const AudioVec3* to, OptionalOf<Quat>* rot, AudioVec3* out) {
     f32 t = vec::Clamp01(value[2]);
     f32 rest = 1.0f - t;
     f32 x = from->x * rest + to->x * t;
@@ -142,7 +142,8 @@
 
 // 0x7100319B90
 void FillPath(BranchEffect* self, EffectContext* ctx, const AudioVec3* from, const AudioVec3* to,
-              const AudioVec3* bend0, const AudioVec3* bend1, FloatSpan* jitter, PointArray* out, OptionalQuat* rot) {
+              const AudioVec3* bend0, const AudioVec3* bend1, FloatSpan* jitter, PointArray* out,
+              OptionalOf<Quat>* rot) {
     bool hasBend0 = IsNonZero(bend0);
     bool hasBend1 = IsNonZero(bend1);
     AudioVec3 closer;

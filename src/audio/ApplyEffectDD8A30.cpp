@@ -1,16 +1,12 @@
 // Passes parameters to one effect of an outer effect rack (slots counted from 1), like ApplyEffectDD76B8.cpp; for the
 // kinds 6, 7 and 10 the slot holds an inner rack, whose first effect gets them. Names are guesses.
+#include "audio/EffectSlot.h"
 #include "types.h"
 
 struct EffectParams {
     virtual void V00();
     virtual void V08();
     virtual u8 GetKind();  // +0x10
-};
-
-struct EffectSlot {
-    u8* mEffect;
-    u64 mUnk08;
 };
 
 struct EffectRack {

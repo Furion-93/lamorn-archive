@@ -85,6 +85,16 @@ struct Entries {
     }
 };
 
+struct SortKeys {
+    typedef u64 Key __attribute__((aligned(4)));
+
+    u8 _00[0x2C];
+    Key mSecond;  // 0x2C
+    u8 _34[8];
+    Key mFirst;   // 0x3C
+};
+SIZE_ASSERT(SortKeys, 0x44);
+
 struct State {
     u8 mHead[0x15];  // 0x000
     u8 _015[3];
@@ -95,10 +105,7 @@ struct State {
     u32 m250;          // 0x250
     Entries mEntries;  // 0x254
     u8 mBlock2[0x2C];  // 0x300
-    u8 mBlock3[0x44];  // 0x32C, with the two sort keys
-
-    u64 Key1() const { return *(const u64*)&mBlock3[0x358 - 0x32C]; }
-    u64 Key2() const { return *(const u64*)&mBlock3[0x368 - 0x32C]; }
+    SortKeys mKeys;    // 0x32C
 };
 
 void MedianOf3(State* a, State* b, State* c) __asm__("Fn_710060EE90");  // 0x710060EE90
@@ -107,9 +114,9 @@ void SwapState(State* a, State* b) __asm__("fn_710060E9B0");  // 0x710060E9B0
 void SortStates(State* first, State* last) __asm__("Fn_710060E330");  // 0x710060E330
 
 [[gnu::always_inline]] static inline bool Less(const State& a, const State& b) {
-    if (a.Key2() == b.Key2())
-        return a.Key1() < b.Key1();
-    return a.Key2() < b.Key2();
+    if (a.mKeys.mFirst == b.mKeys.mFirst)
+        return a.mKeys.mSecond < b.mKeys.mSecond;
+    return a.mKeys.mFirst < b.mKeys.mFirst;
 }
 
 [[gnu::always_inline]] static inline void Construct(State* t, const State* o) {
@@ -121,7 +128,7 @@ void SortStates(State* first, State* last) __asm__("Fn_710060E330");  // 0x71006
     t->m250 = o->m250;
     t->mEntries.Construct(o->mEntries);
     CopyBytes(t->mBlock2, o->mBlock2, 0x2C);
-    CopyBytes(t->mBlock3, o->mBlock3, 0x44);
+    CopyBytes(&t->mKeys, &o->mKeys, sizeof(SortKeys));
 }
 
 [[gnu::always_inline]] static inline void Assign(State* d, const State* o) {
@@ -132,7 +139,7 @@ void SortStates(State* first, State* last) __asm__("Fn_710060E330");  // 0x71006
     d->m250 = o->m250;
     d->mEntries.Assign(o->mEntries);
     CopyBytes(d->mBlock2, o->mBlock2, 0x2C);
-    CopyBytes(d->mBlock3, o->mBlock3, 0x44);
+    CopyBytes(&d->mKeys, &o->mKeys, sizeof(SortKeys));
 }
 
 // M: registers and block order differ (gnu::cold keeps the copy loops rolled as in the original);

@@ -14,8 +14,10 @@ struct Stage {
     uint64_t hash;        // ... have this hash (FNV-1a), else it is another version of the game
 };
 
-// Waits until the renderer runs. False: nothing to do (switched off, no threads for it, or this list was done with this driver before)
-bool Begin(uint64_t list, int programs);
+// Waits until the renderer runs and the list before this one is done. False: nothing to do (switched off, no threads for it, or this list was
+// done with this driver before). inPlay: somebody plays meanwhile, so only a little at a time and no message, but in loading screens
+bool Begin(uint64_t list, int programs, bool inPlay = false);
+bool Runs();  // the renderer takes lists: false before the first Begin has returned, too
 // Any thread; translates the stages in the caller and queues the program, waits while many are queued. variant, intTextures, raster: what
 // MP4_SHADER_LIST wrote. False: the renderer has ended, stop
 bool Add(const Stage* stages, int count, uint64_t variant, uint64_t intTextures, uint32_t raster);
@@ -27,6 +29,7 @@ struct Progress {
     int compiled = 0;                 // of these no cache had
     int wrong = 0;                    // did not fit the hash or cannot be translated
     bool active = false;
+    bool inPlay = false;              // of Begin
 };
 Progress Now();
 

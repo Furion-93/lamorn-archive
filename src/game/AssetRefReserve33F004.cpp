@@ -15,7 +15,7 @@ void ReserveAssetRefs(HeapArray<AssetRef>* vec, u64 cap)
 // m: register allocation differs (the original keeps the old block in x0 and the vector in x20).
 // 0x710033F004
 void ReserveAssetRefs(HeapArray<AssetRef>* vec, u64 cap) {
-    if (cap <= (u64)(s64)vec->mCapacity)
+    if (cap <= (u64)vec->mCapacity)
         return;  // hot
     auto* data = (AssetRef*)AllocTagged(cap * sizeof(AssetRef), kAlignedInScope, 1, 8, "NA(0)", "uint8");  // warm 400
     AssetRef* old = vec->mData;  // warm 400

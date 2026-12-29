@@ -44,7 +44,7 @@ void ReservePacked12HeapArray(HeapArray<Packed12>* a, size_t capacity);  // 0x71
 // 0x71005659DC
 void ReserveU32HeapArray(HeapArray<u32>* a, size_t capacity) {  // hot 100
     using T = u32;
-    if ((u64)(s64)a->mCapacity >= (u64)capacity)
+    if ((u64)a->mCapacity >= (u64)capacity)
         return;
     u64 bytes = (u64)capacity * sizeof(T);  // count 10
     T* data;  // count 10
@@ -77,7 +77,7 @@ void ReserveU32HeapArray(HeapArray<u32>* a, size_t capacity) {  // hot 100
 // 0x710069FA00
 void ReservePacked12HeapArray(HeapArray<Packed12>* a, size_t capacity) {
     using T = Packed12;
-    if ((u64)(s64)a->mCapacity >= (u64)capacity)
+    if ((u64)a->mCapacity >= (u64)capacity)
         return;
     u64 bytes = (u64)capacity * sizeof(T);  // count 2
     T* data;  // count 2
@@ -245,7 +245,7 @@ void ReservePacked16HeapArray(HeapArray<Packed16>* a, size_t capacity);  // 0x71
 // 0x71002E2EB8
 void ReservePacked16HeapArray(HeapArray<Packed16>* a, size_t capacity) {  // hot 100
     using T = Packed16;
-    if ((u64)(s64)a->mCapacity >= (u64)capacity)
+    if ((u64)a->mCapacity >= (u64)capacity)
         return;
     u64 bytes = (u64)capacity * sizeof(T);  // count 50
     T* data;  // count 50
@@ -279,7 +279,7 @@ void ReserveU16HeapArray(HeapArray<u16>* a, size_t capacity);  // 0x710010BD00
 // 0x710010BD00
 void ReserveU16HeapArray(HeapArray<u16>* a, size_t capacity) {  // hot 100
     using T = u16;
-    if ((u64)(s64)a->mCapacity >= (u64)capacity)
+    if ((u64)a->mCapacity >= (u64)capacity)
         return;
     u64 bytes = (u64)capacity * sizeof(T);
     T* data;
@@ -342,7 +342,7 @@ void ReservePacked16HeapArray70D3FC(HeapArray<Packed16>* a, size_t capacity);  /
 // 0x710070D3FC
 void ReservePacked16HeapArray70D3FC(HeapArray<Packed16>* a, size_t capacity) {  // hot 100
     using T = Packed16;
-    if ((u64)(s64)a->mCapacity >= (u64)capacity)
+    if ((u64)a->mCapacity >= (u64)capacity)
         return;
     u64 bytes = (u64)capacity * sizeof(T);  // count 10
     T* data;  // count 10

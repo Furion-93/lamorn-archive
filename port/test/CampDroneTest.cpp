@@ -61,7 +61,7 @@ void Rooms() {
     const Drone what{G('R', 1), (int)camp.parts.size(), G('R', 2), (int)tower.parts.size(), tower.Number(body), camp.Number(place), camp.Number(asks), camp.Number(arms), camp.Number(rests), camp.Number(done), camp.Number(broken), own(asks), own(arms),
                      "hover", {10, 20, 30}, 90, 4, 18};
     std::map<Bytes, Bytes> loads;
-    const Seen now(AddDrone(camp.Make(), tower.Make(), what, &library, &loads));
+    const Seen now(AddDrone(camp.Make(), tower.Make(), {what}, &library, &loads));
     CHECK(now.parts.size() == camp.parts.size() + 9 + 2 && now.layer.size() == now.parts.size() - 2);  // the place and the drone; two in groups
 
     // the drone, without the scene, awake, and it begins with the animation
@@ -99,13 +99,34 @@ void Rooms() {
     CHECK(loads.size() == 3 && loads.at(character) == "CHPR" && loads.at(skin) == "CMDL" && !library.Always(skin));
     CHECK(now.loads.size() == 3 && now.loads.count("RPHC" + character) && now.loads.count("LDMC" + skin));
 
+    // a second one in the room that holds the first: with names of its own, the first stays as it is
+    {
+        const auto ids = [&](int i) { return OwnGuid(camp.parts[(size_t)i].guid, 8); };
+        Drone other = what;
+        other.own = 8, other.ownAsks = ids(asks), other.ownArms = ids(arms), other.ownFigure = OwnGuid(tower.parts[(size_t)figure].guid, 8), other.at[0] = 50;
+        const Seen both(AddDrone(camp.Make(), tower.Make(), {what, other}, &library, &loads));
+        CHECK(both.parts.size() == camp.parts.size() + 2 * (9 + 2));
+        for (const auto& [guid, c] : now.parts) CHECK(both.parts.at(guid).data == c.data && both.parts.at(guid).conns == c.conns && both.parts.at(guid).links == c.links);
+        CHECK(both.parts.count(other.ownFigure) && Get<float>(both.parts.at(OwnGuid(tower.parts[(size_t)body].guid, 8)).data, 23) == 50 && near(both.parts.at(ids(asks)).data, 48, 19.5f, 30, 90));
+        CHECK(both.parts.at(ids(arms)).conns[0].substr(8, 16) == ids(asks) && both.parts.at(ids(done)).conns[0].substr(8, 16) == ids(rests));
+        CHECK(both.loads == now.loads);
+        bool stopped = false;
+        other.ownFigure = ids(asks);  // the launcher would look for another one
+        try {
+            AddDrone(camp.Make(), tower.Make(), {what, other}, &library, &loads);
+        } catch (const SceneError&) {
+            stopped = true;
+        }
+        CHECK(stopped);
+    }
+
     // another version of the game: as it is
     for (int i = 0; i < 3; i++) {
         Drone wrong = what;
         i == 0 ? wrong.campCount++ : i == 1 ? wrong.towerCount++ : wrong.asks++;
         bool stopped = false;
         try {
-            AddDrone(camp.Make(), tower.Make(), wrong, &library, &loads);
+            AddDrone(camp.Make(), tower.Make(), {wrong}, &library, &loads);
         } catch (const SceneError&) {
             stopped = true;
         }

@@ -2,14 +2,8 @@
 // after it. res/Fence.h declares it as returning TSharedPtr<Fence> (same layout), which has no adopting
 // constructor, so the header is not included here. Names are guesses.
 #include "memory/Alloc.h"
+#include "render/LightEvent.h"
 #include "util/RefCounted.h"
-
-// nn::os light event wrapper (src/render/LightEvent.cpp)
-struct LightEvent {
-    LightEvent(int cleared, int autoClear);  // 0x7100911AB8
-
-    u32 mEvent[3];
-};
 
 // res/Fence.h
 struct Fence {

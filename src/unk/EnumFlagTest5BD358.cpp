@@ -75,7 +75,7 @@ bool IsGestureComplete(const GestureState* self, const NameTable* t, MessageValu
     }
     if (!r.has)
         return false;
-    s32 layer = (s32) __builtin_bit_cast(f32, r.value);
+    s32 layer = (s32)r.AsFloat();
     u8 isDone;
     s32 mode;
     if (layer == 1) {

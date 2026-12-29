@@ -1,5 +1,6 @@
 // Push of a 0x14-byte element onto a PodElemArray (util/PodElemReserve.cpp), doubling the capacity (4
 // at first) when it is full. Names are guesses.
+#include "util/DoubledCapacity.h"
 #include "util/HeapArray.h"
 #include "util/PodElemReserve.h"
 
@@ -12,7 +13,7 @@ void PushPod14(PodElemArray<0x14>* a, const PodElem<0x14>* value)
 // 0x71007AC120
 void PushPod14(PodElemArray<0x14>* a, const PodElem<0x14>* value) {  // hot 100000
     if (a->mCount >= a->mCapacity)
-        ReserveHeapPodElems(a, a->mCapacity == 0 ? 4 : a->mCapacity * 2);  // cold
+        ReserveHeapPodElems(a, DoubledCapacity(a->mCapacity));  // cold
     a->mData[a->mCount++] = *value;
 }
 
@@ -29,7 +30,7 @@ void PushPod1C(HeapArray<Elem1C>* a, const Elem1C* value)
 // 0x710015D5E4
 void PushPod1C(HeapArray<Elem1C>* a, const Elem1C* value) {
     if (a->mCount >= a->mCapacity)
-        ReservePodElems15D8A8((PodElemArray<0x1C>*)a, a->mCapacity == 0 ? 4 : a->mCapacity * 2);
+        ReservePodElems15D8A8((PodElemArray<0x1C>*)a, DoubledCapacity(a->mCapacity));
     Elem1C* d = &a->mData[a->mCount++];
     u64 x = value->a, y = value->b, z = value->c;
     d->b = y;
@@ -46,7 +47,7 @@ void PushPod14_4DA608(PodElemArray<0x14>* a, const PodElem<0x14>* value);  // 0x
 // 0x71004DA608
 void PushPod14_4DA608(PodElemArray<0x14>* a, const PodElem<0x14>* value) {  // hot 100000
     if (a->mCount >= a->mCapacity)
-        ReservePodElems3D5888(a, a->mCapacity == 0 ? 4 : a->mCapacity * 2);  // cold
+        ReservePodElems3D5888(a, DoubledCapacity(a->mCapacity));  // cold
     a->mData[a->mCount++] = *value;
 }
 
@@ -57,6 +58,6 @@ void PushPod14_7AC194(PodElemArray<0x14>* a, const PodElem<0x14>* value) __asm__
 // 0x71007AC194
 void PushPod14_7AC194(PodElemArray<0x14>* a, const PodElem<0x14>* value) {  // hot 100000
     if (a->mCount >= a->mCapacity)
-        ReservePodElems535D0C(a, a->mCapacity == 0 ? 4 : a->mCapacity * 2);  // cold
+        ReservePodElems535D0C(a, DoubledCapacity(a->mCapacity));  // cold
     a->mData[a->mCount++] = *value;
 }

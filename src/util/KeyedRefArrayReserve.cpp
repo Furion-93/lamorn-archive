@@ -16,7 +16,7 @@ void ReserveKeyedObjRefs(KeyedObjRefArray* a, size_t capacity);  // 0x71002F2DD8
 // 0x71002F2DD8
 void ReserveKeyedObjRefs(KeyedObjRefArray* a, size_t capacity) {  // hot 1000000000
     using T = KeyedObjRef;
-    if ((u64)capacity <= (u64)(s64)a->mCapacity)
+    if ((u64)capacity <= (u64)a->mCapacity)
         return;
     u64 bytes = (u64)capacity * sizeof(T);
     T* data;

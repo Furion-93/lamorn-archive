@@ -6,7 +6,7 @@
 
 // 0x710029ABB0
 void OptionalRecordVector::Reserve(u64 capacity) {
-    if (capacity <= (u64)(s64)mCapacity)
+    if (capacity <= (u64)mCapacity)
         return;
     u64 size = capacity * sizeof(OptionalRecordD8);
     OptionalRecordD8* data;

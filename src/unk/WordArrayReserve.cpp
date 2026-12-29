@@ -13,7 +13,7 @@ void ReserveWordArray(WordArray* array, u64 capacity);  // 0x710025DDE0
 
 // 0x710025DDE0
 void ReserveWordArray(WordArray* array, u64 capacity) {
-    if ((u64)(s64)array->capacity >= capacity)
+    if ((u64)array->capacity >= capacity)
         return;
     u64* data = (u64*)HeapAllocArray(capacity * 8);
     u64* old = array->data;

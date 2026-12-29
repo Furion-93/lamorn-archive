@@ -15,6 +15,7 @@
 #include "math/Numbers.h"
 #include "memory/Alloc.h"
 #include "util/CString.h"
+#include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 #include "util/SharedPtr.h"
@@ -148,6 +149,14 @@ struct RumbleData {
 };
 static_assert(sizeof(RumbleData) == 0x68);
 
+// as make_shared allocates it
+struct RumbleBlock {
+    u8* mVtable;             // 0x00
+    s32 mRefCount;           // 0x08
+    alignas(8) u8 mData[0x68];  // 0x10, RumbleData
+};
+static_assert(sizeof(RumbleBlock) == 0x78);
+
 struct EntityView {
     u8 _00[0x90];
     u8* mAssetFile;  // 0x90
@@ -176,21 +185,17 @@ struct PlayerList {
         HeapFree(p);
 }
 
-[[gnu::always_inline]] inline s32 NewCap(s32 cap) {
-    return cap == 0 ? 4 : cap * 2;
-}
-
 void RebuildRumbleTracks(RumbleFilePlayer* self, u8* world) __asm__("Fn_71007B8990");
 
 // 0x71007B8990
 void RebuildRumbleTracks(RumbleFilePlayer* self, u8* world) {
     {
-        u8* block = (u8*)HeapAlloc(0x78);
-        *(s32*)(block + 8) = 1;
-        *(u8**)block = gRumbleDataVtbl;
-        memset(block + 0x10, 0, 0x68);
+        auto* block = (RumbleBlock*)HeapAlloc(sizeof(RumbleBlock));
+        block->mRefCount = 1;
+        block->mVtable = gRumbleDataVtbl;
+        memset(block->mData, 0, sizeof(block->mData));
         self->mData.MoveFrom(
-            TSharedPtr<RumbleData>((RumbleData*)(block + 0x10), (RefCounted*)block,
+            TSharedPtr<RumbleData>((RumbleData*)block->mData, (RefCounted*)block,
                                    TSharedPtr<RumbleData>::AdoptTag{}));
     }
     // the assets
@@ -287,7 +292,7 @@ void RebuildRumbleTracks(RumbleFilePlayer* self, u8* world) {
             } else if (e->mB32A) {
                 HeapArray<CurveTrack<9>>& g = dd->mTracks3;
                 if (g.mCount >= g.mCapacity)
-                    GrowTracks3(&g, NewCap(g.mCapacity));
+                    GrowTracks3(&g, DoubledCapacity(g.mCapacity));
                 index = g.mCount;
                 g.mCount = index + 1;
                 CurveTrack<9>* r = &g.mData[(s32)index];
@@ -336,7 +341,7 @@ void RebuildRumbleTracks(RumbleFilePlayer* self, u8* world) {
                 RumbleData* d2 = self->mData.mPtr;
                 HeapArray<CurveTrack<7>>& f = d2->mTracks2;
                 if (f.mCount >= f.mCapacity)
-                    GrowTracks2(&f, NewCap(f.mCapacity));
+                    GrowTracks2(&f, DoubledCapacity(f.mCapacity));
                 index = f.mCount;
                 f.mCount = index + 1;
                 CurveTrack<7>* r = &f.mData[(s32)index];
@@ -380,7 +385,7 @@ void RebuildRumbleTracks(RumbleFilePlayer* self, u8* world) {
                 u64* data = r.mData;
                 s64 i = at - data;
                 if (cnt + 1 > r.mCapacity) {
-                    s64 cap = NewCap(r.mCapacity);
+                    s64 cap = DoubledCapacity(r.mCapacity);
                     while (cap < cnt + 1)
                         cap *= 2;
                     u64* p = cap * 8 ? (u64*)HeapAllocArray(cap * 8) : nullptr;
@@ -413,7 +418,7 @@ void RebuildRumbleTracks(RumbleFilePlayer* self, u8* world) {
             }
             HeapArray<void*>& o = self->mAssets;
             if (o.mCount >= o.mCapacity)
-                GrowAssets(&o, NewCap(o.mCapacity));
+                GrowAssets(&o, DoubledCapacity(o.mCapacity));
             s32 oc = o.mCount;
             o.mCount = oc + 1;
             o.mData[oc] = asset;

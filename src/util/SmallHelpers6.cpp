@@ -1,6 +1,7 @@
 // Small helpers, batch 6. Names are guesses.
 #include "game/EntityWorld.h"
 #include "math/MatrixMath.h"
+#include "math/Placement.h"
 #include "math/Types.h"
 #include "nn/os.h"
 #include "util/HandleListParts.h"
@@ -54,15 +55,12 @@ Vec3 GetPos(PositionByMode* self, Target* target, void* a, void* b, f32 t)
 }
 
 // ---- the position of the object a handle names, if it is still alive and of the right kind
-struct Floats3f {
-    f32 f0, f1, f2;
-};
 struct Obj1291450;
-Floats3f Init(Obj1291450* self, u8* point) __asm__("_Z11Init1291450P10Obj1291450Ph");  // 0x7101291450
+Vec3 Init(Obj1291450* self, const Vec3* point) __asm__("_Z11Init1291450P10Obj1291450Ph");  // 0x7101291450
 
 struct Shape {
     u8 unk00[0x38];
-    u8* mData;  // 0x38, position at +0x3C
+    const Placement* mPlace;  // 0x38
 };
 struct Settings {
     u8 unk00[0x19];
@@ -75,24 +73,24 @@ struct HandlePosition {
     u32 mHandle;          // 0x80
 };
 
-Floats3f GetPos(HandlePosition* self, EntityWorld* world) __asm__("Fn_7101291054");
+Vec3 GetPos(HandlePosition* self, EntityWorld* world) __asm__("Fn_7101291054");
 
 // 0x7101291054
-Floats3f GetPos(HandlePosition* self, EntityWorld* world) {
+Vec3 GetPos(HandlePosition* self, EntityWorld* world) {
     u32 handle = self->mHandle;
     if (handle != kNullHandle) {
         EntityBase* e = world->mEntries[SlotOf(handle)].mEntity;
         if (e && e->mHandle == handle && IsAlive(e)) {
             Shape* shape = (Shape*)e->mParams;
             if (!shape)
-                return Floats3f{0.0f, 0.0f, 0.0f};
-            u8* data = shape->mData;
+                return Vec3{0.0f, 0.0f, 0.0f};
+            const Placement* place = shape->mPlace;
             if (!self->mSettings->mTransform)
-                return *(Floats3f*)(data + 0x3C);  // warm 100
-            return Init((Obj1291450*)world, data + 0x3C);
+                return place->mPos;  // warm 100
+            return Init((Obj1291450*)world, &place->mPos);
         }
     }
-    return Floats3f{0.0f, 0.0f, 0.0f};
+    return Vec3{0.0f, 0.0f, 0.0f};
 }
 
 // ---- a copy of the stats as they were, then capture new ones (like Fn_7100E7D840)

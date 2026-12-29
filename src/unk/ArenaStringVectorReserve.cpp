@@ -14,32 +14,28 @@ struct StringArena {
 
 void ReserveArenaStrings(ArenaVector<String>* vec, u64 count);  // 0x71004D1B7C
 
+// from the vector's own arena when that has room and is not in use yet, else from the heap
+[[gnu::always_inline, gnu::nodebug]] static inline String* AllocStrings(ArenaVector<String>* vec, u64 size) {
+    if (!vec->mArenaData) {
+        auto* arena = (StringArena*)vec->mArena;
+        if (arena && arena->capacity - arena->used >= size) {
+            u8* cur = arena->base + arena->used;
+            u8* p = (u8*)(((uintptr_t)cur + 7) & ~(uintptr_t)7);
+            arena->used = (uintptr_t)(p + size) + (arena->used - (uintptr_t)cur);
+            vec->mArenaData = p;
+            return (String*)p;
+        }
+    }
+    return size ? (String*)HeapAllocArray(size) : nullptr;
+}
+
 // m: the original keeps the new and the old buffer in x21/x22 throughout; arena block placement
 // 0x71004D1B7C
 void ReserveArenaStrings(ArenaVector<String>* vec, u64 count) {  // hot
-    if ((u64)(s64)vec->mCapacity >= count)
+    if ((u64)vec->mCapacity >= count)
         return;
     u64 size = count * sizeof(String);
-    String* data;
-    StringArena* arena;
-    if (!vec->mArenaData) {
-        arena = (StringArena*)vec->mArena;
-        if (arena) {
-            if (arena->capacity - arena->used >= size) {  // cold
-            u8* cur = arena->base + arena->used;  // cold
-            u8* p = (u8*)(((uintptr_t)cur + 7) & ~(uintptr_t)7);  // cold
-            arena->used = (uintptr_t)(p + size) + (arena->used - (uintptr_t)cur);  // cold
-            data = (String*)p;  // cold
-            vec->mArenaData = p;  // cold
-            goto allocated;  // cold
-            }
-        }
-    }
-    if (size)
-        data = (String*)HeapAllocArray(size);
-    else
-        data = nullptr;  // cold
-allocated:
+    String* data = AllocStrings(vec, size);
     String* old = vec->mData;
     if (vec->mCount != 0) {
         String* dst = data;  // cold

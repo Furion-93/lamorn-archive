@@ -373,7 +373,17 @@ Read this before changing anything under port/.
   only; a frame: code of all stages, then a control section 0x800 each, magic 34 12 76 98) and call ahead::Add, which translates and queues. TakeAhead
   (once per present) gives them to Link with gLinkingAhead; LinkJob::ahead keeps them behind all other jobs, AskedFor makes one normal when the game
   wants it. Not counted in gLinksDone (the title's percentage). End writes prepared_<list, driver, translator>.txt.
-  New list: runs with MP4_GPU=vulkan MP4_SHADER_LIST=<run>/list.txt MP4_SHADER_DUMP=<run>/dump, then tools/shaderlist.py <romfs> <run>... (20 s).
+  New list: runs with MP4_GPU=vulkan MP4_SHADER_LIST=<run>/list.txt MP4_SHADER_DUMP=<run>/dump, then tools/shaderlist.py <romfs> '<level>' <run>... ['<level>' <run>...] (20 s per level).
+  Lists: the first with every start; the others hold what the first lacks (not what the ones between hold: the order of the levels is the player's; Link
+  passes over what is there) and begin when mp4x_shaders_room (FreeGame.cpp, every frame) sees a room of the level or of one that leads there (BEFORE in
+  shaderlist.py), her own level first, with inPlay: two open jobs, one program per picture, no message. last_level.txt in the
+  shader cache: at the next start they come right after the first list. A program sets its shaders when its room loads, so a run that only visits
+  each room for some seconds (BossRush.cpp GoTo) finds nearly all.
+  The runs of 2026-12-29: 241 rooms and the 35 scenes sv_5000_* of Sol Valley one by one, 4 s each, no crash. The scenes hold the desert's encounters: gullbats called
+  one by one brought 12 programs more, walking through the open desert 166. Riders come only when she rides, so theirs are from the scenes. Varmis in the boss
+  rush (MP4X_BOSSRUSH=varmis) starts on the bike; his first blow throws her off after 5 s, as it should.
+  inputs.txt in the shader cache keeps gInputsOf (vertex inputs per program and per vertex shader) for the next start: Prewarm must link the variant the list
+  made, else the driver compiles both (Volt Forge: 113 instead of 190 programs left, 343 without the list).
   Found 2026-12-29: 1324 programs of one way into the first level, all but 3 known from two other ways; a depth-only pixel shader of 0x90 bytes is in no
   file, its programs are left to the game. All programs in the materials are some 48000, so without a list it does not work.
   Link thread (Linker.inc; needs parallel compile and shared programs; with Vulkan without a limit and a wait, src/vk has no driver lock): links, loads from the binary cache and asks for
@@ -1013,7 +1023,9 @@ Read this before changing anything under port/.
   "After the Finale" (AfterFinish, launcher/AfterFinish.cpp): Init8F7564 (state -> entry) has a cold branch for MapDirectory::mGameFinished (state+0x81C20, byte +8) that writes a new
   game with only inventory, logbook, time and header; the live state still holds the whole room table at that time. The launcher clears the flag for the write and marks the table instead
   (bits 25 and 26 of the variable 613d53e0 that also holds the mark of "After the Story"). Stage ea1dd95f in the jungle: from 11 on Duke offers the tower, 12 is the end; Fn_71001028E0 tells
-  Base Camp 10 and every other room 12. Fn_7100C43F7C says what a menu row holds (1 finished), the row names itself in Fn_710092CE9C.
+  every room but Base Camp 12. The camp's units and people go by the table itself, so OfferAgain (StoryStart.cpp) keeps 12 there while there is an empty slot, else 10 (no offer).
+  The finale once more: mp4x_story_loaded empties the variables of the finale's rooms (kFinale; no items lie there) and sets the three steps in zone_chronoTower to 0. When the change to the
+  passage fg_3040_ct_3010 begins (Fn_71009B9730), the finished bits go: a game from before the finale again, whose first save in the tower makes AfterFinish.cpp copy the slot. Fn_7100C43F7C says what a menu row holds (1 finished), the row names itself in Fn_710092CE9C.
 - Boss rush (settings::BossRush, MP4_BOSSRUSH; launcher/BossRush.cpp, called from FreeGame.cpp's wrap of UpdateSaveRequests): a new game starts as in After the Story (settings::StoryStarts), without a
   randomizer round. Each row of the slot page has the room a new game begins in (data +0x38), the save station (Build.cpp); when the page opens, mp4x_bossrush_start puts the first boss's there, whose `before` is put into the table right after the story (mp4x_bossrush_loaded). Begin, in the first frame in a room, gives her everything and keeps the save of the run's start.
   Not with Aberax first (`later`): when the game begins in his room, the film of his death (C3918) plays over the fight, whatever is loaded after that. There it is the station, behind a black picture (gl::HidePicture), and OnTheWay goes on to him when the scene of her arrival has run: straight on from the loading screen is too early, the film plays then too. The runs of the test script have to be looked at past the first five seconds of the fight: the film looks like a scene before it.
@@ -1040,7 +1052,10 @@ Read this before changing anything under port/.
   From the player's own game (settings::RushCamp; launcher/RushCamp.inc, src/pcmenu/CampDrone.cpp): the room of Base Camp is rebuilt with a copy of a guardian of ct_1030 (E4708 and its actor only: the rest of that scene hides it) and of the camp's own "Interagieren" place (root 4208; its component 0xCEA32A41 is for the
   player; 0x931B692F, "Sprechen", is for the people of the camp, one of them walks to a copy). The launcher wakes the place (relay kArms) and sees that it was used when it falls asleep (kAsks). Depart keeps the save in memory and her place, makes the story table anew (mp4x_story_anew), saves that in memory and puts the table
   back at once (mp4x_story_anew_over): the camp runs on for a few frames and looks for its rooms in it. Return puts the kept save back. gVisits: every RequestSave gets flag 4 meanwhile, so no game in save.bin changes. It has to end with
-  the title screen, or what is played next is not saved: no frame of ours runs there (no player), so StoryStart.cpp tells it when the table gets the title's room or a save is read from the file (mp4x_bossrush_left). The run cannot have the finale: the last save that leads to the camp is from before it.
+  the title screen, or what is played next is not saved: no frame of ours runs there (no player), so StoryStart.cpp tells it when the table gets the title's room or a save is read from the file (mp4x_bossrush_left). The finale is in it only in a finished game that goes on (mp4x_story_ended): FreshTower has put b93fc29a back to 0 there, so the variable cannot tell. Aberax has no variable (known by the room behind him, d3e7d911, which FillStory does not enter): the finished game tells for him too.
+  Sylux EX (kEx, the last of kBosses, only by name; launcher/SyluxEx.inc; work in progress): ct_2030_subspace alone, begun by relay 956457f9 as "Skip Subspace Tunnel" does. A second drone offers it (kDroneEx*, own GUIDs with 8 instead of 7). Pace: float +0x7B8 of the model at figure + 0x2E8, which the
+  scripts multiply; the delays of the scripts count the time of the animation, so blows and pauses both get shorter. Harder patterns: Fn_710060B754 (HealthPhases_GetPhase) is wrapped and tells a script the next phase, except for the first ask after a change (the script that switches the pattern on). His health: +0x18 phase, +0x20 the most
+  of the whole finale (3500), +0x24 what is left (1900): the bar shows the one by the other, so EX sets the most to what is left. Aura: port::nvn::DrawAura (AuraPass.inc) finds him by the depth around his place.
   How a boss comes and dies cannot be shown without the scene: tried out of her eyes and dropped. A scene has its actors, its light and its mist in place for the shot of the moment only, so from any other place the arena is empty or black.
 - The film before the title screen: the game has a listener for a button (C9249) that ends it, but starts it only when a save exists (condition C8051). SkipIntro in Build.cpp takes the condition away.
 - The game's own options (settings::OfGame: control type, sticks, motion; page "GameControls" below "Controls"): the game keeps them, not pc_settings.ini. PcMenu.cpp reads them when a row asks for its value (ReadOption) and
@@ -1196,6 +1211,9 @@ Read this before changing anything under port/.
   (crash while a level loads, 2026-12-24). equiv.py stubs such calls and cannot see it. Found with a watchpoint in gdb.
 - Objects and converted copies of sources that are gone are left out / removed (x86_src.py mirror, x86link.py objects);
   until 2026-12-24 they were linked on and could win over the code that replaced them (244 in a build kept over many merges).
+- x86link.py does not compile src/. It stops when sources or headers are newer than the last full `x86check.py --obj`
+  (build/x86obj/<target>/checked.txt, old_objects): objects from before a table was renamed left it empty in the program, and a
+  save crashed right after loading (kCallbackNodeVtable5DC6CC, 2026-12-29). --relink does not look.
 - config/x86_addresses.txt: original addresses of vtables and globals that src/ uses by name without defining
   them or giving an address (otherwise fallback.s fills them with zeros). After a link, names left in
   build/x86link/fallback.txt belong there; `tools/x86link.py --vtables <build/obj of the AArch64 build>`

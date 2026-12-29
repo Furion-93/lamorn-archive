@@ -6,6 +6,7 @@
 // 0x7100052684): REAL-EQUAL 100 %/100 %; --mutate 24: 12 different, 5 inconclusive, 7 not caught (state block
 // fields ApplyStates ignores with dirty 0x400, the layer pointer only the stubbed part drawer reads).
 #include "render/DrawCall.h"
+#include "util/Bits.h"
 
 struct ModelPart {
     enum Properties : u32 { kUnk1 = 1 << 0 };
@@ -16,7 +17,7 @@ struct ModelPart {
 
 struct ModelData {
     [[gnu::always_inline]] bool IsMirrored(u32 part) const { return (mMirrored[part >> 3] >> (part & 7)) & 1; }
-    [[gnu::always_inline]] bool HasPass(u32 part) const { return (mWithPass[part >> 5] >> (part & 31)) & 1; }
+    [[gnu::always_inline]] bool HasPass(u32 part) const { return TestBit(mWithPass, part); }
 
     u8 _00[8];
     ModelPart* mParts;     // 0x08

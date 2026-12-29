@@ -5,7 +5,7 @@
 
 // 0x7100855184
 void ResourceTypeArray::Reserve(u64 count) {
-    if ((u64)(s64)mCapacity >= count)
+    if ((u64)mCapacity >= count)
         return;
     u64 size = count * sizeof(ResourceType);
     ResourceType* data = size ? (ResourceType*)AllocArray(size)

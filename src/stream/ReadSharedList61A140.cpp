@@ -9,6 +9,7 @@
 // and a `count 1` growth did not change the register choice.
 #include "shapes/ReadSharedPtrList.h"
 #include "util/Atomic.h"
+#include "util/DoubledCapacity.h"
 
 struct ArenaSharedArray;
 
@@ -30,7 +31,7 @@ void ReadSharedList(ResetVec* v, CInputStream& in, void* ctx) {  // hot 2
         RefCounted* owner = found.mOwner;  // count 10000
         owner->AddRef();  // count 10000
         if (v->mCount >= v->mCapacity)  // count 10000
-            ReserveArenaShared((ArenaSharedArray*)v, v->mCapacity == 0 ? 4 : v->mCapacity * 2);  // cold
+            ReserveArenaShared((ArenaSharedArray*)v, DoubledCapacity(v->mCapacity));  // cold
         TSharedPtr<SharedObject>* slot = &((TSharedPtr<SharedObject>*)v->mData)[v->mCount++];  // count 10000
         slot->mPtr = ptr;  // count 10000
         slot->mOwner = owner;  // count 10000

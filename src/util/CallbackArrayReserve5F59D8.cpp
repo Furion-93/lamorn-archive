@@ -53,7 +53,7 @@ struct CallbackArray {
 // 0x7100971BD0
 void CallbackArray::GrowByOne() {  // hot
     u64 need = (s64)mCount + 1;
-    if (need <= (u64)(s64)mCapacity)
+    if (need <= (u64)mCapacity)
         return;
     u32 doubled = Opaque((u32)(mCapacity * 2));
     u64 next = (s64)(s32)(doubled > 1 ? doubled : 1);

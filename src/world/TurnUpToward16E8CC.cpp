@@ -53,10 +53,10 @@ void TurnUpToward(EntityWorld* world, Turner* self, const Vec3* dir, const f32* 
 namespace {
 
 inline f32 MaxDot() {
-    return __builtin_bit_cast(f32, 0x3F7FC1A1u);  // 0.999048, cos 2.5 degrees
+    return 0.9990483f;  // cos 2.5 degrees
 }
 inline f32 MinDot() {
-    return __builtin_bit_cast(f32, 0xBF7FCAB4u);  // -0.999187
+    return -0.99918675f;
 }
 
 // what `static const f32 v = init();` compiles to, with the variable and guard at known addresses

@@ -18,7 +18,7 @@ void ReserveOwnedRefs(HeapArray<OwnedRefs>* vec, u64 cap)
 // 0x7100447FEC
 [[gnu::cold]] void ReserveOwnedRefs(HeapArray<OwnedRefs>* vec, u64 cap) {  // hot 10000
     typedef OwnedRefs T;
-    if (cap <= (u64)(s64)vec->mCapacity)
+    if (cap <= (u64)vec->mCapacity)
         return;  // hot
     u64 bytes = cap * sizeof(T);
     T* data = bytes ? (T*)AllocArray(bytes) : nullptr;  // hot

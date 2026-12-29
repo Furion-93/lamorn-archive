@@ -1,6 +1,7 @@
 // build-flags: -falign-loops=16
 // Small functions with several callers from the next.py list. Names are guesses.
 #include "game/ParamDefault.h"
+#include "math/Box.h"
 #include "math/Types.h"
 #include "math/Vec3d.h"
 #include "ui/Component.h"
@@ -13,22 +14,18 @@ Vec3d Add(const Vec3d* a, const Vec3d* b) {
     return {a->x + b->x, a->y + b->y, a->z + b->z};
 }
 
-struct Box {
-    Vec3 min, max;
-};
-
 Vec3 TopCenter(const Box* b) __asm__("_Z15TopCenterD5B894PK10Box_D5B894");     // 0x7100D5B894
 Vec3 BottomCenter(const Box* b) __asm__("_Z18BottomCenterD5B8B8PK10Box_D5B894");  // 0x7100D5B8B8
 
 // 0x7100D5B894: the center of the top face
 Vec3 TopCenter(const Box* b) {
-    return {(b->min.x + b->max.x) * 0.5f, b->max.y, (b->min.z + b->max.z) * 0.5f};
+    return {(b->mMin.x + b->mMax.x) * 0.5f, b->mMax.y, (b->mMin.z + b->mMax.z) * 0.5f};
 }
 
 // m: s3/s4 swapped
 // 0x7100D5B8B8: the center of the bottom face
 Vec3 BottomCenter(const Box* b) {
-    f32 nz = b->min.z, xx = b->max.x, xz = b->max.z, nx = b->min.x, ny = b->min.y;
+    f32 nz = b->mMin.z, xx = b->mMax.x, xz = b->mMax.z, nx = b->mMin.x, ny = b->mMin.y;
     return {(nx + xx) * 0.5f, ny, (nz + xz) * 0.5f};
 }
 

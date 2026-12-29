@@ -23,14 +23,14 @@ struct Ring {
 
 bool AnyActiveUntil(const Ring* ring, f32 time) __asm__("_Z20AnyActiveUntil4CB2B8PK10Ring4CB2B8f");  // 0x71004CB2B8
 
-// M: the original tests count and head with one ccmp and returns through a shared result register.
 // 0x71004CB2B8
-bool AnyActiveUntil(const Ring* ring, f32 time) {
+[[gnu::cold]] bool AnyActiveUntil(const Ring* ring, f32 time) {  // hot 100000
     bool r = false;
-    if (ring->mCount != 0 && ring->mHead) {
-        const RingEntry* e = ring->mHead;
-        while (e->mTime <= time) {
-            if (e->mWeightB > 0.0f || e->mWeightA > 0.0f) {
+    const RingEntry* e = ring->mHead;
+    if (!(ring->mCount != 0 && ring->mHead)) {} else {
+        asm volatile("" : "+r"(e));  // count 30000
+        while (time >= e->mTime) {
+            if (!(e->mWeightB > 0.0f || e->mWeightA > 0.0f)) {} else {  // count 1000000
                 r = true;
                 break;
             }

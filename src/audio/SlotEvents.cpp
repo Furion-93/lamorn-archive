@@ -2,6 +2,7 @@
 // 64 events, moved to the heap past that) and the timed event queue. Names are guesses.
 #include "audio/SlotVoice.h"
 #include "memory/Alloc.h"
+#include "util/DoubledCapacity.h"
 #include "util/HeapArray.h"
 #include "util/TaggedAlloc.h"
 #include "util/Heap.h"
@@ -11,7 +12,7 @@ struct PendingHeap : HeapArray<SlotEvent> {};
 
 // 0x7100DD4DE4
 [[gnu::noinline]] void ReservePendingHeap(PendingHeap* heap, s64 capacity) {
-    if ((u64)(s64)heap->mCapacity >= (u64)capacity)
+    if ((u64)heap->mCapacity >= (u64)capacity)
         return;
     u64 bytes = capacity * sizeof(SlotEvent);
     SlotEvent* data = bytes ? (SlotEvent*)AllocTagged(bytes, 0x12, 1, 8, "NA(0)", "uint8")
@@ -30,7 +31,7 @@ struct PendingHeap : HeapArray<SlotEvent> {};
     s32 count = heap->mCount;
     if (count >= heap->mCapacity) {
         s32 capacity = heap->mCapacity;
-        ReservePendingHeap(heap, capacity == 0 ? 4 : capacity * 2);
+        ReservePendingHeap(heap, DoubledCapacity(capacity));
         count = heap->mCount;
     }
     SlotEvent* data = heap->mData;
@@ -44,7 +45,7 @@ void PushPendingHeap(void* heap, const SlotEvent* event) {
     s32 count = h->mCount;
     if (count >= h->mCapacity) {
         s32 capacity = h->mCapacity;
-        ReservePendingHeap(h, capacity == 0 ? 4 : capacity * 2);
+        ReservePendingHeap(h, DoubledCapacity(capacity));
         count = h->mCount;
     }
     SlotEvent* data = h->mData;
@@ -78,7 +79,7 @@ void ReservePending(PendingEvents* events, s64 capacity) {
 
 // the queue's slot of a position counted from the physical start (at most one wrap)
 static inline u64 WrapIndex(const SlotEventQueue* q, u64 at) {
-    return at - (at >= (u64)(s64)q->mCapacity ? q->mCapacity : 0);
+    return at - (at >= (u64)q->mCapacity ? q->mCapacity : 0);
 }
 // the same for a position that can lie one before the start
 static inline s64 WrapIndexSigned(const SlotEventQueue* q, s64 at) {
@@ -90,12 +91,12 @@ static inline s64 WrapIndexSigned(const SlotEventQueue* q, s64 at) {
 static inline u64 DecrementIndex(const SlotEventQueue* q, u64 at) {
     u64 prev = at - 1;
     u64 wrapped;
-    return __builtin_add_overflow(prev, (u64)(s64)q->mCapacity, &wrapped) ? wrapped : prev;
+    return __builtin_add_overflow(prev, (u64)q->mCapacity, &wrapped) ? wrapped : prev;
 }
 
 // 0x71000BA948: new storage of the given size, the events copied to its start
 [[gnu::noinline]] void ReserveEventQueue(SlotEventQueue* queue, s64 capacity) {  // hot 10000
-    if ((u64)(s64)queue->mCapacity >= (u64)capacity)
+    if ((u64)queue->mCapacity >= (u64)capacity)
         return;
     u64 bytes = capacity * sizeof(SlotEvent);
     SlotEvent* data = bytes ? (SlotEvent*)AllocArray(bytes) : nullptr;
@@ -108,15 +109,15 @@ static inline u64 DecrementIndex(const SlotEventQueue* q, u64 at) {
     queue->mCapacity = capacity;
     queue->mData = data;
     queue->mHead = 0;
-    queue->mTail = count - ((u64)(s64)(s32)capacity <= (u64)count ? (s64)(s32)capacity : 0);
+    queue->mTail = count - ((u64)(s32)capacity <= (u64)count ? (s64)(s32)capacity : 0);
 }
 
 // 0x71000BAB38: insert an event at the index, moving the shorter side
 void InsertEvent(SlotEventQueue* queue, s64 index, const SlotEvent* event, s32 unk) {
     u64 needed = (s64)queue->mCount + 1;
-    if (needed >= (u64)(s64)queue->mCapacity) {
+    if (needed >= (u64)queue->mCapacity) {
         u64 want = needed > 4 ? needed : 4;  // cold
-        if (want > (u64)(s64)queue->mCapacity) {  // cold
+        if (want > (u64)queue->mCapacity) {  // cold
             s32 grow = queue->mCapacity * 2;  // cold
             u64 capacity = grow > 4 ? grow : 4;  // cold
             while (capacity < want)  // cold

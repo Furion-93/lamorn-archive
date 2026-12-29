@@ -11,6 +11,7 @@
 #include "math/MinMax.h"
 #include "math/Near.h"
 #include "math/VectorMath.h"
+#include "util/OptionalOf.h"
 
 extern "C" f64 floor(f64);
 
@@ -18,11 +19,6 @@ static constexpr f64 kStepsPerSecond = 15360.0;  // 60 * 256
 static constexpr f32 kNoWay = kFloatEpsilon;
 static constexpr f32 kMinRestOfWay = 0.01f;  // a shorter one gets no point
 static constexpr s32 kFramesAfterStop = 900;
-
-struct OptionalVec3 {
-    Vec3 mValue;
-    bool mHas;  // 0x0C
-};
 
 // what GraphContext::mSource points to
 struct EffectOwner {
@@ -33,7 +29,7 @@ struct EffectOwner {
 void AddPoint(Swoosh* self, GraphContext* ctx) __asm__("_Z10Init4DBA0CP9Obj4DBA0CPhmffffffff");
 void LinkPoints(SwooshPoint* a, SwooshPoint* b) __asm__("_Z10Init4DBFCCP9Obj4DBFCCPh");
 void UpdatePoint(Swoosh* self, SwooshPoint* point, s32 age, GraphContext* ctx,
-                 OptionalVec3* movement) __asm__("_Z10InitE08424P9ObjE08424PhmS1_S1_");
+                 OptionalOf<Vec3>* movement) __asm__("_Z10InitE08424P9ObjE08424PhmS1_S1_");
 // turns of the head by more than 30 degrees become smaller
 f32 DampTurn(Swoosh* self, Vec3* pos, f32 yaw, f32 pitch) __asm__("_Z9GetE0A5B8P9ObjE0A5B8Phff");
 
@@ -67,7 +63,6 @@ INLINE Vec3 Cross(const Vec3& u, const Vec3& v) {
     return {u.y * v.z - v.y * u.z, u.z * v.x - v.z * u.x, u.x * v.y - v.x * u.y};
 }
 
-INLINE bool EmitsByDistance(const Swoosh* self) { return self->mDesc->GetFlags() & SwooshDesc::kEmitsByDistance; }
 INLINE bool IsEmittingNow(const Swoosh* self) {
     return (self->mState & ParticleSystem::kEmits) && self->mFrame < self->mLife;
 }
@@ -300,7 +295,8 @@ INLINE void CountPoints(Swoosh* self, GraphContext* ctx, const DuePoints& due, f
 }
 
 // Removes the points that are too old and updates the others
-INLINE void AgePoints(Swoosh* self, GraphContext* ctx, const DuePoints& due, f32 lifeScale, OptionalVec3* movement) {
+INLINE void AgePoints(Swoosh* self, GraphContext* ctx, const DuePoints& due, f32 lifeScale,
+                      OptionalOf<Vec3>* movement) {
     if (self->mNumAlive < 1)
         return;
     movement->mHas = false;
@@ -379,7 +375,7 @@ INLINE void EmitPerFrame(Swoosh* self, GraphContext* ctx, const TurnedHead& turn
 }
 
 // The points that are due on the way, at equal distances
-INLINE void EmitWholePoints(Swoosh* self, GraphContext* ctx, const DuePoints& due, OptionalVec3* movement) {
+INLINE void EmitWholePoints(Swoosh* self, GraphContext* ctx, const DuePoints& due, OptionalOf<Vec3>* movement) {
     s32 count = due.mWhole;
     Vec3 way = *self->GetVec3(self->mDesc->mHeadMovement);
     Vec3 dir = {0.0f, 0.0f, 0.0f};
@@ -428,7 +424,7 @@ INLINE void EmitWholePoints(Swoosh* self, GraphContext* ctx, const DuePoints& du
 }
 
 INLINE void EmitByDistance(Swoosh* self, GraphContext* ctx, const TurnedHead& turned, const DuePoints& due,
-                           OptionalVec3* movement) {
+                           OptionalOf<Vec3>* movement) {
     SavedHead saved;
     if (turned.mHas) {
         saved = SaveHead(self);
@@ -451,7 +447,7 @@ INLINE void EmitByDistance(Swoosh* self, GraphContext* ctx, const TurnedHead& tu
 }
 
 INLINE void Emit(Swoosh* self, GraphContext* ctx, const TurnedHead& turned, const DuePoints& due,
-                 OptionalVec3* movement) {
+                 OptionalOf<Vec3>* movement) {
     if (self->mFrame >= self->mLife)
         self->mState &= ~ParticleSystem::kEmits;
     u32 state = self->mState;
@@ -531,7 +527,7 @@ INLINE f64 StepFrame(Swoosh* self, GraphContext* ctx, bool isFirst, f64 since, f
     DuePoints due = CountDuePoints(self, ctx, turned);
     if (self->mDesc->GetFlags() & SwooshDesc::kCountsPoints)
         CountPoints(self, ctx, due, lifeScale);
-    OptionalVec3 movement;  // of the effect, for the points
+    OptionalOf<Vec3> movement;  // of the effect, for the points
     AgePoints(self, ctx, due, lifeScale, &movement);
     Emit(self, ctx, turned, due, &movement);
     LinkNeighbours(self);

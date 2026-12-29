@@ -2,6 +2,7 @@
 // GameFlow: owns the game flow state and posts one message per input slot every fixed step.
 // All names are guesses.
 #include "main/GameSystem.h"
+#include "util/DoubledCapacity.h"
 
 extern IGameFlowState* gGameFlowState;  // 0x7101875EF0
 
@@ -188,7 +189,7 @@ int VibrationThreadMain(void* arg);             // 0x7100D348B0
 // 0x710096F098
 [[gnu::cold]] [[gnu::noinline]] void GameFlowMessages::PushBack(THandle<GameFlowMessage>&& message) {
     if (mCount >= mCapacity)
-        Reserve(mCapacity == 0 ? 4 : mCapacity * 2);  // cold
+        Reserve(DoubledCapacity(mCapacity));  // cold
     THandle<GameFlowMessage>* slot = &mData[mCount++];
     new (slot) THandle<GameFlowMessage>(static_cast<THandle<GameFlowMessage>&&>(message));
 }

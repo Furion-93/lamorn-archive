@@ -179,6 +179,11 @@ struct SignalHolderNode {
     u8 _00[8];
     SignalHolderNode* mNext;  // 0x08
     u8* mHolder;              // 0x10
+
+    template <u32 Offset>
+    [[gnu::always_inline, gnu::nodebug]] DeferredSignal* GetSignal() const {
+        return (DeferredSignal*)(mHolder + Offset);
+    }
 };
 
 struct SignalHolders {
@@ -196,7 +201,7 @@ template <u32 Offset>
         return;
     f32 v = ((EntityWorld*)ctx)->mClock->mScale * dt;
     do {
-        InvokeSignal((DeferredSignal*)(n->mHolder + Offset), ctx, v);
+        InvokeSignal(n->GetSignal<Offset>(), ctx, v);
         n = n->mNext;
     } while (n != end);
 }

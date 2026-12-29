@@ -49,7 +49,7 @@ void Forwarder::Forward(u64 key, u32 arg, s32 mode) {  // hot
         if (n >= 1) {
             data = (u64*)HeapAllocArray((u64)(u32)n * 8);  // warm 100
             u64* src = found.mIds;  // warm 100
-            u64 bytes = (u64)(s64)n * 8;  // warm 100
+            u64 bytes = (u64)n * 8;  // warm 100
             for (u64 off = 0; off != bytes; off += 8)  // count 3000
                 *AtOffset<u64>(data, off) = *AtOffset<u64>(src, off);  // count 3000
         } else {

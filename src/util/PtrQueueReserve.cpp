@@ -12,7 +12,7 @@ struct PtrQueue {
     s32 mCapacity;   // 0x18
     s32 mCount;      // 0x1C
 
-    u64 Wrap(u64 i) const { return i - (i < (u64)(s64)mCapacity ? 0 : (s64)mCapacity); }
+    u64 Wrap(u64 i) const { return i - (i < (u64)mCapacity ? 0 : (s64)mCapacity); }
     void Reserve(u64 capacity) __asm__("_ZN15PtrQueue100A9907ReserveEm");  // 0x710100A990
 };
 
@@ -46,7 +46,7 @@ struct Queue2 {
     s32 mCapacity;       // 0x18
     s32 mCount;          // 0x1C
 
-    u64 Wrap(u64 i) const { return i - (i < (u64)(s64)mCapacity ? 0 : (s64)mCapacity); }
+    u64 Wrap(u64 i) const { return i - (i < (u64)mCapacity ? 0 : (s64)mCapacity); }
     void Reserve(u64 capacity) __asm__("_ZN13Queue20FE12347ReserveEm");  // 0x7100FE1234
 };
 
@@ -80,7 +80,7 @@ struct Queue36 {
     s32 mCapacity;       // 0x18
     s32 mCount;          // 0x1C
 
-    u64 Wrap(u64 i) const { return i - (i < (u64)(s64)mCapacity ? 0 : (s64)mCapacity); }
+    u64 Wrap(u64 i) const { return i - (i < (u64)mCapacity ? 0 : (s64)mCapacity); }
     void Reserve(u64 capacity) __asm__("_ZN13Queue36FF50247ReserveEm");  // 0x7100FF5024
 };
 

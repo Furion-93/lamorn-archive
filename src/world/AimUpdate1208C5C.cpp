@@ -319,7 +319,7 @@ template <class R, class... A>
 [[gnu::always_inline]] inline void AimWithPointer(FreeAim* self, EntityWorld* world) {
     UpdateMask(self, world);
     AimEntity* entity = self->mEntity;
-    OptAimVec2 aim;
+    OptionalOf<Vec2> aim;
     aim.mHas = false;
     Vec2 a = {0.0f, 0.0f};
     if (EntityBase* e = FindTypedEntity(world, GetComponent(entity, kTypePointer), kTypePointer)) {
@@ -402,7 +402,7 @@ template <class R, class... A>
     if (!(IsFreeAimAllowed(self, world) & 1)) {
         AimOverride& d = self->mOverride;
         if (d.IsSet()) {
-            OptAimVec3 out;
+            OptionalOf<Vec3> out;
             out.mHas = false;
             u32 id = kNone;
             (d.mObj->*d.mFn)(world, &out, &id);
@@ -419,7 +419,7 @@ template <class R, class... A>
 // The usual step before TrackCursor: the shot goes to the cursor, while the lock-on button is held to the locked
 // target.
 [[gnu::always_inline]] inline void AimAtCursor(FreeAim* self, EntityWorld* world, Vec2* aim, f32 dt) {
-    OptAimVec2 none;
+    OptionalOf<Vec2> none;
     none.mHas = false;
     ScoreTargets(self, world, aim, &none, &self->mMask, &self->mTargets, &self->mTargetDirections);
     if (LockOn* e = Find<LockOn>(self, world)) {
@@ -553,7 +553,7 @@ template <class R, class... A>
         lockOn ? (TargetPoints*)FindAliveOfClass(world, lockOn->mTargetPoints, kTypeTargetPoints) : nullptr;
     if (!points)
         return;
-    if (!(LoadAcquire(gFilterGuard) & 1)) {
+    if (!IsInitialized(gFilterGuard)) {
         if (__cxa_guard_acquire((u64*)gFilterGuard)) {                    // cold
             RegisterExitHandler(DestroyFilter, gFilter, gProgramHandle);  // cold
             __cxa_guard_release((u64*)gFilterGuard);                      // cold
@@ -570,7 +570,7 @@ template <class R, class... A>
         Vec3 ray = Subtract(end, start);
         LinkQuery q;
         q.mObjects = world->mObjectTable;
-        q.mList = (LinkList*)(points->mLinkOwner + 0x40);
+        q.mList = LinksOf(points->mLinkOwner);
         q.mSelf = points;
         q.mObjects2 = world->mObjectTable;
         q.mKind = gTargetPointLink;
@@ -679,7 +679,7 @@ template <class R, class... A>
     }
     MoveShownCursor(self, s);
     self->mAimPoint = CastFromCursor(self, world, &self->mShownCursor, kNone);
-    OptAimVec2 none;
+    OptionalOf<Vec2> none;
     none.mHas = false;
     ScoreTargets(self, world, aim, &none, &self->mMask, &self->mTargets, &self->mTargetDirections);
     if (LockOn* e = Find<LockOn>(self, world)) {
@@ -765,12 +765,12 @@ template <class R, class... A>
 }
 
 // The cursor moves with the locked target's surface.
-[[gnu::always_inline]] inline void FollowSurface(FreeAim* self, EntityWorld* world, u32 lockedTarget, OptAimVec3& prev,
-                                                 f32 dt) {
+[[gnu::always_inline]] inline void FollowSurface(FreeAim* self, EntityWorld* world, u32 lockedTarget,
+                                                 OptionalOf<Vec3>& prev, f32 dt) {
     self->mPush = {0.0f, 0.0f};
     bool reset = true;
     if (lockedTarget != kNone && self->mHit.mHas) {
-        OptAimVec3 tmp = self->mHit;
+        OptionalOf<Vec3> tmp = self->mHit;
         Vec3 a = ToScreen(world, &tmp.mValue);
         Vec3 b = prev.mHas ? ToScreen(world, &prev.mValue) : a;
         f32 inv = 1.0f / dt;
@@ -895,8 +895,8 @@ template <class R, class... A>
 
 // Free aim: the stick, the gyro and the target's surface move the cursor.
 [[gnu::always_inline]] inline void TrackCursor(FreeAim* self, EntityWorld* world, Vec2* aim, f32 dt) {
-    OptAimVec3& prev = self->mLastHit;
-    OptAimVec3& hit = self->mHit;
+    OptionalOf<Vec3>& prev = self->mLastHit;
+    OptionalOf<Vec3>& hit = self->mHit;
     if (hit.mHas) {
         prev.mValue = hit.mValue;
         if (!prev.mHas)
@@ -1031,7 +1031,7 @@ void UpdateFreeAim(FreeAim* self, EntityWorld* world, f32 dt) {
 
     if (self->mPullTime > 0.0f)
         PullCursor(self, world, dt);
-    OptAimVec3& pointPos = self->mTargetPointPos;
+    OptionalOf<Vec3>& pointPos = self->mTargetPointPos;
     if (Targetable* t = (Targetable*)FindAliveOfClass(world, self->mTarget, kTypeTargetable)) {
         pointPos.mValue = GetTargetPoint(t, world, self->mTargetPoint);
         if (!pointPos.mHas)

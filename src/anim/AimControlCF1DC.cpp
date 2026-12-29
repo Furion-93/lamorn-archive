@@ -16,6 +16,7 @@
 #include "math/Near.h"
 #include "ui/CharacterRenderer.h"
 #include "util/FastMath.h"
+#include "util/OptionalOf.h"
 #include "util/SharedHandle.h"
 #include "game/EntityWorld.h"
 #include "util/VirtualSlots.h"
@@ -32,11 +33,6 @@ struct ArmPlace {
     f32 m[12];  // three rows
 };
 extern const ArmPlace kIdentity __asm__("g_71013C0168");
-
-struct OptDistance {
-    f32 mValue;
-    bool mHas;
-};
 
 struct WeakView {
     void* mControl;
@@ -184,9 +180,10 @@ bool TryFallback(ArmPullBack* self, ArmWorld* world, ArmSkeleton* skeleton) __as
 void* GetSurfaceFilter(CharacterPhysics* character, ArmWorld* world) __asm__("Fn_71001CFF70");
 void* GetBodyFilter(CharacterPhysics* character, ArmWorld* world) __asm__("Fn_71001D0024");
 ArmPlace GetJointToWorld(const AnimatedCharacter* character, u32 joint) __asm__("_Z15NodeMatrixA7714PKhj");
-OptDistance Cast(CastSetup* setup, const ArmPlace* from, const ArmPlace* to) __asm__("_Z10Init1D0AA0P9Obj1D0AA0PhS1_");
+OptionalOf<f32> Cast(CastSetup* setup, const ArmPlace* from, const ArmPlace* to)
+    __asm__("_Z10Init1D0AA0P9Obj1D0AA0PhS1_");
 void ReportDistance(ArmPullBack* self, ArmWorld* world,
-                    OptDistance* distance) __asm__("_Z13Fn_71001D0374P9Obj1D0374PhS1_");
+                    OptionalOf<f32>* distance) __asm__("_Z13Fn_71001D0374P9Obj1D0374PhS1_");
 void PullBack(ArmPullBack* self, ArmSkeleton* skeleton, f32 distance) __asm__("Fn_71001D00D8");
 
 bool UpdateArmPullBack(ArmPullBack* self, ArmSkeleton* skeleton) __asm__("Fn_71001CF1DC");
@@ -277,13 +274,13 @@ bool UpdateArmPullBack(ArmPullBack* self, ArmSkeleton* skeleton) __asm__("Fn_710
     return __builtin_fabsf(0.0f - AngleBetween(from, last)) < limit;
 }
 
-[[gnu::always_inline]] static inline OptDistance CastArm(ArmPullBack* self, CastSetup* setup, const ArmPlace& from,
+[[gnu::always_inline]] static inline OptionalOf<f32> CastArm(ArmPullBack* self, CastSetup* setup, const ArmPlace& from,
                                                          const ArmPlace& to) {
     if (IsNearLast(self, from)) {
         ArmPlace lastFrom = self->mLastFrom;
         ArmPlace lastTo = self->mLastTo;
-        OptDistance now = Cast(setup, &from, &to);
-        OptDistance last = Cast(setup, &lastFrom, &lastTo);
+        OptionalOf<f32> now = Cast(setup, &from, &to);
+        OptionalOf<f32> last = Cast(setup, &lastFrom, &lastTo);
         if (now.mHas && !(last.mHas && last.mValue > now.mValue))
             return last;
         self->mLastFrom = from;
@@ -342,7 +339,7 @@ bool UpdateArmPullBack(ArmPullBack* self, ArmSkeleton* skeleton) {
 
     ArmEntity* entity = self->mEntity;
     AnimatedCharacter* character = skeleton->mCharacter;
-    OptDistance distance;
+    OptionalOf<f32> distance;
     distance.mHas = false;
     bool hasHit = false;
     if (EntityBase* object = objects->Find(*FindComponent(entity, kTypeCharacterPhysics), kTypeCharacterPhysics)) {

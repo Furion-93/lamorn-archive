@@ -31,7 +31,7 @@ struct RecordVector {
 // 0x7100743944
 void RecordVector::Insert(Record743944* pos, const Record743944* value) {
     u64 need = (s64)mCount + 1;
-    if (need <= (u64)(s64)mCapacity) {
+    if (need <= (u64)mCapacity) {
         s64 at = pos - mData;
         Record743944* data = mData;
         for (s64 i = mCount + ~at; i >= 0; i--)
@@ -50,7 +50,7 @@ void RecordVector::Insert(Record743944* pos, const Record743944* value) {
                 data[out] = mData[out];
         }
         data[out] = *value;
-        for (u64 i = at; i < (u64)(s64)mCount; i++)
+        for (u64 i = at; i < (u64)mCount; i++)
             data[++out] = mData[i];
         Release(mData);
         mData = data;

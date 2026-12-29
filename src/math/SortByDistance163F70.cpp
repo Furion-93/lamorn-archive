@@ -3,15 +3,12 @@
 // predicate inlined, longer ones are split around the median of first, middle and last (Hoare
 // partition); the left part recursively, the right part in the loop. As QuickSortRec1261A80.cpp.
 // Names are guesses.
+#include "math/CloserPred.h"
 #include "math/Types.h"
 
 struct Placed {
     u8 unk00[0x48];
     f32 mtx[3][4];  // 0x48, translation in column 3
-};
-
-struct CloserPred {
-    const Vec3* center;
 };
 
 bool CloserPred1All(const CloserPred* pred, const Placed* a, const Placed* b)

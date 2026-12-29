@@ -6,6 +6,7 @@
 #include "ui/CharacterPose.h"
 #include "util/DefaultId20.h"
 #include "util/Opaque.h"
+#include "util/OptionalOf.h"
 #include "util/VirtualSlots.h"
 
 struct Node {
@@ -657,18 +658,13 @@ f32* FindPoseNumber(CharacterPose* self, u32 value)
 f32* FindPoseNumber(CharacterPose* self, u32 value) {
     if (value == PoseValue::kNowhere)
         return nullptr;
-    if ((value & 0x1F0000) != PoseValue::kNumber << 16)
+    if (!PoseValue::IsOfType(value, PoseValue::kNumber))
         return nullptr;
-    NumberBlock<f32>** blocks = ((NumberBlocks<f32>*)self)->mKinds[(value >> 21) & 7];
+    NumberBlock<f32>** blocks = ((NumberBlocks<f32>*)self)->mKinds[PoseValue::KindOf(value)];
     if (!blocks)
         return nullptr;
-    return &blocks[value & 0x3F]->mNumbers[(value >> 6) & 0x3FF];
+    return &blocks[PoseValue::BlockOf(value)]->mNumbers[PoseValue::IndexOf(value)];
 }
-
-struct OptU32 {
-    u32 mValue;
-    bool mHas;
-};
 
 struct Entry {
     u32 mKey;      // 0x00
@@ -683,10 +679,10 @@ struct Table {
     Entry* mItems;  // 0x470
 };
 
-OptU32 FindValue(Table* self, const u32* key) __asm__("_Z15FindValueB652E0P11TableB652E0PKj");  // 0x7100B652E0
+OptionalOf<u32> FindValue(Table* self, const u32* key) __asm__("_Z15FindValueB652E0P11TableB652E0PKj");  // 0x7100B652E0
 
 // 0x7100B652E0
-[[gnu::cold]] OptU32 FindValue(Table* self, const u32* key) {  // hot
+[[gnu::cold]] OptionalOf<u32> FindValue(Table* self, const u32* key) {  // hot
     Entry* it = self->mItems;
     Entry* end = it + self->mCount;
     u32 value = 0;
@@ -754,12 +750,12 @@ f32* FindPoseRotation(CharacterPose* self, u32 value)
 f32* FindPoseRotation(CharacterPose* self, u32 value) {
     if (value == PoseValue::kNowhere)
         return nullptr;
-    if ((value & 0x1F0000) != PoseValue::kRotation << 16)
+    if (!PoseValue::IsOfType(value, PoseValue::kRotation))
         return nullptr;
-    NumberBlock<f32>** blocks = ((NumberBlocks<f32>*)self)->mKinds[(value >> 21) & 7];
+    NumberBlock<f32>** blocks = ((NumberBlocks<f32>*)self)->mKinds[PoseValue::KindOf(value)];
     if (!blocks)
         return nullptr;
-    return &blocks[value & 0x3F]->mNumbers[(value >> 6) & 0x3FF];
+    return &blocks[PoseValue::BlockOf(value)]->mNumbers[PoseValue::IndexOf(value)];
 }
 
 struct Query : VirtualSlots<25> {

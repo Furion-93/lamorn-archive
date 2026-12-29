@@ -11,6 +11,7 @@
 #include "ui/ModelNode.h"
 #include "util/AtOffset.h"
 #include "util/Atomic.h"
+#include "util/DoubledCapacity.h"
 #include "util/HeapFreeSel.h"
 #include "util/Random.h"
 
@@ -18,10 +19,6 @@ void FreeGameMemory(void* ptr) __asm__("Fn_71000FBF14");             // 0x71000F
 
 extern const PlaceTransform kIdentityPlace __asm__("g_71018745F0");  // 0x71018745F0
 
-// room for more, as the lists of the game grow
-[[gnu::always_inline]] static inline s32 Doubled(s32 capacity) {
-    return capacity ? capacity * 2 : 4;
-}
 [[gnu::always_inline]] static inline s32 Quarter(s32 count) {
     u32 more = count >> 2;
     return more > 4 ? more : 4;
@@ -342,7 +339,7 @@ void ReserveEnding(CrowdList<CrowdSoundRef>* list, u64 capacity) __asm__(
         ReserveEnding(list, list->mCapacity + Quarter(list->mCount));  // cold
     AddCount(&sound->mRefCount);
     if (list->mCount >= list->mCapacity)
-        ReserveEnding(list, Doubled(list->mCapacity));  // cold
+        ReserveEnding(list, DoubledCapacity(list->mCapacity));  // cold
     s32 index = list->mCount++;
     list->mData[index].mPtr = sound;
 }
@@ -493,7 +490,7 @@ SIZE_ASSERT(SingleSoundGroup, 0x60);
     if ((u32)(place + 1) > (u32)sounds->mGroups.mCapacity)
         ReserveGroups(&sounds->mGroups, sounds->mGroups.mCapacity + Quarter(place));  // cold
     if (sounds->mGroups.mCount >= sounds->mGroups.mCapacity)
-        ReserveGroups(&sounds->mGroups, Doubled(sounds->mGroups.mCapacity));  // cold
+        ReserveGroups(&sounds->mGroups, DoubledCapacity(sounds->mGroups.mCapacity));  // cold
     s32 end = sounds->mGroups.mCount++;
     sounds->mGroups.mData[end] = group.mPtr;
     if (group.mPtr)

@@ -1,13 +1,8 @@
 // Dispatch of a message to the delegate list for its kind, then to the catch-all list 0. Names are
 // guesses.
+#include "unk/DelegateListPP.h"
 #include "util/Opaque.h"
 #include "types.h"
-
-struct DelegateListPP {
-    void* mHead;
-
-    void Invoke(void* a, void* b);  // 0x71001C9320
-};
 
 struct Message {
     u8 unk00;

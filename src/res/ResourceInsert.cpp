@@ -1,13 +1,14 @@
 // Inserting into the resource type and factory arrays (see res/ResourceRegistry.h).
 #include "memory/Alloc.h"
 #include "res/ResourceRegistry.h"
+#include "util/DoubledCapacity.h"
 #include "util/PlacementNew.h"
 
 // 0x7100855220: n copies of value at pos
 void ResourceTypeArray::Insert(ResourceType* pos, s64 n, const ResourceType& value, void* unk) {
     s64 count = mCount;
-    if ((u64)(s64)mCapacity < (u64)(count + n)) {
-        u64 capacity = mCapacity != 0 ? mCapacity * 2 : 4;
+    if ((u64)mCapacity < (u64)(count + n)) {
+        u64 capacity = DoubledCapacity(mCapacity);
         while (capacity < (u64)(count + n))
             capacity <<= 1;
         size_t size = capacity * sizeof(ResourceType);
@@ -18,7 +19,7 @@ void ResourceTypeArray::Insert(ResourceType* pos, s64 n, const ResourceType& val
             *dst++ = *src;
         for (s64 i = 0; i < n; ++i)
             *dst++ = value;
-        for (u64 i = index; i < (u64)(s64)mCount; ++i)
+        for (u64 i = index; i < (u64)mCount; ++i)
             *dst++ = mData[i];
         Free(mData);
         mData = data;
@@ -49,7 +50,7 @@ FactoryEntry* FactoryArray::Insert(FactoryEntry* pos, FactoryEntry* value) {
 // 0x7100855D50
 void FactoryArray::Grow() {
     u64 need = (s64)mCount + 1;
-    if (need <= (u64)(s64)mCapacity)
+    if (need <= (u64)mCapacity)
         return;
     u64 capacity = (s32)__builtin_elementwise_max((u32)mCapacity * 2, 1u);
     while (capacity < need)

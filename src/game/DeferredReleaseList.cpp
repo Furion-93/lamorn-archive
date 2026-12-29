@@ -11,7 +11,7 @@ inline DeferredReleaseShard::~DeferredReleaseShard() {
 
 // 0x710096EEBC
 void DeferredReleaseShard::Reserve(u64 capacity) {
-    if ((u64)(s64)mCapacity >= capacity)
+    if ((u64)mCapacity >= capacity)
         return;
     IReleasable** items = (IReleasable**)AllocGameMemory(capacity * sizeof(IReleasable*), kZeroed, 6, nullptr);
     IReleasable** old = mItems;

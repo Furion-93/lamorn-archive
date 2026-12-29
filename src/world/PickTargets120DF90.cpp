@@ -13,6 +13,7 @@
 #include "util/FastMath.h"
 #include "util/Heap.h"
 #include "util/KeyedSharedPtr.h"
+#include "util/OptionalOf.h"
 #include "util/RefCounted.h"
 #include "util/VectorInsert.h"
 #include "util/VirtualSlots.h"
@@ -22,11 +23,6 @@ extern u32 gTargetLinkKind __asm__("g_71019E7C6C");  // link kind
 extern const f64 kAcosTable[65] __asm__("g_71013BFF60");  // acos on [0.925, 1]
 
 extern const Vec3 kFrameUnk __asm__("g_71013CB16C");
-
-struct OptF32 {
-    f32 mValue;
-    bool mHas;  // 0x04
-};
 
 // a shape's placement: the matrix, its column scale and the point the matrix is relative to
 struct Placement {
@@ -93,8 +89,8 @@ struct AimTarget {
     TKeyedPtr<ShapeList> mShapes;  // 0x90
     u8 _A0[0x124 - 0xA0];
     u32 mMask;           // 0x124
-    OptF32 mScoreScale;  // 0x128
-    OptF32 mScoreBonus;  // 0x130
+    OptionalOf<f32> mScoreScale;  // 0x128
+    OptionalOf<f32> mScoreBonus;  // 0x130
     u8 _138[0x148 - 0x138];
     MaskCallback mMaskFn;  // 0x148
 };
@@ -226,7 +222,7 @@ static inline const u32* MaskOf(AimTarget* c, EntityWorld* world) {
 // MP4_EQUIV_POINTEE_AT=0x7100193EB0=12,0x7100365000=12): REAL-EQUAL, 84 % / 79 %; 17 of 24 mutants caught (5 not
 // executed). Registers, scheduling and block order differ (compiled 4436 bytes).
 // 0x710120DF90
-void ScoreTargets(FreeAim* self, EntityWorld* world, const Vec2* wanted, const OptAimVec2* screenPos,
+void ScoreTargets(FreeAim* self, EntityWorld* world, const Vec2* wanted, const OptionalOf<Vec2>* screenPos,
                   const u32* mask, ScoredTargetList* targets, TargetDirectionList* dirs) {
     Vec2 dir = SafeNormalized2D(*wanted);
     TargetFinder* finder = (TargetFinder*)FindFirstLinked((LinkEntityFL*)self, world, gTargetLinkKind,

@@ -16,7 +16,7 @@ void ReserveGameVec(HeapArray<Item>* v, u64 capacity)
 
 // 0x710079CB78
 void ReserveGameVec(HeapArray<Item>* v, u64 capacity) {
-    if ((u64)(s64)v->mCapacity >= capacity)
+    if ((u64)v->mCapacity >= capacity)
         return;
     Item* data = (Item*)AllocGameMemory(capacity * sizeof(Item), kZeroed, 0xF, nullptr);
     Item* src = v->mData;

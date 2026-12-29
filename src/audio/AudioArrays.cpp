@@ -33,7 +33,7 @@ template <typename T> TSharedArray<T>& TSharedArray<T>::operator=(TSharedArray&&
 
 // 0x71007DB838 for AudioGroup
 template <typename T> void TSharedArray<T>::Reserve(s64 capacity) {
-    if ((u64)(s64)mCapacity >= (u64)capacity)
+    if ((u64)mCapacity >= (u64)capacity)
         return;
     size_t bytes = capacity * sizeof(TSharedPtr<T>);  // warm
     TSharedPtr<T>* data = bytes ? (TSharedPtr<T>*)HeapAllocArray(bytes) : nullptr;  // warm
@@ -58,7 +58,7 @@ template <typename T> void TSharedArray<T>::Reserve(s64 capacity) {
 
 // 0x71008B6280 (also used for two other element types)
 template <> void TSharedArray<Voice>::Reserve(s64 capacity) {
-    if ((u64)(s64)mCapacity >= (u64)capacity)
+    if ((u64)mCapacity >= (u64)capacity)
         return;
     TSharedPtr<Voice>* data =
         (TSharedPtr<Voice>*)AllocArray(capacity * sizeof(TSharedPtr<Voice>));

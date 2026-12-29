@@ -12,6 +12,7 @@
 #include "math/MatrixMath.h"
 #include "math/Near.h"
 #include "math/Numbers.h"
+#include "math/Placement.h"
 #include "math/VectorMath.h"
 #include "physics/Physics.h"
 #include "util/FastMath.h"
@@ -104,16 +105,11 @@ struct Settings {
     f32 mAwayRange;  // 0x124
 };
 
-struct Pose {
-    u8 _00[0x3C];
-    Vec3 mPos;  // 0x3C
-};
-
 struct Member {
     u8 _00[0x18];
     u32 mId;  // 0x18
     u8 _1C[0x38 - 0x1C];
-    Pose* mPose;  // 0x38
+    Placement* mPose;  // 0x38
     u8 _40[0x90 - 0x40];
     u32* mRandom;  // 0x90
 };

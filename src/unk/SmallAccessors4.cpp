@@ -4,6 +4,7 @@
 #include "game/EntityWorld.h"
 #include "game/MapDirectory.h"
 #include "math/CMath.h"
+#include "math/Placement.h"
 #include "math/Types.h"
 #include "math/Vectors.h"
 #include "util/Opaque.h"
@@ -575,13 +576,9 @@ void SetParts(PackedParts* self) {
     self->mPart30 = third + self->mSize1C;
 }
 
-struct PlacePos {
-    u8 _00[0x3C];
-    Vec3 mPos;  // 0x3C
-};
 struct PlacedEntity {
     u8 _00[0x38];
-    PlacePos* mPlace;  // 0x38
+    Placement* mPlace;  // 0x38
 };
 struct HeightProps {
     u8 _000[0xDA8];

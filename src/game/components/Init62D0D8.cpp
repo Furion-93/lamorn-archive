@@ -146,10 +146,11 @@ struct NavigateToTargetComponent {
 };
 
 void Activate(NavigateToTargetComponent* self, EntityWorld* world) __asm__("fn_710062D0D8");
-void Activate(NavigateToTargetComponent* self, EntityWorld* world) {  // hot
-    DropUnkeptLinks(self->mDef);
+// false when something it needs is not there yet
+[[gnu::always_inline, gnu::nodebug]] static inline bool TryActivate(NavigateToTargetComponent* self,
+                                                                   EntityWorld* world) {
     if (self->mPartCount == 0)
-        goto defer;
+        return false;
     {
         HandleRead required[5] = {{kTypeAnimatedModel, &self->mModel, true},
                                   {kTypeMoveState, &self->mMoveState, true},
@@ -157,7 +158,7 @@ void Activate(NavigateToTargetComponent* self, EntityWorld* world) {  // hot
                                   {kTypeMovement, &self->mMovement, true},
                                   {kTypeCharacterPhysics, &self->mCharacterPhysics, true}};
         if (!ReadHandles(self->mEntity, required))
-            goto defer;
+            return false;
     }
     {
         HandleRead optional[5] = {{kTypeJump, &self->mJump, false},
@@ -176,104 +177,106 @@ void Activate(NavigateToTargetComponent* self, EntityWorld* world) {  // hot
     for (s32 i = 0; i < self->mPartCount; i++) {
         Part* part = self->mParts[i].mPart;
         if (part && !part->IsReady(world, self->mId))
-            goto defer;
+            return false;
+    }
+    const ParamSet* entity = self->mEntity;
+    if (EntityBase* t = FindTypedEntityOnce(world, entity->GetCounted(kTypeScript), kTypeScript)) {
+        CB cb = {self, (void*)&RegisterScriptFunctions, 0, 0};
+        AddScriptCallback(t, cb, 1);
     }
     {
-        const ParamSet* entity = self->mEntity;
-        if (EntityBase* t = FindTypedEntityOnce(world, entity->GetCounted(kTypeScript), kTypeScript)) {
-            CB cb = {self, (void*)&RegisterScriptFunctions, 0, 0};
-            AddScriptCallback(t, cb, 1);
-        }
-        {
-            u32 h = entity->GetCounted(kTypeGesture);
-            if (h != kNullHandle) {
-                if (EntityBase* t = CastEntity(FindAliveEntity(world, h))) {
-                    CB cb = {self, (void*)&RegisterScriptFunctions, 0, 0};
-                    AddCallback622D80(t, &cb, 1);
-                }
+        u32 h = entity->GetCounted(kTypeGesture);
+        if (h != kNullHandle) {
+            if (EntityBase* t = CastEntity(FindAliveEntity(world, h))) {
+                CB cb = {self, (void*)&RegisterScriptFunctions, 0, 0};
+                AddCallback622D80(t, &cb, 1);
             }
         }
-        if (EntityBase* t = FindTypedEntityOnce(world, entity->GetCounted(kTypeRestarter), kTypeRestarter)) {
-            CB cb = {self, (void*)&OnRestart, 0, 0};
-            AddRestartCallback(t, cb);
-        }
-        EntityEntry* table = world->mEntries;
-        {
-            EntityBase* e = GetEntityAt(table, self->mPhysics);
-            {
-                CB cb = {self, (void*)&OnPhysicsStep, 0, 0};
-                AddHeld62E454(e, cb);
-            }
-            {
-                CB cb = {self, (void*)&GetPhysicsVector, 0, 0};
-                AddCallback62EE50(e, &cb, 0);
-            }
-            {
-                CB cb = {self, (void*)&OnPhysicsValue, 0, 0};
-                AddHeld62E7AC(e, cb);
-            }
-        }
-        {
-            EntityBase* e = GetEntityAt(table, self->mMoveState);
-            CB cb = {self, (void*)&OnMoveState, 0, 0};
-            AddHeld62DD04(e, cb);
-        }
-        if (EntityBase* t = FindTypedEntityOnceIn(table, self->mTurn, kTypeTurn)) {
-            {
-                CB cb = {self, (void*)&OnTurn, 0, 0};
-                Init((Obj62ECA4*)t, (u8*)&cb);
-            }
-            {
-                CB cb = {self, (void*)&MayTurn, 0, 0};
-                AddHeld72DC90(t, cb);
-            }
-            CB* slot = &((TurnCallback*)t)->mCallback;
-            slot->mSelf = self;
-            slot->mFn = (void*)&UpdateTurn;
-            slot->mUnk10 = 0;
-            slot->mUnk18 = 0;
-        }
-        {
-            CB cb = {self, (void*)&OnOwnPart2, 0, 0};
-            Init((Obj62DEAC*)self->mHolder, (u8*)&cb, 2);
-        }
-        {
-            EntityBase* e = FindTypedEntityOnceIn(table, self->mMovement, kTypeMovement);
-            CB cb = {self, (void*)&OnMovement, 0, 0};
-            CallbackNode* node = AddNode(&((MovementCallbacks*)e)->mCallbacks, cb, gNodeVtbl);
-            SetNode(&self->mNode, node);
-        }
-        if (EntityBase* t = FindTypedEntityOnceIn(table, entity->GetCounted(kTypeAvoider), kTypeAvoider)) {
-            CB cb = {self, (void*)&MayAvoid, 0, 0};
-            AddAvoiderCallback(t, cb);
-        }
-        {
-            EntityBase* e = GetEntityAt(table, self->mModel);
-            u8* sub = (u8*)*AnimatedModelComponent::Of(e)->mModel;
-            CB cb = {self, (void*)&MayAnimate, 0, 0};
-            AddHeld62E600(sub + 0x4D0, cb);
-        }
-        {
-            EntityBase* e = GetEntityAt(table, self->mModel);
-            CB cb = {self, (void*)&GetPartUnkB0, 0, 0};
-            AddHeld62E2A8(AnimatedModelComponent::Of(e)->mModel, cb);
-        }
-        if (EntityBase* t = FindTypedEntityOnceIn(table, self->mModel, kTypeAnimatedModel)) {
-            ListenToEvents(AnimatedModelComponent::Of(t)->mAnimationEvents, self);
-        }
-        {
-            {
-                CB cb = {self, (void*)&OnOwnPart, 0, 0};
-                Init((Obj62E958*)self->mHolder, (u8*)&cb);
-            }
-            {
-                CB cb = {self, (void*)&GetPartUnkC0, 0, 0};
-                AddHeld62EAF8(self->mHolder, cb);
-            }
-        }
-        Finish(self, world);
-        return;
     }
-defer:
-    ActivateLater(world->mObjectTable, self, nullptr);  // cold
+    if (EntityBase* t = FindTypedEntityOnce(world, entity->GetCounted(kTypeRestarter), kTypeRestarter)) {
+        CB cb = {self, (void*)&OnRestart, 0, 0};
+        AddRestartCallback(t, cb);
+    }
+    EntityEntry* table = world->mEntries;
+    {
+        EntityBase* e = GetEntityAt(table, self->mPhysics);
+        {
+            CB cb = {self, (void*)&OnPhysicsStep, 0, 0};
+            AddHeld62E454(e, cb);
+        }
+        {
+            CB cb = {self, (void*)&GetPhysicsVector, 0, 0};
+            AddCallback62EE50(e, &cb, 0);
+        }
+        {
+            CB cb = {self, (void*)&OnPhysicsValue, 0, 0};
+            AddHeld62E7AC(e, cb);
+        }
+    }
+    {
+        EntityBase* e = GetEntityAt(table, self->mMoveState);
+        CB cb = {self, (void*)&OnMoveState, 0, 0};
+        AddHeld62DD04(e, cb);
+    }
+    if (EntityBase* t = FindTypedEntityOnceIn(table, self->mTurn, kTypeTurn)) {
+        {
+            CB cb = {self, (void*)&OnTurn, 0, 0};
+            Init((Obj62ECA4*)t, (u8*)&cb);
+        }
+        {
+            CB cb = {self, (void*)&MayTurn, 0, 0};
+            AddHeld72DC90(t, cb);
+        }
+        CB* slot = &((TurnCallback*)t)->mCallback;
+        slot->mSelf = self;
+        slot->mFn = (void*)&UpdateTurn;
+        slot->mUnk10 = 0;
+        slot->mUnk18 = 0;
+    }
+    {
+        CB cb = {self, (void*)&OnOwnPart2, 0, 0};
+        Init((Obj62DEAC*)self->mHolder, (u8*)&cb, 2);
+    }
+    {
+        EntityBase* e = FindTypedEntityOnceIn(table, self->mMovement, kTypeMovement);
+        CB cb = {self, (void*)&OnMovement, 0, 0};
+        CallbackNode* node = AddNode(&((MovementCallbacks*)e)->mCallbacks, cb, gNodeVtbl);
+        SetNode(&self->mNode, node);
+    }
+    if (EntityBase* t = FindTypedEntityOnceIn(table, entity->GetCounted(kTypeAvoider), kTypeAvoider)) {
+        CB cb = {self, (void*)&MayAvoid, 0, 0};
+        AddAvoiderCallback(t, cb);
+    }
+    {
+        EntityBase* e = GetEntityAt(table, self->mModel);
+        u8* sub = (u8*)*AnimatedModelComponent::Of(e)->mModel;
+        CB cb = {self, (void*)&MayAnimate, 0, 0};
+        AddHeld62E600(sub + 0x4D0, cb);
+    }
+    {
+        EntityBase* e = GetEntityAt(table, self->mModel);
+        CB cb = {self, (void*)&GetPartUnkB0, 0, 0};
+        AddHeld62E2A8(AnimatedModelComponent::Of(e)->mModel, cb);
+    }
+    if (EntityBase* t = FindTypedEntityOnceIn(table, self->mModel, kTypeAnimatedModel)) {
+        ListenToEvents(AnimatedModelComponent::Of(t)->mAnimationEvents, self);
+    }
+    {
+        {
+            CB cb = {self, (void*)&OnOwnPart, 0, 0};
+            Init((Obj62E958*)self->mHolder, (u8*)&cb);
+        }
+        {
+            CB cb = {self, (void*)&GetPartUnkC0, 0, 0};
+            AddHeld62EAF8(self->mHolder, cb);
+        }
+    }
+    Finish(self, world);
+    return true;
+}
+
+void Activate(NavigateToTargetComponent* self, EntityWorld* world) {  // hot
+    DropUnkeptLinks(self->mDef);
+    if (!TryActivate(self, world))
+        ActivateLater(world->mObjectTable, self, nullptr);  // cold
 }

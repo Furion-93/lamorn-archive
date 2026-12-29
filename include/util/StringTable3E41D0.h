@@ -44,8 +44,11 @@ StringRef3E41D0 ReadStringRef3E41D0(CInputStream& in, const StringTable3E41D0* t
 
 [[gnu::always_inline]] inline void AssignStringRef(StringRef3E41D0* dst, const StringRef3E41D0& src) {
     if (dst->mOwner) {
-        if (dst->mOwner == src.mOwner)
-            goto same;
+        if (dst->mOwner == src.mOwner) {
+            dst->mData = src.mData;  // cold
+            dst->mLength = src.mLength;  // cold
+            return;  // cold
+        }
     }
     if (dst->mOwner)
         if (DropCount(&dst->mOwner->mRefCount) == 0)  // cold
@@ -55,8 +58,4 @@ StringRef3E41D0 ReadStringRef3E41D0(CInputStream& in, const StringTable3E41D0* t
     dst->mLength = src.mLength;
     if (dst->mOwner)
         AddCount(&dst->mOwner->mRefCount);  // cold
-    return;
-same:
-    dst->mData = src.mData;  // cold
-    dst->mLength = src.mLength;  // cold
 }

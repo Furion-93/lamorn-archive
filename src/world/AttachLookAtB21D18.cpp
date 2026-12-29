@@ -8,6 +8,7 @@
 #include "math/MatrixMath.h"
 #include "math/VectorMath.h"
 #include "util/Bytes.h"
+#include "util/OptionalOf.h"
 
 enum VarmisFacing : u32 {
     kFacePlayer = 1,
@@ -16,15 +17,11 @@ enum VarmisFacing : u32 {
     kFaceTerrain = 4,       // a point that the Varmis component gives (LinkedRef9D46CC.cpp)
 };
 
-struct OptionalF32 {
-    f32 mValue;
-    bool mHas;
-};
 EntityBase* CastMovement(EntityBase* e) __asm__("_Z16CastEntity61E1A4P10EntityBase");  // 0x710061E1A4
 // clang-format off
 // 0x7100216650
 void SetAttachTransform(EntityBase* movement, EntityWorld* world, const Matrix34* matrix, u32 mode, u32 addOffset,
-                        OptionalF32 param)
+                        OptionalOf<f32> param)
     __asm__("_Z24SetAttachTransform216650P16Attachment216650P11World216650PK9Mtx216650jj13OptF32_216650");
 // clang-format on
 const Matrix34* GetArenaTransform(EntityBase* varmis, EntityWorld* world) __asm__(

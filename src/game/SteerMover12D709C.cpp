@@ -19,6 +19,7 @@
 #include "math/Vectors.h"
 #include "unk/ParamSet.h"
 #include "util/FastMath.h"
+#include "util/OptionalOf.h"
 
 using namespace vec;
 
@@ -61,11 +62,6 @@ struct Body {
 };
 
 struct Entity : EntityBase {};
-
-struct OptVec3 {
-    Vec3 mValue;
-    bool mHas;  // 0x0C
-};
 
 struct OptVec2 {
     f32 x, y;   // 0x00
@@ -193,7 +189,7 @@ struct Steer {
     f32 mTurn;         // 0x58
 };
 
-u32 SameSide(EntityWorld* world, const Body* body, const OptVec3* at) __asm__("Fn_71005EFB34");
+u32 SameSide(EntityWorld* world, const Body* body, const OptionalOf<Vec3>* at) __asm__("Fn_71005EFB34");
 OptVec2 Correct(EntityBase* corrector, EntityWorld* world, const f32* xz, f32 speed)
     __asm__("Fn_7100359FEC");
 
@@ -272,7 +268,7 @@ bool SteerMover(Steer* self, EntityWorld* world, f32 dt) {
                 Body* body = Get<Mover>(world, self->mMover)->mBody;
                 Body* other = LinkedBody(world, body->Params());
                 if (other) {
-                    OptVec3 at;
+                    OptionalOf<Vec3> at;
                     at.mValue = other->mTransform->mPos;
                     at.mHas = true;
                     u32 side = SameSide(world, body, &at);

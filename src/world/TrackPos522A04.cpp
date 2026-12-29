@@ -3,15 +3,14 @@
 // Names are guesses.
 #include "game/ComponentState.h"
 #include "game/EntityWorld.h"
+#include "math/Placement.h"
 #include "util/VirtualSlots.h"
 
 static constexpr u32 kNoId = 0xFFFFFFFF;
 
-struct Vec3 { f32 x, y, z; };
 struct Mtx34 { f32 m[3][4]; };
 
-struct PosHolder { u8 _00[0x3C]; Vec3 mPos; };
-struct Carrier { u8 _00[0x38]; PosHolder* mHolder; };
+struct Carrier { u8 _00[0x38]; Placement* mHolder; };
 struct HandleSrc { u32 mHandle; };
 
 struct TrackInput {
@@ -28,13 +27,18 @@ struct Out {
     bool mFromMsg;  // 0x1C
 };
 
+struct MsgSource {
+    u8 _00[0x18];
+    HandleSrc mHandle;  // 0x18
+};
+
 struct Msg {
     u8 _00[0x1C];
     u8 mFlags;             // 0x1C
     u8 _1D[0x20 - 0x1D];
-    u8* mSource;          // 0x20
+    MsgSource* mSource;    // 0x20
     u8 _28[0x38 - 0x28];
-    PosHolder* mHolder;  // 0x38
+    Placement* mHolder;  // 0x38
 };
 
 
@@ -98,7 +102,7 @@ void TrackPos(Self* self, EntityWorld* world, const Msg* msg, Out* out,
     if (!(out->mFlags & 4)) {
         out->mFromMsg = true;  // cold
         out->mPos = msg->mHolder->mPos;  // cold
-        src = msg->mSource ? (const HandleSrc*)(msg->mSource + 0x18) : &kNoSource;  // cold
+        src = msg->mSource ? &msg->mSource->mHandle : &kNoSource;  // cold
     } else if (in->mHasXf) {
         f32 x = in->mXf.m[0][3];
         f32 y = in->mXf.m[1][3];

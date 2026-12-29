@@ -10,6 +10,7 @@
 // 80 states, 97 % / 97 % covered; 22 of 24 mutants caught. Generated inputs: 0 different at 96 %. 0xA54 vs 0x9F4 bytes.
 #include "audio/AudioSlot.h"
 #include "audio/AudioVec.h"
+#include "audio/BeamState.h"
 #include "game/EntityWorld.h"
 #include "math/CurveValue.h"
 #include "math/Functions.h"
@@ -25,8 +26,6 @@ static constexpr u32 kStateHit = 0x290E4E8E;
 static constexpr u32 kStateHitting = 0x1BD630B4;
 static constexpr u32 kStateHitEnded = 0x94EE8B98;
 
-enum BeamState { kBeamStarting, kBeamRunning, kBeamStopping, kBeamOff };
-
 extern const f32 kLengthEps __asm__("g_71013BEEAC");  // 0x71013BEEAC, 1e-5
 
 struct JobTarget {
@@ -40,7 +39,7 @@ struct JobHolder {
 };
 
 static inline bool Busy(JobTarget* t) {
-    return LoadAcquire(&t->mFlags) & 1;
+    return LoadFlag(&t->mFlags);
 }
 
 struct OptMatrix {

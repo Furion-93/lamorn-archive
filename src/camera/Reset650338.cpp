@@ -42,8 +42,8 @@ f32 GetYaw(const AudioVec3* direction) __asm__("Fn_710069F440");          // 0x7
 // INCONCLUSIVE with weak notes only: executed callees read the 4th lane behind 12-byte vectors (saved d9 in
 // the original). A broken flag store is DIFFERENT.
 // 0x7100650338
-void ResetBikeCamera(BikeCamera* self, void* world, const u32* playerHandle, const OptionalPitch* startPitch, bool full,
-                     u8 usesOtherSpeed) {
+void ResetBikeCamera(BikeCamera* self, void* world, const u32* playerHandle, const OptionalOf<f32>* startPitch,
+                     bool full, u8 usesOtherSpeed) {
     FollowedPlayer* player = FindPlayer(world, *playerHandle);
     if (player) {
         Matrix34 place;
@@ -53,7 +53,7 @@ void ResetBikeCamera(BikeCamera* self, void* world, const u32* playerHandle, con
         self->mPlayerPos424 = pos;
         BikeCameraSettings* settings = self->mSettings;
         f32 pitch = settings->mPitchDegrees * kDegToRad;
-        OptionalPitch used;
+        OptionalOf<f32> used;
         used.mValue = startPitch->mHas ? startPitch->mValue : pitch;
         used.mHas = true;
         AudioVec3 forward = {place.m[0][2], place.m[1][2], place.m[2][2]};

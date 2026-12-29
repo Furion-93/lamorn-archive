@@ -22,7 +22,7 @@ Array78BC88::Array78BC88(const Array78BC88& o) : mCount(o.mCount), mCapacity(o.m
         return;
     Elem* data;
     if (mCapacity)
-        data = (Elem*)AllocArray((u64)(s64)mCapacity * sizeof(Elem));
+        data = (Elem*)AllocArray((u64)mCapacity * sizeof(Elem));
     else
         data = nullptr;  // cold
     mData = data;

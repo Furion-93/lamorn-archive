@@ -2,14 +2,9 @@
 // Component with a callback, an owned object, two heap arrays and an owned heap object that has a
 // buffer (only the destructor is known). Names are guesses.
 #include "game/Component.h"
+#include "game/components/BufferOwnerC8.h"
 #include "util/InlineBuffer.h"
 #include "util/String.h"
-
-struct BufferOwnerC8 : HeapObject {
-    ~BufferOwnerC8() { Free(mData); }
-    u8 _00[0xC8];
-    void* mData;  // 0xC8
-};
 
 struct ComponentC5BFD655 : Component {
     ~ComponentC5BFD655() __asm__("Fn_7100BD0008");  // 0x7100BD0008

@@ -10,8 +10,10 @@
 #include "game/SharedSource.h"
 #include "memory/Alloc.h"
 #include "util/Atomic.h"
+#include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
+#include "util/MaybeOwnedObject.h"
 #include "util/OwnedObject.h"
 #include "util/PlacementNew.h"
 #include "util/RefCounted.h"
@@ -21,27 +23,11 @@ struct Obj56FAA8 {
     u8 _00[0x80];
 };
 
-// {owned, object}: moving clears the source's flag
-struct OptOwned {
-    u8 mOwned;
-    OwnedObject* mPtr;
-
-    OptOwned() : mOwned(0), mPtr(nullptr) {}
-    OptOwned(OwnedObject* p) : mOwned(1), mPtr(p) {}
-    OptOwned(OptOwned&& o) : mOwned(o.mOwned), mPtr(o.mPtr) { o.mOwned = 0; }
-    ~OptOwned() {
-        if (mOwned) {
-            if (mPtr)  // cold
-                mPtr->Delete();  // cold
-        }
-    }
-};
-
 struct Entry {
     void* mMaker;  // 0x00
     u64 mData;     // 0x08
 };
-OptOwned MakeOptional(Entry* entry) __asm__("_Z18MakeOptional58BB90P12Source58BB90");
+MaybeOwnedObject MakeOptional(Entry* entry) __asm__("_Z18MakeOptional58BB90P12Source58BB90");
 
 struct Source {
     u8 _00[0x108];
@@ -50,7 +36,7 @@ struct Source {
     Entry* mEntries;  // 0x110
 };
 
-void ReserveOpt(HeapArray<OptOwned>* vec, u64 cap)
+void ReserveOpt(HeapArray<MaybeOwnedObject>* vec, u64 cap)
     __asm__("_Z23ReserveMaybeOwned58BDE8P12PolicyVectorI13MaybeOwnedPtr16HeapInlinePolicyEm");
 
 extern u8 vt_ValueBase[] __asm__("g_71017E3790");
@@ -67,18 +53,18 @@ struct ItemsObject {
     u8 mBC;                      // 0xBC
     u8 _BD[0x17];
     u8 mD4;                      // 0xD4
-    HeapArray<OptOwned> mItems;  // 0xD8
+    HeapArray<MaybeOwnedObject> mItems;  // 0xD8
     s64 mE8;                     // 0xE8
     u64 mF0;                     // 0xF0
     s32 mF8;                     // 0xF8
 };
 static_assert(sizeof(ItemsObject) == 0x100);
 
-OptOwned MakeObj(void* self, const SharedSource* src)
+MaybeOwnedObject MakeObj(void* self, const SharedSource* src)
     __asm__("_Z13MakeObjC6B0A4PvPK18SharedSourceC6B0A4");
 
 // 0x7100C6B0A4
-OptOwned MakeObj(void* self, const SharedSource* src) {
+MaybeOwnedObject MakeObj(void* self, const SharedSource* src) {
     ItemsObject* o = AllocFor<ItemsObject>();
     SharedSource tmp = *src;
     RefCounted* owner = tmp.mOwner;
@@ -100,18 +86,18 @@ OptOwned MakeObj(void* self, const SharedSource* src) {
     o->mF0 = 0;
     o->mF8 = -1;
     if (s32 n = o->mSource.mPtr->mCount) {
-        OptOwned* data = (OptOwned*)HeapAllocArray((s64)n * sizeof(OptOwned));  // warm 100
-        OptOwned* old = o->mItems.mData;  // warm 100
+        MaybeOwnedObject* data = (MaybeOwnedObject*)HeapAllocArray((s64)n * sizeof(MaybeOwnedObject));  // warm 100
+        MaybeOwnedObject* old = o->mItems.mData;  // warm 100
         if (o->mItems.mCount != 0) {  // cold
-            OptOwned* dst = data;  // cold
+            MaybeOwnedObject* dst = data;  // cold
 #pragma nounroll
-            for (OptOwned *p = old, *e = old + o->mItems.mCount; p != e; ++p, ++dst) {  // cold
-                new (dst) OptOwned((OptOwned&&)*p);  // cold
+            for (MaybeOwnedObject *p = old, *e = old + o->mItems.mCount; p != e; ++p, ++dst) {  // cold
+                new (dst) MaybeOwnedObject((MaybeOwnedObject&&)*p);  // cold
             }
             old = o->mItems.mData;  // cold
 #pragma nounroll
-            for (OptOwned *p = old, *e = old + o->mItems.mCount; p != e; ++p) {  // cold
-                p->~OptOwned();  // cold
+            for (MaybeOwnedObject *p = old, *e = old + o->mItems.mCount; p != e; ++p) {  // cold
+                p->~MaybeOwnedObject();  // cold
             }
             old = o->mItems.mData;  // cold
         }
@@ -127,16 +113,16 @@ OptOwned MakeObj(void* self, const SharedSource* src) {
         s64 i = 0;  // warm 100
 #pragma nounroll
         do {
-            OptOwned item = MakeOptional(&o->mSource.mPtr->mEntries[i]);  // warm 100
+            MaybeOwnedObject item = MakeOptional(&o->mSource.mPtr->mEntries[i]);  // warm 100
             if (item.mPtr) {  // warm 100
                 if (o->mItems.mCount >= o->mItems.mCapacity)  // warm 100
-                    ReserveOpt(&o->mItems, o->mItems.mCapacity == 0 ? 4 : o->mItems.mCapacity * 2);  // cold
-                new (&o->mItems.mData[o->mItems.mCount++]) OptOwned((OptOwned&&)item);  // warm 100
+                    ReserveOpt(&o->mItems, DoubledCapacity(o->mItems.mCapacity));  // cold
+                new (&o->mItems.mData[o->mItems.mCount++]) MaybeOwnedObject((MaybeOwnedObject&&)item);  // warm 100
             }
         } while (++i < o->mItems.mCapacity);  // warm 100
         }
     }
-    OptOwned r((OwnedObject*)o);
+    MaybeOwnedObject r((OwnedObject*)o);
     if (DropCount(&owner->mRefCount) <= 0)
         owner->Destroy();  // cold
     return r;

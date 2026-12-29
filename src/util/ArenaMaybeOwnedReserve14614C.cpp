@@ -28,7 +28,7 @@ void ReserveArenaMaybeOwned(ArenaMaybeOwnedArray* a, u64 count)
 // m: the original keeps the old data in x0 (spilled around the release call) instead of x22/x23
 // 0x710014614C
 [[gnu::cold]] void ReserveArenaMaybeOwned(ArenaMaybeOwnedArray* a, u64 count) {  // hot
-    if ((u64)(s64)a->mCapacity >= count)
+    if ((u64)a->mCapacity >= count)
         return;
     typedef MaybeOwnedHeapObject<SharedArrays> E;
     u64 bytes = count * sizeof(E);
@@ -89,7 +89,7 @@ void ReserveArenaPod32_205340(ArenaPodArray32* a, u64 count)
 
 // 0x7100205340
 [[gnu::cold]] void ReserveArenaPod32_205340(ArenaPodArray32* a, u64 count) {  // hot
-    if ((u64)(s64)a->mCapacity >= count)
+    if ((u64)a->mCapacity >= count)
         return;
     u64 bytes = count * 4;
     u32* data;
@@ -130,7 +130,7 @@ void ReserveArenaPod32_205214(ArenaPodArray32* a, u64 count)
 // the same with a zero-size check
 // 0x7100205214
 [[gnu::cold]] void ReserveArenaPod32_205214(ArenaPodArray32* a, u64 count) {  // hot
-    if ((u64)(s64)a->mCapacity >= count)
+    if ((u64)a->mCapacity >= count)
         return;
     u64 bytes = count * 4;
     u32* data;
@@ -185,7 +185,7 @@ void ReserveArenaPairs(ArenaPairArray* a, u64 count)
 // the same for 16-byte items (arena buffers aligned to 4)
 // 0x710011F5E4
 [[gnu::cold]] void ReserveArenaPairs(ArenaPairArray* a, u64 count) {  // hot
-    if ((u64)(s64)a->mCapacity >= count)
+    if ((u64)a->mCapacity >= count)
         return;
     u64 bytes = count * 16;
     Pair16* data;

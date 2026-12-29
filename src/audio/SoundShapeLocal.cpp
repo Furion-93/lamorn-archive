@@ -1,13 +1,9 @@
 // The box transform of the sound shapes, in a file of its own: the original does not know that it
 // leaves memory alone (ShapeDistance reloads the fade widths after the call). Names are guesses.
+#include "audio/OrientedBox.h"
 #include "audio/SoundShape.h"
 #include "math/MatrixMath.h"
 #include "math/Vectors.h"
-
-struct OrientedBox {
-    f32 mTransform[3][4];
-    f32 mExtent[3];
-};
 
 // 0x71007A8B98: p in the box's frame
 AudioVec3 ToLocal(const OrientedBox* box, const AudioVec3* p) {

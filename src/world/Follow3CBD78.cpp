@@ -19,11 +19,8 @@ ResolvedTarget* FindCharacter(EntityWorld* world,
                               u32 handle) __asm__("_Z21ResolveTargetDF31EC16P11ObjectTablej");  // 0x71000D2F20
 Matrix34 GetJointToWorld(const u8* node, u32 id) __asm__("_Z15NodeMatrixA7714PKhj");            // 0x71000A7714
 
-struct Floats3f {
-    f32 f0, f1, f2;
-};
 struct Entity;
-Floats3f GetVector(Entity* self, EntityWorld* world) __asm__("_Z9Get3CC28CP9Obj3CC28Cm");  // 0x71003CC28C
+Vec3 GetVector(Entity* self, EntityWorld* world) __asm__("_Z9Get3CC28CP9Obj3CC28Cm");  // 0x71003CC28C
 bool IsTaken(EntityWorld* world, u64 handle, void* shared, u64 arg, const f32* pos,
              const f32* vec) __asm__("Fn_71003CC0C0");
 TKeyedPtr<void> Combine(const TKeyedPtr<void>* a, TKeyedPtr<void> b) __asm__("Fn_71003CC470");
@@ -113,8 +110,8 @@ bool IsPlaceFree(Self* self, EntityWorld* world) {
             pos[2] = pose.m[2][3];
         }
     }
-    Floats3f v = GetVector((Entity*)e, world);
-    f32 vec[3] = {v.f0, v.f1, v.f2};
+    Vec3 v = GetVector((Entity*)e, world);
+    f32 vec[3] = {v.x, v.y, v.z};
     TKeyedPtr<void> shared(self->mShared);
     Entity* ent = (Entity*)e;
     TKeyedPtr<void> other(ent->mShared);

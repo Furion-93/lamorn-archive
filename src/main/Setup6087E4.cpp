@@ -10,6 +10,7 @@
 // moves (this == &other), where other is at sp+0x50 and this inside the caller's object.
 #include "game/InputStream.h"
 #include "memory/Alloc.h"
+#include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 
 // {count, capacity, data}: moved arrays leave nothing behind, their destructor frees the data
@@ -193,7 +194,7 @@ void Setup(Module* self, CInputStream* in, u32 version) {  // hot
             ModuleElement e;
             ReadElem(&e, in, version);
             if (self->mElems.mCount >= self->mElems.mCapacity)
-                ReserveElems(&self->mElems, self->mElems.mCapacity == 0 ? 4 : self->mElems.mCapacity * 2);  // cold
+                ReserveElems(&self->mElems, DoubledCapacity(self->mElems.mCapacity));  // cold
             ModuleElement* dst = &self->mElems.mData[self->mElems.mCount++];
             for (s32 i = 0; i < 5; i++)
                 MovePair(&dst->mPairs[i], &e.mPairs[i]);
@@ -213,7 +214,7 @@ void Setup(Module* self, CInputStream* in, u32 version) {  // hot
             u32 id = in->ReadLongInline();
             s32 count = version >= 0x2F ? ReadCount(*in) : 0;
             if (self->mPairs.mCount >= self->mPairs.mCapacity)
-                ReservePairs(&self->mPairs, self->mPairs.mCapacity == 0 ? 4 : self->mPairs.mCapacity * 2);  // cold
+                ReservePairs(&self->mPairs, DoubledCapacity(self->mPairs.mCapacity));  // cold
             IdCount* dst = &self->mPairs.mData[self->mPairs.mCount++];
             dst->mId = id;
             dst->mCount = count;

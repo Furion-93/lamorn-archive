@@ -198,11 +198,15 @@ void mp4x_memo(u8*) {}
 void mp4x_story_frame(u8*) {}
 void mp4x_bossrush_frame(u8*, float) {}
 void mp4x_scene_after(u8*) {}
+void mp4x_shaders_room(const u8*) {}
+const u8* mp4x_story_room(const u8*) { return nullptr; }
 float mp4x_bossrush_force() { return 1; }
 bool mp4x_bossrush_on() { return false; }
 BossPlace mp4x_boss_place(int) { static const u8 kNo[16] = {}; return {kNo, kNo, kNo, kNo, 1, true}; }
 bool mp4x_bossrush_mood(port::nvn::Mood*) { return false; }
 bool mp4x_bossrush_burst(port::nvn::Burst*) { return false; }
+bool mp4x_bossrush_aura(port::nvn::Aura*) { return false; }
+float mp4x_bossrush_harder(bool) { return 1; }
 bool mp4x_bossrush_fallen(const u8*, const float*, u32) { return false; }
 int mp4x_bossrush_fence(port::challenges::Light*, int) { return 0; }
 static bool sFight = true, sRun = false;

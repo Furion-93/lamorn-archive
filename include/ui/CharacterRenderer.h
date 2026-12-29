@@ -4,6 +4,7 @@
 #include "ui/JointPose.h"
 #include "ui/ModelNode.h"
 #include "ui/ModelNodeDesc.h"
+#include "ui/PoseValue.h"
 #include "ui/SpriteRenderer.h"
 #include "util/HeapFreeSel.h"
 #include "util/String.h"
@@ -134,30 +135,6 @@ struct PlaceTransform {
     f32 mPosition[3];  // 0x1C
 };
 SIZE_ASSERT(PlaceTransform, 0x28);
-
-// where the pose of a character keeps a value, given as a u32
-struct PoseValue {
-    static constexpr u32 kNowhere = 0xFFFFFFFF;  // it does not have it
-
-    enum Kind : u32 {
-        kAnimated = 0,
-        kJoint = 2,   // its transform
-        kMatrix = 3,  // of a joint, a PoseMatrix
-    };
-    enum Type : u32 {
-        kNumber = 7,
-        kRotation = 9,  // four numbers
-    };
-
-    u32 mBlock : 6;
-    u32 mIndex : 10;  // in words of 4 bytes, for a matrix 8
-    u32 mType : 5;    // Type
-    u32 mKind : 3;    // which of Pose::GetBlocks
-    u32 mUnk24 : 2;
-    u32 mUnk26 : 1;  // the joint for the bounds of the whole model, see ModelBounds
-    u32 mUnk27 : 5;
-};
-SIZE_ASSERT(PoseValue, 4);
 
 // how far an animation moves the root
 struct ClipMotion {
@@ -622,10 +599,10 @@ struct AnimatedCharacter {
         u8* const* GetBlocks(u32 kind) const { return ((u8* const* const*)&mAnimated)[kind]; }
         // a flag, 0 or 1; `value`: the PoseValue as a u32. 0 when there are no blocks of its kind
         [[gnu::always_inline]] u32 GetFlag(u32 value) const {
-            const u32* const* blocks = ((const u32* const* const*)&mAnimated)[(value >> 21) & 7];
+            const u32* const* blocks = ((const u32* const* const*)&mAnimated)[PoseValue::KindOf(value)];
             if (!blocks)
                 return 0;
-            return (blocks[value & 0x3F][((value >> 11) & 0x1F) + 1] >> ((value >> 6) & 0x1F)) & 1;
+            return (blocks[PoseValue::BlockOf(value)][PoseValue::FlagWordOf(value) + 1] >> ((value >> 6) & 0x1F)) & 1;
         }
 
         ValueBlock** mAnimated;  // 0x30, from the animations; these three are the blocks and for the PoseSteps

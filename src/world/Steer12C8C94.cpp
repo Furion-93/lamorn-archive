@@ -18,6 +18,7 @@
 #include "math/Near.h"
 #include "math/Normalize.h"
 #include "math/Numbers.h"
+#include "math/Placement.h"
 #include "math/Vectors.h"
 #include "util/FastMath.h"
 
@@ -28,13 +29,9 @@ extern f32 gTurnFalloff __asm__("g_7101A743A8");
 
 struct Obj;
 struct Limits;
-struct XformTarget {
-    u8 _00[0x3C];
-    Vec3 mPos;  // 0x3C
-};
 struct Target {
     u8 _00[0x38];
-    XformTarget* mXform;  // 0x38
+    Placement* mXform;  // 0x38
 };
 f32 RangeLeft(Obj* self, Limits* limits, const Vec3* pos) __asm__("_Z9Get354C68P9Obj354C68PhS1_");  // 0x7100354C68
 

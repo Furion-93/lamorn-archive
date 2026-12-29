@@ -5,6 +5,7 @@
 #include "game/PlayerAim.h"
 #include "memory/Alloc.h"
 #include "util/Atomic.h"
+#include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 #include "util/SharedPtr.h"
@@ -77,7 +78,7 @@ void MoverList::Build(EntityWorld* world) {
                 continue;
             Reserve(&movers, mCount);
             if (movers.mCount >= movers.mCapacity)
-                ReserveU32HeapArray(&movers, movers.mCapacity == 0 ? 4 : movers.mCapacity * 2);
+                ReserveU32HeapArray(&movers, DoubledCapacity(movers.mCapacity));
             movers.mData[movers.mCount++] = mover;
         }
     }

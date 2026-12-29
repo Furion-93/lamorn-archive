@@ -2,6 +2,7 @@
 // Byte stream writer, the counterpart of CInputStream. Layout from the inline writers in
 // Transform34::PutTo (0x7100D4D570); names are guesses. Values are big-endian unless mNativeOrder is set.
 #include "types.h"
+#include "util/SwapBytes.h"
 
 class COutputStream {
 public:
@@ -110,7 +111,7 @@ public:
     [[gnu::always_inline]] void WriteLong(u32 value) {
         // written out: a block with only llvm.bswap gets no count from the sample profile
         if (mNativeOrder == 0)
-            value = value >> 24 | (value >> 8 & 0xFF00) | (value << 8 & 0xFF0000) | value << 24;  // cold
+            value = SwapBytesSpelled(value);  // cold
         u32 v = value;
         mTotalWritten += 4;
         WriteRaw(&v, 4);

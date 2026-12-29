@@ -7,6 +7,7 @@
 // covered (the copy and free of a list that grows stay unexecuted). Mutants: 15 of 18 executed caught, 2 inconclusive
 // (the local points, weak stack notes), 1 missed (a constant stack argument of a stub). Same size as the original;
 // the frame order and some scheduling differ.
+#include "math/LoadVec.h"
 #include "math/RowSum.h"
 #include "memory/Alloc.h"
 #include "world/Navigator.h"
@@ -16,7 +17,7 @@ void PushRegion(NavRegionList* list, NavRegion* const* region) __asm__("Fn_71001
 
 // {x, y, z, 1}
 [[gnu::always_inline]] static inline float32x4_t LoadPoint(const AudioVec3* v) {
-    return vcombine_f32(vld1_f32(&v->x), vcreate_f32(__builtin_bit_cast(u32, v->z) | 0x3F80000000000000ull));
+    return LoadXyz1(&v->x);
 }
 
 [[gnu::always_inline]] static inline void StorePoint(AudioVec3* out, const f32 (&v)[3]) {

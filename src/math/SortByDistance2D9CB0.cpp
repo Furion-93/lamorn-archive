@@ -1,5 +1,6 @@
 // Quicksort of object pointers by their distance to a point (insertion sort for up to 20 elements,
 // median of three by Fn_71002D9EB0, recursion into the left part). Names are guesses.
+#include "math/CloserPred.h"
 #include "math/Types.h"
 #include "math/VectorMath.h"
 
@@ -16,10 +17,6 @@ struct Body {
 struct Elem {
     u8 _00[0x20];
     Body* mBody;  // 0x20
-};
-
-struct CloserPred {
-    const Vec3* center;
 };
 
 void Median3(Elem** a, Elem** b, Elem** c, CloserPred* pred) __asm__("Fn_71002D9EB0");

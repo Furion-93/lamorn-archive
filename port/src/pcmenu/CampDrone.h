@@ -21,10 +21,13 @@ struct Drone {
     Bytes clip;             // the animation it hovers with
     float at[3], turn;      // the drone, in degrees
     float front, floor;     // she stands so far in front of it
+    uint8_t own = 7;        // for OwnGuid: another one for each
+    Bytes ownFigure = {};   // what the figure is called in it, empty: nobody asks
 };
 const Drone& TheDrone();
+const Drone& TheOtherDrone();
 // The camp with both in it. loads: GUID and type of each asset the drone needs
-Bytes AddDrone(const Bytes& camp, const Bytes& tower, const Drone& drone, AssetLibrary* library, std::map<Bytes, Bytes>* loads);
+Bytes AddDrone(const Bytes& camp, const Bytes& tower, const std::vector<Drone>& drones, AssetLibrary* library, std::map<Bytes, Bytes>* loads);
 // For the overlay: (place in the table of contents, new content)
 std::pair<size_t, Bytes> CampWithDrone(std::ifstream& package, const Bytes& contents, const std::string& path);
 

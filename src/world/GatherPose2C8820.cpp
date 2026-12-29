@@ -8,26 +8,12 @@
 #include "game/EntityWorld.h"
 #include "graph/FloatNode.h"
 #include "main/Module.h"
+#include "ui/NodeValues.h"
 
 extern const Quat kDefault __asm__("g_71013D0BA0");  // {0, 0, 0, 1}
 extern const u32 kNoHandle __asm__("g_71013CE3C0");  // 0xFFFFFFFF
 
-struct NodeValues {
-    u64 m00;
-    u64 m08;
-    u32 m10;
-    u8 m14;
-    Quat m18;  // 0x18
-    Quat m28;  // 0x28
-};
 static_assert(sizeof(NodeValues) == 0x38);
-
-struct ModelNodeWithValues {
-    u8 unk000[0x158];
-    u8 mAreValuesChanged : 1;  // 0x158
-    u8 unk159[3];
-    u8 mValues[0x38];  // 0x15C
-};
 
 struct NodeRef {
     u8 _00[8];

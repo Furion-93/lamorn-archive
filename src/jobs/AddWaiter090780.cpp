@@ -4,6 +4,7 @@
 // moved-from temporary released. Nothing happens for an empty handle. Names are guesses.
 #include "jobs/HandleListJob.h"
 #include "memory/HeapAlloc.h"
+#include "util/DoubledCapacity.h"
 
 void GrowWaiters(TJobArray<JobWeakHandle>* arr, s64 cap) __asm__("Fn_71000915E8");
 
@@ -21,7 +22,7 @@ void AddWaiter(JobBase* self, const JobHandle* job) {
         return;
     TJobArray<JobWeakHandle>& arr = self->mWaiters;
     s64 need = (s64)arr.mCount + 1;
-    if ((u64)need > (u64)(s64)arr.mCapacity) {
+    if ((u64)need > (u64)arr.mCapacity) {
         s32 grown = arr.mCapacity * 2;
         s64 cap = (u32)grown > 1 ? grown : 1;
         if ((u64)cap < (u64)need)
@@ -53,7 +54,7 @@ void AddWaiter(JobBase* self, const JobHandle* job) {
     WeakAddRef(control);
     JobBase* target = job->mJob;
     if (arr.mCount >= arr.mCapacity)
-        GrowWaiters(&arr, arr.mCapacity == 0 ? 4 : arr.mCapacity * 2);
+        GrowWaiters(&arr, DoubledCapacity(arr.mCapacity));
     JobWeakHandle* slot = &arr.mItems[arr.mCount++];
     slot->mControl = control;
     slot->mJob = target;
@@ -87,7 +88,7 @@ void AddDependency(HandleListJobRef* self, const JobHandle* dep) {
     DestroyHandle(&tmp);
     JobHandleVector& list = self->mJob->mHandles;
     s64 need = (s64)list.mCount + 1;
-    if ((u64)need > (u64)(s64)list.mCapacity) {
+    if ((u64)need > (u64)list.mCapacity) {
         s32 grown = list.mCapacity * 2;
         s64 cap = (u32)grown > 1 ? grown : 1;
         if ((u64)cap < (u64)need)
@@ -95,7 +96,7 @@ void AddDependency(HandleListJobRef* self, const JobHandle* dep) {
         list.Reserve(cap);
     }
     if (list.mCount >= list.mCapacity)
-        list.Reserve(list.mCapacity == 0 ? 4 : list.mCapacity * 2);
+        list.Reserve(DoubledCapacity(list.mCapacity));
     JobHandle* slot = &list.mData[list.mCount++];
     SharedControl* depControl = dep->mControl;
     depControl->AddRef();

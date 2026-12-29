@@ -25,7 +25,7 @@ struct PairArrays6626F0 {
 // 0x71006626F0
 void PairArrays6626F0::GrowOne() {
     u64 need = (s64)mA.mCount + 1;
-    u64 cap = (u64)(s64)mA.mCapacity;
+    u64 cap = (u64)mA.mCapacity;
     if (need <= cap)
         return;  // hot
     u64 doubled = Opaque(cap) * 2;    // warm 10
@@ -53,7 +53,7 @@ struct PairArrays {
 // 0x710084D0F0
 void PairArrays::GrowOne() {
     u64 need = (s64)mA.mCount + 1;
-    u64 cap = (u64)(s64)mA.mCapacity;
+    u64 cap = (u64)mA.mCapacity;
     if (need <= cap)
         return;  // hot
     u64 doubled = Opaque(cap) * 2;    // warm 10

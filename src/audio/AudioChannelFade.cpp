@@ -2,6 +2,7 @@
 // channels fade in or out towards 0/1, and the bits of the channels whose level changed are collected
 // in a 256-bit mask. Names are guesses.
 #include "audio/AudioSlot.h"
+#include "util/Bits.h"
 
 struct ChannelFadeEntry {
     u8 mBit;          // 0x00, bit index in the masks
@@ -56,7 +57,7 @@ AudioChannelMask UpdateAudioChannels(void* channels, SoundStates* states, f32 dt
             e->mLevel = next;  // cold
         }
         if (next != level)
-            changed.mBits[e->mBit >> 5] |= 1u << (e->mBit & 31);  // cold
+            AddBit(changed.mBits, e->mBit);  // cold
     }
     for (s32 i = 0; i < 8; i++)
         table->mChanged.mBits[i] |= changed.mBits[i];

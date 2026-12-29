@@ -2,6 +2,7 @@
 // (at least 4) when it is full. Names are guesses.
 #include "types.h"
 #include "unk/InlineVec.h"
+#include "util/DoubledCapacity.h"
 
 // as in src/util/ArenaPodReserve.cpp
 struct Head {
@@ -28,7 +29,7 @@ void PushArena(ArenaArray* a, const Elem* e)
 // 0x71006BD084
 void PushArena(ArenaArray* a, const Elem* e) {  // hot 100000
     if (a->mCount >= a->mCapacity)
-        ReserveArena(a, a->mCapacity == 0 ? 4 : a->mCapacity * 2);  // cold
+        ReserveArena(a, DoubledCapacity(a->mCapacity));  // cold
     Elem* dst = &a->mData[a->mCount++];
     dst->mHead = e->mHead;
     dst->mTail = e->mTail;

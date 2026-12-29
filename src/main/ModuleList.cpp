@@ -1,6 +1,7 @@
 // The module list (include/main/Module.h). Names are guesses.
 #include "main/Module.h"
 #include "memory/Alloc.h"
+#include "util/DoubledCapacity.h"
 #include "util/PlacementNew.h"
 #include "util/String.h"
 
@@ -51,7 +52,7 @@ void AddModule(const Module& module) {
 [[gnu::noinline]] void PushModuleOnHeap(const Module& module) {
     ModuleHeapList& heap = gModules.mHeap;
     if (heap.mCount >= heap.mCapacity)
-        ReserveModuleHeap(heap.mCapacity ? heap.mCapacity * 2 : 4);
+        ReserveModuleHeap(DoubledCapacity(heap.mCapacity));
     Module* slot = &heap.mData[heap.mCount++];
     new (slot) Module(module);
 }

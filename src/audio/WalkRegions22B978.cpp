@@ -40,7 +40,7 @@ struct SharedRegions {
 
 // ReserveElements (util/VectorInsert.h) for the shared region vector
 [[gnu::always_inline]] inline void Reserve(SharedRegions* vec, u64 cap) {
-    if (cap <= (u64)(s64)vec->mCapacity)
+    if (cap <= (u64)vec->mCapacity)
         return;
     TSharedPtr<NavRegion>* data = vec->Allocate(cap);
     TSharedPtr<NavRegion>* old = vec->mData;
@@ -195,7 +195,7 @@ NavWalkEnd WalkRegions(NavMesh* mesh, NavRegion* start, const AudioVec3* from, c
     for (;;) {
         if (region->mChange && region->mChange->mPartCount) {
             SharedRegions parts;
-            Reserve(&parts, (u64)(s64)mesh->mAddedRegionCount);
+            Reserve(&parts, (u64)mesh->mAddedRegionCount);
             GetParts(region, &parts);
             TSharedPtr<NavRegion> part = FindPartAhead(parts, pos, dir);
             if (!part.mPtr)

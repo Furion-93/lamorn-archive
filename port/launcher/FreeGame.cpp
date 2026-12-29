@@ -89,8 +89,11 @@ GAME bool mp4x_paused(const u8* world);                       // for BossRush.cp
 GAME void mp4x_bossrush_frame(u8* world, float seconds);  // there
 GAME void mp4x_scene_after(u8* world);  // SkipScenes.cpp
 float mp4x_bossrush_force();
+float mp4x_bossrush_harder(bool player);  // what a hit counts, on her or on others
 bool mp4x_bossrush_fallen(const u8* name, const float* hit, u32 who);  // somebody's health is gone: the GUID of the component, the place of the hit or null, whom it hit. true: a boss, who keeps 0.05 of it
 bool mp4x_bossrush_on();
+void mp4x_shaders_room(const u8* room);     // ShadersAhead.cpp
+GAME const u8* mp4x_story_room(const u8* world);  // StoryStart.cpp
 bool mp4x_bossrush_can(bool run);
 bool mp4x_bossrush_visits();
 void mp4x_bossrush_home();
@@ -1561,6 +1564,7 @@ u64 __wrap__ZN6CWorld18UpdateSaveRequestsEv(u8* world, float seconds) {
         VarmisFrame(world);
         mp4x_story_frame(world);
         mp4x_bossrush_frame(world, seconds);
+        mp4x_shaders_room(mp4x_story_room(world));
         mp4x_scene_after(world);
         if (!freegame::Active()) MarkCrystals(world);
         Challenges(world, seconds);
@@ -1642,6 +1646,7 @@ float __wrap__Z14GetExtraFactorP12StateContextPK10EntityInfoPK15DamageResponses(
     const float factor = __real__Z14GetExtraFactorP12StateContextPK10EntityInfoPK15DamageResponses(world, entity, responses);
     const float mods = (mp4x_encounters_harder() ? OfEncounter(world, entity) : 1) * VarmisHarder(world, entity);
     if (const float force = mp4x_bossrush_force(); force > 1 && entity && entity != PlayerEntity(world)) return factor * force;  // a test
+    if (mp4x_bossrush_on() && entity) return factor * mp4x_bossrush_harder(entity == PlayerEntity(world));
     return mods * (freegame::Active() ? factor * Grown(world, entity) : factor);
 }
 

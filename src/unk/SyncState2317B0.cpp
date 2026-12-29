@@ -24,7 +24,7 @@ struct SharedPtrVector {
         for (TSharedPtr<void>*it = mData, *e = mData + mCount; it != e; ++it)
             it->~TSharedPtr<void>();
         mCount = 0;
-        ReserveElements<TSharedPtr<void>>(this, (u64)(s64)other.mCount);
+        ReserveElements<TSharedPtr<void>>(this, (u64)other.mCount);
         Insert(mData + mCount, other.mCount, other.mData);
     }
 };

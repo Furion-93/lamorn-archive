@@ -101,29 +101,29 @@ void UpdateFacingForAttack(VineFacing* self, EntityWorld* world, f32 dt) {
         return;
     }
     EntityEntry* table = world->mEntries;
-    EntityBase* coreEntity = FindLiveIn(table, self->mCoreEntity);
+    EntityBase* coreEntity = FindLiveEntityIn(table, self->mCoreEntity);
     if (!coreEntity)
         return;
     AiEntity* coreInfo = EntityOf(coreEntity);
     if (!coreInfo)
         return;
-    EntityBase* core = FindLiveIn(table, GetComponent(coreInfo, kTypeCarvexCore));
+    EntityBase* core = FindLiveEntityIn(table, GetComponent(coreInfo, kTypeCarvexCore));
     if (!core || core->GetTypeId() != kTypeCarvexCore || core->GetTypeId() != kTypeCarvexCore)
         return;
     EntityBase* targeting = table[SlotOf(self->mTargeting)].mEntity;
     targeting->GetTypeId();
-    EntityBase* target = FindLiveIn(table, ((Targeting*)targeting)->mTarget);
+    EntityBase* target = FindLiveEntityIn(table, ((Targeting*)targeting)->mTarget);
     if (!target)
         return;
     AiEntity* targetInfo = EntityOf(target);
     if (!targetInfo || !IsActive(targetInfo))
         return;
-    PhysicsBody* body = (PhysicsBody*)FindLiveIn(table, self->mPhysics);
+    PhysicsBody* body = (PhysicsBody*)FindLiveEntityIn(table, self->mPhysics);
     if (body && ((EntityBase*)body)->GetTypeId() != kTypePhysics)
         body = nullptr;
 
     AudioVec3 dir = GroundDirection(&targetInfo->mTransform->mPos.x, &self->mEntity->mTransform->mPos.x);
-    EntityBase* holder = FindLiveIn(table, ((CarvexCore*)core)->mHealthHolder);
+    EntityBase* holder = FindLiveEntityIn(table, ((CarvexCore*)core)->mHealthHolder);
     if (holder && holder->GetTypeId() != kTypeHealthHolder)
         holder = nullptr;
     AiHealth* health = ((AiHealthHolder*)holder)->mHealth;

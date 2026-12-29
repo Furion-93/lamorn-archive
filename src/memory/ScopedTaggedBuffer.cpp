@@ -1,6 +1,7 @@
 // A heap buffer allocated with the thread's allocation flags set to 0x100 (nine identical copies in
 // the binary). Names are guesses.
 #include "memory/Alloc.h"
+#include "memory/ScopedTaggedBufferUnchecked.h"
 #include "memory/ThreadAlloc.h"
 
 struct ScopedTaggedBuffer {
@@ -19,12 +20,6 @@ ScopedTaggedBuffer::ScopedTaggedBuffer(u64 size) {
         data = nullptr;  // cold
     mData = data;
 }
-
-struct ScopedTaggedBufferUnchecked {
-    void* mData;
-
-    explicit ScopedTaggedBufferUnchecked(u64 size);  // 0x71001868D4
-};
 
 // 0x71001868D4
 ScopedTaggedBufferUnchecked::ScopedTaggedBufferUnchecked(u64 size) {

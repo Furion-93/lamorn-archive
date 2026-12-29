@@ -15,6 +15,7 @@
 #include "math/Vectors.h"
 #include "physics/ShapeDriver.h"
 #include "util/FastMath.h"
+#include "util/OptionalOf.h"
 
 namespace phys {
 
@@ -30,11 +31,6 @@ struct OptionalIgnoredHits {
     u8 _DE9[7];
 };
 static_assert(sizeof(OptionalIgnoredHits) == 0xDF0);
-
-struct OptionalDirection {
-    Vec3 mValue;
-    bool mHas;  // 0x0C
-};
 
 // the way of the middle of the shape
 struct ShapeWay {
@@ -115,7 +111,7 @@ void CopyIgnoredHits(OptionalIgnoredHits* to,
 ShapeWay GetShapeWay(Body* body, Pose* wanted) __asm__("_Z9GetF6E48CP9ObjF6E48CPh");  // 0x7100F6E48C
 // what of the hits lets the body through
 OptionalIgnoredHits FindIgnored(
-    ShapeDriver* driver, World* world, Body* body, OptionalDirection* dir,
+    ShapeDriver* driver, World* world, Body* body, OptionalOf<Vec3>* dir,
     CastHits* hits) __asm__("_Z10Init33F9D4P9Obj33F9D4PhS1_S1_S1_mmmffffffff");  // 0x710033F9D4
 // the normal of what stops the body, against its way
 u32 GetHitNormal(World* world, u32* self, CastHits* hits, CastState* state,
@@ -193,7 +189,7 @@ struct Direction {
         } else {
             s32 n = fromBodies.mCount;
             if (n >= 1)
-                __builtin_memcpy(bodies.mBodies, fromBodies.mBodies, (u64)(s64)n * 4);
+                __builtin_memcpy(bodies.mBodies, fromBodies.mBodies, (u64)n * 4);
             fromBodies.mCount = 0;
             to->mValue.mHits.InitMove(from->mValue.mHits);
             to->mHas = true;
@@ -299,7 +295,7 @@ ShapeStep MoveShape(ShapeDriver* driver, World* world, Body* body, Pose* wanted,
                     break;
                 }
             }
-            OptionalDirection none;
+            OptionalOf<Vec3> none;
             none.mHas = false;
             OptionalIgnoredHits found = FindIgnored(driver, world, body, &none, &sweep.mHits);
             MoveIgnoredHits(&ignored, &found);
@@ -322,7 +318,7 @@ ShapeStep MoveShape(ShapeDriver* driver, World* world, Body* body, Pose* wanted,
             timePart = 1.0f;
         } else {
             {
-                OptionalDirection along;
+                OptionalOf<Vec3> along;
                 along.mValue = dir;
                 along.mHas = true;
                 OptionalIgnoredHits found = FindIgnored(driver, world, body, &along, &sweep.mHits);

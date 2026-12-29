@@ -15,7 +15,7 @@ void ReserveArenaPod32(ArenaPodArray32* a, u64 count);  // 0x71003F53F4
 
 // 0x71003F53F4
 [[gnu::cold]] void ReserveArenaPod32(ArenaPodArray32* a, u64 count) {  // hot
-    if ((u64)(s64)a->mCapacity >= count)
+    if ((u64)a->mCapacity >= count)
         return;
     u64 bytes = count * 4;
     u32* data;
@@ -60,7 +60,7 @@ void ReserveArenaPod64(ArenaPodArray64* a, u64 count)
 // the same for 8-byte items (arena buffers aligned to 4 only)
 // 0x710054457C
 [[gnu::cold]] void ReserveArenaPod64(ArenaPodArray64* a, u64 count) {  // hot
-    if ((u64)(s64)a->mCapacity >= count)
+    if ((u64)a->mCapacity >= count)
         return;
     u64 bytes = count * 8;
     u64* data;
@@ -109,7 +109,7 @@ void ReserveArenaShared(ArenaSharedArray* a, u64 count);  // 0x71002EE270
 
 // 0x71002EE270
 void ReserveArenaShared(ArenaSharedArray* a, u64 count) {
-    if ((u64)(s64)a->mCapacity >= count)
+    if ((u64)a->mCapacity >= count)
         return;
     u64 bytes = count * 16;
     TSharedPtr<void>* data;
@@ -174,7 +174,7 @@ void ReserveArenaItems(ArenaItemArray* a, u64 count)
 
 // 0x71006B6798
 void ReserveArenaItems(ArenaItemArray* a, u64 count) {  // hot
-    if ((u64)(s64)a->mCapacity >= count)
+    if ((u64)a->mCapacity >= count)
         return;
     u64 bytes = count * sizeof(Item);
     Item* data;
@@ -234,7 +234,7 @@ void ReserveArena(ArenaArray7632CC* a, u64 count)
 // new arena use are swapped)
 // 0x71007632CC
 [[gnu::cold]] void ReserveArena(ArenaArray7632CC* a, u64 count) {  // hot
-    if ((u64)(s64)a->mCapacity >= count)
+    if ((u64)a->mCapacity >= count)
         return;  // warm 5000
     u64 bytes = count * sizeof(Elem);
     Elem* data;
@@ -293,7 +293,7 @@ void ReserveArena(ArenaArray772618* a, u64 count)
 // the same for 0xC-byte items with an out-of-line (empty) destructor
 // 0x7100772618
 [[gnu::cold]] void ReserveArena(ArenaArray772618* a, u64 count) {  // hot
-    if ((u64)(s64)a->mCapacity >= count)
+    if ((u64)a->mCapacity >= count)
         return;
     u64 bytes = count * sizeof(Elem12);
     Elem12* data;
@@ -341,7 +341,7 @@ void ReserveArenaShared53643C(ArenaSharedArray* a, u64 count);  // 0x710053643C
 // the shared pointers again, the old buffer goes back to its heap
 // 0x710053643C
 [[gnu::cold]] void ReserveArenaShared53643C(ArenaSharedArray* a, u64 count) {  // hot
-    if ((u64)(s64)a->mCapacity >= count)
+    if ((u64)a->mCapacity >= count)
         return;
     u64 bytes = count * 16;
     TSharedPtr<void>* data;
@@ -409,7 +409,7 @@ void ReserveArenaPod16(ArenaPodArray16* a, u64 count) __asm__("Fn_71004A1980");
 
 // 0x71004A1980
 [[gnu::cold]] void ReserveArenaPod16(ArenaPodArray16* a, u64 count) {  // hot
-    if ((u64)(s64)a->mCapacity >= count)
+    if ((u64)a->mCapacity >= count)
         return;
     u64 bytes = count * 16;
     Pod16* data;
@@ -446,7 +446,7 @@ void ReserveArenaSharedFree(ArenaSharedArray* a, u64 count)
 
 // 0x71008CAD8C
 [[gnu::cold]] void ReserveArenaSharedFree(ArenaSharedArray* a, u64 count) {  // hot 10000
-    if ((u64)(s64)a->mCapacity >= count)
+    if ((u64)a->mCapacity >= count)
         return;
     u64 bytes = count * 16;
     TSharedPtr<void>* data;

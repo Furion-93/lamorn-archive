@@ -15,7 +15,7 @@ void Reserve(HeapArray<Elem>* vec, u64 cap) __asm__("_Z20ReserveEFA290_368504P9V
 
 // 0x7100368504
 void Reserve(HeapArray<Elem>* vec, u64 cap) {
-    if ((u64)(s64)vec->mCapacity >= cap)
+    if ((u64)vec->mCapacity >= cap)
         return;
     u64 bytes = cap * sizeof(Elem);
     Elem* data = bytes ? (Elem*)HeapAllocArray(bytes) : nullptr;  // hot

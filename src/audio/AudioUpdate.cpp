@@ -245,7 +245,7 @@ static void UpdateListener(AudioListener* listener) {
     bool occlusionOn = listener->IsOcclusionOn();
     bool trackingOn = listener->IsTrackingOn();
 
-    u64 limit = (u64)(s64)gAudioEmitters.mKeyCount >> 3;
+    u64 limit = (u64)gAudioEmitters.mKeyCount >> 3;
     if (limit <= 0x20)
         limit = 0x20;
     if ((u64)((s64)gAudioEmitters.mKeyCount - gAudioEmitters.mSorted) > limit)
@@ -465,7 +465,7 @@ void UpdateAudioSystem(f32 dt) {  // 0x7100236D78
     }
 
     AudioEngine* engine = gAudioEngine;
-    if (LoadAcquire(&engine->mUpdating) & 1)
+    if (LoadFlag(&engine->mUpdating))
         return;
 
     // the engine's frame time (AudioEngine::GetFrameTime inlined)

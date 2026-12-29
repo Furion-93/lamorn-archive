@@ -171,9 +171,9 @@ static inline Side ChooseSide(BranchEffect* self, EffectContext* ctx, PointArray
     return side;
 }
 
-static inline f32 GetRandomTurn(BranchEffect* self, EffectContext* ctx, OptionalAngle* angle) {
+static inline f32 GetRandomTurn(BranchEffect* self, EffectContext* ctx, OptionalOf<f32>* angle) {
     if (angle->mHas)
-        return angle->mDegrees;
+        return angle->mValue;
     f32 flatness = 1.0f;
     if (EffectProperty* p = self->mParams->mFlatness)
         p->GetFloat(ctx, self->mId, &flatness);
@@ -182,7 +182,7 @@ static inline f32 GetRandomTurn(BranchEffect* self, EffectContext* ctx, Optional
     if (NextRandom(&self->mSeed) & 0x10000)
         degrees = -degrees;
     angle->mHas = true;
-    angle->mDegrees = degrees;
+    angle->mValue = degrees;
     return degrees;
 }
 
@@ -234,7 +234,7 @@ static inline AudioVec3 GetFramePos(EffectContext* ctx) {
 
 // 0x710031AF2C
 void SpreadBranch(BranchEffect* self, EffectContext* ctx, PointArray* out, FloatSpan* weights, FloatSpan* jitter,
-                  OptionalAngle* angle) {
+                  OptionalOf<f32>* angle) {
     BranchParams* params = self->mParams;
     Side side = ChooseSide(self, ctx, out);
     f32 randomTurn = GetRandomTurn(self, ctx, angle);

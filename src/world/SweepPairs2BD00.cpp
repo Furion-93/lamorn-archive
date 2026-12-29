@@ -7,6 +7,7 @@
 // 22/24 caught (one not executed). Not covered: a heap block left in the pass, one rotation case.
 #include "game/ComponentTypes.h"
 #include "game/EntityWorld.h"
+#include "util/Bits.h"
 #include "util/Heap.h"
 #include "util/VirtualSlots.h"
 #include "world/SweepBroadphase.h"
@@ -106,11 +107,11 @@ struct HandleBits {
 
     [[gnu::always_inline]] bool Test(u32 id) const {
         u32 i = SlotOf(id);
-        return mWords[i >> 5] >> (i & 31) & 1;
+        return TestBit(mWords, i);
     }
     [[gnu::always_inline]] void Set(u32 id) {
         u32 i = SlotOf(id);
-        mWords[i >> 5] |= 1u << (i & 31);
+        AddBit(mWords, i);
     }
 };
 

@@ -6,6 +6,7 @@
 
 #include "util/Bytes.h"
 #include "util/Heap.h"
+#include "util/OptionalOf.h"
 #include "util/PlacementNew.h"
 
 extern u8 kBlockVtable[] __asm__("g_71017C28C8");
@@ -17,12 +18,6 @@ struct Src {
     const u8* mBlock;  // 0x38, 0x30 bytes
 };
 
-template <class T>
-struct Opt {
-    T mValue;
-    bool mHas;
-};
-
 struct Object {
     Src* mSrc;             // 0x00 (block 0x10)
     void* mA;              // 0x08
@@ -30,8 +25,8 @@ struct Object {
     void* mC;              // 0x18
     u32 mCount;            // 0x20
     u8 pad24[0x14];
-    Opt<u8[0x30]> mBlock;  // 0x38 (block 0x48), flag at 0x68
-    Opt<u32> mWord;        // 0x6C (block 0x7C), flag at 0x70
+    OptionalOf<u8[0x30]> mBlock;  // 0x38 (block 0x48), flag at 0x68
+    OptionalOf<u32> mWord;        // 0x6C (block 0x7C), flag at 0x70
 };
 
 struct Ctrl {

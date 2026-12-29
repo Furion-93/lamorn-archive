@@ -218,8 +218,8 @@ struct HitConditions {
             mBuckets[i] = mEnd;
         Node* node = mFirst;
         mBuckets[0] = node;
-        for (u64 i = 0; i < (u64)(s64)(mNumBuckets - 1);) {
-            while (node != mEnd && (u64)(s64)node->mName % (u64)(s64)(mNumBuckets - 1) == i)
+        for (u64 i = 0; i < (u64)(mNumBuckets - 1);) {
+            while (node != mEnd && (u64)node->mName % (u64)(mNumBuckets - 1) == i)
                 node = node->mNext;
             mBuckets[++i] = node;
         }

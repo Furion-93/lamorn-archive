@@ -77,7 +77,7 @@ void DrainQueue(Owner* self) {
             if (!(spent < budget) || left == 0)
                 break;
         } while (true);
-        if (n >= 1 && (!(LoadAcquire(&job->mRunning) & 1) || job->IsDone())) {
+        if (n >= 1 && (!LoadFlag(&job->mRunning) || job->IsDone())) {
             StoreRelease(&job->mRunning, 1);
             JobQueue* jobs = gJobSystem->mQueue;
             DrainJob* next = self->mJob;

@@ -6,6 +6,7 @@
 #include "game/GameVariables.h"
 #include "game/PlayerAim.h"
 #include "math/Types.h"
+#include "util/OptionalOf.h"
 #include "util/VirtualSlots.h"
 
 struct Listener;
@@ -27,7 +28,7 @@ struct PlacedModel : VirtualSlots<32> {
     virtual void Unk108();
     virtual void Unk110();
     virtual void Unk118();
-    virtual void SetMovement(const OptAimVec3* movement);  // +0x120
+    virtual void SetMovement(const OptionalOf<Vec3>* movement);  // +0x120
     virtual void ClearMovement();                          // +0x128
 };
 // the values of a model's parameters lie one after the other; the layout tells where each begins
@@ -47,7 +48,7 @@ struct EffectModel {
         return mParamValues + ValueIndexOf(mParamLayout->mParams[index].mPlace);
     }
     // it is carried along with what the ball stands on
-    [[gnu::always_inline]] void SetMovement(const OptAimVec3* movement) {
+    [[gnu::always_inline]] void SetMovement(const OptionalOf<Vec3>* movement) {
         if (movement->mHas)
             ((PlacedModel*)this)->SetMovement(movement);
         else if (mHasMovement)
@@ -160,7 +161,7 @@ struct MorphBall : AimComponent {
     f32 mFastTime;            // 0x1400, moves faster than mFastSpeed but not straight
     f32 mTrailOverrideTime;   // 0x1404
     bool mIsTrailOverridden;  // 0x1408 (script: CancelMorphBallTrailOverride)
-    OptAimVec3 mGroundPos;    // 0x140C, where the body below it was
+    OptionalOf<Vec3> mGroundPos;    // 0x140C, where the body below it was
     u32 mGround;              // 0x141C, handle of that body
     u8 _1420[0x25D8 - 0x1420];
     s32 mToggleDisallowedCount;  // 0x25D8 (script: IncrementDisallowMorphBallToggle)

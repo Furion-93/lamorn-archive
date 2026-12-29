@@ -18,10 +18,10 @@ bool SetPoseFlag(AnimatedCharacter* self, u32 flag, bool value) {
     bool valid = (flag & 0x7FFFFFFF) != 0x7FFFFFFF;
     if (valid) {
         CharacterPose* pose = self->GetPose();
-        if (FlagBlock* const* blocks = (FlagBlock* const*)pose->GetBlocks((flag >> 21) & 7)) {
-            u32 block = flag & 0x3F;
+        if (FlagBlock* const* blocks = (FlagBlock* const*)pose->GetBlocks(PoseValue::KindOf(flag))) {
+            u32 block = PoseValue::BlockOf(flag);
             u32 bit = flag >> 6;
-            u32 word = (flag >> 11) & 0x1F;
+            u32 word = PoseValue::FlagWordOf(flag);
             u32* bits = &blocks[block]->mBits[word];
             u32 mask = 1u << bit;
             asm volatile("" : "+r"(word));
@@ -43,11 +43,11 @@ bool GetPoseFlag(AnimatedCharacter* self, u32 flag, bool* out) {
         return false;
     CharacterPose* pose = self->GetPose();
     bool value = false;
-    if (FlagBlock* const* blocks = (FlagBlock* const*)pose->GetBlocks((flag >> 21) & 7))
+    if (FlagBlock* const* blocks = (FlagBlock* const*)pose->GetBlocks(PoseValue::KindOf(flag)))
     {
-        u32 block = flag & 0x3F;
+        u32 block = PoseValue::BlockOf(flag);
         u32 bit = flag >> 6;
-        u32 word = (flag >> 11) & 0x1F;
+        u32 word = PoseValue::FlagWordOf(flag);
         value = (blocks[block]->mBits[word] >> bit) & 1;
     }
     *out = value;

@@ -24,6 +24,13 @@ enum GpuMemoryFlags : u32 { kAligned = 1 << 1 };
     return fits ? at : next;
 }
 
+[[gnu::always_inline, gnu::nodebug]] inline void Clear(GpuMemory* memory) {
+    memory->mId = GpuMemoryId::kNone;
+    memory->mOffset = 0;
+    memory->mSize = 0;
+    memory->mPtr = nullptr;
+}
+
 GpuMemory AllocGpuMemory(void* owner, u32 size, u32 align, u32 flags) __asm__("_Z11Alloc99C8A0Pvjjj");
 
 // M: block layout and register choice differ (equiv REAL-EQUAL, the yield paths not covered)
@@ -32,8 +39,10 @@ GpuMemory AllocGpuMemory(void* owner, u32 size, u32 align, u32 flags) {
     GpuMemory memory;  // hot 100000
     if (flags & kAligned) {
         s32 index;
-        if (size == 0 || (index = gAlignedRegion) < 0)
-            goto fail;
+        if (size == 0 || (index = gAlignedRegion) < 0) {
+            Clear(&memory);
+            return memory;
+        }
         GpuRegion* region = &gGpuArenas.mAligned[index];
         u32 numTries = 0;
         bool isLocked;
@@ -49,12 +58,10 @@ GpuMemory AllocGpuMemory(void* owner, u32 size, u32 align, u32 flags) {
         u32 at = Place(region->mUsed, size, 16, &end);
         if (end > region->mLimit + kGpuPageSize) {
             Unlock(&region->mLock, GpuRegion::kFull);  // cold
-            goto fail;  // cold
+            Clear(&memory);  // cold
+            return memory;  // cold
         }
-        memory.mId = GpuMemoryId::kNone;
-        memory.mOffset = 0;
-        memory.mSize = 0;
-        memory.mPtr = nullptr;
+        Clear(&memory);
         if (at + size <= region->mLimit + kGpuPageSize) {
             if (region->mMemory.mPtr == nullptr)
                 GrowRegion(owner, &region->mMemory, kGpuPageSize);  // cold
@@ -96,10 +103,6 @@ GpuMemory AllocGpuMemory(void* owner, u32 size, u32 align, u32 flags) {
             return memory;
         }
     }
-fail:
-    memory.mId = GpuMemoryId::kNone;  // cold
-    memory.mOffset = 0;  // cold
-    memory.mSize = 0;  // cold
-    memory.mPtr = nullptr;  // cold
+    Clear(&memory);  // cold
     return memory;
 }

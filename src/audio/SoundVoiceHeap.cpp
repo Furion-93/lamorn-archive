@@ -16,7 +16,7 @@ struct SoundVoiceHeap {
 void SoundVoiceHeap::Resize(s64 count, s32 fill) {
     if (mCount == count)
         return;
-    if ((u64)(s64)mCount < (u64)count) {
+    if ((u64)mCount < (u64)count) {
         Reserve(count);
         s64 n = Opaque(count - mCount);
         if (n > 0) {

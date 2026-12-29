@@ -1,4 +1,5 @@
 // Projects a point onto a plane {normal, distance}. Names are guesses.
+#include "math/CloserPred.h"
 #include "math/MatrixMath.h"
 #include "math/Types.h"
 #include "math/VectorMath.h"
@@ -53,10 +54,6 @@ bool CloserTo(const Vec3* p, const Positioned* a, const Positioned* b) {
 struct Placed {
     u8 unk00[0x48];
     f32 mtx[3][4];  // 0x48, translation in column 3
-};
-
-struct CloserPred {
-    const Vec3* center;
 };
 
 bool CloserPred1All(const CloserPred* pred, const Placed* a, const Placed* b)

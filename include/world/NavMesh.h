@@ -5,6 +5,7 @@
 // NavPlace is such a place together with the id of its mesh. What a character keeps is in world/Navigator.h. Names are
 // guesses; the original's are not known.
 #include "audio/AudioVec.h"
+#include "math/LoadVec.h"
 #include "math/Matrix34.h"
 #include "util/Heap.h"
 
@@ -33,7 +34,7 @@ struct NavMeshFrame : Matrix34 {
         float32x4_t c2 = vzip1q_f32(t1, t3);
         float32x4_t c3 = vzip2q_f32(t1, t3);
         float32x2_t xy = vld1_f32(&v.x);
-        float32x2_t z = vcreate_f32(*(const u32*)&v.z);
+        float32x2_t z = LoadOne(v.z);
         float32x4_t r = vmulq_lane_f32(c0, xy, 0);
         r = vfmaq_lane_f32(r, c1, xy, 1);
         r = vfmaq_lane_f32(r, c2, z, 0);
@@ -167,8 +168,10 @@ struct NavAddedRegion {
     u8 _10[0xC];
     s32 mKey;  // 0x1C, negative
     u8 _20[4];
-    // 0x24: the NavRegion*, unaligned
-    [[gnu::always_inline]] NavRegion* GetRegion() const { return *(NavRegion**)((u8*)this + 0x24); }
+    typedef NavRegion* UnalignedRegion __attribute__((aligned(4)));
+    UnalignedRegion mRegion;  // 0x24
+
+    [[gnu::always_inline]] NavRegion* GetRegion() const { return mRegion; }
 };
 
 struct NavMesh {

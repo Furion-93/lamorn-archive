@@ -3,6 +3,7 @@
 // TSharedPtr move constructor (the source is left on gNullResource) and destroyed one by one.
 // Layout from VoiceList::Update (0x7100DD61D4) and AudioPlayerList::Update (0x7100B67570).
 #include "memory/Alloc.h"
+#include "util/DoubledCapacity.h"
 #include "util/PlacementNew.h"
 #include "util/SharedPtr.h"
 
@@ -29,7 +30,7 @@ struct TSharedArray {
     [[gnu::noinline]] void PushBack(const TSharedPtr<T>& value) {
         s32 count = mCount;
         if (count >= mCapacity) {
-            Reserve(mCapacity != 0 ? mCapacity * 2 : 4);  // cold
+            Reserve(DoubledCapacity(mCapacity));  // cold
             count = mCount;  // cold
         }
         mCount = count + 1;
@@ -54,7 +55,7 @@ struct TSharedArray {
     void PushBack(TSharedPtr<T>&& value) {
         s32 count = mCount;
         if (count >= mCapacity) {
-            Reserve(mCapacity != 0 ? mCapacity * 2 : 4);  // cold
+            Reserve(DoubledCapacity(mCapacity));  // cold
             count = mCount;  // cold
         }
         mCount = count + 1;

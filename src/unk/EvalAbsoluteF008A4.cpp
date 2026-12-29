@@ -2,7 +2,9 @@
 // value (through Owner::ToAbsolute, src/unk/ToAbsolute664C8C.cpp). Names are guesses.
 // Status M: block layout differs (0xA4, original 0x98). Hand-made states (tools/synth/EvalAbsoluteF008A4.py,
 // equiv --real --no-step-in): REAL-EQUAL 100 %; a wrong result and a wrong unit are caught.
+#include "math/FloatBits.h"
 #include "types.h"
+#include "util/OptionalOf.h"
 
 struct UnitValue {
     f32 mValue;  // 0x00
@@ -42,19 +44,14 @@ struct Owner {
 u64 EvalCurve(Owner* owner, void* a, Curve* curve, f32 t) __asm__("Fn_7100BD19C8");
 void LookupF008A4Fn(Curve* curve, Lookup* out, f32 value) __asm__("Fn_710048D5A4");
 
-struct OptF32 {
-    f32 mValue;  // 0x00
-    bool mHas;   // 0x04
-};
-
-OptF32 EvalAbsolute(Owner* self, void* a, Curve* curve, f32 t) __asm__("Fn_7100F008A4");
+OptionalOf<f32> EvalAbsolute(Owner* self, void* a, Curve* curve, f32 t) __asm__("Fn_7100F008A4");
 
 // 0x7100F008A4
-OptF32 EvalAbsolute(Owner* self, void* a, Curve* curve, f32 t) {
+OptionalOf<f32> EvalAbsolute(Owner* self, void* a, Curve* curve, f32 t) {
     u64 v = EvalCurve(self, a, curve, t);
     if (v >> 32) {
         self->mLookup.mFound = 0;  // cold
-        LookupF008A4Fn(curve, &self->mLookup, __builtin_bit_cast(f32, (u32)v));  // cold
+        LookupF008A4Fn(curve, &self->mLookup, FloatFromBits((u32)v));  // cold
         if (self->mLookup.mFound) {  // cold
             UnitValue uv;
             uv.mValue = self->mLookup.mValue;

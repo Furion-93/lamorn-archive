@@ -459,6 +459,13 @@ void JustStarted() {
     gRow = {0, 1, 2}, gLast = -1, gLoaded = false;
 }
 
+ALONE bool HasRoom() {
+    if (!gSaves) return false;
+    NeedLoaded(gSaves);
+    for (int i = 0; i < kSlots; i++)
+        if (Empty(i)) return true;
+    return false;
+}
 ALONE int Keep(u8* saves, u32 entry) {
     const int from = (int)StateOf(entry) % kSlots;
     int to = 0;

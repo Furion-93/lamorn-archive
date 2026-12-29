@@ -5,6 +5,7 @@
 // (the original keeps the triangle box in memory there). Layout and scheduling differ.
 #include <arm_neon.h>
 
+#include "math/LoadVec.h"
 #include "math/RowSum.h"
 #include "math/Vectors.h"
 #include "physics/CollisionMesh.h"
@@ -36,7 +37,7 @@ static inline AudioVec3 TransformPoint(const phys::Matrix* m, const AudioVec3& v
     float32x4_t c2 = vzip1q_f32(t1, t3);
     float32x4_t c3 = vzip2q_f32(t1, t3);
     float32x2_t xy = vld1_f32(&v.x);
-    float32x2_t z = vcreate_f32(*(const u32*)&v.z);
+    float32x2_t z = LoadOne(v.z);
     float32x4_t r = vmulq_lane_f32(c0, xy, 0);
     r = vfmaq_lane_f32(r, c1, xy, 1);
     r = vfmaq_lane_f32(r, c2, z, 0);

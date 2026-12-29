@@ -18,6 +18,27 @@ struct ScratchArena {
         mUsed = size - (uintptr_t)block + (uintptr_t)ptr;
     }
 
+    // Alloc for a size that is not checked: also 0 gets a place
+    [[gnu::always_inline, gnu::nodebug]] void* AllocUnchecked(u64 size) {
+        void** block;
+        u64 used = mUsed;
+        if (mBlockSize < size + 7 + used) {
+            if (mBlockSize < size + 0xF)
+                mBlockSize = size + 0xF;
+            block = (void**)AllocScratch(mBlockSize);
+            if (!block)
+                return nullptr;
+            *block = mHead;
+            used = 8;
+            mHead = block;
+        } else {
+            block = mHead;
+        }
+        u8* ptr = Place(block, used);
+        SetUsedTo(block, ptr, size);
+        return ptr;
+    }
+
     void* Alloc(u64 size) {
         if (size == 0)
             return nullptr;

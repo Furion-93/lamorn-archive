@@ -16,6 +16,7 @@
 #include "math/Types.h"
 #include "memory/Alloc.h"
 #include "util/CString.h"
+#include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 #include "util/VirtualSlots.h"
 #include "world/EntityPlace.h"
@@ -244,7 +245,7 @@ void CollectNodes(Self* self, EntityWorld* world, Viewer* viewer, Filters* filte
 
     s64 needed = (s64)out->mCount + self->mNodeCount;
     s32 cap = out->mOnHeap ? (s32)out->mHeap.mCapacity : 16;
-    if ((u64)needed > (u64)(s64)cap) {
+    if ((u64)needed > (u64)cap) {
         u32 twice = (u32)cap << 1;
         s64 c = (s32)((u32)self->mNodeCount > twice ? (u32)self->mNodeCount : twice);
         while ((u64)c < (u64)needed)
@@ -259,7 +260,7 @@ void CollectNodes(Self* self, EntityWorld* world, Viewer* viewer, Filters* filte
         if (last->mCount != 0) {
             u32* items = last->mItems;
             u64 pos = last->mPosition;
-            u64 size = (u64)(s64)last->mCapacity;
+            u64 size = (u64)last->mCapacity;
             h = &items[pos < size ? pos : pos - size];
         }
         EntityBase* t = Alive(world, *h);
@@ -337,7 +338,7 @@ void CollectNodes(Self* self, EntityWorld* world, Viewer* viewer, Filters* filte
             HitHeap* heap = &out->mHeap;
             if (heap->mCount >= (s32)heap->mCapacity) {
                 u32 c = heap->mCapacity;
-                u32 nc = c == 0 ? 4 : c * 2;
+                u32 nc = DoubledCapacity(c);
                 if (c < nc)
                     GrowHeap(heap, (s32)nc);
             }

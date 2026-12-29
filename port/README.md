@@ -106,7 +106,7 @@ Systemsprache), `MP4_SWITCH2` (das Spiel hält sich für eine Switch 2), `MP4_HA
 `MP4_GLPROFILE=<n>` (CPU-Zeit pro Draw-Phase alle n Presents ins Log), `MP4_HITCHLOG=<ms>`
 (jedes Bild, das länger braucht, mit seinen Ursachen ins Log; `0`: auch die kurzen FPS-Zeilen nicht), `MP4_GLRING=subdata` (Ringpuffer mit
 `glNamedBufferSubData` statt gemappt), `MP4_GLSHADOW=0` (GL-Zustand bei jedem Draw komplett setzen),
-`MP4_SHADERS_AHEAD=0` (Shader des ersten Levels nicht beim Start vorbereiten, `1`: auch mit Software-Renderer), `MP4_GL_PREWARM=0` (Programme nicht schon im Hintergrund linken), `MP4_GL_PREWARM_MS=<ms>` (so lange pro Bild, Standard `2`), `MP4_GPUTIME=<ms>` (Bilder, für die die Grafikkarte länger braucht, mit den teuersten Draws), `MP4_GL_ASYNC` (Draws, deren
+`MP4_SHADERS_AHEAD=0` (Shader nicht vorbereiten, `1`: auch mit Software-Renderer), `MP4_GL_PREWARM=0` (Programme nicht schon im Hintergrund linken), `MP4_GL_PREWARM_MS=<ms>` (so lange pro Bild, Standard `2`), `MP4_GPUTIME=<ms>` (Bilder, für die die Grafikkarte länger braucht, mit den teuersten Draws), `MP4_GL_ASYNC` (Draws, deren
 Programm noch im Hintergrund linkt: Standard `2` lässt nur Objekte im Bild aus, sie erscheinen dann einen Moment später,
 statt dass das Bild ruckelt; `0` wartet immer, `1` lässt alle aus), `MP4_GL_COMPILE_THREADS=<n>` (Threads,
 die der Treiber zum Übersetzen nimmt, Standard ein Viertel der Kerne, nach einem Bild über 0,8 s alle; `-1` immer alle), `MP4_GL_SHARE=0` (gleiche Programme nicht
@@ -178,9 +178,13 @@ Der Modus hat einen eigenen Ordner `save_bossrush` neben den Spielständen: Er i
 Samus' Treffer n-fach (dann ohne Bestzeit).
 
 **Boss-Rush im Basislager:** Ein Wächter des Chrono-Turms schwebt im Basislager und bietet mit „Interagieren“ einen Lauf aus dem eigenen Spiel heraus an, ohne Neustart des Programms (`RushCamp`, „Boss-Rush-Einstellungen“, anfangs aus, nach einem Neustart; nur im
-gewöhnlichen Spiel, nicht mit Freiem Spiel, Randomizer oder dem Schalter Boss-Rush). Zur Wahl stehen nur Bosse, die in diesem Spielstand schon besiegt sind, davon die eingeschalteten; ohne einen besiegten sagt das nur eine Meldung. Der letzte Kampf der Geschichte
-fehlt dort, denn der letzte Spielstand, mit dem man ins Lager kommt, liegt vor ihm. Das eigene Spiel wartet so lange im Speicher: Nach dem Lauf, mit „Lauf aufgeben“ im Zwischenraum oder mit „Zum Basislager“ auf der Karte im Pausenmenü, steht Samus wieder vor der Drohne, mit allem, was sie vorher hatte. Auf die
+gewöhnlichen Spiel, nicht mit Freiem Spiel, Randomizer oder dem Schalter Boss-Rush). Zur Wahl stehen nur Bosse, die in diesem Spielstand schon besiegt sind, davon die eingeschalteten; ohne einen besiegten sagt das nur eine Meldung. Der letzte Kampf der Geschichte,
+Sylux (Finale), kommt dazu, sobald der Spielstand abgeschlossen ist und nach dem Finale weitergeht (siehe [Nach dem Finale](#nach-dem-finale-launcherafterfinishcpp)); dann ist auch Aberax immer dabei, selbst wenn der Stand „Nach der Story“ begann. Das eigene Spiel wartet so lange im Speicher: Nach dem Lauf, mit „Lauf aufgeben“ im Zwischenraum oder mit „Zum Basislager“ auf der Karte im Pausenmenü, steht Samus wieder vor der Drohne, mit allem, was sie vorher hatte. Auf die
 Platte schreibt ein solcher Lauf keinen Spielstand; nur seine Bestzeiten kommen zu den anderen in `save_bossrush/best.txt`. Wer zum Titelbild geht oder das Spiel beendet, macht beim letzten Speichern weiter. `launcher/RushCamp.inc` und `src/pcmenu/CampDrone.cpp`, geprüft von `test/BossRushTest.cpp`, `test/CampDroneTest.cpp` und `test/StoryStartTest.cpp`.
+
+**Sylux EX (WIP):** Neben dem Wächter schwebt ein zweiter mit roter Aura. Er bietet, sobald die Geschichte abgeschlossen ist, eine schwerere Fassung vom letzten Teil des Endkampfs an. Der Kampf beginnt sofort in der Arena und mit vollem Lebensbalken. Sylux ist 15, 25 und 35 % schneller (Phase 1 bis 3), am
+Ende 50 %, auch die Pausen zwischen seinen Angriffen werden so kürzer. Seine Angriffsfolgen sind jeweils die der nächsten Phase. Er trifft 30 % härter und nimmt 15 % weniger Schaden. Seine Aura zeigt die Phase: Violett, Purpurrot, Orangerot. Nach dem Sieg geht es direkt zurück ins Basislager, mit eigener Bestzeit (`ex`). `launcher/SyluxEx.inc`,
+`src/nvn/AuraPass.inc`; zum Testen: `MP4X_BOSSRUSH=ex`, `MP4X_EX_PACE=<x>`, `MP4X_EX_LOG=1`.
 
 ## Grüne Kristalle
 
@@ -591,8 +595,10 @@ weg. Weiterspielen kann man damit nicht, die Wahl führt zur Schwierigkeit und a
 - **Einstellung** „Nach dem Finale“ (`AfterFinish`, Seite „Spielmodus“), sie gilt beim Laden:
   - „Weiterspielen“ (ab Werk): Samus steht an der Speicherstation im Sol-Tal, mit Ausrüstung, Karte und Fortschritt.
   - „Neues Spiel“: wie im Original. Das gilt nur, bis man mit dem Stand einmal weitergespielt hat; danach ist er ein gewöhnlicher Stand.
-- Das Finale gilt danach als erledigt: Die Räume sehen es als abgeschlossen, das Basislager bietet den Weg in den Chrono-Turm nicht an. Noch einmal
-  spielen lässt es sich mit dem Stand von davor.
+- Das Finale gilt danach als erledigt: Die Räume sehen es als abgeschlossen.
+- **Finale wiederholen:** Sergeant Duke fragt im Basislager wieder, ob es in den Chrono-Turm gehen soll. Der Turm ist dann wie vor dem ersten Mal; Ausrüstung, Karte und
+  die übrige Welt bleiben. Aus dem Turm führt kein Weg zurück, und das Spiel speichert dort von selbst: Der Platz wird deshalb vorher auf einen leeren kopiert.
+  Ist keiner frei, bietet Duke den Weg nicht an, und eine Meldung im Lager sagt es. Nach dem Abschluss geht es wieder im Sol-Tal weiter.
 - **Kopie:** Treffen in einem Platz ein Stand von vor und einer von nach dem Finale aufeinander, wird der Platz vor dem Überschreiben auf einen leeren
   kopiert, mit einer Meldung. Ist keiner frei, sagt eine Meldung auch das, und es wird wie sonst gespeichert.
 - **Stände von früher**, die noch das Spiel selbst abgeschlossen hat, enthalten den Zustand der Räume nicht mehr. Mit „Weiterspielen“
@@ -822,8 +828,10 @@ Command Buffer werden damit ausgeführt.
 - **Vorbereiten beim ersten Start:** Titel und erstes Level brauchen immer dieselben Programme. `launcher/ShadersAhead.inc` sagt, welche das
   sind und an welcher Stelle der eigenen Spieldateien ihre Shader liegen (nur Stellen und Prüfsummen, erzeugt von `tools/shaderlist.py`).
   `launcher/ShadersAhead.cpp` holt sie ab dem Start aus dem RomFS, der Port übersetzt sie im Hintergrund, hinter allem, was das Spiel selbst gerade
-  braucht. Das läuft, während Logos, Titel und Vorspann zu sehen sind; die Meldung „Shader werden übersetzt“ zeigt den Anteil. Je Treiber
-  geschieht es einmal (`prepared_<Schlüssel>.txt` im Ordner `MP4_SHADERCACHE`). `MP4_SHADERS_AHEAD=0` schaltet es ab.
+  braucht. Das läuft, während Logos, Titel und Vorspann zu sehen sind; die Meldung „Shader werden übersetzt“ zeigt den Anteil. Jedes weitere
+  Gebiet hat eine eigene Liste mit dem, was noch fehlt: Sie beginnt, sobald man im Gebiet oder in einem Nachbargebiet ist (das eigene zuerst), während des
+  Spielens nur mit wenigen Programmen auf einmal und ohne Meldung. Das letzte Gebiet merkt sich `last_level.txt`, beim nächsten Start ist es gleich dran. Je Treiber
+  geschieht es je Liste einmal (`prepared_<Schlüssel>.txt` im Ordner `MP4_SHADERCACHE`). `MP4_SHADERS_AHEAD=0` schaltet es ab.
 - **Linken im Hintergrund:** Mit `GL_KHR_parallel_shader_compile` (NVIDIA, AMD, Mesa) startet der nächste
   Draw nach `nvnProgramSetShaders` das Kompilieren und Linken, ohne darauf zu warten; die Compiler-Threads
   des Treibers arbeiten, während das Spiel weiter lädt, und der erste Draw mit dem Programm findet es meist

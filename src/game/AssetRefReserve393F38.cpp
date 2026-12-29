@@ -13,7 +13,7 @@ void ReserveAssetRefs(HeapArray<AssetRef>* v, u64 count)
 // m: the original spills the copy pointers around the move instead of using x21-x23
 // 0x7100393F38
 [[gnu::cold]] void ReserveAssetRefs(HeapArray<AssetRef>* v, u64 count) {  // hot 100000
-    if ((u64)(s64)v->mCapacity >= count)
+    if ((u64)v->mCapacity >= count)
         return;
     u64 bytes = count * sizeof(AssetRef);
     AssetRef* data;

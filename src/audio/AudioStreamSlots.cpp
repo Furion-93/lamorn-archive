@@ -19,7 +19,7 @@ AudioSlot* FindOldestSlot(void* key);                     // 0x7100DC8498
 // 0x7100733F48
 void SlotValueArray::Reserve(s64 capacity) {  // hot 100
     using T = SlotValue;
-    if ((u64)(s64)mCapacity >= (u64)capacity)
+    if ((u64)mCapacity >= (u64)capacity)
         return;
     u64 bytes = (u64)capacity * sizeof(T);
     T* data;
@@ -232,7 +232,7 @@ void ConstructAudioSlot(AudioSlot* slot, const AudioStreamId* id, u8 channel) {
     s64 count = q.mCount;
     for (s64 i = 0; i != count; i++) {
         u64 at = q.mHead + i;
-        data[i] = q.mData[at - (at >= (u64)(s64)q.mCapacity ? q.mCapacity : 0)];
+        data[i] = q.mData[at - (at >= (u64)q.mCapacity ? q.mCapacity : 0)];
     }
     HeapFree(q.mData);
     q.mCapacity = 4;

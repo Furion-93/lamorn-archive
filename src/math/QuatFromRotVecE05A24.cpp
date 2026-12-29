@@ -2,6 +2,7 @@
 // identity for a vector that is not finite or too short. Names are guesses.
 #include "audio/AudioVec.h"
 #include "math/CMath.h"
+#include "math/Constants.h"
 #include "math/Types.h"
 #include "math/VectorMath.h"
 
@@ -12,11 +13,11 @@ Quat QuatFromRotVec(const AudioVec3* v) {  // hot
     AudioVec3 a = *v;
     if (!IsFinite(a.x))
         return {1.0f, 0.0f, 0.0f, 0.0f};
-    if (!IsFinite(a.y))
+    if (!IsFinite(a.y))  // count 900
         return {1.0f, 0.0f, 0.0f, 0.0f};
     if (!IsFinite(a.z))
         return {1.0f, 0.0f, 0.0f, 0.0f};
-    if (!(Dot(a, a) >= __builtin_bit_cast(f32, 0x10FD87B5u)))
+    if (!(Dot(a, a) >= kMinLengthSqValue))
         return {1.0f, 0.0f, 0.0f, 0.0f};
     float32x4_t q = ToVec4(a);  // warm 100
     float32x2_t s = LengthSq2(q);  // warm 100
@@ -26,5 +27,5 @@ Quat QuatFromRotVec(const AudioVec3* v) {  // hot
     f32 half = 0.5f * len;  // warm 100
     f32 c = cosf(half);  // warm 100
     f32 sn = sinf(half);  // warm 100
-    return {c, sn * vgetq_lane_f32(axis, 0), sn * vgetq_lane_f32(axis, 1), sn * vgetq_lane_f32(axis, 2)};  // warm 100
+    return {c, sn * vgetq_lane_f32(axis, 0), sn * vgetq_lane_f32(axis, 1), sn * vgetq_lane_f32(axis, 2)};  // count 300
 }

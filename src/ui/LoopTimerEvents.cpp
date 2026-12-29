@@ -139,7 +139,7 @@ struct ReceiverRange {
     [[gnu::always_inline]] void FindKey(ReceiverWorld* world, const u64* key) {
         if (key[0] == 0 && key[1] == 0)
             return;
-        u64 bucket = (u64)(s64)(s32)key[0] % (u64)((s64)world->map.numBuckets - 1);
+        u64 bucket = (u64)(s32)key[0] % (u64)((s64)world->map.numBuckets - 1);
         ReceiverNode* node = world->map.buckets[bucket];
         ReceiverNode* end = world->map.buckets[bucket + 1];
         while (node != end && !(key[0] == node->key[0] && key[1] == node->key[1]))

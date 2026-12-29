@@ -2,13 +2,9 @@
 // optional buffers and a back link. Names are guesses.
 #include "util/BlockPool.h"
 #include "util/Heap.h"
+#include "util/HeapPtr.h"
 
 namespace {
-
-struct HeapPtr {
-    void* mPtr;
-    ~HeapPtr() { HeapFree(mPtr); }
-};
 
 struct OptionalBuffer {
     u8 mHas;

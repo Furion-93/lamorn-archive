@@ -19,8 +19,8 @@ struct CallbackArray {
 // 0x710094A510
 void CallbackArray::Grow(u64 n) {  // hot
     u64 need = n + (s64)mCount;
-    u64 doubled = (u64)(s64)mCapacity * 2;
-    if (need <= (u64)(s64)mCapacity)
+    u64 doubled = (u64)mCapacity * 2;
+    if (need <= (u64)mCapacity)
         return;
     u64 next = n > doubled ? n : doubled;
     u64 cap;

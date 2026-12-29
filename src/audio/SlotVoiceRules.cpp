@@ -1,5 +1,6 @@
 // The mixer rules' send volumes for a voice's channel. Names are guesses.
 #include "audio/SlotVoice.h"
+#include "util/Bits.h"
 
 // the rule list of the mixer (AudioMixerChannels+0x2A18)
 struct MixerRuleList {
@@ -63,7 +64,7 @@ void ApplyMixerRules(void* listArg, u8 channel, VoiceMix* mixArg) {
         return;
     RuleValue a, b, c;
     for (MixerRule *rule = list->mRules, *end = rule + list->mCount; rule != end; rule++) {
-        if (!(rule->mChannels[channel >> 5] & (1u << (channel & 31))))
+        if (!TestBit(rule->mChannels, channel))
             continue;
         u8 priority = rule->mPriority;
         bool alive = priority >= a.mPriority;

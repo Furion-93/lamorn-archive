@@ -6,6 +6,7 @@
 #include "game/MemoryStream.h"
 #include "memory/Alloc.h"
 #include "res/AssetRequest.h"
+#include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 #include "util/VectorInsert.h"
 
@@ -88,7 +89,7 @@ void ReadObjects(AssetObjects* self) __asm__("fn_710039333C");
 void ReadObjects(AssetObjects* self) {
     AssetRef ref(self->mAsset);
     ObjectsAsset* data = (ObjectsAsset*)GetAssetData(&ref);
-    u64 size = (u64)(s64)data->mSize;
+    u64 size = (u64)data->mSize;
     if (size != 0) {
         u64 count = 0;
         {
@@ -117,9 +118,9 @@ void ReadObjects(AssetObjects* self) {
                     if (it->mWords[0] == p->mGuid[0] && it->mWords[1] == p->mGuid[1])
                         break;
                 if (it == end) {
-                    ReserveElements<ObjectGuid>(guids, (u64)(s64)(guids->mCount * 2 + 1));
+                    ReserveElements<ObjectGuid>(guids, (u64)(guids->mCount * 2 + 1));
                     if (guids->mCount >= guids->mCapacity)
-                        ReserveElements<ObjectGuid>(guids, guids->mCapacity ? guids->mCapacity * 2 : 4);
+                        ReserveElements<ObjectGuid>(guids, DoubledCapacity(guids->mCapacity));
                     ObjectGuid& guid = guids->mData[guids->mCount++];
                     guid.mWords[0] = p->mGuid[0];
                     guid.mWords[1] = p->mGuid[1];
@@ -127,7 +128,7 @@ void ReadObjects(AssetObjects* self) {
             }
             LoadedObjects* objs = &self->mObjects;
             if (objs->mCount >= objs->mCapacity)
-                ReserveElements<OwnedObject>(objs, objs->mCapacity ? objs->mCapacity * 2 : 4);
+                ReserveElements<OwnedObject>(objs, DoubledCapacity(objs->mCapacity));
             LoadedObject* moved = obj.mPtr;
             obj.mPtr = nullptr;
             objs->mData[objs->mCount++].mPtr = moved;

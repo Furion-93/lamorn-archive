@@ -15,7 +15,7 @@ struct Props1125564 {
 void ReadProps1125564(Props1125564* p, CInputStream& in, const LooseDataScope& scope) __asm__("Fn_7101125564");
 
 // 0x7101125564
-void ReadProps1125564(Props1125564* p, CInputStream& in, const LooseDataScope& scope) {
+[[gnu::cold]] void ReadProps1125564(Props1125564* p, CInputStream& in, const LooseDataScope& scope) {
 #pragma nounroll
     for (s32 i = 0, n = in.ReadShort(); i < n; i++) {
         u32 id = in.ReadLong();

@@ -2,6 +2,7 @@
 // id that is not known a null pointer is kept. What the kinds are is not known. Names are guesses.
 #include "game/InputStream.h"
 #include "memory/Alloc.h"
+#include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 
 struct ObjectList {
@@ -65,7 +66,7 @@ ObjectList* ReadObjectList(CInputStream& in) {
         s32 count = list->mCount;
         if (count >= list->mCapacity) {
             s32 capacity = list->mCapacity;
-            ReserveObjects(list, capacity == 0 ? 4 : capacity * 2);
+            ReserveObjects(list, DoubledCapacity(capacity));
             count = list->mCount;
         }
         list->mCount = count + 1;

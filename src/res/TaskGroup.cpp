@@ -27,7 +27,7 @@ bool TaskGroup::Wait(u32 mask) {
     }
     ScheduledJob* job = Job();
     job->mLock.Lock();
-    if (job->mHeaps.mCount != 0 && !(LoadAcquire(&job->mSubmitted) & 1))
+    if (job->mHeaps.mCount != 0 && !LoadFlag(&job->mSubmitted))
         job->Submit();
     job->mLock.Unlock();
     return done;

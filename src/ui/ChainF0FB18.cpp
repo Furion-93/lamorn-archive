@@ -13,6 +13,7 @@
 #include "ui/Component.h"
 #include "ui/FilteredConnections.h"
 #include "util/CString.h"
+#include "util/DoubledCapacity.h"
 #include "util/Heap.h"
 #include "util/HeapArray.h"
 #include "util/PlacementNew.h"
@@ -252,7 +253,7 @@ void SelectEntry(SelectionPair* self, EntityWorld* world, EntityBase* entry, boo
                                 if (q != qe)
                                     continue;
                                 if (count >= cap) {
-                                    s32 grow = cap == 0 ? 4 : cap * 2;
+                                    s32 grow = DoubledCapacity(cap);
                                     if ((u32)cap < (u32)grow) {
                                         Assignment* fresh = (Assignment*)HeapAllocArray((s64)grow * sizeof(Assignment));
                                         for (s32 k = 0; k < count; k++)

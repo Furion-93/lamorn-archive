@@ -4,7 +4,9 @@ English | [Deutsch](CHANGELOG.de.md)
 
 What changed for players and for people who work on the code. The newest changes are at the top.
 
-## Not released yet
+## v0.4.1 (2026-12-29)
+
+Mostly fixes, fewer stutters in every area and a boss rush out of your own game: [download and notes](https://github.com/Furion-93/lamorn-archive/releases/tag/v0.4.1).
 
 **Picture and weather** (Sol Valley)
 - **Rain:** comes in gusts, leans with the wind, splashes on the ground, draws rings in puddles and is lit by the bike's light
@@ -20,7 +22,10 @@ What changed for players and for people who work on the code. The newest changes
 **Game**
 - **After the finale:** a finished save goes on at the save station in Sol Valley with your gear and progress. "After the Finale" set to a
   new game leads to one with the logbook, as in the original
-- **Fewer stutters at the first start:** the shaders of the title and the first level are prepared from your own game files
+- **Play the finale again:** in a finished save, Sergeant Duke in Base Camp offers the way there once more. Your save is copied to an empty
+  slot first; without one he does not offer it
+- **Fewer stutters:** the shaders are prepared from your own game files, for the title and the first level at the first start, for every
+  other area when you are in it or next to it
 - **Green crystals:** each one in Sol Valley can count 1, 2, 3, 5 or 10 times ("Green Crystals" on the page "Game Mode")
 - **Varmis** shows himself in Sol Valley before the Great Mines (trial)
 - Fixed: the scan visor marked nothing with supersampling and in pictures larger than 1600 x 900, such as 21:9
@@ -29,7 +34,9 @@ What changed for players and for people who work on the code. The newest changes
 
 **Boss rush**
 - **From your own game:** with "Boss Rush in Base Camp" a guardian drone of the Chrono Tower hovers in Base Camp and starts a run without a
-  restart, against the bosses you have already beaten. Afterwards your game goes on where you left it. Off by default
+  restart, against the bosses you have already beaten; in a finished save the last one is among them. Afterwards your game goes on where
+  you left it. Off by default
+- **A second drone** beside it offers a harder challenge once the story is finished. Work in progress, not yet fought to its end in a test
 - **Rest room first:** a run begins in the rest room, with the clock at zero. The window there counts the fights and has a hint for the boss
 - **Give up a run:** back to the title screen, or to Base Camp if the run came from there
 - **The last hit:** in slow motion and without the boss's death scene. Flash and sparks start where it hit, the boss glows red, and the
@@ -42,7 +49,7 @@ What changed for players and for people who work on the code. The newest changes
 - The achievements reach RecompLauncher
 
 **Code**
-- More than 700 further functions match, many of them found by a random search for nearly matching ones (`tools/permute.py`)
+- 1,010 more functions match byte for byte (73,364 now), many of them found by a random search for nearly matching ones (`tools/permute.py`)
 - Many more names for numbers, flags, types, fields and functions
 
 ## v0.4.0 (2026-12-28)

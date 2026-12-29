@@ -157,9 +157,9 @@ function it checks only that one.
 
 ## Known problems
 
-State of v0.4.0:
+State of v0.4.1:
 
-- **First start and new areas:** the picture can stutter while shaders are compiled. A bar shows the progress, later visits are smoother
+- **First start and new areas:** the picture can stutter while shaders are compiled. Most are prepared ahead now, and later visits are smoother
 - **Not played through:** Ice Belt, Great Mines and several bosses are untested, so you may get stuck there. Keep copies of your saves
 - **Linux in WSL** (inside Windows): the game crashes on the way into the first level, in Mesa's graphics driver for WSL. Use the Windows
   version there

@@ -158,9 +158,9 @@ einer Funktion prüft es nur diese.
 
 ## Bekannte Probleme
 
-Stand v0.4.0:
+Stand v0.4.1:
 
-- **Erster Start und neue Gebiete:** Das Bild kann ruckeln, solange Shader übersetzt werden. Ein Balken zeigt den Stand, später läuft es
+- **Erster Start und neue Gebiete:** Das Bild kann ruckeln, solange Shader übersetzt werden. Die meisten werden jetzt im Voraus übersetzt, später läuft es
   flüssiger
 - **Nicht durchgespielt:** Ice Belt, Great Mines und mehrere Bosse sind ungetestet, du kannst dort also hängen bleiben. Heb Kopien deiner
   Spielstände auf

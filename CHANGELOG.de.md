@@ -4,7 +4,9 @@
 
 Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste steht oben.
 
-## Noch nicht veröffentlicht
+## v0.4.1 (2026-12-29)
+
+Vor allem Fehlerbehebungen, weniger Ruckler in allen Gebieten und ein Boss-Rush aus dem eigenen Spiel: [Download und Hinweise](https://github.com/Furion-93/lamorn-archive/releases/tag/v0.4.1).
 
 **Bild und Wetter** (Sol-Tal)
 - **Regen:** fällt in Schauern, vom Wind schräg gedrückt, spritzt am Boden auf, zieht Ringe in Pfützen und leuchtet im Licht des Motorrads auf
@@ -20,7 +22,10 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
 **Spiel**
 - **Nach dem Finale:** Ein abgeschlossener Stand geht an der Speicherstation im Sol-Tal weiter, mit Ausrüstung und Fortschritt. Steht
   „Nach dem Finale“ auf neues Spiel, beginnt eines mit Logbuch wie im Original
-- **Weniger Ruckler beim ersten Start:** Die Shader für Titelbild und erstes Gebiet werden aus deinen eigenen Spieldateien vorbereitet
+- **Finale wiederholen:** In einem abgeschlossenen Stand bietet Sergeant Duke im Basislager den Weg dorthin noch einmal an. Dein Stand wird
+  vorher auf einen leeren Platz kopiert; ist keiner frei, bietet er es nicht an
+- **Weniger Ruckler:** Die Shader werden aus deinen eigenen Spieldateien vorbereitet, für Titelbild und erstes Gebiet beim ersten Start, für
+  jedes andere Gebiet, sobald du dort oder nebenan bist
 - **Grüne Kristalle:** Jeder im Sol-Tal kann 1-, 2-, 3-, 5- oder 10-mal zählen („Grüne Kristalle“ auf der Seite „Spielmodus“)
 - **Varmis** zeigt sich im Sol-Tal schon vor der Großen Mine (Versuch)
 - Behoben: Das Scan-Visier markierte nichts bei Supersampling und in Bildern über 1600 x 900, etwa in 21:9
@@ -29,7 +34,10 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
 
 **Boss-Rush**
 - **Aus dem eigenen Spiel:** Mit „Boss-Rush im Basislager“ schwebt dort eine Wächterdrohne aus dem Chrono-Turm und startet einen Lauf ohne
-  Neustart, gegen die Bosse, die du schon besiegt hast. Danach geht dein Spiel dort weiter, wo du es verlassen hast. Standardmäßig aus
+  Neustart, gegen die Bosse, die du schon besiegt hast; in einem abgeschlossenen Stand ist auch der letzte dabei. Danach geht dein Spiel
+  dort weiter, wo du es verlassen hast. Standardmäßig aus
+- **Eine zweite Drohne** daneben bietet nach dem Ende der Geschichte eine schwerere Herausforderung an. Noch in Arbeit, im Test noch nicht
+  bis zum Ende gekämpft
 - **Zuerst der Zwischenraum:** Ein Lauf beginnt im Zwischenraum, mit der Uhr auf null. Das Fenster dort zählt die Kämpfe und hat einen Tipp
   zum Boss
 - **Lauf aufgeben:** zurück zum Titelbild, oder ins Basislager, wenn der Lauf von dort kam
@@ -43,7 +51,7 @@ Was sich für Spieler und für alle ändert, die am Code arbeiten. Das Neueste s
 - Die Erfolge erreichen den RecompLauncher
 
 **Code**
-- Über 700 weitere Funktionen stimmen überein, viele davon durch eine Zufallssuche für fast passende gefunden (`tools/permute.py`)
+- 1.010 Funktionen mehr stimmen Byte für Byte (jetzt 73.364), viele davon durch eine Zufallssuche für fast passende gefunden (`tools/permute.py`)
 - Viele weitere Namen für Zahlen, Flags, Typen, Felder und Funktionen
 
 ## v0.4.0 (2026-12-28)

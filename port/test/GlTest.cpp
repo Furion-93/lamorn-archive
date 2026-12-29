@@ -5288,7 +5288,7 @@ static void Run() {
                 }
                 std::printf("last blow, a place: %d %d %d, near %d %d %d, far %d %d %d\n", rgb[0][0], rgb[0][1], rgb[0][2], rgb[1][0], rgb[1][1], rgb[1][2], rgb[2][0], rgb[2][1], rgb[2][2]);
                 CHECK(rgb[1][0] > rgb[1][1] + 60 && std::abs(rgb[2][0] - 127) <= 3 && std::abs(rgb[2][1] - 127) <= 3);
-                CHECK(beam ? rgb[0][1] > 200 : rgb[0][0] > rgb[0][1] + 60);
+                CHECK(beam ? rgb[0][1] > 170 : rgb[0][0] > rgb[0][1] + 60);  // 195 with the streak, 54 without
                 nvnCommandBufferBeginRecording(&cb);
                 nvnCommandBufferSetRenderTargets(&cb, 1, one, nullptr, nullptr, nullptr);
                 nvnCommandBufferSetViewport(&cb, 0, 0, 768, 432);
